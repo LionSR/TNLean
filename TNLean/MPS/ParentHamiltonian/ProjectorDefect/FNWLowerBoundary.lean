@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Rayleigh
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryEstimate
-public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # FNW lower boundary constant

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Positive-weight normalization for the PGVWC07 witness

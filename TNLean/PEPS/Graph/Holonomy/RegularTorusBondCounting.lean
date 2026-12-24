@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularBondCounting
 public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+import TNLean.PEPS.Graph.Holonomy.RegularBondCounting
 
 /-!
 # Counting compatible regular torus bond labels

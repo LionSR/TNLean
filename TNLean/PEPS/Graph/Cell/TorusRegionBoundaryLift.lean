@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
 public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-public import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
+import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
+import TNLean.PEPS.Graph.Cell.TorusRegionPeriodicLift
 
 /-!
 # Integer endpoints at the boundary of a torus region

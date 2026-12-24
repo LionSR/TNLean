@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
 
 /-!
 # Unitary grouping of periodic phase classes

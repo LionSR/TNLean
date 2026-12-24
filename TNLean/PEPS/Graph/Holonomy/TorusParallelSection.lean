@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.Group
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!

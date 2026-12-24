@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Periodic circuit of a two-site standard form

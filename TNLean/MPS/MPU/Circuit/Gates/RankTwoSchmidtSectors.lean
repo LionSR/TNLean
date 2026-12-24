@@ -5,17 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.JointEigenspace
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Rank
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.PartialTrace
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.Norm.CStarCompletion
-public import QICLean.Analysis.Norm.FrobeniusHilbert
+import QICLean.Algebra.PartialTrace
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Analysis.Norm.CStarCompletion
+import QICLean.Analysis.Norm.FrobeniusHilbert
+import Mathlib.Analysis.InnerProductSpace.JointEigenspace
 
 /-!
 # Two-operator simultaneous SVD and bipartite rank-two controlled sectors

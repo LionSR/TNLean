@@ -6,7 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Projection.TwoForms
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Fusion Gram-square-root whitening for column-unitary normal MPOs

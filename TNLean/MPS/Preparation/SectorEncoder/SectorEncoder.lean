@@ -5,19 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
-public import QICLean.Analysis.Isometry.FramePerturbation
-public import QICLean.Circuit.Compile.ImageReflection
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
+public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
+public import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import QICLean.Circuit.Compile.ImageReflection
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBoundedRangeGroundSpace
 
 /-!
 # Canonical sector encoders and coherent block encoders

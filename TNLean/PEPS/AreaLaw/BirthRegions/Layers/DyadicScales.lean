@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Algebra.Divisibility.Basic
-public import Mathlib.Tactic.Linarith
 
 /-!
 # Arithmetic of the fine-cell and belt scales

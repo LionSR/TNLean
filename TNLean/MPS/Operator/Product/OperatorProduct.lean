@@ -6,12 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Data.Matrix.PEquiv
-public import QICLean.Algebra.PartialTrace
 public import TNLean.MPS.Operator.Defs
-public import QICLean.Algebra.Word.OrderedProduct
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Algebra.PartialTrace
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # The operator product of MPO tensors

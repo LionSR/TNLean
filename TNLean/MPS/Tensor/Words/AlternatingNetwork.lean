@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiTensorProductPhase
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.StdBasis
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.Kronecker.PiTensorProductPhase
 
 /-!
 # Alternating open tensor networks

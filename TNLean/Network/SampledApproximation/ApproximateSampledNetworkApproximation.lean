@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Circuit.Party.Compression.SamplingTheorem
 public import TNLean.Network.IncidentFactor.OriginalGateSamplePhysicalSum
-public import TNLean.Network.DistributedContraction.SourceSampleIndices
-public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-public import QICLean.Algebra.Combinatorics.FinSum
-public import Mathlib.Data.Fintype.BigOperators
+public import QICLean.Analysis.Real.SampleCount
+public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
+import QICLean.Circuit.Party.Compression.SamplingTheorem
 
 /-!
 # Sampled distributed approximation from local gate expansions

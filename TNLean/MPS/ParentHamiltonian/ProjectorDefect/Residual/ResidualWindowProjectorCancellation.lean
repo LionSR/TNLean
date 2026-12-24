@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowMixedGramDecay
+import QICLean.Analysis.Projection.SupportedRangeProjector
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowGram
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
 
 /-!
 # Supported cancellation for residual window projections

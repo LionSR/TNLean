@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
-public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import TNLean.MPS.MPDO.GaugeInvariantSubspace
-public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import QICLean.Kraus.MixedMap.Basic
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Concrete FBC25 defect covariance and state-level gauging from locally orthogonal blocks

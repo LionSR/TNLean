@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.MPS.AreaLaw.ViableSet.Span
 
 /-!
 # Structured rational input from orthonormal support coordinates

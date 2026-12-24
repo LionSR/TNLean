@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveConfigEquiv
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeBoundaryTransport
-public import QICLean.Spectral.Gap.IsometricGapTransfer
+import QICLean.Spectral.Gap.IsometricGapTransfer
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # The actual mixed endpoint Hamiltonian in active coordinates

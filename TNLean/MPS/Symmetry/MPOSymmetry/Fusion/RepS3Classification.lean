@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 
 /-!
 # Classification of the dual nonnegative integer representations of `Rep(S₃)`

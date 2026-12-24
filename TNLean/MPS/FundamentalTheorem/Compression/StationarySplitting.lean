@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Stationary splitting in the asymmetric fundamental theorem

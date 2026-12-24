@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Examples.AKLT.AKLT
-public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # AKLT two-site parent Hamiltonian

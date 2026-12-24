@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+public import QICLean.Algebra.Hermitian.CornerCompression
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Periodic overlap: the spectral non-repetition crux

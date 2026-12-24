@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
-public import QICLean.Spectral.Eigenvalue.KyFanNorm
 
 /-!
 # Middle-cut tail of the qutrit family

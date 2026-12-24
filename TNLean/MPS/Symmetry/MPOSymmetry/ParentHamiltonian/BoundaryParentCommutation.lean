@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import QICLean.Algebra.StarSubalgebra.Isotypic
+public import QICLean.Algebra.StarSubalgebra.IrreducibleDecomp
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.StarSubalgebra.Isotypic
 
 /-!
 # Canonical local parents for star-closed arbitrary-boundary MPO symmetries

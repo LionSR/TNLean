@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Sharp non-unitarity and adjoint-closure obstructions and the bond-dimension-1 dichotomy

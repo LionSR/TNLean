@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Isometry characterization of normal renormalization fixed points

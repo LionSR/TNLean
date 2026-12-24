@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
-public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
 
 /-!

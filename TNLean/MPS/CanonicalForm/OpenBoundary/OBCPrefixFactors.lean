@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
 
 /-!
 # Actual prefix factors of an arbitrary open-boundary representation

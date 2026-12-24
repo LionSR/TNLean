@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
-public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
-public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
 
 /-!
 # Transport of a conjugation coefficient identity along a torus translation

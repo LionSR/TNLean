@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
-public import QICLean.Kraus.BlockTriangularWord
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Uniqueness of split multi-block reductions

@@ -5,10 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import TNLean.PEPS.Examples.AKLT
 
 /-!

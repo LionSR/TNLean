@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 
 /-!
 # A trace-norm net on the actual boundary space

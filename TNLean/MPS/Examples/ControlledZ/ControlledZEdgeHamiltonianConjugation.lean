@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 
 /-!
 # Hamiltonian conjugation by bond-2 commuting-gate matrix product unitaries

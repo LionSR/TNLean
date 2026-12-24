@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Analysis.CStarAlgebra.Spectrum
-public import Mathlib.Topology.Connected.TotallyDisconnected
-public import Mathlib.Topology.MetricSpace.ProperSpace.Real
-public import Mathlib.Topology.UnitInterval
-public import QICLean.Analysis.Topology.ContinuousEigenline
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Analysis.Topology.ContinuousEigenline
+import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Ground-line limits and symmetry eigenvalues of continuous Hermitian paths

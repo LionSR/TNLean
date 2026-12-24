@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Kraus.MixedMap.Gap
 public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Kraus.MixedMap.SpectralRadius
+import QICLean.Kraus.MixedMap.Gap
 
 /-!
 # Observable insertions between distinct MPS sectors

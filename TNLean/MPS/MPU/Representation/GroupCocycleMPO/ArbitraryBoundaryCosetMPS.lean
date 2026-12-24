@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.PUnit
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.GroupTheory.GroupAction.Quotient
-public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Arbitrary-boundary group-cocycle coset matrix product states and action tensors

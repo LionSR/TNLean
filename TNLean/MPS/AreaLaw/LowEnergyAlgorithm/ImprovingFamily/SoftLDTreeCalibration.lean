@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Parameterized fourth-order soft-truncation scalar calibration (ALVV)

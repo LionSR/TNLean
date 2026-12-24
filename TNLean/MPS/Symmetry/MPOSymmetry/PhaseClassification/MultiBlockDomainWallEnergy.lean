@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallAlgebra
-public import Mathlib.Analysis.Normed.Group.Tannery
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
 # Asymptotic bulk energy density, half-ring domain-wall energy, and cut-bond identity

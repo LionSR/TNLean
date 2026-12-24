@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
-public import QICLean.Circuit.Compile.SwapRouting
-public import QICLean.Circuit.Model.CleanWorkspace
 
 /-!
 # Exact encoded merging in the original site coordinates

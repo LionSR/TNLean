@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
 public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 

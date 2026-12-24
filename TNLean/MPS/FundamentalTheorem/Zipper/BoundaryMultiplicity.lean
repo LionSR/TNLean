@@ -5,9 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Fusion and action multiplicities from arbitrary-boundary tensors

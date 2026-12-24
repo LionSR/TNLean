@@ -8,9 +8,6 @@ module
 public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
 public import TNLean.MPS.Tensor.Defs
 
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Algebra.Star.BigOperators
-
 /-!
 # MPV overlaps
 

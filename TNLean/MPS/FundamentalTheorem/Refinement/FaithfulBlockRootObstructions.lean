@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Kraus.IrreducibleAction
 public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
 public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
-public import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+import QICLean.Channel.Schwarz.Closure
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
 
 /-!
 # Sharp minimal supplied-root obstructions for Theorem 4.1 (`D = 3` non-faithful and `D = 6`)

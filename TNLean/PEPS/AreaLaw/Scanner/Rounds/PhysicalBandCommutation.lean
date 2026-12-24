@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.AugmentedPartition
-public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetric
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
 
 /-!
 # Actual cross-band quantum commutation

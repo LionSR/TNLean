@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.GNVWRegroupingInvariance
+public import TNLean.QCA.Automorphism.InversePropagation
+public import Mathlib.Algebra.Order.Positive.Field
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Group homomorphism laws of the GNVW index

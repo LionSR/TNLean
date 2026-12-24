@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Cut rank of a translation-invariant canonical form

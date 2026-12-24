@@ -5,9 +5,25 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Same-ground-space invariance and Schur uniqueness of multi-block `actionLMatrix`

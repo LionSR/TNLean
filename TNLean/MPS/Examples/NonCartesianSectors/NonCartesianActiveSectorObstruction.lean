@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorRigidity
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 
 /-!
 # The universal neighboring-trace obstruction

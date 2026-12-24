@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSpec
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgramSpec
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
 
 /-!
 # Polynomial `n^{Õ(γ⁻²)}` query-complexity and accuracy theorem for `dgAlgorithmProgram`

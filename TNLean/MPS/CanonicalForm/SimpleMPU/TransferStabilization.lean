@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Matrix.MatrixStabilization
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Stabilization of the normalized MPU transfer matrix

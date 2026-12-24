@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 
 /-!
 # Lifting the sector right inverse to an ambient corner right inverse

@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
 public import TNLean.MPS.Tensor.Chain.WeightedOverlap
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Rational contraction of weighted overlaps

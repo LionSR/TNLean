@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.QuasiLocal.QuasiLocal
-public import Mathlib.Topology.Algebra.LinearMapCompletion
 
 /-!
 # Extension of compatible finite-region states

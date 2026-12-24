@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
-public import TNLean.PEPS.Approximation.Information.InformationReset
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Geometric identities for angular information decay

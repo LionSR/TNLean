@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseISignFlip
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Case II even-rank sign-flip path under complex conjugation

@@ -5,17 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Analysis.TensorProduct.OperatorPower
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import QICLean.Analysis.Parameter.LowDensityCountParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Spectral.LowEnergy.ChebyshevViability.SoftWindow
 
 /-!
 # A Chebyshev filter between nested spectral spaces

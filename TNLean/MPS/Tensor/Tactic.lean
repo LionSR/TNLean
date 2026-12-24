@@ -5,7 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Tactic.Attr
+public meta import Aesop
+public meta import Mathlib.Tactic.Basic
+public meta import Mathlib.Tactic.ToAdditive
+public meta import Mathlib.Tactic.ToDual
+public meta import Std.Do
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Tactics for tensor-network proofs

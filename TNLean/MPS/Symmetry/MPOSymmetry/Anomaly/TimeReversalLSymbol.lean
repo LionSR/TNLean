@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Time reversal and the L-symbols of permuted blocks

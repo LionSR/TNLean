@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Duality and direct summands of nonnegative integer representations

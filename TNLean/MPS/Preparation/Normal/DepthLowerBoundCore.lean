@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.ExpectationOverlap
-public import TNLean.MPS.Preparation.Correlations.BlockVariance
-public import QICLean.Circuit.Model.UnitaryRing
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
+import QICLean.Analysis.Norm.ExpectationOverlap
+import TNLean.MPS.Preparation.Correlations.BlockVariance
+import QICLean.Circuit.Model.UnitaryRing
+import TNLean.MPS.Preparation.Correlations.WindowClustering
 
 /-!
 # The averaging step of the depth lower bound

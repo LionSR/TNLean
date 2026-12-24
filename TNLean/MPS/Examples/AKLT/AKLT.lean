@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import QICLean.Representation.ZMod2Representation
 public import QICLean.Algebra.Cohomology.CocycleCohomology
-public import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # AKLT state as a Matrix Product State

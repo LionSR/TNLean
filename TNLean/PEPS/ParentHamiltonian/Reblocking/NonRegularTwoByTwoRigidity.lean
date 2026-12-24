@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
 
 /-!
 # Character rigidity for two-by-two PEPS virtual fixed points

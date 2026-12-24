@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCoreEdges
-public import QICLean.Spectral.Gap.IsometricConjugationGap
-public import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
-public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # The common ordered-pair core of the normalized joint constraint sum

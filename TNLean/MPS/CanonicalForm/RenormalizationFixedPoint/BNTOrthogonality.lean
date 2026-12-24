@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-public import TNLean.MPS.Transfer.Scaling
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Cross-block orthogonality of the renormalization fixed-point isometry

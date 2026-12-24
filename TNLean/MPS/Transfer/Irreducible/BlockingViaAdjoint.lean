@@ -5,15 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import QICLean.Channel.Peripheral.Irreducible.LetterShift
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Irreducible.LetterShift
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 
 /-!
 # Periodicity removal by blocking

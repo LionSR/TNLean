@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovMatrix
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MatrixUnitPaths
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferConvention
+import QICLean.Kraus.Transfer
 
 /-!
 # The channel of the positive Markov matrix-unit tensor

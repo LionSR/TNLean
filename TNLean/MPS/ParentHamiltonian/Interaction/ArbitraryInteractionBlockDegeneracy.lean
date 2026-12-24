@@ -5,17 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Periodic MPS vectors in cyclic active-block coordinates

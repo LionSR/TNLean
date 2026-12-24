@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
 public import QICLean.ManyBody.Subspace.Sampling.SampleOnceMergePrime
+import QICLean.Analysis.Parameter.InterleavedOutputPolynomialBound
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 
 /-!
 # Single-base scalar parameters for sample-once interleaved trimming

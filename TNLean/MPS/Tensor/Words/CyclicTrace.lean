@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import Mathlib.Data.Fin.Basic
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 
 /-!
 # Cyclic trace expansion for MPS tensors

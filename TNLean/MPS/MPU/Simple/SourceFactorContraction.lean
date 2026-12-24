@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceFactors
 

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Sites.Lattice.ChainCut
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.Doubling
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Hastings' area law on the chain: the contradiction argument

@@ -6,10 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-public import Mathlib.Topology.Homeomorph.Lemmas
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Analysis.RCLike.Basic
-public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Planar closed-cell domains supplied by torus covering lifts

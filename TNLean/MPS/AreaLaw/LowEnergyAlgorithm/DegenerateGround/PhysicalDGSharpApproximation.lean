@@ -5,15 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
-public import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
-public import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
-public import QICLean.Analysis.Real.LogRankRounding
-public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+import QICLean.Channel.Schmidt.ViableSubspaceSchmidtRank
+import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
+import QICLean.Analysis.Real.LogRankRounding
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The explicit sharp logarithmic-rank estimate

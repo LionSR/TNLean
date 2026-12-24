@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausFreedom
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.Tensor.Defs
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Kraus.Transfer
 
 /-!
 # Pure-state renormalization fixed point (RFP) — definitions

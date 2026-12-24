@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.SymmetryParity
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Mixed on-site, time-reversal and reflection actions

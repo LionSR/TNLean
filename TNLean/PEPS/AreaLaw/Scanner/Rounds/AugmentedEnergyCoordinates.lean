@@ -6,16 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-public import QICLean.Representation.TensorPower.ReplicaMeanIdentityExtension
-public import QICLean.ManyBody.Replica.LowDefect.LowDefectCoordinateCovariance
-public import Mathlib.Logic.Equiv.Basic
-public import Mathlib.Logic.Equiv.Option
-public import Mathlib.Logic.Equiv.Sum
-public import Mathlib.Logic.Equiv.Prod
-public import QICLean.ManyBody.Replica.Label.SubsystemTransport
-public import QICLean.ManyBody.Replica.Metric.Metric
 public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+import QICLean.Representation.TensorPower.ReplicaMeanIdentityExtension
 
 /-!
 # Coordinates for the same augmented replica energy

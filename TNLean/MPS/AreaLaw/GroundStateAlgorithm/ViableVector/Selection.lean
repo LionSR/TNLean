@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-public import TNLean.MPS.AreaLaw.ViableSet.Span
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
 
 /-!
 # The size-trimming selection, chosen before the ground state

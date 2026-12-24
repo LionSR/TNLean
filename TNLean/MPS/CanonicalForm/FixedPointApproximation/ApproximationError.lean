@@ -6,7 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # The approximation error of the log-depth preparation, normal case

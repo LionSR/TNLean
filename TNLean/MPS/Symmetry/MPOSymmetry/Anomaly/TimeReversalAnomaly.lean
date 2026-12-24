@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleTimeReversal
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Time reversal makes the anomaly of a group of matrix product operators real

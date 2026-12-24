@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import QICLean.Algebra.Combinatorics.DependentProducts
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
+import QICLean.Algebra.Combinatorics.DependentProducts
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # A repeated injective tensor for a translation-invariant PEPS state

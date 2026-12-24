@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Models
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
+public import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingCoordinates
 
 /-!
 # The actual padded ground vector and its projector gap

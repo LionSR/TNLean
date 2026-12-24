@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Support.Compression
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-public import QICLean.Channel.KrausMap.KrausCornerCompression
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
-public import TNLean.MPS.Tensor.Defs
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.KrausMap.KrausCornerCompression
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 
 /-!
 # Faithful generators from stationary support compression

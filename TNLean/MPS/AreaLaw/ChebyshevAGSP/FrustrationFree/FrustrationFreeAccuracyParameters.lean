@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
 
 /-!
 # Cube-root accuracy parameters for frustration-free clipping

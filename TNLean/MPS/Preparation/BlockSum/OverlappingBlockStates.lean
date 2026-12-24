@@ -6,8 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-public import QICLean.Analysis.Norm.NormedRingTelescoping
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.Polar.BondEmbedding
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 
 /-!
 # Overlapping blocks of unequal lengths with arbitrary weights

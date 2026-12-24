@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.Inequality.Shitov
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+import QICLean.Kraus.Wielandt.Inequality.Shitov
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Shitov's quadratic quantum Wielandt bounds for MPS tensors

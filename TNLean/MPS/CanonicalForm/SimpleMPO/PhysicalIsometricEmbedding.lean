@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Isometric embeddings of the physical space of an MPO tensor

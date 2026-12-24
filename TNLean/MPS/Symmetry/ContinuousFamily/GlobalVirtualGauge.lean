@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
-public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
-public import Mathlib.Topology.UnitInterval
-public import Mathlib.Topology.Piecewise
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import TNLean.MPS.Symmetry.ContinuousFamily.LocalVirtualGauge
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Continuous virtual gauges on the parameter interval

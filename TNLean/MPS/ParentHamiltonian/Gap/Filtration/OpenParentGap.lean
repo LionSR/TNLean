@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
-public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Uniform gap for the nonwrapping open MPS parent Hamiltonian

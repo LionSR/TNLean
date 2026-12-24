@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-public import Mathlib.Order.UpperLower.CompleteLattice
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
 
 /-!
 # An actual translated strip of three torus plaquettes

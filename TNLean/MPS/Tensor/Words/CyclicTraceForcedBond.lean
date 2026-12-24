@@ -5,10 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import QICLean.Kraus.Injectivity
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Periodic amplitudes along a forced bond configuration

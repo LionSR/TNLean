@@ -5,12 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Word
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Analysis.Complex.Circle
-public import QICLean.Algebra.Combinatorics.FinStepOrbit
-public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+import Mathlib.Analysis.Complex.Circle
 
 /-!
 # Products of cyclically rephased tensor letters

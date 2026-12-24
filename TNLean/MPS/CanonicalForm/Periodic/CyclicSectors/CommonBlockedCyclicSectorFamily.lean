@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 
 /-!
 # Common blocked cyclic-sector families

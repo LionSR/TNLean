@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Tensor.Chain.Defs
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Weighted overlaps of two site-dependent matrix product chains

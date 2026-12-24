@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectors
+public import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Recursive fusion histories for the topological projector

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 
 /-!

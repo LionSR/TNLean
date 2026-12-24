@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
 
 /-!
 # Entropy summed over the actual fill and charge rounds

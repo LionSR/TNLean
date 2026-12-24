@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
-public import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
-public import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
-public import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
+import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 
 /-!
 # Tensor refinement from channel-root rank bounds and face perturbations

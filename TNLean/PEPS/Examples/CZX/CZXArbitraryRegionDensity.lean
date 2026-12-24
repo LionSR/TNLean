@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import QICLean.Entropy.Renyi.FlatDensityEntropy
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Arbitrary-region reduced density, flat spectrum, and entanglement entropy of the CZX PEPS

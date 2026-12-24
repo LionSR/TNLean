@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.LogPowerAbsorption
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import QICLean.Analysis.Real.LogPowerAbsorption
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 
 /-!
 # Bandwidth-uniform scalar parameters for low-density filters and approximation

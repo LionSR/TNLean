@@ -5,8 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
-public import Mathlib.LinearAlgebra.Matrix.Block
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 
 /-!
 # Fibonacci representations as direct sums of the regular representation

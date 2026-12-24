@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # The unnormalized structural Strong-RFP relation

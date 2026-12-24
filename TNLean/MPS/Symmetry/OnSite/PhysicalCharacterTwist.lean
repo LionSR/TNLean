@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import Mathlib.Analysis.Complex.Basic
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Scalar character changes of physical symmetry

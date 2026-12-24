@@ -6,7 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 
 /-!
 # Sharpness of the simultaneous-spanning range for canonical parent Hamiltonians

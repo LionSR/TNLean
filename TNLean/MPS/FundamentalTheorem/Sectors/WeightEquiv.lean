@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
 
 /-!
 # Copy weights of matched sectors

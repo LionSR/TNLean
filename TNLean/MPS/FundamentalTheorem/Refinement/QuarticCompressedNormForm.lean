@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 
 /-!
 # The `s_q = 1` normal form for `D = 4` `(2, 1)`-compressed subspaces

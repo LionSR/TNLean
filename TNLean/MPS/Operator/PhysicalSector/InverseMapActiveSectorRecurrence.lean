@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
-public import TNLean.MPS.Operator.Simple.SectorEtaOperator
 public import TNLean.MPS.Operator.Simple.SectorRecurrence
-public import TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
+import TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 
 /-!
 # Recurrence after reparameterizing zero-weight sectors

@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Local.SparseAveraging
 public import TNLean.PEPS.Approximation.Local.SparseBranches
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+import TNLean.PEPS.Approximation.Local.SparseAveraging
+import TNLean.PEPS.Approximation.Local.WindowPEPS
+import TNLean.PEPS.Approximation.Local.WindowParameters
 
 /-!
 # A single open-square PEPS for arbitrary sparse marginals

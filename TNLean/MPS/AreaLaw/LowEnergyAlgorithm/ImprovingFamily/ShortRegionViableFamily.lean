@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Prod
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import Mathlib.Algebra.Order.Ring.Nat
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 public import Lean.Elab.Tactic.Omega
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import QICLean.Analysis.Subspace.ViableSubspaceTensor
+import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 
 /-!
 # Configuration matrix units on a short physical region

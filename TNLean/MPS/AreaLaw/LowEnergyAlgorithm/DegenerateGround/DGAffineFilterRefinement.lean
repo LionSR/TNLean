@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
-public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Step 3 affine filter-and-trim refinement and subpolynomial reference bounds for gapped chains

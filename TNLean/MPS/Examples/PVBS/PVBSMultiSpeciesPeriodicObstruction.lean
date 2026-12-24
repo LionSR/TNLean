@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicExactGap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
 
 /-!
 # Sharp Finite-Ring Zero-Vacuum Obstruction for Multi-Species Periodic PVBS at `N = n + 1`

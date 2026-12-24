@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairFanCones
 
 /-!
 # The eight wedges about a child of a removal square

@@ -7,11 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
 public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
-public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-public import Mathlib.Data.Nat.Dist
+import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 
 /-!
 # Conditional circuits on the actual eighteen-operation stage path

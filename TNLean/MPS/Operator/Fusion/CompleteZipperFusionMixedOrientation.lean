@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Mixed orientation of the actual fourfold fusion comparison

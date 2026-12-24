@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedAhat
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticKoszulExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticSkewExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Full `HasWordExpansion` for all irreducible subspaces of `M_4(ℂ)`

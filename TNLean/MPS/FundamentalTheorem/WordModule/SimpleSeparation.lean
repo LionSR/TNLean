@@ -5,14 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.RepresentationTheory.AlgebraRepresentation.Basic
-public import Mathlib.RingTheory.SimpleModule.Basic
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
-public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
+import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 
 /-!
 # Separating simple word-algebra modules

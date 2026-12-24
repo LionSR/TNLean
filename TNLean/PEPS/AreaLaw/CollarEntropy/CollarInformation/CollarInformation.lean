@@ -5,17 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.ManyBody.Sites.Template.CutBoundary
-public import QICLean.ManyBody.Sites.Template.Layers
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.ManyBody.Sites.Template.CutBoundary
 
 /-!
 # The deterministic steps of the sublinear collar bound

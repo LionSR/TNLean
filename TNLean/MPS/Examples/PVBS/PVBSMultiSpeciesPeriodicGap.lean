@@ -5,7 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
 
 /-!
 # General Multi-Species PVBS Periodic Uniform Spectral Gap and Phase-Diagram Dichotomy

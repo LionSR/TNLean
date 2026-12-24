@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 
 /-!
 # Finite-window gap continuity for the actual mixed interaction

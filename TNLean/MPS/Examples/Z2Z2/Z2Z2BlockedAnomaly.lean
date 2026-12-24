@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 public import TNLean.MPS.Examples.Z2Z2.Z2Z2AnomalyClass
-public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Tensor.Reduction.ReductionBlocking
+import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The original condensation symmetry after two-site blocking

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 
 /-!

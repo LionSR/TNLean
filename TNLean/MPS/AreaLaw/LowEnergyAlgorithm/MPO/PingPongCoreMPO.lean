@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongWordAlgebra
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
 # Core Ping-Pong MPO, gap splitting, and word expansion

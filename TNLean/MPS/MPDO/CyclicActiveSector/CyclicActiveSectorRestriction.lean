@@ -6,9 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
-public import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
-public import QICLean.Algebra.PerronFrobenius.Idempotent
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
+import QICLean.Algebra.PerronFrobenius.Idempotent
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
 
 /-!
 # Cyclic-active physical sectors

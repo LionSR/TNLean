@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Full joint boundary-frame support of the actual endpoint

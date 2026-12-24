@@ -6,19 +6,16 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BNT.Basic
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 
 /-!
 # Three normal blocks with the ferromagnetic Heisenberg parent interaction

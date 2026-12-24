@@ -5,11 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
-public import QICLean.Channel.Peripheral.Spectrum.Conjugation
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
-public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
+import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 
 /-!
 # Period removal (cyclic-sector decomposition) after blocking

@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
-public import TNLean.MPS.Operator.Periodic.LPDO
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Reduced-state spectra of corrected CPSV16 Example 4.10

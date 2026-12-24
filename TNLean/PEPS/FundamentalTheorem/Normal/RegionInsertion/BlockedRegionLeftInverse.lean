@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
-public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
+public import TNLean.PEPS.Tensor.Region.RegionBlock
 
 /-!
 # Inverting an injective blocked region

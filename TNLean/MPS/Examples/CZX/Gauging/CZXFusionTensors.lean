@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.ComplexOfInt
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
 public import TNLean.MPS.Operator.Unitary.Identity
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The concrete CZX `g,g` fusion tensors

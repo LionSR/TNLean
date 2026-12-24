@@ -6,9 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Rings.GoldenRing
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-public import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Example F: the Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`

@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularBondDimension
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularBondDimension
+import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.Twirl
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
+import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
 
 /-!
 # Strict dimension reduction and noncommutativity

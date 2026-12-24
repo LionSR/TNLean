@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Edge
-public import Mathlib.Tactic.Group
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 
 /-!

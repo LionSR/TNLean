@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
-public import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 
 /-!
 # Depth-0 disorder removal and spectral helpers for `2 × 2` regular PEPS parents

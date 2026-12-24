@@ -6,10 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
-public import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationDecay
-public import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
+public import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationDecay
+import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Kraus.Transfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Physical correlations with left and right fixed matrices

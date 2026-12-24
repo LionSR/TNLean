@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutStates
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionFormula
 
 /-!
 # Regrouping the cyclic-active fourth-region blocks

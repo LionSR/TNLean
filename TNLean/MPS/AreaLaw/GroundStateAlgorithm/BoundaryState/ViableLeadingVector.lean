@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
-public import QICLean.Channel.Gluing.BoundaryDensitySelection
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
-public import TNLean.MPS.AreaLaw.ViableSet.Basic
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
+import QICLean.Channel.Gluing.BoundaryDensitySelection
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
 
 /-!
 # A minimizing boundary state and its leading vector

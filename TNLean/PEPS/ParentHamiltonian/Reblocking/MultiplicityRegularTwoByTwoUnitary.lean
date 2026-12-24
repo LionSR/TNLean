@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiKroneckerRange
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.NonRegularTwoByTwoRigidity
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.TwoByTwoTilingGeometry
-public import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
-public import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
+import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Representation.Character.TensorProduct
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Depth-1 ambient unitary two-by-two RG for multiplicity-r regular fixed points

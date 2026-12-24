@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
-public import Mathlib.Logic.Function.DependsOn
 
 /-!
 # Balanced recursive interval spaces

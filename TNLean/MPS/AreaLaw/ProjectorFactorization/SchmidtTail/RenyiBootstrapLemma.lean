@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
 public import QICLean.Entropy.Renyi.SchmidtRankMixture
-public import QICLean.Entropy.Renyi.VonNeumannBound
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
 
 /-!
 # The Rényi form of Hastings' bootstrap lemma

@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
-public import QICLean.Circuit.Party.Source.Locations
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-public import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
-public import TNLean.Network.DistributedContraction.SourceNetworkDimensions
+public import QICLean.Analysis.Real.SampleCount
+public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
+public import QICLean.Circuit.Party.Original.Density
+import QICLean.Circuit.Party.Compression.PartialExpansion.CorrectedCost
+import QICLean.Circuit.Party.Compression.GateExpansion.ReplacementBounds
+import TNLean.Network.DistributedContraction.SourceNetworkDimensions
 
 /-!
 # Original resource bounds for the actual sampled contraction

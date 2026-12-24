@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
-public import TNLean.PEPS.Approximation.PatchRewrite
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+public import TNLean.PEPS.Approximation.EncodedFrame
+import QICLean.ManyBody.Entropy.RegionPurificationSplitting
 
 /-!
 # Splitting a sheet, and operators passing through the encoding of a frame

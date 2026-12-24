@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Sites.Placement.RegionPlacement
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+import QICLean.ManyBody.Sites.Placement.RegionPlacement
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Local commuting-projector ancilla Hamiltonian for `2 × 2` regular PEPS renormalization

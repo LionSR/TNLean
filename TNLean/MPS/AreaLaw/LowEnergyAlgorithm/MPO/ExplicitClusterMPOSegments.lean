@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-public import QICLean.Analysis.ClusterExpansion.Path
-public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Connected-component segment factorization and local segment MPOs

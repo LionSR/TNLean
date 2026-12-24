@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # The multiplicity L matrix of the Fibonacci regular module equals F

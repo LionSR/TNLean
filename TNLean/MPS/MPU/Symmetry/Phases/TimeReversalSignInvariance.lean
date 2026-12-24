@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.MPU.Symmetry.Phases.StandardFormSymmetryCriteria
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormSymmetryCriteria
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
 
 /-!
 # Well-definedness of the time-reversal sign

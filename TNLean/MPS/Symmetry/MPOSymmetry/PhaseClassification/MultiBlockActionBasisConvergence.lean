@@ -5,9 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwiseSpectralBasis
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMultiplicityLocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multi-block action fixed-point basis convergence
@@ -37,7 +48,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, §5 (lines 517–
 noncomputable section
 
 open Filter Topology MPOTensor MPSTensor MPTensor
-open TNLean.MPS.MixedTransferSpectrum TNLean.MPS.LSymbolSpectralReduction
+open TNLean.MPS.LSymbolSpectralReduction
 open TNLean.MPS.LSymbolSequenceStability
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace Kronecker
 open scoped Matrix.Norms.Operator

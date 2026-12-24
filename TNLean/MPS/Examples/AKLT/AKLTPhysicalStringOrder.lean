@@ -9,9 +9,6 @@ public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.Spin.SpinOne
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.Exponential
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
 # The physical AKLT string-order parameter

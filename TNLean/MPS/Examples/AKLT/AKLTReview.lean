@@ -7,11 +7,13 @@ module
 
 public import QICLean.Algebra.Unitary.SingletMatrix
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
 public import TNLean.MPS.Examples.AKLT.AKLTRotation
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
 
 /-!
 # AKLT: the review's singlet-bond tensor and its Pauli form

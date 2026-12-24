@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Finite-chain gap transfer through physical blocking

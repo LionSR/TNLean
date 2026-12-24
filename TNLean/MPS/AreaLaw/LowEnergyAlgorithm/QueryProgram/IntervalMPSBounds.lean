@@ -6,12 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import QICLean.Algebra.OperatorSchmidt.Bounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Interval open-MPS and open-MPO bond propagation

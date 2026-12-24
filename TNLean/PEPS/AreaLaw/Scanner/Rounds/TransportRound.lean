@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Replica.BandMetric.LeafMeasure
-public import QICLean.ManyBody.Replica.BandMetric.Energy
-public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-public import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
 public import TNLean.PEPS.AreaLaw.Collar.Defs
+import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
 
 /-!
 # A scan round on the literal coherent sphere

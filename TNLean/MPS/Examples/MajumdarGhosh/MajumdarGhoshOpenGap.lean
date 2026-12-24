@@ -6,10 +6,22 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Even open-chain spectral gap of the Majumdar–Ghosh parent Hamiltonian

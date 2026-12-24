@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Passing actual finite-ring correlations to limiting contractions

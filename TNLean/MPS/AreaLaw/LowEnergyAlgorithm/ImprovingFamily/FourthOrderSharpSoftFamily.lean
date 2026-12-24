@@ -6,6 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftCalibration
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.Filter.EnergyTruncation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 
 /-!
 # Fourth-order sharp efficient soft improving families (ALVV Theorems 5.8 and 5.9)

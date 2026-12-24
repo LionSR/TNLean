@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.KrausMap.ProjectiveResolution
-public import QICLean.Channel.KrausMap.SupportCompletion
 public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import QICLean.Channel.KrausMap.SupportCompletion
 
 /-!
 # Channels between the physical spaces of matched vertical decompositions

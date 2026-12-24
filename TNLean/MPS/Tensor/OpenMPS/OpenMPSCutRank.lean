@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-public import QICLean.Channel.Schmidt.Rank
-public import Mathlib.LinearAlgebra.Dimension.LinearMap
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 
 /-!
 # Cut ranks of open-boundary matrix product states

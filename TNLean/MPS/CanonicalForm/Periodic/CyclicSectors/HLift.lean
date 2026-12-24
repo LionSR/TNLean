@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
-public import QICLean.Channel.Schwarz.Basic
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.Irreducible.Growth.KernelDescent
-public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.Transfer
 
 /-!
 # Sector irreducibility: the `hLift` construction

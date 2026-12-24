@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-public import Mathlib.Basic.Complex.BigOperators
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import Mathlib.Combinatorics.SimpleGraph.Acyclic
 
 /-!
 # Edge-scalar solve on a connected graph

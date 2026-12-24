@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Fourier transport for arbitrary graph edge orientations

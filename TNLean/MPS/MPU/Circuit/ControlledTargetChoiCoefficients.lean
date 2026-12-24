@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiRescaling
+public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
 
 /-!
 # Fixed-point evaluation of Choi coefficients

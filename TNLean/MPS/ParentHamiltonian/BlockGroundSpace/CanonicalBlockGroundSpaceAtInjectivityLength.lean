@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Canonical tensors at a supplied simultaneous injectivity length

@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+public import TNLean.PEPS.Tensor.Network.Blocking
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!
 # Middle physical indices for edge-blocked PEPS

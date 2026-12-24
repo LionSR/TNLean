@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.KrausMap.KrausRepresentation
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Physical-index mixing of MPS tensors

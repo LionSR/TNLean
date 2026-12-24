@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
-public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionPentagon
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Complete zipper data from blocked BNT fusion isometries

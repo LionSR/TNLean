@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.TypeTags.Basic
-public import Mathlib.Data.ZMod.Defs
 public import TNLean.MPS.Examples.GHZ.GHZQudit
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
 public import TNLean.MPS.Symmetry.OnSite.GInjective
+public import TNLean.Algebra.GInjective
 
 /-!
 # GHZ: the `G`-injective fixed-point tensor

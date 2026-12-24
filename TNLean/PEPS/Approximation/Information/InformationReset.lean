@@ -6,15 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
-public import QICLean.ManyBody.Sites.ReplicaSwap
-public import QICLean.ManyBody.Entropy.InformationReset
-public import QICLean.Analysis.Real.InformationResetScalar
-public import QICLean.ManyBody.Sites.Support
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import QICLean.ManyBody.Entropy.InformationReset
+import QICLean.Circuit.Geometry.Basic
 
 /-!
 # The information reset

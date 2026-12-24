@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # General matrix-weighted and scalar-weighted multi-block Haar cointegral theory

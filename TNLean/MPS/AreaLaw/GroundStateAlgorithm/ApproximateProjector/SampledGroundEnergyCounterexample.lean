@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Probability.Kernel.Composition.CompProd
 
 /-!
 # Ground-energy counterexample and ground-line extensions for the sampled projector

@@ -5,28 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
-public import QICLean.Algebra.Module.Subquotient
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-public import Mathlib.Algebra.Order.BigOperators.Group.Multiset
-public import Mathlib.Analysis.Normed.Group.Basic
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.LinearAlgebra.Quotient.Basic
-public import QICLean.Channel.Peripheral.Projection.JordanBlocks
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import QICLean.Channel.KrausMap.KrausMap
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Analysis.Normed.Operator.Bilinear
-public import Mathlib.LinearAlgebra.Eigenspace.Matrix
-public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Module.Subquotient
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Schwarz.RussoDye
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Uniform lower bounds for periodic MPS norms

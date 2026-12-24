@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Template.BoxEntropy
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import QICLean.ManyBody.Entropy.Template.BoxEntropy
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 
 /-!
 # Original-state scanner entropy from one safe-box exponent

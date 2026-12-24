@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The periodic ground line of an injective tensor

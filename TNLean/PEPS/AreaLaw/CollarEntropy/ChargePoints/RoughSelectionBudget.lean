@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
 
 /-!
 # The selected density from the actual endpoint budget

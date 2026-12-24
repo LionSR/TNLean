@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
-public import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+public import TNLean.PEPS.Tensor.Region.VertexComplement
+import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
 
 /-!
 # One-vertex comparison for the PEPS Fundamental Theorem

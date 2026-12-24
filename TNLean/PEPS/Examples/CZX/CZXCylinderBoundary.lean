@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.CZX.CZXArbitraryRegionDensity
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
 # CZX PEPS: cylinders, disjoint factorization, checkerboard separation, and parent completeness

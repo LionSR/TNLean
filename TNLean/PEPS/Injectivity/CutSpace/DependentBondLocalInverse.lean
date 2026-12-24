@@ -7,7 +7,8 @@ module
 
 public import TNLean.Network.DependentBond.DependentBondCut
 public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
-public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Local inverses with dependent virtual and physical dimensions

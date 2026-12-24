@@ -6,13 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
-public import QICLean.Algebra.Cohomology.LSymbol
 public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
 public import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorComap
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The anomaly of the printed Klein symmetry

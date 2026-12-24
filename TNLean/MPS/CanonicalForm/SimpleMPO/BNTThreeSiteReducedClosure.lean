@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTClosingSelection
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
-public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Three-site reduced states from BNT closing matrices

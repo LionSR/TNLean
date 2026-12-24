@@ -5,11 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-public import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+import QICLean.Kraus.BlockingTransfer
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 
 /-!
 # Gram operators of correlated residual boundaries

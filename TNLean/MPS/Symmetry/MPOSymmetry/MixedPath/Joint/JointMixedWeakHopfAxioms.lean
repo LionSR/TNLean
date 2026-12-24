@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Böhm–Nill–Szlachányi C*-weak-Hopf axioms for multi-block `JointMixedFusionData`

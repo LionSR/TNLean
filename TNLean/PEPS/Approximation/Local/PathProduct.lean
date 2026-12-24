@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
-public import Mathlib.Data.Nat.Dist
+import Mathlib.Data.Nat.Dist
 
 /-!
 # Exact PEPS representation of a product over disjoint paths

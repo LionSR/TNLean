@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
-public import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
+import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
 
 /-!
 # Gauges give isomorphic word modules

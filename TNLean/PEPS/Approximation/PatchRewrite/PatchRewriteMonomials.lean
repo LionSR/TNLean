@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteTruncation
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
-public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainMonomials
+public import TNLean.PEPS.Approximation.Frames.RankOneBlocks
+import TNLean.PEPS.Approximation.PatchRewrite.SiteChainMonomials
 
 /-!
 # The small-patch rewrite as a sum of allowed monomials

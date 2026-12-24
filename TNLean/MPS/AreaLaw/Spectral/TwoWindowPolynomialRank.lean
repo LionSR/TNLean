@@ -5,23 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import Mathlib.Data.Finset.SymmDiff
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Logic.Equiv.Basic
-public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
-public import QICLean.ManyBody.Sites.ThreeRegion.Cut
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Basic.Complex.Basic
-public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
-public import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
-public import QICLean.Algebra.Combinatorics.TwoWindowCounts
-public import QICLean.Algebra.Word.LowFrequencyWordPartition
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
+import QICLean.Algebra.OperatorSchmidt.WeightedFrequencySchmidtRank
+import QICLean.Algebra.Combinatorics.TwoWindowCounts
+import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
 
 /-!
 # Regional rank bounds for polynomials in a two-window family

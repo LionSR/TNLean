@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multi-block coupled pentagon locus, gauge invariance, and exact-action realization

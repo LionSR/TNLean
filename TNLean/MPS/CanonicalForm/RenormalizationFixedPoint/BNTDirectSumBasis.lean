@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # BNT basis data for the unit-weight direct sum

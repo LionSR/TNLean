@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.FiberCollapse
 
 /-!
 # The coherent coarse blocking frame of a one-edge blocking datum

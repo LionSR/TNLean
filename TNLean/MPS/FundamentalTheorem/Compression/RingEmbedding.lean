@@ -5,11 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Kraus.Injectivity
 public import QICLean.Algebra.Matrix.ComplexOfRing
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Product.OperatorProduct
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Bond-space products and actions over a ring embedded in the complex numbers

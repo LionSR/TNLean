@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfAxioms
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+import Mathlib.RingTheory.PiTensorProduct
 
 /-!
 # Cross-sector trace constraint and uniqueness of the weak-Hopf antipode

@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedSliceAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+import QICLean.Kraus.NormalCommutant
 
 /-!
 # Derivation of weighted Frobenius reciprocity from raw fusion and action data

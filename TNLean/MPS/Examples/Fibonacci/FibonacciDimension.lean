@@ -5,7 +5,6 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.NumberTheory.Real.GoldenRatio
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
 

@@ -7,6 +7,10 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimConvergence
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+import QICLean.Spectral.LowEnergy.WindowExtraction
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Bandwidth-uniform Step 3 affine filter-and-trim root refinement and Ritz extraction

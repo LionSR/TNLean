@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.BoundaryTransport
-public import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import Mathlib.Algebra.Algebra.NonUnitalHom
-public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!
 # The representation determined by arbitrary-boundary transport

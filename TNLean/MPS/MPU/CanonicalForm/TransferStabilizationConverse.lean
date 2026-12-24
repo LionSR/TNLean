@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.RankOneSandwich
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
 public import QICLean.Channel.Irreducible.AdjointFamily
 public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
-public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Algebra.Matrix.RankOneSandwich
 
 /-!
 # Converse to stabilization for an MPU in canonical form II

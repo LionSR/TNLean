@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Edge
-public import Mathlib.Basic.Complex.BigOperators
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.ManyBody.Sites.Config
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Counting regular-bond assignments with a fixed boundary

@@ -5,9 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!

@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 
 /-!
 # Transpose Power Compatibility and Compression Elimination at Dimension Five

@@ -5,14 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
-public import QICLean.Algebra.Matrix.MatrixAux
-public import Mathlib.Topology.Algebra.Field
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
-public import QICLean.Algebra.Hermitian.MatrixSandwichIntertwine
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 
 /-!
 # The time-reversal sign as an intrinsic periodic trace

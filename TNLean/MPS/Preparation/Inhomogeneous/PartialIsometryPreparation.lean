@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-public import QICLean.Algebra.Combinatorics.FinsetEnumeration
-public import TNLean.MPS.Preparation.Polar.BlockGateUnitary
-public import TNLean.MPS.Preparation.Polar.SequentialFactorization
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+import TNLean.MPS.Preparation.Polar.BlockGateUnitary
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Circuit.Compile.ChainUniversality
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
 # Preparation without injectivity: isometric extensions of the partial isometries

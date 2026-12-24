@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-public import Mathlib.Data.Nat.Log
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 
 /-!
 # Current-exponent source entropy on a weakly safe rectangle

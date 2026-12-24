@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.CoherentSum
-public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import QICLean.ManyBody.Sites.CutMatrix
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
 # Marginals of a coherent sum with physical records

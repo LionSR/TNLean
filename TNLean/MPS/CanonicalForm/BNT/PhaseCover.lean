@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # MPV phase covers for canonical-form block families

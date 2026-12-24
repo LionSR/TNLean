@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 
 /-!
 # AKLT chain: fourfold open-boundary degeneracy

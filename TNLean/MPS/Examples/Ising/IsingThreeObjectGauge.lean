@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Ising.IsingThreeObjectTwist
-public import TNLean.MPS.Examples.Ising.IsingWeightedTwist
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+import TNLean.MPS.Examples.Ising.IsingWeightedTwist
+import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # An explicit split compression of the three-object Ising product

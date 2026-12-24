@@ -6,16 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-public import QICLean.Channel.KrausMap.SupportCompletion
-public import QICLean.Channel.KrausMap.ProjectiveResolution
-public import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
-public import TNLean.MPS.Operator.Periodic.FirstSite
 public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Channel.KrausMap.ProjectiveResolution
+import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
 
 /-!
 # Physical supports for common-weight-absorbed BNT representatives

@@ -5,8 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.Ising.IsingGauge
+public import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
+public import TNLean.MPS.Operator.Product.DirectSum
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising anyon chain: the fusion rule `σ × σ = 1 + ψ`

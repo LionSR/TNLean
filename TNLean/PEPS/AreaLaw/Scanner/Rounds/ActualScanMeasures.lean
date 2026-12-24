@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRoundEnergy
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
-public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectMass
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRound
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRoundEnergy
 
 /-!
 # Literal measures for actual fill and charge rounds

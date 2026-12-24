@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeImprovingFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 
 /-!
 # Half-scale frustration-free parameters and improving family for the printed `D s²` node bound

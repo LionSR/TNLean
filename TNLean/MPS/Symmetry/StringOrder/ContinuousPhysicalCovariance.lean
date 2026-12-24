@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
-public import QICLean.Analysis.Exponential.KroneckerExponential
-public import QICLean.Analysis.Isometry.CoisometricCompression
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import QICLean.Analysis.Exponential.KroneckerExponential
+import QICLean.Analysis.Isometry.CoisometricCompression
+import QICLean.Analysis.Support.HermitianIntertwiner
 
 /-!
 # Coherent continuous physical covariance

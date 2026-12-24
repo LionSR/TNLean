@@ -5,8 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 
 /-!
 # Matrix product operator symmetries: integrality and the representation of the fusion ring

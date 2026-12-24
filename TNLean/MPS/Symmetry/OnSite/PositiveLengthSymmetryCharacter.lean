@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.FundamentalTheorem.InjectivePhase
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Symmetry phases from chain lengths two and three

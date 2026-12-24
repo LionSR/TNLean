@@ -7,8 +7,7 @@ module
 
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondState
-public import Mathlib.LinearAlgebra.Matrix.Block
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Bond isometries on the actual endpoint spaces

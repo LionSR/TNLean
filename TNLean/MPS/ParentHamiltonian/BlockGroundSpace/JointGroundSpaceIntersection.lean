@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import Mathlib.LinearAlgebra.DFinsupp
-public import QICLean.Analysis.Projection.OverlapMatrix
+import QICLean.Analysis.Projection.OverlapMatrix
 
 /-!
 # Joint intersection from independent middle support spaces

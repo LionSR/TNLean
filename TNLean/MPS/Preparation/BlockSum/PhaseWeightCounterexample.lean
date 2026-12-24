@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # The approximating state fails for weights with a phase

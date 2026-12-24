@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Tree factorization of the isometry of a blocked tensor

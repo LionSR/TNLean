@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
-public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 
 /-!
 # Phase-retaining asymptotics of the physical string correlator

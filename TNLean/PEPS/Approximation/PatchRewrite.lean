@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.EncodedFrame
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Small-patch rewrites of encoded frames

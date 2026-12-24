@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedPathGap
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
-public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRightComparison
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 
 /-!
 # Canonical parents at the ends of the arbitrary-physical mixed path

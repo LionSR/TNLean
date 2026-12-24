@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureGlobal
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 

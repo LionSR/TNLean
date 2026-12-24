@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapCoordinates
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
 
 /-!
 # FNW overlap estimates

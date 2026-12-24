@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Circuit.Model.UnitaryRing
-public import TNLean.MPS.Tensor.VarianceOfAverages
-public import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Circuit.Model.UnitaryRing
+import TNLean.MPS.Tensor.VarianceOfAverages
+import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
 
 /-!
 # Averages over separated windows in a state prepared by a shallow circuit

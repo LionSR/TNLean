@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Local observable insertions in the MPS transfer map

@@ -5,19 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
-public import QICLean.Kraus.Wielandt.RectangularSpan.Basic
-public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Word
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import Mathlib.Data.Fin.Tuple.Basic
-public import QICLean.Kraus.Wielandt.RankOne.Construction
-public import QICLean.Kraus.Wielandt.RectangularSpan.Growth
-public import QICLean.Algebra.Matrix.MatrixMulRange
-public import QICLean.Kraus.Wielandt.RectangularSpan.Universality
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Sharp
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
+import QICLean.Kraus.Wielandt.RankOne.Construction
+import QICLean.Kraus.Wielandt.RectangularSpan.Universality
 
 /-!
 # Rectangular Span Foundations: Lemma 2(b) (blocked fixed-length matrix spanning)

@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-public import QICLean.Channel.KrausMap.KrausRepresentation
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeClass
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
-public import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
+public import QICLean.Channel.Choi.Rectangular
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.MPS.Preparation.Inhomogeneous.WindowMixing
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Local fixed-window criterion and concrete witness for inhomogeneous long-range MPS

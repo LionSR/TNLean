@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-public import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
+public import TNLean.MPS.Tensor.GHZ
+import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
 
 /-!
 # The printed CZX action tensors on blocked GHZ sectors

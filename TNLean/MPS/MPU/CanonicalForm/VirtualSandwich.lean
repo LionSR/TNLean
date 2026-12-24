@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import TNLean.MPS.Operator.Unitary.SourceCuts
-public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.Operator.Defs
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Kraus.Transfer
 
 /-!
 # Virtual sandwiching of an MPO tensor

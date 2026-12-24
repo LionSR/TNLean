@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-public import QICLean.Channel.Irreducible.Ergodicity
+public import QICLean.Kraus.BlockedConfiguration
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+public import TNLean.QCA.State.BlockingStateTransport
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
+import QICLean.Channel.Irreducible.Ergodicity
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Translation averages of cyclic primitive sectors and periodic direct sums

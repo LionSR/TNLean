@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
 /-!
 # Vertex gauges in actual regular-region contractions

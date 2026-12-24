@@ -7,8 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-public import QICLean.Algebra.Combinatorics.ZModIntCast
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Sparse belts in dyadic layers

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
 
 /-!
 # The cyclic-active fourth-region formula

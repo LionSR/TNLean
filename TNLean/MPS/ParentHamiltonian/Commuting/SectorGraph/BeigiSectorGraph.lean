@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSpatialDecomposition
-public import QICLean.Analysis.Projection.CommutingProjectionProduct
+public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The finite sector graph of a commuting parent Hamiltonian

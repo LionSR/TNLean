@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Algebra.PerronFrobenius.Idempotent
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorDirectedCut
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Algebra.PerronFrobenius.Idempotent
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Active-sector trace matrices

@@ -5,21 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import QICLean.Channel.KrausMap.KrausCornerCompression
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.Peripheral.Irreducible.LetterShift
-public import QICLean.Channel.Peripheral.Irreducible.SchwarzCovariance
-public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.Semigroup.CPClosure
-public import QICLean.Algebra.Hermitian.CornerCompression
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Channel.KrausMap.KrausCornerCompression
+import QICLean.Kraus.Transfer
 
 /-!
 # Cyclic-sector decompositions from fixed adjoint projections

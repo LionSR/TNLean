@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Core.Qudit
-public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 
 /-!
 # A target gate selected by one qubit

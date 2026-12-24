@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryKronecker
-public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 public import TNLean.MPS.MPU.Representation.InverseCompatibleCutComparison
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Unitarity of the inverse-compatible comparison

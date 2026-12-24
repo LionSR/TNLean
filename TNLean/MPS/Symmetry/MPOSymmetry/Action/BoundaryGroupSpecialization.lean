@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.PermutationCochains
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
 
 /-!
 # The group specialization of the multiplicity L- and F-symbols

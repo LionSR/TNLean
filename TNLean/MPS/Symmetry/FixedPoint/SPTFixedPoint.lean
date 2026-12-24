@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Analysis.Cohomology.TwistedRegularProjective
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
-public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Analysis.Cohomology.TwistedRegularProjective
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 
 /-!
 # SPT fixed points: the zero-correlation-length MPS of a projective representation

@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
 
 /-!
 # Simultaneous bond bounds for two layers of interval operators

@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BNT.Basic
-public import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
 public import QICLean.Channel.TransferMatrix.Basic
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-public import QICLean.Analysis.Topology.NewtonIdempotent
-public import QICLean.Channel.Irreducible.Ergodicity
+import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
+import QICLean.Analysis.Topology.NewtonIdempotent
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Kraus.Transfer
 
 /-!
 # Transfer-map convergence for primitive canonical-form blocks

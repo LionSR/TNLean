@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Local.SquareClustering
+import QICLean.Channel.BoundarySDP.Basic
+import QICLean.ManyBody.Hamiltonian.NegativeFrequency
 
 /-!
 # Factor the target marginal over separated pieces

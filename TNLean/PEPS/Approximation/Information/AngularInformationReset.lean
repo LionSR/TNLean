@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import TNLean.PEPS.Approximation.Information.InformationReset
+import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
 
 /-!
 # Information reset for the padded annular regions

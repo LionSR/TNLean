@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
+import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
 
 /-!
 # Anomalous `ℤ₃` symmetry: the representation `{1, U, U†}` as a group family

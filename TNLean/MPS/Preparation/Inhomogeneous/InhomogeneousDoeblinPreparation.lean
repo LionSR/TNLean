@@ -5,8 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+public import QICLean.Channel.Choi.Rectangular
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousDoeblin
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Channel.Choi.JamiolkowskiSpectrum
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Physical preparation from actual-site Choi domination

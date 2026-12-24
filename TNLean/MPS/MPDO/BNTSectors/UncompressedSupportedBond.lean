@@ -5,13 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
-public import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveFactorSupport
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
-public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
+import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Uncompressed support-projected commuting bonds for physical sectors

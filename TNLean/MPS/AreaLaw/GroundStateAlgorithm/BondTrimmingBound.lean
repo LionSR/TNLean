@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Polynomial growth of the bond-trimming radius

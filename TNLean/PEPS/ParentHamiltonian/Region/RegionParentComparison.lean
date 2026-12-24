@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Comparison of regional PEPS parent interactions

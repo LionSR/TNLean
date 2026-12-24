@@ -5,18 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.DFinsupp
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import QICLean.Analysis.Projection.SupportedRangeProjector
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-public import QICLean.Analysis.Projection.OverlapMatrix
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
+import QICLean.Analysis.Projection.SupportedRangeProjector
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import QICLean.Analysis.Projection.OverlapMatrix
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Bounded lifts from finitely many subspaces

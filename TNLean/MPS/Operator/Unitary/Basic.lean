@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!

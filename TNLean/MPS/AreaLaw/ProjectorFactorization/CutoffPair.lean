@@ -6,14 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
-public import QICLean.ManyBody.Entropy.Filter.Power
-public import QICLean.ManyBody.Replica.Symbol.RegionPowerSymbol
-public import QICLean.ManyBody.Sites.Twirl
 public import QICLean.Spectral.Projection.SpectralCutoff
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.GaussianFilter
-public import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
 
 /-!
 # The cut-offs `O_L`, `O_R` of Hastings' Lemma 1

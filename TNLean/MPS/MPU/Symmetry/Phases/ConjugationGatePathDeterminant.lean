@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
 
 /-!
 # The determinants of conjugation-invariant gates along a gate path

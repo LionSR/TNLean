@@ -6,13 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ViableSet.Trimming
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.Channel.Schmidt.TrimmingEnergy
-public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Analysis.Projection.PhaseError
-public import QICLean.ManyBody.Entropy.Filter.Prefix
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
+import QICLean.Channel.Schmidt.TrimmingEnergy
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 
 /-!
 # Constant rank across one cut

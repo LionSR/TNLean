@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-public import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Representations from boundary closedness and compatibility

@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveThreeBoundaryTrace
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
 
 /-!
 # Retained coordinates for cyclic-active fourth-region marginals

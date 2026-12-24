@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Exponential
-public import Mathlib.Data.Matrix.Basic
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 
 /-!

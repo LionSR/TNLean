@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularMultigraphParentCommutation
+import QICLean.ManyBody.Sites.Placement.RegionPlacement
+import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
 
 /-!
 # Intersection for regular regions meeting at one vertex on directed multigraphs

@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
-public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import TNLean.Algebra.GInjective
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-!
 # Gibbs operators and the invariant regular boundary support

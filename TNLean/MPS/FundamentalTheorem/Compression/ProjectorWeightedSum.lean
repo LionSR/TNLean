@@ -6,7 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.Algebra.ComplexOfInt
 
 /-!
 # Projector-weighted direct sums as multi-block compressions

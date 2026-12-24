@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Equivalence.Equivalence
-public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
-public import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 
 /-!
 # Physical left actions on symmetry-preserving MPU paths

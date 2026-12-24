@@ -6,6 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+import QICLean.Algebra.Combinatorics.NatPolynomialBound
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 
 /-!
 # Fibonacci: the nonnegative integer representations of rank at most two

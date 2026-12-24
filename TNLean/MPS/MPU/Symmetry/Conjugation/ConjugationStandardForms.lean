@@ -6,7 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-public import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 
 /-!
 # Orthogonal and symplectic standard forms of conjugation-invariant MPUs

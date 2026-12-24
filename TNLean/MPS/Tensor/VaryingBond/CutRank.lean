@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Cut ranks of open-chain states and minimal bond dimensions

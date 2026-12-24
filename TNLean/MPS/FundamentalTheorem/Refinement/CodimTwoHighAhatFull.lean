@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
-public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFullA
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # Full-`â` (`dim â(S) = m + 1`) invertible-square theorem for `(m, 1)`-compressed subspaces

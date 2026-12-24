@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
-public import QICLean.Kraus.BlockTriangularWord
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # Two multi-block reductions with the same flag

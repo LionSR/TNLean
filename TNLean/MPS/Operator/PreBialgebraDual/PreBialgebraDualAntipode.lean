@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.Finite
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopf
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Antipode axioms for the dual fusion pre-bialgebra

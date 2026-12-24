@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
 
 /-!
 # A fixed physical controlled conjugation of two cycle labels

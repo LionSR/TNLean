@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Spectral.Gap.PositiveGapUniqueness
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Filter.ExteriorClippingGap
 
 /-!
 # A physical Chebyshev filter for the original frustration-free ground vector

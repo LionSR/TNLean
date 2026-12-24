@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Examples.ToricCode.KitaevCheckerboardBlocking
 public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
 
 /-!
 # Native four-site checkerboard coefficients

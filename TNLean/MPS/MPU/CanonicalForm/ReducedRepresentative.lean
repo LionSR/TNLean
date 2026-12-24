@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Support.ReducedProjection
-public import QICLean.Analysis.Support.Compression
 public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import QICLean.Analysis.Support.Compression
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Reduced representatives of matrix product unitaries

@@ -10,7 +10,9 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.IntervalMPSBoun
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 public import QICLean.Spectral.Eigenvalue.RitzCompression
-public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Linear-algebra query model and valid oracles for the ALVV algorithms

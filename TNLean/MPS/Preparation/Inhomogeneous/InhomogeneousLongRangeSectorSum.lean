@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.OperatorNormFrobenius
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
-public import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
-public import TNLean.MPS.Tensor.Chain.Interval
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Site-dependent multi-sector direct sums and ordered overlap estimates

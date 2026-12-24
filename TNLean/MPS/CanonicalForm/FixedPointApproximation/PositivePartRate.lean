@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
-public import QICLean.Channel.Choi.OperatorNormFrobenius
 public import TNLean.MPS.Transfer.Correlation.Correlations
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Rate of convergence of the positive part

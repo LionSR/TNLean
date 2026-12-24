@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
-public import QICLean.Analysis.TraceNorm.ColumnSelection
 public import TNLean.Network.Party.PartyNetwork
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+import QICLean.Analysis.TraceNorm.ColumnSelection
 
 /-!
 # A product-basis input column of a party network

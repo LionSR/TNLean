@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.PreBialgebra
 public import TNLean.MPS.Operator.Boundary.Boundary
-public import QICLean.Algebra.Matrix.TraceFormDuality
+public import Mathlib.Algebra.Star.LinearMap
+import QICLean.Algebra.PreBialgebra
 
 /-!
 # Arbitrary-boundary adjoints from a coalgebra representation

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointActiveFrame
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Boundary normalization and spectator-core identification on the open chain

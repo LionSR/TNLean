@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.KrausGauge
-public import QICLean.Channel.Irreducible.SpectralRadius
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Peripheral.Spectrum.Conjugation
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Similarity
+public import QICLean.Channel.KrausMap.KrausGauge
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Channel.Irreducible.SpectralRadius
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Tensor.Gauge.TPGauge
 
 /-!
 # Trace-preserving Perron gauges of normal tensors

@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.ShiftedTracePowerSpectrum
-public import QICLean.Channel.TransferMatrix.Basic
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 public import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
-public import TNLean.MPS.Transfer.Scaling
-public import Mathlib.LinearAlgebra.Eigenspace.Zero
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Canonical Blocks and Transfer Multiplicity

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.TimeReversalAnomaly
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The anomaly is unchanged by an on-site change of basis and by a character

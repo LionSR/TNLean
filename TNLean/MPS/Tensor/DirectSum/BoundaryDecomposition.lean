@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Virtual-boundary decomposition for finite block sums

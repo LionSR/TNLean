@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Full multi-block weak-Hopf algebra, coproduct, coassociativity, and counits

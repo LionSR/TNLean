@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryRFP
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Real.ComplexSqrt
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Isotropic PEPS boundary row-transfer fixed points and exact dichotomy

@@ -5,14 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
+public import QICLean.ManyBody.Sites.Config
 
 /-!
 # Matrix-entry slices over the complement of a region

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularChargePair
-public import QICLean.Algebra.Unitary.UnitaryVectorSwap
 public import Mathlib.LinearAlgebra.Matrix.Vec
+import QICLean.Algebra.Unitary.UnitaryVectorSwap
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Unitary preparation in the four accessible charge registers

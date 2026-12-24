@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 public import TNLean.MPS.Examples.AKLT.AKLT
-public import TNLean.MPS.Symmetry.StringOrder.StringOrder
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.Examples.Cluster.Cluster
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # String order of the AKLT state under its `Z₂ × Z₂` symmetry

@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Virtual representation theorem for injective MPS

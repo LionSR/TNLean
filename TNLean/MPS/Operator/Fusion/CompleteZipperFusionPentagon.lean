@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Combinatorics.FinSum
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionFourfold
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Pentagon coherence for complete zipper fusion data

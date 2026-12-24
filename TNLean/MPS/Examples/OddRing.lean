@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixRankOfFactor
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Operator.Unitary.SourceCuts
+import QICLean.Algebra.Matrix.MatrixRankOfFactor
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # A tensor that is unitary on odd rings only

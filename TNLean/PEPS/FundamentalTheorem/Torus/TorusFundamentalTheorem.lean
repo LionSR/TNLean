@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 
 /-!
 # The scalar condition of the normal PEPS Fundamental Theorem on the discrete torus

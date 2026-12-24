@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Graph.Torus.TorusTranslation
 public import TNLean.PEPS.Tensor.Network.IsoTransport
-public import TNLean.PEPS.Tensor.Region.RegionTransport
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # Translation-invariant PEPS tensors on the torus

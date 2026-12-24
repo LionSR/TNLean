@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Blocking
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.IrreducibleAction
-public import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.Transfer.Scaling
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import QICLean.Channel.Irreducible.AdjointFamily
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Uniqueness of the translation-invariant canonical form at a fixed ring length

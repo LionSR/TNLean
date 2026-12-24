@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Case I even-rank sign-flip path under complex conjugation

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
-public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Exchange of domain-wall strings and of their left endpoints

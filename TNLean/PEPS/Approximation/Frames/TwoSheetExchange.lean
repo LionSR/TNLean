@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import TNLean.PEPS.Approximation.EncodedFrame
+import TNLean.PEPS.Approximation.PatchRewrite
+import TNLean.PEPS.Approximation.SheetSplitting
 
 /-!
 # Exchanging assignments between two sheets

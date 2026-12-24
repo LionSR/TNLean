@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.Spectral.Radius.PowerDecay
-public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import QICLean.Channel.KrausMap.KrausAction
+public import TNLean.MPS.Tensor
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.KrausMap.KrausMap
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Uniform operator power bounds and stationary projections
@@ -30,7 +33,7 @@ Source: Schuch–Pérez-García–Cirac, `arXiv:1010.3732`, §II.F & Appendix C.
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor
 open scoped BigOperators Matrix ComplexOrder MatrixOrder InnerProductSpace NNReal ENNReal
 
 namespace MPSTensor.MPOSymmetry

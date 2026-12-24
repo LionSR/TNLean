@@ -5,12 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
-public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-public import TNLean.MPS.MPU.Index.CompositionIndex
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
+import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
 
 /-!
 # Tensors with the same index are equivalent

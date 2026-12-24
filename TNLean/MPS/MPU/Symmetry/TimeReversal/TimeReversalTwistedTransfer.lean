@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
 public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # A twisted-transfer expression for the intrinsic blocked trace

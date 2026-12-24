@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
-public import QICLean.Algebra.Hermitian.StateSymmetry
+import QICLean.Algebra.Hermitian.StateSymmetry
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Strong and weak symmetries of matrix product density operators

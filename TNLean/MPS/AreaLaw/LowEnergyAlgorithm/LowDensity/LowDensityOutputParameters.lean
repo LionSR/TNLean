@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Data.Nat.Log
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.Spectral.LowEnergy.WindowExtraction
 
 /-!
 # Buffer shortening and state-count obstruction for the low-density algorithm

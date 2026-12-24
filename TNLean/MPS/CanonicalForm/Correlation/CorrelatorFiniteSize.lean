@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import TNLean.MPS.Transfer.Correlation.Correlations
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Finite-size corrections to the correlator of a normal matrix product state

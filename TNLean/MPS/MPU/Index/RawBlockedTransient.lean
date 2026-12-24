@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.MPU.Index.IdentityIndex
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
-public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-public import TNLean.MPS.Transfer.Scaling
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.MPU.Index.IdentityIndex
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Finite-blocking transient obstructions for nonminimal MPUs

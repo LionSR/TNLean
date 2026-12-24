@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
 public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
 public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # G-isometric tensors: stability under concatenation and virtual unitaries

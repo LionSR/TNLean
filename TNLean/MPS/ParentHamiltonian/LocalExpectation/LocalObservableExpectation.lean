@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 
 /-!

@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.LinearMap.DivisionRing
-public import QICLean.Analysis.Projection.CommutingProjectionProduct
 public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
 
 /-!
 # Parent Hamiltonian of independent bonds

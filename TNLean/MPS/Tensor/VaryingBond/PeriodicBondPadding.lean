@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 public import TNLean.MPS.Tensor.Overlap
 
 /-!

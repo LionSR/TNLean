@@ -9,6 +9,8 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
+public import TNLean.MPS.AreaLaw.QueryProgram.ForallQueries
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # CSLib `FreeM` merge-tree and Step 3 refinement programs for the ALVV low-density algorithm

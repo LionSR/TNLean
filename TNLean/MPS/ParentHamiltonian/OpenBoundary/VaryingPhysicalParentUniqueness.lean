@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalKernelSupport
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCParentUniqueness
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalKernelSupport
 
 /-!
 # The actual ground line on varying physical alphabets

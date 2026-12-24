@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.TorusRegionWalkWinding
-public import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
-public import Mathlib.Algebra.Order.Round
-public import Mathlib.Combinatorics.SimpleGraph.Cayley
-public import Mathlib.Analysis.Normed.Order.Lattice
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+import TNLean.PEPS.Graph.Walk.TorusIntegerStepWinding
+import Mathlib.Combinatorics.SimpleGraph.Cayley
 
 /-!
 # Exterior lattice walks from supplied continuous paths

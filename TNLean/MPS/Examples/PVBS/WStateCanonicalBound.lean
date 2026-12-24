@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.WStatePeriodic
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
-public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
-public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Examples.PVBS.WState
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # W state: the single-length bound from a canonical form with condition C1

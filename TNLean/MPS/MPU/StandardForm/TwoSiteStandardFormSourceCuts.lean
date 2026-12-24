@@ -5,13 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.MPU.Index.Index
-public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+import TNLean.MPS.MPU.Index.Index
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Index.BlockingRanks
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Source cuts of an actual supplied two-site standard form

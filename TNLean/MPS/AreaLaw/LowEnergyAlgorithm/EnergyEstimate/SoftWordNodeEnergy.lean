@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 
 /-!
 # One-sided energy updates on the same word family

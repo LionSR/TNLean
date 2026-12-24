@@ -5,22 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.FiniteLength
-public import Mathlib.Order.JordanHolder
-public import Mathlib.Topology.Instances.Matrix
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import QICLean.Kraus.IrreducibleAction
-public import QICLean.Algebra.Module.Subquotient
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.RingTheory.FiniteLength
 
 /-!
 # The fundamental theorem for arbitrary tensors

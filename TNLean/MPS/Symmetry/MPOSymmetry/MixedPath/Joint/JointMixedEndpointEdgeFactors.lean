@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointInsertedBoundary
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Actual joint edge coefficients with the original bulk tensor

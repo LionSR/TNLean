@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.FundamentalTheorem.InjectivePhase
-public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Time-reversal and reflection indices of normal MPS; the Kramers obstruction

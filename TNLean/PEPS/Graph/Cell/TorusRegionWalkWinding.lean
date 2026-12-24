@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
-public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 
 /-!
 # Actual region walk crossing numbers from integer lifts

@@ -6,14 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.CanonicalForm.RetainedBlockReconstruction
-public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
-public import TNLean.MPS.Tensor.Gauge.TPGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Canonical form for matrix product unitaries

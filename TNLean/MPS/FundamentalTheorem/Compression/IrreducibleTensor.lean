@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import TNLean.Algebra.IrreducibleIntertwiner
-public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
-public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+import TNLean.Algebra.IrreducibleIntertwiner
+import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Irreducible tensors: Schur's lemma, density and independence of traces

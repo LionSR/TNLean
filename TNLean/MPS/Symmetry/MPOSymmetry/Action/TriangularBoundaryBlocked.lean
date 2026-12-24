@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPaddingGauge
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryZipperBlocked
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Operator.Product.BlockOp
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPaddingGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # A common positive blocking for triangular fusion and action families

@@ -6,9 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+import QICLean.ManyBody.Entropy.Filter.Prefix
 
 /-!
 # A dyadic step for the actual changing-target AKLV sequence

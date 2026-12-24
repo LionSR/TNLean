@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
-public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
+import QICLean.Algebra.SpinCover.Basic
+import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import TNLean.MPS.Transfer.Correlation.StringOrderAux
 
 /-!
 # A four-letter tensor with scalar-only unphased physical symmetry

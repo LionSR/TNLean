@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Data.Fintype.BigOperators
-public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Correlated-flip weight layer for CPSV16 Example 4.10

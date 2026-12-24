@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.Word
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TNLean.MPS.Tensor
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # A Jordan extension detected by a virtual boundary

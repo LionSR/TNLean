@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
 
 /-!
 # The per-edge gauge from a transfer of inserted coefficients

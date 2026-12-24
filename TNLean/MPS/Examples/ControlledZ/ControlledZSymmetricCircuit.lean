@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.UnitaryRing
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
 
 /-!
 # Locally symmetric bounded-range circuits on the ring

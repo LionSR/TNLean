@@ -6,7 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionSingleBlockWeakHopf
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseClassification
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionUnconditionalPhaseClassification
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Unconditional Haar cointegral and local Ocneanu rigidity on every fusion ring

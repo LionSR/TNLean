@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Contractive evaluation of normalized operator coefficients

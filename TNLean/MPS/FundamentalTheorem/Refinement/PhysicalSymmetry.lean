@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-public import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 
 /-!
 # Physical symmetries of a block tensor in irreducible form

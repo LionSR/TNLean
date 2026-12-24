@@ -7,10 +7,10 @@ module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
-public import QICLean.Channel.KrausMap.KrausCornerCompression
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import QICLean.Channel.KrausMap.KrausCornerCompression
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Peripheral spectrum after prescribed blocking

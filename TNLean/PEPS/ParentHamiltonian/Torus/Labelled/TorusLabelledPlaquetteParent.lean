@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
 public import TNLean.PEPS.Injectivity.TorusSector.TorusDualOpenDeformation
-public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
-public import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
-public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 
 /-!
 # Labelled-bond torus plaquette parent interactions for all periods at least two

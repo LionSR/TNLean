@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
-public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Word modules and word traces for the fundamental theorem for arbitrary tensors

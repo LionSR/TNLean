@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.BoundaryActionComparison
-public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Fixed-final multiplicity L matrices from the exact action trees

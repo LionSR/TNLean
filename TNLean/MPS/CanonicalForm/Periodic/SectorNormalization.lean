@@ -5,26 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 public import QICLean.Channel.KrausMap.KrausGauge
-public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.Irreducible.SpectralRadius
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Channel.Irreducible.KrausGauge
-public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.Transfer.Scaling
-public import QICLean.Algebra.Combinatorics.ZModCyclicSums
-public import QICLean.Channel.Peripheral.Spectrum.Conjugation
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.QuantumWielandt
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
+import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Combinatorics.ZModCyclicSums
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Perron normalization and period of irreducible blocks

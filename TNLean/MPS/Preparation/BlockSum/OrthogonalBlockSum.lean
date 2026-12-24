@@ -5,16 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Polar.BondEmbedding
-public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Direct sums of blocks with orthogonal states

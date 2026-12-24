@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
-public import QICLean.ManyBody.Hamiltonian.GaussianFilter
 public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
-public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Sites.Lattice.RingDistance
+import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
 
 /-!
 # Gaussian ground estimates derived from an exact physical path

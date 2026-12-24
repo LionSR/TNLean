@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-public import QICLean.ManyBody.Sites.Template.Defs
 public import Mathlib.Analysis.Convex.Join
-public import Mathlib.Analysis.Normed.Group.Constructions
-public import Mathlib.Analysis.Normed.Affine.AddTorsor
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Triangular fans in a dyadic cell

@@ -6,16 +6,15 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Analysis.Order.PosSemidefCommute
 public import QICLean.Analysis.TraceInequality.RootFidelity
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import QICLean.Channel.KrausMap.SupportCompletion
 public import QICLean.Channel.Recovery.PetzRecovery
 public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.Examples.AKLT.AKLTRotation
+import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 
 /-!
 # Commuting-projector recovery area law and open-box AKLT collar lower bound

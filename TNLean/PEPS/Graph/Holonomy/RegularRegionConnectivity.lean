@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Tactic.Group
 
 /-!
 # Synchronization of regular group labels in a connected region

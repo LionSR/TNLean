@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Exact.ExactSquareRepresentation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+import TNLean.PEPS.Approximation.Exact.ExactSquareRepresentation
 
 /-!
 # Removing finitely many exceptional square sizes

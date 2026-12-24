@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-public import QICLean.Analysis.Projection.MatrixStarProjection
 public import TNLean.QCA.State.StateSpace
-public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
-public import Mathlib.Analysis.CStarAlgebra.GelfandNaimarkSegal
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
-public import QICLean.Analysis.Order.PosSemidefCommute
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 
 /-!
 # Uniqueness of the state supported in primitive MPS ground spaces

@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
-public import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondClosureSeamMovement
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
 
 /-!
 # Spanning of the labelled-bond torus plaquette parent kernel (`width, height ≥ 2`)

@@ -6,16 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolPhysicalPreparation
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Fintype.BigOperators
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
-public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
-public import TNLean.Network.DistributedContraction.IdentityBondCutRank
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.Order.Floor.Semiring
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import TNLean.Network.DependentBond.DependentNetworkColumn
+public import TNLean.Network.DependentBond.WholeGroupContraction
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
+import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+import TNLean.Network.DistributedContraction.IdentityBondCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Physical matrix product state approximation by the chain-sweep protocol

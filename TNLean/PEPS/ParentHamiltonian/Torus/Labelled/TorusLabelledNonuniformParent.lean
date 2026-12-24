@@ -6,15 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-public import TNLean.Network.DependentBond.DependentDiagonalContraction
-public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
-public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
-public import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
-public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
 public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.Network.DependentBond.DependentDiagonalContraction
+import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
+import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutCoefficientSupport
 
 /-!
 # Nonuniform labelled-bond torus parent classification (`width, height ≥ 2`) and odd-period no-go

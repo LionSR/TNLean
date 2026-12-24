@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import Mathlib.RingTheory.FiniteLength
 
 /-!
 # Normal form and gauge symmetries for `(m, 1)`-compressed subspaces in `M_{m+2}(ℂ)`

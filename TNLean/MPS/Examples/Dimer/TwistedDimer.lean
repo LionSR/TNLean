@@ -5,11 +5,12 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
-public import TNLean.MPS.Tensor.Words.ScaledNormality
 public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
 
 /-!
 # The graded quantum-dimer twist at `x = 7/8`

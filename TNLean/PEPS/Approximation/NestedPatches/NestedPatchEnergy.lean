@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
 public import QICLean.ManyBody.Sites.Lattice.NestedPatches
-public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.Analysis.Parameter.PatchFilterParameters
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
+import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.Analysis.Parameter.PatchFilterParameters
 
 /-!
 # Energy of minimizing nested patch filters

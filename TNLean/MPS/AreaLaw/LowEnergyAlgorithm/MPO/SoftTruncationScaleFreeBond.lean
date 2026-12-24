@@ -5,7 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
+public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Sites.Support
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOSourceRange
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 
 /-!
 # A soft-truncation MPO whose bond does not grow with the scale

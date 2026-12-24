@@ -5,13 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BNT.Basic
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 
 /-!

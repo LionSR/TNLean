@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Cells.CoarseRectangleTemplates
-public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
 public import TNLean.PEPS.AreaLaw.AmplificationProof
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
 
 /-!
 # Coarse information outside a sublinear collar

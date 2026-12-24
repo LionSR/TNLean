@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.IndependentLegContraction
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 
 /-!
 # Native torus edges and independent incidence products

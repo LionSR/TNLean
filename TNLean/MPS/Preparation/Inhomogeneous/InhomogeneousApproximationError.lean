@@ -6,15 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import QICLean.Analysis.Norm.NormedRingTelescoping
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import QICLean.Analysis.Real.PowerExponential
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Normalized pair approximation from ordered transfer mixing

@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Operations
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Kraus.WordSpan
-public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+public import QICLean.Channel.KrausMap.KrausAction
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.PiTensorProduct
 
 /-!
 # Single-block `(d - 1, 1)`-compressed expansion and projection invariance

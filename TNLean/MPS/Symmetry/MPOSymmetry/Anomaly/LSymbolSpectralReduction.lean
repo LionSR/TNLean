@@ -5,12 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import QICLean.Spectral.Radius.PowerDecay
-public import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+import QICLean.Spectral.Radius.PowerDecay
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Discrete finite-group cohomology, gauge transport, and spectral action reductions
@@ -37,7 +44,7 @@ Source context: arXiv:2203.12563, Section 4, lines 1361--1390; arXiv:2502.20257,
 
 noncomputable section
 
-open Filter Topology MPTensor MPOTensor MPOTensor.GroupFamily TNLean.Algebra ScalarCohomology
+open Filter Topology MPTensor MPOTensor MPOTensor.GroupFamily ScalarCohomology
 open TNLean.MPS.MixedTransferSpectrum
 open scoped Matrix BigOperators Kronecker ComplexOrder ScalarCohomology
 

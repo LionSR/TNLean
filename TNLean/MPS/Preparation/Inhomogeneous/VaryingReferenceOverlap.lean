@@ -5,7 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
 # Ordered overlap with varying density-matrix references

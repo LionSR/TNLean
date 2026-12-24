@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.Running
-public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # Two copies of one block

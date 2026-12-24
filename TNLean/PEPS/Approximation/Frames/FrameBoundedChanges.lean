@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Sheet.TaggedBirthDeath
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
 public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
 
 /-!
 # Births, deaths and exchanges as bounded changes

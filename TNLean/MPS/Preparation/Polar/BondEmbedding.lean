@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.BlockSum
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Embedding virtual bonds in a common space

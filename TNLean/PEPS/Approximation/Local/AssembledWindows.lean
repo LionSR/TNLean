@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Local.TileProduct
+public import TNLean.PEPS.Approximation.Local.TilePurification
+import TNLean.PEPS.Approximation.Local.NestedMarginals
 
 /-!
 # Simultaneous window marginals of the assembled pure state

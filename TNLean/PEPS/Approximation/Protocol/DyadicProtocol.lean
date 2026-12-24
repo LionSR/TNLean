@@ -6,13 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-public import QICLean.Channel.PartialTrace.ProtocolDensityError
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 public import QICLean.Circuit.Party.Original.Density
-public import QICLean.Circuit.Party.Original.Sequence
+public import TNLean.PEPS.Approximation.Frames.SheetStack
+import QICLean.Channel.PartialTrace.ProtocolDensityError
 
 /-!
 # The consequences of Proposition 7.1 used in §8

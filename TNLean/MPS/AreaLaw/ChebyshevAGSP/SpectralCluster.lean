@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
-public import QICLean.Spectral.LowEnergy.Cluster
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Spectral.LowEnergy.Cluster
 
 /-!
 # The actual low spectral cluster of the two exterior truncations

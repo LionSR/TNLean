@@ -7,11 +7,6 @@ module
 
 public import TNLean.PEPS.Tensor.Network.Defs
 
-public import Mathlib.Data.Matrix.Basic
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.Logic.Equiv.Prod
-
 /-!
 # Local virtual operations for injective PEPS tensors
 

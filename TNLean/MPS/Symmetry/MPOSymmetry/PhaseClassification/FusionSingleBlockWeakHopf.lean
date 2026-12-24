@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionHaarCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockModularGroupLike
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Single-Block (`s = 1`) Specialization of `MultiBlockWeakHopfData`

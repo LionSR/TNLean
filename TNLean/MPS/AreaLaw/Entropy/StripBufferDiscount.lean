@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Buffered discount and entropy bound for a strip

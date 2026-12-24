@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # The fundamental theorem for injective tensors up to a phase

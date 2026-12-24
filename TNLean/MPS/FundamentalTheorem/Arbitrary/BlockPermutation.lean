@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Block permutations of weighted direct sums, and their complete reducibility

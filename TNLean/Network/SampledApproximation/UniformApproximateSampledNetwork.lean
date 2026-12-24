@@ -7,12 +7,9 @@ module
 
 public import QICLean.Circuit.Party.Compression.Construction
 public import QICLean.Circuit.Party.Compression.GateExpansion.CoefficientBounds
-public import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
 public import QICLean.Circuit.Party.Compression.GateExpansion.Reexpansion
 public import TNLean.Network.SampledApproximation.UniformApproximateNetworkBounds
-public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Uniform operator networks from approximate expansions of original gates

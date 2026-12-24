@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.Tensor.Gauge.TPGauge
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Trace-preserving gauges of unital injective tensors

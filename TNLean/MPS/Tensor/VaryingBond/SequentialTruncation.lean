@@ -5,19 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.Entropy.VonNeumann.SpectralTail
-public import QICLean.Spectral.Eigenvalue.KyFanNorm
-public import QICLean.ManyBody.Replica.RelativePin
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
-public import QICLean.Analysis.Norm.UnitNormalizationDistance
-public import QICLean.ManyBody.Sites.RegionState
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # Sequential truncation of a chain vector

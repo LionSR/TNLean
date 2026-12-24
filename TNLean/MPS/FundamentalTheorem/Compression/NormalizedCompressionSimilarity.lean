@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
-public import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
 
 /-!
 # Similarity from a normalized split compression

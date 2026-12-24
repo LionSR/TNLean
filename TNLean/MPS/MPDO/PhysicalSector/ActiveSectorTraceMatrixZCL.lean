@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
-public import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
+import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Zero correlation length on an active-sector trace matrix

@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Dimension.Finite
 public import TNLean.PEPS.Examples.Cluster.ClusterStabilizer
+import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # The honeycomb cluster state as a PEPS

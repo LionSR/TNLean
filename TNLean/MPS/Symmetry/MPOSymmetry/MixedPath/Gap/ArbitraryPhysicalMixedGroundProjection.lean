@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalEndpointAttachment
+public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Ground projections of the arbitrary-alphabet mixed path

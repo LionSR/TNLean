@@ -5,20 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import Mathlib.Data.Nat.Sqrt
-public import Mathlib.Data.Finset.NoncommProd
-public import QICLean.Algebra.Combinatorics.DyadicBlock
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.LowEnergy.HierarchyLevels
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
 
 /-!
 # The three energy normalizations in the AKLV geometry

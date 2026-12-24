@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
-public import QICLean.Algebra.Matrix.MatrixCongruence
+public import TNLean.MPS.Operator.Periodic.LPDO
+import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Algebra.Matrix.MatrixCongruence
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Strong and weak symmetries through purifications

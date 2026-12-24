@@ -5,14 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.ReductionExistence
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
-public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Gauge.FiniteLength
 
 /-!
 # Virtual gauges relating physical adjoints and group inverses

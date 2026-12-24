@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
 public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
-public import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-public import QICLean.Analysis.Parameter.ViableRefinementParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+import QICLean.Analysis.Parameter.RefinementOutputPolynomialBound
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # An original-ground reference, including flat spectra

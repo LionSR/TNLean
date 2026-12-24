@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Virtual symmetry transport at a compact stationary-support limit

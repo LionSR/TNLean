@@ -6,10 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.SimpleMPO.Vectorized
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Virtual unitary rigidity of canonical matrix product unitaries

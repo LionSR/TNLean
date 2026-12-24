@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteExpansion
 public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Branch networks of a small-patch rewrite

@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-public import TNLean.PEPS.Tensor.SquareLattice.Basic
 public import QICLean.ManyBody.Sites.Lattice.NearestNeighborCrossing
-public import TNLean.PEPS.Tensor.Network.IsoTransport
-public import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+import QICLean.ManyBody.Entropy.Filter.ZeroFloorEnergy
 
 /-!
 # Original interaction supports in the integer rectangle

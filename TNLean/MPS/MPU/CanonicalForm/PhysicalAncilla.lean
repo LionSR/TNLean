@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 public import TNLean.MPS.Operator.Unitary.Simple
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.BlockingTransfer
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Attaching a physical identity ancilla to a matrix product unitary

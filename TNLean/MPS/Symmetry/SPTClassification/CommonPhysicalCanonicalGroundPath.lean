@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
+public import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
 
 /-!
 # Exact MPS ground states along the canonical fixed-point path

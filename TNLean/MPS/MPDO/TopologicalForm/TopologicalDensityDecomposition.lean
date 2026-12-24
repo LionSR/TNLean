@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Density decomposition by recursive fusion histories

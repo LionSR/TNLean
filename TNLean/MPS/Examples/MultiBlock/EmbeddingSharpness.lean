@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPairOneBlock
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPairOneBlock
 
 /-!
 # Sharpness of the one-block threshold for the embeddings

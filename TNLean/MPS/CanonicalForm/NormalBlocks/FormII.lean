@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Tensor.DirectSum.BlockGauge
-public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+public import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Gauge normalization from CPSV canonical form to canonical form II

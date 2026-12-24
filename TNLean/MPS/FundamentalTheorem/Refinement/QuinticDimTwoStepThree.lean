@@ -5,7 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 
 /-!
 # Quintic dimension-2 `â` normal form, step-3 expansion, and `(2 + 3)` row gauge

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Positive.Field
 public import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!
 # The positive-rational GNVW index for general one-dimensional spin systems

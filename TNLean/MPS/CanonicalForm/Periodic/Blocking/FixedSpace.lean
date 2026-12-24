@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
-public import QICLean.Channel.Schwarz.Closure
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
-public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
-public import Mathlib.FieldTheory.Separable
-public import Mathlib.Dynamics.PeriodicPts.Defs
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.HLift
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.OrbitSum
 
 /-!
 # Periods of fixed points after blocking

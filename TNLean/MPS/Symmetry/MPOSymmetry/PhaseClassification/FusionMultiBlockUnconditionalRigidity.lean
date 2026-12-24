@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Unconditional Multi-Block Ocneanu Rigidity, Orbit Clopenness, and Phase Invariance

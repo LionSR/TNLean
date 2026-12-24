@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 
 /-!
 # The coefficient-identity witness on a single window

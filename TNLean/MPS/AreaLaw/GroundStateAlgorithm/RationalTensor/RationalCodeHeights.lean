@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Heights of explicit rational coordinates

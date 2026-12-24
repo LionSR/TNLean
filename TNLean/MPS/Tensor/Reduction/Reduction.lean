@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 public import QICLean.Algebra.Matrix.ComplexOfRing
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.Tactic.MatrixReciprocalSmul
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Tactic.Attr
 
 /-!
 # Rectangular reductions of matrix product state tensors

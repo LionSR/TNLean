@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Logic.Equiv.Fin.Basic
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 
 /-!

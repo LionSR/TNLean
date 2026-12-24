@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Module.QuadraticFormRadical
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramQuadratic
-public import Mathlib.LinearAlgebra.Prod
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.Analysis.Matrix.MeasurableSpace
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Complex
+public import Mathlib.LinearAlgebra.QuadraticForm.Radical
+import QICLean.Algebra.Module.QuadraticFormRadical
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
 
 /-!
 # Generic positivity of the one-wall norm coefficient

@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedMixedPathGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMixedCanonicalParentPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
 
 /-!
 # Weighted three-stage canonical parent path and endpoint gauge pullback on `JointMixedPhysical`

@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Group matrix product operators from a three-cocycle: fusion tensors and the inverse cocycle

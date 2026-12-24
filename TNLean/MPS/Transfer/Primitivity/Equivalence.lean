@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 public import TNLean.MPS.Transfer.Primitivity.Definitions
-public import TNLean.MPS.Tensor
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Proposition 3 of the quantum Wielandt paper

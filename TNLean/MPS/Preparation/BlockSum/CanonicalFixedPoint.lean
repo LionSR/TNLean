@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.Ergodicity
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+import QICLean.Channel.Irreducible.Ergodicity
 
 /-!
 # Faithful fixed points of the canonical basis blocks

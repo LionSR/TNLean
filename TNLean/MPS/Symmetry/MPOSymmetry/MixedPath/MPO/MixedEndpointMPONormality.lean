@@ -8,9 +8,9 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
 
 /-!
 # Injectivity of the mixed endpoint MPO

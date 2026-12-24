@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlockUniqueness
 
 /-!

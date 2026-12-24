@@ -5,15 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
 public import TNLean.MPS.Tensor.Physical.SupportedPolar
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import TNLean.MPS.Tensor.Chain.Defs
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # The approximating state for blocks of prescribed lengths

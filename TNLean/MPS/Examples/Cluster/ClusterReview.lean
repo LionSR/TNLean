@@ -6,12 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Cluster.Cluster
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.Symmetry.StringOrder.StringOrder
 
 /-!
 # Cluster state: the review tensor and the controlled-`Z` construction

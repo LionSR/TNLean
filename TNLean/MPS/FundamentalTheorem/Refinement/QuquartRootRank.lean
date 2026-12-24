@@ -5,8 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
-public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveSkewReduction
+import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import TNLean.MPS.FundamentalTheorem.Refinement.DimFiveCompElim
+import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 
 /-!
 # Dimension-Five Power Bound and Unconditional Ququart (`d ≤ 4`) Theorem 4.1

@@ -5,8 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 
 /-!
 # Perron–Frobenius dimensions of fusion rings

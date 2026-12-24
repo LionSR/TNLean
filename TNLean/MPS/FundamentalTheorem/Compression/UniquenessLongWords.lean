@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.LongWords
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.Compression.LongWords
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
 
 /-!
 # Long words and the one-block theorem

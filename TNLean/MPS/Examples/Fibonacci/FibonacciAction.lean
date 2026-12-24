@@ -5,9 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
-public import TNLean.MPS.Examples.Rings.GoldenRing
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Fibonacci action: the regular representation on two normal states

@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Model.Measurement
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # Exact preparation of the periodic state on short chains

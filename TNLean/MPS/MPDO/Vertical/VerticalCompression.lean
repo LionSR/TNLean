@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.NormalCommutant
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.CanonicalForm.NormalBlocks.PeripheralTrace
 public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.PeripheralTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Compressions of the vertically viewed tensor of a density operator

@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTensor
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The canonical parent limit for a two-block uncle tensor

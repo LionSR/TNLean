@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsInvariance
 
 /-!
 # Controlled-Z / SIMPS circuit obstructions and phase separation

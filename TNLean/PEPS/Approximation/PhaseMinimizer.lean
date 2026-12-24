@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
 # The minimizing phase in the polynomial-PEPS error

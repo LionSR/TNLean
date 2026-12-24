@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
-public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
-public import QICLean.ManyBody.Sites.Placement.RegionPlacement
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import QICLean.ManyBody.Sites.Placement.RegionPlacement
 
 /-!
 # Regional projector commutation through product site maps

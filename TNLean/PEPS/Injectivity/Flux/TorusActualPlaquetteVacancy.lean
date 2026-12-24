@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
-public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
 public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 
 /-!
 # Actual vacancy of the neighbouring native plaquette

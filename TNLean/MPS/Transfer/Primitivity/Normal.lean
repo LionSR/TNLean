@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.PrimitiveFixedPoint
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 public import TNLean.MPS.Tensor
 

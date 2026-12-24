@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.QCA.Automorphism.NearestNeighborBlocking
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Arbitrary regrouping invariance and multi-blocking uniqueness of the GNVW index

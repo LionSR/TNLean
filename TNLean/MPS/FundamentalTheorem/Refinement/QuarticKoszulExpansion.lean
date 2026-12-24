@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 
 /-!
 # Word expansion for `D = 4` four-dimensional Koszul subspaces

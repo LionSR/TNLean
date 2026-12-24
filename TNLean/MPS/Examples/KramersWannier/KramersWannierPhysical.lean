@@ -6,8 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # The periodic Kramers–Wannier kernel and spin flip

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryKronecker
-public import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
-public import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
 public import TNLean.MPS.MPU.Circuit.RankTwoCircuitHelpers
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Circuit.Bounds.BalancedIntervalTree
+import TNLean.MPS.MPU.Circuit.Gates.RankTwoSchmidtSectors
+import QICLean.Circuit.Compile.Universality
+import QICLean.Circuit.Core.Qudit
 
 /-!
 # Balanced-tree controlled circuit recursion at cut rank two

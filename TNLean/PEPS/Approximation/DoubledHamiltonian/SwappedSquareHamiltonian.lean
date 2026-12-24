@@ -5,22 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Sites.ReplicaSwap
-public import QICLean.ManyBody.Sites.PairSwapPermutation
-public import QICLean.ManyBody.Sites.Support
-public import TNLean.PEPS.Tensor.Region.RegionBlock
-public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-public import QICLean.Spectral.Gap.DoubledSystemGap
-public import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
-public import QICLean.Analysis.Norm.L2OpNormReindex
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-public import QICLean.ManyBody.Sites.ConfigurationMap
+import QICLean.ManyBody.Sites.ReplicaSwap
+import QICLean.ManyBody.Sites.PairSwapPermutation
+import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
 
 /-!
 # The crossing-edge expansion of a swapped Hamiltonian

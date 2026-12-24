@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualPairGroupoidFamily
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
 
 /-!
 # Pair-groupoid weak-Hopf model and sharpness counterexamples

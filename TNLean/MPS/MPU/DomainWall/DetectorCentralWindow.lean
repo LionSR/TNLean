@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.LSymbolDomainWall
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
-public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import QICLean.Algebra.Cohomology.LSymbolDomainWall
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Central-window cyclic fusion for the finite-group anomaly detector

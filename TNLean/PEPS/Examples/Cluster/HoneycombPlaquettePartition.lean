@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.Cluster.HoneycombHexFace
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-public import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.Injectivity.Region.UnionClosure
 
 /-!
 # General hexagonal-plaquette blocking of the honeycomb cluster PEPS

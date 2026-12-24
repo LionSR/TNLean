@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoAncillaHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoDisorderRemoval
-public import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Excited-spectrum operator analysis for `2 × 2` regular PEPS renormalization

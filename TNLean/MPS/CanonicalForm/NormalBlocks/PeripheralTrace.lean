@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import QICLean.Channel.Peripheral.Spectrum.Conjugation
-public import QICLean.Channel.Schwarz.Basic
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 
 /-!
 # Periodic irreducible tensors have traceless letters

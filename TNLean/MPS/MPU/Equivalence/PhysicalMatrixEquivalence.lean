@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 
 /-!
 # Stabilized equivalence for a retained physical matrix

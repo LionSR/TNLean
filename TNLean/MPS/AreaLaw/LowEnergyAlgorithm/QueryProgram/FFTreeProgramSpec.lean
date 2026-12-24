@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 
 /-!
 # Specification of `ffAlgorithmProgram`

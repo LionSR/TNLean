@@ -6,13 +6,12 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Kraus.BlockTriangularWord
-public import QICLean.Algebra.Module.Subquotient
-public import TNLean.MPS.Tensor.Words.Basic
 public import TNLean.MPS.Tensor.Reduction.Reduction
-public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # The multi-block asymmetric compression data

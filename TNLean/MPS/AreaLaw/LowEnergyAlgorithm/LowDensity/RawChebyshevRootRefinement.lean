@@ -6,13 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-public import QICLean.Spectral.LowEnergy.WindowExtraction
-public import QICLean.Spectral.Filter.ChebyshevSpectralProjector
-public import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+import QICLean.Spectral.LowEnergy.WindowExtraction
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Whole-chain raw Chebyshev root refinement with zero generator blowup

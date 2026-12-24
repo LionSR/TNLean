@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
-public import TNLean.PEPS.Tensor.Network.IdentityInsertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization
-public import Mathlib.Algebra.Algebra.Equiv
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization
+import TNLean.PEPS.Tensor.Network.IdentityInsertion
+import TNLean.PEPS.FundamentalTheorem.Injective.InsertionCoefficientRealization
 
 /-!
 # Edge-blocked insertion algebra for PEPS

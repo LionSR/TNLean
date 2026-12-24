@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.Circuit.Core.Qudit
-public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 public import TNLean.MPS.MPU.Circuit.CutMetrics.PhysicalCutConfigurations
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+public import QICLean.Circuit.Core.SiteControlled
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 
 /-!
 # Cut-rank inheritance and qubit-gate helpers for rank-two exact circuits

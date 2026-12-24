@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-public import Mathlib.LinearAlgebra.Vandermonde
-public import QICLean.Algebra.Polynomial.NewtonGirard
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Kraus.MixedMap.Basic
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # Mixed transfer spectrum and continuous simple fixed points

@@ -6,10 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeNormalization
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Canonical projection constraints under joint boundary normalization

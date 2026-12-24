@@ -7,11 +7,6 @@ module
 
 public import QICLean.ManyBody.Sites.Template.Defs
 public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
 
 /-!
 # Bounded unions of lattice rectangles as templates

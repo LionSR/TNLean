@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Operator.Simple.CommutingForm
-public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Kraus.Transfer
 
 /-!
 # Correlators of block observables in a translation-invariant matrix product state

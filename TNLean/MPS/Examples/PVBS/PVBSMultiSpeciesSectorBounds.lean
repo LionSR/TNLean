@@ -5,8 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesDecoupling
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Active-Volume Subspaces, Suffix Projections, and Duplicate-Sector Bounds for Multi-Species PVBS

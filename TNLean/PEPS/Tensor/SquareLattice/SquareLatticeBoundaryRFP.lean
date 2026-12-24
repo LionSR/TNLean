@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.PEPS.Tensor.SquareLattice.SquareLatticeBoundaryMPO
+public import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # PEPS boundary renormalization fixed points on the square lattice

@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Flux.RegularFluxCreationState
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
 public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-
-public import QICLean.Algebra.Matrix.MonomialMatrix
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+import QICLean.Algebra.Matrix.MonomialMatrix
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Coherent flux creation in an actual regular region

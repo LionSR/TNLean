@@ -7,11 +7,11 @@ module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.SourceBootstrapEntropy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleSourceEntropy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleBootstrapGeometry
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
+public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
+import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.RectangleBootstrapGeometry
+import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 
 /-!
 # The physical safe-box exponent bootstrap

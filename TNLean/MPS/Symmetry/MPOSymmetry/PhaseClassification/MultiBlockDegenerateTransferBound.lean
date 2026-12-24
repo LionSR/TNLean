@@ -5,14 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
-public import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
-public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
-public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import QICLean.Analysis.Calculus.CauchyTransform
+public import QICLean.ManyBody.Sites.Lattice.RingDistance
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+import QICLean.ManyBody.Hamiltonian.RingGaussianFilter
+import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.MixedObservableInsertion
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Degenerate Hastings–Koma clustering and uniform multi-block transfer spectral bound

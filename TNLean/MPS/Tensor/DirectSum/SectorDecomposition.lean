@@ -6,12 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Algebra.Polynomial.ScalarPowerSumIdentity
-
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Sector decompositions

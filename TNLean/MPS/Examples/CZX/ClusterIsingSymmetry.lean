@@ -6,8 +6,10 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
-public import TNLean.MPS.Examples.CZX.CZXUnitary
-public import TNLean.Algebra.CyclicSuccessor
+public import TNLean.MPS.Examples.CZX.CZXTensor
+import TNLean.MPS.Examples.CZX.CZXUnitary
+import TNLean.Algebra.CyclicSuccessor
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The `ℤ₂` group-cocycle operator as a symmetry of spin-chain Hamiltonians

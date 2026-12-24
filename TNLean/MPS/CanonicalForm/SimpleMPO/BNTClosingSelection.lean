@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
 
 /-!
 # Nonzero physical-trace closing matrices

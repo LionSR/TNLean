@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 
 /-!
 # Full-`â` basis, `dim range(f, g) = 2`, and generic `g ≡ 0` square invertibility (`m ≥ 3`)

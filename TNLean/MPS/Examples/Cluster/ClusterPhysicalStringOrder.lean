@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Cluster.ClusterReview
 public import QICLean.Algebra.SpinCover.Basic
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Physical string order in the cluster state

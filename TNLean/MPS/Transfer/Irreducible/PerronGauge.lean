@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausGauge
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Irreducible.AdjointFamily
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Gauge.TPGauge
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Kraus.Transfer
 
 /-!
 # Perron–Frobenius gauges for irreducible MPS tensors

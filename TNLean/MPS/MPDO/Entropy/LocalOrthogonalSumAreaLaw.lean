@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
 # Saturated area law for local orthogonal sums

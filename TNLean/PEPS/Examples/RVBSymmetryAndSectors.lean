@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.SingletMatrix
-public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 public import TNLean.PEPS.Examples.RVB
 public import TNLean.PEPS.Graph.Region.OnSiteOperator
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 
 /-!
 # RVB PEPS symmetries, odd-area vanishing, and topological flux sectors

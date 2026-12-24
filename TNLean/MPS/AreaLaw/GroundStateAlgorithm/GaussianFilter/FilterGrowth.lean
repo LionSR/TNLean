@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Uniform logarithmic bounds for the Gaussian-filter parameters

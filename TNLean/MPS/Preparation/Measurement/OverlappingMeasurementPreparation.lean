@@ -5,14 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-public import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 public import QICLean.Circuit.Model.AsymptoticPreparation
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 
 /-!
 # Normal-sector expansions with measurements in logarithmic depth

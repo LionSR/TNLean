@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.OperatorNormFrobenius
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
 
 /-!
 # The positive part relative to the block weights

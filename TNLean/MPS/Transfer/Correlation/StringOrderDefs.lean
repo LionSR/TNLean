@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.KrausMap.KrausFreedom
-public import QICLean.Channel.KrausMap.KrausRepresentation
 public import QICLean.Kraus.MixedMap.Basic
-public import QICLean.Spectral.Radius.PowerDecay
-public import Mathlib.Analysis.Matrix.Order
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
+public import TNLean.MPS.Tensor
+import QICLean.Kraus.Transfer
+import QICLean.Channel.KrausMap.KrausFreedom
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # String order: definitions and condition equivalences

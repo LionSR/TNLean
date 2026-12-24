@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 public import TNLean.MPS.Transfer.Irreducible.Periodic
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
 
 /-!
 # The period-two Néel tensor

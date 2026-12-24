@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.PreBialgebra
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.PreBialgebra
 
 /-!
 # Weak-Hopf representations realized by boundary operators

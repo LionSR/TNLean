@@ -5,11 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.FinCases
-
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 
 /-!

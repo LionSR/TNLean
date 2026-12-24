@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Splitting the region vertex product across an inserted site

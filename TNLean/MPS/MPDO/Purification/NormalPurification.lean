@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.MPDO.Purification.Symmetry
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import TNLean.MPS.Operator.Periodic.LPDO
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.MPDO.Purification.Symmetry
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 
 /-!
 # Strong on-site symmetry of a matrix product density operator with a normal purification

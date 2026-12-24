@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
 public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import QICLean.Algebra.Matrix.MatrixSubspaceFactorization
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Two reductions with different flags

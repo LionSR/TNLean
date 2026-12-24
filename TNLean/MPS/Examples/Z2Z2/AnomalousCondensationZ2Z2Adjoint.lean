@@ -5,7 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the adjoint of the condensation defect

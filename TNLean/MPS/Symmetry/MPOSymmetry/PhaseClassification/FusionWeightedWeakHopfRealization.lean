@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Projection.TwoForms
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockActionGram
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
 
 /-!
 # Raw-data weighted weak-Hopf realization from gauge-equivalent action L-matrices

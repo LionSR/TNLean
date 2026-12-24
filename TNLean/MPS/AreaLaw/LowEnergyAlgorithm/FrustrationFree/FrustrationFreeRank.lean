@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Gap.RegionalReplacementGap
-public import QICLean.ManyBody.Sites.Lattice.ChainCut
-public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # Rank of the regional frustration-free replacement

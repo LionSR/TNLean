@@ -6,11 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
-public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Channel.Schmidt.Rank
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Channel.Schmidt.Rank
+import QICLean.Channel.Irreducible.SpectralRadius
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # A tensor in canonical form for given standard-form gates

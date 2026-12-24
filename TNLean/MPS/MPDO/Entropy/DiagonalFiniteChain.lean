@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Periodic.DiagonalCutRank
-public import TNLean.MPS.Operator.DensityOperator.AreaLaw
-public import Mathlib.Analysis.Matrix.Hermitian
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+import TNLean.MPS.Operator.DensityOperator.AreaLaw
 
 /-!
 # Diagonal finite-chain matrix product operators

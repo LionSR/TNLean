@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # Cut ranks of the actual physical parity products

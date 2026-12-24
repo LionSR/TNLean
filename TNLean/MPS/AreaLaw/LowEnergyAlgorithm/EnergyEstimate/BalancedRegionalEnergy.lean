@@ -7,17 +7,10 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.Analysis.Order.QuadraticScalarShift
-public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Replica.RelativePin
-public import TNLean.Algebra.RegionTensorCoordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import QICLean.Analysis.Order.QuadraticScalarShift
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Recursive energy estimates on a fixed interval tree

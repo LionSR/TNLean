@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
 
 /-!
 # Exact fusion of the mixed endpoint MPO

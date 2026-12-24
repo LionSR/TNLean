@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The entropy window of Hastings' area-law proof

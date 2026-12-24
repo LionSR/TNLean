@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExactSchedule
-public import QICLean.Analysis.Norm.BlockDiagonalNorm
-public import QICLean.Analysis.Norm.L2OpNormReindex
-public import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
+import QICLean.Analysis.Norm.BlockDiagonalNorm
 
 /-!
 # Uniform product error for the scheduled QR gates

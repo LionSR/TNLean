@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import TNLean.MPS.Tensor.Overlap
 

@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Physical similarities of the bond-two singleton base model

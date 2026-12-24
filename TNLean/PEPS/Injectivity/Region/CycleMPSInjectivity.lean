@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Arc injectivity of the cycle tensor from block injectivity of the MPS tensor

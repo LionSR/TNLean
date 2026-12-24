@@ -5,16 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
 public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+public import QICLean.Kraus.BlockedConfiguration
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # The approximating state of a diagonal tensor

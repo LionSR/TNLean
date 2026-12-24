@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
-public import Mathlib.Analysis.Normed.Affine.Convex
-public import Mathlib.Analysis.Normed.Module.Ray
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import Mathlib.Analysis.Convex.Between
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Directed rays and radial restrictions of actual cell fans

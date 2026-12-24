@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsEndpoints
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 
 /-!
 # Cohomology invariance of split-index MPS under locally symmetric FDLUs

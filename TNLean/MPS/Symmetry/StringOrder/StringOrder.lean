@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-public import TNLean.MPS.Transfer.Correlation.StringOrderAux
-public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # String order parameters and local symmetry equivalence

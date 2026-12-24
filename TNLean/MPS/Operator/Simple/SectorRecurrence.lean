@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Combinatorics.DirectedWalkCoboundary
-public import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.Operator.Simple.SectorFactorization
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 
 /-!
 # Recurrence of the nonzero sector support graph

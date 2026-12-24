@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import QICLean.Algebra.Word.OrderedProduct
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Zero correlation length for MPO tensors

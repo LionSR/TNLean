@@ -6,12 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
-public import QICLean.Kraus.PrimitiveFixedPoint
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
-public import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 
 /-!
 # The faithful primitive fixed point of the Markov example

@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Allowed virtual renormalizations of endpoint action decompositions

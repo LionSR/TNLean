@@ -6,14 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Presentations by a basis of normal tensors in left-canonical gauge

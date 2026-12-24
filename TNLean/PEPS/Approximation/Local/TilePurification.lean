@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
-public import QICLean.ManyBody.Sites.CutMatrix
-public import QICLean.ManyBody.Sites.RegisterPurification
 public import TNLean.PEPS.Approximation.Local.TileWindows
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
+import QICLean.ManyBody.Sites.RegisterPurification
 
 /-!
 # Pure tile states with prescribed window marginals

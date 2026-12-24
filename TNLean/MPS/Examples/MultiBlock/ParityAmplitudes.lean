@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import TNLean.MPS.Tensor.Words.Basic
-public import TNLean.MPS.Tensor.Words.CyclicRotation
 public import TNLean.MPS.Examples.MultiBlock.ParityGraded
 public import TNLean.MPS.Examples.GHZ.GHZ
+import TNLean.MPS.Tensor.Words.Basic
+import TNLean.MPS.Tensor.Words.CyclicRotation
 
 /-!
 # Occupation parity and cyclic runs of the sign-weighted pair tensor

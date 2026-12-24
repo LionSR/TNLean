@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCReconstruction
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Hamiltonian.Models
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import QICLean.ManyBody.Dynamics.InteractionOperations
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Local projector kernels on a varying-bond open chain

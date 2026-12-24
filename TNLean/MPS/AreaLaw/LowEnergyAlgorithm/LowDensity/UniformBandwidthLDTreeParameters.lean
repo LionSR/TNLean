@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
-public import QICLean.Spectral.LowEnergy.WindowExtraction
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Bandwidth-uniform reference bonds and scalar helpers for low-density trees

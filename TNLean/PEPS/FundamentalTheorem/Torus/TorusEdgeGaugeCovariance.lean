@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
-public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+public import TNLean.PEPS.Tensor.Network.IsoTransport
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
 
 /-!
 # Conjugation covariance of the per-edge gauge on the torus

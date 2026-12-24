@@ -5,7 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.Ising.IsingTensors
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising anyon chain: the fusion rules of σ with the fermion

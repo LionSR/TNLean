@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Combinatorics.IndexInduction
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Positivity of the $\mathbb Z_2$-twisted quantum dimer

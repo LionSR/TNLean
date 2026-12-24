@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoExcitedSpectrum
 
 /-!
 # Canonical plaquette-projector no-go theorems for `2 × 2` regular PEPS renormalization

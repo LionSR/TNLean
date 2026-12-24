@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Query
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 
 /-!
 # Valid oracles

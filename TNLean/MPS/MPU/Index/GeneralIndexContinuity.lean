@@ -5,20 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import QICLean.Channel.KrausMap.KrausSupportAbsorption
-public import QICLean.Kraus.Word
-public import TNLean.MPS.Operator.PairAlphabet
 public import TNLean.MPS.MPU.Index.FactorFreeSandwich
-public import QICLean.Analysis.Topology.MatrixRankClosed
-public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.MPU.Index.IndexOfCanonicalForm
-public import TNLean.MPS.MPU.Index.ReducedToHatTransport
-public import TNLean.MPS.MPU.Simple.RectangularSourceRanks
-public import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
-public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-public import QICLean.Kraus.Transfer
+public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+import QICLean.Channel.KrausMap.KrausSupportAbsorption
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Analysis.Topology.MatrixRankClosed
+import TNLean.MPS.MPU.Index.ReducedToHatTransport
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Constancy of the MPU index along arbitrary continuous paths

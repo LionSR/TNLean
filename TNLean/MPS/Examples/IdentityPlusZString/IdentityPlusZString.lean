@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Hermitian.StateSymmetry
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # CPSV16 Example 4.12: strong and weak Pauli symmetries of `I^{⊗N} + σ_z^{⊗N}`

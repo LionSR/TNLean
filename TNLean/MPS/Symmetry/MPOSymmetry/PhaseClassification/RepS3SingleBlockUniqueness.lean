@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The single-block `L`-symbols of `Rep(S₃)` form one gauge orbit
@@ -24,7 +25,7 @@ Source: GLM23, `arXiv:2203.12563v3`, §§3, 5, `sec:examples` (`Rep(S₃)`, line
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 
 namespace MPSTensor.MPOSymmetry

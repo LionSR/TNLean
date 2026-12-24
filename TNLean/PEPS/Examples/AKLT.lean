@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Trace
 public import QICLean.Algebra.Unitary.SingletMatrix
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 

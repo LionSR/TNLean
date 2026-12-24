@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRStages
-public import TNLean.MPS.MPU.Circuit.ControlledTargetQRControl
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRFactors
 
 /-!

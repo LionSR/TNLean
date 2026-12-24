@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import QICLean.Channel.Choi.OperatorNormFrobenius
-public import QICLean.Spectral.Radius.PowerDecay
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.Tensor.Overlap
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Kraus.Transfer
 
 /-!
 # Half-chain Schmidt reduction for a translation-invariant MPS ring

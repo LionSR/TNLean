@@ -5,18 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.Analysis.Norm.ContractionChain
-public import QICLean.Analysis.Norm.ApproximateProjector
-public import QICLean.Channel.Schmidt.Decomposition
-public import QICLean.Analysis.Norm.RootChannel
-public import QICLean.Analysis.TraceInequality.TraceMulBound
-public import QICLean.ManyBody.Entropy.Filter.Stationarity
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import Mathlib.Analysis.Complex.ExponentialBounds
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
+import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
+import QICLean.Channel.Schmidt.Decomposition
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Hastings' entropy bound with an interaction-proportional velocity

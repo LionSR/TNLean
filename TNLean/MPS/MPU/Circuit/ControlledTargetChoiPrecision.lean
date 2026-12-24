@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
 public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiCoefficients
+import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
 
 /-!
 # Precision for the Choi contraction

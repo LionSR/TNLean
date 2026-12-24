@@ -6,12 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.Norm.NormedRingTelescoping
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowOverlapFactors
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
-public import QICLean.Analysis.Projection.SupportedRangeProjector
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowOverlapFactors
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowGram
 
 /-!
 # A uniform bound for the virtual prefix map

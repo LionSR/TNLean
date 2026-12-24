@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Swap symmetry transport after common blocking

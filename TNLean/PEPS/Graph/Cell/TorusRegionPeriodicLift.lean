@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionLiftRealization
-public import Mathlib.Analysis.Normed.Field.Basic
 
 /-!
 # Separation of the genuine planar region from its period translates

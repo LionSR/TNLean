@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
 public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
+import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
+import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
 
 /-!
 # The area law from the collar, amplification and two-family propositions

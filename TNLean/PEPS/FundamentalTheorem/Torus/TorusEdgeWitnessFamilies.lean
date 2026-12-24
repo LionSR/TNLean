@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 
 /-!
 # Translation-covariant absorbing gauge families on the torus

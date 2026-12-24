@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Lagrange
 public import TNLean.MPS.Examples.MultiBlock.Running
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Lagrange
 
 /-!
 # The running example: the matching, the factorization and the density theorem

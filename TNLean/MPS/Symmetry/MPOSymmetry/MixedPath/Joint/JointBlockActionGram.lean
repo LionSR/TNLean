@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Block-scalar physical Gram and action multiplicity Gram matrices

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import QICLean.Kraus.Wielandt.KrausIterateChoi
 
 /-!
 # A bounded alternative root of the cyclic-reset square

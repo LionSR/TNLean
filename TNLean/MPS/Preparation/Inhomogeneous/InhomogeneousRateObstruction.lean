@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcConjugation
-public import QICLean.Analysis.Isometry.UnitaryExpectation
-public import QICLean.Circuit.Model.UnitaryRing
-public import QICLean.Circuit.Protocol.WeightedGHZ
-public import QICLean.ManyBody.Sites.Lattice.Ring
-public import TNLean.MPS.Preparation.Circuit.StateApproximationError
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import QICLean.Circuit.Protocol.GHZ
+import QICLean.Analysis.Isometry.UnitaryExpectation
+import QICLean.Circuit.Model.UnitaryRing
+import QICLean.Circuit.Protocol.WeightedGHZ
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 
 /-!
 # Rate obstruction for inhomogeneous matrix product state preparation

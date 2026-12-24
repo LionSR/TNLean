@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
 
 /-!
 # Physical ranks of a prescribed faithful canonical OBC tensor

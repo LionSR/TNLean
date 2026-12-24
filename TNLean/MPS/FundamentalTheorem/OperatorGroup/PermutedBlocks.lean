@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import TNLean.MPS.Operator.ActionTensorReduction
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # L-symbols of blocks permuted by a group of matrix product operators

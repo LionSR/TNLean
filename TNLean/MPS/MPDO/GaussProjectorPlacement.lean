@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.GaussOperator
-public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
+public import TNLean.MPS.Operator.Simple.CommutingForm
 
 /-!
 # Finite-chain placement of the local Gauss projector

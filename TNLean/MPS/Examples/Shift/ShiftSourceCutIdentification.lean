@@ -7,6 +7,12 @@ module
 
 public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.Examples.Shift.ShiftStandardForms
+public import TNLean.MPS.Examples.Shift.ShiftSwapMatrices
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+public import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
+import TNLean.MPS.Examples.Shift.ShiftPublicIndex
 
 /-!
 # Source-cut identification for the unblocked and swap-transformed shift families

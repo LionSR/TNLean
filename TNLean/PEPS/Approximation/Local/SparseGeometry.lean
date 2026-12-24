@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Metric
-public import Mathlib.Data.Nat.Dist
 public import TNLean.PEPS.Approximation.Local.SeparatedPieces
 public import TNLean.PEPS.Approximation.Local.SparseRecords
 

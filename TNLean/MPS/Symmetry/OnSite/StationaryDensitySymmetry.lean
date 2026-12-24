@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausFreedom
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Channel.KrausMap.KrausFreedom
+import TNLean.MPS.Tensor.Physical.BlockedPolar
 
 /-!
 # Symmetry of a unique stationary matrix

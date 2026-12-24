@@ -7,18 +7,8 @@ module
 
 public import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Algebra.StarSubalgebra.CommutingProduct
-public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import QICLean.Algebra.Kronecker.SupportAlgebra
-public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-public import Mathlib.Data.Matrix.Basis
+public import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Actual finite output support factors of supplied MPU gates

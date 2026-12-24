@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Image
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 public import TNLean.PEPS.Tensor.Region.RegionBlock
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Transport of blocked-region injectivity along a graph isomorphism

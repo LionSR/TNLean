@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
-public import TNLean.PEPS.Injectivity.GInjective.GIsometric
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveConcatenation
+import TNLean.PEPS.Injectivity.GInjective.GIsometric
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # G-isometry under contraction of a two-dimensional link

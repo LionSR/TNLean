@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Module.BipartiteSumUniqueness
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import QICLean.Algebra.Module.BipartiteSumUniqueness
 
 /-!
 # Two-injective-tensor comparison for PEPS

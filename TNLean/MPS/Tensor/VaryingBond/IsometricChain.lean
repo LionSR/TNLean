@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Algebra.Word.OrderedProduct
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Isometric open-boundary chains by successive decompositions

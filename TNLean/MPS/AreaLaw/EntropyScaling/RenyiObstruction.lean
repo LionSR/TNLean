@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
-public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
-public import QICLean.Entropy.Renyi.Tail
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+import TNLean.MPS.Tensor.OpenMPS.CutReducedState
+import QICLean.Entropy.Renyi.Tail
+import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
 
 /-!
 # Rényi entropy obstruction to efficient MPS approximation

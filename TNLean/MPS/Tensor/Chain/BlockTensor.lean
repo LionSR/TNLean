@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Chain.Defs
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Blocking
 
 /-!
 # Blocking a site-dependent chain

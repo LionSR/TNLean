@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
-public import TNLean.MPS.Operator.ActionTensorReduction
+public import TNLean.MPS.Operator.ReductionComposition
 
 /-!
 # Composition and action of exact boundary decompositions

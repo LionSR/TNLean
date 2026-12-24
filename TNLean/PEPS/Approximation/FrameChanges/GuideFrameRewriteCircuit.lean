@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
-public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
-public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+public import QICLean.Circuit.Party.Original.Sequence
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
+import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
 
 /-!
 # A small-patch rewrite between frames of guides as one gate

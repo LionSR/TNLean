@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-public import Mathlib.Logic.Equiv.Prod
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Actual shared-leg charge coordinates

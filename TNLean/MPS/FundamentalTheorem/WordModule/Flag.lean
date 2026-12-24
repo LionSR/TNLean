@@ -5,12 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.RingTheory.Noetherian.Basic
-public import QICLean.Algebra.Module.Subquotient
 public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
-public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
+import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import QICLean.Spectral.Eigenvalue.ConstantTracePowers
 
 /-!
 # The composition-series flag of the asymmetric compression theorem

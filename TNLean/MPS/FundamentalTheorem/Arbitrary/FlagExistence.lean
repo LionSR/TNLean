@@ -6,14 +6,17 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import QICLean.Kraus.IrreducibleAction
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # Flags and reductions for admissible families

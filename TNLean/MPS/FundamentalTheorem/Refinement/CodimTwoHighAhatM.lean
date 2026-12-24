@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
 
 /-!
 # Normalization and rank-2 `(f, g)` square invertibility for `dim â(S) = m`

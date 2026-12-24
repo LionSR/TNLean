@@ -5,17 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import QICLean.Channel.Irreducible.Basic
 public import TNLean.MPS.Tensor
-public import QICLean.Kraus.Wielandt.PrimitiveCriterion
-public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Kraus.PrimitiveFixedPoint
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
-public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 
 /-!
 # Normality from an irreducible transfer map without peripheral spectrum

@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
 public import TNLean.MPS.Operator.Simple.HayashiSectorProjector
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovKeyFormula
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Normal-sector projectors from quantum-Markov sectors

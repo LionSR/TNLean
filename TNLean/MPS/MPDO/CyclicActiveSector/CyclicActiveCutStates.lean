@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutCoordinates
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionContraction
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Left and right states at cyclic-active cuts

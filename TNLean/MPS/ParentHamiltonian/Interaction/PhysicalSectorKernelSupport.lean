@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-public import Mathlib.Data.Fin.Embedding
-public import QICLean.Analysis.Projection.MatrixStarProjection
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Physical sectors of a periodic projector kernel

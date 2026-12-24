@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Circuit.Model.ProductPreparation
-public import QICLean.Circuit.Model.QCccOneRound
+public import QICLean.Circuit.Model.QCcc
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Preparation.Measurement.ArbitraryOriginalSitePreparation
+import QICLean.Circuit.Model.ProductPreparation
+import QICLean.Circuit.Model.QCccOneRound
+import QICLean.Circuit.Model.AsymptoticPreparation
 
 /-!
 # Classification of translation-invariant matrix product states under `QCcc`

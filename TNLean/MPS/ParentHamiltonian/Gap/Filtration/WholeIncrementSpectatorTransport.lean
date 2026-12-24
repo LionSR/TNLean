@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
 
 /-!
 # Spectator transport for whole interval increments

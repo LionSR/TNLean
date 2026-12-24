@@ -6,13 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
-public import QICLean.Representation.Bell.ReplicaPrevector
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedEnergy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
 
 /-!
 # The scanner estimate and four norm comparisons

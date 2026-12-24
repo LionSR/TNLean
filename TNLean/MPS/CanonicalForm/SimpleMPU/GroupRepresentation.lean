@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Matrix product unitary group representations

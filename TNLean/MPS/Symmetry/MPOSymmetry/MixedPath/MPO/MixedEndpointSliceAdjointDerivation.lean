@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import TNLean.MPS.Tensor.Physical.BlockedPolar
 
 /-!
 # Constructive multi-block and single-endpoint derivation of slice-adjoint matrices

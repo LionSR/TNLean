@@ -5,27 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import QICLean.Analysis.TensorProduct.OperatorPower
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import QICLean.Analysis.Support.ProjectionOrder
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Analysis.Projection.WeightedProjection
-public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.Spectral.Gap.RegionalReplacementGap
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeThreeRegion
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalSlices
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
 
 /-!
 # The improving family for a frustration-free chain

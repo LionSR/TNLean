@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
-public import QICLean.Algebra.Matrix.MatrixReindex
 public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.Operator.Unitary.SourceCuts
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
 
 /-!
 # Independent tensor products of matrix product unitaries

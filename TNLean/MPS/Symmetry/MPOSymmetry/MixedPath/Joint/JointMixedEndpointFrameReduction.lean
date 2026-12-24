@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointFrameSupport
-public import QICLean.Spectral.Gap.SupportedParentProjection
+public import QICLean.Spectral.Gap.IsometricCompressionGap
+import QICLean.Spectral.Gap.SupportedParentProjection
 
 /-!
 # Reduction of the actual joint endpoint interaction by its boundary frame

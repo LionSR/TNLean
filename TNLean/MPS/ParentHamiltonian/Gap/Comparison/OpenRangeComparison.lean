@@ -6,18 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.Algebra.Combinatorics.FinSum
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Comparison of parent interactions on open chains

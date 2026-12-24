@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.CleanWorkspace
 

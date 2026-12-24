@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-public import QICLean.Kraus.Word
-public import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The virtual support projector of the periodic group construction

@@ -5,9 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
 public import TNLean.MPS.Examples.CZY.CZYReduced
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # CZY fusion maps

@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
-public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+import TNLean.MPS.Tensor.OpenMPS.CutReducedState
+import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
+import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 
 /-!
 # Linear von Neumann entropy obstructs efficient MPS approximation

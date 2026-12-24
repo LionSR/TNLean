@@ -7,7 +7,13 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointSwap
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multi-block fusion endpoint embeddings, mixed-MPO embeddings, and block reindexing

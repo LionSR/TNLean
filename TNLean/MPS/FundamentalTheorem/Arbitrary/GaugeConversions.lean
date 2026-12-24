@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 
 /-!
 # From gauge relations to the library's gauge equivalences

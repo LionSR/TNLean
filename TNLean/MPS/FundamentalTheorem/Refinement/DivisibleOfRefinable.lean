@@ -5,16 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-public import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.SectorPhaseWord
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Refinability implies divisibility for a block form with unit weights

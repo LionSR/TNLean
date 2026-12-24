@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.ReductionComposition
-public import TNLean.MPS.Operator.ActionTensorReduction
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Nilpotent remainders of composite reductions

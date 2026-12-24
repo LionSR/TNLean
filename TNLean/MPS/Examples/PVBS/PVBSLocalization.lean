@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.PVBS
-public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
 # Geometric localization of the PVBS boundary particle

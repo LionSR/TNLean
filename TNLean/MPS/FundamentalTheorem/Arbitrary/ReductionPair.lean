@@ -5,21 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Order.JordanHolder
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import QICLean.Algebra.Module.Subquotient
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
-public import TNLean.MPS.Tensor.Reduction.ReductionResidual
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.RingTheory.FiniteLength
 
 /-!
 # Reduction pairs onto arbitrary targets and onto one block

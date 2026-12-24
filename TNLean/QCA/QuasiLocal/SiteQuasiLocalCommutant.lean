@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Central.Basic
-public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+import QICLean.Analysis.Norm.CStarMatrixKronecker
 
 /-!
 # Finite generation, relative commutants, and scalar center for general spin systems

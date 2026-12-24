@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
-public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # BNT refinements of CPSV canonical form
@@ -248,7 +252,6 @@ noncomputable def _root_.MPTensor.CanonicalFormData.bntRefinement
 
 section BNTRefinement
 
-open MPTensor.CanonicalFormData.BNTRefinement
 
 variable {data : CanonicalFormData A} (ref : data.BNTRefinement)
 

@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Periodic MPS definitions

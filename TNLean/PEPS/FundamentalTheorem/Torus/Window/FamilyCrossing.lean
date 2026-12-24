@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The reference edge across the staircase window family

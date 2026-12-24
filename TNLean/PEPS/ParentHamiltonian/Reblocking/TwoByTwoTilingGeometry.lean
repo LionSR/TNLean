@@ -6,12 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.PiKronecker
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
 public import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
 public import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Shared Hilbert-space, depth-1 unitary, and tiling geometry for `2 × 2` PEPS RG

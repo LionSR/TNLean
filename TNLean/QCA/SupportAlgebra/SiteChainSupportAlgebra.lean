@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
 public import QICLean.Algebra.StarSubalgebra.CommutingProduct
 public import QICLean.Algebra.StarSubalgebra.Equiv
-public import QICLean.Algebra.StarSubalgebra.Factor
 public import TNLean.QCA.SupportAlgebra.ChainPairGeometry
+public import QICLean.Algebra.Kronecker.SupportAlgebra
+public import TNLean.QCA.Automorphism.FiniteLocalRestriction
+import QICLean.Algebra.MatrixAlgebra.MatrixAlgHomCentralizer
+import QICLean.Algebra.StarSubalgebra.Factor
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Site-dependent QCA support algebras, factor classification, and adjacent generation

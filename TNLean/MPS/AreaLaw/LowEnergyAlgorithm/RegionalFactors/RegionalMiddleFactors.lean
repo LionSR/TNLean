@@ -6,13 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.ManyBody.Sites.ThreeRegion.Cut
-public import Mathlib.Data.Fintype.EquivFin
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 
 /-!
 # Regional middle factors under a change of region

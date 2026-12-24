@@ -5,16 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinsetEnumeration
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 public import TNLean.MPS.Preparation.Circuit.PairLayer
-public import TNLean.MPS.Preparation.Polar.SequentialFactorization
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.Model.UnitaryRegion
-public import QICLean.Circuit.Model.UnitaryRing
-public import QICLean.ManyBody.Sites.PlacedConfiguration
 public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.Circuit.Geometry.Ring
+import QICLean.Algebra.Combinatorics.FinsetEnumeration
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Preparing arbitrary block-isometry states in depth `O(L)`

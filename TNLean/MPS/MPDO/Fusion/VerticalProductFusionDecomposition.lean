@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import QICLean.Kraus.IrreducibleAction
-public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
 public import TNLean.MPS.MPDO.Vertical.MatchedSectors
-public import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
+import QICLean.Kraus.IrreducibleAction
+import TNLean.Algebra.IrreducibleIntertwiner
+import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Positive fusion decompositions of vertical product tensors

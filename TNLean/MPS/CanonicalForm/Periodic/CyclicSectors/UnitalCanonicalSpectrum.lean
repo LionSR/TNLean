@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-public import QICLean.Channel.Peripheral.Projection.JordanBlocks
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor
+import QICLean.Channel.Irreducible.PositiveMapSpectralCharacterization
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.Kraus.Transfer
 
 /-!
 # Peripheral spectrum of a one-block unital canonical tensor

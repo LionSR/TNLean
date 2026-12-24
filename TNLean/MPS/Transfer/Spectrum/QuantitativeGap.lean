@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-public import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Kraus.MixedMap.SpectralRadius
 
 /-!
 # Quantitative transfer-map gap bounds for MPS transfer operators

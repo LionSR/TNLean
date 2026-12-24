@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
 public import TNLean.MPS.Tensor.Defs
-public import QICLean.Channel.FixedPoint.Algebra.Algebra
-public import QICLean.Channel.KrausMap.KrausMap
+public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Channel.FixedPoint.Algebra.Algebra
 
 /-!
 # Invariant-projector closure

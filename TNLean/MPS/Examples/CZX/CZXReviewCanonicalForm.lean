@@ -5,11 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Kraus.Word
 public import TNLean.MPS.Examples.CZX.CZXReviewTensor
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Examples.CZX.CZXSquare
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The CZX matrix product unitary of the review: canonical form of its square

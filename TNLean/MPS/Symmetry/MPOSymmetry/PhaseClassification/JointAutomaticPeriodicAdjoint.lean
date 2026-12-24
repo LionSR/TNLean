@@ -7,6 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointFusionGramWhitening
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionWeightedWeakHopfRealization
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Automatic periodic physical adjoint closure and fusion-Gram extraction from action L-matrices

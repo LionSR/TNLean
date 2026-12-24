@@ -7,8 +7,11 @@ module
 
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.CZY.CZYSquare
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # CZY: the reduced bond-three tensor `A_0`

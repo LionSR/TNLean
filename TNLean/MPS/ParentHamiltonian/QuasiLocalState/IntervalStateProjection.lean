@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Finite-interval projection estimates for quasi-local states

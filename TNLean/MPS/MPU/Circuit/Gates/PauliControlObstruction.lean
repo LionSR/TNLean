@@ -7,13 +7,8 @@ module
 
 public import QICLean.Algebra.SpinCover.Basic
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import Mathlib.Data.Matrix.Block
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # A controlled Pauli unitary whose coefficient space contains no unitary

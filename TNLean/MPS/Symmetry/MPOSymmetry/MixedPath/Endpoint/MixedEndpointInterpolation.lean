@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
-public import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Mixed interpolation between arbitrary injective endpoint tensors

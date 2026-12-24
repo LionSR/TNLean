@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildStarStep
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # Isolated stars and contacts of the actual repair stages

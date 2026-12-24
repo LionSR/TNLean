@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
-public import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 
 /-!
 # Canonical blocking of physical-matrix symmetries

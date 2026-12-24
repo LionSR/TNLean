@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
-public import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
 public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
-public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-public import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
-public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+import TNLean.MPS.Examples.Shift.ShiftTildeSymmetricPhases
+import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
+import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Time-reversal and transposition ancilla equivalence of `U1Tilde` and `U2Tilde`

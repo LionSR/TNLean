@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Isomorphisms
-public import Mathlib.RingTheory.SimpleModule.Rank
-public import QICLean.Algebra.Module.CoveringMatching
-public import QICLean.Algebra.Module.Subquotient
-public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # The blocks of a multi-block reduction are unique

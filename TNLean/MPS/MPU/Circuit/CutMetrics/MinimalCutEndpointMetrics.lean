@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
-public import TNLean.MPS.MPU.Circuit.CutMetrics.EndpointGramNormalization
+import TNLean.MPS.MPU.Circuit.CutMetrics.EndpointGramNormalization
 
 /-!
 # Endpoint normalization of the minimal interval representation

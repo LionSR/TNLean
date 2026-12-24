@@ -5,19 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Order.QuadraticScalarShift
-public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
-public import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
-public import QICLean.Analysis.Projection.RegionalEnergyCalibration
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
-public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-public import QICLean.Spectral.Perturbation.GroundEnergyResidual
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.RitzCompression
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import QICLean.Analysis.Order.QuadraticScalarShift
+import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
+import QICLean.Analysis.Projection.RegionalEnergyCalibration
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
+import QICLean.Spectral.Perturbation.GroundEnergyResidual
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Regional coordinates and energy of the central soft replacement

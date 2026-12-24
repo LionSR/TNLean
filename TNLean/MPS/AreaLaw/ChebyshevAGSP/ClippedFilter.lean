@@ -5,18 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.PhysicalRobustness
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Spectral.Gap.PositiveGapUniqueness
-public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Analysis.Norm.ExpectationOverlap
-public import QICLean.Channel.Schmidt.ProductOverlapBootstrap
-public import QICLean.ManyBody.Entropy.Filter.Prefix
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import QICLean.Channel.Schmidt.Rank
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 
 /-!
 # The actual clipped AKLV Chebyshev filter

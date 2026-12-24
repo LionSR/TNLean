@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.InsertSplit
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
 
 /-!
 # Grouping the inserted-site blocked weight by the local configuration at `v`

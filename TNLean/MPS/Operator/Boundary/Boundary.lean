@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Defs
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Matrix product operators with a commuting boundary

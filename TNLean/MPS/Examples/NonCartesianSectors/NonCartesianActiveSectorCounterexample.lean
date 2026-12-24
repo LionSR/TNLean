@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.KrausMap.KrausGauge
-public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.Transfer.Scaling
 
 /-!
 # Normalization of the rank-one neighboring-trace obstruction

@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Semisimple
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
-public import QICLean.Analysis.Projection.CommutingProjectionProduct
-public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Fixed-ambient open-chain ground projections

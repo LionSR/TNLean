@@ -6,17 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.Injectivity
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
-public import TNLean.MPS.Tensor.Defs
 public import QICLean.Kraus.Wielandt.SpanGrowth.EigenvectorSpreading
-public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
-public import QICLean.Kraus.Wielandt.SpanGrowth.AlgebraSpan
-public import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.AlgebraSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
 
 /-!
 # Cumulative word spans and TN injectivity

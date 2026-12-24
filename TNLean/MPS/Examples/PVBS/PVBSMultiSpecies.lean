@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.MatrixStarProjection
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Multi-species product vacua with boundary states
@@ -238,8 +241,7 @@ theorem toEuclideanLin_pvbsMultiRingInteraction_term_apply (hη : IsPVBSExchange
   rw [Interaction.translationInvariant_term_of_le _ hN i, placeAlong_mulVec_apply_of _ _ v.ofLp σ
     (replaceWindow 2 i σ) (replaceWindow_ringWindow hN i σ)
     (fun τ _ hv => replaceWindow_of_forall_ringWindow_ne hN i σ τ hv)]
-  have h1 : replaceWindow 2 i σ (extractWindow 2 i σ) = σ :=
-    replaceWindow_extractWindow 2 i σ
+  have h1 : replaceWindow 2 i σ (extractWindow 2 i σ) = σ := replaceWindow_extractWindow 2 i σ
   have h2 : replaceWindow 2 i σ (extractWindow 2 i σ ∘ swap 0 1) =
       σ ∘ swap i (cyclicForwardSite i 1) := by
     rw [replaceWindow_extractWindow_comp_swap hN i σ 0 1]

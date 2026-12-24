@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.TensorProduct
-public import Mathlib.LinearAlgebra.Contraction
-public import Mathlib.RingTheory.TensorProduct.Finite
-public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
 public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Dual weak-Hopf representation of a fusion pre-bialgebra

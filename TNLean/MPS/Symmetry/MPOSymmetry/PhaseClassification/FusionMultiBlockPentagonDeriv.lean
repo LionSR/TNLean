@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Algebraic linearization of the multi-block coupled pentagon equation

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 
 /-!
 # Phase oscillation in the canonical-form renormalization flow

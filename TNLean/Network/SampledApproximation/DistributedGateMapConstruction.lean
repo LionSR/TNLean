@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.Construction
 public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
-public import QICLean.Analysis.Real.ExplicitThresholds
+public import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
+import QICLean.Analysis.Real.ExplicitThresholds
+import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 
 /-!
 # Compression of the actual density of a distributed construction

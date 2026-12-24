@@ -5,18 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 public import TNLean.MPS.Examples.CZX.CZXReviewTensor
 public import TNLean.MPS.Examples.MPUPhases.ConjugationPhaseRepresentatives
 public import TNLean.MPS.Examples.MPUPhases.TimeReversalSecondSigns
 public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
 public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-public import TNLean.MPS.MPU.Index.IdentityIndex
-public import TNLean.MPS.Operator.Unitary.Simple
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalMPSClass
-public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.Operator.Unitary.Identity
+import TNLean.MPS.MPU.Index.IdentityIndex
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalMPSClass
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 
 /-!
 # Symmetry gauges and conjugation class of the CZX matrix product unitary

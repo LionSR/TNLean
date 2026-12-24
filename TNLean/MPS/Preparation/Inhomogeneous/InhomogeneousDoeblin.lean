@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import QICLean.Channel.Choi.JamiolkowskiSpectrum
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import QICLean.Channel.Semigroup.CPClosure
-public import QICLean.Channel.KrausMap.ChoiResidual
+public import QICLean.Analysis.Norm.SchattenNorm
+public import QICLean.Channel.Choi.Rectangular
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import QICLean.Channel.KrausMap.ChoiResidual
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # Uniform contraction along an inhomogeneous chain

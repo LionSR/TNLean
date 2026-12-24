@@ -6,7 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.SymmetricBoundary
 
 /-!
 # Fibonacci: the positive symmetric boundary state

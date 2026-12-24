@@ -6,11 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.OpenBoundary
-
-public import Mathlib.LinearAlgebra.Dimension.Finite
-public import Mathlib.LinearAlgebra.Pi
 
 /-!
 # Ground space for parent Hamiltonians

@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import TNLean.MPS.FundamentalTheorem.InjectivePhase
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 
 /-!
 # Canonical parent interactions along an injective path

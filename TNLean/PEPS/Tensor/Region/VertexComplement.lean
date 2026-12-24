@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Network.Blocking
-public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Vertex-complement region tensor for PEPS

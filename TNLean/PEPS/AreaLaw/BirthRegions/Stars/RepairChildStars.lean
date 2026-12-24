@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairChildCones
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStarModel
 
 /-!
 # Isolated stars at the children of one repair

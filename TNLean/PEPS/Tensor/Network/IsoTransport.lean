@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Maps
-
 public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!

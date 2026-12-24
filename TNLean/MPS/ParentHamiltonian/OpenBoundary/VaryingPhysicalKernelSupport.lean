@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCParentUniqueness
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCProjectorKernel
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Physical support forced by the actual open parent kernel

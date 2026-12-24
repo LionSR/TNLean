@@ -5,17 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-public import QICLean.Spectral.Filter.SoftTruncationHighProjection
-public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.LowEnergy.Cluster
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Spectral.Perturbation.ClusterNormPerturbation
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-public import QICLean.Spectral.Perturbation.GroundEnergyResidual
-public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import QICLean.Spectral.Filter.SoftTruncationHighProjection
+import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+import QICLean.Spectral.LowEnergy.Cluster
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
 
 /-!
 # Simultaneous residuals for actual regional soft replacements

@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.ReductionExistence
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
-public import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Arbitrary-boundary adjoints from normal periodic dual blocks

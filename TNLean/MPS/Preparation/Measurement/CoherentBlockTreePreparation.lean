@@ -6,15 +6,15 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Model.Measurement
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
-public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # Coherent block-state preparation by supported trees

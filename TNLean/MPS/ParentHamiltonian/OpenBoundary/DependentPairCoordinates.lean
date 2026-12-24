@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.OpenBoundary.PhysicalAlphabetEmbedding
-public import Mathlib.Logic.Equiv.Prod
+public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
 
 /-!
 # Pair and outside coordinates for dependent physical spaces

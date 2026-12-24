@@ -5,16 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import QICLean.Algebra.Kronecker.PiKronecker
 public import QICLean.Kraus.BlockedConfiguration
-public import QICLean.Kraus.BlockingTransfer
-
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Algebra.BigOperators.Fin
+public import QICLean.Kraus.Blocking
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Physical blocking of matrix product tensors

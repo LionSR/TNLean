@@ -5,10 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.Ising.IsingGauge
 public import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Ising anyon chain: closed-path kernels and the gauges of the fusion products

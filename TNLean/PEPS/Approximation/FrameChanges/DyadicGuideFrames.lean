@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
+import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
 # Encoded frames of guides

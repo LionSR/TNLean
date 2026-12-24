@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Combinatorics.FinStepOrbit
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Cyclic sectors grouped for a prescribed blocking length

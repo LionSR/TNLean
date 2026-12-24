@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Block
 public import TNLean.PEPS.Approximation.Local.SparseGeometry
+public import TNLean.PEPS.Approximation.Local.TileProduct
 public import TNLean.PEPS.Approximation.Local.SparsePurification
-public import TNLean.PEPS.Approximation.Local.WindowPEPS
+import TNLean.PEPS.Approximation.Local.WindowPEPS
+import TNLean.PEPS.Approximation.Local.NestedMarginals
 
 /-!
 # Physical branches for disconnected tests

@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 public import TNLean.MPS.Tensor.DirectSum.BlockSum
 public import TNLean.MPS.Tensor.Physical.SupportedPolar
-public import QICLean.Analysis.Isometry.FramePerturbation
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.MPS.Tensor.Physical.BlockingTransfer
 
 /-!
 # The positive part of a direct sum of blocks with overlapping states

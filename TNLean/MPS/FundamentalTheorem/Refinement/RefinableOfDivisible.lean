@@ -6,15 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
-public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
-public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Schwarz.Closure
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-public import QICLean.Kraus.WordSpan
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Channel.KrausMap.KrausUnitaryFreedom
 
 /-!
 # Theorem 4.1, reverse direction

@@ -5,12 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import Mathlib.Order.Interval.Finset.Nat
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Sites.Product.ProductVector
+import QICLean.ManyBody.Hamiltonian.SupportedGroundCutoff
 
 /-!
 # The three regional minima in AKLV normalization

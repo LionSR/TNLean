@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Skew-Symmetric Intertwining Rigidity and the `dim v(L) = 3` Branch

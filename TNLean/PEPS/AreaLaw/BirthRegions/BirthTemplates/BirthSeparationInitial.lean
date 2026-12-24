@@ -7,16 +7,13 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationNormalization
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationRepair
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInduction
-public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAtoms
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import QICLean.ManyBody.Sites.Template.Polygons
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-public import QICLean.ManyBody.Sites.Template.Rows
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # Birth separation of the initial belt tiles

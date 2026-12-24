@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
 

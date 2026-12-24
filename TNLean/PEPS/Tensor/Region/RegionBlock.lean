@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.VertexComplement
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!
 # Blocked-region tensor for an arbitrary PEPS region

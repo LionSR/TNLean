@@ -5,11 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
-public import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
-public import QICLean.Kraus.Wielandt.Stochastic
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import QICLean.Analysis.Norm.RootChannel
+import QICLean.Channel.Peripheral.Asymptotic.PrimitivePositiveMap
+import QICLean.Channel.PSDConeAutomorphism.SparsePositiveCoupling
+import QICLean.Kraus.Wielandt.Stochastic
+import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.RingTheory.PiTensorProduct
 
 /-!
 # Converse obstructions and nilpotent-deletion failure for Theorem 4.1

@@ -5,16 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import QICLean.Circuit.Compile.ChainUniversality
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import TNLean.MPS.Preparation.Polar.IsometricPolarMerge
 
 /-!
 # Double-logarithmic measurement preparation for inhomogeneous long-range MPS

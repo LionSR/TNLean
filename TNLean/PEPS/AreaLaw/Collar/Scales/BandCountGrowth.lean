@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 
 /-!
 # Growth of the rounded scanner band count

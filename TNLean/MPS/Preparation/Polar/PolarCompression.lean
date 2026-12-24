@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 
 /-!
 # Positivity of the polar compression coefficient

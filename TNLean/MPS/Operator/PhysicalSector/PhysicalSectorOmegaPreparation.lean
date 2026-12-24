@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorTraceActions
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorTraceActions
 
 /-!
 # Preparations of the three-site neighboring operator

@@ -7,8 +7,9 @@ module
 
 public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
 public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+public import QICLean.Channel.Choi.Rectangular
+public import QICLean.Channel.Choi.RectangularChoi
+import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
 
 /-!
 # Actual block channels as rectangular intervals

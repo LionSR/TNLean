@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointAutomaticPeriodicAdjoint
 
 /-!
 # Unequal-bond bidirectional multi-block fixed-`F` phase classification and `Rep(S₃)` corollary

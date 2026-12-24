@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
 

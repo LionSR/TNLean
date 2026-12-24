@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Physical.BlockedPolar
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 
 /-!
 # Polar deformation of an injective tensor

@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Algebra.Order.Floor.Semiring
-public import Mathlib.Tactic.Positivity
 public import QICLean.Analysis.Real.ExplicitThresholds
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # The rounded logarithmic splitting radius

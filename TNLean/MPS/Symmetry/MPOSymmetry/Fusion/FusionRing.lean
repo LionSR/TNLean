@@ -6,6 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
+import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 
 /-!
 # Fusion rings and their positive regular element

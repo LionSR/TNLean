@@ -6,12 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
-public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.EnergyBalance
+import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
 
 /-!
 # Actual charge energy for arbitrary fixed scanner exponents

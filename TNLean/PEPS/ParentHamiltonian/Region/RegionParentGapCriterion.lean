@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
-public import QICLean.Analysis.Projection.Geometry
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.PEPS.ParentHamiltonian.Region.RegionParentComparison
 
 /-!
 # Finite-overlap gap criteria for PEPS parents

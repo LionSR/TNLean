@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.Circuit.Party.Sheet.StackChange
-public import TNLean.Network.Party.SheetBoundedChanges
+public import QICLean.ManyBody.Entropy.RegionEntropy
+import TNLean.Network.Party.SheetBoundedChanges
 
 /-!
 # One corrected band dissolution on a chain

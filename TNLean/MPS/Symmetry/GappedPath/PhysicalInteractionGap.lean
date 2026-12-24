@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import Mathlib.Analysis.Matrix.Order
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
 
 /-!
 # Spectral gaps for sector-decomposed bond interactions

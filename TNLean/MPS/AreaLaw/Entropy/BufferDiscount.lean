@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.Entropy.Surprisal.TailRadiusWeights
-public import QICLean.ManyBody.Entropy.Filter.BufferDiscount
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Entropy.Surprisal.TailRadiusWeights
+import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # The buffered discount with a constant-width buffer

@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.RangeResetUnitary
-public import TNLean.PEPS.Approximation.Information.InformationReset
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.PEPS.Approximation.Information.InformationReset
+import QICLean.Analysis.Real.InformationResetScalar
 
 /-!
 # The information reset at interaction range `R`
@@ -69,7 +69,6 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open AreaLaw
 open ManyBody (crossingSites exists_walks_of_mem_crossingSites graphNeighborhood planeDomainGraph)
 
 /-! ### The constants -/
@@ -150,7 +149,7 @@ end TNLean.PEPS.Approximation
 namespace ManyBody.PlaneInteraction
 
 
-open TNLean.PEPS.Approximation TNLean.PEPS.AreaLaw
+open TNLean.PEPS.Approximation
 
 variable {Λ : Finset (ℤ × ℤ)} {q R : ℕ} {J : ℝ}
 

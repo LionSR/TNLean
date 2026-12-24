@@ -6,12 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
-public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Entropy.ChainInterval
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.InformationReset
-public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
+import QICLean.ManyBody.Entropy.InformationReset
+import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
 
 /-!
 # The one-dimensional area law from a global gap

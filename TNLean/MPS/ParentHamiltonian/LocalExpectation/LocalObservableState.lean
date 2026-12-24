@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.PositiveLinearMap
-public import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Analysis.CStarAlgebra.PositiveLinearFunctional
 
 /-!
 # Bounded local MPS states

@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.PEquiv
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # The horizontal canonical form of the twisted quantum dimer

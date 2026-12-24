@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalPropagation
 public import QICLean.Spectral.Filter.Gaussian.Quadrature
-public import Mathlib.Analysis.Complex.Trigonometric
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
 
 /-!
 # Finite Gaussian approximation from the original positive interactions

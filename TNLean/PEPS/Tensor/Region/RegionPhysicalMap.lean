@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Physical maps on an actual open-region contraction

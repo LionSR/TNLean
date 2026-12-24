@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 
 /-!
 # Power-sum structure of length-dependent coefficients, without blocking

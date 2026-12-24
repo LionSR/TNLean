@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import TNLean.MPS.Examples.KitaevChain.Bosonic
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Representation.ZMod2Representation
 
 /-!
 # Fermionic `ℤ₂`-graded matrix product states and the Kitaev chain

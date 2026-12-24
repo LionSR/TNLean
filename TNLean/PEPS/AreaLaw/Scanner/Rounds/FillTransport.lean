@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryMeanTree
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-public import QICLean.ManyBody.Replica.BandMetric.SymmetricMetricFloor
+import QICLean.ManyBody.Replica.BandMetric.SymmetricMetricFloor
 
 /-!
 # Actual deterministic fill transport

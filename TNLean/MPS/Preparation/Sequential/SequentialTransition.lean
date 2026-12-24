@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
 public import TNLean.MPS.Preparation.Sequential.Sequential
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # The deterministic transition scheme for sequential generation

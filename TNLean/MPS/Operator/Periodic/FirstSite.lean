@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Trace
 public import TNLean.MPS.Operator.Defs
 
 /-!

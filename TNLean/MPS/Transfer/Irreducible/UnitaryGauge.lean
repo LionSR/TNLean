@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import QICLean.Channel.Irreducible.CollatzWielandt
 public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import QICLean.Channel.Irreducible.InvariantProjection
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Kraus.Transfer
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
 
 /-!
 # Unitary gauges for left-canonical irreducible tensors

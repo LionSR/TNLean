@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicExchangeChange
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
 
 /-!
 # The treated frames at the ends of a large-scale repainting
@@ -40,7 +41,7 @@ open Set Metric Filter Topology
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### Readings off the boundary of a square -/
 

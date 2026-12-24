@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Residual
 public import TNLean.Network.DistributedContraction.IncidentGateLabels
+import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
 
 /-!
 # The prepared source operation reads only the incident labels

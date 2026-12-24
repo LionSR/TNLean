@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.Square
-public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Shifted rectangular tiles in an open square

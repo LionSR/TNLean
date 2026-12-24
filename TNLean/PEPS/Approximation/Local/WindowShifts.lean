@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.Abel
 public import TNLean.PEPS.Approximation.Local.ShiftedTiling
 
 /-!

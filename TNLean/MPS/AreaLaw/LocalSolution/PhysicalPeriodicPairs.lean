@@ -6,13 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
-public import QICLean.ManyBody.Hamiltonian.Translation
-public import QICLean.Algebra.Combinatorics.ZModDisplacement
 public import QICLean.ManyBody.Sites.GraphBall
-public import QICLean.Algebra.Hermitian.HermitianPartSum
-public import QICLean.Spectral.Perturbation.GapPerturbation
+public import QICLean.ManyBody.Hamiltonian.GaussianFilter
+import QICLean.ManyBody.Hamiltonian.GaussianFilterTruncation
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Spectral.Perturbation.GapPerturbation
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
 
 /-!
 # Periodic neighbouring-block operators from local Gaussian filters

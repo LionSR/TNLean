@@ -6,12 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundary
-public import QICLean.Representation.Character.TensorProduct
-public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import QICLean.Channel.Schmidt.MaximalOverlap
+public import QICLean.Algebra.PartialTrace
+public import QICLean.Channel.Schmidt.Rank
+public import QICLean.Representation.Character.Delta
+import QICLean.Representation.Character.TensorProduct
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The bipartite regular boundary state

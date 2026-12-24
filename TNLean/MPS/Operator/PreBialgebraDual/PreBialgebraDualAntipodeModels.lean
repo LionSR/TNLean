@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
+public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualHaar
 
 /-!
 # Group Hopf algebra and higher-bond counterexamples for dual fusion Haar invariance

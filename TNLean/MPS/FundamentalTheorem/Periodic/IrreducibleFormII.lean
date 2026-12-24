@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 
 /-!
 # Irreducible form II and unitary periodic Fundamental Theorems

@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
 public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 
 /-!
 # Saturated area law for the BNT sectors

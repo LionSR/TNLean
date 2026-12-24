@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpPerCutApproximation
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequentialApproximation
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.Real.Sqrt
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceEntropyParameters
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SharpPerCutApproximation
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceEntropyParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
 
 /-!
 # Sharp AKLV matrix product approximation by sequential truncation

@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Algebra.Polynomial.Roots
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import QICLean.Kraus.IrreducibleAction
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
-public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 
 /-!
 # Faithful complete reducibility and small-block invertibility

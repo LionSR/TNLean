@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
-public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # One-orientation window injectivity and the staircase end pair on the torus

@@ -7,6 +7,7 @@ module
 
 public import TNLean.QCA.Automorphism.CompatibleLocalAutomorphism
 public import TNLean.QCA.SupportAlgebra.GNVWStackEmbeddings
+public import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
 
 /-!
 # Tensor-product automorphism and multiplicativity of the GNVW index

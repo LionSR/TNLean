@@ -5,14 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Choi.OperatorNormFrobenius
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-public import QICLean.Kraus.PrimitiveFixedPoint
-public import TNLean.MPS.Tensor
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
+import QICLean.Channel.Choi.OperatorNormFrobenius
 
 /-!
 # Convergence of MPS ground-space Gram operators

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+public import QICLean.Algebra.PreBialgebra
 
 /-!
 # The weak Hopf algebra of a finite set

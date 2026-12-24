@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap

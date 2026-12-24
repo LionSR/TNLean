@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.Tensor.Defs
+import QICLean.Channel.Irreducible.AdjointFamily
 
 /-!
 # FNW transfer-map convention

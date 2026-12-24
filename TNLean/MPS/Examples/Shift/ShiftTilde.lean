@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.Examples.Shift.Shift
-public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
 
 /-!
 # Swap-transformed shift matrix product unitaries

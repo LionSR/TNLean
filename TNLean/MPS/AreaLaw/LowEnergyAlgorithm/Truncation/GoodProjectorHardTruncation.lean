@@ -5,15 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
-public import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-public import QICLean.Spectral.Filter.ChebyshevSpectralProjector
-public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+public import QICLean.Analysis.FunctionalCalculus.ViableSubspaceSpectralProjector
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import QICLean.ManyBody.Replica.Symbol.CoherentSymbolFunction
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+import QICLean.Spectral.Filter.ChebyshevSpectralProjector
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Filter.EnergyTruncation
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialRank
 
 /-!
 # A good spectral projector after hard truncation of three regions

@@ -5,12 +5,33 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
-public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
-public import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
+import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSequenceStability
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Analysis.Topology.ContinuousEigenline
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.Spectral.Eigenvalue.EigenspaceMap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
+import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Data.Nat.Nth
 
 /-!
 # Relative `L`-symbol path invariance along pointwise normal MPO-symmetric ground paths

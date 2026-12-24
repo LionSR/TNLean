@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.QCA.SupportAlgebra.GNVWGroupHomomorphism
+public import TNLean.QCA.QuasiLocal.QuasiLocal
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.SupportAlgebra.GNVWRegroupingEquiv
 
 /-!
 # Stacked-chain embeddings for spin chains

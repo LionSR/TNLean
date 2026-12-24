@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import TNLean.MPS.AreaLaw.ProjectorFactorization.PrintedAreaLawSource
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.RenyiBootstrapLemma
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.MPSGroundState
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.ChainBootstrap
 
 /-!
 # Consequences of Hastings' area law at a common source length

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleVirtualRescaling
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import QICLean.Kraus.Blocking
 
 /-!
 # The two-block uncle tensor

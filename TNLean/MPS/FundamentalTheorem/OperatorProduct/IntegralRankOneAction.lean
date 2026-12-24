@@ -5,10 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Spectral.Eigenvalue.ConstantTracePowers
-public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+import QICLean.Spectral.Eigenvalue.ConstantTracePowers
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 
 /-!
 # Rank-one actions on a normal tensor are integral

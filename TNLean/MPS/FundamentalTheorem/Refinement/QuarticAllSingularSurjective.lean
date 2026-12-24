@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Surjective-border rank-3 branch of the `M_4(ℂ)` all-singular classification

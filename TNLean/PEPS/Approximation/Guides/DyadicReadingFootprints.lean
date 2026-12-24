@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
 public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
+import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Footprint ratios of the sampled guides

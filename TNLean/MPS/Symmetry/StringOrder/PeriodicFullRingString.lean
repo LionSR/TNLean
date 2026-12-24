@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
 
 /-!
 # Full-ring symmetry overlaps of periodic MPS

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Examples.GHZ.GHZ
+public import QICLean.Representation.ZMod2Representation
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Even-parity (Z₂ group-algebra) MPS tensor

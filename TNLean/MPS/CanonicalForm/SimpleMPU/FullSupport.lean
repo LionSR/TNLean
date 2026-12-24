@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Full-support CPSV canonical forms

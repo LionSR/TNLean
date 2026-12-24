@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ProjectorFactorization
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # A polynomial bound on the constant of Lemma 1

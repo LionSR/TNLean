@@ -5,8 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.Examples.CZY.CZYFusion
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Associativity of the CZY fusion maps on the physical images

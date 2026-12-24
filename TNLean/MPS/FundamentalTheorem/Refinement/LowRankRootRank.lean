@@ -5,8 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Kraus.WordSpan
+public import TNLean.MPS.Tensor
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 
 /-!
 # Low-rank arbitrary-dimension channel root-rank bounds

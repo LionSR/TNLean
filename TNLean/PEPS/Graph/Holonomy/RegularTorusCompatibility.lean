@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-public import Mathlib.Data.Matrix.Basic
-public import Mathlib.Tactic.Group
-public import Mathlib.Basic.Complex.BigOperators
 
 /-!
 # Group-label compatibility across torus closure seams

@@ -7,7 +7,10 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticSolutionRephasing
-public import TNLean.MPS.Transfer.Primitivity.Bounds
+public import QICLean.Kraus.Wielandt.QuantumWielandt
+import TNLean.MPS.Transfer.Primitivity.Bounds
+import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # The corrected quadratic reconstruction converse

@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Correlations.ObservableTransferBound
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+import TNLean.MPS.Preparation.Correlations.ObservableTransferBound
+import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 
 /-!
 # Clustering of block observables in a normal matrix product state

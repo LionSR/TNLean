@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
-public import TNLean.MPS.Preparation.Polar.PolarCompression
-public import QICLean.Analysis.Norm.IdempotentTracePerturbation
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+import TNLean.MPS.Preparation.Polar.PolarCompression
+import QICLean.Analysis.Norm.IdempotentTracePerturbation
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # The diagonal deficit of the relative polar columns

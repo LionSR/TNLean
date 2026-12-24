@@ -6,13 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Models
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
-public import QICLean.Algebra.Word.WordMultiplicity
-public import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
+import QICLean.ManyBody.Entropy.Cut.SupportedOperatorSchmidtWords
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # The power approximate ground-state projector on a nearest-neighbour chain

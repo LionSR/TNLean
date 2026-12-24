@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
-public import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
-public import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
+import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
+import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # The per-edge gauge family at the interior edges of the square lattice

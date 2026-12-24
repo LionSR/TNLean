@@ -5,17 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-public import Mathlib.Analysis.Convex.Topology
-public import Mathlib.Analysis.Normed.Operator.Banach
-public import Mathlib.Topology.Order.DenselyOrdered
-public import Mathlib.Analysis.Convex.Combination
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-public import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
+import Mathlib.Analysis.Normed.Affine.AddTorsorBases
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 /-!
 # The eight open sectors of a midpoint-subdivided fan

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Virtual strings on a torus PEPS and pulling them through a rectangle

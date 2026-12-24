@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.IdempotentTracePerturbation
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import QICLean.Analysis.Norm.UnitNormalizationDistance
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+import QICLean.Analysis.Norm.IdempotentTracePerturbation
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
 
 /-!
 # The overlap of the positive part with the fixed point, to second order

@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Polar.SequentialFactorization
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
 
 /-!
 # Two-sided sequential factorization with a central input

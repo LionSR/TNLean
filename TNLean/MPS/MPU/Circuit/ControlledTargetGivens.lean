@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import QICLean.Circuit.Gate.TwoLevel
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Error propagation in Givens elimination

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!
 # Translation-invariant PEPS on the torus from one four-leg site tensor

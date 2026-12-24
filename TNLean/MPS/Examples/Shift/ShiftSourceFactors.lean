@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Index.IdentitySourceRanks
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
-public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
 public import TNLean.MPS.MPU.Simple.SourceFactorsTensorProduct
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
+public import TNLean.MPS.MPU.Index.IdentitySourceRanks
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Supplied source factors for the cyclic-shift examples

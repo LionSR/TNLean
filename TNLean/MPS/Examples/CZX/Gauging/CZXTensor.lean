@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Operator.Unitary.Basic
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Kraus.Injectivity
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # The exact FBC25 CZX matrix product unitary

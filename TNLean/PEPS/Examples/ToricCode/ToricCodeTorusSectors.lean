@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.SemiRegularGroupAlgebra
 public import TNLean.PEPS.Examples.ToricCode.ToricCodePrimal
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+public import QICLean.Representation.Character.Delta
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 
 /-!
 # Four independent primal toric-code torus closures

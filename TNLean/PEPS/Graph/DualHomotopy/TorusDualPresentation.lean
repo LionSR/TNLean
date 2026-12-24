@@ -8,7 +8,6 @@ module
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.GroupTheory.FreeGroup.Reduce
-public import Mathlib.Algebra.Group.End
 
 /-!
 # Locally flat transports, finite presentation, and empty-support normal form

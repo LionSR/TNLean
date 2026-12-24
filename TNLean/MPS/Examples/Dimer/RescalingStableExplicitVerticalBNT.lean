@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Channel.Entanglement.Separable
 public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
-public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+import QICLean.Channel.Entanglement.Separable
+import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Explicit vertical BNT clause for the rescaling-stable example

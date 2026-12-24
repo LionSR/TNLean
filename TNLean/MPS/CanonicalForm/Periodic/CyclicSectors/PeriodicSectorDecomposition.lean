@@ -6,20 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Analysis.Topology.MatrixRankClosed
-public import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
-public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import QICLean.Algebra.Hermitian.CornerCompression
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Periodic overlap dichotomy: cyclic-sector setup

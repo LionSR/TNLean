@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorVirtualTransport
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Virtual-gauge transport of physical-sector factorizations

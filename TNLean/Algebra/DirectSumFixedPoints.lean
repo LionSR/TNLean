@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
 public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
-public import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
-public import QICLean.Channel.FixedPoint.MeanErgodic.MeanErgodicAdjoint
+import QICLean.Channel.FixedPoint.Algebra.AbstractAlgebra
+import QICLean.Channel.FixedPoint.DirectSum.TraceNonincreasingDirectSum
 
 /-!
 # Channels whose fixed points generate the algebra

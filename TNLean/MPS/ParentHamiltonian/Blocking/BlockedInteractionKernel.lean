@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionWindow
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Positive interactions on a regrouped chain

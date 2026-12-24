@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
-public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Hermitian.StateSymmetry
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # The twisted quantum dimer: strong and weak Pauli symmetries

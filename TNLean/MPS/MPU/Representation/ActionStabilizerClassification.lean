@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
 public import TNLean.MPS.MPU.Representation.ActionCommonBlocking
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
+public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # Simple-MPU action tensors and stabilizer classification

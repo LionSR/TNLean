@@ -6,12 +6,10 @@ Authors: TNLean contributors
 module
 
 public import Lean.Elab.Tactic.Omega
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import Mathlib.Algebra.Group.Commute.Basic
-public import Mathlib.Algebra.Group.Conj
-public import Mathlib.Data.Nat.Choose.Basic
-public import TNLean.MPS.FundamentalTheorem.InjectivePhase
-public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.Operator.Product.ActionTensor
 
 /-!
 # Exact conjugation phases in cyclic endpoint words

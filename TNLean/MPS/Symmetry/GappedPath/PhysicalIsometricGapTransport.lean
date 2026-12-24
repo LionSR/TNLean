@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.IsometricGapTransfer
-public import QICLean.ManyBody.Hamiltonian.KernelGap
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
+import QICLean.Spectral.Gap.IsometricGapTransfer
+import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 
 /-!
 # Noncommuting Hamiltonians under physical isometries

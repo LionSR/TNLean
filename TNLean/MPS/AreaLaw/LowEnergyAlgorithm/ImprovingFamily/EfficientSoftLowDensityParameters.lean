@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-public import QICLean.Analysis.Parameter.SoftFamilyCalibration
-public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.Analysis.Parameter.SoftFamilyCalibration
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
 
 /-!
 # Scalar budgets for the calibrated efficient low-density family

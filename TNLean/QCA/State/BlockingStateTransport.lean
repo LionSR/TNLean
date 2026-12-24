@@ -7,7 +7,6 @@ module
 
 public import TNLean.QCA.QuasiLocal.QuasiLocalBlocking
 public import TNLean.QCA.State.StateSpace
-public import Mathlib.Topology.Algebra.Module.Spaces.ContinuousLinearMap
 
 /-!
 # State and purity transport under site grouping

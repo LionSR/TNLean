@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.SemiRegularGroupAlgebra
-public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+import QICLean.Representation.Character.Twirl
 
 /-!
 # Comparing complete irreducible blocks with the regular representation

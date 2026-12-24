@@ -5,8 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Active-Volume Martingale C3 Bound for Multi-Species PVBS

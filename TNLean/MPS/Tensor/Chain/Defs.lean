@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
 public import QICLean.Kraus.RectangularChain
-
 public import Batteries.Data.Fin
-public import Mathlib.Logic.Equiv.Fin.Rotate
+public import TNLean.MPS.Tensor
 
 /-!
 # Non-translation-invariant MPS chains

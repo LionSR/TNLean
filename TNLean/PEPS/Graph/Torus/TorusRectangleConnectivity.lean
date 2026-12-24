@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Connectivity and seam separation of torus rectangles

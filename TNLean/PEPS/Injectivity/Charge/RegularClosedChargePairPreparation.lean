@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
 public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 
 /-!
 # Preparing a literal correlated charge pair in the closed contraction

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 
 /-!
 # Same-label regions near a replacement, from an isolated star

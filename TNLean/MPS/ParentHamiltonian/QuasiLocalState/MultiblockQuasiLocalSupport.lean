@@ -5,17 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.SupportedParentProjection
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.QCA.State.StateSpace
-public import QICLean.Analysis.Topology.MatrixRankClosed
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
-public import QICLean.Analysis.Projection.ProjectorSumConvergence
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Spectral.Gap.SupportedParentProjection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.IntervalStateProjection
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+import QICLean.Analysis.Projection.ProjectorSumConvergence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 
 /-!
 # States supported in a finite sum of primitive MPS spaces

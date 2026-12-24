@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
-public import Mathlib.GroupTheory.FreeGroup.Basic
 
 /-!
 # Actual walk words in the residual region cycles

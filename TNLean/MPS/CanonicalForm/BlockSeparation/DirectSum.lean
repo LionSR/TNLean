@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Directness of the sum of local ground spaces

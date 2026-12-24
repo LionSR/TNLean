@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
-public import TNLean.MPS.RFP.ResidualWordSpan
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.RFP.ResidualWordSpan
 
 /-!
 # Two-site support of a residual-isometry family

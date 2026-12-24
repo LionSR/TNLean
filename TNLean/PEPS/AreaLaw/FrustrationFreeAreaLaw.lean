@@ -5,19 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
-public import TNLean.PEPS.AreaLaw.BoundaryTheorem
-public import TNLean.PEPS.AreaLaw.AreaLawTheorem
 public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
-public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
+public import QICLean.ManyBody.Entropy.RegionEntropy
+import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.TwoFamilyAssembly
+import TNLean.PEPS.AreaLaw.AreaLawTheorem
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
+import TNLean.PEPS.AreaLaw.AmplificationCutClearance
 
 /-!
 # The frustration-free area law by the sweep

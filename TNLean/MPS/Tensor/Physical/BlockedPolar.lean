@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
 public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
 
 /-!
 # Polar decomposition of a blocked matrix product state tensor

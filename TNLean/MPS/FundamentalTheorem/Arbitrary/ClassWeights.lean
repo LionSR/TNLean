@@ -6,6 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
 
 /-!
 # Class weights

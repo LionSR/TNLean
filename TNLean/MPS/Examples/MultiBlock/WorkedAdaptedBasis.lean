@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Worked
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 
 /-!
 # The worked example: the dimension matrix and a basis adapted to both flags

@@ -5,16 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
-public import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorContraction
-public import QICLean.Algebra.Kronecker.PiTensorProductPhase
+public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
+import QICLean.Channel.Positive.PositiveConditionalExpectationDirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.CornerContraction
 
 /-!
 # Periodic sector-match contraction foundations

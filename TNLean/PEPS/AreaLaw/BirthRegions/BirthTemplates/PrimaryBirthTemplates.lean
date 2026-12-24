@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
-public import QICLean.ManyBody.Sites.Template.Defs
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
-public import Mathlib.Analysis.Convex.Combination
-public import Mathlib.Analysis.Convex.Segment
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Birth templates and scanner scales of primary tiles

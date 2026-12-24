@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
 
 /-!
 # Actual compatible forward local action of an MPU

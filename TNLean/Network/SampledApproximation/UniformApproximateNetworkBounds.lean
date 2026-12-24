@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.GateExpansion.DensityError
-public import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
-public import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
+public import QICLean.Analysis.Real.SampleCount
+public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
+public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+import TNLean.Network.SampledApproximation.ApproximateSampledNetworkApproximation
+import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 
 /-!
 # Uniform bounds for sampled approximations supplied at a fixed precision
@@ -32,7 +35,6 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 @[expose] public section
 
 noncomputable section
-open QICLean.ComplexGaussian
 open scoped Matrix ComplexConjugate NNReal
 namespace TNLean.Network
 

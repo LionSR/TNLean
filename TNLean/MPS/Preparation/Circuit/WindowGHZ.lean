@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-public import QICLean.ManyBody.Sites.ConfigurationMap
 public import QICLean.Circuit.Model.Measurement
-public import QICLean.Circuit.Protocol.Teleportation.Hop
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.UnitaryPlacement
+import QICLean.Circuit.Protocol.Teleportation.Hop
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # A GHZ-type state on the registers with measurements, in depth `O(L)`

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-public import Mathlib.Algebra.Order.Archimedean.Basic
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Transfer.ObservableTransfer
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Ingredients of the decaying-correlation estimate

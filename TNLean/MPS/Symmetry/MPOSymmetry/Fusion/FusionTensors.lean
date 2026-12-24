@@ -5,11 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Fusion tensors and action tensors of matrix product operator algebras

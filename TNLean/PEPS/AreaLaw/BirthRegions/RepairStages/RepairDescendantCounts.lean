@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.SetTheory.Cardinal.Finite
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # Counting actual repair occurrences

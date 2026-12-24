@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
-public import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
+import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 
 /-!
 # Full-support dual homotopy classification and simply connected avoidance

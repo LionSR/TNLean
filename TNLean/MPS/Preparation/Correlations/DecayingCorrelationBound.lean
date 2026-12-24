@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Analysis.Real.UnitModulusPowerSum
-public import TNLean.MPS.Transfer.Correlation.Correlations
-public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
+public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import QICLean.Analysis.Real.UnitModulusPowerSum
+import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 
 /-!
 # Exponentially decaying correlations of a normal matrix product state

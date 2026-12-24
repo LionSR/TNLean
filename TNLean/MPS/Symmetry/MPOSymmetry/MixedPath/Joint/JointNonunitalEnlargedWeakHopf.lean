@@ -6,10 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedMixedPathGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
+import QICLean.Analysis.Isometry.IsometricCompression
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization for multi-block `jointMixedMPO`

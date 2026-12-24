@@ -5,13 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Normal.BlockApproximationError
-public import TNLean.MPS.Preparation.Normal.DepthLogBound
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
-public import TNLean.MPS.Preparation.Circuit.StateApproximationError
-public import QICLean.Circuit.Model.ProductPreparation
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
+import TNLean.MPS.Preparation.Normal.DepthLogBound
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import QICLean.Circuit.Model.ProductPreparation
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
 # Preparation of a normal translation-invariant MPS in depth `O(log(N/ε))`, every chain length

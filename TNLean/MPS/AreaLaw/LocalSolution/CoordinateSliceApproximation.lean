@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
-public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
 
 /-!
 # The coordinate-slice approximation from physical local terms

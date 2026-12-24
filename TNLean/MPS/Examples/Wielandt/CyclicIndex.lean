@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Wielandt.CyclicSpanning
-public import TNLean.MPS.Examples.Wielandt.CyclicObstruction
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.MPS.Examples.Wielandt.CyclicSpanning
+import TNLean.MPS.Examples.Wielandt.CyclicObstruction
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
 # The cyclic example has full-Kraus-rank index `D(D-1)`

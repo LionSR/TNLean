@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-public import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
-public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
-public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # Connectivity of the complement of a contiguous simply connected torus block

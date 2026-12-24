@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionRealization
+public import TNLean.PEPS.Tensor.Network.Blocking
 
 /-!
 # Coefficient realizations for edge virtual insertions

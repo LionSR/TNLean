@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.EulerAngles
-public import QICLean.Circuit.Core.Qudit
-public import QICLean.Circuit.Model.UnitaryPlacement
 public import QICLean.Circuit.ProductFormula
 public import TNLean.MPS.MPU.Circuit.Gates.PauliControlObstruction
-public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Analysis.Real.EulerAngles
+import QICLean.Circuit.Core.Qudit
+import QICLean.Circuit.Model.UnitaryPlacement
+import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 
 /-!
 # Controlled Pauli circuits for orthogonal walks

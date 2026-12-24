@@ -5,24 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.PolynomialFilterCounts
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import QICLean.Analysis.Parameter.LowDensityCountParameters
-public import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Probability.Sampling.ViableSubspaceNestedSampling
-public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import QICLean.Analysis.Parameter.LowDensityCountParameters
+import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
+import QICLean.Probability.Sampling.ViableSubspaceNestedSampling
+import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
 # Bandwidth-uniform low-density improving families, dimension, and entropy

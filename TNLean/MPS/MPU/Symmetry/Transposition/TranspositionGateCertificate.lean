@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
 
 /-!
 # Local gate certificate for transposition, without canonical form

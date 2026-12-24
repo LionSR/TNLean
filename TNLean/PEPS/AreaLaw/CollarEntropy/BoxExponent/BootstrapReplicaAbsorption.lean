@@ -7,13 +7,9 @@ module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Topology.Order.OrderClosed
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Tactic.Convert
+public import QICLean.Entropy.Typical.PureCompression
+public import QICLean.ManyBody.Sites.RegionState
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Replica limits and entropy absorption in the rectangle bootstrap

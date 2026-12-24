@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Orthogonality of vertically composed BNT layers

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Simple.CommutingForm
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Generic physical Gibbs embedding

@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
 public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import Mathlib.Analysis.Convex.Between
-public import Mathlib.Analysis.Normed.Affine.Convex
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Side subdivisions determined by actual opposing corners

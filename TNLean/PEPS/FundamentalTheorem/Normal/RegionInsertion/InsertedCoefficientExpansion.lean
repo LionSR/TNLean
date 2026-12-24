@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 
 /-!
 # Global-configuration expansion of the region-inserted coefficient

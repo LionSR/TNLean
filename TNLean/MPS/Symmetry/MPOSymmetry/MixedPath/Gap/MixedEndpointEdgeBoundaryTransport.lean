@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveBoundaryTransport
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Actual first- and last-edge supports in common-core coordinates

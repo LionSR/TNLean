@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Algebra.SpinCover.Basic
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # The Bell-pair chain: adjacent regions obstruct the unrestricted CID forward implication

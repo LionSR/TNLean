@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Tactic.Group
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Subtype
+public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import TNLean.PEPS.Graph.Region.InjectiveRegion
 
 /-!
 # Spanning-tree coordinates for regular physical half-edge labels

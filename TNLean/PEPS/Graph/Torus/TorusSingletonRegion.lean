@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 
 /-!
 # Single-site cuts of the native square torus

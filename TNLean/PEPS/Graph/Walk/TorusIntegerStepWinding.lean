@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
-public import Mathlib.Tactic.Abel
+import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
 
 /-!
 # Crossing numbers of projected integer unit steps

@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.BlockingTransfer
 public import QICLean.Kraus.MixedMap.Basic
-
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
 
 /-!
 # Transfer maps under physical blocking

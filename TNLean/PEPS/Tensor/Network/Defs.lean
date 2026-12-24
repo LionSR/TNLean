@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
-public import Mathlib.Basic.Complex.BigOperators
-public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # PEPS definitions on finite simple graphs

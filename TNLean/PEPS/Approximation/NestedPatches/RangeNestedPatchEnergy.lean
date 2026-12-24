@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Lattice.RangeNestedPatches
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # Energy of minimizing nested patch filters at interaction range `R`

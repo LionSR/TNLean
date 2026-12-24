@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
-public import QICLean.Kraus.BlockTriangularWord
-public import TNLean.Algebra.DirectSumFixedPoints
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.MPDO.Vertical.MatchedSectors
-public import TNLean.MPS.MPDO.Vertical.VerticalCompression
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
+import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
+import QICLean.Kraus.BlockTriangularWord
+import TNLean.Algebra.DirectSumFixedPoints
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.MPDO.Vertical.VerticalCompression
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Vertical tensors exchanged by channels have matched decompositions

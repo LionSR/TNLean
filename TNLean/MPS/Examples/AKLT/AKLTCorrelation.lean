@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Transfer.Correlation.Correlations
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # AKLT correlation length

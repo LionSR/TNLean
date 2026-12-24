@@ -5,10 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
 public import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
 public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 
 /-!
 # Fibonacci amplitudes: the product state and the chain state

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
-public import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
 
 /-!
 # Fixed-point evaluation of contractive matrix products

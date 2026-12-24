@@ -5,28 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.IsometricBondCompression
-public import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.KoashiImoto.MeanErgodicProjection
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Eigenspace.Basic
-public import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
 public import TNLean.MPS.CanonicalForm.Definitions
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-public import QICLean.Channel.KrausMap.KrausCornerCompression
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.Tensor.Gauge.TPGauge
-public import QICLean.Channel.Irreducible.KrausGauge
+import TNLean.MPS.Tensor.IsometricBondCompression
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import TNLean.MPS.Symmetry.ContinuousFamily.StationarySupportedDensityPhaseInvariance
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import QICLean.Channel.Irreducible.KrausGauge
+import QICLean.Analysis.Support.Compression
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Periodic decomposition along a one-sided invariant support

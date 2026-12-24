@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Kraus.Transfer
 
 /-!
 # A tensor-changing renormalization flow outside the fixed-scale condition

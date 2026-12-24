@@ -5,8 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Circuit.Compile.ChainUniversality
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Polar.BlockGateUnitary
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import TNLean.MPS.Tensor.VaryingBond.Staircase
 
 /-!
 # Optimal block-length threshold for inhomogeneous MPS preparation

@@ -5,17 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Channel.KrausMap.KrausCPTP
-public import QICLean.Kraus.Wielandt.KrausRectangularComposition
-public import QICLean.Channel.Schwarz.RussoDye
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
-public import QICLean.Analysis.TraceInequality.TraceMulBound
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+import QICLean.Kraus.Wielandt.KrausRectangularComposition
+import TNLean.MPS.ParentHamiltonian.Uncle.UnclePrimitiveTransfer
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramBounds
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The exact finite transfer contraction of a two-wall trial

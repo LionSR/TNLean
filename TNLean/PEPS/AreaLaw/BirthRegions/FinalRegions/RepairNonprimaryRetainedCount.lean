@@ -9,6 +9,7 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.InitialBeltCount
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
 public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 
 /-!
 # Counting initial belts and replacement regions

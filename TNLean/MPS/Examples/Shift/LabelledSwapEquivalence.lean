@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
-public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 
 /-!
 # Stabilized equivalence retaining the labelled physical symmetry

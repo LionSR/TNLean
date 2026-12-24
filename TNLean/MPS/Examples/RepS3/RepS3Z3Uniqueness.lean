@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.RepS3.RepS3Z3Step1
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 
 /-!
 # Unique `GL`-orbit for the `ℤ₃` phase of `Rep(S₃)`

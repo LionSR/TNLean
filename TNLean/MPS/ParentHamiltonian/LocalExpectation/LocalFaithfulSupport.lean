@@ -5,16 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
-public import QICLean.Channel.Positive.PositiveConditionalExpectation
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
-public import QICLean.Channel.Schwarz.Closure
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.Positive.PositiveConditionalExpectation
+import QICLean.Channel.Schwarz.Closure
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Faithfulness and finite MPS support
