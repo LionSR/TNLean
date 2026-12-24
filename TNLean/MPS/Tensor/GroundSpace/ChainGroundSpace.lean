@@ -148,28 +148,6 @@ theorem toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace (A : MP
   rfl
 
 omit [DecidableEq α] [Fintype α] in
-/-- Every constrained cyclic window of a chain-ground-space vector has a boundary
-matrix representation in the local MPS ground space. -/
-theorem chainGroundSpace_window_witnesses (A : MPTensor α (Fin D))
-    {L N : ℕ} (hLN : L ≤ N)
-    {ψ : NSiteSpace α N} (hψ : ψ ∈ chainGroundSpace A L N) :
-    ∃ YAt : (i : Fin N) → (Fin N → α) → Matrix (Fin D) (Fin D) ℂ,
-      ∀ (i : Fin N) (τ : Fin N → α),
-        cyclicRestrictₗ L i τ ψ = groundSpaceMap A L (YAt i τ) := by
-  rw [chainGroundSpace, ite_eq_left hLN] at hψ
-  simp only [Submodule.mem_iInf, Submodule.mem_comap] at hψ
-  have hLocal : ∀ (i : Fin N) (τ : Fin N → α),
-      ∃ Y : Matrix (Fin D) (Fin D) ℂ,
-        cyclicRestrictₗ L i τ ψ = groundSpaceMap A L Y := by
-    intro i τ
-    have hmem := hψ i τ
-    rw [groundSpace, LinearMap.mem_range] at hmem
-    obtain ⟨Y, hY⟩ := hmem
-    exact ⟨Y, hY.symm⟩
-  choose YAt hYAt using hLocal
-  exact ⟨YAt, hYAt⟩
-
-omit [DecidableEq α] [Fintype α] in
 /-- Peeling the last site of every cyclic window shows that a larger interaction
 range imposes at least the constraints of the preceding range. -/
 theorem chainGroundSpace_le_chainGroundSpace_succ [Finite α] (A : MPTensor α (Fin D))

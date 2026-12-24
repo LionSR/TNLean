@@ -334,7 +334,7 @@ theorem aklt_chainGroundSpace_two_eq_mpvSubmodule {N : ℕ} (hN : 3 ≤ N) :
   apply le_antisymm
   · refine (aklt_chainGroundSpace_two_le_chainGroundSpace_three hN).trans ?_
     rw [chainGroundSpace_eq_mpvSubmodule_normal aklt_isNBlkInjective_two
-      (by norm_num) (by omega) (by norm_num) hN (by omega)]
+      (by norm_num) (by norm_num) hN]
   · intro ψ hψ
     rw [mpvSubmodule, Submodule.mem_span_singleton] at hψ
     obtain ⟨a, rfl⟩ := hψ

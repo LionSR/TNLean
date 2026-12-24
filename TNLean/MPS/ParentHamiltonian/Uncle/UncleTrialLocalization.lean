@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
-public import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 
 /-!
 # Localization of the finite uncle trial's energy

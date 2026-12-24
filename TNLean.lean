@@ -2226,12 +2226,6 @@ public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Tensor.Gauge.TPGauge
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.Tensor.GroundSpace.BlockStrip
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingStripping
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingWitness
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
@@ -2243,8 +2237,6 @@ public import TNLean.MPS.Tensor.GroundSpace.RestrictTransport
 public import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
-public import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
 public import TNLean.MPS.Tensor.HalfChain.HalfChainPhysicalStability
 public import TNLean.MPS.Tensor.HalfChain.HalfChainSchmidt
 public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum

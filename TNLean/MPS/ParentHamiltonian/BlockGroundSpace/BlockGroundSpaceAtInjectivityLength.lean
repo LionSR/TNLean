@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
-public import Mathlib.GroupTheory.OrderOfElement
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
@@ -18,13 +15,7 @@ public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
-# Cyclic propagation of boundary intertwiners
-
-A boundary matrix which intertwines adjacent cyclic cuts commutes with every
-word extending once around the cycle. This is the algebraic propagation step
-of the periodic closure argument in the proof of Theorem 10 ("Uniqueness
-with TI and PBC") of PGVWC07, arXiv:quant-ph/0608197, lines 1272--1289. The
-proof of Theorem 12 invokes the same argument for several blocks (lines 1454--1455).
+# Periodic ground spaces of block-diagonal tensors
 
 ## Periodic closure from simultaneous block injectivity
 
@@ -53,33 +44,6 @@ simultaneous injectivity length need not equal an individual block's C1 length.
 @[expose] public section
 
 open MPTensor
-
-section
-
-namespace MPSTensor
-
-variable {α : Type*}
-
-/-- Propagating adjacent boundary intertwiners around one full cycle gives
-commutation with every matrix word of that length. -/
-theorem boundary_commutes_evalWord_of_cyclic_intertwining
-    {D N : ℕ} [NeZero N] (A : MPTensor α (Fin D))
-    (Y : Fin N → Matrix (Fin D) (Fin D) ℂ) (s : Fin N)
-    (hStep : ∀ i a, Y i * A a = A a * Y (s + i))
-    (ω : Fin N → α) (i : Fin N) :
-    Y i * Kraus.evalWord A (List.ofFn ω) =
-      Kraus.evalWord A (List.ofFn ω) * Y i := by
-  have hcycle : N • s = 0 := by simpa using (card_nsmul_eq_zero (x := s))
-  have hpath := boundary_witness_product_of_adjacent_overlaps
-    (A := A) (fun r : Fin (N + 1) ↦ Y (r.val • s + i)) ω ω
-    (fun r : Fin N ↦ by
-      simpa [succ_nsmul, add_assoc, add_comm, add_left_comm] using
-        hStep (r.val • s + i) (ω r))
-  simpa [hcycle] using hpath
-
-end MPSTensor
-
-end
 
 section
 
