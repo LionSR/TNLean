@@ -335,7 +335,7 @@ arXiv:1602.08828v2, Theorem 5.14 (`thm:FF-tH`, lines 1541–1570), for the trunc
 namespace TNLean.MPS.AreaLaw
 
 open ALVV
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 variable {L q : ℕ}
 
