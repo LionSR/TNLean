@@ -21,6 +21,7 @@ import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.PositiveComparisonGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Closed-interval uniform periodic gap for arbitrary-alphabet joint mixed paths

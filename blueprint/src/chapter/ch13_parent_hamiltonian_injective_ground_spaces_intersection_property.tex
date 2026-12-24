@@ -280,64 +280,6 @@ only through the choice of the matrices $R_j$ in the second one.
     contiguous restriction when the interval does not wrap around the ring.
 \end{remark}
 
-\begin{lemma}[One-site restrictions of cyclic-window boundary conditions]
-    \label{thm:cyclic_window_boundary_matrix_transport}
-    \lean{MPSTensor.cyclicRestrictₗ_restrictFirst_groundSpaceMap}
-    \lean{MPSTensor.cyclicRestrictₗ_restrictLast_groundSpaceMap}
-    \lean{MPSTensor.adjacent_cyclicRestrictₗ_witness_overlap}
-    \lean{MPSTensor.adjacent_cyclicRestrictₗ_witness_overlap_common_background}
-    \lean{MPSTensor.boundary_witness_product_of_adjacent_overlaps}
-    \lean{MPSTensor.adjacent_cyclicRestrictₗ_witness_product}
-    \lean{MPSTensor.adjacent_cyclicRestrictₗ_witness_product_common_background}
-    \lean{MPSTensor.adjacent_cyclicRestrictₗ_witness_product_common_background_named}
-    \leanok
-    \uses{rem:cyclic_window_operators,def:ground_space_parent,def:l_blk_injective}
-    If a cyclic $(L+1)$-window is represented by a boundary matrix $Y$, then
-    deleting one endpoint gives
-    \begin{align}
-        \Gamma_{L+1}(Y)\big|_{\mathrm{last}=b}
-         & = \Gamma_L(A^bY),
-        \notag               \\
-        \Gamma_{L+1}(Y)\big|_{\mathrm{first}=a}
-         & = \Gamma_L(YA^a).
-        \notag
-    \end{align}
-    Hence two adjacent cyclic windows whose restrictions agree on the common
-    length-$L$ overlap have boundary matrices satisfying $Y_1A^a=A^bY_2$.
-    Consequently, for a finite chain of adjacent overlaps indexed by
-    $0\le r<n$, satisfying $Y_rA^{a_r}=A^{b_r}Y_{r+1}$, one has
-    $Y_0A^{a_0}\cdots A^{a_{n-1}} = A^{b_0}\cdots A^{b_{n-1}}Y_n$.
-    In particular, when the boundary words are given by $a_r=\rho(i_0+r)$ and
-    $b_r=\rho(i_0+r+L+1)$ modulo $N$, this identity reads $Y_0A^a=A^bY_n$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The first two identities are the cyclic first- and last-site deletion
-    identities, followed by the corresponding ground-space restriction
-    formulas. For adjacent windows, equality of the completed outside
-    configurations gives
-    $\Gamma_L(Y_0A^a)=\Gamma_L(A^bY_n)$. Injectivity of $\Gamma_L$ gives
-    $Y_0A^a=A^bY_n$. Iterating the adjacent identity gives the word-product
-    identity.
-\end{proof}
-
-\begin{lemma}[Iterated contiguous-window intersection]\label{lem:contiguous_mem_ground_space}
-    \lean{MPSTensor.contiguous_mem_groundSpace}
-    \leanok
-    \uses{thm:ground_space_intersection}
-    If an $N$-site state satisfies the $L$-site ground condition on every
-    non-wrapping contiguous window, with $L \ge 2$, then it lies in $G_N(A)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The induction repeatedly merges two neighbouring admissible windows
-    $[i,i+L-1]$ and $[i+1,i+L]$ into the larger window $[i,i+L]$ by applying
-    Lemma~\ref{thm:ground_space_intersection} to their common overlap
-    $[i+1,i+L-1]$.
-\end{proof}
-
 \begin{definition}[Suffix restriction]\label{def:tail_restrict_parent}
     \lean{MPSTensor.tailRestrictₗ}
     \leanok

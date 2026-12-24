@@ -8,11 +8,13 @@ module
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Compact uniform gaps on bounded open intervals
@@ -64,12 +66,10 @@ theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fix
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) (hRN : R ≤ N) {x₀ : X} {γ δ : ℝ} (hδ : δ < γ)
-    (hgap : ∀ ν : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ x₀) (A x₀)) R N).hamiltonian) ν →
-      ν = 0 ∨ (γ : ℂ) ≤ ν) :
-    ∀ᶠ x in 𝓝 x₀, ∀ ν : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian) ν →
-      ν = 0 ∨ (δ : ℂ) ≤ ν := by
+    (hgap : HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ x₀) (A x₀)) R N).hamiltonian γ) :
+    ∀ᶠ x in 𝓝 x₀, HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
   have hProjR := continuous_map_groundSpace_toTensorFromBlocks_starProjection_family
     μ A hμ hA R (fun x ↦ wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega))
   have hProjN := continuous_map_groundSpace_toTensorFromBlocks_starProjection_family
@@ -96,17 +96,12 @@ theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_bou
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) (M : ℕ) {x₀ : X} {γ δ : ℝ} (hδ : δ < γ)
-    (hgap : ∀ N : ℕ, R ≤ N → N ≤ M → ∀ ν : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ x₀) (A x₀)) R N).hamiltonian) ν →
-      ν = 0 ∨ (γ : ℂ) ≤ ν) :
-    ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → N ≤ M → ∀ ν : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian) ν →
-      ν = 0 ∨ (δ : ℂ) ≤ ν := by
-  have hnear : ∀ N ∈ Finset.Icc R M, ∀ᶠ x in 𝓝 x₀, ∀ ν : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian) ν →
-      ν = 0 ∨ (δ : ℂ) ≤ ν := by
+    (hgap : ∀ N : ℕ, R ≤ N → N ≤ M → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ x₀) (A x₀)) R N).hamiltonian γ) :
+    ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → N ≤ M → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
+  have hnear : ∀ N ∈ Finset.Icc R M, ∀ᶠ x in 𝓝 x₀, HasGapAboveKernel
+    (parentChainInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
     intro N hN
     exact eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume
       μ A hμ hA hS hSpan hR (Finset.mem_Icc.mp hN).1 hδ
