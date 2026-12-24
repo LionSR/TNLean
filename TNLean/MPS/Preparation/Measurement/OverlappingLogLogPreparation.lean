@@ -15,6 +15,7 @@ import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import QICLean.Kraus.Transfer
 
 /-!
 # Non-normal canonical states in double-logarithmic measurement depth

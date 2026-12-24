@@ -12,6 +12,7 @@ import QICLean.Analysis.Norm.ExpectationOverlap
 import TNLean.MPS.Preparation.Correlations.BlockVariance
 import QICLean.Circuit.Model.UnitaryRing
 import TNLean.MPS.Preparation.Correlations.WindowClustering
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The averaging step of the depth lower bound
