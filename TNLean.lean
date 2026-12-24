@@ -2904,7 +2904,6 @@ public import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalSquareEdgeCoeff
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalSquareUnconditionalFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence

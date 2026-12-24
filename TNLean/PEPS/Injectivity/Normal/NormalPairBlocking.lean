@@ -82,6 +82,19 @@ def regionInjectivityDataPair (κ κ' : RegionInjectivityData V) :
     RegionInjectivityData V where
   IsInjective R := κ.IsInjective R ∧ κ'.IsInjective R
 
+/-- Union closure for the conjunction of two region-injectivity predicates,
+from union closure of each.
+
+Source: arXiv:1804.04964, Section 3, Lemma labelled `injective_union`, lines
+1322--1404 of `Papers/1804.04964/paper_normal.tex`, applied to each of the
+two tensors over the shared regions. -/
+theorem regionInjectivityUnionClosure_pair {V : Type*} [DecidableEq V]
+    {κ κ' : RegionInjectivityData V}
+    (h : RegionInjectivityUnionClosure κ) (h' : RegionInjectivityUnionClosure κ') :
+    RegionInjectivityUnionClosure (regionInjectivityDataPair κ κ') where
+  union_injective hA hB :=
+    ⟨h.union_injective hA.1 hB.1, h'.union_injective hA.2 hB.2⟩
+
 /-! ### Projections of a one-edge blocking datum
 
 A one-edge blocking datum over a stronger predicate projects to a datum over a

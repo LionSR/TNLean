@@ -99,7 +99,8 @@ theorem edgeInsertedCoeff_eq_sum_right_physicalRealization (A : Tensor G d)
   classical
   have h (β : EdgeBoundaryConfig (G := G) A e) := congrFun (physicalRealization_component A
     (edgeRightIncident (G := G) e) M hO₂ β.edgeIndex β.rightResidual) (σ e.val.2)
-  rw [edgeInsertedCoeff, ← (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e).sum_comp,
+  rw [edgeInsertedCoeff,
+    ← (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e).sum_comp,
     Fintype.sum_sigma]
   refine Finset.sum_congr rfl fun β _ ↦ ?_
   simp only [edgeRightLocalConfig, h, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
