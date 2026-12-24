@@ -1413,6 +1413,47 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     Since $P^2=P$, the tensor has source zero correlation length.
 \end{proof}
 
+% Counterexample to the sentence of CPSV16, lines 740--742. See
+% docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex.
+\begin{lemma}[Correlations of the ring of Bell pairs depend on its length]
+    \label{thm:cpsv_example410_correlation_length_dependence}
+    \lean{MPOTensor.CPSVExample410Operator.leftPauliZ,
+        MPOTensor.CPSVExample410Operator.rightPauliZ,
+        MPOTensor.CPSVExample410Operator.periodicTwoPointCorrelation_wrapGap_zero,
+        MPOTensor.CPSVExample410Operator.periodicTwoPointCorrelation_wrapGap_pos,
+        MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne}
+    \leanok
+    \uses{def:cpsv_example410_corrected_tensor,def:mpo_physical_trace_idempotence,def:mpdo_periodic_two_point_correlation}
+    Let $M$ be the tensor of Example~4.10 at $p=0$, and let $Z_l$ and $Z_r$ be the
+    Pauli operators $\sigma_z$ of the left and the right qubit of a spin. For every
+    middle gap $g_{\mathrm{mid}}\geq0$,
+    \begin{align}
+        C_M(Z_l,Z_r;g_{\mathrm{mid}},0)
+         & =1,
+         &
+        C_M(Z_l,Z_r;g_{\mathrm{mid}},g_{\mathrm{wrap}})
+         & =0
+        \quad(g_{\mathrm{wrap}}>0).
+        \notag
+    \end{align}
+    Thus zero correlation length does not make the correlation functions
+    independent of the length on all rings, contrary to
+    \cite[lines~740--742]{Cirac2016MPDO_arXiv}; see
+    \cite{gap:cpsv16_mpdo_zcl_correlation_length_boundary}.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:cpsv_example410_source_zcl}
+    Put $v=(1,0,0,1)/\sqrt2$ and $z=(1,0,0,-1)/\sqrt2$. The transfer is
+    $\mathcal T_M=vv^{\mathsf T}$, and the insertions are
+    $\mathbb E_{Z_l}=zv^{\mathsf T}$ and $\mathbb E_{Z_r}=vz^{\mathsf T}$. Since
+    $v^{\mathsf T}v=1$ and $z^{\mathsf T}v=0$, one has
+    $\mathbb E_{Z_l}\mathcal T_M=\mathbb E_{Z_l}$ and
+    $\mathbb E_{Z_r}\mathcal T_M=0$. The trace of
+    $\mathbb E_{Z_l}\mathbb E_{Z_r}=zz^{\mathsf T}$ is one.
+\end{proof}
+
 % Project-derived weight layer for CPSV16 Example 4.10, lines 897--905.
 % See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
 \begin{definition}[Correlated-flip weight families for Example 4.10]

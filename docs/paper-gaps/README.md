@@ -58,7 +58,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_fixed_block_cancellation`](cpsv16_fixed_block_cancellation.tex) (local correction, resolved): The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem
 - [`cpsv16_global_vs_persector_unit_witness`](cpsv16_global_vs_persector_unit_witness.tex) (clarification, resolved): Global and Per-Sector Unit-Weight Witnesses in the CPSV16 BNT Argument
 - [`cpsv16_gsnnch_sector_decomposition`](cpsv16_gsnnch_sector_decomposition.tex) (local correction, resolved): The Sector Decomposition in the GSNNCH Definition of Cirac–Pérez-García–Schuch–Verstraete
-- [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (scope restriction, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
+- [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (false source, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
 - [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, resolved): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_nonzero_proportionality_reading`](cpsv16_nonzero_proportionality_reading.tex) (clarification, resolved): Projective Reading of Proportional MPVs in CPSV16
 - [`cpsv16_parent_commuting_hamiltonian_scope`](cpsv16_parent_commuting_hamiltonian_scope.tex) (scope restriction, resolved): The parent commuting Hamiltonian condition in Cirac–Perez-Garcia–Schuch–Verstraete 2016

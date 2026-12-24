@@ -10,11 +10,17 @@
 \title{The Positive-Gap Boundary for Distance- and Length-Independent MPDO
 Correlations}
 \author{}
-\date{2026-08-29}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{false-source}{resolved}
+
+The printed statement that the correlation functions of a tensor with zero
+correlation length are independent of the length holds whenever the two marked
+sites are separated by at least one site on the arc whose length varies. It
+fails only in the comparison with the ring on which this arc has no interior
+site, so that the marked sites are neighbors across the closing bond.
 
 \section{Source formula and mixed-state reading}
 
@@ -147,8 +153,41 @@ Eq.~\ref{eq:cpsv16_mpdo_zcl_correlation_length_boundary_idempotence} does not
 identify $\Id$ with $\mathcal T_M$. Hence the length theorem permits an
 unchanged zero middle gap but does not compare a zero wrapping gap with a
 positive one. The distance theorem, which varies both gaps, requires all four
-compared gaps to be positive. The unrestricted source/CID reading involving a
-zero varied complementary gap is not claimed.
+compared gaps to be positive.
+
+\section{The positivity is necessary}
+
+Lines~740--742 are false when the wrapping gap may vanish. Take the ring of Bell
+pairs, which is Example~4.10 of Ref.~\cite{Cirac2016MPDO_arXiv} at $p=0$: each spin
+holds one qubit of the pair to its left and one of the pair to its right. Its
+physical-trace transfer is $\ketbra{v}{v}$ with $v=(1,0,0,1)/\sqrt2$. Let $Z_l$
+and $Z_r$ be the Pauli operators $\sigma_z$ of the left and the right qubit, and
+put $z=(1,0,0,-1)/\sqrt2$. Then
+\begin{align}
+    \mathbb E_{Z_l}
+        &=\ketbra{z}{v},
+        &
+    \mathbb E_{Z_r}
+        &=\ketbra{v}{z},
+    \label{eq:cpsv16_mpdo_zcl_correlation_length_boundary_pauli_insertions}
+\end{align}
+and, since $z\perp v$,
+\begin{align}
+    C_M(Z_l,Z_r;g_{\mathrm{mid}},g_{\mathrm{wrap}})
+        &=\begin{cases}
+            1, & g_{\mathrm{wrap}}=0,\\
+            0, & g_{\mathrm{wrap}}>0.
+        \end{cases}
+    \label{eq:cpsv16_mpdo_zcl_correlation_length_boundary_counterexample}
+\end{align}
+The correlation at a fixed separation therefore changes when the ring grows from
+$g_{\mathrm{mid}}+2$ to $g_{\mathrm{mid}}+3$ sites. On the shorter ring the two
+spins share the Bell pair on the closing bond.\footnote{Formal
+theorems:
+\leanid{MPOTensor.CPSVExample410Operator.periodicTwoPointCorrelation_wrapGap_zero},
+\leanid{MPOTensor.CPSVExample410Operator.periodicTwoPointCorrelation_wrapGap_pos} and
+\leanid{MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne}
+in \doclink{TNLean/MPS/Examples/CorrelatedFlip/Correlations}.}
 
 \section{Formal status}
 
@@ -171,9 +210,10 @@ This fixed-ring distance corollary requires positivity of the four compared
 complementary gaps; equal gap sums give the nonadjacent-on-both-arcs CID
 specialization.
 
-The scope restriction is resolved by requiring positivity precisely for each
-gap exponent that is varied. No invariance replacing a zeroth power by a
-positive power is claimed.
+The correlation functions of a tensor with zero correlation length are thus
+independent of the length on all rings on which the observables are not
+neighbors across the arc that is varied, and on no larger class in general. This
+corrects the printed sentence.
 
 \bibliographystyle{alpha}
 \bibliography{references}

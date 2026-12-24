@@ -1674,9 +1674,10 @@ The following notions use different transfer objects and are not interchangeable
   `MPOTensor.periodicTwoPointCorrelation_positiveGaps_independent` compares
   any two pairs positive on both complementary arcs; equal gap sums give
   fixed-ring distance independence for nonadjacent observables.
-- **Caveat:** these are scope-restricted results. No theorem compares a zero
-  varied gap with a positive one because idempotence does not identify
-  $\mathcal T_M^0=1$ with $\mathcal T_M$.
+- **Caveat:** the positivity of the varied gaps is necessary. On the ring of
+  Bell pairs the correlation changes between wrapping gap zero and one, by
+  `MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`,
+  so the source sentence is false without it.
   The contraction is not normalized; the source introduces normalization
   later for entropic quantities. See
   `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`.

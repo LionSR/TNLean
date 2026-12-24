@@ -576,6 +576,7 @@ public import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
 public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 public import TNLean.MPS.Examples.ControlledZ.MPOIntertwiningEmbedding
 public import TNLean.MPS.Examples.CorrelatedFlip
+public import TNLean.MPS.Examples.CorrelatedFlip.Correlations
 public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
