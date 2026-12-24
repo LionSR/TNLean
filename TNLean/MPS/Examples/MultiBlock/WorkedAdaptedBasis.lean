@@ -109,22 +109,6 @@ theorem finrank_span_redGt_two : Module.finrank ℂ (Submodule.span ℂ
   · exact g0
   · exact g1
 
-theorem flagVec_redG_one_inf_flagVec_redGt_one :
-    flagVec redG (posG 0) ⊓ flagVec redGt (posGt 0) = ⊥ := by
-  rw [eq_bot_iff]
-  intro v hv
-  obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
-  rw [mem_flagVec_redG_one _ rfl] at hv1
-  rw [mem_flagVec_redGt_one _ rfl] at hv2
-  obtain ⟨a, b⟩ := hv1
-  obtain ⟨c1, c, e⟩ := hv2
-  rw [Submodule.mem_bot]
-  ext i; fin_cases i
-  · simp; linear_combination -a + b + c - 2 * e
-  · simp; linear_combination -b + e
-  · simp; linear_combination 2 * a - c
-  · simp; linear_combination e
-
 theorem flagVec_redG_one_inf_flagVec_redGt_two :
     flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1) = ⊥ := by
   rw [eq_bot_iff]
@@ -141,24 +125,6 @@ theorem flagVec_redG_one_inf_flagVec_redGt_two :
   · simp; linear_combination 2 * a - c
   · simp; linear_combination e
 
-theorem flagVec_redG_two_inf_flagVec_redGt_two :
-    flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
-    Submodule.span ℂ {![-1, 0, 2, 0]} := by
-  ext v
-  rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
-    Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨h3', h2, h3⟩
-    have e1 : v 1 = 0 := by linear_combination -h3' + h3
-    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
-    refine ⟨-v 0, ?_⟩
-    ext i
-    fin_cases i <;> simp [e1, e2, h3]
-    ring
-  · rintro ⟨a, rfl⟩
-    refine ⟨?_, ?_, ?_⟩ <;> simp
-    ring
-
 /-- **The dimension matrix** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.16): `dim (M_k ∩ M_tilde_{k'})` for `k, k' = 1, 2, 3` (rows `k`, columns `k'`) is
 `[[0, 0, 2], [1, 1, 3], [1, 2, 4]]`. -/
@@ -174,7 +140,8 @@ theorem finrank_flagVec_redG_inf_flagVec_redGt :
   have eM3 : flagVec redG (posG 2) = ⊤ := flagVec_eq_top _ _ rfl
   have eMt3 : flagVec redGt (posGt 2) = ⊤ := flagVec_eq_top _ _ rfl
   have d11 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 0)) = 0 := by
-    rw [flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
+    exact (congrArg (fun p : Submodule ℂ (Fin 4 → ℂ) => Module.finrank ℂ p)
+      flagVec_redG_one_inf_flagVec_redGt_one).trans (finrank_bot _ _)
   have d12 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1)) = 0 := by
     rw [flagVec_redG_one_inf_flagVec_redGt_two, finrank_bot]
   have d13 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 2)) = 2 := by

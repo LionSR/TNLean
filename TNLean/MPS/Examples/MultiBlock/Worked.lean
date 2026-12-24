@@ -719,6 +719,40 @@ noncomputable abbrev subspaceN (k : Fin (labels.card + redG.z)) : Submodule ℂ 
   ((redG.flag k.castSucc ⊔ redGt.flag (positionMatching k).castSucc).restrictScalars ℂ).map
     (WordModule.toVec tensorB).toLinearMap
 
+theorem flagVec_redG_one_inf_flagVec_redGt_one :
+    flagVec redG ⟨1, by decide⟩ ⊓ flagVec redGt ⟨1, by decide⟩ = ⊥ := by
+  rw [eq_bot_iff]
+  intro v hv
+  obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
+  rw [mem_flagVec_redG_one _ rfl] at hv1
+  rw [mem_flagVec_redGt_one _ rfl] at hv2
+  obtain ⟨a, b⟩ := hv1
+  obtain ⟨c1, c, e⟩ := hv2
+  rw [Submodule.mem_bot]
+  ext i; fin_cases i
+  · simp; linear_combination -a + b + c - 2 * e
+  · simp; linear_combination -b + e
+  · simp; linear_combination 2 * a - c
+  · simp; linear_combination e
+
+theorem flagVec_redG_two_inf_flagVec_redGt_two :
+    flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
+    Submodule.span ℂ {![-1, 0, 2, 0]} := by
+  ext v
+  rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
+    Submodule.mem_span_singleton]
+  constructor
+  · rintro ⟨h3', h2, h3⟩
+    have e1 : v 1 = 0 := by linear_combination -h3' + h3
+    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
+    refine ⟨-v 0, ?_⟩
+    ext i
+    fin_cases i <;> simp [e1, e2, h3]
+    ring
+  · rintro ⟨a, rfl⟩
+    refine ⟨?_, ?_, ?_⟩ <;> simp
+    ring
+
 /-- **The three matched pairs** (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.16): for the `C₁` pair, `U = span{(1, 0, -1, 0), (-2, 1, 0, 1)}`, `K = 0`,
 `N = span{(-1, 0, 2, 0), (2, -1, -2, 0)}`; the intertwiner is `X = Y`, that is
@@ -827,22 +861,7 @@ theorem inf_sup_intertwiner_redG_redGt :
     ext i; fin_cases i
     simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four, e1, e2, h3]
     ring
-  · rw [hK0]
-    have : flagVec redG ⟨1, by decide⟩ ⊓ flagVec redGt ⟨1, by decide⟩ = ⊥ := by
-      rw [eq_bot_iff]
-      intro v hv
-      obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
-      rw [mem_flagVec_redG_one _ rfl] at hv1
-      rw [mem_flagVec_redGt_one _ rfl] at hv2
-      obtain ⟨a, b⟩ := hv1
-      obtain ⟨c1, c, e⟩ := hv2
-      rw [Submodule.mem_bot]
-      ext i; fin_cases i
-      · simp; linear_combination -a + b + c - 2 * e
-      · simp; linear_combination -b + e
-      · simp; linear_combination 2 * a - c
-      · simp; linear_combination e
-    rw [this, finrank_bot]
+  · rw [hK0, flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
   · intro v hv
     rw [hU2, mem_flagVec_redGt_two _ rfl] at hv
     obtain ⟨h2, h3⟩ := hv
@@ -851,23 +870,7 @@ theorem inf_sup_intertwiner_redG_redGt :
     ext i; fin_cases i
     simp [toC, Matrix.complexOfRing_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_four, e2, h3]
     ring
-  · rw [hK2]
-    have : flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
-        Submodule.span ℂ {![-1, 0, 2, 0]} := by
-      ext v
-      rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
-        Submodule.mem_span_singleton]
-      constructor
-      · rintro ⟨h3', h2, h3⟩
-        have e1 : v 1 = 0 := by linear_combination -h3' + h3
-        have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
-        refine ⟨-v 0, ?_⟩
-        ext i; fin_cases i <;> simp [e1, e2, h3]
-        ring
-      · rintro ⟨a, rfl⟩
-        refine ⟨?_, ?_, ?_⟩ <;> simp
-        ring
-    rw [this, finrank_span_singleton]
+  · rw [hK2, flagVec_redG_two_inf_flagVec_redGt_two, finrank_span_singleton]
     intro h
     have := congrFun h 0
     simp at this
