@@ -536,9 +536,13 @@ eigenspace.
 \begin{proof}
     \leanok
     \uses{thm:cluster_stabilizer_unique_gs,thm:cluster_normal,thm:gauge_invariance,lem:mpv_smul}
-    Applying $\sigma^z$ at every site changes every stabilizer eigenvalue from
-    $+1$ to $-1$. To relate $\ket{V^{(N)}(A_{\mathrm{cl}})}$ to
-    $\ket{V^{(N)}(A_{\mathrm{src}})}$, let
+    The two tensors differ by a gauge, the factor $\sqrt2$, and the sign
+    $(-1)^t$, which is the action of $\sigma^z$. So $U$ relates the two vectors;
+    it also exchanges the eigenvalues $+1$ and $-1$ of the stabilizers. The ground
+    space thus follows from that of the cluster state, and the energy bound from a
+    sum of squares.
+
+    To relate the vectors, let
     \begin{align}
         G=\begin{pmatrix}1&-1\\1&1\end{pmatrix},\qquad
         G^{-1}=\frac12\begin{pmatrix}1&1\\-1&1\end{pmatrix}.\notag
@@ -556,13 +560,10 @@ eigenspace.
         G\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)G^{-1}.
         \label{eq:cluster_source_product}
     \end{align}
-    Taking the trace in (\ref{eq:cluster_source_product}) and using
-    $\operatorname{tr}(GBG^{-1})=\operatorname{tr}(B)$ gives
+    Taking the trace in (\ref{eq:cluster_source_product}), where $G$ and $G^{-1}$
+    cancel by cyclicity, gives
     \begin{align}
         V^{(N)}(A_{\mathrm{src}})_s
-         & =\operatorname{tr}\bigl(A_{\mathrm{src}}^{s_0}\cdots A_{\mathrm{src}}^{s_{N-1}}\bigr)\notag \\
-         & =(\sqrt2)^N(-1)^{\sum_j s_j}
-        \operatorname{tr}\bigl(A_{\mathrm{cl}}^{s_0}\cdots A_{\mathrm{cl}}^{s_{N-1}}\bigr)\notag       \\
          & =(\sqrt2)^N(-1)^{\sum_j s_j}V^{(N)}(A_{\mathrm{cl}})_s.\notag
     \end{align}
     The parity factor is precisely the action of $U$ on the coefficient at
