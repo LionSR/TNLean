@@ -52,7 +52,7 @@ machinery (`GroupFamily.FusionData`, `ClosedFusion`, `AssociatorCohomology`,
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex`,
 lines 640–761, 1211–1216, and Appendix A; see
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, Section "Remaining boundary".
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, section "What remains".
 -/
 
 @[expose] public section

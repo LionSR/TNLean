@@ -839,7 +839,7 @@ matrices.
 
 Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 lines 1600–1631 and 1687–1692;
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, section "Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute
     [NeZero D₀] [NeZero D₁]
     (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)

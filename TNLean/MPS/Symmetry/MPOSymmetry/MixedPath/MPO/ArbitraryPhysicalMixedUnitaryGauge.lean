@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
+public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
 
 /-!
 # Adjoint closure of the mixed boundary ranges for unitary group symmetries
@@ -33,14 +36,10 @@ injective tensor with `E(1) = 1` and a positive definite fixed point of the
 adjoint transfer map, the gauge of a unitary on-site symmetry is a nonzero
 multiple of a unitary (arXiv:0802.0447, Lemma 1 and Theorem 2).
 
-**Scope restriction (finite group, unitary on-site endpoints, unitary action gauges):**
-the endpoint symmetries are unitary on-site representations of a group, the
-finite groups of the source being the case of interest (finiteness itself is
-not used), and every action gauge is assumed to be a nonzero multiple of a
-unitary matrix. The source imposes no gauge condition, and closure fails
-without it. See `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`,
-section "Unitary on-site endpoints", paragraphs "Other groups" and
-"Unitary groups".
+For unitary on-site symmetries the gauge condition is also necessary
+(`ArbitraryPhysicalMixedUnitaryGaugeNecessity`), so the printed path is symmetric exactly then;
+see `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. The path of
+`JointRotatedMixedPath` is symmetric without it.
 
 Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 `REsubmission.tex`, lines 1600–1631 (the crossed blocks) and
@@ -119,8 +118,7 @@ multiples of those of the second. Then at every length the adjoint of every
 boundary operator of the common operator of the first label is a boundary
 operator of the common operator of the second. Injectivity is not needed.
 Source: arXiv:2203.12563, lines 1600–1631, and
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, paragraph
-"Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_eq_of_conjTranspose
     {T₀ T₀' : MPOTensor d₀ 1} {T₁ T₁' : MPOTensor d₁ 1}
     {V₀ V₀' : Fin 1 → Matrix (Fin D₀) (Fin (1 * D₀)) ℂ}
@@ -234,8 +232,7 @@ theorem exists_bondOneActionGauge_mul_eq_smul_one {A : MPSTensor d D}
 two on-site actions have mutually inverse on-site matrices, and let the
 action gauge `Y` of the first be a nonzero multiple of a unitary matrix.
 Then `Yᴴ` is a nonzero multiple of the action gauge of the second. Source:
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, paragraph
-"Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem exists_conjTranspose_bondOneActionGauge_eq_smul_of_mem_unitaryGroup
     {A : MPSTensor d D} (hA : Kraus.IsInjective A) {T T' : MPOTensor d 1}
     (hu : physicalSlice T' 0 0 * physicalSlice T 0 0 = 1)
@@ -340,8 +337,7 @@ endpoint tensors, and let every action gauge be a nonzero multiple of a
 unitary matrix. Then at every length the adjoint of every boundary operator
 of the common operator of `g` is a boundary operator of the common operator
 of `g⁻¹`. Source: arXiv:2203.12563, lines 1600–1631, and
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, paragraph
-"Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_inv_eq
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
     (u₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ) (u₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
@@ -374,8 +370,7 @@ theorem exists_conjTranspose_mpoWithBoundary_arbitraryPhysicalMixedMPO_inv_eq
 two-site boundary operator of the common operator of every label `g`, for
 unitary on-site endpoint representations of a group whose action gauges are
 nonzero multiples of unitary matrices. Source: arXiv:2203.12563, Section 5,
-lines 1687–1692, and `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`,
-paragraph "Unitary groups". -/
+lines 1687–1692, and `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_unitary
     [NeZero D₀] [NeZero D₁]
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
@@ -409,8 +404,7 @@ periodic boundary operator, with boundary commuting with the letters, of the
 common operator of every label, for unitary on-site endpoint representations
 of a group whose action gauges are nonzero multiples of unitary matrices.
 Source: arXiv:2203.12563, Section 5, lines 1582 and 1687–1692, and
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, paragraph
-"Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpoWithBoundary_of_unitary
     {N : ℕ} [NeZero D₀] [NeZero D₁]
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
@@ -443,8 +437,7 @@ the closed interval, the enlarged mixed path Hamiltonian commutes with the
 periodic common operator of every label, for unitary on-site endpoint
 representations of a group whose action gauges are nonzero multiples of
 unitary matrices. Source: arXiv:2203.12563, Section 5, lines 1582 and
-1687–1692, and `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`,
-paragraph "Unitary groups". -/
+1687–1692, and `docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_unitary
     {N : ℕ} [NeZero D₀] [NeZero D₁]
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
@@ -476,8 +469,7 @@ every parameter of the closed interval, the enlarged mixed path Hamiltonian
 commutes with the periodic common operator of every label. Source:
 arXiv:2203.12563, Section 5, lines 1582 and 1687–1692; arXiv:0802.0447,
 Lemma 1 and Theorem 2; and
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, paragraph
-"Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem hamiltonian_arbitraryPhysicalMixedInteraction_commute_mpo_of_unitary_canonical
     {N : ℕ} [NeZero D₀] [NeZero D₁]
     (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)

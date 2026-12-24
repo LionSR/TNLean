@@ -812,9 +812,10 @@ theorem repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv
         WF₁ VA₁ WA₁ :=
   isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing
     (VF₀ := fun a b c μ ↦ (repS3CG a b c μ)ᴴ) (VA₀ := fun a x y μ ↦ (repS3CG a x y μ)ᴴ)
-    isFusionRing_repS3Mult (by decide) repS3Irrep_wordTupleSpanTop hspan₁ repS3Dim_pos hD₁ repS3Dim_pos hχ₁
-    repS3MPO_fusion repS3MPO_action hF₁ hA₁ satisfiesFusionSynthesisFMove_repS3CG hFmove₁
-    repS3MPO_isNormal hnormal₁ isPeriodicAdjointFamily_repS3MPO hdual₁ (fun _ _ ↦ rfl) hunit₁
+    isFusionRing_repS3Mult (by decide) repS3Irrep_wordTupleSpanTop hspan₁ repS3Dim_pos hD₁
+    repS3Dim_pos hχ₁ repS3MPO_fusion repS3MPO_action hF₁ hA₁
+    satisfiesFusionSynthesisFMove_repS3CG hFmove₁ repS3MPO_isNormal hnormal₁
+    isPeriodicAdjointFamily_repS3MPO hdual₁ (fun _ _ ↦ rfl) hunit₁
 
 end PhaseClassification
 

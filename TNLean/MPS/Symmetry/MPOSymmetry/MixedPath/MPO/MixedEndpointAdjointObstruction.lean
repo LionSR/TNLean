@@ -318,8 +318,7 @@ private theorem polarIsoMatrix_eq_one_of_posSemidef {D : ℕ}
 /-- Because `endpointCoefficients` is positive definite, the polar isometry of `endpoint`
 is the identity matrix.
 
-Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, section "Polar compression does
-not remove this example". -/
+Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`. -/
 theorem polarIsoMatrix_endpoint : polarIsoMatrix endpoint = 1 := by
   refine polarIsoMatrix_eq_one_of_posSemidef endpoint_isInjective ?_
   convert endpointCoefficients_posSemidef using 1
@@ -366,8 +365,7 @@ noncomputable def arbitraryMixedMPO : MPOTensor ((((2 + 1) * (2 + 1)) + 4) + 1) 
 /-- The arbitrary-alphabet common MPO for the obstruction data is exactly `mixedMPO`
 included isometrically into the fourteen-dimensional common physical space.
 
-Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, section "Polar compression does
-not remove this example". -/
+Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`. -/
 theorem arbitraryMixedMPO_eq_changePhysicalBasis :
     arbitraryMixedMPO =
       MPOTensor.PhysicalSectorFactorization.changePhysicalBasis
@@ -420,8 +418,7 @@ theorem mpoWithBoundary_arbitraryMixedMPO_activePhysicalIncl
 adjoint-closed endpoint symmetries of this module, the two-site boundary range of the
 arbitrary-alphabet common operator `arbitraryPhysicalMixedMPO` is not adjoint-closed.
 
-Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`, section "Polar compression does
-not remove this example". -/
+Source: `docs/paper-gaps/glm23_mixed_endpoint_adjoint.tex`. -/
 theorem not_arbitraryMixedMPO_adjoint_closed :
     ¬ (∀ X : Matrix (Fin 2) (Fin 2) ℂ, ∃ Y,
       (MPOTensor.mpoWithBoundary arbitraryMixedMPO X 2)ᴴ =

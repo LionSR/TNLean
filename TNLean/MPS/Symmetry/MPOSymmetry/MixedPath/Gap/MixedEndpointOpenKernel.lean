@@ -13,7 +13,12 @@ public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointComparison
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+public import QICLean.Spectral.Gap.ReducingProjectionGap
+public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Exact open-chain kernels of the extended mixed interaction
@@ -231,63 +236,6 @@ theorem continuous_ker_hamiltonian_chainTranslates_inserted_starProjection
           )).starProjection := by
   simp_rw [ker_hamiltonian_chainTranslates_inserted_eq _ (hInj _) _ (hne _) hN]
   exact continuous_range_insertedBoundaryMap_starProjection A hA W hW hInj hne (by omega)
-
-/-- The actual mixed interaction has the extended boundary range as its
-open-chain kernel at every real parameter, including both endpoints.
-Source: arXiv:2203.12563, Section 5, lines 1687–1692. -/
-theorem mixedEndpoint_open_ker_eq
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates 2 N
-      (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian) =
-      (insertedBoundaryMap (mixedEndpointBase A₀ A₁)
-        (bondInterpolationMatrix D₀ D₁ γ) N).range := by
-  exact ker_hamiltonian_chainTranslates_inserted_eq _
-    (isInjective_mixedEndpointBase A₀ A₁ h₀ h₁) _
-    (bondInterpolationMatrix_ne_zero hD₀ hD₁ γ) hN
-
-/-- The mixed open-chain kernel has the constant dimension `(D₀ + D₁)²`
-through both endpoints. Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem mixedEndpoint_open_ker_finrank
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates 2 N
-      (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)) =
-      (D₀ + D₁) * (D₀ + D₁) := by
-  rw [mixedEndpoint_open_ker_eq A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN]
-  exact finrank_mixedEndpoint_extendedBoundarySupport A₀ A₁ h₀ h₁ hD₀ hD₁ γ (by omega)
-
-/-- The open-chain Hamiltonian of the translates of the extended interaction has a nonzero
-kernel at every real parameter and every chain length at least two.
-Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem groundSpace_mixedEndpoint_hamiltonian_chainTranslates_ne_bot
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (γ : ℝ) (hN : 2 ≤ N) :
-    ManyBody.groundSpace (ManyBody.Interaction.chainTranslates 2 N
-      (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian 0 ≠ ⊥ := by
-  rw [ManyBody.groundSpace_zero]
-  intro hbot
-  have h := mixedEndpoint_open_ker_finrank A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN
-  rw [hbot, finrank_bot] at h
-  have hpos : 0 < (D₀ + D₁) * (D₀ + D₁) := Nat.mul_pos (by omega) (by omega)
-  omega
-
-/-- Projection onto the kernel of the actual mixed open-chain sum is
-continuous at both endpoints for every fixed chain length at least two.
-Source: arXiv:2203.12563, Section 5, lines 1690–1692. -/
-theorem continuous_mixedEndpoint_open_ker_starProjection
-    (A₀ : MPSTensor (D₀ * D₀) D₀) (A₁ : MPSTensor (D₁ * D₁) D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁) (hN : 2 ≤ N) :
-    Continuous fun γ : ℝ => (LinearMap.ker (Matrix.toEuclideanLin
-      (ManyBody.Interaction.chainTranslates 2 N
-        (mixedEndpointParentInteraction A₀ A₁ γ)).hamiltonian)).starProjection := by
-  simp_rw [mixedEndpoint_open_ker_eq A₀ A₁ h₀ h₁ hD₀ hD₁ _ hN]
-  exact continuous_mixedEndpoint_extendedBoundarySupport_starProjection
-    A₀ A₁ h₀ h₁ hD₀ hD₁ (by omega)
 
 end MPOSymmetry
 end MPSTensor

@@ -22,11 +22,8 @@ homotopy (`ker dP = range dΦ`), local orbit openness via the inverse function t
 clopenness in `MultiBlockCoupledPentagonLocus F`.
 Source: GLM23, `arXiv:2203.12563v3`, §3 (lines 517–605) & §5; ENO05, Thm. 2.28.
 
-**Scope restriction (multi-block Haar-cointegral locus):** The local rigidity and orbit
-clopenness theorems of this module that name the Haar locus require membership in
-`MultiBlockHaarCoupledPentagonLocus` (covering all unitary and unitarizable multi-block
-solutions); `FusionMultiBlockUnconditionalRigidity` removes this restriction for every fusion ring.
-Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+The theorems that name the Haar locus hold for any fusion table. Over a fusion ring
+`FusionMultiBlockUnconditionalRigidity` proves the same on the whole solution set.
 -/
 
 @[expose] public section

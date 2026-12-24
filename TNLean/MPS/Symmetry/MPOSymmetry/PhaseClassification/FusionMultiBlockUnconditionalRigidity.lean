@@ -8,33 +8,19 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockGlobalDimPos
 
 /-!
-# Unconditional Multi-Block Ocneanu Rigidity, Orbit Clopenness, and Phase Invariance
+# Rigidity of the coupled pentagon equation over a fusion ring
 
-Combines `hasNonzeroMultiBlockGlobalDim_of_isFusionRing` (Etingof–Nikshych–Ostrik 2005, Thm. 2.3)
-with the off-Haar canonical rigidity reduction in `FusionMultiBlockCanonicalRigidity` to drop
-`HasMultiBlockHaarCointegral`, `IsUnitarizableMultiBlockLSymbol`, and
-`HasNonzeroMultiBlockGlobalDim` across the entire coupled-pentagon locus of every fusion ring:
+Over a fusion ring every invertible solution of the coupled pentagon equation has nonzero global
+dimensions (`hasNonzeroMultiBlockGlobalDim_of_isFusionRing`), so the rigidity theorems of
+`FusionMultiBlockCanonicalRigidity` hold on the whole solution set, without a unitarity or Haar
+hypothesis:
 
-1. `multiBlockNonzeroDimCoupledPentagonLocus_eq_coupledPentagonLocus_of_isFusionRing`:
-   `MultiBlockNonzeroDimCoupledPentagonLocus hN hMe F = MultiBlockCoupledPentagonLocus F`.
-2. `ker_multiBlockCoupledPentagonDeriv_eq_range_orbitDeriv_of_isFusionRing`,
-   `exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing`,
-   `locallyRigidMultiBlockLSymbols_coupledPentagonLocus_of_isFusionRing`,
-   `closure_orbit_inter_multiBlockCoupledPentagon_eq_of_isFusionRing`, and
-   `isClopen_multiBlockGaugeOrbit_of_isFusionRing`: unconditional first-order rigidity, local
-   Ocneanu rigidity, and full `GL`-orbit clopenness on `MultiBlockCoupledPentagonLocus F`.
-3. `multiBlockLSymbolGaugeEquiv_endpoints_of_regauged_subsequence_path_of_isFusionRing`,
-   `multiBlockLSymbolGaugeEquiv_endpoints_of_continuous_path_of_isFusionRing`,
-   `multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path_of_isFusionRing`
-   and `actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`:
-   100% unconditional varying-bond fixed-`F` multi-block phase invariance for every fusion ring
-   without any unitarity, unitarizability, Haar, or nonzero-dimension endpoint hypothesis.
-
-**Scope restriction (pointwise-normal MPS paths and fixed `F`):** These unconditional rigidity
-and phase-invariance results hold across the full algebraic coupled-pentagon locus of every fusion
-ring and along all varying-bond `MultiBlockFusionPointwiseNormalMPSGroundPath`s for fixed `F`;
-they do not yet cover general beyond-MPS gapped Hamiltonian paths or non-scalar physical Gram
-matrices. Documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+* `exists_open_nhds_multiBlockGaugeEquiv_of_isFusionRing`: nearby solutions are gauge equivalent.
+* `isClopen_multiBlockGaugeOrbit_of_isFusionRing`: every gauge orbit is open and closed in the
+  solution set.
+* `actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing`: the action `L`-symbols at the two ends
+  of a symmetric gapped path of exact matrix product ground states agree up to a permutation of
+  the blocks and a change of basis in the multiplicity spaces.
 
 Source: Etingof–Nikshych–Ostrik 2005, Thms. 2.3 & 2.28; Garre-Rubio–Lootens–Molnár,
 `arXiv:2203.12563v3`, §§3 & 5 (lines 517–605, 1240–1331, 1551–1650).

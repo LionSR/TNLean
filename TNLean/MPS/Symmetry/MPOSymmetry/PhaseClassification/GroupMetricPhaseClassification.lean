@@ -130,7 +130,8 @@ theorem isFusionRing_of_group (hN : ∀ g h c, Nf (eG g) (eG h) c = if c = eG (g
     rw [← eG.apply_symm_apply a, ← eG.apply_symm_apply b, hN]
     simp [Equiv.symm_apply_eq]
   refine ⟨fun a b c f ↦ ?_, fun b c ↦ ?_, fun a ↦ by simp, fun a b ↦ ?_, fun a b c ↦ ?_⟩
-  · simpa only [hN', ← eG.symm.sum_comp] using h.assoc (eG.symm a) (eG.symm b) (eG.symm c) (eG.symm f)
+  · simpa only [hN', ← eG.symm.sum_comp] using
+      h.assoc (eG.symm a) (eG.symm b) (eG.symm c) (eG.symm f)
   · simp [hN']
   · simpa [hN', Equiv.symm_apply_eq] using h.apply_unit (eG.symm a) (eG.symm b)
   · simpa [hN'] using h.dual_anti (eG.symm a) (eG.symm b) (eG.symm c)

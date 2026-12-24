@@ -12,7 +12,7 @@ public import TNLean.MPS.ParentHamiltonian.Interaction.LocalEquivalenceBounds
 public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointRightOpenTransport
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointPeriodicStates
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
@@ -104,6 +104,24 @@ theorem arbitraryPhysicalMixedInteraction_eq_parent_of_mem_Ioo
       (commonFixedPointInclusion_isometry _ d₀ d₁)]
   unfold arbitraryPhysicalMixedInteraction
   rw [mixedEndpointParentInteraction_eq_toMatrix'_parentInteraction _ _ hγ]
+
+/-- An operator that commutes with the enlarged mixed interaction at every
+parameter of the open interval commutes with it on the closed interval,
+including both endpoints, because the interaction is continuous there.
+Source: arXiv:2203.12563, Section 5, lines 1689–1692. -/
+theorem arbitraryPhysicalMixedInteraction_commute_of_forall_mem_Ioo
+    [NeZero D₀] [NeZero D₁] (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
+    (hInj₀ : Kraus.IsInjective A₀) (hInj₁ : Kraus.IsInjective A₁)
+    {B : MPOTensor.ChainOperator ((((D₀ + D₁) * (D₀ + D₁)) + d₀) + d₁) 2}
+    (hB : ∀ γ ∈ Set.Ioo (0 : ℝ) 1, Commute (arbitraryPhysicalMixedInteraction A₀ A₁ γ) B)
+    {γ : ℝ} (hγ : γ ∈ Set.Icc (0 : ℝ) 1) :
+    Commute (arbitraryPhysicalMixedInteraction A₀ A₁ γ) B := by
+  have hf := continuous_arbitraryPhysicalMixedInteraction A₀ A₁ hInj₀ hInj₁
+  have hclosed : IsClosed {t : ℝ | arbitraryPhysicalMixedInteraction A₀ A₁ t * B =
+      B * arbitraryPhysicalMixedInteraction A₀ A₁ t} :=
+    isClosed_eq (hf.matrix_mul continuous_const) (continuous_const.matrix_mul hf)
+  rw [← closure_Ioo (zero_ne_one' ℝ)] at hγ
+  exact closure_minimal (fun t ht ↦ (hB t ht).eq) hclosed hγ
 
 end MPOSymmetry
 end MPSTensor
