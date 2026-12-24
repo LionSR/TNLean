@@ -335,3 +335,12 @@ lose the suffix.
 | `AreaLaw/AreaLawExplicitConstant.lean` | `uniformAreaLawConstantExplicit`, `uniformAreaLaw_explicit` → `uniformAreaLawConstantClosed`, `uniformAreaLaw_closed`; `physicalBoxConstantClosed` → `Scan.physicalBoxConstantExplicit`; `uniformAreaLawConstantClosedAt`, `uniformAreaLaw_closed_of_le` → `uniformAreaLawConstantAt`, `uniformAreaLaw_explicit_of_le`; `uniformAreaLawConstantClosedAt_physicalBoxConstantClosed` |
 | `AreaLaw/AreaLawElementaryConstant.lean` | `physicalBoxConstantClosed_le_elementary` → `physicalBoxConstantExplicit_le_elementary` |
 | `Approximation/Information/CoarseInformationFromGap.lean` | `collarBoxConstantClosed` → `Scan.physicalBoxConstantExplicit` |
+
+## A death is a birth read backwards
+
+The separation estimates for a birth and for a death along an edge are the same, so
+`band_step_guideFrame` (`Approximation/FrameChanges/DyadicTreatedFrameDescriptions.lean`) states
+both conclusions once and replaces `bandBirth_step_guideFrame` and `bandDeath_step_guideFrame`.
+The treated frames before and after a birth are compared once, in `treatedFrame_birth_and_death`
+(`Approximation/Protocol/DyadicBandStepChanges.lean`); `bandDeath_hasFrameChange` applies it to
+`BandOperation.reverse`.
