@@ -8,10 +8,10 @@ module
 public import QICLean.Channel.Determinant.Bound
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
-public import TNLean.MPS.Preparation.Correlations.WindowClustering
 public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.TwoWindowClustering
 
 /-!
 # Clustering of an injective matrix product state between two balls of the ring
@@ -21,8 +21,8 @@ two balls of equal radius, decay exponentially in the number of sites between th
 shorter side. The constants do not depend on the length of the ring, on the radius, or on the
 positions of the balls, and no normalization of the tensor is assumed.
 
-This extends `MPSTensor.exists_norm_mpvExpectation_mul_sub_mul_le`, which treats windows that do
-not wrap around the ring, for a tensor in the trace-preserving gauge.
+This extends `MPSTensor.exists_norm_mpvExpectation_windows_le`, which treats windows that do not
+wrap around the ring, for a tensor in the trace-preserving gauge.
 
 ## Main results
 
@@ -154,8 +154,8 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
   obtain ⟨r, hr1, hr2⟩ := exists_between ht1
   have hr0 : 0 < r := ht0.trans_lt hr1
   have hnt : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_of_nonneg ht0]
-  obtain ⟨C, hC, hcl⟩ := exists_norm_mpvExpectation_mul_sub_mul_le le_rfl hBn hTP hρ hρfix hρtr
-    (lam₂ := t) (by simpa only [hnt] using ht) (by rwa [hnt]) hr2.le zero_le_one
+  obtain ⟨C, hC, hcl⟩ := exists_norm_mpvExpectation_windows_le hBn hTP hρ hρfix hρtr
+    (t := t) (by simpa only [hnt] using ht) (by rwa [hnt]) hr2.le
   have hd : Nonempty (Fin d) := by
     by_contra h
     rw [not_nonempty_iff] at h
@@ -207,9 +207,8 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le_graphBall [NeZero D] {A : MPST
       have : Tᴴ * T = 1 := (Unitary.mem_iff.mp (sitePermOp_mem_unitary _)).1
       calc T * (P * Q) * Tᴴ = T * P * 1 * Q * Tᴴ := by simp only [mul_one, mul_assoc]
         _ = _ := by rw [← this]; simp only [mul_assoc]
-    have key := hcl (2 * k + 1) (by omega) X Y nX nY 0 (b.val - a.val - (2 * k + 1))
-      (N + a.val - b.val - (2 * k + 1)) N (by omega) (by omega) (by omega)
-    simp only [zero_add, add_zero] at key
+    have key := hcl (2 * k + 1) (b.val - a.val - (2 * k + 1)) (N + a.val - b.val - (2 * k + 1)) N
+      (by omega) (by omega) (by omega) X Y nX nY
     rw [← mpvExpectation_sitePermOp_conj A s (P * Q), ← mpvExpectation_sitePermOp_conj A s P,
       ← mpvExpectation_sitePermOp_conj A s Q, ← hT, hPQ, hX, hY, hrayA.mpvExpectation_eq hN,
       hrayA.mpvExpectation_eq hN, hrayA.mpvExpectation_eq hN]

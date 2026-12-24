@@ -27,11 +27,13 @@ clustering of the second state, such operators are unique up to scalars, and the
 coboundary between the two factor systems.
 
 The formulation on finite rings with errors is this library's own. The sources prove the invariance
-of the class along gapped symmetric paths in other settings: for matrix product states and
-parent Hamiltonians, Schuch, Pérez-García and Cirac, arXiv:1010.3732, Section II.F; for symmetric
-local unitary circuits, Chen, Gu and Wen, arXiv:1008.3745; for the infinite chain and split
-states, Ogata, arXiv:1810.01045. The quasi-local evolution itself is that of Bachmann,
-Michalakis, Nachtergaele and Sims, arXiv:1102.0842.
+of the class in other settings: along gapped symmetric paths of matrix product states and parent
+Hamiltonians, Schuch, Pérez-García and Cirac, arXiv:1010.3732, Section II.F.2 ("Separation of
+phases"); for symmetric local unitary circuits, Chen, Gu and Wen, arXiv:1008.3745, Section
+"On-site Linear Symmetry"; for split states of the infinite chain with a finite group, under
+symmetric automorphisms that factorize at a cut up to an inner automorphism, Ogata,
+arXiv:1810.01045, Section "On-site group symmetry". The quasi-local evolution itself is that of
+Bachmann, Michalakis, Nachtergaele and Sims, arXiv:1102.0842, `thm:main`.
 
 ## Main definitions
 

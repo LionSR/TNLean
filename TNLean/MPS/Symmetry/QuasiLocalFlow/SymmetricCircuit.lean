@@ -269,10 +269,11 @@ theorem subset_graphBall_of_inter_Icc {a b : Fin N} {R : Finset (Fin N)}
 /-- A layer is the product of its gates whose region has a property and of its other gates. -/
 private theorem IsSymmetricGateList.prod_eq_mul_filter
     {L : List (Finset (Fin N) × Matrix (Fin N → Fin d) (Fin N → Fin d) ℂ)}
-    (h : IsSymmetricGateList u r L) (P : Finset (Fin N) → Prop) [DecidablePred P] :
+    (h : IsSymmetricGateList u r L) (P : Finset (Fin N) → Prop) :
     ∃ L₁ L₂, IsSymmetricGateList u r L₁ ∧ IsSymmetricGateList u r L₂ ∧
       (∀ p ∈ L₁, p ∈ L ∧ P p.1) ∧ (∀ p ∈ L₂, p ∈ L ∧ ¬ P p.1) ∧
       (L.map Prod.snd).prod = (L₁.map Prod.snd).prod * (L₂.map Prod.snd).prod := by
+  classical
   refine ⟨L.filter fun p ↦ P p.1, L.filter fun p ↦ !decide (P p.1),
     h.sublist List.filter_sublist, h.sublist List.filter_sublist, fun p hp ↦ ?_, fun p hp ↦ ?_, ?_⟩
   · exact ⟨(List.mem_filter.mp hp).1, of_decide_eq_true (List.mem_filter.mp hp).2⟩
@@ -296,7 +297,6 @@ theorem IsSymmetricGateList.exists_cut
       (∀ p ∈ Lb, p.1 ⊆ graphBall (SimpleGraph.cycleGraph N) b (2 * r)) ∧
       (L.map Prod.snd).prod =
         (L₀.map Prod.snd).prod * ((La.map Prod.snd).prod * (Lb.map Prod.snd).prod) := by
-  classical
   obtain ⟨L₀, L₀', h₀, h₀', m₀, m₀', e⟩ :=
     h.prod_eq_mul_filter fun R ↦ R ⊆ Finset.Icc a b ∨ R ⊆ (Finset.Icc a b)ᶜ
   obtain ⟨L₁, L₂, h₁, h₂, m₁, m₂, e₀⟩ := h₀.prod_eq_mul_filter fun R ↦ R ⊆ Finset.Icc a b
