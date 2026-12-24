@@ -62,6 +62,8 @@ height at least three sites. Documented in
 
 * `TNLean.PEPS.rvbSiteTensor_ne_zero_iff`, `TNLean.PEPS.rvbSiteTensor_apply`: the local
   dimer constraint and the explicit entries.
+* `TNLean.PEPS.sum_prod_rvbSiteTensor`: the contraction at every positive lattice size, with
+  weighted bonds.
 * `TNLean.PEPS.stateCoeff_rvbPEPS`: the RVB PEPS is the superposition of singlet coverings.
 
 ## References
@@ -197,33 +199,51 @@ def rvbCoveringBonds (σ : TorusVertex width height → Fin 2)
     (TorusVertex width height → Fin 3) × (TorusVertex width height → Fin 3) :=
   (fun v => rvbBondLabel (c.1 v) (σ v), fun v => rvbBondLabel (c.2 v) (σ v))
 
-variable [Fact (2 < width)] [Fact (2 < height)]
-
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2440–2448.
-On a torus of width and height at least three the RVB PEPS is the superposition of all
-nearest-neighbour dimer coverings, each weighted by the product of the singlets
-$Y_{\sigma_{v+e},\sigma_v}$ on its occupied edges from `v` to `v + e`, `e` the unit step to
-the right or up (the translation-invariant orientation of the singlets). -/
-theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
-    stateCoeff (rvbPEPS width height) σ =
+The four-leg contraction of the RVB tensor on every nonempty periodic lattice, with a factor `f v`
+on the right bond and `g v` on the up bond of `v` whenever that bond is not in the vacuum, is the
+sum over all dimer coverings of the weighted singlets on the occupied bonds. Horizontal and
+vertical bonds are indexed separately, so the formula includes parallel bonds and self-loops at
+widths and heights one and two. -/
+theorem sum_prod_rvbSiteTensor (f g : TorusVertex width height → ℂ)
+    (σ : TorusVertex width height → Fin 2) :
+    (∑ x : (TorusVertex width height → Fin 3) × (TorusVertex width height → Fin 3),
+      (∏ v, (if x.1 v = 2 then 1 else f v) * (if x.2 v = 2 then 1 else g v)) *
+        ∏ v, rvbSiteTensor (x.2 v) (x.1 v) (x.2 (v.1, v.2 - 1)) (x.1 (v.1 - 1, v.2)) (σ v)) =
       ∑ c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
           IsTorusDimerCovering c.1 c.2},
-        ∏ v, ((if c.val.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
-            else 1) *
-          (if c.val.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
-            else 1)) := by
-  rw [rvbPEPS, stateCoeff_torusSiteTensor, ← Fintype.sum_prod_type']
-  -- the product at the bonds of a covering
-  have hval : ∀ c : {c : (TorusVertex width height → Bool) ×
-      (TorusVertex width height → Bool) // IsTorusDimerCovering c.1 c.2},
-      (∏ v, rvbSiteTensor ((rvbCoveringBonds σ c.val).2 v) ((rvbCoveringBonds σ c.val).1 v)
-        ((rvbCoveringBonds σ c.val).2 (v.1, v.2 - 1))
-        ((rvbCoveringBonds σ c.val).1 (v.1 - 1, v.2)) (σ v)) =
-      ∏ v, ((if c.val.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
-            else 1) *
-          (if c.val.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
-            else 1)) := by
+        ∏ v, ((if c.val.1 v then
+              f v * (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ) else 1) *
+          (if c.val.2 v then
+              g v * (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ) else 1)) := by
+  -- the weight at the bonds of a covering
+  have hval : ∀ c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
+          IsTorusDimerCovering c.1 c.2},
+      (∏ v, (if (rvbCoveringBonds σ c.val).1 v = 2 then 1 else f v) *
+          (if (rvbCoveringBonds σ c.val).2 v = 2 then 1 else g v)) *
+        (∏ v, rvbSiteTensor ((rvbCoveringBonds σ c.val).2 v) ((rvbCoveringBonds σ c.val).1 v)
+          ((rvbCoveringBonds σ c.val).2 (v.1, v.2 - 1))
+          ((rvbCoveringBonds σ c.val).1 (v.1 - 1, v.2)) (σ v)) =
+      ∏ v, ((if c.val.1 v then
+              f v * (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ) else 1) *
+          (if c.val.2 v then
+              g v * (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ) else 1)) := by
     intro c
+    have hlabel (b : Bool) (a : Fin 2) (z : ℂ) :
+        (if rvbBondLabel b a = 2 then 1 else z) = if b then z else 1 := by
+      have := rvbBondLabel_ne_two_iff b a
+      cases b <;> simp_all
+    have hright (v : TorusVertex width height) (z : ℂ) :
+        (if (rvbCoveringBonds σ c.val).1 v = 2 then 1 else z) = if c.val.1 v then z else 1 :=
+      hlabel _ _ _
+    have hup (v : TorusVertex width height) (z : ℂ) :
+        (if (rvbCoveringBonds σ c.val).2 v = 2 then 1 else z) = if c.val.2 v then z else 1 :=
+      hlabel _ _ _
+    have hfst := prod_torus_sub_fst fun a b : TorusVertex width height =>
+      if c.val.1 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
+    have hsnd := prod_torus_sub_snd fun a b : TorusVertex width height =>
+      if c.val.2 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
     have hsite : ∀ v : TorusVertex width height,
         rvbSiteTensor ((rvbCoveringBonds σ c.val).2 v) ((rvbCoveringBonds σ c.val).1 v)
           ((rvbCoveringBonds σ c.val).2 (v.1, v.2 - 1))
@@ -235,13 +255,12 @@ theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
       intro v
       rw [rvbSiteTensor, rvbCoveringBonds, rvbSiteTensorInt_bondLabel _ _ _ _ _ _ _ (c.property v)]
       split_ifs <;> simp
-    simp only [hsite, Finset.prod_mul_distrib]
-    rw [mul_comm]
-    congr 1
-    · exact prod_torus_sub_fst fun a b =>
-        if c.val.1 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
-    · exact prod_torus_sub_snd fun a b =>
-        if c.val.2 b then (rvbSingletY (σ a).castSucc (σ b).castSucc : ℂ) else 1
+    have hmul (b : Bool) (y z : ℂ) :
+        (if b then y * z else 1) = (if b then y else 1) * if b then z else 1 := by
+      cases b <;> simp
+    simp only [hsite, hmul, Finset.prod_mul_distrib, hfst, hsnd]
+    simp only [hright, hup]
+    ring
   symm
   refine Finset.sum_bij_ne_zero (fun c _ _ => rvbCoveringBonds σ c.val) (fun _ _ _ =>
     Finset.mem_univ _) ?_ ?_ ?_
@@ -266,8 +285,8 @@ theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
     have hsite : ∀ v, rvbSiteTensorInt (σ v) (x.2 v) (x.1 v) (x.2 (v.1, v.2 - 1))
         (x.1 (v.1 - 1, v.2)) ≠ 0 := by
       intro v hv
-      apply hx
-      exact Finset.prod_eq_zero (Finset.mem_univ v) (by simp [rvbSiteTensor, hv])
+      exact hx (mul_eq_zero_of_right _
+        (Finset.prod_eq_zero (Finset.mem_univ v) (by simp [rvbSiteTensor, hv])))
     let c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
         IsTorusDimerCovering c.1 c.2} :=
       ⟨(fun v => decide (x.1 v ≠ 2), fun v => decide (x.2 v ≠ 2)), fun v =>
@@ -280,6 +299,25 @@ theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
     exact hx
   · intro c _ _
     exact (hval c).symm
+
+variable [Fact (2 < width)] [Fact (2 < height)]
+
+/-- Source: arXiv:2011.12127, `Papers/2011.12127/TN-Review-main.tex` lines 2440–2448.
+On a torus of width and height at least three the RVB PEPS is the superposition of all
+nearest-neighbour dimer coverings, each weighted by the product of the singlets
+$Y_{\sigma_{v+e},\sigma_v}$ on its occupied edges from `v` to `v + e`, `e` the unit step to
+the right or up (the translation-invariant orientation of the singlets). -/
+theorem stateCoeff_rvbPEPS (σ : TorusVertex width height → Fin 2) :
+    stateCoeff (rvbPEPS width height) σ =
+      ∑ c : {c : (TorusVertex width height → Bool) × (TorusVertex width height → Bool) //
+          IsTorusDimerCovering c.1 c.2},
+        ∏ v, ((if c.val.1 v then (rvbSingletY (σ (v.1 + 1, v.2)).castSucc (σ v).castSucc : ℂ)
+            else 1) *
+          (if c.val.2 v then (rvbSingletY (σ (v.1, v.2 + 1)).castSucc (σ v).castSucc : ℂ)
+            else 1)) := by
+  have h := sum_prod_rvbSiteTensor (fun _ => 1) (fun _ => 1) σ
+  simp only [ite_self, mul_one, Finset.prod_const_one, one_mul] at h
+  rw [rvbPEPS, stateCoeff_torusSiteTensor, ← Fintype.sum_prod_type', h]
 
 end PEPS
 end TNLean
