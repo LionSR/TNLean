@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleBondPair
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
 
 /-!
@@ -29,21 +30,10 @@ the two boundary facts the extraction rests on:
 
 * the distinguished edge `e = horizontalStaircaseReferenceEdge` is the unique crossing edge
   between the two end windows (`isCrossingEdge_horizontalStaircaseEndWindows`), hence a boundary
-  edge of each (`isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge`,
-  `isRegionBoundaryEdge_horizontalStaircaseRightWindow_referenceEdge`);
-* `e` is *not* a boundary edge of the end pair `S = W_0 ⊔ W_{L+K-1}`
-  (`not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge`): both its endpoints lie
-  in `S`, one in each window, so `e` is the single interior bond of `S` summed over when the
-  two windows are contracted together.
-
-The single crossing means that in the end-pair contraction the bond `e` is the only virtual
-leg shared by the two windows; every other open leg of each window crosses the boundary of `S`.
-This is the geometric content of the source's "the comparison of the first and the last window"
-and the reason the matrix extracted by the standard two-sided argument lives on the one bond
-`e` (arXiv:1804.04964, the matrix-level extraction
-`VaryingChainTensor.exists_bondOperator_of_intertwine_span_rect` after `eq:inj_O->X_argument`,
-line 377
-of `Papers/1804.04964/paper_normal.tex`).
+  edge of the left one (`isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge`);
+* the end windows form a pair joined by the single bond `e`
+  (`isSingleBondPair_horizontalStaircaseEndWindows`), to which the general theory of
+  `TNLean/PEPS/FundamentalTheorem/Torus/Window/SingleBondPair.lean` applies.
 
 ## References
 
@@ -160,189 +150,22 @@ theorem isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge
       (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) :=
   ((isCrossingEdge_horizontalStaircaseEndWindows A hL hK ha0 haw hbh _).mpr rfl).1
 
-/-- The reference edge is a boundary edge of the right end window.
+/-- The two end windows are joined by the reference edge alone.
 
 Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
 `Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
 Step 4. -/
-theorem isRegionBoundaryEdge_horizontalStaircaseRightWindow_referenceEdge
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
+theorem isSingleBondPair_horizontalStaircaseEndWindows {L K a b : ℕ}
     (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
     (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
-    ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
+    IsSingleBondPair (G := torusGraph width height)
+      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
       (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K)
+      (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K)
       (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) :=
-  ((isCrossingEdge_horizontalStaircaseEndWindows A hL hK ha0 haw hbh _).mpr rfl).2
-
-/-! ### The reference edge is interior to the end pair
-
-The reference edge has one endpoint in each end window, so both endpoints lie in the end pair
-`S = W_0 ⊔ W_{L+K-1}`.  An edge with both endpoints in a region is not a boundary edge of that
-region: `e` is the single interior bond of `S`, the bond summed over when the two windows are
-contracted together.  This is what distinguishes the single-crossing pairing from the
-complement inversions of the earlier steps — the only virtual leg shared by the two windows is
-`e`, every other open leg crossing the boundary of `S`. -/
-
-/-- **The reference edge is interior to the end pair.**
-
-The reference edge `e` is *not* a boundary edge of the staircase end pair
-`S = horizontalStaircaseEndPair`: it crosses between the two end windows
-(`isCrossingEdge_horizontalStaircaseEndWindows`), so each endpoint lies in one of the windows,
-hence in `S`.  An edge with both endpoints in `S` is not a boundary edge of `S`.  Thus `e` is
-the single interior bond of `S`, summed over in the end-pair contraction.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex` (the single bond `e` joining the two windows);
-`docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 4. -/
-theorem not_isRegionBoundaryEdge_horizontalStaircaseEndPair_referenceEdge
-    {L K a b : ℕ} (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height) :
-    ¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-        (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K)
-        (horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) := by
-  set e := horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K with he
-  -- The end pair contains each end window.
-  have hsubL : horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K ⊆
-      horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K :=
-    horizontalStaircaseLeftWindow_subset_endPair _
-  have hsubR : horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K ⊆
-      horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K :=
-    horizontalStaircaseRightWindow_subset_endPair _
-  -- The two endpoints of `e`: the lower one in the left window, the upper one in the right.
-  have hep := torusRightEdge_endpoints_of_lt
-    (p := ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width), (b : ZMod height) +
-      ((K - 1 : ℕ) : ZMod height)))
-    (width := width) (height := height)
-    (by rw [show (a : ZMod width) + ((L - 1 : ℕ) : ZMod width) = ((a + L - 1 : ℕ) : ZMod width)
-          by rw [show a + L - 1 = a + (L - 1) by omega]; push_cast; ring,
-        ZMod.val_natCast_of_lt (by omega)]; omega)
-  -- The lower endpoint `e.val.1 = (a + L - 1, b + K - 1)` lies in the left window.
-  have hin1 :
-      e.val.1 ∈ horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K := by
-    rw [he, horizontalStaircaseReferenceEdge, hep.1, horizontalStaircaseLeftWindow,
-      mem_torusArcRectangle]
-    refine ⟨?_, ?_⟩
-    · rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]; omega
-    · rw [add_sub_cancel_left, ZMod.val_natCast_of_lt (by omega)]; omega
-  -- The upper endpoint `e.val.2 = (a + L, b + K - 1)` lies in the right window.
-  have hin2 :
-      e.val.2 ∈ horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K := by
-    rw [he, horizontalStaircaseReferenceEdge, hep.2, horizontalStaircaseRightWindow,
-      mem_torusArcRectangle]
-    refine ⟨?_, ?_⟩
-    · -- The horizontal distance from the right window's start `a + L` is `0`.
-      have hLcast : ((L - 1 : ℕ) : ZMod width) + 1 = (L : ZMod width) := by
-        rw [show (L : ZMod width) = ((L - 1 + 1 : ℕ) : ZMod width) by congr 1; omega]
-        push_cast; ring
-      rw [show ((a : ZMod width) + ((L - 1 : ℕ) : ZMod width) + 1) - ((a : ZMod width) +
-            (L : ZMod width)) = (0 : ZMod width) by rw [← hLcast]; ring,
-        ZMod.val_zero]; omega
-    · -- The vertical distance from the right window's start `b + K - 1` is `0`.
-      rw [show ((b : ZMod height) + ((K - 1 : ℕ) : ZMod height)) - ((b : ZMod height) +
-            ((K - 1 : ℕ) : ZMod height)) = (0 : ZMod height) by ring, ZMod.val_zero]; omega
-  -- An edge with both endpoints in `S` is not a boundary edge of `S`.
-  rintro (⟨_, hout⟩ | ⟨hout, _⟩)
-  · exact hout (hsubR hin2)
-  · exact hout (hsubL hin1)
-
-/-! ### The boundary of the end pair splits into the windows' external legs
-
-Every boundary edge of an end window other than the reference edge `e` is a boundary edge of the
-end pair `S`.  Combined with the interiority of `e`, this exhibits the boundary `∂S` as the
-disjoint union of the external legs of the two windows, with `e` the single interior bond — the
-shared virtual leg the bond operator lives on.  The argument: a boundary edge `f ≠ e` of one
-window has its out-of-window endpoint outside the other window (else `f` would cross between the
-two windows, forcing `f = e` by the single-crossing characterization), hence outside `S`. -/
-
-/-- **A non-reference boundary edge of the left window is a boundary edge of the end pair.**
-
-A boundary edge `f` of the left end window with `f ≠ e` is a boundary edge of the end pair
-`S = W_0 ⊔ W_{L+K-1}`: its in-endpoint lies in the left window, hence in `S`, while its
-out-endpoint lies outside the left window and outside the right window — were it in the right
-window, `f` would cross between the two end windows and so equal `e` by
-`isCrossingEdge_horizontalStaircaseEndWindows`.  Thus the out-endpoint is outside `S`, and `f`
-is a boundary edge of `S`.  The left and right windows are disjoint at `2 * L ≤ width`.
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex` (the external legs of the two windows are the boundary of
-the end pair); `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`, Step 4. -/
-theorem isRegionBoundaryEdge_endPair_of_leftWindow
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    {f : Edge (torusGraph width height)}
-    (hf : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f)
-    (hfe : f ≠ horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) :
-    ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f := by
-  -- `f` does not cross between the two end windows, since the unique crossing edge is `e`.
-  have hnotcross : ¬ IsCrossingEdge (G := torusGraph width height) A
-      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-      (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f := fun hcross =>
-    hfe ((isCrossingEdge_horizontalStaircaseEndWindows A hL hK ha0 haw hbh f).mp hcross)
-  -- Hence `f` is not a boundary edge of the right window.
-  have hnotR : ¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f :=
-    fun hR => hnotcross ⟨hf, hR⟩
-  -- The two windows are disjoint.
-  have hdisj := horizontalStaircaseEndPair_disjoint (width := width) (height := height)
-    (L := L) (K := K) (by omega) ((a : ZMod width), (b : ZMod height))
-  rw [Finset.disjoint_left] at hdisj
-  rw [ManyBody.IsRegionBoundaryEdge] at hnotR
-  -- The in-endpoint of `f` lies in `S`; the out-endpoint lies outside both windows, so outside `S`.
-  rcases hf with ⟨hin, hout⟩ | ⟨hout, hin⟩
-  · -- `f.1.1 ∈ left ⊆ S`; `f.1.2 ∉ left`, and ∉ right else `f` crosses the windows.
-    refine Or.inl ⟨horizontalStaircaseLeftWindow_subset_endPair _ hin, ?_⟩
-    rw [horizontalStaircaseEndPair, Finset.mem_union, not_or]
-    -- `f.1.1 ∉ right` by disjointness with the left window.
-    exact ⟨hout, fun hR => hnotR (Or.inr ⟨fun hc => hdisj hin hc, hR⟩)⟩
-  · -- `f.1.2 ∈ left ⊆ S`; `f.1.1 ∉ left`, and ∉ right by the same single-crossing argument.
-    refine Or.inr ⟨?_, horizontalStaircaseLeftWindow_subset_endPair _ hin⟩
-    rw [horizontalStaircaseEndPair, Finset.mem_union, not_or]
-    exact ⟨hout, fun hR => hnotR (Or.inl ⟨hR, fun hc => hdisj hin hc⟩)⟩
-
-/-- **A non-reference boundary edge of the right window is a boundary edge of the end pair.**
-
-The transpose of `isRegionBoundaryEdge_endPair_of_leftWindow` with the roles of the two end
-windows exchanged: a boundary edge `f ≠ e` of the right end window is a boundary edge of the end
-pair, its out-endpoint lying outside the left window (else `f` would cross between the windows
-and equal `e`).
-
-Source: arXiv:1804.04964, proof sketch at lines 2320--2445 of
-`Papers/1804.04964/paper_normal.tex`; `docs/paper-gaps/peps_normal_ft_2d_overlap.tex`,
-Step 4. -/
-theorem isRegionBoundaryEdge_endPair_of_rightWindow
-    (A : Tensor (torusGraph width height) d) {L K a b : ℕ}
-    (hL : 0 < L) (hK : 0 < K) (ha0 : 1 ≤ a)
-    (haw : a + 2 * L ≤ width) (hbh : b + 2 * K - 1 ≤ height)
-    {f : Edge (torusGraph width height)}
-    (hf : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f)
-    (hfe : f ≠ horizontalStaircaseReferenceEdge ((a : ZMod width), (b : ZMod height)) L K) :
-    ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseEndPair ((a : ZMod width), (b : ZMod height)) L K) f := by
-  -- `f` does not cross between the two end windows, since the unique crossing edge is `e`.
-  have hnotcross : ¬ IsCrossingEdge (G := torusGraph width height) A
-      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K)
-      (horizontalStaircaseRightWindow ((a : ZMod width), (b : ZMod height)) L K) f := fun hcross =>
-    hfe ((isCrossingEdge_horizontalStaircaseEndWindows A hL hK ha0 haw hbh f).mp hcross)
-  -- Hence `f` is not a boundary edge of the left window.
-  have hnotL : ¬ ManyBody.IsRegionBoundaryEdge (G := torusGraph width height)
-      (horizontalStaircaseLeftWindow ((a : ZMod width), (b : ZMod height)) L K) f :=
-    fun hLeft => hnotcross ⟨hLeft, hf⟩
-  -- The two windows are disjoint.
-  have hdisj := horizontalStaircaseEndPair_disjoint (width := width) (height := height)
-    (L := L) (K := K) (by omega) ((a : ZMod width), (b : ZMod height))
-  rw [Finset.disjoint_left] at hdisj
-  rw [ManyBody.IsRegionBoundaryEdge] at hnotL
-  rcases hf with ⟨hin, hout⟩ | ⟨hout, hin⟩
-  · refine Or.inl ⟨horizontalStaircaseRightWindow_subset_endPair _ hin, ?_⟩
-    rw [horizontalStaircaseEndPair, Finset.mem_union, not_or]
-    exact ⟨fun hL' => hnotL (Or.inr ⟨fun hc => hdisj hc hin, hL'⟩), hout⟩
-  · refine Or.inr ⟨?_, horizontalStaircaseRightWindow_subset_endPair _ hin⟩
-    rw [horizontalStaircaseEndPair, Finset.mem_union, not_or]
-    exact ⟨fun hL' => hnotL (Or.inl ⟨hL', fun hc => hdisj hc hin⟩), hout⟩
+  ⟨horizontalStaircaseEndPair_disjoint (by omega) _, rfl,
+    isCrossingEdge_horizontalStaircaseEndWindows
+      (⟨fun _ ↦ 1, fun _ _ _ ↦ 0⟩ : Tensor (torusGraph width height) 1) hL hK ha0 haw hbh⟩
 
 end Torus
 

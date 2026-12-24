@@ -2949,12 +2949,11 @@ public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.DeformedWindow
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndOperation
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndWindowCoupling
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleBondPair
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.VirtualOperationFamily
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
