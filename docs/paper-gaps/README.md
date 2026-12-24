@@ -324,7 +324,7 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_approximation_parameters`](alvv16_approximation_parameters.tex) (scope restriction, open): Independent Parameters in the ALVV Ground-State Approximation
 - [`alvv16_chebyshev_middle_bond`](alvv16_chebyshev_middle_bond.tex) (false source, resolved): The bond dimension of the middle factors of the efficient Chebyshev projector
 - [`alvv16_cluster_approximation`](alvv16_cluster_approximation.tex) (false source, resolved): Support Size and Negative Local Terms in the ALVV Cluster Approximation
-- [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, open): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
+- [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, resolved): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
 - [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (scope restriction, open): The efficient approximate ground-space projector under (LD)
 - [`alvv16_ff_rank`](alvv16_ff_rank.tex) (false source, resolved): The regional rank bound in ALVV
 - [`alvv16_ff_truncated_norm`](alvv16_ff_truncated_norm.tex) (local correction, resolved): The norm of the frustration-free three-region replacement in ALVV
