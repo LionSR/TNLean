@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import QICLean.ManyBody.Replica.BandMetric.Transport
 
 /-!
 # Uniform physical transport coefficients and radius smallness
@@ -29,7 +30,7 @@ at `openai/math@adc7f124`.
 
 @[expose] public section
 
-open Filter
+open Filter TensorPower.ReplicaTransport
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -68,6 +69,16 @@ logarithmic-power bound of two transport coefficients (`08-scanner.tex`, lines 4
 358–359). -/
 noncomputable def transportLogExponent (eent een : ℝ) : ℝ :=
   4 * max 0 (max eent een)
+
+/-- The logarithmic coefficient of the entropy and energy errors of the finite-family transport
+theorem, at its universal constants (`08-scanner.tex`, lines 49 and 358–359). -/
+noncomputable abbrev transportCapCoefficient (q : ℕ) (Cr : ℝ) : ℝ :=
+  transportLogCoefficient q Cr transportEntropyConst transportEntropyExponent
+    transportEnergyConst transportEnergyExponent
+
+/-- The logarithmic exponent that goes with `transportCapCoefficient`. -/
+noncomputable abbrev transportCapExponent : ℝ :=
+  transportLogExponent transportEntropyExponent transportEnergyExponent
 
 /-- Two fixed transport coefficients admit the logarithmic-power bound with the explicit
 coefficient `transportLogCoefficient q Cr Cent eent Cen een` and exponent

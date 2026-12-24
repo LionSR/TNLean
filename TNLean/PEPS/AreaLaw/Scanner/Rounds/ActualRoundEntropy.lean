@@ -171,21 +171,19 @@ theorem actualRoundData_crossBandCommute
 
 end Roots
 
-/-- The actual-round entropy telescope at any constants `c₀, C_ent, e_ent, C_en, e_en`
-satisfying the finite-family transport bound, such as QICLean's universal transport constants,
+/-- The actual-round entropy telescope at the universal transport constants,
 which depend on none of `q, R, J, Δ`. The bound involves no Hamiltonian and no target: the entropy
-clause of the transport bound does not involve its energy terms, so the proof takes the empty
+clause of the transport theorem does not involve its energy terms, so the proof takes the empty
 family of energy terms, and only the domain graph and the scan sizes enter. Source:
 `08-scanner.tex`, lines 442–457. -/
-theorem actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound
-    {c₀ Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+theorem actualRounds_entropy_integral_le_planeDomainGraph :
     ∀ {Λ : Finset (ℤ × ℤ)} {q R : ℕ}
       [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
       (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
       (S : CollarScan ↥Λ (AdmissibleSupport Λ R)),
       S.graph = planeDomainGraph Λ →
       ∀ (hn : 0 < S.n) (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m) (hC : 0 < S.C₁),
-      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
+      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ transportThreshold →
       let hm : 0 < S.m := by omega
       let hM : 0 < S.M := chargeSlotCount_pos hC (Nat.succ_le_iff.mpr hn) hDpos
       let n := augmentedDimensions (V := ↥Λ) q aux
@@ -202,7 +200,8 @@ theorem actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTranspo
               Real.log (Transport.filteredNormSq
                 ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) pre) +
               (2 * S.n * S.m : ℕ) *
-                (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k) := by
+                (transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^
+                    transportEntropyExponent + β k) := by
   classical
   intro Λ q R _ _ aux _ S hgraph hn hDpos hD hC a ha haℓ
   let hm : 0 < S.m := by omega
@@ -212,18 +211,19 @@ theorem actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTranspo
   let ℓ := transportLogDimBound q S.r₀
   have hq : 1 ≤ q := NeZero.pos q
   have ht : 0 ≤ a / 2 := (half_pos ha).le
-  -- The entropy estimate of the transport bound does not involve the energy terms: take the
+  -- The entropy estimate of the transport theorem does not involve the energy terms: take the
   -- empty family, for which every energy hypothesis holds vacuously.
   let E₀ : EnergyTerms (↥Λ ⊕ Bool) n Empty := ⟨Empty.elim, Empty.elim⟩
   have hmove := actualRoundData_logDim_move_le (q := q) aux S hgraph hm hM
-  obtain ⟨β, rem, Cβ, hCβ, hβ0, hrem0, hβ, hrem, hround⟩ := htransport n D E₀
+  obtain ⟨β, rem, Cβ, hCβ, hβ0, hrem0, hβ, hrem, hround⟩ := transport_finite_family_explicit n D E₀
     (S.actualRoundData_isAdmissible hm hM) (fun i ↦ i.elim) (fun i ↦ i.elim) (fun i ↦ i.elim)
     (fun _ ↦ by intro _ i; exact i.elim) ha (one_le_transportLogDimBound hq S.r₀) haℓ
     (fun j k ↦ S.actualRoundData_crossBandCommute hm hM j n ht k) hmove
     (fun _ i ↦ i.elim)
   refine ⟨β, Cβ, hCβ, hβ0, hβ, ?_⟩
   intro k pre hpre hne
-  let err := Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k
+  let err := transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent +
+      β k
   have hstep (j : Fin (2 * S.n * S.m)) :
       (k : ℝ) * a * (∫ p in (0 : ℝ)..1, (D j).entropyGain n (a / 2) k pre p) ≤
         Real.log (Transport.filteredNormSq ((D j).rootPath n (a / 2) k 0) pre) -
