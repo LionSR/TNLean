@@ -1840,8 +1840,10 @@ public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousRateObstruction
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import TNLean.MPS.Preparation.Inhomogeneous.MergedBlocks
 public import TNLean.MPS.Preparation.Inhomogeneous.NonCoordinateSupport
 public import TNLean.MPS.Preparation.Inhomogeneous.OptimalBlockThreshold
+public import TNLean.MPS.Preparation.Inhomogeneous.PairChain
 public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
 public import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks

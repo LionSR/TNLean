@@ -10,6 +10,7 @@ public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Preparation.Inhomogeneous.MergedBlocks
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
@@ -24,17 +25,17 @@ where a pair product is replaced by a coherent sum of locally orthonormal ones (
 * `IsCoherentPairApproximable` is this approximation on one partition. Local orthonormality
   bounds the number of labels by `D²`, so constants are uniform in that number.
 * `exists_isOneRoundConversion_inhomogeneousLongRange_sequence`: qualitative approximation on
-  logarithmic blocks of eventual length at least a constant `L₀(d, D)` gives preparation in
+  logarithmic blocks of eventual length at least `2 ⌈log_d D⌉` gives preparation in
   depth `O(log N)`, with the approximation error.
 * For an accuracy `ε` prescribed independently of `N`, a rate is needed
   (`InhomogeneousRateObstruction`); a uniform rate `K N^k exp(-r q)` gives depth
   `O(1 + log(N/ε))`. `InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow` derive
   such a rate from local conditions.
 
-**Scope restriction (blocks of eventual length at least `L₀`):** the sequence theorem assumes a
-lower bound on the block lengths that the remark does not state. The polar decompositions of the
-source need `D ^ 2 ≤ d ^ q`, that is `q ≥ 2 ⌈log_d D⌉`; the constant `L₀` obtained here is larger.
-See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+The bound `2 ⌈log_d D⌉` is the length of the two registers which hold the bond indices of a block
+in the source's circuit. It implies the source's condition `D ^ 2 ≤ d ^ q` for the polar
+decompositions and exceeds the least such `q` by at most one site. See
+`docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 @[expose] public section
@@ -76,17 +77,17 @@ theorem IsCoherentPairApproximable.label_le {d D N M b : ℕ} [NeZero M]
 with the same error, in one-round measurement depth linear in the largest block length. -/
 theorem exists_isOneRoundConversion_of_isCoherentPairApproximable
     (d D b : ℕ) (hd : 2 ≤ d) (hD : 0 < D) :
-    ∃ C L₀ : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
+    ∃ C : ℕ, ∀ {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
       (hN : ∑ k, ℓ k = N) (A : MPSChainTensor (Fin d) (Fin D) N) (L : ℕ) (δ : ℝ),
-      (∀ k, L₀ ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsCoherentPairApproximable b A hN δ →
+      (∀ k, 2 * Nat.clog d D ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsCoherentPairApproximable b A hN δ →
       ∃ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 ∧
         (∃ T₁ T₂, T₁ + T₂ ≤ C * L ∧ ∃ v : Fin N → Fin d → ℂ,
           IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
             (fun s => ψ s)) ∧
         1 - ‖⟪ψ, (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ‖ ≤ δ := by
-  obtain ⟨C, L₀, hC⟩ :=
+  obtain ⟨C, hC⟩ :=
     exists_isOneRoundConversion_inhomogeneousLongRange d D b hd hD
-  refine ⟨C, L₀, fun {M} _ ℓ N _ hN A L δ hℓ hL ⟨_, ω, hω, α, hα, herr⟩ => ?_⟩
+  refine ⟨C, fun {M} _ ℓ N _ hN A L δ hℓ hL ⟨_, ω, hω, α, hα, herr⟩ => ?_⟩
   obtain ⟨X, _, _, hX⟩ := hC ℓ hN A L hℓ hL
   obtain ⟨hprep, hunit, hinner⟩ := hX ω hω α hα
   exact ⟨_, hunit, hprep, by rwa [hinner]⟩
@@ -95,9 +96,9 @@ theorem exists_isOneRoundConversion_of_isCoherentPairApproximable
 Local orthogonality supplies the finite bound on that count. -/
 theorem exists_coherentPairPreparation_uniform_labels
     (d D : ℕ) (hd : 2 ≤ d) (hD : 0 < D) :
-    ∃ C L₀ : ℕ, ∀ (b : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
+    ∃ C : ℕ, ∀ (b : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
       (hN : ∑ k, ℓ k = N) (A : MPSChainTensor (Fin d) (Fin D) N) (L : ℕ) (δ : ℝ),
-      (∀ k, L₀ ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsCoherentPairApproximable b A hN δ →
+      (∀ k, 2 * Nat.clog d D ≤ ℓ k) → (∀ k, ℓ k ≤ L) → IsCoherentPairApproximable b A hN δ →
       ∃ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 ∧
         (∃ T₁ T₂, T₁ + T₂ ≤ C * L ∧ ∃ v : Fin N → Fin d → ℂ,
           IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
@@ -106,54 +107,53 @@ theorem exists_coherentPairPreparation_uniform_labels
   classical
   have hex (i : Fin (D * D + 1)) :=
     exists_isOneRoundConversion_of_isCoherentPairApproximable d D i hd hD
-  choose C L₀ hC using hex
-  refine ⟨∑ i, C i, ∑ i, L₀ i, ?_⟩
+  choose C hC using hex
+  refine ⟨∑ i, C i, ?_⟩
   intro b M _ ℓ N _ hN A L δ hℓ hL happ
   let i : Fin (D * D + 1) := ⟨b, Nat.lt_succ_iff.mpr happ.label_le⟩
   have hCi : C i ≤ ∑ j, C j :=
     Finset.single_le_sum (fun j _ => Nat.zero_le (C j)) (Finset.mem_univ i)
-  have hLi : L₀ i ≤ ∑ j, L₀ j :=
-    Finset.single_le_sum (fun j _ => Nat.zero_le (L₀ j)) (Finset.mem_univ i)
   obtain ⟨ψ, hψ, ⟨T₁, T₂, hT, v, hconv⟩, herr⟩ :=
-    hC i ℓ hN A L δ (fun k => hLi.trans (hℓ k)) hL happ
+    hC i ℓ hN A L δ hℓ hL happ
   exact ⟨ψ, hψ, ⟨T₁, T₂, hT.trans (Nat.mul_le_mul_right L hCi), v, hconv⟩, herr⟩
 
 /-- **Qualitative approximation suffices for logarithmic depth.** Let a sequence of chains
 on `n + 1` sites, of bond dimension `D`, be cut into blocks of lengths at most
 `L n = O(log n)`, and let its positive-part states be approximated by coherent sums of
-orthonormal pair products with errors `δ n → 0`. If the blocks eventually have at least `L₀`
-sites, where `L₀` depends only on `d` and `D`, then every chain has a unit state prepared by
-one measurement round in total depth `T n = O(log n)`, with error at most `δ n`.
+orthonormal pair products with errors `δ n → 0`. If the blocks eventually have at least
+`2 ⌈log_d D⌉` sites, then every chain has a unit state prepared by one measurement round in total
+depth `T n = O(log n)`, with error at most `δ n`.
 
 This transfers to the coherent sums of arXiv:2307.01696, eq. (19), the definition by which the
 paragraph "Inhomogeneous short-range correlated MPS" specifies its class: blocks of length
 `q = O(log N)` and error tending to zero. No rate of convergence, no injectivity and no bound
-on the number of labels is assumed. The lower bound `L₀` is a hypothesis beyond the source;
-see the scope restriction in the module docstring. The rings with shorter blocks are finitely
-many and are prepared exactly. -/
-theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ) :
-    ∃ L₀ : ℕ, ∀ (M L b : ℕ → ℕ) [∀ n, NeZero (M n)] (ℓ : ∀ n, Fin (M n) → ℕ)
-      (hN : ∀ n, ∑ k, ℓ n k = n + 1)
-      (A : ∀ n, MPSChainTensor (Fin d) (Fin D) (n + 1)) (δ : ℕ → ℝ),
-      (∀ᶠ n in Filter.atTop, ∀ k, L₀ ≤ ℓ n k) → (∀ n k, ℓ n k ≤ L n) →
-      (∀ n, IsCoherentPairApproximable (b n) (A n) (hN n) (δ n)) →
-      Filter.Tendsto δ Filter.atTop (nhds 0) →
-      Asymptotics.IsBigO Filter.atTop (fun n => (L n : ℝ))
-        (fun n => Real.log (n + 1 : ℕ)) →
-      ∃ (ψ : ∀ n, MPVSpace (Fin d) (n + 1)) (T : ℕ → ℕ),
-        (∀ n, ‖ψ n‖ = 1 ∧
-          (∃ T₁ T₂, T₁ + T₂ ≤ T n ∧ ∃ v : Fin (n + 1) → Fin d → ℂ,
-            IsOneRoundConversion (Geometry.ring (n + 1)) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
-              (fun s => ψ n s)) ∧
-          1 - ‖⟪ψ n, (‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)⟫_ℂ‖ ≤ δ n) ∧
-        Filter.Tendsto
-          (fun n => 1 - ‖⟪ψ n, (‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)⟫_ℂ‖)
-          Filter.atTop (nhds 0) ∧
-        Asymptotics.IsBigO Filter.atTop (fun n => (T n : ℝ))
-          (fun n => Real.log (n + 1 : ℕ)) := by
+on the number of labels is assumed. The lower bound on the lengths lets a block hold its two bond
+registers, as in the source's circuit. The rings with shorter blocks are finitely many and are
+prepared exactly. -/
+theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ)
+    (M L b : ℕ → ℕ) [∀ n, NeZero (M n)] (ℓ : ∀ n, Fin (M n) → ℕ)
+    (hN : ∀ n, ∑ k, ℓ n k = n + 1)
+    (A : ∀ n, MPSChainTensor (Fin d) (Fin D) (n + 1)) (δ : ℕ → ℝ)
+    (hlower : ∀ᶠ n in Filter.atTop, ∀ k, 2 * Nat.clog d D ≤ ℓ n k)
+    (hupper : ∀ n k, ℓ n k ≤ L n)
+    (happrox : ∀ n, IsCoherentPairApproximable (b n) (A n) (hN n) (δ n))
+    (hδ : Filter.Tendsto δ Filter.atTop (nhds 0))
+    (hL : Asymptotics.IsBigO Filter.atTop (fun n => (L n : ℝ))
+      (fun n => Real.log (n + 1 : ℕ))) :
+    ∃ (ψ : ∀ n, MPVSpace (Fin d) (n + 1)) (T : ℕ → ℕ),
+      (∀ n, ‖ψ n‖ = 1 ∧
+        (∃ T₁ T₂, T₁ + T₂ ≤ T n ∧ ∃ v : Fin (n + 1) → Fin d → ℂ,
+          IsOneRoundConversion (Geometry.ring (n + 1)) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
+            (fun s => ψ n s)) ∧
+        1 - ‖⟪ψ n, (‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)⟫_ℂ‖ ≤ δ n) ∧
+      Filter.Tendsto
+        (fun n => 1 - ‖⟪ψ n, (‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)⟫_ℂ‖)
+        Filter.atTop (nhds 0) ∧
+      Asymptotics.IsBigO Filter.atTop (fun n => (T n : ℝ))
+        (fun n => Real.log (n + 1 : ℕ)) := by
   classical
   -- A single ring: depth `C * L` when the blocks are long, exact preparation otherwise.
-  have key : ∃ C L₀ : ℕ, ∀ (b : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
+  have key : ∃ C : ℕ, ∀ (b : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
       (hN : ∑ k, ℓ k = N) (A : MPSChainTensor (Fin d) (Fin D) N) (L : ℕ) (δ : ℝ),
       (∀ k, ℓ k ≤ L) → IsCoherentPairApproximable b A hN δ →
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
@@ -161,7 +161,7 @@ theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ) 
           IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
             (fun t => ψ t)) ∧
         1 - ‖⟪ψ, (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ‖ ≤ δ ∧
-        ((∀ k, L₀ ≤ ℓ k) → T ≤ C * L) := by
+        ((∀ k, 2 * Nat.clog d D ≤ ℓ k) → T ≤ C * L) := by
     -- Exact preparation of the normalized state of any approximable chain.
     have exact {b M N : ℕ} [NeZero M] [NeZero N] {ℓ : Fin M → ℕ} {hN : ∑ k, ℓ k = N}
         {A : MPSChainTensor (Fin d) (Fin D) N} {δ : ℝ}
@@ -196,24 +196,23 @@ theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ) 
       · rw [inner_self_eq_norm_sq_to_K, hu]
         simpa using hδ
     rcases Nat.lt_or_ge d 2 with hd | hd
-    · refine ⟨0, 0, fun b M _ ℓ N _ hN A L δ _ hA => ?_⟩
+    · refine ⟨0, fun b M _ ℓ N _ hN A L δ _ hA => ?_⟩
       obtain ⟨h₁, h₂, h₃⟩ := exact hA (isPreparedInDepth_zero_of_le_one (by omega) _)
       exact ⟨_, 0, h₁, h₂, h₃, fun _ => Nat.zero_le _⟩
     · rcases Nat.eq_zero_or_pos D with rfl | hD
-      · refine ⟨0, 0, fun b M _ ℓ N _ hN A L δ _ hA => absurd ?_ hA.1⟩
+      · refine ⟨0, fun b M _ ℓ N _ hN A L δ _ hA => absurd ?_ hA.1⟩
         ext σ
         simp [chainState, MPSChainTensor.coeff, Matrix.trace]
-      · obtain ⟨C, L₀, hC⟩ := exists_coherentPairPreparation_uniform_labels d D hd hD
+      · obtain ⟨C, hC⟩ := exists_coherentPairPreparation_uniform_labels d D hd hD
         obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D (by omega)
-        refine ⟨C, L₀, fun b M _ ℓ N _ hN A L δ hL hA => ?_⟩
-        by_cases hℓ : ∀ k, L₀ ≤ ℓ k
+        refine ⟨C, fun b M _ ℓ N _ hN A L δ hL hA => ?_⟩
+        by_cases hℓ : ∀ k, 2 * Nat.clog d D ≤ ℓ k
         · obtain ⟨ψ, hψ, hprep, herr⟩ := hC b ℓ hN A L δ hℓ hL hA
           exact ⟨ψ, C * L, hψ, hprep, herr, fun _ => le_rfl⟩
         · obtain ⟨T, -, hprep⟩ := hCe N A hA.1
           obtain ⟨h₁, h₂, h₃⟩ := exact hA hprep
           exact ⟨_, T, h₁, h₂, h₃, fun h => absurd h hℓ⟩
-  obtain ⟨C, L₀, hC⟩ := key
-  refine ⟨L₀, fun M L b _ ℓ hN A δ hlower hupper happrox hδ hL => ?_⟩
+  obtain ⟨C, hC⟩ := key
   choose ψ T hψ hprep herr hT using fun n =>
     hC (b n) (ℓ n) (hN n) (A n) (L n) (δ n) (hupper n) (happrox n)
   refine ⟨ψ, T, fun n => ⟨hψ n, hprep n, herr n⟩, ?_, ?_⟩
@@ -254,8 +253,8 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
         1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ •
           chainState (A N)⟫_ℂ‖ ≤ ε := by
   classical
-  obtain ⟨Cb, L₀, hCb⟩ :=
-    exists_coherentPairPreparation_uniform_labels d D hd hD
+  obtain ⟨Cb, hCb⟩ := exists_coherentPairPreparation_uniform_labels d D hd hD
+  let L₀ := 2 * Nat.clog d D
   obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D (by omega)
   let a : ℝ := max (k : ℝ) 1 / r
   let B : ℝ := max (Real.log K) 0 / r + L₀ + 1

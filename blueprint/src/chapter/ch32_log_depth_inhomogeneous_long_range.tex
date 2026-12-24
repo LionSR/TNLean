@@ -19,8 +19,8 @@ of length $O(\log N)$, with error tending to zero; the long-range class is
 obtained by allowing the coherent sums
 (\ref{eq:ldp_inhomogeneous_long_range_pairs}) instead.
 Theorem~\ref{thm:ldp_inhomogeneous_long_range_sequence} prepares the sequences
-of this class whose blocks eventually have at least a constant number $L_0$ of
-sites. How the depth depends on a prescribed accuracy, and which local
+of this class whose blocks eventually have at least $2\lceil\log_dD\rceil$ sites,
+the length needed to hold the two bond indices of a block. How the depth depends on a prescribed accuracy, and which local
 conditions imply the approximation, is discussed
 in~\cite{gap:mswc24_inhomogeneous_long_range}.
 
@@ -96,24 +96,22 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     Therefore $\|\Omega'\|^2=\sum_{j=0}^{b-1}|\alpha_j|^2=1$.
 \end{proof}
 
-\begin{lemma}[One-round preparation from coherent products of inhomogeneous pairs]
-    \label{lem:ldp_inhomogeneous_long_range_preparation}
-    \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange}
+\begin{lemma}[One-round preparation on long blocks]
+    \label{lem:ldp_inhomogeneous_long_range_long_blocks}
+    \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_of_long_blocks}
     \leanok
     \uses{lem:ldp_isometric_extension_encoding,thm:ldp_window_ghz_measurement,
-        lem:ldp_inhomogeneous_long_range_overlap,lem:ldp_inhomogeneous_long_range_norm}
+        lem:ldp_inhomogeneous_long_range_overlap}
     Fix $d\ge2$, $D\ge1$ and $b\ge0$. There are $C$ and $L_0$ depending
     only on $d,D,b$ with the following property. Cut a ring of $N\ge1$ sites
     into $M\ge1$ consecutive blocks with $L_0\le\ell_k\le L$, and let $A$
     be an arbitrary chain of bond dimension $D$. There are isometries $X_k$
     satisfying $X_k\Pi_k=V_k$, chosen independently of the pairs and the
     amplitudes, such that every input
-    (\ref{eq:ldp_inhomogeneous_long_range_pairs}) gives the unit vector
+    (\ref{eq:ldp_inhomogeneous_long_range_pairs}) gives a vector
     $\ket\psi=(\bigotimes_{k=0}^{M-1}X_k)\ket{\Omega'}$ prepared from a product
     state by one measurement round followed by a local unitary circuit of total
-    depth at most $CL$. Its overlap with the normalized chain state is
-    (\ref{eq:ldp_inhomogeneous_long_range_overlap}) with $\Omega=\Omega'$.
-    No blocked tensor is assumed injective.
+    depth at most $CL$. No blocked tensor is assumed injective.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -126,4 +124,129 @@ in~\cite{gap:mswc24_inhomogeneous_long_range}.
     act on every label, preserving the amplitudes by linearity
     (Lemma~\ref{lem:ldp_inhomogeneous_long_range_overlap}). The three depths
     are bounded by $C_gL$, $K_w$ and $C_bL$, independently of $N$ and $M$.
+\end{proof}
+
+The label state is measured on sites between the pair windows, so this
+construction needs long blocks. Shorter blocks are merged. For $r\ge1$, an
+injective encoding of the $D$ bond indices in $r$ sites and $q\ge2r$, let
+$(E_q(\sigma))_{lr'}=1$ if $\sigma$ is the encoded input
+$\ket{l,0\cdots0,r'}$ on $q$ sites, and $0$ otherwise.
+
+\begin{lemma}[Placed pairs as a matrix product state]
+    \label{lem:ldp_placed_pairs_chain}
+    \lean{MPSPreparation.placementTensor,
+        MPSPreparation.exists_chain_placementTensor,
+        MPSPreparation.blockMatVector_pairFamilyVector_eq_trace,
+        MPSPreparation.blockSite_blockSite,
+        MPSPreparation.chainBlockTensor_merged}
+    \leanok
+    \uses{def:ldp_chain_pos_state}
+    Let a ring be cut into $M\ge1$ blocks of lengths $\ell_k\ge2r$.
+    \begin{enumerate}
+        \item For all $D\times D$ matrices $Z_k$ there is a chain of bond
+              dimension $D$ whose blocked tensors are
+              $\sigma\mapsto E_{\ell_k}(\sigma)Z_k$.
+        \item For matrices $W_k\colon\C^{D^2}\to\C^{d^{\ell_k}}$ and pairs
+              $\omega^k$,
+              \begin{align*}
+                  \Bigl\langle\sigma\Bigm|\Bigl(\bigotimes_{k=0}^{M-1}W_k\Bigr)
+                  \bigotimes_{k=0}^{M-1}\omega^k\Bigr\rangle
+                  =\tr\prod_{k=0}^{M-1}W_k(\sigma_k)\Omega_k,
+              \end{align*}
+              where $W_k(\sigma_k)_{lr'}=\langle\sigma_k|W_k|l,r'\rangle$ and
+              $(\Omega_k)_{r'l}=\omega^k(r',l)$.
+        \item If consecutive blocks are merged, the blocked tensor of a merged
+              block is the ordered product of the blocked tensors of its blocks.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}\leanok
+    For (i), the first $r$ sites of a block read the left index, a matrix with
+    all entries one then replaces it by an arbitrary right index, and the
+    remaining sites read zeros and the right index; the last site carries
+    $Z_k$. Items (ii) and (iii) expand the trace and regroup an ordered product.
+\end{proof}
+
+\begin{lemma}[Merged blocks are orthonormal]
+    \label{lem:ldp_merged_blocks_orthonormal}
+    \lean{MPSPreparation.sum_star_placementTensor_mul,
+        MPSPreparation.sum_star_prod_mul_prod}
+    \leanok
+    \uses{lem:ldp_placed_pairs_chain}
+    Let $m\ge2$ and let $\Omega_a^j$, for $0\le a<m-1$ and $0\le j<b$, be
+    $D\times D$ matrices with
+    $\tr\bigl((\Omega_a^i)^\dagger\Omega_a^j\bigr)=\delta_{ij}$. For block
+    lengths $\ell_a\ge2r$ put
+    $R^j(\sigma)=E_{\ell_0}(\sigma_0)\Omega_0^jE_{\ell_1}(\sigma_1)\Omega_1^j
+        \cdots E_{\ell_{m-1}}(\sigma_{m-1})$. Then
+    \begin{align*}
+        \sum_\sigma\overline{R^i(\sigma)_{lr}}\,R^j(\sigma)_{l'r'}
+        =\delta_{ij}\delta_{ll'}\delta_{rr'}.
+    \end{align*}
+\end{lemma}
+\begin{proof}\leanok
+    The entries of each $E_{\ell_a}$ are orthonormal, since distinct pairs of
+    bond indices are placed as distinct configurations. Summing over the first
+    block forces equal left indices and equal indices at the first cut, and the
+    first pair contributes $\delta_{ij}$. Induct on $m$.
+\end{proof}
+
+\begin{lemma}[One-round preparation from coherent products of inhomogeneous pairs]
+    \label{lem:ldp_inhomogeneous_long_range_preparation}
+    \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_long_range_long_blocks,lem:ldp_placed_pairs_chain,
+        lem:ldp_merged_blocks_orthonormal,lem:ldp_isometric_extension_two_mul,
+        lem:ldp_optimal_block_threshold,
+        lem:ldp_inhomogeneous_long_range_overlap,lem:ldp_inhomogeneous_long_range_norm,
+        thm:ldp_inhomogeneous_exact}
+    Fix $d\ge2$, $D\ge1$ and $b\ge0$. There is $C$ depending only on $d,D,b$
+    with the following property. Cut a ring of $N\ge1$ sites into $M\ge1$
+    consecutive blocks with $2\lceil\log_dD\rceil\le\ell_k\le L$, and let $A$
+    be an arbitrary chain of bond dimension $D$. There are isometries $X_k$
+    satisfying $X_k\Pi_k=V_k$, chosen independently of the pairs and the
+    amplitudes, such that every input
+    (\ref{eq:ldp_inhomogeneous_long_range_pairs}) gives the unit vector
+    $\ket\psi=(\bigotimes_{k=0}^{M-1}X_k)\ket{\Omega'}$ prepared from a product
+    state by one measurement round followed by a local unitary circuit of total
+    depth at most $CL$. Its overlap with the normalized chain state is
+    (\ref{eq:ldp_inhomogeneous_long_range_overlap}) with $\Omega=\Omega'$.
+    No blocked tensor is assumed injective.
+\end{lemma}
+\begin{proof}\leanok
+    Let $D\ge2$ and encode the bond indices in $r=\lceil\log_dD\rceil$ sites.
+    By Lemma~\ref{lem:ldp_isometric_extension_two_mul}, every block of $q\ge2r$
+    sites has a unitary of at most $C_bq$ gates on neighbouring sites which
+    sends the placed input $\ket{l,0\cdots0,r'}$ to $X_k\ket{l,r'}$. It
+    remains to prepare the placed state
+    \begin{align*}
+        \Phi=\sum_{j=0}^{b-1}\alpha_j\Bigl(\bigotimes_{k=0}^{M-1}E_{\ell_k}\Bigr)
+        \bigotimes_{k=0}^{M-1}\omega_j^k.
+    \end{align*}
+
+    Let $L_0$ be the constant of
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_long_blocks} for bond dimension
+    $Db$ and $b$ labels, and let $m_0=L_0+2$. If $M<m_0$, then $\Phi$ is a
+    chain state of bond dimension $Db$ on $N\le m_0L$ sites by
+    Lemma~\ref{lem:ldp_placed_pairs_chain}, and is prepared exactly in depth
+    $O(L)$ by Lemma~\ref{thm:ldp_inhomogeneous_exact}.
+
+    If $M\ge m_0$, merge the blocks into groups of at least $m_0$ and at most
+    $2m_0$ consecutive ones. The merged blocks have at least $L_0$ and at most
+    $2m_0L$ sites. On merged block $K$, let $R_K^j$ be the product of
+    Lemma~\ref{lem:ldp_merged_blocks_orthonormal} for the pairs $\omega_j^k$ on
+    its inner cuts. The tensors $\bigoplus_jR_K^j$ are the blocked tensors of
+    one chain of bond dimension $Db$. By
+    Lemma~\ref{lem:ldp_merged_blocks_orthonormal} the matrix of
+    $\bigoplus_jR_K^j$ from bond pairs to physical configurations is a partial
+    isometry whose initial space consists of the pairs with equal labels, so it
+    is its own polar isometric factor. The pairs on the outer cuts,
+    supplemented by the label $j$ on both sides, are orthonormal in $j$, and
+    their coherent sum is carried to $\Phi$ by these partial isometries.
+    Lemma~\ref{lem:ldp_inhomogeneous_long_range_long_blocks} prepares it in
+    depth $O(L)$.
+
+    For $D=1$ the pairs span one dimension and $\psi$ is a product state by
+    Lemma~\ref{lem:ldp_optimal_block_threshold}. The norm and the overlap follow from
+    Lemmas~\ref{lem:ldp_inhomogeneous_long_range_norm}
+    and~\ref{lem:ldp_inhomogeneous_long_range_overlap}.
 \end{proof}
