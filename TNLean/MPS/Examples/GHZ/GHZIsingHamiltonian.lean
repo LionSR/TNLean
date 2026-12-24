@@ -167,39 +167,13 @@ of \(Z \otimes Z\). Source: arXiv:1210.6613, lines 449--455, and
 arXiv:2011.12127, lines 1194--1196. -/
 theorem ghz_groundSpace_two_eq_eigenspace :
     groundSpace ghzTensor 2 = Module.End.eigenspace isingZZ 1 := by
-  rw [ghz_groundSpace_two_eq_span]
-  apply le_antisymm
-  · refine Submodule.span_le.mpr fun v hv => ?_
-    rw [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
-    rw [SetLike.mem_coe, Module.End.mem_eigenspace_iff, one_smul]
-    ext s
-    rw [Matrix.eq_vecCons_fin_two s, isingZZ_apply]
-    generalize s 0 = a
-    generalize s 1 = b
-    rcases hv with rfl | rfl <;> fin_cases a <;> fin_cases b <;> simp [twoSiteKet_apply_vec]
-  · intro v hv
-    rw [Module.End.mem_eigenspace_iff, one_smul] at hv
-    have h01 : v ![0, 1] = 0 := by
-      have h := congrFun hv ![0, 1]
-      simp only [isingZZ_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.val_zero, Fin.val_one, zero_add, pow_one, neg_mul, one_mul] at h
-      linear_combination -h / 2
-    have h10 : v ![1, 0] = 0 := by
-      have h := congrFun hv ![1, 0]
-      simp only [isingZZ_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        Fin.val_one, Fin.val_zero, add_zero, pow_one, neg_mul, one_mul] at h
-      linear_combination -h / 2
-    have hdecomp : v = v ![0, 0] • twoSiteKet 0 0 + v ![1, 1] • twoSiteKet 1 1 := by
-      ext s
-      rw [Matrix.eq_vecCons_fin_two s]
-      generalize s 0 = a
-      generalize s 1 = b
-      fin_cases a <;> fin_cases b <;>
-        simp [twoSiteKet_apply_vec, h01, h10]
-    rw [hdecomp]
-    exact Submodule.add_mem _
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-      (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
+  ext v
+  rw [mem_ghz_groundSpace_two_iff, Module.End.mem_eigenspace_iff, one_smul, funext_iff]
+  refine forall_congr' fun s => ?_
+  rw [isingZZ_apply]
+  generalize s 0 = a
+  generalize s 1 = b
+  fin_cases a <;> fin_cases b <;> simp [neg_eq_self]
 
 /-- The two-site parent interaction of `ghzTensor` is \(\tfrac12(I - Z \otimes Z)\),
 the orthogonal projector onto the \(-1\) eigenspace of \(Z \otimes Z\).
