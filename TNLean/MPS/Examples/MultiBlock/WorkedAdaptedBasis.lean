@@ -290,7 +290,8 @@ theorem disjoint_complement_and_sup_eq (j : Fin (labels.card + redG.z)) :
   · erw [positionMatching_ord_zeroSlot, flagVec_redG_one_inf_flagVec_redGt_one, bot_sup_eq,
       hM2 _ rfl, hMt1 _ rfl, inf_eq_right.2 (Submodule.span_mono (by simp))]
     rfl
-  · rw [positionMatching_ord_slotC2, flagVec_eq_top redG (redG.ord (Sum.inl slotC2)).succ rfl, top_inf_eq]
+  · rw [positionMatching_ord_slotC2, flagVec_eq_top redG (redG.ord (Sum.inl slotC2)).succ rfl,
+      top_inf_eq]
     erw [flagVec_redG_two_inf_flagVec_redGt_two, hMt2 _ rfl]
     change _ ⊔ Submodule.span ℂ {![0, -1, 2, 0]} = _
     rw [← Submodule.span_insert]
