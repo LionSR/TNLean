@@ -115,15 +115,4 @@ theorem mem_groundSpace_threeLetterTensor_iff {ζ : ℂ} (hζ : IsPrimitiveRoot 
       trace_chargedWeyl_mul_chargeBoundary hζ]
     exact (hg σ).symm
 
-/-- Equal-charge configurations have exactly the corresponding phase relation
-in every local boundary vector. -/
-theorem groundSpace_threeLetterTensor_same_charge {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5)
-    {n : ℕ} {f : NSiteSpace (Fin 3) n} (hf : f ∈ groundSpace (threeLetterTensor ζ) n)
-    (σ τ : Cfg 3 n) (hcharge : wordCharge (List.ofFn σ) = wordCharge (List.ofFn τ)) :
-    rootCharacter ζ (wordPhase (List.ofFn τ)) * f σ =
-      rootCharacter ζ (wordPhase (List.ofFn σ)) * f τ := by
-  obtain ⟨g, hg⟩ := (mem_groundSpace_threeLetterTensor_iff hζ n f).mp hf
-  rw [hg σ, hg τ, hcharge]
-  ring
-
 end MPSTensor.ShortMomentum

@@ -803,12 +803,10 @@ public import TNLean.MPS.Examples.Weyl
 public import TNLean.MPS.Examples.Weyl.Charges
 public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
 public import TNLean.MPS.Examples.Weyl.CyclicPhases
-public import TNLean.MPS.Examples.Weyl.LetterRelations
 public import TNLean.MPS.Examples.Weyl.LocalSpace
+public import TNLean.MPS.Examples.Weyl.OpenIntersection
 public import TNLean.MPS.Examples.Weyl.PeriodicKernel
 public import TNLean.MPS.Examples.Weyl.SectorModel
-public import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
-public import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
 public import TNLean.MPS.Examples.Weyl.WeylSpans
 public import TNLean.MPS.Examples.Weyl.WeylWords
 public import TNLean.MPS.Examples.Wielandt

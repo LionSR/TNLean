@@ -53,10 +53,6 @@ theorem wordPhase_append (u v : List (Fin 3)) :
         Prod.fst_add, Prod.snd_add, ih]
       ring
 
-@[simp] theorem wordCharge_singleton (i : Fin 3) : wordCharge [i] = letterCharge i := by
-  rw [wordCharge_cons]
-  simp [wordCharge, countCharge]
-
 @[simp] theorem wordPhase_singleton (i : Fin 3) : wordPhase [i] = letterPhase i := by
   simp [wordPhase, wordCharge, countCharge]
 
