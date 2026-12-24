@@ -67,7 +67,9 @@ The hypotheses beyond the source's wording are documented:
   first two parties, and the proof reads the resulting gauge as living on that
   edge (lines 981--1009, 1037, and 1475--1498 of
   `Papers/1804.04964/paper_normal.tex`).  It is stated explicitly because the
-  recorded blocking bundle does not carry it as a field (see
+  recorded blocking bundle does not carry it as a field, and it cannot be
+  dropped: `ParallelBond.exists_connected_normalPEPS_sameState_not_gaugeEquiv`
+  is a counterexample with two edges between the two blocks (see
   `docs/paper-gaps/peps_normal_ft_section3_route.tex`).
 * **Local fix (nonzero virtual spaces):** the source treats the virtual bond
   spaces as nonzero (arXiv:1804.04964, lines 582 and 1037 of

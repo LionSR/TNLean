@@ -2862,6 +2862,7 @@ public import TNLean.PEPS.Examples.ToricCode.ToricCodeTorusSectors
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry
 public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalVirtualRepresentation
+public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.ParallelBondCounterexample
 public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleBlockingData
 public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSConstantDescription

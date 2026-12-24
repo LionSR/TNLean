@@ -157,7 +157,13 @@ conclusion with nonzero scalars at the vertices whose product is one. The hypoth
           blocks. This is the meaning of a blocking around an edge: the blocks
           enlarge its two endpoints (lines 981--1009) and in the proof of Theorem~3
           they meet only along it (lines 1475--1498). The condition is stated as a
-          hypothesis.
+          hypothesis, and it cannot be dropped. On the triangle $0,1,2$ with a
+          vertex $3$ joined to $2$, let vertices $0$ and $2$ share two maximally
+          entangled pairs, one along the edge $02$ and one passing through
+          vertex~$1$. Exchanging the two paths at both ends does not change the
+          state. The blocks $\{0\}$, $\{1,2\}$, $\{3\}$ are injective, but the
+          exchange of the two bonds is not a product of gauges on
+          them.\footnote{\leanid{TNLean.PEPS.ParallelBond.exists_connected_normalPEPS_sameState_not_gaugeEquiv}.}
     \item \emph{Bond dimensions.} Their equality follows from the blocking
           (\leanid{TNLean.PEPS.bondDim_eq_of_normalBlocking}), as the source remarks
           at lines 560--583. The uniqueness statement assumes it, because it is
