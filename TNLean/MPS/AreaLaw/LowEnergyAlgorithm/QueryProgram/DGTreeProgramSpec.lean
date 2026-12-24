@@ -49,7 +49,7 @@ Source: ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`, 
 
 open ManyBody (interval)
 open Cslib Matrix MeasureTheory
-open scoped ENNReal MatrixOrder
+open scoped ENNReal MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

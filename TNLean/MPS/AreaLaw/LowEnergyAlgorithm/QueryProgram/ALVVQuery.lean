@@ -55,7 +55,7 @@ floating-point rounding are outside the model, as in ALVV. See
 
 open ManyBody (interval)
 open Cslib
-open scoped MatrixOrder
+open scoped MatrixOrder ComplexOrder
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

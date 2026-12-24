@@ -53,7 +53,7 @@ bound; every long node carries explicit open-boundary soft-truncated MPO familie
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder ENNReal
+open scoped MatrixOrder ComplexOrder ENNReal
 
 namespace TNLean.MPS.AreaLaw.ALVV
 

@@ -47,7 +47,7 @@ Theorem 6.2 (`t:unique`):
 @[expose] public section
 
 open ManyBody (interval)
-open scoped MatrixOrder Matrix.Norms.L2Operator
+open scoped MatrixOrder ComplexOrder Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw.ALVV
 
