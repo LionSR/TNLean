@@ -106,23 +106,25 @@ theorem sum_daggerTensor_mul_mul (A : MPOTensor d D) (Y : Matrix (Fin D) (Fin D)
   have h : daggerTensor A (Equiv.prodComm (Fin d) (Fin d) p) = (A p)ᴴ := rfl
   rw [h, Matrix.conjTranspose_conjTranspose]
 
+/-- The entries of `A⁽ⁿ⁾† (Y ⊗ 1) A⁽ⁿ⁾` in terms of words, read from the right end. -/
+theorem openCogram_eq_wordMap (A : MPOTensor d D) (Y : Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (a b : Fin D) (σ τ : Fin n → Fin d) : openCogram A Y n (a, σ) (b, τ) =
+      wordMap (gramEnd (daggerTensor A)) (List.ofFn fun k => (σ k, τ k)).reverse Y a b := by
+  rw [← ofFn_comp_rev fun k => (σ k, τ k), ← openGram_eq_wordMap (daggerTensor A) Y a b
+    (fun k => σ (Fin.rev k)) (fun k => τ (Fin.rev k)), openGram_daggerTensor,
+    Matrix.submatrix_apply]
+  congr 2 <;> · ext; simp [Equiv.arrowCongr]
+
 /-- The right end of the string of `A` is the left end of the string of the reflected adjoint. -/
 theorem IsLeftLocalized.isRightLocalized {A : MPOTensor d D} {Y : Matrix (Fin D) (Fin D) ℂ}
     (h : IsLeftLocalized (daggerTensor A) Y) : IsRightLocalized A Y := by
   obtain ⟨k, hk⟩ := h
-  have happ : ∀ (n : ℕ) (a b : Fin D) (σ τ : Fin n → Fin d), openCogram A Y n (a, σ) (b, τ) =
-      (Kraus.evalWord (mulTensor (daggerTensor A) (physicalAdjointTensor (daggerTensor A)))
-        (List.ofFn fun k => (σ k, τ k)).reverse *ᵥ boundaryVector Y)
-          (finProdFinEquiv (a, b)) := fun n a b σ τ => by
-    rw [← ofFn_comp_rev fun k => (σ k, τ k), ← openGram_apply (daggerTensor A) Y a b
-      (fun k => σ (Fin.rev k)) (fun k => τ (Fin.rev k)), openGram_daggerTensor,
-      Matrix.submatrix_apply]
-    congr 2 <;> · ext; simp [Equiv.arrowCongr]
   refine ⟨k, fun n m hm => ?_⟩
   ext ⟨a, σ, σ'⟩ ⟨b, τ, τ'⟩
   change openCogram A Y (n + m) (a, Fin.append σ σ') (b, Fin.append τ τ') = _
-  rw [happ, ofFn_append_pair, List.reverse_append, hk _ _ (by simpa using hm), ampliate_apply]
-  simp only [bondSnd, Equiv.coe_fn_mk, happ]
+  rw [openCogram_eq_wordMap, ofFn_append_pair, List.reverse_append, hk _ _ (by simpa using hm),
+    ampliate_apply]
+  simp only [bondSnd, Equiv.coe_fn_mk, openCogram_eq_wordMap]
   by_cases h : σ = τ
   · subst h; simp
   · rw [ite_eq_right h, ite_eq_right fun h0 => h (funext fun l =>

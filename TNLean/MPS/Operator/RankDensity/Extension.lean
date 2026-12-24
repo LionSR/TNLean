@@ -61,20 +61,22 @@ theorem rankDensity_le_of_evalWord_eq {B : MPTensor (Fin d × Fin d) β}
     exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
   gcongr
 
-/-- The rank density of a relabelled bond space. -/
-theorem rankDensity_submatrix_equiv (A : MPTensor (Fin d × Fin d) β) (e : γ ≃ β) :
-    rankDensity (fun i => (A i).submatrix e e) = rankDensity A := by
-  refine rankDensity_congr fun n => ?_
+/-- The open operators of a relabelled bond space. -/
+theorem openOp_submatrix_equiv (A : MPTensor (Fin d × Fin d) β) (e : γ ≃ β) (n : ℕ) :
+    openOp (fun i => (A i).submatrix e e) n =
+      (openOp A n).submatrix (e.prodCongr (Equiv.refl _)) (e.prodCongr (Equiv.refl _)) := by
   have h : ∀ w, Kraus.evalWord (fun i => (A i).submatrix e e) w =
       (Kraus.evalWord A w).submatrix e e := fun w => by
     induction w with
     | nil => simp [Kraus.evalWord]
     | cons i w ih => rw [Kraus.evalWord_cons, Kraus.evalWord_cons, ih, Matrix.submatrix_mul_equiv]
-  rw [← Matrix.rank_submatrix (openOp A n) (e.prodCongr (Equiv.refl _))
-    (e.prodCongr (Equiv.refl _))]
-  congr 1
   ext x y
   simp [openOp, h]
+
+/-- The rank density of a relabelled bond space. -/
+theorem rankDensity_submatrix_equiv (A : MPTensor (Fin d × Fin d) β) (e : γ ≃ β) :
+    rankDensity (fun i => (A i).submatrix e e) = rankDensity A :=
+  rankDensity_congr fun n => by rw [openOp_submatrix_equiv, Matrix.rank_submatrix]
 
 /-- The rank density of the zero tensor vanishes. -/
 theorem rankDensity_zero [NeZero d] : rankDensity (0 : MPTensor (Fin d × Fin d) β) = 0 := by

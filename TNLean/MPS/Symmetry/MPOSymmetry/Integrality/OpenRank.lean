@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.BoundaryVector
+public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.Localization
 public import TNLean.MPS.Symmetry.MPOSymmetry.Integrality.NormBound
 public import TNLean.MPS.Operator.ReductionComposition
 public import QICLean.Analysis.Norm.MatrixKroneckerContraction
@@ -196,14 +197,40 @@ theorem rank_openGram (A : MPOTensor d D) {X : Matrix (Fin D) (Fin D) ℂ} (hX :
     show V * (openOp A n)ᴴ = (openOp A n * Vᴴ)ᴴ by simp, Matrix.rank_self_mul_conjTranspose,
     Matrix.rank_mul_eq_left_of_isUnit_det _ _ hdet]
 
+/-- The action `X ↦ ∑_l A^{il} X (A^{jl})†` of the letters of the string of `A A†`. -/
+noncomputable def gramEnd (A : MPOTensor d D) (p : Fin d × Fin d) :
+    Module.End ℂ (Matrix (Fin D) (Fin D) ℂ) :=
+  ∑ l, (LinearMap.mulLeft ℂ (A (p.1, l))).comp (LinearMap.mulRight ℂ (A (p.2, l))ᴴ)
+
+theorem gramEnd_apply (A : MPOTensor d D) (p : Fin d × Fin d) (X : Matrix (Fin D) (Fin D) ℂ) :
+    gramEnd A p X = ∑ l, A (p.1, l) * X * (A (p.2, l))ᴴ := by
+  simp [gramEnd, Matrix.mul_assoc]
+
+theorem sum_gramEnd (A : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) :
+    ∑ i, gramEnd A (i, i) X = ∑ p, A p * X * (A p)ᴴ := by
+  simp only [gramEnd_apply, Fintype.sum_prod_type]
+
+theorem evalWord_mulVec_boundaryVector (A : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ)
+    (w : List (Fin d × Fin d)) :
+    Kraus.evalWord (mulTensor A (physicalAdjointTensor A)) w *ᵥ boundaryVector X =
+      boundaryVector (wordMap (gramEnd A) w X) := by
+  induction w with
+  | nil => simp
+  | cons p w ih =>
+    rw [Kraus.evalWord_cons, ← Matrix.mulVec_mulVec, ih, wordMap_cons, gramEnd_apply]
+    exact mulTensor_mulVec_boundaryVector A _ p.1 p.2
+
+/-- The entries of the open Gram operators in terms of words. -/
+theorem openGram_eq_wordMap (A : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) {n : ℕ}
+    (a b : Fin D) (σ τ : Fin n → Fin d) : openGram A X n (a, σ) (b, τ) =
+      wordMap (gramEnd A) (List.ofFn fun k => (σ k, τ k)) X a b := by
+  rw [openGram_apply, evalWord_mulVec_boundaryVector]
+  simp [boundaryVector]
+
 /-- **Localization at the left end.** The operator `A⁽ⁿ⁾ (X ⊗ 1) A⁽ⁿ⁾†` acts on the bond and on a
-fixed number of sites at the left end: for the tensor `S` of `A A†` and all words `w` of length at
-least some `k`, `S_{w v} X = δ_v S_w X`, where `δ_v = ∏_l δ_{i_l j_l}`. -/
+fixed number of sites at the left end. -/
 def IsLeftLocalized (A : MPOTensor d D) (X : Matrix (Fin D) (Fin D) ℂ) : Prop :=
-  ∃ k, ∀ w v : List (Fin d × Fin d), k ≤ w.length →
-    Kraus.evalWord (mulTensor A (physicalAdjointTensor A)) (w ++ v) *ᵥ boundaryVector X =
-      if ∀ p ∈ v, p.1 = p.2 then
-        Kraus.evalWord (mulTensor A (physicalAdjointTensor A)) w *ᵥ boundaryVector X else 0
+  IsLocalized (gramEnd A) X
 
 /-- For `n ≥ k` the operator `A⁽ⁿ⁺ᵐ⁾ (X ⊗ 1) A⁽ⁿ⁺ᵐ⁾†` is the operator of length `n` on the bond and
 the first `n` sites. -/
@@ -215,8 +242,8 @@ theorem IsLeftLocalized.exists_forall_openGram_add {A : MPOTensor d D}
   refine ⟨k, fun n m hn => ?_⟩
   ext ⟨a, σ, σ'⟩ ⟨b, τ, τ'⟩
   change openGram A X (n + m) (a, Fin.append σ σ') (b, Fin.append τ τ') = _
-  rw [openGram_apply, ofFn_append_pair, hk _ _ (by simpa using hn), ampliate_apply]
-  simp only [bondFst, Equiv.prodAssoc_symm_apply, openGram_apply]
+  rw [openGram_eq_wordMap, ofFn_append_pair, hk _ _ (by simpa using hn), ampliate_apply]
+  simp only [bondFst, Equiv.prodAssoc_symm_apply, openGram_eq_wordMap]
   by_cases h : σ' = τ'
   · subst h; simp
   · rw [ite_eq_right h, ite_eq_right fun h0 => h (funext fun l => h0 _ (List.mem_ofFn.2 ⟨l, rfl⟩))]
@@ -250,12 +277,12 @@ theorem isLeftLocalized {c : ℝ} (hc : ∀ n, ‖openOp A n‖ ≤ c)
         exact mul_le_mul (hc n) (Matrix.l2_opNorm_kronecker_one X).le (norm_nonneg _) hc0
       rw [wordEnergy_boundaryVector]
       exact (sum_norm_sq_apply_le h).trans (by simp [mul_assoc]))
-  refine ⟨k, fun w v hw => ?_⟩
-  induction v using List.reverseRecOn with
-  | nil => simp
-  | append_singleton v p ih =>
-    rw [← List.append_assoc, hk _ (by rw [List.length_append]; lia), ih]
-    by_cases hp : p.1 = p.2 <;> simp [hp, or_imp, forall_and]
+  refine IsLocalized.of_snoc (k := k) fun w hw p => ?_
+  have h := hk w hw p
+  simp only [evalWord_mulVec_boundaryVector] at h
+  ext a b
+  have h1 := congrFun h (finProdFinEquiv (a, b))
+  split_ifs at h1 ⊢ <;> simpa [boundaryVector] using h1
 
 open scoped ComplexOrder Matrix.Norms.L2Operator in
 /-- **Exact growth of the open ranks**: `rank A⁽ⁿ⁺¹⁾ = d rank A⁽ⁿ⁾` for large `n`. -/
