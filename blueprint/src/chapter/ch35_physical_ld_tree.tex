@@ -14,9 +14,11 @@ with the suppression raised to the same power. The tree therefore keeps
 one window per level, shortened by the buffer $3w$ at each level, as in the
 condition $\eta_1\ge2\mu/\log n$ with $w=\mu/(3\log n)$.
 
-The statements below are restricted as the gapped tree is: leaves are full
-blocks, every long node has one final collective trim, and no running time
-or identification with the printed algorithm is asserted. The section develops
+The canonical tree of Lemma~\ref{lem:physical_ld_tree_probability} keeps the
+full space on blocks shorter than its leaf width and trims every long node
+once. The soft-truncated tree of Theorem~\ref{thm:soft_ld_printed_node_tree}
+begins with single sites and may omit the trims, as the source does for a
+low-density spectrum. No running time is asserted. The section develops
 the word-family improvement bounds, the per-interval target union bound,
 whole-chain single-operator raw Chebyshev root refinement (with zero clipping
 error and no generator blowup), and the canonical fourth-order soft-truncated
@@ -499,11 +501,56 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     at most $E_0+c_0+\delta$.
 \end{proof}
 
+\begin{definition}[Improving family at every low-energy cutoff]
+    \label{def:soft_ld_interval_word_family}
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsSoftLDIntervalWordFamily}
+    \leanok
+    \uses{def:soft_ld_tree_scale}
+    Let $q\ge2$, $w>0$ and $\eta_{\max}\ge0$, take $D=D_c^2$ from
+    Definition~\ref{def:soft_ld_tree_scale}, and let $J$ be an interval of any
+    length. A family $W_1,\dots,W_n$ of operators on $\mathcal H_J$ improves
+    viability at every cutoff if for every $0\le\eta\le\eta_{\max}$ there are
+    subspaces $T_{\rm lo}\subseteq T_{\rm hi}$ and a number $\Delta\ge0$ such
+    that $G(\eta)$ is $10^{-4}$-close to $T_{\rm hi}$, $T_{\rm lo}$ is
+    $10^{-4}$-close to $G(\eta-3w)$, $D^6\Delta<10^{-5}$, and for every $a\ge0$
+    the products of $a$ of the operators carry each subspace that is
+    $\delta$-viable for $T_{\rm hi}$, $\delta<1$, onto subspaces whose sum is
+    $\Delta^a/(1-\delta)^2$-viable for $T_{\rm lo}$. This is the property used
+    in~\cite[Theorem~\texttt{t:aisgapless}, lines
+        1027--1041]{Arad2016RigorousRG}, for repeated application.
+\end{definition}
+
+\begin{lemma}[Improving families on every interval]
+    \label{lem:soft_ld_interval_word_family}
+    \lean{TNLean.MPS.AreaLaw.ALVV.IsSoftLDLongIntervalWordFamily.isSoftLDIntervalWordFamily,
+        TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_spanning_family,
+        TNLean.MPS.AreaLaw.ALVV.isViable_iSup_map_words_of_spanning,
+        TNLean.MPS.AreaLaw.ALVV.pow_two_mul_card_interval_le_softCount,
+        Submodule.iSup_map_word_eq_top,
+        TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_softLDIntervalWordFamily}
+    \leanok
+    \uses{def:soft_ld_interval_word_family}
+    A family with the long-interval certificate of
+    Definition~\ref{def:soft_ld_tree_scale} improves viability at every cutoff.
+    On an interval $J$ of at most $4\ell_{\mathrm{tree}}$ sites there are $D$
+    matrix product operators of bond dimension one that improve viability at
+    every cutoff $0\le\eta\le\eta_{\max}$.
+\end{lemma}
+\begin{proof}\leanok
+    For the first statement take the admissible estimates $p_j=e_j$. For the
+    second, the $q^{2|J|}\le q^{8\ell_{\mathrm{tree}}}\le D$ matrix units of
+    $\mathcal H_J$, together with zeros, carry every nonzero subspace onto
+    $\mathcal H_J$, and so do their products of any positive number of factors.
+    Take $T_{\rm lo}=T_{\rm hi}=G(\eta)$ and $\Delta=0$: the target
+    $G(\eta-3w)\subseteq G(\eta)$, and $\mathcal H_J$ is $0$-viable for every
+    space. For $a=0$ use $\delta\le(1-\delta)^{-2}$.
+\end{proof}
+
 \begin{lemma}[Merge tree of given soft word families]
     \label{lem:soft_ld_tree_of_word_families}
     \lean{TNLean.MPS.AreaLaw.ALVV.soft_ld_tree_good_of_word_families}
     \leanok
-    \uses{def:soft_ld_tree_scale}
+    \uses{def:soft_ld_interval_word_family}
     Let $q\ge2$, $\eta_{\rm LD},w>0$ with
     $3w\lceil\log_2 L\rceil\le\eta_{\rm LD}$, $0<\beta<1$, and let
     $H=\sum_{i=0}^{L-2}h_i$ be a nearest-neighbour chain with $h_i\ge0$. Take
@@ -515,35 +562,37 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
               $1\le m\le\lceil\log_2 L\rceil$ there is a space of open matrix
               product states of bond $D_{\rm ref}$ which is $10^{-4}$-close to
               $G(\eta_{\rm LD}-3wm)$ in both directions;
-        \item for every long node $J=[p,r_0)$, $r_0-p>4\ell$, a family of
-              $N_J\le D$ matrices on $\mathcal H_J$ is given which satisfies
-              the long-interval word-family certificate of
-              Definition~\ref{def:soft_ld_tree_scale}.
+        \item $1\le w_0\le4\ell$, and for every interval $J=[p,r_0)$ with
+              $r_0-p>w_0$ a family of $N_J\le D$ matrices on $\mathcal H_J$ is
+              given which improves viability at every cutoff
+              $0\le\eta\le\eta_{\rm LD}$ in the sense of
+              Definition~\ref{def:soft_ld_interval_word_family};
+        \item $0\le\xi\le1/(1000D_{\rm ref}\sqrt{L+1})$.
     \end{enumerate}
-    Run the canonical sampled merge tree of these families, with leaves of
-    length at most $4\ell$, sample size
+    Run the canonical sampled merge tree of these families, with the full
+    space kept on intervals of length at most $w_0$, sample size
     $s=\lceil4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$,
-    $c=\lceil\log_D s\rceil$ rounds and trimming radius
-    $\xi=1/(1000D_{\rm ref}\sqrt{L+1})$. Then $0<\xi\le1$,
-    $q^{4\ell}\le D^cs\le Ds^2$, for every sample every node space has
+    $c=\lceil\log_D s\rceil$ rounds and trimming radius $\xi$. Then
+    $q^{w_0}\le D^cs\le Ds^2$, for every sample every node space has
     dimension at most $D^cs$, and the event that every node $[p,r_0)$ is
     $3/200$-viable for
     $G(\eta_{\rm LD}-3w\lceil\log_2(r_0-p)\rceil)$ is Borel and fails with
     probability at most $(L-1)\beta$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference}
+    \uses{lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:precenter_collar_count,thm:interval_trimming_reference,lem:trim_radius_zero}
     By
-    Lemma~\ref{thm:precenter_collar_count}, $q^{4\ell}\le q^{8\ell}\le D_c\le D\le D^cs$,
-    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each long node
-    $[p,r_0)$ of level $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, instantiating
-    the pre-center certificate at the attained regional minima $p=e$ and energy
+    Lemma~\ref{thm:precenter_collar_count}, $q^{w_0}\le q^{8\ell}\le D_c\le D\le D^cs$,
+    so every leaf has dimension at most $D^cs\le M_0=Ds^2$. At each interval
+    $[p,r_0)$ longer than $w_0$, of level
+    $K_{\rm lev}+1=\lceil\log_2(r_0-p)\rceil$, the improving property at the cutoff
     $\eta_J=\eta_{\rm LD}-3wK_{\rm lev}\in[3w,\eta_{\rm LD}]$ supplies
     $1/10000$-close windows $T_{\rm lo}\subseteq T_{\rm hi}$, strict
     contraction $D^6\Delta<10^{-5}$, and multi-round word-power improvement.
     Applying Lemma~\ref{lem:ld_single_base_nested_node_failure} with base $D$
     and $c=\lceil\log_D s\rceil$ rounds gives
-    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$, and trimming against the open
+    $2((1024/9)\cdot 10^{-5}+1/10000)<1/400$. For $\xi=0$ nothing is trimmed, by
+    Lemma~\ref{lem:trim_radius_zero}. For $\xi>0$, trimming against the open
     matrix product reference space of assumption~(1) via
     Lemma~\ref{thm:interval_trimming_reference} restores $3/200$-viability with
     joint failure at most $(L-1)\beta$ by
@@ -572,19 +621,23 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $D_{\rm ref}(K)=r^2\lfloor\exp E_{\rm unif}(K,L,q,r,\eta_{\rm LD},3w,10^{-4})\rfloor$
     from Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}, the following hold.
     \begin{enumerate}
-        \item \emph{Soft-truncated $Ds^2$-bounded merge tree.} For every
-              $K'\ge K$, there exist families of $N_J\le D$ matrices $W_{J,i}$
-              on every long node $J=[p,r_0)$ ($r_0-p>4\ell$), each an open
-              matrix product operator of bond $(D_0+2)^k$ obeying
-              (\ref{eq:ch35_soft_ld_tree_bond}) at $N=L$, chosen before every
-              admissible bulk estimate $e_j-10\le p_j\le e_j$ and satisfying
-              the long-interval word-family certificate of
-              Definition~\ref{def:soft_ld_tree_scale} for every
-              $0\le\eta\le\eta_{\rm LD}$. For every $0<\beta<1$, running
+        \item \emph{Soft-truncated $Ds^2$-bounded merge tree from single sites.}
+              For every $K'\ge K$, there exist families of $N_J\le D$ matrices
+              $W_{J,i}$ on every interval $J=[p,r_0)$ of two or more sites, each
+              an open matrix product operator of bond $(D_0+2)^k$ obeying
+              (\ref{eq:ch35_soft_ld_tree_bond}) at $N=L$, which improve
+              viability at every cutoff $0\le\eta\le\eta_{\rm LD}$ in the sense
+              of Definition~\ref{def:soft_ld_interval_word_family}. If
+              $r_0-p>4\ell$, the family is chosen before every admissible bulk
+              estimate $e_j-10\le p_j\le e_j$ and satisfies the long-interval
+              word-family certificate of
+              Definition~\ref{def:soft_ld_tree_scale}. For every $0<\beta<1$ and
+              every trimming radius
+              $0\le\xi\le1/(1000 D_{\rm ref}(K')\sqrt{L+1})$, running
               $c=\lceil\log_D s\rceil$ rounds of the canonical sampled merge
-              tree with sample size
-              $s=\lceil 4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$ and
-              trimming radius $\xi=1/(1000 D_{\rm ref}(K')\sqrt{L+1})$ yields
+              tree, which begins with the full space $\C^q$ of every single
+              site, with sample size
+              $s=\lceil 4096\,r(1+\log r+\log D+\log(1/\beta))\rceil$ yields
               unconditional node dimension at most $D^c s\le M_0=Ds^2$ and a
               Borel viability event $\mathcal{G}$ with
               $\mathbb P(\mathcal{G}^{\mathrm c})\le(L-1)\beta$ and
@@ -628,23 +681,24 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
                         $E_0+\eta_{\rm LD}-\mu+\delta$.
               \end{enumerate}
     \end{enumerate}
-    Using explicit fourth-order soft-truncated matrix product operator
-    families with sharp $e^{\tilde O((\log^3 L/\mu^2)\log q)}$ open bond
-    certificates, this retains the remaining scope restrictions
-    of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}:
-    exact-margin state count $\dim G(\eta_{\rm LD}-\mu)$, full leaves of length
-    at most $4\ell$, one final collective trim per long node, $q\ge 2$, the
-    one-sided lower-estimate convention $e_j-10\le p_j\le e_j$, and no
-    running-time or query-complexity bound.
+    At $\xi=0$ the merges are those of the untrimmed procedure which the source
+    uses for a low-density spectrum~\cite[lines 739--743, 1630 and
+        1873]{Arad2016RigorousRG}. The number of output states is
+    $\dim G(\eta_{\rm LD}-\mu)$, because the printed number
+    $\dim G(\eta_{\rm LD})$ is false;
+    see~\cite{gap:alvv16_low_energy_family_scope}. No running-time or
+    query-complexity bound is asserted here.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:soft_ld_tree_word_family,lem:soft_ld_tree_of_word_families,lem:ld_unif_tree_ref_and_ritz,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
+    \uses{thm:soft_ld_tree_word_family,lem:soft_ld_interval_word_family,lem:soft_ld_tree_of_word_families,lem:ld_unif_tree_ref_and_ritz,lem:low_density_source_buffer,thm:physical_ld_canonical_tree_output}
     For part~1, apply Theorem~\ref{thm:soft_ld_tree_word_family}(2) on every
     long interval $J=[p,r_0)$ ($r_0-p>4\ell$) to obtain the open matrix product
     operator family $W_J$ of size $N_J\le D=D_c^2$ and open bond $(D_0+2)^k$
-    before every admissible bulk estimate $p$, and apply
-    Lemma~\ref{lem:soft_ld_tree_of_word_families} to these families and to the
-    uniform open matrix product reference spaces of
+    before every admissible bulk estimate $p$, take on every shorter interval of
+    two or more sites the matrix units of
+    Lemma~\ref{lem:soft_ld_interval_word_family}, and apply
+    Lemma~\ref{lem:soft_ld_tree_of_word_families} with $w_0=1$ to these families
+    and to the uniform open matrix product reference spaces of
     Lemma~\ref{lem:ld_unif_tree_ref_and_ritz}. For part~2, set
     $K=\max\{K_{\rm tree},K_{\rm ref}\}$ and transfer the root closeness and
     root dimension bound $\dim S_0(\omega)\le M_0$ through monotonicity of the

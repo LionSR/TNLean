@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LDFilterTrimRefinement
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Analysis.Parameter.ViableRefinementParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SoftLDPrintedNodeTree
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 
@@ -112,15 +113,18 @@ theorem valid_oracle_soft_ld_tree_good {L q : ℕ} {K' etaLD w beta : ℝ}
   have hwidth : 1 ≤ width := by dsimp only [width]; omega
   refine ⟨hwidth, ?_⟩
   intro N F target Good
-  obtain ⟨⟨hcount1, hcountPrinted, hleaf, hxi, hxi1⟩, hGoodMeas, hGoodCompl, hfinrank⟩ :=
-    soft_ld_tree_good_of_word_families hLD hq hw hdepth hbeta hbeta1 Φ h0 hUref.1 hUref.2 hwidth
+  have hxi : 0 < xi := (Real.viable_node_trimming_radius_budget (L := L) (cuts := 0)
+    (Nat.zero_le L) hUref.1).1
+  obtain ⟨⟨hcount1, hcountPrinted, hleaf⟩, hGoodMeas, hGoodCompl, hfinrank⟩ :=
+    soft_ld_tree_good_of_word_families hLD hq hw hdepth hbeta hbeta1 Φ h0 hUref.1 hUref.2 hxi.le le_rfl
+      hwidth le_rfl
       (N := N) (oracleFamilyW width o hq Φ h0 w etaLD D Bop)
       (fun J ↦ (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD
         D Bop hw hLD.le J.property.2.2 h1 le_rfl le_rfl).1)
       (fun J ↦ (ho.generateMPOFamily J.val.1 J.val.2 J.property.1 J.property.2.1 hq Φ h0 w etaLD
-        D Bop hw hLD.le J.property.2.2 h1 le_rfl le_rfl).2.2)
-  exact ⟨⟨hell100, hD2, hcount1, hcountPrinted, hleaf, hxi, hxi1⟩, hGoodMeas, hGoodCompl,
-    fun U ↦ hfinrank U 0 L (Nat.zero_le L) le_rfl,
+        D Bop hw hLD.le J.property.2.2 h1 le_rfl le_rfl).2.2.isSoftLDIntervalWordFamily)
+  exact ⟨⟨hell100, hD2, hcount1, hcountPrinted, hleaf, hxi, treeTrimRadius_le_one hUref.1⟩, hGoodMeas,
+    hGoodCompl, fun U ↦ hfinrank U 0 L (Nat.zero_le L) le_rfl,
     fun U hU ↦ (isViable_fullInterval_iff_isCloseTo _ _).mp
       (by simpa only [Nat.sub_zero, target] using hU.1)⟩
 
