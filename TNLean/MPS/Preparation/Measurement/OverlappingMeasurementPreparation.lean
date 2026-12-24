@@ -9,6 +9,7 @@ public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 public import QICLean.Circuit.Model.AsymptoticPreparation
 public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -315,7 +316,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
       exists_isOneRoundConversion_of_isPreparedInDepth
         (isPreparedInDepth_zero_of_le_one (by omega) _)
         (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
   obtain ⟨c, hc⟩ := exists_preparation_of_normal_sectors hN hA hσ htr hfix hmix
     (fun N => mpvState A N ≠ 0) (fun N => mpvState A N) coeff (fun _ h => h)
     (fun N _ _ x => by rw [mpvState_apply, hexpand N]) (Real.log_pos one_lt_two)

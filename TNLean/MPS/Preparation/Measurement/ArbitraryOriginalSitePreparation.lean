@@ -10,6 +10,7 @@ public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
@@ -412,7 +413,7 @@ theorem exists_preparation_of_divisors {d D : ℕ} (A : MPSTensor d D)
   rw [add_mul]
   by_cases hshort : N < 2 * D.factorial
   · have hψ1 := norm_normalizedMPVState h0
-    refine ⟨_, K₀, hψ1, ?_, hK₀ N hN2 hshort _ hψ1, one_sub_norm_inner_self_le hε hψ1⟩
+    refine ⟨_, K₀, hψ1, ?_, hK₀ N hN2 hshort _ hψ1, one_sub_norm_inner_self_le hε.le hψ1⟩
     linarith only [hK0, mul_nonneg hcmax0 (hf0.le.trans hfN)]
   · obtain ⟨g, hgdef⟩ : ∃ g, g = N.gcd D.factorial := ⟨_, rfl⟩
     have hg : 0 < g := hgdef ▸ Nat.gcd_pos_of_pos_left _ (by omega)
@@ -462,7 +463,7 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
       exists_isOneRoundConversion_of_isPreparedInDepth
         (isPreparedInDepth_zero_of_le_one (by omega) _)
         (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
   obtain ⟨c, hc⟩ := exists_preparation_of_divisors A (f := fun x ↦ x)
     (Prep := fun N T ψ ↦ ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
       IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s))
@@ -492,7 +493,7 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
   · refine ⟨0, fun ε hε _ N _ _ h0 ↦ ⟨_, 0, norm_normalizedMPVState h0, by simp,
       (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
         (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
   obtain ⟨c, hc⟩ := exists_preparation_of_divisors A
     (Prep := fun N T ψ ↦ ∃ v : Fin N → Fin d → ℂ,
       IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s))

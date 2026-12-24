@@ -9,6 +9,8 @@ public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 import QICLean.Analysis.Norm.UnitNormalizationDistance
@@ -94,7 +96,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpv_eq_sum
   · exact ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp,
       (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
         (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
   obtain ⟨c, hc⟩ := exists_preparation_of_normal_sectors hN hA hσ htr hfix hmix
     (fun N => mpvState A N ≠ 0) (fun N => mpvState A N) β (fun _ h => h)
     (fun N _ _ x => by rw [mpvState_apply, hφ N]) log_log_two_add_one_pos monotoneOn_log_add_one

@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 
 /-!
@@ -25,6 +27,9 @@ Theorem 1.
 ## Main results
 
 * `MPSPreparation.exists_depth_le_of_block_error` — the depth for a prescribed accuracy.
+* `MPSPreparation.exists_preparation_of_block_error`,
+  `MPSPreparation.exists_preparation_of_block_error_every_length` — the same for unit vectors
+  prepared by a class of circuits, the second including rings of one site.
 * `MPSPreparation.exists_linear_cost_le`, `MPSPreparation.exists_tree_cost_le` — the two rates.
 
 ## References
@@ -33,6 +38,8 @@ Theorem 1.
 -/
 
 @[expose] public section
+
+open scoped InnerProductSpace
 
 namespace MPSPreparation
 
@@ -140,5 +147,77 @@ theorem exists_depth_le_of_block_error {G : ℕ → ℕ → ℝ → Prop} {admis
         exact mul_le_mul_of_nonneg_left hfx (Nat.cast_nonneg _)
       rw [add_mul]
       linarith only [h1, h2]
+
+section Preparation
+
+variable {H : ℕ → Type*} [∀ N, NormedAddCommGroup (H N)] [∀ N, InnerProductSpace ℂ (H N)]
+  {Prep : ∀ N, ℕ → H N → Prop} {admissible : ℕ → Prop} {u : ∀ N, H N}
+
+/-- **Preparation at a prescribed accuracy.** Let `Prep N T ψ` say that `ψ` is prepared in depth
+`T`, and let `u N` be unit vectors. Suppose that, for `N ≥ 2` in a set of admissible lengths,
+
+* for `Lmin ≤ q ≤ N`, some unit vector of error at most `K N^k e^{-r q}` against `u N` is prepared
+  in depth `cost q`;
+* `u N` itself is prepared in depth `cost N` if `N ≥ Lmin`, and in depth `Ks` if `N < Lmin`.
+
+Then, for every accuracy `0 < ε ≤ 1`, a unit vector of error at most `ε` is prepared in depth at
+most `c f(log(N/ε))`.
+
+arXiv:2307.01696, Supplemental Material, proof of Theorem 1. -/
+theorem exists_preparation_of_block_error (hu : ∀ N, admissible N → ‖u N‖ = 1)
+    {K r : ℝ} (hK : 0 < K) (hr : 0 < r) (k Lmin Ks : ℕ) (cost : ℕ → ℕ) (f : ℝ → ℝ)
+    (hf0 : 0 < f (Real.log 2)) (hf : MonotoneOn f (Set.Ici (Real.log 2)))
+    (hcost : ∀ a b : ℝ, 0 < a → 0 ≤ b → ∃ c : ℝ, 0 ≤ c ∧ ∀ x : ℝ, Real.log 2 ≤ x →
+      ∀ q : ℕ, (q : ℝ) ≤ a * x + b → (cost q : ℝ) ≤ c * f x)
+    (hlong : ∀ N q, 2 ≤ N → admissible N → Lmin ≤ q → 0 < q → q ≤ N →
+      ∃ ψ : H N, ‖ψ‖ = 1 ∧ Prep N (cost q) ψ ∧
+        1 - ‖⟪ψ, u N⟫_ℂ‖ ≤ K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
+    (hwhole : ∀ N, 2 ≤ N → admissible N → Lmin ≤ N → Prep N (cost N) (u N))
+    (hshort : ∀ N, 2 ≤ N → admissible N → N < Lmin → Prep N Ks (u N)) :
+    ∃ c : ℝ, 0 ≤ c ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ N : ℕ, 2 ≤ N → admissible N →
+      ∃ (ψ : H N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (N / ε)) ∧
+        Prep N T ψ ∧ 1 - ‖⟪ψ, u N⟫_ℂ‖ ≤ ε := by
+  obtain ⟨c, hc⟩ := exists_depth_le_of_block_error (admissible := admissible)
+    (G := fun N T δ => ∃ ψ : H N, ‖ψ‖ = 1 ∧ Prep N T ψ ∧ 1 - ‖⟪ψ, u N⟫_ℂ‖ ≤ δ)
+    (fun hδ ⟨ψ, h1, h2, h3⟩ => ⟨ψ, h1, h2, h3.trans hδ⟩) hK hr k Lmin Ks cost f hf0 hf hcost hlong
+    (fun N hN hadm hL => ⟨u N, hu N hadm, hwhole N hN hadm hL,
+      one_sub_norm_inner_self_le le_rfl (hu N hadm)⟩)
+    fun N hN hadm hL => ⟨u N, hu N hadm, hshort N hN hadm hL,
+      one_sub_norm_inner_self_le le_rfl (hu N hadm)⟩
+  refine ⟨max c 0, le_max_right _ _, fun ε hε hε1 N hN hadm => ?_⟩
+  obtain ⟨T, hT, ψ, h1, h2, h3⟩ := hc ε hε hε1 N hN hadm
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
+  have hx : Real.log 2 ≤ Real.log (N / ε) :=
+    Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
+  exact ⟨ψ, T, h1, hT.trans (mul_le_mul_of_nonneg_right (le_max_left _ _)
+    (hf0.le.trans (hf Set.self_mem_Ici hx hx))), h2, h3⟩
+
+/-- `exists_preparation_of_block_error` for every length `N ≥ 1`: a single site is prepared in
+depth zero. -/
+theorem exists_preparation_of_block_error_every_length (hu : ∀ N, admissible N → ‖u N‖ = 1)
+    {K r : ℝ} (hK : 0 < K) (hr : 0 < r) (k Lmin Ks : ℕ) (cost : ℕ → ℕ) (f : ℝ → ℝ)
+    (hf0 : 0 < f (Real.log 2)) (hf : MonotoneOn f (Set.Ici (Real.log 2)))
+    (hf1 : ∀ x, 0 ≤ x → 0 ≤ f x)
+    (hcost : ∀ a b : ℝ, 0 < a → 0 ≤ b → ∃ c : ℝ, 0 ≤ c ∧ ∀ x : ℝ, Real.log 2 ≤ x →
+      ∀ q : ℕ, (q : ℝ) ≤ a * x + b → (cost q : ℝ) ≤ c * f x)
+    (hone : admissible 1 → Prep 1 0 (u 1))
+    (hlong : ∀ N q, 2 ≤ N → admissible N → Lmin ≤ q → 0 < q → q ≤ N →
+      ∃ ψ : H N, ‖ψ‖ = 1 ∧ Prep N (cost q) ψ ∧
+        1 - ‖⟪ψ, u N⟫_ℂ‖ ≤ K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
+    (hwhole : ∀ N, 2 ≤ N → admissible N → Lmin ≤ N → Prep N (cost N) (u N))
+    (hshort : ∀ N, 2 ≤ N → admissible N → N < Lmin → Prep N Ks (u N)) :
+    ∃ c : ℝ, 0 ≤ c ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ N : ℕ, 0 < N → admissible N →
+      ∃ (ψ : H N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (N / ε)) ∧
+        Prep N T ψ ∧ 1 - ‖⟪ψ, u N⟫_ℂ‖ ≤ ε := by
+  obtain ⟨c, hc0, hc⟩ := exists_preparation_of_block_error (Prep := Prep) hu hK hr k Lmin Ks cost
+    f hf0 hf hcost hlong hwhole hshort
+  refine ⟨c, hc0, fun ε hε hε1 N hN hadm => ?_⟩
+  obtain rfl | hN2 := (Nat.succ_le_of_lt hN).eq_or_lt
+  · refine ⟨u 1, 0, hu 1 hadm, ?_, hone hadm, one_sub_norm_inner_self_le hε.le (hu 1 hadm)⟩
+    rw [Nat.cast_zero, Nat.succ_eq_add_one, zero_add, Nat.cast_one]
+    exact mul_nonneg hc0 (hf1 _ (Real.log_nonneg ((one_le_div hε).2 hε1)))
+  · exact hc ε hε hε1 N hN2 hadm
+
+end Preparation
 
 end MPSPreparation
