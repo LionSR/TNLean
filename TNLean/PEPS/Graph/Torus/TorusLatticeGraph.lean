@@ -313,6 +313,11 @@ theorem torusEdge_not_horizontal_and_vertical {width height : ℕ} [NeZero width
       (add_left_cancel (a := e.val.2.1) (b := (1 : ZMod width)) (c := 0)
         (by rw [add_zero, hStep, hxEq]))
 
+/-- Natural numbers below the modulus agree modulo \(n\) exactly when they are equal. -/
+theorem small_natCast_eq_iff {n a b : ℕ} (ha : a < n) (hb : b < n) :
+    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
+  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb]
+
 section RightAndUpEdges
 
 variable {width height : ℕ} [NeZero width] [NeZero height]

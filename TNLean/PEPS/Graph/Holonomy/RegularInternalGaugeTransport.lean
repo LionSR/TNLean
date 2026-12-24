@@ -58,14 +58,6 @@ theorem regularDirectedTransport_injective_on_edge {x y : V} (hadj : Γ.Adj x y)
   · simpa only [regularDirectedTransport, ite_eq_left hxy] using he
   · simpa only [regularDirectedTransport, ite_eq_right hxy, inv_inj] using he
 
-/-- Directed transport depends only on the endpoints, not on the proof of adjacency. -/
-theorem regularDirectedTransport_eq_of_endpoints {a b c d : V}
-    (u : Edge Γ → G) (h : Γ.Adj a b) (h' : Γ.Adj c d)
-    (ha : a = c) (hb : b = d) :
-    regularDirectedTransport u h = regularDirectedTransport u h' := by
-  subst c d
-  rfl
-
 omit [Group G] in
 /-- Equality of internal ordered coefficients preserves a common ambient extension. -/
 theorem regularRegionBondExtension_congr_of_internal (R : Finset V)

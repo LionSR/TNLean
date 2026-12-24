@@ -81,6 +81,14 @@ theorem regularDirectedTransport_symm (u : Edge Γ → G) {v w : V}
   · rw [regularDirectedTransport_of_gt u h hwv,
       regularDirectedTransport_of_lt u h.symm hwv, inv_inv]
 
+/-- Directed transport depends only on the endpoints, not on the proof of adjacency. -/
+theorem regularDirectedTransport_eq_of_endpoints {a b c d : V}
+    (u : Edge Γ → G) (h : Γ.Adj a b) (h' : Γ.Adj c d)
+    (ha : a = c) (hb : b = d) :
+    regularDirectedTransport u h = regularDirectedTransport u h' := by
+  subst c d
+  rfl
+
 /-- A gauge changes a single-step operator only at its two endpoints.
 Source: SCP10, seam deformation, lines 1622–1647. -/
 theorem regularDirectedTransport_gauge (u : Edge Γ → G) (k : V → G)

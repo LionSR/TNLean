@@ -88,12 +88,8 @@ theorem parentInteraction_pvbs_complex_two_apply (q : ℂ) (v : NSiteSpace (Fin 
     · rw [Submodule.mem_orthogonal]; intro u hu
       obtain ⟨a, b, hab⟩ := (mem_groundSpace_pvbsTensor_iff q 2 (e u)).mp
         ((mem_map_groundSpace_iff _ _ u).mp hu)
-      have hsum (f : Cfg 2 2 → ℂ) : ∑ τ, f τ = ∑ a, ∑ b, f ![a, b] :=
-        (Fintype.sum_equiv (piFinTwoEquiv fun _ => Fin 2) _ _ fun τ => by
-          simpa only [piFinTwoEquiv_apply] using congrArg f (Matrix.eq_vecCons_fin_two τ)).trans
-          (Fintype.sum_prod_type' _)
       rw [← e.symm_apply_apply u, inner_withLpLinearEquiv_symm, hab]
-      simp only [hsum, Fin.sum_univ_two]
+      simp only [sum_cfg_two, Fin.sum_univ_two]
       simp [w, pvbsVacuum, pvbsEdge, Pi.single_apply, funext_iff, Fin.forall_fin_succ,
         Fin.tail, map_mul]; ring
     · rw [mem_map_groundSpace_iff]; apply (mem_groundSpace_pvbs_two_iff q (v - w)).mpr

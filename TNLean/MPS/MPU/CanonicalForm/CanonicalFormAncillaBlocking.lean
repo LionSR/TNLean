@@ -132,16 +132,39 @@ theorem isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening [Nonempty α]
   rw [hsqrt] at h
   exact ⟨h⟩
 
+private theorem isMPUCanonicalForm_of_bond_zero {γ : Type*} [Fintype γ]
+    (A : MPTensor γ (Fin 0)) : MPTensor.IsMPUCanonicalForm A :=
+  ⟨{ r := 0, dim := Fin.elim0, dim_pos := fun k ↦ Fin.elim0 k, weights := Fin.elim0,
+     weights_ne_zero := fun k ↦ Fin.elim0 k, blocks := fun k ↦ Fin.elim0 k,
+     ambient_coisometry := 0, coisometric := by ext i; exact Fin.elim0 i,
+     reconstruct := fun _ ↦ by ext i; exact Fin.elim0 i,
+     blocks_canonical := fun k ↦ Fin.elim0 k, total_dim_eq := by simp }⟩
+
+open scoped Matrix.Norms.Operator in
+private theorem nonempty_of_isMPUCanonicalForm {γ : Type*} [Fintype γ] {E : ℕ} [NeZero E]
+    {A : MPTensor γ (Fin E)} (hA : MPTensor.IsMPUCanonicalForm A) : Nonempty γ := by
+  obtain ⟨data⟩ := hA; by_contra hempty; have : IsEmpty γ := not_nonempty_iff.mp hempty
+  have hr : 0 < data.r := by
+    by_contra h0; exact NeZero.ne E (data.total_dim_eq.symm.trans (Finset.sum_eq_zero fun k _ ↦
+      absurd (Nat.pos_of_ne_zero (Nat.ne_zero_of_lt k.isLt)) h0))
+  have hrad := (data.blocks_canonical ⟨0, hr⟩).spectral_radius_one
+  rw [show Kraus.mapLM (data.blocks ⟨0, hr⟩) = 0 from by ext X a b; simp,
+    map_zero, spectralRadius_zero] at hrad; exact zero_ne_one hrad
+
 /-- **Canonical form survives attaching an identity ancilla.** If an MPU tensor
 \(\mathcal U\) is in canonical form, then so is \(\mathcal U^{(p)}\) for every
 \(p>0\).
 
 Source: arXiv:1703.09188, Definition `def:equivalent-tensors`, lines 706--724,
 with Proposition `prop:normal-tensor`, lines 344--354. -/
-theorem IsMPU.isMPUCanonicalForm_tensorPhysicalId [NeZero d] [NeZero D]
+theorem IsMPU.isMPUCanonicalForm_tensorPhysicalId
     {U : MPOTensor d D} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U) {p : ℕ} (hp : 0 < p) :
     MPTensor.IsMPUCanonicalForm (MPOTensor.tensorPhysicalId U p) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD; · exact isMPUCanonicalForm_of_bond_zero _
+  have : NeZero D := ⟨hD.ne'⟩
+  have : NeZero d := ⟨(Fin.pos_iff_nonempty.mpr
+    ⟨(Classical.choice (nonempty_of_isMPUCanonicalForm hcf)).1⟩).ne'⟩
   have : NeZero p := ⟨hp.ne'⟩
   apply isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening
   rw [normalizedFlattening_tensorPhysicalId U p]
@@ -153,10 +176,13 @@ canonical form, then so is \(\mathcal U_k\) for every \(k>0\).
 
 Source: arXiv:1703.09188, blocking, lines 297--305, with Proposition
 `prop:normal-tensor`, lines 344--354. -/
-theorem IsMPU.isMPUCanonicalForm_blockOp [DecidableEq α] [Nonempty α] [NeZero D]
+theorem IsMPU.isMPUCanonicalForm_blockOp [DecidableEq α]
     {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U) {k : ℕ} (hk : 0 < k) :
     MPTensor.IsMPUCanonicalForm (U.blockOp k) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD; · exact isMPUCanonicalForm_of_bond_zero _
+  have : NeZero D := ⟨hD.ne'⟩
+  have : Nonempty α := ⟨(Classical.choice (nonempty_of_isMPUCanonicalForm hcf)).1⟩
   apply isMPUCanonicalForm_of_isNormalTensor_normalizedFlattening
   rw [normalizedFlattening_blockOp, MPTensor.blockOp_eq_reindexPhysical_block]
   exact ((hU.isNormalTensor_normalizedFlattening_of_mpuCanonicalForm hcf).block k
@@ -169,7 +195,7 @@ MPU tensor \(\mathcal U\) is in canonical form, then so is
 Source: arXiv:1703.09188, Definitions `def:strictly-equivalent-tensors` and
 `def:equivalent-tensors`, lines 706--724, with Proposition
 `prop:normal-tensor`, lines 344--354. -/
-theorem IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId [NeZero d] [NeZero D]
+theorem IsMPU.isMPUCanonicalForm_blockOp_tensorPhysicalId
     {U : MPOTensor d D} (hU : IsMPU U)
     (hcf : MPTensor.IsMPUCanonicalForm U)
     {p k : ℕ} (hp : 0 < p) (hk : 0 < k) :

@@ -146,13 +146,8 @@ private theorem isStarProjection_prefixBasisProjection
 theorem cutMatrix_localLift (k : ℕ) (K : LeftBlockMatrix L q k)
     (ψ : EuclideanSpace ℂ (Fin L → Fin q)) :
     cutMatrix (interval L 0 k) (toEuclideanLin (ManyBody.place (interval L 0 k) K) ψ) =
-      K * cutMatrix (interval L 0 k) ψ := by
-  ext a b
-  rw [Matrix.mul_apply, ManyBody.cutMatrix_apply]
-  simp only [toLpLin_apply, PiLp.toLp_apply, mulVec, dotProduct, ManyBody.place, ManyBody.place,
-    reindex_apply, submatrix_apply, Equiv.symm_symm, ManyBody.cutMatrix_apply]
-  rw [← Equiv.sum_comp (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 k)).symm]
-  simp [Fintype.sum_prod_type, Matrix.one_apply]
+      K * cutMatrix (interval L 0 k) ψ :=
+  ManyBody.cutMatrix_place_mulVec K ψ
 
 /-- The cut rank of a lifted operator applied to a vector is at most the rank of the
 operator. -/
