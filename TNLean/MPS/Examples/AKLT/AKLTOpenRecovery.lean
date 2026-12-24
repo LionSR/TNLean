@@ -413,10 +413,6 @@ private lemma akltBellProj_eq_complexOfInt :
     smul_eq_mul]
   split_ifs <;> simp
 
-private lemma conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
-    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
-  ext i j; simp
-
 private lemma akltBellProj_props :
     akltBellProj.IsHermitian ∧ akltBellProj * akltBellProj = akltBellProj := by
   rw [akltBellProj_eq_complexOfInt]

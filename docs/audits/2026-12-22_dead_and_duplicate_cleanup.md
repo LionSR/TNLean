@@ -361,6 +361,19 @@ blueprint contains.
 - Net change in Lean sources: 695 files, +7,979/−49,448 lines, a reduction of 41,469, and 80 fewer
   modules.
 
+## Eighth pass
+
+After the merge of main at `cac6d455`.
+
+- **Left unused by main.** Three powers of a cube root of unity, a fact about `-1` in `ZMod`, and
+  the long-middle degenerate-ground family, which its accuracy-parameterized version replaced.
+- **Copies of QICLean statements.** The Chebyshev filter between nested spectral spaces had a
+  second, identical statement here; the blueprint cites the QICLean theorem. Private copies of the
+  scalar spectral-window budget, the trace of a reindexed matrix and Kronecker amplification of a
+  product now use the QICLean lemmas.
+- **Shared within the library.** The adjoint of the complex image of an integer matrix is one
+  lemma beside the image, in place of private copies in the AKLT and cluster examples.
+
 ## Kept although unused
 
 - Counterexamples and the named endpoints of a development, among them

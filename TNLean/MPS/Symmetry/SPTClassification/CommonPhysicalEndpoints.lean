@@ -235,7 +235,8 @@ theorem commonPhysicalEmbeddingRight_intertwiner
     convert congrArg
       (fun M : Matrix (Fin ((D₀ + D₁) * (D₀ + D₁))) (Fin (D₁ * D₁)) ℂ =>
         physicalSumInclusion ((D₀ + D₁) * (D₀ + D₁)) d₀ * M)
-      (sptPhysicalEmbedding_right_intertwiner ρ₀ ρ₁ g) using 1 <;> rfl
+      (sptPhysicalEmbedding_right_intertwiner ρ₀ ρ₁ g) using 1
+    rfl
   exact polarFrameEmbedding_intertwiner hA _ (U₁ g)
     (Matrix.unitaryDirectSum (V g) (U₀ g)) K hCov hW
 
