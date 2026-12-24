@@ -751,29 +751,6 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
         hbound_c _ (Or.inr le_rfl),
         (hKs N hN2_nat (by omega) _ hunit).exists_isMeasurementConversion hne_fun, hself⟩
 
-/-- The fixed-label specialization of the double-logarithmic uniform-rate theorem. -/
-theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate
-    (d D b : ℕ) (hd : 2 ≤ d) (hD : 0 < D) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
-    (K r : ℝ) (k : ℕ) (hK : 0 < K) (hr : 0 < r)
-    (hrate : ∀ (N : ℕ) [NeZero N] (q : ℕ), 0 < q → q ≤ N →
-      ∃ (M : ℕ) (_ : 0 < M) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N),
-        (∀ j, q ≤ ℓ j) ∧ (∀ j, ℓ j ≤ 2 * q) ∧
-        IsCoherentPairApproximable b (A N) hN
-          (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))) :
-    ∃ c : ℝ, 0 ≤ c ∧ ∀ (N : ℕ) [NeZero N] (ε : ℝ), 0 < ε → ε ≤ 1 →
-      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
-        (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) ∧
-        (∃ v : Fin N → Fin d → ℂ,
-          IsMeasurementConversion (Geometry.ring N) T
-            (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s)) ∧
-        1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ •
-          chainState (A N)⟫_ℂ‖ ≤ ε := by
-  apply exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels
-    d D hd hD A K r k hK hr
-  intro N _ q hq hqN
-  obtain ⟨M, hM, ℓ, hN, hlo, hhi, happ⟩ := hrate N q hq hqN
-  exact ⟨M, hM, ℓ, hN, hlo, hhi, b, happ⟩
-
 end LogLogDepth
 
 end MPSPreparation

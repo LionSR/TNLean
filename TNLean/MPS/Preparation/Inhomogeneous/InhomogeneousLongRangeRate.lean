@@ -329,27 +329,4 @@ theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_label
     · rw [inner_self_eq_norm_sq_to_K, hunit]
       simpa using hε.le
 
-/-- The fixed-label specialization of the uniform rate theorem. -/
-theorem exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate
-    (d D b : ℕ) (hd : 2 ≤ d) (hD : 0 < D) (A : ∀ N, MPSChainTensor (Fin d) (Fin D) N)
-    (K r : ℝ) (k : ℕ) (hK : 0 < K) (hr : 0 < r)
-    (hrate : ∀ (N : ℕ) [NeZero N] (q : ℕ), 0 < q → q ≤ N →
-      ∃ (M : ℕ) (_ : 0 < M) (ℓ : Fin M → ℕ) (hN : ∑ j, ℓ j = N),
-        (∀ j, q ≤ ℓ j) ∧ (∀ j, ℓ j ≤ 2 * q) ∧
-        IsCoherentPairApproximable b (A N) hN
-          (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (N : ℕ) [NeZero N] (ε : ℝ), 0 < ε → ε ≤ 1 →
-      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
-        (T : ℝ) ≤ C * (1 + Real.log (N / ε)) ∧
-        (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
-          IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
-            (fun s => ψ s)) ∧
-        1 - ‖⟪ψ, (‖chainState (A N)‖ : ℂ)⁻¹ •
-          chainState (A N)⟫_ℂ‖ ≤ ε := by
-  apply exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate_varying_labels
-    d D hd hD A K r k hK hr
-  intro N _ q hq hqN
-  obtain ⟨M, hM, ℓ, hN, hlo, hhi, happ⟩ := hrate N q hq hqN
-  exact ⟨M, hM, ℓ, hN, hlo, hhi, b, happ⟩
-
 end MPSPreparation

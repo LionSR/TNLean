@@ -113,27 +113,6 @@ with no assumed rate. The scale of the source, $q\propto\log(N/\varepsilon)$,
 eventually exceeds every $L_0$. To reach an accuracy
 $\varepsilon$ chosen independently of $N$, a rate is needed.
 
-\begin{lemma}[Uniform exponential coherent-pair rate gives a logarithmic scale]
-    \label{lem:ldp_coherent_pair_uniform_rate}
-    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_of_uniform_rate}
-    \leanok
-    \uses{lem:ldp_coherent_pair_varying_labels,thm:ldp_inhomogeneous_exact}
-    Fix $d\ge2$, $D\ge1$, $b$, $K,r>0$ and an integer $k\ge0$. Let $A_N$
-    be a family of inhomogeneous chains with bond dimension $D$. Suppose
-    that for every $N\ge1$ and $1\le q\le N$ there is a partition into blocks
-    with $q\le\ell_j\le2q$ on which the chain has a coherent pair
-    approximation with $b$ labels and error at most $KN^k e^{-rq}$.
-    There is $C\ge0$, independent of $N$ and $\varepsilon$, such that for
-    every $N\ge1$ and $0<\varepsilon\le1$ a unit state of error at most
-    $\varepsilon$ is prepared by one measurement round followed by a local
-    unitary circuit of total depth at most $C(1+\log(N/\varepsilon))$.
-\end{lemma}
-\begin{proof}\leanok
-    Apply Lemma~\ref{lem:ldp_coherent_pair_varying_labels} with the same
-    label count $b$ on every partition (relying on
-    Lemma~\ref{thm:ldp_inhomogeneous_exact} in the short-chain branch $q>N$).
-\end{proof}
-
 As proved by Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}, qualitative
 convergence $\delta_N\to0$ of block-approximation errors does not by itself
 imply a uniform logarithmic depth bound $O(\log(N/\varepsilon))$; see
