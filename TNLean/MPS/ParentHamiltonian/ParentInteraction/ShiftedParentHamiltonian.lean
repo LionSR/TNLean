@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import Mathlib.Analysis.InnerProductSpace.Positive
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
@@ -28,13 +30,20 @@ eigenspace of \(H\) for \(-c\) is the kernel of the parent Hamiltonian.
 * `MPSTensor.parentInteraction_eq_of_symm_idem_ker` : an \(\ell^2\)-symmetric
   idempotent endomorphism of the \(L\)-site coefficient space with kernel
   `groundSpace A L` equals `parentInteraction A L`
+* `MPSTensor.parentInteraction_eq_of_isHermitian_involution` : the parent
+  interaction is \(\tfrac12(1-K)\) when the ground space is the fixed space of the
+  Hermitian involution \(K\)
+* `MPSTensor.hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian` : the
+  identity \(H+N=s\,H_{\mathrm{parent}}\) from the corresponding identity of local terms
+* `MPSTensor.groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian` : the ground space of
+  such an \(H\) is that of the parent Hamiltonian
 * `MPSTensor.hasEigenvalue_of_eigenspace_finrank_ne_zero` : a scalar whose
   eigenspace has nonzero finite dimension is an eigenvalue
 -/
 
 @[expose] public section
 
-open scoped ComplexConjugate ComplexOrder
+open scoped Matrix ComplexConjugate ComplexOrder
 
 namespace MPSTensor
 
@@ -78,6 +87,57 @@ theorem parentInteraction_eq_of_symm_idem_ker {A : MPTensor α (Fin D)} {L : ℕ
   change Q v = e (Gᗮ.starProjection (e.symm v))
   rw [Submodule.eq_starProjection_of_mem_orthogonal (hperp v)
     (Submodule.le_orthogonal_orthogonal G (hin v)), e.apply_symm_apply]
+
+/-- If \(K\) is a Hermitian involution whose fixed vectors form the local ground space,
+then the canonical parent interaction is \(\tfrac12(1-K)\). -/
+theorem parentInteraction_eq_of_isHermitian_involution {A : MPTensor α (Fin D)} {L : ℕ}
+    {K : NSiteSpace α L →ₗ[ℂ] NSiteSpace α L}
+    (hK : (LinearMap.toMatrix' K).IsHermitian) (hsq : K ∘ₗ K = LinearMap.id)
+    (hgs : groundSpace A L = Module.End.eigenspace K 1) :
+    parentInteraction A L = (1 / 2 : ℂ) • (LinearMap.id - K) := by
+  have hQ : (LinearMap.toMatrix' ((1 / 2 : ℂ) • (LinearMap.id - K))).IsHermitian := by
+    rw [map_smul, map_sub, LinearMap.toMatrix'_id]
+    exact (Matrix.isHermitian_one.sub hK).smul (by simp [IsSelfAdjoint])
+  refine (parentInteraction_eq_of_symm_idem_ker (fun f g => ?_) (fun v => ?_)
+    fun v => ?_).symm
+  · have h : star f ⬝ᵥ (LinearMap.toMatrix' ((1 / 2 : ℂ) • (LinearMap.id - K)) *ᵥ g) =
+        star (LinearMap.toMatrix' ((1 / 2 : ℂ) • (LinearMap.id - K)) *ᵥ f) ⬝ᵥ g := by
+      rw [Matrix.star_mulVec, hQ.eq, Matrix.dotProduct_mulVec]
+    rwa [LinearMap.toMatrix'_mulVec, LinearMap.toMatrix'_mulVec] at h
+  · have hv : K (K v) = v := LinearMap.congr_fun hsq v
+    simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.id_apply, map_smul,
+      map_sub, hv]
+    module
+  · rw [hgs, Module.End.mem_eigenspace_iff, one_smul]
+    simp [sub_eq_zero, eq_comm (a := K v)]
+
+/-- If a local term satisfies \(h+1=s\,h_{\mathrm{parent}}\), then on a ring of
+\(N\ge L\) sites the translation-invariant Hamiltonians satisfy
+\(H+N=s\,H_{\mathrm{parent}}\). -/
+theorem hamiltonian_translationInvariant_add_eq_smul_parentHamiltonian
+    {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N] (hLN : L ≤ N)
+    {h : Matrix (Fin L → α) (Fin L → α) ℂ} {s : ℂ}
+    (hloc : h + 1 = s • LinearMap.toMatrix' (parentInteraction A L)) :
+    (ManyBody.Interaction.translationInvariant N h).hamiltonian + (N : ℂ) • 1 =
+      s • (parentRingInteraction A L N).hamiltonian := by
+  have hsum : (ManyBody.Interaction.translationInvariant N (h + 1)).hamiltonian =
+      (ManyBody.Interaction.translationInvariant N h).hamiltonian + (N : ℂ) • 1 := by
+    simp only [ManyBody.Interaction.hamiltonian,
+      ManyBody.Interaction.translationInvariant_term_add,
+      ManyBody.Interaction.translationInvariant_term_one hLN, Finset.sum_add_distrib,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, Nat.cast_smul_eq_nsmul]
+  rw [← hsum, hloc, ManyBody.Interaction.hamiltonian_translationInvariant_smul]
+
+/-- If \(H+c=s\,H_{\mathrm{parent}}\) with \(s\ne0\), then the ground space of \(H\) at
+energy \(-c\) is the zero-energy ground space of the parent Hamiltonian. -/
+theorem groundSpace_neg_eq_of_add_eq_smul_parentHamiltonian
+    {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N] {H : Matrix (Fin N → α) (Fin N → α) ℂ}
+    {c s : ℝ} (hs : s ≠ 0)
+    (h : H + (c : ℂ) • 1 = (s : ℂ) • (parentRingInteraction A L N).hamiltonian) :
+    ManyBody.groundSpace H (-c) =
+      ManyBody.groundSpace (parentRingInteraction A L N).hamiltonian 0 := by
+  rw [← ManyBody.groundSpace_sub_smul_one_self, Complex.ofReal_neg, neg_smul, sub_neg_eq_add, h]
+  simpa using ManyBody.groundSpace_smul hs (parentRingInteraction A L N).hamiltonian 0
 
 variable {A : MPTensor α (Fin D)} {L N : ℕ} [NeZero N]
   {H : NSiteSpace α N →ₗ[ℂ] NSiteSpace α N} {c s : ℂ}

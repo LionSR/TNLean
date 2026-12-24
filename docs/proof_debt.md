@@ -44,13 +44,13 @@ it; [`tactic_development.md`](tactic_development.md) says what to do with repeat
   was rejected in #4627 and retired from the open candidate list). Fix
   remaining plumbing as transport lemma packs, simp sets, and tactic
   promotion — not a Fin-generalization rewrite.
-- **D12 (scope-restriction accumulation)** — Live scan (2026-12-07, after
-  consolidating 135 redundant markers across 67 files in `MPS/AreaLaw/`
-  (outside `QueryProgram/`), `MPS/CanonicalForm/`, `MPS/Examples/`, `MPS/MPU/`,
-  `MPS/ParentHamiltonian/`, `MPS/Preparation/`, and `MPS/MPDO/`): 981
-  `**Scope restriction**` markers across 840 files and 627 `**Local fix**`
-  markers across 510 files (1,608 total across 1,185 files; top areas:
-  `MPS/AreaLaw` 377, `MPS/MPDO` 139, `MPS/Examples` 124, `PEPS/Injectivity`
-  115, `MPS/Symmetry` 110, `MPS/ParentHamiltonian` 108). Consolidate redundant
-  per-declaration markers to module/definition level and eliminate remaining
-  per-cluster mathematical scope restrictions.
+- **D12 (scope-restriction accumulation)** — Count of 2026-12-24: 708
+  `**Scope restriction**` markers in 639 files and 506 `**Local fix**`
+  markers in 436 files, 951 files in all; the largest areas are
+  `MPS/AreaLaw` 257, `MPS/Examples` 109, `MPS/Symmetry` 95, `PEPS/Injectivity` 94, `MPS/MPU` 90, `MPS/MPDO` 89. Consolidate redundant
+  per-declaration markers to one per module or definition, and remove the
+  mathematical restrictions that remain.
+- **Kept although unused** — counterexamples and the named endpoints of a
+  development are not dead weight: among them `WeightedCounterexamples.lean`,
+  the generalized valence-bond-state results, `actualFillScanRound_*` and
+  `thm_4_1_p_refinement_forward_witness`.

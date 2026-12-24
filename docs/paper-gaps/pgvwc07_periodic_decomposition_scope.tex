@@ -50,22 +50,19 @@ into the periodic trace separates $\psi$ into the claimed $p$-periodic
 summands
 \cite[lines~860--880]{PerezGarcia2007MPSReps}.
 
-\section{Formal boundary}
+\section{Formal statement}
 
-The source-facing theorem
-\leanid{MPSTensor.pgvwc07_unital_stateVector_decomposition} now starts from
-exactly the one-block canonical conditions: unitality, a positive-definite
-adjoint fixed matrix, scalar fixed matrices, and the peripheral eigenvalue
-count. It constructs cyclic orthogonal projectors for the original tensor and
-proves both branches at all positive lengths. Diagonality of the adjoint fixed
-matrix is not needed; the printed diagonal case is included.
+The theorem \leanid{MPSTensor.pgvwc07_unital_stateVector_decomposition} assumes the
+one-block canonical conditions: unitality, a positive-definite adjoint fixed matrix,
+scalar fixed matrices, and the number of peripheral eigenvalues. It constructs cyclic
+orthogonal projectors for the given tensor and proves both conclusions at all positive
+lengths, as in the source. Diagonality of the adjoint fixed matrix is not needed.
 
-The normalized companion declarations
+For tensors in the trace-preserving normalization \leanid{MPSTensor.IsPeriodic} the
+corresponding theorems are
 \leanid{MPSTensor.pgvwc07_periodic_stateVector_boundary_decomposition_of_dvd},
 \leanid{MPSTensor.pgvwc07_periodic_stateVector_decomposition_of_dvd}, and
-\leanid{MPSTensor.pgvwc07_stateVector_eq_zero_of_not_dvd}
-remain available for tensors already in the trace-preserving
-\leanid{MPSTensor.IsPeriodic} convention.
+\leanid{MPSTensor.pgvwc07_stateVector_eq_zero_of_not_dvd}.
 
 Let $A=(A^i)_{i=0}^{d-1}$ be the formal MPS matrix family, and let
 $(Q_u)_{u\in\mathbb Z/p\mathbb Z}$ be its cyclic projections. For a physical
@@ -115,9 +112,8 @@ is
 
 This boundary-aware coefficient differs from the coefficient of an ordinary
 empty component chain. An empty chain evaluates to $\Id$ for every $u$ and
-therefore forgets the boundary projector $Q_u$. The boundary-aware theorem
-closes the length-zero part of issue~\#6233 while leaving the positive-length
-explicit component-chain statement unchanged.
+therefore forgets the boundary projector $Q_u$. The component-chain statement is
+accordingly made for positive lengths only.
 
 \section{Derivation from the canonical hypotheses}
 
@@ -134,22 +130,13 @@ The formal declarations are
 \leanid{MPSTensor.exists_peripheral_generator_of_unital_canonical}, and
 \leanid{MPSTensor.peripheral_genEigenspace_finrank_eq_one_of_unital_canonical}.
 The resulting cyclic projections act on the original virtual space and obey
-$Q_uA^i=A^iQ_{u+1}$. The existing corner-product calculation gives the state
+$Q_uA^i=A^iQ_{u+1}$. The corner-product calculation gives the state
 sum and the vanishing of every component when $p\nmid N$.
 
 The proof stays in the source's unital orientation. Unitality alone does not
 imply the trace-preserving hypothesis in \leanid{MPSTensor.IsPeriodic}; no
-such equivalence is asserted for the same tensor. Nor is the state silently
-conjugated or reversed by an adjoint-family substitution.
-
-\section{Verdict}
-
-\textbf{Verdict: resolved.} The source-facing periodic decomposition and
-vanishing dichotomy follow from the printed one-block canonical hypotheses.
-The former normalized-orientation restriction of issue~\#6232 is removed.
-The length-zero boundary identity remains the explicit convention already
-settled under issue~\#6233; the physical component-chain theorem is stated
-for positive lengths, as in the source.
+such equivalence is asserted for the same tensor. The state is not
+replaced by that of the adjoint matrices.
 
 \bibliographystyle{alpha}
 \bibliography{references}

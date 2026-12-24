@@ -18,10 +18,9 @@
 
 Let $\mathcal U^i_{j,\alpha,\beta}$ be a matrix product operator tensor, with
 upper and lower physical indices $i,j$ and left and right auxiliary indices
-$\alpha,\beta$. Section~III of Ref.~\cite{Cirac2017MPU} introduces two matrix
-flattenings. The diagonal cut in the first diagram separates the upper and
-right legs from the left and lower legs. The second cut separates the left and
-upper legs from the lower and right legs. Hence
+$\alpha,\beta$. In the diagrams of Section~III of Ref.~\cite{Cirac2017MPU} the
+first cut separates the upper and right legs from the left and lower legs, and
+the second separates the left and upper legs from the lower and right legs:
 \begin{align}
     (M_1)_{(i,\beta),(\alpha,j)}
      & =\mathcal U^i_{j,\alpha,\beta},
@@ -30,22 +29,17 @@ upper legs from the lower and right legs. Hence
      & =\mathcal U^i_{j,\alpha,\beta}.
     \label{eq:mpu_source_cut_orientation_second_cut}
 \end{align}
-The same leg assignment is explicit in equation \texttt{eq:3-leg} of
-Ref.~\cite{FrancoRubio2025MPUGauging}. In particular, $X_1$ carries $(i,\beta)$
-and $Y_1$ carries $(\alpha,j)$ in the factorization $M_1=X_1Y_1$.
+The same assignment is explicit in equation \texttt{eq:3-leg} of
+Ref.~\cite{FrancoRubio2025MPUGauging}. Thus in $M_1=X_1Y_1$ the factor $X_1$
+carries $(i,\beta)$ and $Y_1$ carries $(\alpha,j)$. Transposing $M_1$ keeps its
+rank but interchanges these legs, and changes every contraction in which they
+are open. The formal cuts are \leanid{MPOTensor.sourceCutM₁} and
+\leanid{MPOTensor.sourceCutM₂}.
 
-An earlier formal reading used the transpose of
-Eq.~\ref{eq:mpu_source_cut_orientation_first_cut}, with row $(\alpha,j)$ and
-column $(i,\beta)$. That reading preserved the rank of $M_1$, but it changed
-the types of $X_1$ and $Y_1$ and therefore changed every source contraction in
-which their open legs mattered. The corrected source cuts are
-\leanid{MPOTensor.sourceCutM₁} and \leanid{MPOTensor.sourceCutM₂}.
+\section{Weight, adjunction and gates}
 
-\section{Weight and adjunction}
-
-The row space of $M_1$ is ordered as the upper physical factor followed by the
-right auxiliary factor. The weighted normalization in
-Ref.~\cite{Cirac2017MPU} is therefore represented without an additional swap:
+The row index of $M_1$ is physical followed by auxiliary, so the weighted
+normalization of Ref.~\cite{Cirac2017MPU} needs no swap:
 \begin{align}
     W_\rho
      & =\operatorname{Id}_d\otimes\rho,
@@ -54,26 +48,18 @@ Ref.~\cite{Cirac2017MPU} is therefore represented without an additional swap:
      & =\operatorname{Id}_r.
     \label{eq:mpu_source_cut_orientation_weighted_isometry}
 \end{align}
-These are \leanid{MPOTensor.sourceWeight} and
-\leanid{MPOTensor.sourceX₁_weighted_isometry}. Physical adjunction exchanges
-the two cuts by conjugate transpose,
+Physical adjunction exchanges the cuts:
 \begin{align}
     M_1(\mathcal U^\sharp)
      & =M_2(\mathcal U)^\dagger,
-    \label{eq:mpu_source_cut_orientation_adjoint_one} \\
+    &
     M_2(\mathcal U^\sharp)
      & =M_1(\mathcal U)^\dagger.
-    \label{eq:mpu_source_cut_orientation_adjoint_two}
+    \label{eq:mpu_source_cut_orientation_adjoint}
 \end{align}
-The corresponding formal declarations are
-\leanid{MPOTensor.sourceCutM₁_physicalAdjointTensor} and
-\leanid{MPOTensor.sourceCutM₂_physicalAdjointTensor}.
-
-\section{Source gates}
-
-With $M_1=X_1Y_1$ and $M_2=X_2Y_2$, the gates in equations
-\texttt{uuvv} of Ref.~\cite{Cirac2017MPU} and \texttt{eq:uv} of
-Ref.~\cite{FrancoRubio2025MPUGauging} have entries
+With $M_2=X_2Y_2$, the gates in equations \texttt{uuvv} of
+Ref.~\cite{Cirac2017MPU} and \texttt{eq:uv} of
+Ref.~\cite{FrancoRubio2025MPUGauging} are
 \begin{align}
     u_{(l,r),(i_1,i_2)}
      & =\sum_\beta
@@ -81,36 +67,30 @@ Ref.~\cite{FrancoRubio2025MPUGauging} have entries
     \label{eq:mpu_source_cut_orientation_u} \\
     v_{(j_1,j_2),(r,l)}
      & =\sum_\alpha
-    (X_1)_{(j_1,\alpha),r}(X_2)_{(\alpha,j_2),l}.
+    (X_1)_{(j_1,\alpha),r}(X_2)_{(\alpha,j_2),l},
     \label{eq:mpu_source_cut_orientation_v}
 \end{align}
-They are formalized by \leanid{MPOTensor.SourceFactors.sourceU} and
-\leanid{MPOTensor.SourceFactors.sourceV}. The periodic two-site operator then
-factors as
+and the periodic two-site operator factors as
 \begin{align}
     U^{(2)}_{(i_1,i_2),(j_1,j_2)}
      & =\sum_{l,r}
     v_{(i_1,i_2),(r,l)}u_{(l,r),(j_2,j_1)}.
     \label{eq:mpu_source_cut_orientation_two_site}
 \end{align}
-This is \leanid{MPOTensor.mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap}.
-The open two-site forms use $X_2,u,X_1$ or $v,Y_1,Y_2$, as recorded by
-\leanid{MPOTensor.SourceFactors.mul_apply_eq_sum_X₂_mul_sourceU_mul_X₁} and
-\leanid{MPOTensor.SourceFactors.mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂}.
-
-The contractions $Y_1$--$X_2$ and $X_1$--$Y_2$ remain useful auxiliary
-kernels, but they are not the gates $u$ and $v$. Treating either mixed kernel
-as a paper gate produces the wrong physical and auxiliary leg assignment.
+The contractions of $Y_1$ with $X_2$ and of $X_1$ with $Y_2$ are not the gates
+$u$ and $v$. Formal statements: \leanid{MPOTensor.sourceX₁_weighted_isometry},
+\leanid{MPOTensor.sourceCutM₁_physicalAdjointTensor},
+\leanid{MPOTensor.SourceFactors.sourceU},
+\leanid{MPOTensor.SourceFactors.sourceV} and
+\leanid{MPOTensor.mpo_two_pair_entry_eq_sourceV_mul_sourceU_swap}.
 
 \section{Weight orientation and the transfer fixed pair}
 
-Let $\rho$ be the fixed point of the normalized transfer map,
-$\frac1d\sum_{i,j}\mathcal U^{ij}\rho\,(\mathcal U^{ij})^\dagger=\rho$, and let
-$\lvert\rho)$ be its column-stacking vector, so that the doubled-bond
-coordinate $(\alpha,\alpha')$ carries the entry $\rho_{\alpha'\alpha}$, with
-$\alpha$ the index of the conjugated layer. Inserting $\lvert\rho)(\Phi\rvert$
-between two double-layer letters therefore pairs the conjugated leg with the
-column index of $\rho$:
+Let $\frac1d\sum_{i,j}\mathcal U^{ij}\rho\,(\mathcal U^{ij})^\dagger=\rho$, and
+let $\lvert\rho)$ be the column-stacking vector, whose coordinate
+$(\alpha,\alpha')$ is $\rho_{\alpha'\alpha}$, with $\alpha$ the index of the
+conjugated layer. Inserting $\lvert\rho)(\Phi\rvert$ between two double-layer
+letters pairs the conjugated leg with the column index of $\rho$:
 \begin{align}
     \bigl(W^{p_1q_1}\lvert\rho)(\Phi\rvert W^{p_2q_2}\bigr)
     _{(a_1,b_1),(a_2,b_2)}
@@ -121,9 +101,8 @@ column index of $\rho$:
     \mathcal U^{j_2}_{q_2,\beta,b_2}.
     \label{eq:mpu_source_cut_orientation_inserted}
 \end{align}
-The printed weight $W_\rho=\operatorname{Id}_d\otimes\rho$ of
-Eq.~\ref{eq:mpu_source_cut_orientation_weight} instead pairs the conjugated
-leg with the row index of $\rho$:
+The weight (\ref{eq:mpu_source_cut_orientation_weight}) pairs it with the row
+index:
 \begin{align}
     \bigl(Y_1^\dagger Y_1\bigr)_{(a,p),(b,q)}
      & =\sum_{i,\beta,\beta'}
@@ -131,45 +110,22 @@ leg with the row index of $\rho$:
     \mathcal U^{i}_{q,b,\beta'}.
     \label{eq:mpu_source_cut_orientation_weighted_gram}
 \end{align}
-The two readings agree exactly when $\rho=\rho^{\mathsf T}$. In
-Ref.~\cite{Cirac2017MPU} the fixed point is diagonal, so the printed identity
-$X_1^\dagger(\operatorname{Id}\otimes\rho)X_1=\operatorname{Id}$ and the
-diagram \texttt{X1X2b} coincide there. For a general positive definite $\rho$
-the two coordinate expressions differ by a transpose; the source does not make
-that generalization.
+The two agree exactly when $\rho=\rho^{\mathsf T}$. In
+Ref.~\cite{Cirac2017MPU} the fixed point is diagonal with positive entries
+(lines~269--280 and~495 of \path{Papers/1703.09188/paper_v2.tex}), so the
+printed identities and the diagram \texttt{X1X2b} are consistent. For a
+nonsymmetric $\rho$ the printed weight is kept and the inserted vector becomes
+$\lvert\rho^{\mathsf T})$
+(\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_transpose_fixed_pair_trace},
+\leanid{MPOTensor.sourceVDressedGram_iff_simple2_transpose_fixed_pair}).
+Replacing the weight by $\rho^{\mathsf T}$ instead would change $X_1,Y_1$ and
+hence the gates.
 
-The formalization keeps the printed weight \leanid{MPOTensor.sourceWeight}
-and records the transpose on the inserted vector. The source-$u$ Gram closes
-to a trace with $\lvert\rho^{\mathsf T})(\Phi\rvert$ in
-\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_transpose_fixed_pair_trace},
-and the source-$v$ dressed Gram equation is equivalent to the two-letter
-identity with the insertion $\lvert\rho^{\mathsf T})(\Phi\rvert$ in
-\leanid{MPOTensor.sourceVDressedGram_iff_simple2_transpose_fixed_pair}.
-The source gates remain the gates built from the printed weight $\rho$; replacing
-that weight by $\rho^{\mathsf T}$ recomputes $X_1,Y_1$ and gives a different
-gate when $\rho$ is not symmetric. The source's diagonal convention makes the
-two inserted vectors equal, and
-\leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_isIsometry} proves the forward
-direction of Theorem~III.8 on precisely that convention. The
-converse direction in
-\leanid{MPOTensor.IsMPU.isMPUSimple_of_sourceV_isIsometry} produces the
-witnesses $(\Phi\rvert$ and $\lvert\rho^{\mathsf T})$ for the same weight
-$\rho$. Together with the diagonal source-$u$ isometry,
-\leanid{MPOTensor.IsMPUCanonicalFormII.isMPUSimple_tfae} gives Theorem~III.8
-under the source's standing convention; the transport of source cuts to a
-reduced representative of an arbitrary ambient MPU remains recorded in
-\texttt{mpu\_canonical\_form\_full\_support.tex}. No source-factor
-definition is changed.
+\section{Unitarity of the gates}
 
-For the source-$u$ gate, the transpose closure and the source's diagonal
-coordinates give a direct retained-window contraction. If the normalized
-transfer power supplies
-\begin{align}
-    E^J & =\lvert\rho)(\Phi\rvert,
-    \label{eq:mpu_source_cut_orientation_1}
-\end{align}
-then the reflected transfer identity at $K=JD^2$ and cyclicity of the trace
-give
+For diagonal $\rho$ the closure of the source-$u$ Gram matrix is direct. If a
+normalized transfer power satisfies $E^J=\lvert\rho)(\Phi\rvert$, then with
+$K=JD^2$
 \begin{align}
     \sum_{l,r}u_{(l,r),q}\overline{u_{(l,r),p}}
      & =\operatorname{tr}\!\left(
@@ -177,116 +133,44 @@ give
        \right).
     \label{eq:mpu_source_cut_orientation_direct_closure}
 \end{align}
-Expanding this trace produces one $K$-site input tail between two unblocked
-one-site endpoints. The $p$ entries are conjugated and the $q$ entries are not,
-so MPU tail isometry gives $u^\dagger u=\operatorname{Id}$ and $d^2\le r\ell$.
-The arbitrary-$K$ declarations are
-\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_closed_doubleLayer_trace_of_isSymm},
-\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_normalized_input_tail},
-\leanid{MPOTensor.SourceFactors.sourceU_isIsometry_of_isMPU}, and
-\leanid{MPOTensor.SourceFactors.mul_self_le_rightRank_mul_leftRank_of_isMPU}.
-The compact-SVD wrapper is
-\leanid{MPOTensor.IsMPUCanonicalFormII.sourceU_isIsometry}, while
-\leanid{MPOTensor.SourceFactors.sourceU_gram_eq_normalized_mpo_input_tail_of_isDiag}
-converts the raw trace-one transfer power at $J$ into the direct fixed pair at
-$K=JD^2$. The independent right-shift checks
-\leanid{MPOTensor.sourceU_rightShiftPaperSourceFactors_gram} and
-\leanid{MPOTensor.sourceU_rightShiftPaperSourceFactors_isIsometry} fix the same
-normalization and orientation explicitly. These conclusions assume the
-source's diagonal fixed point; they do not assert a source-$u$ theorem for
-arbitrary nonsymmetric $\rho$.
+The trace is a $K$-site input tail between two one-site endpoints, so
+unitarity of the periodic operators gives $u^\dagger u=\operatorname{Id}$ and
+$d^2\le r\ell$ (\leanid{MPOTensor.IsMPUCanonicalFormII.sourceU_isIsometry}).
+With the corresponding statement for $v$
+(\leanid{MPOTensor.IsMPUCanonicalFormII.sourceV_isIsometry},
+\leanid{MPOTensor.IsMPU.isMPUSimple_of_sourceV_isIsometry}) this proves
+Theorem~III.8 under the source's canonical-form-II convention
+(\leanid{MPOTensor.IsMPUCanonicalFormII.isMPUSimple_tfae}). The right shift
+checks the orientation and normalization
+(\leanid{MPOTensor.sourceU_rightShiftPaperSourceFactors_isIsometry}). The
+source claims nothing for nonsymmetric $\rho$. The passage from an arbitrary
+MPU tensor to its reduced representative is treated in
+\path{docs/paper-gaps/mpu_canonical_form_full_support.tex}.
 
-\section{Dressings acting on the corrected cut}
+\section{Dressings acting on the first cut}
 
-Any operator written against a row or a column space of $M_1$ inherits the leg
-order of Eq.~\ref{eq:mpu_source_cut_orientation_first_cut}. The
-$\mathbb Z_2$ appendix of Ref.~\cite{FrancoRubio2025MPUGauging} considers a
-tensor whose adjoint is a unitary virtual gauge conjugate of itself,
-$\mathcal U^\dagger_{ij}=T^\dagger\mathcal U_{ij}T$, and dresses the second cut
-into the first,
+The $\mathbb Z_2$ appendix of Ref.~\cite{FrancoRubio2025MPUGauging} considers a
+tensor with $\mathcal U^\dagger_{ij}=T^\dagger\mathcal U_{ij}T$ and writes
 \begin{align}
     M_1(\mathcal U)
      & =AM_2(\mathcal U)^\dagger B,
     \label{eq:mpu_source_cut_orientation_dressed_cut}
 \end{align}
-with $A$ acting on the row index $(i,\beta)$ and $B$ on the column index
-$(\alpha,j)$. The printed candidate factors place the identity factor first in
-both dressings.\footnote{Source traceability:
-    \path{Papers/2502.20257/main.tex}, line 5432.} The row index is physical
-followed by auxiliary, so the left dressing keeps that order, whereas the
-column index is auxiliary followed by physical and reverses it:
+with the identity factor printed first in both $A$ and
+$B$.\footnote{\path{Papers/2502.20257/main.tex}, line 5432.} In the leg order
+of (\ref{eq:mpu_source_cut_orientation_first_cut}) the column index is
+auxiliary followed by physical, so
 \begin{align}
     A
      & =\operatorname{Id}_d\otimes\overline T,
-    \label{eq:mpu_source_cut_orientation_left_dressing} \\
+    &
     B
      & =T^{\mathsf T}\otimes\operatorname{Id}_d.
-    \label{eq:mpu_source_cut_orientation_right_dressing}
+    \label{eq:mpu_source_cut_orientation_dressings}
 \end{align}
-These are the same two operators as the printed ones; only the order in which
-their tensor factors are written follows
-Eq.~\ref{eq:mpu_source_cut_orientation_first_cut}. No further correction is
-involved, and the corresponding declarations are
-\leanid{MPOTensor.inverseCompatibleLeftGauge} and
-\leanid{MPOTensor.inverseCompatibleRightGauge}.
-
-\section{Marker boundary for the complete source-$u$ network}
-
-The transposed first cut was a local correction, and it is resolved. The
-separate supplied-fixed-pair restriction of the complete source-$u$ module is
-resolved as well. Its generic theorems still take a stabilized fixed pair as an
-explicit hypothesis, but they are stated as reusable steps for an arbitrary
-positive diagonal weight and an arbitrary stabilization exponent, and
-Lemma~III.7 itself is now stated for a tensor in canonical form II, where the
-weight and the stabilized power are both recorded by the convention. The source
-itself fixes $\rho$ to be diagonal with positive weights $\rho_n>0$, so
-diagonality is not a restriction relative to the cited lemma.
-% Source lines: paper_v2.tex 269--280 and 495.
-Accordingly, the module carries no scope marker for the supplied fixed pair.
-The remaining source-data restriction, namely the transport of source cuts from
-an arbitrary ambient MPU to its reduced representative, is recorded in
-\texttt{mpu\_canonical\_form\_full\_support.tex}.
-
-The elimination step for the supplied-data restriction was the bundling of the
-standing canonical-form-II convention and the restatement of the MPU-level
-results through it, and it is complete. Issue \ghissue{7653} instead
-asks for a nonsymmetric ambient-weight strengthening that CPSV17 does not
-claim. It is not the elimination step for the source-faithful theorem.
-
-\section{Affected claims and audit boundary}
-
-The transposed first cut affected source-factor recovery, physical adjunction,
-physical reindexing, tensor products of supplied source factors, open and
-closed source networks, source-$v$ dressing, and the explicit shift examples.
-Rank-only statements could remain numerically true because transposition
-preserves rank, while entrywise and open-leg statements required new proofs.
-The corrected declarations now use the leg assignments in
-Eqs.~\ref{eq:mpu_source_cut_orientation_first_cut}--
-\ref{eq:mpu_source_cut_orientation_v}.
-
-Any source-$u$ or source-$v$ result written before this correction must be
-revalidated from its current declaration rather than accepted from an older
-compiled artifact. In particular, a proof must expose the $Y_2$--$Y_1$
-contraction for $u$ or the $X_1$--$X_2$ contraction for $v$, with the product
-orders shown above. The supplied-fixed-pair source-$u$ contraction has now been
-revalidated in the source's diagonal canonical-form-II coordinates. Results
-outside this diagonal source-$u$ boundary still require the same
-statement-by-statement check.
-
-\section{Verdict}
-
-The former definition of $M_1$ was the transpose of the source diagram. The
-correction changes no source rank, but it changes the typed source factors and
-all order-sensitive contractions. The first cut, weight, adjunction identities,
-paper gates, two-site factorizations, tensor products, and shift examples now
-use one consistent leg assignment. The correction is resolved, while the
-revalidation rule remains applicable to any future recovery of source-gate
-work predating this audit. The printed weight and the column-stacking transfer
-fixed pair differ by a transpose for non-diagonal $\rho$; the source-$u$ Gram
-and source-$v$ network theorems carry this transpose on the inserted vector
-without changing the source gate's weight. The source's diagonal fixed point
-removes the mismatch in Theorem~III.8 and proves the supplied-fixed-pair
-source-$u$ isometry.
+These are the printed operators
+(\leanid{MPOTensor.inverseCompatibleLeftGauge},
+\leanid{MPOTensor.inverseCompatibleRightGauge}).
 
 \bibliographystyle{alpha}
 \bibliography{references}

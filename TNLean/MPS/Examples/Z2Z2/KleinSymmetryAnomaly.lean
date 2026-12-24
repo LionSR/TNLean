@@ -10,10 +10,10 @@ public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
 public import TNLean.MPS.Examples.Z2Z2.KleinSymmetry
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import QICLean.Algebra.Combinatorics.ZModIntCast
 import TNLean.MPS.Tensor.Words.CyclicTrace
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The anomaly of the printed Klein symmetry
@@ -111,7 +111,7 @@ theorem printedFamily_isNormalRepresentation : printedFamily.IsNormalRepresentat
   isNormal := by
     refine Multiplicative.forall_zmod_two_prod ?_ ?_ ?_ ?_
     · exact idTensor_isNormal
-    · exact isNormal_of_bondOne tensorB 0 1 (by simp [tensorB, idTensor])
+    · exact isNormal_of_bondOne (A := tensorB) (0, 1) (by simp [tensorB, idTensor])
     · exact tensorA_isNormal
     · exact czxDecoratedMPS_isNormal
   operator_mul g h N hN := by

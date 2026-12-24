@@ -188,6 +188,20 @@ theorem mem_flagVec_gaugeOfMatrix (P : MultiBlockCompression B S C)
 
 variable {κ : Type*} [DecidableEq κ] {D' : κ → ℕ} {S' : Finset κ} {C' : ∀ t, MPSTensor d (D' t)}
 
+/-- A complement of an intersection of flag members in another one is read in `ℂ^{D_B}`. -/
+theorem disjoint_and_sup_eq_of_flagVec {P : MultiBlockCompression B S C}
+    {Q : MultiBlockCompression B S' C'} {k k' : Fin (S.card + P.z + 1)}
+    {l : Fin (S'.card + Q.z + 1)} {L : Submodule ℂ B.WordModule}
+    (h : Disjoint (flagVec P k ⊓ flagVec Q l) (L.map (WordModule.toVec B).toLinearMap))
+    (h' : flagVec P k ⊓ flagVec Q l ⊔ L.map (WordModule.toVec B).toLinearMap =
+      flagVec P k' ⊓ flagVec Q l) :
+    Disjoint ((P.flag k ⊓ Q.flag l).restrictScalars ℂ) L ∧
+      (P.flag k ⊓ Q.flag l).restrictScalars ℂ ⊔ L = (P.flag k' ⊓ Q.flag l).restrictScalars ℂ := by
+  refine ⟨disjoint_iff.2 (eq_of_map_toVec_eq ?_), eq_of_map_toVec_eq ?_⟩
+  · rw [Submodule.map_inf _ (WordModule.toVec B).injective, map_toVec_inf, Submodule.map_bot]
+    exact disjoint_iff.1 h
+  · rwa [Submodule.map_sup, map_toVec_inf, map_toVec_inf]
+
 /-- **A criterion for the matching** (*The asymmetric fundamental theorem of matrix product states*,
 Section 5): the position `k` of `P` is matched with `j` when `M_k ∩ M'_j ⊄ M_{k-1}` and
 `M_k ∩ M'_{j'} ⊆ M_{k-1}` for every `j' < j`. -/
