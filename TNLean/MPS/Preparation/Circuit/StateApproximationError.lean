@@ -35,6 +35,12 @@ theorem one_sub_norm_inner_le_norm_sub_smul_sq {a b : E} (ha : ‖a‖ = 1) (hb 
   rw [norm_mul, hc, one_mul] at h1
   linarith
 
+/-- A unit vector has error at most `ε` against itself. -/
+theorem one_sub_norm_inner_self_le {v : E} {ε : ℝ} (hε : 0 ≤ ε) (hv : ‖v‖ = 1) :
+    1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
+  rw [inner_self_eq_norm_sq_to_K, hv]
+  norm_num [hε]
+
 /-- For unit vectors `a`, `b` some unit multiple of `b` is at squared distance
 `2 (1 - |⟨a|b⟩|)` from `a`. -/
 theorem exists_norm_sub_smul_sq_eq {a b : E} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :

@@ -169,11 +169,6 @@ theorem exists_blockIsometryState_eq_smul {D b : ℕ} {Dj : Fin b → ℕ}
       rw [h1, hτ]
     rw [blockIsometryState_eq_blockIsoVector, hpair, blockIsoVector_smul, ← hφY, hnorm]
 
-lemma one_sub_norm_inner_self_le {N : ℕ} {v : MPVSpace (Fin d) N} {ε : ℝ}
-    (hε : 0 < ε) (hv : ‖v‖ = 1) : 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := by
-  rw [inner_self_eq_norm_sq_to_K, hv]
-  norm_num [hε.le]
-
 /-! ### The choice of the block length -/
 
 /-- Circuits for superpositions of block states. For the tensor `A` and the bond pairs `S`, the
@@ -234,12 +229,6 @@ theorem sum_smul_blockIsometryState_apply {D b M N : ℕ} {ℓ : Fin M → ℕ} 
       ∑ j, α j * blockIsometryState A (ω j) hN x := by
   simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
 
-/-- A unit vector is a nonzero function of the configurations. -/
-theorem coe_ne_zero_of_norm_eq_one {N : ℕ} {ψ : MPVSpace (Fin d) N} (hψ : ‖ψ‖ = 1) :
-    (fun x => ψ x) ≠ 0 := fun h => by
-  rw [show ψ = 0 from by ext x; exact congrFun h x, norm_zero] at hψ
-  exact zero_ne_one hψ
-
 /-- **Prescribed accuracy from a block approximation.** Let the normalized targets be approximated
 by superpositions of block states with error `K M e^{-r q}` on `M` blocks of at least `q ≥ L`
 sites, and be a single block state on rings of `N ≥ L` sites. If superpositions of block states are
@@ -279,19 +268,9 @@ theorem exists_preparation_of_supported_block_approximation {D b : ℕ} (A : MPS
     ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ N : ℕ, 2 ≤ N → admissible N →
       ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (N / ε)) ∧
         Prep N T ψ ∧ 1 - ‖⟪ψ, target N⟫_ℂ‖ ≤ ε := by
-  have hself : ∀ N, admissible N → 1 - ‖⟪target N, target N⟫_ℂ‖ ≤ 0 := fun N hN => by
-    rw [inner_self_eq_norm_sq_to_K, htarget N hN]
-    norm_num
-  refine (exists_depth_le_of_block_error (admissible := admissible)
-    (G := fun N T δ => ∃ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 ∧ Prep N T ψ ∧
-      1 - ‖⟪ψ, target N⟫_ℂ‖ ≤ δ)
-    (fun hδ ⟨ψ, h1, h2, h3⟩ => ⟨ψ, h1, h2, h3.trans hδ⟩) hK hr 1 Lp Ks cost f hf0 hf hcost
-    (fun N q hN hadm hLq hq0 hqN => ?_) (fun N hN hadm hLN => ?_)
-    (fun N hN hadm hNL =>
-      ⟨target N, htarget N hadm, hshort N hN hNL _ (htarget N hadm), hself N hadm⟩)).imp
-    fun c hc ε hε hε1 N hN hadm => by
-      obtain ⟨T, hT, ψ, h1, h2, h3⟩ := hc ε hε hε1 N hN hadm
-      exact ⟨ψ, T, h1, hT, h2, h3⟩
+  refine (exists_preparation_of_block_error (Prep := Prep) htarget hK hr 1 Lp Ks cost
+    f hf0 hf hcost (fun N q hN hadm hLq hq0 hqN => ?_) (fun N hN hadm hLN => ?_)
+    fun N hN hadm hNL => hshort N hN hNL _ (htarget N hadm)).imp fun c hc => hc.2
   · have : NeZero N := ⟨by omega⟩
     obtain ⟨m, ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
     obtain ⟨α, hα, happ⟩ := happrox N hadm
@@ -309,7 +288,7 @@ theorem exists_preparation_of_supported_block_approximation {D b : ℕ} (A : MPS
       (fun _ => ω₁) (fun j j' => by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁)
       (fun _ x => hω₁S x) (fun _ => 1) (by rw [Fin.sum_univ_one, star_one, mul_one])
     rw [Fin.sum_univ_one, one_smul, heq] at h
-    exact ⟨target N, htarget N hadm, h, hself N hadm⟩
+    exact h
 
 /-! ### Superpositions of normal sectors -/
 

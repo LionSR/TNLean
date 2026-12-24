@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
 public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
-import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
@@ -555,21 +555,13 @@ end TreePreparation
 
 section LogLogDepth
 
-private lemma le_add_div_mul_of_or {T c K μ x : ℝ} (hc : 0 ≤ c) (hK : 0 ≤ K) (hμ : 0 < μ)
-    (hx : μ ≤ x) (h : T ≤ c * x ∨ T ≤ K) : T ≤ (c + K / μ) * x := by
-  have h1 : 0 ≤ c * x := mul_nonneg hc (hμ.le.trans hx)
-  have h2 : K ≤ K / μ * x := by
-    rw [div_mul_eq_mul_div, le_div_iff₀ hμ]
-    exact mul_le_mul_of_nonneg_left hx hK
-  rw [add_mul]
-  rcases h with h | h
-  · linarith only [h, h2, hK]
-  · linarith only [h, h1, h2]
-
-private lemma two_pow_le_of_two_pow_add_two_mul_le {h s q : ℕ} (hs : 0 < s)
-    (hq : 2 ^ (h + 2) * s ≤ q) : 2 ^ h ≤ q :=
-  ((Nat.pow_le_pow_right two_pos (Nat.le_add_right h 2)).trans
-    (Nat.le_mul_of_pos_right _ hs)).trans hq
+/-- A tree height fitting blocks between `q ≥ 4 s` and `2 q` sites. -/
+private lemma exists_tree_height {s q : ℕ} (hs : 0 < s) (hq : 4 * s ≤ q) :
+    ∃ h, h ≤ Nat.log 2 q ∧ 2 ^ (h + 2) * s ≤ q ∧ 2 * q ≤ 2 ^ (h + 1) * (8 * s) := by
+  obtain ⟨h, h1, h2⟩ := exists_two_pow_le hs hq
+  refine ⟨h, Nat.le_log_of_pow_le one_lt_two ?_, h1, by linarith only [h2]⟩
+  exact ((Nat.pow_le_pow_right two_pos (Nat.le_add_right h 2)).trans
+    (Nat.le_mul_of_pos_right _ hs)).trans h1
 
 /-- **Double-logarithmic measurement preparation for inhomogeneous long-range states under
 a uniform exponential coherent-pair rate (with varying label counts).**
@@ -611,145 +603,83 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
   clear_value s
   obtain ⟨C, hC⟩ := exists_isMeasurementConversion_inhomogeneousLongRange_tree d s (8 * s) hs
   obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd0 (4 * s)
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a : ℝ := max (k : ℝ) 1 / r with ha
-  set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1 with hb
-  have ha0 : 0 < a := by positivity
-  have hb0 : 0 ≤ bq := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
-  clear_value a bq
-  set c₀ : ℝ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) +
-    1 / Real.log 2)
-  have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith only [ha0,
-        hb0])
-    positivity
-  set c : ℝ := c₀ + Ks / Real.log (1 + Real.log 2)
-  have hc0 : 0 ≤ c := by positivity
-  refine ⟨c, hc0, fun N _ ε hε hε1 => ?_⟩
-  have hN0 : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hA : chainState (A N) ≠ 0 := by
-    obtain ⟨M, _, ℓ, hsum, _, _, _, h⟩ := hrate N N hN0 le_rfl
+  have hne (N : ℕ) [NeZero N] : chainState (A N) ≠ 0 := by
+    obtain ⟨M, _, ℓ, hsum, _, _, _, h⟩ := hrate N N (Nat.pos_of_ne_zero (NeZero.ne N)) le_rfl
     exact h.1
-  have hunit : ‖(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)‖ = 1 := by
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-      inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-  have hself : 1 - ‖⟪(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N),
-      (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)⟫_ℂ‖ ≤ ε := by
-    rw [inner_self_eq_norm_sq_to_K, hunit]
-    simpa using hε.le
-  have hne_fun : (fun s => ((‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)) s) ≠ 0 := by
-    intro h0
-    have hvec : (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N) = 0 := by
-      ext s; exact congrFun h0 s
-    rw [hvec, norm_zero] at hunit
-    exact zero_ne_one hunit
-  by_cases hN1 : N = 1
-  · subst hN1
-    have hlog0 : 0 ≤ Real.log (((1 : ℕ) : ℝ) / ε) :=
-      Real.log_nonneg ((one_le_div hε).2 (by simpa using hε1))
-    have hloglog0 : 0 ≤ Real.log (Real.log (((1 : ℕ) : ℝ) / ε) + 1) :=
-      Real.log_nonneg (by linarith only [hlog0])
-    refine ⟨(‖chainState (A 1)‖ : ℂ)⁻¹ • chainState (A 1), 0, hunit, by
-      simp only [Nat.cast_zero]
-      exact mul_nonneg hc0 hloglog0,
-      (isPreparedInDepth_zero_one_site (d := d) _).exists_isMeasurementConversion hne_fun, hself⟩
-  have hN2_nat : 2 ≤ N := by omega
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN2_nat
-  have hN1_real : (1 : ℝ) ≤ N := by linarith only [hN2]
-  have hlog : Real.log 2 ≤ Real.log (N / ε) :=
-    Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
-  have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (N / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith only [hlog])
-  have hbound_c : ∀ T : ℕ,
-      ((T : ℝ) ≤ c₀ * Real.log (Real.log (N / ε) + 1) ∨ T ≤ Ks) →
-      (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) := by
-    intro T hT
-    exact le_add_div_mul_of_or hc₀ (Nat.cast_nonneg Ks) hμ hLX
-      (hT.imp_right fun h ↦ Nat.cast_le.mpr h)
-  set Q := a * Real.log (N / ε) + bq with hQ
-  set q := ⌈Q⌉₊ with hqdef
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by
-    exact add_nonneg (mul_nonneg ha0.le (hl2.le.trans hlog)) hb0)
-  have h4s : 4 * s ≤ q := by
-    have : ((4 * s : ℕ) : ℝ) ≤ q := by
-      push_cast
-      have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
-      have h1 : 0 ≤ a * Real.log (N / ε) := mul_nonneg ha0.le hlog0
-      have h2 : 0 ≤ max (Real.log K) 0 / r := div_nonneg (le_max_right _ _) hr.le
-      linarith only [hQq, hQ, hb, h1, h2]
-    exact_mod_cast this
-  by_cases hqN : q ≤ N
-  · have hq0 : 0 < q := by omega
+  have hunit (N : ℕ) [NeZero N] : ‖(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N)‖ = 1 :=
+    norm_smul_inv_norm (hne N)
+  refine (exists_preparation_of_block_error_every_length
+    (H := fun N => MPVSpace (Fin d) N) (admissible := fun N => N ≠ 0)
+    (Prep := fun N T ψ => ∃ v : Fin N → Fin d → ℂ,
+      IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun s => ψ s))
+    (u := fun N => (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N))
+    (fun N hN => by
+      have : NeZero N := ⟨hN⟩
+      exact hunit N) hK hr k (4 * s) Ks (fun q => C * (Nat.log 2 q + 1))
+    (fun x => Real.log (x + 1)) log_log_two_add_one_pos monotoneOn_log_add_one
+    (fun x hx => Real.log_nonneg (by linarith only [hx])) (exists_tree_cost_le C)
+    (fun _ => (isPreparedInDepth_zero_one_site (d := d) _).exists_isMeasurementConversion
+      (coe_ne_zero_of_norm_eq_one (hunit 1)))
+    (fun N q hN2 hN hLq hq0 hqN => ?_) (fun N hN2 hN hN4 => ?_)
+    (fun N hN2 hN hN4 => ?_)).imp fun c hc => ⟨hc.1, fun N _ ε hε hε1 =>
+      hc.2 ε hε hε1 N (Nat.pos_of_ne_zero (NeZero.ne N)) (NeZero.ne N)⟩
+  · have : NeZero N := ⟨hN⟩
     obtain ⟨M, hM, ℓ, hsum, hℓq, hℓ2q, b, happ⟩ := hrate N q hq0 hqN
     let : NeZero M := ⟨hM.ne'⟩
     have hb_le : b ≤ d ^ s := happ.label_le.trans hdim
-    obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 h4s
+    obtain ⟨h, hh, hh1, hh2⟩ := exists_tree_height hs0 hLq
     obtain ⟨_, ω, hω, α, hα, herr⟩ := happ
     obtain ⟨X, -, -, hX⟩ := hC hD hdim hb_le h ℓ hsum
-      (fun j => hh1.trans (hℓq j)) (fun j => (hℓ2q j).trans (by linarith only [hh2])) (A N)
-    obtain ⟨hconv, hnorm, hinner⟩ := hX ω hω α hα
-    refine ⟨_, C * (h + 1), hnorm, hbound_c _ (Or.inl ?_), hconv, ?_⟩
-    · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-      have : (2 : ℝ) ^ h ≤ q := by exact_mod_cast two_pow_le_of_two_pow_add_two_mul_le hs0 hh1
-      linarith only [hqQ, this]
-    · rw [hinner]
-      refine herr.trans ?_
-      have h4s0 : (0 : ℝ) ≤ 4 * s := by positivity
-      exact mul_pow_mul_exp_neg_le_of_le hK hr hN1_real hε hε1 ha.ge
-        (by linarith only [hb]) hQq
-  · have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
-    by_cases hN4 : 4 * s ≤ N
-    · have hsum : ∑ _ : Fin 1, N = N := by simp
-      let Y : MPVSpace (Fin (D * D)) 1 :=
-        (‖chainState (A N)‖ : ℂ)⁻¹ • chainPosState (A N) hsum
-      have hY : ‖Y‖ = 1 := by
-        dsimp only [Y]
-        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-          ← norm_chainState_eq (A N) hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-      let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
-        (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
-      let ω₁ : Fin D × Fin D → ℂ := fun p => Y (e p)
-      have hω₁ : ∑ p, star (ω₁ p) * ω₁ p = 1 := by
-        change ∑ p, star (Y (e p)) * Y (e p) = 1
-        rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
-        norm_num
-      have hpair : pairFamilyVector (fun _ : Fin 1 => ω₁) = Y := by
-        ext τ
-        rw [pairFamilyVector_apply]
-        simp only [pairFamilyState, Fin.prod_univ_one]
-        have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
-        have he : e ((finProdFinEquiv.symm (τ 0)).2, (finProdFinEquiv.symm (τ 0)).1) = τ := by
-          funext j
-          rw [Subsingleton.elim j 0]
-          change finProdFinEquiv (finProdFinEquiv.symm (τ 0)) = τ 0
-          exact Equiv.apply_symm_apply _ _
-        rw [h1]
-        exact congrArg Y he
-      obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 hN4
-      have hb1 : 1 ≤ d ^ s := (Nat.mul_pos hD hD).trans_le hdim
-      obtain ⟨X, -, hXE, hX⟩ := hC (b := 1) hD hdim hb1 h (fun _ : Fin 1 => N) hsum
-        (fun _ => hh1) (fun _ => by linarith only [hh2]) (A N)
-      obtain ⟨hconv, -, -⟩ := hX (fun _ _ => ω₁)
-        (fun _ j j' => by simpa only [RCLike.star_def, Subsingleton.elim j j',
-           ↓reduceIte] using hω₁) (fun _ => 1) (by simp only [
-           Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, star_one, mul_one,
-           Finset.sum_const, Finset.card_singleton, one_smul])
-      have heq : blockMatVector X hsum
-          (∑ _ : Fin 1, (1 : ℂ) • pairFamilyVector (fun _ : Fin 1 => ω₁)) =
-          (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N) := by
-        simp only [Fin.sum_univ_one, one_smul, hpair, Y]
-        rw [blockMatVector_smul, ← chainState_eq_blockMatVector hsum hXE]
-      rw [heq] at hconv
-      refine ⟨(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N), C * (h + 1), hunit,
-        hbound_c _ (Or.inl ?_), hconv, hself⟩
-      refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-      have : (2 : ℝ) ^ h ≤ N := by exact_mod_cast two_pow_le_of_two_pow_add_two_mul_le hs0 hh1
-      linarith only [hNQ, this]
-    · refine ⟨(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N), Ks, hunit,
-        hbound_c _ (Or.inr le_rfl),
-        (hKs N hN2_nat (by omega) _ hunit).exists_isMeasurementConversion hne_fun, hself⟩
+      (fun j => hh1.trans (hℓq j)) (fun j => (hℓ2q j).trans hh2) (A N)
+    obtain ⟨⟨v, hconv⟩, hnorm, hinner⟩ := hX ω hω α hα
+    exact ⟨_, hnorm, ⟨v, hconv.mono (Nat.mul_le_mul_left C (Nat.succ_le_succ hh))⟩,
+      by rw [hinner]; exact herr⟩
+  · have : NeZero N := ⟨hN⟩
+    have hsum : ∑ _ : Fin 1, N = N := by simp
+    let Y : MPVSpace (Fin (D * D)) 1 :=
+      (‖chainState (A N)‖ : ℂ)⁻¹ • chainPosState (A N) hsum
+    have hY : ‖Y‖ = 1 := by
+      dsimp only [Y]
+      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+        ← norm_chainState_eq (A N) hsum, inv_mul_cancel₀ (norm_ne_zero_iff.mpr (hne N))]
+    let e : Fin D × Fin D ≃ Cfg (D * D) 1 :=
+      (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (Equiv.funUnique (Fin 1) _).symm)
+    let ω₁ : Fin D × Fin D → ℂ := fun p => Y (e p)
+    have hω₁ : ∑ p, star (ω₁ p) * ω₁ p = 1 := by
+      change ∑ p, star (Y (e p)) * Y (e p) = 1
+      rw [e.sum_comp (fun τ => star (Y τ) * Y τ), sum_star_mul_self_eq_norm_sq, hY]
+      norm_num
+    have hpair : pairFamilyVector (fun _ : Fin 1 => ω₁) = Y := by
+      ext τ
+      rw [pairFamilyVector_apply]
+      simp only [pairFamilyState, Fin.prod_univ_one]
+      have h1 : finRotate 1 0 = 0 := Subsingleton.elim _ _
+      have he : e ((finProdFinEquiv.symm (τ 0)).2, (finProdFinEquiv.symm (τ 0)).1) = τ := by
+        funext j
+        rw [Subsingleton.elim j 0]
+        change finProdFinEquiv (finProdFinEquiv.symm (τ 0)) = τ 0
+        exact Equiv.apply_symm_apply _ _
+      rw [h1]
+      exact congrArg Y he
+    obtain ⟨h, hh, hh1, hh2⟩ := exists_tree_height hs0 hN4
+    have hb1 : 1 ≤ d ^ s := (Nat.mul_pos hD hD).trans_le hdim
+    obtain ⟨X, -, hXE, hX⟩ := hC (b := 1) hD hdim hb1 h (fun _ : Fin 1 => N) hsum
+      (fun _ => hh1) (fun _ => by linarith only [hh2]) (A N)
+    obtain ⟨⟨v, hconv⟩, -, -⟩ := hX (fun _ _ => ω₁)
+      (fun _ j j' => by simpa only [RCLike.star_def, Subsingleton.elim j j',
+         ↓reduceIte] using hω₁) (fun _ => 1) (by simp only [
+         Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, star_one, mul_one,
+         Finset.sum_const, Finset.card_singleton, one_smul])
+    have heq : blockMatVector X hsum
+        (∑ _ : Fin 1, (1 : ℂ) • pairFamilyVector (fun _ : Fin 1 => ω₁)) =
+        (‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N) := by
+      simp only [Fin.sum_univ_one, one_smul, hpair, Y]
+      rw [blockMatVector_smul, ← chainState_eq_blockMatVector hsum hXE]
+    rw [heq] at hconv
+    exact ⟨v, hconv.mono (Nat.mul_le_mul_left C (Nat.succ_le_succ hh))⟩
+  · have : NeZero N := ⟨hN⟩
+    exact (hKs N hN2 hN4.le _ (hunit N)).exists_isMeasurementConversion
+      (coe_ne_zero_of_norm_eq_one (hunit N))
 
 end LogLogDepth
 

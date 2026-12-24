@@ -10,6 +10,8 @@ public import TNLean.MPS.Tensor.Overlap
 import TNLean.MPS.Preparation.Normal.LogDepthPreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
@@ -81,7 +83,7 @@ theorem exists_isMeasurementConversion_le_log_log_of_mpvState_ne_zero {d D : ℕ
   · exact ⟨0, fun ε hε _ N _ _ h0 => ⟨_, 0, norm_normalizedMPVState h0, by simp,
       (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
         (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
   obtain ⟨c, hc⟩ := exists_preparation_of_isNormal A hA log_log_two_add_one_pos
     monotoneOn_log_add_one (hasBlockStateCircuits_isMeasurementConversion hd2 1)
     (exists_isMeasurementConversion_of_norm_eq_one (by omega))

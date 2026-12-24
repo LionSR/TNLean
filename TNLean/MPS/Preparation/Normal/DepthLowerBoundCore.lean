@@ -7,11 +7,11 @@ module
 
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
+public import QICLean.Circuit.Model.Unitary
 import QICLean.Analysis.Norm.ExpectationOverlap
 import TNLean.MPS.Preparation.Correlations.BlockVariance
 import QICLean.Circuit.Model.UnitaryRing
 import TNLean.MPS.Preparation.Correlations.WindowClustering
-import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The averaging step of the depth lower bound
@@ -36,7 +36,8 @@ the standard deviations of such averages in both states
 * `MPSPreparation.sum_norm_inner_div_le_of_overlap`: the sign-choice step for `Z₁`.
 * `MPSTensor.mpvExpectation_centred_pair`: the pair expectations in `φ_N` equal the connected
   correlator.
-* `MPSTensor.exists_norm_sub_inner_smul_add_le_div_sqrt`: standard deviations of averages.
+* `MPSTensor.HasAverageDeviationBound`: the bound `S/√n` on standard deviations of averages.
+* `MPSTensor.exists_norm_sub_inner_smul_add_le_div_sqrt`: it holds for some `S`.
 * `MPSTensor.norm_mpvConnectedCorrelator_le_of_overlap`: the bound `|G_N| ≤ 6S/√n`.
 -/
 
@@ -197,12 +198,42 @@ theorem mpvExpectation_centred_pair (A : MPSTensor d D) {L N b s : ℕ}
 
 /-! ### Standard deviations of averages -/
 
-/-- **Standard deviations of averages in both states.** For a normal tensor in the gauge
-`eq:ldp_normal_gauge` there is `S ≥ 0` such that: for a Hermitian operator `X` of norm at most
-`4` on `w` sites, placed on the windows starting at `kΔ`, `k < n`, with `w < Δ`,
+/-- The standard deviations of averages are at most `S/√n`: for a Hermitian operator `X` of norm at
+most `4` on `w` sites, placed on the windows starting at `kΔ`, `k < n`, with `w < Δ`,
 `w + 2T ≤ Δ`, `nΔ ≤ N` and `n ≥ 1`, and for real weights `|c_k| ≤ 1/n`, the average
 `Z = ∑ c_k X^{(k)}` satisfies `σ_φ(Z) + σ_ψ(Z) ≤ S/√n` in the normalized vector `φ = φ_N` and in
-any unit vector `ψ` prepared in depth `T`.
+any unit vector `ψ` prepared in depth `T`. -/
+def HasAverageDeviationBound (A : MPSTensor d D) (S : ℝ) : Prop :=
+  ∀ (T w Δ n N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
+  QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ →
+  star ψ ⬝ᵥ ψ = 1 → ∀ (hw : 0 < w) (hwΔ : w < Δ),
+  w + 2 * T ≤ Δ → ∀ (hnΔ : n * Δ ≤ N), 0 < n → mpvState A N ≠ 0 →
+  ∀ X : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ, X.IsHermitian →
+    ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) X‖ ≤ 4 →
+    ∀ c : Fin n → ℝ, (∀ k, |c k| ≤ 1 / n) →
+      ‖(∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
+            (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
+              (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
+            (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N) -
+          ⟪((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N,
+            (∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
+              (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
+                (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
+              (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N)⟫_ℂ •
+            (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N)‖ +
+        ‖(∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
+              (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
+                (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
+            (WithLp.toLp 2 ψ) -
+          ⟪(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N)),
+            (∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
+              (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
+                (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
+              (WithLp.toLp 2 ψ)⟫_ℂ • (WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ ≤
+        S / Real.sqrt n
+
+/-- **Standard deviations of averages in both states.** For a normal tensor in the gauge
+`eq:ldp_normal_gauge` there is `S ≥ 0` with `HasAverageDeviationBound A S`.
 
 This combines the two variance bounds of the chapter's proof of `thm:ldp_depth_lower_bound`
 ("every average of `n` of these operators … has variance at most `C₁/n` in `φ_N`" and "by
@@ -214,33 +245,7 @@ theorem exists_norm_sub_inner_smul_add_le_div_sqrt [NeZero D] {A : MPSTensor d D
     (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
     (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     (hlt1 : ‖lam₂‖ < 1) :
-    ∃ S : ℝ, 0 ≤ S ∧ ∀ (T w Δ n N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
-      QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ →
-      star ψ ⬝ᵥ ψ = 1 → ∀ (hw : 0 < w) (hwΔ : w < Δ),
-      w + 2 * T ≤ Δ → ∀ (hnΔ : n * Δ ≤ N), 0 < n → mpvState A N ≠ 0 →
-      ∀ X : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ, X.IsHermitian →
-        ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) X‖ ≤ 4 →
-        ∀ c : Fin n → ℝ, (∀ k, |c k| ≤ 1 / n) →
-          ‖(∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                  (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N) -
-              ⟪((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N,
-                (∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                  (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                    (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                  (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N)⟫_ℂ •
-                (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N)‖ +
-            ‖(∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                  (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                    (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                (WithLp.toLp 2 ψ) -
-              ⟪(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N)),
-                (∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                  (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                    (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                  (WithLp.toLp 2 ψ)⟫_ℂ • (WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ ≤
-            S / Real.sqrt n := by
+    ∃ S : ℝ, 0 ≤ S ∧ HasAverageDeviationBound A S := by
   set r : ℝ := (‖lam₂‖ + 1) / 2 with hr_def
   obtain ⟨C', hC'0, hvarφ⟩ := exists_norm_sub_inner_smul_sq_le_mpv hL1 hL hA hρ hρfix hρtr hmax
     (r := r) (by rw [hr_def]; linarith) (by rw [hr_def]; linarith) (M := 4) (by norm_num)
@@ -329,33 +334,7 @@ prepared in depth `T` satisfies `|⟨φ_N|ψ⟩| ≥ 1/2`, then `|G_N(𝒪, 𝒪
 This is the right-hand inequality of eq. `eq:ldp_depth_contradiction` in the chapter's proof of
 `thm:ldp_depth_lower_bound` (the chapter's version of arXiv:2307.01696, Theorem 1). -/
 theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
-    (hS : ∀ (T w Δ n N : ℕ) [NeZero N] (ψ : Cfg d N → ℂ),
-      QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ →
-      star ψ ⬝ᵥ ψ = 1 → ∀ (hw : 0 < w) (hwΔ : w < Δ),
-      w + 2 * T ≤ Δ → ∀ (hnΔ : n * Δ ≤ N), 0 < n → mpvState A N ≠ 0 →
-      ∀ X : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ, X.IsHermitian →
-        ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) X‖ ≤ 4 →
-        ∀ c : Fin n → ℝ, (∀ k, |c k| ≤ 1 / n) →
-          ‖(∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                  (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N) -
-              ⟪((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N,
-                (∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                  (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                    (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                  (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N)⟫_ℂ •
-                (((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N)‖ +
-            ‖(∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                  (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                    (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                (WithLp.toLp 2 ψ) -
-              ⟪(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N)),
-                (∑ k : Fin n, (c k : ℂ) • Matrix.toEuclideanLin
-                  (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow (k.val * Δ)
-                    (MPSPreparation.window_lt_and_le hw hwΔ.le hnΔ k.isLt).2) X))
-                  (WithLp.toLp 2 ψ)⟫_ℂ • (WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ ≤
-            S / Real.sqrt n)
+    (hS : HasAverageDeviationBound A S)
     {T N L s' : ℕ} [NeZero N] {ψ : Cfg d N → ℂ}
     (hψ : QuantumCircuit.IsPreparedInDepth (QuantumCircuit.Geometry.ring N) T ψ)
     (hψ1 : star ψ ⬝ᵥ ψ = 1) (hne : mpvState A N ≠ 0)
