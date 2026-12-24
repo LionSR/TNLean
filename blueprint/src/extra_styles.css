@@ -110,6 +110,17 @@ div.content-wrapper {
 	/* no-op for now */
 }
 
+/* A formula with tensor networks is as wide as the text, see tnmath.sty. */
+.tnmath {
+	margin: .8rem 0;
+}
+
+.tnmath img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
 .tenkz-svg-missing {
 	display: inline-block;
 	margin: .35rem .2rem;

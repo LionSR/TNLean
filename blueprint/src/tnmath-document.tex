@@ -1,0 +1,19 @@
+% The preamble of the documents that  tnmath.sty  (print) and  Packages/tnmath.py  (web) write: one for
+% every  tntensors , with a page for each  tnmath .  LuaLaTeX sets them, draws the tensor networks and
+% checks the steps of the proofs.
+\documentclass{article}
+\usepackage{amssymb,amsthm,mathtools}
+\newcounter{chapter}% for macros/common
+\input{macros/common}
+\usepackage{tenkz2}
+% letters, so that no number is taken for one of the blueprint
+\renewcommand\theequation{\alph{equation}}
+% a page is as wide as the text in print and as high as its formula
+\textwidth=418pt \hoffset=-1in \voffset=-1in
+\newsavebox\tnpage
+\newenvironment{tnmath}
+  {\begin{lrbox}\tnpage\begin{minipage}{\textwidth}%
+   \abovedisplayskip=2pt \abovedisplayshortskip=2pt \belowdisplayskip=2pt \belowdisplayshortskip=2pt
+   \noindent\ignorespaces}
+  {\end{minipage}\end{lrbox}%
+   \pagewidth=\textwidth \pageheight=\dimexpr\ht\tnpage+\dp\tnpage\relax \shipout\box\tnpage}

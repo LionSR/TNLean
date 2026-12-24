@@ -35,6 +35,8 @@ leanblueprint web
 `leanblueprint checkdecls` should be run after adding or changing `\lean{...}`
 tags.  The PDF and web builds regenerate `blueprint/print/` and
 `blueprint/web/`.
+They need `xelatex`, `lualatex` and `pdftocairo`: formulas with tensor
+networks (`src/tnmath.sty`) are set by LuaLaTeX.
 
 Build the separate FT--MPS volume from the repository root:
 

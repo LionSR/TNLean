@@ -41,6 +41,15 @@ if ($windows && $^O ne 'MSWin32') {
   chomp $converted;
   $tenkz_root = $converted if $converted ne '';
 }
+my $separator = $windows ? ';' : ':';
 $ENV{'TEXINPUTS'} =
-  "$tenkz_root/tex/tenkz//" . ($windows ? ';' : ':')
+  "$tenkz_root/tex/tenkz//" . $separator . "$tenkz_root/v2/tex//" . $separator
   . ($ENV{'TEXINPUTS'} // '');
+# The formulas with tensor networks, see tnmath.sty; twice, for the numbers of the equations.
+add_cus_dep('tnm', 'pdf', 0, 'tnmath');
+sub tnmath {
+  my ($name, $folder) = fileparse($_[0]);
+  my @lualatex = ('lualatex', '-interaction=nonstopmode', '-halt-on-error',
+    "-output-directory=$folder", "$_[0].tnm");
+  return system(@lualatex) || system(@lualatex);
+}

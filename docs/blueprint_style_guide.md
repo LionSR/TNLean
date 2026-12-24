@@ -365,6 +365,42 @@ native picture bodies beside the mathematics they depict; there is no
 central figure catalogue. The generic web bridge captures those same bodies
 verbatim and compiles them against the pinned package.
 
+### Draw it instead of describing it
+
+Where a picture can say it, the blueprint draws a picture and does not repeat it in words: a definition is the picture
+of the tensor, a proof is a chain of pictures with a reason beside each step. What remains in words is what no picture
+shows, such as a hypothesis, a choice, or the theorem that a step cites. The first section of the chapter on the
+Fundamental Theorem for arbitrary tensors (`chapter/ch25_asymmetric_ft_pictures.tex`) is the model.
+
+Such proofs are written in the language of tenkz 2, whose pictures are symbols in formulas:
+
+```tex
+\begin{tntensors}                       % the tensors of the formulas that follow; equations are counted anew
+    \tndeclare{B}{mps, gray}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+\end{tntensors}
+\begin{tnmath}                          % displays and proofs
+    \begin{tnproof}
+        \tn{ B & V } \by{\eqref{one}} \tn{ V & W & B & V } + \tn{ V' & W' & B & V } \by{\eqref{block}} \tn{ V & C }
+    \end{tnproof}
+\end{tnmath}
+```
+
+A `tnmath` stands on its own line and holds displays only; formulas within a sentence have no pictures. The formulas of
+one `tntensors` may cite each other's equations. They are lettered (a), (b), and so on, apart from the numbers of the
+blueprint. Print and web set the same source with LuaLaTeX, and the web build fails if a step does not follow from
+the equations it cites. Check a chapter before committing it:
+
+```bash
+texlua .deps/tenkz/v2/tex/tn.lua check --strict blueprint/src/chapter/ch25_asymmetric_ft_pictures.tex
+```
+
+One tensor has one look within a section: the same colour for a block and for the bonds that belong to it. Use the
+standard terms: *irreducible block*, *invariant subspace*, *gauge transformation*. Do not call blocks "pieces", and do
+not call the passage to an invariant subspace "cutting".
+
+### Other diagrams
+
 Quantum circuit diagrams are drawn with quantikz (the TikZ library
 `quantikz2`, loaded in `blueprint/src/macros/diagrams.tex`): write a
 `quantikz` environment in a `center` environment beside the construction,

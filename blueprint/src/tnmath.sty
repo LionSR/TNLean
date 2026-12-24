@@ -1,0 +1,52 @@
+% Formulas with tensor networks, in the language of tenkz 2:
+%   \begin{tntensors}  \tndeclare{B}{mps, gray}  \end{tntensors}
+%       the tensors of the formulas that follow, up to the next  tntensors ; equations are counted anew
+%   \begin{tnmath}  \[ \tn{ B & B } = \tn{ C } \]  \end{tnmath}
+%       displays and proofs; they may cite each other's equations with \label and \eqref
+% The formulas of one  tntensors  are a document, \jobname-tnN.tnm , a page for each  tnmath .
+% latexmkrc knows how to set it; the next run of XeLaTeX puts the pages in their places.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage {tnmath} {2026-12-24} {1.0} {Formulas with tensor networks}
+\RequirePackage{graphicx}
+\iow_new:N \g__tnm_document_iow
+\int_new:N \g__tnm_document_int
+\int_new:N \g__tnm_page_int
+\cs_new:Npn \__tnm_name: { \c_sys_jobname_str -tn \int_use:N \g__tnm_document_int }
+\cs_new_protected:Npn \__tnm_write:n #1
+  {
+    \str_set:Nn \l_tmpa_str {#1}
+    \str_replace_all:NVV \l_tmpa_str \c__tnm_hashes_str \c_hash_str         % TeX doubles a # in an argument
+    \iow_now:NV \g__tnm_document_iow \l_tmpa_str
+  }
+\cs_generate_variant:Nn \iow_now:Nn { NV }
+\cs_generate_variant:Nn \str_replace_all:Nnn { NVV }
+\str_const:Ne \c__tnm_hashes_str { \c_hash_str \c_hash_str }
+\cs_new_protected:Npn \__tnm_close:
+  {
+    \int_compare:nNnT \g__tnm_document_int > 0
+      { \__tnm_write:n { \end{document} } \iow_close:N \g__tnm_document_iow }
+  }
+\NewDocumentEnvironment { tntensors } { +b }
+  {
+    \__tnm_close:
+    \int_gincr:N \g__tnm_document_int
+    \int_gzero:N \g__tnm_page_int
+    \iow_open:Ne \g__tnm_document_iow { \__tnm_name: .tnm }
+    \__tnm_write:n { \input{tnmath-document} }
+    \__tnm_write:n {#1}
+    \__tnm_write:n { \begin{document} }
+  } { \ignorespacesafterend }
+\cs_generate_variant:Nn \iow_open:Nn { Ne }
+\NewDocumentEnvironment { tnmath } { +b }
+  {
+    \int_gincr:N \g__tnm_page_int
+    \__tnm_write:n { \begin{tnmath} #1 \end{tnmath} }
+    \[ \vcenter { \hbox:n { \__tnm_page: } } \]
+  } { \ignorespacesafterend }
+\cs_new_protected:Npn \__tnm_page:
+  {
+    \file_if_exist:nTF { \__tnm_name: .pdf }
+      { \includegraphics [ page = \int_use:N \g__tnm_page_int, width = \linewidth ] { \__tnm_name: .pdf } }
+      { \iow_term:e { No~file~\__tnm_name: .pdf. } \fbox { ? } }                 % latexmk reads this line
+  }
+\AtEndDocument { \__tnm_close: }

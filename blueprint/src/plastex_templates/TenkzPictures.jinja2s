@@ -8,3 +8,9 @@ name: TenkzEquation
 <div class="tenkz-equation">
   <div class="tenkz-equation-row">{{ obj }}</div>
 </div>
+
+name: TnMath
+<div class="tnmath">{{ obj.html }}</div>
+
+name: TnTensors
+
