@@ -48,7 +48,6 @@ open ManyBody (IsGapped groundSpace AdmissibleSupport ambientDilation PlaneInter
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
-
 /-- The common template scale dominates the size of each polygonal piece.
 This uses the nonempty family and the actual scale inequality. -/
 private theorem template_pieceScale_le_size {Ctpl : ℝ} {n s₀ : ℕ}
@@ -155,38 +154,6 @@ theorem template_source_entropy_bounds
           add_le_add hmulShell (mul_le_mul_of_nonneg_left hlog hn.le)
         _ = Ce * ((n : ℝ) * (L : ℝ) ^ e + n) := by ring
 
-/-- A fixed-exponent safe-rectangle bound gives one coefficient for the
-actual template target, all whole positive-depth prefixes and all partial
-final rows. The coefficient precedes every finite instance; no entropy
-estimate for a template region or prefix is assumed.
-Source: Lemma 9.4 and the scanner input, `08-scanner.tex`, lines 353--357,
-574--590 and 641--667, at the pinned revision above. -/
-theorem exists_template_source_entropy_bounds
-    (q : ℕ) (hq : 1 ≤ q) (e Cbox : ℝ) (he : 0 < e) (hCbox : 0 ≤ Cbox) :
-    ∃ Ce : ℝ, 0 ≤ Ce ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 →
-        ∀ (A : Finset ↥Λ) (D₀ : ℕ), 1 ≤ D₀ →
-          ∀ {Ctpl : ℝ} {n s₀ : ℕ} (T : Template Ctpl n s₀),
-            24 ≤ Ctpl → T.IsSeparated D₀ (boundaryEndpoints Λ A) →
-            (∀ Q : IntRect, IsSafe Λ A D₀ Q →
-              ManyBody.regionEntropy Ω (rectRegion A Q) ≤
-                Cbox * (Q.size : ℝ) ^ (1 + e)) →
-            (ManyBody.regionEntropy Ω (A.filter fun x ↦ x.val ∈ T.points) ≤
-              Ce * (n : ℝ) ^ (1 + e)) ∧
-            (∀ L : ℕ, 1 ≤ L → L ≤ s₀ →
-              (∀ j : ℕ, j ≤ L →
-                ManyBody.regionEntropy Ω
-                  (positiveDepthPrefix A (fun x ↦ ambientDepth T.points T.nonempty x.val)
-                    (j : ℤ)) ≤ Ce * ((n : ℝ) * (L : ℝ) ^ e + n)) ∧
-              (∀ j : ℕ, 1 ≤ j → j ≤ L → ∀ Y : Finset (ℤ × ℤ),
-                Y ⊆ ambientDilation T.points j \ ambientDilation T.points (j - 1) →
-                ManyBody.regionEntropy Ω
-                  (A.filter fun x ↦ x.val ∈
-                    (ambientDilation T.points (j - 1) \ T.points) ∪ Y) ≤
-                  Ce * ((n : ℝ) * (L : ℝ) ^ e + n))) :=
-  ⟨_, templateSourceEntropyConstant_nonneg q e Cbox,
-    template_source_entropy_bounds q hq e Cbox he hCbox⟩
-
 /-- The literal uniform safe-box estimate at the paper's improved exponent supplies the exact
 original-state entropy antecedents for a physical source scanner whose target is a separated
 template, with the explicit coefficient `templateSourceEntropyConstant q ε_box Cbox`. The global
@@ -226,35 +193,5 @@ theorem template_final_source_entropy_bounds_of_boxEntropy
   obtain ⟨hcore, hprefix⟩ := hsource Λ Ω hΩ S.A D₀ hD T hC hsep hrect
   refine ⟨hcore, ?_⟩
   simpa only [hdepth] using (hprefix L hLpos hL).1
-
-/-- The literal uniform safe-box estimate at the paper's improved exponent
-supplies the exact original-state entropy antecedents for a physical source
-scanner whose target is a separated template. The coefficient is chosen
-before the domain, Hamiltonian, vector, scanner, template and collar scale.
-The global improved safe-box estimate remains an explicit hypothesis.
-Source: `08-scanner.tex`, lines 353--357, 574--590 and 828--844. -/
-theorem exists_template_final_source_entropy_bounds_of_boxEntropy
-    (q R D₀ : ℕ) (hq : 1 ≤ q) (hD : 1 ≤ D₀) {J Δ Cbox : ℝ}
-    (hCbox : 0 ≤ Cbox)
-    (hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ D₀ r ≤
-      Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ))) :
-    ∃ Ce : ℝ, 0 ≤ Ce ∧
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (S : CollarScan ↥Λ (AdmissibleSupport Λ R))
-          {Ctpl : ℝ} {s₀ : ℕ} (T : Template Ctpl S.n s₀),
-          24 ≤ Ctpl → T.IsSeparated D₀ (boundaryEndpoints Λ S.A) →
-          S.depth = (fun x ↦ ambientDepth T.points T.nonempty x.val) →
-          ∀ L : ℕ, 1 ≤ L → L ≤ s₀ →
-            (ManyBody.regionEntropy Ω (S.A.filter fun x ↦ x.val ∈ T.points) ≤
-              Ce * (S.n : ℝ) ^ (1 + (Exponents.boxError : ℝ))) ∧
-            (∀ j : ℕ, j ≤ L →
-              ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
-                Ce * ((S.n : ℝ) * (L : ℝ) ^ (Exponents.boxError : ℝ) + S.n)) :=
-  ⟨_, templateSourceEntropyConstant_nonneg _ _ _,
-    template_final_source_entropy_bounds_of_boxEntropy q R D₀ hq hD hCbox hbox⟩
 
 end TNLean.PEPS.AreaLaw.Scan

@@ -62,28 +62,3 @@ where $U_k$ is the $k$-fold tensor power of the unnormalized maximally entangled
     and averaging over $S_k$ gives $P_{\mathrm{sym}}\xi_{k,\lambda}=\xi_{k,\lambda}$.
 \end{proof}
 
-\begin{lemma}[Isotypic projection at each auxiliary site]
-    \label{thm:al_augmented_prevector_auxiliary_label}
-    \lean{TNLean.PEPS.AreaLaw.Scan.labelProj_auxiliary_mulVec_augmentedReplicaPrevector}
-    \leanok
-    \uses{def:al_scan_auxiliary_coordinates}
-    For each auxiliary site $b\in\{\mathrm{false},\mathrm{true}\}$, let
-    $\Pi_{\{b\},\lambda}$ denote the central projection for the
-    $S_k$-action on the $k$ copies at site $b$. Then
-    \begin{align*}
-        \Pi_{\{b\},\lambda}\xi_{k,\lambda}=\xi_{k,\lambda}.
-    \end{align*}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:al_augmented_subsystem_action}
-    Put $w=(I_C\otimes\Pi_\lambda)U_k$.
-    Because each pair in $U_k$ is symmetric between $C$ and $R$, the commuting
-    idempotent projections $\Pi_\lambda\otimes I_R$ and $I_C\otimes\Pi_\lambda$
-    agree on $U_k$, so both fix $w$ and hence fix
-    $v_{k,\lambda}=\Omega^{\otimes k}\otimes w$.
-    Since the bijection $E_k$ intertwines the copy actions on $C$ and $R$ with
-    the single-site actions at $\mathrm{false}$ and $\mathrm{true}$,
-    $\Pi_{\{b\},\lambda}\xi_{k,\lambda}=\xi_{k,\lambda}$ for each
-    $b\in\{\mathrm{false},\mathrm{true}\}$.
-\end{proof}

@@ -42,8 +42,7 @@ places primaries first, initial belt regions second, and replacements by generat
 
 \begin{lemma}[A uniform lower bound on nonprimary birth lengths]
     \label{thm:area_law_repair_positive_rank_length_lower_bound}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_repairStage_positive_rank_length_lower_bound,
-        TNLean.PEPS.AreaLaw.Geometry.repairStage_positive_rank_length_lower_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.repairStage_positive_rank_length_lower_bound}
     \leanok
     \uses{def:area_law_repair_characteristic_length,def:area_law_repair_birth_rank,def:area_law_two_family_scale_thresholds}
     For every $U\in\mathbb R$ there is $K\in\mathbb N$ with the
@@ -78,7 +77,7 @@ places primaries first, initial belt regions second, and replacements by generat
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Templates for the remembered birth regions]
     \label{thm:area_law_repair_birth_templates}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_repairStage_birth_templates}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.repairStage_birth_templates_of_le}
     \leanok
     \uses{def:area_law_repair_characteristic_length,def:area_law_repair_birth_rank,def:area_law_template,def:area_law_hamiltonian}
     Fix $C_{\rm tpl}\ge1$. There exist $C_P\ge1$ and $C_B>0$ such that for every $D_0\in\mathbb R$
@@ -114,9 +113,9 @@ places primaries first, initial belt regions second, and replacements by generat
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_primary_scanner_constant,def:area_law_primary_birth_template,thm:area_law_primary_fragment_union,thm:area_law_dyadic_layer_distance,thm:area_law_primary_birth_template_points,thm:area_law_primary_birth_template_clearance,thm:area_law_primary_scale_limits,thm:area_law_belt_replacement_templates,thm:area_law_belt_birth_template_clearance,thm:area_law_descendant_birth_template_clearance,def:area_law_repair_characteristic_length}
-    Fix $C_P$ from Lemma~\ref{thm:area_law_primary_scanner_constant}, $C_B$ from
-    Lemma~\ref{thm:area_law_belt_replacement_templates}, $T_0\ge1$ from
+    \uses{thm:area_law_primary_scanner_constant,thm:area_law_belt_templates,thm:area_law_replacement_templates,def:area_law_primary_birth_template,thm:area_law_primary_fragment_union,thm:area_law_dyadic_layer_distance,thm:area_law_primary_birth_template_points,thm:area_law_primary_birth_template_clearance,thm:area_law_primary_scale_limits,thm:area_law_belt_birth_template_clearance,thm:area_law_descendant_birth_template_clearance,def:area_law_repair_characteristic_length}
+    Fix $C_P$ from Lemma~\ref{thm:area_law_primary_scanner_constant}, put
+    $C_B=32C_{\rm tpl}$, take $T_0\ge1$ from
     Lemma~\ref{thm:area_law_descendant_birth_template_clearance}, and $K$ dominating the
     thresholds of Lemmas~\ref{thm:area_law_primary_scale_limits},
     \ref{thm:area_law_belt_birth_template_clearance}, and
@@ -127,12 +126,12 @@ places primaries first, initial belt regions second, and replacements by generat
     Lemma~\ref{thm:area_law_primary_birth_template_clearance} ($\|y-z\|_\infty\ge C_0r_k$),
     and Lemma~\ref{thm:area_law_primary_scale_limits} ($n^\beta\le r_k/4$) yield
     (\ref{eq:area_law_birth_template_clearance}); for $q=1$ (initial belt),
-    Lemmas~\ref{thm:area_law_belt_replacement_templates} and
+    Lemmas~\ref{thm:area_law_belt_templates} and
     \ref{thm:area_law_belt_birth_template_clearance} give the template with $s_0=t_k$ and
     (\ref{eq:area_law_birth_template_clearance}).
     At $N+1$: old identifiers inherit their witness unchanged by (\ref{eq:area_law_repair_characteristic_length}),
     while a fresh replacement has $q=N+2\ge2$ and $u=d(S_p^{(N)})$, so
-    Lemmas~\ref{thm:area_law_belt_replacement_templates} and
+    Lemmas~\ref{thm:area_law_replacement_templates} and
     \ref{thm:area_law_descendant_birth_template_clearance} supply the template with $s_0=2u$,
     $n=\lceil C_Bu\rceil$, and (\ref{eq:area_law_birth_template_clearance}).
 \end{proof}

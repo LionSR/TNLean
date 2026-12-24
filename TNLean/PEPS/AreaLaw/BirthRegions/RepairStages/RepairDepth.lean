@@ -9,8 +9,6 @@ public import QICLean.Analysis.Real.IteratedPowerDepth
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
 import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
-import Mathlib.Algebra.Order.Star.Real
-import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Depth and descendant count of a repair branch
@@ -38,9 +36,6 @@ construct the repairs or verify the isolated-star induction.
 
 * `log_repairHalfSide_iterate_le`: `log d^[j] S ≤ ρ₀ ^ j log S`.
 * `exists_repair_depth_bound`: the depth bound `j ≤ C + C log log (e^e + S)`.
-* `exists_repair_descendant_count_bound`: `geometry:descendant-count`.
-* `exists_repair_descendant_count_layer_bound`: the layer form `C (k + 1) ^ C`.
-* `eventually_fine_clearance`: `geometry:fine-clearance`.
 
 ## References
 
@@ -195,19 +190,6 @@ theorem sum_pow_le_repairDescendantCountConstant {Sstar : ℝ} (hSstar : 1 < Sst
   exact (hcount S hS m hm').trans (mul_rpow_le_max_mul_rpow hC
     (Real.log_nonneg (by linarith [Real.add_one_le_exp (1 : ℝ)])) hxy hy1)
 
-/-- **Descendant count of an initial mark** (`geometry:descendant-count`). For a
-stopping scale `S_* > 1` there is a constant `C > 0` such that, for every positive
-initial scale `S` and every generation `m` of its branch whose scale `d^[m] S` is
-at least `S_*`, the at most `9 ^ j` marks of each generation `j ≤ m` number in
-total at most `C (log (S + 2)) ^ C`. One may take
-`C = repairDescendantCountConstant S_*`.
-Source: Section 11, `10-geometry.tex`, lines 670–682. -/
-theorem exists_repair_descendant_count_bound {Sstar : ℝ} (hSstar : 1 < Sstar) :
-    ∃ C : ℝ, 0 < C ∧ ∀ S : ℝ, 0 < S → ∀ m : ℕ, Sstar ≤ repairHalfSide^[m] S →
-      ∑ j ∈ Finset.range (m + 1), (9 : ℝ) ^ j ≤ C * Real.log (S + 2) ^ C :=
-  ⟨_, repairDescendantCountConstant_pos Sstar,
-    sum_pow_le_repairDescendantCountConstant hSstar⟩
-
 /-- The layer form `max (C A ^ C) C` of the descendant-count constant, for initial
 scales at most `M 2 ^ k`: here `C = repairDescendantCountConstant S_*` and
 `A = log (M + 2) + 1`. Auxiliary to the explicit constant of Theorem 1.1
@@ -272,30 +254,6 @@ theorem sum_pow_le_repairDescendantLayerConstant {Sstar : ℝ} (hSstar : 1 < Sst
             ≤ C * A ^ C * ((k : ℝ) + 1) ^ max (C * A ^ C) C :=
               mul_le_mul_of_nonneg_left hexp hCA
           _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
-
-/-- **Descendant count at layer `k`.** If the initial scale is at most `M 2 ^ k`,
-the descendant count of `geometry:descendant-count` is at most `C (k + 1) ^ C`,
-with `C` depending only on `S_*` and `M`; one may take
-`C = repairDescendantLayerConstant S_* M`.
-Source: Section 11, `10-geometry.tex`, lines 682–686. -/
-theorem exists_repair_descendant_count_layer_bound {Sstar : ℝ} (hSstar : 1 < Sstar)
-    {M : ℝ} (hM : 0 < M) :
-    ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, ∀ S : ℝ, 0 < S → S ≤ M * 2 ^ k →
-      ∀ m : ℕ, Sstar ≤ repairHalfSide^[m] S →
-        ∑ j ∈ Finset.range (m + 1), (9 : ℝ) ^ j ≤ C * ((k : ℝ) + 1) ^ C :=
-  ⟨_, repairDescendantLayerConstant_pos Sstar M,
-    sum_pow_le_repairDescendantLayerConstant hSstar hM⟩
-
-/-- **Fine clearance threshold** (`geometry:fine-clearance`). For fixed `c₁ > 0`
-and `C_B ≥ 0`, every sufficiently large `u` satisfies
-`2 ⌈C_B u⌉ ^ β < c₁ u ^ ρ₀`. This is possible because `ρ₀ > β`; the threshold is
-`fineClearanceThreshold c₁ C_B`.
-Source: Section 11, `10-geometry.tex`, lines 761–768. -/
-theorem eventually_fine_clearance {c₁ CB : ℝ} (hc₁ : 0 < c₁) (hCB : 0 ≤ CB) :
-    ∀ᶠ u : ℝ in atTop,
-      2 * (⌈CB * u⌉₊ : ℝ) ^ (Exponents.beta : ℝ) < c₁ * u ^ (Exponents.rho : ℝ) :=
-  eventually_atTop.2 ⟨fineClearanceThreshold c₁ CB,
-    fun _ hu ↦ fine_clearance_of_fineClearanceThreshold_le hc₁ hCB hu⟩
 
 end TNLean.PEPS.AreaLaw.Geometry
 end

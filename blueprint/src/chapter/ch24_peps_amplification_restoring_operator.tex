@@ -130,24 +130,3 @@ $\eta=\Omega\otimes\sum_x\sqrt{p_x}|x\rangle_{s'}|x\rangle_{e'}$.
     Lemma~\ref{thm:al_amp_restoring_failure}.
 \end{proof}
 
-\begin{lemma}[The restoring operator at large scales]
-    \label{thm:al_amp_restoring_large_scales}
-    \lean{TNLean.PEPS.AreaLaw.exists_restoringOperator_estimates}
-    \leanok
-    \uses{thm:al_amp_restoring_estimates}
-    Fix $q\ge1$, a range $R$, a strength $J\ge0$, a gap $\Delta>0$, $C_0\ge0$,
-    and an integer $K\ge0$. There exists a threshold $N$, depending only on these
-    parameters, such that for every $n\ge N$, every
-    range-$R$ interaction of strength $J$ on a finite induced lattice domain
-    with a unit ground vector $\Omega$ of full-system gap $\Delta$, and every
-    pair of disjoint subsets $X,Y$ such that $X$, $Y$, and $S_0$ each have at
-    most $C_0n$ crossing edges, the estimates of
-    Lemma~\ref{thm:al_amp_restoring_estimates} hold at width $w=n^{3/5}$ with
-    $3\sqrt\delta=3n^{-K}$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:al_amp_typical_projectors}
-    Lemma~\ref{thm:al_amp_typical_projectors} bounds the three tail weights
-    $1-\operatorname{tr}(\rho_AP_A^w)$ by $\delta=n^{-2K}$, and
-    $\sqrt{n^{-2K}}=n^{-K}$.
-\end{proof}

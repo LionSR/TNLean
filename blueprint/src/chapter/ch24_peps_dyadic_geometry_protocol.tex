@@ -237,8 +237,7 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     \label{thm:peps_dyadic_protocol_consequences}
     \lean{TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol.traceNorm_physicalDensity_sub_le,
         TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol.separationBounded,
-        TNLean.PEPS.Approximation.DyadicProtocol.participation_eq_card,
-        TNLean.PEPS.Approximation.DyadicProtocol.participation_le_of_uses}
+        TNLean.PEPS.Approximation.DyadicProtocol.participation_eq_card}
     \leanok
     \uses{def:peps_dyadic_protocol,def:peps_dyadic_used_parties}
     Let a protocol satisfy the Section~8 bounds of
@@ -260,33 +259,6 @@ of such a protocol is Lemma~\ref{prop:peps_dyadic_protocol}.
     reference vectors agree at the first stage, so the first item is
     Lemma~\ref{thm:peps_protocol_density} with
     $C_{\rm ch}=C_N$ and $C_{\rm step}=C_{\rm hole}=C_E$. The second is the address bound of
-    item~3 applied to the two endpoints of a link. For the last, the participation
-    of a party is the number of nonprivate gates of all changes in which it
-    participates, and Lemma~\ref{thm:peps_dyadic_lifetime_parties} bounds it.
+    item~3 applied to the two endpoints of a link.
 \end{proof}
 
-\begin{lemma}[Retained norm of a protocol with the Section 8 bounds]
-    \label{thm:peps_dyadic_protocol_retained_norm}
-    \lean{TNLean.PEPS.Approximation.DyadicProtocol.IsDistributionProtocol.retained_norm_and_trace_le}
-    \leanok
-    \uses{def:peps_dyadic_protocol}
-    Let a protocol satisfy the Section~8 bounds of
-    Definition~\ref{def:peps_dyadic_protocol} with $C_E\ge0$, on a square of side
-    $L\ge1$, for a unit vector $\Omega$. Then the final circuit vector $\Psi_n$
-    and its physical density
-    $\rho=\Tr_{\rm private}|\Psi_n\rangle\langle\Psi_n|$ satisfy
-    \begin{align}
-        \lVert\Psi_n\rVert & \ge1-C_EL^{-57}-C_NC_EL^{-17},             &
-        1-\tr\rho          & \le2\left(C_EL^{-57}+C_NC_EL^{-17}\right).
-    \end{align}
-    without renormalizing any intermediate vector
-    (\cite[Section~8.1]{OpenAI2026PolynomialPEPS}).
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_protocol_retained_norm}
-    As in the proof of Lemma~\ref{thm:peps_dyadic_protocol_consequences}, the
-    hypotheses of Lemma~\ref{thm:peps_protocol_density} hold with
-    $C_{\rm ch}=C_N$ and $C_{\rm step}=C_{\rm hole}=C_E$, and
-    Lemma~\ref{thm:peps_protocol_retained_norm} gives both estimates.
-\end{proof}

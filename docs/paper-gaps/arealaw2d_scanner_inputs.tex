@@ -240,9 +240,9 @@ $0\le\beta_k\le C_\beta\log(k+2)$ and an energy remainder tending to zero as
 $k\to\infty$ when $\overline H_k\mathrm{pre}=E_0\mathrm{pre}$, and telescopes
 over the $2nm$ rounds.\footnote{All-round and telescoped
     transport bounds:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph},
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound},
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.sum_actualRoundData_logNormSq_sub}, and
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualRounds_entropy_integral_le_planeDomainGraph_of_finiteFamilyTransportBound}.}
 
 \paragraph{Transported leaf measures and integrated charge defect.}
 The leaf measures on the one-copy unit sphere (from QICLean revision
@@ -293,7 +293,7 @@ $N^{\mathrm{fill}}_{s,k,\mathrm{pre}}$ for the filtered norm after $s$ charges,
 The bound (\ref{eq:arealaw2d_scanner_inputs_charge_sum})
 requires only interval integrability of the scalar defect.\footnote{All-round
     charge integral bound:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBound}.}
 
 \section{Step 3: Leaf masses and parameter regularity}
 
@@ -366,9 +366,7 @@ and the marginal log-moment bound holds on $|u|\le c_0/\sqrt{\mathcal B}$ with
 $C_0=512\mathrm e(2/g)$ and $c_0=[32\sqrt{1+2/g}]^{-1}$ while retaining
 (\ref{eq:arealaw2d_scanner_inputs_marginal_closeness}).\footnote{Truncated
     marginal moment and tail declarations:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_regionState_moment_tail_bounds},
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_statusMarginal_moment_bounds},
-    and \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_source_statusMarginal_moment_bounds}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_regionState_moment_tail_bounds_explicit}.}
 
 \paragraph{Target typical window and final collar parameters.}
 In \path{TNLean/PEPS/AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean}, under the paper's
@@ -389,7 +387,7 @@ $S_0=\{x\in A:\operatorname{dist}_\infty(x,T)\le L\}$ satisfy\footnote{Target
 Because $|\partial_\Lambda X|\le 4n$, the crossing capacity $\mathcal B_X$ of
 $X$ has no factor of $D$ and satisfies\footnote{Target crossing capacity:
     \leanid{Entropy.one_le_cutLogBudget} and
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit}.}
 \begin{align}
     1\le\mathcal B_X\le C_Bn(\log n)^{12}.
     \label{eq:arealaw2d_scanner_inputs_target_budget}
@@ -402,7 +400,7 @@ $s_X=S_{\widetilde\Omega}(X)$~\cite{OpenAI2026AreaLaw}
 (\path{07-comparators.tex}, lines~37--53) is at most $n^{-100}$ for $n\ge N$,
 so the typical eigenvalue set is nonempty and its total mass $z$ and each
 typical eigenvalue $p_i$ satisfy\footnote{Target typical window:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_truncated_target_typical_window}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit}.}
 \begin{align}
     1-n^{-100}\le z\le1,\qquad
     \mathrm e^{-s_X-w}\le p_i\le\mathrm e^{-s_X+w}.
@@ -419,8 +417,7 @@ $n$; while condition (\ref{eq:arealaw2d_moment_margin}) is not used in the
 bootstrap step, the final collar parameters of~\cite[Section~9, lines~839--865]{OpenAI2026AreaLaw}
 satisfy it with margin $499879/2000000$ at $W=n^{1/20000}$.\footnote{Moment-radius
     scale bounds:
-    \leanid{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_a_le_moment_radius}
-    and \leanid{TNLean.PEPS.AreaLaw.Scan.exists_final_a_le_moment_radius}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.a_le_moment_radius_of_momentRadiusThreshold_le}.}
 
 \section{Step 5: Charge-round energy and H\"older accounting}
 
@@ -460,7 +457,7 @@ with $a=W/K$ into a power of $\log n$ then gives, for all $n\ge N$,
 matching the energy-error functional of lines~507--511 prior to round
 selection.\footnote{Defect nonnegativity and normalized energy coefficients:
     \leanid{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualChargeEntropyDefect_nonneg} and
-    \leanid{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_actualCharge_energy_coefficients}.}
+    \leanid{TNLean.PEPS.AreaLaw.Scan.ScannerExponents.actualCharge_energy_coefficients_of_threshold_le}.}
 
 \section{Effect on the source statement}
 
