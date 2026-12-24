@@ -303,3 +303,15 @@ converted one form of the conclusion into the other are gone.
 | `Approximation/FrameChanges/DyadicResizeStep.lean` | `resize_step_isSourceBounded` → `resize_step`, `resize_step_reading_isSourceBounded_of_le` → `resize_step_reading_of_le` |
 | `Approximation/FrameChanges/DyadicSuppliedPatchSteps.lean` (deleted; the supplied patches are in `GuideFramePatchData.lean`) | `pointTreatment_step_supplied_of_le`, `resize_step_supplied_of_le` |
 | `Approximation/FrameChanges/GuideFrameRewriteCircuit.lean` | `PlaneConditions.exists_originalCircuit_isSourceBounded` → `PlaneConditions.hasFrameChange` |
+
+## Remaining repeated arguments
+
+The marginal estimates of the truncated ground vector are proved once, at the named locality
+constants of the companion library; the version with arbitrary constants `C₃`, `c₃` had no other
+use. The disjointness and covering of the translated edge blocks are the general facts about a
+region and its complement, and the two flux creation theorems of the torus share their three
+identities on tree and cycle bonds.
+
+| Module | Deleted declarations |
+|---|---|
+| `AreaLaw/Scanner/Statuses/ActualMarginalTails.lean` | `truncated_regionState_moment_tail_bounds_of_locality` |
