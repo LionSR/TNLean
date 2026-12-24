@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
 
 /-!
 # The finite-prefix ground-state construction for the product branch

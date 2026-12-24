@@ -5,16 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import TNLean.MPS.Tensor.IsometricBondCompression
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPointEmbedding
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.Cohomology.ProjectiveUnitary
-public import Mathlib.Data.Fin.Embedding
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.IsometricBondCompression
 
 /-!
 # Smaller fixed-point tensors in the common physical space

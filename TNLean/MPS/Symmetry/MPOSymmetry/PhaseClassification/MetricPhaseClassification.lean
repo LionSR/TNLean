@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedNormality
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhasePath
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Classification of symmetric phases by action associators

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
-public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorForward
 public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
+public import TNLean.MPS.MPU.DomainWall.DetectorGeometry
+import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorForward
 
 /-!
 # Unconditional finite-group anomaly detector under the line-2108 prose ordering

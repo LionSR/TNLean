@@ -6,13 +6,17 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
-public import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
-public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 
 /-!
 # The absorbed gauge family and per-vertex scalar of the general normal PEPS comparison

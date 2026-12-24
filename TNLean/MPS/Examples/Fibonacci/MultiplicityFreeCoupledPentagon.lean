@@ -46,7 +46,7 @@ def scalarMatGL {n : ℕ} (hn : n ≤ 1) (z : ℂ) (hz : z ≠ 0) : GL (Fin n) �
     have hij : i = j := Fin.ext (by omega)
     subst hij
     change (∑ k : Fin n, z * z⁻¹) = (1 : Matrix (Fin n) (Fin n) ℂ) i i
-    rw [Finset.sum_eq_single i (fun k _ hk ↦ (hk (Fin.ext (by omega))).elim) (by simp),
+    rw [Fintype.sum_eq_single i (fun k hk ↦ (hk (Fin.ext (by omega))).elim),
       Matrix.one_apply_eq]
     exact mul_inv_cancel₀ hz
   inv_val := by
@@ -54,7 +54,7 @@ def scalarMatGL {n : ℕ} (hn : n ≤ 1) (z : ℂ) (hz : z ≠ 0) : GL (Fin n) �
     have hij : i = j := Fin.ext (by omega)
     subst hij
     change (∑ k : Fin n, z⁻¹ * z) = (1 : Matrix (Fin n) (Fin n) ℂ) i i
-    rw [Finset.sum_eq_single i (fun k _ hk ↦ (hk (Fin.ext (by omega))).elim) (by simp),
+    rw [Fintype.sum_eq_single i (fun k hk ↦ (hk (Fin.ext (by omega))).elim),
       Matrix.one_apply_eq]
     exact inv_mul_cancel₀ hz
 
@@ -76,9 +76,9 @@ theorem regaugeMultiBlockLSymbols_scalarMultiBlockGauge (hM1 : ∀ a x y, M a x 
   unfold regaugeMultiBlockLSymbols
   have hsub : ∀ {u : Fin r} {v w : Fin s} (i₁ i₂ : Fin (M u v w)), i₁ = i₂ :=
     fun {u v w} i₁ i₂ ↦ Fin.ext (by have := hM1 u v w; omega)
-  rw [Finset.sum_eq_single p.2.1 (fun i' _ hi ↦ (hi (hsub i' p.2.1)).elim) (by simp),
-    Finset.sum_eq_single p.2.2 (fun j' _ hj ↦ (hj (hsub j' p.2.2)).elim) (by simp),
-    Finset.sum_eq_single q.2.1 (fun k' _ hk ↦ (hk (hsub k' q.2.1)).elim) (by simp)]
+  rw [Fintype.sum_eq_single p.2.1 (fun i' hi ↦ (hi (hsub i' p.2.1)).elim),
+    Fintype.sum_eq_single p.2.2 (fun j' hj ↦ (hj (hsub j' p.2.2)).elim),
+    Fintype.sum_eq_single q.2.1 (fun k' hk ↦ (hk (hsub k' q.2.1)).elim)]
   rfl
 
 /-- An entry of an invertible matrix between subsingleton index types is nonzero. -/
@@ -89,7 +89,7 @@ theorem entry_ne_zero_of_mul_eq_one_subsingleton {α β : Type*} [Fintype β]
   intro h0
   have h1 := congrFun (congrFun hAK p) p
   simp only [Matrix.mul_apply, Matrix.one_apply_eq] at h1
-  rw [Finset.sum_eq_single q (fun r _ hr ↦ (hr (Subsingleton.elim r q)).elim) (by simp), h0,
+  rw [Fintype.sum_eq_single q (fun r hr ↦ (hr (Subsingleton.elim r q)).elim), h0,
     zero_mul] at h1
   exact zero_ne_one h1
 
@@ -153,12 +153,12 @@ theorem exists_unitNormalized_multiBlockGaugeEquiv {e : Fin r} {dual : Fin r →
     have hz : z = y := hMe_eq i; have hc' : c' = c := hNf_el μ
     subst z; subst c'
     have hpent := hL.2 e e c c c x y y y (hi0 y) (hi0 y) j k (hμ0 c) (hμ0 c)
-    rw [Finset.sum_eq_single e (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun η _ ↦ (hv (hNf_el η)).elim) (by simp),
-      Finset.sum_eq_single (hi0 y) (fun n _ hn ↦ (hn (hsubM n _)).elim) (by simp),
-      Finset.sum_eq_single (hμ0 e) (fun η _ hη ↦ (hη (hsubNf_e η _)).elim) (by simp),
-      Finset.sum_eq_single (hμ0 c) (fun χ' _ hχ ↦ (hχ (hsubNf_e χ' _)).elim) (by simp),
-      Finset.sum_eq_single j (fun l _ hl ↦ (hl (hsubM l j)).elim) (by simp),
+    rw [Fintype.sum_eq_single e (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+          Finset.sum_eq_zero fun η _ ↦ (hv (hNf_el η)).elim),
+      Fintype.sum_eq_single (hi0 y) (fun n hn ↦ (hn (hsubM n _)).elim),
+      Fintype.sum_eq_single (hμ0 e) (fun η hη ↦ (hη (hsubNf_e η _)).elim),
+      Fintype.sum_eq_single (hμ0 c) (fun χ' hχ ↦ (hχ (hsubNf_e χ' _)).elim),
+      Fintype.sum_eq_single j (fun l hl ↦ (hl (hsubM l j)).elim),
       hFee, mul_one] at hpent
     have hne := hL_ec_ne c x y ⟨y, hi0 y, j⟩ ⟨c, k, hμ0 c⟩
     have hsq : diag y * L e c x y ⟨y, hi0 y, j⟩ ⟨c, k, hμ0 c⟩ =
@@ -172,12 +172,12 @@ theorem exists_unitNormalized_multiBlockGaugeEquiv {e : Fin r} {dual : Fin r →
     have hz : z = x := (hMe_eq j).symm; have hc' : c' = a := hNf_er μ
     subst z; subst c'
     have hpent := hL.2 a e e a e x y x x i (hi0 x) (hi0 x) k (hμ0 e) (hν0 a)
-    rw [Finset.sum_eq_single a (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-          Finset.sum_eq_zero fun η _ ↦ (hv (hNf_er η)).elim) (by simp),
-      Finset.sum_eq_single i (fun n _ hn ↦ (hn (hsubM n i)).elim) (by simp),
-      Finset.sum_eq_single (hν0 a) (fun η _ hη ↦ (hη (hsubNf_er η _)).elim) (by simp),
-      Finset.sum_eq_single (hν0 a) (fun χ' _ hχ ↦ (hχ (hsubNf_er χ' _)).elim) (by simp),
-      Finset.sum_eq_single (hi0 x) (fun l _ hl ↦ (hl (hsubM l _)).elim) (by simp),
+    rw [Fintype.sum_eq_single a (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+          Finset.sum_eq_zero fun η _ ↦ (hv (hNf_er η)).elim),
+      Fintype.sum_eq_single i (fun n hn ↦ (hn (hsubM n i)).elim),
+      Fintype.sum_eq_single (hν0 a) (fun η hη ↦ (hη (hsubNf_er η _)).elim),
+      Fintype.sum_eq_single (hν0 a) (fun χ' hχ ↦ (hχ (hsubNf_er χ' _)).elim),
+      Fintype.sum_eq_single (hi0 x) (fun l hl ↦ (hl (hsubM l _)).elim),
       hFae, mul_one] at hpent
     have hne := hL_ae_ne a x y ⟨x, i, hi0 x⟩ ⟨a, k, hν0 a⟩
     have hsq : L a e x y ⟨x, i, hi0 x⟩ ⟨a, k, hν0 a⟩ * L a e x y ⟨x, i, hi0 x⟩ ⟨a, k, hν0 a⟩ =

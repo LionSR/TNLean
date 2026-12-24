@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # Exact two-block parent space for the clockwise quantum double

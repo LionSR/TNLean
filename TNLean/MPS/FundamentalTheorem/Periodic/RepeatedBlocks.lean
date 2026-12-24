@@ -6,9 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # Repeated periodic blocks

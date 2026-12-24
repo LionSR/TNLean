@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Boundary permutations controlled by actual cycle coordinates

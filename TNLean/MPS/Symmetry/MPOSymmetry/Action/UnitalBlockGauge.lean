@@ -9,6 +9,8 @@ public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TransferMetric
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Unital representatives of a family of blocks with a symmetry

@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
-public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
+import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 
 /-!
 # Bulk births, deaths and the lens exchange, conditional on Proposition 3.4

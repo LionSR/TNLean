@@ -7,6 +7,13 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Eigenspace.Zero
 
 /-!
 # Multiplicity-`m` spectral fixed-point bases and single-block `L`-symbol gauge algebra
@@ -36,7 +43,7 @@ Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, Sections 3 and 5 
 
 noncomputable section
 
-open Filter Topology ManyBody MPOTensor MPSTensor MPTensor
+open Filter Topology MPOTensor MPSTensor MPTensor
 open TNLean.MPS.MixedTransferSpectrum TNLean.MPS.LSymbolSpectralReduction
 open scoped BigOperators Matrix ComplexOrder MatrixOrder Kronecker
 

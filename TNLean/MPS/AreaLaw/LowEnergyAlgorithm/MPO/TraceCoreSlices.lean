@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 public import TNLean.MPS.Operator.Product.OperatorProduct
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.Fin.Rev
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Logic.Equiv.Prod
-public import Mathlib.Data.List.OfFn
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Trace contractions and interior slices

@@ -6,13 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.ManyBody.Sites.ThreeRegion.Cut
-public import Mathlib.Data.Fintype.EquivFin
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
 
 /-!
 # Regional middle factors under a change of region
@@ -104,12 +100,22 @@ private theorem three_region_reindex_prescribed_factors
       U.reindex e e = ∑ z, (AL z ⊗ₖ (1 : Matrix n n ℂ)) ⊗ₖ UM z ∧
       V.reindex e e = ∑ z, ((1 : Matrix l l ℂ) ⊗ₖ BR z) ⊗ₖ VM z := by
   intro e D U V
-  refine ⟨?_, ?_, ?_⟩ <;>
-    ext ⟨⟨a, c⟩, b⟩ ⟨⟨a', c'⟩, b'⟩ <;>
-    by_cases ha : a = a' <;> by_cases hb : b = b' <;> by_cases hc : c = c' <;>
-    simp [e, D, U, V, exteriorMiddleEquiv, Matrix.reindex_apply,
-      Matrix.kroneckerMap_apply, Matrix.sum_apply,
-      Finset.mul_sum, ha, hb, hc, mul_comm, add_right_comm]
+  refine ⟨?_, ?_, ?_⟩ <;> ext ⟨⟨a, c⟩, b⟩ ⟨⟨a', c'⟩, b'⟩
+  · change HL a a' * (1 : Matrix m m ℂ) b b' * (1 : Matrix n n ℂ) c c' +
+        (1 : Matrix l l ℂ) a a' * HM b b' * (1 : Matrix n n ℂ) c c' +
+        (1 : Matrix (l × m) (l × m) ℂ) (a, b) (a', b') * HR c c' =
+      (HL a a' * (1 : Matrix n n ℂ) c c' + (1 : Matrix l l ℂ) a a' * HR c c') *
+          (1 : Matrix m m ℂ) b b' +
+        (1 : Matrix (l × n) (l × n) ℂ) (a, c) (a', c') * HM b b'
+    rw [← Matrix.one_kronecker_one, ← Matrix.one_kronecker_one, Matrix.kroneckerMap_apply,
+      Matrix.kroneckerMap_apply]
+    ring
+  · change (∑ z, AL z ⊗ₖ UM z) (a, b) (a', b') * (1 : Matrix n n ℂ) c c' = _
+    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun z _ ↦ mul_right_comm _ _ _
+  · change (1 : Matrix l l ℂ) a a' * (∑ z, VM z ⊗ₖ BR z) (b, c) (b', c') = _
+    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun z _ ↦ by rw [mul_comm (VM z b b'), mul_assoc]
 
 /-- A ring homomorphism commutes with extracting the two marked coefficients.
 The order of every noncommutative product is retained.
@@ -575,20 +581,8 @@ private theorem changingOldConfigEquiv_apply (E J : Finset V)
     changingOldConfigEquiv β E J x =
       ((fun v : ↥(J \ E) ↦ x v.val, fun v : {v // v ∉ E ∪ J} ↦ x v.val),
         (fun v : ↥(E \ J) ↦ x v.val, fun v : ↥(E ∩ J) ↦ x v.val)) := by
-  apply Prod.ext
-  · apply Prod.ext
-    · funext v
-      simp [changingOldConfigEquiv, changingOldExteriorConfigEquiv,
-        Equiv.prodCongr, ManyBody.complementUnionEquiv]
-    · funext v
-      rfl
-  · apply Prod.ext
-    · funext v
-      simp [changingOldConfigEquiv, changingOldMiddleConfigEquiv,
-        Equiv.prodCongr, ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
-    · funext v
-      simp [changingOldConfigEquiv, changingOldMiddleConfigEquiv,
-        Equiv.prodCongr, ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
+  refine Prod.ext rfl (Prod.ext ?_ ?_) <;> funext v <;>
+    exact ManyBody.configurationCongr_apply β _ _ _
 
 /-- Every new four-region coordinate is the restriction to its actual sites. -/
 private theorem changingNewConfigEquiv_apply (E J : Finset V)
@@ -596,22 +590,10 @@ private theorem changingNewConfigEquiv_apply (E J : Finset V)
     changingNewConfigEquiv β E J x =
       ((fun v : ↥(E \ J) ↦ x v.val, fun v : {v // v ∉ E ∪ J} ↦ x v.val),
         (fun v : ↥(J \ E) ↦ x v.val, fun v : ↥(E ∩ J) ↦ x v.val)) := by
-  apply Prod.ext
-  · apply Prod.ext
-    · funext v
-      simp [changingNewConfigEquiv, changingNewExteriorConfigEquiv,
-        changingOldExteriorConfigEquiv, Equiv.prodCongr, ManyBody.complementUnionEquiv]
-    · funext v
-      rfl
-  · apply Prod.ext
-    · funext v
-      simp [changingNewConfigEquiv, changingNewMiddleConfigEquiv,
-        changingOldMiddleConfigEquiv, Equiv.prodCongr,
-        ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
-    · funext v
-      simp [changingNewConfigEquiv, changingNewMiddleConfigEquiv,
-        changingOldMiddleConfigEquiv, Equiv.prodCongr,
-        ManyBody.regionUnionEquiv, ManyBody.configurationCongr_apply]
+  refine Prod.ext rfl (Prod.ext ?_ ?_) <;> funext v
+  · exact ManyBody.configurationCongr_apply β (Finset.sdiff_union_inter J E).symm _ _
+  · exact (ManyBody.configurationCongr_apply β (Finset.inter_comm J E) _ v).trans
+      (ManyBody.configurationCongr_apply β (Finset.sdiff_union_inter J E).symm _ _)
 
 /-- Refining the old cut then regrouping equals refining the new cut.
 This is a coordinate identity on the four actual finite regions, supporting

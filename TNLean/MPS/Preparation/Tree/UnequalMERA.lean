@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 public import TNLean.MPS.Preparation.Tree.IsometryTree
-public import TNLean.MPS.Preparation.Tree.PolarMerge
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # MERA with unequal physical blocks

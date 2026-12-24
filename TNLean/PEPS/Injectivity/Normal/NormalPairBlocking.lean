@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 /-!
 # Shared blocking data for two normal PEPS tensors

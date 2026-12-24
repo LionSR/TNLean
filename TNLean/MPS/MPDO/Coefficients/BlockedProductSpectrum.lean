@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The multiplicities of the two-site vertical decomposition

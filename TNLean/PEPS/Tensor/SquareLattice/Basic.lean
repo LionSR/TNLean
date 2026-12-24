@@ -5,24 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Square
 public import TNLean.PEPS.Tensor.Network.Defs
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-public import QICLean.Circuit.Geometry.Basic
-public import QICLean.Circuit.Geometry.Graph
-public import QICLean.Circuit.Geometry.Hom
-public import QICLean.Circuit.Geometry.Port
-public import QICLean.Circuit.Geometry.Ring
-public import QICLean.Circuit.Geometry.RingArcScheduling
-public import QICLean.Circuit.Geometry.Subsets
-public import Mathlib.Data.Finset.NoncommProd
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Sites.Product.ProductVector
 
 /-!
 # The polynomial-bond PEPS approximation statement

@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import QICLean.Kraus.RectangularChain
-public import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
+import QICLean.Channel.FixedPoint.Stationary.WindowMinorization
 
 /-!
 # Actual rectangular intervals of a varying-bond ring

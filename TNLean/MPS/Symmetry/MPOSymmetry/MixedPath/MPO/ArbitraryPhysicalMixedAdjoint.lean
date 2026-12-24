@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+import QICLean.Algebra.Matrix.MatrixCongruence
 
 /-!
 # The physical adjoint of the mixed operator for on-site endpoint symmetries

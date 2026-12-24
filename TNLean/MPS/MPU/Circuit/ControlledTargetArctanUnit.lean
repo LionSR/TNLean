@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanFixedPoint
+public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
 # Rounding bound for fixed-point arctangent on the unit interval

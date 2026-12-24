@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalChildComposition
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # Joint columns from individually supported logical operators

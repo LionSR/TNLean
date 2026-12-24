@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import QICLean.Kraus.PrimitiveFixedPoint
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 
 /-!
 # The fixed-final-volume open-chain C3 estimate

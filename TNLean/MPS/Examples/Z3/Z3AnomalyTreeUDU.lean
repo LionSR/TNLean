@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Local identities of the fusion trees of the triple `(g,g²,g)`

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.FiberCollapse
-public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 
 /-!
 # The three-region merge collapse for the normal PEPS theorem

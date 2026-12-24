@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
+public import Mathlib.Algebra.Module.Equiv.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.Defs
+import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 /-!
 # The coarse three-site tensor for the normal PEPS theorem

@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
-public import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
-public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
+import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
+import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Common transfer spectral bounds from a physical Hamiltonian gap

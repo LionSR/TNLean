@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 
 /-!
 # Deterministic prefixes for actual scan statuses

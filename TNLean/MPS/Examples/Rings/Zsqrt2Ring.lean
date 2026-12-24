@@ -5,10 +5,7 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.NumberTheory.Zsqrtd.ToReal
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import QICLean.Algebra.Matrix.ComplexOfRing
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 
 /-!
 # Exact arithmetic for the Ising twist: matrices over `ℤ[√2]` and their complex images

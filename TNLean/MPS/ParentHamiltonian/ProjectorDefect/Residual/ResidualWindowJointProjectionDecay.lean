@@ -5,16 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
-public import QICLean.Analysis.Projection.ProjectionProductDefect
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowProjectorCancellation
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftSectorSum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowFullSectorSum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCrossOverlap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftGroundSpace
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+import QICLean.Analysis.Projection.ProjectionProductDefect
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowProjectorCancellation
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftSectorSum
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowRightSectorSum
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowFullSectorSum
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCrossOverlap
 
 /-!
 # Joint residual window projection decay

@@ -5,7 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+import Mathlib.Topology.Algebra.Group.Basic
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # The angular premise of the bulk changes from the logarithmic floors

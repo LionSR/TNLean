@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
-public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.Tensor.CutGram.AffineGramHull
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Physical reindexing of prefix Gram hulls

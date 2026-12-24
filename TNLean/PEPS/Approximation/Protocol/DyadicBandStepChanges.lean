@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
 
 /-!
 # Births and deaths along an edge as changes of a treated sheet

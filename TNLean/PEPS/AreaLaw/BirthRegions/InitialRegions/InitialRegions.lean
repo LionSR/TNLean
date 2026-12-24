@@ -6,15 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.BeltFanColors
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-public import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-public import Mathlib.Topology.GDelta.Basic
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import Mathlib.Analysis.Normed.Affine.AddTorsorBases
+import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Initial region identifiers and their closed cover

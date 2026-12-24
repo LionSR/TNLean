@@ -5,11 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.MPS.Tensor.Chain.Defs
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Tensor.Chain.CyclicBlockAverage
-public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Fixed-length open-boundary chains with varying bond dimensions

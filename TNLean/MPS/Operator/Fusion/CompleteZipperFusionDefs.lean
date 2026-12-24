@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Complete zipper fusion and the printed F-move

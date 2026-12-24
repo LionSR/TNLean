@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Kraus.Transfer
 
 /-!
 # The literal CPSV canonical form of `R`

@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
 
 /-!
 # Complete four-phase coupled-pentagon classification for `Rep(S₃)`

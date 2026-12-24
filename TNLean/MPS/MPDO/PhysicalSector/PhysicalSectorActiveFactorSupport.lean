@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Support.MatrixFamilySupport
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Supports of active physical-sector factors

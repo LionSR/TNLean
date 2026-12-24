@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-public import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
-public import Mathlib.Data.Finsupp.Basic
-public import Mathlib.Algebra.BigOperators.Finsupp.Basic
-public import Mathlib.Algebra.Group.Equiv.Basic
-public import Mathlib.GroupTheory.Perm.Cycle.Basic
-public import Mathlib.GroupTheory.Perm.Cycle.Factors
+import TNLean.PEPS.Graph.Cell.IntegerCellContactConnectivity
+import Mathlib.GroupTheory.Perm.Cycle.Factors
+import Mathlib.Order.SuccPred.Int
 
 /-!
 # Connectivity of the exposed integer-cell contour

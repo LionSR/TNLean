@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
 
 /-!
 # Vertical movement of a flux on the original six spins

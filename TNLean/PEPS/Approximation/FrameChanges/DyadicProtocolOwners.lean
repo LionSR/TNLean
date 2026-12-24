@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
 public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # Owners of the guides of a repainting, and empty changes

@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.InputEncoding
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Rational output families from support coordinates

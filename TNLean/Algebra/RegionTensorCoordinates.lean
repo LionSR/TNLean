@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
 
 /-!
 # Operators and states in the tensor coordinates of a region

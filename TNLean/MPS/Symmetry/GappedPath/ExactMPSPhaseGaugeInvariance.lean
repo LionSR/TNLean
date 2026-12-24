@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Gauge invariance of the independent exact MPS phase condition

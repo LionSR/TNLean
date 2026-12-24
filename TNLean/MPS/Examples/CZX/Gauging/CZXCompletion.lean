@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.CZX.Gauging.CZXDefectMaps
-public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussInvariantSubspace
 public import TNLean.MPS.Examples.CZX.Gauging.CZXSecondTupleCertificate
-public import TNLean.MPS.MPDO.GaugeInvariantSubspace
+import QICLean.Representation.ZMod2Representation
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # The displayed CZX tuples are completions, and the supremum over their class

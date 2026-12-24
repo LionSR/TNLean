@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import TNLean.MPS.Tensor
 
 /-!
 # Corner-transition tensors for the periodic-overlap Case 3 contraction

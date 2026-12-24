@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 
 /-!
 # A uniform bound for the total number of repair marks

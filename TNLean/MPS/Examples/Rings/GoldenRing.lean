@@ -5,11 +5,7 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.NumberTheory.Real.GoldenRatio
-public import Mathlib.RingTheory.AdjoinRoot
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.Operator.Product.OperatorProduct
 public import QICLean.Algebra.Matrix.GoldenInt
 
 /-!

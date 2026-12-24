@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusion
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
 
 /-!
 # Inverse of the printed F-move

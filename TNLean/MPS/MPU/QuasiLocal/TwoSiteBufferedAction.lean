@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.MPU.QuasiLocal.FiniteChainConjugation
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
-public import TNLean.QCA.QuasiLocal.QuasiLocal
-public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Canonical buffered local action of supplied MPU standard form

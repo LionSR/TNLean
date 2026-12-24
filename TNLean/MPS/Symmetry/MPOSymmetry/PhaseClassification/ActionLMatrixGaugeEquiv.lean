@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
+public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Calculus.MatrixFrameDeriv
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Action L-matrix gauge equivalence and alignment for mixed MPO paths

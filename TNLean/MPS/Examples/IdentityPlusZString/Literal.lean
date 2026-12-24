@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Algebra.SpinCover.Basic
-public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
 # CPSV16 Example 4.12: the printed tensor generating $I^{\otimes N}+\sigma_z^{\otimes N}$

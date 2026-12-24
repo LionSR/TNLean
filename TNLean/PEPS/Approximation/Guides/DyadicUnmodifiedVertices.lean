@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # True vertices of the unmodified guides of a repainting

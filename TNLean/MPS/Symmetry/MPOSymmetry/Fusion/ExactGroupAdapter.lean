@@ -6,13 +6,17 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
-public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 
 /-!
 # Exact group fusion and action adapter

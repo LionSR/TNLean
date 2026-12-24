@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BlockBoundaryCompatibility
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.UnitalBlockGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
+import TNLean.MPS.Operator.Boundary.BoundaryCut
 
 /-!
 # Families of operators acting together with their physical adjoints
@@ -33,12 +34,6 @@ open scoped Matrix BigOperators ComplexOrder
 namespace MPOTensor
 
 variable {d χ D L : ℕ} {T : MPOTensor d χ} {A : MPSTensor d D}
-
-theorem physicalAdjointTensor_physicalAdjointTensor (T : MPOTensor d χ) :
-    physicalAdjointTensor (physicalAdjointTensor T) = T := by
-  funext ⟨i, j⟩
-  ext β α
-  simp [physicalAdjointTensor]
 
 /-- If an operator tensor and its physical adjoint are boundary compatible with an MPS tensor, the
 canonical parent interaction commutes with every boundary operator.

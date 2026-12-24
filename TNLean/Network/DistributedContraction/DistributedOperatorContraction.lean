@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Combinatorics.GateIncidence
 public import QICLean.Algebra.Kronecker.PiKronecker
-public import Mathlib.Data.Sym.Card
 public import TNLean.Network.DependentBond.DependentDiagonalContraction
+import Mathlib.Data.Sym.Card
 
 /-!
 # Exact operator contraction on distributed star and sample links

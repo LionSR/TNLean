@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquettePartition
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Plaquette-blocked honeycomb cluster PEPS and its fundamental theorem

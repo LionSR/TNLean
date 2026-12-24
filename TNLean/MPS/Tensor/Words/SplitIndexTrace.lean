@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Split-index presentation of periodic amplitudes

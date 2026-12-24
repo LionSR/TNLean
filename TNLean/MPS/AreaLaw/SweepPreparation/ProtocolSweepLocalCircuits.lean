@@ -7,11 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
 public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
-public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-public import Mathlib.Data.Nat.Dist
+import TNLean.MPS.AreaLaw.Entropy.AreaLaw
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 
 /-!
 # Conditional circuits on the actual eighteen-operation stage path
@@ -142,12 +139,12 @@ private theorem after_death_owner_windows
     rw [hc6] at hloR
     rw [hc4] at hhiR
     simp only [exchangeRegion, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor <;> linarith
+    constructor <;> linarith only [hloR, hhiR, hwpos]
   have hout (x : Fin L) (hx : a ≤ x.val) : x ∉ exchangeRegion L a w := by
     intro hy
     simp only [exchangeRegion, Finset.mem_filter, Finset.mem_univ, true_and] at hy
     have hxR : (a : ℝ) ≤ x.val := by exact_mod_cast hx
-    linarith [hy.2]
+    linarith only [hy.2, hxR, hwpos]
   constructor
   · intro x hx
     have hx' : a - 5 * w ≤ x.val ∧ x.val < a + w := by
@@ -476,7 +473,7 @@ private theorem band_changes (own : Fin L → Party L w) (A B C : Party L w) (a 
   have he : (if j.val = 3 then 4 * (L : ℝ) ^ (-12 : ℤ)
       else (L : ℝ) ^ (-12 : ℤ)) ≤ 4 * (L : ℝ) ^ (-12 : ℤ) := by
     have hε : 0 ≤ (L : ℝ) ^ (-12 : ℤ) := by positivity
-    split_ifs <;> linarith
+    split_ifs <;> linarith only [hε]
   exact ⟨c j, ((hc j).1).mono (fun _ h ↦ h) le_rfl le_rfl he, (hc j).2.1⟩
 
 /-- The boundary band is initially held by the actual remainder party.
@@ -733,7 +730,7 @@ theorem local_stage_circuits_of_primitive_information
   classical
   have hε : 0 ≤ (L : ℝ) ^ (-12 : ℤ) := by positivity
   have h4ε : 0 ≤ 4 * (L : ℝ) ^ (-12 : ℤ) := by positivity
-  have hsmall : (L : ℝ) ^ (-12 : ℤ) ≤ 4 * (L : ℝ) ^ (-12 : ℤ) := by linarith
+  have hsmall : (L : ℝ) ^ (-12 : ℤ) ≤ 4 * (L : ℝ) ^ (-12 : ℤ) := by linarith only [hε]
   have hbirth0 : HasSheetsChange Ω
       (stageBoundaryFrames L w k 0) (stageBoundaryFrames L w k 1)
       {Sum.inl k.castSucc, Sum.inl k.succ} 1 1 1
@@ -791,7 +788,7 @@ theorem local_stage_circuits_of_primitive_information
       leftBandMain_eq_afterLeftTransfer hw k
     have hlow : 8 * w ≤ (k.val + 1) * (20 * w) := by
       have ht := Nat.mul_le_mul_right (20 * w) (show 1 ≤ k.val + 1 by omega)
-      linarith
+      omega
     have hb := band_changes (leftBandMain L w k).owner
       (Sum.inl k.castSucc) (Sum.inl k.succ) (Sum.inr k)
       ((k.val + 1) * (20 * w)) hw hlow

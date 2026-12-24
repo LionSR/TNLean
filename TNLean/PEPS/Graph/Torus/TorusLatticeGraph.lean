@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.FinCases
-
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The periodic (torus) lattice graph for the translation-invariant normal PEPS proof

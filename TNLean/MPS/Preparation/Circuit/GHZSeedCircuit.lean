@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
+import QICLean.Circuit.Compile.ChainUniversality
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Coherent circuits from encoded GHZ sectors

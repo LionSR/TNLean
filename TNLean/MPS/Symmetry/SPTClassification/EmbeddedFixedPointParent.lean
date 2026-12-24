@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.FixedPoint.EmbeddedFixedPointTensor
 public import TNLean.MPS.Symmetry.SPTClassification.WeightedMatrixUnitParentPath
+import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
+import TNLean.MPS.Tensor.IsometricBondCompression
 
 /-!
 # Gapped canonical parents of the embedded fixed-point endpoints

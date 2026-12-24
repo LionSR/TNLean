@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-public import TNLean.MPS.Tensor.Chain.BlockTensor
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 
 /-!
 # Sequential contraction of rational open-chain tensors

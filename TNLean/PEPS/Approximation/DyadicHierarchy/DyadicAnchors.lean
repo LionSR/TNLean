@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Data.Nat.Log
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
+public import Mathlib.Data.Nat.PadicValNat
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Dyadic anchors and the reflection fold

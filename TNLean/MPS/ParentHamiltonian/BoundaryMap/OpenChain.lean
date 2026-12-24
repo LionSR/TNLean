@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.TwoProjectionCompression
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Open-chain ground-projector geometry

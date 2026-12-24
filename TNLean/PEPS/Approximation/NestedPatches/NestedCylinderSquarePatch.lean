@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
-public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
-public import QICLean.ManyBody.Sites.Lattice.Rectangle
-public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 public import QICLean.ManyBody.Sites.Lattice.ClosedSquare
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Square patches from nested cylinder spaces

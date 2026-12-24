@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # Extended boundary maps at every chain length

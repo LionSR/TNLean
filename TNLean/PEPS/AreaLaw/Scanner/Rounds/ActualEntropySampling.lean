@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ChargeEntropyCost
 public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
-public import QICLean.ManyBody.Replica.BandMetric.Energy
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ChargeEntropyCost
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Actual split entropy sampled in the old transported state

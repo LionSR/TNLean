@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveRestriction
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
-public import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+import TNLean.MPS.MPDO.PhysicalSector.PhysicalSupportRestrictionComparison
 
 /-!
 # Neighboring operators after active physical restriction

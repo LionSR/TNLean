@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Words.LetterScaledNormality
 public import TNLean.MPS.Operator.Defs
+public import QICLean.Kraus.Injectivity
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.LetterScaledNormality
 
 /-!
 # Dressing a matrix product operator by a diagonal on-site operator

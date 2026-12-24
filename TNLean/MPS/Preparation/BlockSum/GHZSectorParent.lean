@@ -5,15 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Circuit.Model.UnitaryRing
-public import QICLean.Analysis.Isometry.UnitaryExpectation
-public import QICLean.Circuit.Protocol.WeightedGHZ
-public import TNLean.MPS.Preparation.Circuit.StateApproximationError
 public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockCounterexample
+public import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Isometry.UnitaryExpectation
+import QICLean.Circuit.Protocol.WeightedGHZ
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
 
 /-!
 # Different periodic sector weights with identical parent constraints

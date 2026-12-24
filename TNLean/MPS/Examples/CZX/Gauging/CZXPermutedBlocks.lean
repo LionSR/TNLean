@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.Examples.CZX.Gauging.CZXActionTensors
 public import TNLean.MPS.Examples.CZX.Gauging.CZXFusionTensors
-public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorOrderTwo
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+public import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
 
 /-!
 # The anomaly and the L-symbols of the blocked CZX matrix product unitary

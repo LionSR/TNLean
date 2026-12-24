@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicCentralBirthChange
 public import TNLean.PEPS.Approximation.Protocol.DyadicSheetOperationChains
+import TNLean.PEPS.Approximation.Protocol.DyadicCentralBirthChange
+import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
 
 /-!
 # The central birth and the births and deaths along an edge as chains of changes
@@ -89,7 +90,7 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 variable {k q : ℕ} [NeZero q] {a A₀ D L₀' : ℝ} {m₀ : ℕ} {L : ℕ}
   {G : ∀ L : ℕ, EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)) → Prop}
@@ -191,7 +192,7 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### The chains of one sheet along an edge -/
 
@@ -312,7 +313,7 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 variable {k q : ℕ} [NeZero q] {a A₀ D L₀' : ℝ} {m₀ : ℕ} {L : ℕ}
   {G : ∀ L : ℕ, EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)) → Prop}

@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Set.Lattice.Order
-public import Mathlib.Order.Monotone.Basic
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
 
 /-!
 # Final regions under retention

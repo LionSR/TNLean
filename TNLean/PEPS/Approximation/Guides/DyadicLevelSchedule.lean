@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Group.Real
-public import Mathlib.Analysis.Normed.Group.Uniform
 public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.Group.Uniform
 
 /-!
 # Repainting the squares of one level of the dyadic hierarchy

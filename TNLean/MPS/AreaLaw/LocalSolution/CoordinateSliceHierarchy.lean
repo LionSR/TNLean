@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
 public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 public import Mathlib.Data.Nat.Dist
-public import Mathlib.Topology.Instances.Nat
-public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import QICLean.ManyBody.Sites.Support
 
 /-!
 # Coordinate slices for the local hierarchy

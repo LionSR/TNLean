@@ -5,12 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
-public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
-public import TNLean.MPS.Examples.Weyl.WeylSpans
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
+import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
+import TNLean.MPS.Examples.Weyl.WeylSpans
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Actual periodic kernels of the seven-site Weyl parent interaction

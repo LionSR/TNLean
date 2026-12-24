@@ -5,10 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointBoundaryColumns
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.MPS.Tensor.Physical.BlockedPolar
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Joint polar support compression for block-injective MPS families

@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
-public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Sharp necessity of unitary action gauges on the arbitrary-alphabet mixed path
@@ -72,8 +76,7 @@ private theorem exists_smul_mem_unitaryGroup_of_forall_conj_eq [NeZero D]
     ∃ c : ℂ, c ≠ 0 ∧ c • Y ∈ Matrix.unitaryGroup (Fin D) ℂ := by
   have hcomm : ∀ X : Matrix (Fin D) (Fin D) ℂ, Commute (Yᴴ * Y) X := by
     intro X
-    calc Yᴴ * Y * X = Yᴴ * (Y * X * U) * Y := by
-          simp only [Matrix.mul_assoc, hUY, Matrix.mul_one]
+    calc Yᴴ * Y * X = Yᴴ * (Y * X * U) * Y := by simp only [Matrix.mul_assoc, hUY, Matrix.mul_one]
       _ = Yᴴ * (Uᴴ * X * Yᴴ) * Y := by rw [hconj X]
       _ = (U * Y)ᴴ * X * (Yᴴ * Y) := by
           rw [Matrix.conjTranspose_mul]
@@ -101,8 +104,7 @@ private theorem exists_smul_mem_unitaryGroup_of_forall_conj_eq [NeZero D]
     have h10 : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 := by
       calc (1 : Matrix (Fin D) (Fin D) ℂ) = (Y * U)ᴴ * (Y * U) := by
             rw [hYU, Matrix.conjTranspose_one, Matrix.one_mul]
-        _ = Uᴴ * (Yᴴ * Y) * U := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
+        _ = Uᴴ * (Yᴴ * Y) * U := by rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
         _ = 0 := by rw [hYY0, Matrix.mul_zero, Matrix.zero_mul]
     exact one_ne_zero (congrFun (congrFun h10 i₀) i₀)
   have hr_pos : 0 < r := lt_of_le_of_ne hr_nonneg (Ne.symm hr_ne)
@@ -140,8 +142,7 @@ private theorem polarSupportMPO_physicalSlice_mem_unitaryGroup
           (polarIsoMatrix A * (polarIsoMatrix A)ᴴ * physicalSlice T 0 0 * polarIsoMatrix A) := by
         simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
     _ = (polarIsoMatrix A)ᴴ * ((physicalSlice T 0 0)ᴴ * physicalSlice T 0 0) *
-          polarIsoMatrix A := by
-        rw [hpres]; simp only [Matrix.mul_assoc]
+          polarIsoMatrix A := by rw [hpres]; simp only [Matrix.mul_assoc]
     _ = 1 := by rw [huu, Matrix.mul_one, hF]
 
 /-- Inverting the unitary on-site gauge relation `∑ j, u i j • B j = Y * B i * U`
@@ -291,8 +292,7 @@ private theorem insertedTwoSiteMap_sector00
   rw [bondInterpolationMatrix_eq_fromBlocks]
   have hZ : Matrix.of (fun a b => v (a, b)) =
       ((Matrix.of (fun a b => v (a, b))).submatrix finSumFinEquiv finSumFinEquiv).submatrix
-        finSumFinEquiv.symm finSumFinEquiv.symm := by
-    ext i j; simp
+        finSumFinEquiv.symm finSumFinEquiv.symm := by ext i j; simp
   rw [hZ, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     Matrix.trace_submatrix_equiv]
   simp only [mixedEndpointLetter, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
@@ -324,8 +324,7 @@ private theorem insertedTwoSiteMap_sector11
   rw [bondInterpolationMatrix_eq_fromBlocks]
   have hZ : Matrix.of (fun a b => v (a, b)) =
       ((Matrix.of (fun a b => v (a, b))).submatrix finSumFinEquiv finSumFinEquiv).submatrix
-        finSumFinEquiv.symm finSumFinEquiv.symm := by
-    ext i j; simp
+        finSumFinEquiv.symm finSumFinEquiv.symm := by ext i j; simp
   rw [hZ, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     Matrix.trace_submatrix_equiv]
   simp only [mixedEndpointLetter, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
@@ -752,8 +751,7 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simpa only [σ, Z₁₁, Matrix.of_apply, ↓reduceIte] using
         insertedTwoSiteMap_sector10_01 B₀ B₁ γ z i₀ i₀ k₁ l₂
     rw [hσ_lhs] at hσ
-    have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ =
-        ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
+    have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ = ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,

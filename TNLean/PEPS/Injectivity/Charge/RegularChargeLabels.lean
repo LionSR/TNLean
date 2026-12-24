@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
+public import QICLean.Representation.Character.UnitaryAlgebra
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Charge labels derived from the regular representation

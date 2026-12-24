@@ -5,10 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.DirectSum.Finite
-public import QICLean.Algebra.Module.FinSpanOfFinrank
-public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
-public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import QICLean.Algebra.Module.FinSpanOfFinrank
+import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import Mathlib.LinearAlgebra.DirectSum.Finite
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The splitting criterion for multi-block compressions

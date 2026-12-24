@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Exact fusion and action trees of the two-block Fibonacci realization

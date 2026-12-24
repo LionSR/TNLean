@@ -6,10 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointRestriction
@@ -19,6 +15,10 @@ public import QICLean.Spectral.Gap.ReducingProjectionGap
 public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # Exact open-chain kernels of the extended mixed interaction

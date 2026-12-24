@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteLocalAction
-public import TNLean.QCA.QuasiLocal.QuasiLocal
-public import TNLean.QCA.Automorphism.FinitePropagation
+public import TNLean.QCA.LocalAlgebra.RegionSumset
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Completed actual forward MPU action

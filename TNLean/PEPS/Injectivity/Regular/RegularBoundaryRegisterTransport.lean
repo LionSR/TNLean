@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Independent physical transport of accessible boundary registers

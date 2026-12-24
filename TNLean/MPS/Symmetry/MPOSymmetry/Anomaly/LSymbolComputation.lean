@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.ComplexOfRing
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
-public import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # Computing action L-symbols

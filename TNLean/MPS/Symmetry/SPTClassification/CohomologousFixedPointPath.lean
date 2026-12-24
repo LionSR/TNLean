@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
-public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
 
 /-!
 # Fixed-point paths for cohomologous virtual factor systems

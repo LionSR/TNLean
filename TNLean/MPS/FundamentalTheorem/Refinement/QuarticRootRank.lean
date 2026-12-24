@@ -5,12 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
-public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
-public import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import QICLean.Channel.KrausMap.KrausRepresentation
 
 /-!
 # Unconditional `D ≤ 4` Theorem 4.1 equivalence, multi-4-block lifting, and reducible `D = 5` roots

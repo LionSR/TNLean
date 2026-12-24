@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.Index.TensorProductIndex
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import TNLean.MPS.Operator.Unitary.Identity
+import TNLean.MPS.MPU.Index.TensorProductIndex
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 
 /-!
 # Tensor products and the representative MPU index

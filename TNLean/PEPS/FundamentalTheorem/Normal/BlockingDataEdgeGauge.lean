@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.CoherentFrameInstance
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
+public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
 
 /-!
 # The per-edge gauge of two one-edge blocking data

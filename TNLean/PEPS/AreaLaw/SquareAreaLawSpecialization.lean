@@ -5,20 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Sites.Relabel
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import QICLean.ManyBody.Sites.Template.AmbientBoundary
-public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
-public import TNLean.PEPS.Tensor.Region.RegionBlock
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The square-grid entropy area law at range one

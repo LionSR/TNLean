@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
-public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import TNLean.MPS.Tensor.Words.SquarePhysicalCoordinates
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Rectangular boundary factors of the actual zero-parameter chain

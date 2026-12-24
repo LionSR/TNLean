@@ -10,6 +10,8 @@ public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockNonHaarYangLeeCounterexample
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Coupled-pentagon `L`-symbol classification for Fibonacci and Yang–Lee
@@ -200,8 +202,8 @@ private theorem unitaryFibonacciLSymbols_mul_inv (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     by_cases hv : 0 < fibonacciFusionTable v x y ∧ 0 < fibonacciFusionTable a b v
     · simp only [hv.1, hv.2, and_self, ↓reduceIte, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun k _ hk ↦ (hk (fib_sub k _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2⟩ (fun μ _ hμ ↦ (hμ (fib_sub μ _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun k hk ↦ (hk (fib_sub k _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2⟩ (fun μ hμ ↦ (hμ (fib_sub μ _)).elim)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦
         (hv ⟨Nat.pos_of_ne_zero (Fin.pos k).ne', Nat.pos_of_ne_zero (Fin.pos μ).ne'⟩).elim
@@ -235,8 +237,8 @@ private theorem unitaryFibonacciLSymbolsInv_mul (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     by_cases hz : 0 < fibonacciFusionTable a z y ∧ 0 < fibonacciFusionTable b x z
     · simp only [hz.1, hz.2, and_self, ↓reduceIte, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hz.1⟩ (fun i _ hi ↦ (hi (fib_sub i _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hz.2⟩ (fun j _ hj ↦ (hj (fib_sub j _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hz.1⟩ (fun i hi ↦ (hi (fib_sub i _)).elim),
+        Fintype.sum_eq_single ⟨0, hz.2⟩ (fun j hj ↦ (hj (fib_sub j _)).elim)]
     · simp only [hz, ↓reduceIte]
       exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
         (hz ⟨Nat.pos_of_ne_zero (Fin.pos i).ne', Nat.pos_of_ne_zero (Fin.pos j).ne'⟩).elim
@@ -300,9 +302,9 @@ theorem unitaryFibonacciLSymbols_mem_coupledPentagonLocus :
         0 < fibonacciFusionTable v c e
     · simp only [hv.1, hv.2.1, hv.2.2, and_self, ↓reduceIte, unitaryFibonacciLSymbols,
         unitaryFibonacciFSymbols, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun n _ hn ↦ (hn (fib_sub n _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.1⟩ (fun η _ hη ↦ (hη (fib_sub η _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' _ hχ ↦ (hχ (fib_sub χ' _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun n hn ↦ (hn (fib_sub n _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2.1⟩ (fun η hη ↦ (hη (fib_sub η _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' hχ ↦ (hχ (fib_sub χ' _)).elim)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦
         Finset.sum_eq_zero fun χ' _ ↦ (hv ⟨Nat.pos_of_ne_zero (Fin.pos n).ne',
@@ -315,7 +317,7 @@ theorem unitaryFibonacciLSymbols_mem_coupledPentagonLocus :
       else 0 := by
     by_cases hf : 0 < fibonacciFusionTable f x z
     · simp only [hf, ↓reduceIte, unitaryFibonacciLSymbols, map_mul]
-      rw [Finset.sum_eq_single ⟨0, hf⟩ (fun l _ hl ↦ (hl (fib_sub l _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hf⟩ (fun l hl ↦ (hl (fib_sub l _)).elim)]
     · simp only [hf, ↓reduceIte]
       exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim
   rw [hLHS, hRHS, Fin.sum_univ_two]

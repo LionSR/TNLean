@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
 public import TNLean.MPS.Operator.Unitary.StandardForm
-public import TNLean.MPS.MPU.Index.CompositionIndex
-public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-public import TNLean.MPS.MPU.Simple.SimpleReduction
+public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Simple.SimpleReduction
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # Two-site standard form with supplied gates

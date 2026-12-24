@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
+public import QICLean.Channel.KrausMap.KrausAction
+public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
+public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # The twisted quantum dimer is a renormalization fixed point
@@ -84,9 +88,24 @@ def bondShift : Fin 4 → Fin 2
 /-- **The bond basis is orthonormal.** -/
 lemma bondVec_completeness (b₁ b₂ c₁ c₂ : Fin 2) :
     ∑ v : Fin 4, bondVec v b₁ b₂ * bondVec v c₁ c₂ = if b₁ = c₁ ∧ b₂ = c₂ then 1 else 0 := by
-  have h2 := inv_sqrt_two_mul_self
-  fin_cases b₁ <;> fin_cases b₂ <;> fin_cases c₁ <;> fin_cases c₂ <;>
-    simp [Fin.sum_univ_four, bondVec, tau, h2] <;> norm_num
+  let n : Fin 4 → Fin 2 → Fin 2 → ℤ := fun v b₁ b₂ =>
+    ![if b₁ = b₂ then 1 else 0, if b₁ = b₂ then (if b₁ = 1 then -1 else 1) else 0,
+      if b₁ = 0 ∧ b₂ = 1 then 1 else 0, if b₁ = 1 ∧ b₂ = 0 then 1 else 0] v
+  have hn : n 0 b₁ b₂ * n 0 c₁ c₂ + n 1 b₁ b₂ * n 1 c₁ c₂ +
+      2 * (n 2 b₁ b₂ * n 2 c₁ c₂ + n 3 b₁ b₂ * n 3 c₁ c₂) =
+        2 * if b₁ = c₁ ∧ b₂ = c₂ then 1 else 0 := by
+    revert b₁ b₂ c₁ c₂
+    decide
+  have hnR := congrArg (Int.cast : ℤ → ℝ) hn
+  push_cast at hnR
+  have e0 (b c : Fin 2) : bondVec 0 b c = (Real.sqrt 2)⁻¹ * n 0 b c := by simp [bondVec, n]
+  have e1 (b c : Fin 2) : bondVec 1 b c = (Real.sqrt 2)⁻¹ * n 1 b c := by
+    simp [bondVec, n, tau, apply_ite (Int.cast : ℤ → ℝ)]
+  have e2 (b c : Fin 2) : bondVec 2 b c = n 2 b c := by simp [bondVec, n]
+  have e3 (b c : Fin 2) : bondVec 3 b c = n 3 b c := by simp [bondVec, n]
+  rw [Fin.sum_univ_four, e0, e0, e1, e1, e2, e2, e3, e3]
+  linear_combination (n 0 b₁ b₂ * n 0 c₁ c₂ + n 1 b₁ b₂ * n 1 c₁ c₂ : ℝ) *
+    inv_sqrt_two_mul_self + hnR / 2
 
 /-- The real weight contributed by one coarse-graining Kraus label to the
 one-site physical closure. -/
@@ -259,8 +278,9 @@ the bond outcome. -/
 lemma sum_bond_selector (F₁ F₂ : Fin 2) (V : Fin 4 × Fin 2 × Fin 2 → ℂ) :
     (∑ t : Fin 4 × Fin 2 × Fin 2, if t.2.1 = F₁ ∧ t.2.2 = F₂ then V t else 0) =
       ∑ v : Fin 4, V (v, F₁, F₂) := by
-  fin_cases F₁ <;> fin_cases F₂ <;>
-    simp [Fintype.sum_prod_type, Fin.sum_univ_four, Fin.sum_univ_two]
+  simp only [Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun v _ => ?_
+  rw [Finset.sum_eq_single F₁, Finset.sum_eq_single F₂] <;> simp +contextual
 
 /-- **The coarse-graining Kraus family resolves the identity.** -/
 theorem coarseKraus_resolution :

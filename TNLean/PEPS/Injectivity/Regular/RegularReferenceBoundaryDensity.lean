@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
 public import TNLean.PEPS.Injectivity.Regular.RegularControlledBoundaryFactor
+public import QICLean.Entropy.Renyi.VonNeumannBound
+import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # The fixed density in regular region coordinates

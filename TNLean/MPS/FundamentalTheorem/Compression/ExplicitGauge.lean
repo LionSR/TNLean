@@ -5,7 +5,6 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 

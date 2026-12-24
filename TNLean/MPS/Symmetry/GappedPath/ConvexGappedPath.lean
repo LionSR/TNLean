@@ -8,6 +8,7 @@ module
 public import TNLean.Algebra.ConvexGap
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # The segment between two positive interactions with the same ground spaces

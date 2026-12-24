@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import TNLean.Algebra.GInjective
 public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
 

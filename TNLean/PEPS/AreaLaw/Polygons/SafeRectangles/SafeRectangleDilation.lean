@@ -5,19 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
-public import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
-public import QICLean.ManyBody.Sites.Template.RectangleShellCounts
-public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-public import Mathlib.Data.Nat.Log
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Sites.Template.Layers
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.ManyBody.Entropy.Template.CappedDyadicEntropyCover
+import QICLean.ManyBody.Sites.Template.RectangleShellCounts
+import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
+import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Safety inside a dilated parent rectangle

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
+import Mathlib.Tactic.Abel
 
 /-!
 # Winding obstruction to global dual-string deformation

@@ -8,8 +8,8 @@ module
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.Simple.CommutingForm
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Finite cuts of boundary-weighted matrix product operators

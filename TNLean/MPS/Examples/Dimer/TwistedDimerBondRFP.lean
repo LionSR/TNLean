@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
+public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # The mixed-Bell bond dimer

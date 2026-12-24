@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
@@ -21,6 +20,16 @@ public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Injective states with an exact finite-group MPO symmetry

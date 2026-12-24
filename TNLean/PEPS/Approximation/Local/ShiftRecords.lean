@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Local.CoherentMarginals
 public import TNLean.PEPS.Approximation.Local.WindowShifts
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Physical records for shifted tiles

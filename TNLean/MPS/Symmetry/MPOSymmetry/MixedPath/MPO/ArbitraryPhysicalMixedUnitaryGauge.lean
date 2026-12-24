@@ -9,6 +9,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHa
 public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
+import TNLean.MPS.Operator.Boundary.BoundaryCut
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Adjoint closure of the mixed boundary ranges for unitary group symmetries

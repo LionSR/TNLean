@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 
 /-!
 # Symmetric phases within continuous exact MPS families

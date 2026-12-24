@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Tensor.CutGram.AffineGramHull
 public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Interval isometries from affine Gram normalization

@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Tactic.Ring
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.Ring.Nat
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Dimensions of encoded bond registers

@@ -6,6 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Non-anomalous `ℤ₃` clock symmetry: the tensors `U` and `V` and their operator laws

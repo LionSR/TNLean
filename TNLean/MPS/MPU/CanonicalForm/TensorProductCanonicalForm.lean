@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
 public import TNLean.MPS.CanonicalForm.NormalBlocks.TensorProduct
-public import TNLean.MPS.Tensor.Physical.TensorProduct
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Canonical-form-II data for an independent tensor product

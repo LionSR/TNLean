@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Filter.ExteriorClippingGap
-public import QICLean.Spectral.Gap.CodimensionOneGap
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-public import QICLean.Spectral.Projection.ExponentialDrop
+public import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Filter.ExteriorClippingGap
+import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Gap.CodimensionOneGap
 
 /-!
 # Robustness of the ground vector and gap under two-sided truncation

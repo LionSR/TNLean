@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.SourceYOneNormalization
-public import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Physical normalizations of the source X factors
