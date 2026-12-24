@@ -114,7 +114,7 @@ and records its formal implementation.
     logarithm limits on the positive eigenvalues. The condition
     $\ker\sigma\subseteq\ker\rho$ eliminates the diagonal weights associated
     with zero eigenvalues. The formal limit is
-    \leanid{TNLean.Klein.tendsto_re_trace_mul_log_perturb}. This proof uses neither Lieb
+    \leanid{KleinInequality.tendsto_re_trace_mul_log_perturb}. This proof uses neither Lieb
     concavity nor operator Jensen.
 
     The full-rank equality case is
@@ -157,17 +157,17 @@ and records its formal implementation.
     Their pointwise limit is therefore convex.
 
     The positive-definite result is
-    \leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} in
+    \leanid{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} in
     \path{QICLean/Entropy/Relative/RelativeEntropyConvexity.lean}.
     The convexity of the approximants is
-    \leanid{TNLean.RelativeEntropyConvexity.convexOn_relativeEntropyApprox}, which consumes
+    \leanid{RelativeEntropyConvexity.convexOn_relativeEntropyApprox}, which consumes
     \leanid{lieb_concavity_posDef}, and their convergence is
-    \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyApprox}. The double-sum identity
+    \leanid{RelativeEntropyConvexity.tendsto_relativeEntropyApprox}. The double-sum identity
     \leanid{Matrix.re_trace_cfc_mul_cfc_eq_double_sum} used in the limit requires no
     Lieb input.
 
     The theorem
-    \leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support} extends joint convexity to
+    \leanid{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support} extends joint convexity to
     the full domain $\ker\sigma\subseteq\ker\rho$. It regularizes both
     arguments by
     \begin{align}
@@ -178,10 +178,10 @@ and records its formal implementation.
     \end{align}
     applies positive-definite convexity to the four regularized endpoints and
     their mixture, and passes to the limit with
-    \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyPerturb}. The domain is convex because the
+    \leanid{RelativeEntropyConvexity.tendsto_relativeEntropyPerturb}. The domain is convex because the
     kernel of a positively weighted sum of positive semidefinite matrices is
     the intersection of their kernels; this step is
-    \leanid{TNLean.RelativeEntropyConvexity.mulVec_eq_zero_of_smul_add}. The extension uses no additional Lieb
+    \leanid{RelativeEntropyConvexity.mulVec_eq_zero_of_smul_add}. The extension uses no additional Lieb
     input.
 
     \item \emph{Data processing under a partial trace.}
@@ -301,7 +301,7 @@ and records its formal implementation.
     \leanid{Matrix.partialTraceRight_regPerturbAffine}. The support condition passes
     to the marginals by \leanid{Matrix.partialTraceRight_support}. The
     arbitrary-rate affine limit
-    \leanid{TNLean.RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine}
+    \leanid{RelativeEntropyConvexity.tendsto_relativeEntropyPerturbAffine}
     applies to maps of the form
     \begin{align}
         M
@@ -500,8 +500,8 @@ entropy, Klein's inequality, joint convexity from Lieb concavity, data
 processing under a partial trace, and the tripartite instantiation.
 
 The positive-definite joint-convexity theorem
-\leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} is extended to the support domain by
-\leanid{TNLean.RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}. Unitary invariance,
+\leanid{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy} is extended to the support domain by
+\leanid{RelativeEntropyConvexity.convexOn_quantumRelativeEntropy_support}. Unitary invariance,
 ancilla-additivity, the finite Heisenberg--Weyl twirl, and its ancilla lift give
 \leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le}; regularization gives
 \leanid{Matrix.quantumRelativeEntropy_partialTraceRight_le_support}. The marginal
