@@ -1521,8 +1521,7 @@ model different levels of data and different sources.
   assumption. Nonnilpotency is independent of the chosen presentation by
   `MPOTensor.bnt_basis_not_isNilpotent_iff`. The line-246 unit-weight witness
   is not part of the predicate, and there is no separate all-length
-  nonvanishing variant; see
-  `docs/audits/2026-08-24_degenerate_readings_wave_2.md`.
+  nonvanishing variant: Definition 4.7 states neither clause.
 - Scalar rescaling of a closed length-$N$ MPO obeys
   $\rho_N(cM)=c^N\rho_N(M)$ by `MPOTensor.mpo_smul`, not a
   $|c|^{2N}$ law. Accordingly, `MPOTensor.isMPDO_smul_ofReal_iff` and
@@ -2631,8 +2630,7 @@ operators on the configurations. The scope of the local channel model relative t
   `ManyBody.regionExpectation (D : Finset V) (A : Matrix (Config X) (Config X) ℂ)`,
   with the linear map `ManyBody.regionExpectationLM`; QICLean,
   `QICLean/ManyBody/Sites/RegionExpectation.lean`. TNLean uses it at
-  `X := fun _ ↦ Fin q`; TNLean's former site expectation was deleted in
-  follow-up F12 of `docs/audits/2026-11-17_qiclean_pin_49b9aa93_followups.md`.
+  `X := fun _ ↦ Fin q`.
 - **Meaning:** the normalized partial trace
   `E_K(B) = |X_{V∖K}|⁻¹ Tr_{V∖K}(B) ⊗ 1`, with the factors at their
   original sites.
