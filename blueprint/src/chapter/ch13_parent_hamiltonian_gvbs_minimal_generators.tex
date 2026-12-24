@@ -80,6 +80,27 @@
     expectation formula.
 \end{proof}
 
+\begin{lemma}[Counting bound for commuting projections]
+    \label{lem:commuting_projections_counting_bound}
+    \lean{MPSTensor.norm_sum_starProjection_apply_le}
+    \leanok
+    Let $(P_i)$ be pairwise commuting orthogonal projections on a complex
+    Hilbert space, $T$ a finite set of indices, and $v$ a vector annihilated by
+    every product of $m$ distinct projections $P_i$ with $i\in T$. Then
+    $\lVert\sum_{i\in T}P_iv\rVert\le m\lVert v\rVert$.
+\end{lemma}
+\begin{proof}\leanok
+    Induct on $m$; for $m=0$ the hypothesis says $v=0$. Let
+    $N=\sum_{i\in T}P_i$. The products of $m-1$ distinct projections other than
+    $P_i$ annihilate $P_iv$, so the induction hypothesis bounds
+    $\lVert\sum_{j\ne i}P_jP_iv\rVert$ by $(m-1)\lVert P_iv\rVert$, and hence
+    $\lVert NP_iv\rVert\le m\lVert P_iv\rVert$. Since $N$ commutes with each
+    $P_i$,
+    $\lVert Nv\rVert^2=\sum_{i\in T}\langle P_iv,NP_iv\rangle
+    \le m\sum_{i\in T}\lVert P_iv\rVert^2=m\langle Nv,v\rangle
+    \le m\lVert Nv\rVert\lVert v\rVert$.
+\end{proof}
+
 \begin{lemma}[Upper-triangular irreducible decomposition and diagonal periodic support]
     \label{lem:upper_triangular_diagonal_periodic_support}
     \lean{MPSTensor.exists_upperTriangular_irreducible_decomp,
@@ -96,6 +117,7 @@
     length $R>0$.
 \end{lemma}
 \begin{proof}\leanok
+    \uses{lem:commuting_projections_counting_bound}
     Induct on the bond dimension $k$, splitting along a nontrivial invariant
     orthogonal projection whenever the family is reducible. Passing to the
     nonzero diagonal blocks and rescaling each into left-canonical periodic
@@ -105,12 +127,8 @@
     stays inside a single diagonal block and is annihilated by
     $h=I-P_{G_{D_{\mathrm{diag}}}(R)}$. The commuting projections
     $P_i=\tau_{iR}(h)$ therefore satisfy
-    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$: if every
-    product of $m$ distinct commuting projections $P_i$ annihilates $v$, then
-    $N=\sum_iP_i$ satisfies $\lVert Nv\rVert\le m\lVert v\rVert$. Indeed the products of
-    $m-1$ distinct projections other than $P_i$ annihilate $P_iv$, so by induction
-    $\lVert NP_iv\rVert\le m\lVert P_iv\rVert$, and
-    $\lVert Nv\rVert^2=\sum_i\langle P_iv,NP_iv\rangle\le m\langle Nv,v\rangle$. Evaluating
+    $\sum_{i=0}^{q-1}P_{G_T(qR)}P_iP_{G_T(qR)}\le m\,P_{G_T(qR)}$ by
+    Lemma~\ref{lem:commuting_projections_counting_bound}. Evaluating
     $\omega$ and using translation invariance yields
     $q\,\omega(h)\le m$ for all $q\ge 1$, forcing $\omega(h)=0$.
 \end{proof}
