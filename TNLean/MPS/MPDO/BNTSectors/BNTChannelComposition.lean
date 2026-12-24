@@ -228,6 +228,22 @@ theorem equivReindexMap_physCloseN_four_eq_physClose2_blockTwo
     MPTensor.blockOp_apply, physCloseN, List.ofFn_succ, evalWord_cons,
     Matrix.mul_assoc]
 
+/-- If the two-site blocking of a tensor is a renormalization fixed point, one channel sends every
+two-site closure of the tensor to its four-site closure.
+
+Source: arXiv:1606.00608, Definition 4.1, lines 645--659, and Appendix C.2, lines 1821--1825. -/
+theorem IsRFPViaTS.exists_isChannel_two_to_four {K : MPOTensor d D}
+    (h : IsRFPViaTS (K.blockOp 2)) :
+    ∃ T : Matrix (Fin 2 → Fin d) (Fin 2 → Fin d) ℂ →ₗ[ℂ]
+        Matrix (Fin 4 → Fin d) (Fin 4 → Fin d) ℂ,
+      IsChannel T ∧ ∀ X : Matrix (Fin D) (Fin D) ℂ,
+        T (physCloseN K 2 X) = physCloseN K 4 X := by
+  obtain ⟨_, T, _, hT, _, hTclose⟩ := h
+  refine ⟨Matrix.equivReindexMap (blockedTwoChainEquiv d).symm ∘ₗ T,
+    isChannel_comp hT (Matrix.equivReindexMap_isChannel _), fun X ↦ ?_⟩
+  rw [LinearMap.comp_apply, ← physClose1_blockOp_eq_physCloseN, hTclose,
+    ← equivReindexMap_physCloseN_four_eq_physClose2_blockTwo, equivReindexMap_symm_apply_self]
+
 /-- An exact canonical BNT reconstruction with copy-independent absorbed
 weights has a blocked renormalization channel pair whenever its outer physical
 supports are pairwise orthogonal and every absorbed representative has such a

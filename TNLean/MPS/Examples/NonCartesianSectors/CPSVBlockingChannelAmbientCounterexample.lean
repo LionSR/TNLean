@@ -110,14 +110,9 @@ lines 851--893 and 1821--1825. -/
 theorem ambient_blockTwo_not_isRFPViaTS
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
-    ¬ IsRFPViaTS ((ambient mu B hmu).blockOp 2) := by
-  intro hRFP
-  obtain ⟨_S, T, _hS, hT, _hSclose, hTclose⟩ := hRFP
-  apply not_exists_ambient_two_to_four_site_map mu B hmu hGauge
-  refine ⟨Matrix.equivReindexMap (blockedTwoChainEquiv 5).symm ∘ₗ T,
-    isChannel_comp hT (Matrix.equivReindexMap_isChannel _), fun X ↦ ?_⟩
-  rw [LinearMap.comp_apply, ← physClose1_blockOp_eq_physCloseN, hTclose,
-    ← equivReindexMap_physCloseN_four_eq_physClose2_blockTwo, equivReindexMap_symm_apply_self]
+    ¬ IsRFPViaTS ((ambient mu B hmu).blockOp 2) :=
+  fun hRFP ↦ not_exists_ambient_two_to_four_site_map mu B hmu hGauge
+    hRFP.exists_isChannel_two_to_four
 
 /-- **False source result:** CPSV16 Proposition `prop2to5` is false under its
 complete standing hypotheses, and the same witness refutes the blocked

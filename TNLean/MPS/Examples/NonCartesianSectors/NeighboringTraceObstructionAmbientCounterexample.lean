@@ -13,10 +13,9 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
 import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
-import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
 import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
-import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
+import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
@@ -677,12 +676,9 @@ theorem trace_mpo_ambient_pos
 /-- The first common-weight-absorbed representative admits no normalized
 rank-one neighboring-trace factorization.
 
-The contradiction transports a hypothetical factorization through the
-virtual gauge to the embedded obstruction and then descends it through the
-isometric physical inclusion to the four-letter obstruction.  The gauge and
-isometric descent arguments are proved in TNLean; CPSV16 uses the asserted
-factorization at Appendix C.2, lines 1740--1782, but does not supply these
-results. -/
+A factorization passes through the virtual gauge to the embedded obstruction, whose two-site
+blocking would then be a renormalization fixed point.  CPSV16 uses the asserted factorization at
+Appendix C.2, lines 1740--1782. -/
 theorem firstCommonWeightAbsorbed_not_exists_neighboringTraceFactorization
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
@@ -696,22 +692,9 @@ theorem firstCommonWeightAbsorbed_not_exists_neighboringTraceFactorization
         (sectors_weight_copy_independent mu B hmu) 0) := by
     rw [firstAbsorbedSector_eq]
     exact hGauge
-  have hEmbedded :
-      ∃ F : PhysicalSectorFactorization embeddedObstruction,
-        Nonempty F.NeighboringTraceFactorization :=
-    (PhysicalSectorFactorization.exists_neighboringTraceFactorization_iff_of_gaugeEquiv
-        hGaugeAbsorbed).mpr hAbsorbed
-  have hSource :
-      ∃ F : PhysicalSectorFactorization
-          MPOTensor.NonCartesianActiveSectorCandidate.tensor,
-        Nonempty F.NeighboringTraceFactorization := by
-    exact
-      exists_neighboringTraceFactorization_of_changePhysicalBasis_of_isometry
-        physicalInclusion physicalInclusion_isometry
-        MPOTensor.NonCartesianActiveSectorCandidate.tensor_isInjective
-        tensor_physicalSupportProj_eq_one hEmbedded
-  exact MPOTensor.NonCartesianActiveSectorCandidate.not_exists_neighboringTraceFactorization
-    hSource
+  exact CPSVBlockingChannelCounterexample.embedded_not_exists_neighboringTraceFactorization
+    ((PhysicalSectorFactorization.exists_neighboringTraceFactorization_iff_of_gaugeEquiv
+      hGaugeAbsorbed).mpr hAbsorbed)
 
 /-- There is a five-letter ambient tensor satisfying the complete standing
 simple-biCF, MPDO, SAL, and literal physical-trace ZCL conditions used in
