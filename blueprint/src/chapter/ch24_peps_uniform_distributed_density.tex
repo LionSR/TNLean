@@ -146,14 +146,27 @@ monomial lists at the gate occurrences to vary independently.
     with $\alpha_{\mathrm{net}}>0$ when $p>0$. The two arguments of $\alpha_{\mathrm{net}}$ bound the label-link dimension $|\Xi|^2\le(Km^r)^2$ and sample-link dimension $k$ ($Q/\sqrt k\le\epsilon/(8N)$, $Q=B^{4b}D^4$) in \cite{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 61--67, 343--344, 552--557, and 565--585.
 \end{definition}
 
-\begin{lemma}[Sampled bounds at one precision with explicit constants]
-    \label{thm:peps_uniform_prescribed_expansion_bounds_of_le}
+\begin{lemma}[Uniform sampled bounds at one prescribed precision]
+    \label{thm:peps_uniform_prescribed_expansion_bounds}
     \lean{TNLean.Network.sampledNetworkPrefactor_pos,
         TNLean.Network.sampledNetworkExponent_pos,
         QuantumCircuit.Party.EffectCircuit.uniform_sampled_approximate_network_bounds_of_le}
     \leanok
     \uses{def:peps_sampled_network_constants}
-    In the setting of Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds}, with $t=\max\{\lceil p\rceil,0\}$, $q=n+t+\lceil16C_N\rceil$, and $C_{\mathrm{net}},\alpha_{\mathrm{net}}$ from (\ref{eq:peps_sampled_network_constants}) at $C_K,C_B,u,s$, the conclusion of Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds} holds with $\dim\mathcal V_e\le C_pL^{\alpha_p}$ for every $C_p\ge C_{\mathrm{net}}$ and integer $\alpha_p\ge\alpha_{\mathrm{net}}$.
+    Fix integers $a\le b$ and $r,n,d,u,s\ge0$, reals $C_N\ge1$, $C_D$, $C_K,C_B\ge0$, and $p$. Set $t:=\max\{\lceil p\rceil,0\}$ and $q:=n+t+\lceil16C_N\rceil$, and let $C_p\ge C_{\mathrm{net}}$ and $\alpha_p\ge\alpha_{\mathrm{net}}$, with $C_{\mathrm{net}},\alpha_{\mathrm{net}}$ from (\ref{eq:peps_sampled_network_constants}).
+    If $L\ge2$ and the gate count $N$, per-list monomial count $K$, per-list absolute coefficient sum $B$, and physical dimensions $D$ satisfy
+    \begin{align}
+        N & \le C_NL^n,         &
+        K & \le C_KL^u,         &
+        1 & \le B \le C_BL^s,   &
+        1 & \le D \le C_DL^d,
+    \end{align}
+    while each local list approximates its original gate to operator error at most $L^{-q}$, each monomial has at most $r$ pair effects, each gate has arity at most $a$, and each party has lifetime participation at most $b$, then the sampled nonempty-occurrence contraction $\Sigma$ and the unnormalized physical density $\rho$ satisfy
+    \begin{align}
+        \bigl\lVert |\gamma|^2\Sigma-\rho\bigr\rVert_1 & \le L^{-p},          &
+        \dim\mathcal V_e                               & \le C_pL^{\alpha_p},
+    \end{align}
+    with at most $2b(a-1)$ incident links per party, each joining participants of one original gate, and no bound required on private dimensions or source Schmidt ranks.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -161,85 +174,53 @@ monomial lists at the gate occurrences to vary independently.
     By Lemmas~\ref{thm:peps_fixed_power_gate_budget}, \ref{thm:peps_approximate_sampled_distributed_error}, \ref{thm:peps_actual_physicalFirst_density_polynomial}, \ref{thm:peps_actual_physicalFirst_density_incidence}, and~\ref{thm:peps_actual_physicalFirst_density_locality}, the error, incidence, and locality bounds hold with $\dim\mathcal V_e\le C_{\mathrm{net}}L^{\alpha_{\mathrm{net}}}\le C_pL^{\alpha_p}$ since $L\ge1$.
 \end{proof}
 
-\begin{lemma}[Uniform sampled bounds at one prescribed precision]
-    \label{thm:peps_uniform_prescribed_expansion_bounds}
-    \lean{QuantumCircuit.Party.EffectCircuit.exists_uniform_sampled_approximate_network_bounds}
-    \leanok
-    \uses{thm:peps_uniform_prescribed_expansion_bounds_of_le,def:peps_sampled_network_constants}
-    Fix integers $b,r,n,d\ge0$, reals $C_N\ge1$ and $C_D$, and for integer precision $q$ let $C_K(q),C_B(q)\ge0$ and $u(q),s(q)\ge0$. For $p>0$, set $t:=\lceil p\rceil$, $q:=n+t+\lceil16C_N\rceil$, and let $C_p:=C_{\mathrm{net}}>0$ and $\alpha_p:=\alpha_{\mathrm{net}}>0$ be given by (\ref{eq:peps_sampled_network_constants}) at $C_K(q),C_B(q),u(q),s(q)$.
-    If $L\ge2$ and the gate count $N$, per-list monomial count $K$, per-list absolute coefficient sum $B$, and physical dimensions $D$ satisfy
-    \begin{align}
-        N & \le C_NL^n,               &
-        K & \le C_K(q)L^{u(q)},       &
-        1 & \le B \le C_B(q)L^{s(q)}, &
-        1 & \le D \le C_DL^d,
-    \end{align}
-    while each local list approximates its original gate to operator error at most $L^{-q}$, each monomial has at most $r$ pair effects, and each gate and party have arity and lifetime participation at most $b$, then the sampled nonempty-occurrence contraction $\Sigma$ and the unnormalized physical density $\rho$ satisfy
-    \begin{align}
-        \bigl\lVert |\gamma|^2\Sigma-\rho\bigr\rVert_1 & \le L^{-p},          &
-        \dim\mathcal V_e                               & \le C_pL^{\alpha_p},
-    \end{align}
-    with at most $2b(b-1)$ incident links per party, each joining participants of one original gate, and no bound required on private dimensions or source Schmidt ranks.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Apply Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds_of_le} with $C_p=C_{\mathrm{net}}$ and $\alpha_p=\alpha_{\mathrm{net}}$ from Definition~\ref{def:peps_sampled_network_constants}.
-\end{proof}
-
 \begin{definition}[Constants of the compression theorem]
     \label{def:peps_compression_constants}
-    \lean{TNLean.Network.compressionPrefactor,
-        TNLean.Network.compressionExponent,
-        TNLean.Network.sumCompressionPrefactor,
-        TNLean.Network.compressionPrefactor_eq_sumCompressionPrefactor,
-        TNLean.Network.compressionExponent_eq_sampledNetworkExponent}
+    \lean{TNLean.Network.sumCompressionPrefactor}
     \leanok
     \uses{def:peps_sampled_network_constants}
-    For integers $r,b,n,d,u,v,s\ge0$ and reals $C_N,C_D,C_K,C_C,C_S,p$, write $C_+=\max\{C,0\}$ and define, via $C_{\mathrm{net}}$ and $\alpha_{\mathrm{net}}$ of Definition~\ref{def:peps_sampled_network_constants},
+    For integers $r,b\ge0$ and reals $C_N,C_D,C_K,C_S$, write $C_+=\max\{C,0\}$ and define, via $C_{\mathrm{net}}$ of Definition~\ref{def:peps_sampled_network_constants},
     \begin{align}
-        C_\Sigma(r,b,C_N,C_D,C_K,C_S) & := C_{\mathrm{net}}\bigl(r,b,1+(C_N)_+,1+(C_D)_+,(C_K)_+,1+(C_S)_+\bigr) > 0, \notag                        \\
-        C(r,b,C_N,C_D,C_K,C_C)        & := C_\Sigma\bigl(r,b,C_N,C_D,C_K,(C_K)_+(C_C)_+\bigr) > 0, \notag                                           \\
-        \alpha(r,b,n,d,u,v,p)         & := \alpha_{\mathrm{net}}(r,b,n,d,u,u+v,p) \quad (>0\text{ when }p>0). \label{eq:peps_compression_constants}
+        C_\Sigma(r,b,C_N,C_D,C_K,C_S) & := C_{\mathrm{net}}\bigl(r,b,1+(C_N)_+,1+(C_D)_+,(C_K)_+,1+(C_S)_+\bigr) > 0. \label{eq:peps_compression_constants}
     \end{align}
 \end{definition}
 
 \begin{lemma}[Operator networks at one precision with explicit constants]
     \label{thm:peps_uniform_approximate_operator_network_of_le}
-    \lean{TNLean.Network.compressionPrefactor_pos,
-        TNLean.Network.compressionExponent_pos,
-        QuantumCircuit.Party.GateMapConstruction.uniform_approximate_sampled_network_of_le,
-        QuantumCircuit.Party.GateMapConstruction.uniform_approximate_sampled_network_of_sum_le,
+    \lean{QuantumCircuit.Party.GateMapConstruction.uniform_approximate_sampled_network_of_sum_le,
         QuantumCircuit.Party.EffectCircuit.IsExpansionBounded.mono}
     \leanok
     \uses{def:peps_compression_constants,def:peps_original_gate_construction}
-    In the setting of Lemma~\ref{thm:peps_uniform_approximate_operator_network}, fix $p$, set $t:=\max\{\lceil p\rceil,0\}$ and $q:=n+t+\lceil16(1+(C_N)_+)\rceil$, and suppose each family member admits allowed monomial lists at its original gate occurrences with at most $C_KL^u$ monomials per list, at most $r$ pair effects per monomial, local operator error at most $L^{-q}$, and either individual coefficients of modulus at most $C_CL^v$ or per-list absolute coefficient sums at most $C_SL^s$. Then the conclusion of Lemma~\ref{thm:peps_uniform_approximate_operator_network} holds with $\dim\mathcal V_e\le C_pL^{\alpha_p}$ whenever $C_p\ge C(r,b,C_N,C_D,C_K,C_C)$ and $\alpha_p\ge\alpha(r,b,n,d,u,v,p)$ in the first case, or $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$ and $\alpha_p\ge\alpha_{\mathrm{net}}(r,b,n,d,u,s,p)$ in the second (Definition~\ref{def:peps_compression_constants}).
+    Let $(\mathcal C_i)_{i\in I}$ be a family of original gate constructions (Definition~\ref{def:peps_original_gate_construction}) of sizes $L=L_i\ge2$, where every nonprivate gate has $|\mathcal P_g|\ne1$ and $|\mathcal P_g|\le a$, each party participates in at most $b$ nonprivate gates over its lifetime, $a\le b$, and the gate counts $N_L$ and physical dimensions $d_{L,j}$ satisfy
+    \begin{align}
+        N_L     & \le C_NL^n, &
+        d_{L,j} & \le C_DL^d. \label{eq:peps_uniform_operator_network_inputs}
+    \end{align}
+    Fix $p$, set $t:=\max\{\lceil p\rceil,0\}$ and $q:=n+t+\lceil16(1+(C_N)_+)\rceil$, and suppose each $\mathcal C_i$ admits allowed monomial lists at its original gate occurrences with at most $C_KL^u$ monomials per list, at most $r$ pair effects per monomial, absolute coefficient sums at most $C_SL^s$, and local operator error at most $L^{-q}$. If $C_p\ge C_\Sigma(r,b,C_N,C_D,C_K,C_S)$ and $\alpha_p\ge\alpha_{\mathrm{net}}(r,b,n,d,u,s,p)$, then each $\mathcal C_i$ admits an operator tensor network $\sigma_L$ with one node per party, physical dimensions $d_{L,j}$, at most $2b(a-1)$ incident virtual links per node (each joining participants of one original gate), and
+    \begin{align}
+        \lVert\sigma_L-\rho_L\rVert_1 & \le L^{-p},          &
+        \dim\mathcal V_e              & \le C_pL^{\alpha_p}, \label{eq:peps_uniform_operator_network}
+    \end{align}
+    where $\rho_L$ is the unnormalized physical density of Definition~\ref{def:peps_original_gate_construction_density}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_uniform_prescribed_expansion_bounds_of_le,thm:peps_fixed_chronology_evaluation,thm:peps_fixed_chronology_participants,thm:peps_fixed_chronology_gate_count,thm:peps_fixed_chronology_lifetime,thm:peps_effect_coefficient_majorant,thm:peps_distributed_operator_scalar_absorption}
-    Reexpanding at precision $q$ preserves $U_{\mathcal C,G}$, $\mathcal P_g$, $N_L$, and lifetime participation by Lemmas~\ref{thm:peps_fixed_chronology_evaluation}, \ref{thm:peps_fixed_chronology_participants}, \ref{thm:peps_fixed_chronology_gate_count}, and~\ref{thm:peps_fixed_chronology_lifetime}. Applying Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds_of_le} with the constants of Definition~\ref{def:peps_compression_constants} (using Lemma~\ref{thm:peps_effect_coefficient_majorant} to bound the coefficient sum by $(C_K)_+(C_C)_+L^{u+v}$ in the termwise case) and absorbing $|\gamma|^2$ into one local tensor via Lemma~\ref{thm:peps_distributed_operator_scalar_absorption} gives the result.
+    \uses{thm:peps_uniform_prescribed_expansion_bounds,thm:peps_fixed_chronology_evaluation,thm:peps_fixed_chronology_participants,thm:peps_fixed_chronology_gate_count,thm:peps_fixed_chronology_lifetime,thm:peps_distributed_operator_scalar_absorption}
+    Reexpanding at precision $q$ preserves $U_{\mathcal C,G}$, $\mathcal P_g$, $N_L$, and lifetime participation by Lemmas~\ref{thm:peps_fixed_chronology_evaluation}, \ref{thm:peps_fixed_chronology_participants}, \ref{thm:peps_fixed_chronology_gate_count}, and~\ref{thm:peps_fixed_chronology_lifetime}. Apply Lemma~\ref{thm:peps_uniform_prescribed_expansion_bounds} with the constants of Definition~\ref{def:peps_compression_constants} and absorb $|\gamma|^2$ into one local tensor via Lemma~\ref{thm:peps_distributed_operator_scalar_absorption}.
 \end{proof}
 
 \begin{lemma}[Uniform operator networks from approximate original gate expansions]
     \label{thm:peps_uniform_approximate_operator_network}
     \lean{QuantumCircuit.Party.GateMapConstruction.exists_uniform_approximate_sampled_network}
     \leanok
-    \uses{thm:peps_uniform_approximate_operator_network_of_le,def:peps_compression_constants,def:peps_original_gate_construction}
-    Let $(\mathcal C_i)_{i\in I}$ be a family of original gate constructions (Definition~\ref{def:peps_original_gate_construction}) of sizes $L=L_i\ge2$, where every nonprivate gate has $2\le|\mathcal P_g|\le b$, each party participates in at most $b$ nonprivate gates over its lifetime, and the gate counts $N_L$ and physical dimensions $d_{L,j}$ satisfy
-    \begin{align}
-        N_L     & \le C_NL^n, &
-        d_{L,j} & \le C_DL^d.
-    \end{align}
+    \uses{thm:peps_uniform_approximate_operator_network_of_le,def:peps_original_gate_construction}
+    Let $(\mathcal C_i)_{i\in I}$ be as in Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le}.
     Suppose that for every integer $q$ there exist $r_q$, $C_K(q),C_C(q)$, and $u(q),v(q)\ge0$ (independent of $i\in I$) such that each $\mathcal C_i$ admits allowed monomial lists at its nonprivate occurrences with at most $C_K(q)L^{u(q)}$ monomials per list, individual coefficients of modulus at most $C_C(q)L^{v(q)}$, at most $r_q$ pair effects per monomial, and local operator error at most $L^{-q}$.
-    Then for every $p>0$, with $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$, $r_p=r_q$, $C_p=C(r_q,b,C_N,C_D,C_K(q),C_C(q))$, and $\alpha_p=\alpha(r_q,b,n,d,u(q),v(q),p)$ from (\ref{eq:peps_compression_constants}), each $\mathcal C_i$ admits an operator tensor network $\sigma_L$ with one node per party, physical dimensions $d_{L,j}$, at most $2b(b-1)$ incident virtual links per node (each joining participants of one original gate), and
-    \begin{align}
-        \lVert\sigma_L-\rho_L\rVert_1 & \le L^{-p},          &
-        \dim\mathcal V_e              & \le C_pL^{\alpha_p},
-    \end{align}
-    where $\rho_L$ is the unnormalized physical density of Definition~\ref{def:peps_original_gate_construction_density}. This establishes the message-free case of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
+    Then for every $p>0$ there are $C_p\ge0$ and $\alpha_p>0$, independent of $i$, such that each $\mathcal C_i$ admits an operator tensor network satisfying (\ref{eq:peps_uniform_operator_network}) with the incidence and locality bounds of Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le}. This establishes the message-free case of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}.
     % Source: 04-compression.tex, lines 137--175 and 590--600.
 \end{lemma}
 \begin{proof}
     \leanok
-    Apply Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le} with $C_p=C(r_q,b,C_N,C_D,C_K(q),C_C(q))$ and $\alpha_p=\alpha(r_q,b,n,d,u(q),v(q),p)$ from Definition~\ref{def:peps_compression_constants}.
+    \uses{thm:peps_uniform_approximate_operator_network_of_le,thm:peps_effect_coefficient_majorant}
+    Take $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$. By Lemma~\ref{thm:peps_effect_coefficient_majorant} the coefficient sums of these lists are at most $(C_K(q))_+(C_C(q))_+L^{u(q)+v(q)}$. Apply Lemma~\ref{thm:peps_uniform_approximate_operator_network_of_le} with equality in its two conditions on $C_p$ and $\alpha_p$.
 \end{proof}

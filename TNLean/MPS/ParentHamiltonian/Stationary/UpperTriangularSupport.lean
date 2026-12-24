@@ -355,11 +355,11 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
       ∀ f : Cfg d R → ℂ, f ∈ groundSpace (B u) R → h *ᵥ f = 0)
     (v : EuclideanSpace ℂ (Cfg d (q * R)))
     (hv : v ∈ ((groundSpace T (q * R)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    (S : Finset (Fin q)) (hScard : S.card = m) :
+    (l : List (Fin q)) (hl : l.Nodup) (hlen : l.length = m) :
     let Pblk : Fin q → Matrix (Cfg d (q * R)) (Cfg d (q * R)) ℂ := fun i =>
       ManyBody.placeAlong (X := fun _ => Fin d)
         (ManyBody.chainWindow (i.val * R) (block_window_le i)) h
-    Matrix.toEuclideanLin (subsetProj Pblk S) v = 0 := by
+    Matrix.toEuclideanLin (l.map Pblk).prod v = 0 := by
   intro Pblk
   have hPcomm (i j : Fin q) : Commute (Pblk i) (Pblk j) :=
     commute_placeAlong_chainWindow_blocks h i j
@@ -380,11 +380,11 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
     have hσ := congrFun hZ σ
     rw [← hσ, groundSpaceMap_apply, blockCfg_evalWord_prod, ← sum_pathProd Pmat hcompl,
       Finset.sum_mul, Matrix.trace_sum, Finset.sum_apply]
-  have hvec_eq : Matrix.toEuclideanLin (subsetProj Pblk S) v =
-      WithLp.toLp 2 (subsetProj Pblk S *ᵥ v.ofLp) := rfl
+  have hvec_eq : Matrix.toEuclideanLin (l.map Pblk).prod v =
+      WithLp.toLp 2 ((l.map Pblk).prod *ᵥ v.ofLp) := rfl
   rw [hvec_eq, hv_eq, Matrix.mulVec_sum]
   suffices hsum0 : (∑ path : Fin (q + 1) → Fin m,
-      subsetProj Pblk S *ᵥ fun σ : Cfg d (q * R) =>
+      (l.map Pblk).prod *ᵥ fun σ : Cfg d (q * R) =>
         Matrix.trace (pathProd Pmat (fun i : Fin q =>
           Kraus.evalWord T (List.ofFn fun u : Fin R =>
             σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)) = 0 by
@@ -394,10 +394,19 @@ private theorem pigeonhole_block_kill {m q R : ℕ} (hR : 0 < R) {dim : Fin m �
     Matrix.trace (pathProd Pmat (fun i : Fin q =>
       Kraus.evalWord T (List.ofFn fun u : Fin R =>
         σ (ManyBody.chainWindow (i.val * R) (block_window_le i) u))) path * Z)
-  change subsetProj Pblk S *ᵥ ψ = 0
+  change (l.map Pblk).prod *ᵥ ψ = 0
   by_cases hMono : ∀ i : Fin q, path i.castSucc ≤ path i.succ
-  · obtain ⟨i₀, hi₀S, hi₀eq⟩ := pigeonhole_monotone_fin path hMono S hScard
-    rw [subsetProj_eq_mul_proj hPcomm hi₀S, ← Matrix.mulVec_mulVec]
+  · obtain ⟨i₀, hi₀S, hi₀eq⟩ := pigeonhole_monotone_fin path hMono l.toFinset
+      ((List.toFinset_card_of_nodup hl).trans hlen)
+    obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem (List.mem_toFinset.mp hi₀S)
+    have hprod : ((l₁ ++ i₀ :: l₂).map Pblk).prod =
+        (l₁.map Pblk).prod * (l₂.map Pblk).prod * Pblk i₀ := by
+      have h : Commute (Pblk i₀) (l₂.map Pblk).prod :=
+        Commute.list_prod_right _ _ fun X hX ↦ by
+          obtain ⟨j, -, rfl⟩ := List.mem_map.mp hX
+          exact hPcomm i₀ j
+      rw [List.map_append, List.map_cons, List.prod_append, List.prod_cons, h.eq, Matrix.mul_assoc]
+    rw [hprod, ← Matrix.mulVec_mulVec]
     suffices hPi₀ : Pblk i₀ *ᵥ ψ = 0 by rw [hPi₀, Matrix.mulVec_zero]
     funext σ
     change (ManyBody.placeAlong (X := fun _ => Fin d)
@@ -516,7 +525,8 @@ private theorem posSemidef_smul_sub_compression_sum_of_kill {m q N : ℕ} (T : M
     (Pblk : Fin q → Matrix (Cfg d N) (Cfg d N) ℂ) (hPproj : ∀ i, IsStarProjection (Pblk i))
     (hPcomm : ∀ i j, Commute (Pblk i) (Pblk j))
     (hKill : ∀ v ∈ (groundSpace T N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap,
-      ∀ S : Finset (Fin q), S.card = m → Matrix.toEuclideanLin (subsetProj Pblk S) v = 0) :
+      ∀ l : List (Fin q), l.Nodup → l.length = m →
+        Matrix.toEuclideanLin (l.map Pblk).prod v = 0) :
     ((m : ℂ) • groundSpaceProjectionMatrix T N -
       groundSpaceProjectionMatrix T N * (∑ i : Fin q, Pblk i) *
         groundSpaceProjectionMatrix T N).PosSemidef := by
@@ -560,7 +570,19 @@ private theorem posSemidef_smul_sub_compression_sum_of_kill {m q N : ℕ} (T : M
       Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
     have hsq_re : ((‖v‖ ^ 2 : ℂ)).re = ‖v‖ ^ 2 := by norm_cast
     rw [hsq_re]
-    linarith [commuting_starProjections_sum_inner_le Pblk hPproj hPcomm v (hKill v hvMem)]
+    let F := Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
+    have hbound := norm_sum_starProjection_apply_le (P := fun i ↦ F (Pblk i))
+      (fun i ↦ (hPproj i).map F) (fun i j ↦ (hPcomm i j).map F) m Finset.univ v
+      fun l hl _ hlen ↦ by
+        have h := hKill v hvMem l hl hlen
+        rw [← Matrix.coe_toEuclideanCLM_eq_toEuclideanLin] at h
+        change F (l.map Pblk).prod v = 0 at h
+        rwa [map_list_prod, List.map_map] at h
+    have hsum : Matrix.toEuclideanLin (∑ i : Fin q, Pblk i) v = ∑ i, F (Pblk i) v := by
+      rw [map_sum, LinearMap.sum_apply]; rfl
+    rw [hsum]
+    nlinarith [re_inner_le_norm (𝕜 := ℂ) (∑ i, F (Pblk i) v) v, norm_nonneg v,
+      show RCLike.re (inner ℂ (∑ i, F (Pblk i) v) v) = (inner ℂ (∑ i, F (Pblk i) v) v).re from rfl]
 
 /-- Main diagonal-support reduction: for any raw tensor
 $T : \operatorname{Fin} d \to M_k(\mathbb{C})$ and any translation-invariant quasi-local state

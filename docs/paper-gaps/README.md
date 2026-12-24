@@ -325,15 +325,15 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_chebyshev_middle_bond`](alvv16_chebyshev_middle_bond.tex) (false source, resolved): The bond dimension of the middle factors of the efficient Chebyshev projector
 - [`alvv16_cluster_approximation`](alvv16_cluster_approximation.tex) (false source, resolved): Support Size and Negative Local Terms in the ALVV Cluster Approximation
 - [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, open): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
-- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (scope restriction, open): The efficient approximate ground-space projector under (LD)
+- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (false source, resolved): The efficient approximate ground-space projector under (LD)
 - [`alvv16_ff_rank`](alvv16_ff_rank.tex) (false source, resolved): The regional rank bound in ALVV
 - [`alvv16_ff_truncated_norm`](alvv16_ff_truncated_norm.tex) (local correction, resolved): The norm of the frustration-free three-region replacement in ALVV
-- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, open): Normalized error reduction in the final ALVV iteration
+- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
-- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, open): Buffers in the ALVV Low-Energy Improving-Family Construction
+- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
 - [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
-- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (scope restriction, open): Energy centers and the central soft regional operator
-- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, open): Corrected regional soft-truncation residuals and parameter bounds
+- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
+- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
 - [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (scope restriction, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
 - [`lvv13_bond_dimension_zero`](lvv13_bond_dimension_zero.tex) (local correction, resolved): Bond Dimension Zero in the Viable Sets of Landau, Vazirani and Vidick

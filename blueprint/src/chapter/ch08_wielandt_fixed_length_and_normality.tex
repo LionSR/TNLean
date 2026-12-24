@@ -269,11 +269,8 @@ $D^2+2D-3$ whenever $D\ge2$.
 \begin{theorem}[Shitov's quadratic bounds for the channel indices]%
     \label{thm:shitov_quadratic_index_bounds}
     \lean{MPSTensor.iIndex_le_shitov_of_isNormal,
-        MPSTensor.iIndex_le_shitov_of_isNormal_of_two_le,
         MPSTensor.qIndex_le_shitov_of_isNormal,
-        MPSTensor.qIndex_le_shitov_of_isNormal_of_two_le,
-        MPSTensor.qIndex_le_shitov_of_isPrimitive,
-        MPSTensor.qIndex_le_shitov_of_isPrimitive_of_two_le}
+        MPSTensor.qIndex_le_shitov_of_isPrimitive}
     \leanok
     \uses{def:normal,def:wielandt_i_index,def:wielandt_q_index,def:transfer_map}
     Following Shitov~\cite{Shitov2026Growth}, let $A$ be a normal MPS tensor of
@@ -310,7 +307,6 @@ $D^2+2D-3$ whenever $D\ge2$.
     \lean{MPSTensor.isNBlkInjective_of_isNormal_of_bondDim_le_shitov,
         MPSTensor.isNBlkInjective_of_isNormal_shitov,
         MPSTensor.isNBlkInjective_shitov_of_isNormal,
-        MPSTensor.isNBlkInjective_shitov_of_isNormal_of_two_le,
         MPSTensor.isInjective_block_of_isNormal_shitov,
         MPSTensor.exists_pos_isNBlkInjective_le_shitov_of_isNormal}
     \leanok
@@ -345,8 +341,7 @@ $D^2+2D-3$ whenever $D\ge2$.
 
 \begin{corollary}[Equivalent forms of normality at the quadratic threshold]%
     \label{cor:shitov_normality_tfae}
-    \lean{MPSTensor.normality_tfae_shitov,
-        MPSTensor.normality_tfae_shitov_of_two_le}
+    \lean{MPSTensor.normality_tfae_shitov}
     \leanok
     \uses{def:normal,def:l_blk_injective,def:word_span,def:blocked_tensor,def:injective}
     Let $A$ be an MPS tensor of bond dimension~$D$, with no normalization or

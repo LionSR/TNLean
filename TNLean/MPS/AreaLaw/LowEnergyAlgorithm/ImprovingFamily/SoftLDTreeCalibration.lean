@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -15,21 +16,13 @@ This file establishes the parameterized fourth-order soft-truncation scalar cali
 (`m = 4`, `t = 3 ℓ`, `k = ℓ²` at `ℓ = ⌈C_ell (η_max + 3)² S² / g⌉₊`, where `0 < g ≤ 1` and
 `S = fourthOrderLogScale q g η_max = log(q / g) + log(η_max + 3) + 20`) uniformly over scale
 factors `10¹⁰ ≤ C_ell ≤ 10¹²`, residual denominators `1 ≤ K_res ≤ 10⁸`, and precision denominators
-`1 ≤ K_xi ≤ 4 × 10⁶`:
+`1 ≤ K_xi ≤ 4 × 10⁶`.
 
-- At `C_ell = 10¹²`, `K_res = 10⁸`, `K_xi = 4 × 10⁶`, `g = min w 1`, it yields the tightened
-  `1 / 10000`-accuracy merge-tree calibration (`softLDTreeEll`, `softLDTree_scalar_calibration`).
-- At `C_ell = 10¹⁰`, `K_res = 2 × 10⁶`, `K_xi = 8 × 10⁴`, `g = w ≤ 1`, it yields the sharp
-  `1 / 200`-accuracy calibration (`fourthOrderEll`, `fourthOrder_scalar_calibration`, and
-  `fourthOrder_cluster_order_and_bond` in `FourthOrderSharpSoftCalibration.lean`).
+At `C_ell = 10¹²`, `K_res = 10⁸`, `K_xi = 4 × 10⁶`, `g = min w 1`, it yields the
+`1 / 10000`-accuracy merge-tree calibration (`softLDTreeEll`, `softLDTree_scalar_calibration`).
 
 This supports ALVV, arXiv:1602.08828v2, Theorems 5.8 (`t:aisefficient`, lines 1373–1420), 5.9
 (`t:aisgaplessefficient`, lines 1424–1437), and 6.3 (`t:alg2`, lines 1869–1878).
-
-**Scope restriction (running time and lower-estimate convention):** computational running time is
-outside scope and soft-truncation centers satisfy the one-sided lower-estimate convention
-`e_j - 10 ≤ p_j ≤ e_j`. See `docs/paper-gaps/alvv16_efficient_low_density_agsp.tex` and
-`docs/paper-gaps/alvv16_low_energy_family_scope.tex`.
 
 ## Main definitions
 
@@ -42,8 +35,6 @@ outside scope and soft-truncation centers satisfy the one-sided lower-estimate c
 
 * `TNLean.MPS.AreaLaw.ALVV.log_le_three_mul_of_le_pow_twenty`: logarithmic bound `log x ≤ 3 n`
   whenever `0 < x ≤ 20 ^ n`.
-* `TNLean.MPS.AreaLaw.ALVV.neg_log_clusterBase_ge`: universal lower bound
-  `1 / 5 ≤ -log (2 (exp (1 / 3) - 1))`.
 * `TNLean.MPS.AreaLaw.ALVV.log_q_mul_ell_le_of_scale` and
   `TNLean.MPS.AreaLaw.ALVV.log_q_mul_softLDTreeEll_le`: logarithmic scale bound
   `log (q · ℓ) ≤ 7 S`.
@@ -109,24 +100,6 @@ theorem log_le_three_mul_of_le_pow_twenty (x : ℝ) (n : ℕ) (hx : 0 < x)
   calc x ≤ (20 : ℝ) ^ n := h
     _ ≤ (Real.exp 3) ^ n := pow_le_pow_left₀ (by norm_num) twenty_le_exp_three n
     _ = Real.exp (3 * (n : ℝ)) := by rw [← Real.exp_natCast_mul]; ring_nf
-
-/-- Universal lower bound `1 / 5 ≤ -log (2 (exp (1 / 3) - 1))` on the cluster-expansion decay
-exponent. Numerical auxiliary to ALVV, arXiv:1602.08828v2, Theorems `t:aisefficient`,
-`t:aisgaplessefficient`, and `t:alg2`. -/
-theorem neg_log_clusterBase_ge :
-    (1 / 5 : ℝ) ≤ -Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)) := by
-  have hbase : 0 < 2 * (Real.exp (1 / 3 : ℝ) - 1) :=
-    mul_pos two_pos (sub_pos.mpr (Real.one_lt_exp_iff.mpr (by norm_num)))
-  have hexp3 : Real.exp (1 / 3 : ℝ) < 1.4 := by
-    have hpow : (Real.exp (1 / 3 : ℝ)) ^ 3 < (1.4 : ℝ) ^ 3 := by
-      rw [← Real.exp_natCast_mul]
-      simpa using Real.exp_one_lt_d9.trans (by norm_num : (2.7182818286 : ℝ) < (1.4 : ℝ) ^ 3)
-    by_contra hge
-    push Not at hge
-    linarith only [hpow, pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1.4) hge 3]
-  have hlog : Real.log (2 * (Real.exp (1 / 3 : ℝ) - 1)) ≤ Real.log (4 / 5 : ℝ) :=
-    Real.log_le_log hbase (by linarith only [hexp3])
-  linarith only [hlog, Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4 / 5)]
 
 /-- Parameterized logarithmic scale bound `log (q · ℓ) ≤ 7 S` for any positive collar length `ℓ`
 bounded by `2 C_ell (η_max + 3)² S² / g` with `0 < g ≤ 1` and `0 < C_ell ≤ 10¹²`.
@@ -383,9 +356,8 @@ private lemma fourthOrder_contraction_lt_of_scale {Dc ell : ℕ}
 
 /-- Parameterized uniform scalar inequalities for fourth-order soft-truncation calibrations
 (`m = 4`, `t = 3 ℓ`, `k = ℓ²`) with scale factor `10¹⁰ ≤ C_ell ≤ 10¹²`, residual denominator
-`1 ≤ K_res ≤ 10⁸`, and precision denominator `1 ≤ K_xi`: recovers `softLDTree_scalar_calibration`
-(at `C_ell = 10¹²`, `K_res = 10⁸`, `K_xi = 4 × 10⁶`) and `fourthOrder_scalar_calibration`
-(at `C_ell = 10¹⁰`, `K_res = 2 × 10⁶`, `K_xi = 8 × 10⁴`). ALVV, arXiv:1602.08828v2, Theorems
+`1 ≤ K_res ≤ 10⁸`, and precision denominator `1 ≤ K_xi`: `softLDTree_scalar_calibration` is the case
+`C_ell = 10¹²`, `K_res = 10⁸`, `K_xi = 4 × 10⁶`. ALVV, arXiv:1602.08828v2, Theorems
 `t:aisefficient`, `t:aisgaplessefficient`, and `t:alg2`, lines 1373–1437 and 1869–1878. -/
 theorem fourthOrder_scalar_calibration_of_scale {q : ℕ} {g etaMax C_ell K_res K_xi : ℝ}
     (hq : 2 ≤ q) (hg : 0 < g) (hg1 : g ≤ 1) (hetaMax : 0 ≤ etaMax)
