@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 public import TNLean.MPS.RFP.ResidualWordSpan
 public import TNLean.MPS.RFP.ResidualFamilyCommutation
 
@@ -77,36 +77,6 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum
     exact
       hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop
         (fun _ ↦ 1) P.basis (by simp) one_pos hOne le_rfl
-
-/-- **Corrected forward direction of the main MPS theorem (RFP ⟹ ZCL) at the
-multiplicity-one representative.**
-
-Let $P$ be a BNT canonical form. If the direct sum of its distinct basis
-tensors $\bigoplus_j A_j$ is a renormalization fixed point, i.e. its transfer
-matrix satisfies $\mathbb E^2=\mathbb E$, then it has zero correlation length
-in the positive-gap form: the physical correlations are independent of the
-separation whenever both complementary gaps are positive (CID), and the mixed
-transfer matrices of distinct BNT components vanish,
-$\mathbb E_{j,j'}=0$ for $j\neq j'$ (local orthogonality).
-
-This is the implication (i) ⟹ (ii) of Theorem `thm:main-MPS` at
-arXiv:1606.00608, lines 534--541, for the explicit multiplicity-one
-unit-weight direct-sum representative, with the corrections forced by the
-raw-weight counterexample
-`halvedWeightTensor_counterexample_to_unrestricted_zcl_iff_rfp`, recorded in
-docs/paper-gaps/cpsv16_pure_zcl_raw_weight_counterexample.tex: the source CID
-quantifies over all disjoint regions, including adjacent ones, and the source
-theorem permits raw sector weights and repeated copies. Both restrictions are
-recorded in docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex. -/
-theorem isTransferIdempotent_basisDirectSum_isPositiveGapBNTZCL
-    (hCF : IsLeftCanonicalBNTPresentation P)
-    (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :
-    IsPositiveGapBNTZCL (directSumTensor P.basis) P.basis := by
-  let : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) :=
-    fun j ↦ ⟨(hCF.basis_dim_pos j).ne'⟩
-  exact isPositiveGapBNTZCL_of_isTransferIdempotent_directSum P.basis
-    hCF.isBasisOfNormalTensors_basisDirectSum
-    hCF.basis_irreducible hCF.basis_left_canonical hCF.basis_distinct hRFP
 
 end MPSTensor.IsLeftCanonicalBNTPresentation
 

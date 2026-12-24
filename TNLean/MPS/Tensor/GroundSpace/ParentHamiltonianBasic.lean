@@ -60,20 +60,23 @@ canonical parent interaction at that length.
 
 The parent interaction is the orthogonal projector onto \(G_L(A)^\perp\), so it
 is a function of \(G_L(A)\) alone. -/
-theorem parentInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+theorem parentInteraction_eq_of_groundSpace_eq {D' : ℕ} {A : MPTensor α (Fin D)}
+    {B : MPTensor α (Fin D')} {L : ℕ}
     (h : groundSpace A L = groundSpace B L) :
     parentInteraction A L = parentInteraction B L := by
   simp [parentInteraction, h]
 
 /-- Equal parent interactions give equal parent interactions on the ring. -/
-theorem parentRingInteraction_eq_of_parentInteraction_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+theorem parentRingInteraction_eq_of_parentInteraction_eq {D' : ℕ} {A : MPTensor α (Fin D)}
+    {B : MPTensor α (Fin D')} {L : ℕ}
     (h : parentInteraction A L = parentInteraction B L) (N : ℕ) [NeZero N] :
     parentRingInteraction A L N = parentRingInteraction B L N := by
   simp only [parentRingInteraction, h]
 
 /-- Two tensors with the same local MPS space at length \(L\) have the same
 parent interaction on every ring, hence the same finite-chain parent Hamiltonian. -/
-theorem parentRingInteraction_eq_of_groundSpace_eq {A B : MPTensor α (Fin D)} {L : ℕ}
+theorem parentRingInteraction_eq_of_groundSpace_eq {D' : ℕ} {A : MPTensor α (Fin D)}
+    {B : MPTensor α (Fin D')} {L : ℕ}
     (h : groundSpace A L = groundSpace B L) (N : ℕ) [NeZero N] :
     parentRingInteraction A L N = parentRingInteraction B L N :=
   parentRingInteraction_eq_of_parentInteraction_eq (parentInteraction_eq_of_groundSpace_eq h) N

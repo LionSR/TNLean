@@ -81,6 +81,22 @@ theorem _root_.MPTensor.IsNormalTensor.mpvOverlap_tendsto_zero
           hGaugeB.toGaugePhaseEquiv).2 h)
   · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP _ _ hIrrA hIrrB hTPA hTPB hdim
 
+/-- For normal tensors that are not equal up to a gauge and a scalar, an idempotent mixed transfer
+map vanishes: the trace of its powers is the overlap of the two vectors, which tends to zero, and
+the trace of an idempotent is its rank (arXiv:1606.00608, lines 546--554 and 584). -/
+theorem _root_.MPTensor.IsNormalTensor.mixedMapLM_eq_zero_of_isIdempotentElem
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : IsNormalTensor A) (hB : IsNormalTensor B)
+    (hNot : ∀ hdim : D₁ = D₂,
+      ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
+    (hidem : IsIdempotentElem (Kraus.mixedMapLM A B)) : Kraus.mixedMapLM A B = 0 := by
+  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
+  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
+  refine LinearMap.IsIdempotentElem.eq_zero_of_trace_eq_zero hidem ?_
+  refine tendsto_nhds_unique tendsto_const_nhds
+    (((hA.mpvOverlap_tendsto_zero hB hNot).comp (tendsto_add_atTop_nat 1)).congr fun N ↦ ?_)
+  rw [Function.comp_apply, ← trace_mixedMapLM_rect_pow_eq_mpvOverlap, hidem.pow_succ_eq]
+
 /-- **Normal-tensor overlap dichotomy** (arXiv:1606.00608, Appendix A,
 Lemma A.2 (equalMPS), lines 1080--1117).
 

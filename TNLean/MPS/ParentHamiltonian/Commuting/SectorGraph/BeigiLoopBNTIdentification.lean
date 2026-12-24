@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 public import TNLean.MPS.Transfer.Scaling
 

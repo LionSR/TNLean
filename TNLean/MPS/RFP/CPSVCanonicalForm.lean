@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 
 /-!

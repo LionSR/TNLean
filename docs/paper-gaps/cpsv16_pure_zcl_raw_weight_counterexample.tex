@@ -135,15 +135,16 @@ the raw tensor's transfer map. Merely requiring unit-modulus copy weights does
 not suffice because distinct phases can also destroy idempotence. Any
 replacement must specify how it treats repeated copies and their phases.
 
-The first option is now proved. For the direct sum containing one unit-weight
-copy of each distinct BNT component, positive-gap physical CID together with
-BNT local orthogonality is equivalent to transfer idempotence. The reverse
-implication uses arbitrary sector-supported rank-one observables and
-nondegeneracy of the trace pairing. It therefore avoids the false inference at
-source line~1250 that non-idempotence supplies a nonzero subleading eigenvalue.
-This representative-level theorem does not apply to
-Eq.~\ref{eq:cpsv16_pure_zcl_raw_weight_counterexample_diagonal_tensor} and
-does not alter the counterexample verdict.
+The first option is proved in a stronger form. For every tensor presented by a
+basis of normal tensors, with arbitrary nonzero weights and multiplicities,
+positive-gap physical CID together with BNT local orthogonality is equivalent to
+transfer idempotence of the direct sum containing one unit-weight copy of each
+basis tensor.\footnote{Formal theorem:
+\leanid{MPSTensor.IsBNTSectorPresentation.isPositiveGapBNTZCL_iff_isTransferIdempotent};
+see \path{docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex}.}
+The tensor in
+Eq.~\ref{eq:cpsv16_pure_zcl_raw_weight_counterexample_diagonal_tensor} satisfies
+both sides, the direct sum of its basis being $C^0$.
 
 The target tracked by \ghissue{2597} should not retain the unrestricted
 biconditional. Its replacement must distinguish the false raw-tensor statement

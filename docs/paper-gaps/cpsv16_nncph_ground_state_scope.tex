@@ -13,7 +13,7 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{Source statement}
 
@@ -165,11 +165,8 @@ This implication assumes only BNT canonical form and transfer idempotence of
 the whole multiplicity-one direct sum; it uses no comparison, crossing,
 repeated-copy, raw-weight, or externally supplied commutation hypothesis.
 
-This result does not prove the full source theorem. Together with the reverse
-implication and the corrected positive-gap ZCL equivalence, it establishes the
-three-way equivalence for the multiplicity-one, unit-weight basis direct sum.
-Repeated copies, arbitrary raw sector weights, adjacent complementary gaps,
-and the unrestricted canonical-form statement remain excluded.
+Section~\ref{sec:cpsv16_nncph_general} carries this result and its converse from
+the multiplicity-one, unit-weight direct sum to every canonical-form tensor.
 
 \section{Forward implication and Appendix~\cpsvref{AppendixPure} structure}
 
@@ -294,8 +291,7 @@ commutation,\footnote{Formal theorem:
 their conjunction establishes the full ground-space condition.\footnote{Formal
 theorem:
 \leanid{MPSTensor.IsLeftCanonicalBNTPresentation.rfp_implies_hasNNCPHGroundSpaces_basisDirectSum}.}
-This settles the multiplicity-one, distinct-sector forward case, excluding
-repeated copies and arbitrary raw weights.
+This settles the multiplicity-one, distinct-sector forward case.
 
 The reverse theorem for a single normal tensor\footnote{Formal theorem:
 \leanid{MPSTensor.nncph_implies_rfp}.} assumes eventual linear independence
@@ -315,8 +311,7 @@ The proof matches every BNT basis tensor with a distinct normalized loop tensor
 from the finite-degeneracy classification in Ref.~\cite{Cirac2016MPDO_arXiv}.
 The disjoint loop sectors have vanishing mixed transfer maps, and this local
 orthogonality is preserved under independent virtual gauge-phase relations.
-The direct-sum transfer criterion then establishes transfer idempotence. This
-result still excludes repeated copies and arbitrary raw weights.
+The direct-sum transfer criterion then establishes transfer idempotence.
 
 \section{Sector-graph reduction}
 
@@ -595,19 +590,10 @@ theorem: \leanid{MPSTensor.nncph_implies_rfp}.}
 
 \section{Comparison scope and eventual span equality}
 
-The single-normal theorem represents a scope restriction relative to
-Theorem~\cpsvref{thm:main-MPS} of Ref.~\cite{Cirac2016MPDO_arXiv}, source lines
-534--541 and its proof at line 1307. The formal theorem explicitly assumes that
-the representative is normal and left-canonical, along with an explicit BNT
-relation and the all-chain ground-space condition. It does not state the
-unrestricted three-way equivalence for an arbitrary canonical-form tensor. In
-the source canonical decomposition, normality isolates the single-sector case
-$g=1$.
-
-The basis-direct-sum theorem establishes the $g>1$ reverse implication for the
-multiplicity-one, unit-weight representative by applying the finite-degeneracy
-classification. Neither theorem covers repeated copies or arbitrary raw
-weights.
+The single-normal theorem assumes that the representative is normal and
+left-canonical, which is the case $g=1$ of the source canonical decomposition.
+The basis-direct-sum theorem treats several sectors, one unit-weight copy of
+each. Section~\ref{sec:cpsv16_nncph_general} removes both restrictions.
 
 The parent-ground-space equality in Ref.~\cite{Cirac2016MPDO_arXiv} applies
 for $N>2$, whereas earlier permutation-rigidity lemmas assumed equality
@@ -634,75 +620,57 @@ than an unrestricted theorem for arbitrary parent interactions. Any
 independent application should replace the sector-data assumption with
 explicit pairwise commutativity of the translated interactions.
 
-\section{Completed representative equivalence and residual scope}
+\section{The general equivalence}
+\label{sec:cpsv16_nncph_general}
 
-For the multiplicity-one, unit-weight direct sum
-$A_{\mathrm{basis}}$ of the distinct BNT basis tensors, the corrected
-three-way equivalence takes the form
+Let $A$ be a tensor in canonical form with a basis of normal tensors
+$A_1,\ldots,A_g$, arbitrary nonzero weights $\mu_{j,q}$ and arbitrary
+multiplicities, and set $A_{\mathrm{basis}}=\bigoplus_jA_j$. The parent
+interaction of $A$ depends only on the two-site space $G_2(A)$. Nonzero weights,
+repeated copies and virtual changes of basis do not alter this space, so
 \begin{align}
-    \mathrm{RFP}(A_{\mathrm{basis}})
-        &\Longleftrightarrow
-        \text{positive-gap BNT ZCL}(A_{\mathrm{basis}})
-    \label{eq:cpsv16_nncph_ground_state_scope_representative_rfp_zcl}\\
-        &\Longleftrightarrow
-        \text{NNCPH ground space}(A_{\mathrm{basis}}).
-    \label{eq:cpsv16_nncph_ground_state_scope_representative_nncph}
+    G_L(A)
+        &=\sum_{j=1}^gG_L(A_j)
+        =G_L(A_{\mathrm{basis}}),
+        \qquad L>0.
+    \label{eq:cpsv16_nncph_ground_state_scope_local_space_equality}
 \end{align}
-The reverse implication is proved both for a normal left-canonical
-representative and for the multiplicity-one, unit-weight direct sum of all
-distinct BNT basis sectors. In the direct-sum theorem, the comparison with the
-locally orthogonal product-of-pairs loop states is familywise and requires no
-external axiom. The pairwise equivalences are formalized directly for the basis
-direct sum.\footnote{Formal equivalences:
-\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.isTransferIdempotent_basisDirectSum_iff_hasNNCPHGroundSpaces}
+\footnote{Formal theorem:
+\leanid{MPSTensor.IsBNTSectorPresentation.groundSpace_eq_directSumTensor_basis}.}
+The commutation relations and the kernels of $A$ and $A_{\mathrm{basis}}$
+therefore coincide, and the results for the basis direct sum give
+\begin{align}
+    \text{NNCPH ground spaces of }A\text{ spanned by }(A_j)_j
+        &\Longleftrightarrow
+        \mathrm{RFP}(A_{\mathrm{basis}})
+    \label{eq:cpsv16_nncph_ground_state_scope_representative_nncph}\\
+        &\Longleftrightarrow
+        \text{positive-gap BNT ZCL}(A).
+    \label{eq:cpsv16_nncph_ground_state_scope_representative_rfp_zcl}
+\end{align}
+\footnote{Formal theorems:
+\leanid{MPSTensor.IsBNTSectorPresentation.hasNNCPHGroundSpaces_iff_isTransferIdempotent}
 and
-\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.isPositiveGapBNTZCL_basisDirectSum_iff_hasNNCPHGroundSpaces}.
-Tracked by \ghissue{2633}.}
+\leanid{MPSTensor.IsBNTSectorPresentation.tfae_isTransferIdempotent_zcl_nncph}
+in \doclink{TNLean/MPS/RFP/MainTheorem}.}
+The second equivalence is proved in
+\path{docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex}. No
+hypothesis on the gauge, the multiplicities or the moduli of the weights
+remains.
 
-The proved reverse implication therefore covers the corrected basis-direct-sum
-representative under the source all-chain ground-space condition. Repeated
-copies and arbitrary raw weights remain excluded by the known counterexample;
-they are not pending extensions of this representative theorem. The printed
-unrestricted equivalence remains unformalized.
+\section{What the printed theorem claims in addition}
 
-For the forward commutation implication, the formal development contains the
-source-unit Appendix~\cpsvref{AppendixPure} structural datum, its physical
-isometric embedding, all tensor powers with explicit left inverses, the
-two-site bond insertion, the identification of its physical image with
-$G_2(A_{\mathrm{core}})$, the orthogonal support projector, the three-site
-$AX/XB$ support maps, the coefficient form of $U^{\otimes L}\varphi_j^{\otimes
-L}$, the adjacent virtual and physical projectors, their three-site commutator,
-transport to every periodic chain with $N>2$, and the pure trace-preserving
-gauge passage for a CPSV normal tensor. The rejected even-chain physical-pair
-factorization construction and its conditional parent-Hamiltonian theorems have
-been retired without replacement. The proved chain commutator uses adjacent
-commutation directly and does not require this factorization.
-
-Extension from a single normal tensor to the full repeated-sector canonical
-form is obstructed as recorded in
-\path{docs/paper-gaps/cpsv16_rfp_isometry_scope.tex}. The single-normal-sector
-ground-space spanning clause and the multiplicity-one distinct-sector
-extension are proved. Repeated copies and arbitrary raw weights lie outside
-the scope of the corrected theorem.
-
-In the reverse direction, the formal development proves eventual
-ground-space-dimension stability, the symmetric sector-graph construction from
-three-site commuting parent terms, the ordered-cycle dimension formula, the
-reduction to one-dimensional loops, and the exact MPS realization and
-ground-space membership of every positive loop state. Under the
-eventual-dimension hypothesis supplied by BNT eventual linear independence and
-the source all-chain ground-space condition, the loop vectors span the parent
-ground space for every $N>2$. Their comparison with the original tensor is
-proved for one normal left-canonical representative and familywise for the
-multiplicity-one, unit-weight BNT basis direct sum; the corresponding
-transfer-idempotence results are also proved.
-
-The two biconditionals in
-(\ref{eq:cpsv16_nncph_ground_state_scope_representative_rfp_zcl}) and
-(\ref{eq:cpsv16_nncph_ground_state_scope_representative_nncph}) assemble these
-representative-level implications. The residual gap is the printed
-unrestricted statement: its repeated-copy, raw-weight, and adjacent-gap cases
-are excluded from the corrected theorem.
+Theorem~\cpsvref{thm:main-MPS} of Ref.~\cite{Cirac2016MPDO_arXiv} has
+$\mathrm{RFP}(A)$ where
+(\ref{eq:cpsv16_nncph_ground_state_scope_representative_nncph}) has
+$\mathrm{RFP}(A_{\mathrm{basis}})$. Neither the parent Hamiltonian nor the
+positive-gap correlations depend on the weights, whereas transfer idempotence
+of $A$ does. The printed equivalence is therefore false, and the tensor
+$A^0=\operatorname{diag}(1,\tfrac12)$ of
+\path{docs/paper-gaps/cpsv16_pure_zcl_raw_weight_counterexample.tex} refutes
+it. The exact additional condition for $A$ itself to be a fixed point is that
+all weights have modulus one and that the effective phases of the copies of
+each $A_j$ agree; see \path{docs/paper-gaps/cpsv16_rfp_isometry_scope.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
