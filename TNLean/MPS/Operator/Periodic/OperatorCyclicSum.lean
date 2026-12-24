@@ -46,7 +46,7 @@ variable {d D N : ℕ} [NeZero N]
 
 /-- The entry of the periodic operator at `(s, t)` is the sum over closed bond configurations
 of the products of the tensor entries around the chain. -/
-theorem mpo_apply_eq_sum_cyclic (M : MPOTensor d D) (s t : Fin N → Fin d) :
+theorem mpo_apply_eq_sum_cyclic {α : Type*} (M : MPTensor (α × α) (Fin D)) (s t : Fin N → α) :
     mpo M N s t = ∑ g : Fin N → Fin D, ∏ n : Fin N, M (s n, t n) (g n) (g (n + 1)) := by
   rw [mpo_apply, mpoMatrixEntry, evalWord_ofFn]
   have h := MPSTensor.trace_evalWord_eq_sum_cyclic M (fun n ↦ (s n, t n))
