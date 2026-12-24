@@ -11,6 +11,7 @@ public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import TNLean.PEPS.Injectivity.Entropy.RegularTwistedCutEntropy
 import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
@@ -281,39 +282,6 @@ end AnchoredTreeGauge
 
 section AnchoredTwistDensity
 
-/-- A nonzero coefficient matrix with a scalar common reduced matrix normalizes
-to that density. Positivity of the normalization is derived from the matrix. -/
-private theorem normalized_reducedMatrix_eq_of_scalar
-    {P Q : Type*} [Fintype P] [Fintype Q]
-    (C : Matrix P Q ℂ) (ρ : Matrix P P ℂ) (hρ : ρ.trace = 1)
-    (a : ℂ) (hC : C * C.conjTranspose = a • ρ) (hne : C ≠ 0) :
-    0 < (C * C.conjTranspose).trace ∧
-      (C * C.conjTranspose).trace⁻¹ • (C * C.conjTranspose) = ρ := by
-  classical
-  have ha : (C * C.conjTranspose).trace = a := by
-    rw [hC, trace_smul, hρ, smul_eq_mul, mul_one]
-  have hn : (C * C.conjTranspose).trace ≠ 0 :=
-    mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hne
-  refine ⟨lt_of_le_of_ne (Matrix.posSemidef_self_mul_conjTranspose C).trace_nonneg
-    (Ne.symm hn), ?_⟩
-  rw [ha, hC, smul_smul, inv_mul_cancel₀ (ha ▸ hn), one_smul]
-
-private theorem normalized_reduced_of_scaled_state
-    {P Q : Type*} [Fintype P] [Fintype Q]
-    (M : Matrix P Q ℂ) (ρ : Matrix P P ℂ) (hρ : ρ.trace = 1)
-    (z : ℝ) (hz : 0 < z) (hne : M ≠ 0)
-    (h : partialTraceRight (vecMulVec ((z : ℂ) • fun p : P × Q => M p.1 p.2)
-      (star ((z : ℂ) • fun p : P × Q => M p.1 p.2))) = ρ) :
-    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) = ρ := by
-  rw [Matrix.partialTraceRight_vecMulVec_eq] at h
-  change ((z : ℂ) • M) * ((z : ℂ) • M).conjTranspose = ρ at h
-  simp only [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul] at h
-  have hzC : (z : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hz
-  have hk : star (z : ℂ) * (z : ℂ) ≠ 0 := mul_ne_zero (star_ne_zero.mpr hzC) hzC
-  have hraw : M * M.conjTranspose = (star (z : ℂ) * (z : ℂ))⁻¹ • ρ := by
-    rw [← h, smul_smul, inv_mul_cancel₀ hk, one_smul]
-  exact (normalized_reducedMatrix_eq_of_scalar M ρ hρ _ hraw hne).2
-
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ Δ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ}
 variable {G : Type*} [Group G] [Fintype G]
@@ -331,58 +299,6 @@ private theorem actual_cut_ne_zero
   have hres : assembleRegionσ (V := V) (d := d) R (fun v => σ v.val) (fun v => σ v.val) = σ :=
     (regionConfigEquiv (V := V) (d := d) R).left_inv σ
   simpa only [regularPhysicalCutMatrix, hres, Matrix.zero_apply, Pi.zero_apply] using h
-
-private theorem normalized_reduced_eq_of_common_untwisted
-    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v)) (regularSiteMap (a v)))
-    (R : Finset V) (hR : (Γ.induce (R : Set V)).Connected)
-    (u : Edge Γ → G) (hu : ∀ e : Edge Γ, IsRegionIncidentEdge R e → u e = 1)
-    (hΔ : Δ ≤ Γ) (hS : (Δ.induce ((Finset.univ \ R : Finset V) : Set V)).Connected)
-    (huΔ : ∀ e : Edge Γ, Δ.Adj e.val.1 e.val.2 → u e = 1)
-    {n : ℕ} (e : {f : Edge Γ // IsRegionBoundaryEdge R f} ≃ Fin (n + 1))
-    (hne : regularPhysicalCutMatrix (regularTwistedSite a u) R ≠ 0)
-    (hne₀ : regularPhysicalCutMatrix a R ≠ 0) :
-    let M := regularPhysicalCutMatrix (regularTwistedSite a u) R
-    let M₀ := regularPhysicalCutMatrix a R
-    (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) =
-      (M₀ * M₀.conjTranspose).trace⁻¹ • (M₀ * M₀.conjTranspose) := by
-  classical
-  let uB : Bool → Edge Γ → G := fun b => if b then u else fun _ => 1
-  have hincident : ∀ b f, IsRegionIncidentEdge R f → uB b f = 1 := by
-    intro b f hf
-    cases b <;> simp only [uB, Bool.false_eq_true, ↓reduceIte]
-    exact hu f hf
-  have htree : ∀ b (f : Edge Γ), Δ.Adj f.val.1 f.val.2 →
-      f.val.1 ∉ R → f.val.2 ∉ R → uB b f = 1 := by
-    intro b f hf _ _
-    cases b <;> simp only [uB, Bool.false_eq_true, ↓reduceIte]
-    exact huΔ f hf
-  obtain ⟨cA, hcA, hA, hnormalize⟩ :=
-    exists_normalization_regularTwistedPhysicalCutSuperposition n a ha R hR uB
-      hincident hΔ hS htree e
-  let ρ := physicalRegularBoundaryDensity n
-    (normalizedRegularBoundaryMap cA (regularOpenRegionMatrix a R e))
-  have hρ : ρ.trace = 1 := trace_physicalRegularBoundaryDensity n _
-    (normalizedRegularBoundaryMap_conjTranspose_mul n _ hcA hA)
-  have hd (b : Bool) (hb : regularPhysicalCutMatrix (regularTwistedSite a (uB b)) R ≠ 0) :
-      let M := regularPhysicalCutMatrix (regularTwistedSite a (uB b)) R
-      (M * M.conjTranspose).trace⁻¹ • (M * M.conjTranspose) = ρ := by
-    have hs : regularTwistedPhysicalCutSuperposition a uB (Pi.single b 1) R =
-        regularPhysicalCutState (regularTwistedSite a (uB b)) R := by
-      cases b <;> simp [regularTwistedPhysicalCutSuperposition, Pi.single_apply]
-    have hsne : regularTwistedPhysicalCutSuperposition a uB (Pi.single b 1) R ≠ 0 := by
-      rw [hs]
-      intro hz
-      apply hb
-      ext σ τ
-      exact congrFun hz (σ, τ)
-    obtain ⟨z, hz, hresult⟩ := hnormalize (Pi.single b 1) hsne
-    rw [hs] at hresult
-    exact normalized_reduced_of_scaled_state _ ρ hρ z hz hb hresult.1
-  have hone := regularTwistedSite_one a
-  have htrue := hd true (by simpa only [uB, ↓reduceIte] using hne)
-  have hfalse := hd false (by simpa only [uB, Bool.false_eq_true, ↓reduceIte, hone] using hne₀)
-  simpa only [uB, Bool.false_eq_true, ↓reduceIte, hone] using htrue.trans hfalse.symm
 
 /-- Noncentral vacuum density from one untwisted complementary boundary
 component. The tree and global gauge are derived, and every Gram identity is
@@ -448,8 +364,14 @@ theorem regularPhysicalCutMatrix_normalized_reduced_eq_of_untwisted_boundary_com
   let e : β ≃ Fin (Fintype.card β - 1 + 1) :=
     Fintype.equivFinOfCardEq (Nat.sub_add_cancel hc).symm
   rw [hcut]
-  exact normalized_reduced_eq_of_common_untwisted a ha R hR _ hincident' hΔ hconn htrivial e
-    (hcut ▸ hne) hne₀
+  obtain ⟨ρ, hρ⟩ := exists_regularTwistedCut_common_density _ a ha R hR hΔ hconn e
+  have key (w : Edge Γ → G) (hw : ∀ f, IsRegionIncidentEdge R f → w f = 1)
+      (hwΔ : ∀ f : Edge Γ, Δ.Adj f.val.1 f.val.2 → w f = 1) :=
+    hρ (S := Unit) (fun _ ↦ w) (fun _ ↦ hw) (fun _ f h _ _ ↦ hwΔ f h) (fun _ ↦ 1)
+  simp only [Finset.univ_unique, Finset.sum_singleton, one_smul] at key
+  have h₀ := key (fun _ ↦ 1) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+  rw [regularTwistedSite_one] at h₀
+  exact (key _ hincident' htrivial (hcut ▸ hne)).2.trans (h₀ hne₀).2.symm
 
 end AnchoredTwistDensity
 

@@ -3015,7 +3015,6 @@ public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryEntropy
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryUntwisting
-public import TNLean.PEPS.Injectivity.Boundary.RegularClosureSuperposition
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeBondContraction
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
@@ -3062,6 +3061,7 @@ public import TNLean.PEPS.Injectivity.Entropy.LabelledBondCutDensity
 public import TNLean.PEPS.Injectivity.Entropy.PhysicalProductCut
 public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Entropy.RegularTwistedCutEntropy
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedRegionRank
