@@ -33,13 +33,10 @@ Under an explicit uniform polynomial-exponential coherent-pair approximation rat
 `D²`), this yields measurement preparation in double-logarithmic depth
 `O(log(log(N / ε) + 1))` for every ring length `N ≥ 1` and accuracy `0 < ε ≤ 1`.
 
-**Scope restriction (specified class and uniform rate):** the double-logarithmic depth
-bound here is conditional on `IsCoherentPairApproximable` with a uniform exponential rate
-`K N^k exp(-r q)` across scales `1 ≤ q ≤ N`. An explicit intrinsic sector-mixing class and
-local finite-window criterion discharging this uniform rate are formalized in
-`InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow`; the source's concluding
-remark does not itself state a formal definition of that class.
-See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+The rate is an additional hypothesis: the approximation defining the class in arXiv:2307.01696
+is qualitative and gives no depth bound for an accuracy chosen independently of `N`.
+`InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow` derive the rate from local
+conditions. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 @[expose] public section

@@ -40,11 +40,9 @@ double-logarithmic `O(log(log(N / ε) + 1))` measurement-tree theorem
 (`InhomogeneousLongRangeTree`), as well as eventual-`N` corollaries requiring no short-ring
 nonvanishing premise.
 
-**Scope restriction (explicit ordered multi-sector mixing class):** the quantitative
-multi-sector ordered-mixing conditions of `IsInhomogeneousLongRangeSectorMixing` are
-sufficient conditions specifying an explicit inhomogeneous long-range class; they are not
-derived from the single concluding sentence after eq. (19) of arXiv:2307.01696, which states
-no class definition or uniform rate. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+These conditions are sufficient for the coherent-pair approximation that defines the
+inhomogeneous long-range class of arXiv:2307.01696, and give it a rate; they are not necessary.
+See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## References
 

@@ -12,20 +12,24 @@ public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 
 /-!
-# Uniform accuracy scales for coherent inhomogeneous pair approximations
+# Preparation of inhomogeneous long-range correlated states
 
-The explicit class used here consists of positive-part states approximable by coherent sums
-of locally orthonormal pair products. Local orthogonality bounds the number of labels by
-`D²`, so constants can be uniform even when that number varies with the length and partition.
-A uniform bound `K N^k exp(-r q)` yields blocking and one-round preparation depth
-`O(1 + log(N/ε))`.
+arXiv:2307.01696 defines the inhomogeneous short-range class by approximation: after blocking
+`O(log N)` sites, the positive-part states are close to pair products, with error tending to
+zero. Its closing remark on measurements extends the construction to long-range correlations,
+where a pair product is replaced by a coherent sum of locally orthonormal ones (eq. (19)).
 
-**Scope restriction (specified class and uniform rate):** the theorem constructs the scale
-from a supplied uniform exponential rate rather than inferring a rate from qualitative
-convergence. An explicit intrinsic sector-mixing class and local finite-window criterion
-discharging this uniform rate are formalized in `InhomogeneousLongRangeClass` and
-`InhomogeneousLongRangeWindow`; the source's concluding remark does not separately define
-that class. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+* `IsCoherentPairApproximable` is this approximation on one partition. Local orthonormality
+  bounds the number of labels by `D²`, so constants are uniform in that number.
+* `exists_isOneRoundConversion_inhomogeneousLongRange_sequence` is the statement of the remark:
+  qualitative approximation on logarithmic blocks gives preparation in depth `O(log N)`, with
+  the approximation error.
+* For an accuracy `ε` prescribed independently of `N`, a rate is needed
+  (`InhomogeneousRateObstruction`); a uniform rate `K N^k exp(-r q)` gives depth
+  `O(1 + log(N/ε))`. `InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow` derive
+  such a rate from local conditions.
+
+See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
 @[expose] public section
@@ -38,8 +42,8 @@ namespace MPSPreparation
 /-- A nonzero chain has a coherent-pair approximation with `b` labels and error at most `δ`
 on a specified partition when its normalized positive-part state has that approximation.
 The pairs at each window are orthonormal, and the amplitudes have squared moduli summing to
-one. This is an explicit conditional class for the inhomogeneous remark after eq. (19) of
-arXiv:2307.01696, not a definition supplied separately by that remark. -/
+one. This is the approximation defining the inhomogeneous short-range class of
+arXiv:2307.01696, with the pair product replaced by the coherent sum of eq. (19). -/
 def IsCoherentPairApproximable {d D N M : ℕ} (b : ℕ) (A : MPSChainTensor (Fin d) (Fin D) N)
     {ℓ : Fin M → ℕ} (hN : ∑ j, ℓ j = N) (δ : ℝ) : Prop :=
   chainState A ≠ 0 ∧ ∃ (ω : Fin b → Fin M → Fin D × Fin D → ℂ),
@@ -108,6 +112,117 @@ theorem exists_coherentPairPreparation_uniform_labels
   obtain ⟨ψ, hψ, ⟨T₁, T₂, hT, v, hconv⟩, herr⟩ :=
     hC i ℓ hN A L δ (fun k => hLi.trans (hℓ k)) hL happ
   exact ⟨ψ, hψ, ⟨T₁, T₂, hT.trans (Nat.mul_le_mul_right L hCi), v, hconv⟩, herr⟩
+
+/-- **Qualitative approximation suffices for logarithmic depth.** Let a sequence of chains
+on `n + 1` sites, of bond dimension `D`, be cut into blocks of lengths at most
+`L n = O(log n)`, and let its positive-part states be approximated by coherent sums of
+orthonormal pair products with errors `δ n → 0`. If the blocks eventually have at least `L₀`
+sites, where `L₀` depends only on `d` and `D`, then every chain has a unit state prepared by
+one measurement round in total depth `T n = O(log n)`, with error at most `δ n`.
+
+This transfers to the coherent sums of arXiv:2307.01696, eq. (19), the definition by which the
+paragraph "Inhomogeneous short-range correlated MPS" specifies its class: blocks of length
+`q = O(log N)` and error tending to zero. No rate of convergence, no injectivity and no bound
+on the number of labels is assumed. The rings with shorter blocks are finitely many and are
+prepared exactly. -/
+theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ) :
+    ∃ L₀ : ℕ, ∀ (M L b : ℕ → ℕ) [∀ n, NeZero (M n)] (ℓ : ∀ n, Fin (M n) → ℕ)
+      (hN : ∀ n, ∑ k, ℓ n k = n + 1)
+      (A : ∀ n, MPSChainTensor (Fin d) (Fin D) (n + 1)) (δ : ℕ → ℝ),
+      (∀ᶠ n in Filter.atTop, ∀ k, L₀ ≤ ℓ n k) → (∀ n k, ℓ n k ≤ L n) →
+      (∀ n, IsCoherentPairApproximable (b n) (A n) (hN n) (δ n)) →
+      Filter.Tendsto δ Filter.atTop (nhds 0) →
+      Asymptotics.IsBigO Filter.atTop (fun n => (L n : ℝ))
+        (fun n => Real.log (n + 1 : ℕ)) →
+      ∃ (ψ : ∀ n, MPVSpace (Fin d) (n + 1)) (T : ℕ → ℕ),
+        (∀ n, ‖ψ n‖ = 1 ∧
+          (∃ T₁ T₂, T₁ + T₂ ≤ T n ∧ ∃ v : Fin (n + 1) → Fin d → ℂ,
+            IsOneRoundConversion (Geometry.ring (n + 1)) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
+              (fun s => ψ n s)) ∧
+          1 - ‖⟪ψ n, (‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)⟫_ℂ‖ ≤ δ n) ∧
+        Filter.Tendsto
+          (fun n => 1 - ‖⟪ψ n, (‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)⟫_ℂ‖)
+          Filter.atTop (nhds 0) ∧
+        Asymptotics.IsBigO Filter.atTop (fun n => (T n : ℝ))
+          (fun n => Real.log (n + 1 : ℕ)) := by
+  classical
+  -- A single ring: depth `C * L` when the blocks are long, exact preparation otherwise.
+  have key : ∃ C L₀ : ℕ, ∀ (b : ℕ) {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N]
+      (hN : ∑ k, ℓ k = N) (A : MPSChainTensor (Fin d) (Fin D) N) (L : ℕ) (δ : ℝ),
+      (∀ k, ℓ k ≤ L) → IsCoherentPairApproximable b A hN δ →
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧
+        (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
+          IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
+            (fun t => ψ t)) ∧
+        1 - ‖⟪ψ, (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ‖ ≤ δ ∧
+        ((∀ k, L₀ ≤ ℓ k) → T ≤ C * L) := by
+    -- Exact preparation of the normalized state of any approximable chain.
+    have exact {b M N : ℕ} [NeZero M] [NeZero N] {ℓ : Fin M → ℕ} {hN : ∑ k, ℓ k = N}
+        {A : MPSChainTensor (Fin d) (Fin D) N} {δ : ℝ}
+        (hA : IsCoherentPairApproximable b A hN δ) {T : ℕ}
+        (hprep : IsPreparedInDepth (Geometry.ring N) T
+          (fun s => ((‖chainState A‖ : ℂ)⁻¹ • chainState A) s)) :
+        ‖(‖chainState A‖ : ℂ)⁻¹ • chainState A‖ = 1 ∧
+        (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
+          IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ s, v s (σ s))
+            (fun t => ((‖chainState A‖ : ℂ)⁻¹ • chainState A) t)) ∧
+        1 - ‖⟪(‖chainState A‖ : ℂ)⁻¹ • chainState A,
+          (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ‖ ≤ δ := by
+      obtain ⟨hne, ω, hω, α, hα, herr⟩ := hA
+      have hu : ‖(‖chainState A‖ : ℂ)⁻¹ • chainState A‖ = 1 := by
+        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+          inv_mul_cancel₀ (norm_ne_zero_iff.mpr hne)]
+      have hpos : ‖(‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN‖ = 1 := by
+        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+          inv_mul_cancel₀]
+        rw [← norm_chainState_eq A hN]
+        exact norm_ne_zero_iff.mpr hne
+      have hδ : 0 ≤ δ := by
+        have h := norm_inner_le_norm (𝕜 := ℂ) (∑ j, α j • pairFamilyVector (ω j))
+          ((‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN)
+        rw [norm_sum_pairFamilyVector ω hω α hα, hpos, mul_one] at h
+        linarith
+      refine ⟨hu, exists_isOneRoundConversion_of_isPreparedInDepth hprep fun hz => ?_, ?_⟩
+      · have hz' : (‖chainState A‖ : ℂ)⁻¹ • chainState A = 0 := by
+          ext s
+          exact congrFun hz s
+        simp [hz'] at hu
+      · rw [inner_self_eq_norm_sq_to_K, hu]
+        simpa using hδ
+    rcases Nat.lt_or_ge d 2 with hd | hd
+    · refine ⟨0, 0, fun b M _ ℓ N _ hN A L δ _ hA => ?_⟩
+      obtain ⟨h₁, h₂, h₃⟩ := exact hA (isPreparedInDepth_zero_of_le_one (by omega) _)
+      exact ⟨_, 0, h₁, h₂, h₃, fun _ => Nat.zero_le _⟩
+    · rcases Nat.eq_zero_or_pos D with rfl | hD
+      · refine ⟨0, 0, fun b M _ ℓ N _ hN A L δ _ hA => absurd ?_ hA.1⟩
+        ext σ
+        simp [chainState, MPSChainTensor.coeff, Matrix.trace]
+      · obtain ⟨C, L₀, hC⟩ := exists_coherentPairPreparation_uniform_labels d D hd hD
+        obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D (by omega)
+        refine ⟨C, L₀, fun b M _ ℓ N _ hN A L δ hL hA => ?_⟩
+        by_cases hℓ : ∀ k, L₀ ≤ ℓ k
+        · obtain ⟨ψ, hψ, hprep, herr⟩ := hC b ℓ hN A L δ hℓ hL hA
+          exact ⟨ψ, C * L, hψ, hprep, herr, fun _ => le_rfl⟩
+        · obtain ⟨T, -, hprep⟩ := hCe N A hA.1
+          obtain ⟨h₁, h₂, h₃⟩ := exact hA hprep
+          exact ⟨_, T, h₁, h₂, h₃, fun h => absurd h hℓ⟩
+  obtain ⟨C, L₀, hC⟩ := key
+  refine ⟨L₀, fun M L b _ ℓ hN A δ hlower hupper happrox hδ hL => ?_⟩
+  choose ψ T hψ hprep herr hT using fun n =>
+    hC (b n) (ℓ n) (hN n) (A n) (L n) (δ n) (hupper n) (happrox n)
+  refine ⟨ψ, T, fun n => ⟨hψ n, hprep n, herr n⟩, ?_, ?_⟩
+  · refine squeeze_zero (fun n => ?_) herr hδ
+    have hu : ‖(‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)‖ = 1 := by
+      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
+        inv_mul_cancel₀ (norm_ne_zero_iff.mpr (happrox n).1)]
+    have h := norm_inner_le_norm (𝕜 := ℂ) (ψ n)
+      ((‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n))
+    rw [hψ n, hu, mul_one] at h
+    exact sub_nonneg.mpr h
+  · refine Asymptotics.IsBigO.trans (Asymptotics.IsBigO.of_bound C ?_) hL
+    filter_upwards [hlower] with n hn
+    simp only [Real.norm_natCast]
+    exact_mod_cast hT n hn
 
 /-- A uniform polynomial-exponential coherent-pair approximation rate gives one
 accuracy-dependent logarithmic preparation bound for the whole inhomogeneous family.

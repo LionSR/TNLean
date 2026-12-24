@@ -5,10 +5,10 @@
 \input{command}
 \title{Inhomogeneous Long-Range Preparation: Coherent Pair Products}
 \author{}
-\date{2026-11-30}
+\date{2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The source remark}
 The concluding sentence of the paragraph ``Long-range MPS using measurements''
@@ -19,37 +19,52 @@ exactly as in the short-range case.'' The issue cites
 from the repository snapshot, so the sentence and its context were checked
 against the published arXiv PDF and HTML.
 
-The preceding short-range paragraph defines a sequence by approximation of
-the blocked positive-part state by site-dependent nearest-neighbour pair
-products at a logarithmic blocking scale, with error tending to zero. The
-long-range paragraph supplies a coherent sum of pair products in (19),
-with orthonormal label states at each pair window. Its final sentence does
-not separately specify an inhomogeneous long-range class, a sector
-decomposition for it, or an error rate uniform over the sequence.
+The short-range paragraph defines its class by approximation: a sequence of
+states has finite correlation length if, after blocking $q=O(\log N)$ sites, the
+positive-part states are approximated by site-dependent nearest-neighbour pair
+products with error tending to zero. The states are then prepared in logarithmic
+depth, with that error. In the long-range paragraph a pair product is replaced
+by the coherent sum of pair products in (19), with orthonormal label states at
+each pair window, and one round of measurements prepares the label state. The
+remark therefore states the following.
 
-\section{The explicit conditional constructions}
+\medskip\noindent\emph{Let $(\phi_N)$ be a sequence of matrix product states of
+bounded bond dimension whose positive-part states, after blocking $O(\log N)$
+sites, are approximated by coherent sums of locally orthonormal pair products
+with error $\delta_N\to0$. Then $\phi_N$ is prepared in depth $O(\log N)$, using
+measurements only for the label state, with error $\delta_N$.}
+
+\section{The formal statement}
+This is
+\leanid{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_sequence}
+in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRangeRate}.
+Tensors, pairs, partitions and the number of labels may vary with $N$ and along
+the ring; no injectivity and no rate of convergence is assumed, and the circuit
+accounts for every physical site. There is one condition on the partitions
+beyond the bound $O(\log N)$: for large $N$ the blocks have at least $L_0$ sites,
+where $L_0$ depends only on $d$ and $D$. The source blocks
+$q\propto\log(N/\varepsilon)$ sites in the long-range case, so its blocks
+eventually exceed every constant and the condition holds. Some lower bound is
+unavoidable in this construction, since each block carries two registers of
+dimension $D$; the constant $L_0$ of the proof is not optimal,
+whereas the short-range theorem attains $2\lceil\log_dD\rceil$.
+
+\section{The construction on one ring}
 The one-round construction in
-\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRange} assumes
+\doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousLongRange} starts from
 \begin{align*}
     \Omega'=\sum_{j=0}^{b-1}\alpha_j\bigotimes_{k=0}^{M-1}\omega_j^k,
     \qquad \sum_{j=0}^{b-1}|\alpha_j|^2=1,
     \qquad \langle\omega_i^k,\omega_j^k\rangle=\delta_{ij}.
 \end{align*}
-For physical dimension $d\ge2$, common bond dimension $D\ge1$, and blocks
-of lengths $3(b+D+2)\le\ell_k\le L$, the construction chooses
-isometric extensions $X_k\Pi_k=V_k$ of the blocked polar factors before
-choosing the pairs or the amplitudes. It prepares
-$\psi=(\bigotimes_{k=0}^{M-1}X_k)\Omega'$ by one measurement round followed
-by a local unitary circuit in depth $CL$, with $C$ uniform in the ring
-length, number of blocks, tensors, pairs, and amplitudes. No injectivity is
-required. The overlap with the normalized target is exactly the overlap of
-$\Omega'$ with the normalized positive-part state. Both tensors and pairs
-may vary along the ring, and the circuit accounts for every physical site.
-
-This is a construction with specified input assumptions, rather than a
-formal definition of all inhomogeneous long-range correlated MPS. Its
-blueprint statements have their own labels and do not certify the
-unrestricted source remark.
+For $d\ge2$, $D\ge1$ and blocks of lengths $3(b+D+2)\le\ell_k\le L$, choose
+isometric extensions $X_k\Pi_k=V_k$ of the blocked polar factors. One
+measurement round followed by a local unitary circuit prepares
+$\psi=(\bigotimes_{k=0}^{M-1}X_k)\Omega'$ in depth $CL$, with $C$ uniform in the
+ring length, number of blocks, tensors, pairs, and amplitudes. The overlap of
+$\psi$ with the normalized target is exactly the overlap of $\Omega'$ with the
+normalized positive-part state, so the approximation error is transferred
+unchanged. The finitely many rings with shorter blocks are prepared exactly.
 
 \section{Uniform label count, rate obstruction, and coordinate support}
 An explicit one-partition condition is formalized as
@@ -223,7 +238,7 @@ verify a checkable local window criterion:
           (\leanid{MPSPreparation.exists_skewedGHZChain_measurement_depth_le_log_log}).
 \end{itemize}
 
-\section{Exact thresholds and remaining scope note}
+\section{Thresholds and verdict}
 The source's analytic bounds (23) and (S11)--(S16) concern a fixed
 translation-invariant tensor and its normal-sector decomposition. The
 discussion of inhomogeneous random MPS in Supplemental Material~3 reports
@@ -239,14 +254,11 @@ $q\ge(\log K+k\log N-\log\varepsilon)/r$, and for $q>0$,
 $K(N/q)e^{-rq}\le\varepsilon$ if and only if
 $rq+\log q\ge\log K+\log N-\log\varepsilon$.
 
-With the intrinsic sector-mixing class, its local finite-window sufficient
-condition, and the proven uniform exponential coherent-pair rate now
-formalized, the conditional uniform-rate hypotheses are discharged for an
-explicit quantitative class of inhomogeneous long-range MPS. The remaining
-scope restriction is purely textual: the source's single concluding sentence
-does not itself write down a formal definition of ``inhomogeneous long-range
-correlated MPS'', so the library adopts the explicit sector-mixing and
-local-window classes rather than certifying an unrestricted prose reading.
+The remark of the source is thus formalized for the class obtained from its own
+short-range definition by admitting coherent sums. Depth $O(\log(N/\varepsilon))$
+for an accuracy chosen independently of $N$ does not follow from that definition,
+by the skewed GHZ chains above; it holds under a uniform rate, which the
+sector-mixing class and the local window criterion supply.
 
 \begin{thebibliography}{9}
 \bibitem{Malz2024Preparation}

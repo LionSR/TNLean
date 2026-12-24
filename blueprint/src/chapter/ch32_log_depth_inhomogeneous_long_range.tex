@@ -13,11 +13,15 @@ following explicit input on $M$ blocks:
     \qquad \langle\omega_i^k,\omega_j^k\rangle=\delta_{ij}.
     \label{eq:ldp_inhomogeneous_long_range_pairs}
 \end{align}
-The pairs may depend on the window $k\in\{0,\dots,M-1\}$. The source does not
-separately define the inhomogeneous long-range class or give a uniform
-approximation rate for it. Thus (\ref{eq:ldp_inhomogeneous_long_range_pairs})
-is an explicit hypothesis in the results below. The remaining class and rate
-questions are recorded in~\cite{gap:mswc24_inhomogeneous_long_range}.
+The pairs may depend on the window $k\in\{0,\dots,M-1\}$. The source defines
+the inhomogeneous short-range class by approximation by pair products on blocks
+of length $O(\log N)$, with error tending to zero; the long-range class is
+obtained by allowing the coherent sums
+(\ref{eq:ldp_inhomogeneous_long_range_pairs}) instead.
+Theorem~\ref{thm:ldp_inhomogeneous_long_range_sequence} prepares every sequence
+of this class. How the depth depends on a prescribed accuracy, and which local
+conditions imply the approximation, is discussed
+in~\cite{gap:mswc24_inhomogeneous_long_range}.
 
 \begin{lemma}[Isometric extensions with a chosen register size]
     \label{lem:ldp_isometric_extension_encoding}

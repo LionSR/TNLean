@@ -10,9 +10,9 @@
     there are pairs and amplitudes as in
     (\ref{eq:ldp_inhomogeneous_long_range_pairs}) such that
     $1-|\langle\Omega',\phi_{\rm pos}/\|\phi_{\rm pos}\|\rangle|\le\delta$.
-    This specifies a class of approximation hypotheses for the remark
-    after (19) in~\cite{Malz2024Preparation}; that remark does not give a
-    separate definition of the inhomogeneous long-range class.
+    This is the approximation by which~\cite{Malz2024Preparation} defines the
+    inhomogeneous short-range class, with the single pair product replaced by
+    the coherent sum (19).
 \end{definition}
 
 \begin{lemma}[Physical preparation under coherent pair approximation]
@@ -81,6 +81,37 @@
     viewed as a one-round conversion without measurements. Thus
     $C'=(2C_b+C_e)(a+B+1)$ suffices.
 \end{proof}
+
+\begin{theorem}[Inhomogeneous long-range preparation]
+    \label{thm:ldp_inhomogeneous_long_range_sequence}
+    \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_sequence}
+    \leanok
+    \uses{def:ldp_coherent_pair_approximable,lem:ldp_coherent_pair_varying_labels,
+        thm:ldp_inhomogeneous_exact}
+    Fix $d$ and $D$. There is $L_0$ with the following property. Let
+    $(\phi_N)$ be a sequence of inhomogeneous chain states of bond dimension
+    $D$, each cut into blocks of lengths at most $q_N=O(\log N)$, all at least
+    $L_0$ for large $N$, and suppose that on these partitions $\phi_N$ is
+    approximable by coherent pair products with error $\delta_N\to0$. Then
+    there are unit states $\psi_N$, each prepared by one measurement round
+    in total depth $O(\log N)$, with error at most $\delta_N$ against
+    $\phi_N/\|\phi_N\|$; in particular this error tends to zero.
+\end{theorem}
+\begin{proof}\leanok
+    When all blocks have at least $L_0$ sites, use the preparation of
+    Lemma~\ref{lem:ldp_coherent_pair_varying_labels}: its depth is at most
+    $Cq_N$, with $C$ independent of the number of labels, and it transfers the
+    error $\delta_N$ unchanged. The finitely many remaining chains are prepared
+    exactly by Lemma~\ref{thm:ldp_inhomogeneous_exact}. Physical dimension
+    one and bond dimension zero are trivial.
+\end{proof}
+
+This is the inhomogeneous long-range statement announced
+in~\cite{Malz2024Preparation}, with the class defined as in the short-range
+case: blocks of logarithmic length and an approximation error tending to zero,
+with no assumed rate. The scale of the source, $q\propto\log(N/\varepsilon)$,
+eventually exceeds every $L_0$. To reach an accuracy
+$\varepsilon$ chosen independently of $N$, a rate is needed.
 
 \begin{lemma}[Uniform exponential coherent-pair rate gives a logarithmic scale]
     \label{lem:ldp_coherent_pair_uniform_rate}
