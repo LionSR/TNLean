@@ -74,16 +74,6 @@ private theorem reducedBlockState_eq_of_mpo_eq_smul
   unfold reducedBlockState
   rw [hnormalized]
 
-private def cyclicActiveSectorSubtypeEquiv
-    (F : PhysicalSectorFactorization K) :
-    {q : Fin F.sectorCount // F.IsCyclicActiveSector q} ≃
-      F.CyclicActiveSector where
-  toFun q := ⟨q, (F.cyclicActiveWeight_ne_zero_iff q).2 q.property⟩
-  invFun q := ⟨q, (F.cyclicActiveWeight_ne_zero_iff q).1 q.property⟩
-  left_inv q := by ext; rfl
-  right_inv q := by ext; rfl
-
-
 private def appendSectorFiberEquiv
     (F : PhysicalSectorFactorization K)
     {L R : ℕ} {k : Fin L → Fin F.sectorCount}
@@ -149,308 +139,120 @@ private noncomputable def retainedTraceProduct
   ∏ i : Fin n,
     Matrix.trace (F.neighboringOperator (k i.castSucc) (k i.succ))
 
+/-- The complex matrix of traces of all neighboring operators. -/
+private noncomputable def sectorTraceMatrix (F : PhysicalSectorFactorization K) :
+    Matrix (Fin F.sectorCount) (Fin F.sectorCount) ℂ :=
+  Matrix.of fun q h ↦ (F.neighboringOperator q h).trace
+
+/-- A cyclic product over a word extending `k` by one letter. -/
+private theorem prod_cyclic_extend_one {S : Type*} (T : S → S → ℂ) {n : ℕ}
+    (k : Fin (n + 1) → S) (s : Fin (n + 2) → S) (hs : ∀ i : Fin (n + 1), s i.castSucc = k i) :
+    ∏ i, T (s i) (s (i + 1)) =
+      (∏ i : Fin n, T (k i.castSucc) (k i.succ)) *
+        (T (k (Fin.last n)) (s (Fin.last _)) * T (s (Fin.last _)) (k 0)) := by
+  have h0 : s 0 = k 0 := hs 0
+  rw [Fin.prod_univ_castSucc, Fin.prod_univ_castSucc, Fin.last_add_one, h0]
+  simp only [Fin.coeSucc_eq_succ, Fin.succ_last, Fin.succ_castSucc, hs, mul_assoc]
+
+/-- A cyclic product over a word extending `k` by two letters. -/
+private theorem prod_cyclic_extend_two {S : Type*} (T : S → S → ℂ) {n : ℕ}
+    (k : Fin (n + 1) → S) (s : Fin (n + 3) → S)
+    (hs : ∀ i : Fin (n + 1), s i.castSucc.castSucc = k i) :
+    ∏ i, T (s i) (s (i + 1)) =
+      (∏ i : Fin n, T (k i.castSucc) (k i.succ)) *
+        (T (k (Fin.last n)) (s (Fin.last _).castSucc) *
+          (T (s (Fin.last _).castSucc) (s (Fin.last _)) * T (s (Fin.last _)) (k 0))) := by
+  have h0 : s 0 = k 0 := hs 0
+  rw [Fin.prod_univ_castSucc, Fin.prod_univ_castSucc, Fin.prod_univ_castSucc, Fin.last_add_one, h0]
+  simp only [Fin.coeSucc_eq_succ, Fin.succ_last, Fin.succ_castSucc, hs, mul_assoc]
+
 private theorem trace_suffixSectorContraction_one_eq
-    (F : PhysicalSectorFactorization K) {n : ℕ}
-    (k : Fin (n + 1) → Fin F.sectorCount) :
+    (F : PhysicalSectorFactorization K) {n : ℕ} (k : Fin (n + 1) → Fin F.sectorCount) :
     Matrix.trace (F.suffixSectorContraction 1 k) =
-      F.retainedTraceProduct k *
-        ∑ r : Fin F.sectorCount,
-          Matrix.trace (F.neighboringOperator (k (Fin.last n)) r) *
-            Matrix.trace (F.neighboringOperator r (k 0)) := by
-  rw [F.trace_suffixSectorContraction_eq_sum_prod_trace]
-  simp_rw [Fin.prod_univ_add]
-  simp only [Fin.prod_univ_one]
-  have hinternal (t : Fin 1 → Fin F.sectorCount) (i : Fin n) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.castAdd 1 (Fin.castAdd 1 i)))
-        (Fin.append k t (Fin.castAdd 1 (Fin.castAdd 1 i) + 1))) =
-      Matrix.trace (F.neighboringOperator (k i.castSucc) (k i.succ)) := by
-    have hleft :
-        Fin.append k t (Fin.castAdd 1 (Fin.castAdd 1 i)) = k i.castSucc := by
-      rw [Fin.append_left]
-      congr 1
-    have hright :
-        Fin.append k t (Fin.castAdd 1 (Fin.castAdd 1 i) + 1) = k i.succ := by
-      have hindex :
-          Fin.castAdd 1 i.succ = Fin.castAdd 1 (Fin.castAdd 1 i) + 1 := by
-        apply Fin.ext
-        rw [Fin.val_add_eq_of_add_lt]
-        · rfl
-        · change i.val + 1 < n + 1 + 1
-          omega
-      rw [← hindex, Fin.append_left]
-    rw [hleft, hright]
-  simp_rw [hinternal]
-  have hlast (t : Fin 1 → Fin F.sectorCount) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.castAdd 1 (Fin.natAdd n 0)))
-        (Fin.append k t (Fin.castAdd 1 (Fin.natAdd n 0) + 1))) =
-      Matrix.trace (F.neighboringOperator (k (Fin.last n)) (t 0)) := by
-    have hleft :
-        Fin.append k t (Fin.castAdd 1 (Fin.natAdd n 0)) = k (Fin.last n) := by
-      rw [Fin.append_left]
-      congr 1
-    have hindex :
-        Fin.castAdd 1 (Fin.natAdd n 0) + 1 = Fin.natAdd (n + 1) 0 := by
-      apply Fin.ext
-      simp [Fin.add_def]
-    rw [hleft, hindex, Fin.append_right]
-  simp_rw [hlast]
-  have hfirst (t : Fin 1 → Fin F.sectorCount) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.natAdd (n + 1) 0))
-        (Fin.append k t (Fin.natAdd (n + 1) 0 + 1))) =
-      Matrix.trace (F.neighboringOperator (t 0) (k 0)) := by
-    have hindex : Fin.natAdd (n + 1) 0 + 1 = (0 : Fin (n + 1 + 1)) := by
-      apply Fin.ext
-      simp [Fin.add_def]
-    rw [Fin.append_right, hindex]
-    rw [show (0 : Fin (n + 1 + 1)) = Fin.castAdd 1 (0 : Fin (n + 1)) by rfl,
-      Fin.append_left]
-  simp_rw [hfirst]
-  simp only [retainedTraceProduct]
-  rw [Finset.mul_sum]
-  apply Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin F.sectorCount))
-  intro t
-  change F.retainedTraceProduct k *
-      Matrix.trace (F.neighboringOperator (k (Fin.last n)) (t 0)) *
-        Matrix.trace (F.neighboringOperator (t 0) (k 0)) =
-    F.retainedTraceProduct k *
-      (Matrix.trace (F.neighboringOperator (k (Fin.last n)) (t 0)) *
-        Matrix.trace (F.neighboringOperator (t 0) (k 0)))
-  ring
+      F.retainedTraceProduct k * (F.sectorTraceMatrix ^ 2) (k (Fin.last n)) (k 0) := by
+  rw [F.trace_suffixSectorContraction_eq_sum_prod_trace, pow_two, Matrix.mul_apply,
+    Finset.mul_sum]
+  refine Fintype.sum_equiv (Equiv.funUnique (Fin 1) _) _ _ fun t ↦ ?_
+  have hlast : (Fin.append k t : Fin (n + 1 + 1) → _) (Fin.last (n + 1)) = t 0 :=
+    Fin.append_right k t 0
+  refine (prod_cyclic_extend_one F.sectorTraceMatrix k
+    (Fin.append k t : Fin (n + 1 + 1) → Fin F.sectorCount) fun i ↦ Fin.append_left k t i).trans ?_
+  rw [hlast]
+  rfl
 
 private theorem trace_suffixSectorContraction_two_eq
-    (F : PhysicalSectorFactorization K) {n : ℕ}
-    (k : Fin (n + 1) → Fin F.sectorCount) :
+    (F : PhysicalSectorFactorization K) {n : ℕ} (k : Fin (n + 1) → Fin F.sectorCount) :
     Matrix.trace (F.suffixSectorContraction 2 k) =
-      F.retainedTraceProduct k *
-        ∑ q : Fin F.sectorCount, ∑ r : Fin F.sectorCount,
-          Matrix.trace (F.neighboringOperator (k (Fin.last n)) q) *
-            Matrix.trace (F.neighboringOperator q r) *
-              Matrix.trace (F.neighboringOperator r (k 0)) := by
-  rw [F.trace_suffixSectorContraction_eq_sum_prod_trace]
-  simp_rw [Fin.prod_univ_add]
-  simp only [Fin.prod_univ_one, Fin.prod_univ_two]
-  have hinternal (t : Fin 2 → Fin F.sectorCount) (i : Fin n) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.castAdd 2 (Fin.castAdd 1 i)))
-        (Fin.append k t (Fin.castAdd 2 (Fin.castAdd 1 i) + 1))) =
-      Matrix.trace (F.neighboringOperator (k i.castSucc) (k i.succ)) := by
-    have hleft :
-        Fin.append k t (Fin.castAdd 2 (Fin.castAdd 1 i)) = k i.castSucc := by
-      rw [Fin.append_left]
-      congr 1
-    have hindex :
-        Fin.castAdd 2 i.succ = Fin.castAdd 2 (Fin.castAdd 1 i) + 1 := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_of_add_lt]
-      · rfl
-      · change i.val + 1 < n + 1 + 2
-        omega
-    rw [hleft, ← hindex, Fin.append_left]
-  simp_rw [hinternal]
-  have hlast (t : Fin 2 → Fin F.sectorCount) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.castAdd 2 (Fin.natAdd n 0)))
-        (Fin.append k t (Fin.castAdd 2 (Fin.natAdd n 0) + 1))) =
-      Matrix.trace (F.neighboringOperator (k (Fin.last n)) (t 0)) := by
-    have hleft :
-        Fin.append k t (Fin.castAdd 2 (Fin.natAdd n 0)) = k (Fin.last n) := by
-      rw [Fin.append_left]
-      congr 1
-    have hindex :
-        Fin.castAdd 2 (Fin.natAdd n 0) + 1 = Fin.natAdd (n + 1) 0 := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_of_add_lt]
-      · rfl
-      · norm_num [Fin.natAdd]
-    rw [hleft, hindex, Fin.append_right]
-  simp_rw [hlast]
-  have hmiddle (t : Fin 2 → Fin F.sectorCount) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.natAdd (n + 1) 0))
-        (Fin.append k t (Fin.natAdd (n + 1) 0 + 1))) =
-      Matrix.trace (F.neighboringOperator (t 0) (t 1)) := by
-    have hindex :
-        Fin.natAdd (n + 1) (0 : Fin 2) + 1 =
-          Fin.natAdd (n + 1) (1 : Fin 2) := by
-      apply Fin.ext
-      rw [Fin.val_add_eq_of_add_lt]
-      · rfl
-      · norm_num [Fin.natAdd]
-    rw [Fin.append_right, hindex, Fin.append_right]
-  simp_rw [hmiddle]
-  have hfirst (t : Fin 2 → Fin F.sectorCount) :
-      Matrix.trace (F.neighboringOperator
-        (Fin.append k t (Fin.natAdd (n + 1) 1))
-        (Fin.append k t (Fin.natAdd (n + 1) 1 + 1))) =
-      Matrix.trace (F.neighboringOperator (t 1) (k 0)) := by
-    have hindex : Fin.natAdd (n + 1) 1 + 1 = (0 : Fin (n + 1 + 2)) := by
-      apply Fin.ext
-      simp [Fin.add_def]
-    rw [Fin.append_right, hindex]
-    rw [show (0 : Fin (n + 1 + 2)) = Fin.castAdd 2 (0 : Fin (n + 1)) by rfl,
-      Fin.append_left]
-  simp_rw [hfirst]
-  simp only [retainedTraceProduct]
-  calc
-    _ = ∑ qr : Fin F.sectorCount × Fin F.sectorCount,
-        F.retainedTraceProduct k *
-          (Matrix.trace (F.neighboringOperator (k (Fin.last n)) qr.1) *
-            Matrix.trace (F.neighboringOperator qr.1 qr.2) *
-              Matrix.trace (F.neighboringOperator qr.2 (k 0))) := by
-      apply Fintype.sum_equiv (finTwoArrowEquiv (Fin F.sectorCount))
-      intro t
-      change F.retainedTraceProduct k *
-          Matrix.trace (F.neighboringOperator (k (Fin.last n)) (t 0)) *
-            (Matrix.trace (F.neighboringOperator (t 0) (t 1)) *
-              Matrix.trace (F.neighboringOperator (t 1) (k 0))) =
-        F.retainedTraceProduct k *
-          (Matrix.trace (F.neighboringOperator (k (Fin.last n)) (t 0)) *
-            Matrix.trace (F.neighboringOperator (t 0) (t 1)) *
-              Matrix.trace (F.neighboringOperator (t 1) (k 0)))
-      ring
-    _ = _ := by
-      simp only [Fintype.sum_prod_type]
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro q _
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro r _
-      change F.retainedTraceProduct k *
-          (Matrix.trace (F.neighboringOperator (k (Fin.last n)) q) *
-            Matrix.trace (F.neighboringOperator q r) *
-              Matrix.trace (F.neighboringOperator r (k 0))) =
-        F.retainedTraceProduct k *
-          (Matrix.trace (F.neighboringOperator (k (Fin.last n)) q) *
-            Matrix.trace (F.neighboringOperator q r) *
-              Matrix.trace (F.neighboringOperator r (k 0)))
-      rfl
+      F.retainedTraceProduct k * (F.sectorTraceMatrix ^ 3) (k (Fin.last n)) (k 0) := by
+  rw [F.trace_suffixSectorContraction_eq_sum_prod_trace, pow_succ', pow_two]
+  simp only [Matrix.mul_apply, Finset.mul_sum]
+  rw [← Fintype.sum_prod_type']
+  refine Fintype.sum_equiv (finTwoArrowEquiv _) _ _ fun t ↦ ?_
+  have hlast : (Fin.append k t : Fin (n + 1 + 2) → _) (Fin.last (n + 2)) = t 1 :=
+    Fin.append_right k t 1
+  have hprev : (Fin.append k t : Fin (n + 1 + 2) → _) (Fin.last (n + 1)).castSucc = t 0 :=
+    Fin.append_right k t 0
+  refine (prod_cyclic_extend_two F.sectorTraceMatrix k
+    (Fin.append k t : Fin (n + 1 + 2) → Fin F.sectorCount) fun i ↦ Fin.append_left k t i).trans ?_
+  rw [hlast, hprev]
+  rfl
 
-private theorem sum_sector_trace_two_eq_cyclicActive_pow_two
+/-- The target of an edge from which one can return to the source lies on a closed walk. -/
+private theorem isCyclicActiveSector_of_edge_of_reflTransGen
+    (F : PhysicalSectorFactorization K) {q r : Fin F.sectorCount}
+    (hqr : F.neighboringOperator q r ≠ 0)
+    (hrq : Relation.ReflTransGen (fun a b ↦ F.neighboringOperator a b ≠ 0) r q) :
+    F.IsCyclicActiveSector r := by
+  rcases hrq.cases_head with rfl | ⟨a, hra, haq⟩
+  · exact ⟨r, hqr, .refl⟩
+  · exact ⟨a, hra, haq.tail hqr⟩
+
+private theorem reflTransGen_of_sectorTraceMatrix_pow_ne_zero
+    (F : PhysicalSectorFactorization K) (m : ℕ) {q h : Fin F.sectorCount}
+    (hne : (F.sectorTraceMatrix ^ m) q h ≠ 0) :
+    Relation.ReflTransGen (fun a b ↦ F.neighboringOperator a b ≠ 0) q h := by
+  induction m generalizing q with
+  | zero =>
+      rw [pow_zero, Matrix.one_apply] at hne
+      rw [(ite_ne_right_iff.mp hne).1]
+  | succ m ih =>
+      rw [pow_succ', Matrix.mul_apply] at hne
+      obtain ⟨r, -, hr⟩ := Finset.exists_ne_zero_of_sum_ne_zero hne
+      refine .head (fun hzero ↦ left_ne_zero_of_mul hr ?_) (ih (right_ne_zero_of_mul hr))
+      simp [sectorTraceMatrix, hzero]
+
+/-- Between cyclic-active sectors joined by a return walk, powers of the full trace matrix and
+of the cyclic-active trace matrix agree, since every intermediate sector lies on a closed walk. -/
+private theorem sectorTraceMatrix_pow_apply
     (F : PhysicalSectorFactorization K)
-    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
+    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef) (m : ℕ)
     (q h : F.CyclicActiveSector)
     (hreach : Relation.ReflTransGen
-      (fun a b : F.CyclicActiveSector ↦ F.neighboringOperator a b ≠ 0) h q) :
-    ∑ r : Fin F.sectorCount,
-        Matrix.trace (F.neighboringOperator q r) *
-          Matrix.trace (F.neighboringOperator r h) =
-      ((F.cyclicActiveSectorTraceMatrix ^ 2) q h : ℂ) := by
+      (fun a b : Fin F.sectorCount ↦ F.neighboringOperator a b ≠ 0) h q) :
+    (F.sectorTraceMatrix ^ m) q h = ((F.cyclicActiveSectorTraceMatrix ^ m) q h : ℂ) := by
   classical
-  have hreachRaw : Relation.ReflTransGen
-      (fun a b : Fin F.sectorCount ↦ F.neighboringOperator a b ≠ 0) h q := by
-    induction hreach with
-    | refl => exact .refl
-    | tail hab hbc ih => exact ih.tail hbc
-  calc
-    _ = ∑ r : {r : Fin F.sectorCount // F.IsCyclicActiveSector r},
-        Matrix.trace (F.neighboringOperator q r) *
-          Matrix.trace (F.neighboringOperator r h) := by
-      apply Finset.sum_congr_set {r | F.IsCyclicActiveSector r}
-      · intro r hr
-        rfl
-      intro r hr
-      by_contra hne
-      have hmul := mul_ne_zero_iff.mp hne
-      apply hr
-      exact ⟨h, fun hzero ↦ hmul.2 (by simp [hzero]),
-        hreachRaw.tail (fun hzero ↦ hmul.1 (by simp [hzero]))⟩
-    _ = ∑ r : F.CyclicActiveSector,
-        Matrix.trace (F.neighboringOperator q r) *
-          Matrix.trace (F.neighboringOperator r h) := by
-      apply Fintype.sum_equiv F.cyclicActiveSectorSubtypeEquiv
-      intro r
-      rfl
-    _ = _ := F.sum_cyclicActive_trace_mul_trace_eq_pow_two hpos q h
-
-private theorem sum_sector_trace_three_eq_cyclicActive_pow_three
-    (F : PhysicalSectorFactorization K)
-    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
-    (q h : F.CyclicActiveSector)
-    (hreach : Relation.ReflTransGen
-      (fun a b : F.CyclicActiveSector ↦ F.neighboringOperator a b ≠ 0) h q) :
-    ∑ a : Fin F.sectorCount, ∑ b : Fin F.sectorCount,
-        Matrix.trace (F.neighboringOperator q a) *
-          Matrix.trace (F.neighboringOperator a b) *
-            Matrix.trace (F.neighboringOperator b h) =
-      ((F.cyclicActiveSectorTraceMatrix ^ 3) q h : ℂ) := by
-  classical
-  have hreachRaw : Relation.ReflTransGen
-      (fun a b : Fin F.sectorCount ↦ F.neighboringOperator a b ≠ 0) h q := by
-    induction hreach with
-    | refl => exact .refl
-    | tail hab hbc ih => exact ih.tail hbc
-  calc
-    _ = ∑ a : {a : Fin F.sectorCount // F.IsCyclicActiveSector a},
-        ∑ b : Fin F.sectorCount,
-          Matrix.trace (F.neighboringOperator q a) *
-            Matrix.trace (F.neighboringOperator a b) *
-              Matrix.trace (F.neighboringOperator b h) := by
-      apply Finset.sum_congr_set {a | F.IsCyclicActiveSector a}
-      · intro a ha
-        rfl
-      intro a ha
-      apply Finset.sum_eq_zero
-      intro b _
-      by_contra hne
-      have habc := mul_ne_zero_iff.mp hne
-      have hab := mul_ne_zero_iff.mp habc.1
-      have hqa : F.neighboringOperator q a ≠ 0 := fun hzero ↦
-        hab.1 (by rw [hzero, Matrix.trace_zero])
-      have habEdge : F.neighboringOperator a b ≠ 0 := fun hzero ↦
-        hab.2 (by rw [hzero, Matrix.trace_zero])
-      have hbh : F.neighboringOperator b h ≠ 0 := fun hzero ↦
-        habc.2 (by rw [hzero, Matrix.trace_zero])
-      have hbhPath : Relation.ReflTransGen
-          (fun x y : Fin F.sectorCount ↦ F.neighboringOperator x y ≠ 0) b h :=
-        Relation.ReflTransGen.single hbh
-      have hreturn : Relation.ReflTransGen
-          (fun x y : Fin F.sectorCount ↦ F.neighboringOperator x y ≠ 0) b a :=
-        hbhPath.trans (hreachRaw.tail hqa)
-      apply ha
-      exact ⟨b, habEdge, hreturn⟩
-    _ = ∑ a : {a : Fin F.sectorCount // F.IsCyclicActiveSector a},
-        ∑ b : {b : Fin F.sectorCount // F.IsCyclicActiveSector b},
-          Matrix.trace (F.neighboringOperator q a) *
-            Matrix.trace (F.neighboringOperator a b) *
-              Matrix.trace (F.neighboringOperator b h) := by
-      apply Finset.sum_congr rfl
-      intro a _
-      apply Finset.sum_congr_set {b | F.IsCyclicActiveSector b}
-      · intro b hb
-        rfl
-      intro b hb
-      by_contra hne
-      have habc := mul_ne_zero_iff.mp hne
-      have hab := mul_ne_zero_iff.mp habc.1
-      have hqa : F.neighboringOperator q a ≠ 0 := fun hzero ↦
-        hab.1 (by rw [hzero, Matrix.trace_zero])
-      have habEdge : F.neighboringOperator a b ≠ 0 := fun hzero ↦
-        hab.2 (by rw [hzero, Matrix.trace_zero])
-      have hbh : F.neighboringOperator b h ≠ 0 := fun hzero ↦
-        habc.2 (by rw [hzero, Matrix.trace_zero])
-      apply hb
-      exact ⟨h, hbh, (hreachRaw.tail hqa).tail habEdge⟩
-    _ = ∑ a : F.CyclicActiveSector, ∑ b : F.CyclicActiveSector,
-        Matrix.trace (F.neighboringOperator q a) *
-          Matrix.trace (F.neighboringOperator a b) *
-            Matrix.trace (F.neighboringOperator b h) := by
-      apply Fintype.sum_equiv F.cyclicActiveSectorSubtypeEquiv
-      intro a
-      apply Fintype.sum_equiv F.cyclicActiveSectorSubtypeEquiv
-      intro b
-      rfl
-    _ = _ := by
-      simp_rw [F.neighboringOperator_trace_eq_cyclicActiveSectorTraceMatrix hpos]
-      rw [show F.cyclicActiveSectorTraceMatrix ^ 3 =
-        F.cyclicActiveSectorTraceMatrix *
-          F.cyclicActiveSectorTraceMatrix *
-            F.cyclicActiveSectorTraceMatrix by simp [pow_succ]]
-      simp only [Matrix.mul_apply, Finset.sum_mul, Complex.ofReal_sum, Complex.ofReal_mul]
-      exact Finset.sum_comm
+  induction m generalizing q with
+  | zero =>
+      simp only [pow_zero, Matrix.one_apply, Subtype.ext_iff]
+      split_ifs <;> simp
+  | succ m ih =>
+      rw [pow_succ', pow_succ', Matrix.mul_apply, Matrix.mul_apply, Complex.ofReal_sum]
+      symm
+      refine Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _ (fun r hr ↦ ?_)
+        fun r ↦ ?_
+      · by_contra hne
+        have hqr : F.neighboringOperator q r ≠ 0 := fun hzero ↦
+          left_ne_zero_of_mul hne (by simp [sectorTraceMatrix, hzero])
+        exact hr ⟨⟨r, (F.cyclicActiveWeight_ne_zero_iff r).2
+          (F.isCyclicActiveSector_of_edge_of_reflTransGen hqr
+            ((F.reflTransGen_of_sectorTraceMatrix_pow_ne_zero m
+              (right_ne_zero_of_mul hne)).trans hreach))⟩, rfl⟩
+      · have htr := F.neighboringOperator_trace_eq_cyclicActiveSectorTraceMatrix hpos q r
+        change _ = (F.neighboringOperator q r).trace * _
+        rw [Complex.ofReal_mul, ← htr]
+        by_cases hqr : F.neighboringOperator q r = 0
+        · simp [hqr]
+        · rw [ih r (hreach.tail hqr)]
 
 private theorem normalized_trace_twoSuffix_eq_oneSuffix_of_reducedBlockState_eq
     (F : PhysicalSectorFactorization K) (L : ℕ)
@@ -554,31 +356,54 @@ private theorem cyclicActiveSectorTraceMatrix_isIrreducible_of_reflTransGen
       have hqactive : F.IsCyclicActiveSector q :=
         (F.cyclicActiveWeight_ne_zero_iff q).1 q.property
       obtain ⟨h, hqh, hhq⟩ := hqactive
-      have hhactive : F.IsCyclicActiveSector h := by
-        obtain ⟨l, hchain, hlast⟩ :=
-          List.exists_isChain_cons_of_relationReflTransGen hhq
-        cases l with
-        | nil =>
-            have heq : h = q := by simpa using hlast
-            subst h
-            exact ⟨q, hqh, .refl⟩
-        | cons a l =>
-            have hha : F.neighboringOperator h a ≠ 0 := by
-              simpa using hchain.rel
-            have htail : List.IsChain
-                (fun x y ↦ F.neighboringOperator x y ≠ 0) (a :: l) :=
-              hchain.tail
-            have halast : (a :: l).getLast (by simp) = q := by
-              simpa using hlast
-            have haq : Relation.ReflTransGen
-                (fun x y ↦ F.neighboringOperator x y ≠ 0) a q :=
-              List.relationReflTransGen_of_exists_isChain_cons l htail halast
-            exact ⟨a, hha, haq.tail hqh⟩
+      have hhactive : F.IsCyclicActiveSector h :=
+        F.isCyclicActiveSector_of_edge_of_reflTransGen hqh hhq
       let h' : F.CyclicActiveSector :=
         ⟨h, (F.cyclicActiveWeight_ne_zero_iff h).2 hhactive⟩
       exact hconnected.isSStronglyConnected_of_hom
         (PLift.up
           ((F.activeSectorTraceMatrix_pos_iff F.cyclicActiveWeight hpos q h').2 hqh))
+
+private theorem reflTransGen_val (F : PhysicalSectorFactorization K) {q h : F.CyclicActiveSector}
+    (hreach : Relation.ReflTransGen
+      (fun a b : F.CyclicActiveSector ↦ F.neighboringOperator a b ≠ 0) q h) :
+    Relation.ReflTransGen
+      (fun a b : Fin F.sectorCount ↦ F.neighboringOperator a b ≠ 0) q h :=
+  hreach.lift Subtype.val fun _ _ hab ↦ hab
+
+/-- Along a walk with nonzero traces, equality of adjacent marginals relates the cube of the
+cyclic-active trace matrix to its square at the endpoints of the walk. -/
+private theorem cyclicActiveSectorTraceMatrix_pow_three_apply_of_adjacent_marginals
+    (F : PhysicalSectorFactorization K)
+    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef) {n : ℕ}
+    (hmarg : F.sectorCoordinateTensor.reducedBlockState (n + 3) (n + 1) (by omega) =
+      F.sectorCoordinateTensor.reducedBlockState (n + 2) (n + 1) (by omega))
+    {z₂ z₁ : ℝ} (hz₂ : 0 < z₂) (hz₁ : 0 < z₁)
+    (htrace₂ : Matrix.trace (mpo F.sectorCoordinateTensor (n + 3)) = (z₂ : ℂ))
+    (htrace₁ : Matrix.trace (mpo F.sectorCoordinateTensor (n + 2)) = (z₁ : ℂ))
+    {q h : F.CyclicActiveSector}
+    (hreach : Relation.ReflTransGen
+      (fun a b : F.CyclicActiveSector ↦ F.neighboringOperator a b ≠ 0) h q)
+    {k : Fin (n + 1) → Fin F.sectorCount} (hk0 : k 0 = h) (hklast : k (Fin.last n) = q)
+    (hkne : F.retainedTraceProduct k ≠ 0) :
+    (F.cyclicActiveSectorTraceMatrix ^ 3) q h =
+      z₂ / z₁ * (F.cyclicActiveSectorTraceMatrix ^ 2) q h := by
+  have hnorm :=
+    F.normalized_trace_twoSuffix_eq_oneSuffix_of_reducedBlockState_eq (n + 1) hmarg k
+  rw [F.trace_suffixSectorContraction_two_eq, F.trace_suffixSectorContraction_one_eq, hklast, hk0,
+    F.sectorTraceMatrix_pow_apply hpos 3 q h (F.reflTransGen_val hreach),
+    F.sectorTraceMatrix_pow_apply hpos 2 q h (F.reflTransGen_val hreach),
+    htrace₂, htrace₁] at hnorm
+  have hz₂' : (z₂ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz₂.ne'
+  have hz₁' : (z₁ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hz₁.ne'
+  field_simp at hnorm
+  have hreal : z₁ * (F.cyclicActiveSectorTraceMatrix ^ 3) q h =
+      z₂ * (F.cyclicActiveSectorTraceMatrix ^ 2) q h := by
+    have := hnorm
+    norm_cast at this
+    linarith
+  field_simp
+  linarith
 
 /-- Adjacent normalized marginal equality makes the square of the
 cyclic-active trace matrix strictly positive, provided every ordered pair of
@@ -599,79 +424,16 @@ theorem cyclicActiveSectorTraceMatrix_pow_two_pos_of_adjacent_marginals
       Matrix.trace (mpo F.sectorCoordinateTensor N) = (z : ℂ)) :
     ∀ q h, 0 < (F.cyclicActiveSectorTraceMatrix ^ 2) q h := by
   classical
-  have hirr : Matrix.IsIrreducible F.cyclicActiveSectorTraceMatrix :=
-    F.cyclicActiveSectorTraceMatrix_isIrreducible_of_reflTransGen hpos hreach
-  apply hirr.pow_two_pos_of_pow_two_support_eq_pow_three_support
+  apply (F.cyclicActiveSectorTraceMatrix_isIrreducible_of_reflTransGen hpos
+    hreach).pow_two_pos_of_pow_two_support_eq_pow_three_support
   intro q h
   obtain ⟨n, k, hk0, hklast, hkne⟩ :=
-    F.exists_retainedTraceProduct_ne_zero_of_reflTransGen
-      hpos q h (hreach h q)
+    F.exists_retainedTraceProduct_ne_zero_of_reflTransGen hpos q h (hreach h q)
   obtain ⟨z₂, hz₂, htrace₂⟩ := htrace (n + 3) (by omega)
   obtain ⟨z₁, hz₁, htrace₁⟩ := htrace (n + 2) (by omega)
-  have hnorm :=
-    F.normalized_trace_twoSuffix_eq_oneSuffix_of_reducedBlockState_eq
-      (n + 1) (hmarg (n + 1) (by omega)) k
-  rw [F.trace_suffixSectorContraction_two_eq,
-    F.trace_suffixSectorContraction_one_eq, hklast, hk0,
-    F.sum_sector_trace_three_eq_cyclicActive_pow_three hpos q h (hreach h q),
-    F.sum_sector_trace_two_eq_cyclicActive_pow_two hpos q h (hreach h q)] at hnorm
-  have htrace₂ne :
-      Matrix.trace (mpo F.sectorCoordinateTensor (n + 3)) ≠ 0 := by
-    rw [htrace₂]
-    exact Complex.ofReal_ne_zero.mpr (ne_of_gt hz₂)
-  have htrace₁ne :
-      Matrix.trace (mpo F.sectorCoordinateTensor (n + 2)) ≠ 0 := by
-    rw [htrace₁]
-    exact Complex.ofReal_ne_zero.mpr (ne_of_gt hz₁)
-  have hzero :
-      ((F.cyclicActiveSectorTraceMatrix ^ 2) q h : ℂ) = 0 ↔
-        ((F.cyclicActiveSectorTraceMatrix ^ 3) q h : ℂ) = 0 := by
-    constructor
-    · intro hsquare
-      have hlhs :
-          (Matrix.trace (mpo F.sectorCoordinateTensor (n + 3)))⁻¹ *
-              (F.retainedTraceProduct k *
-                ((F.cyclicActiveSectorTraceMatrix ^ 3) q h : ℂ)) = 0 := by
-        rw [hnorm, hsquare, mul_zero, mul_zero]
-      have hproduct :
-          F.retainedTraceProduct k *
-              ((F.cyclicActiveSectorTraceMatrix ^ 3) q h : ℂ) = 0 :=
-        (mul_eq_zero.mp hlhs).resolve_left (inv_ne_zero htrace₂ne)
-      exact (mul_eq_zero.mp hproduct).resolve_left hkne
-    · intro hcube
-      have hrhs :
-          (Matrix.trace (mpo F.sectorCoordinateTensor (n + 2)))⁻¹ *
-              (F.retainedTraceProduct k *
-                ((F.cyclicActiveSectorTraceMatrix ^ 2) q h : ℂ)) = 0 := by
-        rw [← hnorm, hcube, mul_zero, mul_zero]
-      have hproduct :
-          F.retainedTraceProduct k *
-              ((F.cyclicActiveSectorTraceMatrix ^ 2) q h : ℂ) = 0 :=
-        (mul_eq_zero.mp hrhs).resolve_left (inv_ne_zero htrace₁ne)
-      exact (mul_eq_zero.mp hproduct).resolve_left hkne
-  have hsquareNonneg :=
-    Matrix.pow_apply_nonneg hirr.nonneg 2 q h
-  have hcubeNonneg :=
-    Matrix.pow_apply_nonneg hirr.nonneg 3 q h
-  constructor
-  · intro hsquare
-    have hsquareNe :
-        ((F.cyclicActiveSectorTraceMatrix ^ 2) q h : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (ne_of_gt hsquare)
-    have hcubeNe :
-        ((F.cyclicActiveSectorTraceMatrix ^ 3) q h : ℂ) ≠ 0 :=
-      mt hzero.mpr hsquareNe
-    exact lt_of_le_of_ne hcubeNonneg
-      (Ne.symm (Complex.ofReal_ne_zero.mp hcubeNe))
-  · intro hcube
-    have hcubeNe :
-        ((F.cyclicActiveSectorTraceMatrix ^ 3) q h : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (ne_of_gt hcube)
-    have hsquareNe :
-        ((F.cyclicActiveSectorTraceMatrix ^ 2) q h : ℂ) ≠ 0 :=
-      mt hzero.mp hcubeNe
-    exact lt_of_le_of_ne hsquareNonneg
-      (Ne.symm (Complex.ofReal_ne_zero.mp hsquareNe))
+  rw [F.cyclicActiveSectorTraceMatrix_pow_three_apply_of_adjacent_marginals hpos
+    (hmarg (n + 1) (by omega)) hz₂ hz₁ htrace₂ htrace₁ (hreach h q) hk0 hklast hkne]
+  exact (mul_pos_iff_of_pos_left (div_pos hz₂ hz₁)).symm
 
 /-- Adjacent normalized marginal equality determines a common positive
 normalization for which the square and cube of the cyclic-active trace matrix
@@ -734,27 +496,8 @@ theorem exists_normalized_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three_of_
       change Matrix.trace (F.neighboringOperator h r) *
         Matrix.trace (F.neighboringOperator r q) ≠ 0
       exact mul_ne_zero htracehr htracerq
-    have hnorm :=
-      F.normalized_trace_twoSuffix_eq_oneSuffix_of_reducedBlockState_eq
-        3 (hmarg 3 (by omega)) k
-    rw [F.trace_suffixSectorContraction_two_eq,
-      F.trace_suffixSectorContraction_one_eq, hklast, hk0,
-      F.sum_sector_trace_three_eq_cyclicActive_pow_three hpos q h (hreach h q),
-      F.sum_sector_trace_two_eq_cyclicActive_pow_two hpos q h (hreach h q),
-      htrace₅, htrace₄] at hnorm
-    have hnorm' := hnorm
-    field_simp at hnorm'
-    have hnormReal :
-        (T ^ 3) q h * z₄ = z₅ * (T ^ 2) q h := by
-      exact_mod_cast hnorm'
-    have hcancel :
-        ((T ^ 3) q h : ℂ) = ((lam • T ^ 2) q h : ℝ) := by
-      change ((T ^ 3) q h : ℂ) = ((lam * (T ^ 2) q h : ℝ) : ℂ)
-      norm_cast
-      dsimp [lam]
-      rw [div_mul_eq_mul_div]
-      exact (eq_div_iff (ne_of_gt hz₄)).2 hnormReal
-    exact_mod_cast hcancel
+    exact F.cyclicActiveSectorTraceMatrix_pow_three_apply_of_adjacent_marginals hpos
+      (hmarg 3 (by omega)) hz₅ hz₄ htrace₅ htrace₄ (hreach h q) hk0 hklast hkne
   rw [smul_pow, smul_pow, hscale, smul_smul]
   congr 1
   field_simp
