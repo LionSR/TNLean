@@ -718,17 +718,6 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
         · exact ⟨fun h => absurd h hb, fun h => absurd h (h1 ▸ ha)⟩
         · exact ⟨fun h => absurd h ha, fun h => absurd h (h2 ▸ hb)⟩
         · exact Iff.rfl
-    have hnorm_pos : 0 < ‖w‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hw_ne)
-    have hμ_real : μ = (μ.re : ℂ) := by
-      have hpos := (Matrix.isPositive_toEuclideanLin_iff.mpr
-        (posSemidef_pvbsMultiOpenInteraction_hamiltonian q η _)).inner_nonneg_left w
-      rw [hw_eig, inner_smul_left, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)] at hpos
-      have him : ((starRingEnd ℂ) μ * (‖w‖ : ℂ) ^ 2).im = 0 := (Complex.le_def.mp hpos).2.symm
-      rw [← Complex.ofReal_pow] at him
-      simp only [Complex.mul_im, Complex.conj_re, Complex.conj_im, Complex.ofReal_re,
-        Complex.ofReal_im, mul_zero] at him
-      have hμim : μ.im = 0 := by nlinarith only [him, hnorm_pos]
-      exact Complex.ext rfl (by simp [hμim])
     have hterm_k0 : toEuclideanLin ((Hopen q η (K + 2)).term k₀) w = w := by
       ext σ; rw [toEuclideanLin_pvbsMultiOpenInteraction_term_apply q hη hN]
       by_cases hσ : σ ∈ S
@@ -738,21 +727,18 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
         exact (pvbsLocalStep_congr_right q η 0 fun ha _ => ite_eq_right fun h =>
           ha ((congrArg (fun y => extP q (σ y)) (Equiv.swap_apply_right _ _)).symm.trans h)).trans
             (pvbsLocalStep_zero_zero q η _ _)
-    have hre_ge : ‖w‖ ^ 2 ≤ μ.re * ‖w‖ ^ 2 := by
-      have h1 : (⟪toEuclideanLin (Hopen q η (K + 2)).hamiltonian w, w⟫_ℂ).re = μ.re * ‖w‖ ^ 2 := by
-        rw [hw_eig, inner_smul_left, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]
-        simp [Complex.mul_re, sq]
-      have h2 : (⟪toEuclideanLin ((Hopen q η (K + 2)).term k₀) w, w⟫_ℂ).re = ‖w‖ ^ 2 := by
-        rw [hterm_k0, inner_self_eq_norm_sq_to_K (𝕜 := ℂ)]; simp [sq]
-      rw [← h1, ← h2]
-      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, sum_inner, Complex.re_sum]
-      exact Finset.single_le_sum (fun j _ =>
-        (Matrix.isPositive_toEuclideanLin_iff.mpr
-          (posSemidef_pvbsMultiOpenInteraction_term q η _ j)).re_inner_nonneg_left w)
+    have hle : ⟪w, w⟫_ℂ ≤ ⟪w, toEuclideanLin (Hopen q η (K + 2)).hamiltonian w⟫_ℂ := by
+      nth_rewrite 2 [← hterm_k0]
+      simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum]
+      exact Finset.single_le_sum (fun j _ => (Matrix.isPositive_toEuclideanLin_iff.mpr
+        (posSemidef_pvbsMultiOpenInteraction_term q η _ j)).inner_nonneg_right w)
         (Finset.mem_univ k₀)
-    have h1le : (1 : ℝ) ≤ μ.re := by nlinarith only [hre_ge, hnorm_pos]
-    rw [hμ_real, Complex.real_le_real]
-    exact (min_le_left 1 γ').trans h1le
+    rw [hw_eig, inner_smul_right] at hle
+    have hww : 0 < ⟪w, w⟫_ℂ := by
+      rw [inner_self_eq_norm_sq_to_K]
+      simpa using Complex.zero_lt_real.mpr (sq_pos_of_pos (norm_pos_iff.mpr hw_ne))
+    exact (Complex.real_le_real.mpr (min_le_left 1 γ')).trans
+      (by simpa using le_of_mul_le_mul_right ((one_mul _).trans_le hle) hww)
   · push Not at hRightZero
     let lift : Fin (m + 1) → Fin (n + 1) := Fin.cases 0 fun j => (e j).val.succ
     have hlift_inj : Function.Injective lift := by
@@ -776,6 +762,19 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
     have hlift_surj (c : Fin (n + 1)) : extP q c ≠ 0 → ∃ a : Fin (m + 1), lift a = c :=
       Fin.cases (fun _ => ⟨0, rfl⟩) (fun i hc =>
         ⟨(e.symm ⟨i, by simpa [pvbsMultiExtParam] using hc⟩).succ, by simp [lift]⟩) c
+    have hclose {L : ℕ} {u : MSpace m (L + 1)} (hu : u ≠ 0)
+        (hu_eig : toEuclideanLin (Hopen q' η' (L + 1)).hamiltonian u = μ • u) :
+        ((min 1 γ' : ℝ) : ℂ) ≤ μ := by
+      rcases L.eq_zero_or_pos with rfl | hL
+      · have hzeroH : toEuclideanLin (Hopen q' η' (0 + 1)).hamiltonian u = 0 := by
+          ext ρ
+          rw [toEuclideanLin_pvbsMultiOpen_hamiltonian_apply q' hη']
+          exact Finset.sum_empty
+        exact absurd ((smul_eq_zero.mp (hu_eig.symm.trans hzeroH)).resolve_right hu) hμ0
+      · exact (Complex.real_le_real.mpr (min_le_right 1 γ')).trans
+          (((ManyBody.isGapped_zero_iff.mp (hγ'gap (by omega))).2 μ
+            (Module.End.hasEigenvalue_of_hasEigenvector
+              ⟨Module.End.mem_eigenspace_iff.mpr hu_eig, hu⟩)).resolve_left hμ0)
     by_cases h0zero : extP q (σ₀ 0) ≠ 0
     · let S : Set (Cfg (n + 1) (K + 2)) := {σ | ∀ x : Fin (K + 2), extP q (σ x) ≠ 0}
       classical
@@ -801,12 +800,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
         simp only [toEuclideanLin_pvbsMultiOpen_hamiltonian_apply q hη,
           toEuclideanLin_pvbsMultiOpen_hamiltonian_apply q' hη']
         exact Finset.sum_congr rfl fun k _ => (hlift_step _ _ _ _).symm
-      have heig : Module.End.HasEigenvalue (toEuclideanLin (Hopen q' η' (K + 2)).hamiltonian) μ :=
-        Module.End.hasEigenvalue_of_hasEigenvector
-          ⟨Module.End.mem_eigenspace_iff.mpr hw'_eig, hw'_ne⟩
-      rcases (ManyBody.isGapped_zero_iff.mp (hγ'gap hN)).2 μ heig with h0 | hle
-      · exact absurd h0 hμ0
-      · exact le_trans (Complex.real_le_real.mpr (min_le_right 1 γ')) hle
+      exact hclose hw'_ne hw'_eig
     · push Not at h0zero
       let a₀ := σ₀ 0; have ha₀ : extP q a₀ = 0 := h0zero
       let S : Set (Cfg (n + 1) (K + 2)) :=
@@ -846,22 +840,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen {q : Fin n → ℂ} {η : Fin n → Fi
           w ρ).symm.trans (congrArg (fun u : MSpace n (K + 2) => u _) hw_eig)
         rw [hlift_extP]
         exact Fin.cases (by simp [pvbsMultiExtParam]) (fun j => (e j).property) a
-      have heig : Module.End.HasEigenvalue
-          (toEuclideanLin (Hopen q' η' (K + 1)).hamiltonian) μ :=
-        Module.End.hasEigenvalue_of_hasEigenvector
-          ⟨Module.End.mem_eigenspace_iff.mpr hw'_eig, hw'_ne⟩
-      by_cases hK : 1 ≤ K
-      · rcases (ManyBody.isGapped_zero_iff.mp (hγ'gap (by omega : 2 ≤ K + 1))).2 μ heig with
-            h0 | hle
-        · exact absurd h0 hμ0
-        · exact le_trans (Complex.real_le_real.mpr (min_le_right 1 γ')) hle
-      · obtain rfl : K = 0 := by omega
-        have hzeroH : toEuclideanLin (Hopen q' η' (0 + 1)).hamiltonian w' = 0 := by
-          ext ρ
-          rw [toEuclideanLin_pvbsMultiOpen_hamiltonian_apply q' hη']
-          exact Finset.sum_empty
-        rw [hw'_eig] at hzeroH
-        exact absurd ((smul_eq_zero.mp hzeroH).resolve_right hw'_ne) hμ0
+      exact hclose hw'_ne hw'_eig
 
 /-- **Complete open-chain phase-diagram dichotomy for the general `n`-species PVBS model.**
 For every `n : ℕ`, every admissible exchange phase `η`, and every `q : Fin n → ℂ`, the full

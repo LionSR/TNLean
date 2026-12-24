@@ -53,14 +53,16 @@ eigenspace.
 \end{proof}
 
 \begin{lemma}[GHZ two-site parent space]\label{thm:ghz_ground_space_two}
-    \lean{MPSTensor.ghz_groundSpace_two_eq_span}
+    \lean{MPSTensor.ghz_groundSpace_two_eq_span,
+        MPSTensor.mem_ghz_groundSpace_two_iff}
     \leanok
     \uses{def:ghz_tensor,def:ground_space_parent,def:two_site_ket}
     For the GHZ tensor $A$ of Definition~\ref{def:ghz_tensor},
     \begin{align}
         \mathcal G_2(A)
          & =
-        \spn_{\C}\{\ket{00},\ket{11}\}.
+        \spn_{\C}\{\ket{00},\ket{11}\}
+        =\{v:v(0,1)=v(1,0)=0\}.
         \notag
     \end{align}
 \end{lemma}

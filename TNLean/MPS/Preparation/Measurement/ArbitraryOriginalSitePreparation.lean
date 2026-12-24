@@ -6,27 +6,21 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Circuit.RingUnblock
+public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
+import TNLean.MPS.Preparation.Circuit.AccuracyScale
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Measurement preparation of arbitrary translation-invariant MPS on original sites
@@ -39,6 +33,9 @@ canonical-form, injectivity, or period assumption, is prepared on the original p
   finite family of gauge-phase inequivalent left-canonical normal sectors on `g`-site blocks, with
   faithful stationary matrices and strict mixed-transfer gaps, matching `mpv A` at every chain
   length `M * g` with `(M * g).gcd D.factorial = g`.
+* `MPSPreparation.exists_preparation_divisor`, `MPSPreparation.exists_preparation_of_divisors`: the
+  passage from circuits for block states of grouped tensors to a fixed divisor class, and from the
+  divisor classes to every length, for one round and for several rounds alike.
 * `MPSPreparation.exists_isOneRoundConversion_divisor_le_log`: prepares every nonzero target in a
   fixed divisor class `g` on `Geometry.ring (M * g)` in one measurement round and depth
   `O(log (M / ε))`.
@@ -203,7 +200,8 @@ namespace MPSPreparation
 
 section Lift
 
-private noncomputable def liftGroupState {d g n : ℕ} (e : Fin n ≃ Cfg d g) (M : ℕ)
+/-- A state of `M` grouped sites, read on the `M g` original sites. -/
+noncomputable def liftGroupState {d g n : ℕ} (e : Fin n ≃ Cfg d g) (M : ℕ)
     (ψ₀ : MPVSpace (Fin n) M) : MPVSpace (Fin d) (M * g) :=
   WithLp.toLp 2 fun s ↦ ψ₀ ((groupCfgEquiv e M).symm s)
 
@@ -233,40 +231,84 @@ private theorem liftGroupState_inner_normalizedMPVState {d D g n : ℕ} (e : Fin
     rfl
   · ext s; rw [hψ, normalizedMPVState, hnorm, ← hmpv]; rfl
 
-private theorem normalizedMPVState_ne_zero_fun {d D N : ℕ} {A : MPSTensor d D}
-    (h0 : mpvState A N ≠ 0) : (fun s ↦ normalizedMPVState A N s) ≠ 0 := fun h ↦ by
-  have h1 := norm_normalizedMPVState h0
-  rw [show normalizedMPVState A N = 0 from by ext s; exact congrFun h s] at h1
-  simp at h1
-
 end Lift
 
 /-! ### Per-divisor preparation on original sites -/
 
 section PerDivisor
 
-/-- `K m e^{-r q} ≤ ε` for `m ≤ M` once the block length `q` is at least
-`log(M/ε) / r + max(log K, 0) / r + s`. -/
-private theorem mul_mul_exp_neg_le_of_block_length {K M ε r s q m : ℝ} (hK : 0 < K) (hM : 0 < M)
-    (hε : 0 < ε) (hr : 0 < r) (hs : 0 ≤ s) (hm : m ≤ M)
-    (hq : 1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + s) ≤ q) :
-    K * (m * Real.exp (-(r * q))) ≤ ε := by
-  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm (Real.exp_pos _).le)
-    hK.le).trans (mul_mul_exp_neg_le_of_log_le hK hM hε ?_)
-  have h1 := mul_le_mul_of_nonneg_left hq hr.le
-  have h2 : r * (1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + s)) =
-      Real.log (M / ε) + max (Real.log K) 0 + r * s := by field_simp; ring
-  rw [Real.log_div hM.ne' hε.ne'] at h2 h1
-  linarith only [h1, h2, mul_nonneg hr.le hs, le_max_left (Real.log K) 0]
+/-- **Preparation for a fixed divisor class.** Let `Prep N T ψ` say that `ψ` is prepared in depth
+`T` on a ring of `N` sites. If there are circuits for block states of grouped tensors on the
+original sites with rate `f`, and short rings are prepared in bounded depth, then the normalized
+periodic states at the lengths `M g` with `gcd(M g, D!) = g` are prepared with error `ε` in depth
+at most `c f(log(M/ε))`. -/
+theorem exists_preparation_divisor {d D : ℕ} [NeZero d] (A : MPSTensor d D) (g : ℕ) [NeZero g]
+    {Prep : ∀ N : ℕ, ℕ → MPVSpace (Fin d) N → Prop} {f : ℝ → ℝ}
+    (hf0 : 0 < f (Real.log 2)) (hf : MonotoneOn f (Set.Ici (Real.log 2)))
+    (hprep : ∀ {n : ℕ} [NeZero n] (e : Fin n ≃ Cfg d g), e 0 = 0 → ∀ b,
+      HasBlockStateCircuits (fun M T ψ ↦ Prep (M * g) T (liftGroupState e M ψ)) f b)
+    (hshort : ∀ L, ∃ Ks, ∀ N, 2 ≤ N → N < L → ∀ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 →
+      Prep N Ks ψ) :
+    ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ M : ℕ, 2 ≤ M →
+      (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
+      ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (M / ε)) ∧
+        Prep (M * g) T ψ ∧ 1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε := by
+  obtain ⟨n, _, e, he0, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
+    exists_divisor_normal_sectors_fixedPoints A g (NeZero.pos g)
+  obtain ⟨c, hc⟩ := exists_preparation_of_normal_sectors hN hA hσ htr hfix hmix
+    (fun M ↦ (M * g).gcd D.factorial = g ∧ mpvState A (M * g) ≠ 0)
+    (fun M ↦ WithLp.toLp 2 fun x ↦ mpv A (groupCfgEquiv e M x)) β
+    (fun M h ↦ (liftGroupState_inner_normalizedMPVState e A M 0).1 h.2)
+    (fun M _ h x ↦ hφ M h.1 x) hf0 hf (hprep e he0 b) fun L ↦ by
+      obtain ⟨Ks, hKs⟩ := hshort (L * g)
+      exact ⟨Ks, fun M hM hML ψ hψ ↦ hKs (M * g)
+        (hM.trans (Nat.le_mul_of_pos_right M (NeZero.pos g)))
+        (Nat.mul_lt_mul_of_pos_right hML (NeZero.pos g)) _ ((norm_liftGroupState e M ψ).trans hψ)⟩
+  refine ⟨c, fun ε hε hε1 M hM hgcd h0 ↦ ?_⟩
+  obtain ⟨ψ, T, hψ, hT, hp, herr⟩ := hc ε hε hε1 M hM ⟨hgcd, h0⟩
+  refine ⟨liftGroupState e M ψ, T, (norm_liftGroupState e M ψ).trans hψ, hT, hp, ?_⟩
+  rwa [(liftGroupState_inner_normalizedMPVState e A M ψ).2.2.1]
 
-/-- A bound by one of three nonnegative multiples of `x` is a bound by their sum. -/
-private theorem le_sum_three_mul_of_or {a b c x t : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
-    (hx : 0 ≤ x) (h : t ≤ a * x ∨ t ≤ b * x ∨ t ≤ c * x) : t ≤ (a + b + c) * x := by
-  rw [add_mul, add_mul]
-  have h1 : 0 ≤ a * x := mul_nonneg ha hx
-  have h2 : 0 ≤ b * x := mul_nonneg hb hx
-  have h3 : 0 ≤ c * x := mul_nonneg hc hx
-  rcases h with h | h | h <;> linarith only [h2, h3, h, h1]
+/-- One round of measurements for the labels and one unitary per block are circuits, on the
+original sites, for block states of grouped tensors, of linear rate. -/
+private theorem hasBlockStateCircuits_group_isOneRoundConversion {d g n : ℕ} [NeZero d] [NeZero g]
+    [NeZero n] (hd : 2 ≤ d) (e : Fin n ≃ Cfg d g) (he0 : e 0 = 0) (b : ℕ) :
+    HasBlockStateCircuits (d := n) (fun M T ψ ↦ ∃ T₁ T₂, T₁ + T₂ ≤ T ∧
+      ∃ v : Fin (M * g) → Fin d → ℂ, IsOneRoundConversion (Geometry.ring (M * g)) T₁ T₂
+        (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ liftGroupState e M ψ s)) (fun x ↦ x) b := by
+  intro D A S L hinj
+  obtain ⟨C, L₁, hC⟩ := exists_isOneRoundConversion_group_of_isInjectiveOn hd e he0 D b
+  obtain ⟨C', L₁', hC'⟩ := exists_isOneRoundConversion_group_of_isInjectiveOn hd e he0 D 1
+  refine ⟨L + L₁ + L₁', fun q ↦ 2 * (C + C') * q, by omega, exists_linear_cost_le _, ?_, ?_⟩
+  all_goals
+    intro M N _ _ ℓ hN q hq hℓq hℓ2 ω hω hωS α hα
+    simp only [liftGroupState, PiLp.toLp_apply, sum_smul_blockIsometryState_apply]
+  · obtain ⟨T₁, T₂, hT, h⟩ := hC A S ω hω α hα ℓ hN (2 * q) hωS
+      (fun k ↦ by have := hℓq k; omega) hℓ2 fun k ↦ hinj _ (by have := hℓq k; omega)
+    exact ⟨T₁, T₂, hT.trans (by nlinarith only []), h⟩
+  · obtain ⟨T₁, T₂, hT, h⟩ := hC' A S ω hω α hα ℓ hN (2 * q) hωS
+      (fun k ↦ by have := hℓq k; omega) hℓ2 fun k ↦ hinj _ (by have := hℓq k; omega)
+    exact ⟨T₁, T₂, hT.trans (by nlinarith only []), h⟩
+
+/-- The supported polar trees are circuits, on the original sites, for block states of grouped
+tensors, with the rate `log(x + 1)`. -/
+private theorem hasBlockStateCircuits_group_isMeasurementConversion {d g n : ℕ} [NeZero g]
+    (hd : 2 ≤ d) (e : Fin n ≃ Cfg d g) (b : ℕ) :
+    HasBlockStateCircuits (d := n) (fun M T ψ ↦ ∃ v : Fin (M * g) → Fin d → ℂ,
+      IsMeasurementConversion (Geometry.ring (M * g)) T (fun σ ↦ ∏ i, v i (σ i))
+        (fun s ↦ liftGroupState e M ψ s)) (fun x ↦ Real.log (x + 1)) b := by
+  intro D A S L hinj
+  obtain ⟨s, C, hs, hLs, hC⟩ := exists_isMeasurementConversion_group_sum_blockIsometryState
+    hd e A S (b + 1) L hinj
+  have key (b' : ℕ) (hb' : b' ≤ b + 1) := preparesBlockStates_of_tree (d := n) (s := s) (C := C)
+    (Prep := fun M T ψ ↦ ∃ v : Fin (M * g) → Fin d → ℂ,
+        IsMeasurementConversion (Geometry.ring (M * g)) T (fun σ ↦ ∏ i, v i (σ i))
+          (fun s ↦ liftGroupState e M ψ s))
+    (fun hT ⟨v, hv⟩ ↦ ⟨v, hv.mono hT⟩) A S (by omega)
+    fun h M N _ _ ℓ hN h1 h2 (ω : Fin b' → _) hω hωS α hα ↦ by
+      simpa only [liftGroupState, PiLp.toLp_apply, sum_smul_blockIsometryState_apply] using
+        hC hb' h ℓ hN h1 h2 ω hω hωS α hα
+  exact ⟨4 * s, _, by omega, exists_tree_cost_le C, key b (by omega), key 1 (by omega)⟩
 
 /-- **One-round original-site preparation for a fixed divisor class.** For `2 ≤ d`, any
 `A : MPSTensor d D`, and any positive `g`, there is a constant `c` such that for all `0 < ε ≤ 1`
@@ -285,142 +327,14 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
           IsOneRoundConversion (Geometry.ring (M * g)) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i))
             (fun s ↦ ψ s)) ∧
         1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε := by
-  classical
-  have hd : 0 < d := by omega
-  have : NeZero d := ⟨hd.ne'⟩
-  have hg1 : 1 ≤ g := NeZero.pos g
-  obtain ⟨n, _, e, he0, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
-    exists_divisor_normal_sectors_fixedPoints A g (NeZero.pos g)
-  rcases Nat.eq_zero_or_pos b with rfl | hb
-  · refine ⟨0, fun _ _ _ M _ _ hgcd h0 ↦ absurd ?_ h0⟩
-    ext s; rw [mpvState_apply, ← (groupCfgEquiv e M).apply_symm_apply s, hφ M hgcd]; simp
-  have : NeZero b := ⟨hb.ne'⟩
-  have hDj : ∀ j, NeZero (Dj j) := fun j ↦ Matrix.neZero_of_trace_eq_one (htr j)
-  set D' := ∑ j, Dj j
-  set ι' : (j : Fin b) → Fin (Dj j) → Fin D' := flatCoord Dj
-  have hι' : ∀ j, Function.Injective (ι' j) := fun j ↦ flatCoord_injective j
-  have hdisj' : ∀ j j', j ≠ j' → ∀ a a', ι' j a ≠ ι' j' a' := fun j j' h ↦ flatCoord_ne h
-  set AJ := MPSTensor.blockSum Aj ι' fun _ ↦ 1
-  set ω : Fin b → Fin D' × Fin D' → ℂ := fun j ↦ embedPair (ι' j) (fixedPointPair (σ j))
-  have hω : ∀ j j', ∑ p, star (ω j p) * ω j' p = if j = j' then 1 else 0 := fun j j' ↦ by
-    split_ifs with h
-    · subst h; rw [inner_embedPair_self (hι' j), fixedPointPair_norm_sq (hσ j).posSemidef, htr j]
-    · exact inner_embedPair_eq_zero_of_disjoint (hdisj' j j' h) _ _
-  have hωS : ∀ j {K : ℕ} (c : Fin K → Fin D' × Fin D'), pairProductState (ω j) c ≠ 0 →
-      ∀ k, c k ∈ blockPairs ι' := fun j _ c hc k ↦
-    mem_blockPairs_of_pairProductState_embedPair_ne_zero j _ hc k
-  obtain ⟨t, ht0, ht1, hlam, hmixle⟩ := exists_forall_eigenvalue_norm_le_of_mixed hN hA hDj hmix
-  have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
-  obtain ⟨L₀, hL₀⟩ := exists_isInjectiveOn_block_blockSum hι' hdisj' hN hA hσ htr hfix
-    (lam₂ := (t : ℂ)) (by rw [hnorm]; exact ht1) hlam hmixle
-  obtain ⟨K, hK, herr⟩ := exists_one_sub_norm_inner_sum_blockIsometryState_le hι' hdisj' hN hA hσ
-    htr hfix hlam hmixle (γ := 1 / 4) (by norm_num) (by norm_num)
-  obtain ⟨Cp, Lp, hCp⟩ := exists_isOneRoundConversion_group_of_isInjectiveOn hd2 e he0 D' b
-  obtain ⟨C1, L1, hC1⟩ := exists_isOneRoundConversion_group_of_isInjectiveOn hd2 e he0 D' 1
-  set Lmin := L₀ + Lp + L1 + 1
-  obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (Lmin * g)
-  set r := -(1 / 4 * Real.log t) with hr
-  have hr0 : 0 < r := by have := Real.log_neg ht0 ht1; rw [hr]; linarith only [this]
-  have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
-      Real.exp (-(r * q)) := fun q ↦ by
-    congr 1; rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]; ring
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a := 1 / r
-  set bq : ℝ := max (Real.log K) 0 / r + Lmin
-  have hb1 : 1 ≤ bq := by
-    have : 0 ≤ max (Real.log K) 0 / r := by positivity
-    have h1 : (1 : ℝ) ≤ Lmin := by exact_mod_cast (show 1 ≤ Lmin by omega)
-    linarith only [this, h1]
-  set c₀ := a + bq / Real.log 2
-  have hc₀ : 0 ≤ c₀ := by positivity
-  refine ⟨4 * Cp * c₀ + C1 * c₀ + Ks / Real.log 2, fun ε hε hε1 M _ hM2 hgcd h0 ↦ ?_⟩
-  have hM2' : (2 : ℝ) ≤ M := by exact_mod_cast hM2
-  have hlog : Real.log 2 ≤ Real.log (M / ε) :=
-    Real.log_le_log two_pos (hM2'.trans (le_div_self (by positivity) hε hε1))
-  have hlog0 : 0 ≤ Real.log (M / ε) := hl2.le.trans hlog
-  set Q := a * Real.log (M / ε) + bq
-  have hQ1 : 1 ≤ Q := by
-    have : 0 ≤ a * Real.log (M / ε) := by positivity
-    linarith only [hb1, this]
-  have hQc : Q ≤ c₀ * Real.log (M / ε) := by
-    have hbl : bq ≤ bq / Real.log 2 * Real.log (M / ε) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
-    simp only [c₀, add_mul]; linarith only [hbl]
-  have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cp * c₀ * Real.log (M / ε) ∨
-      (T : ℝ) ≤ C1 * c₀ * Real.log (M / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (M / ε)) →
-      (T : ℝ) ≤ (4 * Cp * c₀ + C1 * c₀ + Ks / Real.log 2) * Real.log (M / ε) := fun _ ↦
-    le_sum_three_mul_of_or (by positivity) (by positivity) (by positivity) hlog0
-  let φ₀ : MPVSpace (Fin n) M := WithLp.toLp 2 fun x ↦ mpv A (groupCfgEquiv e M x)
-  have hφ₀_eq : ∀ x, φ₀ x = ∑ j, β M j * mpv (Aj j) x := fun x ↦ hφ M hgcd x
-  have hφ₀_ne : φ₀ ≠ 0 := (liftGroupState_inner_normalizedMPVState e A M 0).1 h0
-  set q := ⌈Q⌉₊
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith only [hQ1])
-  have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith only [hQ1, hQq])
-  have hLq : Lmin ≤ q := by
-    have : (Lmin : ℝ) ≤ q := by
-      have : 0 ≤ a * Real.log (M / ε) + max (Real.log K) 0 / r := by positivity
-      linarith only [hQq, this]
-    exact_mod_cast this
-  have hqr : 1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + Lmin) ≤ (q : ℝ) := hQq
-  have hMQ' : ¬q ≤ M → (M : ℝ) < Q := fun h ↦ Nat.lt_ceil.mp (not_le.mp h)
-  clear_value q Q c₀ bq a
-  by_cases hqM : q ≤ M
-  · obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqM
-    have hinjℓ : ∀ k, IsInjectiveOn (Kraus.block AJ (ℓ k)) (blockPairs ι' : Set _) :=
-      fun k ↦ hL₀ _ (by have := hℓq k; omega)
-    have hβ : β M ≠ 0 := fun hβ0 ↦ hφ₀_ne (by ext x; rw [hφ₀_eq x]; simp [hβ0])
-    set α := ghzAmplitude (β M)
-    have hα : ∑ j, star (α j) * α j = 1 := ghzAmplitude_norm_sq hβ
-    set ψ₀ : MPVSpace (Fin n) M := ∑ j, α j • blockIsometryState AJ (ω j) hsum
-    have hψ_fun : (fun s ↦ liftGroupState e M ψ₀ s) =
-        fun s ↦ ∑ j, α j * blockIsometryState AJ (ω j) hsum ((groupCfgEquiv e M).symm s) := by
-      funext s; simp only [liftGroupState, ψ₀, PiLp.toLp_apply, WithLp.ofLp_sum,
-        WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    refine ⟨liftGroupState e M ψ₀, Cp * (2 * q),
-      (norm_liftGroupState e M ψ₀).trans (norm_sum_smul_blockIsometryState hι' hdisj'
-        (fun j ↦ (hσ j).posSemidef) htr hα hsum hinjℓ),
-      hc _ (Or.inl ?_), ?_, ?_⟩
-    · push_cast; have : (0 : ℝ) ≤ Cp := Nat.cast_nonneg _; nlinarith only [hQ1, hQc, hqQ]
-    · rw [hψ_fun]
-      exact hCp AJ (blockPairs ι') ω hω α hα ℓ hsum (2 * q) (fun j c ↦ hωS j c)
-        (fun k ↦ by have := hℓq k; omega) hℓ2 hinjℓ
-    · rw [(liftGroupState_inner_normalizedMPVState e A M ψ₀).2.2.1]
-      refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
-      rw [hexp]
-      have hMM : ((m' + 1 : ℕ) : ℝ) ≤ M := by rw [← hm]; exact_mod_cast Nat.div_le_self M q
-      exact mul_mul_exp_neg_le_of_block_length hK (by linarith only [hM2']) hε hr0
-        (Nat.cast_nonneg _) hMM hqr
-  · have hMQ : (M : ℝ) < Q := hMQ' hqM
-    have hψ1 := norm_normalizedMPVState h0
-    by_cases hML : Lmin ≤ M
-    · have hM1 : ∑ _ : Fin 1, M = M := by simp
-      have hinjM : IsInjectiveOn (Kraus.block AJ M) (blockPairs ι' : Set _) := hL₀ M (by omega)
-      obtain ⟨ω₁, hω₁, hω₁S, heq⟩ := exists_blockIsometryState_eq_smul hι' hdisj' hM1 hinjM
-        (β M) φ₀ hφ₀_eq hφ₀_ne
-      have hl1 : liftGroupState e M (blockIsometryState AJ ω₁ hM1) =
-          normalizedMPVState A (M * g) :=
-        (liftGroupState_inner_normalizedMPVState e A M _).2.2.2 heq
-      refine ⟨normalizedMPVState A (M * g), C1 * M, hψ1, hc _ (Or.inr (Or.inl ?_)), ?_,
-        one_sub_norm_inner_self_le hε hψ1⟩
-      · push_cast; have : (0 : ℝ) ≤ C1 := Nat.cast_nonneg _
-        rw [mul_assoc]
-        exact mul_le_mul_of_nonneg_left (hMQ.le.trans hQc) this
-      · have hp := hC1 AJ (blockPairs ι') (fun _ : Fin 1 ↦ ω₁)
-          (fun j j' ↦ by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁) (fun _ ↦ 1)
-          (by rw [Fin.sum_univ_one, star_one, mul_one])
-          (fun _ : Fin 1 ↦ M) hM1 M (fun _ c ↦ hω₁S c) (fun _ ↦ by omega) (fun _ ↦ le_rfl)
-          (fun _ ↦ hinjM)
-        simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
-    · refine ⟨normalizedMPVState A (M * g), Ks, hψ1, hc _ (Or.inr (Or.inr ?_)),
-        exists_isOneRoundConversion_of_isPreparedInDepth
-          (hKs (M * g) (hM2.trans (Nat.le_mul_of_pos_right M hg1))
-            (Nat.mul_le_mul_right g (by omega)) _ hψ1)
-          (normalizedMPVState_ne_zero_fun h0),
-        one_sub_norm_inner_self_le hε hψ1⟩
-      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      exact mul_le_mul_of_nonneg_left hlog (Nat.cast_nonneg _)
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨c, hc⟩ := exists_preparation_divisor A g (f := fun x ↦ x)
+    (Prep := fun N T ψ ↦ ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
+      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s))
+    (Real.log_pos one_lt_two) (monotone_id.monotoneOn _)
+    (hasBlockStateCircuits_group_isOneRoundConversion hd2)
+    (exists_isOneRoundConversion_of_norm_eq_one (by omega))
+  exact ⟨c, fun ε hε hε1 M _ ↦ hc ε hε hε1 M⟩
 
 /-- **Multi-round original-site preparation for a fixed divisor class.** For `2 ≤ d`, any
 `A : MPSTensor d D`, and any positive `g`, there is a constant `c` such that for all `0 < ε ≤ 1`
@@ -440,158 +354,14 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
           IsMeasurementConversion (Geometry.ring (M * g)) T (fun σ ↦ ∏ i, v i (σ i))
             (fun s ↦ ψ s)) ∧
         1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε := by
-  classical
-  have hd : 0 < d := by omega
-  have : NeZero d := ⟨hd.ne'⟩
-  have hg1 : 1 ≤ g := NeZero.pos g
-  obtain ⟨n, _, e, _, b, Dj, Aj, σ, β, hN, hA, hσ, htr, hfix, hmix, hφ⟩ :=
-    exists_divisor_normal_sectors_fixedPoints A g (NeZero.pos g)
-  rcases Nat.eq_zero_or_pos b with rfl | hb
-  · refine ⟨0, fun _ _ _ M _ _ hgcd h0 ↦ absurd ?_ h0⟩
-    ext s; rw [mpvState_apply, ← (groupCfgEquiv e M).apply_symm_apply s, hφ M hgcd]; simp
-  have : NeZero b := ⟨hb.ne'⟩
-  have hDj : ∀ j, NeZero (Dj j) := fun j ↦ Matrix.neZero_of_trace_eq_one (htr j)
-  set D' := ∑ j, Dj j
-  set ι' : (j : Fin b) → Fin (Dj j) → Fin D' := flatCoord Dj
-  have hι' : ∀ j, Function.Injective (ι' j) := fun j ↦ flatCoord_injective j
-  have hdisj' : ∀ j j', j ≠ j' → ∀ a a', ι' j a ≠ ι' j' a' := fun j j' h ↦ flatCoord_ne h
-  set AJ := MPSTensor.blockSum Aj ι' fun _ ↦ 1
-  set ω : Fin b → Fin D' × Fin D' → ℂ := fun j ↦ embedPair (ι' j) (fixedPointPair (σ j))
-  have hω : ∀ j j', ∑ p, star (ω j p) * ω j' p = if j = j' then 1 else 0 := fun j j' ↦ by
-    split_ifs with h
-    · subst h; rw [inner_embedPair_self (hι' j), fixedPointPair_norm_sq (hσ j).posSemidef, htr j]
-    · exact inner_embedPair_eq_zero_of_disjoint (hdisj' j j' h) _ _
-  have hωS : ∀ j {K : ℕ} (c : Fin K → Fin D' × Fin D'), pairProductState (ω j) c ≠ 0 →
-      ∀ k, c k ∈ blockPairs ι' := fun j _ c hc k ↦
-    mem_blockPairs_of_pairProductState_embedPair_ne_zero j _ hc k
-  obtain ⟨t, ht0, ht1, hlam, hmixle⟩ := exists_forall_eigenvalue_norm_le_of_mixed hN hA hDj hmix
-  have hnorm : ‖(t : ℂ)‖ = t := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos ht0]
-  obtain ⟨L₀, hL₀⟩ := exists_isInjectiveOn_block_blockSum hι' hdisj' hN hA hσ htr hfix
-    (lam₂ := (t : ℂ)) (by rw [hnorm]; exact ht1) hlam hmixle
-  obtain ⟨K, hK, herr⟩ := exists_one_sub_norm_inner_sum_blockIsometryState_le hι' hdisj' hN hA hσ
-    htr hfix hlam hmixle (γ := 1 / 4) (by norm_num) (by norm_num)
-  obtain ⟨s, C, hs, hLs, hC⟩ := exists_isMeasurementConversion_group_sum_blockIsometryState
-    hd2 e AJ (blockPairs ι') (b + 1) L₀ hL₀
-  have hs0 : 0 < s := by omega
-  obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (4 * s * g)
-  set r := -(1 / 4 * Real.log t) with hr
-  have hr0 : 0 < r := by have := Real.log_neg ht0 ht1; rw [hr]; linarith only [this]
-  have hexp : ∀ q : ℕ, Real.exp (-(1 / 4) * q / correlationLength (t : ℂ)) =
-      Real.exp (-(r * q)) := fun q ↦ by
-    congr 1; rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]; ring
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a := 1 / r
-  set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1
-  have ha0 : 0 < a := by positivity
-  have hb0 : 0 ≤ bq := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
-  set c₀ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) + 1 / Real.log 2)
-  have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith only [ha0,
-        hb0]); positivity
-  refine ⟨c₀ + Ks / Real.log (1 + Real.log 2), fun ε hε hε1 M _ hM2 hgcd h0 ↦ ?_⟩
-  have hM2' : (2 : ℝ) ≤ M := by exact_mod_cast hM2
-  have hlog : Real.log 2 ≤ Real.log (M / ε) :=
-    Real.log_le_log two_pos (hM2'.trans (le_div_self (by positivity) hε hε1))
-  have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (M / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith only [hlog])
-  have hc : ∀ T : ℕ, ((T : ℝ) ≤ c₀ * Real.log (Real.log (M / ε) + 1) ∨ T ≤ Ks) →
-      (T : ℝ) ≤ (c₀ + Ks / Real.log (1 + Real.log 2)) * Real.log (Real.log (M / ε) + 1) :=
-    fun T hT ↦ by
-      have h1 : 0 ≤ c₀ * Real.log (Real.log (M / ε) + 1) := by
-        have := hμ.le.trans hLX; positivity
-      have h2 : (Ks : ℝ) ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (M / ε) + 1) :=
-        calc (Ks : ℝ) = Ks / Real.log (1 + Real.log 2) * Real.log (1 + Real.log 2) := by field_simp
-          _ ≤ _ := mul_le_mul_of_nonneg_left hLX (div_nonneg (Nat.cast_nonneg _) hμ.le)
-      have h3 : 0 ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (M / ε) + 1) := by
-        have := hμ.le.trans hLX; positivity
-      rw [add_mul]; rcases hT with h | h
-      · linarith only [h3, h]
-      · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-        linarith only [h1, h2, this]
-  let φ₀ : MPVSpace (Fin n) M := WithLp.toLp 2 fun x ↦ mpv A (groupCfgEquiv e M x)
-  have hφ₀_eq : ∀ x, φ₀ x = ∑ j, β M j * mpv (Aj j) x := fun x ↦ hφ M hgcd x
-  have hφ₀_ne : φ₀ ≠ 0 := (liftGroupState_inner_normalizedMPVState e A M 0).1 h0
-  have hlog0 : 0 ≤ Real.log (M / ε) := hl2.le.trans hlog
-  set Q := a * Real.log (M / ε) + bq
-  set q := ⌈Q⌉₊
-  have hQq : Q ≤ q := Nat.le_ceil Q
-  have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by positivity)
-  have h4s : 4 * s ≤ q := by
-    have : ((4 * s : ℕ) : ℝ) ≤ q := by
-      push_cast
-      have : (0 : ℝ) ≤ a * Real.log (M / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith only [hQq, this]
-    exact_mod_cast this
-  have hqr : 1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + (4 * s + 1)) ≤ (q : ℝ) := by
-    rw [← add_assoc (max (Real.log K) 0 / r)]; exact hQq
-  have hMQ' : ¬q ≤ M → (M : ℝ) < Q := fun h ↦ Nat.lt_ceil.mp (not_le.mp h)
-  clear_value q
-  by_cases hqM : q ≤ M
-  · have hq0 : 0 < q := by omega
-    obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqM
-    have hinjℓ : ∀ k, IsInjectiveOn (Kraus.block AJ (ℓ k)) (blockPairs ι' : Set _) :=
-      fun k ↦ hL₀ _ (by have := hℓq k; omega)
-    have hβ : β M ≠ 0 := fun hβ0 ↦ hφ₀_ne (by ext x; rw [hφ₀_eq x]; simp [hβ0])
-    set α := ghzAmplitude (β M)
-    have hα : ∑ j, star (α j) * α j = 1 := ghzAmplitude_norm_sq hβ
-    obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 h4s
-    set ψ₀ : MPVSpace (Fin n) M := ∑ j, α j • blockIsometryState AJ (ω j) hsum
-    have hψ_fun : (fun x ↦ liftGroupState e M ψ₀ x) =
-        fun x ↦ ∑ j, α j * blockIsometryState AJ (ω j) hsum ((groupCfgEquiv e M).symm x) := by
-      funext x; simp only [liftGroupState, ψ₀, PiLp.toLp_apply, WithLp.ofLp_sum,
-        WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    refine ⟨liftGroupState e M ψ₀, C * (h + 1),
-      (norm_liftGroupState e M ψ₀).trans (norm_sum_smul_blockIsometryState hι' hdisj'
-        (fun j ↦ (hσ j).posSemidef) htr hα hsum hinjℓ),
-      hc _ (Or.inl ?_), ?_, ?_⟩
-    · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-      have h2h : (2 : ℝ) ^ h ≤ q := by
-        have hnat : 2 ^ h ≤ q := ((Nat.pow_le_pow_right two_pos (by omega)).trans
-          (Nat.le_mul_of_pos_right (2 ^ (h + 2)) hs0)).trans hh1
-        exact_mod_cast hnat
-      linarith only [hqQ, h2h]
-    · rw [hψ_fun]
-      exact hC (by omega) h ℓ hsum (fun k ↦ hh1.trans (hℓq k))
-        (fun k ↦ (hℓ2 k).trans (by
-          rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega))
-        ω hω (fun j x ↦ hωS j x) α hα
-    · rw [(liftGroupState_inner_normalizedMPVState e A M ψ₀).2.2.1]
-      refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
-      rw [hexp]
-      have hMM : ((m' + 1 : ℕ) : ℝ) ≤ M := by rw [← hm]; exact_mod_cast Nat.div_le_self M q
-      exact mul_mul_exp_neg_le_of_block_length hK (by linarith only [hM2']) hε hr0
-        (by positivity) hMM hqr
-  · have hMQ : (M : ℝ) < Q := hMQ' hqM
-    have hψ1 := norm_normalizedMPVState h0
-    by_cases hM4 : 4 * s ≤ M
-    · have hM1 : ∑ _ : Fin 1, M = M := by simp
-      obtain ⟨ω₁, hω₁, hω₁S, heq⟩ := exists_blockIsometryState_eq_smul hι' hdisj' hM1
-        (hL₀ M (by omega)) (β M) φ₀ hφ₀_eq hφ₀_ne
-      obtain ⟨h, hh1, hh2⟩ := exists_two_pow_le hs0 hM4
-      have hl1 : liftGroupState e M (blockIsometryState AJ ω₁ hM1) =
-          normalizedMPVState A (M * g) :=
-        (liftGroupState_inner_normalizedMPVState e A M _).2.2.2 heq
-      refine ⟨normalizedMPVState A (M * g), C * (h + 1), hψ1, hc _ (Or.inl ?_), ?_,
-        one_sub_norm_inner_self_le hε hψ1⟩
-      · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-        have h2h : (2 : ℝ) ^ h ≤ M := by
-          have hnat : 2 ^ h ≤ M := ((Nat.pow_le_pow_right two_pos (by omega)).trans
-            (Nat.le_mul_of_pos_right (2 ^ (h + 2)) hs0)).trans hh1
-          exact_mod_cast hnat
-        linarith only [hMQ, h2h]
-      · have hp := hC (b := 1) (by omega) h (fun _ : Fin 1 ↦ M) hM1 (fun _ ↦ hh1)
-          (fun _ ↦ by
-            rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
-          (fun _ ↦ ω₁)
-          (fun j j' ↦ by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁)
-          (fun _ x ↦ hω₁S x) (fun _ ↦ 1) (by rw [Fin.sum_univ_one, star_one, mul_one])
-        simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
-    · refine ⟨normalizedMPVState A (M * g), Ks, hψ1, hc _ (Or.inr le_rfl),
-        (hKs (M * g) (hM2.trans (Nat.le_mul_of_pos_right M hg1))
-          (Nat.mul_le_mul_right g (by omega)) _ hψ1).exists_isMeasurementConversion
-          (normalizedMPVState_ne_zero_fun h0),
-        one_sub_norm_inner_self_le hε hψ1⟩
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨c, hc⟩ := exists_preparation_divisor A g
+    (Prep := fun N T ψ ↦ ∃ v : Fin N → Fin d → ℂ,
+      IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s))
+    log_log_two_add_one_pos monotoneOn_log_add_one
+    (fun e _ ↦ hasBlockStateCircuits_group_isMeasurementConversion hd2 e)
+    (exists_isMeasurementConversion_of_norm_eq_one (by omega))
+  exact ⟨c, fun ε hε hε1 M _ ↦ hc ε hε hε1 M⟩
 
 end PerDivisor
 
@@ -599,29 +369,78 @@ end PerDivisor
 
 section AllTranslationInvariant
 
-private theorem transport_oneRound_eq {d D N₁ N₂ : ℕ} (h : N₁ = N₂) {A : MPSTensor d D}
-    {c ε : ℝ} {B : ℝ}
-    (H : ∃ (ψ : MPVSpace (Fin d) N₁) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * B ∧
-      (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N₁ → Fin d → ℂ,
-        IsOneRoundConversion (Geometry.ring N₁) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s)) ∧
-      1 - ‖⟪ψ, normalizedMPVState A N₁⟫_ℂ‖ ≤ ε) :
-    ∃ (ψ : MPVSpace (Fin d) N₂) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * B ∧
-      (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N₂ → Fin d → ℂ,
-        IsOneRoundConversion (Geometry.ring N₂) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s)) ∧
-      1 - ‖⟪ψ, normalizedMPVState A N₂⟫_ℂ‖ ≤ ε := by
-  subst h; exact H
-
-private theorem transport_measurement_eq {d D N₁ N₂ : ℕ} (h : N₁ = N₂) {A : MPSTensor d D}
-    {c ε : ℝ} {B : ℝ}
-    (H : ∃ (ψ : MPVSpace (Fin d) N₁) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * B ∧
-      (∃ v : Fin N₁ → Fin d → ℂ,
-        IsMeasurementConversion (Geometry.ring N₁) T (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s)) ∧
-      1 - ‖⟪ψ, normalizedMPVState A N₁⟫_ℂ‖ ≤ ε) :
-    ∃ (ψ : MPVSpace (Fin d) N₂) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * B ∧
-      (∃ v : Fin N₂ → Fin d → ℂ,
-        IsMeasurementConversion (Geometry.ring N₂) T (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s)) ∧
-      1 - ‖⟪ψ, normalizedMPVState A N₂⟫_ℂ‖ ≤ ε := by
-  subst h; exact H
+/-- **From the divisor classes to every length.** If for every `g ≥ 1` the normalized periodic
+states at the lengths `M g`, `M ≥ 2`, with `gcd(M g, D!) = g` are prepared with error `ε` in depth
+at most `c_g f(log(M/ε))`, and short rings are prepared in bounded depth, then the normalized
+periodic states at all lengths `N ≥ 2` are prepared in depth at most `c f(log(N/ε))`: every
+`N ≥ 2 D!` belongs to one of the finitely many classes `g ∣ D!`. -/
+theorem exists_preparation_of_divisors {d D : ℕ} (A : MPSTensor d D)
+    {Prep : ∀ N : ℕ, ℕ → MPVSpace (Fin d) N → Prop} {f : ℝ → ℝ}
+    (hf0 : 0 < f (Real.log 2)) (hf : MonotoneOn f (Set.Ici (Real.log 2)))
+    (hdiv : ∀ (g : ℕ) [NeZero g], ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M],
+      2 ≤ M → (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
+      ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (M / ε)) ∧
+        Prep (M * g) T ψ ∧ 1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε)
+    (hshort : ∀ L, ∃ Ks, ∀ N, 2 ≤ N → N < L → ∀ ψ : MPVSpace (Fin d) N, ‖ψ‖ = 1 →
+      Prep N Ks ψ) :
+    ∃ c : ℝ, ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ N : ℕ, 2 ≤ N → mpvState A N ≠ 0 →
+      ∃ (ψ : MPVSpace (Fin d) N) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (N / ε)) ∧
+        Prep N T ψ ∧ 1 - ‖⟪ψ, normalizedMPVState A N⟫_ℂ‖ ≤ ε := by
+  have hdiv' : ∀ g : ℕ, ∃ c : ℝ, 0 < g → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M],
+      2 ≤ M → (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
+      ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * f (Real.log (M / ε)) ∧
+        Prep (M * g) T ψ ∧ 1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε := fun g ↦ by
+    by_cases hg : 0 < g
+    · have : NeZero g := ⟨hg.ne'⟩
+      exact (hdiv g).imp fun _ hc _ ↦ hc
+    · exact ⟨0, fun h ↦ absurd h hg⟩
+  choose cdiv hcdiv using hdiv'
+  obtain ⟨K₀, hK₀⟩ := hshort (2 * D.factorial)
+  set cmax : ℝ := ∑ g ∈ D.factorial.divisors, max (cdiv g) 0
+  have hcmax0 : 0 ≤ cmax := Finset.sum_nonneg fun _ _ ↦ le_max_right _ _
+  -- The logarithmic scale is at least `log 2`, where `f` is positive and monotone.
+  have hscale : ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 → ∀ {N : ℕ}, 2 ≤ N →
+      Real.log 2 ≤ Real.log (N / ε) := fun hε hε1 N hN ↦
+    Real.log_le_log two_pos ((by exact_mod_cast hN : (2 : ℝ) ≤ N).trans
+      (le_div_self (Nat.cast_nonneg N) hε hε1))
+  have hpos : ∀ {x}, Real.log 2 ≤ x → f (Real.log 2) ≤ f x := fun hx ↦
+    hf Set.self_mem_Ici hx hx
+  refine ⟨cmax + K₀ / f (Real.log 2), fun ε hε hε1 N hN2 h0 ↦ ?_⟩
+  have hfN := hpos (hscale hε hε1 hN2)
+  have hK0 : (K₀ : ℝ) ≤ K₀ / f (Real.log 2) * f (Real.log (N / ε)) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hf0]
+    exact mul_le_mul_of_nonneg_left hfN (Nat.cast_nonneg _)
+  rw [add_mul]
+  by_cases hshort : N < 2 * D.factorial
+  · have hψ1 := norm_normalizedMPVState h0
+    refine ⟨_, K₀, hψ1, ?_, hK₀ N hN2 hshort _ hψ1, one_sub_norm_inner_self_le hε.le hψ1⟩
+    linarith only [hK0, mul_nonneg hcmax0 (hf0.le.trans hfN)]
+  · obtain ⟨g, hgdef⟩ : ∃ g, g = N.gcd D.factorial := ⟨_, rfl⟩
+    have hg : 0 < g := hgdef ▸ Nat.gcd_pos_of_pos_left _ (by omega)
+    have hg_mem : g ∈ D.factorial.divisors :=
+      Nat.mem_divisors.mpr ⟨hgdef ▸ Nat.gcd_dvd_right _ _, (Nat.factorial_pos D).ne'⟩
+    have hg_le : g ≤ D.factorial := Nat.divisor_le hg_mem
+    obtain ⟨M, rfl⟩ : ∃ M, N = M * g :=
+      ⟨N / g, (Nat.div_mul_cancel (hgdef ▸ Nat.gcd_dvd_left _ _)).symm⟩
+    have hM2 : 2 ≤ M := by
+      by_contra h
+      exact hshort ((Nat.mul_le_mul (show M ≤ 1 by omega) hg_le).trans_lt
+        (by have := Nat.factorial_pos D; omega))
+    have : NeZero M := ⟨by omega⟩
+    obtain ⟨ψ, T, hψ1, hT, hprep, herr⟩ := hcdiv g hg ε hε hε1 M hM2 hgdef.symm h0
+    have hM := hscale hε hε1 hM2
+    have hMN : f (Real.log (M / ε)) ≤ f (Real.log ((M * g : ℕ) / ε)) := by
+      refine hf hM (hscale hε hε1 hN2) (Real.log_le_log ?_ (div_le_div_of_nonneg_right ?_ hε.le))
+      · exact div_pos (Nat.cast_pos.2 (by omega)) hε
+      · exact_mod_cast Nat.le_mul_of_pos_right M hg
+    have hcg : cdiv g ≤ cmax := (le_max_left _ _).trans
+      (Finset.single_le_sum (fun x _ ↦ le_max_right (cdiv x) 0) hg_mem)
+    refine ⟨ψ, T, hψ1, ?_, hprep, herr⟩
+    calc (T : ℝ) ≤ cdiv g * f (Real.log (M / ε)) := hT
+      _ ≤ cmax * f (Real.log (M / ε)) :=
+          mul_le_mul_of_nonneg_right hcg (hf0.le.trans (hpos hM))
+      _ ≤ cmax * f (Real.log ((M * g : ℕ) / ε)) := mul_le_mul_of_nonneg_left hMN hcmax0
+      _ ≤ _ := by linarith only [hK0, (Nat.cast_nonneg K₀ : (0 : ℝ) ≤ K₀)]
 
 /-- **All translation-invariant MPS prepared in depth `O(log(N/ε))` on original sites.** For every
 tensor `A : MPSTensor d D`, with no normality, canonical-form, injectivity, or period assumption,
@@ -642,70 +461,16 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
   · refine ⟨0, fun ε hε _ N _ _ h0 ↦ ⟨_, 0, norm_normalizedMPVState h0, by simp,
       exists_isOneRoundConversion_of_isPreparedInDepth
-        (isPreparedInDepth_zero_of_le_one (by omega) _) (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
-  have hdiv : ∀ g : ℕ, ∃ c : ℝ, 0 < g → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
-      (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
-      ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧ (T : ℝ) ≤ c * Real.log (M / ε) ∧
-        (∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin (M * g) → Fin d → ℂ,
-          IsOneRoundConversion (Geometry.ring (M * g)) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i))
-            (fun s ↦ ψ s)) ∧
-        1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε := fun g ↦ by
-    by_cases hg : 0 < g
-    · have : NeZero g := ⟨hg.ne'⟩
-      obtain ⟨c, hc⟩ := exists_isOneRoundConversion_divisor_le_log hd2 A g
-      exact ⟨c, fun _ ↦ hc⟩
-    · exact ⟨0, fun h ↦ absurd h hg⟩
-  choose cdiv hcdiv using hdiv
-  obtain ⟨K₀, hK₀⟩ := exists_isPreparedInDepth_of_norm_eq_one (by omega : 0 < d) (2 * D.factorial)
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set cmax : ℝ := ∑ g ∈ D.factorial.divisors, max (cdiv g) 0
-  have hcmax0 : 0 ≤ cmax := Finset.sum_nonneg fun _ _ ↦ le_max_right _ _
-  refine ⟨cmax + K₀ / Real.log 2, fun ε hε hε1 N _ hN2 h0 ↦ ?_⟩
-  have hN2' : (2 : ℝ) ≤ N := by exact_mod_cast hN2
-  have hlogN : Real.log 2 ≤ Real.log (N / ε) :=
-    Real.log_le_log two_pos (hN2'.trans (le_div_self (by positivity) hε hε1))
-  have hlogN0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlogN
-  by_cases hshort : N < 2 * D.factorial
-  · have hψ1 := norm_normalizedMPVState h0
-    refine ⟨normalizedMPVState A N, K₀, hψ1, ?_,
-      exists_isOneRoundConversion_of_isPreparedInDepth (hK₀ N hN2 hshort.le _ hψ1)
-        (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le hε hψ1⟩
-    have h1 : 0 ≤ cmax * Real.log (N / ε) := by positivity
-    have h2 : (K₀ : ℝ) ≤ K₀ / Real.log 2 * Real.log (N / ε) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hl2]
-      exact mul_le_mul_of_nonneg_left hlogN (Nat.cast_nonneg _)
-    rw [add_mul]; linarith only [h1, h2]
-  · push Not at hshort
-    let g := N.gcd D.factorial
-    have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (by omega)
-    have hgN : g ∣ N := Nat.gcd_dvd_left _ _
-    have hg_mem : g ∈ D.factorial.divisors :=
-      Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_right _ _, (Nat.factorial_pos D).ne'⟩
-    have hg_le : g ≤ D.factorial := Nat.gcd_le_right N (Nat.factorial_pos D)
-    let M := N / g
-    have hMg : M * g = N := Nat.div_mul_cancel hgN
-    have hM2 : 2 ≤ M := (Nat.le_div_iff_mul_le hg).mpr (by omega)
-    have : NeZero M := ⟨by omega⟩
-    have hgcd : (M * g).gcd D.factorial = g := by rw [hMg]
-    have h0' : mpvState A (M * g) ≠ 0 := by rwa [hMg]
-    obtain ⟨ψ, T, hψ1, hT, hprep, herr⟩ := hcdiv g hg ε hε hε1 M hM2 hgcd h0'
-    have hlogM : Real.log (M / ε) ≤ Real.log (N / ε) :=
-      Real.log_le_log (by positivity) (div_le_div_of_nonneg_right
-        (by exact_mod_cast Nat.div_le_self N g) hε.le)
-    have hlogM0 : 0 ≤ Real.log (M / ε) :=
-      hl2.le.trans (Real.log_le_log two_pos ((by exact_mod_cast hM2 : (2 : ℝ) ≤ M).trans
-        (le_div_self (by positivity) hε hε1)))
-    have hcg : cdiv g ≤ cmax := (le_max_left _ _).trans
-      (Finset.single_le_sum (fun x _ ↦ le_max_right (cdiv x) 0) hg_mem)
-    have hT' : (T : ℝ) ≤ (cmax + K₀ / Real.log 2) * Real.log (N / ε) := by
-      have hK0 : 0 ≤ K₀ / Real.log 2 * Real.log (N / ε) := by positivity
-      calc (T : ℝ) ≤ cdiv g * Real.log (M / ε) := hT
-        _ ≤ cmax * Real.log (M / ε) := mul_le_mul_of_nonneg_right hcg hlogM0
-        _ ≤ cmax * Real.log (N / ε) := mul_le_mul_of_nonneg_left hlogM hcmax0
-        _ ≤ (cmax + K₀ / Real.log 2) * Real.log (N / ε) := by rw [add_mul]; linarith only [hK0]
-    exact transport_oneRound_eq hMg ⟨ψ, T, hψ1, hT', hprep, herr⟩
+        (isPreparedInDepth_zero_of_le_one (by omega) _)
+        (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
+  obtain ⟨c, hc⟩ := exists_preparation_of_divisors A (f := fun x ↦ x)
+    (Prep := fun N T ψ ↦ ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,
+      IsOneRoundConversion (Geometry.ring N) T₁ T₂ (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s))
+    (Real.log_pos one_lt_two) (monotone_id.monotoneOn _)
+    (fun g _ ↦ exists_isOneRoundConversion_divisor_le_log hd2 A g)
+    (exists_isOneRoundConversion_of_norm_eq_one (by omega))
+  exact ⟨c, fun ε hε hε1 N _ ↦ hc ε hε hε1 N⟩
 
 /-- **All translation-invariant MPS prepared in depth `O(log(log(N/ε) + 1))` on original sites.**
 For every tensor `A : MPSTensor d D`, with no normality, canonical-form, injectivity, or period
@@ -727,81 +492,15 @@ theorem exists_isMeasurementConversion_le_log_log_arbitrary {d D : ℕ} (A : MPS
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
   · refine ⟨0, fun ε hε _ N _ _ h0 ↦ ⟨_, 0, norm_normalizedMPVState h0, by simp,
       (isPreparedInDepth_zero_of_le_one (by omega) _).exists_isMeasurementConversion
-        (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
-  have hdiv : ∀ g : ℕ, ∃ c : ℝ, 0 < g → ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (M : ℕ) [NeZero M], 2 ≤ M →
-      (M * g).gcd D.factorial = g → mpvState A (M * g) ≠ 0 →
-      ∃ (ψ : MPVSpace (Fin d) (M * g)) (T : ℕ), ‖ψ‖ = 1 ∧
-        (T : ℝ) ≤ c * Real.log (Real.log (M / ε) + 1) ∧
-        (∃ v : Fin (M * g) → Fin d → ℂ,
-          IsMeasurementConversion (Geometry.ring (M * g)) T (fun σ ↦ ∏ i, v i (σ i))
-            (fun s ↦ ψ s)) ∧
-        1 - ‖⟪ψ, normalizedMPVState A (M * g)⟫_ℂ‖ ≤ ε := fun g ↦ by
-    by_cases hg : 0 < g
-    · have : NeZero g := ⟨hg.ne'⟩
-      obtain ⟨c, hc⟩ := exists_isMeasurementConversion_divisor_le_log_log hd2 A g
-      exact ⟨c, fun _ ↦ hc⟩
-    · exact ⟨0, fun h ↦ absurd h hg⟩
-  choose cdiv hcdiv using hdiv
-  obtain ⟨K₀, hK₀⟩ := exists_isPreparedInDepth_of_norm_eq_one (by omega : 0 < d) (2 * D.factorial)
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
-  set cmax : ℝ := ∑ g ∈ D.factorial.divisors, max (cdiv g) 0
-  have hcmax0 : 0 ≤ cmax := Finset.sum_nonneg fun _ _ ↦ le_max_right _ _
-  refine ⟨cmax + K₀ / Real.log (1 + Real.log 2), fun ε hε hε1 N _ hN2 h0 ↦ ?_⟩
-  have hN2' : (2 : ℝ) ≤ N := by exact_mod_cast hN2
-  have hlogN : Real.log 2 ≤ Real.log (N / ε) :=
-    Real.log_le_log two_pos (hN2'.trans (le_div_self (by positivity) hε hε1))
-  have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (N / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith only [hlogN])
-  have hLX0 : 0 ≤ Real.log (Real.log (N / ε) + 1) := hμ.le.trans hLX
-  by_cases hshort : N < 2 * D.factorial
-  · have hψ1 := norm_normalizedMPVState h0
-    refine ⟨normalizedMPVState A N, K₀, hψ1, ?_,
-      (hK₀ N hN2 hshort.le _ hψ1).exists_isMeasurementConversion
-        (normalizedMPVState_ne_zero_fun h0),
-      one_sub_norm_inner_self_le hε hψ1⟩
-    have h1 : 0 ≤ cmax * Real.log (Real.log (N / ε) + 1) := by positivity
-    have h2 : (K₀ : ℝ) ≤ K₀ / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
-      rw [div_mul_eq_mul_div, le_div_iff₀ hμ]
-      exact mul_le_mul_of_nonneg_left hLX (Nat.cast_nonneg _)
-    rw [add_mul]; linarith only [h1, h2]
-  · push Not at hshort
-    let g := N.gcd D.factorial
-    have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (by omega)
-    have hgN : g ∣ N := Nat.gcd_dvd_left _ _
-    have hg_mem : g ∈ D.factorial.divisors :=
-      Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_right _ _, (Nat.factorial_pos D).ne'⟩
-    have hg_le : g ≤ D.factorial := Nat.gcd_le_right N (Nat.factorial_pos D)
-    let M := N / g
-    have hMg : M * g = N := Nat.div_mul_cancel hgN
-    have hM2 : 2 ≤ M := (Nat.le_div_iff_mul_le hg).mpr (by omega)
-    have : NeZero M := ⟨by omega⟩
-    have hgcd : (M * g).gcd D.factorial = g := by rw [hMg]
-    have h0' : mpvState A (M * g) ≠ 0 := by rwa [hMg]
-    obtain ⟨ψ, T, hψ1, hT, hprep, herr⟩ := hcdiv g hg ε hε hε1 M hM2 hgcd h0'
-    have hlogM : Real.log 2 ≤ Real.log (M / ε) :=
-      Real.log_le_log two_pos ((by exact_mod_cast hM2 : (2 : ℝ) ≤ M).trans
-        (le_div_self (by positivity) hε hε1))
-    have hlogMN : Real.log (M / ε) ≤ Real.log (N / ε) :=
-      Real.log_le_log (by positivity) (div_le_div_of_nonneg_right
-        (by exact_mod_cast Nat.div_le_self N g) hε.le)
-    have hLM : Real.log (Real.log (M / ε) + 1) ≤ Real.log (Real.log (N / ε) + 1) :=
-      Real.log_le_log (by linarith only [hl2, hlogM]) (by linarith only [hlogMN])
-    have hLM0 : 0 ≤ Real.log (Real.log (M / ε) + 1) :=
-      hμ.le.trans (Real.log_le_log (by positivity) (by linarith only [hlogM]))
-    have hcg : cdiv g ≤ cmax := (le_max_left _ _).trans
-      (Finset.single_le_sum (fun x _ ↦ le_max_right (cdiv x) 0) hg_mem)
-    have hT' : (T : ℝ) ≤ (cmax + K₀ / Real.log (1 + Real.log 2)) *
-        Real.log (Real.log (N / ε) + 1) := by
-      have hK0 : 0 ≤ K₀ / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
-        positivity
-      calc (T : ℝ) ≤ cdiv g * Real.log (Real.log (M / ε) + 1) := hT
-        _ ≤ cmax * Real.log (Real.log (M / ε) + 1) := mul_le_mul_of_nonneg_right hcg hLM0
-        _ ≤ cmax * Real.log (Real.log (N / ε) + 1) := mul_le_mul_of_nonneg_left hLM hcmax0
-        _ ≤ (cmax + K₀ / Real.log (1 + Real.log 2)) * Real.log (Real.log (N / ε) + 1) := by
-          rw [add_mul]; linarith only [hK0]
-    exact transport_measurement_eq hMg ⟨ψ, T, hψ1, hT', hprep, herr⟩
+        (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
+      one_sub_norm_inner_self_le hε.le (norm_normalizedMPVState h0)⟩⟩
+  obtain ⟨c, hc⟩ := exists_preparation_of_divisors A
+    (Prep := fun N T ψ ↦ ∃ v : Fin N → Fin d → ℂ,
+      IsMeasurementConversion (Geometry.ring N) T (fun σ ↦ ∏ i, v i (σ i)) (fun s ↦ ψ s))
+    log_log_two_add_one_pos monotoneOn_log_add_one
+    (fun g _ ↦ exists_isMeasurementConversion_divisor_le_log_log hd2 A g)
+    (exists_isMeasurementConversion_of_norm_eq_one (by omega))
+  exact ⟨c, fun ε hε hε1 N _ ↦ hc ε hε hε1 N⟩
 
 end AllTranslationInvariant
 
