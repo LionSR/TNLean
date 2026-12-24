@@ -9,6 +9,7 @@ public import TNLean.MPS.Symmetry.GappedPath.DifferentiablePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.SmoothParentInteraction
 import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # A differentiable path between two injective tensors with the same factor system

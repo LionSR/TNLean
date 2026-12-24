@@ -10,6 +10,7 @@ public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
 import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Clustering between two windows from one trace

@@ -7,11 +7,14 @@ module
 
 public import QICLean.Analysis.Norm.KroneckerOperatorNorm
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Local indistinguishability of matrix product ground states on an open interval
