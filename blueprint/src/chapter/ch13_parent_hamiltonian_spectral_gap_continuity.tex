@@ -588,11 +588,7 @@ is recorded in
     \lean{MPSTensor.map_groundSpace_invariant_leftPolarBlocks,
         MPSTensor.map_groundSpace_invariant_isometricDeformationBlocks,
         MPSTensor.toMatrix'_parentInteraction_isometricDeformation_commute,
-        MPSTensor.isometricDeformationInteraction_commute,
-        MPSTensor.hamiltonian_parentRingInteraction_isometricDeformation_commute,
-        MPSTensor.hamiltonian_parentChainInteraction_isometricDeformation_commute,
-        MPSTensor.isometricDeformation_hamiltonian_translationInvariant_commute,
-        MPSTensor.isometricDeformation_hamiltonian_chainTranslates_commute}
+        MPSTensor.isometricDeformationInteraction_commute}
     \leanok
     Let $A=(A^j)_j$ be a finite block family, combined in direct sum with unit
     coefficients, and let $P=QW$ be its constructed joint left polar
@@ -606,8 +602,10 @@ is recorded in
         h_\gamma=(Q_\gamma^{-1})^{\otimes2}
         h_2(W)(Q_\gamma^{-1})^{\otimes2}
     \end{align*}
-    commute with $U^{\otimes2}$. Their open and periodic Hamiltonians
-    commute with $U^{\otimes N}$ for every $N\geq2$.
+    commute with $U^{\otimes2}$; hence, by
+    Lemmas~\ref{thm:parent_interaction_sum_on_site_symmetry}
+    and~\ref{thm:spt_interaction_hamiltonian_symmetry}, their open and
+    periodic sums commute with $U^{\otimes N}$ for every $N\geq2$.
     More generally, assumed invariance of $G_L(A)$ implies invariance
     of $G_L(W)$ and $G_L(P_\gamma)$ for any fixed $L$.
     This is the conditional parent-symmetry implication of
@@ -626,107 +624,6 @@ is recorded in
     $Q_\gamma$ commutes with $U$, so invariance passes from $W$ to
     $P_\gamma$. The invariant local spaces give commuting canonical
     projections, and inverse conjugation preserves this commutation.
-    The open and periodic conclusions follow by extending and summing
-    the local interactions.
-\end{proof}
-
-\begin{lemma}[Derived polar covariance for one injective unital canonical block]
-    \label{thm:injective_isometric_deformation_derived_covariance}
-    \lean{MPSTensor.exists_unitary_virtual_of_isOnSiteSymmetric,
-        MPSTensor.exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetric,
-        MPSTensor.commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric,
-        MPSTensor.exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetric}
-    \leanok
-    Let $A$ be a one-site injective tensor of positive bond dimension
-    $D$, in the unital canonical orientation $\E_A(I)=I$. Let
-    $g\mapsto U_g$ be a unitary
-    representation of a monoid $G$, and suppose that the matrix product
-    vectors of $A$ are unchanged by $U_g^{\otimes N}$ for every $g$ and
-    every chain length $N$. For each $g$, there is a virtual unitary
-    $V_g$ such that
-    $\sum_l(U_g)_{il}A_l=V_gA_iV_g^\dagger$ for every $i$.
-
-    For the single-block physical map $P_{i,(a,b)}=A_i(a,b)$, the induced
-    unitary $X_g=V_g^T\otimes V_g^\dagger$ satisfies $U_gP=PX_g$.
-    Consequently, $U_g$ commutes with the extended positive polar factor
-    $Q=(PP^\dagger)^{1/2}+I-E$, and the same $X_g$ satisfies
-    $U_gP_\gamma=P_\gamma X_g$ at every $\gamma\in[0,1]$.
-    No faithful adjoint fixed point or virtual covariance is assumed
-    as an additional hypothesis.
-
-    With the displayed coordinates for $P$, unital normalization means
-    $\sum_iA_iA_i^\dagger=I$. The condition
-    $\operatorname{tr}_{\mathrm{left}}(P^\dagger P)=I$ printed in
-    \cite[line~653]{Schuch2011Phases} instead means
-    $\sum_iA_i^\dagger A_i=I$; these are the two dual canonical
-    orientations. This result treats the already-blocked, single-block
-    unital orientation of the argument in
-    \cite[lines~645--676]{Schuch2011Phases}, for exact invariance of
-    the matrix product vectors. Several blocks are treated in
-    Lemma~\ref{thm:block_isometric_deformation_covariance}.
-\end{lemma}
-
-\begin{proof}
-    \uses{lem:gauge_equiv_twisted,thm:virtual_gauge_fixes_boundary_state,thm:parent_polar_unitary_covariance,thm:isometric_deformation_unitary_covariance}
-    \leanok
-    Injectivity implies irreducibility. The adjoint transfer map is a
-    trace-preserving irreducible quantum channel, and therefore has a
-    faithful invariant density matrix. The fundamental theorem gives
-    an invertible gauge for each symmetric twist. In the stated
-    normalization this gauge is a nonzero scalar multiple of a virtual
-    unitary, by Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}; the
-    scalar cancels in conjugation. Taking the induced action on matrix
-    entries gives $X_g$, which is unitary as a tensor product of
-    unitaries. The polar covariance and affine covariance theorems give
-    the remaining conclusions, including the identity extension off
-    the physical support.
-\end{proof}
-
-\begin{lemma}[Derived parent symmetry for one injective canonical block]
-    \label{thm:injective_isometric_deformation_parent_symmetry}
-    \lean{MPSTensor.map_groundSpace_singletonBlocks_invariant_of_isOnSiteSymmetric,
-        MPSTensor.toMatrix'_parentInteraction_isometricDeformation_commute_of_isOnSiteSymmetric,
-        MPSTensor.isometricDeformationInteraction_commute_of_isOnSiteSymmetric,
-        MPSTensor.hamiltonian_parentRingInteraction_isometricDeformation_commute_of_isOnSiteSymmetric,
-        MPSTensor.hamiltonian_parentChainInteraction_isometricDeformation_commute_of_isOnSiteSymmetric,
-        MPSTensor.isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSiteSymmetric,
-        MPSTensor.isometricDeformation_hamiltonian_chainTranslates_commute_of_isOnSiteSymmetric}
-    \leanok
-    Let $A$ be a one-site injective tensor of positive bond dimension,
-    in the unital canonical orientation $\E_A(I)=I$. Let
-    $g\mapsto U_g$ be a unitary
-    representation of a monoid, and suppose that $U_g^{\otimes N}$
-    fixes the matrix product vector of $A$ for every $g$ and $N$.
-    Then $U_g^{\otimes L}G_L(A)=G_L(A)$ for every $L$.
-    Along the constructed single-block polar deformation
-    $P_\gamma=Q_\gamma W$, both the canonical two-site parent projection
-    and the positive interaction
-    \begin{align*}
-        h_\gamma=(Q_\gamma^{-1})^{\otimes2}
-        h_2(W)(Q_\gamma^{-1})^{\otimes2}
-    \end{align*}
-    commute with $U_g^{\otimes2}$. Their open and periodic sums
-    commute with $U_g^{\otimes N}$ for every $N\geq2$.
-    The initial local-space invariance follows already from injectivity
-    and exact state symmetry, without the normalization assumption.
-    This proves the parent-symmetry conclusion of
-    \cite[lines~645--676]{Schuch2011Phases} for the stated single-block
-    unital case, dual to the printed partial-trace normalization as
-    explained in Lemma~\ref{thm:injective_isometric_deformation_derived_covariance}.
-    Several blocks are treated in
-    Lemma~\ref{thm:block_isometric_deformation_parent_symmetry}.
-\end{lemma}
-
-\begin{proof}
-    \uses{lem:gauge_equiv_twisted,thm:injective_isometric_deformation_derived_covariance,thm:isometric_deformation_supplied_parent_symmetry}
-    \leanok
-    The fundamental theorem gives gauge equivalence between $A$ and
-    its physical twist by each $U_g$. Gauge equivalence preserves every
-    local MPS space, so these spaces are invariant under the physical
-    action. The normalized single-block covariance theorem gives
-    $[U_g,Q]=0$. The assumed-invariance parent-symmetry theorem now
-    applies, proving the local and global conclusions throughout the
-    deformation.
 \end{proof}
 
 \begin{lemma}[Algebra automorphism from equal word traces]

@@ -9,9 +9,9 @@ public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedInteractionKernel
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import QICLean.Kraus.PrimitiveFixedPoint
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Transfer.Primitivity.Definitions
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean
@@ -62,45 +62,27 @@ theorem hamiltonian_chainTranslates_gap_of_blocked_gap
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hKN : K ≤ N) (hcover : R + L ≤ K * L + 1)
     {γ : ℝ}
-    (hGap : ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) z →
-        z = 0 ∨ (γ : ℂ) ≤ z) :
-    ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) z →
-        z = 0 ∨ ((γ / (K * L + 1 - R : ℕ) : ℝ) : ℂ) ≤ z := by
+    (hGap : HasGapAboveKernel
+      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) γ) :
+    HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) (γ / (K * L + 1 - R : ℕ)) := by
   obtain ⟨hLower, hUpper⟩ :=
-    hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
-  have hLower' : Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) ≤
-      Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-        (Kraus.blockConfigEquiv α N L)
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) := by
-    rw [LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hLower
-  have hUpper' : Matrix.toEuclideanLin (Matrix.reindex (Kraus.blockConfigEquiv α N L)
-      (Kraus.blockConfigEquiv α N L)
-      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) ≤
-      ((K * L + 1 - R : ℕ) : ℂ) •
-        Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian) := by
-    rw [← map_smul, LinearMap.le_def, ← map_sub, Matrix.isPositive_toEuclideanLin_iff]
-    exact Matrix.le_iff.mp hUpper
+    toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_comparison h hh hKN hcover
   have hQ := Matrix.isPositive_toEuclideanLin_iff.mpr
     (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L))
   have hP := LinearMap.nonneg_iff_isPositive.mp
-    ((LinearMap.nonneg_iff_isPositive.mpr hQ).trans hLower')
+    ((LinearMap.nonneg_iff_isPositive.mpr hQ).trans hLower)
   have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
     have hL := NeZero.pos L
     exact_mod_cast (show 0 < K * L + 1 - R by omega)
-  have hGap' : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      (Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
-        ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian))) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ := fun μ hμ ↦
+  have hGap' : HasGapAboveKernel
+    (Matrix.reindex (Kraus.blockConfigEquiv α N L) (Kraus.blockConfigEquiv α N L)
+      ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian)) γ := fun μ hμ ↦
     hGap μ ((Matrix.hasEigenvalue_toEuclideanLin_reindex_iff (Kraus.blockConfigEquiv α N L)
       ((chainTranslates K N (blockedInteractionMatrix h L K)).hamiltonian) μ).mp hμ)
   have hTransfer := hP.forall_hasEigenvalue_of_smul_le_of_le_smul hQ
     zero_lt_one hM hM
-    (by simpa only [Complex.ofReal_one, one_smul, Complex.ofReal_natCast] using hUpper')
-    (smul_le_smul_of_nonneg_left hLower'
+    (by simpa only [Complex.ofReal_one, one_smul, Complex.ofReal_natCast] using hUpper)
+    (smul_le_smul_of_nonneg_left hLower
       (show (0 : ℂ) ≤ ((K * L + 1 - R : ℕ) : ℝ) by exact_mod_cast hM.le)) hGap'
   simpa only [one_mul] using hTransfer
 
@@ -125,9 +107,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R n h).hamiltonian) =
         ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ N,
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) z →
-          z = 0 ∨ (γ : ℂ) ≤ z := by
+      HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) γ := by
   have hker' :=
     eventually_ker_hamiltonian_chainTranslates_blockedInteractionMatrix_eq_map_groundSpace
       A h hh (K := K) hcover hker
@@ -140,9 +120,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
     have hL := NeZero.pos L
     exact_mod_cast (show 0 < K * L + 1 - R by omega)
   refine Nat.exists_pos_forall_of_eventually
-    (P := fun N δ ↦ ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) z →
-        z = 0 ∨ (δ : ℂ) ≤ z)
+    (P := fun N δ ↦ HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) δ)
     (fun N δ ε hle hgap ↦ ManyBody.forall_hasEigenvalue_mono hle hgap)
     (fun N ↦ ManyBody.exists_pos_forall_hasEigenvalue
       (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N * L)))

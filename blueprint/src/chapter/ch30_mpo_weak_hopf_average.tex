@@ -224,55 +224,120 @@ No other weak-Hopf axiom is used.
     $\Gamma_n$, $Q_nP_n=P_n$.
 \end{proof}
 
-\begin{lemma}[Weak-Hopf average of the canonical parent]
-    \label{thm:glm_wha_parent_average}
+\begin{theorem}[Weak-Hopf average of the support projection]
+    \label{thm:glm_wha_support_average_general}
     \lean{MPOTensor.WeakHopfRepresentation.weakHopfAverage_one,
         MPOTensor.WeakHopfRepresentation.weakHopfAverage_sub,
-        MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection,
+        MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_eq_rep_one_mul,
+        MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_eq_self_iff,
         MPOTensor.WeakHopfRepresentation.isSymmetricProjection_weakHopfAverage_starProjection,
-        MPOTensor.WeakHopfRepresentation.weakHopfAverage_toEuclideanLin_toMatrix'_parentInteraction,
-        MPOTensor.WeakHopfRepresentation.one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_parentInteraction,
         MPOTensor.WeakHopfRepresentation.one_sub_weakHopfAverage_starProjection_ne_zero,
         MPOTensor.WeakHopfRepresentation.commute_one_sub_weakHopfAverage_mpoWithBoundary}
     \leanok
-    \uses{def:glm_wha_average,thm:glm_wha_integral_normalization,thm:glm_wha_unit_support,thm:glm_boundary_parent_local,thm:glm_boundary_parent_nonzero,def:glm_boundary_closedness,def:l_blk_injective,def:parent_interaction}
-    Let $T$ come from a weak-Hopf representation, and let $A$ be a state
-    tensor of bond dimension $D_A$ that is $L$-block injective for some $L$
-    and length-independently compatible with $T$. For every $n>0$, with
-    $P_n$ the projection onto $\mathcal S_A^n$ and $h_n=I-P_n$,
+    \uses{def:glm_wha_average,def:glm_boundary_closedness,def:parent_interaction}
+    Let $T$ come from a weak-Hopf representation, and let $A$ be any state
+    tensor of bond dimension $D_A$ that is length-independently compatible
+    with $T$. For every $n>0$, with $P_n$ the projection onto $\mathcal S_A^n$
+    and $Q_n=\rho_n(1)$,
     \begin{align}
-        E_n(I)     & =Q_n, \notag                                \\
+        E_n(I)=Q_n,\qquad E_n(P_n)=Q_nP_n=P_nQ_n.
+        \label{eq:glm_wha_average_general}
+    \end{align}
+    So $E_n(P_n)$ is a Hermitian projection with
+    $\operatorname{tr}E_n(P_n)=\operatorname{tr}(Q_nP_n)$. The symmetrized
+    parent $I-E_n(P_n)$ commutes with every $O^n_{T,X}$ and is nonzero when
+    $d^n>D_A^2$. Moreover $E_n(P_n)=P_n$ if and only if
+    $Q_n\psi^n_{A,X}=\psi^n_{A,X}$ for every $X$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_wha_integral_normalization,thm:glm_boundary_parent_local,thm:glm_boundary_parent_nonzero,thm:glm_wha_represented_coproduct_mul}
+    Choose a finite expansion $\Delta(\Omega)=\sum_{j\in J}a_j\otimes b_j$.
+    Lemma~\ref{thm:glm_wha_integral_normalization} gives adjoint closure,
+    so Lemma~\ref{thm:glm_boundary_parent_local} makes $P_n$ commute with
+    every $\rho_n(x)$. With (\ref{eq:glm_wha_boundary_normalization}),
+    \begin{align*}
+        E_n(P_n)=\sum_{j\in J}\rho_n(a_j)\rho_n(T_\Omega(b_j))P_n=Q_nP_n.
+    \end{align*}
+    A product of commuting Hermitian projections is a Hermitian projection.
+    Every $O^n_{T,X}$ is some $\rho_n(x)$, which commutes with $P_n$ and with
+    $Q_n$. If $Q_nP_n=I$ then $P_n=Q_nP_nP_n=I$, against
+    Lemma~\ref{thm:glm_boundary_parent_nonzero}. The last assertion holds
+    because $\mathcal S_A^n$ consists of the vectors $\psi^n_{A,X}$.
+\end{proof}
+
+\begin{lemma}[Weak-Hopf average of the canonical parent, one block]
+    \label{thm:glm_wha_parent_average}
+    \lean{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection,
+        MPOTensor.WeakHopfRepresentation.weakHopfAverage_toEuclideanLin_toMatrix'_parentInteraction,
+        MPOTensor.WeakHopfRepresentation.one_sub_weakHopfAverage_starProjection_eq_toEuclideanLin_toMatrix'_parentInteraction}
+    \leanok
+    \uses{thm:glm_wha_support_average_general,def:l_blk_injective}
+    Suppose in addition that $A$ is $L$-block injective for some $L$. For
+    every $n>0$, with $h_n=I-P_n$,
+    \begin{align}
         E_n(P_n)   & =P_n, \label{eq:glm_wha_support_average}    \\
         E_n(h_n)   & =Q_n-P_n, \notag                            \\
         I-E_n(P_n) & =h_n. \label{eq:glm_wha_ambient_complement}
     \end{align}
-    In particular $E_n(P_n)$ is a Hermitian projection with
-    $\operatorname{tr}E_n(P_n)=\operatorname{tr}(Q_nP_n)$, the symmetrized
-    parent $I-E_n(P_n)$ commutes with every $O^n_{T,X}$, and it is nonzero
-    when $d^n>D_A^2$. This is the projection, trace and nonvanishing claim of
-    \cite[Appendix~B]{GarreRubio2023MPOSym} at every positive length; the
-    source's two-site term is the case $n=2$
-    \cite{gap:glm23_wha_parent_completion}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_wha_integral_normalization,thm:glm_wha_unit_support,thm:glm_boundary_parent_local,thm:glm_boundary_parent_nonzero}
-    Choose a finite expansion $\Delta(\Omega)=\sum_{j\in J}a_j\otimes b_j$.
-    Lemma~\ref{thm:glm_wha_integral_normalization} gives adjoint closure,
-    so Lemma~\ref{thm:glm_boundary_parent_local} makes $P_n$ commute with
-    every $\rho_n(T_\Omega(b_j))$. With
-    (\ref{eq:glm_wha_boundary_normalization}) and
-    Lemma~\ref{thm:glm_wha_unit_support},
-    \begin{align*}
-        E_n(P_n) & =\sum_{j\in J}\rho_n(a_j)\rho_n(T_\Omega(b_j))P_n
-        =Q_nP_n=P_n.
-    \end{align*}
-    The identity $E_n(I)=Q_n$ is
-    (\ref{eq:glm_wha_boundary_normalization}), and linearity gives
-    $E_n(h_n)=Q_n-P_n$ and (\ref{eq:glm_wha_ambient_complement}).
-    By (\ref{eq:glm_wha_ambient_complement}), $I-E_n(P_n)=h_n$, so
-    Lemma~\ref{thm:glm_boundary_parent_nonzero} gives the nonvanishing, and
-    Lemma~\ref{thm:glm_boundary_parent_local} the commutation.
+    \uses{thm:glm_wha_support_average_general,thm:glm_wha_unit_support}
+    Lemma~\ref{thm:glm_wha_unit_support} gives $Q_nP_n=P_n$, so
+    (\ref{eq:glm_wha_support_average}) is
+    (\ref{eq:glm_wha_average_general}). The other two identities follow by
+    linearity.
+\end{proof}
+
+\begin{theorem}[Weak-Hopf average for several injective blocks]
+    \label{thm:glm_wha_block_average}
+    \lean{MPOTensor.WeakHopfRepresentation.rep_one_mulVec_mpvWithBoundary_of_wordTupleSpanTop_one,
+        MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_of_wordTupleSpanTop_one,
+        MPOTensor.WeakHopfRepresentation.one_sub_weakHopfAverage_starProjection_of_wordTupleSpanTop_one}
+    \leanok
+    \uses{thm:glm_wha_support_average_general,def:blockwise_product_word_span}
+    Let $A=\bigoplus_xA_x$ be a state tensor whose letters span the algebra of
+    all block-diagonal matrices, and let $A$ be length-independently
+    compatible with a weak-Hopf representation. The operators may permute the
+    blocks or send a block to a sum of blocks. Then $E_n(P_n)=P_n$ and
+    $I-E_n(P_n)=I-P_n$ for every $n>0$, where $P_n$ projects onto the span of
+    all blocks. This is the claim of
+    \cite[Appendix~B]{GarreRubio2023MPOSym} under the convention on injective
+    blocks of its Section~2; the two-site term is the case $n=2$
+    \cite{gap:glm23_wha_parent_completion}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_wha_support_average_general}
+    By Theorem~\ref{thm:glm_wha_support_average_general} it is enough that
+    $Q_n$ fixes each $\psi^n_{A,X}$. Compatibility with the boundary of the
+    unit gives one $Z$ with $Q_n\psi^n_{A,X}=\psi^n_{A,Z}$ for all $n>0$. At
+    $n=1$ the unit is $Q_1=I$, so $\operatorname{tr}((Z-X)A^i)=0$ for every
+    $i$. Every word is a combination of letters, hence
+    $\operatorname{tr}((Z-X)A^{i_1}\cdots A^{i_n})=0$ and
+    $\psi^n_{A,Z}=\psi^n_{A,X}$.
+\end{proof}
+
+\begin{theorem}[Blocks injective after blocking]
+    \label{thm:glm_wha_blocked_average}
+    \lean{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_of_rep_one_mulVec_periodic}
+    \leanok
+    \uses{thm:glm_wha_support_average_general,def:blockwise_product_word_span}
+    Let $A=\bigoplus_xA_x$ be length-independently compatible with a weak-Hopf
+    representation, and suppose the words of some length $L$ span all
+    block-diagonal matrices. If $Q_m\psi^m_{A,I}=\psi^m_{A,I}$ for every
+    $m>0$, then $E_n(P_n)=P_n$ for every $n>0$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_wha_support_average_general,thm:glm_wha_unit_support}
+    Let $\mathcal F$ be the space of boundaries $Z$ with
+    $Q_m\psi^m_{A,Z}=\psi^m_{A,Z}$ for every $m>0$. As in the proof of
+    Lemma~\ref{thm:glm_wha_unit_support}, $\mathcal F$ is closed under right
+    multiplication by letters. It contains $I$, hence every word, hence every
+    block-diagonal matrix. The vector $\psi^n_{A,X}$ depends only on the
+    diagonal blocks of $X$.
 \end{proof}
 
 \begin{definition}[The weak Hopf algebra of a finite set]
@@ -322,6 +387,38 @@ No other weak-Hopf axiom is used.
     $a\otimes b\mapsto a_0b_1$ vanishes on $\Delta(1)$ and equals $1$ on
     $1\otimes1$. The last assertion is
     Lemma~\ref{thm:glm_wha_parent_average}.
+\end{proof}
+
+\begin{theorem}[The unit need not fix a block]
+    \label{thm:glm_wha_unit_obstruction}
+    \lean{MPOTensor.FiniteSetWeakHopf.twoPointRepresentation,
+        MPOTensor.FiniteSetWeakHopf.threeVectors,
+        MPOTensor.FiniteSetWeakHopf.threeBlocks,
+        MPOTensor.FiniteSetWeakHopf.wordTupleSpanTop_threeBlocks,
+        MPOTensor.FiniteSetWeakHopf.isBoundaryCompatible_threeBlocks,
+        MPOTensor.FiniteSetWeakHopf.weakHopfAverage_starProjection_threeBlocks_ne}
+    \leanok
+    \uses{def:glm_wha_finite_set,thm:glm_wha_support_average_general,def:blockwise_product_word_span}
+    Let $H=\mathbb C^2$ act on qubits by
+    $\rho_n(x)=x_0|0^n\rangle\langle0^n|+x_1|1^n\rangle\langle1^n|$, and let
+    $A$ be the direct sum of the three blocks $|0\rangle$, $|1\rangle$ and
+    $|0\rangle+|1\rangle$ of bond dimension one. The words of length two span
+    all diagonal matrices, and $A$ is length-independently compatible with
+    the representation, but $E_n(P_n)\neq P_n$ for every $n\geq2$. The
+    hypothesis on the periodic vector in
+    Theorem~\ref{thm:glm_wha_blocked_average} therefore cannot be dropped.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:glm_wha_support_average_general}
+    For $n\geq1$, $\rho_n(x)$ sends $|0^n\rangle$, $|1^n\rangle$ and
+    $(|0\rangle+|1\rangle)^{\otimes n}$ to $x_0|0^n\rangle$, $x_1|1^n\rangle$
+    and $x_0|0^n\rangle+x_1|1^n\rangle$, which gives compatibility. The words
+    $00$, $11$ and $01$ take the values $(1,0,1)$, $(0,1,1)$ and $(0,0,1)$ on
+    the three blocks. For $n\geq2$ the unit changes
+    $(|0\rangle+|1\rangle)^{\otimes n}$, so
+    Theorem~\ref{thm:glm_wha_support_average_general} gives
+    $E_n(P_n)\neq P_n$.
 \end{proof}
 
 \begin{definition}[The Bell-pair weak Hopf algebra]

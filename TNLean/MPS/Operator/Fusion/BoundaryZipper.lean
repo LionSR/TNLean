@@ -170,12 +170,6 @@ Source: GLM23 Appendix A; arXiv:1511.08090, lines 181--200 and 269--277. -/
   fusionSynthesis a b := biorthogonalSynthesis (W a b)
   fusionAnalysis a b := biorthogonalAnalysis (V a b)
   analysis_mul_synthesis a b := biorthogonalAnalysis_mul_synthesis (hVW a b)
-  pairLetter_mul_synthesis a b i k := by
-    rw [pairLetter_eq_biorthogonalSynthesis_mul (hVW a b), Matrix.mul_assoc,
-      biorthogonalAnalysis_mul_synthesis (hVW a b), Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [pairLetter_eq_biorthogonalSynthesis_mul (hVW a b), ← Matrix.mul_assoc,
-      ← Matrix.mul_assoc, biorthogonalAnalysis_mul_synthesis (hVW a b), Matrix.one_mul]
   pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k :=
     pairLetter_eq_biorthogonalSynthesis_mul (hVW a b) i k
   blockLeftInverse := K
