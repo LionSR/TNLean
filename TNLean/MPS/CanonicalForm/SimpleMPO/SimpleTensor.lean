@@ -184,6 +184,88 @@ def IsSimpleCanonicalForm [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : P
                       GL (Fin S.totalDim) ℂ) :
                     Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
 
+/-- If the physical-trace transfer matrix of `M` squares to a multiple `c` of itself, so
+does that of every weighted canonical block: conjugate through the canonical-form gauge and
+read off the diagonal block indexed by `(j, q)`. -/
+private theorem weighted_basis_physTraceTransfer_sq_of_sq_eq_smul
+    {M : MPTensor (α × α) (Fin D)}
+    (S : MPSTensor.SectorDecomposition (α × α)) (hTotal : S.totalDim = D)
+    (X : (s : Fin S.totalCopies) → GL (Fin (S.flatDim s)) ℂ)
+    (hEq : ∀ i : α × α,
+      M i =
+        cast (by rw [hTotal] :
+            Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ =
+              Matrix (Fin D) (Fin D) ℂ)
+          ((MPSTensor.globalGaugeOfBlocks X :
+                Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
+            S.toTensor i *
+            (((MPSTensor.globalGaugeOfBlocks X)⁻¹ :
+                GL (Fin S.totalDim) ℂ) :
+              Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)))
+    {c : ℂ}
+    (hsq : physTraceTransfer M * physTraceTransfer M = c • physTraceTransfer M)
+    (j : Fin S.basisCount) (q : Fin (S.copies j)) :
+    (S.weight j q • physTraceTransfer (S.basis j)) *
+        (S.weight j q • physTraceTransfer (S.basis j)) =
+      c • (S.weight j q • physTraceTransfer (S.basis j)) := by
+  classical
+  subst hTotal
+  have hX' : ∀ i : α × α, M i =
+      (MPSTensor.globalGaugeOfBlocks X :
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
+        S.toTensor i *
+        (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := fun i ↦ by
+    simpa using hEq i
+  have hT : physTraceTransfer M =
+      (MPSTensor.globalGaugeOfBlocks X :
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
+        physTraceTransfer S.toTensor *
+        (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := by
+    simp only [physTraceTransfer]
+    rw [Matrix.mul_sum, Matrix.sum_mul]
+    exact Finset.sum_congr rfl fun i _ ↦ hX' (i, i)
+  rw [hT] at hsq
+  have hRR :
+      physTraceTransfer S.toTensor * physTraceTransfer S.toTensor =
+        c • physTraceTransfer S.toTensor := by
+    have h2 := congrArg (fun Z ↦
+      (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) * Z *
+        (MPSTensor.globalGaugeOfBlocks X :
+          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)) hsq
+    simpa only [Matrix.mul_smul, Matrix.smul_mul, mul_assoc,
+      Units.inv_mul_cancel_left, Units.inv_mul, mul_one] using h2
+  rw [physTraceTransfer_toTensor] at hRR
+  have hfun :
+      (fun s ↦ (S.flatWeight s • physTraceTransfer (S.flatBasis s)) *
+          (S.flatWeight s • physTraceTransfer (S.flatBasis s))) =
+        c • fun s ↦
+          S.flatWeight s • physTraceTransfer (S.flatBasis s) := by
+    apply Matrix.blockDiagonal'_injective
+    apply (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv).injective
+    simpa only [Matrix.reindex_apply, Matrix.blockDiagonal'_mul,
+      Matrix.blockDiagonal'_smul, Matrix.submatrix_mul_equiv,
+      Matrix.submatrix_smul, Pi.smul_apply] using hRR
+  have h :
+      (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
+            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
+          physTraceTransfer
+            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) *
+        (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
+            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
+          physTraceTransfer
+            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) =
+      c •
+        (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
+            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
+          physTraceTransfer
+            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) :=
+    congrFun hfun (S.flatIndexEquiv ⟨j, q⟩)
+  rw [Equiv.symm_apply_apply] at h
+  simpa [Pi.smul_apply] using h
+
 /-- The zero-correlation-length equation restricts to every copy of every
 normal representative in the horizontal canonical form:
 \[
@@ -215,66 +297,8 @@ theorem exists_weighted_basis_physTraceTransfer_sq_of_isSourceZCL
       (S.weight j q • physTraceTransfer (S.basis j)) *
           (S.weight j q • physTraceTransfer (S.basis j)) =
         (lam : ℂ) • (S.weight j q • physTraceTransfer (S.basis j)) := by
-  classical
-  subst hTotal
   obtain ⟨-, lam, hlam, hsq⟩ := hZCL
-  have hX' : ∀ i : α × α, M i =
-      (MPSTensor.globalGaugeOfBlocks X :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-        S.toTensor i *
-        (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := fun i ↦ by
-    simpa using hEq i
-  have hT : physTraceTransfer M =
-      (MPSTensor.globalGaugeOfBlocks X :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-        physTraceTransfer S.toTensor *
-        (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := by
-    simp only [physTraceTransfer]
-    rw [Matrix.mul_sum, Matrix.sum_mul]
-    exact Finset.sum_congr rfl fun i _ ↦ hX' (i, i)
-  rw [hT] at hsq
-  have hRR :
-      physTraceTransfer S.toTensor * physTraceTransfer S.toTensor =
-        (lam : ℂ) • physTraceTransfer S.toTensor := by
-    have h2 := congrArg (fun Z ↦
-      (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) * Z *
-        (MPSTensor.globalGaugeOfBlocks X :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)) hsq
-    simpa only [Matrix.mul_smul, Matrix.smul_mul, mul_assoc,
-      Units.inv_mul_cancel_left, Units.inv_mul, mul_one] using h2
-  rw [physTraceTransfer_toTensor] at hRR
-  have hfun :
-      (fun s ↦ (S.flatWeight s • physTraceTransfer (S.flatBasis s)) *
-          (S.flatWeight s • physTraceTransfer (S.flatBasis s))) =
-        (lam : ℂ) • fun s ↦
-          S.flatWeight s • physTraceTransfer (S.flatBasis s) := by
-    apply Matrix.blockDiagonal'_injective
-    apply (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv).injective
-    simpa only [Matrix.reindex_apply, Matrix.blockDiagonal'_mul,
-      Matrix.blockDiagonal'_smul, Matrix.submatrix_mul_equiv,
-      Matrix.submatrix_smul, Pi.smul_apply] using hRR
-  refine ⟨lam, hlam, ?_⟩
-  intro j q
-  have h :
-      (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
-            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
-          physTraceTransfer
-            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) *
-        (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
-            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
-          physTraceTransfer
-            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) =
-      (lam : ℂ) •
-        (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
-            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
-          physTraceTransfer
-            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) :=
-    congrFun hfun (S.flatIndexEquiv ⟨j, q⟩)
-  rw [Equiv.symm_apply_apply] at h
-  simpa [Pi.smul_apply] using h
+  exact ⟨lam, hlam, weighted_basis_physTraceTransfer_sq_of_sq_eq_smul S hTotal X hEq hsq⟩
 
 /-- Literal zero correlation length restricts to every weighted canonical block:
 \[
@@ -310,60 +334,10 @@ theorem weighted_basis_physTraceTransfer_sq_of_literal_ZCL
       (S.weight j q • physTraceTransfer (S.basis j)) *
           (S.weight j q • physTraceTransfer (S.basis j)) =
         S.weight j q • physTraceTransfer (S.basis j) := by
-  classical
-  subst hTotal
-  have hX' : ∀ i : α × α, M i =
-      (MPSTensor.globalGaugeOfBlocks X :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-        S.toTensor i *
-        (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := fun i ↦ by
-    simpa using hEq i
-  have hT : physTraceTransfer M =
-      (MPSTensor.globalGaugeOfBlocks X :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) *
-        physTraceTransfer S.toTensor *
-        (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) := by
-    simp only [physTraceTransfer]
-    rw [Matrix.mul_sum, Matrix.sum_mul]
-    exact Finset.sum_congr rfl fun i _ ↦ hX' (i, i)
-  rw [hT] at hZCL_sq
-  have hRR :
-      physTraceTransfer S.toTensor * physTraceTransfer S.toTensor =
-        physTraceTransfer S.toTensor := by
-    have h2 := congrArg (fun Z ↦
-      (((MPSTensor.globalGaugeOfBlocks X)⁻¹ : GL (Fin S.totalDim) ℂ) :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ) * Z *
-        (MPSTensor.globalGaugeOfBlocks X :
-          Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ)) hZCL_sq
-    simpa only [mul_assoc, Units.inv_mul_cancel_left, Units.inv_mul, mul_one] using h2
-  rw [physTraceTransfer_toTensor] at hRR
-  have hfun :
-      (fun s ↦ (S.flatWeight s • physTraceTransfer (S.flatBasis s)) *
-          (S.flatWeight s • physTraceTransfer (S.flatBasis s))) =
-        fun s ↦ S.flatWeight s • physTraceTransfer (S.flatBasis s) := by
-    apply Matrix.blockDiagonal'_injective
-    apply (Matrix.reindex finSigmaFinEquiv finSigmaFinEquiv).injective
-    simpa only [Matrix.reindex_apply, Matrix.blockDiagonal'_mul,
-      Matrix.submatrix_mul_equiv] using hRR
   intro j q
-  have h :
-      (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
-            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
-          physTraceTransfer
-            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) *
-        (S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
-            (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
-          physTraceTransfer
-            (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1)) =
-      S.weight (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1
-          (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).2 •
-        physTraceTransfer
-          (S.basis (S.flatIndexEquiv.symm (S.flatIndexEquiv ⟨j, q⟩)).1) :=
-    congrFun hfun (S.flatIndexEquiv ⟨j, q⟩)
-  rw [Equiv.symm_apply_apply] at h
-  exact h
+  simpa only [one_smul] using
+    weighted_basis_physTraceTransfer_sq_of_sq_eq_smul S hTotal X hEq (c := 1)
+      (by rw [one_smul, hZCL_sq]) j q
 
 /-- **Literal zero correlation length makes the sector weights copy independent**
 (CPSV16, Lemma C.10, label `lemmus`, lines 1646--1661). Let

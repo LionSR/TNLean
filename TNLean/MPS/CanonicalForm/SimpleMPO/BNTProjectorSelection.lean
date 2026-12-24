@@ -111,6 +111,25 @@ theorem sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_probability_eq_ze
   simp only [dite_true, hk, Complex.ofReal_zero, zero_mul] at hkey
   exact (mul_eq_zero.mp hkey.symm).resolve_left hm
 
+/-- A matrix vanishes after left multiplication by a sector projection once all its blocks
+in that row do, since the sector projections resolve the identity. -/
+private theorem EtaStructure.sectorProjection_mul_eq_zero_of_forall
+    {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ} (hη : EtaStructure ρ)
+    (X : Matrix (Fin d) (Fin d) ℂ) (k : Fin hη.m)
+    (h : ∀ l, hη.sectorProjection k * X * hη.sectorProjection l = 0) :
+    hη.sectorProjection k * X = 0 := by
+  rw [← mul_one (hη.sectorProjection k * X), ← hη.sum_sectorProjection, Finset.mul_sum]
+  exact Finset.sum_eq_zero fun l _ ↦ h l
+
+/-- The column version of `EtaStructure.sectorProjection_mul_eq_zero_of_forall`. -/
+private theorem EtaStructure.mul_sectorProjection_eq_zero_of_forall
+    {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ} (hη : EtaStructure ρ)
+    (X : Matrix (Fin d) (Fin d) ℂ) (k : Fin hη.m)
+    (h : ∀ l, hη.sectorProjection l * X * hη.sectorProjection k = 0) :
+    X * hη.sectorProjection k = 0 := by
+  rw [← one_mul (X * hη.sectorProjection k), ← hη.sum_sectorProjection, Finset.sum_mul]
+  exact Finset.sum_eq_zero fun l _ ↦ by rw [← Matrix.mul_assoc]; exact h l
+
 /-- An inactive Hayashi projection annihilates every physical slice on the
 left. -/
 theorem sectorProjection_mul_physicalSlice_eq_zero_of_probability_eq_zero
@@ -123,24 +142,13 @@ theorem sectorProjection_mul_physicalSlice_eq_zero_of_probability_eq_zero
     (hR : ∀ s : Fin g, R s ≠ 0) (s : Fin g)
     (β α : Fin (dim s)) (k : Fin hη.m) (hk : hη.p k = 0) :
     hη.sectorProjection k * physicalSlice (K s) β α = 0 := by
-  calc
-    hη.sectorProjection k * physicalSlice (K s) β α =
-        hη.sectorProjection k * physicalSlice (K s) β α * 1 := by simp
-    _ = hη.sectorProjection k * physicalSlice (K s) β α *
-        (∑ l : Fin hη.m, hη.sectorProjection l) := by
-      rw [hη.sum_sectorProjection]
-    _ = ∑ l : Fin hη.m,
-        hη.sectorProjection k * physicalSlice (K s) β α *
-          hη.sectorProjection l := by rw [Finset.mul_sum]
-    _ = 0 := by
-      apply Finset.sum_eq_zero
-      intro l _
-      by_cases hkl : k = l
-      · subst l
-        exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_probability_eq_zero
-          hC hρ hη hR s β α k hk
-      · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
-          hC hρ hη hR s β α hkl
+  refine hη.sectorProjection_mul_eq_zero_of_forall _ _ fun l ↦ ?_
+  by_cases hkl : k = l
+  · subst l
+    exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_probability_eq_zero
+      hC hρ hη hR s β α k hk
+  · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
+      hC hρ hη hR s β α hkl
 
 /-- An active Hayashi projection assigned to another normal sector
 annihilates the physical slice on the left. -/
@@ -156,24 +164,13 @@ theorem sectorProjection_mul_physicalSlice_eq_zero_of_ne_label
     (hs : s ≠ bntSectorLabel hC hρ hη hR k)
     (β α : Fin (dim s)) :
     hη.sectorProjection k * physicalSlice (K s) β α = 0 := by
-  calc
-    hη.sectorProjection k * physicalSlice (K s) β α =
-        hη.sectorProjection k * physicalSlice (K s) β α * 1 := by simp
-    _ = hη.sectorProjection k * physicalSlice (K s) β α *
-        (∑ l : Fin hη.m, hη.sectorProjection l) := by
-      rw [hη.sum_sectorProjection]
-    _ = ∑ l : Fin hη.m,
-        hη.sectorProjection k * physicalSlice (K s) β α *
-          hη.sectorProjection l := by rw [Finset.mul_sum]
-    _ = 0 := by
-      apply Finset.sum_eq_zero
-      intro l _
-      by_cases hkl : (k : Fin hη.m) = l
-      · subst l
-        exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_ne_label
-          hC hρ hη hR k s hs β α
-      · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
-          hC hρ hη hR s β α hkl
+  refine hη.sectorProjection_mul_eq_zero_of_forall _ _ fun l ↦ ?_
+  by_cases hkl : (k : Fin hη.m) = l
+  · subst l
+    exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_ne_label
+      hC hρ hη hR k s hs β α
+  · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
+      hC hρ hη hR s β α hkl
 
 /-- An inactive Hayashi projection annihilates every physical slice on the
 right. -/
@@ -187,24 +184,13 @@ theorem physicalSlice_mul_sectorProjection_eq_zero_of_probability_eq_zero
     (hR : ∀ s : Fin g, R s ≠ 0) (s : Fin g)
     (β α : Fin (dim s)) (k : Fin hη.m) (hk : hη.p k = 0) :
     physicalSlice (K s) β α * hη.sectorProjection k = 0 := by
-  calc
-    physicalSlice (K s) β α * hη.sectorProjection k =
-        1 * physicalSlice (K s) β α * hη.sectorProjection k := by simp
-    _ = (∑ l : Fin hη.m, hη.sectorProjection l) *
-        physicalSlice (K s) β α * hη.sectorProjection k := by
-      rw [hη.sum_sectorProjection]
-    _ = ∑ l : Fin hη.m,
-        hη.sectorProjection l * physicalSlice (K s) β α *
-          hη.sectorProjection k := by rw [Finset.sum_mul, Finset.sum_mul]
-    _ = 0 := by
-      apply Finset.sum_eq_zero
-      intro l _
-      by_cases hlk : l = k
-      · subst l
-        exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_probability_eq_zero
-          hC hρ hη hR s β α k hk
-      · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
-          hC hρ hη hR s β α hlk
+  refine hη.mul_sectorProjection_eq_zero_of_forall _ _ fun l ↦ ?_
+  by_cases hlk : l = k
+  · subst l
+    exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_probability_eq_zero
+      hC hρ hη hR s β α k hk
+  · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
+      hC hρ hη hR s β α hlk
 
 /-- An active Hayashi projection assigned to another normal sector
 annihilates the physical slice on the right. -/
@@ -220,24 +206,13 @@ theorem physicalSlice_mul_sectorProjection_eq_zero_of_ne_label
     (hs : s ≠ bntSectorLabel hC hρ hη hR k)
     (β α : Fin (dim s)) :
     physicalSlice (K s) β α * hη.sectorProjection k = 0 := by
-  calc
-    physicalSlice (K s) β α * hη.sectorProjection k =
-        1 * physicalSlice (K s) β α * hη.sectorProjection k := by simp
-    _ = (∑ l : Fin hη.m, hη.sectorProjection l) *
-        physicalSlice (K s) β α * hη.sectorProjection k := by
-      rw [hη.sum_sectorProjection]
-    _ = ∑ l : Fin hη.m,
-        hη.sectorProjection l * physicalSlice (K s) β α *
-          hη.sectorProjection k := by rw [Finset.sum_mul, Finset.sum_mul]
-    _ = 0 := by
-      apply Finset.sum_eq_zero
-      intro l _
-      by_cases hlk : l = (k : Fin hη.m)
-      · subst l
-        exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_ne_label
-          hC hρ hη hR k s hs β α
-      · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
-          hC hρ hη hR s β α hlk
+  refine hη.mul_sectorProjection_eq_zero_of_forall _ _ fun l ↦ ?_
+  by_cases hlk : l = (k : Fin hη.m)
+  · subst l
+    exact sectorProjection_mul_physicalSlice_mul_self_eq_zero_of_ne_label
+      hC hρ hη hR k s hs β α
+  · exact sectorProjection_mul_physicalSlice_mul_sectorProjection_eq_zero_of_ne
+      hC hρ hη hR s β α hlk
 
 /-- The BNT projector labelled by `s` acts as the identity on the left of
 the physical slice of representative `s`. -/
