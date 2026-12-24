@@ -900,8 +900,8 @@ extraction.
         \label{eq:ch35_so_log_Bref}
     \end{align}
     an $r$-dimensional reference subspace $U_{\mathrm{ref}}$ of open MPS of bond at most
-    $r^2 B_{\mathrm{ref}}$, and for every long interval $J$ of length greater than $4\ell$
-    a calibrated target space $T_J$ of dimension $r$ mutually $\tau$-close to $G$ (and
+    $r^2 B_{\mathrm{ref}}$, and, for every leaf width $\omega$ with $1 \le \omega \le 4\ell$ and
+    every interval $J$ of more than $\omega$ sites, a calibrated target space $T_J$ of dimension $r$ mutually $\tau$-close to $G$ (and
     mutually $4\tau$-close to $U_{\mathrm{ref}}$) together with a physical family $F_J$ of
     $N_J \le D$ operators certifying that every $\delta$-viable subspace $S$ for $T_J$ with
     $\delta < 1$ grows in $p$ ordered rounds to dimension at most $D^p \dim S$ and viability
@@ -910,7 +910,8 @@ extraction.
         \xi_{\max} & = \frac{a}{256\, r^2 B_{\mathrm{ref}} \sqrt{L + 1}} > 0,
         \label{eq:ch35_so_xi_max}
     \end{align}
-    every $\xi \in (0, \xi_{\max}]$ satisfies:
+    every $\xi \in (0, \xi_{\max}]$ satisfies the following for the balanced tree with leaves
+    of at most $\omega$ sites, which for $\omega = 1$ is begun at single sites:
     \begin{enumerate}
         \item For every product Haar choice and every interval $[p, r') \subseteq [0, L)$, the
               balanced-tree space $S$ obeys $\dim S \le M \le D s^2$ and admits at most $M$
@@ -941,7 +942,10 @@ extraction.
     Lemma~\ref{lem:independent_physical_dg_word_family} with $\varepsilon = 200\tau$ constructs
     a hard-clipped target $T_J$ (mutually $\tau$-close to $G$) and a physical family $F_J$ of
     size $N_J \le D_{\mathrm{inner}}^2 = D$ whose tensor-decomposed filter contracts $T_J^\perp$
-    by $\Delta$. For any fixed $3/200$-viable children of dimension at most $M$, merging them
+    by $\Delta$. On an interval $J$ of at most $4\ell$ sites take $T_J = G$ and the matrix units,
+    of which there are $q^{2|J|} \le (m\ell^2)^{8\ell} \le D$: they carry every nonzero subspace
+    onto the whole space of $J$, so the two viability estimates hold with every
+    $\Delta \ge 0$. For any fixed $3/200$-viable children of dimension at most $M$, merging them
     via Lemma~\ref{thm:actual_adjacent_interval_merge} gives $3/100$-viability for $G$, hence
     $(3/100 + \tau) \le 1/4$-closeness to $T_J$ since $\tau \le 1/10000$. The merged
     projection has rank at most $M^2 \le D^2 s^4 \le D^{12} s^6$,
@@ -952,8 +956,8 @@ extraction.
     estimate bounds the fixed-child parent failure probability by $\beta$.
 
     Unconditional node profiles follow from
-    Lemma~\ref{lem:alvv_sample_once_tree_measurable_profile} since $q^{4\ell} \le D \le M$,
-    Borel measurability of $\mathcal{G}$ follows from the same lemma, and
+    Lemma~\ref{lem:alvv_sample_once_tree_measurable_profile} since
+    $q^{\omega} \le q^{4\ell} \le D \le M$, Borel measurability of $\mathcal{G}$ follows from the same lemma, and
     Lemma~\ref{lem:independent_interval_parent_probability} sums the fixed-child bound $\beta$
     over the at most $L - 1$ internal merges of the balanced tree to give the first inequality
     of~(\ref{eq:ch35_so_tree_failure}); taking complements via
@@ -966,7 +970,8 @@ extraction.
     \leanok
     \uses{def:alvv_sample_once_tree_objects}
     In Theorem~\ref{thm:alvv_sample_once_ds2_tree_failure}, if $L \ge 2$ and
-    $\beta = 1 / L^2$, then for every $\xi \in (0, \xi_{\max}]$ the unconditional
+    $\beta = 1 / L^2$, then for every leaf width $1 \le \omega \le 4\ell$ and every
+    $\xi \in (0, \xi_{\max}]$ the unconditional
     $M = D^k s \le D s^2$ node profile holds and the Borel joint viability event
     $\mathcal{G}$ satisfies
     \begin{align}
@@ -997,8 +1002,9 @@ extraction.
     $B_{\mathrm{tree}} \ge 1$ obeying~(\ref{eq:ch35_so_log_Bref}) with $K_{\mathrm{tree}}$
     and $b_{\mathrm{ref}}$, together with $D_{\mathrm{ref}} = r^2 B_{\mathrm{tree}}$,
     $\xi_{\max} = a / (256\, D_{\mathrm{ref}} \sqrt{L + 1}) > 0$,
-    $D_{\mathrm{tree}} = D_{\mathrm{ref}} \lceil 1/a \rceil$, and long-interval physical
-    families $(N_J, F_J)$ with $N_J \le D$, all constructed before every requested accuracy
+    $D_{\mathrm{tree}} = D_{\mathrm{ref}} \lceil 1/a \rceil$, and, for every leaf width
+    $1 \le \omega \le 4\ell$, families $(N_J, F_J)$ with $N_J \le D$ on the intervals of more than
+    $\omega$ sites, all constructed before every requested accuracy
     $\eta > 0$ and all Haar choices. Put $A = \|H\| - \mu$, $c = \gamma / A$, and
     $K_{\mathrm{raw}} = I - \|H\|^{-1} H$. For every $\eta > 0$, define
     \begin{align}
@@ -1303,9 +1309,10 @@ refinement.
     \leanok
     \uses{def:alvv_sample_once_tree_objects}
     Under the universal constants, polynomial pair $(C, k_{\mathrm{poly}})$
-    obeying~(\ref{eq:ch35_so_univ_deg_prefactor}), physical hypotheses, and tree families
-    $(N_J, F_J)$ ($N_J \le D$) of Theorem~\ref{thm:alvv_sample_once_unified_output} for any
-    $\beta \in (0, 1)$, retaining $B_{\mathrm{tree}}, D_{\mathrm{ref}}, D_{\mathrm{tree}},
+    obeying~(\ref{eq:ch35_so_univ_deg_prefactor}) and physical hypotheses of
+    Theorem~\ref{thm:alvv_sample_once_unified_output} for any $\beta \in (0, 1)$, with the tree
+    families $(N_J, F_J)$ ($N_J \le D$) of Theorem~\ref{thm:alvv_sample_once_ds2_tree_ritz} for any
+    leaf width $1 \le \omega \le 4\ell$, retaining $B_{\mathrm{tree}}, D_{\mathrm{ref}}, D_{\mathrm{tree}},
         \xi_{\max}$ from Theorem~\ref{thm:alvv_sample_once_ds2_tree_ritz}, fix any target
     closeness $\delta \in (0, 1/2]$ and set
     \begin{align}

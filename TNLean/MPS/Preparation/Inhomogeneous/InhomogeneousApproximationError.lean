@@ -501,6 +501,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_min_of_rate (d D : ℕ) (hd : 
             ‖ψ‖ = 1 ∧ T ≤ C * min N q ∧ IsPreparedInDepth (Geometry.ring N) T (fun s => ψ s) ∧
               1 - ‖⟪ψ, (‖state A‖ : ℂ)⁻¹ • state A⟫_ℂ‖ ≤ ε := by
   classical
+  have hclog : Nat.clog d D ≤ D := by
+    rcases hd.nat_succ_le.eq_or_lt with rfl | hd2
+    · simp
+    · exact Nat.clog_le_of_le_pow (Nat.lt_pow_self hd2).le
   obtain ⟨Cb, hCb⟩ := exists_isPreparedInDepth_of_isPairApproximable d D
   obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D hd
   refine ⟨max (2 * Cb) Ce, fun N _ A hA K r k L a b ε hK hr ha hb hε hε1 => ?_⟩
@@ -524,7 +528,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_min_of_rate (d D : ℕ) (hd : 
     let : NeZero M := ⟨hM.ne'⟩
     obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum A (2 * q)
       (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
-      (fun j => (by omega : 3 * D ≤ q).trans (hℓq j)) hℓ2q happ
+      (fun j => (by omega : 2 * Nat.clog d D ≤ q).trans (hℓq j)) hℓ2q happ
     refine ⟨ψ, Cb * (2 * q), hψ, ?_, hprep, herr.trans ?_⟩
     · rw [min_eq_right hqN, ← Nat.mul_assoc, Nat.mul_comm Cb 2]
       exact Nat.mul_le_mul_right q (le_max_left _ _)

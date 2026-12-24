@@ -9,7 +9,7 @@ public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import QICLean.Algebra.Kronecker.PiKronecker
-import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Examples.IdentityPlusZString.MaximallyMixedMarginals
 
 /-!
 # CPSV16 Example 4.12: the printed tensor generating $I^{\otimes N}+\sigma_z^{\otimes N}$
@@ -32,7 +32,7 @@ displayed operator formula at every positive length, entrywise
 (`rho_eq_diagonal`) and as a sum of two finite Kronecker powers
 (`rho_eq_piKronecker`); positivity (`M_isMPDO`) and the trace $2^N$
 (`trace_rho`); the loss of the $\sigma_z^{\otimes N}$ part when the last
-$N-L\ge 1$ sites of the normalized state are traced out, keeping $L\ge 1$ sites
+$N-L\ge 1$ sites of the normalized state are traced out
 (`reducedBlockState_M_eq_scaled_one`); and saturation of the area
 law (`M_isSAL`). The failure of the commuting form is
 `MPOTensor.CPSVExample412Literal.M_not_isGSNNCH` in
@@ -178,58 +178,6 @@ theorem trace_rho (N : ℕ) (hN : 0 < N) :
     sum_configurationSign_eq_zero hN, add_zero]
   simp
 
-private lemma normalizedMPO_M_eq (N : ℕ) (hN : 0 < N) :
-    normalizedMPO M N = ((2 : ℂ)⁻¹ ^ N) • mpo M N := by
-  rw [normalizedMPO, trace_rho N hN, inv_pow]
-
-private lemma reducedBlockState_M_apply {N L : ℕ} (hL : L ≤ N) (hN : 0 < N)
-    (u v : Fin L → Fin 2) :
-    reducedBlockState M N L hL u v =
-      if u = v then ((2 : ℂ)⁻¹ ^ N) *
-        ((2 : ℂ) ^ (N - L) + configurationSign u *
-          (∑ w : Fin (N - L) → Fin 2, configurationSign w))
-      else 0 := by
-  set K := N - L with hK
-  have hNK : N = L + K := by omega
-  have hcard : Fintype.card (Fin K → Fin 2) = 2 ^ K := by simp
-  rw [MPOTensor.reducedBlockState_eq_sum M hL u v, normalizedMPO_M_eq N hN,
-    rho_eq_diagonal N]
-  by_cases huv : u = v
-  · subst v
-    simp only [Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply_eq]
-    rw [ite_true]
-    simp_rw [mul_add]
-    rw [Finset.sum_add_distrib]
-    congr 1
-    · rw [Finset.sum_const, Finset.card_univ, hcard]
-      simp [nsmul_eq_mul]
-      ring
-    · calc
-        ∑ w : Fin K → Fin 2,
-            (2 : ℂ)⁻¹ ^ N * configurationSign (Fin.append u w ∘ Fin.cast hNK) =
-            ∑ w : Fin K → Fin 2,
-              (2 : ℂ)⁻¹ ^ N * (configurationSign u * configurationSign w) := by
-              refine Finset.sum_congr rfl (fun w _ => ?_)
-              rw [configurationSign_append_cast hNK u w]
-        _ = (2 : ℂ)⁻¹ ^ N *
-            (configurationSign u * ∑ w : Fin K → Fin 2, configurationSign w) := by
-              simp [Finset.mul_sum]
-  · have hterm : ∀ w : Fin K → Fin 2,
-        (Matrix.diagonal fun σ : Fin N → Fin 2 => 1 + configurationSign σ)
-          (Fin.append u w ∘ Fin.cast hNK) (Fin.append v w ∘ Fin.cast hNK) = 0 := by
-      intro w
-      apply Matrix.diagonal_apply_ne
-      intro heq
-      apply huv
-      funext i
-      have hi := congrFun heq (Fin.cast hNK.symm (Fin.castAdd K i))
-      simpa [Fin.append_left] using hi
-    simp only [Matrix.smul_apply, smul_eq_mul]
-    rw [ite_eq_right huv]
-    apply Finset.sum_eq_zero
-    intro w _
-    rw [hterm w, mul_zero]
-
 /-- Tracing any nonempty complement removes the entire
 $\sigma_z^{\otimes N}$ contribution.  The normalized reduced state on $L<N$
 sites is the maximally mixed state $2^{-L}I^{\otimes L}$.
@@ -238,40 +186,23 @@ In particular, taking $N=L+1$ is the one-site trace loss stated in the source.
 
 Source: CPSV16, arXiv:1606.00608, Example 4.12, line 937. -/
 theorem reducedBlockState_M_eq_scaled_one {N L : ℕ}
-    (hLpos : 1 ≤ L) (hLN : L < N) (hL : L ≤ N := Nat.le_of_lt hLN) :
+    (hLN : L < N) (hL : L ≤ N := Nat.le_of_lt hLN) :
     reducedBlockState M N L hL =
       ((2 : ℂ)⁻¹ ^ L) •
-        (1 : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) := by
-  ext u v
-  rw [reducedBlockState_M_apply hL (by omega) u v]
-  by_cases huv : u = v
-  · subst v
-    rw [ite_eq_left rfl, sum_configurationSign_eq_zero (Nat.sub_pos_of_lt hLN)]
-    simp only [mul_zero, add_zero, Matrix.smul_apply, smul_eq_mul,
-      Matrix.one_apply_eq]
-    simp only [mul_one, inv_pow]
-    field_simp
-    rw [← pow_add]
-    congr 1
-    omega
-  · rw [ite_eq_right huv, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply_ne huv, mul_zero]
+        (1 : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :=
+  reducedBlockState_eq_smul_one_of_mpo_eq_diagonal M hLN one_ne_zero (b := 1)
+    (by simpa using rho_eq_diagonal N)
 
 /-- The source's one-site-loss statement in its literal normalization:
 a one-site partial trace of $\rho^{(L+1)}(M)$ is proportional to the identity.
 The reduced-state construction normalizes first, giving exactly $2^{-L}I$.
 
 Source: CPSV16, arXiv:1606.00608, Example 4.12, line 937. -/
-theorem one_site_trace_loses_sigmaZ (L : ℕ) (hL : 1 ≤ L) :
+theorem one_site_trace_loses_sigmaZ (L : ℕ) :
     reducedBlockState M (L + 1) L (by omega) =
       ((2 : ℂ)⁻¹ ^ L) •
         (1 : Matrix (Fin L → Fin 2) (Fin L → Fin 2) ℂ) :=
-  reducedBlockState_M_eq_scaled_one hL (by omega)
-
-private lemma blockEntropy_M_eq {N L : ℕ} (hLpos : 1 ≤ L) (hLN : L < N)
-    (hL : L ≤ N) (hM : (mpo M N).PosSemidef) :
-    blockEntropy M N L hL hM = L * Real.log 2 :=
-  blockEntropy_eq_of_reducedBlockState_eq_smul_one M hL hM
-    (reducedBlockState_M_eq_scaled_one hLpos hLN)
+  reducedBlockState_M_eq_scaled_one (by omega)
 
 /-- The literal tensor satisfies saturation of the area law: every nonempty proper
 reduced block is maximally mixed, so $S_L=L\log 2$ and the mutual information
@@ -279,33 +210,9 @@ is independent of $L$.
 
 Source claim: CPSV16, arXiv:1606.00608, Example 4.12, line 937; the entropy
 calculation is the direct derivation from the printed formula at lines 933--936. -/
-theorem M_isSAL : IsSAL M := by
-  refine ⟨M_isMPDO, ?_, ?_⟩
-  · intro N hN
-    rw [trace_rho N hN]
-    exact pow_ne_zero N (by norm_num)
-  · intro N L hLpos hLhalf
-    have hM : (mpo M N).PosSemidef := M_isMPDO N (by omega)
-    simp only [mutualInfoChain_eq]
-    have hLval : blockEntropy M N L
-        (Nat.le_of_lt (hLhalf.trans_le (Nat.div_le_self N 2))) hM =
-        (L : ℝ) * Real.log 2 := by
-      apply blockEntropy_M_eq hLpos (by omega) _ hM
-    have hNLval : blockEntropy M N (N - L) (Nat.sub_le N L) hM =
-        ((N - L : ℕ) : ℝ) * Real.log 2 := by
-      apply blockEntropy_M_eq (by omega) (by omega) _ hM
-    have hL1val : blockEntropy M N (L + 1)
-        (hLhalf.trans_le (Nat.div_le_self N 2)) hM =
-        ((L + 1 : ℕ) : ℝ) * Real.log 2 := by
-      apply blockEntropy_M_eq (by omega) (by omega) _ hM
-    have hNL1val : blockEntropy M N (N - (L + 1))
-        (Nat.sub_le N (L + 1)) hM =
-        ((N - (L + 1) : ℕ) : ℝ) * Real.log 2 := by
-      apply blockEntropy_M_eq (by omega) (by omega) _ hM
-    rw [hLval, hNLval, hL1val, hNL1val]
-    rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]
-    push_cast
-    ring
+theorem M_isSAL : IsSAL M :=
+  isSAL_of_mpo_eq_diagonal M_isMPDO (a := 1) (b := 1) (fun _ => one_ne_zero)
+    fun N => by simpa using rho_eq_diagonal N
 
 /-- The physical-trace transfer of the literal printed tensor is
 $I+\sigma_z=\operatorname{diag}(2,0)$.

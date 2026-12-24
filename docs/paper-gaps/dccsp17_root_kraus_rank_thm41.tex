@@ -684,8 +684,20 @@ and $(1,2,3,2,1)$, a minimization over roots of the prescribed rank found a root
 of rank at most $\operatorname{rank}C_{\mathcal E}$ in each of 186 samples, with
 residual below $10^{-9}$. A second search varied the target so as to increase
 the least residual over roots of rank at most $\dim S^2$. In $52$ runs on
-$(1,2,2,1,1)$, $(2,3,2,1,1)$ and $(1,2,3,2,1)$ the squared relative residual never exceeded $10^{-10}$. These patterns are
-special, and the searches prove nothing about other targets.
+$(1,2,2,1,1)$, $(2,3,2,1,1)$ and $(1,2,3,2,1)$ the squared relative residual never exceeded $10^{-10}$.
+
+\medskip
+The excess $\dim S-\dim S^2$ can be arbitrarily large. For the space $S$ of all
+block shifts on sectors $(1,b,c,b,1,1)$,
+\begin{align*}
+    \dim S-\dim S^2=(2b+2bc+2)-(b^2+2b+2c+1)=(b-1)(2c-b-1),
+\end{align*}
+which is $8$ for $(b,c)=(5,4)$ and unbounded for $b=c$. The second search
+gave a squared relative residual below $10^{-10}$ in each of $190$ runs on
+$(1,2,2,2,1,1)$, with excess $1$, and $32$ runs on $(1,3,3,3,1,1)$, with excess
+$4$. For the first of these a balanced family existed, to numerical accuracy
+$10^{-5}$, at each of $456$ sampled $\mathcal F$. All these patterns
+are special, and the searches prove nothing about other targets.
 
 \section{Conclusion}
 

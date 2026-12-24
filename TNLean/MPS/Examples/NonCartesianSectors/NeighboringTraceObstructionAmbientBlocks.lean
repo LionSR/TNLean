@@ -19,6 +19,7 @@ import TNLean.MPS.MPDO.Purification.PureRFPSAL
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # Ambient blocks for the rank-one neighboring-trace obstruction
@@ -264,15 +265,6 @@ private theorem scalarUnitTensor_transferMap_eq_id :
   fin_cases b
   simp [MPSTensor.scalarUnitTensor]
 
-private theorem terminalSource_transferMap_eq_id :
-    Kraus.mapLM terminalSource = LinearMap.id := by
-  apply LinearMap.ext
-  intro X
-  ext a b
-  fin_cases a
-  fin_cases b
-  simp [Fintype.sum_prod_type, terminalSource_apply]
-
 /-- The terminal bond-one block, supported exactly on ambient coordinate four. -/
 def terminalBlock : MPOTensor 5 1 :=
   changePhysicalBasis terminalPhysicalInclusion terminalSource
@@ -291,8 +283,8 @@ theorem terminalBlock_isLeftCanonical : MPTensor.IsLeftCanonical terminalBlock :
 theorem terminalBlock_isNormalTensor : MPTensor.IsNormalTensor terminalBlock :=
   (isNormalTensor_changePhysicalBasis_iff
     terminalPhysicalInclusion terminalPhysicalInclusion_isometry terminalSource).2
-      (MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id terminalSource
-        terminalSource_transferMap_eq_id)
+      (MPSTensor.isNormalTensor_of_dim_one terminalSource
+        (by simp [Fintype.sum_prod_type, terminalSource_apply]))
 
 private theorem terminalSource_isMPDO : IsMPDO terminalSource := by
   intro N _hN

@@ -316,7 +316,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
-    {width : ℕ} (hwidth_eq : 4 * softLDTreeEll q w etaLD = width) (hwidth : 1 ≤ width)
+    {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
     (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
@@ -345,7 +345,7 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     rw [max_self] at h1
     exact IsOpenMPS.mono h1 (le_max_left _ _)
   obtain ⟨hfamN, hfamB, _⟩ := ho.generateMPOFamily p r hpr' hrL hq Φ h0 w etaLD D Bop
-    hw heta (by omega) h1 hD hB
+    hw heta h1 hD hB
   obtain ⟨hQloop, _, hlast⟩ := forallQueries_isBondBounded_dgMacroLoopProgram_of_valid ho
     hpr' hrL hD1 hxi _ hfamN hfamB W₀ hdimW₀ hBW₀
     (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl
@@ -365,7 +365,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
-    {width : ℕ} (hwidth_eq : 4 * softLDTreeEll q w etaLD = width) (hwidth : 1 ≤ width)
+    {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
     (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
@@ -376,7 +376,7 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     ForallQueries o ALVVQuery.IsBondBounded
       (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
-    (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth_eq
+    (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
       hwidth hD hD1 hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl)
 
 private theorem cost_dgMacroLoopProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι)
