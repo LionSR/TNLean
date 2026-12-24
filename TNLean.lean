@@ -3315,6 +3315,7 @@ import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitGibbs
 import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitInjective
 import TNLean.PEPS.ParentHamiltonian.Filtered.CircuitPreparation
 import TNLean.PEPS.ParentHamiltonian.Filtered.GroundSpace
+import TNLean.PEPS.ParentHamiltonian.Filtered.HighTemperature
 import TNLean.PEPS.ParentHamiltonian.Filtered.InjectiveConstraints
 import TNLean.PEPS.ParentHamiltonian.Filtered.Interpolation
 import TNLean.PEPS.ParentHamiltonian.Filtered.Local
