@@ -1801,6 +1801,7 @@ public import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeGaplessCounterexample
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor
+public import TNLean.MPS.Preparation.Circuit.AccuracyScale
 public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 public import TNLean.MPS.Preparation.Circuit.GHZSeedRegisters
@@ -1853,6 +1854,7 @@ public import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 public import TNLean.MPS.Preparation.Measurement.MPSQCccClassification
 public import TNLean.MPS.Preparation.Measurement.OverlappingLogLogPreparation
 public import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
+public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 public import TNLean.MPS.Preparation.Normal.AllLengthPolynomialAccuracy
 public import TNLean.MPS.Preparation.Normal.BlockApproximationError
 public import TNLean.MPS.Preparation.Normal.CompatibleSeedCircuitEquivalence

@@ -76,8 +76,7 @@ theorem repS3MultiBlockCoupledPentagon_of_le_one {s : ℕ} {M : Fin 3 → Fin s 
         repS3FSymbols_eq_int_div_two]
     · rw [dite_eq_right hv]
       exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦
-        Finset.sum_eq_zero fun χ' _ ↦ (hv ⟨Nat.pos_of_ne_zero (Fin.pos n).ne',
-          Nat.pos_of_ne_zero (Fin.pos η).ne', Nat.pos_of_ne_zero (Fin.pos χ').ne'⟩).elim
+        Finset.sum_eq_zero fun χ' _ ↦ (hv ⟨n.pos, η.pos, χ'.pos⟩).elim
   have hRHS : (∑ l : Fin (M f x z),
         L b c x z ⟨w, ⟨0, hj⟩, ⟨0, hk⟩⟩ ⟨f, l, ⟨0, hμ⟩⟩ *
           L a f x y ⟨z, ⟨0, hi⟩, l⟩ ⟨e, ⟨0, hl'⟩, ⟨0, hν⟩⟩) =
@@ -89,7 +88,7 @@ theorem repS3MultiBlockCoupledPentagon_of_le_one {s : ℕ} {M : Fin 3 → Fin s 
     · rw [dite_eq_left hf,
         Fintype.sum_eq_single ⟨0, hf⟩ (fun l hl ↦ (hl (hsubM l _)).elim)]
     · rw [dite_eq_right hf]
-      exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim
+      exact Finset.sum_eq_zero fun l _ ↦ (hf l.pos).elim
   rw [← hLHS, ← hRHS]; exact h
 
 /-- Nonvanishing of the unique entry in any `1 × 1` block of an invertible `Rep(S₃)` `L`-symbol
@@ -104,20 +103,16 @@ theorem repS3Entry_ne_zero_of_unique {s : ℕ} {M : Fin 3 → Fin s → Fin s �
   obtain ⟨K, hLK, _⟩ := hInv a b x y
   have hsubP : Subsingleton (SequentialActionMultiplicity M a b x y) := ⟨fun p₁ p₂ ↦ by
     rcases p₁ with ⟨z₁, i₁, j₁⟩; rcases p₂ with ⟨z₂, i₂, j₂⟩
-    have hz1 := huniqZ z₁ (Nat.pos_of_ne_zero (Fin.pos i₁).ne')
-      (Nat.pos_of_ne_zero (Fin.pos j₁).ne')
-    have hz2 := huniqZ z₂ (Nat.pos_of_ne_zero (Fin.pos i₂).ne')
-      (Nat.pos_of_ne_zero (Fin.pos j₂).ne')
+    have hz1 := huniqZ z₁ i₁.pos j₁.pos
+    have hz2 := huniqZ z₂ i₂.pos j₂.pos
     subst z₁; subst z₂
     have hi' : i₁ = i₂ := Fin.ext (by have := hM1 a z y; omega)
     have hj' : j₁ = j₂ := Fin.ext (by have := hM1 b x z; omega)
     subst hi'; subst hj'; rfl⟩
   have hsubQ : Subsingleton (FusionActionMultiplicity repS3Fusion M a b x y) := ⟨fun q₁ q₂ ↦ by
     rcases q₁ with ⟨c₁, k₁, μ₁⟩; rcases q₂ with ⟨c₂, k₂, μ₂⟩
-    have hc1 := huniqC c₁ (Nat.pos_of_ne_zero (Fin.pos k₁).ne')
-      (Nat.pos_of_ne_zero (Fin.pos μ₁).ne')
-    have hc2 := huniqC c₂ (Nat.pos_of_ne_zero (Fin.pos k₂).ne')
-      (Nat.pos_of_ne_zero (Fin.pos μ₂).ne')
+    have hc1 := huniqC c₁ k₁.pos μ₁.pos
+    have hc2 := huniqC c₂ k₂.pos μ₂.pos
     subst c₁; subst c₂
     have hk' : k₁ = k₂ := Fin.ext (by have := hM1 c x y; omega)
     have hμ' : μ₁ = μ₂ := Fin.ext (by have := repS3Fusion_le_one a b c; omega)
@@ -137,20 +132,20 @@ theorem repS3UnitNormalized_regauge_scalar {s : ℕ} {M : Fin 3 → Fin s → Fi
       regaugeMultiBlockLSymbols (scalarMultiBlockGauge hM1 g hg) L a 0 x y p q = 1) := by
   refine ⟨fun b x y ⟨z, i, j⟩ ⟨c, k, μ⟩ ↦ ?_, fun a x y ⟨z, i, j⟩ ⟨c, k, μ⟩ ↦ ?_⟩
   · have hz : z = y := by
-      have hi : 0 < M 0 z y := Nat.pos_of_ne_zero (Fin.pos i).ne'
+      have hi : 0 < M 0 z y := i.pos
       rw [hMe] at hi; by_contra hne; simp [hne] at hi
     have hc : c = b := by
-      have hμ : 0 < repS3Fusion 0 b c := Nat.pos_of_ne_zero (Fin.pos μ).ne'
+      have hμ : 0 < repS3Fusion 0 b c := μ.pos
       rw [(isFusionRing_repS3Fusion.isFusionUnit b c).1] at hμ; by_contra hne; simp [hne] at hμ
     subst z; subst c
     refine (regaugeMultiBlockLSymbols_scalarMultiBlockGauge (Nf := fun u v w ↦ repS3Fusion u v w)
       hM1 g hg L 0 b x y ⟨y, i, j⟩ ⟨b, k, μ⟩).trans ?_
     dsimp only; rw [hUL, hg0 y, one_mul, mul_inv_cancel₀ (hg b x y), one_mul]
   · have hz : z = x := by
-      have hj : 0 < M 0 x z := Nat.pos_of_ne_zero (Fin.pos j).ne'
+      have hj : 0 < M 0 x z := j.pos
       rw [hMe] at hj; by_contra hne; simp [Ne.symm hne] at hj
     have hc : c = a := by
-      have hμ : 0 < repS3Fusion a 0 c := Nat.pos_of_ne_zero (Fin.pos μ).ne'
+      have hμ : 0 < repS3Fusion a 0 c := μ.pos
       rw [(isFusionRing_repS3Fusion.isFusionUnit a c).2] at hμ; by_contra hne; simp [hne] at hμ
     subst z; subst c
     refine (regaugeMultiBlockLSymbols_scalarMultiBlockGauge (Nf := fun u v w ↦ repS3Fusion u v w)
@@ -405,8 +400,8 @@ private theorem z2E_param_ne_zero {L : MultiBlockLSymbols repS3Fusion repS3Z2}
       rcases fin2_eq z with rfl | rfl
       · exact hb
       · exact h.trans hb
-    have hi : 0 < repS3Z2 1 z 0 := Nat.pos_of_ne_zero (Fin.pos i).ne'
-    have hj : 0 < repS3Z2 1 0 z := Nat.pos_of_ne_zero (Fin.pos j).ne'
+    have hi : 0 < repS3Z2 1 z 0 := i.pos
+    have hj : 0 < repS3Z2 1 0 z := j.pos
     rw [z2E_eq L ⟨hi, hj, q.2.1.pos, q.2.2.pos⟩] at hz
     obtain rfl : i = ⟨0, hi⟩ := Fin.ext (by have := repS3Z2_le_one 1 z 0; omega)
     obtain rfl : j = ⟨0, hj⟩ := Fin.ext (by have := repS3Z2_le_one 1 0 z; omega)

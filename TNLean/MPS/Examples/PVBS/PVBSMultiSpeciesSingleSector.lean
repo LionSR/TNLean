@@ -195,11 +195,8 @@ theorem norm_sq_starProjection_tailGroundSpace_single_eq {q : Fin n → ℂ} {η
     pvbsPartitionFn_pos hq0 ((by simpa using B.card_le_univ : B.card ≤ n).trans (by omega))
   have hmn : ‖pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B)‖ ^ 2 =
       pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q (l + 1) B := by
-    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-      (pvbsMultiAppendVec (ψOpen q η K (S \ B)) (ψOpen q η (l + 1) B))
-    rw [inner_pvbsMultiAppendVec, inner_pvbsMultiOpenGroundState_self q hη,
-      inner_pvbsMultiOpenGroundState_self q hη] at h
-    exact Complex.ofReal_injective (by push_cast; exact h.symm)
+    rw [norm_pvbsMultiAppendVec, mul_pow, norm_sq_pvbsMultiOpenGroundState q hη,
+      norm_sq_pvbsMultiOpenGroundState q hη]
   rw [norm_smul, mul_pow, hmn, norm_div, norm_mul, Complex.norm_real,
     Real.norm_of_nonneg hZ1.le, div_pow, mul_pow, norm_pvbsSplitCoeff hη]
   dsimp only [μ, Iall]; field_simp [hZ1.ne']
