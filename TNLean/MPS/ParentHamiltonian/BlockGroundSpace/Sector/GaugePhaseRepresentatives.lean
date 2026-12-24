@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 
 /-!
 # Inequivalent representatives with the same open-boundary spaces

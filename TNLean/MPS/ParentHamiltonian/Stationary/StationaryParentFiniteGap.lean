@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression

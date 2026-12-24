@@ -7,11 +7,11 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Canonical interactions for periodic families

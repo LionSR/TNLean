@@ -10,7 +10,6 @@ public import TNLean.MPS.ParentHamiltonian.Deformation.PositivePhysicalDeformati
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan

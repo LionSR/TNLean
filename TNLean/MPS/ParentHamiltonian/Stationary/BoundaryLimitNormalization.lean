@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+public import TNLean.QCA.State.BlockingStateTransport
 import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
@@ -16,6 +16,7 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Boundary-limit normalization of general GVBS presentations

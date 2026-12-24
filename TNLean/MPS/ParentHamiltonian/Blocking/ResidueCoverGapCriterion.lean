@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
@@ -16,6 +15,7 @@ import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransp
 import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Extending an aligned open gap to all residues

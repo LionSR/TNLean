@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.Algebra.OrthogonalSectors
 public import QICLean.Kraus.Blocking
 public import QICLean.Kraus.BlockedConfiguration
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import QICLean.Kraus.PrimitiveFixedPoint
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
 import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 
 /-!
 # The boundary map of a tensor with primitive sectors

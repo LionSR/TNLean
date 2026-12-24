@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan

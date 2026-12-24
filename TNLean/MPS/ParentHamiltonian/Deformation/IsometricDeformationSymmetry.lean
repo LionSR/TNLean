@@ -6,16 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
-import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import TNLean.Tactic.MatrixReciprocalSmul
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
-import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 import TNLean.Tactic.Attr
+import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Parent-Hamiltonian symmetry along the constructed polar deformation

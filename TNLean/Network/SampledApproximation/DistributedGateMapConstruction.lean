@@ -8,8 +8,8 @@ module
 public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
 public import QICLean.Circuit.Party.Compression.GateExpansion.MessageGateLists
 public import QICLean.Circuit.Party.Effect.Resources
+public import Aesop
 import QICLean.Analysis.Real.ExplicitThresholds
-import TNLean.Network.SampledApproximation.ActualNetworkResourceCoupling
 
 /-!
 # Compression of the actual density of a distributed construction

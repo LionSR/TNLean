@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
 import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace

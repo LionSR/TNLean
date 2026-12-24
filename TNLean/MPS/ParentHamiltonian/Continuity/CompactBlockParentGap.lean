@@ -10,7 +10,6 @@ public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace

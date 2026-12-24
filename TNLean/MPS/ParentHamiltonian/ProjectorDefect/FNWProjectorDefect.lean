@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.OverlappingWindows
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 import TNLean.MPS.Transfer.Primitivity.Definitions
-import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.OverlappingWindows
+import Mathlib.Combinatorics.SimpleGraph.Init
 
 /-!
 # The FNW 1992 projector estimate

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
@@ -13,6 +12,7 @@ import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 
 /-!
 # Periodic-family commutator gaps and interaction criterion

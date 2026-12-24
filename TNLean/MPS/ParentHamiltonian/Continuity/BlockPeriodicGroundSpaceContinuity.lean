@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
 import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
@@ -15,6 +14,7 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Continuity of periodic ground spaces for several normal blocks

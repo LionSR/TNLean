@@ -7,13 +7,13 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # The periodic ground line of an injective tensor

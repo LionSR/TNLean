@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-import TNLean.MPS.Tensor.Words.Basic
 import QICLean.Kraus.Blocking
 import QICLean.Kraus.NormalCommutant
 

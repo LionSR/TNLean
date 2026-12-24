@@ -12,7 +12,6 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.Transfer.Spectrum.GaugePhase
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!

@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
 import TNLean.Algebra.OrthogonalSectors
@@ -16,6 +14,7 @@ import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 import QICLean.Kraus.IrreducibleAction
 import QICLean.Algebra.Word.OrderedProduct
+import Mathlib.Combinatorics.SimpleGraph.Basic
 
 /-!
 # Quantitative cyclic word-span threshold and open-chain intersection for periodic blocks

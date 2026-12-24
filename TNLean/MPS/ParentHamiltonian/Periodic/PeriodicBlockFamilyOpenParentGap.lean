@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
@@ -24,6 +21,8 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!

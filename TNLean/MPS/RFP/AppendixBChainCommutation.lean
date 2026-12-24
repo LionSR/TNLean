@@ -20,7 +20,6 @@ import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!

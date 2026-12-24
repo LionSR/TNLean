@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointOpenGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
@@ -22,6 +21,7 @@ import QICLean.Analysis.Topology.MatrixRankClosed
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
 import QICLean.Spectral.Gap.PositiveComparisonGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Closed-interval uniform periodic gap for arbitrary-alphabet joint mixed paths

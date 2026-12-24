@@ -7,9 +7,9 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Joint intersections from support-space independence

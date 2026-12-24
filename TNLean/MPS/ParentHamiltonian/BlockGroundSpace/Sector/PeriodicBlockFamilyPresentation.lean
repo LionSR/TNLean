@@ -9,10 +9,11 @@ public import QICLean.Kraus.PrimitiveFixedPoint
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import Mathlib.Combinatorics.SimpleGraph.Init
 
 /-!
 # Primitive presentations of finite periodic block families

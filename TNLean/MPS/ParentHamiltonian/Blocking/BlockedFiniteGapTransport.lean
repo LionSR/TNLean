@@ -12,7 +12,6 @@ public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Transfer.Primitivity.Definitions
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Eigenvalue.MatrixReindexEuclidean

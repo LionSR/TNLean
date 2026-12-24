@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
 public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
 import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound

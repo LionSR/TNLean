@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
 public import Mathlib.Logic.Equiv.Prod
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The parent Hamiltonian of an open chain

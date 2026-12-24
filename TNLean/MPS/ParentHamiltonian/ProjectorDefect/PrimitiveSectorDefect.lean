@@ -5,10 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.OverlappingWindows
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-public import QICLean.Analysis.Projection.ProjectionProductDefect
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.PrimitiveFixedPoint
+
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.OverlappingWindows
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import QICLean.Analysis.Projection.ProjectionProductDefect
+import TNLean.Algebra.OrthogonalSectors
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Decay of the projection defect for primitive sectors

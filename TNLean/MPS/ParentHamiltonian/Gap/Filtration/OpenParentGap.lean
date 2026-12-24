@@ -8,7 +8,6 @@ module
 public import QICLean.Kraus.PrimitiveFixedPoint
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
-public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
 import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
 import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate

@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-public import QICLean.Analysis.Projection.TwoProjectionCompression
+import QICLean.Analysis.Projection.TwoProjectionCompression
 
 /-!
 # The projection defect of two overlapping intervals

@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
-import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Hilbert-space spectator boundary maps

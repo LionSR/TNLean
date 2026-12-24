@@ -7,7 +7,6 @@ module
 
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
-import TNLean.MPS.Operator.Defs
 
 /-!
 # Complete zipper fusion and the printed F-move

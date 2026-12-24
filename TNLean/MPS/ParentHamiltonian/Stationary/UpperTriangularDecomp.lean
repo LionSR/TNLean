@@ -9,10 +9,10 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import TNLean.Algebra.OrthogonalSectors
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Order
+import TNLean.Algebra.OrthogonalSectors
 
 /-!
 # Block-upper-triangular irreducible decomposition and commuting-projection bounds

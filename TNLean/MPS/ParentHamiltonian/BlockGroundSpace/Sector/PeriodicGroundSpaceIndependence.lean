@@ -7,15 +7,18 @@ module
 
 public import QICLean.Kraus.PrimitiveFixedPoint
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 import QICLean.Analysis.Projection.OverlapMatrix
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import Mathlib.Combinatorics.SimpleGraph.Init
 
 /-!
 # Independence of periodic tensor boundary spaces

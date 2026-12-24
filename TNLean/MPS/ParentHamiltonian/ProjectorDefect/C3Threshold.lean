@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.PrimitiveFixedPoint
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
 import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
 
 /-!
