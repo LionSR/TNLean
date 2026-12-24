@@ -10,8 +10,8 @@ public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
 import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Arbitrary-boundary group-cocycle coset matrix product states and action tensors
@@ -231,18 +231,15 @@ theorem cosetMPSTensor_inv_apply (x : X) (k l : G) :
   simp [cosetMPSTensor_apply]
 
 /-- Every block `cosetMPSTensor e L x` is injective. -/
-theorem isInjective_cosetMPSTensor (x : X) : Kraus.IsInjective (cosetMPSTensor e L x) := by
-  refine Submodule.eq_top_of_forall_single_mem _ fun k l ↦ ?_
-  let u := twoCochainEquiv.symm L ((e.symm k)⁻¹ • x) (e.symm l) ((e.symm l)⁻¹ * e.symm k)
-  rw [show Matrix.single k l (1 : ℂ) =
-      (u : ℂ) • cosetMPSTensor e L x (finProdFinEquiv (k, l)) by
-    ext a b
-    simp only [Matrix.smul_apply, cosetMPSTensor_apply, Matrix.single_apply, smul_eq_mul,
-      EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
-    by_cases h : k = a ∧ l = b
-    · rcases h with ⟨rfl, rfl⟩; simp [u]
-    · simp [h]]
-  exact Submodule.smul_mem _ (u : ℂ) (Submodule.subset_span ⟨finProdFinEquiv (k, l), rfl⟩)
+theorem isInjective_cosetMPSTensor (x : X) : Kraus.IsInjective (cosetMPSTensor e L x) :=
+  MPSTensor.isInjective_of_letter_eq_smul_single fun k l ↦
+    ⟨finProdFinEquiv (k, l),
+      ((twoCochainEquiv.symm L ((e.symm k)⁻¹ • x) (e.symm l) ((e.symm l)⁻¹ * e.symm k))⁻¹ : ℂˣ),
+      Units.ne_zero _, by
+        ext a b
+        by_cases h : k = a ∧ l = b
+        · rcases h with ⟨rfl, rfl⟩; simp [cosetMPSTensor_apply]
+        · simp [cosetMPSTensor_apply, h]⟩
 
 /-- Every block `cosetMPSTensor e L x` is normal. -/
 theorem isNormal_cosetMPSTensor (x : X) : Kraus.IsNormal (cosetMPSTensor e L x) :=

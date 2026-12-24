@@ -31,54 +31,22 @@ dimensions, the resulting site-independent tensor has bond dimension
     \label{eq:pgvwc07_site_independent_scope_site_independent_bond_dimension}
 \end{align}
 
-\section{Formal boundary}
+\section{Formal statement}
 
-The structure \leanid{OBCChainTensor} records a supplied varying-bond
-open-boundary representation. For a fixed positive length $N$, the theorem
-\leanid{OBCChainTensor.pgvwc07_site_independent_matrices} proves that cyclic
-averaging of the zero-padded representation preserves its coefficients when
-those coefficients are translation invariant. Its existential form is
-\leanid{OBCChainTensor.exists_pgvwc07_site_independent_tensor}.
+The theorem \leanid{MPSTensor.exists_mpv_eq_of_cyclic_invariant} takes a nonzero vector
+on $N>0$ sites, fixed by every cyclic translation, and constructs site-independent
+matrices of size $Nd^{\lfloor N/2\rfloor}$ representing it. The Hilbert-space version is
+\leanid{MPSTensor.exists_mpvState_eq_of_cyclic_invariant}. Both are in
+\doclink{TNLean/MPS/Operator/DensityOperator/PeriodicFiniteRepresentation}. The proof has
+the two steps of the source: the open-boundary representation with bond dimensions given
+by the cut ranks (\leanid{OBCChainTensor.exists_coeff_eq_of_cutRank_le}), and the cyclic
+average of the padded chain (\leanid{OBCChainTensor.pgvwc07_site_independent_matrices}).
 
-These declarations prove the square-padding and cyclic-averaging part
-with a supplied OBC representation. The raw arbitrary-state OBC existence
-step is already available through
-\leanid{OBCChainTensor.exists_coeff_eq_of_cutRank_le}, with the actual
-physical cut ranks and the bound $d^{\lfloor N/2\rfloor}$.
-
-\section{The composed construction now written}
-
-The theorem \leanid{MPSTensor.exists_mpv_eq_of_cyclic_invariant}
-composes these existing constructions. Given a nonzero physical vector
-on $N>0$ sites, fixed exactly by every cyclic translation, it constructs
-an OBC chain with bound $d^{\lfloor N/2\rfloor}$, derives translation
-invariance of its coefficient function, and constructs site-independent
-matrices of size $N d^{\lfloor N/2\rfloor}$. No OBC representation is a
-premise. The Hilbert-space version is
-\leanid{MPSTensor.exists_mpvState_eq_of_cyclic_invariant}.
-
-The tensor still depends on $N$ and agrees with the original vector at
-that length; no other-length equality is asserted. Exact vector
-translation invariance is used, as in the source's cyclic averaging.
-Invariance of a density matrix or a one-dimensional state line alone
-allows a nontrivial cyclic eigenphase and does not imply this vector
-identity. The exact representability criterion is
-\leanid{MPSTensor.exists_mpvState_eq_iff_cyclic_invariant}.
-
-\section{Verdict}
-
-\textbf{Verdict: scope restriction resolved.}
-The previously documented supplied-OBC boundary is removed by the
-source-facing composed theorems
-\leanid{MPSTensor.exists_mpv_eq_of_cyclic_invariant},
-\leanid{MPSTensor.exists_mpvState_eq_of_cyclic_invariant}, and
-\leanid{MPSTensor.exists_mpvState_eq_iff_cyclic_invariant} in
-\doclink{TNLean/MPS/Operator/DensityOperator/PeriodicFiniteRepresentation},
-which are merged on \texttt{main}, verified under the standard Lean axioms
-alone, and synchronized in the blueprint. The original scoped cyclic-block
-lemmas are retained as the underlying finite cyclic-block calculation, and
-exact vector translation invariance remains explicit as the exact periodic
-trace-MPS representability criterion.
+The tensor depends on $N$, and nothing is claimed at other lengths. Translation
+invariance means that the vector itself is fixed, as the averaging in the source
+requires. Invariance of the density matrix alone allows a cyclic eigenphase
+$\neq1$, and such a vector has no site-independent representation
+(\leanid{MPSTensor.exists_mpvState_eq_iff_cyclic_invariant}).
 
 \bibliographystyle{alpha}
 \bibliography{references}

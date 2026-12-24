@@ -14,6 +14,7 @@ import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Combinatorics.FinSum
+import TNLean.MPS.CanonicalForm.BondOne
 
 /-!
 # A tensor-changing renormalization flow outside the fixed-scale condition
@@ -381,85 +382,14 @@ private noncomputable def katoCFBlock1 : MPSTensor 4 1 :=
 private noncomputable def katoCFBlocks : Fin 2 → MPSTensor 4 1 :=
   fun k => match k with | 0 => katoCFBlock0 | 1 => katoCFBlock1
 
-private lemma one_by_one_mul_apply (A B : Matrix (Fin 1) (Fin 1) ℂ) :
-    (A * B) 0 0 = (A 0 0) * (B 0 0) := by
-  rw [Matrix.mul_apply]
-  have huniv : (Finset.univ : Finset (Fin 1)) = {(0 : Fin 1)} := by decide
-  rw [huniv, Finset.sum_singleton]
-
-private lemma one_by_one_mul_conj_apply (A X : Matrix (Fin 1) (Fin 1) ℂ) :
-    (A * X * Aᴴ) 0 0 = (A 0 0) * (X 0 0) * star (A 0 0) := by
-  calc
-    (A * X * Aᴴ) 0 0 = ((A * X) * Aᴴ) 0 0 := rfl
-    _ = (A * X) 0 0 * (Aᴴ) 0 0 := by rw [one_by_one_mul_apply]
-    _ = ((A 0 0) * (X 0 0)) * (Aᴴ) 0 0 := by rw [one_by_one_mul_apply]
-    _ = (A 0 0) * (X 0 0) * star (A 0 0) := by rw [Matrix.conjTranspose_apply]
-
-/-- Both Kato CF blocks have transfer map equal to the identity.
-The common computation is factored through this helper, parameterized
-by the two nonzero entries of the block (entries 1 and 2 are zero). -/
-private lemma katoCFBlock_transferMap_eq_id_aux (s : ℂ) (B : MPSTensor 4 1)
-    (hB0 : (B 0) 0 0 = blockLetterAmplitude) (hB1 : (B 1) 0 0 = 0)
-    (hB2 : (B 2) 0 0 = 0) (hB3 : (B 3) 0 0 = s)
-    (hs_sum : blockLetterAmplitude * star blockLetterAmplitude +
-              s * star s = 1) :
-    Kraus.mapLM B = LinearMap.id := by
-  apply LinearMap.ext; intro X
-  ext i j
-  have hi : i = (0 : Fin 1) := Subsingleton.elim _ _
-  have hj : j = (0 : Fin 1) := Subsingleton.elim _ _
-  rw [hi, hj]
-  rw [Kraus.transferMap_apply]
-  calc
-    (∑ p : Fin 4, (B p * X * (B p)ᴴ)) 0 0
-        = ∑ p : Fin 4, ((B p * X * (B p)ᴴ) 0 0) := rfl
-    _ = ∑ p : Fin 4, ((B p 0 0) * (X 0 0) * star (B p 0 0)) := by
-      refine Finset.sum_congr rfl (fun p _ => ?_)
-      rw [one_by_one_mul_conj_apply (B p) X]
-    _ = (X 0 0) * (∑ p : Fin 4, (B p 0 0) * star (B p 0 0)) := by
-      simpa only [mul_comm, mul_left_comm, mul_assoc] using
-        Fintype.sum_mul_mul_eq_mul_sum_mul (X 0 0)
-          (fun p => B p 0 0) (fun p => star (B p 0 0))
-    _ = (X 0 0) * (1 : ℂ) := by
-      have hsum : (∑ p : Fin 4, (B p 0 0) * star (B p 0 0)) = (1 : ℂ) := by
-        rw [Fin.sum_univ_four, hB0, hB1, hB2, hB3]
-        simp
-        simpa using hs_sum
-      rw [hsum]
-    _ = X 0 0 := by simp
-
-private lemma katoCFBlock0_transferMap_eq_id :
-    Kraus.mapLM katoCFBlock0 = LinearMap.id :=
-  katoCFBlock_transferMap_eq_id_aux blockLetterAmplitude katoCFBlock0
-    (by simp [katoCFBlock0]) (by simp [katoCFBlock0])
-    (by simp [katoCFBlock0]) (by simp [katoCFBlock0])
-    (by
-      have hstar : star blockLetterAmplitude = blockLetterAmplitude := by
-        rw [blockLetterAmplitude]; simp
-      rw [hstar, ← pow_two, blockLetterAmplitude_sq]
-      norm_num)
-
-private lemma katoCFBlock1_transferMap_eq_id :
-    Kraus.mapLM katoCFBlock1 = LinearMap.id :=
-  katoCFBlock_transferMap_eq_id_aux (-blockLetterAmplitude) katoCFBlock1
-    (by simp [katoCFBlock1]) (by simp [katoCFBlock1])
-    (by simp [katoCFBlock1]) (by simp [katoCFBlock1])
-    (by
-      have hstar_amp : star blockLetterAmplitude = blockLetterAmplitude := by
-        rw [blockLetterAmplitude]; simp
-      have hstar_neg : star (-blockLetterAmplitude) = -blockLetterAmplitude := by
-        simp [hstar_amp]
-      rw [hstar_amp, hstar_neg]
-      ring_nf
-      rw [blockLetterAmplitude_sq]
-      norm_num)
-
 private lemma katoCFBlocks_normal (k : Fin 2) : MPTensor.IsNormalTensor (katoCFBlocks k) := by
-  fin_cases k
-  · exact MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-      katoCFBlock0 katoCFBlock0_transferMap_eq_id
-  · exact MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id
-      katoCFBlock1 katoCFBlock1_transferMap_eq_id
+  have hsum : star blockLetterAmplitude * blockLetterAmplitude +
+      star blockLetterAmplitude * blockLetterAmplitude = 1 := by
+    rw [show star blockLetterAmplitude = blockLetterAmplitude by simp [blockLetterAmplitude]]
+    linear_combination 2 * blockLetterAmplitude_sq
+  refine MPSTensor.isNormalTensor_of_dim_one _ ?_
+  fin_cases k <;>
+    simpa [Fin.sum_univ_four, katoCFBlocks, katoCFBlock0, katoCFBlock1] using hsum
 
 private lemma eq_zero_or_eq_three_of_divNat_eq_modNat {p : Fin (2 * 2)}
     (hp_diag : p.divNat = p.modNat) : p = 0 ∨ p = 3 := by

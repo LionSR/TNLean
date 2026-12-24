@@ -521,7 +521,7 @@ theorem forallQueries_isBondBounded_ldMergeTreeProgram_of_valid {L q : ℕ}
     (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
-    {width : ℕ} (hwidth_eq : 4 * softLDTreeEll q w etaLD = width) (hwidth : 1 ≤ width)
+    {width : ℕ} (hwidth : 1 ≤ width)
     {Dmax Bop power s count : ℕ} {xi : ℝ}
     (hD : softLDGenerateCount q w etaLD ≤ Dmax)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
@@ -537,9 +537,9 @@ theorem forallQueries_isBondBounded_ldMergeTreeProgram_of_valid {L q : ℕ}
     hleaf hcount hxi U
     (fun p r hpr hrL ↦ ALVVQuery.generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop)
     (fun _ _ _ _ ↦ trivial)
-    (fun p r hpr hrL hlong ↦
+    (fun p r hpr hrL _ ↦
       let ⟨hN, hBnd, _⟩ := ho.generateMPOFamily p r hpr hrL hq Φ h0 w etaLD Dmax Bop
-        hw heta (by omega) h1 hD hB
+        hw heta h1 hD hB
       ⟨hN, hBnd⟩)
     p r hpr hrL
 
@@ -619,7 +619,7 @@ theorem forallQueries_isBondBounded_ldAlgorithmProgram_of_valid {L q : ℕ}
     (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
-    {width : ℕ} (hwidth_eq : 4 * softLDTreeEll q w etaLD = width) (hwidth : 1 ≤ width)
+    {width : ℕ} (hwidth : 1 ≤ width)
     {Dmax Bop power s count : ℕ} {xi : ℝ}
     (hD : softLDGenerateCount q w etaLD ≤ Dmax)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
@@ -631,7 +631,7 @@ theorem forallQueries_isBondBounded_ldAlgorithmProgram_of_valid {L q : ℕ}
       (ldAlgorithmProgram hq Φ h0 w etaLD width hwidth Dmax Bop power s count xi
         A τ Bout kOut xiR U) :=
   forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
-    (forallQueries_isBondBounded_ldMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth_eq
+    (forallQueries_isBondBounded_ldMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
       hwidth hD hB hleaf hcount hxi U 0 L (Nat.zero_le L) le_rfl)
 
 /-- Unconditional declared-cost upper bound for `ldMergeTreeProgram` under **every** oracle `o`. -/
@@ -696,6 +696,20 @@ theorem cost_ldAlgorithmProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
     (by
       simpa only [Nat.sub_zero] using cost_ldMergeTreeProgram_le o hq Φ h0 w etaLD width hwidth
         Dmax Bop power s count xi U 0 L (Nat.zero_le L) le_rfl)
+
+/-- The declared cost bound is monotone in the width of the leaves. -/
+theorem ldAlgorithmCostBound_mono_width {width width' : ℕ} (hq : 1 ≤ q) (h : width ≤ width')
+    (L Dmax Bop power s count τ : ℕ) (xi : ℝ) (Bout : ℕ) :
+    ldAlgorithmCostBound L q width Dmax Bop power s count τ xi Bout ≤
+      ldAlgorithmCostBound L q width' Dmax Bop power s count τ xi Bout := by
+  have hnode : ldTreeNodeBond q width count xi ≤ ldTreeNodeBond q width' count xi :=
+    max_le_max (Nat.pow_le_pow_right hq h) le_rfl
+  have hleaf : leafSpaceCost q width ≤ leafSpaceCost q width' :=
+    Nat.add_le_add_left (Nat.pow_le_pow_right hq (Nat.mul_le_mul_left 2 h)) 1
+  dsimp only [ldAlgorithmCostBound, ldMergeNodeCost, ldTreeWordImageBond, ldTreeMergeBond,
+    mergeSubspacesCost, sampleSubspaceCost, applyWordFamilyCost, collectiveTrimCost,
+    applyAffineFilterCost]
+  gcongr
 
 end ValidOracleEvaluationAndBonds
 

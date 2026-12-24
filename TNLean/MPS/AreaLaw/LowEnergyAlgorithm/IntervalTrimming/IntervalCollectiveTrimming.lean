@@ -8,6 +8,7 @@ module
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import QICLean.ManyBody.Subspace.Trimming
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Spectral.Projection.ShiftedDensityTruncation
 import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 
 /-!
@@ -126,6 +127,24 @@ theorem intervalTrimSubspace_eq_span (L q p r : ℕ) {s : ℕ} (xi : ℝ)
     (u : Fin s → EuclideanSpace ℂ (interval L p r → Fin q)) :
     intervalTrimSubspace L q p r xi u =
       Submodule.span ℂ (Set.range (intervalTrimVector L q p r xi u)) := rfl
+
+/-- Trimming with radius zero discards nothing: every Schmidt coefficient is nonnegative, so the
+trimmed space is the span of the given vectors. ALVV, arXiv:1602.08828v2, `def:trimming`,
+lines 646–655, at `ξ = 0`. -/
+theorem intervalTrimSubspace_zero (L q p r : ℕ) {s : ℕ}
+    (u : Fin s → EuclideanSpace ℂ (interval L p r → Fin q)) :
+    intervalTrimSubspace L q p r 0 u = Submodule.span ℂ (Set.range u) := by
+  have hproj (j : ℕ) : Entropy.trimProj (intervalTrimCut L p r) 0 u j = 1 := by
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [Entropy.trimProj_succ, ih, one_mul, Entropy.trimStep, zero_pow two_ne_zero,
+        (Matrix.posSemidef_leftMarginal _).spectralProjectionGE_zero, ManyBody.place_one]
+  rw [intervalTrimSubspace_eq_span]
+  congr 2
+  funext k
+  rw [intervalTrimVector, hproj]
+  simp
 
 /-- Collective trimming does not increase the dimension of its recorded
 spanning family. Supporting ALVV, arXiv:1602.08828v2, `lem:trimming`,

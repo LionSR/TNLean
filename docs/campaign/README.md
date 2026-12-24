@@ -24,7 +24,6 @@ directory here.
 | `config.json` | What the campaign is and how to present it (fields below) |
 | `gaps.json` | Plain-language summaries of the campaign's paper-gap notes |
 | `intro.html` | Optional campaign-specific section shown after the heading, usually the headline theorems |
-| `issues.md` | Optional maintainers' map of the open issues to their source statements, line ranges and Lean declarations |
 | `references.json` | Optional bibliography of the works that `{{cite:Key}}` tokens in the texts cite (fields below) |
 | `figures.js` | Optional stage figures: sets `window.campaignFigures` to an object of drawing functions, each filling an empty `<svg>`; only the drawing functions may use browser APIs, since the render evaluates the file outside a page |
 | `diagrams/` | Optional tensor-network diagrams: tenkz picture bodies `NAME.tex` and the committed `NAME.svg` compiled from them; `diagrams/inline/` holds the equations displayed inside sentences |

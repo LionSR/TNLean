@@ -77,7 +77,7 @@
   "citationPattern": "hastings07|Hastings2007AreaLaw|0705\\.2024",
   "excludePathPattern": "ch35_one_dimensional_[a-z_]*\\.tex$|(?:^|/)lvv13_constant_bond\\.tex$",
   "leanDirs": [
-    "TNLean/MPS/AreaLaw/Hastings"
+    "TNLean/MPS/AreaLaw/ProjectorFactorization"
   ],
   "routes": [
     {
