@@ -280,6 +280,25 @@ left inverse, which is the injectivity argument forcing $V=W$ in the source.
 Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, `eq:inj_O->X_argument`,
 lines 377--457 of the local paper source. -/
 
+/-- The left inverse of a linearly independent local tensor reads off the coefficients of a
+combination of the tensors with one varying label. -/
+theorem coeff_eq_sum_localLeftInverseAt (A : Tensor G d) {v : V}
+    (hv : LinearIndependent ℂ (A.component v)) (ie : IncidentEdge G v)
+    (r : ResidualLocalConfig (G := G) A ie) (c c' : Fin (A.bondDim ie.val) → ℂ)
+    (w : Fin (A.bondDim ie.val) → Fin d → ℂ)
+    (h : ∀ τ, ∑ k, c k * A.component v ((localVirtualConfigSplitAt (G := G) A ie).symm (k, r)) τ =
+      ∑ k, c' k * w k τ) (x : Fin (A.bondDim ie.val)) :
+    c x = ∑ k, c' k * localLeftInverseAt A hv (w k)
+      ((localVirtualConfigSplitAt (G := G) A ie).symm (x, r)) := by
+  classical
+  have h := congrFun (congrArg (localLeftInverseAt A hv) (funext fun τ ↦ by
+    simpa using h τ :
+    (∑ k, c k • A.component v ((localVirtualConfigSplitAt (G := G) A ie).symm (k, r))) =
+      ∑ k, c' k • w k)) ((localVirtualConfigSplitAt (G := G) A ie).symm (x, r))
+  simp_rw [← localTensorMap_apply_single, ← map_smul] at h
+  rw [← map_sum, localLeftInverseAt_apply_localTensorMap] at h
+  simpa [Finset.sum_apply, Pi.single_apply] using h
+
 /-- Inverting the right endpoint of the bond-contracted resonate identity writes
 the left physical operator as a one-edge matrix action on the left endpoint.
 
@@ -318,65 +337,11 @@ theorem resonate_invert_right_endpoint (A : Tensor G d) (e : Edge G)
           ((localVirtualConfigSplitAt (G := G) A (edgeRightIncident (G := G) e)).symm (x, ρr))) •
         A.component e.val.1
           ((localVirtualConfigSplitAt (G := G) A (edgeLeftIncident (G := G) e)).symm (k, ρl)) := by
-  classical
-  set sL := localVirtualConfigSplitAt (G := G) A (edgeLeftIncident (G := G) e) with hsL
-  set sR := localVirtualConfigSplitAt (G := G) A (edgeRightIncident (G := G) e) with hsR
-  set AL : Fin (A.bondDim e) → (Fin d → ℂ) := fun k => A.component e.val.1 (sL.symm (k, ρl))
-    with hAL
-  set AR : Fin (A.bondDim e) → (Fin d → ℂ) := fun k => A.component e.val.2 (sR.symm (k, ρr))
-    with hAR
-  have hcontract : ∀ τl τr : Fin d,
-      (∑ k : Fin (A.bondDim e), O₁ (AL k) τl * AR k τr) =
-        ∑ k : Fin (A.bondDim e), AL k τl * O₂ (AR k) τr := by
-    intro τl τr
-    have h := resonate_middle_inverted (G := G) A e hMid O₁ O₂ hEq τl τr ρl ρr
-    simpa [hAL, hAR, hsL, hsR, edgeLeftLocalConfig, edgeRightLocalConfig] using h
-  set ΦR := localTensorMap A e.val.2
-  set ΨR := localLeftInverseAt A hv
   funext τl
-  have hvec : (∑ k : Fin (A.bondDim e), (O₁ (AL k) τl) • AR k) =
-      ∑ k : Fin (A.bondDim e), (AL k τl) • O₂ (AR k) := by
-    funext τr
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    exact hcontract τl τr
-  have hARsingle : ∀ k, AR k =
-      ΦR ((Pi.single (sR.symm (k, ρr)) (1 : ℂ) : LocalVirtualConfig A e.val.2 → ℂ)) := by
-    intro k
-    rw [localTensorMap_apply_single]
-  have hLHS : (∑ k : Fin (A.bondDim e), (O₁ (AL k) τl) • AR k) =
-      ΦR (∑ k : Fin (A.bondDim e),
-        (O₁ (AL k) τl) • (Pi.single (sR.symm (k, ρr)) (1 : ℂ) :
-          LocalVirtualConfig A e.val.2 → ℂ)) := by
-    rw [map_sum]
-    refine Finset.sum_congr rfl ?_
-    intro k _
-    rw [map_smul, ← hARsingle k]
-  have hΨ : ΨR (∑ k : Fin (A.bondDim e), (O₁ (AL k) τl) • AR k) =
-      ΨR (∑ k : Fin (A.bondDim e), (AL k τl) • O₂ (AR k)) := by rw [hvec]
-  rw [hLHS, localLeftInverseAt_apply_localTensorMap, map_sum] at hΨ
-  simp only [map_smul] at hΨ
-  have hEval := congrFun hΨ (sR.symm (x, ρr))
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hEval
-  have hLHSeval : (∑ k : Fin (A.bondDim e),
-        O₁ (AL k) τl *
-          (Pi.single (sR.symm (k, ρr)) (1 : ℂ) : LocalVirtualConfig A e.val.2 → ℂ)
-            (sR.symm (x, ρr))) =
-      O₁ (AL x) τl := by
-    rw [Finset.sum_eq_single x]
-    · rw [Pi.single_eq_same, mul_one]
-    · intro k _ hk
-      have hne : sR.symm (x, ρr) ≠ sR.symm (k, ρr) := by
-        intro h
-        apply hk
-        have := congrArg Prod.fst (sR.symm.injective h)
-        simpa using this.symm
-      rw [Pi.single_eq_of_ne hne, mul_zero]
-    · intro hx; exact absurd (Finset.mem_univ x) hx
-  rw [hLHSeval] at hEval
-  rw [hEval, Finset.sum_apply]
-  refine Finset.sum_congr rfl ?_
-  intro k _
-  rw [Pi.smul_apply, smul_eq_mul, mul_comm]
+  refine (coeff_eq_sum_localLeftInverseAt A hv (edgeRightIncident (G := G) e) ρr _ _ _
+    (fun τr ↦ resonate_middle_inverted (G := G) A e hMid O₁ O₂ hEq τl τr ρl ρr) x).trans ?_
+  rw [Finset.sum_apply]
+  exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
 /-- Inverting the left endpoint of the bond-contracted resonate identity writes
 the right physical operator as a one-edge matrix action on the right endpoint.
@@ -413,70 +378,19 @@ theorem resonate_invert_left_endpoint (A : Tensor G d) (e : Edge G)
           ((localVirtualConfigSplitAt (G := G) A (edgeLeftIncident (G := G) e)).symm (x, ρl))) •
         A.component e.val.2
           ((localVirtualConfigSplitAt (G := G) A (edgeRightIncident (G := G) e)).symm (k, ρr)) := by
-  classical
-  set sL := localVirtualConfigSplitAt (G := G) A (edgeLeftIncident (G := G) e) with hsL
-  set sR := localVirtualConfigSplitAt (G := G) A (edgeRightIncident (G := G) e) with hsR
-  set AL : Fin (A.bondDim e) → (Fin d → ℂ) := fun k => A.component e.val.1 (sL.symm (k, ρl))
-    with hAL
-  set AR : Fin (A.bondDim e) → (Fin d → ℂ) := fun k => A.component e.val.2 (sR.symm (k, ρr))
-    with hAR
-  have hcontract : ∀ τl τr : Fin d,
-      (∑ k : Fin (A.bondDim e), O₁ (AL k) τl * AR k τr) =
-        ∑ k : Fin (A.bondDim e), AL k τl * O₂ (AR k) τr := by
-    intro τl τr
-    have h := resonate_middle_inverted (G := G) A e hMid O₁ O₂ hEq τl τr ρl ρr
-    simpa [hAL, hAR, hsL, hsR, edgeLeftLocalConfig, edgeRightLocalConfig] using h
-  set ΦL := localTensorMap A e.val.1
-  set ΨL := localLeftInverseAt A hu
   funext τr
-  have hvec : (∑ k : Fin (A.bondDim e), (AR k τr) • O₁ (AL k)) =
-      ∑ k : Fin (A.bondDim e), (O₂ (AR k) τr) • AL k := by
-    funext τl
-    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-    have h := hcontract τl τr
-    calc (∑ k, AR k τr * O₁ (AL k) τl) = ∑ k, O₁ (AL k) τl * AR k τr := by
-          refine Finset.sum_congr rfl ?_; intro k _; rw [mul_comm]
-      _ = ∑ k, AL k τl * O₂ (AR k) τr := h
-      _ = ∑ k, O₂ (AR k) τr * AL k τl := by
-          refine Finset.sum_congr rfl ?_; intro k _; rw [mul_comm]
-  have hALsingle : ∀ k, AL k =
-      ΦL ((Pi.single (sL.symm (k, ρl)) (1 : ℂ) : LocalVirtualConfig A e.val.1 → ℂ)) := by
-    intro k
-    rw [localTensorMap_apply_single]
-  have hRHS : (∑ k : Fin (A.bondDim e), (O₂ (AR k) τr) • AL k) =
-      ΦL (∑ k : Fin (A.bondDim e),
-        (O₂ (AR k) τr) • (Pi.single (sL.symm (k, ρl)) (1 : ℂ) :
-          LocalVirtualConfig A e.val.1 → ℂ)) := by
-    rw [map_sum]
-    refine Finset.sum_congr rfl ?_
-    intro k _
-    rw [map_smul, ← hALsingle k]
-  have hΨ : ΨL (∑ k : Fin (A.bondDim e), (AR k τr) • O₁ (AL k)) =
-      ΨL (∑ k : Fin (A.bondDim e), (O₂ (AR k) τr) • AL k) := by rw [hvec]
-  rw [hRHS, localLeftInverseAt_apply_localTensorMap, map_sum] at hΨ
-  simp only [map_smul] at hΨ
-  have hEval := congrFun hΨ (sL.symm (x, ρl))
-  simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hEval
-  have hRHSeval : (∑ k : Fin (A.bondDim e),
-        O₂ (AR k) τr *
-          (Pi.single (sL.symm (k, ρl)) (1 : ℂ) : LocalVirtualConfig A e.val.1 → ℂ)
-            (sL.symm (x, ρl))) =
-      O₂ (AR x) τr := by
-    rw [Finset.sum_eq_single x]
-    · rw [Pi.single_eq_same, mul_one]
-    · intro k _ hk
-      have hne : sL.symm (x, ρl) ≠ sL.symm (k, ρl) := by
-        intro h
-        apply hk
-        have := congrArg Prod.fst (sL.symm.injective h)
-        simpa using this.symm
-      rw [Pi.single_eq_of_ne hne, mul_zero]
-    · intro hx; exact absurd (Finset.mem_univ x) hx
-  rw [hRHSeval] at hEval
-  rw [← hEval, Finset.sum_apply]
-  refine Finset.sum_congr rfl ?_
-  intro k _
-  rw [Pi.smul_apply, smul_eq_mul, mul_comm]
+  refine (coeff_eq_sum_localLeftInverseAt A hu (edgeLeftIncident (G := G) e) ρl
+    (fun k ↦ O₂ (A.component e.val.2 ((localVirtualConfigSplitAt (G := G) A
+      (edgeRightIncident (G := G) e)).symm (k, ρr))) τr)
+    (fun k ↦ A.component e.val.2 ((localVirtualConfigSplitAt (G := G) A
+      (edgeRightIncident (G := G) e)).symm (k, ρr)) τr)
+    (fun k ↦ O₁ (A.component e.val.1 ((localVirtualConfigSplitAt (G := G) A
+      (edgeLeftIncident (G := G) e)).symm (k, ρl)))) (fun τl ↦ ?_) x).trans ?_
+  · refine (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _).trans
+      ((resonate_middle_inverted (G := G) A e hMid O₁ O₂ hEq τl τr ρl ρr).symm.trans
+        (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _))
+  · rw [Finset.sum_apply]
+    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
 /-- The two endpoint-inverted coefficient families agree.
 

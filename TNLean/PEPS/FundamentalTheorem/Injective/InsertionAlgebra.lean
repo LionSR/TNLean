@@ -48,6 +48,12 @@ to the other.
 Source: arXiv:1804.04964, Section 3, Lemma inj_isomorph, lines 254--582 of
 `Papers/1804.04964/paper_normal.tex`. -/
 
+/-- A linear operator on the physical space, expanded over the standard basis. -/
+theorem _root_.LinearMap.pi_apply_eq_sum_single (O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ))
+    (w : Fin d → ℂ) (i : Fin d) : O w i = ∑ τ, O (Pi.single τ (1 : ℂ)) i * w τ := by
+  conv_lhs => rw [pi_eq_sum_univ' w, map_sum, Finset.sum_apply]
+  simp [mul_comm]
+
 /-- The open middle weight is unchanged when the physical configuration is updated at
 the left endpoint, since the endpoint lies outside the middle region. -/
 theorem edgeOpenMiddleWeight_update_left (A : Tensor G d) (e : Edge G) (σ : V → Fin d)
@@ -98,55 +104,14 @@ theorem edgeRealizationSum_left_eq_sum_edgeBlockedCoeff (A : Tensor G d) (e : Ed
       ∑ τ : Fin d,
         O (Pi.single τ (1 : ℂ)) (σ e.val.1) *
           edgeBlockedCoeff (G := G) A e (Function.update σ e.val.1 τ) := by
-  classical
-  have hexpand : ∀ β : EdgeBoundaryConfig (G := G) A e,
-      O (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.val.1) =
-        ∑ τ : Fin d,
-          A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) τ *
-            O (Pi.single τ (1 : ℂ)) (σ e.val.1) := by
-    intro β
-    have hsingle : ∀ τ : Fin d,
-        (fun j => if τ = j then (1 : ℂ) else 0) = Pi.single τ (1 : ℂ) := by
-      intro τ
-      funext j
-      simp [Pi.single_apply, eq_comm]
-    rw [LinearMap.pi_apply_eq_sum_univ O (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β))]
-    rw [Finset.sum_apply]
-    refine Finset.sum_congr rfl ?_
-    intro τ _
-    rw [Pi.smul_apply, smul_eq_mul, hsingle τ]
-  calc
-    (∑ β : EdgeBoundaryConfig (G := G) A e,
-        O (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.val.1) *
-          edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2))
-        = ∑ β : EdgeBoundaryConfig (G := G) A e, ∑ τ : Fin d,
-            O (Pi.single τ (1 : ℂ)) (σ e.val.1) *
-              (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) τ *
-                edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-                A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2)) := by
-          refine Finset.sum_congr rfl ?_
-          intro β _
-          rw [hexpand β, Finset.sum_mul, Finset.sum_mul]
-          refine Finset.sum_congr rfl ?_
-          intro τ _
-          ring
-    _ = ∑ τ : Fin d, ∑ β : EdgeBoundaryConfig (G := G) A e,
-            O (Pi.single τ (1 : ℂ)) (σ e.val.1) *
-              (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) τ *
-                edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-                A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2)) := by
-          rw [Finset.sum_comm]
-    _ = ∑ τ : Fin d,
-            O (Pi.single τ (1 : ℂ)) (σ e.val.1) *
-              edgeBlockedCoeff (G := G) A e (Function.update σ e.val.1 τ) := by
-          refine Finset.sum_congr rfl ?_
-          intro τ _
-          rw [edgeBlockedCoeff, Finset.mul_sum]
-          refine Finset.sum_congr rfl ?_
-          intro β _
-          rw [edgeMiddleWeight_eq_edgeOpenMiddleWeight, edgeOpenMiddleWeight_update_left,
-            Function.update_self, Function.update_of_ne (edgeLeft_ne_edgeRight e).symm]
+  simp only [edgeBlockedCoeff, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun β _ ↦ ?_
+  rw [LinearMap.pi_apply_eq_sum_single, Finset.sum_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun τ _ ↦ ?_
+  rw [edgeMiddleWeight_eq_edgeOpenMiddleWeight, edgeOpenMiddleWeight_update_left,
+    Function.update_self, Function.update_of_ne (edgeLeft_ne_edgeRight e).symm]
+  ring
 
 /-- The right realization sum equals a weighted sum of the edge-blocked PEPS
 coefficient, the right-endpoint mirror of
@@ -163,56 +128,14 @@ theorem edgeRealizationSum_right_eq_sum_edgeBlockedCoeff (A : Tensor G d) (e : E
       ∑ τ : Fin d,
         O (Pi.single τ (1 : ℂ)) (σ e.val.2) *
           edgeBlockedCoeff (G := G) A e (Function.update σ e.val.2 τ) := by
-  classical
-  have hexpand : ∀ β : EdgeBoundaryConfig (G := G) A e,
-      O (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2) =
-        ∑ τ : Fin d,
-          A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) τ *
-            O (Pi.single τ (1 : ℂ)) (σ e.val.2) := by
-    intro β
-    have hsingle : ∀ τ : Fin d,
-        (fun j => if τ = j then (1 : ℂ) else 0) = Pi.single τ (1 : ℂ) := by
-      intro τ
-      funext j
-      simp [Pi.single_apply, eq_comm]
-    rw [LinearMap.pi_apply_eq_sum_univ O (A.component e.val.2 (edgeRightLocalConfig (G :=
-      G) A e β))]
-    rw [Finset.sum_apply]
-    refine Finset.sum_congr rfl ?_
-    intro τ _
-    rw [Pi.smul_apply, smul_eq_mul, hsingle τ]
-  calc
-    (∑ β : EdgeBoundaryConfig (G := G) A e,
-        A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-          edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          O (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2))
-        = ∑ β : EdgeBoundaryConfig (G := G) A e, ∑ τ : Fin d,
-            O (Pi.single τ (1 : ℂ)) (σ e.val.2) *
-              (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-                edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-                A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) τ) := by
-          refine Finset.sum_congr rfl ?_
-          intro β _
-          rw [hexpand β, Finset.mul_sum]
-          refine Finset.sum_congr rfl ?_
-          intro τ _
-          ring
-    _ = ∑ τ : Fin d, ∑ β : EdgeBoundaryConfig (G := G) A e,
-            O (Pi.single τ (1 : ℂ)) (σ e.val.2) *
-              (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-                edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-                A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) τ) := by
-          rw [Finset.sum_comm]
-    _ = ∑ τ : Fin d,
-            O (Pi.single τ (1 : ℂ)) (σ e.val.2) *
-              edgeBlockedCoeff (G := G) A e (Function.update σ e.val.2 τ) := by
-          refine Finset.sum_congr rfl ?_
-          intro τ _
-          rw [edgeBlockedCoeff, Finset.mul_sum]
-          refine Finset.sum_congr rfl ?_
-          intro β _
-          rw [edgeMiddleWeight_eq_edgeOpenMiddleWeight, edgeOpenMiddleWeight_update_right,
-            Function.update_self, Function.update_of_ne (edgeLeft_ne_edgeRight e)]
+  simp only [edgeBlockedCoeff, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun β _ ↦ ?_
+  rw [LinearMap.pi_apply_eq_sum_single, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun τ _ ↦ ?_
+  rw [edgeMiddleWeight_eq_edgeOpenMiddleWeight, edgeOpenMiddleWeight_update_right,
+    Function.update_self, Function.update_of_ne (edgeLeft_ne_edgeRight e)]
+  ring
 
 /-- Equality of PEPS states transfers the left realization sum between the two tensor
 families. Both sides are weighted sums of the edge-blocked coefficient, and

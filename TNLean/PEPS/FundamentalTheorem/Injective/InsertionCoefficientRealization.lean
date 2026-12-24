@@ -30,6 +30,19 @@ namespace PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {G : SimpleGraph V} [DecidableRel G.Adj] {d : ℕ}
 
+/-- A physical operator that realizes the matrix `M` on an incident edge maps the tensor with label
+`k` on that edge to the combination of the tensors with the other labels given by row `k` of
+`M`. -/
+theorem physicalRealization_component (A : Tensor G d) {v : V} (ie : IncidentEdge G v)
+    (M : Matrix (Fin (A.bondDim ie.val)) (Fin (A.bondDim ie.val)) ℂ)
+    {O : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ)}
+    (hO : ∀ c : LocalVirtualConfig A v → ℂ,
+      O (localTensorMap A v c) = localTensorMap A v (localIncidentMatrixOp A ie M c))
+    (k : Fin (A.bondDim ie.val)) (r : ResidualLocalConfig (G := G) A ie) :
+    O (A.component v ((localVirtualConfigSplitAt (G := G) A ie).symm (k, r))) =
+      ∑ y, M k y • A.component v ((localVirtualConfigSplitAt (G := G) A ie).symm (y, r)) := by
+  rw [← localTensorMap_localIncidentMatrixOp_single, ← hO, localTensorMap_apply_single]
+
 /-- The left-endpoint physical realization of a virtual matrix insertion
 reproduces the full inserted-edge coefficient.
 
@@ -53,92 +66,14 @@ theorem edgeInsertedCoeff_eq_sum_left_physicalRealization (A : Tensor G d)
           edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
           A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2) := by
   classical
-  let φ := edgeBoundaryLeftIndexEquivInsertedBoundaryConfig (G := G) A e
-  let F : EdgeInsertedBoundaryConfig (G := G) A e → ℂ := fun β =>
-    A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-      M β.leftEdgeIndex β.rightEdgeIndex *
-      edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)
-  have hLeft :
-      ∀ β : EdgeBoundaryConfig (G := G) A e,
-        O₁ (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.val.1) =
-          ∑ y : Fin (A.bondDim e),
-            M y β.edgeIndex *
-              A.component e.val.1
-                (edgeInsertedLeftLocalConfig (G := G) A e
-                  { leftEdgeIndex := y
-                    rightEdgeIndex := β.edgeIndex
-                    leftResidual := β.leftResidual
-                    rightResidual := β.rightResidual })
-                (σ e.val.1) := by
-    intro β
-    have h := congrFun
-      (hO₁ (Pi.single (edgeLeftLocalConfig (G := G) A e β) (1 : ℂ))) (σ e.val.1)
-    rw [localTensorMap_apply_single] at h
-    have hTensor := congrFun
-      (localTensorMap_localIncidentMatrixOp_single (G := G) A
-        (edgeLeftIncident (G := G) e) M.transpose β.edgeIndex β.leftResidual) (σ e.val.1)
-    calc
-      O₁ (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.val.1)
-          = (localTensorMap A e.val.1)
-              ((localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose)
-                (Pi.single (edgeLeftLocalConfig (G := G) A e β) 1)) (σ e.val.1) := h
-      _ = ∑ y : Fin (A.bondDim e),
-            M y β.edgeIndex *
-              A.component e.val.1
-                (edgeInsertedLeftLocalConfig (G := G) A e
-                  { leftEdgeIndex := y
-                    rightEdgeIndex := β.edgeIndex
-                    leftResidual := β.leftResidual
-                    rightResidual := β.rightResidual })
-                (σ e.val.1) := by
-          change
-            (localTensorMap A e.val.1)
-              ((localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose)
-                (Pi.single
-                  ((localVirtualConfigSplitAt A (edgeLeftIncident (G := G) e)).symm
-                    (β.edgeIndex, β.leftResidual)) 1)) (σ e.val.1)
-              = ∑ x : Fin (A.bondDim e),
-                  M x β.edgeIndex *
-                    A.component e.val.1
-                      ((localVirtualConfigSplitAt A (edgeLeftIncident (G := G) e)).symm
-                        (x, β.leftResidual)) (σ e.val.1)
-          calc
-            (localTensorMap A e.val.1)
-                ((localIncidentMatrixOp A (edgeLeftIncident (G := G) e) M.transpose)
-                  (Pi.single
-                    ((localVirtualConfigSplitAt A (edgeLeftIncident (G := G) e)).symm
-                      (β.edgeIndex, β.leftResidual)) 1)) (σ e.val.1)
-                = (∑ y : Fin (A.bondDim e),
-                    M.transpose β.edgeIndex y •
-                      A.component e.val.1
-                        ((localVirtualConfigSplitAt A (edgeLeftIncident (G := G) e)).symm
-                          (y, β.leftResidual))) (σ e.val.1) := hTensor
-            _ = ∑ x : Fin (A.bondDim e),
-                  M x β.edgeIndex *
-                    A.component e.val.1
-                      ((localVirtualConfigSplitAt A (edgeLeftIncident (G := G) e)).symm
-                        (x, β.leftResidual)) (σ e.val.1) := by
-                simp [Matrix.transpose_apply]
-  calc
-    edgeInsertedCoeff (G := G) A e σ M = ∑ β : EdgeInsertedBoundaryConfig (G := G) A e,
-        F β := by
-      rfl
-    _ = ∑ x : (Σ β : EdgeBoundaryConfig (G := G) A e, Fin (A.bondDim e)),
-        F (φ x) := by
-      exact (φ.sum_comp F).symm
-    _ = ∑ β : EdgeBoundaryConfig (G := G) A e,
-        ∑ y : Fin (A.bondDim e), F (φ ⟨β, y⟩) := by
-      exact Fintype.sum_sigma' (fun β y => F (φ ⟨β, y⟩))
-    _ = ∑ β : EdgeBoundaryConfig (G := G) A e,
-        O₁ (A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β)) (σ e.val.1) *
-          edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          A.component e.val.2 (edgeRightLocalConfig (G := G) A e β) (σ e.val.2) := by
-      refine Finset.sum_congr rfl ?_
-      intro β _
-      rw [hLeft β]
-      simp [F, φ, edgeBoundaryLeftIndexEquivInsertedBoundaryConfig, Finset.mul_sum,
-        mul_assoc, mul_left_comm, mul_comm]
+  have h (β : EdgeBoundaryConfig (G := G) A e) := congrFun (physicalRealization_component A
+    (edgeLeftIncident (G := G) e) M.transpose hO₁ β.edgeIndex β.leftResidual) (σ e.val.1)
+  rw [edgeInsertedCoeff, ← (edgeBoundaryLeftIndexEquivInsertedBoundaryConfig (G := G) A e).sum_comp,
+    Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun β _ ↦ ?_
+  simp only [edgeLeftLocalConfig, h, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  exact congrArg (· * _) (congrArg (· * _) (mul_comm _ _))
 
 /-- The right-endpoint physical realization of a virtual matrix insertion
 reproduces the full inserted-edge coefficient.
@@ -162,92 +97,15 @@ theorem edgeInsertedCoeff_eq_sum_right_physicalRealization (A : Tensor G d)
           edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
           O₂ (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2) := by
   classical
-  let φ := edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e
-  let F : EdgeInsertedBoundaryConfig (G := G) A e → ℂ := fun β =>
-    A.component e.val.1 (edgeInsertedLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-      M β.leftEdgeIndex β.rightEdgeIndex *
-      edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-      A.component e.val.2 (edgeInsertedRightLocalConfig (G := G) A e β) (σ e.val.2)
-  have hRight :
-      ∀ β : EdgeBoundaryConfig (G := G) A e,
-        O₂ (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2) =
-          ∑ y : Fin (A.bondDim e),
-            M β.edgeIndex y *
-              A.component e.val.2
-                (edgeInsertedRightLocalConfig (G := G) A e
-                  { leftEdgeIndex := β.edgeIndex
-                    rightEdgeIndex := y
-                    leftResidual := β.leftResidual
-                    rightResidual := β.rightResidual })
-                (σ e.val.2) := by
-    intro β
-    have h := congrFun
-      (hO₂ (Pi.single (edgeRightLocalConfig (G := G) A e β) (1 : ℂ))) (σ e.val.2)
-    rw [localTensorMap_apply_single] at h
-    have hTensor := congrFun
-      (localTensorMap_localIncidentMatrixOp_single (G := G) A
-        (edgeRightIncident (G := G) e) M β.edgeIndex β.rightResidual) (σ e.val.2)
-    calc
-      O₂ (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2)
-          = (localTensorMap A e.val.2)
-              ((localIncidentMatrixOp A (edgeRightIncident (G := G) e) M)
-                (Pi.single (edgeRightLocalConfig (G := G) A e β) 1)) (σ e.val.2) := h
-      _ = ∑ y : Fin (A.bondDim e),
-            M β.edgeIndex y *
-              A.component e.val.2
-                (edgeInsertedRightLocalConfig (G := G) A e
-                  { leftEdgeIndex := β.edgeIndex
-                    rightEdgeIndex := y
-                    leftResidual := β.leftResidual
-                    rightResidual := β.rightResidual })
-                (σ e.val.2) := by
-          change
-            (localTensorMap A e.val.2)
-              ((localIncidentMatrixOp A (edgeRightIncident (G := G) e) M)
-                (Pi.single
-                  ((localVirtualConfigSplitAt A (edgeRightIncident (G := G) e)).symm
-                    (β.edgeIndex, β.rightResidual)) 1)) (σ e.val.2)
-              = ∑ x : Fin (A.bondDim e),
-                  M β.edgeIndex x *
-                    A.component e.val.2
-                      ((localVirtualConfigSplitAt A (edgeRightIncident (G := G) e)).symm
-                        (x, β.rightResidual)) (σ e.val.2)
-          calc
-            (localTensorMap A e.val.2)
-                ((localIncidentMatrixOp A (edgeRightIncident (G := G) e) M)
-                  (Pi.single
-                    ((localVirtualConfigSplitAt A (edgeRightIncident (G := G) e)).symm
-                      (β.edgeIndex, β.rightResidual)) 1)) (σ e.val.2)
-                = (∑ y : Fin (A.bondDim e),
-                    M β.edgeIndex y •
-                      A.component e.val.2
-                        ((localVirtualConfigSplitAt A (edgeRightIncident (G := G) e)).symm
-                          (y, β.rightResidual))) (σ e.val.2) := hTensor
-            _ = ∑ x : Fin (A.bondDim e),
-                  M β.edgeIndex x *
-                    A.component e.val.2
-                      ((localVirtualConfigSplitAt A (edgeRightIncident (G := G) e)).symm
-                        (x, β.rightResidual)) (σ e.val.2) := by
-                simp
-  calc
-    edgeInsertedCoeff (G := G) A e σ M = ∑ β : EdgeInsertedBoundaryConfig (G := G) A e,
-        F β := by
-      rfl
-    _ = ∑ x : (Σ β : EdgeBoundaryConfig (G := G) A e, Fin (A.bondDim e)),
-        F (φ x) := by
-      exact (φ.sum_comp F).symm
-    _ = ∑ β : EdgeBoundaryConfig (G := G) A e,
-        ∑ y : Fin (A.bondDim e), F (φ ⟨β, y⟩) := by
-      exact Fintype.sum_sigma' (fun β y => F (φ ⟨β, y⟩))
-    _ = ∑ β : EdgeBoundaryConfig (G := G) A e,
-        A.component e.val.1 (edgeLeftLocalConfig (G := G) A e β) (σ e.val.1) *
-          edgeOpenMiddleWeight (G := G) A e σ β.leftResidual β.rightResidual *
-          O₂ (A.component e.val.2 (edgeRightLocalConfig (G := G) A e β)) (σ e.val.2) := by
-      refine Finset.sum_congr rfl ?_
-      intro β _
-      rw [hRight β]
-      simp [F, φ, edgeBoundaryRightIndexEquivInsertedBoundaryConfig, Finset.mul_sum,
-        mul_assoc, mul_left_comm, mul_comm]
+  have h (β : EdgeBoundaryConfig (G := G) A e) := congrFun (physicalRealization_component A
+    (edgeRightIncident (G := G) e) M hO₂ β.edgeIndex β.rightResidual) (σ e.val.2)
+  rw [edgeInsertedCoeff, ← (edgeBoundaryRightIndexEquivInsertedBoundaryConfig (G := G) A e).sum_comp,
+    Fintype.sum_sigma]
+  refine Finset.sum_congr rfl fun β _ ↦ ?_
+  simp only [edgeRightLocalConfig, h, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  have key (a b c d : ℂ) : a * b * c * d = a * c * (b * d) := by ring
+  exact key _ _ _ _
 
 /-- Vertex injectivity realizes an inserted edge matrix by physical operators at
 the two endpoint tensors.
