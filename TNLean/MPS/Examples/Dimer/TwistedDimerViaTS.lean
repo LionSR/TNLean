@@ -5,43 +5,28 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
+public import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
+public import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
 
 /-!
 # The twisted quantum dimer is a renormalization fixed point
 
-**Scope: the coarse-graining map and the fixed-point statement.** This file
-completes `TNLean.MPS.Examples.Dimer.TwistedDimerRefine` with the second of the two
-trace-preserving completely positive maps of arXiv:1606.00608, Definition 4.1,
-and concludes that the $\mathbb Z_2$-twisted quantum dimer satisfies that
-definition.  The tensor is a project example motivated by the
-length-dependence question after Theorem 4.14 of that paper (lines 995--1010);
-it is not a tensor stated in the source.
+The $\mathbb Z_2$-twisted quantum dimer satisfies the renormalization fixed-point condition of
+arXiv:1606.00608, Definition 4.1. The tensor is a project example motivated by the
+length-dependence question after Theorem 4.14 of that paper (lines 995--1010); it is not a tensor
+stated in the source.
 
-## The coarse-graining channel
-
-The coarse-graining map measures the two bond qubits shared by a two-site
-letter in the orthonormal basis
-$(|00\rangle \pm |11\rangle)/\sqrt2$, $|01\rangle$, $|10\rangle$, reads the two
-site flags, and returns the one-site letter carrying the outer site qubits and
-the flag $f_1 + f_2 + s$, where $s$ is one for the antisymmetric bond outcome
-and zero otherwise.  On the support of the two-site physical closure the two
-bond qubits agree, so only the two symmetric-basis outcomes contribute, and
-their recombination is exactly the flag sign $\tau_1$ of the twisted dimer.
+The map from one site to two inserts between the two qubits of the site the bond state `sigma`
+and, next to it, a uniform flag `g`; it hands the flag `f + g` to the first site and `g` to the
+second, and then applies the controlled flag flip `localV` to the inserted bond and the second
+flag. The flip turns `sigma ⊗ Z ^ k` into `bondState k ⊗ Z ^ k` (`localV_conjugate`), which is the
+bond factor of the two-site physical operator in the block `k`. The map from two sites to one
+undoes the flip and traces out the bond and one flag.
 
 ## Main results
 
-* `bondVec_completeness` — the bond basis is orthonormal;
-* `coarseWeight_sum` — the scalar identity behind the coarse-graining
-  channel;
-* `coarseKraus_resolution` — the coarse-graining Kraus family resolves the
-  identity;
-* `coarseMap_isChannel` — the coarse-graining map is trace-preserving
-  completely positive;
-* `coarseMap_physClose2` — the coarse-graining map carries the two-site
-  physical closure back to the one-site physical closure;
-* `isRFPViaTS_T` — the twisted quantum dimer satisfies the renormalization
-  fixed-point condition of Definition 4.1.
+* `physClose2_T_eq_conj`: the two-site physical operator as the image of the one-site one.
+* `isRFPViaTS_T`: the twisted quantum dimer satisfies Definition 4.1.
 
 ## References
 
@@ -52,370 +37,108 @@ their recombination is exactly the flag sign $\tau_1$ of the twisted dimer.
 
 @[expose] public section
 
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Kronecker ComplexOrder
 
 noncomputable section
 
 namespace MPOTensor.TwistedDimer
 
-/-! ### The bond basis -/
+/-- Regroup a site `(l, r, f)` and an inserted cell `((u, v), g)` into the two sites
+`(l, u, f + g)` and `(v, r, g)`. -/
+def cellInsertionEquiv : Fin 8 × Cell ≃ Fin 8 × Fin 8 where
+  toFun a := (physIdx (bitL a.1) a.2.1.1 (bitF a.1 + a.2.2), physIdx a.2.1.2 (bitR a.1) a.2.2)
+  invFun a := (physIdx (bitL a.1) (bitR a.2) (bitF a.1 + bitF a.2),
+    ((bitR a.1, bitL a.2), bitF a.2))
+  left_inv a := by
+    have h (f g : Fin 2) : f + g + g = f := by decide +revert
+    simp [h, physIdx_bits]
+  right_inv a := by
+    have h (f g : Fin 2) : f + g + g = f := by decide +revert
+    simp [h, physIdx_bits]
 
-/-- The square of the bond amplitude $1/\sqrt2$ is one half. -/
-private lemma inv_sqrt_two_mul_self : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = 2⁻¹ := by
-  rw [← mul_inv, Real.mul_self_sqrt zero_le_two]
+/-- Split two sites into the outer qubits with the first flag, and the cell formed by the two
+inner qubits and the second flag. -/
+def outerCellEquiv : Fin 8 × Fin 8 ≃ (Fin 2 × Fin 2 × Fin 2) × Cell where
+  toFun a := ((bitL a.1, bitR a.2, bitF a.1), ((bitR a.1, bitL a.2), bitF a.2))
+  invFun a := (physIdx a.1.1 a.2.1.1 a.1.2.2, physIdx a.2.1.2 a.1.2.1 a.2.2)
+  left_inv a := by simp [physIdx_bits]
+  right_inv a := by simp
 
-/-- The orthonormal basis of the bond pair used by the coarse-graining map:
-the two states $(|00\rangle \pm |11\rangle)/\sqrt2$ followed by $|01\rangle$
-and $|10\rangle$. -/
-def bondVec : Fin 4 → Fin 2 → Fin 2 → ℝ
-  | 0, b₁, b₂ => if b₁ = b₂ then (Real.sqrt 2)⁻¹ else 0
-  | 1, b₁, b₂ => if b₁ = b₂ then (Real.sqrt 2)⁻¹ * tau 1 b₁ else 0
-  | 2, b₁, b₂ => if b₁ = 0 ∧ b₂ = 1 then 1 else 0
-  | 3, b₁, b₂ => if b₁ = 1 ∧ b₂ = 0 then 1 else 0
+/-- The part of the two-site physical operator carried by the outer qubits and the first flag, in
+the block `k`. -/
+private def outerFactor (X : Matrix (Fin 8) (Fin 8) ℂ) (k : Fin 2) :
+    Matrix (Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2) ℂ :=
+  Matrix.of fun a b => (Cmat k a.1 b.1 / 2 : ℂ) * flagMatrix k a.2.2 b.2.2 *
+    X (physIdx a.2.1 b.2.1 k) (physIdx a.1 b.1 k)
 
-/-- The flag shift attached to a bond outcome: the antisymmetric outcome
-flips the decoded flag, the others leave it alone. -/
-def bondShift : Fin 4 → Fin 2
-  | 0 => 0
-  | 1 => 1
-  | 2 => 0
-  | 3 => 0
-
-/-- **The bond basis is orthonormal.** -/
-lemma bondVec_completeness (b₁ b₂ c₁ c₂ : Fin 2) :
-    ∑ v : Fin 4, bondVec v b₁ b₂ * bondVec v c₁ c₂ = if b₁ = c₁ ∧ b₂ = c₂ then 1 else 0 := by
-  have h2 := inv_sqrt_two_mul_self
-  fin_cases b₁ <;> fin_cases b₂ <;> fin_cases c₁ <;> fin_cases c₂ <;>
-    simp [Fin.sum_univ_four, bondVec, tau, h2] <;> norm_num
-
-/-- The real weight contributed by one coarse-graining Kraus label to the
-one-site physical closure. -/
-def coarseWeight (v : Fin 4) (k f₁ f₂ L L' : Fin 2) : ℝ :=
-  ∑ b : Fin 2, ∑ c : Fin 2,
-    bondVec v b b * bondVec v c c * (Cmat k L L' * tau k f₁ / 2 * (Cmat k b c * tau k f₂ / 2))
-
-/-- The pairing of a bond outcome with the bond matrix $C_k$: the symmetric outcome gives
-$x = 7/8$, the antisymmetric one $\pm y = \pm 1/8$ with the flag sign, the others zero. -/
-private lemma bondVec_Cmat_sum (v : Fin 4) (k : Fin 2) :
-    ∑ b : Fin 2, ∑ c : Fin 2, bondVec v b b * bondVec v c c * Cmat k b c =
-      if v = 0 then 7 / 8 else if v = 1 then tau k 1 / 8 else 0 := by
-  have h2 := inv_sqrt_two_mul_self
-  fin_cases v
-  · fin_cases k <;> simp [Fin.sum_univ_two, bondVec, Cmat, cDiag_eq, cOff_eq, h2] <;> norm_num
-  · fin_cases k <;> simp [Fin.sum_univ_two, bondVec, Cmat, cDiag_eq, cOff_eq, tau, h2] <;>
-      norm_num
-  · simp [Fin.sum_univ_two, bondVec]
-  · simp [Fin.sum_univ_two, bondVec]
-
-/-- The outer bond matrix entry and the flag signs factor out of the coarse-graining
-weight. -/
-private lemma coarseWeight_eq (v : Fin 4) (k f₁ f₂ L L' : Fin 2) :
-    coarseWeight v k f₁ f₂ L L' = Cmat k L L' * (tau k f₁ * tau k f₂) / 4 *
-      if v = 0 then 7 / 8 else if v = 1 then tau k 1 / 8 else 0 := by
-  rw [← bondVec_Cmat_sum, coarseWeight, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  ring
-
-/-- **The scalar identity behind the coarse-graining channel.**  Summed over
-the bond outcomes and the two site flags compatible with a prescribed one-site
-flag, the weights of the two symmetric bond outcomes recombine into half the
-bond matrix $C_k$ of the twisted dimer, with the flag sign $\tau_k$. -/
-lemma coarseWeight_sum (k F L L' : Fin 2) :
-    ∑ t : Fin 4 × Fin 2 × Fin 2,
-        (if t.2.1 + t.2.2 + bondShift t.1 = F then coarseWeight t.1 k t.2.1 t.2.2 L L' else 0) =
-      Cmat k L L' * tau k F / 2 := by
-  have h0 : tau k 0 = 1 := by simp [tau]
-  have h1 : tau k 1 * tau k 1 = 1 := by fin_cases k <;> simp [tau]
-  simp only [coarseWeight_eq]
-  generalize Cmat k L L' = C
-  fin_cases F <;>
-    simp [Fintype.sum_prod_type, Fin.sum_univ_four, Fin.sum_univ_two, bondShift, h0, h1]
-  · linear_combination (C / 16) * h1
-  · ring
-
-/-- **The two-site physical closure on a fibre of the coarse-graining map.** -/
-lemma physClose2_T_fiber (X : Matrix (Fin 8) (Fin 8) ℂ) (L L' R R' f₁ f₂ b₁ b₂ c₁ c₂ : Fin 2) :
-    physClose2 T X (physIdx L b₁ f₁, physIdx b₂ R f₂) (physIdx L' c₁ f₁, physIdx c₂ R' f₂) =
-      if b₁ = b₂ ∧ c₁ = c₂ then
-        ∑ k : Fin 2, ((Cmat k L L' * tau k f₁ / 2 * (Cmat k b₂ c₂ * tau k f₂ / 2) : ℝ) : ℂ) *
-          X (physIdx R R' k) (physIdx L L' k)
-      else 0 := by
+private lemma physClose2_T_eq_sum (X : Matrix (Fin 8) (Fin 8) ℂ) :
+    physClose2 T X =
+      (∑ k, outerFactor X k ⊗ₖ ((1 / 2 : ℂ) • bondState k ⊗ₖ flagMatrix k)).submatrix
+        outerCellEquiv outerCellEquiv := by
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
   rw [physClose2_T]
-  by_cases h : b₁ = b₂ ∧ c₁ = c₂
-  · rw [ite_eq_left (show IsBondMatchedPair (physIdx L b₁ f₁) (physIdx b₂ R f₂) ∧
-      IsBondMatchedPair (physIdx L' c₁ f₁) (physIdx c₂ R' f₂) from
-        ⟨by simp [IsBondMatchedPair, h.1], by simp [IsBondMatchedPair, h.2]⟩),
-      ite_eq_left h]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [coef_physIdx, coef_physIdx, ite_eq_left rfl, ite_eq_left rfl]
-    simp only [bitL_physIdx, bitR_physIdx]
-    push_cast
-    ring
-  · rw [ite_eq_right h]
-    refine ite_eq_right fun hc => ?_
-    exact absurd
-      ⟨by simpa [IsBondMatchedPair] using hc.1, by simpa [IsBondMatchedPair] using hc.2⟩ h
+  simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kronecker_apply, outerFactor,
+    Matrix.of_apply, Matrix.smul_apply, smul_eq_mul, bondState_apply, outerCellEquiv,
+    Equiv.coe_fn_mk, flagMatrix, Matrix.diagonal_apply, IsBondMatchedPair, coef]
+  split_ifs <;> simp_all
+  ring_nf
 
-/-! ### The coarse-graining Kraus family -/
+private lemma insertion_eq_sum (X : Matrix (Fin 8) (Fin 8) ℂ) :
+    (physClose1 T X ⊗ₖ (sigma ⊗ₖ ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)))).submatrix
+        cellInsertionEquiv.symm cellInsertionEquiv.symm =
+      (∑ k, outerFactor X k ⊗ₖ ((1 / 2 : ℂ) • sigma ⊗ₖ flagMatrix k)).submatrix
+        outerCellEquiv outerCellEquiv := by
+  have htau (k f g : Fin 2) : tau k (f + g) = tau k f * tau k g := by
+    fin_cases k <;> fin_cases f <;> fin_cases g <;> simp [tau]
+  ext ⟨i₁, i₂⟩ ⟨j₁, j₂⟩
+  simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kronecker_apply, outerFactor,
+    Matrix.of_apply, Matrix.smul_apply, smul_eq_mul, outerCellEquiv, cellInsertionEquiv,
+    Equiv.coe_fn_mk, Equiv.coe_fn_symm_mk, physClose1_T, coef_physIdx, bitL_physIdx, bitR_physIdx,
+    flagMatrix, Matrix.diagonal_apply, Matrix.one_apply, htau, Finset.sum_mul]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  by_cases h₂ : bitF i₂ = bitF j₂
+  · by_cases h₁ : bitF i₁ = bitF j₁
+    · simp [h₁, h₂]
+      ring_nf
+    · simp [h₁, h₂]
+  · simp [h₂]
 
-/-- The support condition of the coarse-graining Kraus operators. -/
-def IsCoarseSupported (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (i : Fin 8 × Fin 8) : Prop :=
-  ((bitF i.1 = f₁ ∧ bitL i.1 = bitL j) ∧ (bitF i.2 = f₂ ∧ bitR i.2 = bitR j)) ∧
-    bitF j = f₁ + f₂ + bondShift v
+/-- The controlled flag flip on the inner qubits and the second flag of two sites. -/
+def twoSiteUnitary : Matrix (Fin 8 × Fin 8) (Fin 8 × Fin 8) ℂ :=
+  ((1 : Matrix (Fin 2 × Fin 2 × Fin 2) (Fin 2 × Fin 2 × Fin 2) ℂ) ⊗ₖ localV).submatrix
+    outerCellEquiv outerCellEquiv
 
-instance decidableIsCoarseSupported (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (i : Fin 8 × Fin 8) :
-    Decidable (IsCoarseSupported v f₁ f₂ j i) := by
-  unfold IsCoarseSupported
-  infer_instance
+private lemma twoSiteUnitary_conjTranspose : twoSiteUnitaryᴴ = twoSiteUnitary := by
+  rw [twoSiteUnitary, Matrix.conjTranspose_submatrix, Matrix.conjTranspose_kronecker,
+    Matrix.conjTranspose_one, localV_conjTranspose]
 
-/-- The Kraus operator of the coarse-graining channel at the label
-$(v, f_1, f_2)$: it reads the bond pair in the basis vector `v`, requires the
-site flags $f_1, f_2$, and returns the one-site letter with the decoded flag. -/
-def coarseKraus (v : Fin 4) (f₁ f₂ : Fin 2) : Matrix (Fin 8) (Fin 8 × Fin 8) ℂ :=
-  Matrix.of fun j i =>
-    if IsCoarseSupported v f₁ f₂ j i then ((bondVec v (bitR i.1) (bitL i.2) : ℝ) : ℂ) else 0
+lemma twoSiteUnitary_conjTranspose_mul : twoSiteUnitaryᴴ * twoSiteUnitary = 1 := by
+  rw [twoSiteUnitary_conjTranspose, twoSiteUnitary, Matrix.submatrix_mul_equiv,
+    ← Matrix.mul_kronecker_mul, localV_mul_self, one_mul, Matrix.one_kronecker_one,
+    Matrix.submatrix_one_equiv]
 
-/-- The coarse-graining map, from two-site to one-site physical operators. -/
-def coarseMap :
-    Matrix (Fin 8 × Fin 8) (Fin 8 × Fin 8) ℂ →ₗ[ℂ] Matrix (Fin 8) (Fin 8) ℂ :=
-  Kraus.mapLM fun t : Fin 4 × Fin 2 × Fin 2 => coarseKraus t.1 t.2.1 t.2.2
+/-- The two-site physical operator of the twisted dimer is its one-site physical operator with
+the bond state and a uniform flag inserted, conjugated by the controlled flag flip. -/
+theorem physClose2_T_eq_conj (X : Matrix (Fin 8) (Fin 8) ℂ) :
+    physClose2 T X = twoSiteUnitary *
+      (physClose1 T X ⊗ₖ (sigma ⊗ₖ ((1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ)))).submatrix
+        cellInsertionEquiv.symm cellInsertionEquiv.symm * twoSiteUnitaryᴴ := by
+  rw [insertion_eq_sum, twoSiteUnitary_conjTranspose, twoSiteUnitary, Matrix.submatrix_mul_equiv,
+    Matrix.submatrix_mul_equiv, physClose2_T_eq_sum, Finset.mul_sum, Finset.sum_mul]
+  congr 1
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have h := localV_conjugate k
+  rw [localV_conjTranspose] at h
+  rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul, one_mul, mul_one,
+    mul_smul_comm, smul_mul_assoc, h]
 
-/-- The coarse-graining Kraus entries are real. -/
-lemma coarseKraus_star (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (i : Fin 8 × Fin 8) :
-    star (coarseKraus v f₁ f₂ j i) = coarseKraus v f₁ f₂ j i := by
-  simp only [coarseKraus, Matrix.of_apply]
-  split_ifs
-  · exact Complex.conj_ofReal _
-  · exact star_zero _
-
-/-- Contracting a coarse-graining Kraus operator against a two-site vector
-sums over the bond bits of its fibre. -/
-lemma coarseKraus_row_sum (v : Fin 4) (f₁ f₂ : Fin 2) (j : Fin 8) (g : Fin 8 × Fin 8 → ℂ) :
-    (∑ i : Fin 8 × Fin 8, coarseKraus v f₁ f₂ j i * g i) =
-      if bitF j = f₁ + f₂ + bondShift v then
-        ∑ b₁ : Fin 2, ∑ b₂ : Fin 2, ((bondVec v b₁ b₂ : ℝ) : ℂ) *
-          g (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂)
-      else 0 := by
-  by_cases hf : bitF j = f₁ + f₂ + bondShift v
-  · rw [ite_eq_left hf]
-    have hcongr : ∀ i : Fin 8 × Fin 8, coarseKraus v f₁ f₂ j i * g i =
-        if (bitF i.1 = f₁ ∧ bitL i.1 = bitL j) ∧ (bitF i.2 = f₂ ∧ bitR i.2 = bitR j) then
-          ((bondVec v (bitR i.1) (bitL i.2) : ℝ) : ℂ) * g i else 0 := by
-      intro i
-      simp only [coarseKraus, Matrix.of_apply]
-      by_cases hi : (bitF i.1 = f₁ ∧ bitL i.1 = bitL j) ∧ (bitF i.2 = f₂ ∧ bitR i.2 = bitR j)
-      · rw [ite_eq_left (show IsCoarseSupported v f₁ f₂ j i from ⟨hi, hf⟩), ite_eq_left hi]
-      · rw [ite_eq_right fun hc => hi hc.1, ite_eq_right hi, zero_mul]
-    rw [Finset.sum_congr rfl fun i _ => hcongr i, pair_fiber_sum]
-    simp only [bitR_physIdx, bitL_physIdx]
-  · rw [ite_eq_right hf]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    simp only [coarseKraus, Matrix.of_apply]
-    rw [ite_eq_right fun hc => hf hc.2, zero_mul]
-
-/-- One diagonal term of the coarse-graining resolution of the identity. -/
-lemma coarseKraus_res_term (v : Fin 4) (f₁ f₂ : Fin 2) (i i' : Fin 8 × Fin 8) :
-    (∑ j : Fin 8, star (coarseKraus v f₁ f₂ j i) * coarseKraus v f₁ f₂ j i') =
-      if ((bitF i.1 = f₁ ∧ bitF i.2 = f₂) ∧ (bitF i'.1 = f₁ ∧ bitF i'.2 = f₂)) ∧
-          (bitL i.1 = bitL i'.1 ∧ bitR i.2 = bitR i'.2) then
-        ((bondVec v (bitR i.1) (bitL i.2) * bondVec v (bitR i'.1) (bitL i'.2) : ℝ) : ℂ)
-      else 0 := by
-  by_cases h : ((bitF i.1 = f₁ ∧ bitF i.2 = f₂) ∧ (bitF i'.1 = f₁ ∧ bitF i'.2 = f₂)) ∧
-      (bitL i.1 = bitL i'.1 ∧ bitR i.2 = bitR i'.2)
-  · rw [ite_eq_left h]
-    have hcongr : ∀ j : Fin 8, star (coarseKraus v f₁ f₂ j i) * coarseKraus v f₁ f₂ j i' =
-        if bitF j = f₁ + f₂ + bondShift v ∧ bitL j = bitL i.1 ∧ bitR j = bitR i.2 then
-          ((bondVec v (bitR i.1) (bitL i.2) * bondVec v (bitR i'.1) (bitL i'.2) : ℝ) : ℂ)
-        else 0 := by
-      intro j
-      rw [coarseKraus_star]
-      simp only [coarseKraus, Matrix.of_apply]
-      by_cases hj : bitF j = f₁ + f₂ + bondShift v ∧ bitL j = bitL i.1 ∧ bitR j = bitR i.2
-      · rw [ite_eq_left (show IsCoarseSupported v f₁ f₂ j i from
-          ⟨⟨⟨h.1.1.1, hj.2.1.symm⟩, h.1.1.2, hj.2.2.symm⟩, hj.1⟩),
-          ite_eq_left (show IsCoarseSupported v f₁ f₂ j i' from
-          ⟨⟨⟨h.1.2.1, (hj.2.1.trans h.2.1).symm⟩, h.1.2.2, (hj.2.2.trans h.2.2).symm⟩, hj.1⟩),
-          ← Complex.ofReal_mul, ite_eq_left hj]
-      · have hz : ¬ IsCoarseSupported v f₁ f₂ j i := fun hc =>
-          hj ⟨hc.2, hc.1.1.2.symm, hc.1.2.2.symm⟩
-        rw [ite_eq_right hz, zero_mul, ite_eq_right hj]
-    rw [Finset.sum_congr rfl fun j _ => hcongr j]
-    exact one_site_fiber_sum _ _ _ _
-  · rw [ite_eq_right h]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    rw [coarseKraus_star]
-    simp only [coarseKraus, Matrix.of_apply]
-    by_cases h1 : IsCoarseSupported v f₁ f₂ j i
-    · by_cases h2 : IsCoarseSupported v f₁ f₂ j i'
-      · exact absurd ⟨⟨⟨h1.1.1.1, h1.1.2.1⟩, h2.1.1.1, h2.1.2.1⟩,
-          h1.1.1.2.trans h2.1.1.2.symm, h1.1.2.2.trans h2.1.2.2.symm⟩ h
-      · rw [ite_eq_right h2, mul_zero]
-    · rw [ite_eq_right h1, zero_mul]
-
-/-- Summing over the Kraus labels whose flags are prescribed leaves a sum over
-the bond outcome. -/
-lemma sum_bond_selector (F₁ F₂ : Fin 2) (V : Fin 4 × Fin 2 × Fin 2 → ℂ) :
-    (∑ t : Fin 4 × Fin 2 × Fin 2, if t.2.1 = F₁ ∧ t.2.2 = F₂ then V t else 0) =
-      ∑ v : Fin 4, V (v, F₁, F₂) := by
-  fin_cases F₁ <;> fin_cases F₂ <;>
-    simp [Fintype.sum_prod_type, Fin.sum_univ_four, Fin.sum_univ_two]
-
-/-- **The coarse-graining Kraus family resolves the identity.** -/
-theorem coarseKraus_resolution :
-    ∑ t : Fin 4 × Fin 2 × Fin 2,
-        (coarseKraus t.1 t.2.1 t.2.2)ᴴ * coarseKraus t.1 t.2.1 t.2.2 =
-      (1 : Matrix (Fin 8 × Fin 8) (Fin 8 × Fin 8) ℂ) := by
-  ext i i'
-  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [Finset.sum_congr rfl fun t _ => coarseKraus_res_term t.1 t.2.1 t.2.2 i i']
-  by_cases hb : (bitF i.1 = bitF i'.1 ∧ bitF i.2 = bitF i'.2) ∧
-      (bitL i.1 = bitL i'.1 ∧ bitR i.2 = bitR i'.2)
-  · have hiff : ∀ t : Fin 4 × Fin 2 × Fin 2,
-        ((((bitF i.1 = t.2.1 ∧ bitF i.2 = t.2.2) ∧ (bitF i'.1 = t.2.1 ∧ bitF i'.2 = t.2.2)) ∧
-          (bitL i.1 = bitL i'.1 ∧ bitR i.2 = bitR i'.2)) ↔
-            (t.2.1 = bitF i.1 ∧ t.2.2 = bitF i.2)) := by
-      intro t
-      constructor
-      · rintro ⟨⟨⟨h1, h2⟩, _⟩, _⟩
-        exact ⟨h1.symm, h2.symm⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨⟨⟨h1.symm, h2.symm⟩, by rw [← hb.1.1, h1], by rw [← hb.1.2, h2]⟩, hb.2⟩
-    simp only [hiff]
-    rw [sum_bond_selector, ← Complex.ofReal_sum, bondVec_completeness, Matrix.one_apply]
-    by_cases hc : bitR i.1 = bitR i'.1 ∧ bitL i.2 = bitL i'.2
-    · rw [ite_eq_left hc, ite_eq_left (show i = i' from Prod.ext
-        (eq_of_bits hb.2.1 hc.1 hb.1.1) (eq_of_bits hc.2 hb.2.2 hb.1.2))]
-      norm_num
-    · rw [ite_eq_right hc, ite_eq_right (show ¬ i = i' from fun hii => hc
-        ⟨by rw [hii], by rw [hii]⟩)]
-      norm_num
-  · have hzero : ∀ t : Fin 4 × Fin 2 × Fin 2,
-        ¬ (((bitF i.1 = t.2.1 ∧ bitF i.2 = t.2.2) ∧ (bitF i'.1 = t.2.1 ∧ bitF i'.2 = t.2.2)) ∧
-          (bitL i.1 = bitL i'.1 ∧ bitR i.2 = bitR i'.2)) := by
-      rintro t ⟨⟨⟨h1, h2⟩, h1', h2'⟩, h3⟩
-      exact hb ⟨⟨h1.trans h1'.symm, h2.trans h2'.symm⟩, h3⟩
-    rw [Finset.sum_congr rfl fun t _ => ite_eq_right (hzero t), Finset.sum_const_zero,
-      Matrix.one_apply]
-    refine (ite_eq_right fun hii => ?_).symm
-    exact absurd ⟨⟨by rw [hii], by rw [hii]⟩, by rw [hii], by rw [hii]⟩ hb
-
-/-- **The coarse-graining map is trace-preserving completely positive.** -/
-theorem coarseMap_isChannel : IsChannel coarseMap :=
-  Kraus.isChannel_mapLM _ coarseKraus_resolution
-
-/-! ### The coarse-graining map on the physical closures -/
-
-/-- One Kraus term of the coarse-graining map, evaluated at a pair of one-site
-letters. -/
-lemma coarseKraus_conj_term (v : Fin 4) (f₁ f₂ : Fin 2) (X : Matrix (Fin 8) (Fin 8) ℂ)
-    (j j' : Fin 8) :
-    (∑ i' : Fin 8 × Fin 8, (∑ i : Fin 8 × Fin 8, coarseKraus v f₁ f₂ j i * physClose2 T X i i') *
-        star (coarseKraus v f₁ f₂ j' i')) =
-      if bitF j = f₁ + f₂ + bondShift v ∧ bitF j' = f₁ + f₂ + bondShift v then
-        ∑ k : Fin 2, ((coarseWeight v k f₁ f₂ (bitL j) (bitL j') : ℝ) : ℂ) *
-          X (physIdx (bitR j) (bitR j') k) (physIdx (bitL j) (bitL j') k)
-      else 0 := by
-  rw [Finset.sum_congr rfl fun i' _ => by
-    rw [coarseKraus_row_sum v f₁ f₂ j fun i => physClose2 T X i i']]
-  by_cases hj : bitF j = f₁ + f₂ + bondShift v
-  · rw [Finset.sum_congr rfl fun i' _ => by rw [ite_eq_left hj]]
-    have hswap : ∀ (W : Fin 2 → Fin 2 → Fin 8 × Fin 8 → ℂ) (S : Fin 8 × Fin 8 → ℂ),
-        (∑ i' : Fin 8 × Fin 8, (∑ b₁ : Fin 2, ∑ b₂ : Fin 2, W b₁ b₂ i') * S i') =
-          ∑ b₁ : Fin 2, ∑ b₂ : Fin 2, ∑ i' : Fin 8 × Fin 8, W b₁ b₂ i' * S i' := by
-      intro W S
-      simp_rw [Finset.sum_mul]
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun b₁ _ => Finset.sum_comm
-    rw [hswap (fun b₁ b₂ i' => ((bondVec v b₁ b₂ : ℝ) : ℂ) *
-      physClose2 T X (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂) i')
-      fun i' => star (coarseKraus v f₁ f₂ j' i')]
-    have hinner : ∀ b₁ b₂ : Fin 2,
-        (∑ i' : Fin 8 × Fin 8, ((bondVec v b₁ b₂ : ℝ) : ℂ) *
-            physClose2 T X (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂) i' *
-            star (coarseKraus v f₁ f₂ j' i')) =
-          ((bondVec v b₁ b₂ : ℝ) : ℂ) *
-            (if bitF j' = f₁ + f₂ + bondShift v then
-              ∑ c₁ : Fin 2, ∑ c₂ : Fin 2, ((bondVec v c₁ c₂ : ℝ) : ℂ) *
-                physClose2 T X (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂)
-                  (physIdx (bitL j') c₁ f₁, physIdx c₂ (bitR j') f₂)
-            else 0) := by
-      intro b₁ b₂
-      have hterm : ∀ i' : Fin 8 × Fin 8,
-          ((bondVec v b₁ b₂ : ℝ) : ℂ) *
-              physClose2 T X (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂) i' *
-              star (coarseKraus v f₁ f₂ j' i') =
-            ((bondVec v b₁ b₂ : ℝ) : ℂ) * (coarseKraus v f₁ f₂ j' i' *
-              physClose2 T X (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂) i') := by
-        intro i'
-        rw [coarseKraus_star]
-        ring
-      rw [Finset.sum_congr rfl fun i' _ => hterm i', ← Finset.mul_sum,
-        coarseKraus_row_sum v f₁ f₂ j' fun i' =>
-          physClose2 T X (physIdx (bitL j) b₁ f₁, physIdx b₂ (bitR j) f₂) i']
-    rw [Finset.sum_congr rfl fun b₁ _ => Finset.sum_congr rfl fun b₂ _ => hinner b₁ b₂]
-    by_cases hj' : bitF j' = f₁ + f₂ + bondShift v
-    · rw [ite_eq_left ⟨hj, hj'⟩]
-      simp only [ite_eq_left hj', physClose2_T_fiber, coarseWeight, Fin.sum_univ_two]
-      norm_num
-      ring
-    · rw [ite_eq_right fun hc => hj' hc.2]
-      simp [ite_eq_right hj']
-  · rw [ite_eq_right fun hc => hj hc.1]
-    refine Finset.sum_eq_zero fun i' _ => ?_
-    rw [ite_eq_right hj, zero_mul]
-
-/-- **The coarse-graining map carries the two-site physical closure of the
-twisted dimer back to its one-site physical closure.**  Together with
-`coarseMap_isChannel`, this is the map `S` of arXiv:1606.00608,
-Definition 4.1 (paper label eq:Smap). -/
-theorem coarseMap_physClose2 (X : Matrix (Fin 8) (Fin 8) ℂ) :
-    coarseMap (physClose2 T X) = physClose1 T X := by
-  ext j j'
-  change (∑ t : Fin 4 × Fin 2 × Fin 2, coarseKraus t.1 t.2.1 t.2.2 * physClose2 T X *
-      (coarseKraus t.1 t.2.1 t.2.2)ᴴ) j j' = _
-  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  simp only [coarseKraus_conj_term]
-  rw [physClose1_T]
-  by_cases e : bitF j = bitF j'
-  · have hiff : ∀ t : Fin 4 × Fin 2 × Fin 2,
-        ((bitF j = t.2.1 + t.2.2 + bondShift t.1 ∧ bitF j' = t.2.1 + t.2.2 + bondShift t.1) ↔
-          (t.2.1 + t.2.2 + bondShift t.1 = bitF j)) := by
-      intro t
-      exact ⟨fun h => h.1.symm, fun h => ⟨h.symm, e ▸ h.symm⟩⟩
-    simp only [hiff]
-    have hdist : ∀ t : Fin 4 × Fin 2 × Fin 2,
-        (if t.2.1 + t.2.2 + bondShift t.1 = bitF j then
-            ∑ k : Fin 2, ((coarseWeight t.1 k t.2.1 t.2.2 (bitL j) (bitL j') : ℝ) : ℂ) *
-              X (physIdx (bitR j) (bitR j') k) (physIdx (bitL j) (bitL j') k)
-          else 0) =
-          ∑ k : Fin 2,
-            ((if t.2.1 + t.2.2 + bondShift t.1 = bitF j then
-              coarseWeight t.1 k t.2.1 t.2.2 (bitL j) (bitL j') else 0 : ℝ) : ℂ) *
-              X (physIdx (bitR j) (bitR j') k) (physIdx (bitL j) (bitL j') k) := by
-      intro t
-      by_cases hc : t.2.1 + t.2.2 + bondShift t.1 = bitF j
-      · simp only [ite_eq_left hc]
-      · simp [hc]
-    rw [Finset.sum_congr rfl fun t _ => hdist t, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [← Finset.sum_mul, ← Complex.ofReal_sum, coarseWeight_sum, coef, ite_eq_left e]
-  · have hzero : ∀ t : Fin 4 × Fin 2 × Fin 2,
-        ¬ (bitF j = t.2.1 + t.2.2 + bondShift t.1 ∧ bitF j' = t.2.1 + t.2.2 + bondShift t.1) := by
-      rintro t ⟨h1, h2⟩
-      exact e (h1.trans h2.symm)
-    rw [Finset.sum_congr rfl fun t _ => ite_eq_right (hzero t), Finset.sum_const_zero]
-    refine (Finset.sum_eq_zero fun k _ => ?_).symm
-    rw [coef, ite_eq_right e, zero_mul]
-
-/-- **The $\mathbb Z_2$-twisted quantum dimer is a renormalization fixed
-point.**  The coarse-graining map and the refinement map are the
-trace-preserving completely positive maps `S` and `T` of arXiv:1606.00608,
-Definition 4.1 (paper label RFPMixedTS, line 657).  The tensor is a project
+/-- **The $\mathbb Z_2$-twisted quantum dimer is a renormalization fixed point** in the sense of
+arXiv:1606.00608, Definition 4.1 (paper label RFPMixedTS, line 657). The tensor is a project
 example, not a tensor stated in the source. -/
 theorem isRFPViaTS_T : IsRFPViaTS T :=
-  ⟨coarseMap, refineMap, coarseMap_isChannel, refineMap_isChannel,
-    coarseMap_physClose2, refineMap_physClose1⟩
+  isRFPViaTS_of_physClose2_eq_conj T cellInsertionEquiv (ω := sigma ⊗ₖ ((1 / 2 : ℂ) • 1))
+    (sigma_posSemidef.kronecker (Matrix.PosSemidef.one.smul (by positivity)))
+    (by rw [Matrix.trace_kronecker, trace_sigma]; simp [Matrix.trace_smul])
+    twoSiteUnitary_conjTranspose_mul physClose2_T_eq_conj
 
 end MPOTensor.TwistedDimer

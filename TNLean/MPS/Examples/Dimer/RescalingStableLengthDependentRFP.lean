@@ -78,10 +78,9 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 
 ## Completed structure and explicit vertical identification
 
-* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that the
-  refinement and coarse-graining maps are trace-preserving completely positive,
-  establishes both local renormalization equations, and packages them as
-  `isRFPViaTS_R : IsRFPViaTS R`.
+* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that
+  two sites are one site with a bond state inserted between its halves, and
+  deduces `isRFPViaTS_R : IsRFPViaTS R`.
 * The literal CPSV canonical form of `R` (eq. `II_CF1`) is proved in
   `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
   (`R_isCanonicalForm`): a single retained normal block occupying the
@@ -127,6 +126,7 @@ lemma A_trace (k : Fin 4) : Matrix.trace (A k) = if k = 0 ∨ k = 1 then (4/5 : 
 
 /-! ### The MPO tensor (undone-vertical reading) -/
 
+/-- The index `(x, y) ↦ 2 x + y` of `Fin 4`. -/
 def bondEquiv : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
 
 /-- The rescaling-stable length-dependent example.
@@ -137,22 +137,6 @@ view gives the MPO tensor `R^{pq}_{ab} = (25/32)·B^{ab}_{pq}`, i.e.
 `(p₁,p₂) = bondEquiv⁻¹ p` etc.
 
 Source: arXiv:1606.00608, lines 995--1010 (project example). -/
-@[simp] lemma bondEquiv_symm_val (k : Fin 4) : bondEquiv.symm k =
-    match k with
-    | 0 => ((0 : Fin 2), (0 : Fin 2))
-    | 1 => ((0 : Fin 2), (1 : Fin 2))
-    | 2 => ((1 : Fin 2), (0 : Fin 2))
-    | 3 => ((1 : Fin 2), (1 : Fin 2)) := by
-  fin_cases k <;> rfl
-
-lemma bondEquiv_val (x y : Fin 2) : bondEquiv (x, y) =
-    match x, y with
-    | 0, 0 => (0 : Fin 4)
-    | 0, 1 => (1 : Fin 4)
-    | 1, 0 => (2 : Fin 4)
-    | 1, 1 => (3 : Fin 4) := by
-  fin_cases x <;> fin_cases y <;> rfl
-
 def R : MPOTensor 4 4 :=
   fun (p, q) a b => (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ))
     (bondEquiv.symm p) (bondEquiv.symm q)

@@ -595,7 +595,6 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
 public import TNLean.MPS.Examples.Dimer.TwistedDimerNotSimple
 public import TNLean.MPS.Examples.Dimer.TwistedDimerPairs
 public import TNLean.MPS.Examples.Dimer.TwistedDimerProductLaw
-public import TNLean.MPS.Examples.Dimer.TwistedDimerRefine
 public import TNLean.MPS.Examples.Dimer.TwistedDimerSymmetry
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
@@ -1440,6 +1439,7 @@ public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
