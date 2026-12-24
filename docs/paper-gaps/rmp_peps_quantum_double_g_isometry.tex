@@ -8,7 +8,7 @@
 \date{2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{What the sources print}
 Definition~``def:2d-Ug-inj'' of \cite{Schuch2010PEPS} calls a PEPS tensor
@@ -189,11 +189,13 @@ the untwisted projector and its rank persist only when the internal operators
 can be removed by a vertex gauge.
 
 \section{The torus models}
-The scope restrictions below come from the finite torus.
+Three models of the finite torus occur.
 \begin{enumerate}
     \item \emph{Simple torus graph.} Statements on the simple graph require
     both periods to be at least three. For smaller periods the lattice has
-    parallel bonds or loops, which a simple graph does not represent.
+    parallel bonds or loops, which a simple graph does not represent. The
+    ground-space, entropy and local-equivalence statements are also proved on
+    the labelled-bond torus.
     \item \emph{Labelled bonds.} The model that keeps parallel bonds covers
     all periods $w,h\geq2$. Period one, where a bond joins a site to itself,
     is outside the four-site plaquette parent model.
@@ -252,25 +254,56 @@ as kernels.
 
 \section{Entropy and local observables}
 Theorem~6.9 of \cite{Schuch2010PEPS} is formalized for tensors that are
-$G$-isometric for the regular representation, on tori with both periods at
-least three and contiguous regions $D$ with simply connected cell realization
-and nonempty boundary, which may cross either seam. All nonzero superpositions
+$G$-isometric for the regular representation, on every torus and for every
+contiguous region $D$ with simply connected cell realization, which may cross
+either seam. The number $|\partial D|$ counts the labelled bonds with one end in
+$D$, so parallel bonds are counted separately. All nonzero superpositions
 of commuting closures have the same normalized reduced density on $D$. Its rank
 is $|G|^{|\partial D|-1}$, its spectrum is flat, and every R\'enyi entropy of
 finite order $\alpha\geq0$ is $(|\partial D|-1)\log|G|$.\footnote{Results:
-    \leanid{TNLean.PEPS.IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected}
+    \leanid{TNLean.PEPS.IsGIsometric.exists_torusRegion_common_density}
     and
-    \leanid{TNLean.PEPS.IsGIsometric.exists_torusParentKernel_common_density_of_isSimplyConnected}.
+    \leanid{TNLean.PEPS.IsGIsometric.exists_torusGroundState_common_density}.
     Source traceability: \path{Papers/1001.3807/paper_v3.tex}, lines
     1931--1990 and 2027--2072.}
-The unitary on the complement that removes the dependence on the closure is
-constructed from loops outside $D$ with the winding numbers of the boundary
-routes; the simply connected realization supplies these loops, and no condition
-on the holonomies is assumed. By the parent classification the conclusions hold
-for every nonzero ground vector. A unitary on the complement of the two
-coordinate stripes of width one relates any two normalized
-superpositions.\footnote{Result:
-    \leanid{TNLean.PEPS.IsGIsometric.torusClosureSuperpositionCut_stripe_local_equivalence}.}
+By the parent classification the conclusions hold for every nonzero ground
+vector. Any two ground states have the same normalized expectations on $D$ and
+are related by a unitary on the complement of $D$, and a unitary on the two
+coordinate stripes of width one relates any two normalized ground states; these are
+Corollary~6.8 and Theorem~6.7 of \cite{Schuch2010PEPS}.\footnote{Results:
+    \leanid{TNLean.PEPS.IsGIsometric.torusGroundState_local_equivalence} and
+    \leanid{TNLean.PEPS.IsGIsometric.torusGroundState_stripes_local_equivalence}.}
+
+The proof distinguishes the periods. A simply connected union of cells contains
+no complete row and no complete column, since a lift to the plane would increase
+one coordinate by the period along such a ring.\footnote{Results:
+    \leanid{TNLean.PEPS.exists_notMem_row_of_isSimplyConnected},
+    \leanid{TNLean.PEPS.exists_notMem_column_of_isSimplyConnected} and
+    \leanid{TNLean.PEPS.one_lt_periods_of_isSimplyConnected}.}
+\begin{enumerate}
+    \item If a period is one, every site is a complete row or column, and there is
+    no such region.
+    \item If a period is two, say the width, two horizontal neighbours form a
+    complete row. A contiguous region therefore lies in one column and misses a
+    site $(c,r)$ of it. The other column and the row $r$ lie outside $D$ and are
+    connected without crossing the seams. Hence an assignment $k$ of group elements
+    to the sites outside $D$ that satisfies $u_e k_{s(e)}=k_{t(e)}u'_e$ on the bonds
+    outside $D$, for the twists $u,u'$ of two closures, is constant and extends to
+    all bonds. The Gram matrix of the tensors outside $D$ is the sum over these $k$,
+    and the change of labels by $k$ on all bond ends does not affect the
+    $G$-invariant tensors in $D$. Since the twists can also be removed inside $D$,
+    every mixed reduced matrix of two closures is a multiple of $T_DT_D^\dagger$,
+    with $T_D$ the open contraction of $D$. This argument holds for a segment of
+    a row or column on any torus with periods at least two, and also for
+    noncommuting closure pairs.\footnote{Results:
+        \leanid{TNLean.PEPS.exists_twistedCutMatrix_common_density} and
+        \leanid{TNLean.PEPS.IsGIsometric.exists_common_density_of_column}.}
+    \item If both periods are at least three, the unitary on the complement that
+    removes the dependence on the closure is constructed from loops outside $D$ with
+    the winding numbers of the boundary routes; the simply connected realization
+    supplies these loops.\footnote{Result:
+        \leanid{TNLean.PEPS.IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected}.}
+\end{enumerate}
 
 Two variants have other hypotheses. On a coordinate rectangle that avoids the
 seams the same conclusion holds for superpositions of all closures, commuting
@@ -285,8 +318,10 @@ away from the region.\footnote{Results:
 
 For $G$-injective tensors only the rank is preserved by the local maps to the
 $G$-isometric state. This gives the rank and the zero-order entropy, the
-regular case of \cite[Corollary~6.10]{Schuch2010PEPS}.\footnote{Result:
-    \leanid{TNLean.PEPS.IsGInjective.torusPhysicalCut_rank_zeroEntropy_of_isSimplyConnected}.}
+content of \cite[Corollary~6.10]{Schuch2010PEPS}, on every torus and for every
+ground state.\footnote{Results:
+    \leanid{TNLean.PEPS.IsGInjective.torusRegion_rank_zeroEntropy} and
+    \leanid{TNLean.PEPS.IsGInjective.torusGroundState_rank_zeroEntropy}.}
 
 \section{Fluxes, charges and braiding}
 The source formulates the results of its Section~6.6 in the bulk, with remote
@@ -372,7 +407,9 @@ one tensor.
     trivial holonomy around the two non-contractible cycles, so the
     statement holds for that sector only. In the formalization, with the
     dual tensor at every site of a torus of width and height at least
-    three, the coefficient of the contracted network is $|G|$ at every
+    three, and on the labelled-bond torus for all positive periods
+    \cite{gap:rmp_peps_examples_small_torus}, the coefficient of the contracted
+    network is $|G|$ at every
     spin configuration obeying the vertex and plaquette rules with
     trivial holonomy around one row and one column, and $0$ elsewhere.
     The factor $|G|$ counts the colorings with given differences, which
@@ -415,21 +452,17 @@ Odd periods are excluded because the square torus has a proper two-colouring if
 and only if both periods are even.\footnote{Result:
     \leanid{TNLean.PEPS.exists_torusLabelledCheckerboardColoring_iff}.}
 
-\section{Verdict and elimination plan}
+\section{Verdict}
 Three deviations are permanent. The normalization constant $c$ and the choice
 of representation are conventions. The review's identification of the contracted
 dual network with the equal-weight superposition of all Gauss-law
 configurations holds on the torus only for trivial holonomy; the configurations
 of nontrivial holonomy have coefficient $0$.
 
-One restriction remains open. Theorems~6.7 and~6.9 and Corollaries~6.8 and~6.10 of
-\cite{Schuch2010PEPS}, on unitaries supported on two stripes, local
-indistinguishability and entropy, are stated for a torus of unspecified size and
-proved here for periods at least three. For a period equal to two the lattice has
-parallel bonds. The only simply connected regions are then segments of one row or
-column, and for these the entropy statement is not yet proved on the lattice with
-labelled bonds. For a period equal to one there is no such region, because the bond of
-a site to itself closes around the torus.
+No restriction remains. Theorems~6.7 and~6.9 and Corollaries~6.8 and~6.10 of
+\cite{Schuch2010PEPS} were first proved for periods at least three only. They are now
+proved for all periods at least two. With a period equal to one there is no
+region as in Theorem~6.9, and the two stripes of Theorem~6.7 are the whole lattice.
 
 The other differences are not restrictions of the source.
 \begin{itemize}

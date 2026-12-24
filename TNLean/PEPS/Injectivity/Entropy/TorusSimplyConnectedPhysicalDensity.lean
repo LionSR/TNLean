@@ -26,7 +26,8 @@ expectations agree and a complementary physical unitary relates any two.
 induced occupied graph is connected, expressing the contiguous block required by SCP10, lines
 1931–1933 and 1349–1354. This condition is separate from simple connectedness of the closed-cell
 union, which may admit diagonal contacts between otherwise disconnected occupied components.
-Spanning trees, roots, boundary enumerations, and exterior loops are derived internally. See
+Spanning trees, roots, boundary enumerations, and exterior loops are derived internally.
+`IsGIsometric.exists_torusRegion_common_density` covers all periods at least two. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: SCP10, arXiv:1001.3807, Theorem 6.7, Corollary 6.8, and

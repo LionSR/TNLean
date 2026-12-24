@@ -111,7 +111,7 @@ notes, are in the QICLean repository and are published at
 - [`rmp_peps_czx_bond_orientation`](rmp_peps_czx_bond_orientation.tex) (false source, resolved): The CZX Tensor: Orientation of the Bond Labels
 - [`rmp_peps_czx_boundary_chain`](rmp_peps_czx_boundary_chain.tex) (scope restriction, resolved): The CZX PEPS: Arbitrary-Region Reduced Density, Boundary Symmetry, and Parent Completeness
 - [`rmp_peps_examples_small_torus`](rmp_peps_examples_small_torus.tex) (scope restriction, resolved): Two-Dimensional PEPS Examples: Tori of Width Two
-- [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, open): Quantum-Double PEPS: Normalization, Representations and Scope
+- [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, resolved): Quantum-Double PEPS: Normalization, Representations and Scope
 - [`rmp_peps_rvb_bond_vacuum`](rmp_peps_rvb_bond_vacuum.tex) (local correction, resolved): The RVB Tensor: the Singlet Matrix on the Vacuum
 - [`rmp_spt_fixed_point_onsite_scope`](rmp_spt_fixed_point_onsite_scope.tex) (scope restriction, resolved): SPT Fixed Points with Time Reversal and Reflection
 - [`rmp_spt_fixed_point_supplied_representation`](rmp_spt_fixed_point_supplied_representation.tex) (scope restriction, resolved): SPT Fixed Points from a Supplied Projective Representation

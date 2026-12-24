@@ -3062,6 +3062,7 @@ public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenBondSupport
 public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 public import TNLean.PEPS.Injectivity.CutSpace.DependentPartialAverageSupport
 public import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
+public import TNLean.PEPS.Injectivity.Entropy.LabelledBondCutDensity
 public import TNLean.PEPS.Injectivity.Entropy.PhysicalProductCut
 public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
 public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
@@ -3070,10 +3071,12 @@ public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
 public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.TorusRegionDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftCoordinates
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedRegionRank
+public import TNLean.PEPS.Injectivity.Entropy.TorusStripDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
 public import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
 public import TNLean.PEPS.Injectivity.Flux.RegularActualCycleTransport
@@ -3309,6 +3312,7 @@ public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryLoc
 public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockOpenBoundaryRegional
 public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockPhysicalExtension
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledGroundStateEntropy
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledNonuniformParent
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning

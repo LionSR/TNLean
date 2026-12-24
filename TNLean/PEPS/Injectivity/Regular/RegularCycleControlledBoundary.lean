@@ -174,8 +174,8 @@ lines 1935–1990.
 
 **Scope restriction (conditional relative words):** This auxiliary statement
 assumes the identity relating the constructed complement walk words to the
-combined crossing transport. Its geometric derivation is still required in
-the unrestricted Theorem 6.9, as recorded in
+combined crossing transport. For simply connected regions the identity is
+derived in the proof of `IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected`; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. -/
 theorem regularCycleControlledBoundaryMatrix_mul_coordinates_of_combined_relative_walk_words
     (R : Finset V) (kR : {v : V // v ∈ R} → G)
