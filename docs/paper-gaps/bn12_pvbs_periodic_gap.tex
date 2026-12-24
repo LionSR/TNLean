@@ -83,11 +83,12 @@ $q>0$, and for every phase
     \longrightarrow c(|q|).
     \label{eq:bn12_periodic_min_limit}
 \end{align}
-At $q=1$ the uniform one-particle state joins the kernel, and the mode $m=1$ has
-the positive energy $1-\cos(2\pi/N)\to0$.\footnote{%
-    \leanid{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs_complex},
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_gap_exact_of_phase_pow_eq_one},
-    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_complex_eventual_gap_le} and
+For $|q|=1$ and $N\ge2$ some mode has positive energy at most
+$1-\cos(2\pi/N)\to0$, so there is no uniform gap.\footnote{%
+    \leanid{MPSTensor.exists_pvbsPeriodicDispersion_one_pos_le},
+    \leanid{MPSTensor.isGapped_hamiltonian_parentRingInteraction_pvbs},
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_gap_exact_of_phase_pow_eq_one},
+    \leanid{MPSTensor.hamiltonian_parentRingInteraction_pvbs_eventual_gap_le} and
     \leanid{MPSTensor.not_exists_eventual_uniform_gap_pvbs_critical}.}
 
 On the open chain the one-particle operator is $B_q^\dagger B_q$ with

@@ -79,10 +79,9 @@ letters entangle bra- and ket-side labels, so no purification tensor exists.
 
 ## Completed structure and explicit vertical identification
 
-* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that the
-  refinement and coarse-graining maps are trace-preserving completely positive,
-  establishes both local renormalization equations, and packages them as
-  `isRFPViaTS_R : IsRFPViaTS R`.
+* `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS` proves that
+  two sites are one site with a bond state inserted between its halves, and
+  deduces `isRFPViaTS_R : IsRFPViaTS R`.
 * The literal CPSV canonical form of `R` (eq. `II_CF1`) is proved in
   `TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
   (`R_isCanonicalForm`): a single retained normal block occupying the
@@ -128,6 +127,7 @@ lemma A_trace (k : Fin 4) : Matrix.trace (A k) = if k = 0 ∨ k = 1 then (4/5 : 
 
 /-! ### The MPO tensor (undone-vertical reading) -/
 
+/-- The index `(x, y) ↦ 2 x + y` of `Fin 4`. -/
 def bondEquiv : Fin 2 × Fin 2 ≃ Fin 4 := finProdFinEquiv
 
 /-- The rescaling-stable length-dependent example.
@@ -138,22 +138,6 @@ view gives the MPO tensor `R^{pq}_{ab} = (25/32)·B^{ab}_{pq}`, i.e.
 `(p₁,p₂) = bondEquiv⁻¹ p` etc.
 
 Source: arXiv:1606.00608, lines 995--1010 (project example). -/
-@[simp] lemma bondEquiv_symm_val (k : Fin 4) : bondEquiv.symm k =
-    match k with
-    | 0 => ((0 : Fin 2), (0 : Fin 2))
-    | 1 => ((0 : Fin 2), (1 : Fin 2))
-    | 2 => ((1 : Fin 2), (0 : Fin 2))
-    | 3 => ((1 : Fin 2), (1 : Fin 2)) := by
-  fin_cases k <;> rfl
-
-lemma bondEquiv_val (x y : Fin 2) : bondEquiv (x, y) =
-    match x, y with
-    | 0, 0 => (0 : Fin 4)
-    | 0, 1 => (1 : Fin 4)
-    | 1, 0 => (2 : Fin 4)
-    | 1, 1 => (3 : Fin 4) := by
-  fin_cases x <;> fin_cases y <;> rfl
-
 def R : MPOTensor 4 4 :=
   fun (p, q) a b => (25/32 : ℂ) * (A a ⊗ₖ (A b).map (starRingEnd ℂ))
     (bondEquiv.symm p) (bondEquiv.symm q)
@@ -500,17 +484,7 @@ theorem transferMap_A_single10 :
 identity is fixed (eigenvalue `1`), the traceless diagonal `diag(1, -1)` is
 scaled by `lambda = 7/25` (eigenvalue `lambda`), and the off-diagonal matrix
 units `E₀₁`, `E₁₀` are annihilated (eigenvalue `0`). Together `{1, lambda,
-0, 0}` are the eigenvalues used in the completed canonical-form analysis.
-
-**Scope restriction (transfer-map eigenvalue groundwork):** this
-characterizes the per-site map `φ`, not `transferMap R` itself.
-The primitivity, spectral-radius-one, and irreducibility lemmas needed for
-`IsNormalTensor` and the literal CPSV canonical form
-(`MPTensor.IsCanonicalForm`) are proved directly from
-`transferMap R`'s own rank-one closed form (not from a
-Kronecker-product factorization in terms of `φ`) in
-`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
-(`R_isCanonicalForm`). -/
+0, 0}` are the eigenvalues of the per-site map `φ`, not of `transferMap R`. -/
 theorem transferMap_A_eigen :
     Kraus.mapLM A 1 = (1 : ℂ) • 1 ∧
       Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =

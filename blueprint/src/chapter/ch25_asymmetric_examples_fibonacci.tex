@@ -457,7 +457,6 @@ that tensor on both edge labels.
         FibonacciCompression.fibStringNetTensor_edgeOne_conj,
         FibonacciCompression.fibStringNetTensor_conj,
         FibonacciCompression.mpo_fibStringNetTensor,
-        FibonacciCompression.fibConjFull, FibonacciCompression.fibConjFull_mul_eq,
         FibonacciCompression.fibOneOneFull_compression,
         FibonacciCompression.fibOneTauFull_compression,
         FibonacciCompression.fibTauOneFull_compression,
@@ -474,16 +473,6 @@ that tensor on both edge labels.
         FibonacciCompression.fibBlockFull_edgeOne_edgeTau,
         FibonacciCompression.fibBlockFull_edgeTau_edgeOne,
         FibonacciCompression.fibBlockFull_eq,
-        FibonacciCompression.fibOneOneFullStack_mul_gaugeInv,
-        FibonacciCompression.fibOneTauFullStack_mul_gaugeInv,
-        FibonacciCompression.fibTauOneFullStack_mul_gaugeInv,
-        FibonacciCompression.fibTauTauFullStack_mul_gaugeInv,
-        FibonacciCompression.fibOneOneEdgeOneStackGolden,
-        FibonacciCompression.fibOneTauEdgeOneStackGolden,
-        FibonacciCompression.fibTauOneEdgeOneStackGolden,
-        FibonacciCompression.fibTauTauEdgeOneStackGolden,
-        FibonacciCompression.fibOneOneFullStack_eq, FibonacciCompression.fibOneTauFullStack_eq,
-        FibonacciCompression.fibTauOneFullStack_eq, FibonacciCompression.fibTauTauFullStack_eq,
         MPOTensor.IsMPOFusionAlgebra.of_mpo_eq_mul_mul}
     \leanok
     \uses{thm:asymex_fib_gsymbol_similarity,thm:asymex_fib_anomaly_fusion_algebra,def:mpo_fusion_algebra}
@@ -510,12 +499,12 @@ that tensor on both edge labels.
     leaves unchanged; together with
     Lemma~\ref{thm:asymex_fib_gsymbol_similarity} this gives the similarity
     on all letters, and the periodic operators of $S_f$ and of the extended
-    $B_f$ agree. For each product of two extended blocks, the gauge of the
-    corresponding compression of
+    $B_f$ agree. For each product of two extended blocks, a basis of the bond
+    space that begins with the fusion tensors of
     Lemma~\ref{thm:asymex_fib_anomaly_fusion_algebra} makes every one of the
     sixteen letters of the stacked tensor block upper triangular: at edge
-    label $\tau$ the conjugated letters are the block-diagonal ones already
-    recorded, and at edge label $1$ they carry the edge-$1$ letters of the
+    label $\tau$ the letters are block diagonal in this basis, and at edge
+    label $1$ they carry the edge-$1$ letters of the
     target blocks on the diagonal and further entries only in the columns of
     the zero slots. These are finite computations in $\Z[\sigma]$. The trace
     identity of a compression holds for a nonzero nilpotent remainder, which

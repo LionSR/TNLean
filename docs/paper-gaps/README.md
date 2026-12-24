@@ -28,7 +28,7 @@ notes, are in the QICLean repository and are published at
 - [`pgvwc07_site_independent_scope`](pgvwc07_site_independent_scope.tex) (scope restriction, resolved): Scope of the Formal Site-Independent Construction Relative to PGVWC07
 - [`pgvwc07_ti_canonical_form_positive_blocks`](pgvwc07_ti_canonical_form_positive_blocks.tex) (local correction, resolved): Positive Block Dimensions in the PGVWC07 Canonical Form
 - [`pgvwc07_ti_canonical_form_scope`](pgvwc07_ti_canonical_form_scope.tex) (scope restriction, resolved): Scope of the Formal Canonical-Form Reductions Relative to PGVWC07
-- [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, open): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
+- [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, resolved): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization fixed points and boundary theories*, arXiv:1606.00608
 
@@ -52,7 +52,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11
 - [`cpsv16_example_4_12_normalization`](cpsv16_example_4_12_normalization.tex) (clarification, resolved): Normalization of the tensor printed in CPSV16 Example 4.12
-- [`cpsv16_examples_4_10_4_11_entropy`](cpsv16_examples_4_10_4_11_entropy.tex) (false source, open): Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11
+- [`cpsv16_examples_4_10_4_11_entropy`](cpsv16_examples_4_10_4_11_entropy.tex) (false source, resolved): Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11
 - [`cpsv16_figure11_fusion_coisometry`](cpsv16_figure11_fusion_coisometry.tex) (local correction, resolved): The Figure 11 Fusion Map Is a Coisometry onto the Active Sectors
 - [`cpsv16_figure11_per_pair_support`](cpsv16_figure11_per_pair_support.tex) (clarification, resolved): Per-Pair Support in the CPSV16 Figure 11 Decomposition
 - [`cpsv16_fixed_block_cancellation`](cpsv16_fixed_block_cancellation.tex) (local correction, resolved): The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem
@@ -162,7 +162,7 @@ notes, are in the QICLean repository and are published at
 ## Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String order and symmetries in quantum spin lattices*, arXiv:0802.0447
 
 - [`pgwsvc08_string_order_scalar_phase`](pgwsvc08_string_order_scalar_phase.tex) (false source, resolved): Scalar Phases in the Physical String-Order Criterion
-- [`pgwsvc08_string_order_virtual_boundary`](pgwsvc08_string_order_virtual_boundary.tex) (scope restriction, open): PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay
+- [`pgwsvc08_string_order_virtual_boundary`](pgwsvc08_string_order_virtual_boundary.tex) (scope restriction, resolved): PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay
 
 ## Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt’s inequality*, arXiv:0909.5347
 
@@ -227,20 +227,20 @@ notes, are in the QICLean repository and are published at
 ## Garre-Rubio, Lootens, Molnár, *Classifying phases protected by matrix product operator symmetries using matrix product states*, arXiv:2203.12563
 
 - [`glm23_arbitrary_boundary_coset_mps_bond_dim`](glm23_arbitrary_boundary_coset_mps_bond_dim.tex) (local correction, resolved): Bond Dimension of the Arbitrary-Boundary Group-Cocycle Coset MPS
-- [`glm23_block_injective_mixed_path`](glm23_block_injective_mixed_path.tex) (scope restriction, open): The Block-Injective Interpolation: Action, Fusion, and the Ground Space
+- [`glm23_block_injective_mixed_path`](glm23_block_injective_mixed_path.tex) (local correction, resolved): The Block-Injective Interpolation: Action, Fusion, and the Ground Space
 - [`glm23_fibonacci_module_rank_scope`](glm23_fibonacci_module_rank_scope.tex) (false source, resolved): The Fibonacci Module: Direct-Sum Classification
 - [`glm23_klein_printed_anomaly_scope`](glm23_klein_printed_anomaly_scope.tex) (local correction, resolved): The Printed One-Qubit $\mathbb{Z}_2\times\mathbb{Z}_2$ Symmetry: Diagonal Values of the Anomaly
-- [`glm23_mixed_endpoint_adjoint`](glm23_mixed_endpoint_adjoint.tex) (scope restriction, open): Endpoint Adjoint Closure and the Mixed Operator
+- [`glm23_mixed_endpoint_adjoint`](glm23_mixed_endpoint_adjoint.tex) (false source, resolved): Endpoint Adjoint Closure and the Mixed Operator
 - [`glm23_mixed_operator_one_site_injectivity`](glm23_mixed_operator_one_site_injectivity.tex) (false source, resolved): The Mixed Interpolation Path: One-Site Injectivity of the Common Operator
-- [`glm23_mixed_path_parent_commutation`](glm23_mixed_path_parent_commutation.tex) (scope restriction, open): The Mixed Interpolation Path: Commutation of the Canonical Parent with the Symmetry
-- [`glm23_mixed_weak_hopf_realization`](glm23_mixed_weak_hopf_realization.tex) (scope restriction, open): Weak-Hopf Averaging of the Mixed Path on its Active Physical Space
-- [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, open): Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope
+- [`glm23_mixed_path_parent_commutation`](glm23_mixed_path_parent_commutation.tex) (local correction, resolved): The Mixed Interpolation Path: Commutation of the Canonical Parent with the Symmetry
+- [`glm23_mixed_weak_hopf_realization`](glm23_mixed_weak_hopf_realization.tex) (clarification, resolved): Weak-Hopf Averaging and the Mixed Interpolation Path
+- [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, resolved): Matrix Product Operator Symmetric States:\newline Formalized Layers
 - [`glm23_multiplicity_l_indices`](glm23_multiplicity_l_indices.tex) (local correction, resolved): Typed Multiplicity Indices for the Coupled Pentagon
 - [`glm23_pbc_group_mpo_single_shift`](glm23_pbc_group_mpo_single_shift.tex) (local correction, resolved): One Left Shift per Site in the Periodic Group Operators
-- [`glm23_reps3_su24_module_list`](glm23_reps3_su24_module_list.tex) (scope restriction, open): The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists
+- [`glm23_reps3_su24_module_list`](glm23_reps3_su24_module_list.tex) (scope restriction, resolved): The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists
 - [`glm23_reps3_z3_table`](glm23_reps3_z3_table.tex) (false source, resolved): The $\mathbb Z_3$ Phase of $\mathrm{Rep}(S_3)$: the Printed Action of $\psi$
 - [`glm23_time_reversal_l_symbol`](glm23_time_reversal_l_symbol.tex) (local correction, resolved): The L-Symbol Relation Imposed by Time Reversal
-- [`glm23_wha_parent_completion`](glm23_wha_parent_completion.tex) (scope restriction, open): Weak-Hopf Parent Terms: Support Averaging and Ambient Completion
+- [`glm23_wha_parent_completion`](glm23_wha_parent_completion.tex) (scope restriction, resolved): Weak-Hopf Parent Terms: Support Averaging and Ambient Completion
 - [`glm23_z2z2_anomaly_detector_scope`](glm23_z2z2_anomaly_detector_scope.tex) (scope restriction, resolved): The Anomaly Class of the Two-Qubit $\mathbb{Z}_2\times\mathbb{Z}_2$ Tensors: From Detector Values to the Class
 
 ## Garre-Rubio, Schuch, *Fractional domain wall statistics in spin chains with anomalous symmetries*, arXiv:2405.00439
@@ -271,7 +271,7 @@ notes, are in the QICLean repository and are published at
 - [`mswc24_depth_upper_bound_divisible_length`](mswc24_depth_upper_bound_divisible_length.tex) (scope restriction, resolved): Preparation in Logarithmic Depth: Chain Lengths Divisible by the Block Length
 - [`mswc24_depth_upper_bound_nonzero_state`](mswc24_depth_upper_bound_nonzero_state.tex) (local correction, resolved): Preparation in Logarithmic Depth: the Periodic State Must Not Vanish
 - [`mswc24_ghz_form_local_orthogonality`](mswc24_ghz_form_local_orthogonality.tex) (scope restriction, resolved): GHZ Form of the Fixed-Point State: Canonical Pairs and the Finite-Block Obstruction
-- [`mswc24_inhomogeneous_long_range`](mswc24_inhomogeneous_long_range.tex) (scope restriction, open): Inhomogeneous Long-Range Preparation: Coherent Pair Products
+- [`mswc24_inhomogeneous_long_range`](mswc24_inhomogeneous_long_range.tex) (scope restriction, resolved): Inhomogeneous Long-Range Preparation: Coherent Pair Products
 - [`mswc24_inhomogeneous_scope`](mswc24_inhomogeneous_scope.tex) (scope restriction, resolved): Inhomogeneous Matrix Product States: Block Length
 - [`mswc24_measurement_preparation_scope`](mswc24_measurement_preparation_scope.tex) (scope restriction, resolved): Long-Range Matrix Product States with Measurements: Scope of the Formal Statement
 - [`mswc24_mixed_polar_injectivity_scope`](mswc24_mixed_polar_injectivity_scope.tex) (false source, resolved): The Full-Input Pseudoinverse Obstruction and Its Support Correction
@@ -325,15 +325,15 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_chebyshev_middle_bond`](alvv16_chebyshev_middle_bond.tex) (false source, resolved): The bond dimension of the middle factors of the efficient Chebyshev projector
 - [`alvv16_cluster_approximation`](alvv16_cluster_approximation.tex) (false source, resolved): Support Size and Negative Local Terms in the ALVV Cluster Approximation
 - [`alvv16_cost_model`](alvv16_cost_model.tex) (scope restriction, open): The Cost Model of the Running Time in Arad, Landau, Vazirani and Vidick
-- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (scope restriction, open): The efficient approximate ground-space projector under (LD)
+- [`alvv16_efficient_low_density_agsp`](alvv16_efficient_low_density_agsp.tex) (false source, resolved): The efficient approximate ground-space projector under (LD)
 - [`alvv16_ff_rank`](alvv16_ff_rank.tex) (false source, resolved): The regional rank bound in ALVV
 - [`alvv16_ff_truncated_norm`](alvv16_ff_truncated_norm.tex) (local correction, resolved): The norm of the frustration-free three-region replacement in ALVV
-- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, open): Normalized error reduction in the final ALVV iteration
+- [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
-- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, open): Buffers in the ALVV Low-Energy Improving-Family Construction
+- [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
 - [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
-- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (scope restriction, open): Energy centers and the central soft regional operator
-- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, open): Corrected regional soft-truncation residuals and parameter bounds
+- [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
+- [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
 - [`alvv16_unique_ground_state_tree`](alvv16_unique_ground_state_tree.tex) (scope restriction, open): The ALVV Merge Tree for a Unique Frustration-Free Ground State
 - [`lvv13_bond_dimension_zero`](lvv13_bond_dimension_zero.tex) (local correction, resolved): Bond Dimension Zero in the Viable Sets of Landau, Vazirani and Vidick
@@ -382,4 +382,4 @@ notes, are in the QICLean repository and are published at
 - [`hjpw04_petz_factorization_maximally_mixed_scope`](hjpw04_petz_factorization_maximally_mixed_scope.tex) (scope restriction, resolved): Support scope of the HJPW product-reference Petz factorization
 - [`hjpw04_ssa_product_marginal_reference`](hjpw04_ssa_product_marginal_reference.tex) (clarification, resolved): The Product-Marginal Reference in the Relative-Entropy Form of Strong Subadditivity
 - [`tnlean_bnt_ft_theorem_surface`](tnlean_bnt_ft_theorem_surface.tex) (clarification, resolved): Formal Statements of the Fundamental Theorem for Canonical Forms
-- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, open): The Three-Object Ising Twist: Channels and Formal Scope
+- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, resolved): The Three-Object Ising Twist: Channels and Formal Scope

@@ -78,9 +78,42 @@ together with $(c_2^{-1}P)^2=c_2^{-1}P$, $\operatorname{range}P=\mathcal S_2$
 and $P^\dagger=P$. The last identity holds for every tensor, since the
 matrix entries of $P$ satisfy
 $\overline{\operatorname{tr}[A^kA^l(A^iA^j)^\dagger]}
-    =\operatorname{tr}[A^iA^j(A^kA^l)^\dagger]$. The source's closing remark,
-that with $A^{-1}$ in place of $A^\dagger$ the operator is a projector onto
-$\mathcal S_2$ that is not self-adjoint, is not formalized.
+    =\operatorname{tr}[A^iA^j(A^kA^l)^\dagger]$.
+
+\section{The operator for non-isometric tensors}
+After the lemma the source remarks that the operator defined for
+non-isometric tensors, ``with $A^{-1}$ instead of $A^\dagger$'', is still a
+projector onto $\mathcal S_2$ but is not self-adjoint.\footnote{Source
+    traceability: \path{Papers/1001.3807/paper_v3.tex}, lines 2126--2129.}
+Let $A$ be $G$-injective for the left-regular representation, let $\mathcal L$
+be a left inverse of $\mathcal P(A)$, $\mathcal L\mathcal P(A)=\sigma$, and put
+$C^{ij}=A^iA^j$. The map $C^{-1}\ket{kl}=\mathcal L\ket l\,\mathcal L\ket k$
+satisfies $C^{-1}\mathcal P(C)=\sigma$, so
+\begin{align}
+    P'=\mathcal P(C)\,C^{-1}
+    =\sum_{ijkl}\operatorname{tr}\bigl[A^iA^j\,\mathcal L\ket l\,
+        \mathcal L\ket k\bigr]\,\ket{ij}\bra{kl}
+    \label{eq:scp10_nonisometric_projector}
+\end{align}
+obeys $P'\mathcal P(C)=\mathcal P(C)\sigma=\mathcal P(C)$. Hence $P'$ is
+idempotent with range $\mathcal S_2$.\footnote{%
+    \leanid{TNLean.PEPS.isIdempotentElem_groundProjectorOfLeftInverse},
+    \leanid{TNLean.PEPS.range_groundProjectorOfLeftInverse}.}
+
+The remark that $P'$ is not self-adjoint holds in general, not for every
+non-isometric tensor. For $G=\{1\}$ and physical dimension one, every nonzero
+number $A$ gives $P'=1$. A tensor for which $P'$ is not self-adjoint is
+$G=\{1,s\}$, $A^0=\mathbb 1$, $A^1=\mathbb 1+L_s$. Here $\mathcal P(A)$ is
+surjective, so its left inverse is unique:
+$\mathcal L\ket0=(\mathbb 1-L_s)/2$ and $\mathcal L\ket1=L_s/2$. Then
+\begin{align}
+    \bra{00}P'\ket{01}=\tfrac14\operatorname{tr}[L_s-\mathbb 1]=-\tfrac12,
+    \qquad
+    \bra{01}P'\ket{00}=\tfrac12\operatorname{tr}
+    \bigl[(\mathbb 1+L_s)(\mathbb 1-L_s)\bigr]=0 .
+    \label{eq:scp10_nonisometric_example}
+\end{align}
+\footnote{\leanid{TNLean.PEPS.exists_isGInjective_groundProjector_not_isHermitian}.}
 
 \section{The proof of the commutation}
 Applying $\mathcal P(A^\dagger)\mathcal P(A)=c\,\sigma$ to an operator $N$

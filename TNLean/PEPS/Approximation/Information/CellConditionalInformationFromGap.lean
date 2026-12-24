@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
+public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
 public import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
 public import TNLean.PEPS.Approximation.Information.CellConditionalInformation
-import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
 
 /-!
 # Cell information from the original spectral gap
@@ -34,10 +35,9 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 
 @[expose] public section
 
+open TNLean.PEPS.AreaLaw (IsPlaneGroundState)
 open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator
-
-open ManyBody (IsGapped groundSpace SquareInteraction PlaneInteraction)
 
 namespace TNLean.PEPS.Approximation
 
@@ -82,11 +82,7 @@ theorem cell_conditionalMutualInformation_le_closed
     {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) {c : ℝ} (hc : 0 < c) :
     ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
       m₀ ∉ A →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), IsPlaneGroundState R J Δ Ω →
         let G : Finset ↥Λ :=
           Finset.univ.filter (fun x ↦ x.val ∈ CellPartition.cellSample o s m₀)
         let B : Finset ↥Λ := Finset.univ.filter
@@ -101,36 +97,20 @@ theorem cell_conditionalMutualInformation_le_closed
     (sublinearCollarBoundAt_closed (R := R) (D₀ := 2 * (R : ℝ) + 11) hq hJ hΔ (by linarith))
     (amplificationBoundAt_collarAmplification hΔ _) hc
 
-open Classical in
-/-- **Lemma 3.2 on the original open square, at closed-form constants.** For `q ≥ 1`,
-`J ≥ 0`, `Δ > 0` and `c > 0`, the cell conditional-information bound holds with the
-prefactor `cellInformationConstantClosed q 1 J Δ c` and the exponent
-`cellInformationExponentClosed q 1 J Δ c`. There is no collar or amplification premise.
-Source: polynomial-PEPS Lemma 3.2, `02-information.tex`, lines 163–222 and 304–311. -/
-theorem cell_conditionalMutualInformation_le_square_closed
-    {q : ℕ} (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) {c : ℝ} (hc : 0 < c) :
-    ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
-      m₀ ∉ A →
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        let G : Finset (SquareLatticeVertex L L) :=
-          Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-        let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-          (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-        ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
-          (∀ x ∈ closure (AngularGrid.cell o s m₀),
-            ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-          ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
-            Ω G E B ≤ cellInformationConstantClosed q 1 J Δ c *
-              (1 + Real.log s) ^ cellInformationExponentClosed q 1 J Δ c :=
-  cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt_explicit hΔ
-    (sublinearCollarBoundAt_closed (R := 1) (D₀ := 13) hq hJ hΔ (by norm_num)) hc
+/-- **The cell bound of Lemma 3.2 at range `R` for the range-`R` family,** with the closed-form
+constants `cellInformationConstantClosed q R J Δ c` and `cellInformationExponentClosed q R J Δ c`.
+The manuscript states Lemma 3.2 for range one only; this extends it to range `R`.
+Source: `02-information.tex`, Lemma 3.2, lines 161–311. -/
+theorem IsRangeSquareGroundState.squareCellInformationBound {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ}
+    (hJ : 0 ≤ J) (hΔ : 0 < Δ) {c : ℝ} (hc : 0 < c) :
+    SquareCellInformationBound q (IsRangeSquareGroundState q R J Δ) c
+      (cellInformationConstantClosed q R J Δ c) (cellInformationExponentClosed q R J Δ c) := by
+  intro s hs o m₀ A hm₀ L Ω hΩ
+  exact cell_conditionalMutualInformation_le_square_of_rectangle Ω o m₀ A
+    (cell_conditionalMutualInformation_le_closed hq hJ hΔ hc s hs (o - (1, 1)) m₀ A hm₀
+      (ManyBody.rectangularDomain L L) (ManyBody.rectangleAreaLawState Ω) hΩ)
 
-open Classical in
-/-- Conditional mutual information of a square cell in an original gapped
+/-- **Lemma 3.2.** Conditional mutual information of a square cell in an original gapped
 square-grid ground state. The constants are uniform over the scale, translated
 grid, conditioning cells, Hamiltonian, ground vector and exterior region.
 Source: polynomial-PEPS manuscript, Lemma 3.2, `02-information.tex`, lines
@@ -141,25 +121,10 @@ theorem exists_cell_conditionalMutualInformation_le_square
     {q : ℕ} (hq : 1 ≤ q) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     {c : ℝ} (hc : 0 < c) :
     ∃ C₁ K : ℝ, 0 < C₁ ∧ 0 ≤ K ∧
-      ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
-        m₀ ∉ A →
-        ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-            (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-            (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          let G : Finset (SquareLatticeVertex L L) :=
-            Finset.univ.filter (fun v ↦ sitePosition L v ∈ AngularGrid.cell o s m₀)
-          let B : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-            (fun v ↦ AngularGrid.owner o s (sitePosition L v) ∈ A)
-          ∀ E : Finset (SquareLatticeVertex L L), E ⊆ (G ∪ B)ᶜ →
-            (∀ x ∈ closure (AngularGrid.cell o s m₀),
-              ∀ y ∈ E, c * s ≤ dist x (sitePosition L y)) →
-            ManyBody.conditionalMutualInformation (fun _ : SquareLatticeVertex L L ↦ Fin q)
-              Ω G E B ≤ C₁ * (1 + Real.log s) ^ K := by
-  have hcol : AreaLaw.SublinearCollarBound q 1 J Δ 13 24 :=
-    AreaLaw.sublinearCollarBound_real q 1 hq hJ hΔ (by norm_num) (by norm_num)
-  exact exists_cell_conditionalMutualInformation_le_square_of_sublinearCollarBound
-    hΔ hcol hc
+      SquareCellInformationBound q (IsSquareGroundState q J Δ) c C₁ K :=
+  ⟨_, _, cellInformationConstantClosed_pos q 1 J Δ c,
+    (cellInformationExponentClosed_pos q 1 J Δ c).le, fun s hs o m₀ A hm₀ L Ω hΩ ↦
+      IsRangeSquareGroundState.squareCellInformationBound hq hJ hΔ hc s hs o m₀ A hm₀ L Ω
+        hΩ.isRangeSquareGroundState⟩
 
 end TNLean.PEPS.Approximation

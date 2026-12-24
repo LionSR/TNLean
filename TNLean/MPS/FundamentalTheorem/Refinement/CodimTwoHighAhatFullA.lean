@@ -137,8 +137,7 @@ private lemma c2LeftRowOp_mul_prod_idxE {m : ℕ}
   · exact absurd (Fin.ext h3) hj
 
 /-- Subcase 1a-i: `S^2` invertibility when `dim â(S) = m + 1` and `dim range(f, g) = 2` (`m ≥ 3`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
     (hFull : finrank ℂ (S.map (c2ahatLM m)) = m + 1)

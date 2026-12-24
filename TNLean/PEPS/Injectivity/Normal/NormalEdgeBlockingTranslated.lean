@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-public import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Data.Nat.Cast.Order.Ring
 
 /-!
 # Translated edge blockings in the normal PEPS proof
@@ -124,23 +122,11 @@ def normalSquareHorizontalTranslatedEdge_blockingDatum
   blue_injective := h.tHorizontalBlock_injective hx hy
   complement_injective := hComplement
   red_disjoint_blue := normalSquareRegionTVerticalBlock_disjoint_horizontalBlock xStart yStart
-  red_disjoint_complement := by
-    rw [Finset.disjoint_left]
-    intro v hvRed hvComplement
-    rw [mem_normalSquareEdgeComplementRegion] at hvComplement
-    exact hvComplement (by simp [normalSquareRegionTHole, hvRed])
-  blue_disjoint_complement := by
-    rw [Finset.disjoint_left]
-    intro v hvBlue hvComplement
-    rw [mem_normalSquareEdgeComplementRegion] at hvComplement
-    exact hvComplement (by simp [normalSquareRegionTHole, hvBlue])
-  cover_univ := by
-    have hCover :=
-      normalSquareEdgeComplementRegion_union_verticalBlock_union_horizontalBlock
-        (width := width) (height := height) xStart yStart
-    simpa [normalSquareHorizontalTranslatedEdgeRed, normalSquareHorizontalTranslatedEdgeBlue,
-      normalSquareHorizontalTranslatedEdgeComplement, Finset.union_assoc,
-      Finset.union_left_comm, Finset.union_comm] using hCover
+  red_disjoint_complement :=
+    Disjoint.mono_left Finset.subset_union_left Finset.sdiff_disjoint.symm
+  blue_disjoint_complement :=
+    Disjoint.mono_left Finset.subset_union_right Finset.sdiff_disjoint.symm
+  cover_univ := Finset.union_sdiff_of_subset (Finset.subset_univ _)
 
 /-! ### Translated vertical edge blockings -/
 
@@ -237,23 +223,11 @@ def normalSquareVerticalTranslatedEdge_blockingDatum
     intro v hvRed hvBlue
     rw [mem_squareLatticeContiguousRectangle] at hvRed hvBlue
     omega
-  red_disjoint_complement := by
-    rw [Finset.disjoint_left]
-    intro v hvRed hvComplement
-    rw [normalSquareVerticalTranslatedEdgeComplement,
-      normalSquareVerticalEdgeComplementRegion, mem_regionComplement] at hvComplement
-    exact hvComplement (Finset.mem_union.mpr (Or.inl hvRed))
-  blue_disjoint_complement := by
-    rw [Finset.disjoint_left]
-    intro v hvBlue hvComplement
-    rw [normalSquareVerticalTranslatedEdgeComplement,
-      normalSquareVerticalEdgeComplementRegion, mem_regionComplement] at hvComplement
-    exact hvComplement (Finset.mem_union.mpr (Or.inr hvBlue))
-  cover_univ := by
-    ext v
-    simp [normalSquareVerticalTranslatedEdgeComplement, normalSquareVerticalEdgeComplementRegion,
-      normalSquareVerticalTranslatedEdgeRed, normalSquareVerticalTranslatedEdgeBlue,
-      regionComplement]
+  red_disjoint_complement :=
+    Disjoint.mono_left Finset.subset_union_left Finset.sdiff_disjoint.symm
+  blue_disjoint_complement :=
+    Disjoint.mono_left Finset.subset_union_right Finset.sdiff_disjoint.symm
+  cover_univ := Finset.union_sdiff_of_subset (Finset.subset_univ _)
 
 /-! ### Coordinate edges with margins -/
 

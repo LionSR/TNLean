@@ -9,48 +9,31 @@
 
 \title{Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11}
 \author{}
-\date{2026-08-12}
+\date{2026-08-12, updated 2026-12-24}
 
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{The two comparisons}
-
 Examples~4.10 and~4.11 of Ref.~\cite[lines~897--924]{Cirac2016MPDO_arXiv} compare
 the mutual informations $I_1$ and $I_2$ of a state of four spins. The source prints
-decimal entropies for the first example and no numbers for the second. The exact
-comparisons used in the formal proofs are
+decimal entropies for the first example, at flip probability $p=1/4$, and no numbers
+for the second.
+
+For Example~4.10 no comparison of numbers is needed: the sign of $I_2-I_1$ follows
+for every $p$ from the strict subadditivity of the Shannon entropy. For Example~4.11
+the sign is that of the logarithm of the ratio of the two sides of
 \begin{align}
-    2^{32}7^7
-        &> 3^3 5^{20},
-    \label{eq:cpsv16_exact_arithmetic_scope_example410_integer_inequality}\\
     41^{82}5^{50}
         &> 2^{48}13^{52}7^{112}.
     \label{eq:cpsv16_exact_arithmetic_scope_example411_integer_inequality}
 \end{align}
-The first belongs to Example~4.10 with the corrected flip on the left and the right
-qubit and flip probability $p=1/4$. The second belongs to the ring of four spins in
-Example~4.11. Neither is printed in the source. Each is equivalent to the positivity
-of the logarithm of the ratio of its two sides.
+This comparison is not printed in the source. The formal statement is
+\leanid{MPOTensor.CPSVExample411Entropy.log_ratio_pos} in
+\doclink{TNLean/MPS/Examples/BinaryCycle/Entropy}.
 
-The formal statements are
-\leanid{CPSVExamples410411Arithmetic.example410_integer_inequality},
-\leanid{CPSVExamples410411Arithmetic.example411_integer_inequality},
-\leanid{CPSVExamples410411Arithmetic.example410_log_ratio_pos} and
-\leanid{CPSVExamples410411Arithmetic.example411_log_ratio_pos} in
-\doclink{TNLean/MPS/Examples/CorrelatedFlip/EntropyArithmetic}.
-
-\section{Scope}
-
-These statements concern numbers only. The spectra, the entropies and the
-conclusions on the area law and on the correlation length are proved in
-\doclink{TNLean/MPS/Examples/CorrelatedFlip/Entropy},
-\doclink{TNLean/MPS/Examples/BinaryCycle/Entropy} and
-\doclink{TNLean/MPS/Examples/BinaryCycle/SourceZCL}. They are described in
-\path{docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex}, which also records the
-part of Example~4.10 that is not formalized, the claim for flip probabilities other
-than $1/4$.
+The entropies and the conclusions on the area law and on the correlation length are
+described in \path{docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

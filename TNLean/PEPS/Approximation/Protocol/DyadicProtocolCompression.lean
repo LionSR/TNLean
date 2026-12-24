@@ -139,20 +139,6 @@ def toDistributedConstruction (hL : 0 < L) :
   norm_initialVector := D.norm_initialVector
   circuit := (D.chain D.changes).comp (OriginalCircuit.relabel fun p ↦ (D.finalSystemEquiv p).symm)
 
-/-- Every property of the composed changes that passes to a relabelling of the bases of the
-output holds for the circuit of the protocol read as a distributed construction, which only
-relabels its final memory as the physical and private registers.
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `07-assembly.tex:45–49`. -/
-theorem toDistributedConstruction_circuit_induction (hL : 0 < L)
-    (Q : ∀ (X Y : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)], OriginalCircuit X Y → Prop)
-    (hrel : ∀ (X Y Z : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] [∀ p, Fintype (Z p)]
-      [∀ p, DecidableEq (Z p)] (w : OriginalCircuit X Y) (e : ∀ p, Z p ≃ Y p), Q X Y w →
-        Q X Z (w.comp (OriginalCircuit.relabel e)))
-    (h : Q _ _ (D.chain D.changes)) : Q _ _ (D.toDistributedConstruction hL).circuit :=
-  hrel _ _ _ _ _ h
-
 /-- Every nonprivate gate of the protocol circuit has the participating set of a nonprivate gate
 of one change.
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1, item 2,
@@ -498,8 +484,8 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
       (by have := i.two_le; omega)
   have hfam := DistributedConstruction.uniform_sampled_network_of_sum_le size hsize
     (fun i ↦ i.Party) (fun i ↦ i.protocol.system 0) (fun i ↦ i.protocol.physicalDimension)
-    (fun i ↦ i.protocol.privateOutput) C₀ b 3 0 r k k (max C_N 0 * b) q (max C_K 0) C_K hN₀
-    hphysical₀ harity₀ hlifetime₀ hmonomial₀ hexpansion₀ 5 le_rfl le_rfl
+    (fun i ↦ i.protocol.privateOutput) C₀ b b 3 0 r k k le_rfl (max C_N 0 * b) q (max C_K 0) C_K
+    hN₀ hphysical₀ harity₀ hlifetime₀ hmonomial₀ hexpansion₀ 5 le_rfl le_rfl
   intro L hL hL₀ Ω hΩ
   have hΩ₁ : ‖Ω‖ = 1 := hG L Ω hΩ
   obtain ⟨P, hP, hPd, D, hD⟩ := hall L hL hL₀ Ω hΩ

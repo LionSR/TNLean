@@ -1,56 +1,26 @@
 % Source: arXiv:2203.12563v3, REsubmission.tex, lines 1690--1692.
-% This leaf compares both actual endpoint interactions; no gap is assumed.
 
-\subsection{Comparison at the first endpoint}
+\subsection{Endpoint interactions and changes of physical coordinates}
 
-\begin{lemma}[Endpoint projector and local interaction comparison]
+This subsection records the endpoint facts used for block families in
+Section~\ref{sec:mpo_block_mixed_path}. The interaction
+$h'_\gamma=I-\Pi_{\mathcal S'_\gamma}$ is that of
+Definition~\ref{def:mpo_mixed_extended_support}.
+
+\begin{lemma}[The extended interaction is an orthogonal projection]
     \label{thm:mpo_mixed_endpoint_projector_comparison}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpointRowSector_isSymmetricProjection,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector_isSymmetricProjection,
-        MPSTensor.MPOSymmetry.mixedEndpointRowSector_commute_columnSector,
-        MPSTensor.MPOSymmetry.mixedEndpointLeftTensor_starProjection_eq_outerCorner,
-        MPSTensor.MPOSymmetry.isSymmetricProjection_toEuclideanLin_mixedEndpointParentInteraction,
-        MPSTensor.MPOSymmetry.posSemidef_mixedEndpointParentInteraction,
-        MPSTensor.MPOSymmetry.mixedEndpointParentInteraction_zero_le_parentInteraction,
-        MPSTensor.MPOSymmetry.parentInteraction_mixedEndpointLeftTensor_le,
-        MPSTensor.MPOSymmetry.mixedEndpoint_one_sub_columnSector_zero_le_parentInteraction,
-        MPSTensor.MPOSymmetry.mixedEndpoint_one_sub_rowSector_one_le_parentInteraction}
+    \lean{MPSTensor.MPOSymmetry.isSymmetricProjection_toEuclideanLin_mixedEndpointParentInteraction,
+        MPSTensor.MPOSymmetry.posSemidef_mixedEndpointParentInteraction}
     \leanok
-    \uses{def:mpo_mixed_extended_support,def:mpo_mixed_physical_sectors,def:mpo_mixed_first_endpoint,def:ground_space_es}
-    Let $P'=\Pi_{\mathcal S'_0}$, $P=\Pi_{G_2(B_0)}$, and
-    $h'=I-P'$, $h=I-P$. Then
-    \begin{align}
-        P     & =R_0C_1P',
-              & 0\leq h'   & \leq h\leq h'+(I-R_0)+(I-C_1),
-        \label{eq:mpo_mixed_endpoint_local_comparison}      \\
-        I-C_0 & \leq h',
-              & I-R_1      & \leq h'.
-        \label{eq:mpo_mixed_endpoint_inner_penalties}
-    \end{align}
-    These comparisons hold for arbitrary endpoint tensors; injectivity
-    is unnecessary for the local statements.
+    \uses{def:mpo_mixed_extended_support}
+    For arbitrary endpoint tensors and every $\gamma\in\R$, including both
+    endpoints, $h'_\gamma$ is an orthogonal projection; in particular
+    $h'_\gamma\geq0$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support,thm:mpo_mixed_corner_support,thm:mpo_mixed_first_support,thm:mpo_mixed_reducing_sectors,thm:mpo_mixed_inner_sectors}
-    The diagonal sector selectors are commuting orthogonal projections.
-    By Lemma~\ref{thm:mpo_mixed_reducing_sectors}, the outer selectors
-    also commute with $P'$. Their product $R_0C_1P'$ is therefore an
-    orthogonal projection whose range is $G_2(B_0)$ by
-    Lemma~\ref{thm:mpo_mixed_corner_support}, giving the first identity.
-    The inclusion $G_2(B_0)\subseteq\mathcal S'_0$ from
-    Lemma~\ref{thm:mpo_mixed_first_support} yields $h'\leq h$,
-    and $h'\geq0$ because it is an orthogonal projection.
-    For commuting orthogonal projections $Q,T$,
-    \begin{align}
-        (I-Q)+(I-T)-(I-QT)=(I-Q)(I-T)\geq0.
-    \end{align}
-    Applying this twice yields the upper comparison.
-    Finally, Lemma~\ref{thm:mpo_mixed_inner_sectors} gives
-    $\mathcal S'_0\subseteq\operatorname{range}C_0$ and
-    $\mathcal S'_0\subseteq\operatorname{range}R_1$, which imply
-    (\ref{eq:mpo_mixed_endpoint_inner_penalties}) by taking
-    complementary projections.
+    It is the complement of the orthogonal projection onto
+    $\mathcal S'_\gamma$.
 \end{proof}
 
 \begin{definition}[Exchanging endpoint sectors]
@@ -73,42 +43,33 @@
 \begin{lemma}[Second endpoint by sector exchange]
     \label{thm:mpo_mixed_second_endpoint_comparison}
     \lean{MPSTensor.MPOSymmetry.mixedEndpointRightTensor_apply,
-        MPSTensor.MPOSymmetry.isInjective_mixedEndpointRightTensor,
         MPSTensor.MPOSymmetry.mixedEndpointBase_swap,
         MPSTensor.MPOSymmetry.bondInterpolationMatrix_one_swap,
         MPSTensor.MPOSymmetry.insertedTwoSiteMap_swap_zero,
         MPSTensor.MPOSymmetry.mixedEndpoint_extendedSupport_one_eq_map_swap,
         MPSTensor.MPOSymmetry.mixedEndpointParentInteraction_one_eq_conj_swap,
-        MPSTensor.MPOSymmetry.mixedEndpointRowSector_conj_swap,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector_conj_swap,
-        MPSTensor.MPOSymmetry.parentInteraction_mixedEndpointRightTensor_eq_conj,
-        MPSTensor.MPOSymmetry.mixedEndpointParentInteraction_one_le_parentInteraction,
-        MPSTensor.MPOSymmetry.parentInteraction_mixedEndpointRightTensor_le,
-        MPSTensor.MPOSymmetry.mixedEndpoint_columnSector_zero_le_parentInteraction_one,
-        MPSTensor.MPOSymmetry.mixedEndpoint_rowSector_one_le_parentInteraction_one,
+        MPSTensor.MPOSymmetry.mixedEndpoint_localInteraction_one_eq_conj_swap,
         MPSTensor.physicalReindexLinearIsometryEquiv_conj_diagonal,
         MPSTensor.physicalReindexLinearIsometryEquiv_groundSpaceMapES,
         MPSTensor.map_groundSpace_reindexPhysical_equiv,
-        MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_reindexPhysical_equiv}
+        MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_reindexPhysical_equiv,
+        MPSTensor.reindex_replaceWindow,
+        MPSTensor.withLpMap_cyclicRestrictₗ_physicalReindex,
+        MPSTensor.toEuclideanLin_translationInvariant_term_physicalReindex_apply,
+        MPSTensor.toEuclideanLin_translationInvariant_term_physicalReindex_conj}
     \leanok
-    \uses{def:mpo_mixed_endpoint_swap,def:mpo_mixed_extended_support,def:mpo_mixed_physical_sectors,def:ground_space_es,def:injective}
-    Put $h'_1=I-\Pi_{\mathcal S'_1}$ and $h_1=I-\Pi_{G_2(B_1)}$.
-    The second endpoint support and interaction are the images of the
-    first endpoint support and interaction of the reversed pair under
-    $U_2$. In addition, $B_1$ is injective if $A_1$ is injective, and
-    \begin{align}
-        h'_1 & \leq h_1\leq h'_1+R_0+C_1,
-             & C_0                        & \leq h'_1,
-             & R_1                        & \leq h'_1.
-        \label{eq:mpo_mixed_second_endpoint_comparison}
-    \end{align}
+    \uses{def:mpo_mixed_endpoint_swap,def:mpo_mixed_extended_support,def:ground_space_es,def:periodic-fixed-interaction}
+    The support $\mathcal S'_1$ and the interaction $h'_1$ of the pair
+    $(A_0,A_1)$ are the images of $\mathcal S'_0$ and $h'_0$ of the reversed
+    pair $(A_1,A_0)$ under $U_2$. On a chain of $N$ sites, each translate of
+    $h'_1$ is the conjugate by $U_N$ of the corresponding translate of $h'_0$
+    of the reversed pair. More generally, relabeling the physical letters
+    carries boundary spaces, parent interactions, and their translates to
+    those of the relabeled tensor.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mixed_endpoint_swap,def:mpo_mixed_extended_support,def:mpo_mixed_physical_sectors,thm:mpo_mixed_first_support,thm:mpo_mixed_endpoint_projector_comparison}
-    If $A_1$ is injective, its first embedding in the reversed pair is
-    injective by Lemma~\ref{thm:mpo_mixed_first_support}. Relabeling
-    its physical letters preserves their span, so $B_1$ is injective.
+    \uses{def:mpo_mixed_endpoint_swap,def:mpo_mixed_extended_support}
     If $\Phi$ denotes the simultaneous virtual basis exchange, each
     mixed letter of the reversed pair is $\Phi(A^{ij})$, and its
     first-endpoint insertion is $\Phi(W(1))$. Hence preservation of
@@ -117,123 +78,153 @@
         U_2\Gamma_{\mathrm{rev},0}(\Phi(X))=\Gamma_{A,W(1)}(X).
     \end{align}
     The boundary exchange is bijective, so the supports are isometric
-    images. Conjugation by an isometry carries orthogonal projections to
-    orthogonal projections, while physical relabeling maps the canonical
-    boundary spaces to those of $B_1$.
-    Each first-sector selector for the reversed pair becomes the
-    complementary selector for the original pair, so conjugating
-    (\ref{eq:mpo_mixed_endpoint_local_comparison}) and
-    (\ref{eq:mpo_mixed_endpoint_inner_penalties}) gives
-    (\ref{eq:mpo_mixed_second_endpoint_comparison}).
+    images, and conjugation by an isometry carries orthogonal projections to
+    orthogonal projections. Relabeling every site commutes with the
+    restriction to a window, which gives the statement for translates.
 \end{proof}
 
-\begin{lemma}[Periodic three-term comparison from local diagonal bounds]
-    \label{lem:mpo_mixed_periodic_three_comparison}
-    \lean{MPSTensor.MPOSymmetry.parentRingInteraction_term_le_three_of_diagonal_bounds,
-        MPSTensor.MPOSymmetry.hamiltonian_translationInvariant_three_comparison,
-        MPSTensor.MPOSymmetry.exists_uniform_isGapped_hamiltonian_translationInvariant_of_three_comparison}
+\begin{lemma}[Endpoint states of the mixed interpolation]
+    \label{thm:mpo_mixed_periodic_line_continuity}
+    \lean{MPSTensor.MPOSymmetry.mpv_mixedEndpointInterpolation_zero,
+        MPSTensor.MPOSymmetry.mixedEndpointInterpolation_one_swap,
+        MPSTensor.MPOSymmetry.mpv_mixedEndpointInterpolation_one}
     \leanok
-    \uses{def:periodic-fixed-interaction,def:parent_hamiltonian,def:injective}
-    Let $B$ be a matrix product state tensor with canonical two-site parent
-    interaction $h$, and let $h'$ be a positive-semidefinite two-site
-    interaction satisfying $h'\leq h$. Suppose there exist one-site diagonal
-    operators $R_s=\mathrm{diag}(\sigma\mapsto f(\sigma_s))$ and
-    $C_s=\mathrm{diag}(\sigma\mapsto g(\sigma_s))$ ($s\in\{0,1\}$) such that
-    $h\leq h'+R_0+C_1$, $R_1\leq h'$, and $C_0\leq h'$. Then on every periodic
-    chain of length $N\geq 2$, letting $H'_N$ be the periodic sum of
-    translates of $h'$ and $K_N$ the periodic parent Hamiltonian of $B$:
-    \begin{enumerate}
-        \item each periodic parent term satisfies
-              $h_i\leq h'_i+h'_{i-1}+h'_{i+1}$, and summing yields
-              $H'_N\leq K_N\leq 3H'_N$;
-        \item $\ker H'_N=\ker K_N$, and any spectral gap $\delta$ of $K_N$
-              transfers to a spectral gap $\delta/3$ of $H'_N$;
-        \item if $B$ is injective with positive bond dimension, then there
-              exists $\delta>0$ such that $H'_N$ is gapped at energy $0$ with
-              gap $\delta$ for every $N\geq 2$.
-    \end{enumerate}
+    \uses{def:mpo_mixed_endpoint_tensor,def:mpo_mixed_first_endpoint,def:mpo_mixed_endpoint_swap,def:mpv}
+    For every $N>0$,
+    $\ket{V^{(N)}(A(0))}=\ket{V^{(N)}(B_0)}$ and
+    $\ket{V^{(N)}(A(1))}=\ket{V^{(N)}(B_1)}$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:periodic-fixed-interaction, thm:periodic-fixed-interaction-order,
-        thm:periodic-fixed-interaction-canonical, lem:local_term_es_average,
-        lem:transported_es_positive, thm:compact_parent_gap}
-    On a ring of length $N\geq 2$, translating $R_0$ to bond $i$ equals
-    translating $R_1$ to bond $i-1$, and translating $C_1$ to bond $i$ equals
-    translating $C_0$ to bond $i+1$. Order preservation of cyclic extension
-    gives $h_i\leq h'_i+h'_{i-1}+h'_{i+1}$, and summing over $i$ yields
-    $H'_N\leq K_N\leq 3H'_N$. Positivity and
-    Lemma~\cite[``Kernels and gaps under a two-sided comparison'']{QICLean2026Blueprint} give equal kernels and
-    factor-$1/3$ gap transfer. When $B$ is injective with positive bond
-    dimension, Theorem~\ref{thm:compact_parent_gap} applied to the constant
-    family $B$ supplies a uniform canonical gap, which transfers to $H'_N$.
+    \uses{lem:asymex_absorbing_compression,thm:mpo_mixed_first_support}
+    At zero, every weighted letter is right-absorbed by the first
+    virtual corner. Compressing a nonempty product into that corner
+    preserves its trace and gives the embedded endpoint product.
+    Sector exchange gives the identity at one.
 \end{proof}
 
-\begin{lemma}[Periodic endpoint comparison, ground lines, and gaps]
-    \label{thm:mpo_mixed_periodic_endpoint_gaps}
+\begin{lemma}[Boundary factors at the first endpoint]
+    \label{thm:mpo_mixed_open_boundary_normalization}
+    \lean{MPSTensor.MPOSymmetry.insertedEvalWord_factor_boundary,
+        MPSTensor.MPOSymmetry.mixedEndpointPhysicalIndex,
+        MPSTensor.MPOSymmetry.mixedEndpointFirstPhysicalIndex,
+        MPSTensor.MPOSymmetry.mixedEndpointFirstBoundaryLetter,
+        MPSTensor.MPOSymmetry.mixedEndpointLastBoundaryLetter,
+        MPSTensor.MPOSymmetry.mixedEndpointBase_mul_firstInclusion,
+        MPSTensor.MPOSymmetry.firstInclusion_conjTranspose_mul_mixedEndpointBase,
+        MPSTensor.MPOSymmetry.mixedEndpoint_insertedEvalWord_boundaryFactors,
+        MPSTensor.MPOSymmetry.mixedEndpointLeftTensor_firstPhysicalIndex,
+        MPSTensor.MPOSymmetry.evalWord_mixedEndpointLeftTensor_firstPhysicalIndex,
+        MPSTensor.MPOSymmetry.mixedEndpoint_insertedEvalWord_sectorFactors,
+        MPSTensor.MPOSymmetry.mixedEndpoint_insertedGroundSpaceMap_sectorFactors,
+        MPSTensor.MPOSymmetry.mixedEndpoint_insertedGroundSpaceMap_outerSpectators}
+    \leanok
+    \uses{def:mpo_mixed_extended_boundary,def:mpo_mixed_first_endpoint}
+    Let $V_0$ be the inclusion of the first virtual summand. For letters
+    $i,j$ of the mixed tensor $A$ and a word $w$, possibly empty,
+    \begin{align}
+        B_{W(0)}^{iwj}=(A^iV_0)\,B_0^{w}\,(V_0^*A^j).
+    \end{align}
+    If all letters of $w$ lie in the first physical sector, $B_0^w$ is the
+    product of the corresponding letters of $A_0$. For boundary letters
+    $i=(a,b)$ and $j=(c,e)$ with $a,e\in I_1$ and $b,c\in I_0$, the
+    amplitude of the extended boundary vector of $X$ is
+    $(A_0^{w})_{bc}X_{ea}$, so the exterior registers $a,e$ are free.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_mixed_first_support}
+    Since $W(0)=V_0V_0^*$, each inserted projection splits, and the interior
+    factors are the compressions $V_0^*A^kV_0=B_0^k$. The two boundary letters
+    in the stated sectors are matrix units between the summands.
+\end{proof}
+
+\begin{lemma}[Square physical coordinates and boundary changes]
+    \label{lem:mpo_square_physical_coordinates}
+    \lean{MPSTensor.matrixUnitPhysicalTensor,
+        MPSTensor.squarePhysicalCoordinates,
+        MPSTensor.isInjective_matrixUnitPhysicalTensor,
+        MPSTensor.rotatePhysical_squarePhysicalCoordinates,
+        MPSTensor.isUnit_squarePhysicalCoordinates,
+        MPSTensor.rotatePhysical_inv_squarePhysicalCoordinates,
+        MPSTensor.rightFiberwiseLinearEquiv,
+        MPSTensor.norm_rightFiberwiseLinearEquiv_apply_le,
+        MPSTensor.norm_rightFiberwiseLinearEquiv_symm_apply_le,
+        MPSTensor.localPhysicalLinearEquivES,
+        MPSTensor.norm_localPhysicalLinearEquivES_apply_le,
+        MPSTensor.norm_localPhysicalLinearEquivES_symm_apply_le,
+        MPSTensor.norm_two_localPhysicalLinearEquivES_apply_le,
+        MPSTensor.norm_two_localPhysicalLinearEquivES_symm_apply_le}
+    \leanok
+    \uses{def:injective}
+    Let $A$ be a tensor of bond dimension $D$ with $D^2$ letters. If $A$ is
+    one-site injective, its coefficient matrix is invertible, and the inverse
+    change of physical coordinates turns $A$ into the tensor of matrix units.
+    An invertible map $F$ on a window of a chain, extended by the identity,
+    is invertible on the chain with the same bounds
+    $\|F\|$ and $\|F^{-1}\|$; the composition of two such changes is bounded
+    by the products of their bounds, at every chain length.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The $D^2$ letters of an injective $A$ form a basis of $\MN{D}$.
+    Extension by the identity applies $F$ to each exterior fiber, and the
+    squared norm is the sum over the fibers.
+\end{proof}
+
+\begin{lemma}[Constraint projections under a change of coordinates]
+    \label{thm:mpo_mixed_open_endpoint_gaps}
+    \lean{LinearEquiv.ker_adjoint_congruence,
+        LinearMap.IsPositive.norm_gap_adjoint_congruence_of_inverse_bound,
+        LinearMap.IsPositive.forall_hasEigenvalue_adjoint_congruence_of_inverse_bound,
+        LinearEquiv.deformedConstraintProjection,
+        LinearEquiv.deformedConstraintProjection_isSymmetricProjection,
+        LinearEquiv.ker_deformedConstraintProjection,
+        LinearEquiv.adjoint_congruence_sum,
+        LinearEquiv.ker_sum_deformedConstraintProjection,
+        LinearMap.IsSymmetricProjection.deformedConstraintProjection_comparison,
+        LinearEquiv.sum_deformedConstraintProjection_comparison,
+        LinearEquiv.forall_hasEigenvalue_sum_deformedConstraintProjection}
+    \leanok
+    Let $P_i$ be finitely many orthogonal projections and let $F$ be
+    invertible with $\|F\|\leq B$ and $\|F^{-1}\|\leq C$, where $B,C>0$. Let
+    $Q_i$ be the orthogonal projection onto $(F^{-1}\ker P_i)^\perp$. Then
+    \begin{align}
+        C^{-2}\sum_iQ_i\leq F^*\Bigl(\sum_iP_i\Bigr)F
+        \leq B^2\sum_iQ_i.
+    \end{align}
+    If every nonzero eigenvalue of $\sum_iP_i$ is at least $\eta$,
+    every nonzero eigenvalue of $\sum_iQ_i$ is at least $\eta/(B^2C^2)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The positive operator $F^*P_iF$ has the kernel $F^{-1}\ker P_i$ of $Q_i$;
+    on its orthogonal complement the bounds on $F$ and $F^{-1}$ compare its
+    quadratic form with the norm. Summing gives the comparison, and the
+    variational form of the gap transfers through $F$ and the comparison.
+\end{proof}
+
+\begin{lemma}[Translates of an interaction]
+    \label{lem:mpo_translate_properties}
     \lean{ManyBody.Interaction.translationInvariant_term_add,
         ManyBody.Interaction.translationInvariant_term_sub,
         ManyBody.Interaction.translationInvariant_term_one,
         ManyBody.Interaction.translationInvariant_term_mono,
         ManyBody.Interaction.translationInvariant_term_diagonal,
-        MPSTensor.MPOSymmetry.parentRingInteraction_mixedEndpointLeftTensor_term_le_three_extended,
-        MPSTensor.MPOSymmetry.mixedEndpoint_hamiltonian_translationInvariant_comparison,
-        MPSTensor.MPOSymmetry.mixedEndpoint_ker_hamiltonian_translationInvariant_eq,
-        MPSTensor.MPOSymmetry.mixedEndpoint_hamiltonian_translationInvariant_gap,
-        MPSTensor.MPOSymmetry.mixedEndpoint_groundSpace_hamiltonian_translationInvariant_eq_span,
-        MPSTensor.MPOSymmetry.exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant,
-        MPSTensor.MPOSymmetry.parentRingInteraction_mixedEndpointRightTensor_term_le_three_extended,
-        MPSTensor.MPOSymmetry.mixedEndpoint_hamiltonian_translationInvariant_one_comparison,
-        MPSTensor.MPOSymmetry.mixedEndpoint_ker_hamiltonian_translationInvariant_one_eq,
-        MPSTensor.MPOSymmetry.mixedEndpoint_hamiltonian_translationInvariant_one_gap,
-        MPSTensor.MPOSymmetry.mixedEndpoint_groundSpace_hamiltonian_translationInvariant_one_eq_span,
-        MPSTensor.MPOSymmetry.exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant_one,
-        MPSTensor.MPOSymmetry.exists_uniform_isGapped_mixedEndpoint_hamiltonian_translationInvariant_endpoints}
+        ManyBody.Interaction.toEuclideanLin_translationInvariant_term_commute_siteDiagonal,
+        ManyBody.Interaction.continuous_hamiltonian_chainTranslates,
+        ManyBody.Interaction.continuous_hamiltonian_translationInvariant}
     \leanok
-    \uses{def:mpo_mixed_extended_support,def:mpo_mixed_endpoint_swap,def:periodic-fixed-interaction,def:parent_hamiltonian,def:injective,def:mpv,lem:mpo_mixed_periodic_three_comparison}
-    Let $H'_{p,N}$ be the periodic sum of the extended interaction
-    at $p\in\{0,1\}$, and let $K_{p,N}$ be the canonical nearest-neighbor
-    parent Hamiltonian of the embedded tensor $B_p$. For every $N\geq2$,
-    \begin{align}
-        H'_{p,N}      & \leq K_{p,N}\leq3H'_{p,N}, \\
-        \ker H'_{p,N} & =\ker K_{p,N}.
-    \end{align}
-    If $A_p$ is injective and $D_p>0$, the embedded periodic MPS is
-    nonzero and this kernel is exactly the line it spans.
-    If every nonzero eigenvalue of $K_{p,N}$ is at least $\delta_p>0$,
-    then every nonzero eigenvalue of $H'_{p,N}$ is at least $\delta_p/3$.
-    Consequently, if both endpoint tensors are injective,
-    with $D_0,D_1>0$, there is $\delta>0$ such that, on every periodic
-    chain of length at least two, both endpoint Hamiltonians have a
-    nonzero kernel and all their nonzero eigenvalues are at least $\delta$.
-    Only the two endpoint parameters are quantified in this conclusion.
+    \uses{def:periodic-fixed-interaction,def:open_local_interaction_sum}
+    On a chain, translation of a local matrix $h$ to a given window is
+    additive, unital, and monotone, and sends diagonal matrices to diagonal
+    matrices. If $h$ commutes with a product of one-site diagonal matrices on
+    its window, its translate commutes with the corresponding product on the
+    chain. At a fixed length the open and the periodic sums of translates
+    depend continuously on $h$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:periodic-fixed-interaction, thm:mpo_mixed_endpoint_projector_comparison,
-        thm:mpo_mixed_second_endpoint_comparison, thm:periodic-fixed-interaction-order,
-        thm:periodic-fixed-interaction-canonical, lem:local_term_es_average,
-        lem:transported_es_positive, thm:parent_ring_ground_space_kernel,
-        thm:parent_hamiltonian_kernel_eq_chain_ground_space, thm:ground_space_unique_periodic,
-        thm:mpo_mixed_first_support, thm:compact_parent_gap}
-    A missing outer row sector on one edge is an inner row sector of
-    the previous edge; a missing outer column sector is an inner column
-    sector of the next edge. Cyclic extension preserves order by
-    Lemma~\ref{thm:periodic-fixed-interaction-order}, so the local
-    comparisons give
-    \begin{align}
-        h'_{p,i}\leq h_{p,i}
-        \leq h'_{p,i-1}+h'_{p,i}+h'_{p,i+1}.
-    \end{align}
-    Summing counts each extended term three times, also when $N=2$.
-    Positivity and Lemma~\cite[``Kernels and gaps under a two-sided comparison'']{QICLean2026Blueprint} give
-    equal kernels and transfer the canonical gap with factor $1/3$.
-    When $A_p$ is injective and $D_p>0$, the embedded tensor $B_p$ is
-    one-site injective. Lemma~\ref{thm:ground_space_unique_periodic}
-    identifies its canonical kernel as the line through its periodic MPS,
-    which is nonzero. Applying
-    Theorem~\ref{thm:compact_parent_gap} to the constant family $B_p$
-    over a one-point parameter space yields a positive canonical
-    gap independent of the chain length, and taking the smaller of the two
-    transferred bounds gives the common endpoint bound.
+    The translate is $h$ tensored with the identity, up to a permutation of
+    the sites, and the sums are finite.
 \end{proof}

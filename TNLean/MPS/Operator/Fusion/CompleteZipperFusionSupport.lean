@@ -286,77 +286,6 @@ private theorem leftTripleDirectSumLetter_eq_submatrix (a b c : Λ) (i l : α) :
     · simp [leftTripleDirectSumLetter, leftNaturalDirectSumLetter,
         leftFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd, he]
 
-private theorem tripleProductLetter_mul_leftFirstSynthesis
-    (a b c : Λ) (i l : α) :
-    Fus.tripleProductLetter a b c i l * Fus.leftFirstSynthesis a b c =
-      Fus.leftFirstSynthesis a b c * Fus.leftIntermediateLetter a b c i l := by
-  classical
-  have hIntermediate := Fus.leftIntermediateLetter_eq_sum a b c i l
-  rw [tripleProductLetter, leftFirstSynthesis, hIntermediate,
-    Matrix.sum_mul, Matrix.mul_sum]
-  simp_rw [Matrix.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro k hk
-  have hPair := Fus.pairLetter_mul_synthesis a b i k
-  calc
-    (∑ j : α,
-      ((Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) ⊗ₖ Fus.tensor c (k, l)) *
-        (Fus.fusionSynthesis a b ⊗ₖ
-          (1 : Matrix (Fin (Fus.bondDim c)) (Fin (Fus.bondDim c)) ℂ))) =
-        (((∑ j : α, Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) *
-          Fus.fusionSynthesis a b) ⊗ₖ Fus.tensor c (k, l)) := by
-      rw [← Matrix.sum_mul]
-      have hTensor :
-          (∑ j : α,
-            (Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) ⊗ₖ Fus.tensor c (k, l)) =
-            (∑ j : α, Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) ⊗ₖ
-              Fus.tensor c (k, l) := by
-        funext x y
-        simp only [Matrix.sum_apply, kroneckerMap_apply]
-        rw [Finset.sum_mul]
-      rw [hTensor, ← Matrix.mul_kronecker_mul, Matrix.mul_one]
-    _ = ((Fus.fusionSynthesis a b * Matrix.blockDiagonal' (fun e =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-            (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ Fus.tensor e (i, k))) ⊗ₖ
-          Fus.tensor c (k, l)) := by rw [hPair]
-    _ = (Fus.fusionSynthesis a b ⊗ₖ
-          (1 : Matrix (Fin (Fus.bondDim c)) (Fin (Fus.bondDim c)) ℂ)) *
-        ((Matrix.blockDiagonal' fun e =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-            (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ Fus.tensor e (i, k)) ⊗ₖ
-          Fus.tensor c (k, l)) := by
-      rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
-
-private theorem leftIntermediateLetter_mul_leftSecondSynthesis
-    (a b c : Λ) (i l : α) :
-    Fus.leftIntermediateLetter a b c i l * Fus.leftSecondSynthesis a b c =
-      Fus.leftSecondSynthesis a b c * Fus.leftTripleDirectSumLetter a b c i l := by
-  classical
-  have hBlock :
-      (Matrix.blockDiagonal' fun e =>
-        (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-          (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ
-            (∑ k : α, Fus.tensor e (i, k) ⊗ₖ Fus.tensor c (k, l))) *
-        (Matrix.blockDiagonal' fun e =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-            (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ Fus.fusionSynthesis e c) =
-      (Matrix.blockDiagonal' fun e =>
-        (1 : Matrix (Fin (Fus.fusionMultiplicity a b e))
-          (Fin (Fus.fusionMultiplicity a b e)) ℂ) ⊗ₖ Fus.fusionSynthesis e c) *
-        Fus.leftNaturalDirectSumLetter a b c i l := by
-    rw [← Matrix.blockDiagonal'_mul]
-    unfold leftNaturalDirectSumLetter
-    rw [← Matrix.blockDiagonal'_mul]
-    congr 1
-    funext e
-    rw [← Matrix.mul_kronecker_mul, Fus.pairLetter_mul_synthesis,
-      ← Matrix.mul_kronecker_mul, Matrix.one_mul]
-  have hFinal := Fus.leftTripleDirectSumLetter_eq_submatrix a b c i l
-  unfold leftIntermediateLetter leftSecondSynthesis
-  rw [Matrix.submatrix_mul_equiv _ _ _ (Fus.leftFirstStageEquiv a b c) _, hBlock,
-    hFinal, Matrix.submatrix_mul_equiv]
-
 private noncomputable def rightIntermediateLetter (a b c : Λ) (i l : α) :
     Matrix (Fus.RightFirstStage a b c) (Fus.RightFirstStage a b c) ℂ :=
   (Matrix.blockDiagonal' fun f =>
@@ -404,114 +333,6 @@ private theorem rightTripleDirectSumLetter_eq_submatrix (a b c : Λ) (i l : α) 
         rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd]
     · simp [rightTripleDirectSumLetter, rightNaturalDirectSumLetter,
         rightFinalFlattenEquiv, Matrix.blockDiagonal'_apply, hd, hf]
-
-private theorem rightSecondAnalysis_mul_rightIntermediateLetter
-    (a b c : Λ) (i l : α) :
-    Fus.rightSecondAnalysis a b c * Fus.rightIntermediateLetter a b c i l =
-      Fus.rightTripleDirectSumLetter a b c i l * Fus.rightSecondAnalysis a b c := by
-  classical
-  have hBlock :
-      (Matrix.blockDiagonal' fun f =>
-        (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-          (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ Fus.fusionAnalysis a f) *
-        (Matrix.blockDiagonal' fun f =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-            (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ
-              (∑ j : α, Fus.tensor a (i, j) ⊗ₖ Fus.tensor f (j, l))) =
-      Fus.rightNaturalDirectSumLetter a b c i l *
-        (Matrix.blockDiagonal' fun f =>
-          (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-            (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ Fus.fusionAnalysis a f) := by
-    rw [← Matrix.blockDiagonal'_mul]
-    unfold rightNaturalDirectSumLetter
-    rw [← Matrix.blockDiagonal'_mul]
-    congr 1
-    funext f
-    rw [← Matrix.mul_kronecker_mul, Fus.analysis_mul_pairLetter,
-      ← Matrix.mul_kronecker_mul, Matrix.one_mul]
-  have hFinal := Fus.rightTripleDirectSumLetter_eq_submatrix a b c i l
-  unfold rightSecondAnalysis rightIntermediateLetter
-  rw [Matrix.submatrix_mul_equiv _ _ _ (Fus.rightFirstStageEquiv a b c) _, hBlock,
-    hFinal, Matrix.submatrix_mul_equiv]
-
-private theorem rightFirstAnalysis_mul_tripleProductLetter
-    (a b c : Λ) (i l : α) :
-    Fus.rightFirstAnalysis a b c * Fus.tripleProductLetter a b c i l =
-      Fus.rightIntermediateLetter a b c i l * Fus.rightFirstAnalysis a b c := by
-  classical
-  let P : Matrix
-      (Fin (Fus.bondDim a) × (Fin (Fus.bondDim b) × Fin (Fus.bondDim c)))
-      (Fin (Fus.bondDim a) × (Fin (Fus.bondDim b) × Fin (Fus.bondDim c))) ℂ :=
-    ∑ j : α, Fus.tensor a (i, j) ⊗ₖ
-      (∑ k : α, Fus.tensor b (j, k) ⊗ₖ Fus.tensor c (k, l))
-  let E : Matrix (Fus.RightFirstStage a b c) (Fus.RightFirstStage a b c) ℂ :=
-    ∑ j : α, Fus.tensor a (i, j) ⊗ₖ Matrix.blockDiagonal' (fun f =>
-      (1 : Matrix (Fin (Fus.fusionMultiplicity b c f))
-        (Fin (Fus.fusionMultiplicity b c f)) ℂ) ⊗ₖ Fus.tensor f (j, l))
-  have hP : Fus.tripleProductLetter a b c i l =
-      P.submatrix (Fus.rightBondAssocEquiv a b c)
-        (Fus.rightBondAssocEquiv a b c) := by
-    funext ⟨⟨xa, xb⟩, xc⟩ ⟨⟨ya, yb⟩, yc⟩
-    simp [P, tripleProductLetter, rightBondAssocEquiv, Matrix.sum_apply,
-      Finset.mul_sum]
-    ring_nf
-  have hE : Fus.rightIntermediateLetter a b c i l = E := by
-    funext ⟨x, ⟨f, m, z⟩⟩ ⟨x', ⟨f', m', z'⟩⟩
-    by_cases hf : f = f'
-    · subst f'
-      by_cases hm : m = m'
-      · subst m'
-        simp [E, rightIntermediateLetter, rightFirstStageEquiv,
-          Matrix.blockDiagonal'_apply, Matrix.sum_apply]
-      · simp [E, rightIntermediateLetter, rightFirstStageEquiv,
-          Matrix.blockDiagonal'_apply, Matrix.sum_apply, hm]
-    · simp [E, rightIntermediateLetter, rightFirstStageEquiv,
-        Matrix.blockDiagonal'_apply, Matrix.sum_apply, hf]
-  have hCore :
-      ((1 : Matrix (Fin (Fus.bondDim a)) (Fin (Fus.bondDim a)) ℂ) ⊗ₖ
-          Fus.fusionAnalysis b c) * P =
-        E * ((1 : Matrix (Fin (Fus.bondDim a)) (Fin (Fus.bondDim a)) ℂ) ⊗ₖ
-          Fus.fusionAnalysis b c) := by
-    dsimp only [P, E]
-    rw [Matrix.mul_sum, Matrix.sum_mul]
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [← Matrix.mul_kronecker_mul, Matrix.one_mul,
-      Fus.analysis_mul_pairLetter, ← Matrix.mul_kronecker_mul, Matrix.mul_one]
-  unfold rightFirstAnalysis
-  rw [hP, Matrix.submatrix_mul_equiv _ _ _ (Fus.rightBondAssocEquiv a b c) _,
-    hCore, ← hE]
-  simpa using Matrix.submatrix_mul
-    (Fus.rightIntermediateLetter a b c i l)
-    ((1 : Matrix (Fin (Fus.bondDim a)) (Fin (Fus.bondDim a)) ℂ) ⊗ₖ
-      Fus.fusionAnalysis b c)
-    (Equiv.refl _) (Equiv.refl _) (Fus.rightBondAssocEquiv a b c)
-    (Equiv.refl _).bijective
-
-/-- The left-associated triple synthesis satisfies the zipper identity.
-
-Source: arXiv:1511.08090, equations `zippercondition2` and the first identity
-at lines 242--245. -/
-theorem tripleProductLetter_mul_leftTripleSynthesisFull
-    (a b c : Λ) (i l : α) :
-    Fus.tripleProductLetter a b c i l * Fus.leftTripleSynthesisFull a b c =
-      Fus.leftTripleSynthesisFull a b c * Fus.leftTripleDirectSumLetter a b c i l := by
-  rw [Fus.leftSynthesisFull_eq_stages, ← Matrix.mul_assoc,
-    Fus.tripleProductLetter_mul_leftFirstSynthesis, Matrix.mul_assoc,
-    Fus.leftIntermediateLetter_mul_leftSecondSynthesis, Matrix.mul_assoc]
-
-/-- The right-associated triple analysis satisfies the reverse zipper identity.
-
-Source: arXiv:1511.08090, equations `zippercondition2` and the second identity
-at lines 242--246. -/
-theorem rightTripleAnalysisFull_mul_tripleProductLetter
-    (a b c : Λ) (i l : α) :
-    Fus.rightTripleAnalysisFull a b c * Fus.tripleProductLetter a b c i l =
-      Fus.rightTripleDirectSumLetter a b c i l *
-        Fus.rightTripleAnalysisFull a b c := by
-  rw [Fus.rightAnalysisFull_eq_stages, Matrix.mul_assoc,
-    Fus.rightFirstAnalysis_mul_tripleProductLetter, ← Matrix.mul_assoc,
-    Fus.rightSecondAnalysis_mul_rightIntermediateLetter, Matrix.mul_assoc]
 
 /-- The left-associated triple analysis followed by its synthesis is the
 identity on the full left fusion-coordinate space.
@@ -625,43 +446,22 @@ private theorem totalBlockSelector_sum (e : Λ) :
       exact Fus.finalBlockSelector_sum d e
     _ = 1 := by simp
 
-/-- Contracting final-block letters with the total selector gives the identity
-in the left-associated coordinate space. -/
-private theorem totalBlockSelector_leftDirectSum (a b c : Λ) :
-    (∑ i : α, ∑ l : α,
-      Fus.totalBlockSelector (i, l) • Fus.leftTripleDirectSumLetter a b c i l) =
-      1 := by
-  classical
+/-- Contracting final-block letters with the total selector gives the identity, whatever the
+multiplicity spaces of the final blocks are. -/
+private theorem totalBlockSelector_directSum {M : Λ → Type*} [∀ d, DecidableEq (M d)] :
+    (∑ i : α, ∑ l : α, Fus.totalBlockSelector (i, l) •
+      Matrix.blockDiagonal' fun d => (1 : Matrix (M d) (M d) ℂ) ⊗ₖ Fus.tensor d (i, l)) = 1 := by
   funext ⟨d, m, x⟩ ⟨e, n, y⟩
   simp only [Matrix.sum_apply, Matrix.smul_apply]
   by_cases hde : d = e
   · subst e
     by_cases hmn : m = n
     · subst n
-      simpa [leftTripleDirectSumLetter, Matrix.blockDiagonal'_apply_eq,
-        Matrix.one_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul] using congrArg
+      simpa [Matrix.blockDiagonal'_apply_eq, Matrix.one_apply, Matrix.sum_apply,
+        Matrix.smul_apply, smul_eq_mul] using congrArg
           (fun M => M x y) (Fus.totalBlockSelector_sum d)
-    · simp [leftTripleDirectSumLetter, Matrix.blockDiagonal'_apply_eq, hmn]
-  · simp [leftTripleDirectSumLetter, Matrix.blockDiagonal'_apply_ne, hde]
-
-/-- Contracting final-block letters with the total selector gives the identity
-in the right-associated coordinate space. -/
-private theorem totalBlockSelector_rightDirectSum (a b c : Λ) :
-    (∑ i : α, ∑ l : α,
-      Fus.totalBlockSelector (i, l) • Fus.rightTripleDirectSumLetter a b c i l) =
-      1 := by
-  classical
-  funext ⟨d, m, x⟩ ⟨e, n, y⟩
-  simp only [Matrix.sum_apply, Matrix.smul_apply]
-  by_cases hde : d = e
-  · subst e
-    by_cases hmn : m = n
-    · subst n
-      simpa [rightTripleDirectSumLetter, Matrix.blockDiagonal'_apply_eq,
-        Matrix.one_apply, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul] using congrArg
-          (fun M => M x y) (Fus.totalBlockSelector_sum d)
-    · simp [rightTripleDirectSumLetter, Matrix.blockDiagonal'_apply_eq, hmn]
-  · simp [rightTripleDirectSumLetter, Matrix.blockDiagonal'_apply_ne, hde]
+    · simp [Matrix.blockDiagonal'_apply_eq, hmn]
+  · simp [Matrix.blockDiagonal'_apply_ne, hde]
 
 /-- Every triple-product letter is reconstructed through the left-associated
 fusion support.
@@ -822,6 +622,29 @@ theorem tripleProductLetter_eq_right_reconstruction
     hFirst, hSecond]
   simp only [Matrix.mul_assoc]
 
+/-- The left-associated triple synthesis satisfies the zipper identity.
+
+Source: arXiv:1511.08090, equations `zippercondition2` and the first identity
+at lines 242--245. -/
+theorem tripleProductLetter_mul_leftTripleSynthesisFull
+    (a b c : Λ) (i l : α) :
+    Fus.tripleProductLetter a b c i l * Fus.leftTripleSynthesisFull a b c =
+      Fus.leftTripleSynthesisFull a b c * Fus.leftTripleDirectSumLetter a b c i l := by
+  rw [Fus.tripleProductLetter_eq_left_reconstruction, Matrix.mul_assoc,
+    Fus.leftTripleAnalysisFull_mul_synthesis, Matrix.mul_one]
+
+/-- The right-associated triple analysis satisfies the reverse zipper identity.
+
+Source: arXiv:1511.08090, equations `zippercondition2` and the second identity
+at lines 242--246. -/
+theorem rightTripleAnalysisFull_mul_tripleProductLetter
+    (a b c : Λ) (i l : α) :
+    Fus.rightTripleAnalysisFull a b c * Fus.tripleProductLetter a b c i l =
+      Fus.rightTripleDirectSumLetter a b c i l *
+        Fus.rightTripleAnalysisFull a b c := by
+  rw [Fus.tripleProductLetter_eq_right_reconstruction, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
+    Fus.rightTripleAnalysisFull_mul_synthesis, Matrix.one_mul]
+
 /-- The left- and right-associated triple-fusion maps have the same support
 projector in the ambient triple-bond space.
 
@@ -834,40 +657,21 @@ lines 269--277. -/
 theorem leftTripleSupport_eq_rightTripleSupport (a b c : Λ) :
     Fus.leftTripleSynthesisFull a b c * Fus.leftTripleAnalysisFull a b c =
       Fus.rightTripleSynthesisFull a b c * Fus.rightTripleAnalysisFull a b c := by
-  classical
-  let contracted := ∑ i : α, ∑ l : α,
-    Fus.totalBlockSelector (i, l) • Fus.tripleProductLetter a b c i l
-  have hLeft : contracted =
-      Fus.leftTripleSynthesisFull a b c * Fus.leftTripleAnalysisFull a b c := by
-    dsimp only [contracted]
-    simp_rw [Fus.tripleProductLetter_eq_left_reconstruction]
-    calc
-      _ = Fus.leftTripleSynthesisFull a b c *
-          (∑ i : α, ∑ l : α,
-            Fus.totalBlockSelector (i, l) •
-              Fus.leftTripleDirectSumLetter a b c i l) *
-            Fus.leftTripleAnalysisFull a b c := by
-        symm
-        rw [Matrix.mul_sum, Matrix.sum_mul]
-        simp_rw [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+  have hSupport {M : Λ → Type u} [∀ d, Fintype (M d)] [∀ d, DecidableEq (M d)]
+      (X : Matrix (Fus.TripleBond a b c) ((d : Λ) × (M d × Fin (Fus.bondDim d))) ℂ)
+      (Y : Matrix ((d : Λ) × (M d × Fin (Fus.bondDim d))) (Fus.TripleBond a b c) ℂ)
+      (h : ∀ i l, Fus.tripleProductLetter a b c i l =
+        X * (Matrix.blockDiagonal' fun d =>
+          (1 : Matrix (M d) (M d) ℂ) ⊗ₖ Fus.tensor d (i, l)) * Y) :
+      X * Y = ∑ i : α, ∑ l : α,
+        Fus.totalBlockSelector (i, l) • Fus.tripleProductLetter a b c i l := by
+    calc X * Y = X * (∑ i : α, ∑ l : α, Fus.totalBlockSelector (i, l) •
+          Matrix.blockDiagonal' fun d => (1 : Matrix (M d) (M d) ℂ) ⊗ₖ Fus.tensor d (i, l)) *
+            Y := by rw [Fus.totalBlockSelector_directSum, Matrix.mul_one]
       _ = _ := by
-        rw [Fus.totalBlockSelector_leftDirectSum, Matrix.mul_one]
-  have hRight : contracted =
-      Fus.rightTripleSynthesisFull a b c * Fus.rightTripleAnalysisFull a b c := by
-    dsimp only [contracted]
-    simp_rw [Fus.tripleProductLetter_eq_right_reconstruction]
-    calc
-      _ = Fus.rightTripleSynthesisFull a b c *
-          (∑ i : α, ∑ l : α,
-            Fus.totalBlockSelector (i, l) •
-              Fus.rightTripleDirectSumLetter a b c i l) *
-            Fus.rightTripleAnalysisFull a b c := by
-        symm
-        rw [Matrix.mul_sum, Matrix.sum_mul]
-        simp_rw [Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
-      _ = _ := by
-        rw [Fus.totalBlockSelector_rightDirectSum, Matrix.mul_one]
-  exact hLeft.symm.trans hRight
+        simp_rw [h, Matrix.mul_sum, Matrix.sum_mul, Matrix.mul_smul, Matrix.smul_mul]
+  exact (hSupport _ _ (Fus.tripleProductLetter_eq_left_reconstruction a b c)).trans
+    (hSupport _ _ (Fus.tripleProductLetter_eq_right_reconstruction a b c)).symm
 
 end CompleteZipperFusionFamily
 

@@ -1,0 +1,256 @@
+% Source: arXiv:2203.12563v3, REsubmission.tex, Section 5,
+% lines 1226--1331 and 1551--1777.
+
+\section{The symmetric path and the classification of phases}
+\label{sec:mpo_crossing_metric}
+
+Two block-injective tensors with the same $L$-symbols are joined by the
+mixed interpolation of~\cite[Section~5]{GarreRubio2023MPOSym}. Common
+operators act on it exactly. For the parent Hamiltonian to commute with
+them, their adjoints must act as well, and for the printed crossing letters
+they need not~\cite{gap:glm23_mixed_path_parent_commutation}. This section
+corrects the path by a change of basis of the crossing letters. The idea has
+three steps. The transfer eigenvectors of the endpoints convert action maps
+into action maps of the adjoint operators. In the inner product on the
+crossing letters given by the same eigenvectors, the adjoint of the common
+operator is again a common operator. An operator that acts together with its
+adjoint commutes with the parent interaction.
+
+Throughout, the letters of $A=\bigoplus_xA_x$, $x\in\Fin s$, span
+$\prod_x\MN{D_x}$ and $D_x>0$. The operator tensors $T_a$ have action
+multiplicities $M_{a,x}^y$. The physical adjoint $T_a^\ast$ is the tensor
+whose operators with arbitrary boundary are the adjoints of those of $T_a$.
+
+\subsection{Operators acting together with their adjoints}
+
+\begin{definition}[Action with adjoints]
+    \label{def:mpo_acts_with_adjoint}
+    \lean{MPSTensor.MPOSymmetry.ActsWithAdjoint}
+    \leanok
+    \uses{def:glm_boundary_decomposition}
+    The family $T$ \emph{acts with adjoints} on the blocks $A_x$ if $T_a$ acts
+    exactly with multiplicities $M_{a,x}^y$ and $T_a^\ast$ acts exactly with
+    multiplicities $M_{a,y}^x$, for some analysis and synthesis maps of each.
+\end{definition}
+
+\begin{lemma}[Commutation with the parent]
+    \label{lem:mpo_adjoint_action_commutes}
+    \lean{MPOTensor.IsBoundaryCompatible.commute_parentInteraction_mpoWithBoundary,
+        MPSTensor.MPOSymmetry.ActsWithAdjoint.commute_parentInteraction}
+    \leanok
+    \uses{def:mpo_acts_with_adjoint,def:parent_interaction}
+    If $T$ acts with adjoints on the blocks $A_x$, then on every number of
+    sites the canonical parent interaction of $\bigoplus_xA_x$ commutes with
+    $T_a$ closed by any boundary matrix.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The operators and their adjoints preserve the local ground space. Hence
+    they preserve its orthogonal complement and commute with the projection
+    onto it.
+\end{proof}
+
+\begin{lemma}[Transfer eigenvectors]
+    \label{lem:mpo_transfer_metric}
+    \lean{MPSTensor.MPOSymmetry.exists_transferMetric,
+        MPSTensor.MPOSymmetry.TransferMetric.radius_eq,
+        MPSTensor.MPOSymmetry.TransferMetric.radius_eq_of_isFusionRing}
+    \leanok
+    \uses{def:mpo_acts_with_adjoint,def:mposym_fusion_ring}
+    There are $r_x>0$ and positive definite $\rho_x,\Lambda_x$ with
+    \begin{align}
+        \sum_iA_x^i\rho_x(A_x^i)^\dagger    & =r_x\rho_x, &
+        \sum_i(A_x^i)^\dagger\Lambda_xA_x^i & =r_x\Lambda_x.
+        \label{eq:mpo_transfer_metric}
+    \end{align}
+    If $T$ acts with adjoints, then $r_x=r_y$ whenever $M_{a,x}^y>0$ for
+    some $a$. For normal operators
+    over a fusion ring whose unit fixes every block, $r_x=r_y$ whenever
+    $M_{a,x}^y>0$ for some $a$, provided that the periodic adjoint of each
+    operator is the operator of the dual label.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:mposym_nimrep_pos_eigenvector}
+    The first claim is the Perron--Frobenius theorem for the transfer map of
+    an injective tensor. An intertwiner between the transfer maps of $x$ and
+    $y$ gives $r_x\leq r_y$, and the adjoint action gives the reverse. Over a
+    fusion ring the relation ``some label takes $x$ to $y$'' is symmetric.
+    Indeed, the module has positive common left and right eigenvectors, and
+    pairing them on the set of blocks reached from $y$ leaves no transition
+    that enters this set from outside.
+\end{proof}
+
+\begin{theorem}[The adjoint action maps]
+    \label{thm:mpo_metric_adjoint_maps}
+    \lean{MPSTensor.MPOSymmetry.SliceAction.metricAdjoint,
+        MPSTensor.MPOSymmetry.ActsWithAdjoint.metricAdjoint}
+    \leanok
+    \uses{def:mpo_acts_with_adjoint,lem:mpo_transfer_metric}
+    Let $T$ act with adjoints, and let $V_{xy\mu}$, $W_{xy\mu}$ be any exact
+    action maps of $T_a$. Then, slice by slice in the operator bond,
+    \begin{align}
+        \widehat W_{yx\mu} & =\rho_yW_{xy\mu}^\dagger\rho_x^{-1}, &
+        \widehat V_{yx\mu} & =\Lambda_x^{-1}V_{xy\mu}^\dagger\Lambda_y
+        \label{eq:mpo_metric_adjoint_maps}
+    \end{align}
+    are exact action maps of $T_a^\ast$.
+\end{theorem}
+\begin{proof}
+    \leanok
+    Evaluate $\sum_i(T_aA_x)^iY(A_y^i)^\dagger$ in two ways: let $T_a$ act on
+    $A_x$, or let $T_a^\ast$ act on $A_y$. This gives an intertwiner of
+    transfer maps. Since the eigenvalues agree and the eigenvector
+    in~(\ref{eq:mpo_transfer_metric}) is unique, it carries $\rho_y$ to a
+    combination of the synthesis maps times $\rho_x$. The biorthogonality of
+    the given maps identifies the synthesis maps of the adjoint action, up to
+    a change of basis in the multiplicity space, with $\widehat W$. The same
+    argument for transposed letters gives $\widehat V$.
+\end{proof}
+
+\subsection{The crossing metric}
+
+Let $A_0$ and $A_1$ be block-injective tensors on $s$ blocks, with bond
+dimensions $D_{p,x}$ and transfer eigenvectors $\rho_{p,x}$,
+$\Lambda_{p,x}$. The mixed tensor lives on $\mathbb C^{d_0}$, the crossing
+sectors
+$\bigoplus_x\mathbb C^{D_{0,x}}\otimes\mathbb C^{D_{1,x}}$ and
+$\bigoplus_x\mathbb C^{D_{1,x}}\otimes\mathbb C^{D_{0,x}}$, and
+$\mathbb C^{d_1}$.
+
+\begin{definition}[Crossing metric and rotated path]
+    \label{def:mpo_crossing_metric}
+    \lean{MPSTensor.MPOSymmetry.IsCrossingMetric,
+        MPSTensor.MPOSymmetry.crossingRoot,
+        MPSTensor.MPOSymmetry.rotatedJointMixedInterpolation,
+        MPSTensor.MPOSymmetry.rotatedJointMixedInteraction}
+    \leanok
+    \uses{def:mpo_joint_mixed_family,lem:mpo_transfer_metric}
+    A \emph{crossing metric} is an invertible operator $R$ that preserves each
+    of the two crossing sectors and is the identity on $\mathbb C^{d_0}$ and
+    $\mathbb C^{d_1}$. The \emph{rotated path} is $\gamma\mapsto RA(\gamma)$, with
+    $A(\gamma)$ the mixed interpolation; its interaction $h_R(\gamma)$ is the
+    projection onto the complement of the two-site space, extended by
+    continuity to $\gamma\in\{0,1\}$. The crossing metric of the transfer
+    eigenvectors is
+    \begin{align}
+        R & =\Bigl(\mathbb 1\oplus\bigoplus_x\rho_{0,x}^{\mathsf T}\otimes\Lambda_{1,x}
+        \oplus\bigoplus_x\rho_{1,x}^{\mathsf T}\otimes\Lambda_{0,x}
+        \oplus\mathbb 1\Bigr)^{1/2}.
+        \label{eq:mpo_crossing_metric}
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Symmetry of the rotated path]
+    \label{thm:mpo_rotated_path_symmetric}
+    \lean{MPSTensor.MPOSymmetry.physicalAdjointTensor_similarPhysical_jointMixedMPO,
+        MPSTensor.MPOSymmetry.isBiorthogonalDecomposition_similarPhysical_jointMixedMPO,
+        MPSTensor.MPOSymmetry.rotatedJointMixedInteraction_commute_mpoWithBoundary}
+    \leanok
+    \uses{def:mpo_crossing_metric,lem:mpo_joint_mixed_mpo,def:mpo_acts_with_adjoint}
+    Let $T_a$ be the common operator of $T_{0,a}$ and $T_{1,a}$, and let
+    $R$ be given by~(\ref{eq:mpo_crossing_metric}).
+    \begin{enumerate}
+        \item $(RT_aR^{-1})^\ast=RT_a^\sharp R^{-1}$, where $T_a^\sharp$ is the
+              common operator of $T_{0,a}^\ast$ and $T_{1,a}^\ast$ built with the
+              maps~(\ref{eq:mpo_metric_adjoint_maps}).
+        \item If $T_0$ and $T_1$ act with adjoints and equal multiplicities, then
+              $RT_aR^{-1}$ acts with adjoints on $RA(\gamma)$ for every
+              $\gamma$, and it commutes with $h_R(\gamma)$ for every
+              $\gamma\in[0,1]$, for every boundary matrix.
+    \end{enumerate}
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_metric_adjoint_maps,lem:mpo_adjoint_action_commutes,lem:mpo_joint_mixed_mpo}
+    On a crossing sector the common operator is
+    $\sum_\mu W_{0,xy\mu}\otimes V_{1,xy\mu}$ in the two bond indices of the
+    letter. Its adjoint, conjugated by
+    $\rho_0^{\mathsf T}\otimes\Lambda_1$, is
+    $\sum_\mu\widehat W_{0,yx\mu}\otimes\widehat V_{1,yx\mu}$
+    by~(\ref{eq:mpo_metric_adjoint_maps}). This is~(1). Both the common
+    operator and $T_a^\sharp$ act exactly on the mixed interpolation, so
+    Lemma~\ref{lem:mpo_adjoint_action_commutes} gives~(2) for
+    $0<\gamma<1$. Continuity gives the endpoints.
+\end{proof}
+
+\begin{theorem}[Gap of the rotated path]
+    \label{thm:mpo_rotated_path_gap}
+    \lean{MPSTensor.MPOSymmetry.ker_hamiltonian_translationInvariant_rotatedJointMixedInteraction,
+        MPSTensor.MPOSymmetry.continuous_rotatedJointMixedInteraction,
+        MPSTensor.MPOSymmetry.exists_uniform_rotatedJointMixedInteraction_gap}
+    \leanok
+    \uses{def:mpo_crossing_metric}
+    For every crossing metric $R$, the interaction $h_R$ is continuous on
+    $[0,1]$. On every ring of at least two sites the ground space of
+    its Hamiltonian is spanned by the $s$ linearly independent states of
+    $RA(\gamma)$, and one $\delta>0$ bounds the gap from below for all
+    $\gamma\in[0,1]$ and all ring lengths.
+\end{theorem}
+\begin{proof}
+    \leanok
+    In the interior $RA(\gamma)$ is block injective. At an endpoint, a
+    configuration without locally excited pairs has crossing letters at most
+    at the two ends of an open interval. On these configurations $R^{\otimes N}$
+    differs from the identity at two sites at most, so the known gap for
+    $R=\mathbb 1$ passes to $R$ with a constant that does not depend on
+    $N$; all other configurations cost at least a fixed energy. The gap of
+    long open intervals implies the gap of the rings, and compactness of
+    $[0,1]$ makes it uniform.
+\end{proof}
+
+\subsection{Classification}
+
+\begin{theorem}[Phases are classified by $L$-symbols]
+    \label{thm:mpo_phase_classification_fusion_ring}
+    \lean{MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_actionLMatrix_eq,
+        MPSTensor.MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing}
+    \leanok
+    \uses{def:mpo_mb_fixed_f_phase_equiv,def:mposym_fusion_ring,def:mpo_mb_block_permutation,def:glm_periodic_adjoint_family}
+    Let $A_0$ and $A_1$ be block-injective tensors with $s\geq1$ blocks of
+    positive bond dimension. Let $O_0$ and $O_1$ be families of normal
+    matrix product operators over one fusion ring, with exact fusion tensors
+    satisfying the $F$-move for the same $F$-symbols, and suppose that
+    \begin{enumerate}
+        \item $O_p$ acts exactly on $A_p$ and its unit label fixes every block;
+        \item the adjoint of each periodic operator is the operator of the
+              dual label.
+    \end{enumerate}
+    Then the two states are in the same phase in the sense of
+    Definition~\ref{def:mpo_mb_fixed_f_phase_equiv} if and only if their action
+    $L$-symbols agree up to a permutation of the blocks and a change of basis
+    in the multiplicity spaces.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{lem:mpo_mb_embedded_invariance_and_necessity,thm:mpo_rotated_path_symmetric,thm:mpo_rotated_path_gap,lem:mpo_joint_mixed_mpo,lem:mpo_adjoint_action_commutes,lem:mpo_mb_fusion_endpoint_embedding_props,lem:mpo_common_operator_normal}
+    Necessity is Lemma~\ref{lem:mpo_mb_embedded_invariance_and_necessity}. For
+    the converse, a permutation of the blocks and a change of the action maps
+    make the $L$-symbols equal. Then the common operators fuse with the
+    original multiplicities and satisfy the $F$-move, and they are normal. The
+    path is the segment from the canonical parent of $A_0$ to $h_R(0)$, then
+    $h_R$, then the segment from $h_R(1)$ to the canonical parent of $A_1$.
+    The two interactions at the ends of a segment are positive and have the
+    same ground space on every ring, so the smaller of their gaps bounds the
+    gap along the segment. All pieces commute with the common operators.
+\end{proof}
+
+\begin{corollary}[Phases with an anomalous finite-group symmetry]
+    \label{cor:mpo_phase_classification_group}
+    \lean{MPSTensor.MPOSymmetry.isFusionRing_of_group,
+        MPSTensor.MPOSymmetry.ExactGroupMPOEndpoint.isSamePhase_iff_isMulCoboundary₂}
+    \leanok
+    \uses{thm:mpo_phase_classification_fusion_ring,def:mpo_cap_exact_group_endpoint}
+    Let $G$ be a finite group, and let two injective tensors carry normal
+    matrix product operators of $G$ with action multiplicity one, with the
+    same associator, and with $O_g^\dagger=O_{g^{-1}}$ on periodic chains. They
+    are in the same phase if and only if the quotient $L_0/L_1$ of their
+    $L$-symbols is a two-coboundary of $G$ with values in $\C^\times$.
+\end{corollary}
+\begin{proof}
+    \leanok
+    \uses{thm:mpo_phase_classification_fusion_ring,lem:mpo_cap_l_gauge_iff_h2}
+    There is one block, so no permutation occurs. A change of basis of the
+    one-dimensional multiplicity spaces multiplies the $L$-symbol by a
+    coboundary.
+\end{proof}

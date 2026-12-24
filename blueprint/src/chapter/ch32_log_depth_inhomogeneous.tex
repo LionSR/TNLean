@@ -27,11 +27,8 @@ adjacent-SWAP cyclic shift (Lemma~\ref{lem:ldp_slide_left_register}) and
 encoding each bond index in $\lceil\log_d D\rceil$ sites sharpens the
 single-ring threshold to the exact value $2\lceil\log_d D\rceil$
 (Lemma~\ref{lem:ldp_optimal_block_threshold}). For sequences,
-Lemma~\ref{thm:ldp_inhomogeneous_sequence} first handles blocks with an
-explicit positive logarithmic lower bound, and
-Theorem~\ref{thm:ldp_inhomogeneous_sequence_optimal} removes that lower-growth
-hypothesis altogether, using exact preparation only on the finitely many rings
-shorter than $2\lceil\log_d D\rceil$. The full resolution of the scope analysis
+Theorem~\ref{thm:ldp_inhomogeneous_sequence_optimal} only needs this bound for
+large $N$, and prepares the finitely many remaining rings exactly. The full resolution of the scope analysis
 is recorded in~\cite{gap:mswc24_inhomogeneous_scope}. Finally,
 Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction} shows by an explicit
 skewed GHZ family that qualitative convergence $\delta_N\to0$ alone does not
@@ -660,49 +657,6 @@ genuinely required.
 \end{proof}
 
 
-\begin{lemma}[Inhomogeneous sequences with logarithmically growing blocks]
-    \label{thm:ldp_inhomogeneous_sequence}
-    \lean{MPSPreparation.exists_threshold_three_mul_le_of_log,
-        MPSPreparation.isPreparedInDepth_zero_one_site,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_log_lower,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence}
-    \leanok
-    \uses{thm:ldp_inhomogeneous,thm:ldp_short_chain_preparation,def:ldp_pair_approximable}
-    Fix a physical dimension $d\ge1$, a bond bound $D$, and $c>0$.
-    There are constants $C$ and $N_0$, depending only on $d,D,c$, with the
-    following property. For every $N\ge1$, let $A^{(N)}$ be a chain with bond
-    dimensions at most $D$, and cut it into $M_N\ge1$ blocks satisfying
-    $c\log N\le\ell_{N,k}\le L_N$.
-    Suppose its positive-part state is nonzero and approximable by unit pairs
-    with error at most $\delta_N$. Then there are unit vectors $\psi_N$ prepared
-    by local circuits of depths $T_N\le CL_N$ with
-    $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N$.
-    For $N<N_0$ one can take $\psi_N=\phi_N/\lVert\phi_N\rVert$ exactly.
-    In particular, $\delta_N\to0$ implies
-    $\varepsilon(\psi_N,\phi_N)\to0$, and $L_N=O(\log N)$ implies
-    $T_N=O(\log N)$. No injectivity is required.
-
-    The positive lower bound on block lengths is an additional hypothesis:
-    the source's upper bound $q_N=O(\log N)$ alone does not imply it.
-    As recorded in~\cite{gap:mswc24_inhomogeneous_scope}, convergence of the
-    errors gives no accuracy-dependent rate, so this statement does not
-    establish $O(\log(N/\varepsilon))$ for arbitrary requested accuracy.
-\end{lemma}
-\begin{proof}
-    \leanok
-    For $N_0>\exp(3D/c)$ and $N\ge N_0$, all block lengths are at least
-    $3D$, so Lemma~\ref{thm:ldp_inhomogeneous} gives depth at most $C_0L_N$.
-    On the finitely many rings $2\le N<N_0$,
-    Lemma~\ref{thm:ldp_short_chain_preparation} applied to the normalized target
-    extends it to a unitary and decomposes that unitary into nearest-neighbour
-    gates, giving a bound $K$ depending only on $d,N_0$. A one-site vector is a
-    product vector and has depth zero. Since $N\ge1$ and the blocks cover the
-    ring, $L_N\ge1$, so $C=\max(C_0,K)$ bounds every depth by $CL_N$.
-    The exact states have zero error. Cauchy--Schwarz gives nonnegative error
-    for every prepared unit vector, and convergence follows by squeezing
-    between zero and $\delta_N$.
-\end{proof}
-
 \begin{lemma}[Adjacent-SWAP routing of the left register]
     \label{lem:ldp_slide_left_register}
     \lean{MPSPreparation.slideLeftRegisterPerm,
@@ -871,9 +825,10 @@ genuinely required.
 \begin{theorem}[Inhomogeneous sequence preparation at the optimal block threshold]
     \label{thm:ldp_inhomogeneous_sequence_optimal}
     \lean{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_two_clog,
-        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog}
+        MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence_le_log_of_two_clog,
+        MPSPreparation.isPreparedInDepth_zero_one_site}
     \leanok
-    \uses{lem:ldp_optimal_block_threshold,thm:ldp_short_chain_preparation,thm:ldp_inhomogeneous_sequence,def:ldp_pair_approximable,def:qc_local_circuit}
+    \uses{lem:ldp_optimal_block_threshold,thm:ldp_short_chain_preparation,thm:ldp_inhomogeneous_exact,def:ldp_pair_approximable,def:qc_local_circuit}
     Fix a physical dimension $d\ge0$ and a bond bound $D\ge0$. There exists a
     constant $C$, depending only on $d$ and $D$, such that for every positive
     ring length $N\ge1$, every chain $A$ with bond dimensions at most $D$, and
@@ -885,16 +840,15 @@ genuinely required.
     $\ket{\psi}=\phi_N/\lVert\phi_N\rVert$ exactly whenever
     $N<2\lceil\log_d D\rceil$.
 
-    In particular, for any sequence of chains $A^{(N)}$ on $N=n+1\ge1$ sites
-    cut into blocks of lengths $\ell_{N,k}\le L_N$ with
-    $2\lceil\log_d D\rceil\le\ell_{N,k}$ whenever $N\ge 2\lceil\log_d D\rceil$,
-    pair-approximation errors $\delta_N\to0$, and $L_N=O(\log N)$, there exist
-    unit vectors $\ket{\psi_N}$ prepared on the rings in depths
-    $T_N\le CL_N=O(\log N)$ with $\varepsilon(\psi_N,\phi_N)\to0$ and exact
-    preparation for $N<2\lceil\log_d D\rceil$. No positive lower-growth
-    hypothesis on $\ell_{N,k}$ is required, resolving the remaining
-    block-length restrictions recorded
-    in~\cite{gap:mswc24_inhomogeneous_scope}.
+    Consequently, let $A^{(N)}$, $N\ge1$, be a sequence of chains cut into blocks
+    of lengths $\ell_{N,k}\le L_N$ with $L_N=O(\log N)$ and, for all large $N$,
+    $\ell_{N,k}\ge2\lceil\log_d D\rceil$. If the pair-approximation errors
+    satisfy $\delta_N\to0$, there are a constant $C$ and unit vectors
+    $\ket{\psi_N}$ prepared on the rings in depths $T_N\le CL_N=O(\log N)$ with
+    $\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$, exactly for
+    $N<2\lceil\log_d D\rceil$. In particular this holds for blocks with
+    $c\log N\le\ell_{N,k}$ for some $c>0$. No injectivity is required;
+    see~\cite{gap:mswc24_inhomogeneous_scope}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -908,14 +862,15 @@ genuinely required.
     $\sum_k\ell_k=N\ge1$ and $\ell_k\le L$, one has $L\ge1$. When
     $N\ge 2\lceil\log_d D\rceil$, Lemma~\ref{lem:ldp_optimal_block_threshold}
     prepares a unit state in depth $C_b L\le CL$ with error at most $\delta$.
-    When $N=1$, the normalized target state is a product vector of depth $0$ by
-    Lemma~\ref{thm:ldp_inhomogeneous_sequence}; when
+    When $N=1$, the normalized target state is a product vector of depth $0$; when
     $2\le N<2\lceil\log_d D\rceil$,
     Lemma~\ref{thm:ldp_short_chain_preparation} prepares it exactly in depth
-    $K\le CL$, with error $0\le\delta$. Applying this uniform bound to each
-    $N=n+1$ gives $T_N\le CL_N$, whence $T_N=O(\log N)$ from $L_N=O(\log N)$,
-    and squeezing $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$ yields
-    vanishing error.
+    $K\le CL$, with error $0\le\delta$. For a sequence, this applies to all but finitely
+    many $N$. The remaining rings are prepared exactly by
+    Lemma~\ref{thm:ldp_inhomogeneous_exact}, in finitely many depths; since
+    $L_N\ge1$, a larger constant $C$ absorbs them. Then $T_N=O(\log N)$ follows
+    from $L_N=O(\log N)$, and $0\le\varepsilon(\psi_N,\phi_N)\le\delta_N\to0$ by
+    Cauchy--Schwarz.
 \end{proof}
 
 \begin{lemma}[Exact linear-depth preparation of an inhomogeneous state]

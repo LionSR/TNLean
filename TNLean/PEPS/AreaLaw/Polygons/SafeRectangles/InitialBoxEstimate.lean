@@ -72,10 +72,6 @@ Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Proposition 3.3 (`prop:initial-box`), `02-initial.tex`,
 lines 596–604; safe rectangles, lines 220–228; safe-box entropy, lines 590–594,
 at `openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-**Scope restriction (integer clearance):** This auxiliary pointwise consequence
-uses integer safety parameters. The comparison with arbitrary real clearance
-is explained in `docs/paper-gaps/arealaw2d_safe_box_collar_scope.tex`; the
-real-clearance physical conclusion is proved in `PhysicalSafeBox.lean`.
 Original formalization from the manuscript; no upstream Lean proof text reused.
 -/
 
@@ -171,18 +167,6 @@ theorem boxEntropy_mono (hq : 1 ≤ q) : Monotone (boxEntropy q R J Δ D₀) := 
   refine Real.sSup_le (fun s hs ↦ ?_) (boxEntropy_nonneg r')
   obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hsafe, hQ, rfl⟩ := hs
   exact regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan hsafe (hQ.trans hrr)
-
-/-- The safe-box entropy decreases with the safety parameter. Increasing the threshold
-in the safety condition (`02-initial.tex`, lines 220–228) reduces the collection of
-rectangles in the supremum defining `F_box` (lines 590–594). -/
-theorem boxEntropy_antitone (hq : 1 ≤ q) (r : ℕ) :
-    Antitone (fun D₀ : ℕ => boxEntropy q R J Δ D₀ r) := by
-  intro D₀ D₁ hD
-  refine Real.sSup_le (fun s hs ↦ ?_) (boxEntropy_nonneg (D₀ := D₀) r)
-  obtain ⟨Λ, h, hh, hhJ, E₀, Ω, A, Q, hΩ, hgap, hspan, hsafe, hQ, rfl⟩ := hs
-  exact regionEntropy_le_boxEntropy hq h hh hhJ hΩ hgap hspan
-    (fun e he z hz p hp ↦
-      (Nat.mul_le_mul_right Q.size hD).trans_lt (hsafe e he z hz p hp)) hQ
 
 /-! ### Children of a safe parent -/
 

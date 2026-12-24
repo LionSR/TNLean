@@ -6,15 +6,10 @@
 \input{./command}
 \title{The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists}
 \author{}
-\date{2026-09-27; updated 2026-12-08}
+\date{2026-09-27; updated 2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
-For $su(2)_4$ only the action multiplicities of the two phases are classified,
-and only under the duality $M_{a^*}=M_a^{\mathsf T}$ as a hypothesis; the
-$F$-symbols of $su(2)_4$, the $L$-symbols of the two phases and their uniqueness
-up to gauge are not formalized. For $\mathrm{Rep}(S_3)$ the list is proved
-complete.
+\gapnote{scope-restriction}{resolved}
 
 \section{The source claims}
 Garre-Rubio, Lootens and Moln\'ar list the phases of matrix product states
@@ -118,14 +113,39 @@ equivalent to exactly one of the four, with no duality hypothesis.\footnote{Resu
     \leanid{MPSTensor.MPOSymmetry.not_permGaugeEquiv_repS3Z3_repS3Regular}, and
     \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_repS3_of_isIndecomposable}.}
 
-\section{What is missing for $su(2)_4$}
-The source claims two phases of $su(2)_4$, not two lists of multiplicities, and
-describes them by their $L$-symbols: $L=F$ for the five-block phase and the
-$L$-symbols of the module category $\mathcal M_{TY}$ for the four-block phase. The
-missing statement is that, for the $F$-symbols of $su(2)_4$, each of the two
-multiplicity actions carries a solution of the coupled pentagon equations and that
-this solution is unique up to gauge. The duality hypothesis would then follow
-from the coupled pentagon equations as for $\mathrm{Rep}(S_3)$.
+\section{Coupled-pentagon completeness for $su(2)_4$}
+The same holds for $su(2)_4$. Transpose duality follows from a solution of the
+coupled pentagon equation, both the five-block module and $\mathcal M_{TY}$ carry
+a solution for one explicit family of $F$-symbols, and on each of them the
+solution is unique up to gauge for every family of $F$-symbols.\footnote{Results:
+    \leanid{MPSTensor.MPOSymmetry.exists_equiv_of_mem_locus_su24},
+    \leanid{MPSTensor.MPOSymmetry.su24RegularLSymbols_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.su24TYLSymbols_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_su24} and
+    \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_su24_of_isIndecomposable}.}
+
+The source prints neither family of symbols. For $su(2)_4$ it considers ``the unique solution
+with positive Frobenius--Schur indicators'', citing the literature. The family used here is that
+solution: the entry of $F^{aaa}_a$ at the trivial channels is $1/\sqrt3$, $1/2$, $1/\sqrt3$, $1$ for
+$a=\tfrac12,1,\tfrac32,2$. The uniqueness is the cited result.
+
+\section{The $\mathrm{Rep}(S_3)$ phases as restrictions}
+The source obtains the $L$-symbols of the $\mathbb Z_1$, $\mathbb Z_2$ and $\mathbb Z_3$ phases of
+$\mathrm{Rep}(S_3)$ by restricting those of $su(2)_4$ to the block $s$ of $\mathcal M_{TY}$, the
+blocks $\tfrac12,\tfrac32$ of the five-block phase, and the blocks $x,y,z$ of
+$\mathcal M_{TY}$.\footnote{Source traceability: lines 1940, 1957 and 1972.} All three statements
+hold. A solution of the coupled pentagon equation restricts to any set of labels closed under fusion
+and any set of blocks invariant under them. The $F$-symbols of $su(2)_4$ with labels $0,1,2$ are
+those of $\mathrm{Rep}(S_3)$ once the fusion vertices $\pi\times\pi\to1$, $\psi\times\pi\to\pi$ and
+$\psi\times\psi\to1$ are rescaled by $2$ and $\pi\times\psi\to\pi$ by $-2$. In these scales the three
+restrictions are gauge equivalent to the solutions constructed directly for
+$\mathrm{Rep}(S_3)$.\footnote{Results:
+    \leanid{MPSTensor.MPOSymmetry.restrict_mem_multiBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.changeFusionBasis_mem_multiBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.changeFusionBasisF_restrict_su24FSymbols},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z1_restrict_su24TY},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z2_restrict_su24Regular} and
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z3_restrict_su24TY}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

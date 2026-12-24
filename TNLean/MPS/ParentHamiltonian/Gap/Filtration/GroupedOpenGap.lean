@@ -197,9 +197,8 @@ theorem hamiltonian_parentChainInteraction_gap_of_grouped_c3
       ‖LinearMap.toContinuousLinearMap
         ((groupedIntervalGroundProjectionES A p (p * M) n).comp
           ((groupedNestedGroundProjectionsES A p (p * M)).martingaleDifference n))‖ ≤ ε) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) (p * M)).hamiltonian) μ →
-        μ = 0 ∨ (((1 - ε * Real.sqrt 2) ^ 2 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel
+      (parentChainInteraction A (2 * p) (p * M)).hamiltonian ((1 - ε * Real.sqrt 2) ^ 2) := by
   have hgap :=
     FrustrationFree.NestedGroundProjections.forall_hasEigenvalue_of_nachtergaele_c1_c3_full_range
       (groupedNestedGroundProjectionsES A p (p * M))

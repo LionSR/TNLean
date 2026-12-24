@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicSuppliedPatchSteps
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 
 /-!

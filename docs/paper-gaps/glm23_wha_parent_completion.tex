@@ -9,29 +9,28 @@
 \date{2026-10-05}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
-For ground spaces spanned by several injective blocks, which include the matrix product states on
-which a nontrivial weak Hopf symmetry permutes the blocks, the identity $E(P)=P$ is not formalized:
-the theorem below assumes that $A$ is injective after blocking.
+\gapnote{scope-restriction}{resolved}
+For every compatible tensor $E(P)=QP$ with $Q=\rho(1)$. This equals $P$ for any number of blocks that
+are jointly injective at one site, the convention of the source, and can differ from $P$ for blocks
+that become injective only after blocking.
 
 \section{The source and the distinction}
-Garre-Rubio, Lootens and Moln\'ar define the canonical local parent term
-as $h=I-P$, where $P$ is the orthogonal projector onto the local
-arbitrary-boundary matrix product state support. They average $h$ for a
-group representation, then describe a weak-Hopf extension. Appendix B
-explicitly specifies the weak-Hopf construction on $P$:
+Garre-Rubio, Lootens and Moln\'ar \cite[Section~5]{GarreRubio2023MPOSym} define
+the canonical local parent term as $h=I-P$, where $P$ is the orthogonal projector
+onto the local arbitrary-boundary matrix product state support. They average $h$ for a
+group representation, then describe a weak-Hopf extension. The appendix
+\cite[Appendix~B]{GarreRubio2023MPOSym} explicitly specifies the weak-Hopf
+construction on $P$:
 \begin{align}
     E(P)=\sum\rho(\Omega_{(1)})P\rho(T(\Omega_{(2)})),
     \qquad \rho=(\phi\otimes\phi)\circ\Delta.
     \label{eq:glm23_wha_parent_average}
 \end{align}
 The normalization stated there is $E(I)=Q:=\rho(1)$, rather than
-$E(I)=I$.\footnote{Exact source:
-    \href{https://arxiv.org/abs/2203.12563v3}{arXiv:2203.12563v3},
+$E(I)=I$ \cite[Appendix~B]{GarreRubio2023MPOSym}.\footnote{Source traceability:
     \path{Papers/2203.12563/REsubmission.tex}, lines 1276--1320 and 2463--2466.
     The canonical pulling-through objects are described in
-    \href{https://arxiv.org/abs/2204.05940v1}{arXiv:2204.05940v1},
-    Section 5.5, Theorem 5.4, and Section 6, equations (6.1)--(6.4).}
+    \cite[Sections~5.5 and~6]{Molnar2022MPOAlgebrasI}.}
 Consequently
 \begin{align}
     E(I-P)=Q-E(P),\qquad I-E(P)=E(I-P)+(I-Q).
@@ -39,8 +38,8 @@ Consequently
 \end{align}
 The literal average of the parent and the ambient complement of the
 averaged support are different constructions. If $E(P)$ is the
-orthogonal projector onto the original support, as Appendix B states,
-then $E(P)=P$ and the latter construction is the original parent term.
+orthogonal projector onto the original support, as stated in
+\cite[Appendix~B]{GarreRubio2023MPOSym}, then $E(P)=P$ and the latter construction is the original parent term.
 The nonzeroness of this complement additionally needs $P\ne I$.
 
 \section{An elementary fusion-compatible test}
@@ -155,12 +154,23 @@ gives $\sum\Omega_{(1)}T(\Omega_{(2)})=1$ and hence the normalized boundary
 family $\sum\rho_n(\Omega_{(1)})\rho_n(T(\Omega_{(2)}))=Q_n$. Adjoint
 closure comes from star compatibility. With the average
 $E_n(B)=\sum\rho_n(\Omega_{(1)})B\rho_n(T(\Omega_{(2)}))$ defined from
-$\Delta(\Omega)$ itself, a compatible state tensor that is injective after
-blocking some number of sites satisfies $E_n(P_n)=P_n$, $E_n(I)=Q_n$ and
-$E_n(I-P_n)=Q_n-P_n$ for every $n>0$. The ambient complement
-$I-E_n(P_n)=I-P_n$ is nonzero whenever $d^n>D^2$.\footnote{
-    \doclink{TNLean/MPS/Operator/Boundary/WeakHopfRepresentation} and
-    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/WeakHopfParentAverage}.}
+$\Delta(\Omega)$ itself, every compatible state tensor satisfies
+\begin{align}
+    E_n(P_n)=\sum\rho_n(\Omega_{(1)})\rho_n(T(\Omega_{(2)}))P_n=Q_nP_n
+    \qquad(n>0),
+    \label{eq:glm23_wha_parent_average_general}
+\end{align}
+because $P_n$ commutes with every $\rho_n(x)$. No injectivity is needed. So
+$E_n(P_n)$ is a Hermitian projection of trace $\operatorname{Tr}(Q_nP_n)$,
+the symmetrized parent $I-E_n(P_n)$ commutes with every boundary operator,
+and it is nonzero whenever $d^n>D^2$. These are the claims of Appendix B
+except one: $E_n(P_n)$ projects onto the support $\mathcal S^n_A$ exactly when
+$Q_n$ fixes $\mathcal S^n_A$.\footnote{
+    \leanid{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_eq_rep_one_mul},
+    \leanid{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_eq_self_iff} and
+    \leanid{MPOTensor.WeakHopfRepresentation.one_sub_weakHopfAverage_starProjection_ne_zero} in
+    \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/WeakHopfParentAverage};
+    \doclink{TNLean/MPS/Operator/Boundary/WeakHopfRepresentation}.}
 The weak Hopf algebra of a finite set, with
 $\Delta(\delta_k)=\delta_k\otimes\delta_k$ and $\Omega=1$, is a worked
 instance that is not Hopf; its average is the pinching by the represented
@@ -172,7 +182,8 @@ is \eqref{eq:glm23_wha_parent_two_site_average}, and $P_n=Q_n$. Thus $E_n(P_n)=P
 and $E_n(I-P_n)=0$, while $I-P_n\ne0$ for $r\ge2$ and
 $n\ge2$.\footnote{\doclink{TNLean/MPS/Examples/WeakHopf/BellPairWeakHopf}.}
 
-The step that uses injectivity is $Q_nP_n=P_n$. It does not follow from $Q_L=I$ at the
+\section{One block}
+For a single block injective after blocking, $Q_nP_n=P_n$. This does not follow from $Q_L=I$ at the
 injectivity length $L$, which can fail when $\Delta(1)\ne1\otimes1$. Write
 $\Gamma_m(Z)=\psi^m_{A,Z}$. Let $A$ be compatible and injective
 after blocking $L$ sites, and let $\mathcal F$ be the space of state
@@ -198,12 +209,50 @@ $Q_n\Gamma_n(X)=\Gamma_n(X)$, hence $Q_nP_n=P_n$ and $E_n(P_n)=P_n$ for
 every $n>0$.\footnote{\leanid{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection} in
     \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/WeakHopfParentAverage}.}
 
-\section{What is missing}
-For a direct sum of several injective blocks the words do not span the full bond matrix algebra, and
-the space $\mathcal F$ above is an ideal only of the block-diagonal algebra. It may contain some blocks
-and not others, a case the argument above does not treat. The source allows such states: Appendix B takes an arbitrary matrix
-product state tensor, and Section 5 works in the subspace spanned by a set of injective ones. The
-missing statement is $E_n(P_n)=P_n$ for a block-injective tensor compatible with the weak-Hopf
-representation, where $P_n$ projects onto the span of all blocks.
+\section{Several blocks, injective at one site}
+The source \cite[Section~2]{GarreRubio2023MPOSym} fixes the convention that the state tensor is a direct sum $A=\bigoplus_xA_x$
+of blocks that are injective and independent of each other at one site: the letters $A^i$ span the
+algebra of all block-diagonal matrices. Under this convention the claim of Appendix B holds, for any
+number of blocks and any action on them. Compatibility with the boundary of the unit gives, for each
+$X$, one $Z$ with $Q_n\Gamma_n(X)=\Gamma_n(Z)$ for all $n>0$. At $n=1$ the unit is the identity, so
+$\operatorname{Tr}((Z-X)A^i)=0$ for every $i$. Every word is a combination of letters, so
+$\Gamma_n(Z)=\Gamma_n(X)$, that is, $Q_nP_n=P_n$ and $E_n(P_n)=P_n$ for every $n>0$.\footnote{
+    \leanid{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_of_wordTupleSpanTop_one}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/WeakHopfBlockInjective}.}
 
+\section{Several blocks, injective after blocking}
+The convention matters. Let $\mathbb C^2$ with $\Delta(\delta_k)=\delta_k\otimes\delta_k$ act on qubits
+by $\rho_n(x)=x_0|0^n\rangle\langle0^n|+x_1|1^n\rangle\langle1^n|$, and take three blocks of bond
+dimension one,
+\begin{align}
+    |0\rangle,\qquad |1\rangle,\qquad |0\rangle+|1\rangle.
+    \label{eq:glm23_wha_parent_three_blocks}
+\end{align}
+Their words of length two span $\mathbb C^3$, so they are independent after blocking two sites. The
+boundary operators preserve the span of the three product states with boundaries independent of $n$,
+since for every $n\geq1$
+\begin{align}
+    \rho_n(x)(|0\rangle+|1\rangle)^{\otimes n}=x_0|0^n\rangle+x_1|1^n\rangle.
+    \label{eq:glm23_wha_parent_three_action}
+\end{align}
+But $Q_n=|0^n\rangle\langle0^n|+|1^n\rangle\langle1^n|$ does not fix the third product state for
+$n\geq2$, so $E_n(P_n)=Q_nP_n\neq P_n$.\footnote{
+    \leanid{MPOTensor.FiniteSetWeakHopf.weakHopfAverage_starProjection_threeBlocks_ne} in
+    \doclink{TNLean/MPS/Examples/WeakHopf/FiniteSetWeakHopfUnitObstruction}.} The represented unit
+sends the third block to the sum of the first two. Blocking two sites does not restore the convention
+above: the unit is then represented at one blocked site by $Q_2\neq I$.
+
+For blocks that are independent after blocking $L$ sites, the claim holds once the unit fixes the
+periodic vector $\Gamma_n(1)$ at every length, in particular if it acts as the identity on the periodic
+vector of each block. The space $\mathcal F$ of the section on one block is stable under right
+multiplication by letters, so it contains every word, and the words of length $L$ span the
+block-diagonal matrices.\footnote{
+    \leanid{MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_of_rep_one_mulVec_periodic}
+    in \doclink{TNLean/MPS/Symmetry/MPOSymmetry/ParentHamiltonian/WeakHopfBlockInjective}.}
+The source makes the corresponding assumption for groups, in its words that $O_e$ acts trivially on
+the subspace generated by the state \cite[Section~4]{GarreRubio2023MPOSym}.\footnote{Source
+    traceability: \path{Papers/2203.12563/REsubmission.tex}, line 683.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
 \end{document}
