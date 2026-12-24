@@ -527,14 +527,19 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
         TNLean.MPS.AreaLaw.ALVV.isViable_iSup_map_words_of_spanning,
         TNLean.MPS.AreaLaw.ALVV.pow_two_mul_card_interval_le_softCount,
         Submodule.iSup_map_word_eq_top,
-        TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_softLDIntervalWordFamily}
+        TNLean.MPS.AreaLaw.ALVV.exists_matrixUnit_softLDIntervalWordFamily,
+        TNLean.MPS.AreaLaw.ALVV.exists_softLDGenerate_interval_family}
     \leanok
-    \uses{def:soft_ld_interval_word_family}
+    \uses{def:soft_ld_interval_word_family,thm:soft_ld_tree_word_family}
     A family with the long-interval certificate of
     Definition~\ref{def:soft_ld_tree_scale} improves viability at every cutoff.
     On an interval $J$ of at most $4\ell_{\mathrm{tree}}$ sites there are $D$
     matrix product operators of bond dimension one that improve viability at
-    every cutoff $0\le\eta\le\eta_{\max}$.
+    every cutoff $0\le\eta\le\eta_{\max}$. Consequently, for a nearest-neighbour
+    interaction $0\le h_i\le\Id$, every interval carries at most $D$ matrix
+    product operators of bond dimension at most $(D_0+2)^k$, with $D_0$ and $k$
+    from Definition~\ref{def:soft_ld_tree_scale}, that improve viability at every
+    such cutoff.
 \end{lemma}
 \begin{proof}\leanok
     For the first statement take the admissible estimates $p_j=e_j$. For the
@@ -543,7 +548,9 @@ recorded in~\cite{gap:alvv16_low_energy_family_scope}.
     $\mathcal H_J$, and so do their products of any positive number of factors.
     Take $T_{\rm lo}=T_{\rm hi}=G(\eta)$ and $\Delta=0$: the target
     $G(\eta-3w)\subseteq G(\eta)$, and $\mathcal H_J$ is $0$-viable for every
-    space. For $a=0$ use $\delta\le(1-\delta)^{-2}$.
+    space. For $a=0$ use $\delta\le(1-\delta)^{-2}$. The last statement
+    combines the two with Theorem~\ref{thm:soft_ld_tree_word_family} on intervals
+    of more than $4\ell_{\mathrm{tree}}$ sites.
 \end{proof}
 
 \begin{lemma}[Merge tree of given soft word families]

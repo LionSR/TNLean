@@ -225,9 +225,9 @@ section SoftLDPrintedNodeTreeFailure
 /-- The canonical merge tree of soft low-density word families, for any families with the count
 bound and the improving property of the soft-truncated `Generate` procedure, any leaf width
 `1 ≤ width ≤ 4 ℓ`, any reference bond `Dref` and any trimming radius
-`0 ≤ ξ ≤ 1 / (1000 Dref √(L + 1))`: numerical node bounds, Borel measurability of the good event, failure probability at most
-`(L - 1) β`, and the unconditional dimension bound at every node. Supporting ALVV,
-arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
+`0 ≤ ξ ≤ 1 / (1000 Dref √(L + 1))`: numerical node bounds, Borel measurability of the good
+event, failure probability at most `(L - 1) β`, and the unconditional dimension
+bound at every node. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878. -/
 theorem soft_ld_tree_good_of_word_families {L q width : ℕ} {etaLD w beta xi : ℝ} {Dref : ℕ}
     (hLD : 0 < etaLD) (hq : 2 ≤ q) (hw : 0 < w)
     (hdepth : 3 * w * (Nat.clog 2 L : ℝ) ≤ etaLD)
@@ -401,8 +401,9 @@ theorem soft_ld_tree_good_of_word_families {L q width : ℕ} {etaLD w beta xi : 
 /-- **Success probability of the soft-`Generate` `D s²`-bounded low-density merge tree.** One
 universal constant `K > 0` quantified before `etaLD > 0` supplies, for every `K' ≥ K`, `etaLD > 0`,
 `q ≥ 2`, `w > 0` with `3 w ⌈log₂ L⌉ ≤ etaLD`, `HasSoftLDPrintedNodeTree`, whose leaves are single
-sites: explicit fourth-order open-MPO node families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`, `N J ≤ D = Dc²`, bond `(bond + 2)^k`) chosen
-before admissible regional energy estimates `pc`, unconditional node bound `count = D^c s ≤ D s²`,
+sites: explicit fourth-order open-MPO node families (`m = 4`, `t = 3 ℓ`, `k = ℓ²`,
+`N J ≤ D = Dc²`, bond `(bond + 2)^k`) chosen before admissible regional energy
+estimates `pc`, unconditional node bound `count = D^c s ≤ D s²`,
 uniform reference bond `Dref = rG² ⌊exp Etree⌋`, and joint Borel failure probability at most
 `(L - 1) β`. ALVV, arXiv:1602.08828v2, Theorems `t:aisgaplessefficient` (lines 1424–1437) and
 `t:alg2` (lines 1869–1878). -/
@@ -434,16 +435,8 @@ theorem exists_soft_ld_printed_node_tree_failure_le :
         (intervalOperatorVector J.property.1 J.property.2.1 (W i))) ∧
       IsSoftLDIntervalWordFamily hq w etaLD J.val.1 J.val.2 Φ h0 W ∧
       (4 * ell < J.val.2 - J.val.1 →
-        IsSoftLDLongIntervalWordFamily hq w etaLD J.val.1 J.val.2 Φ h0 W) := by
-    rcases Nat.lt_or_ge (4 * ell) (J.val.2 - J.val.1) with hlong | hshort
-    · obtain ⟨-, -, -, -, -, -, -, n, W, hn, hWB, hW⟩ :=
-        exists_long_interval_fourthOrder_soft_ld_word_family q hq w hw etaLD hLD.le
-          L J.val.1 J.val.2 J.property.1 J.property.2.1 hlong Φ h0 h1
-      exact ⟨n, W, hn, hWB, hW.isSoftLDIntervalWordFamily, fun _ ↦ hW⟩
-    · obtain ⟨W, hWB, hW⟩ := exists_matrixUnit_softLDIntervalWordFamily hq hw hLD.le
-        J.property.1 J.property.2.1 hshort Φ h0
-      exact ⟨_, W, le_rfl, fun i ↦ (hWB i).mono (Nat.one_le_pow _ _ (by omega)), hW,
-        fun h ↦ absurd h hshort.not_gt⟩
+        IsSoftLDLongIntervalWordFamily hq w etaLD J.val.1 J.val.2 Φ h0 W) :=
+    exists_softLDGenerate_interval_family hq hw hLD.le J.property.1 J.property.2.1 Φ h0 h1
   choose N W hN hWbond hpre hlong using hfam
   refine ⟨N, W, hN, hWbond, hpre, hlong, ?_⟩
   intro F Etree Btree Dref
