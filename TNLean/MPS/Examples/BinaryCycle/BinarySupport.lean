@@ -25,12 +25,11 @@ partition function is
 \]
 for every positive length.
 
-**Scope restriction (supported binary encoding):** the physical dimension in
-this module is $2$. A supported label $k$ selects the ambient two-qubit basis
-vector $|k,k\rangle$ at each site. The literal tensor printed in the paper has
-physical dimension $4$; identifying it requires a later support embedding. See
-`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`. No spectrum, entropy,
-SAL, ZCL, or ambient-tensor equivalence is asserted here.
+The physical dimension in this module is $2$: a supported label $k$ stands for the two-qubit
+basis vector $|k,k\rangle$ at each site. The tensor printed in the paper has physical dimension
+$4$; it is the image of this one under the isometric support inclusion of
+`TNLean.MPS.Examples.BinaryCycle.Ambient`. The finite-ring formulas below are not printed in the
+source; they are derived in `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
 ## Main definitions
 

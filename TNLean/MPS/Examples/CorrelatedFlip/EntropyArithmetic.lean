@@ -28,11 +28,10 @@ logarithmic statement, `Real.log_pos` first reduces positivity of the logarithm
 to the assertion that its ratio is greater than one; normalization then closes
 that rational inequality.
 
-These scalar results do not identify reduced-state spectra and do not assert
-saturation or failure of an area law. Such conclusions require separate formal
-links from the printed tensors to the corresponding entropy expressions.
-
-**Scope restriction (scalar, not entropy):** See docs/paper-gaps/cpsv16_exact_arithmetic_scope.tex.
+The derivations of the two comparisons from the reduced spectra are recorded in
+`docs/paper-gaps/cpsv16_exact_arithmetic_scope.tex`. The failure of the area law that they imply
+is proved in `TNLean.MPS.Examples.CorrelatedFlip.Entropy` and
+`TNLean.MPS.Examples.BinaryCycle.Entropy`.
 
 **Local fix (channel):** Left-right flip. See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
 

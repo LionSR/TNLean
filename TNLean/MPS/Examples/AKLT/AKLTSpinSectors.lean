@@ -20,9 +20,8 @@ lines 1171--1174, the fourfold open-boundary ground space with exactly one
 spin-zero state. All chain-length statements use \(N\ge2\), the injectivity
 length of the AKLT tensor.
 
-**Scope restriction (chain length):** The spin-sector classification assumes
-`2 ≤ N`; the four-dimensional edge-space statement does not cover one site.
-See `docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
+The bound `2 ≤ N` is necessary: the one-site space has dimension three, so it does not
+contain a four-dimensional edge space.
 -/
 
 @[expose] public section

@@ -499,17 +499,7 @@ theorem transferMap_A_single10 :
 identity is fixed (eigenvalue `1`), the traceless diagonal `diag(1, -1)` is
 scaled by `lambda = 7/25` (eigenvalue `lambda`), and the off-diagonal matrix
 units `E₀₁`, `E₁₀` are annihilated (eigenvalue `0`). Together `{1, lambda,
-0, 0}` are the eigenvalues used in the completed canonical-form analysis.
-
-**Scope restriction (transfer-map eigenvalue groundwork):** this
-characterizes the per-site map `φ`, not `transferMap R` itself.
-The primitivity, spectral-radius-one, and irreducibility lemmas needed for
-`IsNormalTensor` and the literal CPSV canonical form
-(`MPTensor.IsCanonicalForm`) are proved directly from
-`transferMap R`'s own rank-one closed form (not from a
-Kronecker-product factorization in terms of `φ`) in
-`TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm`
-(`R_isCanonicalForm`). -/
+0, 0}` are the eigenvalues of the per-site map `φ`, not of `transferMap R`. -/
 theorem transferMap_A_eigen :
     Kraus.mapLM A 1 = (1 : ℂ) • 1 ∧
       Kraus.mapLM A !![(1 : ℂ), 0; 0, -1] =
