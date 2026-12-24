@@ -485,8 +485,10 @@ theorem prod_erase_two {ι : Type*} [Fintype ι] [DecidableEq ι] {a b : ι} (ha
     (f : ι → ℂ) : ∏ x : ι, f x = f a * (f b * ∏ x ∈ (univ.erase a).erase b, f x) := by
   rw [← Finset.mul_prod_erase _ f (Finset.mem_univ a),
     ← Finset.mul_prod_erase _ f (Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩)]
-private theorem wt_adjacent_swap {N : ℕ} (hη : IsPVBSExchangePhase η) (σ : Cfg (n + 1) N) {k : ℕ}
-    (hk : k + 1 < N) (hne : σ ⟨k, by omega⟩ ≠ σ ⟨k + 1, hk⟩) :
+/-- Exchanging two adjacent distinct species changes the ground-state weight by the exchange phase
+and the ratio of the species parameters. -/
+theorem pvbsMultiWeight_adjacent_swap {N : ℕ} (hη : IsPVBSExchangePhase η) (σ : Cfg (n + 1) N)
+    {k : ℕ} (hk : k + 1 < N) (hne : σ ⟨k, by omega⟩ ≠ σ ⟨k + 1, hk⟩) :
     extP q (σ ⟨k, by omega⟩) * wt q η σ = extE η (σ ⟨k + 1, hk⟩) (σ ⟨k, by omega⟩) *
       extP q (σ ⟨k + 1, hk⟩) * wt q η (σ ∘ swap ⟨k, by omega⟩ ⟨k + 1, hk⟩) := by
   classical
@@ -557,7 +559,8 @@ theorem pvbsMultiOpenGroundState_mem_ker (hq : ∀ i, q i ≠ 0) (hη : IsPVBSEx
     · rw [ite_eq_left hS, ite_eq_left (hswapS.mpr hS)]
       have hd : ‖extP q (σ i0)‖ ^ 2 + ‖extP q (σ i1)‖ ^ 2 ≠ 0 := by
         have := norm_pos_iff.mpr (Fin.cases one_ne_zero hq (σ i0) : extP q (σ i0) ≠ 0); positivity
-      exact pvbsLocalStep_eq_zero_of_rel h01 hd (wt_adjacent_swap hη σ (k := k.val) (by omega) h01)
+      exact pvbsLocalStep_eq_zero_of_rel h01 hd
+        (pvbsMultiWeight_adjacent_swap hη σ (k := k.val) (by omega) h01)
     · rw [ite_eq_right hS, ite_eq_right (mt hswapS.mp hS)]; simp [pvbsLocalStep]
 /-- Open-chain boundary states for distinct species subsets are orthogonal. -/
 theorem inner_pvbsMultiOpenGroundState_eq_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ) (N : ℕ)
@@ -672,7 +675,7 @@ theorem ker_pvbsMultiOpenInteraction_eq_span (hq : ∀ i, q i ≠ 0) (hη : IsPV
         norm_pos_iff.mp (by rw [norm_pvbsMultiExtPhase_eq_one hη]; exact zero_lt_one)
       apply mul_left_cancel₀ (mul_ne_zero hηne (hqext (σ i1)))
       linear_combination wt q η σ * (pvbsLocalStep_rel_of_eq_zero h01 (hqext (σ i0)) hk0).symm +
-        v σ * wt_adjacent_swap hη σ hk h01
+        v σ * pvbsMultiWeight_adjacent_swap hη σ hk h01
   have hperm := perm_invariant_of_adjacent_swap r hadj
   have hdup (σ : Cfg (n + 1) N) (hnot : ¬ NoDuplicateSpecies σ) : v σ = 0 := by
     unfold NoDuplicateSpecies at hnot; push Not at hnot; obtain ⟨a, b, ha0, hab_eq, hne⟩ := hnot
