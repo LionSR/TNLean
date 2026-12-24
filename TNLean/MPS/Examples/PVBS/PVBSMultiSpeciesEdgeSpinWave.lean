@@ -568,7 +568,7 @@ theorem toEuclideanLin_pvbsMultiOpen_leftEdgeSpinWave_exact_eigenvector (hn : 2 
       ((1 - Real.cos (Real.pi / (n + 1 : ℝ)) : ℝ) : ℂ) •
         pvbsMultiLeftEdgeSpinWave q η (n + 1) hn := by
   ext σ
-  simp only [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
+  simp only [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, WithLp.ofLp_sum,
     Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
   rw [show (∑ x : Fin (n + 1 + 1 - 2),
       toEuclideanLin ((Hopen q η (n + 1)).term x)
@@ -661,7 +661,7 @@ theorem re_inner_pvbsMultiOpen_leftEdgeSpinWave_of_add_two_le (hn : 2 ≤ n) {N 
       (fun s _ => ⟨⟨s.val, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, s.isLt⟩,
         Fin.ext rfl⟩)
       (fun k _ => rfl)
-  rw [Interaction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, htot, hInt, hBdy,
+  rw [LocalInteraction.hamiltonian, map_sum, LinearMap.sum_apply, inner_sum, htot, hInt, hBdy,
     ← add_mul, ← Complex.ofReal_add, ← Complex.ofReal_mul, Complex.ofReal_re]
 
 /-- Unified `∀ N ≥ n + 1` Rayleigh quotient upper bound for `pvbsMultiLeftEdgeSpinWave`:

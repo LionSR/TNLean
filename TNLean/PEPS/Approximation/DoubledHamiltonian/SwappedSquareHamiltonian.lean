@@ -118,7 +118,7 @@ theorem _root_.ManyBody.SquareInteraction.pairSwapOp_conj_doubled_operator_sub_e
             (Config (Qudits (SquareLatticeVertex L L) q)) ℂ))
   change δ h.hamiltonian = ∑ e ∈ Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R),
     δ (h.term (.inr e))
-  simp only [ManyBody.Interaction.hamiltonian, Fintype.sum_sum_type, map_add, map_sum]
+  simp only [ManyBody.LocalInteraction.hamiltonian, Fintype.sum_sum_type, map_add, map_sum]
   have hcancel {S : Finset (SquareLatticeVertex L L)}
       {A : Matrix (Config (Qudits (SquareLatticeVertex L L) q))
         (Config (Qudits (SquareLatticeVertex L L) q)) ℂ}

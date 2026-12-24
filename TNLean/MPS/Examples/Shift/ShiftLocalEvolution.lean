@@ -337,7 +337,7 @@ private theorem exists_cut_factorization {R : ℕ}
       have e3 := Finset.sum_filter_add_sum_filter_not (Finset.univ.filter fun k ↦ ¬cross k)
         (fun k ↦ Y k ⊆ A) Φ.term
       simp only [Finset.filter_filter] at e2 e3
-      rw [Interaction.hamiltonian, ← e1, ← e2, ← e3]
+      rw [LocalInteraction.hamiltonian, ← e1, ← e2, ← e3]
       rfl
     rw [h1, Fin.sum_univ_two, add_sub_cancel_left]
   have hcomm : Commute HA HC :=

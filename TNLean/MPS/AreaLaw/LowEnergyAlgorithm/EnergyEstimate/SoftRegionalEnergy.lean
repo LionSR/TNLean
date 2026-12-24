@@ -13,6 +13,7 @@ import TNLean.Algebra.MinEigenvalueOrder
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Regional energies from a rough two-sided estimate

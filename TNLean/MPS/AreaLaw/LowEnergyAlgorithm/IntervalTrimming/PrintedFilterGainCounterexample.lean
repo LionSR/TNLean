@@ -177,7 +177,7 @@ private theorem twoQubitFilterGainMatrix_eq_diagonal_real :
 @[simp]
 theorem hamiltonian_twoQubitFilterGainInteraction :
     twoQubitFilterGainInteraction.hamiltonian = twoQubitFilterGainMatrix := by
-  simp [ManyBody.Interaction.hamiltonian, twoQubitFilterGainInteraction]
+  simp [ManyBody.LocalInteraction.hamiltonian, twoQubitFilterGainInteraction]
 
 /-- Every bond term of `twoQubitFilterGainInteraction` is a positive orthogonal projection bounded
 by the identity, with exact operator norm `1`. -/

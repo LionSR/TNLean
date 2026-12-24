@@ -180,7 +180,8 @@ theorem toEuclideanLin_hamiltonian_restrict_parentChainInteraction_conj_rightSpe
           ((parentChainInteraction A L n).restrict fun i ↦ q i.val).hamiltonian))).toLinearMap := by
   apply LinearMap.ext
   intro x
-  simp only [ManyBody.Interaction.hamiltonian, map_sum, LinearMap.comp_apply, LinearMap.sum_apply,
+  simp only [ManyBody.LocalInteraction.hamiltonian, map_sum, LinearMap.comp_apply,
+    LinearMap.sum_apply,
     ContinuousLinearMap.rightFiberwiseMap_sum, ContinuousLinearMap.toLinearMap_sum]
   refine Fin.sum_eq_sum_of_val_eq _ _ (fun k ha hb ↦ ?_) (fun i hi ↦ ?_) (fun i hi ↦ ?_)
   · by_cases hk : q k

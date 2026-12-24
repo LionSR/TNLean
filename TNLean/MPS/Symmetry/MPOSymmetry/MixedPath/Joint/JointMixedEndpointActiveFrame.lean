@@ -567,7 +567,7 @@ theorem jointChainIsometry_intertwines_openHamiltonian
         ∑ e : JointChainEdge n,
           placeAlong (X := JointChainAlphabet d₀ D₀ D₁ n)
             (jointChainEdgeWindow n e) (jointChainCompressedEdgeMatrix A₀ A₁ n e) := by
-    rw [ManyBody.Interaction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum]
+    rw [ManyBody.LocalInteraction.hamiltonian, Matrix.sum_mul, Matrix.mul_sum]
     refine (Fintype.sum_equiv (jointChainEdgeEquiv n) _ _ fun e ↦ ?_).symm
     symm
     have hterm :
@@ -873,7 +873,7 @@ theorem jointChainIsometry_inactive_energy_lower_bound
         term 0 + ((∑ k : Fin (n + 1), (term k.castSucc + term k.succ)) + term (Fin.last (n + 1))) :=
       add_le_add h0_le (add_le_add hbulksum hlast_le)
     refine htotal.trans_eq ?_
-    rw [Finset.sum_add_distrib, ManyBody.Interaction.hamiltonian, map_sum, two_smul]
+    rw [Finset.sum_add_distrib, ManyBody.LocalInteraction.hamiltonian, map_sum, two_smul]
     have hsum1 : term 0 + ∑ k : Fin (n + 1), term k.succ = ∑ j : Fin (n + 2), term j :=
       (Fin.sum_univ_succ term).symm
     have hsum2 : (∑ k : Fin (n + 1), term k.castSucc) + term (Fin.last (n + 1)) =

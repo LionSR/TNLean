@@ -18,6 +18,7 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Analysis.FunctionalCalculus.SqrtHolder
 import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Site-dependent multi-sector direct sums and ordered overlap estimates

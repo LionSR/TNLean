@@ -312,7 +312,7 @@ theorem isingHamiltonian_eq_diagonal {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
       ext
       simp [Fin.val_add, Nat.mod_eq_of_lt (by omega : 1 < N)]
     rw [h0, h1]
-  rw [isingHamiltonian, ManyBody.Interaction.hamiltonian]
+  rw [isingHamiltonian, ManyBody.LocalInteraction.hamiltonian]
   simp_rw [hterm]
   ext σ τ
   by_cases hστ : σ = τ
@@ -335,7 +335,7 @@ theorem isingHamiltonian_add_eq_parentHamiltonian {N : ℕ} [NeZero N] (hN : 2 �
       (ManyBody.Interaction.translationInvariant (α := Fin 2) N
           (LinearMap.toMatrix' isingTwoSite + 1)).hamiltonian =
         isingHamiltonian N + (N : ℂ) • 1 := by
-    simp only [ManyBody.Interaction.hamiltonian,
+    simp only [ManyBody.LocalInteraction.hamiltonian,
       ManyBody.Interaction.translationInvariant_term_add,
       ManyBody.Interaction.translationInvariant_term_one hN, Finset.sum_add_distrib,
       Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_smul_eq_nsmul]

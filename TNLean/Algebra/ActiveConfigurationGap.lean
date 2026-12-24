@@ -9,6 +9,7 @@ public import TNLean.Algebra.ReducedProjectionSumGap
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.Analysis.Norm.PiKroneckerNorm
 public import QICLean.Analysis.Norm.MatrixToEuclidean
+public import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Frustration-free gaps under an on-site deformation trivial in the core
