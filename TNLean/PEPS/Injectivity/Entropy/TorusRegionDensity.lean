@@ -17,10 +17,12 @@ import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
 
 A simply connected set of cells contains no complete row and no complete column of the torus. A
 torus with a period equal to one therefore has no nonempty simply connected region, and for a
-period equal to two a contiguous simply connected region is a segment of one column or row. The
-entropy statement for such segments and the one for periods at least three together cover all
-tori. The boundary bonds are the labelled bonds of the lattice: for period two, parallel bonds are
-counted separately.
+period equal to two a contiguous simply connected region is a segment of one column or row. For
+periods at least three, every walk between sites outside a simply connected region may be replaced
+by one outside the region with the same winding. In both cases an intertwiner of two commuting
+closures on the bonds outside the region is constant, and the statement for torus closures gives
+one reduced density for all their superpositions. The boundary bonds are the labelled bonds of the
+lattice: for period two, parallel bonds are counted separately.
 
 Source: SCP10, arXiv:1001.3807, Theorems 6.7 and 6.9 and Corollary 6.8
 (`Papers/1001.3807/paper_v3.tex`, lines 1931–2072).
@@ -220,7 +222,8 @@ private theorem closureTransport_neg {g h : G} (hgh : Commute g h) (w : ℤ × �
   rw [← closureTransport_add hgh, neg_add_cancel]
   simp [closureTransport]
 
-variable {g h g' h' : G} {R : Finset (TorusVertex width height)} {k : TorusVertex width height → G}
+variable {g h g' h' : G} {R : Finset (TorusVertex width height)}
+  {k : TorusVertex width height → G}
 
 omit [Fintype G] [DecidableEq G] in
 /-- An intertwiner of two closures is transported along a step outside the region. -/
@@ -232,7 +235,8 @@ private theorem intertwiner_step (hgh : Commute g h) (hgh' : Commute g' h')
       k w * closureTransport g' h' (torusDirectedWinding a) := by
   have hr (i : ZMod width) (j : ZMod height) (h1 : (i, j) ∉ R) (h2 : (i + 1, j) ∉ R) :
       closureTransport g h (torusDirectedWinding (torusGraph_adj_right i j)) * k (i, j) =
-        k (i + 1, j) * closureTransport g' h' (torusDirectedWinding (torusGraph_adj_right i j)) := by
+        k (i + 1, j) *
+          closureTransport g' h' (torusDirectedWinding (torusGraph_adj_right i j)) := by
     have := hk ((i, j), false) h1 h2
     rw [torusDirectedWinding_right (i, j)]
     by_cases h0 : i + 1 = 0 <;>

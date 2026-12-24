@@ -1270,9 +1270,8 @@ out.
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_isSimplyConnected` (a lift
   exists when the closed-cell realization of `R` is simply connected),
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_continuousLift`,
-  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge and
-  coordinate theorems `TNLean.PEPS.torusRegionLiftGauge_gradient` and
-  `TNLean.PEPS.regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLift`.
+  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge theorem
+  `TNLean.PEPS.torusRegionLiftGauge_gradient`.
 - **Caveat:** the predicate does not assert that `R` is a disk or simply
   connected; it is weaker, and only the first bridge derives it from simple
   connectedness. The lift statements are stated on tori with both periods at

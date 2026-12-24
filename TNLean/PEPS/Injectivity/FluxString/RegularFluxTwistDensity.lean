@@ -10,7 +10,6 @@ public import QICLean.ManyBody.Sites.RegionMatrix
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
-import TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity
 import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 import QICLean.Channel.Schmidt.MaximalOverlap
 
@@ -281,6 +280,23 @@ theorem exists_regularComplementGauge_fixed_on_incident
 end AnchoredTreeGauge
 
 section AnchoredTwistDensity
+
+/-- A nonzero coefficient matrix with a scalar common reduced matrix normalizes
+to that density. Positivity of the normalization is derived from the matrix. -/
+private theorem normalized_reducedMatrix_eq_of_scalar
+    {P Q : Type*} [Fintype P] [Fintype Q]
+    (C : Matrix P Q ℂ) (ρ : Matrix P P ℂ) (hρ : ρ.trace = 1)
+    (a : ℂ) (hC : C * C.conjTranspose = a • ρ) (hne : C ≠ 0) :
+    0 < (C * C.conjTranspose).trace ∧
+      (C * C.conjTranspose).trace⁻¹ • (C * C.conjTranspose) = ρ := by
+  classical
+  have ha : (C * C.conjTranspose).trace = a := by
+    rw [hC, trace_smul, hρ, smul_eq_mul, mul_one]
+  have hn : (C * C.conjTranspose).trace ≠ 0 :=
+    mt Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp hne
+  refine ⟨lt_of_le_of_ne (Matrix.posSemidef_self_mul_conjTranspose C).trace_nonneg
+    (Ne.symm hn), ?_⟩
+  rw [ha, hC, smul_smul, inv_mul_cancel₀ (ha ▸ hn), one_smul]
 
 private theorem normalized_reduced_of_scaled_state
     {P Q : Type*} [Fintype P] [Fintype Q]

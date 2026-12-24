@@ -376,7 +376,7 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
     \lean{TNLean.PEPS.quantumDoubleKHamiltonianFin_stripe_local_equivalence,
         TNLean.PEPS.exists_quantumDoubleKHamiltonianFin_common_density_of_isSimplyConnected}
     \leanok
-    \uses{thm:peps_qd_parent_comparison,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    \uses{thm:peps_qd_parent_comparison,thm:peps_torus_topological_entropy,thm:peps_torus_ground_state_local_equivalence}
     Under the hypotheses of Theorem~\ref{thm:peps_qd_parent_comparison}, for
     every two nonzero vectors $\psi,\phi\in\ker H_{\rm QD}^{\rm fin}$, their
     unit-norm normalizations $\psi/\|\psi\|$ and $\phi/\|\phi\|$ (equivalently,
@@ -391,10 +391,10 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
 \end{corollary}
 
 \begin{proof}\leanok
-    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_parent_ground_state_density,thm:peps_parent_ground_state_local_equivalence}
+    \uses{thm:peps_qd_parent_comparison,lem:peps_qd_k_tensor_g_isometric,thm:peps_torus_topological_entropy,thm:peps_torus_ground_state_local_equivalence}
     By Theorem~\ref{thm:peps_qd_parent_comparison},
-    $\ker H_{\rm QD}^{\rm fin}$ equals the canonical left-regular parent
-    Hamiltonian kernel of the $G$-isometric tensor $K^{\rm L}$. Applying
-    Lemmas~\ref{thm:peps_parent_ground_state_local_equivalence} and
-    \ref{thm:peps_parent_ground_state_density} yields both conclusions directly.
+    $\ker H_{\rm QD}^{\rm fin}$ is the ground space of the plaquette parent
+    Hamiltonian of the $G$-isometric tensor $K^{\rm L}$. Applying
+    Theorems~\ref{thm:peps_torus_ground_state_local_equivalence} and
+    \ref{thm:peps_torus_topological_entropy} yields both conclusions directly.
 \end{proof}

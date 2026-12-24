@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
 import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
