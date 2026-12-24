@@ -387,13 +387,14 @@ private theorem kronecker_submatrix_finTwo_isometry
     ← Matrix.mul_kronecker_mul, hA, hB, Matrix.one_kronecker_one, Matrix.submatrix_id_id]
 
 private theorem toEuclideanLin_kronecker_submatrix_conjTranspose_apply
-    {ι κ₁ κ₂ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ₁] [Fintype κ₂]
+    {ι κ₁ κ₂ : Type*} [Fintype ι] [DecidableEq ι]
     (A : Matrix ι κ₁ ℂ) (B : Matrix ι κ₂ ℂ) (v : EuclideanSpace ℂ (Fin 2 → ι)) (p : κ₁ × κ₂) :
     Matrix.toEuclideanLin ((A ⊗ₖ B).submatrix (finTwoArrowEquiv _) id)ᴴ v p =
       ∑ a, ∑ b, star (A a p.1 * B b p.2) * v ![a, b] := by
   rw [← Fintype.sum_prod_type']
   exact Fintype.sum_equiv (finTwoArrowEquiv ι) _ _ fun σ ↦ by
-    simp [Matrix.kroneckerMap_apply, show ![σ 0, σ 1] = σ from (finTwoArrowEquiv ι).symm_apply_apply σ]
+    simp [Matrix.kroneckerMap_apply,
+      show ![σ 0, σ 1] = σ from (finTwoArrowEquiv ι).symm_apply_apply σ]
 
 end SitePlacementLemmas
 
@@ -583,7 +584,7 @@ private theorem compression_jointMixedEndpointParentInteraction_zero
 
 /-- The compressed ground space is the range of the map which gives the compressed coefficients. -/
 private theorem map_range_blockInsertedBoundaryMap_eq
-    {κ : Type*} [Fintype κ] [DecidableEq κ]
+    {κ : Type*}
     (A₀ : (x : Fin r) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
     (C : Matrix κ (Cfg (jointMixedPhysicalDim d₀ d₁ D₀ D₁) 2) ℂ)
     (Φ : ((x : Fin r) → Matrix (Fin (D₀ x + D₁ x)) (Fin (D₀ x + D₁ x)) ℂ) →ₗ[ℂ] (κ → ℂ))
@@ -632,8 +633,12 @@ theorem jointMixedFirstEdge_compression_eq_supportProj
     refine (Finset.sum_eq_single (jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.2)
       (fun b _ hb ↦ by simp [I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, hb])
       (by simp)).trans ?_
-    simp [UL, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, Matrix.one_apply]
-    exact Or.inl rfl
+    have hX : blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)
+          ![a, jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.2] =
+        jointMixedFirstEdgeBoundaryMap A₀ A₁ X (a, p.2) := rfl
+    simp [UL, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, Matrix.one_apply,
+      hX]
 
 /-- Compressing `jointMixedEndpointParentInteraction A₀ A₁ 0` by `ι₀ ⊗ U_R` yields the orthogonal
 projection onto the complement of `jointMixedLastEdgeCompressedSupportES A₀ A₁`. -/
@@ -665,8 +670,12 @@ theorem jointMixedLastEdge_compression_eq_supportProj
     refine (Finset.sum_eq_single (jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.1)
       (fun b _ hb ↦ by simp [I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, hb])
       (by simp)).trans ?_
-    simp [UR, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, Matrix.one_apply]
-    exact Or.inl rfl
+    have hX : blockInsertedBoundaryMap (jointMixedEndpointBase A₀ A₁)
+        (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) 0) 2 (blockBoundaryEquiv.symm X)
+          ![jointMixedFirstPhysicalIndex d₁ D₀ D₁ p.1, b] =
+        jointMixedLastEdgeBoundaryMap A₀ A₁ X (p.1, b) := rfl
+    simp [UR, I₀, Matrix.coordinateInclusion, jointMixedFirstPhysicalEmb_apply, Matrix.one_apply,
+      hX]
 
 /-- Compressing `jointMixedEndpointParentInteraction A₀ A₁ 0` by `ι₀ ⊗ ι₀` on any interior bond
 recovers the canonical two-site parent interaction of `toTensorFromBlocks (fun _ ↦ 1) A₀`. -/
