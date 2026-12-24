@@ -148,12 +148,16 @@ def constraints (E U : Type) [Fintype E] [DecidableEq E] [Fintype U] [DecidableE
   term e := 1 - projection d e
   mem e := sub_mem (one_mem _) (projection_mem e)
 
+/-- The projections onto the Bell pairs are idempotent. -/
+theorem projection_mul_self (e : E) :
+    projection (U := U) d e * projection d e = projection d e := by
+  apply Matrix.mulVec_injective
+  funext x
+  rw [← mulVec_mulVec]
+  exact fixed (projection_slice e x)
+
 theorem constraints_positive (e : E) : ((constraints E U d).term e).PosSemidef := by
-  have hi : projection (U := U) d e * projection d e = projection d e := by
-    apply Matrix.mulVec_injective
-    funext x
-    rw [← mulVec_mulVec]
-    exact fixed (projection_slice e x)
+  have hi := projection_mul_self (U := U) (d := d) e
   have h := posSemidef_conjTranspose_mul_self (1 - projection (U := U) d e)
   rwa [conjTranspose_sub, conjTranspose_one, (projection_hermitian e).eq, sub_mul, one_mul,
     mul_sub, mul_one, hi, sub_self, sub_zero] at h
