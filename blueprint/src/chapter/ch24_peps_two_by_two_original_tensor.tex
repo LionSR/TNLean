@@ -737,6 +737,11 @@ finite-range parent Hamiltonian of support size at most $16$.
 
 \begin{proof}\leanok
     \uses{lem:peps_two_by_two_plaquette_nogo_witness}
+    Compare the excitations of energy $4$. The fine Hamiltonian has too few of
+    them when $d\ge3$. For a circuit of depth one, single coarse excitations must
+    come from single fine excitations, and the energy of neighbouring pairs then
+    puts contradictory conditions on their positions in the block.
+
     Assume (\ref{eq:peps_plaquette_nogo_eq}). By
     Lemma~\ref{lem:peps_two_by_two_plaquette_nogo_witness}, both
     $H_f^{\mathrm{plaq}}$ and $H_c^{\mathrm{plaq}}$ are diagonal with entries

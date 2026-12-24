@@ -440,6 +440,9 @@ vector of \cite{Wahl2014Symmetries}
 
 \begin{proof}\leanok
     \uses{thm:gfp_schur_purity,lem:gfp_chiral_fiducial_pure,lem:gfp_chiral_bond_pure,lem:gfp_virtual_det,def:gfp_physical_bloch}
+    Multiply the Schur complement by the denominator $\Delta(\lambda,k)$ and
+    compare entries; purity is inherited from the general contraction theorem.
+
     Write $Y(\lambda) = \sqrt{\lambda - \lambda^2}\, Y_0$ with
     $Y_0 = \begin{pmatrix} 1 & -1 & 0 & -\sqrt{2} \\ -1 & -1 & -\sqrt{2} & 0 \end{pmatrix}$
     and $z_\alpha = e^{i k_\alpha}$. Direct Laurent-polynomial matrix
