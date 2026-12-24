@@ -90,7 +90,8 @@ private theorem restrictedEnergyDiag_bounds (i : Fin 3) (σ : Fin 4 → Fin 2) :
     0 ≤ restrictedEnergyDiag i σ ∧ restrictedEnergyDiag i σ ≤ 1 := by
   fin_cases i <;> dsimp only [restrictedEnergyDiag] <;> split_ifs <;> constructor <;> norm_num
 
-private theorem isSupportedOn_diagonal_of_depends_only {L q : ℕ} {D : Finset (Fin L)}
+/-- A diagonal matrix whose entries depend only on the sites of `D` is supported on `D`. -/
+theorem isSupportedOn_diagonal_of_depends_only {L q : ℕ} {D : Finset (Fin L)}
     {f : (Fin L → Fin q) → ℂ}
     (hdep : ∀ σ τ : Fin L → Fin q, (∀ v ∈ D, σ v = τ v) → f σ = f τ) :
     ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) (Matrix.diagonal f) D := by
