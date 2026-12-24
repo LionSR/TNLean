@@ -14,8 +14,7 @@ which requires more than an entropy bound on each cut.
 
 The definitions in this change are independently formalized from the manuscripts.
 No upstream Lean proof text is copied or adapted. Code provenance and the
-coverage of mathematical statements are distinct; the provenance policy remains
-tracked in [#8737](https://github.com/LionSR/TNLean/issues/8737).
+coverage of mathematical statements are distinct.
 
 ## Area-law hypotheses and quantifiers
 
@@ -70,14 +69,14 @@ Source: [Theorem 1.1](https://github.com/openai/math/blob/adc7f1241b42e322a64518
 | PEPS on the same grid | `A : Tensor (squareLatticeGraph L L) q` | Uses TNLean's existing edge-dependent tensor family. |
 | Positive bond dimensions and `Dmax ≤ C L^c` | Both universal edge clauses of `HasPEPSApproximation` | Each original edge is bounded; dimensions need not be equal. |
 | Nonzero contraction `Φ` | `pepsVector A ≠ 0` | Nonvanishing is required before normalization. |
-| Normalized global vector error at most `L⁻¹`, up to phase | The existential real-phase clause of `HasPEPSApproximation` | Uses the Euclidean norm on the entire configuration space. The phase-minimizer equivalence with the printed minimum is tracked in #8739. |
+| Normalized global vector error at most `L⁻¹`, up to phase | The existential real-phase clause of `HasPEPSApproximation` | Uses the Euclidean norm on the entire configuration space. `hasPEPSApproximation_iff_iInf` is the equivalence with the printed minimum over the phase. |
 | `C,c > 0` chosen before `L,H,E₀,Ω` | `PolynomialPEPSApproximation` | No constant may depend on these physical data. |
 
 The reduction to the area-law interaction model must first replace each site
 or edge term by its Hermitian part. It must preserve the total Hamiltonian,
-support, and norm bound. This reduction is not presumed by either target and
-remains a theorem obligation of #8739. It must not be replaced by an extra
-Hermiticity assumption on the PEPS summands.
+support, and norm bound. `ManyBody.Interaction.hamiltonian_hermitianPart` does
+this inside the proof of `AreaLaw.squareEntropyAreaLaw`; the PEPS summands carry
+no Hermiticity assumption.
 
 ## Shared geometry and exponents
 
@@ -121,9 +120,7 @@ layer closures. When `h ≥ k + 2`, their distance is at least
 `(C - 1) / 2 * 2^h`. This is positive for the source radius `C ≥ 2`; the
 proved inequality also includes smaller radii, when its lower bound may
 be nonpositive. Empty layers are allowed. These results establish the
-source's `geometry:layer-distance` and `geometry:nonadjacent` estimates;
-contacts, simultaneous repairs, and the two-family construction remain
-separate proof obligations.
+source's `geometry:layer-distance` and `geometry:nonadjacent` estimates.
 
 `Geometry.fineLayerIndices` subdivides each actual half-open layer cell
 into cells at a finer dyadic scale. For fine exponent `ℓ ≤ k`, its set of
@@ -140,49 +137,42 @@ factor of four. Thus `exists_sparse_dyadic_belt_shift` proves the source's
 `geometry:belt-count` estimate with the explicit bound
 `64*(2*C₀+1)^2*b*2^(-δ₀*k/2)`. The coefficient is fixed after the radius
 and before the domain, cut, origin, and scale. Empty endpoint sets and
-layers are included. Primary-tile geometry, contacts, repairs, birth separation, and
-the two-family construction remain open.
+layers are included.
 
 The three dyadic sides are uniformly separated at large scales. For every
 fixed real factor `M`, one threshold chosen independently of the domain and
 cut gives `M t_k ≤ r_k` and `M r_k ≤ s_k` for every later scale. An explicit
 threshold for the factor `2^d` is `10^7 d`. This proves the scale-separation
-passage in Section 11, lines 200–207. The later geometric constructions remain
-separate obligations.
+passage in Section 11, lines 200–207.
 
 For every real exponent `p`, the polynomially weighted decay
 `(k+1)^p*2^(-δ₀*k/2)` is eventually bounded by `2^(-δ₀*k/4)` and is summable.
 One positive constant bounds the sum over every finite set of scales. These
 numerical estimates are independent of the domain, cut, origin, and initial
-scale. They supply the series estimate used in Section 11, lines 668–692;
-the descendant count and the construction and count of actual repairs remain
-unproved. In particular, these auxiliary results do not prove the full
-`geometry:total-repairs` statement.
+scale. They supply the series estimate used in Section 11, lines 668–692.
+
+The primary tiles, contacts, repairs and birth separation are constructed in
+`TNLean/PEPS/AreaLaw/BirthRegions/`, and `twoFamilyDecomposition` there proves
+Proposition 11.2 from them.
 
 The real-centred closed-square samples and the nested radii used by the
 polynomial-PEPS patch argument are treated in the
 [nested-square patch geometry](peps-nested-patch-geometry.md). These lemmas
-concern induced crossing edges and two-site supports; the source's energy,
-filter, and rank arguments remain separate obligations.
+concern induced crossing edges and two-site supports.
 
 ## Mathematical coverage
 
 | Source label | Present status | Remaining mathematical work |
 |---|---|---|
-| Area-law `eq:hamiltonian` | Model defined | Local counting and analytic consequences. |
-| Area-law `sec:prelim` | Regional positivity, squared-norm trace, unit trace, entropy nonnegativity, empty/full entropy, and norm/entropy invariance under site relabelling proved | Complementary entropy, continuity conventions, and the native Hamiltonian transport. |
+| Area-law `eq:hamiltonian` | Model defined | None. |
 | Area-law `thm:area` | Proved (`uniformAreaLaw`), with the source hypotheses `q ≥ 1`, `R ≥ 0`, `J > 0`, `Δ > 0` and no assumption on the domain | None. |
 | Area-law `prop:positive` | Proved on induced lattice domains (`exists_latticePositiveConstraints`), with anchor multiplicity bounded by `card_anchor_fiber_le` | None. |
 | Area-law `prop:collar` | Proved (`sublinearCollarBound_real`) for every real `D₀ > 2R + 10` and `C_tpl ≥ 24`, the source's standing choices | None. |
 | Area-law `prop:amplification` | Proved (`amplificationBound`) for every gap `Δ > 0`, with `α = p/(p+1)`, `p = 10⁶` | None. |
 | Area-law `cor:rectangles` | Proved (`uniformAreaLaw_vertex_boundary_bounds`, `rectangularEntropyAreaLaw`) | None. |
-| Area-law `scanner:template` | Template area bound, depth-layer bound, and mixed dyadic-square counts proved for the actual polygon model | Entropy bounds, #8758. |
+| Area-law `scanner:template` | Template area bound, depth-layer bound, and mixed dyadic-square counts proved for the actual polygon model; the entropy bound is `prop:collar` | None. |
 | Area-law `geometry:cancellation` | Proved for a pure state on any finite tensor product, with its finite-domain lattice specialization | None. |
-| Area-law `geometry:exponent-gaps` | Exact arithmetic proved | Applications at uniform thresholds. |
-| Area-law `geometry:belt-count` | Actual fine-cell layer refinement and count, dyadic scale divisibility, residue selection, sparse-belt decay, and polynomial-factor absorption proved | Primary-tile geometry, contacts, repairs, and birth separation. |
-| Area-law `geometry:total-repairs` | Polynomial absorption, summability, and a uniform numerical bound on finite scale sums proved as auxiliary results | Descendant bounds, the repair construction, and comparison of actual repairs with this series. |
-| Area-law `geometry:layer-distance` | Lower and upper endpoint-distance bounds for actual layer closures proved | Use in the later region construction. |
-| Area-law `geometry:nonadjacent` | Pointwise separation of actual layer closures proved | Use in contact and repair estimates. |
+| Area-law `geometry:exponent-gaps`, `geometry:belt-count`, `geometry:total-repairs`, `geometry:layer-distance`, `geometry:nonadjacent` | Proved, and used in the proof of `prop:two-families` | None. |
 | Area-law `prop:two-families` | Proved (`twoFamilyDecomposition`) for all real `D₀` and `C_tpl`, with no further hypothesis | None. |
 | PEPS `prop:area-law` | Proved (`AreaLaw.squareEntropyAreaLaw`), through the Hermitian-part reduction | None. |
 | PEPS `app:companion` | Each listed companion statement compared with its formal statement; see below | As in the rows for the area-law labels. |
@@ -217,13 +207,7 @@ frustration freedom, commutativity, or translation invariance.
 
 The physical lattice definitions belong to TNLean. Generic entropy, gap,
 fidelity, and phase results belong to QICLean. The physical models use the
-existing QICLean entropy and partial trace and will consume reviewed companion
-revisions for the results tracked in #8739 and #8761–#8763.
+existing QICLean entropy and partial trace.
 
-Implementation is tracked in [#8738](https://github.com/LionSR/TNLean/issues/8738).
-The interface checks and source comparison are complete; the issue remains
-open for maintainer review. Build and declaration-audit evidence accompanies
-the pull request.
-Agent assistance: OpenAI Codex (GPT-6) produced the new definitions, elementary
-proofs, and accompanying documentation. Maintainer review of the mathematical
-choices remains pending under the contribution policy.
+Agent assistance: OpenAI Codex (GPT-6) produced the first definitions, elementary
+proofs, and this comparison.
