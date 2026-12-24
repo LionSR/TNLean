@@ -8,7 +8,7 @@
 \date{2026-12-24}
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
 \section{The construction and its four channels}
 
@@ -52,12 +52,12 @@ word $(h,h')=(0,0)$, the trace of the stacked tensor is $2\sqrt2$, whereas
 the trace of $\widehat A_\sigma^{00}$ is zero. This already excludes the
 proposed single-target formula.
 
-\section{The full boundary tensors remain distinct}
+\section{The full boundary tensors}
 
 At the numerical point $(\lambda_1,\lambda_\psi,\lambda_\sigma)
 =(1/2,3/10,1/5)$, the unrescaled bond object is $\Theta_3/10$.
 This scalar relation concerns the local forty-dimensional product above.
-The full round-45B boundary tensor of flag $f$ has site space
+The full boundary tensor of label $f$ has site space
 $\mathbb C^4\otimes P_f\otimes\mathbb C^4$, of dimension
 $48,48,64$ for $f=1,\psi,\sigma$, and horizontal indices
 $(h,r,s)$ with $h\in\{0,\ldots,9\}$ and $r,s\in\{0,\ldots,3\}$.
@@ -78,23 +78,61 @@ In particular $N^\sigma_{\sigma\sigma\sigma}=2$.
 Neither (\ref{eq:ising_three_fusion}) nor a common scalar rescaling proves
 (\ref{eq:ising_full_boundary_fusion}).
 
-At $(f,f')=(\sigma,\sigma)$ the stacked auxiliary dimension is $4096$,
-the alphabet has $25600$ letters, and the active targets have dimensions
-$48,48,48,48,64,64$. Direct exhaustive kernel evaluation of dense matrices
-at this size is not a suitable extension of the existing small examples.
-No exact full-tensor certificate is supplied here. The entries of the
-reduced letters $X_f$ are given only in the external construction record
-cited above and not in this repository. Until they are recorded here,
-(\ref{eq:ising_full_boundary_fusion}) is a statement about unspecified
-tensors and cannot be formalized. The elimination plan is
-to record and define the reduced letters $X_f$ at the rational point, prove their
-fusion from the sparse Ising $F$-move identities and the register matrix-unit
-contraction, and then restore the outer register in
-(\ref{eq:ising_full_boundary}). Positivity, normalization and refinement
-channels must be established for those same literal tensors.
-This remaining scope is the second part of
-\url{https://github.com/LionSR/TNLean/issues/7833}; it must not be marked
-formalized on the basis of the forty-dimensional compression.
+An earlier version of this note left (\ref{eq:ising_full_boundary_fusion})
+open, because the entries of the reduced letters $X_f$ were given only in the
+external construction record. They are now derived from the $F$-symbols, and
+the theorems below are proved for the resulting explicit tensors, for all
+positive weights $\lambda_b$.
+
+\paragraph{The letters.}
+A basis vector of $P_b$ is a pair $(x,y)$ of Ising labels with $N_{xy}^b>0$.
+Let $J_b:P_b\to\mathbb C^4\otimes\mathbb C^4$ send it to the basis vector
+$(x,y)$, with $1,\psi,\sigma$ numbered $0,1,2$, except that the vector
+$(\sigma,\sigma)$ of $P_\psi$ is sent to $(3,3)$, since $(\sigma,\sigma)$ is
+already the image of a vector of $P_1$. The $J_b$ are isometries with pairwise
+orthogonal ranges. Put
+\begin{align}
+ B&=\sum_b\lambda_b J_bA_bJ_b^\dagger, &
+ X_f^{h,r,s,h'}&=\sum_k B^{hk}_{(r,\cdot),(s,\cdot)}\otimes A_f^{kh'}.
+ \label{eq:ising_reduced_letters}
+\end{align}
+
+\paragraph{Fusion.}
+The matrices with entries $(V_{ab}^c)_{(x,w)(w,y),(x,y)}=F^{aby}_{x,cw}$ are
+isometries with orthogonal ranges for different $c$, and the pentagon equation
+gives, with no remainder,
+\begin{align}
+ \sum_jA_a^{hj}\otimes A_b^{jk}
+ &=\sum_cN_{ab}^c\,V_{ab}^cA_c^{hk}(V_{ab}^c)^\dagger.
+ \label{eq:ising_exact_fusion}
+\end{align}
+The product of two boundary tensors contracts the outer register of the first
+with $B$ in the second, which inserts $B$ between $A_f$ and $A_{f'}$. Applying
+(\ref{eq:ising_exact_fusion}) twice decomposes the product exactly into the
+tensors $\lambda_bM_c$, once for each path $f\otimes b\to e$, $e\otimes f'\to c$,
+which is (\ref{eq:ising_full_boundary_fusion}). No evaluation of matrices of
+dimension $4096$ is needed.
+
+\paragraph{Channels, positivity and normalization.}
+Let $d=(1,1,\sqrt2)$ and $\mu_f=d_f/(4\sum_b\lambda_bd_b)$. Since $d$ is a
+character of the fusion rules and $\sum_ed_e^2=4$,
+\begin{align*}
+ \sum_{f,f',b}\mu_f\mu_{f'}\lambda_bN_{fbf'}^c&=\mu_c .
+\end{align*}
+Hence trace-preserving completely positive maps exchange the one-site and
+two-site operators of the tensor with vertical tensor
+$\bigoplus_f\mu_fM_f$, of physical and bond dimension $160$. The one-site
+operator is positive semidefinite, because $\sum_hA_1^{hh}$ is a positive matrix
+of trace four and $\sum_hA_\psi^{hh}=\sum_hA_\sigma^{hh}=0$; its trace is
+$\sum_f4\lambda_f\mu_f=1$. Both properties pass to every length through the
+channels.
+
+\paragraph{Relation to the external record.}
+The external record is not part of this repository and was not consulted. The
+tensors above have the shape (\ref{eq:ising_full_boundary}), the dimensions and
+the fusion (\ref{eq:ising_full_boundary_fusion}) stated there; whether its choice
+of basis of $\mathbb C^4\otimes\mathbb C^4$ and of gauge is the one made here has
+not been checked. None of the results depends on this comparison.
 
 \section{Formal declarations}
 
@@ -107,6 +145,21 @@ The local result is in
 \leanid{IsingTwist.isingBondObjectThree_split_remainder},
 \leanid{IsingTwist.isingBondObjectThree_mul_right_eq_right_mul}, and
 \leanid{IsingTwist.isingBondObjectThree_left_mul_eq_mul_left}.
+
+The decomposition (\ref{eq:ising_exact_fusion}) is
+\leanid{IsingTwist.isingFusionIsometries} in
+\path{TNLean/MPS/Examples/Ising/IsingFusionIsometries.lean}, with the pentagon
+equation \leanid{IsingTwist.isingFSymbolZ_pentagon}. The full boundary tensors
+are in \path{TNLean/MPS/Examples/Ising/IsingBoundaryTensor.lean}:
+\leanid{IsingTwist.isingBoundaryTensor} for (\ref{eq:ising_full_boundary}),
+\leanid{IsingTwist.mpo_isingBoundaryTensor_mul} for
+(\ref{eq:ising_full_boundary_fusion}),
+\leanid{IsingTwist.isRFPViaTS_isingBoundaryState} for the channels,
+\leanid{IsingTwist.isMPDO_isingBoundaryState} for positivity and
+\leanid{IsingTwist.trace_mpo_isingBoundaryState} for normalization. They are
+instances of the general statements
+\leanid{MPOTensor.FusionIsometries.boundary} and
+\leanid{MPOTensor.FusionIsometries.isRFPViaTS}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
