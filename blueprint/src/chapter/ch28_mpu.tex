@@ -4766,13 +4766,11 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_normalized_transfer_trace,thm:mpu_shifted_transfer_trace_single_block,thm:mpu_transfer_eigenvalue_one,thm:mpu_ambient_block_isometry_intertwining,thm:mpu_unique_full_support_geometry,thm:matrix_posdef_coisometric_transport,lem:transfer_map_corner_intertwine,thm:mpu_normalized_transfer_stabilization,thm:mpu_stabilized_fixed_pair_uniqueness}
-    The shifted trace identities satisfy $\tr(E^N)=1$ for every integer
-    $N>1$ and give
-    \begin{align}
-        \tr(E^N)=1
-        \quad\Longrightarrow\quad
-        r=1.
-    \end{align}
+    The traces of the transfer matrix leave only one block, which fills the bond
+    space. Its canonical-form-II fixed points therefore become fixed points of
+    $E$, and the stabilized power of $E$ is the rank-one map they define.
+
+    Since $\tr(E^N)=1$ for every integer $N>1$, there is a single block, $r=1$.
     Let $k$ be this block. Canonical form II gives a diagonal
     $\Lambda_0>0$ fixed by the unweighted block transfer map, with trace normalization
     \begin{align}
@@ -4800,15 +4798,8 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
         =V\Lambda V^\dagger
         =\rho.
     \end{align}
-    The blockwise left-canonical identity transfers similarly:
-    \begin{align}
-        \sum_i \widetilde B_k(i)^\dagger\widetilde B_k(i)=I
-        \quad\Longrightarrow\quad
-        \sum_i A_i^\dagger A_i=I
-        \quad\Longrightarrow\quad
-        (\Phi\rvert E=(\Phi\rvert.
-    \end{align}
-    Finally,
+    In the same way $\sum_i \widetilde B_k(i)^\dagger\widetilde B_k(i)=I$ gives
+    $\sum_i A_i^\dagger A_i=I$, that is, $(\Phi\rvert E=(\Phi\rvert$. Finally,
     \begin{align}
         (\Phi\mid\rho) & =\tr(\rho)=1,
                        & E^{D^2-1}     & =\lvert\rho)(\Phi\rvert,
