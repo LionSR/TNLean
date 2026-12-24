@@ -283,17 +283,7 @@ private lemma cyclicForwardSite_ne {N : ℕ} (i : Fin N) {r r' : ℕ} (hr : r < 
 
 private lemma cyclicForwardSite_one_bijective {N : ℕ} :
     Function.Bijective (fun i : Fin N => cyclicForwardSite i 1) := by
-  refine Function.Injective.bijective_of_finite fun i j h => ?_
-  have key : ∀ k : Fin N, cyclicForwardSite (cyclicForwardSite k 1) (N - 1) = k := by
-    intro k
-    rw [cyclicForwardSite_forwardSite]
-    ext
-    have hk := k.isLt
-    simp only [cyclicForwardSite]
-    rw [show k.val + (1 + (N - 1)) = k.val + N by omega, Nat.add_mod_right,
-      Nat.mod_eq_of_lt hk]
-  rw [← key i, ← key j]
-  exact congrArg (fun k => cyclicForwardSite k (N - 1)) h
+  simpa only [cyclicForwardSite_one_eq_finRotate] using (finRotate N).bijective
 
 /-- Every vector of the periodic three-site chain ground space satisfies, in every
 window, the three-site condition of `majumdarGhoshTerm_eigen_iff`. -/

@@ -2169,15 +2169,30 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:gauge_phase_unique,thm:virtual_unitary_of_twisted_gauge_phase,thm:boundary_state_invariant_of_virtual_unitary}
-    Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase}, applied to the
-    physical unitary $u^\dagger$, gives a unitary $V$ and a phase $\mu$ with
-    $\sum_j (u^\dagger)_{ij}A^j=\mu\,VA^iV^\dagger$, and
-    Lemma~\ref{thm:boundary_state_invariant_of_virtual_unitary} gives
-    $V^\dagger\Lambda V=\Lambda$ after normalizing the trace of $\Lambda$.
-    Undoing the physical mixing yields $A^i=\mu\zeta\,(VX)A^i(VX)^{-1}$, so
-    Lemma~\ref{lem:gauge_phase_unique} makes $VX$ a nonzero scalar.  Hence $X$
-    is a multiple of $W=V^\dagger$.
+    \uses{def:injective}
+    Put $B^i=\sum_ju_{ij}A^j$, so that $B^iX=\zeta\,XA^i$. Since $u$ is
+    unitary, $\E_B=\E_A$ and $\E_B^\dagger=\E_A^\dagger$. Hence
+    \begin{align}
+        \E_A(XX^\dagger)
+         & =\sum_iB^iX(B^iX)^\dagger
+        =|\zeta|^2X\E_A(\Id)X^\dagger
+        =|\zeta|^2XX^\dagger,
+        \notag \\
+        |\zeta|^2\E_A^\dagger(X^\dagger\Lambda X)
+         & =\sum_i(B^iX)^\dagger\Lambda B^iX
+        =X^\dagger\E_A^\dagger(\Lambda)X
+        =X^\dagger\Lambda X.
+        \notag
+    \end{align}
+    The transfer map of an injective tensor is irreducible, and so is its
+    adjoint. An irreducible positive map has only one eigenvalue with a nonzero
+    positive semidefinite eigenvector, and this eigenvector is unique up to a
+    scalar. Therefore $|\zeta|=1$, $XX^\dagger=q\Id$ and
+    $X^\dagger\Lambda X=a\Lambda$. Here $q>0$ because $X$ is invertible, and
+    $a\tr\Lambda=\tr(\Lambda XX^\dagger)=q\tr\Lambda$ gives $a=q$. The matrix
+    $W=q^{-1/2}X$ is unitary with $W^\dagger\Lambda W=\Lambda$, which is
+    $W\Lambda W^\dagger=\Lambda$. Thus $W$, and with it $X$, commutes with
+    $\Lambda$.
 \end{proof}
 
 \begin{lemma}[Degeneracy of the entanglement spectrum]
