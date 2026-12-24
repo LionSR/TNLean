@@ -54,135 +54,26 @@ theorem dgMergeNodeCost_le_mul_pow {L q width D Bop c s : ℕ} {xi E B : ℝ}
     (hBl : (dgTreeLoopBond q width D c s xi : ℝ) ≤ E ^ 8)
     (hBop : (Bop : ℝ) ≤ B) :
     (dgMergeNodeCost L q width D Bop c s xi : ℝ) ≤ 11 * B ^ 3 * E ^ 39 := by
-  have h1B3 : (1 : ℝ) ≤ B ^ 3 := one_le_pow₀ hB
-  have hB23 : B ^ 2 ≤ B ^ 3 := pow_le_pow_right₀ hB (by decide)
-  have h1E38 : (1 : ℝ) ≤ E ^ 38 := one_le_pow₀ hE
-  have h1E39 : (1 : ℝ) ≤ E ^ 39 := one_le_pow₀ hE
-  have hBE38 : (1 : ℝ) ≤ B ^ 3 * E ^ 38 := by
-      linarith only [h1B3, h1E38, mul_nonneg (sub_nonneg.2 h1B3) (sub_nonneg.2 h1E38)]
-  have hBE39 : (1 : ℝ) ≤ B ^ 3 * E ^ 39 := by
-      linarith only [h1B3, h1E39, mul_nonneg (sub_nonneg.2 h1B3) (sub_nonneg.2 h1E39)]
-  have hDs' : (D : ℝ) * (s : ℝ) ≤ E := by simpa only [Nat.cast_mul] using hDs
-  have hDs0' : (D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) ≤ E ^ 2 := by
-    simpa only [Nat.cast_mul] using hDs0
-  have hD2s0' : (D : ℝ) ^ 2 * (dgMacroSampleSize D c s 0 : ℝ) ≤ E ^ 2 := by
-    simpa only [Nat.cast_mul, Nat.cast_pow] using hD2s0
-  have bL := natCast_nonneg_le hL
-  have bq := natCast_nonneg_le hq
-  have bD := natCast_nonneg_le hD
-  have bB := natCast_nonneg_le hBop
-  have bs0 := natCast_nonneg_le hs0
-  have bN := natCast_nonneg_le hBn
-  have bM := natCast_nonneg_le hBl
-  have bDs : 0 ≤ (D : ℝ) * (s : ℝ) ∧ (D : ℝ) * (s : ℝ) ≤ E := ⟨by positivity, hDs'⟩
-  have bDs0 : 0 ≤ (D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) ∧ _ := ⟨by positivity, hDs0'⟩
-  have bD2s0 : 0 ≤ (D : ℝ) ^ 2 * (dgMacroSampleSize D c s 0 : ℝ) ∧ _ := ⟨by positivity, hD2s0'⟩
-  have hBw : (dgTreeWordImageBond q width D Bop c s xi : ℝ) ≤ B * E ^ 10 := by
-    dsimp only [dgTreeWordImageBond]; simp only [Nat.cast_mul]
-    calc (D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) *
-            ((Bop : ℝ) * (dgTreeLoopBond q width D c s xi : ℝ))
-        ≤ E ^ 2 * (B * E ^ 8) := (mul_nonneg_le bDs0 (mul_nonneg_le bB bM)).2
-      _ = B * E ^ 10 := by ring
-  have bW := natCast_nonneg_le hBw
-  have hMerge : (mergeSubspacesCost L q (D * s) (D * s) (dgTreeNodeBond q width D s xi)
-      (dgTreeNodeBond q width D s xi) : ℝ) ≤ 2 * B ^ 3 * E ^ 39 := by
-    dsimp only [mergeSubspacesCost]; rw [max_self, max_eq_right hBn1]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h16 : (D : ℝ) * (s : ℝ) * ((D : ℝ) * (s : ℝ)) * (L : ℝ) * (q : ℝ) *
-        (dgTreeNodeBond q width D s xi : ℝ) ^ 2 ≤ E ^ 16 := by
-      calc (D : ℝ) * (s : ℝ) * ((D : ℝ) * (s : ℝ)) * (L : ℝ) * (q : ℝ) *
-              (dgTreeNodeBond q width D s xi : ℝ) ^ 2
-          ≤ E * E * E * E * (E ^ 6) ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bDs bDs) bL) bq)
-                (pow_nonneg_le bN 2)).2
-        _ = E ^ 16 := by ring
-    have h16' : E ^ 16 ≤ B ^ 3 * E ^ 39 :=
-      (pow_le_pow_right₀ hE (by decide : 16 ≤ 39)).trans
-        (le_mul_of_one_le_left (by positivity) h1B3)
-    linarith only [h16, h16', hBE39]
-  have hGen : (generateMPOCost L q D Bop : ℝ) ≤ 2 * B ^ 3 * E ^ 39 := by
-    dsimp only [generateMPOCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h4 : (D : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 ≤ B ^ 2 * E ^ 4 := by
-      calc (D : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2
-          ≤ E * E * E ^ 2 * B ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bD bL) (pow_nonneg_le bq 2))
-                (pow_nonneg_le bB 2)).2
-        _ = B ^ 2 * E ^ 4 := by ring
-    have h4' : B ^ 2 * E ^ 4 ≤ B ^ 3 * E ^ 39 :=
-      mul_le_mul hB23 (pow_le_pow_right₀ hE (by decide : 4 ≤ 39)) (by positivity) (by positivity)
-    linarith only [h4, h4', hBE39]
-  have hSamp : (sampleSubspaceCost L q (D ^ 2 * dgMacroSampleSize D c s 0)
-      (dgTreeLoopBond q width D c s xi) (dgMacroSampleSize D c s 0) : ℝ) ≤
-      3 * B ^ 3 * E ^ 38 := by
-    dsimp only [sampleSubspaceCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h24 : (L : ℝ) * (q : ℝ) * (dgTreeLoopBond q width D c s xi : ℝ) ^ 2 *
-        ((D : ℝ) ^ 2 * (dgMacroSampleSize D c s 0 : ℝ)) ^ 3 ≤ E ^ 24 := by
-      calc (L : ℝ) * (q : ℝ) * (dgTreeLoopBond q width D c s xi : ℝ) ^ 2 *
-              ((D : ℝ) ^ 2 * (dgMacroSampleSize D c s 0 : ℝ)) ^ 3
-          ≤ E * E * (E ^ 8) ^ 2 * (E ^ 2) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le bM 2))
-                (pow_nonneg_le bD2s0 3)).2
-        _ = E ^ 24 := by ring
-    have h22 : (dgMacroSampleSize D c s 0 : ℝ) * (L : ℝ) * (q : ℝ) *
-        (dgTreeLoopBond q width D c s xi : ℝ) ^ 2 *
-        ((D : ℝ) ^ 2 * (dgMacroSampleSize D c s 0 : ℝ)) ≤ E ^ 22 := by
-      calc (dgMacroSampleSize D c s 0 : ℝ) * (L : ℝ) * (q : ℝ) *
-              (dgTreeLoopBond q width D c s xi : ℝ) ^ 2 *
-              ((D : ℝ) ^ 2 * (dgMacroSampleSize D c s 0 : ℝ))
-          ≤ E ^ 2 * E * E * (E ^ 8) ^ 2 * E ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bs0 bL) bq)
-                (pow_nonneg_le bM 2)) bD2s0).2
-        _ = E ^ 22 := by ring
-    have h24' : E ^ 24 ≤ B ^ 3 * E ^ 38 :=
-      (pow_le_pow_right₀ hE (by decide : 24 ≤ 38)).trans
-        (le_mul_of_one_le_left (by positivity) h1B3)
-    have h22' : E ^ 22 ≤ B ^ 3 * E ^ 38 :=
-      (pow_le_pow_right₀ hE (by decide : 22 ≤ 38)).trans
-        (le_mul_of_one_le_left (by positivity) h1B3)
-    linarith only [h24, h22, h24', h22', hBE38]
-  have hWord : (applyWordFamilyCost L q D Bop 1 (dgMacroSampleSize D c s 0)
-      (dgTreeLoopBond q width D c s xi) : ℝ) ≤ 2 * B ^ 3 * E ^ 38 := by
-    dsimp only [applyWordFamilyCost]
-    simp only [pow_one, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h21 : (D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 *
-        (Bop : ℝ) ^ 2 * (dgTreeLoopBond q width D c s xi : ℝ) ^ 2 ≤ B ^ 2 * E ^ 21 := by
-      calc (D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 *
-              (Bop : ℝ) ^ 2 * (dgTreeLoopBond q width D c s xi : ℝ) ^ 2
-          ≤ E ^ 2 * E * E ^ 2 * B ^ 2 * (E ^ 8) ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bDs0 bL) (pow_nonneg_le
-                bq 2)) (pow_nonneg_le bB 2)) (pow_nonneg_le bM 2)).2
-        _ = B ^ 2 * E ^ 21 := by ring
-    have h21' : B ^ 2 * E ^ 21 ≤ B ^ 3 * E ^ 38 :=
-      mul_le_mul hB23 (pow_le_pow_right₀ hE (by decide : 21 ≤ 38)) (by positivity) (by positivity)
-    linarith only [h21, h21', hBE38]
-  have hTrim : (collectiveTrimCost L q (D * dgMacroSampleSize D c s 0)
-      (dgTreeWordImageBond q width D Bop c s xi) : ℝ) ≤ 2 * B ^ 3 * E ^ 38 := by
-    dsimp only [collectiveTrimCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h38 : (L : ℝ) * (q : ℝ) *
-        ((D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) *
-          (dgTreeWordImageBond q width D Bop c s xi : ℝ)) ^ 3 ≤ B ^ 3 * E ^ 38 := by
-      calc (L : ℝ) * (q : ℝ) *
-              ((D : ℝ) * (dgMacroSampleSize D c s 0 : ℝ) *
-                (dgTreeWordImageBond q width D Bop c s xi : ℝ)) ^ 3
-          ≤ E * E * (E ^ 2 * (B * E ^ 10)) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bDs0 bW) 3)).2
-        _ = B ^ 3 * E ^ 38 := by ring
-    linarith only [h38, hBE38]
-  have hLoop : (((c + 1) * dgMacroStepCost L q width D Bop c s xi : ℕ) : ℝ) ≤
-      7 * B ^ 3 * E ^ 39 := by
-    rw [Nat.cast_mul]
-    have hms : (dgMacroStepCost L q width D Bop c s xi : ℝ) ≤ 7 * B ^ 3 * E ^ 38 := by
-      dsimp only [dgMacroStepCost]; simp only [Nat.cast_add]; linarith only [hSamp, hWord, hTrim]
-    calc ((c + 1 : ℕ) : ℝ) * (dgMacroStepCost L q width D Bop c s xi : ℝ)
-        ≤ E * (7 * B ^ 3 * E ^ 38) :=
-          mul_le_mul hc1 hms (Nat.cast_nonneg _) (by linarith only [hE])
-      _ = 7 * B ^ 3 * E ^ 39 := by rw [mul_left_comm E (7 * B ^ 3), ← pow_succ']
-  dsimp only [dgMergeNodeCost]
-  simp only [Nat.cast_add]
-  linarith only [hMerge, hGen, hLoop]
+  have hE0 : 0 ≤ E := zero_le_one.trans hE
+  have hB0 : 0 ≤ B := zero_le_one.trans hB
+  push_cast at hc1 hDs hDs0 hD2s0
+  simp only [dgMergeNodeCost, dgMacroStepCost, dgTreeWordImageBond, mergeSubspacesCost,
+    sampleSubspaceCost, generateMPOCost, applyWordFamilyCost, collectiveTrimCost, max_self,
+    max_eq_right hBn1, pow_one]
+  push_cast
+  have h {i j : ℕ} (hi : i ≤ 3) (hj : j ≤ 39) : B ^ i * E ^ j ≤ B ^ 3 * E ^ 39 :=
+    mul_le_mul (pow_le_pow_right₀ hB hi) (pow_le_pow_right₀ hE hj) (by positivity) (by positivity)
+  calc _ ≤ (1 + E * E * E * E * (E ^ 6) ^ 2) + (1 + E * E * E ^ 2 * B ^ 2) +
+          E * ((1 + E * E * (E ^ 8) ^ 2 * (E ^ 2) ^ 3 + E ^ 2 * E * E * (E ^ 8) ^ 2 * E ^ 2) +
+          (1 + E ^ 2 * E * E ^ 2 * B ^ 2 * (E ^ 8) ^ 2) +
+          (1 + E * E * (E ^ 2 * (E ^ 2 * (B * E ^ 8))) ^ 3)) := by gcongr
+    _ = 2 * (B ^ 0 * E ^ 0) + B ^ 0 * E ^ 16 + B ^ 2 * E ^ 4 + 3 * (B ^ 0 * E ^ 1) +
+          B ^ 0 * E ^ 25 + B ^ 0 * E ^ 23 + B ^ 2 * E ^ 22 + B ^ 3 * E ^ 39 := by ring
+    _ ≤ 11 * B ^ 3 * E ^ 39 := by
+      linarith only [h (i := 0) (j := 0) (by decide) (by decide),
+        h (i := 0) (j := 16) (by decide) (by decide), h (i := 2) (j := 4) (by decide) (by decide),
+        h (i := 0) (j := 1) (by decide) (by decide), h (i := 0) (j := 25) (by decide) (by decide),
+        h (i := 0) (j := 23) (by decide) (by decide), h (i := 2) (j := 22) (by decide) (by decide)]
 
 /-- **Abstract polynomial-degree envelope for Step 3 affine filter-and-trim plus Ritz extraction.**
 Whenever `1 ≤ E`, `1 ≤ F`, `L, q, q² + 2, d ≤ E`, `τ ≤ E²`, and `BrefIn, Bout ≤ F`, the Step 3
@@ -195,68 +86,21 @@ theorem dgStep3Cost_le_mul_pow {L q d BrefIn Bout τ : ℕ} {E F : ℝ}
     ((τ * (applyAffineFilterCost L q (q ^ 2 + 2) d BrefIn +
         collectiveTrimCost L q d ((q ^ 2 + 2) * BrefIn)) +
       ritzExtractCost L q d Bout : ℕ) : ℝ) ≤ 6 * E ^ 10 * F ^ 3 := by
-  have h1F3 : (1 : ℝ) ≤ F ^ 3 := one_le_pow₀ hF
-  have hF23 : F ^ 2 ≤ F ^ 3 := pow_le_pow_right₀ hF (by decide)
-  have h1E8 : (1 : ℝ) ≤ E ^ 8 := one_le_pow₀ hE
-  have h1E10 : (1 : ℝ) ≤ E ^ 10 := one_le_pow₀ hE
-  have hEF8 : (1 : ℝ) ≤ E ^ 8 * F ^ 3 := by
-      linarith only [h1F3, h1E8, mul_nonneg (sub_nonneg.2 h1E8) (sub_nonneg.2 h1F3)]
-  have hEF10 : (1 : ℝ) ≤ E ^ 10 * F ^ 3 := by
-      linarith only [h1F3, h1E10, mul_nonneg (sub_nonneg.2 h1E10) (sub_nonneg.2 h1F3)]
-  have hq2' : (q : ℝ) ^ 2 + 2 ≤ E := by
-    simpa only [Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat] using hq2
-  have bL := natCast_nonneg_le hL
-  have bq := natCast_nonneg_le hq
-  have bd := natCast_nonneg_le hd
-  have bR := natCast_nonneg_le hBref
-  have bO := natCast_nonneg_le hBout
-  have bq2 : 0 ≤ (q : ℝ) ^ 2 + 2 ∧ (q : ℝ) ^ 2 + 2 ≤ E := ⟨by positivity, hq2'⟩
-  have hAff : (applyAffineFilterCost L q (q ^ 2 + 2) d BrefIn : ℝ) ≤ 2 * E ^ 8 * F ^ 3 := by
-    dsimp only [applyAffineFilterCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
-    have h1 : (d : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q : ℝ) ^ 2 + 2) ^ 2 * (BrefIn : ℝ) ^ 2 ≤
-        E ^ 6 * F ^ 2 := by
-      calc (d : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q : ℝ) ^ 2 + 2) ^ 2 * (BrefIn : ℝ) ^ 2
-          ≤ E * E * E ^ 2 * E ^ 2 * F ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bd bL) (pow_nonneg_le bq
-                2)) (pow_nonneg_le bq2 2)) (pow_nonneg_le bR 2)).2
-        _ = E ^ 6 * F ^ 2 := by ring
-    have h2 : E ^ 6 * F ^ 2 ≤ E ^ 8 * F ^ 3 :=
-      mul_le_mul (pow_le_pow_right₀ hE (by decide : 6 ≤ 8)) hF23 (by positivity) (by positivity)
-    linarith only [h1, h2, hEF8]
-  have hTrim : (collectiveTrimCost L q d ((q ^ 2 + 2) * BrefIn) : ℝ) ≤ 2 * E ^ 8 * F ^ 3 := by
-    dsimp only [collectiveTrimCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
-    have h1 : (L : ℝ) * (q : ℝ) * ((d : ℝ) * (((q : ℝ) ^ 2 + 2) * (BrefIn : ℝ))) ^ 3 ≤
-        E ^ 8 * F ^ 3 := by
-      calc (L : ℝ) * (q : ℝ) * ((d : ℝ) * (((q : ℝ) ^ 2 + 2) * (BrefIn : ℝ))) ^ 3
-          ≤ E * E * (E * (E * F)) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bd (mul_nonneg_le
-                bq2 bR)) 3)).2
-        _ = E ^ 8 * F ^ 3 := by ring
-    linarith only [h1, hEF8]
-  have hLoop : ((τ * (applyAffineFilterCost L q (q ^ 2 + 2) d BrefIn +
-      collectiveTrimCost L q d ((q ^ 2 + 2) * BrefIn)) : ℕ) : ℝ) ≤ 4 * E ^ 10 * F ^ 3 := by
-    rw [Nat.cast_mul, Nat.cast_add]
-    calc (τ : ℝ) * ((applyAffineFilterCost L q (q ^ 2 + 2) d BrefIn : ℝ) +
-            (collectiveTrimCost L q d ((q ^ 2 + 2) * BrefIn) : ℝ))
-        ≤ E ^ 2 * (4 * E ^ 8 * F ^ 3) :=
-          mul_le_mul hτ (by linarith only [hAff, hTrim]) (by positivity) (by positivity)
-      _ = 4 * E ^ 10 * F ^ 3 := by ring
-  have hRitz : (ritzExtractCost L q d Bout : ℝ) ≤ 2 * E ^ 10 * F ^ 3 := by
-    dsimp only [ritzExtractCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h1 : (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (d : ℝ) ^ 3 ≤ E ^ 6 * F ^ 2 := by
-      calc (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (d : ℝ) ^ 3
-          ≤ E * E ^ 2 * F ^ 2 * E ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL (pow_nonneg_le bq 2)) (pow_nonneg_le
-                bO 2)) (pow_nonneg_le bd 3)).2
-        _ = E ^ 6 * F ^ 2 := by ring
-    have h1' : E ^ 6 * F ^ 2 ≤ E ^ 10 * F ^ 3 :=
-      mul_le_mul (pow_le_pow_right₀ hE (by decide : 6 ≤ 10)) hF23 (by positivity) (by positivity)
-    linarith only [h1, h1', hEF10]
-  rw [Nat.cast_add]
-  linarith only [hLoop, hRitz]
+  have hE0 : 0 ≤ E := zero_le_one.trans hE
+  have hF0 : 0 ≤ F := zero_le_one.trans hF
+  push_cast at hq2
+  simp only [applyAffineFilterCost, collectiveTrimCost, ritzExtractCost]
+  push_cast
+  have h {i j : ℕ} (hi : i ≤ 10) (hj : j ≤ 3) : E ^ i * F ^ j ≤ E ^ 10 * F ^ 3 :=
+    mul_le_mul (pow_le_pow_right₀ hE hi) (pow_le_pow_right₀ hF hj) (by positivity) (by positivity)
+  calc _ ≤ E ^ 2 * ((1 + E * E * E ^ 2 * E ^ 2 * F ^ 2) + (1 + E * E * (E * (E * F)) ^ 3)) +
+          (1 + E * E ^ 2 * F ^ 2 * E ^ 3) := by gcongr
+    _ = 2 * (E ^ 2 * F ^ 0) + E ^ 8 * F ^ 2 + E ^ 10 * F ^ 3 + E ^ 0 * F ^ 0 + E ^ 6 * F ^ 2 := by
+      ring
+    _ ≤ 6 * E ^ 10 * F ^ 3 := by
+      linarith only [h (i := 2) (j := 0) (by decide) (by decide),
+        h (i := 8) (j := 2) (by decide) (by decide), h (i := 0) (j := 0) (by decide) (by decide),
+        h (i := 6) (j := 2) (by decide) (by decide)]
 
 /-- **Polynomial MPS bond envelopes for `dgTreeNodeBond` and `dgTreeLoopBond`.**
 Derives `1 ≤ dgTreeNodeBond`, `dgTreeNodeBond ≤ C_Bn * (L + 2)^{6 p_r + 6}`, and

@@ -229,93 +229,21 @@ theorem ldMergeNodeCost_le_mul_pow {L q width Dmax Bop power s count : ℕ} {xi 
     (hBmerge : (ldTreeMergeBond q width count xi : ℝ) ≤ E)
     (hBword : (ldTreeWordImageBond q width Dmax Bop power s count xi : ℝ) ≤ E) :
     (ldMergeNodeCost L q width Dmax Bop power s count xi : ℝ) ≤ 11 * E ^ 10 := by
-  have h1E10 : (1 : ℝ) ≤ E ^ 10 := one_le_pow₀ hE
-  have bL := natCast_nonneg_le hL
-  have bq := natCast_nonneg_le hq
-  have bD := natCast_nonneg_le hD
-  have bB := natCast_nonneg_le hBop
-  have bP := natCast_nonneg_le hBopPow
-  have bs := natCast_nonneg_le hs
-  have bc := natCast_nonneg_le hcount
-  have bN := natCast_nonneg_le hBnode
-  have bM := natCast_nonneg_le hBmerge
-  have bW := natCast_nonneg_le hBword
-  have hMerge : (mergeSubspacesCost L q count count (ldTreeNodeBond q width count xi)
-      (ldTreeNodeBond q width count xi) : ℝ) ≤ 2 * E ^ 10 := by
-    dsimp only [mergeSubspacesCost]; rw [max_self, max_eq_right hBnode1]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h6 : (count : ℝ) * (count : ℝ) * (L : ℝ) * (q : ℝ) *
-        (ldTreeNodeBond q width count xi : ℝ) ^ 2 ≤ E ^ 6 := by
-      calc (count : ℝ) * (count : ℝ) * (L : ℝ) * (q : ℝ) *
-              (ldTreeNodeBond q width count xi : ℝ) ^ 2
-          ≤ E * E * E * E * E ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bc) bL) bq)
-                (pow_nonneg_le bN 2)).2
-        _ = E ^ 6 := by ring
-    linarith only [h6, h1E10, pow_le_pow_right₀ hE (show 6 ≤ 10 by omega)]
-  have hSamp : (sampleSubspaceCost L q (count * count) (ldTreeMergeBond q width count xi) s : ℝ) ≤
-      3 * E ^ 10 := by
-    dsimp only [sampleSubspaceCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h10 : (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-        ((count : ℝ) * (count : ℝ)) ^ 3 ≤ E ^ 10 := by
-      calc (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-              ((count : ℝ) * (count : ℝ)) ^ 3
-          ≤ E * E * E ^ 2 * (E * E) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le bM 2))
-                (pow_nonneg_le (mul_nonneg_le bc bc) 3)).2
-        _ = E ^ 10 := by ring
-    have h7 : (s : ℝ) * (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-        ((count : ℝ) * (count : ℝ)) ≤ E ^ 7 := by
-      calc (s : ℝ) * (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-              ((count : ℝ) * (count : ℝ))
-          ≤ E * E * E * E ^ 2 * (E * E) :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bs bL) bq) (pow_nonneg_le
-                bM 2)) (mul_nonneg_le bc bc)).2
-        _ = E ^ 7 := by ring
-    linarith only [h10, h7, h1E10, pow_le_pow_right₀ hE (show 7 ≤ 10 by omega)]
-  have hGen : (generateMPOCost L q Dmax Bop : ℝ) ≤ 2 * E ^ 10 := by
-    dsimp only [generateMPOCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h6 : (Dmax : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 ≤ E ^ 6 := by
-      calc (Dmax : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2
-          ≤ E * E * E ^ 2 * E ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bD bL) (pow_nonneg_le bq 2))
-                (pow_nonneg_le bB 2)).2
-        _ = E ^ 6 := by ring
-    linarith only [h6, h1E10, pow_le_pow_right₀ hE (show 6 ≤ 10 by omega)]
-  have hWord : (applyWordFamilyCost L q Dmax Bop power s
-      (ldTreeMergeBond q width count xi) : ℝ) ≤ 2 * E ^ 10 := by
-    dsimp only [applyWordFamilyCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have hcntR : (Dmax : ℝ) ^ power * (s : ℝ) = (count : ℝ) := by exact_mod_cast hcnt
-    have hbp : ((Bop : ℝ) ^ power) = ((Bop ^ power : ℕ) : ℝ) := by push_cast; rfl
-    rw [hcntR, hbp]
-    have h8 : (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((Bop ^ power : ℕ) : ℝ) ^ 2 *
-        (ldTreeMergeBond q width count xi : ℝ) ^ 2 ≤ E ^ 8 := by
-      calc (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((Bop ^ power : ℕ) : ℝ) ^ 2 *
-              (ldTreeMergeBond q width count xi : ℝ) ^ 2
-          ≤ E * E * E ^ 2 * E ^ 2 * E ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bL) (pow_nonneg_le bq
-                2)) (pow_nonneg_le bP 2)) (pow_nonneg_le bM 2)).2
-        _ = E ^ 8 := by ring
-    linarith only [h8, h1E10, pow_le_pow_right₀ hE (show 8 ≤ 10 by omega)]
-  have hTrim : (collectiveTrimCost L q count
-      (ldTreeWordImageBond q width Dmax Bop power s count xi) : ℝ) ≤ 2 * E ^ 10 := by
-    dsimp only [collectiveTrimCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h8 : (L : ℝ) * (q : ℝ) *
-        ((count : ℝ) * (ldTreeWordImageBond q width Dmax Bop power s count xi : ℝ)) ^ 3 ≤
-        E ^ 8 := by
-      calc (L : ℝ) * (q : ℝ) *
-              ((count : ℝ) * (ldTreeWordImageBond q width Dmax Bop power s count xi : ℝ)) ^ 3
-          ≤ E * E * (E * E) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bc bW) 3)).2
-        _ = E ^ 8 := by ring
-    linarith only [h8, h1E10, pow_le_pow_right₀ hE (show 8 ≤ 10 by omega)]
-  dsimp only [ldMergeNodeCost]
-  simp only [Nat.cast_add]
-  linarith only [hMerge, hSamp, hGen, hWord, hTrim]
+  have hcntR : (Dmax : ℝ) ^ power * (s : ℝ) = count := by exact_mod_cast hcnt
+  have hE0 : 0 ≤ E := zero_le_one.trans hE
+  push_cast at hBopPow
+  simp only [ldMergeNodeCost, mergeSubspacesCost, sampleSubspaceCost, generateMPOCost,
+    applyWordFamilyCost, collectiveTrimCost, max_self, max_eq_right hBnode1]
+  push_cast
+  rw [hcntR]
+  have h {k : ℕ} (hk : k ≤ 10) : E ^ k ≤ E ^ 10 := pow_le_pow_right₀ hE hk
+  calc _ ≤ (1 + E * E * E * E * E ^ 2) + (1 + E * E * E ^ 2 * (E * E) ^ 3 +
+          E * E * E * E ^ 2 * (E * E)) + (1 + E * E * E ^ 2 * E ^ 2) +
+          (1 + E * E * E ^ 2 * E ^ 2 * E ^ 2) + (1 + E * E * (E * E) ^ 3) := by gcongr
+    _ = 5 * E ^ 0 + 2 * E ^ 6 + E ^ 7 + 2 * E ^ 8 + E ^ 10 := by ring
+    _ ≤ 11 * E ^ 10 := by
+      linarith only [h (k := 0) (by decide), h (k := 6) (by decide), h (k := 7) (by decide),
+        h (k := 8) (by decide)]
 
 /-- **Uniform quasipolynomial bound on `Bout` and `ldAlgorithmCostBound`.** Under polynomial low
 density `rG ≤ C_r (L + 1)^{p_r}`, polynomial inverse precision `1 / δ ≤ C_δ (L + 1)^{p_δ}`,
@@ -418,86 +346,6 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_
   have hNodeCost : (ldMergeNodeCost L q width D Bop power s count xi : ℝ) ≤ 11 * E ^ 10 :=
     ldMergeNodeCost_le_mul_pow hE1 hBn_ge1 rfl hL_E hq_E hD_E hBop_E hBopPow_E hs_E hcnt_E
       hBnode_E hBmerge_E hBword_E
-  have h1E10 : (1 : ℝ) ≤ E ^ 10 := one_le_pow₀ hE1
-  have h1E11 : (1 : ℝ) ≤ E ^ 11 := one_le_pow₀ hE1
-  have h1E12 : (1 : ℝ) ≤ E ^ 12 := one_le_pow₀ hE1
-  have bL := natCast_nonneg_le hL_E
-  have bq := natCast_nonneg_le hq_E
-  have bc := natCast_nonneg_le hcnt_E
-  have bO := natCast_nonneg_le hBout_E
-  have bR := natCast_nonneg_le hBref_E
-  have bq2 : 0 ≤ (q : ℝ) ^ 2 + 2 ∧ (q : ℝ) ^ 2 + 2 ≤ E := ⟨by positivity, by exact_mod_cast hQ2_E⟩
-  have hLeafCost : (leafSpaceCost q width : ℝ) ≤ 2 * E ^ 10 := by
-    dsimp only [leafSpaceCost]
-    simp only [Nat.cast_add, Nat.cast_pow, Nat.cast_one]
-    rw [mul_comm 2 width, pow_mul]
-    have h2 : ((q : ℝ) ^ width) ^ 2 ≤ E ^ 2 := by
-      have : (q : ℝ) ^ width ≤ E := by exact_mod_cast hqw_E
-      exact pow_le_pow_left₀ (by positivity) this 2
-    linarith only [h2, h1E10, pow_le_pow_right₀ hE1 (show 2 ≤ 10 by omega)]
-  have hTreePart : ((max 1 L : ℕ) : ℝ) *
-      ((leafSpaceCost q width : ℝ) + (ldMergeNodeCost L q width D Bop power s count xi : ℝ)) ≤
-      13 * E ^ 12 := by
-    rw [max_eq_right (by omega : 1 ≤ L)]
-    have hsum : (leafSpaceCost q width : ℝ) +
-        (ldMergeNodeCost L q width D Bop power s count xi : ℝ) ≤ 13 * E ^ 10 := by
-      linarith only [hLeafCost, hNodeCost]
-    calc (L : ℝ) * ((leafSpaceCost q width : ℝ) +
-            (ldMergeNodeCost L q width D Bop power s count xi : ℝ))
-        ≤ E * (13 * E ^ 10) := mul_le_mul hL_E hsum (by positivity) (by linarith only [hE1])
-      _ = 13 * E ^ 11 := by ring
-      _ ≤ 13 * E ^ 12 := by
-          have := pow_le_pow_right₀ hE1 (show 11 ≤ 12 by omega); linarith only [this]
-  have hAffCost : (applyAffineFilterCost L q (q ^ 2 + 2) count
-      (max (ldTreeNodeBond q width count xi) Bout) : ℝ) ≤ 2 * E ^ 11 := by
-    dsimp only [applyAffineFilterCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
-    have h8 : (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q : ℝ) ^ 2 + 2) ^ 2 *
-        ((max (ldTreeNodeBond q width count xi) Bout : ℕ) : ℝ) ^ 2 ≤ E ^ 8 := by
-      calc (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((q : ℝ) ^ 2 + 2) ^ 2 *
-              ((max (ldTreeNodeBond q width count xi) Bout : ℕ) : ℝ) ^ 2
-          ≤ E * E * E ^ 2 * E ^ 2 * E ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bL) (pow_nonneg_le bq
-                2)) (pow_nonneg_le bq2 2)) (pow_nonneg_le bR 2)).2
-        _ = E ^ 8 := by ring
-    linarith only [h8, h1E11, pow_le_pow_right₀ hE1 (show 8 ≤ 11 by omega)]
-  have hTrim3Cost : (collectiveTrimCost L q count
-      ((q ^ 2 + 2) * max (ldTreeNodeBond q width count xi) Bout) : ℝ) ≤ 2 * E ^ 11 := by
-    dsimp only [collectiveTrimCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one, Nat.cast_ofNat]
-    have h11 : (L : ℝ) * (q : ℝ) *
-        ((count : ℝ) * (((q : ℝ) ^ 2 + 2) *
-          ((max (ldTreeNodeBond q width count xi) Bout : ℕ) : ℝ))) ^ 3 ≤ E ^ 11 := by
-      calc (L : ℝ) * (q : ℝ) *
-              ((count : ℝ) * (((q : ℝ) ^ 2 + 2) *
-                ((max (ldTreeNodeBond q width count xi) Bout : ℕ) : ℝ))) ^ 3
-          ≤ E * E * (E * (E * E)) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bc (mul_nonneg_le
-                bq2 bR)) 3)).2
-        _ = E ^ 11 := by ring
-    linarith only [h11, h1E11]
-  have hStep3Part : (τ : ℝ) * ((applyAffineFilterCost L q (q ^ 2 + 2) count
-      (max (ldTreeNodeBond q width count xi) Bout) : ℝ) +
-      (collectiveTrimCost L q count
-        ((q ^ 2 + 2) * max (ldTreeNodeBond q width count xi) Bout) : ℝ)) ≤ 4 * E ^ 12 := by
-    have hsum : (applyAffineFilterCost L q (q ^ 2 + 2) count
-        (max (ldTreeNodeBond q width count xi) Bout) : ℝ) +
-        (collectiveTrimCost L q count
-          ((q ^ 2 + 2) * max (ldTreeNodeBond q width count xi) Bout) : ℝ) ≤ 4 * E ^ 11 := by
-      linarith only [hAffCost, hTrim3Cost]
-    calc (τ : ℝ) * _ ≤ E * (4 * E ^ 11) :=
-          mul_le_mul hτ_E hsum (by positivity) (by linarith only [hE1])
-      _ = 4 * E ^ 12 := by ring
-  have hRitzPart : (ritzExtractCost L q count Bout : ℝ) ≤ 2 * E ^ 12 := by
-    dsimp only [ritzExtractCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h8 : (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (count : ℝ) ^ 3 ≤ E ^ 8 := by
-      calc (L : ℝ) * (q : ℝ) ^ 2 * (Bout : ℝ) ^ 2 * (count : ℝ) ^ 3
-          ≤ E * E ^ 2 * E ^ 2 * E ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL (pow_nonneg_le bq 2)) (pow_nonneg_le
-                bO 2)) (pow_nonneg_le bc 3)).2
-        _ = E ^ 8 := by ring
-    linarith only [h8, h1E12, pow_le_pow_right₀ hE1 (show 8 ≤ 12 by omega)]
   have h19 : (19 : ℝ) ≤ Real.exp (3 * Q) := by
     have he : (2.718 : ℝ) ≤ Real.exp 1 := by linarith only [Real.exp_one_gt_d9]
     have h3 : (19 : ℝ) ≤ Real.exp 3 := by
@@ -509,9 +357,18 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_
       Real.exp ((3 + 12 * C0) * Q) := by
     have h19E : (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ) ≤
         19 * E ^ 12 := by
-      dsimp only [ldAlgorithmCostBound]
-      simp only [Nat.cast_add, Nat.cast_mul]
-      linarith only [hTreePart, hStep3Part, hRitzPart]
+      have h {k : ℕ} (hk : k ≤ 12) : E ^ k ≤ E ^ 12 := pow_le_pow_right₀ hE1 hk
+      push_cast at hqw_E hQ2_E hBref_E
+      simp only [ldAlgorithmCostBound, leafSpaceCost, applyAffineFilterCost, collectiveTrimCost,
+        ritzExtractCost, max_eq_right (by omega : 1 ≤ L), mul_comm 2 width, pow_mul]
+      push_cast
+      calc _ ≤ E * (1 + E ^ 2 + 11 * E ^ 10) +
+              E * ((1 + E * E * E ^ 2 * E ^ 2 * E ^ 2) + (1 + E * E * (E * (E * E)) ^ 3)) +
+              (1 + E * E ^ 2 * E ^ 2 * E ^ 3) := by gcongr
+        _ = E ^ 0 + 3 * E ^ 1 + E ^ 3 + E ^ 8 + E ^ 9 + 11 * E ^ 11 + E ^ 12 := by ring
+        _ ≤ 19 * E ^ 12 := by
+          linarith only [h (k := 0) (by decide), h (k := 1) (by decide), h (k := 3) (by decide),
+            h (k := 8) (by decide), h (k := 9) (by decide), h (k := 11) (by decide)]
     calc (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ)
         ≤ 19 * E ^ 12 := h19E
       _ ≤ Real.exp (3 * Q) * (Real.exp (C0 * Q)) ^ 12 :=

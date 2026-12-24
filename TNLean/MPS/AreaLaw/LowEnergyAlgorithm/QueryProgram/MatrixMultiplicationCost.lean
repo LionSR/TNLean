@@ -75,13 +75,6 @@ def ALVVQuery.matMulCost (M : ℕ → ℕ) {L q : ℕ} : {ι : Type} → ALVVQue
   | _, .applyAffineFilter Bop d b _ _ => applyAffineFilterCost L q Bop d b
   | _, .ritzExtract d b _ _ _ _ => ritzExtractMatMulCost M L q d b
 
-/-- Every query costs at least one unit. -/
-theorem ALVVQuery.one_le_matMulCost (M : ℕ → ℕ) {L q : ℕ} {ι : Type} (op : ALVVQuery L q ι) :
-    1 ≤ op.matMulCost M := by
-  cases op <;> simp only [ALVVQuery.matMulCost, leafSpaceCost, generateMPOCost, mergeSubspacesCost,
-    sampleSubspaceMatMulCost, applyWordFamilyCost, collectiveTrimMatMulCost,
-    applyAffineFilterCost, ritzExtractMatMulCost] <;> omega
-
 /-- Cost per unit length of the five queries of one merge. -/
 noncomputable def matMulNodeCost (M : ℕ → ℕ) (q width Dmax Bop power s count : ℕ) (xi : ℝ) : ℕ :=
   let Bnode := ldTreeNodeBond q width count xi

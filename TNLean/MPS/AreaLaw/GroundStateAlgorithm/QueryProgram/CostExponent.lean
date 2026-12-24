@@ -72,11 +72,6 @@ namespace IsExponentSize
 
 variable {f g : ℕ → ℝ → ℝ}
 
-/-- The exponential of a constant multiple of `log³ q / Δ` has exponent size. -/
-theorem of_le_exp {K : ℝ} (hK : 0 ≤ K) (h : ∀ (q : ℕ) (Δ : ℝ), 2 ≤ q → 0 < Δ → Δ ≤ 1 →
-    0 ≤ g q Δ ∧ g q Δ ≤ Real.exp (K * (Real.log q ^ 3 / Δ))) : IsExponentSize g :=
-  ⟨K, hK, h⟩
-
 theorem of_le (hg : IsExponentSize g) (h : ∀ (q : ℕ) (Δ : ℝ), 2 ≤ q → 0 < Δ → Δ ≤ 1 →
     0 ≤ f q Δ ∧ f q Δ ≤ g q Δ) : IsExponentSize f := by
   obtain ⟨K, hK, hg⟩ := hg

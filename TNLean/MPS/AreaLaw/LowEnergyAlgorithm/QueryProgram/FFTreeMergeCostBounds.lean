@@ -230,109 +230,32 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
         (1 + (D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) +
         (1 + C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) +
         (1 + (q : ℝ) * (C1 * Cbw) ^ 3)) * (X ^ 4 * Z ^ 27) := by
-  have hXZ1 : (1 : ℝ) ≤ X ^ 4 * Z ^ 27 := by
-    nlinarith only [one_le_pow₀ hX1 (n := 4), one_le_pow₀ hZ1 (n := 27)]
-  have hpow {a b : ℕ} (ha : a ≤ 4) (hb : b ≤ 27) : X ^ a * Z ^ b ≤ X ^ 4 * Z ^ 27 :=
-    mul_le_mul (pow_le_pow_right₀ hX1 ha) (pow_le_pow_right₀ hZ1 hb) (by positivity) (by positivity)
-  have bL := natCast_nonneg_le hL
-  have bq := natCast_nonneg_le (le_refl (q : ℝ))
-  have bD := natCast_nonneg_le (le_refl (D : ℝ))
-  have bB := natCast_nonneg_le (le_refl (Bop : ℝ))
-  have bs := natCast_nonneg_le hs
-  have bc := natCast_nonneg_le hcnt
-  have bN := natCast_nonneg_le hBn
-  have bM := natCast_nonneg_le hBm
-  have bW := natCast_nonneg_le hBw
-  have hMerge : (mergeSubspacesCost L q count count (ldTreeNodeBond q width count xi)
-      (ldTreeNodeBond q width count xi) : ℝ) ≤
-      (1 + C1 ^ 2 * (q : ℝ) * Cbn ^ 2) * (X ^ 4 * Z ^ 27) := by
-    dsimp only [mergeSubspacesCost]; rw [max_self, max_eq_right hBn1]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h1 : (count : ℝ) * (count : ℝ) * (L : ℝ) * (q : ℝ) *
-        (ldTreeNodeBond q width count xi : ℝ) ^ 2 ≤
-        (C1 ^ 2 * (q : ℝ) * Cbn ^ 2) * (X ^ 3 * Z ^ 10) := by
-      calc (count : ℝ) * (count : ℝ) * (L : ℝ) * (q : ℝ) *
-              (ldTreeNodeBond q width count xi : ℝ) ^ 2
-          ≤ (C1 * Z) * (C1 * Z) * X * (q : ℝ) * (Cbn * X * Z ^ 4) ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bc) bL) bq)
-                (pow_nonneg_le bN 2)).2
-        _ = (C1 ^ 2 * (q : ℝ) * Cbn ^ 2) * (X ^ 3 * Z ^ 10) := by ring
-    have h2 := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
-    linarith only [hXZ1, h2]
-  have hSamp : (sampleSubspaceCost L q (count * count) (ldTreeMergeBond q width count xi) s : ℝ) ≤
-      (1 + (q : ℝ) * Cbm ^ 2 * C1 ^ 6 + C1 ^ 3 * (q : ℝ) * Cbm ^ 2) * (X ^ 4 * Z ^ 27) := by
-    dsimp only [sampleSubspaceCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h1 : (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-        ((count : ℝ) * (count : ℝ)) ^ 3 ≤
-        ((q : ℝ) * Cbm ^ 2 * C1 ^ 6) * (X ^ 3 * Z ^ 18) := by
-      calc (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-              ((count : ℝ) * (count : ℝ)) ^ 3
-          ≤ X * (q : ℝ) * (Cbm * X * Z ^ 6) ^ 2 * ((C1 * Z) * (C1 * Z)) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le bM 2))
-                (pow_nonneg_le (mul_nonneg_le bc bc) 3)).2
-        _ = ((q : ℝ) * Cbm ^ 2 * C1 ^ 6) * (X ^ 3 * Z ^ 18) := by ring
-    have h2 : (s : ℝ) * (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-        ((count : ℝ) * (count : ℝ)) ≤
-        (C1 ^ 3 * (q : ℝ) * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by
-      calc (s : ℝ) * (L : ℝ) * (q : ℝ) * (ldTreeMergeBond q width count xi : ℝ) ^ 2 *
-              ((count : ℝ) * (count : ℝ))
-          ≤ (C1 * Z) * X * (q : ℝ) * (Cbm * X * Z ^ 6) ^ 2 * ((C1 * Z) * (C1 * Z)) :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bs bL) bq) (pow_nonneg_le
-                bM 2)) (mul_nonneg_le bc bc)).2
-        _ = (C1 ^ 3 * (q : ℝ) * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by ring
-    have h1' := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
-    have h2' := h2.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
-    linarith only [hXZ1, h1', h2']
-  have hGen : (generateMPOCost L q D Bop : ℝ) ≤
-      (1 + (D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) * (X ^ 4 * Z ^ 27) := by
-    dsimp only [generateMPOCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h1 : (D : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 ≤
-        ((D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) * (X ^ 1 * Z ^ 0) := by
-      calc (D : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2
-          ≤ (D : ℝ) * X * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bD bL) (pow_nonneg_le bq 2))
-                (pow_nonneg_le bB 2)).2
-        _ = ((D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) * (X ^ 1 * Z ^ 0) := by ring
-    have h2 := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
-    linarith only [hXZ1, h2]
-  have hWord : (applyWordFamilyCost L q D Bop power s (ldTreeMergeBond q width count xi) : ℝ) ≤
-      (1 + C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) * (X ^ 4 * Z ^ 27) := by
-    dsimp only [applyWordFamilyCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have hcntR : (D : ℝ) ^ power * (s : ℝ) = (count : ℝ) := by exact_mod_cast hcnt_eq
-    have hBopP' : (Bop : ℝ) ^ power ≤ C1 * Z := by simpa only [Nat.cast_pow] using hBopP
-    have bP := And.intro (pow_nonneg (Nat.cast_nonneg (α := ℝ) Bop) power) hBopP'
-    rw [hcntR]
-    have h1 : (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((Bop : ℝ) ^ power) ^ 2 *
-        (ldTreeMergeBond q width count xi : ℝ) ^ 2 ≤
-        (C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by
-      calc (count : ℝ) * (L : ℝ) * (q : ℝ) ^ 2 * ((Bop : ℝ) ^ power) ^ 2 *
-              (ldTreeMergeBond q width count xi : ℝ) ^ 2
-          ≤ (C1 * Z) * X * (q : ℝ) ^ 2 * (C1 * Z) ^ 2 * (Cbm * X * Z ^ 6) ^ 2 :=
-              (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le (mul_nonneg_le bc bL) (pow_nonneg_le bq
-                2)) (pow_nonneg_le bP 2)) (pow_nonneg_le bM 2)).2
-        _ = (C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) * (X ^ 3 * Z ^ 15) := by ring
-    have h2 := h1.trans (mul_le_mul_of_nonneg_left (hpow (by decide) (by decide)) (by positivity))
-    linarith only [hXZ1, h2]
-  have hTrim : (collectiveTrimCost L q count
-      (ldTreeWordImageBond q width D Bop power s count xi) : ℝ) ≤
-      (1 + (q : ℝ) * (C1 * Cbw) ^ 3) * (X ^ 4 * Z ^ 27) := by
-    dsimp only [collectiveTrimCost]
-    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_one]
-    have h1 : (L : ℝ) * (q : ℝ) *
-        ((count : ℝ) * (ldTreeWordImageBond q width D Bop power s count xi : ℝ)) ^ 3 ≤
-        ((q : ℝ) * (C1 * Cbw) ^ 3) * (X ^ 4 * Z ^ 27) := by
-      calc (L : ℝ) * (q : ℝ) *
-              ((count : ℝ) * (ldTreeWordImageBond q width D Bop power s count xi : ℝ)) ^ 3
-          ≤ X * (q : ℝ) * ((C1 * Z) * (Cbw * X * Z ^ 8)) ^ 3 :=
-              (mul_nonneg_le (mul_nonneg_le bL bq) (pow_nonneg_le (mul_nonneg_le bc bW) 3)).2
-        _ = ((q : ℝ) * (C1 * Cbw) ^ 3) * (X ^ 4 * Z ^ 27) := by ring
-    linarith only [hXZ1, h1]
-  dsimp only [ldMergeNodeCost]
-  simp only [Nat.cast_add]
-  linarith only [hMerge, hSamp, hGen, hWord, hTrim]
+  have hcntR : (D : ℝ) ^ power * (s : ℝ) = count := by exact_mod_cast hcnt_eq
+  push_cast at hBopP
+  simp only [ldMergeNodeCost, mergeSubspacesCost, sampleSubspaceCost, generateMPOCost,
+    applyWordFamilyCost, collectiveTrimCost, max_self, max_eq_right hBn1]
+  push_cast
+  rw [hcntR]
+  have h {a b : ℕ} (ha : a ≤ 4) (hb : b ≤ 27) {c : ℝ} (hc : 0 ≤ c) :
+      c * (X ^ a * Z ^ b) ≤ c * (X ^ 4 * Z ^ 27) := by gcongr
+  calc _ ≤ (1 + C1 * Z * (C1 * Z) * X * q * (Cbn * X * Z ^ 4) ^ 2) +
+          (1 + X * q * (Cbm * X * Z ^ 6) ^ 2 * (C1 * Z * (C1 * Z)) ^ 3 +
+            C1 * Z * X * q * (Cbm * X * Z ^ 6) ^ 2 * (C1 * Z * (C1 * Z))) +
+          (1 + D * X * q ^ 2 * Bop ^ 2) +
+          (1 + C1 * Z * X * q ^ 2 * (C1 * Z) ^ 2 * (Cbm * X * Z ^ 6) ^ 2) +
+          (1 + X * q * (C1 * Z * (Cbw * X * Z ^ 8)) ^ 3) := by gcongr
+    _ ≤ _ := by
+      linarith only [h (a := 0) (b := 0) (by decide) (by decide) zero_le_one,
+        h (a := 3) (b := 10) (by decide) (by decide)
+          (by positivity : 0 ≤ C1 ^ 2 * (q : ℝ) * Cbn ^ 2),
+        h (a := 3) (b := 18) (by decide) (by decide)
+          (by positivity : 0 ≤ (q : ℝ) * Cbm ^ 2 * C1 ^ 6),
+        h (a := 3) (b := 15) (by decide) (by decide)
+          (by positivity : 0 ≤ C1 ^ 3 * (q : ℝ) * Cbm ^ 2),
+        h (a := 1) (b := 0) (by decide) (by decide)
+          (by positivity : 0 ≤ (D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2),
+        h (a := 3) (b := 15) (by decide) (by decide)
+          (by positivity : 0 ≤ C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2)]
 
 /-- **Nearly linear MPS bond `O((L + 2)^{1 + ε})` and nearly quintic merge-tree declared cost
 `O((L + 2)^{5 + ε})` for `ffMergeTreeProgram` for every `ε > 0`.** Supporting ALVV,
