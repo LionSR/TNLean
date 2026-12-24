@@ -381,6 +381,50 @@ Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
     finSumFinEquiv_symm_apply_natAdd,
     Equiv.sumArrowEquivProdArrow_symm_apply_inr]
 
+/-- The physical coordinates of the full chain encoded by the two sides of a cut in the
+sector `j`. -/
+private noncomputable def cutChainCoordinates
+    (F : PhysicalSectorFactorization K) (A C : ℕ)
+    (j : Fin F.sectorCount)
+    (l : Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j))
+    (r : Fin (F.rightDim j) × Fin (Fintype.card (SectorSiteIndex F) ^ C)) :
+    Fin (A + C + 1) → Fin (Fintype.card (SectorSiteIndex F)) :=
+    ((finCongr (by omega)).arrowCongr (Equiv.refl _))
+      ((tripartiteSplitEquiv (Fintype.card (SectorSiteIndex F)) A 1 C).symm
+        (((Equiv.refl _).prodCongr
+          (F.sectorCoordinateMiddleEquiv.symm.prodCongr (Equiv.refl _)))
+            (HayashiMarkov.sigmaAssoc F.leftDim F.rightDim ⟨j, (l, r)⟩)))
+
+/-- At every site the retained-chain fiber coordinate is the fiber coordinate of the
+corresponding physical index of the full chain. -/
+private theorem retainedCutEquiv_symm_fiber_heq
+    (F : PhysicalSectorFactorization K) (A C : ℕ)
+    (j : Fin F.sectorCount)
+    (l : Fin (Fintype.card (SectorSiteIndex F) ^ A) × Fin (F.leftDim j))
+    (r : Fin (F.rightDim j) × Fin (Fintype.card (SectorSiteIndex F) ^ C))
+    (i : Fin (A + C + 1)) :
+    ((F.retainedOpenEdgeEquiv
+      ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1).symm
+        ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).2 i) ≍
+      (F.sectorFinEquiv (F.cutChainCoordinates A C j l r i)).2 := by
+  let xG := F.cutChainCoordinates A C j l r
+  let sG := F.sectorCoordinateChainEquiv (A + C + 1) xG
+  let eG : F.SectorChainIndex (A + C + 1) ≃
+      (Σ k : Fin (A + C + 1) → Fin F.sectorCount,
+        F.RetainedOpenEdgeIndex (n := A + C) k) :=
+    Equiv.sigmaCongrRight fun k ↦ F.retainedOpenEdgeEquiv k
+  have hG0 := eG.symm_apply_apply sG
+  have hG1heq :
+      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 ≍ sG.2 :=
+    (Sigma.mk.inj_iff.mp hG0).2
+  have hG1 :
+      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 = sG.2 := by
+    simpa [eG] using eq_of_heq hG1heq
+  have hG := congrFun hG1 i
+  refine HEq.trans ?_ (F.sectorCoordinateChainEquiv_apply_snd_heq (A + C + 1) xG i)
+  apply heq_of_eq
+  (convert hG using 1; simp [retainedCutEquiv, cutChainCoordinates, xG, sG, eG]); rfl
+
 /-- At a site to the left of the cut, the retained-chain fiber coordinate
 agrees with the corresponding coordinate of the left open chain.
 
@@ -396,35 +440,8 @@ theorem retainedCutEquiv_symm_left_fiber_heq
     let s := F.leftSectorOpenEdgeEquiv A j l
     ((F.retainedOpenEdgeEquiv g.1).symm g.2 ⟨i, by omega⟩) ≍
       ((F.leftFixedFiberOpenEdgeEquiv j s.1).symm s.2).1 i := by
-  let xG : Fin (A + C + 1) → Fin (Fintype.card (SectorSiteIndex F)) :=
-    ((finCongr (by omega)).arrowCongr (Equiv.refl _))
-      ((tripartiteSplitEquiv (Fintype.card (SectorSiteIndex F)) A 1 C).symm
-        (((Equiv.refl _).prodCongr
-          (F.sectorCoordinateMiddleEquiv.symm.prodCongr (Equiv.refl _)))
-            (HayashiMarkov.sigmaAssoc F.leftDim F.rightDim ⟨j, (l, r)⟩)))
   let xL := finFunctionFinEquiv.symm l.1
-  let sG := F.sectorCoordinateChainEquiv (A + C + 1) xG
-  let eG : F.SectorChainIndex (A + C + 1) ≃
-      (Σ k : Fin (A + C + 1) → Fin F.sectorCount,
-        F.RetainedOpenEdgeIndex (n := A + C) k) :=
-    Equiv.sigmaCongrRight fun k ↦ F.retainedOpenEdgeEquiv k
-  have hG0 := eG.symm_apply_apply sG
-  have hG1heq :
-      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 ≍ sG.2 :=
-    (Sigma.mk.inj_iff.mp hG0).2
-  have hG1 :
-      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 = sG.2 := by
-    simpa [eG] using eq_of_heq hG1heq
-  have hG := congrFun hG1 ⟨i, by omega⟩
-  have hG' :
-      ((F.retainedOpenEdgeEquiv
-        ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1).symm
-          ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).2 ⟨i, by omega⟩) ≍
-        (F.sectorCoordinateChainEquiv (A + C + 1) xG).2 ⟨i, by omega⟩ := by
-    apply heq_of_eq
-    (convert hG using 1; simp [retainedCutEquiv, xG, sG, eG]); rfl
-  dsimp only
-  refine hG'.trans ?_
+  refine (F.retainedCutEquiv_symm_fiber_heq A C j l r ⟨i, by omega⟩).trans ?_
   have hL :
       ((F.leftFixedFiberOpenEdgeEquiv j
         (F.leftSectorOpenEdgeEquiv A j l).1).symm
@@ -450,11 +467,9 @@ theorem retainedCutEquiv_symm_left_fiber_heq
     apply heq_of_eq
     (convert hL2 using 1;
       simp [leftSectorOpenEdgeEquiv, xL, sL, tL, eL]); rfl
-  refine (F.sectorCoordinateChainEquiv_apply_snd_heq (A + C + 1) xG
-    ⟨i, by omega⟩).trans ?_
   refine HEq.trans ?_ hL.symm
-  have hx : xG ⟨i, by omega⟩ = xL i := by
-    simp [xG, sectorCoordinateMiddleEquiv, HayashiMarkov.sigmaAssoc,
+  have hx : F.cutChainCoordinates A C j l r ⟨i, by omega⟩ = xL i := by
+    simp [cutChainCoordinates, sectorCoordinateMiddleEquiv, HayashiMarkov.sigmaAssoc,
       tripartiteSplitEquiv, MPOTensor.blockSplitEquiv,
       show (⟨i, by omega⟩ : Fin (A + 1 + C)) =
         Fin.castAdd C (Fin.castAdd 1 i) by ext; simp,
@@ -479,37 +494,8 @@ theorem retainedCutEquiv_symm_right_fiber_heq
     let s := F.rightSectorOpenEdgeEquiv C j r
     ((F.retainedOpenEdgeEquiv g.1).symm g.2 ⟨A + 1 + i, by omega⟩) ≍
       ((F.rightFixedFiberOpenEdgeEquiv j s.1).symm s.2).2 i := by
-  let xG : Fin (A + C + 1) → Fin (Fintype.card (SectorSiteIndex F)) :=
-    ((finCongr (by omega)).arrowCongr (Equiv.refl _))
-      ((tripartiteSplitEquiv (Fintype.card (SectorSiteIndex F)) A 1 C).symm
-        (((Equiv.refl _).prodCongr
-          (F.sectorCoordinateMiddleEquiv.symm.prodCongr (Equiv.refl _)))
-            (HayashiMarkov.sigmaAssoc F.leftDim F.rightDim ⟨j, (l, r)⟩)))
   let xR := finFunctionFinEquiv.symm r.2
-  let sG := F.sectorCoordinateChainEquiv (A + C + 1) xG
-  let eG : F.SectorChainIndex (A + C + 1) ≃
-      (Σ k : Fin (A + C + 1) → Fin F.sectorCount,
-        F.RetainedOpenEdgeIndex (n := A + C) k) :=
-    Equiv.sigmaCongrRight fun k ↦ F.retainedOpenEdgeEquiv k
-  have hG0 := eG.symm_apply_apply sG
-  have hG1heq :
-      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 ≍ sG.2 :=
-    (Sigma.mk.inj_iff.mp hG0).2
-  have hG1 :
-      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 = sG.2 := by
-    simpa [eG] using eq_of_heq hG1heq
-  have hG := congrFun hG1 ⟨A + 1 + i, by omega⟩
-  have hG' :
-      ((F.retainedOpenEdgeEquiv
-        ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1).symm
-          ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).2
-            ⟨A + 1 + i, by omega⟩) ≍
-        (F.sectorCoordinateChainEquiv (A + C + 1) xG).2
-          ⟨A + 1 + i, by omega⟩ := by
-    apply heq_of_eq
-    (convert hG using 1; simp [retainedCutEquiv, xG, sG, eG]); rfl
-  dsimp only
-  refine hG'.trans ?_
+  refine (F.retainedCutEquiv_symm_fiber_heq A C j l r ⟨A + 1 + i, by omega⟩).trans ?_
   have hR :
       ((F.rightFixedFiberOpenEdgeEquiv j
         (F.rightSectorOpenEdgeEquiv C j r).1).symm
@@ -535,11 +521,9 @@ theorem retainedCutEquiv_symm_right_fiber_heq
     apply heq_of_eq
     (convert hR2 using 1;
       simp [rightSectorOpenEdgeEquiv, xR, sR, tR, eR]); rfl
-  refine (F.sectorCoordinateChainEquiv_apply_snd_heq (A + C + 1) xG
-    ⟨A + 1 + i, by omega⟩).trans ?_
   refine HEq.trans ?_ hR.symm
-  have hx : xG ⟨A + 1 + i, by omega⟩ = xR i := by
-    simp [xG, sectorCoordinateMiddleEquiv, HayashiMarkov.sigmaAssoc,
+  have hx : F.cutChainCoordinates A C j l r ⟨A + 1 + i, by omega⟩ = xR i := by
+    simp [cutChainCoordinates, sectorCoordinateMiddleEquiv, HayashiMarkov.sigmaAssoc,
       tripartiteSplitEquiv, MPOTensor.blockSplitEquiv,
       show (⟨A + 1 + i, by omega⟩ : Fin (A + 1 + C)) =
         Fin.natAdd (A + 1) i by ext; simp,
@@ -562,48 +546,17 @@ theorem retainedCutEquiv_symm_middle_fiber_heq
     let g := (F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩
     ((F.retainedOpenEdgeEquiv g.1).symm g.2 ⟨A, by omega⟩) ≍
       (l.2, r.1) := by
-  let xG : Fin (A + C + 1) → Fin (Fintype.card (SectorSiteIndex F)) :=
-    ((finCongr (by omega)).arrowCongr (Equiv.refl _))
-      ((tripartiteSplitEquiv (Fintype.card (SectorSiteIndex F)) A 1 C).symm
-        (((Equiv.refl _).prodCongr
-          (F.sectorCoordinateMiddleEquiv.symm.prodCongr (Equiv.refl _)))
-            (HayashiMarkov.sigmaAssoc F.leftDim F.rightDim ⟨j, (l, r)⟩)))
-  let sG := F.sectorCoordinateChainEquiv (A + C + 1) xG
-  let eG : F.SectorChainIndex (A + C + 1) ≃
-      (Σ k : Fin (A + C + 1) → Fin F.sectorCount,
-        F.RetainedOpenEdgeIndex (n := A + C) k) :=
-    Equiv.sigmaCongrRight fun k ↦ F.retainedOpenEdgeEquiv k
-  have hG0 := eG.symm_apply_apply sG
-  have hG1heq :
-      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 ≍ sG.2 :=
-    (Sigma.mk.inj_iff.mp hG0).2
-  have hG1 :
-      (F.retainedOpenEdgeEquiv (eG sG).1).symm (eG sG).2 = sG.2 := by
-    simpa [eG] using eq_of_heq hG1heq
-  have hG := congrFun hG1 ⟨A, by omega⟩
-  have hG' :
-      ((F.retainedOpenEdgeEquiv
-        ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).1).symm
-          ((F.retainedCutEquiv A C).symm ⟨j, (l, r)⟩).2
-            ⟨A, by omega⟩) ≍
-        (F.sectorCoordinateChainEquiv (A + C + 1) xG).2
-          ⟨A, by omega⟩ := by
-    apply heq_of_eq
-    (convert hG using 1; simp [retainedCutEquiv, xG, sG, eG]); rfl
-  dsimp only
-  refine hG'.trans ?_
-  refine (F.sectorCoordinateChainEquiv_apply_snd_heq (A + C + 1) xG
-    ⟨A, by omega⟩).trans ?_
-  have hx : xG ⟨A, by omega⟩ =
+  refine (F.retainedCutEquiv_symm_fiber_heq A C j l r ⟨A, by omega⟩).trans ?_
+  have hx : F.cutChainCoordinates A C j l r ⟨A, by omega⟩ =
       F.sectorFinEquiv.symm ⟨j, (l.2, r.1)⟩ := by
-    simp [xG, sectorCoordinateMiddleEquiv, HayashiMarkov.sigmaAssoc,
+    simp [cutChainCoordinates, sectorCoordinateMiddleEquiv, HayashiMarkov.sigmaAssoc,
       tripartiteSplitEquiv, MPOTensor.blockSplitEquiv,
       show (⟨A, by omega⟩ : Fin (A + 1 + C)) =
         Fin.castAdd C (Fin.last A) by ext; simp,
       finSumFinEquiv_symm_apply_castAdd,
       Equiv.sumArrowEquivProdArrow_symm_apply_inl]
   have he := congrArg F.sectorFinEquiv hx
-  have he' : F.sectorFinEquiv (xG ⟨A, by omega⟩) =
+  have he' : F.sectorFinEquiv (F.cutChainCoordinates A C j l r ⟨A, by omega⟩) =
       ⟨j, (l.2, r.1)⟩ := by
     simpa using he
   exact (Sigma.mk.inj_iff.mp he').2
