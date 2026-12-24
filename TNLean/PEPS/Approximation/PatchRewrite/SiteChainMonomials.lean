@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Frames.RankOneBlocks
 public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainTruncation
+import TNLean.Network.DependentBond.GroupTruncation
 
 /-!
 # Product terms of a chain of site operators as products of rank-one blocks

@@ -8,7 +8,11 @@ module
 public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonGramBoundary
 public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
 public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # An all-length positive base model for the bond-two singleton

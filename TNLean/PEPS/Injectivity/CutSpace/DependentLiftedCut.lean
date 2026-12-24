@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.Network.DependentBond.DependentBondCut
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Lifted regional contractions with dependent alphabets

@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import QICLean.Analysis.Projection.MatrixStarProjection
 public import QICLean.Channel.Schmidt.Trimming
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Viable sets on a chain

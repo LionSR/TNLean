@@ -7,7 +7,8 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Kraus.Injectivity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Spanning by physical-sector virtual matrices

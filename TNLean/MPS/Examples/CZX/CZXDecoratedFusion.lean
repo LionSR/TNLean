@@ -6,7 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.CZX.CZXDecoratedTensor
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The decorated CZX matrix product unitary: fusion tensors and the anomaly `ω = -1`

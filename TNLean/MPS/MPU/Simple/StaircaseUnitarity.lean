@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.Isometry.UnitaryKronecker
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Unitarity of the staircase gates

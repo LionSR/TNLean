@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
 
 /-!
 # Word-span cancellation reductions for the periodic-boundary comparison

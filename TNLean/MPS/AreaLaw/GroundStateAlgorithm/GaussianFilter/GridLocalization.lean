@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
-public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-public import QICLean.ManyBody.Dynamics.GraphLocalization
+public import QICLean.ManyBody.Dynamics.HeisenbergEvolution
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # Localization of the omitted boundary terms

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionFormula
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 
 /-!
 # Coordinates for cyclic-active one-site cuts

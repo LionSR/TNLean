@@ -6,7 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAverage
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAverage
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # The weak-Hopf average of the canonical parent term

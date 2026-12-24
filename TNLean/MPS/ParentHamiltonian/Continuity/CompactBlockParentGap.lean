@@ -5,22 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-public import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Compact uniform gaps for several simultaneously injective blocks

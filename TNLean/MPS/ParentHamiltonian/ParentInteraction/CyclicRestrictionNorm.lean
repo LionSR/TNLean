@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 public import TNLean.MPS.Tensor.CyclicWindowIndex
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The norm partition for actual cyclic restrictions

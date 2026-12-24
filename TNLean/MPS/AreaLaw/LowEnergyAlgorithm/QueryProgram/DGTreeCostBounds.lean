@@ -5,7 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeNodeCostBounds
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeProgram
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeNodeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.DGTreeParameterEnvelopes
 
 /-!
 # Polynomial `n^{Õ(γ⁻²)}` declared-cost bounds for `dgAlgorithmProgram`

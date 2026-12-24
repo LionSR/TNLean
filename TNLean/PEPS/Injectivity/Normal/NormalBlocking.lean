@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Prod
-
 public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
-public import QICLean.ManyBody.Sites.Lattice.Square
 public import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 
 /-!

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
-public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Product ranges from one-coordinate support

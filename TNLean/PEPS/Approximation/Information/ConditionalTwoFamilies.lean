@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
-public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.Template.TwoFamilies
+import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
 
 /-!
 # Labelled conditional two-family entropy estimates

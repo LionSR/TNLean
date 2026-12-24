@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Exact physical and virtual common regional conditions

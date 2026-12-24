@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3SU24NIMRep
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
+import Mathlib.Algebra.Order.Star.Basic
 
 /-!
 # Classification of the dual nonnegative integer representations of `su(2)₄`

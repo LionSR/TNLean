@@ -5,12 +5,20 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
-public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesMartingale
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
 
 /-!
 # General Multi-Species PVBS Open-Chain Uniform Spectral Gap and Phase-Diagram Dichotomy

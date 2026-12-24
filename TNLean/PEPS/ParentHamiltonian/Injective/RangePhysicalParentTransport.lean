@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexImageGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
 
 /-!
 # Parent ground spaces under physical maps injective on the site images

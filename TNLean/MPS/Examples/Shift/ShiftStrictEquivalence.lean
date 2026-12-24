@@ -5,21 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.Examples.Shift.Shift
-public import Mathlib.Algebra.Star.StarProjection
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
-public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
-public import TNLean.MPS.Operator.Simple.SectorEtaPositivity
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
-public import QICLean.Algebra.Kronecker.PiKronecker
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+import TNLean.MPS.Examples.Shift.ShiftPublicIndex
+import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The two shift products are strictly equivalent

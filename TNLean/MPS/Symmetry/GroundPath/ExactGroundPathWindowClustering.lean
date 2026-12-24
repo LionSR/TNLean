@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
-public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
-public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
+import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
 
 /-!
 # Physical clustering for the actual two-window MPS correlator

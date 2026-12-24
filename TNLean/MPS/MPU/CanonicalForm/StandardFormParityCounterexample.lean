@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceUV
-public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 
 /-!
 # A parity obstruction for two-site standard forms

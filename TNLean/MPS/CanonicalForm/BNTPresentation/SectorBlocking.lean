@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import QICLean.Kraus.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Physical blocking of sector decompositions

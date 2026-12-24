@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Literal CPSV canonical form under physical relabeling

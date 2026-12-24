@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
-public import TNLean.PEPS.Tensor.Region.RegionBlock
 
 /-!
 # The comparison region of the open-lattice normal PEPS Fundamental Theorem

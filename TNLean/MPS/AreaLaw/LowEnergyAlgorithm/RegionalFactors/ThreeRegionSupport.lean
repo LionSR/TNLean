@@ -5,15 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Algebra.BigOperators.Fin
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.Basic
+import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 
 /-!
 # Support of three-region operator factors

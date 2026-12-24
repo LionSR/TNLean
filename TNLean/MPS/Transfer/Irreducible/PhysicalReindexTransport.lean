@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import QICLean.Kraus.BlockingTransfer
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Physical reindexing along alphabet equivalences

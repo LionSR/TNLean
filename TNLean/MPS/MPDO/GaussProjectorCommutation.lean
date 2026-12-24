@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.KleinCocycleCircle
-public import QICLean.Analysis.Cohomology.CircleCohomology
 public import TNLean.MPS.MPDO.GaussProjectorPlacement
+public import Mathlib.Analysis.Complex.Circle
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import QICLean.Algebra.Cohomology.KleinCocycleCircle
+import QICLean.Analysis.Cohomology.CircleCohomology
 
 /-!
 # Commutation of placed Gauss projectors and anomaly trivialization

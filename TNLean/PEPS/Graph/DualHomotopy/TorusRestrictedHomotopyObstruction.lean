@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-public import Mathlib.GroupTheory.Perm.Basic
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 
 /-!
 # Nonabelian obstructions and uniform displacement criterion for restricted dual homotopy

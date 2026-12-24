@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
-public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 
 /-!
 # Actual closure-region rank from geometric simple connectedness

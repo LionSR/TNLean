@@ -6,10 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.RoundedPeriodicCoarsening
-public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicChainApproximation
-public import QICLean.Algebra.Hermitian.HermitianPartSum
 public import QICLean.ManyBody.Hamiltonian.GaussianFilter
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+import TNLean.MPS.AreaLaw.LocalSolution.PeriodicChainApproximation
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The quadratic logarithmic hierarchy on an arbitrary periodic chain

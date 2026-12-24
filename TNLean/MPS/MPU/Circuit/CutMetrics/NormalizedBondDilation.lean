@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.BalancedIntervalMerging
 public import QICLean.Circuit.Gate.PartialIsometryDilation
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Algebra.Matrix.RankOneSandwich
 
 /-!
 # An explicit unitary dilation of the normalized bond contraction

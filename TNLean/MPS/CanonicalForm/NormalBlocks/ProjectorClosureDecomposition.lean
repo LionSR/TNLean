@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 
 /-!
 # Direct-sum decomposition under invariant-projector closure

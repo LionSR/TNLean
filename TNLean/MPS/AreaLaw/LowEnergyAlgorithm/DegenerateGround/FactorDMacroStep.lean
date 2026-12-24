@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-public import QICLean.Probability.Measure.FiniteProductSectionProbability
-public import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
-public import QICLean.Analysis.Parameter.ViableRefinementParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import QICLean.Probability.Measure.FiniteProductSectionProbability
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # Iterated factor-`D` sample-improve-trim macro-rounds for degenerate ground spaces

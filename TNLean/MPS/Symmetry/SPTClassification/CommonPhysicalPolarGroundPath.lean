@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.Tensor.IsometricBondCompression
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
-public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+public import TNLean.MPS.Tensor.IsometricBondCompression
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
 # Exact ground-state tensors along the common physical polar paths

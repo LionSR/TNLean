@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
 public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 
 /-!
 # Detecting a flux class on four original torus spins

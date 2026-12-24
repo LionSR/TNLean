@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
+public import QICLean.Circuit.Model.CleanWorkspace
+import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutEndpointMetrics
 
 /-!
 # Exact physical columns at the root interval

@@ -7,8 +7,8 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialSectorAssignment
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanRays
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import Mathlib.Topology.NhdsWithin
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
 
 /-!
 # Actual active radial interfaces near an initial mark

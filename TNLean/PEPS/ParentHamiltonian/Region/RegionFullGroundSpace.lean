@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentComparison
-public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # The full-region PEPS ground space

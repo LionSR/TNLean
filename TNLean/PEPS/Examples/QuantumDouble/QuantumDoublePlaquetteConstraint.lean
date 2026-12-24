@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The four-block plaquette term in the clockwise quantum double

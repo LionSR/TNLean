@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
 
 /-!
 # Independent torus closures for regular G-injective tensors

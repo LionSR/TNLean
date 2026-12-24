@@ -5,12 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.LinearAlgebra.Matrix.DotProduct
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.NormNum
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 
 /-!

@@ -7,13 +7,8 @@ module
 
 public import QICLean.Algebra.SpinCover.Basic
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import Mathlib.Data.Matrix.Block
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # A controlled Pauli unitary whose coefficient space contains no unitary
@@ -96,10 +91,12 @@ theorem not_forall_normSq_controlLinearCombination (v : Fin 3 → ℂ) :
     have := h 2
     simp [coordinateInt] at this
     linarith only [this]
-  have h₃ := h 3
-  have h₄ := h 4
-  have h₅ := h 5
-  norm_num [coordinateInt, h₀, h₁, h₂] at h₃ h₄ h₅
+  have row (j : Fin 8) (a b c : ℤ) (ha : coordinateInt j 0 = a) (hb : coordinateInt j 1 = b)
+      (hc : coordinateInt j 2 = c) := by simpa only [ha, hb, hc, h₀, h₁, h₂, mul_one] using h j
+  have h₃ := row 3 9 12 0 rfl rfl rfl
+  have h₄ := row 4 5 (-10) (-10) rfl rfl rfl
+  have h₅ := row 5 (-10) 5 (-10) rfl rfl rfl
+  norm_num at h₃ h₄ h₅
   have h₀₁ : (v 0).re * (v 1).re + (v 0).im * (v 1).im = 0 := by
     linarith only [h₃]
   have h₀₂ : (v 0).re * (v 2).re + (v 0).im * (v 2).im = 0 := by
@@ -107,14 +104,25 @@ theorem not_forall_normSq_controlLinearCombination (v : Fin 3 → ℂ) :
   have h₁₂ : (v 1).re * (v 2).re + (v 1).im * (v 2).im = 0 := by
     linarith only [h₄, h₅, h₀₁]
   clear h hv h₃ h₄ h₅
-  have hz : ∀ i, v i ≠ 0 := by
-    intro i hi
-    fin_cases i <;> simp_all only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, map_zero, zero_ne_one]
+  have hz : ∀ i, v i ≠ 0 := fun i hi =>
+    match i, hi with
+    | 0, hi => by rw [hi, map_zero] at h₀; exact zero_ne_one h₀
+    | 1, hi => by rw [hi, map_zero] at h₁; exact zero_ne_one h₁
+    | 2, hi => by rw [hi, map_zero] at h₂; exact zero_ne_one h₂
+  have hin (w z : ℂ) : inner ℝ w z = w.re * z.re + w.im * z.im := by
+    rw [Complex.inner, Complex.mul_re, Complex.conj_re, Complex.conj_im]
+    ring
   have ho : Pairwise (fun i j : Fin 3 => inner ℝ (v i) (v j) = 0) := by
     intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp_all [real_inner_eq_re_inner (𝕜 := ℂ), RCLike.inner_apply, mul_comm] <;>
-      linarith only [h₀₁, h₀₂, h₁₂]
+    rw [hin]
+    match i, j, hij with
+    | 0, 0, hij | 1, 1, hij | 2, 2, hij => exact absurd rfl hij
+    | 0, 1, _ => exact h₀₁
+    | 0, 2, _ => exact h₀₂
+    | 1, 2, _ => exact h₁₂
+    | 1, 0, _ => linarith only [h₀₁]
+    | 2, 0, _ => linarith only [h₀₂]
+    | 2, 1, _ => linarith only [h₁₂]
   have hdim :=
     (linearIndependent_of_ne_zero_of_inner_eq_zero (𝕜 := ℝ) hz ho).fintype_card_le_finrank
   norm_num [Complex.finrank_real_complex] at hdim
@@ -173,8 +181,8 @@ theorem pauliCombination_conjTranspose (v : Fin 3 → ℝ) :
 
 /-- Each integer coordinate row has squared Euclidean length `15²`. -/
 theorem coordinateInt_sum_sq (j : Fin 8) : ∑ k, coordinateInt j k ^ 2 = 225 := by
-  rw [Fin.sum_univ_three]
-  fin_cases j <;> norm_num [coordinateInt]
+  revert j
+  decide
 
 /-- The one-qubit Hermitian block selected by a control label. -/
 def oneSite (j : Fin 8) : Matrix (Fin 2) (Fin 2) ℂ :=

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 public import TNLean.QCA.QuasiLocal.AlgebraicTranslation
 public import TNLean.QCA.QuasiLocal.QuasiLocal
 

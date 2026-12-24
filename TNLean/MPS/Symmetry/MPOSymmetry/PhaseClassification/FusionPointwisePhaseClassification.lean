@@ -7,6 +7,12 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionPointwisePhaseInvariance
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockFusionEndpointEmbedding
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
 
 /-!
 # General fusion-category pointwise exact-MPS phase classification and embeddings

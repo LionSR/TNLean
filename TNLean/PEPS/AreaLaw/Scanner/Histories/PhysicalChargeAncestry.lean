@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryLead
+import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Actual charge ancestry in the physical domain graph

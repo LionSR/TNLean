@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
-public import TNLean.MPS.Tensor.Reduction.Reduction
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
 
 /-!
 # Residual nonunital algebra of a matrix product unitary

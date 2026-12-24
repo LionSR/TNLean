@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
-public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 
 /-!
 # Translation covariance of the gauge-absorbed blocked weights

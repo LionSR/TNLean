@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.CZX.CZXDomainWalls
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringExchange
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringExchange
 
 /-!
 # CZX: domain-wall strings and their semionic exchange

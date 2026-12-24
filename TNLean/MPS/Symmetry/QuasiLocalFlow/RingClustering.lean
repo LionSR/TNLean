@@ -12,6 +12,10 @@ public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 public import TNLean.MPS.Symmetry.PeriodicRay.PositiveRayExpectations
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.TwoWindowClustering
+import TNLean.MPS.CanonicalForm.Correlation.WindowOperatorSupport
+import TNLean.MPS.Tensor.Words.CyclicRotation
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
 
 /-!
 # Clustering of an injective matrix product state between two balls of the ring

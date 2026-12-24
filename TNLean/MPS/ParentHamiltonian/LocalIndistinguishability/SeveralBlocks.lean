@@ -9,6 +9,10 @@ public import QICLean.Analysis.Norm.MatrixToEuclidean
 public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.Ring
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Failure of local indistinguishability for several blocks

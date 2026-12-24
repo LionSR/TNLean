@@ -6,12 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualMarginalTails
+import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 
 /-!
 # Common marginal moment input at every physical status

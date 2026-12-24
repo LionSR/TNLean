@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Network.DependentBond.DependentBondNetwork
-public import Mathlib.Logic.Equiv.Prod
 public import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Open coefficients on labelled bonds

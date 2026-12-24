@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpointPaths
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
-public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
-public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
+import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
 
 /-!
 # A common physical path between injective parent Hamiltonians

@@ -8,7 +8,6 @@ module
 public import TNLean.Network.DependentBond.WholeGroupNetwork
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 public import TNLean.Network.DependentBond.DependentNetworkColumn
-public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Cut ranks of heterogeneous identity-bond networks

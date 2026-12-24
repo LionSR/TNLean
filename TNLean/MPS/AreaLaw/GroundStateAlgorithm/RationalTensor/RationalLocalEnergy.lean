@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContraction
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.LocalOperatorExpansion
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Rational matrix elements of two-site operators

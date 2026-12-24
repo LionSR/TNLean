@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
 public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Schwarz.RussoDye
-public import QICLean.Kraus.MixedMap.SpectralRadius
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Exact overlaps of the finite uncle trial with pure ground sectors

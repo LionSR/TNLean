@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 
 /-!
 # Constructed parent interactions for faithful stationary generators

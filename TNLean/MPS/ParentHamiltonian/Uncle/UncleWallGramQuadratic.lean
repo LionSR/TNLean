@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
-public import Mathlib.LinearAlgebra.QuadraticForm.Basic
-public import Mathlib.Topology.Algebra.InfiniteSum.Module
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
 
 /-!
 # The wall slope as a real quadratic form

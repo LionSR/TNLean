@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
-public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 public import TNLean.MPS.RFP.PhaseOscillation
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Kraus.Transfer
 
 /-!
 # A counterexample to blocking up to virtual gauge implying an RFP

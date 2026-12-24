@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualWeakHopfAxioms
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRealization
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Böhm–Nill–Szlachányi C*-weak-Hopf axioms for multi-block `JointMixedFusionData`
@@ -175,8 +178,8 @@ private theorem tracePairing_unit_allOnes' {r : ℕ} {α : Type*} [Fintype α] [
     (Fus : CompleteZipperFusionFamily (Fin r) α) (unit : Fin r) (W : Fus.BoundarySpace)
     (hW : ∀ c, W c = if c = unit then Matrix.of fun _ _ ↦ (1 : ℂ) else 0) (X) :
     Fus.tracePairing W X = ((Matrix.of fun _ _ ↦ (1 : ℂ)) * X unit).trace := by
-  rw [CompleteZipperFusionFamily.tracePairing_apply, Finset.sum_eq_single unit
-    (fun c _ hc ↦ by simp [hW c, hc]) (by simp)]; simp [hW unit]
+  rw [CompleteZipperFusionFamily.tracePairing_apply, Fintype.sum_eq_single unit
+    (fun c hc ↦ by simp [hW c, hc])]; simp [hW unit]
 private theorem eq_zero_of_sum_conjTranspose_mul_eq_zero' {ι m n : Type} [Fintype ι] [Fintype m]
     {B : ι → Matrix m n ℂ} (h : ∑ w, (B w)ᴴ * B w = 0) (w : ι) : B w = 0 := by
   ext i j
@@ -262,47 +265,45 @@ theorem biorthogonal_coproduct_sectorProj
     have hSC (z) : (biorthogonalSynthesis (D := fun c ↦ χ₀ c + χ₁ c) S * Dm)
           (finSumFinEquiv x, finSumFinEquiv y) ⟨c, μ, z⟩ = (S c μ * mixedSectorProj χ₀ χ₁ b c)
           (finProdFinEquiv (finSumFinEquiv x, finSumFinEquiv y)) z := by
-      rw [Matrix.mul_apply, Fintype.sum_sigma, Finset.sum_eq_single c (fun _ _ h ↦
+      rw [Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_eq_single c (fun _ h ↦
         Finset.sum_eq_zero fun _ _ ↦ by
-          dsimp only [Dm]; rw [Matrix.blockDiagonal'_apply_ne _ _ _ h, mul_zero]) (by simp)]
+          dsimp only [Dm]; rw [Matrix.blockDiagonal'_apply_ne _ _ _ h, mul_zero])]
       simp [Dm, biorthogonalSynthesis, Matrix.blockDiagonal'_apply_eq, Matrix.one_apply,
         Fintype.sum_prod_type, Matrix.mul_apply]
     simp_rw [hSC]; rfl
-  change _ = _; rw [hCop]
+  have hact (u : Fin (χ₀ a) ⊕ Fin (χ₁ a)) (v : Fin (χ₀ b') ⊕ Fin (χ₁ b')) :
+      (mixedEndpointActedEquiv _ _ _ _).symm
+        (finProdFinEquiv (finSumFinEquiv u, finSumFinEquiv v)) = (u, v) := by
+    simp [mixedEndpointActedEquiv]
+  have hcomp {m n : ℕ} {χ : Fin r → ℕ}
+      {W : ∀ c, Fin (N a b' c) → Matrix (Fin (m * n)) (Fin (χ c)) ℂ}
+      {V : ∀ c, Fin (N a b' c) → Matrix (Fin (χ c)) (Fin (m * n)) ℂ}
+      (h : ∑ c, ∑ μ, W c μ * V c μ = 1) (x y x' y') :
+      ∑ c, ∑ μ, (W c μ * (1 : Matrix (Fin (χ c)) (Fin (χ c)) ℂ) * V c μ)
+        (finProdFinEquiv (x, y)) (finProdFinEquiv (x', y')) =
+        (1 : Matrix (Fin m) (Fin m) ℂ) x x' * (1 : Matrix (Fin n) (Fin n) ℂ) y y' := by
+    have h' := congrFun (congrFun h (finProdFinEquiv (x, y))) (finProdFinEquiv (x', y'))
+    simp only [Matrix.sum_apply] at h'
+    simp only [Matrix.mul_one, h', Matrix.one_apply, finProdFinEquiv.injective.eq_iff,
+      Prod.mk.injEq, ite_and, ite_mul, one_mul, zero_mul]
   have hfb {p q : Type} (M₁ : Matrix p p ℂ) (M₂ : Matrix p q ℂ) (M₃ : Matrix q p ℂ)
       (M₄ : Matrix q q ℂ) : (Matrix.fromBlocks M₁ M₂ M₃ M₄).submatrix Sum.inl Sum.inl = M₁ ∧
       (Matrix.fromBlocks M₁ M₂ M₃ M₄).submatrix Sum.inl Sum.inr = M₂ ∧
       (Matrix.fromBlocks M₁ M₂ M₃ M₄).submatrix Sum.inr Sum.inl = M₃ ∧
       (Matrix.fromBlocks M₁ M₂ M₃ M₄).submatrix Sum.inr Sum.inr = M₄ := ⟨rfl, rfl, rfl, rfl⟩
-  have hact (u : Fin (χ₀ a) ⊕ Fin (χ₁ a)) (v : Fin (χ₀ b') ⊕ Fin (χ₁ b')) :
-      (mixedEndpointActedEquiv _ _ _ _).symm
-        (finProdFinEquiv (finSumFinEquiv u, finSumFinEquiv v)) = (u, v) := by
-    simp [mixedEndpointActedEquiv]
-  have hterm (c μ) : (S c μ * mixedSectorProj χ₀ χ₁ b c * A c μ)
-      (finProdFinEquiv (finSumFinEquiv x, finSumFinEquiv y))
-      (finProdFinEquiv (finSumFinEquiv x', finSumFinEquiv y')) =
-      (mixedEndpointFusionSynthesis (WF₀ a b' c μ) (WF₁ a b' c μ) *
-        (if b then Matrix.fromBlocks (0 : Matrix (Fin (χ₀ c)) (Fin (χ₀ c)) ℂ) 0 0
-            (1 : Matrix (Fin (χ₁ c)) (Fin (χ₁ c)) ℂ)
-          else Matrix.fromBlocks (1 : Matrix (Fin (χ₀ c)) (Fin (χ₀ c)) ℂ) 0 0
-            (0 : Matrix (Fin (χ₁ c)) (Fin (χ₁ c)) ℂ)) *
-        mixedEndpointFusionAnalysis (VF₀ a b' c μ) (VF₁ a b' c μ)) (x, y) (x', y') := by
-    dsimp only [S, A]; rw [mixedSectorProj, mixedEndpointMPOFusion_sandwich]
-    simp only [Matrix.submatrix_apply, hact]
-  simp_rw [hterm]
+  change _ = _; rw [hCop]
+  simp_rw [S, A, mixedSectorProj, mixedEndpointMPOFusion_sandwich, Matrix.submatrix_apply, hact,
+    mixedEndpointFusion_sandwich_apply]
+  rw [Matrix.kroneckerMap_apply, Matrix.submatrix_apply, Matrix.submatrix_apply]
+  simp only [Equiv.symm_apply_apply]
   cases b <;> rcases x with x | x <;> rcases y with y | y <;> rcases x' with x' | x' <;>
     rcases y' with y' | y' <;>
-    simp only [Bool.false_eq_true, ↓reduceIte, mixedEndpointFusion_sandwich_apply, hfb,
-      Matrix.mul_one, Matrix.mul_zero, Matrix.zero_mul, Matrix.zero_apply, Finset.sum_const_zero,
-      Matrix.kroneckerMap_apply, mixedSectorProj_apply, Equiv.symm_apply_apply,
-      finSumFinEquiv.injective.eq_iff, Sum.isRight_inl, Sum.isRight_inr, Bool.true_eq_false,
-      false_and, true_and, mul_zero, zero_mul, Sum.inl.injEq, Sum.inr.injEq, reduceCtorEq]
-  · by_cases hx : x = x' <;> by_cases hy : y = y' <;>
-      simpa [hx, hy, Matrix.sum_apply, Matrix.one_apply, finProdFinEquiv.injective.eq_iff] using
-        congrFun (congrFun (hComp₀ a b') (finProdFinEquiv (x, y))) (finProdFinEquiv (x', y'))
-  · by_cases hx : x = x' <;> by_cases hy : y = y' <;>
-      simpa [hx, hy, Matrix.sum_apply, Matrix.one_apply, finProdFinEquiv.injective.eq_iff] using
-        congrFun (congrFun (hComp₁ a b') (finProdFinEquiv (x, y))) (finProdFinEquiv (x', y'))
+    simp only [Bool.false_eq_true, ↓reduceIte, hfb, Matrix.fromBlocks_apply₁₁,
+      Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂,
+      Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul, mul_zero,
+      Finset.sum_const_zero]
+  · exact hcomp (hComp₀ a b') x y x' y'
+  · exact hcomp (hComp₁ a b') x y x' y'
 /-- Isometric endpoint fusion maps assemble into `analysis = synthesisᴴ`. -/
 theorem isometricFusion_of_biorthogonal
     (hIsoF₀ : ∀ a b c μ, VF₀ a b c μ = (WF₀ a b c μ)ᴴ)
@@ -428,8 +429,8 @@ private theorem jcore_weakUnit_comul (C : JointWordCore Fus ε hε_l hε_r σ) :
       CompleteZipperFusionFamily.letter]
     by_cases huv : u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u
     · obtain ⟨rfl, hu⟩ := huv
-      refine ⟨?_, ?_⟩ <;> rw [Finset.sum_eq_single u (fun _ _ hw ↦ by
-        simp [C.hUnitLetter, hw.symm]) (by simp), C.hUnitLetter u u, ite_eq_left ⟨rfl, hu⟩]
+      refine ⟨?_, ?_⟩ <;> rw [Fintype.sum_eq_single u (fun _ hw ↦ by
+        simp [C.hUnitLetter, hw.symm]), C.hUnitLetter u u, ite_eq_left ⟨rfl, hu⟩]
       · exact trace_allOnes_mul_single_mul' _ _ _ _
       · rw [mul_comm]; exact trace_allOnes_mul_single_mul' _ _ _ _
     · rw [C.hUnitLetter u v, ite_eq_right huv, Matrix.mul_zero, Matrix.zero_mul, Matrix.mul_zero,
@@ -503,10 +504,10 @@ private theorem jcore_antipode_unconditional (C : JointWordCore Fus ε hε_l hε
         ((Matrix.of fun _ _ ↦ (1 : ℂ)) * Fus.tensor C.unit (u, v)).trace) := by
     by_cases huv : u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u
     · obtain ⟨rfl, hu⟩ := huv; refine ⟨?_, ?_⟩
-      · rw [Finset.sum_eq_single u (fun _ _ h ↦ by simp [C.hUnitLetter, h.symm]) (by simp),
+      · rw [Fintype.sum_eq_single u (fun _ h ↦ by simp [C.hUnitLetter, h.symm]),
           C.hUnitLetter u u, ite_eq_left ⟨rfl, hu⟩]
         simp [Matrix.conjTranspose_single, Matrix.single_mul_single_same, Matrix.trace_mul_single]
-      · rw [Finset.sum_eq_single u (fun _ _ h ↦ by simp [C.hUnitLetter, h]) (by simp),
+      · rw [Fintype.sum_eq_single u (fun _ h ↦ by simp [C.hUnitLetter, h]),
           C.hUnitLetter u u, ite_eq_left ⟨rfl, hu⟩]
         simp [Matrix.conjTranspose_single, Matrix.single_mul_single_same, Matrix.trace_mul_single]
     · have h0 {p q} (h : ¬ (p = q ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ p)) :
@@ -582,11 +583,13 @@ private theorem jcore_antipode_unitaryGauge (C : JointWordCore Fus ε hε_l hε_
       (eB X (dual c)).map (starRingEnd ℂ) * ((U c)ᴴ).map (starRingEnd ℂ) := by
     induction X using jword_span_ind with
     | h0 => simp
-    | hadd _ _ ih₁ ih₂ => simp [ih₁, ih₂, Matrix.map_add, Matrix.mul_add, Matrix.add_mul]
-    | hsmul _ _ ih =>
-      ext _ _; simp only [map_smulₛₗ, RingHom.id_apply, Pi.smul_apply, ih, Matrix.smul_apply,
-        Matrix.mul_apply, Matrix.map_apply, smul_eq_mul, map_mul, Finset.mul_sum, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    | hadd X Y ih₁ ih₂ =>
+      rw [map_add, map_add, map_add, Pi.add_apply, Pi.add_apply, ih₁, ih₂,
+        Matrix.map_add _ (map_add _), Matrix.mul_add, Matrix.add_mul]
+    | hsmul z X ih =>
+      rw [map_smulₛₗ, map_smul, map_smul, Pi.smul_apply, Pi.smul_apply, ih,
+        Matrix.map_smulₛₗ _ (starRingEnd ℂ) z fun _ ↦ map_mul _ _ _, Matrix.mul_smul,
+        Matrix.smul_mul]
     | hlet u v =>
       simp only [eB, C.hσ_word, toBoundarySpaceAlgEquiv_letter, CompleteZipperFusionFamily.letter]
       exact (hWordU c u v).symm
@@ -634,6 +637,22 @@ private theorem jcore_antipode_mul_of_coproductStar (C : JointWordCore Fus ε h�
   rw [CompleteZipperFusionFamily.coproduct_letter, Matrix.conjTranspose_sum, map_sum]
   simp only [Finset.sum_apply, tensorPairEquiv_tmul]
   exact Finset.sum_congr rfl fun _ _ ↦ by ext ⟨_, _⟩ ⟨_, _⟩; simp [Matrix.kroneckerMap_apply]
+/-- The target counit when `Δ(1)` is a sum of two diagonal pure tensors. -/
+private theorem targetCounitMap_of_comul_one {A : Type*} [Ring A] [Algebra ℂ A] [PreBialgebra ℂ A]
+    {e : Bool → A} (h : Coalgebra.comul (R := ℂ) (1 : A) =
+      e false ⊗ₜ[ℂ] e false + e true ⊗ₜ[ℂ] e true) {x : A} {P : Prop} [Decidable P] {b : Bool}
+    (hx : ∀ b', Coalgebra.counit (R := ℂ) (e b' * x) = if P ∧ b = b' then 1 else 0) :
+    targetCounitMap A x = if P then e b else 0 := by
+  by_cases hP : P <;> cases b <;>
+    simp [targetCounitMap, h, add_mul, Algebra.TensorProduct.tmul_mul_tmul, hx, hP]
+/-- The source counit when `Δ(1)` is a sum of two diagonal pure tensors. -/
+private theorem sourceCounitMap_of_comul_one {A : Type*} [Ring A] [Algebra ℂ A] [PreBialgebra ℂ A]
+    {e : Bool → A} (h : Coalgebra.comul (R := ℂ) (1 : A) =
+      e false ⊗ₜ[ℂ] e false + e true ⊗ₜ[ℂ] e true) {x : A} {P : Prop} [Decidable P] {b : Bool}
+    (hx : ∀ b', Coalgebra.counit (R := ℂ) (x * e b') = if P ∧ b = b' then 1 else 0) :
+    sourceCounitMap A x = if P then e b else 0 := by
+  by_cases hP : P <;> cases b <;>
+    simp [sourceCounitMap, h, mul_add, Algebra.TensorProduct.tmul_mul_tmul, hx, hP]
 private theorem jcore_first_second_antipode_iff (C : JointWordCore Fus ε hε_l hε_r σ)
     (hCop : ∀ b a b', Fus.coproduct (C.P b) a b' = C.P b a ⊗ₖ C.P b b') :
     let T := dualMapOfEnd σ (Fus.wordBoundaryAntipodeLike σ)
@@ -668,28 +687,8 @@ private theorem jcore_first_second_antipode_iff (C : JointWordCore Fus ε hε_l 
         · obtain ⟨rfl, hu⟩ := huv; rw [ite_eq_left ⟨rfl, hu⟩, trace_allOnes_single_mul_single']
           simp [hu, C.hSideInj.eq_iff, eq_comm]
         · simp [huv])
-    refine ⟨?_, ?_⟩
-    · change TensorProduct.lid ℂ _ ((Coalgebra.counit (R := ℂ)).rTensor _
-        (Coalgebra.comul (1 : Fus.WordBoundaryPreBialgebra ε hε_l hε_r) * (letter u v ⊗ₜ[ℂ] 1)))
-          = _
-      simp only [h1, add_mul, Algebra.TensorProduct.tmul_mul_tmul, mul_one, map_add,
-        LinearMap.rTensor_tmul, TensorProduct.lid_tmul, show ∀ b,
-          Coalgebra.counit (R := ℂ) (toBoundarySpaceAlgEquiv.symm (C.P b) * letter u v) = _ from
-          fun b ↦ (hεP b).1]
-      by_cases huv : u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u
-      · cases jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨0, C.hL⟩)) <;> simp [huv, eB]
-      · simp [huv]
-    · change TensorProduct.rid ℂ _ ((Coalgebra.counit (R := ℂ)).lTensor _
-        ((1 ⊗ₜ[ℂ] letter u v) * Coalgebra.comul (1 : Fus.WordBoundaryPreBialgebra ε hε_l hε_r)))
-          = _
-      simp only [h1, mul_add, Algebra.TensorProduct.tmul_mul_tmul, one_mul, map_add,
-        LinearMap.lTensor_tmul, TensorProduct.rid_tmul, show ∀ b,
-          Coalgebra.counit (R := ℂ) (letter u v * toBoundarySpaceAlgEquiv.symm (C.P b)) = _ from
-          fun b ↦ (hεP b).2]
-      by_cases huv : u = v ∧ IsJointChainCompatible d₀ d₁ D₀ D₁ u
-      · cases jointPhysRightSide
-          ((Fintype.equivFin _).symm (u ⟨L - 1, Nat.sub_lt C.hL Nat.one_pos⟩)) <;> simp [huv, eB]
-      · simp [huv]
+    exact ⟨targetCounitMap_of_comul_one (e := fun b ↦ eB.symm (C.P b)) h1 fun b ↦ (hεP b).1,
+      sourceCounitMap_of_comul_one (e := fun b ↦ eB.symm (C.P b)) h1 fun b ↦ (hεP b).2⟩
   have hiff (F G : Fus.WordBoundaryPreBialgebra ε hε_l hε_r →ₗ[ℂ]
       Fus.WordBoundaryPreBialgebra ε hε_l hε_r) :
       (∀ x, F x = G x) ↔ ∀ a u v, eB (F (letter u v)) a = eB (G (letter u v)) a :=
@@ -732,12 +731,13 @@ private theorem jcore_thirdAntipode (C : JointWordCore Fus ε hε_l hε_r σ)
           (Fus.tensor a (v, w₂))ᴴ from
       Finset.sum_congr rfl fun w₂ _ ↦ by rw [← Matrix.sum_mul, hColL a u w₂]]
     by_cases hu : IsJointChainCompatible d₀ d₁ D₀ D₁ u
-    · rw [Finset.sum_eq_single u (fun _ _ hw ↦ by simp [Ne.symm hw]) (by simp)]
+    · rw [Fintype.sum_eq_single u (fun _ hw ↦ by simp [Ne.symm hw])]
       simp only [hu, and_self, ↓reduceIte]
       set b := jointPhysRightSide
         ((Fintype.equivFin _).symm (u ⟨L - 1, Nat.sub_lt C.hL Nat.one_pos⟩))
       have hPstar : (C.P b a)ᴴ = C.P b a := C.hP_star b a
-      have hPidem : C.P b a * C.P b a = C.P b a := by simpa using congrFun (C.hP_mul b b) a
+      have hPidem : C.P b a * C.P b a = C.P b a :=
+        congrFun ((C.hP_mul b b).trans (ite_eq_left rfl)) a
       have hQ : ∑ w, (Fus.tensor a (w, u) * (1 - C.P b a))ᴴ *
           (Fus.tensor a (w, u) * (1 - C.P b a)) = 0 :=
         calc _ = (1 - C.P b a) * (∑ w, (Fus.tensor a (w, u))ᴴ * Fus.tensor a (w, u)) *

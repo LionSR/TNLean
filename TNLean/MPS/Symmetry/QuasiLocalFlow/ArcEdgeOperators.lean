@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Edge operators of a symmetric injective matrix product state

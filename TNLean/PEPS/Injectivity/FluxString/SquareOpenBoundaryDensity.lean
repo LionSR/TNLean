@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopyAvoidance
 public import TNLean.PEPS.Injectivity.FluxString.SquareExtendedOpenBonds
-public import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDetection
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
-public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
+public import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
+import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionGluing
+import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
+import QICLean.Representation.Character.TensorProduct
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
 # Open-square arbitrary-perimeter-boundary reduced density for flux strings

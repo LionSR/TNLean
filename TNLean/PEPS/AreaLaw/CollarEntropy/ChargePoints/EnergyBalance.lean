@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Defs
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundSplits
-public import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundSplits
+import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
 
 /-!
 # Leaf Hölder accounting and actual charge energy from the literal entropy defect

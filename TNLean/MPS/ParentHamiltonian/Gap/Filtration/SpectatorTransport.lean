@@ -7,9 +7,12 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-public import QICLean.Spectral.Gap.IsometricConjugationGap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Spectator transport for the open-chain C3 estimate

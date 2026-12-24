@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
-public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 
 /-!
 # Injective parent paths in a common physical representation

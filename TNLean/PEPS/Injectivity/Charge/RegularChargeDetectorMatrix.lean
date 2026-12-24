@@ -7,8 +7,6 @@ module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeSubspace
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Matrix form of the accessible charge detector

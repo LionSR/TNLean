@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Appendix B structural data

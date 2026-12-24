@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
-public import TNLean.MPS.Tensor.CyclicWindowIndex
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Three-site local support and cyclic transport

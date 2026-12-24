@@ -7,6 +7,7 @@ module
 
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.UnitaryCircuitGates
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # States of nontrivial class cannot be prepared by symmetric circuits from product states

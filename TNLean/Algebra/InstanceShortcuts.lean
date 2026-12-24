@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.StarAlgHom
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!

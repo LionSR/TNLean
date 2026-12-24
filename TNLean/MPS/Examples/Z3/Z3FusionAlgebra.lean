@@ -6,8 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusion
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusion
 
 /-!
 # Matrix product operator symmetries: the anomalous `ℤ/3` instance

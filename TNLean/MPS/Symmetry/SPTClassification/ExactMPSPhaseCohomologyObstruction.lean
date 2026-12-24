@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
+import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 
 /-!
 # Cohomology obstruction to an independent exact MPS gapped phase
@@ -43,7 +46,6 @@ such paths; see
 @[expose] public section
 
 open scoped Matrix BigOperators ScalarCohomology
-open TNLean.Algebra
 
 namespace MPSTensor
 

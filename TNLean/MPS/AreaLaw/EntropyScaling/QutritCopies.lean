@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
-public import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
+public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
+public import TNLean.MPS.AreaLaw.EntropyScaling.QutritFamily
+import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy
+import TNLean.MPS.AreaLaw.EntropyScaling.QutritEntropy
 
 /-!
 # Repeated qutrit states with bounded interval entropy

@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Sites.PairSwap
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.EdgeFamilyTransport
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # The edge operators of a symmetric injective tensor form an edge family

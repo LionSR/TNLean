@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContractionTrace
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceCost
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceHeights
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionIntermediateBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTraceHeights
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 
 /-!
 # Operation membership in rational coefficient contraction

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.RegionConditionalInformation
-public import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
-public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Information.CellConditionalInformation
+import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
+import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
 
 /-!
 # Information before resetting a selected group of cells

@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.ManyBody.Sites.ThreeRegion.Cut
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.ThreeRegionSupport
+import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
 
 /-!
 # Fixed middle data for two selected windows

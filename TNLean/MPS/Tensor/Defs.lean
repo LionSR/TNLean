@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.List.OfFn
-public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import QICLean.Algebra.Matrix.MatrixKernelRigidity
-public import QICLean.Kraus.Word
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Basic definitions for matrix product state tensors

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-public import TNLean.QCA.QuasiLocal.IntervalTranslation
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+import TNLean.QCA.QuasiLocal.IntervalTranslation
 
 /-!
 # Translation of actual finite MPU conjugations

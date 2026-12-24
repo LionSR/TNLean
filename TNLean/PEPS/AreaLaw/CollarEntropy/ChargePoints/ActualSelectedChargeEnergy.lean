@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEntropySum
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualParameterIntegral
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEntropySum
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualParameterIntegral
 
 /-!
 # Energy at the selected actual charge point

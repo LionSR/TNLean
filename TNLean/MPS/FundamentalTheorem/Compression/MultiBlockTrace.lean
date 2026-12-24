@@ -7,7 +7,8 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.Operator.Product.ActionTensor
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.OperatorProduct
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # The word-trace converse of multi-block asymmetric compression

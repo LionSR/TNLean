@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Fixed-length rescaling of orthogonal commuting sectors

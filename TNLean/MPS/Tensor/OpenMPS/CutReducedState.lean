@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import QICLean.ManyBody.Entropy.Cut.RegionRank
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
+public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import QICLean.ManyBody.Entropy.Cut.RegionRank
+import QICLean.ManyBody.Entropy.Cut.RegionTraceNorm
 
 /-!
 # Rank of a reduced state of an open-boundary matrix product state

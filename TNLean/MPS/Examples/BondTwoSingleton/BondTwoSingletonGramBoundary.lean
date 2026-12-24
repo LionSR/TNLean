@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Tensor.Tactic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Tactic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Bond-two singleton and companion Gram boundary

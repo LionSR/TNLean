@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-public import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
+public import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
+public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
 
 /-!
 # Uniqueness of the closed-chain gauges and the translation-invariant corollaries

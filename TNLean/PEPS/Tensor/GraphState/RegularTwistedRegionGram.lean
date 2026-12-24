@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
-public import TNLean.PEPS.Graph.Holonomy.RegularRegionCounting
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryTransporter
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Graph.Holonomy.RegularRegionCounting
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Cross-Gram operators of twisted regular-bond regions

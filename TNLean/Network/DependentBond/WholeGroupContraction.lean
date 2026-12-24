@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+public import Mathlib.Analysis.Matrix.Normed
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.RectangularTraceNormTruncation
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Whole-group tensor bounds for finite tensor graphs

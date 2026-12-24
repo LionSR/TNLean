@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
 public import TNLean.MPS.MPU.Circuit.FinalCircuitRegisters
+public import QICLean.Circuit.Geometry.Graph
+import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
 
 /-!
 # Complete circuit registers at the one-site endpoint

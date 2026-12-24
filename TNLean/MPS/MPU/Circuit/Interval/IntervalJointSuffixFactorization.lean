@@ -7,9 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
 public import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
-public import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
 public import TNLean.MPS.MPU.Circuit.Merging.BalancedIntervalDilation
-public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
 
 /-!

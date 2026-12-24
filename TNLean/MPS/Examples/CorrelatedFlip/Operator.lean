@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Operator.Periodic.LPDO
-public import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
+public import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Corrected operator for CPSV16 Example 4.10

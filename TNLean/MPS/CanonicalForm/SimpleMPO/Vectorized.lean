@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
-public import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Strong and weak on-site symmetry of the vectorized density operator

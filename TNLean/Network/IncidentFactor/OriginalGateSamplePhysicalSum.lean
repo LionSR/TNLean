@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Network.DistributedContraction.SourceSampleAssignmentIndices
-public import TNLean.Network.DistributedContraction.IncidentGateLabels
-public import QICLean.Circuit.Party.Compression.SourceSampling.ExteriorFactor
-public import QICLean.Circuit.Party.Compression.SourceSampling.PhysicalSum
 public import TNLean.Network.IncidentFactor.IncidentSourceWordComparison
 public import TNLean.Network.IncidentFactor.IncidentSampledEndpointWord
+public import QICLean.Circuit.Party.Compression.PartialExpansion.ExteriorScalar
+public import TNLean.Network.DistributedContraction.SourceSampleIndices
+import TNLean.Network.DistributedContraction.SourceSampleAssignmentIndices
+import QICLean.Circuit.Party.Compression.SourceSampling.ExteriorFactor
 
 /-! # The actual physical sum in original distributed indices
 

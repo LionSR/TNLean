@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
-public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
-public import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
-public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
+import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
+import TNLean.MPS.FundamentalTheorem.Sectors.WeightEquiv
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The fundamental theorem for tensors in irreducible form, equal case

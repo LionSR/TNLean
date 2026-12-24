@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
-public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
+public import TNLean.MPS.Examples.CorrelatedFlip.Operator
+import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
 # Finite-ring entropy obstruction for corrected CPSV16 Example 4.10

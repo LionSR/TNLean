@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeBoundaryTransport
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import QICLean.Spectral.Gap.PositiveComparisonGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Canonical deformations of the actual active-edge constraints

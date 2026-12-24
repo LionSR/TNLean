@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 public import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
-public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.Operator.PairAlphabet
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Unequal repeated-copy weights obstruct the printed fixed-point implication

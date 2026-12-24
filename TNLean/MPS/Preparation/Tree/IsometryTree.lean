@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor
 
 /-!
 # Binary trees of isometries with unequal physical leaves
@@ -25,7 +25,7 @@ to the coarse depth; a top disentangler contributes one further layer.
 
 @[expose] public section
 
-open Matrix MPSTensor
+open Matrix
 open scoped BigOperators Kronecker
 
 namespace MPSPreparation

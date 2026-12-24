@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.BalancedGramContraction
 public import TNLean.MPS.Tensor.CutGram.AffineGramTransfer
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # The success amplitude of a balanced interval merger

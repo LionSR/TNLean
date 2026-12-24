@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import TNLean.MPS.Tensor.VaryingBond.CutRank
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Exact open-boundary representation with minimal bonds

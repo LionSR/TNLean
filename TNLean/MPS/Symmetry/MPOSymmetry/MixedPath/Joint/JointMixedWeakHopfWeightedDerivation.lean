@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedAxioms
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedSliceAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+import QICLean.Kraus.NormalCommutant
 
 /-!
 # Derivation of weighted Frobenius reciprocity from raw fusion and action data
@@ -292,14 +293,14 @@ theorem exists_unitFusionCap_eq_smul_conjTranspose
       calc M * (O a (j, l))ᴴ
           = ∑ k : Fin d, (if l = k then (1 : Matrix (Fin (χ a)) (Fin (χ a)) ℂ) else 0) * M *
               (O a (j, k))ᴴ := by
-              rw [Finset.sum_eq_single l (fun _ _ hlk ↦ by simp [Ne.symm hlk]) (by simp)]; simp
+              rw [Fintype.sum_eq_single l (fun _ hlk ↦ by simp [Ne.symm hlk])]; simp
         _ = ∑ k : Fin d, (∑ i : Fin d, (O a (i, l))ᴴ * O a (i, k)) * M * (O a (j, k))ᴴ := by
               simp_rw [hO_col a]
         _ = ∑ i : Fin d, (O a (i, l))ᴴ * (∑ k : Fin d, O a (i, k) * M * (O a (j, k))ᴴ) := by
               simp_rw [Matrix.sum_mul, Matrix.mul_sum, Matrix.mul_assoc]; exact Finset.sum_comm
         _ = (O a (j, l))ᴴ * M := by
               simp_rw [hMeq]
-              rw [Finset.sum_eq_single j (fun _ _ hij ↦ by simp [hij]) (by simp)]; simp
+              rw [Fintype.sum_eq_single j (fun _ hij ↦ by simp [hij])]; simp
     simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] using
       (congrArg Matrix.conjTranspose h1).symm
   obtain ⟨μ, hμ⟩ := (hNorm a).eq_smul_one_of_commute hComm
@@ -539,7 +540,6 @@ def ofBlockScalarGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ 
     have h1 := hratio_step a y₀ x₀ hM
     have h2 := hratio_step (B.dual a) x₀ y₀ hM'
     rw [hχ₀_dual a, hχ₁_dual a] at h2
-    have hprod := congrArg₂ (· * ·) h1 h2
     have hD₀x : (D₀ x₀ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (B.hD₀ x₀).ne'
     have hD₀y : (D₀ y₀ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (B.hD₀ y₀).ne'
     have hD₁x : (D₁ x₀ : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (B.hD₁ x₀).ne'
@@ -547,10 +547,15 @@ def ofBlockScalarGram (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) {γ₀ 
     have hsq : ((B.χ₀ a : ℝ) / (B.χ₁ a : ℝ)) ^ 2 = 1 := by
       have hmul1 : (D₁ y₀ : ℝ) / D₁ x₀ * (D₁ x₀ / D₁ y₀) = 1 := by field_simp
       have hmul0 : (D₀ y₀ : ℝ) / D₀ x₀ * (D₀ x₀ / D₀ y₀) = 1 := by field_simp
-      nlinarith
+      calc ((B.χ₀ a : ℝ) / (B.χ₁ a : ℝ)) ^ 2
+          = (B.χ₀ a : ℝ) / B.χ₁ a * ((D₁ y₀ : ℝ) / D₁ x₀) *
+              ((B.χ₀ a : ℝ) / B.χ₁ a * ((D₁ x₀ : ℝ) / D₁ y₀)) := by
+            rw [mul_mul_mul_comm, hmul1, mul_one, pow_two]
+        _ = 1 := by rw [h1, h2, hmul0]
     have hpos : 0 < (B.χ₀ a : ℝ) / (B.χ₁ a : ℝ) :=
       div_pos (Nat.cast_pos.mpr (B.hDim₀ a)) (Nat.cast_pos.mpr (hDim₁ a))
-    have hdiv1 : (B.χ₀ a : ℝ) / (B.χ₁ a : ℝ) = 1 := by nlinarith
+    have hdiv1 : (B.χ₀ a : ℝ) / (B.χ₁ a : ℝ) = 1 :=
+      (pow_eq_one_iff_of_nonneg hpos.le two_ne_zero).mp hsq
     exact Nat.cast_injective (R := ℝ)
       ((div_eq_one_iff_eq (Nat.cast_ne_zero.mpr (hDim₁ a).ne')).mp hdiv1)
   have hD_ratio (a : Fin r) (y x : Fin s) (hM : 0 < B.M a y x) :

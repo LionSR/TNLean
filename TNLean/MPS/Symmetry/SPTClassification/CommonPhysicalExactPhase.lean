@@ -5,15 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
-public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
-public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.GappedPath.PolarVirtualCohomology
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
 
 /-!
 # Exact MPS phase paths from common physical embeddings

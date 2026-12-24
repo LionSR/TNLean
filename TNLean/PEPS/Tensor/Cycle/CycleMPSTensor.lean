@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.CycleArcRegion
 public import TNLean.PEPS.Tensor.Network.Defs
-public import TNLean.MPS.Tensor.Words.CyclicTrace
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+public import TNLean.MPS.Tensor.Defs
+import TNLean.PEPS.Graph.Region.CycleArcRegion
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # The cycle-graph tensor of a translation-invariant MPS tensor

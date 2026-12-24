@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalDetectability
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Analysis.Projection.DetectabilityLemma
-public import QICLean.ManyBody.Sites.Support
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # The actual regional frustration-free truncation

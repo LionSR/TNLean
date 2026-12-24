@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalExactPhase
 public import TNLean.MPS.Symmetry.SPTClassification.DifferentiableCommonPhysicalPath
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
 
 /-!
 # Symmetric gapped phases of matrix product states

@@ -11,6 +11,7 @@ public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 public import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.ProjectionCompression
+import QICLean.Channel.Choi.OperatorNormFrobenius
 
 /-!
 # Local indistinguishability of matrix product ground states on an open interval

@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
-public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
 
 /-!
 # Local equivalence of original torus closure superpositions

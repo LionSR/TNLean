@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Clustering between two windows from one trace

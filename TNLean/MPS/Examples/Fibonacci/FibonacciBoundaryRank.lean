@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Tensor.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.NumberTheory.Real.GoldenRatio
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.LinearCombination
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Fibonacci boundary transition calculation

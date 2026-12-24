@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryKronecker
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # The standard form of the doubled block

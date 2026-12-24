@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
 public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
+import QICLean.Channel.Peripheral.Spectrum.AntilinearConjugation
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 
 /-!
 # Canonical form and index under entrywise conjugation and physical transposition

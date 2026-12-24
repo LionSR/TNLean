@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-public import QICLean.Analysis.FunctionalCalculus.LeftPolar
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Covariance of the constructed isometric deformation

@@ -7,6 +7,12 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.GroupMPOEndpointEmbedding
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
+public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointBlockSum
 
 /-!
 # Pointwise exact-MPS phase classification for finite-group MPO symmetries

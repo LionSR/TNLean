@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.RFP.NNCPHMultiSector
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
-public import TNLean.MPS.RFP.ZCLReverse
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+import TNLean.MPS.RFP.NNCPHMultiSector
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
+import TNLean.MPS.RFP.ZCLReverse
 
 /-!
 # Fixed-point, zero-correlation-length, and commuting-ground-space equivalences

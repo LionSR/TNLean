@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Product.OperatorProduct
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Physical adjoint of an MPO tensor

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
 public import TNLean.MPS.Tensor.Overlap
 
 /-!

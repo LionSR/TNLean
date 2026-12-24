@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Interval.IntervalJointSuffixFactorization
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
 
 /-!
 # Joining contractions with arbitrary spectator states

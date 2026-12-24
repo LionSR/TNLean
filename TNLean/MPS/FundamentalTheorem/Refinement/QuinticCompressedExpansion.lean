@@ -5,11 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoStepThree
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoLeftComp
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedHighAhat
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Quintic `(3, 1)`- and `(4, 2)`-compressed word expansion

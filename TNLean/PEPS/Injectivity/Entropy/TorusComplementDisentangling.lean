@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
 
 /-!
 # One complementary unitary from fixed geometric winding data

@@ -5,7 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingStripping
+import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 
 /-!
 # Unique ground state for injective MPS parent Hamiltonians

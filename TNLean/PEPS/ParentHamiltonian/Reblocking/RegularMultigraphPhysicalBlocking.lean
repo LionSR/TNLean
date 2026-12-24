@@ -5,13 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
 public import QICLean.Representation.Permutation.RegularBlocking
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 public import TNLean.PEPS.Injectivity.Boundary.PhysicalStateNormalization
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Physical bond separation on directed multigraphs with edge-dependent bundles

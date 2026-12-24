@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.DFinsupp
-public import QICLean.Analysis.Projection.OverlapMatrix
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import QICLean.Analysis.Projection.ProjectorSumConvergence
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Analysis.Projection.ProjectorSumConvergence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorOverlap
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Joint projectors on overlapping MPS intervals

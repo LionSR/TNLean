@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import QICLean.Entropy.Recovery.HayashiMarkovStructure
+public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # SAL and arbitrary-cut strong-subadditivity equality

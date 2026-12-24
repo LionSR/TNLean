@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
-public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Readings of the guides of the schedule exist

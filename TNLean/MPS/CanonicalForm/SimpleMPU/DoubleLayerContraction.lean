@@ -5,17 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
-public import QICLean.Algebra.Word.OrderedProduct
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Algebra.Matrix.RankOneSandwich
-public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Double-layer blocking and mixed physical contractions

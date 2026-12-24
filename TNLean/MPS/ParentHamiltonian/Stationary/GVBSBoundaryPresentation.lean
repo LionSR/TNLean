@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Raw GVBS boundary-limit presentations and normalized coordinate forms
