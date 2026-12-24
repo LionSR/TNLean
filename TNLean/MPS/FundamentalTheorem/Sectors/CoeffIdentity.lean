@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNT.Basic
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Coefficients of matched sectors

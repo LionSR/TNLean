@@ -5,10 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
 # The direct sum of one-slot compression data

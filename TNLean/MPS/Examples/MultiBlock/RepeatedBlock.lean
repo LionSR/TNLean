@@ -5,7 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Example C: a repeated block with a nontrivial extension

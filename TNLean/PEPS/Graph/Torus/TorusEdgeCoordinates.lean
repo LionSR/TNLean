@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+public import Mathlib.Data.ZMod.Basic
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Coordinate values of the endpoints of a torus edge

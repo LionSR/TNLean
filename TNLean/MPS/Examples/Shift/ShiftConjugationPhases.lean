@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-public import TNLean.MPS.Examples.Shift.ShiftStandardForms
-public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
 public import TNLean.MPS.MPU.Index.IdentityIndex
 public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
-public import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import TNLean.MPS.Examples.Shift.ShiftStandardForms
+import TNLean.MPS.Examples.Shift.ShiftPublicIndex
+import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
 
 /-!
 # Conjugation phases of the counterpropagating shifts

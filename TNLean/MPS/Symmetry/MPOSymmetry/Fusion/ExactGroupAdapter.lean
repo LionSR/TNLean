@@ -6,13 +6,17 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
-public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ClosedFusion
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 
 /-!
 # Exact group fusion and action adapter
@@ -21,8 +25,7 @@ This module connects the exact arbitrary-boundary fusion and action
 reconstructions (`CompleteZipperFusionBlocked`, `BoundaryMultiplicity`,
 `BoundaryFusionFMatrix`, `BoundaryActionLMatrix`) to the one-channel group
 machinery (`GroupFamily.FusionData`, `ClosedFusion`, `AssociatorCohomology`,
-`PermutedBlocks`, and `StabilizerCocycleReconstruction`), discharging item 3 of
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`:
+`PermutedBlocks`, and `StabilizerCocycleReconstruction`):
 
 1. **Exact closed `FusionData` from biorthogonal group fusion decompositions:**
    for group fusion multiplicities `N (eG g) (eG h) c = δ_{c, eG (g * h)}`, exact
@@ -52,7 +55,7 @@ machinery (`GroupFamily.FusionData`, `ClosedFusion`, `AssociatorCohomology`,
 
 Source: Garre-Rubio–Lootens–Molnár, `arXiv:2203.12563v3`, `REsubmission.tex`,
 lines 640–761, 1211–1216, and Appendix A; see
-`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, Section "Remaining boundary".
+`docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`, section "What is formalized".
 -/
 
 @[expose] public section

@@ -5,8 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Examples.Ising.IsingWeightedTwist
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.FundamentalTheorem.Compression.MatrixUnitSums
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Weighted Ising twist: the bond object acting on a fusion-tree product state
@@ -39,7 +42,7 @@ objects `1` and `ψ`) and the states `|111⟩^{⊗ L}`, `|ψ1ψ⟩^{⊗ L}` with
 is the weighted Verlinde action `∑_b λ_b^L ∑_y N^y_{bσ} |y⟩` of the bond object on the sector
 labels, with the fusion multiplicities `N^y_{bσ}` of arXiv:1511.08090 lines 1310–1312. Nothing
 here needs `√2`: the F-symbols with a trivial anyon label are `1` (line 1323), so the whole
-instance is integral. The gauge is a pure permutation of the ten bond coordinates and the
+instance is integral. The action tensors of the four channels are coordinate vectors and the
 remainder vanishes.
 
 ## Main definitions
@@ -172,14 +175,7 @@ theorem sectorAction_eq (h : Fin 10) : sectorAction h = complexOfZsqrt2 (sectorA
   rw [← actZsqrt2Tensor_thetaThreeZ]
   exact actTensor_complexOfRing _ thetaThreeZ (productStateZ 6) h
 
-/-! ### The slots and the block coordinates -/
-
-/-- The four weighted slots: `|σ1σ⟩` through the bond objects `1` and `ψ`, then `|111⟩` and
-`|ψ1ψ⟩` through `σ`. -/
-abbrev sectorSlots : Finset (Fin 4) := Finset.univ
-
-/-- Every slot carries a bond-one product state. -/
-abbrev sectorBlockDim : Fin 4 → ℕ := fun _ => 1
+/-! ### The four channels -/
 
 /-- The fusion-tree label of each slot: `(σ,1,σ)`, `(σ,1,σ)`, `(1,1,1)`, `(ψ,1,ψ)`. -/
 def sectorLabel : Fin 4 → Fin 10 := ![6, 6, 0, 3]
@@ -190,89 +186,55 @@ def sectorWeightsZ : Fin 4 → ℤ√2 := ![5, 3, 2, 2]
 /-- The weights of the four slots, ten times the generic P6 point (data file §2). -/
 noncomputable def sectorWeights : Fin 4 → ℂ := ![5, 3, 2, 2]
 
-theorem zsqrt2ToComplex_sectorWeightsZ (s : Fin 4) :
-    zsqrt2ToComplex (sectorWeightsZ s) = sectorWeights s := by
-  fin_cases s <;> simp [sectorWeightsZ, sectorWeights, map_ofNat]
-
 /-- The four target blocks: the weighted product states (data file §2). -/
 noncomputable def sectorTargets : Fin 4 → MPSTensor 10 1 :=
   fun s => sectorWeights s • productState (sectorLabel s)
 
-/-- The block ordering: the four weighted slots, then the six zero slots. -/
-def sectorOrd : BlockIndex sectorSlots 6 ≃ Fin 10 where
-  toFun := Sum.elim (fun s => Fin.castLE (by norm_num) s.val) fun t => ⟨t.val + 4, by omega⟩
-  invFun i :=
-    if h : i.val < 4 then Sum.inl ⟨⟨i.val, h⟩, Finset.mem_univ _⟩
-    else Sum.inr ⟨i.val - 4, by omega⟩
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
+/-- The letters of the four targets as lists of scaled matrix units. -/
+def sectorTargetUnits (s : Fin 4) (h : Fin 10) : List (ℤ√2 × Fin 1 × Fin 1) :=
+  if h = sectorLabel s then [(sectorWeightsZ s, 0, 0)] else []
 
-/-- The bond coordinate of each block: the slot coordinates `e_2, e_5, e_8, e_9` and the zero
-slots at `e_0, e_1, e_3, e_4, e_6, e_7` (data file §2). -/
-def sectorCoord : BlockIndex sectorSlots 6 → Fin 10 :=
-  Sum.elim (fun s => ![2, 5, 8, 9] s.val) ![0, 1, 3, 4, 6, 7]
+theorem sectorTargets_eq_ofUnits (s : Fin 4) (h : Fin 10) :
+    sectorTargets s h = complexOfZsqrt2 (Matrix.ofUnits (sectorTargetUnits s h)) := by
+  have hz : Matrix.ofUnits (sectorTargetUnits s h) =
+      sectorWeightsZ s • productStateZ (sectorLabel s) h := by
+    revert s h
+    decide +kernel
+  have hw : zsqrt2ToComplex (sectorWeightsZ s) = sectorWeights s := by
+    fin_cases s <;> simp [sectorWeightsZ, sectorWeights, map_ofNat]
+  rw [hz, complexOfZsqrt2_smul, hw]
+  rfl
 
-/-- The labelling of the ten bond coordinates by the graded block space. -/
-def sectorTau : BlockSpace sectorBlockDim sectorSlots 6 ≃ Fin 10 where
-  toFun x := sectorCoord x.1
-  invFun i :=
-    (![⟨Sum.inr 0, 0⟩, ⟨Sum.inr 1, 0⟩, ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, 0⟩, ⟨Sum.inr 2, 0⟩,
-      ⟨Sum.inr 3, 0⟩, ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, 0⟩, ⟨Sum.inr 4, 0⟩, ⟨Sum.inr 5, 0⟩,
-      ⟨Sum.inl ⟨2, Finset.mem_univ 2⟩, 0⟩, ⟨Sum.inl ⟨3, Finset.mem_univ 3⟩, 0⟩] :
-        Fin 10 → BlockSpace sectorBlockDim sectorSlots 6) i
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
+/-- The letters of the action tensor as lists of scaled matrix units. -/
+def sectorActionUnits : Fin 10 → List (ℤ√2 × Fin 10 × Fin 10)
+  | 0 => [(2, 8, 8)]
+  | 3 => [(2, 9, 9)]
+  | 6 => [(5, 2, 2), (3, 5, 5)]
+  | _ => []
 
-/-- The gauge: the pure permutation of the bond coordinates given by `sectorTau`. -/
-noncomputable def sectorGauge :
-    (Fin 10 → ℂ) ≃ₗ[ℂ] (BlockSpace sectorBlockDim sectorSlots 6 → ℂ) :=
-  LinearEquiv.funCongrLeft ℂ ℂ sectorTau
+theorem sectorAction_eq_ofUnits (h : Fin 10) :
+    sectorAction h = complexOfZsqrt2 (Matrix.ofUnits (sectorActionUnits h)) := by
+  rw [sectorAction_eq]
+  exact congrArg _ (by revert h; decide +kernel)
 
-theorem conjMatrix_sectorGauge (A : Matrix (Fin 10) (Fin 10) ℂ) :
-    conjMatrix sectorGauge A = A.submatrix sectorTau sectorTau := by
-  rw [sectorGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
-    Matrix.toMatrix'_mulVecLin]
-
-/-- The prescribed diagonal blocks over `ℤ√2` at the letter `h`: the weighted product-state
-letter on each slot and the `1 × 1` zero matrix on every zero slot. -/
-def sectorBlockZ (h : Fin 10) :
-    ∀ b : BlockIndex sectorSlots 6,
-      Matrix (Fin (slotSize sectorBlockDim b)) (Fin (slotSize sectorBlockDim b)) (ℤ√2) :=
-  Sum.rec (motive := fun b =>
-      Matrix (Fin (slotSize sectorBlockDim b)) (Fin (slotSize sectorBlockDim b)) (ℤ√2))
-    (fun s => sectorWeightsZ s.val • productStateZ (sectorLabel s.val) h) fun _ => 0
-
-private theorem sectorActionZ_submatrix :
-    ∀ h, (sectorActionZ h).submatrix sectorTau sectorTau =
-      Matrix.blockDiagonal' (sectorBlockZ h) := by
-  decide +kernel
-
-theorem sectorAction_conjMatrix (h : Fin 10) :
-    conjMatrix sectorGauge (sectorAction h) =
-      complexOfZsqrt2 (Matrix.blockDiagonal' (sectorBlockZ h)) := by
-  rw [conjMatrix_sectorGauge, sectorAction_eq, ← complexOfZsqrt2_submatrix,
-    sectorActionZ_submatrix]
-
-/-! ### The compression datum -/
+/-- The action tensors of the four channels: the coordinate vectors `e_2, e_5, e_8, e_9`
+(data file §2). -/
+def sectorFusionUnits (s : Fin 4) : List (ℤ√2 × Fin 10 × Fin 1) := [(1, ![2, 5, 8, 9] s, 0)]
 
 /-- **The multi-block asymmetric compression datum of the weighted Verlinde action** (P5 note,
 Theorem 7.7(i)–(iii); data file §2, checks 2c–2e): four weighted bond-one product states and six
 zero slots. -/
 noncomputable def sectorCompression :
-    MultiBlockCompression sectorAction sectorSlots sectorTargets :=
-  MultiBlockCompression.ofRingBlockDiagonal zsqrt2ToComplex sectorOrd sectorTau sectorGauge
-    sectorBlockZ sectorAction_conjMatrix
-    (fun s h => sectorWeightsZ s • productStateZ (sectorLabel s) h)
-    (fun s h => by
-      ext p q
-      simp [sectorTargets, productState, zsqrt2ToComplex_sectorWeightsZ])
-    (fun _ _ => rfl) fun _ _ => rfl
+    MultiBlockCompression sectorAction Finset.univ sectorTargets :=
+  .ofUnits zsqrt2ToComplex 6 (by decide) sectorActionUnits sectorAction_eq_ofUnits
+    sectorTargetUnits sectorTargets_eq_ofUnits
+    sectorFusionUnits (fun s => Matrix.transposeUnits (sectorFusionUnits s)) 1 (by simp)
+    (by decide +kernel) (by decide +kernel)
 
 /-- **The remainder of the weighted Verlinde action vanishes** (P5 note, Theorem 7.7(vi); data
-file §2, check 2f): the action tensor is diagonal in the block coordinates. -/
-theorem sectorAction_remainder : sectorCompression.remainder = 0 := by
-  unfold sectorCompression
-  exact funext MultiBlockCompression.remainder_ofRingBlockDiagonal
+file §2, check 2f): the extension splits. -/
+theorem sectorAction_remainder : sectorCompression.remainder = 0 :=
+  funext fun i => MultiBlockCompression.remainder_ofFusionTensors i
 
 /-! ### Consequences -/
 
@@ -291,7 +253,7 @@ theorem sectorAction_trace_evalWord (w : List (Fin 10)) (hw : w ≠ []) :
         2 ^ w.length * (Matrix.trace (Kraus.evalWord (productState 0) w) +
           Matrix.trace (Kraus.evalWord (productState 3) w)) := by
   have h := sectorCompression.trace_evalWord_eq_sum w hw
-  rw [h, show sectorSlots = Finset.univ from rfl, Fin.sum_univ_four,
+  rw [h, Fin.sum_univ_four,
     trace_evalWord_sectorTargets, trace_evalWord_sectorTargets, trace_evalWord_sectorTargets,
     trace_evalWord_sectorTargets]
   simp only [sectorWeights, sectorLabel, sectorState, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -311,7 +273,7 @@ theorem thetaThree_mpo_sectorState (L : ℕ) (hL : 0 < L) :
   funext σ
   have h := sectorCompression.mpv_eq_sum L hL σ
   rw [show MPOTensor.actTensor thetaThree sectorState = sectorAction from rfl, h,
-    show sectorSlots = Finset.univ from rfl, Fin.sum_univ_four]
+    Fin.sum_univ_four]
   simp only [sectorTargets, Pi.smul_def, mpv_smul, sectorWeights, sectorLabel, sectorState,
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.head_cons, Matrix.tail_cons]
@@ -321,7 +283,7 @@ theorem thetaThree_mpo_sectorState (L : ℕ) (hL : 0 < L) :
 theorem sectorAction_z_eq : sectorCompression.z = 6 := rfl
 
 /-- **The dimension count** `10 = 1 + 1 + 1 + 1 + 6` (P5 note, Theorem 7.7(vii)). -/
-theorem sectorAction_dim_eq : (10 : ℕ) = ∑ _s ∈ sectorSlots, 1 + 6 :=
+theorem sectorAction_dim_eq : (10 : ℕ) = ∑ _s : Fin 4, 1 + 6 :=
   sectorCompression.dim_eq
 
 end IsingTwist

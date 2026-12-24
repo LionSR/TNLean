@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Chain.Defs
-
-public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
-public import Mathlib.Data.Matrix.Block
+public import TNLean.MPS.Tensor.Defs
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Cyclic block averaging for a fixed MPS chain

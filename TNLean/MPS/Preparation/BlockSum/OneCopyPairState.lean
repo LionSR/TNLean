@@ -5,7 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
+public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.Preparation.BlockSum.RepeatedSecondOrderBlockError
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 
 /-!
 # The approximating state with the pairs on one copy

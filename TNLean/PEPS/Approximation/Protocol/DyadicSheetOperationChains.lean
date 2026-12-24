@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicChangeChains
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
 
 /-!
 # The bulk operations of a large repainting with their point treatments
@@ -19,7 +20,7 @@ small-patch rewrites of the protocol.
 
 * `IsLocalLabel` : the final label of `R` or the label of a block next to `R`;
 * `IsPointTreatable` : the point treatments of a repainting are bounded changes, as provided by
-  `exists_pointTreatment_hasSourceBoundedChange`;
+  `pointTreatment_hasSourceBoundedChange_of_le`;
 * `isStepChain_centralBirth` : the `9` changes of the central birth;
 * `isStepChain_bandOperation` : the `5` changes of a birth or death along an edge.
 
@@ -38,7 +39,7 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-! ### The marks of a bulk operation -/
 
@@ -121,7 +122,7 @@ variable {L q : ℕ} [NeZero q] {Ω : EuclideanSpace ℂ (Config (Qudits (Square
 square `R` at the stage `done` of its level, adding or removing one mark at a corner of `R`, for
 an unmodified guide and a homogenizing label that is the final label or a label of a block next
 to `R`, is a bounded change with the given participants and bounds. This is the conclusion of
-`exists_pointTreatment_hasSourceBoundedChange` for one repainting.
+`pointTreatment_hasSourceBoundedChange_of_le` for one repainting.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339 and 481–505. -/
 def IsPointTreatable {ε₀ t : ℝ} (hr : ∀ _ : ℝ × ℝ, 0 < ε₀ * t ∧ ε₀ * t ≤ B₀ * Real.log L)

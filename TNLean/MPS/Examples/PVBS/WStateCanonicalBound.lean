@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.WStatePeriodic
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
-public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
-public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Examples.PVBS.WState
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
+import TNLean.MPS.Transfer.Primitivity.ShitovBounds
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
 # W state: the single-length bound from a canonical form with condition C1
@@ -46,18 +51,15 @@ no invertible letter is needed for that variant.
 Along the way: the reduced state of `W_N` across any cut has rank at most `2`, and a sum of at
 most two translation-invariant product states is not a multiple of `W_N` for `N ≥ 3`.
 
-**Scope restriction (canonical form and divisor-free lengths):** for the `PGVWC07CanonicalFormData`
-results, the canonical form, condition C1 / primitivity, and pairwise distinctness of the blocks
-are hypotheses. The reduction of an arbitrary `D × D` tensor to this situation is formalized below
-for every length `N ≥ 2` with no divisor between `2` and `D` (including every prime length),
-achieving `D = Ω(N^{1/3})` unconditionally via Shitov's quadratic quantum Wielandt bound.
-Distinctness is taken in the form used by the direct-sum lemma, no two blocks related by a
-gauge and a phase: the source's pairwise different block states (lines 1329–1330) read as
-pairwise nonproportional, as recorded in `docs/paper-gaps/pgvwc07_direct_sum_input.tex`.
-The all-length unconditional bound for arbitrary positive lengths `N > 0` (including smooth
-composite lengths with small divisors) now satisfies `N < 36 D³` (`D = Ω(N^{1/3})`) in
-`WStatePolynomialBound`, resolving the asymptotic gap in
-`docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+**From canonical forms to arbitrary tensors.** For the `PGVWC07CanonicalFormData` results the
+canonical form, condition C1 or primitivity, and pairwise distinctness of the blocks are
+hypotheses, as in the source's proof. Distinctness is taken in the form used by the direct-sum
+lemma, no two blocks related by a gauge and a phase: the source's pairwise different block states
+(lines 1329–1330) read as pairwise nonproportional, as recorded in
+`docs/paper-gaps/pgvwc07_direct_sum_input.tex`. An arbitrary `D × D` tensor is reduced to this
+situation below for every length `N ≥ 2` with no divisor between `2` and `D`, in particular every
+prime length. The bound for an arbitrary tensor at every positive length, with the constant
+`N < 36 D³`, is proved in `WStatePolynomialBound`.
 
 **Local fix (single-block threshold):** for one block the printed inequality
 `N/2 ≤ 3(b-1)(L₀+1)` reads `N ≤ 0`, which fails for `W_1 = |1⟩`, a product state; the proof
@@ -572,11 +574,8 @@ This includes composite lengths whose prime factors exceed the bond dimension. T
 prime-length theorem follows as a corollary, using the direct numerical bound when
 \(N\le D\).
 
-**Scope restriction (lengths without small divisors):** the sharper-constant cubic bound
-proved here applies whenever no integer between \(2\) and \(D\) divides \(N\) (in particular at
-every prime length). Lengths with a divisor between \(2\) and \(D\) satisfy the bound
-unconditionally at rate \(D=\Omega(N^{1/3})\) (\(N < 36 D^3\)) in `WStatePolynomialBound`,
-resolving the asymptotic gap in `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
+At the remaining lengths the bound \(N<36D^3\) of `WStatePolynomialBound` holds, with a larger
+constant.
 
 ### Main results
 

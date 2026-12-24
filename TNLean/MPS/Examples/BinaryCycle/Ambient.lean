@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.BinaryCycle.BinarySupport
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Ambient two-qubit-site model for CPSV16 Example 4.11
@@ -24,11 +27,9 @@ of $|0,0\rangle$ and $|1,1\rangle$ (a support inclusion, not an equivalence
 between physical dimensions $2$ and $4$). See
 `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
-**Scope restriction:** CPSV16, Example 4.11, lines 907--924 is cited only for
-the four operators $\eta_{k,h}$ and their two-qubit site interpretation. The
-embedding consequences below are project derivations recorded in
-`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`. No spectrum, entropy,
-SAL, ZCL, or unsupported full-MPO entry theorem is asserted here.
+The source prints the four operators $\eta_{k,h}$ and their two-qubit site interpretation
+(lines 907--924); the consequences of the embedding below are derived in
+`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
 ## Main definitions
 

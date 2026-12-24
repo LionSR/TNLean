@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Clearance of the repainting operations of a dyadic square
@@ -174,6 +175,13 @@ structure BandOperation (ι : Type*) where
   margin_hi : hi + 1 / 2 ≤ hi' := by norm_num
   lo'_ge : -8 ≤ lo' := by norm_num
   hi'_le : hi' ≤ 2 := by norm_num
+
+/-- The same change read backwards: the reverse of a death is a birth. -/
+def BandOperation.reverse {ι : Type*} (op : BandOperation ι) : BandOperation ι where
+  __ := op
+  before := op.after
+  after := op.before
+  changed x h := op.changed x h.symm
 
 /-- The changed set of an elementary edge operation lies in the closed band of its changed
 interval, when the guides have the operation's words on the band `-8 < x < 2` and agree off it.

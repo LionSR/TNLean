@@ -7,9 +7,7 @@ module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Normal canonical forms as period-one irreducible forms

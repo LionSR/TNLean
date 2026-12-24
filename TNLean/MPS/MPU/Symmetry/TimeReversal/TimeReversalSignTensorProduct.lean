@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
-public import TNLean.MPS.MPU.Index.TensorProductIndex
+public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
+public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
+import TNLean.MPS.MPU.Index.TensorProductIndex
 
 /-!
 # The time-reversal sign of tensor products and ancillas

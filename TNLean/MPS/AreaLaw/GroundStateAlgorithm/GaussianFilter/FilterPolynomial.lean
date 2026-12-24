@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterGrowth
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterGrowth
 
 /-!
 # Uniform polynomial count and rank bounds for the finite Gaussian filter

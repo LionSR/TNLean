@@ -5,15 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # The actual endpoint log-norm budget for one physical sequence
@@ -173,26 +180,13 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
       ManyBody.regionEntropy Ωt
         (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh) :
     let X := S.A.filter fun x ↦ x.val ∈ T
-    let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
     let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
     let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
       replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.snd, x.fst)
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (E.card ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin E.card) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin E.card) ↦ ∏ i, ψ (x.fst i, x.snd i)))‖ ^ 2) →
+    HasTypicalLabelMass Ωt X E ell →
     ∃ c : ℝ, 0 ≤ c ∧
       Tendsto (Real.bellOverlapRemainder d c S.K) atTop (𝓝 0) ∧
       ∀ᶠ k : ℕ in atTop, ∀ s : ℕ, s + 1 ≤ S.n * S.m → ∀ p : ℝ,
@@ -206,7 +200,8 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
         (0 < Nfill ∧ -Real.log Nfill / (k : ℝ) ≤ B) ∧
         (0 < Ncharge ∧ -Real.log Ncharge / (k : ℝ) ≤ B) := by
   classical
-  intro X β ΩX z hz d n pre ψ hmass
+  intro X z hz d n pre hmass
+  let β := fun _ : ↥Λ ↦ Fin q
   obtain ⟨hdepthX, hUYeq, hnest, hUY, hXY, hregions⟩ :=
     actualTerminal_positiveDepth_geometry hT S hdepth L hL
   let regions := List.ofFn fun j : Fin (L + 1) ↦
@@ -339,28 +334,16 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
         (positiveDepthPrefix S.A S.depth (j.val : ℤ)) ≤ Bsh) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
     let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
     let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
       replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.snd, x.fst)
     (∀ k : ℕ, 0 < k →
       ‖WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
         globalReplicaCopiesEquiv β (Fin d) (Fin d) k)‖ ≤ 1) →
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (E.card ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin E.card) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin E.card) ↦ ∏ i, ψ (x.fst i, x.snd i)))‖ ^ 2) →
+    HasTypicalLabelMass Ωt X E ell →
     ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
       Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
       ∀ᶠ k : ℕ in atTop,
@@ -373,7 +356,7 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
             (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ))) +
               roughEndpointRemainder d c S.K Ci k := by
   classical
-  intro X β ΩX z hz d n pre ψ hpre hmass
+  intro X β z hz d n pre hpre hmass
   have hzQ :
       0 < (ManyBody.regionState_posSemidef X Ωt).isHermitian.spectralRestrictionMass E :=
     hz

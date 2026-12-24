@@ -191,7 +191,8 @@ most twice; the two-projection estimate gives a common gap at every length.
 Hence a positive interaction with the correct kernels at all large lengths has
 one constant for all open chains and for
 (\ref{eq:infinite_gap_source}).\footnote{Formal declarations:
-    \leanid{MPSTensor.exists_finite_quasiLocal_gap_of_periodic_family_of_eventual_kernel} and
+    \leanid{MPSTensor.exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_kernel},
+    \leanid{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family} and
     \leanid{MPSTensor.exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family}.}
 
 \section{From a GVBS representation to faithful generators}
@@ -204,8 +205,9 @@ $\omega_{A,\rho}$ on $k$ sites has range $G_A(k)$, every invariant projection of
 $A$ is reducing, and $A$ is unitarily a direct sum of irreducible, hence periodic,
 left-canonical corners. The preceding section applies to
 them.\footnote{Formal declarations:
-    \leanid{MPSTensor.exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint} and
-    \leanid{MPSTensor.exists_given_interaction_finite_quasiLocal_gap_of_leftCanonical_of_posDef_fixedPoint}.}
+    \leanid{MPSTensor.exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint},
+    \leanid{MPSTensor.exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint} and
+    \leanid{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fixedPoint}.}
 
 If $\rho$ is not faithful, let $V$ be an isometry onto its support and put
 $B_i=V^*A_iV$ and $\sigma=V^*\rho V$. Then $A_iV=VB_i$, the matrix $\sigma$ is

@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 
 /-!
 # Quasi-local coordinates of a finite observable window

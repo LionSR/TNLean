@@ -5,12 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.IrreducibleAction
-public import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import Mathlib.Analysis.CStarAlgebra.Classes
 public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Combinatorics.FinSum
+import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # The fundamental theorem for arbitrary tensors

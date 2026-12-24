@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
-public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Logic.Equiv.Fin.Basic
-public import Mathlib.Logic.Equiv.Prod
-public import Mathlib.Tactic.FinCases
 
 /-!
 # Disjoint periodic checkerboard tiling

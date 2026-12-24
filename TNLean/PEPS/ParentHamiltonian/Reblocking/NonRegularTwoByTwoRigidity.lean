@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierCommutativity
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Character.Twirl
 
 /-!
 # Character rigidity for two-by-two PEPS virtual fixed points
@@ -278,22 +282,9 @@ theorem exists_unitary_intertwiner_iff_trace_eq [Finite G]
         LinearMap.toMatrix' ((Matrix.mulVecLin (U₂ g)).comp e.toLinearEquiv.toLinearMap) at h
       simpa only [A, LinearMap.toMatrix'_comp, Matrix.toMatrix'_mulVecLin] using h
     have hH : (Aᴴ * A).PosDef := by
-      refine Matrix.PosDef.of_dotProduct_mulVec_pos (Matrix.isHermitian_conjTranspose_mul_self A)
-        fun x hx ↦ ?_
-      have hAx : A *ᵥ x ≠ 0 := fun h0 ↦ hx <| by
-        rw [← Matrix.one_mulVec x, ← hBA, ← Matrix.mulVec_mulVec, h0, Matrix.mulVec_zero]
-      have hre : (star x ⬝ᵥ (Aᴴ * A) *ᵥ x) = star (A *ᵥ x) ⬝ᵥ (A *ᵥ x) := by
-        rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec,
-          Matrix.conjTranspose_conjTranspose]
-      rw [hre]
-      have hpos : (0 : ℝ) < ∑ y : Y, ‖(A *ᵥ x) y‖ ^ 2 := by
-        obtain ⟨y₀, hy₀⟩ := Function.ne_iff.mp hAx
-        have hy₀' : (A *ᵥ x) y₀ ≠ 0 := hy₀
-        exact Finset.sum_pos' (fun y _ ↦ sq_nonneg _) ⟨y₀, Finset.mem_univ _, by positivity⟩
-      have hsum : star (A *ᵥ x) ⬝ᵥ (A *ᵥ x) = ((∑ y : Y, ‖(A *ᵥ x) y‖ ^ 2 : ℝ) : ℂ) := by
-        simp only [dotProduct, Pi.star_apply, RCLike.star_def, Complex.conj_mul',
-          Complex.ofReal_sum, Complex.ofReal_pow]
-      rw [hsum]; exact_mod_cast hpos
+      have hinj : Function.Injective A.mulVec := Function.LeftInverse.injective (g := B.mulVec)
+        fun x ↦ by rw [Matrix.mulVec_mulVec, hBA, Matrix.one_mulVec]
+      simpa only [Matrix.mul_one] using Matrix.PosDef.one.conjTranspose_mul_mul_same hinj
     obtain ⟨P, Pinv, _, hPinvH, hPP, hPPi, hPiP, hcomm⟩ := posDef_sqrt_and_invSqrt hH
     have hUcomm (g : G) : U₁ g * (Aᴴ * A) = (Aᴴ * A) * U₁ g := by
       have h1 : (U₁ g)ᴴ * (Aᴴ * A) * U₁ g = Aᴴ * A := by
@@ -343,23 +334,10 @@ theorem character_eq_finrank_iff [Finite G]
   let M : G →* Matrix (Fin n) (Fin n) ℂ := (LinearMap.toMatrixAlgEquiv b).toMonoidHom.comp ρ
   let S : Matrix (Fin n) (Fin n) ℂ := ∑ h : G, (M h)ᴴ * M h
   have hS : S.PosDef := by
-    refine Matrix.PosDef.of_dotProduct_mulVec_pos
-      (by simp only [S, Matrix.IsHermitian, Matrix.conjTranspose_sum,
-          Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]) fun x hx ↦ ?_
-    have hterm (h : G) : star x ⬝ᵥ ((M h)ᴴ * M h) *ᵥ x =
-        ((∑ i : Fin n, ‖(M h *ᵥ x) i‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← Matrix.mulVec_mulVec, Matrix.star_dotProduct_mulVec, Matrix.conjTranspose_conjTranspose]
-      simp [dotProduct, Pi.star_apply, RCLike.star_def, Complex.conj_mul']
-    have hsum : star x ⬝ᵥ S *ᵥ x = ((∑ h : G, ∑ i : Fin n, ‖(M h *ᵥ x) i‖ ^ 2 : ℝ) : ℂ) := by
-      simp only [S, Matrix.sum_mulVec, dotProduct_sum, hterm, Complex.ofReal_sum]
-    rw [hsum]
-    have hpos : (0 : ℝ) < ∑ h : G, ∑ i : Fin n, ‖(M h *ᵥ x) i‖ ^ 2 := by
-      obtain ⟨i₀, hi₀⟩ := Function.ne_iff.mp hx
-      have hi₀' : x i₀ ≠ 0 := hi₀
-      exact Finset.sum_pos' (fun h _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-        ⟨1, Finset.mem_univ _, Finset.sum_pos' (fun _ _ ↦ sq_nonneg _)
-          ⟨i₀, Finset.mem_univ _, by simp only [map_one, Matrix.one_mulVec]; positivity⟩⟩
-    exact_mod_cast hpos
+    rw [show S = _ from (Finset.add_sum_erase _ _ (Finset.mem_univ 1)).symm]
+    refine Matrix.PosDef.add_posSemidef ?_ (Matrix.posSemidef_sum _ fun h _ ↦
+      Matrix.posSemidef_conjTranspose_mul_self (M h))
+    simpa only [map_one, Matrix.conjTranspose_one, Matrix.mul_one] using Matrix.PosDef.one
   have hS_inv : (M g)ᴴ * S * M g = S := by
     simp only [S, Matrix.mul_sum, Matrix.sum_mul]
     refine Fintype.sum_equiv (Equiv.mulRight g) _ _ fun h ↦ ?_
@@ -385,26 +363,16 @@ theorem character_eq_finrank_iff [Finite G]
       _ = (n : ℂ) := htr
   have hfrob : ((1 - U)ᴴ * (1 - U)).trace = 0 := by
     calc ((1 - U)ᴴ * (1 - U)).trace = (1 - Uᴴ - U + Uᴴ * U).trace := by
-          congr 1; simp [Matrix.conjTranspose_sub, Matrix.sub_mul, Matrix.mul_sub]; abel
+          rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.sub_mul, Matrix.mul_sub,
+            Matrix.mul_sub, Matrix.one_mul, Matrix.one_mul, Matrix.mul_one]
+          exact congrArg Matrix.trace (by abel)
       _ = (1 : Matrix (Fin n) (Fin n) ℂ).trace - Uᴴ.trace - U.trace + (1 : Matrix _ _ ℂ).trace := by
           rw [hU_unit, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub]
       _ = (n : ℂ) - star U.trace - U.trace + (n : ℂ) := by
           simp [Matrix.trace_one, Matrix.trace_conjTranspose]
       _ = 0 := by rw [hU_tr]; simp
-  have hsum0 : ∑ i : Fin n, ∑ j : Fin n, ‖(1 - U) i j‖ ^ 2 = 0 := by
-    have hre := congrArg Complex.re hfrob
-    have hlhs : (((1 - U)ᴴ * (1 - U)).trace).re = ∑ i : Fin n, ∑ j : Fin n, ‖(1 - U) i j‖ ^ 2 := by
-      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply,
-        Complex.re_sum, RCLike.star_def, Complex.conj_mul', ← Complex.ofReal_pow, Complex.ofReal_re]
-      rw [Finset.sum_comm]
-    simpa only [hlhs, Complex.zero_re] using hre
-  have hU1 : U = 1 := (sub_eq_zero.mp <| Matrix.ext fun i j ↦ by
-    have h1 : ∑ j' : Fin n, ‖(1 - U) i j'‖ ^ 2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun k _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _).mp
-        hsum0 i (Finset.mem_univ i)
-    have h2 : ‖(1 - U) i j‖ ^ 2 = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp h1 j (Finset.mem_univ j)
-    exact norm_eq_zero.mp (sq_eq_zero_iff.mp h2)).symm
+  have hU1 : U = 1 :=
+    (sub_eq_zero.mp (Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hfrob)).symm
   have hM1 : M g = 1 := by
     calc M g = (Pinv * P) * M g * (Pinv * P) := by rw [hPiP, Matrix.one_mul, Matrix.mul_one]
       _ = Pinv * U * P := by simp only [U, Matrix.mul_assoc]

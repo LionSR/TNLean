@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
-public import Mathlib.Analysis.SpecificLimits.Normed
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Transfer-eigenvalue rates for the FNW estimate
@@ -189,7 +192,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.eventually_projector_defect_l
     hdecay.eventually (eventually_lt_nhds (show (0 : ℝ) < 1 by norm_num))]
     with m hmix hLm hsmall
   exact ⟨hsmall, fun r ℓ hℓ ↦
-    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A hP.norm
+    wholeIncrement_groundProjection_defect_le_fnw_geometric ρ hρ htr A
       hP.fixedPoint_is_fixed hInj hLm hmix hsmall r ℓ⟩
 
 end MPSTensor

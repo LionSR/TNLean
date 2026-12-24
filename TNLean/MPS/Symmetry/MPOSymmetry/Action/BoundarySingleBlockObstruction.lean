@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
 
 /-!
 # Injective matrix product states cannot be invariant under non-trivial MPOs

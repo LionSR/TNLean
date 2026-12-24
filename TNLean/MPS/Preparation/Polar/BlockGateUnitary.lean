@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.UnitaryPlacement
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
+import TNLean.MPS.Tensor.VaryingBond.Staircase
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # The unitary of one block after a change of basis of its input

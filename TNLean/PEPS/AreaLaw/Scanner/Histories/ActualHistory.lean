@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 public import TNLean.PEPS.AreaLaw.Collar.ChargeSlots
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryWeights
-public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Actual finite fill and charge histories

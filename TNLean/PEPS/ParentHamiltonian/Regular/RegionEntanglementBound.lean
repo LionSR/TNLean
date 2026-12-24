@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Entanglement bounds for PEPS on arbitrary finite graphs

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Algebra.PartialTrace
 public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Locally purifiable density operators

@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Logic.Equiv.Fin.Rotate
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
-public import TNLean.MPS.Operator.PairAlphabet
-public import TNLean.MPS.Tensor.Words.CyclicRotation
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
 public import QICLean.Entropy.VonNeumann.Entropy
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Words.CyclicRotation
+import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Saturation of the area law for MPDO and MPS tensors

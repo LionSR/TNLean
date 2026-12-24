@@ -6,13 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.EntropyScaling.VonNeumannObstruction
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
-public import QICLean.Entropy.Renyi.Tail
 public import QICLean.Entropy.Renyi.Smooth
-public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import QICLean.Spectral.Eigenvalue.TailTraceNorm
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Entropy.Renyi.Tail
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Spectral.Eigenvalue.TailTraceNorm
 
 /-!
 # Matrix product state approximation from Rényi entropy bounds

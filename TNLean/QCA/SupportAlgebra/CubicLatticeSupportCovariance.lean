@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 public import TNLean.QCA.SupportAlgebra.SiteChainSupportAlgebra
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!
 # Arbitrary-dimensional non-invertible QCA support-algebra covariance

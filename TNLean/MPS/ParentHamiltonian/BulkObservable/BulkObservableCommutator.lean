@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import Mathlib.Algebra.BigOperators.Intervals
-public import QICLean.ManyBody.Sites.Lattice.Ring
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Localization of open-chain commutators

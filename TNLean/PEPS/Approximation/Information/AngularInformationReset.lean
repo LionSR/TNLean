@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import TNLean.PEPS.Approximation.Information.InformationReset
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
 
 /-!
 # Information reset for the padded annular regions
@@ -29,7 +31,6 @@ open ManyBody (Config Qudits)
 open scoped Matrix.Norms.L2Operator
 
 open ManyBody (SquareLatticeVertex SquareInteraction rectangleEmbedding)
-
 
 open ManyBody (IsGapped groundSpace)
 
@@ -56,7 +57,8 @@ open AngularGrid
 
 open Classical in
 /-- **The information reset for the padded annular regions, for a family of states.** The
-proof of `angular_information_reset_of_resetThreshold_le` with a reset bound of the family.
+information reset applies to the actual padded annular regions, with the width and the size
+threshold of the reset bound of the family.
 Source: `02-information.tex`, lines 729–745. -/
 theorem angular_information_reset_of_squareResetBound {q : ℕ}
     {G : ∀ L : ℕ, EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q)) → Prop}
@@ -113,74 +115,5 @@ theorem IsSquareGroundState.squareResetBound (q : ℕ) (hq : 1 ≤ q) (J : ℝ) 
     ManyBody.SquareInteraction.information_reset_of_resetThreshold_le q hq J hJ hΔ hp L
         hL h hh hhJ E₀ Ω
       hΩ hgap hspan
-
-open Classical in
-/-- **The information reset for the padded annular regions, with explicit constants.** The
-original-gap information reset applies to the actual padded annular regions with the reset
-width `C_p = resetWidth J Δ p` and the size threshold `L₀ = resetThreshold q J Δ p` of
-Lemma 3.3.
-
-Source: polynomial-PEPS manuscript, `02-information.tex`, lines 736–745, with the constants
-of Lemma 3.3 at lines 606–608 and 612–630. -/
-theorem angular_information_reset_of_resetThreshold_le (q : ℕ) (hq : 1 ≤ q)
-    (J : ℝ) (hJ : 0 ≤ J) {Δ p : ℝ} (hΔ : 0 < Δ) (hp : 0 < p) :
-    ∀ L : ℕ, resetThreshold q J Δ p ≤ L →
-      ∀ (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian) (_ : ∀ i, ‖h.term i‖ ≤ J)
-          (E₀ : ℝ) (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (o : ℝ × ℝ) (A E : Set (ℝ × ℝ)) (a' d s : ℝ),
-          0 ≤ a' → 0 < d → 0 < s →
-          let R : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-            (fun v ↦ sitePosition L v ∈
-              AngularGrid.selectedRegion o (d * s) ((3 / 2) * a' * s) A)
-          let C : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-            (fun v ↦ sitePosition L v ∈ AngularGrid.near ((3 / 2) * a' * s) E)
-          let R₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-            (fun v ↦ sitePosition L v ∈ AngularGrid.near (a' * s) A)
-          let C₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-            (fun v ↦ sitePosition L v ∈ AngularGrid.near (a' * s) E)
-          Disjoint R C → ∀ b : ℝ, 0 ≤ b →
-            ManyBody.regionMutualInformation Ω R C ≤ b →
-            resetWidth J Δ p * (1 + b + Real.log L) ≤ a' * s / 2 →
-            ManyBody.regionMutualInformation Ω R₀ C₀ ≤
-              (L : ℝ) ^ (-p) := by
-  intro L hL h hh hhJ E₀ Ω hΩ hgap hspan
-  exact angular_information_reset_of_squareResetBound
-    (IsSquareGroundState.squareResetBound q hq J hJ hΔ hp) L hL Ω ⟨h, hh, hhJ, E₀, hΩ, hgap, hspan⟩
-
-open Classical in
-/-- The original-gap information reset applied to the actual padded annular
-regions. The reset constant and size threshold precede every region, scale,
-grid, Hamiltonian and ground vector. They are `resetWidth J Δ p` and
-`resetThreshold q J Δ p` (`angular_information_reset_of_resetThreshold_le`).
-
-Source: polynomial-PEPS manuscript, `02-information.tex`, lines 729–745. -/
-theorem exists_angular_information_reset (q : ℕ) (hq : 1 ≤ q)
-    (J : ℝ) (hJ : 0 ≤ J) {Δ p : ℝ} (hΔ : 0 < Δ) (hp : 0 < p) :
-    ∃ Cp L₀ : ℝ, 0 < Cp ∧
-      ∀ L : ℕ, L₀ ≤ L →
-        ∀ (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian) (_ : ∀ i, ‖h.term i‖ ≤ J)
-            (E₀ : ℝ) (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-          ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (o : ℝ × ℝ) (A E : Set (ℝ × ℝ)) (a' d s : ℝ),
-            0 ≤ a' → 0 < d → 0 < s →
-            let R : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-              (fun v ↦ sitePosition L v ∈
-                AngularGrid.selectedRegion o (d * s) ((3 / 2) * a' * s) A)
-            let C : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-              (fun v ↦ sitePosition L v ∈ AngularGrid.near ((3 / 2) * a' * s) E)
-            let R₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-              (fun v ↦ sitePosition L v ∈ AngularGrid.near (a' * s) A)
-            let C₀ : Finset (SquareLatticeVertex L L) := Finset.univ.filter
-              (fun v ↦ sitePosition L v ∈ AngularGrid.near (a' * s) E)
-            Disjoint R C → ∀ b : ℝ, 0 ≤ b →
-              ManyBody.regionMutualInformation Ω R C ≤ b →
-              Cp * (1 + b + Real.log L) ≤ a' * s / 2 →
-              ManyBody.regionMutualInformation Ω R₀ C₀ ≤
-                (L : ℝ) ^ (-p) :=
-  ⟨resetWidth J Δ p, resetThreshold q J Δ p, resetWidth_pos hJ hΔ hp,
-    angular_information_reset_of_resetThreshold_le q hq J hJ hΔ hp⟩
 
 end TNLean.PEPS.Approximation

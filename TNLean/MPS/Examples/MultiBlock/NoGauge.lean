@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Periodic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Same word traces, no gauge
@@ -142,34 +143,10 @@ Example 4.5): the only line invariant under both letters of `B` is `ℂ e₁`. -
 theorem isInvariantSubmodule_span_tensorB_iff (v : Fin 2 → ℂ) (hv : v ≠ 0) :
     Matrix.IsInvariantSubmodule tensorB (Submodule.span ℂ {v}) ↔
       Submodule.span ℂ {v} = Submodule.span ℂ {e 0} := by
-  rw [isInvariantSubmodule_span_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨c₀, h₀⟩ := h 0
-    obtain ⟨c₁, h₁⟩ := h 1
-    have a0 : v 0 + v 1 = c₀ * v 0 := by
-      simpa [tensorB, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h₀ 0
-    have a1 : 0 = c₀ * v 1 := by
-      simpa [tensorB, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h₀ 1
-    have b0 : 0 = c₁ * v 0 := by
-      simpa [tensorB, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h₁ 0
-    have b1 : v 1 = c₁ * v 1 := by
-      simpa [tensorB, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h₁ 1
-    have hv1 : v 1 = 0 := by
-      by_contra hv1
-      have hc₀ : c₀ = 0 := (mul_eq_zero.1 a1.symm).resolve_right hv1
-      have hv0 : v 0 ≠ 0 := fun h0 => hv1 (by rw [hc₀, h0] at a0; simpa using a0)
-      have hc₁ : c₁ = 0 := (mul_eq_zero.1 b0.symm).resolve_right hv0
-      exact hv1 (by rw [hc₁, zero_mul] at b1; exact b1)
-    have hv0 : v 0 ≠ 0 := fun h0 => hv (by ext i; fin_cases i <;> simp [h0, hv1])
-    refine span_singleton_eq_of_eq_smul hv0 ?_
-    ext i; fin_cases i <;> simp [hv1]
-  · intro h i
-    obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-    have hv1 : v 1 = 0 := by simpa using congrFun hc 1
-    fin_cases i
-    · exact ⟨1, by ext j; fin_cases j <;> simp [tensorB, Matrix.mulVec, dotProduct, hv1]⟩
-    · exact ⟨0, by ext j; fin_cases j <;> simp [tensorB, Matrix.mulVec, dotProduct, hv1]⟩
+  rw [isInvariantSubmodule_span_singleton_iff_of_two _ hv,
+    span_singleton_eq_iff_of_two hv (by simp)]
+  simp [tensorB, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  grind
 
 /-- **The invariant lines of `B'`** (*The asymmetric fundamental theorem of matrix product states*,
 Example 4.5): the lines invariant under both letters of `B'` are `ℂ e₁` and `ℂ e₂`. -/
@@ -177,35 +154,11 @@ theorem isInvariantSubmodule_span_tensorB'_iff (v : Fin 2 → ℂ) (hv : v ≠ 0
     Matrix.IsInvariantSubmodule tensorB' (Submodule.span ℂ {v}) ↔
       Submodule.span ℂ {v} = Submodule.span ℂ {e 0} ∨
         Submodule.span ℂ {v} = Submodule.span ℂ {e 1} := by
-  rw [isInvariantSubmodule_span_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨c₀, h₀⟩ := h 0
-    have a0 : v 0 = c₀ * v 0 := by
-      simpa [tensorB', Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h₀ 0
-    have a1 : 0 = c₀ * v 1 := by
-      simpa [tensorB', Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun h₀ 1
-    by_cases hv0 : v 0 = 0
-    · have hv1 : v 1 ≠ 0 := fun h1 => hv (by ext i; fin_cases i <;> simp [hv0, h1])
-      refine Or.inr (span_singleton_eq_of_eq_smul hv1 ?_)
-      ext i; fin_cases i <;> simp [hv0]
-    · have hc : c₀ = 1 := by
-        have h' : (c₀ - 1) * v 0 = 0 := by linear_combination -a0
-        exact sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hv0)
-      have hv1 : v 1 = 0 := by rw [hc, one_mul] at a1; exact a1.symm
-      refine Or.inl (span_singleton_eq_of_eq_smul hv0 ?_)
-      ext i; fin_cases i <;> simp [hv1]
-  · rintro (h | h) i
-    · obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv1 : v 1 = 0 := by simpa using congrFun hc 1
-      fin_cases i
-      · exact ⟨1, by ext j; fin_cases j <;> simp [tensorB', Matrix.mulVec, dotProduct, hv1]⟩
-      · exact ⟨0, by ext j; fin_cases j <;> simp [tensorB', Matrix.mulVec, dotProduct, hv1]⟩
-    · obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv0 : v 0 = 0 := by simpa using congrFun hc 0
-      fin_cases i
-      · exact ⟨0, by ext j; fin_cases j <;> simp [tensorB', Matrix.mulVec, dotProduct, hv0]⟩
-      · exact ⟨1, by ext j; fin_cases j <;> simp [tensorB', Matrix.mulVec, dotProduct, hv0]⟩
+  rw [isInvariantSubmodule_span_singleton_iff_of_two _ hv,
+    span_singleton_eq_iff_of_two hv (by simp),
+    span_singleton_eq_iff_of_two hv (by simp)]
+  simp [tensorB', Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  grind
 
 /-- **No gauge** (*The asymmetric fundamental theorem of matrix product states*, Example 4.5): there
 is no invertible `X` with `X Bⁱ X⁻¹ = B'ⁱ`, since the letters of `B'` commute and those of `B` do

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 
@@ -14,14 +13,12 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
 
 This file realizes the spectator-indexed boundary maps in finite-dimensional
 unweighted Frobenius/Euclidean coordinates. It records their physical ranges,
-the exact virtual factorizations of the ordinary MPS boundary map, injectivity,
-and the maps acting on every spectator fiber separately.
+and the exact virtual factorizations of the ordinary MPS boundary map.
 
 ## Main definitions
 
 * `tailBoundaryMapES` and `leftBoundaryMapES` are the Euclidean spectator maps.
 * `tailVirtualMapES` and `leftVirtualMapES` are their virtual common-factorization maps.
-* `boundaryFiberwiseMap` applies a virtual endomorphism independently on every fiber.
 * `physicalReassocES` identifies the two parenthesizations of a three-block physical chain.
 * `reassocTailBoundaryMapES` places a whole-increment tail map in the left-associated ambient
   chain.
@@ -32,7 +29,6 @@ and the maps acting on every spectator fiber separately.
 * `physicalReassocES_comp_groundSpaceMapES` and
   `reassocTailBoundaryMapES_comp_tailVirtualMapES` give the reassociated full-map and tail-map
   factorizations.
-* `norm_boundaryFiberwiseMap_le` bounds a fiberwise map uniformly in its spectator type.
 
 ## Three-interval coordinates for boundary maps
 
@@ -368,174 +364,6 @@ theorem reassocTailBoundaryMapES_comp_tailVirtualMapES
   rw [reassocTailBoundaryMapES, ContinuousLinearMap.comp_assoc,
     tailBoundaryMapES_comp_tailVirtualMapES,
     physicalReassocES_comp_groundSpaceMapES]
-
-/-! ### Fiberwise Gram identities -/
-
-/-- The Euclidean virtual-matrix fiber at a spectator configuration. -/
-noncomputable def boundaryFamilyFiber {S : Type*} [Fintype S]
-    (x : BoundaryFamilySpace (D := D) S) (s : S) :
-    EuclideanSpace ℂ (Fin D × Fin D) :=
-  WithLp.toLp 2 fun p => x (s, p)
-
-/-- A flattened family fiber is the Frobenius coordinate vector of the
-corresponding matrix in `boundaryFamilyEquiv`. -/
-theorem boundaryFamilyFiber_eq_frobeniusEquivEuclidean
-    {S : Type*} [Fintype S]
-    (x : BoundaryFamilySpace (D := D) S) (s : S) :
-    boundaryFamilyFiber (D := D) x s =
-      Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-        (boundaryFamilyEquiv (D := D) S x s) := by
-  rw [boundaryFamilyEquiv_apply_apply,
-    (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).apply_symm_apply]
-  rfl
-
-/-- Apply an endomorphism independently to every virtual-matrix fiber. -/
-noncomputable def boundaryFiberwiseMap (S : Type*) [Fintype S]
-    (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D)) :
-    BoundaryFamilySpace (D := D) S →L[ℂ] BoundaryFamilySpace (D := D) S :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun x => WithLp.toLp 2 fun sp => G (boundaryFamilyFiber (D := D) x sp.1) sp.2
-      map_add' := by
-        intro x y
-        apply PiLp.ext
-        rintro ⟨s, p⟩
-        change (G (boundaryFamilyFiber (D := D) (x + y) s)) p = _
-        rw [show boundaryFamilyFiber (D := D) (x + y) s =
-            boundaryFamilyFiber (D := D) x s + boundaryFamilyFiber (D := D) y s by
-          apply PiLp.ext
-          intro q
-          rfl, map_add]
-        rfl
-      map_smul' := by
-        intro c x
-        apply PiLp.ext
-        rintro ⟨s, p⟩
-        change (G (boundaryFamilyFiber (D := D) (c • x) s)) p = _
-        rw [show boundaryFamilyFiber (D := D) (c • x) s =
-            c • boundaryFamilyFiber (D := D) x s by
-          apply PiLp.ext
-          intro q
-          rfl, map_smul]
-        rfl }
-
-/-- Evaluation of a fiberwise map at one family and matrix index. -/
-@[simp]
-theorem boundaryFiberwiseMap_apply_apply (S : Type*) [Fintype S]
-    (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D))
-    (x : BoundaryFamilySpace (D := D) S) (s : S) (p : Fin D × Fin D) :
-    boundaryFiberwiseMap (D := D) S G x (s, p) =
-      G (boundaryFamilyFiber (D := D) x s) p := rfl
-
-/-- The fiber of a fiberwise map is the original fiber acted on by the
-virtual endomorphism. -/
-@[simp]
-theorem boundaryFamilyFiber_boundaryFiberwiseMap
-    (S : Type*) [Fintype S]
-    (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D))
-    (x : BoundaryFamilySpace (D := D) S) (s : S) :
-    boundaryFamilyFiber (D := D) (boundaryFiberwiseMap (D := D) S G x) s =
-      G (boundaryFamilyFiber (D := D) x s) := by
-  apply PiLp.ext
-  intro p
-  rfl
-
-/-- In matrix coordinates, a fiberwise map acts on the Frobenius coordinate
-vector of each matrix fiber. -/
-@[simp]
-theorem boundaryFamilyEquiv_boundaryFiberwiseMap_apply
-    (S : Type*) [Fintype S]
-    (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D))
-    (x : BoundaryFamilySpace (D := D) S) (s : S) :
-    boundaryFamilyEquiv (D := D) S
-        (boundaryFiberwiseMap (D := D) S G x) s =
-      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm
-        (G (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-          (boundaryFamilyEquiv (D := D) S x s))) := by
-  apply (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).injective
-  rw [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).apply_symm_apply,
-    ← boundaryFamilyFiber_eq_frobeniusEquivEuclidean,
-    boundaryFamilyFiber_boundaryFiberwiseMap,
-    boundaryFamilyFiber_eq_frobeniusEquivEuclidean]
-
-/-- Fiberwise maps preserve composition. -/
-theorem boundaryFiberwiseMap_comp (S : Type*) [Fintype S]
-    (G H : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D)) :
-    (boundaryFiberwiseMap (D := D) S G).comp (boundaryFiberwiseMap (D := D) S H) =
-      boundaryFiberwiseMap (D := D) S (G.comp H) := by
-  apply ContinuousLinearMap.ext
-  intro x
-  apply PiLp.ext
-  rintro ⟨s, p⟩
-  rfl
-
-/-- The fiberwise identity is the identity on the flattened family space. -/
-theorem boundaryFiberwiseMap_id (S : Type*) [Fintype S] :
-    boundaryFiberwiseMap (D := D) S (ContinuousLinearMap.id ℂ _) =
-      ContinuousLinearMap.id ℂ (BoundaryFamilySpace (D := D) S) := by
-  apply ContinuousLinearMap.ext
-  intro x
-  apply PiLp.ext
-  rintro ⟨s, p⟩
-  rfl
-
-/-- Fiberwise lifting preserves subtraction. -/
-theorem boundaryFiberwiseMap_sub (S : Type*) [Fintype S]
-    (G H : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D)) :
-    boundaryFiberwiseMap (D := D) S (G - H) =
-      boundaryFiberwiseMap (D := D) S G - boundaryFiberwiseMap (D := D) S H := by
-  apply ContinuousLinearMap.ext
-  intro x
-  rfl
-
-/-- Inner products against a fiberwise map split exactly as a finite direct sum. -/
-theorem inner_boundaryFiberwiseMap (S : Type*) [Fintype S]
-    (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D))
-    (x y : BoundaryFamilySpace (D := D) S) :
-    inner ℂ y (boundaryFiberwiseMap (D := D) S G x) =
-      ∑ s : S, inner ℂ (boundaryFamilyFiber (D := D) y s)
-        (G (boundaryFamilyFiber (D := D) x s)) := by
-  rw [PiLp.inner_apply]
-  simp only [boundaryFiberwiseMap_apply_apply, Fintype.sum_prod_type,
-    boundaryFamilyFiber, PiLp.inner_apply]
-
-/-- Applying the same operator independently on each boundary fiber does not
-increase its operator norm. This estimate is uniform in the finite spectator
-type and remains valid when that type is empty. -/
-theorem norm_boundaryFiberwiseMap_le (S : Type*) [Fintype S]
-    (G : EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ]
-      EuclideanSpace ℂ (Fin D × Fin D)) :
-    ‖boundaryFiberwiseMap (D := D) S G‖ ≤ ‖G‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg G) fun x ↦ ?_
-  rw [← sq_le_sq₀ (norm_nonneg _) (mul_nonneg (norm_nonneg G) (norm_nonneg x)),
-    mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-  calc
-    ∑ sp : S × (Fin D × Fin D),
-        ‖boundaryFiberwiseMap (D := D) S G x sp‖ ^ 2 =
-        ∑ s, ∑ p, ‖G (boundaryFamilyFiber (D := D) x s) p‖ ^ 2 := by
-      rw [Fintype.sum_prod_type]
-      rfl
-    _ = ∑ s, ‖G (boundaryFamilyFiber (D := D) x s)‖ ^ 2 := by
-      apply Finset.sum_congr rfl
-      intro s _
-      rw [EuclideanSpace.norm_sq_eq]
-    _ ≤ ∑ s, (‖G‖ * ‖boundaryFamilyFiber (D := D) x s‖) ^ 2 := by
-      apply Finset.sum_le_sum
-      intro s _
-      exact (sq_le_sq₀ (norm_nonneg _)
-        (mul_nonneg (norm_nonneg G) (norm_nonneg _))).mpr (G.le_opNorm _)
-    _ = ‖G‖ ^ 2 * ∑ sp : S × (Fin D × Fin D), ‖x sp‖ ^ 2 := by
-      rw [Fintype.sum_prod_type, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro s _
-      rw [mul_pow, EuclideanSpace.norm_sq_eq]
-      simp only [boundaryFamilyFiber, Finset.mul_sum]
 
 end MPSTensor
 

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Plaquette.TorusSweptPatchEndpointGeometry
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # An actual endpoint route surrounding the other flux endpoint

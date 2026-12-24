@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.Algebra.InstanceShortcuts
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Mixed Gram operators for MPS boundary maps

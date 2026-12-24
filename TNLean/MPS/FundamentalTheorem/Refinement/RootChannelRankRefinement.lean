@@ -6,20 +6,22 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
-public import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
-public import QICLean.Channel.PSDConeAutomorphism.PositivePencilBoundary
-public import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import QICLean.Channel.KrausMap.KrausRank
+public import QICLean.Channel.Semigroup.LindbladForm.GKSLTheorem
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+import QICLean.Channel.PSDConeAutomorphism.IrreduciblePositiveRoot
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Channel.PSDConeAutomorphism.UnitalChannelRank
 
 /-!
-# Tensor refinement from channel-root rank bounds and face perturbations
+# Tensor refinement from channel-root rank bounds
 
 This module derives matrix-product-state refinement and root-rigidity
 consequences for the converse of arXiv:1708.00029, Theorem 4.1, lines
-812--818, from the channel-root rank inequalities, irreducible-power
-rigidity theorems, and Choi-face boundary reductions in
-`QICLean.Channel.PSDConeAutomorphism`:
+812--818, from the channel-root rank inequalities and irreducible-power
+rigidity theorems in `QICLean.Channel.PSDConeAutomorphism`:
 
 * Any completely positive root whose Choi rank is at most that of the
   target transfer map gives a `p`-refinement on the original alphabet.
@@ -33,15 +35,14 @@ rigidity theorems, and Choi-face boundary reductions in
 * For an irreducible trace-preserving tensor, every completely positive
   root is a channel, and every complex-linear perturbation in the kernel
   of the linearized power map has zero output trace.
-* A channel root of excess Choi rank at most one admitting a supported
-  annihilating or anticommuting direction inside its Choi face yields a
-  `p`-refinement for every `p ≥ 2`.
+
+Roots that move in a linear family inside one Choi face are treated in
+`RootRankNullFamily`.
 
 **Scope restriction (structured singular transfer maps):** Each refinement
 criterion here imposes an explicit structural hypothesis on the transfer
-map or on a supplied root — unitality with irreducibility, a commuting
-projected-semigroup representation, or a supported Choi-face perturbation
-direction — relative to the unrestricted converse of arXiv:1708.00029,
+map or on a supplied root — unitality with irreducibility, or a commuting
+projected-semigroup representation — relative to the unrestricted converse of arXiv:1708.00029,
 Theorem 4.1, lines 812--818. The general singular nonunital root-selection
 problem remains open; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
@@ -149,55 +150,5 @@ theorem trace_eq_zero_of_root_power_linearization_eq_zero
     rw [← hpow]
     exact (Kraus.isChannel_mapLM B hTP).tp
   exact hF.trace_eq_zero_of_power_linearization_eq_zero hp hTPF hIrrF hH
-
-/-- A channel root of excess Choi rank at most one yields a `p`-refinement
-for `p ≥ 2` when it admits a supported annihilating direction inside its
-Choi face. Source context: arXiv:1708.00029, Theorem 4.1, converse,
-lines 812--818. -/
-theorem isPRefinable_of_supported_annihilating_root_direction
-    {d D r p : ℕ} [NeZero D] (B : MPSTensor d D) (hp : 2 ≤ p)
-    (F K : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (hF : IsChannel F)
-    (hpow : Kraus.mapLM B = F ^ p)
-    (hRank : Channel.choiRank F ≤ d + 1)
-    (hTrace : ∀ X, (K X).trace = 0)
-    (hFK : F * K = 0) (hKF : K * F = 0) (hKK : K * K = 0)
-    (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
-    (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
-    (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
-    IsPRefinable B p := by
-  obtain ⟨t, _, hChan, hLt, hPow⟩ :=
-    Channel.exists_channel_choiRank_lt_of_supported_annihilating_direction
-      F K hF hTrace hFK hKF hKK V hV G J hG hJ hJne hChoiF hChoiK
-  exact isPRefinable_of_channel_root_hasKrausRankLE B (by omega)
-    (F + (t : ℂ) • K) (hpow.trans (hPow p hp).symm)
-    ⟨Channel.choiRank (F + (t : ℂ) • K), by omega,
-      Channel.hasKrausCard_choiRank_of_cp hChan.cp⟩
-
-/-- A channel root of excess Choi rank at most one yields a `p`-refinement
-for `p ≥ 2` when it admits a supported anticommuting square-zero direction
-annihilated by `F ^ 2` inside its Choi face. Source context:
-arXiv:1708.00029, Theorem 4.1, converse, lines 812--818. -/
-theorem isPRefinable_of_supported_anticommuting_root_direction
-    {d D r p : ℕ} [NeZero D] (B : MPSTensor d D) (hp : 2 ≤ p)
-    (F K : Module.End ℂ (Matrix (Fin D) (Fin D) ℂ)) (hF : IsChannel F)
-    (hpow : Kraus.mapLM B = F ^ p)
-    (hRank : Channel.choiRank F ≤ d + 1)
-    (hTrace : ∀ X, (K X).trace = 0)
-    (hMixed : F * K + K * F = 0) (hKK : K * K = 0) (hSqK : F ^ 2 * K = 0)
-    (V : Matrix (Fin D × Fin D) (Fin r) ℂ) (hV : Vᴴ * V = 1)
-    (G J : Matrix (Fin r) (Fin r) ℂ) (hG : G.PosDef)
-    (hJ : J.IsHermitian) (hJne : J ≠ 0)
-    (hChoiF : ChoiRectangular.choiMatrix F = V * G * Vᴴ)
-    (hChoiK : ChoiRectangular.choiMatrix K = V * J * Vᴴ) :
-    IsPRefinable B p := by
-  obtain ⟨t, _, hChan, hLt, hPow⟩ :=
-    Channel.exists_channel_choiRank_lt_of_supported_anticommuting_direction
-      F K hF hTrace hMixed hKK hSqK V hV G J hG hJ hJne hChoiF hChoiK
-  exact isPRefinable_of_channel_root_hasKrausRankLE B (by omega)
-    (F + (t : ℂ) • K) (hpow.trans (hPow p hp).symm)
-    ⟨Channel.choiRank (F + (t : ℂ) • K), by omega,
-      Channel.hasKrausCard_choiRank_of_cp hChan.cp⟩
 
 end MPSTensor

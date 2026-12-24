@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ChangingTargetStep
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
+public import QICLean.ManyBody.Sites.CutMatrix
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.CenteredWindow
 
 /-!
 # Accuracy-dependent window and polynomial parameters

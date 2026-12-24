@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
-public import TNLean.MPS.Operator.Simple.CommutingForm
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Product realization from physical-sector coordinates

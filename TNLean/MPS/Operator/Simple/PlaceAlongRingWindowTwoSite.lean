@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Operator.Simple.CommutingForm
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Two-site cyclic window placements in pair coordinates

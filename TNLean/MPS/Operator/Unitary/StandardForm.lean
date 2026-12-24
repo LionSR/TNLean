@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.Operator.Unitary.SourceUV
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Two-site source-gate equations

@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 public import TNLean.PEPS.Approximation.PolynomialPEPSExplicitConstant
-public import TNLean.PEPS.Approximation.Exact.ExactFiniteException
 public import TNLean.PEPS.Approximation.Information.RangeAngularInformation
 public import TNLean.PEPS.Approximation.NestedPatches.RangeNestedPatchApproximation
-public import TNLean.PEPS.AreaLaw.SquareAreaLawExplicitConstant
+public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
+import TNLean.PEPS.Approximation.Exact.ExactFiniteException
+import TNLean.PEPS.AreaLaw.SquareAreaLawExplicitConstant
 
 /-!
 # Polynomial PEPS approximation at interaction range `R`

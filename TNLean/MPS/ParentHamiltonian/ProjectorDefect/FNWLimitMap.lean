@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferConvention
-public import QICLean.Kraus.PrimitiveFixedPoint
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 
 /-!

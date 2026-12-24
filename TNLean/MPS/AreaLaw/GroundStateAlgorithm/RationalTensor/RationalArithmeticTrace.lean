@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
 public import Mathlib.Control.Monad.Writer
-public import Mathlib.Algebra.Group.TypeTags.Basic
-public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Data.List.MinMax
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
 
 /-!
 # Records of rational arithmetic operations

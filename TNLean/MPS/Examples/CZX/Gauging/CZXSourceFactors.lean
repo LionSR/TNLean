@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.ComplexOfInt
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.Examples.CZX.Gauging.CZXDaggerGauge
-public import TNLean.MPS.Operator.Unitary.SourceFactors
-public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Displayed CZX source factors

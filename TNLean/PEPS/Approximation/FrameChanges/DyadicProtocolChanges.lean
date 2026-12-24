@@ -8,7 +8,8 @@ module
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import QICLean.Circuit.Party.Sheet.StackChange
+public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
 # The changes of the dyadic protocol as bounded changes
@@ -17,29 +18,22 @@ Each change of the schedule of Proposition 7.1 of the polynomial-PEPS manuscript
 following operations on the sheets (`06-geometry.tex`, lines 135–241, 328–339 and 507–541):
 a direct repainting, the resize of one hole, the point treatment of one mark of a bulk
 operation or its removal, a birth or death on one sheet, and the lens exchange of two sheets.
-The step theorems of these operations each produce an original circuit, a word or a chain of
-pair resources on the registers of the encoded frames. This file turns each of them into a
-bounded change (`QuantumCircuit.Party.OriginalCircuit.IsBoundedChange`) whose participants are
-parties used by the event of the change (`Approximation.EventUses`), with the raw owners of the
-frames read through the party map of the repainting (`Approximation.labelParty`). The placeholder
+The step theorems of these operations each produce a circuit of a few parties on the registers of
+the encoded frames. This file shows that these parties are used by the event of the change
+(`Approximation.EventUses`), with the raw owners of the frames read through the party map of the
+repainting (`Approximation.labelParty`), and turns the lens exchange into a bounded change
+(`QuantumCircuit.Party.OriginalCircuit.IsBoundedChange`). The placeholder
 label of a repainting is read as the fresh placeholder party of that repainting
 (`06-geometry.tex`, lines 91–100).
 
 * `Approximation.eventUses_labelParty_protocolLevelLabels`,
-  `Approximation.eventUses_labelParty_newParty`,
-  `Approximation.eventUses_labelParty_guidePlaceholder` : the labels that a repainting reads,
-  those of the nine blocks around the repainted block, its new label and the placeholder, are held
+  `Approximation.eventUses_labelParty_newParty` : the labels that a repainting reads,
+  those of the nine blocks around the repainted block and its new label, are held
   by parties the repainting uses.
-* `Approximation.eventUses_labelParty_protocolLevelLabels_junction`,
-  `Approximation.coe_subset_eventUses_of_junctionWindow`,
-  `Approximation.coe_subset_eventUses_of_junctionWindow_placeholder` : the labels of the blocks
+* `Approximation.eventUses_labelParty_protocolLevelLabels_junction` : the labels of the blocks
   of the root square among the nine blocks that a resize reads are held by parties the resize
   uses; a block outside the root square carries the placeholder label.
-* `Approximation.isBoundedChange_of_step` : the small-patch rewrites (direct repaintings, resizes
-  and point treatments) as bounded changes.
-* `Approximation.isBoundedChange_of_birth`, `Approximation.isBoundedChange_of_death`,
-  `Approximation.isBoundedChange_of_exchange` : the bulk births, deaths and lens exchanges as
-  bounded changes.
+* `Approximation.isBoundedChange_of_exchange` : the lens exchanges as bounded changes.
 
 The frames of the sheets and the premises of the step theorems are those of the step theorems;
 this file does not construct them.
@@ -203,10 +197,10 @@ theorem coe_subset_eventUses_of_junctionWindow (R : RepaintedSquare k) (J : Dyad
   obtain ⟨R', hR', hin, rfl⟩ := hP x hx
   exact eventUses_labelParty_protocolLevelLabels_junction R J hd hR' hin
 
-/-- **Parties of a junction resize.** The parties of `resize_step` at the junction `J`, read
-through the party map of a repainting `R` at the end of the pass to the level of `J`, are used
-by the resize at `J`, except possibly the placeholder party of `R`, which holds the label of the
-blocks outside the root square.
+/-- **Parties of a junction resize.** The parties of `resize_step` at the junction
+`J`, read through the party map of a repainting `R` at the end of the pass to the level of `J`, are
+used by the resize at `J`, except possibly the placeholder party of `R`, which holds the label of
+the blocks outside the root square.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 91–100, 127–131, 529–541 and 594. -/
 theorem coe_subset_eventUses_of_junctionWindow_placeholder (R : RepaintedSquare k)
@@ -243,116 +237,6 @@ theorem IsProtocolConstants.lt_one_div_four_thousand {K₀ ε₀ ν a D B₀ : �
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
   {Party : Type} [Fintype Party] [DecidableEq Party] {Ω : EuclideanSpace ℂ (ι → Fin q)}
   {S : Set Party} {r K : ℕ} {ε : ℝ}
-
-/-- **A small-patch rewrite as a bounded change.** The conclusion of the step theorems of the
-direct repaintings, resizes and point treatments (`directRepainting_step`, `resize_step`,
-`pointTreatment_step` and their forms for readings): a circuit with at most one nonprivate gate,
-participants in a set `P` of parties, and expansion bounds, is a bounded change from `Ω_F` to
-`Ω_{F'}` with participants in any set containing `P`.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 481–541 and 572–583; Lemma 6.3
-`lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
-theorem isBoundedChange_of_step {F F' : Frame pos q Party} {P : Finset Party} (hP : ↑P ⊆ S)
-    (h : ∃ w : OriginalCircuit F.system F'.system, w.nonprivateCount ≤ 1 ∧
-      (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑P) ∧ w.IsExpansionBounded r (K : ℝ) ∧
-      w.IsMonomialBounded K ∧
-      ‖toEuclideanLin w.op (F.regRef Ω) - F'.regRef Ω‖ ≤ ε) :
-    ∃ c : OriginalCircuit F.system F'.system,
-      c.IsBoundedChange S r K ε (F.regRef Ω) (F'.regRef Ω) :=
-  let ⟨w, h₁, h₂, h₃, h₄, h₅⟩ := h
-  ⟨w, h₁, fun γ => (h₂ γ).trans hP, h₃, h₄, h₅⟩
-
-/-- **A direct repainting of the protocol as a bounded change.** At the constants of the protocol,
-the direct repainting of a square `R` of level `n ≤ K₀ t`, from the reading of the level labels
-with the blocks of `done` repainted to the reading with `R` repainted as well, with raw owners
-read through the party map of `R` and the fresh placeholder party of `R`, is a bounded change whose
-participants are used by the repainting, with error `(2 b + 1) L⁻²⁰` and at most `2 b` pair
-sources in each monomial for `b = protocolPatchBound ε₀ ν`.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 91–100, 507–527, 559–570 and 572–596;
-Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
-theorem directRepainting_isBoundedChange {K₀ ε₀ ν a D B₀ : ℝ}
-    (hc : IsProtocolConstants K₀ ε₀ ν a D B₀) (hm : IsDirectRepaintingRatio K₀ ε₀ ν) {L : ℕ}
-    (hL : 2 ≤ L) {n : ℝ} (hn : 0 < n) (hK : n ≤ K₀ * (D * Real.log L)) {v : ℝ × ℝ}
-    (hv : IsGenericDisplacement v) (R : RepaintedSquare k) (done : Set (ℤ × ℤ))
-    {g g' : ℝ × ℝ → GuideLabel}
-    (hg : IsDisplacedReading g (blockGuide n (protocolLevelLabels k R.val.1 done)) v)
-    (hg' : IsDisplacedReading g'
-      (blockGuide n (protocolLevelLabels k R.val.1 (insert R.val.index done))) v)
-    (rank : GuideLabel → ℕ) {V V' : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
-    (hV' : ∀ c ∈ V', IsTrueVertex g' c)
-    (hVc : ∀ c ∈ closedBall (blockCorner n R.val.index) (3 * n), IsTrueVertex g c → c ∈ V)
-    (hVc' : ∀ c ∈ closedBall (blockCorner n R.val.index) (3 * n), IsTrueVertex g' c → c ∈ V')
-    (hVV' : ∀ c ∉ squareCorners n R.val.index, (c ∈ V ↔ c ∈ V'))
-    (hole patch : ℝ × ℝ → SquarePatch pos q)
-    (hhole : ∀ z, (hole z).center = z ∧ (hole z).scale = holeRadius ε₀ n (D * Real.log L))
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = patchRadius ν n)
-    (hpV : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    (hpV' : (V' : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (hole z).outer (hole z').outer)
-    {C c : ℕ} (hcardHole : ∀ z, Fintype.card (hole z).Tag ≤ C * L ^ c)
-    (hcardPatch : ∀ z, Fintype.card (patch z).Tag ≤ C * L ^ c) (hΩ : ‖Ω‖ ≤ 1)
-    (hεpatch : ∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
-    (hεhole : ∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
-    ∃ w : OriginalCircuit
-        (guideFrame pos q g (labelParty R) guidePlaceholder rank V hole hpV).system
-        (guideFrame pos q g' (labelParty R) guidePlaceholder rank V' hole hpV').system,
-      w.IsBoundedChange {p | EventUses (.inl R.val) p} (2 * protocolPatchBound ε₀ ν)
-        ((C + 1) ^ (3 * protocolPatchBound ε₀ ν) *
-          (16 * protocolPatchBound ε₀ ν ^ 2 * (C + 1) ^ (6 * protocolPatchBound ε₀ ν) + 1) ^
-            (2 * protocolPatchBound ε₀ ν) *
-          L ^ (3 * protocolPatchBound ε₀ ν * c +
-            4 * protocolPatchBound ε₀ ν * (3 * protocolPatchBound ε₀ ν * c + 30)))
-        ((2 * protocolPatchBound ε₀ ν + 1) * ((L : ℝ) ^ 20)⁻¹)
-        ((guideFrame pos q g (labelParty R) guidePlaceholder rank V hole hpV).regRef Ω)
-        ((guideFrame pos q g' (labelParty R) guidePlaceholder rank V' hole hpV').regRef Ω) ∧
-      w.IsSourceBounded (2 * protocolPatchBound ε₀ ν) := by
-  obtain ⟨P, -, hP, w, h₁, h₂, h₃, h₄, h₅, h₆⟩ := hc.directRepainting_step hm hL hn hK hv
-    (fun Q hQ => levelLabels_insert_of_ne _ _ _ _ hQ) hg hg' (labelParty R) guidePlaceholder
-    rank hV hV' hVc hVc' hVV' hole patch hhole hpatch hpV hpV' hcardHole hcardPatch hΩ hεpatch
-    hεhole
-  exact ⟨w, ⟨h₁, fun γ => (h₂ γ).trans (coe_subset_eventUses_of_window R done _ hP),
-    by exact_mod_cast h₃, h₄, h₅⟩, h₆⟩
-
-/-- **A birth as a bounded change.** The conclusion of the step theorems of the bulk births
-(`bandBirth_step_guideFrame`, `centralBirth_step_guideFrame`): an allowed word using only the old
-and the new owner `P∘`, `Q∘`, with at most one pair source and error `ε`, is a bounded change from
-`Ω_F` to `Ω_{F'}`, for every `r` and every `K ≥ 1`, with participants in any set containing `P∘` and
-`Q∘`.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 155–221, 357–387 and 440–445; Lemma 6.5
-`lem:birth`, `05-frames.tex`. -/
-theorem isBoundedChange_of_birth {F F' : Frame pos q Party} {P Q : Party} (hP : P ∈ S)
-    (hQ : Q ∈ S) (hK : 1 ≤ K)
-    (h : ∃ w : Word F.system F'.system, w.IsAllowed ∧ w.UsesOnly {P, Q} ∧ w.sourceCount ≤ 1 ∧
-      ‖toEuclideanLin w.op (F.regRef Ω) - F'.regRef Ω‖ ≤ ε) :
-    ∃ c : OriginalCircuit F.system F'.system,
-      c.IsBoundedChange S r K ε (F.regRef Ω) (F'.regRef Ω) := by
-  obtain ⟨w, hw, hu, hs, he⟩ := h
-  refine ⟨_, (Word.isBoundedChange_toOriginalCircuit hw hu hs hK he).mono ?_ le_rfl le_rfl
-    le_rfl⟩
-  rintro x (rfl | rfl)
-  exacts [hP, hQ]
-
-/-- **A death as a bounded change.** The conclusion of the step theorem of the bulk deaths
-(`bandDeath_step_guideFrame`): an allowed chain using only `P∘` and `Q∘`, whose gates are pair
-effects, at most one of them, with error `ε`, is a bounded change from `Ω_F` to `Ω_{F'}`, for every
-`r ≥ 1` and every `K ≥ 1`, with participants in any set containing `P∘` and `Q∘`.
-
-Polynomial-PEPS manuscript, `06-geometry.tex`, lines 183–221, 357–387 and 440–445; Lemma 6.5
-`lem:birth`, `05-frames.tex`. -/
-theorem isBoundedChange_of_death {F F' : Frame pos q Party} {P Q : Party} (hP : P ∈ S)
-    (hQ : Q ∈ S) (hr : 1 ≤ r) (hK : 1 ≤ K)
-    (h : ∃ M : PartyCircuit (ChainGate (P := Party)) F.system F'.system,
-      M.IsAllowed chainEv ChainGate.IsAllowed ∧ M.UsesOnly {P, Q} ∧
-      M.ForallGate (fun _ _ _ g ↦ Sum.isRight g) ∧ M.numGates ≤ 1 ∧
-      ‖toEuclideanLin (M.op chainEv) (F.regRef Ω) - F'.regRef Ω‖ ≤ ε) :
-    ∃ c : OriginalCircuit F.system F'.system,
-      c.IsBoundedChange S r K ε (F.regRef Ω) (F'.regRef Ω) := by
-  obtain ⟨M, hM, hu, -, hn, he⟩ := h
-  refine ⟨_, (Monomial.isBoundedChange_toOriginalCircuit hM hu hn hr hK he).mono ?_ le_rfl
-    le_rfl le_rfl⟩
-  rintro x (rfl | rfl)
-  exacts [hP, hQ]
 
 /-- **The lens exchange as a bounded change.** The conclusion of the step theorem of the lens
 exchange (`edgeExchange_step_guideFrame`): an allowed relabelling `g` of the bases of the parties

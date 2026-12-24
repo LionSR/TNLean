@@ -5,27 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
-public import QICLean.Probability.PoissonWord.ContractionWord
 public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
-public import QICLean.ManyBody.PoissonWord.LatticeOmission
-public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.ManyBody.Sites.Template.Rows
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
-public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
-public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
 public import QICLean.Probability.PoissonWord.PoissonContractionDecay
+public import TNLean.PEPS.AreaLaw.BoundaryTheorem
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
+public import QICLean.ManyBody.PoissonWord.LatticeOmission
+import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Channel.Dilation.RestoringNorm
+import QICLean.Probability.PoissonWord.ContractionWord
 
 /-!
 # Proposition 10.2: amplification
@@ -57,9 +48,6 @@ the output bound, with `K = 4(M + 2)`.
 * `TNLean.PEPS.AreaLaw.amplificationBound_of_locality`: Proposition 10.2 with the constant
   `amplificationConstant` and the threshold `amplificationThreshold`, explicit in
   `q, R, J, Δ, C₀, M` and the filter-locality constants `C₃, c₃` of the positive constraints.
-* `TNLean.PEPS.AreaLaw.uniformAreaLaw_of_collar_twoFamilies`: the uniform area law from
-  Propositions 9.6 and 11.2 alone, taken as hypotheses. Both are proved, and
-  `uniformAreaLaw` is the unconditional Theorem 1.1.
 
 ## References
 
@@ -669,12 +657,12 @@ private theorem amplification_mutualInformation_le {q R : ℕ} [NeZero q] {J Δ 
 lines 261–296, proof at lines 298–576), for the Hamiltonian parameters `q, R, J`, a gap
 `Δ > 0`, `C₀ > 0` and an integer `M`. Let `C₃ ≥ 0`, `c₃ > 0` be the constants of the
 filter-locality tail of the positive constraints, in the form of
-`latticePositiveConstraints_of_locality`. Then the conclusion of `AmplificationBound` holds
+`latticePositiveConstraints_of_locality`. Then the amplification bound holds
 with the constant `C₂ = amplificationConstant q R J Δ C₀ C₃ c₃ M` and the threshold
 `max N₂ (Exponents.collarRadiusThreshold C₂ 1)`, `N₂ = amplificationThreshold q R J Δ C₀ C₃ c₃
 M`. At the named constants `C₃ = latticePositiveConstraintConst R J Δ p` and
 `c₃ = latticePositiveConstraintRate R J Δ p`, `p = 10⁶`, this is
-`amplificationBound_explicit`. -/
+`amplificationBoundAt_explicit`. -/
 theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (hΔ : 0 < Δ)
     (hC₀ : 0 < C₀) (hC₃ : 0 ≤ C₃) (hc₃ : 0 < c₃)
     (htail : ∀ {n : Type} [Fintype n] [DecidableEq n]
@@ -696,44 +684,10 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
             (centeredFilter Exponents.amplificationPower (Δ / 2) H Ω h))‖ ≤
         C₃ * Real.exp (-(c₃ * l ^ kernelExponent Exponents.amplificationPower)))
     (M : ℕ) :
-    ∀ n : ℕ, 2 ≤ n → max (amplificationThreshold q R J Δ C₀ C₃ c₃ M)
-        (Exponents.collarRadiusThreshold (amplificationConstant q R J Δ C₀ C₃ c₃ M) 1) ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
-            ((A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-              C₀ * (n : ℝ) ^ 2 →
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-              C₀ * n →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
-            ∃ r : ℕ, (r : ℝ) ≤ amplificationConstant q R J Δ C₀ C₃ c₃ M *
-                (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
-                Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
-                  (A.filter fun x ↦ x.val ∈ ambientDilation T
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
-                ManyBody.regionMutualInformation Ω X Jset ≤
-                  amplificationConstant q R J Δ C₀ C₃ c₃ M * ((n : ℝ) ^ M)⁻¹) ∧
-              ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-                  (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
-                      (n : ℝ) ^ (Exponents.beta : ℝ) <
-                    ((supDist t z : ℤ) : ℝ)) →
-                graphNeighborhood (planeDomainGraph Λ)
-                    (A.filter fun x ↦ x.val ∈ ambientDilation T
-                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A) := by
-  intro n hn2 hnN Λ h hh hhJ E₀ Ω hΩ hgap hspan A T hcard hXcut hYcut hScut hI
+    AmplificationBoundAt q R J Δ C₀ M (amplificationConstant q R J Δ C₀ C₃ c₃ M)
+      (max (amplificationThreshold q R J Δ C₀ C₃ c₃ M)
+        (Exponents.collarRadiusThreshold (amplificationConstant q R J Δ C₀ C₃ c₃ M) 1)) := by
+  intro n hn2 hnN Λ Ω ⟨h, hh, hhJ, E₀, hΩ, hgap, hspan⟩ A T ⟨hI, hXcut, hScut, hYcut, hcard⟩
   have hC₂0 := amplificationConstant_nonneg q R J Δ hC₀.le C₃ c₃ M
   have hcol := fun r hr ↦ graphNeighborhood_collar_subset_of_threshold_le _
     ((le_max_right _ _).trans hnN) r hr Λ A T
@@ -786,9 +740,8 @@ theorem amplificationBound_of_locality {q R : ℕ} {J Δ C₀ C₃ c₃ : ℝ} (
   rw [hC₂eq]
   have hn1 : 1 ≤ n := by omega
   -- The regions of Proposition 10.2.
-  set L := ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ with hLdef
   set X := A.filter fun x ↦ x.val ∈ T with hXdef
-  set S₀ := A.filter fun x ↦ x.val ∈ ambientDilation T L with hS₀def
+  set S₀ := collarPart A T n with hS₀def
   set Y := S₀ \ X with hYdef
   have hXS : X ⊆ S₀ := by
     intro x hx
@@ -846,49 +799,15 @@ noncomputable def amplificationThresholdExplicit (q R : ℕ) (J Δ C₀ : ℝ) (
 
 /-- **Proposition 10.2 at the named constants** (`prop:amplification`, `09-amplification.tex`
 lines 261–296, proof at lines 298–576), for the Hamiltonian parameters `q, R, J`, a gap
-`Δ > 0`, `C₀ > 0` and an integer `M`. The conclusion of `AmplificationBound` holds with the
+`Δ > 0`, `C₀ > 0` and an integer `M`. The amplification bound holds with the
 constant `C₂ = amplificationConstantExplicit q R J Δ C₀ M` and the threshold
 `max N₂ (Exponents.collarRadiusThreshold C₂ 1)`, `N₂ = amplificationThresholdExplicit q R J Δ C₀ M`.
 No sign condition on `J` is needed. -/
-theorem amplificationBound_explicit (q R : ℕ) {J Δ C₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 < C₀)
+theorem amplificationBoundAt_explicit (q R : ℕ) {J Δ C₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 < C₀)
     (M : ℕ) :
-    ∀ n : ℕ, 2 ≤ n → max (amplificationThresholdExplicit q R J Δ C₀ M)
-        (Exponents.collarRadiusThreshold (amplificationConstantExplicit q R J Δ C₀ M) 1) ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ (A : Finset ↥Λ) (T : Finset (ℤ × ℤ)),
-            ((A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-              C₀ * (n : ℝ) ^ 2 →
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                A.filter fun x ↦ x.val ∈ T)).card : ℝ) ≤ C₀ * n →
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-              C₀ * n →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              C₀ * (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) →
-            ∃ r : ℕ, (r : ℝ) ≤ amplificationConstantExplicit q R J Δ C₀ M *
-                (n : ℝ) ^ (Exponents.radiusExponent : ℝ) ∧
-              (∀ X ⊆ A.filter (fun x ↦ x.val ∈ T), ∀ Jset : Finset ↥Λ,
-                Disjoint Jset (graphNeighborhood (planeDomainGraph Λ)
-                  (A.filter fun x ↦ x.val ∈ ambientDilation T
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r)) →
-                ManyBody.regionMutualInformation Ω X Jset ≤
-                  amplificationConstantExplicit q R J Δ C₀ M * ((n : ℝ) ^ M)⁻¹) ∧
-              ((∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-                  (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
-                      (n : ℝ) ^ (Exponents.beta : ℝ) <
-                    ((supDist t z : ℤ) : ℝ)) →
-                graphNeighborhood (planeDomainGraph Λ)
-                    (A.filter fun x ↦ x.val ∈ ambientDilation T
-                      ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A) := by
+    AmplificationBoundAt q R J Δ C₀ M (amplificationConstantExplicit q R J Δ C₀ M)
+      (max (amplificationThresholdExplicit q R J Δ C₀ M)
+        (Exponents.collarRadiusThreshold (amplificationConstantExplicit q R J Δ C₀ M) 1)) := by
   have hpw : 1 ≤ Exponents.amplificationPower := by norm_num [Exponents.amplificationPower]
   exact amplificationBound_of_locality (q := q) (R := R)
     (C₃ := latticePositiveConstraintConst R J Δ Exponents.amplificationPower)
@@ -899,39 +818,10 @@ theorem amplificationBound_explicit (q R : ℕ) {J Δ C₀ : ℝ} (hΔ : 0 < Δ)
       norm_latticePositiveConstraint_sub_map_le hpw R hΔ hH hΩ hh hhJ L hcontr hunit hherm hfix
         hl hτ) M
 
-/-- **Proposition 10.2 at the named constants, as `AmplificationBoundAt`**
-(`prop:amplification`, `09-amplification.tex` lines 261–296). For `Δ > 0`, `C₀ > 0` and an
-integer `M`, the amplification bound holds with the constant
-`C₂ = amplificationConstantExplicit q R J Δ C₀ M` and the threshold
-`max N₂ (Exponents.collarRadiusThreshold C₂ 1)` of `amplificationBound_explicit`. -/
-theorem amplificationBoundAt_explicit (q R : ℕ) {J Δ C₀ : ℝ} (hΔ : 0 < Δ) (hC₀ : 0 < C₀)
-    (M : ℕ) :
-    AmplificationBoundAt q R J Δ C₀ M (amplificationConstantExplicit q R J Δ C₀ M)
-      (max (amplificationThresholdExplicit q R J Δ C₀ M)
-        (Exponents.collarRadiusThreshold (amplificationConstantExplicit q R J Δ C₀ M) 1)) :=
-  amplificationBound_explicit (J := J) q R hΔ hC₀ M
-
 /-- **Proposition 10.2** (`prop:amplification`, `09-amplification.tex` lines 261–296, proof at
-lines 298–576), for the Hamiltonian parameters `q, R, J` and every gap `Δ > 0`. Fix `C₀ > 0`
-and an integer `M ≥ 1`. Beyond a threshold chosen before the domain,
-the Hamiltonian, the cut and the target, the collar hypotheses give an integer radius
-`r ≤ C_M n^((1-ε)/α)` such that every part of `X = A ∩ T` has mutual information at most
-`C_M n^(-M)` with every set avoiding `N_{2r}(S₀)`, and `N_{2r}(S₀) ⊆ A` under the cut clearance
-`dist_∞(T, Z) > L + n^β`. The constant and the threshold are those of
-`amplificationBound_explicit`. -/
-theorem amplificationBound {q R : ℕ} {J Δ : ℝ} (hΔ : 0 < Δ) : AmplificationBound q R J Δ := by
-  intro C₀ hC₀ M _
-  exact ⟨_, _, amplificationBound_explicit (J := J) q R hΔ hC₀ M⟩
-
-/-- **Theorem 1.1 from Propositions 9.6 and 11.2.** With Proposition 10.2 proved, the uniform
-area law follows from the sublinear collar bound and the two-family decomposition. This is
-the source proof of Theorem 1.1 (`10-geometry.tex`, lines 803–857); it does not prove
-Propositions 9.6 and 11.2, so it is not a proof of Theorem 1.1. -/
-theorem uniformAreaLaw_of_collar_twoFamilies
-    (hconst : ∀ q : ℕ, 1 ≤ q → ∀ R : ℕ, ∀ J Δ : ℝ, 0 < J → 0 < Δ →
-      ∃ D₀ Ctpl : ℝ, SublinearCollarBound q R J Δ D₀ Ctpl ∧ TwoFamilyDecomposition D₀ Ctpl) :
-    UniformAreaLaw :=
-  uniformAreaLaw_of_collar_amplification_twoFamilies hconst
-    fun _ _ _ _ _ _ hΔ => amplificationBound hΔ
+lines 298–576), for the Hamiltonian parameters `q, R, J` and every gap `Δ > 0`. The constant
+and the threshold are those of `amplificationBoundAt_explicit`. -/
+theorem amplificationBound {q R : ℕ} {J Δ : ℝ} (hΔ : 0 < Δ) : AmplificationBound q R J Δ :=
+  fun _ hC₀ M _ ↦ ⟨_, _, amplificationBoundAt_explicit q R hΔ hC₀ M⟩
 
 end TNLean.PEPS.AreaLaw

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.IndexInduction
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import TNLean.MPS.Tensor.Physical.SupportedPolar
 public import TNLean.MPS.Preparation.Polar.BondEmbedding
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Blocks of a chain with bond dimensions at most `D`

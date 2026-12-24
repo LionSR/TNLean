@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # MPS support on aligned blocked intervals

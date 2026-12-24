@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCircuit
 public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTensor
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # A single retained circuit realizing the even cyclic obstruction

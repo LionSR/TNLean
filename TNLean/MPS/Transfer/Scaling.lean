@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Tensor.Words.ScaledNormality
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import QICLean.Spectral.Radius.SpectralRadius
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
 
 /-!
 # Shared scaling lemmas for MPS tensors

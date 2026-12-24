@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
 public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
 # Faithful physical padding into the existing graph tensor framework

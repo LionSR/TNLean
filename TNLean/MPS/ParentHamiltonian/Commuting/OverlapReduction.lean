@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Overlap reduction for commuting parent-Hamiltonian local terms

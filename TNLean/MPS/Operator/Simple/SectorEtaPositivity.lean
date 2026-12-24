@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.Operator.Simple.SectorFactorization
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Positivity of the neighboring operators of a simple MPDO
@@ -134,12 +135,7 @@ theorem cyclicEtaTensorProduct_posSemidef
       Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
     (r : (q : Fin hη.m) → Fin D →
       Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ)
-    (hfactor : ∀ β α,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-        = Matrix.blockDiagonal' fun q =>
-            Matrix.kroneckerMap (· * ·) (l q β) (r q α))
+    (hfactor : IsSectorFactorization K hη l r)
     {N : ℕ} [NeZero N] (hN : (mpo K N).PosSemidef)
     (k : Fin N → Fin hη.m) :
     (cyclicEtaTensorProduct hη (etaOfSectorTensors hη l r) k).PosSemidef := by

@@ -5,17 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Joint intersections from support-space independence

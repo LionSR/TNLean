@@ -5,15 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Polar decomposition of a tensor injective on a set of bond pairs

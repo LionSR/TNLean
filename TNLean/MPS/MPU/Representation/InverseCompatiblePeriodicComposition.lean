@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
-public import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
+public import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
+import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
+import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
 
 /-!
 # Periodic composition in shared-boundary endpoint coordinates

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.OverlapUnion
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import QICLean.ManyBody.Sites.Lattice.Square
 public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
 
 /-!
 # Square-lattice region injectivity from the overlapping union lemma

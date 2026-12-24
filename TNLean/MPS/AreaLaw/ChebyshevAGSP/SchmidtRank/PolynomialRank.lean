@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.WindowFrequencyRank
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Support
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.WindowFrequencyRank
+import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+import QICLean.Algebra.Combinatorics.TwoWindowCounts
 
 /-!
 # The AKLV polynomial rank estimate from the original physical interactions

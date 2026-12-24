@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPrescribedOBCWindow
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
-public import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
+import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
 
 /-!
 # The quadratic solution for an arbitrary prescribed canonical OBC tensor

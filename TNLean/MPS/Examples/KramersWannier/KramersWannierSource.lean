@@ -6,10 +6,12 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
-public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
-public import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
+import QICLean.Algebra.Combinatorics.IndexInduction
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Kramers–Wannier duality: the relations of the source

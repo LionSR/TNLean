@@ -7,6 +7,13 @@ module
 
 public import TNLean.Network.DependentBond.DependentBondNetwork
 public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.ZMod.Basic
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # The honeycomb brick-wall cluster state on a labelled multigraph

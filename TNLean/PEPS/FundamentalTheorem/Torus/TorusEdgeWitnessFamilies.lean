@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 
 /-!
 # Translation-covariant absorbing gauge families on the torus
@@ -152,6 +153,7 @@ private noncomputable def transportedEdgeCoeffIdentityWitness
       exact regionInsertedCoeff_translate_coeffIdentity_conj hA hB a b R f hE Z hid hEX
         (glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z) rfl M σ τ)
 
+attribute [local irreducible] ManyBody.Edge.map in
 private theorem exists_torusCovariantAbsorbedGaugeFamily_of_referenceWitnesses
     {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)

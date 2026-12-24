@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
-public import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
+import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Local commutator inequalities for primitive sectors of a multiblock tensor
@@ -154,10 +158,8 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
         ((n + (R - 1) + k) + (R - 1 + n)) h).hamiltonian) =
           ⨆ i, ((groundSpace (A i) ((n + (R - 1) + k) + (R - 1 + n))).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap))
-    (hGap : ∀ᶠ n in atTop, ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (ManyBody.Interaction.chainTranslates R
-        ((n + (R - 1) + k) + (R - 1 + n)) h).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z)
+    (hGap : ∀ᶠ n in atTop, HasGapAboveKernel
+      (ManyBody.Interaction.chainTranslates R ((n + (R - 1) + k) + (R - 1 + n)) h).hamiltonian γ)
     (hGround : ∀ᶠ n in atTop,
       ψ n ∈ ((groundSpace (A ω) ((n + (R - 1) + k) + (R - 1 + n))).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap))

@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Models
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
-public import TNLean.Algebra.CyclicSuccessor
+public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.Algebra.CyclicSuccessor
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Bond-2 commuting-gate matrix product unitaries

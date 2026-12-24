@@ -25,27 +25,3 @@
     zero error, which is at most $L^{-1}$.
 \end{proof}
 
-\begin{lemma}[A uniform positive prefactor for a finite range]
-    \label{thm:peps_uniform_small_size_approximation}
-    \lean{TNLean.PEPS.Approximation.exists_uniform_small_size_approximation}
-    \leanok
-    \uses{thm:peps_exact_small_size_approximation}
-    Following the finite-size argument
-    in~\cite[Section~8]{OpenAI2026PolynomialPEPS}
-    (\texttt{07-assembly.tex}, lines 203--214), fix integers $q\ge1$ and
-    $L_0\ge0$, and real numbers $C$ and $c\ge0$.
-    There is a constant $C'>0$ with $C'\ge C$, chosen before $L$ and $\Omega$,
-    such that for every integer
-    $2\le L<L_0$ and every unit vector $\Omega$ on the open $L\times L$ square,
-    there is a nonzero PEPS $\Phi$ on that square with
-    $1\le D_e\le C'L^c$ on every edge and a real phase $\theta$ satisfying
-    $\|\|\Phi\|^{-1}\Phi-e^{i\theta}\Omega\|\le L^{-1}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_exact_small_size_approximation}
-    Setting $C'=\max\{C,q^{L_0^2}\}$ gives $C'>0$ and $C'\ge C$ because
-    $q\ge1$ makes the second entry of the maximum positive;
-    Lemma~\ref{thm:peps_exact_small_size_approximation} then applies at
-    each $L$.
-\end{proof}

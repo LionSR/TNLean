@@ -6,25 +6,28 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
-public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-public import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
-public import QICLean.Analysis.Exponential.TraceExponentialPerturbation
-public import Mathlib.Tactic.Module
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-public import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-public import TNLean.MPS.Operator.Periodic.TraceChainOperator
-public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import TNLean.MPS.Operator.Periodic.TraceChainHermitian
+import QICLean.Spectral.Filter.SoftTruncationHeatExpansion
+import TNLean.MPS.Operator.Periodic.TraceChainLinearCombination
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import QICLean.Algebra.Polynomial.MatrixPolynomialDegree
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TwoWindowPolynomialMPOFamily
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Exponential.MatrixBernsteinInputs
+import QICLean.Analysis.Exponential.TraceExponentialPerturbation
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # A common middle approximation before the estimated energy
@@ -714,17 +717,7 @@ theorem changingRegionalMiddleFamily_trace_and_global_decomposition
     (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
   let W := changingRegionalMiddleFamily β E J V
   let eJ := intervalShiftOrderIso huv hv
-  have hcard : Fintype.card I = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-    calc
-      Fintype.card I = Fintype.card ι *
-          Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
-          Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
-        Matrix.card_exchangedMiddleFamily_index
-      _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-        simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
-          Fintype.card_coe, ← pow_mul]
-        rw [Nat.mul_assoc, ← pow_add]
-        rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+  have hcard := card_changingRegionalMiddleFamily_index (ι := ι) (q := q) E J
   have hW : ∀ r : I, ∃ Cnew : Matrix (Fin (D r.1)) (Fin (D r.1)) ℂ,
       ∃ Anew : Fin (v - u) → MPOTensor q (D r.1),
         (W r).submatrix (fun σ z ↦ σ (eJ.symm z))

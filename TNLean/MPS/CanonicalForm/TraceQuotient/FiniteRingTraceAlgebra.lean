@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Bilinear
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
 public import TNLean.MPS.Tensor.Words.TracePairing
+import Mathlib.LinearAlgebra.Dimension.Localization
 
 /-!
 # Finite-ring trace data and the bond matrix algebra

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Boundary.BoundaryNormalization
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Superpositions with a common regular boundary density

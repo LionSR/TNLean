@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 public import TNLean.MPS.AreaLaw.ViableSet.Basic
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Bond dimensions in the span of a viable set

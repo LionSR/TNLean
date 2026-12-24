@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixReindex
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusNativeEdgeKernels
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Independent transformations of a repeated four-leg tensor

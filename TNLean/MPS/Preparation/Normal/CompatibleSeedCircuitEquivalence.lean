@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.Preparation.Circuit.StateApproximationError
 public import QICLean.Circuit.Model.Unitary
 public import QICLean.Circuit.Geometry.Ring
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 
 /-!
 # Circuit conversion through compatible coherent seeds

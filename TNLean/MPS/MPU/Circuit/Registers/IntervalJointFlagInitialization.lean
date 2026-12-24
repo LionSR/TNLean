@@ -19,7 +19,7 @@ See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 
 @[expose] public section
 
-open Matrix MPSTensor MPSPreparation
+open Matrix MPSTensor
 
 namespace MPUCircuit
 

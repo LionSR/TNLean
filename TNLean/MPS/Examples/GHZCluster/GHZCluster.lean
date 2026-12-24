@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Tensor.Physical.TensorProductSpan
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 public import TNLean.MPS.Examples.Cluster.Cluster
-public import TNLean.MPS.Examples.GHZ.GHZ
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.Tensor.Physical.TensorProduct
+import TNLean.MPS.Tensor.Physical.TensorProductSpan
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # The Z4 × Z2 GHZ-cluster tensor

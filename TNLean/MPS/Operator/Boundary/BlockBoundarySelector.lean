@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Boundary selectors for finite direct sums of MPO tensors

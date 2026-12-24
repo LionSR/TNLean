@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SelectedMiddleMPOFamily
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Finset.SymmDiff
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SelectedMiddleMPOFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 
 /-!
 # A common prescribed-middle family over finite sampling nodes

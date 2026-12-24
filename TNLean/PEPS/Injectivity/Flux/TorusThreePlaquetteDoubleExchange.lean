@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Graph.Plaquette.TorusThreePlaquetteFluxGeometry
 public import TNLean.PEPS.Injectivity.Flux.RegularThreePlaquetteDoubleExchange
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # A double exchange on an actual eight-spin torus strip

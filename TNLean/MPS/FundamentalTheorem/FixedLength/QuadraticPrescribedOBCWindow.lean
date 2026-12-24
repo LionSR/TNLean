@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCMinimalPrefixBasis
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow
+import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
 
 /-!
 # A quadratic solution over the prescribed OBC representation

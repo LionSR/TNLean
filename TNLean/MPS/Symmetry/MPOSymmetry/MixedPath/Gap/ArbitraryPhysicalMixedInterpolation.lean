@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.BlockedPolar
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointPeriodicStates
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointGroundPath
 
 /-!
 # Mixed interpolation for arbitrary physical alphabets
@@ -183,19 +186,6 @@ theorem mpv_arbitraryPhysicalMixedInterpolation_one
   funext σ
   simp only [arbitraryPhysicalMixedInterpolation, mpv_rotatePhysical]
   rw [mpv_mixedEndpointInterpolation_one _ _ hN]
-
-/-- The periodic vector of the common-space interpolation never vanishes
-on the closed interval for rings of length at least two.
-Source: arXiv:2203.12563, Section 5, lines 1687–1692. -/
-theorem mpv_arbitraryPhysicalMixedInterpolation_ne_zero [NeZero D₀] [NeZero D₁]
-    (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)
-    (h₀ : Kraus.IsInjective A₀) (h₁ : Kraus.IsInjective A₁)
-    (γ : unitInterval) (hN : 2 ≤ N) :
-    (mpv (arbitraryPhysicalMixedInterpolation A₀ A₁ γ) :
-      NSiteSpace (Fin (((D₀ + D₁) * (D₀ + D₁) + d₀) + d₁)) N) ≠ 0 :=
-  mpv_rotatePhysical_isometry_ne_zero _ (commonFixedPointInclusion_isometry _ _ _) _
-    (mpv_mixedEndpointInterpolation_ne_zero _ _
-      (isInjective_polarPosTensor h₀) (isInjective_polarPosTensor h₁) γ hN)
 
 end MPOSymmetry
 end MPSTensor

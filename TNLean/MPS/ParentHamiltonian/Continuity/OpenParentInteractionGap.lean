@@ -5,14 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.Algebra.HasGapAboveKernel
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Uniform open-chain gaps for positive parent interactions
@@ -106,12 +110,10 @@ theorem exists_uniform_hamiltonian_chainTranslates_gap_of_compact_canonical_gap
     (H : X → Matrix (Fin R → α) (Fin R → α) ℂ) (hH : Continuous H)
     (hParent : ∀ x, IsParentInteraction (A x) R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) {γ : ℝ} (hγ : 0 < γ)
-    (hGap : ∀ x ∈ K, ∀ N : ℕ, N₀ ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction (A x) R N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, N₀ ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N (H x)).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
+    (hGap : ∀ x ∈ K, ∀ N : ℕ, N₀ ≤ N → HasGapAboveKernel
+      (parentChainInteraction (A x) R N).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, N₀ ≤ N → HasGapAboveKernel
+      (chainTranslates R N (H x)).hamiltonian δ := by
   let e := (Matrix.toEuclideanCLM : Matrix (Fin R → α) (Fin R → α) ℂ ≃⋆ₐ[ℂ] _)
   have hE : Continuous fun x ↦ e (H x) :=
     e.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional.comp hH

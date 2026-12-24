@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Multi-Species PVBS Open-Chain Edge Bound States and Conjectured Gap Refutation

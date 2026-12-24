@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Rescaling invariance of block injectivity and normality

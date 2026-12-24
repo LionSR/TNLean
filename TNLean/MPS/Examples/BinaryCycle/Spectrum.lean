@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
 public import TNLean.MPS.Examples.BinaryCycle.Ambient
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Exact finite-ring spectra for CPSV16 Example 4.11

@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.Circuit.Compile.WindowUniversality
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+import QICLean.Circuit.Compile.WindowUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # The staircase circuit of an isometric chain
@@ -116,13 +118,6 @@ private theorem map_castLEEmb_subset {n N : ℕ} (h : n ≤ N) :
   rw [ManyBody.mem_interval, Fin.castLEEmb_apply, Fin.val_castLE]
   exact ⟨Nat.zero_le _, u.isLt⟩
 
-/-- An interval of a chain inside a larger interval. -/
-private theorem interval_subset_interval {N a b a' b' : ℕ} (ha : a' ≤ a) (hb : b ≤ b') :
-    ManyBody.interval N a b ⊆ ManyBody.interval N a' b' := by
-  intro p hp
-  rw [ManyBody.mem_interval] at hp ⊢
-  omega
-
 /-- The staircase on a chain of `n` sites placed on the first `n` sites of every longer chain:
 for every `N ≥ n` with `N > 0` and every unitary `Z` on the `N` sites supported on the last `r`
 of the first `n` sites, the product of the placed staircase and `Z` is a product of at most
@@ -184,11 +179,11 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
       (mul_mem (ManyBody.placeAlong_mem_unitaryGroup (X := fun _ : Fin N ↦ Fin d)
         (Fin.castLEEmb hrN) hU) hZu) (mul_mem ?_ ?_)).mono (le_max_left _ _)
     · exact ManyBody.supportedOperators_mono ((map_castLEEmb_subset hrN).trans
-        (interval_subset_interval (show 0 ≤ 0 from le_rfl) (show r ≤ 0 + (r + 1) by omega)))
+        (ManyBody.interval_mono (show 0 ≤ 0 from le_rfl) (show r ≤ 0 + (r + 1) by omega)))
         (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d)
           (Fin.castLEEmb hrN) U)
     · exact ManyBody.supportedOperators_mono
-        (interval_subset_interval (show 0 ≤ r - r by omega) (show r ≤ 0 + (r + 1) by omega))
+        (ManyBody.interval_mono (show 0 ≤ r - r by omega) (show r ≤ 0 + (r + 1) by omega))
         hZS
   | succ n hn ih =>
     intro b Q hb0 hrow hiso
@@ -249,23 +244,23 @@ private theorem exists_staircase_window (hd : 0 < d) {r D' : ℕ} (hD' : 0 < D')
           (mul_mem hU'1.mem_unitaryGroup (mul_mem hWpu hZu))
           (mul_mem ?_ (mul_mem ?_ ?_))).mono (le_max_left _ _)
         · exact ManyBody.supportedOperators_mono ((map_castLEEmb_subset hnN').trans
-            (interval_subset_interval (show 0 ≤ 0 from le_rfl) (show n ≤ 0 + (r + 1) by omega)))
+            (ManyBody.interval_mono (show 0 ≤ 0 from le_rfl) (show n ≤ 0 + (r + 1) by omega)))
             (ManyBody.placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d)
               (Fin.castLEEmb hnN') U')
         · exact ManyBody.supportedOperators_mono
-            (interval_subset_interval (show 0 ≤ n - r by omega)
+            (ManyBody.interval_mono (show 0 ≤ n - r by omega)
               (show n + 1 ≤ 0 + (r + 1) by omega)) hWpS
         · exact ManyBody.supportedOperators_mono
-            (interval_subset_interval (show 0 ≤ n + 1 - r by omega)
+            (ManyBody.interval_mono (show 0 ≤ n + 1 - r by omega)
               (show n + 1 ≤ 0 + (r + 1) by omega)) hZS
       -- the last step and `Z` form one gate on the window at `n - r`
       have hWZ := IsGateProduct.window_of_mem_supportedOperators (m := r + 1)
         (⟨n - r, by omega⟩ : Fin N) (mul_mem hWpu hZu)
         (mul_mem (ManyBody.supportedOperators_mono
-          (interval_subset_interval (show n - r ≤ n - r from le_rfl)
+          (ManyBody.interval_mono (show n - r ≤ n - r from le_rfl)
             (show n + 1 ≤ n - r + (r + 1) by omega)) hWpS)
           (ManyBody.supportedOperators_mono
-            (interval_subset_interval (show n - r ≤ n + 1 - r by omega)
+            (ManyBody.interval_mono (show n - r ≤ n + 1 - r by omega)
               (show n + 1 ≤ n - r + (r + 1) by omega)) hZS))
       exact (hU'1.mul hWZ).mono (by omega)
     · intro x hx σ

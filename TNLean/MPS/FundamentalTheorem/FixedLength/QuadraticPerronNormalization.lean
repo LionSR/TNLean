@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
 
 /-!
 # Perron normalization inside quadratic reconstruction

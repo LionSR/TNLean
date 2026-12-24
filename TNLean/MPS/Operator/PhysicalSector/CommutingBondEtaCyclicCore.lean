@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import TNLean.Algebra.CyclicSuccessor
+import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Cyclic transport of neighboring operators
@@ -283,6 +283,22 @@ private theorem fin_mk_val_add_one_mod {N : ℕ} [NeZero N] (i : Fin N) :
     (⟨(i.val + 1) % N, Nat.mod_lt _ (Fin.pos i)⟩ : Fin N) = i + 1 :=
   Fin.ext (by simp [Fin.add_def])
 
+/-- The two-site operator `B` is block diagonal in the sector labels of the two sites, and in the
+block `(q, h)` it acts as `η q h` on the right factor of the first site and the left factor of the
+second, and as the identity on the two outer factors.
+
+Source: Beigi, J. Phys. A 45 (2012) 025306, Section III, equations (2)--(3). -/
+abbrev IsEtaPairDecomposition {K : ℕ} (dl dr : Fin K → ℕ)
+    (e : Matrix.EtaSiteIndex K dl dr ≃ Fin d)
+    (η : (q h : Fin K) →
+      Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
+    (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) : Prop :=
+  Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
+      (Matrix.etaPairSpatialBlockEquiv e).symm B =
+    Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
+      ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ η qh.1 qh.2) ⊗ₖ
+        (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ)
+
 /-- One translated pair bond has no entry between two different sector configurations. -/
 private theorem placeAlong_ringWindow_etaPairBond_apply_ne {K N : ℕ} [NeZero N]
     (hN : 2 ≤ N) (dl dr : Fin K → ℕ)
@@ -290,12 +306,7 @@ private theorem placeAlong_ringWindow_etaPairBond_apply_ne {K N : ℕ} [NeZero N
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ))
+    (hB : IsEtaPairDecomposition dl dr e η B)
     (i : Fin N) {k h : Fin N → Fin K} (hkh : k ≠ h)
     (x : (n : Fin N) → Matrix.EtaEdgeIndex dl dr (k n) (k (n + 1)))
     (y : (n : Fin N) → Matrix.EtaEdgeIndex dl dr (h n) (h (n + 1))) :
@@ -362,12 +373,7 @@ theorem reindex_placeAlong_ringWindow_etaPairBond {K N : ℕ} [NeZero N]
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ))
+    (hB : IsEtaPairDecomposition dl dr e η B)
     (i : Fin N) :
     Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
         (Matrix.etaCyclicEdgeEquiv dl dr e)
@@ -565,12 +571,7 @@ theorem placeAlong_ringWindow_commute_of_etaPair_decomposition
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ))
+    (hB : IsEtaPairDecomposition dl dr e η B)
     (i j : Fin N) :
     placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i)
           (Matrix.reindex (finTwoArrowEquiv (Fin d)).symm
@@ -658,12 +659,7 @@ theorem reindex_product_placeAlong_ringWindow_of_etaPair_decomposition
     (η : (q h : Fin K) →
       Matrix (Matrix.EtaEdgeIndex dl dr q h) (Matrix.EtaEdgeIndex dl dr q h) ℂ)
     (B : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
-    (hB : Matrix.reindex (Matrix.etaPairSpatialBlockEquiv e).symm
-        (Matrix.etaPairSpatialBlockEquiv e).symm B =
-      Matrix.blockDiagonal' fun qh : Fin K × Fin K ↦
-        ((1 : Matrix (Fin (dl qh.1)) (Fin (dl qh.1)) ℂ) ⊗ₖ
-          η qh.1 qh.2) ⊗ₖ
-            (1 : Matrix (Fin (dr qh.2)) (Fin (dr qh.2)) ℂ)) :
+    (hB : IsEtaPairDecomposition dl dr e η B) :
     Matrix.reindex (Matrix.etaCyclicEdgeEquiv dl dr e)
         (Matrix.etaCyclicEdgeEquiv dl dr e)
         (List.ofFn fun i : Fin N ↦

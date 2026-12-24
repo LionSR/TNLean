@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchConstraintFromAreaLaw
 public import TNLean.PEPS.Approximation.NestedPatches.RangeNestedPatchEnergy
 public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
+import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
 
 /-!
 # Adaptive square patches at interaction range `R`

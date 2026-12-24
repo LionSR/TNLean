@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.ShiftIndex
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.MPU.Index.SimpleTensorProduct
+public import TNLean.MPS.Examples.Shift.Shift
+public import TNLean.MPS.MPU.Index.SourceIndexValue
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.MPU.Index.SimpleTensorProduct
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
 
 /-!
 # Shift MPUs: source ranks and index values at every blocking
@@ -43,11 +45,6 @@ shift is not a finite-depth circuit of local gates needs Theorem `IndexTh`
 (ii)--(iv), lines 824--853 (the index is additive under composition, robust,
 and characterizes equivalence), together with index zero for one layer of
 nearest-neighbour gates. None of these is proved here.
-
-**Scope restriction (specified tensors):** This module computes source-index
-values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
-`docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
 
 ## Main results
 * `evalWord_rightShiftTensor_ofFn`, `blockOp_rightShiftTensor_apply`: the

@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import Mathlib.Algebra.Module.Prod
+public import Mathlib.Topology.Algebra.MulAction
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Guides read after a small displacement

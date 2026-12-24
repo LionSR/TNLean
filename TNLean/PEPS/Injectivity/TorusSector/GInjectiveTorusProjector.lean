@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+public import QICLean.Representation.Character.Delta
+import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Canonical averaging sites and G-injective physical maps

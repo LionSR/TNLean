@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Worked
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
 
 /-!
 # The worked example: the dimension matrix and a basis adapted to both flags
@@ -67,30 +68,15 @@ theorem finrank_span_triple {x y w : Fin 4 → ℂ} (h : LinearIndependent ℂ !
 
 theorem finrank_span_redG_one : Module.finrank ℂ (Submodule.span ℂ
     {(![1, 0, -1, 0] : Fin 4 → ℂ), ![-1, 1, -1, 1]}) = 2 := by
-  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * 1 + g 1 * (-1) = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * 1 = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 1
-  have g1 : g 1 = 0 := by linear_combination c1
-  have g0 : g 0 = 0 := by linear_combination c0 + c1
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
+  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem finrank_span_redG_two : Module.finrank ℂ (Submodule.span ℂ
     {(![1, 0, -1, 0] : Fin 4 → ℂ), ![-1, 1, -1, 1], ![-1, 0, 2, 0]}) = 3 := by
-  refine finrank_span_triple (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * 1 + g 1 * (-1) + g 2 * (-1) = 0 := by
-    simpa [Fin.sum_univ_three] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * 1 + g 2 * 0 = 0 := by simpa [Fin.sum_univ_three] using congrFun hg 1
-  have c2 : g 0 * (-1) + g 1 * (-1) + g 2 * 2 = 0 := by
-    simpa [Fin.sum_univ_three] using congrFun hg 2
-  have g1 : g 1 = 0 := by linear_combination c1
-  have g2 : g 2 = 0 := by linear_combination c0 + c2 + 2 * c1
-  have g0 : g 0 = 0 := by linear_combination c0 + c1 + g2
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
-  · exact g2
+  refine finrank_span_triple (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem finrank_span_redGt_one :
     Module.finrank ℂ (Submodule.span ℂ {(![-1, 0, 2, 0] : Fin 4 → ℂ)}) = 1 := by
@@ -100,30 +86,9 @@ theorem finrank_span_redGt_one :
 
 theorem finrank_span_redGt_two : Module.finrank ℂ (Submodule.span ℂ
     {(![-1, 0, 2, 0] : Fin 4 → ℂ), ![2, -1, -2, 0]}) = 2 := by
-  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * (-1) + g 1 * 2 = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * (-1) = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 1
-  have g1 : g 1 = 0 := by linear_combination -c1
-  have g0 : g 0 = 0 := by linear_combination -c0 - 2 * c1
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
-
-theorem flagVec_redG_one_inf_flagVec_redGt_one :
-    flagVec redG (posG 0) ⊓ flagVec redGt (posGt 0) = ⊥ := by
-  rw [eq_bot_iff]
-  intro v hv
-  obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
-  rw [mem_flagVec_redG_one _ rfl] at hv1
-  rw [mem_flagVec_redGt_one _ rfl] at hv2
-  obtain ⟨a, b⟩ := hv1
-  obtain ⟨c1, c, e⟩ := hv2
-  rw [Submodule.mem_bot]
-  ext i; fin_cases i
-  · simp; linear_combination -a + b + c - 2 * e
-  · simp; linear_combination -b + e
-  · simp; linear_combination 2 * a - c
-  · simp; linear_combination e
+  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem flagVec_redG_one_inf_flagVec_redGt_two :
     flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1) = ⊥ := by
@@ -132,32 +97,8 @@ theorem flagVec_redG_one_inf_flagVec_redGt_two :
   obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
   rw [mem_flagVec_redG_one _ rfl] at hv1
   rw [mem_flagVec_redGt_two _ rfl] at hv2
-  obtain ⟨a, b⟩ := hv1
-  obtain ⟨c, e⟩ := hv2
   rw [Submodule.mem_bot]
-  ext i; fin_cases i
-  · simp; linear_combination -a + b + c - 2 * e
-  · simp; linear_combination -b + e
-  · simp; linear_combination 2 * a - c
-  · simp; linear_combination e
-
-theorem flagVec_redG_two_inf_flagVec_redGt_two :
-    flagVec redG ⟨2, by decide⟩ ⊓ flagVec redGt ⟨2, by decide⟩ =
-    Submodule.span ℂ {![-1, 0, 2, 0]} := by
-  ext v
-  rw [Submodule.mem_inf, mem_flagVec_redG_two _ rfl, mem_flagVec_redGt_two _ rfl,
-    Submodule.mem_span_singleton]
-  constructor
-  · rintro ⟨h3', h2, h3⟩
-    have e1 : v 1 = 0 := by linear_combination -h3' + h3
-    have e2 : v 2 = -2 * v 0 := by linear_combination h2 - 2 * e1 - 2 * h3
-    refine ⟨-v 0, ?_⟩
-    ext i
-    fin_cases i <;> simp [e1, e2, h3]
-    ring
-  · rintro ⟨a, rfl⟩
-    refine ⟨?_, ?_, ?_⟩ <;> simp
-    ring
+  ext i; fin_cases i <;> simp <;> grind
 
 /-- **The dimension matrix** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.16): `dim (M_k ∩ M_tilde_{k'})` for `k, k' = 1, 2, 3` (rows `k`, columns `k'`) is
@@ -174,7 +115,8 @@ theorem finrank_flagVec_redG_inf_flagVec_redGt :
   have eM3 : flagVec redG (posG 2) = ⊤ := flagVec_eq_top _ _ rfl
   have eMt3 : flagVec redGt (posGt 2) = ⊤ := flagVec_eq_top _ _ rfl
   have d11 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 0)) = 0 := by
-    rw [flagVec_redG_one_inf_flagVec_redGt_one, finrank_bot]
+    exact (congrArg (fun p : Submodule ℂ (Fin 4 → ℂ) => Module.finrank ℂ p)
+      flagVec_redG_one_inf_flagVec_redGt_one).trans (finrank_bot _ _)
   have d12 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1)) = 0 := by
     rw [flagVec_redG_one_inf_flagVec_redGt_two, finrank_bot]
   have d13 : Module.finrank ℂ ↥(flagVec redG (posG 0) ⊓ flagVec redGt (posGt 2)) = 2 := by

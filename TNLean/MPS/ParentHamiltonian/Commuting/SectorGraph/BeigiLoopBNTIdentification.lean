@@ -5,12 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
-public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
-public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopFixedPoint
+import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraphConstruction
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Identification of Beigi loop sectors with normal tensors

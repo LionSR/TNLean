@@ -5,9 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.Algebra.ComplexOfInt
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # One-slot compression data and integer certificates

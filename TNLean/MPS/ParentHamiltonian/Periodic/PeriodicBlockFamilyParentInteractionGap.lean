@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Canonical interactions for periodic families
@@ -56,8 +59,8 @@ theorem exists_ker_hamiltonian_parentChainInteraction_of_periodic_family
         (parentChainInteraction (toTensorFromBlocks μ A) R N).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap) := by
-  obtain ⟨g, sel, hsel, hD, hP, hDistinct, hCover, hJoint⟩ :=
-    exists_periodic_sector_representatives μ A hμ hPeriodic
+  obtain ⟨g, sel, _, hDistinct, _, hJoint⟩ := exists_gaugePhase_representatives μ A hμ
+  have hP := fun j => hPeriodic (sel j)
   let B := fun j => A (sel j)
   have hIndep := eventually_map_groundSpace_iSupIndep_of_isPeriodic B
     (fun j => m (sel j)) hP hDistinct

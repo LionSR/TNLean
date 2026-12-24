@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
-public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # A common relative-boundary factor of actual controlled blocks

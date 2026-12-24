@@ -5,19 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import QICLean.Channel.Basic
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
-public import Mathlib.Topology.Algebra.AffineSubspace
-public import QICLean.Analysis.FunctionalCalculus.SqrtHolder
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
-public import Mathlib.Analysis.Calculus.LocalExtr.Basic
-public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
-public import QICLean.Analysis.Optimization.HermitianMatrixCone
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Analysis.FunctionalCalculus.SqrtHolder
+import QICLean.Analysis.Optimization.HermitianMatrixCone
 
 /-!
 # Dual positive metrics for MPU interval isometries

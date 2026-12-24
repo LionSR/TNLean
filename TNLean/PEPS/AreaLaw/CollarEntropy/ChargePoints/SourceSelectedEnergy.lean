@@ -6,13 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
-public import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-public import Mathlib.Analysis.MeanInequalitiesPow
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-public import Mathlib.Tactic.NormNum
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
+import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Physical selected density and energy for arbitrary scanner exponents
@@ -218,41 +214,6 @@ abbrev ForallSourceSelectedDensityScan (q R : ℕ) [NeZero q]
           Q Λ T h S Ω hm hM e Ωt E z hd ell W
 
 open Classical in
-/-- One physical truncated target state and one Schmidt--Bell label sequence
-simultaneously witness the selected-charge density, energy, and norm bounds for
-every admissible weight `W > 0` and every interpolation interval `[p₀, p₁] ⊂ (0, 1)`.
-The truncation coefficient `Ctr` is chosen before the local dimension `q`; the
-remaining constants may depend on `q`.
-Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and 399--533. -/
-theorem exists_sourceTarget_selected_actualCharge_density_energy
-    (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ (q : ℕ) [NeZero q] (_hq : 1 ≤ q) (C₁ : ℝ) (_hC₁ : 0 < C₁)
-        (multiplicity : ℕ) (_hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ),
-      ∃ Ctarget ct Cent eent _Cen _een : ℝ, 0 < Ctarget ∧ 0 < ct ∧
-      ∀ F : ScannerExponents, ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∃ N : ℕ, 2 ≤ N ∧
-        SourceRoughDensityEnergyAt q R J Δ C_T C₁ P Ctr Ctarget ct Cent eent C Cl
-          multiplicity N F := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  refine ⟨Ctr, hCtr, fun q _ hq C₁ hC₁ multiplicity hmultiplicity P ↦ ?_⟩
-  refine ⟨targetBudgetConstant q R Ctr, ct, Cent, eent, Cen, een,
-    lt_max_of_lt_left zero_lt_one, hct, fun F ↦ ?_⟩
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  refine ⟨actualChargeEnergyCoefficient q Ctr multiplicity Cen een,
-    transportLogExponent een (een + 1 / 8),
-    one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1,
-    max (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)
-      C₁ C_T multiplicity P) 2, le_max_right _ _, ?_⟩
-  intro Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn
-  exact sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P htransport rfl F Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph
-    hanchor ((le_max_left _ _).trans hn)
-
-open Classical in
 /-- Selected-point density, cap-energy, and rough upper norm comparison on `[F.eps S.n / 2,
 F.eps S.n]`, parameterized by a continuation `Extra k defect normRest` inserted between the
 cap-energy inequality and the rough upper norm comparison.
@@ -260,7 +221,7 @@ Source: Proposition 9.2, `08-scanner.tex`, lines 349–397 and 475–533. -/
 abbrev SourceSelectedDensityPoints {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
     [LinearOrder (AdmissibleSupport Λ R)] (h : PlaneInteraction Λ q R)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
-    (F : ScannerExponents) (J Δ P Cent eent C Cl Ce Cδ Clδ W a : ℝ)
+    (F : ScannerExponents) (J Δ P C Cl Ce Cδ Clδ W a : ℝ)
     (hm : 0 < S.m) (hM : 0 < S.M) (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) (S.A.filter fun x ↦ x.val ∈ T)))
     (z : ℝ) (hd : 0 < E.card) (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
@@ -276,7 +237,7 @@ abbrev SourceSelectedDensityPoints {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZ
   let ℓ := transportLogDimBound q S.r₀
   let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
     (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q))
-  let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
+  let rate := transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent
   let εp := F.eps S.n; let δ := F.delta W Cδ Clδ S.n
   ∀ᶠ k : ℕ in atTop, ∃ s : Fin (S.n * S.m), ∃ p ∈ Set.Icc (εp / 2) εp,
     let Q := S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p
@@ -306,7 +267,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density
     ∃ Ctr : ℝ, 0 < Ctr ∧
       ∀ (q : ℕ) [NeZero q] (_hq : 1 ≤ q) (C₁ : ℝ) (_hC₁ : 0 < C₁)
         (multiplicity : ℕ) (_hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ),
-      ∃ Ctarget c Cent eent _Cen _een : ℝ, 0 < Ctarget ∧ 0 < c ∧ c ≤ 1 / 2 ∧
+      ∃ Ctarget c : ℝ, 0 < Ctarget ∧ 0 < c ∧ c ≤ 1 / 2 ∧
       ∀ F : ScannerExponents, ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∀ Ce : ℝ, 0 ≤ Ce →
         ∃ Cδ Clδ : ℝ, 0 < Cδ ∧ 0 ≤ Clδ ∧ ∃ N : ℕ, 2 ≤ N ∧
         ForallSourceSelectedDensityScan q R J Δ C_T C₁ Ctr Ctarget c Ce multiplicity N F
@@ -319,27 +280,28 @@ theorem exists_sourceTarget_selected_actualCharge_source_density
               Tendsto (Real.bellOverlapRemainder E.card cU S.K) atTop (𝓝 0) ∧
               Tendsto (roughEndpointRemainder E.card cR S.K
                 (Ci + (2 * S.n * S.m : ℕ) * Cb)) atTop (𝓝 0) ∧
-              SourceSelectedDensityPoints h S Ω F J Δ P Cent eent C Cl Ce Cδ Clδ W
+              SourceSelectedDensityPoints h S Ω F J Δ P C Cl Ce Cδ Clδ W
                 (W / (S.K : ℝ)) hm hM e Ωt E z hd ell rem ρ Cb cU cR Ci (fun _ _ rest ↦ rest) := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
   let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
   have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   refine ⟨Ctr, hCtr, fun q _ hq C₁ hC₁ multiplicity hmultiplicity P ↦ ?_⟩
-  obtain ⟨c, hc, hsmall⟩ := exists_pos_radius_smallness_threshold hq hct
-  refine ⟨targetBudgetConstant q R Ctr, min c (1 / 2), Cent, eent, Cen, een,
+  obtain ⟨c, hc, hsmall⟩ := exists_pos_radius_smallness_threshold hq transportThreshold_pos
+  refine ⟨targetBudgetConstant q R Ctr, min c (1 / 2),
     lt_max_of_lt_left zero_lt_one, lt_min hc (by norm_num), min_le_right _ _, fun F ↦ ?_⟩
   have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  refine ⟨actualChargeEnergyCoefficient q Ctr multiplicity Cen een,
-    transportLogExponent een (een + 1 / 8),
+    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |transportEnergyConst|) transportEnergyExponent
+    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |transportEnergyConst|)
+    (transportEnergyExponent + 1 / 8)
+  refine ⟨actualChargeEnergyCoefficient q Ctr multiplicity,
+    actualChargeEnergyExponent,
     one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1, fun Ce hCe ↦ ?_⟩
   have hsource := sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P htransport (rfl : Ctr = _) F
+    multiplicity hmultiplicity P (rfl : Ctr = _) F
   let Nb := max (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)
     C₁ C_T multiplicity P) 2
   obtain ⟨Ct, Clt, hCt, hClt, hcap⟩ :=
-    exists_transport_coefficients_log_bound hq hCtr.le Cent eent Cen een
+    exists_transport_coefficients_log_bound hq hCtr.le
+      transportEntropyConst transportEntropyExponent transportEnergyConst transportEnergyExponent
   obtain ⟨Cscale, Ns, hscale⟩ := (eventually_scaleFacts F).imp fun _ hs ↦ eventually_atTop.mp hs
   obtain ⟨Ng, hNg, hgeom⟩ := F.exists_rounded_admissibility hCtr.le
   obtain ⟨Nt, haux⟩ := eventually_atTop.mp ((eventually_one_le_roundedLogRadius hCtr).and
@@ -391,7 +353,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density
     linarith only [hceil, h1, h2]
   intro W hW a hasmall Brough
   let ℓ := transportLogDimBound q S.r₀
-  have htr : a * ℓ ≤ ct := hsmall S.r₀
+  have htr : a * ℓ ≤ transportThreshold := hsmall S.r₀
     (by simpa only [hr, roundedLogRadius] using (haux S.n (by omega)).1) a
     (div_nonneg (zero_le_one.trans hW) (Nat.cast_nonneg _)) (hasmall.trans (min_le_left _ _))
   have hrough : Brough ≤ (6 * Ce + 13 + 6 * Real.log q) * W * (S.n : ℝ) ^ (1 + F.e) :=
@@ -399,7 +361,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density
       hDpower hwindow.2.2.1 hwindow.2.1 hSt hlogd le_rfl
   obtain ⟨b, rem, Cb, cU, cR, Ci, hCb, hcU, hcR, hCi, hb0, hb, hrem0, hrem, hlimU, hlimR,
       hpoints⟩ := hweights W (zero_lt_one.trans_le hW) htr
-  have hG : Cent * ℓ ^ eent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
+  have hG : transportEntropyConst * ℓ ^ transportEntropyExponent ≤ Ct * Real.log (S.n : ℝ) ^ Clt :=
     (hcap S.n (haux S.n (by omega)).2.1 ℓ (le_add_of_nonneg_right (by positivity))
       (by dsimp only [ℓ, roundedLogRadius]; rw [hr])).1
   let coeff := 2 * (C₁ + 1) / (W * ((S.n * S.m : ℕ) : ℝ) * (F.eps S.n / 2))
@@ -430,7 +392,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
     ∃ Ctr : ℝ, 0 < Ctr ∧
       ∀ (q : ℕ) [NeZero q] (_hq : 1 ≤ q) (C₁ : ℝ) (_hC₁ : 0 < C₁)
         (multiplicity : ℕ) (_hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁),
-      ∃ Ctarget c Cent eent _Cen _een : ℝ, 0 < Ctarget ∧ 0 < c ∧ c ≤ 1 / 2 ∧
+      ∃ Ctarget c : ℝ, 0 < Ctarget ∧ 0 < c ∧ c ≤ 1 / 2 ∧
       ∀ F : ScannerExponents, ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∀ Ce : ℝ, 0 ≤ Ce →
         ∃ Cδ Clδ : ℝ, 0 < Cδ ∧ 0 ≤ Clδ ∧ ∃ N : ℕ, 2 ≤ N ∧
         ForallSourceSelectedDensityScan q R J Δ C_T C₁ Ctr Ctarget c Ce multiplicity N F
@@ -445,7 +407,7 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
               Tendsto (Real.bellOverlapRemainder E.card cU S.K) atTop (𝓝 0) ∧
               Tendsto (roughEndpointRemainder E.card cR S.K
                 (Ci + (2 * S.n * S.m : ℕ) * Cb)) atTop (𝓝 0) ∧
-              SourceSelectedDensityPoints h S Ω F J Δ 100 Cent eent C Cl Ce Cδ Clδ W
+              SourceSelectedDensityPoints h S Ω F J Δ 100 C Cl Ce Cδ Clδ W
                 (W / (S.K : ℝ)) hm hM e Ωt E z hd ell rem ρ Cb cU cR Ci fun k defect rest ↦
                 defect ≤ Cδ * W ^ 2 * (S.n : ℝ) ^ F.ell * (S.D : ℝ) ^ 2 *
                   (Real.log S.n) ^ Clδ *
@@ -454,9 +416,9 @@ theorem exists_sourceTarget_selected_actualCharge_source_density_energy
   obtain ⟨Ctr, hCtr, hdensity⟩ :=
     exists_sourceTarget_selected_actualCharge_source_density R hJ hΔ hC_T
   refine ⟨Ctr, hCtr, fun q _ hq C₁ hC₁ multiplicity hmultiplicity ↦ ?_⟩
-  obtain ⟨Ctarget, c, Cent, eent, Cen, een, hCtarget, hc, hchalf, hdensity⟩ :=
+  obtain ⟨Ctarget, c, hCtarget, hc, hchalf, hdensity⟩ :=
     hdensity q hq C₁ hC₁ multiplicity hmultiplicity (100 : ℝ)
-  refine ⟨Ctarget, c, Cent, eent, Cen, een, hCtarget, hc, hchalf, fun F ↦ ?_⟩
+  refine ⟨Ctarget, c, hCtarget, hc, hchalf, fun F ↦ ?_⟩
   obtain ⟨C, Cl, hC, hCl, hdata⟩ := hdensity F
   refine ⟨C, Cl, hC, hCl, fun Ce hCe ↦ ?_⟩
   obtain ⟨Cd, Cld, hCd, hCld, Nb, hNb, hsource⟩ := hdata Ce hCe

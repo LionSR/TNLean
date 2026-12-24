@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParentProperties
 
 /-!
 # Recorded spanning vectors on an interval

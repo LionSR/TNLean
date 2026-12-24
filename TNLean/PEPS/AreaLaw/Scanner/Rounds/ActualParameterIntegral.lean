@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
-public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Derived parameter regularity of actual charge defects
@@ -30,26 +30,6 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 
 variable {V I : Type*} [Fintype V] [DecidableEq V] [Fintype I] [LinearOrder I]
 
-/-- The actual scalar charge defect is AE strongly measurable in the scan
-parameter, with the original good-history predicate and history weights. -/
-theorem aestronglyMeasurable_actualChargeEntropyDefect
-    (S : CollarScan V I) (hm : 0 < S.m) (hM : 0 < S.M) (k : ℕ)
-    (n : V ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
-    (E : EnergyTerms (V ⊕ Bool) n I) {t : ℝ} (ht : 0 ≤ t) (r : ℕ)
-    (pre : Config r (fun v => Fin (n v)) → ℂ) :
-    AEStronglyMeasurable (S.actualChargeEntropyDefect hm hM k n E t r pre)
-      (volume.restrict (Set.Ioo 0 1)) := by
-  classical
-  let D := S.actualChargeData hm hM k
-  let F (h : History S.K S.m S.M k) (θ : (∀ v, Fin (n v)) → ℂ) :=
-    ∑ i, D.splitEta E i ⟨h, none⟩ ((EuclideanSpace.equiv _ ℂ).symm θ)
-  have hF (h : History S.K S.m S.M k) : Continuous (F h) :=
-    continuous_finsetSum _ fun i _ => D.continuous_splitEta n E i _
-  exact D.aestronglyMeasurable_sum_oldFourierCoherentIntegral n
-    (S.actualChargeData_isAdmissible hm hM k) ht
-    (S.chargeTransportData_crossBandCommute _ _ n ht r) pre
-    S.IsGoodOldHistory historyWeight F hF
-
 /-- The actual scalar charge defect is interval integrable on `[0,1]`.
 No nonzero-vector, symmetry or positive-replica-count hypothesis is added. -/
 theorem intervalIntegrable_actualChargeEntropyDefect
@@ -68,27 +48,6 @@ theorem intervalIntegrable_actualChargeEntropyDefect
     (S.actualChargeData_isAdmissible hm hM k) ht
     (S.chargeTransportData_crossBandCommute _ _ n ht r) pre
     S.IsGoodOldHistory historyWeight F hF
-
-/-- The closed interval retains the actual endpoint values of the defect. -/
-theorem integrableOn_Icc_actualChargeEntropyDefect
-    (S : CollarScan V I) (hm : 0 < S.m) (hM : 0 < S.M) (k : ℕ)
-    (n : V ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
-    (E : EnergyTerms (V ⊕ Bool) n I) {t : ℝ} (ht : 0 ≤ t) (r : ℕ)
-    (pre : Config r (fun v => Fin (n v)) → ℂ) :
-    IntegrableOn (S.actualChargeEntropyDefect hm hM k n E t r pre) (Set.Icc 0 1) :=
-  (intervalIntegrable_iff_integrableOn_Icc_of_le zero_le_one).mp
-    (S.intervalIntegrable_actualChargeEntropyDefect hm hM k n E ht r pre)
-
-/-- On the closed interval, AE strong measurability follows from the derived
-integrability and does not assert parameter continuity. -/
-theorem aestronglyMeasurable_Icc_actualChargeEntropyDefect
-    (S : CollarScan V I) (hm : 0 < S.m) (hM : 0 < S.M) (k : ℕ)
-    (n : V ⊕ Bool → ℕ) [∀ v, NeZero (n v)]
-    (E : EnergyTerms (V ⊕ Bool) n I) {t : ℝ} (ht : 0 ≤ t) (r : ℕ)
-    (pre : Config r (fun v => Fin (n v)) → ℂ) :
-    AEStronglyMeasurable (S.actualChargeEntropyDefect hm hM k n E t r pre)
-      (volume.restrict (Set.Icc 0 1)) :=
-  (S.integrableOn_Icc_actualChargeEntropyDefect hm hM k n E ht r pre).aestronglyMeasurable
 
 /-- A zero supplied vector makes the actual finite charge defect zero. -/
 @[simp] theorem actualChargeEntropyDefect_zero_pre

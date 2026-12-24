@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # High-`â` (`dim â(S) ∈ {m, m + 1}`) expansion for `(m, 1)`-compressed subspaces
@@ -101,8 +106,9 @@ private lemma exists_isUnit_mem_sq_of_dim_ahat_m_minor {k : ℕ}
     · have hEq : ((L * Z).submatrix σ id).submatrix (idxE m).succAbove (idxW m).succAbove =
           s • P.submatrix (idxE m).succAbove (idxW m).succAbove +
           Q.submatrix (idxE m).succAbove (idxW m).succAbove := Matrix.ext fun i j => by
-        simp only [Z, Q, P, Matrix.submatrix_apply, Matrix.mul_add, Matrix.mul_smul,
-          Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_comm]
+        change (L * (Z₁ + s • (Mb * A0))) _ _ = s * (L * (Mb * A0)) _ _ + (L * Z₁) _ _
+        rw [Matrix.mul_add, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+          add_comm]
       rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
   rw [Matrix.det_permute σ] at hDet
   have hLZ : (L * Z).det ≠ 0 := fun h0 => hDet (by rw [h0, mul_zero])
@@ -679,8 +685,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_m_g_zero {k : ℕ}
 
 /-- **`S^2` invertibility for `dim â(S) ≥ m` (`m ≥ 3`)**: any irreducible `S ≤ M_{m+2}(ℂ)`
 with `CodimTwoStd S` and `m ≤ dim â(S)` has an invertible element in `S^2`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),
@@ -748,8 +753,7 @@ theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge {m : ℕ} (hm : 3 ≤ m)
 
 /-- **Word expansion for high-`â` codimension-2 compressed subspaces (`m ≥ 3`)**: every
 irreducible `S ≤ M_{m+2}(ℂ)` in `CodimTwoStd` normal form with `m ≤ dim â(S)` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_codimTwoStd_dim_ahat_ge {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

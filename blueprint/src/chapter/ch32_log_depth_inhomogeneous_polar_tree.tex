@@ -339,15 +339,13 @@ a uniform sharp rate for the unspecified long-range sequence class.
 
 \begin{theorem}[Double-logarithmic preparation under a uniform coherent-pair rate]
     \label{thm:ldp_inhomogeneous_long_range_log_log}
-    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels,
-        MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate}
+    \lean{MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels}
     \leanok
     \uses{lem:ldp_inhomogeneous_long_range_tree_preparation,
         lem:ldp_coherent_pair_label_bound,
         thm:ldp_polynomial_exponential_scale,
         thm:ldp_supported_loglog_compilation,
-        thm:ldp_short_chain_preparation,
-        thm:ldp_inhomogeneous_sequence}
+        thm:ldp_short_chain_preparation}
     Fix $d\ge2$, $D\ge1$, $K,r>0$ and an integer $k\ge0$. Let $A_N$ be a family
     of inhomogeneous chains of bond dimension $D$ such that for every $N\ge1$
     and $1\le q\le N$ there is a partition into blocks with $q\le\ell_j\le2q$
@@ -360,7 +358,7 @@ a uniform sharp rate for the unspecified long-range sequence class.
     \begin{align*}
         T \le c \log\bigl(\log(N/\varepsilon) + 1\bigr).
     \end{align*}
-    The fixed-label statement follows as a specialization. This result is
+    This result is
     conditional on the explicit approximation class and uniform exponential
     rate; see~\cite{gap:mswc24_inhomogeneous_long_range}.
 \end{theorem}

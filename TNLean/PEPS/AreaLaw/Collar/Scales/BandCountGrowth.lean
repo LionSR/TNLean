@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Defs
+import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 
 /-!
 # Growth of the rounded scanner band count
@@ -66,12 +68,5 @@ theorem le_K_of_bandCountThreshold_le (X : ScannerExponents) (B : ℕ) {n : ℕ}
   unfold ScannerExponents.K
   rw [Nat.le_div_iff_mul_le (by omega)]
   exact_mod_cast hreal
-
-/-- Every fixed lower bound on the band count holds at all sufficiently large
-scales. The band count retains both floors and the integer division of
-`08-scanner.tex`, `scanner:scales`, lines 32–41. -/
-theorem eventually_le_K (X : ScannerExponents) (B : ℕ) :
-    ∀ᶠ n : ℕ in atTop, B ≤ X.K n :=
-  eventually_atTop.2 ⟨_, fun _ => le_K_of_bandCountThreshold_le X B⟩
 
 end TNLean.PEPS.AreaLaw.Scan.ScannerExponents

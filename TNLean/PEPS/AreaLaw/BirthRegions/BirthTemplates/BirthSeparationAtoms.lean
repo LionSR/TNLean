@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Elementary triangles of the normalized belt arrangement
@@ -39,12 +41,10 @@ of the birth-separation lemma:
   by belt facets, so this explicit constant can be used instead of the
   compactness minimum.
 
-The manuscript's contact dichotomy for two compact sets that are
-quarter-sectorial at integer points and meet only there
-(`exists_pos_common_contact_dichotomy`) is proved by compactness and gives a
-positive `η` without a value. The explicit separation constant
-`birthSeparationConstant = 1/28` gives a quantitative version for atoms; the
-birth-separation estimate and the explicit area-law constant use that version.
+The manuscript proves the contact dichotomy for two compact sets that are
+quarter-sectorial at integer points and meet only there by compactness, which
+gives a positive `η` without a value. For atoms the explicit value
+`birthSeparationConstant = 1/28` replaces it.
 
 Source: OpenAI, *A two-dimensional area law from a global spectral gap*,
 September 24, 2026, Section 11, `geometry:birth-separation`, lines 573–659,
@@ -536,69 +536,6 @@ theorem beltAtom_axis_segments {c : ℤ × ℤ} {s : RepairFanSlot} {i j : ℤ}
 
 /-! ### The uniform dichotomy for atoms -/
 
-/-- **Contact dichotomy at common points.** Two compact sets, quarter-sectorial at
-every integer point and meeting only in integer points, have a constant `η > 0`
-such that each pair of their points is at distance at least `η`, or lies in the
-open quarter-square about a common point `q` of the two sets, where the angular
-estimate `‖x - y‖ ≥ ‖y - q‖ / 2` holds.
-Source: area-law Section 11, `geometry:birth-separation`, lines 616–645. -/
-theorem exists_pos_common_contact_dichotomy {X Y : Set (ℝ × ℝ)}
-    (hX : IsCompact X) (hY : IsCompact Y)
-    (hXs : ∀ i j : ℤ, IsQuarterSectorial ((i : ℝ), (j : ℝ)) X)
-    (hYs : ∀ i j : ℤ, IsQuarterSectorial ((i : ℝ), (j : ℝ)) Y)
-    (hXY : ∀ z ∈ X, z ∈ Y → ∃ i j : ℤ, z = ((i : ℝ), (j : ℝ))) :
-    ∃ η > 0, ∀ x ∈ X, ∀ y ∈ Y, η ≤ ‖x - y‖ ∨ ∃ q ∈ X ∩ Y,
-      ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 ∧ ‖y - q‖ / 2 ≤ ‖x - y‖ := by
-  set K : Set ((ℝ × ℝ) × (ℝ × ℝ)) := (X ×ˢ Y) ∩ ⋂ q ∈ X ∩ Y,
-    {p | ¬ (‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4)}
-  have hKc : IsCompact K := by
-    have hcl : ∀ q : ℝ × ℝ, IsClosed
-        {p : (ℝ × ℝ) × (ℝ × ℝ) | ¬ (‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4)} := by
-      intro q
-      have ho : IsOpen
-          {p : (ℝ × ℝ) × (ℝ × ℝ) | ‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4} :=
-        (isOpen_lt (continuous_norm.comp (continuous_fst.sub continuous_const))
-          continuous_const).inter
-          (isOpen_lt (continuous_norm.comp (continuous_snd.sub continuous_const))
-            continuous_const)
-      simpa only [Set.compl_ofPred] using ho.isClosed_compl
-    change IsCompact ((X ×ˢ Y) ∩ ⋂ q ∈ X ∩ Y,
-      {p : (ℝ × ℝ) × (ℝ × ℝ) | ¬ (‖p.1 - q‖ < 1 / 4 ∧ ‖p.2 - q‖ < 1 / 4)})
-    exact (hX.prod hY).inter_right (isClosed_biInter fun q _ ↦ hcl q)
-  have hnear : ∀ x ∈ X, ∀ y ∈ Y, (x, y) ∉ K → ∃ q ∈ X ∩ Y,
-      ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 ∧ ‖y - q‖ / 2 ≤ ‖x - y‖ := by
-    intro x hx y hy hK
-    have : ∃ q ∈ X ∩ Y, ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 := by
-      by_contra hne
-      push Not at hne
-      exact hK ⟨⟨hx, hy⟩, Set.mem_iInter₂.mpr fun q hq h ↦
-        absurd (hne q hq h.1) (not_le.mpr h.2)⟩
-    obtain ⟨q, hq, hxq, hyq⟩ := this
-    refine ⟨q, hq, hxq, hyq, ?_⟩
-    obtain ⟨i, j, rfl⟩ := hXY q hq.1 hq.2
-    have hcontact : ∀ z ∈ X, z ∈ Y → ‖z - ((i : ℝ), (j : ℝ))‖ ≤ 1 / 4 →
-        z = ((i : ℝ), (j : ℝ)) := by
-      intro z hzX hzY hz
-      obtain ⟨i', j', rfl⟩ := hXY z hzX hzY
-      obtain ⟨rfl, rfl⟩ := eq_of_norm_sub_intPoint_le_quarter hz
-      rfl
-    have := half_max_le_norm_sub_of_isQuarterSectorial (hXs i j) (hYs i j) hcontact hx hy
-      hxq.le hyq.le
-    linarith only [le_max_right ‖x - ((i : ℝ), (j : ℝ))‖ ‖y - ((i : ℝ), (j : ℝ))‖, this]
-  rcases K.eq_empty_or_nonempty with hK | hK
-  · refine ⟨1, one_pos, fun x hx y hy ↦ Or.inr (hnear x hx y hy (by rw [hK]; exact id))⟩
-  obtain ⟨p, hp, hmin⟩ := hKc.exists_isMinOn hK
-    (continuous_norm.comp (continuous_fst.sub continuous_snd)).continuousOn
-  refine ⟨‖p.1 - p.2‖, ?_, fun x hx y hy ↦ ?_⟩
-  · refine norm_pos_iff.mpr fun h0 ↦ ?_
-    have he : p.1 = p.2 := sub_eq_zero.mp h0
-    have := Set.mem_iInter₂.mp hp.2 p.1 ⟨hp.1.1, he ▸ hp.1.2⟩
-    apply this
-    rw [← he]; simp
-  · by_cases hxy : (x, y) ∈ K
-    · exact Or.inl (hmin hxy)
-    · exact Or.inr (hnear x hx y hy hxy)
-
 theorem beltAtom_eq_facetPolygon (c : ℤ × ℤ) (s : RepairFanSlot) :
     beltAtom c s = facetPolygon (Set.range (beltAtomFacet c s)) := by
   rw [facetPolygon_range, beltAtom_eq_iInter]
@@ -617,20 +554,5 @@ theorem beltAtom_dichotomy (c c' : ℤ × ℤ) (s s' : RepairFanSlot)
   intro x hx y hy
   refine facetPolygon_contact_dichotomy ?_ ?_ hV hx hy <;>
     exact fun _ ⟨i, hi⟩ ↦ hi ▸ isBeltFacet_beltAtomFacet _ _ i
-
-/-- **The uniform dichotomy for atoms.** There is one `η ∈ (0, 1]` such that,
-for any two atoms meeting only in integer points, each pair of their points is
-at distance at least `η`, or lies in the open quarter-square about a common
-point `q` of the two atoms, where `‖x - y‖ ≥ ‖y - q‖ / 2`. One may take
-`η = 1/28` (`beltAtom_dichotomy`).
-Source: area-law Section 11, `geometry:birth-separation`, lines 597–645. -/
-theorem exists_beltAtom_dichotomy :
-    ∃ η > 0, η ≤ 1 ∧ ∀ (c c' : ℤ × ℤ) (s s' : RepairFanSlot),
-      (∀ z ∈ beltAtom c s, z ∈ beltAtom c' s' → ∃ i j : ℤ, z = ((i : ℝ), (j : ℝ))) →
-      ∀ x ∈ beltAtom c s, ∀ y ∈ beltAtom c' s', η ≤ ‖x - y‖ ∨
-        ∃ q ∈ beltAtom c s ∩ beltAtom c' s',
-          ‖x - q‖ < 1 / 4 ∧ ‖y - q‖ < 1 / 4 ∧ ‖y - q‖ / 2 ≤ ‖x - y‖ :=
-  ⟨birthSeparationConstant, birthSeparationConstant_pos, birthSeparationConstant_le_one,
-    beltAtom_dichotomy⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

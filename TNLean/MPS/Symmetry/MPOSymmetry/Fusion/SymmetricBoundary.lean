@@ -6,7 +6,12 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import Mathlib.Analysis.Normed.Algebra.Spectrum
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import QICLean.Spectral.Radius.NonnegativeSpectralRadius
+import Mathlib.Analysis.Matrix.Spectrum
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Matrix product operator symmetries: positive symmetric boundary states
@@ -123,6 +128,100 @@ theorem IsNIMRep.exists_pos_left_eigenvector {N : ι → ι → ι → ℕ} {e :
   · have h := congrFun (congrArg (fun T => (1 : κ → ℝ) ᵥ* T) (hSM a)) y
     simp only [← Matrix.vecMul_vecMul, Matrix.vecMul_smul, Pi.smul_apply, smul_eq_mul] at h
     simpa [Matrix.vecMul, dotProduct, hMr] using h
+
+/-- Every label of a fusion ring leads into every block of a module whose unit fixes the blocks. -/
+theorem IsNIMRep.exists_pos {N : ι → ι → ι → ℕ} {e : ι} {dual : ι → ι}
+    (hN : IsFusionRing N e dual) {M : ι → κ → κ → ℕ} (hM : IsNIMRep N M)
+    (hunit : ∀ x y, M e x y = if x = y then 1 else 0) (a : ι) (y : κ) : ∃ x, 0 < M a x y := by
+  obtain ⟨v, hv, h⟩ := hM.exists_pos_left_eigenvector hN hunit
+  by_contra! h0
+  have := mul_pos (hN.perronFrobeniusDim_pos a) (hv y)
+  simp [← h a y, fun x ↦ Nat.le_zero.mp (h0 x)] at this
+
+/-- The opposite of a fusion ring is a fusion ring with the same duality. -/
+theorem IsFusionRing.op {N : ι → ι → ι → ℕ} {e : ι} {dual : ι → ι}
+    (hN : IsFusionRing N e dual) : IsFusionRing (fun a b c ↦ N b a c) e dual where
+  assoc a b c f := by
+    simpa only [mul_comm] using (hN.assoc c b a f).symm
+  isFusionUnit b c := (hN.isFusionUnit b c).symm
+  dual_dual := hN.dual_dual
+  apply_unit a b := by
+    have h : a = dual b ↔ b = dual a :=
+      ⟨fun h ↦ by rw [h, hN.dual_dual], fun h ↦ by rw [h, hN.dual_dual]⟩
+    simp only [hN.apply_unit, h]
+  dual_anti a b c := hN.dual_anti b a c
+
+/-- **Transitions of a module over a fusion ring are reversible.** If the unit fixes every block
+and some label takes `x` to `y`, then some label takes `y` to `x`. The blocks reached from `y`
+form a set `T` closed under transitions; pairing the common positive left and right eigenvectors
+on `T` leaves no transition entering `T` from outside.
+
+Source context: arXiv:2203.12563, lines 1801–1803. -/
+theorem IsNIMRep.exists_pos_symm {N : ι → ι → ι → ℕ} {e : ι} {dual : ι → ι}
+    (hN : IsFusionRing N e dual) {M : ι → κ → κ → ℕ} (hM : IsNIMRep N M)
+    (hunit : ∀ x y, M e x y = if x = y then 1 else 0) {x y : κ} (h : ∃ a, 0 < M a x y) :
+    ∃ a, 0 < M a y x := by
+  classical
+  obtain ⟨v, hv, hvM⟩ := hM.exists_pos_left_eigenvector hN hunit
+  obtain ⟨u, hu, huM⟩ := IsNIMRep.exists_pos_left_eigenvector hN.op (M := fun a x y ↦ M a y x)
+    (fun a b x y ↦ by simpa only [mul_comm] using hM b a y x)
+    (fun x y ↦ by simp only [hunit, eq_comm])
+  let P : κ → κ → ℝ := fun x y ↦ ∑ a, (M a x y : ℝ)
+  have hP (x y) : 0 ≤ P x y := Finset.sum_nonneg fun _ _ ↦ Nat.cast_nonneg _
+  have hPpos (x y) : 0 < P x y ↔ ∃ a, 0 < M a x y := by
+    rw [Finset.sum_pos_iff_of_nonneg fun _ _ ↦ Nat.cast_nonneg _]
+    simp
+  obtain ⟨c, hvP⟩ : ∃ c : ℝ, ∀ y, ∑ x, v x * P x y = c * v y := by
+    refine ⟨∑ a, perronFrobeniusDim N a, fun y ↦ ?_⟩
+    simp only [P, Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun a _ ↦ hvM a y
+  obtain ⟨c', huP⟩ : ∃ c' : ℝ, ∀ x, ∑ y, P x y * u y = c' * u x := by
+    refine ⟨∑ a, perronFrobeniusDim (fun a b c ↦ N b a c) a, fun x ↦ ?_⟩
+    simp only [P, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun a _ ↦ by simpa only [mul_comm] using huM a x
+  have hvu : 0 < ∑ z, v z * u z :=
+    Finset.sum_pos (fun z _ ↦ mul_pos (hv z) (hu z)) ⟨x, Finset.mem_univ x⟩
+  have hc : c = c' := by
+    refine mul_right_cancel₀ hvu.ne' ?_
+    calc c * ∑ z, v z * u z = ∑ z, (∑ w, v w * P w z) * u z := by
+          simp only [hvP, Finset.mul_sum, mul_assoc]
+      _ = ∑ w, v w * ∑ z, P w z * u z := by
+          simp only [Finset.sum_mul, Finset.mul_sum, mul_assoc]
+          exact Finset.sum_comm
+      _ = c' * ∑ z, v z * u z := by
+          simp only [huP, Finset.mul_sum, mul_left_comm]
+  let T : Finset κ := Finset.univ.filter fun z ↦ ∃ a, 0 < M a y z
+  have hy : y ∈ T := by simpa [T] using ⟨e, by simp [hunit]⟩
+  have hT {w z : κ} (hw : w ∈ T) (hz : z ∉ T) : P w z = 0 := by
+    by_contra hne
+    obtain ⟨a, ha⟩ := (hPpos w z).mp ((hP w z).lt_of_ne' hne)
+    obtain ⟨b, hb⟩ : ∃ b, 0 < M b y w := by simpa [T] using hw
+    have hpos : 0 < ∑ q, N a b q * M q y z := by
+      rw [hM a b y z]
+      exact (Nat.mul_pos hb ha).trans_le (Finset.single_le_sum
+        (f := fun q ↦ M b y q * M a q z) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ w))
+    obtain ⟨q, -, hq⟩ := Finset.exists_ne_zero_of_sum_ne_zero hpos.ne'
+    exact hz (by simpa [T] using ⟨q, Nat.pos_of_ne_zero (right_ne_zero_of_mul hq)⟩)
+  by_contra hyx
+  have hx : x ∉ T := by simpa [T] using hyx
+  have hin : ∑ z ∈ T, ∑ w, v w * P w z * u z = ∑ z ∈ T, ∑ w ∈ T, v w * P w z * u z := by
+    calc _ = ∑ z ∈ T, c * (v z * u z) :=
+          Finset.sum_congr rfl fun z _ ↦ by rw [← Finset.sum_mul, hvP, mul_assoc]
+      _ = ∑ w ∈ T, ∑ z, v w * P w z * u z := by
+          simp only [mul_assoc, ← Finset.mul_sum, huP, hc, mul_left_comm]
+      _ = ∑ w ∈ T, ∑ z ∈ T, v w * P w z * u z :=
+          Finset.sum_congr rfl fun w hw ↦ (Finset.sum_subset (Finset.subset_univ T)
+            fun z _ hz ↦ by rw [hT hw hz, mul_zero, zero_mul]).symm
+      _ = _ := Finset.sum_comm
+  have hlt : ∑ w ∈ T, v w * P w y * u y < ∑ w, v w * P w y * u y :=
+    Finset.sum_lt_sum_of_subset (Finset.subset_univ T) (Finset.mem_univ x) hx
+      (mul_pos (mul_pos (hv x) ((hPpos x y).mpr h)) (hu y))
+      fun w _ _ ↦ mul_nonneg (mul_nonneg (hv w).le (hP w y)) (hu y).le
+  exact (Finset.sum_lt_sum (fun z _ ↦ Finset.sum_le_sum_of_subset_of_nonneg
+    (Finset.subset_univ T) fun w _ _ ↦ mul_nonneg (mul_nonneg (hv w).le (hP w z)) (hu z).le)
+    ⟨y, hy, hlt⟩).ne' hin
 
 /-- **The spectral radius of `M_a` is the Perron–Frobenius dimension.**
 

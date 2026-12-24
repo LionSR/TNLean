@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.NormNum
 public import QICLean.ManyBody.Sites.Template.Defs
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Exact exponents for the final area-law argument
@@ -103,6 +101,27 @@ section TwoFamilyDecomposition
 
 open ManyBody (planeDomainGraph edgeBoundary supDist)
 
+/-- The conclusion of Proposition 11.2 at a lower scale threshold `n_*` with
+constant `C`: every cut with positive boundary has an ordered two-family
+partition with separated birth templates, `|D| ≤ C b` and `∑ nᵢ^(-100) ≤ C b`.
+Source: area-law Section 11, `prop:two-families`, `10-geometry.tex`,
+lines 98–141. -/
+def IsTwoFamilyDecompositionConstant (D₀ Ctpl : ℝ) (nstar : ℕ) (C : ℝ) : Prop :=
+  ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset ↥Λ, 0 < (edgeBoundary (planeDomainGraph Λ) A).card →
+    ∃ P : ManyBody.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
+      ∃ T : ∀ i, ManyBody.Template Ctpl (n i) (s i),
+        (P.residual.card : ℝ) ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card ∧
+        (∀ i, (P.piece i).Nonempty) ∧
+        (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
+        (∀ i, (T i).IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A)) ∧
+        (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
+        (∀ i, nstar ≤ n i) ∧
+        (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
+          2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t z : ℤ) : ℝ)) ∧
+        (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
+          2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t x.val : ℤ) : ℝ)) ∧
+        ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card
+
 /-- **Proposition 11.2** (`prop:two-families`, `10-geometry.tex` lines 98–140),
 for the template constants `D₀, Ctpl` of Definition 9.3. For every lower scale
 threshold `n_* ≥ 1` there is a constant `C` such that every cut `A` of a finite
@@ -113,21 +132,7 @@ induced domain with `b = |∂_Λ A| > 0` has an ordered partition
 `dist_∞(Tᵢ, Z) > 2 nᵢ^β` and `dist_∞(Tᵢ, ⋃_{j<i, fⱼ=fᵢ} Xⱼ) > 2 nᵢ^β` hold, and
 `∑ᵢ nᵢ^(-100) ≤ C b`. The constant is chosen before the domain and the cut. -/
 def TwoFamilyDecomposition (D₀ Ctpl : ℝ) : Prop :=
-  ∀ nstar : ℕ, 1 ≤ nstar → ∃ C : ℝ,
-    ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset ↥Λ, 0 < (edgeBoundary (planeDomainGraph Λ) A).card →
-      ∃ P : ManyBody.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
-        ∃ T : ∀ i, ManyBody.Template Ctpl (n i) (s i),
-          (P.residual.card : ℝ) ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card ∧
-          (∀ i, (P.piece i).Nonempty) ∧
-          (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
-          (∀ i, (T i).IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A)) ∧
-          (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
-          (∀ i, nstar ≤ n i) ∧
-          (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t z : ℤ) : ℝ)) ∧
-          (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
-            2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t x.val : ℤ) : ℝ)) ∧
-          ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card
+  ∀ nstar : ℕ, 1 ≤ nstar → ∃ C : ℝ, IsTwoFamilyDecompositionConstant D₀ Ctpl nstar C
 
 end TwoFamilyDecomposition
 

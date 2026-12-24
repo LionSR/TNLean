@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Hamiltonian.ProductBasisPenalty
 public import TNLean.MPS.AreaLaw.ViableSet.Basic
-public import QICLean.Spectral.Gap.DoubledSystemGap
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Tensor coordinates of the actual padded Hamiltonian

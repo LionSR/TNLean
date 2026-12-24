@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.PowerExponential
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Exact thresholds for an assumed exponential error certificate

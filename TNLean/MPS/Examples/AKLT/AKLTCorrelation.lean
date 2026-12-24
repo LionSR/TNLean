@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Transfer.Correlation.Correlations
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.Transfer
 
 /-!
 # AKLT correlation length
@@ -66,38 +69,18 @@ of the three Pauli matrices by `-1/3`.  These four matrices form a basis of
 theorem aklt_transferMap_sigmaZ :
     Kraus.mapLM akltTensor (!![(1 : ℂ), 0; 0, -1]) =
       (-1 / 3 : ℂ) • !![(1 : ℂ), 0; 0, -1] := by
+  rw [aklt_transferMap_apply]
   ext i j
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.add_apply,
-    akltTensor_conjTranspose, Matrix.smul_apply, smul_eq_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
-      smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
-      cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
-      zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
-      neg_cons, neg_zero, Matrix.neg_empty, neg_mul, neg_neg] <;>
-    field_simp <;>
-    ring_nf <;>
-    norm_num [Complex.ofReal_sqrt_sq 3 (by norm_num), Complex.ofReal_sqrt_sq 2 (by norm_num)]
+  fin_cases i <;> fin_cases j <;> norm_num [div_eq_mul_inv, mul_comm]
 
 /-- `σx = !![0, 1; 1, 0]` is an eigenvector of the AKLT transfer map with
 eigenvalue `-1/3`. -/
 theorem aklt_transferMap_sigmaX :
     Kraus.mapLM akltTensor (!![(0 : ℂ), 1; 1, 0]) =
       (-1 / 3 : ℂ) • !![(0 : ℂ), 1; 1, 0] := by
+  rw [aklt_transferMap_apply]
   ext i j
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.add_apply,
-    akltTensor_conjTranspose, Matrix.smul_apply, smul_eq_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
-      smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
-      cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
-      zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
-      neg_cons, neg_zero, Matrix.neg_empty, neg_mul] <;>
-    field_simp <;>
-    ring_nf <;>
-    norm_num [Complex.ofReal_sqrt_sq 3 (by norm_num), Complex.ofReal_sqrt_sq 2 (by norm_num)]
+  fin_cases i <;> fin_cases j <;> norm_num [div_eq_mul_inv, mul_comm]
 
 /-- `σy = !![0, -i; i, 0]` is an eigenvector of the AKLT transfer map with
 eigenvalue `-1/3`.  The off-diagonal entries come only from `A⁰ = (1/√3) σz`,
@@ -105,19 +88,9 @@ giving the prefactor `(1/√3)·(1/√3) = 1/3`; the diagonal entries vanish. -/
 theorem aklt_transferMap_sigmaY :
     Kraus.mapLM akltTensor (!![(0 : ℂ), -Complex.I; Complex.I, 0]) =
       (-1 / 3 : ℂ) • !![(0 : ℂ), -Complex.I; Complex.I, 0] := by
+  rw [aklt_transferMap_apply]
   ext i j
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.add_apply,
-    akltTensor_conjTranspose, Matrix.smul_apply, smul_eq_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
-      smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
-      cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
-      zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
-      neg_cons, neg_zero, Matrix.neg_empty, neg_mul, neg_neg] <;>
-    field_simp <;>
-    ring_nf <;>
-    norm_num [Complex.ofReal_sqrt_sq 3 (by norm_num), Complex.ofReal_sqrt_sq 2 (by norm_num)]
+  fin_cases i <;> fin_cases j <;> norm_num [div_eq_mul_inv, mul_comm]
 
 /-! ### Spectrum and correlation length -/
 

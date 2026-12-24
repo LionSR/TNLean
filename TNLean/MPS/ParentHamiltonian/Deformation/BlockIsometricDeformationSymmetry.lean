@@ -5,13 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.FunctionalWordComparison
-public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
-public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-public import TNLean.MPS.CanonicalForm.BlockPermutation
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+import QICLean.Algebra.Word.FunctionalWordComparison
+import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.CanonicalForm.BlockPermutation
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
+import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
 
 /-!
 # Symmetry of the isometric deformation for several normal blocks

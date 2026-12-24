@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.Circuit.Model.CleanWorkspace
 public import Mathlib.Data.Fin.Tuple.Embedding
-public import Mathlib.Logic.Equiv.Set
-public import Mathlib.Logic.Equiv.Fintype
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import QICLean.ManyBody.Sites.PlacedConfiguration
 
 /-!
 # Columns of two disjoint interval implementations

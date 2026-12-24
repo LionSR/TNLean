@@ -5,15 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # The nonwrapping open-chain parent Hamiltonian
@@ -307,9 +306,7 @@ theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : �
 eigenvalue is `0` or at least `1`. This is \(γ_{l+1} = 1\) in Nachtergaele,
 arXiv:cond-mat/9410110, Theorem 2.1(i), for \(L = l + 1\). -/
 theorem unit_gap_hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A L L).hamiltonian) μ →
-        μ = 0 ∨ (1 : ℂ) ≤ μ := by
+    HasGapAboveKernel (parentChainInteraction A L L).hamiltonian 1 := by
   rw [hamiltonian_parentChainInteraction_self]
   exact ManyBody.forall_hasEigenvalue_one_of_isStarProjection
     (isStarProjection_toMatrix'_parentInteraction A L)

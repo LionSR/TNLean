@@ -6,7 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
+import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
 
 /-!
 # Ground spaces under isometric physical inclusions

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 public import TNLean.PEPS.Approximation.EncodedFrame
 public import TNLean.Network.DependentBond.WholeGroupContraction
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # Chains of rank-one site operators as tensor networks

@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWall
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Domain-wall string operators and their exchange relation

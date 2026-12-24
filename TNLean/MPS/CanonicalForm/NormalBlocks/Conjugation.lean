@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Spectrum.AntilinearConjugation
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Channel.Peripheral.Spectrum.AntilinearConjugation
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.Transfer
 
 /-!
 # MPS canonical-form conjugation

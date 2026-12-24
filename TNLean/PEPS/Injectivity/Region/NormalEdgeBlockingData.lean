@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Network.Defs
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
 
 /-!

@@ -5,17 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 public import QICLean.Analysis.FunctionalCalculus.LeftPolar
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 public import TNLean.MPS.ParentHamiltonian.Deformation.PositivePhysicalDeformationGap
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # The isometric deformation of a jointly injective block tensor
@@ -189,10 +187,9 @@ theorem exists_uniform_isometricDeformation_parent_gap
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction
-          (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2
+          N).hamiltonian δ := by
   exact exists_uniform_hamiltonian_parentRingInteraction_gap_positivePhysicalDeformation
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
@@ -204,10 +201,9 @@ theorem exists_uniform_isometricDeformation_interaction_gap
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+      HasGapAboveKernel
         (ManyBody.Interaction.translationInvariant N
-          (isometricDeformationInteraction A γ)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+          (isometricDeformationInteraction A γ)).hamiltonian δ := by
   exact exists_uniform_positiveDeformedParentInteraction_gap
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
@@ -239,11 +235,9 @@ theorem exists_blocked_isometricDeformation_parent_gap_of_isNormalTensor
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
         haveI : NeZero N := ⟨by omega⟩;
-        ∀ z : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (parentRingInteraction
-            (toTensorFromBlocks (fun _ => 1)
-              (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian) z →
-            z = 0 ∨ (δ : ℂ) ≤ z := by
+        HasGapAboveKernel
+          (parentRingInteraction (toTensorFromBlocks (fun _ => 1)
+            (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian δ := by
   let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
     exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct

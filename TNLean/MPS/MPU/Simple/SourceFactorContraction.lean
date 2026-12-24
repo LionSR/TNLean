@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceFactors
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Source-factor and physical-adjoint contraction identities
@@ -26,7 +26,6 @@ no Gram formula for the paper gate $u$.
 
 ## Main results
 
-* `physicalAdjointTensor_physicalAdjointTensor` -- physical adjoint is involutive.
 * `IsMPU.physicalAdjointTensor` -- physical adjoint preserves the MPU property.
 * `doubleLayerTensor_physicalAdjointTensor_apply` -- output-first double-layer entry formula.
 * `sourceY₁_eq_sourceX₁_conjTranspose_mul_weight_mul_sourceCutM₁` -- weighted recovery
@@ -43,14 +42,6 @@ open Matrix
 namespace MPOTensor
 
 variable {d D : ℕ} (U : MPOTensor d D)
-
-/-- Physical adjoint is an involution. This is the local algebraic involution underlying the
-output-layer reflection used in arXiv:1703.09188, Lemma `lemuisometry` (lines 545--557). -/
-@[simp] theorem physicalAdjointTensor_physicalAdjointTensor {α : Type*}
-    (U : MPTensor (α × α) (Fin D)) :
-    physicalAdjointTensor (physicalAdjointTensor U) = U := by
-  ext ⟨i, j⟩ a b
-  simp only [physicalAdjointTensor_apply, star_star]
 
 /-- Passing to the physical adjoint preserves the MPU property. The proof transposes the
 periodic unitarity equation from arXiv:1703.09188, equation `UisUnitary` (lines 327--335). -/

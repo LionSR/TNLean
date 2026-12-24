@@ -7,6 +7,9 @@ module
 
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+import QICLean.Kraus.Transfer
+import TNLean.MPS.Tensor.Tactic
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # CPSV16 Example 3.4: correlation independence without an RFP

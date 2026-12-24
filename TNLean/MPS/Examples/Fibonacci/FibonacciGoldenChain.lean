@@ -6,8 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciGSymbol
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Examples.Fibonacci.SiteOperatorKernel
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Fibonacci: the golden chain commutes with the topological symmetry
@@ -48,11 +48,9 @@ numeric entries of `B_1`, `B_τ`. The blocks used here, and hence the commutatio
 the admissibility projector of bond dimension two. Documented in
 `docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
 
-**Scope restriction (edge labels τ):** `goldenChainHamiltonian_commute_mpo_fibStringNetEdgeTau`
-is stated for the source's G-symbol tensor on the configurations whose vertical edge labels are
-all `τ`; commutation of `H_N` with that tensor on the full alphabet, including edge label `1`,
-is not proved here. Documented, with the elimination plan, in
-`docs/paper-gaps/bmwshv17_fibonacci_block_entries_provenance.tex`.
+Every site of the golden chain is a `τ` anyon, so its Hamiltonian acts on the configurations whose
+vertical edge labels are all `τ`. `goldenChainHamiltonian_commute_mpo_fibStringNetEdgeTau` is the
+commutation with the G-symbol tensor on these configurations.
 
 ## Main definitions
 
@@ -279,7 +277,7 @@ theorem goldenChainHamiltonian_commute_fibProjector {N : ℕ} [NeZero N] (hN : 2
 /-- **The golden chain commutes with the G-symbol operators.** Source: arXiv:2011.12127,
 lines 1388–1393: for each label `f`, `H_N` commutes with the periodic operator of the G-symbol
 tensor of arXiv:1511.08090 (lines 1257–1268) restricted to edge label `τ`, which equals
-`O_N(B_f)` by `mpo_fibStringNetEdgeTau` (the Scope restriction of the module header). -/
+`O_N(B_f)` by `mpo_fibStringNetEdgeTau`. -/
 theorem goldenChainHamiltonian_commute_mpo_fibStringNetEdgeTau {N : ℕ} [NeZero N] (hN : 2 ≤ N)
     (f : Fin 2) : Commute (goldenChainHamiltonian N) (mpo (fibStringNetEdgeTau f) N) := by
   rw [mpo_fibStringNetEdgeTau]

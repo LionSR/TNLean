@@ -5,17 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Compact families of positive parent interactions
@@ -81,13 +85,9 @@ theorem exists_uniform_hamiltonian_translationInvariant_gap_of_compact_canonical
     (hH : Continuous H) (hParent : ∀ x, IsParentInteraction (A x) R (Matrix.toEuclideanLin (H x)))
     {S : Set X} (hS : IsCompact S) {γ : ℝ} (hγ : 0 < γ)
     (hGap : ∀ x ∈ S, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction (A x) R N).hamiltonian) μ →
-          μ = 0 ∨ (γ : ℂ) ≤ μ) :
+      HasGapAboveKernel (parentRingInteraction (A x) R N).hamiltonian γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ S, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
+      HasGapAboveKernel (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian δ := by
   obtain ⟨κ, hκ, hLower⟩ :=
     exists_uniform_pos_toMatrix'_parentInteraction_le_of_compact A hProj H hH hParent hS
   refine ⟨κ * γ, mul_pos hκ hγ, fun x hx N _ hN ↦ ?_⟩
@@ -119,9 +119,7 @@ theorem exists_uniform_block_parentInteraction_gap_of_compact
       (toTensorFromBlocks (μ := μ x) (A x)) R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian δ := by
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega)
   obtain ⟨γ, hγ, hGap⟩ :=

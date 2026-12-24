@@ -5,22 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.SpectralWindowPrecision
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
-public import QICLean.Spectral.Filter.EnergyTruncation
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.LowEnergy.Cluster
+public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.Real.ExplicitThresholds
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+import QICLean.Analysis.Parameter.SpectralWindowPrecision
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
 
 /-!
 # Closeness at shifted physical low-energy cutoffs

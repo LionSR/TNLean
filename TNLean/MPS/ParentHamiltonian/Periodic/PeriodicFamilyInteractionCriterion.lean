@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 
 /-!
 # Periodic-family commutator gaps and interaction criterion
@@ -64,23 +67,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
-    ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable α a k X) *
-              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable α a k X -
-                quasiLocalIntervalObservable α a k X *
-                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
-              quasiLocalIntervalObservable α a k X) ≤ e := by
+    ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   obtain ⟨L, hL, g, E, hE, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     exists_primitive_blockFamilyPresentation_of_isPeriodic μ A hμ m hPeriodic
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩

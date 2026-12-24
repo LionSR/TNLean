@@ -6,16 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Dimer.TwistedDimerBondRFP
-public import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import TNLean.MPS.Examples.Dimer.TwistedDimerVerticalCF
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 
 /-!
 # Simplicity of the exact mixed-Bell bond factor

@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritCopies
 public import TNLean.MPS.AreaLaw.EntropyScaling.QutritMiddleTail
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Analysis.Asymptotics.Ring
+public import QICLean.Analysis.Real.OptimizedPureTraceError
+public import QICLean.Spectral.Eigenvalue.KyFanNorm
+import QICLean.Analysis.TraceNorm.OptimizedPureStateTraceError
+import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Tactic.NormNum.RealSqrt
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Bond dimension bounds for the repeated qutrit family

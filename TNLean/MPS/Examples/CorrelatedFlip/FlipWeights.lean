@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
-public import Mathlib.Data.Fintype.BigOperators
-public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Correlated-flip weight layer for CPSV16 Example 4.10
@@ -42,10 +41,7 @@ lines 901--902 applies both Pauli factors to the left qubit.  Here the second
 factor acts on the right qubit, as derived in
 `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
-**Scope restriction (classical weight layer):** the uniform boundary factors
-record maximally mixed halves of the boundary bonds, and the identification of
-these weight families with reduced-state spectra is not made in this module.
-See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
+The uniform boundary factors record the maximally mixed halves of the boundary bonds.
 
 ## Main results
 

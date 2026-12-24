@@ -5,13 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Volume-independent bounds for finitely many physical changes

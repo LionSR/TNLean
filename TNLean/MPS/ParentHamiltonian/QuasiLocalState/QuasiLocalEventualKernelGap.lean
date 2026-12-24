@@ -5,23 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.MultiblockLocalCommutatorGap
-public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalGroundStateSupport
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.BulkObservable.MultiblockLocalCommutatorGap
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
+import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Finite-chain and quasi-local gaps from eventual kernel equality
@@ -80,9 +73,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧
-      (∀ N : ℕ, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) z →
-          z = 0 ∨ (γ : ℂ) ≤ z) ∧
+      (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ j : Fin b, ∀ {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
       0 < k → observableInsertionExpectation (A j) (ρ j) X = 0 →
@@ -123,9 +114,7 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
     let ω := fun j => quasiLocalExpectation (A j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero
     ∃ γ : ℝ, 0 < γ ∧
-      (∀ N : ℕ, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) z →
-          z = 0 ∨ (γ : ℂ) ≤ z) ∧
+      (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ (j : Fin b) (a : ℤ) {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
       0 < k → ω j (quasiLocalIntervalObservable α a k X) = 0 →

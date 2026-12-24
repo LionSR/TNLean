@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-public import QICLean.Analysis.Support.HermitianIntertwiner
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import TNLean.MPS.Tensor
 
 /-!
 # Coordinates for infinitesimal physical covariance

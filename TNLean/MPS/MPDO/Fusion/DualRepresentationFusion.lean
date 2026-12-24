@@ -5,14 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.PreBialgebra
-public import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
-public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 public import TNLean.MPS.Operator.Fusion.BoundaryZipper
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
-public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Boundary.DualRepresentationAdjointBoundary
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
+import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 
 /-!
 # Complete zipper fusion from a cosemisimple pre-bialgebra

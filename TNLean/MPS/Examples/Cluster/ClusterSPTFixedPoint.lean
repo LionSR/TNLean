@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Cluster.Cluster
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Cluster state as the `Z₂ × Z₂` SPT fixed point

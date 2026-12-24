@@ -7,27 +7,15 @@ module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
 public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
-# Owners of the guides of a repainting, and empty changes
+# The labels of a level, and empty changes
 
-The guides of the dyadic repainting schedule carry labels in `GuideLabel`, and during the
-repainting of a square a label is read as a party by `labelParty`, which is injective on the
-labels of the genuine squares and the placeholder (`labelParty_injOn`). This file shows that every
-guide used inside the repainting of a genuine block, the main guide after the central birth and
-any completed edges and every main or auxiliary guide of an edge construction, takes only such
-labels (`blockRepainting_mem_validLabels`). With `labelParty_injOn`, two sites of these guides
-have the same owner party exactly when they carry the same label: the owners of the encoded
-frames of the guides are read faithfully from their labels (`06-geometry.tex`, lines 82–100 and
-585–609).
-
-It also records the identity change for a birth or death whose raw target is empty: the frame
-is unchanged (`EncodedFrame.Frame.changeOwner_empty`), and the change is the original circuit
-without operations (`emptyTarget_step`). Such targets arise when nominal labels coincide and at
-blocks outside the genuine lattice (`06-geometry.tex`, lines 432–438).
-
-## Main results
+The guides of the dyadic repainting schedule carry labels in `GuideLabel`; `protocolLevelLabels`
+are the block labels of a level after the blocks of a set have been repainted, with the
+placeholder outside the root square (`06-geometry.tex`, lines 82–100).
 
 * `TNLean.PEPS.Approximation.blockRepainting_mem_validLabels`.
 * `TNLean.PEPS.Approximation.newParty_mem_validLabels`.
@@ -36,8 +24,8 @@ blocks outside the genuine lattice (`06-geometry.tex`, lines 432–438).
 ## References
 
 * Polynomial-PEPS manuscript (September 24, 2026), proof of Proposition 7.1 `prop:protocol`,
-  `06-geometry.tex`: the level schedule and the placeholder (lines 82–100), coalescing labels and
-  empty targets (lines 432–438), and the active labels (lines 585–609).
+  `06-geometry.tex`: the level schedule and the placeholder (lines 82–100), and coalescing labels
+  and empty targets (lines 432–438).
 -/
 
 @[expose] public section

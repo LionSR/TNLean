@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace
 
 /-!
 # Nearest-neighbor parents of injective PEPS

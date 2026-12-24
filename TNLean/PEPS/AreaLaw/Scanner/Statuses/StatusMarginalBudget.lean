@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 
 /-!
 # One logarithmic budget for all five physical status regions

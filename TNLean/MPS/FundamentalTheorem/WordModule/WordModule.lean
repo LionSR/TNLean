@@ -5,12 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.RepresentationTheory.Basic
 public import QICLean.Spectral.Eigenvalue.WordAlgebra
 public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import QICLean.Algebra.Module.FinSpanOfFinrank
+import QICLean.Algebra.Module.FinSpanOfFinrank
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The word-algebra module of a tensor

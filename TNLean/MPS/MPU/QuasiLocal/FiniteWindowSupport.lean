@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
-public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
+import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 
 /-!
 # Actual finite MPU windows in the supported-operator algebra

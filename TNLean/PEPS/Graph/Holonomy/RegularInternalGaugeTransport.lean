@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
+import Mathlib.Tactic.Group
 
 /-!
 # Directed transport of reconstructed internal operators

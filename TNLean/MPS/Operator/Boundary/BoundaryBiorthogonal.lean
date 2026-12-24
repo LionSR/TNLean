@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
-public import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentationClosedness
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Exact biorthogonal decompositions from arbitrary-boundary transport

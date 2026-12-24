@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEntropySum
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualParameterIntegral
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualChargeEntropySum
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualParameterIntegral
 
 /-!
 # Energy at the selected actual charge point
@@ -107,12 +107,10 @@ theorem exists_actualCharge_point_of_sum_integral_le
       (le_div_iff₀ hρ).mpr (by simpa only [mul_comm] using hbound))
   exact hsel
 
-/-- The selection of one actual charge stage and one common parameter at any constants `c₀,
-C_ent, e_ent, C_en, e_en` satisfying the finite-family transport bound, such as QICLean's
-universal transport constants, which depend on none of `q, R, J, Δ`. Source: `08-scanner.tex`,
+/-- The selection of one actual charge stage and one common parameter at the universal
+transport constants, which depend on none of `q, R, J, Δ`. Source: `08-scanner.tex`,
 lines 442–490. -/
-theorem actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound
-    {c₀ Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+theorem actualCharges_selection_planeDomainGraph :
     ∀ {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
       [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
       (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
@@ -130,7 +128,7 @@ theorem actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound
       (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ) →
       (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
         ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
+      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ transportThreshold →
       let hm : 0 < S.m := by omega
       let hM : 0 < S.M := chargeSlotCount_pos hCpos (Nat.le_trans (by decide) hn) hDpos
       let n := augmentedDimensions (V := ↥Λ) q aux
@@ -148,14 +146,15 @@ theorem actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound
               Real.log (Transport.filteredNormSq
                 ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) pre) +
               (2 * S.n * S.m : ℕ) *
-                (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k)
+                (transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) *
+                    ℓ ^ transportEntropyExponent + β k)
             ∃ s : Fin (S.n * S.m), ∃ p ∈ Icc p₀ p₁,
               S.actualChargeEntropyDefect hm hM s.val n E (a / 2) k pre p ≤
                 B / (ρ * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀)) := by
   intro Λ T q R J Δ _ _ aux _ h hh hhJ Ω S hT hgraph hdepth hanchor hΔ hΩ
     L μ hn hr hDpos hD hL hCpos hC hrows hmult hclear a ha haℓ hm hM n E ℓ
   obtain ⟨β, Cβ, hCβ, hβ0, hβ, hsum⟩ :=
-    actualCharges_integral_bound_planeDomainGraph_of_finiteFamilyTransportBound htransport
+    actualCharges_integral_bound_planeDomainGraph
         aux h hh hhJ Ω S
       hT hgraph hdepth hanchor hΔ hΩ hn hr hDpos hD hL hCpos hC
       hrows hmult hclear ha haℓ
@@ -167,69 +166,13 @@ theorem actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound
         (mul_pos (Nat.cast_pos.mpr (show 0 < S.n by omega)) (Nat.cast_pos.mpr hDpos))))
     (hsum k pre hpre hne p₀ p₁ h0 h01.le h1)
 
-/-- The established all-charge integral bound selects a literal actual charge
-stage and a common parameter on every nondegenerate subinterval of `[0,1]`.
-The constants precede the physical data, and one logarithmic error sequence
-precedes every replica count, supplied nonzero symmetric vector and interval.
-The initial and final filtered norms retain the original roots and vector.
-Source: area-law manuscript, `08-scanner.tex`, lines 442–490.
-This is the finite averaging consequence; the physical endpoint estimates of
-Proposition 9.2 are not asserted here. -/
-theorem actualCharges_selection_planeDomainGraph :
-    ∃ c₀ Cent eent : ℝ, 0 < c₀ ∧
-      ∀ {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} {J Δ : ℝ}
-        [NeZero q] [LinearOrder (AdmissibleSupport Λ R)]
-        (aux : Bool → ℕ) [∀ b, NeZero (aux b)]
-        (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-            (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hT : T.Nonempty),
-        S.graph = planeDomainGraph Λ →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ i, S.anchor i ∈ i.val) → 0 < Δ → ‖Ω‖ = 1 →
-        ∀ {L μ : ℕ} (hn : 2 ≤ S.n), 2 * S.r₀ ≤ S.D →
-        ∀ (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m),
-        8 * S.K * S.m ≤ L → ∀ (hCpos : 0 < S.C₁), 3 * (μ : ℝ) ≤ S.C₁ →
-        (∀ d : ℕ, 1 ≤ d → d ≤ L →
-          (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-        (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ μ) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
-        let hm : 0 < S.m := by omega
-        let hM : 0 < S.M := chargeSlotCount_pos hCpos (Nat.le_trans (by decide) hn) hDpos
-        let n := augmentedDimensions (V := ↥Λ) q aux
-        let E := S.actualEnergyTerms h Ω J Δ L aux
-        let ℓ := transportLogDimBound q S.r₀
-        ∃ (β : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
-          (∀ k, 0 ≤ β k) ∧ (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧
-          ∀ (k : ℕ) (pre : Config k (fun v ↦ Fin (n v)) → ℂ),
-            0 < k → pre ∈ symmetricSubspace k (fun v ↦ Fin (n v)) → pre ≠ 0 →
-            ∀ p₀ p₁ : ℝ, 0 ≤ p₀ → p₀ < p₁ → p₁ ≤ 1 →
-              let ρ := (k : ℝ) * a *
-                ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D))
-              let B := Real.log (Transport.filteredNormSq
-                ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) pre) -
-                Real.log (Transport.filteredNormSq
-                  ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) pre) +
-                (2 * S.n * S.m : ℕ) *
-                  (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k)
-              ∃ s : Fin (S.n * S.m), ∃ p ∈ Icc p₀ p₁,
-                S.actualChargeEntropyDefect hm hM s.val n E (a / 2) k pre p ≤
-                  B / (ρ * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀)) := by
-  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htransport⟩ := exists_finiteFamilyTransportBound
-  exact ⟨c₀, Cent, eent, hc₀,
-    actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound htransport⟩
-
 open SpectralFilter
 
 open Classical in
-/-- Selection of one literal charge with its actual energy bound, at any constants `c₀, C_ent,
-e_ent, C_en, e_en` satisfying the finite-family transport bound. The smallness threshold is the
-transport constant `c₀` itself: the selection and the round transport use the same constants,
-such as QICLean's universal ones, which depend on none of `q, R, J, Δ`. Source: `08-scanner.tex`,
+/-- Selection of one literal charge with its actual energy bound, at the universal
+transport constants, which depend on none of `q, R, J, Δ`. Source: `08-scanner.tex`,
 lines 480--533. -/
-theorem actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransportBound
-    {c₀ Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound c₀ Cent eent Cen een) :
+theorem actualCharges_selection_energy_planeDomainGraph :
     ∀ {Λ T : Finset (ℤ × ℤ)} {q d R : ℕ} {J Δ : ℝ}
       [NeZero q] [NeZero d] [LinearOrder (AdmissibleSupport Λ R)]
       (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
@@ -247,7 +190,7 @@ theorem actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransport
       (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
       (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
         ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
+      ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ transportThreshold →
       let hm : 0 < S.m := by omega
       let hM : 0 < S.M := chargeSlotCount_pos hCpos (Nat.le_trans (by decide) hn) hDpos
       let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
@@ -272,13 +215,14 @@ theorem actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransport
                 ((S.actualFillData hm hM (S.n * S.m)).rootPath dims (a / 2) k 0)
                   (pre k)) +
               (2 * S.n * S.m : ℕ) *
-                (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k)
+                (transportEntropyConst * k * a * S.K * a ^ (1 / 4 : ℝ) *
+                    ℓ ^ transportEntropyExponent + β k)
             ∃ s : Fin (S.n * S.m), ∃ p ∈ Icc p₀ p₁,
               S.actualChargeEntropyDefect hm hM s.val dims E (a / 2) k (pre k) p ≤
                 B / (ρ * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀)) ∧
               ((S.actualChargeScanRound hm hM s.val dims E a pre).meanEnergy k p - e₀) /
                   (g / 2) ≤
-                (e₀ + Cen * a ^ 2 * ℓ ^ een *
+                (e₀ + transportEnergyConst * a ^ 2 * ℓ ^ transportEnergyExponent *
                   (S.actualChargeData hm hM s.val).energyError E (a / 2) k (pre k) p +
                   rem k) / (g / 2) := by
   classical
@@ -286,11 +230,11 @@ theorem actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransport
     L multiplicity hn hr hDpos hD hL hCpos hC hrows hmult hclear a ha hasmall
     hm hM dims E ℓ g Hbar
   obtain ⟨β, Cβ, hCβ, hβ0, hβ, hselected⟩ :=
-    actualCharges_selection_planeDomainGraph_of_finiteFamilyTransportBound htransport
+    actualCharges_selection_planeDomainGraph
         (fun _ ↦ d) h hh hhJ
       Ω S hT hgraph hdepth hanchor hΔ hΩ hn hr hDpos hD hL hCpos hC hrows hmult hclear ha hasmall
   obtain ⟨_, rem, _, _, _, hrem0, _, hrem, hround⟩ :=
-    actualRounds_transport_planeDomainGraph_of_finiteFamilyTransportBound htransport
+    actualRounds_transport_planeDomainGraph
         (fun _ ↦ d) h hh hhJ Ω
       S hT hgraph hdepth hanchor hΔ hΩ (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos
       hD hL hCpos hrows hclear ha hasmall
@@ -328,7 +272,7 @@ theorem actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransport
       exact (hnot hj).elim
   have henergy := ((hround j k (pre k) hsym hpre).1 p hpInterior).2.2 e₀ heigen
   have hmean : (S.actualChargeScanRound hm hM s.val dims E a pre).meanEnergy k p ≤
-      2 * e₀ + Cen * a ^ 2 * ℓ ^ een *
+      2 * e₀ + transportEnergyConst * a ^ 2 * ℓ ^ transportEnergyExponent *
         (S.actualChargeData hm hM s.val).energyError E (a / 2) k (pre k) p + rem k := by
     rw [hbridge.1, hbridge.2] at henergy
     rw [S.actualChargeScanRound_meanEnergy]
@@ -337,72 +281,6 @@ theorem actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransport
   refine ⟨s, p, hp, hQ, ?_⟩
   apply div_le_div_of_nonneg_right _ (half_pos hg).le
   linarith
-
-open Classical in
-/-- Select one literal charge and retain its actual energy bound. The input
-eigenvalue equation is for the actual augmented truncated replica Hamiltonian.
-For the physical application it is the equation of the already selected
-Schmidt--Bell prevector of the same target-window ground vector.
-
-The source gap normalization is explicit. This theorem does not construct
-the physical gap or replace the endpoint log norms by comparator budgets.
-Source: `08-scanner.tex`, lines 480--533. -/
-theorem actualCharges_selection_energy_planeDomainGraph :
-    ∃ c₀ Cent eent Cen een : ℝ, 0 < c₀ ∧
-      ∀ {Λ T : Finset (ℤ × ℤ)} {q d R : ℕ} {J Δ : ℝ}
-        [NeZero q] [NeZero d] [LinearOrder (AdmissibleSupport Λ R)]
-        (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-            (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
-        (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (hT : T.Nonempty),
-        S.graph = planeDomainGraph Λ →
-        S.depth = (fun x ↦ ambientDepth T hT x.val) →
-        (∀ i, S.anchor i ∈ i.val) → 0 < Δ → ‖Ω‖ = 1 →
-        ∀ {L multiplicity : ℕ} (hn : 2 ≤ S.n), 2 * S.r₀ ≤ S.D →
-        ∀ (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m),
-        8 * S.K * S.m ≤ L → ∀ (hCpos : 0 < S.C₁),
-        3 * (multiplicity : ℝ) ≤ S.C₁ →
-        (∀ r : ℕ, 1 ≤ r → r ≤ L →
-          (ambientDilation T r \ ambientDilation T (r - 1)).card ≤ S.n) →
-        (∀ x, (Finset.univ.filter fun i ↦ S.anchor i = x).card ≤ multiplicity) →
-        (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-          ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)) →
-        ∀ {a : ℝ}, 0 < a → a * transportLogDimBound q S.r₀ ≤ c₀ →
-        let hm : 0 < S.m := by omega
-        let hM : 0 < S.M := chargeSlotCount_pos hCpos (Nat.le_trans (by decide) hn) hDpos
-        let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
-        let E := S.actualEnergyTerms h Ω J Δ L (fun _ ↦ d)
-        let ℓ := transportLogDimBound q S.r₀
-        let g := Δ / positiveNormalization 1 (Δ / 2) J
-        let Hbar := fun k ↦ copyMean dims k
-          (augmentOperator q (fun _ ↦ d) (∑ i, S.truncatedEnergyTerm h Ω J Δ L i))
-        ∃ (β rem : ℕ → ℝ) (Cβ : ℝ), 0 ≤ Cβ ∧
-          (∀ k, 0 ≤ β k) ∧ (∀ k, β k ≤ Cβ * Real.log (k + 2)) ∧
-          (∀ k, 0 ≤ rem k) ∧ Tendsto rem atTop (𝓝 0) ∧
-          ∀ (pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ)
-            (k : ℕ), 0 < k →
-            pre k ∈ symmetricSubspace k (fun v ↦ Fin (dims v)) → pre k ≠ 0 →
-            ∀ e₀ : ℝ, Hbar k *ᵥ pre k = (e₀ : ℂ) • pre k →
-            ∀ p₀ p₁ : ℝ, 0 < p₀ → p₀ < p₁ → p₁ < 1 →
-              let ρ := (k : ℝ) * a *
-                ((1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D))
-              let B := Real.log (Transport.filteredNormSq
-                ((S.actualFillData hm hM 0).rootPath dims (a / 2) k 0) (pre k)) -
-                Real.log (Transport.filteredNormSq
-                  ((S.actualFillData hm hM (S.n * S.m)).rootPath dims (a / 2) k 0)
-                    (pre k)) +
-                (2 * S.n * S.m : ℕ) *
-                  (Cent * k * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent + β k)
-              ∃ s : Fin (S.n * S.m), ∃ p ∈ Icc p₀ p₁,
-                S.actualChargeEntropyDefect hm hM s.val dims E (a / 2) k (pre k) p ≤
-                  B / (ρ * ((S.n * S.m : ℕ) : ℝ) * (p₁ - p₀)) ∧
-                ((S.actualChargeScanRound hm hM s.val dims E a pre).meanEnergy k p - e₀) /
-                    (g / 2) ≤
-                  (e₀ + Cen * a ^ 2 * ℓ ^ een *
-                    (S.actualChargeData hm hM s.val).energyError E (a / 2) k (pre k) p +
-                    rem k) / (g / 2) := by
-  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htransport⟩ := exists_finiteFamilyTransportBound
-  exact ⟨c₀, Cent, eent, Cen, een, hc₀,
-    actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransportBound htransport⟩
 
 end CollarScan
 

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Partial vertex averaging and uncut bond support

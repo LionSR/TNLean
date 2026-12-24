@@ -6,18 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Comparison of parent interactions on open chains
@@ -166,12 +161,8 @@ theorem toEuclideanLin_hamiltonian_chainTranslates_gap_of_long_gap_at_length
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     (hLongKer : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    (hLong : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-        μ = 0 ∨ ((κ * γ / (W - R + 1 : ℕ) : ℝ) : ℂ) ≤ μ := by
+    (hLong : HasGapAboveKernel (parentChainInteraction A W N).hamiltonian γ) :
+    HasGapAboveKernel (chainTranslates R N h).hamiltonian (κ * γ / (W - R + 1 : ℕ)) := by
   have hOrder := hamiltonian_chainTranslates_comparison_of_local A h hh hRW (N := N) hLocal
   rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul, map_smul] at hOrder
   exact LinearMap.IsPositive.forall_hasEigenvalue_of_scaled_comparison

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
-public import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
+import QICLean.Analysis.Parameter.InterleavedTrimmingIteration
 
 /-!
 # Literal interleaved tensor-family applications and collective trims

@@ -5,18 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
-public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
-public import TNLean.MPS.Examples.Weyl.WeylSpans
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
+import TNLean.MPS.Examples.Weyl.WeylSpans
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Examples.Weyl.OpenIntersection
 
 /-!
 # Actual periodic kernels of the seven-site Weyl parent interaction
 
-The two exceptional overlap identities and the actual long-window
-intersection imply global boundary-space membership from the actual
+The one-step intersections of the open chain imply global boundary-space membership from the actual
 seven-site local constraints. Cyclic closure then identifies the
 periodic kernel with the trace-MPS line. At length seven it is zero;
 at every longer length the actual trace vector is nonzero.
@@ -35,7 +39,7 @@ open MPTensor
 namespace MPSTensor.ShortMomentum
 
 /-- The actual one-step boundary-space intersection holds from the
-seven-site range onward, including both exceptional short overlaps. -/
+seven-site range onward. -/
 theorem groundSpace_restriction_intersection_threeLetterTensor {ζ : ℂ}
     (hζ : IsPrimitiveRoot ζ 5) (M : ℕ) (hM : 7 ≤ M) :
     ((⨅ b : Fin 3, (groundSpace (threeLetterTensor ζ) M).comap (restrictLastₗ b)) ⊓
@@ -44,14 +48,8 @@ theorem groundSpace_restriction_intersection_threeLetterTensor {ζ : ℂ}
   apply le_antisymm
   · intro ψ hψ
     simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap] at hψ
-    by_cases hseven : M = 7
-    · subst M
-      exact groundSpace_intersection_threeLetterTensor_eight hζ hψ.1 hψ.2
-    by_cases height : M = 8
-    · subst M
-      exact groundSpace_intersection_threeLetterTensor_nine hζ hψ.1 hψ.2
-    obtain ⟨K, rfl⟩ : ∃ K, M = K + 1 := ⟨M - 1, by omega⟩
-    exact groundSpace_intersection_threeLetterTensor_of_eight_le hζ (by omega) hψ.1 hψ.2
+    obtain ⟨n, rfl⟩ : ∃ n, M = n + 1 := ⟨M - 1, by omega⟩
+    exact groundSpace_intersection_threeLetterTensor hζ (by omega) hψ.1 hψ.2
   · intro ψ hψ
     simp only [Submodule.mem_inf, Submodule.mem_iInf, Submodule.mem_comap]
     exact ⟨groundSpace_inLeftGround (threeLetterTensor ζ) M hψ,
@@ -110,6 +108,15 @@ theorem chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule {ζ : ℂ}
     obtain ⟨c, rfl⟩ := hψ
     exact Submodule.smul_mem _ c
       (mpv_mem_chainGroundSpace (threeLetterTensor ζ) 7 N hN)
+
+/-- The seven-site periodic main-sector parent space is zero, because every word of seven letters
+has trace zero. -/
+theorem chainGroundSpace_threeLetterTensor_seven_eq_bot {ζ : ℂ}
+    (hζ : IsPrimitiveRoot ζ 5) : chainGroundSpace (threeLetterTensor ζ) 7 7 = ⊥ := by
+  rw [chainGroundSpace_seven_threeLetterTensor_eq_mpvSubmodule hζ le_rfl, mpvSubmodule,
+    Submodule.span_singleton_eq_bot]
+  funext σ
+  exact trace_evalWord_threeLetterTensor_seven hζ _ List.length_ofFn
 
 /-- The actual periodic trace vector is nonzero at every length at least eight. -/
 theorem mpvState_threeLetterTensor_ne_zero {ζ : ℂ} (hζ : IsPrimitiveRoot ζ 5)

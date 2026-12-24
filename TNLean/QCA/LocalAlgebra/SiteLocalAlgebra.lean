@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.CStarAlgebra.Hom
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Fintype.Pi
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Analysis.Norm.CStarMatrixKronecker
 public import QICLean.ManyBody.Sites.Subregion
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import QICLean.Algebra.Matrix.KroneckerEmbed
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Finite-region local observable algebras for general spin systems

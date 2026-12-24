@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import QICLean.Analysis.TraceNorm.ColumnSelection
 public import TNLean.Network.Party.PartyColumnInput
 public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Channel.PartialTrace.ProductReferenceDensityError
 
 /-!
 # A column of the party network, routed onto the square
@@ -40,8 +39,6 @@ the protocol and the compression theorem in
 
 * `TNLean.PEPS.Approximation.exists_squarePEPS_of_fixInput_dyadicRouting`: the selected
   column, routed onto the square, is a nonzero PEPS with bonds at most `(max D 1) ^ χ`.
-* `TNLean.PEPS.Approximation.exists_squarePEPS_of_product_reference_dyadicRouting`: the
-  same after the product-reference estimate.
 * `TNLean.PEPS.Approximation.hasPEPSApproximation_of_fixInput_dyadicRouting`: with link
   dimensions at most `C₁ L ^ k`, the conclusion of Theorem 1.1 at one size, with bonds at
   most `(C₁ L ^ k) ^ χ`.
@@ -80,7 +77,6 @@ open scoped BigOperators Matrix
 
 namespace TNLean.PEPS.Approximation
 open TNLean.Network
-
 
 /-- A nonzero contraction forces every bond dimension to be positive: a zero dimension makes
 the sum over virtual configurations empty.
@@ -135,37 +131,6 @@ theorem exists_squarePEPS_of_fixInput_dyadicRouting (hL : 0 < L)
   refine ⟨T, Tensor.bondDim_pos_of_pepsVector_ne_zero hT0, hbond, hT0, θ, ?_⟩
   rw [hvec, Complex.ofReal_inv]
   exact hθ
-
-/-- **Column after the product reference, then routing.** Suppose the joint vector `Ψ`
-satisfies `‖Ψ‖ ≤ 1` and `‖Ψ - Ω ⊗ Ξ‖ ≤ ε` with `1 - δ ≤ ‖Ξ‖ ≤ 1`, and the operator `σ` of the
-operator party network satisfies `‖σ - Tr_private |Ψ⟩⟨Ψ|‖₁ ≤ κ` with
-`α = κ + 2 ε + 2 δ < 1`. Under the routing bounds of Lemma 8.2, there is a nonzero PEPS on the
-open square with positive bond dimensions at most `(max D 1) ^ χ`, whose normalization is
-within `2 α` of `Ω` up to a phase. The two estimates concern the same joint vector.
-
-Source: Polynomial-PEPS manuscript (Sept 24 2026), §8.1 `eq:reference-junk`,
-`eq:protocol-density`, `eq:compressed-density`, Lemma 8.1 `lem:columns`, and Lemma 8.2
-`lem:routing`, `07-assembly.tex:21–177`. -/
-theorem exists_squarePEPS_of_product_reference_dyadicRouting (hL : 0 < L)
-    (N : PartyNetwork P Λ (q * q)) (A : DyadicPlacement P) (hgrid : A.InGrid (paddedSide L))
-    {B Δ c D : ℕ} (hB : A.BlockBounded B) (hΔ : DyadicPlacement.DegreeBounded N.src N.tgt Δ)
-    (hsep : A.SeparationBounded N.src N.tgt c) (hdim : ∀ ℓ, N.dim ℓ ≤ D)
-    {b : Type*} [Fintype b] (Ψ : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q) × b))
-    (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) (Ξ : EuclideanSpace ℂ b)
-    (hΨ : ‖Ψ‖ ≤ 1) (hΩ : ‖Ω‖ = 1) (hΞ : ‖Ξ‖ ≤ 1) {ε δ κ : ℝ}
-    (herror : ‖Ψ - Matrix.euclideanTensorVector Ω Ξ‖ ≤ ε) (hlower : 1 - δ ≤ ‖Ξ‖)
-    (hcompression : Matrix.traceNorm
-      (N.operatorCoeff (fun p ↦ foldVertex hL (A.anchor p)) -
-        Matrix.partialTraceRight (Matrix.euclideanOuterProduct Ψ Ψ)) ≤ κ)
-    (hsmall : κ + 2 * ε + 2 * δ < 1) :
-    ∃ T : Tensor (squareLatticeGraph L L) q,
-      (∀ e, 0 < T.bondDim e) ∧ (∀ e, T.bondDim e ≤ (max D 1) ^ (8 * (2 * c + 1) * B * Δ)) ∧
-      pepsVector T ≠ 0 ∧
-      ∃ θ : ℝ, ‖((‖pepsVector T‖⁻¹ : ℝ) : ℂ) • pepsVector T -
-        Complex.exp ((θ : ℂ) * Complex.I) • Ω‖ ≤ 2 * (κ + 2 * ε + 2 * δ) :=
-  exists_squarePEPS_of_fixInput_dyadicRouting hL N A hgrid hB hΔ hsep hdim Ω hΩ
-    (Matrix.traceNorm_sub_pure_le_of_product_reference _ Ψ Ω Ξ hΨ hΩ hΞ herror
-      hlower hcompression) hsmall
 
 /-- **Column, then routing, with polynomial links.** If every link dimension of the operator
 party network is at most `C₁ L ^ k` with `C₁ ≥ 1` and `k ≥ 0`, the routing bounds of

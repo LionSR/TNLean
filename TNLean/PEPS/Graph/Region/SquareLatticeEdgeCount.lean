@@ -5,9 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Data.Finset.Prod
 public import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!

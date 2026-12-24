@@ -666,36 +666,13 @@ norm of matrices, rectangular ones included.
     By Lemma~\ref{lem:peps_frame_branches}, $M=\sum_\beta M_\beta$ has $N\le((C+1)L^c)^{3b}$ branches $\beta=(a,s,b)$, each of the form $M_\beta=\ket a\bra b\otimes B_aC_sA_b^\dagger$ with $B_aC_sA_b^\dagger$ factored as in~(\ref{eq:peps_frame_branch_factors}) of Lemma~\ref{lem:peps_frame_branch_network}. By Lemma~\ref{thm:peps_frame_small_rewrite_product_terms} (which applies Lemma~\ref{thm:peps_group_tensor} and Lemma~\ref{lem:peps_frame_rescale} to the residual network $Z$ of Lemma~\ref{lem:peps_frame_branch_network}) and Lemma~\ref{thm:peps_frame_small_rewrite_monomials}, for $\delta=L^{-a}$ the rescaled contraction $M_a$ satisfies $\lVert M_a-M\rVert\le L^{-a}$ and expands into at most $Nk^{2m}$ allowed monomials, bounded by~(\ref{eq:peps_frame_poly_monomial_count}), each with at most $2m\le 2b$ pair sources and $2m\le 2b$ pair effects and using only the specified parties (where condition~(4) bounds the owners on the hole squares $D^{\rm old}_t$ and $D^{\rm new}_r$ that condition~(3) leaves unrestricted inside inner holes~\cite{gap:polypeps_small_rewrite_monomials}). Finally, Lemma~\ref{lem:peps_frame_approx_reference} with $a=30$ and $\varepsilon=L^{-60}$ gives $\lVert M_{30}\Omega_{\mathcal F_{\rm old}}-\Omega_{\mathcal F_{\rm new}}\rVert\le L^{-30}+2bL^{-60}\le(2b+1)L^{-20}$.
 \end{proof}
 
-\begin{lemma}[Small-patch rewrite as one gate]
-    \label{thm:peps_frame_small_rewrite_gate}
-    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec}
-    \leanok
-    \uses{thm:peps_frame_small_rewrite_polynomial}
-    In the setting of Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}
-    with $a=30$, suppose that the specified list $S$ of at most $b$ parties is nonempty and
-    that the memory of $\mathcal F_{\rm old}$ is nonzero.
-    Then $M_{30}$ is the operator of a circuit from the
-    registers of $\mathcal F_{\rm old}$ to those of $\mathcal F_{\rm new}$
-    with at most one nonprivate gate, participants in $S$, and an
-    expansion into monomials allowed by
-    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (\texttt{06-geometry.tex}, lines 574--583) having at most
-    $K L^e$ terms, each with at most $2b$ normalized pair effects, and
-    coefficients of total modulus at most $K L^e$, where $K L^e$ is the bound~(\ref{eq:peps_frame_poly_monomial_count}) of
-    Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
-\end{lemma}
-
-\begin{proof}\leanok
-    By conditions~(2) and~(4) of Definition~\ref{def:peps_frame_rewrite_data}, the registers held by parties outside $S$ are identical in $\mathcal F_{\rm old}$ and $\mathcal F_{\rm new}$, and each monomial of $M_{30}$ from Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} acts as $\id$ on them and moves only registers of $S$; restricting the sum to the registers of $S$ therefore forms a single gate on $S$.
-\end{proof}
-
 \subsection{Pair sources of the rewrite gates}
 
 The third assumption of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}
 bounds, by one constant $r$, the numbers of pair sources, pair effects and
 messages in every monomial of every gate expansion
-(\texttt{04-compression.tex}, lines 143--147). The rewrite gates above
-already carry the bound on pair effects; this subsection adds the bound on
-pair sources with the same constant.
+(\texttt{04-compression.tex}, lines 143--147). This subsection forms the rewrite gates with the same constant for pair
+sources and pair effects.
 
 \begin{definition}[Pair-source bound of an original circuit]
     \label{def:peps_circuit_source_bound}
@@ -740,8 +717,7 @@ pair sources with the same constant.
     Let $\sum_\xi c_\xi M_\xi$ be a contraction expanded into allowed
     monomials that use only the parties of a nonempty finite set $S$ and act
     as $\id$ on all other registers. Then $\sum_\xi c_\xi M_\xi$ is the operator of a
-    circuit with at most one gate, whose parties lie in $S$ as in
-    Lemma~\ref{thm:peps_frame_small_rewrite_gate}, and which satisfies the pair-source bound with constant $r$ whenever every
+    circuit with at most one gate, whose parties lie in $S$, and which satisfies the pair-source bound with constant $r$ whenever every
     $M_\xi$ has at most $r$ pair sources.
 \end{lemma}
 
@@ -749,30 +725,25 @@ pair sources with the same constant.
     Restricting each $M_\xi$ to the registers of $S$ and relabelling owners into $S$ preserves or reduces the number of pair sources (turning a pair source with coincided relabelled owners into a local preparation), while the factor exchanges bringing the registers of $S$ to the front and back contain no nonprivate gates.
 \end{proof}
 
-\begin{lemma}[Pair sources of the small-patch rewrite gates]
+\begin{lemma}[The small-patch rewrite as one gate]
     \label{thm:peps_frame_small_rewrite_gate_sources}
-    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec_isSourceBounded,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded,
-        TNLean.PEPS.Approximation.directRepainting_step_isSourceBounded,
-        TNLean.PEPS.Approximation.resize_step_isSourceBounded,
-        TNLean.PEPS.Approximation.pointTreatment_step_isSourceBounded,
-        TNLean.PEPS.Approximation.resize_step_reading_isSourceBounded_of_le,
-        TNLean.PEPS.Approximation.pointTreatment_step_reading_isSourceBounded_of_le}
+    \lean{TNLean.PEPS.EncodedFrame.SmallPatchRewrite.exists_originalCircuit_refVec_isSourceBounded}
     \leanok
-    \uses{thm:peps_frame_small_rewrite_gate,lem:peps_party_gate_source_bound,thm:peps_guide_frame_rewrite_events,thm:peps_guide_frame_resize_treatment_gates,thm:peps_guide_frame_reading_gates}
-    In the setting of Lemma~\ref{thm:peps_frame_small_rewrite_gate}, the
-    circuit can be chosen to satisfy the pair-source bound with constant $2b$. The same holds for the
-    guide-frame rewrites of Lemma~\ref{thm:peps_guide_frame_rewrite} and, in the dyadic protocol of
-    \cite[Proposition~7.1]{OpenAI2026PolynomialPEPS}, for the direct
-    repainting, hole resize, and point treatment gates of
-    Lemmas~\ref{thm:peps_guide_frame_rewrite_events}, \ref{thm:peps_guide_frame_resize_treatment_gates},
-    and~\ref{thm:peps_guide_frame_reading_gates}; hence every monomial of
-    these gates has at most $2b$ pair sources and at most $2b$ pair effects.
+    \uses{thm:peps_frame_small_rewrite_polynomial,def:peps_circuit_source_bound,lem:peps_party_gate_source_bound}
+    In the setting of Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}
+    with $a=30$, suppose that the specified list $S$ of at most $b$ parties is nonempty and
+    that the memory of $\mathcal F_{\rm old}$ is nonzero.
+    Then $M_{30}$ is the operator of a circuit from the
+    registers of $\mathcal F_{\rm old}$ to those of $\mathcal F_{\rm new}$
+    with at most one nonprivate gate, participants in $S$, and an
+    expansion into monomials allowed by
+    \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} (\texttt{06-geometry.tex}, lines 574--583) having at most
+    $K L^e$ terms, each with at most $2b$ normalized pair sources and at most $2b$
+    normalized pair effects, and
+    coefficients of total modulus at most $K L^e$, where $K L^e$ is the bound~(\ref{eq:peps_frame_poly_monomial_count}) of
+    Lemma~\ref{thm:peps_frame_small_rewrite_polynomial}.
 \end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_guide_frame_patch_congruence,thm:peps_frame_small_rewrite_polynomial,lem:peps_party_gate_source_bound,thm:peps_original_finite_expansion_bound,def:peps_party_monomial,thm:peps_guide_frame_rewrite,lem:peps_register_reorderings,lem:peps_circuit_source_bound_monomials,def:peps_original_circuit,thm:peps_guide_frame_rewrite_events,lem:peps_treated_true_vertices,thm:peps_guide_frame_resize_treatment_gates,thm:peps_dyadic_sampled_ratio,lem:peps_dyadic_floor,thm:peps_guide_frame_reading_gates,def:peps_dyadic_block_guide}
-    Each monomial in Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} has at most
-    $2m\le 2b$ normalized pair sources, and Lemma~\ref{lem:peps_party_gate_source_bound} preserves this bound on
-    the gate, while the tag-register exchanges in Lemma~\ref{thm:peps_guide_frame_rewrite} add no nonprivate gates.
+\begin{proof}
+    \leanok
+    By conditions~(2) and~(4) of Definition~\ref{def:peps_frame_rewrite_data}, the registers held by parties outside $S$ are identical in $\mathcal F_{\rm old}$ and $\mathcal F_{\rm new}$, and each monomial of $M_{30}$ from Lemma~\ref{thm:peps_frame_small_rewrite_polynomial} acts as $\id$ on them, moves only registers of $S$, and has at most $2b$ pair sources and at most $2b$ pair effects. Lemma~\ref{lem:peps_party_gate_source_bound} therefore forms a single gate on $S$ with these bounds.
 \end{proof}

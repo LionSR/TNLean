@@ -5,11 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-public import QICLean.Spectral.Filter.SoftTruncationHighProjection
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-public import QICLean.Spectral.Filter.SoftTruncationHardResidual
-public import Mathlib.Analysis.SpecialFunctions.Exp
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import QICLean.Spectral.Filter.SoftTruncationHighProjection
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+import QICLean.Spectral.Filter.SoftTruncationHardResidual
 
 /-!
 # Actual low-soft-energy regional residuals

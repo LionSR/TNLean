@@ -7,8 +7,10 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.GHZSectors
 public import TNLean.MPS.Examples.MultiBlock.RepeatedBlock
-public import TNLean.MPS.Examples.GHZ.GHZ
 public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.GHZ
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # GHZ and product states: the upper-triangular sources generate the review's states

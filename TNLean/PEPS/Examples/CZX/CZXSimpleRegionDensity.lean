@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
 public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
 # Reduced density and anomalous boundary MPU for simple-dual-boundary CZX regions

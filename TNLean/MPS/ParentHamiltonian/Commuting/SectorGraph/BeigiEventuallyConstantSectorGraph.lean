@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 public import QICLean.Algebra.Combinatorics.EventuallyConstantCycleWeights
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiSectorGraph
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Eventual dimension of nearest-neighbor parent ground spaces

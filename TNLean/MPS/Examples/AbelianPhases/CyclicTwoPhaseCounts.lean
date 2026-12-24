@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSectors
-public import QICLean.Algebra.Cohomology.CocycleRestriction
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicClass
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicTwo
 public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+public import QICLean.Algebra.Cohomology.CocycleRestriction
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
 
 /-!
 # Abelian MPO phases, `ℤ₂` exact phase counts, and the transverse-field Ising model

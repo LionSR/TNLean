@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TNLean.MPS.Examples.Shift.ShiftSourceGateFormulas
-public import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.Operator.Unitary.StandardForm
 
 /-!
 # Blocked supplied source formulas for the cyclic-shift examples

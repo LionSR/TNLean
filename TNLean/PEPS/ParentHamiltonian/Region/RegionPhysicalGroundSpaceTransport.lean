@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalDeformation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Physical transport of the common parent ground space

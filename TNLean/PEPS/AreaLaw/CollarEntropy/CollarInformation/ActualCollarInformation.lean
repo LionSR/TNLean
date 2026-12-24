@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
+public import QICLean.Entropy.Typical.PureCompression
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
+import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
 # The mutual information measured by the actual sharp entropy expression
@@ -79,56 +83,6 @@ private theorem band_average_le {K : ℕ} (hK : 0 < K) {J : Type*} [Fintype J]
         (∑ g, ∑ j, p j * post j g) / (K : ℝ) := by
       field_simp [hKr.ne']
       ring
-
-open Classical in
-/-- The literal completed or pre-charge terminal expression equals the two
-far-side mutual informations. No selected state or probability law is chosen.
-Source: `08-scanner.tex`, lines 900--905. -/
-theorem terminalPartition_collar_entropy_identity
-    {I : Type} [Fintype I] [LinearOrder I] {Λ T : Finset (ℤ × ℤ)} {q : ℕ}
-    (hT : T.Nonempty) (S : CollarScan ↥Λ I)
-    (hdepth : S.depth = fun x ↦ ManyBody.ambientDepth T hT x.val)
-    (H L : ℕ) (hL : 8 * S.K * S.m ≤ L) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
-    (j : terminalFamily S.K S.m S.M H) (g : Fin S.K) :
-    let X := S.A.filter fun x ↦ x.val ∈ T
-    let σ := terminalPartition S H j g
-    let Q := receiving σ false
-    let Y := middle σ
-    let V := receiving σ true
-    let gpre := ManyBody.regionEntropy Ωt Q + ManyBody.regionEntropy Ωt (Q ∪ Y)ᶜ -
-      ManyBody.regionEntropy Ωt Y
-    let gpost := ManyBody.regionEntropy Ωt (positiveNear S.depth σ) +
-      ManyBody.regionEntropy Ωt (positiveNearMiddle S.depth σ) - ManyBody.regionEntropy Ωt Y
-    2 * ManyBody.regionEntropy Ωt X + gpre - gpost =
-      ManyBody.regionMutualInformation Ωt X V +
-        ManyBody.regionMutualInformation Ωt X (Y ∪ V) := by
-  classical
-  intro X σ Q Y V gpre gpost
-  let β := fun _ : ↥Λ ↦ Fin q
-  obtain ⟨hnear, hUYeq, hfar, hXU, hXY, hXV, hUY, hUV, hYV, hcover, _⟩ :=
-    terminalPartition_collar_geometry hT S hdepth H L hL j g
-  change Q = X ∪ positiveNear S.depth σ at hnear
-  change positiveNear S.depth σ ∪ Y = positiveNearMiddle S.depth σ at hUYeq
-  change V = (Q ∪ Y)ᶜ at hfar
-  have hpre : ManyBody.collarPreQuantity β Ωt X (positiveNear S.depth σ) Y V =
-      gpre := by
-    change ManyBody.regionEntropy Ωt (X ∪ positiveNear S.depth σ) +
-      ManyBody.regionEntropy Ωt V - ManyBody.regionEntropy Ωt Y =
-      ManyBody.regionEntropy Ωt Q + ManyBody.regionEntropy Ωt (Q ∪ Y)ᶜ -
-        ManyBody.regionEntropy Ωt Y
-    rw [← hnear, hfar]
-  have hpost : ManyBody.collarPostQuantity β Ωt (positiveNear S.depth σ) Y =
-      gpost := by
-    unfold ManyBody.collarPostQuantity
-    rw [hUYeq]
-  have hid : 2 * ManyBody.regionEntropy Ωt X +
-      (ManyBody.collarPreQuantity β Ωt X (positiveNear S.depth σ) Y V -
-        ManyBody.collarPostQuantity β Ωt (positiveNear S.depth σ) Y) =
-      ManyBody.regionMutualInformation Ωt X V +
-        ManyBody.regionMutualInformation Ωt X (Y ∪ V) :=
-    ManyBody.collarLeaf_regionEntropy_identity β Ωt hXU hXY hXV hUY hUV hYV hcover
-  rw [hpre, hpost] at hid
-  simpa only [sub_eq_add_neg, add_assoc] using hid
 
 open Classical in
 /-- The exact terminal-tree and band average bounds twice the mutual
@@ -245,11 +199,7 @@ theorem actualCharge_two_mutualInformation_le_selectedSharpExpression
     let β := fun _ : ↥Λ ↦ Fin q
     let X := S.A.filter fun x ↦ x.val ∈ T
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-    let ψ : ManyBody.ComplConfig β X × Fin E.card → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let Sent := typicalCutEntropy Ωt X E
     let σ := terminalPartition S (S.n * S.m)
     let Q := fun j g ↦ receiving (σ j g) false
     let Y := fun j g ↦ middle (σ j g)
@@ -273,7 +223,7 @@ theorem actualCharge_two_mutualInformation_le_selectedSharpExpression
             (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp))) *
               Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X)) := by
   classical
-  intro β X z ΩX ψ Sent σ Q Y gpre gpost tree Gpre Gpost
+  intro β X z Sent σ Q Y gpre gpost tree Gpre Gpost
   have hMI := two_mutualInformation_le_actualTerminal_average hT S hdepth hK
     (S.n * S.m) L hL Ωt tree
   have hselected := (abs_log_card_and_selectedSchmidtEntropy_sub_le Ωt hΩt X E w hz hE).2

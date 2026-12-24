@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.DomainWall.TruncatedWallCreation
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Line-2108 detector geometry, list slices, and intermediate states

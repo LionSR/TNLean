@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TraceNorm.ColumnSelection
 public import TNLean.Network.DependentBond.DependentBondNetwork
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.ColumnSelection
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Extracting one ket column from an edge-dependent operator network
@@ -21,8 +24,6 @@ The networks are the edge-dependent contractions of
 `TNLean.Network.DependentBondNetwork`, which allow parallel edges, heterogeneous
 physical spaces, edge-dependent virtual alphabets and arbitrary inserted bond
 matrices. No positivity or Hermiticity of the contracted operator is assumed.
-The same extraction for tensors on a finite simple graph is in
-`TNLean.PEPS.Approximation.Routing.VectorColumn`.
 
 ## Main results
 

@@ -5,17 +5,29 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
-public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
-public import QICLean.Algebra.Polynomial.NewtonGirard
-public import TNLean.MPS.Transfer.Scaling
-public import QICLean.Channel.Peripheral.Spectrum.Conjugation
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.Peripheral.Spectrum.Conjugation
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import QICLean.Algebra.Polynomial.NewtonGirard
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Kraus.Transfer
 
 /-!
 # The proportional theorem for arbitrary tensors
