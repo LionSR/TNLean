@@ -8,7 +8,7 @@ import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Topology.GDelta.Basic

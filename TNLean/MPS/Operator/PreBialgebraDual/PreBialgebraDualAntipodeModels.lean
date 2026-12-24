@@ -84,12 +84,12 @@ private theorem zmodTwo_pairLetter_eq (a b i k : Fin 2) :
       Fin.ext (by have hlt : μ.val < 1 := (by simpa using μ.isLt); simp only [h0]; omega)
     rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
       (fun h ↦ absurd (Finset.mem_univ _) h)]
-    rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [hc.symm])
+    rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by simp [zmodTwoMult, hc.symm])
       (fun h ↦ absurd (Finset.mem_univ _) h)]
     rw [Finset.sum_eq_single h0 (fun μ _ hμ ↦ absurd (huniq μ) hμ)
       (fun h ↦ absurd (Finset.mem_univ _) h)]
     simp
-  · intro c _ hc; simp [hc.symm]
+  · intro c _ hc; simp [zmodTwoMult, hc.symm]
   · intro h; exact absurd (Finset.mem_univ _) h
 
 /-- The `ℤ₂` group fusion family (`r = 2`, `d = 2`, `bondDim c = 1`) realizing `ℂ[ℤ₂]`. -/

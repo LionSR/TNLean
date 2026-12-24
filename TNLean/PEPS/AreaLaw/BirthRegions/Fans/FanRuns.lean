@@ -8,7 +8,7 @@ import QICLean.Algebra.Combinatorics.IndexInduction
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.SetTheory.Cardinal.Finite
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import QICLean.ManyBody.Sites.Template.Polygons
 
 /-!

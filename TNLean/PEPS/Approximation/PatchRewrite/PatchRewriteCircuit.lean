@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Circuit.Party.Original.Sequence
 import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteMonomials
 import QICLean.Analysis.Norm.MatrixKroneckerContraction
-import QICLean.Circuit.Party.Original.Basic
+import QICLean.Circuit.Party.Syntax.OriginalCircuit
 import QICLean.Circuit.Party.Syntax.RestrictMonomial
 
 /-!

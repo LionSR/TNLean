@@ -9,7 +9,7 @@ import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import QICLean.ManyBody.Sites.Template.Defs
 import QICLean.ManyBody.Sites.Lattice.SupDistance
 
