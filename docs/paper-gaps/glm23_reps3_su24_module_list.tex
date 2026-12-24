@@ -38,7 +38,7 @@ representation of the fusion ring,
 with the unit acting as the identity.
 
 \section{Completeness of the lists}
-Formalized: every listed action satisfies (\ref{eq:glm23_list_nimrep}), with the $\mathbb Z_3$ action
+Every listed action satisfies (\ref{eq:glm23_list_nimrep}), with the $\mathbb Z_3$ action
 corrected as recorded in the note on the $\mathbb Z_3$ table, the restrictions
 stated by the source hold, and on a single block the list is complete. A representation on one
 block with the unit acting trivially is a ring homomorphism to $\mathbb Z$
@@ -66,7 +66,7 @@ self-dual.\footnote{Results:
     \leanid{MPOTensor.not_isTransposeDual_repS3NonDual}.}
 
 \section{Completeness among dual representations}
-Formalized: with the duality added, the lists are complete on any finite
+With the duality added, the lists of multiplicities are complete on any finite
 number of blocks. Every label of either ring is self-dual, so the duality
 says that every $M_a$ is symmetric. In a representation of
 $\mathrm{Rep}(S_3)$ satisfying (\ref{eq:glm23_list_nimrep}) with trivial unit
@@ -92,22 +92,16 @@ $\tfrac12\times\tfrac12=0+1$ and $\tfrac12\times2=\tfrac32$ then fix the
 action of $\tfrac12$ around each such configuration.
 
 \section{Coupled-pentagon completeness for $\mathrm{Rep}(S_3)$}
-For $\mathrm{Rep}(S_3)$, both the transpose-duality input hypothesis and the
-associativity-data gap are now removed at the level of multi-block
-coupled-pentagon $L$-symbols. First, any solution
-$L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$ with $M_{0,x}^y=\delta_{xy}$
-automatically forces transpose duality $M_a^{\mathsf T}=M_a$, ruling out
-non-dual solutions such as~(\ref{eq:glm23_list_counterexample}) directly from
-the coupled pentagon equations.\footnote{Result:
+For $\mathrm{Rep}(S_3)$ the $L$-symbols are classified as well. A phase carries
+$L$-symbols satisfying the coupled pentagon equations with the $F$-symbols of the
+category, and these equations with $M_{0,x}^y=\delta_{xy}$ imply the duality
+$M_{a^*}=M_a^{\mathsf T}$. This excludes~(\ref{eq:glm23_list_counterexample}),
+and holds for every fusion ring.\footnote{Result:
     \leanid{MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus}.}
-Second, explicit canonical coupled-pentagon $L$-symbols are constructed for all
-four subgroup phases $H\in\{\mathbb Z_1,\mathbb Z_2,\mathbb Z_3,S_3\}$, each
-subgroup carries a unique $\mathrm{GL}$-gauge orbit of coupled-pentagon
-solutions, and the two three-block phases ($\mathbb Z_3$ and $S_3$) are not
-permutation-gauge equivalent. Combining automatic transpose duality with the
-indecomposable multiplicity classification yields the complete four-phase
-classification of all indecomposable coupled-pentagon solutions for
-$\mathrm{Rep}(S_3)$ with no duality premise.\footnote{Results:
+Each of the four subgroups carries an explicit solution of the coupled pentagon
+equations, unique up to gauge, and the two phases with three blocks,
+$\mathbb Z_3$ and $S_3$, are not equivalent. Hence every indecomposable solution is
+equivalent to exactly one of the four, with no duality hypothesis.\footnote{Results:
     \leanid{MPSTensor.MPOSymmetry.repS3Z1LSymbol_mem_coupledPentagonLocus},
     \leanid{MPSTensor.MPOSymmetry.repS3Z2LSymbol_mem_coupledPentagonLocus},
     \leanid{MPSTensor.MPOSymmetry.repS3Z3LSymbol_mem_coupledPentagonLocus},

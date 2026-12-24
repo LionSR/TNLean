@@ -817,6 +817,7 @@ public import TNLean.MPS.Examples.SymmetricQubitCutRank
 public import TNLean.MPS.Examples.WeakHopf
 public import TNLean.MPS.Examples.WeakHopf.BellPairWeakHopf
 public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopf
+public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopfUnitObstruction
 public import TNLean.MPS.Examples.Weyl
 public import TNLean.MPS.Examples.Weyl.Charges
 public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
@@ -2078,6 +2079,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCo
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryProjectionAverage
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryUnitSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfBlockInjective
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
