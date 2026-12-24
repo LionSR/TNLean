@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 import QICLean.Algebra.MonoidAux
@@ -232,12 +233,10 @@ variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-private abbrev Internal (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
 private abbrev Noninternal (R : Finset V) := {e : Edge Γ // ¬ (e.val.1 ∈ R ∧ e.val.2 ∈ R)}
-private abbrev Boundary (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 private def insertedBoundary (R : Finset V) (ζ : Noninternal (Γ := Γ) R → X × X)
-    (e : Boundary (Γ := Γ) R) : X :=
+    (e : RegionBoundaryEdge Γ R) : X :=
   if e.val.val.1 ∈ R then (ζ ⟨e.val, boundary_not_internal R e⟩).2
   else (ζ ⟨e.val, boundary_not_internal R e⟩).1
 
@@ -258,7 +257,7 @@ private theorem sum_identity_pairs {I : Type*} [Fintype I] [DecidableEq I]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype X] [DecidableEq X] in
 private theorem assembled_region_labels (R : Finset V)
-    (ξ : Internal (Γ := Γ) R → X) (ζ : Noninternal (Γ := Γ) R → X × X)
+    (ξ : RegionInternalEdge Γ R → X) (ζ : Noninternal (Γ := Γ) R → X × X)
     (v : {v : V // v ∈ R}) (e : IncidentEdge Γ v.val) :
     graphSiteBondEndpointEquiv.symm
       ((Equiv.piEquivPiSubtypeProd
@@ -308,10 +307,10 @@ theorem graphInsertedBondNetwork_slice_mem_regionGroundSpace_of_internal_eq_one 
     (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) *
       ∏ v : {v : V // v ∉ R}, a v.val (outsideLabels R ζ v)
         (τ ⟨v.val, by simp [v.property]⟩)
-  have hk (ξ : Internal (Γ := Γ) R → X × X)
+  have hk (ξ : RegionInternalEdge Γ R → X × X)
       (ζ : Noninternal (Γ := Γ) R → X × X) :
       (∏ e, K e (E.symm (ξ, ζ) e).1 (E.symm (ξ, ζ) e).2) =
-        (∏ e : Internal (Γ := Γ) R, (1 : Matrix X X ℂ) (ξ e).1 (ξ e).2) *
+        (∏ e : RegionInternalEdge Γ R, (1 : Matrix X X ℂ) (ξ e).1 (ξ e).2) *
         ∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2 := by
     rw [← Fintype.prod_subtype_mul_prod_subtype
       (fun e : Edge Γ => e.val.1 ∈ R ∧ e.val.2 ∈ R)]
@@ -322,7 +321,7 @@ theorem graphInsertedBondNetwork_slice_mem_regionGroundSpace_of_internal_eq_one 
     · apply Finset.prod_congr rfl
       intro e _
       simp [E, e.property]
-  have hv (ξ : Internal (Γ := Γ) R → X)
+  have hv (ξ : RegionInternalEdge Γ R → X)
       (ζ : Noninternal (Γ := Γ) R → X × X)
       (σ : RegionPhysicalConfig (d := d) R) :
       (∏ e : Noninternal (Γ := Γ) R, K e.val (ζ e).1 (ζ e).2) *

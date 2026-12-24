@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
@@ -136,18 +137,17 @@ theorem regularWalkHolonomy_torusTranslatedFluxAssignment
     cases extend <;> simp
 
 variable [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev R (v : X) := translatedTwoPlaquetteRegion v
-private abbrev T (v : X) := translatedTwoPlaquetteTree v
-private abbrev RV (v : X) := {x : X // x ∈ R v}
+local notation "R" => translatedTwoPlaquetteRegion
+local notation "T" => translatedTwoPlaquetteTree
 /-- One six-spin unitary at any torus position extends the actual upward insertion
 uniformly in its group element and every boundary column.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem IsGIsometric.exists_unitary_torusTranslatedPhysicalFluxMove
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) (v : X) :
-    ∃ W : Matrix (RV v → Fin d)
-        (RV v → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV v → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R v) → Fin d)
+        (RegionVertex (R v) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R v) → Fin d) ℂ ∧
       ∀ (g : G) (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R v) e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite
           (torusIncidentSite (width := width) (height := height) a)
@@ -180,9 +180,9 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem IsGIsometric.exists_unitary_torusTranslatedGlobalFluxMove
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) (v : X) :
-    ∃ W : Matrix (RV v → Fin d)
-        (RV v → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV v → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R v) → Fin d)
+        (RegionVertex (R v) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R v) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R v) W ∈ Matrix.unitaryGroup (X → Fin d) ℂ ∧
       ∀ (g : G) (u : Edge Γₜ → G),
         ManyBody.place («X» := fun _ ↦ Fin _) (R v) W *ᵥ stateCoeff

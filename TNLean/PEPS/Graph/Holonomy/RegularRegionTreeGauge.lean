@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
 import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
 
@@ -203,17 +204,13 @@ section TreeCycleAssignment
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
 
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- Assign prescribed operators to the internal bonds outside the tree and the
 identity to every other native bond. Source: SCP10, flux-moving construction,
 Theorem 6.16, lines 2270–2301. -/
-def regularTreeCycleAssignment (ω : RC (Γ := Γ) R T → G) : Edge Γ → G := fun e =>
+def regularTreeCycleAssignment (ω : RegionCycleEdge Γ R T → G) : Edge Γ → G := fun e =>
   if ht : e.val.1 ∈ R then
     if hh : e.val.2 ∈ R then
       if hnt : ¬ T.Adj ⟨e.val.1, ht⟩ ⟨e.val.2, hh⟩ then ω ⟨⟨e, ht, hh⟩, hnt⟩ else 1

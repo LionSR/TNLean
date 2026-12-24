@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import QICLean.Algebra.MonoidAux
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
 import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
@@ -34,27 +35,24 @@ open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- The incidence product contains two factors on internal bonds and one on crossing bonds.
 Source: SCP10, lines 1765–1920 and 1935–1957, and Section 7, lines 2977–3019. -/
 theorem prod_region_incident_eq_internal_boundary (R : Finset V)
-    (F : (v : RV R) → IncidentEdge Γ v.val → ℂ) :
-    (∏ v : RV R, ∏ e : IncidentEdge Γ v.val, F v e) =
-    (∏ e : RI (Γ := Γ) R,
+    (F : (v : RegionVertex R) → IncidentEdge Γ v.val → ℂ) :
+    (∏ v : RegionVertex R, ∏ e : IncidentEdge Γ v.val, F v e) =
+    (∏ e : RegionInternalEdge Γ R,
       F ⟨e.val.val.1, e.property.1⟩ (edgeLeftIncident e.val) *
       F ⟨e.val.val.2, e.property.2⟩ (edgeRightIncident e.val)) *
-    (∏ e : RB (Γ := Γ) R,
+    (∏ e : RegionBoundaryEdge Γ R,
       if h : e.val.val.1 ∈ R then F ⟨e.val.val.1, h⟩ (edgeLeftIncident e.val)
       else F ⟨e.val.val.2, (e.property.resolve_left (fun h' => h h'.1)).2⟩
         (edgeRightIncident e.val)) := by
   classical
   let f : (v : V) → IncidentEdge Γ v → ℂ := fun v e =>
     if h : v ∈ R then F ⟨v, h⟩ e else 1
-  have he : (∏ v : RV R, ∏ e : IncidentEdge Γ v.val, F v e) =
-      ∏ v : RV R, ∏ e : IncidentEdge Γ v.val, f v.val e := by
+  have he : (∏ v : RegionVertex R, ∏ e : IncidentEdge Γ v.val, F v e) =
+      ∏ v : RegionVertex R, ∏ e : IncidentEdge Γ v.val, f v.val e := by
     apply Finset.prod_congr rfl
     intro v _
     apply Finset.prod_congr rfl
@@ -139,7 +137,7 @@ undressed averaging site. Source: SCP10, Section 7. -/
 /-- The retained endpoint on a crossing bond, with its fixed virtual boundary
 index and its native orientation. Source: SCP10, Section 7, lines 2977–3019. -/
 def graphOrientedOpenBoundaryFactor (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ)
-    (o : Edge Γ → Bool) (R : Finset V) (q : RV R → G) (e : RB (Γ := Γ) R)
+    (o : Edge Γ → Bool) (R : Finset V) (q : RegionVertex R → G) (e : RegionBoundaryEdge Γ R)
     (θ x : X) : ℂ :=
   if h : e.val.val.1 ∈ R then
     if o e.val then (U (q ⟨e.val.val.1, h⟩) * W) x θ
@@ -153,7 +151,7 @@ def graphOrientedOpenBoundaryFactor (U : G →* Matrix X X ℂ) (W : Matrix X X 
 coordinates. A reversed edge swaps both indices and the relative group element.
 Source: SCP10, Section 7, lines 2977–3019. -/
 def graphOrientedOpenInternalFactor (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ)
-    (o : Edge Γ → Bool) (R : Finset V) (q : RV R → G) (e : RI (Γ := Γ) R)
+    (o : Edge Γ → Bool) (R : Finset V) (q : RegionVertex R → G) (e : RegionInternalEdge Γ R)
     (x : X × X) : ℂ :=
   if o e.val then
     (W ^ 2 * U (q ⟨e.val.val.1, e.property.1⟩ * (q ⟨e.val.val.2, e.property.2⟩)⁻¹)) x.2 x.1
@@ -162,21 +160,21 @@ def graphOrientedOpenInternalFactor (U : G →* Matrix X X ℂ) (W : Matrix X X 
 /-- The open contraction in crossing-endpoint and ordered internal-pair
 coordinates. Source: SCP10, Section 7, lines 2977–3019. -/
 def graphOrientedOpenBondCoordinates (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ)
-    (o : Edge Γ → Bool) (R : Finset V) (θ : RB (Γ := Γ) R → X) :
-    ((RB (Γ := Γ) R → X) × (RI (Γ := Γ) R → X × X)) → ℂ :=
-  fun β => ∑ q : RV R → G, (Fintype.card G : ℂ)⁻¹ ^ R.card *
-    ((∏ e : RI (Γ := Γ) R, graphOrientedOpenInternalFactor U W o R q e (β.2 e)) *
-      ∏ e : RB (Γ := Γ) R, graphOrientedOpenBoundaryFactor U W o R q e (θ e) (β.1 e))
+    (o : Edge Γ → Bool) (R : Finset V) (θ : RegionBoundaryEdge Γ R → X) :
+    ((RegionBoundaryEdge Γ R → X) × (RegionInternalEdge Γ R → X × X)) → ℂ :=
+  fun β => ∑ q : RegionVertex R → G, (Fintype.card G : ℂ)⁻¹ ^ R.card *
+    ((∏ e : RegionInternalEdge Γ R, graphOrientedOpenInternalFactor U W o R q e (β.2 e)) *
+      ∏ e : RegionBoundaryEdge Γ R, graphOrientedOpenBoundaryFactor U W o R q e (θ e) (β.1 e))
 
 /-- Separate boundary and internal factors of every coherent group assignment.
 Source: SCP10, Section 7, lines 2977–3019. -/
 theorem graphOrientedOpenBondCoordinates_eq_sum_prod
     (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (o : Edge Γ → Bool)
-    (R : Finset V) (θ : RB (Γ := Γ) R → X) :
-    graphOrientedOpenBondCoordinates U W o R θ = fun β => ∑ q : RV R → G,
+    (R : Finset V) (θ : RegionBoundaryEdge Γ R → X) :
+    graphOrientedOpenBondCoordinates U W o R θ = fun β => ∑ q : RegionVertex R → G,
       (Fintype.card G : ℂ)⁻¹ ^ R.card *
-        (∏ e : RB (Γ := Γ) R, graphOrientedOpenBoundaryFactor U W o R q e (θ e) (β.1 e)) *
-        ∏ e : RI (Γ := Γ) R, graphOrientedOpenInternalFactor U W o R q e (β.2 e) := by
+        (∏ e : RegionBoundaryEdge Γ R, graphOrientedOpenBoundaryFactor U W o R q e (θ e) (β.1 e)) *
+        ∏ e : RegionInternalEdge Γ R, graphOrientedOpenInternalFactor U W o R q e (β.2 e) := by
   funext β
   unfold graphOrientedOpenBondCoordinates
   apply Finset.sum_congr rfl
@@ -188,7 +186,7 @@ factors with arbitrary virtual boundary data. Source: SCP10, regional
 contractions and Section 7, lines 2977–3019. -/
 theorem graphOpenRegionNetwork_orientedAveragingSite_coherent
     (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (hc : ∀ g, Commute W (U g))
-    (o : Edge Γ → Bool) (R : Finset V) (θ : RB (Γ := Γ) R → X)
+    (o : Edge Γ → Bool) (R : Finset V) (θ : RegionBoundaryEdge Γ R → X)
     (α : RegionHalfEdgeConfig (Γ := Γ) X R) :
     graphOpenRegionNetwork (graphOrientedAveragingSite U W o) R θ α =
       graphOrientedOpenBondCoordinates U W o R θ
@@ -207,32 +205,32 @@ theorem graphOpenRegionNetwork_orientedAveragingSite_coherent
   intro q _
   rw [← Finset.mul_sum]
   congr 1
-  have hi (ξ : RI (Γ := Γ) R → X) (e : RI (Γ := Γ) R) :
+  have hi (ξ : RegionInternalEdge Γ R → X) (e : RegionInternalEdge Γ R) :
       (graphRegionIncidentConfigEquiv R).symm (ξ, θ) ⟨e.val, Or.inl e.property.1⟩ = ξ e := by
     rw [← graphRegionIncidentConfigEquiv_apply_internal R
       ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)) e, Equiv.apply_symm_apply]
-  have hb (ξ : RI (Γ := Γ) R → X) (e : RB (Γ := Γ) R) :
+  have hb (ξ : RegionInternalEdge Γ R → X) (e : RegionBoundaryEdge Γ R) :
       (graphRegionIncidentConfigEquiv R).symm (ξ, θ)
         ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩ = θ e := by
     rw [← graphRegionIncidentConfigEquiv_apply_boundary R
       ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)) e, Equiv.apply_symm_apply]
-  let F : RI (Γ := Γ) R → X → ℂ := fun e j =>
+  let F : RegionInternalEdge Γ R → X → ℂ := fun e j =>
     if o e.val then
       (U (q ⟨e.val.val.1, e.property.1⟩) * W) ((regionHalfEdgeLabelEquiv R α).2.1 e) j *
       (W * U (q ⟨e.val.val.2, e.property.2⟩)⁻¹) j ((regionHalfEdgeLabelEquiv R α).2.2 e)
     else
       (W * U (q ⟨e.val.val.1, e.property.1⟩)⁻¹) j ((regionHalfEdgeLabelEquiv R α).2.1 e) *
       (U (q ⟨e.val.val.2, e.property.2⟩) * W) ((regionHalfEdgeLabelEquiv R α).2.2 e) j
-  have hp (ξ : RI (Γ := Γ) R → X) :
-      (∏ v : RV R, ∏ f : IncidentEdge Γ v.val,
+  have hp (ξ : RegionInternalEdge Γ R → X) :
+      (∏ v : RegionVertex R, ∏ f : IncidentEdge Γ v.val,
         if graphNativeTail o v.val f then
           (W * U (q v)⁻¹) ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)
             ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩) (α v f)
         else (U (q v) * W) (α v f)
           ((graphRegionIncidentConfigEquiv R).symm (ξ, θ)
             ⟨f.val, isRegionIncidentEdge_of_regionVertex R v f⟩)) =
-      (∏ e : RI (Γ := Γ) R, F e (ξ e)) *
-      (∏ e : RB (Γ := Γ) R,
+      (∏ e : RegionInternalEdge Γ R, F e (ξ e)) *
+      (∏ e : RegionBoundaryEdge Γ R,
         graphOrientedOpenBoundaryFactor U W o R q e (θ e)
           ((regionHalfEdgeLabelEquiv R α).1 e)) := by
     rw [prod_region_incident_eq_internal_boundary]
@@ -263,7 +261,7 @@ theorem graphOpenRegionNetwork_orientedAveragingSite_coherent
   simp_rw [hp]
   rw [← Finset.sum_mul]
   congr 1
-  change (∑ ξ : RI (Γ := Γ) R → X, ∏ e, F e (ξ e)) = _
+  change (∑ ξ : RegionInternalEdge Γ R → X, ∏ e, F e (ξ e)) = _
   rw [← Fintype.prod_sum]
   apply Finset.prod_congr rfl
   intro e _
@@ -282,8 +280,8 @@ theorem graphOpenRegionNetwork_orientedAveragingSite_coherent
 bond coordinates. Source: SCP10, Section 7, lines 2977–3019. -/
 theorem graphOpenBondRegrouping_orientedAveragingSite
     (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (hc : ∀ g, Commute W (U g))
-    (o : Edge Γ → Bool) (R : Finset V) (θ : RB (Γ := Γ) R → X)
-    (β : (RB (Γ := Γ) R → X) × (RI (Γ := Γ) R → X × X)) :
+    (o : Edge Γ → Bool) (R : Finset V) (θ : RegionBoundaryEdge Γ R → X)
+    (β : (RegionBoundaryEdge Γ R → X) × (RegionInternalEdge Γ R → X × X)) :
     graphOpenRegionNetwork (graphOrientedAveragingSite U W o) R θ
       ((regionHalfEdgeLabelEquiv R).symm
         (β.1, (fun e => (β.2 e).2), fun e => (β.2 e).1)) =
@@ -305,7 +303,7 @@ bond expression. Source: SCP10, Section 7, lines 2977–3019. -/
 theorem openRegionWeight_numberedGraphOrientedAveragingTensor {p : ℕ}
     (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (hc : ∀ g, Commute W (U g))
     (o : Edge Γ → Bool) (e : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (R : Finset V) (θ : RB (Γ := Γ) R → X) (σ : RegionPhysicalConfig (d := p) R) :
+    (R : Finset V) (θ : RegionBoundaryEdge Γ R → X) (σ : RegionPhysicalConfig (d := p) R) :
     openRegionWeight (numberedGraphOrientedAveragingTensor U W o e) R
       (fun f => Fintype.equivFin X (θ f)) σ =
       graphOrientedOpenBondCoordinates U W o R θ (regionBondConfigEquiv e R σ) := by
@@ -318,7 +316,7 @@ theorem openRegionWeight_numberedGraphOrientedAveragingTensor {p : ℕ}
 ordered physical coordinates. Source: SCP10, Theorem 5.7 and Section 7. -/
 def graphOrientedOpenBondSpace (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ)
     (o : Edge Γ → Bool) (R : Finset V) :
-    Submodule ℂ (((RB (Γ := Γ) R → X) × (RI (Γ := Γ) R → X × X)) → ℂ) :=
+    Submodule ℂ (((RegionBoundaryEdge Γ R → X) × (RegionInternalEdge Γ R → X × X)) → ℂ) :=
   Submodule.span ℂ (Set.range (graphOrientedOpenBondCoordinates U W o R))
 
 /-- Regrouping each literal boundary column gives its oriented bond
@@ -326,7 +324,7 @@ coordinates. Source: SCP10, Theorem 5.7 and Section 7. -/
 theorem regionBondPhysicalEquiv_openRegionWeight_oriented {p : ℕ}
     (U : G →* Matrix X X ℂ) (W : Matrix X X ℂ) (hc : ∀ g, Commute W (U g))
     (o : Edge Γ → Bool) (e : (v : V) → (IncidentEdge Γ v → X) ≃ Fin p)
-    (R : Finset V) (θ : RB (Γ := Γ) R → X) :
+    (R : Finset V) (θ : RegionBoundaryEdge Γ R → X) :
     regionBondPhysicalEquiv e R
       (openRegionWeight (numberedGraphOrientedAveragingTensor U W o e) R
         (fun f => Fintype.equivFin X (θ f))) = graphOrientedOpenBondCoordinates U W o R θ := by
@@ -351,7 +349,7 @@ theorem map_regionGroundSpace_eq_graphOrientedOpenBondSpace {p : ℕ}
   ext φ
   constructor
   · rintro ⟨_, ⟨μ, rfl⟩, rfl⟩
-    let θ : RB (Γ := Γ) R → X := fun f => (Fintype.equivFin X).symm (μ f)
+    let θ : RegionBoundaryEdge Γ R → X := fun f => (Fintype.equivFin X).symm (μ f)
     refine ⟨θ, ?_⟩
     have hμ : (fun f => Fintype.equivFin X (θ f)) = μ := by
       funext f

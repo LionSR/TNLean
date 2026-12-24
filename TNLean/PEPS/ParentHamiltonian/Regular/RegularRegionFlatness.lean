@@ -321,7 +321,7 @@ theorem regularWalkHolonomy_eq_one_of_mem_regionGroundSpace_of_mem_twisted
       (disjoint_regionGroundSpace_regularTwisted_of_cycleResidual_ne_one
         a ha R T hT htree o u hn) _ hψ hψu)
   rw [← regularRegionCycleWord_eval_rootLoop R T hT htree o u p, hres]
-  have hlift : FreeGroup.lift (1 : RegionCycleEdge (Γ := Γ) R T → G) = 1 := by
+  have hlift : FreeGroup.lift (1 : RegionCycleEdge Γ R T → G) = 1 := by
     apply FreeGroup.ext_hom
     intro e
     simp
@@ -400,7 +400,7 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 private noncomputable def identityDetector (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G) :
+    (f : (RegionCycleEdge Γ R T → G) → G) :
     Matrix (RegionHalfEdgeConfig (Γ := Γ) G R) (RegionHalfEdgeConfig (Γ := Γ) G R) ℂ :=
   Matrix.diagonal fun α =>
     if f (regularRegionCoordinatesEquiv R T hT htree o α).2.2.2 = 1 then 1 else 0
@@ -408,7 +408,7 @@ private noncomputable def identityDetector (R : Finset V)
 private theorem identityDetector_twistedRegion (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
     (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v : V // v ∈ R})
-    (f : (RegionCycleEdge (Γ := Γ) R T → G) → G)
+    (f : (RegionCycleEdge Γ R T → G) → G)
     (hf : ∀ z x, f (fun e => x * z e * x⁻¹) = x * f z * x⁻¹) (u : Edge Γ → G) :
     identityDetector R T hT htree o f * regularProjectorTwistedRegionMatrix R u =
       (if f (regularRegionTreeCycleResidual R T hT htree o u) = 1
@@ -458,7 +458,7 @@ theorem exists_regularClosedWalkIdentityFilter
   classical
   obtain ⟨T, hT, htree⟩ := hR.exists_isTree_le
   choose F hF using fun v => (ha v).exists_regularProjectorCoefficients
-  let f : (RegionCycleEdge (Γ := Γ) R T → G) → G :=
+  let f : (RegionCycleEdge Γ R T → G) → G :=
     fun z => FreeGroup.lift z (regularRegionCycleWord R T p)
   let D := identityDetector R T hT htree o f
   let A := regionPhysicalProductMatrix R (fun v => Matrix.of fun s α => a v α s)

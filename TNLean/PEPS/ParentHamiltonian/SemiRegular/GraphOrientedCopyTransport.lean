@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBoundaryTransport
 import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
@@ -70,19 +71,16 @@ end Transpose
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
 /-- The actual regional multiplicity matrix: full maps on internal bonds and
 one-ended filters on crossing bonds, with their exterior coordinates fixed. -/
 def graphRegionCopyMatrix (d m : I → ℕ) (R : Finset V)
-    (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
-    Matrix ((RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) ×
-        (RI (Γ := Γ) R → (Σ i, Fin (d i) × Fin (m i)) × (Σ i, Fin (d i) × Fin (m i))))
-      ((RB (Γ := Γ) R → Σ i, Fin (d i)) ×
-        (RI (Γ := Γ) R → (Σ i, Fin (d i)) × (Σ i, Fin (d i)))) ℂ :=
+    (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
+    Matrix ((RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) ×
+        (RegionInternalEdge Γ R → (Σ i, Fin (d i) × Fin (m i)) × (Σ i, Fin (d i) × Fin (m i))))
+      ((RegionBoundaryEdge Γ R → Σ i, Fin (d i)) ×
+        (RegionInternalEdge Γ R → (Σ i, Fin (d i)) × (Σ i, Fin (d i)))) ℂ :=
   mixedPhysicalProductMatrix
     (fun e => multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i))
       (fun _ => 1) (γ e))
@@ -94,7 +92,7 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 /-- An internal repeated factor is pulled back to the original weighted one. -/
 theorem graphOrientedOpenInternalFactor_copy_adjoint
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
-    (hm : ∀ i, 0 < m i) (R : Finset V) (q : RV R → G) (e : RI (Γ := Γ) R) :
+    (hm : ∀ i, 0 < m i) (R : Finset V) (q : RegionVertex R → G) (e : RegionInternalEdge Γ R) :
     (fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i))).conjTranspose *ᵥ
         graphOrientedOpenInternalFactor (blockMultiplicityRepresentation d m D) 1 o R q e =
       graphOrientedOpenInternalFactor (blockMatrixRepresentation d D)
@@ -119,7 +117,7 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 factor, with a scalar depending only on the virtual and exterior labels. -/
 theorem graphOrientedOpenBoundaryFactor_copy_adjoint
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
-    (hm : ∀ i, 0 < m i) (R : Finset V) (q : RV R → G) (e : RB (Γ := Γ) R)
+    (hm : ∀ i, 0 < m i) (R : Finset V) (q : RegionVertex R → G) (e : RegionBoundaryEdge Γ R)
     (γ θ : Σ i, Fin (d i) × Fin (m i)) :
     (multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i))
       (fun _ => 1) γ).conjTranspose *ᵥ
@@ -165,10 +163,10 @@ The scalar is absorbed in the arbitrary virtual boundary coefficient. -/
 theorem graphRegionCopyMatrix_adjoint_oriented_open
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
     (hm : ∀ i, 0 < m i) (R : Finset V)
-    (γ θ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i)) :
+    (γ θ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i)) :
     (graphRegionCopyMatrix d m R γ).conjTranspose *ᵥ
         graphOrientedOpenBondCoordinates (blockMultiplicityRepresentation d m D) 1 o R θ =
-      (∏ e : RB (Γ := Γ) R, (Real.sqrt (Real.sqrt (m (θ e).1 : ℝ)) : ℂ)⁻¹ *
+      (∏ e : RegionBoundaryEdge Γ R, (Real.sqrt (Real.sqrt (m (θ e).1 : ℝ)) : ℂ)⁻¹ *
         multiplicityBondAmplitude (fun i => Fin (d i)) (fun i => Fin (m i)) (θ e) (γ e)) •
       graphOrientedOpenBondCoordinates (blockMatrixRepresentation d D)
         (blockMultiplicityRootWeight d m) o R
@@ -178,7 +176,7 @@ theorem graphRegionCopyMatrix_adjoint_oriented_open
   change mixedPhysicalProductMap
     (fun e => (multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i))
       (fun _ => 1) (γ e)).conjTranspose)
-    (fun _ : RI (Γ := Γ) R =>
+    (fun _ : RegionInternalEdge Γ R =>
       (fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i))).conjTranspose) _ = _
   rw [mixedPhysicalProductMap_sum_prod]
   simp only [graphOrientedOpenBoundaryFactor_copy_adjoint o d m D hm,
@@ -195,7 +193,7 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 the actual repeated representation factor. -/
 theorem graphOrientedOpenInternalFactor_copy
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
-    (hm : ∀ i, 0 < m i) (R : Finset V) (q : RV R → G) (e : RI (Γ := Γ) R) :
+    (hm : ∀ i, 0 < m i) (R : Finset V) (q : RegionVertex R → G) (e : RegionInternalEdge Γ R) :
     fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i)) *ᵥ
         graphOrientedOpenInternalFactor
       (blockMatrixRepresentation d D) (blockMultiplicityRootWeight d m) o R q e =
@@ -220,7 +218,7 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 an explicit linear combination of repeated virtual boundary factors. -/
 theorem graphOrientedOpenBoundaryFactor_copy
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
-    (R : Finset V) (q : RV R → G) (e : RB (Γ := Γ) R)
+    (R : Finset V) (q : RegionVertex R → G) (e : RegionBoundaryEdge Γ R)
     (γ : Σ i, Fin (d i) × Fin (m i)) (θ : Σ i, Fin (d i)) :
     multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i)) (fun _ => 1) γ *ᵥ
         graphOrientedOpenBoundaryFactor
@@ -264,13 +262,13 @@ crossing weights are retained in the transformed virtual boundary coefficients. 
 theorem graphRegionCopyMatrix_oriented_open
     (o : Edge Γ → Bool) (d m : I → ℕ) (D : ∀ i, G →* Matrix (Fin (d i)) (Fin (d i)) ℂ)
     (hm : ∀ i, 0 < m i) (R : Finset V)
-    (γ : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i))
-    (θ : RB (Γ := Γ) R → Σ i, Fin (d i)) :
+    (γ : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i))
+    (θ : RegionBoundaryEdge Γ R → Σ i, Fin (d i)) :
     graphRegionCopyMatrix d m R γ *ᵥ
         graphOrientedOpenBondCoordinates (blockMatrixRepresentation d D)
           (blockMultiplicityRootWeight d m) o R θ =
-      ∑ a : RB (Γ := Γ) R → Σ i, Fin (d i) × Fin (m i),
-        (∏ e : RB (Γ := Γ) R,
+      ∑ a : RegionBoundaryEdge Γ R → Σ i, Fin (d i) × Fin (m i),
+        (∏ e : RegionBoundaryEdge Γ R,
           multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i))
             (fun i => (Real.sqrt (Real.sqrt (m i : ℝ)) : ℂ)) (γ e) (a e) (θ e)) •
         graphOrientedOpenBondCoordinates (blockMultiplicityRepresentation d m D) 1 o R a := by
@@ -278,7 +276,7 @@ theorem graphRegionCopyMatrix_oriented_open
   change mixedPhysicalProductMap
     (fun e => multiplicityBoundaryMap (fun i => Fin (d i)) (fun i => Fin (m i))
       (fun _ => 1) (γ e))
-    (fun _ : RI (Γ := Γ) R =>
+    (fun _ : RegionInternalEdge Γ R =>
       fullMultiplicityBondMap (fun i => Fin (d i)) (fun i => Fin (m i))) _ = _
   rw [mixedPhysicalProductMap_sum_prod]
   simp only [graphOrientedOpenBoundaryFactor_copy o,

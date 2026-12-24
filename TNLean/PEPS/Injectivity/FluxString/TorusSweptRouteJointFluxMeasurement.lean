@@ -34,7 +34,7 @@ local notation "Γₜ" => torusGraph width height
 /-- The actual six-site block supporting the final two neighbouring B loops.
 Source: SCP10, joint-flux measurement after reunion, lines 2387–2415. -/
 def torusSweptRouteReunionRegion (v : X) := translatedTwoPlaquetteRegion (v.1,v.2-2)
-private abbrev R (v : X) := torusSweptRouteReunionRegion v
+local notation "R" => torusSweptRouteReunionRegion
 private theorem reunion_support (v : X) :
     ∀ x ∈ (torusSweptPhysicalRouteBReunionLoop v).support, x ∈ (R v : Set X) := by
   intro x hx

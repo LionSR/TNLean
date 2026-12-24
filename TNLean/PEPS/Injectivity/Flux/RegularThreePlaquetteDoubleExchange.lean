@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 import QICLean.Algebra.MonoidAux
 
@@ -304,11 +305,7 @@ theorem regularOrientedThreePlaquetteDoubleExchange_apply_other (reversed : Bool
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {d : ℕ} [Fintype G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- One original physical unitary implements the oriented double exchange on all
 actual regional columns and global states. The same unitary is chosen before
@@ -319,14 +316,14 @@ theorem exists_unitary_regularOrientedThreePlaquetteDoubleExchange
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (reversed : Bool) (e₀ e₁ e₂ : RC (Γ := Γ) R T)
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (reversed : Bool) (e₀ e₁ e₂ : RegionCycleEdge Γ R T)
     (h₀₁ : e₀ ≠ e₁) (h₀₂ : e₀ ≠ e₂) (h₁₂ : e₁ ≠ e₂) :
     let φ := regularOrientedThreePlaquetteDoubleExchange reversed e₀ e₁ e₂ h₀₁ h₀₂ h₁₂
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
-      (∀ (ω : RC (Γ := Γ) R T → G)
+      (∀ (ω : RegionCycleEdge Γ R T → G)
         (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T ω))) R
@@ -334,7 +331,7 @@ theorem exists_unitary_regularOrientedThreePlaquetteDoubleExchange
         openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularTreeCycleAssignment R T (φ ω)))) R
           (fun f => Fintype.equivFin G (θ f))) ∧
-      ∀ (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G),
+      ∀ (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G),
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
           (regularRegionBondExtension R (regularTreeCycleAssignment R T ω) u))) =
         stateCoeff (groupBondTensor (regularTwistedSite a

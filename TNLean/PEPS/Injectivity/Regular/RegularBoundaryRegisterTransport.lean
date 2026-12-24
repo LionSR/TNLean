@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
@@ -28,13 +29,12 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- Permute only the accessible boundary registers.
 Source: SCP10, the independent column swaps, lines 2489–2507. -/
 def regularBoundaryRegisterPermutation (R : Finset V)
-    (T : SimpleGraph (RV R)) (o : RV R) (τ : Equiv.Perm (RB (Γ := Γ) R)) :
+    (T : SimpleGraph (RegionVertex R)) (o : RegionVertex R) (τ : Equiv.Perm
+      (RegionBoundaryEdge Γ R)) :
     Equiv.Perm (RegularRegionCoordinates (Γ := Γ) (G := G) R T o) where
   toFun c := (fun b => c.1 (τ b), c.2)
   invFun c := (fun b => c.1 (τ.symm b), c.2)
@@ -51,25 +51,26 @@ omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
 /-- Boundary register permutations commute with all independent translations.
 Source: SCP10, accessible invariant coordinates, lines 1765–1920. -/
 theorem regularBoundaryRegisterPermutation_coordinateTranslation (R : Finset V)
-    (T : SimpleGraph (RV R)) (o : RV R) (τ : Equiv.Perm (RB (Γ := Γ) R))
-    (ℓ : RV R → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
+    (T : SimpleGraph (RegionVertex R)) (o : RegionVertex R) (τ : Equiv.Perm
+      (RegionBoundaryEdge Γ R))
+    (ℓ : RegionVertex R → G) (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) :
     regularBoundaryRegisterPermutation R T o τ
         (regularRegionCoordinateTranslation R T o ℓ c) =
       regularRegionCoordinateTranslation R T o ℓ
         (regularBoundaryRegisterPermutation R T o τ c) := rfl
 
 private theorem canonical_boundaryPermutation (R : Finset V)
-    (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (τ : Equiv.Perm (RB (Γ := Γ) R))
-    (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) (θ : RB (Γ := Γ) R → G) :
+    (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (τ : Equiv.Perm (RegionBoundaryEdge Γ R))
+    (c : RegularRegionCoordinates (Γ := Γ) (G := G) R T o) (θ : RegionBoundaryEdge Γ R → G) :
     regularProjectorTwistedRegionMatrix R (fun _ => 1)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm
           (regularBoundaryRegisterPermutation R T o τ c)) (fun b => θ (τ b)) =
       regularProjectorTwistedRegionMatrix R (fun _ => 1)
         ((regularRegionCoordinatesEquiv R T hT htree o).symm c) θ := by
-  have hp : regularLegProjector (RB (Γ := Γ) R) (fun b => c.1 (τ b))
-      (fun b => θ (τ b)) = regularLegProjector (RB (Γ := Γ) R) c.1 θ := by
+  have hp : regularLegProjector (RegionBoundaryEdge Γ R) (fun b => c.1 (τ b))
+      (fun b => θ (τ b)) = regularLegProjector (RegionBoundaryEdge Γ R) c.1 θ := by
     rw [regularLegProjector_apply, regularLegProjector_apply]
     refine congrArg (_ * ·) (Finset.sum_congr rfl fun x _ ↦ ?_)
     have hy : (fun b => c.1 (τ b)) = x • (fun b => θ (τ b)) ↔ c.1 = x • θ := by
@@ -96,10 +97,10 @@ theorem exists_unitary_regularBoundaryRegisterTransport {d : ℕ}
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v))) (R : Finset V)
     (hR : (Γ.induce (R : Set V)).Connected)
-    (τ : Equiv.Perm (RB (Γ := Γ) R)) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
-      ∀ θ : RB (Γ := Γ) R → G,
+    (τ : Equiv.Perm (RegionBoundaryEdge Γ R)) :
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
+      ∀ θ : RegionBoundaryEdge Γ R → G,
         W *ᵥ openRegionWeight (groupBondTensor a) R
           (fun b => Fintype.equivFin G (θ b)) =
         openRegionWeight (groupBondTensor a) R
@@ -131,7 +132,7 @@ theorem exists_unitary_regularBoundaryRegisterTransport {d : ℕ}
     simpa only [Q, C, regularRegionCoordinatePhysicalPermutation, Equiv.trans_apply,
       Equiv.symm_trans_apply, Equiv.Perm.inv_def, Function.comp_apply,
       Equiv.apply_symm_apply, Equiv.symm_apply_apply, Equiv.symm_symm] using h.symm
-  have hrec (ϑ : RB (Γ := Γ) R → G) :
+  have hrec (ϑ : RegionBoundaryEdge Γ R → G) :
       regionPhysicalMap R (fun v => Matrix.of (fun s α => a v α s))
         (fun α => regularProjectorTwistedRegionMatrix R (fun _ => 1) α ϑ) =
         openRegionWeight (groupBondTensor a) R (fun b => Fintype.equivFin G (ϑ b)) := by

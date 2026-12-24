@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 import Mathlib.GroupTheory.FreeGroup.Basic
@@ -35,11 +36,6 @@ namespace TNLean.PEPS
 variable {V : Type*} [LinearOrder V] {Γ : SimpleGraph V}
 variable {G : Type*} [Group G]
 
-/-- The original native internal edges outside a chosen region tree. -/
-abbrev RegionCycleEdge (R : Finset V) (T : SimpleGraph {v : V // v ∈ R}) :=
-  {e : {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} //
-    ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
-
 /-- Restriction of the original native operators to the edges of the induced
 region graph, using the existing internal-edge equivalence. -/
 def regularRegionInternalOperators (R : Finset V) (u : Edge Γ → G) :
@@ -49,7 +45,7 @@ def regularRegionInternalOperators (R : Finset V) (u : Edge Γ → G) :
 /-- A cycle tuple supplies the operators outside the tree, while each tree edge
 has identity operator. The edges are those of the actual induced region graph. -/
 def regularRegionCycleOperators (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
-    [DecidableRel T.Adj] (z : RegionCycleEdge (Γ := Γ) R T → G) :
+    [DecidableRel T.Adj] (z : RegionCycleEdge Γ R T → G) :
     Edge (Γ.induce (R : Set V)) → G :=
   fun e => if he : T.Adj e.val.1 e.val.2 then 1 else
     z ⟨inducedRegionEdgeEquiv R e, he⟩
@@ -58,7 +54,7 @@ def regularRegionCycleOperators (R : Finset V) (T : SimpleGraph {v : V // v ∈ 
 native non-tree edge. Source: SCP10, complement cycle records, lines 1935–1990. -/
 def regularRegionCycleWord (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
     [DecidableRel T.Adj] {v w : {v : V // v ∈ R}}
-    (p : (Γ.induce (R : Set V)).Walk v w) : FreeGroup (RegionCycleEdge (Γ := Γ) R T) :=
+    (p : (Γ.induce (R : Set V)).Walk v w) : FreeGroup (RegionCycleEdge Γ R T) :=
   regularWalkHolonomy (regularRegionCycleOperators R T FreeGroup.of) p
 
 /-- Concatenation of actual region walks concatenates their cycle words in
@@ -93,7 +89,7 @@ private theorem regularWalkHolonomy_map {H : Type*} [Group H] (f : G →* H)
 /-- Evaluating the constructed word at a cycle tuple gives its actual residual
 holonomy. Source: SCP10, accessible cycle coordinates, lines 1935–1990. -/
 theorem regularRegionCycleWord_eval (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
-    [DecidableRel T.Adj] (z : RegionCycleEdge (Γ := Γ) R T → G)
+    [DecidableRel T.Adj] (z : RegionCycleEdge Γ R T → G)
     {v w : {v : V // v ∈ R}} (p : (Γ.induce (R : Set V)).Walk v w) :
     FreeGroup.lift z (regularRegionCycleWord R T p) =
       regularWalkHolonomy (regularRegionCycleOperators R T z) p := by
@@ -108,7 +104,7 @@ theorem regularRegionCycleWord_eval (R : Finset V) (T : SimpleGraph {v : V // v 
 walk word. Source: SCP10, conjugated accessible cycle labels, lines 1935–1990. -/
 theorem regularRegionCycleWord_eval_conj (R : Finset V)
     (T : SimpleGraph {v : V // v ∈ R}) [DecidableRel T.Adj]
-    (z : RegionCycleEdge (Γ := Γ) R T → G) (x : G)
+    (z : RegionCycleEdge Γ R T → G) (x : G)
     {v w : {v : V // v ∈ R}} (p : (Γ.induce (R : Set V)).Walk v w) :
     FreeGroup.lift (fun e => x * z e * x⁻¹) (regularRegionCycleWord R T p) =
       x * FreeGroup.lift z (regularRegionCycleWord R T p) * x⁻¹ := by

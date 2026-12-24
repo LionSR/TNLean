@@ -31,7 +31,7 @@ variable [Fact (2 < width)] [Fact (3 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-private abbrev R (v : X) := verticalTwoPlaquetteRegion v
+local notation "R" => verticalTwoPlaquetteRegion
 private abbrev e₀ (v : X) := (verticalTwoPlaquetteCycleBond v 0).val
 private abbrev e₁ (v : X) := (verticalTwoPlaquetteCycleBond v 1).val
 

@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 
@@ -30,15 +31,11 @@ namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RC (R : Finset V) (T : SimpleGraph (RV R)) :=
-  {e : RI (Γ := Γ) R // ¬ T.Adj ⟨e.val.val.1, e.property.1⟩ ⟨e.val.val.2, e.property.2⟩}
-variable (R : Finset V) (T : SimpleGraph (RV R)) [DecidableRel T.Adj]
+variable (R : Finset V) (T : SimpleGraph (RegionVertex R)) [DecidableRel T.Adj]
 
 /-- Reconstruct the internal operators from one vertex gauge and cycle labels.
 Source: SCP10, reversible accessible coordinates, lines 1765–1920. -/
-def regularGaugedTreeCycleAssignment (k : RV R → G) (ω : RC (Γ := Γ) R T → G) :
+def regularGaugedTreeCycleAssignment (k : RegionVertex R → G) (ω : RegionCycleEdge Γ R T → G) :
     Edge Γ → G := fun e =>
   if h : e.val.1 ∈ R ∧ e.val.2 ∈ R then
     k ⟨e.val.2, h.2⟩ * regularTreeCycleAssignment R T ω e * (k ⟨e.val.1, h.1⟩)⁻¹
@@ -50,7 +47,7 @@ Source: SCP10, actual regular contraction, lines 1765–1920. -/
 theorem openRegionWeight_regularGaugedTreeCycleBondExtension {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (hinv : ∀ x v η s, a v (fun e => x * η e) s = a v η s)
-    (k : RV R → G) (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G)
+    (k : RegionVertex R → G) (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G)
     (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
     openRegionWeight (groupBondTensor (regularTwistedSite a
       (regularRegionBondExtension R (regularGaugedTreeCycleAssignment R T k ω) u))) R
@@ -94,13 +91,13 @@ theorem exists_unitary_regularGaugedCyclePhysicalPermutation {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RV R)
-    (φ : Equiv.Perm (RC (Γ := Γ) R T → G))
+    (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : RegionVertex R)
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
-    ∃ W : Matrix (RV R → Fin d) (RV R → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV R → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex R → Fin d) (RegionVertex R → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex R → Fin d) ℂ ∧
       ManyBody.place (X := fun _ ↦ Fin _) R W ∈ Matrix.unitaryGroup (V → Fin d) ℂ ∧
-      (∀ (k : RV R → G) (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G)
+      (∀ (k : RegionVertex R → G) (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G)
         (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G),
         W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularRegionBondExtension R (regularGaugedTreeCycleAssignment R T k ω) u))) R
@@ -108,7 +105,7 @@ theorem exists_unitary_regularGaugedCyclePhysicalPermutation {d : ℕ}
         openRegionWeight (groupBondTensor (regularTwistedSite a
           (regularRegionBondExtension R (regularGaugedTreeCycleAssignment R T k (φ ω)) u))) R
           (fun f => Fintype.equivFin G (θ f))) ∧
-      ∀ (k : RV R → G) (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G),
+      ∀ (k : RegionVertex R → G) (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G),
         ManyBody.place (X := fun _ ↦ Fin _) R W *ᵥ stateCoeff (groupBondTensor (regularTwistedSite a
           (regularRegionBondExtension R (regularGaugedTreeCycleAssignment R T k ω) u))) =
         stateCoeff (groupBondTensor (regularTwistedSite a
@@ -118,7 +115,7 @@ theorem exists_unitary_regularGaugedCyclePhysicalPermutation {d : ℕ}
     exists_unitary_regularCyclePhysicalPermutation R T a ha hT htree o φ hφ
   have hinv : ∀ x v η s, a v (fun e => x * η e) s = a v η s :=
     fun x v η s => (ha v).toIsGInjective.regularSiteMap_translation x η s
-  have hcols (k : RV R → G) (ω : RC (Γ := Γ) R T → G) (u : Edge Γ → G)
+  have hcols (k : RegionVertex R → G) (ω : RegionCycleEdge Γ R T → G) (u : Edge Γ → G)
       (θ : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
       W *ᵥ openRegionWeight (groupBondTensor (regularTwistedSite a
         (regularRegionBondExtension R (regularGaugedTreeCycleAssignment R T k ω) u))) R

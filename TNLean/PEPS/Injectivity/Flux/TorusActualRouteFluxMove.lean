@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.Flux.TorusGaugedRouteStep
 import TNLean.PEPS.Injectivity.Flux.RegularActualCycleTransport
 import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
@@ -33,9 +34,8 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (3 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
-private abbrev R (horizontal : Bool) (p : X) := torusRouteStepRegion horizontal p
-private abbrev RV (horizontal : Bool) (p : X) := {x : X // x ∈ R horizontal p}
-private def T (horizontal : Bool) (p : X) : SimpleGraph (RV horizontal p) := by
+local notation "R" => torusRouteStepRegion
+private def T (horizontal : Bool) (p : X) : SimpleGraph (RegionVertex (R horizontal p)) := by
   cases horizontal
   · exact verticalTwoPlaquetteTree p
   · exact translatedTwoPlaquetteTree p
@@ -58,7 +58,7 @@ private theorem tree_isTree (horizontal : Bool) (p : X) : (T horizontal p).IsTre
   · exact verticalTwoPlaquetteTree_isTree p
   · exact translatedTwoPlaquetteTree_isTree p
 private def chord (horizontal : Bool) (p : X) (i : Fin 2) :
-    RegionCycleEdge (Γ := Γₜ) (R horizontal p) (T horizontal p) := by
+    RegionCycleEdge Γₜ (R horizontal p) (T horizontal p) := by
   cases horizontal
   · exact verticalTwoPlaquetteCycleBond p i
   · exact translatedTwoPlaquetteCycleBond p i
@@ -423,8 +423,8 @@ theorem IsGIsometric.exists_unitary_torusActualRouteFluxMove {d : ℕ}
     {a : (v : X) → (IncidentEdge Γₜ v → G) → Fin d → ℂ}
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γₜ v))
       (regularSiteMap (a v))) (horizontal : Bool) (p : X) :
-    ∃ W : Matrix (RV horizontal p → Fin d) (RV horizontal p → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV horizontal p → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R horizontal p) → Fin d) (RegionVertex (R horizontal p) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R horizontal p) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) W ∈ Matrix.unitaryGroup (X → Fin d) ℂ ∧
       (∀ (reverse : Bool) (u : Edge Γₜ → G)
           (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R horizontal p) e} → G),
@@ -453,8 +453,8 @@ theorem IsGIsometric.exists_unitary_torusActualRouteFluxUpdate {d : ℕ}
     {a : (v : X) → (IncidentEdge Γₜ v → G) → Fin d → ℂ}
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γₜ v))
       (regularSiteMap (a v))) (horizontal : Bool) (p : X) :
-    ∃ W : Matrix (RV horizontal p → Fin d) (RV horizontal p → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV horizontal p → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R horizontal p) → Fin d) (RegionVertex (R horizontal p) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R horizontal p) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R horizontal p) W ∈ Matrix.unitaryGroup (X → Fin d) ℂ ∧
       (∀ (reverse : Bool) (u : Edge Γₜ → G),
         regularWalkHolonomy u (torusPlaquetteWalk

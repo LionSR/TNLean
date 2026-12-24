@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondPhysicalCoordinates
 
 /-!
@@ -24,9 +25,6 @@ namespace TNLean.PEPS
 
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RI (R : Finset V) := {f : Edge Γ // f.val.1 ∈ R ∧ f.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f}
-private abbrev RE (R : Finset V) := {f : Edge Γ // f.val.1 ∉ R ∧ f.val.2 ∉ R}
 variable {X Y : Type*} {p q : ℕ}
 
 /-- The global product of actual head-tail bond maps, in numbered physical
@@ -44,8 +42,8 @@ def graphNumberedBondFamilyMatrix
 /-- Fixing the exterior endpoints of a bond leaves a matrix on its inside
 endpoint, with the original head-tail orientation retained. -/
 def graphBoundaryBondFamilyMatrix (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
-    (γY : RB (Γ := Γ) R → Y) (γX : RB (Γ := Γ) R → X)
-    (f : RB (Γ := Γ) R) : Matrix Y X ℂ :=
+    (γY : RegionBoundaryEdge Γ R → Y) (γX : RegionBoundaryEdge Γ R → X)
+    (f : RegionBoundaryEdge Γ R) : Matrix Y X ℂ :=
   fun y x => if f.val.val.1 ∈ R then F f.val (γY f, y) (γX f, x)
     else F f.val (y, γY f) (x, γX f)
 
@@ -56,7 +54,7 @@ def graphExteriorBondFamilyCoefficient
     (F : Edge Γ → Matrix (Y × Y) (X × X) ℂ) (R : Finset V)
     (τ : RegionPhysicalConfig (d := q) (Finset.univ \ R))
     (σ : RegionPhysicalConfig (d := p) (Finset.univ \ R)) : ℂ :=
-  ∏ f : RE (Γ := Γ) R,
+  ∏ f : RegionOutsideEdge Γ R,
     F f.val ((eY f.val.val.2).symm (τ ⟨f.val.val.2, by simp [f.property.2]⟩)
       (edgeRightIncident f.val),
         (eY f.val.val.1).symm (τ ⟨f.val.val.1, by simp [f.property.1]⟩) (edgeLeftIncident f.val))
@@ -77,7 +75,7 @@ theorem regionOperatorBlock_graphNumberedBondFamilyMatrix
       graphExteriorBondFamilyCoefficient eX eY F R τ σ *
         mixedPhysicalProductMatrix
           (graphBoundaryBondFamilyMatrix F R (regionOutsideBoundaryEndpoint eY R τ)
-            (regionOutsideBoundaryEndpoint eX R σ)) (fun f : RI (Γ := Γ) R => F f.val)
+            (regionOutsideBoundaryEndpoint eX R σ)) (fun f : RegionInternalEdge Γ R => F f.val)
           (regionBondConfigEquiv eY R y) (regionBondConfigEquiv eX R x) := by
   classical
   unfold regionOperatorBlock graphNumberedBondFamilyMatrix
@@ -121,7 +119,6 @@ theorem graphNumberedBondFamilyMatrix_conjTranspose
       graphNumberedBondFamilyMatrix eY eX (fun f => (F f).conjTranspose) := by
   ext σ τ
   simp only [graphNumberedBondFamilyMatrix, Matrix.conjTranspose_apply, star_prod]
-
 
 /-- The numbered edge-family matrix is the product matrix in the actual
 head-tail bond coordinates. -/

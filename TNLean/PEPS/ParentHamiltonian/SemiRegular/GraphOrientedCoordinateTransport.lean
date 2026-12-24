@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
 import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 import QICLean.Algebra.Combinatorics.FinSumPermutation
@@ -25,9 +26,6 @@ open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 variable {G X Y : Type*} [Group G] [Fintype G]
 variable [Fintype X] [DecidableEq X] [Fintype Y] [DecidableEq Y]
 
@@ -84,7 +82,7 @@ def graphOrientedBondCoordinateMatrix (Q : Matrix Y X ℂ) (o : Edge Γ → Bool
 
 /-- The coordinate matrix on the retained endpoint of a crossing edge. -/
 def graphOrientedBoundaryCoordinateMatrix (Q : Matrix Y X ℂ)
-    (o : Edge Γ → Bool) (R : Finset V) (e : RB (Γ := Γ) R) : Matrix Y X ℂ :=
+    (o : Edge Γ → Bool) (R : Finset V) (e : RegionBoundaryEdge Γ R) : Matrix Y X ℂ :=
   if e.val.val.1 ∈ R then (graphOrientedEdgeCoordinateMatrix Q o e.val).map star
   else graphOrientedEdgeCoordinateMatrix Q o e.val
 
@@ -92,7 +90,7 @@ def graphOrientedBoundaryCoordinateMatrix (Q : Matrix Y X ℂ)
 def graphOrientedRegionCoordinateMatrix (Q : Matrix Y X ℂ)
     (o : Edge Γ → Bool) (R : Finset V) :=
   mixedPhysicalProductMatrix (graphOrientedBoundaryCoordinateMatrix Q o R)
-    (fun e : RI (Γ := Γ) R => graphOrientedBondCoordinateMatrix Q o e.val)
+    (fun e : RegionInternalEdge Γ R => graphOrientedBondCoordinateMatrix Q o e.val)
 
 omit [DecidableEq X] [Fintype Y] [DecidableEq Y] in
 /-- Entrywise conjugation preserves an inverse pair of coordinate matrices. -/
@@ -117,7 +115,7 @@ theorem graphOrientedRegionCoordinateMatrix_mul_conjTranspose
     split_ifs
     · exact map_star_mul_eq_one Q Q.conjTranspose hQ
     · exact hQ
-  have hb (e : RB (Γ := Γ) R) : graphOrientedBoundaryCoordinateMatrix Q o R e *
+  have hb (e : RegionBoundaryEdge Γ R) : graphOrientedBoundaryCoordinateMatrix Q o R e *
       graphOrientedBoundaryCoordinateMatrix Q.conjTranspose o R e = 1 := by
     unfold graphOrientedBoundaryCoordinateMatrix
     split_ifs
@@ -136,8 +134,8 @@ theorem graphOrientedOpenBoundaryFactor_coordinates
     (Q : Matrix Y X ℂ) (hQ : Q.conjTranspose * Q = 1)
     (U : G →* Matrix X X ℂ) (L : G →* Matrix Y Y ℂ)
     (hL : ∀ g, L g = Q * U g * Q.conjTranspose)
-    (o : Edge Γ → Bool) (R : Finset V) (q : RV R → G)
-    (e : RB (Γ := Γ) R) (θ : X) :
+    (o : Edge Γ → Bool) (R : Finset V) (q : RegionVertex R → G)
+    (e : RegionBoundaryEdge Γ R) (θ : X) :
     graphOrientedBoundaryCoordinateMatrix Q o R e *ᵥ
         graphOrientedOpenBoundaryFactor U 1 o R q e θ =
       fun y => ∑ a : Y, graphOrientedBoundaryCoordinateMatrix Q o R e a θ *
@@ -175,8 +173,8 @@ underlying ordered physical registers are unchanged. -/
 theorem graphOrientedOpenInternalFactor_coordinates
     (Q : Matrix Y X ℂ) (U : G →* Matrix X X ℂ) (L : G →* Matrix Y Y ℂ)
     (hL : ∀ g, L g = Q * U g * Q.conjTranspose)
-    (o : Edge Γ → Bool) (R : Finset V) (q : RV R → G)
-    (e : RI (Γ := Γ) R) :
+    (o : Edge Γ → Bool) (R : Finset V) (q : RegionVertex R → G)
+    (e : RegionInternalEdge Γ R) :
     graphOrientedBondCoordinateMatrix Q o e.val *ᵥ
         graphOrientedOpenInternalFactor U 1 o R q e =
       graphOrientedOpenInternalFactor L 1 o R q e := by
@@ -194,14 +192,14 @@ theorem graphOrientedRegionCoordinateMatrix_open
     (Q : Matrix Y X ℂ) (hQ : Q.conjTranspose * Q = 1)
     (U : G →* Matrix X X ℂ) (L : G →* Matrix Y Y ℂ)
     (hL : ∀ g, L g = Q * U g * Q.conjTranspose)
-    (o : Edge Γ → Bool) (R : Finset V) (θ : RB (Γ := Γ) R → X) :
+    (o : Edge Γ → Bool) (R : Finset V) (θ : RegionBoundaryEdge Γ R → X) :
     graphOrientedRegionCoordinateMatrix Q o R *ᵥ graphOrientedOpenBondCoordinates U 1 o R θ =
-      ∑ a : RB (Γ := Γ) R → Y,
+      ∑ a : RegionBoundaryEdge Γ R → Y,
         (∏ e, graphOrientedBoundaryCoordinateMatrix Q o R e (a e) (θ e)) •
           graphOrientedOpenBondCoordinates L 1 o R a := by
   rw [graphOrientedOpenBondCoordinates_eq_sum_prod]
   change mixedPhysicalProductMap (graphOrientedBoundaryCoordinateMatrix Q o R)
-    (fun e : RI (Γ := Γ) R => graphOrientedBondCoordinateMatrix Q o e.val) _ = _
+    (fun e : RegionInternalEdge Γ R => graphOrientedBondCoordinateMatrix Q o e.val) _ = _
   rw [mixedPhysicalProductMap_sum_prod]
   simp only [graphOrientedOpenBoundaryFactor_coordinates Q hQ U L hL,
     graphOrientedOpenInternalFactor_coordinates Q U L hL]
@@ -214,10 +212,10 @@ theorem graphOrientedRegionCoordinateMatrix_open_superposition
     (Q : Matrix Y X ℂ) (hQ : Q.conjTranspose * Q = 1)
     (U : G →* Matrix X X ℂ) (L : G →* Matrix Y Y ℂ)
     (hL : ∀ g, L g = Q * U g * Q.conjTranspose)
-    (o : Edge Γ → Bool) (R : Finset V) (c : (RB (Γ := Γ) R → X) → ℂ) :
+    (o : Edge Γ → Bool) (R : Finset V) (c : (RegionBoundaryEdge Γ R → X) → ℂ) :
     graphOrientedRegionCoordinateMatrix Q o R *ᵥ
         (∑ θ, c θ • graphOrientedOpenBondCoordinates U 1 o R θ) =
-      ∑ a : RB (Γ := Γ) R → Y,
+      ∑ a : RegionBoundaryEdge Γ R → Y,
         (∑ θ, (∏ e, graphOrientedBoundaryCoordinateMatrix Q o R e (a e) (θ e)) * c θ) •
           graphOrientedOpenBondCoordinates L 1 o R a := by
   change Matrix.mulVecLin (graphOrientedRegionCoordinateMatrix Q o R)

@@ -38,7 +38,7 @@ private abbrev base (v : X) : X := (v.1 - 1, v.2 + 1)
 Source: SCP10, charge–flux crossing, lines 2560–2581; auxiliary finite-strip geometry. -/
 abbrev torusChargeFluxCrossingRegion (v : X) : Finset X :=
   translatedThreePlaquetteRegion (v.1-1,v.2+1)
-private abbrev R (v : X) := torusChargeFluxCrossingRegion v
+local notation "R" => torusChargeFluxCrossingRegion
 private abbrev T (v : X) := translatedThreePlaquetteTree (base v)
 private abbrev E (v : X) := translatedThreePlaquetteVertexEquiv (base v)
 

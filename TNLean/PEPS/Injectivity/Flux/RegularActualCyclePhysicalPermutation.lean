@@ -75,7 +75,7 @@ theorem regularRegionBondExtension_treeGauge (u : Edge Γ → G) :
 /-- Change the derived cycle residuals and reconstruct with the original tree
 background, preserving every exterior operator. Source: SCP10, lines 1765–1920
 and Theorem 6.16, lines 2271–2305. -/
-def regularActualCyclePermutation (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
+def regularActualCyclePermutation (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (u : Edge Γ → G) : Edge Γ → G :=
   regularRegionBondExtension R
     (regularGaugedTreeCycleAssignment R T (regularRegionTreeGauge R T hT htree o u).val
@@ -90,7 +90,7 @@ theorem exists_unitary_regularActualCyclePhysicalPermutation {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
     ∃ W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ,
       W ∈ Matrix.unitaryGroup ({v : V // v ∈ R} → Fin d) ℂ ∧
@@ -141,7 +141,7 @@ variable (hT : T ≤ Γ.induce (R : Set V)) (htree : T.IsTree) (o : {v // v ∈ 
 /-- Reconstruct the forward or inverse permutation from the actual input's
 own normalized coordinates. Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 def regularActualCycleDirectionalPermutation
-    (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (reverse : Bool) (u : Edge Γ → G) : Edge Γ → G :=
   regularActualCyclePermutation R T hT htree o (if reverse then φ.symm else φ) u
 
@@ -152,7 +152,7 @@ theorem exists_unitary_regularActualCycleBidirectionalPermutation {d : ℕ}
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γ v))
       (regularSiteMap (a v)))
-    (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (hφ : ∀ z x, φ (fun e => x * z e * x⁻¹) = fun e => x * φ z e * x⁻¹) :
     ∃ W : Matrix ({v : V // v ∈ R} → Fin d) ({v : V // v ∈ R} → Fin d) ℂ,
       W ∈ Matrix.unitaryGroup ({v : V // v ∈ R} → Fin d) ℂ ∧

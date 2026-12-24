@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
 import QICLean.Algebra.Combinatorics.FinSumPermutation
 
@@ -21,9 +22,6 @@ open scoped BigOperators Matrix
 namespace TNLean.PEPS
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-private abbrev RV (R : Finset V) := {v : V // v ∈ R}
-private abbrev RI (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private abbrev RB (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}
 
 /-- Bonds internal to the union but internal to neither part are its joining bonds.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
@@ -66,8 +64,8 @@ def regionJoiningEdge_ofAdj (L S : Finset V) (hd : Disjoint L S)
       fun h => hny h.1,fun h => hnx h.2⟩
 
 private def unionInternalSplit (L S : Finset V) (hd : Disjoint L S) :
-    RI (Γ := Γ) (L ∪ S) ≃
-      RI (Γ := Γ) L ⊕ (RI (Γ := Γ) S ⊕ RegionJoiningEdge (Γ := Γ) L S) where
+    RegionInternalEdge Γ (L ∪ S) ≃
+      RegionInternalEdge Γ L ⊕ (RegionInternalEdge Γ S ⊕ RegionJoiningEdge (Γ := Γ) L S) where
   toFun e := if hL : e.val.val.1 ∈ L ∧ e.val.val.2 ∈ L then .inl ⟨e.val,hL⟩ else
     if hS : e.val.val.1 ∈ S ∧ e.val.val.2 ∈ S then .inr (.inl ⟨e.val,hS⟩) else
       .inr (.inr ⟨e.val,e.property,hL,hS⟩)
@@ -90,8 +88,8 @@ private def unionInternalSplit (L S : Finset V) (hd : Disjoint L S) :
 variable {G : Type*} [Group G] [Fintype G]
 
 private def unionInternalConfigEquiv (L S : Finset V) (hd : Disjoint L S) :
-    (RI (Γ := Γ) (L ∪ S) → G) ≃
-      (RI (Γ := Γ) L → G) × (RI (Γ := Γ) S → G) ×
+    (RegionInternalEdge Γ (L ∪ S) → G) ≃
+      (RegionInternalEdge Γ L → G) × (RegionInternalEdge Γ S → G) ×
         (RegionJoiningEdge (Γ := Γ) L S → G) :=
   ((unionInternalSplit L S hd).arrowCongr (Equiv.refl G)).trans
     ((Equiv.sumArrowEquivProdArrow _ _ G).trans
@@ -101,7 +99,7 @@ private def unionInternalConfigEquiv (L S : Finset V) (hd : Disjoint L S) :
 Internal labels in each part are filled by the identity only in this auxiliary
 boundary assembly. Source: SCP10, lines 2489–2507. -/
 def regionGluingLabels (L S : Finset V)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
     Edge Γ → G := fun e =>
   if h : (e.val.1 ∈ L ∪ S ∧ e.val.2 ∈ L ∪ S) ∧
       ¬ (e.val.1 ∈ L ∧ e.val.2 ∈ L) ∧ ¬ (e.val.1 ∈ S ∧ e.val.2 ∈ S) then μ ⟨e,h⟩
@@ -110,21 +108,21 @@ def regionGluingLabels (L S : Finset V)
 /-- The original crossing labels of either part, read from the same label family.
 Source: SCP10, independent column contractions, lines 2489–2507. -/
 def regionGluingBoundary (L S R : Finset V)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
-    RB (Γ := Γ) R → G := fun e => regionGluingLabels L S μ θ e.val
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
+    RegionBoundaryEdge Γ R → G := fun e => regionGluingLabels L S μ θ e.val
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 private theorem unionInternalConfigEquiv_symm_left (L S : Finset V) (hd : Disjoint L S)
-    (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (e : RI (Γ := Γ) L) :
+    (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (e : RegionInternalEdge Γ L) :
     (unionInternalConfigEquiv L S hd).symm (ξ,ζ,μ)
       ⟨e.val,Finset.mem_union_left _ e.property.1,Finset.mem_union_left _ e.property.2⟩ = ξ e := by
   simp [unionInternalConfigEquiv, unionInternalSplit, e.property]
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 private theorem unionInternalConfigEquiv_symm_right (L S : Finset V) (hd : Disjoint L S)
-    (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (e : RI (Γ := Γ) S) :
+    (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (e : RegionInternalEdge Γ S) :
     (unionInternalConfigEquiv L S hd).symm (ξ,ζ,μ)
       ⟨e.val,Finset.mem_union_right _ e.property.1,Finset.mem_union_right _ e.property.2⟩ = ζ e :=
         by
@@ -135,30 +133,29 @@ private theorem unionInternalConfigEquiv_symm_right (L S : Finset V) (hd : Disjo
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 private theorem unionInternalConfigEquiv_symm_joining (L S : Finset V)
-    (hd : Disjoint L S) (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
+    (hd : Disjoint L S) (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
     (μ : RegionJoiningEdge (Γ := Γ) L S → G) (e : RegionJoiningEdge (Γ := Γ) L S) :
     (unionInternalConfigEquiv L S hd).symm (ξ,ζ,μ) ⟨e.val,e.property.1⟩ = μ e := by
   simp [unionInternalConfigEquiv, unionInternalSplit, e.property]
 
-
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 private theorem incidentCompletion (R : Finset V) (q : Edge Γ → G) :
     (graphRegionIncidentConfigEquiv R).symm
-      ((fun e : RI (Γ := Γ) R => q e.val), (fun e : RB (Γ := Γ) R => q e.val)) =
+      ((fun e : RegionInternalEdge Γ R => q e.val), (fun e : RegionBoundaryEdge Γ R => q e.val)) =
         (fun e => q e.val) := by
   exact (graphRegionIncidentConfigEquiv R).symm_apply_apply (fun e => q e.val)
 
-private def joinedLabel (L S : Finset V) (ξ : RI (Γ := Γ) L → G)
-    (ζ : RI (Γ := Γ) S → G) (μ : RegionJoiningEdge (Γ := Γ) L S → G)
-    (θ : RB (Γ := Γ) (L ∪ S) → G) : Edge Γ → G := fun e =>
+private def joinedLabel (L S : Finset V) (ξ : RegionInternalEdge Γ L → G)
+    (ζ : RegionInternalEdge Γ S → G) (μ : RegionJoiningEdge (Γ := Γ) L S → G)
+    (θ : RegionBoundaryEdge Γ (L ∪ S) → G) : Edge Γ → G := fun e =>
   if h : e.val.1 ∈ L ∧ e.val.2 ∈ L then ξ ⟨e,h⟩ else
   if h : e.val.1 ∈ S ∧ e.val.2 ∈ S then ζ ⟨e,h⟩ else regionGluingLabels L S μ θ e
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 private theorem joinedLabel_internal (L S : Finset V) (hd : Disjoint L S)
-    (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
-    (fun e : RI (Γ := Γ) (L ∪ S) => joinedLabel L S ξ ζ μ θ e.val) =
+    (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
+    (fun e : RegionInternalEdge Γ (L ∪ S) => joinedLabel L S ξ ζ μ θ e.val) =
       (unionInternalConfigEquiv L S hd).symm (ξ,ζ,μ) := by
   funext e
   by_cases hL : e.val.val.1 ∈ L ∧ e.val.val.2 ∈ L
@@ -173,9 +170,9 @@ private theorem joinedLabel_internal (L S : Finset V) (hd : Disjoint L S)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 private theorem joinedLabel_boundary (L S : Finset V)
-    (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
-    (fun e : RB (Γ := Γ) (L ∪ S) => joinedLabel L S ξ ζ μ θ e.val) = θ := by
+    (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
+    (fun e : RegionBoundaryEdge Γ (L ∪ S) => joinedLabel L S ξ ζ μ θ e.val) = θ := by
   funext e
   have hn : ¬ (e.val.val.1 ∈ L ∪ S ∧ e.val.val.2 ∈ L ∪ S) := by
     rcases e.property with ht | hh
@@ -195,9 +192,9 @@ private theorem joinedLabel_boundary (L S : Finset V)
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] in
 private theorem joinedLabel_part_boundary (L S R : Finset V) (hd : Disjoint L S)
-    (hR : R = L ∨ R = S) (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
-    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RB (Γ := Γ) (L ∪ S) → G) :
-    (fun e : RB (Γ := Γ) R => joinedLabel L S ξ ζ μ θ e.val) =
+    (hR : R = L ∨ R = S) (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
+    (μ : RegionJoiningEdge (Γ := Γ) L S → G) (θ : RegionBoundaryEdge Γ (L ∪ S) → G) :
+    (fun e : RegionBoundaryEdge Γ R => joinedLabel L S ξ ζ μ θ e.val) =
       regionGluingBoundary L S R μ θ := by
   funext e
   have hnL : ¬ (e.val.val.1 ∈ L ∧ e.val.val.2 ∈ L) := by
@@ -216,15 +213,13 @@ private theorem joinedLabel_part_boundary (L S R : Finset V) (hd : Disjoint L S)
     · exact hh.1 h.1
   simp only [joinedLabel, dite_eq_right hnL, dite_eq_right hnS, regionGluingBoundary]
 
-
-
 /-- Joining two disjoint original open regions sums only their common bonds;
 all external boundary labels remain fixed. The contraction identity is derived,
 not supplied. Source: SCP10, column blocking, lines 2489–2507. -/
 theorem graphOpenRegionNetwork_union {P : V → Type*}
     (a : (v : V) → (IncidentEdge Γ v → G) → P v → ℂ)
     (L S : Finset V) (hd : Disjoint L S)
-    (θ : RB (Γ := Γ) (L ∪ S) → G) (σ : (v : RV (L ∪ S)) → P v.val) :
+    (θ : RegionBoundaryEdge Γ (L ∪ S) → G) (σ : (v : RegionVertex (L ∪ S)) → P v.val) :
     graphOpenRegionNetwork a (L ∪ S) θ σ =
       ∑ μ : RegionJoiningEdge (Γ := Γ) L S → G,
         graphOpenRegionNetwork a L (regionGluingBoundary L S L μ θ)
@@ -232,20 +227,20 @@ theorem graphOpenRegionNetwork_union {P : V → Type*}
         graphOpenRegionNetwork a S (regionGluingBoundary L S S μ θ)
           (fun v => σ ⟨v.val,Finset.mem_union_right _ v.property⟩) := by
   classical
-  let : Fintype (RI (Γ := Γ) L → G) := inferInstance
-  let : Fintype (RI (Γ := Γ) S → G) := inferInstance
+  let : Fintype (RegionInternalEdge Γ L → G) := inferInstance
+  let : Fintype (RegionInternalEdge Γ S → G) := inferInstance
   let : Fintype (RegionJoiningEdge (Γ := Γ) L S → G) := inferInstance
-  have hterm (ξ : RI (Γ := Γ) L → G) (ζ : RI (Γ := Γ) S → G)
+  have hterm (ξ : RegionInternalEdge Γ L → G) (ζ : RegionInternalEdge Γ S → G)
       (μ : RegionJoiningEdge (Γ := Γ) L S → G) :
-      (∏ v : RV (L ∪ S), a v.val (fun e =>
+      (∏ v : RegionVertex (L ∪ S), a v.val (fun e =>
         (graphRegionIncidentConfigEquiv (L ∪ S)).symm
           ((unionInternalConfigEquiv L S hd).symm (ξ,ζ,μ),θ)
             ⟨e.val,isRegionIncidentEdge_of_regionVertex (L ∪ S) v e⟩) (σ v)) =
-      (∏ v : RV L, a v.val (fun e => (graphRegionIncidentConfigEquiv L).symm
+      (∏ v : RegionVertex L, a v.val (fun e => (graphRegionIncidentConfigEquiv L).symm
         (ξ,regionGluingBoundary L S L μ θ)
           ⟨e.val,isRegionIncidentEdge_of_regionVertex L v e⟩)
           (σ ⟨v.val,Finset.mem_union_left _ v.property⟩)) *
-      (∏ v : RV S, a v.val (fun e => (graphRegionIncidentConfigEquiv S).symm
+      (∏ v : RegionVertex S, a v.val (fun e => (graphRegionIncidentConfigEquiv S).symm
         (ζ,regionGluingBoundary L S S μ θ)
           ⟨e.val,isRegionIncidentEdge_of_regionVertex S v e⟩)
           (σ ⟨v.val,Finset.mem_union_right _ v.property⟩)) := by
@@ -259,10 +254,10 @@ theorem graphOpenRegionNetwork_union {P : V → Type*}
           exact Prod.ext (joinedLabel_internal L S hd ξ ζ μ θ).symm
             (joinedLabel_boundary L S ξ ζ μ θ).symm
         _ = _ := incidentCompletion (L ∪ S) q
-    have hξ : (fun e : RI (Γ := Γ) L => q e.val) = ξ := by
+    have hξ : (fun e : RegionInternalEdge Γ L => q e.val) = ξ := by
       funext e
       simp only [q, joinedLabel, dite_eq_left e.property]
-    have hζ : (fun e : RI (Γ := Γ) S => q e.val) = ζ := by
+    have hζ : (fun e : RegionInternalEdge Γ S => q e.val) = ζ := by
       funext e
       have hn : ¬ (e.val.val.1 ∈ L ∧ e.val.val.2 ∈ L) := by
         intro h

@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import QICLean.Representation.Character.SemiRegularGroupAlgebra
 import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
 import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
@@ -173,55 +174,52 @@ private theorem prod_split_two (w₀ w₁ : W) (hne : w₀ ≠ w₁) (f : W → 
   rw [hd₁] at h₁
   rw [← h₀, ← h₁, ← mul_assoc]
 
-
 variable {V : Type*} [Fintype V] [LinearOrder V]
 variable {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev RI (R : Finset V) := {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e}
-private abbrev RE (R : Finset V) := {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R}
-private def bondIndex (R : Finset V) (e : RE (Γ := Γ) R) : RI (Γ := Γ) R :=
+private def bondIndex (R : Finset V) (e : RegionInternalEdge Γ R) : RegionIncidentEdge Γ R :=
   ⟨e.val,Or.inl e.property.1⟩
-private def splitLabels (R : Finset V) (e : RE (Γ := Γ) R)
-    (ξ : {f : RI (Γ := Γ) R // f ≠ bondIndex R e} → G) (k : G) :
-    RI (Γ := Γ) R → G := (Equiv.funSplitAt (bondIndex R e) G).symm (k,ξ)
+private def splitLabels (R : Finset V) (e : RegionInternalEdge Γ R)
+    (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G) (k : G) :
+    RegionIncidentEdge Γ R → G := (Equiv.funSplitAt (bondIndex R e) G).symm (k,ξ)
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] [DecidableEq G] in
-private theorem splitLabels_same (R : Finset V) (e : RE (Γ := Γ) R)
-    (ξ : {f : RI (Γ := Γ) R // f ≠ bondIndex R e} → G) (k l : G)
-    (f : RI (Γ := Γ) R) (hf : f ≠ bondIndex R e) :
+private theorem splitLabels_same (R : Finset V) (e : RegionInternalEdge Γ R)
+    (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G) (k l : G)
+    (f : RegionIncidentEdge Γ R) (hf : f ≠ bondIndex R e) :
     splitLabels R e ξ k f = splitLabels R e ξ l f := by
   simp [splitLabels, Equiv.funSplitAt, Equiv.piSplitAt, hf]
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] [DecidableEq G] in
-private theorem splitLabels_bond (R : Finset V) (e : RE (Γ := Γ) R)
-    (ξ : {f : RI (Γ := Γ) R // f ≠ bondIndex R e} → G) (k : G) :
+private theorem splitLabels_bond (R : Finset V) (e : RegionInternalEdge Γ R)
+    (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G) (k : G) :
     splitLabels R e ξ k (bondIndex R e) = k := by
   exact congrArg Prod.fst ((Equiv.funSplitAt (bondIndex R e) G).apply_symm_apply (k,ξ))
-private def tailVertex (R : Finset V) (e : RE (Γ := Γ) R) : {v // v ∈ R} :=
+private def tailVertex (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.1,e.property.1⟩
-private def headVertex (R : Finset V) (e : RE (Γ := Γ) R) : {v // v ∈ R} :=
+private def headVertex (R : Finset V) (e : RegionInternalEdge Γ R) : {v // v ∈ R} :=
   ⟨e.val.val.2,e.property.2⟩
-private def tailLeg {R : Finset V} (e : RE (Γ := Γ) R) : IncidentEdge Γ e.val.val.1 :=
+private def tailLeg {R : Finset V} (e : RegionInternalEdge Γ R) : IncidentEdge Γ e.val.val.1 :=
     ⟨e.val,Or.inl rfl⟩
-private def headLeg {R : Finset V} (e : RE (Γ := Γ) R) : IncidentEdge Γ e.val.val.2 :=
+private def headLeg {R : Finset V} (e : RegionInternalEdge Γ R) : IncidentEdge Γ e.val.val.2 :=
     ⟨e.val,Or.inr rfl⟩
 omit [Fintype V] [DecidableRel Γ.Adj] in
-private theorem endpoints_ne (R : Finset V) (e : RE (Γ := Γ) R) :
+private theorem endpoints_ne (R : Finset V) (e : RegionInternalEdge Γ R) :
     tailVertex R e ≠ headVertex R e :=
   fun h => (ne_of_lt e.val.property.1) (congrArg Subtype.val h)
-private def replacePair (R : Finset V) (e : RE (Γ := Γ) R)
+private def replacePair (R : Finset V) (e : RegionInternalEdge Γ R)
     (s : {v // v ∈ R} → Fin d) (t : Fin d × Fin d) : {v // v ∈ R} → Fin d :=
   fun w => if w = tailVertex R e then t.1 else if w = headVertex R e then t.2 else s w
-private def labelsAt (R : Finset V) (η : RI (Γ := Γ) R → G)
+private def labelsAt (R : Finset V) (η : RegionIncidentEdge Γ R → G)
     (w : {v // v ∈ R}) : IncidentEdge Γ w.val → G :=
   fun f => η ⟨f.val,isRegionIncidentEdge_of_regionVertex R w f⟩
-private def pairBoundary (R : Finset V) (e : RE (Γ := Γ) R)
-    (ξ : {f : RI (Γ := Γ) R // f ≠ bondIndex R e} → G) :
+private def pairBoundary (R : Finset V) (e : RegionInternalEdge Γ R)
+    (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G) :
     ({f : IncidentEdge Γ e.val.val.1 // f ≠ tailLeg e} → G) ×
     ({f : IncidentEdge Γ e.val.val.2 // f ≠ headLeg e} → G) :=
   (fun f => labelsAt R (splitLabels R e ξ 1) (tailVertex R e) f.val,
    fun f => labelsAt R (splitLabels R e ξ 1) (headVertex R e) f.val)
 omit [Fintype V] [DecidableRel Γ.Adj] [Fintype G] [DecidableEq G] in
-private theorem endpointLabels (R : Finset V) (e : RE (Γ := Γ) R)
-    (ξ : {f : RI (Γ := Γ) R // f ≠ bondIndex R e} → G) (k : G) :
+private theorem endpointLabels (R : Finset V) (e : RegionInternalEdge Γ R)
+    (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G) (k : G) :
     labelsAt R (splitLabels R e ξ k) (tailVertex R e) =
       (Equiv.funSplitAt (tailLeg e) G).symm (k,(pairBoundary R e ξ).1) ∧
     labelsAt R (splitLabels R e ξ k) (headVertex R e) =
@@ -233,22 +231,21 @@ private theorem endpointLabels (R : Finset V) (e : RE (Γ := Γ) R)
     · exact splitLabels_bond R e ξ k
     · funext f
       exact splitLabels_same R e ξ k 1 _
-        (fun h => f.property (Subtype.ext (congrArg (fun b : RI (Γ := Γ) R => b.val) h)))
+        (fun h => f.property (Subtype.ext (congrArg (fun b : RegionIncidentEdge Γ R => b.val) h)))
   · apply (Equiv.funSplitAt (headLeg e) G).injective
     rw [Equiv.apply_symm_apply]
     apply Prod.ext
     · exact splitLabels_bond R e ξ k
     · funext f
       exact splitLabels_same R e ξ k 1 _
-        (fun h => f.property (Subtype.ext (congrArg (fun b : RI (Γ := Γ) R => b.val) h)))
-
+        (fun h => f.property (Subtype.ext (congrArg (fun b : RegionIncidentEdge Γ R => b.val) h)))
 
 private def weightedColumn
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
-    (e f : RE (Γ := Γ) R) (weight : G → G → ℂ)
+    (e f : RegionInternalEdge Γ R) (weight : G → G → ℂ)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G)
     (s : {v // v ∈ R} → Fin d) : ℂ :=
-  ∑ η : RI (Γ := Γ) R → G,
+  ∑ η : RegionIncidentEdge Γ R → G,
     if (fun b : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
         η ⟨b.val,ManyBody.isRegionBoundaryEdge_touches R b.property⟩) = θ then
       weight (η (bondIndex R e)) (η (bondIndex R f)) *
@@ -256,7 +253,7 @@ private def weightedColumn
     else 0
 private def restCoefficient
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
-    (e : RE (Γ := Γ) R) (ξ : {f : RI (Γ := Γ) R // f ≠ bondIndex R e} → G)
+    (e : RegionInternalEdge Γ R) (ξ : {f : RegionIncidentEdge Γ R // f ≠ bondIndex R e} → G)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G)
     (s : {v // v ∈ R} → Fin d) : ℂ :=
   if (fun b : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} =>
@@ -266,11 +263,11 @@ private def restCoefficient
   else 0
 private theorem shared_expansion
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
-    (e f : RE (Γ := Γ) R) (hne : e ≠ f) (weight : G → G → ℂ)
+    (e f : RegionInternalEdge Γ R) (hne : e ≠ f) (weight : G → G → ℂ)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G)
     (s : {v // v ∈ R} → Fin d) (t : Fin d × Fin d) :
     weightedColumn a R e f weight θ (replacePair R e s t) =
-      ∑ ξ : {b : RI (Γ := Γ) R // b ≠ bondIndex R e} → G,
+      ∑ ξ : {b : RegionIncidentEdge Γ R // b ≠ bondIndex R e} → G,
         restCoefficient a R e ξ θ s *
           regularTwoSitePhysicalChargeColumn (tailLeg e) (headLeg e)
             (a e.val.val.1) (a e.val.val.2)
@@ -338,9 +335,8 @@ private theorem shared_expansion
     ring
   · simp
 
-
 omit [Fintype V] [DecidableRel Γ.Adj] in
-private theorem replacePair_current (R : Finset V) (e : RE (Γ := Γ) R)
+private theorem replacePair_current (R : Finset V) (e : RegionInternalEdge Γ R)
     (s : {v // v ∈ R} → Fin d) :
     replacePair R e s (s (tailVertex R e),s (headVertex R e)) = s := by
   funext w
@@ -348,10 +344,10 @@ private theorem replacePair_current (R : Finset V) (e : RE (Γ := Γ) R)
   split_ifs <;> subst_vars <;> rfl
 private theorem action_of_shared_slices
     (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ) (R : Finset V)
-    (e f : RE (Γ := Γ) R) (hne : e ≠ f) (weight : G → G → ℂ)
+    (e f : RegionInternalEdge Γ R) (hne : e ≠ f) (weight : G → G → ℂ)
     (θ : {f : Edge Γ // ManyBody.IsRegionBoundaryEdge R f} → G)
     (Q : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (selected : Prop) [Decidable selected]
-    (hact : ∀ ξ : {b : RI (Γ := Γ) R // b ≠ bondIndex R e} → G,
+    (hact : ∀ ξ : {b : RegionIncidentEdge Γ R // b ≠ bondIndex R e} → G,
       Q *ᵥ regularTwoSitePhysicalChargeColumn (tailLeg e) (headLeg e)
         (a e.val.val.1) (a e.val.val.2)
         (fun k => weight k (splitLabels R e ξ 1 (bondIndex R f))) 1 (pairBoundary R e ξ) =
@@ -371,7 +367,7 @@ private theorem action_of_shared_slices
     (s (tailVertex R e),s (headVertex R e))
   rw [replacePair_current] at hcurrent
   rw [hcurrent]
-  have hs (ξ : {b : RI (Γ := Γ) R // b ≠ bondIndex R e} → G) :
+  have hs (ξ : {b : RegionIncidentEdge Γ R // b ≠ bondIndex R e} → G) :
       (∑ t, Q (s (tailVertex R e),s (headVertex R e)) t *
         (restCoefficient a R e ξ θ s * regularTwoSitePhysicalChargeColumn
           (tailLeg e) (headLeg e) (a e.val.val.1) (a e.val.val.2)

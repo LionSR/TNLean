@@ -3,6 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
 import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
@@ -126,9 +127,8 @@ theorem regularWalkHolonomy_torusVerticalFluxAssignment
     simp
 
 variable [Fintype G] [DecidableEq G] {d : ℕ}
-private abbrev R (v : X) := verticalTwoPlaquetteRegion v
-private abbrev T (v : X) := verticalTwoPlaquetteTree v
-private abbrev RV (v : X) := {x : X // x ∈ R v}
+local notation "R" => verticalTwoPlaquetteRegion
+local notation "T" => verticalTwoPlaquetteTree
 
 /-- A fixed original six-spin unitary moves flux upward; its adjoint moves it
 downward. Both identities hold locally and in every global contraction, before
@@ -137,8 +137,8 @@ Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem IsGIsometric.exists_unitary_torusVerticalFluxMove
     {a : G → G → G → G → Fin d → ℂ}
     (ha : IsGIsometric (torusLegRep (leftRegularMatrix G)) (siteMap a)) (v : X) :
-    ∃ W : Matrix (RV v → Fin d) (RV v → Fin d) ℂ,
-      W ∈ Matrix.unitaryGroup (RV v → Fin d) ℂ ∧
+    ∃ W : Matrix (RegionVertex (R v) → Fin d) (RegionVertex (R v) → Fin d) ℂ,
+      W ∈ Matrix.unitaryGroup (RegionVertex (R v) → Fin d) ℂ ∧
       ManyBody.place («X» := fun _ ↦ Fin _) (R v) W ∈ Matrix.unitaryGroup (X → Fin d) ℂ ∧
       (∀ (reverse : Bool) (g : G) (θ : {e : Edge Γₜ // ManyBody.IsRegionBoundaryEdge (R v) e} → G),
         (if reverse then W.conjTranspose else W) *ᵥ

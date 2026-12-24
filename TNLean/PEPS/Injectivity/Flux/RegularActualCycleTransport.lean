@@ -53,7 +53,7 @@ theorem regularDirectedTransport_treeGauge_cycleResidual (u : Edge Γ → G)
 /-- A forward or inverse actual cycle operation has its derived directed transport.
 Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem regularActualCycleDirectionalPermutation_directedTransport
-    (φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G))
+    (φ : Equiv.Perm (RegionCycleEdge Γ R T → G))
     (reverse : Bool) (u : Edge Γ → G) (v w : {x : V // x ∈ R}) (h : Γ.Adj v.val w.val) :
     regularDirectedTransport
       (regularActualCycleDirectionalPermutation R T hT htree o φ reverse u) h =
@@ -73,7 +73,7 @@ omit [Fintype G] in
 with inversion precisely in the reverse ordered orientation.
 Source: SCP10, lines 1765–1920. -/
 theorem regularTreeCycleAssignment_directedTransport
-    (z : RegionCycleEdge (Γ := Γ) R T → G) (e : RegionCycleEdge (Γ := Γ) R T)
+    (z : RegionCycleEdge Γ R T → G) (e : RegionCycleEdge Γ R T)
     {v w : V} (h : Γ.Adj v w) (he : ManyBody.Edge.ofAdj h = e.val.val) :
     regularDirectedTransport (regularTreeCycleAssignment R T z) h =
       if v < w then z e else (z e)⁻¹ := by
@@ -86,21 +86,21 @@ theorem regularTreeCycleAssignment_directedTransport
 /-- A controlled two-chord operation or its inverse retains every other
 literal ordered bond coefficient. Source: SCP10, Theorem 6.16, lines 2271–2305. -/
 theorem regularActualTwoChordPermutation_eq_of_ne
-    (e₀ e₁ : RegionCycleEdge (Γ := Γ) R T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
     (reverse : Bool) (u : Edge Γ → G) (e : Edge Γ) (he₁ : e ≠ e₁.val.val) :
     regularActualCycleDirectionalPermutation R T hT htree o
       (regularTwoCycleMove e₀ e₁ hne) reverse u e = u e := by
   classical
   let k := (regularRegionTreeGauge R T hT htree o u).val
   let ω := regularRegionTreeCycleResidual R T hT htree o u
-  let φ : Equiv.Perm (RegionCycleEdge (Γ := Γ) R T → G) :=
+  let φ : Equiv.Perm (RegionCycleEdge Γ R T → G) :=
     if reverse then (regularTwoCycleMove e₀ e₁ hne).symm else regularTwoCycleMove e₀ e₁ hne
   have hcycle : regularTreeCycleAssignment R T (φ ω) e =
       regularTreeCycleAssignment R T ω e := by
     simp only [regularTreeCycleAssignment]
     split_ifs with ht hh hn
     · rfl
-    · have hf : (⟨⟨e, ht, hh⟩, hn⟩ : RegionCycleEdge (Γ := Γ) R T) ≠ e₁ := by
+    · have hf : (⟨⟨e, ht, hh⟩, hn⟩ : RegionCycleEdge Γ R T) ≠ e₁ := by
         intro h
         exact he₁ (congrArg (fun f => f.val.val) h)
       cases reverse <;> simp [φ, regularTwoCycleMove, hf]
@@ -150,7 +150,7 @@ theorem regularActualTwoChord_forwardTransport (u : Edge Γ → G)
     (h₀₁ : T.Adj v₀ v₁) (h₁₂ : T.Adj v₁ v₂) (h₂₃ : T.Adj v₂ v₃)
     (h₃₄ : T.Adj v₃ v₄) (h₄₅ : T.Adj v₄ v₅)
     (h₀₅ : Γ.Adj v₀.val v₅.val) (h₁₄ : Γ.Adj v₁.val v₄.val)
-    (e₀ e₁ : RegionCycleEdge (Γ := Γ) R T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
     (he₀ : ManyBody.Edge.ofAdj h₀₅ = e₀.val.val) (he₁ : ManyBody.Edge.ofAdj h₁₄ = e₁.val.val)
     (horder : v₁.val < v₄.val ↔ v₀.val < v₅.val)
     (hv : regularWalkHolonomy u
@@ -207,7 +207,7 @@ theorem regularActualTwoChord_reverseTransport (u : Edge Γ → G)
     (h₀₁ : T.Adj v₀ v₁) (h₁₂ : T.Adj v₁ v₂) (h₂₃ : T.Adj v₂ v₃)
     (h₃₄ : T.Adj v₃ v₄) (h₄₅ : T.Adj v₄ v₅)
     (h₀₅ : Γ.Adj v₀.val v₅.val) (h₁₄ : Γ.Adj v₁.val v₄.val)
-    (e₀ e₁ : RegionCycleEdge (Γ := Γ) R T) (hne : e₀ ≠ e₁)
+    (e₀ e₁ : RegionCycleEdge Γ R T) (hne : e₀ ≠ e₁)
     (he₀ : ManyBody.Edge.ofAdj h₀₅ = e₀.val.val) (he₁ : ManyBody.Edge.ofAdj h₁₄ = e₁.val.val)
     (horder : v₁.val < v₄.val ↔ v₀.val < v₅.val)
     (hv : regularWalkHolonomy u
