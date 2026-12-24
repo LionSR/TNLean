@@ -1037,7 +1037,6 @@ public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
 public import TNLean.MPS.MPDO.CommutingForm.FourCycleMarkov
 public import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
-public import TNLean.MPS.MPDO.ConcreteDefectGaugingCovariance
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutCoordinates
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveCutRegrouping
@@ -1066,11 +1065,6 @@ public import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
 public import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
 public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 public import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
-public import TNLean.MPS.MPDO.GaugeInvariantSubspace
-public import TNLean.MPS.MPDO.GaussProjectorCommutation
-public import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
-public import TNLean.MPS.MPDO.GaussProjectorCommutationTwoCounterexamples
-public import TNLean.MPS.MPDO.GaussProjectorPlacement
 public import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
 public import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
 public import TNLean.MPS.MPDO.PhysicalSector.InverseMapActiveSectorPrimitivity
@@ -1254,6 +1248,14 @@ public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixEquivalence
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
 public import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+public import TNLean.MPS.MPU.Gauging.AnomalyCommutation
+public import TNLean.MPS.MPU.Gauging.ConcreteDefectGaugingCovariance
+public import TNLean.MPS.MPU.Gauging.FusionOperators
+public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
+public import TNLean.MPS.MPU.Gauging.GaussProjectorCommutation
+public import TNLean.MPS.MPU.Gauging.GaussProjectorCommutationTwo
+public import TNLean.MPS.MPU.Gauging.GaussProjectorCommutationTwoCounterexamples
+public import TNLean.MPS.MPU.Gauging.GaussProjectorPlacement
 public import TNLean.MPS.MPU.Index.BlockingRanks
 public import TNLean.MPS.MPU.Index.CompositionIndex
 public import TNLean.MPS.MPU.Index.FactorFreeSandwich
@@ -1314,6 +1316,7 @@ public import TNLean.MPS.MPU.Representation.InverseCompatibleTruncation
 public import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
 public import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
 public import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
+public import TNLean.MPS.MPU.Representation.StringEnd
 public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 public import TNLean.MPS.MPU.Simple.MatchingContractions

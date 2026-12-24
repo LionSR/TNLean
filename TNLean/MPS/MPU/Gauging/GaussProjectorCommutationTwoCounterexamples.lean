@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.GaussProjectorCommutationTwo
+public import TNLean.MPS.MPU.Gauging.GaussProjectorCommutationTwo
 
 /-!
 # Counterexamples to the wrapped `N = 2` Gauss-projector commutation converses

@@ -220,7 +220,7 @@ so a renamed or deleted declaration must be updated here in the same change.
 ### `MPOTensor.HasThreeDefectAssociator`
 
 - **Declaration:** `MPOTensor.HasThreeDefectAssociator {d : ℕ} {G : Type*} [Group G] (R : G → G → Matrix.unitaryGroup (Fin 2 → Fin d) ℂ) (F : G → G → G → ℂ) : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/GaussProjectorCommutation.lean`.
+- **Defined in:** `TNLean/MPS/MPU/Gauging/GaussProjectorCommutation.lean`.
 - **Meaning:** on three matter sites, the right-associated and left-associated unitary
   fusion paths of `R` differ by the scalar phase `F g₁ g₂ g₃`:
   `rightAssociatedFusion R g₁ g₂ g₃ = F g₁ g₂ g₃ • leftAssociatedFusion R g₁ g₂ g₃`
@@ -241,15 +241,18 @@ so a renamed or deleted declaration must be updated here in the same change.
   (equivalently `H³(G, U(1))`). Without identity-axis normalization, constant `R = -1`,
   `F = -1` at `d = 1` yields commuting projectors even though `F` is neither pointwise `1`
   nor a 3-cocycle.
-- **Caveat:** assumes `HasThreeDefectAssociator R F` rather than deriving `F = ω` from raw MPU
-  fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`), which is left to QCALean
-  per `docs/related_libraries.md`. For the wrapped `N = 2` chain,
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
+  For the fusion operators of a finite group represented by matrix product unitaries,
+  `MPOTensor.GroupFamily.FusionGauge.hasThreeDefectAssociator` gives this relation with
+  `F = ω` (`arXiv:2502.20257`, Appendix `app:associativity`), and
+  `MPOTensor.GroupFamily.FusionGauge.commute_placedGaussProjector_iff` is the proposition of the
+  paper; both are in `TNLean/MPS/MPU/Gauging/AnomalyCommutation.lean`.
+- **Caveat:** the predicate concerns an abstract family `R`. For the wrapped `N = 2` chain,
+  `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwo.lean` extends all forward sufficiency implications
   to `N ≥ 2` (`commute_placedGaussProjector_of_threeSite`,
   `commute_placedGaussProjector_of_associator_ratio`,
   `commute_placedGaussProjector_of_associator_eq_one`,
   `exists_normalized_phaseRegauge_commute_placedGaussProjector_of_isMulCoboundary₃`), while
-  `TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
+  `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean` shows via four counterexamples
   that every `N ≥ 3` converse and the wrapped eight-associator converse fail at `N = 2` — including
   the normalized unitary phase-regauging converse in `H³` via a strictly minimal anomalous
   `ℤ₂ × ℤ₂`, `d = 2` Levin–Gu pullback family (while `GaussProjectorCommutationTwo.lean` proves
@@ -1812,7 +1815,7 @@ The following notions use different transfer objects and are not interchangeable
 
 - **Declarations:** `MPOTensor.HasDefectSupport d G hN D Ψ : Prop` and
   `MPOTensor.HasPrescribedDefectCovariance d G hN D Ψ : Prop`.
-- **Defined in:** `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean`.
+- **Defined in:** `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean`.
 - **Meaning:** every two-site matter slice of $\Psi_\alpha$ lies in the defect
   subspace selected by the adjacent labels, and the prescribed defect maps
   carry these slices covariantly under $(a,b)\mapsto(ag^{-1},gb)$.

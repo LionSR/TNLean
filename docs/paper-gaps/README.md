@@ -217,7 +217,7 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_czx_action_empty_word`](fbc25_czx_action_empty_word.tex) (false source, resolved): The Empty Interior Word in the Printed CZX Action Pair
 - [`fbc25_czx_defect_domains`](fbc25_czx_defect_domains.tex) (clarification, resolved): CZX Defect Domains from the Source Diagrams
 - [`fbc25_czx_fusion_coordinate_compatibility`](fbc25_czx_fusion_coordinate_compatibility.tex) (local correction, resolved): Compatibility of CZX Fusion and Action Coordinates
-- [`fbc25_gauss_law_commuting_projector_source_audit`](fbc25_gauss_law_commuting_projector_source_audit.tex) (open gap, open): Source Boundary for the MPU Gauss Laws and Their Commuting Projectors
+- [`fbc25_gauss_law_commuting_projector_source_audit`](fbc25_gauss_law_commuting_projector_source_audit.tex) (open gap, resolved): Source Boundary for the MPU Gauss Laws and Their Commuting Projectors
 - [`fbc25_inverse_compatible_comparison_matrix`](fbc25_inverse_compatible_comparison_matrix.tex) (scope restriction, resolved): The Comparison Matrix Between the Two First-Cut Factorizations
 - [`fbc25_inverse_compatible_tilde_omission`](fbc25_inverse_compatible_tilde_omission.tex) (local correction, resolved): The Missing Tilde in the Inverse-Compatible Gate Argument
 - [`fbc25_mpu_action_stabilizer_source_audit`](fbc25_mpu_action_stabilizer_source_audit.tex) (open gap, resolved): Source Boundary for MPU Action Tensors and Stabilizer Data

@@ -8,8 +8,8 @@ module
 public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
 public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
-public import TNLean.MPS.MPDO.GaugeInvariantSubspace
-public import TNLean.MPS.MPDO.GaussProjectorPlacement
+public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
+public import TNLean.MPS.MPU.Gauging.GaussProjectorPlacement
 public import TNLean.Algebra.CyclicSuccessor
 
 /-!

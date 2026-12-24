@@ -21,17 +21,17 @@
       "id": "docs/paper-gaps/mpu_canonical_form_full_support.tex",
       "repo": "TNLean",
       "kind": "narrower",
-      "status": "open",
+      "status": "resolved",
       "paper": "cpsv17",
       "result": "Theorem IndexTh, the index theorem, and the other results that name the source cuts of an arbitrary MPU tensor",
       "issue": 5704,
-      "title": "Source cuts of an arbitrary tensor are not carried to its reduced form",
-      "summary": "Read literally, “every MPU tensor is normal” fails for tensors padded with unused bond directions. The reduced representative the paper intends is constructed and Theorem III.8 is proved for it, but the singular value data of an arbitrary tensor are not yet carried over to that representative, so several later results remain restricted.",
+      "title": "Source cuts of an arbitrary tensor agree with its reduced form after blocking",
+      "summary": "Read literally, “every MPU tensor is normal” fails for tensors padded with unused bond directions. The reduced representative the paper intends is constructed and Theorem III.8 is proved for it; for an arbitrary tensor the same conclusions hold after blocking 3<i>D</i><sup>2</sup> or <i>D</i><sup>4</sup> sites.",
       "context": "Proposition III.1 says that the transfer matrix of an MPU tensor, the map ρ ↦ (1/<i>d</i>) Σ<sub><i>ij</i></sub> <i>U</i><sup><i>ij</i></sup>ρ<i>U</i><sup><i>ij</i>†</sup> on bond matrices, has a single nonzero eigenvalue, equal to one, so that the tensor is normal. The paper then assumes canonical form II: one block filling the bond space, left fixed point the identity, right fixed point a positive diagonal ρ of trace one. The two source cuts, the matrices obtained by grouping the four legs of the tensor in two ways, have ranks <i>r</i> and ℓ; they enter the standard form, the index (1/2)(log<sub>2</sub> <i>r</i> − log<sub>2</sub> ℓ) and the symmetry classification.",
       "claims": "Lines 257–265 allow a tensor to be replaced by a canonical one generating the same operators; lines 344–356 state normality with no minimality hypothesis and then assume canonical form II without loss of generality; Lemma lemuisometry and Theorem ThmFund1 (lines 532–601) build the gates from the source cuts of that tensor.",
       "found": "Adjoining a zero block to any MPU tensor leaves every <i>U</i><sup>(<i>N</i>)</sup> unchanged but creates a nontrivial invariant projection, so the enlarged tensor is not normal; the statement holds for the reduced representative with that complement removed. The reduction produces a new tensor, possibly of smaller bond dimension, and nothing relates its source cuts to those of the original. Composition is a sharper case: the product of the right shift and its adjoint, kept on the full product bond space, has rank-one one-site matrices that do not commute, so it has no full-support canonical form at any blocking and must be reduced first.",
-      "impact": "No threat to the theorems. The reduced canonical representative is constructed for every MPU with the same operators; Lemma III.7 and Theorem III.8 are proved for tensors in canonical form II, the paper's standing hypothesis; and the index, defined through the representative, is independent of the choices, invariant under blocking, and additive under tensor products and composition. Statements naming the source cuts of a derived tensor (a block, a conjugate or transpose, a symmetry image, a point of a continuous path) still take those data as hypotheses.",
-      "plan": "Show that canonical form II with its source data survives conjugation, transposition and symmetry transforms (blocking, physical adjoint and tensor products are done), and construct continuously varying source data along strict-equivalence paths; then merge the restricted statements, including the index theorem, with their unrestricted forms."
+      "impact": "No threat to the theorems. The reduced canonical representative is constructed for every MPU with the same operators; Lemma III.7 and Theorem III.8 are proved for tensors in canonical form II, the paper's standing hypothesis; and the index, defined through the representative, is independent of the choices, invariant under blocking, and additive under tensor products and composition.",
+      "plan": "Done: the source factors of an arbitrary tensor are compared with those of its reduced representative after blocking, with the second source cut weighted by the left fixed matrix."
     },
     {
       "id": "docs/paper-gaps/mpu_canonical_form_nonzero_weights.tex",
@@ -144,16 +144,16 @@
       "id": "docs/paper-gaps/mpu_qca_index_normalization.tex",
       "repo": "TNLean",
       "kind": "local-correction",
-      "status": "open",
+      "status": "resolved",
       "paper": "cpsv17",
       "result": "Unnumbered Claim, agreement of the MPU index with the original QCA index",
       "title": "The QCA index enters through its logarithm, without a factor of two",
-      "summary": "The appendix relates the MPU index to the original index of quantum cellular automata with a spurious factor of two and reversed adjoints. With the corrected relation, ind = −log<sub>2</sub> of the QCA index, the comparison is proved at one blocking derived from the tensor; independence from an arbitrary regrouping of sites is not yet shown.",
+      "summary": "The appendix relates the MPU index to the original index of quantum cellular automata with a spurious factor of two and reversed adjoints. The corrected relation, ind = −log<sub>2</sub> of the QCA index, is proved, and the QCA index does not depend on how sites are regrouped.",
       "context": "Gross, Nesme, Vogts and Werner define the index of a quantum cellular automaton as <i>s</i>/<i>d</i>, where the image of a two-site algebra is supported, on the left pair of sites, in a matrix algebra <i>M<sub>s</sub></i>. The paper's index is (1/2)(log<sub>2</sub> <i>r</i> − log<sub>2</sub> ℓ) = −log<sub>2</sub>(ℓ/<i>d</i>), with <i>r</i>ℓ = <i>d</i><sup>2</sup>, computed from the source-cut ranks of a simple block.",
       "claims": "Lines 2329–2334 identify the support algebra as <i>v</i><sup>†</sup>(𝟙 ⊗ <i>M</i><sub>ℓ</sub>)<i>v</i>, so <i>s</i> = ℓ, and conclude ind = −2 log<sub>2</sub>(ℓ/<i>d</i>).",
       "found": "The factor two contradicts the definition and its consequence at line 688: for <i>r</i> = <i>d</i><sup>2</sup>, ℓ = 1 the definition gives log<sub>2</sub> <i>d</i> and the appendix 2 log<sub>2</sub> <i>d</i>. The correct relation is ind = −log<sub>2</sub>(<i>s</i>/<i>d</i>). Also, by line 543 <i>v</i> maps back to the physical pair, so the support algebra is <i>v</i>(𝟙 ⊗ <i>M</i><sub>ℓ</sub>)<i>v</i><sup>†</sup>; its size is still ℓ.",
       "impact": "None: <i>s</i> = ℓ and the rational index are unchanged; only the logarithmic relation loses its factor of two.",
-      "plan": "The corrected relation is proved for every MPU of positive dimension at a blocking length at most <i>D</i><sup>2</sup> derived from the tensor, with the support algebra computed from the actual automaton. Remaining: independence of the QCA index from an arbitrary regrouping, so that every simple grouping, as the appendix allows, gives the same value."
+      "plan": "Done: the corrected relation is proved for every MPU of positive dimension, and the index of a quantum cellular automaton is invariant under every regrouping of sites, so every nearest-neighbour blocking gives the same value."
     },
     {
       "id": "docs/paper-gaps/mpu_reduced_representative_supplied_fixed_pair.tex",

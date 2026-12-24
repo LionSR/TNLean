@@ -7,7 +7,7 @@ module
 
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-public import TNLean.MPS.MPDO.GaugeInvariantSubspace
+public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
 public import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
@@ -31,7 +31,8 @@ Starting from concrete finite-group gauging data:
   `λ^R_{g,h} v(g, h, x) = L^x_{g,h} v(e, gh, x)` (arXiv:2502.20257,
   Proposition `prop:unitarity_and_gauges`, lines 3268--3346);
 
-we derive all hypotheses of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean` rather than assuming them:
+we derive all hypotheses of `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean` rather than
+assuming them:
 
 1. **Sector orthogonality and modified fusion (`lemma:modif`, lines 4215--4326):** local
    orthogonality and unitarity of `λ^R_{a,b}` make the two-site defect sectors `K_{a,b,x}`
@@ -47,7 +48,8 @@ we derive all hypotheses of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean` rather
    environment matrix, proving both `HasDefectSupport` and `HasPrescribedDefectCovariance` without
    any extra assumptions.
 3. **Invariance under modified Gauss laws (lines 4327--4335):** specializing the universal-vector
-   theorems of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean`, every unitary completion `R ∈ ℭ(D)`
+   theorems of `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean`, every unitary
+   completion `R ∈ ℭ(D)`
    fixes the gauged MPS under every placed modified Gauss operator and projector, placing the
    gauged MPS in `gaugeInvariantSubspace`. Projecting all gauge legs onto `|1⟩` recovers the
    original block-sum MPS `∑_x mpv (A x)`, so nonvanishing of the original MPS at length `N`

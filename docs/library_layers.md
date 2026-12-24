@@ -209,7 +209,6 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 
 | Directory | Objects |
 |---|---|
-| `MPS/MPDO` | the placed local Gauss projectors of state-level gauging and the gauge-invariant subspace of a completion, for an arbitrary finite group; the CZX modules that sat beside them are the worked example `MPS/Examples/CZX/Gauging` |
 | `MPS/MPDO/BNTSectors` | BNT sectors of a simple tensor: sector probabilities, SAL and ZCL of sectors, separating projectors, coefficient positivity, blocked channels across sectors, boundary decomposition, commuting products and GSNNCH form on the sectors |
 | `MPS/MPDO/Coefficients` | BNT-label structure coefficients and trace scalars (Thm. 4.14(ii)), associativity, rescaling, length independence, diagonal matrices whose trace powers are the coefficients, multiplicities of the two-site vertical decomposition, the algebra clause attached to a tensor |
 | `MPS/MPDO/CommutingForm` | commuting forms of simple density operators: fixed matrix-product representations from neighbouring operators, retained positive sectors, the four-cycle Markov structure, fixed-length rescaling of commuting sectors |
@@ -236,6 +235,7 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `MPS/MPU/Circuit/Registers` | register layouts: bond registers, flags, interval supports, column encodings, child composition |
 | `MPS/MPU/DomainWall` | detectors of group domain walls: the length-dependent phase, the detector circuit and its words, and detection of the cyclic invariant |
 | `MPS/MPU/Equivalence` | strict equivalence and equivalence of MPUs (ancillas and blocking), symmetries that retain a physical matrix, symmetric paths under physical left actions, and clause (iv) of the index theorem in both directions |
+| `MPS/MPU/Gauging` | gauging a finite group of MPUs: the placed local Gauss projectors, their commutation and the anomaly, the gauge-invariant subspace of a completion, state-level gauging; the worked example is `MPS/Examples/CZX/Gauging` |
 | `MPS/MPU/Index` | the MPU index: cut ranks under blocking, composition and tensor products, the index of the identity and of representatives, continuity along paths |
 | `MPS/MPU/QuasiLocal` | the quasi-local automorphism of an MPU: finite-chain conjugation, buffered local actions, propagation, the inverse, surjectivity, translation covariance, the canonical pair image, comparison with the GNVW index, and the Margolus local rule |
 | `MPS/MPU/Representation` | group representations by MPUs: the physical adjoint as inverse, dagger gauges and fusion scalars, inverse-compatible cut decompositions and their properties, common blocking of action and pair reductions, the index of a representation |

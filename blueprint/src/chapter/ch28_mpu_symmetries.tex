@@ -318,7 +318,8 @@
         MPOTensor.SourceFactors.exists_symplectic_rankGauge_of_skew,
         MPOTensor.IsMPUCanonicalFormII.exists_conjugation_standard_form,
         MPOTensor.IsMPUCanonicalFormII.exists_orthogonal_gauge_of_mpo_eq,
-        MPOTensor.IsMPUCanonicalFormII.exists_symplectic_gauge_of_mpo_eq}
+        MPOTensor.IsMPUCanonicalFormII.exists_symplectic_gauge_of_mpo_eq,
+        MPOTensor.TwoSiteStandardFormData.isConjugationCase_iff}
     \leanok
     \discussion{5713}
     \uses{prop1conj,def:mpu_source_factor_rank_gauge}
@@ -345,7 +346,8 @@
     satisfy the same equations and generate the same MPU, then
     $u''=(S_\ell\otimes S_r)u'$ and $v''=v'(S_r^\dagger\otimes S_\ell^\dagger)$
     with $S_x$ unitary and $S_x^T\Sigma_xS_x=\Sigma_x$. Case II can occur only
-    when $r$ and $\ell$ are even. The standard forms are read as in
+    when $r$ and $\ell$ are even. Two standard forms of the same MPU are in the
+    same case. The standard forms are read as in
     \cite{gap:mpu_standard_form_canonical_convention}. The source prints
     $S_r^T\otimes S_\ell^T$ in the last relation, corrected in
     \cite{gap:mpu_conjugation_symplectic_uniqueness_transpose}.
@@ -370,7 +372,9 @@
     Lemma~\ref{lem:mpu_even_family_supplied_source_gauges} gives
     $u''=(a\otimes b)u'$ and $v''=v'(b^\dagger\otimes a^\dagger)$ with $a,b$
     unitary. The converse part of Lemma~\cite[``Orthogonal and symplectic gauges of conjugation-covariant unitaries'']{QICLean2026Blueprint}
-    rephases $a,b$.
+    rephases $a,b$. The same relation between two standard forms replaces
+    $x,y$ by unitary congruences $\overline a\,x\,a^\dagger$ and
+    $\overline b\,y\,b^\dagger$, which preserve symmetry and antisymmetry.
 \end{proof}
 
 \begin{lemma}[Local characterization of time reversal]

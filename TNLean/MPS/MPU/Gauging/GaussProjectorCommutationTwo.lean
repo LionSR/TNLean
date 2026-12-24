@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.GaussProjectorCommutation
+public import TNLean.MPS.MPU.Gauging.GaussProjectorCommutation
 
 /-!
 # Wrapped `N = 2` periodic-chain Gauss-projector commutation
@@ -30,7 +30,7 @@ This module establishes:
 Counterexamples refuting all `N ≥ 3` commuting-projector converses, the wrapped eight-associator
 converse, and both the unrestricted and normalized phase-regauging converses in `H³` at `N = 2`
 (attaining the strictly minimal parameters `|G| = 4, d = 2`) live in
-`TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean`.
+`TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean`.
 
 **Scope restriction (abstract associator):** Results invoking `HasThreeDefectAssociator R F`
 assume the three-defect associator relation rather than deriving `F = ω` from raw MPU fusion

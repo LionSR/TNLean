@@ -7,7 +7,7 @@ module
 
 public import QICLean.Algebra.Cohomology.KleinCocycleCircle
 public import QICLean.Analysis.Cohomology.CircleCohomology
-public import TNLean.MPS.MPDO.GaussProjectorPlacement
+public import TNLean.MPS.MPU.Gauging.GaussProjectorPlacement
 
 /-!
 # Commutation of placed Gauss projectors and anomaly trivialization
@@ -24,16 +24,14 @@ yields the three-cocycle law when `∀ a b, F a b 1 = 1`. On periodic chains `N 
 projectors commute by disjoint support, adjacent overlap yields Seifnashri's ratio
 (`arXiv:2502.20257`, line 3649) and equivalence with `F = 1`, and unitary phase regauging commutes
 iff the anomaly class vanishes in `H³(G, ℂˣ)` (equivalently `H³(G, U(1))`). The wrapped `N = 2`
-periodic chain is analyzed in `TNLean/MPS/MPDO/GaussProjectorCommutationTwo.lean` (extending all
-forward sufficiency implications to `N ≥ 2` and proving positive sharpness converses at `d = 1`,
-`G = Z/2Z`, and `G = Z/3Z`) and
-`TNLean/MPS/MPDO/GaussProjectorCommutationTwoCounterexamples.lean` (refuting every `N ≥ 3` converse
-at `N = 2`, including both unrestricted (`Z/2Z`, `d = 2`) and normalized (`Z/2Z × Z/2Z`, `d = 2`,
-strictly minimal) unitary phase regauging in `H³`, so `N ≥ 3` is unconditionally sharp).
+periodic chain is analyzed in `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwo.lean`
+(all forward implications extend to `N ≥ 2`, and the converses hold at `d = 1` and for `ℤ₂`, `ℤ₃`)
+and `TNLean/MPS/MPU/Gauging/GaussProjectorCommutationTwoCounterexamples.lean` (every `N ≥ 3` converse
+fails at `N = 2`, so `N ≥ 3` is sharp).
 
-**Scope restriction (abstract associator):** Assumes `HasThreeDefectAssociator R F` rather than
-deriving `F = ω` from raw MPU fusion tensors (`arXiv:2502.20257`, Appendix `app:associativity`,
-lines 6040--6962), which is left to QCALean per `docs/related_libraries.md`; see
+The statements concern an abstract family `R` with an associator `F`. For the fusion operators of a
+matrix product unitary representation, `F` is the anomaly cocycle; see
+`TNLean/MPS/MPU/Gauging/AnomalyCommutation.lean` and
 `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
 
