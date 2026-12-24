@@ -649,6 +649,13 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 \begin{proof}
     \leanok
     \uses{thm:polynomial_peps_explicit_constants}
+    The ground vector is distributed over the lattice by a tree of local
+    operations, each of which can be carried out because distant regions are
+    nearly uncorrelated. Compressing every operation to polynomial rank gives an
+    operator network close to the projection onto $\Omega$. One column of this
+    network is a vector close to $\Omega$, and routing its links along lattice
+    edges makes it a PEPS.
+
     Corollary~\ref{thm:polynomial_peps_explicit_constants} gives the result with
     $C=C_{\rm PEPS}$ and $c=c_{\rm PEPS}$, assembled as follows. Write
     $\Lambda_L$ for the grid sites and $\mathcal H_X$ for the tensor product
