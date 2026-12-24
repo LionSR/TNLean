@@ -423,6 +423,41 @@ theorem hasMultiBlockHaarCointegral_permute (σ : Equiv.Perm (Fin s))
         simp only [hpq, hne, ↓reduceDIte]
     rw [hLHS, h, ← hRHS]
 
+/-- A solution on a module is equivalent to a solution on any relabelling of the module. -/
+theorem exists_mem_locus_permGaugeEquiv {M₀ M₁ : Fin r → Fin s → Fin s → ℕ}
+    {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M₀}
+    (σ : Equiv.Perm (Fin s)) (hM : M₀ = permuteMultiplicity σ M₁)
+    (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F) :
+    ∃ L : MultiBlockLSymbols Nf M₁, L ∈ MultiBlockCoupledPentagonLocus F ∧
+      MultiBlockLSymbolPermGaugeEquiv L₀ L := by
+  subst hM
+  have hM' : permuteMultiplicity σ.symm (permuteMultiplicity σ M₁) = M₁ := by
+    funext a x y; simp [permuteMultiplicity]
+  have hCast : ∀ {M' : Fin r → Fin s → Fin s → ℕ} (h : M' = M₁) (L : MultiBlockLSymbols Nf M'),
+      L ∈ MultiBlockCoupledPentagonLocus F →
+        (h ▸ L : MultiBlockLSymbols Nf M₁) ∈ MultiBlockCoupledPentagonLocus F ∧
+          h.symm ▸ (h ▸ L : MultiBlockLSymbols Nf M₁) = L := by
+    rintro _ rfl L hL; exact ⟨hL, rfl⟩
+  obtain ⟨hmem, hrec⟩ := hCast hM' (permuteMultiBlockLSymbols σ.symm L₀)
+    ⟨isInvertibleMultiBlockLSymbol_permute σ.symm hL₀.1,
+      multiBlockCoupledPentagon_permute σ.symm hL₀.2⟩
+  refine ⟨_, hmem, MultiBlockLSymbolPermGaugeEquiv.symm ⟨σ.symm, hM'.symm, ?_⟩⟩
+  rw [hrec]
+  exact MultiBlockLSymbolGaugeEquiv.refl _
+
+/-- If any two solutions on a module `M` are gauge equivalent, then any two solutions on
+relabellings of `M` are gauge equivalent up to a permutation of the blocks. -/
+theorem multiBlockLSymbolPermGaugeEquiv_of_unique {M M₀ M₁ : Fin r → Fin s → Fin s → ℕ}
+    {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M₀} {L₁ : MultiBlockLSymbols Nf M₁}
+    (huniq : ∀ L L' : MultiBlockLSymbols Nf M, L ∈ MultiBlockCoupledPentagonLocus F →
+      L' ∈ MultiBlockCoupledPentagonLocus F → MultiBlockLSymbolGaugeEquiv L L')
+    (σ₀ σ₁ : Equiv.Perm (Fin s)) (hM₀ : M₀ = permuteMultiplicity σ₀ M)
+    (hM₁ : M₁ = permuteMultiplicity σ₁ M) (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F)
+    (hL₁ : L₁ ∈ MultiBlockCoupledPentagonLocus F) : MultiBlockLSymbolPermGaugeEquiv L₀ L₁ := by
+  obtain ⟨L, hL, h₀⟩ := exists_mem_locus_permGaugeEquiv σ₀ hM₀ hL₀
+  obtain ⟨L', hL', h₁⟩ := exists_mem_locus_permGaugeEquiv σ₁ hM₁ hL₁
+  exact h₀.trans (.trans ⟨Equiv.refl _, rfl, huniq L L' hL hL'⟩ h₁.symm)
+
 end PermutePreservation
 
 end MPSTensor.MPOSymmetry
