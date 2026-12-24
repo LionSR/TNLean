@@ -93,6 +93,14 @@ theorem inner_pvbsMultiAppendVec {K L : ℕ} (f₁ f₂ : MSpace n K) (g₁ g₂
       (starRingEnd ℂ) (pvbsMultiAppendVec f₁ g₁ (Fin.append u τ)) = _
   rw [pvbsMultiAppendVec_append, pvbsMultiAppendVec_append, map_mul]; ring
 
+/-- The norm is multiplicative under juxtaposition of two blocks. -/
+theorem norm_pvbsMultiAppendVec {K L : ℕ} (f : MSpace n K) (g : MSpace n L) :
+    ‖pvbsMultiAppendVec f g‖ = ‖f‖ * ‖g‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (by positivity), mul_pow]
+  apply RCLike.ofReal_injective (K := ℂ)
+  push_cast
+  simpa only [inner_self_eq_norm_sq_to_K] using inner_pvbsMultiAppendVec f f g g
+
 theorem inner_pvbsMultiSnocVec {M : ℕ} (u₁ u₂ : MSpace n M) (c₁ c₂ : Fin (n + 1)) :
     ⟪pvbsMultiSnocVec u₁ c₁, pvbsMultiSnocVec u₂ c₂⟫_ℂ = if c₁ = c₂ then ⟪u₁, u₂⟫_ℂ else 0 := by
   simp only [PiLp.inner_apply, RCLike.inner_apply]
@@ -105,6 +113,14 @@ theorem inner_pvbsMultiSnocVec {M : ℕ} (u₁ u₂ : MSpace n M) (c₁ c₂ : F
     intro d _; by_cases hd : d = c₁
     · subst hd; simp [h]
     · simp [hd]
+
+/-- Appending a site in a basis state preserves the norm. -/
+theorem norm_pvbsMultiSnocVec {M : ℕ} (u : MSpace n M) (c : Fin (n + 1)) :
+    ‖pvbsMultiSnocVec u c‖ = ‖u‖ := by
+  rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)]
+  apply RCLike.ofReal_injective (K := ℂ)
+  push_cast
+  simpa only [inner_self_eq_norm_sq_to_K, ite_eq_left] using inner_pvbsMultiSnocVec u u c c
 
 theorem pvbsMultiSnocVec_append_eq {K L : ℕ} (f : MSpace n K) (g : MSpace n L) (c : Fin (n + 1)) :
     pvbsMultiSnocVec (pvbsMultiAppendVec f g) c =
@@ -500,16 +516,8 @@ theorem pvbsPartitionFn_add (q : Fin n → ℂ) (K L : ℕ) (S : Finset (Fin n))
       rw [inner_smul_left, inner_smul_right, inner_pvbsMultiAppendVec,
         inner_pvbsMultiOpenGroundState_eq_zero q _ L hne, mul_zero, mul_zero, mul_zero]]
   refine Finset.sum_congr rfl fun B _ => ?_
-  have hsq : ‖pvbsMultiAppendVec (ψOpen q (fun _ _ => 1) K (S \ B))
-        (ψOpen q (fun _ _ => 1) L B)‖ ^ 2 =
-      pvbsPartitionFn q K (S \ B) * pvbsPartitionFn q L B := Complex.ofReal_injective <| by
-    rw [Complex.ofReal_pow]
-    refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-      (pvbsMultiAppendVec (ψOpen q (fun _ _ => 1) K (S \ B))
-        (ψOpen q (fun _ _ => 1) L B))).symm.trans ?_
-    rw [inner_pvbsMultiAppendVec, inner_pvbsMultiOpenGroundState_self q hη,
-      inner_pvbsMultiOpenGroundState_self q hη]; push_cast; rfl
-  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, hsq, mul_assoc]
+  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, norm_pvbsMultiAppendVec, mul_pow,
+    norm_sq_pvbsMultiOpenGroundState q hη, norm_sq_pvbsMultiOpenGroundState q hη, mul_assoc]
 
 /-- Exact one-site recursion `Z_{M+1}(S) = Z_M(S) + ∑_{a ∈ S} ‖q a‖^{2M} Z_M(S \ {a})`. -/
 theorem pvbsPartitionFn_succ (q : Fin n → ℂ) (M : ℕ) (S : Finset (Fin n)) :
@@ -526,24 +534,13 @@ theorem pvbsPartitionFn_succ (q : Fin n → ℂ) (M : ℕ) (S : Finset (Fin n)) 
         mul_zero]
   have hpy := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ h0
   rw [← sq, ← sq, ← sq] at hpy; rw [← h, hpy]
-  have hn0 : ‖pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M S) 0‖ ^ 2 = pvbsPartitionFn q M S :=
-    Complex.ofReal_injective <| by
-      rw [Complex.ofReal_pow]
-      refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-        (pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M S) 0)).symm.trans ?_
-      rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη]
-  rw [hn0]; congr 1
+  rw [norm_pvbsMultiSnocVec, norm_sq_pvbsMultiOpenGroundState q hη]; congr 1
   rw [norm_sq_sum_of_inner_eq_zero fun a _ b _ hab => by
       rw [inner_smul_left, inner_smul_right, inner_pvbsMultiSnocVec,
         ite_eq_right (fun h => hab (Fin.succ_injective n h)), mul_zero, mul_zero]]
   refine Finset.sum_congr rfl fun a _ => ?_
-  have hna : ‖pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M (S.erase a)) a.succ‖ ^ 2 =
-      pvbsPartitionFn q M (S.erase a) := Complex.ofReal_injective <| by
-    rw [Complex.ofReal_pow]
-    refine (inner_self_eq_norm_sq_to_K (𝕜 := ℂ)
-      (pvbsMultiSnocVec (ψOpen q (fun _ _ => 1) M (S.erase a)) a.succ)).symm.trans ?_
-    rw [inner_pvbsMultiSnocVec, ite_eq_left rfl, inner_pvbsMultiOpenGroundState_self q hη]
-  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, Finset.prod_singleton, hna]
+  rw [norm_smul, mul_pow, norm_pvbsSplitCoeff hη, Finset.prod_singleton, norm_pvbsMultiSnocVec,
+    norm_sq_pvbsMultiOpenGroundState q hη]
 
 theorem pvbsPartitionFn_le_succ (q : Fin n → ℂ) (M : ℕ) (S : Finset (Fin n)) :
     pvbsPartitionFn q M S ≤ pvbsPartitionFn q (M + 1) S := by
