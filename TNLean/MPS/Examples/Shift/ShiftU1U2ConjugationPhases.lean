@@ -7,13 +7,12 @@ module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 public import TNLean.MPS.Examples.Shift.ShiftTilde
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
 import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
 import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 import TNLean.MPS.Examples.Shift.ShiftStandardForms
 import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!

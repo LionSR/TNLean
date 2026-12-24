@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-public import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
 public import TNLean.MPS.MPU.Representation.GroupIndex
 public import TNLean.MPS.MPU.Representation.StringEnd
 public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Fusion operators of a matrix product unitary representation

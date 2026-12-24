@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
 import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
 import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
@@ -16,6 +16,7 @@ import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
 import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 import TNLean.MPS.MPU.Index.GeneralIndexContinuity
 import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.Equivalence.EquivalenceIndex
 
 /-!
 # The symmetry-preserving standard-form path criterion

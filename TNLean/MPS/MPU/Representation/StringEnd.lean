@@ -8,7 +8,8 @@ module
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Operator.ReductionComposition
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
-public import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
 # Ends of matrix product unitary strings and their fusion

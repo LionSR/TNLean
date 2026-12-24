@@ -7,10 +7,13 @@ module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
 
 /-!
 # Invariants of the example gates for the phases under conjugation
