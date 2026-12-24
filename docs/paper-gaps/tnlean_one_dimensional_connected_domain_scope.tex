@@ -32,7 +32,7 @@ connected $\Lambda$, that is, for a chain of $L$ consecutive sites.
 
 \section{The chain case}
 
-The formalization first states the model on the chain of $L$ sites, with sites
+The formalization states the model first on the chain of $L$ sites, with sites
 $\{0,\ldots,L-1\}$, supports of range $R$ the nonempty sets of sites of
 diameter at most $R$, and the Hamiltonian, gapped ground vector, regional
 entropies and boundary edges as in the note.\footnote{Declarations:
@@ -46,9 +46,9 @@ $C_0(q,R)(1+J/\Delta)$.\footnote{Declarations:
     \leanid{TNLean.MPS.AreaLaw.chainAreaLaw}.} Theorem~B of the note is stated on
 the chain of $L$ sites in the note itself, so it carries no restriction.
 
-\section{Resolution: arbitrary finite domains}
+\section{Arbitrary finite domains}
 
-Theorem~A is now formalized for every finite $\Lambda\subset\mathbb Z$, with
+Theorem~A holds for every finite $\Lambda\subset\mathbb Z$, with
 no hypothesis beyond the source's and with the constant
 $C_0(q,R)(1+J/\Delta)$ of the chain case.\footnote{Declarations:
     \leanid{ManyBody.DomainInteraction},
@@ -88,12 +88,8 @@ bound on a chain'' (\path{part2a_mps_information.tex}, lines~260--309).
 Neither that lemma nor the subsequent reset and separation lemmas explicitly
 returns to quantification over arbitrary finite domains.
 
-The proved contiguous-chain estimates have the domain required by the source
-argument. The following commutator and localization estimates extend them to
-arbitrary finite induced integer domains. The information-reset and
-logarithmic-separation extensions are established below. Neither headline
-theorem gains a hypothesis: Theorem~A holds on every finite domain, and
-Theorem~B is stated on a chain in the source.
+The chain versions of these lemmas are therefore what the source needs. They
+also hold on arbitrary finite domains, as follows.
 
 \subsection{Finite-domain locality estimates}
 
@@ -129,8 +125,7 @@ zero. Passing from the natural radius $\lfloor\ell\rfloor$ to $\ell$
 contributes the factor $e^{1/2}$ in the coefficient $C'$ of
 (\ref{eq:tnlean_one_dimensional_connected_domain_scope_domain_constants}). Operators at
 infinite separation commute exactly; infinite distances are not replaced
-by coordinate distances across a missing integer. This proves the finite-domain extensions of the propagation and localization
-estimates without using a ground-state decomposition.
+by coordinate distances across a missing integer.
 
 \section{Information reset on the contiguous chain}
 
@@ -143,20 +138,14 @@ $R_0\subseteq D$, $C_0\subseteq C$, $I_\Omega(D:C)\le b$, and both
 cores have distance greater than $w=C_p(1+b+\log L)$ from their respective
 outer-region complements, then $I_\Omega(R_0:C_0)\le L^{-p}$.
 Nonnegativity of $b$ is derived, and only the original full-system gap is
-assumed. The Gaussian filter, supported approximation, polar unitary and
-independence after the regional replica swap are constructed within the
-proof.\footnote{Declaration:
+assumed.\footnote{Declaration:
     \leanid{ManyBody.ChainInteraction.information_reset}.}
 
-\section{Resolution: information reset on finite domains}
+\section{Information reset on finite domains}
 
-The information-reset lemma is now proved on every finite induced integer
- domain, with the same hypothesis set. The gap remains the original global
- gap, and the proof constructs the physical buffer, Gaussian approximation
- and supported polar unitary for the actual doubled and regionally swapped
- domain operators. No factorization or product-marginal hypothesis is added.
- The constants $C_p,L_0$ precede the domain and all instance data.\footnote{
- Declaration: \leanid{ManyBody.DomainInteraction.information_reset}.}
+The lemma holds on every finite induced integer domain with the same
+hypotheses; the constants $C_p,L_0$ precede the domain and all instance
+data.\footnote{Declaration: \leanid{ManyBody.DomainInteraction.information_reset}.}
 
 Let $C_{\mathrm{int}},v>0$ be the constants in supported Gaussian averaging,
 and let $T_0>0$ be the time constant in the physical-buffer filter for exponent
@@ -225,19 +214,15 @@ added. The sign needed for the interval area law follows from the norm
 bound of an actual singleton interaction.\footnote{Declaration:
     \leanid{ManyBody.ChainInteraction.mutualInformation_le_of_logarithmic_separation}.}
 
-\section{Resolution: logarithmic separation on finite domains}
+\section{Logarithmic separation on finite domains}
 
-The logarithmic-separation lemma is also proved on arbitrary finite induced
- integer domains. Relative intervals are intervals in their increasing
- order, while separation is measured in the original integer positions,
- not in compressed labels. All constants precede the domain and instance
- data; no sign condition on $J$ is added.\footnote{Declaration:
- \leanid{ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_separation}.}
+The lemma also holds on arbitrary finite induced integer domains. Relative
+intervals are intervals in the increasing order of the domain, while separation
+is measured in the original integer positions.\footnote{Declaration:
+    \leanid{ManyBody.DomainInteraction.mutualInformation_le_of_logarithmic_separation}.}
 
 Let $C_{\mathrm{AL}}=C_{\mathrm{int}}(q,R,J,\Delta)$ be the interval
-entropy constant.
-
-Set $c=\max(0,C_{\mathrm{AL}})$ and choose the reset constants
+entropy constant. Set $c=\max(0,C_{\mathrm{AL}})$ and choose the reset constants
 $C_p,L_{\mathrm{reset}}$ for the exponent $p$. Before choosing the domain, set
 \begin{align}
     b &=4k_0c, & D_p&=3C_p(2+b)+4, \notag\\
@@ -289,10 +274,6 @@ interval. Finite subadditivity and the interval area law therefore give
 Using~\eqref{eq:domain_logsep_entropy}, the finite-domain reset theorem now
 applies to the two cores $T,E$ and gives
 $I_\Omega(T:E)\le L^{-p}$.
-
-These results extend the two chain information lemmas to arbitrary finite
- integer domains. The chain preparation protocol is established separately
- and uses only the chain versions.
 
 \bibliographystyle{alpha}
 \bibliography{references}
