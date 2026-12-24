@@ -2209,6 +2209,7 @@ public import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
 public import TNLean.MPS.Symmetry.SPTClassification.WeightedMatrixUnitParentPath
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousStringEndpoints
+public import TNLean.MPS.Symmetry.StringOrder.ContinuousSymmetryCriterion
 public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 public import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString

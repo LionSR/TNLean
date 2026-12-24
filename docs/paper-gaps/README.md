@@ -162,7 +162,7 @@ notes, are in the QICLean repository and are published at
 ## Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String order and symmetries in quantum spin lattices*, arXiv:0802.0447
 
 - [`pgwsvc08_string_order_scalar_phase`](pgwsvc08_string_order_scalar_phase.tex) (false source, resolved): Scalar Phases in the Physical String-Order Criterion
-- [`pgwsvc08_string_order_virtual_boundary`](pgwsvc08_string_order_virtual_boundary.tex) (scope restriction, open): PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay
+- [`pgwsvc08_string_order_virtual_boundary`](pgwsvc08_string_order_virtual_boundary.tex) (scope restriction, resolved): PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay
 
 ## Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt’s inequality*, arXiv:0909.5347
 

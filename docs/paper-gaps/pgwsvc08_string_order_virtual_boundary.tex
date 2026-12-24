@@ -9,17 +9,16 @@
 
 \title{PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay}
 \author{}
-\date{2026-12-02}
+\date{2026-12-02, updated 2026-12-24}
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{open}
+\gapnote{scope-restriction}{resolved}
 
-Theorems~1 and~2 of Ref.~\cite{PerezGarcia2008StringOrder} are proved. What is
-missing is the converse half of the criterion for continuous symmetries
-\cite[lines~352--359]{PerezGarcia2008StringOrder}: that a continuous local
-symmetry with nonscalar virtual action yields a nonscalar Hermitian $H$ with
-$M(H)=0$ (Section~\ref{sec:pgwsvc08_continuous}).
+Theorems~1 and~2 of Ref.~\cite{PerezGarcia2008StringOrder} are proved, and so is
+the criterion for continuous symmetries
+\cite[lines~352--359]{PerezGarcia2008StringOrder}, with ``nontrivial'' read as in
+Section~\ref{sec:pgwsvc08_continuous}.
 
 \section{The source statements}
 
@@ -243,8 +242,11 @@ according to whether the spectral radius of $\mathcal E_u$ is one or
 smaller.\footnote{\leanid{MPSTensor.mpvExpectation_piKronecker_const_eq_trace_div},
     \leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_not_tendsto},
     \leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_dichotomy}.}
-The source's remark that $R_\infty(u)$ can vanish only if the gap of a family of
-Hamiltonians closes is not formalized.
+The source remarks that $R_\infty(u)$ can vanish only if the gap is closed. For
+Hamiltonians $H_L$ with the symmetry $u$ the reason is elementary: if $\Phi_L$ is the
+unique ground state of $H_L$, then $u^{\otimes L}\Phi_L=c_L\Phi_L$ with $|c_L|=1$, so
+$|R_L(u)|=1$. Hence $R_L(u)\to0$ forces a degenerate ground state for all large
+$L$.\footnote{\leanid{MPSTensor.eventually_degenerate_of_mpvExpectation_fullRing_tendsto_zero}.}
 
 \section{The two examples}
 
@@ -280,9 +282,22 @@ continuous local symmetry if and only if
     \label{eq:pgwsvc08_boundary_generator}
 \end{align}
 has a nontrivial Hermitian solution. Scalar $H$ always solve it, so nontrivial
-must mean $H\notin\C\Id$.
+must mean $H\notin\C\Id$. Some symmetries are trivial in the same sense: a unitary
+$u$ that multiplies every physical vector $\sum_i(A_i)_{ab}\ket{i}$ by one common
+phase fixes the state for any $A$. Examples are $u(t)=e^{it}\Id$ and, for the product
+state $D=1$, $A=(1,0)$, the family $u(t)=\operatorname{diag}(1,e^{it})$; for $D=1$
+every $H$ is scalar. These are the symmetries whose virtual unitary $V$ is scalar.
+The source has symmetry groups represented by matrices ``different from the identity''
+in view (lines~331--336), and its criterion is for $V=e^{i\phi H}$. A continuous
+symmetry is therefore a continuous family of unitaries $u(t)$, $u(0)=\Id$, that
+leaves all $\varrho_N$ invariant and whose virtual unitary is not scalar for some
+$t$. With this reading the criterion is
+true.\footnote{\leanid{MPSTensor.IsPureCanonical.exists_generator_iff_continuous_symmetry}
+in \doclink{TNLean/MPS/Symmetry/StringOrder/ContinuousSymmetryCriterion}.} The family
+need not be differentiable or a one-parameter group.
 
-The implication from $H$ to a symmetry is proved. Put $F_{(a,b),i}=(A_i)_{ab}$
+\paragraph{From $H$ to a symmetry.}
+Put $F_{(a,b),i}=(A_i)_{ab}$
 and $L=H\otimes\Id-\Id\otimes\overline H$. There is a Hermitian $K_0$ with
 $FK_0=LF$ and $K_0=0$ on $\ker F$, and $K=K_0^{\mathsf T}$ satisfies
 $\sum_jK_{ij}A_j=[H,A_i]$. If $K=c\Id$, then $H-\mathcal E_A(H)$ is a multiple
@@ -296,12 +311,28 @@ So $K$ is nonscalar, and so is $e^{itK}$ for small $t\neq0$. Moreover
 which is positive for small
 $t$.\footnote{\leanid{MPSTensor.pureCanonical_continuous_generator_identity_endpoints}.}
 
-The converse is not proved. It must exclude continuous families $u(t)$ that act
-on the state only by a phase, such as $e^{it}\Id$ or a unitary that is trivial
-on the span of the physical vectors occurring in $F$: these are symmetries for
-which $M$ may have only scalar solutions. For the remaining families one has to
-choose the virtual unitaries $V(t)$ of the spectral lemma as a differentiable
-one-parameter group and take $H$ to be its generator.
+\paragraph{From a symmetry to $H$.}
+The source expands $V=e^{i\phi H}$ to first order, which presupposes a differentiable
+choice of $V$. This is avoided as follows. For each $t$ the equivalences above give
+$V(t)$ and $\mu(t)$ with $\sum_ju(t)_{ij}A_j=\mu(t)V(t)A_iV(t)^\dagger$, where $V(t)$
+is unique up to a phase and $[E,V(t)\otimes\overline{V(t)}]=0$. The set of $t$ with
+scalar $V(t)$ is closed, contains $0$, and is not all of $\R$, so it is not open.
+Hence there are $t_n\to t_0$ with $V(t_0)$ scalar and $V(t_n)$ not scalar. By
+compactness and uniqueness, the phases can be chosen such that $V(t_n)\to\Id$ along a
+subsequence, and then such that $\tr V(t_n)>0$. Put $X_n=V(t_n)-\Id\neq0$. Then
+\begin{align}
+    X_n+X_n^\dagger+X_nX_n^\dagger
+     & =0,
+    \label{eq:pgwsvc08_boundary_tangent_unitary} \\
+    [E,X_n\otimes\Id+\Id\otimes\overline{X_n}+X_n\otimes\overline{X_n}]
+     & =0.
+    \label{eq:pgwsvc08_boundary_tangent_commutator}
+\end{align}
+Divide by $\|X_n\|$ and let $K'$ be a limit point of $X_n/\|X_n\|$. The quadratic terms
+vanish in the limit, so $K'$ is antihermitian of norm one, has real and hence zero
+trace, and satisfies $[E,K'\otimes\Id+\Id\otimes\overline{K'}]=0$. Therefore $H=-iK'$ is
+Hermitian and traceless, is not zero and so not scalar, and solves
+(\ref{eq:pgwsvc08_boundary_generator}).\footnote{\leanid{MPSTensor.exists_generator_of_tendsto_one}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}
