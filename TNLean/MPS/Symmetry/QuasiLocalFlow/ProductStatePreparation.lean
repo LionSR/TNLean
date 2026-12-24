@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Product.ProductVector
-public import TNLean.MPS.Symmetry.QuasiLocalFlow.SymmetricCircuit
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.UnitaryCircuitGates
 
 /-!
 # States of nontrivial class cannot be prepared by symmetric circuits from product states
@@ -31,6 +31,8 @@ periodic state of a symmetric tensor of bond dimension one, of class zero.
   the symmetry.
 * `MPSTensor.exists_lt_norm_sub_of_isSymmetricCircuit`: states of nontrivial class are not prepared
   from product states.
+* `MPSTensor.exists_lt_norm_sub_of_unitaryCircuit`: the same for unitary circuits of bounded depth
+  on a geometry of the ring.
 
 ## References
 
@@ -288,5 +290,33 @@ theorem exists_lt_norm_sub_of_isSymmetricCircuit {G : Type} [Group G] {B : MPSTe
       exact ⟨N, hN, M, θ, hM, hθ, by rwa [normalizedMPVState_productTensor hv]⟩
   rw [← h] at hω
   exact hω ((H2π_eq_zero_iff_isMulCoboundary₂ _).mpr ⟨1, by simp⟩)
+
+open groupCohomology ScalarCohomology in
+/-- **States of nontrivial class cannot be prepared by symmetric circuits of bounded depth.** The
+statement of `MPSTensor.exists_lt_norm_sub_of_isSymmetricCircuit` for unitary circuits of depth at
+most `T` on geometries of the ring whose cells have positive cost and diameter at most `r`, all of
+whose gates and one-site unitaries commute with the symmetry. The bounds `ε` and `N₀` do not depend
+on the circuit or on the geometry. -/
+theorem exists_lt_norm_sub_of_unitaryCircuit {G : Type} [Group G] {B : MPSTensor d D}
+    (hB : Kraus.IsInjective B) (hD : 0 < D) {u : G →* Matrix (Fin d) (Fin d) ℂ}
+    (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ) {χ : G →* ℂ} {ω : ScalarCocycle G}
+    {ρ : ProjectiveRepresentation (D := D) ω}
+    (hρ : ∀ g i, twistedTensor B u g i =
+      χ g • ((ρ.X g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * B i *
+        (((ρ.X g⁻¹)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
+    (hω : H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) ≠ 0)
+    {v : EuclideanSpace ℂ (Fin d)} (hv : ‖v‖ = 1) (T r : ℕ) :
+    ∃ ε > 0, ∃ N₀ : ℕ, ∀ N, N₀ ≤ N → ∀ (Γ : Geometry (Fin N))
+      (c : UnitaryCircuit Γ fun _ : Fin N ↦ Fin d) (θ : ℂ), (∀ b, 0 < Γ.cost b) →
+        (∀ b, ∀ x ∈ Γ.cell b, ∀ y ∈ Γ.cell b, (SimpleGraph.cycleGraph N).edist x y ≤ r) →
+        (∀ L ∈ c.layers, ∀ (β : L.Block) (j : L.BlockIndex β) (g : G),
+          Commute (place (L.region β) (L.blockKraus KrausGate.ev β j))
+            (piKronecker fun _ : Fin N ↦ u g)) →
+        c.depth ≤ T → ‖θ‖ = 1 →
+          ε < ‖toEuclideanLin c.op (productState v N) - θ • normalizedMPVState B N‖ := by
+  obtain ⟨ε, hε, N₀, h⟩ :=
+    exists_lt_norm_sub_of_isSymmetricCircuit hB hD huu hρ hω hv (T * r)
+  exact ⟨ε, hε, N₀, fun N hN Γ c θ hcost hdiam hsym hT hθ ↦ h N hN c.op θ
+    ((isSymmetricCircuit_op c hcost hdiam hsym).mono (Nat.mul_le_mul_right r hT)) hθ⟩
 
 end MPSTensor
