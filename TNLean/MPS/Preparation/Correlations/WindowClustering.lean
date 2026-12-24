@@ -9,8 +9,6 @@ public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 import TNLean.MPS.Preparation.Correlations.ObservableTransferBound
 import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-import QICLean.Analysis.Norm.MatrixToEuclidean
-import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Clustering of block observables in a normal matrix product state
@@ -33,6 +31,8 @@ source's proof of Theorem 1 uses instead the approximation of `φ_N` by a produc
 * `inner_mpvState_placeAlong_chainWindow_offset`,
   `inner_mpvState_placeAlong_chainWindow_mul_offset`: the trace formulas for windows at an
   arbitrary offset, which make `φ_N` translation invariant on windows.
+* `exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le`: the connected correlator on a finite
+  ring differs from the limit correlator by at most `C r^{h'}`.
 * `exists_norm_mpvExpectation_mul_sub_mul_le`: the clustering estimate.
 -/
 
@@ -245,38 +245,27 @@ private theorem norm_toContinuousLinearMap_mul_le
   rw [map_mul]
   exact (norm_mul_le _ _).trans (mul_le_mul h₁ h₂ (norm_nonneg _) ((norm_nonneg _).trans h₁))
 
-/-- **Clustering of block observables.** For a normal tensor in the gauge
-`eq:ldp_normal_gauge` and a rate `r` above `|λ₂|`, there is `C` such that for operators
-`X`, `Y` of norm at most `M` on windows of `w` sites, placed at the offsets `a` and
-`a + w + g` of a chain of `N = a + (w + g + w + h)` sites, the connected correlation in
-`φ_N` is at most `C (r^g + r^{h+a})`, whatever the window length `w`.
+/-- **Convergence of the correlator on a finite ring.** For operators `X`, `Y` of norm at most `M`
+on windows of `w` sites separated by `g ≥ 1` and `h ≥ 1` sites around the ring, the limit
+correlator is at most `C r^g`, and the connected correlator differs from it by at most `C r^h`.
+Here `r` is any rate above `|λ₂|`, and `C` does not depend on `w`, `g`, `h`, `X` or `Y`.
 
-This is the estimate "the connected correlation in `φ_N` of two operators of norm at most
-`4` on intervals separated by `g` and `g'` sites around the ring is at most
-`C(r^g + r^{g'})`" of the chapter's proof of `thm:ldp_depth_lower_bound` (the chapter's
-version of arXiv:2307.01696, Theorem 1). -/
-theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D} {L₀ : ℕ}
-    (hL1 : 1 ≤ L₀) (hL : Kraus.IsNBlkInjective A L₀) (hA : ∑ i, (A i)ᴴ * A i = 1)
+This is the substitution `E_A^k = P + (E_A - P)^k` of arXiv:2307.01696, Supplemental Material,
+proof of Lemma 2, with constants uniform in the length of the windows. -/
+theorem exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le [NeZero D] {A : MPSTensor d D}
+    {L₀ : ℕ} (hL1 : 1 ≤ L₀) (hL : Kraus.IsNBlkInjective A L₀) (hA : ∑ i, (A i)ᴴ * A i = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
-    (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
+    (hρtr : Matrix.trace ρ = 1) (htr : Matrix.trace ρ ≠ 0) {lam₂ : ℂ}
     (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
     {r : ℝ} (hr : ‖lam₂‖ < r) (hr1 : r ≤ 1) {M : ℝ} (hM : 0 ≤ M) :
-    ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, 0 < w →
-      ∀ X Y : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ,
-        ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) X‖ ≤ M →
-        ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) Y‖ ≤ M →
-        ∀ (a g h N : ℕ) (_ : a + (w + g + w + h) = N), 1 ≤ g → 1 ≤ h + a →
-          ‖mpvExpectation A N
-                (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow a (by omega)) X *
-                  ManyBody.placeAlong (X := fun _ ↦ Fin d)
-                    (ManyBody.chainWindow (a + (w + g)) (by omega)) Y) -
-              mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-                  (ManyBody.chainWindow a (by omega : a + w ≤ N)) X) *
-                mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-                  (ManyBody.chainWindow (a + (w + g)) (by omega : a + (w + g) + w ≤ N)) Y)‖ ≤
-            C * (r ^ g + r ^ (h + a)) := by
+    ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, ∀ X Y : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ,
+      ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) X‖ ≤ M →
+      ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) Y‖ ≤ M →
+      ∀ g h : ℕ, 1 ≤ g → 1 ≤ h →
+        ‖limitCorrelator A ρ htr w X Y g‖ ≤ C * r ^ g ∧
+        ‖mpvConnectedCorrelator A (w + g + w + h) 0 (w + g) X Y -
+            limitCorrelator A ρ htr w X Y g‖ ≤ C * r ^ h := by
   classical
-  have htr : Matrix.trace ρ ≠ 0 := by rw [hρtr]; exact one_ne_zero
   obtain ⟨CQ, hCQ, hQ⟩ := exists_compl_pow_bound hL1 hL hA hρ hρfix hρtr htr hmax hr
   have hr0 : 0 ≤ r := (norm_nonneg _).trans hr.le
   set E := Kraus.mapLM A with hE_def
@@ -326,42 +315,13 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     have h1 : ‖Φ (Q ^ k)‖ ≤ CQ := (hQ k).trans (mul_le_of_le_one_right hCQ.le (hrle k))
     linarith only [hB_def, h1, hDM]
   clear_value K B κ Q P E
-  obtain ⟨C, hC0, hC1, hC2⟩ : ∃ C : ℝ, 0 < C ∧ 4 * M ^ 2 * K ≤ C ∧
-      (4 * (K + 2) ^ 2 + 1) * K ≤ C := by
-    have h1 : 0 ≤ 4 * M ^ 2 * K := by positivity
-    have h2 : 0 ≤ (4 * (K + 2) ^ 2 + 1) * K := by positivity
-    exact ⟨(4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1, by linarith only [h1, h2],
-      by linarith only [h2], by linarith only [h1]⟩
-  refine ⟨C, hC0, ?_⟩
-  intro w _ X Y hX hY a g h N hN hg hh
-  set h' := h + a with hh'_def
-  rw [mpvExpectation_mul_sub_mul_eq_mpvConnectedCorrelator A (by omega)]
-  obtain rfl : N = w + g + w + h' := by omega
-  set ε : ℝ := K * (r ^ g + r ^ h') with hε_def
-  have hS : 0 ≤ r ^ g + r ^ h' := add_nonneg (hrk0 _) (hrk0 _)
-  have hε0 : 0 ≤ ε := mul_nonneg hK0 hS
-  clear_value ε
-  by_cases hsmall : ε ≤ 1 / 2
-  swap
-  · /- Large `ε`: the trivial bound `2M²`. -/
-    push Not at hsmall
-    have hwX : ‖Matrix.toEuclideanCLM (n := Cfg d (w + g + w + h')) (𝕜 := ℂ)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-          (ManyBody.chainWindow 0 (by omega : 0 + w ≤ w + g + w + h')) X)‖ ≤ M :=
-      (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ X).trans hX
-    have hwY : ‖Matrix.toEuclideanCLM (n := Cfg d (w + g + w + h')) (𝕜 := ℂ)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin d)
-          (ManyBody.chainWindow (w + g) (by omega : w + g + w ≤ w + g + w + h')) Y)‖ ≤ M :=
-      (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ Y).trans hY
-    refine (norm_mpvExpectation_mul_sub_mul_le A hwX hwY).trans ?_
-    have h4 : 2 * M ^ 2 ≤ 4 * M ^ 2 * ε := by
-      have := mul_le_mul_of_nonneg_left hsmall.le (by positivity : (0 : ℝ) ≤ 4 * M ^ 2)
-      linarith only [this]
-    have h5 : 4 * M ^ 2 * ε = (4 * M ^ 2 * K) * (r ^ g + r ^ h') := by rw [hε_def]; ring
-    have h6 : (4 * M ^ 2 * K) * (r ^ g + r ^ h') ≤ C * (r ^ g + r ^ h') :=
-      mul_le_mul_of_nonneg_right hC1 hS
-    linarith only [h4, h5, h6]
-  /- Small `ε`: compare with the limit correlator. -/
+  obtain ⟨C, hC0, hC1, hC2, hC3⟩ : ∃ C : ℝ, 0 < C ∧ K ≤ C ∧ (2 * M ^ 2 + K) * (2 * K) ≤ C ∧
+      4 * (K + 2) ^ 2 * K ≤ C := by
+    have h1 : 0 ≤ (2 * M ^ 2 + K) * (2 * K) := by positivity
+    have h2 : 0 ≤ 4 * (K + 2) ^ 2 * K := by positivity
+    exact ⟨K + (2 * M ^ 2 + K) * (2 * K) + 4 * (K + 2) ^ 2 * K + 1, by linarith only [h1, h2, hK0],
+      by linarith only [h1, h2], by linarith only [h2, hK0], by linarith only [h1, hK0]⟩
+  refine ⟨C, hC0, fun w X Y hX hY g h hg hh => ?_⟩
   obtain ⟨EX, hEX_def⟩ : ∃ F, F = physicalObservableTransfer A w X := ⟨_, rfl⟩
   obtain ⟨EY, hEY_def⟩ : ∃ F, F = physicalObservableTransfer A w Y := ⟨_, rfl⟩
   have hEX : ‖Φ EX‖ ≤ B := by
@@ -386,11 +346,6 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
           rw [hK_def, add_mul, one_mul, ← mul_assoc]; linarith only [hrk0 k]
   have hmul := @norm_toContinuousLinearMap_mul_le D
   have hpow : ∀ {i j : ℕ}, j ≤ i → r ^ i ≤ r ^ j := fun hij ↦ pow_le_pow_of_le_one hr0 hr1 hij
-  have hrg : r ^ g ≤ r ^ g + r ^ h' := le_add_of_nonneg_right (hrk0 _)
-  have hrh : r ^ h' ≤ r ^ g + r ^ h' := le_add_of_nonneg_left (hrk0 _)
-  have hεK : ∀ k, K * r ^ k ≤ K * r ^ h' → K * r ^ k ≤ ε := fun k hk ↦
-    hk.trans ((mul_le_mul_of_nonneg_left hrh hK0).trans_eq hε_def.symm)
-  /- The terms. -/
   have ha0 : ‖Matrix.trace (EX ρ)‖ ≤ K := by
     rw [← htrFP]
     have := htrK _ 0 ((hmul EX P hEX hPB).trans (by rw [pow_zero, mul_one]; exact hB24))
@@ -405,53 +360,101 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
         (by simpa only [hE_def] using hρfix) w X Y (by omega),
         htrFP, hEX_def, hEY_def, hQ_def, hE_def, hP_def]; rfl
     rw [e]
-    refine htrK _ g ((hmul _ _ (hmul _ _ (hmul _ _ hEX (hQk g)) hEY) hPB).trans ?_)
-    calc B * (B * r ^ g) * B * B = B ^ 4 * r ^ g := by ring
-      _ ≤ B ^ 4 * r ^ g := le_rfl
-  have hδ : ‖LinearMap.trace ℂ _ (Q ^ (w + g + w + h'))‖ ≤ ε := by
-    refine hεK (w + g + w + h') (mul_le_mul_of_nonneg_left (hpow (by omega)) hK0) |>.trans' ?_
+    refine htrK _ g ((hmul _ _ (hmul _ _ (hmul _ _ hEX (hQk g)) hEY) hPB).trans_eq (by ring))
+  have hgK : ‖limitCorrelator A ρ htr w X Y g‖ ≤ K :=
+    hgl.trans (mul_le_of_le_one_right hK0 (hrle g))
+  refine ⟨hgl.trans (mul_le_mul_of_nonneg_right hC1 (hrk0 g)), ?_⟩
+  obtain ⟨ε, hε_def⟩ : ∃ ε, ε = K * r ^ h := ⟨_, rfl⟩
+  by_cases hsmall : ε ≤ 1 / 2
+  swap
+  · /- Large `ε`: the trivial bound `2M² + K`. -/
+    push Not at hsmall
+    have hwX : ‖Matrix.toEuclideanCLM (n := Cfg d (w + g + w + h)) (𝕜 := ℂ)
+        (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+          (ManyBody.chainWindow 0 (by omega : 0 + w ≤ w + g + w + h)) X)‖ ≤ M :=
+      (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ X).trans hX
+    have hwY : ‖Matrix.toEuclideanCLM (n := Cfg d (w + g + w + h)) (𝕜 := ℂ)
+        (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+          (ManyBody.chainWindow (w + g) (by omega : w + g + w ≤ w + g + w + h)) Y)‖ ≤ M :=
+      (ManyBody.norm_placeAlong_le (X := fun _ ↦ Fin d) _ Y).trans hY
+    have htriv := (norm_sub_le _ _).trans
+      (add_le_add (norm_mpvExpectation_mul_sub_mul_le A hwX hwY) hgK)
+    refine htriv.trans ?_
+    calc 2 * M ^ 2 + K ≤ (2 * M ^ 2 + K) * (2 * ε) :=
+          le_mul_of_one_le_right (by positivity) (by linarith only [hsmall])
+      _ = (2 * M ^ 2 + K) * (2 * K) * r ^ h := by rw [hε_def]; ring
+      _ ≤ C * r ^ h := mul_le_mul_of_nonneg_right hC2 (hrk0 h)
+  /- Small `ε`: every correction is at most `ε`. -/
+  have hεK : ∀ k, h ≤ k → K * r ^ k ≤ ε := fun k hk ↦
+    (mul_le_mul_of_nonneg_left (hpow hk) hK0).trans_eq hε_def.symm
+  have hδ : ‖LinearMap.trace ℂ _ (Q ^ (w + g + w + h))‖ ≤ ε := by
+    refine (?_ : _ ≤ K * r ^ (w + g + w + h)).trans (hεK _ (by omega))
     refine htrK _ _ ((hQk _).trans ?_)
     exact mul_le_mul_of_nonneg_right hB4 (hrk0 _)
-  have hδX : ‖LinearMap.trace ℂ _ (EX * Q ^ (g + (w + h')))‖ ≤ ε := by
-    refine hεK (g + (w + h')) (mul_le_mul_of_nonneg_left (hpow (by omega)) hK0) |>.trans' ?_
+  have hδX : ‖LinearMap.trace ℂ _ (EX * Q ^ (g + (w + h)))‖ ≤ ε := by
+    refine (?_ : _ ≤ K * r ^ (g + (w + h))).trans (hεK _ (by omega))
     refine htrK _ _ ((hmul _ _ hEX (hQk _)).trans ?_)
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right hB24 (hrk0 _)
-  have hδY : ‖LinearMap.trace ℂ _ (EY * Q ^ (h' + (w + g)))‖ ≤ ε := by
-    refine hεK (h' + (w + g)) (mul_le_mul_of_nonneg_left (hpow (by omega)) hK0) |>.trans' ?_
+  have hδY : ‖LinearMap.trace ℂ _ (EY * Q ^ (h + (w + g)))‖ ≤ ε := by
+    refine (?_ : _ ≤ K * r ^ (h + (w + g))).trans (hεK _ (by omega))
     refine htrK _ _ ((hmul _ _ hEY (hQk _)).trans ?_)
     rw [← mul_assoc]
     exact mul_le_mul_of_nonneg_right hB24 (hrk0 _)
-  have hδXY : ‖LinearMap.trace ℂ _ (EX * E ^ g * EY * Q ^ h')‖ ≤ ε := by
-    refine hεK _ le_rfl |>.trans' ?_
-    refine htrK _ _ ((hmul _ _ (hmul _ _ (hmul _ _ hEX (hEkB g hg)) hEY) (hQk h')).trans ?_)
-    calc B * B * B * (B * r ^ h') = B ^ 4 * r ^ h' := by ring
-      _ ≤ B ^ 4 * r ^ h' := le_rfl
+  have hδXY : ‖LinearMap.trace ℂ _ (EX * E ^ g * EY * Q ^ h)‖ ≤ ε := by
+    refine (htrK _ _ ?_).trans (hεK h le_rfl)
+    exact (hmul _ _ (hmul _ _ (hmul _ _ hEX (hEkB g hg)) hEY) (hQk h)).trans_eq (by ring)
   have hG := mpvConnectedCorrelator_eq_of_compl hA (by rw [← hE_def]; exact hρfix) hρtr htr
     X Y hg hh
   rw [← hE_def, ← hP_def, ← hQ_def, ← hEX_def, ← hEY_def] at hG
   rw [hG]
-  have hgK : ‖limitCorrelator A ρ htr w X Y g‖ ≤ K :=
-    hgl.trans (mul_le_of_le_one_right hK0 (hrle g))
-  have hmain := Complex.norm_div_sub_div_mul_div_sub_le (M := K) hε0 hsmall hK0
+  refine (Complex.norm_div_sub_div_mul_div_sub_le (M := K)
+    (by rw [hε_def]; exact mul_nonneg hK0 (hrk0 h)) hsmall hK0
     (by rw [add_sub_cancel_left]; exact hδ)
     (by rw [add_sub_cancel_left]; exact hδXY)
     (by rw [add_sub_cancel_left]; exact hδX)
-    (by rw [add_sub_cancel_left]; exact hδY) ha0 hb0 hgK
-  have htri := norm_le_norm_sub_add
-    ((Matrix.trace (EX ρ) * Matrix.trace (EY ρ) + limitCorrelator A ρ htr w X Y g +
-        LinearMap.trace ℂ _ (EX * E ^ g * EY * Q ^ h')) /
-        (1 + LinearMap.trace ℂ _ (Q ^ (w + g + w + h'))) -
-      (Matrix.trace (EX ρ) + LinearMap.trace ℂ _ (EX * Q ^ (g + (w + h')))) /
-        (1 + LinearMap.trace ℂ _ (Q ^ (w + g + w + h'))) *
-      ((Matrix.trace (EY ρ) + LinearMap.trace ℂ _ (EY * Q ^ (h' + (w + g)))) /
-        (1 + LinearMap.trace ℂ _ (Q ^ (w + g + w + h')))))
-    (limitCorrelator A ρ htr w X Y g)
-  refine htri.trans ?_
-  have hsum : ‖limitCorrelator A ρ htr w X Y g‖ ≤ K * (r ^ g + r ^ h') :=
-    hgl.trans (mul_le_mul_of_nonneg_left hrg hK0)
-  calc _ ≤ 4 * (K + 2) ^ 2 * ε + K * (r ^ g + r ^ h') := add_le_add hmain hsum
-    _ = ((4 * (K + 2) ^ 2 + 1) * K) * (r ^ g + r ^ h') := by rw [hε_def]; ring
-    _ ≤ C * (r ^ g + r ^ h') := mul_le_mul_of_nonneg_right hC2 hS
+    (by rw [add_sub_cancel_left]; exact hδY) ha0 hb0 hgK).trans ?_
+  rw [hε_def, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right hC3 (hrk0 h)
+
+/-- **Clustering of block observables.** For a normal tensor in the gauge
+`eq:ldp_normal_gauge` and a rate `r` above `|λ₂|`, there is `C` such that for operators
+`X`, `Y` of norm at most `M` on windows of `w` sites, placed at the offsets `a` and
+`a + w + g` of a chain of `N = a + (w + g + w + h)` sites, the connected correlation in
+`φ_N` is at most `C (r^g + r^{h+a})`, whatever the window length `w`.
+
+This is the estimate "the connected correlation in `φ_N` of two operators of norm at most
+`4` on intervals separated by `g` and `g'` sites around the ring is at most
+`C(r^g + r^{g'})`" of the chapter's proof of `thm:ldp_depth_lower_bound` (the chapter's
+version of arXiv:2307.01696, Theorem 1). -/
+theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D} {L₀ : ℕ}
+    (hL1 : 1 ≤ L₀) (hL : Kraus.IsNBlkInjective A L₀) (hA : ∑ i, (A i)ᴴ * A i = 1)
+    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef) (hρfix : Kraus.mapLM A ρ = ρ)
+    (hρtr : Matrix.trace ρ = 1) {lam₂ : ℂ}
+    (hmax : ∀ μ, Module.End.HasEigenvalue (Kraus.mapLM A) μ → μ ≠ 1 → ‖μ‖ ≤ ‖lam₂‖)
+    {r : ℝ} (hr : ‖lam₂‖ < r) (hr1 : r ≤ 1) {M : ℝ} (hM : 0 ≤ M) :
+    ∃ C : ℝ, 0 < C ∧ ∀ w : ℕ, 0 < w →
+      ∀ X Y : Matrix (Fin w → Fin d) (Fin w → Fin d) ℂ,
+        ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) X‖ ≤ M →
+        ‖Matrix.toEuclideanCLM (n := Fin w → Fin d) (𝕜 := ℂ) Y‖ ≤ M →
+        ∀ (a g h N : ℕ) (_ : a + (w + g + w + h) = N), 1 ≤ g → 1 ≤ h + a →
+          ‖mpvExpectation A N
+                (ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.chainWindow a (by omega)) X *
+                  ManyBody.placeAlong (X := fun _ ↦ Fin d)
+                    (ManyBody.chainWindow (a + (w + g)) (by omega)) Y) -
+              mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+                  (ManyBody.chainWindow a (by omega : a + w ≤ N)) X) *
+                mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
+                  (ManyBody.chainWindow (a + (w + g)) (by omega : a + (w + g) + w ≤ N)) Y)‖ ≤
+            C * (r ^ g + r ^ (h + a)) := by
+  have htr : Matrix.trace ρ ≠ 0 := by rw [hρtr]; exact one_ne_zero
+  obtain ⟨C, hC0, hC⟩ := exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le
+    hL1 hL hA hρ hρfix hρtr htr hmax hr hr1 hM
+  refine ⟨C, hC0, ?_⟩
+  intro w _ X Y hX hY a g h N hN hg hh
+  rw [mpvExpectation_mul_sub_mul_eq_mpvConnectedCorrelator A (by omega)]
+  obtain rfl : N = w + g + w + (h + a) := by omega
+  obtain ⟨h1, h2⟩ := hC w X Y hX hY g (h + a) hg hh
+  refine (norm_le_norm_sub_add _ _).trans ((add_le_add h2 h1).trans_eq (by ring))
 
 end MPSTensor

@@ -1653,7 +1653,8 @@ $A$ along $w$.
         MPSTensor.mpvConnectedCorrelator_eq_of_compl,
         Complex.norm_div_sub_div_mul_div_sub_le,
         Matrix.norm_linearMap_trace_le_mul_norm,
-        MPSTensor.exp_neg_div_correlationLength_le_norm_pow}
+        MPSTensor.exp_neg_div_correlationLength_le_norm_pow,
+        MPSTensor.exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le}
     \leanok
     \uses{lem:ldp_two_window_trace,thm:wielandt_proposition_three,def:correlation_length}
     Let $A$ be in the gauge (\ref{eq:ldp_normal_gauge}), with the products of
@@ -1681,6 +1682,13 @@ $A$ along $w$.
               depending only on $D$ times its operator norm, and
               $e^{-(s-1)/\xi}\le\lvert\lambda_2\rvert^t$ whenever $t+1\le s$ and
               $0<\lvert\lambda_2\rvert<1$.
+        \item For $\lvert\lambda_2\rvert<r\le1$ and $M\ge0$ there is $C>0$ such
+              that for all operators $X,Y$ of norm at most $M$ on windows of
+              $w$ sites, separated by $t\ge1$ and $n\ge1$ sites around the
+              ring, $\lvert G_\infty\rvert\le Cr^t$, and the connected
+              correlator on the ring of $2w+t+n$ sites differs from
+              $G_\infty$ by at most $Cr^n$. The constant does not depend on
+              $w$, $t$, $n$, $X$ or $Y$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -1693,7 +1701,12 @@ $A$ along $w$.
     trace formula of Lemma~\ref{lem:ldp_two_window_trace} and into the
     one-point functions and the normalization. Part (3) is elementary
     algebra with $\lvert1/z\rvert\le2$, and part (4) expands the trace in
-    matrix units and uses $\xi=-1/\log\lvert\lambda_2\rvert$.
+    matrix units and uses $\xi=-1/\log\lvert\lambda_2\rvert$. For (5), the
+    norm of $\E_X$ is at most $D^3\lVert X\rVert$, so by (1) and (4) the
+    numbers $\alpha$, $\beta$ are bounded by a constant $K$, $G_\infty$ by
+    $Kr^t$, and each correction in (2) by $\varepsilon=Kr^n$. If
+    $\varepsilon\le\tfrac12$, apply (3); otherwise the correlator is at most
+    $2M^2$ and the difference at most $2(2M^2+K)\varepsilon$.
 \end{proof}
 
 \begin{lemma}[Exponentially decaying correlations]
@@ -1768,7 +1781,8 @@ $A$ along $w$.
     formula gives $\lVert(\E_A-P)^n\rVert\le C_rr^n$. Replacing the last power
     $\E_A^{\,N-s-L+1}$ by $P$, and likewise in the normalization
     $\operatorname{tr}\E_A^{\,N}$ and in the one-point functions, changes
-    $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$, which is at most
+    $G_N(X,Y;s)$ by at most $C_{X,Y}\,r^{N-s-L+1}$
+    (Lemma~\ref{lem:ldp_finite_size_correction}), which is at most
     $C_{X,Y}\,r^{2(s-L-1)}$ when $N\ge3s$. The remaining term is
     \begin{align}
         G_\infty(X,Y;s)
@@ -2080,8 +2094,8 @@ $A$ along $w$.
     the offset and the trace absorbs it. For (2), the entry of $\E_X$ applied
     to a matrix unit is $\bra{p}X\ket{q}$ for vectors $p,q$ of entries of
     products of matrices of $A$, and $\sum_i(A^i)^\dagger A^i=\Id$ makes their
-    norms at most one. Part (3) substitutes $\E_A^{\,k}=P+(\E_A-P)^k$ into
-    the trace formulas, as in Lemma~\ref{lem:ldp_finite_size_correction}. For
+    norms at most one. Part (3) adds the two bounds of
+    Lemma~\ref{lem:ldp_finite_size_correction}(5). For
     (4) and (5), $\lVert(Z-\langle Z\rangle)\chi\rVert^2$ is the double sum
     of $c_kc_l$ times the connected correlations of $X^{(k)}$ and $X^{(l)}$;
     in $\ket{\phi_N}$ these are bounded by (3) with $g\ge l-k$ and
