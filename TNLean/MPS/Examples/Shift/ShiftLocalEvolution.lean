@@ -365,31 +365,23 @@ private theorem exists_cut_factorization {R : ℕ}
     supportedOperators_mono (hKsub 0) (star_mem (hUK 0 _)),
     supportedOperators_mono (hKsub 1) (star_mem (hUK 1 _)), ?_⟩
   · intro z hz
-    have hPeq (r : ℝ) : hermitianUnitaryPath (Φ.hamiltonian - ∑ j, B j) r =
-        hermitianUnitaryPath HA r * hermitianUnitaryPath HC r := by
-      rw [hsplit, hermitianUnitaryPath_add_of_commute _ _ hcomm]
-    have hCz := (commute_of_mem_supportedOperators_of_disjoint hz
-      (hermitianUnitaryPath_mem_supportedOperators hHC t) disjoint_compl_right).eq
-    have hAz (r : ℝ) := hermitianUnitaryPath_mem_supportedOperators hHA r
-    have hAC := (commute_of_mem_supportedOperators_of_disjoint (hAz (-t))
-      (hermitianUnitaryPath_mem_supportedOperators hHC (-t)) disjoint_compl_right).eq
-    have hAC' := (commute_of_mem_supportedOperators_of_disjoint (mul_mem hz (hAz t))
-      (hermitianUnitaryPath_mem_supportedOperators hHC t) disjoint_compl_right).eq
-    have hcan : hermitianUnitaryPath HC (-t) * hermitianUnitaryPath HC t = 1 := by
-      simpa using SpectralFilter.hermitianUnitaryPath_mul_neg HC (-t)
-    have hfin : Pᴴ * z * P =
-        hermitianUnitaryPath HA (-t) * (z * hermitianUnitaryPath HA t) := by
-      rw [SpectralFilter.hermitianUnitaryPath_conjTranspose hPH, hPeq (-t),
-        show P = _ from hPeq t]
-      calc _ = hermitianUnitaryPath HA (-t) * (hermitianUnitaryPath HC (-t) *
-              ((z * hermitianUnitaryPath HA t) * hermitianUnitaryPath HC t)) := by
-            simp only [Matrix.mul_assoc]
-        _ = hermitianUnitaryPath HA (-t) * ((hermitianUnitaryPath HC (-t) *
-              hermitianUnitaryPath HC t) * (z * hermitianUnitaryPath HA t)) := by
-            rw [hAC']; simp only [Matrix.mul_assoc]
-        _ = _ := by rw [hcan, Matrix.one_mul]
-    rw [hfin]
-    exact mul_mem (hAz _) (mul_mem hz (hAz _))
+    let EA := hermitianUnitaryPath HA t
+    let EC := hermitianUnitaryPath HC t
+    have hP : P = EA * EC :=
+      (congrArg (hermitianUnitaryPath · t) hsplit).trans
+        (hermitianUnitaryPath_add_of_commute _ _ hcomm t)
+    have hEA : EA ∈ supportedOperators (fun _ : Fin N ↦ Fin q) A :=
+      hermitianUnitaryPath_mem_supportedOperators hHA t
+    have hY : EAᴴ * z * EA ∈ supportedOperators (fun _ : Fin N ↦ Fin q) A :=
+      mul_mem (mul_mem (star_mem hEA) hz) hEA
+    have hYC : EAᴴ * z * EA * EC = EC * (EAᴴ * z * EA) :=
+      (commute_of_mem_supportedOperators_of_disjoint hY
+        (hermitianUnitaryPath_mem_supportedOperators hHC t) disjoint_compl_right).eq
+    have hEC : ECᴴ * EC = 1 := Matrix.mem_unitaryGroup_iff'.mp
+      (SpectralFilter.hermitianUnitaryPath_mem_unitary (isHermitian_sum_term Φ hHerm _) t)
+    have hfin : Pᴴ * z * P = ECᴴ * (EAᴴ * z * EA * EC) := by
+      simp only [hP, Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    rwa [hfin, hYC, ← Matrix.mul_assoc, hEC, Matrix.one_mul]
   · have hUU : U 0 (-t) * U 1 (-t) ∈ unitary (Matrix (Fin N → Fin q) (Fin N → Fin q) ℂ) :=
       mul_mem hU0 hU1
     have hc : (U 0 (-t))ᴴ * (U 1 (-t))ᴴ = (U 0 (-t) * U 1 (-t))ᴴ := by
