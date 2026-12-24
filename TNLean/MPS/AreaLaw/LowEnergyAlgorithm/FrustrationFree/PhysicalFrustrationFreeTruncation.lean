@@ -253,8 +253,8 @@ theorem norm_physicalFrustrationFreeTruncation_region_le_two
           (Φ.restrict fun i ↦ a ≤ i.val ∧ i.val + 1 < b) 1)‖ ≤ 2 := by
   simpa only [one_add_one_eq_two] using (norm_add_le _ _).trans
     (add_le_add
-      (IsStarProjection.norm_le _ (regionalParityComplement_isStarProjection Φ hp a b 0))
-      (IsStarProjection.norm_le _ (regionalParityComplement_isStarProjection Φ hp a b 1)))
+      (IsStarProjection.norm_le (regionalParityComplement_isStarProjection Φ hp a b 0))
+      (IsStarProjection.norm_le (regionalParityComplement_isStarProjection Φ hp a b 1)))
 
 /-- The complementary masses of the original parity products are bounded
 by the actual regional truncated energy. ALVV, arXiv:1602.08828v2,

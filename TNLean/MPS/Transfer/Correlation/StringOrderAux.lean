@@ -790,7 +790,7 @@ theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
     exact hHas.mem_spectrum
   have hRadGe : Kraus.mixedMapSpectralRadius setup.A' setup.B' ≥ 1 := by
     have hnorm_ev_nn : (1 : NNReal) = ‖ev‖₊ := by
-      apply Subtype.ext
+      apply NNReal.eq
       simpa using hev.symm
     have hnorm_ev : (1 : ENNReal) = ‖ev‖₊ := by
       exact congrArg (fun r : NNReal => (r : ENNReal)) hnorm_ev_nn

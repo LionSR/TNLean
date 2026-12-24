@@ -121,8 +121,8 @@ private theorem exists_unitary_sector_representations
         simpa only [ob, Module.Basis.coe_toOrthonormalBasis, OrthonormalBasis.coe_toBasis,
           Submodule.coe_sum, Submodule.coe_smul, hrb] using hB k (i₀ k) j
       rw [hvec]
-      simp only [OrthonormalBasis.coe_toBasis, map_sum, map_smul, Finsupp.coe_finsetSum,
-        Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply, OrthonormalBasis.coe_toBasis_repr_apply,
+      simp only [OrthonormalBasis.coe_toBasis, map_sum, map_smul, FunLike.coe_sum,
+        FunLike.coe_smul, Finset.sum_apply, Pi.smul_apply, OrthonormalBasis.coe_toBasis_repr_apply,
         OrthonormalBasis.repr_self, PiLp.single_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
         Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     intro k i j

@@ -298,7 +298,7 @@ private theorem rank_three_mul_of_pairing_ne_zero {A X : Mat4}
       · simp [hc]
       · exfalso; exact hNotMem (by simpa [hc] using (range X.mulVecLin).smul_mem c⁻¹ h2)
   have hEqRange : range (A * X).mulVecLin = (range X.mulVecLin).map A.mulVecLin := by
-    ext v; simp [LinearMap.mem_range, Matrix.mulVec_mulVec]
+    ext v; simp [Matrix.mulVec_mulVec]
   rw [hEqRange]
   have hr := LinearMap.finrank_range_add_finrank_ker (A.mulVecLin.comp (range X.mulVecLin).subtype)
   have hR : range (A.mulVecLin.comp (range X.mulVecLin).subtype) =

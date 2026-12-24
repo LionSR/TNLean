@@ -374,7 +374,7 @@ theorem residualBoundaryGramInverse_properties_of_small_error [NeZero D] [NeZero
           ‖Ring.inverse (residualBoundaryGramExtension A B V ρ Q N r)‖ := norm_mul_le _ _
     _ ≤ 1 * ‖Ring.inverse (residualBoundaryGramExtension A B V ρ Q N r)‖ :=
       mul_le_mul_of_nonneg_right
-        (IsStarProjection.norm_le _ (rectangularRowProjection_isStarProjection hQ))
+        (IsStarProjection.norm_le (rectangularRowProjection_isStarProjection hQ))
         (norm_nonneg _)
     _ ≤ _ := by simpa only [one_mul] using hUnit.2
 
@@ -402,7 +402,7 @@ theorem norm_blockedResidualBoundaryMapES_sq_le_rightMetric_add_gram_error
         ContinuousLinearMap.opNorm_comp_le _ _
       _ ≤ ‖rectangularRightGramMetric D ρ‖ * 1 :=
         mul_le_mul_of_nonneg_left
-          (IsStarProjection.norm_le _ (rectangularRowProjection_isStarProjection hQ))
+          (IsStarProjection.norm_le (rectangularRowProjection_isStarProjection hQ))
           (norm_nonneg _)
       _ = _ := mul_one _
   rw [pow_two, ← ContinuousLinearMap.norm_adjoint_comp_self]
@@ -517,7 +517,7 @@ theorem norm_residualBoundaryGramInverse_sub_limit_le [NeZero D] [NeZero E]
     _ ≤ ‖Ring.inverse (residualBoundaryGramExtension A B V ρ Q N r) -
           Ring.inverse (rectangularRightGramMetric D ρ)‖ := by
       exact (mul_le_mul_of_nonneg_right
-        (IsStarProjection.norm_le _ (rectangularRowProjection_isStarProjection hQ))
+        (IsStarProjection.norm_le (rectangularRowProjection_isStarProjection hQ))
         (norm_nonneg _)).trans_eq (one_mul _)
     _ ≤ ‖Ring.inverse (residualBoundaryGramExtension A B V ρ Q N r)‖ *
         ‖residualBoundaryGramExtension A B V ρ Q N r - rectangularRightGramMetric D ρ‖ *

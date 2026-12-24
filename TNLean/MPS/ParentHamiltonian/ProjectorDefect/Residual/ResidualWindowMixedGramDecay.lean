@@ -219,7 +219,7 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindowMixedGramResidu
     intro i
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
       ((mul_le_mul_of_nonneg_right
-        (IsStarProjection.norm_le (rectangularRowProjection E (Q (r i)))
+        (IsStarProjection.norm_le
           (rectangularRowProjection_isStarProjection (hQ (r i))))
         (norm_nonneg _)).trans_eq (one_mul _))
   have hAerr : Filter.Tendsto (fun i => ‖(GT i).comp (J i) - (KT i).comp (J i)‖)

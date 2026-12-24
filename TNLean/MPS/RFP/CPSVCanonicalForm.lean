@@ -186,7 +186,7 @@ theorem norm_eq_one_and_isTransferIdempotent_of_isNormalTensor_smul
       _ = spectralRadius ℂ (q • Eclm) := hscale.symm
       _ = 1 := hradScaled
   have hqNormNN : ‖q‖₊ = 1 := ENNReal.coe_injective hqNormENN
-  have hqNorm : ‖q‖ = 1 := congrArg Subtype.val hqNormNN
+  have hqNorm : ‖q‖ = 1 := congrArg NNReal.toReal hqNormNN
   have hcSq : ‖c‖ * ‖c‖ = 1 := by
     simpa only [q, norm_mul, RCLike.star_def, RCLike.norm_conj] using hqNorm
   have hcNorm : ‖c‖ = 1 := by

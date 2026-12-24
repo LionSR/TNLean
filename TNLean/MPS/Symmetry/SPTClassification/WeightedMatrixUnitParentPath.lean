@@ -87,7 +87,7 @@ noncomputable def normalizedBondCanonicalParentComparisonPath
     (Matrix.nonneg_iff_posSemidef.mp
       (isStarProjection_toMatrix'_parentInteraction _ 2).nonneg)
     horder
-    ((normalizedBondInteraction_isStarProjection hD₀ hD₁ γ).norm_le _)
+    ((normalizedBondInteraction_isStarProjection hD₀ hD₁ γ).norm_le)
     (parentInteraction_toMatrix'_norm_le_one _ 2)
     hker ⟨1, zero_lt_one, fun N hN ↦
       isGapped_hamiltonian_translationInvariant_normalizedBondInteraction hD₀ hD₁ γ hN⟩ ?_ ?_

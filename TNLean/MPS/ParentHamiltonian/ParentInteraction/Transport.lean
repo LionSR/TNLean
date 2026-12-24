@@ -650,7 +650,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 one, as do the projector local terms of arXiv:1010.3732, Section II.B. -/
 theorem parentInteraction_toMatrix'_norm_le_one (A : MPTensor α (Fin D)) (L : ℕ) :
     ‖LinearMap.toMatrix' (parentInteraction A L)‖ ≤ 1 :=
-  (isStarProjection_toMatrix'_parentInteraction A L).norm_le _
+  (isStarProjection_toMatrix'_parentInteraction A L).norm_le
 
 end MPSTensor
 

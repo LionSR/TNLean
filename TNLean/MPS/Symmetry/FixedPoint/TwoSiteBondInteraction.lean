@@ -91,7 +91,7 @@ as required in arXiv:1010.3732, `sec:phases-definition-no-sym`, line 422. -/
 theorem twoSiteBondInteraction_norm_le_one {D : ℕ}
     (K : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ) (hK : IsStarProjection K) :
     ‖twoSiteBondInteraction K‖ ≤ 1 :=
-  IsStarProjection.norm_le _ (twoSiteBondInteraction_isStarProjection K hK)
+  IsStarProjection.norm_le (twoSiteBondInteraction_isStarProjection K hK)
 
 private def singleSectorRegisterEquiv (D : ℕ) :
     Matrix.EtaSiteIndex 1 (fun _ => D) (fun _ => D) ≃ Fin (D * D) where

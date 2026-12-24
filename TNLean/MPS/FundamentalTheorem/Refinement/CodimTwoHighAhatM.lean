@@ -204,9 +204,9 @@ theorem exists_conj_dim_ahat_eq_m_std {k : ℕ}
   have hTinv_mulVec (x : Fin m → ℂ) : Tinv *ᵥ x = b.repr x := funext fun i => by
     have hx : x = ∑ l : Fin m, x l • (Pi.basisFun ℂ (Fin m) l) := by
       ext j; simp [Pi.single_apply]
-    conv_rhs => rw [hx, map_sum, ← Finsupp.lapply_apply (R := ℂ), map_sum]
+    conv_rhs => rw [hx, map_sum, ← FunLike.evalLinearMap_apply (R := ℂ), map_sum]
     simp only [Tinv, Matrix.mulVec, dotProduct, Module.Basis.toMatrix_apply, Pi.basisFun_apply,
-      map_smul, Finsupp.lapply_apply, smul_eq_mul, mul_comm]
+      map_smul, FunLike.evalLinearMap_apply, smul_eq_mul, mul_comm]
   refine ⟨P, Pinv, hPPi, hPiP, ?_, ?_, ?_⟩
   · rw [hMapEq]; exact c2BlockDiagConj_codimTwoStd hStd₁ hTTi hTiT
   · rw [hMapEq]

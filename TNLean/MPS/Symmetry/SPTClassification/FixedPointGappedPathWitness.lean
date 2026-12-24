@@ -80,7 +80,7 @@ noncomputable def normalizedBondFixedPointGappedPath
     simpa only [Matrix.IsHermitian, Matrix.star_eq_conjTranspose] using
       h.isSelfAdjoint.star_eq
   norm_le_one γ hγ :=
-    (normalizedBondInteraction_isStarProjection hD₀ hD₁ γ).norm_le _
+    (normalizedBondInteraction_isStarProjection hD₀ hD₁ γ).norm_le
   continuous :=
     (continuous_normalizedBondInteraction hD₀ hD₁).continuousOn
   gap := by

@@ -240,7 +240,7 @@ theorem holeEncoder_opNorm_le_one (R : Fin n → Finset V) (hR : Monotone R)
   classical
   have hp : ‖coordinateRangeProjector
       (⨆ j, dependentRegionCylinder (R j) (S j))‖ ≤ 1 := by
-    exact IsStarProjection.norm_le _ (coordinateRangeProjector_isStarProjection _)
+    exact IsStarProjection.norm_le (coordinateRangeProjector_isStarProjection _)
   rw [← holeEncoder_gram R hR S zero, Matrix.l2_opNorm_conjTranspose_mul_self] at hp
   nlinarith [norm_nonneg (holeEncoder R hR S zero)]
 
