@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
-public import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
-public import QICLean.Analysis.Isometry.UnitPhaseScalar
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Analysis.Isometry.UnitPhaseScalar
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Local gate certificate for time reversal and transposition, without canonical form

@@ -7,11 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
-public import Mathlib.Algebra.Star.UnitaryStarAlgAut
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # A symmetric gapped path between the direct-sum fixed points

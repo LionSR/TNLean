@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Nonvanishing of actual regular-bond states with inserted operators

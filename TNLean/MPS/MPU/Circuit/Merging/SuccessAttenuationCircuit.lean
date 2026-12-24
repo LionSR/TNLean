@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
-public import QICLean.Circuit.Gate.TwoLevel
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.Unitary
+public import QICLean.Circuit.Gate.TwoLevel
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A physical qudit circuit for success attenuation

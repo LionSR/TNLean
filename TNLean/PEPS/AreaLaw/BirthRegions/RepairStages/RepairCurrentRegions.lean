@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Current regions and closed removal sets

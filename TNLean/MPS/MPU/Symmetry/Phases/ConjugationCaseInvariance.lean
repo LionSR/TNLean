@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 
 /-!
 # The case of a conjugation-invariant standard form

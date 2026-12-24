@@ -6,7 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.BlockMixedMPO
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusion
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionCrossTransport
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Fusion of the common MPO of the block-injective mixed path

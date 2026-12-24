@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Simple.SimpleSupportCompression
-public import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
 
 /-!
 # Simplicity of a canonical rectangular reduction

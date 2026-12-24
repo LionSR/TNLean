@@ -7,9 +7,13 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
 public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 
 /-!
 # Complete zipper fusion families after blocking

@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 
 /-!
 # Decay of overlaps between block ground spaces

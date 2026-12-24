@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Site products and bond-one open-boundary representations

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 
 /-!
 # Selected source gates under a virtual unitary gauge

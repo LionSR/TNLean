@@ -7,7 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
-public import QICLean.Algebra.Cohomology.ConjugateRegularRepresentation
+public import QICLean.Algebra.Cohomology.ConjugateProjectiveRepresentation
+import QICLean.Algebra.Cohomology.ConjugateRegularRepresentation
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Dimer SPT fixed points with time reversal and reflection

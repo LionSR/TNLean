@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.CutGram.AffineGramTransfer
-public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.InnerProductSpace.Basic
+import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Real affine hulls of MPU prefix Grams

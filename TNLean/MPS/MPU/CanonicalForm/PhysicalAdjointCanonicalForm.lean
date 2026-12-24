@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
-public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
+public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Reduced canonical-form-II data under physical adjunction

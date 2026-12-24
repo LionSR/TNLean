@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Cyclic site permutations and window exchange

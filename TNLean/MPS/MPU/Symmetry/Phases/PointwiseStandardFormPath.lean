@@ -5,10 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
-public import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
-public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Index.RepresentativeIndex
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+import QICLean.Analysis.Topology.KroneckerLocalSection
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import TNLean.MPS.MPU.Symmetry.Phases.ContinuousStandardFormPath
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
 
 /-!
 # Unblocked standard-form paths and symmetry classification on the pointwise-standard-form locus

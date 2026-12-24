@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoproduct
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # General matrix-weighted and scalar-weighted multi-block Haar cointegral theory

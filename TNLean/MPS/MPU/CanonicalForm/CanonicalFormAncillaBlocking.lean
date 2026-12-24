@@ -7,9 +7,6 @@ module
 
 public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Canonical form after attaching an ancilla and blocking

@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import Mathlib.Data.ZMod.Basic
+public import QICLean.Kraus.WordSpan
+public import TNLean.MPS.Tensor
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Word spans in cyclic matrix degrees

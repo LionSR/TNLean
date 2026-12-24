@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Open-leg half-chain domain-wall operators and their exchange relation

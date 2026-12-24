@@ -6,9 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.CZX.CZXPlusIdentity
-public import TNLean.MPS.Examples.CZX.CZXUnitary
 public import TNLean.MPS.Operator.Product.DirectSum
-public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
 # CZX plus identity: projectors on even rings and inverses on odd rings

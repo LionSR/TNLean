@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Examples.Weyl.LocalSpace
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Examples.Weyl.LocalSpace
 
 /-!
 # Cyclic phase comparison for charged local spaces

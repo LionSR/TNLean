@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleEdgeTransfer
 
 /-!
 # Equal bond dimensions for normal PEPS generating the same state

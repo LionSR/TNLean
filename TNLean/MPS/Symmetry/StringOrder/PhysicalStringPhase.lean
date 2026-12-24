@@ -5,9 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Scalar phases in physical string order

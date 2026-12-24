@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # Weighted C*-weak-Hopf realization on the `Rep(S₃)` regular module
@@ -94,9 +95,6 @@ private theorem sum_fin_1x2 {α : Type*} [AddCommMonoid α] (f : Fin (1 * 2) →
 private theorem sum_fin_2x2 {α : Type*} [AddCommMonoid α] (f : Fin (2 * 2) → α) :
     ∑ x, f x = f 0 + f 1 + f 2 + f 3 := Fin.sum_univ_four f
 
-private theorem fp_mk {m n : ℕ} (a : Fin m) (b : Fin n) :
-    finProdFinEquiv (a, b) = ⟨b.val + n * a.val, (finProdFinEquiv (a, b)).isLt⟩ :=
-  Fin.ext (finProdFinEquiv_apply_val (a, b))
 
 end PrimitiveCubeRoot
 
@@ -316,39 +314,39 @@ private theorem repS3Irrep_schur_entry (x y : Fin 3) (i j : Fin (repS3Dim x))
     rw [star_one, hs, hs', omega3_sq_mul_sq]; linear_combination h1
   have hf' : star 1 * 1 + star (omega3 ^ 2) * omega3 + star omega3 * omega3 ^ 2 = 0 := by
     rw [star_one, hs, hs', omega3_sq_mul_sq]; linear_combination h1
+  rw [Fin.sum_univ_six]
   match x, y with
-  | 0, 0 => fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep]
+  | 0, 0 => fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep]; norm_num
   | 0, 2 | 2, 0 =>
-    fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep, Fin.sum_univ_six]
+    fin_cases i; fin_cases j; fin_cases k; fin_cases l; simp [repS3Irrep]
   | 2, 2 =>
     fin_cases i; fin_cases j; fin_cases k; fin_cases l
-    simp [repS3Irrep, Fin.sum_univ_six]; norm_num
+    simp [repS3Irrep]; norm_num
   | 0, 1 =>
-    fin_cases i; fin_cases j; rw [Fin.sum_univ_six]; fin_cases k <;> fin_cases l
+    fin_cases i; fin_cases j; fin_cases k <;> fin_cases l
     · exact sum_rotations_of_right_zero (hz _ _ ha)
     · exact sum_reflections_of_right_zero (hz _ _ ha)
     · exact sum_reflections_of_right_zero (hz _ _ ha')
     · exact sum_rotations_of_right_zero (hz _ _ ha')
   | 2, 1 =>
-    fin_cases i; fin_cases j; rw [Fin.sum_univ_six]; fin_cases k <;> fin_cases l
+    fin_cases i; fin_cases j; fin_cases k <;> fin_cases l
     · exact sum_rotations_of_right_zero (hz _ _ ha)
     · exact sum_reflections_of_right_zero (hz _ _ hb)
     · exact sum_reflections_of_right_zero (hz _ _ hb')
     · exact sum_rotations_of_right_zero (hz _ _ ha')
   | 1, 0 =>
-    fin_cases k; fin_cases l; rw [Fin.sum_univ_six]; fin_cases i <;> fin_cases j
+    fin_cases k; fin_cases l; fin_cases i <;> fin_cases j
     · exact sum_rotations_of_left_zero (hz _ _ hc)
     · exact sum_reflections_of_left_zero (hz _ _ hc)
     · exact sum_reflections_of_left_zero (hz _ _ hc')
     · exact sum_rotations_of_left_zero (hz _ _ hc')
   | 1, 2 =>
-    fin_cases k; fin_cases l; rw [Fin.sum_univ_six]; fin_cases i <;> fin_cases j
+    fin_cases k; fin_cases l; fin_cases i <;> fin_cases j
     · exact sum_rotations_of_left_zero (hz _ _ hc)
     · exact sum_reflections_of_left_zero (hz _ _ hd)
     · exact sum_reflections_of_left_zero (hz _ _ hd')
     · exact sum_rotations_of_left_zero (hz _ _ hc')
   | 1, 1 =>
-    rw [Fin.sum_univ_six]
     fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l
     · exact sum_rotations_of_right_zero he
     · exact sum_rotations_reflections ..
@@ -389,11 +387,10 @@ private theorem repS3Irrep_wordTupleSpanTop : MPSTensor.WordTupleSpanTop repS3Ir
       X x i j • Pi.single x (Matrix.single i j (1 : ℂ)) := by
     funext y; ext k l
     simp only [Finset.sum_apply, Matrix.sum_apply, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single y (fun x _ hxy ↦ by simp [Pi.single_eq_of_ne (Ne.symm hxy)])
-      (by simp)]
+    rw [Fintype.sum_eq_single y (fun x hxy ↦ by simp [Pi.single_eq_of_ne (Ne.symm hxy)])]
     simp only [Pi.single_eq_same, Matrix.single_apply]
-    rw [Finset.sum_eq_single k (fun i _ hik ↦ by simp [hik]) (by simp),
-      Finset.sum_eq_single l (fun j _ hjl ↦ by simp [hjl]) (by simp)]
+    rw [Fintype.sum_eq_single k (fun i hik ↦ by simp [hik]),
+      Fintype.sum_eq_single l (fun j hjl ↦ by simp [hjl])]
     simp
   rw [hX]
   exact Submodule.sum_mem _ fun x _ ↦ Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
@@ -410,8 +407,8 @@ private theorem repS3MPO_isNormal (a : Fin 3) : Kraus.IsNormal (repS3MPO a) := b
   have hX : X = ∑ i, ∑ j, X i j • Matrix.single i j (1 : ℂ) := by
     ext k l
     simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single k (fun i _ hik ↦ by simp [hik]) (by simp),
-      Finset.sum_eq_single l (fun j _ hjl ↦ by simp [hjl]) (by simp)]
+    rw [Fintype.sum_eq_single k (fun i hik ↦ by simp [hik]),
+      Fintype.sum_eq_single l (fun j hjl ↦ by simp [hjl])]
     simp
   rw [hX]
   exact Submodule.sum_mem _ fun i _ ↦ Submodule.sum_mem _ fun j _ ↦
@@ -456,7 +453,8 @@ section ClebschGordanProperties
 private theorem repS3CG_retract (a b c : Fin 3) (μ : Fin (repS3Mult a b c)) :
     (repS3CG a b c μ)ᴴ * repS3CG a b c μ = 1 := by
   match a, b, c with
-  | 0, 0, 0 | 0, 1, 1 | 0, 2, 2 | 1, 0, 1 | 2, 0, 2 | 2, 2, 0 => simp [repS3CG]
+  | 0, 0, 0 | 0, 1, 1 | 0, 2, 2 | 1, 0, 1 | 2, 0, 2 | 2, 2, 0 =>
+    exact (congrArg (· * _) Matrix.conjTranspose_one).trans (Matrix.one_mul _)
   | 1, 2, 1 =>
     ext i j; rw [Matrix.mul_apply, sum_fin_2x1]
     fin_cases i <;> fin_cases j <;> simp [repS3CG, Matrix.conjTranspose_apply]
@@ -476,6 +474,23 @@ private theorem repS3CG_retract (a b c : Fin 3) (μ : Fin (repS3Mult a b c)) :
   | 1, 0, 0 | 1, 0, 2 | 1, 2, 0 | 1, 2, 2
   | 2, 0, 0 | 2, 0, 1 | 2, 1, 0 | 2, 1, 2 | 2, 2, 1 | 2, 2, 2 => exact μ.elim0
 
+private theorem repS3CG_unit (x : Fin 3) (μ : Fin (repS3Mult 0 x x)) (α : Fin (repS3Dim 0))
+    (k r' : Fin (repS3Dim x)) :
+    repS3CG 0 x x μ (finProdFinEquiv (α, k)) r' = if k = r' then 1 else 0 := by
+  have h {n : ℕ} (α : Fin 1) (k r' : Fin n) :
+      (1 : Matrix (Fin n) (Fin n) ℂ) (finCongr (one_mul n) (finProdFinEquiv (α, k))) r' =
+        if k = r' then 1 else 0 := by
+    rw [show finCongr (one_mul n) (finProdFinEquiv (α, k)) = k from
+      Fin.ext (by simp [Subsingleton.elim α 0]), Matrix.one_apply]
+  match x with
+  | 0 | 1 | 2 => exact h α k r'
+
+private theorem repS3CG_unit_conjTranspose (x : Fin 3) (μ : Fin (repS3Mult 0 x x))
+    (r' k : Fin (repS3Dim x)) (α : Fin (repS3Dim 0)) :
+    (repS3CG 0 x x μ)ᴴ r' (finProdFinEquiv (α, k)) = if r' = k then 1 else 0 := by
+  rw [Matrix.conjTranspose_apply, repS3CG_unit, apply_ite star, star_one, star_zero]
+  exact if_congr eq_comm rfl rfl
+
 private theorem repS3CG_orth (a b c₁ c₂ : Fin 3) (μ₁ : Fin (repS3Mult a b c₁))
     (μ₂ : Fin (repS3Mult a b c₂))
     (hne : (⟨c₁, μ₁⟩ : Σ c, Fin (repS3Mult a b c)) ≠ ⟨c₂, μ₂⟩) :
@@ -485,18 +500,32 @@ private theorem repS3CG_orth (a b c₁ c₂ : Fin 3) (μ₁ : Fin (repS3Mult a b
       have hle : repS3Mult a b c₁ ≤ 1 :=
         (by decide : ∀ a b c : Fin 3, repS3Mult a b c ≤ 1) a b c₁
       omega))
-  match a, b, c₁, c₂ with
-  | 1, 1, 0, 1 | 1, 1, 1, 0 | 1, 1, 0, 2 | 1, 1, 2, 0 | 1, 1, 1, 2 | 1, 1, 2, 1 =>
-    ext i j; rw [Matrix.mul_apply, sum_fin_2x2]
-    fin_cases i <;> fin_cases j <;> simp [repS3CG, Matrix.conjTranspose_apply]
-  | 0, 0, 0, 0 | 0, 1, 1, 1 | 0, 2, 2, 2 | 1, 0, 1, 1 | 1, 1, 0, 0 | 1, 1, 1, 1 | 1, 1, 2, 2
-  | 1, 2, 1, 1 | 2, 0, 2, 2 | 2, 1, 1, 1 | 2, 2, 0, 0 => exact (hcne rfl).elim
-  | 0, 0, 1, _ | 0, 0, 2, _ | 0, 1, 0, _ | 0, 1, 2, _ | 0, 2, 0, _ | 0, 2, 1, _
-  | 1, 0, 0, _ | 1, 0, 2, _ | 1, 2, 0, _ | 1, 2, 2, _
-  | 2, 0, 0, _ | 2, 0, 1, _ | 2, 1, 0, _ | 2, 1, 2, _ | 2, 2, 1, _ | 2, 2, 2, _ => exact μ₁.elim0
-  | 0, 0, 0, 1 | 0, 0, 0, 2 | 0, 1, 1, 0 | 0, 1, 1, 2 | 0, 2, 2, 0 | 0, 2, 2, 1
-  | 1, 0, 1, 0 | 1, 0, 1, 2 | 1, 2, 1, 0 | 1, 2, 1, 2
-  | 2, 0, 2, 0 | 2, 0, 2, 1 | 2, 1, 1, 0 | 2, 1, 1, 2 | 2, 2, 0, 1 | 2, 2, 0, 2 => exact μ₂.elim0
+  obtain ⟨rfl, rfl⟩ : a = 1 ∧ b = 1 :=
+    (by decide : ∀ a b c₁ c₂ : Fin 3, 0 < repS3Mult a b c₁ → 0 < repS3Mult a b c₂ → c₁ ≠ c₂ →
+      a = 1 ∧ b = 1) a b c₁ c₂ μ₁.pos μ₂.pos hcne
+  have h01 : (!![0; Complex.invSqrtTwo; Complex.invSqrtTwo; 0] : Matrix (Fin 4) (Fin 1) ℂ)ᴴ *
+      (!![0, 1; 0, 0; 0, 0; 1, 0] : Matrix (Fin 4) (Fin 2) ℂ) = 0 := by
+    ext i j; rw [Matrix.mul_apply, Fin.sum_univ_four]
+    fin_cases i; fin_cases j <;> simp [Matrix.conjTranspose_apply]
+  have h02 : (!![0; Complex.invSqrtTwo; Complex.invSqrtTwo; 0] : Matrix (Fin 4) (Fin 1) ℂ)ᴴ *
+      (!![0; Complex.invSqrtTwo; -Complex.invSqrtTwo; 0] : Matrix (Fin 4) (Fin 1) ℂ) = 0 := by
+    ext i j; rw [Matrix.mul_apply, Fin.sum_univ_four]
+    fin_cases i; fin_cases j; simp [Matrix.conjTranspose_apply]
+  have h12 : (!![0, 1; 0, 0; 0, 0; 1, 0] : Matrix (Fin 4) (Fin 2) ℂ)ᴴ *
+      (!![0; Complex.invSqrtTwo; -Complex.invSqrtTwo; 0] : Matrix (Fin 4) (Fin 1) ℂ) = 0 := by
+    ext i j; rw [Matrix.mul_apply, Fin.sum_univ_four]
+    fin_cases j; fin_cases i <;> simp [Matrix.conjTranspose_apply]
+  have hflip {m n k : ℕ} {A : Matrix (Fin m) (Fin n) ℂ} {B : Matrix (Fin m) (Fin k) ℂ}
+      (h : Aᴴ * B = 0) : Bᴴ * A = 0 := by
+    simpa using congrArg Matrix.conjTranspose h
+  match c₁, c₂ with
+  | 0, 0 | 1, 1 | 2, 2 => exact (hcne rfl).elim
+  | 0, 1 => exact h01
+  | 0, 2 => exact h02
+  | 1, 2 => exact h12
+  | 1, 0 => exact hflip h01
+  | 2, 0 => exact hflip h02
+  | 2, 1 => exact hflip h12
 
 private theorem repS3CG_complete (a b : Fin 3) :
     ∑ c : Fin 3, ∑ μ : Fin (repS3Mult a b c), repS3CG a b c μ * (repS3CG a b c μ)ᴴ = 1 := by
@@ -527,49 +556,23 @@ private theorem repS3CG_complete (a b : Fin 3) :
   simp only [Matrix.sum_apply, Matrix.mul_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
   rfl
 
-private theorem kron_diag2_intertwine_110 {u v : ℂ} (huv : u * v = 1) :
+private theorem kron_diag2_mul_column {u v : ℂ} (huv : u * v = 1) (s t : ℂ) :
     ((diag2 u v) ⊗ₖ (diag2 u v)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![0; Complex.invSqrtTwo; Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) =
-      (!![0; Complex.invSqrtTwo; Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) *
-        (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+      (!![0; s; t; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) =
+      (!![0; s; t; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) := by
   have hvu : v * u = 1 := by rw [mul_comm]; exact huv
-  ext i j; rw [Matrix.mul_apply, sum_fin_2x2, Matrix.mul_apply, Fin.sum_univ_one]
+  ext i j; rw [Matrix.mul_apply, sum_fin_2x2]
   simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;>
-    simp [diag2, Fin.divNat, Fin.modNat, Matrix.one_apply, huv, hvu]
+  fin_cases i <;> fin_cases j <;> simp [diag2, Fin.divNat, Fin.modNat, huv, hvu]
 
-private theorem kron_anti2_intertwine_110 {u v : ℂ} (huv : u * v = 1) :
+private theorem kron_anti2_mul_column {u v : ℂ} (huv : u * v = 1) (s t : ℂ) :
     ((anti2 u v) ⊗ₖ (anti2 u v)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![0; Complex.invSqrtTwo; Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) =
-      (!![0; Complex.invSqrtTwo; Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) *
-        (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+      (!![0; s; t; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) =
+      (!![0; t; s; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) := by
   have hvu : v * u = 1 := by rw [mul_comm]; exact huv
-  ext i j; rw [Matrix.mul_apply, sum_fin_2x2, Matrix.mul_apply, Fin.sum_univ_one]
+  ext i j; rw [Matrix.mul_apply, sum_fin_2x2]
   simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;>
-    simp [anti2, Fin.divNat, Fin.modNat, Matrix.one_apply, huv, hvu]
-
-private theorem kron_diag2_intertwine_112 {u v : ℂ} (huv : u * v = 1) :
-    ((diag2 u v) ⊗ₖ (diag2 u v)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![0; Complex.invSqrtTwo; -Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) =
-      (!![0; Complex.invSqrtTwo; -Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) *
-        (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-  have hvu : v * u = 1 := by rw [mul_comm]; exact huv
-  ext i j; rw [Matrix.mul_apply, sum_fin_2x2, Matrix.mul_apply, Fin.sum_univ_one]
-  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;>
-    simp [diag2, Fin.divNat, Fin.modNat, Matrix.one_apply, huv, hvu]
-
-private theorem kron_anti2_intertwine_112 {u v : ℂ} (huv : u * v = 1) :
-    ((anti2 u v) ⊗ₖ (anti2 u v)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![0; Complex.invSqrtTwo; -Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) =
-      (!![0; Complex.invSqrtTwo; -Complex.invSqrtTwo; 0] : Matrix (Fin (2 * 2)) (Fin 1) ℂ) *
-        (-1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-  have hvu : v * u = 1 := by rw [mul_comm]; exact huv
-  ext i j; rw [Matrix.mul_apply, sum_fin_2x2, Matrix.mul_apply, Fin.sum_univ_one]
-  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;>
-    simp [anti2, Fin.divNat, Fin.modNat, huv, hvu]
+  fin_cases i <;> fin_cases j <;> simp [anti2, Fin.divNat, Fin.modNat, huv, hvu]
 
 private theorem kron_diag2_intertwine_111 {u v : ℂ} (hu : u * u = v) (hv : v * v = u) :
     ((diag2 u v) ⊗ₖ (diag2 u v)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
@@ -587,101 +590,90 @@ private theorem kron_anti2_intertwine_111 {u v : ℂ} (hu : u * u = v) (hv : v *
   simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
   fin_cases i <;> fin_cases j <;> simp [anti2, Fin.divNat, Fin.modNat, hu, hv]
 
-private theorem kron_121_diag {u v : ℂ} :
-    ((diag2 u v) ⊗ₖ (1 : Matrix (Fin 1) (Fin 1) ℂ)).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![-1, 0; 0, 1] : Matrix (Fin (2 * 1)) (Fin 2) ℂ) =
-      (!![-1, 0; 0, 1] : Matrix (Fin (2 * 1)) (Fin 2) ℂ) * diag2 u v := by
-  ext i j; rw [Matrix.mul_apply, sum_fin_2x1, Matrix.mul_apply, Fin.sum_univ_two]
-  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;> simp [diag2, Fin.divNat, Fin.modNat, Matrix.one_apply]
+/-- A Kronecker product with a `1 × 1` matrix on the left is a scalar multiple. -/
+private theorem scalar_kronecker_submatrix {n : ℕ} (c : Matrix (Fin 1) (Fin 1) ℂ)
+    (A : Matrix (Fin n) (Fin n) ℂ) :
+    (c ⊗ₖ A).submatrix finProdFinEquiv.symm finProdFinEquiv.symm =
+      (c 0 0 • A).submatrix (finCongr (one_mul n)) (finCongr (one_mul n)) := by
+  ext i j
+  rw [Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Subsingleton.elim (finProdFinEquiv.symm i).1 0, Subsingleton.elim (finProdFinEquiv.symm j).1 0]
+  exact congrArg (c 0 0 * ·) (congrArg₂ A
+    (Fin.ext (Nat.mod_eq_of_lt (i.isLt.trans_eq (one_mul n))))
+    (Fin.ext (Nat.mod_eq_of_lt (j.isLt.trans_eq (one_mul n)))))
 
-private theorem kron_121_anti {u v : ℂ} :
-    ((anti2 u v) ⊗ₖ (-1 : Matrix (Fin 1) (Fin 1) ℂ)).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![-1, 0; 0, 1] : Matrix (Fin (2 * 1)) (Fin 2) ℂ) =
-      (!![-1, 0; 0, 1] : Matrix (Fin (2 * 1)) (Fin 2) ℂ) * anti2 u v := by
-  ext i j; rw [Matrix.mul_apply, sum_fin_2x1, Matrix.mul_apply, Fin.sum_univ_two]
-  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;> simp [anti2, Fin.divNat, Fin.modNat]
+/-- A Kronecker product with a `1 × 1` matrix on the right is a scalar multiple. -/
+private theorem kronecker_scalar_submatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ)
+    (c : Matrix (Fin 1) (Fin 1) ℂ) :
+    (A ⊗ₖ c).submatrix finProdFinEquiv.symm finProdFinEquiv.symm =
+      (c 0 0 • A).submatrix (finCongr (mul_one n)) (finCongr (mul_one n)) := by
+  ext i j
+  rw [Matrix.submatrix_apply, Matrix.kroneckerMap_apply,
+    Subsingleton.elim (finProdFinEquiv.symm i).2 0, Subsingleton.elim (finProdFinEquiv.symm j).2 0]
+  exact (mul_comm _ _).trans (congrArg (c 0 0 * ·)
+    (congrArg₂ A (Fin.ext (Nat.div_one _)) (Fin.ext (Nat.div_one _))))
 
-private theorem kron_211_diag {u v : ℂ} :
-    ((1 : Matrix (Fin 1) (Fin 1) ℂ) ⊗ₖ (diag2 u v)).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![1, 0; 0, -1] : Matrix (Fin (1 * 2)) (Fin 2) ℂ) =
-      (!![1, 0; 0, -1] : Matrix (Fin (1 * 2)) (Fin 2) ℂ) * diag2 u v := by
-  ext i j; rw [Matrix.mul_apply, sum_fin_1x2, Matrix.mul_apply, Fin.sum_univ_two]
-  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;> simp [diag2, Fin.divNat, Fin.modNat, Matrix.one_apply]
-
-private theorem kron_211_anti {u v : ℂ} :
-    ((-1 : Matrix (Fin 1) (Fin 1) ℂ) ⊗ₖ (anti2 u v)).submatrix
-        finProdFinEquiv.symm finProdFinEquiv.symm *
-      (!![1, 0; 0, -1] : Matrix (Fin (1 * 2)) (Fin 2) ℂ) =
-      (!![1, 0; 0, -1] : Matrix (Fin (1 * 2)) (Fin 2) ℂ) * anti2 u v := by
-  ext i j; rw [Matrix.mul_apply, sum_fin_1x2, Matrix.mul_apply, Fin.sum_univ_two]
-  simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-  fin_cases i <;> fin_cases j <;> simp [anti2, Fin.divNat, Fin.modNat]
+/-- An element of `S₃` is a rotation, diagonal in the two-dimensional representation and trivial
+in the sign representation, or a reflection, antidiagonal and of sign `-1`. -/
+private theorem repS3Irrep_rotation_or_reflection (g : Fin 6) :
+    ∃ u v : ℂ, u * v = 1 ∧ u * u = v ∧ v * v = u ∧
+      (repS3Irrep 1 g = diag2 u v ∧ repS3Irrep 2 g = 1 ∨
+        repS3Irrep 1 g = anti2 u v ∧ repS3Irrep 2 g = -1) := by
+  have hsq : omega3 * omega3 = omega3 ^ 2 := (pow_two omega3).symm
+  match g with
+  | 0 => exact ⟨1, 1, mul_one 1, mul_one 1, mul_one 1, .inl ⟨rfl, rfl⟩⟩
+  | 1 => exact ⟨_, _, omega3_mul_sq, hsq, omega3_sq_mul_sq, .inl ⟨rfl, rfl⟩⟩
+  | 2 => exact ⟨_, _, omega3_sq_mul, omega3_sq_mul_sq, hsq, .inl ⟨rfl, rfl⟩⟩
+  | 3 => exact ⟨1, 1, mul_one 1, mul_one 1, mul_one 1, .inr ⟨rfl, rfl⟩⟩
+  | 4 => exact ⟨_, _, omega3_mul_sq, hsq, omega3_sq_mul_sq, .inr ⟨rfl, rfl⟩⟩
+  | 5 => exact ⟨_, _, omega3_sq_mul, omega3_sq_mul_sq, hsq, .inr ⟨rfl, rfl⟩⟩
 
 private theorem repS3CG_intertwine (a b c : Fin 3) (μ : Fin (repS3Mult a b c)) (g : Fin 6) :
     ((repS3Irrep a g) ⊗ₖ (repS3Irrep b g)).submatrix finProdFinEquiv.symm finProdFinEquiv.symm *
       repS3CG a b c μ = repS3CG a b c μ * repS3Irrep c g := by
-  have hsq : omega3 * omega3 = omega3 ^ 2 := (pow_two omega3).symm
   match a, b, c with
-  | 0, 0, 0 => ext i j; fin_cases i; fin_cases j; simp [repS3Irrep, repS3CG]
-  | 0, 2, 2 | 2, 0, 2 | 2, 2, 0 =>
+  | 0, 0, 0 | 0, 1, 1 | 0, 2, 2 =>
+    exact (congrArg (· * _) (scalar_kronecker_submatrix 1 _)).trans
+      ((Matrix.mul_one _).trans ((one_smul ℂ _).trans (Matrix.one_mul _).symm))
+  | 1, 0, 1 | 2, 0, 2 =>
+    exact (congrArg (· * _) (kronecker_scalar_submatrix _ 1)).trans
+      ((Matrix.mul_one _).trans ((one_smul ℂ _).trans (Matrix.one_mul _).symm))
+  | 2, 2, 0 =>
     ext i j; fin_cases i; fin_cases j
     by_cases hg : g.val < 3 <;> simp [repS3Irrep, repS3CG, hg]
-  | 0, 1, 1 =>
-    ext i j; rw [Matrix.mul_apply, sum_fin_1x2, Matrix.mul_apply, Fin.sum_univ_two]
-    simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-    fin_cases i <;> fin_cases j <;>
-      simp [repS3Irrep, repS3CG, Fin.divNat, Fin.modNat, Matrix.one_apply]
-  | 1, 0, 1 =>
-    ext i j; rw [Matrix.mul_apply, sum_fin_2x1, Matrix.mul_apply, Fin.sum_univ_two]
-    simp only [Matrix.submatrix_apply, Matrix.kroneckerMap_apply, finProdFinEquiv_symm_apply]
-    fin_cases i <;> fin_cases j <;>
-      simp [repS3Irrep, repS3CG, Fin.divNat, Fin.modNat, Matrix.one_apply]
   | 1, 2, 1 =>
-    match g with
-    | 0 => exact kron_121_diag
-    | 1 => exact kron_121_diag
-    | 2 => exact kron_121_diag
-    | 3 => exact kron_121_anti
-    | 4 => exact kron_121_anti
-    | 5 => exact kron_121_anti
+    obtain ⟨u, v, -, -, -, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := repS3Irrep_rotation_or_reflection g <;>
+      rw [h1, h2] <;> refine (congrArg (· * _) (kronecker_scalar_submatrix _ _)).trans ?_
+    · change ((1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 • diag2 u v) * !![-1, 0; 0, 1] =
+        !![-1, 0; 0, 1] * diag2 u v
+      simp [diag2]
+    · change ((-1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 • anti2 u v) * !![-1, 0; 0, 1] =
+        !![-1, 0; 0, 1] * anti2 u v
+      simp [anti2]
   | 2, 1, 1 =>
-    match g with
-    | 0 => exact kron_211_diag
-    | 1 => exact kron_211_diag
-    | 2 => exact kron_211_diag
-    | 3 => exact kron_211_anti
-    | 4 => exact kron_211_anti
-    | 5 => exact kron_211_anti
+    obtain ⟨u, v, -, -, -, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := repS3Irrep_rotation_or_reflection g <;>
+      rw [h1, h2] <;> refine (congrArg (· * _) (scalar_kronecker_submatrix _ _)).trans ?_
+    · change ((1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 • diag2 u v) * !![1, 0; 0, -1] =
+        !![1, 0; 0, -1] * diag2 u v
+      simp [diag2]
+    · change ((-1 : Matrix (Fin 1) (Fin 1) ℂ) 0 0 • anti2 u v) * !![1, 0; 0, -1] =
+        !![1, 0; 0, -1] * anti2 u v
+      simp [anti2]
   | 1, 1, 0 =>
-    match g with
-    | 0 => exact kron_diag2_intertwine_110 (mul_one 1)
-    | 1 => exact kron_diag2_intertwine_110 omega3_mul_sq
-    | 2 => exact kron_diag2_intertwine_110 omega3_sq_mul
-    | 3 => exact kron_anti2_intertwine_110 (mul_one 1)
-    | 4 => exact kron_anti2_intertwine_110 omega3_mul_sq
-    | 5 => exact kron_anti2_intertwine_110 omega3_sq_mul
+    obtain ⟨u, v, huv, -, -, ⟨h1, -⟩ | ⟨h1, -⟩⟩ := repS3Irrep_rotation_or_reflection g <;> rw [h1]
+    · exact (kron_diag2_mul_column huv _ _).trans (Matrix.mul_one _).symm
+    · exact (kron_anti2_mul_column huv _ _).trans (Matrix.mul_one _).symm
   | 1, 1, 2 =>
-    match g with
-    | 0 => exact kron_diag2_intertwine_112 (mul_one 1)
-    | 1 => exact kron_diag2_intertwine_112 omega3_mul_sq
-    | 2 => exact kron_diag2_intertwine_112 omega3_sq_mul
-    | 3 => exact kron_anti2_intertwine_112 (mul_one 1)
-    | 4 => exact kron_anti2_intertwine_112 omega3_mul_sq
-    | 5 => exact kron_anti2_intertwine_112 omega3_sq_mul
+    obtain ⟨u, v, huv, -, -, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := repS3Irrep_rotation_or_reflection g <;>
+      rw [h1, h2]
+    · exact (kron_diag2_mul_column huv _ _).trans (Matrix.mul_one _).symm
+    · refine (kron_anti2_mul_column huv _ _).trans ?_
+      rw [Matrix.mul_neg, Matrix.mul_one]
+      ext i j; fin_cases i <;> fin_cases j <;> simp [repS3CG]
   | 1, 1, 1 =>
-    match g with
-    | 0 => exact kron_diag2_intertwine_111 (mul_one 1) (mul_one 1)
-    | 1 => exact kron_diag2_intertwine_111 hsq omega3_sq_mul_sq
-    | 2 => exact kron_diag2_intertwine_111 omega3_sq_mul_sq hsq
-    | 3 => exact kron_anti2_intertwine_111 (mul_one 1) (mul_one 1)
-    | 4 => exact kron_anti2_intertwine_111 hsq omega3_sq_mul_sq
-    | 5 => exact kron_anti2_intertwine_111 omega3_sq_mul_sq hsq
+    obtain ⟨u, v, -, hu, hv, ⟨h1, -⟩ | ⟨h1, -⟩⟩ := repS3Irrep_rotation_or_reflection g <;> rw [h1]
+    · exact kron_diag2_intertwine_111 hu hv
+    · exact kron_anti2_intertwine_111 hu hv
   | 0, 0, 1 | 0, 0, 2 | 0, 1, 0 | 0, 1, 2 | 0, 2, 0 | 0, 2, 1
   | 1, 0, 0 | 1, 0, 2 | 1, 2, 0 | 1, 2, 2
   | 2, 0, 0 | 2, 0, 1 | 2, 1, 0 | 2, 1, 2 | 2, 2, 1 | 2, 2, 2 => exact μ.elim0
@@ -716,7 +708,7 @@ private theorem repS3_fusion_decomp (a b : Fin 3) :
           ((repS3Irrep a i) ⊗ₖ (repS3Irrep b i)).submatrix
             finProdFinEquiv.symm finProdFinEquiv.symm := by
         simp only [MPOTensor.mulTensor_apply, repS3MPO]
-        rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [Ne.symm hki]) (by simp)]; simp
+        rw [Fintype.sum_eq_single i (fun k hki ↦ by simp [Ne.symm hki])]; simp
       rw [hmul, repS3Irrep_kronecker_decomp]
       exact Finset.sum_congr rfl fun q _ ↦ by simp [repS3MPO]
     · have hmul : mulTensor (repS3MPO a) (repS3MPO b) (i, j) = 0 := by
@@ -739,7 +731,7 @@ private theorem repS3_action_decomp (a x : Fin 3) :
         ((repS3Irrep a g) ⊗ₖ (repS3Irrep x g)).submatrix
           finProdFinEquiv.symm finProdFinEquiv.symm := by
       simp only [MPOTensor.actTensor_apply, repS3MPO]
-      rw [Finset.sum_eq_single g (fun k _ hkg ↦ by simp [Ne.symm hkg]) (by simp)]; simp
+      rw [Fintype.sum_eq_single g (fun k hkg ↦ by simp [Ne.symm hkg])]; simp
     rw [hact, repS3Irrep_kronecker_decomp]
 
 /-- Schur orthogonality of the three irreducible representations of `S₃` gives a block-scalar
@@ -801,41 +793,23 @@ def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim wher
   hO₀_unit := fun i j ↦ by simp [repS3MPO, repS3Irrep]
   hO₁_unit := fun i j ↦ by simp [repS3MPO, repS3Irrep]
   hM_unit := fun x y ↦ by fin_cases x <;> fin_cases y <;> rfl
-  hVA₀_unit := fun x μ r' k α ↦ by
-    match x with
-    | 0 | 2 => fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.conjTranspose_apply])
-  hWA₀_unit := fun x μ α k r' ↦ by
-    match x with
-    | 0 | 2 =>
-      fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG, Matrix.one_apply]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
-  hVA₁_unit := fun x μ r' k α ↦ by
-    match x with
-    | 0 | 2 => fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.conjTranspose_apply])
-  hWA₁_unit := fun x μ α k r' ↦ by
-    match x with
-    | 0 | 2 =>
-      fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG, Matrix.one_apply]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
+  hVA₀_unit := by exact repS3CG_unit_conjTranspose
+  hWA₀_unit := by exact repS3CG_unit
+  hVA₁_unit := by exact repS3CG_unit_conjTranspose
+  hWA₁_unit := by exact repS3CG_unit
   hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
     (by exact repS3MPO_isNormal) repS3MPO_blocksNotGaugePhaseEquiv
 
 private theorem repS3MPO_row (a : Fin 3) (i j : Fin 6) :
     ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0 := by
-  rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, Ne.symm hki]) (by simp)]
+  rw [Fintype.sum_eq_single i (fun k hki ↦ by simp [repS3MPO, Ne.symm hki])]
   by_cases hij : i = j
   · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).1
   · simp [repS3MPO, hij, Ne.symm hij]
 
 private theorem repS3MPO_col (a : Fin 3) (i j : Fin 6) :
     ∑ k, (repS3MPO a (k, i))ᴴ * repS3MPO a (k, j) = if i = j then 1 else 0 := by
-  rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, hki]) (by simp)]
+  rw [Fintype.sum_eq_single i (fun k hki ↦ by simp [repS3MPO, hki])]
   by_cases hij : i = j
   · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).2
   · simp [repS3MPO, hij]

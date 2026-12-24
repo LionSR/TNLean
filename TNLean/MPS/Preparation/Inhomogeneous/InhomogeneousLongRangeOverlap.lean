@@ -6,6 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeSectorSum
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Analysis.Norm.NormedRingTelescoping
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 
 /-!
 # Ordered sector-overlap telescoping for inhomogeneous weighted block sums

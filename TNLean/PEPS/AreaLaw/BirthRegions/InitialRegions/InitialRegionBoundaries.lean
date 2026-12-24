@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
 public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-public import Mathlib.Analysis.Convex.Topology
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import QICLean.ManyBody.Sites.Template.Defs
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Initial region boundaries avoid the integer lattice

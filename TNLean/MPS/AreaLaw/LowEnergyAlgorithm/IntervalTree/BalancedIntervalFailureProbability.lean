@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.BalancedIntervalFailure
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IntervalSamplingChoices
-public import QICLean.Probability.Measure.FiniteProductSectionProbability
+import QICLean.Probability.Measure.FiniteProductSectionProbability
 
 /-!
 # Root failure from guarded coordinate sections

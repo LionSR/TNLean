@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralFull
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical

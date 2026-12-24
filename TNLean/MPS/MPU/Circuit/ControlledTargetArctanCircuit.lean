@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.List.GetD
 public import TNLean.MPS.MPU.Circuit.ControlledTargetMixingAngle
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Const
+public import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Operations.Eq
+import Std.Tactic.BVDecide.Normalize.Canonicalize
 
 /-!
 # Boolean circuits for arctangent and Givens angles

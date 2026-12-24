@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.OrientedCopyParentTransport
 
 /-!

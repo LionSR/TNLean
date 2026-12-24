@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOne
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Examples.AKLT.AKLT
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # AKLT: the polynomial Hamiltonian and the spin-2 projector

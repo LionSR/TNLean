@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Symmetries retaining a local physical matrix

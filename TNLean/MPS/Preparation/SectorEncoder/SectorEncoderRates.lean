@@ -5,13 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 public import TNLean.MPS.Preparation.SectorEncoder.SectorEncoder
-public import TNLean.MPS.Preparation.SectorEncoder.ExactSectorEncoder
-public import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-public import QICLean.Circuit.Compile.ImageReflection
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
+import TNLean.MPS.Preparation.SectorEncoder.ExactSectorEncoder
+import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Circuit.Compile.ImageReflection
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import QICLean.Analysis.Isometry.FramePerturbation
 
 /-!
 # Phase-sensitive rates for complete sector encoders

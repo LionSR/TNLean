@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
-public import QICLean.Analysis.Projection.PosSemidefSupport
 public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Analysis.Projection.PosSemidefSupport
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Iterated invariant-projection splitting: irreducible block decomposition

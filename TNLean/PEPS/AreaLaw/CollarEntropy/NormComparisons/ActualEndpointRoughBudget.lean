@@ -5,15 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-public import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransportEndpoints
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+import QICLean.ManyBody.Replica.Bell.PrevectorRoughUpper
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import QICLean.ManyBody.Replica.CompressedSite.CompressedTypicalLabelMass
 
 /-!
 # The actual endpoint log-norm budget for one physical sequence

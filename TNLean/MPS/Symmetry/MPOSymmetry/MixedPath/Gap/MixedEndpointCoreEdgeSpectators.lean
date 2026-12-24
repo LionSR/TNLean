@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointEdgeProjectors
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SpectatorTransport
+public import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Exterior spectator factors in the normalized endpoint edges

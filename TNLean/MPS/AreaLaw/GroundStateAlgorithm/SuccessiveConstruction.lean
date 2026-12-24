@@ -7,11 +7,11 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
 public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ChainPaddingGroundState
-public import TNLean.MPS.AreaLaw.ViableSet.PrefixColumn
-public import QICLean.Analysis.Projection.PhaseError
+import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # The sweep

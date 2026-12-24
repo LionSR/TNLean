@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Kraus.NormalCommutant
 
 /-!
 # Invertible physical coordinates on an injective square support

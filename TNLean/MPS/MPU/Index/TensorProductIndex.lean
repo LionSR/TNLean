@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.MPU.Index.IdentityIndex
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
 public import TNLean.MPS.MPU.CanonicalForm.TensorProductCanonicalForm
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # Tensor-product additivity of the MPU index

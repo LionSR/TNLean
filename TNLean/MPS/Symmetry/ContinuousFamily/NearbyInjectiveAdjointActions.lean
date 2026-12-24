@@ -7,12 +7,6 @@ module
 
 public import QICLean.Analysis.Norm.FrobeniusHilbert
 public import QICLean.Kraus.Injectivity
-public import Mathlib.Analysis.Normed.Operator.Banach
-public import Mathlib.Analysis.Normed.Operator.BoundedLinearMaps
-public import Mathlib.Analysis.Normed.Ring.Units
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.GCongr
 public import TNLean.MPS.Tensor
 
 /-!

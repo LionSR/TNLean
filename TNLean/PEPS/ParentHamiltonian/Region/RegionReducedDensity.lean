@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-public import QICLean.Channel.Schmidt.MaximalOverlap
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Reduced densities and local PEPS ground spaces

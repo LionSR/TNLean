@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # The `m`-factor `Ω`-contraction for the periodic-overlap Case 3

@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
-public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The canonical parent interaction of the matrix-unit fixed point

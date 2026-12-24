@@ -6,15 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.LowEnergy.HierarchyEnergy
-public import Mathlib.Data.Finset.NoncommProd
 public import QICLean.Algebra.Combinatorics.DyadicBlock
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.LowEnergy.HierarchyLevels
+public import QICLean.ManyBody.Sites.Support
+import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
 
 /-!
 # The final states of the hierarchy on supersites

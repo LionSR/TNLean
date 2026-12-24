@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.ComplexOfRing
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 public import TNLean.MPS.Operator.ReductionComposition
 

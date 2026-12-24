@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatFull
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoHighAhatM
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # High-`â` (`dim â(S) ∈ {m, m + 1}`) expansion for `(m, 1)`-compressed subspaces
@@ -101,8 +106,9 @@ private lemma exists_isUnit_mem_sq_of_dim_ahat_m_minor {k : ℕ}
     · have hEq : ((L * Z).submatrix σ id).submatrix (idxE m).succAbove (idxW m).succAbove =
           s • P.submatrix (idxE m).succAbove (idxW m).succAbove +
           Q.submatrix (idxE m).succAbove (idxW m).succAbove := Matrix.ext fun i j => by
-        simp only [Z, Q, P, Matrix.submatrix_apply, Matrix.mul_add, Matrix.mul_smul,
-          Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, add_comm]
+        change (L * (Z₁ + s • (Mb * A0))) _ _ = s * (L * (Mb * A0)) _ _ + (L * Z₁) _ _
+        rw [Matrix.mul_add, Matrix.mul_smul, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
+          add_comm]
       rw [hEq]; simpa [pM, polyDetLinear_eval] using hs 1 (Finset.mem_univ 1)
   rw [Matrix.det_permute σ] at hDet
   have hLZ : (L * Z).det ≠ 0 := fun h0 => hDet (by rw [h0, mul_zero])

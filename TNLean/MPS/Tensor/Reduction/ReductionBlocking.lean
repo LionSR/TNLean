@@ -6,8 +6,13 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Combinatorics.CommonBufferLength
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Reduction.ReductionResidual
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
+public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.Attr
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Rectangular reductions under physical blocking

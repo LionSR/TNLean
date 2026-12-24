@@ -6,8 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Rings.Zsqrt2Ring
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
-public import TNLean.MPS.Operator.Product.DirectSum
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.Operator.Product.DirectSum
 
 /-!
 # Fusion of periodic operators from a letter identity over `ℤ[√2]`

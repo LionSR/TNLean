@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
-public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalLocalEquivalence
-public import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalLocalEquivalence
+import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
 
 /-!
 # Physical densities and local equivalence from simple connectedness

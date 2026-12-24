@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.MixedMap.SpectralRadius
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.Transfer
 
 /-!
 # Injective transfer-gap corollaries

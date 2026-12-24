@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedInitialScale
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankLog
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankScale
 
 /-!
 # The uniform fourth-root logarithmic rank comparison

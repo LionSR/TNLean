@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
+import TNLean.PEPS.FundamentalTheorem.Injective.TensorFactorScalar
 
 /-!
 # Uniqueness modulo balanced edge scalars

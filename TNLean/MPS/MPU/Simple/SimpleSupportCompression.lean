@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
-public import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+public import QICLean.Analysis.Support.ReducedProjection
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import TNLean.MPS.MPU.CanonicalForm.ReducedRepresentative
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Simplicity under support compression

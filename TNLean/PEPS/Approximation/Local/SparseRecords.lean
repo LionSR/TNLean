@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Local.ShiftRecords
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Physical shift records for arbitrary tested sites

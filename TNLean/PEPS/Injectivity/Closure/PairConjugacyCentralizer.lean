@@ -7,8 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
 public import Mathlib.Algebra.Group.ConjFinite
-public import Mathlib.Logic.Equiv.Sum
-public import Mathlib.Data.Fintype.Sigma
+import Mathlib.Tactic.NormNum.Ineq
+import Mathlib.Tactic.NormNum.Pow
 
 /-!
 # Centralizer conjugacy classes and commuting torus closures

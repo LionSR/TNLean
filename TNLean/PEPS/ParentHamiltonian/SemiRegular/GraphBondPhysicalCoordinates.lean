@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
-public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 
 /-!
 # Whole-graph physical bond coordinates

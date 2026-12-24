@@ -6,16 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import Mathlib.LinearAlgebra.Multilinear.Basic
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
 public import TNLean.MPS.Transfer.ObservableTransfer
-public import QICLean.Algebra.Word.OrderedProduct
-public import QICLean.Kraus.Transfer
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import QICLean.Kraus.Injectivity
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Kraus.Transfer
 
 /-!
 # Both physical endpoints on dimension-bounded blocks

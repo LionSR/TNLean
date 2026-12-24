@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.InjectiveRangeProjector
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Continuity of finite-window MPS ground-space maps

@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Exact.ExactFiniteException
-public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
+public import TNLean.Network.Party.PartyColumnInput
+public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
+public import TNLean.PEPS.Tensor.SquareLattice.Basic
+import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 
 /-!
 # The polynomial PEPS approximation from a compressed dyadic operator network

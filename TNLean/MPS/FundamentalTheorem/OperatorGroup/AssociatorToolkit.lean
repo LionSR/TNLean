@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.ComplexOfInt
-public import QICLean.Algebra.Matrix.ComplexOfRing
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Tools for computing anomaly three-cochains of explicit representations

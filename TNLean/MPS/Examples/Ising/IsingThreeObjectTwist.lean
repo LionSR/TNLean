@@ -5,13 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
 public import TNLean.MPS.Examples.Ising.IsingSectorAction
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Operator.Product.DirectSum
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # The full three-object Ising bond object

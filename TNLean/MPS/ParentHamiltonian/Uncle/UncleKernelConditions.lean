@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Local conditions for the actual uncle Hamiltonian kernel

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Trees of register gates on blocks of any length

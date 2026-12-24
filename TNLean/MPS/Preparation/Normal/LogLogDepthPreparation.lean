@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Normal.DepthLogBound
-public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 public import QICLean.Circuit.Model.Measurement
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Circuit.Geometry.Ring
+import TNLean.MPS.Preparation.Normal.DepthLogBound
+import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
 
 /-!
 # Preparation with measurements in depth `O(log log(N/ε))`

@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Logic.Equiv.Fin.Rotate
-
-public import QICLean.Algebra.Combinatorics.IndexInduction
 public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 public import TNLean.PEPS.Tensor.Network.IsoTransport
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Graph.Region.CycleArcRegion
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Bond dimensions of a cyclically invariant injective MPS

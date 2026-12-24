@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Tactic.NormNum
 
 /-!
 # Exact arithmetic for CPSV16 Examples 4.10 and 4.11

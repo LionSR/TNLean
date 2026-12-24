@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ComplexArithmeticHeights
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ComplexArithmeticHeights
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Heights of actual recorded complex-arithmetic operands

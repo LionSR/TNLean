@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-public import TNLean.MPS.Operator.BoundaryActionTreeEntries
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # Deriving mixed-endpoint adjoint closure from periodic duality and fusion L-symbols

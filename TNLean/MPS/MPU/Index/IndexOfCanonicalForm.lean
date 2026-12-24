@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-public import TNLean.MPS.MPU.Index.Index
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.MPU.Index.BlockingRanks
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Index.BlockingRanks
 
 /-!
 # The index of an MPU tensor in canonical form from its own cuts

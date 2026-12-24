@@ -5,7 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Operator.Product.ActionTensor
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
 
 /-!
 # Matrix product operator symmetries: definitions

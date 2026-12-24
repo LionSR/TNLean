@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 
 /-!

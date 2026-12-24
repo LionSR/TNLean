@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BNT.Basic
-public import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
-public import TNLean.MPS.Transfer.Primitivity.Bounds
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor
+import TNLean.MPS.Transfer.Primitivity.Bounds
+import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
+import QICLean.Kraus.PrimitiveFixedPoint.Irreducible
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Normality consequences of TP-primitive irreducible blocks

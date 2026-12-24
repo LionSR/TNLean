@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 
 /-!
 # The marginal-tail parameter of a general cut

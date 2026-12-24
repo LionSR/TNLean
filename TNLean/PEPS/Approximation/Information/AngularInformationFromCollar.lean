@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.AngularInformationBound
 public import TNLean.PEPS.Approximation.Information.AngularSingleScaleReset
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Angular information from the sublinear collar estimate

@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
+public import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
 
 /-!
 # The approximating state fails for a block of multiplicity two

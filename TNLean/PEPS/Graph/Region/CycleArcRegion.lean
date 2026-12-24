@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.Circulant
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
+public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
 # Arcs of consecutive sites on the cycle graph

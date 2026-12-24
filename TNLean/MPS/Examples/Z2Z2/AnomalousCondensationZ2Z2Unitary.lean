@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: physical unitarity of the two-qubit group tensors

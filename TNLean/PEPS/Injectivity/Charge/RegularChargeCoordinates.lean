@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.TranslatedOrthogonality
-public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.RepresentationTheory.Character
+import QICLean.Representation.Character.TranslatedOrthogonality
+import QICLean.Representation.Character.Projector
 
 /-!
 # Actual two-site charge coordinates

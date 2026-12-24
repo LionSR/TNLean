@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The Fundamental Theorem and gauge uniqueness from normal arc windows

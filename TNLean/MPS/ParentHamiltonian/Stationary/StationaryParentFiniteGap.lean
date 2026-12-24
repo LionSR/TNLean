@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
-public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.SuppliedIsometryInsertion
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 
 /-!
 # Finite and infinite parent gaps for stationary MPS states

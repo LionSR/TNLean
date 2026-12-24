@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryKronecker
 public import TNLean.MPS.MPU.Simple.SourceFactorChoice
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
+public import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 
 /-!
 # The gate statements for every choice of compact decompositions

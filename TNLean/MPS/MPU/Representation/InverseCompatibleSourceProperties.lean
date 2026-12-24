@@ -6,8 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
-public import TNLean.MPS.MPU.Simple.SourceXPhysicalNormalization
-public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.SourceXPhysicalNormalization
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Normalizations and physical closures of inverse-compatible source factors

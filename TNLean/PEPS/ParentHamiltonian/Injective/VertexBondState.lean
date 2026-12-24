@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+import TNLean.PEPS.ParentHamiltonian.Region.RegionFullGroundSpace
 
 /-!
 # The closed PEPS vector as the image of the virtual Bell product

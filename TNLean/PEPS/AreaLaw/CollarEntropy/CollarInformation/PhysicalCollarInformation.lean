@@ -8,7 +8,6 @@ module
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.TemplateFinalInformation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The physical sublinear collar bound

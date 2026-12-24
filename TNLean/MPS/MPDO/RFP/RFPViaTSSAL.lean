@@ -8,7 +8,7 @@ module
 public import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Saturation of the area law for MPDO renormalization fixed points

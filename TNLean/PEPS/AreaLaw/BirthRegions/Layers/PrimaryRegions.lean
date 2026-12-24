@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import Mathlib.Topology.MetricSpace.Bounded
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Primary birth regions between periodic belts

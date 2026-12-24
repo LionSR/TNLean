@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import TNLean.MPS.Tensor.CyclicWindowIndex
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Physical transport of the sector product realization

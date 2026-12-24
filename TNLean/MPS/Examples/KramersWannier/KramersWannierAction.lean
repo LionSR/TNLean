@@ -6,10 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.Examples.KramersWannier.KramersWannier
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Kramers–Wannier duality on product and GHZ states

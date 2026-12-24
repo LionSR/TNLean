@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Injectivity.GInjective.BasisRepresentation
+import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # The group-basis Gram identity of a regular isometric site

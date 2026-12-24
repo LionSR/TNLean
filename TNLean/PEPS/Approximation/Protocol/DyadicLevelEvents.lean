@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicLevelFrames
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
+import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
 
 /-!
 # Direct repaintings and resizes as changes of the protocol

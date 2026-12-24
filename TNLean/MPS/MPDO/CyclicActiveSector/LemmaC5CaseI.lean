@@ -5,25 +5,23 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
-public import QICLean.Algebra.Kronecker.PiKronecker
-public import QICLean.Algebra.PerronFrobenius.Idempotent
-public import QICLean.Algebra.PerronFrobenius.PerronVector
-public import QICLean.Algebra.PerronFrobenius.RankOne
-public import QICLean.Algebra.PerronFrobenius.Substochastic
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.MPDO.PhysicalSector.ActiveSectorTraceMatrixZCL
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
-public import TNLean.MPS.CanonicalForm.VerticalForm.Purity
-public import TNLean.MPS.Operator.Simple.SectorEtaPositivity
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+import QICLean.Algebra.Matrix.MatrixCyclicTracePower
+import QICLean.Algebra.PerronFrobenius.PerronVector
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+import TNLean.MPS.CanonicalForm.VerticalForm.Purity
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.MPS.MPDO.PhysicalSector.NeighboringTraceObstruction
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.PerronFrobenius.Idempotent
+import QICLean.Algebra.PerronFrobenius.RankOne
+import QICLean.Algebra.PerronFrobenius.Substochastic
 
 /-!
 # Lemma C.5 Case I: active-sector trace matrix components

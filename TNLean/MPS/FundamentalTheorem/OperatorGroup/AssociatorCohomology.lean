@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 
 /-!
 # The anomaly class in degree-three group cohomology

@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciActionDecomposition
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # The multiplicity L matrix of the Fibonacci regular module equals F
@@ -151,6 +153,10 @@ private theorem action_crossGolden : ∀ (a b x y : Fin 2)
         fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩ =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibNimDim y)) (Fin (fibNimDim y)) GoldenInt) := by
+  intro a b x y p q
+  rw [← Matrix.tabulate_eq (sequentialAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (fusionActionSynthesisGolden _ _ _ _)]
+  revert a b x y p q
   delta sequentialAnalysisGolden fusionActionSynthesisGolden
   decide_sparse [fusionSyn_tab, actionAna_tab, actionSyn_tab]
 
@@ -161,6 +167,10 @@ private theorem action_inverseCrossGolden : ∀ (a b x y : Fin 2)
         sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibNimDim y)) (Fin (fibNimDim y)) GoldenInt) := by
+  intro a b x y q p
+  rw [← Matrix.tabulate_eq (fusionActionAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (sequentialSynthesisGolden _ _ _ _)]
+  revert a b x y q p
   delta fusionActionAnalysisGolden sequentialSynthesisGolden
   decide_sparse [fusionAna_tab, actionAna_tab, actionSyn_tab]
 
@@ -171,6 +181,12 @@ private theorem action_crossFinalGolden : ∀ (a b x y v : Fin 2), y ≠ v →
         fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ = 0 ∧
       fusionActionAnalysisGolden a b x ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ *
         sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ = 0 := by
+  intro a b x y v hyv p q
+  rw [← Matrix.tabulate_eq (sequentialAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (fusionActionSynthesisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (fusionActionAnalysisGolden _ _ _ _),
+    ← Matrix.tabulate_eq (sequentialSynthesisGolden _ _ _ _)]
+  revert a b x y v hyv p q
   delta sequentialAnalysisGolden sequentialSynthesisGolden
     fusionActionAnalysisGolden fusionActionSynthesisGolden
   decide_sparse [fusionAna_tab, fusionSyn_tab, actionAna_tab, actionSyn_tab]
@@ -320,14 +336,27 @@ def fusionRightSynthesisGolden (a b x y : Fin 2)
     fusionSynthesisGolden b x p.1 p.2.1 (finProdFinEquiv (v.1.2, v.2)) t *
       fusionSynthesisGolden a p.1 y p.2.2 (finProdFinEquiv (v.1.1, t)) u
 
+/-- A product over an index with three factors, with the entries of both matrices tabulated. -/
+private theorem mul_eq_tabulate_mul {l m n k o : ℕ}
+    (A : Matrix (Fin l) ((Fin m × Fin n) × Fin k) GoldenInt)
+    (B : Matrix ((Fin m × Fin n) × Fin k) (Fin o) GoldenInt) :
+    let e := finProdFinEquiv.symm.trans
+      (Equiv.prodCongr (finProdFinEquiv (m := m) (n := n)).symm (Equiv.refl (Fin k)))
+    A * B = Matrix.tabulate (A.submatrix id e) * Matrix.tabulate (B.submatrix e id) := by
+  intro e
+  rw [Matrix.tabulate_eq, Matrix.tabulate_eq, Matrix.submatrix_mul_equiv, Matrix.submatrix_id_id]
+
 private theorem fusion_crossGolden : ∀ (a b x y : Fin 2)
     (q : FusionLeftMultiplicity fibMult a b x y)
     (p : FusionRightMultiplicity fibMult a b x y),
     fusionLeftAnalysisGolden a b x y q * fusionRightSynthesisGolden a b x y p =
       fibFSymbolGolden a b x y q.1 p.1 •
         (1 : Matrix (Fin (fibBlockDim y)) (Fin (fibBlockDim y)) GoldenInt) := by
+  intro a b x y q p
+  rw [mul_eq_tabulate_mul]
+  revert a b x y q p
   delta fusionLeftAnalysisGolden fusionRightSynthesisGolden
-  decide_sparse [fusionAna_tab, fusionSyn_tab, Matrix.mul_eq_sum_sparseMulEntry]
+  decide_sparse [fusionAna_tab, fusionSyn_tab]
 
 /-- The same fusion gauge gives the printed Fibonacci F symbols, using
 `fusionFMatrix`'s left-analysis/right-synthesis orientation. -/

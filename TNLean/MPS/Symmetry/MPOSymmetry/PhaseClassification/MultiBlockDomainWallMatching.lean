@@ -5,8 +5,23 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallEnergy
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallAlgebra
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSpectralContinuity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDomainWallEnergy
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Kraus.MixedMap.Gap
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Anti-translation-invariant domain-wall block non-collision and bijective limit matching

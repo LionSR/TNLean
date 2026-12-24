@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
-public import TNLean.MPS.Operator.Simple.CommutingForm
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Periodic placement of monomial local operators

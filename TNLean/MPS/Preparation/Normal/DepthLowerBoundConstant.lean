@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Normal.DepthLowerBound
-public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.Preparation.Normal.DepthLowerBound
+import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 
 /-!
 # The depth lower bound with the constant `ξ/4`, and depth `Θ(log N)`

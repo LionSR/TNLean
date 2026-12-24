@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
-public import QICLean.Channel.PartialTrace.ProtocolDensityError
-public import Mathlib.Algebra.Group.Indicator
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Logic.Equiv.Fin.Basic
+public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
+public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPath
+import QICLean.Channel.PartialTrace.ProtocolDensityError
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The conditional chronological middle sweep

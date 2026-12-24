@@ -6,15 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
-public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Channel.Schwarz.Basic
-public import QICLean.Channel.Schwarz.RussoDye
 public import QICLean.Kraus.MixedMap.SpectralRadius
-public import QICLean.Channel.OperatorMean.BlockDiagonal
-public import QICLean.Spectral.Radius.PowerDecay
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryTraceClosure
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import QICLean.Channel.OperatorMean.BlockDiagonal
+import QICLean.Spectral.Radius.PowerDecay
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryTraceClosure
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # The four finite-chain uncle boundary sectors

@@ -8,6 +8,10 @@ module
 public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
 public import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockDirectSum
+public import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Anomalous `ℤ/3` example: compression of the stacked square of the condensation defect

@@ -5,15 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # The nonwrapping open-chain parent Hamiltonian

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
 /-!
 # Compatibility of virtual comparisons across a regular cut

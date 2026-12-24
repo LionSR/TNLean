@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
-public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
 # Full parent-space transport for a fixed G-injective virtual representation

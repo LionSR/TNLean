@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPhysicalMaps
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Two-site blocked renormalization of the physical-sector tensor

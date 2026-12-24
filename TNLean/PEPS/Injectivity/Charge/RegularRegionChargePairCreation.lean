@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Charge.RegularChargePair
 public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargeMotion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # Charge-pair preparation in the actual internal references of a regular block

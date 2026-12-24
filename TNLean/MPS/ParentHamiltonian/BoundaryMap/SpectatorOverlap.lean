@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 
 /-!
 # Overlap bounds with spectator sites

@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.JordanChevalley
-public import QICLean.Algebra.Matrix.RankOneFactorization
-public import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 public import TNLean.MPS.Tensor.Reduction.Reduction
-public import TNLean.MPS.Tensor.Reduction.ReductionCrossMatrix
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Matrix.RankOneFactorization
+import QICLean.Spectral.Eigenvalue.SemisimpleTracePowers
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.Tensor.Reduction.ReductionCrossMatrix
+import Mathlib.LinearAlgebra.JordanChevalley
 
 /-!
 # Equality-case and corrected proportional rectangular reductions

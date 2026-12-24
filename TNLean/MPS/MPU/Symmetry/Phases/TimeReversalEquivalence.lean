@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalStrictEquivalence
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignTensorProduct
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalStrictEquivalence
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignTensorProduct
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 
 /-!
 # The second time-reversal sign is an invariant of equivalence

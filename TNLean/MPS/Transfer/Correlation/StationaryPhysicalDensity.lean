@@ -7,8 +7,10 @@ module
 
 public import TNLean.MPS.Transfer.ObservableTransfer
 public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Kraus.Blocking
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Tensor.Physical.Blocking
+import QICLean.Kraus.Transfer
 
 /-!
 # Stationary physical block densities

@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
-public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Examples.PVBS.PVBS
+import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The pure one-particle projector on adjacent windows

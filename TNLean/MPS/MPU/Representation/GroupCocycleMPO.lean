@@ -7,9 +7,9 @@ module
 
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Group matrix product operators from a three-cocycle: the periodic representation

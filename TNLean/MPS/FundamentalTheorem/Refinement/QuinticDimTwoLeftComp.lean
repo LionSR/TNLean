@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticDimTwoRightKer
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Quintic dimension-2 `â` left-kernel and `(2, 1)`-compression elimination

@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
-public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
 
 /-!
 # Uniqueness of the torus gauge family up to a multiplicative constant

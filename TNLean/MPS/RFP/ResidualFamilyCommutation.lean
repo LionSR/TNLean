@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-public import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-public import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
 public import TNLean.MPS.RFP.ResidualFamilySupport
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
 
 /-!
 # Commutation for a residual-isometry family

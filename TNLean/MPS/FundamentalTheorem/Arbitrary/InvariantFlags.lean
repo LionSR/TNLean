@@ -8,6 +8,9 @@ module
 public import Mathlib.RingTheory.FiniteLength
 public import QICLean.Algebra.Module.Subquotient
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # Invariant flags of an arbitrary tensor

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.OpenMPS.ProductReplacement
-public import QICLean.Algebra.Matrix.RankOneFactorization
 public import QICLean.Analysis.TensorProduct.CyclicInsertion
-public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.OpenMPS.ProductReplacement
+import QICLean.Algebra.Matrix.RankOneFactorization
+import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 
 /-!
 # Products of consecutive copies on a chain

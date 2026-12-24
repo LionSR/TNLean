@@ -7,8 +7,9 @@ module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
 public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-public import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 
 /-!
 # Multiplicity restoration for coherent weighted block families

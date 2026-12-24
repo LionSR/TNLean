@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
 public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingWitness
 
 /-!
 # Boundary block-window trace reconstruction

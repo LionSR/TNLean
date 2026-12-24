@@ -5,10 +5,23 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.OrthogonalSectors
-public import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
-public import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.Algebra.OrthogonalSectors
+import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
+import TNLean.MPS.ParentHamiltonian.Stationary.StationarySupportCompression
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Kraus.BlockedConfiguration
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableTranslationInvariance
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Minimal auxiliary-algebra representations of stationary MPS generators

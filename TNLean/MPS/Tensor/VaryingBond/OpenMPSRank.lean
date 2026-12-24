@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.Algebra.Module.FinSpanOfFinrank
+import QICLean.Algebra.Module.FinSpanOfFinrank
 
 /-!
 # Matrix product states from cut ranks

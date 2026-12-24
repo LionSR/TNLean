@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
-public import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
-public import QICLean.Channel.OperatorMean.PowerDerivative
-public import QICLean.Channel.KrausMap.KrausCPTP
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGram
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramAsymptotics
+import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
+import QICLean.Channel.OperatorMean.PowerDerivative
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Linear bounds for the moving-wall Gram matrix

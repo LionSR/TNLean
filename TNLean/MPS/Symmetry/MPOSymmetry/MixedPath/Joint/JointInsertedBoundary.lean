@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointIntersection
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Joint inserted boundary maps

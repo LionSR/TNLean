@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
-public import TNLean.MPS.Operator.Simple.CommutingForm
+public import QICLean.ManyBody.Sites.Lattice.Ring
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 
 /-!
 # Commutativity of adjacent physical-sector bonds

@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.PEPS.Examples.ToricCode.KitaevNativeGlobalBlocking
 public import TNLean.PEPS.Examples.ToricCode.KitaevPhysicalSupportReduction
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
-public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
 
 /-!
 # Global twisted-sector checkerboard blocking and depth-1 parity-disentangler tiling

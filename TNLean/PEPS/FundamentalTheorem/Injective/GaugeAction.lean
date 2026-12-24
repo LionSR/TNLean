@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.Blocking
-public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
-public import TNLean.PEPS.Tensor.Network.VirtualInsertion
-public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 /-!

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
-public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Physical linear maps on actual torus contractions

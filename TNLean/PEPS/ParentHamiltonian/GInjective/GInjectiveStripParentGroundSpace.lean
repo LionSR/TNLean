@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveStripIntersection
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveStripIntersection
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 
 /-!
 # Ground spaces of heterogeneous open strips

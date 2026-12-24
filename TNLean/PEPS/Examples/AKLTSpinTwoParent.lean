@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Polynomial.Coeff
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import TNLean.PEPS.Examples.AKLT
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.LinearAlgebra.Trace
 
 /-!
 # Spin-2 AKLT tensor, irreducible SU(2) representation, and torus parent Hamiltonian
@@ -433,8 +434,12 @@ theorem spinTwoRep_irreducible (W : Submodule ℂ (Fin 5 → ℂ))
     (show (spinTwoRep ud : M5) *ᵥ w = fun m => lam m * w m by
       change spinTwoRepMatrix (Matrix.diagonal ![z, cz]) *ᵥ w = _; rw [spinTwoRepMatrix_diagonal,
         hlam]; exact funext fun m => mulVec_diagonal _ _ m) ▸ hW ud w hw
-  have hlam_inj : ∀ i j : Fin 5, i ≠ j → lam i ≠ lam j := fun i j hij hEq => by
-    fin_cases i <;> fin_cases j <;> simp [lam, Complex.ext_iff] at hij hEq <;> norm_num at hEq
+  let im₀ : Fin 5 → ℤ := ![-336, 600, 0, -600, 336]
+  have him (i : Fin 5) : (lam i).im * 625 = im₀ i := by
+    fin_cases i <;> norm_num [lam, im₀]
+  have hlam_inj : ∀ i j : Fin 5, i ≠ j → lam i ≠ lam j := fun i j hij hEq => hij
+    ((by decide : Function.Injective im₀) (Int.cast_injective
+      ((him i).symm.trans ((congrArg (fun x => x.im * 625) hEq).trans (him j)))))
   have hsingle {w : Fin 5 → ℂ} (hw : w ∈ W) (m₀) (hm₀ : w m₀ ≠ 0) : Pi.single m₀ (1 : ℂ) ∈ W := by
     let p (S : Finset (Fin 5)) : Fin 5 → ℂ := fun m => (∏ j ∈ S, (lam m - lam j)) * w m
     have hprod (S) : p S ∈ W := Finset.induction_on S (by simpa [p] using hw) fun a S ha ih =>
@@ -789,9 +794,12 @@ private theorem akltBondProjector_mulVec_of_involution {u v : TV} (huv : u ≠ v
         Function.update_self, Function.update_of_ne huv, Function.update_self, kronecker_apply]
       ring
   let sw := swapTwoBits (V := TV) u v j₁ j₂
-  let φ := (show Function.Involutive sw from fun τ => funext fun w => funext fun k => by
-    by_cases hwv : w = v <;> by_cases hwu : w = u <;> by_cases hk1 : k = j₁ <;>
-      by_cases hk2 : k = j₂ <;> simp_all [sw, swapTwoBits]).toPerm
+  let φ := (show Function.Involutive sw from fun τ => funext fun w => by
+    by_cases hwv : w = v
+    · subst hwv; simp [sw, swapTwoBits, huv]
+    · by_cases hwu : w = u
+      · subst hwu; simp [sw, swapTwoBits, huv]
+      · simp [sw, swapTwoBits, hwv, hwu]).toPerm
   have hneg (τ) : F (φ τ) = -F τ := by
     have hpw : pairWeight (φ τ u, φ τ v) = pairWeight (τ u, τ v) := by
       change pairWeight (sw τ u, sw τ v) = _

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRColumn
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Adaptive pivoted QR sweep

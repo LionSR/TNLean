@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceUV
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # The three-legged decomposition of a simple MPU in canonical form II
