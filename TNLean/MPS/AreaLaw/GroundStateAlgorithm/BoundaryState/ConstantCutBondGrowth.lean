@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
+import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 
 /-!
 # The constant bond dimension grows as `exp (O (ε⁻¹ log³ d log 1/δ))`

@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantCutBondGrowth
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.TheoremOne
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantCutBondGrowth
+import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
 
 /-!
 # The exponent `2 ^ O(log³ d / ε)` of Theorem 1

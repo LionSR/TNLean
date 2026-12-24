@@ -6,10 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.SupportedDecomposition
-public import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # The gap of a nearest-neighbour chain is at most two
