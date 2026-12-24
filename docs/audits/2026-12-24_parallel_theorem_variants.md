@@ -1,6 +1,6 @@
 # Parallel variants of one theorem
 
-Two developments in the tensor-network core stated the same theorem several times under
+Several developments in the tensor-network core stated the same theorem several times under
 slightly different hypotheses. Each now has one statement, from which the printed forms follow.
 
 ## Symmetry of the isometric deformation
@@ -54,5 +54,24 @@ Removed from `Network/SampledApproximation/`:
   `card_physicalFirstNetworkAlphabet_le_power`, `card_incidentPhysicalFirstLinks_le`,
   `exists_original_gate_of_physicalFirst_link`. These treated an arbitrary retained set of gate
   occurrences; only the set of occurrences with a participant is ever used.
+
+## Unique ground state of an open parent Hamiltonian
+
+Source: Pérez-García, Verstraete, Wolf and Cirac, Theorem 9. The induction of the source was carried
+out for a common physical alphabet, and the theorem for site-dependent alphabets was derived by
+extending every tensor by zero to a common alphabet, transporting the Hamiltonian, and showing that
+its kernel is supported on the original configurations. The induction uses nothing about the
+alphabets, so it now runs on the chain itself, with configurations as dependent functions and
+boundary matrices that are functions of the configuration independent of the active letters. The
+normalization of the chain state no longer assumes two sites.
+
+Removed from `MPS/ParentHamiltonian/OpenBoundary/`: the modules `DependentPairCoordinates`,
+`PhysicalAlphabetEmbedding`, `VaryingOBCBoundaryStates`, `VaryingOBCIntersection`,
+`VaryingOBCParentUniqueness`, `VaryingOBCProjectorKernel`, `VaryingOBCReconstruction` and
+`VaryingPhysicalKernelSupport` with all their declarations, except `pairConfigurationEquiv`,
+`pairConfigurationReindex` and `rectangularPairBoundary`, which moved to
+`VaryingPhysicalParentHamiltonian`; from the two surviving modules, the transport theorems with
+suffix `_extend_physical` or `_extend_eq_zero_iff`, `adjacentLeft`, `adjacentRight` and
+`commonPhysicalSiteFamily`.
 
 Uses were checked in this repository only. The downstream repositories were not accessible.

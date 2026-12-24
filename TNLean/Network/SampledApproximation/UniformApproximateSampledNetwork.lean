@@ -106,8 +106,8 @@ attribute [local instance] Classical.propDecidable
 
 /-- A reexpanded sampled operator tensor network for an original gate-map construction `C` of
 size `L ≥ 2`, with arity bound `a`, lifetime bound `b`, gate-count bound `C_N * L ^ n`,
-physical-dimension exponent `d` with constant `C_D`, pair-effect bound `r`, accuracy exponent `p`, link-alphabet
-prefactor `C_p`, and link-alphabet exponent `α`.
+physical-dimension exponent `d` with constant `C_D`, pair-effect bound `r`, accuracy exponent
+`p`, link-alphabet prefactor `C_p`, and link-alphabet exponent `α`.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175, 565–588 and
 590–600. -/
 abbrev HasReexpandedSampledNetwork
