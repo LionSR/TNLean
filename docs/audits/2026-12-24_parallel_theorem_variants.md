@@ -84,3 +84,25 @@ bound was nevertheless stated twice. The second statement is removed from `MPS/T
 `qIndex_le_shitov_of_isNormal_of_two_le`, `qIndex_le_shitov_of_isPrimitive_of_two_le` and
 `normality_tfae_shitov_of_two_le`. None had a use. The blueprint keeps the remark that the maximum
 is attained by the quadratic term when `2 ≤ D`.
+
+## One representative per gauge-phase class
+
+Two modules, `Sector/PrimitiveSectorRepresentatives.lean` and
+`Sector/PeriodicSectorRepresentatives.lean`, proved the same statement for primitive and for
+periodic families: a finite family has pairwise inequivalent representatives, and the ground
+spaces of the direct sum do not change. Both selected representatives by proportionality of the
+periodic vectors and then used a fundamental theorem to recover the gauge.
+
+The detour is unnecessary. The conclusion speaks only about gauge-phase equivalence, which is an
+equivalence relation and preserves ground spaces by itself. One selects a representative of each
+class of that relation. Neither normalization nor primitivity nor periodicity is used, and since
+the representatives are members of the family they keep those properties.
+
+`exists_gaugePhase_representatives` (`Sector/GaugePhaseRepresentatives.lean`) replaces
+
+* `exists_primitive_sector_representatives`, `exists_periodic_sector_representatives`;
+* `MPVPhaseClassData.map_groundSpace_toTensorFromBlocks_eq_representatives` and its
+  `_of_isPeriodic` form;
+* `MPVBlockPhaseEquiv.map_groundSpace_eq_of_isNormalTensor`,
+  `MPVBlockPhaseEquiv.map_groundSpace_eq_of_isPeriodic`,
+  `MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isPeriodic`, which only served that route.

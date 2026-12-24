@@ -8,7 +8,10 @@ module
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Primitive sectors and exact local support after removal of the period

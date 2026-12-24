@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Primitive presentations of finite periodic block families
@@ -94,11 +94,10 @@ theorem exists_primitive_nestedFamilyPresentation
   let C : ∀ a, MPTensor α (Fin (fdim a)) := fun a => B (e a).1 (e a).2
   let σ : ∀ a, Matrix (Fin (fdim a)) (Fin (fdim a)) ℂ := fun a => ρ (e a).1 (e a).2
   let : ∀ a, NeZero (fdim a) := fun a => inferInstanceAs (NeZero (dims (e a).1 (e a).2))
-  obtain ⟨g, sel, _hinj, hpos, hprim, hfaithful, hsep, _hcover, hselected⟩ :=
-    exists_primitive_sector_representatives (fun _ => 1) C (fun _ => one_ne_zero) σ
-      (fun a => hP (e a).1 (e a).2) (fun a => hρ (e a).1 (e a).2)
-  refine ⟨g, (fun a => fdim (sel a)), hpos, (fun a => C (sel a)),
-    (fun a => σ (sel a)), hprim, hfaithful, hsep, ?_⟩
+  obtain ⟨g, sel, _, hsep, _, hselected⟩ :=
+    exists_gaugePhase_representatives (fun _ => 1) C (fun _ => one_ne_zero)
+  refine ⟨g, (fun a => fdim (sel a)), (fun a => NeZero.pos _), (fun a => C (sel a)),
+    (fun a => σ (sel a)), (fun a => hP _ _), (fun a => hρ _ _), hsep, ?_⟩
   intro N
   rw [← hselected N, map_groundSpace_toTensorFromBlocks_eq_iSup (fun _ => 1) C
     (fun _ => one_ne_zero)]

@@ -527,8 +527,8 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
               _).symm.toLinearMap)) ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ N, HasGapAboveKernel
         (parentChainInteraction (toTensorFromBlocks μ A) R N).hamiltonian δ := by
-  obtain ⟨g, sel, hsel, hD, hP, hDistinct, hCover, hJoint⟩ :=
-    exists_periodic_sector_representatives μ A hμ hPeriodic
+  obtain ⟨g, sel, _, hDistinct, _, hJoint⟩ := exists_gaugePhase_representatives μ A hμ
+  have hP := fun j => hPeriodic (sel j)
   let B := fun j => A (sel j)
   obtain ⟨R₀, hR₀, hKernel⟩ := exists_ker_hamiltonian_parentChainInteraction_of_periodic_family
     μ A hμ m hPeriodic

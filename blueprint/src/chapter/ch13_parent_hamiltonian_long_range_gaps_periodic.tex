@@ -280,59 +280,46 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Exact open-boundary support under gauge and phase equivalence]
     \label{thm:primitive_representative_support_gauge}
-    \lean{MPTensor.GaugePhaseEquiv.groundSpace_eq,
-        MPSTensor.MPVBlockPhaseEquiv.map_groundSpace_eq_of_isNormalTensor}
+    \lean{MPTensor.GaugePhaseEquiv.groundSpace_eq}
     \leanok
     Gauge-equivalent MPS tensors, including a common nonzero scalar factor
     on every physical matrix, have the same open-boundary MPS space at every
-    length. More generally, normalized normal tensors whose periodic vectors
-    differ by powers of one nonzero scalar have identical open-boundary
-    spaces at every length, even when their bond dimensions are initially
-    allowed to differ. The latter assertion uses the dimension equality and
-    invertible gauge given by the fundamental theorem
-    \cite[Proposition~2.7, Theorem~2.10]{Cirac2016MPDO_arXiv}.
+    length.
 \end{lemma}
 \begin{proof}\leanok
     An invertible similarity is absorbed into the boundary matrix, while
     a nonzero length-dependent scalar is absorbed into its normalization.
-    For normalized normal tensors, the periodic phase relation first gives
-    equal bond dimensions and a gauge relation. Apply the first assertion.
 \end{proof}
 
-\begin{lemma}[Primitive representatives preserve the joint MPS spaces]
-    \label{thm:primitive_sector_representatives_exact_support}
-    \lean{MPSTensor.MPVPhaseClassData.map_groundSpace_toTensorFromBlocks_eq_representatives,
-        MPSTensor.exists_primitive_sector_representatives}
+\begin{lemma}[Inequivalent representatives with the same MPS spaces]
+    \label{thm:gauge_phase_representatives_exact_support}
+    \lean{MPSTensor.exists_gaugePhase_representatives}
     \leanok
-    Let $(A_j)_{j=0}^{r-1}$ be a finite family of normalized primitive tensors
-    of positive bond dimensions, with faithful fixed-point matrices
-    $\rho_j$. Let $\mu_j\neq0$. There is an injective selection of original
-    indices $s:\{0,\ldots,g-1\}\to\{0,\ldots,r-1\}$ such that the tensors
-    $B_k=A_{s(k)}$ retain the given primitive and faithful fixed points,
-    and distinct $B_k$ are not gauge-phase equivalent after any equality
-    of their bond dimensions. Every $A_j$ is gauge-phase equivalent to
-    one $B_k$, with the required bond-dimension equality given.
-    For every $N\geq0$,
+    Let $(A_j)_{j=0}^{r-1}$ be a finite, possibly empty, family of MPS tensors
+    and let $\mu_j\neq0$. There is an injective selection of indices
+    $s:\{0,\ldots,g-1\}\to\{0,\ldots,r-1\}$ such that distinct tensors
+    $A_{s(k)}$ are not gauge-phase equivalent after any equality of their bond
+    dimensions, every $A_j$ is gauge-phase equivalent to one $A_{s(k)}$ of the
+    same bond dimension, and for every $N\geq0$
     \begin{align}
         \mathcal G_{\bigoplus_j\mu_jA_j}(N)
-        =\mathcal G_{\bigoplus_k B_k}(N).
+        =\mathcal G_{\bigoplus_k A_{s(k)}}(N).
         \notag
     \end{align}
-    The finite family may be empty. This is the exact local-support
-    consequence of selecting phase-class representatives in
-    \cite[Proposition~2.7]{Cirac2016MPDO_arXiv}, used for the
-    inequivalent primitive sectors of \cite[Section~3]{Nachtergaele1996Spectral}.
+    The representatives are members of the given family. They therefore keep
+    every property which all members have, such as primitivity with a faithful
+    fixed point, or periodicity with the given periods. This is the selection of
+    inequivalent sectors in \cite[Proposition~2.7]{Cirac2016MPDO_arXiv} and
+    \cite[Section~3]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:primitive_representative_support_gauge}
-    Select one original index from each periodic phase class. Distinct
-    selections are gauge-phase inequivalent. Primitivity and faithfulness
-    imply normalized normality, so each original tensor has exactly the
-    same local MPS spaces as its selected representative. The local space
-    of a weighted direct sum with nonzero weights is the sum of the block
-    spaces. Replacing repeated summands by their representatives therefore
-    preserves that sum at every length. These fixed points are inherited because
-    the representatives are selected original tensors.
+    Gauge-phase equivalence is an equivalence relation; select one index from
+    each class. The local space of a weighted direct sum with nonzero weights is
+    the sum of the block spaces, and by
+    Lemma~\ref{thm:primitive_representative_support_gauge} equivalent blocks
+    contribute the same space. Keeping one member of each class does not
+    change the sum.
 \end{proof}
 
 \begin{lemma}[Expanding symmetric support determines every interval]
@@ -565,7 +552,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     applied to a finite union of primitive families.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:primitive_sector_representatives_exact_support}
+    \uses{thm:gauge_phase_representatives_exact_support}
     Index all pairs $(j,a)$ by one finite set and apply primitive
     representative selection. A sum over a dependent finite index set
     is the iterated sum over its two indices, so the selected family
@@ -1648,57 +1635,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     $X\Gamma_k=0$. The range of $\Gamma_k$ is $G_A(k)$.
 \end{proof}
 
-\begin{lemma}[Periodic phase relations preserve open-boundary support]
-    \label{thm:periodic_phase_relation_support}
-    \lean{MPSTensor.MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isPeriodic,
-        MPSTensor.MPVBlockPhaseEquiv.map_groundSpace_eq_of_isPeriodic}
-    \leanok
-    Let $A$ and $B$ be normalized periodic tensors. Suppose that there is
-    $z\ne0$ such that their periodic vectors satisfy
-    $\ket{V^{(N)}(B)}=z^N\ket{V^{(N)}(A)}$ for every $N>0$.
-    Then their bond dimensions agree, they are gauge and phase equivalent,
-    and $\mathcal G_A(N)=\mathcal G_B(N)$ for every $N\ge0$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:periodic_overlap_dichotomy,thm:periodic_self_overlap_tendsto,thm:primitive_representative_support_gauge}
-    Along common multiples of the two periods, the self-overlaps tend to
-    the positive periods. Proportionality gives the exact identity
-    $|\braket{V^{(N)}(A)}{V^{(N)}(B)}|^2
-        =\braket{V^{(N)}(A)}{V^{(N)}(A)}\braket{V^{(N)}(B)}{V^{(N)}(B)}$.
-    Thus the mixed overlap cannot tend to zero. The periodic overlap
-    dichotomy gives the gauge relation. Gauge transformations and nonzero
-    scalar rescaling preserve all open-boundary spaces.
-\end{proof}
-
-\begin{lemma}[Periodic representatives with exact joint support]
-    \label{thm:periodic_sector_representatives_exact_support}
-    \lean{MPSTensor.MPVPhaseClassData.map_groundSpace_toTensorFromBlocks_eq_representatives_of_isPeriodic,
-        MPSTensor.exists_periodic_sector_representatives}
-    \leanok
-    Let $(A_j)_{j=0}^{b-1}$ be a finite family of normalized periodic tensors,
-    with arbitrary periods, and let $\mu_j\ne0$.
-    There is a subfamily selected by an injective map
-    $s:\{0,\ldots,g-1\}\to\{0,\ldots,b-1\}$ such that its members are pairwise
-    inequivalent under gauge and phase transformations. Every original
-    member is gauge and phase equivalent to a selected member, after the
-    corresponding bond-dimension identification. \begin{align}
-        \forall\,N\ge0:\ \mathcal G_{\bigoplus_j\mu_jA_j}(N)
-        =\mathcal G_{\bigoplus_k A_{s(k)}}(N).
-    \end{align}
-    The selected family inherits the original periods and positive bond
-    dimensions. The statement also allows an empty original family.
-    This is an algebraic support identity; it does not assert the joint
-    intersection property or automatic existence of a parent interaction.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:periodic_phase_relation_support}
-    Select one member from each periodic-vector phase class.
-    Lemma~\ref{thm:periodic_phase_relation_support} identifies the
-    open-boundary spaces of all members of a class.
-    Taking their sums proves the displayed identity. The phase-class
-    separation gives pairwise gauge and phase inequivalence.
-\end{proof}
-
 \begin{lemma}[Trace preservation of an isometric corner]
     \label{thm:trace_preserving_isometric_corner}
     \lean{MPTensor.IsLeftCanonical.of_isometry_intertwine}
@@ -2456,7 +2392,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_sector_representatives_exact_support,thm:periodic_ground_space_eventual_independence,thm:periodic_family_interaction_independence_criterion,lem:canonical_interaction_support_transport}
+    \uses{thm:gauge_phase_representatives_exact_support,thm:periodic_ground_space_eventual_independence,thm:periodic_family_interaction_independence_criterion,lem:canonical_interaction_support_transport}
     Select inequivalent periodic representatives without changing any
     finite joint ground space. Their middle ground spaces are eventually
     independent, so the joint-intersection criterion constructs exact
@@ -2863,7 +2799,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     separate.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:periodic_family_canonical_interaction,thm:periodic_sector_representatives_exact_support,thm:periodic_family_literal_primitive_resolution,thm:all_length_gap_primitive_resolution_criterion,thm:periodic_block_family_aligned_gap_of_dvd,lem:canonical_interaction_support_transport}
+    \uses{thm:periodic_family_canonical_interaction,thm:gauge_phase_representatives_exact_support,thm:periodic_family_literal_primitive_resolution,thm:all_length_gap_primitive_resolution_criterion,thm:periodic_block_family_aligned_gap_of_dvd,lem:canonical_interaction_support_transport}
     Select inequivalent representatives without changing any finite
     ground space. If the selected family is nonempty, a common period
     multiple gives a primitive isometric resolution and exact

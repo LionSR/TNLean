@@ -466,8 +466,9 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       hGS_AB⟩ := exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
         A hTP hρ hFix
     let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-    obtain ⟨g₀, sel, _hselInj, hdim₀, hPer₀, hSep₀, hCover, hGS_BE⟩ :=
-      exists_periodic_sector_representatives (fun _ => 1) B (fun _ => one_ne_zero) hPerB
+    obtain ⟨g₀, sel, _, hSep₀, hCover, hGS_BE⟩ :=
+      exists_gaugePhase_representatives (fun _ => 1) B (fun _ => one_ne_zero)
+    have hPer₀ := fun j => hPerB (sel j)
     let dim₀ : Fin g₀ → ℕ := fun j => dim (sel j)
     let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => B (sel j)
     let per₀ : Fin g₀ → ℕ := fun j => perB (sel j)
