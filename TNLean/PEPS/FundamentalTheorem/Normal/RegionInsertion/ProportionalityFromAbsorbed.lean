@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
 
 /-!
 # Region proportionalities from the edge-level absorbed equality

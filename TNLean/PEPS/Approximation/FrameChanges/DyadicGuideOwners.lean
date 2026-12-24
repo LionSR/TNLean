@@ -10,7 +10,7 @@ public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 
 /-!
-# Owners of the treated and directly repainted guides
+# The labels of the guides of a repainting
 
 During the repainting of a square the labels of the guides are read as parties by `labelParty`,
 which is injective on the placeholder and the labels of the squares of the hierarchy

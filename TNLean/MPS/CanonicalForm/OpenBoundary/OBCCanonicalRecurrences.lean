@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalEndpoints
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalEndpoints
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
 
 /-!
 # The two OBC canonical equations from actual cut factors

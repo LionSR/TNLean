@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
-public import TNLean.MPS.MPDO.Coefficients.BlockedProductSpectrum
 public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-public import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
-public import TNLean.MPS.MPDO.Vertical.ReversibleChannels
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import TNLean.MPS.MPDO.Vertical.MatchedSectors
+import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+import TNLean.MPS.MPDO.Coefficients.BlockedProductSpectrum
+import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
+import TNLean.MPS.MPDO.Vertical.ReversibleChannels
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.MPDO.Vertical.VerticalCanonicalForm
 
 /-!
 # Renormalization fixed points of matrix product density operators

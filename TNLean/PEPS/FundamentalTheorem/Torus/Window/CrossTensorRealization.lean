@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 
 /-!
 # Physical realization of staircase bond insertions

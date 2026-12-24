@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
-public import QICLean.Kraus.BlockTriangularWord
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
 
 /-!
 # Uniqueness of split multi-block reductions
@@ -69,17 +72,19 @@ theorem of matrix product states*, Proposition 6.12.
 
 @[expose] public section
 
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
 
-variable {d DB : ℕ}
+variable {α : Type*} {DB : ℕ}
 
 /-! ### Blocks of a matrix between graded coordinate spaces -/
 
 section BlockEntries
 
-variable {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
 
 /-- The block $X_{b'b}$ of a matrix `X` from the graded coordinate space with `z` zero slots to
 the one with `z'` zero slots: its rows at the coordinates of `b'` and its columns at those of
@@ -169,7 +174,7 @@ end BlockEntries
 section Intertwiners
 
 variable {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {S : Finset ι}
-  {C : ∀ s, MPSTensor d (D s)} {z z' : ℕ}
+  {C : ∀ s, MPTensor α (Fin (D s))} {z z' : ℕ}
 
 /-- **No entry from a zero slot to a block**: an intertwiner of the block diagonal forms has
 zero block entry from a zero slot to an irreducible block with a nonzero letter. -/
@@ -177,9 +182,9 @@ theorem blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq
     {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
     (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
       Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
-    (s : {s // s ∈ S}) (hs : ∃ i, C s.val i ≠ 0) (hirrs : Matrix.IsIrreducibleAction (C s.val))
-    (u : Fin z) : blockEntry X (Sum.inl s) (Sum.inr u) = 0 := by
-  refine eq_zero_of_forall_apply_mul_eq_zero hirrs hs fun i => ?_
+    (s : {s // s ∈ S}) (hs : IsAdmissible (C s.val)) (u : Fin z) :
+    blockEntry X (Sum.inl s) (Sum.inr u) = 0 := by
+  refine eq_zero_of_forall_apply_mul_eq_zero hs fun i => ?_
   have h := blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inl s) (Sum.inr u)
   change _ * 0 = C s.val i * _ at h
   rw [Matrix.mul_zero] at h
@@ -191,9 +196,9 @@ theorem blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq
     {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
     (hX : ∀ i, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
       Matrix.blockDiagonal' (blockOf (z := z') D C i) * X)
-    (u : Fin z') (s : {s // s ∈ S}) (hs : ∃ i, C s.val i ≠ 0)
-    (hirrs : Matrix.IsIrreducibleAction (C s.val)) : blockEntry X (Sum.inr u) (Sum.inl s) = 0 := by
-  refine eq_zero_of_forall_mul_apply_eq_zero hirrs hs fun i => ?_
+    (u : Fin z') (s : {s // s ∈ S}) (hs : IsAdmissible (C s.val)) :
+    blockEntry X (Sum.inr u) (Sum.inl s) = 0 := by
+  refine eq_zero_of_forall_mul_apply_eq_zero hs fun i => ?_
   have h := blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inr u) (Sum.inl s)
   change _ * C s.val i = 0 * _ at h
   rw [Matrix.zero_mul] at h
@@ -216,11 +221,11 @@ end Intertwiners
 
 /-! ### Split reductions and their relative gauge -/
 
-variable {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
 
 namespace MultiBlockCompression
 
-variable {B : MPSTensor d DB} (P Q : MultiBlockCompression B S C)
+variable {B : MPTensor α (Fin DB)} (P Q : MultiBlockCompression B S C)
 
 /-- **Split reductions** (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare
 form*). The remainder of a reduction vanishes exactly when, in its coordinates, every letter is the
@@ -248,7 +253,7 @@ noncomputable def relativeGauge : Matrix (BlockSpace D S Q.z) (BlockSpace D S P.
   gaugeMatrix Q.gauge * gaugeMatrixInv P.gauge
 
 /-- The relative gauge intertwines the letters in the two coordinate systems. -/
-theorem relativeGauge_mul_conjMatrix (i : Fin d) :
+theorem relativeGauge_mul_conjMatrix (i : α) :
     P.relativeGauge Q * conjMatrix P.gauge (B i) =
       conjMatrix Q.gauge (B i) * P.relativeGauge Q := by
   simp only [relativeGauge, conjMatrix_eq_gaugeMatrix_mul, Matrix.mul_assoc]
@@ -289,7 +294,7 @@ theorem relativeGauge_mul_blockDiagonal (hP : P.remainder = 0) (hQ : Q.remainder
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, first step of the proof). For
 two split reductions the block $h_{b'b}$ of $h = \tilde g g^{-1}$ intertwines the diagonal block at
 `b` with that at `b'`. -/
-theorem blockEntry_intertwines (hP : P.remainder = 0) (hQ : Q.remainder = 0) (i : Fin d)
+theorem blockEntry_intertwines (hP : P.remainder = 0) (hQ : Q.remainder = 0) (i : α)
     (b' : BlockIndex S Q.z) (b : BlockIndex S P.z) :
     blockEntry (P.relativeGauge Q) b' b * blockOf D C i b =
       blockOf D C i b' * blockEntry (P.relativeGauge Q) b' b :=
@@ -312,22 +317,21 @@ theorem blockEntry_eq_zero_of_not_isGaugeRelated (hP : P.remainder = 0) (hQ : Q.
 gauge from a zero slot of `P` to a nonzero irreducible block slot of `Q` vanishes: it is a column
 killed by every letter of the block. -/
 theorem blockEntry_inl_inr_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val)) (hl : ∃ i, C s.val i ≠ 0)
+    {s : {s // s ∈ S}} (hs : IsAdmissible (C s.val))
     (t : Fin P.z) :
     blockEntry (P.relativeGauge Q) (Sum.inl s) (Sum.inr t) = 0 :=
   blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq
-    (relativeGauge_mul_blockDiagonal hP hQ) s hl hs t
+    (relativeGauge_mul_blockDiagonal hP hQ) s hs t
 
 /-- **A zero slot does not mix with a block slot of the other reduction** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*). The block of the relative
 gauge from a nonzero irreducible block slot of `P` to a zero slot of `Q` vanishes: it is a row
 killed by every letter of the block. -/
 theorem blockEntry_inr_inl_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (t : Fin Q.z) {s : {s // s ∈ S}} (hs : Matrix.IsIrreducibleAction (C s.val))
-    (hl : ∃ i, C s.val i ≠ 0) :
+    (t : Fin Q.z) {s : {s // s ∈ S}} (hs : IsAdmissible (C s.val)) :
     blockEntry (P.relativeGauge Q) (Sum.inr t) (Sum.inl s) = 0 :=
   blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq
-    (relativeGauge_mul_blockDiagonal hP hQ) t s hl hs
+    (relativeGauge_mul_blockDiagonal hP hQ) t s hs
 
 /-- **Between gauge related blocks the relative gauge is a scalar multiple of one intertwiner**
 (blueprint `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, the line of
@@ -382,34 +386,35 @@ theorem left_mul_right_eq_splitScalar_smul (hP : P.remainder = 0) (hQ : Q.remain
 /-- Without repeated blocks, the row of the relative gauge at a block slot has no nonzero block
 off its diagonal. -/
 theorem blockEntry_relativeGauge_inl_eq_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     ∀ b : BlockIndex S P.z, b ≠ Sum.inl s →
       blockEntry (P.relativeGauge Q) (Sum.inl s) b = 0 := by
   rintro (t | t) hb
-  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ s.property) (hirr _ t.property)
-      (hsep _ s.property _ t.property fun h => hb (congrArg Sum.inl (Subtype.ext h).symm))
-  · exact blockEntry_inl_inr_eq_zero hP hQ (hirr _ s.property) (hlet _ s.property) t
+  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hadm _ s.property).1
+      (hadm _ t.property).1 (hsep _ s.property _ t.property fun h =>
+        hb (congrArg Sum.inl (Subtype.ext h).symm))
+  · exact blockEntry_inl_inr_eq_zero hP hQ (hadm _ s.property) t
 
 /-- Without repeated blocks, the column of the relative gauge at a block slot has no nonzero
 block off its diagonal. -/
 theorem blockEntry_relativeGauge_eq_zero_inl (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     ∀ b' : BlockIndex S Q.z, b' ≠ Sum.inl s →
       blockEntry (P.relativeGauge Q) b' (Sum.inl s) = 0 := by
   rintro (t | t) hb
-  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hirr _ t.property) (hirr _ s.property)
-      (hsep _ t.property _ s.property fun h => hb (congrArg Sum.inl (Subtype.ext h)))
-  · exact blockEntry_inr_inl_eq_zero hP hQ t (hirr _ s.property) (hlet _ s.property)
+  · exact blockEntry_eq_zero_of_not_isGaugeRelated hP hQ (hadm _ t.property).1
+      (hadm _ s.property).1 (hsep _ t.property _ s.property fun h =>
+        hb (congrArg Sum.inl (Subtype.ext h)))
+  · exact blockEntry_inr_inl_eq_zero hP hQ t (hadm _ s.property)
 
 /-- **The reading maps of split reductions without repeated blocks** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, last sentence). If no two
 blocks of the family are gauge related, then $\widetilde W_s = \lambda_s W_s$ as matrices, with no
 words attached. -/
 theorem left_eq_smul_of_split_of_pairwise_not_isGaugeRelated (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0)
+    (hQ : Q.remainder = 0) (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     Q.left s = P.splitScalar Q s • P.left s := by
   calc Q.left s = Matrix.blockProj (slotSize D) (Sum.inl s : BlockIndex S Q.z) *
@@ -417,17 +422,17 @@ theorem left_eq_smul_of_split_of_pairwise_not_isGaugeRelated (hP : P.remainder =
         rw [left, P.gaugeMatrix_eq_relativeGauge_mul Q, Matrix.mul_assoc]
     _ = (Q.left s * P.right s) * P.left s := by
         rw [blockProj_mul_eq_of_blockEntry_eq_zero _ s
-          (blockEntry_relativeGauge_inl_eq_zero hP hQ hirr hlet hsep s),
+          (blockEntry_relativeGauge_inl_eq_zero hP hQ hadm hsep s),
           blockEntry_relativeGauge_inl_inl, Matrix.mul_assoc]
         rfl
     _ = P.splitScalar Q s • P.left s := by
-        rw [left_mul_right_eq_splitScalar_smul hP hQ (hirr _ s.property), Matrix.smul_mul,
+        rw [left_mul_right_eq_splitScalar_smul hP hQ (hadm _ s.property).1, Matrix.smul_mul,
           Matrix.one_mul]
 
 /-- Without repeated blocks, the injections of two split reductions differ by the scalar of the
 reverse comparison, $\widetilde V_s = \lambda'_s V_s$, where $W_s \widetilde V_s = \lambda'_s 1$. -/
 theorem right_eq_splitScalar_smul (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     Q.right s = Q.splitScalar P s • P.right s := by
   calc Q.right s = gaugeMatrixInv P.gauge * (Q.relativeGauge P *
@@ -435,44 +440,43 @@ theorem right_eq_splitScalar_smul (hP : P.remainder = 0) (hQ : Q.remainder = 0)
         rw [right, P.gaugeMatrixInv_eq_mul_relativeGauge Q, Matrix.mul_assoc]
     _ = P.right s * (P.left s * Q.right s) := by
         rw [mul_blockEmbed_eq_of_blockEntry_eq_zero _ s
-          (blockEntry_relativeGauge_eq_zero_inl hQ hP hirr hlet hsep s),
+          (blockEntry_relativeGauge_eq_zero_inl hQ hP hadm hsep s),
           blockEntry_relativeGauge_inl_inl, ← Matrix.mul_assoc]
         rfl
     _ = Q.splitScalar P s • P.right s := by
-        rw [left_mul_right_eq_splitScalar_smul hQ hP (hirr _ s.property), Matrix.mul_smul,
+        rw [left_mul_right_eq_splitScalar_smul hQ hP (hadm _ s.property).1, Matrix.mul_smul,
           Matrix.mul_one]
 
 /-- The scalars of the two directions are mutually inverse, $\lambda_s\lambda'_s = 1$, by
 biorthogonality of the reading map and the injection of `Q` at `s`. -/
 theorem splitScalar_mul_splitScalar (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     P.splitScalar Q s * Q.splitScalar P s = 1 := by
-  have : NeZero (D s.val) := ⟨(dim_pos_of_exists_ne_zero (hlet _ s.property)).ne'⟩
+  have : NeZero (D s.val) := ⟨(dim_pos_of_exists_ne_zero (hadm _ s.property).2).ne'⟩
   have h := Q.left_mul_right_self s
-  rw [left_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hirr hlet hsep s,
-    right_eq_splitScalar_smul hP hQ hirr hlet hsep s, Matrix.smul_mul, Matrix.mul_smul,
+  rw [left_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hadm hsep s,
+    right_eq_splitScalar_smul hP hQ hadm hsep s, Matrix.smul_mul, Matrix.mul_smul,
     P.left_mul_right_self s, smul_smul] at h
   exact smul_left_injective ℂ one_ne_zero (h.trans (one_smul ℂ _).symm)
 
 /-- The scalar $\lambda_s$ of a block slot is nonzero. -/
 theorem splitScalar_ne_zero (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     P.splitScalar Q s ≠ 0 :=
-  left_ne_zero_of_mul_eq_one (splitScalar_mul_splitScalar hP hQ hirr hlet hsep s)
+  left_ne_zero_of_mul_eq_one (splitScalar_mul_splitScalar hP hQ hadm hsep s)
 
 /-- **The injections of split reductions without repeated blocks** (blueprint
 `prop:asym_uniq_split`, *Uniqueness of split compressions, bare form*, last sentence). If no two
 blocks of the family are gauge related, then $\widetilde V_s = \lambda_s^{-1} V_s$ as matrices, with
 no words attached. -/
 theorem right_eq_smul_of_split_of_pairwise_not_isGaugeRelated (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0)
+    (hQ : Q.remainder = 0) (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) (s : {s // s ∈ S}) :
     Q.right s = (P.splitScalar Q s)⁻¹ • P.right s := by
-  rw [right_eq_splitScalar_smul hP hQ hirr hlet hsep s,
-    ← eq_inv_of_mul_eq_one_right (splitScalar_mul_splitScalar hP hQ hirr hlet hsep s)]
+  rw [right_eq_splitScalar_smul hP hQ hadm hsep s,
+    ← eq_inv_of_mul_eq_one_right (splitScalar_mul_splitScalar hP hQ hadm hsep s)]
 
 /-- **Uniqueness of split reductions without repeated blocks** (blueprint `prop:asym_uniq_split`,
 *Uniqueness of split compressions, bare form*). Two split reductions of the same tensor onto the
@@ -480,14 +484,13 @@ same family of nonzero irreducible blocks, no two of which are gauge
 related, have reading maps and injections that agree up to one nonzero scalar per block: $\widetilde
 W_s = \lambda_s W_s$ and $\widetilde V_s = \lambda_s^{-1} V_s$. -/
 theorem exists_left_eq_smul_and_right_eq_inv_smul_of_split (hP : P.remainder = 0)
-    (hQ : Q.remainder = 0) (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0)
+    (hQ : Q.remainder = 0) (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hsep : ∀ s ∈ S, ∀ t ∈ S, s ≠ t → ¬ IsGaugeRelated (C s) (C t)) :
     ∃ c : {s // s ∈ S} → ℂ, ∀ s, c s ≠ 0 ∧ Q.left s = c s • P.left s ∧
       Q.right s = (c s)⁻¹ • P.right s :=
-  ⟨P.splitScalar Q, fun s => ⟨splitScalar_ne_zero hP hQ hirr hlet hsep s,
-    left_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hirr hlet hsep s,
-    right_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hirr hlet hsep s⟩⟩
+  ⟨P.splitScalar Q, fun s => ⟨splitScalar_ne_zero hP hQ hadm hsep s,
+    left_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hadm hsep s,
+    right_eq_smul_of_split_of_pairwise_not_isGaugeRelated hP hQ hadm hsep s⟩⟩
 
 /-- **Split reductions, subspace form** (*The asymmetric fundamental theorem of matrix product
 states*, Proposition 6.12). For two split reductions onto the same family of nonzero irreducible
@@ -497,14 +500,14 @@ that of `b` (zero slots are gauge equivalent to each other). Indeed
 `V_b = ∑_{b'} V_tilde_{b'} h_{b'b}` with `h = g_tilde g⁻¹`, and by Schur's lemma `h_{b'b} = 0`
 unless the two diagonal blocks are gauge equivalent. -/
 theorem range_rightCol_le_iSup_range_rightCol (hP : P.remainder = 0) (hQ : Q.remainder = 0)
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (b : BlockIndex S P.z) :
     LinearMap.range (P.rightCol b).mulVecLin ≤
       ⨆ (b' : BlockIndex S Q.z) (_ : IsGaugeRelated (slotTensor C b) (slotTensor C b')),
         LinearMap.range (Q.rightCol b').mulVecLin := by
   have hirr : ∀ {z : ℕ} (c : BlockIndex S z), Matrix.IsIrreducibleAction (slotTensor C c) :=
     fun c => ((isIrreducibleAction_and_pos_iff_isSimpleModule _).2
-      (isSimpleModule_slotTensor hirr hlet c)).1
+      (isSimpleModule_slotTensor hadm c)).1
   have hV : P.rightCol b = ∑ b', Q.rightCol b' * blockEntry (P.relativeGauge Q) b' b := by
     rw [rightCol, MultiBlockCompression.gaugeMatrixInv_eq_mul_relativeGauge Q P, Matrix.mul_assoc,
       mul_blockEmbed_eq_sum, Matrix.mul_sum]

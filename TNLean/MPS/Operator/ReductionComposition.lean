@@ -6,8 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Reduction.Reduction
-public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.MPS.Operator.PairAlphabet
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Composition of rectangular reductions

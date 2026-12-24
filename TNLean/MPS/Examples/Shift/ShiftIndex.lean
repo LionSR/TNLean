@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
-public import TNLean.MPS.Examples.Shift.ShiftSourceRanks
 public import TNLean.MPS.MPU.Index.SourceIndexValue
+public import TNLean.MPS.Examples.Shift.Shift
+import TNLean.MPS.Examples.Shift.ShiftSourceRanks
+import TNLean.MPS.MPU.Index.IdentitySourceRanks
 
 /-!
 # Specified-tensor source-index values of the shift examples
@@ -15,10 +16,8 @@ public import TNLean.MPS.MPU.Index.SourceIndexValue
 This module computes the source-index value of the specified right-shift,
 left-shift, identity, and three displayed shift-family tensors.
 
-**Scope restriction (specified tensors):** This module computes source-index
-values of the displayed tensors. The public, blocking-independent index values
-are proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`, resolving
-`docs/paper-gaps/mpu_shift_specified_tensor_index_scope.tex`.
+The identification of these values with the blocking-independent MPU index, which needs a
+canonical-form-II representative, is proved in `TNLean.MPS.Examples.Shift.ShiftPublicIndex`.
 
 Source: arXiv:1703.09188, lines 2037--2041.
 -/

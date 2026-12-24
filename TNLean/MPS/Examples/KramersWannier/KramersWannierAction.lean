@@ -6,10 +6,10 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.Examples.KramersWannier.KramersWannier
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Kramers–Wannier duality on product and GHZ states
@@ -95,16 +95,10 @@ theorem plusTensor_eq : plusTensor = fun j => complexOfInt (plusIntTensor j) := 
 /-- The action tensor `Ãtilde = D~ · P_L` of part (a) (data file §2.1). -/
 def kwPlus : MPSTensor 2 2 := MPOTensor.actTensor kwTensor plusTensor
 
-/-- The integer matrices of `kwPlus`, `Ãtilde^0 = 2 P_+`, `Ãtilde^1 = 2 P_-` (data file §2.1). -/
-def kwPlusInt : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ
-  | 0 => !![1, 1; 1, 1]
-  | 1 => !![1, -1; -1, 1]
-
-theorem kwPlus_eq (i : Fin 2) : kwPlus i = complexOfInt (kwPlusInt i) := by
-  have hi : actTensorR kwIntTensor plusIntTensor i = kwPlusInt i := by revert i; decide
-  change MPOTensor.actTensor kwTensor plusTensor i = _
-  unfold kwTensor
-  rw [plusTensor_eq, actTensor_complexOfRing _ kwIntTensor plusIntTensor i, hi]
+theorem kwPlus_eq (i : Fin 2) :
+    kwPlus i = complexOfInt (actTensorR kwIntTensor plusIntTensor i) := by
+  rw [kwPlus, plusTensor_eq]
+  exact actTensor_complexOfRing _ kwIntTensor plusIntTensor i
 
 /-- The all-zero Greenberger–Horne–Zeilinger sector, `A_0^{s'} = δ_{s',0}` (data file §2.1). -/
 def ghz0 : MPSTensor 2 1 := ![!![1], !![0]]
@@ -122,77 +116,6 @@ abbrev PlusD : Fin 2 → ℕ := fun _ => 1
 (data file §2.1). -/
 def plusTarget : (s : Fin 2) → MPSTensor 2 (PlusD s) := ![(2 : ℂ) • ghz0, (2 : ℂ) • ghz1]
 
-/-- The identity block ordering of part (a): the all-zero sector at position `0`, the all-one
-sector at position `1`. -/
-def plusOrd : BlockIndex PlusS 0 ≃ Fin 2 where
-  toFun
-    | Sum.inl ⟨s, _⟩ => s
-    | Sum.inr t => t.elim0
-  invFun n := Sum.inl ⟨n, Finset.mem_univ n⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The coordinate change of part (a) on the graded block space, agreeing with `plusOrd`. -/
-def plusTau : BlockSpace PlusD PlusS 0 ≃ Fin 2 where
-  toFun x := plusOrd x.1
-  invFun n := ⟨Sum.inl ⟨n, Finset.mem_univ n⟩, 0⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The integral matrix `[[1,1],[1,-1]]` underlying the gauge of part (a) (data file §2.1,
-`G^{-1}`); it squares to `2 • 1`. -/
-def plusGaugeInt : Matrix (Fin 2) (Fin 2) ℤ := !![1, 1; 1, -1]
-
-/-- The gauge matrix of part (a), `G`. -/
-def plusG : Matrix (Fin 2) (Fin 2) ℂ := complexOfInt plusGaugeInt
-
-/-- The inverse gauge matrix of part (a), `G^{-1} = (1/2) G` (data file §2.1). -/
-def plusGinv : Matrix (Fin 2) (Fin 2) ℂ := (1 / 2 : ℂ) • complexOfInt plusGaugeInt
-
-theorem plusGaugeInt_sq : plusGaugeInt * plusGaugeInt = !![2, 0; 0, 2] := by decide
-
-theorem plusG_mul_plusGinv : plusG * plusGinv = 1 := by
-  rw [plusG, plusGinv, Matrix.mul_smul, ← complexOfInt_mul, plusGaugeInt_sq]
-  ext p q
-  fin_cases p <;> fin_cases q <;> norm_num [complexOfInt]
-
-theorem plusGinv_mul_plusG : plusGinv * plusG = 1 := by
-  rw [plusG, plusGinv, Matrix.smul_mul, ← complexOfInt_mul, plusGaugeInt_sq]
-  ext p q
-  fin_cases p <;> fin_cases q <;> norm_num [complexOfInt]
-
-/-- The gauge of part (a). -/
-def plusGauge : (Fin 2 → ℂ) ≃ₗ[ℂ] (BlockSpace PlusD PlusS 0 → ℂ) :=
-  gaugeOfMatrix plusTau plusG plusGinv plusG_mul_plusGinv plusGinv_mul_plusG
-
-/-- The doubled conjugated matrices of part (a) before halving,
-`plusGaugeInt * kwPlusInt i * plusGaugeInt`. -/
-def plusDoubledConjInt : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ
-  | 0 => !![4, 0; 0, 0]
-  | 1 => !![0, 0; 0, 4]
-
-theorem plusGaugeInt_mul_kwPlusInt_mul (i : Fin 2) :
-    plusGaugeInt * kwPlusInt i * plusGaugeInt = plusDoubledConjInt i := by
-  revert i
-  decide
-
-/-- The conjugated matrices of part (a): `G Ãtilde^{s'} G^{-1} = diag(2 δ_{s'0}, 2 δ_{s'1})`
-(data file §2.1). -/
-def plusConjInt : Fin 2 → Matrix (Fin 2) (Fin 2) ℤ
-  | 0 => !![2, 0; 0, 0]
-  | 1 => !![0, 0; 0, 2]
-
-theorem plusConj_eq (i : Fin 2) : plusG * kwPlus i * plusGinv = complexOfInt (plusConjInt i) := by
-  rw [kwPlus_eq, plusG, plusGinv, Matrix.mul_smul, ← complexOfInt_mul, ← complexOfInt_mul,
-    plusGaugeInt_mul_kwPlusInt_mul]
-  ext p q
-  fin_cases i <;> fin_cases p <;> fin_cases q <;>
-    norm_num [plusDoubledConjInt, plusConjInt, complexOfInt]
-
-theorem plusConjMatrix (i : Fin 2) :
-    conjMatrix plusGauge (kwPlus i) = (complexOfInt (plusConjInt i)).submatrix plusTau plusTau := by
-  rw [plusGauge, conjMatrix_gaugeOfMatrix, plusConj_eq]
-
 /-- The integer targets of part (a): the weighted sectors `2 A_0`, `2 A_1`, with
 `A_s^{s'} = δ_{s',s}`. -/
 def plusTargetInt (s : Fin 2) (i : Fin 2) : Matrix (Fin 1) (Fin 1) ℤ :=
@@ -203,23 +126,15 @@ theorem plusTarget_eq (s : Fin 2) (i : Fin 2) :
   ext p q
   fin_cases s <;> fin_cases i <;> simp [plusTarget, plusTargetInt, ghz0, ghz1, complexOfInt]
 
-private theorem plusConjInt_offDiag (i : Fin 2) (x y : BlockSpace PlusD PlusS 0)
-    (h : x.1 ≠ y.1) : plusConjInt i (plusTau x) (plusTau y) = 0 := by
-  revert i x y
-  decide
-
-private theorem plusConjInt_matched (i s : Fin 2) (p q : Fin 1) :
-    plusConjInt i (plusTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
-      (plusTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) = plusTargetInt s i p q := by
-  revert i
-  fin_cases s <;> revert p q <;> decide
+/-- The integer entries of the sectors' compressions: the vectors `(1, 1)` and `(1, -1)`, which are
+both the compressions out of the bond space and twice those into it (data file §2.1). -/
+def plusVector (s : Fin 2) : Fin 2 → ℤ := ![1, ![1, -1] s]
 
 /-- **The multi-block asymmetric compression datum of part (a).** -/
 def plusCompression : MultiBlockCompression kwPlus PlusS plusTarget :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) plusOrd plusTau plusGauge plusConjInt
-    plusConjMatrix plusTargetInt plusTarget_eq
-    (fun i => MultiBlockCompression.triangular_of_offDiag (by exact plusConjInt_offDiag i))
-    (fun i s p q => by exact plusConjInt_matched i s.val p q) fun _ t => t.elim0
+  .ofRingFusionTensors (Int.castRingHom ℂ) 0 rfl (actTensorR kwIntTensor plusIntTensor)
+    kwPlus_eq plusTargetInt plusTarget_eq (fun s => Matrix.replicateCol (Fin 1) (plusVector s))
+    (fun s => Matrix.replicateRow (Fin 1) (plusVector s)) 2 (by norm_num) (by decide) (by decide)
 
 /-- **The word-trace identity of part (a)** (data file §2.1). -/
 theorem kwPlus_trace_evalWord_eq_sum (w : List (Fin 2)) (hw : w ≠ []) :
@@ -233,55 +148,12 @@ theorem kwPlus_trace_evalWord_eq_sum (w : List (Fin 2)) (hw : w ≠ []) :
 theorem plus_dim_eq : (2 : ℕ) = ∑ s ∈ PlusS, PlusD s + 0 :=
   plusCompression.dim_eq
 
-/-- **The residual of part (a) vanishes**: the extension splits (data file §2.1). -/
-theorem plus_remainder_eq_zero (i : Fin 2) : plusCompression.remainder i = 0 := by
-  unfold plusCompression
-  exact MultiBlockCompression.remainder_ofRing plusConjInt_offDiag i
-
-/-- The explicit compression witnesses of part (a) for the all-zero sector, in the closed form
-of `MultiBlockCompression.left_gaugeOfMatrix`/`right_gaugeOfMatrix`. -/
-def plusLeft0 : Matrix (Fin 1) (Fin 2) ℂ := !![1, 1]
-
-def plusRight0 : Matrix (Fin 2) (Fin 1) ℂ := (1 / 2 : ℂ) • !![1; 1]
-
-/-- The explicit compression witnesses of part (a) for the all-one sector. -/
-def plusLeft1 : Matrix (Fin 1) (Fin 2) ℂ := !![1, -1]
-
-def plusRight1 : Matrix (Fin 2) (Fin 1) ℂ := (1 / 2 : ℂ) • !![1; -1]
-
-/-- **The four sitewise intertwiners of part (a)** (data file §2.1: "sitewise intertwiners
-exist in both directions for both sectors"). -/
-theorem plusRight0_isIntertwiner (i : Fin 2) :
-    kwPlus i * plusRight0 = plusRight0 * plusTarget 0 i := by
-  rw [kwPlus_eq]
-  ext p q
-  fin_cases i <;> fin_cases p <;> fin_cases q <;>
-    simp [plusRight0, plusTarget, ghz0, kwPlusInt, complexOfInt, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> norm_num
-
-theorem plusLeft0_isIntertwiner (i : Fin 2) :
-    plusLeft0 * kwPlus i = plusTarget 0 i * plusLeft0 := by
-  rw [kwPlus_eq]
-  ext p q
-  fin_cases i <;> fin_cases p <;> fin_cases q <;>
-    simp [plusLeft0, plusTarget, ghz0, kwPlusInt, complexOfInt, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> norm_num
-
-theorem plusRight1_isIntertwiner (i : Fin 2) :
-    kwPlus i * plusRight1 = plusRight1 * plusTarget 1 i := by
-  rw [kwPlus_eq]
-  ext p q
-  fin_cases i <;> fin_cases p <;> fin_cases q <;>
-    simp [plusRight1, plusTarget, ghz1, kwPlusInt, complexOfInt, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> norm_num
-
-theorem plusLeft1_isIntertwiner (i : Fin 2) :
-    plusLeft1 * kwPlus i = plusTarget 1 i * plusLeft1 := by
-  rw [kwPlus_eq]
-  ext p q
-  fin_cases i <;> fin_cases p <;> fin_cases q <;>
-    simp [plusLeft1, plusTarget, ghz1, kwPlusInt, complexOfInt, Matrix.mul_apply,
-      Fin.sum_univ_two] <;> norm_num
+/-- **The residual of part (a) vanishes**: the extension splits (data file §2.1), and both
+compression pairs are sitewise intertwiners
+(`MPSTensor.MultiBlockCompression.mul_right_eq_right_mul`,
+`MPSTensor.MultiBlockCompression.left_mul_eq_mul_left`). -/
+theorem plus_remainder_eq_zero (i : Fin 2) : plusCompression.remainder i = 0 :=
+  MultiBlockCompression.remainder_ofFusionTensors i
 
 /-! ### Part (b): the duality on the Greenberger–Horne–Zeilinger state -/
 
@@ -323,77 +195,17 @@ abbrev KWGHZD : Fin 2 → ℕ := fun _ => 1
 /-- The repeated target of part (b): two unweighted copies of `plusTensor` (data file §2.2). -/
 def kwGHZTarget : (s : Fin 2) → MPSTensor 2 (KWGHZD s) := fun _ => plusTensor
 
-/-- The block ordering of part (b): the first product-state copy (coordinate `e₀`) at position
-`0`, the second copy (coordinate `e₃`) at position `1`, and the two zero slots (coordinates `e₁`,
-`e₂`) at positions `2`, `3` (data file §2.2, the reordering `(e₀, e₃, e₁, e₂)`). -/
-def kwGHZOrd : BlockIndex KWGHZS 2 ≃ Fin 4 where
-  toFun
-    | Sum.inl ⟨s, _⟩ => if s = 0 then 0 else 1
-    | Sum.inr t => if t = 0 then 2 else 3
-  invFun
-    | 0 => Sum.inl ⟨0, Finset.mem_univ 0⟩
-    | 1 => Sum.inl ⟨1, Finset.mem_univ 1⟩
-    | 2 => Sum.inr 0
-    | 3 => Sum.inr 1
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The coordinate change of part (b) on the graded block space: the copy at rank `0` sits at
-the original coordinate `e₀`, the copy at rank `1` at `e₃`, the zero slot at rank `2` at `e₁`,
-and the zero slot at rank `3` at `e₂` (data file §2.2, the reordering `(e₀, e₃, e₁, e₂)`). This
-is a *different* permutation of `Fin 4` from `kwGHZOrd`'s ranks: the rank order places both
-targets before both zero slots, while the coordinate order interleaves them. -/
-def kwGHZTau : BlockSpace KWGHZD KWGHZS 2 ≃ Fin 4 where
-  toFun
-    | ⟨Sum.inl ⟨s, _⟩, _⟩ => if s = 0 then 0 else 3
-    | ⟨Sum.inr t, _⟩ => if t = 0 then 1 else 2
-  invFun
-    | 0 => ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, 0⟩
-    | 1 => ⟨Sum.inr 0, 0⟩
-    | 2 => ⟨Sum.inr 1, 0⟩
-    | 3 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, 0⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The identity reindexing of the bond space of `kwGHZ` into the block coordinates given by
-`kwGHZTau`: the gauge of part (b) is a pure coordinate permutation, with no fractional entries
-(data file §2.2). -/
-noncomputable def kwGHZGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace KWGHZD KWGHZS 2 → ℂ) :=
-  LinearEquiv.funCongrLeft ℂ ℂ kwGHZTau
-
-theorem conjMatrix_kwGHZGauge (A : Matrix (Fin 4) (Fin 4) ℂ) :
-    conjMatrix kwGHZGauge A = A.submatrix kwGHZTau kwGHZTau := by
-  rw [kwGHZGauge, conjMatrix_apply, toMatrix'_conj_funCongrLeft, Matrix.toLin'_apply',
-    Matrix.toMatrix'_mulVecLin]
-
-private theorem kwGHZ_triangular_int (i : Fin 2) (x y : BlockSpace KWGHZD KWGHZS 2)
-    (h : kwGHZOrd y.1 < kwGHZOrd x.1) :
-    kwGHZInt i (kwGHZTau x) (kwGHZTau y) = 0 := by
-  revert i x y
-  decide
-
-private theorem kwGHZ_matched_int (i : Fin 2) (s : {s // s ∈ KWGHZS}) (p q : Fin 1) :
-    kwGHZInt i (kwGHZTau ⟨Sum.inl s, p⟩) (kwGHZTau ⟨Sum.inl s, q⟩) = plusIntTensor i p q := by
-  obtain rfl : p = 0 := Subsingleton.elim p 0
-  obtain rfl : q = 0 := Subsingleton.elim q 0
-  obtain ⟨s, hs⟩ := s
-  revert i s
-  decide
-
-private theorem kwGHZ_unmatched_int (i : Fin 2) (t : Fin 2) (p q : Fin 1) :
-    kwGHZInt i (kwGHZTau ⟨Sum.inr t, p⟩) (kwGHZTau ⟨Sum.inr t, q⟩) = 0 := by
-  obtain rfl : p = 0 := Subsingleton.elim p 0
-  obtain rfl : q = 0 := Subsingleton.elim q 0
-  revert i t
-  decide
+/-- The permutation matrix with the columns `e₀, e₃, e₁, e₂`. In this order the letters of part (b)
+are upper triangular: first the two product-state copies, then the two zero slots (data file
+§2.2). -/
+def kwGHZGaugeInvInt : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![1, 0, 0, 0; 0, 0, 1, 0; 0, 0, 0, 1; 0, 1, 0, 0]
 
 /-- **The multi-block asymmetric compression datum of part (b).** -/
 def kwGHZCompression : MultiBlockCompression kwGHZ KWGHZS kwGHZTarget :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) kwGHZOrd kwGHZTau kwGHZGauge kwGHZInt
-    (fun i => by rw [conjMatrix_kwGHZGauge, kwGHZ_eq]) (fun _ => plusIntTensor)
-    (fun _ i => congrFun plusTensor_eq i) (by exact kwGHZ_triangular_int)
-      (by exact kwGHZ_matched_int)
-    (by exact kwGHZ_unmatched_int)
+  .ofRingFlag (Int.castRingHom ℂ) 2 (Sum.elim (fun s => s.val) fun t => 2 + t) (by decide)
+    (by decide) kwGHZInt kwGHZ_eq (fun _ => plusIntTensor) (fun _ => congrFun plusTensor_eq)
+    kwGHZGaugeInvIntᵀ kwGHZGaugeInvInt (by decide) (by decide)
 
 /-- Every word evaluation of the constant product-state tensor is the identity, since every
 letter's matrix is `1`. -/
@@ -423,57 +235,15 @@ theorem kwGHZ_evalWord_remainder_eq_zero (w : List (Fin 2)) (hw : 4 ≤ w.length
   change 2 + 2 ≤ w.length
   omega
 
-/-- Every block of part (b) (both target slots and both zero slots) has size exactly one, so a
-common block already forces equal block-space coordinates. -/
-private theorem kwGHZ_eq_of_fst_eq {x y : BlockSpace KWGHZD KWGHZS 2} (hb : x.1 = y.1) :
-    x = y := by
-  obtain ⟨bx, ix⟩ := x
-  obtain ⟨by_, iy⟩ := y
-  simp only at hb
-  subst hb
-  have h1 : slotSize KWGHZD bx = 1 := by
-    cases bx with
-    | inl s => rfl
-    | inr t => rfl
-  have hix : ix.val = 0 := by have h := ix.isLt; omega
-  have hiy : iy.val = 0 := by have h := iy.isLt; omega
-  exact congrArg (Sigma.mk bx) (Fin.ext (hix.trans hiy.symm))
-
-/-- In the block coordinates, the conjugated residual of part (b) agrees with the conjugated
-source tensor off the diagonal, and vanishes on it. -/
-private theorem kwGHZ_conjMatrix_remainder_apply (i : Fin 2) (x y : BlockSpace KWGHZD KWGHZS 2) :
-    conjMatrix kwGHZGauge (kwGHZCompression.remainder i) x y =
-      if x = y then 0 else conjMatrix kwGHZGauge (kwGHZ i) x y := by
-  change conjMatrix kwGHZCompression.gauge (kwGHZCompression.remainder i) x y = _
-  rw [MultiBlockCompression.conjMatrix_remainder]
-  change (conjMatrix kwGHZGauge (kwGHZ i) -
-      Matrix.blockDiagonal' (conjMatrix kwGHZGauge (kwGHZ i)).blockDiag') x y =
-    if x = y then 0 else conjMatrix kwGHZGauge (kwGHZ i) x y
-  simp only [Matrix.sub_apply]
-  by_cases hxy : x = y
-  · subst hxy
-    rw [Matrix.blockDiagonal'_apply_eq, Matrix.blockDiag'_apply]
-    simp
-  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ (fun h => hxy (kwGHZ_eq_of_fst_eq h)), sub_zero]
-    simp [hxy]
-
-/-- **The explicit residual of part (b)**, in the original (unpermuted) coordinates. -/
-theorem kwGHZ_remainder_apply (i : Fin 2) (a b : Fin 4) :
-    kwGHZCompression.remainder i a b = if a = b then 0 else (kwGHZInt i a b : ℂ) := by
-  have h := kwGHZ_conjMatrix_remainder_apply i (kwGHZTau.symm a) (kwGHZTau.symm b)
-  simpa only [conjMatrix_kwGHZGauge, Matrix.submatrix_apply, Equiv.apply_symm_apply, kwGHZ_eq,
-    complexOfInt_apply, Equiv.apply_eq_iff_eq] using h
-
 /-- The explicit residual matrices of part (b) (data file §2.2, `R^0`, `R^1`). -/
 def kwGHZRemainderInt : Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
   | 0 => !![0, 0, 1, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, 1, 0, 0]
   | 1 => !![0, 0, -1, 0; 0, 0, 0, 0; 0, 0, 0, 0; 0, -1, 0, 0]
 
 theorem kwGHZRemainder_eq (i : Fin 2) :
-    kwGHZCompression.remainder i = complexOfInt (kwGHZRemainderInt i) := by
-  ext a b
-  rw [kwGHZ_remainder_apply, complexOfInt_apply]
-  fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [kwGHZRemainderInt, kwGHZInt]
+    kwGHZCompression.remainder i = complexOfInt (kwGHZRemainderInt i) :=
+  (MultiBlockCompression.remainder_ofRingFlag i).trans
+    (congrArg complexOfInt (by revert i; decide))
 
 /-- **The sharpened nilpotency of part (b)**: the residual squares to zero directly, not merely
 at the theorem's generic bound (data file §2.2, `R^i R^j = 0`). -/

@@ -5,16 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.Linarith
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
 
 /-!
 # The sharp comparison at every actual charge point
@@ -160,28 +161,15 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
               ∀ (E : Finset (ManyBody.RegionConfig β X)) (hd : 0 < E.card),
               letI : NeZero E.card := ⟨Nat.ne_of_gt hd⟩
               let d := E.card
-              let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-                (ManyBody.cutEquiv β X) Ωt
-              let z := Matrix.IsHermitian.spectralRestrictionMass
-                (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+              let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
               0 < z →
-              let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-                compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-              let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ
-                (star ψ))) (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+              let Sent := typicalCutEntropy Ωt X E
               ∀ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
               (∀ k : ℕ, 0 < k →
                 let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
                   globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
                 ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) →
-              (∀ᶠ k : ℕ in atTop,
-                (2 * (((k + 1) ^ (d ^ 2) : ℕ) : ℝ))⁻¹ ≤
-                  ‖WithLp.toLp 2
-                    (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-                      (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-                      labelProj (copyPerm (Fin d) k) (ell k)) *ᵥ
-                      (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-                        (Fin k → Fin d) ↦ ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2) →
+              HasTypicalLabelMass Ωt X E ell →
               Asymptotics.IsLittleO atTop
                 (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
                 (fun k : ℕ ↦ (k : ℝ)) →
@@ -257,7 +245,7 @@ theorem exists_suppliedTarget_actualCharge_norm_bounds
   obtain ⟨hB, hmom⟩ := hmoments Λ T hT S hgraph hdepth hanchor L hn hradius
     hr hDpos hD hL hrows hclear
   refine ⟨hB, ?_⟩
-  intro J Δ h hh hhJ Ω hΔ hΩ g C₀ c₀ e Ωt hΩt hgapt hspant X β E hd d ΩX z hz ψ Sent ell
+  intro J Δ h hh hhJ Ω hΔ hΩ g C₀ c₀ e Ωt hΩt hgapt hspant X β E hd d z hz Sent ell
     hpre hmass hdim dims energy pre σ Q Y gpre gpost gaps gmax W hW a haradius
   obtain ⟨hC₀, hc₀, hmomBound⟩ := hmom h hh hhJ Ω hΔ hΩ e Ωt hΩt hgapt hspant
   have hPt := hgapt.posSemidef_sub_smul_one
@@ -357,28 +345,15 @@ theorem eventually_actualCharge_suppliedPrevector_sharp_comparison
               u * ManyBody.regionEntropy Ωt Q + Kmom * u ^ 2)) :
     let X := S.A.filter fun x ↦ x.val ∈ T
     let β := fun _ : ↥Λ ↦ Fin q
-    let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      (ManyBody.cutEquiv β X) Ωt
-    let z := Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E
+    let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
-    let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-      compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-    let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-      (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+    let Sent := typicalCutEntropy Ωt X E
     (∀ k : ℕ, 0 < k →
       let ξ := WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
         globalReplicaCopiesEquiv β (Fin d) (Fin d) k)
       ξ ≠ 0 ∧ ‖ξ‖ ≤ 1) →
-    (∀ᶠ k : ℕ in atTop,
-      (2 * (((k + 1) ^ (d ^ 2) : ℕ) : ℝ))⁻¹ ≤
-        ‖WithLp.toLp 2
-          (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-            (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-            labelProj (copyPerm (Fin d) k) (ell k)) *ᵥ
-            (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-              (Fin k → Fin d) ↦ ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2) →
+    HasTypicalLabelMass Ωt X E ell →
     Asymptotics.IsLittleO atTop
       (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent)
       (fun k : ℕ ↦ (k : ℝ)) →
@@ -423,7 +398,7 @@ theorem eventually_actualCharge_suppliedPrevector_sharp_comparison
                 2 * Real.bellOverlapRemainder d cU S.K k / W +
                   sharpLowerRemainder a cL Cf ell Sent k := by
   classical
-  intro X β ΩX z hz d ψ Sent hpre hmass hdim dims pre σ Q Y gpre gpost gaps gmax W
+  intro X β z hz d Sent hpre hmass hdim dims pre σ Q Y gpre gpost gaps gmax W
   have har6 : 6 * a ≤ rMom := (show 6 * a ≤ 10 * a by linarith).trans har
   have haone6 : 6 * a ≤ 1 := (show 6 * a ≤ 10 * a by linarith).trans haone
   obtain ⟨cU, hcU, hlimU, hupper⟩ :=

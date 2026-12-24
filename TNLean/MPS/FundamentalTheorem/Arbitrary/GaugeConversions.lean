@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
 
 /-!
 # From gauge relations to the library's gauge equivalences
@@ -30,11 +30,11 @@ open MPTensor
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*} {d : ℕ}
 
 /-- **No scalar.** At equal bond dimension, a gauge relation is a gauge equivalence with a
 `GL` witness. -/
-theorem isGaugeRelated_iff_gaugeEquiv {D : ℕ} {A B : MPSTensor d D} :
+theorem isGaugeRelated_iff_gaugeEquiv {D : ℕ} {A B : MPTensor α (Fin D)} :
     IsGaugeRelated A B ↔ GaugeEquiv A B := by
   constructor
   · rintro ⟨X, Y, hXY, hYX, hint⟩

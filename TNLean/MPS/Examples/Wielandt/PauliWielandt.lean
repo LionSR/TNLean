@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.SpinCover.Basic
-public import QICLean.Entropy.Relative.PauliDissipation
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Transfer.Primitivity.Definitions
-public import TNLean.MPS.Tensor
+import QICLean.Entropy.Relative.PauliDissipation
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The three-Pauli channel has different primitivity and matrix-span indices

@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
-public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
+public import TNLean.MPS.Examples.CorrelatedFlip.Operator
+import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 
 /-!
 # Finite-ring entropy obstruction for corrected CPSV16 Example 4.10
@@ -24,8 +28,8 @@ network and the entropy values printed at source line 904. See
 
 **Scope restriction (fixed parameter and finite ring):** the spectra and exact entropy identities
 below are project-derived consequences of the corrected tensor at $p=1/4$ on the four-site ring.
-They do not assert the universal-in-$p$ statement printed in CPSV16 Example 4.10. See
-`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
+They do not assert the statement for every $p\ne0,1/2$ printed in CPSV16 Example 4.10, which fails
+at $p=1$. See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
 ## Main results
 

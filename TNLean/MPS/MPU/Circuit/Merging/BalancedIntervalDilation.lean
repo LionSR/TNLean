@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
 public import TNLean.MPS.MPU.Circuit.Merging.ExactUniformMerging
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Exact merging of adjacent balanced MPU intervals

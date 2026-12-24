@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCoordinates
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 
 /-!
 # Orthogonal accessible charge subspaces

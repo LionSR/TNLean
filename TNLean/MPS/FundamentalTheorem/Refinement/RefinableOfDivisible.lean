@@ -6,15 +6,18 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.KrausMap.KrausRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
-public import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
-public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Channel.Schwarz.Closure
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
-public import QICLean.Kraus.WordSpan
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.FundamentalTheorem.Refinement.IsometryTensor
+import QICLean.Channel.PSDConeAutomorphism.InjectivePositiveMapRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Channel.KrausMap.KrausUnitaryFreedom
+import QICLean.Channel.KrausMap.CompletelyPositiveClosure
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Channel.Schwarz.Closure
+import QICLean.Kraus.Transfer
 
 /-!
 # Theorem 4.1, reverse direction
@@ -236,7 +239,6 @@ Consequently channel divisibility gives refinement for every tensor of bond
 dimension two, including singular and reducible transfer maps. This proves
 the bond-dimension-two case of arXiv:1708.00029, Theorem 4.1, converse.
 The general higher-dimensional singular selection problem remains open;
-see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
 
 open scoped Matrix BigOperators

@@ -2,28 +2,51 @@
 \label{sec:asym_arbitrary}
 
 The preceding sections compare an arbitrary tensor with a sum of normal
-tensors. This section drops the normal side: two tensors $B$ and $B'$ of
-arbitrary bond dimensions $D_B$ and $D_{B'}$, neither in canonical form, are
-compared directly. Call a tensor \emph{admissible} when it is irreducible
+tensors. Here two tensors $B$ and $B'$ of arbitrary bond dimensions $D_B$ and
+$D_{B'}$, neither in canonical form, are compared directly. Call a tensor
+\emph{admissible} when it is irreducible
 (Definition~\ref{def:irreducible_action}) and has a nonzero letter. A
-\emph{reduction} of $B$ onto a finite family $(C_s)_{s\in S}$ is a
-compression in the sense of Section~\ref{sec:asym_uniqueness}: an invertible
-$G$ with every $GB^iG^{-1}$ block upper triangular, the diagonal blocks being
-the $C_s^i$ together with $z$ one-dimensional zero blocks. A composition
-series $0=M_0\subset M_1\subset\cdots\subset M_r=\C^{D_B}$ of the word-algebra
-module of $B$ (Definition~\ref{def:asym_word_module}) is an \emph{invariant
-    flag} of $B$, and a step $M_k/M_{k-1}$ is \emph{nonzero} when some letter
-acts on it as a nonzero map. Written in a basis, the action of the letters on
-a step is a tensor, the \emph{tensor of the step}. The general statements of
-this section are not in a published source; their special cases for tensors
-in canonical form are \cite[Theorem~2.10]{Cirac2016MPDO_arXiv} and the
-block-diagonal theorem of \cite{DeLasCuevas2017Irreducible}.
+\emph{reduction} of $B$ onto a finite family $(C_s)_{s\in S}$ is a compression
+in the sense of Section~\ref{sec:asym_uniqueness}: an invertible $G$ with every
+$GB^iG^{-1}$ block upper triangular, the diagonal blocks being the $C_s^i$
+together with $z$ one-dimensional zero blocks. Repetitions in the family are
+allowed.
+
+For tensors in canonical form the first theorem is
+\cite[Theorem~2.10]{Cirac2016MPDO_arXiv}, and for block diagonal tensors it is
+in \cite{DeLasCuevas2017Irreducible}. For two tensors of one bond dimension,
+the comparison through limits of gauge transformations in
+Lemma~\ref{thm:asym_arbitrary_limit} is the theory of the minimal canonical
+form \cite{Acuaviva2022Minimal}.
+
+\begin{lemma}[Existence of reductions]
+    \label{thm:asym_arbitrary_reduction_exists}
+    \lean{MPSTensor.nonempty_multiBlockCompression_iff,
+        MPSTensor.exists_isAdmissible_multiBlockCompression}
+    \leanok
+    \uses{def:irreducible_action,thm:asym_flag_theorem,prop:asym_compression_trace}
+    A tensor $B$ has a reduction onto a finite family $(C_s)_{s\in S}$ of
+    admissible tensors if and only if $\tr(B^w)=\sum_{s\in S}\tr(C_s^w)$ for
+    every nonempty word $w$. Every tensor has a reduction onto some finite
+    family of admissible tensors.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_flag_theorem,prop:asym_compression_trace}
+    The word traces of a block triangular tensor are the sums of those of its
+    diagonal blocks. Conversely, the word modules of admissible tensors are
+    simple and some letter acts on them as a nonzero map, so
+    Theorem~\ref{thm:asym_flag_theorem} gives the reduction from the traces.
+    A decomposition of $B$ into irreducible blocks, with the zero blocks
+    omitted, has the word traces of $B$.
+\end{proof}
 
 \begin{theorem}[The Fundamental Theorem for arbitrary tensors]
     \label{thm:asym_arbitrary_ft}
     \lean{MPSTensor.sameMPV₂Pos_iff_exists_multiBlockCompression}
     \leanok
-    \uses{def:same_mpv2_pos,def:irreducible_action,thm:asym_multiblock,prop:asym_compression_trace}
+    \uses{def:same_mpv2_pos,thm:asym_arbitrary_reduction_exists}
     Two tensors $B$ and $B'$ satisfy
     $\ket{V^{(N)}(B)}=\ket{V^{(N)}(B')}$ for every $N\geq1$ if and only if
     there is a finite family of admissible tensors onto which both $B$ and
@@ -32,12 +55,12 @@ block-diagonal theorem of \cite{DeLasCuevas2017Irreducible}.
 
 \begin{proof}
     \leanok
-    \uses{thm:asym_multiblock,prop:asym_compression_trace}
-    If the vectors agree, decompose $B'$ into irreducible blocks with a
-    nonzero letter; $B$ and $B'$ then both have the periodic traces of the
-    direct sum of these blocks, and each has a reduction onto them.
-    Conversely, by Lemma~\ref{prop:asym_compression_trace} each of $B$ and
-    $B'$ has the periodic traces of the direct sum of the family.
+    \uses{thm:asym_arbitrary_reduction_exists}
+    Take a reduction of $B$ onto an admissible family. If the vectors agree,
+    $B'$ has the same word traces, and
+    Lemma~\ref{thm:asym_arbitrary_reduction_exists} gives a reduction of $B'$
+    onto the same family. Conversely, both tensors have the word traces of the
+    direct sum of the family.
 \end{proof}
 
 \begin{lemma}[The family is determined by the states]
@@ -64,97 +87,81 @@ block-diagonal theorem of \cite{DeLasCuevas2017Irreducible}.
     Theorem~\ref{thm:asym_multiblock}(vii) gives $z-z'=D_B-D_{B'}$.
 \end{proof}
 
+A composition series $0=M_0\subset M_1\subset\cdots\subset M_r=\C^{D_B}$ of
+the word-algebra module of $B$ (Definition~\ref{def:asym_word_module}) is an
+\emph{invariant flag} of $B$. A step $M_k/M_{k-1}$ is \emph{nonzero} when some
+letter acts on it as a nonzero map; the action of the letters on a step,
+written in a basis, is the \emph{tensor of the step}.
+
 \begin{lemma}[Invariant flags]
     \label{thm:asym_arbitrary_flags}
-    \lean{MPSTensor.exists_compositionSeries_wordModule,
-        MPSTensor.finrank_subquot_eq_one_of_forall_smul_eq_zero,
-        MPSTensor.stepTensor,
-        MPSTensor.nonempty_linearEquiv_wordModule_stepTensor,
-        MPSTensor.isIrreducibleAction_stepTensor,
-        MPSTensor.exists_stepTensor_apply_ne_zero,
-        MPSTensor.isGaugeRelated_stepTensor,
-        MPSTensor.tfae_sameMPV₂Pos_compositionSeries,
-        MPTensor.SameMPV₂Pos.exists_equiv_isGaugeRelated_stepTensor}
+    \lean{MPSTensor.moduleTensor,
+        MPSTensor.nonempty_linearEquiv_wordModule_moduleTensor,
+        MPSTensor.isAdmissible_moduleTensor,
+        MPSTensor.sameMPV₂Pos_iff_exists_equiv_nonzeroSteps}
     \leanok
-    \uses{def:asym_word_module,thm:asym_arbitrary_ft,def:asym_gauge_related}
-    Every tensor has an invariant flag. A step of an invariant flag on which
-    every letter vanishes is one-dimensional; the tensor of a step is
-    irreducible, it has a nonzero letter when the step is nonzero, the step
-    is isomorphic to its word-algebra module, and two bases of one step give
-    gauge related tensors. For tensors $B$ and $B'$ the following are
-    equivalent.
-    \begin{enumerate}
-        \item[(i)] $\ket{V^{(N)}(B)}=\ket{V^{(N)}(B')}$ for every $N\geq1$.
-        \item[(ii)] For every invariant flag of $B$ and every invariant flag
-              of $B'$ there is a bijection between their nonzero steps under
-              which paired steps are isomorphic modules.
-        \item[(iii)] The same holds for some pair of invariant flags.
-    \end{enumerate}
-    Under these conditions the tensors of paired steps, in any bases, are
-    gauge related.
+    \uses{lem:asym_character,def:asym_word_module,def:same_mpv2_pos}
+    Every tensor has an invariant flag, and the tensor of a nonzero step is
+    admissible. For any invariant flags of $B$ and of $B'$, the two tensors
+    have the same periodic vectors at every positive length if and only if a
+    bijection between the nonzero steps of the two flags pairs isomorphic
+    modules.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:asym_uniq_density}
+    \uses{thm:asym_arbitrary_family_unique}
     The word-algebra module is finite dimensional, so it has a composition
-    series, and its steps are simple. A simple module on which every letter
-    vanishes is a line. The word trace of a nonzero word on the whole module
-    is the sum of its traces on the steps, which vanish on the zero steps.
-    Hence (iii) implies (i); conversely, equal traces force equal
-    multiplicities of the simple nonzero factors by the independence of
-    the traces of non-isomorphic simple modules, which gives (ii), and (ii)
-    implies (iii) because invariant flags exist.
+    series, and its steps are simple. The trace of a nonempty word on the
+    module is the sum of its traces on the nonzero steps. Two families of
+    simple modules, on each of which some letter acts as a nonzero map, have
+    equal sums of word traces exactly when a bijection pairs isomorphic
+    members, by the count in Lemma~\ref{thm:asym_arbitrary_family_unique}.
 \end{proof}
 
 \begin{lemma}[Every invariant flag is the flag of a reduction]
     \label{thm:asym_arbitrary_flag_reduction}
-    \lean{MPSTensor.exists_multiBlockCompression_mem_iff_and_flag_eq_and_ord_eq}
+    \lean{MPSTensor.exists_multiBlockCompression_flag_eq}
     \leanok
     \uses{thm:asym_arbitrary_flags,def:asym_flag_data}
     Let $0=M_0\subset\cdots\subset M_r$ be an invariant flag of $B$ and $S$
     the set of its nonzero steps. Then $B$ has a reduction onto the tensors of
-    the steps in $S$ with $r-|S|$ zero blocks, whose invariant flag is the
-    given one, with the block of a step $k\in S$ at position $k$ and the zero
-    blocks at the zero steps.
+    the steps in $S$, with $r-|S|$ zero blocks, whose invariant flag is the
+    given one.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:asym_flag_data}
     Choose a basis of each step and lift it to the bond space; the lifted
-    bases, in the order of the flag, form the columns of $G^{-1}$, and the
-    flag is invariant, so every $GB^iG^{-1}$ is block upper triangular with
-    the tensors of the steps on the diagonal.
+    bases, in the order of the flag, form the columns of $G^{-1}$.
 \end{proof}
 
 \begin{lemma}[A common block diagonal limit]
     \label{thm:asym_arbitrary_limit}
-    \lean{MPSTensor.MultiBlockCompression.exists_isUnit_and_tendsto_mul_zeroPad_mul_inv,
-        MPSTensor.sameMPV₂Pos_of_tendsto_mul_zeroPad_mul_inv}
+    \lean{MPSTensor.MultiBlockCompression.exists_isUnit_and_tendsto_conj,
+        MPSTensor.sameMPV₂Pos_iff_exists_tendsto_conj}
     \leanok
     \uses{thm:asym_arbitrary_ft,def:varying_bond_obc_zero_pad}
-    Let $n=\max(D_B,D_{B'})$ and let $\widehat B$ and $\widehat B'$ be $B$
-    and $B'$ padded by zero blocks to bond dimension $n$. If $B$ and $B'$
-    have reductions onto one family $(C_s)_{s\in S}$, then for the block
-    diagonal tensor $L=\bigoplus_sC_s\oplus0$ of bond dimension $n$, read in
-    any order of its coordinates, there are matrices $G(t)$ and $G'(t)$,
-    invertible for $t>0$, with
-    $G(t)\widehat B^iG(t)^{-1}\to L^i$ and
+    Let $n\geq D_B,D_{B'}$ and let $\widehat B$ and $\widehat B'$ be $B$ and
+    $B'$ padded by zero blocks to bond dimension $n$. Then $B$ and $B'$ have
+    the same periodic vectors at every positive length if and only if there
+    are a tensor $L$ of bond dimension $n$ and matrices $G(t)$ and $G'(t)$,
+    invertible for $t>0$, with $G(t)\widehat B^iG(t)^{-1}\to L^i$ and
     $G'(t)\widehat B'^iG'(t)^{-1}\to L^i$ as $t\to0^+$ for every letter $i$.
-    Conversely, if $\widehat B$ and $\widehat B'$ have a common limit $L$ in
-    this sense, then $B$ and $B'$ have the same periodic vectors at every
-    positive length.
 \end{lemma}
 
 \begin{proof}
     \leanok
+    \uses{thm:asym_arbitrary_ft}
     Conjugating a block upper triangular tensor by
     $\operatorname{diag}(t^{-\kappa_1},\ldots,t^{-\kappa_r})$ with
     increasing exponents scales the block $(j,k)$ by $t^{\kappa_k-\kappa_j}$,
-    which tends to zero above the diagonal. Conversely, the trace of a word
-    is continuous and invariant under conjugation, so a common limit gives
-    equal word traces, and zero padding does not change them.
+    which tends to zero above the diagonal. Reductions of $\widehat B$ and
+    $\widehat B'$ onto one family therefore give the common limit
+    $\bigoplus_sC_s\oplus0$. Conversely, the trace of a word is continuous
+    and invariant under conjugation, so a common limit gives equal word
+    traces, and zero padding does not change them.
 \end{proof}
 
 \begin{corollary}[Weighted states]

@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapComparisonBudget
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
 # The restored rough comparison has the improved entropy power
@@ -116,30 +114,5 @@ theorem bootstrap_restored_entropy_budget_of_threshold_le
     _ ≤ Cb * ((5 + Real.log 2 / 4) * (n : ℝ) ^ (1 + (1 - ell) * e)) :=
       mul_le_mul_of_nonneg_left (hcost e he hee₀ τ) hCb.le
     _ = _ := by rw [bootstrapRestoredBudgetCoefficient]; ring
-
-/-- The explicit restored rough budget is bounded by the improved power,
-uniformly in the current exponent. Source: `08-scanner.tex`, lines 755--792. -/
-theorem exists_bootstrap_restored_entropy_budget
-    {e₀ : ℝ} (he₀ : (Exponents.boxError : ℝ) < e₀) (he₀₁ : e₀ < 1)
-    {q : ℕ} (hq : 1 ≤ q) (Ce : ℝ) (hCe : 0 ≤ Ce) :
-    ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let ell := BootstrapParameters.ell e₀
-      let L := Nat.floor ((n : ℝ) ^ (1 - ell))
-      let m := Nat.floor ((n : ℝ) ^ BootstrapParameters.mu e₀)
-      let K := L / (8 * m)
-      let D := Nat.ceil ((n : ℝ) ^ BootstrapParameters.kappa e₀)
-      let a := 4 / (K : ℝ)
-      ∀ e : ℝ, (Exponents.boxError : ℝ) < e → e ≤ e₀ →
-      ∀ S z τ : ℝ, 0 < z → 1 - (n : ℝ) ^ (-100 : ℝ) ≤ z →
-        0 ≤ τ → τ ≤ 1 →
-        S ≤ 7 * ((n : ℝ) ^ (3 / 5 : ℝ) - Real.log z) - Real.log z +
-          4 * (Ce * ((n : ℝ) * (L : ℝ) ^ e + n) + (n : ℝ) ^ (-247 : ℝ)) / z +
-          4 * (1 + 3 * (n : ℝ) * D * Real.log q) + 6 * Real.binEntropy τ / a +
-          (n : ℝ) ^ (-247 : ℝ) →
-        S ≤ C * (n : ℝ) ^ (1 + (1 - ell) * e) :=
-  ⟨_, mul_pos (show (0 : ℝ) < 8 * Ce + 12 * Real.log q + 30 by
-      linarith [Real.log_nonneg (show (1 : ℝ) ≤ q by exact_mod_cast hq)]) (by positivity),
-    _, le_max_left _ _,
-    fun _ => bootstrap_restored_entropy_budget_of_threshold_le he₀ he₀₁ hq Ce hCe⟩
 
 end TNLean.PEPS.AreaLaw.Scan

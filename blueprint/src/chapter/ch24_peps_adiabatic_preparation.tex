@@ -11,8 +11,9 @@ and the last part compares the method with reversible Markov chains. The filters
 are switched
 on one after the other by an adiabatic evolution with the nearby terms of the
 parent Hamiltonian. The notation is that of
-Definition~\ref{def:peps_filtered_bell_parent}; $\Omega$ is now the normalized
-common zero vector of the constraints $P_e$, $0\le P_e\le1$, and
+Definition~\ref{def:peps_filtered_bell_parent}. The constraints satisfy
+$0\le P_e\le1$, and throughout their common kernel is assumed to be a line. The unit
+vector $\Omega$ spans this line, as Bell pairs that cover all sites do, and
 $\Phi=Q\Omega/\|Q\Omega\|$. In every bound $\log(N/\varepsilon)$ is read as
 $1+\log(N/\varepsilon)$; the choices made where the source is not explicit are
 collected in~\cite{gap:gmc15_preparation_resources}.
@@ -84,7 +85,8 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     \uses{def:peps_adiabatic_stages, def:peps_adiabatic_geometry}
     For $\alpha,q_0,\delta>0$ and $\kappa$ there are $C,\chi>0$ such that the
     following holds for every geometry bounded by $\kappa$ and $N\ge1$ filters
-    with $q_0\le Q_i\le1$, if the parent Hamiltonians of the first $n$ filters
+    with $q_0\le Q_i\le1$, if the common kernel of the constraints $P_e$ is the line
+    spanned by $\Omega$ and the parent Hamiltonians of the first $n$ filters
     have the gap $\delta$ for $0\le n<N$. Let $0<\varepsilon\le1$,
     $\tau=C\log^{1+\alpha}(N/\varepsilon)$ and
     $\rho=\chi\log^{1+\alpha}(N/\varepsilon)$. The $N$ successive evolutions with
@@ -130,7 +132,8 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     that, for sites of dimension at most $d$ in a polynomial geometry bounded by
     $\kappa$, for $N\ge1$ filters with $q_0\le Q_i\le1$ and $0<\varepsilon\le1$,
     the vector $\Phi$ is prepared from $\Omega$ within $\varepsilon$ by a circuit
-    with at most $CN\log^k(N/\varepsilon)$ gates and ancilla qubits, if the parent
+    with at most $CN\log^k(N/\varepsilon)$ gates and ancilla qubits, if the common
+    kernel of the constraints is the line spanned by $\Omega$ and the parent
     Hamiltonians of the first $n$ filters have the gap $\delta$ for $0\le n<N$.
     This is \cite[Eq.~(1)]{Ge2016Rapid}.
 \end{theorem}
@@ -385,8 +388,7 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     Definition~\ref{def:peps_cluster_operations} takes at most
     $C(N/\varepsilon)^k$ elementary operations and returns matrices which add up to
     $\sum_\mu e^{tH}P_\mu e^{-2tH}P_\mu e^{tH}$ within $\varepsilon$. This is the
-    statement of Theorem \texttt{thm:clusterLogLocal} in the Supplemental Material
-    of~\cite{Ge2016Rapid} that the terms can be computed in polynomial time, in the
+    statement of \cite[Supplemental Material, Theorem~10]{Ge2016Rapid} that the terms can be computed in polynomial time, in the
     cost model of Definition~\ref{def:peps_cluster_operations}
     (see~\cite{gap:gmc15_preparation_resources}).
 \end{theorem}

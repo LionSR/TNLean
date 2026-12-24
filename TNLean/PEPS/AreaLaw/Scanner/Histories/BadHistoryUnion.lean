@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryProbability
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Scanner.Histories.PhysicalChargeAncestry
 
 /-!
 # Compact-endpoint union and offset averaging for bad histories
@@ -141,34 +143,6 @@ theorem sum_historyWeight_bad_completed_planeDomainGraph_le
       exact S.sum_chargePathWeight_bad_completed_planeDomainGraph_le hT hgraph hdepth offsets
         hn hM hL hclear hmult
     _ = B := by simp [Nat.cast_pow, hm0]
-
-open Classical in
-/-- The same finite bound applies to old charge histories, because fills cannot
-create bad lead. This covers the source's sampling-time goodness convention. -/
-theorem sum_historyWeight_bad_old_planeDomainGraph_le
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    {k L μ : ℕ} (hn : 0 < S.n) (hm : 0 < S.m) (hM : 0 < S.M)
-    (hL : 8 * S.K * S.m ≤ L)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (hmult : ∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ μ) :
-    (∑ h : History S.K S.m S.M k, if ¬ S.IsGoodOldHistory h then historyWeight h else 0) ≤
-      (S.K * 2 * (S.A.filter fun x ↦ S.depth x ≤ L).card : ℕ) * S.badEndpointTail k μ := by
-  classical
-  apply le_trans _ (S.sum_historyWeight_bad_completed_planeDomainGraph_le hT hgraph hdepth
-    hn hm hM hL hclear hmult)
-  apply Finset.sum_le_sum
-  intro h _
-  by_cases hc : S.IsGoodCompletedHistory h
-  · have ho := S.isGoodOldHistory_of_isGoodCompletedHistory h hc
-    simp only [hc, ho, not_true_eq_false, ite_false, le_refl]
-  · simp only [hc, not_false_eq_true, ite_true]
-    by_cases ho : S.IsGoodOldHistory h
-    · simp only [ho, not_true_eq_false, ite_false]
-      exact historyWeight_nonneg h
-    · simp only [ho, not_false_eq_true, ite_true, le_refl]
 
 end CollarScan
 

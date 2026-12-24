@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import QICLean.Spectral.Gap.EigenvalueGap
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # The periodic ground line of an injective tensor
@@ -107,7 +110,7 @@ theorem ker_hamiltonian_parentRingInteraction_two_eq_range_periodicMpvLineMap
   rw [← ManyBody.groundSpace_zero,
     groundSpace_hamiltonian_parentRingInteraction_eq_map_ker,
     ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega : 0 < N) hN,
-    chainGroundSpace_eq_mpvSubmodule hA hN (by norm_num : 1 < 2) hN]
+    chainGroundSpace_eq_mpvSubmodule hA (by norm_num : 1 < 2) hN]
   simp only [mpvSubmodule, periodicMpvLineMap]
   rw [Submodule.map_span]
   simp only [Set.image_singleton]

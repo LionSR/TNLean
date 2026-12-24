@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-public import TNLean.MPS.Examples.Cluster.ClusterSourceGroundState
 public import TNLean.MPS.Examples.Spin.SpinOperator
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 
 /-!
 # Cluster state: stabilizer operator identities and exact spectral gap
@@ -394,29 +396,6 @@ theorem neg_clusterHamiltonian_add_eq_source_parentHamiltonian {N : ℕ} [NeZero
 
 /-! ### Ground energy and unique one-dimensional ground space -/
 
-/-- Every eigenvalue of the periodic cluster stabilizer Hamiltonian on
-\(N \ge 3\) qubits is real and at least \(-N\). -/
-theorem clusterHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 3 ≤ N) {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) μ) :
-    μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
-  have hlin : Matrix.toLin' (clusterHamiltonian N) + (N : ℂ) • LinearMap.id =
-      (2 : ℂ) • Matrix.toLin' (parentRingInteraction clusterTensor 3 N).hamiltonian := by
-    have hone : Matrix.toLin' (1 : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) = LinearMap.id :=
-      Matrix.mulVecLin_one
-    rw [← hone, ← map_smul, ← map_add,
-      clusterHamiltonian_add_eq_parentHamiltonian hN, map_smul]
-  have hμ' : Module.End.HasEigenvalue (Matrix.toLin' (clusterHamiltonian N)) μ := by
-    obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-    refine Module.End.hasEigenvalue_of_hasEigenvector (x := WithLp.ofLp v) ⟨?_, by
-      intro h0
-      exact hv.2 ((WithLp.ofLp_injective 2) (by simpa using h0))⟩
-    rw [Module.End.mem_eigenspace_iff]
-    exact congrArg WithLp.ofLp (Module.End.mem_eigenspace_iff.mp hv.1)
-  have h := Complex.le_def.1 (neg_le_of_hasEigenvalue_of_add_eq_smul_parentHamiltonian
-    hlin (by norm_num [Complex.le_def]) hμ')
-  simp only [Complex.neg_re, Complex.neg_im, Complex.natCast_re, Complex.natCast_im] at h
-  exact ⟨by linarith [h.2], by linarith [h.1]⟩
-
 /-- The ground space of the periodic cluster stabilizer Hamiltonian at energy
 \(-N\) is the one-dimensional line spanned by the cluster state
 \(\ket{V^{(N)}(A_{\mathrm{cl}})}\). -/
@@ -636,6 +615,14 @@ theorem clusterHamiltonian_eigenvalue_mem {N : ℕ} [NeZero N] (hN : 3 ≤ N) {�
     (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr hPv, hv.2⟩)
   refine ⟨k, by simpa using hk, ?_⟩
   linear_combination 2 * hkeq
+
+/-- Every eigenvalue of the periodic cluster stabilizer Hamiltonian on
+\(N \ge 3\) qubits is real and at least \(-N\). -/
+theorem clusterHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 3 ≤ N) {μ : ℂ}
+    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (clusterHamiltonian N)) μ) :
+    μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
+  obtain ⟨k, -, rfl⟩ := clusterHamiltonian_eigenvalue_mem hN hμ
+  simp
 
 /-- On a periodic ring of \(N \ge 3\) qubits, the cluster stabilizer Hamiltonian
 is gapped at ground energy \(-N\) with spectral gap at least \(2\). -/

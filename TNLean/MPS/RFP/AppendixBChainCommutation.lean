@@ -5,13 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
-public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-public import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.RFP.AppendixBSupportProjectionCommutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.StructuralForm
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Appendix B commutation on finite periodic chains
@@ -313,7 +322,7 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_single
   intro N hN
   have hInj : Kraus.IsInjective A := rfp_nt_structural A hNT.isNormal hRFP
   rw [ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace A (by omega) (by omega),
-    chainGroundSpace_eq_mpvSubmodule hInj (by omega) (by omega) (by omega),
+    chainGroundSpace_eq_mpvSubmodule hInj (by omega) (by omega),
     ← iSup_mpvSubmodule_eq_bntMPSVectorSpan (fun _ : Fin 1 ↦ A) N]
   simp
 

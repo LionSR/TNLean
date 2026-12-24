@@ -7,8 +7,8 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedMoveCost
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.PhysicalBandCommutation
-public import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
-public import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import QICLean.ManyBody.Replica.BandMetric.SplitEntropy
+import QICLean.ManyBody.Replica.BandMetric.MoveEntropy
 
 /-!
 # Conditional mutual information sampled by the actual charge
@@ -82,25 +82,6 @@ theorem chargeEntropyCost_nonneg {k : ℕ} (h : History S.K S.m S.M k)
     (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (g : Fin S.K) (side : Bool) (B : Finset V) :
     0 ≤ S.chargeEntropyCost n h θ g side B :=
   augmentedMove_eta_nonneg n _ side B θ
-
-/-- Only a proved inclusion in the old middle permits removal of the
-intersection from the entropy cost. The conditioning side is retained. -/
-theorem chargeEntropyCost_eq_cmi_of_subset {k : ℕ} (h : History S.K S.m S.M k)
-    (θ : EuclideanSpace ℂ (∀ v, Fin (n v))) (g : Fin S.K) (side : Bool) (B : Finset V)
-    (hB : B ⊆ middle (S.oldChargeState h g)) :
-    S.chargeEntropyCost n h θ g side B =
-      if side then
-        ManyBody.conditionalMutualInformation (fun v => Fin (n v)) θ
-          (B.map ⟨Sum.inl, Sum.inl_injective⟩)
-          (augmentedPartition (S.oldChargeState h g)).P
-          (augmentedPartition (S.oldChargeState h g)).F
-      else
-        ManyBody.conditionalMutualInformation (fun v => Fin (n v)) θ
-          (B.map ⟨Sum.inl, Sum.inl_injective⟩)
-          (augmentedPartition (S.oldChargeState h g)).F
-          (augmentedPartition (S.oldChargeState h g)).P := by
-  cases side <;> simp [chargeEntropyCost, augmentedMove, moveEta,
-    Finset.inter_eq_left.mpr hB]
 
 /-- The actual charge entropy is the entropy of its removed old-middle set.
 Disabled choices stay put and have the same zero entropy as an empty move. -/

@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-public import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Examples.Shift.ShiftStrictEquivalence
+import TNLean.MPS.MPU.Symmetry.Transposition.PhysicalTransposeSourceFactors
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 
 /-!
 # Time-reversal and transposition phases of the swap-transformed shifts

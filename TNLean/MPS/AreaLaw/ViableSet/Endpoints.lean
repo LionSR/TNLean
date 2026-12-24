@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ViableSet.Basic
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Initial and final cuts of a viable-set construction

@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusion
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOAction
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusion
+import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
 
 /-!
 # The common MPO symmetry of the arbitrary-alphabet mixed path

@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
+import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Unconditional split intervals

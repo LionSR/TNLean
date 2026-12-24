@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Flux.RegularActualCyclePhysicalPermutation
-public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
-public import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
+public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 
 /-!
 # Transport in actual derived cycle coordinates

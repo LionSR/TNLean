@@ -82,19 +82,6 @@ theorem status_scale_separation_of_threshold_le {Cr ell kappa mu : ℝ}
   · exact_mod_cast hpow.trans (Nat.le_ceil ((n : ℝ) ^ kappa))
   · exact mul_ceil_rpow_le_floor_rpow (by omega) hkappa.le (by push_cast; linarith)
 
-/-- The source's rounded powers give the three literal scale inequalities used
-by the status geometry. The fixed exponent gap controls the threshold. -/
-theorem eventually_status_scale_separation {Cr ell kappa mu : ℝ}
-    (hCr : 0 ≤ Cr) (hkappa : 0 < kappa) (hkm : kappa < mu) :
-    ∀ᶠ n : ℕ in atTop,
-      let L := ⌊(n : ℝ) ^ (1 - ell)⌋₊
-      let m := ⌊(n : ℝ) ^ mu⌋₊
-      let D := ⌈(n : ℝ) ^ kappa⌉₊
-      let K := L / (8 * m)
-      2 ≤ n ∧ roundedLogRadius Cr n ≤ D ∧ 1 ≤ D ∧
-        4 * D ≤ m ∧ 8 * K * m ≤ L :=
-  eventually_atTop.2 ⟨_, fun _ => status_scale_separation_of_threshold_le hCr hkappa hkm⟩
-
 /-- The explicit threshold `⌈max 1 (8 ^ (1 / (1 - ℓ - μ)))⌉₊` beyond which the rounded band
 count is positive, from `n^{1-ℓ-μ} ≥ 8` (`08-scanner.tex`, lines 32–41). -/
 noncomputable def sourceBandCountThreshold (ell mu : ℝ) : ℕ :=
@@ -126,14 +113,5 @@ theorem one_le_source_bandCount_of_threshold_le {ell mu : ℝ}
           (Real.rpow_nonneg (Nat.cast_nonneg n) mu)]
       _ = (n : ℝ) ^ (1 - ell) := by rw [← Real.rpow_add hnpos, add_sub_cancel]
   exact Nat.div_pos hband (by omega)
-
-/-- The exact rounded band count is positive eventually for each fixed positive
-window exponent strictly below the collar exponent. No unrounded quotient is
-substituted for the integer division. -/
-theorem eventually_one_le_source_bandCount {ell mu : ℝ}
-    (hmu : 0 < mu) (hmuL : mu < 1 - ell) :
-    ∀ᶠ n : ℕ in atTop,
-      1 ≤ ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * ⌊(n : ℝ) ^ mu⌋₊) :=
-  eventually_atTop.2 ⟨_, fun _ => one_le_source_bandCount_of_threshold_le hmu hmuL⟩
 
 end TNLean.PEPS.AreaLaw.Scan

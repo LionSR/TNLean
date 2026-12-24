@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockHaarCointegral
+import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # Block-permutation algebra for multi-block action `L`-symbols
@@ -310,6 +310,54 @@ theorem isUnitaryMultiBlockLSymbol_permute (σ : Equiv.Perm (Fin s))
     simpa only [Matrix.mul_apply, Matrix.conjTranspose_apply, permuteMultiBlockLSymbols,
       Matrix.one_apply, seq_perm_inj] using h
 
+/-- Relabelling the blocks of the extended coproduct `L^{ext} D^{ext}(X) K^{ext}`. -/
+private theorem multiBlockExtCoprod_permute (σ : Equiv.Perm (Fin s))
+    {L : MultiBlockLSymbols Nf M} {K : MultiBlockLSymbolInv Nf M}
+    {K' : MultiBlockLSymbolInv Nf (permuteMultiplicity σ M)}
+    (hK : ∀ a b x y q p, K' a b x y q p = K a b (σ x) (σ y) q ⟨σ p.1, p.2.1, p.2.2⟩)
+    {X : MultiBlockExtAlg (permuteMultiplicity σ M)} {X' : MultiBlockExtAlg M}
+    (hX : ∀ (f : Fin r) (x y₁ y₂ : Fin s) (i₁ : Fin (M f (σ x) (σ y₁)))
+      (i₂ : Fin (M f (σ x) (σ y₂))),
+      X' f (σ x) ⟨σ y₁, i₁⟩ ⟨σ y₂, i₂⟩ = X f x ⟨y₁, i₁⟩ ⟨y₂, i₂⟩) (b c : Fin r) (x : Fin s)
+    (p q : MultiBlockExtSeqIdx (permuteMultiplicity σ M) b c x) :
+    multiBlockExtCoprod (permuteMultiBlockLSymbols σ L) K' X b c x p q =
+      multiBlockExtCoprod L K X' b c (σ x) ⟨σ p.1, σ p.2.1, p.2.2⟩ ⟨σ q.1, σ q.2.1, q.2.2⟩ := by
+  let g : MultiBlockExtFusIdx Nf (permuteMultiplicity σ M) b c x ≃
+      MultiBlockExtFusIdx Nf M b c (σ x) :=
+    σ.sigmaCongrLeft (β := fun z ↦ FusionActionMultiplicity Nf M b c (σ x) z)
+  have hg (z y) : g ⟨z, y⟩ = ⟨σ z, y⟩ := rfl
+  have h₁ (y : MultiBlockExtFusIdx Nf (permuteMultiplicity σ M) b c x) :
+      multiBlockExtL (permuteMultiBlockLSymbols σ L) b c x p y =
+        multiBlockExtL L b c (σ x) ⟨σ p.1, σ p.2.1, p.2.2⟩ (g y) := by
+    rcases p with ⟨z, p⟩; rcases y with ⟨z', y⟩; rw [hg]
+    dsimp only [multiBlockExtL]
+    by_cases hz : z = z'
+    · subst hz; rw [dite_eq_left rfl, dite_eq_left rfl]; rfl
+    · rw [dite_eq_right hz, dite_eq_right (σ.injective.ne hz)]
+  have h₂ (y y' : MultiBlockExtFusIdx Nf (permuteMultiplicity σ M) b c x) :
+      multiBlockExtFusDiag Nf X b c x y y' =
+        multiBlockExtFusDiag Nf X' b c (σ x) (g y) (g y') := by
+    rcases y with ⟨z, f, l, μ⟩; rcases y' with ⟨z', f', l', μ'⟩; rw [hg, hg]
+    dsimp only [multiBlockExtFusDiag]
+    by_cases hf : f = f'
+    · subst hf
+      rw [dite_eq_left rfl, dite_eq_left rfl]
+      exact if_congr Iff.rfl (hX f x z z' l l').symm rfl
+    · rw [dite_eq_right hf, dite_eq_right hf]
+  have h₃ (y : MultiBlockExtFusIdx Nf (permuteMultiplicity σ M) b c x) :
+      multiBlockExtK K' b c x y q =
+        multiBlockExtK K b c (σ x) (g y) ⟨σ q.1, σ q.2.1, q.2.2⟩ := by
+    rcases q with ⟨z, q⟩; rcases y with ⟨z', y⟩; rw [hg]
+    dsimp only [multiBlockExtK]
+    by_cases hz : z' = z
+    · subst hz; rw [dite_eq_left rfl, dite_eq_left rfl]; exact hK _ _ _ _ _ _
+    · rw [dite_eq_right hz, dite_eq_right (σ.injective.ne hz)]
+  rw [multiBlockExtCoprod, multiBlockExtCoprod, Matrix.mul_apply, Matrix.mul_apply,
+    ← Equiv.sum_comp g]
+  refine Finset.sum_congr rfl fun y _ ↦ ?_
+  rw [Matrix.mul_apply, Matrix.mul_apply, ← Equiv.sum_comp g, h₃]
+  exact congrArg (· * _) (Finset.sum_congr rfl fun y' _ ↦ congrArg₂ (· * ·) (h₁ y') (h₂ y' y))
+
 /-- Block permutation preserves `HasMultiBlockHaarCointegral`. -/
 theorem hasMultiBlockHaarCointegral_permute (σ : Equiv.Perm (Fin s))
     {L : MultiBlockLSymbols Nf M} (hH : HasMultiBlockHaarCointegral L) :
@@ -378,31 +426,11 @@ theorem hasMultiBlockHaarCointegral_permute (σ : Equiv.Perm (Fin s))
           K' X) b t p q =
         multiBlockPartialTraceRight Nf (multiBlockExtCoprod L K X') b (σ t)
           ⟨σ p.1, p.2⟩ ⟨σ q.1, q.2⟩ := by
-      simp only [multiBlockPartialTraceRight, hWt, multiBlockExtCoprod]
-      refine Finset.sum_congr rfl fun c _ ↦ ?_
-      rw [← Equiv.sum_comp σ (fun x ↦ (multiBlockWeight Nf M c x (σ t) : ℂ) *
-        ∑ k : Fin (M c x (σ t)),
-          (multiBlockExtL L b c x * multiBlockExtFusDiag Nf X' b c x * multiBlockExtK K b c x)
-            ⟨σ p.1, ⟨σ t, p.2, k⟩⟩ ⟨σ q.1, ⟨σ t, q.2, k⟩⟩)]
-      refine Finset.sum_congr rfl fun x _ ↦ congrArg _ (Finset.sum_congr rfl fun k _ ↦ ?_)
-      simp only [Matrix.mul_apply, Fintype.sum_sigma, multiBlockExtL, multiBlockExtFusDiag,
-        multiBlockExtK, permuteMultiBlockLSymbols, K', Matrix.of_apply]
-      rw [Finset.sum_eq_single q.1 (fun y _ hy ↦ by simp [hy])
-        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)]
-      rw [Finset.sum_eq_single (σ q.1) (fun y _ hy ↦ by simp [hy])
-        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)]
-      refine Finset.sum_congr rfl fun e _ ↦ Finset.sum_congr rfl fun x₁ _ ↦ ?_
-      simp only [↓reduceDIte]; congr 1
-      rw [Finset.sum_eq_single p.1 (fun y _ hy ↦ by simp [Ne.symm hy])
-        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)]
-      rw [Finset.sum_eq_single (σ p.1) (fun y _ hy ↦ by simp [Ne.symm hy])
-        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)]
-      rw [Finset.sum_eq_single e (fun e' _ he' ↦ by simp [he'])
-        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)]
-      rw [Finset.sum_eq_single e (fun e' _ he' ↦ by simp [he'])
-        (fun h0 ↦ (h0 (Finset.mem_univ _)).elim)]
-      refine Finset.sum_congr rfl fun x₄ _ ↦ ?_
-      simp only [↓reduceDIte, hX' e x p.1 q.1 x₄.1 x₁.1]
+      simp only [multiBlockPartialTraceRight, hWt,
+        multiBlockExtCoprod_permute σ (K := K) (K' := K') (fun _ _ _ _ _ _ ↦ rfl) hX']
+      exact Finset.sum_congr rfl fun c _ ↦ Equiv.sum_comp σ (fun x ↦
+        (multiBlockWeight Nf M c x (σ t) : ℂ) * ∑ k : Fin (M c x (σ t)),
+          multiBlockExtCoprod L K X' b c x ⟨σ p.1, σ t, p.2, k⟩ ⟨σ q.1, σ t, q.2, k⟩)
     have hRHS : multiBlockDiagScalar (fun z ↦ multiBlockBlockTrace Nf z X) b t p q =
         multiBlockDiagScalar (fun z ↦ multiBlockBlockTrace Nf z X') b (σ t)
           ⟨σ p.1, p.2⟩ ⟨σ q.1, q.2⟩ := by
@@ -422,6 +450,41 @@ theorem hasMultiBlockHaarCointegral_permute (σ : Equiv.Perm (Fin s))
       · have hne : σ p.1 ≠ σ q.1 := fun h0 ↦ hpq (σ.injective h0)
         simp only [hpq, hne, ↓reduceDIte]
     rw [hLHS, h, ← hRHS]
+
+/-- A solution on a module is equivalent to a solution on any relabelling of the module. -/
+theorem exists_mem_locus_permGaugeEquiv {M₀ M₁ : Fin r → Fin s → Fin s → ℕ}
+    {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M₀}
+    (σ : Equiv.Perm (Fin s)) (hM : M₀ = permuteMultiplicity σ M₁)
+    (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F) :
+    ∃ L : MultiBlockLSymbols Nf M₁, L ∈ MultiBlockCoupledPentagonLocus F ∧
+      MultiBlockLSymbolPermGaugeEquiv L₀ L := by
+  subst hM
+  have hM' : permuteMultiplicity σ.symm (permuteMultiplicity σ M₁) = M₁ := by
+    funext a x y; simp [permuteMultiplicity]
+  have hCast : ∀ {M' : Fin r → Fin s → Fin s → ℕ} (h : M' = M₁) (L : MultiBlockLSymbols Nf M'),
+      L ∈ MultiBlockCoupledPentagonLocus F →
+        (h ▸ L : MultiBlockLSymbols Nf M₁) ∈ MultiBlockCoupledPentagonLocus F ∧
+          h.symm ▸ (h ▸ L : MultiBlockLSymbols Nf M₁) = L := by
+    rintro _ rfl L hL; exact ⟨hL, rfl⟩
+  obtain ⟨hmem, hrec⟩ := hCast hM' (permuteMultiBlockLSymbols σ.symm L₀)
+    ⟨isInvertibleMultiBlockLSymbol_permute σ.symm hL₀.1,
+      multiBlockCoupledPentagon_permute σ.symm hL₀.2⟩
+  refine ⟨_, hmem, MultiBlockLSymbolPermGaugeEquiv.symm ⟨σ.symm, hM'.symm, ?_⟩⟩
+  rw [hrec]
+  exact MultiBlockLSymbolGaugeEquiv.refl _
+
+/-- If any two solutions on a module `M` are gauge equivalent, then any two solutions on
+relabellings of `M` are gauge equivalent up to a permutation of the blocks. -/
+theorem multiBlockLSymbolPermGaugeEquiv_of_unique {M M₀ M₁ : Fin r → Fin s → Fin s → ℕ}
+    {F : FusionFSymbols Nf} {L₀ : MultiBlockLSymbols Nf M₀} {L₁ : MultiBlockLSymbols Nf M₁}
+    (huniq : ∀ L L' : MultiBlockLSymbols Nf M, L ∈ MultiBlockCoupledPentagonLocus F →
+      L' ∈ MultiBlockCoupledPentagonLocus F → MultiBlockLSymbolGaugeEquiv L L')
+    (σ₀ σ₁ : Equiv.Perm (Fin s)) (hM₀ : M₀ = permuteMultiplicity σ₀ M)
+    (hM₁ : M₁ = permuteMultiplicity σ₁ M) (hL₀ : L₀ ∈ MultiBlockCoupledPentagonLocus F)
+    (hL₁ : L₁ ∈ MultiBlockCoupledPentagonLocus F) : MultiBlockLSymbolPermGaugeEquiv L₀ L₁ := by
+  obtain ⟨L, hL, h₀⟩ := exists_mem_locus_permGaugeEquiv σ₀ hM₀ hL₀
+  obtain ⟨L', hL', h₁⟩ := exists_mem_locus_permGaugeEquiv σ₁ hM₁ hL₁
+  exact h₀.trans (.trans ⟨Equiv.refl _, rfl, huniq L L' hL hL'⟩ h₁.symm)
 
 end PermutePreservation
 

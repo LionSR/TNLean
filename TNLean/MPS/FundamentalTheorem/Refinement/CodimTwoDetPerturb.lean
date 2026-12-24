@@ -6,8 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
 
 /-!
 # Determinant perturbation lemmas and left row gauge for `(m, 1)`-compressed subspaces
@@ -151,8 +158,7 @@ theorem exists_isUnit_smul_add_of_block_upper {k r : ℕ}
 /-- Corank-1 block perturbation lemma on `M_{n+1}(ℂ)`: if row `Fin.last n` of `M₀` vanishes, its
 top-left `n × n` submatrix is invertible, `x₀` is the unique right-kernel vector with last entry
 `1`, and `(M₁ *ᵥ x₀) (Fin.last n) ≠ 0`, then `t • M₀ + M₁` is invertible for some `t : ℂ`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_smul_add_of_topLeft_unit_botRow_zero {n : ℕ}
     {M₀ M₁ : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ}
     (hBot : ∀ j : Fin (n + 1), M₀ (Fin.last n) j = 0)
@@ -222,8 +228,7 @@ theorem exists_isUnit_smul_add_of_topLeft_unit_botRow_zero {n : ℕ}
 /-- Degree-dominance determinant criterion on `M_{m+1}(ℂ[X])`: if the top-left diagonal entries are
 monic of degree `2`, top-left off-diagonal entries have degree `≤ 1`, top-right column entries have
 degree `≤ 2`, bottom-left row entries have degree `0`, and the bottom-right entry is nonzero of
-degree `≥ 1`, then `M.det ≠ 0`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+degree `≥ 1`, then `M.det ≠ 0`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem det_poly_ne_zero_of_diag_deg_two {m : ℕ}
     (M : Matrix (Fin (m + 1)) (Fin (m + 1)) ℂ[X])
     (hDiag : ∀ i : Fin m, (M i.castSucc i.castSucc).Monic ∧

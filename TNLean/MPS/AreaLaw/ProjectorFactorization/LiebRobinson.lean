@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
-public import QICLean.ManyBody.Dynamics.GraphPropagation
+import QICLean.ManyBody.Dynamics.GraphPropagation
 
 /-!
 # The Lieb–Robinson velocity and length in Hastings' factorization

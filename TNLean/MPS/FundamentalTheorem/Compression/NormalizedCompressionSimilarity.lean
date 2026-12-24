@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
-public import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+import TNLean.MPS.FundamentalTheorem.Compression.StationarySplitting
+import Mathlib.Analysis.Matrix.Order
+import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 
 /-!
 # Similarity from a normalized split compression
@@ -34,8 +38,8 @@ open Matrix
 
 namespace MPSTensor.MultiBlockCompression
 
-variable {d DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ}
-  {B : MPSTensor d DB} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {α : Type*} [Fintype α] {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ}
+  {B : MPTensor α (Fin DB)} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
   (P : MultiBlockCompression B S C)
 
 /-- In a split compression of a trace-preserving source, the matched factors
@@ -46,21 +50,21 @@ theorem sum_right_mul_left_eq_one_of_leftCanonical
     ∑ s : {s // s ∈ S}, P.right s * P.left s = 1 := by
   classical
   let E := ∑ s : {s // s ∈ S}, P.right s * P.left s
-  have hBE (i : Fin d) : B i * E = B i := by
+  have hBE (i : α) : B i * E = B i := by
     calc
       B i * E = ∑ s : {s // s ∈ S}, (B i * P.right s) * P.left s := by
         simp only [E, Matrix.mul_sum, Matrix.mul_assoc]
       _ = ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s := by
         simp only [P.mul_right_eq_right_mul hP]
       _ = B i := (P.eq_sum_right_mul_mul_left hP i).symm
-  have hBZ (i : Fin d) : B i * (1 - E) = 0 := by
+  have hBZ (i : α) : B i * (1 - E) = 0 := by
     rw [Matrix.mul_sub, Matrix.mul_one, hBE, sub_self]
   have hZ : (1 - E)ᴴ * (1 - E) = 0 := by
     calc
       (1 - E)ᴴ * (1 - E) =
-          (1 - E)ᴴ * (∑ i : Fin d, (B i)ᴴ * B i) * (1 - E) := by
+          (1 - E)ᴴ * (∑ i : α, (B i)ᴴ * B i) * (1 - E) := by
         rw [hB, Matrix.mul_one]
-      _ = ∑ i : Fin d, (B i * (1 - E))ᴴ * (B i * (1 - E)) := by
+      _ = ∑ i : α, (B i * (1 - E))ᴴ * (B i * (1 - E)) := by
         simp only [Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul,
           Matrix.mul_assoc]
       _ = 0 := by simp only [hBZ, Matrix.conjTranspose_zero, Matrix.zero_mul,
@@ -79,6 +83,7 @@ noncomputable def assembledRight :
     Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.val)) ℂ :=
   fun j x => P.right x.1 j x.2
 
+omit [Fintype α] in
 /-- The assembled maps are inverse on the matched space, by the
 biorthogonality of P5, Theorem 7.7(iv). -/
 theorem assembledLeft_mul_assembledRight : P.assembledLeft * P.assembledRight = 1 := by
@@ -105,11 +110,12 @@ theorem assembledRight_mul_assembledLeft_of_leftCanonical
   simp only [Matrix.mul_apply, assembledRight, assembledLeft, Fintype.sum_sigma,
     Matrix.sum_apply]
 
+omit [Fintype α] in
 /-- In a split compression, assembling the left and right maps turns every
 letter into the prescribed direct-sum tensor (`stationary_semisimplicity.tex`,
 Corollary 2). -/
 theorem assembledLeft_mul_letter_mul_assembledRight
-    (hP : P.remainder = 0) (i : Fin d) :
+    (hP : P.remainder = 0) (i : α) :
     P.assembledLeft * B i * P.assembledRight =
       Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.val i) := by
   classical
@@ -160,7 +166,7 @@ theorem exists_simultaneous_similarity_of_leftCanonical
     ∃ (L : Matrix (Σ s : {s // s ∈ S}, Fin (D s.val)) (Fin DB) ℂ)
       (R : Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.val)) ℂ),
       L * R = 1 ∧ R * L = 1 ∧
-        ∀ i : Fin d, L * B i * R =
+        ∀ i : α, L * B i * R =
           Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.val i) :=
   ⟨P.assembledLeft, P.assembledRight, P.assembledLeft_mul_assembledRight,
     P.assembledRight_mul_assembledLeft_of_leftCanonical hB hP,
@@ -170,7 +176,7 @@ end MPSTensor.MultiBlockCompression
 
 namespace MPSTensor
 
-variable {d DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ}
+variable {α : Type*} [Fintype α] {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ}
 
 /-- The normalized asymmetric similarity theorem, with its additional faithful
 stationarity hypothesis explicit (`stationary_semisimplicity.tex`, Corollary 2).
@@ -178,10 +184,10 @@ Positive-word character equality identifies the factors by P5, Theorem 7.7;
 faithful stationarity splits the extensions, and normalization excludes zero
 factors. -/
 theorem exists_simultaneous_similarity_of_leftCanonical_of_posDef_fixedPoint
-    (S : Finset ι) (C : ∀ s, MPSTensor d (D s))
+    (S : Finset ι) (C : ∀ s, MPTensor α (Fin (D s)))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s)
-    (B : MPSTensor d DB)
-    (htr : ∀ w : List (Fin d), w ≠ [] →
+    (B : MPTensor α (Fin DB))
+    (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (hB : IsLeftCanonical B) {ρ : Matrix (Fin DB) (Fin DB) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map B ρ = ρ) :
@@ -189,7 +195,7 @@ theorem exists_simultaneous_similarity_of_leftCanonical_of_posDef_fixedPoint
       ∃ (L : Matrix (Σ s : {s // s ∈ S}, Fin (D s.val)) (Fin DB) ℂ)
         (R : Matrix (Fin DB) (Σ s : {s // s ∈ S}, Fin (D s.val)) ℂ),
         L * R = 1 ∧ R * L = 1 ∧
-          ∀ i : Fin d, L * B i * R =
+          ∀ i : α, L * B i * R =
             Matrix.blockDiagonal' (fun s : {s // s ∈ S} => C s.val i) := by
   obtain ⟨P, hP⟩ :=
     exists_multiBlockCompression_remainder_eq_zero_of_leftCanonical_of_posDef_fixedPoint

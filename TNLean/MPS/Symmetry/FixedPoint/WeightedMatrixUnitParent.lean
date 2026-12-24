@@ -7,9 +7,10 @@ module
 
 public import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
-public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
+import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Canonical parents of the weighted matrix-unit interpolation

@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
-public import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Linarith
+public import QICLean.Kraus.WordSpan
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import QICLean.Kraus.Wielandt.RectangularSpan.UniversalityAux.Basic
 
 /-!
 # Full word span at the cyclic Wielandt length

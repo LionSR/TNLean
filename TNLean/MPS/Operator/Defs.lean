@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.Word
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.Complex.Order
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # MPO and MPDO — basic definitions

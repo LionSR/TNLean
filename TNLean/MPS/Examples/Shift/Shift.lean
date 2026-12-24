@@ -6,14 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Unitary.Identity
-public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.Operator.Product.OperatorProduct
-public import TNLean.MPS.MPU.Simple.SourceFactorContraction
 public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
 
 /-!
 # Shift matrix product unitaries

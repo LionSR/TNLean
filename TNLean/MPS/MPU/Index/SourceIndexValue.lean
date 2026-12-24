@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Index.BlockingRanks
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.Unitary.SourceCuts
+import TNLean.MPS.MPU.Index.BlockingRanks
 
 /-!
 # Source-index value of a specified MPU tensor

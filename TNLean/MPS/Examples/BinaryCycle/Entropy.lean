@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.BinaryCycle.Spectrum
-public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.Examples.BinaryCycle.Ambient
+import TNLean.MPS.Examples.BinaryCycle.Spectrum
+import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
 # Finite-ring entropy obstruction for CPSV16 Example 4.11

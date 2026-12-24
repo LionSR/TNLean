@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
 public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
 public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
 
 /-!
 # One target window for both sharp marginal-moment conditions
@@ -117,11 +117,11 @@ abbrev TargetSharpMomentsAt (q R : ℕ) [NeZero q] (J Δ C_T Ctr Ctarget CB : �
           6 * a ≤ c₀ / Real.sqrt B ∧ 6 * a ≤ 1
 
 open Classical in
-/-- The sharp marginal-moment window of
-`exists_truncated_target_sharp_moments_of_targetSharpMomentThreshold_le` at the named truncation
-constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
-`R, J, Δ, C_T`. Source: `07-comparators.tex`, lines 70–85, 383–418 and 550–651;
-`08-scanner.tex`, lines 32–58, 400–474 and 859–865. -/
+/-- One source target-window witness has common status moments and satisfies both sharp smallness
+conditions at every scale from `targetSharpMomentThreshold` on, with the named truncation constant
+`Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on `R, J, Δ, C_T`.
+Source: `07-comparators.tex`, lines 70–85, 383–418 and 550–651; `08-scanner.tex`, lines 32–58,
+400–474 and 859–865. -/
 theorem truncated_target_sharp_moments_explicit {q : ℕ} [NeZero q]
     (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
@@ -210,46 +210,5 @@ theorem truncated_target_sharp_moments_explicit {q : ℕ} [NeZero q]
       _ ≤ 1 := min_le_right _ _
     have hle : 6 * a ≤ 10 * a := by linarith
     exact ⟨ha, haRadius, haOne, hle.trans haRadius, hle.trans haOne⟩
-
-open Classical in
-/-- One source target-window witness has common status moments and both sharp smallness
-conditions at every `S.n` from the explicit threshold `targetSharpMomentThreshold` on, with the
-explicit target and status budget coefficients `targetBudgetConstant q R Ctr` and
-`statusMarginalBudgetConstant q R Ctr`. Source: `07-comparators.tex`, lines 70–85, 383–418
-and 550–651; `08-scanner.tex`, lines 32–58, 400–474 and 859–865. -/
-theorem exists_truncated_target_sharp_moments_of_targetSharpMomentThreshold_le {q : ℕ}
-    [NeZero q]
-    (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) :
-    ∃ Ctr : ℝ, 0 < Ctr ∧
-      ∀ (F : ScannerExponents) (ω : ℝ),
-        ω + (1 + F.kappa) / 2 < 1 - F.ell - F.mu →
-        TargetSharpMomentsAt q R J Δ C_T Ctr (targetBudgetConstant q R Ctr)
-          (statusMarginalBudgetConstant q R Ctr) F ω
-          (targetSharpMomentThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) F ω) := by
-  exact ⟨_, latticeTruncationRadiusConstant_pos R hΔ (by positivity : (0 : ℝ) ≤ C_T + 1),
-    truncated_target_sharp_moments_explicit hq R hJ hΔ hC_T rfl⟩
-
-open Classical in
-/-- One source target-window witness has common status moments and both sharp
-smallness conditions, uniformly over every admissible positive total weight.
-The band count retains natural-number division, the history and collar lengths
-retain their floors, and the separation retains its ceiling. The positive
-exponent margin is explicit; it is not implied by ordinary scanner exponents.
-
-Source: `07-comparators.tex`, lines 70–85, 383–418 and 550–651;
-`08-scanner.tex`, lines 32–58, 400–474 and 859–865. -/
-theorem exists_truncated_target_sharp_moments {q : ℕ} [NeZero q]
-    (hq : 1 ≤ q) (R : ℕ) {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) :
-    ∃ Ctr Ctarget CB : ℝ, 0 < Ctr ∧ 0 < Ctarget ∧ 0 < CB ∧
-      ∀ (F : ScannerExponents) (ω : ℝ),
-        ω + (1 + F.kappa) / 2 < 1 - F.ell - F.mu →
-        ∃ N : ℕ, 2 ≤ N ∧ TargetSharpMomentsAt q R J Δ C_T Ctr Ctarget CB F ω N := by
-  obtain ⟨Ctr, hCtr, hall⟩ :=
-    exists_truncated_target_sharp_moments_of_targetSharpMomentThreshold_le hq R hJ hΔ hC_T
-  exact ⟨Ctr, _, _, hCtr, one_pos.trans_le (le_max_left _ _),
-    statusMarginalBudgetConstant_pos q R hCtr.le, fun F ω hmargin =>
-      ⟨_, (le_max_left _ _).trans (le_max_left _ _), hall F ω hmargin⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

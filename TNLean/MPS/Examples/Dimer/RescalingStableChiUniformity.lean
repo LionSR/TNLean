@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
+import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 
 /-!
 # Uniform trace-power form for an explicit one-label coefficient model
@@ -37,19 +37,14 @@ resulting trace-power coefficient to the local factor `wMat`.
   coefficient equals `tr(wMat^L) = 1 + (7/25)^L` for every positive length
   `L`.
 
-**Scope restriction (coefficient level only).** These results identify the
-trace-power *coefficient* `oneLabelCoeffs.coeff L 0 0 0` with `tr(wMat^L)`,
-the trace of the `L`-fold ORDINARY matrix power of the fixed `2x2` matrix
-`wMat`. This is a different matrix power from the `N`-fold Kronecker
-(tensor) power `wN N` appearing inside `R`'s own closed-operator formula
-`mpo_R_eq_B_mul_wN_mul_transpose`; the two agree only at `L = N = 1`. This
-file alone does not establish the operator-multiplication closure law of
-arXiv:1606.00608, Theorem 4.14(ii). The module
-`TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT` proves that law for the
-normalized vertical component and identifies its attached data with
-`oneLabelCoeffs` and `oneLabelChi`. The component operator is not the original
-horizontal operator `mpo R L`, and no arbitrary rescaling is attached to a
-tensor presentation. See `docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
+The matrix power `wMat^L` here is the ordinary power of the fixed `2x2` matrix `wMat`. It is
+not the `N`-fold Kronecker power `wN N` in the closed-operator formula
+`mpo_R_eq_B_mul_wN_mul_transpose`; the two agree only at `L = N = 1`. The operator
+multiplication law of arXiv:1606.00608, Theorem 4.14(ii), is proved for the normalized vertical
+component, with `oneLabelCoeffs` and `oneLabelChi` as its attached data, in
+`TNLean.MPS.Examples.Dimer.RescalingStableExplicitVerticalBNT`; that component operator is not
+the original horizontal operator `mpo R L`. See
+`docs/paper-gaps/cpgsv17_blocked_chi_uniformity.tex`.
 
 ## References
 

@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSparseAction
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
+public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 
 /-!
 # Retractions of products of supported multiplicity maps

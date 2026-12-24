@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 
 /-!

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly
-public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
+public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMerge
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent
+import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.RelaxedTripleMergeAssembly
+import TNLean.PEPS.Injectivity.Region.DisjointUnion
 
 /-!
 # The single-edge inserted-coefficient transfer and the per-edge gauge

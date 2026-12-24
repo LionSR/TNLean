@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingSegment
-public import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
+import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingSegment
+import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
 
 /-!
 # The frozen auxiliary frames and their owners

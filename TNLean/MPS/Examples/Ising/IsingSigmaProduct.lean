@@ -6,7 +6,10 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+public import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!
 # Ising anyon chain: the sigma operator on the constant closed path

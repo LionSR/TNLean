@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveSupportData
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
 # Active physical-sector support coordinates

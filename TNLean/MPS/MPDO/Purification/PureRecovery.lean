@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import QICLean.Kraus.Transfer
 
 /-!
 # Pure-state recovery inside the MPO formalism

@@ -748,44 +748,32 @@ relation between word traces has nonnegative integer coefficients.
     \]
 \end{proof}
 
-\begin{lemma}[Word-trace relations against a normal tensor are integral]%
+\begin{lemma}[Proportional word traces are integral]%
     \label{thm:asymex_fib_anomaly_trace_integral}
     \lean{MPSTensor.exists_nat_eq_of_forall_trace_evalWord_eq_mul}
     \leanok
-    \uses{def:normal}
-    Let $B$ be a matrix product state tensor and $A$ a word-normal tensor
-    of positive bond dimension, over the same alphabet. If a scalar
-    $c\in\C$ satisfies $\tr(B^w)=c\,\tr(A^w)$ for every nonempty word
-    $w$, then $c$ is a nonnegative integer.
+    \uses{thm:mpoalg_multiblock_trace_integral}
+    Let $A$ be an irreducible tensor with a nonzero letter and $B$ a tensor
+    over the same alphabet. If a scalar $c\in\C$ satisfies
+    $\tr(B^w)=c\,\tr(A^w)$ for every nonempty word $w$, then $c$ is a
+    nonnegative integer.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Normality expresses a diagonal matrix unit as
-    $E_{jj}=\sum_ux_uA^u$, where all words $u$ have the same positive
-    length $\ell$. Define $Q=\sum_ux_uB^u$. Expanding powers and applying
-    the trace hypothesis to the concatenated words gives, for every
-    $k\geq1$,
-    \begin{align}
-        \tr(Q^k)
-         & =c\,\tr\left(\left(\sum_ux_uA^u\right)^k\right)
-        =c\,\tr(E_{jj}^k)=c.
-    \end{align}
-    A constant trace of all positive powers of a fixed finite-dimensional
-    matrix is a nonnegative integer. Indeed, the power sums of its
-    nonzero eigenvalues, counted with algebraic multiplicity, are
-    constant only when every nonzero eigenvalue is one. The constant
-    is their total multiplicity.
+    \uses{thm:mpoalg_multiblock_trace_integral}
+    This is Lemma~\ref{thm:mpoalg_multiblock_trace_integral} for one tensor:
+    $c$ is the number of blocks of $B$ that are gauge related to $A$.
 \end{proof}
 
-\begin{lemma}[Rank-one actions on a normal tensor are integral]%
+\begin{lemma}[Rank-one actions are integral]%
     \label{thm:asymex_fib_anomaly_integral_action}
     \lean{MPOTensor.exists_nat_eq_of_mpo_mulVec_mpv_eq_smul}
     \leanok
     \uses{thm:asymex_fib_anomaly_trace_integral,cor:asym_action_tensors}
-    Let $T$ be a matrix product operator tensor and $A$ a word-normal
-    matrix product state tensor of positive bond dimension, with the
-    same physical alphabet. Suppose there is a single scalar $c\in\C$
+    Let $T$ be a matrix product operator tensor and $A$ an irreducible
+    matrix product state tensor with a nonzero letter, with the same
+    physical alphabet. Suppose there is a single scalar $c\in\C$
     such that, for every $N\geq1$,
     \begin{align}
         O_N(T)\ket{V^{(N)}(A)}
@@ -851,56 +839,15 @@ $N$-th power of one phase.
     Lemma~\cite[``Power sums of modulus one'']{QICLean2026Blueprint} finishes the proof.
 \end{proof}
 
-\begin{lemma}[Integrality of multi-block word-trace relations]%
-    \label{thm:mpoalg_multiblock_trace_integral}
-    \lean{MPSTensor.exists_nat_eq_of_forall_trace_evalWord_eq_sum_mul}
-    \leanok
-    \uses{def:asym_word_module,def:normal}
-    Let $(A_y)_{y\in K}$ be normal tensors of positive bond dimension with
-    pairwise non-isomorphic word modules, let $B$ be a tensor on the same
-    physical alphabet, and let $c_y\in\C$ satisfy
-    $\tr(B^w)=\sum_yc_y\tr(A_y^w)$ for every nonempty word $w$. Then every
-    $c_y$ is a nonnegative integer.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:asym_word_module}
-    The word modules of the $A_y$ are simple and pairwise non-isomorphic, so
-    by density the words of one positive length $\ell$ act on
-    $\bigoplus_y\C^{D_y}$ as the full block-diagonal algebra. Fix $y_0$ and an
-    index $j$; there are coefficients $x_u$, over words $u$ of length $\ell$,
-    with
-    \begin{align}
-        \sum_ux_uA_{y_0}^u & =E_{jj},            &
-        \sum_ux_uA_y^u     & =0\quad(y\neq y_0).
-        \label{eq:mpoalg_trace_integral_unit}
-    \end{align}
-    Define $Q=\sum_ux_uB^u$. Expanding powers and applying the trace
-    relation to the concatenated nonempty words gives, for every $k\geq1$,
-    \begin{align}
-        \tr(Q^k)
-         & =\sum_yc_y\,\tr\left(\left(\sum_ux_uA_y^u\right)^k\right)
-        =c_{y_0}\,\tr(E_{jj}^k)=c_{y_0}.
-        \label{eq:mpoalg_trace_integral_powers}
-    \end{align}
-    Let $\lambda_i$ be the nonzero eigenvalues of $Q$, counted with algebraic
-    multiplicity. Since $\tr(Q^k) = \sum_i \lambda_i^k = c_{y_0}$ for all
-    $k\geq1$, every $\lambda_i$ equals $1$, so $c_{y_0}$ is their total
-    algebraic multiplicity and lies in $\N$. This extends the power-sum argument of
-    Lemma~\ref{thm:asymex_fib_anomaly_trace_integral} to multiple blocks.
-\end{proof}
-
 \begin{theorem}[The action coefficients form a nonnegative integer representation]%
     \label{thm:mpo_symmetric_nimrep}
     \lean{MPOTensor.exists_nat_eq_of_isMPOSymmetricFamily,
         MPOTensor.sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily,
         MPOTensor.exists_isNIMRep_of_isMPOSymmetricFamily}
     \leanok
-    \uses{def:mpo_symmetric_family,def:fusion_character_nimrep,def:normal}
-    Let $(A_x)_{x\in K}$ be normal tensors of positive bond dimension whose
-    periodic vectors are linearly independent at some length $N_0\geq1$,
-    symmetric under a fusion algebra with coefficients $M_{a,x}^y$. Then, as
+    \uses{def:mpo_symmetric_family,def:fusion_character_nimrep,def:irreducible_action,def:asym_gauge_related}
+    Let $(A_x)_{x\in K}$ be irreducible tensors with a nonzero letter, pairwise
+    not gauge related and symmetric under a fusion algebra with coefficients $M_{a,x}^y$. Then, as
     in \cite[Section~3]{GarreRubio2023MPOSym}, every action multiplicity
     $M_{a,x}^y$ is a nonnegative integer and satisfies (\ref{eq:mpo_nimrep}).
     % Source anchor: arXiv:2203.12563, line 460 and lines 564--565.
@@ -910,16 +857,13 @@ $N$-th power of one phase.
     \leanok
     \uses{thm:mpoalg_multiblock_trace_integral}
     Fix $a$ and $x$. The word traces of $T_a\cdot A_x$ are
-    $\sum_yM_{a,x}^y\tr(A_y^w)$ on nonempty words $w$. The word modules of
-    the $A_y$ are simple and pairwise non-isomorphic, since isomorphic word
-    modules have equal periodic vectors. An element of the augmentation ideal
-    of the word algebra acts on the block $y_0$ as a matrix unit and
-    annihilates the other blocks; its powers have constant trace
-    $M_{a,x}^{y_0}$ on $T_a\cdot A_x$, so $M_{a,x}^{y_0}$ is a nonnegative
-    integer (Lemma~\ref{thm:mpoalg_multiblock_trace_integral}). Applying
+    $\sum_yM_{a,x}^y\tr(A_y^w)$ on nonempty words $w$, so $M_{a,x}^y$ is the
+    number of blocks of $T_a\cdot A_x$ gauge related to $A_y$
+    (Lemma~\ref{thm:mpoalg_multiblock_trace_integral}). Applying
     (\ref{eq:mpo_fusion_algebra}) and (\ref{eq:mpo_symmetric_family}) twice
-    to $O_a^{(N_0)}O_b^{(N_0)}\ket{V^{(N_0)}(A_x)}$ and comparing
-    coefficients of the independent vectors gives (\ref{eq:mpo_nimrep}).
+    to $O_a^{(N)}O_b^{(N)}\ket{V^{(N)}(A_x)}$ and comparing the coefficients of
+    the periodic vectors, which are independent over all lengths by the same
+    lemma, gives (\ref{eq:mpo_nimrep}).
 \end{proof}
 
 \begin{lemma}[A single symmetric normal tensor gives a fusion character]%

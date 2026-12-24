@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-public import TNLean.MPS.RFP.ResidualWordSpan
-public import TNLean.MPS.RFP.ResidualFamilyCommutation
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+import TNLean.MPS.RFP.ResidualWordSpan
+import TNLean.MPS.RFP.ResidualFamilyCommutation
 
 /-!
 # Nearest-neighbor ground spaces for multiplicity-one RFP sectors

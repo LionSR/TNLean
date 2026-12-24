@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Int.Interval
 public import TNLean.QCA.QuasiLocal.QuasiLocal
 public import TNLean.QCA.LocalAlgebra.RegionSumset
 

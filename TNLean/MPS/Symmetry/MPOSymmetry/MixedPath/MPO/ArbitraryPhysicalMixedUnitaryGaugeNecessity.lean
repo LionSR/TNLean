@@ -5,41 +5,33 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Sharp necessity of unitary action gauges on the arbitrary-alphabet mixed path
 
-`ArbitraryPhysicalMixedUnitaryGauge` proves that when a group acts on injective
-endpoint tensors by unitary on-site representations (bond dimension `1`, action
-multiplicity `1`) whose action gauges `Y_{p,g}` are nonzero scalar multiples of
-unitary matrices, the union of the mixed boundary ranges is adjoint-closed and
-the enlarged mixed parent interaction commutes with every common operator on
-`[0, 1]`.
+Let a group act on injective endpoint tensors by unitary on-site operators, with action
+multiplicity one. `ArbitraryPhysicalMixedUnitaryGauge` proves that the mixed parent interaction
+commutes with every common operator if the action gauges are scalar multiples of unitary matrices.
+This condition is necessary:
 
-This file settles the sharpness of that unitary-gauge hypothesis:
-
-1. **Sharp necessity (`exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute`):**
-   for injective positive-bond-dimension endpoints and any pair of unitary
-   on-site endpoint operators `(T₀, T₁)` with exact `m = 1` action
-   decompositions, commutation of `arbitraryPhysicalMixedInteraction A₀ A₁ γ`
-   at even a single interior parameter `γ ∈ (0, 1)` with just the periodic
-   two-site common operator `mpo (arbitraryPhysicalMixedMPO ...) 2` forces BOTH
-   action gauges `Y₀` and `Y₁` to be nonzero scalar multiples of unitary
-   matrices.
-2. **Complete iff characterization:**
-   (`commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges`) for
-   unitary on-site group representations on injective endpoints, parent
-   commutation at any interior point `γ ∈ (0, 1)` is equivalent to all action
-   gauges being nonzero scalar multiples of unitaries.
-3. **Obstruction to union adjoint-closure:**
-   (`not_union_adjoint_closed_of_not_unitary_action_gauge`) for any family of
-   `m = 1` actions, if even one label with unitary endpoint matrices has a
-   non-unitary-up-to-scalar action gauge at either endpoint, then the union of
-   the two-site boundary ranges of the common operators cannot be closed under
-   conjugate transposition.
+* `exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute`: if the interaction commutes with
+  the two-site periodic common operator at one parameter `γ ∈ (0, 1)`, then both action gauges are
+  nonzero scalar multiples of unitary matrices.
+* `commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges`: for unitary on-site group
+  representations, commutation at one interior point is equivalent to this property of all gauges.
+* `not_union_adjoint_closed_of_not_unitary_action_gauge`: if one label with unitary endpoint
+  matrices has another gauge at either endpoint, the union of the two-site boundary ranges of the
+  common operators is not closed under the conjugate transpose.
 
 A canonical-form counterexample with a non-unitary representation, whose gauges are not unitary up
 to scalars, is in `CanonicalNonunitaryGaugeCounterexample`.
@@ -72,8 +64,7 @@ private theorem exists_smul_mem_unitaryGroup_of_forall_conj_eq [NeZero D]
     ∃ c : ℂ, c ≠ 0 ∧ c • Y ∈ Matrix.unitaryGroup (Fin D) ℂ := by
   have hcomm : ∀ X : Matrix (Fin D) (Fin D) ℂ, Commute (Yᴴ * Y) X := by
     intro X
-    calc Yᴴ * Y * X = Yᴴ * (Y * X * U) * Y := by
-          simp only [Matrix.mul_assoc, hUY, Matrix.mul_one]
+    calc Yᴴ * Y * X = Yᴴ * (Y * X * U) * Y := by simp only [Matrix.mul_assoc, hUY, Matrix.mul_one]
       _ = Yᴴ * (Uᴴ * X * Yᴴ) * Y := by rw [hconj X]
       _ = (U * Y)ᴴ * X * (Yᴴ * Y) := by
           rw [Matrix.conjTranspose_mul]
@@ -101,8 +92,7 @@ private theorem exists_smul_mem_unitaryGroup_of_forall_conj_eq [NeZero D]
     have h10 : (1 : Matrix (Fin D) (Fin D) ℂ) = 0 := by
       calc (1 : Matrix (Fin D) (Fin D) ℂ) = (Y * U)ᴴ * (Y * U) := by
             rw [hYU, Matrix.conjTranspose_one, Matrix.one_mul]
-        _ = Uᴴ * (Yᴴ * Y) * U := by
-            rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
+        _ = Uᴴ * (Yᴴ * Y) * U := by rw [Matrix.conjTranspose_mul]; simp only [Matrix.mul_assoc]
         _ = 0 := by rw [hYY0, Matrix.mul_zero, Matrix.zero_mul]
     exact one_ne_zero (congrFun (congrFun h10 i₀) i₀)
   have hr_pos : 0 < r := lt_of_le_of_ne hr_nonneg (Ne.symm hr_ne)
@@ -140,8 +130,7 @@ private theorem polarSupportMPO_physicalSlice_mem_unitaryGroup
           (polarIsoMatrix A * (polarIsoMatrix A)ᴴ * physicalSlice T 0 0 * polarIsoMatrix A) := by
         simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
     _ = (polarIsoMatrix A)ᴴ * ((physicalSlice T 0 0)ᴴ * physicalSlice T 0 0) *
-          polarIsoMatrix A := by
-        rw [hpres]; simp only [Matrix.mul_assoc]
+          polarIsoMatrix A := by rw [hpres]; simp only [Matrix.mul_assoc]
     _ = 1 := by rw [huu, Matrix.mul_one, hF]
 
 /-- Inverting the unitary on-site gauge relation `∑ j, u i j • B j = Y * B i * U`
@@ -291,8 +280,7 @@ private theorem insertedTwoSiteMap_sector00
   rw [bondInterpolationMatrix_eq_fromBlocks]
   have hZ : Matrix.of (fun a b => v (a, b)) =
       ((Matrix.of (fun a b => v (a, b))).submatrix finSumFinEquiv finSumFinEquiv).submatrix
-        finSumFinEquiv.symm finSumFinEquiv.symm := by
-    ext i j; simp
+        finSumFinEquiv.symm finSumFinEquiv.symm := by ext i j; simp
   rw [hZ, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     Matrix.trace_submatrix_equiv]
   simp only [mixedEndpointLetter, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
@@ -324,8 +312,7 @@ private theorem insertedTwoSiteMap_sector11
   rw [bondInterpolationMatrix_eq_fromBlocks]
   have hZ : Matrix.of (fun a b => v (a, b)) =
       ((Matrix.of (fun a b => v (a, b))).submatrix finSumFinEquiv finSumFinEquiv).submatrix
-        finSumFinEquiv.symm finSumFinEquiv.symm := by
-    ext i j; simp
+        finSumFinEquiv.symm finSumFinEquiv.symm := by ext i j; simp
   rw [hZ, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv, Matrix.submatrix_mul_equiv,
     Matrix.trace_submatrix_equiv]
   simp only [mixedEndpointLetter, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
@@ -752,8 +739,7 @@ private theorem right_conj_eq_of_inv [NeZero D₀] [NeZero D₁]
       simpa only [σ, Z₁₁, Matrix.of_apply, ↓reduceIte] using
         insertedTwoSiteMap_sector10_01 B₀ B₁ γ z i₀ i₀ k₁ l₂
     rw [hσ_lhs] at hσ
-    have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ =
-        ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
+    have hLHS : Matrix.toEuclideanLin O₂ᴴ v σ = ((1 - γ : ℝ) : ℂ) * (U₁ᴴ * X * Y₁ᴴ) l₂ k₁ := by
       change ∑ τ, star (O₂ τ σ) * v τ = _
       rw [sum_cfg_two_eq]
       simp only [Fintype.sum_sum_type, O₂, M, σ, mpoWithBoundary_mixedEndpointMPO_one_two_apply,
@@ -839,7 +825,7 @@ matrices.
 
 Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 lines 1600–1631 and 1687–1692;
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, section "Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute
     [NeZero D₀] [NeZero D₁]
     (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)

@@ -5,11 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Spectral.Radius.PowerDecay
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
 public import TNLean.MPS.Preparation.Correlations.PhysicalObservableGauge
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.Correlation.PhysicalCorrelationJordan
+import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Correlations for a unique algebraically simple dominant transfer eigenvalue

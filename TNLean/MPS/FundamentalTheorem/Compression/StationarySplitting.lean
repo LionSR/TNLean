@@ -6,8 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
-public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.Analysis.Matrix.Order
+import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 
 /-!
 # Stationary splitting in the asymmetric fundamental theorem
@@ -31,15 +36,15 @@ open MPTensor
 open scoped Matrix ComplexOrder MatrixOrder
 open Matrix WordAlgebra
 namespace MPSTensor
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- Invariant-projector closure makes the word module semisimple: every invariant
 subspace has its orthogonal complement as an invariant complement. This is the
 algebraic consequence of CPSV16, lines 253--254, used in the splitting criterion
 of the project asymmetric fundamental theorem (P5, Theorem 7.7). -/
-theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTensor d D)
+theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPTensor α (Fin D))
     (hClosure : HasInvariantProjectorClosure B) :
-    IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule := by
+    IsSemisimpleModule (WordAlgebra α) B.WordModule := by
   classical
   rw [isSemisimpleModule_iff]
   refine ⟨fun K => ?_⟩
@@ -47,14 +52,14 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
   let e : B.WordModule ≃ₗ[ℂ] E := B.wordRep.asModuleEquiv.trans
     (WithLp.linearEquiv 2 ℂ (Fin D → ℂ)).symm
   let p : Submodule ℂ E := (K.restrictScalars ℂ).map e.toLinearMap
-  have heletter (i : Fin d) (v : B.WordModule) :
-      e ((ofWord [i] : WordAlgebra (Fin d)) • v) = Matrix.toEuclideanLin (B i) (e v) := by
-    change WithLp.toLp 2 (B.wordRep.asModuleEquiv ((ofWord [i] : WordAlgebra (Fin d)) • v)) =
+  have heletter (i : α) (v : B.WordModule) :
+      e ((ofWord [i] : WordAlgebra α) • v) = Matrix.toEuclideanLin (B i) (e v) := by
+    change WithLp.toLp 2 (B.wordRep.asModuleEquiv ((ofWord [i] : WordAlgebra α) • v)) =
       WithLp.toLp 2 (B i *ᵥ B.wordRep.asModuleEquiv v)
-    exact congrArg (WithLp.toLp 2) (B.asModuleEquiv_letter_smul i v)
-  have hinv (i : Fin d) {v : E} (hv : v ∈ p) : Matrix.toEuclideanLin (B i) v ∈ p := by
+    exact congrArg (WithLp.toLp 2) (asModuleEquiv_letter_smul B i v)
+  have hinv (i : α) {v : E} (hv : v ∈ p) : Matrix.toEuclideanLin (B i) v ∈ p := by
     obtain ⟨w, hw, rfl⟩ := hv
-    exact ⟨(ofWord [i] : WordAlgebra (Fin d)) • w, K.smul_mem _ hw, heletter i w⟩
+    exact ⟨(ofWord [i] : WordAlgebra α) • w, K.smul_mem _ hw, heletter i w⟩
   let P : Matrix (Fin D) (Fin D) ℂ := p.starProjectionMatrix
   have hPlin : Matrix.toEuclideanLin P = p.starProjection.toLinearMap := by simp [P]
   have hmul (X Y : Matrix (Fin D) (Fin D) ℂ) :
@@ -63,7 +68,7 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
     Matrix.toLpLin_mul_same 2 X Y
   have hP : IsOrthogonalProjection P :=
     p.isStarProjection_starProjectionMatrix.isOrthogonalProjection
-  have hAP (i : Fin d) : B i * P = P * B i * P := by
+  have hAP (i : α) : B i * P = P * B i * P := by
     apply Matrix.toEuclideanLin.injective
     rw [hmul, hmul, hmul, hPlin]
     apply LinearMap.ext
@@ -72,12 +77,12 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
     have hx := hinv i (p.starProjection_apply_mem x)
     have hfix := Submodule.starProjection_eq_self_iff.2 hx
     simpa only [LinearMap.comp_apply, ContinuousLinearMap.coe_coe] using hfix
-  have hLower (i : Fin d) : (1 - P) * B i * P = 0 := by
+  have hLower (i : α) : (1 - P) * B i * P = 0 := by
     calc
       (1 - P) * B i * P = B i * P - P * B i * P := by noncomm_ring
       _ = 0 := sub_eq_zero.mpr (hAP i)
   have hComm := commutes_of_hasInvariantProjectorClosure_of_lowerZero B P hClosure hP hLower
-  have hperp (i : Fin d) {v : E} (hv : v ∈ pᗮ) : Matrix.toEuclideanLin (B i) v ∈ pᗮ := by
+  have hperp (i : α) {v : E} (hv : v ∈ pᗮ) : Matrix.toEuclideanLin (B i) v ∈ pᗮ := by
     have hv0 : p.starProjection v = 0 := by
       have hv' : v ∈ p.starProjection.toLinearMap.ker := by
         rw [Submodule.ker_starProjection]
@@ -89,9 +94,9 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
     rw [← Submodule.ker_starProjection]
     exact h
   let N : Submodule ℂ B.WordModule := pᗮ.comap e.toLinearMap
-  have hN (i : Fin d) {v : B.WordModule} (hv : v ∈ N) :
-      (ofWord [i] : WordAlgebra (Fin d)) • v ∈ N := by
-    change e ((ofWord [i] : WordAlgebra (Fin d)) • v) ∈ pᗮ
+  have hN (i : α) {v : B.WordModule} (hv : v ∈ N) :
+      (ofWord [i] : WordAlgebra α) • v ∈ N := by
+    change e ((ofWord [i] : WordAlgebra α) • v) ∈ pᗮ
     rw [heletter]
     exact hperp i hv
   refine ⟨submoduleOfLetterInvariant N (fun i v hv => hN i hv), ?_⟩
@@ -101,15 +106,17 @@ theorem isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure (B : MPSTe
   rw [hK]
   exact (Submodule.orderIsoMapComap e).symm.isCompl (Submodule.isCompl_orthogonal (K := p))
 
+variable [Fintype α]
+
 /-- A left-canonical tensor with a faithful stationary matrix has a semisimple
 word module. This is the forward implication of the stationary-semisimplicity
 criterion in `Notes/OpenProblemsTN/followup/2026_10_02_finite_asymmetric_tests/
 stationary_semisimplicity.tex`, Theorem 1, using Wolf Proposition 6.11. -/
 theorem isSemisimpleModule_wordModule_of_leftCanonical_of_posDef_fixedPoint
-    (B : MPSTensor d D) (hB : IsLeftCanonical B)
+    (B : MPTensor α (Fin D)) (hB : IsLeftCanonical B)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.map B ρ = ρ) : IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule :=
-  B.isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure
+    (hFix : Kraus.map B ρ = ρ) : IsSemisimpleModule (WordAlgebra α) B.WordModule :=
+  isSemisimpleModule_wordModule_of_hasInvariantProjectorClosure B
     (hasInvariantProjectorClosure_of_leftCanonical_of_posDef_fixedPoint B hB hρ hFix)
 
 section Compression
@@ -121,15 +128,15 @@ The periodic-character hypotheses are those of P5, Theorem 7.7; normalization
 and faithful stationarity are additional sufficient splitting hypotheses, stated
 explicitly in `stationary_semisimplicity.tex`, Corollary 2. -/
 theorem exists_multiBlockCompression_remainder_eq_zero_of_leftCanonical_of_posDef_fixedPoint
-    (S : Finset ι) (C : ∀ s, MPSTensor d (dim s))
+    (S : Finset ι) (C : ∀ s, MPTensor α (Fin (dim s)))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < dim s)
-    (B : MPSTensor d D)
-    (htr : ∀ w : List (Fin d), w ≠ [] →
+    (B : MPTensor α (Fin D))
+    (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (hB : IsLeftCanonical B) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map B ρ = ρ) :
     ∃ P : MultiBlockCompression B S C, P.remainder = 0 := by
-  have := B.isSemisimpleModule_wordModule_of_leftCanonical_of_posDef_fixedPoint hB hρ hFix
+  have := isSemisimpleModule_wordModule_of_leftCanonical_of_posDef_fixedPoint B hB hρ hFix
   exact exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule S C hC hD B htr
 
 omit [DecidableEq ι] in
@@ -138,18 +145,18 @@ sitewise fusion tensors. This is the local-intertwiner consequence of the
 stationary splitting criterion in `stationary_semisimplicity.tex`, Corollary 2;
 it does not infer stationarity from periodic equality alone. -/
 theorem exists_fusionTensors_of_leftCanonical_of_posDef_fixedPoint
-    (S : Finset ι) (C : ∀ s, MPSTensor d (dim s))
+    (S : Finset ι) (C : ∀ s, MPTensor α (Fin (dim s)))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < dim s)
-    (B : MPSTensor d D)
-    (htr : ∀ w : List (Fin d), w ≠ [] →
+    (B : MPTensor α (Fin D))
+    (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (hB : IsLeftCanonical B) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
     (hFix : Kraus.map B ρ = ρ) :
     ∃ (left : ∀ s : {s // s ∈ S}, Matrix (Fin (dim s.val)) (Fin D) ℂ)
       (right : ∀ s : {s // s ∈ S}, Matrix (Fin D) (Fin (dim s.val)) ℂ),
       (∀ s, MPTensor.IsReduction B (C s.val) (left s) (right s)) ∧
-      (∀ (i : Fin d) (s : {s // s ∈ S}), B i * right s = right s * C s.val i) ∧
-      (∀ (i : Fin d) (s : {s // s ∈ S}), left s * B i = C s.val i * left s) ∧
+      (∀ (i : α) (s : {s // s ∈ S}), B i * right s = right s * C s.val i) ∧
+      (∀ (i : α) (s : {s // s ∈ S}), left s * B i = C s.val i * left s) ∧
       (∀ s t : {s // s ∈ S}, s ≠ t → left s * right t = 0) := by
   classical
   obtain ⟨P, hP⟩ :=

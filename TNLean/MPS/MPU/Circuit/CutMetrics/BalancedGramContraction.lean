@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import Mathlib.LinearAlgebra.Matrix.Vec
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # Contraction of balanced MPU bond metrics

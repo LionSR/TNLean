@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 public import TNLean.MPS.Examples.MultiBlock.Periodic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The running example
@@ -342,23 +343,10 @@ theorem isInvariantSubmodule_tensorB_iff (W : Submodule ℂ (Fin 2 → ℂ)) :
     interval_cases h : Module.finrank ℂ W
     · exact Or.inl (Submodule.finrank_eq_zero.1 h)
     · obtain ⟨v, hv, rfl⟩ := exists_eq_span_singleton_of_finrank_eq_one W h
-      obtain ⟨c, hc⟩ := (isInvariantSubmodule_span_singleton_iff _ _).1 hW 0
-      have a0 : v 0 = c * v 0 := by
-        simpa [tensorB, Matrix.mulVec, dotProduct] using congrFun hc 0
-      have a1 : 2 * v 1 = c * v 1 := by
-        simpa [tensorB, Matrix.mulVec, dotProduct] using congrFun hc 1
-      by_cases hv0 : v 0 = 0
-      · have hv1 : v 1 ≠ 0 := fun h1 => hv (by ext i; fin_cases i <;> simp [hv0, h1])
-        refine Or.inr (Or.inr (Or.inl (span_singleton_eq_of_eq_smul hv1 ?_)))
-        ext i; fin_cases i <;> simp [hv0]
-      · have hc : c = 1 := by
-          have h' : (c - 1) * v 0 = 0 := by linear_combination -a0
-          exact sub_eq_zero.1 ((mul_eq_zero.1 h').resolve_right hv0)
-        have hv1 : v 1 = 0 := by
-          rw [hc] at a1
-          linear_combination a1
-        refine Or.inr (Or.inl (span_singleton_eq_of_eq_smul hv0 ?_))
-        ext i; fin_cases i <;> simp [hv1]
+      rw [isInvariantSubmodule_span_singleton_iff_of_two _ hv] at hW
+      rw [span_singleton_eq_iff_of_two hv (by simp), span_singleton_eq_iff_of_two hv (by simp)]
+      simp [tensorB, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hW ⊢
+      grind
     · refine Or.inr (Or.inr (Or.inr (Submodule.eq_top_of_finrank_eq ?_)))
       simpa using h
   · rintro (rfl | rfl | rfl | rfl)

@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Examples.PVBS.WState
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # One-species product vacua with boundary states

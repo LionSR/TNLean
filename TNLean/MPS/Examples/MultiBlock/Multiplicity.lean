@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.Running
-public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Two copies of one block
@@ -49,7 +52,7 @@ namespace MultiBlockExamples
 
 namespace Multiplicity
 
-open MPSTensor
+open MPTensor MPSTensor
 
 /-- `σ_x`. -/
 noncomputable abbrev σx : Matrix (Fin 2) (Fin 2) ℂ := !![0, 1; 1, 0]
@@ -556,20 +559,9 @@ theorem mem_flagVec_splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ain
     (h2 : Ainv * A = 1) (k : Fin (labels.card + (splitRed A Ainv h1 h2).z + 1))
     (v : Fin 4 → ℂ) :
     v ∈ flagVec (splitRed A Ainv h1 h2) k ↔
-      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 1] : Fin 4 → ℕ) n → (kronMat A *ᵥ v) n = 0 := by
-  have hpos : ∀ n : Fin 4, (((splitRed A Ainv h1 h2).ord (tauM.symm n).1).castSucc).val =
-      (![0, 0, 1, 1] : Fin 4 → ℕ) n := by
-    intro n; fin_cases n <;> rfl
-  rw [mem_flagVec_gaugeOfMatrix _ (gauge_splitRed A Ainv h1 h2)]
-  constructor
-  · intro h n hn
-    have := h (tauM.symm n) (Fin.le_def.2 (by rw [hpos]; exact hn))
-    erw [Equiv.apply_symm_apply] at this
-    exact this
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := tauM.symm.surjective y
-    erw [Equiv.apply_symm_apply]
-    exact h n (by rw [← hpos]; exact Fin.le_def.1 hy)
+      ∀ n : Fin 4, k.val ≤ (![0, 0, 1, 1] : Fin 4 → ℕ) n → (kronMat A *ᵥ v) n = 0 :=
+  mem_flagVec_gaugeOfMatrix _ (gauge_splitRed A Ainv h1 h2) _
+    (by intro n; fin_cases n <;> rfl) k v
 
 /-! ### Any two split reductions -/
 
@@ -610,19 +602,7 @@ theorem mem_flagVec_splitRed_one (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A *
     v ∈ flagVec (splitRed A Ainv h1 h2) k ↔
       A 1 0 * v 0 + A 1 1 * v 2 = 0 ∧ A 1 0 * v 1 + A 1 1 * v 3 = 0 := by
   rw [mem_flagVec_splitRed, hk]
-  have c2 : (kronMat A *ᵥ v) 2 = A 1 0 * v 0 + A 1 1 * v 2 := by
-    simp [kronMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-  have c3 : (kronMat A *ᵥ v) 3 = A 1 0 * v 1 + A 1 1 * v 3 := by
-    simp [kronMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-  constructor
-  · intro h
-    exact ⟨c2 ▸ h 2 (by decide), c3 ▸ h 3 (by decide)⟩
-  · rintro ⟨h2, h3⟩ n hn
-    fin_cases n
-    · exact absurd hn (by decide)
-    · exact absurd hn (by decide)
-    · exact c2.trans h2
-    · exact c3.trans h3
+  simp [Fin.forall_fin_succ, kronMat, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
 
 /-- The first member of the flag of `A ⊗ 1₂` is `ℂ u₁ ⊗ ℂ²`, `u₁` the first column of `A⁻¹`. -/
 theorem flagVec_splitRed_one (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv = 1)
@@ -671,12 +651,8 @@ theorem left_splitRed (A Ainv : Matrix (Fin 2) (Fin 2) ℂ) (h1 : A * Ainv = 1)
   ext b c
   exact kronMat_tauM_row A _ _ _
 
-theorem isIrreducibleAction_blocks :
-    ∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s) := fun s hs =>
-  isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs)
-
-theorem exists_ne_zero_blocks : ∀ s ∈ labels, ∃ i, blocks s i ≠ 0 := fun s hs =>
-  exists_ne_zero_of_isNormal_of_pos (isNormal_blocks s hs) (dims_pos s hs)
+theorem isAdmissible_blocks : ∀ s ∈ labels, IsAdmissible (blocks s) := fun s hs =>
+  .of_isNormal (isNormal_blocks s hs) (dims_pos s hs)
 
 /-- **Two split reductions with different flags** (*The asymmetric fundamental theorem of matrix
 product states*, Example 6.13), for any two split reductions `g = A ⊗ 1₂`, `g_tilde = Ã ⊗ 1₂` (every
@@ -690,8 +666,8 @@ theorem matching_left_splitRed_of_span_ne (A Ainv At AtInv : Matrix (Fin 2) (Fin
     (hne : Submodule.span ℂ {fun a => Ainv a 0} ≠ Submodule.span ℂ {fun a => AtInv a 0}) :
     let P := splitRed A Ainv h1 h2
     let Q := splitRed At AtInv h1' h2'
-    let π := P.matching Q isIrreducibleAction_blocks exists_ne_zero_blocks
-      isIrreducibleAction_blocks exists_ne_zero_blocks
+    let π := P.matching Q isAdmissible_blocks
+      isAdmissible_blocks
     let k := P.ord (Sum.inl slot0)
     let u₁ : Fin 2 → ℂ := fun a => Ainv a 0
     let u_tilde₁ : Fin 2 → ℂ := fun a => AtInv a 0
@@ -727,7 +703,7 @@ theorem matching_left_splitRed_of_span_ne (A Ainv At AtInv : Matrix (Fin 2) (Fin
   have hWt : Q.left slot1 = kronRow (At 1) := left_splitRed At AtInv h1' h2' 1
   have hW : P.left slot0 = kronRow (A 0) := left_splitRed A Ainv h1 h2 0
   have hm : π k = Q.ord (Sum.inl slot1) := by
-    refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨kron u₁ ![1, 0], ?_, ?_, ?_⟩ ?_
+    refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨kron u₁ ![1, 0], ?_, ?_, ?_⟩ ?_
     · rw [flagVec_splitRed_one A Ainv h1 h2 _ rfl]
       exact ⟨![1, 0], rfl⟩
     · rw [flagVec_eq_top _ _ rfl]; exact Submodule.mem_top
@@ -813,8 +789,8 @@ matching pairs position `1` of `g` with position `2` of `g_tilde`; `U = ℂ u₁
 `W_tilde₂ (u₁ ⊗ v) = λ v`; and `u_tilde₂ - λ⁻¹ u₁ = (-1, 1)ᵀ ∈ ℂ u_tilde₁`. The matching, `U`, `N`
 and `W_tilde₂` are read off `matching_left_splitRed_of_span_ne`. -/
 theorem matching_left_redOne_redAt :
-    let π := redOne.matching redAt isIrreducibleAction_blocks exists_ne_zero_blocks
-      isIrreducibleAction_blocks exists_ne_zero_blocks
+    let π := redOne.matching redAt isAdmissible_blocks
+      isAdmissible_blocks
     let k := redOne.ord (Sum.inl slot0)
     π k = redAt.ord (Sum.inl slot1) ∧ k.val = 0 ∧ (redAt.ord (Sum.inl slot1)).val = 1 ∧
     ((redOne.flag k.succ ⊓ redAt.flag (π k).succ).restrictScalars ℂ).map

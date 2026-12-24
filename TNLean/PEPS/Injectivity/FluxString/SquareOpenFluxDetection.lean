@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
-public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-public import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-public import Mathlib.Logic.Equiv.Option
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 
 /-!
 # Open-square graph flux detection, endpoint immobility, and vacuum reduced densities
@@ -166,48 +168,6 @@ theorem squareGraphEdgeLabels_squareBondGauge
     rw [squareGraphEdgeLabels, dite_eq_right hh, regularVertexGaugeOperators, squareGraphEdgeLabels,
       dite_eq_right hh]
     simp only [e, squareBondGauge, mul_inv_rev, inv_inv, hw1, hw2, mul_assoc]
-
-/-- Local regular invariance on a vertex subset `S` makes vertex gauges supported
-in `S` preserve the closed graph-PEPS physical vector, leaving site tensors
-outside `S` completely arbitrary. Source: SCP10, Lemma 6.14. -/
-theorem sameState_regularVertexGauge_of_invariant_on
-    {V : Type*} [Fintype V] [LinearOrder V] {Γ : SimpleGraph V} [DecidableRel Γ.Adj]
-    {d : ℕ} [Fintype G]
-    (a : (v : V) → (IncidentEdge Γ v → G) → Fin d → ℂ)
-    (S : Set V) (k : V → G) (hk : ∀ v, v ∉ S → k v = 1)
-    (ha : ∀ v ∈ S, ∀ g η s, a v (fun e => g * η e) s = a v η s)
-    (u : Edge Γ → G) :
-    SameState (groupBondTensor (regularTwistedSite a u))
-      (groupBondTensor (regularTwistedSite a (regularVertexGaugeOperators k u))) := by
-  classical
-  intro σ
-  let E : (Edge Γ → G) ≃ VirtualConfig (groupBondTensor a) :=
-    Equiv.piCongrRight fun _ => Fintype.equivFin G
-  let F : (Edge Γ → G) ≃ (Edge Γ → G) :=
-    Equiv.piCongrRight fun e => Equiv.mulLeft (k e.val.1)⁻¹
-  unfold stateCoeff
-  rw [← Equiv.sum_comp E, ← Equiv.sum_comp E]
-  simp only [groupBondTensor, E, Equiv.piCongrRight_apply, Pi.map_apply,
-    Equiv.symm_apply_apply]
-  conv_rhs => rw [← Equiv.sum_comp F]
-  apply Finset.sum_congr rfl
-  intro η _
-  apply Finset.prod_congr rfl
-  intro v _
-  have hlabels : regularTwistedLabels (regularVertexGaugeOperators k u) v
-      (fun e => F η e.val) = fun e => (k v)⁻¹ * regularTwistedLabels u v
-        (fun e => η e.val) e := by
-    funext e
-    simp only [regularTwistedLabels, F, Equiv.piCongrRight_apply, Pi.map_apply,
-      regularVertexGaugeOperators]
-    by_cases hh : v = e.val.val.2
-    · simp [hh, mul_assoc]
-    · have ht : e.val.val.1 = v := e.property.resolve_right (Ne.symm hh)
-      simp [hh, ht]
-  simp only [regularTwistedSite, hlabels]
-  by_cases hv : v ∈ S
-  · exact (ha v hv (k v)⁻¹ _ _).symm
-  · simp [hk v hv]
 
 /-- **Open-square graph-PEPS deformation invariance:** on `squareLatticeGraph (W + 1) (H + 1)`,
 any two same-endpoint open-square dual flux paths produce the exact same physical

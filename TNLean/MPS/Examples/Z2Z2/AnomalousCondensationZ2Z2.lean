@@ -5,8 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
-public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import QICLean.Kraus.Injectivity
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
+import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
 
 /-!
 # The anomalous `ℤ/2 × ℤ/2` symmetry with the mixed three-cocycle

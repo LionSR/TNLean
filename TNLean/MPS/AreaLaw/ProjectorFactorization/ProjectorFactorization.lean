@@ -5,22 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutoffPair
-public import QICLean.Analysis.Norm.ApproximateProjector
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.ManyBody.Hamiltonian.InteractionPicture
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.FactorizationBudget
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Dynamics.InteractionOperations
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-public import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.AreaLaw.ProjectorFactorization.CutoffPair
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Analysis.Real.PowerExponential
 
 /-!
 # Lemma 1 of Hastings' area law on the chain

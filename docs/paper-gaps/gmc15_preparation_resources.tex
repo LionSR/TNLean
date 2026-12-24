@@ -13,8 +13,7 @@
 
 \section{The source}
 
-Ge--Moln\'ar--Cirac,
-\href{https://arxiv.org/abs/1508.00570}{arXiv:1508.00570v2}, prepare
+Ge, Moln\'ar and Cirac~\cite{Ge2016Rapid} prepare
 $Q\Omega/\|Q\Omega\|$, $Q=\prod_\lambda Q_\lambda$, from a product $\Omega$ of
 Bell pairs. Under a uniform gap assumption they state a circuit with
 \begin{align}
@@ -23,7 +22,7 @@ Bell pairs. Under a uniform gap assumption they state a circuit with
     D&=O(\mathrm{polylog}(N/\varepsilon))\text{ depth},
     \label{eq:gmcp_depth}
 \end{align}
-their Eqs.~(1) and~(2). This note lists how the formal statements read the
+see \cite[Eqs.~(1), (2)]{Ge2016Rapid}. This note lists how the formal statements read the
 points on which the text is not explicit.
 
 \section{Choices}
@@ -70,7 +69,8 @@ points on which the text is not explicit.
     depend only on the bounds of the geometry and on the local dimension. The
     evolution is discretized by a first-order product formula.
 \item \emph{Cost model.} The source says that each truncated parent term can be
-    computed in time $O(\mathrm{poly}(N))$ and names no model of computation. The
+    computed in time $O(\mathrm{poly}(N))$
+    \cite[Supplemental Material, Theorem~10]{Ge2016Rapid} and names no model of computation. The
     formal statement counts additions and multiplications of two complex numbers,
     readings of an entry of an input matrix, and readings of the neighbours of a
     vertex of the overlap graph. Arithmetic is exact, and operations on index
@@ -81,8 +81,8 @@ points on which the text is not explicit.
 
 \section{Comparison with Markov chains}
 
-The source compares the runtime with the mixing times $O(N/\Delta)$ in continuous
-time and $O(N^2/\Delta)$ in discrete time.
+The source~\cite{Ge2016Rapid} compares the runtime with the mixing times
+$O(N/\Delta)$ in continuous time and $O(N^2/\Delta)$ in discrete time.
 \begin{enumerate}
 \item The bounds are proved for reversible chains on $d^N$ configurations with
     $|H|\le bN$, for a fixed error in total variation distance and a fixed inverse
@@ -101,7 +101,7 @@ time and $O(N^2/\Delta)$ in discrete time.
 
 \section{Stronger bounds}
 
-The following statements are not in the source. They use its reduction to filtered
+The following statements are not in the source~\cite{Ge2016Rapid}. They use its reduction to filtered
 Bell pairs, with a gap $\delta\le1$, but replace the adiabatic evolution of a stage
 by pairs of reflections about ground states. A reflection is carried out by sweeps
 of projections, with the rate $r=\delta$, or by a quantum walk, with the rate
@@ -155,5 +155,8 @@ the terms is
 \path{TNLean.PEPS.HighTemperature.exists_polynomial_computation}. The mixing
 times are \path{TNLean.PEPS.MarkovGenerator.distance_exp_le_of_le_time} and
 \path{TNLean.PEPS.MarkovGenerator.distance_pow_le_of_le_time}.
+
+\bibliographystyle{alpha}
+\bibliography{references}
 
 \end{document}

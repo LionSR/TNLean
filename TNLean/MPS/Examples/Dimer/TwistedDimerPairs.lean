@@ -6,6 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Dimer.TwistedDimer
+import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 
 /-!
 # The fusion rule of the graded quantum-dimer twist

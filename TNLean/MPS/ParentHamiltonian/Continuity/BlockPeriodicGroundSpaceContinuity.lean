@@ -5,22 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceAtInjectivityLength
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import Mathlib.Combinatorics.Matroid.Init
 
 /-!
 # Continuity of periodic ground spaces for several normal blocks
@@ -217,9 +211,8 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     {K : Set X} (hK : IsCompact K) (hR : S + 1 ≤ R) (hRN : R ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ ν : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      (parentRingInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian) ν →
-        ν = 0 ∨ (δ : ℂ) ≤ ν := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, HasGapAboveKernel
+      (parentRingInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
   have : NeZero N := ⟨by omega⟩
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega : S ≤ R)

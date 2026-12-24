@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
-public import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import QICLean.Kraus.IrreducibleAction
+public import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Kraus.Wielandt.KrausIterateChoi
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
+import QICLean.Kraus.IrreducibleAction
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # A cyclic-reset channel whose square has smaller Kraus rank
@@ -531,7 +530,7 @@ open CyclicResetCounterexample in
 square root of Kraus rank ten. That root has no nine-term Kraus
 representation. This refutes the universal supplied-root bound, not the
 existential root-selection claim in arXiv:1708.00029, Theorem 4.1,
-lines 812--818. See `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+lines 812--818. -/
 theorem supplied_root_rank_counterexample :
     Nonempty (IsIrreducibleForm square) ∧
       (∃ m, IsPeriodic m square) ∧

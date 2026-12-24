@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicMPSNormLowerBound
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Unit asymptotic overlap from periodic lines and transfer contraction

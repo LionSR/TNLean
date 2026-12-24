@@ -6,7 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent
+public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 
 /-!
 # The per-edge coefficient identity and absorbing gauge at interior square-lattice edges

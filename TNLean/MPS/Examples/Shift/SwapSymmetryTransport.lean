@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
 public import TNLean.MPS.MPU.Equivalence.Equivalence
 public import TNLean.MPS.Examples.Shift.ShiftTilde
-public import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Matrix.MatrixInvolutionConjugation
+import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Symmetry transport by the physical swap

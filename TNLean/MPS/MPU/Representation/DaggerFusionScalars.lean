@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Representation.DaggerFusionCompatibility
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The scalars of `prop:zetas` under a double dagger

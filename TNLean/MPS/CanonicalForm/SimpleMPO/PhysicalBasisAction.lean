@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Physical coordinate changes of operator actions and fusion

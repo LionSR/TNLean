@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.Running
 public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.Examples.MultiBlock.Periodic
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Two flags with one block
@@ -48,7 +52,7 @@ namespace MultiBlockExamples
 
 namespace OneBlock
 
-open MPSTensor MultiBlockExamples.SharpnessOneBlock
+open MPTensor MPSTensor MultiBlockExamples.SharpnessOneBlock
 
 /-- The block `C = (1)` is normal (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.15): its letter spans `M₁(ℂ)`. -/
@@ -93,34 +97,11 @@ theorem isInvariantSubmodule_span_tensorB_iff (v : Fin 2 → ℂ) (hv : v ≠ 0)
     Matrix.IsInvariantSubmodule (tensorBGen 1) (Submodule.span ℂ {v}) ↔
       Submodule.span ℂ {v} = Submodule.span ℂ {e 0} ∨
         Submodule.span ℂ {v} = Submodule.span ℂ {e 0 - e 1} := by
-  rw [isInvariantSubmodule_span_singleton_iff]
-  constructor
-  · intro h
-    obtain ⟨c, hc⟩ := h 0
-    have a0 : v 0 + v 1 = c * v 0 := by
-      simpa [tensorB_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hc 0
-    have a1 : 0 = c * v 1 := by
-      simpa [tensorB_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using congrFun hc 1
-    by_cases hv1 : v 1 = 0
-    · have hv0 : v 0 ≠ 0 := fun h0 => hv (by ext i; fin_cases i <;> simp [h0, hv1])
-      refine Or.inl (span_singleton_eq_of_eq_smul hv0 ?_)
-      ext i; fin_cases i <;> simp [hv1]
-    · have hc : c = 0 := (mul_eq_zero.mp a1.symm).resolve_right hv1
-      rw [hc, zero_mul] at a0
-      have hv0 : v 0 ≠ 0 := fun h0 => hv1 (by rw [h0, zero_add] at a0; exact a0)
-      refine Or.inr (span_singleton_eq_of_eq_smul hv0 ?_)
-      ext i; fin_cases i <;> simp
-      linear_combination a0
-  · rintro (h | h) i
-    · obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv1 : v 1 = 0 := by simpa using congrFun hc 1
-      refine ⟨1, ?_⟩
-      ext j; fin_cases j <;> simp [tensorB_apply, Matrix.mulVec, dotProduct, hv1]
-    · obtain ⟨c, hc⟩ := exists_eq_smul_of_span_singleton_eq h
-      have hv0 : v 0 = c := by simpa using congrFun hc 0
-      have hv1 : v 1 = -c := by simpa using congrFun hc 1
-      refine ⟨0, ?_⟩
-      ext j; fin_cases j <;> simp [tensorB_apply, Matrix.mulVec, dotProduct, hv0, hv1]
+  rw [isInvariantSubmodule_span_singleton_iff_of_two _ hv,
+    span_singleton_eq_iff_of_two hv (by simp),
+    span_singleton_eq_iff_of_two hv (fun h => by simpa using congrFun h 0)]
+  simp [tensorB_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  grind
 
 /-- **The two reductions** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.15): both reductions have `z = 1`, and `g_tilde B g_tilde⁻¹ = diag(0, 1)`. -/
@@ -134,46 +115,16 @@ theorem z_eq_one_and_gInt_conj :
 
 theorem mem_flagVec_first_one (k : Fin (oneSlot.card + (firstCompressionGen (z := 1)).z + 1))
     (hk : k.val = 1) (v : Fin 2 → ℂ) : v ∈ flagVec (firstCompressionGen (z := 1)) k ↔ v 1 = 0 := by
-  rw [mem_flagVec_gaugeOfMatrix (firstCompressionGen (z := 1)) gauge_firstCompressionGen]
-  constructor
-  · intro h
-    have h1 := h ((coordOfOrd (firstOrdGen (z := 1))).symm 1) (by
-      rw [Fin.le_def, hk]
-      change 1 ≤ (firstOrdGen (z := 1) ((firstOrdGen (z := 1)).symm 1)).val
-      rw [Equiv.apply_symm_apply]; rfl)
-    erw [Equiv.apply_symm_apply] at h1
-    simpa using h1
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := (coordOfOrd (firstOrdGen (z := 1))).symm.surjective y
-    fin_cases n
-    · rw [Fin.le_def, hk] at hy
-      change 1 ≤ (firstOrdGen (z := 1) ((firstOrdGen (z := 1)).symm 0)).val at hy
-      rw [Equiv.apply_symm_apply] at hy
-      exact absurd hy (by decide)
-    · erw [Equiv.apply_symm_apply]
-      simpa using h
+  rw [mem_flagVec_gaugeOfMatrix (firstCompressionGen (z := 1)) gauge_firstCompressionGen ![0, 1]
+    (by decide), hk]
+  simp [Fin.forall_fin_two]
 
 theorem mem_flagVec_last_one (k : Fin (oneSlot.card + (lastCompressionGen (z := 1)).z + 1))
     (hk : k.val = 1) (v : Fin 2 → ℂ) :
     v ∈ flagVec (lastCompressionGen (z := 1)) k ↔ v 0 + v 1 = 0 := by
-  rw [mem_flagVec_gaugeOfMatrix (lastCompressionGen (z := 1)) gauge_lastCompressionGen]
-  constructor
-  · intro h
-    have h1 := h ((coordOfOrd (lastOrdGen (z := 1))).symm 1) (by
-      rw [Fin.le_def, hk]
-      change 1 ≤ (lastOrdGen (z := 1) ((lastOrdGen (z := 1)).symm 1)).val
-      rw [Equiv.apply_symm_apply]; rfl)
-    erw [Equiv.apply_symm_apply] at h1
-    simpa [gGen_one, Matrix.mulVec, dotProduct] using h1
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := (coordOfOrd (lastOrdGen (z := 1))).symm.surjective y
-    fin_cases n
-    · rw [Fin.le_def, hk] at hy
-      change 1 ≤ (lastOrdGen (z := 1) ((lastOrdGen (z := 1)).symm 0)).val at hy
-      rw [Equiv.apply_symm_apply] at hy
-      exact absurd hy (by decide)
-    · erw [Equiv.apply_symm_apply]
-      simpa [gGen_one, Matrix.mulVec, dotProduct] using h
+  rw [mem_flagVec_gaugeOfMatrix (lastCompressionGen (z := 1)) gauge_lastCompressionGen ![0, 1]
+    (by decide), hk]
+  simp [gGen_one, Fin.forall_fin_two, Matrix.mulVec, dotProduct]
 
 theorem mem_span_e0 (v : Fin 2 → ℂ) : v ∈ Submodule.span ℂ {e 0} ↔ v 1 = 0 := by
   rw [Submodule.mem_span_singleton]
@@ -210,20 +161,16 @@ theorem flagVec_one_firstCompression_and_lastCompression :
       flagVec (lastCompressionGen (z := 1)) k = Submodule.span ℂ {e 0 - e 1} :=
   ⟨flagVec_first_one, flagVec_last_one⟩
 
-theorem isIrreducibleAction_blockC :
-    ∀ s ∈ oneSlot, Matrix.IsIrreducibleAction (blockC s) := fun s hs =>
-  isIrreducibleAction_of_isNormal _ (isNormal_blockC s hs) (blockC_pos s hs)
-
-theorem exists_ne_zero_blockC : ∀ s ∈ oneSlot, ∃ i, blockC s i ≠ 0 := fun s hs =>
-  exists_ne_zero_of_isNormal_of_pos (isNormal_blockC s hs) (blockC_pos s hs)
+theorem isAdmissible_blockC : ∀ s ∈ oneSlot, IsAdmissible (blockC s) := fun s hs =>
+  .of_isNormal (isNormal_blockC s hs) (blockC_pos s hs)
 
 theorem matching_first_last :
     (firstCompressionGen (z := 1)).matching (lastCompressionGen (z := 1))
-        isIrreducibleAction_blockC exists_ne_zero_blockC
-        isIrreducibleAction_blockC exists_ne_zero_blockC
+        isAdmissible_blockC
+        isAdmissible_blockC
         ((firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)) =
       (lastCompressionGen (z := 1)).ord (Sum.inl oneSlotMem) := by
-  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨e 0, ?_, ?_, ?_⟩ ?_
+  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨e 0, ?_, ?_, ?_⟩ ?_
   · rw [flagVec_first_one _ rfl]; exact Submodule.mem_span_singleton_self _
   · rw [flagVec_eq_top _ _ rfl]; exact Submodule.mem_top
   · rw [flagVec_eq_bot _ _ rfl]; simp
@@ -403,14 +350,14 @@ theorem left_right_matching_firstCompression_lastCompression :
     ((firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)).val = 0 ∧
     ((lastCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)).val = 1 ∧
     (firstCompressionGen (z := 1)).matching (lastCompressionGen (z := 1))
-        isIrreducibleAction_blockC exists_ne_zero_blockC
-        isIrreducibleAction_blockC exists_ne_zero_blockC
+        isAdmissible_blockC
+        isAdmissible_blockC
         ((firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)) =
       (lastCompressionGen (z := 1)).ord (Sum.inl oneSlotMem) ∧
     (let k := (firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)
      let m := (firstCompressionGen (z := 1)).matching (lastCompressionGen (z := 1))
-       isIrreducibleAction_blockC exists_ne_zero_blockC
-       isIrreducibleAction_blockC exists_ne_zero_blockC k
+       isAdmissible_blockC
+       isAdmissible_blockC k
      (((firstCompressionGen (z := 1)).flag k.succ ⊓
          (lastCompressionGen (z := 1)).flag m.succ).restrictScalars ℂ).map
          (WordModule.toVec (tensorBGen 1)).toLinearMap = Submodule.span ℂ {e 0} ∧

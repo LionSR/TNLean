@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import Cslib.Algorithms.Lean.Query.Bounds
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledFactors
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
 public import TNLean.Algebra.QueryProgram.ForallQueries
+public import QICLean.Channel.Choi.TraceNormNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
+public import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # The linear-algebra queries of the ground-state algorithm

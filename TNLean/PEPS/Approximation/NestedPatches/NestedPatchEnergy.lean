@@ -5,13 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPowers
-public import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
 public import QICLean.ManyBody.Sites.Lattice.NestedPatches
-public import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.Analysis.Parameter.PatchFilterParameters
+public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
+import QICLean.ManyBody.Entropy.Filter.Regularized.ListCoordinates
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.Analysis.Parameter.PatchFilterParameters
+import QICLean.Analysis.FunctionalCalculus.MatrixPowers
+import QICLean.Analysis.FunctionalCalculus.ShiftedDensityPowers
+import QICLean.ManyBody.Entropy.Filter.Maximizer
 
 /-!
 # Energy of minimizing nested patch filters
@@ -295,53 +299,6 @@ theorem nestedPatch_minimizer_marginal_closeness
     hΔ hΩ' hgap' hspan' regions a (fun _ ↦ div_nonneg hκ.le (Nat.cast_nonneg m)) hb x hx
     ((h.nestedPatch_minimizer_energy_le hh hhJ hJ Ω hΩ hgap hspan center u κ b
       hu hκ (hκhalf.trans (by norm_num)) hb x hx hmin).trans hsmall) R
-
-open Classical in
-/-- One choice of the patch parameter gives full marginal trace norm at most
-one sixteenth for every feasible minimum. The choice precedes the lattice,
-Hamiltonian, ground vector, nested squares, regularization parameter and
-minimizer. When `36 q² J > 0` the choice is the filter exponent
-`patchFilterExponent q J Δ`; otherwise it is `1 / 2`.
-
-Source: polynomial-PEPS Proposition 4.1, `03-patches.tex`, lines 335–365,
-`eq:patch-kappa-choice` and `eq:patch-marginal-closeness`. -/
-theorem exists_uniform_nestedPatch_minimizer_marginal_closeness
-    (q : ℕ) {J Δ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) :
-    ∃ κ : ℝ, 0 < κ ∧ κ ≤ 1 / 2 ∧
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (center : ℝ × ℝ) (u b : ℝ), 4 ≤ u → 0 < b →
-          let Λ := ManyBody.rectangularDomain L L
-          letI : LinearOrder ↥Λ :=
-            (Fintype.equivFin ↥Λ).linearOrder
-          let m := ManyBody.nestedPatchCount u
-          let regions : Fin m → Finset ↥Λ :=
-            fun j ↦ ManyBody.nestedPatch Λ center u j
-          let a : Fin m → ℝ := fun _ ↦ κ / (m : ℝ)
-          let Ωᵤ := ManyBody.rectangleAreaLawState Ω
-          ∀ x : ∀ j, Matrix ((v : regions j) → Fin q) ((v : regions j) → Fin q) ℂ,
-            x ∈ regularizedPatchDomain
-              (Out := fun _ : ↥Λ ↦ Fin q) regions →
-            IsMinOn
-              (regularizedPatchObjective (Out := fun _ : ↥Λ ↦ Fin q)
-                regions a b Ωᵤ)
-              (regularizedPatchDomain (Out := fun _ : ↥Λ ↦ Fin q) regions) x →
-            ∀ R : Finset ↥Λ,
-              (CFC.abs
-                (normalizedRegularizedPatchMarginal
-                  (Out := fun _ : ↥Λ ↦ Fin q) regions a b Ωᵤ x R -
-                  ManyBody.regionState (X := fun _ ↦ Fin q) (ManyBody.rectangleAreaLawState Ω)
-                    R)).trace.re ≤ (1 / 16 : ℝ) := by
-  rcases (show (0 : ℝ) ≤ 36 * (q : ℝ) ^ 2 * J by positivity).eq_or_lt with hC | hC
-  · exact ⟨1 / 2, by norm_num, le_rfl, nestedPatch_minimizer_marginal_closeness q hJ hΔ
-      (by norm_num) le_rfl (by rw [← hC, zero_mul]; positivity)⟩
-  · exact ⟨patchFilterExponent q J Δ, patchFilterExponent_pos hC hΔ,
-      patchFilterExponent_le_half q J Δ, nestedPatch_minimizer_marginal_closeness q hJ hΔ
-      (patchFilterExponent_pos hC hΔ) (patchFilterExponent_le_half q J Δ)
-      (mul_patchFilterExponent_sq_le hJ hΔ.le)⟩
 
 end TNLean.PEPS.Approximation
 

@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.ClusterExpansion.Path
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.Matrix.MatrixAux
 public import QICLean.ManyBody.Sites.Support
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
+public import Mathlib.Combinatorics.SimpleGraph.Hasse
+public import QICLean.Analysis.ClusterExpansion.Truncation
 
 /-!
 # Counterexample to the minimal physical-support selector of ALVV Theorem 5.6

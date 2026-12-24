@@ -6,19 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Kraus.ProjectionTriangularTrace
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.DirectSum.BlockGauge
-public import Mathlib.Algebra.GroupWithZero.Idempotent
-public import Mathlib.Analysis.Matrix.Spectrum
-public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Sum
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.Data.Matrix.Diagonal
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.Logic.Equiv.Sum
-public import Mathlib.Tactic.NoncommRing
-public import QICLean.Channel.Peripheral.Irreducible.CornerRestriction
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import QICLean.Algebra.Hermitian.CornerCompression
+import TNLean.MPS.Tensor.Words.Basic
+import Mathlib.Analysis.Matrix.PosDef
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Projection-triangular trace bridge

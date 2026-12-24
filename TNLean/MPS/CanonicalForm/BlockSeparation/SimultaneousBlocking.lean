@@ -6,8 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Simultaneous block injectivity of a basis of normal tensors

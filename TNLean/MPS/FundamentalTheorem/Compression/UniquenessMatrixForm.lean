@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
-public import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Algebra.Matrix.MatrixMulRange
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 
 /-!
 # The matching and the comparison of two compressions in matrices
@@ -54,6 +55,8 @@ asymmetric fundamental theorem of matrix product states*, Remark 5.3 and Corolla
 
 @[expose] public section
 
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
@@ -62,9 +65,9 @@ open WordAlgebra
 
 namespace MultiBlockCompression
 
-variable {d DB : ℕ} {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ}
-  {B : MPSTensor d DB} {S : Finset ι} {S' : Finset κ} {C : ∀ s, MPSTensor d (D s)}
-  {C' : ∀ t, MPSTensor d (D' t)}
+variable {α : Type*} {DB : ℕ} {ι κ : Type*} [DecidableEq ι] [DecidableEq κ] {D : ι → ℕ} {D' : κ → ℕ}
+  {B : MPTensor α (Fin DB)} {S : Finset ι} {S' : Finset κ} {C : ∀ s, MPTensor α (Fin (D s))}
+  {C' : ∀ t, MPTensor α (Fin (D' t))}
 
 /-! ### The leading columns of the inverse change of coordinates -/
 
@@ -94,7 +97,7 @@ theorem leadingCols_mulVec (k : Fin (S.card + P.z + 1))
       (Finset.sum_eq_zero fun y _ => ?_).symm)
     · simp only [dite_eq_left y.property, Subtype.coe_eta]
     · simp only [dite_eq_right y.property, mul_zero]
-  rw [h, gaugeMatrixInv, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap]
+  rw [h, gaugeMatrixInv_mulVec]
 
 /-- **The column span of `G_{≤k}` is `M_k`** (*The asymmetric fundamental theorem of matrix product
 states*, Section 3): the vectors of the bond space whose coordinates vanish on the slots at
@@ -164,10 +167,10 @@ theorem coe_map_inf_eq_leadingCols (k : Fin (S.card + P.z + 1))
   · rintro ⟨a, a', rfl, h⟩
     exact Submodule.mem_inf.2 ⟨hP.1 ⟨a, rfl⟩, hQ.1 ⟨a', h.symm⟩⟩
 
-variable (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-  (hirr' : ∀ t ∈ S', Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ S', ∃ i, C' t i ≠ 0)
+variable (hadm : ∀ s ∈ S, IsAdmissible (C s))
+  (hadm' : ∀ t ∈ S', IsAdmissible (C' t))
 
-include hirr hlet in
+include hadm in
 /-- Adding the column block of the position `k` to `(G_{≤k-1} G_tilde_{≤j})` keeps the rank exactly
 when `M_k ∩ M_tilde_j ⊄ M_{k-1}` (*The asymmetric fundamental theorem of matrix product states*,
 Remark 5.3): equal ranks mean `M_k ⊆ M_{k-1} + M_tilde_j`, which by the modular law and the covering
@@ -180,7 +183,7 @@ theorem rank_fromCols_leadingCols_eq_iff (k : Fin (S.card + P.z))
   rw [rank_fromCols_leadingCols, rank_fromCols_leadingCols]
   have hle : P.flag k.castSucc ⊔ Q.flag j ≤ P.flag k.succ ⊔ Q.flag j :=
     sup_le_sup_right (P.flag_mono (Fin.castSucc_le_succ k)) _
-  have hcov := P.flag_covBy hirr hlet k
+  have hcov := P.flag_covBy hadm k
   constructor
   · intro hrank hinf
     have heq : P.flag k.castSucc ⊔ Q.flag j = P.flag k.succ ⊔ Q.flag j :=
@@ -200,7 +203,7 @@ theorem rank_fromCols_leadingCols_eq_iff (k : Fin (S.card + P.z))
       rcases hcov.eq_or_eq h1.le (sup_le hcov.le inf_le_left) with h | h
       · exact absurd h h1.ne'
       · exact h.symm.le.trans (sup_le_sup_left inf_le_right _)
-    exact congrArg (fun N : Submodule (WordAlgebra (Fin d)) B.WordModule => Module.finrank ℂ ↥N)
+    exact congrArg (fun N : Submodule (WordAlgebra α) B.WordModule => Module.finrank ℂ ↥N)
       (le_antisymm hle (sup_le h2 le_sup_right))
 
 /-- **The matching rule in matrices, the matched position** (*The asymmetric fundamental theorem of
@@ -211,16 +214,16 @@ theorem isLeast_rank_fromCols_leadingCols_eq (k : Fin (S.card + P.z)) :
     IsLeast {j : Fin (S'.card + Q.z + 1) |
         (Matrix.fromCols (P.leadingCols k.castSucc) (Q.leadingCols j)).rank =
           (Matrix.fromCols (P.leadingCols k.succ) (Q.leadingCols j)).rank}
-      (P.matching Q hirr hlet hirr' hlet' k).succ := by
-  refine ⟨(P.rank_fromCols_leadingCols_eq_iff Q hirr hlet k _).2 ?_, fun j hj => ?_⟩
-  · exact CoveringMatching.CoveringChain.not_inf_jump_succ_le (P.coveringChain hirr hlet)
-      (Q.coveringChain hirr' hlet') k
-  · have hinf := (P.rank_fromCols_leadingCols_eq_iff Q hirr hlet k j).1 hj
+      (P.matching Q hadm hadm' k).succ := by
+  refine ⟨(P.rank_fromCols_leadingCols_eq_iff Q hadm k _).2 ?_, fun j hj => ?_⟩
+  · exact CoveringMatching.CoveringChain.not_inf_jump_succ_le (P.coveringChain hadm)
+      (Q.coveringChain hadm') k
+  · have hinf := (P.rank_fromCols_leadingCols_eq_iff Q hadm k j).1 hj
     by_contra hlt
     rw [not_le, ← Fin.le_castSucc_iff] at hlt
     exact hinf ((inf_le_inf_left _ (Q.flag_mono hlt)).trans
-      (CoveringMatching.CoveringChain.inf_jump_castSucc_le (P.coveringChain hirr hlet)
-        (Q.coveringChain hirr' hlet') k))
+      (CoveringMatching.CoveringChain.inf_jump_castSucc_le (P.coveringChain hadm)
+        (Q.coveringChain hadm') k))
 
 /-- **Two compressions with different flags in matrices, the reading maps** (*The asymmetric
 fundamental theorem of matrix product states*, Corollary 6.4): if `X` relates the reading maps on
@@ -229,11 +232,11 @@ fundamental theorem of matrix product states*, Corollary 6.4): if `X` relates th
 `W_tilde_{b'} Y_U = X W_b Y_U` for every matrix `Y_U` whose columns lie in `U`. -/
 theorem leftRow_mul_eq_mul_leftRow_mul (k : Fin (S.card + P.z)) {b : BlockIndex S P.z}
     {b' : BlockIndex S' Q.z} {X : Matrix (Fin (slotSize D' b')) (Fin (slotSize D b)) ℂ}
-    (hread : ∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ,
+    (hread : ∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ,
       Q.leftRow b' *ᵥ WordModule.toVec B x = X *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x))
     {n : ℕ} (YU : Matrix (Fin DB) (Fin n) ℂ)
     (hYU : ∀ j, (WordModule.toVec B).symm (fun i => YU i j) ∈
-      P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ) :
+      P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ) :
     Q.leftRow b' * YU = X * P.leftRow b * YU := by
   ext i j
   have h := congrFun (hread _ (hYU j)) i
@@ -250,19 +253,19 @@ every column of the left side lies in `M_{k-1} + M_tilde_{π(k)-1}`, the column 
 `(G_{≤k-1} G_tilde_{≤π(k)-1})`. -/
 theorem exists_rightCol_sub_mul_eq_fromCols_mul (k : Fin (S.card + P.z))
     {b : BlockIndex S P.z} (hb : P.ord b = k) {b' : BlockIndex S' Q.z}
-    (hb' : Q.ord b' = P.matching Q hirr hlet hirr' hlet' k)
+    (hb' : Q.ord b' = P.matching Q hadm hadm' k)
     {X : Matrix (Fin (slotSize D' b')) (Fin (slotSize D b)) ℂ}
     {Y : Matrix (Fin (slotSize D b)) (Fin (slotSize D' b')) ℂ} (hYX : Y * X = 1)
-    (hread : ∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' k).succ,
+    (hread : ∀ x ∈ P.flag k.succ ⊓ Q.flag (P.matching Q hadm hadm' k).succ,
       Q.leftRow b' *ᵥ WordModule.toVec B x = X *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x)) :
     ∃ R, Q.rightCol b' - P.rightCol b * Y =
       Matrix.fromCols (P.leadingCols k.castSucc)
-        (Q.leadingCols (P.matching Q hirr hlet hirr' hlet' k).castSucc) * R := by
+        (Q.leadingCols (P.matching Q hadm hadm' k).castSucc) * R := by
   obtain ⟨X₀, Y₀, hXY₀, -, -, hX₀, hV⟩ :=
-    P.exists_intertwiner_of_matching Q hirr hlet hirr' hlet' k hb hb'
+    P.exists_intertwiner_of_matching Q hadm hadm' k hb hb'
   have hXX₀ : X = X₀ := by
     subst hb
-    have hs := P.leftRow_surjOn_of_sup_eq (P.flag_sup_inf_eq Q hirr hlet hirr' hlet' (P.ord b))
+    have hs := P.leftRow_surjOn_of_sup_eq (P.flag_sup_inf_eq Q hadm hadm' (P.ord b))
     refine Matrix.ext_iff_mulVec.2 fun v => ?_
     obtain ⟨x, hx, rfl⟩ := hs (Set.mem_univ v)
     rw [← hread x hx, hX₀ x hx]
@@ -270,12 +273,12 @@ theorem exists_rightCol_sub_mul_eq_fromCols_mul (k : Fin (S.card + P.z))
     rw [← Matrix.mul_one Y, ← hXY₀, ← Matrix.mul_assoc, ← hXX₀, hYX, Matrix.one_mul]
   subst hYY₀
   have hcol : ∀ c, ∃ r, Matrix.fromCols (P.leadingCols k.castSucc)
-      (Q.leadingCols (P.matching Q hirr hlet hirr' hlet' k).castSucc) *ᵥ r =
+      (Q.leadingCols (P.matching Q hadm hadm' k).castSucc) *ᵥ r =
         (Q.rightCol b' - P.rightCol b * Y) *ᵥ Pi.single c 1 := by
     intro c
     have hmem : (Q.rightCol b' - P.rightCol b * Y) *ᵥ Pi.single c 1 ∈
         LinearMap.range (Matrix.fromCols (P.leadingCols k.castSucc)
-          (Q.leadingCols (P.matching Q hirr hlet hirr' hlet' k).castSucc)).mulVecLin := by
+          (Q.leadingCols (P.matching Q hadm hadm' k).castSucc)).mulVecLin := by
       rw [range_fromCols_leadingCols, Submodule.mem_map_equiv, Matrix.sub_mulVec,
         ← Matrix.mulVec_mulVec]
       exact hV _

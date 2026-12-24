@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
-public import QICLean.Algebra.Matrix.TraceFormDuality
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Intersection of the actual uncle boundary spaces

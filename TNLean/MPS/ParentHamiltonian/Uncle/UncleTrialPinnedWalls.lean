@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialEnergy
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialLocalization
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialEnergy
 
 /-!
 # Pinned-wall endpoint residuals

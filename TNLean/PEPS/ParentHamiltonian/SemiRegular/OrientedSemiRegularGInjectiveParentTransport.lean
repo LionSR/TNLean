@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.ArbitraryOrientedSemiRegularParentTransport
-public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
+import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
+import TNLean.PEPS.ParentHamiltonian.Injective.RangePhysicalParentTransport
 
 /-!
 # Arbitrary semi-regular G-injective physical tensors

@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
-public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
-public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugedWeightCovariance
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 
 /-!
 # Corner comparison regions at the minimal torus sizes

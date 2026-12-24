@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Rational viable families and one-site extension

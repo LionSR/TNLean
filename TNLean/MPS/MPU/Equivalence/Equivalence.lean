@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.Connected.PathConnected
 public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
 public import TNLean.MPS.MPU.CanonicalForm.BondPadding
-public import TNLean.MPS.Operator.Product.BlockOp
 
 /-!
 # Equivalence of matrix product unitary tensors

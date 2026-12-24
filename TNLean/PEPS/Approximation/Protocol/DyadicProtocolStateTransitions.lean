@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolBoundaryStates
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
+import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
 
 /-!
 # The main frame from one event to the next

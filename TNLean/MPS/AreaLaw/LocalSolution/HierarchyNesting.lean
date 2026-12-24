@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyConstruction
+import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 
 /-!
 # The nested retained spaces of the hierarchy

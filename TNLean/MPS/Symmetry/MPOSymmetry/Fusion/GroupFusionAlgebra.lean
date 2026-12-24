@@ -5,10 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Algebra.MonoidAlgebra.Basic
-public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingDuality
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupAction
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Group fusion rings and Mathlib's `MonoidAlgebra ℤ G`

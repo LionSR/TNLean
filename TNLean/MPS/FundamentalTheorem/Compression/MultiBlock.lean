@@ -6,13 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Kraus.BlockTriangularWord
-public import QICLean.Algebra.Module.Subquotient
-public import TNLean.MPS.Tensor.Words.Basic
 public import TNLean.MPS.Tensor.Reduction.Reduction
-public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The multi-block asymmetric compression data
@@ -95,7 +95,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d DB : ℕ} {ι : Type*} {D : ι → ℕ}
+variable {α : Type*} {DB : ℕ} {ι : Type*} {D : ι → ℕ}
 
 /-- Block labels of a multi-block compression: the target slots `s ∈ S` together with `z`
 one-dimensional zero slots (Theorem 7.7(i)–(iii)). -/
@@ -140,6 +140,13 @@ noncomputable def gaugeMatrix : Matrix (BlockSpace D S z) (Fin DB) ℂ :=
 /-- The matrix of the inverse coordinate change. -/
 noncomputable def gaugeMatrixInv : Matrix (Fin DB) (BlockSpace D S z) ℂ :=
   LinearMap.toMatrix' (g.symm : (BlockSpace D S z → ℂ) →ₗ[ℂ] (Fin DB → ℂ))
+
+omit [DecidableEq ι] in
+theorem gaugeMatrix_mulVec (v : Fin DB → ℂ) : gaugeMatrix g *ᵥ v = g v :=
+  LinearMap.toMatrix'_mulVec _ _
+
+theorem gaugeMatrixInv_mulVec (v : BlockSpace D S z → ℂ) : gaugeMatrixInv g *ᵥ v = g.symm v :=
+  LinearMap.toMatrix'_mulVec _ _
 
 @[simp] theorem gaugeMatrix_mul_gaugeMatrixInv : gaugeMatrix g * gaugeMatrixInv g = 1 := by
   rw [gaugeMatrix, gaugeMatrixInv, ← LinearMap.toMatrix'_comp]
@@ -323,14 +330,6 @@ def ofReindexPhysical {β : Type*} (e : α ≃ β)
   matched i s := by simpa [Kraus.reindexPhysical] using Q.matched (e i) s
   unmatched i t := by simpa [Kraus.reindexPhysical] using Q.unmatched (e i) t
 
-/-- The remainder of a relabelled compression datum is the relabelled remainder. -/
-theorem remainder_ofReindexPhysical {β : Type*} (e : α ≃ β)
-    (Q : MultiBlockCompression (Kraus.reindexPhysical e.symm B) S
-      fun s => Kraus.reindexPhysical e.symm (C s)) (i : α) :
-    (ofReindexPhysical e Q).remainder i = Q.remainder (e i) := by
-  simp only [remainder, Kraus.reindexPhysical, Equiv.symm_apply_apply]
-  rfl
-
 end MultiBlockCompression
 
 
@@ -351,7 +350,7 @@ theorem toMatrix'_conj_funCongrLeft {α γ : Type*} [Fintype α] [DecidableEq α
 
 /-- The prescribed diagonal block at a block label: the target block on a slot, and the
 `1 × 1` zero matrix on a zero slot. -/
-def blockOf (D : ι → ℕ) {S : Finset ι} {z : ℕ} (C : ∀ s, MPSTensor d (D s)) (i : Fin d) :
+def blockOf (D : ι → ℕ) {S : Finset ι} {z : ℕ} (C : ∀ s, MPTensor α (Fin (D s))) (i : α) :
     ∀ b : BlockIndex S z, Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) ℂ :=
   Sum.rec (motive := fun b => Matrix (Fin (slotSize D b)) (Fin (slotSize D b)) ℂ)
     (fun s => C s.val i) fun _ => 0
@@ -362,8 +361,8 @@ open WordAlgebra
 
 omit [DecidableEq ι]
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
-  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra α) M]
+  [IsScalarTower ℂ (WordAlgebra α) M] {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
 
 /-- The flag of a labelled invariant flag, read as a flag of complex subspaces. -/
 noncomputable def FlagData.cflag (F : FlagData M S C) : Fin (F.r + 1) → Submodule ℂ M :=
@@ -379,7 +378,7 @@ theorem FlagData.cflag_mono (F : FlagData M S C) : Monotone F.cflag :=
   fun _ _ hab _ hx => F.H_mono hab hx
 
 /-- Every member of the flag is invariant under the action of a one-letter word. -/
-theorem FlagData.lsmul_mem_cflag (F : FlagData M S C) (i : Fin d) (k : Fin (F.r + 1)) :
+theorem FlagData.lsmul_mem_cflag (F : FlagData M S C) (i : α) (k : Fin (F.r + 1)) :
     ∀ x ∈ F.cflag k, Algebra.lsmul ℂ ℂ M (ofWord [i]) x ∈ F.cflag k :=
   fun _ hx => (F.H k).smul_mem _ hx
 
@@ -391,18 +390,18 @@ one-letter actions become the prescribed diagonal blocks: the corresponding bloc
 step, the `1 x 1` zero matrix on an unmatched step (P5 note, Theorem 7.7, clauses (ii) and
 (iii)). -/
 theorem FlagData.exists_blockCoordinates_of_equiv (F : FlagData M S C) (k : Fin F.r)
-    {Q : Type*} [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra (Fin d)) Q]
-    [IsScalarTower ℂ (WordAlgebra (Fin d)) Q] [FiniteDimensional ℂ Q]
-    (γ : Q ≃ₗ[WordAlgebra (Fin d)] F.step k) :
-    ∃ ψ : Q ≃ₗ[ℂ] (Fin (slotSize D (F.label k)) → ℂ), ∀ i : Fin d,
+    {Q : Type*} [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra α) Q]
+    [IsScalarTower ℂ (WordAlgebra α) Q] [FiniteDimensional ℂ Q]
+    (γ : Q ≃ₗ[WordAlgebra α] F.step k) :
+    ∃ ψ : Q ≃ₗ[ℂ] (Fin (slotSize D (F.label k)) → ℂ), ∀ i : α,
       LinearMap.toMatrix' (ψ.conj (Algebra.lsmul ℂ ℂ Q (ofWord [i]))) =
         blockOf D C i (F.label k) := by
   classical
   rcases hk : F.label k with s | t
   · obtain ⟨ε⟩ := F.matched k s hk
-    set δ : Q ≃ₗ[WordAlgebra (Fin d)] (C s.val).WordModule := γ ≪≫ₗ ε with hδ
+    set δ : Q ≃ₗ[WordAlgebra α] (C s.val).WordModule := γ ≪≫ₗ ε with hδ
     refine ⟨(δ.restrictScalars ℂ) ≪≫ₗ (C s.val).wordRep.asModuleEquiv, fun i => ?_⟩
-    have hstep : ∀ x : Q, (C s.val).wordRep.asModuleEquiv (δ ((ofWord [i] : WordAlgebra (Fin d))
+    have hstep : ∀ x : Q, (C s.val).wordRep.asModuleEquiv (δ ((ofWord [i] : WordAlgebra α)
         • x)) =
         C s.val i *ᵥ (C s.val).wordRep.asModuleEquiv (δ x) := by
       intro x
@@ -427,8 +426,8 @@ theorem FlagData.exists_blockCoordinates_of_equiv (F : FlagData M S C) (k : Fin 
       rw [Algebra.lsmul_apply, LinearMap.zero_apply]
       refine γ.injective ?_
       rw [map_smul, F.unmatched_smul k t hk i (γ x), map_zero]
-    rw [hzero]
-    simp [blockOf]
+    rw [hzero, LinearEquiv.map_zero, LinearEquiv.map_zero]
+    rfl
 
 /-- **Coordinates on the steps of a labelled invariant flag**, in which the one-letter actions
 become the prescribed diagonal blocks: the corresponding block on a matched step, the `1 × 1`
@@ -436,56 +435,28 @@ zero matrix on an unmatched step (P5 note, Theorem 7.7, clauses (ii) and (iii)).
 theorem FlagData.exists_blockCoordinates (F : FlagData M S C) (k : Fin F.r) :
     ∃ ψ : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ) ≃ₗ[ℂ]
         (Fin (slotSize D (F.label k)) → ℂ),
-      ∀ i : Fin d, LinearMap.toMatrix' (ψ.conj (Submodule.subquotMap (F.cflag k.castSucc)
+      ∀ i : α, LinearMap.toMatrix' (ψ.conj (Submodule.subquotMap (F.cflag k.castSucc)
         (F.cflag k.succ) (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
         (F.lsmul_mem_cflag i k.succ))) = blockOf D C i (F.label k) := by
   classical
   let β : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ) ≃ₗ[ℂ] F.step k :=
     Submodule.Quotient.restrictScalarsEquiv ℂ ((F.H k.castSucc).comap (F.H k.succ).subtype)
-  have hβ : ∀ (i : Fin d) (x : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ)),
+  have hβ : ∀ (i : α) (x : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ)),
       β (Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
           (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
           (F.lsmul_mem_cflag i k.succ) x) =
-        (ofWord [i] : WordAlgebra (Fin d)) • β x := by
+        (ofWord [i] : WordAlgebra α) • β x := by
     intro i x
     refine Submodule.Quotient.induction_on _ x fun v => ?_
     rfl
-  rcases hk : F.label k with s | t
-  · obtain ⟨ε⟩ := F.matched k s hk
-    refine ⟨β.trans ((ε.restrictScalars ℂ).trans (C s.val).wordRep.asModuleEquiv), fun i => ?_⟩
-    have hcomm : ∀ x : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ),
-        (C s.val).wordRep.asModuleEquiv (ε (β (Submodule.subquotMap (F.cflag k.castSucc)
-            (F.cflag k.succ) (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-            (F.lsmul_mem_cflag i k.succ) x))) =
-          Matrix.toLin' (C s.val i) ((C s.val).wordRep.asModuleEquiv (ε (β x))) := by
-      intro x
-      rw [hβ i x, map_smul, MPSTensor.asModuleEquiv_ofWord_smul, Matrix.toLin'_apply',
-        Matrix.mulVecLin_apply]
-      simp [Kraus.evalWord]
-    have hmap : (β.trans ((ε.restrictScalars ℂ).trans (C s.val).wordRep.asModuleEquiv)).conj
-        (Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
-          (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-          (F.lsmul_mem_cflag i k.succ)) = Matrix.toLin' (C s.val i) := by
-      refine LinearMap.ext fun y => ?_
-      rw [LinearEquiv.conj_apply_apply]
-      simpa using hcomm ((β.trans ((ε.restrictScalars ℂ).trans
-        (C s.val).wordRep.asModuleEquiv)).symm y)
-    rw [hmap, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
-    rfl
-  · have hdim : Module.finrank ℂ (Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ)) =
-        Module.finrank ℂ (Fin (slotSize D (Sum.inr t : BlockIndex S F.z)) → ℂ) := by
-      rw [β.finrank_eq, F.unmatched_finrank k t hk, Module.finrank_fintype_fun_eq_card]
-      simp
-    refine ⟨LinearEquiv.ofFinrankEq _ _ hdim, fun i => ?_⟩
-    have hzero : Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
-        (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-        (F.lsmul_mem_cflag i k.succ) = 0 := by
-      refine LinearMap.ext fun x => ?_
-      have hx := hβ i x
-      rw [F.unmatched_smul k t hk i (β x)] at hx
-      simpa using β.map_eq_zero_iff.1 hx
-    rw [hzero]
-    simp [blockOf]
+  have := β.finiteDimensional
+  obtain ⟨ψ, hψ⟩ := F.exists_blockCoordinates_of_equiv k (LinearEquiv.refl _ (F.step k))
+  refine ⟨β.trans ψ, fun i => ?_⟩
+  rw [← hψ i]
+  refine congrArg LinearMap.toMatrix' (LinearMap.ext fun y => ?_)
+  rw [LinearEquiv.conj_apply_apply, LinearEquiv.conj_apply_apply]
+  exact congrArg ψ ((hβ i _).trans
+    (congrArg (fun z => (ofWord [i] : WordAlgebra α) • z) (β.apply_symm_apply _)))
 
 end FlagCoordinates
 
@@ -495,8 +466,8 @@ open WordAlgebra
 
 omit [DecidableEq ι]
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
-  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra α) M]
+  [IsScalarTower ℂ (WordAlgebra α) M] {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
 
 /-- The step labels of a labelled invariant flag, as a bijection onto the block labels. -/
 noncomputable def FlagData.labelEquiv (F : FlagData M S C) : Fin F.r ≃ BlockIndex S F.z :=
@@ -530,7 +501,7 @@ noncomputable def FlagData.stepCoord (F : FlagData M S C) (k : Fin F.r) :
       (Fin (slotSize D (F.label k)) → ℂ) :=
   Classical.choose (F.exists_blockCoordinates k)
 
-theorem FlagData.toMatrix'_conj_stepCoord (F : FlagData M S C) (k : Fin F.r) (i : Fin d) :
+theorem FlagData.toMatrix'_conj_stepCoord (F : FlagData M S C) (k : Fin F.r) (i : α) :
     LinearMap.toMatrix' ((F.stepCoord k).conj (Submodule.subquotMap (F.cflag k.castSucc)
       (F.cflag k.succ) (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
       (F.lsmul_mem_cflag i k.succ))) = blockOf D C i (F.label k) :=
@@ -549,9 +520,9 @@ actions, their diagonal blocks, the coordinates of a vector of a step, and the v
 coordinates of a vector of a step at all later positions (blueprint `lem:asym_composition_gauge`,
 *Composition-series triangular gauge*, and its proof). -/
 theorem FlagData.adaptedCoord_spec (F : FlagData M S C) :
-    (∀ i : Fin d, (LinearMap.toMatrix' (F.adaptedCoord.conj
+    (∀ i : α, (LinearMap.toMatrix' (F.adaptedCoord.conj
         (Algebra.lsmul ℂ ℂ M (ofWord [i])))).BlockTriangular Sigma.fst) ∧
-      (∀ (i : Fin d) (k : Fin F.r), Matrix.blockDiag' (LinearMap.toMatrix' (F.adaptedCoord.conj
+      (∀ (i : α) (k : Fin F.r), Matrix.blockDiag' (LinearMap.toMatrix' (F.adaptedCoord.conj
           (Algebra.lsmul ℂ ℂ M (ofWord [i])))) k =
         LinearMap.toMatrix' ((F.stepCoord k).conj (Submodule.subquotMap (F.cflag k.castSucc)
           (F.cflag k.succ) (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
@@ -570,7 +541,7 @@ section FromFlagGauge
 
 open WordAlgebra
 
-variable {S : Finset ι} {C : ∀ s, MPSTensor d (D s)} {B : MPSTensor d DB}
+variable {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))} {B : MPTensor α (Fin DB)}
 
 /-- The change of coordinates of the bond space of `B` given by a labelled invariant flag of its
 word module: the flag-adapted coordinates, regraded by the block labels. -/
@@ -579,7 +550,7 @@ noncomputable def FlagData.gauge (F : FlagData B.WordModule S C) :
   (B.wordRep.asModuleEquiv.symm.trans F.adaptedCoord).trans
     (LinearEquiv.funCongrLeft ℂ ℂ F.blockSpaceEquiv.symm)
 
-theorem FlagData.conjMatrix_gauge (F : FlagData B.WordModule S C) (i : Fin d) :
+theorem FlagData.conjMatrix_gauge (F : FlagData B.WordModule S C) (i : α) :
     conjMatrix F.gauge (B i) =
       (LinearMap.toMatrix' (F.adaptedCoord.conj
         (Algebra.lsmul ℂ ℂ B.WordModule (ofWord [i])))).submatrix
@@ -598,7 +569,7 @@ theorem FlagData.conjMatrix_gauge (F : FlagData B.WordModule S C) (i : Fin d) :
 /-- In the coordinates given by a labelled invariant flag, every one-site matrix is block upper
 triangular for the order of the steps (blueprint `thm:asym_multiblock`, *Multi-block asymmetric
 compression theorem*, clause (i)). -/
-theorem FlagData.blockTriangular_conjMatrix_gauge (F : FlagData B.WordModule S C) (i : Fin d) :
+theorem FlagData.blockTriangular_conjMatrix_gauge (F : FlagData B.WordModule S C) (i : α) :
     (conjMatrix F.gauge (B i)).BlockTriangular fun x => F.slotOrder x.1 := by
   intro x y hlt
   rw [F.conjMatrix_gauge i, Matrix.submatrix_apply]
@@ -609,7 +580,7 @@ theorem FlagData.blockTriangular_conjMatrix_gauge (F : FlagData B.WordModule S C
 /-- In the coordinates given by a labelled invariant flag, the diagonal blocks of every one-site
 matrix are the prescribed ones (blueprint `thm:asym_multiblock`, *Multi-block asymmetric compression
 theorem*, clauses (ii)–(iii)). -/
-theorem FlagData.blockDiag'_conjMatrix_gauge (F : FlagData B.WordModule S C) (i : Fin d)
+theorem FlagData.blockDiag'_conjMatrix_gauge (F : FlagData B.WordModule S C) (i : α)
     (b : BlockIndex S F.z) : (conjMatrix F.gauge (B i)).blockDiag' b = blockOf D C i b := by
   obtain ⟨k, rfl⟩ := F.label_bijective.2 b
   have hx : ∀ p : Fin (slotSize D (F.label k)),
@@ -640,40 +611,20 @@ noncomputable def FlagData.toMultiBlockCompression (F : FlagData B.WordModule S 
 end FromFlagGauge
 
 open WordAlgebra in
-/-- The compression theorem on the alphabet `Fin d`, where the word algebra lives. -/
-private theorem exists_multiBlockCompression_of_isNormal_fin (S : Finset ι)
-    (C : ∀ s, MPSTensor d (D s))
-    (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s) (B : MPSTensor d DB)
-    (htr : ∀ w : List (Fin d), w ≠ [] →
-      Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) :
-    Nonempty (MultiBlockCompression B S C) := by
-  classical
-  obtain ⟨F⟩ := exists_flagData C hC hD B.WordModule
-    fun w hw => by rw [traceWord_wordModule]; exact htr w hw
-  exact ⟨F.toMultiBlockCompression⟩
-
 /-- **The multi-block asymmetric compression theorem** (P5 note, Theorem 7.7,
 `thm:p5-asymmetric-compression`, clauses (i)–(iii)). A tensor whose positive-length word traces
 are the sums of the word traces of a finite family of normal blocks of positive bond dimension
-admits a multi-block compression onto that family. The physical alphabet is any finite type:
-the proof relabels it along `Fintype.equivFin` and carries the compression back, since a
-compression datum only reads the one-site matrices letter by letter. -/
-theorem exists_multiBlockCompression_of_isNormal {α : Type*} [Finite α] (S : Finset ι)
+admits a multi-block compression onto that family. The physical alphabet is arbitrary. -/
+theorem exists_multiBlockCompression_of_isNormal (S : Finset ι)
     (C : ∀ s, MPTensor α (Fin (D s)))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s) (B : MPTensor α (Fin DB))
     (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w)) :
     Nonempty (MultiBlockCompression B S C) := by
   classical
-  have := Fintype.ofFinite α
-  let e := Fintype.equivFin α
-  obtain ⟨P⟩ := exists_multiBlockCompression_of_isNormal_fin S
-    (fun s => Kraus.reindexPhysical e.symm (C s))
-    (fun s hs => (isNormal_reindexPhysical_equiv e.symm (C s)).2 (hC s hs)) hD
-    (Kraus.reindexPhysical e.symm B) fun w hw => by
-      simpa only [Kraus.evalWord_reindexPhysical] using
-        htr (w.map e.symm) (by simpa using hw)
-  exact ⟨P.ofReindexPhysical e⟩
+  obtain ⟨F⟩ := exists_flagData C hC hD B.WordModule
+    fun w hw => by rw [traceWord_wordModule]; exact htr w hw
+  exact ⟨F.toMultiBlockCompression⟩
 
 end MPSTensor
 
@@ -683,21 +634,19 @@ section
 
 namespace MPSTensor
 
-variable {d DA DB : ℕ}
+variable {α : Type*} {DA DB : ℕ}
 
 /-- **Single-block asymmetric compression** (Molnár--Ge--Schuch--Cirac, arXiv:1706.07329v2,
 Proposition 20, with the nilpotency length of Proposition 21 sharpened to `D_B - D_A + 1`).
 A tensor `B` with the same positive-length periodic vectors as a normal tensor `A` of positive
 bond dimension is a rectangular reduction onto `A`, and the residual of the reduction is
 nilpotent: every product of `D_B - D_A + 1` of its matrices vanishes. -/
-theorem exists_isReduction_and_nilpotent_of_isNormal {α : Type*} [Finite α]
-    (A : MPTensor α (Fin DA))
+theorem exists_isReduction_and_nilpotent_of_isNormal (A : MPTensor α (Fin DA))
     (hA : Kraus.IsNormal A) (hDA : 0 < DA) (B : MPTensor α (Fin DB)) (hSame : SameMPV₂Pos B A) :
     ∃ (V : Matrix (Fin DA) (Fin DB) ℂ) (W : Matrix (Fin DB) (Fin DA) ℂ),
       IsReduction B A V W ∧
         ∀ w : List α, DB - DA + 1 ≤ w.length →
           Kraus.evalWord (fun i => B i - W * A i * V) w = 0 := by
-  have := Fintype.ofFinite α
   obtain ⟨P⟩ := exists_multiBlockCompression_of_isNormal (ι := Unit) (D := fun _ => DA)
     {()} (fun _ => A) (fun _ _ => hA) (fun _ _ => hDA) B
     fun w hw => by simpa using hSame.trace_evalWord w hw
@@ -754,7 +703,7 @@ open scoped Matrix
 
 namespace MPSTensor
 
-variable {d DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ}
+variable {α : Type*} {DB : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ}
 
 /-- **The weighted word compression** (P5 note, Theorem 7.8,
 `eq:p5-weighted-word-compression`). Compressing a word of `B` onto the slot `s` of a

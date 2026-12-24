@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
-public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalLocalEquivalence
-public import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Graph.Cell.TorusComplementPathReplacement
+import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
 
 /-!
 # Physical densities and local equivalence from simple connectedness
@@ -48,27 +53,14 @@ variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 
-/-- Choose trees and roots in the contiguous region and its complement, number
-the actual boundary, and choose exterior loops with the boundary-route winding.
-Source: SCP10, proof of Theorem 6.9, lines 1931–1990. -/
-private theorem exists_torusRegionBoundaryCoordinates_of_isSimplyConnected
+/-- A contiguous simply connected region has cut coordinates: its complement is connected, both
+induced graphs have spanning trees, and the exterior loops realize the winding of the boundary
+routes. Source: SCP10, proof of Theorem 6.9, lines 1931–1990. -/
+theorem nonempty_torusCutCoordinates_of_isSimplyConnected
     (R : Finset X) (hR : ((Γₜ).induce (R : Set X)).Connected)
     (hSC : IsSimplyConnected (torusRegionRealization R)) :
-    ∃ (TR : SimpleGraph {v : X // v ∈ R})
-      (TS : SimpleGraph {v : X // v ∈ Finset.univ \ R})
-      (hTR : TR ≤ (Γₜ).induce (R : Set X))
-      (hTS : TS ≤ (Γₜ).induce ((Finset.univ \ R : Finset X) : Set X))
-      (htreeR : TR.IsTree) (htreeS : TS.IsTree)
-      (_oR : {v : X // v ∈ R}) (oS : {v : X // v ∈ Finset.univ \ R})
-      (e : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} ≃
-        Fin (Fintype.card {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} - 1 + 1))
-      (p : {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} →
-        ((Γₜ).induce ((Finset.univ \ R : Finset X) : Set X)).Walk oS oS),
-      ∀ f, torusWalkWinding
-          ((p f).map (SimpleGraph.Embedding.induce
-            ((Finset.univ \ R : Finset X) : Set X)).toHom) =
-        torusWalkWinding
-          (torusBoundaryTreeRoute R TR TS hTR hTS htreeR htreeS oS (e.symm 0) f) := by
+    Nonempty (TorusCutCoordinates R
+      (Fintype.card {f : Edge Γₜ // ManyBody.IsRegionBoundaryEdge R f} - 1)) := by
   classical
   have hS := torusGraph_compl_connected_of_isSimplyConnected R hSC hR
   obtain ⟨TR, hTR, htreeR⟩ := hR.exists_isTree_le
@@ -82,7 +74,7 @@ private theorem exists_torusRegionBoundaryCoordinates_of_isSimplyConnected
     Fintype.equivFinOfCardEq (Nat.sub_add_cancel hcard).symm
   obtain ⟨p, hp⟩ := exists_complementBoundaryLoops_of_isSimplyConnected
     R hSC TR TS hTR hTS htreeR htreeS oS (e.symm 0)
-  exact ⟨TR, TS, hTR, hTS, htreeR, htreeS, oR, oS, e, p, hp⟩
+  exact ⟨⟨TR, TS, hTR, hTS, htreeR, htreeS, oR, oS, e, p, hp⟩⟩
 
 /-- The genuine simply connected region has one common physical reduced
 density for every nonzero coherent closure state. Its rank is the boundary
@@ -109,10 +101,8 @@ theorem IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected
             vonNeumannEntropy ρ hρ = (b - 1 : ℕ) * Real.log (Fintype.card G : ℝ) ∧
               ∀ α : ℝ, 0 ≤ α →
                 renyiEntropy ρ hρ α = (b - 1 : ℕ) * Real.log (Fintype.card G : ℝ) := by
-  obtain ⟨TR, TS, hTR, hTS, htreeR, htreeS, oR, oS, e, p, hwind⟩ :=
-    exists_torusRegionBoundaryCoordinates_of_isSimplyConnected R hR hSC
-  exact ha.exists_torusPhysicalCut_common_density_of_isSimplyConnected_and_winding
-    R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind
+  obtain ⟨K⟩ := nonempty_torusCutCoordinates_of_isSimplyConnected R hR hSC
+  exact ha.exists_torusPhysicalCut_common_density_of_isSimplyConnected_and_winding R hSC K
 
 /-- Simple connectedness gives equality of all local expectations and a unitary
 acting on the complementary physical factor, in the coefficient convention
@@ -144,10 +134,39 @@ theorem IsGIsometric.torusPhysicalCut_local_equivalence_of_isSimplyConnected
         normalizedPureCutMatrix B = normalizedPureCutMatrix A *
           (U : Matrix (RegionPhysicalConfig (d := d) (Finset.univ \ R))
             (RegionPhysicalConfig (d := d) (Finset.univ \ R)) ℂ).transpose := by
-  obtain ⟨TR, TS, hTR, hTS, htreeR, htreeS, oR, oS, e, p, hwind⟩ :=
-    exists_torusRegionBoundaryCoordinates_of_isSimplyConnected R hR hSC
-  exact ha.torusPhysicalCut_local_equivalence_of_isSimplyConnected_and_winding
-    R hSC TR TS hTR hTS htreeR htreeS oR oS e p hwind
-    pairs pairs' hcomm hcomm' μ μ' hne hne'
+  classical
+  obtain ⟨ρ, hρ⟩ := ha.exists_torusPhysicalCut_common_density_of_isSimplyConnected R hR hSC
+  let pairsA : I ⊕ J → G × G := Sum.elim pairs (fun _ => (1, 1))
+  let pairsB : I ⊕ J → G × G := Sum.elim (fun _ => (1, 1)) pairs'
+  let μA : I ⊕ J → ℂ := Sum.elim μ (fun _ => 0)
+  let μB : I ⊕ J → ℂ := Sum.elim (fun _ => 0) μ'
+  have hcommA : ∀ i, Commute (pairsA i).1 (pairsA i).2 := by
+    intro i
+    cases i with
+    | inl i => exact hcomm i
+    | inr j => exact Commute.refl 1
+  have hcommB : ∀ i, Commute (pairsB i).1 (pairsB i).2 := by
+    intro i
+    cases i with
+    | inl i => exact Commute.refl 1
+    | inr j => exact hcomm' j
+  have hcutA : torusClosureSuperpositionCut a pairsA μA R =
+      torusClosureSuperpositionCut a pairs μ R := by
+    ext q
+    simp [torusClosureSuperpositionCut, pairsA, μA, Fintype.sum_sum_type]
+  have hcutB : torusClosureSuperpositionCut a pairsB μB R =
+      torusClosureSuperpositionCut a pairs' μ' R := by
+    ext q
+    simp [torusClosureSuperpositionCut, pairsB, μB, Fintype.sum_sum_type]
+  have hA := hρ pairsA hcommA μA (by simpa only [hcutA] using hne)
+  have hB := hρ pairsB hcommB μB (by simpa only [hcutB] using hne')
+  simp only [hcutA, hcutB] at hA hB
+  have heq := hB.2.1.trans hA.2.1.symm
+  constructor
+  · intro O
+    exact congrArg (fun D => (O * D).trace)
+      ((normalizedPureCutMatrix_mul_conjTranspose _).trans
+        (heq.trans (normalizedPureCutMatrix_mul_conjTranspose _).symm))
+  · exact exists_unitary_normalizedPureCutMatrix_eq_of_reducedMatrix_eq _ _ heq
 
 end TNLean.PEPS

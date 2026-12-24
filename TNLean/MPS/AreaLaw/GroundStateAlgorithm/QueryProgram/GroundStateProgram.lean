@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveConstruction
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The ground-state program

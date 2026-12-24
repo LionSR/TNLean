@@ -5,10 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.Algebra.HasGapAboveKernel
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Uniform gaps of positive parent interactions
@@ -91,12 +102,9 @@ Source: CPGSV21, Section IV.C, lines 2170--2172 and 2183--2187. -/
 theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
     {D R : ℕ} {A : MPTensor α (Fin D)} {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) {γ : ℝ} (hγ : 0 < γ)
-    (hGap : ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
+    (hGap : ∀ (N : ℕ) [NeZero N], HasGapAboveKernel (parentRingInteraction A R N).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (ManyBody.Interaction.translationInvariant N h).hamiltonian δ := by
   obtain ⟨κ, C, hκ, hC, hComp⟩ := hh.exists_pos_periodic_comparison
   exact ⟨κ * γ, mul_pos hκ hγ, fun N _ ↦
     ManyBody.forall_hasEigenvalue_of_smul_le_of_le_smul
@@ -112,9 +120,8 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bo
     {D : ℕ} [Nonempty α] [NeZero D] {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R) {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (ManyBody.Interaction.translationInvariant N h).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ :=
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (ManyBody.Interaction.translationInvariant N h).hamiltonian γ :=
   have ⟨_, hγ, hGap⟩ := hA.exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le hR
   hh.exists_uniform_gap_of_canonical_gap hγ hGap
 
@@ -149,15 +156,12 @@ theorem exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_
       (∀ N, W ≤ N → LinearMap.ker (Matrix.toEuclideanLin
         (parentChainInteraction A W N).hamiltonian) = ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) ∧
-      ∃ δ : ℝ, 0 < δ ∧ ∀ N, W ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ)
+      ∃ δ : ℝ, 0 < δ ∧ ∀ N, W ≤ N → HasGapAboveKernel (parentChainInteraction A W N).hamiltonian δ)
     {R : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hKernel : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ N, ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ → μ = 0 ∨ (γ : ℂ) ≤ μ := by
+    ∃ γ : ℝ, 0 < γ ∧ ∀ N, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ := by
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hKernel
   let W := max R (max N₀ R₀)
   have hBounds : R ≤ W ∧ N₀ ≤ W ∧ R₀ ≤ W := by omega
@@ -168,8 +172,7 @@ theorem exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_
   rw [hN₀ W hBounds.2.1, ← toEuclideanLin_toMatrix'_parentInteraction, ← map_smul,
     Matrix.toEuclideanLin_le_toEuclideanLin_iff] at hLocal
   refine Nat.exists_pos_forall_of_eventually
-    (P := fun N γ => ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ → μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (P := fun N γ => HasGapAboveKernel (chainTranslates R N h).hamiltonian γ)
     (fun N γ η hle hgap => ManyBody.forall_hasEigenvalue_mono hle hgap)
     (fun N => ManyBody.exists_pos_forall_hasEigenvalue
       (posSemidef_hamiltonian_chainTranslates hh N))
@@ -215,8 +218,7 @@ theorem exists_hamiltonian_chainTranslates_gap_of_eventual_kernel
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, ∀ ν : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) ν → ν = 0 ∨ (γ : ℂ) ≤ ν := by
+    ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ := by
   obtain ⟨S, hS, hSpan⟩ :=
     exists_positive_wordTupleSpanTop_of_isNormal hNormal (fun j ↦ NeZero.pos _) hDistinct
   exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel

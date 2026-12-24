@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
-public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
 public import QICLean.Channel.Schmidt.Trimming
-public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
+import QICLean.ManyBody.Sites.SupportedDecomposition
 
 /-!
 # Trimming a chain vector across one cut

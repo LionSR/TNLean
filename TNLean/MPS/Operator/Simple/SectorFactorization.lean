@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Simple.HayashiSectorComparison
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Sector factorization of an injective simple MPDO tensor

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 
 /-!
 # Isometric MPO-intertwining embeddings

@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicGap
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpecies
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesEdgeGapBound
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPeriodicBounds
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Exact Multi-Species Periodic PVBS Thermodynamic Spectral Gap

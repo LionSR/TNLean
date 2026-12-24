@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndWindowCoupling
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
 public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndWindowCoupling
+import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
 
 /-!
 # The Lemma 5 virtual operation on a staircase end pair

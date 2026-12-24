@@ -7,7 +7,6 @@ module
 
 public import Cslib.Algorithms.Lean.Query.Bounds
 public import Cslib.Algorithms.Lean.Query.FreeM
-public import Mathlib.Data.Finset.Union
 
 /-!
 # Properties of the queries issued by a program

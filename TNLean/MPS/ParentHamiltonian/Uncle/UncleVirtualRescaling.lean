@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.Logic.Equiv.Fin.Basic
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Virtual rescaling for two-block uncle Hamiltonians

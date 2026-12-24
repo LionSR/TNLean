@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+public import QICLean.ManyBody.Sites.Config
+public import QICLean.ManyBody.Sites.Lattice.Chain
 
 /-!
 # Physical configurations at operator cuts

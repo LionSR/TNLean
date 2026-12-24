@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The flag of a reduction read in coordinates
@@ -42,7 +44,7 @@ open scoped Matrix
 
 namespace MultiBlockExamples
 
-open MPSTensor
+open MPTensor MPSTensor
 
 section FlagVectors
 
@@ -169,16 +171,20 @@ theorem rightCol_gaugeOfMatrix (P : MultiBlockCompression B S C)
   · intro h
     exact absurd (Finset.mem_univ (⟨b, j⟩ : BlockSpace D S P.z)) h
 
-/-- Membership in the flag of a reduction with an explicit gauge `G`: the coordinates `G v` at
-the slots of positions `≥ k` vanish. -/
+/-- Membership in the flag of a reduction with an explicit gauge `G`: the coordinates `G v`
+that `τ` assigns to the slots of positions `≥ k` vanish. -/
 theorem mem_flagVec_gaugeOfMatrix (P : MultiBlockCompression B S C)
     {τ : BlockSpace D S P.z ≃ Fin DB} {G Ginv : Matrix (Fin DB) (Fin DB) ℂ}
     {hG : G * Ginv = 1} {hG' : Ginv * G = 1}
-    (hgauge : P.gauge = gaugeOfMatrix τ G Ginv hG hG') (k : Fin (S.card + P.z + 1))
+    (hgauge : P.gauge = gaugeOfMatrix τ G Ginv hG hG') (pos : Fin DB → ℕ)
+    (hpos : ∀ n, (P.ord (τ.symm n).1).val = pos n) (k : Fin (S.card + P.z + 1))
     (v : Fin DB → ℂ) :
-    v ∈ flagVec P k ↔ ∀ y : BlockSpace D S P.z, k ≤ (P.ord y.1).castSucc → (G *ᵥ v) (τ y) = 0 := by
-  rw [mem_flagVec_iff, hgauge]
-  rfl
+    v ∈ flagVec P k ↔ ∀ n, k.val ≤ pos n → (G *ᵥ v) n = 0 := by
+  rw [mem_flagVec_iff, hgauge, ← τ.symm.forall_congr_right]
+  refine forall_congr' fun n => ?_
+  rw [Fin.le_def, Fin.val_castSucc, hpos]
+  change _ → (G *ᵥ v) (τ (τ.symm n)) = 0 ↔ _
+  rw [τ.apply_symm_apply]
 
 variable {κ : Type*} [DecidableEq κ] {D' : κ → ℕ} {S' : Finset κ} {C' : ∀ t, MPSTensor d (D' t)}
 
@@ -187,12 +193,11 @@ Section 5): the position `k` of `P` is matched with `j` when `M_k ∩ M'_j ⊄ M
 `M_k ∩ M'_{j'} ⊆ M_{k-1}` for every `j' < j`. -/
 theorem matching_eq_of_flagVec_inf (P : MultiBlockCompression B S C)
     (Q : MultiBlockCompression B S' C')
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ S', Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ S', ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s)) (hadm' : ∀ t ∈ S', IsAdmissible (C' t))
     (k : Fin (S.card + P.z)) (j : Fin (S'.card + Q.z))
     (hj : ∃ v ∈ flagVec P k.succ, v ∈ flagVec Q j.succ ∧ v ∉ flagVec P k.castSucc)
     (hlt : ∀ j' < j, ∀ v ∈ flagVec P k.succ, v ∈ flagVec Q j'.succ → v ∈ flagVec P k.castSucc) :
-    P.matching Q hirr hlet hirr' hlet' k = j := by
+    P.matching Q hadm hadm' k = j := by
   rw [MultiBlockCompression.matching_apply]
   refine le_antisymm (CoveringMatching.CoveringChain.jump_le_of_not_inf_le _ _ k ?_) ?_
   · obtain ⟨v, hv1, hv2, hv3⟩ := hj
@@ -206,8 +211,8 @@ theorem matching_eq_of_flagVec_inf (P : MultiBlockCompression B S C)
     exact hv3 h
   · by_contra hcon
     rw [not_le] at hcon
-    refine CoveringMatching.CoveringChain.not_inf_jump_succ_le (P.coveringChain hirr hlet)
-      (Q.coveringChain hirr' hlet') k ?_
+    refine CoveringMatching.CoveringChain.not_inf_jump_succ_le (P.coveringChain hadm)
+      (Q.coveringChain hadm') k ?_
     intro x hx
     have h := hlt _ hcon (WordModule.toVec B x) ((mem_flag_iff_toVec_mem P _ _).1 hx.1)
       ((mem_flag_iff_toVec_mem Q _ _).1 hx.2)
@@ -221,26 +226,25 @@ the matching read on slots, `L j` a complement of `K_j = M_{j-1} ∩ M'_{π(j)}`
 `g_tilde = 𝔄' P_X Γ`. The examples record their supplied complements and explicit matrix factors;
 the general `unipotentFactor` construction also accepts these complements. -/
 def IsAdaptedFactorization (P : MultiBlockCompression B S C) (Q : MultiBlockCompression B S' C')
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ S', Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ S', ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s)) (hadm' : ∀ t ∈ S', IsAdmissible (C' t))
     (π : BlockIndex S P.z ≃ BlockIndex S' Q.z) (L : Fin (S.card + P.z) → Submodule ℂ B.WordModule)
     (Γ : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D S P.z → ℂ))
     (𝔄 : Matrix (BlockSpace D S P.z) (BlockSpace D S P.z) ℂ)
     (𝔄' : Matrix (BlockSpace D' S' Q.z) (BlockSpace D' S' Q.z) ℂ)
     (X : ∀ b, Matrix (Fin (slotSize D' (π b))) (Fin (slotSize D b)) ℂ) : Prop :=
-  (∀ b, Q.ord (π b) = P.matching Q hirr hlet hirr' hlet' (P.ord b)) ∧
+  (∀ b, Q.ord (π b) = P.matching Q hadm hadm' (P.ord b)) ∧
   (∀ j, Disjoint
-      ((P.flag j.castSucc ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' j).succ).restrictScalars ℂ)
+      ((P.flag j.castSucc ⊓ Q.flag (P.matching Q hadm hadm' j).succ).restrictScalars ℂ)
       (L j) ∧
-    (P.flag j.castSucc ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' j).succ).restrictScalars ℂ ⊔ L
+    (P.flag j.castSucc ⊓ Q.flag (P.matching Q hadm hadm' j).succ).restrictScalars ℂ ⊔ L
       j =
-      (P.flag j.succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' j).succ).restrictScalars ℂ) ∧
+      (P.flag j.succ ⊓ Q.flag (P.matching Q hadm hadm' j).succ).restrictScalars ℂ) ∧
   (∀ b, ∀ x ∈ L (P.ord b), Γ (WordModule.toVec B x) =
       Matrix.blockEmbed (slotSize D) b *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x)) ∧
   (∀ b, (∃ Y : Matrix (Fin (slotSize D b)) (Fin (slotSize D' (π b))) ℂ,
       X b * Y = 1 ∧ Y * X b = 1) ∧
     (∀ i, X b * slotTensor C b i = slotTensor C' (π b) i * X b) ∧
-    ∀ x ∈ P.flag (P.ord b).succ ⊓ Q.flag (P.matching Q hirr hlet hirr' hlet' (P.ord b)).succ,
+    ∀ x ∈ P.flag (P.ord b).succ ⊓ Q.flag (P.matching Q hadm hadm' (P.ord b)).succ,
       Q.leftRow (π b) *ᵥ WordModule.toVec B x = X b *ᵥ (P.leftRow b *ᵥ WordModule.toVec B x)) ∧
   (𝔄.BlockTriangular fun x => P.ord x.1) ∧ (∀ b, 𝔄.blockDiag' b = 1) ∧
   (𝔄'.BlockTriangular fun x => Q.ord x.1) ∧ (∀ b', 𝔄'.blockDiag' b' = 1) ∧

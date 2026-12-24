@@ -6,15 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-public import TNLean.MPS.Preparation.Polar.SequentialFactorization
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Preparation.Polar.SequentialFactorization
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # One block unitary for several blocks with orthogonal states

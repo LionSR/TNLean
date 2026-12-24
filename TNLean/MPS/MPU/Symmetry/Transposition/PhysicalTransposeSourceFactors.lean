@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
 public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+import TNLean.MPS.MPU.Simple.SourceFactorContraction
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Physical transposition of actual normalized source factors

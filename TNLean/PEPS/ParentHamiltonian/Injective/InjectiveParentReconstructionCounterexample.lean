@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Injective.VirtualBondGroundSpace
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.ToLin
-public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # A nondegenerate counterexample to bare injective parent transport

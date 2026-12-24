@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
-public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 
 /-!
 # Group gauge changes in the labelled torus contraction

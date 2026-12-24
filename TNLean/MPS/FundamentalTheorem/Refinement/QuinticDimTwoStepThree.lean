@@ -5,7 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDimOneStepThree
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedStepTwo
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.RingTheory.Finiteness.Prod
 
 /-!
 # Quintic dimension-2 `â` normal form, step-3 expansion, and `(2 + 3)` row gauge
@@ -163,8 +174,7 @@ private lemma exists_b12_of_codimTwoStd_a12_zero {S₂ : Submodule ℂ (Matrix (
 
 /-- Normalization for quintic `dim â(S) = 2`: a composition of shear and `GL_3(ℂ) ⊕ I_2`
 conjugations sends any `CodimTwoStd` subspace `S ≤ M_5(ℂ)` with `dim â(S) = 2` into
-`QuinticDimTwoStd`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`QuinticDimTwoStd`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_conj_quintic_dim_ahat_two_std
     {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hStd : CodimTwoStd (m := 3) S) (hDim2 : finrank ℂ (S.map (c2ahatLM 3)) = 2) :
@@ -256,7 +266,8 @@ theorem exists_conj_quintic_dim_ahat_two_std
     rw [Fintype.linearIndependent_iff]
     intro c hc
     have hSum : c 0 • v₀ + (c 1 • (bC 0 : Fin 3 → ℂ) + c 2 • (bC 1 : Fin 3 → ℂ)) = 0 := by
-      simpa [Fin.sum_univ_three, cols, add_assoc] using hc
+      rw [Fin.sum_univ_three] at hc
+      exact (add_assoc _ _ _).symm.trans hc
     have hInC : c 1 • (bC 0 : Fin 3 → ℂ) + c 2 • (bC 1 : Fin 3 → ℂ) ∈ C :=
       C.add_mem (C.smul_mem _ (bC 0).property) (C.smul_mem _ (bC 1).property)
     have hInV : c 0 • v₀ ∈ Submodule.span ℂ {v₀} :=
@@ -524,8 +535,8 @@ private lemma quintic_dim_arith {b wK wS k : ℕ} (hWSge3 : 3 ≤ wS)
         omega
 
 /-- Step-3 expansion for quintic dimension-2 `â` subspaces (`S ≤ M_5(ℂ)` in `QuinticDimTwoStd`):
-`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`dim K ≤ dim (wordExpand S K 3)` for every `K ≤ S`.
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem finrank_le_wordExpand_three_of_quinticDimTwoStd
     {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),
@@ -582,15 +593,16 @@ theorem finrank_le_wordExpand_three_of_quinticDimTwoStd
     refine finrank_outer_add_compl_le (p := 5) (q := 3) hWKleWS Uv (U := T) (fun u hu v => ?_)
       (fun u hu v hv => ?_)
     · refine Submodule.span_induction ?_ (by
-        have h0 : Matrix.of (fun r c => (0 : Fin 5 → ℂ) r * v c) = 0 := by ext r c; simp
+        have h0 : Matrix.of (fun r c => (0 : Fin 5 → ℂ) r * v c) = 0 :=
+          Matrix.ext fun _ _ => zero_mul _
         rw [h0]; exact T.zero_mem) (fun x y _ _ hx hy => by
         have hEq : Matrix.of (fun r c => (x + y) r * v c) =
-            Matrix.of (fun r c => x r * v c) + Matrix.of (fun r c => y r * v c) := by
-          ext r c; simp [add_mul]
+            Matrix.of (fun r c => x r * v c) + Matrix.of (fun r c => y r * v c) :=
+          Matrix.ext fun _ _ => add_mul _ _ _
         rw [hEq]; exact T.add_mem hx hy) (fun a x _ hx => by
         have hEq : Matrix.of (fun r c => (a • x) r * v c) =
-            a • Matrix.of (fun r c => x r * v c) := by
-          ext r c; simp [mul_assoc]
+            a • Matrix.of (fun r c => x r * v c) :=
+          Matrix.ext fun _ _ => mul_assoc _ _ _
         rw [hEq]; exact T.smul_mem a hx) hu
       rintro w (⟨M₁, h1, M₂, h2, rfl⟩ | ⟨M₁, h1, M₂, h2, rfl⟩)
       · obtain ⟨M₃, h3, h3v⟩ := hQ.std.v_surj v
@@ -603,16 +615,17 @@ theorem finrank_le_wordExpand_three_of_quinticDimTwoStd
         ext r c; rw [Matrix.of_apply, Matrix.of_apply, Matrix.mulVec_mulVec]
     · obtain ⟨M₃, h3K, rfl⟩ := mem_map.mp hv
       refine Submodule.span_induction ?_ (by
-        have h0 : Matrix.of (fun r c => (0 : Fin 5 → ℂ) r * c2vLM 3 M₃ c) = 0 := by ext r c; simp
+        have h0 : Matrix.of (fun r c => (0 : Fin 5 → ℂ) r * c2vLM 3 M₃ c) = 0 :=
+          Matrix.ext fun _ _ => zero_mul _
         rw [h0]; exact T.zero_mem) (fun x y _ _ hx hy => by
         have hEq : Matrix.of (fun r c => (x + y) r * c2vLM 3 M₃ c) =
             Matrix.of (fun r c => x r * c2vLM 3 M₃ c) +
-            Matrix.of (fun r c => y r * c2vLM 3 M₃ c) := by
-          ext r c; simp [add_mul]
+            Matrix.of (fun r c => y r * c2vLM 3 M₃ c) :=
+          Matrix.ext fun _ _ => add_mul _ _ _
         rw [hEq]; exact T.add_mem hx hy) (fun a x _ hx => by
         have hEq : Matrix.of (fun r c => (a • x) r * c2vLM 3 M₃ c) =
-            a • Matrix.of (fun r c => x r * c2vLM 3 M₃ c) := by
-          ext r c; simp [mul_assoc]
+            a • Matrix.of (fun r c => x r * c2vLM 3 M₃ c) :=
+          Matrix.ext fun _ _ => mul_assoc _ _ _
         rw [hEq]; exact T.smul_mem a hx) hu
       rintro w ⟨M₁, h1, M₂, h2, rfl⟩
       refine ⟨M₁ * M₂ * M₃, hSSK (mul_mem_mul (mul_mem_mul h1 h2) h3K), ?_⟩

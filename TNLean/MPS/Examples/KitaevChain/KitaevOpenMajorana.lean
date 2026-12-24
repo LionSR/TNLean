@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Analysis.Real.ComplexSqrt
+import Mathlib.Algebra.Order.Star.Real
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap
@@ -882,42 +886,48 @@ theorem openState_kitaevTensor_groundSpace_bridge {N : ℕ} (hN : 2 ≤ N) :
 
 /-! ### Exact uniform spectral gap \(\Delta = 2\) -/
 
+/-- The configuration with a single flipped spin at the left end has one domain wall. -/
+private lemma card_domainWalls_firstExcited {N : ℕ} (hN : 2 ≤ N) :
+    (kitaevOpenDomainWalls fun j : Fin N => if j.val = 0 then (1 : Fin 2) else 0).card = 1 := by
+  rw [show kitaevOpenDomainWalls (fun j : Fin N => if j.val = 0 then (1 : Fin 2) else 0) =
+      {⟨0, by omega⟩} by
+    ext j; simp only [kitaevOpenDomainWalls, mem_filter, mem_univ, true_and, mem_singleton,
+      Fin.ext_iff]; by_cases hj : j.val = 0 <;> simp [hj], card_singleton]
+
+/-- Exact uniform spectral gap \(\Delta = 2\) for every \(N \ge 2\). -/
+theorem kitaevOpenHamiltonian_isGapped_iff {N : ℕ} (hN : 2 ≤ N) {Δ : ℝ} :
+    ManyBody.IsGapped (kitaevOpenHamiltonian N) (-((N - 1 : ℕ) : ℝ)) Δ ↔ Δ ≤ 2 := by
+  rw [show kitaevOpenHamiltonian N = kitaevHadamard N * (diagonal fun s =>
+      ((-((N - 1 : ℕ) : ℝ) + 2 * ((kitaevOpenDomainWalls s).card : ℝ) : ℝ) : ℂ)) *
+      (kitaevHadamard N)ᴴ by
+      have hsq := (kitaevHadamard_diag N).2.1
+      push_cast
+      rw [(kitaevHadamard_diag N).1.eq, ← (kitaevHadamard_diag N).2.2.2.2.2, ← mul_assoc,
+        ← mul_assoc, hsq, one_mul, mul_assoc, hsq, mul_one],
+    ManyBody.isGapped_unitary_conj_iff (kitaevHadamard_diag N).2.2.1,
+    ManyBody.isGapped_diagonal_iff]
+  constructor
+  · rintro ⟨-, h⟩
+    have h1 := h fun j => if j.val = 0 then 1 else 0
+    rw [card_domainWalls_firstExcited hN] at h1
+    rcases h1 with h1 | h1 <;> push_cast at h1 <;> linarith
+  · refine fun hΔ => ⟨⟨fun _ => 0, by simp [kitaevOpenDomainWalls]⟩, fun s => ?_⟩
+    rcases (kitaevOpenDomainWalls s).card.eq_zero_or_pos with h0 | hpos
+    · exact .inl (by simp [h0])
+    · have : (1 : ℝ) ≤ (kitaevOpenDomainWalls s).card := by exact_mod_cast hpos
+      exact .inr (by linarith)
+
 /-- Spectral gap lower bound on \((\ker H_{\mathrm{open}, N}^{\mathrm{FF}})^\perp\)
 for \(N \ge 2\). -/
 theorem kitaevOpenFFHamiltonian_gap_lower_bound {N : ℕ} (hN : 2 ≤ N)
     {φ : EuclideanSpace ℂ (Fin N → Fin 2)}
     (hφ : φ ∈ (LinearMap.ker (Matrix.toEuclideanLin (kitaevOpenFFHamiltonian N)))ᗮ) :
     2 * ‖φ‖ ^ 2 ≤ (⟪φ, Matrix.toEuclideanLin (kitaevOpenFFHamiltonian N) φ⟫_ℂ).re := by
-  set ψ : ChainVec N := toEuclideanLin (kitaevHadamard N) φ
-  have hnorm : ‖ψ‖ ^ 2 = ‖φ‖ ^ 2 := by
-    simpa [ψ, inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow] using
-      congrArg Complex.re (hadamard_inner φ φ)
-  have hquad : ⟪φ, toEuclideanLin (kitaevOpenFFHamiltonian N) φ⟫_ℂ =
-      ∑ s, (((2 * ((kitaevOpenDomainWalls s).card : ℝ) * ‖ψ s‖ ^ 2 : ℝ) : ℂ)) := by
-    rw [← hadamard_inner, show toEuclideanLin (kitaevHadamard N)
-        (toEuclideanLin (kitaevOpenFFHamiltonian N) φ) = toEuclideanLin (dwDiag N) ψ by
-      simp only [ψ, toEucl_mul, dwDiag, ← (kitaevHadamard_diag N).2.2.2.2.1, mul_assoc,
-        (kitaevHadamard_diag N).2.1, mul_one]]
-    change ⟪ψ, toEuclideanLin (dwDiag N) ψ⟫_ℂ = _
-    simp only [PiLp.inner_apply, RCLike.inner_apply, toLpLin_apply, mulVec_diagonal]
-    refine sum_congr rfl fun s _ => ?_
-    rw [mul_assoc, Complex.mul_conj', ← Complex.ofReal_pow]; push_cast; ring
-  have hψ_const : ∀ a : Fin 2, ψ (fun _ => a) = 0 := fun a => by
-    rw [show ψ (fun _ => a) = ⟪kitaevXBasisKet (fun _ : Fin N => a), φ⟫_ℂ by
-        rw [xBasisKet_eq_hadamard_single,
-          isSymmetric_toEuclideanLin_iff.mpr (kitaevHadamard_diag N).1]
-        simpa [ψ] using (EuclideanSpace.inner_single_left (fun _ : Fin N => a) (1 : ℂ) ψ).symm]
-    exact (Submodule.mem_orthogonal _ _).mp hφ _ <| by
-      rw [LinearMap.mem_ker, kitaevOpenFFHamiltonian_xBasisKet]; simp [kitaevOpenDomainWalls]
-  rw [← hnorm, EuclideanSpace.norm_sq_eq, hquad, Complex.re_sum, mul_sum]
-  refine sum_le_sum fun s _ => ?_; rw [Complex.ofReal_re]
-  by_cases hs : s = (fun _ => 0) ∨ s = (fun _ => 1)
-  · rcases hs with rfl | rfl <;> simp [hψ_const]
-  · have hpos : (1 : ℝ) ≤ ((kitaevOpenDomainWalls s).card : ℝ) := by
-      exact_mod_cast one_le_card.mpr (ne_empty_iff_nonempty.mp fun he =>
-        hs ((domainWalls_eq_empty_iff hN s).mp he))
-    nlinarith only [sq_nonneg ‖ψ s‖, hpos]
-
+  have h := ((kitaevOpenHamiltonian_isGapped_iff hN).mpr le_rfl).sub_smul_one_self
+  rw [show kitaevOpenHamiltonian N - ((-((N - 1 : ℕ) : ℝ) : ℝ) : ℂ) • 1 =
+    kitaevOpenFFHamiltonian N by simp [kitaevOpenFFHamiltonian]] at h
+  exact h.mul_norm_sq_le_re_inner
+    (kitaevOpenHamiltonian_forms_and_posSemidef N).2.2.2.2.2.isHermitian hφ
 /-- First excited state \(\ket{\phi_{\mathrm{exc}}} = \ket{-} \otimes \ket{+}^{\otimes (N-1)}\). -/
 def kitaevFirstExcitedKet (N : ℕ) : EuclideanSpace ℂ (Fin N → Fin 2) :=
   kitaevXBasisKet fun j : Fin N => if j.val = 0 then 1 else 0
@@ -930,13 +940,10 @@ theorem kitaevFirstExcitedKet_props {N : ℕ} (hN : 2 ≤ N) :
       Matrix.toEuclideanLin (kitaevOpenFFHamiltonian N) (kitaevFirstExcitedKet N) =
         (2 : ℂ) • kitaevFirstExcitedKet N := by
   let s₁ : Fin N → Fin 2 := fun j => if j.val = 0 then 1 else 0
-  have hcard : (kitaevOpenDomainWalls s₁).card = 1 := by
-    rw [show kitaevOpenDomainWalls s₁ = {⟨0, by omega⟩} by
-      ext j; simp only [kitaevOpenDomainWalls, s₁, mem_filter, mem_univ, true_and, mem_singleton,
-        Fin.ext_iff]; by_cases hj : j.val = 0 <;> simp [hj], card_singleton]
   have hFF : toEuclideanLin (kitaevOpenFFHamiltonian N) (kitaevFirstExcitedKet N) =
       (2 : ℂ) • kitaevFirstExcitedKet N := by
-    rw [kitaevFirstExcitedKet, kitaevOpenFFHamiltonian_xBasisKet, hcard]; simp
+    rw [kitaevFirstExcitedKet, kitaevOpenFFHamiltonian_xBasisKet,
+      card_domainWalls_firstExcited hN]; simp
   refine ⟨?_, fun u hu => ?_, hFF⟩
   · have hsq : ‖kitaevFirstExcitedKet N‖ ^ 2 = 1 := by
       simpa [kitaevFirstExcitedKet, s₁, inner_self_eq_norm_sq_to_K, ← Complex.ofReal_pow] using
@@ -946,49 +953,6 @@ theorem kitaevFirstExcitedKet_props {N : ℕ} (hN : 2 ≤ N) :
       rw [← inner_smul_right, ← hFF, ← isSymmetric_toEuclideanLin_iff.mpr
         (kitaevOpenHamiltonian_forms_and_posSemidef N).2.2.2.2.2.isHermitian,
         LinearMap.mem_ker.mp hu, inner_zero_left]).resolve_left two_ne_zero
-
-/-- Exact uniform spectral gap \(\Delta = 2\) for every \(N \ge 2\). -/
-theorem kitaevOpenHamiltonian_isGapped_iff {N : ℕ} (hN : 2 ≤ N) {Δ : ℝ} :
-    ManyBody.IsGapped (kitaevOpenHamiltonian N) (-((N - 1 : ℕ) : ℝ)) Δ ↔ Δ ≤ 2 := by
-  have hgap2 : ManyBody.IsGapped (kitaevOpenHamiltonian N) (-((N - 1 : ℕ) : ℝ)) 2 := by
-    rw [show kitaevOpenHamiltonian N = kitaevHadamard N *
-        (diagonal fun s => -((N - 1 : ℕ) : ℂ) + (2 : ℂ) * ((kitaevOpenDomainWalls s).card : ℂ)) *
-        (kitaevHadamard N)ᴴ by
-        have hsq := (kitaevHadamard_diag N).2.1
-        rw [(kitaevHadamard_diag N).1.eq, ← (kitaevHadamard_diag N).2.2.2.2.2, ← mul_assoc,
-          ← mul_assoc, hsq, one_mul, mul_assoc, hsq, mul_one],
-      ManyBody.isGapped_unitary_conj_iff (kitaevHadamard_diag N).2.2.1]
-    refine ⟨fun hbot => ?_, fun μ hμ => ?_⟩
-    · have hmem : EuclideanSpace.single (fun _ : Fin N => (0 : Fin 2)) (1 : ℂ) ∈
-          (⊥ : Submodule ℂ (ChainVec N)) := hbot ▸ by
-        rw [ManyBody.mem_groundSpace_iff, toEuclideanLin_diag_single]; simp [kitaevOpenDomainWalls]
-      rw [Submodule.mem_bot] at hmem
-      simpa using congrArg (fun w : ChainVec N => w (fun _ => 0)) hmem
-    · obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-      obtain ⟨s, hs⟩ : ∃ s, v s ≠ 0 := by
-        by_contra hall; push Not at hall; exact hv.2 (by ext s; exact hall s)
-      have heq := congrArg (fun w : ChainVec N => w s) (Module.End.mem_eigenspace_iff.mp hv.1)
-      simp only [toLpLin_apply, mulVec_diagonal, PiLp.smul_apply, smul_eq_mul] at heq
-      have hμeq := (mul_right_cancel₀ hs heq).symm
-      rcases (kitaevOpenDomainWalls s).card.eq_zero_or_pos with h0 | hpos
-      · left; rw [hμeq, h0]; simp
-      · right; rw [hμeq, show (-((N - 1 : ℕ) : ℂ) + (2 : ℂ) * ((kitaevOpenDomainWalls s).card : ℂ))
-          = ((-((N - 1 : ℕ) : ℝ) + 2 * ((kitaevOpenDomainWalls s).card : ℝ) : ℝ) : ℂ) by
-            push_cast; rfl]
-        have : (1 : ℝ) ≤ (kitaevOpenDomainWalls s).card := by exact_mod_cast hpos
-        exact Complex.real_le_real.mpr (by linarith only [this])
-  refine ⟨fun hgap => ?_, hgap2.mono⟩
-  obtain ⟨hnorm, -, hFF⟩ := kitaevFirstExcitedKet_props hN
-  have heig : toEuclideanLin (kitaevOpenHamiltonian N) (kitaevFirstExcitedKet N) =
-      (-((N - 1 : ℕ) : ℂ) + 2) • kitaevFirstExcitedKet N := by
-    rw [kitaevOpenFFHamiltonian, map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply,
-      toLpLin_one, LinearMap.id_apply] at hFF
-    ext σ; have h := congrArg (fun w : ChainVec N => w σ) hFF
-    simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] at h ⊢; linear_combination h
-  rcases hgap.2 _ (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.mpr
-      heig, fun h0 => by rw [h0, norm_zero] at hnorm; norm_num at hnorm⟩) with heq | hle
-  · norm_num at heq
-  · have hre := (Complex.le_def.mp hle).1; simp at hre; linarith only [hre]
 
 end MPSTensor
 

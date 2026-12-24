@@ -5,12 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-public import QICLean.Channel.Irreducible.Ergodicity
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.MixedMap.Basic
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import QICLean.Channel.Irreducible.Ergodicity
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # CPSV canonical-form representative after blocking

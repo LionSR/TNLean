@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-public import Mathlib.Analysis.Matrix.Order
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Combinatorics.IndexInduction
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Positivity of the $\mathbb Z_2$-twisted quantum dimer
@@ -263,6 +263,18 @@ Project example; not from CPSV16. -/
 def gLoc (k : Fin 2) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   Matrix.of fun a b => if a.1 = b.1 then ((Cmat k a.2 b.2 * tau k a.1 : ℝ) : ℂ) else 0
 
+private lemma gLoc_zero_apply (a b : Fin 2 × Fin 2) :
+    gLoc 0 a b = if a.1 = b.1 then (if a.2 = b.2 then 1 / 2 else 3 / 8) else 0 := by
+  simp only [gLoc, Matrix.of_apply, Cmat, tau_zero, cDiag_eq, cOff_eq, iff_true, mul_one]
+  split_ifs <;> push_cast <;> rfl
+
+private lemma gLoc_one_apply (a b : Fin 2 × Fin 2) :
+    gLoc 1 a b = if a.1 = b.1 then
+      (if a.2 = b.2 then 3 / 8 else 1 / 2) * (if a.1 = 1 then -1 else 1) else 0 := by
+  simp only [gLoc, Matrix.of_apply, Cmat, tau, cDiag_eq, cOff_eq, one_ne_zero, iff_false,
+    ite_not, true_and]
+  split_ifs <;> push_cast <;> rfl
+
 /-- The constant-family finite Kronecker product, indexed by configurations. -/
 def powN {α : Type*} [Fintype α] (A : Matrix α α ℂ) (N : ℕ) :
     Matrix (Fin N → α) (Fin N → α) ℂ :=
@@ -304,11 +316,10 @@ lemma gLoc_add_posSemidef : (gLoc 0 + gLoc 1).PosSemidef := by
   set w : Fin 2 × Fin 2 → ℂ := fun a => if a.1 = 1 then (if a.2 = 0 then 1 else -1) else 0 with hw
   have h_eq : gLoc 0 + gLoc 1 =
       (7 / 8 : ℂ) • Matrix.vecMulVec u (star u) + (1 / 8 : ℂ) • Matrix.vecMulVec w (star w) := by
-    ext a b
-    obtain ⟨f, l⟩ := a
-    obtain ⟨f', l'⟩ := b
-    fin_cases f <;> fin_cases l <;> fin_cases f' <;> fin_cases l' <;>
-      norm_num [gLoc, hu, hw, Cmat, cDiag_eq, cOff_eq, tau, Matrix.vecMulVec]
+    ext ⟨f, l⟩ ⟨f', l'⟩
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.vecMulVec_apply, gLoc_zero_apply,
+      gLoc_one_apply, hu, hw, Pi.star_apply, smul_eq_mul]
+    fin_cases f <;> fin_cases l <;> fin_cases f' <;> fin_cases l' <;> norm_num
   rw [h_eq]
   exact ((Matrix.posSemidef_vecMulVec_self_star u).smul (by positivity)).add
     ((Matrix.posSemidef_vecMulVec_self_star w).smul (by positivity))
@@ -321,11 +332,10 @@ lemma gLoc_sub_posSemidef : (gLoc 0 - gLoc 1).PosSemidef := by
   set w : Fin 2 × Fin 2 → ℂ := fun a => if a.1 = 1 then 1 else 0 with hw
   have h_eq : gLoc 0 - gLoc 1 =
       (1 / 8 : ℂ) • Matrix.vecMulVec u (star u) + (7 / 8 : ℂ) • Matrix.vecMulVec w (star w) := by
-    ext a b
-    obtain ⟨f, l⟩ := a
-    obtain ⟨f', l'⟩ := b
-    fin_cases f <;> fin_cases l <;> fin_cases f' <;> fin_cases l' <;>
-      norm_num [gLoc, hu, hw, Cmat, cDiag_eq, cOff_eq, tau, Matrix.vecMulVec]
+    ext ⟨f, l⟩ ⟨f', l'⟩
+    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, Matrix.vecMulVec_apply,
+      gLoc_zero_apply, gLoc_one_apply, hu, hw, Pi.star_apply, smul_eq_mul]
+    fin_cases f <;> fin_cases l <;> fin_cases f' <;> fin_cases l' <;> norm_num
   rw [h_eq]
   exact ((Matrix.posSemidef_vecMulVec_self_star u).smul (by positivity)).add
     ((Matrix.posSemidef_vecMulVec_self_star w).smul (by positivity))

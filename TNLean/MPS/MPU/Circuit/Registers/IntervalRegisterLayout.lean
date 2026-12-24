@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
-public import Mathlib.Tactic.FinCases
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!

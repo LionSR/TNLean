@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
-public import QICLean.Channel.Dilation.Stinespring
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # One-site insertion coordinates for a supplied physical isometry

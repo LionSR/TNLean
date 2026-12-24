@@ -5,12 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.SourceFactors
 public import TNLean.MPS.MPU.Simple.SourceFactorContraction
-public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The adjoint-simple six-tensor contraction

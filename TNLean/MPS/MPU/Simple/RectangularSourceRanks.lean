@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.Operator.Unitary.SourceCuts
+public import TNLean.MPS.Tensor.Reduction.Reduction
 
 /-!
 # Source ranks under rectangular reduction

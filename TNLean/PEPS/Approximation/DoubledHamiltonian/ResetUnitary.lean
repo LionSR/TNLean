@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Sites.SupportedUnitary
+import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
 # The supported unitary of the information reset
@@ -40,10 +39,6 @@ regional sheet swap with the partial swap of the retained regional registers.
 * `ManyBody.SquareInteraction.reset_localized_filter`,
   `ManyBody.SquareInteraction.reset_unitary`: the statements below with
   these constants.
-* `ManyBody.SquareInteraction.exists_reset_localized_filter`: the localized
-  two-sided filter of `eq:info-local-two-sided`.
-* `ManyBody.SquareInteraction.exists_reset_unitary`: the unitary of
-  `eq:info-reset-unitary`.
 
 The steps that do not depend on the geometry of the sites are QICLean's: the Gaussian
 coefficients `GaussianFilter.resetVariance` and `GaussianFilter.resetCutoff`, the two-sided
@@ -132,8 +127,8 @@ theorem resetUnitaryPrefactor_eq (J Δ r : ℝ) :
   rw [resetUnitaryPrefactor, resetFilterPrefactor, squareLocalizationPrefactor_eq, resetCutoff]
 
 /-- **The localized two-sided filter of the information reset, with explicit constants.**
-The statement of `ManyBody.SquareInteraction.exists_reset_localized_filter` holds with the radius
-coefficient `K = resetRadius J Δ r` and the residual prefactor
+The radius
+coefficient is `K = resetRadius J Δ r` and the residual prefactor is
 `C = resetFilterPrefactor J Δ r`. They are built from the localization prefactor and
 velocity of the doubled square Hamiltonian, the decay rate `1/2`, and the Gaussian cutoff
 `T₀ = resetCutoff Δ r`.
@@ -184,58 +179,15 @@ theorem _root_.ManyBody.SquareInteraction.reset_localized_filter (q : ℕ) (hq :
     q hq J hJ L h hh hhJ R C₀ hRC W ⌈resetRadius J Δ r * (1 + b + Real.log L)⌉₊
   exact ⟨_, hM _ _ hT⟩
 
-/-- **The localized two-sided filter of the information reset.** For a gap `Δ > 0` and an
-exponent `r ≥ 0` there are constants `C, K` with the following property. Let `Ω` be a gapped
-ground state of an open square Hamiltonian, `R, C₀` disjoint regions with
-`I_Ω(R : C₀) ≤ b`, and `B = 1 + b + log L`. On the paired sites put `Ψ = Ω ⊗ Ω` and
-`Φ = F_R Ψ`. Then there are a real `z ≥ exp (-2 b)` and a contraction `M` acting on the
-graph neighborhood of radius `⌈K B⌉` of the buffer and of the endpoints of the edges crossing
-`R`, with `‖M Ψ - z Φ‖` and `‖Mᴴ Φ - z Ψ‖` at most `C exp (-10 b) L^(-r)`.
-Source: `02-information.tex`, lines 355–562, equations `eq:info-reset-overlap` and
-`eq:info-local-two-sided`. -/
-theorem _root_.ManyBody.SquareInteraction.exists_reset_localized_filter (q : ℕ) (hq : 1 ≤ q) (J : ℝ)
-    (hJ : 0 ≤ J) {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r) :
-    ∃ C K : ℝ, 0 < C ∧ 0 < K ∧
-      ∀ (L : ℕ), 1 ≤ L → ∀ (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (R C₀ : Finset (SquareLatticeVertex L L)), Disjoint R C₀ → ∀ b : ℝ, 0 ≤ b →
-        ManyBody.regionMutualInformation Ω R C₀ ≤ b →
-        let Q := (R ∪ C₀)ᶜ
-        let pr := Equiv.arrowProdEquivProdArrow (SquareLatticeVertex L L) (fun _ ↦ Fin q)
-          fun _ ↦ Fin q
-        let p := pr.symm.trans
-          (Equiv.arrowCongr (Equiv.refl (SquareLatticeVertex L L)) finProdFinEquiv)
-        let Λ := ManyBody.rectangularDomain L L
-        let a := ManyBody.rectangleSiteEquiv L L
-        let e := ManyBody.rectangleConfigurationEquiv L L (q * q)
-        let F := reindex (p.trans e) (p.trans e) (reindex pr pr (ManyBody.pairSwapOp R))
-        let ψ : (↥Λ → Fin (q * q)) → ℂ := fun c ↦
-          Ω ((p.trans e).symm c).1 * Ω ((p.trans e).symm c).2
-        let boundary : Finset (Edge (squareLatticeGraph L L)) :=
-          Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
-        let Z := boundary.biUnion fun x ↦
-          ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
-        let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ)
-          (Q.image a ∪ Z.image a) ⌈K * (1 + b + Real.log L)⌉₊
-        ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧
-        ∃ (z : ℝ) (M : Matrix (↥Λ → Fin (q * q))
-            (↥Λ → Fin (q * q)) ℂ),
-          Real.exp (-2 * b) ≤ z ∧
-          M ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) B ∧ ‖M‖ ≤ 1 ∧
-          ‖WithLp.toLp 2 (M *ᵥ ψ) - (z : ℂ) • WithLp.toLp 2 (F *ᵥ ψ)‖ ≤
-            C * Real.exp (-10 * b) * (L : ℝ) ^ (-r) ∧
-          ‖WithLp.toLp 2 (Mᴴ *ᵥ (F *ᵥ ψ)) - (z : ℂ) • WithLp.toLp 2 ψ‖ ≤
-            C * Real.exp (-10 * b) * (L : ℝ) ^ (-r) :=
-  ⟨resetFilterPrefactor J Δ r, resetRadius J Δ r, resetFilterPrefactor_pos hJ hΔ hr,
-    resetRadius_pos hJ hΔ hr, ManyBody.SquareInteraction.reset_localized_filter q hq J hJ hΔ hr⟩
-
-/-- **The unitary of the information reset, with explicit constants.** The statement of
-`ManyBody.SquareInteraction.exists_reset_unitary` holds with the radius coefficient
-`K = resetRadius J Δ r` and the error prefactor `C = resetUnitaryPrefactor J Δ r`, twice the
-residual prefactor of the localized filter.
+/-- **The unitary of the information reset, with explicit constants.** Fix a gap `Δ > 0`
+and an exponent `r ≥ 0`. Let `Ω` be a gapped ground state of an open square Hamiltonian,
+`R, C₀` disjoint regions with `I_Ω(R : C₀) ≤ b`, and `B = 1 + b + log L`. On the paired sites put
+`Ψ = Ω ⊗ Ω` and `Φ = F_R Ψ`. Then a unitary acting on the graph neighborhood of radius `⌈K B⌉` of
+the buffer and of the endpoints of the edges crossing `R` satisfies `‖U Ψ - Φ‖ ≤ C L^(-r)`, with
+the radius coefficient `K = resetRadius J Δ r` and the error prefactor
+`C = resetUnitaryPrefactor J Δ r`, twice the residual prefactor of the localized filter. It is the
+polar factor of `M / z` on the same support; the norm `‖M / z‖ ≤ exp (2 b)` is paid by the factor
+`exp (-10 b)` of the two-sided errors, and no unitary dilation is used.
 Source: `02-information.tex`, lines 563–599, equations `eq:info-reset-polar-errors` and
 `eq:info-reset-unitary`. -/
 theorem _root_.ManyBody.SquareInteraction.reset_unitary (q : ℕ) (hq : 1 ≤ q) (J : ℝ)
@@ -279,50 +231,5 @@ theorem _root_.ManyBody.SquareInteraction.reset_unitary (q : ℕ) (hq : 1 ≤ q)
   obtain ⟨U, hU, hUsupp, hUerr⟩ := ManyBody.exists_supported_unitary_of_two_sided
     (ψ := WithLp.toLp 2 ψ) (φ := WithLp.toLp 2 (F *ᵥ ψ)) hMsupp hb hz hfwd hrev
   exact ⟨hψn, hφn, U, hU, hUsupp, hUerr⟩
-
-/-- **The unitary of the information reset.** For a gap `Δ > 0` and an exponent `r ≥ 0` there
-are constants `C, K` with the following property. Let `Ω` be a gapped ground state of an open
-square Hamiltonian, `R, C₀` disjoint regions with `I_Ω(R : C₀) ≤ b`, and
-`B = 1 + b + log L`. On the paired sites put `Ψ = Ω ⊗ Ω` and `Φ = F_R Ψ`. Then a unitary
-acting on the graph neighborhood of radius `⌈K B⌉` of the buffer and of the endpoints of the
-edges crossing `R` satisfies `‖U Ψ - Φ‖ ≤ C L^(-r)`. It is the polar factor of
-`M / z` on the same support; the norm `‖M / z‖ ≤ exp (2 b)` is paid by the factor
-`exp (-10 b)` of the two-sided errors, and no unitary dilation is used.
-Source: `02-information.tex`, lines 563–599, equations `eq:info-reset-polar-errors` and
-`eq:info-reset-unitary`. -/
-theorem _root_.ManyBody.SquareInteraction.exists_reset_unitary (q : ℕ) (hq : 1 ≤ q) (J : ℝ)
-    (hJ : 0 ≤ J) {Δ r : ℝ} (hΔ : 0 < Δ) (hr : 0 ≤ r) :
-    ∃ C K : ℝ, 0 < C ∧ 0 < K ∧
-      ∀ (L : ℕ), 1 ≤ L → ∀ (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (R C₀ : Finset (SquareLatticeVertex L L)), Disjoint R C₀ → ∀ b : ℝ, 0 ≤ b →
-        ManyBody.regionMutualInformation Ω R C₀ ≤ b →
-        let Q := (R ∪ C₀)ᶜ
-        let pr := Equiv.arrowProdEquivProdArrow (SquareLatticeVertex L L) (fun _ ↦ Fin q)
-          fun _ ↦ Fin q
-        let p := pr.symm.trans
-          (Equiv.arrowCongr (Equiv.refl (SquareLatticeVertex L L)) finProdFinEquiv)
-        let Λ := ManyBody.rectangularDomain L L
-        let a := ManyBody.rectangleSiteEquiv L L
-        let e := ManyBody.rectangleConfigurationEquiv L L (q * q)
-        let F := reindex (p.trans e) (p.trans e) (reindex pr pr (ManyBody.pairSwapOp R))
-        let ψ : (↥Λ → Fin (q * q)) → ℂ := fun c ↦
-          Ω ((p.trans e).symm c).1 * Ω ((p.trans e).symm c).2
-        let boundary : Finset (Edge (squareLatticeGraph L L)) :=
-          Finset.univ.filter (ManyBody.IsRegionBoundaryEdge R)
-        let Z := boundary.biUnion fun x ↦
-          ({x.val.1, x.val.2} : Finset (SquareLatticeVertex L L))
-        let B := ManyBody.graphNeighborhood (ManyBody.planeDomainGraph Λ)
-          (Q.image a ∪ Z.image a) ⌈K * (1 + b + Real.log L)⌉₊
-        ‖WithLp.toLp 2 ψ‖ = 1 ∧ ‖WithLp.toLp 2 (F *ᵥ ψ)‖ = 1 ∧
-        ∃ U : Matrix (↥Λ → Fin (q * q)) (↥Λ → Fin (q * q)) ℂ,
-          U ∈ unitaryGroup (↥Λ → Fin (q * q)) ℂ ∧
-          U ∈ ManyBody.supportedOperators (fun _ ↦ Fin (q * q)) B ∧
-          ‖WithLp.toLp 2 (U *ᵥ ψ) - WithLp.toLp 2 (F *ᵥ ψ)‖ ≤ C * (L : ℝ) ^ (-r) :=
-  ⟨resetUnitaryPrefactor J Δ r, resetRadius J Δ r, resetUnitaryPrefactor_pos hJ hΔ hr,
-    resetRadius_pos hJ hΔ hr, ManyBody.SquareInteraction.reset_unitary q hq J hJ hΔ hr⟩
 
 end TNLean.PEPS.Approximation

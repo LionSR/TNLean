@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.TorusSector.TorusDualCollar
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
+import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 
 /-!
 # Open-boundary deformation with internal swept vertex stars

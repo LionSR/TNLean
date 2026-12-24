@@ -5,8 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
-public import Mathlib.LinearAlgebra.Matrix.Block
+public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
+import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Fibonacci representations as direct sums of the regular representation
@@ -42,8 +45,10 @@ two-block claim is corrected in `docs/paper-gaps/glm23_fibonacci_module_rank_sco
 This result concerns action multiplicities. It does not classify the L-symbols or prove
 their gauge equivalence to the Fibonacci F-symbols.
 
-**Scope restriction (periodic boundary):** the input is the periodic symmetry condition
-of lines 567--568, as documented in `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`.
+The input is the periodic symmetry condition of lines 567--568, which the source derives from its
+arbitrary-boundary invariance
+(`MPOTensor.IsBoundaryClosed.exists_isNIMRep_of_isBoundaryCompatible`),
+so the hypothesis here is the weaker one.
 -/
 
 @[expose] public section
@@ -366,7 +371,9 @@ theorem exists_equiv_prod_of_isMPOSymmetricFamily_fibNim
           (fibNim a (σ x).2 (σ y).2 : ℂ) else 0 := by
   classical
   obtain ⟨M', hMM', hM'⟩ :=
-    exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA hD hL₀ hli
+    exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have hunit' : ∀ x y, M' 0 x y = if x = y then 1 else 0 := by
     intro x y
     have hcoeff := Fintype.linearIndependent_iffₛ.1 hli (M 0 x)

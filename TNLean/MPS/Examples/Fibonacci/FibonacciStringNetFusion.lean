@@ -6,7 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Fibonacci string-net: fusion rules on both edge labels
@@ -16,12 +18,12 @@ public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 `B_1`, `B_τ` of the string-net operator tensor `G^{abc}_{def} √(v_a v_b v_c v_d)`
 (lines 1257–1267) satisfy the Fibonacci fusion rules.
 
-**Formalized here.** The compression datum of `τ ⊗ τ` of the extended F-symbol blocks on the
-sixteen letters, with the gauge of `Fibonacci.lean` and a nonzero nilpotent remainder at edge
-label `1`; the Fibonacci fusion rules of the extended blocks; and, through the diagonal bond
-similarity `mpo_fibStringNetTensor`, the source's fusion rules for its tensor on the full alphabet
-of four physical letters (plaquette, edge label) per site, stated as an instance of
-`MPOTensor.IsMPOFusionAlgebra` with the table `fibNim`.
+**Formalized here.** The compression datum of `τ ⊗ τ` of the extended F-symbol blocks on the sixteen
+letters, in a basis that begins with the fusion tensors of `Fibonacci.lean`, with a nonzero
+nilpotent remainder at edge label `1`; the Fibonacci fusion rules of the extended blocks; and,
+through the diagonal bond similarity `mpo_fibStringNetTensor`, the source's fusion rules for its
+tensor on the full alphabet of four physical letters (plaquette, edge label) per site, stated as an
+instance of `MPOTensor.IsMPOFusionAlgebra` with the table `fibNim`.
 
 ## Main definitions
 
@@ -61,65 +63,40 @@ theorem fibBlockFull_eq (s : Fin 2) (a : Fin 4 × Fin 4) :
     fibBlockFull s a = complexOfGolden (fibBlockFullGolden s a) := by
   fin_cases s <;> rfl
 
-/-- The stacked letters of `τ ⊗ τ` on the four physical letters over `ℤ[σ]`. -/
-def fibTauTauFullStackGolden (a : Fin 4 × Fin 4) : Matrix (Fin 9) (Fin 9) GoldenInt :=
-  mulGoldenTensor fibTauFullGolden fibTauFullGolden a
+/-- A basis of the bond space of `τ ⊗ τ` adapted to its invariant flag: the
+fusion tensors `V_1` and `V_τ` followed by a basis of the joint kernel of the letters at edge
+label `τ` (columns). -/
+def fibTauTauFlagBasis : Matrix (Fin 9) (Fin 9) GoldenInt :=
+  !![0, 0, 0, 0, 0, 0, ⟨1, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, 1;
+     ⟨0, 1, 0, 1⟩, 0, 0, 0, 0, 0, 0, 0, ⟨0, -2, 0, -1⟩;
+     0, 0, ⟨-1, 0, -1, 0⟩, 0, 0, 0, 0, ⟨0, -1, 0, 0⟩, ⟨0, 0, 1, 0⟩;
+     0, ⟨0, 1, 0, 0⟩, 0, 0, ⟨0, -1, 0, -1⟩, -1, ⟨0, -1, 0, -1⟩, 0, ⟨0, -1, 0, -1⟩;
+     0, 0, 0, 0, 0, ⟨0, 2, 0, 1⟩, 0, ⟨0, -1, 0, -1⟩, ⟨2, 0, 1, 0⟩;
+     0, 0, 0, 0, 0, 1, 0, 0, 0;
+     0, 0, 0, 0, 0, 0, 1, 0, 0;
+     0, 0, 0, ⟨-1, 0, -1, 0⟩, 0, 0, 0, 1, 0;
+     0, 1, 0, 0, 1, 0, 0, 0, 1]
 
-/-- The conjugated letters of `τ ⊗ τ` on the four physical letters. -/
-def fibTauTauFullConjGolden (a : Fin 4 × Fin 4) : Matrix (Fin 9) (Fin 9) GoldenInt :=
-  fibConjFull fibConjGolden fibTauTauEdgeOneConjGolden a
-
-/-- The stacked letters of `τ ⊗ τ` at edge label `1`: diagonal matrix units. -/
-def fibTauTauEdgeOneStackGolden : Fin 2 × Fin 2 → Matrix (Fin 9) (Fin 9) GoldenInt
-  | (0, 0) => Matrix.single 1 1 1
-  | (0, 1) => Matrix.single 2 2 1
-  | (1, 0) => Matrix.single 7 7 1
-  | (1, 1) => Matrix.single 3 3 1 + Matrix.single 8 8 1
-
-/-- The stacked letters of `τ ⊗ τ` on the four physical letters are the recorded letters
-`fibStackGolden` at edge label `τ` and the diagonal matrix units
-`fibTauTauEdgeOneStackGolden` at edge label `1`. -/
-theorem fibTauTauFullStack_eq (a : Fin 4 × Fin 4) :
-    fibTauTauFullStackGolden a =
-      fibConjFull fibStackGolden fibTauTauEdgeOneStackGolden a := by
-  refine (mulTensorR_fibEdgeGraded _ _ _ _ a).trans (congrArg₂ (fibConjFull · · a)
-    (funext mulGoldenTensor_eq_fibStackGolden) (funext ?_))
-  decide_sparse
-
-theorem fibTauTauFullStack_mul_gaugeInv (a : Fin 4 × Fin 4) :
-    fibTauTauFullStackGolden a * fibGaugeInvGolden =
-      fibGaugeInvGolden * fibTauTauFullConjGolden a := by
-  rw [fibTauTauFullStack_eq]
-  exact fibConjFull_mul_eq fibStack_mul_gaugeInv (by decide_sparse) _
-
-private theorem fibTauTauFull_triangular (a : Fin 4 × Fin 4)
-    (x y : BlockSpace fibBlockDim fibSlots 4) (h : fibOrd y.1 < fibOrd x.1) :
-    fibTauTauFullConjGolden a (fibCoord x) (fibCoord y) = 0 := by
-  revert a x y
-  decide_sparse
-
-private theorem fibTauTauFull_matched (a : Fin 4 × Fin 4) (s : Fin 2)
-    (p q : Fin (fibBlockDim s)) :
-    fibTauTauFullConjGolden a (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
-        (fibCoord ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) =
-      fibBlockFullGolden s a p q := by
-  revert a
-  fin_cases s <;> revert p q <;> decide_sparse
-
-private theorem fibTauTauFull_unmatched (a : Fin 4 × Fin 4) (t : Fin 4) (p q : Fin 1) :
-    fibTauTauFullConjGolden a (fibCoord ⟨Sum.inr t, p⟩) (fibCoord ⟨Sum.inr t, q⟩) = 0 := by
-  revert a t p q
-  decide_sparse
+/-- The inverse of `fibTauTauFlagBasis`. -/
+def fibTauTauFlagBasisInv : Matrix (Fin 9) (Fin 9) GoldenInt :=
+  !![⟨0, 0, 1, 0⟩, ⟨0, 1, 0, 0⟩, 0, 0, ⟨1, 0, -1, 0⟩, ⟨0, -1, 0, 0⟩, -1, 0, 0;
+     0, 0, 0, ⟨0, 0, 0, 1⟩, 0, ⟨0, 0, 0, 1⟩, ⟨0, 0, 1, 0⟩, 0, ⟨0, 0, 1, 0⟩;
+     ⟨1, 0, -2, 0⟩, 0, ⟨0, 0, -1, 0⟩, 0, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩, ⟨1, 0, -1, 0⟩, 0, 0;
+     ⟨0, 0, 0, 1⟩, 0, 0, 0, ⟨0, 1, 0, -2⟩, ⟨1, 0, -1, 0⟩, ⟨0, -1, 0, 0⟩, ⟨0, 0, -1, 0⟩, 0;
+     ⟨-1, 0, 1, 0⟩, 0, 0, ⟨0, 0, 0, -1⟩, ⟨1, 0, -2, 0⟩, 0, 0, 0, ⟨1, 0, -1, 0⟩;
+     0, 0, 0, 0, 0, 1, 0, 0, 0;
+     0, 0, 0, 0, 0, 0, 1, 0, 0;
+     ⟨0, 1, 0, 0⟩, 0, 0, 0, ⟨0, -1, 0, 1⟩, ⟨0, 0, 1, 0⟩, ⟨0, -1, 0, -1⟩, 0, 0;
+     ⟨1, 0, -1, 0⟩, 0, 0, 0, ⟨-1, 0, 2, 0⟩, ⟨0, 0, 0, -1⟩, ⟨0, 0, -1, 0⟩, 0, 0]
 
 /-- The compression datum of `τ ⊗ τ` on the four physical letters, onto both extended blocks. -/
 def fibTauTauFull_compression :
     MultiBlockCompression (MPOTensor.mulTensor fibTauFull fibTauFull) fibSlots fibBlockFull :=
-  MultiBlockCompression.ofGolden 4 fibOrd fibCoord fibTauTauFullStackGolden
-    (fun a => mulTensor_complexOfGolden fibTauFullGolden fibTauFullGolden a)
-    fibBlockFullGolden fibBlockFull_eq
-    fibGaugeGolden fibGaugeInvGolden fibGauge_mul_inv fibGaugeInv_mul fibTauTauFullConjGolden
-    fibTauTauFullStack_mul_gaugeInv (by exact fibTauTauFull_triangular)
-    (fun a s _ p q => by exact fibTauTauFull_matched a s p q) (by exact fibTauTauFull_unmatched)
+  .ofRingFlag goldenToComplex 4 (Sum.elim (fun s => ![0, 2] s.val) fun t => 5 + t)
+    (by decide +kernel) (by decide +kernel)
+    (mulGoldenTensor fibTauFullGolden fibTauFullGolden) (mulTensor_complexOfGolden _ _)
+    fibBlockFullGolden fibBlockFull_eq fibTauTauFlagBasisInv fibTauTauFlagBasis
+    (by decide_sparse) (by decide_sparse)
 
 /-- **The Fibonacci fusion rules of the extended blocks.** On the four physical letters
 (plaquette, edge label), the periodic operators of the extended F-symbol blocks satisfy

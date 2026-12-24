@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
-public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Absorbing copy-independent weights into BNT representatives

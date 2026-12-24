@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.CutGram.AffineFactorizationIsometry
-public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Balanced interval isometries from minimal physical cuts

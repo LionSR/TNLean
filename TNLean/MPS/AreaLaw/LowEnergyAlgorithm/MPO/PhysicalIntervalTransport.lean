@@ -6,19 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.ManyBody.Entropy.Filter.OutputCovariance
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Order.Interval.Finset.Nat
-public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
+import QICLean.ManyBody.Entropy.Filter.OutputCovariance
+import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
 
 /-!
 # Natural coordinates for physical interval operators

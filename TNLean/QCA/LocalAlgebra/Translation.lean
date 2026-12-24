@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
-public import Mathlib.Data.Finset.Image
-public import TNLean.QCA.LocalAlgebra.LocalAlgebra
+public import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
 
 /-!
 # Finite-region translations for additive spin lattices

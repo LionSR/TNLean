@@ -5,12 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.InnerProductSpace.Semisimple
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import QICLean.ManyBody.Hamiltonian.Martingale.ProjectionCancellation
-public import QICLean.Analysis.Projection.CommutingProjectionProduct
-public import QICLean.Spectral.Gap.PositiveComparisonGap
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import QICLean.Analysis.Projection.CommutingProjectionProduct
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Fixed-ambient open-chain ground projections
@@ -174,6 +181,17 @@ theorem fixedAmbient_martingaleDifference_commute_openIntervalGroundProjectionES
       openPrefixGroundProjectionES_commute_openIntervalGroundProjectionES_of_lt
         A (by omega)]
 
+private theorem half_smul_add_le {M : Type*} [AddCommGroup M] [PartialOrder M]
+    [IsOrderedAddMonoid M] [Module ℂ M] [PosSMulMono ℂ M] {κ : ℝ} {P Q S T H : M}
+    (hP : (κ : ℂ) • P ≤ S) (hQ : (κ : ℂ) • Q ≤ T) (hS : S ≤ H) (hT : T ≤ H) :
+    ((κ / 2 : ℝ) : ℂ) • (P + Q) ≤ H := by
+  have h := smul_le_smul_of_nonneg_left ((add_le_add hP hQ).trans (add_le_add hS hT))
+    (Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
+  have hH : ((1 / 2 : ℝ) : ℂ) • (H + H) = H := by
+    rw [← two_smul ℂ H, smul_smul]
+    norm_num
+  rwa [hH, ← smul_add, smul_smul, ← Complex.ofReal_mul, one_div_mul_eq_div] at h
+
 /-- Gaps for a prefix and a terminal interval give a full-chain gap if the
 product of their ground projections differs from the full-chain ground
 projection by at most \(1/2\). The two interval energies sum to at most twice
@@ -183,12 +201,11 @@ auxiliary two-interval consequence of the projector estimate in Nachtergaele,
 arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii). -/
 theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (A : MPTensor α (Fin D)) (R N n W : ℕ) {κ : ℝ} (hκ : 0 ≤ κ)
-    (hLeft : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      ((parentChainInteraction A R N).restrict fun i ↦ i.val + R ≤ n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ)
-    (hRight : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+    (hLeft : HasGapAboveKernel
       ((parentChainInteraction A R N).restrict
-        fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian) μ → μ = 0 ∨ (κ : ℂ) ≤ μ)
+        fun i ↦ i.val + R ≤ n).hamiltonian κ)
+    (hRight : HasGapAboveKernel
+      ((parentChainInteraction A R N).restrict fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian κ)
     (hDefect : ‖(LinearMap.ker
         (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian)).starProjection -
       (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
@@ -196,9 +213,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
         (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian)).starProjection‖ ≤
       (1 / 2 : ℝ)) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ ((κ / 16 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel (parentChainInteraction A R N).hamiltonian (κ / 16) := by
   have hnn := fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
     (posSemidef_parentChainInteraction_term A R N i)
   have hPL := Matrix.isPositive_toEuclideanLin_iff.mpr
@@ -212,23 +227,16 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (ManyBody.Interaction.hamiltonian_restrict_le hnn fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N)
   have hWU := hPL.ker_le_of_le hLL
   have hWV := hPR.ker_le_of_le hLR
-  have hTwice := smul_le_smul_of_nonneg_left ((add_le_add
-      (hPL.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hLeft)
-      (hPR.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hRight)).trans
-      ((add_le_add hLL hLR).trans_eq (two_smul ℂ _).symm))
-    (Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2))
   have hLower : ((κ / 2 : ℝ) : ℂ) •
       ((LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ i.val + R ≤ n).hamiltonian))ᗮ.starProjection.toLinearMap +
         (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian))ᗮ.starProjection.toLinearMap) ≤
-      Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian := by
-    convert hTwice using 1
-    · rw [smul_add, smul_add, smul_smul, smul_smul]
-      norm_num [div_eq_mul_inv, mul_comm]
-    · rw [smul_smul]
-      norm_num
-  exact ManyBody.forall_hasEigenvalue_mono (by linarith)
+      Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian :=
+    half_smul_add_le
+      (hPL.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hLeft)
+      (hPR.smul_orthogonal_ker_projection_le_of_forall_hasEigenvalue hRight) hLL hLR
+  exact ManyBody.forall_hasEigenvalue_mono (by linarith only [hκ])
     (FrustrationFree.forall_hasEigenvalue_of_two_ground_projection_bounds _ _ _
       (by positivity) (by norm_num : (1 / 2 : ℝ) < 1) hWU hWV hLower hDefect)
 

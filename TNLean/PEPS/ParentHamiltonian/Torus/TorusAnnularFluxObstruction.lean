@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Closed-walk holonomy and annular obstructions to vacuum reduced density

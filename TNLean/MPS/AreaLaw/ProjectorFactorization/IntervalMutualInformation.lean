@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.Entropy.MutualInformation.EffectMutualInformation
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.Analysis.Optimization.SemidefiniteProgram
+public import QICLean.Entropy.Relative.EffectRelativeEntropy
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
+import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
+import QICLean.Entropy.MutualInformation.EffectMutualInformation
+import QICLean.ManyBody.Entropy.MovementEtaRegional
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Optimization.SemidefiniteProgram
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
 
 /-!
 # The mutual information of two adjacent intervals and one effect

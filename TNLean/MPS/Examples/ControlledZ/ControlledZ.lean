@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixRankOfFactor
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceCuts
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.Operator.Product.BlockOp
+import QICLean.Algebra.Matrix.MatrixRankOfFactor
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # The next-nearest-neighbour controlled-Z tensor

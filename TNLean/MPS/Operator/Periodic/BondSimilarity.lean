@@ -5,9 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 public import TNLean.MPS.Operator.Defs
-public import QICLean.Algebra.Matrix.MatrixCongruence
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import QICLean.Algebra.Matrix.MatrixCongruence
 
 /-!
 # Bond similarities and periodic operators of matrix-unit tensors

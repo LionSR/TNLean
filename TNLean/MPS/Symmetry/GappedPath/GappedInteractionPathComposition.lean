@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import Mathlib.Topology.Path
+public import TNLean.MPS.Tensor.Overlap
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.Analysis.Norm.MatrixOperatorSpace
 public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.Normed.Module.Convex
 
 /-!
 # Concatenation of symmetric gapped interaction paths

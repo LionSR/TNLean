@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Overlaps after the partial isometry, and the final estimate of Lemma 1'(ii)

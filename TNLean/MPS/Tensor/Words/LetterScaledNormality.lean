@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
 
 /-!
 # Rescaling each letter of a tensor by its own scalar

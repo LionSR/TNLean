@@ -8,11 +8,10 @@ module
 public import TNLean.PEPS.Graph.Holonomy.TorusDirectedBondUpdate
 public import TNLean.PEPS.Injectivity.FluxString.TorusSweptPhysicalEndpointRoute
 public import TNLean.PEPS.Injectivity.FluxString.TorusSweptStringDeformation
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
-public import QICLean.Algebra.Combinatorics.ZModIntCast
-public import TNLean.PEPS.Graph.Holonomy.RegularConnectorHolonomy
-public import QICLean.Algebra.MonoidAux
-public import Mathlib.GroupTheory.Commutator.Basic
+import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.PEPS.Graph.Holonomy.RegularConnectorHolonomy
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Literal ordered-bond assignments along the twelve-step endpoint route

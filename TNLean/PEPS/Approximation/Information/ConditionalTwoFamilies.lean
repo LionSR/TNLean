@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Filter.PlaneMarginalTails
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
-public import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.ManyBody.Entropy.RegionStrongSubadditivity
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import QICLean.ManyBody.Entropy.Template.TwoFamilies
+import QICLean.ManyBody.Entropy.ConditionalTwoFamilies
 
 /-!
 # Labelled conditional two-family entropy estimates
@@ -146,27 +142,5 @@ theorem regionEntropy_conditional_le_card_residual_add_pieceCount
   have hD := ManyBody.regionEntropy_le_card_mul_log hΩ P.residual
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
   linarith
-
-/-- **Small-cell bound.** For a normalized pure state and pairwise-disjoint `G`,
-`B`, `C`, `I(G : C | B) ≤ 2 |G| log q`. This is the counting form for the
-partition of `G` with no pieces and remainder `G`.
-Source: Lemma 3.2 (`lem:cell-cmi`), `02-information.tex`, lines 310–311. -/
-theorem regionEntropy_conditional_le_two_mul_card_mul_log
-    (Λ : Finset (ℤ × ℤ)) (q : ℕ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩ : ‖Ω‖ = 1)
-    (G B C : Finset ↥Λ)
-    (hGB : Disjoint G B) (hGC : Disjoint G C) (hBC : Disjoint B C) :
-    ManyBody.regionEntropy Ω (G ∪ B) + ManyBody.regionEntropy Ω (C ∪ B) -
-        ManyBody.regionEntropy Ω B - ManyBody.regionEntropy Ω (G ∪ C ∪ B) ≤
-      2 * (G.card : ℝ) * Real.log q := by
-  let P : ManyBody.OrderedTwoFamilyPartition G :=
-    { pieceCount := 0
-      family := Fin.elim0
-      piece := Fin.elim0
-      residual := G
-      disjoint := fun i ↦ i.elim0
-      residual_disjoint := fun i ↦ i.elim0
-      cover := by simp }
-  simpa [P] using regionEntropy_conditional_le_card_residual_add_pieceCount Λ q Ω hΩ
-    G B C P hGB hGC hBC 0 (fun i ↦ i.elim0) (fun i ↦ i.elim0)
 
 end TNLean.PEPS.AreaLaw

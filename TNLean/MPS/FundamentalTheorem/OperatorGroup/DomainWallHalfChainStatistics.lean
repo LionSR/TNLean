@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallHalfChain
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Triple-exchange statistics of open-leg half-chain domain-wall operators

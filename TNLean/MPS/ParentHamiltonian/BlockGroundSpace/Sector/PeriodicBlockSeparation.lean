@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-public import QICLean.Kraus.IrreducibleAction
-public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import QICLean.Kraus.IrreducibleAction
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Pairwise and multi-block periodic word-span separation without LCM blocking
@@ -346,8 +348,8 @@ private theorem groundSpace_succ_le_of_sectorGroundSpace_le {α : Type*} [Fintyp
       simpa [List.length_ofFn] using evalWord_mem_cyclicMatrixSubspace A CA.Q CA.shift
         (List.ofFn σ)
     rw [Finset.sum_apply, groundSpaceMap_apply, Matrix.trace_mul_comm,
-      ← trace_dualCyclicProject_mul CA.proj CA.sum_eq_one Z hmem_σ,
-      dualCyclicProject, Matrix.sum_mul, Matrix.trace_sum]
+      ← trace_cyclicBoundaryProj_mul CA.mul_eq_ite CA.sum_eq_one Z hmem_σ,
+      cyclicBoundaryProj, Matrix.sum_mul, Matrix.trace_sum]
     refine Finset.sum_congr rfl fun u _ ↦ ?_
     rw [groundSpaceMap_apply, Matrix.trace_mul_comm]
   rw [hZ]
@@ -397,14 +399,14 @@ private theorem false_of_groundSpace_succ_le {α : Type*} [Fintype α]
   have hmpv_mem : (mpv A : NSiteSpace α N) ∈ groundSpace B N :=
     hAll N (by omega) ⟨1, by funext σ; simp [mpv, coeff, groundSpaceMap_apply]⟩
   obtain ⟨W₀, hW₀⟩ := hmpv_mem
-  let W := dualCyclicProject CB.Q N W₀
-  have hW_mem : W ∈ dualCyclicMatrixSubspace CB.Q N := dualCyclicProject_mem CB.proj CB.ortho N W₀
+  let W := cyclicBoundaryProj CB.Q N W₀
+  have hW_mem : W ∈ cyclicBoundarySpace CB.Q N := cyclicBoundaryProj_mem CB.mul_eq_ite N W₀
   have hW_eq : ∀ σ : Fin N → α, Matrix.trace (W * Kraus.evalWord B (List.ofFn σ)) = mpv A σ :=
     fun σ ↦ by
       have hmem_σ : Kraus.evalWord B (List.ofFn σ) ∈ cyclicMatrixSubspace CB.Q N := by
         simpa [List.length_ofFn] using
           evalWord_mem_cyclicMatrixSubspace B CB.Q CB.shift (List.ofFn σ)
-      rw [trace_dualCyclicProject_mul CB.proj CB.sum_eq_one W₀ hmem_σ,
+      rw [trace_cyclicBoundaryProj_mul CB.mul_eq_ite CB.sum_eq_one W₀ hmem_σ,
         Matrix.trace_mul_comm, ← groundSpaceMap_apply, hW₀]
   have hNmod : (N : ZMod m₂) = 0 := by
     rw [ZMod.natCast_eq_zero_iff]
@@ -472,7 +474,7 @@ private theorem periodic_pairwise_trace_vanish {α : Type*} [Fintype α]
     (hNe : ∀ hdim : D₁ = D₂,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
     (X : Matrix (Fin D₁) (Fin D₁) ℂ) (Y : Matrix (Fin D₂) (Fin D₂) ℂ)
-    (hX : X ∈ dualCyclicMatrixSubspace CA.Q (periodicPairSeparationLength D))
+    (hX : X ∈ cyclicBoundarySpace CA.Q (periodicPairSeparationLength D))
     (hzero : ∀ σ : Fin (periodicPairSeparationLength D) → α,
       Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) :
@@ -636,7 +638,7 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
   let L₀ := periodicWordSpanBound D
   let S := periodicPairSeparationLength D
   have hvanish_symm : ∀ (X : Matrix (Fin D₁) (Fin D₁) ℂ) (Y : Matrix (Fin D₂) (Fin D₂) ℂ),
-      X ∈ dualCyclicMatrixSubspace CA.Q S → Y ∈ dualCyclicMatrixSubspace CB.Q S →
+      X ∈ cyclicBoundarySpace CA.Q S → Y ∈ cyclicBoundarySpace CB.Q S →
       (∀ σ : Fin S → α, Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
         Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0) → X = 0 ∧ Y = 0 := by
     intro X Y hX hY hzero
@@ -692,11 +694,11 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
     simp only [map_sum, map_smul, smul_eq_mul, Matrix.trace, Matrix.diag, X₀, Y₀]
     congr 1 <;> [rw [Finset.sum_comm]; rw [Finset.sum_comm]] <;>
       exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-  let X := dualCyclicProject CA.Q S X₀
-  let Y := dualCyclicProject CB.Q S Y₀
+  let X := cyclicBoundaryProj CA.Q S X₀
+  let Y := cyclicBoundaryProj CB.Q S Y₀
   have hφ_on_V : ∀ z ∈ V, φ z = Matrix.trace (X * z.1) + Matrix.trace (Y * z.2) := fun z hz ↦ by
-    rw [hφ_eq z.1 z.2, trace_dualCyclicProject_mul CA.proj CA.sum_eq_one X₀ hz.1,
-      trace_dualCyclicProject_mul CB.proj CB.sum_eq_one Y₀ hz.2]
+    rw [hφ_eq z.1 z.2, trace_cyclicBoundaryProj_mul CA.mul_eq_ite CA.sum_eq_one X₀ hz.1,
+      trace_cyclicBoundaryProj_mul CB.mul_eq_ite CB.sum_eq_one Y₀ hz.2]
   have hzero_XY : ∀ σ : Fin S → α, Matrix.trace (X * Kraus.evalWord A (List.ofFn σ)) +
       Matrix.trace (Y * Kraus.evalWord B (List.ofFn σ)) = 0 := fun σ ↦ by
     have hmemU : (Kraus.evalWord A (List.ofFn σ), Kraus.evalWord B (List.ofFn σ)) ∈ U :=
@@ -704,8 +706,8 @@ theorem periodic_pairwise_span_of_not_gaugePhaseEquiv {α : Type*} [Fintype α]
     rw [← hφ_on_V _ (hUV hmemU)]
     change bq.coord idx (Submodule.Quotient.mk _) = 0
     rw [(Submodule.Quotient.mk_eq_zero U).mpr hmemU, map_zero]
-  obtain ⟨hX0, hY0⟩ := hvanish_symm X Y (dualCyclicProject_mem CA.proj CA.ortho S X₀)
-    (dualCyclicProject_mem CB.proj CB.ortho S Y₀) hzero_XY
+  obtain ⟨hX0, hY0⟩ := hvanish_symm X Y (cyclicBoundaryProj_mem CA.mul_eq_ite S X₀)
+    (cyclicBoundaryProj_mem CB.mul_eq_ite S Y₀) hzero_XY
   exact hidx (by change φ v = 0; rw [hφ_on_V v hvV, hX0, hY0]; simp)
 
 /-! ### Multi-block simultaneous periodic span at \(L_{\mathrm{sep}} = L_0 + (b - 1) S\) -/

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Interval.JoiningSpectatorColumns
-public import TNLean.MPS.MPU.Circuit.Interval.IntervalJointOutputReset
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
+public import TNLean.MPS.MPU.Circuit.Interval.IntervalInputRegrouping
+import TNLean.MPS.MPU.Circuit.Interval.IntervalJointOutputReset
+import TNLean.MPS.MPU.Circuit.Interval.BasisEncodingCoordinates
 
 /-!
 # The actual parent columns after encoded interval merging

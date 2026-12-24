@@ -6,10 +6,17 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
-public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
-public import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.State.BlockingStateTransport
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularSupport
+import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Boundary-limit normalization of general GVBS presentations
@@ -99,12 +106,13 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (by rw [hTr']; exact one_ne_zero) = ω := by
   classical
   let : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hbdimPos j)⟩
-  obtain ⟨g₀, sel, hselInj, hdim₀, hPer₀, hSep₀, _hCover, hGS₀⟩ :=
-    exists_periodic_sector_representatives (fun _ => 1) C (fun _ => one_ne_zero) hPerC
+  obtain ⟨g₀, sel, hselInj, hSep₀, _, hGS₀⟩ :=
+    exists_gaugePhase_representatives (fun _ => 1) C (fun _ => one_ne_zero)
   let dim₀ : Fin g₀ → ℕ := fun j => bdim (sel j)
-  let : ∀ j, NeZero (dim₀ j) := fun j => ⟨Nat.ne_of_gt (hdim₀ j)⟩
+  let : ∀ j, NeZero (dim₀ j) := fun j => inferInstanceAs (NeZero (bdim (sel j)))
   let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => C (sel j)
   let per₀ : Fin g₀ → ℕ := fun j => perC (sel j)
+  have hPer₀ : ∀ j, IsPeriodic (per₀ j) (E₀ j) := fun j => hPerC (sel j)
   have hdim₀Sum : (∑ j, dim₀ j) ≤ ∑ i, bdim i := sum_comp_le_of_injective hselInj bdim
   have hSuppE₀ : ∀ (a : ℤ) (N : ℕ), 0 < N →
       ω (quasiLocalIntervalObservable (Fin d) a N
@@ -123,7 +131,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ j, NeZero (per₀ j) := fun j => ⟨Nat.ne_of_gt (hPer₀ j).period_pos⟩
   choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk hProjBlk hSumBlk hShiftBlk
-    hIsoBlk hVblk hIntBlk hCoIntBlk _hGram using fun j : Fin g₀ =>
+    hIsoBlk hVblk hIntBlk hCoIntBlk using fun j : Fin g₀ =>
       (hPer₀ j).exists_powered_cyclic_primitive_sector_resolution L hLpos (hdiv j)
   let : ∀ j u, NeZero (sdimB j u) := fun j u => ⟨Nat.ne_of_gt (hsdimB j u)⟩
   let SIdx := (j : Fin g₀) × Fin (per₀ j)
@@ -232,7 +240,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     obtain ⟨j, -, hj⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hcSum ▸ one_ne_zero)
     exact Fintype.card_pos_iff.mpr ⟨⟨j, (hcNonneg j).lt_of_ne' hj⟩⟩
   let edim : Fin g → ℕ := fun a => dim₀ (eA a).val
-  have hedimPos : ∀ a, 0 < edim a := fun a => hdim₀ (eA a).val
+  have hedimPos : ∀ a, 0 < edim a := fun a => NeZero.pos (dim₀ (eA a).val)
   have hedimSum : (∑ a, edim a) ≤ ∑ i, bdim i :=
     (sum_comp_le_of_injective (fun a b hab => eA.injective (Subtype.ext hab)) dim₀).trans hdim₀Sum
   let E : ∀ a : Fin g, MPSTensor d (edim a) := fun a => E₀ (eA a).val

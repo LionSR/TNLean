@@ -5,14 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.ZMod.Basic
-public import Mathlib.Algebra.CharP.Two
-public import Mathlib.Algebra.Group.Units.Equiv
-public import Mathlib.Logic.Equiv.Prod
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-public import Mathlib.Tactic.FinCases
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor

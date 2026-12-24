@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Directness of the sum of local ground spaces
@@ -133,9 +135,9 @@ theorem pairTraceSeparatingAt_of_isNBlkInjective [Finite α] [NeZero D₁] [NeZe
     ⟨L₀, hL₀, hA⟩ ⟨L₀, hL₀, hB⟩ <| Eventually.frequently <| by
       filter_upwards [eventually_ge_atTop (L₀ + 1)] with N hN
       have hmem : (mpv B : NSiteSpace α N) ∈ mpvSubmodule A N := by
-        rw [← chainGroundSpace_eq_mpvSubmodule_normal hA hL₀ (by omega) (Nat.lt_succ_self L₀) hN hN,
+        rw [← chainGroundSpace_eq_mpvSubmodule_normal hA hL₀ (Nat.lt_succ_self L₀) hN,
           chainGroundSpace_eq_of_groundSpace_eq hG,
-          chainGroundSpace_eq_mpvSubmodule_normal hB hL₀ (by omega) (Nat.lt_succ_self L₀) hN hN]
+          chainGroundSpace_eq_mpvSubmodule_normal hB hL₀ (Nat.lt_succ_self L₀) hN]
         exact Submodule.mem_span_singleton_self _
       obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
       exact ⟨c, fun σ ↦ (congrFun hc σ).symm⟩
@@ -154,7 +156,7 @@ private theorem wordTupleSpanTop_of_forall_exists_mem (A : (k : Fin r) → MPTen
   refine eq_top_iff.2 fun M _ ↦ ?_
   choose N hN hNk hNj using h
   have hM : M = ∑ k, N k (M k) := funext fun j ↦ by
-    rw [Finset.sum_apply, Finset.sum_eq_single j (fun k _ hk ↦ hNj k (M k) j hk.symm) (by simp),
+    rw [Finset.sum_apply, Fintype.sum_eq_single j (fun k hk ↦ hNj k (M k) j hk.symm),
       hNk]
   exact hM ▸ Submodule.sum_mem _ fun k _ ↦ hN k (M k)
 

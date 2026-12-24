@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.Finite
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Böhm–Nill–Szlachányi weak-Hopf axioms by duality
@@ -166,6 +166,16 @@ private theorem tripleTensorEquiv_mul_left (p q : PreBialgebraDual σ ⊗[ℂ] P
       | add _ _ hw₁ hw₂ => simp only [map_add, mul_add, add_mul, hw₁, hw₂]
       | tmul a b => simp; ring
 
+private theorem pairTensorEquiv_comul_one_comp_mk (x : B) :
+    pairTensorEquiv σ (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) ∘ₗ
+      TensorProduct.mk ℂ B B x = Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x :=
+  LinearMap.ext fun a ↦ by simp [pairTensorEquiv_comul]
+
+private theorem pairTensorEquiv_comul_one_comp_mk_flip (z : B) :
+    pairTensorEquiv σ (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) ∘ₗ
+      (TensorProduct.mk ℂ B B).flip z = Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z :=
+  LinearMap.ext fun b ↦ by simp [pairTensorEquiv_comul]
+
 /-- Duality for weak comultiplicativity of the unit (first form, Böhm--Nill--Szlachányi Def. 2.1):
 `(Δ(1) ⊗ 1)(1 ⊗ Δ(1)) = Δ^{(2)}(1)` on `PreBialgebraDual σ` iff `ε_B` satisfies the first weak
 multiplicativity law on `B`. -/
@@ -179,19 +189,13 @@ theorem weakUnit_comul_left_iff :
         (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x)
         (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z)
         (Coalgebra.comul y)) = Coalgebra.counit (R := ℂ) (x * y * z) := by
-  have h1 : ∀ x : B,
-      pairTensorEquiv σ (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) ∘ₗ
-        TensorProduct.mk ℂ B B x = Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x :=
-    fun x ↦ LinearMap.ext fun a ↦ by simp [pairTensorEquiv_comul]
-  have h2 : ∀ z : B,
-      pairTensorEquiv σ (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) ∘ₗ
-        (TensorProduct.mk ℂ B B).flip z = Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z :=
-    fun z ↦ LinearMap.ext fun b ↦ by simp [pairTensorEquiv_comul]
   refine ⟨fun h x y z ↦ ?_, fun h ↦ tripleTensorEquiv_injective_ext σ fun x y z ↦ ?_⟩
   · have he := congrArg (fun t ↦ tripleTensorEquiv σ t ((x ⊗ₜ[ℂ] y) ⊗ₜ[ℂ] z)) h
-    rw [tripleTensorEquiv_mul_right, h1, h2, tripleTensorEquiv_comul₂] at he
+    rw [tripleTensorEquiv_mul_right, pairTensorEquiv_comul_one_comp_mk,
+      pairTensorEquiv_comul_one_comp_mk_flip, tripleTensorEquiv_comul₂] at he
     exact he
-  · rw [tripleTensorEquiv_mul_right, h1, h2, tripleTensorEquiv_comul₂]
+  · rw [tripleTensorEquiv_mul_right, pairTensorEquiv_comul_one_comp_mk,
+      pairTensorEquiv_comul_one_comp_mk_flip, tripleTensorEquiv_comul₂]
     exact h x y z
 
 /-- Duality for weak comultiplicativity of the unit (second form, Böhm--Nill--Szlachányi Def. 2.1):
@@ -207,19 +211,13 @@ theorem weakUnit_comul_right_iff :
         (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z)
         (Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x)
         (Coalgebra.comul y)) = Coalgebra.counit (R := ℂ) (x * y * z) := by
-  have h1 : ∀ x : B,
-      pairTensorEquiv σ (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) ∘ₗ
-        TensorProduct.mk ℂ B B x = Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulLeft ℂ x :=
-    fun x ↦ LinearMap.ext fun a ↦ by simp [pairTensorEquiv_comul]
-  have h2 : ∀ z : B,
-      pairTensorEquiv σ (Coalgebra.comul (R := ℂ) (1 : PreBialgebraDual σ)) ∘ₗ
-        (TensorProduct.mk ℂ B B).flip z = Coalgebra.counit (R := ℂ) ∘ₗ LinearMap.mulRight ℂ z :=
-    fun z ↦ LinearMap.ext fun b ↦ by simp [pairTensorEquiv_comul]
   refine ⟨fun h x y z ↦ ?_, fun h ↦ tripleTensorEquiv_injective_ext σ fun x y z ↦ ?_⟩
   · have he := congrArg (fun t ↦ tripleTensorEquiv σ t ((x ⊗ₜ[ℂ] y) ⊗ₜ[ℂ] z)) h
-    rw [tripleTensorEquiv_mul_left, h1, h2, tripleTensorEquiv_comul₂] at he
+    rw [tripleTensorEquiv_mul_left, pairTensorEquiv_comul_one_comp_mk,
+      pairTensorEquiv_comul_one_comp_mk_flip, tripleTensorEquiv_comul₂] at he
     exact he
-  · rw [tripleTensorEquiv_mul_left, h1, h2, tripleTensorEquiv_comul₂]
+  · rw [tripleTensorEquiv_mul_left, pairTensorEquiv_comul_one_comp_mk,
+      pairTensorEquiv_comul_one_comp_mk_flip, tripleTensorEquiv_comul₂]
     exact h x y z
 
 private def leftEvalOfPair (f : PreBialgebraDual σ) (t : B ⊗[ℂ] B) :

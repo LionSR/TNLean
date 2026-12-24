@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+public import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoCompressedNormForm
+import TNLean.MPS.FundamentalTheorem.Refinement.CodimTwoDetPerturb
+import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 /-!
 # Full-`â` basis, `dim range(f, g) = 2`, and generic `g ≡ 0` square invertibility (`m ≥ 3`)
@@ -133,8 +137,7 @@ private lemma c2LeftRowOp_mul_prod_idxE {m : ℕ}
   · exact absurd (Fin.ext h3) hj
 
 /-- Subcase 1a-i: `S^2` invertibility when `dim â(S) = m + 1` and `dim range(f, g) = 2` (`m ≥ 3`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)} (hStd : CodimTwoStd S)
     (hFull : finrank ℂ (S.map (c2ahatLM m)) = m + 1)
@@ -207,12 +210,11 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_fg_two {m : ℕ} (hm : 3 ≤ m)
       have hSub : ((c2LeftRowOp r 0 * Z₁).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ =
           s • ((c2LeftRowOp r 0 * (Mv * A k)).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ +
           ((c2LeftRowOp r 0 * (Mg * Ng)).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ := by
-        ext i j; simp [Z₁, Matrix.mul_add, Matrix.toBlocks₂₁]
+        rw [Matrix.mul_add, Matrix.mul_smul]; rfl
       rw [hSub, hLBot0 Mv (A k) hMvS (hAS k) hMvf hMvct, hLBot0 Mg Ng hMgS hNgS hMgf hMgct]; simp
     have hLZ1_22 :
         IsUnit ((c2LeftRowOp r 0 * Z₁).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₂ := by
-      convert hs using 1; ext i j
-      simp [Z₁, W₁, W₂, Matrix.mul_add, Matrix.toBlocks₂₂]
+      rw [Matrix.mul_add, Matrix.mul_smul]; exact hs
     obtain ⟨t, ht⟩ := exists_isUnit_smul_add_of_block_upper hLZ0_21 hLZ1_21
       (hLZ0_11 ▸ isUnit_one) hLZ1_22
     exact ⟨t • Z₀ + Z₁, (S * S).add_mem ((S * S).smul_mem t hZ0S) hZ1S, ht⟩
@@ -386,7 +388,7 @@ theorem exists_isUnit_mem_sq_of_kerV_d_one_and_vb_zero {m : ℕ}
       finSumFinEquiv).toBlocks₂₂ := by
     have hEq : ((c2LeftRowOp r rf * (s • (Mv * A k) + Af * Nd)).submatrix finSumFinEquiv
         finSumFinEquiv).toBlocks₂₂ = s • W₁ + W₂ := by
-      ext i j; simp [W₁, W₂, Matrix.mul_add, Matrix.toBlocks₂₂]
+      rw [Matrix.mul_add, Matrix.mul_smul]; rfl
     rw [hEq, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, Matrix.det_fin_two]
     have hGoal : (s • W₁ + W₂) 0 0 * (s • W₁ + W₂) 1 1 -
         (s • W₁ + W₂) 0 1 * (s • W₁ + W₂) 1 0 = W₂.det + c2vLM m Mv k * s := by
@@ -399,7 +401,7 @@ theorem exists_isUnit_mem_sq_of_kerV_d_one_and_vb_zero {m : ℕ}
         finSumFinEquiv).toBlocks₂₁ =
         s • ((c2LeftRowOp r rf * (Mv * A k)).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ +
         ((c2LeftRowOp r rf * (Af * Nd)).submatrix finSumFinEquiv finSumFinEquiv).toBlocks₂₁ := by
-      ext i j; simp [Matrix.mul_add, Matrix.toBlocks₂₁]
+      rw [Matrix.mul_add, Matrix.mul_smul]; rfl
     rw [hEq, hBotMv, hBotAf]; simp
   obtain ⟨t, ht⟩ := exists_isUnit_smul_add_of_block_upper hLZ0_21 hBot1
     (hLZ0_11 ▸ isUnit_one) hBR1
@@ -452,7 +454,7 @@ private lemma exists_isUnit_topLeft_smul_c2ProdSum_add {m : ℕ}
   obtain ⟨t₀, ht₀⟩ := exists_isUnit_smul_add_of_block_upper (L := 1)
     (by simpa [e] using hB0_21) (by simpa [e] using hB1_21)
     (by simp [e, hB0_11]) (by simpa [e] using hB1_22)
-  refine ⟨t₀, ?_⟩; convert ht₀ using 1; ext i j; simp [M₀, M₁, Matrix.mul_add]
+  refine ⟨t₀, ?_⟩; rw [Matrix.mul_add, Matrix.mul_smul]; exact ht₀
 
 /-- Generic `g ≡ 0` full-`â` branch: `∃ Mb ∈ ker f, b Mb ≠ 0` and
 `∃ M₂ ∈ ker f, N₂ ∈ S, v M₂ ⬝ᵥ b N₂ ≠ 0`. -/
@@ -497,7 +499,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
     have hEq : (c2LeftRowOp r 0 * X₂).submatrix Fin.castSucc Fin.castSucc =
         s₂ • ((c2LeftRowOp r 0 * (Mb * Af)).submatrix Fin.castSucc Fin.castSucc) +
         (c2LeftRowOp r 0 * X₁).submatrix Fin.castSucc Fin.castSucc := by
-      ext i j; simp [X₂, Matrix.mul_add, add_comm]
+      rw [Matrix.mul_add, Matrix.mul_smul, add_comm (_ * _)]; rfl
     rw [hEq]; simpa [p1, polyDetLinear_eval] using hs₂ 0 (Finset.mem_univ 0)
   have hb2Ne : b1 + c2bLM m Mb i₀ * s₂ ≠ 0 := by simpa [p2] using hs₂ 1 (Finset.mem_univ 1)
   let vb2 : ℂ := (∑ j : Fin m, t₀ * (c2vLM m (A j) ⬝ᵥ c2bLM m (V j))) +
@@ -520,7 +522,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_full_branchA {m : ℕ}
     have hEq : (c2LeftRowOp r 0 * X₀).submatrix Fin.castSucc Fin.castSucc =
         s₃ • ((c2LeftRowOp r 0 * (M₂ * N₂)).submatrix Fin.castSucc Fin.castSucc) +
         (c2LeftRowOp r 0 * X₂).submatrix Fin.castSucc Fin.castSucc := by
-      ext i j; simp [X₀, Matrix.mul_add, add_comm]
+      rw [Matrix.mul_add, Matrix.mul_smul, add_comm (_ * _)]; rfl
     rw [hEq]; simpa [q1, polyDetLinear_eval] using hs₃ 0 (Finset.mem_univ 0)
   have hBot0 : ∀ j : Fin (m + 2), (c2LeftRowOp r 0 * X₀) (Fin.last (m + 1)) j = 0 := fun j => by
     have hZeroProd (M N : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ) (hM : M ∈ S) (hN : N ∈ S)

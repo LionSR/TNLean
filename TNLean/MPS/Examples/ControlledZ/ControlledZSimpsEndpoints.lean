@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Charged SIMPS endpoint operators for the `∏ Z` string

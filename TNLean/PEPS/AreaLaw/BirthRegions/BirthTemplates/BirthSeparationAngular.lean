@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.Normed.Group.Constructions
-public import Mathlib.Analysis.Normed.Module.Basic
-public import Mathlib.Algebra.Order.Round
-public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Order.BourbakiWitt
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Tactic.IntervalCases
 
 /-!
 # Angular separation at an integer contact mark

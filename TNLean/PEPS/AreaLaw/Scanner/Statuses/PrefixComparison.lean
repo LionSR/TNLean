@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 
 /-!
 # Deterministic prefixes for actual scan statuses
@@ -208,24 +210,6 @@ theorem oldChargeState_prefix_sandwich {k : ℕ} (h : History S.K S.m S.M k)
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan
-
-end
-
-section
-
-namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
-
-/-- Every positive-depth comparison prefix below the collar depth lies in the
-same truncation set. Source: 08-scanner.tex, lines 43–59 and 244–251. -/
-theorem positiveDepthPrefix_subset_truncationSet {V I : Type*}
-    (S : CollarScan V I) {j : ℤ} {L : ℕ} (hj : j ≤ (L : ℤ)) :
-    positiveDepthPrefix S.A S.depth j ⊆ S.truncationSet L := by
-  classical
-  intro x hx
-  obtain ⟨hxA, _, hxj⟩ := Finset.mem_filter.mp hx
-  exact Finset.mem_filter.mpr ⟨hxA, le_trans hxj hj⟩
-
-end TNLean.PEPS.AreaLaw.Scan.CollarScan
 
 end
 

@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniquenessGauge
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # All gauges between completely reducible tensors
@@ -42,12 +41,14 @@ coefficient matrices satisfy `μ_X μ_Y = 1` on every gauge class.
 
 @[expose] public section
 
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
 
-variable {d : ℕ} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {S : Finset ι}
-  {C : ∀ s, MPSTensor d (D s)} {z z' : ℕ}
+variable {α : Type*} {ι : Type*} [DecidableEq ι] {D : ι → ℕ} {S : Finset ι}
+  {C : ∀ s, MPTensor α (Fin (D s))} {z z' : ℕ}
 
 omit [DecidableEq ι] in
 private theorem self_mem_gaugeClass (s₀ : {s // s ∈ S}) : s₀ ∈ gaugeClass C s₀ :=
@@ -57,7 +58,7 @@ private theorem self_mem_gaugeClass (s₀ : {s // s ∈ S}) : s₀ ∈ gaugeClas
 omit [DecidableEq ι] in
 /-- The fixed intertwiners `Y_{t'} Y_t⁻¹` of a gauge class intertwine `C t` with `C t'`. -/
 private theorem classIntertwiner_mul_classIntertwinerInv_intertwines (s₀ : {s // s ∈ S})
-    (t' t : gaugeClass C s₀) (i : Fin d) :
+    (t' t : gaugeClass C s₀) (i : α) :
     classIntertwiner C s₀ t' * classIntertwinerInv C s₀ t * C t.val.val i =
       C t'.val.val i * (classIntertwiner C s₀ t' * classIntertwinerInv C s₀ t) := by
   rw [Matrix.mul_assoc, ← mul_classIntertwinerInv, ← Matrix.mul_assoc, ← mul_classIntertwiner,
@@ -74,9 +75,9 @@ on the blocks): if every block entry intertwines the diagonal blocks of its two 
 intertwines the block diagonal forms. -/
 theorem mul_blockDiagonal'_eq_of_forall_blockEntry
     {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ}
-    (h : ∀ (i : Fin d) (b' : BlockIndex S z') (b : BlockIndex S z),
+    (h : ∀ (i : α) (b' : BlockIndex S z') (b : BlockIndex S z),
       blockEntry X b' b * blockOf D C i b = blockOf D C i b' * blockEntry X b' b) :
-    ∀ i : Fin d,
+    ∀ i : α,
       X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
         Matrix.blockDiagonal' (blockOf (z := z') D C i) * X := by
   intro i
@@ -113,9 +114,9 @@ theorem mul_blockDiagonal'_eq_of_forall_blockEntry
 blocks, a matrix intertwines the two block diagonal forms exactly when its block entries vanish
 between a block and a zero slot and between inequivalent blocks, and are, within a gauge class, the
 class coefficients times the fixed intertwiners `Y_{t'} Y_t⁻¹`. -/
-theorem forall_mul_blockDiagonal'_eq_iff (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ} :
-    (∀ i : Fin d, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
+theorem forall_mul_blockDiagonal'_eq_iff (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    {X : Matrix (BlockSpace D S z') (BlockSpace D S z) ℂ} :
+    (∀ i : α, X * Matrix.blockDiagonal' (blockOf (z := z) D C i) =
         Matrix.blockDiagonal' (blockOf (z := z') D C i) * X) ↔
       (∀ (s : {s // s ∈ S}) (u : Fin z), blockEntry X (Sum.inl s) (Sum.inr u) = 0) ∧
       (∀ (u : Fin z') (s : {s // s ∈ S}), blockEntry X (Sum.inr u) (Sum.inl s) = 0) ∧
@@ -126,13 +127,13 @@ theorem forall_mul_blockDiagonal'_eq_iff (hirr : ∀ s ∈ S, Matrix.IsIrreducib
           classCoeff C X s₀ t' t • (classIntertwiner C s₀ t' * classIntertwinerInv C s₀ t) := by
   constructor
   · intro hX
-    exact ⟨fun s u => blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq hX s (hlet _ s.property)
-        (hirr _ s.property) u,
-      fun u s => blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq hX u s (hlet _ s.property)
-        (hirr _ s.property),
-      fun t s hts => blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq hX (hirr _ t.property)
-        (hirr _ s.property) hts,
-      fun s₀ t' t => blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq hirr hX s₀ t' t⟩
+    exact ⟨fun s u => blockEntry_inl_inr_eq_zero_of_mul_blockDiagonal'_eq hX s
+      (hadm _ s.property) u,
+      fun u s => blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq hX u s (hadm _ s.property),
+      fun t s hts => blockEntry_inl_inl_eq_zero_of_mul_blockDiagonal'_eq hX (hadm _ t.property).1
+        (hadm _ s.property).1 hts,
+      fun s₀ t' t => blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq
+        (fun s hs => (hadm s hs).1) hX s₀ t' t⟩
   · rintro ⟨h1, h2, h3, h4⟩
     refine mul_blockDiagonal'_eq_of_forall_blockEntry fun i b' b => ?_
     rcases b' with t' | u' <;> rcases b with t | u
@@ -153,9 +154,9 @@ theorem forall_mul_blockDiagonal'_eq_iff (hirr : ∀ s ∈ S, Matrix.IsIrreducib
 /-- The kernel of an intertwiner of the block diagonal form is trivial when its zero-slot block is
 invertible and every block slot lies in a gauge class with invertible class coefficients. -/
 private theorem eq_zero_of_mul_eq_zero_of_isUnit_classCoeff
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     {X : Matrix (BlockSpace D S z) (BlockSpace D S z) ℂ}
-    (hX : ∀ i : Fin d, X * Matrix.blockDiagonal' (blockOf D C i) =
+    (hX : ∀ i : α, X * Matrix.blockDiagonal' (blockOf D C i) =
       Matrix.blockDiagonal' (blockOf D C i) * X)
     (hcl : ∀ t : {s // s ∈ S}, ∃ s₀, t ∈ gaugeClass C s₀ ∧ IsUnit (classCoeff C X s₀))
     (h0 : IsUnit (zeroSlotBlock X)) {κ : Type*} {N : Matrix (BlockSpace D S z) κ ℂ}
@@ -170,8 +171,7 @@ private theorem eq_zero_of_mul_eq_zero_of_isUnit_classCoeff
       have h00 : ∀ (s : {s // s ∈ S}) (p : Fin (D s.val)),
           X ⟨Sum.inr u', 0⟩ ⟨Sum.inl s, p⟩ = 0 := fun s p => by
         rw [← blockEntry_apply X (Sum.inr u') (Sum.inl s) 0 p,
-          blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq hX u' s (hlet _ s.property)
-            (hirr _ s.property)]
+          blockEntry_inr_inl_eq_zero_of_mul_blockDiagonal'_eq hX u' s (hadm _ s.property)]
         rfl
       have h := congrFun (congrFun hXN ⟨Sum.inr u', 0⟩) k
       simpa [zeroSlotBlock, Matrix.mul_apply, Matrix.mulVec, dotProduct, Fintype.sum_sigma,
@@ -195,7 +195,7 @@ private theorem eq_zero_of_mul_eq_zero_of_isUnit_classCoeff
         (classIntertwinerInv C s₀ t * (Matrix.blockProj (slotSize D) (Sum.inl t.val) * N)) = 0 :=
       fun t' => by
         simpa [hXN, Matrix.mul_zero] using
-          (classIntertwinerInv_mul_blockProj_mul hirr hlet hX N s₀ t').symm
+          (classIntertwinerInv_mul_blockProj_mul hadm hX N s₀ t').symm
     obtain ⟨μi, hμi⟩ := hμ.exists_left_inv
     have hW : ∀ t'' : gaugeClass C s₀,
         classIntertwinerInv C s₀ t'' * (Matrix.blockProj (slotSize D) (Sum.inl t''.val) * N) =
@@ -228,14 +228,14 @@ private theorem eq_zero_of_mul_eq_zero_of_isUnit_classCoeff
 /-- An intertwiner of the block diagonal form is invertible when its zero-slot block is and every
 block slot lies in a gauge class with invertible class coefficients. -/
 private theorem isUnit_of_isUnit_classCoeff
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     {X : Matrix (BlockSpace D S z) (BlockSpace D S z) ℂ}
-    (hX : ∀ i : Fin d, X * Matrix.blockDiagonal' (blockOf D C i) =
+    (hX : ∀ i : α, X * Matrix.blockDiagonal' (blockOf D C i) =
       Matrix.blockDiagonal' (blockOf D C i) * X)
     (hcl : ∀ t : {s // s ∈ S}, ∃ s₀, t ∈ gaugeClass C s₀ ∧ IsUnit (classCoeff C X s₀))
     (h0 : IsUnit (zeroSlotBlock X)) : IsUnit X := by
   refine Matrix.mulVec_injective_iff_isUnit.1 fun v w hvw => ?_
-  have hN := eq_zero_of_mul_eq_zero_of_isUnit_classCoeff hirr hlet hX hcl h0
+  have hN := eq_zero_of_mul_eq_zero_of_isUnit_classCoeff hadm hX hcl h0
     (N := Matrix.of fun x (_ : Unit) => v x - w x) (by
       ext x k
       have := congrFun hvw x
@@ -249,16 +249,16 @@ private theorem isUnit_of_isUnit_classCoeff
 /-- **Invertibility**: an intertwiner of the block diagonal form is invertible exactly when
 every class coefficient matrix and the zero-slot block are invertible. -/
 theorem isUnit_iff_of_forall_mul_blockDiagonal'_eq
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     {X : Matrix (BlockSpace D S z) (BlockSpace D S z) ℂ}
-    (hX : ∀ i : Fin d, X * Matrix.blockDiagonal' (blockOf D C i) =
+    (hX : ∀ i : α, X * Matrix.blockDiagonal' (blockOf D C i) =
       Matrix.blockDiagonal' (blockOf D C i) * X) :
     IsUnit X ↔ (∀ s₀ : {s // s ∈ S}, IsUnit (classCoeff C X s₀)) ∧ IsUnit (zeroSlotBlock X) := by
   constructor
   · intro hu
     obtain ⟨Y, hXY, hYX⟩ : ∃ Y, X * Y = 1 ∧ Y * X = 1 :=
       ⟨hu.unit⁻¹.val, hu.unit.mul_inv, hu.unit.inv_mul⟩
-    have hY : ∀ i : Fin d, Y * Matrix.blockDiagonal' (blockOf D C i) =
+    have hY : ∀ i : α, Y * Matrix.blockDiagonal' (blockOf D C i) =
         Matrix.blockDiagonal' (blockOf D C i) * Y := fun i => by
       calc Y * Matrix.blockDiagonal' (blockOf D C i)
           = Y * (Matrix.blockDiagonal' (blockOf D C i) * X) * Y := by
@@ -266,13 +266,12 @@ theorem isUnit_iff_of_forall_mul_blockDiagonal'_eq
         _ = (Y * X) * Matrix.blockDiagonal' (blockOf D C i) * Y := by
             rw [← hX, ← Matrix.mul_assoc Y]
         _ = _ := by rw [hYX, Matrix.one_mul]
-    have hlet₀ : ∀ s ∈ S, 0 < D s → ∃ i, C s i ≠ 0 := fun s hs _ => hlet s hs
-    exact ⟨fun s₀ => ⟨⟨_, _, classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hirr hlet hX hY
-        hXY s₀, classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hirr hlet hY hX hYX s₀⟩, rfl⟩,
-      ⟨⟨_, _, zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hirr hlet₀ hX hXY,
-        zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hirr hlet₀ hY hYX⟩, rfl⟩⟩
+    exact ⟨fun s₀ => ⟨⟨_, _, classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hadm hX hY
+        hXY s₀, classCoeff_mul_classCoeff_of_mul_blockDiagonal'_eq hadm hY hX hYX s₀⟩, rfl⟩,
+      ⟨⟨_, _, zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hadm hX hXY,
+        zeroSlotBlock_mul_zeroSlotBlock_of_mul_blockDiagonal'_eq hadm hY hYX⟩, rfl⟩⟩
   · rintro ⟨hcl, h0⟩
-    exact isUnit_of_isUnit_classCoeff hirr hlet hX (fun t => ⟨t, self_mem_gaugeClass t, hcl t⟩) h0
+    exact isUnit_of_isUnit_classCoeff hadm hX (fun t => ⟨t, self_mem_gaugeClass t, hcl t⟩) h0
 
 open scoped Classical in
 /-- The class block prescribed by the class matrices `μ` on the representatives `R`. -/
@@ -298,13 +297,13 @@ private noncomputable def prescribedMatrix (R : Finset {s // s ∈ S})
 representatives and a prescribed zero-slot block give an intertwiner of the block diagonal form,
 invertible exactly when all prescribed blocks are. -/
 theorem exists_forall_mul_blockDiagonal'_eq_and_classCoeff_eq
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (R : Finset {s // s ∈ S})
     (hR : ∀ s : {s // s ∈ S}, ∃! r, r ∈ R ∧ IsGaugeRelated (C r.val) (C s.val))
     (μ : ∀ r : R, Matrix (gaugeClass C r.val) (gaugeClass C r.val) ℂ)
     (Y₀ : Matrix (Fin z) (Fin z) ℂ) :
     ∃ X : Matrix (BlockSpace D S z) (BlockSpace D S z) ℂ,
-      (∀ i : Fin d, X * Matrix.blockDiagonal' (blockOf D C i) =
+      (∀ i : α, X * Matrix.blockDiagonal' (blockOf D C i) =
         Matrix.blockDiagonal' (blockOf D C i) * X) ∧
       (∀ r : R, classCoeff C X r.val = μ r) ∧ zeroSlotBlock X = Y₀ ∧
       (IsUnit X ↔ (∀ r : R, IsUnit (μ r)) ∧ IsUnit Y₀) := by
@@ -327,7 +326,7 @@ theorem exists_forall_mul_blockDiagonal'_eq_and_classCoeff_eq
   have hzero : zeroSlotBlock X = Y₀ := by
     ext u' u
     rfl
-  have hXint : ∀ i : Fin d, X * Matrix.blockDiagonal' (blockOf D C i) =
+  have hXint : ∀ i : α, X * Matrix.blockDiagonal' (blockOf D C i) =
       Matrix.blockDiagonal' (blockOf D C i) * X := by
     refine mul_blockDiagonal'_eq_of_forall_blockEntry fun i b' b => ?_
     rcases b' with t' | u' <;> rcases b with t | u
@@ -342,7 +341,7 @@ theorem exists_forall_mul_blockDiagonal'_eq_and_classCoeff_eq
       rw [Matrix.mul_zero, Matrix.zero_mul]
   have hcoeff : ∀ r : R, classCoeff C X r.val = μ r := by
     intro r
-    have : NeZero (D r.val.val) := ⟨(dim_pos_of_exists_ne_zero (hlet _ r.val.property)).ne'⟩
+    have : NeZero (D r.val.val) := ⟨(dim_pos_of_exists_ne_zero (hadm _ r.val.property).2).ne'⟩
     ext t' t
     have hex : ∃ r' : R, t'.val ∈ gaugeClass C r'.val ∧ t.val ∈ gaugeClass C r'.val :=
       ⟨r, t'.property, t.property⟩
@@ -364,10 +363,10 @@ theorem exists_forall_mul_blockDiagonal'_eq_and_classCoeff_eq
   refine ⟨X, hXint, hcoeff, hzero, ?_⟩
   constructor
   · intro hu
-    obtain ⟨h1, h2⟩ := (isUnit_iff_of_forall_mul_blockDiagonal'_eq hirr hlet hXint).mp hu
+    obtain ⟨h1, h2⟩ := (isUnit_iff_of_forall_mul_blockDiagonal'_eq hadm hXint).mp hu
     exact ⟨fun r => hcoeff r ▸ h1 r.val, hzero ▸ h2⟩
   · rintro ⟨h1, h2⟩
-    refine isUnit_of_isUnit_classCoeff hirr hlet hXint (fun t => ?_) (hzero ▸ h2)
+    refine isUnit_of_isUnit_classCoeff hadm hXint (fun t => ?_) (hzero ▸ h2)
     obtain ⟨r, ⟨hrR, hrt⟩, -⟩ := hR t
     refine ⟨r, mem_gaugeClass.mpr hrt, ?_⟩
     rw [show classCoeff C X r = μ ⟨r, hrR⟩ from hcoeff ⟨r, hrR⟩]
@@ -376,7 +375,7 @@ theorem exists_forall_mul_blockDiagonal'_eq_and_classCoeff_eq
 /-- **The gauges to a fixed tensor** (pure algebra, no hypothesis on the tensors): if `X₀` is
 a gauge from `B` to `Â`, the gauges from `B` to `Â` are exactly `Z X₀` with `Z` invertible and
 commuting with every `Â^i`. -/
-theorem isUnit_and_forall_mul_eq_mul_iff_exists_eq_mul {n : ℕ} {B Â : MPSTensor d n}
+theorem isUnit_and_forall_mul_eq_mul_iff_exists_eq_mul {n : ℕ} {B Â : MPTensor α (Fin n)}
     {X₀ : Matrix (Fin n) (Fin n) ℂ} (h₀ : IsUnit X₀) (hX₀ : ∀ i, X₀ * B i = Â i * X₀)
     (X : Matrix (Fin n) (Fin n) ℂ) :
     (IsUnit X ∧ ∀ i, X * B i = Â i * X) ↔

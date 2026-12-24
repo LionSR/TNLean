@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import QICLean.Channel.Schwarz.Basic
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 /-!
 # Repeated bond copies of a product tensor

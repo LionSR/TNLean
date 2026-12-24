@@ -5,9 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Fusion and action multiplicities from arbitrary-boundary tensors
@@ -124,11 +134,13 @@ theorem isNIMRep_of_periodic_expansions_of_isInjective
     (hact : IsMPOSymmetricFamily O A (fun a x y ↦ (M a x y : ℂ)))
     (hInj : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv A) : IsNIMRep N M := by
-  obtain ⟨L, hL, hSpan⟩ :=
+  obtain ⟨L, -, hSpan⟩ :=
     MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
   intro a b x y
-  have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact hL
-    (hSpan.linearIndependent_mpv hD) a b x y
+  have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact
+    (fun x ↦ .of_isNormal (hInj x).isNormal (hD x))
+    (MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent (hSpan.linearIndependent_mpv hD))
+    a b x y
   exact_mod_cast he
 
 /-- A simultaneous span on the pair alphabet gives linear

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryWeights
+import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
 
 /-!
 # Marginals of actual finite history prefixes

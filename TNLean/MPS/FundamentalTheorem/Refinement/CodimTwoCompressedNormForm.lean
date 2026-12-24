@@ -6,6 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+public import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+public import Mathlib.RingTheory.FiniteType
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Normal form and gauge symmetries for `(m, 1)`-compressed subspaces in `M_{m+2}(ℂ)`
@@ -130,8 +135,7 @@ lemma c2ahatLM_apply_last {m : ℕ} (M : Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)
 
 /-- Standard `(m, 1)`-compressed normal form on `M_{m+2}(ℂ)`: every `M ∈ S` maps
 `span(e_0,...,e_{m-1})` into `ℂ e_m`, `v(S) = ℂᵐ`, `f ≢ 0`, and `S` has trivial common right and
-left kernels. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+left kernels. Source context: arXiv:1708.00029, Theorem 4.1. -/
 structure CodimTwoStd {m : ℕ} (S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)) : Prop where
   /-- Top-left `m × m` block vanishes on `S`. -/
   zero_topLeft : ∀ M ∈ S, ∀ i j : Fin m, M (castM i) (castM j) = 0
@@ -182,8 +186,7 @@ lemma CodimTwoStd.ab_no_ann {m : ℕ} {S : Submodule ℂ (Matrix (Fin (m + 2)) (
 /-! ## Section 2: Reduction of irreducible `(m, 1)`-compressed subspaces to `CodimTwoStd` -/
 
 /-- Every irreducible `(m, 1)`-compressed subspace `S ≤ M_{m+2}(ℂ)` (`m ≥ 1`) is conjugate to an
-irreducible subspace satisfying `CodimTwoStd`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+irreducible subspace satisfying `CodimTwoStd`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_conj_codimTwoStd_of_compressed {m : ℕ} (hm : 1 ≤ m)
     (S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ))
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

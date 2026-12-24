@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.CanonicalFormAncillaBlocking
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetry
 public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 
 /-!
 # Equivalence of conjugation-invariant MPUs when one rank is odd

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import QICLean.Kraus.Blocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 
 /-!
 # Telescoping the one-site corner products into a blocked diagonal corner

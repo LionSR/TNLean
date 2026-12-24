@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Isometry.IsometricCompression
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Analysis.Isometry.IsometricCompression
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Boundary spaces under rectangular physical embeddings

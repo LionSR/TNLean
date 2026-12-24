@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-public import Mathlib.Data.Finset.SymmDiff
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 
 /-!
 # Row-count bounds for actual scan prefixes

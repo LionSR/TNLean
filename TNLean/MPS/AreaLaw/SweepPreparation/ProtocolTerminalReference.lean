@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolInitialization
-public import QICLean.Analysis.TensorProduct.CyclicInsertion
-public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
-public import Mathlib.Data.List.Nodup
+import QICLean.Channel.PartialTrace.ProductReferenceDensityError
 
 /-!
 # The terminal sheet reference in its original copy coordinates

@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Finite-range Knabe gap for MPS parent Hamiltonians
@@ -47,15 +54,12 @@ to all rings by taking the minimum with finitely many positive bounds. The gap i
 the kernel: every eigenvalue is `0` or at least the gap. -/
 theorem hamiltonian_parentRingInteraction_gap_of_eventual_gap (A : MPTensor α (Fin D)) (R M : ℕ)
     {δ : ℝ} (hδ : 0 < δ)
-    (hGap : ∀ (N : ℕ) [NeZero N], M ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ :=
+    (hGap : ∀ (N : ℕ) [NeZero N], M ≤ N → HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian δ) :
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian γ :=
   Nat.exists_pos_forall_of_eventually
-    (P := fun N γ ↦ ∀ [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ → μ = 0 ∨ (γ : ℂ) ≤ μ)
+    (P := fun N γ ↦ ∀ [NeZero N], HasGapAboveKernel (parentRingInteraction A R N).hamiltonian γ)
     (fun _ _ _ hγδ h _ ↦ ManyBody.forall_hasEigenvalue_mono hγδ h)
     (fun N ↦ by
       by_cases hN : N = 0
@@ -76,15 +80,11 @@ The coefficient is the finite-range cyclic Knabe coefficient derived in
 theorem hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap
     (A : MPTensor α (Fin D)) {R m : ℕ} (hR : 1 ≤ R) (hmR : R ≤ m)
     {γ : ℝ} (hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ)
-    (hOpenGap : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (m + R - 1)).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
+    (hOpenGap : HasGapAboveKernel (parentChainInteraction A R (m + R - 1)).hamiltonian γ) :
     let δ : ℝ := ((m : ℝ) * γ - ((R : ℝ) - 1) ^ 2) /
       ((m : ℝ) - (R : ℝ) + 1)
     0 < δ ∧ ∀ (N : ℕ) (hN : 2 * m ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
+      HasGapAboveKernel (parentRingInteraction A R N).hamiltonian δ := by
   classical
   dsimp only
   have hm : 0 < m := by omega
@@ -144,13 +144,10 @@ gap \(\gamma>0\), some window of \(m\ge R\) interactions satisfies the strict in
 \((R-1)^2<m\gamma\) of the finite-range Knabe comparison. -/
 theorem exists_strict_window_of_parentChainInteraction_gap (A : MPTensor α (Fin D)) {R : ℕ}
     (hR : 1 ≤ R)
-    (hOpen : ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
+    (hOpen : ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian γ) :
     ∃ m : ℕ, R ≤ m ∧ ∃ γ : ℝ, 0 < γ ∧ ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ ∧
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A R (m + R - 1)).hamiltonian) μ →
-          μ = 0 ∨ (γ : ℂ) ≤ μ := by
+      HasGapAboveKernel (parentChainInteraction A R (m + R - 1)).hamiltonian γ := by
   obtain ⟨γ, hγ, hGap⟩ := hOpen
   obtain ⟨n, hn⟩ := exists_lt_nsmul hγ (((R : ℝ) - 1) ^ 2)
   refine ⟨max n R, le_max_right _ _, γ, hγ, hn.trans_le ?_, hGap _ (by omega)⟩
@@ -164,12 +161,10 @@ The comparison is the finite-range Knabe inequality of
 `docs/paper-gaps/knabe88_finite_range_coefficient.tex`. -/
 theorem exists_parentRingInteraction_gap_of_parentChainInteraction_gap (A : MPTensor α (Fin D))
     {R : ℕ} (hR : 1 ≤ R)
-    (hOpen : ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N → ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) [NeZero N], ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ (δ : ℂ) ≤ μ := by
+    (hOpen : ∃ γ : ℝ, 0 < γ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian δ := by
   obtain ⟨m, hm, γ, -, hnum, hGap⟩ := exists_strict_window_of_parentChainInteraction_gap A hR hOpen
   obtain ⟨hδ, hRing⟩ :=
     hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap A hR hm hnum

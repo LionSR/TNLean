@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
 public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
 public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-public import Mathlib.Analysis.Convex.Topology
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import QICLean.ManyBody.Sites.Template.Defs
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Initial region boundaries avoid the integer lattice
@@ -236,19 +232,6 @@ theorem initialBirthRegion_frontier_avoid_lattice (k₀ : ℕ)
   · exact havoid.2.1 hm
   · exact havoid.2.2.1 hm
   · exact havoid.2.2.2 hm
-
-/-- Initial open-region boundaries also contain no integer lattice point.
-Source: area-law Section 11, `prop:two-families`, lines 545–559,
-for the initial construction. -/
-theorem initialOpenRegion_frontier_avoid_lattice (k₀ : ℕ)
-    (Z : Finset (ℤ × ℤ)) (C : ℕ)
-    (a b : (k : ℕ) → Fin (2 ^ (pitchScaleIndex k - fineScaleIndex k)))
-    (hC : 2 ≤ C) (h₀ : 50000000 ≤ k₀)
-    (i : InitialRegionIndex dyadicOrigin k₀ Z C a b hC h₀) (v : ℤ × ℤ) :
-    integerPoint v ∉ frontier (initialOpenRegion dyadicOrigin k₀ Z C a b hC h₀ i) := by
-  intro hx
-  exact initialBirthRegion_frontier_avoid_lattice k₀ Z C a b hC h₀ i v
-    (frontier_interior_subset hx)
 
 /-- A lattice point belongs to an actual initial birth region exactly when it
 belongs to its initial open interior. Source: area-law Section 11,

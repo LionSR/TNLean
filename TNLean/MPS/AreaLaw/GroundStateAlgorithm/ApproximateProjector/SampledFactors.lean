@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
+import QICLean.Algebra.OperatorSchmidt.Bounds
 
 /-!
 # The left factors of the sampled projector

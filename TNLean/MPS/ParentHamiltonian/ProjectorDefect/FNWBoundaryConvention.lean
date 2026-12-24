@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!

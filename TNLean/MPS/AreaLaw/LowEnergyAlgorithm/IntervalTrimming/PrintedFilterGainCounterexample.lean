@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
-public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterTrimming
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Exact refutation of the printed ALVV final-filter gain and corrected odds contraction

@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
-public import QICLean.ManyBody.Hamiltonian.NegativeFrequency
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Normalized correlations depend only on the periodic MPS rays

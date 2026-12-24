@@ -6,7 +6,9 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Algebra.Matrix.ComplexOfRing
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Assembly lemmas for worked compression examples

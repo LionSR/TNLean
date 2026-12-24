@@ -5,14 +5,27 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 
 /-!
 # Prescribed gaps for long canonical open-chain interactions
@@ -56,9 +69,9 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
           _).symm.toLinearMap).starProjection -
         (leftBoundaryMapES A (K + L) Q).range.starProjection.comp
           (reassocTailBoundaryMapES A K L Q).range.starProjection‖ ≤ ε) :
-    ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) (p * M + q)).hamiltonian) z →
-        z = 0 ∨ (((1 - ε * Real.sqrt 2) ^ 2 * (1 - ε) : ℝ) : ℂ) ≤ z := by
+    HasGapAboveKernel
+      (parentChainInteraction A (2 * p) (p * M + q)).hamiltonian
+        ((1 - ε * Real.sqrt 2) ^ 2 * (1 - ε)) := by
   let N := p * M + q
   let κ := (1 - ε * Real.sqrt 2) ^ 2
   let U := LinearMap.ker
@@ -159,9 +172,8 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ N : ℕ, 2 * p ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian)
-          z → z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian (1 - η) := by
   let B := toTensorFromBlocks (μ := μ) A
   let ε := η / (4 * Real.sqrt 2)
   have hsqrt : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
@@ -197,7 +209,7 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
           ((groundSpace B n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
     fun n hn ↦ ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
       μ A hμ hS hSpan (by omega) hn
-  have hD : ∀ L, p ≤ L → ∀ K Q, 0 < Q →
+  have hD : ∀ L, p ≤ L → ∀ K Q,
       ‖((groundSpace B (K + L + Q)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection -
         (leftBoundaryMapES B (K + L) Q).range.starProjection.comp
@@ -206,24 +218,21 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
   intro N hN
   have hM : 2 ≤ N / p := (Nat.le_div_iff_mul_le hp0).2 (by simpa [mul_comm] using hN)
   have hq : N % p < p := Nat.mod_lt N hp0
-  let F (n : ℕ) : Prop := ∀ z : ℂ, Module.End.HasEigenvalue
-    (Matrix.toEuclideanLin (parentChainInteraction B (2 * p) n).hamiltonian) z →
-      z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z
+  let F (n : ℕ) : Prop := HasGapAboveKernel (parentChainInteraction B (2 * p) n).hamiltonian (1 - η)
   change F N
   suffices hAll : F (p * (N / p) + N % p) by
     simpa only [Nat.div_add_mod] using hAll
-  change ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-    (parentChainInteraction B (2 * p) (p * (N / p) + N % p)).hamiltonian) z →
-      z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z
+  change HasGapAboveKernel
+    (parentChainInteraction B (2 * p) (p * (N / p) + N % p)).hamiltonian (1 - η)
   by_cases hqzero : N % p = 0
   · rw [hqzero, Nat.add_zero]
     exact ManyBody.forall_hasEigenvalue_mono (by linarith)
       (hamiltonian_parentChainInteraction_gap_of_grouped_c3 B (M := N / p) hp0 hε.le hεlt
         (grouped_martingaleDifference_norm_le_of_projector_defect B hp0 hK hε.le
-          (fun K => hD p le_rfl K p hp0)))
+          (fun K => hD p le_rfl K p)))
   · exact ManyBody.forall_hasEigenvalue_mono hcoefsharp
       (hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal B hp0 hM
-        (Nat.pos_of_ne_zero hqzero) hq hK hε.le hεlt hD)
+        (Nat.pos_of_ne_zero hqzero) hq hK hε.le hεlt fun L hL K Q _ => hD L hL K Q)
 
 /-- The same near-one bound holds for inequivalent normal blocks without a
 normalization hypothesis. Independent primitive normalization preserves every
@@ -236,9 +245,8 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ N : ℕ, 2 * p ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian)
-          z → z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian (1 - η) := by
   obtain ⟨B, ρ, hP, hρ, hGauge, hGS⟩ :=
     exists_hasComplementaryFixedPointGap_family_of_isNormal A hNormal
   filter_upwards [eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub

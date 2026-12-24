@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Boundary.BoundaryIsometry
-public import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Normalization of physical boundary maps

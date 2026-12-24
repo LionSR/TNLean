@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.UnitInterval
-public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # Uniform gaps along a positive affine physical deformation
@@ -96,11 +99,9 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_positivePhysicalDef
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction (toTensorFromBlocks μ
-            (fun j => rotatePhysical (positivePhysicalDeformation Q γ) (A j))) 2 N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks μ (fun j => rotatePhysical
+          (positivePhysicalDeformation Q γ) (A j))) 2 N).hamiltonian δ := by
   obtain ⟨δ, hδ, hgap⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physicalAction
     A (S := 1) (R := 2) zero_lt_one hSpan le_rfl
@@ -178,10 +179,9 @@ theorem exists_uniform_positiveDeformedParentInteraction_gap
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ (N : ℕ) (hN : 2 ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+      HasGapAboveKernel
         (ManyBody.Interaction.translationInvariant N
-          (positiveDeformedParentInteraction Q (toTensorFromBlocks μ A) γ)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+          (positiveDeformedParentInteraction Q (toTensorFromBlocks μ A) γ)).hamiltonian δ := by
   have hParent (γ : unitInterval) : IsParentInteraction
       (toTensorFromBlocks μ (fun j => rotatePhysical (positivePhysicalDeformation Q γ) (A j)))
       2 (Matrix.toEuclideanLin

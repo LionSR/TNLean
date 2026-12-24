@@ -603,99 +603,100 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
 
 \input{chapter/ch21_mpdo_twisted_dimer_bond_simple}
 
-\begin{definition}[Bond insertion and removal]%
-    \label{def:mpdo_twisted_dimer_bond_channels}
-    \lean{MPOTensor.TwistedDimer.bondInsertionEquiv}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerRefine, MPOTensor.TwistedDimer.sigmaDimerCoarse}
+\begin{lemma}[Fixed points by insertion of a state]%
+    \label{thm:mpdo_rfp_state_insertion}
+    \lean{MPOTensor.isRFPViaTS_of_physClose2_eq_conj}
     \leanok
-    \uses{def:mpdo_twisted_dimer_controlled_flip,def:mpdo_twisted_dimer_bond_tensor}
-    Let $J$ be the basis permutation from an exterior site and an
-    inserted bond to two sites:
+    \uses{def:is_rfp_via_ts}
+    Let $\omega$ be a density operator on a finite-dimensional space
+    $\mathcal K$, let $J$ be a unitary that identifies the basis of one site
+    tensored with $\mathcal K$ with the basis of two sites, and let $U$ be a
+    unitary on two sites. Suppose that for every virtual boundary matrix $X$
+    the two-site and one-site physical closures of $M$ satisfy
     \begin{align}
-        J\ket{(l,r),(u,v)} & =\ket{(l,u),(v,r)}.
+        M_2(X) & =U J\bigl(M_1(X)\otimes\omega\bigr)J^\dagger U^\dagger.
         \notag
     \end{align}
-    Define the refinement and coarse-graining maps by
+    Then $M$ is a renormalization fixed point in the sense of
+    Definition~\ref{def:is_rfp_via_ts}.
+\end{lemma}
+\begin{proof}\leanok
+    Put
     \begin{align}
-        \mathcal T_Q(Y) & =J(Y\otimes\sigma)J^\dagger,
-        \notag                                                \\
-        \mathcal S_Q(W) & =\tr_{\mathrm{bond}}(J^\dagger WJ).
+        \mathcal T(Y) & =U J(Y\otimes\omega)J^\dagger U^\dagger,
+                      & \mathcal S(W)                            & =\tr_{\mathcal K}(J^\dagger U^\dagger WU J).
         \notag
     \end{align}
-    The partial trace is over the inserted bond, leaving the two
-    exterior qubits as a single physical site.
-\end{definition}
+    Preparation of the density operator $\omega$, permutation of basis
+    coordinates, conjugation with a unitary, and partial trace are
+    trace-preserving completely positive maps. The hypothesis is
+    $\mathcal T(M_1(X))=M_2(X)$. Since $\tr\omega=1$,
+    $\mathcal S(\mathcal T(Y))=Y$ for every $Y$, and therefore
+    $\mathcal S(M_2(X))=M_1(X)$.
+\end{proof}
 
-\begin{lemma}[Channel equations for the mixed-Bell dimer]%
+\begin{lemma}[Fixed points by insertion of a bond state]%
+    \label{thm:mpdo_rfp_bond_insertion}
+    \lean{MPOTensor.bondInsertionEquiv}
+    \lean{MPOTensor.isRFPViaTS_of_physClose2_eq_mul}
+    \leanok
+    \uses{def:is_rfp_via_ts}
+    Let each physical site split into a left and a right half, with basis
+    vectors $\ket{l,r}$, and let $\omega$ be a density operator on one right
+    and one left half. Suppose that for every virtual boundary matrix $X$ the
+    two-site and one-site physical closures of $M$ satisfy
+    \begin{align}
+        [M_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
+         & =[M_1(X)]_{(l,r),(l',r')}\,\omega_{(u,v),(u',v')}.
+        \notag
+    \end{align}
+    Then $M$ is a renormalization fixed point in the sense of
+    Definition~\ref{def:is_rfp_via_ts}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:mpdo_rfp_state_insertion}
+    Apply Lemma~\ref{thm:mpdo_rfp_state_insertion} with $U=\Id$ and
+    $J\ket{(l,r),(u,v)}=\ket{(l,u),(v,r)}$.
+\end{proof}
+
+\begin{lemma}[The mixed-Bell dimer is a renormalization fixed point]%
     \label{thm:mpdo_twisted_dimer_bond_rfp}
     \lean{MPOTensor.TwistedDimer.sigmaDimer_physClose1, MPOTensor.TwistedDimer.sigmaDimer_mul}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerRefine_isChannel}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_isChannel}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_refine}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerRefine_physClose1}
-    \lean{MPOTensor.TwistedDimer.sigmaDimerCoarse_physClose2}
+    \lean{MPOTensor.TwistedDimer.sigmaDimer_physClose2}
     \lean{MPOTensor.TwistedDimer.sigmaDimer_isRFPViaTS}
     \leanok
-    \uses{def:mpdo_twisted_dimer_bond_channels,def:is_rfp_via_ts}
-    The maps $\mathcal T_Q$ and $\mathcal S_Q$ of
-    Definition~\ref{def:mpdo_twisted_dimer_bond_channels} are trace-preserving
-    completely positive maps.
-    For every one-site operator $Y$,
-    $\mathcal S_Q(\mathcal T_Q(Y))=Y$.
-    For every virtual boundary matrix $X\in\MN{4}$, the
-    one-site and two-site physical closures satisfy
+    \uses{def:mpdo_twisted_dimer_controlled_flip,def:mpdo_twisted_dimer_bond_tensor,def:is_rfp_via_ts}
+    For every virtual boundary matrix $X\in\MN{4}$, the physical closures of
+    $Q$ satisfy
     \begin{align}
-        \mathcal T_Q(Q_1(X)) & =Q_2(X),
-        \notag                          \\
-        \mathcal S_Q(Q_2(X)) & =Q_1(X).
+        [Q_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
+         & =[Q_1(X)]_{(l,r),(l',r')}\,\sigma_{(u,v),(u',v')}.
         \notag
     \end{align}
     Thus $Q$ is a renormalization fixed point in the sense of
     Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpdo_twisted_dimer_factor_normalization,def:mpdo_twisted_dimer_bond_tensor,lem:mpdo_twisted_dimer_bond_state_entries}
-    Preparation of the positive trace-one state $\sigma$, permutation
-    of basis coordinates, and partial trace are trace-preserving completely
-    positive maps.
-    Tracing out the prepared state proves
-    $\mathcal S_Q(\mathcal T_Q(Y))=Y$.
-    For the refinement equation, fix independent ket and bra indices
-    $l,r,l',r',u,v,u',v'\in\{0,1\}$. Multiplication of matrix units gives
+    \uses{thm:mpdo_rfp_bond_insertion,thm:mpdo_twisted_dimer_factor_normalization,def:mpdo_twisted_dimer_bond_tensor,lem:mpdo_twisted_dimer_bond_state_entries}
+    Multiplication of matrix units gives
     \begin{align}
-        Q^{(l,r),(l',r')}Q^{(u,v),(u',v')}
+        Q^{(l,u),(l',u')}Q^{(v,r),(v',r')}
          & =\begin{cases}
-                C_{ll'}C_{uu'}E_{(l,l'),(v,v')}
-                  & \text{if } r=u \text{ and } r'=u', \\
+                C_{ll'}C_{vv'}E_{(l,l'),(r,r')}
+                  & \text{if } u=v \text{ and } u'=v', \\
                 0 & \text{otherwise}.
             \end{cases}
         \notag
     \end{align}
-    For every boundary matrix $X\in\MN{4}$, the one-site
-    closure has entries $[Q_1(X)]_{(l,r),(l',r')}=C_{ll'}X_{(r,r'),(l,l')}$.
-    Put $a=((l,r),(u,v))$ and $b=((l',r'),(u',v'))$.
-    The definition of the insertion map and
-    Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} give
-    \begin{align}
-        [\mathcal T_Q(Q_1(X))]_{a,b}
-         & =[Q_1(X)]_{(l,v),(l',v')}\sigma_{(r,u),(r',u')}
-        \notag                                             \\
-         & =\begin{cases}
-                C_{ll'}C_{uu'}X_{(v,v'),(l,l')}
-                  & \text{if } r=u \text{ and } r'=u', \\
-                0 & \text{otherwise}
-            \end{cases}
-        \notag                                             \\
-         & =[Q_2(X)]_{a,b}.
-        \notag
-    \end{align}
-    Thus the refinement equation holds for arbitrary boundary matrices.
-    Applying $\mathcal S_Q\mathcal T_Q=\id$ gives the coarse-graining equation.
+    The one-site closure has entries
+    $[Q_1(X)]_{(l,r),(l',r')}=C_{ll'}X_{(r,r'),(l,l')}$, and by
+    Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries} the remaining factor
+    $C_{vv'}$ with the two matching conditions is
+    $\sigma_{(u,v),(u',v')}$. The operator $\sigma$ is positive with trace one,
+    so Lemma~\ref{thm:mpdo_rfp_bond_insertion} applies.
 \end{proof}
 
-These channel equations establish that the mixed-Bell bond dimer is a
-renormalization fixed point, with nonzero bond-state eigenvalues $7/8$
-and $1/8$.
+The nonzero eigenvalues of the bond state are $7/8$ and $1/8$.
 
 \begin{definition}[On-site separation of bond qubits and flags]%
     \label{def:mpdo_twisted_dimer_onsite_split}
@@ -755,93 +756,49 @@ qubits from the site flags.
 
 \begin{lemma}[The twisted quantum dimer is a renormalization fixed point]%
     \label{thm:mpdo_twisted_dimer_is_rfp_via_ts}
-    \lean{MPOTensor.TwistedDimer.refineMap}
-    \lean{MPOTensor.TwistedDimer.refineMap_isChannel}
-    \lean{MPOTensor.TwistedDimer.refineMap_physClose1}
-    \lean{MPOTensor.TwistedDimer.coarseMap}
-    \lean{MPOTensor.TwistedDimer.coarseMap_isChannel}
-    \lean{MPOTensor.TwistedDimer.coarseMap_physClose2}
+    \lean{MPOTensor.TwistedDimer.cellInsertionEquiv}
+    \lean{MPOTensor.TwistedDimer.outerCellEquiv}
+    \lean{MPOTensor.TwistedDimer.twoSiteUnitary}
+    \lean{MPOTensor.TwistedDimer.twoSiteUnitary_conjTranspose_mul}
+    \lean{MPOTensor.TwistedDimer.physClose2_T_eq_conj}
     \lean{MPOTensor.TwistedDimer.isRFPViaTS_T}
     \leanok
-    \uses{def:is_rfp_via_ts,def:mpdo_twisted_dimer_tensor}
-    The twisted quantum dimer of
+    \uses{def:is_rfp_via_ts,def:mpdo_twisted_dimer_tensor,def:mpdo_twisted_dimer_controlled_flip}
+    Let $J$ regroup a site and an inserted bond and flag into two sites,
+    \begin{align}
+        J\ket{l,r,f}\ket{u,v}\ket{g} & =\ket{l,u,f+g}\ket{v,r,g},
+        \notag
+    \end{align}
+    with addition modulo two, and let $\widetilde V$ be the controlled
+    Bell-sign flip $V$ of
+    Definition~\ref{def:mpdo_twisted_dimer_controlled_flip} acting on the bond
+    $(u,v)$ and the flag $g$ of the second site. For every bond matrix $X$ the
+    physical closures of the twisted quantum dimer satisfy
+    \begin{align}
+        M_2(X) & =\widetilde V J\bigl(M_1(X)\otimes\sigma\otimes\tfrac12\Id\bigr)
+        J^\dagger\widetilde V^\dagger.
+        \notag
+    \end{align}
+    Consequently the twisted quantum dimer of
     Definition~\ref{def:mpdo_twisted_dimer_tensor} is a renormalization fixed
     point in the sense of Definition~\ref{def:is_rfp_via_ts}.
-    The refinement map $\mathcal T$ is completely positive and trace preserving,
-    with eight Kraus operators, labelled by the two prepared site flags
-    $f_1,f_2$ and a bond label $\varepsilon$. It prepares those two flags
-    on the output sites together with the bond state
-    $(\ket{00}+(-1)^\varepsilon\ket{11})/\sqrt2$ on their shared bond,
-    with weight $x$ for $\varepsilon=0$ and $y$ for $\varepsilon=1$,
-    and is supported on the incoming flag $f=f_1+f_2+\varepsilon$.
-    Flag addition is modulo two.
-    The coarse-graining map $\mathcal S$ is completely positive and trace
-    preserving, with sixteen Kraus operators, labelled by a member of the orthonormal
-    bond basis $(\ket{00}\pm\ket{11})/\sqrt2$, $\ket{01}$, $\ket{10}$
-    together with the two site flags. It measures the shared bond pair
-    in that basis, reads the two flags, and returns the outer site qubits
-    with flag $f_1+f_2+s$, where $s$ is one for the antisymmetric bond
-    outcome and zero otherwise. These maps satisfy
-    $\mathcal T[M_1(X)]=M_2(X)$ and $\mathcal S[M_2(X)]=M_1(X)$
-    for every bond matrix $X$.
     This example is motivated by the question of
     \cite[lines~995--1010]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_twisted_dimer_tensor,thm:mpdo_twisted_dimer_closures}
-    Fix a one-site basis index $(l,r,f)$. The two-site indices in the
-    support of a refinement Kraus operator carry the outer bits $l$ and
-    $r$, the two prepared flags, and a free shared bond bit. Each of the
-    four labels with $f_1+f_2+\varepsilon=f$ therefore contributes twice
-    the squared amplitude $w_\varepsilon/4$, where $w_0=x$ and $w_1=y$.
-    Two of the four labels carry each value of $\varepsilon$, and the
-    total is $x+y=1$. Supports belonging to distinct one-site basis
-    indices are disjoint, so the off-diagonal entries vanish and the
-    Kraus operators resolve the identity.
-    For the intertwining relation, the flag signs multiply as
-    $(\tau_k)_{f_1f_1}(\tau_k)_{f_2f_2}=(\tau_k)_{gg}$ with $g=f_1+f_2$.
-    For shared bond bits $b,b'$, the two prepared bond states give
-    \begin{align}
-        \frac{x}{4}+(-1)^{b+b'}\frac{y}{4} & =\frac12\,C_0[b,b'],
-        \notag                                                    \\
-        \frac{x}{4}-(-1)^{b+b'}\frac{y}{4} & =\frac12\,C_1[b,b'].
-        \notag
-    \end{align}
-    These are exactly the coefficients in the two-site closure of
-    Lemma~\ref{thm:mpdo_twisted_dimer_closures}.
-
-    For the coarse-graining map, write $B_v(b_1,b_2)$ for the amplitude of
-    the bond-basis vector $v$ at $(b_1,b_2)$. Its orthonormality gives
-    \begin{align}
-        \sum_v B_v(b_1,b_2)B_v(c_1,c_2)
-         & =\delta_{b_1c_1}\delta_{b_2c_2}.
-        \notag
-    \end{align}
-    The sum over the two site flags is
-    \begin{align}
-        \sum_{f_1,f_2}
-        \delta_{f_1F_1}\delta_{f_2F_2}
-        \delta_{f_1F'_1}\delta_{f_2F'_2}
-         & =\delta_{F_1F'_1}\delta_{F_2F'_2}.
-        \notag
-    \end{align}
-    Orthonormality of the bond basis and the flag Kronecker deltas
-    identify all six bits of the two-site indices and give the resolution
-    of the identity. On the support of the two-site closure, the two bond
-    qubits of each argument agree, so the outcomes $\ket{01}$ and
-    $\ket{10}$ contribute nothing. The symmetric and antisymmetric Bell
-    outcomes contribute $\frac12(\pm1)^{b+b'}$.
-    Summing over the two flag pairs compatible with the output flag
-    leaves, for each block label $k$, the identity
-    \begin{align}
-        \frac12\Bigl(\sum_{b,b'}C_k[b,b']
-        +(\tau_k)_{11}\sum_{b,b'}(-1)^{b+b'}C_k[b,b']\Bigr) & =1.
-        \notag
-    \end{align}
-    The left side is $\frac12(\frac74+\frac14)=1$ in both cases:
-    for $k=0$ the alternating sum is $\frac14$ and the flag sign is $1$,
-    and for $k=1$ it is $-\frac14$ and the flag sign is $-1$.
-    The remaining factor is the one-site coefficient
-    $\frac12\,C_k[l,l']\,(\tau_k)_{ff} \delta_{ff'}$ of
-    Lemma~\ref{thm:mpdo_twisted_dimer_closures}.
+    \uses{thm:mpdo_rfp_state_insertion,thm:mpdo_twisted_dimer_closures,lem:mpdo_twisted_dimer_bond_state_entries,lem:mpdo_twisted_dimer_controlled_flip,thm:mpdo_twisted_dimer_factor_normalization}
+    By Lemma~\ref{thm:mpdo_twisted_dimer_closures}, the block $k$ contributes
+    to $M_1(X)$ the coefficient $\frac12C_k[l,l']$, the flag operator $Z^k$,
+    and an entry of $X$. Since $(-1)^{k(f+g)}=(-1)^{kf}(-1)^{kg}$, the regrouped
+    operator $J(M_1(X)\otimes\sigma\otimes\frac12\Id)J^\dagger$ is, in the block
+    $k$, a factor $F_k(X)$ on the outer qubits and the first flag, tensored
+    with $\frac12\sigma\otimes Z^k$ on the inner bond and the second flag.
+    By Lemma~\ref{lem:mpdo_twisted_dimer_controlled_flip}, conjugation by $V$
+    turns the latter into $\frac12\sigma_k\otimes Z^k$ and leaves $F_k(X)$
+    unchanged. By Lemma~\ref{lem:mpdo_twisted_dimer_bond_state_entries}, the
+    entries of $\sigma_k$ are $C_k[v,v']$ under the two bond-matching
+    conditions $u=v$, $u'=v'$, so the sum over $k$ is the two-site closure of
+    Lemma~\ref{thm:mpdo_twisted_dimer_closures}. The operator
+    $\sigma\otimes\frac12\Id$ is positive with trace one, and
+    Lemma~\ref{thm:mpdo_rfp_state_insertion} applies.
 \end{proof}

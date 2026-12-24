@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import QICLean.Representation.Character.SemiRegularGroupAlgebra
 public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-public import TNLean.PEPS.Injectivity.Charge.RegularTwoSitePhysicalChargeMeasurement
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The two character slices of the actual correlated charge pair

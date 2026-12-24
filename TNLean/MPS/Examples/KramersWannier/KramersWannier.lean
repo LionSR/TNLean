@@ -5,13 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Kraus.Injectivity
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierTensor
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Kramers–Wannier fusion `D~² = 2^L (1 + η) T` on the periodic Ising chain
@@ -75,9 +72,8 @@ equation acts on the bosonic Ising chain.
 * `KWExample.kwSquare_dim_eq`: the dimension count `4 = 2 + 2 + 0`.
 * `KWExample.kwSquare_remainder_eq_zero`: the remainder of the compression vanishes identically
   (the extension splits).
-* `KWExample.kwSquare_mul_right0_eq`, `KWExample.kwSquare_mul_right1_eq`,
-  `KWExample.left0_mul_kwSquare_eq`, `KWExample.left1_mul_kwSquare_eq`: the four explicit
-  sitewise intertwiner identities of the split case.
+* `KWExample.kwSquare_mul_right`, `KWExample.left_mul_kwSquare`: the explicit sitewise
+  intertwiner identities of the split case.
 
 ## References
 
@@ -125,25 +121,10 @@ theorem flipShiftMPS_isNormal : Kraus.IsNormal flipShiftTensor :=
 
 /-! ### The stacked tensor of the square of the duality -/
 
-/-- The integer entries of the stacked product tensor `B^{s's} = ∑_m W^{s'm} ⊗ W^{ms}` of bond
-dimension four (construction note, §1.3). -/
-def kwSquareInt : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
-  | (0, 0) => !![1, 1, 1, 1; 0, 0, 0, 0; 1, -1, 1, -1; 0, 0, 0, 0]
-  | (0, 1) => !![0, 0, 0, 0; 1, 1, 1, 1; 0, 0, 0, 0; -1, 1, -1, 1]
-  | (1, 0) => !![1, 1, -1, -1; 0, 0, 0, 0; -1, 1, 1, -1; 0, 0, 0, 0]
-  | (1, 1) => !![0, 0, 0, 0; 1, 1, -1, -1; 0, 0, 0, 0; 1, -1, -1, 1]
-
 /-- The stacked product tensor of `Dtilde^2`, of bond dimension four (construction note, §1.3). -/
 def kwSquare : MPOTensor 2 4 := MPOTensor.mulTensor kwTensor kwTensor
 
-theorem kwSquare_eq (a : Fin 2 × Fin 2) : kwSquare a = complexOfInt (kwSquareInt a) := by
-  have h : kwSquare a = complexOfInt (mulIntTensor kwIntTensor kwIntTensor a) :=
-    mulTensor_complexOfRing _ kwIntTensor kwIntTensor a
-  have hint : ∀ b, mulIntTensor kwIntTensor kwIntTensor b = kwSquareInt b := by
-    decide
-  rw [h, hint]
-
-/-! ### The two target blocks and the flag -/
+/-! ### The two target blocks and the fusion tensors -/
 
 /-- The slots of the compression: the translation and flipped-translation targets. -/
 abbrev kwSquareSlots : Finset (Fin 2) := Finset.univ
@@ -175,145 +156,28 @@ theorem kwSquareTargets_eq (s : Fin 2) (a : Fin 2 × Fin 2) :
   · change (2 : ℂ) • complexOfInt (flipShiftIntTensor a) = _
     exact (complexOfInt_two_smul _).symm
 
-/-- The change of bond coordinates of the note: `2G` is integral and `G^{-1}` is integral
-(construction note, §1.3). This is the numerator `2G`. -/
-def kwSquareGaugeInt : Matrix (Fin 4) (Fin 4) ℤ :=
-  !![1, 0, 1, 0; 0, 1, 0, -1; 1, 0, -1, 0; 0, 1, 0, 1]
-
-/-- The inverse change of bond coordinates, which is integral (construction note, §1.3). -/
-def kwSquareGaugeInvInt : Matrix (Fin 4) (Fin 4) ℤ :=
-  !![1, 0, 1, 0; 0, 1, 0, 1; 1, 0, -1, 0; 0, -1, 0, 1]
-
-theorem kwSquareGauge_mul_inv_int :
-    kwSquareGaugeInt * kwSquareGaugeInvInt =
-      !![2, 0, 0, 0; 0, 2, 0, 0; 0, 0, 2, 0; 0, 0, 0, 2] := by decide
-
-theorem kwSquareGaugeInv_mul_int :
-    kwSquareGaugeInvInt * kwSquareGaugeInt =
-      !![2, 0, 0, 0; 0, 2, 0, 0; 0, 0, 2, 0; 0, 0, 0, 2] := by decide
-
-/-- The gauge matrix `G = (1/2)[[1,0,1,0],[0,1,0,-1],[1,0,-1,0],[0,1,0,1]]` of the note
+/-- The integer numerators `2 W_1`, `2 W_2` of the compressions out of the bond space
 (construction note, §1.3). -/
-def kwSquareGaugeMat : Matrix (Fin 4) (Fin 4) ℂ := (1 / 2 : ℂ) • complexOfInt kwSquareGaugeInt
+def kwSquareLeftInt : Fin 2 → Matrix (Fin 2) (Fin 4) ℤ
+  | 0 => !![1, 0, 1, 0; 0, 1, 0, -1]
+  | 1 => !![1, 0, -1, 0; 0, 1, 0, 1]
 
-/-- The inverse gauge matrix `G^{-1}` of the note, which is integral. -/
-def kwSquareGaugeInvMat : Matrix (Fin 4) (Fin 4) ℂ := complexOfInt kwSquareGaugeInvInt
-
-theorem kwSquareGaugeMat_mul_inv : kwSquareGaugeMat * kwSquareGaugeInvMat = 1 := by
-  rw [kwSquareGaugeMat, kwSquareGaugeInvMat, smul_mul_assoc, ← complexOfInt_mul,
-    kwSquareGauge_mul_inv_int]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [complexOfInt_apply, Matrix.one_apply]
-
-theorem kwSquareGaugeInvMat_mul : kwSquareGaugeInvMat * kwSquareGaugeMat = 1 := by
-  rw [kwSquareGaugeMat, kwSquareGaugeInvMat, mul_smul_comm, ← complexOfInt_mul,
-    kwSquareGaugeInv_mul_int]
-  ext i j
-  fin_cases i <;> fin_cases j <;> norm_num [complexOfInt_apply, Matrix.one_apply]
-
-/-- The block ordering of the compression: no zero slots, both blocks are targets. -/
-def kwSquareOrd : BlockIndex kwSquareSlots 0 ≃ Fin 2 where
-  toFun := Sum.elim (fun s => s.val) fun t => t.elim0
-  invFun s := Sum.inl ⟨s, Finset.mem_univ s⟩
-  left_inv := by decide
-  right_inv _ := rfl
-
-/-- The position in the flag of the first coordinate of each block. -/
-def kwSquareOffset : BlockIndex kwSquareSlots 0 → ℕ :=
-  Sum.elim (fun s => ![0, 2] s.val) fun t => t.elim0
-
-/-- The bond coordinate attached to a graded coordinate. -/
-def kwSquareCoordNat (x : BlockSpace kwSquareBlockDim kwSquareSlots 0) : ℕ :=
-  kwSquareOffset x.1 + (x.2 : ℕ)
-
-theorem kwSquareCoordNat_lt (x : BlockSpace kwSquareBlockDim kwSquareSlots 0) :
-    kwSquareCoordNat x < 4 := by
-  revert x
-  decide
-
-/-- The labelling of the four bond coordinates by the graded block space. -/
-def kwSquareTau : BlockSpace kwSquareBlockDim kwSquareSlots 0 ≃ Fin 4 where
-  toFun x := ⟨kwSquareCoordNat x, kwSquareCoordNat_lt x⟩
-  invFun
-    | 0 => ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, 0⟩
-    | 1 => ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, 1⟩
-    | 2 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, 0⟩
-    | 3 => ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, 1⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The gauge of the compression, following the note's `G`. -/
-def kwSquareGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace kwSquareBlockDim kwSquareSlots 0 → ℂ) :=
-  gaugeOfMatrix kwSquareTau kwSquareGaugeMat kwSquareGaugeInvMat kwSquareGaugeMat_mul_inv
-    kwSquareGaugeInvMat_mul
-
-/-- The raw conjugated letters `2G B^{s's} G^{-1}` before the factor `1/2` built into the gauge
-is divided out (construction note, §1.3: `G B G^{-1} = diag(2T, 2ηT)`, doubled here
-since `kwSquareGaugeInt`
-is `2G`). -/
-def kwSquareConjRawInt : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
-  | (0, 0) => !![4, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 4; 0, 0, 0, 0]
-  | (0, 1) => !![0, 0, 0, 0; 4, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 4]
-  | (1, 0) => !![0, 4, 0, 0; 0, 0, 0, 0; 0, 0, 4, 0; 0, 0, 0, 0]
-  | (1, 1) => !![0, 0, 0, 0; 0, 4, 0, 0; 0, 0, 0, 0; 0, 0, 4, 0]
-
-theorem kwSquareConj_raw_int (a : Fin 2 × Fin 2) :
-    kwSquareGaugeInt * kwSquareInt a * kwSquareGaugeInvInt = kwSquareConjRawInt a := by
-  revert a
-  decide
-
-/-- The letters of the compression in the block coordinates: block diagonal, with the two
-target blocks `2T` and `2ηT` (construction note, §1.3). -/
-def kwSquareConjInt : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
-  | (0, 0) => !![2, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 2; 0, 0, 0, 0]
-  | (0, 1) => !![0, 0, 0, 0; 2, 0, 0, 0; 0, 0, 0, 0; 0, 0, 0, 2]
-  | (1, 0) => !![0, 2, 0, 0; 0, 0, 0, 0; 0, 0, 2, 0; 0, 0, 0, 0]
-  | (1, 1) => !![0, 0, 0, 0; 0, 2, 0, 0; 0, 0, 0, 0; 0, 0, 2, 0]
-
-theorem kwSquareConjRawInt_eq_two_smul (a : Fin 2 × Fin 2) :
-    kwSquareConjRawInt a = (2 : ℤ) • kwSquareConjInt a := by
-  revert a
-  decide
-
-theorem kwSquare_conjTarget (a : Fin 2 × Fin 2) :
-    kwSquareGaugeMat * complexOfInt (kwSquareInt a) * kwSquareGaugeInvMat =
-      complexOfInt (kwSquareConjInt a) := by
-  have hraw : kwSquareGaugeMat * complexOfInt (kwSquareInt a) * kwSquareGaugeInvMat =
-      (1 / 2 : ℂ) • complexOfInt (kwSquareConjRawInt a) := by
-    rw [kwSquareGaugeMat, kwSquareGaugeInvMat, Matrix.smul_mul, Matrix.smul_mul,
-      ← complexOfInt_mul, ← complexOfInt_mul, kwSquareConj_raw_int]
-  rw [hraw, kwSquareConjRawInt_eq_two_smul, complexOfInt_two_smul, smul_smul,
-    show (1 / 2 : ℂ) * 2 = 1 by norm_num, one_smul]
-
-theorem kwSquare_conjMatrix (a : Fin 2 × Fin 2) :
-    conjMatrix kwSquareGauge (kwSquare a) =
-      (complexOfInt (kwSquareConjInt a)).submatrix kwSquareTau kwSquareTau := by
-  rw [kwSquareGauge, conjMatrix_gaugeOfMatrix, kwSquare_eq, kwSquare_conjTarget]
+/-- The integer entries of the compressions `V_1`, `V_2` into the bond space (construction note,
+§1.3). -/
+def kwSquareRightInt : Fin 2 → Matrix (Fin 4) (Fin 2) ℤ
+  | 0 => !![1, 0; 0, 1; 1, 0; 0, -1]
+  | 1 => !![1, 0; 0, 1; -1, 0; 0, 1]
 
 /-! ### The compression datum -/
-
-private theorem kwSquare_offDiag_int (a : Fin 2 × Fin 2)
-    (x y : BlockSpace kwSquareBlockDim kwSquareSlots 0) (h : x.1 ≠ y.1) :
-    kwSquareConjInt a (kwSquareTau x) (kwSquareTau y) = 0 := by
-  revert a x y
-  decide
-
-private theorem kwSquare_matched_int (a : Fin 2 × Fin 2) (s : Fin 2)
-    (p q : Fin (kwSquareBlockDim s)) :
-    kwSquareConjInt a (kwSquareTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, p⟩)
-        (kwSquareTau ⟨Sum.inl ⟨s, Finset.mem_univ s⟩, q⟩) = kwSquareTargetsInt s a p q := by
-  revert a
-  fin_cases s <;> revert p q <;> decide
 
 /-- **The multi-block asymmetric compression datum of the Kramers–Wannier square**
 (construction note,
 Theorem 7.7, clauses (i)–(iii)). There are no zero slots: `D~²` is fully split into `2T` and
 `2ηT`. -/
 def kwSquare_compression : MultiBlockCompression kwSquare kwSquareSlots kwSquareTargets :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) kwSquareOrd kwSquareTau kwSquareGauge
-    kwSquareConjInt kwSquare_conjMatrix kwSquareTargetsInt kwSquareTargets_eq
-    (fun a => MultiBlockCompression.triangular_of_offDiag (by exact kwSquare_offDiag_int a))
-    (fun a s p q => by exact kwSquare_matched_int a s.val p q) fun _ t => t.elim0
+  .ofRingFusionTensors (Int.castRingHom ℂ) 0 rfl (mulIntTensor kwIntTensor kwIntTensor)
+    (mulTensor_complexOfRing _ _ _) kwSquareTargetsInt kwSquareTargets_eq kwSquareRightInt
+    kwSquareLeftInt 2 (by norm_num) (by decide) (by decide)
 
 /-! ### Consequences -/
 
@@ -345,139 +209,48 @@ theorem kwSquare_dim_eq : (4 : ℕ) = ∑ s ∈ kwSquareSlots, kwSquareBlockDim 
 
 /-! ### The explicit compression pair and the vanishing remainder -/
 
-/-- The left compression witness `W_1 = (1/2)[[1,0,1,0],[0,1,0,-1]]` of the note (construction note,
-§1.3). -/
-def kwSquareLeft0Int : Matrix (Fin 2) (Fin 4) ℤ := !![1, 0, 1, 0; 0, 1, 0, -1]
+/-- The compressions `W_1 = (1/2)[[1,0,1,0],[0,1,0,-1]]` and `W_2 = (1/2)[[1,0,-1,0],[0,1,0,1]]`
+out of the bond space (construction note, §1.3). -/
+def kwSquareLeft (s : Fin 2) : Matrix (Fin 2) (Fin 4) ℂ :=
+  (2 : ℂ)⁻¹ • complexOfInt (kwSquareLeftInt s)
 
-/-- The left compression witness `W_2 = (1/2)[[1,0,-1,0],[0,1,0,1]]` of the note (construction note,
-§1.3). -/
-def kwSquareLeft1Int : Matrix (Fin 2) (Fin 4) ℤ := !![1, 0, -1, 0; 0, 1, 0, 1]
+/-- The compressions `V_1 = [[1,0],[0,1],[1,0],[0,-1]]` and `V_2 = [[1,0],[0,1],[-1,0],[0,1]]`
+into the bond space (construction note, §1.3). -/
+def kwSquareRight (s : Fin 2) : Matrix (Fin 4) (Fin 2) ℂ := complexOfInt (kwSquareRightInt s)
 
-/-- The right compression witness `V_1 = [[1,0],[0,1],[1,0],[0,-1]]` of the note (construction note,
-§1.3). -/
-def kwSquareRight0Int : Matrix (Fin 4) (Fin 2) ℤ := !![1, 0; 0, 1; 1, 0; 0, -1]
+theorem kwSquare_left_eq (s : Fin 2) :
+    kwSquare_compression.left ⟨s, Finset.mem_univ s⟩ = kwSquareLeft s :=
+  (MultiBlockCompression.left_ofFusionTensors _).trans (by simp [kwSquareLeft])
 
-/-- The right compression witness `V_2 = [[1,0],[0,1],[-1,0],[0,1]]` of the note (construction note,
-§1.3). -/
-def kwSquareRight1Int : Matrix (Fin 4) (Fin 2) ℤ := !![1, 0; 0, 1; -1, 0; 0, 1]
-
-/-- The left compression witness `W_1`. -/
-def kwSquareLeft0 : Matrix (Fin 2) (Fin 4) ℂ := (1 / 2 : ℂ) • complexOfInt kwSquareLeft0Int
-
-/-- The left compression witness `W_2`. -/
-def kwSquareLeft1 : Matrix (Fin 2) (Fin 4) ℂ := (1 / 2 : ℂ) • complexOfInt kwSquareLeft1Int
-
-/-- The right compression witness `V_1`. -/
-def kwSquareRight0 : Matrix (Fin 4) (Fin 2) ℂ := complexOfInt kwSquareRight0Int
-
-/-- The right compression witness `V_2`. -/
-def kwSquareRight1 : Matrix (Fin 4) (Fin 2) ℂ := complexOfInt kwSquareRight1Int
-
-theorem kwSquareLeft0_eq :
-    kwSquare_compression.left ⟨0, Finset.mem_univ 0⟩ = kwSquareLeft0 := by
-  rw [MultiBlockCompression.left_gaugeOfMatrix kwSquare_compression
-    (hG := kwSquareGaugeMat_mul_inv) (hG' := kwSquareGaugeInvMat_mul) rfl]
-  ext i y
-  simp only [Matrix.submatrix_apply, id_eq, kwSquareGaugeMat, kwSquareLeft0, Matrix.smul_apply,
-    complexOfInt_apply, smul_eq_mul]
-  fin_cases i <;> fin_cases y <;> congr 1
-
-theorem kwSquareLeft1_eq :
-    kwSquare_compression.left ⟨1, Finset.mem_univ 1⟩ = kwSquareLeft1 := by
-  rw [MultiBlockCompression.left_gaugeOfMatrix kwSquare_compression
-    (hG := kwSquareGaugeMat_mul_inv) (hG' := kwSquareGaugeInvMat_mul) rfl]
-  ext i y
-  simp only [Matrix.submatrix_apply, id_eq, kwSquareGaugeMat, kwSquareLeft1, Matrix.smul_apply,
-    complexOfInt_apply, smul_eq_mul]
-  fin_cases i <;> fin_cases y <;> congr 1
-
-theorem kwSquareRight0_eq :
-    kwSquare_compression.right ⟨0, Finset.mem_univ 0⟩ = kwSquareRight0 := by
-  rw [MultiBlockCompression.right_gaugeOfMatrix kwSquare_compression
-    (hG := kwSquareGaugeMat_mul_inv) (hG' := kwSquareGaugeInvMat_mul) rfl]
-  ext x j
-  simp only [Matrix.submatrix_apply, id_eq, kwSquareGaugeInvMat, kwSquareRight0,
-    complexOfInt_apply]
-  fin_cases j <;> fin_cases x <;>
-    exact_mod_cast (by decide)
-
-theorem kwSquareRight1_eq :
-    kwSquare_compression.right ⟨1, Finset.mem_univ 1⟩ = kwSquareRight1 := by
-  rw [MultiBlockCompression.right_gaugeOfMatrix kwSquare_compression
-    (hG := kwSquareGaugeMat_mul_inv) (hG' := kwSquareGaugeInvMat_mul) rfl]
-  ext x j
-  simp only [Matrix.submatrix_apply, id_eq, kwSquareGaugeInvMat, kwSquareRight1,
-    complexOfInt_apply]
-  fin_cases j <;> fin_cases x <;>
-    exact_mod_cast (by decide)
+theorem kwSquare_right_eq (s : Fin 2) :
+    kwSquare_compression.right ⟨s, Finset.mem_univ s⟩ = kwSquareRight s :=
+  MultiBlockCompression.right_ofFusionTensors _
 
 /-- **The remainder of the compression vanishes identically.** The extension is fully split:
 the stacked tensor is gauge equivalent to the direct sum of `2T` and `2ηT` (construction
 note, §1.3). -/
-theorem kwSquare_remainder_eq_zero (a : Fin 2 × Fin 2) : kwSquare_compression.remainder a = 0 := by
-  unfold kwSquare_compression
-  exact MultiBlockCompression.remainder_ofRing kwSquare_offDiag_int a
+theorem kwSquare_remainder_eq_zero (a : Fin 2 × Fin 2) : kwSquare_compression.remainder a = 0 :=
+  MultiBlockCompression.remainder_ofFusionTensors a
 
 /-! ### The sitewise intertwiners (the split case) -/
 
-private theorem kwSquare_mul_right0_int (a : Fin 2 × Fin 2) :
-    kwSquareInt a * kwSquareRight0Int = kwSquareRight0Int * kwSquareTargetsInt 0 a := by
-  revert a
-  decide
+/-- **The right sitewise intertwiners** (construction note, §1.3): `B^{s's} V_1 = V_1 (2T)^{s's}`
+and `B^{s's} V_2 = V_2 (2ηT)^{s's}`. -/
+theorem kwSquare_mul_right (a : Fin 2 × Fin 2) (s : Fin 2) :
+    kwSquare a * kwSquareRight s = kwSquareRight s * kwSquareTargets s a := by
+  rw [← kwSquare_right_eq]
+  exact kwSquare_compression.mul_right_eq_right_mul (funext kwSquare_remainder_eq_zero) a _
 
-private theorem kwSquare_mul_right1_int (a : Fin 2 × Fin 2) :
-    kwSquareInt a * kwSquareRight1Int = kwSquareRight1Int * kwSquareTargetsInt 1 a := by
-  revert a
-  decide
+/-- **The left sitewise intertwiners** (construction note, §1.3): `W_1 B^{s's} = (2T)^{s's} W_1`
+and `W_2 B^{s's} = (2ηT)^{s's} W_2`. -/
+theorem left_mul_kwSquare (a : Fin 2 × Fin 2) (s : Fin 2) :
+    kwSquareLeft s * kwSquare a = kwSquareTargets s a * kwSquareLeft s := by
+  rw [← kwSquare_left_eq]
+  exact kwSquare_compression.left_mul_eq_mul_left (funext kwSquare_remainder_eq_zero) a _
 
-private theorem left0_mul_kwSquare_int (a : Fin 2 × Fin 2) :
-    kwSquareLeft0Int * kwSquareInt a = kwSquareTargetsInt 0 a * kwSquareLeft0Int := by
-  revert a
-  decide
-
-private theorem left1_mul_kwSquare_int (a : Fin 2 × Fin 2) :
-    kwSquareLeft1Int * kwSquareInt a = kwSquareTargetsInt 1 a * kwSquareLeft1Int := by
-  revert a
-  decide
-
-/-- **The right sitewise intertwiner for the translation block** (construction note, §1.3):
-`B^{s's} V_1 = V_1 (2T)^{s's}`. -/
-theorem kwSquare_mul_right0_eq (a : Fin 2 × Fin 2) :
-    kwSquare a * kwSquareRight0 = kwSquareRight0 * kwSquareTargets 0 a := by
-  rw [kwSquareTargets_eq, kwSquareRight0, kwSquare_eq, ← complexOfInt_mul, ← complexOfInt_mul,
-    kwSquare_mul_right0_int]
-
-/-- **The right sitewise intertwiner for the flipped-translation block** (construction note, §1.3):
-`B^{s's} V_2 = V_2 (2ηT)^{s's}`. -/
-theorem kwSquare_mul_right1_eq (a : Fin 2 × Fin 2) :
-    kwSquare a * kwSquareRight1 = kwSquareRight1 * kwSquareTargets 1 a := by
-  rw [kwSquareTargets_eq, kwSquareRight1, kwSquare_eq, ← complexOfInt_mul, ← complexOfInt_mul,
-    kwSquare_mul_right1_int]
-
-/-- **The left sitewise intertwiner for the translation block** (construction note, §1.3):
-`W_1 B^{s's} = (2T)^{s's} W_1`. -/
-theorem left0_mul_kwSquare_eq (a : Fin 2 × Fin 2) :
-    kwSquareLeft0 * kwSquare a = kwSquareTargets 0 a * kwSquareLeft0 := by
-  rw [kwSquareTargets_eq, kwSquareLeft0, kwSquare_eq, Matrix.smul_mul, Matrix.mul_smul,
-    ← complexOfInt_mul, ← complexOfInt_mul, left0_mul_kwSquare_int]
-
-/-- **The left sitewise intertwiner for the flipped-translation block** (construction note, §1.3):
-`W_2 B^{s's} = (2ηT)^{s's} W_2`. -/
-theorem left1_mul_kwSquare_eq (a : Fin 2 × Fin 2) :
-    kwSquareLeft1 * kwSquare a = kwSquareTargets 1 a * kwSquareLeft1 := by
-  rw [kwSquareTargets_eq, kwSquareLeft1, kwSquare_eq, Matrix.smul_mul, Matrix.mul_smul,
-    ← complexOfInt_mul, ← complexOfInt_mul, left1_mul_kwSquare_int]
-
-/-- `W_1 V_1 = 1`: the biorthogonal normalisation of the translation sitewise intertwiner
-pair. -/
-theorem kwSquareLeft0_mul_right0 : kwSquareLeft0 * kwSquareRight0 = 1 :=
-  kwSquareLeft0_eq ▸ kwSquareRight0_eq ▸ kwSquare_compression.left_mul_right_self
-    ⟨0, Finset.mem_univ 0⟩
-
-/-- `W_2 V_2 = 1`: the biorthogonal normalisation of the flipped-translation sitewise intertwiner
-pair. -/
-theorem kwSquareLeft1_mul_right1 : kwSquareLeft1 * kwSquareRight1 = 1 :=
-  kwSquareLeft1_eq ▸ kwSquareRight1_eq ▸ kwSquare_compression.left_mul_right_self
-    ⟨1, Finset.mem_univ 1⟩
+/-- `W_1 V_1 = W_2 V_2 = 1`: the biorthogonal normalisation of the sitewise intertwiner pairs. -/
+theorem kwSquareLeft_mul_right (s : Fin 2) : kwSquareLeft s * kwSquareRight s = 1 := by
+  rw [← kwSquare_left_eq, ← kwSquare_right_eq]
+  exact kwSquare_compression.left_mul_right_self _
 
 end KWExample

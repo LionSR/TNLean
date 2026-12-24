@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import TNLean.PEPS.Graph.Torus.TorusTranslation
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Contiguous coordinate rectangles on the discrete torus

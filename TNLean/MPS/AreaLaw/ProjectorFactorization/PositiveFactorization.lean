@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.HermitianFactorRepair
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
 public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.ManyBody.Sites.Support
+import QICLean.Analysis.Projection.HermitianFactorRepair
+import QICLean.Analysis.Projection.MatrixStarProjection
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The positive version of Hastings' approximate factorization

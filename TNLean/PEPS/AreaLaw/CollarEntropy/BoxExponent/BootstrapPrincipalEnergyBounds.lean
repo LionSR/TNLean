@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # The numerical energy expression at the fixed bootstrap scales
@@ -33,9 +32,8 @@ lines 693–703; and `scanner:bootstrap-energy`, lines 731–755, at
 
 It also contains the following results.
 
-* `TNLean.PEPS.AreaLaw.Scan.bootstrap_selected_energy_bound_of_threshold_le`,
-  `TNLean.PEPS.AreaLaw.Scan.exists_bootstrap_selected_energy_bound`: bootstrap energy at the same
-  rough-selected interpolation.
+* `TNLean.PEPS.AreaLaw.Scan.bootstrap_selected_energy_bound_of_threshold_le`:
+  bootstrap energy at the same rough-selected interpolation.
 -/
 
 @[expose] public section
@@ -241,78 +239,6 @@ theorem bootstrap_principal_energy_bound_of_threshold_le
         dsimp only [X, BootstrapParameters.ell, BootstrapParameters.nu] at hk ⊢
         linarith)
 
-/-- With total metric weight four, the rounded principal energy expression
-is eventually below the bootstrap energy scale. Every coefficient is fixed
-before the threshold, which precedes every current exponent `e ≤ e₀`.
-The unit coefficient in the conclusion is obtained by increasing the threshold.
-This is a numerical auxiliary to `08-scanner.tex`, lines 731–755;
-no defect energy or entropy estimate is assumed. -/
-theorem exists_bootstrap_principal_energy_bound
-    {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (C Cδ Cl Clδ : ℝ) (hC : 0 ≤ C) (hCδ : 0 ≤ Cδ) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      ∀ e : ℝ, e ≤ e₀ →
-        let ℓ := BootstrapParameters.ell e₀
-        let μ := BootstrapParameters.mu e₀
-        let ν := BootstrapParameters.nu e₀
-        let κ := BootstrapParameters.kappa e₀
-        let L := Nat.floor ((n : ℝ) ^ (1 - ℓ))
-        let m := Nat.floor ((n : ℝ) ^ μ)
-        let K := L / (8 * m)
-        let D := Nat.ceil ((n : ℝ) ^ κ)
-        let a : ℝ := 4 / (K : ℝ)
-        let δ := Cδ * ((n : ℝ) ^ (-ν))⁻¹ *
-          ((n : ℝ) ^ (e - μ) + a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Clδ)
-        C * (n : ℝ) ^ ℓ * (D : ℝ) ^ 2 * (4 : ℝ) ^ 2 *
-            Real.log (n : ℝ) ^ Cl *
-            (δ ^ (1 / 8 : ℝ) + (n : ℝ) ^ (-ν) + (n : ℝ) ^ (-100 : ℝ)) ≤
-          (n : ℝ) ^ (-ν / 2) :=
-  ⟨_, (scaleFacts_of_scaleFactsThreshold_le _ (le_max_left _ _)).two_le_n,
-    fun _ => bootstrap_principal_energy_bound_of_threshold_le he₀ he₀₁ C Cδ Cl Clδ hC hCδ⟩
-
-/-- The principal and fixed numerical energy terms are eventually bounded
-at the fixed bootstrap scales, uniformly in every current exponent `e ≤ e₀`.
-The threshold is the one supplied by the principal-term bound. The fixed
-term is retained in the scale-dependent energy budget.
-Source: `08-scanner.tex`, `scanner:energy-output`, lines 371–377, and
-`scanner:bootstrap-energy`, lines 744–755, at
-`openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-theorem exists_bootstrap_energy_expression_bound
-    {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (C Cδ Cl Clδ : ℝ) (hC : 0 ≤ C) (hCδ : 0 ≤ Cδ) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      ∀ e : ℝ, e ≤ e₀ →
-        let ℓ := BootstrapParameters.ell e₀
-        let μ := BootstrapParameters.mu e₀
-        let ν := BootstrapParameters.nu e₀
-        let κ := BootstrapParameters.kappa e₀
-        let L := Nat.floor ((n : ℝ) ^ (1 - ℓ))
-        let m := Nat.floor ((n : ℝ) ^ μ)
-        let K := L / (8 * m)
-        let D := Nat.ceil ((n : ℝ) ^ κ)
-        let a : ℝ := 4 / (K : ℝ)
-        let δ := Cδ * ((n : ℝ) ^ (-ν))⁻¹ *
-          ((n : ℝ) ^ (e - μ) + a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Clδ)
-        let A := C * (n : ℝ) ^ ℓ * (D : ℝ) ^ 2 * (4 : ℝ) ^ 2 *
-          Real.log (n : ℝ) ^ Cl *
-          (δ ^ (1 / 8 : ℝ) + (n : ℝ) ^ (-ν) + (n : ℝ) ^ (-100 : ℝ))
-        A + C * (n : ℝ) ^ (-1000 : ℝ) ≤ (1 + C) * (n : ℝ) ^ (-ν / 2) := by
-  obtain ⟨N, hN, hprincipal⟩ :=
-    exists_bootstrap_principal_energy_bound he₀ he₀₁ C Cδ Cl Clδ hC hCδ
-  refine ⟨N, hN, fun n hn e he ↦ ?_⟩
-  have hn₁ : (1 : ℝ) ≤ n := by
-    exact_mod_cast (Nat.le_trans (by decide : 1 ≤ 2) (hN.trans hn))
-  have hfixed : (n : ℝ) ^ (-1000 : ℝ) ≤
-      (n : ℝ) ^ (-BootstrapParameters.nu e₀ / 2) :=
-    Real.rpow_le_rpow_of_exponent_le hn₁ (by
-      dsimp only [BootstrapParameters.nu, BootstrapParameters.g0]
-      linarith)
-  calc
-    _ ≤ (n : ℝ) ^ (-BootstrapParameters.nu e₀ / 2) +
-        C * (n : ℝ) ^ (-BootstrapParameters.nu e₀ / 2) :=
-      add_le_add (hprincipal n hn e he) (mul_le_mul_of_nonneg_left hfixed hC)
-    _ = (1 + C) * (n : ℝ) ^ (-BootstrapParameters.nu e₀ / 2) := by ring
-
 end BootstrapPrincipalEnergyBounds
 
 section BootstrapSelectedEnergy
@@ -412,36 +338,6 @@ theorem bootstrap_selected_energy_bound_of_threshold_le
       _ = _ := by ring
   rw [add_div]
   nlinarith only [heigen', hcap]
-
-/-- The numerical cap at the selected interpolation has the bootstrap decay.
-All coefficients and the initial exponent precede the threshold, which is
-uniform in the current exponent and the selected density and interpolation.
-Source: `08-scanner.tex`, lines 731--755. -/
-theorem exists_bootstrap_selected_energy_bound
-    {e₀ : ℝ} (he₀ : 0 < e₀) (he₀₁ : e₀ < 1)
-    (C Cδ Cl Clδ gap : ℝ) (hC : 0 ≤ C) (hCδ : 0 ≤ Cδ) (hgap : 0 < gap) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n → ∀ e : ℝ, e ≤ e₀ →
-      let ell := BootstrapParameters.ell e₀
-      let mu := BootstrapParameters.mu e₀
-      let nu := BootstrapParameters.nu e₀
-      let kappa := BootstrapParameters.kappa e₀
-      let L := Nat.floor ((n : ℝ) ^ (1 - ell))
-      let m := Nat.floor ((n : ℝ) ^ mu)
-      let K := L / (8 * m)
-      let D := Nat.ceil ((n : ℝ) ^ kappa)
-      let a := 4 / (K : ℝ)
-      let epsilon := (n : ℝ) ^ (-nu)
-      let delta := Cδ * epsilon⁻¹ *
-        ((n : ℝ) ^ (e - mu) + a ^ (1 / 4 : ℝ) * Real.log (n : ℝ) ^ Clδ)
-      ∀ rho p eigen : ℝ, 0 ≤ rho → rho ≤ delta →
-        p ∈ Set.Icc epsilon (2 * epsilon) → p ≤ 1 →
-        eigen ≤ (n : ℝ) ^ (-1000 : ℝ) →
-        (eigen + C * (4 : ℝ) ^ 2 * (n : ℝ) ^ ell * (D : ℝ) ^ 2 *
-          Real.log (n : ℝ) ^ Cl *
-            ((1 - p) * rho ^ (1 / 8 : ℝ) + (1 - p) * (n : ℝ) ^ (-100 : ℝ) + p)) /
-            gap ≤ (1 + gap⁻¹) * (n : ℝ) ^ (-nu / 2) :=
-  ⟨_, (scaleFacts_of_scaleFactsThreshold_le _ (le_max_left _ _)).two_le_n,
-    fun _ => bootstrap_selected_energy_bound_of_threshold_le he₀ he₀₁ C Cδ Cl Clδ gap hC hCδ hgap⟩
 
 end BootstrapSelectedEnergy
 

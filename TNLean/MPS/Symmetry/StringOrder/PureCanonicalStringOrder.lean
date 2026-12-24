@@ -5,11 +5,29 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockOrder
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
-public import TNLean.MPS.Symmetry.StringOrder.StringOrder
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
+public import TNLean.MPS.Transfer.Correlation.StationaryPhysicalDensity
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.Channel.Irreducible.Basic
+import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockOrder
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringPhase
+import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringBlockEndpoints
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringEndpoints
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import TNLean.MPS.Transfer.Correlation.StringOrderAux
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Pure canonical string order: unified equivalences and projective Theorem 1

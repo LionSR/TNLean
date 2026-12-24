@@ -5,8 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.CZX.CZXTensor
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+public import TNLean.Algebra.ComplexOfInt
+public import TNLean.MPS.Operator.Product.OperatorProduct
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 
 /-!
 # CZY: the anomalous `ℤ₂` operator of the Levin–Gu edge and its stacked square

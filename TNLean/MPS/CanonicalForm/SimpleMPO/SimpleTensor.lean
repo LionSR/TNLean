@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Operator.Product.BlockOp
-public import Mathlib.RingTheory.Nilpotent.Basic
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Simple MPO tensors and copy-independent sector weights

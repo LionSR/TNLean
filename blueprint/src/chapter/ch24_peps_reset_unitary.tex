@@ -91,19 +91,6 @@ and polar correction were proved in Chapter~\ref{ch:finite_site_reset}.
     adding (\ref{eq:peps_reset_regional_filter_err}) gives (\ref{eq:peps_reset_localized_filter_err}) with $C=C_F(J,\Delta,r)$.
 \end{proof}
 
-\begin{lemma}[The localized filter of the information reset]
-    \label{thm:peps_reset_localized_filter}
-    \lean{ManyBody.SquareInteraction.exists_reset_localized_filter}
-    \leanok
-    \uses{def:polynomial_peps_model,def:peps_frame_sheet_swap}
-    For every integer $q\ge1$ and $J\ge0$, $\Delta>0$, $r\ge0$, there exist $C,K>0$ such that in the setting of Lemma~\ref{thm:peps_reset_localized_filter_explicit}, some $z\ge e^{-2b}$ and contraction $M$ supported on $B$ satisfy (\ref{eq:peps_reset_localized_filter_err}).
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_reset_localized_filter_explicit,def:peps_reset_constants}
-    Take $C=C_F(J,\Delta,r)>0$ and $K=K(J,\Delta,r)>0$ from Definition~\ref{def:peps_reset_constants} in Lemma~\ref{thm:peps_reset_localized_filter_explicit}.
-\end{proof}
-
 \begin{lemma}[The unitary of the information reset, with explicit constants]
     \label{thm:peps_reset_unitary_explicit}
     \lean{ManyBody.SquareInteraction.reset_unitary}
@@ -115,19 +102,6 @@ and polar correction were proved in Chapter~\ref{ch:finite_site_reset}.
     \leanok
     \uses{thm:peps_reset_localized_filter_explicit,thm:peps_reset_polar_step,def:peps_reset_constants}
     Combine Lemma~\ref{thm:peps_reset_localized_filter_explicit} with Lemma~\ref{thm:peps_reset_polar_step} for $C=C_F(J,\Delta,r)$.
-\end{proof}
-
-\begin{lemma}[The unitary of the information reset]
-    \label{thm:peps_reset_unitary}
-    \lean{ManyBody.SquareInteraction.exists_reset_unitary}
-    \leanok
-    \uses{def:polynomial_peps_model,def:peps_frame_sheet_swap}
-    In the setting of Lemma~\ref{thm:peps_reset_localized_filter}, there exist $C,K>0$ (depending only on $q,J,\Delta,r$) and a unitary $U$ supported on $B$ with $\|U\Psi-\Phi\|\le CL^{-r}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_reset_unitary_explicit,def:peps_reset_constants}
-    Take $C=C_U(J,\Delta,r)>0$ and $K=K(J,\Delta,r)>0$ from Definition~\ref{def:peps_reset_constants} in Lemma~\ref{thm:peps_reset_unitary_explicit}.
 \end{proof}
 
 \subsection{The supported unitary at interaction range $R$}

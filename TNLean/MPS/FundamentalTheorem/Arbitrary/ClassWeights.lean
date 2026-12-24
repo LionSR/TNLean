@@ -6,6 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.WeightedStates
+import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Class weights
@@ -143,15 +150,11 @@ theorem exists_hasClassWeights (A : MPSTensor d DA) (B : MPSTensor d DB) :
     match u with
     | Sum.inl s => blocksA s
     | Sum.inr t => blocksB t
-  have hirrU : ∀ u, Matrix.IsIrreducibleAction (CU u) := by
-    rintro (s | t)
-    · exact (Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrA s)
-    · exact (Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrB t)
-  have hletU : ∀ u, ∃ i, CU u i ≠ 0 := by
-    rintro (s | t)
-    exacts [hletA s, hletB t]
+  have hadmU : ∀ u, IsAdmissible (CU u) := Sum.rec
+    (fun s => ⟨(Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrA s), hletA s⟩)
+    fun t => ⟨(Kraus.isIrreducibleAction_iff_isIrreducibleFamily _).2 (hIrrB t), hletB t⟩
   obtain ⟨g, dim, R, per, cls, lam, hper, hnonrep, hlam, hmpv, -⟩ :=
-    exists_periodic_class_decomposition CU hirrU hletU
+    exists_periodic_class_decomposition CU hadmU
   exact ⟨g, dim, R, per, _, _, hper, hnonrep,
     hasClassWeights_of_blocks blocksA R hsameA (fun s => cls (Sum.inl s))
       (fun s => lam (Sum.inl s)) (fun s => hlam _) (fun s => hmpv (Sum.inl s)),
