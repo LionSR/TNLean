@@ -194,14 +194,11 @@ private theorem ketLeftMul_physicalSupportProj {d D : ℕ} (K : MPOTensor d D) :
   simpa [ketLeftMul, physicalSlice, Matrix.mul_apply, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul] using h
 
-/-- Every nonempty prefix marginal of a physical sector remains in its
-chosen one-site support. -/
-theorem physicalSector_reducedBlockState_supported
-    (s : Fin 2) (N L : ℕ) (hL : L + 1 ≤ N) :
-    firstSiteMatrix (sectorProjection s) L *
-        reducedBlockState (physicalSector s) N (L + 1) hL =
-      reducedBlockState (physicalSector s) N (L + 1) hL := by
-  apply firstSiteMatrix_mul_reducedBlockState_of_ketLeftMul_eq
+/-- The periodic operators of a physical sector are supported on its one-site projection. -/
+private theorem firstSiteMatrix_mul_mpo_physicalSector (s : Fin 2) (n : ℕ) :
+    firstSiteMatrix (sectorProjection s) n * mpo (physicalSector s) (n + 1) =
+      mpo (physicalSector s) (n + 1) := by
+  apply firstSiteMatrix_mul_mpo_of_ketLeftMul_eq
   rw [← physicalSector_physicalSupportProj s]
   exact ketLeftMul_physicalSupportProj (physicalSector s)
 
@@ -437,21 +434,16 @@ theorem ambient_isSAL
     (mu : ℂ) (B : MPOTensor 5 2) (hmu : mu ≠ 0)
     (hGauge : MPTensor.GaugeEquiv embeddedObstruction (mu • B)) :
     IsSAL (ambient mu B hmu) := by
-  apply isSAL_of_localOrthogonalSum
-    (ambient mu B hmu) physicalSector (fun _ : Fin 2 ↦ 1) sectorProjection
-  · intro s
-    exact Nat.one_pos
-  · exact sectorProjection_isOrthogonal
-  · intro s t hst
-    exact sectorProjection_mul_eq_zero hst
-  · intro N hN
-    simpa using mpo_ambient_eq_sum_physicalSector mu B hmu hGauge N hN
-  · intro s N L _ hL
-    exact physicalSector_reducedBlockState_supported s N L hL
-  · intro s
+  have hSAL (s : Fin 2) : IsSAL (physicalSector s) := by
     fin_cases s
     · exact embeddedObstruction_isSAL
     · exact terminalBlock_isSAL
+  exact (isSAL_iff_of_localOrthogonalSum (ambient mu B hmu) physicalSector sectorProjection
+    sectorProjection_isOrthogonal sectorProjection_mul_eq_zero
+    (fun N hN ↦ ⟨fun _ ↦ 1, fun _ ↦ one_pos, by
+      simpa using mpo_ambient_eq_sum_physicalSector mu B hmu hGauge N hN⟩)
+    (fun s n _ ↦ firstSiteMatrix_mul_mpo_physicalSector s n)
+    (fun s ↦ (hSAL s).choose) fun s ↦ (hSAL s).choose_spec.1).mpr hSAL
 
 /-- Scalar multiplication of a doubled-index tensor scales its physical-trace
 transfer by the same scalar. -/

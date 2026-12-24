@@ -939,14 +939,6 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{lemma}[Saturated area law for the absorbed BNT elements]
     \label{thm:mpdo_absorbed_bnt_sector_sal}
-    \lean{MPOTensor.bntSectorProbability}
-    \lean{MPOTensor.bntSectorProbability_pos}
-    \lean{MPOTensor.normalizedMPO_eq_sum_bntSectorProbability_smul}
-    \lean{MPOTensor.reducedBlockState_eq_sum_bntSectorProbability_smul}
-    \lean{MPOTensor.blockEntropy_eq_sum_bntSectorProbability}
-    \lean{MPOTensor.blockEntropy_add_blockEntropy_eq_bntSector}
-    \lean{MPOTensor.%
-        commonWeightAbsorbedBasis_isSAL_of_projectorSelection}
     \lean{MPOTensor.%
         commonWeightAbsorbedBasis_isSAL_of_sameMPV₂Pos}
     \leanok
@@ -959,19 +951,7 @@ strong subadditivity for a normalized three-site reduced state.
     simultaneous one-letter word tuples of the $A_s$ span the direct sum of
     their full matrix algebras. Put $\mathcal K_s=\mu_sA_s$.
 
-    For every nonempty chain, define
-    \begin{align}
-        p_s^{(N)}
-         & =
-        \frac{n_s\,\tr\!\left(\sigma^{(N)}(\mathcal K_s)\right)}
-        {\tr\!\left(\sigma^{(N)}(K)\right)}.
-        \notag
-    \end{align}
-    Then $p_s^{(N)}>0$, and every nonempty prefix marginal has the same sector
-    decomposition with these probabilities. Translation invariance
-    identifies the other contiguous blocks of the same length.
-    Consequently, every absorbed representative $\mathcal K_s$ saturates the
-    area law.
+    Then every absorbed representative $\mathcal K_s$ saturates the area law.
 
     The one-letter simultaneous span is the block-injective canonical-form
     hypothesis imposed at the start of Case II in
@@ -983,23 +963,14 @@ strong subadditivity for a normalized three-site reduced state.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:sal_const,thm:mpdo_tripartite_block_entropy_identifications,thm:mpdo_bnt_projector_local_selection,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_source_zcl_strict_positive_length_normalization}
-    The BNT projections carry every normalized marginal on mutually
-    annihilating supports, so the preceding support form of entropy
-    additivity gives
-    \begin{align}
-        S_L(K)
-         & =H\!\left(p^{(N)}\right)
-        +\sum_s p_s^{(N)}S_L(\mathcal K_s),
-        \qquad 1\leq L\leq N.
-        \notag
-    \end{align}
-    The four marginals entering strong subadditivity have the same
-    probabilities. Substitution in the equality for $K$ cancels all four
-    Shannon terms. Strong subadditivity gives the corresponding inequality
-    in each sector, and strict positivity of every $p_s^{(N)}$ forces every
-    such inequality to be an equality. Comparing the equalities for block
-    lengths $L$ and $L+1$ proves saturation for $\mathcal K_s$.
+    \uses{thm:mpdo_local_orthogonal_sum_sal,thm:mpdo_bnt_projector_local_selection,cor:mpdo_absorbed_bnt_sector_is_mpdo,thm:mpdo_source_zcl_strict_positive_length_normalization}
+    For every $N\geq1$ one has
+    $\sigma^{(N)}(K)=\sum_sn_s\sigma^{(N)}(\mathcal K_s)$, where the operators
+    $\sigma^{(N)}(\mathcal K_s)$ are positive with positive trace. The BNT
+    projections are pairwise orthogonal, and the projection of $s$ acts as the
+    identity on the physical space of $\mathcal K_s$. The claim is therefore the
+    implication from the sum to its summands in
+    Lemma~\ref{thm:mpdo_local_orthogonal_sum_sal}.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, lines 1740--1782.

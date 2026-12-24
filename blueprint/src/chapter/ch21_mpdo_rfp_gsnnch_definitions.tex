@@ -584,246 +584,99 @@ without sector projections.
     with positive proportionality constant one.
 \end{proof}
 
-\begin{lemma}[Proportional local orthogonal sums preserve SAL]
-    \label{thm:mpdo_proportional_local_orthogonal_sum_sal}
-    \lean{MPOTensor.isSAL_of_proportionalLocalOrthogonalSum}
+\begin{lemma}[Saturated area law of a local orthogonal sum]
+    \label{thm:mpdo_local_orthogonal_sum_sal}
+    \lean{MPOTensor.isSAL_iff_of_localOrthogonalSum}
+    \lean{MPOTensor.mutualInfoChain_eq_of_localOrthogonalSum}
+    \lean{MPOTensor.blockEntropy_eq_sum_localOrthogonalSectorProbability}
+    \lean{MPOTensor.reducedBlockState_eq_sum_localOrthogonalSectorProbability_smul}
+    \lean{MPOTensor.localOrthogonalSectorProbability}
+    \lean{MPOTensor.localOrthogonalSectorProbability_pos}
     \leanok
     \uses{def:is_sal,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ be a nonempty finite family of MPO tensors,
-    let $n_x$ be positive natural numbers, and let $P_x$ be pairwise
-    orthogonal one-site projections. Suppose that, for every $N>0$, there is
-    a number $c_N>0$ such that
+    Let $(K_x)_x$ be a nonempty finite family of MPO tensors that generate
+    positive semidefinite operators with nonzero trace at every positive length, and let $P_x$ be
+    pairwise orthogonal one-site projections with
+    \begin{align}
+        (P_x\otimes\Id^{\otimes(N-1)})\rho^{(N)}(K_x)
+         & =\rho^{(N)}(K_x),
+         & N\geq2.
+        \notag
+    \end{align}
+    Suppose that, for every $N>0$, there are numbers $w_{x,N}>0$ such that
     \begin{align}
         \rho^{(N)}(M)
-         & =c_N\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x).
+         & =\sum_xw_{x,N}\rho^{(N)}(K_x).
         \notag
     \end{align}
-    For $N\geq2$ and $1\leq L\leq N$, write
-    $\widehat\rho_{x,N,L}$ for the normalized marginal of
-    $\rho^{(N)}(K_x)$ on the first $L$ sites. Assume that
+    Then $M$ satisfies SAL if and only if every $K_x$ satisfies SAL. More
+    precisely, for $1\leq L<N$ the mutual informations satisfy
     \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})
-        \widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
+        I_L(M)
+         & =-\sum_x p_x\log p_x+\sum_x p_xI_L(K_x),
+         & p_x & =\frac{w_{x,N}\tr(\rho^{(N)}(K_x))}{\tr(\rho^{(N)}(M))}.
+        \label{eq:mpdo_local_orthogonal_sum_mutual_information}
     \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-
-    % **Local fix (global proportionality):** Equation ApprhoNComm at source
-    % lines 1641--1665 is proportional rather than exact. The positive
-    % length-dependent scalar cancels upon normalization. This does not supply
-    % the sectorwise ZCL hypothesis omitted by the printed proposition.
-    % Documented in docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
+    The implication from the $K_x$ to $M$ is the final inference of
+    \cite[Appendix~C.2, lines~1801--1808]{Cirac2016MPDO_arXiv}, with sectorwise
+    SAL assumed explicitly (see \cite{gap:cpsv16_commuting_form_to_sal}); the
+    converse is the argument of
+    \cite[Appendix~C.2, lines~1748--1781]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
-    For fixed $N$, defining
-    \begin{align}
-        S_N & =\sum_x n_x\rho^{(N)}(K_x),
-        \notag                                    \\
-        p_x & =\frac{c_N n_x\tr(\rho^{(N)}(K_x))}
-        {\tr(\rho^{(N)}(M))}
-        \notag
-    \end{align}
-    combines with trace linearity and $\rho^{(N)}(M)=c_NS_N$ to give
-    \begin{align}
-        \tr(\rho^{(N)}(M))^{-1}\rho^{(N)}(M)
-         & =\tr(S_N)^{-1}S_N
-        =\sum_x p_x\widehat\rho_{x,N,N}.
-        \notag
-    \end{align}
-    Thus the common positive scalar cancels from the normalized chain and from
-    every marginal.
-
-    With $Q_x=P_x\otimes\Id^{\otimes(L-1)}$, the support identity gives
-    $Q_x\widehat\rho_{x,N,L}=\widehat\rho_{x,N,L}$, while $P_xP_y=0$ for
-    $x\ne y$ gives $Q_xQ_y=0$. The entropy of a nonempty marginal is therefore
+    \uses{prop:mutual_info_monotone}
+    Write $\widehat\rho_{x,L}$ for the normalized marginal of
+    $\rho^{(N)}(K_x)$ on the first $L$ sites, and $\widehat\rho_L$ for that of
+    $\rho^{(N)}(M)$. By linearity of the trace and of the partial trace
+    $\widehat\rho_L=\sum_xp_x\widehat\rho_{x,L}$, with the same probabilities
+    $p_x>0$ for every $L$. The partial trace over the last sites commutes with the action
+    of $P_x$ on the first site, so $\widehat\rho_{x,L}$ is supported on
+    $P_x\otimes\Id^{\otimes(L-1)}$ for $L\geq1$. These supports are pairwise
+    orthogonal, hence
     \begin{align}
         S_L(M)
-         & =\sum_x\bigl(-p_x\log p_x+p_xS_L(K_x)\bigr).
+         & =\sum_x\bigl(-p_x\log p_x+p_xS_L(K_x)\bigr),
+         & 1\leq L\leq N.
         \notag
     \end{align}
     Substitution in $I_L=S_L+S_{N-L}-S_N$ gives
-    \begin{align}
-        I_L(M)
-         & =-\sum_x p_x\log p_x+\sum_x p_xI_L(K_x).
-        \notag
-    \end{align}
-    The probabilities depend on $N$ but not on $L$. Sectorwise SAL therefore
-    gives $I_L(M)=I_{L+1}(M)$ throughout the required range.
+    (\ref{eq:mpdo_local_orthogonal_sum_mutual_information}).
+
+    The probabilities do not depend on $L$, so $I_L(M)=I_{L+1}(M)$ is equivalent
+    to $\sum_xp_xI_L(K_x)=\sum_xp_xI_{L+1}(K_x)$. This holds if every $K_x$
+    satisfies SAL. Conversely, strong subadditivity gives
+    $I_L(K_x)\leq I_{L+1}(K_x)$ for $L<\lfloor N/2\rfloor$, and since every $p_x$ is
+    strictly positive, equality of the sums forces equality for every $x$.
 \end{proof}
 
-\begin{lemma}[Exact local orthogonal sums preserve SAL]
-    \label{thm:mpdo_local_orthogonal_sum_sal}
-    \lean{MPOTensor.isSAL_of_localOrthogonalSum}
-    \leanok
-    \uses{def:is_sal,def:mpdo_vertical_one_site_actions}
-    Formalizing the conditional final inference in
-    \cite[Appendix~C.2, lines~1801--1808]{Cirac2016MPDO_arXiv} where
-    sectorwise SAL is assumed explicitly (see
-    \cite{gap:cpsv16_commuting_form_to_sal}), let $\{K_x\}_{x=0}^{g-1}$ be a
-    nonempty finite family of MPO tensors, let $n_x$ be positive natural
-    numbers, and let $P_x$ be pairwise orthogonal one-site projections.
-    Suppose that, for every $N>0$,
-    \begin{align}
-        \rho^{(N)}(M)
-         & =\sum_{x=0}^{g-1}n_x\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    For $N\geq2$ and $1\leq L\leq N$, write
-    $\widehat\rho_{x,N,L}$ for the normalized marginal of
-    $\rho^{(N)}(K_x)$ on the first $L$ sites. Assume that the sector label is
-    visible on the first retained site:
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})
-        \widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_local_orthogonal_sum_sal}
-    Specializing
-    Lemma~\ref{thm:mpdo_proportional_local_orthogonal_sum_sal} to $c_N=1$
-    yields the result.
-\end{proof}
-
-\begin{lemma}[Commuting sector products have normalized-chain support]
-    \label{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        firstSiteMatrix_mul_normalizedMPO}
+\begin{lemma}[Commuting sector products are supported on their sectors]
+    \label{thm:mpdo_orthogonal_commuting_sector_support}
+    \lean{MPOTensor.OrthogonalCommutingSectorFamily.firstSiteMatrix_mul_mpo}
     \leanok
     \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ have an orthogonally supported commuting sector
+    Let $(K_x)_x$ have an orthogonally supported commuting sector
     family with one-site projections $P_x$ and two-site bonds $B^{(x)}$. Then,
     for every sector $x$ and every $N\geq2$,
     \begin{align}
-        (P_x\otimes\Id^{\otimes(N-1)})\widehat\rho_{x,N,N}
-         & =\widehat\rho_{x,N,N}.
+        (P_x\otimes\Id^{\otimes(N-1)})\rho^{(N)}(K_x)
+         & =\rho^{(N)}(K_x).
         \notag
     \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
     Since $P_x$ is a projection and $B^{(x)}$ is supported on
-    $P_x\otimes P_x$,
-    \begin{align}
-        (P_x\otimes\Id)B^{(x)}
-         & =B^{(x)}.
-        \notag
-    \end{align}
-    Thus the first translated bond, and hence the full product, satisfy
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(N-1)})\tau_0(B^{(x)})
-         & =\tau_0(B^{(x)}),
-        \notag                                \\
-        (P_x\otimes\Id^{\otimes(N-1)})
-        \prod_{i=0}^{N-1}\tau_i(B^{(x)})
-         & =\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
-        \label{eq:gsnnch_prod_p_inv}
-    \end{align}
-    Multiplying~(\ref{eq:gsnnch_prod_p_inv}) by $a_{x,N}$ gives
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(N-1)})\rho^{(N)}(K_x)
-         & =\rho^{(N)}(K_x).
-        \label{eq:gsnnch_rho_p_inv}
-    \end{align}
-    Multiplying~(\ref{eq:gsnnch_rho_p_inv}) by the scalar
-    $\bigl(\operatorname{tr}\rho^{(N)}(K_x)\bigr)^{-1}$ gives
-    \begin{align}
-         & (P_x\otimes\Id^{\otimes(N-1)})
-        \left[
-            \bigl(\operatorname{tr}\rho^{(N)}(K_x)\bigr)^{-1}
-            \rho^{(N)}(K_x)
-            \right]
-        \notag                            \\
-         & \quad=
-        \bigl(\operatorname{tr}\rho^{(N)}(K_x)\bigr)^{-1}
-        \rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    The scalar multiples on both sides are the normalized chain states. This
-    remains valid when the trace is zero, with the convention $0^{-1}=0$.
-\end{proof}
-
-\begin{lemma}[Commuting sector products have prefix-marginal support]
-    \label{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        firstSiteMatrix_mul_reducedBlockState}
-    \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo_vertical_one_site_actions}
-    Let $\{K_x\}_{x=0}^{g-1}$ have an orthogonally supported commuting sector
-    family with one-site projections $P_x$ and two-site bonds $B^{(x)}$. Then,
-    for every sector $x$, every $N\geq2$, and every $1\leq L\leq N$,
-    \begin{align}
-        (P_x\otimes\Id^{\otimes(L-1)})\widehat\rho_{x,N,L}
-         & =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    With $\operatorname{Tr}_{L+1,\ldots,N}$ denoting the partial trace over
-    the final $N-L$ sites, by definition
-    \begin{align}
-        \widehat\rho_{x,N,L}
-         & =\operatorname{Tr}_{L+1,\ldots,N}
-        \bigl(\widehat\rho_{x,N,N}\bigr).
-        \notag
-    \end{align}
-    The first-site action commutes with this partial trace. Therefore
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_normalized_support}
-    yields
-    \begin{align}
-         & (P_x\otimes\Id^{\otimes(L-1)})\widehat\rho_{x,N,L}
-        \notag                                                \\
-         & \quad=
-        \operatorname{Tr}_{L+1,\ldots,N}
-        \left(
-        (P_x\otimes\Id^{\otimes(N-1)})
-        \widehat\rho_{x,N,N}
-        \right)
-        \notag                                                \\
-         & \quad=
-        \operatorname{Tr}_{L+1,\ldots,N}
-        \bigl(\widehat\rho_{x,N,N}\bigr)
-        =\widehat\rho_{x,N,L}.
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Proportional orthogonal commuting sector sums preserve SAL]
-    \label{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily}
-    \leanok
-    \uses{thm:mpdo_proportional_local_orthogonal_sum_sal,thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support,def:mpdo_orthogonal_commuting_sector_family}
-    Let $K_x$ be a nonempty finite family with an orthogonally supported
-    commuting sector family, and let $n_x$ be positive natural numbers.
-    Suppose that, for every $N>0$, there is a number $c_N>0$ such that
-    \begin{align}
-        \rho^{(N)}(M)
-         & =c_N\sum_x n_x\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{lemma}
-
-\begin{proof}\leanok
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_marginal_support}
-    establishes the support of every nonempty marginal. Applying
-    Lemma~\ref{thm:mpdo_proportional_local_orthogonal_sum_sal}, its
-    sector weights contain the outer scalar $c_N$, while the inner scalars
-    $a_{x,N}$ have already disappeared under sector normalization.
+    $P_x\otimes P_x$, one has $(P_x\otimes\Id)B^{(x)}=B^{(x)}$. Hence
+    $P_x\otimes\Id^{\otimes(N-1)}$ fixes the first factor of the product
+    $\prod_i\tau_i(B^{(x)})$, to which $\rho^{(N)}(K_x)$ is proportional.
 \end{proof}
 
 % Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 % 1597--1619, and Proposition `prop4to2`, lines 1801--1808.
 \begin{lemma}[Proportional orthogonal commuting-bond sectors with ZCL satisfy SAL]
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
-    \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL}
+    \lean{MPOTensor.isSAL_of_orthogonalCommutingSectorFamily_of_isSourceZCL}
     \leanok
     \uses{def:mpdo_orthogonal_commuting_sector_family,def:injective,def:mpo_source_zcl,def:is_sal}
     Let $K_x$ be a nonempty finite family of injective tensors. Suppose that there are pairwise orthogonal one-site
@@ -835,12 +688,11 @@ without sector projections.
          & =a_{x,N}\prod_{i=0}^{N-1}\tau_i(B^{(x)}).
         \notag
     \end{align}
-    Suppose also that every $K_x$ has source zero correlation length. Let
-    $n_x$ be positive natural numbers and suppose that, for every $N>0$,
-    there is a number $c_N>0$ such that
+    Suppose also that every $K_x$ has source zero correlation length, and that,
+    for every $N>0$, there are numbers $w_{x,N}>0$ such that
     \begin{align}
         \rho^{(N)}(M)
-         & =c_N\sum_x n_x\rho^{(N)}(K_x).
+         & =\sum_x w_{x,N}\rho^{(N)}(K_x).
         \notag
     \end{align}
     Then $M$ satisfies SAL.
@@ -853,13 +705,13 @@ without sector projections.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_translation_invariant_commuting_form_zcl_sal,thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
+    \uses{thm:mpdo_translation_invariant_commuting_form_zcl_sal,thm:mpdo_local_orthogonal_sum_sal,thm:mpdo_orthogonal_commuting_sector_support}
     For each $x$, the fixed bond $B^{(x)}$ and the positive proportional
     product identities form the single-sector commuting-bond hypothesis.
     Lemma~\ref{thm:mpdo_translation_invariant_commuting_form_zcl_sal}
     gives SAL for every $K_x$.
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    then gives SAL for $M$.
+    Lemmas~\ref{thm:mpdo_orthogonal_commuting_sector_support} and~\ref{thm:mpdo_local_orthogonal_sum_sal}
+    then give SAL for $M$.
 \end{proof}
 
 % Source: arXiv:1606.00608, Definition 4.8, lines 838--850.
