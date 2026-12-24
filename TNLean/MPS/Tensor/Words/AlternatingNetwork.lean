@@ -10,6 +10,7 @@ public import TNLean.MPS.Tensor
 import QICLean.Algebra.Kronecker.PiTensorProductPhase
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.PiTensorProduct.Basis
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Alternating open tensor networks

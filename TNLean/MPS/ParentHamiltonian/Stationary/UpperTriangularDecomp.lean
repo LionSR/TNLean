@@ -9,6 +9,7 @@ public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Order
