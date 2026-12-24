@@ -555,7 +555,7 @@ places CZX in the trivial class under conjugation symmetry after blocking.
 
 Source: arXiv:1703.09188, remark after Example `example:czx`, lines 1941--1943. -/
 theorem reviewCZXTensor_equivalentUnderSymmetry_conjugation_identity :
-    EquivalentUnderSymmetry conjugationSymmetryFamily
+    EquivalentUnderSymmetry conjugationSymmetryFamily.at
       CZXCompression.reviewCZXTensor (identityMPUTensor 2) := by
   have hone : IsConjugationCaseI (1 : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) 1 := by
     refine ⟨1, 1, one_mem _, one_mem _, transpose_one, transpose_one, ?_, ?_⟩ <;>

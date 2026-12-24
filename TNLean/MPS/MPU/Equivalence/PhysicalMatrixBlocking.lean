@@ -59,6 +59,56 @@ theorem symmetry_eq {β : Type*} (S T : FiniteChainOperatorSymmetry β)
   cases hfg
   rfl
 
+/-- Two successive reindexings compose. -/
+theorem matrix_reindex_comp {a b c : Type*} (e₁ : a ≃ b) (e₂ : b ≃ c)
+    (X : Matrix a a ℂ) : Matrix.reindex e₂ e₂ (Matrix.reindex e₁ e₁ X) =
+      Matrix.reindex (e₁.trans e₂) (e₁.trans e₂) X :=
+  congrArg (· X) (Matrix.reindex_trans e₁ e₁ e₂ e₂)
+
+omit [Fintype α] in
+/-- The conjugated action depends on the chain identification only up to a cast of the length. -/
+theorem FiniteChainOperatorSymmetry.action_conj_eq_of_equiv {M₁ M₂ : ℕ} {γ : Type*}
+    (S : FiniteChainOperatorSymmetry α) (hlen : M₁ = M₂) (e₁ : γ ≃ (Fin M₁ → α))
+    (e₂ : γ ≃ (Fin M₂ → α))
+    (hcomp : e₂ = e₁.trans (Equiv.arrowCongr (finCongr hlen) (Equiv.refl α)))
+    (X : Matrix γ γ ℂ) :
+    Matrix.reindex e₂.symm e₂.symm (S.action (Matrix.reindex e₂ e₂ X)) =
+      Matrix.reindex e₁.symm e₁.symm (S.action (Matrix.reindex e₁ e₁ X)) := by
+  subst hlen; have : e₂ = e₁ := hcomp.trans (Equiv.ext fun _ ↦ funext fun _ ↦ rfl)
+  subst this; rfl
+
+omit [Fintype α] in
+/-- Blocking a symmetry by `k₁` and then by `k₂` sites is blocking it by `k₁ k₂` sites, after the
+physical relabelling that reads a word of `k₁ k₂` letters as `k₂` words of `k₁` letters.
+Source: arXiv:1703.09188, line 1366. -/
+theorem FiniteChainOperatorSymmetry.block_block_reindex_nestedBlockEquiv
+    (S : FiniteChainOperatorSymmetry α) {p k₁ k₂ : ℕ} (h : p = k₁ * k₂) :
+    ((S.block k₁).block k₂).reindex (MPSTensor.nestedBlockEquiv α h) = S.block p := by
+  refine symmetry_eq _ _ (Set.ext fun N ↦ ?_) fun N X ↦ ?_
+  · change (N * k₂) * k₁ ∈ S.applicable ↔ N * p ∈ S.applicable
+    rw [h, mul_assoc, mul_comm k₂ k₁]
+  have hlen : N * p = (N * k₂) * k₁ := by rw [h, mul_assoc, mul_comm k₂ k₁]
+  let e₁ := Kraus.blockConfigEquiv α (N * k₂) k₁
+  let e₂ := Kraus.blockConfigEquiv (Fin k₁ → α) N k₂
+  let e₃ := reindexPhysicalConfigEquiv N (MPSTensor.nestedBlockEquiv α h)
+  have hcomp : (e₃.trans e₂).trans e₁ = (Kraus.blockConfigEquiv α N p).trans
+      (Equiv.arrowCongr (finCongr hlen) (Equiv.refl α)) := by
+    ext σ idx; obtain ⟨⟨a, r⟩, rfl⟩ := finProdFinEquiv.surjective idx
+    obtain ⟨⟨n, j⟩, rfl⟩ := finProdFinEquiv.surjective a
+    have hbc (f : Fin (k₂ * k₁) → α) j r : (Kraus.blockConfigEquiv α k₂ k₁).symm f j r =
+        f (finProdFinEquiv (j, r)) := by
+      simpa using (Kraus.blockConfigEquiv_apply (ι := α) k₂ k₁
+        ((Kraus.blockConfigEquiv α k₂ k₁).symm f) (finProdFinEquiv (j, r))).symm
+    have hc : Fin.cast hlen.symm (finProdFinEquiv (finProdFinEquiv (n, j), r)) =
+        finProdFinEquiv (n, Fin.cast (h.trans (Nat.mul_comm k₁ k₂)).symm
+          (finProdFinEquiv (j, r))) := Fin.ext (by simp [finProdFinEquiv, h]; ring)
+    simp [e₁, e₂, e₃, Kraus.blockConfigEquiv_apply, reindexPhysicalConfigEquiv,
+      MPSTensor.nestedBlockEquiv, hbc, hc]
+  dsimp only [FiniteChainOperatorSymmetry.reindex, FiniteChainOperatorSymmetry.block]
+  rw [matrix_reindex_comp e₃ e₂, matrix_reindex_comp (e₃.trans e₂) e₁,
+    matrix_reindex_comp e₂.symm e₃.symm, matrix_reindex_comp e₁.symm]
+  exact FiniteChainOperatorSymmetry.action_conj_eq_of_equiv S hlen _ _ hcomp X
+
 omit [Fintype α] in
 private theorem block_applicable_pos (S : FiniteChainOperatorSymmetry α)
     (hS : S.applicable = {N | 0 < N}) {k : ℕ} (hk : 0 < k) :

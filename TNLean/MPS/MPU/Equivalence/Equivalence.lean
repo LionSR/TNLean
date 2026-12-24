@@ -16,8 +16,7 @@ public import TNLean.MPS.Operator.Product.BlockOp
 
 This file formalizes strict equivalence and equivalence after attaching physical
 identity ancillas and then blocking, following arXiv:1703.09188, lines 706--724.
-It also formalizes strict equivalence under symmetry and the coherent-family
-variant of stabilized equivalence from lines 1340--1366.
+It also formalizes strict equivalence and equivalence under a symmetry, lines 1340--1366.
 
 Two tensors of bond dimensions `Da` and `Db` are compared after unused bond directions are
 adjoined to each up to a common bond dimension `D'` (`MPOTensor.padBond`); the path runs in bond
@@ -29,11 +28,14 @@ endpoints as the enlarged tensors and require canonical form of the original ten
 the canonical-form condition from the paper is omitted along the path.
 `StrictlyEquivalent.of_fixedBond` is the case `D' = Da = Db`.
 
-The symmetry used after adjoining an identity ancilla is supplied as part of a
-coherent dimension-indexed family. This avoids extending an action arbitrarily
-from operators of the form \(X\otimes I\) to the full enlarged operator algebra.
-Blocking, by contrast, canonically conjugates the action along the finite-chain
-configuration equivalence.
+**The symmetry at the enlarged dimension.** The source applies one symmetry \(\mathcal S\) to
+tensors of the physical dimensions reached by ancillas and blocking. So \(\mathcal S\) is an
+action on the operators of every physical dimension, and `EquivalentUnderSymmetry` takes such a
+family with no further condition. Blocking conjugates the action along the finite-chain
+configuration equivalence. Statements that move an invariant tensor through an ancilla need in
+addition that the action commutes with \(X\mapsto X\otimes I\); this is the content of
+`FiniteChainOperatorSymmetryFamily`, a theorem for conjugation, adjunction and transposition. See
+`docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
 
 ## Main definitions
 
@@ -42,7 +44,8 @@ configuration equivalence.
 * `MPOTensor.Equivalent`: strict equivalence after positive identity-ancilla
   attachment and a common positive blocking length.
 * `MPOTensor.FiniteChainOperatorSymmetry`: an operator action at specified chain lengths.
-* `MPOTensor.FiniteChainOperatorSymmetryFamily`: coherent actions across physical dimensions.
+* `MPOTensor.FiniteChainOperatorSymmetryFamily`: actions at all physical dimensions that commute
+  with adjoining an identity ancilla.
 * `MPOTensor.StrictlyEquivalentUnderSymmetry`: strict equivalence through invariant MPUs.
 * `MPOTensor.EquivalentUnderSymmetry`: stabilized equivalence through invariant MPUs.
 -/
@@ -395,37 +398,30 @@ theorem Equivalent.of_fixedBond {U : MPOTensor da D} {V : MPOTensor db D}
   ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hcoprime, hphys,
     StrictlyEquivalent.of_fixedBond _ hUcf hVcf hpath⟩
 
-/-- Two MPU tensors are equivalent under a coherent symmetry family when, after
-adjoining positive coprime identity ancillas and then applying a common positive
-blocking length, they are strictly equivalent under the canonically blocked
-enlarged-dimension symmetry (bond dimensions compared as
-`StrictlyEquivalentUnderSymmetry` prescribes).
+/-- Two MPU tensors are equivalent under a symmetry when, after adjoining positive coprime identity
+ancillas and then applying a common positive blocking length, they are strictly equivalent under
+the blocked symmetry of the enlarged physical dimension (bond dimensions compared as
+`StrictlyEquivalentUnderSymmetry` prescribes). The symmetry is an action `S d` on the operators of
+every physical dimension `d`; no relation between different dimensions is assumed.
 
-The order is ancilla attachment followed by blocking. The component at the full
-enlarged physical dimension is supplied by the coherent family; it is not an
-extension chosen from the original-dimension action. The blocked applicable
-lengths are exactly \(\{N\mid Nk\in A\}\).
-
-**Scope restriction (arXiv:1703.09188, lines 1356--1366):** the symmetry is
-supplied as a family indexed by physical dimension that semiconjugates every
-canonical identity-ancilla embedding. The standard-form path criterion belongs
-to a separate result. See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`.
+The order is ancilla attachment followed by blocking. The blocked applicable lengths are exactly
+\(\{N\mid Nk\in A\}\).
 
 Source: arXiv:1703.09188, Definition `def:equivalent-symmetry`, lines 1356--1366. -/
-def EquivalentUnderSymmetry (S : FiniteChainOperatorSymmetryFamily)
+def EquivalentUnderSymmetry (S : ∀ d : ℕ, FiniteChainOperatorSymmetry (Fin d))
     (U : MPOTensor da Da) (V : MPOTensor db Db) : Prop :=
   IsMPU U ∧ IsMPU V ∧
     ∃ k pa pb : ℕ,
       0 < k ∧ 0 < pa ∧ 0 < pb ∧ Nat.Coprime pa pb ∧
         ∃ hphys : pa * da = pb * db,
           StrictlyEquivalentUnderSymmetry
-            ((S.at (db * pb)).block k)
+            ((S (db * pb)).block k)
             ((tensorPhysicalId U pa).blockOp k)
             ((tensorPhysicalId V pb).blockOp k)
             (blockedAncillaEquiv k hphys)
 
-/-- The case `D' = D` of equivalence under a coherent symmetry family. -/
-theorem EquivalentUnderSymmetry.of_fixedBond {S : FiniteChainOperatorSymmetryFamily}
+/-- The case `D' = D` of equivalence under a symmetry. -/
+theorem EquivalentUnderSymmetry.of_fixedBond {S : ∀ d : ℕ, FiniteChainOperatorSymmetry (Fin d)}
     {U : MPOTensor da D} {V : MPOTensor db D}
     (hU : IsMPU U) (hV : IsMPU V) {k pa pb : ℕ}
     (hk : 0 < k) (hpa : 0 < pa) (hpb : 0 < pb) (hcoprime : Nat.Coprime pa pb)
@@ -433,7 +429,7 @@ theorem EquivalentUnderSymmetry.of_fixedBond {S : FiniteChainOperatorSymmetryFam
     (hUcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId U pa).blockOp k))
     (hVcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId V pb).blockOp k))
     (hpath : JoinedIn {W : MPTensor ((Fin k → Fin (db * pb)) × (Fin k → Fin (db * pb))) (Fin D) |
-        IsMPU W ∧ IsInvariantUnderSymmetry ((S.at (db * pb)).block k) W}
+        IsMPU W ∧ IsInvariantUnderSymmetry ((S (db * pb)).block k) W}
       (reindexPhysical (blockedAncillaEquiv k hphys).symm
         ((tensorPhysicalId U pa).blockOp k))
       ((tensorPhysicalId V pb).blockOp k)) :
@@ -447,7 +443,7 @@ ordinary stabilized equivalence.
 Source: arXiv:1703.09188, Definitions `def:equivalent-tensors` and
 `def:equivalent-symmetry`, lines 716--724 and 1356--1366. -/
 theorem EquivalentUnderSymmetry.toEquivalent
-    {S : FiniteChainOperatorSymmetryFamily}
+    {S : ∀ d : ℕ, FiniteChainOperatorSymmetry (Fin d)}
     {U : MPOTensor da Da} {V : MPOTensor db Db}
     (h : EquivalentUnderSymmetry S U V) : Equivalent U V := by
   rcases h with ⟨hU, hV, k, pa, pb, hk, hpa, hpb, hcoprime, hphys, hstrict⟩

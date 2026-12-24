@@ -21,8 +21,7 @@ provides canonical endpoints and a path in a common virtual dimension.
 labelled-spin reading of arXiv:1703.09188, `def:equivalent-symmetry`,
 lines 1356--1366. It does not replace the general commensurate-dimension
 predicate `EquivalentUnderSymmetry` or assume a global dimension family.
-See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex` for the remaining
-source-equivalence gap. The comparisons use full operator actions;
+See `docs/paper-gaps/mpu_symmetry_ancilla_transport.tex`. The comparisons use full operator actions;
 no invariance-transport certificate is a public hypothesis.
 
 **Local fix (one-sided swap):** the output multiplication follows the
