@@ -1277,6 +1277,69 @@ out.
   connectedness. The lift statements are stated on tori with both periods at
   least three.
 
+#### `TNLean.PEPS.IsSingleBondPair`
+
+- **Declaration:** `TNLean.PEPS.IsSingleBondPair (R T S : Finset V) (e : Edge G) : Prop`.
+- **Defined in:** `TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SingleBondPair.lean`.
+- **Meaning:** the regions `R` and `T` are disjoint with union `S`, and `e` is
+  the only edge between them.
+- **Source:** no source predicate. It states the position of the red and blue
+  regions around an edge in arXiv:1804.04964, Section 4, Theorem `thm:normal`.
+- **Sanctioned bridges:** `TNLean.PEPS.NormalEdgeBlockingData.isSingleBondPair`
+  (from one-edge blocking data whose only crossing edge is `e`),
+  `TNLean.PEPS.isSingleBondPair_horizontalStaircaseEndWindows` (the end windows
+  of a staircase on the torus), and the main consequence
+  `TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation`.
+- **Caveat:** the predicate concerns the graph only. Injectivity of the regions
+  and nonzero bonds are separate hypotheses of its consequences. The source does
+  not state that `e` is the only edge between the regions; without it the
+  theorem fails, by
+  `TNLean.PEPS.ParallelBond.exists_connected_normalPEPS_sameState_not_gaugeEquiv`.
+
+#### `TNLean.PEPS.IsTwistedBondConfig`
+
+- **Declaration:** `TNLean.PEPS.IsTwistedBondConfig (u : E → G) (β : Endpoint E → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** on every labelled bond `e`, the label at the head is `u e` times
+  the label at the tail.
+- **Source:** no source predicate. It writes out the closures by group elements
+  in the proof of arXiv:1001.3807, Theorem 6.9,
+  `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** `TNLean.PEPS.twistedCutMatrix` sums over these
+  configurations; its reduced density is given by
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** bonds are labelled, so parallel bonds and loops are allowed and
+  each carries its own twist.
+
+#### `TNLean.PEPS.IsCrossingBond`
+
+- **Declaration:** `TNLean.PEPS.IsCrossingBond (tail head : E → V) (D : Finset V) (e : E) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** exactly one end of the labelled bond `e` lies in `D`.
+- **Source:** the bonds cut by the boundary of a region in arXiv:1001.3807,
+  Section 6, `Papers/1001.3807/paper_v3.tex:1931-2076`.
+- **Sanctioned bridges:** `TNLean.PEPS.card_torusCrossingBond` (for periods at
+  least three their number is that of the boundary edges of the simple torus
+  graph).
+- **Caveat:** parallel bonds are counted separately. The predicate differs from
+  `TNLean.PEPS.IsCrossingEdge`, which concerns an edge of a simple graph between
+  two given regions.
+
+#### `TNLean.PEPS.IsOuterIntertwiner`
+
+- **Declaration:**
+  `TNLean.PEPS.IsOuterIntertwiner (tail head : E → V) (D : Finset V) (u u' : E → G) (k : V → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** `u e * k (tail e) = k (head e) * u' e` for every labelled bond
+  `e` with both ends outside `D`.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** it enters the hypotheses of
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** crossing bonds impose no condition, and the values of `k` inside
+  `D` are unrestricted. The predicate does not say that `k` extends to an
+  intertwiner on all bonds.
+
 #### `TNLean.PEPS.IsIntegerCellNear`
 
 - **Declaration:** `TNLean.PEPS.IsIntegerCellNear (q a : ℤ × ℤ) : Prop`.
