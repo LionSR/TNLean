@@ -25,7 +25,9 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$ with the printed last step.
 That step needs a number of rounds linear in $n$. With the detectability
 operator as filter a logarithmic number suffices, and
 Theorem~\ref{thm:alvv_ff_matrix_multiplication_cost} gives the printed time for
-target errors $n^{-o(1)}$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
+target errors $n^{-o(1)}$. With a trimming radius that follows the distance from
+the ground state, Theorem~\ref{thm:alvv_ff_relative_refinement_cost} gives it for
+every inverse power of $n$ and for some smaller errors~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
 
 \begin{theorem}[Gapped Step~3 affine filter-and-trim refinement and subpolynomial reference-bond envelope]
     \label{thm:alvv_dg_affine_filter_refinement}
@@ -769,8 +771,8 @@ observable of norm at most one.
     \end{enumerate}
     For $\delta=L^{-o(1)}$ this is the time $L^{1+o(1)}M(L)$
     of~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG} with
-    $M(L)=L^\omega$. The source states it for $\delta=L^{-\omega(1)}$; that range
-    is not covered~\cite{gap:alvv16_unique_ground_state_tree}.
+    $M(L)=L^\omega$. Smaller errors are the subject of
+    Theorem~\ref{thm:alvv_ff_relative_refinement_cost}.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:alvv_ff_tree_program_spec,lem:alvv_ff_poly_cost_envelopes,thm:alvv_dg_affine_filter_refinement}
@@ -790,4 +792,120 @@ observable of norm at most one.
     a balanced tree the lengths of the intervals at one level add up to $L$ and
     there are $O(\log L)$ levels, so $L^{1+o(1)}$ tensors are decomposed, each
     of size at most $L^{1+2p+o(1)}$.
+\end{proof}
+
+\begin{lemma}[Trimming one vector with an error relative to its distance]
+    \label{lem:alvv_relative_trimming}
+    \lean{Matrix.mul_rank_spectralProjectionGE_leftMarginal_le_add,
+        TNLean.MPS.AreaLaw.Entropy.norm_inner_sub_trimmed_le,
+        TNLean.MPS.AreaLaw.Entropy.schmidtRank_cutVector_trimmed_le_add,
+        TNLean.MPS.AreaLaw.excitation_ratio_le_of_relative_loss,
+        TNLean.MPS.AreaLaw.IsLineWithExcitationRatio,
+        TNLean.MPS.AreaLaw.IsLineWithExcitationRatio.intervalTrimSubspace,
+        TNLean.MPS.AreaLaw.IsLineWithExcitationRatio.fullIntervalFilterTrimStep}
+    \leanok
+    Let $\Gamma$ be a unit vector on $L$ sites, let $t$ have Schmidt rank at most
+    $D$ at every cut and $\|\Gamma-t\|\le\tau$, and let $0\le\sigma\le1$ and
+    $0\le c\le1/64$. Let $x$ be a unit vector with
+    $\|x\|^2\le(1+\sigma^2)|\langle\Gamma,x\rangle|^2$, and let $x'$ be the result
+    of trimming $\mathbb Cx$ at the radius $\xi>0$, applied to $x$. If
+    $\tau\le c\sigma$ and $\xi\sqrt{(L-1)D}\le c\sigma$, then
+    $\langle\Gamma,x'\rangle\ne0$,
+    \begin{align}
+        \|x'\|^2 & \le\bigl(1+(1+16c)\sigma^2\bigr)|\langle\Gamma,x'\rangle|^2,
+        \label{eq:alvv_relative_trimming_ratio}
+    \end{align}
+    and $x'$ has Schmidt rank at most $D+2\sigma^2/\xi^2$ at every cut. If $x$ is
+    proportional to $Ky$, where $K\Gamma=\Gamma$,
+    $\langle\Gamma,Kv\rangle=\langle\Gamma,v\rangle$ for every $v$,
+    $\|Kv\|^2\le\kappa\|v\|^2$ for $v\perp\Gamma$, and
+    $\|y\|^2\le(1+R)|\langle\Gamma,y\rangle|^2$ with
+    $\langle\Gamma,y\rangle\ne0$, then the hypothesis on $x$ holds with
+    $\sigma^2=\kappa R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:interval_trimming_reference}
+    Let $P$ be the projection with $x'=Px$, and put $A=|\langle\Gamma,x\rangle|$,
+    $W=\|x-Px\|$ and $T=\|t-Pt\|$. The parts of $t$ removed at different cuts are
+    orthogonal and have squared norms adding up to $T^2$. At each cut the
+    removed part of $x$ has Schmidt coefficients below $\xi$, so its inner
+    product with a vector of Schmidt rank at most $D$ is at most $\xi\sqrt D$
+    times the norm of the removed part of that vector. The Cauchy--Schwarz
+    inequality over the cuts gives
+    $|\langle x-Px,t\rangle|\le\xi\sqrt{(L-1)D}\,T\le c\sigma T$, hence
+    $|\langle\Gamma,x'\rangle|\ge A-c\sigma T-\tau W$. Since
+    $x-\langle\Gamma,x\rangle t$ has norm at most $(\sigma+\tau)A$, applying
+    $\Id-P$ gives $AT\le W+(\sigma+\tau)A$. With $\|x'\|^2=1-W^2$, the terms
+    linear in $W$ are absorbed by $W^2$ and a multiple of $c\sigma^2A^2$, which
+    gives~(\ref{eq:alvv_relative_trimming_ratio}). For the rank, a vector within
+    distance $\eta$ of a vector of Schmidt rank at most $D$ has at most
+    $D+\eta^2/\xi^2$ Schmidt coefficients of size at least $\xi$, by the
+    variational principle, and $\|x-\langle\Gamma,x\rangle t\|^2\le2\sigma^2$.
+    The last claim follows from the decomposition of $y$ along $\Gamma$ and its
+    orthogonal complement.
+\end{proof}
+
+\begin{theorem}[The unique frustration-free ground state for quasi-polynomially small errors]
+    \label{thm:alvv_ff_relative_refinement_cost}
+    \lean{TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram,
+        TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram_spec,
+        TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost,
+        TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost_of_poly}
+    \leanok
+    \uses{def:alvv_query_model,thm:alvv_ff_matrix_multiplication_cost,lem:alvv_relative_trimming}
+    Let $M(b)\le C_Mb^\omega$, with $\omega\ge2$, and count costs as in
+    Theorem~\ref{thm:alvv_ff_matrix_multiplication_cost}. Fix $q\ge2$,
+    $\gamma>0$, $C_\delta\ge0$, $1\le a<4/3$ and $\varepsilon>0$. There are
+    constants $C_{\rm out},C_{\rm cost}>0$ such that for every $L\ge2$, every
+    nearest-neighbour chain with $0\le h_i\le\Id$ that is frustration free with a
+    unique unit ground state $\Gamma$ and spectral gap $\gamma$, and every
+    $0<\delta<1$ with
+    \begin{align}
+        \log(1/\delta)\le C_\delta\log^a(L+2),
+        \label{eq:alvv_relative_accuracy_range}
+    \end{align}
+    there is a query computation, not depending on the oracle, with the
+    following properties for every valid oracle.
+    \begin{enumerate}
+        \item Every query is bond-bounded, for every value of the Haar
+              coordinates.
+        \item The cost is at most $C_{\rm cost}(L+2)^{1+\omega+\varepsilon}$, for
+              every value of the Haar coordinates.
+        \item With probability greater than $1-1/L$ the output $z$ is a unit
+              matrix product state of bond dimension at most
+              $C_{\rm out}(L+2)^{1+\varepsilon}$ with
+              $|\langle z,\Gamma\rangle|\ge1-\delta$.
+    \end{enumerate}
+    The same holds with~(\ref{eq:alvv_relative_accuracy_range}) replaced by
+    $1/\delta\le C_\delta(L+2)^p$, for $C_\delta\ge1$ and fixed $p\ge0$. This is
+    the time $L^{1+o(1)}M(L)$
+    of~\cite[Theorem~6.2 (\texttt{t:unique})]{Arad2016RigorousRG} with
+    $M(L)=L^\omega$. The source prints $\delta=L^{-\omega(1)}$ without a lower
+    bound; errors below the
+    range~(\ref{eq:alvv_relative_accuracy_range}) are not
+    covered~\cite{gap:alvv16_unique_ground_state_tree}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:alvv_detectability_filter,thm:alvv_dg_affine_filter_refinement}
+    Run the computation of
+    Theorem~\ref{thm:alvv_ff_matrix_multiplication_cost} for the constant error
+    $1/8$. Its output $y$ is a unit vector of bond dimension $L^{1+o(1)}$ with
+    $\|y\|^2\le\tfrac32|\langle\Gamma,y\rangle|^2$. Put $\kappa=4/(4+\gamma)$ and
+    $c=(1-\kappa)/64$, and alternate the filter of
+    Lemma~\ref{lem:alvv_detectability_filter} with a trimming of the line of the
+    current vector. Let $R_t=\max(\theta^t/2,\delta)$ with $\theta=1-(1-\kappa)/2$,
+    and let $D$ be the bond dimension of an approximation of $\Gamma$ within
+    squared error $c^2\kappa\delta$. In round $t$ the radius is
+    $\xi_t=c\sqrt{\kappa R_t/(D(L+1))}$. By
+    Lemma~\ref{lem:alvv_relative_trimming} and $(1+16c)\kappa\le\theta$, the
+    vector before round $t$ satisfies
+    $\|y\|^2\le(1+R_t)|\langle\Gamma,y\rangle|^2$, and its Schmidt ranks are at
+    most $D(1+2(L+1)/c^2)$, independently of $t$. After $O(\log(1/\delta))$ rounds
+    $R_t=\delta$ and the normalized vector has overlap at least $1-\delta$ with
+    $\Gamma$. By Theorem~\ref{thm:alvv_dg_affine_filter_refinement},
+    $\log D$ is at most a constant multiple of $b^{3/4}(1+\log b)$ with
+    $b=O(\log^aL)$, which is $o(\log L)$ because $a<4/3$. Hence all bond
+    dimensions are $L^{1+o(1)}$, and the number of rounds is $L^{o(1)}$. A line
+    whose Schmidt ranks exceed the budget is replaced by the zero space, so that
+    the first two claims hold for every value of the Haar coordinates.
 \end{proof}

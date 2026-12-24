@@ -149,13 +149,13 @@ Two polynomial-cost theorems hold in the same query model:
           decomposed.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.ALVVQuery.matMulCost}
               in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/MatrixMultiplicationCost}.}
           If $b\times b$ matrices are multiplied at cost at most $C_Mb^\omega$
-          with $\omega\ge2$, and $1/\delta\le C_\delta(L+2)^p$, then for every
-          $\varepsilon>0$ the total cost is at most
-          $C_{\mathrm{cost}}(L+2)^{1+\omega(1+2p)+\varepsilon}$ and the output
-          bond at most $C_{\mathrm{out}}(L+2)^{1+2p+\varepsilon}$, with overlap
+          with $\omega\ge2$, and $1/\delta\le C_\delta(L+2)^p$ with fixed $p$, then
+          for every $\varepsilon>0$ the total cost is at most
+          $C_{\mathrm{cost}}(L+2)^{1+\omega+\varepsilon}$ and the output
+          bond at most $C_{\mathrm{out}}(L+2)^{1+\varepsilon}$, with overlap
           $|\langle z,\Gamma\rangle|\ge1-\delta$ with probability greater than
-          $1-1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffDetectability_success_matMulCost}
-              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFDetectabilityCost}.}
+          $1-1/L$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost_of_poly}
+              in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFRelativeRefinementCost}.}
           The change to the last step of the algorithm that this needs, and the
           range of $\delta$ that it does not reach, are the subject of
           \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_unique_ground_state_tree.pdf}{the unique frustration-free tree note}.

@@ -22,8 +22,9 @@ followed by the refinement with the detectability operator.
 If `b × b` matrices are multiplied and decomposed at cost at most `C b^ω`, with `ω ≥ 2`, and
 the target error satisfies `1 / δ ≤ C (n + 2)^p`, then for every `ε > 0` the cost is
 `O(n^{1 + ω (1 + 2 p) + ε})`. For errors that decay more slowly than every power of `n` the exponent
-is `1 + ω + ε` for every `ε > 0`, which is the printed `n^{1 + o(1)} M(n)`. Errors that decay faster
-than every power of `n`, which the paper also claims at this cost, are not covered.
+is `1 + ω + ε` for every `ε > 0`, which is the printed `n^{1 + o(1)} M(n)`. For smaller errors the
+fixed trimming radius costs the term `2 p ω`; `QueryProgram/FFRelativeRefinementCost.lean` removes
+it with a radius that follows the distance from the ground state.
 
 The exponent has two parts. All matrices have size at most `n^{1 + 2 p + o(1)}`, because the
 trimming radius is of order `δ / √n` up to factors `n^{o(1)}`, and trimming at radius `ξ` leaves
@@ -32,8 +33,8 @@ tree has logarithmic depth and the refinement has `O(log (1 / δ))` rounds.
 
 ## Main results
 
-* `TNLean.MPS.AreaLaw.ALVV.exists_ffDetectability_success_matMulCost`: the corrected Theorem
-  `t:unique`.
+* `TNLean.MPS.AreaLaw.ALVV.exists_ffDetectability_success_matMulCost`: Theorem
+  `t:unique` with a fixed trimming radius.
 
 **Local fix (last step and accuracy):** see
 `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. The convention for declared costs is recorded

@@ -22,33 +22,40 @@ $M(n)$ is the time to multiply two $n\times n$ matrices.
 
 Three points of the proof do not give this statement: the number of iterations
 of the last step, the size of the trimming parameter, and the number of rounds
-at a merge. The first and the third are repaired below by a change of the
-algorithm. The second leaves one range of accuracies open.
+at a merge. All three are repaired below by a change of the algorithm, for
+every $\delta\ge n^{-p}$ with fixed $p$ and for some $\delta$ below every inverse
+power of $n$. Still smaller $\delta$ remain open.
 
 \paragraph{The theorem proved.}
-Fix the local dimension $q\ge2$, the gap $\gamma>0$, an exponent $p\ge0$ and a
-constant $C_\delta\ge1$, an exponent $\omega\ge2$ with $M(b)\le C_Mb^\omega$,
-and $\varepsilon>0$. There are constants $C_{\rm out},C_{\rm cost}$ such that
-for every $n\ge2$, every chain as above and every $0<\delta<1$ with
-$1/\delta\le C_\delta(n+2)^p$ the algorithm returns, with probability greater
-than $1-1/n$, a unit matrix product state $z$ with
+Fix the local dimension $q\ge2$, the gap $\gamma>0$, constants $C_\delta\ge0$
+and $1\le a<4/3$, an exponent $\omega\ge2$ with $M(b)\le C_Mb^\omega$, and
+$\varepsilon>0$. There are constants $C_{\rm out},C_{\rm cost}$ such that for
+every $n\ge2$, every chain as above and every $0<\delta<1$ with
+\begin{align}
+    \log(1/\delta)\le C_\delta\log^a(n+2)
+    \label{eq:alvv16_unique_accuracy_range}
+\end{align}
+the algorithm returns, with probability greater than $1-1/n$, a unit matrix
+product state $z$ with
 \begin{align}
     |\langle z,\Gamma\rangle| & \ge1-\delta,\nonumber\\
-    \text{bond}(z)            & \le C_{\rm out}(n+2)^{1+2p+\varepsilon},
+    \text{bond}(z)            & \le C_{\rm out}(n+2)^{1+\varepsilon},
     \label{eq:alvv16_unique_output_bond}\\
-    \text{cost}               & \le C_{\rm cost}(n+2)^{1+\omega(1+2p)+\varepsilon}.
+    \text{cost}               & \le C_{\rm cost}(n+2)^{1+\omega+\varepsilon}.
     \label{eq:alvv16_unique_cost}
 \end{align}
 The hypotheses on the chain are those of the
-source.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffDetectability_success_matMulCost}
-in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFDetectabilityCost}.}
-The cost is counted as in the source, with one matrix multiplication of the
-relevant size for each tensor that is multiplied or decomposed; the convention
-is stated in
+source.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost}
+in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFRelativeRefinementCost}.}
+This is the printed $n^{1+o(1)}M(n)$ for $M(n)=n^\omega$.
+For $a=1$ the condition~(\ref{eq:alvv16_unique_accuracy_range}) admits every
+fixed inverse power
+$\delta=n^{-p}$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffRelativeRefinement_success_matMulCost_of_poly}.}
+For $1<a<4/3$ it admits $\delta=\exp(-\log^an)$, which is
+$n^{-\omega(1)}$. The cost is counted as in the source, with one matrix
+multiplication of the relevant size for each tensor that is multiplied or
+decomposed; the convention is stated in
 \href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cost_model.pdf}{the ALVV cost-model note}.
-If $\delta=n^{-o(1)}$, the bound~(\ref{eq:alvv16_unique_cost}) holds with
-$p$ and $\varepsilon$ arbitrarily small, and the cost is the printed
-$n^{1+o(1)}M(n)$ for $M(n)=n^\omega$.
 
 \paragraph{Local fix (the last step).}
 The last step of the algorithm
@@ -85,16 +92,17 @@ by the detectability lemma that the source itself uses in
 \leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_detectabilityMatrix_le}.}
 The contraction does not depend on $n$, so $O(\log(1/\delta))$ rounds suffice.
 
-Trimming is controlled as follows. For a vector $y$ of the current space write
+For a vector $y$ of the current space write
 $\|y\|^2=(1+R)|\langle\Gamma,y\rangle|^2$. The filter replaces $R$ by
 $\kappa R$ with $\kappa=4/(4+\gamma)$. A trimming that changes the overlap with
 $\Gamma$ by at most $\eta\|y\|$ and does not increase the norm adds at most
 $8\eta$ to $R$. The losses form a geometric series with sum
-$8\eta/(1-\kappa)$, so the allowed loss $\eta$ is a constant multiple of
-$\delta$ and is not divided by the number of
+$8\eta/(1-\kappa)$, so the allowed loss $\eta$ is not divided by the number of
 rounds.\footnote{\leanid{TNLean.MPS.AreaLaw.isCloseTo_fullIntervalFilterTrimIterate_of_contraction}.}
+The algorithm uses this refinement of the whole root space to reach the
+constant accuracy $1/8$.
 
-The output vector is the lowest eigenvector of the restriction of
+The vector selected there is the lowest eigenvector of the restriction of
 $\Id-K^\dagger K$ to the final space, in place of the restriction of $H$. This
 observable has norm at most $1$, gap $1-\kappa$ and operator Schmidt rank at
 most $q^4+1$. Selection by $H$ costs a factor $\|H\|/\gamma$ in the required
@@ -110,21 +118,59 @@ in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFTreeCost}.}
 The proof chooses $\xi=n^{-(1/2+\omega(1))}$ and states that all matrix product
 states keep quasi-linear bond dimension. Trimming at $\xi$ bounds the bond by a
 quantity of order $1/\xi^2$, which for this choice is $n^{1+\omega(1)}$ and
-not quasi-linear. The two statements agree when both occurrences of
-$\omega(1)$ are read as $o(1)$, and this is the case of the theorem above with
-$\delta=n^{-o(1)}$. In general the overlap lost at the $n-1$ cuts is of order
-$\sqrt n\,\xi$ up to factors $n^{o(1)}$, it has to be at most of order
-$\delta$, and the resulting bond is $\delta^{-2}n^{1+o(1)}$. This is the origin
-of the term $2p$ in~(\ref{eq:alvv16_unique_output_bond})
-and~(\ref{eq:alvv16_unique_cost}).
+not quasi-linear. With one fixed radius the overlap lost at the $n-1$ cuts is of
+order $\sqrt n\,\xi$ up to factors $n^{o(1)}$, it has to be at most of order
+$\delta$, and the resulting bond is $\delta^{-2}n^{1+o(1)}$. For
+$1/\delta\le C(n+2)^p$ this gives cost at most
+$C'(n+2)^{1+\omega(1+2p)+\varepsilon}$, which is the printed time only for
+$\delta=n^{-o(1)}$.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.exists_ffDetectability_success_matMulCost}
+in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFDetectabilityCost}.}
 
-For $\delta=n^{-\omega(1)}$, as printed, the claim is neither proved nor
-refuted here. The area law supplies a matrix product state of bond
-$\exp(\tilde O(\log^{2/3}(n/\delta)))$ within $\delta$ of $\Gamma$, which is
-$n^{o(1)}$ for every fixed power $\delta=n^{-p}$, so the existence of a good
-output is not the obstruction for such $\delta$. The obstruction is that the
-trimming lemma controls only the overlap with $\Gamma$ and not the distance of
-the trimmed vector from the vector trimmed.
+The factor $\delta^{-2}$ disappears when the radius follows the distance from
+$\Gamma$. Let $x$ be the unit vector to be trimmed, with
+$\|x\|^2\le(1+\sigma^2)|\langle\Gamma,x\rangle|^2$, let $t$ be a vector of
+Schmidt rank at most $D$ at every cut with $\|\Gamma-t\|\le\tau$, and let $P$ be
+the projection performed by the trimming, so that the trimmed vector is $Px$.
+The parts removed at different cuts are orthogonal, and
+therefore\footnote{\leanid{TNLean.MPS.AreaLaw.Entropy.norm_inner_sub_trimmed_le}.}
+\begin{align}
+    |\langle x-Px,t\rangle|\le\xi\sqrt{(n-1)D}\;\|t-Pt\|.
+    \label{eq:alvv16_unique_relative_loss}
+\end{align}
+The last factor is $\|t\|$ in the trimming lemma of the source. Here it is
+small: $x$ is a multiple of $t$ up to an error of order $\sigma+\tau$, so
+$|\langle\Gamma,x\rangle|\,\|t-Pt\|\le\|x-Px\|+(\sigma+\tau)|\langle\Gamma,x\rangle|$.
+The removed norm also lowers the norm of the result,
+$\|Px\|^2=1-\|x-Px\|^2$, and this gain is quadratic in $\|x-Px\|$. If $\tau$ and
+$\xi\sqrt{(n-1)D}$ are at most $c\sigma$ with $c\le1/64$,
+then\footnote{\leanid{TNLean.MPS.AreaLaw.excitation_ratio_le_of_relative_loss}.}
+\begin{align}
+    \|Px\|^2\le\bigl(1+(1+16c)\sigma^2\bigr)|\langle\Gamma,Px\rangle|^2.
+    \label{eq:alvv16_unique_relative_step}
+\end{align}
+For $c=(1-\kappa)/64$ one application of the filter and one trimming contract $R$
+by the factor $1-(1-\kappa)/2$. The variational principle bounds the Schmidt
+rank of $Px$ at every cut
+by\footnote{\leanid{TNLean.MPS.AreaLaw.Entropy.schmidtRank_cutVector_trimmed_le_add}.}
+\begin{align}
+    D+\frac{\|x-\langle\Gamma,x\rangle t\|^2}{\xi^2}
+    \le D+\frac{2\sigma^2}{\xi^2}.
+    \label{eq:alvv16_unique_relative_rank}
+\end{align}
+For $\xi=c\sigma/\sqrt{D(n+1)}$ this is $D(1+2(n+1)/c^2)$ in every round, whatever
+the size of $\sigma$. The accuracy enters the bond only through $D$. The area law
+in the formalized form supplies
+$D=\exp(\tilde O(\log^{3/4}(n/\delta)))$, with $\gamma$ and $q$ fixed, and this is
+$n^{o(1)}$ under~(\ref{eq:alvv16_unique_accuracy_range}) with $a<4/3$.
+
+The refinement with radius proportional to $\sigma$ starts from the unit vector
+of accuracy $1/8$ found with a constant radius, and runs for $O(\log(1/\delta))$
+rounds.\footnote{\leanid{TNLean.MPS.AreaLaw.ALVV.relativeRefinementProgram_spec}
+in \doclink{TNLean/MPS/AreaLaw/LowEnergyAlgorithm/QueryProgram/FFRelativeRefinementProgram}.}
+If the initial vector is not close to $\Gamma$, the
+bound~(\ref{eq:alvv16_unique_relative_rank}) can fail; the program then stops
+with the zero space, so that the cost bound holds for every value of the random
+choices.
 
 \paragraph{Local fix (rounding of the number of rounds).}
 The merge of \cite[Theorem~t:alg1, line 1797]{Arad2016RigorousRG} samples $s$
@@ -183,12 +229,18 @@ sites, and each merge ends with one trimming instead of one after every round.
 A chain of length one has no bond and is not considered.
 
 \paragraph{What remains.}
-The bound $n^{1+o(1)}M(n)$ for $\delta=n^{-\omega(1)}$ is open, and already
-for $\delta=n^{-p}$ with fixed $p>0$ the bound~(\ref{eq:alvv16_unique_cost}) is
-weaker than it. Either would need a trimming whose error is relative to the
-distance from the ground state, or an approximate ground-space projector
-of accuracy $\delta$ and bond $n^{o(1)}$ at every cut at once. The source
-provides neither.
+The source writes $\delta=n^{-\omega(1)}$ without a lower bound on $\delta$. If
+the theorem is read as an assertion about some error below every inverse power
+of $n$, it is proved above. If it is read as an assertion about every such error,
+the range where $\log(1/\delta)$ is not $O(\log^an)$ for any $a<4/3$ is open.
+There the obstruction is no longer the trimming but the bond dimension $D$ of an
+approximation of $\Gamma$ itself. An algorithm that writes down its output in
+time $n^{1+o(1)}M(n)$ needs an approximation of $\Gamma$ of polynomial bond
+within the error $\delta$, and the area law does not supply one for arbitrarily
+small $\delta$. The literal assertion for every $\delta=n^{-\omega(1)}$ would be
+false if some frustration-free chain with a unique ground state and a gap
+bounded below had, across a middle cut, $k$-th Schmidt coefficients decaying no
+faster than $\exp(-C\log^2k)$. No such chain is constructed here.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
