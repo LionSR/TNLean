@@ -2246,6 +2246,7 @@ public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import TNLean.MPS.Tensor.Gauge.TPGauge
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.Graded
 public import TNLean.MPS.Tensor.GroundSpace.BlockStrip
 public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosing
 public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingStripping

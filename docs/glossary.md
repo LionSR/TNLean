@@ -5054,7 +5054,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declaration:** `MPSTensor.IsGradedMPSTensor pPhys pVirt A : Prop` for
   physical grading `pPhys : α → ZMod 2`, virtual grading `pVirt : β → ZMod 2`,
   and tensor `A : MPTensor α β`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** the diagonal virtual parity operator
   $\mathcal{P}=\operatorname{diag}((-1)^{p_{\mathrm{virt}}(a)})$
   (`MPSTensor.parityMatrix`) conjugates every letter according to its physical
@@ -5081,7 +5081,7 @@ Chapter 33 of the TNLean blueprint.
 
 - **Declaration:** `MPSTensor.IsOddGradedMatrix pVirt Y : Prop` for
   `pVirt : β → ZMod 2` and `Y : Matrix β β ℂ`.
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `Y` anticommutes with the diagonal virtual parity operator:
   $\mathcal{P}Y\mathcal{P}=-Y$.
 - **Source:** arXiv:1610.07849, Section II.B,
@@ -5100,7 +5100,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.HasGradedInvariantProj pVirt A : Prop` and
   `MPSTensor.IsGradedIrreducible pVirt A : Prop` (defined as
   `¬ HasGradedInvariantProj pVirt A`).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `HasGradedInvariantProj` asserts the existence of a nontrivial
   orthogonal projection $P\neq 0,\mathbb{1}$ commuting with $\mathcal{P}$ and
   satisfying $A^iP=PA^iP$ for all $i$; `IsGradedIrreducible` rules out any such
@@ -5122,7 +5122,7 @@ Chapter 33 of the TNLean blueprint.
 - **Declarations:** `MPSTensor.IsEvenGradedInjective pPhys pVirt A : Prop`,
   `MPSTensor.IsOddGradedInjective pPhys pVirt A : Prop`, and
   `MPSTensor.IsGradedInjective pPhys pVirt A : Prop` (their disjunction).
-- **Defined in:** `TNLean/MPS/Examples/KitaevChain/GradedMPS.lean`.
+- **Defined in:** `TNLean/MPS/Tensor/Graded.lean`.
 - **Meaning:** `IsEvenGradedInjective` requires `IsGradedMPSTensor` together
   with full matrix span `Kraus.IsInjective A` ($\operatorname{span}\{A^i\}=M_D(\mathbb{C})$);
   `IsOddGradedInjective` requires `IsGradedMPSTensor` together with an odd
