@@ -778,7 +778,9 @@ public import TNLean.MPS.Examples.Shift.Shift
 public import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
 public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+public import TNLean.MPS.Examples.Shift.ShiftFactorizationBound
 public import TNLean.MPS.Examples.Shift.ShiftIndex
+public import TNLean.MPS.Examples.Shift.ShiftLocalEvolution
 public import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
 public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
 public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
