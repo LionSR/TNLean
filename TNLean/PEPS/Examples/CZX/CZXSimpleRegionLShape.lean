@@ -62,9 +62,6 @@ private theorem zmod_one_ne_two {n : ℕ} [Fact (2 < n)] : (1 : ZMod n) ≠ 2 :=
   rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt hn] at hval
   omega
 
-private theorem zmod_neg_one_ne_zero {n : ℕ} [Fact (2 < n)] : (-1 : ZMod n) ≠ 0 :=
-  neg_ne_zero.mpr (zmod_zero_ne_one.symm)
-
 /-- `czxLShape` is not a coordinate rectangle (neither bounded nor wrapping). -/
 theorem czxLShape_ne_torusArcRectangle (s : TorusVertex width height) (xLen yLen : ℕ) :
     czxLShape (width := width) (height := height) ≠ torusArcRectangle s xLen yLen := by

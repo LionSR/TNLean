@@ -152,11 +152,6 @@ theorem exists_isNBlkInjective_le_of_canonical [NeZero D] {A : MPSTensor d D}
 
 /-! ## Endpoint invertibility for the gauged system -/
 
-private theorem mul_kronecker_one (X Y : Matrix (Fin D) (Fin D) ℂ) :
-    (X * Y) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) =
-      (X ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) * (Y ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-  rw [← Matrix.mul_kronecker_mul, Matrix.one_mul]
-
 private theorem sum_kronecker_one {ι : Type*} (s : Finset ι)
     (X : ι → Matrix (Fin D) (Fin D) ℂ) :
     (∑ σ ∈ s, X σ) ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ) =
