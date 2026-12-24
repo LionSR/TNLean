@@ -5,7 +5,10 @@ This section proves the resource bounds of Ge, Molnár and Cirac
 \cite{Ge2016Rapid}: a filtered product of Bell pairs with $N$ filters is
 prepared up to the error $\varepsilon$ by a circuit with
 $O(N\,\mathrm{polylog}(N/\varepsilon))$ gates and, under a stronger gap
-hypothesis, depth $O(\mathrm{polylog}(N/\varepsilon))$. The filters are switched
+hypothesis, depth $O(\mathrm{polylog}(N/\varepsilon))$. Gibbs states of Hamiltonians with
+non-commuting terms are prepared with polynomial resources at high temperature,
+and the last part compares the method with reversible Markov chains. The filters
+are switched
 on one after the other by an adiabatic evolution with the nearby terms of the
 parent Hamiltonian. The notation is that of
 Definition~\ref{def:peps_filtered_bell_parent}; $\Omega$ is now the normalized
@@ -265,6 +268,131 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     \cite[``Gap at high temperature'']{QICLean2026Blueprint}.
 \end{proof}
 
+\begin{theorem}[Gibbs states of non-commuting Hamiltonians]
+    \label{thm:peps_gibbs_noncommuting}
+    \lean{TNLean.PEPS.HighTemperature.exists_preparation,
+        TNLean.PEPS.Gibbs.systemMarginal_normalize,
+        TNLean.PEPS.Gibbs.systemMarginal_filteredVector,
+        TNLean.PEPS.Gibbs.degree_systemTerms_le,
+        TNLean.PEPS.Gibbs.exists_preparation_nonCommuting}
+    \leanok
+    \uses{def:peps_gibbs_purification, def:peps_prepared_within}
+    For $\kappa$ and $d$ there are $\beta_0,C>0$ and $k$ with the following
+    property. Let $H=\sum_ih_i$ act on $N\ge1$ systems of dimension $d$, with
+    Hermitian terms $\|h_i\|\le1$ that need not commute. Suppose that every term
+    acts on at most $\kappa$ systems and every system is acted on by at most
+    $\kappa$ terms. For $0\le\beta\le\beta_0$ and $0<\varepsilon\le1$ the
+    purification $(e^{-\beta H/2}\otimes1)\Omega$ of $\rho_\beta(H)$, normalized, is
+    prepared from the product $\Omega$ of Bell pairs within $\varepsilon$ by a
+    circuit with at most $C(N/\varepsilon)^k$ gates and no ancillas. This is the
+    algorithm for the non-commuting case in the Supplemental Material
+    of~\cite{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    The operators $e^{tH}P_ee^{-2tH}P_ee^{tH}$, $t=\beta/2$, annihilate the
+    purification, and their sum has the gap $1/2$. Truncated at clusters of
+    $r=O(\log(N/\varepsilon))$ terms, the sum has polynomially many terms, each on
+    $O(\log(N/\varepsilon))$ systems, and its first two derivatives along
+    $t\mapsto st$ are polynomially bounded. An adiabatic evolution of polynomial
+    duration carries $\Omega$ to the purification up to $\varepsilon/3$
+    \cite[``Adiabatic preparation at high temperature'']{QICLean2026Blueprint}. A
+    product formula with polynomially many steps turns the evolution into a
+    circuit \cite[``Product formula'']{QICLean2026Blueprint}; a unitary on
+    $O(\log(N/\varepsilon))$ systems takes polynomially many gates.
+\end{proof}
+
+\begin{definition}[Elementary operations]
+    \label{def:peps_cluster_operations}
+    \lean{TNLean.PEPS.HighTemperature.ClusterQuery,
+        TNLean.PEPS.HighTemperature.honest,
+        TNLean.PEPS.HighTemperature.program}
+    \leanok
+    Let $h_\lambda$ and $P_\mu$ be given as matrices on their supports. An
+    elementary operation is the addition or the multiplication of two complex
+    numbers, the reading of an entry of one of these matrices, or the reading of
+    the neighbours of a vertex of the overlap graph of the supports. For orders
+    $r$ and $m$ and $t\ge0$ consider the following procedure. It finds the sets
+    $\Omega$ of fewer than $r$ terms that are connected together with a $P_\mu$ by
+    adding one neighbour at a time. For each pair $(\mu,\Omega)$ it computes, on
+    the sites of the supports,
+    \begin{align}
+        \sum_{\Theta\subseteq\Omega}(-1)^{|\Omega\setminus\Theta|}
+            E_m(tH_\Theta)P_\mu E_m(-2tH_\Theta)P_\mu E_m(tH_\Theta),\qquad
+        E_m(K)=\sum_{k=0}^m\frac{K^k}{k!},
+        \label{eq:peps_cluster_term}
+    \end{align}
+    with $H_\Theta=\sum_{\lambda\in\Theta}h_\lambda$. Arithmetic is exact and the
+    handling of index sets is not counted.
+\end{definition}
+
+\begin{lemma}[Result and cost of the procedure]
+    \label{lem:peps_cluster_program}
+    \lean{TNLean.PEPS.HighTemperature.mem_level,
+        TNLean.PEPS.HighTemperature.eval_program_fst,
+        TNLean.PEPS.HighTemperature.eval_program_snd,
+        TNLean.PEPS.HighTemperature.countQueries_program_le,
+        TNLean.PEPS.HighTemperature.norm_sandwich_sub_approxSandwich_le,
+        TNLean.PEPS.HighTemperature.norm_mobius_sub_approxTerm_le,
+        TNLean.norm_exp_sub_taylor_le}
+    \leanok
+    \uses{def:peps_cluster_operations}
+    The procedure of Definition~\ref{def:peps_cluster_operations} finds exactly the
+    pairs $(\mu,\Omega)$ with $|\Omega|<r$ and $\Omega\cup\{\mu\}$ connected. Let
+    there be $N$ projections, let $\Delta$ bound the degrees of the overlap graph,
+    let $Z$ be the number of these pairs, and let $D$ bound the dimension of the
+    space on the supports of a pair. The number of elementary operations is at most
+    \begin{align}
+        Nr^3(\Delta^2+1)^r+Z\,2^r(2r+8m+13)D^3.
+        \label{eq:peps_cluster_cost}
+    \end{align}
+    If $\|h_\lambda\|\le1$, $\|P_\mu\|\le1$ and $0\le t\le1$, each
+    matrix~(\ref{eq:peps_cluster_term}) is within $3\cdot2^re^{8r}2^{-(m+1)}$ of the
+    same expression with $E_m$ replaced by the exponential.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    A connected set of more than one vertex that contains $\mu$ stays connected
+    after the removal of a suitable vertex other than $\mu$, so adding neighbours
+    one at a time reaches every connected set. There are at most $\Delta^{2q}$
+    sets of $q$ terms connected together with $\mu$, and at most $2^r$ subsets
+    $\Theta$ of each. The count then follows from that of the matrix products. For
+    $\|K\|\le a$ the error of $E_m(K)$ is at most $e^{3a}2^{-(m+1)}$, and
+    $\|E_m(K)\|\le e^a$; here $a\le2r$.
+\end{proof}
+
+\begin{theorem}[Computation of the truncated parent terms]
+    \label{thm:peps_cluster_polynomial}
+    \lean{TNLean.PEPS.HighTemperature.exists_polynomial_computation}
+    \leanok
+    \uses{def:peps_cluster_operations}
+    For $\Delta$, $\kappa$ and $d$ there are $t_0,C>0$ and $k$ with the following
+    property. Let $\|h_\lambda\|\le1$ and $\|P_\mu\|\le1$, with supports of at most
+    $\kappa$ sites of dimension at most $d$ and an overlap graph of degree at most
+    $\Delta$, and let there be $N\ge1$ operators $P_\mu$. For $0\le t\le t_0$ and
+    $0<\varepsilon\le1$ there are $r$ and $m$ such that the procedure of
+    Definition~\ref{def:peps_cluster_operations} takes at most
+    $C(N/\varepsilon)^k$ elementary operations and returns matrices which add up to
+    $\sum_\mu e^{tH}P_\mu e^{-2tH}P_\mu e^{tH}$ within $\varepsilon$. This is the
+    statement of Theorem \texttt{thm:clusterLogLocal} in the Supplemental Material
+    of~\cite{Ge2016Rapid} that the terms can be computed in polynomial time, in the
+    cost model of Definition~\ref{def:peps_cluster_operations}
+    (see~\cite{gap:gmc15_preparation_resources}).
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_cluster_program}
+    Take $r$ with $72N/\varepsilon\le2^r=O(N/\varepsilon)$ and $m$ a constant
+    multiple of $r$. The clusters of at least $r$ terms contribute at most
+    $2N2^{-r}$ \cite[``Local approximation'']{QICLean2026Blueprint}, and by
+    Lemma~\ref{lem:peps_cluster_program} the truncated exponentials contribute at
+    most $3N2^{-r}$. All factors in~(\ref{eq:peps_cluster_cost}) are powers of $2^r$
+    up to constants, since $D\le d^{\kappa r}$.
+\end{proof}
+
 \begin{lemma}[Reversible Markov generators]
     \label{lem:peps_markov_parent}
     \lean{TNLean.PEPS.MarkovGenerator.DetailedBalance,
@@ -290,4 +418,133 @@ collected in~\cite{gap:gmc15_preparation_resources}.
     $-S$. For the last claim,
     $\langle x,Gx\rangle=\frac12\sum_{ij}S_{ij}e^{-\beta H_j}(y_i-y_j)^2$ with
     $y_i=e^{\beta H_i/2}x_i$.
+\end{proof}
+
+\begin{definition}[Spectral gap of a generator]
+    \label{def:peps_markov_gap}
+    \lean{TNLean.PEPS.MarkovGenerator.HasSpectralGap,
+        TNLean.PEPS.MarkovGenerator.gibbs,
+        TNLean.PEPS.MarkovGenerator.distance}
+    \leanok
+    A real matrix $S$ has the spectral gap $\Delta$ if $0$ is a simple eigenvalue
+    of $-S$ and all other real eigenvalues of $-S$ are at least $\Delta$. Put
+    $\pi_i=e^{-\beta H_i}/\sum_je^{-\beta H_j}$. The distance of the $j$-th column
+    of a matrix $W$ from $\pi$ is $\frac12\sum_i|W_{ij}-\pi_i|$.
+\end{definition}
+
+\begin{lemma}[Convergence of reversible chains]
+    \label{lem:peps_markov_convergence}
+    \lean{TNLean.PEPS.MarkovGenerator.gap_hamiltonian,
+        TNLean.PEPS.MarkovGenerator.sum_sq_hamiltonian_ge,
+        TNLean.PEPS.MarkovGenerator.distance_le,
+        TNLean.PEPS.MarkovGenerator.distance_exp_le,
+        TNLean.PEPS.MarkovGenerator.distance_pow_le}
+    \leanok
+    \uses{def:peps_markov_gap, lem:peps_markov_parent}
+    Let $S$ satisfy detailed balance, let its columns add up to zero, and let it
+    have the spectral gap $\Delta$. Then $G=-e^{\beta H/2}Se^{-\beta H/2}$ satisfies
+    $\|Gx\|\ge\Delta\|x\|$ for $x$ orthogonal to $\sum_i\sqrt{\pi_i}|i\rangle$, if
+    $\Delta\ge0$. For $t\ge0$ the $j$-th column of $e^{tS}$ is within
+    $e^{-t\Delta}/(2\sqrt{\pi_j})$ of $\pi$. Let $P$ satisfy detailed balance, let
+    its columns add up to $1$, let $P-1$ have the spectral gap $\gamma\le1$, and let
+    the real eigenvalues of $P$ be at least $-(1-\gamma)$. Then the $j$-th column of
+    $P^k$ is within $(1-\gamma)^k/(2\sqrt{\pi_j})$ of $\pi$. These are the bounds
+    of~\cite{LevinPeresWilmer2009Markov} by the relaxation time.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Expand in an orthonormal eigenbasis of the Hermitian matrix $G$. The matrix
+    $F=e^{-tG}$, respectively $F=(1-G)^k$, differs from the projection on
+    $v=\sum_i\sqrt{\pi_i}|i\rangle$ by an operator of norm at most $q=e^{-t\Delta}$,
+    respectively $q=(1-\gamma)^k$. The matrix in question is
+    $W_{ij}=\sqrt{\pi_i}F_{ij}/\sqrt{\pi_j}$, so by the Cauchy--Schwarz inequality
+    $\sum_i|W_{ij}-\pi_i|\le\pi_j^{-1/2}\|(F-|v\rangle\langle v|)|j\rangle\|
+    \le q\,\pi_j^{-1/2}$.
+\end{proof}
+
+\begin{theorem}[Mixing times]
+    \label{thm:peps_markov_mixing}
+    \lean{TNLean.PEPS.MarkovGenerator.exp_neg_le_gibbs,
+        TNLean.PEPS.MarkovGenerator.distance_exp_le_of_le_time,
+        TNLean.PEPS.MarkovGenerator.distance_pow_le_of_le_time}
+    \leanok
+    \uses{def:peps_markov_gap}
+    Let there be $N\ge1$ sites with $d$ states and let $|H_i|\le bN$ for all $d^N$
+    configurations $i$. Put $a=\log d+2\beta b$, $\beta\ge0$, and let
+    $\varepsilon,\Delta>0$. Let the generator $S$ satisfy detailed balance, with
+    columns that add up to zero, and let it have the spectral gap $\Delta$. The
+    chain with the generator $S$ is within $\varepsilon$ of $\pi$ for
+    \begin{align}
+        t\ge\frac1\Delta\Big(\frac{aN}2+\log\frac1{2\varepsilon}\Big),\quad t\ge0.
+        \label{eq:peps_markov_mixing}
+    \end{align}
+    If $S=N(P-1)$, $\Delta\le N$, and the real eigenvalues of $P$ are at least
+    $-(1-\Delta/N)$, then $k$ steps of the chain $P$ bring it within $\varepsilon$
+    of $\pi$ if $k$ is at least $N$ times the bound
+    in~(\ref{eq:peps_markov_mixing}). For fixed $\varepsilon$ these are the times
+    $O(N/\Delta)$ and $O(N^2/\Delta)$ with which~\cite{Ge2016Rapid} compares the
+    adiabatic algorithm.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_markov_convergence}
+    Every $\pi_j$ is at least $e^{-aN}$. Insert this into
+    Lemma~\ref{lem:peps_markov_convergence}, with $\gamma=\Delta/N$ and
+    $1-\gamma\le e^{-\gamma}$ in the second case.
+\end{proof}
+
+\begin{theorem}[Monte Carlo algorithms as adiabatic algorithms]
+    \label{thm:peps_markov_adiabatic}
+    \lean{TNLean.PEPS.MarkovGenerator.parentOperator,
+        TNLean.PEPS.MarkovGenerator.gibbsVector,
+        TNLean.PEPS.MarkovGenerator.isGroundVector,
+        TNLean.PEPS.MarkovGenerator.exists_phase_norm_sub_gibbsVector_le,
+        TNLean.PEPS.MarkovGenerator.sum_abs_sub_gibbs_le,
+        TNLean.PEPS.MarkovGenerator.sum_abs_sub_gibbs_le_of_evolution}
+    \leanok
+    \uses{def:peps_markov_gap, lem:peps_markov_parent}
+    For $0\le s\le1$ let the generator $S(s)$ satisfy detailed balance for the
+    inverse temperature $s\beta$, with columns that add up to zero, and let it have
+    the spectral gap $\Delta>0$. Let $G(s)=-e^{s\beta H/2}S(s)e^{-s\beta H/2}$ be of
+    class $C^2$ with $\|G'\|\le B_1$ and $\|G''\|\le B_2$, and let $\psi$ solve
+    $\psi'=-i\tau G\psi$ with the uniform superposition as initial vector. If
+    \begin{align}
+        q=\frac1\tau\Big(\frac{8B_1+4B_2}{\Delta^2}+\frac{56B_1^2}{\Delta^3}\Big)
+        \label{eq:peps_markov_adiabatic}
+    \end{align}
+    is at most $1$, then $\psi(1)$ is within $2q$ of $\sum_i\sqrt{\pi_i}|i\rangle$ up
+    to a phase, and $\sum_i\big||\psi_i(1)|^2-\pi_i\big|\le4q$. Thus the adiabatic
+    algorithm has the gap of the Markov chain, as stated in~\cite{Ge2016Rapid}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:peps_markov_convergence}
+    By Lemma~\ref{lem:peps_markov_convergence} the operators $G(s)$ have the gap
+    $\Delta$ above the span of the vector for $s\beta$, and the adiabatic theorem
+    \cite[``Evolution near a gapped path'']{QICLean2026Blueprint} gives the first
+    claim. For the second use
+    $\big||a|^2-|b|^2\big|\le|a-b|(|a|+|b|)$ and the Cauchy--Schwarz inequality.
+\end{proof}
+
+\begin{lemma}[The purified thermal state]
+    \label{lem:peps_markov_purification}
+    \lean{TNLean.PEPS.MarkovGenerator.copy,
+        TNLean.PEPS.MarkovGenerator.copy_conjTranspose_mul_copy,
+        TNLean.PEPS.MarkovGenerator.copy_mulVec_gibbsVector_marginal,
+        TNLean.PEPS.MarkovGenerator.copy_intertwines}
+    \leanok
+    \uses{thm:peps_markov_adiabatic}
+    The map $V|i\rangle=|ii\rangle$ is an isometry, and the marginal of
+    $V\sum_i\sqrt{\pi_i}|i\rangle$ is the thermal state
+    $\sum_i\pi_i|i\rangle\langle i|$. For every matrix $G$ one has
+    $(VGV^\dagger)V=VG$ and $V^\dagger(VGV^\dagger)V=G$, so $VGV^\dagger$ acts as $G$
+    on the span of the vectors $|ii\rangle$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Both claims follow from $V^\dagger V=1$ and the matrix elements of $V$.
 \end{proof}

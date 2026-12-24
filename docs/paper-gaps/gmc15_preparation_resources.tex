@@ -58,25 +58,60 @@ points on which the text is not explicit.
     bounds the trace distance of the pure states.
 \end{enumerate}
 
-\section{What is not stated formally}
+\section{High temperature without commutation}
 
-The classical computation of the circuit is not modelled. In particular, the
-statement that the truncated high-temperature parent terms are computable in
-polynomial time has no formal counterpart; their number, supports and error have.
-The polynomial-time adiabatic preparation for non-commuting Hamiltonians at high
-temperature is a consequence that the source draws from the local approximation and
-the gap; the approximation and the gap are formalized, the resulting algorithm is
-not. The comparisons with the mixing times of classical Markov chains are not
-formalized.
+\begin{enumerate}
+\item \emph{Existence of the temperature.} The gap holds for
+    $\beta\le\beta_0$, where $\beta_0>0$ depends only on the bounds of the
+    geometry. No numerical value of $\beta_0$ is claimed.
+\item \emph{Algorithm.} For terms that do not commute the source gives a
+    polynomial-time algorithm without explicit powers. The formal statement is a
+    circuit with at most $C(N/\varepsilon)^k$ gates and no ancillas; $C$ and $k$
+    depend only on the bounds of the geometry and on the local dimension. The
+    evolution is discretized by a first-order product formula.
+\item \emph{Cost model.} The source says that each truncated parent term can be
+    computed in time $O(\mathrm{poly}(N))$ and names no model of computation. The
+    formal statement counts additions and multiplications of two complex numbers,
+    readings of an entry of an input matrix, and readings of the neighbours of a
+    vertex of the overlap graph. Arithmetic is exact, and operations on index
+    sets are not counted. The bound $C(N/\varepsilon)^k$ covers all terms
+    together, and $\varepsilon$ is the error of their sum. A bound on the number
+    of bits is not stated.
+\end{enumerate}
+
+\section{Comparison with Markov chains}
+
+The source compares the runtime with the mixing times $O(N/\Delta)$ in continuous
+time and $O(N^2/\Delta)$ in discrete time.
+\begin{enumerate}
+\item The bounds are proved for reversible chains on $d^N$ configurations with
+    $|H|\le bN$, for a fixed error in total variation distance and a fixed inverse
+    temperature.
+\item In discrete time the generator is $S=N(P-1)$. The spectral gap of $S$ does
+    not control the eigenvalues of $P$ near $-1$: the chain that swaps two states
+    has $P^k\ne P^{k+1}$ for all $k$. The formal statement assumes that the
+    eigenvalues of $P$ are at least $-(1-\Delta/N)$. This holds for a chain that
+    stays in place with probability at least $1/2$ in every state, since then
+    $P\ge0$ after symmetrization and $\Delta\le N$.
+\item The gap of the parent Hamiltonian equals the gap of the generator, and the
+    adiabatic theorem gives a runtime polynomial in $1/\Delta$. The source
+    compares these upper bounds; that the adiabatic algorithm is faster than the
+    chain itself is not claimed.
+\end{enumerate}
 
 \section{Formal statements}
 
-The bounds are
+The bounds~(\ref{eq:gmcp_gates}) and~(\ref{eq:gmcp_depth}) are
 \path{TNLean.PEPS.CommutingFilters.exists_preparation_gateCount} and
 \path{TNLean.PEPS.CommutingFilters.exists_preparation_depth}. The two
 applications are the declarations of the same names in
 \path{TNLean.PEPS.VertexBell} and \path{TNLean.PEPS.Gibbs}, and
 \path{TNLean.PEPS.Gibbs.exists_preparation_highTemperature} has no gap
-hypothesis.
+hypothesis. The non-commuting case is
+\path{TNLean.PEPS.Gibbs.exists_preparation_nonCommuting}, and the computation of
+the terms is
+\path{TNLean.PEPS.HighTemperature.exists_polynomial_computation}. The mixing
+times are \path{TNLean.PEPS.MarkovGenerator.distance_exp_le_of_le_time} and
+\path{TNLean.PEPS.MarkovGenerator.distance_pow_le_of_le_time}.
 
 \end{document}
