@@ -57,6 +57,10 @@ theorem exists_glueIndex_right {x y : Matrix.EtaSiteIndex K dl dr} (h : x.1 = y.
   obtain rfl : k = k' := h
   exact ⟨r, by simp [glueIndex]⟩
 
+@[simp] theorem siteLabel_mixSite (i j : Fin d) : siteLabel e (mixSite e i j) = siteLabel e i := by
+  obtain ⟨l, hl⟩ := exists_glueIndex_left (e.symm i) (e.symm j)
+  simp [siteLabel, mixSite, hl]
+
 end Site
 
 section Weight

@@ -37,6 +37,11 @@ def toMPOTensor (A : MPSTensor d D) : MPOTensor d D :=
     A.toMPOTensor (i, i) = A i := by
   simp [toMPOTensor]
 
+@[simp] lemma toMPOTensor_apply_ne (A : MPSTensor d D) {i j : Fin d}
+    (hij : i ≠ j) :
+    A.toMPOTensor (i, j) = 0 := by
+  simp [toMPOTensor, hij]
+
 /-- Word evaluation for the diagonal embedding vanishes unless the ket and
 bra words agree, and then recovers the original MPS word evaluation. -/
 theorem evalWord_toMPOTensor (A : MPSTensor d D) : ∀ l k : List (Fin d),

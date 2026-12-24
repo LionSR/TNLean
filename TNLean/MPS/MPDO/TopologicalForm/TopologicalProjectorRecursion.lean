@@ -79,6 +79,13 @@ abbrev fusionHistoryFinalLabel (Fam : BNTFusionCoisometryFamily Λ p)
     (α : Λ) (previous : List Λ) (h : FusionHistory Fam α previous) : Λ :=
   h.1
 
+/-- The final label of an explicitly constructed history is its first coordinate. -/
+@[simp] theorem fusionHistoryFinalLabel_mk
+    (Fam : BNTFusionCoisometryFamily Λ p) (α γ : Λ) (previous : List Λ)
+    (h : FusionHistoryData Fam α previous γ) :
+    fusionHistoryFinalLabel Fam α previous ⟨γ, h⟩ = γ :=
+  rfl
+
 /-- An empty fusion history ends at its initial label. -/
 @[simp] theorem fusionHistoryFinalLabel_empty
     (Fam : BNTFusionCoisometryFamily Λ p) (α : Λ) (h : FusionHistory Fam α []) :
@@ -87,6 +94,13 @@ abbrev fusionHistoryFinalLabel (Fam : BNTFusionCoisometryFamily Λ p)
   by_contra hne
   have hlt := h.2.down.isLt
   simp [FusionHistoryData, hne] at hlt
+
+/-- A nonempty fusion history ends at its explicitly recorded final label. -/
+@[simp] theorem fusionHistoryFinalLabel_cons
+    (Fam : BNTFusionCoisometryFamily Λ p) (α β : Λ) (previous : List Λ)
+    (h : FusionHistory Fam α (β :: previous)) :
+    fusionHistoryFinalLabel Fam α (β :: previous) h = h.1 :=
+  rfl
 
 /-- The fusion histories with prescribed final label form a finite type. -/
 noncomputable instance fusionHistoryDataFintype
@@ -311,6 +325,15 @@ def appendFusionOutputEquiv
   right_inv := by
     rintro ⟨⟨γ, ⟨δ, h, k⟩⟩, b⟩
     rfl
+
+@[simp] theorem appendFusionOutputEquiv_apply
+    (Fam : BNTFusionCoisometryFamily Λ p) (α β γ : Λ) (previous : List Λ)
+    (h : FusionHistory Fam α previous)
+    (m : Fin (Fam.chi.dim (fusionHistoryFinalLabel Fam α previous h) β γ))
+    (b : Fin (Fam.bondDim γ)) :
+    appendFusionOutputEquiv Fam α β previous ⟨h, ⟨γ, m, b⟩⟩ =
+      ⟨⟨γ, ⟨h.1, h.2, m⟩⟩, b⟩ :=
+  rfl
 
 @[simp] theorem appendFusionOutputEquiv_symm_apply
     (Fam : BNTFusionCoisometryFamily Λ p) (α β δ γ : Λ) (previous : List Λ)
