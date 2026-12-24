@@ -44,29 +44,31 @@ sitewise intertwiner at all, so its virtual algebra cannot be star-closed.
 
 @[expose] public section
 
+open MPTensor
+
 open scoped Matrix DirectSum
 
 namespace MPSTensor
 
 open WordAlgebra
 
-variable {d DB : ℕ} {ι : Type*} {D : ι → ℕ} [DecidableEq ι]
+variable {α : Type*} {DB : ℕ} {ι : Type*} {D : ι → ℕ} [DecidableEq ι]
 
 section Splitting
 
-variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra (Fin d)) M]
-  [IsScalarTower ℂ (WordAlgebra (Fin d)) M] [FiniteDimensional ℂ M] {S : Finset ι}
-  {C : ∀ s, MPSTensor d (D s)}
+variable {M : Type*} [AddCommGroup M] [Module ℂ M] [Module (WordAlgebra α) M]
+  [IsScalarTower ℂ (WordAlgebra α) M] [FiniteDimensional ℂ M] {S : Finset ι}
+  {C : ∀ s, MPTensor α (Fin (D s))}
 
 omit [DecidableEq ι] [FiniteDimensional ℂ M] in
 /-- **Splitting one step of the flag**. Over a semisimple module, the step `k` of a labelled
 invariant flag has an invariant complement inside the next member of the flag, and that
 complement carries the subquotient of the step. -/
-theorem FlagData.exists_invariant_complement [IsSemisimpleModule (WordAlgebra (Fin d)) M]
+theorem FlagData.exists_invariant_complement [IsSemisimpleModule (WordAlgebra α) M]
     (F : FlagData M S C) (k : Fin F.r) :
-    ∃ W : Submodule (WordAlgebra (Fin d)) M,
+    ∃ W : Submodule (WordAlgebra α) M,
       F.cflag k.castSucc ⊔ W.restrictScalars ℂ = F.cflag k.succ ∧
-      Nonempty (↥(W.restrictScalars ℂ) ≃ₗ[WordAlgebra (Fin d)] F.step k) := by
+      Nonempty (↥(W.restrictScalars ℂ) ≃ₗ[WordAlgebra α] F.step k) := by
   obtain ⟨V, hV⟩ := exists_isCompl ((F.H k.castSucc).comap (F.H k.succ).subtype)
   refine ⟨V.map (F.H k.succ).subtype, le_antisymm (sup_le ?_ ?_) ?_, ⟨?_⟩⟩
   · exact F.cflag_mono k.castSucc_le_succ
@@ -78,7 +80,7 @@ theorem FlagData.exists_invariant_complement [IsSemisimpleModule (WordAlgebra (F
       trivial
     obtain ⟨a, ha, b, hb, hab⟩ := Submodule.mem_sup.1 hmem
     exact Submodule.mem_sup.2 ⟨(a : M), ha, (b : M), ⟨b, hb, rfl⟩, congrArg Subtype.val hab⟩
-  · exact (Submodule.restrictScalarsEquiv ℂ (WordAlgebra (Fin d)) M _).trans
+  · exact (Submodule.restrictScalarsEquiv ℂ (WordAlgebra α) M _).trans
       ((Submodule.equivMapOfInjective _ (F.H k.succ).injective_subtype V).symm.trans
         (Submodule.quotientEquivOfIsCompl _ V hV).symm)
 
@@ -86,23 +88,23 @@ omit [DecidableEq ι] in
 /-- **The split flag of a semisimple module**. The steps of a labelled invariant flag of a
 semisimple module are carried by invariant subspaces whose internal direct sum is the whole
 module, in coordinates turning every one-letter action into the prescribed diagonal block. -/
-theorem FlagData.exists_isInternal_blockCoordinates [IsSemisimpleModule (WordAlgebra (Fin d)) M]
+theorem FlagData.exists_isInternal_blockCoordinates [IsSemisimpleModule (WordAlgebra α) M]
     (F : FlagData M S C) :
     ∃ (W : Fin F.r → Submodule ℂ M)
-      (hmaps : ∀ (i : Fin d) (k : Fin F.r),
+      (hmaps : ∀ (i : α) (k : Fin F.r),
         Set.MapsTo (Algebra.lsmul ℂ ℂ M (ofWord [i])) (W k) (W k))
       (ψ : ∀ k, ↥(W k) ≃ₗ[ℂ] (Fin (slotSize D (F.label k)) → ℂ)),
-      DirectSum.IsInternal W ∧ ∀ (i : Fin d) (k : Fin F.r),
+      DirectSum.IsInternal W ∧ ∀ (i : α) (k : Fin F.r),
         LinearMap.toMatrix' ((ψ k).conj ((Algebra.lsmul ℂ ℂ M (ofWord [i])).restrict (hmaps i k))) =
           blockOf D C i (F.label k) := by
   classical
   choose V hVsup hViso using F.exists_invariant_complement
   set W : Fin F.r → Submodule ℂ M := fun k => (V k).restrictScalars ℂ with hWdef
-  have hmaps : ∀ (i : Fin d) (k : Fin F.r),
+  have hmaps : ∀ (i : α) (k : Fin F.r),
       Set.MapsTo (Algebra.lsmul ℂ ℂ M (ofWord [i])) (W k) (W k) :=
     fun _ k _ hx => (V k).smul_mem _ hx
   have hcoord : ∀ k : Fin F.r, ∃ ψ : ↥(W k) ≃ₗ[ℂ] (Fin (slotSize D (F.label k)) → ℂ),
-      ∀ i : Fin d, LinearMap.toMatrix' (ψ.conj (Algebra.lsmul ℂ ℂ (↥(W k)) (ofWord [i]))) =
+      ∀ i : α, LinearMap.toMatrix' (ψ.conj (Algebra.lsmul ℂ ℂ (↥(W k)) (ofWord [i]))) =
         blockOf D C i (F.label k) :=
     fun k => F.exists_blockCoordinates_of_equiv k (hViso k).some
   choose ψ hψ using hcoord
@@ -126,7 +128,7 @@ theorem FlagData.exists_isInternal_blockCoordinates [IsSemisimpleModule (WordAlg
     exact Finset.sum_congr rfl fun k _ => hfin k
   have hsurj : Function.Surjective (DirectSum.coeLinearMap W) := by
     rw [← LinearMap.range_eq_top, DirectSum.range_coeLinearMap, hiSup]
-  have hrestrict : ∀ (i : Fin d) (k : Fin F.r),
+  have hrestrict : ∀ (i : α) (k : Fin F.r),
       (Algebra.lsmul ℂ ℂ M (ofWord [i])).restrict (hmaps i k) =
         Algebra.lsmul ℂ ℂ (↥(W k)) (ofWord [i]) :=
     fun _ _ => LinearMap.ext fun _ => rfl
@@ -148,11 +150,11 @@ gauged one-site matrices are block *diagonal* (P5 note, Theorem 7.7 together wit
 `Notes/OpenProblemsTN/strategies/final_resolution/p5_local_zipper_hypotheses.tex`,
 `thm:p5-local-semisimple-sufficient`). -/
 theorem exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule (S : Finset ι)
-    (C : ∀ s, MPSTensor d (D s)) (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s)
-    (B : MPSTensor d DB)
-    (htr : ∀ w : List (Fin d), w ≠ [] →
+    (C : ∀ s, MPTensor α (Fin (D s))) (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s)
+    (B : MPTensor α (Fin DB))
+    (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
-    [IsSemisimpleModule (WordAlgebra (Fin d)) B.WordModule] :
+    [IsSemisimpleModule (WordAlgebra α) B.WordModule] :
     ∃ P : MultiBlockCompression B S C, P.remainder = 0 := by
   classical
   obtain ⟨F⟩ := exists_flagData C hC hD B.WordModule
@@ -185,7 +187,7 @@ theorem exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule (S 
     exact congrArg (fun T => Matrix.submatrix T σ.symm σ.symm)
       (congrArg Matrix.blockDiagonal' (funext fun k => hblocks i k))
   have hfst : ∀ b : BlockSpace D S F.z, (σ.symm b).1 = lab.symm b.1 := fun _ => rfl
-  have hoff : ∀ (i : Fin d) (x y : BlockSpace D S F.z), x.1 ≠ y.1 →
+  have hoff : ∀ (i : α) (x y : BlockSpace D S F.z), x.1 ≠ y.1 →
       conjMatrix gauge (B i) x y = 0 := by
     intro i x y hne
     rw [hall i, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply]
@@ -198,7 +200,7 @@ theorem exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule (S 
     change ¬ ord y.1 < ord x.1
     rw [h]
     exact lt_irrefl _
-  have hblockdiag : ∀ (i : Fin d) (b : BlockIndex S F.z),
+  have hblockdiag : ∀ (i : α) (b : BlockIndex S F.z),
       (conjMatrix gauge (B i)).blockDiag' b = blockOf D C i b := by
     intro i b
     obtain ⟨k, rfl⟩ := F.label_bijective.2 b
@@ -240,31 +242,15 @@ direct sum of the blocks and the zero slots
 `thm:p5-local-adjoint-closure`). The hypothesis here asks only that the conjugate transpose of
 every generator lie in the generated algebra, which is equivalent to the closure of the whole
 generated algebra under conjugate transposition used in the source. -/
-theorem exists_multiBlockCompression_remainder_eq_zero_of_star {α : Type*} [Finite α]
+theorem exists_multiBlockCompression_remainder_eq_zero_of_star
     (S : Finset ι) (C : ∀ s, MPTensor α (Fin (D s))) (hC : ∀ s ∈ S, Kraus.IsNormal (C s))
     (hD : ∀ s ∈ S, 0 < D s) (B : MPTensor α (Fin DB))
     (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
     (hstar : ∀ i, (B i)ᴴ ∈ Algebra.adjoin ℂ (Set.range B)) :
     ∃ P : MultiBlockCompression B S C, P.remainder = 0 := by
-  classical
-  have := Fintype.ofFinite α
-  let e := Fintype.equivFin α
-  have hrange : Set.range (Kraus.reindexPhysical e.symm B) = Set.range B :=
-    e.symm.surjective.range_comp B
-  have hstar' : ∀ j, (Kraus.reindexPhysical e.symm B j)ᴴ ∈
-      Algebra.adjoin ℂ (Set.range (Kraus.reindexPhysical e.symm B)) := fun j => by
-    rw [hrange]; exact hstar (e.symm j)
-  have := MPSTensor.isSemisimpleModule_wordModule_of_conjTranspose_mem_adjoin
-    (Kraus.reindexPhysical e.symm B) hstar'
-  obtain ⟨Q, hQ⟩ := exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule S
-    (fun s => Kraus.reindexPhysical e.symm (C s))
-    (fun s hs => (isNormal_reindexPhysical_equiv e.symm (C s)).2 (hC s hs)) hD
-    (Kraus.reindexPhysical e.symm B) fun w hw => by
-      simpa only [Kraus.evalWord_reindexPhysical] using
-        htr (w.map e.symm) (by simpa using hw)
-  exact ⟨Q.ofReindexPhysical e, funext fun i => by
-    rw [MultiBlockCompression.remainder_ofReindexPhysical, hQ]; rfl⟩
+  have := isSemisimpleModule_wordModule_of_conjTranspose_mem_adjoin B hstar
+  exact exists_multiBlockCompression_remainder_eq_zero_of_isSemisimpleModule S C hC hD B htr
 
 omit [DecidableEq ι] in
 /-- **Sitewise fusion tensors from star closure**. When the virtual algebra of the source is
@@ -275,7 +261,7 @@ fusion tensors of Garre-Rubio, Lootens and Molnar (arXiv:2203.12563); the biorth
 family is the conclusion of
 `Notes/OpenProblemsTN/strategies/final_resolution/p5_local_zipper_hypotheses.tex`,
 `thm:p5-local-adjoint-closure`. -/
-theorem exists_fusionTensors_of_star {α : Type*} [Finite α] (S : Finset ι)
+theorem exists_fusionTensors_of_star (S : Finset ι)
     (C : ∀ s, MPTensor α (Fin (D s)))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s) (B : MPTensor α (Fin DB))
     (htr : ∀ w : List α, w ≠ [] →
@@ -288,7 +274,6 @@ theorem exists_fusionTensors_of_star {α : Type*} [Finite α] (S : Finset ι)
       (∀ (i : α) (s : {s // s ∈ S}), left s * B i = C s.val i * left s) ∧
       (∀ s t : {s // s ∈ S}, s ≠ t → left s * right t = 0) := by
   classical
-  have := Fintype.ofFinite α
   obtain ⟨P, hP⟩ :=
     exists_multiBlockCompression_remainder_eq_zero_of_star S C hC hD B htr hstar
   exact ⟨P.left, P.right, P.isReduction, fun i s => P.mul_right_eq_right_mul hP i s,
@@ -299,7 +284,7 @@ bond dimension admits no nonzero sitewise right intertwiner `B^i X = X C_s^i`, t
 remainder of every multi-block compression of the source is nonzero: a vanishing remainder
 would make the compression pair of `s` such an intertwiner with `W_s V_s = 1`. -/
 theorem MultiBlockCompression.remainder_ne_zero_of_forall_right_intertwiner_eq_zero
-    {α : Type*} {B : MPTensor α (Fin DB)} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
+    {B : MPTensor α (Fin DB)} {S : Finset ι} {C : ∀ s, MPTensor α (Fin (D s))}
     (P : MultiBlockCompression B S C) (s : {s // s ∈ S}) (hD : 0 < D s.val)
     (hno : ∀ X : Matrix (Fin DB) (Fin (D s.val)) ℂ, (∀ i, B i * X = X * C s.val i) → X = 0) :
     P.remainder ≠ 0 := by
@@ -317,7 +302,7 @@ transposition. This is the algebraic trace of an anomalous symmetry: the compres
 the level of words but never site by site (P5 note, the remark "Exact algebraic zipper
 criterion" of `Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`). -/
 theorem not_forall_conjTranspose_mem_adjoin_of_forall_right_intertwiner_eq_zero
-    {α : Type*} [Finite α] (S : Finset ι) (C : ∀ s, MPTensor α (Fin (D s)))
+    (S : Finset ι) (C : ∀ s, MPTensor α (Fin (D s)))
     (hC : ∀ s ∈ S, Kraus.IsNormal (C s)) (hD : ∀ s ∈ S, 0 < D s) (B : MPTensor α (Fin DB))
     (htr : ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord B w) = ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w))
@@ -325,7 +310,6 @@ theorem not_forall_conjTranspose_mem_adjoin_of_forall_right_intertwiner_eq_zero
     (hno : ∀ X : Matrix (Fin DB) (Fin (D s.val)) ℂ, (∀ i, B i * X = X * C s.val i) → X = 0) :
     ¬ ∀ i, (B i)ᴴ ∈ Algebra.adjoin ℂ (Set.range B) := by
   classical
-  have := Fintype.ofFinite α
   intro hstar
   obtain ⟨P, hP⟩ :=
     exists_multiBlockCompression_remainder_eq_zero_of_star S C hC hD B htr hstar

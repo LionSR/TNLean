@@ -76,11 +76,13 @@ compressions with one labelled flag form a torsor*.
 
 @[expose] public section
 
+open MPTensor
+
 open scoped Matrix
 
 namespace MPSTensor
 
-variable {d DB : ℕ} {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {z : ℕ}
+variable {α : Type*} {DB : ℕ} {ι : Type*} {D : ι → ℕ} [DecidableEq ι] {S : Finset ι} {z : ℕ}
 
 omit [DecidableEq ι] in
 /-- Every slot has positive size when every block has positive bond dimension. -/
@@ -138,7 +140,8 @@ end CoordChange
 
 namespace MultiBlockCompression
 
-variable {B : MPSTensor d DB} {C : ∀ s, MPSTensor d (D s)} (P : MultiBlockCompression B S C)
+variable {B : MPTensor α (Fin DB)} {C : ∀ s, MPTensor α (Fin (D s))}
+  (P : MultiBlockCompression B S C)
 
 /-! ### Leading spaces and block triangularity -/
 
@@ -293,7 +296,7 @@ theorem blockTriangular_coordChange_symm_of_flag_eq
 because the diagonal block of a product of block upper triangular matrices is the product of their
 diagonal blocks. -/
 theorem blockDiag'_coordChange_intertwines
-    (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k) (i : Fin d)
+    (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k) (i : α)
     (b : BlockIndex S P.z) :
     (coordChange P.gauge g).blockDiag' b * blockOf D C i b =
       blockOf D C i b * (coordChange P.gauge g).blockDiag' b := by
@@ -337,24 +340,26 @@ theorem blockDiag'_coordChange_symm_mul
 
 /-- **The scalar of a slot is nonzero** (blueprint `thm:asym_uniq_same_flag`, *Two compressions with
 the same flag*), because the coordinate change is invertible and block upper triangular. -/
-theorem coordChangeScalar_ne_zero (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k)
+theorem coordChangeScalar_ne_zero (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k)
     (b : BlockIndex S P.z) : P.coordChangeScalar g b ≠ 0 := by
   intro h0
   have h := blockDiag'_coordChange_symm_mul hflag b
-  rw [blockDiag'_coordChange_eq_smul hirr hflag, h0, zero_smul, Matrix.mul_zero] at h
+  rw [blockDiag'_coordChange_eq_smul (fun s hs => (hadm s hs).1) hflag, h0, zero_smul,
+    Matrix.mul_zero] at h
   have : Nonempty (Fin (slotSize D b)) := ⟨⟨0, slotSize_pos
-    (fun s hs => dim_pos_of_exists_ne_zero (hlet s hs)) b⟩⟩
+    (fun s hs => dim_pos_of_exists_ne_zero (hadm s hs).2) b⟩⟩
   exact zero_ne_one h
 
 /-- The diagonal block of the inverse coordinate change at a slot is `λ_b⁻¹ 1`. -/
-theorem blockDiag'_coordChange_symm_eq_smul (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0) (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k)
+theorem blockDiag'_coordChange_symm_eq_smul (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k)
     (b : BlockIndex S P.z) :
     (coordChange g P.gauge).blockDiag' b = (P.coordChangeScalar g b)⁻¹ • 1 := by
   have h := blockDiag'_coordChange_symm_mul hflag b
-  rw [blockDiag'_coordChange_eq_smul hirr hflag, Matrix.mul_smul, Matrix.mul_one] at h
-  rw [← h, smul_smul, inv_mul_cancel₀ (coordChangeScalar_ne_zero hirr hlet hflag b), one_smul]
+  rw [blockDiag'_coordChange_eq_smul (fun s hs => (hadm s hs).1) hflag, Matrix.mul_smul,
+    Matrix.mul_one] at h
+  rw [← h, smul_smul, inv_mul_cancel₀ (coordChangeScalar_ne_zero hadm hflag b), one_smul]
 
 /-- **Two compressions with the same flag, the reading maps** (blueprint `thm:asym_uniq_same_flag`,
 *Two compressions with the same flag*, displayed formulas): for two reductions with the same slots,
@@ -393,8 +398,7 @@ theorem leftRow_withGauge (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
 order and flag,
 $\widetilde V_b = \lambda_b^{-1} V_b + \sum_{c \text{ before } b} V_c (h^{-1})_{cb}$, the sum over
 all slots `c`, zero slots included. -/
-theorem rightCol_withGauge (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0)
+theorem rightCol_withGauge (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k) (b : BlockIndex S P.z) :
     (P.withGauge g htri hdiag).rightCol b = (P.coordChangeScalar g b)⁻¹ • P.rightCol b +
       ∑ c with P.ord c < P.ord b,
@@ -414,7 +418,7 @@ theorem rightCol_withGauge (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)
   rw [Finset.sum_eq_single_of_mem b (by simp)]
   · rw [show (coordChange g P.gauge).submatrix (Sigma.mk b) (Sigma.mk b) =
         (coordChange g P.gauge).blockDiag' b from rfl,
-      blockDiag'_coordChange_symm_eq_smul hirr hlet hflag, Matrix.mul_smul, Matrix.mul_one]
+      blockDiag'_coordChange_symm_eq_smul hadm hflag, Matrix.mul_smul, Matrix.mul_one]
   · intro c hc hcb
     have hlt : P.ord b < P.ord c :=
       lt_of_le_of_ne (not_lt.1 (Finset.mem_filter.1 hc).2) fun h => hcb (P.ord.injective h).symm
@@ -565,11 +569,11 @@ variable {P} {g : (Fin DB → ℂ) ≃ₗ[ℂ] (BlockSpace D S P.z → ℂ)}
 compressions with the same flag*): a second reduction with the same slots, order and flag as `P` is
 `(σ, h g)` for its coordinate change `h = g_tilde g⁻¹`, which is block upper triangular with nonzero
 scalar diagonal blocks `λ_b 1`. -/
-theorem withGauge_eq_conjTriangular (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s))
-    (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
+theorem withGauge_eq_conjTriangular (hadm : ∀ s ∈ S, IsAdmissible (C s))
     (hflag : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k) :
     P.withGauge g htri hdiag = P.conjTriangular (blockTriangular_coordChange_of_flag_eq hflag)
-      (coordChangeScalar_ne_zero hirr hlet hflag) (blockDiag'_coordChange_eq_smul hirr hflag) := by
+      (coordChangeScalar_ne_zero hadm hflag)
+      (blockDiag'_coordChange_eq_smul (fun s hs => (hadm s hs).1) hflag) := by
   refine P.withGauge_congr (LinearEquiv.ext fun v => ?_)
   rw [conjTriangularGauge_apply, coordChange_mulVec, LinearEquiv.symm_apply_apply]
 
@@ -617,8 +621,7 @@ with the same flag*): for a reduction `(σ, g)` onto nonzero irreducible blocks,
 matrices with diagonal blocks `μ_b 1`, `μ_b ≠ 0`, onto the reductions with the order and the flag of
 `(σ, g)`. The scalars `μ` are recorded with `h`; they are determined by `h` because every slot has
 positive size. -/
-theorem bijOn_conjTriangular (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S,
-    ∃ i, C s i ≠ 0) :
+theorem bijOn_conjTriangular (hadm : ∀ s ∈ S, IsAdmissible (C s)) :
     Set.BijOn
       (fun p : {p : Matrix (BlockSpace D S P.z) (BlockSpace D S P.z) ℂ × (BlockIndex S P.z → ℂ) //
           p.1.BlockTriangular (fun x => P.ord x.1) ∧ (∀ b, p.2 b ≠ 0) ∧
@@ -632,15 +635,15 @@ theorem bijOn_conjTriangular (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C 
   · obtain ⟨⟨h, μ⟩, ht, hμ, hdiag⟩ := p
     obtain ⟨⟨h', μ'⟩, ht', hμ', hdiag'⟩ := q
     obtain rfl : h = h' := P.eq_of_conjTriangular_eq hpq
-    obtain rfl : μ = μ' := eq_of_blockDiag'_eq_smul hlet hdiag hdiag'
+    obtain rfl : μ = μ' := eq_of_blockDiag'_eq_smul (fun s hs => (hadm s hs).2) hdiag hdiag'
     rfl
   · obtain ⟨hz, hord, hflag⟩ := hQ
     obtain ⟨g, htri, hdiag, rfl⟩ := P.exists_eq_withGauge hz hord
     have hflag' : ∀ k, (P.withGauge g htri hdiag).flag k = P.flag k := fun k => hflag k
     exact ⟨⟨(coordChange P.gauge g, P.coordChangeScalar g),
-      blockTriangular_coordChange_of_flag_eq hflag', coordChangeScalar_ne_zero hirr hlet hflag',
-      blockDiag'_coordChange_eq_smul hirr hflag'⟩, trivial,
-    (withGauge_eq_conjTriangular hirr hlet hflag').symm⟩
+      blockTriangular_coordChange_of_flag_eq hflag', coordChangeScalar_ne_zero hadm hflag',
+      blockDiag'_coordChange_eq_smul (fun s hs => (hadm s hs).1) hflag'⟩, trivial,
+    (withGauge_eq_conjTriangular hadm hflag').symm⟩
 
 end TorsorBijection
 

@@ -83,7 +83,8 @@ theorem exists_isFusionCharacter_of_isMPOSymmetric {O : ∀ a, MPOTensor d (χ a
     {A : MPSTensor d D} (hA : Kraus.IsNormal A) {c : ι → ℂ} (hsym : IsMPOSymmetric O A c)
     {e : ι} (he : c e = 1) :
     ∃ m : ι → ℕ, (∀ a, c a = m a) ∧ IsFusionCharacter N e m := by
-  choose m hm using fun a => exists_nat_eq_of_mpo_mulVec_mpv_eq_smul (O a) A hA (c a) (hsym a)
+  choose m hm using fun a => exists_nat_eq_of_mpo_mulVec_mpv_eq_smul (O a)
+    (.of_isNormal hA (NeZero.pos D)) (c a) (hsym a)
   refine ⟨m, hm, ?_, fun a b => ?_⟩
   · exact_mod_cast (hm e).symm.trans he
   obtain ⟨ℓ, hℓ, hinj⟩ := hA
@@ -280,7 +281,9 @@ theorem exists_equiv_mpo_mulVec_eq_of_isInvertibleLabel [DecidableEq ι] {D : κ
       mpo (O a) L *ᵥ (fun τ : Fin L → Fin d => mpv (A x) τ) =
         fun σ : Fin L → Fin d => mpv (A (π x)) σ := by
   classical
-  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA hD hL₀ hli
+  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have he : ∀ x y, M' e x y = if y = x then 1 else 0 := by
     intro x y
     have h1 := hsym.mulVec_eq_sum e x hL₀

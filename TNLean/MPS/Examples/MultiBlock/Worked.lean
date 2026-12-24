@@ -571,28 +571,19 @@ theorem mem_flagVec_redGt_two (k : Fin (labels.card + redGt.z + 1)) (hk : k.val 
     · simpa using h2
     · simpa using h3
 
-theorem isIrreducibleAction_blocks :
-    ∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s) := fun s hs =>
-  isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs)
+theorem isAdmissible_blocks : ∀ s ∈ labels, IsAdmissible (blocks s) := fun s hs =>
+  .of_isNormal (isNormal_blocks s hs) (dims_pos s hs)
 
-theorem exists_ne_zero_blocks : ∀ s ∈ labels, ∃ i, blocks s i ≠ 0 := fun s hs =>
-  exists_ne_zero_of_isNormal_of_pos (isNormal_blocks s hs) (dims_pos s hs)
-
-theorem isIrreducibleAction_blocks' :
-    ∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks' s) := fun s hs =>
-  isIrreducibleAction_of_isNormal _ (isNormal_blocks' s hs) (dims_pos s hs)
-
-theorem exists_ne_zero_blocks' : ∀ s ∈ labels, ∃ i, blocks' s i ≠ 0 := fun s hs =>
-  exists_ne_zero_of_isNormal_of_pos (isNormal_blocks' s hs) (dims_pos s hs)
+theorem isAdmissible_blocks' : ∀ s ∈ labels, IsAdmissible (blocks' s) := fun s hs =>
+  .of_isNormal (isNormal_blocks' s hs) (dims_pos s hs)
 
 /-- The matching of the two reductions. -/
 noncomputable abbrev positionMatching : Fin (labels.card + redG.z) ≃ Fin (labels.card + redGt.z) :=
-  redG.matching redGt isIrreducibleAction_blocks exists_ne_zero_blocks isIrreducibleAction_blocks'
-    exists_ne_zero_blocks'
+  redG.matching redGt isAdmissible_blocks isAdmissible_blocks'
 
 theorem positionMatching_ord_slotC1 :
     positionMatching (redG.ord (Sum.inl slotC1)) = redGt.ord (Sum.inl slotC1) := by
-  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨![1, 0, -1, 0], ?_, ?_, ?_⟩ ?_
+  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨![1, 0, -1, 0], ?_, ?_, ?_⟩ ?_
   · rw [mem_flagVec_redG_one _ rfl]; norm_num
   · rw [flagVec_eq_top _ _ rfl]; exact Submodule.mem_top
   · rw [flagVec_eq_bot _ _ rfl, Submodule.mem_bot]
@@ -620,7 +611,7 @@ theorem positionMatching_ord_slotC1 :
 
 theorem positionMatching_ord_zeroSlot :
     positionMatching (redG.ord zeroSlot) = redGt.ord zeroSlot := by
-  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨![-1, 0, 2, 0], ?_, ?_, ?_⟩ ?_
+  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨![-1, 0, 2, 0], ?_, ?_, ?_⟩ ?_
   · rw [mem_flagVec_redG_two _ rfl]; norm_num
   · rw [mem_flagVec_redGt_one _ rfl]; norm_num
   · rw [mem_flagVec_redG_one _ rfl]; norm_num
@@ -632,7 +623,7 @@ theorem positionMatching_ord_zeroSlot :
 
 theorem positionMatching_ord_slotC2 :
     positionMatching (redG.ord (Sum.inl slotC2)) = redGt.ord (Sum.inl slotC2) := by
-  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨![2, -1, -2, 0], ?_, ?_, ?_⟩ ?_
+  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨![2, -1, -2, 0], ?_, ?_, ?_⟩ ?_
   · rw [flagVec_eq_top _ _ rfl]; exact Submodule.mem_top
   · rw [mem_flagVec_redGt_two _ rfl]; norm_num
   · rw [mem_flagVec_redG_two _ rfl]; norm_num

@@ -3101,8 +3101,8 @@ involve no boundary.
 - **Sanctioned bridges:** `MPOTensor.exists_nat_eq_of_isMPOSymmetricFamily`
   (the coefficients are nonnegative integers) and
   `MPOTensor.exists_isNIMRep_of_isMPOSymmetricFamily` (they form a
-  nonnegative integer representation), both for normal blocks with linearly
-  independent periodic vectors at one positive length.
+  nonnegative integer representation), both for admissible blocks that are
+  pairwise not gauge related.
 - **Caveat:** **Scope restriction (periodic boundary)**: the source defines
   symmetry by invariance of the arbitrary-boundary subspace under the
   arbitrary-boundary algebra (lines 431–434); only the identity-boundary

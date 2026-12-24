@@ -366,7 +366,9 @@ theorem exists_equiv_prod_of_isMPOSymmetricFamily_fibNim
           (fibNim a (σ x).2 (σ y).2 : ℂ) else 0 := by
   classical
   obtain ⟨M', hMM', hM'⟩ :=
-    exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA hD hL₀ hli
+    exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have hunit' : ∀ x y, M' 0 x y = if x = y then 1 else 0 := by
     intro x y
     have hcoeff := Fintype.linearIndependent_iffₛ.1 hli (M 0 x)

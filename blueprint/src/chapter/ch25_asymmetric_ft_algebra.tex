@@ -219,7 +219,7 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{lem:asym_covering_chain_matching, lem:asym_zero_module, thm:asym_separation,
+    \uses{lem:asym_covering_chain_matching, lem:asym_zero_module, thm:asym_trace_counts,
         lem:asym_trace_additivity, lem:asym_word_traces_tensor}
     Because $U$ and $V$ are finite-dimensional over $\C$, their $F$-submodule
     lattices are both Noetherian and Artinian, so each module admits a
@@ -234,23 +234,12 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     characters of the composition factors, for every $p\in F$, and likewise
     for $V$.
 
-    Let $Q$ be any finite-dimensional simple $F$-module not isomorphic to
-    $\mathbf0$. By Lemma~\ref{lem:asym_zero_module}, some generator acts
-    nontrivially on $Q$. Applying Lemma~\ref{thm:asym_separation} once to the
-    composition factors of $U$ not isomorphic to $Q$ and once to those of $V$
-    yields elements $p_1,p_2\in F_+$ that both act as the identity on $Q$ and
-    annihilate the respective non-isomorphic factors. Their product
-    $p=p_2p_1\in F_+$ acts as the identity on $Q$ (hence with trace
-    $\dim_{\C}Q$) and as zero on every composition factor of $U$ or $V$ not
-    isomorphic to $Q$. Evaluating $\tr(\rho_U(p))=\tr(\rho_V(p))$ therefore
-    gives $m_U(Q)\dim_{\C}Q=m_V(Q)\dim_{\C}Q$, where $m_U(Q)$ and $m_V(Q)$
-    denote the multiplicities of $Q$ in $U$ and $V$. Since $Q$ is simple,
-    $\dim_{\C}Q>0$, so $m_U(Q)=m_V(Q)$.
-
-    Partition the composition factors of $U$ and $V$ into those isomorphic to
-    $\mathbf0$ (counted by $a$ and $b$) and the remaining factors. Grouping
-    the non-$\mathbf0$ factors by isomorphism class, equal multiplicities give
-    a bijection pairing isomorphic non-$\mathbf0$ factors of $U$ and $V$.
+    A simple $F$-module is isomorphic to $\mathbf0$ exactly when every generator
+    acts on it as zero (Lemma~\ref{lem:asym_zero_module}). By
+    Lemma~\ref{thm:asym_trace_counts} every other simple module occurs equally
+    often among the composition factors of $U$ and of $V$, and a bijection pairs
+    isomorphic non-$\mathbf0$ factors. Let $a$ and $b$ be the numbers of factors
+    isomorphic to $\mathbf0$.
     Setting $M$ to be the direct sum of the non-$\mathbf0$ factors of $U$
     produces a finite-dimensional semisimple $F$-module with
     $U^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus a}$ and
@@ -306,8 +295,7 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     \label{thm:asym_separation}
     \lean{WordAlgebra.exists_aug_eq_zero_smul_eq_self,
         WordAlgebra.exists_aug_eq_zero_smul_eq_self_smul_eq_zero,
-        WordAlgebra.exists_aug_eq_zero_of_forall_isEmpty_linearEquiv,
-        MPSTensor.exists_aug_eq_zero_of_forall_isEmpty_linearEquiv}
+        WordAlgebra.exists_aug_eq_zero_of_forall_isEmpty_linearEquiv}
     \leanok
     \uses{def:asym_word_module,def:asym_word_algebra}
     Let $Q$ be a finite-dimensional simple $F$-module on which some
@@ -354,31 +342,40 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     and its quotient.
 \end{proof}
 
-\begin{lemma}[Identification of a simple quotient with a target block]
-    \label{thm:asym_identification}
-    \lean{MPSTensor.exists_linearEquiv_wordModule_of_isSimpleModule_quotient}
+\begin{lemma}[Word traces count simple modules]
+    \label{thm:asym_trace_counts}
+    \lean{WordAlgebra.card_nonempty_linearEquiv_eq,
+        WordAlgebra.sum_nonempty_linearEquiv_eq_zero,
+        WordAlgebra.exists_equiv_nonempty_linearEquiv_of_sum_traceWord_eq}
     \leanok
-    \uses{def:asym_word_traces,def:asym_word_module}
-    Let $M$ be a finite-dimensional $F$-module whose word traces are, on
-    every nonempty word, the sum of the word traces of a finite family of
-    simple tensor modules $C_s$, $s\in S$. Let $K\leq M$ have simple
-    quotient $M/K$ on which some generator acts nontrivially. Then $M/K$ is
-    isomorphic to $C_s$ for some $s\in S$.
+    \uses{def:asym_word_traces,def:asym_word_algebra}
+    Let $M_a$ and $N_b$ be two finite families of finite-dimensional simple
+    $F$-modules with $\sum_a\tr_{M_a}(w)=\sum_b\tr_{N_b}(w)$ for every nonempty
+    word $w$.
+    \begin{enumerate}
+        \item Every finite-dimensional simple module $Q$ on which some generator
+              acts nontrivially is isomorphic to as many of the $M_a$ as of the
+              $N_b$.
+        \item If some generator acts nontrivially on each $M_a$ and on each
+              $N_b$, a bijection between the two families pairs isomorphic
+              modules.
+    \end{enumerate}
+    More generally, if $\sum_ac_a\tr_{M_a}(w)=0$ for every nonempty word $w$,
+    with complex coefficients $c_a$, then the coefficients of the $M_a$
+    isomorphic to $Q$ sum to zero.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asym_separation}
-    If $M/K$ were isomorphic to no $C_s$, Lemma~\ref{thm:asym_separation}
-    would give $p\in F_+$ acting as the identity on $M/K$ and as zero on
-    every $C_s$. Since the word trace of $M$ agrees with the sum of the
-    word traces of the $C_s$ on every nonempty word, and $p\in F_+$,
-    Lemma~\cite[``Positive-ideal separation of linear functionals'']{QICLean2026Blueprint} shows that every positive power
-    of the action of $p$ on $M$ has vanishing trace, so this action is
-    nilpotent by Lemma~\cite[``Nilpotency from vanishing trace powers'']{QICLean2026Blueprint}. A nilpotent
-    action of $p$ on $M$ descends to a nilpotent action on the quotient
-    $M/K$, contradicting that $p$ acts there as the identity on a nonzero
-    module.
+    Lemma~\ref{thm:asym_separation} gives $p\in F_+$ that acts as the identity
+    on $Q$ and as zero on the members of both families not isomorphic to $Q$; it
+    is the product of a separating element for each family. Its trace is
+    $\dim Q$ on a member isomorphic to $Q$ and $0$ on the others. The two sums of
+    traces agree at $p$, because $p$ is a combination of nonempty words. Hence
+    $\dim Q$ times the first number equals $\dim Q$ times the second, and
+    $\dim Q>0$. The weighted statement is the same computation. For the
+    bijection, apply the first claim to each isomorphism class.
 \end{proof}
 
 \section{The composition-series flag}%
@@ -423,50 +420,6 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     subquotient on which every generator acts as zero.
 \end{definition}
 
-\begin{lemma}[A family of simple blocks with zero total word trace is
-        empty]
-    \label{lem:asym_flag_base_case_simple}
-    \lean{MPSTensor.exists_ofWord_smul_ne_zero_of_exists_ne_zero,
-        MPSTensor.finset_eq_empty_of_isSimpleModule_of_forall_sum_trace_evalWord_eq_zero}
-    \leanok
-    \uses{def:asym_word_module,def:asym_word_traces}
-    If the word traces of a finite family of tensors whose word-algebra
-    modules are simple and carry a nontrivial generator action sum to zero
-    on every nonempty word, then the family is empty.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asym_separation}
-    Otherwise Lemma~\ref{thm:asym_separation} applied to one member $C_{s_0}$
-    of the family gives $u\in F_+$ acting as the identity on $C_{s_0}$;
-    vanishing total word trace forces every positive power of the action of
-    $u$ on the product of the modules in the family to have trace zero, so
-    this action is nilpotent by Lemma~\cite[``Nilpotency from vanishing trace powers'']{QICLean2026Blueprint}.
-    A nilpotent action of $u$ contradicts its action as the identity on the
-    nonzero summand $C_{s_0}$.
-\end{proof}
-
-\begin{lemma}[A family of normal blocks with zero total word trace is
-        empty]
-    \label{lem:asym_flag_base_case}
-    \lean{MPSTensor.finset_eq_empty_of_forall_sum_trace_evalWord_eq_zero}
-    \leanok
-    \uses{def:normal,def:asym_word_traces}
-    If the word traces of a finite family of normal tensors of positive
-    bond dimension sum to zero on every nonempty word, the family is
-    empty.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:asym_flag_base_case_simple,lem:asym_normal_simple}
-    Every normal tensor of positive bond dimension has a simple word-algebra
-    module (Lemma~\ref{lem:asym_normal_simple}) and at least one nonzero
-    letter, hence a nontrivial generator action; the claim therefore follows
-    from Lemma~\ref{lem:asym_flag_base_case_simple}.
-\end{proof}
-
 \begin{lemma}[The flag theorem for simple blocks]
     \label{thm:asym_flag_theorem_simple}
     \lean{MPSTensor.exists_flagData_of_isSimpleModule}
@@ -481,22 +434,15 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{lem:asym_flag_base_case_simple,lem:asym_zero_module,thm:asym_identification,lem:asym_trace_additivity}
-    We induct on $\dim M$. If $M=0$,
-    Lemma~\ref{lem:asym_flag_base_case_simple} forces $S=\emptyset$, and the
-    empty chain is the required flag. If $M\neq0$, its finite-dimensional
-    invariant-submodule lattice has a maximal proper submodule $K\leq M$, so
-    the quotient $M/K$ is simple. If some generator acts nontrivially on
-    $M/K$, Lemma~\ref{thm:asym_identification} identifies $M/K$ with some
-    block $C_{s_0}$; Lemma~\ref{lem:asym_trace_additivity} then shows that
-    the word trace of $K$ agrees with the sum over the remaining blocks
-    $S\setminus\{s_0\}$, and the induction hypothesis on $K$ gives a flag
-    that extends by the matched final step $K\subset M$ labelled $s_0$. If
-    instead every generator acts as zero on $M/K$,
-    Lemma~\ref{lem:asym_zero_module} shows that $M/K$ is one-dimensional;
-    Lemma~\ref{lem:asym_trace_additivity} then equates the word trace of $K$
-    with the sum over all of $S$, and the induction hypothesis on $K$ gives a
-    flag that extends by the unmatched final step $K\subset M$.
+    \uses{thm:asym_trace_counts,lem:asym_zero_module,lem:asym_trace_additivity}
+    Take any composition series of $M$. By
+    Lemma~\ref{lem:asym_trace_additivity} the word traces of $M$ are the sums of
+    the word traces of its simple steps, and on nonempty words only the steps on
+    which some generator acts nontrivially contribute. By
+    Lemma~\ref{thm:asym_trace_counts} a bijection pairs these steps with
+    isomorphic blocks $C_s$, $s\in S$; this labels them. By
+    Lemma~\ref{lem:asym_zero_module} the remaining steps are one-dimensional
+    with zero action, and they are numbered $1,\ldots,z$.
 \end{proof}
 
 \begin{lemma}[The flag theorem]
