@@ -87,21 +87,11 @@ real weights `a_i`. -/
 theorem pvbsMulti_norm_sum_real_mul_sq_le {ι : Type*} (s : Finset ι) {a : ι → ℝ}
     (ha : ∀ i ∈ s, 0 ≤ a i) (d : ι → ℂ) :
     ‖∑ i ∈ s, (a i : ℂ) * d i‖ ^ 2 ≤ (∑ i ∈ s, a i) * (∑ i ∈ s, a i * ‖d i‖ ^ 2) := by
-  have h1 : ‖∑ i ∈ s, (a i : ℂ) * d i‖ ≤
-      ∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖) := by
-    refine (norm_sum_le s _).trans (Finset.sum_le_sum fun i hi => ?_)
-    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (ha i hi), ← mul_assoc,
-      Real.mul_self_sqrt (ha i hi)]
-  have h2 := Finset.sum_mul_sq_le_sq_mul_sq s (fun i => Real.sqrt (a i))
-    (fun i => Real.sqrt (a i) * ‖d i‖)
-  calc ‖∑ i ∈ s, (a i : ℂ) * d i‖ ^ 2
-      ≤ (∑ i ∈ s, Real.sqrt (a i) * (Real.sqrt (a i) * ‖d i‖)) ^ 2 :=
-        pow_le_pow_left₀ (norm_nonneg _) h1 2
-    _ ≤ (∑ i ∈ s, Real.sqrt (a i) ^ 2) * ∑ i ∈ s, (Real.sqrt (a i) * ‖d i‖) ^ 2 := h2
-    _ = (∑ i ∈ s, a i) * ∑ i ∈ s, a i * ‖d i‖ ^ 2 := by
-        congr 1
-        · exact Finset.sum_congr rfl fun i hi => Real.sq_sqrt (ha i hi)
-        · exact Finset.sum_congr rfl fun i hi => by rw [mul_pow, Real.sq_sqrt (ha i hi)]
+  refine (pow_le_pow_left₀ (norm_nonneg _) (norm_sum_le s _) 2).trans ?_
+  refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul s ha
+    (fun i hi => mul_nonneg (ha i hi) (sq_nonneg _)) fun i _ => ?_
+  rw [norm_mul, Complex.norm_real, mul_pow, Real.norm_eq_abs, sq_abs]
+  exact le_of_eq (by ring)
 
 /-- Fiberwise characterization of `pvbsMultiOpenLeftGroundSpace`: a vector belongs to
 `ker H_{[0, M)}` iff every slice at a fixed last-site state `c` belongs to `ker H_M`. -/
