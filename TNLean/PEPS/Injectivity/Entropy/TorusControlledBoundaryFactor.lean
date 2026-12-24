@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularControlledBoundaryFactor
 public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftCoordinates
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 
 /-!

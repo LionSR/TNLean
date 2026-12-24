@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 public import TNLean.MPS.Examples.Z3.Z3ClockDefect
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import Mathlib.LinearAlgebra.Vandermonde
 
 /-!
 # The anomaly class of the `ℤ₃` clock symmetry is trivial

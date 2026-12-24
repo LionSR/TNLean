@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
-public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 
 /-!

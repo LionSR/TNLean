@@ -6,11 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
-public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpComparison
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
+import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 
 /-!
 # One physical target witness and its selected actual sharp comparison

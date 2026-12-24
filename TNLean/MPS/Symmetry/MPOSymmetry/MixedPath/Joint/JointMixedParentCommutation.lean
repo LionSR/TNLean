@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-public import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
-public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
+import TNLean.MPS.Operator.Boundary.BoundaryRepresentation
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Operator.Boundary.BoundaryCut
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
 
 /-!
 # Periodic MPO–Hamiltonian commutation for arbitrary-alphabet joint mixed paths

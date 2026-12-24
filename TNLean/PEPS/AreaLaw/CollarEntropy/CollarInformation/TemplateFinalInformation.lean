@@ -8,12 +8,7 @@ module
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.SourceFinalInformation
 public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalScannerAdmissibility
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.TemplateSourceEntropy
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import Mathlib.Data.Fintype.EquivFin
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+import QICLean.ManyBody.Sites.Template.Layers
 
 /-!
 # Original-template information from the uniform safe-box estimate
@@ -223,8 +218,6 @@ open scoped Matrix.Norms.L2Operator
 open ManyBody (AdmissibleSupport ambientDilation)
 
 namespace TNLean.PEPS.AreaLaw.Scan
-
-open _root_.TNLean.PEPS.AreaLaw.Geometry
 
 private theorem template_target_volume {Ctpl : ℝ} {n s₀ : ℕ}
     (T : Template Ctpl n s₀) (hC : 24 ≤ Ctpl) :

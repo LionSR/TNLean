@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.UnitNormalizationDistance
-public import QICLean.ManyBody.Entropy.ChainInterval
 public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
-public import TNLean.MPS.Tensor.OpenMPS.NormalizedSequentialApproximation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.ManyBody.Entropy.SupportedMarginalTails
 
 /-!
 # Polynomial matrix product state approximation on a chain

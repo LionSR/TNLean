@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
-public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
-public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalTwistedTransfer
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
+import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The MPS sign of a time-reversal-invariant matrix product unitary

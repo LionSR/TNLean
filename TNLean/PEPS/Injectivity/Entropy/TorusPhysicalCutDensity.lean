@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
 public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalDensity
 public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
+import QICLean.Entropy.Renyi.FlatDensityEntropy
+import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 
 /-!
 # Reduced density of original torus closure superpositions

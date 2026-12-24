@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.RegionalReset
-public import QICLean.ManyBody.Sites.ReplicaSwap
-public import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
-public import QICLean.ManyBody.Sites.Lattice.Plane
-public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Sites.ConfigurationMap
+public import QICLean.Entropy.MutualInformation.EffectMutualInformation
+public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
+import QICLean.ManyBody.Entropy.RegionalReset
+import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
+import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.ManyBody.Dynamics.SwappedDoubledInteraction
+import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
 
 /-!
 # The partially swapped doubled Hamiltonian at interaction range `R`

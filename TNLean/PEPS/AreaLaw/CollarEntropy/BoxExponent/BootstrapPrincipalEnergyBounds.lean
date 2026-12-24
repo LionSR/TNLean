@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # The numerical energy expression at the fixed bootstrap scales

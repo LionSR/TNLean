@@ -7,7 +7,9 @@ module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.Collar.Defs
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import QICLean.ManyBody.Sites.RegionState
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
 # Scale arithmetic and truncation entropy transfer

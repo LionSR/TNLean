@@ -7,10 +7,11 @@ module
 
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 public import TNLean.MPS.Examples.CZX.CZXDecoratedFusion
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The anomaly class of the decorated CZX representation

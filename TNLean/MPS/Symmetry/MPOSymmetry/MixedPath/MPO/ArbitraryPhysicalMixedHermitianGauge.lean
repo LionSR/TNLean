@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
-public import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
-public import QICLean.Algebra.Unitary.UnitaryFactorizationComparison
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
+import QICLean.Algebra.Matrix.MatrixCongruence
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Adjoint closure of the mixed boundary range for Hermitian action gauges

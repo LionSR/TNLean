@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
-public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
 
 /-!
 # Unitary equivalence on two width-one torus stripes

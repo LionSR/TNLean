@@ -7,12 +7,8 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideReciprocity
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.NonbeltPrimaries
-public import Mathlib.Order.Prod.Lex.Basic
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import Mathlib.Data.Set.Finite.Lattice
-public import Mathlib.Order.Interval.Set.Infinite
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import Mathlib.Topology.Order.DenselyOrdered
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Colors of actual belt-cell fans

@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import QICLean.Analysis.Norm.FrobeniusHilbert
 
 /-!
 # Optimality of the balanced positive Gram contraction

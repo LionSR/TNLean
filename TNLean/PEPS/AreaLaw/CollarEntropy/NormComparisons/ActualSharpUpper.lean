@@ -5,14 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
-public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+import QICLean.ManyBody.Replica.Bell.SelectedBellPostPin
+import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 
 /-!
 # A sharp upper estimate along the actual fill and charge trees

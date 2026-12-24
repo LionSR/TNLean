@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
-public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-public import Mathlib.Data.Nat.Dist
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
+import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 
 /-!
 # The main sheets of successive chain stages

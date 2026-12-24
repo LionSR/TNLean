@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 public import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
+import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 
 /-!
 # An RFP MPDO with length-dependent BNT coefficients

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 
 /-!
 # Covariance of the region-insertion transfer map under translation

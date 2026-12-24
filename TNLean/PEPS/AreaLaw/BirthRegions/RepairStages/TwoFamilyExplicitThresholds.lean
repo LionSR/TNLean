@@ -7,6 +7,7 @@ module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Explicit thresholds for the two-family decomposition

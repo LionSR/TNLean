@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
-public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
-public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
 
 /-!
 # The frames of a bulk birth or death
@@ -41,7 +43,7 @@ open Set Metric Filter Topology
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-- The sites of the square sit at the lattice positions translated by `(-1/2, -1/2)`. -/
 theorem cellCenterPos_eq_sitePosition_add {L : ℕ} (v : SquareLatticeVertex L L) :

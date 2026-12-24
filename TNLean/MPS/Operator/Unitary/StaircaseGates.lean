@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import TNLean.MPS.Operator.Unitary.StandardForm
+public import TNLean.MPS.Operator.Unitary.SourceUV
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Operator.Unitary.StandardForm
 
 /-!
 # Staircase gates and the first network identity

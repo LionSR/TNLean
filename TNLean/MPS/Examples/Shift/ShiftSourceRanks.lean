@@ -6,9 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Shift.Shift
-public import TNLean.MPS.Operator.Unitary.SourceCuts
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # Source cuts and ranks of the cyclic shifts

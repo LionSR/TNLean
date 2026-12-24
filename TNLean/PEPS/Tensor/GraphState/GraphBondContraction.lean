@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Actual graph contraction and physical bond coordinates

@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import Mathlib.Analysis.Convex.Topology
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Reciprocal opponents of elementary sides

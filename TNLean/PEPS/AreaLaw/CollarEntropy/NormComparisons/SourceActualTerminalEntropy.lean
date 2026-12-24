@@ -5,17 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
-public import Mathlib.Tactic.FieldSimp
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
-public import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.ReceivingRegions
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusContainment
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
+import QICLean.ManyBody.Entropy.Template.TemplateEntropy
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Source positive-prefix input controls the actual sharp entropy losses

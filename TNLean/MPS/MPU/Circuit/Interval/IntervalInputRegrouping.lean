@@ -9,7 +9,6 @@ public import TNLean.MPS.MPU.Circuit.Registers.IntervalJointFlagInitialization
 public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
 public import TNLean.MPS.MPU.Circuit.Interval.MinimalCutJoiningParent
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
-public import QICLean.Circuit.Protocol.ZeroRegister.Projection
 
 /-!
 # The actual initialized input of an interval merge

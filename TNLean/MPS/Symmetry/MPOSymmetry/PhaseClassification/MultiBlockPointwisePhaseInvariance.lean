@@ -5,15 +5,28 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
-public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockSameGroundSpaceInvariance
+import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryMultiplicity
+import TNLean.MPS.Symmetry.ContinuousFamily.CompactMinimalClassStability
+import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockOcneanuRigidity
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockLimitBlockMatching
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockPointwiseSequenceStability
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PerronGauge
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Data.Nat.Nth
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
 
 /-!
 # Multi-block varying-bond pointwise-normal phase invariance

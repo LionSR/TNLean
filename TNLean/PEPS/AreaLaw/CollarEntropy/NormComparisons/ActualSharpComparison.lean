@@ -5,16 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Tactic.Linarith
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
+public import QICLean.Analysis.Real.LogRankRounding
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import QICLean.Representation.Bell.ReplicaPrevector
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLowerPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
 
 /-!
 # The sharp comparison at every actual charge point

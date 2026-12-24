@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Circuit.Compile.ChainUniversality
 public import QICLean.Circuit.Model.CleanWorkspace
 public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
+public import QICLean.Circuit.Geometry.Graph
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Clean circuits for one-site interval isometries

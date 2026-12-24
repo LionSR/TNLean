@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Primitive representatives of normal blocks

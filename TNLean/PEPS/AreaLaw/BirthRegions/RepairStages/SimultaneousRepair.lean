@@ -8,8 +8,6 @@ module
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
 
 /-!
 # Removal squares and repair children

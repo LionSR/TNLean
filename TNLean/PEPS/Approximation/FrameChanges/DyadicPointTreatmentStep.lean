@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
-public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.Frames.FrameChange
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
+import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentRewrite
+import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 
 /-!
 # The point treatment of a mark as one gate

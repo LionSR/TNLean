@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.MPU.Circuit.Registers.RegisterLayout
 public import TNLean.MPS.MPU.Circuit.Bounds.TreeAmplificationGateBounds
-public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
+import TNLean.MPS.MPU.Circuit.Bounds.AmplifiedRecursionBounds
 
 /-!
 # Uniform resource bounds for the exact interval construction

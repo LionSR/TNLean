@@ -7,7 +7,8 @@ module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciBoundaryRank
 public import TNLean.MPS.MPDO.Purification.PureRecovery
-public import TNLean.MPS.MPDO.RFP.StrongRFPRankGrowth
+public import TNLean.MPS.MPDO.RFP.StrongRFP
+import TNLean.MPS.MPDO.RFP.StrongRFPRankGrowth
 
 /-!
 # Periodic operator rank of the Fibonacci boundary tensor

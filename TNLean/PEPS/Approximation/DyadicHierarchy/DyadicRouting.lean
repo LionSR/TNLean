@@ -6,10 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicAnchors
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Nat.Dist
-public import Mathlib.Data.Fintype.Sigma
-public import Mathlib.Order.Interval.Finset.Nat
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 
 /-!

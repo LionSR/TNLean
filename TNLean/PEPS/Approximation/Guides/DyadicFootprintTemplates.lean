@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Analysis.Normed.Module.Basic
 
 /-!
 # Templates of the guides near a mark

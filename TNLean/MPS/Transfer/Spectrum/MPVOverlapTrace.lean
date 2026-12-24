@@ -5,19 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import QICLean.Channel.TransferMatrix.Basic
 public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Kraus.MixedMap.Basic
-public import QICLean.Kraus.Transfer
-public import Mathlib.LinearAlgebra.Trace
-public import Mathlib.LinearAlgebra.StdBasis
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.StdBasis
-public import Mathlib.LinearAlgebra.Matrix.Trace
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Spectral.Radius.PowerDecay
-public import Mathlib.Analysis.Normed.Group.Continuity
+import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # MPV overlaps as traces of mixed transfer operators

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.FineBelts
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # The nine initial marks of each belt cell

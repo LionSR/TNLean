@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import TNLean.MPS.Tensor.OpenBoundary
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Product states: bond-dimension-one MPS

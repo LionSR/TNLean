@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Lagrange
 public import TNLean.MPS.Examples.MultiBlock.Running
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.LinearAlgebra.Lagrange
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # The running example: the matching, the factorization and the density theorem
@@ -416,7 +421,8 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
     generalize ord21 x.1 = a
     generalize ord21 y.1 = a'
     intro hxy
-    fin_cases a <;> fin_cases a' <;> simp_all
+    obtain ⟨rfl, rfl⟩ : a = 1 ∧ a' = 0 := by omega
+    rfl
   · intro b
     rcases blockIndex_cases b rfl with rfl | rfl
     · ext p q

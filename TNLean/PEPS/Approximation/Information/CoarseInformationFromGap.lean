@@ -7,8 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Information.CoarseInformation
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
-public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 
 /-!
 # Coarse mutual information from the global spectral gap

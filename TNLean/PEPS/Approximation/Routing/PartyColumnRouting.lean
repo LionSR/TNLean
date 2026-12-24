@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.PartialTrace.ProductReferenceDensityError
 public import TNLean.PEPS.Tensor.SquareLattice.Basic
-public import QICLean.Analysis.TraceNorm.ColumnSelection
 public import TNLean.Network.Party.PartyColumnInput
 public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
-public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
+public import QICLean.Channel.Dilation.ChronologicalGarbage
+import QICLean.Channel.PartialTrace.ProductReferenceDensityError
 
 /-!
 # A column of the party network, routed onto the square

@@ -5,8 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Sum
 public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
+import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Rat.Cast.Order
+import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Tactic.Linarith.Frontend
+import Mathlib.Tactic.NormNum.Abs
+import Mathlib.Tactic.NormNum.DivMod
+import Mathlib.Tactic.NormNum.OfScientific
 
 /-!
 # Bounded lifetime incidence in the padded dyadic hierarchy

@@ -7,8 +7,11 @@ module
 
 public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAdjointCanonicalForm
-public import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # Conjugation transport of the actual source cuts and half factors

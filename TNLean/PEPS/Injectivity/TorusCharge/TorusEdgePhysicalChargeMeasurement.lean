@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
-public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeNonzero
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeNonzero
 
 /-!
 # Native two-spin charge detection

@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import QICLean.Representation.Character.DeltaPositive
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
 
 /-!
 # Orthonormal Fourier rows of the finite regular representation

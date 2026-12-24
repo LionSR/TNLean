@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.Tensor.GroundSpace.WrappingWindowLastSiteFactorization
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Tensor.GroundSpace.BlockStrip
 
 /-!
 # Periodic boundary closure for MPS chains

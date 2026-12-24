@@ -5,15 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridEvolution
-public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
 public import QICLean.ManyBody.Dynamics.DisjointRelativeEvolution
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Dynamics.GraphLocalization
+public import QICLean.Algebra.Hermitian.HermitianPartSum
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridEvolution
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.BlockProductBonds
 
 /-!
 # A physical two-layer approximation to chain propagation

@@ -6,19 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 public import QICLean.Algebra.Word.TwoWindowPolynomialRecovery
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import QICLean.ManyBody.Sites.RegionMatrix
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Data.Fintype.BigOperators
-public import TNLean.MPS.Operator.Periodic.TraceChainOperator
-public import Mathlib.Data.Nat.Basic
-public import Mathlib.Data.Fintype.Prod
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
 # A common physical middle family for every polynomial

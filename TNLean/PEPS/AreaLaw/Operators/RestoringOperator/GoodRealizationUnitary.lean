@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import QICLean.ManyBody.Sites.Support
+import QICLean.Analysis.Isometry.PolarUnitaryCorrection
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.ManyBody.Sites.Placement.Basic
 
 /-!
 # From a good clock realization to a local unitary

@@ -5,11 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.CocycleCohomology
-public import QICLean.Analysis.Cohomology.CircleCohomology
-public import Mathlib.LinearAlgebra.UnitaryGroup
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Rephasing virtual projective representations

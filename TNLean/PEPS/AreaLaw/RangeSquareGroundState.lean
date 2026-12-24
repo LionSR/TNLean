@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
 public import TNLean.PEPS.AreaLaw.PlaneGroundState
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
 
 /-!
 # Ground states of range-`R` Hamiltonians on the square

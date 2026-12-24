@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.Twirl
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPSIntersection
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
+import QICLean.Representation.Character.Twirl
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPSIntersection
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
+import Mathlib.Algebra.Group.ConjFinite
 
 /-!
 # Parent Hamiltonians of G-injective matrix product states

@@ -7,8 +7,7 @@ module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The scale of the amplified collar

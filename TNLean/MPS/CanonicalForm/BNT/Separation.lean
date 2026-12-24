@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
+public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # BNT separation predicate

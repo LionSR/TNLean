@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
-public import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
-public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+import TNLean.PEPS.Injectivity.Flux.RegularCyclePhysicalFluxCreation
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Creating an opposite flux pair at every torus position

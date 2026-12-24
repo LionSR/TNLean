@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
-public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
-public import Mathlib.Data.Fintype.EquivFin
+public import TNLean.PEPS.Examples.CZX.CZXBoundaryAnomaly
+public import TNLean.PEPS.Examples.CZX.CZXSimpleRegionSupport
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.Examples.CZX.CZXSimpleRegionDensity
 
 /-!
 # Clockwise native boundary and `SimpleDualBoundary` specialization for CZX rectangles

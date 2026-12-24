@@ -7,7 +7,6 @@ module
 
 public import TNLean.Network.DependentBond.DependentBondNetwork
 public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Span.Basic
 
 /-!
 # Arbitrary joint cut boundaries with edge-dependent dimensions

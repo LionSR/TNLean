@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MatrixUnitPaths
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovMatrix
-public import QICLean.Analysis.Projection.ProjectionProductDefect
+import QICLean.Analysis.Projection.ProjectionProductDefect
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Boundary vectors multiplied on spectator sites

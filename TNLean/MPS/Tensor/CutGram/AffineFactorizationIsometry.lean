@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
 public import TNLean.MPS.Tensor.CutGram.PrefixGramNormalizer
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+import TNLean.MPS.Tensor.CutGram.AffineIntervalIsometry
 
 /-!
 # Balanced interval isometries from a globally isometric factorization

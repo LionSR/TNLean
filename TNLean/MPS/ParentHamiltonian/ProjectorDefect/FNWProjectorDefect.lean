@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.TwoProjectionCompression
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWAggregateOrthogonality
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
+import QICLean.Analysis.Projection.TwoProjectionCompression
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWAggregateOrthogonality
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # FNW projector defect

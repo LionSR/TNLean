@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpace
 
 /-!
 # Two-domain-wall trial vectors and interior local cancellation

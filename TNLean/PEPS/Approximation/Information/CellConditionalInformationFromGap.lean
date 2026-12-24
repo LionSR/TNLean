@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
+public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+public import TNLean.PEPS.Approximation.Information.CellConditionalInformation
 
 /-!
 # Cell information from the original spectral gap

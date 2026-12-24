@@ -6,10 +6,22 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Inhomogeneous.CornerReferenceOverlap
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 public import TNLean.MPS.Preparation.Inhomogeneous.RectangularBlocks
-public import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks
+public import QICLean.Channel.Choi.Rectangular
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
+public import QICLean.Channel.TransferMatrix.Basic
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import TNLean.MPS.Preparation.Inhomogeneous.RectangularIntervalBlocks
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import QICLean.Analysis.Real.PowerExponential
+import QICLean.Channel.KrausMap.ChoiResidual
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousApproximationError
+import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # Physical preparation with varying positive semidefinite references

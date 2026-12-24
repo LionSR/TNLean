@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 public import TNLean.MPS.Operator.Unitary.Simple
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Kraus.BlockingTransfer
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Kraus.Transfer
 
 /-!
 # Attaching a physical identity ancilla to a matrix product unitary
@@ -393,7 +396,7 @@ theorem doubleLayerTensor_tensorPhysicalId (U : MPOTensor d D) (p : ℕ) :
     · subst hab
       simp only [ite_true]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [Finset.sum_eq_single a (fun c _ hca ↦ hz j c (Or.inl hca)) (by simp)]
+      rw [Fintype.sum_eq_single a (fun c hca ↦ hz j c (Or.inl hca))]
       ext x y
       simp [physicalAdjointTensor, tensorPhysicalId, Matrix.kroneckerMap_apply]
     · simp only [hab, ite_false]

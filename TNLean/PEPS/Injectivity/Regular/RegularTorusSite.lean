@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
-public import QICLean.Representation.Character.SemiRegular
+public import TNLean.PEPS.Injectivity.GInjective.GIsometricConcatenation
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Representation.Character.SemiRegular
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Regular isometric sites in torus coordinates

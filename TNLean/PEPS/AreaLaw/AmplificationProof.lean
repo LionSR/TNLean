@@ -5,27 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
-public import QICLean.Probability.PoissonWord.ContractionWord
 public import QICLean.ManyBody.PoissonWord.LocalConstraintProducts
-public import QICLean.ManyBody.PoissonWord.LatticeOmission
-public import QICLean.ManyBody.Hamiltonian.Constraint.LatticeConstraints
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.Analysis.TraceNorm.PureStateTraceDistance
-public import QICLean.ManyBody.Sites.Template.Rows
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Dynamics.ChannelWord.LocalRootChannel
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.ManyBody.Hamiltonian.Constraint.PositiveConstraints
-public import QICLean.ManyBody.Hamiltonian.Constraint.FiniteSetTruncationGap
-public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
 public import QICLean.Probability.PoissonWord.PoissonContractionDecay
+public import TNLean.PEPS.AreaLaw.BoundaryTheorem
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
+public import QICLean.ManyBody.PoissonWord.LatticeOmission
+import TNLean.PEPS.AreaLaw.AmplificationCutClearance
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Channel.Dilation.RestoringNorm
+import QICLean.Probability.PoissonWord.ContractionWord
 
 /-!
 # Proposition 10.2: amplification

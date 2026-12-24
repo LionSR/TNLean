@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Examples.CZX.CZXAnomalyClass
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The CZX anomaly from the L-symbols of the two product states

@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
-public import Mathlib.Logic.Equiv.Fin.Rotate
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRunContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
 
 /-!
 # Perimeter order of midpoint-subdivided cell fans

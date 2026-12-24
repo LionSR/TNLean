@@ -5,19 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Projection.DetectabilityLemma
-public import QICLean.Analysis.Projection.Geometry
 public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.Algebra.Hermitian.HermitianPartSum
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Projection.WeightedProjection
-public import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Projection.Geometry
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Spectral.Eigenvalue.GlobalGap
 
 /-!
 # Detectability for a physical nearest-neighbour projection chain

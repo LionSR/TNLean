@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 
 /-!
 # Compact containment of the nonfar physical sites

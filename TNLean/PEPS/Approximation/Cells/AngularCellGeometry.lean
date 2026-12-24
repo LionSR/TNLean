@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Cells.AngularGridCells
-public import TNLean.PEPS.Approximation.Cells.AngularResetWidth
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import TNLean.PEPS.Approximation.Cells.AngularResetWidth
 
 /-!
 # Ambient cell enlargements and physical clearance

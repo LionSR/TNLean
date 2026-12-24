@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.UnitaryKronecker
 public import TNLean.MPS.MPU.Representation.InverseCompatibleFirstCut
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.Operator.Unitary.SourceUV
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Inverse comparison for the first inverse-compatible cut

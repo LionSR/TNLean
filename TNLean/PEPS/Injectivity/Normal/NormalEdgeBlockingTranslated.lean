@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+public import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Data.Nat.Cast.Order.Ring
 
 /-!
 # Translated edge blockings in the normal PEPS proof

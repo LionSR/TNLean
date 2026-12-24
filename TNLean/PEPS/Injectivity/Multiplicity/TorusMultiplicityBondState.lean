@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
 public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalBondRegrouping
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondIsometry
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondIsometry
+import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
 
 /-!
 # Multiplicity restoration of the actual weighted-site torus state

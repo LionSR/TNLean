@@ -5,7 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+public import Mathlib.Topology.Algebra.ConstMulAction
+public import Mathlib.Topology.Algebra.Group.Basic
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Topology.Algebra.Ring.Real
+import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Footprint ratios uniform in the scale

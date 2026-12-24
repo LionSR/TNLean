@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivity
-
-public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
 
 /-!
 # A gauge preserves blocked-region linear independence

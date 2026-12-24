@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
-public import QICLean.Entropy.StrongSubadditivity.Basic
-public import Mathlib.Algebra.BigOperators.Fin
+import QICLean.Entropy.StrongSubadditivity.StrongSubadditivityPosDef
 
 /-!
 # Strong subadditivity for contiguous blocks of an MPDO

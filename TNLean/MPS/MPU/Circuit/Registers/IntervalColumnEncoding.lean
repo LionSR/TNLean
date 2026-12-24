@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Circuit.Registers.EndpointBondEncoding
-public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
-public import QICLean.Circuit.Model.CleanWorkspace
-public import Mathlib.Logic.Equiv.Fintype
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
 
 /-!
 # Physical inputs and bond-label outputs of an interval
@@ -28,7 +26,7 @@ See `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, §5.
 
 @[expose] public section
 
-open Matrix MPSTensor MPSPreparation
+open Matrix MPSTensor
 
 namespace MPUCircuit
 

@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import QICLean.Representation.Character.UnitaryAlgebra
 public import QICLean.Representation.Character.DeltaPositive
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite

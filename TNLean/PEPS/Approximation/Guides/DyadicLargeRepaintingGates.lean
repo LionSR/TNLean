@@ -5,8 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
-public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
+public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
+public import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Ring.Basic
+import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
+import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
 # Local guides of the large-scale repaintings

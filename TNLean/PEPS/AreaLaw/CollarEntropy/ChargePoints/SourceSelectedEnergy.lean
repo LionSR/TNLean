@@ -6,13 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelection
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
-public import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
-public import Mathlib.Analysis.MeanInequalitiesPow
-public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-public import Mathlib.Tactic.NormNum
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
+import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Physical selected density and energy for arbitrary scanner exponents

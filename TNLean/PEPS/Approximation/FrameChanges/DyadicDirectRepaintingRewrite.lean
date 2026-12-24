@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
-public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 
 /-!
 # The direct repainting of a square as a small-patch rewrite

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.Submodule.LinearMap
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Operator.PairAlphabet
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 
 /-!
 # Transfer retracts and fusion coisometries

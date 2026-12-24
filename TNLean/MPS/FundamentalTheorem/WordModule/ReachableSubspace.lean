@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TNLean.MPS.Tensor.Reduction.Reduction
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 

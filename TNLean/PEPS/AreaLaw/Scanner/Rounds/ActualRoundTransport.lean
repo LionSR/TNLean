@@ -7,10 +7,11 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.ActualEnergyTerms
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 public import TNLean.PEPS.AreaLaw.Collar.Defs
 public import QICLean.ManyBody.Replica.BandMetric.Transport
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportDimension
 
 /-!
 # Common transport errors for the actual finite sequence of rounds

@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 public import TNLean.MPS.Operator.PairAlphabet
 public import TNLean.MPS.Operator.Product.ActionTensor
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Products of matrix product operators with several blocks

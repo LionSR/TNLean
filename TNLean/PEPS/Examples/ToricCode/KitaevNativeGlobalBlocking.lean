@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.ToricCode.KitaevGlobalCheckerboardBlocking
+public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Native periodic checkerboard blocking

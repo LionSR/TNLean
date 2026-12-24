@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-public import TNLean.MPS.MPU.Simple.SimpleSupportCompression
-public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.MPU.Simple.SimpleSupportCompression
 
 /-!
 # Bond similarities, blocking and simplicity

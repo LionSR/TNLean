@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Charge.RegularRegionChargePairCreation
-public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
-public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
-public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
+import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
 
 /-!
 # Literal correlated charge-pair columns on original spins

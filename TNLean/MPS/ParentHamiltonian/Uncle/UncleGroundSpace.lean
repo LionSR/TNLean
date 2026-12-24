@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryIntersection
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryWords
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
-public import Mathlib.Algebra.Group.Fin.Basic
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryIntersection
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 
 /-!
 # The actual periodic uncle Hamiltonian ground space

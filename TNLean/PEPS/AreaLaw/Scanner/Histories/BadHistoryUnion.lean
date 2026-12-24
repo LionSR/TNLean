@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryProbability
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Scanner.Histories.PhysicalChargeAncestry
 
 /-!
 # Compact-endpoint union and offset averaging for bad histories

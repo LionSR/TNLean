@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 public import TNLean.PEPS.Approximation.Protocol.DyadicLevelFrames
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
+import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
+import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
+import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
 
 /-!
 # Direct repaintings and resizes as changes of the protocol

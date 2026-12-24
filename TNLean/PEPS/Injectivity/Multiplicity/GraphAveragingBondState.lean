@@ -8,7 +8,8 @@ module
 public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusThetaBondState
 public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
-public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Weighted averaging-site contractions on finite graphs

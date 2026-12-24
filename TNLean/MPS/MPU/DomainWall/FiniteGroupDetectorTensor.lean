@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorClock
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # The complete tensor detector at every even cyclic order

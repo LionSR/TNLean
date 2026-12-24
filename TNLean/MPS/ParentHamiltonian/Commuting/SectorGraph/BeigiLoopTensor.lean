@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiEventuallyConstantSectorGraph
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Matrix product tensors associated with Beigi loops

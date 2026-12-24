@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStageStars
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
+public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairStageStars
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.InitialStars
 
 /-!
 # The uniform repair induction

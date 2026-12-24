@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.Cluster.Cluster
+import Mathlib.Analysis.Complex.Basic
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Stabilizers of graph-state circuits

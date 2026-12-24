@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # A boundary unit fixes the MPS support

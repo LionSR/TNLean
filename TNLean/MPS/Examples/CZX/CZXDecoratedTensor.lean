@@ -8,6 +8,8 @@ module
 public import TNLean.MPS.Examples.CZX.CZXReviewTensor
 public import TNLean.MPS.Examples.CZX.Gauging.CZXTensor
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # The decorated CZX matrix product unitary: the tensor and its operator

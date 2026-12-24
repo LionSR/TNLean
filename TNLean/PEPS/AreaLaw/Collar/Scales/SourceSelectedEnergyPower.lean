@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+public import QICLean.Analysis.Real.ExplicitThresholds
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Power decay of the selected charge energy bound

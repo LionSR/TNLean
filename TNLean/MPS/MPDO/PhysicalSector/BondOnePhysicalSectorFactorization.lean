@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 
 /-!
 # Physical-sector factorization at virtual bond dimension one

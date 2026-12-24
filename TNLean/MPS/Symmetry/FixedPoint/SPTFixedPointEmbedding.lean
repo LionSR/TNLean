@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-public import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
 
 /-!
 # Coordinate embeddings of the fixed-point physical space

@@ -6,12 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeCoordinates
-public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
-public import QICLean.Algebra.Matrix.MonomialMatrix
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
+import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The charge projector on shared virtual legs

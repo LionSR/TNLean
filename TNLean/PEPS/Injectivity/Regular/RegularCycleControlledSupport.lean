@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledBoundary
-public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-public import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
-public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
+import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
+import QICLean.Algebra.Combinatorics.DependentProducts
 
 /-!
 # Local invariant support of actual free-word controlled permutations

@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.BoundaryDecompositionOperations
-public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionCoordinates
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.ReductionComposition
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Operator.BoundaryDecompositionOperations
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionCoordinates
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # The two exact double-action decompositions

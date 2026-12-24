@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Span.Basic
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 
 /-!
 # The common ground space of independent virtual Bell bonds

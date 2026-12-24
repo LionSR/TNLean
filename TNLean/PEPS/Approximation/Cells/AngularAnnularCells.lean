@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
 public import TNLean.PEPS.Approximation.Cells.AngularCellGeometry
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Uniform cell bounds for the literal annular layers

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-public import Mathlib.Algebra.Module.Submodule.Equiv
 
 /-!
 # Comparing invariant virtual spaces with the same physical range

@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.NormNum
 public import QICLean.ManyBody.Sites.Template.Defs
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
 
 /-!
 # Exact exponents for the final area-law argument

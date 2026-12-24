@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Preparation.Correlations.WindowClustering
 public import TNLean.MPS.CanonicalForm.Correlation.WindowSeparation
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+import TNLean.MPS.Preparation.Correlations.WindowClustering
+import Mathlib.Algebra.Order.Field.GeomSum
+import TNLean.MPS.Tensor.VarianceOfAverages
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Averages over separated windows in a normal matrix product state

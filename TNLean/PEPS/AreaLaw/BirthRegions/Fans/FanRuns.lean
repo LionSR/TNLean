@@ -6,12 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.SetTheory.Cardinal.Finite
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import QICLean.ManyBody.Sites.Template.Polygons
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import QICLean.ManyBody.Sites.Template.Polygons
 
 /-!
 # Equal-colored runs of a cell fan

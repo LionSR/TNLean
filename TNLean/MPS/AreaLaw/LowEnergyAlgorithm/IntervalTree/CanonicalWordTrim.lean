@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.AdjacentIntervalMerge
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
 public import QICLean.Probability.Sampling.RankUnitaryProductHaar
-public import QICLean.Probability.Haar.VariableRankSampleProjection
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimming
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalFamilyTrimmingMeasurable
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Analysis.Subspace.ViableSubspaceTensorTransport
+import QICLean.Probability.Measurable.ViableSubspaceTensorProjectionMeasurable
 
 /-!
 # The canonical sampled parent with `k` rounds and one trim

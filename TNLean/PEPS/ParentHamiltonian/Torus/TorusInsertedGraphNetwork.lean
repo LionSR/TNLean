@@ -7,8 +7,6 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusOrientedIncidentGInjectivity
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 
 /-!
 # Actual native torus contractions as inserted graph contractions

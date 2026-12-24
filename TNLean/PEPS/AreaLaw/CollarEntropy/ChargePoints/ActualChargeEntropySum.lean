@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualParameterIntegral
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundEntropy
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualParameterIntegral
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundEntropy
 
 /-!
 # Charge entropy summed over the actual scan

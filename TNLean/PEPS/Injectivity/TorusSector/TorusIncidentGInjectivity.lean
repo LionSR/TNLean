@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
 public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
-public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 
 /-!
 # Native four-leg G-injectivity in incident graph coordinates

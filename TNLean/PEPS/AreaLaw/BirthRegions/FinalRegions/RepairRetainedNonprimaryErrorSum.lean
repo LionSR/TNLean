@@ -5,10 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairNonprimaryRetainedCount
-public import Mathlib.Algebra.BigOperators.Finprod
 
 /-!
 # The nonprimary error sum on retained identifiers

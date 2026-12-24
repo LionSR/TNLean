@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.Periodic.FirstSite
+import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 
 /-!
 # First-site slices of a matrix product operator

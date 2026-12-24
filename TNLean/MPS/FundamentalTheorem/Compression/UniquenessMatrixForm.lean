@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.ColumnRowPartitioned
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
-public import QICLean.Algebra.Matrix.MatrixMulRange
+import QICLean.Algebra.Matrix.MatrixMulRange
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessDifferentFlags
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 
 /-!
 # The matching and the comparison of two compressions in matrices

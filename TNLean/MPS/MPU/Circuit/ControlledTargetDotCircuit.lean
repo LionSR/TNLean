@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanCircuit
 public import TNLean.MPS.MPU.Circuit.ControlledTargetDotProduct
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 /-!
 # Boolean circuits for complex fixed-point dot products

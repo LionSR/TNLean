@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryCounting
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 

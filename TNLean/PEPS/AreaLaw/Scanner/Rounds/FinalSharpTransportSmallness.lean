@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorPower
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
+public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpScalarBounds
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
 
 /-!
 # Final per-band weight meets the actual transport smallness condition

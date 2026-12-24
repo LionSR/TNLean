@@ -9,7 +9,9 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.PrimaryBirthTempla
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltReplacementTemplates
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.DescendantCutClearance
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Templates for remembered birth regions

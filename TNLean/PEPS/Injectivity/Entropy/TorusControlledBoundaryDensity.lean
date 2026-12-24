@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularReferenceBoundaryDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
+public import TNLean.PEPS.Injectivity.Regular.RegularReferenceBoundaryDensity
 public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
+import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # Common canonical torus boundary density

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Isometry.CoisometricCompression
 public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalGibbsHamiltonian
-public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
+import QICLean.Analysis.Isometry.CoisometricCompression
+import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 
 /-!
 # Physical-space topological Gibbs Hamiltonian

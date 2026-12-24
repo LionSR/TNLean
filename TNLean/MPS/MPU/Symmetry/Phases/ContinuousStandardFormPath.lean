@@ -5,13 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Topology.KroneckerLocalSection
-public import TNLean.MPS.MPU.Index.GeneralIndexContinuity
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
-public import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
-public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import QICLean.Analysis.Topology.KroneckerLocalSection
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # A continuous choice of standard form along a path

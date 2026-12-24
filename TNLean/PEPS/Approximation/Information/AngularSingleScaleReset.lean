@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.AngularWholeCellInformation
 public import TNLean.PEPS.Approximation.Information.AngularResetWidthFromCellInformation
 public import TNLean.PEPS.Approximation.Information.AngularInformationReset
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
+import TNLean.PEPS.Approximation.Information.AngularWholeCellInformation
 
 /-!
 # Uniform information reset at a single annular scale

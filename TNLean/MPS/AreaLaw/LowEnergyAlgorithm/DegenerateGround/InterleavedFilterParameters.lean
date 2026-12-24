@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.LogPowerAbsorption
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import QICLean.Analysis.Real.LogPowerAbsorption
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Independent scales for interleaved physical filters

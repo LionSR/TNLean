@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
-public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
 
 /-!
 # CPSV canonical forms and normal tensors

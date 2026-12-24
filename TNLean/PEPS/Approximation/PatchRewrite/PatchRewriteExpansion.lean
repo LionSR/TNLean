@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.PatchRewrite
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Branches of a small-patch rewrite

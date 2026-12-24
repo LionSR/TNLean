@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import TNLean.PEPS.Approximation.Frames.SheetStack
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The initial memory of raw copies of `Ω`

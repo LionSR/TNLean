@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Cylinder.NestedCylinder
-public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Exact tags and zero resets for one hole

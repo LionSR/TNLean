@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-public import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 
 /-!
 # Probability of prescribed labelled charge hits

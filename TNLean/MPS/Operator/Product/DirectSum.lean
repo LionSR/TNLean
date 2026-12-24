@@ -6,7 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Operator.Defs
-public import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # The direct sum of two matrix product operator tensors

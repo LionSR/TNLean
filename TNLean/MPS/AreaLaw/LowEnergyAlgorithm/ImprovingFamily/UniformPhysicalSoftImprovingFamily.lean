@@ -5,13 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TwoWindowSum
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import QICLean.Analysis.Parameter.SoftFamilyCalibration
-public import QICLean.Analysis.Real.GeometricOrderPolynomialBound
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Algebra.Combinatorics.TwoWindowSum
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftClusterPrecision
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
+import QICLean.Analysis.Parameter.SoftFamilyCalibration
+import QICLean.Analysis.Real.GeometricOrderPolynomialBound
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.LowEnergy.Cluster
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # An actual soft improving family before all estimated centers
@@ -414,8 +423,8 @@ theorem exists_uniform_physical_soft_improving_family
     convert hcomp.2.2.2 Ghat hGhat hError using 0
   with_reducible_and_instances
     exact ⟨hcomp.2.2.1, happrox.1, happrox.2.1, happrox.2.2.1, happrox.2.2.2,
-      exists_uniformly_contracting_tensor_word_family J Ghat hGhat W hpolyDecomp D hnD E g
-        (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1⟩
+      (exists_uniformly_contracting_tensor_word_family J Ghat hGhat W hpolyDecomp D hnD E g
+        (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1 :)⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 

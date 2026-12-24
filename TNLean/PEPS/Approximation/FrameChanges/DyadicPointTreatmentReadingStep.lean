@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
-public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
+import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 
 /-!
 # The point treatments with one footprint ratio

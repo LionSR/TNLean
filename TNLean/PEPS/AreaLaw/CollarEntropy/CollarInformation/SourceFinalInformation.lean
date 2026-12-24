@@ -6,15 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceSelectedSharpEnergy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.ActualCollarInformation
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpInformationScalar
 public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorPower
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FinalSharpTransportSmallness
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
+import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.ActualCollarInformation
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Conditional final-scale information for the concrete physical source

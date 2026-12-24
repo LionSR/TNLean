@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.UnitaryAlgebra
-public import QICLean.Representation.Character.DeltaPositive
-public import QICLean.Representation.Character.SemiRegularGroupAlgebra
 public import TNLean.PEPS.Injectivity.SemiRegular.BlockMultiplicityRepresentation
-public import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
+import QICLean.Representation.Character.UnitaryAlgebra
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
+import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import QICLean.Representation.Character.DeltaPositive
+import QICLean.Representation.Character.Twirl
+import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
 
 /-!
 # Matrix blocks of arbitrary semi-regular representations

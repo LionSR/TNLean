@@ -5,14 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.PUnit
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.GroupTheory.GroupAction.Quotient
-public import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.ArbitraryBoundary
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import QICLean.Algebra.Cohomology.StabilizerCocycleReconstruction
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Arbitrary-boundary group-cocycle coset matrix product states and action tensors
@@ -92,10 +91,9 @@ theorem mulTensor_boundaryTensor (g h : G) (i j : Fin (n * n)) :
   simp only [mulTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply, Matrix.mul_apply, fusionW, Matrix.of_apply, pairLabel,
     EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq, ite_mul, zero_mul]
-  rw [Finset.sum_eq_single (finProdFinEquiv (siteShift e h b, siteShift e h d))
-      (fun r _ hr ↦ by rw [boundaryTensor_apply e ω h, ite_eq_right fun hh ↦ hr hh.2, mul_zero])
-      (by simp),
-    Finset.sum_eq_single b (fun r _ hr ↦ by rw [ite_eq_right fun hh ↦ hr hh.2.symm]) (by simp)]
+  rw [Fintype.sum_eq_single (finProdFinEquiv (siteShift e h b, siteShift e h d))
+      (fun r hr ↦ by rw [boundaryTensor_apply e ω h, ite_eq_right fun hh ↦ hr hh.2, mul_zero]),
+    Fintype.sum_eq_single b (fun r hr ↦ by rw [ite_eq_right fun hh ↦ hr hh.2.symm])]
   simp only [and_true]
   by_cases ha : a = siteShift e h b
   · subst ha; by_cases hc : c = siteShift e h d
@@ -354,9 +352,8 @@ theorem actTensor_boundaryTensor_cosetMPSTensor (g : G) (x : X) (p : Fin (n * n)
   rw [mul_cosetActionV_apply, cosetActionW_mul_apply]
   simp only [actTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply]
-  rw [Finset.sum_eq_single (finProdFinEquiv (k₁, l₁))
-    (fun q _ hq ↦ by rw [boundaryTensor_apply, ite_eq_right fun hh ↦ hq hh.1, zero_mul])
-    (by simp)]
+  rw [Fintype.sum_eq_single (finProdFinEquiv (k₁, l₁))
+    (fun q hq ↦ by rw [boundaryTensor_apply, ite_eq_right fun hh ↦ hq hh.1, zero_mul])]
   by_cases hk : k₁ = k₂
   · by_cases hl : l₁ = l₂
     · subst hk hl
@@ -467,7 +464,7 @@ theorem mpo_boundaryTensor_one_mulVec_cosetMPSTensor {ω : G × G × G → ℂˣ
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
   funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
     ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by simp [Ne.symm hτ]) (by simp)]
+  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by simp [Ne.symm hτ])]
   by_cases h : ∃ b, σ = halfSiteConfig b
   · simp [h]
   · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
@@ -643,7 +640,7 @@ theorem mpo_boundaryTensor_one_mulVec_printedCosetMPSTensor {ω : G × G × G �
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
   funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
     ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by simp [Ne.symm hτ]) (by simp)]
+  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by simp [Ne.symm hτ])]
   by_cases h : ∃ b, σ = halfSiteConfig b
   · rcases h with ⟨b, rfl⟩
     rw [ite_eq_left ⟨rfl, ⟨b, rfl⟩⟩, mpv_printedCosetMPSTensor_halfSiteConfig]

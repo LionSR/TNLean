@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.SingletMatrix
-public import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 public import TNLean.PEPS.Examples.RVB
 public import TNLean.PEPS.Graph.Region.OnSiteOperator
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
 
 /-!
 # RVB PEPS symmetries, odd-area vanishing, and topological flux sectors
@@ -642,10 +641,10 @@ theorem rvbSeamState_swap (x₀ : ZMod width) (y₀ : ZMod height) (a b : ZMod 2
         IsTorusDimerCovering c.1 c.2} ≃
       {c : (TorusVertex height width → Bool) × (TorusVertex height width → Bool) //
         IsTorusDimerCovering c.1 c.2} :=
-    ⟨fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨y, x⟩ => by
-        simpa [Prod.swap, hcount] using c.property (x, y)⟩,
-      fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨x, y⟩ => by
-        simpa [Prod.swap, hcount] using c.property (y, x)⟩,
+    ⟨fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨y, x⟩ =>
+        (hcount _ _ _ _).trans (c.property (x, y))⟩,
+      fun c => ⟨(fun v => c.val.2 v.swap, fun v => c.val.1 v.swap), fun ⟨x, y⟩ =>
+        (hcount _ _ _ _).trans (c.property (y, x))⟩,
       fun _ => Subtype.ext (Prod.ext rfl rfl), fun _ => Subtype.ext (Prod.ext rfl rfl)⟩
   refine Fintype.sum_equiv eCov _ _ fun c =>
     Fintype.prod_equiv (Equiv.prodComm (ZMod width) (ZMod height)) _ _ fun ⟨_, _⟩ => by

@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.Tactic.Linarith
 public import QICLean.Analysis.Real.ExplicitThresholds
 
 /-!

@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchConstraintFromAreaLaw
-public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolCompression
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolConsequences
+public import TNLean.Network.SampledApproximation.UniformApproximateSampledNetwork
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolCompression
 
 /-!
 # The constants of the polynomial PEPS approximation at given area-law and angular constants

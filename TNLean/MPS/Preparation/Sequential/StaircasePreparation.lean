@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import TNLean.MPS.Preparation.Sequential.Sequential
-public import TNLean.MPS.Tensor.VaryingBond.Staircase
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Tensor.VaryingBond.Staircase
+import QICLean.Circuit.Compile.WindowUniversality
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Exact preparation of an open-boundary MPS by a linear-size staircase

@@ -6,7 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Information.AngularInformationOfBounds
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
 public import TNLean.PEPS.Approximation.Information.CellConditionalInformationFromGap
+public import TNLean.PEPS.Approximation.Information.SquareCellConditionalInformation
+public import TNLean.PEPS.Approximation.Information.AngularSingleScaleReset
+public import TNLean.PEPS.Approximation.Information.InformationReset
+public import TNLean.PEPS.Approximation.Information.AngularResetWidthFromCellInformation
+public import TNLean.PEPS.Approximation.Information.CoarseInformationFromGap
 
 /-!
 # Angular information from the original spectral gap

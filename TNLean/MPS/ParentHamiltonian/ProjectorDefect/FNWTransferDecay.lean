@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
-public import QICLean.Spectral.Radius.PowerDecay
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLimitMap
-public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # FNW transfer-remainder decay

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
-public import QICLean.Channel.Choi.OperatorNormFrobenius
+import QICLean.Channel.Choi.OperatorNormFrobenius
 
 /-!
 # Dimension-independent stability of the physical half-chain spectrum

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
 public import TNLean.PEPS.Graph.Torus.TorusLabelledBondGeometry
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
 
 /-!
 # A one-site collar around the rectangular swept support

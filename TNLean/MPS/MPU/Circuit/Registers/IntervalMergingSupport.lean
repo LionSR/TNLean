@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.MPU.Circuit.Registers.JoiningRegisterCoordinates
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalInitializationBounds
-public import QICLean.ManyBody.Sites.Support
 
 /-!
 # Support of an interval merger in joining-packet coordinates

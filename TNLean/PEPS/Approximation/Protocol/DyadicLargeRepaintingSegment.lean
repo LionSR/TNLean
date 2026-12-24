@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicLargeRepaintingChain
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
 
 /-!
 # The memory through a large-scale repainting

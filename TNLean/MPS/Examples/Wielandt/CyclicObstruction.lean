@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Wielandt.CyclicMatrix
-public import Mathlib.Tactic.Ring
+public import QICLean.Kraus.WordSpan
 
 /-!
 # The two-entry obstruction before the cyclic Wielandt length

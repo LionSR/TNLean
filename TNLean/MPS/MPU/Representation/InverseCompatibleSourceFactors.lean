@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.MPU.Representation.InverseCompatibleCutComparison
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
 public import TNLean.MPS.MPU.Representation.InverseCompatibleComparisonUnitarity
-public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # The inverse-compatible source factors

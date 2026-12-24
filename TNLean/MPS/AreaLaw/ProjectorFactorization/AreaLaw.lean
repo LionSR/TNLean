@@ -7,9 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.MainTheorem
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.RelativeEntropyGain
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+import TNLean.MPS.AreaLaw.ProjectorFactorization.Window
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Hastings' area law on the chain from Lemma 1

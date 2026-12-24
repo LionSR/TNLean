@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.KrausMap.SupportCompletion
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Matrix.MatrixAux
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Recovery from a sitewise physical isometry

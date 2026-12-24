@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Party.Original.Sequence
 public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteMonomials
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import QICLean.Circuit.Party.Syntax.OriginalCircuit
-public import QICLean.Circuit.Party.Syntax.RestrictMonomial
+import QICLean.Circuit.Party.Original.Sequence
+import QICLean.Circuit.Party.Sheet.Placement
 
 /-!
 # The small-patch rewrite as one gate of the specified parties

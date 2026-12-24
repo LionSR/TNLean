@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
-public import TNLean.PEPS.Approximation.Frames.SheetStack
-public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.PEPS.Approximation.Frames.SheetStack
+import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 
 /-!
 # Patch data of small-patch rewrites from the adaptive patch constraint

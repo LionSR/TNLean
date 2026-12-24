@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
-public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
-public import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.Operator.DensityOperator.ZCL
+import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer
+import QICLean.Algebra.PerronFrobenius.RankOne
 
 /-!
 # Unit closure traces from a neighboring trace factorization

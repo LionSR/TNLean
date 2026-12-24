@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.Operator.Unitary.SourceFactors
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Source-cut ranks under physical blocking

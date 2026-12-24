@@ -5,17 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import QICLean.ManyBody.Sites.Template.Defs
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
-public import QICLean.ManyBody.Sites.Dyadic.DyadicLayers
 public import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
-public import Mathlib.Data.Nat.Find
-public import Mathlib.Order.Monotone.Basic
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Neighbouring dyadic layers and fine cells

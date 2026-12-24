@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorKernelSupport
-public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.Overlap
 public import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorKernelSupport
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 
 /-!
 # Actual parent projectors on disjoint physical sectors

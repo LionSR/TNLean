@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
-public import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
-public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+import QICLean.Analysis.Norm.MatrixOperatorSpace
 
 /-!
 # Labelled-bond torus flux detection and small-torus ground-state membership (`width, height ≥ 2`)

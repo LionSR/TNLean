@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
-public import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
-public import QICLean.ManyBody.Entropy.Filter.Regularized.MinimizerStationarity
 public import QICLean.Analysis.Parameter.PatchFilterParameters
-public import QICLean.ManyBody.Entropy.Filter.Regularized.Minimum
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.Filter.Regularized.Marginal
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
+import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+import TNLean.PEPS.Approximation.NestedPatches.NestedPatchEnergy
+import QICLean.ManyBody.Entropy.Filter.Regularized.MinimizerStationarity
 
 /-!
 # Uniform approximation in the selected nested cylinders

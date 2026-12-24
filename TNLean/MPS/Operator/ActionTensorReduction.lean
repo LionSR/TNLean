@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.ReductionComposition
 public import TNLean.MPS.Operator.Product.ActionTensor
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Reductions of action tensors

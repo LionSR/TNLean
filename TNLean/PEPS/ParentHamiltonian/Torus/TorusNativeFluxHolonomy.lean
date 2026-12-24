@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
-public import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
 public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-public import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+import TNLean.PEPS.Injectivity.Flux.TorusPlaquetteFluxMeasurement
 
 /-!
 # Native flux labels and plaquette detection

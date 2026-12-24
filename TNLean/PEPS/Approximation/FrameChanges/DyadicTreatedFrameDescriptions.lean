@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
+public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
+public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
+public import TNLean.PEPS.Approximation.Information.AngularInformationBound
+import TNLean.PEPS.Approximation.FrameChanges.DyadicBulkSteps
+import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
+import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 
 /-!
 # The bulk changes of the repainting schedule for the frames of the treated guides

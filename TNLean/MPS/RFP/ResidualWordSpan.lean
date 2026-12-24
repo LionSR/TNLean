@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
-public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
 
 /-!
 # One-site spans from residual isometries

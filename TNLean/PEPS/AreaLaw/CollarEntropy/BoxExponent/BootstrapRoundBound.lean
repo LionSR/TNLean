@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
-public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.ExponentBootstrap
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
 
 /-!

@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Cells.AngularAnnularLayers
-public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
+import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Checking the angular separation premise

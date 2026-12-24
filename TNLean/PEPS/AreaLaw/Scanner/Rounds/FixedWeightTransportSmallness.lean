@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
 public import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
+public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
+import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimensionScale
 
 /-!
 # Fixed-weight transport smallness at the actual logarithmic radius

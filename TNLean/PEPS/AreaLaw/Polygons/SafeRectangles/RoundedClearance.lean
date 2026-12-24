@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Defs
-public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
 public import QICLean.Analysis.Real.ExplicitThresholds
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+public import QICLean.ManyBody.Sites.Template.LatticeDyadicRect
+import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
 
 /-!
 # Rounded scales for safe rectangle shells

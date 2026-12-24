@@ -6,12 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
 public import QICLean.Analysis.Real.ScaleRecurrence
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Sites.Lattice.RectangleChildren
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # The initial safe-box estimate

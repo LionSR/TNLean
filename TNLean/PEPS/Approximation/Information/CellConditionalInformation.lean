@@ -7,9 +7,9 @@ module
 
 public import TNLean.PEPS.Approximation.Information.CoarseInformation
 public import TNLean.PEPS.Approximation.Cells.CellTwoFamilyPartition
-public import TNLean.PEPS.Approximation.Information.ConditionalTwoFamilies
-public import QICLean.ManyBody.Sites.Template.OrderedTwoFamilyPartitionComap
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Entropy.RegionConditionalInformation
+import TNLean.PEPS.Approximation.Information.ConditionalTwoFamilies
+import QICLean.ManyBody.Sites.Template.OrderedTwoFamilyPartitionComap
 
 /-!
 # Conditional information of a physical cell

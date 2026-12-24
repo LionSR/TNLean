@@ -7,8 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedEnergyCoordinates
 public import QICLean.Representation.Bell.ReplicaPrevector
-public import QICLean.ManyBody.Replica.Configuration.RegionalFiveFactorCoordinates
-public import QICLean.ManyBody.Replica.LowDefect.RegionalLowDefectProjection
 
 /-!
 # Symmetry and supplied labels of the augmented initial vector

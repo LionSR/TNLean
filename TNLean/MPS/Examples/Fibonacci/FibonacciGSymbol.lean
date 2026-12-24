@@ -5,12 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 public import TNLean.MPS.Examples.Fibonacci.FibonacciDimension
 public import TNLean.MPS.Examples.Fibonacci.FibonacciFSymbol
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import QICLean.Algebra.Matrix.MatrixCongruence
+import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
 
 /-!
 # Fibonacci string-net: the source's G-symbol tensor and the F-symbol blocks

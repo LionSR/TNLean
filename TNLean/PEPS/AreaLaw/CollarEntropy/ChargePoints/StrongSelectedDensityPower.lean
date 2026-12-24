@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
+public import TNLean.PEPS.AreaLaw.Collar.Scales.SourceDensityScale
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughBudgetPower
 
 /-!
 # The stronger density power on the unchanged source interval

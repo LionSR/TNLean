@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-public import Mathlib.Data.Int.Interval
-public import Mathlib.Tactic.Linarith
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Uniform-offset dilution for actual scanner fronts

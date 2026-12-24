@@ -5,15 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
-public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
-public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
-public import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.MPDO.BNTSectors.BNTBoundaryDecomposition
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveNeighboring
+import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorGaugeTransport
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorObstruction
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!
 # An ambient neighboring-trace obstruction in simple biCF form

@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Good-history sampling by the actual scanner

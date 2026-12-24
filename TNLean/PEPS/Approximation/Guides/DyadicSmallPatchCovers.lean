@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
+public import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Small-patch covers of the dyadic distribution protocol

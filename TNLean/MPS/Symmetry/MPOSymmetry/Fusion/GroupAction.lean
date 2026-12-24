@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Action.End
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # The group action determined by a nonnegative integer representation

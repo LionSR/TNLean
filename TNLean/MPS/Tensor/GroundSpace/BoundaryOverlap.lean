@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
+import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Boundary overlaps for cyclic parent-Hamiltonian windows

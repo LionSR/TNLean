@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
-public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
 public import QICLean.Representation.Character.Twirl
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Extraction of the two closure operators from a torus projector state

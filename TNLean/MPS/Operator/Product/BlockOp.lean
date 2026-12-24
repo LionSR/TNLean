@@ -5,17 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.Operator.Product.PhysicalAdjoint
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Periodic.FirstSite
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import QICLean.Kraus.Transfer
 
 /-!
 # Operator blocking on words (`MPTensor.blockOp`)

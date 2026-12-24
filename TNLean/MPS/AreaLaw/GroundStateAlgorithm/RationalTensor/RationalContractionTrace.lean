@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalArithmeticTrace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalContraction
 
 /-!
 # Arithmetic records for sequential rational coefficient contraction

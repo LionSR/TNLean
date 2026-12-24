@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import QICLean.Circuit.Party.Sheet.StackChange
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideFrames
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+import TNLean.PEPS.Approximation.FrameChanges.DyadicGuideOwners
 
 /-!
 # Switching the party map between events

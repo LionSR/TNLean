@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # Literal rounded scales for the physical status estimates

@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
-public import QICLean.Kraus.RectangularChain
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Actual rectangular blocks and their zero padding

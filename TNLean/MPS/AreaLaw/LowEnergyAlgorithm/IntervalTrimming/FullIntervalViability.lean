@@ -6,13 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalMPS
-public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
-public import QICLean.Analysis.Parameter.ViableRefinementParameters
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Viability on the whole chain

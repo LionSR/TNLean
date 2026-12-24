@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryPowerBound
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryPowerBound
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Arbitrary inverse-power decay of the actual finite bad-history bound

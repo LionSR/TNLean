@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
-public import QICLean.Circuit.Party.Syntax.OwnerMap
 public import QICLean.Circuit.Party.Syntax.PartySelector
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
 

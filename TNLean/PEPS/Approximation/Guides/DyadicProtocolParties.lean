@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 public import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolSchedule
 public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS

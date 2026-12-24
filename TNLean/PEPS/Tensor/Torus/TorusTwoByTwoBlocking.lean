@@ -8,8 +8,8 @@ module
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Geometric two-by-two blocking with arbitrary virtual and physical alphabets

@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Approximation.Frames.FrameChange
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
-public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 
 /-!
 # The resize of a hole as a small-patch rewrite

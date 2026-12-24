@@ -6,17 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInterpolation
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGap
-public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import QICLean.Spectral.Gap.PositiveComparisonGap
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
-public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGap
+import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointPeriodicStateContinuity
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
+import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalFixedPointPath
 
 /-!
 # The mixed path for arbitrary physical alphabets

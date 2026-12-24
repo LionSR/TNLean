@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Chain.Defs
+public import QICLean.Kraus.Injectivity
 
 /-!
 # Arc products and window injectivity for site-dependent closed chains

@@ -7,11 +7,15 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
 public import TNLean.PEPS.AreaLaw.Collar.Scales.BandCountGrowth
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.GenericChargeEnergy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
-public import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.Representation.Bell.LabelDimensionRemainder
+public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualEndpointRoughBudget
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualRoundTransport
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualRoughLowerPrevector
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectionBudget
+import QICLean.ManyBody.Replica.LowDefect.GlobalSchmidtBell
+import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.ActualSelectedChargeEnergy
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 
 /-!
 # A rough-only physical source selection at arbitrary scanner exponents

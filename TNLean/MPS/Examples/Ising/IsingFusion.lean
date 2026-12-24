@@ -6,11 +6,13 @@ Authors: Sirui Lu
 module
 
 public import TNLean.Algebra.IsingCrossingCoefficients
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
 # The Ising matrix product operators as a fusion algebra

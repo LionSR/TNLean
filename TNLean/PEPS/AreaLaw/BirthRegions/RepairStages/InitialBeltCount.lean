@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.BeltFanColors
+public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialMarkFamily
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
 
 /-!
 # A uniform count of the actual initial belt regions

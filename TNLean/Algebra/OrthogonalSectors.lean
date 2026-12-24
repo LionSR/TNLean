@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Coordinates of a family of orthogonal isometries
@@ -94,8 +92,8 @@ theorem conjTranspose_sectorCoordinates_mul_mul [Fintype ι] [DecidableEq ι]
     simp only [Matrix.mul_apply, Matrix.submatrix_apply, sectorCoordinates]
     rw [e.sum_comp fun y ↦ blockDiagonal' B (e x) y * star (W y.1 b y.2), Fintype.sum_sigma]
     obtain ⟨k, i⟩ := e x
-    rw [Finset.sum_eq_single k (fun l _ hl ↦ Finset.sum_eq_zero fun j _ ↦ by
-      rw [blockDiagonal'_apply_ne _ _ _ hl.symm, zero_mul]) (by simp)]
+    rw [Fintype.sum_eq_single k (fun l hl ↦ Finset.sum_eq_zero fun j _ ↦ by
+      rw [blockDiagonal'_apply_ne _ _ _ hl.symm, zero_mul])]
     simp only [blockDiagonal'_apply_eq, Matrix.conjTranspose_apply]
   rw [Matrix.mul_assoc, Matrix.mul_apply, Matrix.sum_apply]
   simp only [hright, Matrix.conjTranspose_apply, sectorCoordinates, star_star]

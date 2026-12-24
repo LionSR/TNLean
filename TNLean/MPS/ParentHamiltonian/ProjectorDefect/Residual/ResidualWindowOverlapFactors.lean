@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCancellation
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCancellation
 
 /-!
 # Direct-sum factors of residual mixed-Gram errors

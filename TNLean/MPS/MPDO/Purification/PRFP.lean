@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Operator.Periodic.LPDO
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import QICLean.Channel.Basic
+import QICLean.Channel.KrausMap.KrausCPTP
 
 /-!
 # Purification renormalization fixed points for MPDO tensors

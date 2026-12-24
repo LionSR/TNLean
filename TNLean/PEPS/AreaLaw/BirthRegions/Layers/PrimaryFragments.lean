@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Closed rectangular fragments of primary birth regions

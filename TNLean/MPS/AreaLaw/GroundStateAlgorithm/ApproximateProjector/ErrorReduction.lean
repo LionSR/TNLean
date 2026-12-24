@@ -6,13 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ViableSet.Basic
-public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-public import QICLean.Analysis.FunctionalCalculus.ModularExpectation
-public import Mathlib.Analysis.Matrix.Hermitian
-public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Analysis.Norm.ExpectationOverlap
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.Analysis.Norm.ExpectationOverlap
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The error-reduction step for viable sets

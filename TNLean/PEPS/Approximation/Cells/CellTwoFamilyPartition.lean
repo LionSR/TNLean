@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Cells.CellColouredRecursion
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The two-family partition of a cell

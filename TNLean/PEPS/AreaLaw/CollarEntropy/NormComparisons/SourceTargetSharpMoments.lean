@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TargetTypicalWindow
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
 public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
 public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalBudget
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusMarginalMoments
 
 /-!
 # One target window for both sharp marginal-moment conditions

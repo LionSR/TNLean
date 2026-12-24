@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Boundary.RegularBoundaryGibbsSupport
-public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Basic
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+import QICLean.Analysis.Real.ComplexSqrt
+public import Mathlib.Analysis.Matrix.Order
 
 /-!
 # The boundary Gram operator on the invariant support

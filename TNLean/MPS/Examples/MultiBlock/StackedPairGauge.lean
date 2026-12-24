@@ -5,8 +5,6 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Kraus.Injectivity
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
 
 /-!
