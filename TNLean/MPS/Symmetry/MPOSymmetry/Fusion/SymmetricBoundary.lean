@@ -124,6 +124,15 @@ theorem IsNIMRep.exists_pos_left_eigenvector {N : ι → ι → ι → ℕ} {e :
     simp only [← Matrix.vecMul_vecMul, Matrix.vecMul_smul, Pi.smul_apply, smul_eq_mul] at h
     simpa [Matrix.vecMul, dotProduct, hMr] using h
 
+/-- Every label of a fusion ring leads into every block of a module whose unit fixes the blocks. -/
+theorem IsNIMRep.exists_pos {N : ι → ι → ι → ℕ} {e : ι} {dual : ι → ι}
+    (hN : IsFusionRing N e dual) {M : ι → κ → κ → ℕ} (hM : IsNIMRep N M)
+    (hunit : ∀ x y, M e x y = if x = y then 1 else 0) (a : ι) (y : κ) : ∃ x, 0 < M a x y := by
+  obtain ⟨v, hv, h⟩ := hM.exists_pos_left_eigenvector hN hunit
+  by_contra! h0
+  have := mul_pos (hN.perronFrobeniusDim_pos a) (hv y)
+  simp [← h a y, fun x ↦ Nat.le_zero.mp (h0 x)] at this
+
 /-- The opposite of a fusion ring is a fusion ring with the same duality. -/
 theorem IsFusionRing.op {N : ι → ι → ι → ℕ} {e : ι} {dual : ι → ι}
     (hN : IsFusionRing N e dual) : IsFusionRing (fun a b c ↦ N b a c) e dual where

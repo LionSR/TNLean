@@ -41,6 +41,21 @@ open scoped BigOperators Matrix Kronecker
 
 namespace MPSTensor.MPOSymmetry
 
+/-- Moves the innermost of three finite sums to the front. -/
+theorem sum_pull2 {α β γ : Type*} [Fintype α] [Fintype β] [Fintype γ]
+    (f : α → β → γ → ℂ) :
+    ∑ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ a, ∑ b, f a b c := by
+  simp_rw [show ∀ a, ∑ b, ∑ c, f a b c = ∑ c, ∑ b, f a b c from fun _ ↦ Finset.sum_comm]
+  exact Finset.sum_comm
+
+/-- Moves the innermost of four finite sums to the front. -/
+theorem sum_pull3 {α β γ δ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype δ]
+    (f : α → β → γ → δ → ℂ) :
+    ∑ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ d, ∑ a, ∑ b, ∑ c, f a b c d := by
+  simp_rw [show ∀ a, ∑ b, ∑ c, ∑ d, f a b c d = ∑ d, ∑ b, ∑ c, f a b c d
+    from fun a ↦ sum_pull2 (f a)]
+  exact Finset.sum_comm
+
 /-! ### Multi-block `L`-symbols, coupled pentagon locus, and gauge equivalence -/
 
 section MultiBlockDefs

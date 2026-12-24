@@ -6,38 +6,34 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfObstruction
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfWeightedDerivation
+public import TNLean.MPS.Operator.Periodic.BondSimilarity
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhaseClassification
 
 /-!
-# Weighted C*-weak-Hopf realization on the `Rep(S₃)` regular module
+# The regular module of `Rep(S₃)`: block-injective states with a non-invertible symmetry
 
-Constructs the concrete non-invertible unequal-dimension realization of the weighted
-Böhm--Nill--Szlachányi (BNS) C\*-weak-Hopf axioms on the regular module of `Rep(S₃)`
-(`r = s = 3`, bond dimensions `d = (1, 2, 1)`, physical dimension `|S₃| = 6`, Frobenius--Perron
-weights `w = (1, 2, 1)`), and proves the sharp separation against the unweighted path:
+The three irreducible representations of `S₃`, of dimensions `1`, `2` and `1`, form a
+block-injective MPS family over the six group elements, and the diagonal matrix product operators
+with the same letters represent the fusion ring `Rep(S₃)` on it. The operator of the
+two-dimensional representation has no inverse, and it maps blocks of one bond dimension to blocks
+of another. All hypotheses of the phase classification for fusion-ring symmetries hold for this
+family, which is therefore in the same phase as another family with the same associator exactly
+when the action associators agree up to change of basis and a permutation of the blocks.
 
-* `repS3RegularFusionBase`: `JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim` built from monomial
-  unitary irreps of `S₃` and real Clebsch--Gordan isometries.
-* `repS3Irrep_isBlockScalarPhysicalGram`: Schur orthogonality gives
-  `IsBlockScalarPhysicalGram repS3Irrep (fun x ↦ 6 / (repS3Dim x : ℝ))`.
-* `repS3RegularFrobeniusReciprocity`: `WeightedFrobeniusReciprocity repS3RegularFusionBase
-  repS3Weight`, derived directly from `WeightedFrobeniusReciprocity.ofBlockScalarGram`.
-* `repS3Regular_isBNSWeakHopfData`: all 15 BNS C\*-weak-Hopf axioms hold on the regular module of
-  `Rep(S₃)` via `JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity`.
-* `not_exists_jointMixedFusionData_repS3Regular`: no unweighted (`w ≡ 1`) `JointMixedFusionData`
-  extends `repS3RegularFusionBase`, regardless of the dual involution or endpoint gauge data.
+* `repS3MPO_fusion` and `repS3MPO_action`: the products of the operators and their action on the
+  blocks decompose through Clebsch–Gordan isometries.
+* `isPeriodicAdjointFamily_repS3MPO`: every operator of the family is self-adjoint on closed chains.
+* `repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv`: the classification.
 
-## References
-* Böhm--Nill--Szlachányi, J. Algebra 221 (1999), 385--438, Definitions 2.1 and 3.1.
-* Garre-Rubio--Lootens--Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
+Source: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5 and Appendix B.
 -/
 
 @[expose] public section
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
 open MPTensor
-open MPOTensor (physicalAdjointTensor mulTensor actTensor)
+open MPOTensor (physicalAdjointTensor mulTensor actTensor mpo mpo_eq_of_conj
+  mpo_physicalAdjointTensor)
 
 noncomputable section
 
@@ -108,12 +104,6 @@ section RepS3Definitions
   | 1 => 2
   | 2 => 1
 
-/-- Positive Frobenius--Perron block weights `w = (1, 2, 1)` on the `Rep(S₃)` regular module. -/
-def repS3Weight : Fin 3 → ℝ
-  | 0 => 1
-  | 1 => 2
-  | 2 => 1
-
 /-- The diagonal `2 × 2` matrix with entries `a` and `b`. -/
 def diag2 (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![a, 0; 0, b]
 
@@ -149,8 +139,7 @@ def repS3MPO (a : Fin 3) : MPOTensor 6 (repS3Dim a) :=
   | 2, 1, c => if c = 1 then 1 else 0
   | 2, 2, c => if c = 0 then 1 else 0
 
-/-- Real Clebsch--Gordan isometries `W_{a,b}^c` for `Rep(S₃)`, with `W_{σ,ε}^σ = diag(-1, 1)`
-so every weighted Frobenius reciprocity sign equals `+1` under the bond gauge `![I₁, σₓ, I₁]`. -/
+/-- Real Clebsch--Gordan isometries `W_{a,b}^c` for `Rep(S₃)`, with `W_{σ,ε}^σ = diag(-1, 1)`. -/
 def repS3CG : ∀ (a b c : Fin 3),
     Fin (repS3Mult a b c) → Matrix (Fin (repS3Dim a * repS3Dim b)) (Fin (repS3Dim c)) ℂ
   | 0, 0, 0, _ => 1
@@ -702,7 +691,8 @@ private theorem repS3Irrep_kronecker_decomp (a b : Fin 3) (g : Fin 6) :
       exact Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun μ _ ↦ by
         rw [repS3CG_intertwine]
 
-private theorem repS3_fusion_decomp (a b : Fin 3) :
+/-- The products of the `Rep(S₃)` operators decompose through the Clebsch–Gordan isometries. -/
+theorem repS3MPO_fusion (a b : Fin 3) :
     IsBiorthogonalDecomposition (mulTensor (repS3MPO a) (repS3MPO b))
       (fun q : Σ c, Fin (repS3Mult a b c) ↦ repS3MPO q.1)
       (fun q ↦ (repS3CG a b q.1 q.2)ᴴ) (fun q ↦ repS3CG a b q.1 q.2) where
@@ -728,7 +718,8 @@ private theorem repS3_fusion_decomp (a b : Fin 3) :
       rw [hmul]
       exact (Finset.sum_eq_zero fun q _ ↦ by simp [repS3MPO, hij]).symm
 
-private theorem repS3_action_decomp (a x : Fin 3) :
+/-- The `Rep(S₃)` operators act on the irreducible blocks through the Clebsch–Gordan isometries. -/
+theorem repS3MPO_action (a x : Fin 3) :
     IsBiorthogonalDecomposition (actTensor (repS3MPO a) (repS3Irrep x))
       (fun q : Σ y, Fin (repS3Mult a x y) ↦ repS3Irrep q.1)
       (fun q ↦ (repS3CG a x q.1 q.2)ᴴ) (fun q ↦ repS3CG a x q.1 q.2) where
@@ -742,103 +733,12 @@ private theorem repS3_action_decomp (a x : Fin 3) :
       rw [Finset.sum_eq_single g (fun k _ hkg ↦ by simp [Ne.symm hkg]) (by simp)]; simp
     rw [hact, repS3Irrep_kronecker_decomp]
 
-/-- Schur orthogonality of the three irreducible representations of `S₃` gives a block-scalar
-physical Gram matrix with constants `γ x = 6 / d_x`. Source: GLM23, Section 5. -/
-theorem repS3Irrep_isBlockScalarPhysicalGram :
-    IsBlockScalarPhysicalGram repS3Irrep (fun x ↦ 6 / (repS3Dim x : ℝ)) := by
-  refine ⟨fun x ↦ by fin_cases x <;> norm_num [repS3Dim], fun x y a b u v ↦ ?_⟩
-  have h := congrArg (((6 : ℂ) / (repS3Dim x : ℂ)) * ·) (repS3Irrep_schur_entry x y a b u v)
-  have hdx : (repS3Dim x : ℂ) ≠ 0 := by fin_cases x <;> norm_num [repS3Dim]
-  have hL : (6 : ℂ) / (repS3Dim x : ℂ) *
-      ∑ g : Fin 6, ((repS3Dim x : ℂ) / 6 * star (repS3Irrep x g a b)) * repS3Irrep y g u v =
-      ∑ g : Fin 6, star (repS3Irrep x g a b) * repS3Irrep y g u v := by
-    rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun g _ ↦ ?_; field_simp [hdx]
-  rw [hL] at h; rw [h]
-  by_cases hxy : x = y
-  · subst hxy; by_cases hab : a = u ∧ b = v <;> simp [hab]
-  · simp [hxy]
-
 end ClebschGordanProperties
 
-section RealizationAndObstruction
+section PhaseClassification
 
-/-- Multi-block fusion base `JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim` for the regular
-module of `Rep(S₃)`. Source: GLM23, Section 5. -/
-def repS3RegularFusionBase : JointMixedFusionBase 3 3 6 6 repS3Dim repS3Dim where
-  A₀ := repS3Irrep
-  A₁ := repS3Irrep
-  hSpan₀ := by exact repS3Irrep_wordTupleSpanTop
-  hSpan₁ := by exact repS3Irrep_wordTupleSpanTop
-  hD₀ := fun x ↦ by fin_cases x <;> decide
-  hD₁ := fun x ↦ by fin_cases x <;> decide
-  χ₀ := repS3Dim
-  χ₁ := repS3Dim
-  hDim₀ := fun a ↦ by fin_cases a <;> decide
-  O₀ := repS3MPO
-  O₁ := repS3MPO
-  hNorm₀ := by exact repS3MPO_isNormal
-  hNorm₁ := by exact repS3MPO_isNormal
-  N := repS3Mult
-  M := repS3Mult
-  hM_pos := fun a ↦ ⟨0, a, by fin_cases a <;> decide⟩
-  VF₀ := fun a b c μ ↦ (repS3CG a b c μ)ᴴ
-  WF₀ := repS3CG
-  VF₁ := fun a b c μ ↦ (repS3CG a b c μ)ᴴ
-  WF₁ := repS3CG
-  VA₀ := fun a x y μ ↦ (repS3CG a x y μ)ᴴ
-  WA₀ := repS3CG
-  VA₁ := fun a x y μ ↦ (repS3CG a x y μ)ᴴ
-  WA₁ := repS3CG
-  hF₀ := by exact repS3_fusion_decomp
-  hF₁ := by exact repS3_fusion_decomp
-  hA₀ := by exact repS3_action_decomp
-  hA₁ := by exact repS3_action_decomp
-  hL := fun _ _ _ _ ↦ rfl
-  dual := id
-  unit := 0
-  hχ₀_unit := rfl
-  hχ₁_unit := rfl
-  hO₀_unit := fun i j ↦ by simp [repS3MPO, repS3Irrep]
-  hO₁_unit := fun i j ↦ by simp [repS3MPO, repS3Irrep]
-  hM_unit := fun x y ↦ by fin_cases x <;> fin_cases y <;> rfl
-  hVA₀_unit := fun x μ r' k α ↦ by
-    match x with
-    | 0 | 2 => fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.conjTranspose_apply])
-  hWA₀_unit := fun x μ α k r' ↦ by
-    match x with
-    | 0 | 2 =>
-      fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG, Matrix.one_apply]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
-  hVA₁_unit := fun x μ r' k α ↦ by
-    match x with
-    | 0 | 2 => fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.conjTranspose_apply])
-  hWA₁_unit := fun x μ α k r' ↦ by
-    match x with
-    | 0 | 2 =>
-      fin_cases r'; fin_cases k; fin_cases α; simp only [fp_mk]; simp [repS3CG, Matrix.one_apply]
-    | 1 => fin_cases r' <;> fin_cases k <;> fin_cases α <;>
-        (simp only [fp_mk]; simp [repS3CG, Matrix.one_apply])
-  hDistinct := blocksNotGaugePhaseEquiv_jointMixedMPO_of_left _ _ _ _ _ _
-    (by exact repS3MPO_isNormal) repS3MPO_blocksNotGaugePhaseEquiv
-
-private theorem repS3MPO_row (a : Fin 3) (i j : Fin 6) :
-    ∑ k, repS3MPO a (i, k) * (repS3MPO a (j, k))ᴴ = if i = j then 1 else 0 := by
-  rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, Ne.symm hki]) (by simp)]
-  by_cases hij : i = j
-  · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).1
-  · simp [repS3MPO, hij, Ne.symm hij]
-
-private theorem repS3MPO_col (a : Fin 3) (i j : Fin 6) :
-    ∑ k, (repS3MPO a (k, i))ᴴ * repS3MPO a (k, j) = if i = j then 1 else 0 := by
-  rw [Finset.sum_eq_single i (fun k _ hki ↦ by simp [repS3MPO, hki]) (by simp)]
-  by_cases hij : i = j
-  · subst hij; simpa [repS3MPO] using (repS3Irrep_unitary a i).2
-  · simp [repS3MPO, hij]
+/-- The irreducible representations of `S₃` have positive dimension. -/
+theorem repS3Dim_pos (a : Fin 3) : 0 < repS3Dim a := by fin_cases a <;> decide
 
 private theorem repS3MPO_adjoint (a : Fin 3) (i j : Fin 6) :
     physicalAdjointTensor (repS3MPO a) (i, j) =
@@ -851,54 +751,71 @@ private theorem repS3MPO_adjoint (a : Fin 3) (i j : Fin 6) :
         ext u v; simp [physicalAdjointTensor, repS3MPO]).trans (repS3Irrep_conj_eq a i)
   · ext u v; simp [physicalAdjointTensor, repS3MPO, hij, Ne.symm hij]
 
-theorem repS3Weight_eq_dim : (fun x : Fin 3 ↦ (repS3Dim x : ℝ)) = repS3Weight := by
-  funext x; fin_cases x <;> norm_num [repS3Weight, repS3Dim]
+/-- Every `Rep(S₃)` operator is self-adjoint on closed chains, since the irreducible
+representations of `S₃` are equivalent to their conjugates. -/
+theorem isPeriodicAdjointFamily_repS3MPO : MPOTensor.IsPeriodicAdjointFamily repS3MPO id := by
+  intro a N _
+  have h : mpo (repS3MPO a) N = mpo (physicalAdjointTensor (repS3MPO a)) N :=
+    mpo_eq_of_conj (repS3Gauge_unitary a).1 (repS3Gauge_unitary a).2
+      (fun i j ↦ (repS3MPO_adjoint a i j).symm) N
+  rw [id_eq]
+  ext σ τ
+  rw [congrFun (congrFun h σ) τ, mpo_physicalAdjointTensor, Matrix.conjTranspose_apply]
 
-/-- Weighted unitary Frobenius reciprocity on `repS3RegularFusionBase` with Frobenius--Perron
-weights `repS3Weight = (1, 2, 1)`, derived automatically from
-`WeightedFrobeniusReciprocity.ofBlockScalarGram`. Source: BNS Def. 2.1; GLM23, Section 5. -/
-def repS3RegularFrobeniusReciprocity :
-    WeightedFrobeniusReciprocity repS3RegularFusionBase repS3Weight :=
-  repS3Weight_eq_dim ▸ WeightedFrobeniusReciprocity.ofBlockScalarGram repS3RegularFusionBase
-    (fun a ↦ ⟨0, by fin_cases a <;> decide⟩)
-    (by exact repS3MPO_row) (by exact repS3MPO_col) (by exact repS3MPO_row) (by exact repS3MPO_col)
-    (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl) (fun _ _ _ _ ↦ rfl)
-    repS3Irrep_isBlockScalarPhysicalGram repS3Irrep_isBlockScalarPhysicalGram
-    repS3Gauge repS3Gauge
-    (fun a ↦ by exact (repS3Gauge_unitary a).1) (fun a ↦ by exact (repS3Gauge_unitary a).2)
-    (fun a ↦ by exact (repS3Gauge_unitary a).1) (fun a ↦ by exact (repS3Gauge_unitary a).2)
-    (by exact repS3MPO_adjoint) (by exact repS3MPO_adjoint)
+/-- The `Rep(S₃)` fusion table `repS3Mult` is a fusion ring with unit `0` and trivial duality
+`id`. Source: GLM23, `arXiv:2203.12563v3`, §5. -/
+theorem isFusionRing_repS3Mult : MPOTensor.IsFusionRing repS3Mult 0 id where
+  assoc := by decide
+  isFusionUnit := by unfold MPOTensor.IsFusionUnit; decide
+  dual_dual _ := rfl
+  apply_unit := by decide
+  dual_anti := by decide
 
-/-- Weighted multi-block weak-Hopf realization data on the `Rep(S₃)` regular module.
-Source: Böhm--Nill--Szlachányi Defs. 2.1, 3.1; GLM23, Section 5. -/
-def repS3RegularWeightedData : JointMixedFusionData 3 3 6 6 repS3Dim repS3Dim :=
-  JointMixedFusionData.ofWeightedFrobeniusReciprocity repS3RegularFrobeniusReciprocity
+/-- Canonical `F`-symbols of the `Rep(S₃)` regular-module MPO representation `(repS3MPO, repS3CG)`.
+Source: GLM23, `arXiv:2203.12563v3`, §§2 & 5. -/
+def repS3RegularFSymbols : FusionFSymbols repS3Mult :=
+  MPOTensor.fusionFMatrix (fun a b c μ ↦ (repS3CG a b c μ)ᴴ) repS3CG
 
-/-- **All 15 Böhm--Nill--Szlachányi C\*-weak-Hopf axioms on the `Rep(S₃)` regular module:**
-the weighted realization `repS3RegularWeightedData` satisfies every axiom of `IsBNSWeakHopfData`
-on the non-invertible unequal-dimension regular module (`d = (1, 2, 1)`).
-Source: Böhm--Nill--Szlachányi Defs. 2.1 and 3.1; GLM23, Section 5 and Appendix B. -/
-theorem repS3Regular_isBNSWeakHopfData :
-    IsBNSWeakHopfData repS3RegularWeightedData.boundaryStar
-      repS3RegularWeightedData.weakHopfRepresentation.pullThrough
-      repS3RegularWeightedData.weakHopfRepresentation.integral :=
-  JointMixedFusionData.weakHopfAxioms_of_weightedFrobeniusReciprocity
-    repS3RegularFrobeniusReciprocity
+/-- `repS3CG` satisfies the fusion-synthesis `F`-move for `repS3RegularFSymbols`.
+Source: GLM23, `arXiv:2203.12563v3`, §§2 & 5. -/
+theorem satisfiesFusionSynthesisFMove_repS3CG :
+    SatisfiesFusionSynthesisFMove repS3CG repS3RegularFSymbols :=
+  satisfiesFusionSynthesisFMove_of_isNormal_separated repS3MPO_isNormal repS3Dim_pos
+    repS3MPO_blocksNotGaugePhaseEquiv _ _ repS3MPO_fusion
 
-/-- **Sharp separation against the unweighted path:** no unweighted (`D.w = fun _ ↦ 1`)
-`JointMixedFusionData` extends `repS3RegularFusionBase`, regardless of the dual involution or
-endpoint dual-gauge data, because `D.mul_D₀_D₁_eq_of_dualGauge hw1 1 0 1` forces
-`1 = 4 * D.M (D.dual 1) 0 1`. In contrast, `repS3Regular_isBNSWeakHopfData` satisfies all 15 BNS
-C\*-weak-Hopf axioms on the same boundary pre-bialgebra using block weights `w = (1, 2, 1)`.
-Source: GLM23, Section 5. -/
-theorem not_exists_jointMixedFusionData_repS3Regular :
-    ¬ ∃ D : JointMixedFusionData 3 3 6 6 repS3Dim repS3Dim,
-        D.w = (fun _ ↦ 1) ∧ D.toJointMixedFusionBase = repS3RegularFusionBase := by
-  rintro ⟨D, hw1, hD⟩
-  have h := D.mul_D₀_D₁_eq_of_dualGauge hw1 1 0 1
-  have hM : D.M 1 1 0 = 1 := by rw [congrArg JointMixedFusionBase.M hD]; rfl
-  rw [hM] at h; dsimp [repS3Dim] at h; omega
+/-- **The phase of the `Rep(S₃)` regular module.** Another block-injective family whose normal
+operators represent `Rep(S₃)` with the same associator, closed under adjoints, is in the same
+symmetric phase as the regular module if and only if the action associators agree up to change of
+basis and a permutation of the blocks.
+Source: arXiv:2203.12563v3, Section 5 and Appendix B. -/
+theorem repS3Regular_isSamePhase_iff_actionLMatrixPermGaugeEquiv
+    {d₁ : ℕ} {D₁ : Fin 3 → ℕ} {χ₁ : Fin 3 → ℕ} {M₁ : Fin 3 → Fin 3 → Fin 3 → ℕ}
+    (hD₁ : ∀ x, 0 < D₁ x) (hχ₁ : ∀ a, 0 < χ₁ a)
+    {A₁ : ∀ x : Fin 3, MPSTensor d₁ (D₁ x)} (hspan₁ : WordTupleSpanTop A₁ 1)
+    {O₁ : ∀ a : Fin 3, MPOTensor d₁ (χ₁ a)} (hnormal₁ : ∀ a, Kraus.IsNormal (O₁ a))
+    (hdual₁ : MPOTensor.IsPeriodicAdjointFamily O₁ id)
+    {VF₁ : ∀ a b c, Fin (repS3Mult a b c) → Matrix (Fin (χ₁ c)) (Fin (χ₁ a * χ₁ b)) ℂ}
+    {WF₁ : ∀ a b c, Fin (repS3Mult a b c) → Matrix (Fin (χ₁ a * χ₁ b)) (Fin (χ₁ c)) ℂ}
+    {VA₁ : ∀ a x y, Fin (M₁ a x y) → Matrix (Fin (D₁ y)) (Fin (χ₁ a * D₁ x)) ℂ}
+    {WA₁ : ∀ a x y, Fin (M₁ a x y) → Matrix (Fin (χ₁ a * D₁ x)) (Fin (D₁ y)) ℂ}
+    (hF₁ : ∀ a b, IsBiorthogonalDecomposition (mulTensor (O₁ a) (O₁ b))
+      (fun q : (c : Fin 3) × Fin (repS3Mult a b c) ↦ O₁ q.1)
+      (fun q ↦ VF₁ a b q.1 q.2) (fun q ↦ WF₁ a b q.1 q.2))
+    (hA₁ : ∀ a x, IsBiorthogonalDecomposition (actTensor (O₁ a) (A₁ x))
+      (fun q : (y : Fin 3) × Fin (M₁ a x y) ↦ A₁ q.1)
+      (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
+    (hFmove₁ : SatisfiesFusionSynthesisFMove WF₁ repS3RegularFSymbols)
+    (hunit₁ : ∀ x y, M₁ 0 x y = if x = y then 1 else 0) :
+    IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF repS3RegularFSymbols
+        repS3Irrep A₁ repS3MPO O₁ repS3CG WF₁ ↔
+      ActionLMatrixPermGaugeEquiv repS3CG (fun a x y μ ↦ (repS3CG a x y μ)ᴴ) repS3CG
+        WF₁ VA₁ WA₁ :=
+  isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing
+    (VF₀ := fun a b c μ ↦ (repS3CG a b c μ)ᴴ) (VA₀ := fun a x y μ ↦ (repS3CG a x y μ)ᴴ)
+    isFusionRing_repS3Mult (by decide) repS3Irrep_wordTupleSpanTop hspan₁ repS3Dim_pos hD₁ repS3Dim_pos hχ₁
+    repS3MPO_fusion repS3MPO_action hF₁ hA₁ satisfiesFusionSynthesisFMove_repS3CG hFmove₁
+    repS3MPO_isNormal hnormal₁ isPeriodicAdjointFamily_repS3MPO hdual₁ (fun _ _ ↦ rfl) hunit₁
 
-end RealizationAndObstruction
+end PhaseClassification
 
 end MPSTensor.MPOSymmetry

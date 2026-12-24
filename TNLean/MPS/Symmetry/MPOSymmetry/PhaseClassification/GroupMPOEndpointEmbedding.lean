@@ -7,7 +7,21 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
+public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
+public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.Operator.Fusion.BoundaryZipper
+public import TNLean.MPS.Operator.BoundaryActionTreeEntries
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedParentCommutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
+public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
+public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 
 /-!
 # Exact finite-group MPO endpoints and fusion-compatible embeddings

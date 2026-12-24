@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedNormality
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhasePath
 
 /-!
@@ -258,6 +259,8 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_actionLMatrix_eq
       (fun q ↦ VA₁ a x q.1 q.2) (fun q ↦ WA₁ a x q.1 q.2))
     (hFmove₀ : SatisfiesFusionSynthesisFMove WF₀ F)
     (hFmove₁ : SatisfiesFusionSynthesisFMove WF₁ F)
+    (hnormal₀ : ∀ a, Kraus.IsNormal (O₀ a)) (hnormal₁ : ∀ a, Kraus.IsNormal (O₁ a))
+    (hM : ∀ a, ∃ x y, 0 < M a x y)
     (h₀ : ActsWithAdjoint O₀ M A₀) (h₁ : ActsWithAdjoint O₁ M A₁)
     (hL : ∀ a b x y, MPOTensor.actionLMatrix WF₀ VA₀ WA₀ a b x y =
       MPOTensor.actionLMatrix WF₁ VA₁ WA₁ a b x y) :
@@ -311,7 +314,16 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_actionLMatrix_eq
     exact (multiBlockFusionEndpointEmbedding_jointMixedMPO_right (M := fun a y x ↦ M a x y)
       A₁ _ _ (fun _ _ _ ↦ Fin.elim0) _ _ _ _ _).similarPhysical hR.inv_mul hR.mul_embeddingRight
   obtain ⟨P, hP⟩ := exists_mixed_groundPath hR hs hspan₀ hspan₁ hD₀ hD₁ hmid hE₀ hE₁
+  have hret₀ a x y μ : VA₀ a x y μ * WA₀ a x y μ = 1 := (hA₀ a x).retract ⟨y, μ⟩
+  have hret₁ a x y μ : VA₁ a x y μ * WA₁ a x y μ = 1 := (hA₁ a x).retract ⟨y, μ⟩
+  have horth₀ a x y μ ν (h : μ ≠ ν) : VA₀ a x y μ * WA₀ a x y ν = 0 :=
+    (hA₀ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ fun he ↦ h (by cases he; rfl)
+  have horth₁ a x y μ ν (h : μ ≠ ν) : VA₁ a x y μ * WA₁ a x y ν = 0 :=
+    (hA₁ a x).orthogonal ⟨y, μ⟩ ⟨y, ν⟩ fun he ↦ h (by cases he; rfl)
   exact ⟨_, fun a ↦ χ₀ a + χ₁ a, fun a ↦ Nat.add_pos_left (hχ₀ a) _, J,
+    fun a ↦ MPOTensor.isNormal_similarPhysical hR.inv_mul
+      (isNormal_jointMixedMPO_of_isNormal (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a) hD₀ hD₁
+        (hM a) (hnormal₀ a) (hnormal₁ a) (hret₀ a) (hret₁ a) (horth₀ a) (horth₁ a)),
     fun a b c μ ↦ mixedEndpointMPOFusionAnalysis (VF₀ a b c μ) (VF₁ a b c μ), WF, fun a b ↦
       (isBiorthogonalDecomposition_jointMixedMPO_fusion O₀ O₁ A₀ A₁ VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁
         WA₁ hF₀ hA₀ hF₁ hA₁ hspan₀ hspan₁ hD₀ hD₁ a b (hL a b)).mulTensor_similarPhysical
@@ -380,7 +392,8 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing
   refine .of_reindex_right σ ?_
   exact isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_of_actionLMatrix_eq
     hs hspan₀ (wordTupleSpanTop_reindexBlocks σ hspan₁) hD₀ (fun x ↦ hD₁ (σ x)) hχ₀
-    hF₀ hA₀ hF₁ hA₁' hFmove₀ hFmove₁ h₀ h₁σ hL
+    hF₀ hA₀ hF₁ hA₁' hFmove₀ hFmove₁ hnormal₀ hnormal₁
+    (fun a ↦ (hM₀.exists_pos hN hunit₀ a ⟨0, hs⟩).imp fun x hx ↦ ⟨_, hx⟩) h₀ h₁σ hL
 
 end Endpoints
 

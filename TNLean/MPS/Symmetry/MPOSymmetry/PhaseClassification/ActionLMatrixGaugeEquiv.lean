@@ -9,7 +9,6 @@ public import QICLean.Analysis.Calculus.MatrixFrameDeriv
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGap
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
 
 /-!
 # Action L-matrix gauge equivalence and alignment for mixed MPO paths
@@ -51,6 +50,14 @@ namespace MPOTensor
 
 variable {r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s → ℕ}
   {N : Fin r → Fin r → Fin r → ℕ} {M : Fin r → Fin s → Fin s → ℕ}
+
+/-- The entries of `U⁻¹ U = 1`, as sums over the bond coordinate. -/
+theorem gl_inv_mul_apply {n : ℕ} (U : GL (Fin n) ℂ) (p q : Fin n) :
+    (∑ t : Fin n, (((U⁻¹ : GL _ ℂ) : Matrix _ _ ℂ) p t * (U : Matrix _ _ ℂ) t q)) =
+      if p = q then 1 else 0 := by
+  have h1 : (U⁻¹.val * U.val : Matrix (Fin n) (Fin n) ℂ) = 1 := by
+    simp
+  simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h1 p) q
 
 /-- Action-multiplicity gauge equivalence between two action L-matrix families: there exist
 invertible matrices `G a x y ∈ GL (Fin (M a x y)) ℂ` aligning the second family to the first via
