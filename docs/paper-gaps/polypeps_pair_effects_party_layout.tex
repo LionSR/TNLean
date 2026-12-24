@@ -49,19 +49,9 @@ single normalized pair source.
 
 \section{What is proved}
 
-An initial formalization modeled each monomial without party labels as a chain
-$F_n\circ E_n\circ\cdots\circ E_1\circ F_0$ of arbitrary contractions $F_i$ and
-distinguished pair effects $E_i=\bra{\eta_i}\otimes\mathbf{1}$, proving the
-operator-norm bound, the normalization of $\Gamma_m$, the monomial count
-$Km^r$, and the preservation of $\sum_\xi|c_\xi|$ in that setting.\footnote{The
-party-free operator theorem is
-\leanid{QuantumCircuit.Party.pairEffectElimination}; the rescaling at a fixed
-stack length is
-\leanid{QuantumCircuit.Party.GateExpansion.replaceGate_rescaled_stackLength}.} Because a
-party-free model cannot distinguish single-party contractions from two-party
-effects, clauses (i) and (iii) could not be expressed there.
-
-The full party-indexed version is now proved. Each register carries an owner
+The four clauses need party labels: without them single-party contractions cannot
+be told from two-party effects, and clauses (i) and (iii) have no meaning.
+Each register carries an owner
 party and a finite-dimensional Hilbert space, and the total memory is the
 tensor product of the registers. A source-only word is a composition of
 single-party contractions, normalized pair-source preparations on fresh
@@ -110,21 +100,7 @@ source-commutation and grouping theorems are
 combine to give the complete Lemma~5.1 statement in
 \leanid{QuantumCircuit.Party.WeightedGate.partyPairEffectElimination_with_grouped_sources}.}
 
-\section{Effect on the paper and what remains}
-
-The earlier restriction to a party-free model is resolved. Lemma~5.1 is proved
-with all four clauses (i)--(iv) and no extra hypotheses; in fact, the proof
-does not even require $G$ itself to be a contraction. Beyond Lemma~5.1, the
-consolidation of the source-free part $B\circ E$ into a tensor product of one
-contraction per party, together with padding by one-dimensional pair sources on
-unused party pairs of a fixed gate party set, is also proved.\footnote{The
-party-wise consolidation theorems are
-\leanid{QuantumCircuit.Party.Word.exists_piKronecker_of_sources_eq_nil},
-\leanid{QuantumCircuit.Party.Word.exists_prepared_localOps}, and
-\leanid{QuantumCircuit.Party.Word.exists_complete_prepared_localOps}.}
-Nothing in Lemma~5.1 remains open; the later steps of Theorem~5.2 (matching
-source spaces across different monomials in \path{04-compression.tex},
-lines~253--267, followed by importance sampling) are separate results.
+The proof does not use that $G$ is a contraction.
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -516,24 +516,20 @@ tensors.
     projection, giving the first claim. Let $P$ satisfy $P\neq 0$, $P\neq\Id$,
     $P\mc{P}=\mc{P}P$, and $A^iP=PA^iP$ for all $i$. By linearity,
     $(\Id-P)MP=0$ for every $M\in\spn\{A^i\}$. In the even-type case this holds
-    for every matrix unit $E_{bc}$, yielding $(\Id-P)_{ab}P_{cd}=0$ for all
-    $a,b,c,d$, contradicting $P\neq 0,\Id$. In the odd-type case with witness
-    $Y$ ($Y^2=c\Id$, $c\neq 0$), set $P_\pm=\tfrac12(\Id\pm\mc{P})$. Then
-    $P_++P_-=\Id$, $P_+^2=P_+$, $P_-P_+=0$, $P_\pm P=PP_\pm$, and
-    $P_\pm Y=YP_\mp$. For any matrix unit $E=E_{ab}$ and $E_0=P_+EP_+$, the
-    symmetrized matrix $M=E_0+c^{-1}YE_0Y$ lies in $\mc{C}(Y)$ and satisfies
-    $P_+MP_+=P_+EP_+$, hence
+    for every $M\in M_\beta(\C)$. Taking $M=E_{bc}$ yields
+    $(\Id-P)_{ab}P_{cd}=0$ for all $a,b,c,d$, contradicting $P\neq 0,\Id$. In
+    the odd-type case with witness $Y$ ($Y^2=c\Id$, $c\neq 0$), the matrix
+    $M+c^{-1}YMY$ lies in $\mc{C}(Y)$ for every $M\in M_\beta(\C)$, so
     \begin{align}
-        \bigl((\Id-P)P_+\bigr)E(P_+P)
-        = P_+\bigl((\Id-P)MP\bigr)P_+ = 0.
-        \label{eq:kitaev_odd_irred_bilin}
+        (\Id-P)MP+c^{-1}(\Id-P)YMYP=0.
+        \label{eq:kitaev_odd_irred_symmetrized}
     \end{align}
-    If $P_+P=0$, then $(\Id-P)YP=0$ implies
-    $Y(PP_-)=P(YP_-)P=(PP_+)YP=0$, whence $PP_-=c^{-1}Y^2(PP_-)=0$ and
-    $P=P(P_++P_-)=0$. Otherwise $P_+P\neq 0$, so~(\ref{eq:kitaev_odd_irred_bilin})
-    forces $(\Id-P)P_+=0$, i.e.\ $PP_+=P_+$; then
-    $(\Id-P)P_-Y=(\Id-P)YPP_+=0$ gives $(\Id-P)P_-=0$ and hence
-    $\Id-P=(\Id-P)(P_++P_-)=0$, contradicting $P\neq\Id$.
+    Replace $M$ by $\mc{P}M$ and multiply by $\mc{P}$ from the left. Since
+    $\mc{P}$ commutes with $P$, anticommutes with $Y$, and squares to $\Id$,
+    this changes the sign of the second term
+    of~(\ref{eq:kitaev_odd_irred_symmetrized}). Adding the two equations gives
+    $(\Id-P)MP=0$ for every $M\in M_\beta(\C)$, and the even-type argument
+    applies.
 \end{proof}
 
 \begin{lemma}[Consequences of odd-type graded injectivity]%
@@ -1230,30 +1226,22 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
 
 \begin{proof}
     \leanok
-    Set $\psi = H^{\otimes N}\varphi$. Because $H^{\otimes N}$ is unitary and
-    diagonalizes $H_{\mathrm{open},N}^{\mathrm{FF}}$ to $\diag(2|W(s)|)$ by
-    Theorem~\ref{thm:kitaev_hadamard_ground_space}(1), we have
-    $\|\psi\|^2=\|\varphi\|^2$ and
-    \begin{align}
-        \braket{\varphi}{H_{\mathrm{open},N}^{\mathrm{FF}}\varphi}
-        = \sum_{s\in\{0,1\}^N} 2|W(s)|\,|\psi_s|^2.
-        \notag
-    \end{align}
-    For $\varphi\perp\ker H_{\mathrm{open},N}^{\mathrm{FF}}$, the two constant
-    components $\psi_{0\cdots 0}=\braket{+^{\otimes N}}{\varphi}$ and
-    $\psi_{1\cdots 1}=\braket{-^{\otimes N}}{\varphi}$ vanish, while every
-    non-constant $s$ has $|W(s)|\ge 1$, giving~(\ref{eq:kitaev_gap_lower_bound}).
-    The configuration $s_1=(1,0,\ldots,0)$ has $W(s_1)=\{0\}$, so
-    $|W(s_1)|=1$, giving
+    By Theorem~\ref{thm:kitaev_hadamard_ground_space}(1), the unitary
+    $H^{\otimes N}$ diagonalizes $H_{\mathrm{open},N}$ to
+    $\diag(-(N-1)+2|W(s)|)$. An entry equals $-(N-1)$ when $W(s)=\emptyset$,
+    which occurs for $s=0\cdots 0$, and is at least $-(N-1)+2$ otherwise. The
+    configuration $s_1=(1,0,\ldots,0)$ has $W(s_1)=\{0\}$, so the value
+    $-(N-1)+2$ is attained. A diagonal matrix has gap $\Delta$ above an entry
+    exactly when every other value exceeds that entry by at least $\Delta$;
+    this proves~(3).
+
+    Since $H_{\mathrm{open},N}^{\mathrm{FF}}=H_{\mathrm{open},N}+(N-1)\Id$, the
+    gap $2$ in~(3) is a gap of the positive semidefinite matrix
+    $H_{\mathrm{open},N}^{\mathrm{FF}}$ above $0$, which
+    is~(\ref{eq:kitaev_gap_lower_bound}). Finally, $|W(s_1)|=1$ gives
     $H_{\mathrm{open},N}^{\mathrm{FF}}\ket{\phi_{\mathrm{exc}}}
-        = 2\ket{\phi_{\mathrm{exc}}}$, unit norm from orthonormality of the
-    $X$-basis, and orthogonality to $\ker H_{\mathrm{open},N}^{\mathrm{FF}}$
-    from Hermiticity of $H_{\mathrm{open},N}^{\mathrm{FF}}$, proving~(2).
-    Finally, by unitary invariance of the spectral gap under $H^{\otimes N}$,
-    every eigenvalue of $H_{\mathrm{open},N}$ has the form $-(N-1)+2|W(s)|$,
-    which either equals $-(N-1)$ (when $|W(s)|=0$, realized by $s=0\cdots 0$)
-    or is at least $-(N-1)+2$ (when $|W(s)|\ge 1$), giving gap $2$ and hence
-    every $\Delta\le 2$; conversely, since $\ket{\phi_{\mathrm{exc}}}$ is a
-    nonzero eigenvector with eigenvalue $-(N-1)+2$, any valid spectral gap
-    satisfies $\Delta\le 2$.
+        = 2\ket{\phi_{\mathrm{exc}}}$; the norm is one because the $X$-basis is
+    orthonormal, and orthogonality to $\ker H_{\mathrm{open},N}^{\mathrm{FF}}$
+    follows from Hermiticity of $H_{\mathrm{open},N}^{\mathrm{FF}}$. This
+    proves~(2).
 \end{proof}

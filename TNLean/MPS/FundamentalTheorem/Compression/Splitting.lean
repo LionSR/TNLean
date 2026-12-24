@@ -13,6 +13,7 @@ import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 import Mathlib.LinearAlgebra.DirectSum.Finite
 import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 
 /-!
 # The splitting criterion for multi-block compressions

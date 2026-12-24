@@ -18,16 +18,6 @@
 \maketitle
 \gapnote{clarification}{resolved}
 
-\noindent
-This note explains why an all-length matrix-product-vector identity is not the
-appropriate formal statement of the blocked canonical-form decomposition. It
-also records the removal of that formulation from the physical canonical-form
-statements.\footnote{%
-  Context: PRs \ghpr{2153}, \ghpr{2156}, and \ghpr{2167} removed roughly a
-  thousand lines of ``zero-tail'' plumbing built on the all-length form
-  discussed here. This note records why that form is a non-source-faithful
-  overcomplication and why it has now been removed.}
-
 \section{The decomposition}
 
 Let $A$ be a translation-invariant matrix-product tensor of bond dimension
@@ -63,124 +53,56 @@ The bond dimensions obey
     \label{eq:cpsv16_zero_tail_length_zero_decomposition_bond_dimension}
 \end{align}
 
-\section{The length-zero issue}
 
-The direct sum in
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_block_decomposition}
-gives, for every length $N$ and word $\sigma$,
+\section{Length zero}
+
+The zero block contributes nothing at positive length. At length zero, a tensor
+$C$ of bond dimension $D_C$ has the single coefficient
+\begin{align}
+    \MPV{0}{C}_{\varnothing}
+        &= \tr(\mathbf 1_{D_C})
+         = D_C.
+    \label{eq:cpsv16_zero_tail_length_zero_decomposition_empty_word_trace}
+\end{align}
+Therefore
 \begin{align}
     \MPV{N}{A^{[p]}}_\sigma
         &= \MPV{N}{\mathbf 0_z}_\sigma
-           +\MPV{N}{\textstyle\bigoplus_k\mu_k B_k}_\sigma.
+           +\MPV{N}{\textstyle\bigoplus_k\mu_k B_k}_\sigma
     \label{eq:cpsv16_zero_tail_length_zero_decomposition_all_length_identity}
 \end{align}
-The zero block contributes nothing at positive length. Indeed, every product
-of one or more tensor matrices restricted to the zero summand vanishes, so
-\begin{align}
-    \MPV{N}{\mathbf 0_z}_\sigma
-        &= 0,
-        \qquad N\geq1.
-    \label{eq:cpsv16_zero_tail_length_zero_decomposition_zero_block_positive_length}
-\end{align}
-At length zero, the unique coefficient is the trace of the identity on the
-bond space. For any tensor $C$ with bond dimension $D_C$,
-\begin{align}
-    \MPV{0}{C}_{\varnothing}
-        &= \tr(\mathbf 1_{D_C}),
-    \label{eq:cpsv16_zero_tail_length_zero_decomposition_empty_word_trace}\\
-    \MPV{0}{C}_{\varnothing}
-        &= D_C.
-    \label{eq:cpsv16_zero_tail_length_zero_decomposition_empty_word_dimension}
-\end{align}
-Consequently, the length-zero instance of
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_all_length_identity}
-contains only the bond-dimension equality in
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_bond_dimension}.
-Every positive length instead carries the substantive weighted normal-block
-comparison.
-
-The all-length formulation couples this elementary dimension identity to the
-physical positive-length comparison. It then forces both statements to pass
-together through blocking, reindexing, and sector grouping. In the formal
-development, this coupling produced transport lemmas used only to move the
-empty-word instance of
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_all_length_identity}
-through those operations.\footnote{%
-  These were the \path{zeroTail_*} lemmas in
-  \path{TNLean/MPS/CanonicalForm/SectorComparison/}; they are removed in
-  PRs \ghpr{2156} and \ghpr{2167} once the comparison is stated at positive
-  length.}
-
-The all-length formulation is also not source-faithful. The article introduces
-the zero block once to account for the bond dimension and then discards it,
-comparing only the nonzero normal blocks in the thermodynamic limit
-\cite[Section~2.3]{Cirac2016MPDO_arXiv}. The summand $\mathbf 0_z$ preserves a
-common bond space in the formal decomposition, but it represents no state and
-has no normal-block structure.
+at $N=0$ says only that the bond dimensions satisfy
+Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_bond_dimension}, while
+every $N\geq1$ compares the matrix product vectors. The source introduces the
+zero block to account for the bond dimension and then discards it
+\cite[Section~2.3]{Cirac2016MPDO_arXiv}.
 
 \section{The positive-length statement}
 
-The dimension statement and the physical comparison should be separated. For
-every $N\geq1$, the physical comparison is
+The two statements are therefore separated. The comparison is
 \begin{align}
     \MPV{N}{A^{[p]}}_\sigma
         &= \MPV{N}{\textstyle\bigoplus_k\mu_k B_k}_\sigma,
         \qquad N\geq1.
     \label{eq:cpsv16_zero_tail_length_zero_decomposition_positive_length_comparison}
 \end{align}
-Equation~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_positive_length_comparison}
-contains all physical content of the matrix-product-vector comparison.
-
-Direct-sum induction independently gives the structural bond-dimension
-identity for the unfiltered irreducible blocks. After discarding the all-zero
-blocks, the downstream argument needs only
+Once the zero block is discarded, the bond dimensions satisfy
 \begin{align}
     \sum_k D_k
         &\leq D.
     \label{eq:cpsv16_zero_tail_length_zero_decomposition_dimension_bound}
 \end{align}
-No physical theorem therefore needs an empty-word coefficient or a scalar
-recording the dimension of the discarded bond space. Formally, positive-length
-equality is \leanid{MPTensor.SameMPV₂Pos}; the canonical-form reduction carries
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_positive_length_comparison}
-and the bound in
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_dimension_bound}.
-
-\section{Formal status}
-
-The declaration
-\leanid{MPSTensor.exists_tp_primitive_blockDecomp_after_blocking}, corresponding to
-blueprint item \path{thm:tp_primitive_blockdecomp} in
-\path{blueprint/src/chapter/ch09_canonical.tex}, now has the source-faithful
-shape. Its matrix-product-vector clause is the positive-length comparison in
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_positive_length_comparison},
-and its dimension clause is
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_dimension_bound}.
-
-The intermediate declarations carrying \texttt{zeroTailDim} and the former
-support lemma \path{zeroTail_toTensorFromBlocks_blockPower} have been
-removed. The subsequent common-sector theorems now assume
-\leanid{MPTensor.SameMPV₂Pos} directly; their proofs no longer convert an all-length
-hypothesis back to positive length. The former bridge from positive-length
-equality plus equal bond dimensions to an all-length statement has also been
-removed from the public comparison surface. The empty-word coefficient lemma
-remains only as an algebraic identity in the Lean source and is not presented
-in the blueprint as a physical chain statement.
 
 \section{Conclusion}
 
-The block decomposition in
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_block_decomposition}
-is correct as an intermediate linear-algebra statement. The former formal
-defect concerned its shape:
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_all_length_identity}
-combined a trivial empty-word dimension count with the substantive
-positive-length comparison. The physical statement consists of
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_positive_length_comparison}
-and the structural bound in
-Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_dimension_bound}.
-The after-blocking primitive decomposition and all downstream consumers now
-use this formulation.
+The reduction after blocking is
+\leanid{MPSTensor.exists_tp_primitive_blockDecomp_after_blocking}. It concludes
+Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_positive_length_comparison},
+in the form \leanid{MPTensor.SameMPV₂Pos}, and
+Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_dimension_bound}. Nothing
+in the source is lost: the omitted case $N=0$ of
+Eq.~\ref{eq:cpsv16_zero_tail_length_zero_decomposition_all_length_identity} is
+the dimension count.
 
 \bibliographystyle{alpha}
 \bibliography{references}

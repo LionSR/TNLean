@@ -52,10 +52,9 @@ uniformly over the Hamiltonian family. The separate condition on $t$ in the
 subsequent gap assertion does not qualify this first displayed estimate;
 the counterexample also applies to arbitrarily large fixed parameters.
 
-The counterexample is an exact mathematical calculation, not a formalized
-Lean proof. It concerns this first uniform estimate only. It does not assert
-that every later spectral, low-energy, or efficient-approximation conclusion
-is false.
+The counterexample is a calculation in this note and is not proved in \Lean.
+It concerns this first estimate only, not the later spectral, low-energy or
+efficient-approximation conclusions.
 
 \section{A nondegenerate three-qubit family}
 
@@ -131,7 +130,7 @@ All parameters except $c$ are fixed in this limit. Each individual
 Hamiltonian has a unique ground state and gap $1/2$; no degeneracy or
 vanishing spectral gap is involved.
 
-\section{The failed inference and the remaining comparison}
+\section{The failed inference}
 
 The scalar estimate gives the valid moment bound
 \begin{align}
@@ -151,117 +150,64 @@ $A=h_{12}\le H_c$, but
 \end{align}
 because $0<\lambda_c<1/4$.
 
-A corrected physical spectral comparison needs a separate argument.
-One possible route is to retain moments of the actual regional operator
-and derive their control from exponential moments. For example, scalar
-functional calculus gives, for $s>0$,
-\begin{align}
-    \|(H-\widetilde H)\psi\|
-    \le\frac{\|A^m\psi\|}{m t^{m-1}}
-    \le\frac{(m/(es))^m}{m t^{m-1}}\|e^{sA}\psi\|.
-    \label{eq:alvv_soft_possible_route}
-\end{align}
-A uniform exponential-moment estimate has now been proved for every
-prescribed interval of a positive unit nearest-neighbour chain. After
-subtracting the three attained regional minima, write $E_0$ for the
-centered ground energy and $G_\eta$ for its spectral subspace below
-$E_0+\eta$. For $\eta\ge0$ and
-$\varepsilon_J-10\le\varepsilon'_J\le\varepsilon_J$, the bound is
+\section{A corrected spectral comparison}
+
+The moment bound can be replaced by an exponential moment of the regional
+operator. For every interval $J$ of a positive unit nearest-neighbour chain,
+subtract the three attained regional minima, write $E_0$ for the centred ground
+energy and $G_\eta$ for the spectral subspace below $E_0+\eta$. For $\eta\ge0$
+and $\varepsilon_J-10\le\varepsilon'_J\le\varepsilon_J$,
 \begin{align}
     \bigl\|e^{(H_J-\varepsilon'_J I)/8}|_{G_\eta}\bigr\|
     \le 5e^{(17+\eta)/8}.
     \label{eq:alvv_soft_window_exponential_bound}
 \end{align}
-The construction includes empty intervals and endpoints, and assumes
-neither a spectral gap nor a ground-space dimension. For equal order and
-scale, the same construction now gives the actual soft Hamiltonian
-$\widetilde H_{m,m}\le H$ and
-\begin{align}
-    \bigl\|(H-\widetilde H_{m,m})|_{G_\eta}\bigr\|
-    \le80e^{(17+\eta)/8-m/16}.
-    \label{eq:alvv_soft_original_window_residual}
-\end{align}
-For $\alpha=(m/2)2^{-m}$ and $m/2\ge10$, the actual centered soft
-ground energy can also be chosen before the bandwidth, with
-$-\alpha\le E_s\le E_0$. If $m/2\ge17+\eta+\alpha$, its own low spectral
-space $\widetilde G_\eta$ satisfies the corrected reverse residual bound
-\begin{align}
-    \bigl\|(H-\widetilde H_{m,m})|_{\widetilde G_\eta}\bigr\|
-    \le80e^{(17+\eta+\alpha)/8-m/16}.
-    \label{eq:alvv_soft_reverse_window_residual}
-\end{align}
-This follows from shifted soft/hard coercivity and an exponential moment on
-the actual soft window. For $\eta,w,\delta>0$, set
-\begin{align}
-    \rho                                  & =\min\left\{1,\frac w2,
-    \frac{\delta w^2}{2(\eta+2)}\right\}, &
-    m                                     & =\left\lceil35+2\eta+16\log(80/\rho)\right\rceil.
-    \label{eq:alvv_soft_equal_scale_parameters}
-\end{align}
-This order is uniform in the chain, local dimension and Hamiltonian. Both
-actual residuals are at most $\rho$, and $0\le E_0-E_s\le\rho$.
-The soft space below $E_s+\eta+w$ is $\delta$-close to the original space
-below $E_0+\eta$, and the original space below $E_0+\eta+w$ is
-$\delta$-close to the soft space below $E_s+\eta$. These corrected
-comparisons use the same original minima and the actual eigenbases. They
-concern one interval, equal scale and order, and positive bandwidth and
-enlargement. The equal-scale conclusions are the case $t=m$ of the bounded
-independent-scale extension below; they carry no separate formal statement. The printed gap prescription and the complete efficient
-multi-region construction remain separate.
-
-
-\subsection{A compatible independent-scale construction}
-
-The exact identity
+The identity
 \begin{align}
     h_{m,t}(x)=\frac tm h_{m,m}\left(\frac mt x\right)
     \label{eq:alvv_soft_scale_identity}
 \end{align}
-and the weighted scalar remainder imply, for $m\geq1$, $0<t\leq4m$ and
-$x\geq0$,
+and the scalar remainder give, for $m\geq1$, $0<t\leq4m$ and $x\geq0$,
 \begin{align}
     0\leq x-h_{m,t}(x)\leq16e^{x/8-t/16}.
     \label{eq:alvv_soft_independent_scale_remainder}
 \end{align}
-The same physical moment therefore proves the original and soft-window
-residuals at independent scale, with decay $e^{-t/16}$, correction
-$\alpha=(t/2)2^{-m}$, and actual hard comparator cutoff $t/2-10$.
-No printed power estimate is used.
-
-For $\eta,w,\delta>0$ and the same $\rho$ as in (\ref{eq:alvv_soft_equal_scale_parameters}), choose
+Put $\alpha=(t/2)2^{-m}$ and let $t/2\ge10$. The centred soft ground energy $E_s$
+satisfies $-\alpha\le E_s\le E_0$. If $17+\eta+\alpha\le t/2$, then on $G_\eta$ and
+on the spectral subspace $\widetilde G_\eta$ of $\widetilde H$ below $E_s+\eta$,
 \begin{align}
-    m=\left\lceil12+\frac23\eta+
-    \frac{16}{3}\log(80/\rho)\right\rceil,
-    \qquad t=3m.
+    \bigl\|(H-\widetilde H)|_{G_\eta}\bigr\|
+     & \le80e^{(17+\eta)/8-t/16},
+    \label{eq:alvv_soft_original_window_residual} \\
+    \bigl\|(H-\widetilde H)|_{\widetilde G_\eta}\bigr\|
+     & \le80e^{(17+\eta+\alpha)/8-t/16}.
+    \label{eq:alvv_soft_reverse_window_residual}
+\end{align}
+For $\eta,w,\delta>0$ choose
+\begin{align}
+    \rho & =\min\left\{1,\frac w2,\frac{\delta w^2}{2(\eta+2)}\right\}, &
+    m    & =\left\lceil12+\frac23\eta+\frac{16}{3}\log(80/\rho)\right\rceil, &
+    t    & =3m.
     \label{eq:alvv_soft_independent_scale_parameters}
 \end{align}
-Then $\alpha\leq3/4$, the reverse cutoff condition holds, and both
-residuals are at most $\rho$. The resulting actual soft Hamiltonian has
-both directed window comparisons and actual operator tensors at any
-prescribed norm accuracy. The heat times $a/t$, $0\leq a\leq m$, are
-all at most $1/3$ and hence lie strictly within the corrected cluster
-regime. The construction represents the exterior terms and scalar exactly,
-and uses direct heat approximants for the regional term. Its explicit
-bond budget is stated in the cluster-gap note linked below.
+Both residuals are then at most $\rho$, and $0\le E_0-E_s\le\rho$. The soft
+space below $E_s+\eta+w$ is $\delta$-close to the original space below
+$E_0+\eta$, and the original space below $E_0+\eta+w$ is $\delta$-close to the
+soft space below $E_s+\eta$. The order $m$ does not depend on the chain, the
+local dimension or the Hamiltonian, and no spectral gap is assumed. The heat
+times $a/t$, $0\le a\le m$, are at most $1/3$, which is the range allowed by the
+corrected cluster approximation,
+\path{alvv16_cluster_approximation.tex}.
 
-The order is selected before the physical chain and Hamiltonian; the
-attained original minima precede the approximate interval energy, and the
-actual soft minimum precedes the bandwidth. These conclusions concern one
-prescribed interval. Simultaneous replacements on several regions, the
-complete improving polynomial family and its algorithmic running time
-are not supplied by this one-interval result.
-
-This obstruction is distinct from the incorrect cluster-approximation
-estimate, recorded in the separate note
-\href{https://sirui-lu.com/TNLean/paper-gaps/alvv16_cluster_approximation.pdf}
-{\emph{Support Size and Negative Local Terms in the ALVV Cluster Approximation}}.
-The corrected scalar soft-truncation estimates are not refuted here, and no
-failure of every subsequent conclusion follows from this counterexample.
-The corrected one-interval comparison of the previous section is formalized.
-The printed gap prescription and the simultaneous replacement on several
-regions remain open under
-\href{https://github.com/LionSR/TNLean/issues/9847}{issue 9847} and the
-\href{https://github.com/LionSR/TNLean/issues/9833}{ALVV tracker}.
+The residuals are
+\leanid{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals}, the
+comparison of spectral subspaces is
+\leanid{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_low_energy_closeness},
+and the matrix product operator for the same soft Hamiltonian is
+\leanid{TNLean.MPS.AreaLaw.exists_interval_physical_soft_closeness_and_mpo}.
+The version for several regions, and the paper's own choice of gap and
+truncation parameters, which is not proved, are the subject of
+\path{alvv16_soft_regional_residuals.tex}.
 
 \bibliographystyle{unsrt}
 \bibliography{references}

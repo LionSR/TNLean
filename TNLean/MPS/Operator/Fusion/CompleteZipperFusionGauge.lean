@@ -189,12 +189,6 @@ family are syntactically those of the original family. -/
   analysis_mul_synthesis a b := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Fus.fusionAnalysis a b),
       Fus.analysis_mul_synthesis, Matrix.one_mul, pairGaugeInv_mul_pairGauge]
-  pairLetter_mul_synthesis a b i k := by
-    rw [← Matrix.mul_assoc, Fus.pairLetter_mul_synthesis, Matrix.mul_assoc, Matrix.mul_assoc,
-      pairGauge, blockDiagonal_gauge_comm]
-  analysis_mul_pairLetter a b i k := by
-    rw [Matrix.mul_assoc, Fus.analysis_mul_pairLetter, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      pairGaugeInv, blockDiagonal_gauge_comm]
   pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k := by
     have hcomm := blockDiagonal_gauge_comm
       (fun c => ((Y a b c : GL (Fin (Fus.fusionMultiplicity a b c)) ℂ) :

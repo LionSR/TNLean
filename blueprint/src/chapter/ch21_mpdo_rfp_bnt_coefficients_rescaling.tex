@@ -251,65 +251,37 @@
 \begin{lemma}[The rescaling-stable tensor is a renormalization fixed
         point]%
     \label{thm:mpdo_bnt_label_rescaling_stable_is_rfp_via_ts}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.bondInsertion}
+    \lean{MPOTensor.RescalingStableLengthDependentRFP.physClose2_R_apply}
     \lean{MPOTensor.RescalingStableLengthDependentRFP.isRFPViaTS_R}
     \leanok
     \uses{def:is_rfp_via_ts,thm:mpdo_bnt_label_rescaling_stable_length_dependence}
     The tensor $R$ of
     Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_length_dependence} is a
     renormalization fixed point in the sense of Definition~\ref{def:is_rfp_via_ts}.
-    The refinement map $T$ from one site to two sites is completely positive
-    and trace preserving, with
-    two Kraus operators built from the eigenvectors of $W$, with amplitude
-    $5/8$ on the uniform eigenvector and $\sqrt7/8$ on the alternating
-    eigenvector. The coarse-graining map $S$ from two sites to one site is completely positive
-    and trace preserving, with four Kraus
-    operators. Two use the amplitude $1/\sqrt2$ and the eigenvectors of
-    $W$ on physical-index pairs satisfying the bond-matching condition.
-    The other two assign the pairs that fail this condition deterministically,
-    so that the four Kraus operators resolve the identity.
-    These maps satisfy $T[M_1(X)]=M_2(X)$ and $S[M_2(X)]=M_1(X)$
-    for every boundary matrix $X$, with $M=R$.
+    Identify each physical index with a pair of bits. The map from one site
+    to two inserts between the two bits of the site the density operator
+    \begin{align}
+        \omega_{(u,v),(u',v')}
+         & =\frac{25}{32}\,\mathbb{1}[u=v]\,\mathbb{1}[u'=v']\,W(u,u'),
+        \notag
+    \end{align}
+    and the map from two sites to one traces out the two inner bits.
 \end{lemma}
 \begin{proof}\leanok
-    Identify each physical index $p\in\{0,1,2,3\}$ with a pair of bits
-    $(p',p'')\in\{0,1\}^2$, and write $i_1\ast i_2:=(i_1',i_2'')$
-    for the physical index obtained from the first bit of $i_1$ and the second
-    bit of $i_2$. For $M=R$, the two-site physical operator satisfies
+    \uses{thm:mpdo_rfp_bond_insertion}
+    Up to the factor $25/32$, the operator $\omega$ is the entrywise product of
+    the positive rank-one matrix $\mathbb{1}[u=v]\,\mathbb{1}[u'=v']$ and the
+    positive matrix $W(u,u')$, so it is positive by the Schur product theorem. Its trace is
+    $\frac{25}{32}(W(0,0)+W(1,1))=1$. For $M=R$ the letters are rank-one
+    matrices whose inner pairings are $W(u,u')$ when $u=v$ and $u'=v'$, and
+    zero otherwise. Hence
     \begin{align}
-        M_2(X)_{(i_1,i_2)(j_1,j_2)}
-         & =\frac{25}{32}
-        \mathbb{1}[i_1''=i_2']\,\mathbb{1}[j_1''=j_2']
-        W(i_1'',j_1'')\,M_1(X)_{i_1\ast i_2,\,j_1\ast j_2},
+        M_2(X)_{(l,u)(v,r),\,(l',u')(v',r')}
+         & =M_1(X)_{(l,r),(l',r')}\,\omega_{(u,v),(u',v')},
         \notag
     \end{align}
-    and therefore vanishes whenever either bond match fails.
-    Write $e_0=(1,1)$ and $e_1=(1,-1)$ for the eigenvectors of $W$,
-    with eigenvalues $\lambda_0=1$ and $\lambda_1=7/25$
-    (Lemma~\ref{thm:mpdo_bnt_label_rescaling_stable_chi_attachment}).
-    The two Kraus operators of $T$ have amplitudes
-    $\sqrt{25\lambda_s/64}$ on $e_s$. For $b,b'\in\{0,1\}$,
-    the eigendecomposition of $W$ gives
-    \begin{align}
-        \sum_{s\in\{0,1\}}\frac{25}{64}\lambda_s e_s(b)e_s(b')
-         & =\frac{25}{32}W(b,b').
-        \notag
-    \end{align}
-    This reproduces the coefficient in $M_2(X)$, so $T[M_1(X)]=M_2(X)$.
-
-    The two Kraus operators of $S$ supported on bond-matching pairs have
-    amplitude $1/\sqrt2$ on $e_0,e_1$. For $b,b'\in\{0,1\}$,
-    \begin{align}
-        \frac12\sum_{s\in\{0,1\}}e_s(b)e_s(b')
-         & =\begin{cases}1,&b=b',\\0,&b\ne b'.\end{cases}
-        \notag
-    \end{align}
-    The diagonal case gives the resolution of the identity on the
-    bond-matching subspace, and the off-diagonal case gives cancellation
-    between these two Kraus operators. The other two Kraus operators
-    assign the bond-mismatched pairs deterministically.
-    They do not contribute to $S[M_2(X)]$, because $M_2(X)$ vanishes
-    on these pairs. Together the four Kraus operators resolve the identity
-    on the full two-site domain and give $S[M_2(X)]=M_1(X)$.
+    and Lemma~\ref{thm:mpdo_rfp_bond_insertion} applies.
 \end{proof}
 
 % Source: arXiv:1606.00608, Theorem 4.14(ii), lines 972--985,

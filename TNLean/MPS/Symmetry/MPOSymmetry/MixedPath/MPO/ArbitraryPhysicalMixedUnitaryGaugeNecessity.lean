@@ -5,47 +5,33 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedPathGap
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedInteraction
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedAdjoint
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
 import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentHamiltonian
 import TNLean.Tactic.MatrixReciprocalSmul
 import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedUnitaryGauge
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Sharp necessity of unitary action gauges on the arbitrary-alphabet mixed path
 
-`ArbitraryPhysicalMixedUnitaryGauge` proves that when a group acts on injective
-endpoint tensors by unitary on-site representations (bond dimension `1`, action
-multiplicity `1`) whose action gauges `Y_{p,g}` are nonzero scalar multiples of
-unitary matrices, the union of the mixed boundary ranges is adjoint-closed and
-the enlarged mixed parent interaction commutes with every common operator on
-`[0, 1]`.
+Let a group act on injective endpoint tensors by unitary on-site operators, with action
+multiplicity one. `ArbitraryPhysicalMixedUnitaryGauge` proves that the mixed parent interaction
+commutes with every common operator if the action gauges are scalar multiples of unitary matrices.
+This condition is necessary:
 
-This file settles the sharpness of that unitary-gauge hypothesis:
-
-1. **Sharp necessity (`exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute`):**
-   for injective positive-bond-dimension endpoints and any pair of unitary
-   on-site endpoint operators `(T₀, T₁)` with exact `m = 1` action
-   decompositions, commutation of `arbitraryPhysicalMixedInteraction A₀ A₁ γ`
-   at even a single interior parameter `γ ∈ (0, 1)` with just the periodic
-   two-site common operator `mpo (arbitraryPhysicalMixedMPO ...) 2` forces BOTH
-   action gauges `Y₀` and `Y₁` to be nonzero scalar multiples of unitary
-   matrices.
-2. **Complete iff characterization:**
-   (`commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges`) for
-   unitary on-site group representations on injective endpoints, parent
-   commutation at any interior point `γ ∈ (0, 1)` is equivalent to all action
-   gauges being nonzero scalar multiples of unitaries.
-3. **Obstruction to union adjoint-closure:**
-   (`not_union_adjoint_closed_of_not_unitary_action_gauge`) for any family of
-   `m = 1` actions, if even one label with unitary endpoint matrices has a
-   non-unitary-up-to-scalar action gauge at either endpoint, then the union of
-   the two-site boundary ranges of the common operators cannot be closed under
-   conjugate transposition.
+* `exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute`: if the interaction commutes with
+  the two-site periodic common operator at one parameter `γ ∈ (0, 1)`, then both action gauges are
+  nonzero scalar multiples of unitary matrices.
+* `commute_arbitraryPhysicalMixedInteraction_iff_unitary_action_gauges`: for unitary on-site group
+  representations, commutation at one interior point is equivalent to this property of all gauges.
+* `not_union_adjoint_closed_of_not_unitary_action_gauge`: if one label with unitary endpoint
+  matrices has another gauge at either endpoint, the union of the two-site boundary ranges of the
+  common operators is not closed under the conjugate transpose.
 
 A canonical-form counterexample with a non-unitary representation, whose gauges are not unitary up
 to scalars, is in `CanonicalNonunitaryGaugeCounterexample`.
@@ -839,7 +825,7 @@ matrices.
 
 Source context: Garre-Rubio–Lootens–Molnár, arXiv:2203.12563v3, Section 5,
 lines 1600–1631 and 1687–1692;
-`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`, section "Unitary groups". -/
+`docs/paper-gaps/glm23_mixed_path_parent_commutation.tex`. -/
 theorem exists_smul_bondOneActionGauge_mem_unitaryGroup_of_commute
     [NeZero D₀] [NeZero D₁]
     (A₀ : MPSTensor d₀ D₀) (A₁ : MPSTensor d₁ D₁)

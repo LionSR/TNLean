@@ -133,7 +133,7 @@ theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
   have hNlarge : L₀ + 1 ≤ N := by omega
   refine ⟨?_, mpvState_ne_zero_of_isNBlkInjective hInj hL₀ hNlarge⟩
   rw [groundSpace_hamiltonian_parentRingInteraction_eq_map_chainGroundSpace A (by omega) hLN,
-    chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ (by omega) hL hLN hNlarge,
+    chainGroundSpace_eq_mpvSubmodule_normal hInj hL₀ hL hLN,
     mpvSubmodule, Submodule.map_span, Set.image_singleton]
   rfl
 
