@@ -175,7 +175,8 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
 
 \begin{proof}
     \leanok
-    Finite decompositions of the fixed-boundary vectors,
+    Write each restriction in the given span and compare the two expressions for
+    the same coefficient of $\psi$. The hypotheses provide matrices with
     \begin{align}
         \psi(a,i_2,\ldots,i_{n+2})
          & =
@@ -184,38 +185,16 @@ sum $\bigvee_jG_{n+2}(A^j)$ and yield the one-step block-intersection identity.
         \psi(i_1,\ldots,i_{n+1},b)
          & =
         \sum_j
-        \tr\!\left(A^j_{i_1}\cdots A^j_{i_{n+1}}D^j_b\right), \notag
+        \tr\!\left(A^j_{i_1}\cdots A^j_{i_{n+1}}D^j_b\right). \notag
     \end{align}
-    give, for every middle word $w$,
-    \begin{align}
-        \psi(a,w,b)
-         & =
-        \sum_j\tr\!\left(A^j_wA^j_bC^j_a\right) =
-        \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right), \notag
-    \end{align}
-    while the second decomposition gives
-    \begin{align}
-        \psi(a,w,b)
-         & =
-        \sum_j\tr\!\left(A^j_aA^j_wD^j_b\right) =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-    Hence
+    In the first trace, moving the last factors $A^j_{i_{n+2}}C^j_{i_1}$ to the
+    front gives $\psi=\sum_j\alpha_j$. For a middle word $w$, the coefficient
+    $\psi(a,w,b)$ is computed from either decomposition, and cyclicity of the
+    trace gives
     \begin{align}
         \sum_j\tr\!\left(A^j_bC^j_aA^j_w\right)
-         & =
-        \sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
-    \end{align}
-    For an arbitrary word $(i_1,\ldots,i_{n+2})$, cyclicity of the trace applied
-    to the first decomposition gives
-    \begin{align}
-        \psi(i_1,\ldots,i_{n+2})
-         & =
-        \sum_j
-        \tr\!\left(A^j_{i_2}\cdots A^j_{i_{n+2}}C^j_{i_1}\right) =
-        \sum_j
-        \tr\!\left(A^j_{i_{n+2}}C^j_{i_1}
-        A^j_{i_2}\cdots A^j_{i_{n+1}}\right). \notag
+         & =\psi(a,w,b)
+        =\sum_j\tr\!\left(D^j_bA^j_aA^j_w\right). \notag
     \end{align}
 \end{proof}
 
