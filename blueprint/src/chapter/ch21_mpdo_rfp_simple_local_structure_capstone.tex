@@ -1309,6 +1309,8 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     (iv)$\Rightarrow$(v) between the fixed-point condition, SAL with zero
     correlation length, the commuting Gibbs form with zero correlation length,
     the blockwise local structure, and the fixed-point condition for $M$.
+    The implication (iii)$\Rightarrow$(ii) is
+    Theorem~\ref{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}.
     Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure} refutes the
     representativewise assertion used in (ii)$\Rightarrow$(iv). Its ambient
     tensor has a two-representative BNT presentation in biCF. Independently,
@@ -2117,6 +2119,30 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     The certified comparison
     $41^{82}5^{50}>2^{48}13^{52}7^{112}$ makes its logarithm strictly positive.
     Saturation would instead require $I_1=I_2$ on the four-site ring.
+\end{proof}
+
+% Source: arXiv:1606.00608, Example 4.11, lines 907--924, against Proposition
+% `prop4to2`, lines 1801--1808.
+\begin{lemma}[The GSNNCH form alone does not give SAL]
+    \label{thm:cpsv_example411_gsnnch_not_sal}
+    \lean{MPOTensor.CPSVExample411Entropy.hasGSNNCHForm_M,
+        MPOTensor.CPSVExample411Entropy.not_hasGSNNCHForm_imp_isSAL}
+    \leanok
+    \uses{def:mpdo_source_gsnnch,def:is_sal,def:mpdo}
+    The effective binary tensor of Example~4.11 generates matrix product density
+    operators, has the form of Definition~\ref{def:mpdo_source_gsnnch} at every
+    length, and does not satisfy SAL. Hence
+    \cite[Proposition~C.14]{Cirac2016MPDO_arXiv} fails without the hypothesis of
+    zero correlation length.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:cpsv_example411_length_four_mutual_information_obstruction}
+    The operator on $N$ sites is diagonal with entries
+    $\prod_nW_{k_n,k_{n+1}}$, where $W\geq0$ entrywise. It is the product of the
+    translates of the positive diagonal two-site bond with entries $W_{k,h}$, and
+    diagonal bonds commute. SAL fails by
+    Lemma~\ref{thm:cpsv_example411_length_four_mutual_information_obstruction}.
 \end{proof}
 
 \begin{lemma}[Ambient length-four saturation obstruction]

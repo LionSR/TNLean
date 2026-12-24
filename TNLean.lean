@@ -1021,6 +1021,7 @@ public import TNLean.MPS.MPDO.BNTSectors.BNTSectorAreaLaw
 public import TNLean.MPS.MPDO.BNTSectors.BNTSectorCoefficientPositivity
 public import TNLean.MPS.MPDO.BNTSectors.BNTSectorCommutingFamily
 public import TNLean.MPS.MPDO.BNTSectors.BNTSeparatingProjectors
+public import TNLean.MPS.MPDO.BNTSectors.GSNNCHSectorFamily
 public import TNLean.MPS.MPDO.BNTSectors.OrthogonalSectorAreaLaw
 public import TNLean.MPS.MPDO.BNTSectors.UncompressedSupportedBond
 public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
@@ -1031,10 +1032,14 @@ public import TNLean.MPS.MPDO.Coefficients.BlockedProductSpectrum
 public import TNLean.MPS.MPDO.Coefficients.DiagonalChiFamily
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 public import TNLean.MPS.MPDO.Coefficients.VerticalTransportCoefficientCovariance
+public import TNLean.MPS.MPDO.CommutingForm.EtaEdgeSplitting
+public import TNLean.MPS.MPDO.CommutingForm.EtaSectorFamily
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondPositivePhysicalSectorConstructor
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
+public import TNLean.MPS.MPDO.CommutingForm.FourCycleFactorization
 public import TNLean.MPS.MPDO.CommutingForm.FourCycleMarkov
+public import TNLean.MPS.MPDO.CommutingForm.GSNNCHFourSiteBond
 public import TNLean.MPS.MPDO.CommutingForm.GSNNCHSectorRescaling
 public import TNLean.MPS.MPDO.ConcreteDefectGaugingCovariance
 public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
@@ -1510,6 +1515,7 @@ public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSupportRecurrence
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorTraceActions
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
 public import TNLean.MPS.Operator.PhysicalSector.RecurrentSectorRephasing
+public import TNLean.MPS.Operator.PhysicalSector.SectorBondInteraction
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode

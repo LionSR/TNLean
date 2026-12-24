@@ -47,7 +47,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_bnt_uniqueness_zero_coefficient`](cpsv16_bnt_uniqueness_zero_coefficient.tex) (clarification, resolved): The Nonzero-Coefficient Convention for CPSV16 Canonical Forms
 - [`cpsv16_canonical_form_renormalization_flow_phase_gap`](cpsv16_canonical_form_renormalization_flow_phase_gap.tex) (false source, resolved): A Phase Obstruction to Canonical-Form Renormalization-Flow Convergence
 - [`cpsv16_cf_normalization_and_proportional_comparison`](cpsv16_cf_normalization_and_proportional_comparison.tex) (unfaithful, resolved): Canonical-Form Weight Normalization and the Proportional MPV Comparison
-- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
+- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (local correction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
 - [`cpsv16_decorrelation_slice_expansion_fix`](cpsv16_decorrelation_slice_expansion_fix.tex) (clarification, resolved): The marginal-support expansion in CPSV16 Appendix D.2
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11

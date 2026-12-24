@@ -432,27 +432,6 @@ without sector projections.
     decomposition in Definition~\ref{def:mpdo_source_gsnnch}.
 \end{definition}
 
-\begin{lemma}[One-site positivity completes commuting sector positivity]
-    \label{thm:mpdo_proportional_commuting_sector_positivity}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        mpo_posSemidef_of_two_le}
-    \lean{MPOTensor.OrthogonalCommutingSectorFamily.%
-        isMPDO_of_mpo_one_pos}
-    \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo}
-    Every sector operator of length $N\geq2$ in an orthogonally supported
-    commuting sector family is positive semidefinite. Consequently, if the
-    one-site operator $\rho^{(1)}(K_x)$ is positive semidefinite for every
-    sector $x$, then every $K_x$ generates matrix product density operators
-    at all positive lengths.
-\end{lemma}
-
-\begin{proof}\leanok
-    For $N\geq2$, the sector operator is a positive scalar multiple of a
-    product of commuting positive bonds, hence is positive semidefinite. The
-    one-site hypothesis covers the only remaining positive chain length.
-\end{proof}
-
 \begin{lemma}[Positive factorizations on orthogonal physical restrictions]
     \label{thm:mpdo_restricted_positive_factorizations_commuting_family}
     \lean{MPOTensor.nonempty_physicalSupportRestrictionData_of_twoSided_physicalSlice,
@@ -840,30 +819,6 @@ without sector projections.
     $a_{x,N}$ have already disappeared under sector normalization.
 \end{proof}
 
-\begin{lemma}[Orthogonal commuting sector sums preserve SAL]
-    \label{cor:mpdo_orthogonal_commuting_sector_sum_sal}
-    \lean{MPOTensor.isSAL_of_orthogonalCommutingSectorFamily}
-    \leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal,def:mpdo_orthogonal_commuting_sector_family}
-    Let $K_x$ be a nonempty finite family, let an orthogonally supported
-    commuting sector family realize the tensors $K_x$, and let $n_x$ be
-    positive natural numbers.
-    Suppose that, for every $N>0$,
-    \begin{align}
-        \rho^{(N)}(M)
-         & =\sum_x n_x\rho^{(N)}(K_x).
-        \notag
-    \end{align}
-    If every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    Specializing
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_sum_sal}
-    to $c_N=1$ yields the result.
-\end{proof}
-
 % Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 % 1597--1619, and Proposition `prop4to2`, lines 1801--1808.
 \begin{lemma}[Proportional orthogonal commuting-bond sectors with ZCL satisfy SAL]
@@ -908,67 +863,200 @@ without sector projections.
     then gives SAL for $M$.
 \end{proof}
 
-% Source: arXiv:1606.00608, Appendix C.2, Proposition `prop4to2`, lines
-% 1801--1808. The standing Case II biCF and source-ZCL hypotheses supply the
-% sector-decomposition data below, but are not assumptions of this theorem.
-\begin{theorem}[A compatible sector decomposition with ambient ZCL satisfies SAL]
-    \label{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
-    \lean{MPOTensor.%
-        isSAL_of_commonWeightAbsorbedBasis_of_proportionalSectors_of_isSourceZCL}
+% Source: arXiv:1606.00608, Definition 4.8, lines 838--850.
+\begin{lemma}[One bond for the GSNNCH form at length four]
+    \label{lem:mpdo_gsnnch_four_site_single_bond}
+    \lean{MPOTensor.GSNNCHData.exists_singleBond}
     \leanok
-    \uses{def:mpo_tensor,def:sector_weight_data,def:global_gauge_of_blocks,def:same_mpv2_pos,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_common_sector_weight_absorption,def:mpdo_orthogonal_commuting_sector_family,def:mpo_source_zcl,def:is_sal}
-    Establishing \cite[Proposition~C.14]{Cirac2016MPDO_arXiv} with the
-    ambient zero-correlation-length and one-site positivity hypotheses made
-    explicit (see \cite{gap:cpsv16_commuting_form_to_sal}), let $S$ be a
-    nonempty sector decomposition with representatives $A_x$, positive copy
-    numbers $n_x$, and nonzero copy weights. Suppose its total bond dimension
-    equals that of an MPO tensor $M$, and a block-diagonal gauge reconstructs
-    $M$ from the tensor associated with $S$. Suppose also that this tensor has
-    the same matrix product vectors as $M$ at every positive length, that all
-    copy weights over $A_x$ have a common value $\mu_x$, and that the
-    physical-trace transfer of every $A_x$ is nonnilpotent. Assume that the
-    one-letter tuples $(A_x^i)_x$ span the full product of the representative
-    matrix algebras, and define $K_x=\mu_xA_x$.
+    \uses{def:mpdo_source_gsnnch}
+    Let an operator $\rho$ on a ring of four sites have the form of
+    Definition~\ref{def:mpdo_source_gsnnch}. Then there is a positive
+    semidefinite two-site operator $B$ such that
+    \begin{align}
+        [B\otimes\Id,\Id\otimes B]
+         & =0,
+         &
+        \rho
+         & =\prod_{j=1}^4\tau_j(B).
+        \notag
+    \end{align}
+\end{lemma}
 
-    Suppose that the tensors $K_x$ form a proportionally realized orthogonal
-    commuting sector family and that each one-site operator
-    $\rho^{(1)}(K_x)$ is positive semidefinite. If $M$ has source zero
-    correlation length, then $M$ satisfies SAL.
+\begin{proof}\leanok
+    Let $\rho=c\sum_xn_x\prod_j\tau_j(B^{(x)})$ with $c>0$, where $B^{(x)}$ is
+    supported on $P_x\otimes P_x$ and $P_xP_y=0$ for $x\neq y$. Put
+    $B=\sum_x(cn_x)^{1/4}B^{(x)}$. If $x\neq y$, then
+    $\tau_j(B^{(x)})\tau_{j+1}(B^{(y)})=0$, because $P_x$ and $P_y$ meet at the
+    common site. Hence the mixed terms vanish both in the product around the
+    ring and in $\tau_1(B)\tau_2(B)$ and $\tau_2(B)\tau_1(B)$.
+\end{proof}
+
+\begin{lemma}[Letters whose four-site closures factor over the ring]
+    \label{lem:mpdo_four_site_edge_factorization}
+    \lean{MPOTensor.FourCycle.exists_edge_factorization,
+        MPOTensor.FourCycle.not_active_of_ne}
+    \leanok
+    \uses{def:blockwise_product_word_span}
+    Let $(A_s^a)_a$ be finitely many tensors over a finite alphabet of letters
+    $a$, whose one-letter tuples $(A_s^a)_s$ span the product of the
+    matrix algebras, and let $n_s\neq0$. Let $W$ be a complex weight on ordered
+    pairs of letters. Suppose that some letters carry a label $k(a)$, that
+    $W(a,b)=0$ if $a$ or $b$ has no label, and that for any two letters $a,a'$
+    with the same label there is a letter $a\ast a'$, again with this label,
+    satisfying
+    \begin{align}
+        W(a\ast a',b)
+         & =W(a,b),
+         &
+        W(b,a\ast a')
+         & =W(b,a')
+        \notag
+    \end{align}
+    for all $b$. If, for all letters,
+    \begin{align}
+        \sum_sn_s\tr(A_s^aA_s^bA_s^cA_s^d)
+         & =W(a,b)\,W(b,c)\,W(c,d)\,W(d,a),
+        \notag
+    \end{align}
+    then no label occurs among the nonzero letters of two different
+    tensors, and there are vectors $L_s^a,R_s^a$ and constants $t_s(k,h)$ with
+    \begin{align}
+        A_s^a
+         & =L_s^a(R_s^a)^{\mathsf T},
+         &
+        (R_s^a)^{\mathsf T}L_s^b
+         & =t_s(k(a),k(b))\,W(a,b)
+        \notag
+    \end{align}
+    for all letters $a$ and all labelled letters $a,b$, respectively.
+\end{lemma}
+
+\begin{proof}\leanok
+    By the span hypothesis the second and the fourth letter may be replaced by
+    matrix units of a single block. With
+    $\beta_x(a,b)=\sum_cx_cW(a,c)W(c,b)$, the identity becomes
+    \begin{align}
+        n_s(A_s^a)_{pq}(A_s^b)_{p'q'}
+         & =\beta_u(a,b)\,\beta_v(b,a)
+        \notag
+    \end{align}
+    for coefficients $u,v$ that depend on the matrix indices only, and
+    $0=\beta_u(a,b)\beta_v(b,a)$ if the two matrix units belong to different
+    blocks. The number $\beta_x(a,b)$ is unchanged if $a$ is replaced by
+    $a\ast a'$ and $b$ by $b'\ast b$.
+
+    Setting $a=b$ shows that unlabelled letters vanish. Suppose that
+    $A_s^a\neq0$ and $A_t^b\neq0$ have the same label and $s\neq t$. Then
+    $\beta(a,a)\neq0$ and $\beta'(b,b)\neq0$ for suitable coefficients, and the
+    vanishing product for the letters $a\ast b$ and $b\ast a$ is
+    $\beta(a,a)\beta'(b,b)$, a contradiction.
+
+    Fix a nonzero entry of a letter $b$ with label $k$. The displayed identity
+    exhibits $(A_s^a)_{pq}$, for every $a$ with label $k$, as a function of $p$
+    times a function of $q$, and these functions depend only on the left and the
+    right half of $a$, respectively. This gives $L_s^a$ and $R_s^a$. Replacing
+    the first and the fourth letter by matrix units instead shows that every
+    entry of $A_s^aA_s^b$ equals $W(a,b)$ times a function of the left half of
+    $a$ and the right half of $b$. Since
+    $A_s^aA_s^b=L_s^a\bigl((R_s^a)^{\mathsf T}L_s^b\bigr)(R_s^b)^{\mathsf T}$,
+    exchanging these halves for those of fixed nonzero letters shows that
+    $(R_s^a)^{\mathsf T}L_s^b/W(a,b)$ depends only on the two labels.
+\end{proof}
+
+% Source: arXiv:1606.00608, Definition 4.8, lines 838--850, and Appendix C.2,
+% Proposition `prop4to2`, lines 1801--1808.
+\begin{theorem}[The GSNNCH form gives commuting bonds matched to the blocks]
+    \label{thm:mpdo_gsnnch_matched_commuting_sectors}
+    \lean{MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily}
+    \leanok
+    \uses{def:mpdo,def:mpdo_source_gsnnch,def:blockwise_product_word_span,def:mpdo_orthogonal_commuting_sector_family}
+    Let $M$ generate matrix product density operators, and suppose that
+    \begin{align}
+        \rho^{(N)}(M)
+         & =\sum_sn_s\rho^{(N)}(K_s),
+        \qquad N\geq1,
+        \notag
+    \end{align}
+    with positive integers $n_s$ and tensors $K_s$ whose one-letter tuples span
+    the product of the block matrix algebras. If $\rho^{(4)}(M)$ has the form of
+    Definition~\ref{def:mpdo_source_gsnnch}, then every $K_s$ generates matrix
+    product density operators, and the tensors $K_s$ admit an orthogonally
+    supported commuting sector family.
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpdo_proportional_commuting_sector_positivity,thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal,thm:mpdo_bnt_physical_support_restriction,thm:mpdo_absorbed_bnt_sector_zcl}
-    The one-site hypothesis and
-    Lemma~\ref{thm:mpdo_proportional_commuting_sector_positivity} show that
-    every $K_x$ generates matrix product density operators. The simultaneous
-    one-letter span and the nonzero absorbed weights give one-site injectivity
-    by Lemma~\ref{thm:mpdo_bnt_physical_support_restriction}. Ambient source
-    zero correlation length descends to every $K_x$ by
-    Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}. Finally, the assumed
-    positive-length sector-decomposition identity gives
-    $\rho^{(N)}(M)=\sum_x n_x\rho^{(N)}(K_x)$ for every $N>0$, so
-    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
-    applies.
+    \uses{lem:mpdo_gsnnch_four_site_single_bond,lem:mpdo_four_site_edge_factorization,thm:commuting_positive_interaction_symmetric_spatial_form}
+    Take the bond $B$ of
+    Lemma~\ref{lem:mpdo_gsnnch_four_site_single_bond}. By
+    Lemma~\ref{thm:commuting_positive_interaction_symmetric_spatial_form} there
+    is an orthonormal basis of the one-site space, adapted to a decomposition
+    $\bigoplus_kH_{k,l}\otimes H_{k,r}$, in which $B$ is given by positive
+    matrices $\eta_{k,h}$ on $H_{k,r}\otimes H_{h,l}$. In this basis
+    $\rho^{(4)}(M)$ is the product over the ring of the edge weights
+    \begin{align}
+        W\bigl((i,j),(i',j')\bigr)
+         & =\delta_{k(i)k(j)}\,\delta_{k(i')k(j')}\,
+        (\eta_{k(i),k(i')})_{(i_r,i'_l),(j_r,j'_l)} .
+        \notag
+    \end{align}
+    A letter $(i,j)$ is labelled by $k$ if $k(i)=k(j)=k$, and letters with the
+    same label can exchange their halves. Therefore
+    Lemma~\ref{lem:mpdo_four_site_edge_factorization} applies to the $K_s$.
+
+    Let $P_s$ project onto the sectors $k$ that occur in $K_s$. These
+    projections are orthogonal, and conjugation by $P_s^{\otimes N}$ maps
+    $\rho^{(N)}(M)$ to $n_s\rho^{(N)}(K_s)$, which is therefore positive for
+    every $N\geq1$. The factorization of the letters gives
+    \begin{align}
+        \rho^{(N)}(K_s)_{\sigma\tau}
+         & =\prod_jt_s(k_j,k_{j+1})\,
+        W\bigl((\sigma_j,\tau_j),(\sigma_{j+1},\tau_{j+1})\bigr),
+        \qquad k_j=k(\sigma_j).
+        \notag
+    \end{align}
+    If all $\eta_{k_j,k_{j+1}}$ are nonzero, a positive diagonal entry of
+    $\bigotimes_j\eta_{k_j,k_{j+1}}$ and the positivity of $\rho^{(N)}(K_s)$ give
+    $\prod_jt_s(k_j,k_{j+1})\geq0$. So $t_s$ may be replaced by $|t_s|$, for all
+    $N$ at once. The positive matrices $|t_s(k,h)|\,\eta_{k,h}$ then define a
+    commuting bond supported on $P_s\otimes P_s$, whose products are
+    $\rho^{(N)}(K_s)$ for all $N\geq2$.
 \end{proof}
 
-\begin{corollary}[Orthogonal BNT sector sums preserve SAL]
-    \label{cor:mpdo_bnt_orthogonal_sector_sum_sal}
-    \lean{MPOTensor.isSAL_of_commonWeightAbsorbedBasis_of_orthogonalCommutingSectorFamily}
+% Source: arXiv:1606.00608, Theorem 4.9, (iii) => (ii), lines 851--893, and
+% Appendix C.2, Proposition `prop4to2`, lines 1801--1808.
+\begin{theorem}[The GSNNCH form with zero correlation length gives SAL]
+    \label{thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal}
+    \lean{MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL}
     \leanok
-    \uses{cor:mpdo_orthogonal_commuting_sector_sum_sal,def:same_mpv2_pos}
-    Let $M$ have a nonempty basis-of-normal-tensors decomposition with
-    positive copy numbers $n_x$ and copy-independent weights $\mu_x$. With
-    $K_x=\mu_xA_x$, suppose that the decomposition generates the same
-    positive-length matrix product vectors as $M$. If an
-    orthogonally supported commuting sector family realizes the
-    tensors $K_x$, and every $K_x$ satisfies SAL, then $M$ satisfies SAL.
-\end{corollary}
+    \uses{def:mpdo,def:sector_weight_data,def:global_gauge_of_blocks,def:blockwise_product_word_span,def:mpo_physical_trace_transfer,def:mpdo_source_gsnnch,def:mpo_source_zcl,def:is_sal}
+    Let $M$ generate matrix product density operators and be in canonical form,
+    up to a block-diagonal gauge, with basis of normal tensors $A_s$, positive
+    copy numbers $n_s$ and nonzero weights. Suppose that $M$ is simple, that is,
+    the physical-trace transfer of every $A_s$ is not nilpotent, and that the
+    one-letter tuples $(A_s^i)_s$ span the product of the block matrix algebras,
+    as they do after blocking. If $M$ has the form of
+    Definition~\ref{def:mpdo_source_gsnnch} at every length and has zero
+    correlation length, then $M$ satisfies SAL.
+
+    This is the implication from (iii) to (ii) in
+    \cite[Theorem~4.9]{Cirac2016MPDO_arXiv}. Proposition~C.14 there states it
+    without zero correlation length, which its proof uses; see
+    \cite{gap:cpsv16_commuting_form_to_sal}.
+\end{theorem}
 
 \begin{proof}\leanok
-    Since the positive-length canonical-form identity gives
-    $\rho^{(N)}(M)=\sum_x n_x\rho^{(N)}(K_x)$,
-    Lemma~\ref{cor:mpdo_orthogonal_commuting_sector_sum_sal} applies
-    directly.
+    \uses{thm:mpdo_gsnnch_matched_commuting_sectors,thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal,thm:mpdo_bnt_physical_support_restriction,thm:mpdo_absorbed_bnt_sector_zcl,cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
+    By
+    Corollary~\ref{cor:mpdo_simple_scale_invariant_zcl_weight_copy_independent}
+    all copies of $A_s$ have one weight $\mu_s$. With $K_s=\mu_sA_s$, the
+    canonical form gives $\rho^{(N)}(M)=\sum_sn_s\rho^{(N)}(K_s)$ for $N\geq1$.
+    Theorem~\ref{thm:mpdo_gsnnch_matched_commuting_sectors} shows that the $K_s$
+    generate matrix product density operators and have orthogonally supported
+    commuting-bond products. They are injective by
+    Lemma~\ref{thm:mpdo_bnt_physical_support_restriction}, and they have zero
+    correlation length by Lemma~\ref{thm:mpdo_absorbed_bnt_sector_zcl}.
+    Lemma~\ref{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
+    gives SAL for $M$.
 \end{proof}
 
 \begin{lemma}[Orthogonal BNT sector products give the GSNNCH form]

@@ -1762,7 +1762,12 @@ The following notions use different transfer objects and are not interchangeable
 - **Sanctioned results:** `MPOTensor.exists_oneSector_gsnnchData_iff`
   characterizes the one-sector presentations at one length;
   `MPOTensor.isGSNNCH_of_hasGSNNCHForm` adds the density normalization from
-  nonvanishing traces.
+  nonvanishing traces;
+  `MPOTensor.isMPDO_and_nonempty_orthogonalCommutingSectorFamily` gives, from the
+  form at length four, one commuting bond for each canonical block, valid at
+  every length;
+  `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL` is Theorem 4.9,
+  (iii) ⇒ (ii).
 - **Caveat:** the sector bonds may depend on the chain length; this is a
   different notion from the commuting form.
 
