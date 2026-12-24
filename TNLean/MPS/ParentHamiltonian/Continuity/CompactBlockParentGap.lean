@@ -4,10 +4,19 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Spectral.Gap.EigenvalueGap
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
 import TNLean.MPS.ParentHamiltonian.Continuity.BlockPeriodicGroundSpaceContinuity
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 
@@ -21,7 +30,8 @@ of a compact parameter set gives a common positive gap for sufficiently
 long rings. Continuity of the periodic block span treats the finitely many
 remaining lengths, giving a gap for every ring containing the interaction.
 A dimension bound supplies a common simultaneous injectivity length for
-pairwise inequivalent normal blocks. The nonzero block weights do not enter
+pairwise inequivalent normal blocks, and one block gives the two-site
+interaction of a family of one-site injective tensors. The nonzero block weights do not enter
 the local ground spaces and need not vary continuously.
 
 This gives the compactness step of arXiv:1010.3732, Appendix A, through
@@ -49,6 +59,7 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
     [∀ j, NeZero (dim j)]
 
+omit [∀ j, NeZero (dim j)] in
 /-- A strict finite-range open Knabe window for a block tensor persists on a
 parameter neighborhood, giving one periodic gap at all sufficiently large
 lengths. Source: arXiv:1010.3732, Appendix A, lines 2475--2580. -/
@@ -129,8 +140,9 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     (fun hle hgap N _ hN ↦ ManyBody.forall_hasEigenvalue_mono hle (hgap N hN))
     (fun hle hgap N _ hN ↦ hgap N (hle.trans hN)) fun x _ ↦ ?_
   obtain ⟨m, hm, γ, _hγ, hnum, hgap⟩ :=
-    exists_strict_parentChainInteraction_toTensorFromBlocks_window_of_wordTupleSpanTop
-      (μ x) (A x) (hμ x) hS (hSpan x) hR
+    exists_strict_window_of_parentChainInteraction_gap _ (by omega)
+      (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
+        (μ x) (A x) (hμ x) hS (hSpan x) hR)
   obtain ⟨δ, hδ, hnear⟩ :=
     eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_strict_openGap
       μ A hμ hA hS hSpan hR hm hnum hgap
@@ -208,11 +220,38 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
   have hS : 0 < S := by dsimp only [S]; omega
   have hRcap : 3 * cap ^ 5 ≤ R := hR
   have hSpan (x : X) : WordTupleSpanTop (A x) S := by
-    obtain ⟨L, hL, hBound, hSpanL⟩ :=
-      exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor
-        (A x) hCap (le_max_left _ _) (hNormal x) (hDistinct x)
+    obtain ⟨L, hL, hBound, hSpanL⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five (A x)
+      (fun j ↦ (hNormal x j).isNormal) (fun j ↦ NeZero.pos _) (hDistinct x) hCap (le_max_left _ _)
     exact wordTupleSpanTop_of_ge (A x) hL hSpanL (by dsimp only [S]; omega)
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK
+
+omit [Nonempty α] in
+/-- A compact continuous family of one-site injective tensors has one positive gap valid on every
+ring of at least two sites: the Hamiltonian of the two-site parent interaction is gapped above its
+zero ground energy. Source: arXiv:1010.3732, Appendix A. -/
+theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInjective_all_lengths
+    {X : Type*} [TopologicalSpace X] {D : ℕ} [NeZero D]
+    (A : X → MPTensor α (Fin D)) (hA : Continuous A)
+    (hInj : ∀ x, Kraus.IsInjective (A x)) {K : Set X} (hK : IsCompact K) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+      ManyBody.IsGapped (parentRingInteraction (A x) 2 N).hamiltonian 0 δ := by
+  rcases isEmpty_or_nonempty α with hα | hα
+  · refine ⟨1, one_pos, fun x _ ↦ absurd (hInj x).span_eq_top ?_⟩
+    rw [Set.range_eq_empty, Submodule.span_empty]
+    exact bot_ne_top
+  obtain ⟨δ, hδ, hGap⟩ :=
+    exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
+      (fun _ _ ↦ 1) (fun x (_ : Fin 1) ↦ A x) (fun _ _ ↦ one_ne_zero) (fun _ ↦ hA) one_pos
+      (fun x ↦ wordTupleSpanTop_const_of_isNBlkInjective
+        (Kraus.isNBlkInjective_one_of_isInjective (hInj x))) le_rfl hK
+  refine ⟨δ, hδ, fun x hx N hN ↦ ?_⟩
+  have : NeZero N := ⟨by omega⟩
+  have hGS : groundSpace (toTensorFromBlocks (fun _ : Fin 1 ↦ (1 : ℂ)) fun _ ↦ A x) 2 =
+      groundSpace (A x) 2 := by
+    rw [groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero, iSup_unique]
+  exact ManyBody.isGapped_zero_iff.mpr
+    ⟨groundSpace_hamiltonian_parentRingInteraction_two_ne_bot (A x) (hInj x) hN, by
+      simpa only [parentRingInteraction, parentInteraction, hGS] using hGap x hx N hN⟩
 
 end MPSTensor

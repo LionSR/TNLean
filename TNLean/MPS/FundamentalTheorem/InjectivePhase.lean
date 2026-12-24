@@ -76,7 +76,7 @@ theorem exists_mpv_ne_zero_of_isInjective [Finite α] [NeZero D] {B : MPTensor �
 `eq:UpsiA-eq-psiB`). **Unimodular proportionality constants are powers**: if
 `|ψ_N(A)⟩ = c_N |ψ_N(B)⟩` with `|c_N| = 1` at every positive length `N` and `B` injective,
 then `c_N = λ^N` for a phase `λ`.  The tensor `A` is arbitrary.  The proof expands `A` in
-the single normal tensor `B` (`MPSTensor.exists_unblocked_powerSum_coeff`), so that
+the single normal tensor `B` (`MPSTensor.exists_unblocked_powerSum_coeff_unique`), so that
 `c_N = ∑ₖ μₖ^N`, and then `Complex.exists_norm_eq_one_sum_pow_eq_pow` leaves one phase. -/
 theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fin DA))
     {B : MPTensor α (Fin D)}
@@ -85,8 +85,8 @@ theorem exists_eq_pow_of_mpv_eq_smul [Finite α] [NeZero D] (A : MPTensor α (Fi
     (hnorm : ∀ N, 0 < N → ‖c N‖ = 1) :
     ∃ lam : ℂ, ‖lam‖ = 1 ∧ ∀ N, 0 < N → c N = lam ^ N := by
   have : Fintype α := Fintype.ofFinite α
-  obtain ⟨n, μ, hμne, hexp, -, -⟩ :=
-    exists_unblocked_powerSum_coeff A (Γ := Unit) (fun _ ↦ B)
+  obtain ⟨n, μ, hμne, hexp, -⟩ :=
+    exists_unblocked_powerSum_coeff_unique A (Γ := Unit) (fun _ ↦ B)
       (fun _ ↦ hB.isNormal) (fun _ ↦ Nat.pos_of_ne_zero (NeZero.ne D))
       (fun γ δ hγδ ↦ absurd (Subsingleton.elim γ δ) hγδ)
       (fun N hN ↦ ⟨fun _ ↦ c N, fun σ ↦ by rw [hC N hN σ]; simp⟩)

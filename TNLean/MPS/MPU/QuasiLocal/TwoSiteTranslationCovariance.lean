@@ -17,14 +17,16 @@ types imposed as a premise.
 Source: arXiv:1703.09188, Appendix translations and finite conjugation,
 lines 2292--2306.
 
-**Scope restriction (supplied standard form):** The completed forward
-translation-covariance declarations use the supplied positive block and
-its standard form. The finite conjugation identities require only actual
-MPU unitarity. Bare-MPU and inverse assembly remain separate; see
+**Scope restriction (supplied standard form):** The completed forward translation-covariance
+declarations use the supplied positive block and its standard form. The finite conjugation
+identities require only actual MPU unitarity. A general matrix product unitary is treated in
+`SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 -/
 
 namespace SpinChain
+
+open SpinSystem
 
 /-- Actual algebraic-local translation of finite MPU conjugation shifts
 its interval anchor and transports the input by consecutive coordinates.
@@ -32,7 +34,7 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem algebraicLocalTranslation_finiteChainConjugation {d D : ℕ}
     {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (t b : ℤ)
     (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
-    algebraicLocalTranslation (Fin d) t (localObservable (Fin d) (finiteChainRegion b N)
+    algebraicLocalTranslation ℤ (Fin d) t (localObservable (Fin d) (finiteChainRegion b N)
       (finiteChainConjugation hU hN b A)) =
       localObservable (Fin d) (finiteChainRegion (b + t) N)
         (finiteChainConjugation hU hN (b + t)
@@ -48,7 +50,7 @@ Source: arXiv:1703.09188, eq:appendix-1, lines 2300--2306. -/
 theorem quasiLocalTranslation_finiteChainConjugation {d D : ℕ} [NeZero d]
     {U : MPOTensor d D} (hU : MPOTensor.IsMPU U) {N : ℕ} (hN : 1 < N) (t b : ℤ)
     (A : LocalAlgebra (Fin d) (finiteChainRegion b N)) :
-    quasiLocalTranslation (Fin d) t (quasiLocalObservable (Fin d) (finiteChainRegion b N)
+    quasiLocalTranslation ℤ (Fin d) t (quasiLocalObservable (Fin d) (finiteChainRegion b N)
       (finiteChainConjugation hU hN b A)) =
       quasiLocalObservable (Fin d) (finiteChainRegion (b + t) N)
         (finiteChainConjugation hU hN (b + t)
@@ -57,7 +59,6 @@ theorem quasiLocalTranslation_finiteChainConjugation {d D : ℕ} [NeZero d]
   congr 1
   apply EquivLike.injective (intervalCoordinates (Fin d) (b + t) N)
   simp only [StarAlgEquiv.apply_symm_apply, intervalCoordinates_finiteChainConjugation]
-
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
@@ -73,8 +74,8 @@ Source: arXiv:1703.09188, Appendix translation requirement, line 2306.
 theorem bufferedMPUQuasiLocalAction_translation_quasiLocalObservable
     (t : ℤ) (Λ : Finset ℤ) (A : LocalAlgebra (Fin d) Λ) :
     bufferedMPUQuasiLocalAction hU k hk S
-      (quasiLocalTranslation (Fin d) t (quasiLocalObservable (Fin d) Λ A)) =
-      quasiLocalTranslation (Fin d) t
+      (quasiLocalTranslation ℤ (Fin d) t (quasiLocalObservable (Fin d) Λ A)) =
+      quasiLocalTranslation ℤ (Fin d) t
         (bufferedMPUQuasiLocalAction hU k hk S (quasiLocalObservable (Fin d) Λ A)) := by
   classical
   obtain ⟨b, N, hN, hΛ, hb, _⟩ :=
@@ -96,14 +97,14 @@ theorem bufferedMPUQuasiLocalAction_translation_quasiLocalObservable
 integer lattice translation. No covariance premise or inverse is used.
 Source: arXiv:1703.09188, Appendix, line 2306. -/
 theorem bufferedMPUQuasiLocalAction_translation (t : ℤ) (X : QuasiLocalAlgebra (Fin d)) :
-    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalTranslation (Fin d) t X) =
-      quasiLocalTranslation (Fin d) t (bufferedMPUQuasiLocalAction hU k hk S X) := by
+    bufferedMPUQuasiLocalAction hU k hk S (quasiLocalTranslation ℤ (Fin d) t X) =
+      quasiLocalTranslation ℤ (Fin d) t (bufferedMPUQuasiLocalAction hU k hk S X) := by
   induction X using UniformSpace.Completion.induction_on with
   | hp =>
       apply isClosed_eq
       · exact (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous.comp
-          (quasiLocalTranslation_isometry (Fin d) t).continuous
-      · exact (quasiLocalTranslation_isometry (Fin d) t).continuous.comp
+          (quasiLocalTranslation_isometry ℤ (Fin d) t).continuous
+      · exact (quasiLocalTranslation_isometry ℤ (Fin d) t).continuous.comp
           (bufferedMPUQuasiLocalAction_isometry hU k hk S).continuous
   | ih A =>
       induction A using DirectLimit.induction with

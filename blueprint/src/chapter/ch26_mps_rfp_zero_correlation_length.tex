@@ -439,7 +439,7 @@
     \label{thm:bnt_word_tuple_simultaneous_inverse}
     \lean{MPSTensor.WordTupleSpanTop.exists_simultaneous_left_inverse}
     \leanok
-    \uses{rem:word_tuple_span_top}
+    \uses{def:blockwise_product_word_span}
     Suppose the simultaneous length-$L$ word evaluations of $(A_j)_j$ span
     $\bigoplus_j\MN{D_j}$. There are coefficients
     $C_{(j,a,b),w}$ such that, for every sector $k$,
@@ -484,7 +484,7 @@
     \lean{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_directSum_sectorSupported}
     \lean{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_directSum_rankOne}
     \leanok
-    \uses{def:physical_observable_transfer,rem:word_tuple_span_top}
+    \uses{def:physical_observable_transfer,def:blockwise_product_word_span}
     Let $A=\bigoplus_k A_k$, and suppose the simultaneous length-$L$ word
     evaluations span $\bigoplus_k\MN{D_k}$. For every sector $j$ and matrices
     $R,l\in\MN{D_j}$, there is an observable $O$ on $L$ sites whose inserted
@@ -512,29 +512,6 @@
     every other entry and sector pair. Summing these matrix-unit observables
     with coefficients $R_{a,c}l_{e,b}$ gives
     (\ref{eq:zcl_sector_rank_one}).
-\end{proof}
-
-\begin{lemma}[Multiplicity-one BNT rank-one observables at the sharp blocking length]%
-    \label{thm:bnt_rank_one_observables_sharp_length}
-    \lean{MPSTensor.IsLeftCanonicalBNTPresentation.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five}
-    \leanok
-    \uses{def:sector_bnt_cf,def:physical_observable_transfer,thm:bnt_sector_supported_physical_observable}
-    Let $P$ be an auxiliary BNT sector decomposition of total bond dimension
-    $D$, and let $A=\bigoplus_j A_j$ be the direct sum of its basis tensors.
-    Establishing the multiplicity-one case of the block-injective observable
-    construction in
-    \cite[proof of Theorem~3.8, lines~1252--1256]{Cirac2016MPDO_arXiv}, there
-    exists a length $L\leq3D^5$ such that, for every basis sector $j$ and every
-    $R,l\in\MN{D_j}$, a physical observable on $L$ sites realizes the
-    sector-supported insertion (\ref{eq:zcl_sector_rank_one}).
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:sharp_bnt_block_separation,thm:bnt_sector_supported_physical_observable}
-    Lemma~\ref{thm:sharp_bnt_block_separation} gives a positive
-    $L\leq3D^5$ for which the simultaneous word evaluations span the product
-    matrix algebra, so applying
-    Lemma~\ref{thm:bnt_sector_supported_physical_observable} at this length
-    yields the observable.
 \end{proof}
 
 \begin{lemma}[Sector compression calculus for the direct sum]%
@@ -586,7 +563,7 @@
     \label{thm:zcl_subleading_pair_excludes_cid}
     \lean{MPSTensor.IsLeftCanonicalBNTPresentation.not_isPositiveGapPhysicalCID_basisDirectSum_of_basis_spectral_pair}
     \leanok
-    \uses{def:is_positive_gap_physical_cid,def:sector_bnt_cf,thm:bnt_rank_one_observables_sharp_length}
+    \uses{def:is_positive_gap_physical_cid,def:sector_bnt_cf}
     Let $P$ be an auxiliary BNT sector decomposition, let
     $A=\bigoplus_k A_k$, and fix a
     sector $j$. Suppose there are matrices $r,l\in\MN{D_j}$ and a scalar
@@ -600,7 +577,7 @@
     distance (Definition~\ref{def:is_positive_gap_physical_cid}).
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:zcl_direct_sum_sector_calculus,thm:bnt_rank_one_observables_sharp_length}
+    \uses{lem:zcl_direct_sum_sector_calculus}
     Let $\rho_j$ be the trace-one positive fixed point of $\E_j$. At the
     common blocking length, choose physical observables with inserted transfer
     maps
@@ -640,7 +617,7 @@
     % See docs/paper-gaps/cpsv16_pure_zcl_local_orthogonality_scope.tex.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:bnt_rank_one_observables_sharp_length,lem:zcl_direct_sum_sector_calculus}
+    \uses{lem:zcl_direct_sum_sector_calculus}
     Choose the trace-one stationary state $\rho_j$ of $\E_{A_j}$. Simultaneous
     block injectivity gives observables with inserted maps
     \begin{align}

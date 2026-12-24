@@ -45,8 +45,8 @@ states, local observables, filters, and margins. No translation invariance
 of a classified state is assumed.
 
 **Scope restriction (tensor presentation):** These results concern finite
-weighted families of normalized periodic tensors. The passage from general
-GVBS data to such tensor presentations remains separate; see
+weighted families of normalized periodic tensors. The passage from a general
+GVBS presentation to such a family is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
@@ -74,8 +74,7 @@ lines 933--947, condition C1, and Section 6, lines 2593--2675.
 
 It also contains the following results.
 
-* `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd`,
-  `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family`: aligned
+* `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd`: aligned
   finite-chain gaps for periodic block families.
 * `residual_cover_projection_defect_tendsto_zero_of_primitive_resolution`,
   `exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution`
@@ -189,11 +188,9 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
       ⟨(hP j).isIrreducibleFamily_of_posDef (hρ j), (hP j).norm, (hP j).isPrimitive⟩
   have hSepBlocked : BlocksNotGaugePhaseEquiv fun j => Kraus.block (B j) q := by
     intro j k hjk e hGauge
-    have hSepOriginal : ∀ e' : dim j = dim k, ¬ GaugePhaseEquiv (e' ▸ B j) (B k) := by
-      intro e' h
-      exact hDistinct j k hjk e' (by simpa only [eqRec_eq_cast] using h)
     have hNo := (hOne k).not_gaugePhaseEquiv_of_primitive_corners (hOne j)
-      hSepOriginal hq (Kraus.block (B k) q) (Kraus.block (B j) q) 1 1
+      (hDistinct.forall_ne_transport k j hjk.symm) hq (Kraus.block (B k) q)
+      (Kraus.block (B j) q) 1 1
       ((hP k).block (hρ k) hq) (hρ k) (by simp) (by simp)
       (fun i => by simp) (fun i => by simp) e
     exact hNo (by simpa only [eqRec_eq_cast] using hGauge)
@@ -234,6 +231,32 @@ private theorem embedded_word_gram
         (Jᴴ * Kraus.evalWord A (List.ofFn τ)) := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hAdj, hWord]; simp only [Matrix.mul_assoc]
 
+/-- The primitive sectors, at a common blocking length, of pairwise gauge-phase inequivalent
+periodic tensors are pairwise inequivalent as soon as the sectors of each tensor are.
+Source: arXiv:1708.00029, Lemma bdcf; Nachtergaele, arXiv:cond-mat/9410110, Lemma disjoint. -/
+theorem blocksNotGaugePhaseEquiv_primitive_sectors_of_isPeriodic
+    {ι : Type*} {κ : ι → Type*} {dim : ι → ℕ} {A : ∀ j, MPSTensor d (dim j)} {m : ι → ℕ}
+    (hPeriodic : ∀ j, IsPeriodic (m j) (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A)
+    {L : ℕ} (hL : 0 < L) {sdim : ∀ j, κ j → ℕ} [∀ j u, NeZero (sdim j u)]
+    (B : ∀ j u, MPTensor (Fin L → Fin d) (Fin (sdim j u)))
+    (W : ∀ j u, Matrix (Fin (dim j)) (Fin (sdim j u)) ℂ)
+    {ρ : ∀ j u, Matrix (Fin (sdim j u)) (Fin (sdim j u)) ℂ}
+    (hP : ∀ j u, Kraus.HasComplementaryFixedPointGap (B j u) (ρ j u))
+    (hρ : ∀ j u, (ρ j u).PosDef) (hSep : ∀ j, BlocksNotGaugePhaseEquiv (B j))
+    (hIso : ∀ j u, (W j u)ᴴ * W j u = 1)
+    (hCoInt : ∀ j u i, (W j u)ᴴ * Kraus.block (A j) L i = B j u i * (W j u)ᴴ) :
+    BlocksNotGaugePhaseEquiv fun s : (j : ι) × κ j => B s.1 s.2 := by
+  classical
+  rintro ⟨j, a⟩ ⟨k, b⟩ hst e hGauge
+  by_cases hjk : j = k
+  · subst k
+    exact hSep j a b (fun h => hst (by cases h; rfl)) e hGauge
+  · exact (hPeriodic k).not_gaugePhaseEquiv_of_primitive_corners (hPeriodic j)
+      (hDistinct.forall_ne_transport k j (Ne.symm hjk)) hL
+      (B k b) (B j a) (W k b) (W j a) (hP k b) (hρ k b)
+      (hIso k b) (hIso j a) (hCoInt k b) (hCoInt j a) e
+      (by simpa only [eqRec_eq_cast] using hGauge)
+
 /-- A finite pairwise gauge-phase inequivalent normalized periodic family
 has a literal primitive sector resolution at every common positive multiple
 of its periods. The global isometries resolve the unit-weight direct sum,
@@ -253,7 +276,7 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
         (V : ∀ s, Matrix (Fin (∑ j, dim j)) (Fin (sdim s)) ℂ)
         (ρ : ∀ s, Matrix (Fin (sdim s)) (Fin (sdim s)) ℂ),
         (∀ s, Kraus.HasComplementaryFixedPointGap (B s) (ρ s)) ∧ (∀ s, (ρ s).PosDef) ∧
-        (∀ s t, s ≠ t → ∀ e : sdim t = sdim s, ¬ GaugePhaseEquiv (e ▸ B t) (B s)) ∧
+        (BlocksNotGaugePhaseEquiv B) ∧
         (∀ s, (V s)ᴴ * V s = 1) ∧ (∑ s, V s * (V s)ᴴ) = 1 ∧
         (∀ s i, Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i * V s = V s * B s i) ∧
         (∀ s i, (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i = B s i * (V s)ᴴ) ∧
@@ -272,20 +295,9 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
   let B : ∀ s, MPTensor (Fin L → Fin d) (Fin (sdim s)) := fun s => C s.1 s.2
   let V : ∀ s, Matrix (Fin (∑ j, dim j)) (Fin (sdim s)) ℂ :=
     fun s => blockInclusion dim s.1 * W s.1 s.2
-  have hBsep : ∀ s t, s ≠ t → ∀ e : sdim t = sdim s,
-      ¬ GaugePhaseEquiv (e ▸ B t) (B s) := by
-    rintro ⟨j, a⟩ ⟨k, b⟩ hst e hGauge
-    dsimp only [sdim, B] at e hGauge
-    by_cases hjk : j = k
-    · subst k
-      have hba : b ≠ a := fun h => hst (by cases h; rfl)
-      exact hSep j b a hba e (by simpa only [eqRec_eq_cast] using hGauge)
-    · have hOrig : ∀ e' : dim k = dim j, ¬ GaugePhaseEquiv (e' ▸ A k) (A j) := by
-        intro e' h
-        exact hDistinct k j (Ne.symm hjk) e' (by simpa only [eqRec_eq_cast] using h)
-      exact (hPeriodic j).not_gaugePhaseEquiv_of_primitive_corners (hPeriodic k) hOrig hL
-        (C j a) (C k b) (W j a) (W k b) (hP j a) (hρ j a)
-        (hIso j a) (hIso k b) (hCoInt j a) (hCoInt k b) e hGauge
+  have hBsep : BlocksNotGaugePhaseEquiv B :=
+    blocksNotGaugePhaseEquiv_primitive_sectors_of_isPeriodic hPeriodic hDistinct hL C W hP hρ hSep
+      hIso hCoInt
   have hVIso (s) : (V s)ᴴ * V s = 1 := by
     change (blockInclusion dim s.1 * W s.1 s.2)ᴴ *
       (blockInclusion dim s.1 * W s.1 s.2) = 1
@@ -374,9 +386,8 @@ lines 1547--1570; DCCSP17, arXiv:1708.00029,
 Lemma lem:blocking-arbitrary, lines 434--451.
 
 **Scope restriction (common-period divisible lengths):** The conclusions
-concern lengths divisible by the chosen common blocking length. Uniform gaps
-for the other original residue lengths and identification of general GVBS
-presentations remain separate. See
+concern lengths divisible by the chosen common blocking length. The gap at
+every length, and the passage from a general GVBS presentation, are described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
 
@@ -412,31 +423,8 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd
   have hcover : R + L ≤ (R + 1) * L + 1 := by nlinarith [hL]
   exact exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_family
     (K := R + 1) (toTensorFromBlocks μ A) (fun _ => 1) B (fun _ => one_ne_zero)
-    ρ hP hρ hDistinct.forall_ne_transport hJoint h hh hcover hker
+    ρ hP hρ hDistinct hJoint h hh hcover hker
 
-/-- A finite periodic weighted family and eventual original open-chain kernels
-have a positive blocking length with one gap on every aligned volume.
-No faithful fixed-point witnesses or original sector inequivalence are supplied.
-The family may be empty. Source: Nachtergaele, arXiv:cond-mat/9410110,
-Theorem 1.2, site grouping at lines 825--836, and Section 3;
-DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary, lines 434--451. -/
-theorem exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family
-    (μ : Fin r → ℂ) (A : ∀ j, MPSTensor d (dim j)) (hμ : ∀ j, μ j ≠ 0)
-    (m : Fin r → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hh : h.PosSemidef)
-    (hker : ∀ᶠ n in Filter.atTop,
-      LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R n h).hamiltonian) =
-        ((groundSpace (toTensorFromBlocks μ A) n).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) :
-    ∃ L : ℕ, 0 < L ∧ ∃ γ : ℝ, 0 < γ ∧ ∀ N,
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) z →
-          z = 0 ∨ (γ : ℂ) ≤ z := by
-  have hL : 0 < ∏ j, m j := Finset.prod_pos fun j _ => (hPeriodic j).period_pos
-  exact ⟨∏ j, m j, hL,
-    exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd
-      μ A hμ m hPeriodic _ hL (fun j => Finset.dvd_prod_of_mem m (Finset.mem_univ j))
-      h hh hker⟩
 end MPSTensor
 
 end PeriodicBlockFamilyGap
@@ -479,7 +467,7 @@ theorem residual_cover_projection_defect_tendsto_zero_of_primitive_resolution
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hV : ∀ j, (V j)ᴴ * V j = 1) (hSum : ∑ j, V j * (V j)ᴴ = 1)
     (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
     (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
@@ -525,7 +513,7 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_prim
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hV : ∀ j, (V j)ᴴ * V j = 1) (hSum : ∑ j, V j * (V j)ᴴ = 1)
     (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
     (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
@@ -781,7 +769,9 @@ theorem exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_ke
   obtain ⟨R₀, hR₀, hCanonical⟩ := exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
     μ A hμ m hPeriodic
   exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
-    (toTensorFromBlocks μ A) hCanonical h hh hKernel
+    (toTensorFromBlocks μ A)
+    (fun W hW ↦ ⟨(hCanonical W hW).1, (hCanonical W hW).2.imp fun _ h ↦ ⟨h.1, fun N _ ↦ h.2 N⟩⟩)
+    h hh hKernel
 
 /-- One supplied positive interaction with eventual periodic-family open
 kernels has both an all-length finite gap and a common literal infinite-volume

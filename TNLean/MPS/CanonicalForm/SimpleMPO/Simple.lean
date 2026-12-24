@@ -66,9 +66,6 @@ variable {α : Type*} [Fintype α] {D : ℕ}
 /-- Two BNT presentations of tensors with the same positive-length matrix product vectors have
 gauge-phase equivalent representatives, matched by a bijection.
 
-The physical alphabet is relabelled by `Fin (Fintype.card α)`, where the uniqueness theorem
-`IsBNTSectorPresentation.equiv_of_sameMPV₂Pos` applies.
-
 Source: arXiv:1606.00608, Proposition 2.7, lines 1135--1148. -/
 private theorem exists_basis_gaugePhaseEquiv_of_presentations {α : Type*} [Fintype α]
     {D₁ : ℕ} {A : MPTensor α (Fin D₁)} {P Q : MPSTensor.SectorDecomposition α}
@@ -78,19 +75,11 @@ private theorem exists_basis_gaugePhaseEquiv_of_presentations {α : Type*} [Fint
       ∃ hdim : P.basisDim j = Q.basisDim (e j),
         MPTensor.GaugePhaseEquiv
           (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) (P.basis j)) (Q.basis (e j)) := by
-  classical
-  let f : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  obtain ⟨e, hEquiv⟩ := (hP.reindexPhysical f).equiv_of_sameMPV₂Pos (hQ.reindexPhysical f)
-    (fun _ _ _ ↦ rfl)
-  refine ⟨e, fun j ↦ ?_⟩
-  obtain ⟨hdim, hGauge⟩ := hEquiv j
-  refine ⟨hdim, ?_⟩
-  have hG := hGauge.toGaugePhaseEquiv
-  change MPTensor.GaugePhaseEquiv
-    (cast (congr_arg (fun n ↦ MPTensor (Fin (Fintype.card α)) (Fin n)) hdim)
-      (Kraus.reindexPhysical f (P.basis j))) (Kraus.reindexPhysical f (Q.basis (e j))) at hG
-  rw [← MPSTensor.reindexPhysical_cast_dim f hdim (P.basis j)] at hG
-  exact (MPSTensor.gaugePhaseEquiv_reindexPhysical_equiv f _ _).1 hG
+  obtain ⟨β, hβ⟩ := MPSTensor.SectorDecomposition.exists_equiv_mpvBlockPhaseEquiv
+    hQ.basis_normal hQ.blocks_not_gaugePhaseEquiv hP.basis_normal hP.blocks_not_gaugePhaseEquiv
+    (hQ.sameMPV₂Pos.symm.trans hP.sameMPV₂Pos).toNonzeroProportionalMPV₂.eventually
+  exact ⟨β, fun j ↦ (hβ j).symm.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor
+    (hP.basis_normal j) (hQ.basis_normal (β j))⟩
 
 /-- Nonnilpotency of all BNT representatives is independent of the chosen presentation.
 

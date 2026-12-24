@@ -175,25 +175,6 @@ a function of the Hamiltonian, the gap parameter and the input set.
     These inequalities apply to the original scalar and tensors directly.
 \end{proof}
 
-\begin{lemma}[Sequences with prescribed successive relations]
-    \label{lem:dependent_sequence_choice}
-    \lean{Nat.exists_dependent_sequence}
-    \leanok
-    Let $(X_i)_{i\ge0}$ be a family of sets, and let
-    $R_i\subseteq X_i\times X_{i+1}$ be a relation for each $i$.
-    Suppose every $x\in X_i$ has a successor $y\in X_{i+1}$ with
-    $(x,y)\in R_i$. For every prescribed $x_0\in X_0$, there is a sequence
-    $(x_i)_{i\ge0}$ beginning at $x_0$ such that
-    $(x_i,x_{i+1})\in R_i$ at every index.
-\end{lemma}
-\begin{proof}\leanok
-    This is~\cite[``Sequences with prescribed successive
-        relations'']{QICLean2026Blueprint}.
-    Choose for each $i$ a map $g_i:X_i\to X_{i+1}$ satisfying
-    $(x,g_i(x))\in R_i$ for every $x\in X_i$.
-    Recursively define $x_{i+1}=g_i(x_i)$ from the prescribed initial value.
-\end{proof}
-
 \begin{definition}[A common Gaussian-integer denominator]
     \label{def:lvv_gaussian_integer_denominator}
     \lean{TNLean.MPS.AreaLaw.HasGaussianIntegerDenominator}

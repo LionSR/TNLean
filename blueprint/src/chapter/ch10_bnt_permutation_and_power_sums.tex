@@ -90,37 +90,6 @@ The overlap dichotomy also shows that the MPV states of distinct normal
 blocks are non-proportional at arbitrarily large lengths, which enters the
 exact sector matching.
 
-\begin{lemma}[Non-equivalent irreducible TP blocks are eventually non-proportional]
-    \label{thm:not_gauge_phase_eventually_not_proportional}
-    \lean{MPSTensor.exists_ge_not_forall_mpv_eq_mul_of_not_gaugePhaseEquiv_of_irreducible_TP}
-    \lean{MPSTensor.exists_ge_not_forall_mpv_eq_mul_of_blocksNotGaugePhaseEquiv_of_irreducible_TP}
-    \leanok
-    \uses{def:gauge_phase_equiv,def:mpv_overlap,def:irreducible_tensor}
-    Let $A$ and $B$ be irreducible trace-preserving blocks whose
-    self-overlaps converge to $1$. If they are not gauge-phase equivalent,
-    then for every lower bound $N_0$ there is $N \ge N_0$ such that
-    $\ket{V^{(N)}(A)}$ is not proportional to $\ket{V^{(N)}(B)}$.
-    Consequently, in an already separated same-dimensional BNT block family,
-    any two distinct blocks have such non-proportional MPV states at
-    arbitrarily large lengths.
-\end{lemma}
-
-\begin{proof}\leanok
-    Suppose that for all sufficiently large $N$ one had
-    $\ket{V^{(N)}(A)}=c_N\ket{V^{(N)}(B)}$. Then
-    \begin{align}
-        O_{AA}(N) & = |c_N|^2O_{BB}(N),
-        \label{eq:bnt_proportional_overlap_identities} \\
-        O_{AB}(N) & = c_NO_{BB}(N).
-        \label{eq:bnt_perm_mixed_overlap}
-    \end{align}
-    Since $O_{AA}(N)\to1$ and $O_{BB}(N)\to1$, the identity
-    (\ref{eq:bnt_proportional_overlap_identities}) gives $|c_N|\to1$, and hence
-    (\ref{eq:bnt_perm_mixed_overlap}) gives $|O_{AB}(N)|\to1$. The irreducible
-    trace-preserving overlap decay theorem gives $O_{AB}(N)\to0$ when
-    $A\not\sim_{\mathrm{gp}}B$, a contradiction.
-\end{proof}
-
 \section{Newton--Girard identities and power-sum recovery}
 
 The coefficients $c_N^{(j)} = \sum_q \mu_{j,q}^N$ that appear in the

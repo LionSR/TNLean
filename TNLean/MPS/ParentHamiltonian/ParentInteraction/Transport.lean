@@ -548,35 +548,6 @@ theorem commute_parentRingInteraction_term_of_cyclic_windows_disjoint (A : MPTen
     (Finset.disjoint_left.mpr fun k hki hkj ↦ ?_) _ _
   exact hij k ((mem_map_ringWindow_iff hLN i k).mp hki) ((mem_map_ringWindow_iff hLN j k).mp hkj)
 
-/-- **Non-overlap positivity.** For terms of the parent interaction on the ring whose cyclic
-windows have no common site, the ordered cross term is nonnegative:
-\(0 ≤ \operatorname{Re}\langle h_i v, h_j v\rangle\). -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : CyclicWindowsDisjoint L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  haveI : NeZero N := NeZero.of_pos i.pos
-  LinearMap.IsSymmetricProjection.re_inner_apply_apply_nonneg_of_commute
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L i)
-    (isSymmetricProjection_toEuclideanLin_parentRingInteraction_term A L j)
-    (fun w ↦ by
-      rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, Module.End.mul_eq_comp,
-        Module.End.mul_eq_comp, ← Matrix.toEuclideanLin_mul, ← Matrix.toEuclideanLin_mul,
-        (commute_parentRingInteraction_term_of_cyclic_windows_disjoint A hLN hij).eq]) v
-
-/-- Non-overlap positivity for the cyclic-window overlap predicate: when the windows of the
-terms based at `i` and `j` do not overlap, their ordered cross term is nonnegative. -/
-theorem re_inner_parentRingInteraction_term_nonneg_of_not_cyclicWindowsOverlap
-    (A : MPTensor α (Fin D)) {L N : ℕ} (hLN : L ≤ N) {i j : Fin N}
-    (hij : ¬ cyclicWindowsOverlap N L i j) (v : EuclideanSpace ℂ (Fin N → α)) :
-    haveI : NeZero N := NeZero.of_pos i.pos;
-    0 ≤ (⟪Matrix.toEuclideanLin ((parentRingInteraction A L N).term i) v,
-      Matrix.toEuclideanLin ((parentRingInteraction A L N).term j) v⟫_ℂ).re :=
-  re_inner_parentRingInteraction_term_nonneg_of_cyclic_windows_disjoint A hLN
-    (CyclicWindowsDisjoint.of_not_cyclicWindowsOverlap hij) v
-
 /-- **The parent interaction on the ring is frustration free** whenever the periodic MPS vector
 on \(N\) sites is nonzero: its terms are positive semidefinite and annihilate that vector. This
 is the statement that every MPS is a ground state of a frustration-free parent Hamiltonian,

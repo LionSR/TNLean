@@ -64,13 +64,6 @@ theorem regularTweezerEquiv_symm_apply_twisted (t a b : G) :
     regularTweezerEquiv.symm (t * a, b, t * b) = (a, b, t * b) := by
   simp
 
-/-- In particular, the accessible conjugated torus closure can be removed locally.
-This is the group-coordinate cancellation of SCP10, lines 1958–1969. -/
-theorem regularTweezerEquiv_symm_apply_conjugated (g x a b : G) :
-    regularTweezerEquiv.symm (x⁻¹ * g * x * a, b, x⁻¹ * g * x * b) =
-      (a, b, x⁻¹ * g * x * b) :=
-  regularTweezerEquiv_symm_apply_twisted (x⁻¹ * g * x) a b
-
 variable [Fintype G] [DecidableEq G]
 
 /-- The unitary matrix of the source's controlled basis permutation. -/

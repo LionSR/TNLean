@@ -219,7 +219,8 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{lem:asym_covering_chain_matching,lem:asym_zero_module,thm:asym_separation,lem:asym_trace_additivity,lem:asym_ker_aug_separation,lem:asym_word_traces_tensor}
+    \uses{lem:asym_covering_chain_matching, lem:asym_zero_module, thm:asym_separation,
+        lem:asym_trace_additivity, lem:asym_word_traces_tensor}
     Because $U$ and $V$ are finite-dimensional over $\C$, their $F$-submodule
     lattices are both Noetherian and Artinian, so each module admits a
     composition series from $0$ to the whole space; its semisimplification
@@ -256,27 +257,8 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $V^{\mathrm{ss}}\cong M\oplus\mathbf0^{\oplus b}$; Schur's lemma on each
     coordinate projection rules out any submodule of $M$ isomorphic to
     $\mathbf0$. The nonempty-word form follows from
-    Lemma~\ref{lem:asym_ker_aug_separation}, and the tensor specialization
+    Lemma~\cite[``Positive-ideal separation of linear functionals'']{QICLean2026Blueprint}, and the tensor specialization
     follows from Lemma~\ref{lem:asym_word_traces_tensor}.
-\end{proof}
-
-\begin{lemma}[Positive-ideal separation of linear functionals]
-    \label{lem:asym_ker_aug_separation}
-    \lean{WordAlgebra.linearMap_eq_on_ker_aug}
-    \leanok
-    \uses{def:asym_word_algebra}
-    Two $\C$-linear functionals on $F$ agreeing on every nonempty word
-    agree on the positive ideal $F_+$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Positive-ideal separation of linear
-        functionals'']{QICLean2026Blueprint}.
-    Their difference agrees with $(\chi_1(1)-\chi_2(1))\cdot\mathrm{aug}$ on
-    every basis word, by induction on the monoid-algebra presentation, hence
-    on all of $F$ by linearity; on $F_+$ the augmentation vanishes, so the
-    two functionals agree there.
 \end{proof}
 
 \begin{lemma}[The zero module is the only simple module with trivial
@@ -372,23 +354,6 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     and its quotient.
 \end{proof}
 
-\begin{lemma}[Nilpotency from vanishing trace powers]
-    \label{thm:asym_nilpotent_trace_powers}
-    \lean{LinearMap.isNilpotent_of_forall_trace_pow_eq_zero}
-    \leanok
-    An endomorphism of a finite-dimensional complex vector space, all of
-    whose positive powers have vanishing trace, is nilpotent.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is~\cite[``Nilpotency from vanishing trace
-        powers'']{QICLean2026Blueprint}.
-    The characteristic polynomial is determined by the power sums of its
-    roots (Newton's identities), so vanishing trace powers force it to
-    equal $X^{\dim}$; the Cayley--Hamilton theorem then gives nilpotency.
-\end{proof}
-
 \begin{lemma}[Identification of a simple quotient with a target block]
     \label{thm:asym_identification}
     \lean{MPSTensor.exists_linearEquiv_wordModule_of_isSimpleModule_quotient}
@@ -403,14 +368,14 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{thm:asym_separation,lem:asym_ker_aug_separation,thm:asym_nilpotent_trace_powers}
+    \uses{thm:asym_separation}
     If $M/K$ were isomorphic to no $C_s$, Lemma~\ref{thm:asym_separation}
     would give $p\in F_+$ acting as the identity on $M/K$ and as zero on
     every $C_s$. Since the word trace of $M$ agrees with the sum of the
     word traces of the $C_s$ on every nonempty word, and $p\in F_+$,
-    Lemma~\ref{lem:asym_ker_aug_separation} shows that every positive power
+    Lemma~\cite[``Positive-ideal separation of linear functionals'']{QICLean2026Blueprint} shows that every positive power
     of the action of $p$ on $M$ has vanishing trace, so this action is
-    nilpotent by Lemma~\ref{thm:asym_nilpotent_trace_powers}. A nilpotent
+    nilpotent by Lemma~\cite[``Nilpotency from vanishing trace powers'']{QICLean2026Blueprint}. A nilpotent
     action of $p$ on $M$ descends to a nilpotent action on the quotient
     $M/K$, contradicting that $p$ acts there as the identity on a nonzero
     module.
@@ -472,12 +437,12 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
 \begin{proof}
     \leanok
-    \uses{thm:asym_separation,thm:asym_nilpotent_trace_powers}
+    \uses{thm:asym_separation}
     Otherwise Lemma~\ref{thm:asym_separation} applied to one member $C_{s_0}$
     of the family gives $u\in F_+$ acting as the identity on $C_{s_0}$;
     vanishing total word trace forces every positive power of the action of
     $u$ on the product of the modules in the family to have trace zero, so
-    this action is nilpotent by Lemma~\ref{thm:asym_nilpotent_trace_powers}.
+    this action is nilpotent by Lemma~\cite[``Nilpotency from vanishing trace powers'']{QICLean2026Blueprint}.
     A nilpotent action of $u$ contradicts its action as the identity on the
     nonzero summand $C_{s_0}$.
 \end{proof}

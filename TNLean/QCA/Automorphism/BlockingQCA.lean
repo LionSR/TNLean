@@ -38,6 +38,8 @@ translation.
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- Conjugate an original-chain star-automorphism by the quasi-local blocking equivalence.
 
 If `B` denotes `quasiLocalBlocking α L`, then this is the blocked-chain automorphism
@@ -110,11 +112,11 @@ theorem translationCovariant_blockedAutomorphism_iff
     (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] (L : ℕ) [NeZero L]
     (ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α) :
     TranslationCovariant (blockedAutomorphism α L ω) ↔
-      Commute ω (quasiLocalTranslation α (L : ℤ)) := by
+      Commute ω (quasiLocalTranslation ℤ α (L : ℤ)) := by
   rw [translationCovariant_iff_commute_one]
   constructor
   · intro h
-    change ω * quasiLocalTranslation α (L : ℤ) = quasiLocalTranslation α (L : ℤ) * ω
+    change ω * quasiLocalTranslation ℤ α (L : ℤ) = quasiLocalTranslation ℤ α (L : ℤ) * ω
     ext A
     let X := (quasiLocalBlocking α L).symm A
     have hX := DFunLike.congr_fun h.eq X
@@ -123,13 +125,13 @@ theorem translationCovariant_blockedAutomorphism_iff
       StarAlgEquiv.apply_symm_apply, StarAlgEquiv.symm_apply_apply,
       quasiLocalBlocking_translation, one_mul] using hBX
   · intro h
-    change blockedAutomorphism α L ω * quasiLocalTranslation _ 1 =
-      quasiLocalTranslation _ 1 * blockedAutomorphism α L ω
+    change blockedAutomorphism α L ω * quasiLocalTranslation ℤ _ 1 =
+      quasiLocalTranslation ℤ _ 1 * blockedAutomorphism α L ω
     ext A
-    change blockedAutomorphism α L ω (quasiLocalTranslation _ 1 A) =
-      quasiLocalTranslation _ 1 (blockedAutomorphism α L ω A)
-    have hA : ω (quasiLocalTranslation α (L : ℤ) (quasiLocalBlocking α L A)) =
-        quasiLocalTranslation α (L : ℤ) (ω (quasiLocalBlocking α L A)) := by
+    change blockedAutomorphism α L ω (quasiLocalTranslation ℤ _ 1 A) =
+      quasiLocalTranslation ℤ _ 1 (blockedAutomorphism α L ω A)
+    have hA : ω (quasiLocalTranslation ℤ α (L : ℤ) (quasiLocalBlocking α L A)) =
+        quasiLocalTranslation ℤ α (L : ℤ) (ω (quasiLocalBlocking α L A)) := by
       simpa only [StarAlgEquiv.mul_apply] using
         DFunLike.congr_fun h.eq (quasiLocalBlocking α L A)
     rw [blockedAutomorphism_apply, quasiLocalBlocking_translation, one_mul, hA,

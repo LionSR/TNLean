@@ -9,10 +9,9 @@ original prefix from a viable witness.
     \label{def:lvv_placement_linear_map}
     \lean{ManyBody.placeAlongHom}
     \leanok
-    \uses{lem:qc_placed_operators}
     For an injective map $e$ between finite sets of sites, let $\Phi_e(X)$ be the
     operator $X$ placed by $e$, with the matrix entries of
-    Lemma~\ref{lem:qc_placed_operators}. The map $\Phi_e$ is complex-linear.
+    Definition~\cite[``Placement along an injection'']{QICLean2026Blueprint}. The map $\Phi_e$ is complex-linear.
 \end{definition}
 
 \begin{lemma}[Order under placement of sites]
@@ -34,39 +33,6 @@ original prefix from a viable witness.
     Apply this to the positive difference in an operator inequality.
     Single-site placement is an injective placement followed by a relabelling
     of its single local coordinate.
-\end{proof}
-
-\begin{definition}[Penalties for a product basis vector]
-    \label{def:lvv_product_basis_penalty}
-    \lean{ManyBody.siteBasisPenalty,ManyBody.productBasisPenalty}
-    \leanok
-    On a finite set of $q$-dimensional sites, fix a basis configuration $b$.
-    Let $P_v$ be the on-site matrix diagonal in the standard basis, with
-    diagonal value zero at $b_v$ and one at every other basis level. Define
-    $A_b=\sum_v(P_v)_v$, with each penalty placed on its actual site.
-\end{definition}
-
-\begin{lemma}[The actual product-basis penalty]
-    \label{thm:lvv_product_basis_penalty}
-    \lean{ManyBody.siteBasisPenalty_posSemidef,
-        ManyBody.siteBasisPenalty_le_one,
-        ManyBody.productBasisPenalty_eq_diagonal,
-        ManyBody.isHermitian_productBasisPenalty,
-        ManyBody.isGapped_productBasisPenalty,
-        ManyBody.groundSpace_productBasisPenalty}
-    \leanok
-    \uses{def:lvv_product_basis_penalty}
-    Each $P_v$ is a positive contraction. In the full configuration basis,
-    $A_b$ is diagonal with entry $\#\{v:x_v\ne b_v\}$ at configuration $x$.
-    Consequently $A_b$ is gapped at energy zero with gap one, and its
-    zero-energy space is the line through $|b\rangle$. These assertions also
-    hold for the empty set of sites.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Placing a diagonal on-site operator gives the corresponding function of
-    the full configuration's coordinate. Summing gives the displayed count.
-    The count is zero at $b$ and at least one at every different configuration.
 \end{proof}
 
 \begin{definition}[The padded nearest-neighbour interaction]
@@ -93,7 +59,6 @@ original prefix from a viable witness.
     \label{thm:lvv_prefix_support}
     \lean{ManyBody.placeAlong_mem_supportedOperators_map}
     \leanok
-    \uses{lem:qc_placed_operators}
     An operator supported on a set $S$ of sites, placed along an embedding
     of the sites into a larger system, is supported on the image of $S$.
     In particular, placing an operator from the first $L$ sites into the
@@ -113,7 +78,7 @@ original prefix from a viable witness.
         ManyBody.BondInteraction.padded_term_le_one,
         ManyBody.BondInteraction.hamiltonian_padded}
     \leanok
-    \uses{def:lvv_padded_interaction,thm:lvv_prefix_support,thm:lvv_placement_order,thm:lvv_product_basis_penalty}
+    \uses{def:lvv_padded_interaction, thm:lvv_prefix_support, thm:lvv_placement_order}
     If $0\le h_j\le I$ is supported on $\{j,j+1\}$, then each
     $0\le\widehat h_j\le I$ is supported on $\{j,j+1\}$ and
     \begin{align*}
@@ -201,7 +166,7 @@ original prefix from a viable witness.
         TNLean.MPS.AreaLaw.cutOperator_placeAlong_castLEEmb,
         TNLean.MPS.AreaLaw.cutOperator_appended_penalty}
     \leanok
-    \uses{thm:lvv_padded_interaction_sum,thm:lvv_product_basis_penalty}
+    \uses{thm:lvv_padded_interaction_sum}
     Across the cut after the original $L$ sites, the embedded original
     Hamiltonian is $H\otimes I$, after numbering its left sites in their
     original order. The sum of the appended-site penalties is $I\otimes A_b$,
@@ -230,7 +195,8 @@ original prefix from a viable witness.
     \lean{TNLean.MPS.AreaLaw.norm_paddedGroundVector,
         TNLean.MPS.AreaLaw.isGapped_paddedInteraction}
     \leanok
-    \uses{def:lvv_padded_ground_vector,thm:lvv_padding_tensor_coordinates,thm:lvv_product_basis_penalty,thm:lvv_right_basis_extension}
+    \uses{def:lvv_padded_ground_vector, thm:lvv_padding_tensor_coordinates,
+        thm:lvv_right_basis_extension}
     Suppose $\Gamma$ is a unit vector and $H$ is gapped at $E$ with gap
     $\Delta>0$, with ground space the line through $\Gamma$.
     Set $g=\min\{\Delta,1\}$.
@@ -242,7 +208,7 @@ original prefix from a viable witness.
     In the coordinates of Lemma~\ref{thm:lvv_padding_tensor_coordinates},
     $\widehat H=H\otimes I+I\otimes A_b$ and
     $\widehat\Gamma=\Gamma\otimes|b\rangle$. By
-    Lemma~\ref{thm:lvv_product_basis_penalty}, $A_b$ is gapped at zero with
+    Lemma~\cite[``The penalty of a basis configuration'']{QICLean2026Blueprint}, $A_b$ is gapped at zero with
     gap one and ground space the line through $|b\rangle$. The eigenvalues of
     $\widehat H$ are the sums $\lambda+\mu$ of eigenvalues of $H$ and $A_b$.
     Such a sum equals $E$ only when $\lambda=E$ and $\mu=0$, and is otherwise

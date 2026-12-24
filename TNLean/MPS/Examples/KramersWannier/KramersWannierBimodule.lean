@@ -7,7 +7,7 @@ import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.Operator.Fusion.MPOSymmetry
 import TNLean.MPS.Operator.PairAlphabet
 import QICLean.Kraus.BlockingTransfer

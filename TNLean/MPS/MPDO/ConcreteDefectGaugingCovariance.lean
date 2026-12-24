@@ -179,13 +179,6 @@ namespace LocallyOrthogonalDefectSystem
 variable {d : ℕ} {G X : Type*} [Group G] [Fintype X] [DecidableEq X] [MulAction G X]
   {dim : X → ℕ}
 
-/-- When the block index set is `Fin g`, the local-orthogonality field is precisely
-`MPSTensor.IsBNTLocallyOrthogonal`. -/
-theorem isBNTLocallyOrthogonal_blocks {g : ℕ} [MulAction G (Fin g)] {dim' : Fin g → ℕ}
-    (S : LocallyOrthogonalDefectSystem d G (Fin g) dim') :
-    MPSTensor.IsBNTLocallyOrthogonal S.blocks :=
-  S.locallyOrthogonal
-
 variable (S : LocallyOrthogonalDefectSystem d G X dim)
 
 /-- The two-site defect vector `v(a, b, x)_{u, v}` of the system `S`

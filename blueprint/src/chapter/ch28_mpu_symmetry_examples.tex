@@ -6,13 +6,13 @@
     \label{ex:all-phases-under-conjugation}
     \notready
     \discussion{5715}
-    \uses{conjphs,prop:conjsym-strict-equiv,corconj,cor:sympl-to-orthogonal}
+    \uses{conjphs, prop:conjsym-strict-equiv, corconj}
     Let $u_+=v_+=\Id_{r\ell}$ and
     $u_-=v_-=\operatorname{diag}(-1,1,\ldots,1)$. If at least one of $r$ and
     $\ell$ is odd, $(u_+,v_+)$ and $(u_+,v_-)$ realize the two classes of
     Theorem~\ref{conjphs}. If both are even, the four pairs $(u_\pm,v_\pm)$
     realize the four Case I classes. Multiplying by the matrix $R$ of
-    Lemma~\ref{cor:sympl-to-orthogonal} realizes the four Case II classes.
+    Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint} realizes the four Case II classes.
     % Source lines: paper_v2.tex 1845--1876.
 \end{lemma}
 
@@ -66,7 +66,8 @@
     \lean{MPOTensor.conjugation_evenRank_eight_phases_pointwiseStandardForm}
     \leanok
     \discussion{7019}
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,cor:sympl-to-orthogonal,thm:mpu_standard_form_canonical_representative}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,
+        thm:mpu_standard_form_canonical_representative}
     Suppose $\ell$ and $r$ are positive and even, and fix an identification of
     $\mathbb C^\ell\otimes\mathbb C^r$ with $\mathbb C^d\otimes\mathbb C^d$.
     Then there exist eight canonical-form conjugation-invariant tensors on
@@ -83,11 +84,12 @@
 
 \begin{proof}
     \leanok
-    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv,corconj,cor:sympl-to-orthogonal,thm:mpu_standard_form_canonical_representative,lem:mpu_conjugation_gate_path_determinants}
+    \uses{cor:mpu_conjugation_even_rank_pointwise_standard_form_strict_equiv, corconj,
+        thm:mpu_standard_form_canonical_representative, lem:mpu_conjugation_gate_path_determinants}
     Let $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\dots,1)\}$ in the chosen
     identification, and let $R_{\ell,r}$ denote $\Id_{\ell r/4}\otimes R$ after
     regrouping into even pairs, with $R$ as in
-    Lemma~\ref{cor:sympl-to-orthogonal}. The four orthogonal pairs
+    Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}. The four orthogonal pairs
     $(u_\pm,v_\pm)$ and four symplectic pairs
     $(R_{\ell,r}u_\pm,v_\pm R_{r,\ell})$ yield eight canonical-form
     conjugation-invariant tensors by
@@ -159,7 +161,7 @@
         MPOTensor.ConjugationExamples.det_regroupedR}
     \leanok
     \discussion{5715}
-    \uses{prop1conj,corconj,cor:sympl-to-orthogonal,def:mpu_tensor_from_two_gates}
+    \uses{prop1conj, corconj, def:mpu_tensor_from_two_gates}
     Fix an identification of $\mathbb C^\ell\otimes\mathbb C^r$ with
     $\mathbb C^d\otimes\mathbb C^d$, and let
     $u_\pm,v_\pm\in\{\Id,\operatorname{diag}(-1,1,\ldots,1)\}$, with $u_+=v_+=\Id$.
@@ -174,14 +176,14 @@
         u'_\pm & =(\Id_{r\ell/4}\otimes R)u_\pm, &
         v'_\pm & =v_\pm(\Id_{r\ell/4}\otimes R),
     \end{align}
-    with $R$ the matrix of Lemma~\ref{cor:sympl-to-orthogonal}. Then the
+    with $R$ the matrix of Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}. Then the
     tensor in standard form with gates $u'_\pm,v'_\pm$ generates a
     conjugation-invariant MPU, the gates are in Case II, and
     \begin{align}
         \det u'_\pm & =\pm(-1)^{r\ell/4}, & \det v'_\pm & =\pm(-1)^{r\ell/4}.
     \end{align}
     The source prints $v'_\pm=(\Id\otimes R)v_\pm$; the matrix $R$ acts on
-    the input of $v'_\pm$, as in Lemma~\ref{cor:sympl-to-orthogonal}
+    the input of $v'_\pm$, as in Lemma~\cite[``Reduction of the symplectic case to real matrices'']{QICLean2026Blueprint}
     \cite{gap:mpu_conjugation_example_r_side}.
     % Source lines: paper_v2.tex 1847--1876.
 \end{lemma}
@@ -579,35 +581,6 @@
     calculation.
 \end{proof}
 
-\begin{lemma}[Unitarity of the swap operator]
-    \label{thm:mpu_swap_matrix_unitary}
-    \lean{Matrix.swapMatrix_isUnitaryBetween}
-    \leanok
-    Let $d\in\N$. On $\C^d\otimes\C^d$, let $\mathbb S$ be the swap operator
-    used in \cite[Section~VII]{Cirac2017MPU}, defined on the standard basis by
-    $\mathbb S(e_k\otimes e_\ell)=e_\ell\otimes e_k$. With columns indexed by
-    source coordinates $(k,\ell)$ and rows indexed by target coordinates
-    $(i,j)$, its entries are
-    \begin{align}
-        \mathbb S_{(i,j),(k,\ell)} & =\delta_{i,\ell}\delta_{j,k}.
-    \end{align}
-    Then $\mathbb S$ is unitary between the two product-coordinate orders:
-    \begin{align}
-        \mathbb S^\dagger\mathbb S & =\Id, \\
-        \mathbb S\mathbb S^\dagger & =\Id.
-    \end{align}
-    % Operator characterization: paper_v2.tex lines 1316--1320.
-    % Section VII uses: lines 1999--2034, equations eq:SF_u1_u3,
-    % eq:uv2_U2, and eq:uv2_U3; the unitary interpolation has endpoint
-    % S at lines 2148--2150.
-\end{lemma}
-
-\begin{proof}\leanok
-    The swap operator is self-adjoint and involutive, so
-    $\mathbb S^\dagger=\mathbb S$ and $\mathbb S^2=\Id$. Substitution gives
-    both identities.
-\end{proof}
-
 \begin{lemma}[The shift products $U_2$ and $U_3$ are strictly equivalent]
     \label{thm:mpu_shift_products_strictly_equivalent}
     \lean{MPOTensor.shiftExampleU₂_strictlyEquivalent_shiftExampleU₃,
@@ -676,10 +649,7 @@
     \label{thm:mpu_shift_trace_weight_normalized}
     \lean{MPOTensor.shiftPaperWeight_posSemidef,
         MPOTensor.shiftPaperWeight_posDef,
-        MPOTensor.shiftPaperWeight_trace,
-        MPOTensor.shiftPaperWeightSquared_posSemidef,
-        MPOTensor.shiftPaperWeightSquared_posDef,
-        MPOTensor.shiftPaperWeightSquared_trace}
+        MPOTensor.shiftPaperWeight_trace}
     \leanok
     \uses{def:mpu_shift_trace_weight}
     For every $d\in\mathbb N$, the matrix $\rho_d$ is positive semidefinite. If
@@ -687,8 +657,6 @@
     \begin{align}
         \tr(\rho_d) & =1.
     \end{align}
-    Under the same hypothesis, $\rho_{d^2}$ is positive definite with trace one;
-    it is positive semidefinite for every $d$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -699,7 +667,6 @@
     \begin{align}
         \tr(\rho_d) & =d^{-1}\tr(\Id_d)=d^{-1}d=1.
     \end{align}
-    Replacing $d$ by $d^2$ proves the product-space statements.
 \end{proof}
 
 \begin{definition}[Trace-normalized source factors for the right shift]
@@ -1042,8 +1009,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_swap_matrix_unitary}
-    The swap is unitary by Lemma~\ref{thm:mpu_swap_matrix_unitary}. Kronecker
+    The swap is unitary by Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}. Kronecker
     products preserve isometries, and a square isometry is unitary. Thus both
     factors are unitary. Closure of the unitary matrices under multiplication
     gives the two ordered products.
@@ -1214,7 +1180,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:mpu_source_weight,thm:threeMPU_normalized_source_gates,thm:mpu_source_u_open_two_site,thm:threeMPU_four_spin_matrix_unitarity,thm:mpu_swap_matrix_unitary}
+    \uses{def:mpu_source_weight, thm:threeMPU_normalized_source_gates,
+        thm:mpu_source_u_open_two_site, thm:threeMPU_four_spin_matrix_unitarity}
     For the identity family, take
     $X_1(i,\gamma;r)=\delta_{i,r}$ and
     $X_2(\alpha,i;\ell)=\delta_{i,\ell}$. For the unblocked third family, take
@@ -1223,7 +1190,7 @@
         X_2((a,b),i;\ell) & =d^{-1/2}\delta_{a,i}\delta_{b,\ell}.
     \end{align}
     Its gates are the swap, which is unitary by
-    Lemma~\ref{thm:mpu_swap_matrix_unitary}.
+    Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}.
     The reciprocal scalars cancel in both contractions. Summing the Gram
     entries proves $X_1^*(\Id\otimes\rho)X_1=\Id$ and $X_2^*X_2=\Id$, with
     $\rho=d^{-2}\Id_{d^2}$ for the third family and $\rho=1$ for the identity.
@@ -1384,7 +1351,8 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{threeMPU2,thm:threeMPU_supplied_decompositions,def:mpu_source_weight,def:mpu_supplied_two_site_standard_form,thm:mpu_swap_matrix_unitary}
+    \uses{threeMPU2, thm:threeMPU_supplied_decompositions, def:mpu_source_weight,
+        def:mpu_supplied_two_site_standard_form}
     The physical swap exchanges the two output indices of each tensor.
     For the first family, retain the identity family's half factors and
     replace its unshifted gate by the swap. For the second family, choose
@@ -1407,7 +1375,7 @@
     \end{align}
     which is the entry of $\widetilde{\mathcal U}_2$ with output
     $(i_1,i_2)$, input $(j_1,j_2)$, and bond indices $\alpha,\gamma$.
-    The swap is unitary by Lemma~\ref{thm:mpu_swap_matrix_unitary}, so
+    The swap is unitary by Lemma~\cite[``Unitarity of the swap matrix'']{QICLean2026Blueprint}, so
     both gates are unitary. With $\rho=d^{-2}\Id_{d^2}$, the Gram sums are
     \begin{align}
         \bigl(X_1^*(\Id\otimes\rho)X_1\bigr)_{r,r'}

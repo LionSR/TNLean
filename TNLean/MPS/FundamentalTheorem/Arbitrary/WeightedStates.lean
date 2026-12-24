@@ -67,12 +67,6 @@ noncomputable def nonzeroSpectrum {m : ℕ} (M : Matrix (Fin m) (Fin m) ℂ) : M
 def StatesDependentAt {D₁ D₂ : ℕ} (A : MPSTensor d D₁) (B : MPSTensor d D₂) (N : ℕ) : Prop :=
   ∃ a b : ℂ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ σ : Fin N → Fin d, a * mpv A σ = b * mpv B σ
 
-private theorem trace_reindex {n k : ℕ} (e : Fin n × Fin k ≃ Fin (n * k))
-    (M : Matrix (Fin n × Fin k) (Fin n × Fin k) ℂ) :
-    Matrix.trace (Matrix.reindex e e M) = Matrix.trace M := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.reindex_apply, Matrix.submatrix_apply]
-  exact Equiv.sum_comp e.symm fun x => M x x
-
 /-- Word evaluation in `A ⊗ M`. -/
 theorem evalWord_weightTensor {D m : ℕ} (A : MPSTensor d D) (M : Matrix (Fin m) (Fin m) ℂ)
     (w : List (Fin d)) :
@@ -90,7 +84,7 @@ theorem trace_evalWord_weightTensor {m D : ℕ} (A : MPSTensor d D)
     (M : Matrix (Fin m) (Fin m) ℂ) (w : List (Fin d)) :
     Matrix.trace (Kraus.evalWord (weightTensor A M) w) =
       Matrix.trace (Kraus.evalWord A w) * Matrix.trace (M ^ w.length) := by
-  rw [evalWord_weightTensor, trace_reindex, Matrix.trace_kronecker]
+  rw [evalWord_weightTensor, Matrix.trace_reindex, Matrix.trace_kronecker]
 
 /-- The states of `A ⊗ M`: `V_N(A ⊗ M) = tr M^N · V_N(A)`. -/
 theorem mpv_weightTensor {m D : ℕ} (A : MPSTensor d D) (M : Matrix (Fin m) (Fin m) ℂ) {N : ℕ}
@@ -146,7 +140,7 @@ theorem trace_mixedTransfer_pow {D₁ D₂ : ℕ} (X : MPSTensor d D₁) (Y : MP
     Matrix.trace (mixedTransfer X Y ^ N) = ∑ σ : Fin N → Fin d, star (mpv X σ) * mpv Y σ := by
   rw [mixedTransfer, evalWord_sum_pow, Matrix.trace_sum]
   refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [evalWord_mixed, trace_reindex, Matrix.trace_kronecker]
+  rw [evalWord_mixed, Matrix.trace_reindex, Matrix.trace_kronecker]
   simp only [mpv_eq, coeff_eq, Matrix.trace, Matrix.diag_apply, Matrix.map_apply, star_sum]
 
 /-! ### Weighted states -/

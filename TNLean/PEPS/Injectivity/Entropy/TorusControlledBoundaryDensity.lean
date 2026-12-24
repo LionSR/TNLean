@@ -16,11 +16,10 @@ operation is unitary and is chosen before the closures and their coefficients.
 Its actual coefficient factorization separates one fixed boundary factor and
 one fixed region ancillary vector.
 
-**Scope restriction (SCP10 Theorem 6.9):** The actual closed-cell region is simply
-connected, and fixed complementary loops with the required winding are supplied.
-Existence of these loops for the paper's disk geometry and transfer to arbitrary
-original site tensors remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
-No cross-Gram identity or physical factorization is assumed.
+**Scope restriction (SCP10 Theorem 6.9):** The actual closed-cell region is simply connected,
+and fixed complementary loops with the required winding are supplied. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No cross-Gram identity or physical
+factorization is assumed.
 
 Source: arXiv:1001.3807, lines 1935–1990 and 2027–2072.
 
@@ -73,8 +72,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

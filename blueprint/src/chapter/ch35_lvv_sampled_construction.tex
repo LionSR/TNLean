@@ -152,8 +152,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 
 \begin{lemma}[A complete step with fixed polynomial bounds]
     \label{thm:lvv_sampled_successor}
-    \lean{TNLean.MPS.AreaLaw.exists_sampled_viable_successor_polynomial_explicit_energy_degree,
-        TNLean.MPS.AreaLaw.exists_sampled_viable_successor_polynomial}
+    \lean{TNLean.MPS.AreaLaw.exists_sampled_viable_successor_polynomial}
     \leanok
     \uses{def:lvv_successive_precision,def:lvv_successive_step,def:lvv_size_trimming_selection}
     Fix $q\ge2$, $\Delta>0$, $\eta>0$, an integer $a\ge1$, and an upper bound $B$ for
@@ -188,9 +187,7 @@ Section~\ref{sec:lvv_successive_construction} does not need this bound.
 
 \begin{lemma}[Successive viable families]
     \label{thm:lvv_sampled_successive_families}
-    \lean{TNLean.MPS.AreaLaw.exists_sampled_successive_viable_sets_polynomial_explicit_energy_degree,
-        TNLean.MPS.AreaLaw.exists_sampled_successive_viable_sets_polynomial_total_cardinality,
-        TNLean.MPS.AreaLaw.exists_sampled_successive_viable_sets_polynomial}
+    \lean{TNLean.MPS.AreaLaw.exists_sampled_successive_viable_sets_polynomial}
     \leanok
     \uses{def:lvv_successive_step,def:lvv_size_trimming_selection}
     Under the hypotheses of Lemma~\ref{thm:lvv_sampled_successor}, there

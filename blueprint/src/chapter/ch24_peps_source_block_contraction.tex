@@ -125,27 +125,6 @@ product (Definition~\ref{def:finite_kronecker_product}):
     \end{align}
 \end{proof}
 
-\begin{lemma}[Contraction on a prescribed pure input]
-    \label{thm:peps_pure_source_contraction}
-    \lean{QuantumCircuit.Party.Word.sourceContraction_preparedDensityCoefficient_pure_eq_mul}
-    \leanok
-    \uses{def:peps_pure_source_matrix,def:peps_prepared_density_coefficient,def:finite_kronecker_product}
-    In the bases of Definition~\ref{def:peps_source_slot_basis} with
-    $K_e=I_e\times J_e$, for any $X_e\in\C^{K_e\times K_e}$, $\psi\in\mathcal H$,
-    and $H(\alpha,\beta)=K_T(\alpha)|\psi\rangle\langle\psi|K_{T'}(\beta)^\dagger$,
-    \begin{align}
-        \mathcal C_H(X)
-         & =A_{T,\psi}\mathcal X A_{T',\psi}^\dagger.
-        \label{eq:peps_pure_source_contraction}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_pure_source_density_coefficient,thm:peps_source_column_contraction}
-    Substitute (\ref{eq:peps_pure_source_density_coefficient}) into $H(\alpha,\beta)$
-    and apply (\ref{eq:peps_source_column_contraction}).
-\end{proof}
-
 \begin{lemma}[Mixed products of party matrices]
     \label{thm:peps_party_product_conjugation}
     \lean{Matrix.piKronecker_mul}

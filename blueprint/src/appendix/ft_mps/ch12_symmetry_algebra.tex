@@ -118,8 +118,6 @@ $\sigma(h)$ acts first on the index.
     \end{tenkzequation}
 \end{proof}
 
-
-
 \subsection{Linear physical-index rotations}
 
 The same bookkeeping applies to a general matrix acting on the physical index.
@@ -184,70 +182,3 @@ The same bookkeeping applies to a general matrix acting on the physical index.
     entries of $W^{\otimes L}$.
 \end{proof}
 
-\section{Cocycle equivalence and coboundaries}
-\label{sec:app_symmetry_cocycles}
-
-With coboundaries and cohomology defined as in
-Definitions~\ref{def:is_coboundary} and~\ref{def:cohomologous_to}, let
-$\omega_1,\omega_2:G\times G\to\C^\times$ be arbitrary scalar $2$-cochains.
-
-\begin{lemma}[Cohomology relation is an equivalence relation]%
-    \label{thm:cohomologous_equivalence}
-    \lean{ScalarCohomology.isMulCoboundary₂_div_self,
-        ScalarCohomology.isMulCoboundary₂_div_symm,
-        ScalarCohomology.isMulCoboundary₂_div_trans}
-    \leanok
-    \uses{def:cohomologous_to}
-    The relation ``cohomologous to'' is reflexive, symmetric, and
-    transitive on the set of $\C^\times$-valued scalar $2$-cochains, and
-    therefore also on the subset of cocycles.
-\end{lemma}
-
-\begin{proof}\leanok\uses{def:cohomologous_to}
-    The trivial cochain $\varphi=1$ establishes reflexivity, replacing $\varphi$
-    by $\varphi^{-1}$ gives symmetry, and pointwise multiplication of the
-    relating $1$-cochains $\varphi$ and $\psi$ in
-    (\ref{eq:symmetry_cohomologous}) establishes transitivity.
-\end{proof}
-
-
-\begin{lemma}[Cohomologous cochains differ by a coboundary]%
-    \label{thm:coboundary_iff_cohomologous_one}
-    \lean{ScalarCohomology.isMulCoboundary₂_div_iff_quotient_mk_eq}
-    \leanok
-    \uses{def:is_coboundary,def:cohomologous_to}
-    Two scalar $2$-cochains satisfy $\omega_1\sim\omega_2$ if and only if
-    the pointwise ratio $\omega_1\omega_2^{-1}$ is a coboundary. In
-    particular, $\omega$ is a coboundary if and only if $\omega \sim \Id$,
-    where $\Id(g,h)=1$ for all $g,h$.
-    Equivalently, $\omega_1$ and $\omega_2$ have the same image in
-    $C^2(G,\C^\times)/B^2(G,\C^\times)$, where $C^2$ is the group of all
-    scalar two-cochains and $B^2$ its subgroup of coboundaries. This quotient
-    includes arbitrary cochains, not only cocycles.
-\end{lemma}
-
-\begin{proof}\leanok\uses{def:is_coboundary,def:cohomologous_to}
-    Dividing both sides of (\ref{eq:symmetry_cohomologous}) by
-    $\omega_2(g,h)$ and reordering the factors of
-    $\varphi(g)\varphi(h)\varphi(gh)^{-1}$ in the commutative group
-    $\C^\times$ identify $\omega_1\omega_2^{-1}$ as a coboundary; for
-    $\omega_2=\Id$ the ratio reduces to $\omega_1$ itself.
-    Equality in the quotient by $B^2$ is exactly membership of
-    $\omega_1\omega_2^{-1}$ in $B^2$.
-\end{proof}
-
-\begin{lemma}[Coboundary changes preserve the cocycle equation]%
-    \label{thm:cochain_coboundary_preserves_cocycle}
-    \lean{ScalarCohomology.isMulCocycle₂_of_isMulCoboundary₂_div}
-    \leanok
-    \uses{def:cohomologous_to,def:is_cocycle}
-    If two scalar two-cochains $\omega_1$ and $\omega_2$ are
-    cohomologous and $\omega_2$ is a cocycle, then $\omega_1$ is a cocycle.
-\end{lemma}
-
-\begin{proof}\leanok\uses{def:cohomologous_to,def:is_cocycle}
-    Write $\omega_1(g,h)=\varphi(g)\varphi(h)\varphi(gh)^{-1}\omega_2(g,h)$.
-    Substituting in the cocycle equation for $\omega_1$ leaves the common
-    factor $\varphi(g)\varphi(h)\varphi(k)\varphi(ghk)^{-1}$ multiplying
-    the two sides of the cocycle equation for $\omega_2$.
-\end{proof}

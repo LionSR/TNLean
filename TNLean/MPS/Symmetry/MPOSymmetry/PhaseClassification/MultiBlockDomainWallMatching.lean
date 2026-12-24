@@ -941,32 +941,13 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
       (hτPSD x₁) (hK x₁) (hSupport x₁) (hC x₁) hC₁N hC₁U
     obtain ⟨hK₂', hS₂', hC₂'eq, hC₂'N, hC₂'U⟩ := hCast hd2 (K x₂) (b x₂) (C x₂) (τ x₂)
       (hτPSD x₂) (hK x₂) (hSupport x₂) (hC x₂) hC₂N hC₂U
-    have hGP12 : ∀ {y₁ y₂ : Fin s} (hy : y₁ = y₂) (h1 : E x₁ = D₀ y₁) (h2 : E x₂ = D₀ y₂)
-        (U₁ : Matrix.unitaryGroup (Fin (D₀ y₁)) ℂ) (U₂ : Matrix.unitaryGroup (Fin (D₀ y₂)) ℂ),
-        (∀ i, cast (congrArg (MPSTensor d) h1) (C x₁) i =
-          ω x₁ • (U₁ : Matrix _ _ ℂ) * A₀ y₁ i * (U₁ : Matrix _ _ ℂ)ᴴ) →
-        (∀ i, cast (congrArg (MPSTensor d) h2) (C x₂) i =
-          ω x₂ • (U₂ : Matrix _ _ ℂ) * A₀ y₂ i * (U₂ : Matrix _ _ ℂ)ᴴ) →
+    have hGP12 : ∀ {y₁ y₂ : Fin s} (hy : y₁ = y₂) (h1 : E x₁ = D₀ y₁) (h2 : E x₂ = D₀ y₂),
+        GaugePhaseEquiv (A₀ y₁) (cast (congrArg (MPSTensor d) h1) (C x₁)) →
+        GaugePhaseEquiv (A₀ y₂) (cast (congrArg (MPSTensor d) h2) (C x₂)) →
         GaugePhaseEquiv (cast (congrArg (MPSTensor d) h1) (C x₁))
           (cast (congrArg (MPSTensor d) (h2.trans (congrArg D₀ hy.symm))) (C x₂)) := by
-      rintro y₁ _ rfl h1 h2 U₁ U₂ hU₁ hU₂
-      have hωne : ∀ x, ω x ≠ 0 := fun x h0 ↦ by
-        have h := hω x; rw [h0, norm_zero] at h; exact zero_ne_one h
-      let M₁ : Matrix (Fin (D₀ y₁)) (Fin (D₀ y₁)) ℂ := U₁
-      let M₂ : Matrix (Fin (D₀ y₁)) (Fin (D₀ y₁)) ℂ := U₂
-      have hM₁ : M₁ᴴ * M₁ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₁.property
-      have hM₂ : M₂ᴴ * M₂ = 1 := Matrix.mem_unitaryGroup_iff'.mp U₂.property
-      let G : GL (Fin (D₀ y₁)) ℂ := ⟨M₂ * M₁ᴴ, M₁ * M₂ᴴ,
-        by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc M₁ᴴ M₁, hM₁, Matrix.one_mul,
-          show M₂ * M₂ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₂.property],
-        by simp only [Matrix.mul_assoc, ← Matrix.mul_assoc M₂ᴴ M₂, hM₂, Matrix.one_mul,
-          show M₁ * M₁ᴴ = 1 from Matrix.mem_unitaryGroup_iff.mp U₁.property]⟩
-      refine ⟨G, ω x₂ / ω x₁, div_ne_zero (hωne x₂) (hωne x₁), fun i ↦ ?_⟩
-      change cast (congrArg (MPSTensor d) (h2.trans (congrArg D₀ rfl))) (C x₂) i =
-        (ω x₂ / ω x₁) • ((M₂ * M₁ᴴ) * cast (congrArg (MPSTensor d) h1) (C x₁) i * (M₁ * M₂ᴴ))
-      rw [hU₂ i, hU₁ i]
-      simp only [M₁, M₂, Matrix.mul_smul, Matrix.smul_mul, smul_smul, div_mul_cancel₀ _ (hωne x₁),
-        Matrix.mul_assoc, ← Matrix.mul_assoc M₁ᴴ M₁, hM₁, Matrix.one_mul]
+      rintro y₁ _ rfl h1 h2 hG₁ hG₂
+      exact hG₁.symm.trans hG₂
     exact domainWall_collision_contradiction hHerm hLim hΔ hBGS hGap x₁ x₂ rfl rfl
       (fun n ↦ B n x₁) (fun n ↦ B n x₂) (fun _ ↦ rfl) (fun _ ↦ rfl)
       (fun n ↦ hBNorm n x₁) (fun n ↦ hBU n x₁) (fun n ↦ hBNorm n x₂) (fun n ↦ hBU n x₂)
@@ -975,7 +956,9 @@ theorem injective_limit_block_matching_of_uniform_gap {d s : ℕ} {D₀ k E : Fi
       (hbLim x₁) (hbLim x₂) (hτLim x₁) (hτLim x₂) hb₁U hb₂U (hτPSD x₁) (hτPSD x₂)
       hτ₁Fix hτ₁Tr hτ₂Fix hτ₂Tr hb₁Dim hb₂Dim hq0 hq1 (fun n ↦ hSpecB n x₁)
       (fun n ↦ hSpecB n x₂) hb₁Spec hb₂Spec hK₁' hK₂' hS₁' hS₂' hC₁'eq hC₂'eq hC₁'N hC₁'U
-      hC₂'N hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂) (U x₁) (U x₂) (hU x₁) (hU x₂))
+      hC₂'N hC₂'U (hGP12 hEq (hdim x₁) (hdim x₂)
+        (gaugePhaseEquiv_of_unitary (hω x₁) (U x₁) (hU x₁))
+        (gaugePhaseEquiv_of_unitary (hω x₂) (U x₂) (hU x₂)))
   exact ⟨Equiv.ofBijective σ₀ (Finite.injective_iff_bijective.mp hInj), hdim, ω, U, hω, hU⟩
 
 end MPSTensor.MPOSymmetry

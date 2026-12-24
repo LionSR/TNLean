@@ -209,8 +209,8 @@ theorem commute_stackLeftHom_stackRightHom (x : QuasiLocalAlgebra α) (y : Quasi
     obtain ⟨Λ, A, rfl⟩ := exists_supportedIn a; obtain ⟨Γ, B, rfl⟩ := exists_supportedIn b
     change Commute (stackLeftHom α β (quasiLocalObservable α Λ A))
       (stackRightHom α β (quasiLocalObservable β Γ B))
-    rw [← quasiLocalObservable_localInclusion α Finset.subset_union_left A,
-      ← quasiLocalObservable_localInclusion β (Finset.subset_union_right (s₁ := Λ)) B,
+    rw [← quasiLocalObservable_localInclusion (fun _ ↦ α) Finset.subset_union_left A,
+      ← quasiLocalObservable_localInclusion (fun _ ↦ β) (Finset.subset_union_right (s₁ := Λ)) B,
       stackLeftHom_obs, stackRightHom_obs, commute_iff_eq, ← map_mul, ← map_mul]
     exact congrArg (quasiLocalObservable (α × β) (Λ ∪ Γ))
       ((EquivLike.injective (stackLocalEquiv α β (Λ ∪ Γ))) <| by

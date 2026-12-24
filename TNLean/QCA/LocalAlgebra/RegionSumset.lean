@@ -37,6 +37,8 @@ open scoped Pointwise
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- The finite-region sumset \(\Lambda + \mathcal N\), formed using pointwise addition on
 `Finset ℤ`.
 

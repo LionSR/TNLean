@@ -23,18 +23,6 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance routeCompositionWidthSix : Fact (6 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeCompositionHeightFive : Fact (5 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance routeCompositionWidthFour : Fact (4 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeCompositionHeightThree : Fact (3 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance routeCompositionWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeCompositionHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 private theorem target_eq (v : X) (i : Fin 12) :

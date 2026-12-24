@@ -105,28 +105,6 @@ private theorem windowMiddleFiber_leftMap
     (Kraus.evalWord B (List.ofFn v) * boundaryFamilyEquiv (D := F) (Fin r → α) y τ)
 
 omit [DecidableEq α] in
-/-- The mixed inner product of a right residual window and a left window is the sum of their
-middle-interval boundary pairings. The sector bond dimensions may differ, and every length
-may be zero. -/
-theorem inner_residualWindowRightMapES_leftMapES_cross_sector
-    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
-    (B' : MPTensor (Fin L → α) (Fin F)) (V : Matrix (Fin D) (Fin E) ℂ)
-    (K M r : ℕ)
-    (x : EuclideanSpace ℂ ((Fin E × Fin D) × (Fin K → Fin L → α)))
-    (y : BoundaryFamilySpace (D := F) (Fin r → α)) :
-    ⟪residualWindowRightMapES A B V K M r x, residualWindowLeftMapES B' K M r y⟫_ℂ =
-      ∑ u : (Fin K → Fin L → α), ∑ τ : (Fin r → α),
-        ⟪groundSpaceMapES B M (Matrix.frobeniusEquivEuclidean (Fin E) (Fin E)
-            (Vᴴ * Kraus.evalWord A (List.ofFn τ) * rectangularBoundaryFamilyFiberₗ u x)),
-          groundSpaceMapES B' M (Matrix.frobeniusEquivEuclidean (Fin F) (Fin F)
-            (boundaryFamilyEquiv (D := F) (Fin r → α) y τ *
-              Kraus.evalWord B' (List.ofFn u)))⟫_ℂ := by
-  classical
-  simpa only [windowMiddleFiber_rightMap, windowMiddleFiber_leftMap] using
-    inner_eq_sum_windowMiddleFiber (residualWindowRightMapES A B V K M r x)
-      (residualWindowLeftMapES B' K M r y)
-
-omit [DecidableEq α] in
 private theorem norm_inner_le_of_windowMiddleFiber_bound {K M r : ℕ}
     (x y : EuclideanSpace ℂ ((Fin K → Fin L → α) ×
       ((Fin M → Fin L → α) × (Fin r → α)))) {ε : ℝ} (hε : 0 ≤ ε)

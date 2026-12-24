@@ -31,6 +31,8 @@ open scoped ComplexOrder
 
 namespace SpinChain
 
+open SpinSystem
+
 -- The algebraic limit is equipped with its operator-norm topology.
 noncomputable local instance (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α] :
     TopologicalSpace (AlgebraicLocalAlgebra α) :=
@@ -62,7 +64,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] (f : CompatibleLocalState α
 /-- The linear functional induced on the algebraic direct limit.
 Source: arXiv:1703.09188, Appendix, lines 2292--2296. -/
 noncomputable def algebraicFunctional : AlgebraicLocalAlgebra α →ₗ[ℂ] ℂ :=
-  DirectLimit.Module.lift ℂ (Finset ℤ) (LocalAlgebra α) (localAlgebraMap α)
+  DirectLimit.Module.lift ℂ (Finset ℤ) (LocalAlgebra α) (localAlgebraMap (fun _ ↦ α))
     f.functional f.compatible
 
 /-- The algebraic extension agrees with the supplied finite-region functional.

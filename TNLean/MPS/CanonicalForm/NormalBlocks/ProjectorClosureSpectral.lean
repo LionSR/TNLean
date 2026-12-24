@@ -81,37 +81,6 @@ def HasNoPeriodicVectors {β : Type*} [Fintype β] [DecidableEq β]
     ∀ μ : ℂ, Module.End.HasEigenvalue (Kraus.mapLM (ι := α) (n := Fin n) B) μ →
       ‖μ‖ = r → μ = (r : ℂ)
 
-/-- Relabelling the bond space preserves the absence of nontrivial periodic vectors. -/
-theorem HasNoPeriodicVectors.reindexBond {β β' : Type*}
-    [Fintype β] [DecidableEq β] [Fintype β'] [DecidableEq β']
-    {A : MPTensor α β} (hA : HasNoPeriodicVectors A) (e : β' ≃ β) :
-    HasNoPeriodicVectors (fun i ↦ (A i).submatrix e e) := by
-  intro n V B ρ r hV hint hirr hρ hr hfix μ hμ hnorm
-  apply hA (V.submatrix e.symm id) B ρ r
-  · rw [Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv _ _ id e.symm id, hV]
-    rfl
-  · intro i
-    have hA_sub : A i = ((A i).submatrix e e).submatrix e.symm e.symm := by
-      ext r c; simp
-    calc
-      A i * V.submatrix e.symm id =
-          ((A i).submatrix e e).submatrix e.symm e.symm * V.submatrix e.symm id := by
-        rw [← hA_sub]
-      _ = ((A i).submatrix e e * V).submatrix e.symm id := by
-        rw [Matrix.submatrix_mul_equiv]
-      _ = (V * B i).submatrix e.symm id :=
-        congrArg (fun M ↦ M.submatrix e.symm id) (hint i)
-      _ = V.submatrix e.symm id * (B i).submatrix id id := by
-        rw [← Matrix.submatrix_mul_equiv _ _ e.symm (Equiv.refl (Fin n)) id]
-        rfl
-      _ = V.submatrix e.symm id * B i := rfl
-  · exact hirr
-  · exact hρ
-  · exact hr
-  · exact hfix
-  · exact hμ
-  · exact hnorm
-
 /-- Absence of nontrivial periodic vectors passes to an isometric corner.
 
 If `C` is intertwined with `A` by an isometry `V`, then every irreducible

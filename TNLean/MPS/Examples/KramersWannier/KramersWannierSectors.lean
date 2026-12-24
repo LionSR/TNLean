@@ -225,10 +225,4 @@ theorem kwTensor_mpo_mul_isingHamiltonian [NeZero N] (J h : ℝ) :
     Matrix.mul_smul, Matrix.smul_mul, hZZ, hX]
   abel
 
-/-- At the self-dual point the duality commutes with the Hamiltonian, `K H(J, J) = H(J, J) K`. -/
-theorem kwTensor_mpo_mul_isingHamiltonian_self [NeZero N] (J : ℝ) :
-    MPOTensor.mpo kwTensor N * isingHamiltonian N J J =
-      isingHamiltonian N J J * MPOTensor.mpo kwTensor N :=
-  kwTensor_mpo_mul_isingHamiltonian J J
-
 end KWExample

@@ -51,7 +51,6 @@
     of all MPV coefficients.
 \end{proof}
 
-
 \begin{definition}[CPSV canonical form II]\label{def:cpsv_cfii}
     \lean{MPSTensor.CanonicalFormIIData}
     \lean{MPSTensor.CanonicalFormIIData.ofNormalLeftCanonical}
@@ -234,14 +233,12 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:transfer_psd_fp_pd_irred}
     The TP hypothesis makes $\E_A$ a channel with a nonzero PSD fixed point.
     Irreducibility makes $\E_A$ an irreducible CP map, and
-    Lemma~\ref{thm:transfer_psd_fp_pd_irred} upgrades the fixed point to positive
+    Theorem~\cite[``PSD eigenvectors are positive definite'']{QICLean2026Blueprint} upgrades the fixed point to positive
     definite. The spectral theorem diagonalizes it by a unitary conjugation,
     which preserves the TP normalization.
 \end{proof}
-
 
 \section{Normal canonical form}\label{sec:normal_canonical_form}
 
@@ -262,11 +259,10 @@ Lemma~\ref{thm:overlap_trace}, the bilinear overlap is
 This notation enters the overlap-decay and basis-of-normal-tensors criteria
 below.
 
-
 \begin{remark}[Normalization convention]\label{rem:tp_vs_unital}
     \cite[Theorem~4]{PerezGarcia2007Matrix} uses the unital gauge
     $\sum_iA_k^i(A_k^i)^\dagger=\Id$; here the blocks are in the dual TP gauge
-    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\ref{thm:left_canonical_gauge},
+    $\sum_i(A_k^i)^\dagger A_k^i=\Id$. By Theorem~\cite[``Left-canonical (trace-preserving) gauge'']{QICLean2026Blueprint},
     a positive-definite fixed point of the adjoint transfer map provides the
     change of gauge between the two.
 \end{remark}
@@ -306,23 +302,21 @@ records repeated representatives and their power-sum coefficients.
     equivalent by Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}.
     Conversely, the block-diagonal decomposition theorem gives
     $\ket{V^{(N)}(\bigoplus_k\mu_kA_k)}=\sum_k\mu_k^N\ket{V^{(N)}(A_k)}$ at every
-    length, and Lemma~\ref{thm:cpsv_normal_separated_eventually_li} gives the
+    length, and Theorem~\ref{thm:cpsv_normal_separated_eventually_li} gives the
     eventual linear independence of the block MPVs of a separated family of
     normal tensors.
 \end{proof}
 
 % The weight moduli are non-increasing, not strictly decreasing; equal-modulus
 % and repeated-copy sectors are compared by the sector-coefficient construction
-% of Chapter~\ref{ch:bnt} (Definition~\ref{def:mpv_phase_class_data}, supplier
-% Lemma~\ref{thm:paperbnt_supplier_prepared}), where a repeated sector
+% of Chapter~\ref{ch:bnt} (Definition~\ref{def:mpv_phase_class_data},
+% Lemma~\ref{thm:paperbnt_collapsed_prepared}), where a repeated sector
 % contributes the power sum $c_N^{(j)} = \sum_q \mu_{j,q}^N$.
-
 
 \begin{remark}
     See Lemma~\ref{thm:modulus_one_gauge_irr_tp} for the modulus-one
     eigenvalue rigidity statement for irreducible trace-preserving blocks.
 \end{remark}
-
 
 \subsection{Canonical form from primitivity}\label{sec:canonical_from_primitivity}
 
@@ -354,7 +348,7 @@ then inferring primitivity of the sector maps.
     The conjugate-transposed Kraus family $K_i:=(A^i)^\dagger$
     is unital with irreducible Kraus map. The TP fixed-point theorem for
     $\E_A$ provides a positive definite fixed point for the adjoint of $K$, so
-    the corresponding theorem in the companion quantum-channel volume~\cite[``Roots of unity via adjoint fixed point'']{QICLean2026Blueprint} shows that every peripheral
+    the corresponding theorem in the companion quantum-channel volume~\cite[``Peripheral spectrum of irreducible Schwarz maps'']{QICLean2026Blueprint} shows that every peripheral
     eigenvalue is a root of unity. Since $\sigma_\partial(\E_A)$ is finite
     (the corresponding theorem in the companion quantum-channel volume~\cite[``Finiteness of peripheral eigenvalues'']{QICLean2026Blueprint}),
     the corresponding lemma in the companion quantum-channel volume~\cite[``Common exponent for a finite set of roots of unity'']{QICLean2026Blueprint} gives a common exponent $p$ with
@@ -435,9 +429,7 @@ canonical form.
     (\ref{eq:canon_dual_diag_unital_pair}).
 \end{proof}
 
-
 \section{Cyclic-sector isometries and primitive reduction}
-
 
 \begin{lemma}[Spectral cyclic sectors with support isometries]%
     \label{thm:cyclic_sector_decomp_after_blocking_isometry}
@@ -471,7 +463,7 @@ canonical form.
     $\varphi_k(C_k^\alpha)=P_k(A^{[m]})^\alpha P_k$.
     \begin{proof}\leanok
         \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
-        Theorem~\cite[``Cyclic decomposition for irreducible finite Kraus maps'']{QICLean2026Blueprint}, applied to
+        Theorem~\cite[``Cyclic decomposition for irreducible Schwarz maps'']{QICLean2026Blueprint}, applied to
         $\E_{A^\dagger}$, provides projections $P_k$ satisfying
         $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating $m$ times gives
         $(\E_{A^\dagger})^m(P_k)=P_k$, and

@@ -43,9 +43,6 @@ open Filter Topology MPOTensor
 open scoped BigOperators Matrix
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 /-! ### Nonzero canonical global dimension and invariance under gauge/block permutations -/
 
 section NonzeroDimDefs
@@ -473,7 +470,7 @@ theorem
   have hL0 := hMatchEnd 0 hD₀ hA₀Norm hA₀Sep hEnd₀' hAct₀
   have hL1 := hMatchEnd 1 hD₁ hA₁Norm hA₁Sep hEnd₁' hAct₁
   obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    exists_positive_wordTupleSpanTop_of_isNormal_blocks hD₀ hA₀Norm hA₀Sep
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA₀Norm hD₀ hA₀Sep
   have hAct0Mem : actionLMatrix WF VA₀ WA₀ ∈ MultiBlockCoupledPentagonLocus F :=
     actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀
       hFmove hLpos hSpan₀

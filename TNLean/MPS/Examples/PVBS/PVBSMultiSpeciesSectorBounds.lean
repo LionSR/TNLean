@@ -40,9 +40,7 @@ private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : T
   map_add f := f.map_add
   map_zero f := f.map_zero
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "ψOpen" => pvbsMultiOpenGroundState
+open scoped PVBS
 
 variable {n : ℕ}
 

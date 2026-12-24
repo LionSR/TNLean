@@ -54,6 +54,7 @@ open LinearMap (ker)
 open Equiv (swap)
 open Finset (univ)
 open EuclideanSpace (single)
+
 /-- A cached instance: `map_sum` and `map_zero` for a linear equivalence otherwise repeat a slow
 search for this instance at every use. -/
 private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : Type*}
@@ -62,11 +63,8 @@ private local instance (priority := high) addMonoidHomClass_linearEquiv {E F : T
   map_add f := f.map_add
   map_zero f := f.map_zero
 
-local notation "MSpace" => fun n N => EuclideanSpace ℂ (Cfg (n + 1) N)
-local notation "Hring" => pvbsMultiRingInteraction
-local notation "Hopen" => pvbsMultiOpenInteraction
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
+
 variable {n : ℕ}
 
 /-! ### Section 1: Conjectured gap and maximum contraction modulus -/

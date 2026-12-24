@@ -6,20 +6,6 @@ $u_1=0$, $u_2=0$, $u_1=u_2$, or $u_1=-u_2$.
 We apply this condition to the radial segments of the elementary fans in
 \cite[Section~11]{OpenAI2026AreaLaw}.
 
-\begin{lemma}[Allowed directions in an affine span]
-    \label{thm:area_law_allowed_direction_affine_span}
-    \lean{ManyBody.isAllowedSlope_sub_of_mem_affineSpan_pair}
-    \leanok
-    Let $p,q\in\R^2$ and suppose that $q-p$ has an allowed direction.
-    If $v,x\in\operatorname{aff}\{p,q\}$, then $x-v$ has an allowed
-    direction.
-\end{lemma}
-\begin{proof}\leanok
-    Write $v=(1-r)p+rq$ and $x=(1-s)p+sq$ with $r,s\in\R$.
-    Then $x-v=(s-r)(q-p)$, and each of the four linear equations defining
-    an allowed direction is preserved under scalar multiplication.
-\end{proof}
-
 \begin{lemma}[Allowed base and radial directions]
     \label{thm:area_law_fan_base_radial_directions}
     \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanPolygon_base_and_radial_isAllowedSlope}

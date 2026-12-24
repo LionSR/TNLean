@@ -32,15 +32,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-/-- The open parent interactions with starting position `k`, summed in the
-original physical space. This sum is zero at a padded position. It is the
-open-chain input of the finite-range Knabe comparison documented in
-`docs/paper-gaps/knabe88_finite_range_coefficient.tex`. -/
-noncomputable abbrev zeroPaddedOpenParentTerm
-    (A : MPTensor α (Fin D)) (R N k : ℕ) :
-    Matrix (Fin N → α) (Fin N → α) ℂ :=
-  ((parentChainInteraction A R N).restrict fun i ↦ i.val = k).hamiltonian
-
 /-- The Hamiltonian of the windows of the open chain that start at one position is the term of
 that window, and vanishes when no window starts there. -/
 theorem hamiltonian_restrict_parentChainInteraction_val_eq (A : MPTensor α (Fin D)) (R N k : ℕ) :
@@ -105,15 +96,3 @@ theorem sum_hamiltonian_restrict_parentChainInteraction_val_eq
     · rw [h.2, ZMod.val_natCast, Nat.mod_eq_of_lt hi]
 
 end MPSTensor
-
-/-! ### Norm-gap comparisons for parent Hamiltonians -/
-
-section NormGapTransfer
-
-open scoped ComplexOrder InnerProductSpace
-
-namespace ManyBody
-
-end ManyBody
-
-end NormGapTransfer

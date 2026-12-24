@@ -13,8 +13,6 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary} acts away from two regional co
     A graph walk of length $\le\ell$ changes $\ell_\infty$-distance by $\le\ell$. Every site in $(R\cup C)^c$ is at $\ell_\infty$-distance $>w$ from $R_0\cup C_0$, and every endpoint of an edge crossing $R$ is within $\ell_\infty$-distance $1$ of both $R^c$ and $R\subseteq C^c$, hence at $\ell_\infty$-distance $>w-1\ge\ell$ from $R_0\cup C_0$.
 \end{proof}
 
-
-
 \begin{lemma}[The entropy comparison of the reset on any finite set of sites]
     \label{thm:peps_reset_cores_entropy_sites}
     \lean{TNLean.PEPS.Approximation.mutualInformation_cores_le_of_sites_reset_unitary}
@@ -84,8 +82,9 @@ The unitary of Lemma~\ref{thm:peps_reset_unitary} acts away from two regional co
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_reset_unitary_explicit,thm:peps_reset_support_cores,thm:peps_reset_cores_entropy,thm:peps_reset_entropy_scalar,def:peps_reset_constants}
-    At $r=2p+10$, $K=K(J,\Delta,r)$, and $C=C_U(J,\Delta,r)$, the radius $\ell=\lceil K(1+b+\log L)\rceil$ satisfies $\ell+1\le(K+2)(1+b+\log L)=w$. Lemma~\ref{thm:peps_reset_unitary_explicit} and Lemma~\ref{thm:peps_reset_support_cores} provide $U$ supported outside $R_0\cup C_0$ with $\|U\Psi-\Phi\|\le CL^{-r}$, and Lemmas~\ref{thm:peps_reset_cores_entropy} and~\ref{thm:peps_reset_entropy_scalar} (with $|R_0|\le L^2$ and $\lambda=\log q$) yield $I_\Omega(R_0:C_0)\le L^{-p}$.
+    \uses{thm:peps_reset_unitary_explicit, thm:peps_reset_support_cores,
+        thm:peps_reset_cores_entropy, def:peps_reset_constants}
+    At $r=2p+10$, $K=K(J,\Delta,r)$, and $C=C_U(J,\Delta,r)$, the radius $\ell=\lceil K(1+b+\log L)\rceil$ satisfies $\ell+1\le(K+2)(1+b+\log L)=w$. Lemma~\ref{thm:peps_reset_unitary_explicit} and Lemma~\ref{thm:peps_reset_support_cores} provide $U$ supported outside $R_0\cup C_0$ with $\|U\Psi-\Phi\|\le CL^{-r}$, and Lemmas~\ref{thm:peps_reset_cores_entropy} and~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint} (with $|R_0|\le L^2$ and $\lambda=\log q$) yield $I_\Omega(R_0:C_0)\le L^{-p}$.
 \end{proof}
 
 \begin{lemma}[Information reset]
@@ -159,8 +158,9 @@ This subsection extends Lemma~\ref{thm:peps_information_reset_explicit} from $R=
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_reset_unitary_range,thm:peps_reset_support_cores_range,thm:peps_reset_cores_entropy_sites,thm:peps_reset_entropy_scalar,thm:peps_square_site_count}
-    With $r=2p+10$ and $B=1+b+\log L\ge1$, the support radius $\ell=\lceil K_RB\rceil$ of the unitary $U$ from Lemma~\ref{thm:peps_reset_unitary_range} satisfies $\ell+R\le C_pB$. Combining Lemma~\ref{thm:peps_reset_support_cores_range}, Lemma~\ref{thm:peps_reset_cores_entropy_sites}, Lemma~\ref{thm:peps_square_site_count}, and Lemma~\ref{thm:peps_reset_entropy_scalar} yields (\ref{eq:peps_information_reset_range}).
+    \uses{thm:peps_reset_unitary_range, thm:peps_reset_support_cores_range,
+        thm:peps_reset_cores_entropy_sites, thm:peps_square_site_count}
+    With $r=2p+10$ and $B=1+b+\log L\ge1$, the support radius $\ell=\lceil K_RB\rceil$ of the unitary $U$ from Lemma~\ref{thm:peps_reset_unitary_range} satisfies $\ell+R\le C_pB$. Combining Lemma~\ref{thm:peps_reset_support_cores_range}, Lemma~\ref{thm:peps_reset_cores_entropy_sites}, Lemma~\ref{thm:peps_square_site_count}, and Theorem~\cite[``The entropy cost of the reset'']{QICLean2026Blueprint} yields (\ref{eq:peps_information_reset_range}).
 \end{proof}
 
 \begin{lemma}[Information reset at range $R$, existence of the constants]

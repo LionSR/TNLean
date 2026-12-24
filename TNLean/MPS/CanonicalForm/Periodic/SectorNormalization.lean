@@ -351,7 +351,7 @@ and a gauge transformation, left-canonical with a transfer map of spectral
 radius one and peripheral spectrum the `m`-th roots of unity for some positive
 `m`: a periodic block in the sense of `IsPeriodic`.  This generalizes
 `MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal`
-(`TNLean/MPS/FundamentalTheorem/SectorBNT/PowerSumCoefficients.lean`), which
+(`TNLean/MPS/CanonicalForm/NormalBlocks/NormalTensorGauge.lean`), which
 covers only the period-one (algebraically normal) case, to tensors that may be
 genuinely periodic.
 

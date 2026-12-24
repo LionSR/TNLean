@@ -6,7 +6,17 @@ Authors: TNLean contributors
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointOpenGap
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedPathGroundSpace
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedMPO
-import TNLean.MPS.ParentHamiltonian.Gap.BlockOpenGroundSpaceAtSimultaneousInjectivity
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.BlockIntersectionBoundaryDecomposition
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 
 /-!
@@ -80,10 +90,11 @@ private theorem exists_strict_jointMixedEndpoint_open_window
       simpa [jointMixedPhysicalDim] using hcard
     have : Nonempty (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) := ⟨⟨0, hdim⟩⟩
     obtain ⟨m, hm, η, _, hnum, hgap⟩ :=
-      exists_strict_parentChainInteraction_toTensorFromBlocks_window_of_wordTupleSpanTop
-        (fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ) (fun _ ↦ one_ne_zero)
-        one_pos (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo)
-        (by decide : 1 + 1 ≤ 2)
+      exists_strict_window_of_parentChainInteraction_gap _ one_le_two
+        (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
+          (fun _ ↦ 1) (jointMixedEndpointInterpolation A₀ A₁ γ) (fun _ ↦ one_ne_zero)
+          one_pos (wordTupleSpanTop_jointMixedEndpointInterpolation A₀ A₁ h₀ h₁ hIoo)
+          (by decide : 1 + 1 ≤ 2))
     refine ⟨m, hm, η, ?_, ?_⟩
     · simpa only [Nat.cast_ofNat, show ((2 : ℝ) - 1) ^ 2 = 1 by norm_num] using hnum
     · rw [jointMixedEndpoint_hamiltonian_chainTranslates_eq_of_mem_Ioo A₀ A₁ hIoo (m + 1)]

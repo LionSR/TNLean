@@ -5,21 +5,6 @@ point of $\E_A$ that is not full rank has a proper invariant support, which
 block-diagonalizes the Kraus operators without changing the MPV family. Iterating
 the resulting splitting decomposes any tensor into irreducible blocks.
 
-\begin{lemma}[Lower-triangular Kraus condition implies corner invariance]%
-    \label{lem:lower_zero_invariance}
-    \lean{Kraus.lowerZero_implies_invariance}
-    \leanok
-    Let $A$ be an MPS tensor and let $P$ be an orthogonal projection.
-    If $(\Id-P)A^iP=0$ for every physical index~$i$, then
-    $P\E_A(PXP)P=\E_A(PXP)$ for every $X\in\MN{D}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Expanding the transfer map via (\ref{eq:mps_transfer_map}) and applying
-    $(\Id-P)A^iP=0$ reduces each Kraus term to the $P$-corner.
-\end{proof}
-
-
 \begin{lemma}[Invariant projection gives a two-block decomposition]\label{thm:lowerzero_two_block}
     \lean{MPSTensor.exists_twoBlock_decomp_of_lowerZero}
     \leanok
@@ -61,7 +46,6 @@ the resulting splitting decomposes any tensor into irreducible blocks.
     Hence the block-diagonal tensor $A_1\oplus A_2$ has the same MPV
     coefficients as the conjugated tensor.
 \end{proof}
-
 
 \begin{definition}[Invariant projection condition]\label{def:has_inv_proj}
     \lean{Kraus.HasInvariantProj}
@@ -171,7 +155,6 @@ positive length and is therefore discarded. The structural direct-sum identity
 implies that the retained block dimensions satisfy $\sum_kD_k\le D$ without
 using an empty-word coefficient. Each retained block is then placed in the
 trace-preserving gauge.
-
 
 \begin{lemma}[Blockwise TP-gauge normalization of irreducible blocks]%
     \label{thm:blockwise_tp_gauge}
@@ -388,7 +371,6 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
     equivalences, Lemma~\ref{thm:blocked_sector_unconditional} then
     establishes primitivity and tensor-irreducibility of the sector blocks.
 \end{proof}
-
 
 \begin{lemma}[Common blocking length for cyclic sectors]%
     \label{thm:ft_after_blocking_common_length_common_sector_theorem}

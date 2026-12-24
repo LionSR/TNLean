@@ -122,7 +122,6 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     By Lemma~\ref{thm:peps_source_scalar_preparation}, commuting $p_0$ past the free-source preparations combines the free and fixed preparations into the full source preparation on $p_0(1)$.
 \end{proof}
 
-
 \begin{lemma}[Local factors of the rearranged composition]
     \label{thm:peps_reordered_local_factors}
     \lean{QuantumCircuit.Party.SourceCircuit.exists_corrected_source_partition}
@@ -161,22 +160,6 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     \uses{def:peps_source_input_isometries}
     Evaluate each matrix isometry on standard basis vectors and induct along $J$.
 \end{proof}
-
-
-\begin{lemma}[Corrected coordinates preserve the source order]
-    \label{thm:peps_corrected_source_columns}
-    \lean{QuantumCircuit.Party.SourceCircuit.correctedSourceFrame_apply,
-        QuantumCircuit.Party.SourceCircuit.conjTranspose_correctedSourceFrame_mul_self}
-    \leanok
-    For every $i\in I$, $Q_\xi e_i$ is the joint
-    corrected-source vector formed from the columns of $E_e,F_e$ at $i$ under the order-preserving bijection between corrected partial positions and $S$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_source_input_columns,thm:peps_free_source_norm}
-    Apply Lemma~\ref{thm:peps_source_input_columns} to the corrected positions and use Lemma~\ref{thm:peps_free_source_norm} to drop coordinates outside $S$.
-\end{proof}
-
 
 \begin{lemma}[Schmidt isometries for the crossing vector]
     \label{thm:peps_crossing_schmidt}

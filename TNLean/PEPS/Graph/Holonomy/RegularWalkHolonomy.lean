@@ -77,6 +77,14 @@ theorem regularDirectedTransport_symm (u : Edge Γ → G) {v w : V}
   · rw [regularDirectedTransport_of_gt u h hwv,
       regularDirectedTransport_of_lt u h.symm hwv, inv_inv]
 
+/-- Directed transport depends only on the endpoints, not on the proof of adjacency. -/
+theorem regularDirectedTransport_eq_of_endpoints {a b c d : V}
+    (u : Edge Γ → G) (h : Γ.Adj a b) (h' : Γ.Adj c d)
+    (ha : a = c) (hb : b = d) :
+    regularDirectedTransport u h = regularDirectedTransport u h' := by
+  subst c d
+  rfl
+
 /-- A gauge changes a single-step operator only at its two endpoints.
 Source: SCP10, seam deformation, lines 1622–1647. -/
 theorem regularDirectedTransport_gauge (u : Edge Γ → G) (k : V → G)
@@ -138,12 +146,6 @@ theorem regularWalkHolonomy_gauge (u : Edge Γ → G) (k : V → G)
   | cons h p ih =>
     rw [regularWalkHolonomy_cons, ih, regularDirectedTransport_gauge, regularWalkHolonomy_cons]
     group
-
-/-- A closed-walk holonomy transforms by conjugation at its base vertex. -/
-theorem regularWalkHolonomy_gauge_loop (u : Edge Γ → G) (k : V → G)
-    {v : V} (p : Γ.Walk v v) :
-    regularWalkHolonomy (regularVertexGaugeOperators k u) p =
-      (k v)⁻¹ * regularWalkHolonomy u p * k v := regularWalkHolonomy_gauge u k p
 
 /-- A native gradient has endpoint transport, independently of the chosen walk. -/
 theorem regularWalkHolonomy_gradient (k : V → G) {v w : V} (p : Γ.Walk v w) :

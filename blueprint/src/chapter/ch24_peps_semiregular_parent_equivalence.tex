@@ -31,9 +31,9 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     are conclusions, rather than additional assumptions on $U$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_unitary_character_blocks,thm:peps_semiregular_remove_copies}
+    \uses{thm:peps_semiregular_remove_copies}
     In the orthonormal irreducible rows of
-    Lemma~\ref{thm:peps_unitary_character_blocks}, the matrices of the
+    Lemma~\cite[``Character multiplicities of orthonormal rows'']{QICLean2026Blueprint}, the matrices of the
     action on one row of each component give $D_i$, while the common action on
     its $m_i$ rows gives $D_i\otimes I_{m_i}$ after exchanging the row
     and matrix indices. Changing between these orthonormal coordinates
@@ -54,11 +54,10 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     isometric or the $D_i$ to be irreducible.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_group_algebra,lem:peps_twirled_representation}
-    By Lemma~\ref{thm:peps_semiregular_group_algebra}, semi-regularity is
+    By Lemma~\cite[``Semi-regularity and the group algebra'']{QICLean2026Blueprint}, semi-regularity is
     equivalent to linear independence of $\{D(g)\}_{g\in G}$. If
     $\sum_gc_gD(g)=0$, then $\sum_gc_gD_i(g)=0$ for each $i$, so
-    Lemma~\ref{lem:peps_twirled_representation} gives
+    Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint} gives
     $\sum_gc_gU(g)=Q(\bigoplus_i(\sum_gc_gD_i(g))\otimes I_{m_i})Q^\dagger=0$,
     hence $c_g=0$ for all $g\in G$.
 \end{proof}
@@ -86,8 +85,7 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_trace}
-    By Lemma~\ref{thm:peps_semiregular_trace}, traces are additive under
+    By Lemma~\cite[``Trace duality for a semi-regular representation'']{QICLean2026Blueprint}, traces are additive under
     $\bigoplus$ and multiplicative under $\otimes$, and character
     orthogonality with semi-regularity identifies $\{\chi_{D_i}:i\in I\}$ as
     the complete set of irreducible characters of $G$. Hence
@@ -128,9 +126,9 @@ Section~\ref{sec:peps_oriented_copy_parent_transport}.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_semiregular_regular_character,lem:peps_twirled_representation}
+    \uses{thm:peps_semiregular_regular_character}
     Multiplicativity $D_i(gh)=D_i(g)D_i(h)$ gives $TL(g)=D^{[d]}(g)T$
-    (Lemma~\ref{lem:peps_twirled_representation}). If $Tc=0$, then
+    (Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint}). If $Tc=0$, then
     $\sum_gc_gD(g)=0$, so semi-regularity forces $c=0$; $\sum_i d_i^2=|G|$
     in~(\ref{eq:peps_semiregular_regular_character}) then makes $T$
     bijective. When each $D_i$ is unitary,

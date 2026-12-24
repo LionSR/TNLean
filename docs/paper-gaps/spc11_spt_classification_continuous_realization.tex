@@ -142,7 +142,7 @@ needed.
 
 \section{Resolution}
 
-This scope restriction is now resolved. The source-faithful phase condition
+This scope restriction is resolved. The source-faithful phase condition
 \leanid{MPSTensor.IsSamePointwiseExactMPSGappedPhase} replaces clause~8 by the
 pointwise data \leanid{MPSTensor.PointwiseExactMPSGroundPath} (clauses~6
 and~7 alone): a positive bond bound $M>0$ and, at every parameter
@@ -151,7 +151,7 @@ most $M$ whose periodic vectors span the unique least-energy eigenspace of
 every ring Hamiltonian ($N\ge 2$), with no ambient tensor family and no
 continuity in $\gamma$.
 
-The elimination plan above is formalized in three steps:
+The proof has three steps:
 \begin{enumerate}
     \item \emph{Variational closedness and eigenvalue constancy of continuous
               Hermitian ground lines.}
@@ -187,8 +187,7 @@ The elimination plan above is formalized in three steps:
           The forward direction follows immediately from the continuous
           construction via
           \leanid{MPSTensor.IsSameExactMPSGappedPhase.toPointwise}.
-          Accordingly, blueprint Theorem~\path{thm:spt_classification} is now
-          fully proved (\path{leanok}).
+          This is blueprint Theorem~\path{thm:spt_classification}.
 \end{enumerate}
 
 \bibliographystyle{alpha}

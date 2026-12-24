@@ -151,43 +151,21 @@ lemma geom_sum_eventually_zero
 /-- If two nonzero finite weight families have equal power sums for all sufficiently
 large exponents, then their power sums agree for every exponent.
 
-This is the unequal-cardinality form used to recover copy counts. The proof
-concatenates the two families with coefficients `+1` and `-1` and uses
-`geom_sum_eventually_zero`. -/
-lemma power_sums_eq_of_eventually_eq_hetero
-    {m n : ℕ} (a : Fin m → ℂ) (b : Fin n → ℂ)
-    (ha : ∀ i, a i ≠ 0) (hb : ∀ i, b i ≠ 0)
-    {M : ℕ}
-    (hEv : ∀ N, M ≤ N → ∑ i, a i ^ N = ∑ i, b i ^ N) :
-    ∀ k, ∑ i, a i ^ k = ∑ i, b i ^ k := by
-  let w : Fin (m + n) → ℂ := Fin.append a b
-  let coeffs : Fin (m + n) → ℂ := Fin.append (fun _ : Fin m => (1 : ℂ))
-    (fun _ : Fin n => (-1 : ℂ))
-  have hw : ∀ i, w i ≠ 0 :=
-    fun i => Fin.addCases
-      (fun j => by
-        show w (Fin.castAdd n j) ≠ 0
-        rw [show w (Fin.castAdd n j) = a j from Fin.append_left a b j]
-        exact ha j)
-      (fun j => by
-        show w (Fin.natAdd m j) ≠ 0
-        rw [show w (Fin.natAdd m j) = b j from Fin.append_right a b j]
-        exact hb j)
-      i
-  have hDecomp : ∀ k,
-      ∑ i, coeffs i * w i ^ k = (∑ i, a i ^ k) - (∑ i, b i ^ k) := by
-    intro k
-    simp only [coeffs, w, Fin.sum_univ_add, Fin.append_left, Fin.append_right,
-      one_mul, neg_one_mul, Finset.sum_neg_distrib, sub_eq_add_neg]
-  have hEvCombined : ∀ N, M ≤ N → ∑ i, coeffs i * w i ^ N = 0 := by
-    intro N hN
-    rw [hDecomp, sub_eq_zero]
-    exact hEv N hN
-  have hAll := geom_sum_eventually_zero w coeffs hw hEvCombined
-  intro k
-  have hk := hAll k
-  rw [hDecomp] at hk
-  exact sub_eq_zero.mp hk
+This is the unequal-cardinality form used to recover copy counts: `geom_sum_eventually_zero`
+applies to the disjoint union of the two families with coefficients `+1` and `-1`. -/
+lemma power_sums_eq_of_eventually_eq_hetero {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (a : ι → ℂ) (b : κ → ℂ) (ha : ∀ i, a i ≠ 0) (hb : ∀ i, b i ≠ 0) {M : ℕ}
+    (hEv : ∀ N, M ≤ N → ∑ i, a i ^ N = ∑ i, b i ^ N) (k : ℕ) :
+    ∑ i, a i ^ k = ∑ i, b i ^ k := by
+  let e := (Fintype.equivFin (ι ⊕ κ)).symm
+  have hsum : ∀ N, ∑ i, Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) (e i) * Sum.elim a b (e i) ^ N =
+      ∑ i, a i ^ N - ∑ i, b i ^ N := fun N ↦ by
+    rw [e.sum_comp fun x ↦ Sum.elim (fun _ ↦ 1) (fun _ ↦ -1) x * Sum.elim a b x ^ N]
+    simp [Finset.sum_neg_distrib, sub_eq_add_neg]
+  refine sub_eq_zero.1 ((hsum k).symm.trans (geom_sum_eventually_zero (M := M) _ _ (fun i ↦ ?_)
+    (fun N hN ↦ (hsum N).trans (sub_eq_zero.2 (hEv N hN))) k))
+  rcases e i with i | i
+  exacts [ha i, hb i]
 
 end SectorWeightData
 
@@ -391,25 +369,6 @@ theorem totalDim_eq_sum (P : SectorDecomposition α) :
     P.totalDim = ∑ j, P.copies j * P.basisDim j :=
   (Equiv.sum_comp P.flatIndexEquiv.symm fun x => P.basisDim x.1).trans (by simp [Fintype.sum_sigma])
 
-/-- Every representative bond dimension is bounded by the bond dimension of
-the full flattened sector tensor. -/
-theorem basisDim_le_totalDim (P : SectorDecomposition α) (j : Fin P.basisCount) :
-    P.basisDim j ≤ P.totalDim := by
-  rw [P.totalDim_eq_sum]
-  exact (Nat.le_mul_of_pos_left _ (P.copies_pos j)).trans <|
-    Finset.single_le_sum (f := fun j => P.copies j * P.basisDim j) (fun _ _ => Nat.zero_le _)
-      (Finset.mem_univ j)
-
-/-- If every representative has positive bond dimension, then the number of
-representatives is at most the total bond dimension of the flattened sector
-tensor. -/
-theorem basisCount_le_totalDim (P : SectorDecomposition α)
-    (hDim : ∀ j : Fin P.basisCount, 0 < P.basisDim j) :
-    P.basisCount ≤ P.totalDim := by
-  rw [P.totalDim_eq_sum]
-  simpa using Finset.card_nsmul_le_sum Finset.univ (fun j => P.copies j * P.basisDim j) 1
-    fun j _ => Nat.mul_pos (P.copies_pos j) (hDim j)
-
 /-- The total tensor, obtained by flattening `(j, q)` and applying `toTensorFromBlocks`. -/
 noncomputable def toTensor (P : SectorDecomposition α) : MPTensor α (Fin P.totalDim) :=
   toTensorFromBlocks (α := α) (μ := P.flatWeight) P.flatBasis
@@ -495,108 +454,6 @@ theorem scaleWeights_toTensor (P : SectorDecomposition α) (c : ℂ) (hc : c ≠
     simp only [Pi.smul_apply, smul_smul]
   exact congrFun (congrFun hblocks (finSigmaFinEquiv.symm x))
     (finSigmaFinEquiv.symm y)
-
-/-- `toTensor` is `toTensorFromBlocks` for the flattened sector data. -/
-theorem toTensor_eq_toTensorFromBlocks_flat (P : SectorDecomposition α) :
-    P.toTensor = toTensorFromBlocks (α := α) (μ := P.flatWeight) P.flatBasis :=
-  rfl
-
-/-! ## Direct sums with one marked letter -/
-
-/-- Pull a family of marked representative tensors back to the flattened copy index.
-
-Every copy over a fixed representative carries the same marked matrix.  The copy weight is
-inserted separately by `markedTensor`.
-
-Source: arXiv:1606.00608, Appendix C.3, lines 1835--1858, and the marked chains in the
-proof of Proposition 4.13, lines 1909--1919. -/
-noncomputable def flatMarked {β : Type*} (P : SectorDecomposition α)
-    (C : (j : Fin P.basisCount) → MPTensor β (Fin (P.basisDim j))) :
-    (s : Fin P.totalCopies) → MPTensor β (Fin (P.flatDim s)) :=
-  fun s ↦ C (P.flatIndexEquiv.symm s).1
-
-/-- The weighted direct sum with one arbitrary marked letter in each representative.
-
-If the unmarked sector tensor is
-`Aᵗᵒᵗ = ⊕_(j,q) μ_(j,q) A_j`, then the marked tensor associated with a family
-`C_j` is `Cᵗᵒᵗ = ⊕_(j,q) μ_(j,q) C_j`.  The alphabet indexing the marked matrices
-may differ from the alphabet of the unmarked tail.
-
-Source: arXiv:1606.00608, Appendix C.3, lines 1835--1858, and the marked chains in the
-proof of Proposition 4.13, lines 1909--1919. -/
-noncomputable def markedTensor {β : Type*} (P : SectorDecomposition α)
-    (C : (j : Fin P.basisCount) → MPTensor β (Fin (P.basisDim j))) :
-    MPTensor β (Fin P.totalDim) :=
-  toTensorFromBlocks (α := β) P.flatWeight (P.flatMarked C)
-
-/-- Trace expansion for a weighted direct sum with one marked letter.
-
-For a tail word `w`, all copies over representative `j` combine into the coefficient
-`P.coeff (w.length + 1) j`.  The additional power comes from the weight at the marked
-site.
-
-Source: arXiv:1606.00608, Appendix C.3, lines 1835--1858, and the marked chains in the
-proof of Proposition 4.13, lines 1909--1919. -/
-theorem trace_markedTensor_mul_evalWord {β : Type*} (P : SectorDecomposition α)
-    (C : (j : Fin P.basisCount) → MPTensor β (Fin (P.basisDim j)))
-    (s : β) (w : List α) :
-    Matrix.trace (P.markedTensor C s * Kraus.evalWord P.toTensor w) =
-      ∑ j : Fin P.basisCount, P.coeff (w.length + 1) j *
-        Matrix.trace (C j s * Kraus.evalWord (P.basis j) w) := by
-  classical
-  rw [markedTensor, SectorDecomposition.toTensor,
-    evalWord_toTensorFromBlocks_eq_reindex_blockDiagonal]
-  rw [toTensorFromBlocks]
-  change Matrix.trace
-      ((Matrix.reindexLinearEquiv ℂ ℂ finSigmaFinEquiv finSigmaFinEquiv)
-          (Matrix.blockDiagonal' fun k ↦
-            P.flatWeight k • P.flatMarked C k s) *
-        (Matrix.reindexLinearEquiv ℂ ℂ finSigmaFinEquiv finSigmaFinEquiv)
-          (Matrix.blockDiagonal' fun k ↦
-            P.flatWeight k ^ w.length • Kraus.evalWord (P.flatBasis k) w)) = _
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ finSigmaFinEquiv
-    finSigmaFinEquiv finSigmaFinEquiv]
-  simp only [Matrix.coe_reindexLinearEquiv]
-  rw [Matrix.trace_reindex, ← Matrix.blockDiagonal'_mul,
-    Matrix.trace_blockDiagonal']
-  calc
-    ∑ i : Fin P.totalCopies,
-        Matrix.trace
-          ((P.flatWeight i • P.flatMarked C i s) *
-            (P.flatWeight i ^ w.length • Kraus.evalWord (P.flatBasis i) w)) =
-        ∑ i : Fin P.totalCopies, P.flatWeight i ^ (w.length + 1) *
-          Matrix.trace (P.flatMarked C i s * Kraus.evalWord (P.flatBasis i) w) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]
-      rw [pow_succ']
-      ring
-    _ = ∑ x : ((j : Fin P.basisCount) × Fin (P.copies j)),
-          P.weight x.1 x.2 ^ (w.length + 1) *
-            Matrix.trace (C x.1 s * Kraus.evalWord (P.basis x.1) w) := by
-      let f : ((j : Fin P.basisCount) × Fin (P.copies j)) → ℂ :=
-        fun x ↦ P.weight x.1 x.2 ^ (w.length + 1) *
-          Matrix.trace (C x.1 s * Kraus.evalWord (P.basis x.1) w)
-      let g : Fin P.totalCopies → ℂ := fun i ↦
-        P.flatWeight i ^ (w.length + 1) *
-          Matrix.trace (P.flatMarked C i s * Kraus.evalWord (P.flatBasis i) w)
-      exact (Fintype.sum_equiv P.flatIndexEquiv f g (fun x ↦ by
-        calc
-          f x = f (P.flatIndexEquiv.symm (P.flatIndexEquiv x)) :=
-            congrArg f (P.flatIndexEquiv.symm_apply_apply x).symm
-          _ = g (P.flatIndexEquiv x) := rfl)).symm
-    _ = ∑ j : Fin P.basisCount, ∑ q : Fin (P.copies j),
-          P.weight j q ^ (w.length + 1) *
-            Matrix.trace (C j s * Kraus.evalWord (P.basis j) w) := by
-      simpa using Fintype.sum_sigma' (fun j q ↦
-        P.weight j q ^ (w.length + 1) *
-          Matrix.trace (C j s * Kraus.evalWord (P.basis j) w))
-    _ = ∑ j : Fin P.basisCount, P.coeff (w.length + 1) j *
-          Matrix.trace (C j s * Kraus.evalWord (P.basis j) w) := by
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [← Finset.sum_mul]
-      rfl
 
 /--
 Intermediate expansion: first sum over the basis index `j`, then over its copies `q`.

@@ -134,13 +134,6 @@ theorem reindexPhysical_reindexPhysical_symm {α₁ α₂ : Type*} {D : ℕ} (e 
   funext i
   simp [Kraus.reindexPhysical]
 
-/-- Relabelling back along an equivalence and then forward recovers the tensor. -/
-theorem reindexPhysical_symm_reindexPhysical {α₁ α₂ : Type*} {D : ℕ} (e : α₁ ≃ α₂)
-    (A : MPTensor α₁ (Fin D)) :
-    Kraus.reindexPhysical e (Kraus.reindexPhysical e.symm A) = A := by
-  funext i
-  simp [Kraus.reindexPhysical]
-
 /-- A bijective relabelling of the physical alphabet preserves the MPU canonical form.
 
 Source: arXiv:1703.09188, lines 259--267. -/

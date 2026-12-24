@@ -273,34 +273,18 @@ theorem basis_distinct (h : IsLeftCanonicalBNTPresentation P) :
           (P.basis k) :=
   h.toIsBNTSectorPresentation.blocks_not_gaugePhaseEquiv
 
+/-- The overlap of distinct basis tensors tends to zero (arXiv:1606.00608, lines 1080--1091). -/
+theorem cross_overlap_basis_tendsto_zero (h : IsLeftCanonicalBNTPresentation P)
+    {j k : Fin P.basisCount} (hjk : j ≠ k) :
+    Tendsto (fun N => mpvOverlap (P.basis j) (P.basis k) N) atTop (𝓝 0) :=
+  (h.basis_normal j).mpvOverlap_tendsto_zero (h.basis_normal k) (h.basis_distinct j k hjk)
+
 /-- Every basis tensor is algebraically normal: some positive length has full
 word span (arXiv:1606.00608, lines 318--344; arXiv:2011.12127, lines
 1815--1830). -/
 theorem basis_isNormal (h : IsLeftCanonicalBNTPresentation P) (j : Fin P.basisCount) :
     Kraus.IsNormal (P.basis j) :=
   (h.basis_normal j).isNormal
-
-/-- Every basis tensor is block injective at the common length `D^4`, where `D`
-is the total bond dimension.
-
-For the `j`th basis tensor of bond dimension `D_j ≤ D`, quantum Wielandt gives
-block injectivity at `D_j^4`, which propagates to `D^4`.
-
-Source: arXiv:1606.00608, line 332. -/
-theorem basis_isNBlkInjective_totalDim_pow_four (h : IsLeftCanonicalBNTPresentation P) :
-    ∀ j : Fin P.basisCount, Kraus.IsNBlkInjective (P.basis j) (P.totalDim ^ 4) :=
-  fun j => (h.basis_normal j).isNBlkInjective_of_bondDim_le (P.basisDim_le_totalDim j)
-
-/-- The finitely many basis tensors have one common positive block-injectivity
-length.
-
-Source: arXiv:1606.00608, lines 318--344; arXiv:2011.12127, lines 1815--1837. -/
-theorem exists_common_basis_isNBlkInjective (h : IsLeftCanonicalBNTPresentation P) :
-    ∃ L : ℕ, 0 < L ∧ ∀ j : Fin P.basisCount, Kraus.IsNBlkInjective (P.basis j) L :=
-  ⟨P.totalDim ^ 4,
-    Nat.pow_pos (lt_of_lt_of_le (h.basis_dim_pos ⟨0, h.basisCount_pos⟩)
-      (P.basisDim_le_totalDim _)),
-    h.basis_isNBlkInjective_totalDim_pow_four⟩
 
 end IsLeftCanonicalBNTPresentation
 

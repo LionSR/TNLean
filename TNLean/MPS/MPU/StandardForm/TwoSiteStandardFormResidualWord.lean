@@ -56,29 +56,6 @@ theorem mpo_apply_prefix_twoSiteBlock_suffix
   rw [← reindexPhysical_blockOp_two_blockOp_two_mul U k]
   rw [evalWord_reindexPhysical]
 
-/-- Original-site prefix and suffix products may be used as the virtual end
-matrices in the three-block local intertwiner. They remain arbitrary, so this
-identity does not require the total chain length to be divisible by `2 * k`.
-
-Source context: arXiv:1703.09188, equations `uuvv` and `StandardForm`, lines
-532--543 and 603--622; residual sites as in arXiv:1606.00608, Appendix C.4,
-lines 1952--2017. -/
-theorem twoSite_threeBlock_originalSite_residual_intertwiner
-    {D ℓ r : ℕ} (U : MPTensor (α × α) (Fin D)) (k : ℕ)
-    {u : Matrix (Fin ℓ × Fin r) ((Fin k → α) × (Fin k → α)) ℂ}
-    {v : Matrix ((Fin k → α) × (Fin k → α)) (Fin r × Fin ℓ) ℂ}
-    (S : TwoSiteStandardFormData ((U.blockOp k).blockOp 2) u v)
-    (preI preJ sufI sufJ : List α)
-    (eL eR : Fin k → α)
-    (j₀ j₂ : Fin 2 → Fin k → α)
-    (A : Matrix ((Fin k → α) × (Fin k → α)) ((Fin k → α) × (Fin k → α)) ℂ) :
-    twoSiteThreeBlockTrace S
-        (evalWord U preI preJ) (evalWord U sufI sufJ) eL eR j₀ j₂ * A =
-      twoLinkOutputObservable u v A *
-        twoSiteThreeBlockTrace S
-          (evalWord U preI preJ) (evalWord U sufI sufJ) eL eR j₀ j₂ := by
-  exact twoSite_threeBlock_trace_intertwiner_with_endpoints S _ _ eL eR j₀ j₂ A
-
 /-- A three-block window of the original MPO, with arbitrary original-site
 residual words, is the corresponding three-letter standard-form trace. The
 coordinate equalities specify the row and column labels of this window

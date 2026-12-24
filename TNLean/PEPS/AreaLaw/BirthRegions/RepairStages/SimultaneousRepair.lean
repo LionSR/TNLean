@@ -95,7 +95,7 @@ theorem repairHalfSide_lt_self {S : ℝ} (hS : 1 < S) : repairHalfSide S < S := 
 /-- The stopping-scale threshold `max 1 ((1000 / a₀) ^ (1 / (1 - ρ₀)))`, the
 power-ratio threshold from which on `d(S) ≤ (a₀ / 1000) S`. Since
 `1 - ρ₀ = 10⁻⁶`, it is of order `(1000 / a₀) ^ 1000000`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:trim-margins`, lines 386–391. -/
 def repairMarginThreshold (a₀ : ℝ) : ℝ :=
   Real.powerRatioThreshold 1 (a₀ / 1000) (1 - (Exponents.rho : ℝ))

@@ -16,13 +16,11 @@ Their product Gram factors are derived locally and are independent of all
 closure labels and coherent coefficients. The density transfer therefore uses
 one physical embedding for the whole closure family.
 
-**Scope restriction (geometric winding data):** The common-density theorem
-assumes actual simple connectedness, rooted spanning trees, and fixed complement
-loops with matching winding, in the native simple-graph regime where both torus
-dimensions are at least three. Exterior routing from the paper's full disk
-hypotheses remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
-No physical range surjectivity or global Gram identity is assumed.
+**Scope restriction (geometric winding data):** The common-density theorem assumes actual simple
+connectedness, rooted spanning trees, and fixed complement loops with matching winding, in the
+native simple-graph regime where both torus dimensions are at least three. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No physical range surjectivity or
+global Gram identity is assumed.
 
 Source: SCP10, arXiv:1001.3807, lines 1765–1820 and 1935–2072.
 
@@ -42,8 +40,6 @@ variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

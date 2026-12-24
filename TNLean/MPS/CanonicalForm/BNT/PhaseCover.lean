@@ -47,15 +47,6 @@ def MPVBlockPhaseEquiv {DA DB : ℕ} (A : MPTensor α (Fin DA))
 
 namespace MPVBlockPhaseEquiv
 
-/-- A bijective relabelling of the physical alphabet preserves MPV phase equivalence. -/
-lemma reindexPhysical {α' : Type*} {DA DB : ℕ} {A : MPTensor α (Fin DA)}
-    {B : MPTensor α (Fin DB)} (h : MPVBlockPhaseEquiv A B) (e : α' ≃ α) :
-    MPVBlockPhaseEquiv (Kraus.reindexPhysical e A) (Kraus.reindexPhysical e B) := by
-  obtain ⟨ζ, hζ, hmpv⟩ := h
-  refine ⟨ζ, hζ, fun N hN σ ↦ ?_⟩
-  simp only [MPTensor.mpv_reindexPhysical]
-  exact hmpv N hN _
-
 /-- Reflexivity of MPV phase equivalence for different bond dimensions. -/
 lemma refl {D : ℕ} (A : MPTensor α (Fin D)) : MPVBlockPhaseEquiv A A :=
   ⟨1, one_ne_zero, fun N _hN σ => by simp⟩

@@ -23,9 +23,6 @@ have the source orientation
   A_\varphi=\sum_{\mu^r}\Phi(\mu^r)\rho v(\mu^r)\rho^{-1},\qquad
   A_\psi=\sum_{\mu^\ell}v(\mu^\ell)\Psi(\mu^\ell).
 \]
-
-The linear equation (6.5) estimate built from these coordinates remains separate
-from the later quadratic contribution to the projector defect.
 -/
 
 open MPTensor

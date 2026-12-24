@@ -27,8 +27,6 @@ of blocks are configurations of sites through `Kraus.blockConfigEquiv`.
   `SameMPV (block A p) (toTensorFromBlocks (μ^p) (block blocks p))`.
 * `EventuallyNonzeroProportionalMPV₂.block` — Eventual nonzero proportionality
   is preserved by positive physical blocking.
-* `reindexPhysical_blockConfigEquiv_block` — blocking `n` blocks of length `m` is blocking
-  `n * m` sites.
 
 ### Part B: Primitivity under multiples
 * `isPrimitive_transferMap_block_of_dvd` — transfer-map primitivity is monotone
@@ -181,20 +179,6 @@ theorem blockWeights_ne_zero
 end WeightTransport
 
 /-! ## Iterated blocking -/
-
-section IteratedBlocking
-
-omit [Fintype α] in
-/-- Blocking `n` blocks of length `m` is blocking `n * m` sites, after reading a
-configuration of `n` blocks as a configuration of `n * m` sites. -/
-theorem reindexPhysical_blockConfigEquiv_block {D : ℕ} (A : MPTensor α (Fin D)) (m n : ℕ) :
-    Kraus.reindexPhysical (Kraus.blockConfigEquiv α n m) (Kraus.block A (n * m)) =
-      Kraus.block (Kraus.block A m) n := by
-  funext σ
-  simp only [Kraus.reindexPhysical, Kraus.block_apply, Kraus.evalWord_block,
-    Kraus.ofFn_blockConfigEquiv]
-
-end IteratedBlocking
 
 /-!
 ## Part B: Primitivity under multiples

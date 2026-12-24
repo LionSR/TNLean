@@ -509,20 +509,6 @@ traces are used.
     yields (\ref{eq:peps_actual_source_lifetime_cost}).
 \end{proof}
 
-\begin{definition}[Two contraction factors]
-    \label{def:peps_actual_tensor_partition}
-    \lean{QuantumCircuit.Party.Word.IsTensorPartitioned}
-    \leanok
-    A word $W$ admits a tensor partition for a Boolean owner map if there exist
-    allowed source-free words $C,D$ with $\|C\|,\|D\|\leq1$ on the restricted
-    layouts such that under the owner-partition isometries $P_{\rm in},P_{\rm out}$,
-    \begin{align}
-        P_{\rm out}W=(C\otimes D)P_{\rm in}.
-        \label{eq:peps_actual_tensor_partition}
-    \end{align}
-\end{definition}
-
-
 \begin{definition}[An explicit positive sample count]
     \label{def:peps_source_sample_count}
     \lean{binomialSampleCount}

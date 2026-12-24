@@ -32,14 +32,6 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance sweptStringWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance sweptStringHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance sweptStringWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance sweptStringHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
@@ -179,7 +171,6 @@ theorem torusSweptStringOperators_up_ordered (v p : X) (second : Bool) (g h : G)
   rw [operator_eq_directed (torusSweptStringOperators v second g h)
     (torusGraph_adj_up p.1 p.2)]
   simp only [up_lt, torusSweptStringOperators_up_transport]
-
 
 /-- The second sweep adds precisely the two central bottom vertices.
 Source: SCP10, final virtual panel in lines 2361–2386. -/

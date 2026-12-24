@@ -58,27 +58,6 @@
     sets induced by a family of physical embeddings.
 \end{definition}
 
-\begin{lemma}[Extension by zero is an isometry]
-    \label{lem:physical_euclidean_extension_zero_isometry}
-    \lean{Function.Embedding.norm_euclideanExtendByZero}
-    \leanok
-    \uses{def:physical_euclidean_extension_zero}
-    For every injection $e:I\hookrightarrow J$ of finite sets, the map $E_e$
-    is linear and $\lVert E_e\xi\rVert=\lVert\xi\rVert$ for every
-    $\xi\in\mathbb C^I$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:physical_euclidean_extension_zero}
-    This is~\cite[``Extension by zero is an isometry'']{QICLean2026Blueprint}.
-    Since $(E_e\xi)(j)=0$ for $j\notin e(I)$ and $e$ is injective,
-    \begin{align}
-        \sum_{j\in J}\lvert(E_e\xi)(j)\rvert^2
-         & =\sum_{i\in I}\lvert(E_e\xi)(e(i))\rvert^2
-        =\sum_{i\in I}\lvert\xi(i)\rvert^2.
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Coefficients outside a single physical sector]
     \label{lem:physical_sector_embedded_coefficients}
     \lean{MPSTensor.embedded_physical_vector_apply_eq_zero_of_labels_ne}
@@ -210,7 +189,7 @@ be the periodic sums of the complementary projections of these spaces.
     \label{lem:physical_sector_parent_projection_transport}
     \lean{MPSTensor.physical_sector_parent_projection_embed}
     \leanok
-    \uses{lem:physical_sector_word_orthogonality,lem:physical_euclidean_extension_zero_isometry}
+    \uses{lem:physical_sector_word_orthogonality}
     For $R\ge1$, the complementary projection of the sum
     $U=E_R S+F_R T$ satisfies
     \begin{align}
@@ -232,7 +211,7 @@ be the periodic sums of the complementary projections of these spaces.
     \lean{MPSTensor.physical_sector_hamiltonian_translationInvariant_embed,
         MPSTensor.physical_sector_hamiltonian_translationInvariant_embed_eq_zero_iff}
     \leanok
-    \uses{lem:physical_sector_parent_projection_transport,lem:physical_spectator_embedding_transport,lem:physical_euclidean_extension_zero_isometry}
+    \uses{lem:physical_sector_parent_projection_transport}
     If $1\le R\le M$, then
     \begin{align}
         H_U E_Mv  & =E_MH_Sv,                             &
@@ -399,7 +378,7 @@ be the periodic sums of the complementary projections of these spaces.
     \label{lem:varying_physical_local_parent_transport}
     \lean{Matrix.pair_parent_localTerm_extend_physical}
     \leanok
-    \uses{lem:varying_physical_pair_projection_transport,lem:physical_spectator_embedding_transport}
+    \uses{lem:varying_physical_pair_projection_transport}
     Let $S$ be the finite configuration space outside a pair, with any
     injection $g:S\hookrightarrow T$. Extend the complementary pair
     projectors by the identity outside the pair. Then

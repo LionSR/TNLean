@@ -76,8 +76,6 @@ theorem not_range_le_regularOpenRegionMatrix_of_small_boundary
 section Torus
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The native two-site rectangle has six actual crossing bonds. For a group
 of order six, its complete regular boundary image cannot be contained in the

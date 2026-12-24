@@ -45,6 +45,7 @@ particular example.
 ## Main definitions
 
 * `MPOTensor.mulTensor`: the product tensor.
+* `MPOTensor.stackedTensor`: the product of `p` copies of one tensor.
 
 ## Main results
 
@@ -218,6 +219,20 @@ theorem mpo_mulTensor (M : MPTensor (α × α) (Fin D₁)) (N : MPTensor (α × 
   simp only [mpo_apply, mpoMatrixEntry]
   rw [evalWord_mulTensor, Matrix.trace_submatrix_equiv, Matrix.trace_sum]
   simp_rw [Matrix.trace_kronecker]
+
+/-- The `p`-fold vertical stack of an MPO tensor: `p` copies placed on top of each other, with
+neighbouring physical indices contracted. Its operator on every ring is the `p`-th power of the
+operator of `M` (`mpo_stackedTensor`), as in arXiv:1606.00608, lines 1890--1891. -/
+noncomputable def stackedTensor {d : ℕ} (M : MPOTensor d D) : (p : ℕ) → MPOTensor d (D ^ p)
+  | 0 => idTensor d
+  | p + 1 => mulTensor (stackedTensor M p) M
+
+/-- The operator of `p` stacked layers is the `p`-th power of the operator of one layer. -/
+theorem mpo_stackedTensor {d : ℕ} (M : MPOTensor d D) (p N : ℕ) :
+    mpo (stackedTensor M p) N = mpo M N ^ p := by
+  induction p with
+  | zero => exact mpo_idTensor d N
+  | succ p ih => exact (mpo_mulTensor (stackedTensor M p) M N).trans (by rw [ih, ← pow_succ])
 
 /-! ### Word products of conjugated and block-diagonal letters -/
 

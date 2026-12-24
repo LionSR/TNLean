@@ -31,49 +31,63 @@ section Separation
 variable {d : ℕ}
 
 /-- Distinct equal-dimension blocks in a family are not gauge-phase equivalent. -/
-abbrev BlocksNotGaugePhaseEquiv {α : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    (A : (k : Fin r) → MPTensor α (Fin (dim k))) : Prop :=
-  ∀ j k : Fin r, j ≠ k →
+abbrev BlocksNotGaugePhaseEquiv {α ι : Type*} {dim : ι → ℕ}
+    (A : (k : ι) → MPTensor α (Fin (dim k))) : Prop :=
+  ∀ j k : ι, j ≠ k →
     ∀ h : dim j = dim k,
       ¬ GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) h) (A j)) (A k)
 
 /-- Separation of a block family passes to the subfamily along an injective reindexing. -/
-theorem BlocksNotGaugePhaseEquiv.comp {α : Type*} {r s : ℕ} {dim : Fin r → ℕ}
-    {A : (k : Fin r) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
-    {f : Fin s → Fin r} (hf : Function.Injective f) :
+theorem BlocksNotGaugePhaseEquiv.comp {α ι κ : Type*} {dim : ι → ℕ}
+    {A : (k : ι) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
+    {f : κ → ι} (hf : Function.Injective f) :
     BlocksNotGaugePhaseEquiv (fun j => A (f j)) :=
   fun j k hjk h => hA (f j) (f k) (hf.ne hjk) h
 
+/-- Separation of a block family depends only on the gauge-phase classes of its members. -/
+theorem BlocksNotGaugePhaseEquiv.of_gaugePhaseEquiv {α ι : Type*} {dim : ι → ℕ}
+    {A B : (k : ι) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
+    (h : ∀ k, GaugePhaseEquiv (A k) (B k)) : BlocksNotGaugePhaseEquiv B :=
+  fun j k hjk hdim hB =>
+    hA j k hjk hdim ((gaugePhaseEquiv_cast_congr rfl rfl hdim (h j) (h k)).2 hB)
+
+/-- A family whose members match distinct members of a separated family is separated. -/
+theorem BlocksNotGaugePhaseEquiv.of_match {α ι κ : Type*} {dim : ι → ℕ} {dim' : κ → ℕ}
+    {A : (k : ι) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
+    {B : (k : κ) → MPTensor α (Fin (dim' k))} {f : κ → ι} (hf : Function.Injective f)
+    (hdim : ∀ k, dim' k = dim (f k))
+    (h : ∀ k, GaugePhaseEquiv
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (hdim k)) (B k)) (A (f k))) :
+    BlocksNotGaugePhaseEquiv B :=
+  fun j k hjk hD hB => hA (f j) (f k) (hf.ne hjk)
+    ((hdim j).symm.trans (hD.trans (hdim k)))
+    ((gaugePhaseEquiv_cast_congr (hdim j) (hdim k) hD (h j) (h k)).1 hB)
+
+/-- Distinct members of a separated family match distinct members of any other family. -/
+theorem BlocksNotGaugePhaseEquiv.injective_of_match {α ι κ : Type*} {dim : ι → ℕ} {dim' : κ → ℕ}
+    {A : (k : ι) → MPTensor α (Fin (dim k))} {B : (k : κ) → MPTensor α (Fin (dim' k))}
+    (hB : BlocksNotGaugePhaseEquiv B) {f : κ → ι} (hdim : ∀ k, dim' k = dim (f k))
+    (h : ∀ k, GaugePhaseEquiv
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) (hdim k)) (B k)) (A (f k))) :
+    Function.Injective f := fun j k hjk => by
+  by_contra hne
+  have hD : dim' j = dim' k := (hdim j).trans ((congr_arg dim hjk).trans (hdim k).symm)
+  have hcast : ∀ {i i' : ι} (_ : i = i') (hD : dim i = dim i'), GaugePhaseEquiv
+      (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hD) (A i)) (A i') := by
+    rintro i _ rfl _
+    exact (GaugeEquiv.refl _).toGaugePhaseEquiv
+  exact hB j k hne hD ((gaugePhaseEquiv_cast_congr (hdim j) (hdim k) hD (h j) (h k)).2
+    (hcast hjk (congr_arg dim hjk)))
+
 /-- A bijective relabelling of the physical alphabet preserves pairwise scalar-gauge
 separation of a block family. -/
-theorem BlocksNotGaugePhaseEquiv.reindexPhysical {α α' : Type*} {r : ℕ} {dim : Fin r → ℕ}
-    {A : (k : Fin r) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
+theorem BlocksNotGaugePhaseEquiv.reindexPhysical {α α' ι : Type*} {dim : ι → ℕ}
+    {A : (k : ι) → MPTensor α (Fin (dim k))} (hA : BlocksNotGaugePhaseEquiv A)
     (e : α' ≃ α) : BlocksNotGaugePhaseEquiv fun k ↦ Kraus.reindexPhysical e (A k) := by
   intro j k hjk h hG
   apply hA j k hjk h
   rw [← gaugePhaseEquiv_reindexPhysical_equiv e, reindexPhysical_cast_dim e h]
   exact hG
-
-/-- Block-permutation gauge-phase matching between two block families.
-
-Source: arXiv:1606.00608, Theorem `thm1`, statement lines 1167--1170 and proof
-line 1182. The source proves this block-matching conclusion from canonical-form
-BNT data and proportional MPV families. This abbreviation records only the
-conclusion, not a theorem asserting it from extra coefficient-array hypotheses;
-the copy-weight comparison and global gauge in lines 1184--1192 belong to the
-equal-MPV corollary. -/
-abbrev BlockPermutationGaugePhaseConclusion
-    {rA rB : ℕ}
-    {dimA : Fin rA → ℕ} {dimB : Fin rB → ℕ}
-    (A : (j : Fin rA) → MPSTensor d (dimA j))
-    (B : (k : Fin rB) → MPSTensor d (dimB k)) : Prop :=
-  ∃ _h : rA = rB,
-    ∃ perm : Fin rA ≃ Fin rB,
-      ∀ j : Fin rA,
-        ∃ hdim : dimA j = dimB (perm j),
-          GaugePhaseEquiv (α := Fin d)
-            (cast (congr_arg (MPSTensor d) hdim) (A j))
-            (B (perm j))
 
 end Separation
 
@@ -94,8 +108,8 @@ arXiv:cond-mat/9410110, Section 3 and Lemma disjoint.
 /-- Read sector separation with the second tensor transported to the first
 bond space. Source: CPSV16, arXiv:1606.00608, Proposition prop:char-BNT.
 This is a reformulation of the existing condition, with no added assumption. -/
-theorem BlocksNotGaugePhaseEquiv.forall_ne_transport {α : Type*} {r : ℕ}
-    {dim : Fin r → ℕ} {A : ∀ j, MPTensor α (Fin (dim j))} (hA : BlocksNotGaugePhaseEquiv A) :
+theorem BlocksNotGaugePhaseEquiv.forall_ne_transport {α ι : Type*}
+    {dim : ι → ℕ} {A : ∀ j, MPTensor α (Fin (dim j))} (hA : BlocksNotGaugePhaseEquiv A) :
     ∀ i j, i ≠ j → ∀ e : dim j = dim i, ¬ GaugePhaseEquiv (e ▸ A j) (A i) := by
   intro i j hij e
   simpa only [eqRec_eq_cast] using hA j i hij.symm e

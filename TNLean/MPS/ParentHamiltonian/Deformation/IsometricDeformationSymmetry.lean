@@ -9,13 +9,15 @@ import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 import TNLean.MPS.Transfer.Correlation.EntanglementSpectrum
 import TNLean.Tactic.MatrixReciprocalSmul
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
 import QICLean.Spectral.Gap.PositiveComparisonGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 import TNLean.MPS.Operator.Interaction.GappedInteractionPath
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Parent-Hamiltonian symmetry along the constructed polar deformation

@@ -35,38 +35,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-/-- Two range-\(R\) cyclic windows are disjoint when their oriented start
-separation \(e\) satisfies \(R \leq e\) and \(e + R \leq N\). -/
-theorem cyclicWindowsDisjoint_cyclicForwardSite_of_oriented_separation
-    {N R e : ℕ} (hR : R ≤ e) (he : e + R ≤ N) (i : Fin N) :
-    CyclicWindowsDisjoint R i (cyclicForwardSite i e) := by
-  intro k hki hkj
-  let a := (k.val + N - i.val) % N
-  let b := (k.val + N - (cyclicForwardSite i e).val) % N
-  have haR : a < R := hki
-  have hbR : b < R := hkj
-  have haN : a < N := by omega
-  have hka : k = cyclicForwardSite i a := by
-    simpa [a, cyclicForwardSite] using
-      eq_cyclic_site_of_offset_eq (Fin.pos i) (i := i) (k := k) (r := a) rfl
-  have hkb : k = cyclicForwardSite (cyclicForwardSite i e) b := by
-    simpa only [cyclicForwardSite, Nat.add_mod_mod, Nat.mod_add_mod] using
-      eq_cyclic_site_of_offset_eq (Fin.pos (cyclicForwardSite i e))
-        (i := cyclicForwardSite i e) (k := k) (r := b) rfl
-  have hebN : e + b < N := by omega
-  have heq : cyclicForwardSite i a = cyclicForwardSite i (e + b) := by
-    rw [← cyclicForwardSite_forwardSite]
-    exact hka.symm.trans hkb
-  have hval := congrArg Fin.val heq
-  simp only [cyclicForwardSite, Fin.val_mk] at hval
-  have hmodEq : i.val + a ≡ i.val + (e + b) [MOD N] := by
-    simpa [Nat.ModEq] using hval
-  have hcancel : a ≡ e + b [MOD N] :=
-    Nat.ModEq.add_left_cancel (Nat.ModEq.refl i.val) hmodEq
-  have hab : a = e + b := by
-    simpa [Nat.ModEq, Nat.mod_eq_of_lt haN, Nat.mod_eq_of_lt hebN] using hcancel
-  omega
-
 /-- Split a periodic configuration into a cyclic active block of length \(W\) and
 its ordered complement. -/
 def cyclicActiveBlockConfigEquiv {N : ℕ} (W : ℕ) (hWN : W ≤ N) (s : Fin N) :

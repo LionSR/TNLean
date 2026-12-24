@@ -29,14 +29,6 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-local instance crossingHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance crossingWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance crossingHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance crossingWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]
@@ -127,13 +119,6 @@ private theorem path_step (v : X) (i : Fin 7) :
   exact Or.inl rfl
 
 omit [Fintype G] in
-private theorem transport_eq_of_vertices (u : Edge Γₜ → G) {a b c d : X}
-    (h : (Γₜ).Adj a b) (h' : (Γₜ).Adj c d) (ha : a = c) (hb : b = d) :
-    regularDirectedTransport u h = regularDirectedTransport u h' := by
-  subst c d
-  rfl
-
-omit [Fintype G] in
 private theorem source_horizontal_one (v q : X) (k : G) :
     regularDirectedTransport (torusSweptStringInitialOperators v k 1)
         (torusGraph_adj_right q.1 q.2) = 1 ∧
@@ -154,7 +139,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
       ![1,1,1,k,1,1,1] i := by
   fin_cases i
   · let q : X := (v.1-1,v.2+1)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (0 : Fin 7).castSucc).val
           (E v (0 : Fin 7).succ).val from
@@ -165,7 +150,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
     rw [hcoord]
     exact (source_horizontal_one v q k).1
   · let q : X := (v.1,v.2+1)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (1 : Fin 7).castSucc).val
           (E v (1 : Fin 7).succ).val from
@@ -176,7 +161,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
     rw [hcoord]
     exact (source_horizontal_one v q k).1
   · let q : X := (v.1+1,v.2+1)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (2 : Fin 7).castSucc).val
           (E v (2 : Fin 7).succ).val from
@@ -187,7 +172,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
     rw [hcoord]
     exact (source_horizontal_one v q k).1
   · let q : X := (v.1+2,v.2+1)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (3 : Fin 7).castSucc).val
           (E v (3 : Fin 7).succ).val from
@@ -199,7 +184,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
     have ht := torusSweptStringInitialOperators_up_transport v q k (1 : G)
     simpa [q, torusSweptStringInitialUp] using ht
   · let q : X := (v.1+1,v.2+2)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (4 : Fin 7).castSucc).val
           (E v (4 : Fin 7).succ).val from
@@ -210,7 +195,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
     rw [hcoord]
     exact (source_horizontal_one v q k).2
   · let q : X := (v.1,v.2+2)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (5 : Fin 7).castSucc).val
           (E v (5 : Fin 7).succ).val from
@@ -221,7 +206,7 @@ private theorem source_path_transport (v : X) (k : G) (i : Fin 7) :
     rw [hcoord]
     exact (source_horizontal_one v q k).2
   · let q : X := (v.1-1,v.2+2)
-    have hcoord := transport_eq_of_vertices
+    have hcoord := regularDirectedTransport_eq_of_endpoints
       (torusSweptStringInitialOperators v k 1)
       (show (Γₜ).Adj (E v (6 : Fin 7).castSucc).val
           (E v (6 : Fin 7).succ).val from

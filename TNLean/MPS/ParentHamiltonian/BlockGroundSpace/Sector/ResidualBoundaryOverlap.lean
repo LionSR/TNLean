@@ -256,8 +256,7 @@ theorem tendsto_norm_residual_sector_projection_sum_sub_iSup_zero
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {N r : κ → ℕ} (hN : Filter.Tendsto N f Filter.atTop) :
     Filter.Tendsto (fun n =>
       ‖(∑ j, ((blockedResidualBoundaryMapES A L (B j) (V j) (N n) (r n)).range).starProjection) -
@@ -270,7 +269,7 @@ theorem tendsto_norm_residual_sector_projection_sum_sub_iSup_zero
   filter_upwards [hN.eventually (Filter.eventually_all.2 fun i =>
     Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun hij =>
       (hP i).eventually_norm_inner_blockedResidualBoundaryMapES_le_of_inequivalent
-        A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)] with n hn
+        A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε)] with n hn
   exact fun i j hij => hn i j hij (r n)
 
 end MPSTensor
@@ -316,15 +315,11 @@ theorem IsPeriodic.exists_residual_primitive_projection_sum
   have hResolution : (∑ j, V j * (V j)ᴴ) = 1 := by simpa only [hV] using hsum
   have hGS (N r : ℕ) :=
     map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hResolution hCoInt N r
-  have hSep : ∀ i j : Fin m, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i) := by
-    intro i j hij e
-    simpa only [eqRec_eq_cast] using hDistinct j i hij.symm e
   refine ⟨dim, hdim, B, V, ρ, hP, hρ,
     hDistinct, hiso, hResolution, hCoInt, hGS, ?_⟩
   intro r
   simpa only [hGS, id_eq] using tendsto_norm_residual_sector_projection_sum_sub_iSup_zero
-    A B V ρ hP hρ hSep (N := id) (r := r) tendsto_id
+    A B V ρ hP hρ hDistinct (N := id) (r := r) tendsto_id
 
 end MPSTensor
 

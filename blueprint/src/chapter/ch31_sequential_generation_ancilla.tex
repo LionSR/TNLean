@@ -1878,7 +1878,7 @@ sequential circuit of~\cite[eq.~(14) and paragraph ``The sequential-RG
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:seqanc_sweep_matrix_remainder,thm:seqanc_support_propagation,lem:qc_window_products}
+    \uses{thm:seqanc_sweep_matrix_remainder, thm:seqanc_support_propagation}
     By induction on $n$, for $n=r$ the vectors $\sum_\sigma(Q^\sigma)_{0x}\ket\sigma$,
     $x<b_r$, are orthonormal by the sweep identity
     (\ref{eq:seqanc_sweep_inner_product}) and the support of $Q^\sigma$ in the
@@ -1894,7 +1894,7 @@ sequential circuit of~\cite[eq.~(14) and paragraph ``The sequential-RG
     chain. A unitary $Z$ on the last $r$ sites acts inside the window of
     the new unitary, so their product is one gate; if $n=r$, the whole
     product acts on the $r+1$ sites of the chain and is one gate. The count
-    of two-site gates follows from Lemma~\ref{lem:qc_window_products}.
+    of two-site gates follows from Theorem~\cite[``Gates on windows through neighbouring gates'']{QICLean2026Blueprint}.
 \end{proof}
 
 \begin{lemma}[Exact preparation by gates on $k+1$ consecutive sites]
@@ -1918,7 +1918,7 @@ sequential circuit of~\cite[eq.~(14) and paragraph ``The sequential-RG
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:seqanc_sweep,thm:seqanc_coeff_corner,thm:seqanc_norm,lem:seqanc_staircase,lem:qc_window_products}
+    \uses{thm:seqanc_sweep, thm:seqanc_coeff_corner, thm:seqanc_norm, lem:seqanc_staircase}
     If $N\le k$, one unitary on all the sites with first column $\psi$
     suffices. Otherwise Lemmas~\ref{thm:seqanc_coeff_corner}
     and~\ref{thm:seqanc_sweep} write $\psi(\sigma)=(Q^\sigma r')_0$ for an
@@ -1932,6 +1932,6 @@ sequential circuit of~\cite[eq.~(14) and paragraph ``The sequential-RG
     $\sum_x r'_x(Q^\sigma)_{0x}=\psi(\sigma)$ by~(\ref{eq:seqanc_staircase}),
     and with $Z$ this unitary the lemma gives at most $\max(1,N-k)$ gates. For
     $k=1$, gates on windows of two sites are
-    gates on neighbouring sites by Lemma~\ref{lem:qc_window_products}.
+    gates on neighbouring sites by Theorem~\cite[``Gates on windows through neighbouring gates'']{QICLean2026Blueprint}.
 \end{proof}
 

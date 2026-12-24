@@ -71,7 +71,7 @@ theorem isMultiBlockGroundSpace_parent_rotatePhysical_isometry {s d₀ d : ℕ} 
       (fun _ ↦ 1) (fun x ↦ rotatePhysical E (A x)) (fun _ ↦ one_ne_zero) one_pos hSpan' le_rfl hN
   have hinj : Function.Injective (blockPeriodicMpvMapES (fun x ↦ rotatePhysical E (A x)) N) :=
     blockPeriodicMpvMapES_injective_of_wordTupleSpanTop _
-      (wordTupleSpanTop_of_ge_of_pos _ hSpan' one_pos (by omega))
+      (wordTupleSpanTop_of_ge _ one_pos hSpan' (by omega))
   have h0mem : (0 : ℂ) ∈ spectrum ℂ (translationInvariant N (LinearMap.toMatrix' (parentInteraction
       (toTensorFromBlocks (μ := fun _ ↦ 1) (fun x ↦ rotatePhysical E (A x))) 2))).hamiltonian := by
     rw [← Matrix.hasEigenvalue_toEuclideanLin_iff_mem_spectrum]

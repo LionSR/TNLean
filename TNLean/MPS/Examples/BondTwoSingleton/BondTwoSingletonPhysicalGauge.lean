@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
-import TNLean.MPS.CanonicalForm.SimpleMPO.InvariantProjection
 
 /-!
 # Physical similarities of the bond-two singleton base model
@@ -50,9 +49,11 @@ theorem verticalTensor_gaugeDeformedBaseMPO (X : GL I ℂ) :
       (X : Matrix I I ℂ) * singletonTensor v *
         ((X⁻¹ : GL I ℂ) : Matrix I I ℂ) := by
   funext v
-  dsimp only [gaugeDeformedBaseMPO]
-  rw [verticalTensor_braRightMul, verticalTensor_ketLeftMul,
-    verticalTensor_baseMPO]
+  rw [← verticalTensor_baseMPO]
+  ext i j
+  simp only [gaugeDeformedBaseMPO, verticalTensor, ketLeftMul, braRightMul, Matrix.mul_apply,
+    Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
+  exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
 /-- Every letter of the deformed MPO is diagonal, with the entry `X i k * X⁻¹ l j` at the
 doubled virtual symbol `(k, l)`. -/
@@ -175,10 +176,6 @@ def gaugedNormalizedSingletonTensor : MPOTensor 4 2 :=
   fun v ↦ (gauge : Matrix I I ℂ) * normalizedSingletonTensor v *
     ((gauge⁻¹ : GL I ℂ) : Matrix I I ℂ)
 
-private def gaugedNormalizedSingletonFamily :
-    (alpha : Fin 1) → MPOTensor 4 2 :=
-  fun _ ↦ gaugedNormalizedSingletonTensor
-
 private lemma normalizedSingletonTensor_gaugeEquiv_gauged :
     MPTensor.GaugeEquiv normalizedSingletonTensor
       gaugedNormalizedSingletonTensor :=
@@ -203,131 +200,25 @@ private lemma mpo_gaugedNormalizedSingletonTensor
     normalizedSingletonTensor_gaugeEquiv_gauged L
       (fun n ↦ (sigma n, tau n))).symm
 
-private lemma gaugedNormalizedSingleton_verticalAssembledTensor :
-    verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
-      (fun _ _ ↦ (singletonScale : ℂ)⁻¹) gaugedNormalizedSingletonFamily =
-        (fun v ↦ Matrix.reindex singletonRetainedCoordinateEquiv.symm
-          singletonRetainedCoordinateEquiv.symm (gaugedSingletonTensor v)) := by
-  let e : (Σ _k : Fin 1, Fin 2) ≃ Fin 2 := finSigmaFinEquiv
-  have hs : (singletonScale : ℂ) ≠ 0 := by
-    exact_mod_cast ne_of_gt singletonScale_pos
-  have hscaled (v : Fin 4 × Fin 4) :
-      (singletonScale : ℂ)⁻¹ • gaugedNormalizedSingletonTensor v =
-        gaugedSingletonTensor v := by
-    unfold gaugedNormalizedSingletonTensor gaugedSingletonTensor
-    rw [normalizedSingletonTensor, Matrix.mul_smul, Matrix.smul_mul,
-      smul_smul, inv_mul_cancel₀ hs, one_smul]
-  funext v
-  ext i j
-  simp only [verticalAssembledTensor, verticalCopyWeights, verticalCopyBlocks,
-    verticalCopyDim, MPTensor.toTensorFromBlocks,
-    gaugedNormalizedSingletonFamily]
-  change (Matrix.reindex e e
-      (Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-        (singletonScale : ℂ)⁻¹ • gaugedNormalizedSingletonTensor v))) i j =
-    (Matrix.reindex singletonRetainedCoordinateEquiv.symm
-      singletonRetainedCoordinateEquiv.symm (gaugedSingletonTensor v)) i j
-  simp only [Matrix.reindex_apply, hscaled]
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem gaugeDeformedBaseMPO_isBasisOfNormalTensors :
-    MPSTensor.IsBasisOfNormalTensors
-      (verticalTensor (gaugeDeformedBaseMPO gauge))
-      (fun _alpha : Fin 1 ↦ ⟨2, gaugedNormalizedSingletonTensor⟩) := by
-  refine {
-    blocks_normal := fun _ ↦ gaugedNormalizedSingletonTensor_isNormalTensor
-    spans_mpv := ?_
-    eventually_li := ?_
-  }
-  · intro N hN
-    obtain ⟨c, hc⟩ := normalizedSingleton_isBasisOfNormalTensors.spans_mpv N hN
-    refine ⟨c, fun sigma ↦ ?_⟩
-    calc
-      MPTensor.mpv (verticalTensor (gaugeDeformedBaseMPO gauge)) sigma =
-          MPTensor.mpv singletonTensor sigma := by
-        rw [verticalTensor_gaugeDeformedBaseMPO]
-        exact (MPTensor.GaugeEquiv.sameMPV
-          singletonTensor_gaugeEquiv_gaugedSingletonTensor N sigma).symm
-      _ = ∑ alpha, c alpha * MPTensor.mpv normalizedSingletonTensor sigma := hc sigma
-      _ = ∑ alpha, c alpha * MPTensor.mpv gaugedNormalizedSingletonTensor sigma := by
-        apply Finset.sum_congr rfl
-        intro alpha _halpha
-        congr 1
-        exact MPTensor.GaugeEquiv.sameMPV
-          normalizedSingletonTensor_gaugeEquiv_gauged N sigma
-  · obtain ⟨N₀, hLI⟩ := normalizedSingleton_isBasisOfNormalTensors.eventually_li
-    refine ⟨N₀, fun N hN ↦ ?_⟩
-    have hstates :
-        (fun _alpha : Fin 1 ↦
-          MPSTensor.mpvState gaugedNormalizedSingletonTensor N) =
-        (fun _alpha : Fin 1 ↦
-          MPSTensor.mpvState normalizedSingletonTensor N) := by
-      funext alpha
-      fin_cases alpha
-      apply PiLp.ext
-      intro sigma
-      simpa only [MPSTensor.mpvState_apply] using
-        (MPTensor.GaugeEquiv.sameMPV
-          normalizedSingletonTensor_gaugeEquiv_gauged N sigma).symm
-    rw [hstates]
-    exact hLI N hN
-
-private theorem gaugeDeformedBaseMPO_vertical_forward (v : Fin 4 × Fin 4) :
-    singletonVerticalCoisometry * verticalTensor (gaugeDeformedBaseMPO gauge) v *
-        singletonVerticalCoisometryᴴ =
-      verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
-        (fun _ _ ↦ (singletonScale : ℂ)⁻¹)
-        gaugedNormalizedSingletonFamily v := by
-  rw [verticalTensor_gaugeDeformedBaseMPO,
-    gaugedNormalizedSingleton_verticalAssembledTensor]
-  exact singletonVerticalCoisometry_conj (gaugedSingletonTensor v)
-
-private theorem gaugeDeformedBaseMPO_vertical_reconstruction (v : Fin 4 × Fin 4) :
-    verticalTensor (gaugeDeformedBaseMPO gauge) v =
-      singletonVerticalCoisometryᴴ *
-        verticalAssembledTensor (fun _ : Fin 1 ↦ 2) (fun _ : Fin 1 ↦ 1)
-          (fun _ _ ↦ (singletonScale : ℂ)⁻¹)
-          gaugedNormalizedSingletonFamily v *
-        singletonVerticalCoisometry := by
-  rw [verticalTensor_gaugeDeformedBaseMPO,
-    gaugedNormalizedSingleton_verticalAssembledTensor]
-  exact (singletonVerticalCoisometry_reconstruction
-    (gaugedSingletonTensor v)).symm
-
-private noncomputable def gaugedNormalizedSingletonAlgebraClause :
-    BNTAlgebraClause normalizedSingletonCoeffs
-      (verticalBNTOperatorFamily gaugedNormalizedSingletonFamily)
-      (verticalBNTTraceScalarFamily
-        (fun _ : Fin 1 ↦ fun _ : Fin 1 ↦ (singletonScale : ℂ)⁻¹)) := by
-  refine {
-    positiveChi := PositiveBNTLabelChiTracePowerForm.ofChi
-      normalizedSingletonChi ?_
-    sameLengthProduct := ?_
-    idempotent := ?_
-  }
-  · intro alpha beta gamma q
-    simpa [normalizedSingletonChi] using
-      (Complex.zero_lt_real.mpr singletonScale_pos)
-  · intro L hL alpha beta
-    fin_cases alpha
-    fin_cases beta
-    simp only [verticalBNTOperatorFamily_operator,
-      gaugedNormalizedSingletonFamily, normalizedSingletonCoeffs_coeff,
-      Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-    rw [mpo_gaugedNormalizedSingletonTensor]
-    simpa using normalized_singleton_geometric_algebra L hL
-  · intro gamma
-    fin_cases gamma
-    have hs : (singletonScale : ℂ) ≠ 0 := by
-      exact_mod_cast ne_of_gt singletonScale_pos
-    simp only [verticalBNTTraceScalarFamily_traceScalar,
-      Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
-      normalizedSingletonCoeffs_coeff]
-    field_simp
+/-- The vertical canonical decomposition of the concrete nonunitary deformation, with the gauged
+normalized singleton as its only normal tensor. -/
+private noncomputable def gaugeDeformedBaseMPOVerticalDecomposition :
+    CPSVVerticalDecomposition (gaugeDeformedBaseMPO gauge) :=
+  .ofNormalTensor gaugedNormalizedSingletonTensor_isNormalTensor
+    (ω := (singletonScale : ℂ)⁻¹) (inv_pos.mpr (Complex.zero_lt_real.mpr singletonScale_pos))
+    1 (by simp) fun v ↦ by
+      have hs : (singletonScale : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr singletonScale_pos.ne'
+      have h : gaugedNormalizedSingletonTensor v =
+          (singletonScale : ℂ) • verticalTensor (gaugeDeformedBaseMPO gauge) v := by
+        rw [verticalTensor_gaugeDeformedBaseMPO, ← Matrix.smul_mul, ← Matrix.mul_smul]
+        rfl
+      rw [h, inv_smul_smul₀ hs]
+      simp
 
 /-- The concrete nonunitary deformation carries a genuine one-label
-`BNTAlgebraTensorClause`, including positive chi, the same-length product law,
-the idempotent scalar law, and exact forward and reconstruction identities.
+`BNTAlgebraTensorClause`, including positive chi, the same-length product law, and
+the idempotent scalar law. The operators of the gauged singleton are those of the
+normalized singleton, so the algebra clause is that of the base model.
 
 This declaration formalizes the tensor attachment used in CPSV16, Appendix
 C.4, lines 2048--2057, for the concrete boundary model.  The algebra clause is
@@ -335,24 +226,15 @@ the premise of CPSV16, Theorem 4.14(ii); this model is not a counterexample to
 the theorem because MPDO positivity fails at length two. -/
 noncomputable def gaugeDeformedBaseMPOBNTAlgebraTensorClause :
     BNTAlgebraTensorClause (gaugeDeformedBaseMPO gauge) where
-  labelCount := 1
-  bondDim := fun _ ↦ 2
-  multiplicity := fun _ ↦ 1
-  weight := fun _ _ ↦ (singletonScale : ℂ)⁻¹
-  tensor := gaugedNormalizedSingletonFamily
-  verticalCoisometry := singletonVerticalCoisometry
-  multiplicity_pos := by simp
-  weight_pos := by
-    intro alpha q
-    have hs : (0 : ℂ) < (singletonScale : ℂ) :=
-      Complex.zero_lt_real.mpr singletonScale_pos
-    simpa using inv_pos.mpr hs
-  coisometry := singletonVerticalCoisometry_coisometry
-  isBasisOfNormalTensors := gaugeDeformedBaseMPO_isBasisOfNormalTensors
-  forward := gaugeDeformedBaseMPO_vertical_forward
-  reconstruction := gaugeDeformedBaseMPO_vertical_reconstruction
+  __ := gaugeDeformedBaseMPOVerticalDecomposition
   coeffs := normalizedSingletonCoeffs
-  algebraClause := gaugedNormalizedSingletonAlgebraClause
+  algebraClause :=
+    have h : verticalBNTOperatorFamily (dim := fun _ : Fin 1 ↦ 2)
+        (fun _ ↦ gaugedNormalizedSingletonTensor) =
+        verticalBNTOperatorFamily fun _ ↦ normalizedSingletonTensor :=
+      congrArg BNTLabelOperatorFamily.mk
+        (funext₂ fun L _ ↦ mpo_gaugedNormalizedSingletonTensor L)
+    h ▸ normalizedSingletonAlgebraClause
 
 /-- The eigenvalue `G i k * G⁻¹ l j` of the deformed letter `p = (i, j)` at the doubled
 virtual symbol `a = (k, l)`, where `G` is the concrete gauge. -/

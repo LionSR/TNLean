@@ -328,15 +328,6 @@ theorem glueHalfOperators_leftHalfOperator_rightHalfOperator {k lL lR n L R Ltot
   refine Finset.sum_congr rfl fun x _ ↦ ?_
   ring
 
-/-- A Kronecker product of matrices acts factorwise on a product vector. -/
-private theorem kronecker_mulVec_mul {α β : Type*} [Fintype α] [Fintype β]
-    (M : Matrix α α ℂ) (N : Matrix β β ℂ) (f : α → ℂ) (g : β → ℂ) (a : α) (b : β) :
-    ((M ⊗ₖ N) *ᵥ fun p : α × β ↦ f p.1 * g p.2) (a, b) = (M *ᵥ f) a * (N *ᵥ g) b := by
-  simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type,
-    Finset.sum_mul, Finset.mul_sum]
-  conv_rhs => rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun a' _ ↦ Finset.sum_congr rfl fun b' _ ↦ by ring
-
 /-- **Gluing transports open-leg half-chain exchanges to arbitrary right halves** (arXiv:2405.00439,
 `Papers/2405.00439/MPU-DW.tex` line 1489): if two pairs of left half-chain operators satisfy an
 open-leg exchange relation on `openMPV B α β` for all open legs `x`, `y` and all boundaries
@@ -376,7 +367,7 @@ theorem glueHalfOperators_exchange {D L R Ltot : ℕ} (B : MPSTensor d D) (hLR :
     rw [hprod, Matrix.submatrix_mulVec_equiv, Equiv.symm_symm, Function.comp_apply,
       Equiv.symm_apply_apply, hmpv]
     simp only [Matrix.sum_mulVec]
-    simp only [Matrix.mulVec_sum, Finset.sum_apply, kronecker_mulVec_mul]
+    simp only [Matrix.mulVec_sum, Finset.sum_apply, Matrix.kronecker_mulVec_mul]
   funext τ
   obtain ⟨⟨σL, σR⟩, rfl⟩ := (cutConfig hLR).surjective τ
   rw [Pi.smul_apply, smul_eq_mul, heval O_L₁ O_L₂, heval O_L₁' O_L₂', Finset.mul_sum]

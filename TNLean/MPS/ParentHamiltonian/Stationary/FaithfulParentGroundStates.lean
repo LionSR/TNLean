@@ -182,10 +182,12 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
     exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
       A hA hρ hFix
   have hJointKernel := hKernel.mono fun N hN => hN.trans (hGS N)
-  obtain ⟨L, hL, g, bdim, hdim, B, σ, hP, hσ, hDistinct, hJoint, hFace, hPure⟩ :=
+  have hL : 0 < ∏ j, m j := Finset.prod_pos fun j _ => (hPeriodic j).period_pos
+  obtain ⟨g, bdim, hdim, B, σ, hP, hσ, hDistinct, hJoint, hFace, hPure⟩ :=
     exists_parentGroundStateFace_classification_of_periodic_family
-      (fun _ => 1) C (fun _ => one_ne_zero) m hPeriodic h hR hh hJointKernel
-  let _ : NeZero L := ⟨Nat.ne_of_gt hL⟩
+      (fun _ => 1) C (fun _ => one_ne_zero) m hPeriodic _ hL
+      (fun j => Finset.dvd_prod_of_mem m (Finset.mem_univ j)) h hR hh hJointKernel
+  let _ : NeZero (∏ j, m j) := ⟨Nat.ne_of_gt hL⟩
   let _ : ∀ j, NeZero (bdim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
   have hg : 0 < g := by
     obtain ⟨w, _hw, hSum, _hDecomp⟩ := (hFace _).mp hOwn
@@ -193,15 +195,15 @@ theorem exists_parentGroundStateFace_classification_of_leftCanonical_of_posDef_f
     have hZero : g = 0 := Nat.eq_zero_of_not_pos hNot
     subst g
     simp at hSum
-  refine ⟨hOwn, L, hL, g, hg, bdim, hdim, B, σ, hP, hσ, hDistinct, ?_, hFace, hPure⟩
+  refine ⟨hOwn, ∏ j, m j, hL, g, hg, bdim, hdim, B, σ, hP, hσ, hDistinct, ?_, hFace, hPure⟩
   intro N
-  have hWords : ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
+  have hWords : ((groundSpace (Kraus.block A (∏ j, m j)) N).map (WithLp.linearEquiv 2 ℂ
       _).symm.toLinearMap) =
-      ((groundSpace (Kraus.block (toTensorFromBlocks (fun _ => 1) C) L) N).map
+      ((groundSpace (Kraus.block (toTensorFromBlocks (fun _ => 1) C) (∏ j, m j)) N).map
         (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
     apply Submodule.map_injective_of_injective
-      (blockedConfigLinearIsometryEquiv (α := Fin d) N L).injective
-    rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * L)]
+      (blockedConfigLinearIsometryEquiv (α := Fin d) N (∏ j, m j)).injective
+    rw [map_groundSpace_blockTensor_map, map_groundSpace_blockTensor_map, hGS (N * _)]
   exact hWords.trans (hJoint N)
 
 end MPSTensor

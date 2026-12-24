@@ -208,7 +208,8 @@ theorem exists_closed_fusionData_of_isBoundaryClosed_group
     (hmul : ∀ g h L, 0 < L → mpo (O (eG g)) L * mpo (O (eG h)) L = mpo (O (eG (g * h))) L) :
     ∃ fd : (groupFamilyOfEquiv eG hχ O).FusionData, fd.IsClosed := by
   classical
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInj hχ hne
+  obtain ⟨L, hL, hSpan⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun a ↦ (hInj a).isNormal) hχ hne
   have hli := linearIndependent_mpo_of_wordTupleSpanTop hSpan hχ
   choose m V W hVW using fun a b ↦
     hT.exists_blockFusionDecomposition_of_isInjective O hBlocks hInj hχ hne a b
@@ -789,7 +790,8 @@ theorem exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group
   have hRep : F.IsNormalRepresentation := ⟨fun g ↦ (hInjO (eG g)).isNormal, hmul⟩
   obtain ⟨fd, hcl⟩ := exists_closed_fusionData_of_isBoundaryClosed_group eG hχ O hT hOp
     hInjO hneO hmul
-  obtain ⟨L, hL, hSpanA⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective hInjA hD hneA
+  obtain ⟨L, hL, hSpanA⟩ :=
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInjA x).isNormal) hD hneA
   have hliA := hSpanA.linearIndependent_mpv hD
   choose M VA WA hA using fun a x ↦
     hB.exists_blockActionDecomposition_of_isInjective O A hOp hState hInjA hD hneA a x

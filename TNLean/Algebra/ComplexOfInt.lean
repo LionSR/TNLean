@@ -56,4 +56,8 @@ theorem complexOfInt_sum {m n κ : Type*} (t : Finset κ) (f : κ → Matrix m n
     complexOfInt (∑ x ∈ t, f x) = ∑ x ∈ t, complexOfInt (f x) :=
   Matrix.complexOfRing_sum (Int.castRingHom ℂ) t f
 
+theorem conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
+    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
+  ext i j; simp
+
 end MPSTensor

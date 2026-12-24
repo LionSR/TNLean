@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 import TNLean.MPS.MPDO.PhysicalSector.BondOnePhysicalSectorFactorization
 import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 import TNLean.MPS.Operator.Product.BlockOp
 import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+import TNLean.MPS.Operator.Product.OperatorProduct
+import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 
 /-!
 # Unequal repeated-copy weights obstruct the printed fixed-point implication
@@ -211,7 +213,7 @@ the literal equation `KxKy=0` of condition (iv).
 Source: arXiv:1606.00608, Theorem 4.9(iv), lines 863--868. -/
 theorem scalarBNT_layer_orthogonal :
     ∀ x y : Fin 1, x ≠ y →
-      layerMul ((fun _ : Fin 1 ↦ scalarBNT) y)
+      mulTensor ((fun _ : Fin 1 ↦ scalarBNT) y)
         ((fun _ : Fin 1 ↦ scalarBNT) x) = 0 := by
   intro x y hxy
   exact absurd (Subsingleton.elim x y) hxy
@@ -351,7 +353,7 @@ theorem printed_theorem49_iv_to_v_is_false :
         (fun _ : Fin 1 ↦ scalarBNT) 1 ∧
       IsMPDO scalarBNT ∧
       (∀ x y : Fin 1, x ≠ y →
-        layerMul ((fun _ : Fin 1 ↦ scalarBNT) y)
+        mulTensor ((fun _ : Fin 1 ↦ scalarBNT) y)
           ((fun _ : Fin 1 ↦ scalarBNT) x) = 0) ∧
       Nonempty (PhysicalSectorFactorization.NeighboringTraceFactorization
         scalarFactorization) ∧

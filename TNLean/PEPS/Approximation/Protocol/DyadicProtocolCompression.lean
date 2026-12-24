@@ -33,8 +33,7 @@ The hypothesis `LargeSizeDyadicProtocolConsequences` is Proposition 7.1, proved 
 The main theorem `dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt` assumes the protocol bounds
 of Proposition 7.1 (`06-geometry.tex:12–53`) for a family of unit states at given constants.
 Each nonprivate gate `G` equals its recorded expansion `∑ ξ, c ξ • M ξ`, so the error
-`‖G - ∑ ξ, c ξ • M ξ‖ = 0` meets every accuracy of Theorem 5.2.
-The former scope restriction is resolved in
+`‖G - ∑ ξ, c ξ • M ξ‖ = 0` meets every accuracy of Theorem 5.2. See
 `docs/paper-gaps/polypeps_prop71_consequences_interface.tex`.
 
 ## Main results

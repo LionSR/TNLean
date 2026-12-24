@@ -3,21 +3,6 @@
 
 The original gate operators, private operations, and physical output are fixed throughout; expanding a message replaces the monomial list at its original gate occurrence while preserving the evaluated operator exactly.
 
-\begin{lemma}[Homogeneous ceiling bound]
-    \label{thm:homogeneous_ceiling_bound}
-    \lean{Nat.ceil_le_add_one_mul_of_le_mul}
-    \leanok
-    For $x,A,s\in\mathbb R$ with $0\le x\le As$ and $s\ge1$,
-    \begin{align}
-        \lceil x\rceil\le(A+1)s.
-        \label{eq:homogeneous_ceiling_bound}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    $\lceil x\rceil\le x+1\le As+1\le As+s=(A+1)s$.
-\end{proof}
-
 \begin{definition}[Message expansions at the original gate occurrences]
     \label{def:peps_message_gate_lists}
     \lean{QuantumCircuit.Party.EffectCircuit.MessageGateLists}
@@ -119,8 +104,10 @@ The original gate operators, private operations, and physical output are fixed t
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_uniform_approximate_operator_network,thm:peps_message_expand_gate_approximation,thm:peps_message_expand_monomial_count,thm:peps_message_expand_termwise_bound,thm:peps_message_gate_bounds_mono,thm:homogeneous_ceiling_bound}
-    Writing $C_+=\max\{C,0\}$, fix $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$ and replace $C_K(q),C_C(q),C_M(q)$ by their positive parts via Lemma~\ref{thm:peps_message_gate_bounds_mono}. With $D_M=(1+C_M(q))L^{z(q)}\ge1$ and $K=C_K(q)L^{u(q)}$, expanding all messages preserves local tolerance $L^{-q}$ (Lemma~\ref{thm:peps_message_expand_gate_approximation}) and yields pair-effect lists with term cap and coefficient bound (Lemmas~\ref{thm:homogeneous_ceiling_bound}, \ref{thm:peps_message_expand_monomial_count}, and~\ref{thm:peps_message_expand_termwise_bound})
+    \uses{thm:peps_uniform_approximate_operator_network,
+        thm:peps_message_expand_gate_approximation, thm:peps_message_expand_monomial_count,
+        thm:peps_message_expand_termwise_bound, thm:peps_message_gate_bounds_mono}
+    Writing $C_+=\max\{C,0\}$, fix $q=n+\lceil p\rceil+\lceil16(1+(C_N)_+)\rceil$ and replace $C_K(q),C_C(q),C_M(q)$ by their positive parts via Lemma~\ref{thm:peps_message_gate_bounds_mono}. With $D_M=(1+C_M(q))L^{z(q)}\ge1$ and $K=C_K(q)L^{u(q)}$, expanding all messages preserves local tolerance $L^{-q}$ (Lemma~\ref{thm:peps_message_expand_gate_approximation}) and yields pair-effect lists with term cap and coefficient bound (Lemmas~\cite[``Elementary monotonicity and ceiling bounds'']{QICLean2026Blueprint}, \ref{thm:peps_message_expand_monomial_count}, and~\ref{thm:peps_message_expand_termwise_bound})
     \begin{align}
         K'=\left\lceil KD_M^{m_q}\right\rceil
            & \le\bigl(1+C_K(q)(1+C_M(q))^{m_q}\bigr)L^{u(q)+z(q)m_q}, \notag \\

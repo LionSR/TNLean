@@ -274,10 +274,6 @@ private lemma clusterBlocked_eq_complexOfInt (i : Fin 4) :
   ext a b
   fin_cases i <;> fin_cases a <;> fin_cases b <;> simp [clusterBlockedInt]
 
-private lemma conjTranspose_complexOfInt {m n : Type*} (X : Matrix m n ℤ) :
-    (complexOfInt X)ᴴ = complexOfInt Xᵀ := by
-  ext i j; simp
-
 /-- The length-`2` blocked cluster tensor is injective: its four matrices span
 `M₂(ℂ)`.  This is the blocked-tensor form of `cluster_isNBlkInjective_two`. -/
 theorem clusterBlocked_isInjective : Kraus.IsInjective clusterBlocked := by

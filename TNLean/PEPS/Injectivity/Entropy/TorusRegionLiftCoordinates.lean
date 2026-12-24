@@ -14,9 +14,7 @@ untwisted canonical tensor with transported boundary labels. Consequently its
 normalized ancillary vector is the same for all commuting closure sectors.
 This is derived from the supplied integer lift and the actual twisted finite sum.
 
-**Scope restriction (supplied integer lift):** The arithmetic lift is supplied;
-its existence for arbitrary disk regions and the complement-only removal of
-the sector-dependent boundary transport are still separate statements. See
+**Scope restriction (supplied integer lift):** The arithmetic lift is supplied. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, regular blocking and
@@ -36,8 +34,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
 
 /-- The original twisted canonical tensor of an integer-lifted region equals

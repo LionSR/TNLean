@@ -6,7 +6,7 @@ Authors: TNLean contributors
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Tensor.Physical.BlockedPolar
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentGap
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
 

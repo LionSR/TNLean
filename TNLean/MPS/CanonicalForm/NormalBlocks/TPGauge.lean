@@ -9,7 +9,9 @@ import TNLean.MPS.Transfer.Irreducible.PerronGauge
 import TNLean.MPS.Tensor.Physical.Blocking
 import TNLean.MPS.Transfer.Scaling
 import TNLean.MPS.CanonicalForm.NormalBlocks.IrreducibleDecomposition
-import TNLean.MPS.CanonicalForm.BNT.Construction
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.CanonicalForm.BNT.Basic
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Tensor.Physical.BlockingTransfer

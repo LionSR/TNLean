@@ -135,7 +135,7 @@ develops an operator-norm refinement motivated by that discussion.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_sqrt_lipschitz,thm:ldpolar_decomposition,thm:ldpolar_injective}
+    \uses{thm:ldpolar_decomposition, thm:ldpolar_injective}
     The square-root Lipschitz bound at $I$ gives the first inequality.
     Since $V=F(V^\dagger V)^{1/2}$ and $\|F\|\le1$, it follows that
     $\|F-V\|\le\eta$. In addition,
@@ -186,7 +186,6 @@ develops an operator-norm refinement motivated by that discussion.
     on $N$ sites. The logical wire carries every superposition at once.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qc_circuit_inverse_composition}
     Inversion and composition give the depth. Since
     $U(U_AJ)=U_BJ$, the difference is
     $U(F_A-U_AJ)+(U_BJ-F_B)$, and the triangle inequality together with

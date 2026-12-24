@@ -24,8 +24,8 @@ Euclidean norms tracked and nonvanishing proved at every chronological stage.
 Source: SCP10, arXiv:1001.3807, Section 6.6, lines 2560–2615.
 **Scope restriction (finite simple torus and regular action):** The horizontal period is at
 least five and the vertical period at least four, with regular `G`-isometric site tensors and
-all translations and periodic seams included. Smaller torus periods and general semi-regular
-bond actions remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+all translations and periodic seams included. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)
@@ -360,10 +360,6 @@ section TorusChargeFluxBraidExperiment
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (3 < height)]
-private local instance : Fact (2 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (2 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
-private local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 3 < height); omega⟩
-private local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 4 < width); omega⟩
 local notation "TV" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

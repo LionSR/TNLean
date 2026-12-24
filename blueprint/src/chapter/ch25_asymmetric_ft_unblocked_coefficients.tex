@@ -9,36 +9,9 @@ spectral-radius normalization required, and pairwise inequivalence excludes
 gauge equivalence up to any nonzero complex scalar rather than only a
 unit-modulus phase.
 
-\begin{lemma}[Uniqueness of nonzero weights from tail power sums]
-    \label{thm:asym_tail_weights}
-    \lean{Multiset.eq_of_notMem_zero_of_forall_sum_map_pow_eq,
-        Multiset.eq_zero_of_notMem_zero_of_forall_sum_map_pow_eq_zero}
-    \leanok
-    Let $\Lambda$ and $\Lambda'$ be finite multisets in $\C\setminus\{0\}$.
-    If their power sums agree for all sufficiently large integers $N$, then
-    $\Lambda=\Lambda'$, including multiplicities. In particular, if the
-    power sums of $\Lambda$ vanish for all sufficiently large $N$, then
-    $\Lambda$ is empty.
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Uniqueness of nonzero weights from tail power
-        sums'']{QICLean2026Blueprint}.
-    List the distinct entries of the two multisets as
-    $z_0,\ldots,z_{r-1}$, and let $b_j$ be the difference of their
-    multiplicities. For a threshold $N_0$ and each $0\leq i<r$,
-    \begin{align}
-        \sum_{j=0}^{r-1}(b_jz_j^{N_0})z_j^i & = 0.
-    \end{align}
-    The Vandermonde matrix is invertible, so $b_jz_j^{N_0}=0$.
-    Since $z_j\neq0$, all multiplicities agree. Comparison with the empty
-    multiset proves the vanishing assertion.
-\end{proof}
-
 \begin{lemma}[Power-sum coefficients without blocking]
     \label{thm:asym_unblocked_coefficients}
-    \lean{MPSTensor.exists_unblocked_powerSum_coeff_unique,
-        MPSTensor.exists_unblocked_powerSum_coeff}
+    \lean{MPSTensor.exists_unblocked_powerSum_coeff_unique}
     \leanok
     \uses{def:normal}
     Let $B$ be an MPS tensor of bond dimension $D_B$, and let
@@ -109,48 +82,34 @@ unit-modulus phase.
 \end{center}
 \begin{proof}
     \leanok
-    \uses{thm:irred_decomp,thm:periodic_overlap_dichotomy,thm:periodic_basis_eventually_li,thm:asym_tail_weights}
-    By the irreducible decomposition of Lemma~\ref{thm:irred_decomp}
-    \cite{DeLasCuevas2017Irreducible}, normalizing each nonzero irreducible
-    factor to a periodic tensor and grouping factors whose periodic vectors
-    are proportional by a fixed nonzero scalar power yields separated periodic
-    representatives $A_j$ of dimensions $d_j$, positive multiplicities
-    $r_j$, and nonzero weights $a_{jq}$ such that, for every $N>0$,
+    \uses{thm:periodic_grouped_decomposition, thm:periodic_multiplicity_nondecaying_overlap,
+        thm:cpsv_normal_separated_eventually_li}
+    By Lemma~\ref{thm:periodic_grouped_decomposition} there are pairwise
+    non-repeated left-canonical periodic tensors $A_j$ of dimensions $d_j$,
+    positive multiplicities $r_j$ and nonzero weights $a_{jq}$ such that, for
+    every $N>0$,
     \begin{align}
         \ket{V^{(N)}(B)}
                       & =\sum_j\left(\sum_{q=0}^{r_j-1}a_{jq}^{N}\right)
         \ket{V^{(N)}(A_j)}, \label{eq:asym_periodic_expansion}           \\
         \sum_j r_jd_j & \leq D_B.
     \end{align}
-    This grouping preserves the dimension count: if periodic tensors
-    $A,A'$ of periods $m,m'$ have proportional periodic vectors, then
-    $|O_{AA'}(N)|^2=O_{AA}(N)O_{A'A'}(N)$, whereas different dimensions would
-    force the left side to tend to zero by
-    Lemma~\ref{thm:periodic_overlap_dichotomy} while the right side tends to
-    $mm'>0$ along common multiples of the periods.
+    A gauge and a nonzero scalar carry each $M_\gamma$ to a left-canonical normal
+    tensor $C_\gamma$, which is periodic of period one; the $C_\gamma$ are
+    pairwise non-repeated. By~(\ref{eq:asym_unblocked_span}) the vectors of $B$
+    lie in the span of those of the $C_\gamma$ at every length. Hence
+    Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} shows that every
+    $A_j$ is repeated with some $C_{\gamma(j)}$, so that $d_j=D_{\gamma(j)}$ and
+    $\ket{V^{(N)}(A_j)}=\theta_j^N\ket{V^{(N)}(M_{\gamma(j)})}$ for a nonzero
+    scalar $\theta_j$ and every $N$.
 
-    Normalizing the targets $M_\gamma$ to period-one tensors $C_\gamma$ and
-    adjoining those representatives $A_j$ not related to any target by an
-    invertible gauge and a nonzero scalar produces a combined family without
-    repeated blocks. Along sufficiently large multiples $pn$ of a common
-    period, Lemma~\ref{thm:periodic_basis_eventually_li} makes this combined
-    family linearly independent. Subtracting~(\ref{eq:asym_unblocked_span})
-    from (\ref{eq:asym_periodic_expansion}) after absorbing matched terms into
-    the targets then forces every unmatched representative to satisfy
-    $\sum_{q=0}^{r_j-1}(a_{jq}^{p})^n=0$ for all sufficiently large $n$, which
-    contradicts $r_j>0$ by Lemma~\ref{thm:asym_tail_weights}; thus every
-    representative $A_j$ matches some target $M_{\gamma(j)}$ with
-    $\ket{V^{(N)}(M_{\gamma(j)})}=\theta_j^N\ket{V^{(N)}(A_j)}$ for a nonzero
-    scalar $\theta_j$.
-
-    Collecting the rescaled weights $a_{jq}/\theta_j$ over the representatives
-    matched to each target $\gamma$ gives~(\ref{eq:asym_unblocked_expansion}),
-    and $d_j=D_{\gamma(j)}$ gives the dimension bound. Finally, the eventual
-    linear independence of the normalized targets equates any expansion
-    coefficients $c_\gamma^{(N)}$ with these power sums beyond a positive
-    threshold $N_0$ after cancelling the nonzero normalization scalars, and
-    Lemma~\ref{thm:asym_tail_weights} applied target by target establishes
-    the uniqueness of the nonzero weight multisets.
+    Collecting the weights $\theta_ja_{jq}$ over the pairs $(j,q)$ with
+    $\gamma(j)=\gamma$ gives~(\ref{eq:asym_unblocked_expansion}) and the dimension
+    bound. The vectors of the $M_\gamma$ are linearly independent at every large
+    length by Theorem~\ref{thm:cpsv_normal_separated_eventually_li}, so any
+    expansion coefficients $c_\gamma^{(N)}$ equal these power sums beyond a
+    positive threshold $N_0$, and Lemma~\cite[``Uniqueness of nonzero weights from tail power sums'']{QICLean2026Blueprint} applied for
+    each $\gamma$ gives the uniqueness of the nonzero weight multisets.
 \end{proof}
 
 \begin{lemma}[Power-sum structure coefficients for operator closure]

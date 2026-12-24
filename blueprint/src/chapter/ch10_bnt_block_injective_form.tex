@@ -1,7 +1,9 @@
 \section{Block-injective consequences for BNT families}
 
-The overlap separation of normal blocks yields a simultaneous product-algebra
-span after blocking.
+Normal tensors, no two of them related by a gauge and a scalar, become
+simultaneously block injective: the tuples of their words of one length span the
+product of the matrix algebras. No normalization of the transfer maps is
+assumed.
 
 \begin{definition}[Fixed-length block-injective canonical-form condition]
     \label{def:blockwise_product_word_span}
@@ -31,188 +33,180 @@ span after blocking.
     \end{align}
 \end{definition}
 
-\begin{lemma}[Gauge invariance of simultaneous fixed-length product spans]
-    \label{thm:word_tuple_span_gauge_invariance}
-    \lean{MPSTensor.wordTupleSpanTop_of_family_gaugeEquiv}
-    \lean{MPSTensor.wordTupleSpanTop_of_family_gaugeEquiv_symm}
-    \lean{MPSTensor.wordTupleSpanTop_iff_of_family_gaugeEquiv}
+\begin{definition}[Separation of two tensors by words]
+    \label{def:pair_trace_separation_words}
+    \lean{MPSTensor.PairTraceSeparatingAt}
     \leanok
-    \uses{def:blockwise_product_word_span,def:gauge_equiv}
-    Let $(A_j)_{j=1}^g$ and $(B_j)_{j=1}^g$ be tensor families with the same
-    physical dimension and the same bond dimension $D_j$ in each labelled
-    block. Suppose that for every $j$ there is an arbitrary invertible matrix
-    $X_j\in\GL_{D_j}(\C)$ such that, for every physical index $i$,
+    Two tensors $A$ and $B$ of bond dimensions $D_A$ and $D_B$ are
+    \emph{separated by the pairs of words of length $S$} if the only matrices
+    $X\in\MN{D_A}$ and $Y\in\MN{D_B}$ with
     \begin{align}
-        B_j^i & =X_jA_j^iX_j^{-1}.
+        \tr(XA^\omega)+\tr(YB^\omega) & =0
+        \quad\text{for every word }\omega\text{ of length }S
+        \label{eq:pair_trace_relation}
+    \end{align}
+    are $X=0$ and $Y=0$. Since the trace pairing is nondegenerate, this says
+    that the pairs $(A^\omega,B^\omega)$ with $|\omega|=S$ span
+    $\MN{D_A}\times\MN{D_B}$.
+\end{definition}
+
+\begin{lemma}[Two block-injective tensors]
+    \label{lem:pair_trace_separation_block_injective}
+    \lean{MPSTensor.pairTraceSeparatingAt_of_isNBlkInjective}
+    \leanok
+    \uses{def:pair_trace_separation_words,def:l_blk_injective,def:gauge_phase_equiv}
+    As in the case of two blocks of
+    \cite[lines~1346--1408]{PerezGarcia2007Matrix}, let $A$ and $B$ be tensors
+    of positive bond dimensions, block injective at a length $L_0>0$ and not
+    related by a gauge and a scalar. Then $A$ and $B$ are separated by the pairs
+    of words of length $3(L_0+1)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{def:ground_space_parent,thm:chain_ground_space_eq_mpv_normal,thm:normal_frequently_proportional_gauge_phase}
+    Put $L=L_0+1$ and suppose that (\ref{eq:pair_trace_relation}) holds at length
+    $3L$. If $X=0$, block injectivity of $B$ gives $Y=0$, and conversely. Suppose
+    that $X\neq0$ and $Y\neq0$. Splitting a word of length $3L$ into $v$, $t$ and
+    $u$ of length $L$ gives
+    \begin{align}
+        \tr\bigl(A^t(A^uXA^v)\bigr) & =-\tr\bigl(B^t(B^uYB^v)\bigr).
         \notag
     \end{align}
-    Then, at every fixed length $L$,
+    Since $X\neq0$ and $A$ is block injective at length $L$, the matrices
+    $A^uXA^v$ span $\MN{D_A}$. Hence the ground space of $A$ on $L$ sites is
+    contained in that of $B$; exchanging the tensors shows that the two ground
+    spaces are equal. Therefore the periodic ground spaces of $A$ and $B$ for the
+    interaction range $L$ agree on every ring of $N\geq L$ sites. Each of them is
+    spanned by the matrix product vector of its tensor, so $V^{(N)}(A)$ and
+    $V^{(N)}(B)$ are proportional for every $N\geq L$, and $A$ and $B$ are related
+    by a gauge and a scalar, a contradiction.
+\end{proof}
+
+\begin{lemma}[From pairs to families]
+    \label{lem:bnt_direct_sum_block_separation_word_span}
+    \lean{MPSTensor.pointwise_mul_mem_span_wordTuple_add,
+        MPSTensor.wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt}
+    \leanok
+    \uses{def:blockwise_product_word_span,def:pair_trace_separation_words}
+    Let $A_1,\ldots,A_g$ be tensors on a common physical alphabet.
+    \begin{enumerate}
+        \item If $M$ is a combination of the word tuples of length $L$ and $M'$ a
+              combination of those of length $S$, then the componentwise product
+              $(M_jM'_j)_j$ is a combination of the word tuples of length $L+S$.
+        \item If $g\geq2$ and every two of the tensors are separated by the pairs of
+              words of length $S$, then
+              \begin{align}
+                  \spn\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=(g-1)S\}
+                   & =\prod_{j=1}^{g}\MN{D_j}.
+                  \notag
+              \end{align}
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    The product of a word of length $L$ and a word of length $S$ is a word of
+    length $L+S$, which gives the first claim. For the second, fix $k$ and
+    $X\in\MN{D_k}$. For every $j\neq k$ there is a combination of the word tuples
+    of length $S$ whose component is $X$ at $k$ and zero at $j$, and there is one
+    whose component is $\Id$ at $k$ and zero at $j$. The product of one
+    combination of the first kind with combinations of the second kind for the
+    remaining $g-2$ labels has length $(g-1)S$, component $X$ at $k$ and zero at
+    every other label. Summing over $k$ gives every element of the product.
+\end{proof}
+
+\begin{lemma}[Simultaneous product span of distinct blocks]%
+    \label{lem:pgvwc07_block_tuple_span}
+    \lean{MPSTensor.wordTupleSpanTop_of_ge_of_isNBlkInjective,
+        MPSTensor.WordTupleSpanTop.blocksNotGaugePhaseEquiv}
+    \leanok
+    \uses{def:blockwise_product_word_span,def:l_blk_injective,def:blocks_not_gauge_phase_equiv}
+    As in the direct-sum lemma of
+    \cite[lines~1346--1408]{PerezGarcia2007Matrix}, let $A_1,\ldots,A_g$ be
+    tensors of positive bond dimensions, each block injective at a common length
+    $L_0>0$, with no two of them related by a gauge and a scalar. For every
+    $n\geq\max(L_0,3(g-1)(L_0+1))$ the tuples $(A_1^\omega,\ldots,A_g^\omega)$
+    over the words $\omega$ of length $n$ span $\prod_j\MN{D_j}$. Conversely, if
+    the word tuples of some length span the product, no two of the tensors are
+    related by a gauge and a scalar.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:pair_trace_separation_block_injective,lem:bnt_direct_sum_block_separation_word_span,thm:block_word_span_propagation}
+    For one tensor the assertion is block injectivity, which persists at all
+    larger lengths. For $g\geq2$,
+    Lemmas~\ref{lem:pair_trace_separation_block_injective}
+    and~\ref{lem:bnt_direct_sum_block_separation_word_span} give the span at
+    length $3(g-1)(L_0+1)$, and it persists at larger lengths by
+    Lemma~\ref{thm:block_word_span_propagation}. For the converse, a combination
+    of words of one length that vanishes on one of two tensors related by a gauge
+    and a scalar vanishes on the other, whereas the product contains the tuple
+    which is zero at one label and the identity at the other.
+\end{proof}
+
+\begin{theorem}[Simultaneous span for inequivalent normal tensors]
+    \label{thm:normal_blocks_simultaneous_span}
+    \lean{MPSTensor.exists_wordTupleSpanTop_succ_le_three_mul_pow_five,
+        MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal,
+        MPSTensor.exists_forall_ge_wordTupleSpanTop_of_isNormal}
+    \leanok
+    \uses{def:normal,def:blockwise_product_word_span,def:blocks_not_gauge_phase_equiv}
+    Following \cite[lines~317--345]{Cirac2016MPDO_arXiv}, let
+    $A_1,\ldots,A_g$ be normal tensors of positive bond dimensions
+    $D_1,\ldots,D_g$, no two of them related by a gauge and a scalar. Then
     \begin{align}
         \spn\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=L\}
-        =\prod_{j=1}^g\MN{D_j}
-        \quad\Longleftrightarrow\quad
-        \spn\{(B_1^\omega,\ldots,B_g^\omega):|\omega|=L\}
-        =\prod_{j=1}^g\MN{D_j}.
-        \notag
+         & =\prod_{j=1}^{g}\MN{D_j}
+        \label{eq:normal_blocks_simultaneous_span}
     \end{align}
-    Both directions hold for general invertible gauges without unitarity
-    constraints, allowing span certificates in left-canonical form to be
-    carried over to unital gauges.
-\end{lemma}
+    holds for some $L\geq1$ and for every sufficiently large $L$. If
+    $\sum_jD_j\leq K$ with $K\geq1$, it holds for some $L\geq1$ with
+    $L+1\leq3K^5$.
+\end{theorem}
 
 \begin{proof}
     \leanok
-    \uses{lem:eval_word_gauge}
-    If the word tuples of $(A_j)_j$ span the product algebra, then for any
-    target tuple $(M_j)_j$ one common coefficient family $(c_\omega)_\omega$
-    expresses the backwards-conjugated tuple $(X_j^{-1}M_jX_j)_j$. Gauge
-    covariance of word evaluation then gives
-    \begin{align}
-        \sum_{|\omega|=L}c_\omega B_j^\omega
-         & =X_j\left(\sum_{|\omega|=L}c_\omega A_j^\omega\right)X_j^{-1}
-        =M_j
-    \end{align}
-    for every $j$. Thus the $(B_j)_j$ word tuples span the product algebra.
-    Replacing every $X_j$ by $X_j^{-1}$ proves the reverse implication.
+    \uses{lem:pgvwc07_block_tuple_span,thm:normality_equivalent_forms,lem:gauge_invariance_block_injective}
+    By the quantum Wielandt inequality every $A_j$ is block injective at length
+    $D_j^4$, hence at length $K^4$. Lemma~\ref{lem:pgvwc07_block_tuple_span} with
+    $L_0=K^4$ gives (\ref{eq:normal_blocks_simultaneous_span}) for every
+    $L\geq\max(K^4,3(g-1)(K^4+1))$. Since $g\leq K$, this number is smaller than
+    $3K^5$.
 \end{proof}
 
-\begin{lemma}[Direct-sum block injectivity at the source length]
-    \label{lem:bnt_direct_sum_block_separation_word_span}
-    \lean{MPSTensor.wordTupleSpanTop_mul_pred_of_forall_pairWordTupleSpanTop}
-    \lean{MPSTensor.wordTupleSpanTop_mul_pred_of_forall_pairTraceSeparatingAt}
-    \lean{MPSTensor.wordTupleSpanTop_threeBlock_mul_pred_of_blocksNotGaugePhaseEquiv_c1}
-    \leanok
-    \uses{def:blockwise_product_word_span,def:blocks_not_gauge_phase_equiv,lem:bnt_direct_sum_injective_prefix_word_span}
-    As at the direct-sum induction length in
-    \cite[lines~1346--1408]{PerezGarcia2007Matrix}, let $(A_j)_{j=1}^g$ be
-    irreducible left-canonical tensors with normalized self-overlaps and with
-    no gauge-phase-equivalent distinct blocks. Suppose $g\geq2$, $L_0>0$, and
-    every $A_j$ is block-injective at lengths $L_0$, $L_0+1$, and $3(L_0+1)$.
-    Then
-    \begin{align}
-        \spn\{(A_1^\omega,\ldots,A_g^\omega):
-        |\omega|=3(g-1)(L_0+1)\}
-         & =\prod_{j=1}^{g}\MN{D_j}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:bnt_direct_sum_injective_prefix_word_span}
-    Lemma~\ref{lem:bnt_direct_sum_injective_prefix_word_span} gives homogeneous
-    pair-trace separation at $S=3(L_0+1)$. For a chosen anchor block, pair
-    separation prescribes an arbitrary matrix there and zero on one other
-    block. Multiplying $g-1$ such homogeneous combinations removes the other
-    blocks one at a time. Induction on the number of removed blocks therefore
-    realizes every tuple supported on the anchor at length $(g-1)S$. Summing
-    over the anchors gives the full product algebra at
-    $3(g-1)(L_0+1)$.
-\end{proof}
+The scalar cannot be omitted from the hypothesis. The words of $A$ and of $-A$ of
+one length agree up to a common sign, so their pairs do not span the product,
+although $A$ and $-A$ need not be related by a gauge.
 
 \begin{lemma}[Simultaneous one-letter span after blocking a BNT]
     \label{thm:cpsv_bnt_blocked_simultaneous_span}
     \lean{MPSTensor.IsBasisOfNormalTensors.%
         exists_positive_wordTupleSpanTop}
-    \lean{MPSTensor.IsBasisOfNormalTensors.%
-        eventually_wordTupleSpanTop}
     \lean{MPSTensor.wordTupleSpanTop_block_one}
-    \lean{MPSTensor.IsBasisOfNormalTensors.%
-        exists_blocked_wordTupleSpanTop_one}
     \leanok
     \uses{def:bnt_cpsv,def:blocked_tensor,def:blockwise_product_word_span}
     Following \cite[lines~317--345]{Cirac2016MPDO_arXiv}, let $(A_j)_{j=1}^g$
     be a basis of normal tensors, with bond dimensions $D_j$. There is a
-    positive integer $L$ such that the one-letter evaluations of the blocked
-    tensors span the full product algebra:
+    positive integer $L$ at which the word tuples of $(A_j)_j$ span
+    $\prod_j\MN{D_j}$. For every such $L$ the one-letter evaluations of the
+    blocked tensors span the same algebra:
     \begin{align}
         \spn_{\C}\left\{((A_1^{[L]})^i,\ldots,(A_g^{[L]})^i)
         : 0\leq i<d^L\right\}
          & = \prod_{j=1}^g \MN{D_j}.
         \notag
     \end{align}
-    In addition, there is $L_0$ such that, for every $L\geq L_0$, the
-    unblocked word tuples have the simultaneous span
-    \begin{align}
-        \spn_{\C}\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=L\}
-         & =\prod_{j=1}^g\MN{D_j}.
-        \notag
-    \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:cpsv_bnt_block_dimensions_positive,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:cpsv_normal_tp_gauge,thm:normal_tp_primitive_irred,thm:common_exact_block_injectivity_normal_left_canonical,thm:wordspan_blk_inj_succ,lem:bnt_direct_sum_block_separation_word_span,lem:gauge_invariance_block_injective}
-    In its trace-preserving Perron gauge, the gauged family is irreducible and
-    left-canonical, has normalized self-overlaps, and remains gauge-phase
-    separated. At a common positive length $p$ where every gauged block is
-    block-injective, propagation of homogeneous word spans gives block
-    injectivity at $p+1$ and $3(p+1)$.
-
-    Lemma~\ref{lem:bnt_direct_sum_block_separation_word_span} gives pairwise
-    separation at length $S=3(p+1)$. With
-    $g\mathbin{\dot-}1=\max\{g-1,0\}$, multiplying one separator for each of
-    the other blocks gives a selector of length $(g\mathbin{\dot-}1)S$ for
-    every block. Carrying these selectors back from the Perron gauges and using
-    gauge invariance for block injectivity of every original block at length
-    $p$, concatenating the injective prefix with the selectors yields the full
-    product-algebra span at
-    \begin{align}
-        L
-         & =p+(g\mathbin{\dot-}1)S
-        =p+3(g\mathbin{\dot-}1)(p+1)>0.
-        \notag
-    \end{align}
-    The truncated factor makes the same construction valid for empty and
-    singleton families. The same span provides selectors and block
-    injectivity at length $L$. For every sufficiently large $n$, concatenating
-    an $(n-L)$-letter injective prefix with these selectors gives the full
-    product-algebra span at length $n$. Finally, length-$L$ words of $A_j$ are
-    the one-letter evaluations of $A_j^{[L]}$, which proves the blocked
-    statement.
-\end{proof}
-
-% Source anchors: CPSV16 lines 317--345.
-\begin{lemma}[Sharp simultaneous span under a total-dimension bound]
-    \label{thm:cpsv_bnt_sharp_span_ambient_cap}
-    \lean{MPSTensor.IsBasisOfNormalTensors.%
-        exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five,
-        MPSTensor.IsBasisOfNormalTensors.%
-        exists_positive_wordTupleSpanTop_le_three_cap_pow_five,
-        MPSTensor.exists_positive_wordTupleSpanTop_succ_le_three_cap_pow_five_of_isNormalTensor}
-    \leanok
-    \uses{def:bnt_cpsv,def:blockwise_product_word_span}
-    Let $(A_j)_{j=1}^{g}$ be a basis of normal tensors with bond dimensions
-    $D_j$, or more generally pairwise inequivalent normalized normal tensors.
-    If $K>0$ and $\sum_jD_j\leq K$, then there is a positive integer
-    $L$ with $L+1\leq3K^5$, in particular $L\leq3K^5$, such that
-    \begin{align}
-        \spn_{\C}\{(A_1^\omega,\ldots,A_g^\omega):|\omega|=L\}
-         & =\prod_{j=1}^{g}\MN{D_j}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:cpsv_bnt_block_dimensions_positive,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:cpsv_normal_tp_gauge,thm:normal_tp_primitive_irred,thm:exact_pow_four_block_injectivity_normal_left_canonical,thm:wordspan_blk_inj_succ,lem:bnt_direct_sum_block_separation_word_span,thm:word_tuple_span_gauge_invariance}
-    In the trace-preserving Perron gauge of each representative, since
-    $D_j\leq\sum_kD_k\leq K$, quantum Wielandt and homogeneous-span
-    propagation make every representative block-injective at $K^4$,
-    $K^4+1$, and $3(K^4+1)$, and conjugation preserves the simultaneous word
-    span.
-
-    For $g=0$, $L=1$ suffices since the product algebra has only its zero
-    element, and for $g=1$, $L=K^4$ suffices. If $g\geq2$, the three-block
-    separation theorem gives
-    \begin{align}
-        L & =3(g-1)(K^4+1).
-        \notag
-    \end{align}
-    Positivity of the $D_j$ gives
-    $g=\sum_j1\leq\sum_jD_j\leq K$, and hence
-    $L+1\leq3(K-1)(K^4+1)+1\leq3K^5$, because
-    $(K-1)(K^4+1)=(K-1)K^4+K-1<K^5$. In the cases $g=0$ and $g=1$ the bound
-    $L+1\leq3K^5$ holds since $K\geq1$.
+    \uses{lem:cpsv_bnt_block_dimensions_positive,thm:cpsv_bnt_blocks_not_gaugePhaseEquiv,thm:cpsv_normal_eventually_injective,thm:normal_blocks_simultaneous_span}
+    The members of a basis of normal tensors are normal, have positive bond
+    dimension, and are pairwise not gauge-phase equivalent
+    (Lemma~\ref{thm:cpsv_bnt_blocks_not_gaugePhaseEquiv}), so
+    Theorem~\ref{thm:normal_blocks_simultaneous_span} gives $L$. The words of
+    length $L$ in $A_j$ are the letters of $A_j^{[L]}$.
 \end{proof}
 
 % Source anchors: CPSV16 lines 219--225 and 265--301.
@@ -262,13 +256,14 @@ span after blocking.
 
 \begin{proof}
     \leanok
-    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_dimension_bound,thm:cpsv_bnt_sharp_span_ambient_cap,thm:cpsv_bnt_blocked_simultaneous_span}
+    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:cpsv_bnt_dimension_bound,thm:normal_blocks_simultaneous_span,thm:cpsv_bnt_blocked_simultaneous_span}
     Selecting one representative from every matrix-product-vector phase class
     produces a basis of normal tensors whose total bond dimension is at most
-    $D$ by Lemma~\ref{thm:cpsv_bnt_dimension_bound}. Applying
-    Lemma~\ref{thm:cpsv_bnt_sharp_span_ambient_cap} with $K=D$ and noting
-    that a word of length $L$ in $A_j$ is a one-letter evaluation of
-    $A_j^{[L]}$ yields the asserted one-letter span.
+    $D$ by Lemma~\ref{thm:cpsv_bnt_dimension_bound}.
+    Theorem~\ref{thm:normal_blocks_simultaneous_span} with $K=D$ gives the span
+    of the word tuples at a length $L\leq3D^5$, and
+    Lemma~\ref{thm:cpsv_bnt_blocked_simultaneous_span} turns it into the asserted
+    one-letter span.
 \end{proof}
 
 As in \cite[Section~2.3, Equations~(20a)--(21)]{Cirac2016MPDO_arXiv}, if $A$

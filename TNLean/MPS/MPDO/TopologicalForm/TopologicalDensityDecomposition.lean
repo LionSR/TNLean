@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 import QICLean.Algebra.Word.OrderedProduct
 import QICLean.Algebra.Combinatorics.TupleEquiv
-import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClauseFromRFP
+import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectorRecursion
-import TNLean.MPS.MPDO.Fusion.VerticalCopyBlocks
 
 /-!
 # Density decomposition by recursive fusion histories
@@ -31,11 +29,6 @@ coordinates.  The two global direct-sum factors commute because the multiplicity
 scalar identity in every configuration.  Applying the adjoint vertical map reconstructs the
 original density exactly.
 
-The RFP-derived theorems obtain their fusion clause only from
-BNT-refined horizontal form. They do not establish the corresponding
-construction from the literal CPSV canonical form; see
-`docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex`.
-
 ## References
 
 * [Cirac--Perez-Garcia--Schuch--Verstraete 2017] arXiv:1606.00608,
@@ -46,10 +39,9 @@ construction from the literal CPSV canonical form; see
 dimension than the original space. The map is therefore a rectangular coisometry, while the
 separate exact reconstruction requires the discarded complement to be a zero sector. See
 `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
-`retainedVerticalAssembledMPO`,
 `changePhysicalBasis_conjTranspose_verticalCoisometry_reconstruction`,
 `singleKrausMap_conjTranspose_verticalCoisometry_topologicalDensityOperatorSucc_eq_mpo`,
-`HasTopologicalDensityDecomposition`, `exists_topologicalDensityDecomposition_of_isRFPViaTS`.
+`HasTopologicalDensityDecomposition`.
 -/
 
 open scoped Matrix BigOperators Kronecker ComplexOrder
@@ -63,18 +55,18 @@ variable {d D : ℕ} {M : MPOTensor d D}
 open MPOTensor.PhysicalSectorFactorization
 open _root_.MPOTensor.BNTFusionCoisometryFamily
 
-/-- The retained one-site physical dimension of a chosen vertical canonical decomposition.
-
-Source: arXiv:1606.00608, Proposition 4.13, lines 943--951. -/
-abbrev verticalRetainedDim (H : BNTFusionTensorClause M) : ℕ :=
-  ∑ q : Fin (∑ α : Fin H.labelCount, H.multiplicity α),
-    verticalCopyDim H.bondDim H.multiplicity q
-
 /-- A BNT label together with one coordinate in its positive multiplicity space.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951. -/
 abbrev VerticalCopy (H : BNTFusionTensorClause M) : Type :=
   (α : Fin H.labelCount) × Fin (H.multiplicity α)
+
+/-- The coordinates of the retained one-site physical space of a chosen vertical canonical
+decomposition: a BNT copy and a simple-bond coordinate.
+
+Source: arXiv:1606.00608, Proposition 4.13, lines 943--951. -/
+abbrev RetainedIndex (H : BNTFusionTensorClause M) : Type :=
+  (p : H.VerticalCopy) × Fin (H.bondDim p.1)
 
 /-- The simple-bond coordinates in a fixed copy configuration of a positive chain.
 
@@ -94,9 +86,8 @@ its BNT-copy configurations and their simple-bond fibers.
 
 Source: arXiv:1606.00608, density identity at line 999. -/
 def verticalCopyChainEquiv (H : BNTFusionTensorClause M) (N : ℕ) :
-    (Fin (N + 1) → Fin H.verticalRetainedDim) ≃ H.VerticalCopyChainIndex N :=
-  (Equiv.piCongrRight fun _ : Fin (N + 1) ↦
-    verticalCopyCoordinateEquiv H.bondDim H.multiplicity).trans Equiv.piSigmaEquiv
+    (Fin (N + 1) → H.RetainedIndex) ≃ H.VerticalCopyChainIndex N :=
+  Equiv.piSigmaEquiv
 
 /-- The inverse chain-coordinate equivalence acts independently at every site.
 
@@ -105,8 +96,7 @@ Source: arXiv:1606.00608, density identity at line 999. -/
     (H : BNTFusionTensorClause M) (N : ℕ)
     (p : Fin (N + 1) → H.VerticalCopy) (x : H.VerticalCopyChainFiber p)
     (n : Fin (N + 1)) :
-    (H.verticalCopyChainEquiv N).symm ⟨p, x⟩ n =
-      (verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p n, x n⟩ := by
+    (H.verticalCopyChainEquiv N).symm ⟨p, x⟩ n = ⟨p n, x n⟩ := by
   rfl
 
 /-- The appended labels in reverse order, as required by the structurally recursive
@@ -217,8 +207,8 @@ remain in physical chain order.
 
 Source: arXiv:1606.00608, density identity at line 999. -/
 def topologicalDensityOperatorSucc (H : BNTFusionTensorClause M) (N : ℕ) :
-    Matrix (Fin (N + 1) → Fin H.verticalRetainedDim)
-      (Fin (N + 1) → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin (N + 1) → H.RetainedIndex)
+      (Fin (N + 1) → H.RetainedIndex) ℂ :=
   Matrix.reindex (H.verticalCopyChainEquiv N).symm
     (H.verticalCopyChainEquiv N).symm
       (Matrix.blockDiagonal' fun p ↦ H.topologicalDensityBlock p)
@@ -230,8 +220,8 @@ In each copy-configuration block this is the selected diagonal coefficient of
 
 Source: arXiv:1606.00608, lines 999--1002. -/
 def topologicalMultiplicityWeightFactorSucc (H : BNTFusionTensorClause M) (N : ℕ) :
-    Matrix (Fin (N + 1) → Fin H.verticalRetainedDim)
-      (Fin (N + 1) → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin (N + 1) → H.RetainedIndex)
+      (Fin (N + 1) → H.RetainedIndex) ℂ :=
   Matrix.reindex (H.verticalCopyChainEquiv N).symm
     (H.verticalCopyChainEquiv N).symm
       (Matrix.blockDiagonal' fun p ↦ H.verticalMultiplicityChainWeight p • 1)
@@ -243,8 +233,8 @@ sequential fusion coisometry.  Thus `Wᴴ` is the source embedding `\tilde U`.
 
 Source: arXiv:1606.00608, lines 999--1002. -/
 def topologicalRecursiveFactorSucc (H : BNTFusionTensorClause M) (N : ℕ) :
-    Matrix (Fin (N + 1) → Fin H.verticalRetainedDim)
-      (Fin (N + 1) → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin (N + 1) → H.RetainedIndex)
+      (Fin (N + 1) → H.RetainedIndex) ℂ :=
   Matrix.reindex (H.verticalCopyChainEquiv N).symm
     (H.verticalCopyChainEquiv N).symm
       (Matrix.blockDiagonal' fun p ↦
@@ -362,30 +352,14 @@ theorem physTraceTransfer_fusionChainTensor_reindex_apply
   simp only [Equiv.symm_symm]
   rw [H.fusionChainTensor_apply_verticalCopyChainBondEquiv p x y a a]
 
-/-- The retained physical-coordinate tensor is the weighted vertical BNT direct sum.
-
-Source: arXiv:1606.00608, Proposition 4.13, lines 943--951, and Appendix C.4,
-lines 2020--2029.
--/
-def retainedVerticalAssembledMPO (H : BNTFusionTensorClause M) :
-    MPOTensor H.verticalRetainedDim D :=
-  fun (i, j) a b ↦ verticalAssembledTensor H.bondDim H.multiplicity H.weight H.tensor
-    (a, b) i j
-
-/-- Conjugating the local physical coordinates by the retained-row vertical coisometry gives
-the weighted BNT direct sum.
+/-- In the retained coordinates the vertical tensor is the weighted BNT direct sum.
 
 Source: arXiv:1606.00608, Proposition 4.13, lines 943--951. -/
-theorem changePhysicalBasis_verticalCoisometry_eq_retainedVerticalAssembledMPO
-    (H : BNTFusionTensorClause M) :
-    changePhysicalBasis H.verticalCoisometry M =
-      H.retainedVerticalAssembledMPO := by
-  ext ⟨i, j⟩ a b
-  unfold changePhysicalBasis retainedVerticalAssembledMPO
-  have hs : physicalSlice M a b = verticalTensor M (a, b) := by
-    ext s t
-    simp [physicalSlice]
-  rw [hs, H.forward]
+theorem changePhysicalBasis_verticalCoisometry_apply (H : BNTFusionTensorClause M)
+    (x y : H.RetainedIndex) (a b : Fin D) :
+    changePhysicalBasis H.verticalCoisometry M (x, y) a b =
+      verticalAssembledTensor H.weight H.tensor (a, b) x y :=
+  congrFun (congrFun (H.forward (a, b)) x) y
 
 /-- A retained one-site matrix entry inside one fixed BNT copy.
 
@@ -393,20 +367,12 @@ Source: arXiv:1606.00608, Proposition 4.13, lines 943--951. -/
 theorem changePhysicalBasis_verticalCoisometry_copy_same
     (H : BNTFusionTensorClause M) (p : H.VerticalCopy)
     (x y : Fin (H.bondDim p.1)) :
-    changePhysicalBasis H.verticalCoisometry M
-        ((verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p, x⟩,
-            (verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p, y⟩) =
+    changePhysicalBasis H.verticalCoisometry M (⟨p, x⟩, ⟨p, y⟩) =
       H.weight p.1 p.2 • H.verticalCopyChainLetter p x y := by
-  rw [H.changePhysicalBasis_verticalCoisometry_eq_retainedVerticalAssembledMPO]
   ext a b
-  have hAssembled := congrFun (congrFun
-    (verticalAssembledTensor_reindex_copyCoordinates H.bondDim H.multiplicity
-      H.weight H.tensor (a, b))
-    ((verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p, x⟩))
-    ((verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p, y⟩)
-  simpa only [retainedVerticalAssembledMPO, Matrix.reindex_apply, Matrix.submatrix_apply,
-    Equiv.symm_symm, Equiv.apply_symm_apply, Matrix.blockDiagonal'_apply_eq,
-    Matrix.smul_apply, verticalCopyChainLetter] using hAssembled
+  rw [H.changePhysicalBasis_verticalCoisometry_apply, verticalAssembledTensor,
+    Matrix.blockDiagonal'_apply_eq]
+  rfl
 
 /-- Retained one-site matrix entries between distinct BNT copies vanish.
 
@@ -414,37 +380,11 @@ Source: arXiv:1606.00608, Proposition 4.13, lines 943--951. -/
 theorem changePhysicalBasis_verticalCoisometry_copy_ne
     (H : BNTFusionTensorClause M) (p q : H.VerticalCopy) (hpq : p ≠ q)
     (x : Fin (H.bondDim p.1)) (y : Fin (H.bondDim q.1)) :
-    changePhysicalBasis H.verticalCoisometry M
-        ((verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p, x⟩,
-            (verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨q, y⟩) = 0 := by
-  rw [H.changePhysicalBasis_verticalCoisometry_eq_retainedVerticalAssembledMPO]
+    changePhysicalBasis H.verticalCoisometry M (⟨p, x⟩, ⟨q, y⟩) = 0 := by
   ext a b
-  have hAssembled := congrFun (congrFun
-    (verticalAssembledTensor_reindex_copyCoordinates H.bondDim H.multiplicity
-      H.weight H.tensor (a, b))
-    ((verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨p, x⟩))
-    ((verticalCopyCoordinateEquiv H.bondDim H.multiplicity).symm ⟨q, y⟩)
-  simpa only [retainedVerticalAssembledMPO, Matrix.reindex_apply, Matrix.submatrix_apply,
-    Equiv.symm_symm, Equiv.apply_symm_apply,
-    Matrix.blockDiagonal'_apply_ne _ _ _ hpq, Pi.zero_apply,
-    Matrix.zero_apply] using hAssembled
-
-/-- The terminal physical-trace transfer of every vertical basis tensor is positive
-semidefinite.  It is obtained by restricting the positive one-site density operator to one
-positive multiplicity coordinate and removing its strictly positive scalar weight.
-
-Source: arXiv:1606.00608, the terminal matrices and their spectral decomposition at
-lines 1010--1012.  This positivity result supplies the spectral decomposition used before the
-projector and commuting Gibbs conclusions at lines 1013--1016; it assumes neither length
-independence nor any spectral or projection property.
-
-**Local fix (terminal trace orientation):** The physical trace closes the horizontal operator
-leg of the vertical basis tensor and leaves its bond pair open.  This is documented in
-`docs/paper-gaps/cpsv16_topological_projector_recursion.tex`. -/
-theorem physTraceTransfer_tensor_posSemidef
-    (H : BNTFusionTensorClause M) (hM : IsMPDO M) (γ : Fin H.labelCount) :
-    (physTraceTransfer (H.tensor γ)).PosSemidef := by
-  exact H.toBNTAlgebraTensorClause.physTraceTransfer_tensor_posSemidef hM γ
+  rw [H.changePhysicalBasis_verticalCoisometry_apply, verticalAssembledTensor,
+    Matrix.blockDiagonal'_apply_ne _ _ _ hpq]
+  rfl
 
 /-- The recursive line-999 block has the fixed-copy closed-chain matrix entries.
 
@@ -546,13 +486,12 @@ theorem changePhysicalBasis_conjTranspose_verticalCoisometry_reconstruction
     (H : BNTFusionTensorClause M) :
     changePhysicalBasis H.verticalCoisometryᴴ
       (changePhysicalBasis H.verticalCoisometry M) = M := by
-  rw [H.changePhysicalBasis_verticalCoisometry_eq_retainedVerticalAssembledMPO]
   ext ⟨i, j⟩ a b
-  unfold changePhysicalBasis retainedVerticalAssembledMPO physicalSlice
-  rw [Matrix.conjTranspose_conjTranspose]
-  have hReconstruction := congrFun (congrFun
-    (H.reconstruction (a, b)) i) j
-  simpa only [verticalTensor_apply] using hReconstruction.symm
+  have h : physicalSlice (changePhysicalBasis H.verticalCoisometry M) a b =
+      verticalAssembledTensor H.weight H.tensor (a, b) :=
+    Matrix.ext fun x y ↦ H.changePhysicalBasis_verticalCoisometry_apply x y a b
+  rw [changePhysicalBasis, h, Matrix.conjTranspose_conjTranspose, ← H.reconstruction]
+  rfl
 
 /-- The sitewise retained-row congruence sends the original positive-length density operator
 to the all-label recursive density operator.
@@ -630,51 +569,3 @@ theorem hasTopologicalDensityFactorCommutator (H : BNTFusionTensorClause M) :
   H.topologicalMultiplicityWeightFactorSucc_commutes_recursiveFactor
 
 end MPOTensor.BNTFusionTensorClause
-
-namespace MPOTensor
-
-variable {d D : ℕ}
-
-/-- **Line-999 density decomposition for an RFP MPDO.**
-
-An MPDO in BNT-refined horizontal form satisfying the source
-renormalization fixed-point condition admits one BNT fusion clause whose same
-multiplicities, positive weights, rectangular vertical
-coisometry, fusion histories, and terminal operators give the all-initial-label density
-decomposition at every positive chain length.  No caller-supplied compatibility hypothesis is
-required.
-
-Source: arXiv:1606.00608, Theorem 4.14 and the density identity at line 999.  This theorem
-stops before the commutator at line 1001 and makes no spectral or Gibbs-state assertion.
--/
-theorem exists_topologicalDensityDecomposition_of_isRFPViaTS
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M)
-    (hRFP : IsRFPViaTS M) :
-    ∃ H : BNTFusionTensorClause M, H.HasTopologicalDensityDecomposition := by
-  obtain ⟨H⟩ :=
-    HasBNTFusionTensorClause.of_isRFPViaTS_of_horizontalCF M hHorizontal hM hRFP
-  exact ⟨H, H.hasTopologicalDensityDecomposition⟩
-
-/-- **All-label density-factor commutator for an RFP MPDO.**
-
-An MPDO in BNT-refined horizontal form satisfying the source
-renormalization fixed-point condition admits one BNT fusion clause that gives
-both the exact all-label density decomposition and
-the commutator between its multiplicity-weight and reconstructed recursive factors at every
-positive chain length.  No caller-supplied fusion clause or compatibility hypothesis is
-required.
-
-Source: arXiv:1606.00608, density decomposition and commutator at lines 999--1002.
-This theorem makes no length-independence, terminal spectral, projector, or Gibbs-state
-assertion. -/
-theorem exists_topologicalDensityDecomposition_and_factorCommutator_of_isRFPViaTS
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M) (hM : IsMPDO M)
-    (hRFP : IsRFPViaTS M) :
-    ∃ H : BNTFusionTensorClause M,
-      H.HasTopologicalDensityDecomposition ∧ H.HasTopologicalDensityFactorCommutator := by
-  obtain ⟨H⟩ :=
-    HasBNTFusionTensorClause.of_isRFPViaTS_of_horizontalCF M hHorizontal hM hRFP
-  exact ⟨H, H.hasTopologicalDensityDecomposition,
-    H.hasTopologicalDensityFactorCommutator⟩
-
-end MPOTensor

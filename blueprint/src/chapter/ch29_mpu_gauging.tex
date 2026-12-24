@@ -17,43 +17,6 @@
     $\rho(g)=\mathcal G_g^j$ yields the local Gauss-law average $P_\rho=P_j$.
 \end{definition}
 
-\begin{lemma}[Finite-group unitary average is an orthogonal projection]
-    \label{thm:mpug_finite_group_unitary_average_projection}
-    \lean{Matrix.isStarProjection_inv_card_smul_sum,
-        Matrix.isOrthogonalProjection_inv_card_smul_sum}
-    \leanok
-    \discussion{7458}
-    \uses{def:mpug_finite_group_unitary_average}
-    For every finite-dimensional unitary representation $\rho$ of a finite
-    group,
-    \begin{align}
-        P_\rho^\dagger & =P_\rho, \\
-        P_\rho^2       & =P_\rho.
-    \end{align}
-    Hence $P_\rho$ is an orthogonal projection.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:mpug_finite_group_unitary_average}
-    When each matrix $\rho(g)$ is viewed as the corresponding linear map, the
-    normalized group-algebra average $e_G=|G|^{-1}\sum_{g\in G}g$ satisfies the
-    idempotence calculation
-    \begin{align}
-        h e_G & =e_G \quad (h\in G),                  &
-        e_G^2 & =\frac{1}{|G|}\sum_{h\in G}h e_G=e_G.
-    \end{align}
-    Applying the linear representation and passing back to matrices gives
-    $P_\rho^2=P_\rho$.
-    Unitarity gives $\rho(g)^\dagger=\rho(g^{-1})$. Since inversion permutes
-    $G$,
-    \begin{align}
-        P_\rho^\dagger
-         & = \frac{1}{|G|}\sum_{g\in G}\rho(g)^\dagger
-        = \frac{1}{|G|}\sum_{g\in G}\rho(g^{-1})
-        = P_\rho.
-    \end{align}
-\end{proof}
-
 \section{Finite-group representations by matrix product unitaries}
 \label{sec:mpug_group_representations}
 
@@ -479,7 +442,10 @@ normalized flattening of every $\mathcal U_g$ is left-canonical.
 \end{center}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_physical_adjoint_inverse_mpv,thm:mps_equality_reduction_exists,thm:mps_rectangular_reduction_identities,thm:ft_single,thm:injective_irreducible,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:mpu_physical_adjoint_normalized_flattening}
+    \uses{thm:mpug_physical_adjoint_inverse_mpv, thm:mps_equality_reduction_exists,
+        thm:mps_rectangular_reduction_identities, thm:ft_single,
+        lem:left_canonical_irreducible_same_phase_unitary_gauge,
+        thm:mpu_physical_adjoint_normalized_flattening}
     Applying the equality-case reduction theorem first to
     $\mathcal U_g^\dagger$ and $\mathcal U_{g^{-1}}$, and then with $g$ and
     $g^{-1}$ exchanged, gives $D_{g^{-1}}\leq D_g$ and $D_g\leq D_{g^{-1}}$,
@@ -528,20 +494,21 @@ not the Hermitian adjoint $A^\dagger=(A^*)^{\mathsf T}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_dagger_inverse_gauge,thm:mpu_physical_adjoint_identities,lem:gauge_unique_up_to_scalar,thm:mpug_unitary_entrywise_scalar_phase,thm:mpug_unitary_entrywise_paired_scalars,thm:mpug_unitary_entrywise_self_sign}
+    \uses{thm:mpug_dagger_inverse_gauge, thm:mpu_physical_adjoint_identities,
+        lem:gauge_unique_up_to_scalar}
     Applying physical adjunction to (\ref{eq:mpug_dagger_inverse_gauge}) for
     $g^{-1}$, and using its involutivity and unitarity, produces a second gauge
     $T_{g^{-1}}^*$ from $\mathcal U_{g^{-1}}$ to $\mathcal U_g^\dagger$. By
     injective gauge uniqueness, $T_{g^{-1}}^*$ is a nonzero scalar multiple of
     $T_g^\dagger$, and left-multiplication by $T_g$ yields
     (\ref{eq:mpug_dagger_inverse_scalar}) with the displayed orientation.
-    Lemmas~\ref{thm:mpug_unitary_entrywise_scalar_phase}
-    and~\ref{thm:mpug_unitary_entrywise_paired_scalars} then give the
+    Lemmas~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint}
+    and~\cite[``Reciprocal scalars in the paired relations'']{QICLean2026Blueprint} then give the
     unit-modulus and inverse-pair identities. When $g^{-1}=g$, rewriting the
     chosen gauge along this equality gives $T_g$ in the current bond
     coordinates, so substituting into (\ref{eq:mpug_dagger_inverse_scalar})
     gives $T_gT_g^*=\sigma_g\mathbf 1$ and
-    Lemma~\ref{thm:mpug_unitary_entrywise_self_sign} forces
+    Lemma~\cite[``Sign dichotomy in the self relation'']{QICLean2026Blueprint} forces
     $\sigma_g\in\{1,-1\}$.
 \end{proof}
 
@@ -905,11 +872,13 @@ decomposition is asserted here.
     identities, not adjoint or unitarity identities.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_factorization_comparison,thm:mpug_inverse_cut_factorization,thm:mpug_inverse_cut_left_inverse,thm:mpug_inverse_cut_right_inverse,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,thm:mpu_source_factor_right_inverses}
+    \uses{thm:mpug_inverse_cut_factorization, thm:mpug_inverse_cut_left_inverse,
+        thm:mpug_inverse_cut_right_inverse, thm:mpu_source_factorizations,
+        thm:mpu_source_factor_normalizations, thm:mpu_source_factor_right_inverses}
     The two first-cut factorizations give $XY=\widetilde X\widetilde Y$, while
     their one-sided inverses satisfy $\widetilde L\widetilde X=I_r$,
     $LX=I_\ell$, $YR=I_\ell$, and $\widetilde Y\widetilde Z=I_r$. Applying
-    Lemma~\ref{thm:mpug_factorization_comparison} to these two factorizations
+    Lemma~\cite[``Comparison of factorizations from one-sided inverses'']{QICLean2026Blueprint} to these two factorizations
     first with $\widetilde L,R$ and then in the reverse direction with
     $L,\widetilde Z$ establishes the factor relations in
     (\ref{eq:mpug_inverse_cut_comparison}), which in turn imply
@@ -1051,10 +1020,10 @@ decomposition is asserted here.
     $KK^\dagger=I_r$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lemuisometry,ThmFund1,thm:mpug_inverse_cut_gate_identity,thm:mpug_unitary_entrywise_scalar_phase,thm:matrix_unitary_adjoint_kronecker}
+    \uses{lemuisometry, ThmFund1, thm:mpug_inverse_cut_gate_identity}
     Canonical form gives $d,D>0$, and Lemma~\ref{lemuisometry} gives
     $d^2\leq r\ell$, so both rank spaces are nonempty. By
-    Lemma~\ref{thm:mpug_unitary_entrywise_scalar_phase},
+    Lemma~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint},
     $\sigma\overline\sigma=1$. Theorem~\ref{ThmFund1} gives unitary
     source gates $u,v$, constructed with the recorded $\rho$. Put
     $H=K^\dagger\otimes K\colon\C^r\otimes\C^\ell
@@ -1068,7 +1037,7 @@ decomposition is asserted here.
         I_{\ell r} & =(\sigma H)(\sigma H)^\dagger
         =\sigma\overline\sigma HH^\dagger=HH^\dagger.
     \end{align}
-    Thus $H$ is unitary. Lemma~\ref{thm:matrix_unitary_adjoint_kronecker}
+    Thus $H$ is unitary. Lemma~\cite[``Unitarity from an adjoint Kronecker product'']{QICLean2026Blueprint}
     implies that $K$ is unitary without identifying the two rank bases.
 \end{proof}
 
@@ -1511,14 +1480,15 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     No simplicity hypothesis on the physical adjoint is required.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_source_unitary_transport,thm:mpug_staircase_gates_unitary,thm:mpug_inverse_movement_transport,thm:matrix_unitary_between_kronecker}
+    \uses{thm:mpug_inverse_source_unitary_transport, thm:mpug_staircase_gates_unitary,
+        thm:mpug_inverse_movement_transport}
     Lemma~\ref{thm:mpug_inverse_source_unitary_transport} makes $C$
     unitary, and Lemma~\ref{thm:mpug_staircase_gates_unitary} makes the
     chosen gates $w_L(S_0),w_R(S_0)$ unitary. While the left gate is unchanged,
     the comparison identity (\ref{eq:mpug_inverse_movement_transport}) as in
     \cite[lines~5486--5487]{FrancoRubio2025MPUGauging} expresses the right gate
     as $(I_d\otimes C^\dagger)w_R(S_0)(C\otimes I_d)$, whose two outer factors
-    are unitary by Lemma~\ref{thm:matrix_unitary_between_kronecker} and whose
+    are unitary by Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint} and whose
     middle factor $w_R(S_0)$ is unitary, so their composition $w_R(S)$ is
     unitary as well.
 \end{proof}
@@ -1620,7 +1590,9 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     $u_{\mathrm{new}}=\sigma v_{\mathrm{new}}^\dagger$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_new_u_transport,thm:mpug_inverse_new_v_transport,thm:mpug_inverse_cut_comparison_unitary,thm:mpug_inverse_cut_unitary_consequences,ThmFund1,thm:matrix_unitary_between_kronecker,thm:mpug_inverse_cut_gate_identity}
+    \uses{thm:mpug_inverse_new_u_transport, thm:mpug_inverse_new_v_transport,
+        thm:mpug_inverse_cut_comparison_unitary, thm:mpug_inverse_cut_unitary_consequences,
+        ThmFund1, thm:mpug_inverse_cut_gate_identity}
     For the old source gates $u,v$ at the recorded weight $\rho$, the
     comparison results give $J=K^\dagger$ and $K^\dagger K=I_\ell$, so
     \begin{align}
@@ -1628,7 +1600,7 @@ of the chosen first right inverse, or the complete set of pleasant properties.
         v_{\mathrm{new}} & =v(K\otimes I_\ell).
     \end{align}
     By Theorem~\ref{ThmFund1}, $u,v$ are unitary, and
-    Lemma~\ref{thm:matrix_unitary_between_kronecker} makes both Kronecker
+    Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint} makes both Kronecker
     factors unitary, so the two compositions are unitary. Substituting the old
     gate identity and cancelling $K^\dagger K$ then yields
     \begin{align}
@@ -2364,94 +2336,6 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     give $\ell=d$.
 \end{proof}
 
-\begin{lemma}[Scalar phase from a unitary relation]
-    \label{thm:mpug_unitary_entrywise_scalar_phase}
-    \lean{Matrix.scalar_mul_star_eq_one_of_mul_map_star_eq_smul_one}
-    \leanok
-    Let $I$ be a nonempty finite set, let $T,S\in\operatorname{Mat}_I(\C)$ be
-    unitary, and let $\sigma\in\C$. As in
-    \cite[lines~1557--1562]{FrancoRubio2025MPUGauging}, if
-    \begin{align}
-        TS^* & =\sigma\mathbf 1,
-        \label{eq:mpug_unitary_entrywise_scalar_relation}
-    \end{align}
-    then the scalar $\sigma$ has unit modulus:
-    \begin{align}
-        \sigma\overline\sigma & =1.
-        \label{eq:mpug_unitary_entrywise_scalar_phase}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    The matrix $S^*$ is unitary, so $TS^*=\sigma\mathbf 1$ is unitary. Hence
-    \begin{align}
-        (\sigma\mathbf 1)(\sigma\mathbf 1)^\dagger
-         & =\sigma\overline\sigma\,\mathbf 1=\mathbf 1.
-    \end{align}
-    Evaluating a diagonal entry gives
-    (\ref{eq:mpug_unitary_entrywise_scalar_phase}).
-\end{proof}
-
-\begin{lemma}[Reciprocal scalars in the paired relations]
-    \label{thm:mpug_unitary_entrywise_paired_scalars}
-    \lean{Matrix.paired_scalars_mul_eq_one_of_mul_map_star_eq_smul_one}
-    \leanok
-    Let $I$ be a nonempty finite set, let $T,S\in\operatorname{Mat}_I(\C)$ be
-    unitary, and let $\sigma,\tau\in\C$. As in the matrix-algebra relation
-    underlying $\sigma_g\sigma_{g^{-1}}=1$ in
-    \cite[lines~1559--1563]{FrancoRubio2025MPUGauging}, if
-    \begin{align}
-        TS^* & =\sigma\mathbf 1,
-        \label{eq:mpug_unitary_entrywise_rel_ts} \\
-        ST^* & =\tau\mathbf 1,
-        \label{eq:mpug_unitary_entrywise_rel_st}
-    \end{align}
-    then
-    \begin{align}
-        \sigma\tau & =1.
-        \label{eq:mpug_unitary_entrywise_paired_scalars}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_unitary_entrywise_scalar_phase}
-    Multiplying~(\ref{eq:mpug_unitary_entrywise_rel_ts}) by $T^{-1}$ on the left and $T$ on the
-    right gives $S^*T=\sigma\mathbf 1$. Entrywise conjugation of~(\ref{eq:mpug_unitary_entrywise_rel_st})
-    gives $S^*T=\overline\tau\,\mathbf 1$. A diagonal entry therefore
-    gives $\sigma=\overline\tau$. Applying
-    Lemma~\ref{thm:mpug_unitary_entrywise_scalar_phase} to~(\ref{eq:mpug_unitary_entrywise_rel_st})
-    yields $\tau\overline\tau=1$, and hence $\sigma\tau=1$.
-\end{proof}
-
-\begin{lemma}[Sign dichotomy in the self relation]
-    \label{thm:mpug_unitary_entrywise_self_sign}
-    \lean{Matrix.scalar_eq_one_or_neg_one_of_mul_map_star_self_eq_smul_one}
-    \leanok
-    Let $I$ be a nonempty finite set, let $T\in\operatorname{Mat}_I(\C)$ be
-    unitary, and let $\sigma\in\C$. As in the sign step
-    $\Id=xx^\dagger=e^{2i\phi}\Id$ of \cite[lines~1036--1038]{Cirac2017MPU} and
-    the involution conclusion of
-    \cite[lines~1563--1567]{FrancoRubio2025MPUGauging}, if
-    \begin{align}
-        TT^* & =\sigma\mathbf 1,
-        \label{eq:mpug_unitary_entrywise_self_relation}
-    \end{align}
-    then
-    \begin{align}
-        \sigma & \in\{1,-1\}.
-        \label{eq:mpug_unitary_entrywise_self_sign}
-    \end{align}
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_unitary_entrywise_paired_scalars}
-    This is~\cite[``Sign dichotomy in the self
-        relation'']{QICLean2026Blueprint}.
-    Applying Lemma~\ref{thm:mpug_unitary_entrywise_paired_scalars} with $S=T$
-    and $\tau=\sigma$ gives $\sigma^2=1$, so
-    $\sigma=1$ or $\sigma=-1$.
-\end{proof}
-
 \section{A nondegenerate alternating-network comparison}
 \label{sec:mpug_alternating_network}
 
@@ -2551,7 +2435,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:decomposition_map,lem:mpug_inverse_contraction_open_alternating_network,thm:periodic_product_tensor_phase_extraction}
+    \uses{def:decomposition_map, lem:mpug_inverse_contraction_open_alternating_network}
     Applying Lemma~\ref{lem:mpug_inverse_contraction_open_alternating_network}
     to both sides of (\ref{eq:mpug_alternating_network_equality}) with matrix
     units chosen to prescribe arbitrary entries of all $B_i$ isolates those
@@ -2562,7 +2446,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
          & =\bigotimes_{i=0}^{n-1}B'_i.
         \label{eq:mpug_alternating_network_pure_tensor_equality}
     \end{align}
-    Applying Lemma~\ref{thm:periodic_product_tensor_phase_extraction} to
+    Applying Lemma~\cite[``Factor scalars from a product tensor identity'']{QICLean2026Blueprint} to
     (\ref{eq:mpug_alternating_network_pure_tensor_equality}) with global scalar
     $1$ and the nonzero reference entries of the $B_i$ then gives the
     factorwise proportionalities and
@@ -2852,13 +2736,14 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{ThmFund1,thm:mpug_staircase_first_network_isometry,thm:mpug_kronecker_identity_factors,thm:mpug_staircase_second_network_isometry}
+    \uses{ThmFund1, thm:mpug_staircase_first_network_isometry,
+        thm:mpug_staircase_second_network_isometry}
     Theorem~\ref{ThmFund1} gives unitary $u,v$ and $d_rd_l=d^2>0$.
     Lemma~\ref{thm:mpug_staircase_first_network_isometry} gives
     \begin{align}
         (w_L^\dagger w_L)\otimes(w_R^\dagger w_R) & =I.
     \end{align}
-    By Lemma~\ref{thm:mpug_kronecker_identity_factors}, the two Gram
+    By Lemma~\cite[``Scalar factors of an identity Kronecker product'']{QICLean2026Blueprint}, the two Gram
     matrices are $\delta I$ and $\delta^{-1}I$ for a nonzero scalar
     $\delta$. Positivity of the first Gram matrix makes $\delta\geq0$.
     Each of the two left-gate layers in
@@ -3105,30 +2990,6 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     regrouping the finite sums leaves the interior contraction $U^{N+2}$.
 \end{proof}
 
-\begin{lemma}[Kronecker product of unitary maps]
-    \label{thm:matrix_unitary_between_kronecker}
-    \lean{Matrix.IsUnitaryBetween.kronecker}
-    \leanok
-    Let $A,B,C,E$ be finite sets, possibly empty, and let
-    $M\colon\C^B\to\C^A$ and $P\colon\C^E\to\C^C$ be unitary maps:
-    $M^\dagger M=I_B$, $MM^\dagger=I_A$, $P^\dagger P=I_E$, and
-    $PP^\dagger=I_C$. Then $M\otimes P$ is a unitary map from
-    $\C^{B\times E}$ to $\C^{A\times C}$.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint}.
-    The adjoint and multiplication identities for Kronecker products give
-    \begin{align}
-        (M\otimes P)^\dagger(M\otimes P)
-         & =(M^\dagger M)\otimes(P^\dagger P)
-        =I_B\otimes I_E=I_{B\times E},        \\
-        (M\otimes P)(M\otimes P)^\dagger
-         & =(MM^\dagger)\otimes(PP^\dagger)
-        =I_A\otimes I_C=I_{A\times C}.
-    \end{align}
-\end{proof}
-
 \begin{lemma}[Unitarity at every bulk length]
     \label{thm:mpug_truncated_symmetry_unitary}
     \lean{MPOTensor.IsMPUCanonicalFormII.truncatedSymmetry_isUnitaryBetween}
@@ -3171,7 +3032,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     Theorems~\ref{thm:mpug_physical_truncated_symmetry_unitary_of_index_zero}--\ref{thm:mpug_group_physical_truncated_symmetry_conj_interior}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{ThmFund1,thm:mpug_staircase_gates_unitary,thm:mpug_truncated_symmetry_zero,thm:mpug_truncated_symmetry_left_growth,thm:matrix_unitary_between_kronecker,def:mpug_truncated_symmetry}
+    \uses{ThmFund1, thm:mpug_staircase_gates_unitary, thm:mpug_truncated_symmetry_zero,
+        thm:mpug_truncated_symmetry_left_growth, def:mpug_truncated_symmetry}
     Theorem~\ref{ThmFund1} gives unitary $u$, and
     Lemma~\ref{thm:mpug_staircase_gates_unitary} gives unitary $w_L$,
     both for the constructed source factors. We proceed by induction on
@@ -3190,7 +3052,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     and the input reindexing sends $(a,b,\tau,c)$ to $(a,b\tau,c)$.
     These are bijections given by splitting off the first bulk letter;
     they leave both endpoint coordinates unchanged.
-    Lemma~\ref{thm:matrix_unitary_between_kronecker} makes both
+    Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint} makes both
     $w_L\otimes I_{\mathcal R_N}$ and $I_d\otimes U^{N+2}$ unitary.
     Composition and the two coordinate bijections preserve both Gram
     identities. The induction therefore covers every $N$, not just
@@ -3285,9 +3147,10 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     is needed.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_source_unitary_transport,thm:mpug_inverse_truncation_transport,thm:matrix_unitary_between_kronecker,thm:mpug_truncated_symmetry_unitary}
+    \uses{thm:mpug_inverse_source_unitary_transport, thm:mpug_inverse_truncation_transport,
+        thm:mpug_truncated_symmetry_unitary}
     The comparison $C$ is unitary. By
-    Lemma~\ref{thm:matrix_unitary_between_kronecker},
+    Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint},
     $Q_N=I_\ell\otimes(I_{\Omega_N}\otimes C^\dagger)$ is unitary.
     The chosen-source contraction $U_0^{N+2}$ is unitary by
     Lemma~\ref{thm:mpug_truncated_symmetry_unitary}, and the preceding
@@ -3406,9 +3269,9 @@ truncated-chain sewing identity or a finite-group physical-action assertion.
     independent of $N$ at total source length $N+2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_word_unitary,thm:mpug_inverse_word_adjoint,thm:mpug_unitary_entrywise_scalar_phase,def:mpu_canonical_form_ii}
+    \uses{thm:mpug_inverse_word_unitary, thm:mpug_inverse_word_adjoint, def:mpu_canonical_form_ii}
     Canonical form II gives $D>0$.
-    Lemma~\ref{thm:mpug_unitary_entrywise_scalar_phase} applied to
+    Lemma~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint} applied to
     $T\overline T=\sigma I_D$ therefore gives
     $\sigma\overline\sigma=1$, without any further positivity assumption.
     Adjointing $A_N=\sigma B_N^\dagger$ yields the reverse relation
@@ -4233,14 +4096,15 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_physical_truncated_symmetry_conj_interior}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_interior_eq_mpo}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,lem:qc_placed_operators,def:mpo_family}
+    \uses{def:mpu_canonical_form_ii, def:mpu_simple, def:mpug_physical_truncated_symmetry,
+        def:mpo_family}
     Let $\mathcal U$ be a simple MPU tensor in canonical form II with endpoint
     bijections $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
     and $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$,
     and let $S$ be its canonical source factors. Let
     $e_L,p,k,q,e_R,H\geq0$ satisfy
     $e_L+(p+1+k+(1+q)+2)+e_R=H$. Using the consecutive-window placement of
-    Lemma~\ref{lem:qc_placed_operators}, let $U_{\mathrm{trunc}}$ be the
+    Definition~\cite[``Placement along an injection'']{QICLean2026Blueprint}, let $U_{\mathrm{trunc}}$ be the
     placement of $U^{p+k+q+4}_{\mathrm{phys}}(e_l,e_r)$ on the subinterval
     starting at offset $e_L$, and for any $k$-site local operator $O$ let
     $\iota(O)$ be its placement at offset $e_L+p+2$ (separated from each
@@ -4285,7 +4149,8 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_physical_truncated_symmetry_conj_adjoint_interior}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_mpo}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,lem:qc_placed_operators,def:mpo_family}
+    \uses{def:mpu_canonical_form_ii, def:mpu_simple, def:mpug_physical_truncated_symmetry,
+        def:mpo_family}
     Under the hypotheses of
     Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior}, let
     $e_L,p,k,q,e_R,H\geq0$ satisfy
@@ -4329,7 +4194,8 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_group_physical_truncated_symmetry_conj_interior}
     \lean{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_conj_interior_eq_mpo}
     \leanok
-    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_physical_truncated_symmetry,lem:qc_placed_operators,thm:mpug_finite_group_source_ranks}
+    \uses{def:mpug_group_representation, def:mpu_canonical_form_ii,
+        def:mpug_physical_truncated_symmetry, thm:mpug_finite_group_source_ranks}
     Let $G$ be a finite group and let $\{\mathcal U_x\}_{x\in G}$ be a
     representation by simple injective MPU tensors of physical dimension $d$.
     For every $g\in G$ equipped with a canonical-form-II presentation and its

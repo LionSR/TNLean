@@ -288,7 +288,7 @@ births are separated by `c₁` from every set with the two properties of a final
 actual region of an older or peer identifier of the same label. The source
 obtains such a constant as a minimum over finitely many rescaled patterns
 (`10-geometry.tex`, lines 596–631). Auxiliary to the explicit constant of
-Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:birth-separation`, lines 573–659. -/
 structure IsBirthSeparationConstant (c₁ : ℝ) : Prop where
   /-- The constant is positive. -/
@@ -321,7 +321,7 @@ theorem exists_isBirthSeparationConstant : ∃ c₁ : ℝ, IsBirthSeparationCons
 /-- The explicit constant `c₁ = birthTemplateSeparationConstant = 1/112` is a birth-separation
 constant: the initial belt tiles are separated by it, and the replacement births are separated
 by `birthSeparationConstant = 1/28 ≥ c₁`. Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`); the source obtains `c₁` as a compactness
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`); the source obtains `c₁` as a compactness
 minimum. Source: area-law Section 11, `geometry:birth-separation`, lines 573–659. -/
 theorem isBirthSeparationConstant_birthTemplateSeparationConstant :
     IsBirthSeparationConstant birthTemplateSeparationConstant := by
@@ -750,7 +750,7 @@ def twoFamilyLowerLayerIndex (D₀ CP CB c₁ : ℝ) (nstar : ℕ) : ℕ :=
 counting coefficients `M_t = repairMarkCountConstant S_*`,
 `M_p = primaryErrorSumConstant C_P` and `L_q = repairRetainedCountConstant S_*`.
 The birth-separation constant `c₁` is an argument. Auxiliary to the explicit
-constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`); the
+constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`); the
 source asserts only that a constant exists. Source: area-law Section 11,
 `10-geometry.tex`, threshold order lines 756–774 and assembly lines 776–802. -/
 def twoFamilyDecompositionConstant (D₀ Ctpl : ℝ) (nstar : ℕ) (c₁ : ℝ) : ℝ :=

@@ -116,7 +116,8 @@ theorem multiplicity_eq_of_isInjective [Finite α]
     (hInj : ∀ c, Kraus.IsInjective (A c)) (hD : ∀ c, 0 < dim c)
     (hne : BlocksNotGaugePhaseEquiv A) : N = M := by
   have := Fintype.ofFinite α
-  obtain ⟨L, hL, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+  obtain ⟨L, hL, hSpan⟩ :=
+    exists_positive_wordTupleSpanTop_of_isNormal (fun c ↦ (hInj c).isNormal) hD hne
   exact hN.multiplicity_eq_of_wordTupleSpanTop hM hD hL hSpan
 
 end MPSTensor.IsBiorthogonalDecomposition
@@ -192,7 +193,8 @@ theorem exists_unique_multiplicityGauge_of_isInjective
       (∀ c κ i, B i * W' c κ =
         ∑ ν, (↑(Y c)⁻¹ : Matrix (Fin (N c)) (Fin (N c)) ℂ) ν κ • (B i * W c ν)) := by
   have := Fintype.ofFinite α
-  obtain ⟨L, _, hSpan⟩ := exists_positive_wordTupleSpanTop_of_isInjective hInj hD hne
+  obtain ⟨L, _, hSpan⟩ :=
+    exists_positive_wordTupleSpanTop_of_isNormal (fun c ↦ (hInj c).isNormal) hD hne
   exact h.toZipperDecomposition.exists_unique_multiplicityGauge h'.toZipperDecomposition
     (fun c ↦ (hInj c).isNormal) hD (not_isGaugeRelated_of_wordTupleSpanTop hSpan hD)
 

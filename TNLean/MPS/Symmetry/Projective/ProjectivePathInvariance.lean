@@ -199,13 +199,11 @@ theorem continuous_projectiveFactor_of_invertibleMatrixPath
         (hV (g * h)).matrix_det (fun t => hdet t (g * h))
   exact hc.congr (fun t => (hformula t).symm)
 
-/-- A continuous family of invertible projective matrices of fixed positive
-dimension has cohomologous endpoint factor systems. Unitarity is not
-required, and continuity is required only in the path parameter, separately
-for each group element. Source: arXiv:1010.3732, Section II.F.2,
-lines 1000–1063. The virtual family is obtained from fixed-dimension
-injective tensor paths in `GlobalVirtualGauge.lean`; the passage from an
-independent exact MPS ground-state path remains a separate question. -/
+/-- A continuous family of invertible projective matrices of fixed positive dimension has
+cohomologous endpoint factor systems. Unitarity is not required, and continuity is required only
+in the path parameter, separately for each group element. Source: arXiv:1010.3732, Section
+II.F.2, lines 1000–1063. The virtual family is obtained from fixed-dimension injective tensor
+paths in `GlobalVirtualGauge.lean`. -/
 theorem invertible_projectivePath_factor_endpoints_cohomologous
     {G : Type} [Group G] {D : ℕ} (hD : 0 < D)
     (V : unitInterval → G → Matrix (Fin D) (Fin D) ℂ)

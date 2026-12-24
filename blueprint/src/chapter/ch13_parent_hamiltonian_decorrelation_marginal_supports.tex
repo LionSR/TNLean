@@ -1,46 +1,8 @@
-\begin{lemma}[Partial trace of the identity]
-    \label{lem:partial_trace_right_identity}
-    \lean{Matrix.partialTraceRight_one}
-    \leanok
-    For finite-dimensional spaces $H_L$ and $H_R$, one has
-    $\tr_R(\Id_{L\otimes R})=(\dim H_R)\Id_L$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    In product-basis coordinates,
-    \begin{align}
-        (\tr_R\Id_{L\otimes R})_{ij}
-         & =\sum_k\delta_{ij} =(\dim H_R)\delta_{ij}.
-        \notag
-    \end{align}
-\end{proof}
-
-
 As developed in \cite{QICLean2026Blueprint} for the $P_{AX}$ support-projector
 identities of \cite[Appendix~D.2]{Cirac2016MPDO_arXiv}, when $\rho \ge 0$ on
 $H_L\otimes H_R$ with $H_L=H_A\otimes H_X$, $H_R=H_B$, and $P_L$ the orthogonal
 projector onto the support of $\tr_R\rho$, one has
 $(P_L\otimes\Id_R)\rho=\rho$ and $\rho(P_L\otimes\Id_R)=\rho$.
-
-\begin{lemma}[Hermiticity of the left partial trace]
-    \label{thm:partial_trace_left_hermitian}
-    \lean{Matrix.partialTraceLeft_isHermitian}
-    \leanok
-    If $\rho=\rho^\dagger$, then
-    $\tr_L\rho=(\tr_L\rho)^\dagger$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Entrywise Hermiticity gives
-    \begin{align}
-        \overline{(\tr_L\rho)_{r,s}}
-         & =\sum_k\overline{\rho_{(k,r),(k,s)}} =\sum_k\rho_{(k,s),(k,r)} =(\tr_L\rho)_{s,r}.
-        \notag
-    \end{align}
-\end{proof}
-
 
 Similarly, for the support projector $P_R$ of $\tr_L\rho$, one has
 $(\Id_L\otimes P_R)\rho=\rho$ and $\rho(\Id_L\otimes P_R)=\rho$.
@@ -66,65 +28,6 @@ $(H_A\otimes H_X)\otimes H_B$ whenever the $AX$ marginal is taken.
     Identities~(\ref{eq:tripartite_lift_ax}) and~(\ref{eq:tripartite_lift_b}) use the tensor-product associator
     $(H_A\otimes H_X)\otimes H_B\cong H_A\otimes(H_X\otimes H_B)$.
 \end{definition}
-
-\begin{lemma}[Products and adjoints of tripartite lifts]
-    \label{lem:tripartite_local_lift_algebra}
-    \lean{TripartiteDecorrelation.liftAX_mul,
-        TripartiteDecorrelation.liftXB_mul,
-        TripartiteDecorrelation.conjTranspose_liftAX,
-        TripartiteDecorrelation.conjTranspose_liftXB,
-        TripartiteDecorrelation.conjTranspose_liftA,
-        TripartiteDecorrelation.conjTranspose_liftB}
-    \leanok
-    \uses{def:tripartite_local_lifts}
-    The lifts from $AX$ and $XB$ preserve multiplication,
-    \begin{align}
-        \widehat{MN}_{AX} & =\widehat M_{AX}\widehat N_{AX},
-        \notag                                               \\
-        \widehat{MN}_{XB} & =\widehat M_{XB}\widehat N_{XB},
-        \notag
-    \end{align}
-    and each of the four lifts from $AX$, $XB$, $A$, and $B$ preserves
-    adjoints:
-    \begin{align}
-        (\widehat M_R)^\dagger
-         & =\widehat{M^\dagger}_R,
-        \qquad R\in\{AX,XB,A,B\}.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    For the two-factor lifts,
-    \begin{align}
-        (M_{AX}\otimes\Id_B)(N_{AX}\otimes\Id_B)
-         & =(M_{AX}N_{AX})\otimes\Id_B,
-        \notag                          \\
-        (\Id_A\otimes M_{XB})(\Id_A\otimes N_{XB})
-         & =\Id_A\otimes(M_{XB}N_{XB}).
-        \notag
-    \end{align}
-    In addition,
-    \begin{align}
-        (M_{AX}\otimes\Id_B)^\dagger
-         & =M_{AX}^\dagger\otimes\Id_B,
-        \notag                           \\
-        (\Id_A\otimes M_{XB})^\dagger
-         & =\Id_A\otimes M_{XB}^\dagger,
-        \notag
-    \end{align}
-    and similarly,
-    \begin{align}
-        (M_A\otimes\Id_{XB})^\dagger
-         & =M_A^\dagger\otimes\Id_{XB},
-        \notag                           \\
-        (\Id_{AX}\otimes M_B)^\dagger
-         & =\Id_{AX}\otimes M_B^\dagger,
-        \notag
-    \end{align}
-    with the tensor factors reassociated to the tripartite space.
-\end{proof}
 
 \begin{definition}[Tripartite observable decorrelation]
     \label{def:tripartite_observable_decorrelation}

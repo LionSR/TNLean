@@ -9,24 +9,6 @@ Write $\mathcal D=\prod_c\MN{D_c}$ and
 $A^w=(A_c^{i_1}\cdots A_c^{i_n})_c$ for a simultaneous word tuple.
 The product and scalar operations on $\mathcal D$ are componentwise.
 
-\begin{lemma}[A common simultaneous spanning length]
-    \label{thm:glm_boundary_spanning}
-    \lean{MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective}
-    \leanok
-    Let $A_c$ be individually injective tensors with $D_c>0$, no two of
-    which are equivalent by an invertible similarity and a nonzero scalar.
-    Then some $L>0$ satisfies $\operatorname{span}\{A^w:|w|=L\}=\mathcal D$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Choose nonzero scalars $\zeta_c$ and Perron gauges so that
-    $\zeta_cA_c$ are normal with spectral radius one. Similarity and
-    independent nonzero scalings preserve the exclusion of equivalent
-    blocks. The simultaneous block-separation theorem gives a common
-    positive length $L$. At that length the invertible componentwise map
-    $(M_c)_c\mapsto(\zeta_c^L M_c)_c$ removes the scalings.
-\end{proof}
-
 \begin{definition}[Trace dual of a block boundary map]
     \label{def:glm_boundary_trace_dual}
     \lean{Matrix.familyTraceAdjoint, Matrix.trace_familyTraceAdjoint_mul}
@@ -70,23 +52,6 @@ The product and scalar operations on $\mathcal D$ are componentwise.
     $M,N\in\mathcal D$. Length one gives the local-letter identity.
 \end{proof}
 
-\begin{lemma}[Splitting an arbitrary idempotent]
-    \label{thm:glm_boundary_idempotent}
-    \lean{Matrix.exists_rankFactorization_of_idempotent}
-    \leanok
-    Every idempotent $P\in M_D(K)$ over a field factors as $P=WV$,
-    $VW=I_m$, with $m=\operatorname{rank}P$. This includes $m=0$ and
-    imposes no self-adjointness condition.
-\end{lemma}
-\begin{proof}
-    \leanok
-    This is~\cite[``Splitting an arbitrary idempotent'']{QICLean2026Blueprint}.
-    Choose a basis of $\operatorname{ran}P$. Let $W$ include these
-    coordinates in $K^D$, and let $V$ take coordinates after applying $P$.
-    The identity $P^2=P$ says that $P$ is the identity on its range, hence
-    $VW=I_m$ and $WV=P$.
-\end{proof}
-
 \begin{lemma}[Biorthogonal matrix-algebra representations]
     \label{thm:glm_boundary_matrix_blocks}
     \lean{Matrix.exists_matrixUnitFactorization,
@@ -113,7 +78,6 @@ The product and scalar operations on $\mathcal D$ are componentwise.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_idempotent}
     For a nonzero factor, put $E_{ij}=\rho(e_{c,ij})$ and choose
     $E_{00}=CH$ with $HC=I$. The identities
     $E_{ij}E_{kl}=\delta_{jk}E_{il}$ give
@@ -252,7 +216,7 @@ The product and scalar operations on $\mathcal D$ are componentwise.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_spanning,thm:glm_boundary_incoming_blocks}
+    \uses{thm:glm_boundary_incoming_blocks}
     A common positive simultaneous spanning length for the target blocks
     allows the length-independent boundary map to be restricted to each
     incoming pair, reconstructing its exact local decomposition.
@@ -334,8 +298,6 @@ The product and scalar operations on $\mathcal D$ are componentwise.
 \begin{proof}
     \leanok
     \uses{thm:glm_boundary_decomposition,def:glm_boundary_zipper_family,thm:mpdo_complete_zipper_of_compression_blocked}
-    % The last node owns exists_blockOp_isMPOBlockLeftInverse;
-    % only its simultaneous-left-inverse assertion is used here.
     Induction on each nonempty word cancels intermediate analysis-synthesis
     pairs, while physical blocking commutes with stacking the two MPOs.
     A common simultaneous word span then provides the labelled block left
@@ -402,7 +364,7 @@ The common final-bond identity factor is suppressed in these formulas.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_decomposition,thm:glm_boundary_spanning}
+    \uses{thm:glm_boundary_decomposition}
     Every nonempty word satisfies
     \begin{align}
         \tr(B^w) & =\sum_cN_c\tr(A_c^w).
@@ -435,7 +397,7 @@ The common final-bond identity factor is suppressed in these formulas.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_spanning,def:glm_boundary_existing_zipper,thm:asym_zipper_uniqueness}
+    \uses{def:glm_boundary_existing_zipper,thm:asym_zipper_uniqueness}
     An intertwiner between distinct blocks intertwines every simultaneous
     word tuple. By spanning it intertwines a tuple that is the identity
     in one block and zero in the other, so the intertwiner vanishes.
@@ -504,7 +466,7 @@ The common final-bond identity factor is suppressed in these formulas.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_spanning,thm:glm_boundary_periodic_independence}
+    \uses{thm:glm_boundary_periodic_independence}
     At a positive length where the periodic block operators are linearly
     independent, expanding both sides of $(O_aO_b)O_c=O_a(O_bO_c)$ and
     comparing coefficients of each $O_q$ yields the associativity relation.
@@ -526,7 +488,7 @@ The common final-bond identity factor is suppressed in these formulas.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_spanning,thm:glm_boundary_periodic_independence,thm:mpo_symmetric_nimrep}
+    \uses{thm:glm_boundary_periodic_independence,thm:mpo_symmetric_nimrep}
     Choose a positive length with independent periodic state blocks.
     Expand the associativity identity
     \begin{align*}

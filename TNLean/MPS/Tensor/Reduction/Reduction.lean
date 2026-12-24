@@ -64,10 +64,6 @@ theorem mul_eq_one (h : IsReduction B A V W) : V * W = 1 := h.1
 theorem evalWord (h : IsReduction B A V W) (w : List α) :
     V * Kraus.evalWord B w * W = Kraus.evalWord A w := h.2 w
 
-/-- The empty-word instance of the intertwining equation. -/
-theorem evalWord_nil (h : IsReduction B A V W) :
-    V * Kraus.evalWord B [] * W = Kraus.evalWord A [] := h.2 []
-
 /-- Scaling both tensors by the same scalar preserves a rectangular reduction. -/
 theorem smul (h : IsReduction B A V W) (c : ℂ) :
     IsReduction (fun i => c • B i) (fun i => c • A i) V W := by

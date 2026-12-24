@@ -299,32 +299,9 @@ theorem hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : �
     Function.Embedding.ext fun j ↦ Fin.ext (by simp)
   rw [hw, ManyBody.placeAlong_refl]
 
-/-- At the first full-window volume the operator of the open-chain parent Hamiltonian preserves
-the norm on the orthogonal complement of its kernel. -/
-theorem norm_toEuclideanLin_hamiltonian_parentChainInteraction_self_of_mem_orthogonal_ker
-    (A : MPTensor α (Fin D)) (L : ℕ) (v : EuclideanSpace ℂ (Fin L → α))
-    (hv : v ∈ (LinearMap.ker
-      (Matrix.toEuclideanLin (parentChainInteraction A L L).hamiltonian))ᗮ) :
-    ‖Matrix.toEuclideanLin (parentChainInteraction A L L).hamiltonian v‖ = ‖v‖ := by
-  rw [hamiltonian_parentChainInteraction_self, toEuclideanLin_toMatrix'_parentInteraction] at hv ⊢
-  change ‖((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap)ᗮ.starProjection v‖ = ‖v‖
-  apply Submodule.norm_starProjection_apply
-  have hker : LinearMap.ker (((groundSpace A L).map (WithLp.linearEquiv 2 ℂ
-      _).symm.toLinearMap)ᗮ.starProjection.toLinearMap) =
-      ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
-    ext w
-    rw [LinearMap.mem_ker, ← toEuclideanLin_toMatrix'_parentInteraction,
-      toEuclideanLin_toMatrix'_parentInteraction_apply_eq_zero_iff]
-  rwa [hker] at hv
-
 /-- The open-chain parent Hamiltonian has unit gap at the first full-window volume: every
 eigenvalue is `0` or at least `1`. This is \(γ_{l+1} = 1\) in Nachtergaele,
-arXiv:cond-mat/9410110, Theorem 2.1(i), for \(L = l + 1\).
-
-**Scope restriction (single-window volume):** This proves only the volume \(N=L\). It does not
-establish the general-volume C1--C3 martingale gap; see
-`docs/paper-gaps/cpgsv21_martingale_overlap.tex`. -/
+arXiv:cond-mat/9410110, Theorem 2.1(i), for \(L = l + 1\). -/
 theorem unit_gap_hamiltonian_parentChainInteraction_self (A : MPTensor α (Fin D)) (L : ℕ) :
     ∀ μ : ℂ, Module.End.HasEigenvalue
       (Matrix.toEuclideanLin (parentChainInteraction A L L).hamiltonian) μ →

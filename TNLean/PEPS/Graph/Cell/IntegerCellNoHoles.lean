@@ -25,10 +25,9 @@ The final theorem applies this argument to the genuine planar image of a
 simply connected torus closed-cell realization. Its local path connectedness
 and its angular lift are derived from the finite cells and covering theory.
 
-**Scope restriction (no-hole obstruction):** This is an auxiliary geometric
-step in SCP10, Theorem 6.9, local source lines 1935–1990. It does not define a
-disk or assert path connectedness of the exterior collar. Routing the exposed
-boundary contours within that collar remains a separate theorem; see
+**Scope restriction (no-hole obstruction):** This is an auxiliary geometric step in SCP10,
+Theorem 6.9, local source lines 1935–1990. It does not define a disk or assert path
+connectedness of the exterior collar. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 It also contains the following results.
@@ -606,11 +605,10 @@ theorem integerClosedCellUnion_image_eq_torusRegionPlanarRealization
     exact mem_iUnion_of_mem (L v)
       (mem_iUnion_of_mem (Finset.mem_image.mpr ⟨v, Finset.mem_univ _, rfl⟩) ⟨d, hd, he⟩)
 
-/-- A simply connected genuine torus cell region admits planar integer
-coordinates for which every component of the missing cells is infinite.
-This excludes finite holes; it does not yet assert collar connectivity.
-Locally proved auxiliary geometric theorem for the block setting of SCP10, Theorem 6.9, lines
-1935–1990; the source states no such lemma. -/
+/-- A simply connected genuine torus cell region admits planar integer coordinates for which
+every component of the missing cells is infinite. This excludes finite holes; it does not assert
+collar connectivity. Locally proved auxiliary geometric theorem for the block setting of SCP10,
+Theorem 6.9, lines 1935–1990; the source states no such lemma. -/
 theorem exists_integerLift_no_finite_cellHole_of_isSimplyConnected
     {width height : ℕ} [NeZero width] [NeZero height]
     (R : Finset (TorusVertex width height))
@@ -649,10 +647,9 @@ is only one missing-cell component.
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, exterior geometry in
 the proof of Theorem 6.9, local source lines 1935–1990.
 
-**Scope restriction (plane exterior):** These walks lie in the entire plane
-complement. They need not stay within the exterior collar whose projection
-avoids all torus period copies; that contour argument remains separate.
-See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (plane exterior):** These walks lie in the entire plane complement. They
+need not stay within the exterior collar whose projection avoids all torus period copies. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ### References
 
@@ -778,10 +775,10 @@ theorem integerCellComplement_connected_of_isSimplyConnected
   exact connected_of_infinite_components A
     (infinite_integerCellComplement_component_of_isSimplyConnected A hSC)
 
-/-- A simply connected actual torus cell region admits integer coordinates
-whose entire plane missing-cell graph is connected. The walks are not yet
-restricted to the exterior collar. Locally proved auxiliary exterior geometry for the block setting
-of SCP10, Theorem 6.9, lines 1935–1990; the source states no such lemma. -/
+/-- A simply connected actual torus cell region admits integer coordinates whose entire plane
+missing-cell graph is connected. The walks are not restricted to the exterior collar. Locally
+proved auxiliary exterior geometry for the block setting of SCP10, Theorem 6.9, lines 1935–1990;
+the source states no such lemma. -/
 theorem exists_integerLift_integerCellComplement_connected_of_isSimplyConnected
     {width height : ℕ} [NeZero width] [NeZero height]
     (R : Finset (TorusVertex width height))

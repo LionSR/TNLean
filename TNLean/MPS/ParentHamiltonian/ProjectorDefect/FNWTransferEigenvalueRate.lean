@@ -42,10 +42,6 @@ section
 
 open scoped ComplexOrder ENNReal NNReal
 
-namespace MPSTensor
-
-end MPSTensor
-
 namespace Kraus.HasComplementaryFixedPointGap
 
 open MPSTensor

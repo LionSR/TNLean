@@ -22,6 +22,8 @@ lines 2285–2295.
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- The numbering of the sites of a region `Λ` inside the interval of `N` sites starting at
 `a`, as an injection into the numbered sites. Source: arXiv:1703.09188, Appendix,
 lines 2285–2295. -/

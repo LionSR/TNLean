@@ -144,7 +144,7 @@ theorem toEuclideanLin_hamiltonian_translationInvariant_mpvState_eq_zero_all_vol
   have : NeZero N := ⟨by omega⟩
   let blocks : Fin 1 → MPTensor α (Fin D) := fun _ => A
   have hSpan : WordTupleSpanTop blocks (N - L) :=
-    wordTupleSpanTop_of_le_one blocks (by omega) (fun _ => hInj)
+    wordTupleSpanTop_const_of_isNBlkInjective hInj
   have hsum : (∑ j : Fin 1, (1 : ℂ) • mpvState (blocks j) N) = mpvState A N := by
     simp only [Fin.sum_univ_one, one_smul, blocks]
   have hker := map_groundSpace_le_ker_of_toEuclideanLin_hamiltonian_translationInvariant_eq_zero

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 import TNLean.MPS.CanonicalForm.PhysicalReindex
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
 
@@ -100,11 +101,9 @@ theorem T_not_isSimple : ¬ IsSimple T := by
       (cast (congr_arg (fun n ↦ MPTensor ((Fin L → Fin 8) × (Fin L → Fin 8)) (Fin n))
           (ref.copyDimEq k₁))
         (data.blocks (data.representativeIndex (data.classCopy k₁).1)))
-      (data.blocks k₁) := by
-    refine ⟨ref.listedGauge k₁, ref.copyPhase k₁,
-      Complex.ne_zero_of_norm_eq_one (ref.copyPhaseNorm k₁), fun i => ?_⟩
-    rw [ref.blocksEqListedGaugeConj k₁ i, ref.regroupedBlocksEq k₁]
-    simp only [smul_mul_assoc, mul_smul_comm]
+      (data.blocks k₁) :=
+    ⟨ref.copyGauge k₁, ref.copyPhase k₁,
+      Complex.ne_zero_of_norm_eq_one (ref.copyPhaseNorm k₁), ref.blocks_eq k₁⟩
   have hNil : IsNilpotent (physTraceTransfer (data.blocks k₁)) := by
     rw [physTraceTransfer_blockedCanonicalFormData_blocks_one]
     exact IsNilpotent.zero

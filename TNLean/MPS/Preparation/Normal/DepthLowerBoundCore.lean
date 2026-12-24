@@ -19,7 +19,7 @@ chapter's version of arXiv:2307.01696, Theorem 1).
 With `e = ⟨𝒪_1⟩_φ`, `e' = ⟨𝒪'_{s'}⟩_φ`, the centred observables `𝒪 - e` and `𝒪' - e'` are
 placed on the windows starting at `kΔ` and `kΔ + s' - 1`, `k < n`, with `Δ = s' + L + 2T` and
 `n = ⌊N/Δ⌋`. If `|⟨φ_N|ψ⟩| ≥ 1/2`, the expectation-overlap inequality
-(`LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`, chapter entry `lem:ldp_expectation_overlap`)
+(`LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`)
 applied to the averages `Z₁ = (1/n) ∑ ±(𝒪 - e)^{(k)}` and
 `Z₂ = (1/n) ∑ (𝒪 - e)^{(k)} (𝒪' - e')^{(k)}` gives
 `|G_N(𝒪, 𝒪'; s')| ≤ 6S/√n` (`norm_mpvConnectedCorrelator_le_of_overlap`), where `S/√n` bounds
@@ -105,7 +105,7 @@ theorem sum_norm_inner_div_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ :
 
 /-- For a symmetric `Z` and unit vectors with `|⟨φ|ψ⟩| ≥ 1/2`,
 `|⟨Z⟩_φ| ≤ 2 (σ_φ(Z) + σ_ψ(Z)) + |⟨Z⟩_ψ|` (chapter's proof of `thm:ldp_depth_lower_bound`,
-from `lem:ldp_expectation_overlap`). -/
+from `LinearMap.IsSymmetric.norm_inner_mul_norm_sub_le`). -/
 theorem norm_inner_le_of_overlap {φ ψ : E} (hφ : ‖φ‖ = 1) (hψ : ‖ψ‖ = 1)
     (hov : 1 / 2 ≤ ‖⟪φ, ψ⟫_ℂ‖) {Z : E →ₗ[ℂ] E} (hZ : Z.IsSymmetric) :
     ‖⟪φ, Z φ⟫_ℂ‖ ≤

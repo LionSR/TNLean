@@ -86,43 +86,6 @@ def IsRFPViaTS (M : MPTensor (α × α) (Fin D)) : Prop :=
     (∀ X, S (physClose2 M X) = physClose1 M X) ∧
     (∀ X, T (physClose1 M X) = physClose2 M X)
 
-/-- Physical relabelling preserves the operational renormalization-fixed-point
-property of arXiv:1606.00608, Definition 4.1. -/
-theorem IsRFPViaTS.reindexPhysical {α' : Type*} [Fintype α']
-    {M : MPTensor (α × α) (Fin D)} (h : IsRFPViaTS M) (e : α' ≃ α) :
-    IsRFPViaTS (MPOTensor.reindexPhysical e M) := by
-  classical
-  obtain ⟨S, T, hS, hT, hSclose, hTclose⟩ := h
-  let e₂ : α' × α' ≃ α × α := Equiv.prodCongr e e
-  refine ⟨Matrix.equivReindexMap e.symm ∘ₗ S ∘ₗ Matrix.equivReindexMap e₂,
-    Matrix.equivReindexMap e₂.symm ∘ₗ T ∘ₗ Matrix.equivReindexMap e, ?_, ?_, ?_, ?_⟩
-  · exact isChannel_comp
-      (isChannel_comp (Matrix.equivReindexMap_isChannel e₂) hS)
-      (Matrix.equivReindexMap_isChannel e.symm)
-  · exact isChannel_comp
-      (isChannel_comp (Matrix.equivReindexMap_isChannel e) hT)
-      (Matrix.equivReindexMap_isChannel e₂.symm)
-  · intro X
-    have h2 : Matrix.equivReindexMap e₂ (physClose2 (MPOTensor.reindexPhysical e M) X) =
-        physClose2 M X := by
-      ext i j
-      simp [e₂, Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
-    have h1 : Matrix.equivReindexMap e.symm (physClose1 M X) =
-        physClose1 (MPOTensor.reindexPhysical e M) X := by
-      ext i j
-      simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
-    simp only [LinearMap.comp_apply, h2, hSclose, h1]
-  · intro X
-    have h1 : Matrix.equivReindexMap e (physClose1 (MPOTensor.reindexPhysical e M) X) =
-        physClose1 M X := by
-      ext i j
-      simp [Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
-    have h2 : Matrix.equivReindexMap e₂.symm (physClose2 M X) =
-        physClose2 (MPOTensor.reindexPhysical e M) X := by
-      ext i j
-      simp [e₂, Matrix.equivReindexMap, Matrix.coe_reindexLinearEquiv, MPOTensor.reindexPhysical]
-    simp only [LinearMap.comp_apply, h1, hTclose, h2]
-
 /-- Definition 4.1 implies literal idempotence of the physical-trace transfer.
 
 This is the zero-correlation-length part of arXiv:1606.00608, lines 1333--1340:

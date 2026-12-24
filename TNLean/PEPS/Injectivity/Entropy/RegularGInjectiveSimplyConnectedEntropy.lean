@@ -19,12 +19,11 @@ same rank, even when the superposition vanishes.
 This proves the local-deformation step in Schuch, Cirac, and Pérez-García,
 arXiv:1001.3807, Corollary 6.10, source lines 2074–2090.
 
-**Scope restriction (regular native closures):** this is a comparison with the canonical
-regular projector tensor, not the numerical boundary-rank formula for an arbitrary disk.
-The latter geometric step remains separate; see
+**Scope restriction (regular native closures):** this is a comparison with the canonical regular
+projector tensor, not the numerical boundary-rank formula for an arbitrary disk. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. Noncommuting closure pairs and
-size-one torus dimensions are permitted as algebraic extensions; no ground-space assertion
-is made.
+size-one torus dimensions are permitted as algebraic extensions; no ground-space assertion is
+made.
 
 ## References
 
@@ -41,14 +40,11 @@ by the number of crossing bonds. Normalization preserves the rank of the
 original reduced density, and its zero-order Rényi entropy is the logarithm of
 that rank. No flat spectrum is claimed for a G-injective tensor.
 
-**Scope restriction (regular native torus):** Both torus periods are at least
-three, the occupied nearest-neighbour graph is connected, and its actual
-closed-cell realization is simply connected. The coherent family uses
-commuting closures and is nonzero before normalization. Spanning trees,
-boundary numbering, and complementary paths are derived, and no global Gram
-or rank identity is assumed. Identification with the parent-Hamiltonian
-ground space remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (regular native torus):** Both torus periods are at least three, the
+occupied nearest-neighbour graph is connected, and its actual closed-cell realization is simply
+connected. The coherent family uses commuting closures and is nonzero before normalization.
+Spanning trees, boundary numbering, and complementary paths are derived, and no global Gram or
+rank identity is assumed. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
 Corollary 6.10, local source lines 2074–2090.
@@ -182,9 +178,6 @@ private theorem cut_rank_relabel_physical {Phys Out : Type*}
     simp only [ManyBody.cutEquiv, Equiv.piEquivPiSubtypeProd_symm_apply]
     split_ifs <;> rfl
   rw [hmat, Matrix.rank_submatrix]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 private theorem rank_canonical_cut_of_isSimplyConnected
     (R : Finset X)

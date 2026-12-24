@@ -605,27 +605,6 @@ theorem supportedPhysicalBond_pairwise_comm (F : PhysicalSectorFactorization K)
     ← Matrix.mul_assoc Qi, hQcomm, hBcomm, Matrix.mul_assoc Qj, ← Matrix.mul_assoc Qi,
     hQiBj, Matrix.mul_assoc Bj, ← Matrix.mul_assoc Qj]
 
-/-- Adjacent translates of `supportedPhysicalBond` commute for `N ≥ 3`. -/
-theorem supportedPhysicalBond_adjacent_comm (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    {N : ℕ} (hN : 3 ≤ N) (i : Fin N) :
-    placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) i) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) (finRotate N i))
-          F.supportedPhysicalBond =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) (finRotate N i))
-          F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow (by omega) i) F.supportedPhysicalBond :=
-  F.supportedPhysicalBond_pairwise_comm hK hη (by omega) i (finRotate N i)
-
-/-- The two crossed periodic translates of `supportedPhysicalBond` commute at `N = 2`. -/
-theorem supportedPhysicalBond_two_zero_one_comm (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K) (hη : ∀ k h, (F.neighboringOperator k h).PosSemidef) :
-    placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2)) F.supportedPhysicalBond =
-      placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (1 : Fin 2)) F.supportedPhysicalBond *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow le_rfl (0 : Fin 2)) F.supportedPhysicalBond :=
-  F.supportedPhysicalBond_pairwise_comm hK hη le_rfl 0 1
-
 /-- At every chain length `N ≥ 2`, the periodic MPO of `K` is identically the
 ordered product of the translated uncompressed support-projected bonds.
 

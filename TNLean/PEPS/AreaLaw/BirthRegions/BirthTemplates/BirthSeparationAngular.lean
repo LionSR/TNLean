@@ -192,11 +192,6 @@ theorem IsQuarterSectorial.iInter {ι : Sort*} {q : ℝ × ℝ} {P : ι → Set 
   radial x h0 h1 := by simp only [Set.mem_iInter]; exact forall_congr' fun i ↦ (h i).radial x h0 h1
   box d hd hm e he := Set.mem_iInter.mpr fun i ↦ (h i).box d hd (Set.mem_iInter.mp hm i) e he
 
-theorem IsQuarterSectorial.union {q : ℝ × ℝ} {P P' : Set (ℝ × ℝ)}
-    (h : IsQuarterSectorial q P) (h' : IsQuarterSectorial q P') :
-    IsQuarterSectorial q (P ∪ P') := by
-  rw [Set.union_eq_iUnion]; exact .iUnion fun b ↦ by cases b <;> assumption
-
 theorem IsQuarterSectorial.inter {q : ℝ × ℝ} {P P' : Set (ℝ × ℝ)}
     (h : IsQuarterSectorial q P) (h' : IsQuarterSectorial q P') :
     IsQuarterSectorial q (P ∩ P') := by

@@ -21,9 +21,6 @@ open MPOTensor MPSTensor MPTensor
 open scoped BigOperators Matrix Kronecker
 namespace MPSTensor.MPOSymmetry
 
-local macro:70 lhs:term:70 " *ₘ " rhs:term:71 : term =>
-  `(@HMul.hMul _ _ _ Matrix.instHMulOfFintypeOfMulOfAddCommMonoid $lhs $rhs)
-
 private local instance instFintypeMBTripleSeq {r s : ℕ} (M : Fin r → Fin s → Fin s → ℕ)
     (a b c : Fin r) (x y : Fin s) : Fintype (MultiBlockTripleSeqIdx M a b c x y) :=
   @Sigma.instFintype _ _ (fun _ ↦ @Sigma.instFintype _ _ (fun _ ↦ inferInstance) inferInstance)

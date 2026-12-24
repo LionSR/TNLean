@@ -38,48 +38,8 @@ of the oriented involution must be proved separately before applying
 the criterion; preservation of the physical adjoint alone does not
 establish it.
 
-
 % The concrete dependent-sum equivalences for T_0, S_0, T_2, and S_2 are
 % stated in ch21_mpdo_rfp_simple_local_normalized_preparations.tex after the eta preparations.
-
-
-\begin{lemma}[Tensor extension preserves trace-preserving complete positivity]
-    \label{thm:mpdo_tensor_map_id_cptp}
-    \lean{Matrix.tensorMapIdLM_isChannel}
-    \lean{Matrix.idTensorMapLM_isChannel}
-    \leanok
-
-    Let $\mathcal S:\End_{\C}(H)\to
-        \End_{\C}(K)$ be trace-preserving and completely positive,
-    and let $R$ be another finite-dimensional space. Then
-    \begin{align}
-        \mathcal S\otimes\id_R:
-        \End_{\C}(H\otimes R) & \longrightarrow
-        \End_{\C}(K\otimes R),
-        \notag                                  \\
-        \id_R\otimes\mathcal S:
-        \End_{\C}(R\otimes H) & \longrightarrow
-        \End_{\C}(R\otimes K)
-        \notag
-    \end{align}
-    are trace-preserving and completely positive.
-\end{lemma}
-\begin{proof}
-    \leanok
-    The first assertion is the tensor-extension closure theorem. For the
-    second, let $\tau_H:R\otimes H\simeq H\otimes R$ and
-    $\tau_K:K\otimes R\simeq R\otimes K$ be the canonical factor swaps. Then
-    \begin{align}
-        \id_R\otimes\mathcal S
-         & =\mathcal R_{\tau_K}\circ
-        (\mathcal S\otimes\id_R)\circ\mathcal R_{\tau_H},
-        \notag
-    \end{align}
-    where $\mathcal R_\tau$ denotes reindexing both matrix coordinates along
-    $\tau$. Both reindexing maps are trace-preserving and completely positive,
-    so closure under composition proves the claim.
-\end{proof}
-
 
 \begin{lemma}[Compressed sums of completely positive maps]
     \label{lem:mpdo_compressed_cp_sum}
@@ -124,13 +84,11 @@ establish it.
 
 % Projection-first channel construction in CPSV16, Appendix C.2, lines 1810--1817.
 
-
 The state-preparation map $\mathcal P_\rho(X)=X\otimes\rho$ from operators on
 $A$ to operators on $A\otimes B$, used in the maps $\mathcal T_1$ and
 $\mathcal S_1$ of
 \cite[Appendix~C.2, lines~1527--1533 and~1551--1555]{Cirac2016MPDO_arXiv},
 is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
-
 
 \begin{definition}[Physical closure maps]
     \label{def:phys_close}
@@ -680,40 +638,6 @@ leaving the remaining sites unchanged.
     maps still act on a one-site or two-site operator; no empty ring occurs.
 \end{definition}
 
-\begin{lemma}[Regrouping the first physical sites]
-    \label{lem:mpdo_global_renormalization_regrouping}
-    \lean{finSuccArrowEquiv_apply,
-        finSuccArrowEquiv_symm_apply,
-        finAddTwoArrowEquiv_apply,
-        finAddTwoArrowEquiv_symm_apply}
-    \leanok
-    \uses{def:finite_tuple_regroupings}
-    For a physical word $\sigma$ of length $N+1$,
-    \begin{align}
-        R_1(\sigma)
-         & =(\sigma_0,(\sigma_1,\ldots,\sigma_N)),
-        \notag                                     \\
-        R_1^{-1}(i,(a_1,\ldots,a_N))
-         & =(i,a_1,\ldots,a_N).
-        \notag
-    \end{align}
-    For a physical word $\sigma$ of length $N+2$,
-    \begin{align}
-        R_2(\sigma)
-         & =\bigl((\sigma_0,\sigma_1),
-        (\sigma_2,\ldots,\sigma_{N+1})\bigr),
-        \notag                         \\
-        R_2^{-1}((i,j),(a_1,\ldots,a_N))
-         & =(i,j,a_1,\ldots,a_N).
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    All four identities hold by definition of the product-index equivalences.
-\end{proof}
-
 \begin{lemma}[Localized renormalization maps are channels]
     \label{lem:mpdo_global_renormalization_maps_cptp}
     \lean{MPOTensor.refineFirstSite_isChannel,
@@ -767,7 +691,7 @@ leaving the remaining sites unchanged.
 
 \begin{proof}
     \leanok
-    \uses{lem:mpdo_global_renormalization_regrouping,lem:phys_close_identity}
+    \uses{lem:phys_close_identity}
     For words $u,v$ on the $N$ spectator sites, write $M^{u,v}$ for their
     virtual word evaluation and write $[Y]^{(r)}_{u,v}$ for the block of an
     operator $Y$ on the first $r$ sites. Regrouping the first site gives

@@ -116,18 +116,6 @@ theorem norm_residualWindowRightMapES_le
   exact ContinuousLinearMap.norm_rightFiberwiseMap_le _
 
 omit [DecidableEq α] in
-/-- Original-tail spectators do not increase the norm of the aligned boundary
-map. The bound is uniform in the tail length and includes zero lengths. -/
-theorem norm_residualWindowLeftMapES_le
-    (B : MPTensor (Fin L → α) (Fin E)) (K M r : ℕ) :
-    ‖residualWindowLeftMapES B K M r‖ ≤ ‖groundSpaceMapES B (K + M)‖ := by
-  classical
-  refine (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp ?_
-  rw [sq, ← ContinuousLinearMap.norm_adjoint_comp_self, sq,
-    ← ContinuousLinearMap.norm_adjoint_comp_self, residualWindowLeftMapES_adjoint_comp_self]
-  exact norm_boundaryFiberwiseMap_le _ _
-
-omit [DecidableEq α] in
 /-- The full residual window contraction factors through the left window
 by the correlated tail map, as an equality of operators. No injectivity
 or normalization is required. Source: DCCSP17, arXiv:1708.00029,
@@ -160,22 +148,6 @@ theorem norm_residualWindowRightMapES_gram_sub_limit_le
   rw [residualWindowRightMapES_adjoint_comp_self, ← ContinuousLinearMap.rightFiberwiseMap_sub]
   exact (ContinuousLinearMap.norm_rightFiberwiseMap_le _).trans
     (norm_blockedResidualBoundaryMapES_gram_sub_limit_le A B V ρ htr M r hC)
-
-omit [DecidableEq α] in
-/-- Original-tail spectators preserve the coefficient-one ordinary prefix
-Gram error bound. No primitivity or fixed-point equation is needed for
-this direct-sum inequality. Source: the Gram comparison underlying
-Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii). -/
-theorem norm_residualWindowLeftMapES_gram_sub_limit_le
-    (B : MPTensor (Fin L → α) (Fin E)) (ρ : Matrix (Fin E) (Fin E) ℂ)
-    (htr : Matrix.trace ρ ≠ 0) (K M r : ℕ) :
-    ‖(residualWindowLeftMapES B K M r).adjoint.comp
-        (residualWindowLeftMapES B K M r) -
-      boundaryFiberwiseMap (Fin r → α) (Matrix.gramReshuffle (fixedPointProj ρ htr))‖ ≤
-      ‖groundSpaceGram B (K + M) - Matrix.gramReshuffle (fixedPointProj ρ htr)‖ := by
-  classical
-  rw [residualWindowLeftMapES_adjoint_comp_self, ← boundaryFiberwiseMap_sub]
-  exact norm_boundaryFiberwiseMap_le _ _
 
 omit [DecidableEq α] in
 /-- Physical reindexing preserves the full residual window Gram.

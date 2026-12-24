@@ -23,8 +23,6 @@ noncomputable section
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The tail of a native rightward/downward oriented torus bond. -/
 def torusNativeEdgeTail (f : Edge (torusGraph width height)) : TorusVertex width height :=

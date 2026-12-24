@@ -1,0 +1,468 @@
+\section{Physical closures of blocked tensors}
+
+\begin{definition}[Four-site physical closure]
+    \label{def:mpdo_four_site_physical_closure}
+    \lean{finFourArrowEquiv, MPOTensor.physClose4}
+    \leanok
+    For a virtual matrix $X$, the four-site physical closure of $K$ is the
+    operator $K_4(X)$ whose matrix coefficients are
+    \begin{align}
+        K_4(X)_{(i_0,(i_1,(i_2,i_3))),(j_0,(j_1,(j_2,j_3)))}
+         & =\tr\!\left(K^{i_0j_0}K^{i_1j_1}K^{i_2j_2}K^{i_3j_3}X\right).
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{lemma}[General and right-associated four-site closures]
+    \label{thm:mpdo_phys_close_four}
+    \lean{MPOTensor.physCloseN_four_eq_physClose4}
+    \leanok
+    \uses{def:phys_close,def:mpdo_four_site_physical_closure}
+    Under the canonical right-associated identification of four-site
+    configurations with quadruples of physical indices,
+    \begin{align}
+        K_4(X)_{(i_0,(i_1,(i_2,i_3))),(j_0,(j_1,(j_2,j_3)))}
+         & =\tr\!\left(K^{i_0j_0}K^{i_1j_1}K^{i_2j_2}K^{i_3j_3}X\right).
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    Expanding the general four-site closure in the right-associated coordinates
+    gives the displayed trace.
+\end{proof}
+
+\begin{lemma}[One-site closure of the two-site blocking]
+    \label{thm:mpdo_one_site_closure_two_site_blocking}
+    \lean{MPOTensor.physClose1_blockOp_two}
+    \lean{MPOTensor.physClose1_blockOp_two_reindex}
+    \leanok
+    \uses{def:phys_close,def:mpdo_two_site_blocking}
+    After identifying one blocked physical index with two original indices,
+    $(K^{[2]})_1(X)=K_2(X)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Expanding one blocked tensor matrix and decoding its two physical indices
+    identifies $(K^{[2]})_1(X)$ with $K_2(X)$.
+\end{proof}
+
+\begin{lemma}[Two-site closure of the two-site blocking]
+    \label{thm:mpdo_two_site_closure_two_site_blocking}
+    \lean{MPOTensor.physClose2_blockOp_two, MPOTensor.physClose2_blockOp_two_reindex}
+    \leanok
+    \uses{def:phys_close,def:mpdo_two_site_blocking,def:mpdo_four_site_physical_closure}
+    After identifying two blocked physical indices with four original
+    indices, one has $(K^{[2]})_2(X)=K_4(X)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    Expanding the two blocked tensor matrices and reassociating their product
+    gives the identity.
+\end{proof}
+
+\section{Matched vertical decompositions}
+
+The channels $\mathcal S$ and $\mathcal T$ of a renormalization fixed point
+exchange the letters of the vertical tensors of $M$ and of $M^{[2]}$. Such
+channels exist precisely when the vertical canonical decompositions of the two
+tensors have the same normal tensors with the same total multiplicities.
+
+\begin{definition}[Matched vertical decompositions]
+    \label{def:matched_vertical_decompositions}
+    \lean{MPOTensor.CPSVVerticalDecomposition.Matched}
+    \lean{MPOTensor.CPSVVerticalDecomposition.Matched.symm}
+    \leanok
+    \uses{def:vertical_cf_mpdo}
+    Let $M$ and $N$ be MPO tensors with the same bond space and possibly
+    different physical spaces. Vertical canonical decompositions
+    $(\mu_\alpha\otimes M_\alpha)_\alpha$ of $M$ and
+    $(\nu_\beta\otimes N_\beta)_\beta$ of $N$ are \emph{matched} if there are a
+    bijection $\sigma$ from the labels $\alpha$ to the labels $\beta$ and
+    unitaries $U_\alpha$ with
+    \begin{align}
+        N_{\sigma(\alpha)}^{ab}U_\alpha
+         & =U_\alpha M_\alpha^{ab},
+         &
+        \tr\mu_\alpha
+         & =\tr\nu_{\sigma(\alpha)}
+        \label{eq:matched_vertical_decompositions}
+    \end{align}
+    for all $\alpha$ and all bond indices $a,b$
+    \cite[Appendix~C.4, lines~1995--2010 and
+        2048--2064]{Cirac2016MPDO_arXiv}. This relation is symmetric in the two
+    decompositions.
+\end{definition}
+
+\subsection{Channels between matched decompositions}
+
+\begin{lemma}[Trace-preserving completion outside a projection]
+    \label{thm:matrix_support_completion_cptp}
+    \lean{Matrix.supportCompletion_isChannel}
+    \lean{Matrix.tracePrepareMap_trace}
+    \lean{Matrix.tracePrepareMap_isCPMap}
+    \lean{Matrix.tracePrepareMap_isChannel}
+    \lean{Matrix.supportComplementMap}
+    \lean{Matrix.supportComplementMap_apply}
+    \lean{Matrix.supportComplementMap_isCPMap}
+    \lean{Matrix.supportComplementMap_trace}
+    \lean{Matrix.supportCompletion}
+    \lean{Matrix.supportCompletion_apply}
+    \lean{Matrix.supportCompletion_isCPMap}
+    \lean{Matrix.supportCompletion_trace}
+    \lean{Matrix.supportCompletion_apply_of_supported}
+    \leanok
+
+    Let $P\in\MN{m}$ be an orthogonal projection, let
+    $\rho\in\MN{n}$ be positive semidefinite with $\tr(\rho)=1$, and let
+    $\mathcal E\colon\MN{m}\to\MN{n}$ be completely positive.  Define the
+    trace-and-prepare map and its complementary restriction by
+    \begin{align}
+        \mathcal D_\rho(X)
+         & =\tr(X)\rho,
+         &
+        \mathcal C_{P,\rho}(X)
+         & =\mathcal D_\rho\bigl((I-P)X(I-P)^\dagger\bigr).
+        \label{eq:matrix_support_complement_map}
+    \end{align}
+    Both maps are completely positive, and $\mathcal D_\rho$ is
+    trace-preserving.  If
+    \begin{align}
+        \tr(\mathcal E(X))=\tr(PX)
+        \label{eq:matrix_support_map_trace}
+    \end{align}
+    for every $X\in\MN{m}$, then the completion
+    \begin{align}
+        \widehat{\mathcal E}(X)
+         & =\mathcal E(X)+\mathcal C_{P,\rho}(X)
+        \label{eq:matrix_support_completion}
+    \end{align}
+    is trace-preserving and completely positive.  It agrees with
+    $\mathcal E$ on every matrix supported by $P$:
+    \begin{align}
+        PXP=X
+        \quad\Longrightarrow\quad
+        \widehat{\mathcal E}(X)=\mathcal E(X).
+        \label{eq:matrix_support_completion_agreement}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+
+    The map $\mathcal D_\rho$ factors as state preparation, interchange of
+    the two tensor factors, and partial trace.  The map
+    $X\mapsto(I-P)X(I-P)^\dagger$ has a single Kraus operator.  Thus the two
+    maps in~(\ref{eq:matrix_support_complement_map}) are completely positive.
+    Since $P=P^\dagger=P^2$,
+    \begin{align}
+        \tr\bigl(\mathcal C_{P,\rho}(X)\bigr)
+         & =\tr((I-P)X).
+        \notag
+    \end{align}
+    Adding this identity to~(\ref{eq:matrix_support_map_trace}) gives
+    $\tr(\widehat{\mathcal E}(X))=\tr(X)$.  Finally, $PXP=X$ implies
+    $(I-P)X(I-P)=0$, which proves
+    (\ref{eq:matrix_support_completion_agreement}).
+\end{proof}
+
+\begin{lemma}[Channels on orthogonal sectors]
+    \label{lem:channel_on_orthogonal_sectors}
+    \lean{Matrix.exists_isChannel_of_orthogonal_isometries}
+    \leanok
+    Let $V_1,\ldots,V_r$ be isometries into $\C^m$ with pairwise orthogonal
+    ranges, let $\mathcal T_p$ be a trace-preserving completely positive map
+    from the matrix algebra of the domain of $V_p$ to $\MN n$, and let $n>0$ if
+    $m>0$. Then there is a trace-preserving completely positive map
+    $\Phi\colon\MN m\to\MN n$ with
+    $\Phi\bigl(\sum_pV_pX_pV_p^\dagger\bigr)=\sum_p\mathcal T_p(X_p)$
+    for all matrices $X_p$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:matrix_support_completion_cptp}
+    The map $X\mapsto\sum_p\mathcal T_p(V_p^\dagger XV_p)$ is completely positive
+    and has the trace $\tr(PX)$, where $P=\sum_pV_pV_p^\dagger$ is the projection
+    onto the sum of the ranges. Its completion in
+    Lemma~\ref{thm:matrix_support_completion_cptp} is trace preserving and has the
+    same values on the matrices supported by $P$.
+\end{proof}
+
+\begin{theorem}[The channel between matched decompositions]
+    \label{thm:matched_decompositions_channel}
+    \lean{MPOTensor.CPSVVerticalDecomposition.Matched.exists_isChannel}
+    \leanok
+    \uses{def:matched_vertical_decompositions}
+    Let $M$ and $N$ have matched vertical canonical decompositions, and let the
+    physical space of $N$ be nonzero if that of $M$ is. Then there is a
+    trace-preserving completely positive map $\Phi$ with
+    $\Phi(\widetilde M^{ab})=\widetilde N^{ab}$ for all bond indices $a,b$
+    \cite[Appendix~C.4, lines~2065--2085]{Cirac2016MPDO_arXiv}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:vertical_decomposition_sectors,lem:channel_on_orthogonal_sectors}
+    By Lemma~\ref{lem:vertical_decomposition_sectors},
+    $\widetilde M=\sum_{\alpha,k}W_{\alpha,k}\,\omega_{\alpha,k}M_\alpha
+        W_{\alpha,k}^\dagger$ with isometries $W_{\alpha,k}$ of pairwise orthogonal
+    ranges, and similarly
+    $\widetilde N=\sum_{\beta,l}W'_{\beta,l}\,\eta_{\beta,l}N_\beta
+        W_{\beta,l}'^\dagger$, where $\nu_\beta=\diag(\eta_{\beta,l})_l$. For
+    $\beta=\sigma(\alpha)$ the map
+    \begin{align}
+        \mathcal T_{\alpha,k}(X)
+         & =\sum_l\frac{\eta_{\beta,l}}{\tr\nu_\beta}\,
+        W'_{\beta,l}U_\alpha XU_\alpha^\dagger W_{\beta,l}'^\dagger
+        \notag
+    \end{align}
+    is completely positive and trace preserving, and
+    $\sum_k\mathcal T_{\alpha,k}(\omega_{\alpha,k}M_\alpha)
+        =\sum_lW'_{\beta,l}\,\eta_{\beta,l}N_\beta W_{\beta,l}'^\dagger$ because
+    $\sum_k\omega_{\alpha,k}=\tr\mu_\alpha=\tr\nu_\beta$.
+    Lemma~\ref{lem:channel_on_orthogonal_sectors} combines the maps
+    $\mathcal T_{\alpha,k}$ into $\Phi$.
+\end{proof}
+
+\subsection{Reversible channels match decompositions}
+
+\begin{theorem}[Channels whose fixed points generate the algebra]
+    \label{thm:channel_fixed_points_generate_algebra}
+    \lean{Matrix.finrank_ker_traceAdjointMap}
+    \lean{Matrix.apply_eq_self_of_le_span_prod}
+    \lean{Matrix.IsKrausDirectSumMap.eq_id_of_span_prod_eq_top}
+    \leanok
+    Let $F$ be a trace-preserving completely positive endomorphism of a finite
+    direct sum $\mathcal A=\bigoplus_\alpha\MN{n_\alpha}$, and let
+    $(V_j)_{j\in J}$ be fixed points of $F$. If for some $L>0$ the products
+    $V_{j_1}\cdots V_{j_L}$ span $\mathcal A$, then $F$ is the identity
+    \cite[Appendix~C.4, lines~1974--1995]{Cirac2016MPDO_arXiv}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Extend $F$ to a trace-preserving completely positive map $G$ on the full
+    matrix algebra which first removes the off-diagonal blocks. Its fixed points
+    lie in $\mathcal A$. Since $\Id$ is a combination of products of fixed points,
+    $G$ has a positive definite fixed point $\rho$. The fixed points of the trace
+    adjoint $G^*$ therefore form an algebra $\mathcal B$ contained in the
+    multiplicative domain of $G^*$, so that $G(YX)=YG(X)$ and $G(XY)=G(X)Y$ for
+    $Y\in\mathcal B$. In particular $\rho^k\mathcal B$ has the dimension of
+    $\mathcal B$ for every $k$, and this is also the dimension of the space
+    $\mathcal V$ of fixed points of $G$, since $G-\mathrm{id}$ and its trace
+    adjoint have kernels of the same dimension. Hence
+    $\mathcal V=\rho\mathcal B$, and $\rho^{-1}X\rho\in\mathcal B$ for
+    $X\in\mathcal B$. A product of $L$ fixed points thus lies in
+    $\rho^L\mathcal B$. By hypothesis $\mathcal A\subseteq\rho^L\mathcal B$, and
+    \begin{align}
+        \dim\mathcal V\leq\dim\mathcal A
+        \leq\dim\rho^L\mathcal B=\dim\mathcal V. \notag
+    \end{align}
+    Therefore $\mathcal V=\mathcal A$.
+\end{proof}
+
+\begin{lemma}[Removal of the multiplicity spaces]
+    \label{lem:channel_removes_multiplicities}
+    \lean{Matrix.isCPMap_embedding_comp_compression}
+    \lean{IsChannel.isKrausDirectSumMap}
+    \lean{IsChannel.isTracePreservingDirectSumMap}
+    \lean{MPOTensor.CPSVVerticalDecomposition.sectorTrace}
+    \lean{MPOTensor.CPSVVerticalDecomposition.sectorTrace_pos}
+    \lean{MPOTensor.CPSVVerticalDecomposition.exists_isChannel_sectorSum}
+    \lean{MPOTensor.CPSVVerticalDecomposition.isEmpty_labelCount}
+    \lean{MPOTensor.CPSVVerticalDecomposition.verticalTensor_eq_zero}
+    \lean{MPOTensor.CPSVVerticalDecomposition.exists_span_prod_eq_top}
+    \leanok
+    \uses{def:vertical_cf_mpdo}
+    Let $(\mu_\alpha\otimes M_\alpha)_\alpha$ be a vertical canonical
+    decomposition of $M$, and put $m_\alpha=\tr\mu_\alpha>0$.
+    \begin{enumerate}
+        \item There is no label $\alpha$ if and only if $\widetilde M=0$.
+        \item If there is a label, two trace-preserving completely positive maps
+              exchange $\widetilde M^{ab}$ and
+              $\bigoplus_\alpha m_\alpha M_\alpha^{ab}$ for all $a,b$.
+        \item For some $L>0$ the products of $L$ matrices of the family
+              $\bigoplus_\alpha m_\alpha M_\alpha^{ab}$ span
+              $\bigoplus_\alpha\MN{n_\alpha}$, where $n_\alpha$ is the bond
+              dimension of $M_\alpha$.
+        \item The restriction of a trace-preserving completely positive map
+              between full matrix algebras to block-diagonal matrices, followed
+              by the restriction to the diagonal blocks, is completely positive
+              and trace preserving.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:vertical_decomposition_sectors,thm:matched_decompositions_channel,thm:normal_blocks_simultaneous_span}
+    If a label existed for $\widetilde M=0$, the compression
+    $\omega_{\alpha,k}M_\alpha=W_{\alpha,k}^\dagger\widetilde MW_{\alpha,k}$
+    would vanish, whereas a normal tensor is nonzero; the converse is
+    (\ref{eq:mpdo_vertical_sectors}). The direct sum
+    $\bigoplus_\alpha m_\alpha M_\alpha$ has the vertical canonical
+    decomposition with the normal tensors $M_\alpha$ and one-dimensional
+    multiplicity spaces, which is matched with the given one, so the second
+    assertion follows from Theorem~\ref{thm:matched_decompositions_channel},
+    applied in both directions. The third one is
+    Theorem~\ref{thm:normal_blocks_simultaneous_span}, as the factors
+    $m_\alpha$ do not change the span. In the fourth one, the removal of the
+    off-diagonal blocks is $X\mapsto\sum_\alpha P_\alpha XP_\alpha$ with the
+    projections $P_\alpha$ onto the blocks.
+\end{proof}
+
+\begin{theorem}[Reversible channels match vertical decompositions]
+    \label{thm:reversible_channels_matched}
+    \lean{MPOTensor.CPSVVerticalDecomposition.matched_of_isChannel}
+    \leanok
+    \uses{def:matched_vertical_decompositions}
+    Let $T$ and $S$ be trace-preserving completely positive maps with
+    $T(\widetilde M^{ab})=\widetilde N^{ab}$ and
+    $S(\widetilde N^{ab})=\widetilde M^{ab}$ for all $a,b$. Then every vertical
+    canonical decomposition of $M$ is matched with every vertical canonical
+    decomposition of $N$
+    \cite[Appendix~C.4, lines~1955--2010]{Cirac2016MPDO_arXiv}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:channel_removes_multiplicities,thm:channel_fixed_points_generate_algebra,thm:cpsv_normal_mpv_phase_gauge}
+    If one of the decompositions has no label, then
+    $\widetilde M=\widetilde N=0$, and the other one has no label either.
+    Otherwise composition with the channels of
+    Lemma~\ref{lem:channel_removes_multiplicities} and restriction to the diagonal
+    blocks give trace-preserving completely positive maps $T'$ and $S'$ between
+    $\bigoplus_\alpha\MN{n_\alpha}$ and $\bigoplus_\beta\MN{n'_\beta}$ which
+    exchange the matrices $\bigoplus_\alpha m_\alpha M_\alpha^{ab}$ and
+    $\bigoplus_\beta m'_\beta N_\beta^{ab}$, where $m'_\beta=\tr\nu_\beta$. Both
+    $S'T'$ and $T'S'$ fix these matrices, whose products span the respective
+    direct sums, and are therefore identities by
+    Theorem~\ref{thm:channel_fixed_points_generate_algebra}. An invertible
+    trace-preserving completely positive map with such an inverse permutes the
+    blocks and acts on them by unitary
+    conjugations~\cite[``Unitary action of an invertible CPTP
+        map'']{QICLean2026Blueprint}. This gives a bijection $\sigma$ and unitaries
+    $U_\alpha$ with
+    $m'_{\sigma(\alpha)}N_{\sigma(\alpha)}^{ab}
+        =U_\alpha m_\alpha M_\alpha^{ab}U_\alpha^\dagger$. Two normal tensors which are
+    related by a gauge and the positive scalar $m_\alpha/m'_{\sigma(\alpha)}$
+    have transfer maps of spectral radius one, so this scalar is $1$.
+\end{proof}
+
+\begin{theorem}[Renormalization fixed points and matched decompositions]
+    \label{thm:rfp_iff_matched_decompositions}
+    \lean{MPOTensor.physClose1_eq_sum_verticalTensor}
+    \lean{MPOTensor.CPSVVerticalDecomposition.Matched.isRFPViaTS}
+    \lean{MPOTensor.IsRFPViaTS.matched}
+    \lean{MPOTensor.isRFPViaTS_iff_matched}
+    \leanok
+    \uses{def:matched_vertical_decompositions,def:is_rfp_via_ts,def:mpdo_two_site_blocking}
+    Fix vertical canonical decompositions of $M$ and of $M^{[2]}$. Then $M$ is a
+    renormalization fixed point if and only if these two decompositions are
+    matched \cite[Appendix~C.4, lines~1955--2010 and
+        2065--2085]{Cirac2016MPDO_arXiv}. In particular, this condition does not
+    depend on the chosen decompositions.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpdo_one_site_closure_two_site_blocking,thm:reversible_channels_matched,thm:matched_decompositions_channel}
+    The one-site operators are
+    $M_1(X)=\sum_{a,b}X_{ba}\widetilde M^{ab}$, and after the identification of
+    Lemma~\ref{thm:mpdo_one_site_closure_two_site_blocking} the two-site
+    operators are the one-site operators of $M^{[2]}$. The maps $\mathcal S$ and
+    $\mathcal T$ of Definition~\ref{def:is_rfp_via_ts} are therefore channels
+    exchanging the letters of the vertical tensors of $M$ and $M^{[2]}$. Apply
+    Theorem~\ref{thm:reversible_channels_matched} in one direction and
+    Theorem~\ref{thm:matched_decompositions_channel} in the other.
+\end{proof}
+
+\section{Products of the normal tensors}
+
+\begin{lemma}[Vertical tensor of two blocked sites]
+    \label{thm:mpdo_blocked_vertical_operator_representations}
+    \lean{MPOTensor.verticalTensor_blockOp_two}
+    \lean{MPOTensor.CPSVVerticalDecomposition.exists_isometry_mulTensor}
+    \leanok
+    \uses{def:vertical_cf_mpdo,def:mpdo_two_site_blocking,def:mpdo_operator_product}
+    After the enumeration of the pairs of physical indices, the vertical tensor
+    of $M^{[2]}$ is the product $\widetilde M\widetilde M$ of two copies of
+    $\widetilde M$, with the common bond index of the two sites contracted. For
+    two normal tensors $M_\alpha$, $M_\beta$ of a vertical canonical
+    decomposition of $M$ there are an isometry $V$ and a number $c>0$ with
+    \begin{align}
+        \widetilde{M^{[2]}}\,V
+         & =V\,(c\,M_\alpha M_\beta)
+        \label{eq:mpdo_product_compression}
+    \end{align}
+    for every letter
+    \cite[Appendix~C.4, lines~2011--2025]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:vertical_decomposition_sectors}
+    The first assertion is the definition of the two-site blocking. For the
+    second one take $V=W_{\alpha,k}\otimes W_{\beta,l}$ with the isometries of
+    Lemma~\ref{lem:vertical_decomposition_sectors} for one copy $k$ of $M_\alpha$
+    and one copy $l$ of $M_\beta$, and $c=\omega_{\alpha,k}\omega_{\beta,l}$.
+\end{proof}
+
+\begin{lemma}[Isometric intertwiners from normal tensors]
+    \label{lem:vertical_isometric_intertwiner}
+    \lean{Matrix.IsIrreducibleAction.eq_zero_or_exists_inverse_of_intertwines}
+    \lean{MPOTensor.CPSVVerticalDecomposition.exists_unitary_of_intertwiner}
+    \leanok
+    \uses{def:vertical_cf_mpdo,def:cpsv_canonical_form,def:mpdo,def:nt_cpsv,def:irreducible_action}
+    Let $M$ be in canonical form and generate matrix product density operators,
+    and let $B$ be a normal tensor. If $\widetilde MX=X(cB)$ for every letter,
+    with an isometry $X$ and $c>0$, then $B$ is unitarily equivalent to one of
+    the normal tensors of any given vertical canonical decomposition of $M$
+    \cite[Appendix~C.4, lines~2020--2029]{Cirac2016MPDO_arXiv}.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:vertical_decomposition_sectors,thm:vertical_normal_compressions_unitary,lem:slice_positive_properties}
+    By (\ref{eq:mpdo_vertical_sectors}),
+    $\omega_{\alpha,k}M_\alpha W_{\alpha,k}^\dagger X
+        =W_{\alpha,k}^\dagger X\,cB$, and $W_{\alpha,k}^\dagger X\neq0$ for some
+    $(\alpha,k)$, since otherwise $B=0$. An intertwiner of two irreducible
+    families is zero or invertible: its kernel and its range are invariant
+    subspaces. Hence $M_\alpha$ and $B$ are related by a gauge and a scalar, and
+    generate the same vectors up to the powers of a scalar. Both are slice
+    positive for $M$, as compressions of $\widetilde M$, so
+    Lemma~\ref{thm:vertical_normal_compressions_unitary} gives the unitary.
+\end{proof}
+
+\begin{theorem}[Positive fusion decomposition]
+    \label{thm:mpdo_vertical_product_positive_fusion_decomposition}
+    \lean{MPOTensor.CPSVVerticalDecomposition.exists_positiveFusionDecomposition}
+    \leanok
+    \uses{def:matched_vertical_decompositions,def:cpsv_canonical_form,def:mpdo}
+    Let $M$ be in canonical form and generate matrix product density operators,
+    and suppose that a vertical canonical decomposition of $M$, with normal
+    tensors $M_\gamma$, is matched with one of $M^{[2]}$. Then for all labels
+    $\alpha,\beta$ there are positive diagonal matrices
+    $\chi_{\alpha,\beta,\gamma}$, possibly of size zero, and a matrix
+    $U_{\alpha,\beta}$ with $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=\Id$ such
+    that, for every letter,
+    \begin{align}
+        M_\alpha M_\beta
+         & =U_{\alpha,\beta}^\dagger\Bigl(\bigoplus_\gamma
+        \chi_{\alpha,\beta,\gamma}\otimes M_\gamma\Bigr)U_{\alpha,\beta}.
+        \label{eq:mpdo_positive_fusion_decomposition}
+    \end{align}
+    This is the decomposition of
+    \cite[Appendix~C.4, lines~2009--2029]{Cirac2016MPDO_arXiv}; $U_{\alpha,\beta}$
+    is a coisometry, and a product with no component is
+    zero~\cite{gap:cpsv16_figure11_fusion_coisometry,gap:cpsv16_figure11_per_pair_support}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpdo_blocked_vertical_operator_representations,lem:vertical_compression_normal_sectors,lem:vertical_isometric_intertwiner,thm:mpdo_literal_cpsv_positive_blocking,thm:mpdo_closed_chain_physical_blocking}
+    By (\ref{eq:mpdo_product_compression}) the product $M_\alpha M_\beta$ is, up
+    to a positive scalar, a compression of $\widetilde{M^{[2]}}$ to an invariant
+    subspace, so Lemma~\ref{lem:vertical_compression_normal_sectors} writes it
+    as $\sum_sV_s(\lambda_sB_s)V_s^\dagger$ with normal tensors $B_s$, numbers
+    $\lambda_s>0$ and isometries $V_s$ of pairwise orthogonal ranges. Each $B_s$
+    has an isometric intertwiner into $\widetilde{M^{[2]}}$. As $M^{[2]}$ is in
+    canonical form and generates matrix product density operators, $B_s$ is by
+    Lemma~\ref{lem:vertical_isometric_intertwiner} unitarily equivalent to a
+    normal tensor of the decomposition of $M^{[2]}$, and by the matching to
+    exactly one $M_{\gamma(s)}$. Let $\chi_{\alpha,\beta,\gamma}$ be the diagonal
+    matrix of the $\lambda_s$ with $\gamma(s)=\gamma$, and let
+    $U_{\alpha,\beta}^\dagger$ have the columns of the isometries $V_s$ composed
+    with these unitaries.
+\end{proof}

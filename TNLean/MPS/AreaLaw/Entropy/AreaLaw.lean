@@ -46,8 +46,8 @@ in `TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw`.
 
 ## References
 
-* TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Theorem A, Section 5 (`sec:closing`),
+* TNLean note, *A one-dimensional area law and matrix product state approximation from a global
+  gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Theorem A, Section 5 (`sec:closing`),
   and Section 2 (reductions).
 -/
 

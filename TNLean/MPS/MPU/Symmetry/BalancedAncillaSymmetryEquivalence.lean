@@ -140,41 +140,6 @@ private theorem padBond_blockOp {E E' : ℕ} (W : MPTensor (α × α) (Fin E)) (
   exact evalWord_padBond W h (List.ofFn σ) (List.ofFn τ) fun hnil ↦ by
     have := congrArg List.length hnil; simp at this; omega
 
-private theorem isMPUCanonicalForm_of_bond_zero {γ : Type*} [Fintype γ]
-    (A : MPTensor γ (Fin 0)) : MPTensor.IsMPUCanonicalForm A :=
-  ⟨{ r := 0, dim := Fin.elim0, dim_pos := fun k ↦ Fin.elim0 k, weights := Fin.elim0,
-     weights_ne_zero := fun k ↦ Fin.elim0 k, blocks := fun k ↦ Fin.elim0 k,
-     ambient_coisometry := 0, coisometric := by ext i; exact Fin.elim0 i,
-     reconstruct := fun _ ↦ by ext i; exact Fin.elim0 i,
-     blocks_canonical := fun k ↦ Fin.elim0 k, total_dim_eq := by simp }⟩
-
-open scoped Matrix.Norms.Operator in
-private theorem nonempty_of_isMPUCanonicalForm {γ : Type*} [Fintype γ] {E : ℕ} [NeZero E]
-    {A : MPTensor γ (Fin E)} (hA : MPTensor.IsMPUCanonicalForm A) : Nonempty γ := by
-  obtain ⟨data⟩ := hA; by_contra hempty; have : IsEmpty γ := not_nonempty_iff.mp hempty
-  have hr : 0 < data.r := by
-    by_contra h0; exact NeZero.ne E (data.total_dim_eq.symm.trans (Finset.sum_eq_zero fun k _ ↦
-      absurd (Nat.pos_of_ne_zero (Nat.ne_zero_of_lt k.isLt)) h0))
-  have hrad := (data.blocks_canonical ⟨0, hr⟩).spectral_radius_one
-  rw [show Kraus.mapLM (data.blocks ⟨0, hr⟩) = 0 from by ext X a b; simp,
-    map_zero, spectralRadius_zero] at hrad; exact zero_ne_one hrad
-
-private theorem isMPUCanonicalForm_tensorPhysicalId_of_pos {U : MPOTensor d D} (hU : IsMPU U)
-    (hcf : MPTensor.IsMPUCanonicalForm U) {p : ℕ} (hp : 0 < p) :
-    MPTensor.IsMPUCanonicalForm (tensorPhysicalId U p) := by
-  rcases Nat.eq_zero_or_pos D with rfl | hD; · exact isMPUCanonicalForm_of_bond_zero _
-  have : NeZero D := ⟨hD.ne'⟩; have : NeZero d := ⟨(Fin.pos_iff_nonempty.mpr
-    ⟨(Classical.choice (nonempty_of_isMPUCanonicalForm hcf)).1⟩).ne'⟩
-  exact hU.isMPUCanonicalForm_tensorPhysicalId hcf hp
-
-private theorem isMPUCanonicalForm_blockOp_of_pos [Fintype α] [DecidableEq α]
-    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
-    {k : ℕ} (hk : 0 < k) : MPTensor.IsMPUCanonicalForm (U.blockOp k) := by
-  rcases Nat.eq_zero_or_pos D with rfl | hD; · exact isMPUCanonicalForm_of_bond_zero _
-  have : NeZero D := ⟨hD.ne'⟩
-  have : Nonempty α := ⟨(Classical.choice (nonempty_of_isMPUCanonicalForm hcf)).1⟩
-  exact hU.isMPUCanonicalForm_blockOp hcf hk
-
 private theorem evalWord_diagLift {γ : Type*} [DecidableEq γ] {E : ℕ} (f : α → β)
     (g : α → γ) (U : MPTensor (α × α) (Fin E)) (V : MPTensor (β × β) (Fin E))
     (hU : ∀ i j, U (i, j) = if g i = g j then V (f i, f j) else 0) (is js : List α) :
@@ -312,11 +277,11 @@ private theorem strictlyEquivalentUnderSymmetry_lift_ancilla_block
       (hcf : MPTensor.IsMPUCanonicalForm ((tensorPhysicalId X p).blockOp k₁)) :
       MPTensor.IsMPUCanonicalForm
         (((tensorPhysicalId (tensorPhysicalId X p) q).blockOp k₁).blockOp k₂) :=
-    isMPUCanonicalForm_blockOp_of_pos (((hX.tensorPhysicalId _ hp).tensorPhysicalId q hq).blockOp
+    IsMPU.isMPUCanonicalForm_blockOp (((hX.tensorPhysicalId _ hp).tensorPhysicalId q hq).blockOp
       k₁ hk₁) (by
         rw [← blockedTensorPhysicalId_blockOp, blockedTensorPhysicalId_eq_reindex]
         exact (MPTensor.isMPUCanonicalForm_reindexPhysical_iff (Equiv.prodCongr _ _)).2
-          (isMPUCanonicalForm_tensorPhysicalId_of_pos
+          (IsMPU.isMPUCanonicalForm_tensorPhysicalId
             (((hX.tensorPhysicalId _ hp).blockOp k₁ hk₁).reindexPhysical _)
             ((MPTensor.isMPUCanonicalForm_reindexPhysical_iff (Equiv.prodCongr _ _)).2 hcf)
             (pow_pos hq k₁))) hk₂
@@ -409,8 +374,8 @@ theorem BalancedAncillaEquivalentUnderSymmetry.refl (S : FiniteChainOperatorSymm
     {U : MPOTensor d D} (hU : IsMPU U) (hcf : MPTensor.IsMPUCanonicalForm U)
     (hinv : IsInvariantUnderSymmetry (S.at d) U) :
     BalancedAncillaEquivalentUnderSymmetry S U U := by
-  have hcf1 := isMPUCanonicalForm_blockOp_of_pos (hU.tensorPhysicalId 1 Nat.one_pos)
-    (isMPUCanonicalForm_tensorPhysicalId_of_pos hU hcf Nat.one_pos) Nat.one_pos
+  have hcf1 := IsMPU.isMPUCanonicalForm_blockOp (hU.tensorPhysicalId 1 Nat.one_pos)
+    (IsMPU.isMPUCanonicalForm_tensorPhysicalId hU hcf Nat.one_pos) Nat.one_pos
   refine ⟨hU, hU, 1, 1, 1, Nat.one_pos, Nat.one_pos, Nat.one_pos, rfl,
     strictlyEquivalentUnderSymmetry_eq_congr rfl rfl rfl (Equiv.ext fun _ ↦ funext fun _ ↦ rfl)
       (StrictlyEquivalentUnderSymmetry.of_fixedBond (Equiv.refl _) hcf1 hcf1

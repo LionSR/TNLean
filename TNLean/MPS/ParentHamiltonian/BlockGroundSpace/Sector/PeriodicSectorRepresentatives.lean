@@ -104,7 +104,7 @@ theorem MPVBlockPhaseEquiv.map_groundSpace_eq_of_isPeriodic
   classical
   obtain ⟨e, he⟩ := h.dim_eq_and_gaugePhaseEquiv_of_isPeriodic hA hB
   cases e
-  exact he.map_groundSpace_eq N
+  exact congrArg _ (he.groundSpace_eq N)
 
 variable {b : ℕ} {dim : Fin b → ℕ} {per : Fin b → ℕ}
 

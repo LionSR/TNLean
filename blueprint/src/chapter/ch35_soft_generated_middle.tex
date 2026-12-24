@@ -64,7 +64,8 @@ they assert neither a spectral gap nor an improving family.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:soft_hamiltonian_mpo_accuracy,lem:hermitian_trace_chain_approximation,thm:actual_retained_interval_trace,lem:qc_placement_norm}
+    \uses{thm:soft_hamiltonian_mpo_accuracy, lem:hermitian_trace_chain_approximation,
+        thm:actual_retained_interval_trace}
     Mask the original interaction family outside $[l,r)$, and apply the
     corrected heat-expansion construction to its soft replacement. Taking
     the Hermitian part doubles the virtual dimension without increasing

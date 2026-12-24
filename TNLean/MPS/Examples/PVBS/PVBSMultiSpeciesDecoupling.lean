@@ -27,7 +27,7 @@ namespace MPSTensor
 
 variable {n : ℕ}
 
-local notation "extP" => pvbsMultiExtParam
+open scoped PVBS
 
 /-- Maximum single-species exponential decay rate `r = max_i min(‖q i‖, ‖q i‖⁻¹)` for a
 noncritical multi-species PVBS parameter vector. -/

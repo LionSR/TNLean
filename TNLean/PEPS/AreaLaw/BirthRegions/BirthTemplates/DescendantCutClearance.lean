@@ -92,7 +92,7 @@ private theorem mul_rpow_lt_of_powerRatioThreshold_le {M a R : ℝ} (hM : 0 ≤ 
 dyadic index of the largest of the power-ratio thresholds for
 `2 R ^ (ζ ρ₀) ≤ R / 2`, `8 max(D₀, 0) R ^ ζ ≤ R / 2` and
 `2 (max C_B 0 + 1) ^ β R ^ (ζ β) ≤ R / 2`, at `R = 2 ^ k`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`,
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`,
 rows 37–38). -/
 def descendantCutClearanceThreshold (D₀ CB : ℝ) : ℕ :=
   dyadicIndexThreshold (max

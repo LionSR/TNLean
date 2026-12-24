@@ -322,7 +322,6 @@ with marginals taken in the final normalized vector of
     $\langle\phi,A Y A^{-1}\phi\rangle=\langle\phi,Y\phi\rangle=\operatorname{Tr}(\rho_j H K_j^{-1})$.
 \end{proof}
 
-
 \begin{lemma}[Logarithmic radius derivative under outer commutations]
     \label{thm:peps_patch_log_radius_derivative_of_outer_commute}
     \lean{ManyBody.hasDerivAt_log_regularizedPatchObjective_exp_neg_of_outer_commute}
@@ -382,44 +381,6 @@ with marginals taken in the final normalized vector of
         =c(1+e^R)^c
         \le c(2e^T)^c.\notag
     \end{align}
-\end{proof}
-
-\begin{definition}[Diagonal coordinate objective]
-    \label{def:peps_patch_diagonal_objective}
-    \lean{ManyBody.regularizedPatchDiagonalUpdate,
-        ManyBody.regularizedPatchDiagonalObjective}
-    \leanok
-    \uses{def:peps_regularized_patch_objective}
-    Fix $0\le j<m$ and a unitary $U$ on $\mathcal H_{X_j}$.
-    For a real vector $y=(y_i)$ indexed by an orthonormal basis of $\mathcal H_{X_j}$,
-    define $x[y]$ by $x[y]_k=x_k$ for $k\ne j$ and
-    \begin{align}
-        x[y]_j & =U\operatorname{diag}(y)U^*, &
-        f(y)   & =F(x[y])^2.
-        \label{eq:peps_patch_diagonal_objective}
-    \end{align}
-    This is the diagonal variation in the
-    \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L170-L191}{proof of Proposition~4.1}.
-\end{definition}
-
-\begin{lemma}[Restriction of a patch minimum to the diagonal simplex]
-    \label{thm:peps_patch_diagonal_minimum}
-    \lean{ManyBody.isMinOn_regularizedPatchDiagonalObjective}
-    \leanok
-    \uses{def:peps_patch_diagonal_objective}
-    If $b>0$, $x\in\mathcal D$ minimizes $F$ on $\mathcal D$, and
-    $x_j=U\operatorname{diag}(s)U^*$, then for every $y$ with
-    $y_i\ge0$ and $\sum_i y_i=1$,
-    \begin{align}
-        f(s) & \le f(y).
-        \label{eq:peps_patch_diagonal_minimum}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{def:peps_patch_diagonal_objective}
-    Since $y_i\ge0$ and $\sum_i y_i=1$, $x[y]_j\ge0$ and $\tr x[y]_j=1$, so $x[y]\in\mathcal D$.
-    From $x[s]=x$ and minimality of $x$, $0\le F(x[s])=F(x)\le F(x[y])$, which squares to (\ref{eq:peps_patch_diagonal_minimum}).
 \end{proof}
 
 \begin{lemma}[Clipped spectra at a regularized patch minimum]

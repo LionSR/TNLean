@@ -75,19 +75,4 @@ theorem shiftPaperWeightSquared_eq (d : ℕ) :
       (d * d : ℂ)⁻¹ • (1 : Matrix (Fin (d * d)) (Fin (d * d)) ℂ) := by
   rw [shiftPaperWeightSquared, shiftPaperWeight, Nat.cast_mul]
 
-/-- The `d²` weight is positive semidefinite in every dimension. -/
-theorem shiftPaperWeightSquared_posSemidef (d : ℕ) :
-    (shiftPaperWeightSquared d).PosSemidef :=
-  shiftPaperWeight_posSemidef (d * d)
-
-/-- In positive dimension, the `d²` weight is positive definite. -/
-theorem shiftPaperWeightSquared_posDef (d : ℕ) [NeZero d] :
-    (shiftPaperWeightSquared d).PosDef :=
-  shiftPaperWeight_posDef (d * d)
-
-/-- In positive dimension, the `d²` weight has trace one. -/
-@[simp] theorem shiftPaperWeightSquared_trace (d : ℕ) [NeZero d] :
-    Matrix.trace (shiftPaperWeightSquared d) = 1 :=
-  shiftPaperWeight_trace (d * d)
-
 end MPOTensor

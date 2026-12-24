@@ -16,10 +16,7 @@ isometry and proves exact transport identities for the boundary map, its range, 
 orthogonal projector.
 
 The blocked chain length \(N\) and the original physical length \(N p\) remain explicit in every
-statement.  No comparison of parent Hamiltonians is made here.  The transport of the two
-whole-block spectator spaces needed for the three-block C3-prime estimate remains separate:
-the left and tail spaces of the blocked tensor must be identified with their respective
-boundary-map ranges on \(3p\) original sites, rather than with an original one-site spectator.
+statement.
 
 ## Main definitions
 

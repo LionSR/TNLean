@@ -97,27 +97,6 @@ theorem sum_star_torusSiteProduct_mul {Phys : Type*} [Fintype Phys]
   exact (Fintype.prod_sum (fun (v : TorusVertex width height) (s : Phys) =>
     star (a v (torusBondSiteLabels β v) s) * b v (torusBondSiteLabels γ v) s)).symm
 
-omit [DecidableEq V] in
-/-- Source: SCP10, equation `eq:2d:peps-with-ug-uh`, lines 1515–1525, and
-Definition 6.1, lines 1692–1702. The overlap of two actual torus networks is the
-double contraction of their bond weights and literal site Gram pairings. -/
-theorem sum_star_torusBondNetwork_mul {Phys : Type*} [Fintype Phys]
-    (a b : TorusVertex width height → (V × V × V × V) → Phys → ℂ)
-    (OhA OvA OhB OvB : TorusVertex width height → Matrix V V ℂ) :
-    (∑ σ : TorusVertex width height → Phys,
-      star (torusBondNetwork (fun v c => a v c (σ v)) OhA OvA) *
-        torusBondNetwork (fun v c => b v c (σ v)) OhB OvB) =
-      ∑ β : TorusVertex width height → V × V × V × V,
-        ∑ γ : TorusVertex width height → V × V × V × V,
-          (star (torusBondWeight OhA OvA β) * torusBondWeight OhB OvB γ) *
-            ∏ v, ∑ s : Phys,
-              star (a v (torusBondSiteLabels β v) s) * b v (torusBondSiteLabels γ v) s := by
-  simpa only [torusBondNetwork, torusBondWeight, torusBondSiteLabels] using
-    sum_star_weightedSiteProduct_mul
-      (fun β v s => a v (torusBondSiteLabels β v) s)
-      (fun γ v s => b v (torusBondSiteLabels γ v) s)
-      (torusBondWeight OhA OvA) (torusBondWeight OhB OvB)
-
 /-- The permutation-matrix homomorphism places the image of the tail label
 at the head of the oriented bond. -/
 theorem permMatrixHom_apply_eq_ite (σ : Equiv.Perm V) (i j : V) :

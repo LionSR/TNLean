@@ -136,12 +136,12 @@ to integer dimension profiles and heterogeneous examples.
 
 \begin{lemma}[Faithful bipartite observable coordinates]
     \label{lem:qca_bipartite_observable_embedding}
-    \lean{SpinChain.bipartiteMatrixToQuasiLocalObservable,
-        SpinChain.bipartiteMatrixToQuasiLocalObservable_injective,
-        SpinChain.bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed,
-        SpinChain.bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed,
-        SpinChain.map_range_leftKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable,
-        SpinChain.map_range_rightKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable}
+    \lean{SpinSystem.bipartiteMatrixToQuasiLocalObservable,
+        SpinSystem.bipartiteMatrixToQuasiLocalObservable_injective,
+        SpinSystem.bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed,
+        SpinSystem.bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed,
+        SpinSystem.map_range_leftKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable,
+        SpinSystem.map_range_rightKroneckerEmbed_bipartiteMatrixToQuasiLocalObservable}
     \leanok
     For disjoint finite regions, the canonical bipartite matrix coordinates
     embed faithfully into the quasi-local algebra. The full left and right
@@ -253,40 +253,22 @@ No uniformity or translation covariance is assumed.
     tripartite coordinate star-algebra isomorphisms.
 \end{definition}
 
-\begin{lemma}[Properties of the site-dependent finite-region inclusions]
-    \label{lem:qca_site_dependent_local_inclusions}
+\begin{lemma}[Number of site-dependent configurations]
+    \label{lem:qca_site_dependent_card_config}
     \lean{SiteDependentChain.card_config,
-        SiteDependentChain.card_config_pair,
-        SpinSystem.localInclusion_injective,
-        SpinSystem.localInclusion_norm,
-        SpinSystem.localInclusion_refl,
-        SpinSystem.localInclusion_trans,
-        SpinSystem.localInclusion_commute_of_disjoint,
-        SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_left,
-        SpinSystem.bipartiteLocalAlgebraEquiv_localInclusion_right,
-        SpinSystem.tripartiteLocalAlgebraEquiv_localInclusion_left,
-        SpinSystem.tripartiteLocalAlgebraEquiv_localInclusion_right}
+        SiteDependentChain.card_config_pair}
     \leanok
     \uses{def:qca_site_dependent_local_algebras}
-    Every finite region $\Lambda\subset\mathbb Z$ has configuration count
+    For every finite region $\Lambda\subset\mathbb Z$,
     \begin{align}
         |\mathcal C_d(\Lambda)| & =\prod_{y\in\Lambda}d(y),
         \label{eq:qca_sd_card_config}
     \end{align}
-    and in particular $|\mathcal C_d(\{a,b\})|=d(a)d(b)$ for $a\ne b$. The
-    canonical inclusions $\iota_{\Lambda\subseteq\Gamma}$ are injective,
-    $C^*$-norm-preserving, functorial, and map disjoint subregions to commuting
-    subalgebras. Under the bipartite and tripartite coordinate isomorphisms,
-    the inclusions of factors correspond to the left and right Kronecker
-    embeddings and overlapping tensor lifts.
+    and in particular $|\mathcal C_d(\{a,b\})|=d(a)d(b)$ for $a\ne b$.
 \end{lemma}
 \begin{proof}\leanok
-    Cardinality of a finite dependent product equals the product of the fiber
-    cardinalities. Injectivity follows because every local dimension is
-    positive, so every complementary region admits at least one configuration;
-    an injective star-homomorphism between $C^*$-algebras is isometric.
-    Functoriality, disjoint commutation, and the bipartite and tripartite
-    coordinate formulas are checked entrywise on configurations.
+    The cardinality of a finite dependent product is the product of the
+    cardinalities of its factors.
 \end{proof}
 
 \begin{definition}[Site-dependent algebraic and quasi-local $C^*$-algebras]
@@ -297,7 +279,7 @@ No uniformity or translation covariance is assumed.
         SiteDependentChain.quasiLocalObservable,
         SiteDependentChain.matrixToQuasiLocalObservable}
     \leanok
-    \uses{def:qca_site_dependent_local_algebras,lem:qca_site_dependent_local_inclusions,def:qca_lattice_quasi_local_algebra}
+    \uses{def:qca_site_dependent_local_algebras,def:qca_lattice_quasi_local_algebra}
     The algebraic local algebra $\mathcal A_{\mathrm{loc}}(d)$ is the directed
     limit of $\{\mathcal A_\Lambda(d)\}_{\Lambda\Subset\mathbb Z}$ along the
     canonical inclusions, equipped with the unique well-defined $C^*$-norm
@@ -307,75 +289,12 @@ No uniformity or translation covariance is assumed.
     bipartite coordinate embeddings, and finite-region support condition.
 \end{definition}
 
-\begin{lemma}[Isometric embeddings, density, and disjoint commutation]
-    \label{lem:qca_site_dependent_quasi_local_properties}
-    \lean{SpinSystem.localObservable_localInclusion,
-        SpinSystem.localObservable_injective,
-        SpinSystem.algebraicLocalAlgebraLift_localObservable,
-        SpinSystem.algebraicLocalAlgebra_starAlgHom_ext,
-        SpinSystem.norm_quasiLocalObservable,
-        SpinSystem.quasiLocalObservable_isometry,
-        SpinSystem.quasiLocalObservable_injective,
-        SpinSystem.quasiLocalObservable_localInclusion,
-        SpinSystem.dense_iUnion_range_quasiLocalObservable,
-        SpinSystem.quasiLocalObservable_commute_of_disjoint,
-        SpinSystem.QuasiLocalSupportedIn.commute_of_disjoint,
-        SpinSystem.bipartiteMatrixToQuasiLocalObservable_leftKroneckerEmbed,
-        SpinSystem.bipartiteMatrixToQuasiLocalObservable_rightKroneckerEmbed}
-    \leanok
-    \uses{def:qca_site_dependent_quasi_local}
-    The finite-region embeddings $\iota_\Lambda\colon\mathcal A_\Lambda(d)\to\mathcal A(d)$
-    are compatible with inclusions, isometric, and injective; their union is
-    dense in $\mathcal A(d)$; observables supported in disjoint finite regions
-    commute; and the bipartite coordinate embedding intertwines left and right
-    Kronecker embeddings with $\iota_\Lambda$ and $\iota_\Gamma$.
-\end{lemma}
-\begin{proof}\leanok
-    Compatibility, injectivity, and the universal property are immediate from
-    the directed-limit construction and injectivity of the connecting maps.
-    Isometry of $\iota_\Lambda$ follows from the $C^*$-norm on
-    $\mathcal A_{\mathrm{loc}}(d)$ and isometric completion. Density follows
-    from density of $\mathcal A_{\mathrm{loc}}(d)$ in its completion, and
-    disjoint commutation and bipartite factor formulas lift directly from
-    Lemma~\ref{lem:qca_site_dependent_local_inclusions}.
-\end{proof}
-
-\begin{theorem}[Even-pair generation and scalar center of $\mathcal A(d)$]
-    \label{thm:qca_site_dependent_generation_and_center}
-    \lean{SpinSystem.range_localObservable_union,
-        SpinSystem.existsUnique_eq_smul_one_of_commute,
-        SpinSystem.quasiLocalAlgebra_center_eq_bot}
-    \leanok
-    \uses{lem:qca_site_dependent_quasi_local_properties,thm:qca_even_pair_algebraic_generation,lem:qca_even_pair_image_commutant}
-    The finite-region subalgebras satisfy
-    $\mathcal A_{\Lambda\cup\Gamma}=\mathcal A_\Lambda\vee\mathcal A_\Gamma$,
-    so the even-pair algebras $\{\mathcal A_{E_x}(d)\}_{x\in\mathbb Z}$
-    generate $\mathcal A_{\mathrm{loc}}(d)$ algebraically. The center of
-    $\mathcal A(d)$ is scalar:
-    \begin{align}
-        Z\bigl(\mathcal A(d)\bigr) & =\mathbb C I.
-        \label{eq:qca_sd_scalar_center}
-    \end{align}
-    Consequently, for any star-automorphism $\omega$ of $\mathcal A(d)$, an
-    element commuting with $\omega(\mathcal A_{E_x}(d))$ for every
-    $x\in\mathbb Z$ commutes with all of $\mathcal A(d)$ and is therefore
-    scalar.
-\end{theorem}
-\begin{proof}\leanok
-    Any union of two finite regions splits into disjoint pieces whose matrix
-    units multiply to all matrix units of the union, and every finite subset of
-    $\mathbb Z$ lies in a finite union of even pairs $E_x=\{2x,2x+1\}$. For
-    (\ref{eq:qca_sd_scalar_center}), suppose $X\in\mathcal A(d)$ commutes with
-    all local observables. Given $\varepsilon>0$, choose a local approximation
-    $Y\in\iota_\Gamma(\mathcal A_\Gamma(d))$ with $\|X-Y\|<\varepsilon$.
-    Averaging $U Y U^*$ over the discrete Weyl unitary basis on $\Gamma$
-    produces a scalar multiple of the identity, while each unitary commutes
-    with $X$, yielding $\|X-cI\|\le 2\varepsilon$; letting $\varepsilon\to 0$
-    shows $X\in\mathbb C I$. The final commutant criterion follows by
-    continuity and density of $\mathcal A_{\mathrm{loc}}(d)$ in
-    $\mathcal A(d)$ together with surjectivity of $\omega$.
-\end{proof}
-
+The results of Chapter~\ref{ch:spin_chain_observables} on inclusions, supports,
+density and the norm, and those of this chapter on the commutation of disjoint
+regions, the generation of $\mathcal A_{\Lambda\cup\Gamma}$ by
+$\mathcal A_\Lambda$ and $\mathcal A_\Gamma$, and the scalar centre of the
+quasi-local algebra, are proved for an arbitrary finite nonempty alphabet at each
+site. They therefore hold for $\mathcal A(d)$.
 Because finite-range propagation, support algebras, pairwise commutation,
 full-matrix factor presentations, adjacent generation, and the positive
 rational GNVW index in Sections~\ref{sec:qca_support_factors} and

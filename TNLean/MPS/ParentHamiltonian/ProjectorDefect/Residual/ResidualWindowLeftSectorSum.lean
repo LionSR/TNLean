@@ -107,8 +107,7 @@ theorem eventually_norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
     (B : (j : ι) → MPTensor (Fin L → α) (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i)) {ε : ℝ} (hε : 0 < ε) :
+    (hDistinct : BlocksNotGaugePhaseEquiv B) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ M in Filter.atTop, ∀ K r : ℕ,
       ‖(∑ j, (residualWindowLeftMapES (B j) K M r).range.starProjection) -
         (⨆ j, (residualWindowLeftMapES (B j) K M r).range).starProjection‖ ≤ ε := by
@@ -123,7 +122,7 @@ theorem eventually_norm_residualWindowLeft_sector_projection_sum_sub_iSup_le
     filter_upwards [Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
       Filter.eventually_all.2 fun hij =>
         (hP i).eventually_norm_inner_map_groundSpace_le_of_inequivalent
-          (hP j) (hρ i) (hρ j) (hDistinct i j hij) hη] with N hN
+          (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hη] with N hN
     exact hN
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 ((tendsto_order.1 hPrefix).2 ε hε)
   filter_upwards [Filter.eventually_ge_atTop N₀] with M hM
@@ -140,8 +139,7 @@ theorem tendsto_norm_residualWindowLeft_sector_projection_sum_sub_iSup_zero
     (B : (j : ι) → MPTensor (Fin L → α) (Fin (dim j)))
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {K M r : κ → ℕ}
     (hM : Filter.Tendsto M f Filter.atTop) :
     Filter.Tendsto (fun n =>

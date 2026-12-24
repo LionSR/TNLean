@@ -39,6 +39,8 @@ open scoped Matrix
 
 namespace SpinChain
 
+open SpinSystem
+
 private noncomputable def leftPairZeroConfigEquiv (d k : ℕ) :
     ((Fin k → Fin d) × (Fin k → Fin d)) ≃
       Config (Fin k → Fin d) (leftPair 0) :=
@@ -97,7 +99,7 @@ private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
           (MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)) A) := by
   classical
   rw [quasiLocalIntervalObservable_apply,
-    ← quasiLocalObservable_localInclusion (Fin k → Fin d) intervalFourSubsetPairUnion]
+    ← quasiLocalObservable_localInclusion (fun _ ↦ Fin k → Fin d) intervalFourSubsetPairUnion]
   change quasiLocalObservable (Fin k → Fin d) (leftPair 0 ∪ rightPair 0) _ = _
   apply congrArg (quasiLocalObservable (Fin k → Fin d) (leftPair 0 ∪ rightPair 0))
   apply EquivLike.injective (bipartiteLocalAlgebraEquiv (disjoint_leftPair_rightPair 0))
@@ -111,7 +113,9 @@ private theorem bipartite_output_eq_interval (d k : ℕ) [NeZero d]
     funext z
     exact ((Finset.mem_sdiff.mp z.property).2
       (pairUnionSubsetIntervalFour (Finset.mem_sdiff.mp z.property).1)).elim
-  simp only [bipartiteLocalAlgebraEquiv_apply, localInclusion_apply, hcomp, ite_true, mul_one]
+  rw [bipartiteLocalAlgebraEquiv_apply]
+  erw [localInclusion_apply_split]
+  rw [ite_eq_left hcomp, mul_one]
   change A _ _ = A
     ((MPOTensor.originalSiteHeisenbergOutputBlockEquiv (Fin k → Fin d)).symm
       ((finiteChainConfigEquiv (Fin k → Fin d) 4 (-1)).symm _))

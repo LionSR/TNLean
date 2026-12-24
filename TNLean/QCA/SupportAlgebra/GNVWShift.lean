@@ -40,13 +40,15 @@ The correction is recorded in
 
 namespace SpinChain
 
+open SpinSystem
+
 variable (α : Type*) [Fintype α] [DecidableEq α] [Nonempty α]
 
 /-- Translation has its actual singleton propagation neighbourhood.
 This identifies the source Heisenberg shift orientation before enlarging
 the neighbourhood; GNVW, arXiv:0910.3675v2, lines 609--621 and 1251--1268. -/
 theorem quasiLocalTranslation_propagatesWithin_singleton (a : ℤ) :
-    PropagatesWithin (quasiLocalTranslation α a) {a} := by
+    PropagatesWithin (quasiLocalTranslation ℤ α a) {a} := by
   intro Λ z hz
   obtain ⟨A, rfl⟩ := hz
   rw [quasiLocalTranslation_quasiLocalObservable, regionSumset_singleton_right]
@@ -56,7 +58,7 @@ theorem quasiLocalTranslation_propagatesWithin_singleton (a : ℤ) :
 right, has the required nearest-neighbour presentation. Source: GNVW,
 arXiv:0910.3675v2, lines 609--621 and 1251--1268. -/
 theorem quasiLocalTranslation_propagatesWithin_neg_one :
-    PropagatesWithin (quasiLocalTranslation α (-1)) (Finset.Icc (-1) 1) := by
+    PropagatesWithin (quasiLocalTranslation ℤ α (-1)) (Finset.Icc (-1) 1) := by
   apply (quasiLocalTranslation_propagatesWithin_singleton α (-1)).mono
   intro a ha
   have ha' : a = -1 := Finset.mem_singleton.mp ha
@@ -67,7 +69,7 @@ theorem quasiLocalTranslation_propagatesWithin_neg_one :
 presentation; this is the direct inverse-orientation convention check
 for GNVW, arXiv:0910.3675v2, lines 609--621 and 1317--1329. -/
 theorem quasiLocalTranslation_propagatesWithin_one :
-    PropagatesWithin (quasiLocalTranslation α 1) (Finset.Icc (-1) 1) := by
+    PropagatesWithin (quasiLocalTranslation ℤ α 1) (Finset.Icc (-1) 1) := by
   apply (quasiLocalTranslation_propagatesWithin_singleton α 1).mono
   intro a ha
   have ha' : a = 1 := Finset.mem_singleton.mp ha
@@ -78,16 +80,16 @@ theorem quasiLocalTranslation_propagatesWithin_one :
 of the translated region, not just into it. This is the local content
 of the GNVW shift example, arXiv:0910.3675v2, lines 1251--1268. -/
 theorem range_quasiLocalTranslation_comp_quasiLocalObservable (a : ℤ) (Λ : Finset ℤ) :
-    ((quasiLocalTranslation α a).toStarAlgHom.comp (quasiLocalObservable α Λ)).range =
+    ((quasiLocalTranslation ℤ α a).toStarAlgHom.comp (quasiLocalObservable α Λ)).range =
       (quasiLocalObservable α (translateRegion a Λ)).range := by
   ext z
   constructor
   · rintro ⟨A, rfl⟩
     exact ⟨localTranslation α a Λ A,
-      (quasiLocalTranslation_quasiLocalObservable α a Λ A).symm⟩
+      (quasiLocalTranslation_quasiLocalObservable ℤ α a Λ A).symm⟩
   · rintro ⟨A, rfl⟩
     refine ⟨(localTranslation α a Λ).symm A, ?_⟩
-    change quasiLocalTranslation α a
+    change quasiLocalTranslation ℤ α a
       (quasiLocalObservable α Λ ((localTranslation α a Λ).symm A)) = _
     rw [quasiLocalTranslation_quasiLocalObservable, StarAlgEquiv.apply_symm_apply]
     rfl

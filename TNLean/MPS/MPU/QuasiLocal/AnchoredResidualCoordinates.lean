@@ -28,6 +28,8 @@ of finite-chain conjugations or the QCA property.
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- Number of sites from `a` to the next globally aligned block boundary. -/
 def nextBlockPrefix (a : ℤ) (L : ℕ) : ℕ := ((-a) % (L : ℤ)).toNat
 
