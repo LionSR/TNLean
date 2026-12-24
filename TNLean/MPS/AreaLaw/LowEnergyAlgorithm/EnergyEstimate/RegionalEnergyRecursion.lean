@@ -16,6 +16,7 @@ import QICLean.Spectral.LowEnergy.Coordinates
 import TNLean.Algebra.MinEigenvalueOrder
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The energy estimates along the merge tree

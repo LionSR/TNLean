@@ -21,6 +21,7 @@ import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.KrausMap.KrausRepresentation
+import QICLean.Kraus.Transfer
 
 /-!
 # Degeneracy of the entanglement spectrum in a symmetry-protected phase

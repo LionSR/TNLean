@@ -10,6 +10,7 @@ public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Analysis.Projection.MatrixStarProjection
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
