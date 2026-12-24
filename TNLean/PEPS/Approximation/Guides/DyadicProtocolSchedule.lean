@@ -44,9 +44,8 @@ its changes.
   649–652).
 
 Which squares are repainted by the edge construction is a parameter `large`; the source takes
-the squares with `n > K₀ t` (line 137). The guides and patch data of each change are those of
-`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule`,
-`TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates` and
+the squares with `n > K₀ t` (line 137). The guides of each change are those of
+`TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule` and
 `TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates`; this file only orders the changes.
 
 ## Main results

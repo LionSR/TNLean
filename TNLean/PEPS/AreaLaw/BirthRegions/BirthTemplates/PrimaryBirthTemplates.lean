@@ -9,7 +9,6 @@ public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThr
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryFragments
 import QICLean.ManyBody.Sites.Template.DistanceLayers
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Birth templates and scanner scales of primary tiles
@@ -23,13 +22,8 @@ fragment has sup diameter at most `r`, so `s₀ = r`. The scanner scale is
 * `primaryBirthTemplate`: the template of Definition 9.3 whose pieces are the
   nonempty fragments and whose points are the lattice points of the birth region.
 * `card_primaryBirthTemplate_pieces_le`: at most `9 r ^ (2 δ₀)` pieces.
-* `exists_primaryScannerConstant`: one constant `C_P`, depending only on `C_tpl`,
-  gives `n ≥ C_tpl N₀ (s₀ + 1)` and `diam_∞ T ≤ s_k ≤ n` for every primary.
 * `primaryBirthTemplate_isSeparated`: endpoint distance at least `C₀ r` gives the
   cut clearance of Definition 9.3 once `4 D₀ < C₀`.
-* `eventually_primaryScaleLimits`: `⌊n ^ (1 - ℓ)⌋ = o(r)`, `n ^ β = o(t_k)` and
-  `n ^ β = o(r)`, as explicit thresholds in `k`, uniformly over primaries.
-* `le_primaryScannerScale`: all primary scales exceed a fixed `n_*` for large `k`.
 * `primaryScaleLimitThreshold` and `primaryScannerScaleThreshold`: the explicit
   layers beyond which the two previous statements hold
   (`primaryScaleLimits_of_primaryScaleLimitThreshold_le`,
@@ -403,20 +397,6 @@ theorem primaryScannerConstant_spec (Ctpl : ℝ) (o : ℝ × ℝ) (k ℓ : ℕ)
   ⟨primaryBirthTemplate_scale (le_max_left _ _) o k ℓ Z C a b j,
     two_pow_pitchScaleIndex_le_primaryScannerScale (le_max_right _ _) k⟩
 
-/-- **Choice of `C_P`.** For every template constant `C_tpl` there is `C_P ≥ 1` such
-that every primary of every layer, with the scanner scale `n = ⌈C_P r ^ (1 + 2 δ₀)⌉`,
-satisfies `n ≥ C_tpl N₀ (s₀ + 1)` and `s_k ≤ n`; its sup diameter is at most `s_k`.
-Thus `primaryBirthTemplate` is a template of Definition 9.3 at this scale. The
-constant is `primaryScannerConstant C_tpl = max (18 C_tpl) 1`.
-Source: area-law Section 11, lines 716–720 and 756–757. -/
-theorem exists_primaryScannerConstant (Ctpl : ℝ) :
-    ∃ CP : ℝ, 1 ≤ CP ∧ ∀ (o : ℝ × ℝ) (k ℓ : ℕ) (Z : Finset (ℤ × ℤ)) (C : ℕ) (a b : ℤ)
-      (j : ℤ × ℤ),
-      Ctpl * ((primaryFragmentIndices o k ℓ (pitchScaleIndex k) Z C a b j).card : ℝ) *
-          ((2 : ℝ) ^ k + 1) ≤ primaryScannerScale CP k ∧
-        (2 : ℝ) ^ pitchScaleIndex k ≤ primaryScannerScale CP k :=
-  ⟨_, one_le_primaryScannerConstant Ctpl, primaryScannerConstant_spec Ctpl⟩
-
 /-! ### Cut clearance -/
 
 /-- **Cut clearance of a primary birth template.** Its points have endpoint distance
@@ -561,29 +541,5 @@ theorem le_primaryScannerScale_of_primaryScannerScaleThreshold_le {CP : ℝ} (hC
     rw [mul_comm]
     exact (mul_le_mul_of_nonneg_left hR hCP.le).trans (Nat.le_ceil _)
   exact_mod_cast this
-
-/-- **Primary scale limits** (`geometry:primary-limits`). For every `ε > 0`, every
-sufficiently large layer index `k` has, with `n = ⌈C_P r ^ (1 + 2 δ₀)⌉`, `r = 2 ^ k`
-and `t_k = 2 ^ ⌊ζ k⌋`, the bounds `⌊n ^ (1 - ℓ)⌋ ≤ ε r`, `n ^ β ≤ ε t_k` and
-`n ^ β ≤ ε r`. The scale depends only on the layer, so the threshold is uniform
-over primaries; it is `primaryScaleLimitThreshold C_P ε`.
-Source: area-law Section 11, lines 722–729 and 768–772. -/
-theorem eventually_primaryScaleLimits (CP : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ k : ℕ in atTop,
-      (⌊(primaryScannerScale CP k : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ : ℝ) ≤
-          ε * 2 ^ k ∧
-        (primaryScannerScale CP k : ℝ) ^ (Exponents.beta : ℝ) ≤ ε * 2 ^ fineScaleIndex k ∧
-        (primaryScannerScale CP k : ℝ) ^ (Exponents.beta : ℝ) ≤ ε * 2 ^ k :=
-  eventually_atTop.2 ⟨primaryScaleLimitThreshold CP ε,
-    fun _ hk ↦ primaryScaleLimits_of_primaryScaleLimitThreshold_le CP hε hk⟩
-
-/-- **Lower scale threshold.** For `C_P > 0` and every `n_*`, all primary scanner
-scales are at least `n_*` in all sufficiently large layers; the threshold is
-`primaryScannerScaleThreshold C_P n_*`.
-Source: area-law Section 11, lines 768–770. -/
-theorem le_primaryScannerScale {CP : ℝ} (hCP : 0 < CP) (nstar : ℕ) :
-    ∀ᶠ k : ℕ in atTop, nstar ≤ primaryScannerScale CP k :=
-  eventually_atTop.2 ⟨primaryScannerScaleThreshold CP nstar,
-    fun _ hk ↦ le_primaryScannerScale_of_primaryScannerScaleThreshold_le hCP hk⟩
 
 end TNLean.PEPS.AreaLaw.Geometry

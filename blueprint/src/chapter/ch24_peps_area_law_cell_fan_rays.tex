@@ -23,51 +23,6 @@ These are the directions from a cell center in the fan construction of
 % Manuscript: preprints/A-two-dimensional-area-law-from-a-global-spectral-gap-September-24-2026/
 % build/sections/10-geometry.tex.
 
-\begin{lemma}[Equality of endpoint directions]
-    \label{thm:area_law_cell_fan_end_same_ray}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanEnd_sameRay_iff}
-    \leanok
-    \uses{def:area_law_cell_fan}
-    For every $i,j\in\mathcal E$,
-    \begin{align}
-        b_i-c\sim b_j-c & \quad\Longleftrightarrow\quad i=j.
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_cell_fan_base_radius,thm:area_law_cell_fan_final_endpoint_injective}
-    The vectors $b_i-c$ and $b_j-c$ have the same positive norm $r=2^\ell/2$.
-    If $b_j-c=\lambda(b_i-c)$ with $\lambda>0$, homogeneity of the
-    norm gives $r=\lambda r$, hence $\lambda=1$ and $b_i=b_j$.
-    Injectivity of the final endpoints
-    then gives $i=j$. The converse is immediate.
-\end{proof}
-
-\begin{definition}[Directed ray of an elementary base]
-    \label{def:area_law_cell_fan_ray}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanRay}
-    \leanok
-    \uses{def:area_law_cell_fan,thm:area_law_cell_fan_base_radius}
-    Assign to each elementary base its final directed ray from the
-    center:
-    \begin{align}
-        \rho(i) & =[b_i-c]\in\mathcal R.
-    \end{align}
-    Since $\|b_i-c\|_\infty=2^\ell/2>0$, the vector $b_i-c$ is nonzero.
-\end{definition}
-
-\begin{lemma}[Injectivity of the directed-ray assignment]
-    \label{thm:area_law_cell_fan_ray_injective}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.cellFanRay_injective}
-    \leanok
-    \uses{def:area_law_cell_fan_ray}
-    The map $\rho:\mathcal E\to\mathcal R$ is injective.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:area_law_cell_fan_ray,thm:area_law_cell_fan_end_same_ray}
-    Equality $\rho(i)=\rho(j)$ means $b_i-c\sim b_j-c$, which is equivalent
-    to $i=j$.
-\end{proof}
-
 % Source: 10-geometry.tex, geometry:initial-stars, lines 333--370,
 % and prop:two-families, lines 299--323;
 % revision adc7f1241b42e322a6451854ab7e4b4c146bf78a.

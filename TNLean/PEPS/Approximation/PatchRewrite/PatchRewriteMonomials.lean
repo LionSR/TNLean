@@ -617,7 +617,7 @@ only the specified parties, with at most `2m` normalized pair sources and at mos
 normalized pair effects, and with coefficients `|c_t| ≤ 1`, whose operator is `M_δ` in canonical
 coordinates.
 
-With `norm_toEuclideanLin_refVec_sub_le_of_approx` and `rewrite_error_le_inv_pow_twenty`, the
+With `norm_toEuclideanLin_refVec_sub_le_of_approx`, the
 choice `δ = L^{-30}` gives the reference-vector error `O(L^{-20})` of the final assertion of
 Lemma 6.3. For `δ = L^{-a}`, the count `N k^{2m}` is polynomial in `L` once `N` is and `m` is
 bounded; see `exists_allowed_monomial_approx_polynomial`.
@@ -840,7 +840,6 @@ theorem exists_allowed_monomial_approx_refVec (hR : R.Conditions) {C c b L : ℕ
       ≤ ((L : ℝ) ^ 20)⁻¹ + 2 * b * ((L : ℝ) ^ 20)⁻¹ := by
         gcongr
     _ = (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ := by ring
-
 
 end SmallPatchRewrite
 

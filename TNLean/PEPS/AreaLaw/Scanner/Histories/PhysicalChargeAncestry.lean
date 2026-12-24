@@ -77,29 +77,6 @@ theorem bad_bandState_mem_collar {V : Type*} [Fintype V] [DecidableEq V]
     exact_mod_cast hbound
   omega
 
-/-- A physically bad completed-pair endpoint forces a long selected-charge
-ancestry inside a short pair-time window. Ambient depth variation and all
-ancestry existence hypotheses are discharged from the physical domain graph. -/
-theorem bad_bandState_has_long_chargeAncestry_planeDomainGraph
-    {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
-    (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (g : Fin S.K) (r : Fin S.m) (choices : ℕ → Bool × Fin S.M)
-    {L : ℕ} (hL : 8 * S.K * S.m ≤ L) (hn : 0 < S.n)
-    (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-      ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (k : ℕ) (side : Bool) (x : ↥Λ) (hxA : x ∈ S.A)
-    (hx : S.bandState g r k (fun j ↦ choices j) x = some side)
-    (hbad : 2 * S.front g r k side + S.D < 2 * orientedDepth S.depth side x) :
-    ∃ events, S.ChargeAncestry g r choices side k x events ∧ events ≠ [] ∧
-      (S.D : ℤ) < 4 * S.r₀ * events.length ∧
-      ∀ e ∈ events, (k : ℤ) - (e.1 + 1) ≤
-        4 * S.n * ((S.r₀ : ℤ) * events.length + 1) := by
-  obtain ⟨events, he⟩ := S.bandState_has_chargeAncestry_planeDomainGraph hT hgraph hdepth
-    g r choices hL hclear k side x hxA hx
-  refine ⟨events, he, he.bad_length_and_time S hn ?_ hbad⟩
-  exact S.abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT hgraph hdepth
-
 end CollarScan
 
 end TNLean.PEPS.AreaLaw.Scan
