@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import QICLean.Channel.Irreducible.InvariantProjection
 public import QICLean.Kraus.Injectivity
-public import QICLean.Representation.ZMod2Representation
 public import TNLean.MPS.Tensor
+import QICLean.Representation.ZMod2Representation
 
 /-!
 # `ℤ₂`-graded matrix product states

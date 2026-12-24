@@ -7,9 +7,10 @@ module
 
 public import TNLean.MPS.Examples.Ising.IsingSectorAction
 public import TNLean.MPS.Operator.Product.DirectSum
-public import TNLean.MPS.Examples.Ising.IsingFusionRules
+public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 import TNLean.MPS.Operator.PairAlphabet
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Examples.Ising.IsingFusionRules
 
 /-!
 # The full three-object Ising bond object

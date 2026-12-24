@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 
 /-!
 # Split compression data from fusion tensors

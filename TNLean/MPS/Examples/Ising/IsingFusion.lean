@@ -8,8 +8,8 @@ module
 public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.MPS.Examples.Ising.IsingTensors
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
-public import TNLean.MPS.Examples.Ising.IsingFusionRules
 import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+import TNLean.MPS.Examples.Ising.IsingFusionRules
 
 /-!
 # The Ising matrix product operators as a fusion algebra

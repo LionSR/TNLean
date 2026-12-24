@@ -22,8 +22,9 @@ complex parameter instead of a nonnegative real one, or are the same assertion w
   its three Pauli eigenvectors are read off.
 - `TNLean/MPS/Tensor/Graded.lean`: the theory of `ℤ₂`-graded tensors (parity, Koszul signs,
   graded irreducibility and injectivity, the graded tensor product), which was part of the
-  Kitaev-chain example. `MPSTensor.zmod2_cases`, `MPSTensor.paritySign_add` and
-  `MPSTensor.parityPow_add` are public there because the example uses them.
+  Kitaev-chain example. `MPSTensor.zmod2_cases`, `MPSTensor.paritySign_add`,
+  `MPSTensor.parityPow_add` and `MPSTensor.gradedTensorProd_eq_kronecker` are public there
+  because the example uses them.
 
 ## Replacements
 

@@ -7,10 +7,12 @@ module
 
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.Analysis.Real.CycleLaplacianFourier
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Periodic one-particle dispersion of the one-species PVBS model

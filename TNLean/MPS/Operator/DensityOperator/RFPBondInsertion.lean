@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
 import QICLean.Channel.KrausMap.KrausCPTP
-import QICLean.Algebra.PartialTrace
 
 /-!
 # Renormalization fixed points by insertion of a state

@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
 public import TNLean.MPS.Examples.GHZ.GHZ
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace

@@ -6,7 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
-public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import Mathlib.Algebra.Order.Ring.Star
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation

@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Examples.Ising.IsingTensors
 public import TNLean.MPS.FundamentalTheorem.Compression.MatrixUnitSums
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.Operator.Periodic.BondSimilarity
 
 /-!

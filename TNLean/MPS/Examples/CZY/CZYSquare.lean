@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Examples.CZX.CZXSquare
 public import TNLean.MPS.Examples.CZY.CZYTensor
-public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
 import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 import TNLean.MPS.Operator.PairAlphabet

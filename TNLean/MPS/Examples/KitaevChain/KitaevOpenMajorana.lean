@@ -7,13 +7,12 @@ module
 
 public import TNLean.MPS.Examples.KitaevChain.GradedMPS
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.KernelGap
-public import QICLean.ManyBody.Hamiltonian.KroneckerSum
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.Analysis.Real.ComplexSqrt
 import Mathlib.Algebra.Order.Star.Real
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
-import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Open-chain Kitaev Majorana Hamiltonian: edge modes, ground space, and exact gap

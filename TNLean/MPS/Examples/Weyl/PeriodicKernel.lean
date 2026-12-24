@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.Examples.Weyl.WeylWords
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.Examples.Weyl.OpenIntersection
 import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
 import TNLean.MPS.Examples.Weyl.WeylSpans
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
@@ -16,7 +15,7 @@ import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import QICLean.Algebra.Word.OrderedProduct
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.Weyl.OpenIntersection
 
 /-!
 # Actual periodic kernels of the seven-site Weyl parent interaction

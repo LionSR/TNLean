@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Ising anyon chain: the fusion rules of the periodic operators

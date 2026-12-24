@@ -7,12 +7,16 @@ module
 
 public import QICLean.Analysis.Projection.MatrixStarProjection
 public import TNLean.MPS.Examples.PVBS.PVBSOpenOneParticle
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
 import TNLean.Algebra.InstanceShortcuts
 import QICLean.Algebra.Combinatorics.TupleEquiv
 import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+import QICLean.Analysis.Real.CycleLaplacianFourier
 
 /-!
 # Multi-species product vacua with boundary states

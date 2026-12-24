@@ -6,6 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 
 /-!
 # Sums of scaled matrix units
