@@ -8,15 +8,22 @@
 \chapter{The multi-block asymmetric Fundamental Theorem}%
 \label{ch:asymmetric_ft}
 
-The asymmetric Fundamental Theorem of matrix product states and operators
-compares an arbitrary tensor with a weighted direct sum of normal tensors.
-When the two tensors generate equal periodic vectors at every positive length,
-that equality determines every nonzero simple composition factor and its
-multiplicity, leaving undetectable only the one-dimensional factor on which
-every physical matrix vanishes. As Remark~\ref{rem:asym_zipper} illustrates,
-the remaining freedom between these factors is an upper-triangular, globally
-nilpotent extension, which obstructs sitewise intertwiners and requires
-word-level compressions instead.
+Suppose that two tensors generate the same matrix product state on every periodic chain.
+How are they related? For two normal tensors the Fundamental Theorem gives a change of
+basis of the bond space. This chapter treats the \emph{asymmetric} case, in which one
+tensor $B$ is arbitrary and the other one is a weighted sum of normal tensors $C_s$. It
+arises whenever tensors are multiplied: the product of two matrix product operators has a
+large bond space, and one wants to find the blocks in it.
+
+The answer is that a change of basis brings $B$ to block upper triangular form, with the
+tensors $C_s$ and some zeros on the diagonal. The states determine these blocks and their
+multiplicities. They do not determine the part above the diagonal, which is nilpotent. It
+is the reason why no change of basis relates the tensors site by site
+(Remark~\ref{rem:asym_zipper}); the relations hold for words of several letters.
+
+The last sections remove the assumption on the second tensor
+(Section~\ref{sec:asym_arbitrary}) and apply the theorem to products of operators and
+states (Section~\ref{sec:asym_mpo_multiblock}).
 
 \begin{center}
     % Formula: the periodic trace tr(B^w), generating the periodic

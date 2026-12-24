@@ -1,15 +1,64 @@
 \section{Products of operators and states with several blocks}%
 \label{sec:asym_mpo_multiblock}
 
+When is the product of two matrix product operators a third one, and when does a
+matrix product operator map one matrix product state to another? The equations are
+\begin{align}
+    O_N(T)\,O_N(S)
+     & =O_N(U),
+     & O_N(T)\ket{V^{(N)}(A)}
+     & =\ket{V^{(N)}(A')},
+    \label{eq:asym_multiblock_equations}
+\end{align}
+at every length $N\geq1$. Every tensor consists of irreducible blocks, and the answer
+is a rule about blocks: \emph{multiply the blocks pairwise and decompose each product;
+the blocks found in this way are exactly the blocks of the result.}
+
+\begin{center}
+    % Formula: O_N(T) O_N(S) = O_N(U), the first equation of
+    % eq:asym_multiblock_equations.
+    % Ink-to-index map: rows are the factors of the product, read from top to bottom;
+    % the vertical legs are the physical indices of the N sites.
+    % Contraction set: the vertical middle legs and the periodic bonds of each row.
+    % Boundary signature: (virtual=0 | physical-up=N | physical-down=N) on both sides.
+    \tenkzkernel
+    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{T} &
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{T} &
+        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{T} \\
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{S} &
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{S} &
+        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{S}
+    \end{tenkz}
+    \quad $=$ \quad
+    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{U} &
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{U} &
+        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
+        \tn[skin=mpo, ports={90:physical, 270:physical}]{U}
+    \end{tenkz}
+\end{center}
+
+The matrices that carry out the decomposition are the fusion tensors, for a product of
+operators, and the action tensors, for an operator acting on a state. The rule has
+three consequences for symmetries: an operator with more than one block has no matrix
+product inverse, an operator with an inverse permutes the blocks of a state, and the
+structure constants of an algebra of operators are multiplicities of blocks.
+
+\paragraph{Notation.} The stacked tensor of a product is
+$(T\cdot S)^{ij}=\sum_mT^{im}\otimes S^{mj}$, and that of an action is
+$(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$. A \emph{reduction} of a tensor onto a family of
+blocks is a change of basis of the bond space that makes the tensor block upper
+triangular, with the given blocks and possibly some zeros on the diagonal
+(Section~\ref{sec:asym_arbitrary}). An \emph{admissible} tensor is irreducible and
+nonzero. The blocks may be repeated, periodic, or equal up to a phase, and no sites are
+blocked together. If each factor has one normal block, the results reduce to
 Theorem~\ref{thm:asym_mpo_product} and
-Corollaries~\ref{cor:asym_fusion_tensors_group} and~\ref{cor:asym_action_tensors}
-describe products whose result is a sum of normal blocks. In this section all
-the operators and states involved may have several blocks. The blocks may be
-repeated, periodic, or equal up to a phase, and nothing is blocked. Admissible
-tensors and reductions are those of Section~\ref{sec:asym_arbitrary}; for
-matrix product operators the pair of physical indices is one letter. Write
-$T\cdot S$ for the stacked tensor, $(T\cdot S)^{ij}=\sum_mT^{im}\otimes S^{mj}$,
-and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
+Corollaries~\ref{cor:asym_fusion_tensors_group} and~\ref{cor:asym_action_tensors}.
+
+\subsection{Products of blocks}
 
 \begin{lemma}[Distribution of blocks]
     \label{thm:asym_block_distribution}
@@ -21,7 +70,8 @@ and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
     finite family of admissible tensors. Then
     $\sum_j\tr(B_j^w)=\sum_u\tr(E_u^w)$ for every nonempty word $w$ if and only
     if there is a map $\pi\colon K\to J$ such that every $B_j$ has a reduction
-    onto $(E_u)_{\pi(u)=j}$. The map $\pi$ is surjective when no $B_j$ has
+    onto $(E_u)_{\pi(u)=j}$. In words: every block $E_u$ belongs to one of the tensors
+    $B_j$. The map $\pi$ is surjective when no $B_j$ has
     vanishing word traces.
 \end{lemma}
 
@@ -81,6 +131,8 @@ The reductions in these theorems are the fusion tensors and the action tensors.
 When every factor has one normal block they are those of
 \cite{GarreRubio2023MPOSym}.
 
+\subsection{Inverses}
+
 \begin{theorem}[Invertible operators have one block]
     \label{thm:asym_mpo_invertible_one_block}
     \lean{MPOTensor.card_eq_one_of_mpo_mul_mpo_eq_one,
@@ -106,7 +158,7 @@ When every factor has one normal block they are those of
     impossible for an admissible tensor.
 \end{proof}
 
-The theorem concerns inverses of bounded bond dimension. The operator
+The bond dimension of the inverse has to be the same for all lengths. The operator
 $2^N\Id+\bigotimes_{n=1}^N\sigma^x$ has two blocks and is invertible at every
 length, but its inverses are not generated by one tensor. In this sense a matrix
 product operator with several blocks is a non-invertible symmetry. The converse
@@ -134,6 +186,8 @@ fails: the periodic operator of a single block may be singular.
     at least as many $E_u$ as $C_k$. The same argument for $S$ gives the
     opposite inequality, so $\pi$ is a bijection.
 \end{proof}
+
+\subsection{Algebras of matrix product operators}
 
 \begin{lemma}[Coefficients are nonnegative integers]%
     \label{thm:mpoalg_multiblock_trace_integral}
@@ -230,6 +284,12 @@ have no matrix product inverse at all, inside or outside the algebra. For the
 Kramers--Wannier, Fibonacci and Ising operators see
 Section~\ref{sec:asymex_no_inverse}.
 
+\subsection{Relation to bialgebras}
+
+A matrix product operator tensor is a representation of an algebra, and products of
+operators are tensor products of representations. This is the reason for the bialgebras
+in the literature on matrix product operator symmetries.
+
 \begin{theorem}[The bialgebra of the letters]
     \label{thm:asym_mpo_letter_bialgebra}
     \lean{MPOTensor.letterBialgebra,
@@ -258,16 +318,19 @@ Section~\ref{sec:asymex_no_inverse}.
     on the $x_{ij}$. The last one is the trace of a Kronecker product.
 \end{proof}
 
-In this language the entries of $O_N(T)$ are the values of the character of
-$\rho_T$ on the words of length $N$, a reduction onto admissible tensors is a
-composition series of $\rho_T$ with its nonzero factors, and
-Theorem~\ref{thm:asym_mpo_algebra_integral} computes products in the ring
-spanned by the characters of simple representations. The identity
-$O_N(T)O_N(S)=O_N(U)$ constrains words of positive length only. It therefore
-says nothing about the one-dimensional zero blocks of $T\cdot S$ or about the
-part of $T\cdot S$ above the diagonal. For this reason the algebra generated by
-the letters of a family closed under products carries, in general, a
-comultiplication without a compatible unit, a pre-bialgebra in the sense of
-\cite{Molnar2022MPOAlgebrasI}. The theorems of this section assume neither
-semisimplicity nor a counit; for examples of matrix product operator symmetries
-without these properties see \cite{Liu2025Bialgebraic}.
+The dictionary is as follows.
+\begin{enumerate}
+    \item The entries of $O_N(T)$ are the values of the character of $\rho_T$ on the
+          words of length $N$.
+    \item A reduction onto admissible tensors is a composition series of $\rho_T$,
+          with its nonzero factors.
+    \item Theorem~\ref{thm:asym_mpo_algebra_integral} computes products in the ring
+          spanned by the characters of simple representations.
+\end{enumerate}
+The identity $O_N(T)O_N(S)=O_N(U)$ concerns words of positive length only. It says
+nothing about the one-dimensional zero blocks of $T\cdot S$ and about the part of
+$T\cdot S$ above the diagonal. So the algebra generated by the letters of a family that
+is closed under products has, in general, a comultiplication but no compatible unit. It
+is a pre-bialgebra in the sense of \cite{Molnar2022MPOAlgebrasI}. The theorems of this
+section assume neither semisimplicity nor a counit. Examples of symmetries without these
+properties are given in \cite{Liu2025Bialgebraic}.
