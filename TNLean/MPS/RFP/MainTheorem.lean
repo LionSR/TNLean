@@ -10,12 +10,13 @@ public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
 import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CanonicalBlockGroundSpaceAtInjectivityLength
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
 import TNLean.MPS.RFP.NNCPHMultiSector
 import TNLean.MPS.RFP.ZCLCharacterization
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
@@ -96,9 +97,12 @@ theorem groundSpace_eq_directSumTensor_basis (h : IsBNTSectorPresentation A P)
       rw [one_mul, ← h.sameMPV₂Pos N hN σ, hQ.sameMPV₂Pos N hN σ]⟩⟩)
   have hblock (k : Fin Q.basisCount) :
       groundSpace (P.basis (β k)) L = groundSpace (Q.basis k) L := by
-    have hmap := MPVBlockPhaseEquiv.map_groundSpace_eq_of_isNormalTensor (h.basis_normal _)
-      (hQ.basis_normal k) (hβ k) L
-    exact Submodule.map_injective_of_injective (LinearEquiv.injective _) hmap
+    have key {D₁ D₂ : ℕ} {X : MPSTensor d D₁} {Y : MPSTensor d D₂} (hX : IsNormalTensor X)
+        (hY : IsNormalTensor Y) (hXY : MPVBlockPhaseEquiv X Y) :
+        groundSpace X L = groundSpace Y L := by
+      obtain ⟨rfl, hg⟩ := hXY.dim_eq_and_gaugePhaseEquiv_of_isNormalTensor hX hY
+      exact hg.groundSpace_eq L
+    exact key (h.basis_normal _) (hQ.basis_normal k) (hβ k)
   rw [data.groundSpace_eq_iSup_representatives hL, ← toTensorFromBlocks_one_eq_directSumTensor,
     groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ ↦ one_ne_zero), ← β.iSup_comp]
   exact (iSup_congr hblock).symm
