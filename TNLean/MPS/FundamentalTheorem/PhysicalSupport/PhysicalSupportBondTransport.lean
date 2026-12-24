@@ -39,21 +39,6 @@ namespace MPOTensor
 
 variable {d e D : ℕ}
 
-/-- Saturation of the area law excludes a zero-dimensional virtual space.
-Only the one-site chain is used.
-
-Source: arXiv:1606.00608, Definition 4.6, line 811. -/
-theorem bondDim_pos_of_isSAL (M : MPOTensor d D) (hSAL : IsSAL M) :
-    0 < D := by
-  by_contra hD
-  have hD0 : D = 0 := Nat.eq_zero_of_not_pos hD
-  subst D
-  obtain ⟨_, htrace, _⟩ := hSAL
-  have hzero : mpo M 1 = 0 := by
-    ext s t
-    simp [mpo, mpoMatrixEntry, evalWord]
-  exact htrace 1 (by omega) (by rw [hzero, Matrix.trace_zero])
-
 /-- On two sites, the sitewise matrix of a one-site operator is its Kronecker
 square in configuration coordinates. -/
 theorem piKronecker_two_eq_twoSiteSectorProjection

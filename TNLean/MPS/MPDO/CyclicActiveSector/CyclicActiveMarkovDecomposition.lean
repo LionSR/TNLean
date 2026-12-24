@@ -5,51 +5,51 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveFourthRegionFormula
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveAdjacentCoefficientExtraction
-import TNLean.MPS.MPDO.Entropy.SALArbitraryCut
-import QICLean.Algebra.PerronFrobenius.Idempotent
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
-import TNLean.MPS.MPDO.CyclicActiveSector.SelectedFixedProductSectorVisibility
-import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
-import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.MPDO.CommutingForm.PositiveSectorFactorization
+import TNLean.MPS.MPDO.Entropy.SALArbitraryCut
+import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
 
 /-!
-# Hayashi decomposition in cyclic-active coordinates
+# Area law of an injective tensor with a commuting form
 
-This file gives a Hayashi quantum-Markov decomposition of the fourth-region marginal at every
-one-site cut. In sector coordinates an entry of the marginal is a product over the edges of the
-open chain, times one factor at each end. An edge sees only the right coordinate of its first site
-and the left coordinate of its second, so at the middle site the product splits into a left and a
-right factor for each sector. Each factor is an entrywise product of positive semidefinite
-matrices, hence positive semidefinite by the Schur product theorem.
+Let `F` be a physical-sector factorization of an injective tensor `K` with positive semidefinite
+neighboring operators, and let `K` have zero correlation length. Its virtual transfer matrix is a
+multiple of its cube, and the cube has rank one because the squared trace matrix on the
+cyclic-active sectors has. So the marginal with one traced site is a positive multiple of
+\[
+  b^{\mathsf T} K^{i_1 j_1}\cdots K^{i_n j_n} a ,
+\]
+and in sector coordinates this entry is a product over the edges of the open chain, times one factor
+at each end. An edge sees only the right coordinate of its first site and the left coordinate of its
+second, so at a middle site the product splits into a left and a right factor for each sector. Each
+factor is an entrywise product of positive semidefinite matrices, hence positive semidefinite by the
+Schur product theorem. This is a Hayashi quantum-Markov decomposition at every one-site cut, which
+gives saturation of the area law.
 
-**Scope restriction (cyclic-active restriction):** The one-site cut Hayashi
-decompositions
-`PhysicalSectorFactorization.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion`,
-`PhysicalSectorFactorization.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL`,
-and
-`CommutingForm.exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL`
-(together with their private lemmas) work in physical-sector
-coordinates, factor the normalized square of the trace matrix restricted to
-positive-length cyclic sectors (`F.CyclicActiveSector`) after one additional
-marginal replacement, and assume no injectivity, normality, or
-zero-correlation-length property of the selected fixed-product tensor. The
-area-law theorems in section
-`CyclicActiveAreaLaw` carry their own distinct markers where applicable. See
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
+A commuting form of an injective tensor supplies such a factorization of the tensor itself
+(`MPOTensor.CommutingForm.exists_posSemidef_physicalSectorFactorization`).
+
+## Main results
+
+* `MPOTensor.PhysicalSectorFactorization.isSAL_of_isSourceZCL`,
+  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL`: saturation of the area law.
+* `MPOTensor.isSAL_iff_nonempty_commutingForm`: the equivalence with the commuting form.
+
+**Local fix (cyclic-active restriction):** the printed proof factorizes the one-step trace matrix
+over all sectors (source line 1613); here the square of its restriction to the cyclic-active sectors
+is factorized. See `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 ## Reference
 
-* arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1606--1617.
-
-It also contains the following results.
-
-* `MPOTensor.PhysicalSectorFactorization.isSAL_of_isSourceZCL`,
-  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL`: area law from the cyclic-active Markov
-  decomposition.
+* arXiv:1606.00608, Appendix C.2, Proposition 4to2, lines 1597--1619.
 -/
 
 @[expose] public section
@@ -132,9 +132,19 @@ private theorem posSemidef_prod_apply {ι n : Type*} [Finite n] (s : Finset ι)
       ext
       simp [Finset.prod_insert hi]
 
-end PositiveBlockProduct
+/-- A product of rank-one matrices is rank one. -/
+private theorem prod_ofFn_vecMulVec {D n : ℕ} (L R : Fin (n + 1) → Fin D → ℂ) :
+    (List.ofFn fun i ↦ Matrix.vecMulVec (L i) (R i)).prod =
+      (∏ i : Fin n, R i.castSucc ⬝ᵥ L i.succ) • Matrix.vecMulVec (L 0) (R (Fin.last n)) := by
+  induction n with
+  | zero => simp [Fin.prod_univ_zero]
+  | succ n ih =>
+      rw [List.ofFn_succ, List.prod_cons, ih (fun i ↦ L i.succ) (fun i ↦ R i.succ),
+        Fin.prod_univ_succ, Matrix.mul_smul, Matrix.vecMulVec_mul_vecMulVec,
+        Matrix.vecMulVec_smul, smul_smul, mul_comm]
+      rfl
 
-section CyclicActiveMarkovDecomposition
+end PositiveBlockProduct
 
 namespace MPOTensor.PhysicalSectorFactorization
 
@@ -176,30 +186,186 @@ private noncomputable def rightIndex (s : Fin (Fintype.card F.SectorSiteIndex)) 
     Σ k : Fin F.sectorCount, Fin (F.rightDim k) :=
   ⟨(F.sectorFinEquiv s).1, (F.sectorFinEquiv s).2.2⟩
 
-/-- The direct sum of the neighboring operators between cyclic-active sectors. -/
+/-- The direct sum of the neighboring operators. -/
 private noncomputable def edgeSum :
     Matrix ((Σ k : Fin F.sectorCount, Fin (F.rightDim k)) × Σ h : Fin F.sectorCount,
         Fin (F.leftDim h))
       ((Σ k : Fin F.sectorCount, Fin (F.rightDim k)) × Σ h : Fin F.sectorCount,
         Fin (F.leftDim h)) ℂ :=
   (Matrix.blockDiagonal' fun kh : Fin F.sectorCount × Fin F.sectorCount ↦
-    if F.IsCyclicActiveSector kh.1 ∧ F.IsCyclicActiveSector kh.2 then
-      F.neighboringOperator kh.1 kh.2 else 0).submatrix
+    F.neighboringOperator kh.1 kh.2).submatrix
     (fun p ↦ ⟨(p.1.1, p.2.1), (p.1.2, p.2.2)⟩) fun p ↦ ⟨(p.1.1, p.2.1), (p.1.2, p.2.2)⟩
 
-/-- The direct sum of the left boundary factors of the separated two-step coefficient. -/
+/-- The direct sum of the operators at the left end of the open chain. -/
 private noncomputable def leftBoundarySum (b : F.CyclicActiveSector → ℝ) :
     Matrix (Σ k : Fin F.sectorCount, Fin (F.leftDim k))
       (Σ k : Fin F.sectorCount, Fin (F.leftDim k)) ℂ :=
-  Matrix.blockDiagonal' fun k ↦ if F.IsCyclicActiveSector k then
-    ∑ h, (b h : ℂ) • Matrix.partialTraceLeft (F.neighboringOperator h k) else 0
+  Matrix.blockDiagonal' fun k ↦
+    ∑ h, (b h : ℂ) • Matrix.partialTraceLeft (F.neighboringOperator h k)
 
-/-- The direct sum of the right boundary factors of the separated two-step coefficient. -/
+/-- The direct sum of the operators at the right end of the open chain. -/
 private noncomputable def rightBoundarySum (a : F.CyclicActiveSector → ℝ) :
     Matrix (Σ k : Fin F.sectorCount, Fin (F.rightDim k))
       (Σ k : Fin F.sectorCount, Fin (F.rightDim k)) ℂ :=
-  Matrix.blockDiagonal' fun k ↦ if F.IsCyclicActiveSector k then
-    ∑ q, (a q : ℂ) • Matrix.partialTraceRight (F.neighboringOperator k q) else 0
+  Matrix.blockDiagonal' fun k ↦
+    ∑ q, (a q : ℂ) • Matrix.partialTraceRight (F.neighboringOperator k q)
+
+/-- The left virtual vector of a letter. -/
+private noncomputable def leftVec (s t : Fin (Fintype.card F.SectorSiteIndex)) : Fin D → ℂ :=
+  fun β ↦ Matrix.blockDiagonal' (fun k ↦ F.leftTensor k β) (F.leftIndex s) (F.leftIndex t)
+
+/-- The right virtual vector of a letter. -/
+private noncomputable def rightVec (s t : Fin (Fintype.card F.SectorSiteIndex)) : Fin D → ℂ :=
+  fun α ↦ Matrix.blockDiagonal' (fun k ↦ F.rightTensor k α) (F.rightIndex s) (F.rightIndex t)
+
+private theorem sectorCoordinateTensor_eq_vecMulVec
+    (s t : Fin (Fintype.card F.SectorSiteIndex)) :
+    F.sectorCoordinateTensor (s, t) = Matrix.vecMulVec (F.leftVec s t) (F.rightVec s t) := by
+  ext β α
+  rw [sectorCoordinateTensor_apply, Matrix.vecMulVec_apply, leftVec, rightVec, leftIndex,
+    leftIndex, rightIndex, rightIndex]
+  generalize F.sectorFinEquiv s = s
+  generalize F.sectorFinEquiv t = t
+  obtain ⟨k, x⟩ := s
+  obtain ⟨h, y⟩ := t
+  by_cases hkh : k = h
+  · subst hkh
+    rw [transformedPhysicalSlice_apply_same, Matrix.blockDiagonal'_apply_eq,
+      Matrix.blockDiagonal'_apply_eq]
+  · rw [F.transformedPhysicalSlice_apply_ne _ _ hkh, Matrix.blockDiagonal'_apply_ne _ _ _ hkh,
+      zero_mul]
+
+private theorem rightVec_dotProduct_leftVec (s t s' t' : Fin (Fintype.card F.SectorSiteIndex)) :
+    F.rightVec s t ⬝ᵥ F.leftVec s' t' =
+      F.edgeSum (F.rightIndex s, F.leftIndex s') (F.rightIndex t, F.leftIndex t') := by
+  rw [edgeSum, Matrix.submatrix_apply]
+  unfold rightVec leftVec
+  generalize F.rightIndex s = s
+  generalize F.rightIndex t = t
+  generalize F.leftIndex s' = s'
+  generalize F.leftIndex t' = t'
+  obtain ⟨k, x⟩ := s
+  obtain ⟨h, y⟩ := t
+  obtain ⟨k', x'⟩ := s'
+  obtain ⟨h', y'⟩ := t'
+  by_cases hk : k = h
+  · subst hk
+    by_cases hk' : k' = h'
+    · subst hk'
+      rw [Matrix.blockDiagonal'_apply_eq (k := (k, k'))]
+      simp only [dotProduct, Matrix.blockDiagonal'_apply_eq, neighboringOperator_apply]
+    · rw [Matrix.blockDiagonal'_apply_ne _ _ _ fun h ↦ hk' (congrArg Prod.snd h)]
+      exact Finset.sum_eq_zero fun β _ ↦ by
+        
+        change _ * Matrix.blockDiagonal' (fun k ↦ F.leftTensor k β) ⟨k', x'⟩ ⟨h', y'⟩ = 0
+        rw [Matrix.blockDiagonal'_apply_ne (fun k ↦ F.leftTensor k β) x' y' hk', mul_zero]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ fun h ↦ hk (congrArg Prod.fst h)]
+    exact Finset.sum_eq_zero fun β _ ↦ by
+      
+      change Matrix.blockDiagonal' (fun k ↦ F.rightTensor k β) ⟨k, x⟩ ⟨h, y⟩ * _ = 0
+      rw [Matrix.blockDiagonal'_apply_ne (fun k ↦ F.rightTensor k β) x y hk, zero_mul]
+
+/-- The left end of the open chain, contracted with the traced right tensors of the next site. -/
+private theorem dotProduct_leftVec (b : F.CyclicActiveSector → ℝ)
+    (s t : Fin (Fintype.card F.SectorSiteIndex)) :
+    (fun α ↦ ∑ h : F.CyclicActiveSector, (b h : ℂ) * (F.rightTensor h α).trace) ⬝ᵥ F.leftVec s t =
+      F.leftBoundarySum b (F.leftIndex s) (F.leftIndex t) := by
+  unfold leftVec leftBoundarySum
+  generalize F.leftIndex s = s
+  generalize F.leftIndex t = t
+  obtain ⟨k, x⟩ := s
+  obtain ⟨h, y⟩ := t
+  by_cases hk : k = h
+  · subst hk
+    simp only [dotProduct, Matrix.blockDiagonal'_apply_eq, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.partialTraceLeft_apply, neighboringOperator_apply, smul_eq_mul, Matrix.trace,
+      Matrix.diag_apply, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun h _ ↦ ?_
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ mul_assoc _ _ _
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
+    exact Finset.sum_eq_zero fun β _ ↦ by 
+      change _ * Matrix.blockDiagonal' (fun k ↦ F.leftTensor k β) ⟨k, x⟩ ⟨h, y⟩ = 0
+      rw [Matrix.blockDiagonal'_apply_ne (fun k ↦ F.leftTensor k β) x y hk, mul_zero]
+
+private theorem rightVec_dotProduct (a : F.CyclicActiveSector → ℝ)
+    (s t : Fin (Fintype.card F.SectorSiteIndex)) :
+    (F.rightVec s t ⬝ᵥ fun β ↦ ∑ q : F.CyclicActiveSector, (F.leftTensor q β).trace * (a q : ℂ)) =
+      F.rightBoundarySum a (F.rightIndex s) (F.rightIndex t) := by
+  unfold rightVec rightBoundarySum
+  generalize F.rightIndex s = s
+  generalize F.rightIndex t = t
+  obtain ⟨k, x⟩ := s
+  obtain ⟨h, y⟩ := t
+  by_cases hk : k = h
+  · subst hk
+    simp only [dotProduct, Matrix.blockDiagonal'_apply_eq, Matrix.sum_apply, Matrix.smul_apply,
+      Matrix.partialTraceRight_apply, neighboringOperator_apply, smul_eq_mul, Matrix.trace,
+      Matrix.diag_apply, Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun h _ ↦ ?_
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
+    exact Finset.sum_eq_zero fun β _ ↦ by 
+      change Matrix.blockDiagonal' (fun k ↦ F.rightTensor k β) ⟨k, x⟩ ⟨h, y⟩ * _ = 0
+      rw [Matrix.blockDiagonal'_apply_ne (fun k ↦ F.rightTensor k β) x y hk, zero_mul]
+
+/-- For an injective tensor the physical trace is a product through the cyclic-active sectors. -/
+private theorem physTraceTransfer_sectorCoordinateTensor (hK : Kraus.IsInjective K) :
+    physTraceTransfer F.sectorCoordinateTensor =
+      (Matrix.of fun β (q : F.CyclicActiveSector) ↦ (F.leftTensor q β).trace) *
+        Matrix.of fun (h : F.CyclicActiveSector) α ↦ (F.rightTensor h α).trace := by
+  ext β α
+  have h1 : physTraceTransfer F.sectorCoordinateTensor β α =
+      ∑ k, (F.leftTensor k β).trace * (F.rightTensor k α).trace := by
+    simp only [physTraceTransfer, Matrix.sum_apply, sectorCoordinateTensor_apply]
+    rw [F.sectorFinEquiv.sum_comp fun s ↦ F.transformedPhysicalSlice β α s s, Fintype.sum_sigma]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp only [transformedPhysicalSlice_apply_same, Matrix.trace, Matrix.diag_apply,
+      Finset.sum_mul_sum, Fintype.sum_prod_type]
+  rw [h1, Matrix.mul_apply]
+  symm
+  refine Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _ (fun k hk ↦ ?_)
+    fun _ ↦ rfl
+  have hk' : ¬ F.IsCyclicActiveSector k := fun h ↦
+    hk ⟨⟨k, (F.cyclicActiveWeight_ne_zero_iff k).2 h⟩, rfl⟩
+  simp only [Matrix.trace, Matrix.diag_apply, Finset.sum_mul_sum]
+  exact Finset.sum_eq_zero fun x _ ↦ Finset.sum_eq_zero fun y _ ↦ congrFun (congrFun
+    (F.sectorVirtualMatrix_eq_zero_of_not_isCyclicActiveSector hK k hk' (x, y) (x, y)) β) α
+
+/-- A rank-one factorization of the normalized square of the cyclic-active trace matrix makes the
+cube of the virtual transfer matrix rank one. -/
+private theorem physTraceTransfer_pow_three (hK : Kraus.IsInjective K)
+    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef) {lam : ℝ} (hlam : 0 < lam)
+    {a b : F.CyclicActiveSector → ℝ}
+    (hab : (lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 2 = Matrix.vecMulVec a b) :
+    physTraceTransfer F.sectorCoordinateTensor ^ 3 = (lam : ℂ) ^ 2 • Matrix.vecMulVec
+      (fun β ↦ ∑ q : F.CyclicActiveSector, (F.leftTensor q β).trace * (a q : ℂ))
+      (fun α ↦ ∑ h : F.CyclicActiveSector, (b h : ℂ) * (F.rightTensor h α).trace) := by
+  set B := Matrix.of fun β (q : F.CyclicActiveSector) ↦ (F.leftTensor q β).trace with hB
+  set C := Matrix.of fun (h : F.CyclicActiveSector) α ↦ (F.rightTensor h α).trace with hC
+  have hCB : C * B = F.cyclicActiveSectorTraceMatrix.map Complex.ofRealHom := by
+    ext q h
+    have h1 : (F.neighboringOperator q h).trace = (F.cyclicActiveSectorTraceMatrix q h : ℂ) :=
+      Complex.eq_re_of_ofReal_le (r := 0) (by simpa using (hpos q h).trace_nonneg)
+    rw [Matrix.map_apply, Complex.ofRealHom_eq_coe, ← h1, Matrix.mul_apply, Matrix.trace]
+    simp only [hB, hC, Matrix.of_apply, Matrix.trace, Matrix.diag_apply, Finset.sum_mul_sum,
+      Fintype.sum_prod_type, neighboringOperator_apply]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+  have hsq : F.cyclicActiveSectorTraceMatrix ^ 2 = lam ^ 2 • Matrix.vecMulVec a b := by
+    rw [← hab, smul_pow, smul_smul, ← mul_pow, mul_inv_cancel₀ hlam.ne', one_pow, one_smul]
+  have hcube : (B * C) ^ 3 = B * (C * B) ^ 2 * C := by
+    simp only [pow_succ, pow_zero, one_mul, Matrix.mul_assoc]
+  rw [F.physTraceTransfer_sectorCoordinateTensor hK, hcube, hCB, ← Matrix.map_pow, hsq]
+  ext β α
+  simp only [Matrix.mul_apply, Matrix.map_apply, Matrix.smul_apply, Matrix.vecMulVec_apply,
+    smul_eq_mul, Finset.mul_sum, Finset.sum_mul, hB, hC, Matrix.of_apply]
+  refine Finset.sum_congr rfl fun h _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
+  simp only [Complex.ofRealHom_eq_coe, Complex.ofReal_mul, Complex.ofReal_pow]
+  ring
 
 variable {F}
 
@@ -224,158 +390,71 @@ private theorem edgeSum_eq_zero
   exact Matrix.blockDiagonal'_apply_ne _ _ _ fun h' ↦
     h (congrArg Prod.fst h') (congrArg Prod.snd h')
 
-private theorem leftBoundarySum_eq_zero (b : F.CyclicActiveSector → ℝ)
-    {p q : Σ k : Fin F.sectorCount, Fin (F.leftDim k)} (h : p.1 ≠ q.1) :
-    F.leftBoundarySum b p q = 0 :=
-  Matrix.blockDiagonal'_apply_ne _ _ _ h
-
 private theorem rightBoundarySum_eq_zero (a : F.CyclicActiveSector → ℝ)
     {p q : Σ k : Fin F.sectorCount, Fin (F.rightDim k)} (h : p.1 ≠ q.1) :
     F.rightBoundarySum a p q = 0 :=
   Matrix.blockDiagonal'_apply_ne _ _ _ h
 
 private theorem edgeSum_posSemidef (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef) :
-    F.edgeSum.PosSemidef := by
-  refine (Matrix.PosSemidef.blockDiagonal' _ fun kh ↦ ?_).submatrix _
-  split_ifs
-  exacts [hpos _ _, .zero]
+    F.edgeSum.PosSemidef :=
+  (Matrix.PosSemidef.blockDiagonal' _ fun _ ↦ hpos _ _).submatrix _
 
 private theorem leftBoundarySum_posSemidef
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
     {b : F.CyclicActiveSector → ℝ} (hb : ∀ h, 0 < b h) :
-    (F.leftBoundarySum b).PosSemidef := by
-  refine Matrix.PosSemidef.blockDiagonal' _ fun k ↦ ?_
-  split_ifs
-  · exact Matrix.posSemidef_sum _ fun h _ ↦
-      (hpos h k).partialTraceLeft.smul (by exact_mod_cast (hb h).le)
-  · exact .zero
+    (F.leftBoundarySum b).PosSemidef :=
+  Matrix.PosSemidef.blockDiagonal' _ fun k ↦ Matrix.posSemidef_sum _ fun h _ ↦
+    (hpos h k).partialTraceLeft.smul (by exact_mod_cast (hb h).le)
 
 private theorem rightBoundarySum_posSemidef
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
     {a : F.CyclicActiveSector → ℝ} (ha : ∀ q, 0 < a q) :
-    (F.rightBoundarySum a).PosSemidef := by
-  refine Matrix.PosSemidef.blockDiagonal' _ fun k ↦ ?_
-  split_ifs
-  · exact Matrix.posSemidef_sum _ fun q _ ↦
-      (hpos k q).partialTraceRight.smul (by exact_mod_cast (ha q).le)
-  · exact .zero
-
-/-- The entries of the fourth-region marginal are products over the edges of the open chain and
-its two ends. -/
-private theorem reducedBlockState_apply_of_fourthRegion {n : ℕ} {lam : ℝ}
-    {a b : F.CyclicActiveSector → ℝ}
-    (hfour :
-      Matrix.reindex (F.retainedOpenEdgeChainEquiv n) (F.retainedOpenEdgeChainEquiv n)
-          (F.sectorCoordinateTensor.reducedBlockState (n + 2) (n + 1) (by omega)) =
-        ((Matrix.trace (mpo F.sectorCoordinateTensor (n + 4)))⁻¹ : ℂ) •
-          Matrix.blockDiagonal' (fun k ↦ F.cyclicActiveFourthRegionBlock lam a b k))
-    (x y : Fin (n + 1) → Fin (Fintype.card F.SectorSiteIndex)) :
-    F.sectorCoordinateTensor.reducedBlockState (n + 2) (n + 1) (by omega) x y =
-      (Matrix.trace (mpo F.sectorCoordinateTensor (n + 4)))⁻¹ * ((lam : ℂ) ^ 2 *
-        (F.leftBoundarySum b (F.leftIndex (x 0)) (F.leftIndex (y 0)) *
-          (∏ i : Fin n, F.edgeSum (F.rightIndex (x i.castSucc), F.leftIndex (x i.succ))
-            (F.rightIndex (y i.castSucc), F.leftIndex (y i.succ))) *
-          F.rightBoundarySum a (F.rightIndex (x (Fin.last n)))
-            (F.rightIndex (y (Fin.last n))))) := by
-  obtain ⟨⟨k, z⟩, rfl⟩ := (F.sectorCoordinateChainEquiv (n + 1)).symm.surjective x
-  obtain ⟨⟨k', z'⟩, rfl⟩ := (F.sectorCoordinateChainEquiv (n + 1)).symm.surjective y
-  have h := congrFun (congrFun hfour ⟨k, F.retainedOpenEdgeEquiv k z⟩)
-    ⟨k', F.retainedOpenEdgeEquiv k' z'⟩
-  have hx (k) (z : F.SectorChainFiber k) : (F.retainedOpenEdgeChainEquiv n).symm
-      ⟨k, F.retainedOpenEdgeEquiv k z⟩ = (F.sectorCoordinateChainEquiv (n + 1)).symm ⟨k, z⟩ := by
-    rw [Equiv.symm_apply_eq]
-    simp [retainedOpenEdgeChainEquiv]
-  rw [Matrix.reindex_apply, Matrix.submatrix_apply, hx, hx] at h
-  rw [h, Matrix.smul_apply, smul_eq_mul]
-  congr 1
-  have hl (k) (z : F.SectorChainFiber k) (i : Fin (n + 1)) :
-      F.leftIndex ((F.sectorCoordinateChainEquiv (n + 1)).symm ⟨k, z⟩ i) = ⟨k i, (z i).1⟩ := by
-    rw [sectorCoordinateChainEquiv_symm_apply, leftIndex_symm]
-  have hr (k) (z : F.SectorChainFiber k) (i : Fin (n + 1)) :
-      F.rightIndex ((F.sectorCoordinateChainEquiv (n + 1)).symm ⟨k, z⟩ i) = ⟨k i, (z i).2⟩ := by
-    rw [sectorCoordinateChainEquiv_symm_apply, rightIndex_symm]
-  simp only [hl, hr]
-  by_cases hk : k = k'
-  · subst hk
-    rw [Matrix.blockDiagonal'_apply_eq]
-    by_cases hact : F.IsCyclicActiveRetainedWord k
-    · have hact' (i) : F.IsCyclicActiveSector (k i) := hact i
-      have hL (i : Fin (n + 1)) : F.leftBoundarySum b ⟨k i, (z i).1⟩ ⟨k i, (z' i).1⟩ =
-          (∑ h, (b h : ℂ) • Matrix.partialTraceLeft (F.neighboringOperator h (k i)))
-            (z i).1 (z' i).1 := by
-        rw [leftBoundarySum, Matrix.blockDiagonal'_apply_eq, ite_eq_left (hact' i)]
-      have hR (i : Fin (n + 1)) : F.rightBoundarySum a ⟨k i, (z i).2⟩ ⟨k i, (z' i).2⟩ =
-          (∑ q, (a q : ℂ) • Matrix.partialTraceRight (F.neighboringOperator (k i) q))
-            (z i).2 (z' i).2 := by
-        rw [rightBoundarySum, Matrix.blockDiagonal'_apply_eq, ite_eq_left (hact' i)]
-      have hE (i j : Fin (n + 1)) :
-          F.edgeSum (⟨k i, (z i).2⟩, ⟨k j, (z j).1⟩) (⟨k i, (z' i).2⟩, ⟨k j, (z' j).1⟩) =
-            F.neighboringOperator (k i) (k j) ((z i).2, (z j).1) ((z' i).2, (z' j).1) := by
-        rw [edgeSum, Matrix.submatrix_apply, Matrix.blockDiagonal'_apply_eq (k := (k i, k j)),
-          ite_eq_left ⟨hact' i, hact' j⟩]
-      let E (i j : Fin (n + 1)) := F.edgeSum (⟨k i, (z i).2⟩, ⟨k j, (z j).1⟩)
-        (⟨k i, (z' i).2⟩, ⟨k j, (z' j).1⟩)
-      let Lb (i : Fin (n + 1)) := F.leftBoundarySum b ⟨k i, (z i).1⟩ ⟨k i, (z' i).1⟩
-      let Rb (i : Fin (n + 1)) := F.rightBoundarySum a ⟨k i, (z i).2⟩ ⟨k i, (z' i).2⟩
-      have hentry : F.cyclicActiveFourthRegionBlock lam a b k
-          (F.retainedOpenEdgeEquiv k z) (F.retainedOpenEdgeEquiv k z') =
-          (lam : ℂ) ^ 2 * ((∏ i : Fin n,
-            E ((Fin.last n).succAbove i) ((Fin.last n).succAbove i + 1)) *
-              (Rb (Fin.last n) * Lb (Fin.last n + 1))) := by
-        simp only [E, Lb, Rb, hE, hL, hR]
-        have hblock : F.cyclicActiveFourthRegionBlock lam a b k = (lam : ℂ) ^ 2 •
-            (F.retainedBulkProduct k ⊗ₖ F.cyclicActiveSeparatedBoundary a b
-              (F.cyclicActiveRetainedWord hact (Fin.last n + 1))
-              (F.cyclicActiveRetainedWord hact (Fin.last n))) := by
-          unfold cyclicActiveFourthRegionBlock
-          exact dite_eq_left hact
-        rw [hblock]
-        have hzin (z : F.SectorChainFiber k) (i : Fin n) : (F.retainedOpenEdgeEquiv k z).1 i =
-            ((z ((Fin.last n).succAbove i)).2, (z ((Fin.last n).succAbove i + 1)).1) := by
-          simpa using (F.retainedOpenEdgeEquiv_symm_internal_edge k
-            (F.retainedOpenEdgeEquiv k z) i).symm
-        have hzlast (z : F.SectorChainFiber k) : (F.retainedOpenEdgeEquiv k z).2 =
-            ((z (Fin.last n)).2, (z (Fin.last n + 1)).1) := by
-          simpa using (F.cyclicEdgeEquiv_retainedOpenEdgeEquiv_symm_last k
-            (F.retainedOpenEdgeEquiv k z)).symm
-        change (lam : ℂ) ^ 2 * (F.retainedBulkProduct k (F.retainedOpenEdgeEquiv k z).1
-            (F.retainedOpenEdgeEquiv k z').1 *
-          F.cyclicActiveSeparatedBoundary a b (F.cyclicActiveRetainedWord hact (Fin.last n + 1))
-            (F.cyclicActiveRetainedWord hact (Fin.last n)) (F.retainedOpenEdgeEquiv k z).2
-            (F.retainedOpenEdgeEquiv k z').2) = _
-        rw [hzlast, hzlast, retainedBulkProduct]
-        simp only [hzin]
-        rfl
-      rw [hentry]
-      simp only [Fin.succAbove_last, Fin.coeSucc_eq_succ, Fin.last_add_one]
-      change _ = (lam : ℂ) ^ 2 * (Lb 0 * (∏ i : Fin n, E i.castSucc i.succ) * Rb (Fin.last n))
-      ring
-    · obtain ⟨i, hi⟩ := not_forall.mp hact
-      have hzero : F.cyclicActiveFourthRegionBlock lam a b k = 0 := by
-        simp [cyclicActiveFourthRegionBlock, hact]
-      rw [hzero, Matrix.zero_apply]
-      symm
-      refine mul_eq_zero_of_right _ (mul_eq_zero_of_left ?_ _)
-      cases i using Fin.cases with
-      | zero =>
-          refine mul_eq_zero_of_left ?_ _
-          rw [leftBoundarySum, Matrix.blockDiagonal'_apply_eq, ite_eq_right hi, Matrix.zero_apply]
-      | succ i =>
-          refine mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i) ?_)
-          rw [edgeSum, Matrix.submatrix_apply,
-            Matrix.blockDiagonal'_apply_eq (k := (k i.castSucc, k i.succ)),
-            ite_eq_right fun h ↦ hi h.2, Matrix.zero_apply]
-  · obtain ⟨i, hi⟩ := Function.ne_iff.mp hk
-    rw [Matrix.blockDiagonal'_apply_ne _ _ _ hk]
-    symm
-    refine mul_eq_zero_of_right _ (mul_eq_zero_of_left ?_ _)
-    cases i using Fin.cases with
-    | zero => exact mul_eq_zero_of_left (leftBoundarySum_eq_zero b hi) _
-    | succ i =>
-        exact mul_eq_zero_of_right _ (Finset.prod_eq_zero (Finset.mem_univ i)
-          (edgeSum_eq_zero fun _ ↦ hi))
+    (F.rightBoundarySum a).PosSemidef :=
+  Matrix.PosSemidef.blockDiagonal' _ fun k ↦ Matrix.posSemidef_sum _ fun q _ ↦
+    (hpos k q).partialTraceRight.smul (by exact_mod_cast (ha q).le)
 
 variable (F)
+
+/-- The entries of a marginal of a tensor with zero correlation length are products over the edges
+of the open chain and its two ends. -/
+private theorem exists_reducedBlockState_apply (hK : Kraus.IsInjective K)
+    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef) (hZCL : IsSourceZCL K) (n : ℕ) :
+    ∃ (a b : F.CyclicActiveSector → ℝ) (c : ℂ), (∀ q, 0 < a q) ∧ (∀ h, 0 < b h) ∧ 0 ≤ c ∧
+      ∀ x y : Fin (n + 1) → Fin (Fintype.card F.SectorSiteIndex),
+        F.sectorCoordinateTensor.reducedBlockState (n + 2) (n + 1) (by omega) x y =
+          c * (F.leftBoundarySum b (F.leftIndex (x 0)) (F.leftIndex (y 0)) *
+            (∏ i : Fin n, F.edgeSum (F.rightIndex (x i.castSucc), F.leftIndex (x i.succ))
+              (F.rightIndex (y i.castSucc), F.leftIndex (y i.succ))) *
+            F.rightBoundarySum a (F.rightIndex (x (Fin.last n)))
+              (F.rightIndex (y (Fin.last n)))) := by
+  obtain ⟨lam, hlam, a, b, ha, hb, hab, -⟩ :=
+    F.exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isSourceZCL hK hpos hZCL
+  have htr := F.trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL hpos hZCL
+    (show 0 < n + 2 by omega)
+  have hcube := F.physTraceTransfer_pow_three hK hpos hlam hab
+  obtain ⟨-, μ, hμ, hsq⟩ := hZCL
+  have hμ' : (μ : ℂ) ≠ 0 := by exact_mod_cast hμ.ne'
+  -- the transfer matrix is a multiple of its cube
+  have hT : physTraceTransfer F.sectorCoordinateTensor =
+      ((μ : ℂ) ^ 2)⁻¹ • physTraceTransfer F.sectorCoordinateTensor ^ 3 := by
+    have h3 : physTraceTransfer K ^ 3 = (μ : ℂ) ^ 2 • physTraceTransfer K := by
+      rw [pow_succ, pow_two, hsq, Matrix.smul_mul, hsq, smul_smul, ← pow_two]
+    rw [F.sectorCoordinateTensor_eq_changePhysicalBasis, physTraceTransfer_changePhysicalBasis _
+      F.physicalCoordinateMatrix_isometry, h3, smul_smul,
+      inv_mul_cancel₀ (pow_ne_zero 2 hμ'), one_smul]
+  refine ⟨a, b, (Matrix.trace (mpo F.sectorCoordinateTensor (n + 2)))⁻¹ *
+    (((μ : ℂ) ^ 2)⁻¹ * (lam : ℂ) ^ 2), ha, hb, mul_nonneg (inv_nonneg.mpr htr.le) ?_,
+    fun x y ↦ ?_⟩
+  · exact_mod_cast (by positivity : 0 ≤ (μ ^ 2)⁻¹ * lam ^ 2)
+  rw [reducedBlockState_apply_eq_trace_evalWord_mul_physTraceTransfer_pow,
+    show n + 2 - (n + 1) = 1 by omega, pow_one, hT, hcube, evalWord_ofFn]
+  simp only [sectorCoordinateTensor_eq_vecMulVec]
+  rw [prod_ofFn_vecMulVec, smul_smul, Matrix.mul_smul, Matrix.smul_mul,
+    Matrix.vecMulVec_mul_vecMulVec, Matrix.trace_smul, Matrix.trace_smul, Matrix.vecMulVec_smul,
+    Matrix.trace_smul, Matrix.trace_vecMulVec, rightVec_dotProduct,
+    dotProduct_comm (F.leftVec _ _), dotProduct_leftVec]
+  simp only [rightVec_dotProduct_leftVec, smul_eq_mul]
+  ring
 
 /-- The factor of the open chain to the left of a site, including the left coordinate of that
 site. -/
@@ -413,9 +492,9 @@ private theorem rightChainFactor_eq_zero {C : ℕ} (a : F.CyclicActiveSector →
 
 end Cut
 
-/-- Assemble a Hayashi decomposition from an explicit positive factorization
-of the normalized two-step cyclic-active coefficient and the corresponding
-fourth-region formula.
+/-- An injective tensor with zero correlation length and a physical-sector factorization with
+positive neighboring operators has a quantum-Markov decomposition at every one-site cut of its
+marginals.
 
 The entries of the marginal are products over the edges of the open chain, so those of a block at
 the middle site are a product of a left and a right factor. Both are positive by the Schur product
@@ -423,25 +502,11 @@ theorem.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 1606--1617. -/
-theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
+theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL
     (F : PhysicalSectorFactorization K)
+    (hK : Kraus.IsInjective K)
     (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
-    (A C : ℕ) (lam : ℝ)
-    (a b : F.CyclicActiveSector → ℝ)
-    (ha : ∀ q, 0 < a q) (hb : ∀ h, 0 < b h)
-    (htC : 0 < Matrix.trace
-      (mpo F.sectorCoordinateTensor (A + C + 4)))
-    (htraceShort : Matrix.trace
-      (mpo F.sectorCoordinateTensor (A + C + 2)) ≠ 0)
-    (hfour :
-      Matrix.reindex (F.retainedOpenEdgeChainEquiv (A + C))
-          (F.retainedOpenEdgeChainEquiv (A + C))
-          (F.sectorCoordinateTensor.reducedBlockState
-            (A + C + 2) (A + C + 1) (by omega)) =
-        ((Matrix.trace
-          (mpo F.sectorCoordinateTensor (A + C + 4)))⁻¹ : ℂ) •
-          Matrix.blockDiagonal' (fun k ↦
-            F.cyclicActiveFourthRegionBlock lam a b k)) :
+    (hZCL : IsSourceZCL K) (A C : ℕ) :
     let ρ_ABC :=
       (F.sectorCoordinateTensor.reducedBlockState
         (A + C + 2) (A + 1 + C) (by omega)).submatrix
@@ -452,11 +517,11 @@ theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
     Nonempty (HayashiMarkovDecomposition ρ_ABC) := by
   classical
   intro ρ_ABC
+  have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
+  obtain ⟨a, b, c, ha, hb, hc, hstate⟩ := F.exists_reducedBlockState_apply hK hpos hZCL (A + C)
+  have htraceShort := (F.trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL hpos hZCL
+    (show 0 < A + C + 2 by omega)).ne'
   let σ := tripartiteSplitEquiv (Fintype.card F.SectorSiteIndex) A 1 C
-  let c : ℂ := (Matrix.trace (mpo F.sectorCoordinateTensor (A + C + 4)))⁻¹ * (lam : ℂ) ^ 2
-  have hc : 0 ≤ c := by
-    refine mul_nonneg (inv_nonneg.mpr htC.le) ?_
-    exact_mod_cast sq_nonneg lam
   let e : Fin (Fintype.card F.SectorSiteIndex ^ 1) ≃
       Σ j : Fin F.sectorCount, Fin (F.leftDim j) × Fin (F.rightDim j) :=
     (finFunctionFinEquiv.symm.trans (Equiv.funUnique (Fin 1) _)).trans F.sectorFinEquiv
@@ -516,7 +581,7 @@ theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
     have hcast := reducedBlockState_cast F.sectorCoordinateTensor
       (N := A + C + 2) (k := A + C + 1) (k' := A + 1 + C)
       (h := show A + 1 + C = A + C + 1 by omega) (hk := by omega) (x p q s) (x p' q' s')
-    refine (hcast.symm.trans (F.reducedBlockState_apply_of_fourthRegion hfour _ _)).trans ?_
+    refine (hcast.symm.trans (hstate _ _)).trans ?_
     rw [Fin.prod_univ_add]
     have h0 (p q s) : F.leftIndex (x p q s 0) = (uL p ⟨s.1, s.2.1⟩).1 0 := hleft p q s 0
     have hlast (p q s) : F.rightIndex (x p q s (Fin.last (A + C))) =
@@ -530,7 +595,7 @@ theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
     have h4 (p q s) (i : Fin C) : F.leftIndex (x p q s (Fin.natAdd A i).succ) =
         (uR ⟨s.1, s.2.2⟩ q).2 i := congrArg F.leftIndex (hxC p q s i)
     simp only [h0, hlast, h1, h2, h3, h4, leftChainFactor, rightChainFactor,
-      Matrix.hadamard_apply, Matrix.submatrix_apply, Matrix.of_apply, c]
+      Matrix.hadamard_apply, Matrix.submatrix_apply, Matrix.of_apply]
     ring
   refine nonempty_hayashiMarkovDecomposition_of_blocks ρ_ABC ?_ F.leftDim_pos F.rightDim_pos e
     (fun j ↦ (c • F.leftChainFactor A b).submatrix (fun u ↦ uL u.1 ⟨j, u.2⟩)
@@ -549,199 +614,6 @@ theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
     exact hentry _ _ _ _ _ _
   · intro p p' q q' j j' x x' hj
     rw [hentry, rightChainFactor_eq_zero a (by simpa [uR] using hj), mul_zero]
-
-/-- Source zero correlation length gives an explicit quantum-Markov
-decomposition at every one-site cut of the fourth-region marginal.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617. -/
-theorem exists_hayashiMarkovDecomposition_cyclicActiveCut_of_isSourceZCL
-    (F : PhysicalSectorFactorization K)
-    (hK : Kraus.IsInjective K)
-    (hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef)
-    (hZCL : IsSourceZCL K) (A C : ℕ) :
-    let ρ_ABC :=
-      (F.sectorCoordinateTensor.reducedBlockState
-        (A + C + 2) (A + 1 + C) (by omega)).submatrix
-          (tripartiteSplitEquiv
-            (Fintype.card F.SectorSiteIndex) A 1 C).symm
-          (tripartiteSplitEquiv
-            (Fintype.card F.SectorSiteIndex) A 1 C).symm
-    Nonempty (HayashiMarkovDecomposition ρ_ABC) := by
-  have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
-  classical
-  dsimp only
-  obtain ⟨lam, _, a, b, ha, hb, _, hfour⟩ :=
-    F.exists_cyclicActiveFourthRegion_formula_of_isSourceZCL
-      hK hpos hZCL (A + C)
-  have htC : 0 < Matrix.trace
-      (mpo F.sectorCoordinateTensor (A + C + 4)) :=
-    F.trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL hpos hZCL (by omega)
-  have htraceShort : Matrix.trace
-      (mpo F.sectorCoordinateTensor (A + C + 2)) ≠ 0 :=
-    ne_of_gt (F.trace_mpo_sectorCoordinateTensor_pos_of_isSourceZCL
-      hpos hZCL (by omega))
-  exact F.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
-    hpos A C lam a b ha hb htC htraceShort hfour
-
-end MPOTensor.PhysicalSectorFactorization
-
-namespace MPOTensor.CommutingForm
-
-variable {d D : ℕ} {K : MPOTensor d D}
-
-/-- The fixed positive-bond representative selected from an injective source
-with zero correlation length yields a Hayashi decomposition at every
-one-site cut of the source tensor in the selected physical coordinates.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1597--1619. -/
-theorem exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
-    (hK : Kraus.IsInjective K) (data : CommutingForm K)
-    (hZCL : IsSourceZCL K)
-    (A C : ℕ) :
-    let F :=
-      data.fixedProductTensorDataPhysicalSectorFactorization
-    let M :=
-      PhysicalSectorFactorization.changePhysicalBasis
-        F.physicalCoordinateMatrix K
-    let ρ_ABC :=
-      (MPOTensor.reducedBlockState M
-        (A + C + 2) (A + 1 + C) (by omega)).submatrix
-          (tripartiteSplitEquiv
-            (Fintype.card F.SectorSiteIndex) A 1 C).symm
-          (tripartiteSplitEquiv
-            (Fintype.card F.SectorSiteIndex) A 1 C).symm
-    Nonempty (HayashiMarkovDecomposition ρ_ABC) := by
-  classical
-  let F :=
-    data.fixedProductTensorDataPhysicalSectorFactorization
-  let U := F.physicalCoordinateMatrix
-  let M := PhysicalSectorFactorization.changePhysicalBasis U K
-  have hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef :=
-    data.fixedProductTensorDataPhysicalSectorFactorization_neighboring_pos
-  have hreach : ∀ q h : F.CyclicActiveSector,
-      Relation.ReflTransGen
-        (fun a b : F.CyclicActiveSector ↦ F.neighboringOperator a b ≠ 0) q h := by
-    intro q h
-    exact data.selectedFixedProduct_cyclicActive_reflTransGen_neighboringOperator_ne_zero
-      hK q h
-  have hmarg : ∀ L, 0 < L →
-      F.sectorCoordinateTensor.reducedBlockState (L + 2) L (by omega) =
-        F.sectorCoordinateTensor.reducedBlockState (L + 1) L (by omega) := by
-    intro L hL
-    exact data.selectedFixedProduct_reducedBlockState_succ_succ_eq_succ_of_isSourceZCL
-      hZCL L hL
-  have htrace : ∀ N, 2 ≤ N → ∃ z : ℝ, 0 < z ∧
-      Matrix.trace (mpo F.sectorCoordinateTensor N) = (z : ℂ) := by
-    intro N hN
-    exact data.exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL hZCL N hN
-  obtain ⟨lam, hlam, hpow⟩ :=
-    data.exists_normalized_selectedFixedProduct_cyclicActiveSectorTraceMatrix_pow_two_eq_pow_three
-      hK hZCL
-  have hTtwo : ∀ q h, 0 < (F.cyclicActiveSectorTraceMatrix ^ 2) q h :=
-    F.cyclicActiveSectorTraceMatrix_pow_two_pos_of_adjacent_marginals
-      hpos hreach hmarg htrace
-  let : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
-  let : Nonempty F.CyclicActiveSector := by
-    obtain ⟨c₂, _, h₂⟩ :=
-      data.exists_positive_scalar_mpo_changePhysicalBasis_eq_smul_selected 2 (by omega)
-    have hspan :=
-      F.cyclicActiveOriginalOneSiteMatrixFamily_span_eq_top hK (c₂ : ℂ) h₂
-    cases isEmpty_or_nonempty F.CyclicActiveSector with
-    | inr hnonempty => exact hnonempty
-    | inl hempty =>
-        let : IsEmpty F.CyclicActiveSector := hempty
-        have hbot :
-            Submodule.span ℂ
-                (Set.range (F.cyclicActiveOriginalOneSiteMatrixFamily K)) =
-              (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
-          rw [Set.range_eq_empty, Submodule.span_empty]
-        have htopbot :
-            (⊤ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) = ⊥ := by
-          rw [← hspan, hbot]
-        have hone :
-            (1 : Matrix (Fin D) (Fin D) ℂ) ∈
-              (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
-          rw [← htopbot]
-          exact Submodule.mem_top
-        simp at hone
-  have hprimitive :
-      Matrix.IsPrimitive (lam⁻¹ • F.cyclicActiveSectorTraceMatrix) := by
-    refine ⟨?_, 2, by omega, ?_⟩
-    · intro q h
-      rw [Matrix.smul_apply]
-      exact mul_nonneg (inv_nonneg.mpr hlam.le)
-        (F.activeSectorTraceMatrix_nonneg F.cyclicActiveWeight hpos q h)
-    · intro q h
-      rw [smul_pow, Matrix.smul_apply]
-      exact mul_pos (pow_pos (inv_pos.mpr hlam) 2) (hTtwo q h)
-  obtain ⟨a, b, ha, hb, hab, _⟩ :=
-    hprimitive.exists_pos_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three hpow
-  have hthree :=
-    F.reindex_reducedBlockState_add_three_eq_cyclicActiveFourthRegionBlock
-      (A + C) hpos lam hlam a b hab
-  have hmargThree :=
-    data.selectedFixedProduct_reducedBlockState_add_three_eq_succ_of_isSourceZCL
-      hZCL (A + C + 1) (by omega)
-  have hfour :
-      Matrix.reindex (F.retainedOpenEdgeChainEquiv (A + C))
-          (F.retainedOpenEdgeChainEquiv (A + C))
-          (F.sectorCoordinateTensor.reducedBlockState
-            (A + C + 2) (A + C + 1) (by omega)) =
-        ((Matrix.trace
-          (mpo F.sectorCoordinateTensor (A + C + 4)))⁻¹ : ℂ) •
-          Matrix.blockDiagonal' (fun k ↦
-            F.cyclicActiveFourthRegionBlock lam a b k) := by
-    rw [← hmargThree]
-    exact hthree
-  obtain ⟨zLong, hzLong, htraceLong⟩ := htrace (A + C + 4) (by omega)
-  obtain ⟨zShort, hzShort, htraceShort⟩ := htrace (A + C + 2) (by omega)
-  have htC : 0 < Matrix.trace
-      (mpo F.sectorCoordinateTensor (A + C + 4)) := by
-    rw [htraceLong]
-    exact_mod_cast hzLong
-  have htShort : Matrix.trace
-      (mpo F.sectorCoordinateTensor (A + C + 2)) ≠ 0 := by
-    rw [htraceShort]
-    exact Complex.ofReal_ne_zero.mpr (ne_of_gt hzShort)
-  have hselectedMarkov :=
-    F.exists_hayashiMarkovDecomposition_cyclicActiveCut_of_fourthRegion
-      hpos A C lam a b ha hb htC htShort hfour
-  have hstate :
-      MPOTensor.reducedBlockState M (A + C + 2) (A + 1 + C) (by omega) =
-        F.sectorCoordinateTensor.reducedBlockState
-          (A + C + 2) (A + 1 + C) (by omega) :=
-    (data.selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis
-      (A + C + 2) (A + 1 + C) (by omega) (by omega)).symm
-  dsimp only
-  rw [hstate]
-  exact hselectedMarkov
-
-end MPOTensor.CommutingForm
-
-end CyclicActiveMarkovDecomposition
-
-section CyclicActiveAreaLaw
-
-/-!
-## Area law from the cyclic-active Markov decomposition
-
-This file transports the all-cut quantum-Markov decomposition in physical-sector
-coordinates back to the original physical basis.  It also proves the
-source-faithful fixed-bond implication from source zero correlation length to
-saturation of the area law.
-
-### Reference
-
-* arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines 1597--1619.
--/
-
-open scoped Matrix ComplexOrder
-
-namespace MPOTensor.PhysicalSectorFactorization
-
-variable {d D : ℕ} {K : MPOTensor d D}
 
 /-- A positive physical-sector factorization with source zero correlation
 length saturates the area law.
@@ -793,54 +665,25 @@ namespace MPOTensor.CommutingForm
 
 variable {d D : ℕ} {K : MPOTensor d D}
 
-/-- An injective tensor generating matrix-product density operators, with a
-fixed translation-invariant positive commuting-bond presentation and source
-zero correlation length, saturates the area law.
+/-- An injective tensor with a fixed translation-invariant positive commuting-bond presentation and
+source zero correlation length saturates the area law.
+
+The operators of `K` are positive by the commuting form itself, so no separate positivity hypothesis
+is needed.
 
 Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
 1597--1619.
 
 **Local fix (cyclic-active two-step coefficient):** The argument at source
 lines 1613--1616 uses an invalid one-step inference that the neighboring trace
-matrix has rank one. This proof instead uses the documented positive rank-one
-factorization of the cyclic-active two-step coefficient and transports the
-resulting normalized marginals from the selected fixed-product tensor to the
-source tensor. See
+matrix has rank one. This proof instead uses the positive rank-one
+factorization of the cyclic-active two-step coefficient. See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
 theorem isSAL_of_isSourceZCL
-    (hMPDO : IsMPDO K) (hK : Kraus.IsInjective K)
-    (data : CommutingForm K) (hZCL : IsSourceZCL K) :
-    IsSAL K := by
-  let F :=
-    data.fixedProductTensorDataPhysicalSectorFactorization
-  let U := F.physicalCoordinateMatrix
-  let M := PhysicalSectorFactorization.changePhysicalBasis U K
-  have hMMPDO : IsMPDO M := by
-    intro N hN
-    dsimp only [M]
-    rw [← singleKrausMap_piKronecker_mpo]
-    exact (hMPDO N hN).mul_mul_conjTranspose_same
-      (Matrix.piKronecker fun _ : Fin N ↦ U)
-  have hMtrace : ∀ N, 0 < N → Matrix.trace (mpo M N) ≠ 0 := by
-    intro N hN
-    dsimp only [M, U]
-    rw [trace_mpo_changePhysicalBasis_of_isometry
-      F.physicalCoordinateMatrix F.physicalCoordinateMatrix_isometry]
-    exact trace_mpo_ne_zero_of_isSourceZCL K hZCL hN
-  have hMSAL : IsSAL M := by
-    apply isSAL_of_quantumMarkovDecomposition_tripartite_m M hMMPDO hMtrace
-    intro N m hm1 hmN
-    dsimp only
-    have hlength : (m - 1) + (N - m - 1) + 2 = N := by omega
-    convert
-      data.exists_hayashiMarkovDecomposition_selectedPhysicalCut_of_isSourceZCL
-        hK hZCL (m - 1) (N - m - 1) using 1
-    congr 1
-    ext x y
-    simp only [Matrix.submatrix_apply, hlength, M, U, F]
-  apply isSAL_of_changePhysicalBasis_isSAL_of_isometry
-    U F.physicalCoordinateMatrix_isometry K
-  exact hMSAL
+    (hK : Kraus.IsInjective K) (data : CommutingForm K) (hZCL : IsSourceZCL K) :
+    IsSAL K :=
+  let ⟨F, hF⟩ := data.exists_posSemidef_physicalSectorFactorization hK
+  F.isSAL_of_isSourceZCL hK hF hZCL
 
 end MPOTensor.CommutingForm
 
@@ -848,21 +691,20 @@ namespace MPOTensor
 
 variable {d D : ℕ}
 
-/-- For an injective tensor generating matrix-product density operators with source
-zero correlation length, saturation of the area law is equivalent to the commuting
-form: one positive two-site bond with commuting translates whose product is
-proportional to the operator at every chain length.
+/-- For an injective tensor with source zero correlation length, saturation of
+the area law is equivalent to the commuting form: one positive two-site bond
+with commuting translates whose product is proportional to the operator at every
+chain length.
 
 Source: arXiv:1606.00608, Appendix C.2, line 1567 (the announced equivalence),
 Proposition C.8 (`3to4`), lines 1569--1594, and Proposition `4to2`, lines
 1597--1619. The local fixes of the two directions are recorded in
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`. -/
-theorem isSAL_iff_nonempty_commutingForm (K : MPOTensor d D) (hMPDO : IsMPDO K)
+theorem isSAL_iff_nonempty_commutingForm (K : MPOTensor d D)
     (hK : Kraus.IsInjective K) (hZCL : IsSourceZCL K) :
     IsSAL K ↔ Nonempty (CommutingForm K) :=
   ⟨nonempty_commutingForm_of_isSAL K hK, fun ⟨data⟩ ↦
-    data.isSAL_of_isSourceZCL hMPDO hK hZCL⟩
+    data.isSAL_of_isSourceZCL hK hZCL⟩
 
 end MPOTensor
 
-end CyclicActiveAreaLaw

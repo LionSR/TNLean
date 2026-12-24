@@ -23,35 +23,18 @@ on a nonempty closed directed walk of nonzero neighboring operators.  This is
 stronger than reflexive reachability: the sector must have an outgoing
 nonzero edge followed by a return path.
 
-Every nonzero finite cyclic neighboring product is supported entirely on
-cyclic-active sectors.  Consequently, deleting all other sector blocks leaves
-the finite cyclic bond products unchanged: every deleted block was already
-zero.  For an injective tensor with positive semidefinite neighboring
-operators, the restricted trace matrix is nonempty and primitive.  Source
+For an injective tensor the virtual matrices of every other sector vanish, so
+these sectors can be deleted.  If the neighboring operators are positive
+semidefinite, the restricted trace matrix is nonempty and primitive.  Source
 zero correlation length then makes the square of a positive normalization of
-this restricted matrix rank one.
+this restricted matrix a product of a positive column and a positive row.
 
-The last conclusion supplies the coefficient needed after tracing three
-boundary sites: the two fully traced middle edges contribute the square of
-the restricted trace matrix.  The fourth-region formula presently available
-in this development traces only two boundary sites and contains the original
-trace matrix.  Thus a further marginal-replacement argument is still needed;
-the two matrices are not identified here.
-
-**Scope restriction (cyclic-active restriction):** The support definitions
-(`IsCyclicActiveSector`, `cyclicActiveWeight`, `CyclicActiveSector`), the
-restricted trace matrix (`cyclicActiveSectorTraceMatrix`), the auxiliary
-representative (`cyclicActiveLeftRestriction`), the spanning, return,
-irreducibility, and primitivity theorems on `cyclicActiveSectorTraceMatrix`
-(in place of the SAL-dependent full-matrix step and blocking assertion of
-CPSV16 Lemma `propSN`), the normalized square--cube, rank-one-square, and
-positive-factorization theorems for $(\lambda^{-1}T_C)^2$ (rather than the
-one-step full matrix printed at source line 1613), and the cyclic-support
-deletion lemmas all concern only the positive-length cyclic support and do
-not identify `cyclicActiveSectorTraceMatrix` with the unreduced Beigi trace
-matrix. The general support-trace equivalence
-`neighboringOperator_trace_re_pos_iff` holds unconditionally for any positive
-semidefinite neighboring family. See
+**Scope restriction (cyclic-active restriction):** All results on
+`cyclicActiveSectorTraceMatrix` concern only the positive-length cyclic
+support.  They replace the SAL-dependent statement about the full trace matrix
+in CPSV16 Lemma `propSN`, and the one-step factorization printed at source line
+1613 becomes a factorization of $(\lambda^{-1}T_C)^2$.  The restricted matrix is
+not identified with the unreduced Beigi trace matrix.  See
 `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 
 ## References
@@ -576,40 +559,6 @@ theorem cyclicActiveSectorTraceMatrix_isPrimitive
       (F.cyclicActiveSectorTraceMatrix_pow_two_diag_pos hK hpos)
       (F.cyclicActiveSectorTraceMatrix_pow_three_diag_pos hK hpos)
 
-/-- If the normalized cyclic-active trace matrix satisfies the source-ZCL
-square--cube relation, then its square has rank one.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `SALZCL`, lines
-1490--1497. -/
-theorem cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one
-    (F : PhysicalSectorFactorization K) [NeZero D] (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hpow : F.cyclicActiveSectorTraceMatrix ^ 2 =
-      F.cyclicActiveSectorTraceMatrix ^ 3) :
-    (F.cyclicActiveSectorTraceMatrix ^ 2).rank = 1 := by
-  classical
-  let : Nonempty F.CyclicActiveSector := F.nonempty_cyclicActiveSector hK
-  exact (F.cyclicActiveSectorTraceMatrix_isPrimitive hK hpos)
-    |>.rank_pow_two_eq_one_of_pow_two_eq_pow_three hpow
-
-/-- A positive source normalization of the cyclic-active trace matrix has
-rank-one square whenever it satisfies the source-ZCL square--cube relation.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `SALZCL`, lines
-1490--1497. -/
-theorem normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one
-    (F : PhysicalSectorFactorization K) [NeZero D] (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    {lam : ℝ} (hlam : 0 < lam)
-    (hpow : (lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 2 =
-      (lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 3) :
-    ((lam⁻¹ • F.cyclicActiveSectorTraceMatrix) ^ 2).rank = 1 := by
-  classical
-  let : Nonempty F.CyclicActiveSector := F.nonempty_cyclicActiveSector hK
-  exact (F.cyclicActiveSectorTraceMatrix_isPrimitive hK hpos)
-    |>.smul_of_pos (inv_pos.mpr hlam)
-    |>.rank_pow_two_eq_one_of_pow_two_eq_pow_three hpow
-
 /-- Source ZCL gives a strictly positive rank-one factorization of the
 normalized two-step trace coefficient on cyclic-active sectors:
 \[
@@ -641,156 +590,5 @@ theorem exists_normalized_cyclicActiveSectorTraceMatrix_pos_factorization_of_isS
   obtain ⟨a, b, ha, hb, hab, hdot⟩ :=
     hprimitive.exists_pos_pow_two_eq_vecMulVec_of_pow_two_eq_pow_three hpow
   exact ⟨lam, hlam, a, b, ha, hb, hab, hdot⟩
-
-/-- Source ZCL makes the normalized two-step trace coefficient on the
-cyclic-active sectors rank one.
-
-Writing `T k h = Re (tr (eta k h))`, the entry of `T ^ 2` is the sum of the
-two-step products `T k q * T q h` over cyclic-active `q`.  Identifying this
-algebraic coefficient with a three-boundary physical trace still requires the
-additional marginal-replacement argument documented in
-`docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.  This theorem applies only
-after deleting sectors absent from every nonzero cyclic product and makes no
-assertion about the unreduced Beigi trace matrix.
-
-Source: arXiv:1606.00608, Appendix C.2, Lemma `SALZCL`, lines 1490--1497,
-and Proposition `4to2`, lines 1606--1616. -/
-theorem exists_normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one_of_isSourceZCL
-    (F : PhysicalSectorFactorization K) (hK : Kraus.IsInjective K)
-    (hpos : ∀ k h, (F.neighboringOperator k h).PosSemidef)
-    (hZCL : IsSourceZCL K) :
-    ∃ lam : ℝ, 0 < lam ∧
-      let T := F.cyclicActiveSectorTraceMatrix
-      ((lam⁻¹ • T) ^ 2 = (lam⁻¹ • T) ^ 3) ∧
-        ((lam⁻¹ • T) ^ 2).rank = 1 ∧
-          ∀ m : ℕ, 0 < m →
-            Matrix.trace ((lam⁻¹ • T) ^ m) = Matrix.trace (lam⁻¹ • T) := by
-  have : NeZero D := ⟨hZCL.bondDim_ne_zero⟩
-  obtain ⟨lam, hlam, hpow, htrace⟩ :=
-    F.cyclicActiveSectorTraceMatrix_normalized_relations_of_isSourceZCL
-      hK hpos hZCL
-  refine ⟨lam, hlam, hpow, ?_, htrace⟩
-  exact F.normalized_cyclicActiveSectorTraceMatrix_rank_pow_two_eq_one
-    hK hpos hlam hpow
-
-private theorem reflTransGen_iterate_map
-    {V W : Type*} (r : W → W → Prop) (step : V → V) (f : V → W)
-    (hstep : ∀ x, r (f x) (f (step x))) (m : ℕ) (x : V) :
-    Relation.ReflTransGen r (f x) (f ((step^[m]) x)) := by
-  induction m with
-  | zero => exact .refl
-  | succ m ih =>
-    rw [Function.iterate_succ_apply']
-    exact ih.tail (hstep _)
-
-private theorem finRotate_pow_card [NeZero N] (n : Fin N) :
-    ((finRotate N : Fin N → Fin N)^[N]) n = n := by
-  apply Fin.ext
-  rw [coe_finRotate_pow]
-  simp [Nat.mod_eq_of_lt n.isLt]
-
-/-- If every consecutive edge of a finite cyclic sector word is nonzero,
-then every sector in that word is cyclic-active.
-
-Source: arXiv:1606.00608, Appendix C.2, equation following `etarl`, lines
-1446--1450. -/
-theorem isCyclicActiveSector_of_cyclic_edges
-    (F : PhysicalSectorFactorization K) [NeZero N]
-    (k : Fin N → Fin F.sectorCount)
-    (hedge : ∀ n, F.neighboringOperator (k n) (k (n + 1)) ≠ 0)
-    (n : Fin N) :
-    F.IsCyclicActiveSector (k n) := by
-  refine ⟨k (n + 1), hedge n, ?_⟩
-  have hNpos : 1 ≤ N := Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
-  have hreturn :
-      ((finRotate N : Fin N → Fin N)^[N - 1]) (finRotate N n) = n := by
-    rw [← Function.iterate_succ_apply]
-    simpa [Nat.succ_eq_add_one, Nat.sub_add_cancel hNpos] using finRotate_pow_card n
-  have hwalk := reflTransGen_iterate_map
-    (fun a b ↦ F.neighboringOperator a b ≠ 0) (finRotate N) k
-    (fun i ↦ by
-      rw [finRotate_apply]
-      exact hedge i) (N - 1) (finRotate N n)
-  rw [hreturn] at hwalk
-  simpa only [finRotate_apply] using hwalk
-
-/-- A nonzero cyclic neighboring product has a nonzero neighboring operator
-at every edge of its sector word.
-
-Source: arXiv:1606.00608, Appendix C.2, equation following `etarl`, lines
-1446--1450. -/
-theorem neighboringOperator_ne_zero_of_cyclicNeighboringProduct_ne_zero
-    (F : PhysicalSectorFactorization K) [NeZero N]
-    (k : Fin N → Fin F.sectorCount)
-    (hprod : F.cyclicNeighboringProduct k ≠ 0) (n : Fin N) :
-    F.neighboringOperator (k n) (k (n + 1)) ≠ 0 := by
-  intro hn
-  apply hprod
-  ext x y
-  rw [cyclicNeighboringProduct]
-  apply Finset.prod_eq_zero (Finset.mem_univ n)
-  rw [hn]
-  rfl
-
-/-- Every sector occurring in a nonzero cyclic neighboring product is
-cyclic-active.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1441--1450. -/
-theorem isCyclicActiveSector_of_cyclicNeighboringProduct_ne_zero
-    (F : PhysicalSectorFactorization K) [NeZero N]
-    (k : Fin N → Fin F.sectorCount)
-    (hprod : F.cyclicNeighboringProduct k ≠ 0) (n : Fin N) :
-    F.IsCyclicActiveSector (k n) := by
-  apply F.isCyclicActiveSector_of_cyclic_edges k
-  exact F.neighboringOperator_ne_zero_of_cyclicNeighboringProduct_ne_zero k hprod
-
-/-- If a finite cyclic sector word contains a sector outside the
-cyclic-active support, then its neighboring product is zero.
-
-Thus deleting all non-cyclic-active sector blocks leaves every finite cyclic
-bond product unchanged: precisely the deleted blocks vanish.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1441--1450; Beigi,
-J. Phys. A 45 (2012) 025306, directed-cycle discussion in Section III. -/
-theorem cyclicNeighboringProduct_eq_zero_of_not_isCyclicActiveSector
-    (F : PhysicalSectorFactorization K) [NeZero N]
-    (k : Fin N → Fin F.sectorCount) (n : Fin N)
-    (hn : ¬ F.IsCyclicActiveSector (k n)) :
-    F.cyclicNeighboringProduct k = 0 := by
-  by_contra hprod
-  exact hn (F.isCyclicActiveSector_of_cyclicNeighboringProduct_ne_zero k hprod n)
-
-/-- The finite cyclic neighboring-product family is supported on sector words
-whose every value is cyclic-active.
-
-Source: arXiv:1606.00608, Appendix C.2, lines 1441--1450. -/
-theorem cyclicNeighboringProduct_eq_zero_of_not_forall_isCyclicActiveSector
-    (F : PhysicalSectorFactorization K) [NeZero N]
-    (k : Fin N → Fin F.sectorCount)
-    (hk : ¬ ∀ n, F.IsCyclicActiveSector (k n)) :
-    F.cyclicNeighboringProduct k = 0 := by
-  classical
-  push Not at hk
-  obtain ⟨n, hn⟩ := hk
-  exact F.cyclicNeighboringProduct_eq_zero_of_not_isCyclicActiveSector k n hn
-
-/-- Deleting a cyclic sector word outside the cyclic-active support remains
-valid after any linear coordinate contraction.
-
-In particular, reindexing a cyclic block and then taking either of the two
-surviving boundary partial traces cannot turn a deleted zero block into a
-nonzero contribution.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition `4to2`, lines
-1606--1617, together with the cyclic sector decomposition at lines 1441--1450. -/
-theorem map_cyclicNeighboringProduct_eq_zero_of_not_forall_isCyclicActiveSector
-    (F : PhysicalSectorFactorization K) [NeZero N]
-    (k : Fin N → Fin F.sectorCount)
-    (hk : ¬ ∀ n, F.IsCyclicActiveSector (k n))
-    {V : Type*} [AddCommMonoid V] [Module ℂ V]
-    (f : Matrix (SectorChainFiber F k) (SectorChainFiber F k) ℂ →ₗ[ℂ] V) :
-    f (F.cyclicNeighboringProduct k) = 0 := by
-  rw [F.cyclicNeighboringProduct_eq_zero_of_not_forall_isCyclicActiveSector k hk,
-    map_zero]
 
 end MPOTensor.PhysicalSectorFactorization

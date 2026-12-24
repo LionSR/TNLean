@@ -825,9 +825,8 @@ without sector projections.
     \label{thm:mpdo_proportional_orthogonal_commuting_sector_zcl_sal}
     \lean{MPOTensor.isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL}
     \leanok
-    \uses{def:mpdo_orthogonal_commuting_sector_family,def:mpdo,def:injective,def:mpo_source_zcl,def:is_sal}
-    Let $K_x$ be a nonempty finite family of injective tensors generating
-    MPDOs. Suppose that there are pairwise orthogonal one-site
+    \uses{def:mpdo_orthogonal_commuting_sector_family,def:injective,def:mpo_source_zcl,def:is_sal}
+    Let $K_x$ be a nonempty finite family of injective tensors. Suppose that there are pairwise orthogonal one-site
     projections $P_x$ and fixed translation-invariant positive commuting
     bonds $B^{(x)}$, supported on $P_x\otimes P_x$. For every sector $x$ and
     every $N\geq2$, suppose that there is a number $a_{x,N}>0$ such that
@@ -846,10 +845,10 @@ without sector projections.
     \end{align}
     Then $M$ satisfies SAL.
 
-    % **Scope restriction (sectorwise source ZCL and positivity):** The
+    % **Scope restriction (sectorwise source ZCL):** The
     % printed GSNNCH-only proposition omits the source-ZCL hypothesis used by
-    % its proof. This general theorem assumes sector MPDO positivity, one-site
-    % injectivity, and sectorwise source ZCL, but no normality.
+    % its proof. This general theorem assumes one-site injectivity and source
+    % ZCL of every sector, but no normality.
     % See docs/paper-gaps/cpsv16_commuting_form_to_sal.tex.
 \end{lemma}
 

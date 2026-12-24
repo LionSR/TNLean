@@ -1726,10 +1726,10 @@ The following notions use different transfer objects and are not interchangeable
   `docs/paper-gaps/cpsv16_commuting_form_to_sal.tex`.
 - **Sanctioned results:** `MPOTensor.nonempty_commutingForm_of_isSAL`
   (Proposition C.8: injectivity and SAL),
-  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`: MPDO,
+  `MPOTensor.CommutingForm.isSAL_of_isSourceZCL` (Proposition `4to2`:
   injectivity and source ZCL), and their combination
   `MPOTensor.isSAL_iff_nonempty_commutingForm` (the equivalence announced at
-  line 1567, under MPDO, injectivity and source ZCL).
+  line 1567, under injectivity and source ZCL).
   `MPOTensor.CommutingForm.hasGSNNCHForm` gives the one-sector GSNNCH form.
 - **Caveat:** a bond chosen separately at each length is not a commuting form;
   at one length such a presentation is the one-sector case of Definition 4.8

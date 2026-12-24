@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPDO.CommutingForm.EtaEdgeSplitting
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 public import TNLean.MPS.Operator.PhysicalSector.SectorBondInteraction
 import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
@@ -204,7 +205,7 @@ theorem nonempty_family_of_closes (hη : ∀ q h, (η q h).PosSemidef) (hm : ∀
     (hA : MPSTensor.WordTupleSpanTop A 1) (hMPDO : ∀ s, IsMPDO (A s)) :
     Nonempty (OrthogonalCommutingSectorFamily A) := by
   classical
-  obtain ⟨L, R, t, hLR, ht0, hnone, hdot⟩ := exists_edge_factorization _ hm hE hA
+  obtain ⟨L, R, t, hLR, ht0, hnone, -, hdot⟩ := exists_edge_factorization _ hm hE hA
   have hdot' (s : Fin g) (a b : Fin d × Fin d) : R s a ⬝ᵥ L s b =
       t s (siteLabel e a.1) (siteLabel e b.1) * etaCyclicEdgeWeight dl dr e η a.1 a.2 b.1 b.2 := by
     by_cases ha : siteLabel e a.1 = siteLabel e a.2

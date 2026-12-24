@@ -76,9 +76,6 @@ private lemma exists_pair (g h : Σ j, Fin (dim j)) (hgh : g.1 = h.1) :
 private lemma sector_eq_of_source_eq {x y : BlockEntryIndex dim}
     (h : pairSource x = pairSource y) : x.1 = y.1 := congrArg (fun g : Σ j, Fin (dim j) ↦ g.1) h
 
-private lemma sector_eq_of_target_eq {x y : BlockEntryIndex dim}
-    (h : pairTarget x = pairTarget y) : x.1 = y.1 := congrArg (fun g : Σ j, Fin (dim j) ↦ g.1) h
-
 private lemma sector_eq_of_composable {x y : BlockEntryIndex dim}
     (h : pairTarget x = pairSource y) : x.1 = y.1 := congrArg (fun g : Σ j, Fin (dim j) ↦ g.1) h
 

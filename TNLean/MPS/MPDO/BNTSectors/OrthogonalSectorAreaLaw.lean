@@ -235,16 +235,15 @@ theorem isSAL_of_proportionalOrthogonalCommutingSectorFamily
 
 /-- A positive proportional sum of proportionally realized orthogonal
 fixed-bond sectors satisfies the saturated area law when every sector is an
-injective MPDO tensor with source zero correlation length.
+injective tensor with source zero correlation length.
 
 Source: CPSV16, equation `ApprhoNComm`, lines 1641--1665, and Appendix C.2,
 Proposition `prop4to2`, lines 1801--1808.
 
 **Scope restriction (sectorwise hypotheses):** The printed proposition omits
 the sectorwise source-ZCL hypothesis used by its proof. This theorem assumes
-separately that every sector generates MPDOs, is one-site injective, and has
-source ZCL. For the blocks of a simple tensor in GSNNCH form with source ZCL
-all of this is derived, in
+separately that every sector is one-site injective and has source ZCL. For the
+blocks of a simple tensor in GSNNCH form with source ZCL this is derived in
 `MPOTensor.isSAL_of_hasGSNNCHForm_of_isSourceZCL`. The global outer sum and
 every sector product may carry the positive length-dependent scalars present in
 the source. See
@@ -258,7 +257,6 @@ theorem
     (hM : ∀ (N : ℕ), 0 < N → ∃ c : ℝ, 0 < c ∧
       mpo M N =
         (c : ℂ) • ∑ s : Fin g, (multiplicity s : ℂ) • mpo (K s) N)
-    (hMPDO : ∀ s, IsMPDO (K s))
     (hK : ∀ s, Kraus.IsInjective (K s))
     (hZCL : ∀ s, IsSourceZCL (K s)) :
     IsSAL M := by
@@ -267,8 +265,7 @@ theorem
   intro s
   let data : CommutingForm (K s) := by
     exact ⟨F.bondData s, F.realizes_mpo s⟩
-  exact CommutingForm.isSAL_of_isSourceZCL
-    (hMPDO s) (hK s) data (hZCL s)
+  exact CommutingForm.isSAL_of_isSourceZCL (hK s) data (hZCL s)
 
 /-- **A simple matrix product density operator tensor in GSNNCH form with zero correlation length
 saturates the area law.** The tensor `M` is given by its canonical form: the basis of normal
@@ -327,12 +324,12 @@ theorem isSAL_of_hasGSNNCHForm_of_isSourceZCL
     simp [MPSTensor.SectorDecomposition.commonWeightAbsorbedBasis]
   have hsum (N : ℕ) (hN : 0 < N) := mpo_eq_sum_copies_smul_commonWeightAbsorbedBasis
     M S hM hWeight hN
-  obtain ⟨hK, ⟨F⟩⟩ := isMPDO_and_nonempty_orthogonalCommutingSectorFamily M
+  obtain ⟨-, ⟨F⟩⟩ := isMPDO_and_nonempty_orthogonalCommutingSectorFamily M
     (fun s ↦ S.commonWeightAbsorbedBasis hWeight s) S.copies S.copies_pos hsum hKspan hMPDO
     (hform 4 (by decide))
   exact isSAL_of_proportionalOrthogonalCommutingSectorFamily_of_sectorwise_isSourceZCL
     M _ S.copies S.copies_pos F
-    (fun N hN ↦ ⟨1, one_pos, by simpa using hsum N hN⟩) hK
+    (fun N hN ↦ ⟨1, one_pos, by simpa using hsum N hN⟩)
     (fun s ↦ commonWeightAbsorbedBasis_isInjective S hWeight hSpan s)
     (fun s ↦ commonWeightAbsorbedBasis_isSourceZCL M S rfl X hEq hZCL hWeight s (hnonNil s))
 

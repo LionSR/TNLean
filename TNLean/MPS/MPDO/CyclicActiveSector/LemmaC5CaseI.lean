@@ -13,7 +13,9 @@ import QICLean.Algebra.Matrix.MatrixCyclicTracePower
 import QICLean.Algebra.PerronFrobenius.PerronVector
 import QICLean.Analysis.TraceInequality.MatrixTraceInequalities
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import QICLean.Algebra.Kronecker.PiKronecker
 import TNLean.MPS.CanonicalForm.VerticalForm.Purity
 import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 import QICLean.Channel.Schmidt.MaximalOverlap
@@ -54,7 +56,7 @@ The overlap formula combines the doubled-index self-overlap identity
 (`Purity`) with the physical-sector product realization
 (`PhysicalSectorProductRealization`) via a physical basis change with
 `Uᴴ * U = 1` (`trace_mpo_conjugatePhysical_mul_self`), the cyclic trace factorization
-(`CyclicActiveRetainedCoordinates`), the reduction from the full sector
+(`trace_cyclicNeighboringProduct_sq_eq_prod_trace_sq`), the reduction from the full sector
 index to the active sector (`sum_prod_traceSq_eq_sum_active`), and the
 cyclic-product expansion of `tr(S^N)` (`trace_pow_eq_sum_cyclic_product`).
 
@@ -462,6 +464,24 @@ theorem sum_prod_traceSq_eq_sum_active
     by_cases hk : ∀ i, p (k i) ≠ 0
     · simp [hk]
     · rw [ite_eq_right hk, prod_traceSq_eq_zero_of_not_forall_active K F p hinactive k hk]
+
+/-- The trace of the square of the cyclic tensor product of neighboring operators is the product of
+the traces of their squares.
+
+Source: arXiv:1606.00608, Appendix C.2, Lemma C.5, lines 1473--1499. -/
+theorem PhysicalSectorFactorization.trace_cyclicNeighboringProduct_sq_eq_prod_trace_sq
+    {K : MPOTensor d D} (F : PhysicalSectorFactorization K) {N : ℕ} [NeZero N]
+    (k : Fin N → Fin F.sectorCount) :
+    Matrix.trace ((F.cyclicNeighboringProduct k) ^ 2) =
+      ∏ i : Fin N, Matrix.trace ((F.neighboringOperator (k i) (k (i + 1))) ^ 2) := by
+  have h : F.cyclicNeighboringProduct k = (Matrix.piKronecker fun i ↦
+      F.neighboringOperator (k i) (k (i + 1))).submatrix (F.cyclicEdgeEquiv k)
+        (F.cyclicEdgeEquiv k) := by
+    ext x y
+    simp [PhysicalSectorFactorization.cyclicNeighboringProduct]
+  rw [h, sq, Matrix.submatrix_mul_equiv, Matrix.piKronecker_mul, Matrix.trace_submatrix_equiv,
+    Matrix.trace_piKronecker]
+  simp only [sq]
 
 /-- **The overlap formula.** The doubled-index MPS self-overlap equals the real cast of
 `tr(S^N)`, where `S` is the active-sector trace-squared matrix.

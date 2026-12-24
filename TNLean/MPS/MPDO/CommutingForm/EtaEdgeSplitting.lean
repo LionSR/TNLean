@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.CommutingForm.FourCycleFactorization
-public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
+public import TNLean.MPS.MPDO.CommutingForm.EtaCyclicEdgeWeight
 import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!

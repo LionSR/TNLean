@@ -228,57 +228,27 @@ theorem exists_vecMulVec [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Closes n A)
     by_contra hne
     exact hact ⟨a, ha, fun h ↦ hne (by simp [h])⟩
 
-private theorem trace_outer {m : ℕ} (P Q : Matrix (Fin m) (Fin m) ℂ)
-    (F : β → Matrix (Fin m) (Fin m) ℂ)
-    (x y : β → ℂ) :
-    Matrix.trace ((∑ c, x c • F c) * P * Q * (∑ c, y c • F c)) =
-      ∑ c, ∑ c', x c * y c' * Matrix.trace (F c * P * Q * F c') := by
-  simp only [Finset.mul_sum, Finset.sum_mul, Matrix.trace_sum,
-    Matrix.mul_smul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun c' _ ↦ by ring
-
 omit [Fintype β] in
-/-- An entry of a product of two letters is the weight of their common edge times a function of the
-two outer halves. -/
-theorem exists_mul_entry [Finite β] (hE : E.Closes n A)
-    (hA : MPSTensor.WordTupleSpanTop A 1) (s : Fin g) (p q : Fin (D s)) :
-    ∃ J : β → β → ℂ,
-      (∀ a b, n s * (A s a * A s b) p q = E.W a b * J a b) ∧
-      ∀ a a' b b', E.lab a = E.lab a' → E.lab b = E.lab b' →
-        J (E.mix a a') (E.mix b' b) = J a' b' := by
+/-- Some letter has a nonzero matrix element between two given nonzero vectors. -/
+theorem exists_dotProduct_mulVec_ne_zero [Finite β] (hA : MPSTensor.WordTupleSpanTop A 1)
+    (s : Fin g) {u v : Fin (D s) → ℂ} (hu : u ≠ 0) (hv : v ≠ 0) :
+    ∃ c, u ⬝ᵥ (A s c *ᵥ v) ≠ 0 := by
   have := Fintype.ofFinite β
   classical
-  obtain ⟨x, hx⟩ := hA.exists_sum_smul_eq (Pi.single s (Matrix.single p p 1))
-  obtain ⟨y, hy⟩ := hA.exists_sum_smul_eq (Pi.single s (Matrix.single q p 1))
-  refine ⟨fun a b ↦ ∑ c, ∑ c', x c * y c' * (E.W c a * E.W b c' * E.W c' c), fun a b ↦ ?_,
-    fun a a' b b' ha hb ↦ ?_⟩
-  · have h1 : ∑ r, n r * Matrix.trace
-        ((∑ c, x c • A r c) * A r a * A r b * (∑ c, y c • A r c)) =
-        n s * (A s a * A s b) p q := by
-      simp only [hx, hy]
-      rw [Finset.sum_eq_single s (fun t _ hts ↦ by simp [Pi.single_eq_of_ne hts]) (by simp),
-        Pi.single_eq_same, Pi.single_eq_same, Matrix.trace_mul_comm, ← Matrix.mul_assoc,
-        ← Matrix.mul_assoc, Matrix.single_mul_single_same, mul_one, Matrix.mul_assoc,
-        Matrix.trace_mul_comm, Matrix.trace_mul_single]
-      simp
-    rw [← h1, Finset.sum_congr rfl fun r _ ↦ by rw [trace_outer (A r a) (A r b) (A r) x y]]
-    calc
-      _ = ∑ c, ∑ c', x c * y c' *
-          ∑ r, n r * Matrix.trace (A r c * A r a * A r b * A r c') := by
-        simp only [Finset.mul_sum]
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun c _ ↦ ?_
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun c' _ ↦ Finset.sum_congr rfl fun s _ ↦ by ring
-      _ = _ := by
-        simp only [hE _ _ _ _, Finset.mul_sum]
-        exact Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun c' _ ↦ by ring
-  · simp only [E.mix_right _ _ _ ha, E.mix_left _ _ _ hb.symm]
+  obtain ⟨p, hp⟩ := Function.ne_iff.mp hu
+  obtain ⟨q, hq⟩ := Function.ne_iff.mp hv
+  obtain ⟨x, hx⟩ := hA.exists_sum_smul_eq (Pi.single s (Matrix.single p q 1))
+  by_contra! h
+  refine mul_ne_zero hp hq ?_
+  calc
+    u p * v q = u ⬝ᵥ ((∑ c, x c • A s c) *ᵥ v) := by
+      rw [hx, Pi.single_eq_same, Matrix.single_mulVec]
+      simp [dotProduct, Function.update_apply]
+    _ = 0 := by simp [Matrix.sum_mulVec, dotProduct_sum, Matrix.smul_mulVec, h]
 
 omit [Fintype β] in
 /-- For two active labels, the contraction of a row vector with a column vector is a constant
-multiple of the edge weight. -/
+multiple of the edge weight: close the edge by two fixed letters. -/
 theorem exists_dotProduct_eq [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Closes n A)
     (hA : MPSTensor.WordTupleSpanTop A 1)
     (s : Fin g) {k h : κ} {L R L' R' : β → Fin (D s) → ℂ}
@@ -291,28 +261,36 @@ theorem exists_dotProduct_eq [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Closes 
     (hk : Active E A s k) (hh : Active E A s h) :
     ∃ t : ℂ, ∀ a b, E.lab a = some k → E.lab b = some h →
       R a ⬝ᵥ L' b = t * E.W a b := by
-  have := Fintype.ofFinite β
   obtain ⟨a₀, ha₀, hne⟩ := hk
   obtain ⟨b₀, hb₀, hne'⟩ := hh
-  obtain ⟨p, q₁, hp⟩ := exists_entry_ne_zero hne
-  obtain ⟨p₁, q, hq⟩ := exists_entry_ne_zero hne'
-  rw [hLR a₀ ha₀, Matrix.vecMulVec_apply] at hp
-  rw [hLR' b₀ hb₀, Matrix.vecMulVec_apply] at hq
-  obtain ⟨J, hJ, hJmix⟩ := exists_mul_entry E hE hA s p q
-  have hL := left_ne_zero_of_mul hp
-  have hR := right_ne_zero_of_mul hq
-  refine ⟨J a₀ b₀ / (n s * (L a₀ p * R' b₀ q)), fun a b ha hb ↦ ?_⟩
+  have hL : L a₀ ≠ 0 := fun h0 ↦ hne (by rw [hLR a₀ ha₀, h0, Matrix.zero_vecMulVec])
+  have hR : R' b₀ ≠ 0 := fun h0 ↦ hne' (by rw [hLR' b₀ hb₀, h0, Matrix.vecMulVec_zero])
+  obtain ⟨c, hc⟩ := exists_dotProduct_mulVec_ne_zero hA s hR hL
+  rw [Matrix.dotProduct_mulVec] at hc
+  obtain ⟨c', hc'⟩ := exists_dotProduct_mulVec_ne_zero hA s
+    (u := R' b₀ ᵥ* A s c) (fun h0 ↦ hc (by rw [h0, zero_dotProduct])) hL
+  set P := (R' b₀ ᵥ* A s c) ⬝ᵥ (A s c' *ᵥ L a₀) with hP
+  refine ⟨E.W b₀ c * E.W c c' * E.W c' a₀ / (n s * P), fun a b ha hb ↦ ?_⟩
   have ha' : E.lab a = E.lab a₀ := ha.trans ha₀.symm
   have hb' : E.lab b₀ = E.lab b := hb₀.trans hb.symm
-  have h1 := hJ (E.mix a a₀) (E.mix b₀ b)
-  rw [hJmix _ _ _ _ ha' hb'.symm, E.mix_left _ _ _ ha', E.mix_right _ _ _ hb',
-    hLR _ ((E.lab_mix _ _ ha').trans ha), hLR' _ ((E.lab_mix _ _ hb').trans hb₀),
-    Matrix.vecMulVec_mul_vecMulVec, (hmix _ _ ha ha₀).1, (hmix _ _ ha ha₀).2,
-    (hmix' _ _ hb₀ hb).1, (hmix' _ _ hb₀ hb).2, Matrix.vecMulVec_apply] at h1
-  rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero (hn s) (mul_ne_zero hL hR)),
-    mul_comm (J a₀ b₀), ← h1]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  ring
+  have hma : E.lab (E.mix a a₀) = some k := (E.lab_mix _ _ ha').trans ha
+  have hcyc := hE (E.mix a a₀) (E.mix b₀ b) c c'
+  rw [Finset.sum_eq_single s (fun t _ hts ↦ ?_) (by simp), hLR _ hma,
+    hLR' _ ((E.lab_mix _ _ hb').trans hb₀), (hmix _ _ ha ha₀).1, (hmix _ _ ha ha₀).2,
+    (hmix' _ _ hb₀ hb).1, (hmix' _ _ hb₀ hb).2, E.mix_left _ _ _ ha', E.mix_right _ _ _ hb',
+    E.mix_left _ _ _ hb', E.mix_right _ _ _ ha', Matrix.vecMulVec_mul_vecMulVec] at hcyc
+  · have htr : Matrix.trace (Matrix.vecMulVec (L a₀) ((R a ⬝ᵥ L' b) • R' b₀) * A s c * A s c') =
+        (R a ⬝ᵥ L' b) * P := by
+      rw [Matrix.vecMulVec_mul, Matrix.vecMulVec_mul, Matrix.trace_vecMulVec, dotProduct_comm,
+        Matrix.smul_vecMul, Matrix.smul_vecMul, smul_dotProduct, smul_eq_mul, hP,
+        Matrix.dotProduct_mulVec]
+    rw [htr] at hcyc
+    rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero (hn s) hc')]
+    linear_combination hcyc
+  · have h0 : A t (E.mix a a₀) = 0 := by
+      by_contra h0
+      exact not_active_of_ne E hn hE hA hts.symm ⟨a₀, ha₀, hne⟩ ⟨_, hma, h0⟩
+    simp [h0]
 
 omit [Fintype β] in
 /-- **Factorization of the letters over the edges.** If the four-letter closures of jointly spanning
@@ -327,6 +305,7 @@ theorem exists_edge_factorization [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Cl
       (∀ s a, A s a = Matrix.vecMulVec (L s a) (R s a)) ∧
       (∀ s k h, ¬ Active E A s k ∨ ¬ Active E A s h → t s k h = 0) ∧
       (∀ s a, E.lab a = none → L s a = 0 ∧ R s a = 0) ∧
+      (∀ s a a', E.lab a = E.lab a' → L s (E.mix a a') = L s a' ∧ R s (E.mix a a') = R s a) ∧
       ∀ s a b k h, E.lab a = some k → E.lab b = some h →
         R s a ⬝ᵥ L s b = t s k h * E.W a b := by
   have := Fintype.ofFinite β
@@ -343,7 +322,8 @@ theorem exists_edge_factorization [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Cl
     · exact ⟨0, fun _ ↦ rfl, fun a b _ _ ↦ by simp [(hzero s k hk).2]⟩
   choose t ht0 ht using ht
   refine ⟨fun s a ↦ (E.lab a).elim 0 fun k ↦ L s k a, fun s a ↦ (E.lab a).elim 0 fun k ↦ R s k a,
-    t, fun s a ↦ ?_, ht0, fun s a ha ↦ by simp [ha], fun s a b k h ha hb ↦ ?_⟩
+    t, fun s a ↦ ?_, ht0, fun s a ha ↦ by simp [ha],
+    fun s a a' h ↦ ?_, fun s a b k h ha hb ↦ ?_⟩
   · cases ha : E.lab a with
     | none =>
       dsimp only
@@ -353,6 +333,10 @@ theorem exists_edge_factorization [Finite β] (hn : ∀ s, n s ≠ 0) (hE : E.Cl
       dsimp only
       rw [ha]
       exact hLR s k a ha
+  · have hm := E.lab_mix a a' h
+    cases ha : E.lab a with
+    | none => simp [hm, ha, ← h]
+    | some k => simpa [hm, ha, ← h] using hmix s k a a' ha (h ▸ ha)
   · simpa [ha, hb] using ht s k h a b ha hb
 
 end MPOTensor.FourCycle
