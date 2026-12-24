@@ -89,10 +89,10 @@ the bare-edge absorbed equality at `e` against `applyGauge B X`: inserting `N`
 on `A`'s edge `e` matches inserting the reindexed `N` on `applyGauge B X`'s
 edge `e`, for every global physical configuration.
 
-The per-edge gauge comes from the coherent-frame engine
-(`exists_regionEdgeGauge_of_blockingData`) fed the two single-tensor
+The per-edge gauge comes from
+`exists_regionEdgeGauge_of_blockingData`, applied to the two single-tensor
 projections of the shared datum; `Ze` is the orientation-adapted absorbing
-gauge of the engine gauge (`absorbedBoundaryGauge`), and the conversion is
+gauge of that gauge (`absorbedBoundaryGauge`), and the conversion is
 `edgeAbsorbed_of_conjIdentity`.
 
 Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph` applied around an
@@ -103,7 +103,7 @@ theorem exists_absorbingGauge_of_pairBlockingDatum
       (regionInjectivityDataPair (regionInjectivityDataOf (G := G) A)
         (regionInjectivityDataOf (G := G) B)) G e)
     (hsingle : ∀ g : Edge G, IsCrossingEdge (G := G) A D.red D.blue g ↔ g = e)
-    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) (hd : 0 < d)
+    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g)
     (hposB : ∀ g : Edge G, 0 < B.bondDim g) :
     ∃ Ze : GL (Fin (B.bondDim e)) ℂ,
@@ -118,14 +118,13 @@ theorem exists_absorbingGauge_of_pairBlockingDatum
   let DB := D.pairRight
   have hred : DA.red = DB.red := rfl
   have hblue : DA.blue = DB.blue := rfl
-  have hcompl : DA.complement = DB.complement := rfl
   have hRB : RegionBlockedTensorInjective (G := G) B DA.red :=
     regionBlockedTensorInjective_red DB
   have hCB : RegionBlockedTensorInjective (G := G) B (Finset.univ \ DA.red) :=
     regionBlockedTensorInjective_host DB hposB
   obtain ⟨htransferAB, htransferBA, hmul, hEdge, Z, hZ⟩ :=
     exists_regionEdgeGauge_of_blockingData (A := A) (B := B) (e := e) DA DB
-      hred hblue hcompl hbond hAB hd hposA hposB hsingle hRB hCB
+      hred hblue hbond hAB hposA hposB hsingle hRB hCB
   have hEeq : hEdge = congr_fun hbond e := Subsingleton.elim _ _
   subst hEeq
   set f := singleBoundaryEdge (G := G) A DA.red DA.blue e hsingle with hfdef
@@ -176,7 +175,7 @@ theorem exists_normalAbsorbedGaugeFamily
         (regionInjectivityDataOf (G := G) B)) G)
     (hsingle : ∀ e g : Edge G,
       IsCrossingEdge (G := G) A (h.edgeBlocking.red e) (h.edgeBlocking.blue e) g ↔ g = e)
-    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) (hd : 0 < d)
+    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B)
     (hposA : ∀ g : Edge G, 0 < A.bondDim g)
     (hposB : ∀ g : Edge G, 0 < B.bondDim g) :
     ∃ X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ,
@@ -194,7 +193,7 @@ theorem exists_normalAbsorbedGaugeFamily
             edgeInsertedCoeff (G := G) (applyGauge B X) e σ
               (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbond e)) N) :=
     fun e => exists_absorbingGauge_of_pairBlockingDatum A B
-      (h.edgeBlocking.blockingData e) (hsingle e) hbond hAB hd hposA hposB
+      (h.edgeBlocking.blockingData e) (hsingle e) hbond hAB hposA hposB
   choose X hX using hsel
   exact ⟨X, fun e σ N => hX e X rfl σ N⟩
 

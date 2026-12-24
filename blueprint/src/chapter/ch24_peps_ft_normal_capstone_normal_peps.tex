@@ -24,7 +24,7 @@ product states, and the square lattice.
     \leanok
     \uses{def:peps_normalPEPSPairHypotheses,def:peps_normalPEPSBlockingHypotheses,def:GaugeEquivPEPS,thm:peps_bondDim_eq_of_normalBlocking}
     Let $A$ and $B$ be normal PEPS on a finite simple graph, with positive
-    physical and virtual dimensions, generating the same state. Suppose they
+    virtual dimensions, generating the same state. Suppose they
     have a common three-site injective-chain blocking around every edge and a
     common pair of one-site-different injective regions, with injective
     complements, at every vertex. In each edge blocking, the distinguished
@@ -43,8 +43,13 @@ product states, and the square lattice.
 \end{theorem}
 
 \begin{proof}\leanok
-    At each edge the common blocking identifies the two bond dimensions
-    and gives an invertible gauge equating the edge-inserted coefficients.
+    \uses{thm:peps_two_sides_of_a_bond}
+    At each edge the common blocking identifies the two bond dimensions. An
+    operation on the first block that realizes a matrix on the edge for $A$
+    realizes one for $B$ (Lemma~\ref{thm:peps_two_sides_of_a_bond}).
+    Operations compose, so this correspondence is an algebra isomorphism, that
+    is, conjugation by an invertible gauge, and it equates the edge-inserted
+    coefficients.
     Apply these gauges to $B$. Each one-site comparison now gives two
     proportional blocked tensors. If a comparison cut has a crossing edge,
     use the insertion identities there. If there are no crossing edges,
@@ -69,7 +74,7 @@ product states, and the square lattice.
     \uses{def:peps_normalPEPSPairHypotheses,def:peps_normalPEPSBlockingHypotheses,def:peps_regionInjectivityDataPair,def:GaugeEquivPEPS}
     Let $A$ and $B$ be a pair of normal PEPS tensors
     (Definition~\ref{def:peps_normalPEPSPairHypotheses}) on a connected finite
-    simple graph with physical dimension $d>0$, generating the same state, and
+    simple graph, generating the same state, and
     satisfying the single-crossing condition
     $\{g\in E:g\text{ joins }R_e\text{ and }B_e\}=\{e\}$ at every edge $e$.
     Then $A$ and $B$ are gauge equivalent (Definition~\ref{def:GaugeEquivPEPS}):
@@ -90,7 +95,7 @@ product states, and the square lattice.
     \cite[Section~4]{Molnar2018NormalPEPS} (cf.\ Theorem~\ref{thm:fundamentalTheorem_PEPS}).
     \begin{proof}
         \leanok
-        \uses{thm:peps_bondDim_eq_of_normalBlocking,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer,thm:gaugeConsistency}
+        \uses{thm:peps_bondDim_eq_of_normalBlocking,thm:peps_two_sides_of_a_bond,lem:peps_injectiveRegion_union_pos,thm:peps_region_edge_gauge_of_coeff_transfer,thm:gaugeConsistency}
         By Lemma~\ref{thm:peps_bondDim_eq_of_normalBlocking}, $D_A=D_B$, and
         by Lemma~\ref{lem:peps_injectiveRegion_union_pos}, injective regions of
         $A$ and $B$ are closed under unions. At each $e\in E$,
@@ -230,26 +235,6 @@ product states, and the square lattice.
     $\prod_vU_{\sigma_v\tau_v}$, giving the stated product action.
 \end{proof}
 
-\begin{lemma}[Positive physical dimension from an injective region]%
-    \label{thm:peps_physical_dimension_pos_of_region}
-    \lean{TNLean.PEPS.physicalDim_pos_of_nonempty_injectiveRegion}
-    \leanok
-
-    \uses{def:peps_regionInjectivityDataOf}
-    If all virtual bond spaces are nonzero and a nonempty region is
-    injective, then the common physical dimension $d$ is positive.
-\end{lemma}
-\begin{proof}\leanok
-    Positive bond dimensions give the boundary configuration $\beta_e=0$
-    on every boundary edge. Linear independence gives the nonzero blocked
-    vector $T_{A,R}^{\beta}\ne0$. If $d=0$, the nonempty region $R$ has
-    no physical configurations, so
-    \begin{align}
-        T_{A,R}^{\beta}=0,
-    \end{align}
-    a contradiction.
-\end{proof}
-
 \begin{lemma}[Regional injectivity from the state and bond dimensions]%
     \label{thm:peps_regional_injectivity_from_state}
     \lean{TNLean.PEPS.regionBlockedTensorInjective_of_sameState_of_bondDim_eq}
@@ -336,14 +321,12 @@ product states, and the square lattice.
     in~\cite{gap:peps_gaugeConsistency_connectivity_gap}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_physical_tensor_action,thm:peps_state_physical_tensor_action,def:peps_normal_pair_blockings_from_state,thm:peps_physical_dimension_pos_of_region,thm:fundamentalTheorem_normalPEPS}
+    \uses{def:peps_physical_tensor_action,thm:peps_state_physical_tensor_action,def:peps_normal_pair_blockings_from_state,thm:fundamentalTheorem_normalPEPS}
     Put $B=U\cdot A$. Its state equals that of $A$, and its bond
     dimensions are unchanged. Definition~\ref{def:peps_normal_pair_blockings_from_state}
     gives the required shared injective regions for $A$ and $B$, retaining
     the single-crossing property of each distinguished edge.
-    A one-site comparison region containing its distinguished site is
-    nonempty, so Lemma~\ref{thm:peps_physical_dimension_pos_of_region}
-    gives $d>0$. Apply the connected normal Fundamental Theorem to this pair.
+    Apply the connected normal Fundamental Theorem to this pair.
 \end{proof}
 
 \begin{lemma}[Multiplication of endpoint gauge matrices]%

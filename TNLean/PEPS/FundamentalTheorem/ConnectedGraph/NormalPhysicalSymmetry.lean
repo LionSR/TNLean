@@ -71,25 +71,6 @@ theorem stateCoeff_physicalTensorAction (A : Tensor G d)
   exact sum_prod_physical_mul (Site := V) (Config := VirtualConfig A) Finset.univ U
     (fun η v τ => A.component v (fun ie => η ie.val) τ) σ
 
-/-- A nonempty injective region with positive virtual spaces forces a nonzero
-physical space. This removes the physical-dimension side condition when the
-normal Fundamental Theorem is used for a symmetry.
-Source: arXiv:1804.04964, lines 1576–1583 and 1696–1713. -/
-theorem physicalDim_pos_of_nonempty_injectiveRegion
-    (A : Tensor G d) (R : Finset V) (hR : R.Nonempty)
-    (hInj : RegionBlockedTensorInjective A R)
-    (hpos : ∀ e : Edge G, 0 < A.bondDim e) : 0 < d := by
-  classical
-  by_contra h
-  have hd : d = 0 := Nat.eq_zero_of_not_pos h
-  subst d
-  let bdry : RegionBoundaryConfig (G := G) A R := fun e => ⟨0, hpos e.val⟩
-  have hLI : LinearIndependent ℂ (regionBlockedTensorFamily A R) := hInj
-  apply LinearIndependent.ne_zero bdry hLI
-  funext σ
-  obtain ⟨v, hv⟩ := hR
-  exact Fin.elim0 (σ ⟨v, hv⟩)
-
 end TNLean.PEPS
 
 namespace TNLean.PEPS
@@ -243,8 +224,7 @@ private theorem normalPairHypothesesOfSameStateOfBondDimEq_blue
 
 /-- A global on-site physical symmetry of a normal tensor network is implemented
 by virtual edge gauges. Transformed regional injectivity follows from equality
-of states and unchanged bond dimensions; physical dimension positivity is also
-derived internally.
+of states and unchanged bond dimensions.
 
 **Local fix (connectivity):** The scalar-free gauge conclusion is on a connected
 graph. On disconnected components, state equality allows component scalars whose
@@ -272,12 +252,6 @@ theorem gaugeEquiv_physicalTensorAction_of_normal_symmetry
     exact (congr_fun hCoeff σ).symm
   let h : NormalPEPSPairHypotheses A B :=
     normalPairHypothesesOfSameStateOfBondDimEq A B hA rfl hState
-  obtain ⟨v⟩ := hconn.nonempty
-  have hNonempty : (hA.oneSiteSeparation.withSite v).Nonempty :=
-    ⟨v, hA.oneSiteSeparation.site_mem_withSite v⟩
-  have hd : 0 < d := physicalDim_pos_of_nonempty_injectiveRegion A
-    (hA.oneSiteSeparation.withSite v) hNonempty
-    (hA.oneSiteSeparation.withSite_injective v).1 hA.bondDim_pos_left
   have hsingle' : ∀ e g : Edge G,
       IsCrossingEdge (G := G) A (h.edgeBlocking.red e)
         (h.edgeBlocking.blue e) g ↔ g = e := by
@@ -290,6 +264,6 @@ theorem gaugeEquiv_physicalTensorAction_of_normal_symmetry
       normalPairHypothesesOfSameStateOfBondDimEq_blue A B hA rfl hState e]
     exact hsingle e g
   exact fundamentalTheorem_normalPEPS (V := V) (G := G) (d := d)
-    A B h hsingle' hState hd hconn
+    A B h hsingle' hState hconn
 
 end TNLean.PEPS

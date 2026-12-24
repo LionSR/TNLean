@@ -94,14 +94,15 @@ $A_v$ by $\mu$ and $A_w$ by $\mu^{-1}$ at two interior vertices preserves the st
 and the hypotheses.
 
 \paragraph{The gauge on an edge.}
-The three injective blocks form a tensor on the complete graph with three vertices
-whose sites are injective (\leanid{TNLean.PEPS.CoarseBlockingFrame}). The two
-tensors use the same blocks, and the chosen edge is the only edge between the first
-two blocks (\leanid{TNLean.PEPS.CoherentCoarseBlockingFrame}). The argument for
-injective PEPS on this small graph then gives an algebra isomorphism between the
-matrices inserted on the edge, hence the gauge
-(\leanid{TNLean.PEPS.exists_regionEdgeGauge_of_coherentFrames},
-\leanid{TNLean.PEPS.exists_regionEdgeGauge_of_blockingData}). The insertion has to
+The chosen edge is the only edge between the first two of the three injective blocks.
+Physical operations on these two blocks realize one common matrix on the edge if and
+only if they act in the same way on the state
+(\leanid{TNLean.PEPS.IsSingleBondPair.exists_realizes_iff}). This is a condition on the
+state alone, so an operation that realizes a matrix for one tensor realizes a matrix for
+the other (\leanid{TNLean.PEPS.IsSingleBondPair.exists_common_operation}). Operations
+compose, so the correspondence is an algebra isomorphism between the matrices inserted on
+the edge, hence the gauge
+(\leanid{TNLean.PEPS.exists_regionEdgeGauge_of_blockingData}). The insertion has to
 be realized on the block and not on the tensor at the endpoint of the edge:
 injectivity of a block does not imply injectivity of the tensors of its sites, and
 two normal tensors with the same state can have different images at one site,

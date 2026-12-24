@@ -112,7 +112,7 @@ deliberately deferred.
 - `MPS/FundamentalTheorem`, `MPS/CanonicalForm`:
   forked general/special pairs and superseded routes.
 - `PEPS/`: the largest mirror and sequel concentration (RegionBlock,
-  CoarseThreeSite, vertical/horizontal pairs).
+  vertical/horizontal pairs).
 - `MPS/Transfer/Primitivity`, `MPS/Transfer/Spectrum`, `Algebra/`: Mathlib and QICLean shadows.
 - `MPS/MPDO`, `MPS/RFP`, `MPS/ParentHamiltonian`, `QCA/`: staged developments
   where the capstone landed and the staging did not leave.

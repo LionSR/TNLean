@@ -363,8 +363,7 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `PEPS/FundamentalTheorem/Cycle` | the theorem for MPS on the cycle graph: blocking data, overlapping windows, constant descriptions, uniformity under shifts |
 | `PEPS/FundamentalTheorem/Injective` | the theorem for injective PEPS and its argument: local gauges, the gauge action, edge insertion, the insertion algebra and its realization, edge-middle blocking, two-block comparison, one-vertex comparison, uniqueness, two counterexamples |
 | `PEPS/FundamentalTheorem/Normal` | the theorem for normal PEPS on the open square lattice: the comparison scalar, bond dimensions, absorbed gauge families, edge gauges, the coordinate swap, the comparison region |
-| `PEPS/FundamentalTheorem/Normal/CoarseThreeSite` | its coarse three-site argument: fiber collapse, region merges, descent of inserted coefficients |
-| `PEPS/FundamentalTheorem/Normal/RegionInsertion` | its argument at the level of regions: region insertion, the algebra, physical realization and recovery, transfer of coefficients, gauge injectivity, scalar extraction, absorbed equality |
+| `PEPS/FundamentalTheorem/Normal/RegionInsertion` | its argument at the level of regions: deformed states and extensions of inserts, two regions joined by a single bond, region insertion, the algebra, physical realization and recovery, transfer of coefficients, gauge injectivity, scalar extraction, absorbed equality |
 | `PEPS/FundamentalTheorem/Torus` | the theorem on the torus: corner regions, edge gauges and their covariance, absorbed families, witnesses, common four-leg tensors, arc windows, uniqueness of the gauge |
 | `PEPS/FundamentalTheorem/Torus/Window` | its staircase-window argument: windows, complements, chains, cross tensors, end pairs, peeling |
 

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.SingleBondPair
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SingleBondPair
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
 
 /-!
@@ -33,7 +33,7 @@ the two boundary facts the extraction rests on:
   edge of the left one (`isRegionBoundaryEdge_horizontalStaircaseLeftWindow_referenceEdge`);
 * the end windows form a pair joined by the single bond `e`
   (`isSingleBondPair_horizontalStaircaseEndWindows`), to which the general theory of
-  `TNLean/PEPS/FundamentalTheorem/Torus/Window/SingleBondPair.lean` applies.
+  `TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SingleBondPair.lean` applies.
 
 ## References
 

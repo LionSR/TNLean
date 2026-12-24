@@ -130,16 +130,16 @@ theorem fundamentalTheorem_normalPEPS_with_vertex_scalars
     (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)
     (hsingle : ∀ e g : Edge G,
       IsCrossingEdge (G := G) A (h.edgeBlocking.red e) (h.edgeBlocking.blue e) g ↔ g = e)
-    (hAB : SameState A B) (hd : 0 < d) :
+    (hAB : SameState A B) :
     ∃ (hbond : A.bondDim = B.bondDim) (Z : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ)
       (c : V → ℂˣ), (∏ v, c v) = 1 ∧
       ∀ (v : V) (η : (ie : IncidentEdge G v) → Fin (A.bondDim ie.val)) (σ : Fin d),
         A.component v η σ = (c v : ℂ) * gaugeVertex B Z v
           (fun ie ↦ Fin.cast (congr_fun hbond ie.val) (η ie)) σ := by
   classical
-  have hbond : A.bondDim = B.bondDim := bondDim_eq_of_normalBlocking A B h hsingle hAB hd
+  have hbond : A.bondDim = B.bondDim := bondDim_eq_of_normalBlocking A B h hsingle hAB
   obtain ⟨Z, hedge⟩ := exists_normalAbsorbedGaugeFamily A B h.toNormalPEPSBlockingHypotheses
-    hsingle hbond hAB hd h.bondDim_pos_left h.bondDim_pos_right
+    hsingle hbond hAB h.bondDim_pos_left h.bondDim_pos_right
   have hv := exists_normalPerVertexScalar A B h.toNormalPEPSBlockingHypotheses
     hbond hAB h.bondDim_pos_left Z hedge
   choose c hcne hcPV using hv
@@ -205,11 +205,11 @@ theorem fundamentalTheorem_normalPEPS
     (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)
     (hsingle : ∀ e g : Edge G,
       IsCrossingEdge (G := G) A (h.edgeBlocking.red e) (h.edgeBlocking.blue e) g ↔ g = e)
-    (hAB : SameState A B) (hd : 0 < d) (hconn : G.Connected) :
+    (hAB : SameState A B) (hconn : G.Connected) :
     GaugeEquiv A B := by
   classical
   obtain ⟨hbond, Z, c, hprod, hcPV⟩ :=
-    fundamentalTheorem_normalPEPS_with_vertex_scalars A B h hsingle hAB hd
+    fundamentalTheorem_normalPEPS_with_vertex_scalars A B h hsingle hAB
   let t (v : V) := (c v)⁻¹
   have htprod : (∏ v, t v) = 1 := by
     simp only [t, Finset.prod_inv_distrib, hprod, inv_one]

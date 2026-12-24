@@ -201,7 +201,7 @@ theorem bondDim_apply_eq_of_normalSquareInteriorEdge
             (regionInjectivityDataOf (G := squareLatticeGraph width height) A))
     (hBr : NormalSquareLatticeRectangleInjectivityHypotheses
             (regionInjectivityDataOf (G := squareLatticeGraph width height) B))
-    (hAB : SameState A B) (hd : 0 < d)
+    (hAB : SameState A B)
     (hposA : ∀ g : Edge (squareLatticeGraph width height), 0 < A.bondDim g)
     (hposB : ∀ g : Edge (squareLatticeGraph width height), 0 < B.bondDim g)
     (e : Edge (squareLatticeGraph width height))
@@ -209,7 +209,7 @@ theorem bondDim_apply_eq_of_normalSquareInteriorEdge
     A.bondDim e = B.bondDim e := by
   obtain ⟨h, hU⟩ := normalSquareRectangle_pair hAr hBr hposA hposB
   obtain ⟨D, hsingle⟩ := exists_blockingData_of_normalSquareInteriorEdge h hU A e he
-  exact bondDim_apply_eq_of_blockingData D.pairLeft D.pairRight rfl rfl hAB hd hposA hposB hsingle
+  exact bondDim_apply_eq_of_blockingData D.pairLeft D.pairRight rfl rfl hAB hposA hposB hsingle
 
 /-- **Unconditional normal PEPS Fundamental Theorem on the open square lattice (interior
 window).**
@@ -242,7 +242,7 @@ Source: arXiv:1804.04964, Section 3, Theorem 3, lines 1449--1571 of
 theorem fundamentalTheorem_normalSquarePEPS_unconditional
     (A B : Tensor (squareLatticeGraph width height) d)
     (hA : IsNormalSquareLatticeRectanglePEPS A) (hB : IsNormalSquareLatticeRectanglePEPS B)
-    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) (hd : 0 < d) :
+    (hbond : A.bondDim = B.bondDim) (hAB : SameState A B) :
     ∃ X : (e : Edge (squareLatticeGraph width height)) → GL (Fin (B.bondDim e)) ℂ,
       (∀ e : Edge (squareLatticeGraph width height),
         NormalSquareInteriorEdgeDatum e →
@@ -279,7 +279,7 @@ theorem fundamentalTheorem_normalSquarePEPS_unconditional
     by_cases he : NormalSquareInteriorEdgeDatum e
     · obtain ⟨D, hsingle⟩ := exists_blockingData_of_normalSquareInteriorEdge h hU A e he
       obtain ⟨Ze, hZe⟩ := exists_absorbingGauge_of_pairBlockingDatum A B D hsingle
-        hbond hAB hd hposA hposB
+        hbond hAB hposA hposB
       exact ⟨Ze, fun _ ↦ hZe⟩
     · exact ⟨1, fun hcon ↦ absurd hcon he⟩
   choose X hX using hsel

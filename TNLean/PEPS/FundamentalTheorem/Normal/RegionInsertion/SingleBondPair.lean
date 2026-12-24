@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
 
 /-!
@@ -17,8 +17,8 @@ Let `R` and `T` be disjoint regions of a graph with exactly one edge `e` between
 `R` is, up to a normalization, the contraction of `C` with the blocked tensor of `T` over the
 index `k` of `e`:
 `Ext C (η_R, η_T) = Λ_R⁻¹ ∑ₖ C (k, η_R) A_T (k, η_T)`.
-If inserts `C` on `R` and `C'` on `T` have the same extension, the two contractions agree, and
-injectivity of `R` and `T` gives a unique matrix `X` on `e` with `C = A_R X` and `C' = X A_T`.
+If inserts `C` on `R` and `C'` on `T` have the same extension up to these normalizations, the two
+contractions agree, and injectivity of `R` and `T` gives a unique matrix `X` on `e` with `C = A_R X` and `C' = X A_T`.
 
 The situation is symmetric in `R` and `T` (`IsSingleBondPair.symm`), so every statement is
 proved for `R` only.
@@ -237,26 +237,43 @@ theorem extendInsert_eq (A : Tensor G d) (hpos : ∀ f, 0 < A.bondDim f)
     Equiv.apply_symm_apply, mul_ite, mul_zero]
   simp [regionBoundaryConfigSplitAt]
 
-/-- **Equal extensions give equal contractions.** If the products of bond dimensions over the
-boundaries of the two regions agree, the normalizations of the two extensions cancel. -/
-theorem contraction_eq (A : Tensor G d) (hpos : ∀ f, 0 < A.bondDim f)
-    (hbond : ∏ f ∈ Finset.univ.filter
-        (fun f : Edge G ↦ ManyBody.IsRegionBoundaryEdge (G := G) R f), A.bondDim f =
-      ∏ f ∈ Finset.univ.filter
-        (fun f : Edge G ↦ ManyBody.IsRegionBoundaryEdge (G := G) T f), A.bondDim f)
-    (C : RegionInsert (G := G) (d := d) A R) (C' : RegionInsert (G := G) (d := d) A T)
-    (heq : extendInsert (G := G) h.subset C = extendInsert (G := G) h.symm.subset C')
-    (η : AwayBoundaryConfig A R h.bond) (σ : RegionPhysicalConfig (V := V) (d := d) R)
-    (η' : AwayBoundaryConfig A T h.symm.bond) (σ' : RegionPhysicalConfig (V := V) (d := d) T) :
-    ∑ k, C ((regionBoundaryConfigSplitAt A R h.bond).symm (k, η)) σ *
-        regionBlockedWeight (G := G) A T
-          ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, η')) σ' =
-      ∑ k, regionBlockedWeight (G := G) A R
-          ((regionBoundaryConfigSplitAt A R h.bond).symm (k, η)) σ *
-        C' ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, η')) σ' := by
-  have hnorm : h.symm.extensionNorm A = h.extensionNorm A :=
-    Nat.eq_of_mul_eq_mul_right (hpos e)
-      (by rw [extensionNorm_mul_bondDim, extensionNorm_mul_bondDim, hbond])
+/-- The normalizations of the extensions from the two regions differ by the factor between the
+two contractions of a region with its complement: both products are the product of all bond
+dimensions times that over the edges that do not leave `S`, divided by the dimension of `e`. -/
+theorem interiorBondProd_mul_extensionNorm (A : Tensor G d) (hpos : ∀ f, 0 < A.bondDim f) :
+    regionInteriorBondProd (G := G) A R * h.extensionNorm A =
+      regionInteriorBondProd (G := G) A T * h.symm.extensionNorm A := by
+  have hall (R : Finset V) : regionInteriorBondProd (G := G) A R *
+      ∏ f ∈ Finset.univ.filter (fun f : Edge G ↦ ManyBody.IsRegionBoundaryEdge (G := G) R f),
+        A.bondDim f = ∏ f, A.bondDim f := by
+    rw [mul_comm]
+    exact Finset.prod_filter_mul_prod_filter_not _ _ _
+  refine Nat.eq_of_mul_eq_mul_right (hpos e) ?_
+  rw [mul_assoc, mul_assoc, extensionNorm_mul_bondDim, extensionNorm_mul_bondDim,
+    mul_left_comm, hall, mul_left_comm, hall]
+
+/-- **Equal extensions are equal contractions.** Up to the two normalizations, inserts on the two
+regions have the same extension to the union exactly when their contractions with the blocked
+tensors over the common bond agree, for all external labels. -/
+theorem extendInsert_eq_iff (A : Tensor G d) (hpos : ∀ f, 0 < A.bondDim f)
+    (C : RegionInsert (G := G) (d := d) A R) (C' : RegionInsert (G := G) (d := d) A T) :
+    (h.extensionNorm A : ℂ) • extendInsert (G := G) h.subset C =
+        (h.symm.extensionNorm A : ℂ) • extendInsert (G := G) h.symm.subset C' ↔
+      ∀ η σ η' σ', ∑ k, C ((regionBoundaryConfigSplitAt A R h.bond).symm (k, η)) σ *
+          regionBlockedWeight (G := G) A T
+            ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, η')) σ' =
+        ∑ k, regionBlockedWeight (G := G) A R
+            ((regionBoundaryConfigSplitAt A R h.bond).symm (k, η)) σ *
+          C' ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, η')) σ' := by
+  have key {R T : Finset V} (h : IsSingleBondPair (G := G) R T S e)
+      (C : RegionInsert (G := G) (d := d) A R) (ν : RegionBoundaryConfig (G := G) A S)
+      (τ : RegionPhysicalConfig (V := V) (d := d) S) :
+      ((h.extensionNorm A : ℂ) • extendInsert (G := G) h.subset C) ν τ = _ :=
+    (congrArg _ (h.extendInsert_eq A hpos C ν τ)).trans
+      (mul_inv_cancel_left₀ (h.extensionNorm_ne_zero A hpos) _)
+  refine ⟨fun heq η σ η' σ' ↦ ?_, fun heq ↦ funext fun ν ↦ funext fun τ ↦
+    (key h C ν τ).trans <| ((heq _ _ _ _).trans
+      (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)).trans (key h.symm C' ν τ).symm⟩
   let τ : RegionPhysicalConfig (V := V) (d := d) S := fun w ↦
     if hw : w.val ∈ R then σ ⟨w.val, hw⟩
     else σ' ⟨w.val, h.sdiff_eq ▸ Finset.mem_sdiff.mpr ⟨w.property, hw⟩⟩
@@ -264,10 +281,9 @@ theorem contraction_eq (A : Tensor G d) (hpos : ∀ f, 0 < A.bondDim f)
   have hσ' : restrictSubRegionσ h.symm.subset τ = σ' := funext fun w ↦
     dite_eq_right fun hw ↦ Finset.disjoint_left.mp h.disjoint hw w.property
   obtain ⟨ν, rfl, rfl⟩ := h.exists_awayLabels_eq A η η'
-  have hp := congrFun (congrFun heq ν) τ
-  rw [h.extendInsert_eq A hpos, h.symm.extendInsert_eq A hpos, hnorm, hσ, hσ'] at hp
-  exact (mul_left_cancel₀ (inv_ne_zero (h.extensionNorm_ne_zero A hpos)) hp).trans
-    (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
+  have hp := (key h C ν τ).symm.trans ((congrFun (congrFun heq ν) τ).trans (key h.symm C' ν τ))
+  rw [hσ, hσ'] at hp
+  exact hp.trans (Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _)
 
 omit h in
 /-- The blocked tensors of an injective region, indexed by the label of one boundary bond and read
@@ -286,8 +302,53 @@ theorem _root_.TNLean.PEPS.RegionBlockedTensorInjective.linearIndependent_splitA
   exact LinearIndependent.comp hR (fun k ↦ (regionBoundaryConfigSplitAt A R f).symm (k, η))
     fun k k' hk ↦ congrArg Prod.fst ((regionBoundaryConfigSplitAt A R f).symm.injective hk)
 
-/-- **The virtual operation on the common bond.** Let `R` and `T` be injective, with equal
-products of bond dimensions over their boundaries. If operations `O₁` and `O₃` on the blocked
+/-- **The virtual operation on the common bond.** Let `R` and `T` be injective. If operations `O₁`
+and `O₃` on the blocked tensors of `R` and `T` have the same extension to the union, up to the
+two normalizations, then there is a unique matrix on the common bond that both realize, `O₃` in
+the transposed orientation. Nothing is assumed about the union or its complement.
+
+Source: arXiv:1804.04964, Lemma 5, lines 2213--2252, and lines 2415--2444 of
+`Papers/1804.04964/paper_normal.tex`. -/
+theorem existsUnique_virtualOperation_of_smul_eq (A : Tensor G d) (hpos : ∀ f, 0 < A.bondDim f)
+    (hR : RegionBlockedTensorInjective (G := G) A R)
+    (hT : RegionBlockedTensorInjective (G := G) A T)
+    (O₁ : Module.End ℂ (RegionPhysicalConfig (V := V) (d := d) R → ℂ))
+    (O₃ : Module.End ℂ (RegionPhysicalConfig (V := V) (d := d) T → ℂ))
+    (heq : (h.extensionNorm A : ℂ) •
+        extendInsert (G := G) h.subset (fun μ ↦ O₁ (regionBlockedWeight (G := G) A R μ)) =
+      (h.symm.extensionNorm A : ℂ) •
+        extendInsert (G := G) h.symm.subset (fun μ ↦ O₃ (regionBlockedWeight (G := G) A T μ))) :
+    ∃! X : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ,
+      (∀ η, IsO1VirtualOperation (fun k ↦ regionBlockedWeight (G := G) A R
+          ((regionBoundaryConfigSplitAt A R h.bond).symm (k, η))) O₁ X) ∧
+      ∀ η, IsO3TransposeVirtualOperation (fun k ↦ regionBlockedWeight (G := G) A T
+          ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, η))) O₃ X := by
+  have hcontract := (h.extendInsert_eq_iff A hpos _ _).mp heq
+  obtain ⟨X, hX, hu⟩ := existsUnique_virtualOperation_of_endPair
+    (fun k (p : _ × _) ↦ regionBlockedWeight (G := G) A R
+      ((regionBoundaryConfigSplitAt A R h.bond).symm (k, p.1)) p.2)
+    (fun k p ↦ O₁ (regionBlockedWeight (G := G) A R
+      ((regionBoundaryConfigSplitAt A R h.bond).symm (k, p.1))) p.2)
+    (fun k (p : _ × _) ↦ regionBlockedWeight (G := G) A T
+      ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, p.1)) p.2)
+    (fun k p ↦ O₃ (regionBlockedWeight (G := G) A T
+      ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, p.1))) p.2)
+    (hR.linearIndependent_splitAt hpos h.bond) (hT.linearIndependent_splitAt hpos h.symm.bond)
+    fun p p' ↦ hcontract p.1 p.2 p'.1 p'.2
+  refine ⟨X, ⟨fun η k ↦ funext fun σ ↦ ?_, fun η k ↦ funext fun σ ↦ ?_⟩, fun Y hY ↦ hu Y
+    ⟨fun k p ↦ ?_, fun k p ↦ ?_⟩⟩
+  · rw [hX.1 k (η, σ), Finset.sum_apply]
+    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+  · rw [hX.2 k (η, σ), Finset.sum_apply]
+    rfl
+  · rw [hY.1 p.1 k, Finset.sum_apply]
+    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+  · rw [hY.2 p.1 k, Finset.sum_apply]
+    rfl
+
+/-- **The virtual operation on the common bond, equal boundaries.** Let `R` and `T` be injective,
+with equal products of bond dimensions over their boundaries, so that the two normalizations
+cancel. If operations `O₁` and `O₃` on the blocked
 tensors of `R` and `T` have the same extension to the union, then there is a unique matrix on the
 common bond that both realize, `O₃` in the transposed orientation. Nothing is assumed about the
 union or its complement.
@@ -310,28 +371,11 @@ theorem existsUnique_virtualOperation (A : Tensor G d) (hpos : ∀ f, 0 < A.bond
           ((regionBoundaryConfigSplitAt A R h.bond).symm (k, η))) O₁ X) ∧
       ∀ η, IsO3TransposeVirtualOperation (fun k ↦ regionBlockedWeight (G := G) A T
           ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, η))) O₃ X := by
-  have hcontract := h.contraction_eq A hpos hbond _ _ heq
-  obtain ⟨X, hX, hu⟩ := existsUnique_virtualOperation_of_endPair
-    (fun k (p : _ × _) ↦ regionBlockedWeight (G := G) A R
-      ((regionBoundaryConfigSplitAt A R h.bond).symm (k, p.1)) p.2)
-    (fun k p ↦ O₁ (regionBlockedWeight (G := G) A R
-      ((regionBoundaryConfigSplitAt A R h.bond).symm (k, p.1))) p.2)
-    (fun k (p : _ × _) ↦ regionBlockedWeight (G := G) A T
-      ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, p.1)) p.2)
-    (fun k p ↦ O₃ (regionBlockedWeight (G := G) A T
-      ((regionBoundaryConfigSplitAt A T h.symm.bond).symm (k, p.1))) p.2)
-    (hR.linearIndependent_splitAt hpos h.bond) (hT.linearIndependent_splitAt hpos h.symm.bond)
-    fun p p' ↦ hcontract p.1 p.2 p'.1 p'.2
-  refine ⟨X, ⟨fun η k ↦ funext fun σ ↦ ?_, fun η k ↦ funext fun σ ↦ ?_⟩, fun Y hY ↦ hu Y
-    ⟨fun k p ↦ ?_, fun k p ↦ ?_⟩⟩
-  · rw [hX.1 k (η, σ), Finset.sum_apply]
-    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-  · rw [hX.2 k (η, σ), Finset.sum_apply]
-    rfl
-  · rw [hY.1 p.1 k, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
-  · rw [hY.2 p.1 k, Finset.sum_apply]
-    rfl
+  refine h.existsUnique_virtualOperation_of_smul_eq A hpos hR hT O₁ O₃ ?_
+  have hnorm : h.symm.extensionNorm A = h.extensionNorm A :=
+    Nat.eq_of_mul_eq_mul_right (hpos e)
+      (by rw [extensionNorm_mul_bondDim, extensionNorm_mul_bondDim, hbond])
+  rw [heq, hnorm]
 
 end IsSingleBondPair
 

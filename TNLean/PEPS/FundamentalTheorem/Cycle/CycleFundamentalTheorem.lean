@@ -152,14 +152,14 @@ theorem fundamentalTheorem_normalMPS_cycle {n L d : ℕ}
     (hL : 0 < L) (hn : 3 * L ≤ n)
     (A B : Tensor (SimpleGraph.cycleGraph n) d)
     (hA : IsNormalCycleArcMPS L A) (hB : IsNormalCycleArcMPS L B)
-    (hAB : SameState A B) (hd : 0 < d) :
+    (hAB : SameState A B) :
     GaugeEquiv A B := by
   have : NeZero n := ⟨by omega⟩
   have hconn : (SimpleGraph.cycleGraph n).Connected := by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
     exact SimpleGraph.connected_cycleGraph_add_one
   exact fundamentalTheorem_normalPEPS A B (hA.pairHypotheses hB hL hn)
-    (fun e g => isCrossingEdge_cycleEdge_iff A hL hn e g) hAB hd hconn
+    (fun e g => isCrossingEdge_cycleEdge_iff A hL hn e g) hAB hconn
 
 /-- **Uniqueness clause of the Fundamental Theorem for normal MPS on a closed
 chain** (arXiv:1804.04964, Section 3, first corollary after the theorem

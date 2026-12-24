@@ -8,9 +8,8 @@ module
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
 public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
 public import TNLean.PEPS.FundamentalTheorem.Normal.SquareLatticeCoordinateSwap
-public import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoherentFrame
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 
 /-!
 # The per-edge gauge family at the interior edges of the square lattice
@@ -22,7 +21,7 @@ carries cover-free red, blue, and complementary blocking data
 (`TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior`).  Around that edge the three blocks
 are injective, partition the lattice, and meet only along the distinguished edge
 (section `NormalEdgeSingleCrossing` below).  Feeding the two data of the two tensors to
-the coherent-frame gauge interface
+the one-edge gauge theorem
 (`TNLean.PEPS.exists_regionEdgeGauge_of_blockingData`) gives, on that edge, the bond
 dimensions of the two tensors coinciding and the forward per-edge matrix transfer
 realized as conjugation by an invertible gauge matrix.
@@ -60,7 +59,7 @@ section NormalEdgeSingleCrossing
 /-!
 ## The single red-to-blue crossing of the translated edge blocking
 
-The coarse three-site route discharges the per-edge gauge from the single-crossing
+The one-edge gauge theorem uses the single-crossing
 hypothesis `∀ g, IsCrossingEdge A red blue g ↔ g = e`: the red-to-blue crossings of
 the edge blocking are exactly the distinguished edge `e`.  This file proves that
 hypothesis from the coordinate geometry of the translated horizontal and vertical
