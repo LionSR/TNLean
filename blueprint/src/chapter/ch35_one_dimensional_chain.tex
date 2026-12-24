@@ -959,6 +959,13 @@ Theorem~B a second way, by a sequential preparation protocol.
 \begin{proof}
     \leanok
     \uses{lem:information_reset_of_supported_localization, thm:chain_supported_gaussian_integral}
+    Write the replicated state as $\Psi=\Omega\otimes\Omega$ and let $\Phi$ be the
+    state in which the two copies of $D$ are exchanged. The gap provides a
+    filtered operator taking $\Psi$ to $\Phi$ approximately. Truncating it in space
+    and correcting it to a unitary gives a unitary supported away from the two
+    cores, which therefore cannot change their joint marginal. Hence the cores of
+    $\Omega\otimes\Omega$ are nearly independent.
+
     Set $r=2p+10$. Choose the Gaussian constants $A,T_0>0$ from
     Corollary~\ref{thm:peps_reset_regional_filter} once, and choose the locality
     constants $C,v>0$ from Lemma~\ref{thm:chain_supported_gaussian_integral}.
