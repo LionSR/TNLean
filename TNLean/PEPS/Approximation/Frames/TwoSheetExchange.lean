@@ -501,7 +501,7 @@ theorem configBufferCorrection_mul_pairSwapOp
     submatrix_mul_equiv, bufferCorrection_mul_tSwap]
 
 /-- **The exact map (`eq:exchange-exact-map`).** `C K_in = K_out D_U F_T`, and
-`D_U F_T = (𝒱^{⊗2})ᴴ F_{T B_T} 𝒱^{⊗2}` (`configBufferCorrection_mul_pairSwapOp`).
+`D_U F_T = (𝒱^{⊗2})ᴴ F_{T B_T} 𝒱^{⊗2}`.
 
 Polynomial-PEPS manuscript, proof of Lemma 6.6, `05-frames.tex`, lines 512–532. -/
 theorem exchangeOp_mul_encoder [NeZero q]

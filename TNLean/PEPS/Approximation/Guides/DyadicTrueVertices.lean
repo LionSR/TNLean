@@ -286,6 +286,10 @@ structure BandOperation.InsertsOne (op : BandOperation ι) (Q : ι) : Prop where
   changed_mem : ∀ x, op.before x ≠ op.after x →
     op.before x ∈ ({op.label, Q} : Set ι) ∧ op.after x ∈ ({op.label, Q} : Set ι)
 
+theorem BandOperation.InsertsOne.reverse {op : BandOperation ι} {Q : ι} (h : op.InsertsOne Q) :
+    op.reverse.InsertsOne Q :=
+  ⟨h.surrounding_eq.symm, fun x hx => (h.changed_mem x hx.symm).symm⟩
+
 section InsertsOne
 
 variable (A B C : ι)
@@ -366,7 +370,7 @@ of an elementary birth or death that introduces a single label to the surroundin
 treated squares of radius `0 < t ≤ n`. The two homogenized guides have the same true vertices.
 Each of them lies at distance at least `a₀ t` from the closure of the remaining changed region,
 and has the same incident labels in both guides, so it keeps its tag holder; its outer hole misses
-the closed change once `2 ε₀ < a₀` (`disjoint_closedBall_of_forall_le_dist`).
+the closed change once `2 ε₀ < a₀`.
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:375–382`. -/
 theorem BandOperation.isTrueVertex_treated {op : BandOperation ι} {Q : ι} (hop : op.InsertsOne Q)
@@ -615,8 +619,7 @@ theorem IsTrueVertex.exists_isTagHolder (h : IsTrueVertex f c) (ph : ι) :
 
 /-- Guides with the same incident labels at `c` have the same tag holders there; in particular
 the bulk operations keep the tag holders (`BandOperation.isTrueVertex_treated`,
-`RepaintingBaseline.isTrueVertex_central_treated`,
-`RepaintingBaseline.isTrueVertex_exchange_treated`).
+`RepaintingBaseline.isTrueVertex_central_treated`).
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), `06-geometry.tex:381–382, 417–419`. -/
 theorem isTagHolder_congr (h : incidentLabels f c = incidentLabels g c) :

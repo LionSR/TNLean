@@ -51,38 +51,16 @@
 \end{proof}
 
 % Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
-% lines 310--311.
-\begin{corollary}[Information of a small cell]
-    \label{cor:peps_small_cell_information}
-    \lean{TNLean.PEPS.AreaLaw.regionEntropy_conditional_le_two_mul_card_mul_log}
-    \leanok
-    \uses{cor:peps_cell_information_counting_form}
-    Let $\Omega$ be a normalized pure state on a finite domain with local
-    dimension $q$, and let $G,B,C$ be pairwise-disjoint regions. Then
-    \begin{align}
-        S_\Omega(G\cup B)+S_\Omega(C\cup B)-S_\Omega(B)-S_\Omega(G\cup C\cup B)
-        \le 2\lvert G\rvert\log q.
-        \notag
-    \end{align}
-\end{corollary}
-\begin{proof}\leanok
-    Apply Lemma~\ref{cor:peps_cell_information_counting_form} with $N=0$ pieces and $D=G$.
-\end{proof}
-
-% Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
 % lines 224--227, 240--241, 276--280 and 302--311.
 \begin{lemma}[Generation count of the cell recursion]
     \label{thm:peps_cell_generation_count}
     \lean{TNLean.PEPS.Approximation.cellChildSide,
         TNLean.PEPS.Approximation.cellPowerThreshold,
-        TNLean.PEPS.Approximation.one_lt_cellPowerThreshold,
         TNLean.PEPS.Approximation.const_mul_rpow_le_rpow_of_cellPowerThreshold_le,
-        TNLean.PEPS.Approximation.exists_cellChildSide_le_rpow,
         TNLean.PEPS.Approximation.exists_cell_generation_bound,
         TNLean.PEPS.Approximation.cellGenerationCountConstant,
         TNLean.PEPS.Approximation.cellGenerationCountConstant_pos,
-        TNLean.PEPS.Approximation.cell_generation_count_bound,
-        TNLean.PEPS.Approximation.exists_cell_generation_count_bound}
+        TNLean.PEPS.Approximation.cell_generation_count_bound}
     \leanok
     \uses{thm:area_law_power_recursion_depth}
     In the recursion for one cell, an active square of side $u$ has children
@@ -269,28 +247,3 @@
     branching bound $25$ bounds the total.
 \end{proof}
 
-% Source: OpenAI2026PolynomialPEPS, Lemma 3.2 (lem:cell-cmi), 02-information.tex,
-% lines 181--196 and 224--311.
-\begin{lemma}[Two-family partition of a cell]
-    \label{thm:peps_cell_two_family_partition}
-    \lean{TNLean.PEPS.Approximation.CellPartition.exists_cell_twoFamily_partition}
-    \leanok
-    \uses{def:area_law_two_family_partition}
-    Fix $\gamma<1$ and $u_0$. There are $u_*\ge u_0$ with $u_*>1$ and constants
-    $C,K$ with the following property. Tile the plane by an axis-parallel grid
-    of squares of side $s\ge1$, choose one cell, and give every other cell a
-    forbidden colour $0$ or $1$. The lattice sample of the chosen cell has an
-    ordered two-family partition in which every piece has a scale
-    $u\in[u_*,s]$ such that the piece is a union of at most $66^2$ closed
-    lattice rectangles of sup diameter at most $u$, and every point of the
-    piece is at sup distance greater than $u^{\gamma}$ from every lattice point
-    of an exterior cell whose colour is the family of the piece and from every
-    earlier piece of the same family. The pieces and the remainder sites
-    number at most $C(1+\log s)^{K}$ in total.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:peps_cell_two_family_partition_explicit,def:peps_cell_partition_constants,thm:peps_cell_partition_constants_bounds}
-    Take $u_*$, $C$ and $K$ from
-    Definition~\ref{def:peps_cell_partition_constants} and apply
-    Lemma~\ref{thm:peps_cell_two_family_partition_explicit}.
-\end{proof}

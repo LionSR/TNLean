@@ -2435,15 +2435,14 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolTrajectory
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicSuppliedPatchSteps
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+public import TNLean.PEPS.Approximation.Frames.FrameChange
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
 public import TNLean.PEPS.Approximation.Frames.RankOneBlocks
@@ -2457,7 +2456,6 @@ public import TNLean.PEPS.Approximation.Frames.TwoSheetRegisters
 public import TNLean.PEPS.Approximation.GroundState.SquareInteractionTerms
 public import TNLean.PEPS.Approximation.Guides.AngularSeparationPremise
 public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
-public import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
 public import TNLean.PEPS.Approximation.Guides.DyadicBulkSeparation
 public import TNLean.PEPS.Approximation.Guides.DyadicChamberSampling
 public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
@@ -2470,7 +2468,6 @@ public import TNLean.PEPS.Approximation.Guides.DyadicFrozenHoleCount
 public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
 public import TNLean.PEPS.Approximation.Guides.DyadicLargeRepaintingGates
 public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
-public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
 public import TNLean.PEPS.Approximation.Guides.DyadicPointTreatment
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolConstants
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
@@ -2486,9 +2483,9 @@ public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
 public import TNLean.PEPS.Approximation.Guides.DyadicWallSlopes
 public import TNLean.PEPS.Approximation.HoleEncoder
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
-public import TNLean.PEPS.Approximation.Information.AngularInformationFromCollar
 public import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
 public import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
+public import TNLean.PEPS.Approximation.Information.AngularInformationOfBounds
 public import TNLean.PEPS.Approximation.Information.AngularInformationReset
 public import TNLean.PEPS.Approximation.Information.AngularResetWidthFromCellInformation
 public import TNLean.PEPS.Approximation.Information.AngularSingleScaleReset
@@ -2570,7 +2567,6 @@ public import TNLean.PEPS.Approximation.Routing.DyadicRoutingPEPS
 public import TNLean.PEPS.Approximation.Routing.GroundStateApproximation
 public import TNLean.PEPS.Approximation.Routing.PartyColumnRouting
 public import TNLean.PEPS.Approximation.Routing.RoutedContraction
-public import TNLean.PEPS.Approximation.Routing.VectorColumn
 public import TNLean.PEPS.Approximation.SheetSplitting
 public import TNLean.PEPS.AreaLaw.AmplificationCutClearance
 public import TNLean.PEPS.AreaLaw.AmplificationProof
@@ -2713,6 +2709,7 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpLower
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.ActualSharpUpper
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
 public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceTargetSharpMoments
+public import TNLean.PEPS.AreaLaw.CollarEntropy.TypicalCutState
 public import TNLean.PEPS.AreaLaw.FrustrationFreeAreaLaw
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AmplificationProofSteps
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
@@ -2724,6 +2721,7 @@ public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
 public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+public import TNLean.PEPS.AreaLaw.PlaneGroundState
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation
@@ -3089,7 +3087,6 @@ public import TNLean.PEPS.Injectivity.Entropy.TorusComplementDisentangling
 public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryDensity
 public import TNLean.PEPS.Injectivity.Entropy.TorusControlledBoundaryFactor
 public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalCutDensity
-public import TNLean.PEPS.Injectivity.Entropy.TorusPhysicalLocalEquivalence
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftCoordinates
 public import TNLean.PEPS.Injectivity.Entropy.TorusRegionLiftGram
 public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
@@ -3216,6 +3213,7 @@ public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularMatrixBlocks
 public import TNLean.PEPS.Injectivity.SemiRegular.SemiRegularRegularComparison
 public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
 public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+public import TNLean.PEPS.Injectivity.SemiRegular.UnitarySectorRepresentations
 public import TNLean.PEPS.Injectivity.TorusCharge.SemiRegularTorusChargeBraid
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxBraidExperiment
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing

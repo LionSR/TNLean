@@ -61,46 +61,6 @@ elementary segments select each other; see
     selected opponent.
 \end{proof}
 
-\begin{lemma}[Reciprocal selection along matching elementary sides]
-    \label{thm:area_law_reciprocal_elementary_opponents}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.elementarySideOpponent_reciprocal_iff}
-    \leanok
-    \uses{def:area_law_selected_elementary_opponent,def:area_law_actual_side_mask,def:area_law_fine_layer_indices}
-    Fix a common origin and finite endpoint set, integer width
-    $C_0\ge2$, and integers $k,h\ge k_0\ge50\,000\,000$.
-    Let $z\in F_{k,\ell_k}$ and $w\in F_{h,\ell_h}$ be
-    fine-cell indices. For every elementary slot $i$ of
-    the reference cell, $P_{k,z}(i)=(h,w)$ holds
-    if and only if $(k,z)\ne(h,w)$ and there exists an
-    elementary slot $j$ of the candidate cell such that
-    \begin{align}
-        s(j)       & =s(i)+2\pmod4,       \\
-        a_i        & =b_j,\qquad b_i=a_j, \\
-        P_{h,w}(j) & =(k,z).
-    \end{align}
-    Here $s(i)$ and $s(j)$ are the counterclockwise side indices,
-    and both subdivisions use the same lower index $k_0$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_selected_opponent_contact,thm:area_law_actual_elementary_side_matching,thm:area_law_elementary_side_boundary_geometry,thm:area_law_cell_fan_mark_vertices,thm:area_law_belt_marks_closed_cell,thm:area_law_dyadic_closures}
-    The lower bound on $k_0$ gives the required lower bounds on
-    both $k$ and $h$. If the candidate is selected,
-    the contact characterization
-    gives distinctness and two-point contact.
-    Elementary side matching provides
-    the slot $j$, opposite side index, and reversed endpoints.
-    These distinct endpoints belong to the closed reference square,
-    which is convex.
-    Applying the contact characterization with
-    the cells exchanged shows that $j$ selects the reference cell in return.
-
-    Conversely, the reversed endpoints make the two elementary
-    segments equal. The candidate segment is nondegenerate and
-    lies in its closed square, so the reference segment has
-    two-point contact with that square. Distinctness and
-    the contact characterization give $P_{k,z}(i)=(h,w)$.
-\end{proof}
-
 These results establish reciprocal selection of fine-cell
 opponents; assigning primary indices and colors, constructing the isolated
 stars, and completing the two-family partition are treated separately.
