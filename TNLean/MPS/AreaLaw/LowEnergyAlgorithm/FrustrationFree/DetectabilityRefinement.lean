@@ -9,6 +9,9 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalPari
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.AffineFilterTrimCore
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalFilterIteration
 public import QICLean.Spectral.LowEnergy.RitzGroundSpaceCloseness
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
 # Refining the root subspace with a constant contraction

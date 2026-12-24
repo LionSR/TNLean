@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.DetectabilityRefinement
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeCost
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.MatrixMultiplicationCost
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # The frustration-free algorithm with logarithmically many refinement rounds

@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.GapAtMostTwo
 import QICLean.ManyBody.Entropy.MixedRegionEntropy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison

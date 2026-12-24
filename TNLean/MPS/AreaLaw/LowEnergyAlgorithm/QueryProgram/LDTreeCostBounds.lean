@@ -376,7 +376,7 @@ theorem ldAlgorithmCostBound_le_quasipoly {K' etaLD μ C_r C_δ : ℝ} {q p_r p_
     calc (ldAlgorithmCostBound L q width D Bop power s count τ xi Bout : ℝ)
         ≤ 19 * E ^ 12 := h19E
       _ ≤ Real.exp (3 * Q) * E ^ 12 :=
-          mul_le_mul_of_nonneg_right h19 (zero_le_one.trans h1E12)
+          mul_le_mul_of_nonneg_right h19 (zero_le_one.trans (one_le_pow₀ hE1))
       _ = Real.exp ((3 + 12 * C0) * Q) := by
           rw [hE, ← Real.exp_natCast_mul, ← Real.exp_add]; congr 1; push_cast; ring
   have hBout_final : (Bout : ℝ) ≤ Real.exp ((3 + 12 * C0) * Q) := by

@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantCutBondGrowth
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.TheoremOne
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
 
 /-!
 # The exponent `2 ^ O(log³ d / ε)` of Theorem 1
