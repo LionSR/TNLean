@@ -5,12 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
+public import QICLean.Kraus.BlockingTransfer
 public import TNLean.MPS.Examples.CZX.CZXTensor
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.Examples.MultiBlock.StackedPairGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
 public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
 public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # CZX: compression of the stacked square onto `-δ`
@@ -105,99 +106,18 @@ to the flag. -/
 def czxSquareGaugeInvInt : Matrix (Fin 4) (Fin 4) ℤ :=
   !![1, 1, 1, 0; 0, 1, 0, 1; 0, -1, 0, 0; -1, -1, 0, 0]
 
-theorem czxSquareGauge_mul_inv : czxSquareGaugeInt * czxSquareGaugeInvInt = 1 := by decide
-
-theorem czxSquareGaugeInv_mul : czxSquareGaugeInvInt * czxSquareGaugeInt = 1 := by decide
-
-theorem czxSquareGaugeComplex_mul_inv :
-    complexOfInt czxSquareGaugeInt * complexOfInt czxSquareGaugeInvInt = 1 :=
-  Matrix.complexOfRing_mul_eq_one _ czxSquareGauge_mul_inv
-
-theorem czxSquareGaugeComplex_inv_mul :
-    complexOfInt czxSquareGaugeInvInt * complexOfInt czxSquareGaugeInt = 1 :=
-  Matrix.complexOfRing_mul_eq_one _ czxSquareGaugeInv_mul
-
-/-- The block ordering of Example D: a zero slot at position `0`, the weighted target at
-position `1`, and two more zero slots at positions `2` and `3`. -/
-def czxSquareOrd : BlockIndex oneSlot 3 ≃ Fin 4 where
-  toFun
-    | Sum.inl _ => 1
-    | Sum.inr t => ![0, 2, 3] t
-  invFun
-    | 0 => Sum.inr 0
-    | 1 => Sum.inl ⟨(), Finset.mem_singleton_self ()⟩
-    | 2 => Sum.inr 1
-    | 3 => Sum.inr 2
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The labelling of the four bond coordinates of Example D by the graded block space; each
-block is one-dimensional, so it agrees with `czxSquareOrd`. -/
-def czxSquareTau : BlockSpace squareDim oneSlot 3 ≃ Fin 4 where
-  toFun x := czxSquareOrd x.1
-  invFun
-    | 0 => ⟨Sum.inr 0, 0⟩
-    | 1 => ⟨Sum.inl ⟨(), Finset.mem_singleton_self ()⟩, 0⟩
-    | 2 => ⟨Sum.inr 1, 0⟩
-    | 3 => ⟨Sum.inr 2, 0⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The gauge of Example D. -/
-def czxSquareGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace squareDim oneSlot 3 → ℂ) :=
-  gaugeOfMatrix czxSquareTau (complexOfInt czxSquareGaugeInt) (complexOfInt czxSquareGaugeInvInt)
-    czxSquareGaugeComplex_mul_inv czxSquareGaugeComplex_inv_mul
-
-/-- The letters of Example D in the block coordinates: block upper triangular, with the weight
-`-1` on the diagonal of the second block and zero on the other three. -/
-def czxSquareConjInt : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
-  | (0, 0) => !![0, 0, 0, 0; 0, -1, 0, 0; 0, 0, 0, 0; 0, 0, 0, 0]
-  | (0, 1) => 0
-  | (1, 0) => 0
-  | (1, 1) => !![0, 2, 0, 2; 0, -1, 0, -1; 0, 0, 0, 0; 0, 0, 0, 0]
-
-theorem czxSquare_conj_int (i : Fin 2 × Fin 2) :
-    czxSquareGaugeInt * czxSquareInt i * czxSquareGaugeInvInt = czxSquareConjInt i := by
-  revert i
-  decide
-
-theorem czxSquare_conjMatrix (i : Fin 2 × Fin 2) :
-    conjMatrix czxSquareGauge (czxSquare i) =
-      (complexOfInt (czxSquareConjInt i)).submatrix czxSquareTau czxSquareTau := by
-  rw [czxSquareGauge, conjMatrix_gaugeOfMatrix, czxSquare_eq, ← complexOfInt_mul,
-    ← complexOfInt_mul, czxSquare_conj_int]
+/-- The first coordinate of each block of Example D: the weighted target at position `1` and the
+three zero slots at positions `0`, `2` and `3`. -/
+def czxSquarePos : BlockIndex oneSlot 3 → ℕ := Sum.elim (fun _ => 1) ![0, 2, 3]
 
 /-! ### The compression datum -/
-
-private theorem czxSquare_triangular_int (i : Fin 2 × Fin 2)
-    (x y : BlockSpace squareDim oneSlot 3) (h : czxSquareOrd y.1 < czxSquareOrd x.1) :
-    czxSquareConjInt i (czxSquareTau x) (czxSquareTau y) = 0 := by
-  revert i x y
-  decide
-
-private theorem czxSquare_matched_int (i : Fin 2 × Fin 2) (p q : Fin 1) :
-    czxSquareConjInt i (czxSquareTau ⟨Sum.inl oneSlotMem, p⟩)
-        (czxSquareTau ⟨Sum.inl oneSlotMem, q⟩) = negIdentityIntMPS i p q := by
-  obtain rfl : p = 0 := Subsingleton.elim p 0
-  obtain rfl : q = 0 := Subsingleton.elim q 0
-  revert i
-  decide
-
-private theorem czxSquare_unmatched_int (i : Fin 2 × Fin 2) (t : Fin 3) (p q : Fin 1) :
-    czxSquareConjInt i (czxSquareTau ⟨Sum.inr t, p⟩) (czxSquareTau ⟨Sum.inr t, q⟩) = 0 := by
-  revert i t p q
-  decide
 
 /-- **The multi-block asymmetric compression datum of Example D** (P5 note, Theorem 7.7,
 clauses (i)–(iii), for `ex:p5ft-czx`). -/
 def czxSquare_compression : MultiBlockCompression czxSquare oneSlot czxSquareTarget :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) czxSquareOrd czxSquareTau czxSquareGauge
-    czxSquareConjInt czxSquare_conjMatrix (fun _ => negIdentityIntMPS) czxSquareTarget_eq
-    (by exact czxSquare_triangular_int)
-    (fun i s p q => by
-      obtain rfl := eq_oneSlotMem s
-      exact czxSquare_matched_int i p q)
-    (by exact czxSquare_unmatched_int)
+  .ofRingFlag (Int.castRingHom ℂ) 3 czxSquarePos (by decide) (by decide) czxSquareInt czxSquare_eq
+    (fun _ => negIdentityIntMPS) czxSquareTarget_eq czxSquareGaugeInt czxSquareGaugeInvInt
+    (by decide) (by decide)
 
 /-! ### Consequences -/
 
@@ -221,20 +141,18 @@ def czxSquareLeft : Matrix (Fin 1) (Fin 4) ℂ := !![0, 0, -1, 0]
 def czxSquareRight : Matrix (Fin 4) (Fin 1) ℂ := !![1; 1; -1; -1]
 
 theorem czxSquare_left_eq : czxSquare_compression.left oneSlotMem = czxSquareLeft := by
-  rw [MultiBlockCompression.left_gaugeOfMatrix czxSquare_compression
-    (hG := czxSquareGaugeComplex_mul_inv) (hG' := czxSquareGaugeComplex_inv_mul) rfl]
+  refine (MultiBlockCompression.left_ofRingFlag _).trans
+    ((congrArg complexOfInt (show _ = !![0, 0, -1, 0] by decide)).trans ?_)
   ext i y
-  change ((czxSquareGaugeInt 1 y : ℤ) : ℂ) = czxSquareLeft i y
   fin_cases i
-  fin_cases y <;> norm_num [czxSquareGaugeInt, czxSquareLeft]
+  fin_cases y <;> simp [czxSquareLeft]
 
 theorem czxSquare_right_eq : czxSquare_compression.right oneSlotMem = czxSquareRight := by
-  rw [MultiBlockCompression.right_gaugeOfMatrix czxSquare_compression
-    (hG := czxSquareGaugeComplex_mul_inv) (hG' := czxSquareGaugeComplex_inv_mul) rfl]
+  refine (MultiBlockCompression.right_ofRingFlag _).trans
+    ((congrArg complexOfInt (show _ = !![1; 1; -1; -1] by decide)).trans ?_)
   ext x j
-  change ((czxSquareGaugeInvInt x 1 : ℤ) : ℂ) = czxSquareRight x j
   fin_cases j
-  fin_cases x <;> norm_num [czxSquareGaugeInvInt, czxSquareRight]
+  fin_cases x <;> simp [czxSquareRight]
 
 /-- **The explicit compression pair of Example D** (P5 note, `ex:p5ft-czx`): the note's
 witnesses `W = (0,0,-1,0)` and `V = (1,1,-1,-1)ᵀ` compress every word of the stacked tensor
