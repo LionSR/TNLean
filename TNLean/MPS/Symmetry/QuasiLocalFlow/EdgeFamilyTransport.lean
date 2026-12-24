@@ -152,7 +152,7 @@ theorem dress (h : IsApproxEdgeFamily l ψ T₁ T₂ u ω L R)
       congrArg (fun T : H n →L[ℂ] H n ↦ T (ψ n)) (e n).2
     have e2 := fun n ↦ congrArg (fun T : H n →L[ℂ] H n ↦ T (ψ n)) (e n).1
     simp only [e1]
-    exact hmap.trans (Eq.subst (motive := fun w ↦ ApproxEq l w _) (funext e2) (ApproxEq.refl _))
+    exact hmap.trans (.of_eq fun n ↦ (e2 n).symm)
   · have e := fun n ↦ dress_mul_aux (v := u k n) (uu g n) (k₁ n)
       (hcomm n _ (mul_mem (huT₁ g n _ (h.left_mem k n)) (h.left_mem g n)) _ (hK₂ n)).symm
       (hcomm n _ (h.left_mem (g * k) n) _ (hK₂ n)).symm
@@ -163,8 +163,7 @@ theorem dress (h : IsApproxEdgeFamily l ψ T₁ T₂ u ω L R)
     have e2 := fun n ↦ congrArg (fun T : H n →L[ℂ] H n ↦ ω g k • T (ψ n)) (e n).2
     simp only [map_smul] at hmap
     simp only [← humul] at e1 e2 hmap
-    exact (Eq.subst (motive := fun w ↦ ApproxEq l w _) (funext e1).symm hmap).trans
-      (Eq.subst (motive := fun w ↦ ApproxEq l w _) (funext e2) (ApproxEq.refl _))
+    exact (ApproxEq.of_eq e1).trans (hmap.trans (.of_eq fun n ↦ (e2 n).symm))
 
 /-- **Conjugation by symmetric unitaries.** Let `W` be unitaries that commute with the symmetries
 `u g` and carry `ψ` approximately to `φ`, up to a phase. If `L g`, `R g` are approximate edge
@@ -260,8 +259,6 @@ theorem conj (h : IsApproxEdgeFamily l ψ T₁ T₂ u ω L R) {W : ∀ n, H n �
     have a2 := (h.mul_approxEq g k).map nW
     have a3 := (step (h.norm_left_le (g * k)) (hLL' (g * k))).smul (ω g k)
     simp only [map_smul] at a2
-    refine a1.symm.trans (a2.trans (a3.trans ?_))
-    simpa only [smul_comm (ω g k)] using ApproxEq.refl (l := l) fun n ↦
-      θ n • ω g k • L' (g * k) n (φ n)
+    exact a1.symm.trans (a2.trans (a3.trans (.of_eq fun n ↦ smul_comm _ _ _)))
 
 end IsApproxEdgeFamily

@@ -61,6 +61,9 @@ variable {l : Filter ι} {v w x : ∀ n, H n}
 theorem refl (v : ∀ n, H n) : ApproxEq l v v := by
   simp [ApproxEq, tendsto_const_nhds]
 
+theorem of_eq (h : ∀ n, v n = w n) : ApproxEq l v w :=
+  funext h ▸ refl v
+
 theorem symm (h : ApproxEq l v w) : ApproxEq l w v := by
   simpa only [ApproxEq, norm_sub_rev] using h
 
