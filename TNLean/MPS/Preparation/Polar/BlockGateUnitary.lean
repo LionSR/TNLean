@@ -7,10 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
 import QICLean.Circuit.Compile.ChainUniversality
-import QICLean.Circuit.Compile.SwapRouting
 import QICLean.Circuit.Model.UnitaryPlacement
 import TNLean.MPS.Tensor.VaryingBond.Staircase
-import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # The unitary of one block after a change of basis of its input
