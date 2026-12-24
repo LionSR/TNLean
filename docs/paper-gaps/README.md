@@ -28,7 +28,7 @@ notes, are in the QICLean repository and are published at
 - [`pgvwc07_site_independent_scope`](pgvwc07_site_independent_scope.tex) (scope restriction, resolved): Scope of the Formal Site-Independent Construction Relative to PGVWC07
 - [`pgvwc07_ti_canonical_form_positive_blocks`](pgvwc07_ti_canonical_form_positive_blocks.tex) (local correction, resolved): Positive Block Dimensions in the PGVWC07 Canonical Form
 - [`pgvwc07_ti_canonical_form_scope`](pgvwc07_ti_canonical_form_scope.tex) (scope restriction, resolved): Scope of the Formal Canonical-Form Reductions Relative to PGVWC07
-- [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, resolved): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
+- [`pgvwc07_ti_uniqueness_scope`](pgvwc07_ti_uniqueness_scope.tex) (scope restriction, open): Scope of the Formal Block-Separation Lemmas Relative to PGVWC07 Uniqueness
 
 ## Cirac, Pérez-García, Schuch, Verstraete, *Matrix product density operators: renormalization fixed points and boundary theories*, arXiv:1606.00608
 
@@ -47,12 +47,12 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_bnt_uniqueness_zero_coefficient`](cpsv16_bnt_uniqueness_zero_coefficient.tex) (clarification, resolved): The Nonzero-Coefficient Convention for CPSV16 Canonical Forms
 - [`cpsv16_canonical_form_renormalization_flow_phase_gap`](cpsv16_canonical_form_renormalization_flow_phase_gap.tex) (false source, resolved): A Phase Obstruction to Canonical-Form Renormalization-Flow Convergence
 - [`cpsv16_cf_normalization_and_proportional_comparison`](cpsv16_cf_normalization_and_proportional_comparison.tex) (unfaithful, resolved): Canonical-Form Weight Normalization and the Proportional MPV Comparison
-- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
+- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, open): The Commuting-Form-to-SAL Implication for Simple MPDOs
 - [`cpsv16_decorrelation_slice_expansion_fix`](cpsv16_decorrelation_slice_expansion_fix.tex) (clarification, resolved): The marginal-support expansion in CPSV16 Appendix D.2
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11
 - [`cpsv16_example_4_12_normalization`](cpsv16_example_4_12_normalization.tex) (clarification, resolved): Normalization of the tensor printed in CPSV16 Example 4.12
-- [`cpsv16_examples_4_10_4_11_entropy`](cpsv16_examples_4_10_4_11_entropy.tex) (false source, resolved): Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11
+- [`cpsv16_examples_4_10_4_11_entropy`](cpsv16_examples_4_10_4_11_entropy.tex) (false source, open): Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11
 - [`cpsv16_figure11_fusion_coisometry`](cpsv16_figure11_fusion_coisometry.tex) (local correction, resolved): The Figure 11 Fusion Map Is a Coisometry onto the Active Sectors
 - [`cpsv16_figure11_per_pair_support`](cpsv16_figure11_per_pair_support.tex) (clarification, resolved): Per-Pair Support in the CPSV16 Figure 11 Decomposition
 - [`cpsv16_fixed_block_cancellation`](cpsv16_fixed_block_cancellation.tex) (local correction, resolved): The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem
@@ -237,10 +237,10 @@ notes, are in the QICLean repository and are published at
 - [`glm23_mpo_symmetric_mps_scope`](glm23_mpo_symmetric_mps_scope.tex) (scope restriction, open): Matrix Product Operator Symmetric States:\newline Formalized Layers and Remaining Scope
 - [`glm23_multiplicity_l_indices`](glm23_multiplicity_l_indices.tex) (local correction, resolved): Typed Multiplicity Indices for the Coupled Pentagon
 - [`glm23_pbc_group_mpo_single_shift`](glm23_pbc_group_mpo_single_shift.tex) (local correction, resolved): One Left Shift per Site in the Periodic Group Operators
-- [`glm23_reps3_su24_module_list`](glm23_reps3_su24_module_list.tex) (scope restriction, resolved): The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists
+- [`glm23_reps3_su24_module_list`](glm23_reps3_su24_module_list.tex) (scope restriction, open): The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists
 - [`glm23_reps3_z3_table`](glm23_reps3_z3_table.tex) (false source, resolved): The $\mathbb Z_3$ Phase of $\mathrm{Rep}(S_3)$: the Printed Action of $\psi$
 - [`glm23_time_reversal_l_symbol`](glm23_time_reversal_l_symbol.tex) (local correction, resolved): The L-Symbol Relation Imposed by Time Reversal
-- [`glm23_wha_parent_completion`](glm23_wha_parent_completion.tex) (scope restriction, resolved): Weak-Hopf Parent Terms: Support Averaging and Ambient Completion
+- [`glm23_wha_parent_completion`](glm23_wha_parent_completion.tex) (scope restriction, open): Weak-Hopf Parent Terms: Support Averaging and Ambient Completion
 - [`glm23_z2z2_anomaly_detector_scope`](glm23_z2z2_anomaly_detector_scope.tex) (scope restriction, resolved): The Anomaly Class of the Two-Qubit $\mathbb{Z}_2\times\mathbb{Z}_2$ Tensors: From Detector Values to the Class
 
 ## Garre-Rubio, Schuch, *Fractional domain wall statistics in spin chains with anomalous symmetries*, arXiv:2405.00439
