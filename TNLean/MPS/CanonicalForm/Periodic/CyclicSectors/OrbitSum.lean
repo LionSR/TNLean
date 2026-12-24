@@ -13,8 +13,8 @@ import Mathlib.Analysis.Matrix.Order
 
 This file contains the orbit-sum calculations used in the
 sector-irreducibility argument. Starting from cyclic sector projections, it
-shows that the orbit sum of an element fixed by the period map is fixed by the
-one-step map, and that orbit iterates stay in the expected sector.
+shows that orbit iterates stay in the expected sector and that the full orbit
+sum of a cyclic sector projection is `1`.
 
 ## Main statements
 
@@ -22,6 +22,8 @@ one-step map, and that orbit iterates stay in the expected sector.
   `Q` is fixed by `T^[m]`.
 * `orbit_iterate_supported_on_shifted_sector` — the `l`-th iterate stays in the
   shifted sector.
+* `orbitSumProjection_eq_one_of_full_sector` — the orbit sum of a full sector
+  projection is the identity.
 
 ## Tags
 
@@ -155,5 +157,58 @@ theorem orbit_iterate_supported_on_shifted_sector
           _ = k - ((⟨n, hn⟩ : Fin m) + 1) := by abel
           _ = k - ⟨n + 1, hn1⟩ := by rw [hsucc_fin]
       simpa [hshift] using And.intro hright hleft
+
+/-- The orbit sum of a full cyclic sector projection is the identity. -/
+theorem orbitSumProjection_eq_one_of_full_sector
+    [NeZero m]
+    {T : MatrixEnd D}
+    (P : Fin m → MatrixAlg D)
+    (hPsum : ∑ k : Fin m, P k = 1)
+    (hcyclic : ∀ k : Fin m, T (P (k + 1)) = P k)
+    (k : Fin m) :
+    orbitSumProjection (D := D) (m := m) T (P k) = 1 := by
+  have hiter :
+      ∀ l : Fin m, (T ^ (l : ℕ)) (P k) = P (k - l) := by
+    suffices hmain :
+        ∀ n : ℕ, ∀ hn : n < m,
+          (T ^ n) (P k) = P (k - ⟨n, hn⟩) by
+      intro l
+      simpa using hmain (l : ℕ) l.is_lt
+    intro n
+    induction n with
+    | zero =>
+        intro _hn
+        simp
+    | succ n ih =>
+        intro hn1
+        have hn : n < m := Nat.lt_of_succ_lt hn1
+        let j : Fin m := k - ⟨n, hn⟩
+        have hcyclic_j : T (P j) = P (j - 1) := by
+          simpa [j] using hcyclic (j - 1)
+        have hsucc_fin : (⟨n, hn⟩ : Fin m) + 1 = ⟨n + 1, hn1⟩ := by
+          ext
+          simp [Fin.val_add, Nat.mod_eq_of_lt hn1]
+        have hshift : j - 1 = k - ⟨n + 1, hn1⟩ := by
+          calc
+            j - 1 = k - (⟨n, hn⟩ : Fin m) - 1 := by rfl
+            _ = k - ((⟨n, hn⟩ : Fin m) + 1) := by abel
+            _ = k - ⟨n + 1, hn1⟩ := by rw [hsucc_fin]
+        calc
+          (T ^ (n + 1)) (P k) = T ((T ^ n) (P k)) := by
+              simp [pow_succ']
+          _ = T (P j) := by rw [ih hn]
+          _ = P (j - 1) := hcyclic_j
+          _ = P (k - ⟨n + 1, hn1⟩) := by rw [hshift]
+  calc
+    orbitSumProjection (D := D) (m := m) T (P k)
+        = ∑ l : Fin m, P (k - l) := by
+            refine Finset.sum_congr rfl ?_
+            intro l _
+            exact hiter l
+    _ = ∑ j : Fin m, P j := by
+          refine Fintype.sum_equiv (Equiv.subLeft k) (fun l : Fin m => P (k - l)) P ?_
+          intro l
+          simp [Equiv.subLeft_apply]
+    _ = 1 := hPsum
 
 end MPSTensor

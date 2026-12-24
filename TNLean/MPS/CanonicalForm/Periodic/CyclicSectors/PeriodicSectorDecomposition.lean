@@ -247,7 +247,7 @@ MPV family, satisfy the cyclic-sector relations, have nonzero bond dimensions,
 and obey the corner-letter identity. The normality and non-repetition
 conclusions of Lemma bdcf are stated separately below, for example in
 `sectorBlocked_isNormal_of_isPeriodic` and
-`sectorBlocks_not_gaugePhaseEquiv_of_ne`. -/
+`not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces`. -/
 theorem exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic
     (A : MPTensor α (Fin D)) {m : ℕ}
     (hP : IsPeriodic m A) :

@@ -449,9 +449,9 @@ sector families are placed over a common blocked alphabet.
     zero. Since $\rho>0$, the difference vanishes.
 \end{proof}
 
-\begin{lemma}[Fixed elements of a cyclic sector]%
-    \label{thm:sector_fixed_elements}
-    \lean{MPSTensor.sector_supported_pow_fixed_eq_smul_projection}
+\begin{lemma}[Fixed-point algebra rigidity on cyclic sectors]%
+    \label{thm:sector_fixed_point_algebra_rigidity}
+    \lean{MPSTensor.sectorFixedPointAlgebraRigidity_of_irreducible_tp}
     \leanok
     \uses{def:irreducible_tensor,def:transfer_map}
     Let $A$ be an irreducible MPS tensor with positive bond dimension and
@@ -462,8 +462,12 @@ sector families are placed over a common blocked alphabet.
                   & \E_{A^\dagger}(P_{k+1}) & =P_k.
         \notag
     \end{align}
-    If $X\in P_k\MN{D}P_k$ is fixed by $(\E_{A^\dagger})^m$, then $X=cP_k$ for
-    some $c\in\C$.
+    If $X,Y\in P_k\MN{D}P_k$ are fixed by $(\E_{A^\dagger})^m$, then
+    \begin{align}
+        \E_{A^\dagger}(XY)
+         & =\E_{A^\dagger}(X)\E_{A^\dagger}(Y).
+        \notag
+    \end{align}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -496,7 +500,9 @@ sector families are placed over a common blocked alphabet.
     is fixed by $\E_{A^\dagger}$. By
     Lemma~\ref{thm:irreducible_unital_scalar_fixed_point}, $R_X=c\Id$.
     Orthogonality of the cyclic sectors and the multiplicative-domain
-    identities give $X=P_kR_XP_k=cP_k$.
+    identities give $X=P_kR_XP_k=cP_k$. Similarly, $Y=c'P_k$. Since
+    $\E_{A^\dagger}(P_k)=P_{k-1}$, both sides of the required identity equal
+    $cc'P_{k-1}$.
 \end{proof}
 
 \begin{lemma}[Sector irreducibility for the adjoint blocked map]%
@@ -513,11 +519,12 @@ sector families are placed over a common blocked alphabet.
 
 \begin{proof}
     \leanok
-    \uses{thm:adjoint_corner_fixed_of_preserved,thm:sector_fixed_elements}
-    Let $Q\le P_u$ be an orthogonal projection whose corner is preserved by
-    $(\E_{A^\dagger})^m$. Then $(\E_{A^\dagger})^m(Q)=Q$ by
-    Lemma~\ref{thm:adjoint_corner_fixed_of_preserved}, so $Q=cP_u$ by
-    Lemma~\ref{thm:sector_fixed_elements}. Since $Q^2=Q$, either $Q=0$ or $Q=P_u$.
+    The unital adjoint transfer permutes the cyclic projections, so each
+    lies in its multiplicative domain. A fixed subprojection of the $m$-step
+    map in one corner lies in the corner fixed-point algebra. Its cyclic
+    translates give mutually orthogonal projections whose sum is fixed by
+    the one-step map. Irreducibility forces the sum to be zero or the
+    identity. Compression to the original corner gives the conclusion.
 \end{proof}
 
 \begin{definition}[Primitive irreducible cyclic-sector decomposition]%
