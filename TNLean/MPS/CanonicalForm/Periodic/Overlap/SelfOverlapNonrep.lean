@@ -295,13 +295,12 @@ section SelfOverlap
 ## Periodic overlap dichotomy: self-overlap
 
 This module contains the self-overlap results from the first paragraph of
-Appendix A of arXiv:1708.00029, using the cyclic-sector setup and auxiliary
-non-repetition lemmas developed in `SelfOverlapSetup`.
+Appendix A of arXiv:1708.00029, using the cyclic-sector decomposition and the
+off-diagonal vanishing lemma above.
 
 ### Main declarations
 
-* `sectorOverlap_tendsto_delta_of_cyclicSectorDecomp`
-* `blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp`
+* `sectorBlocks_not_gaugePhaseEquiv_of_ne`
 * `periodicSelfOverlap_tendsto`
 
 ### References
@@ -318,17 +317,11 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] {D : ℕ}
 
-/-- Distinct compressed cyclic sectors cannot be gauge-phase equivalent.
+/-- Distinct compressed sectors of a cyclic sector decomposition are not gauge-phase
+equivalent.
 
-This is the **non-repetition** half of Lemma bdcf of arXiv:1708.00029
-(the proof is at lines 409--423): the blocks C_u = P_u A^{(m)} of a periodic
-block form a basis of *non-repeated* normal tensors. The hypotheses here repackage
-the Lemma bdcf hypotheses: `P` are the orthogonal projectors of the off-diagonal
-decomposition (`hPproj`, `hPsum`), `hCyclic` is the adjoint-transfer shift
-𝓔_A^{*}(P_{k+1}) = P_k, `hComm` is the commutation of each P_k with the
-blocked letters, and `hTrace` realizes each compressed MPV as
-tr(P_k · Kraus.evalWord …). The orthogonality P_u P_v = 0 (u ≠ v) is the
-off-diagonal support condition.
+This is the non-repetition half of Lemma `bdcf` of arXiv:1708.00029, lines 404--423: the
+blocks C_u = P_u A^{(m)} of a periodic block are non-repeated normal tensors.
 
 **Paper's argument (Lemma bdcf, lines 409--423).** Since `A` is a periodic
 block, 𝓔_A is irreducible with peripheral spectrum {ω^r}_{r=0}^{m-1},
@@ -350,102 +343,7 @@ argument requires `A` to be a periodic (irreducible) block: that is what gives
 it the statement is FALSE — the bare cyclic-projection data (orthogonal `P_k`
 summing to `1`, the adjoint shift, blocked commutation, the trace formula) is
 consistent with a *reducible* `A` (e.g. `B ⊕ B` for an irreducible period-`m`
-block `B`) whose distinct sectors are gauge-phase equivalent. `hP` is supplied at
-the unique call site `sectorBlocks_not_gaugePhaseEquiv_of_ne`. -/
-private lemma not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {dim : Fin m → ℕ}
-    (blocks :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    {P : Fin m → MatrixAlg D}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hCyclic :
-      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    (hComm :
-      ∀ k (i : Fin m → α),
-        P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
-    (hTrace :
-      ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-        mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
-    {φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
-    (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-          (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-          (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
-    (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
-    (hStar : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k Xᴴ).val = ((φ k X).val)ᴴ)
-    (hLetter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
-    {V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ}
-    (hV_iso : ∀ k, (V k)ᴴ * V k = 1)
-    (hV_range : ∀ k, V k * (V k)ᴴ = P k)
-    (hEmbed : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k X).val = V k * X * (V k)ᴴ)
-    (hNondeg : ∀ k, dim k ≠ 0)
-    {u v : Fin m} (hdim : dim v = dim u)
-    (hOrth : P u * P v = 0) :
-    ¬ GaugePhaseEquiv
-      (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim.symm) (blocks u))
-      (blocks v) := by
-  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
-  intro hGPE
-  have hCyclicDecomp : IsCyclicSectorDecomp A blocks :=
-    ⟨P, φ, hPproj, hPsum, hCyclic, hComm, hTrace, hIntertwine, hMul, hStar⟩
-  have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
-    (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-      A hP blocks hCyclicDecomp v).2
-  have hCorner_u : ∀ i : (Fin m → α),
-      V u * blocks u i * (V u)ᴴ = P u * (Kraus.block A m) i * P u := by
-    intro i
-    calc
-      V u * blocks u i * (V u)ᴴ = (φ u (blocks u i)).val := by
-        exact (hEmbed u (blocks u i)).symm
-      _ = P u * (Kraus.block A m) i * P u := hLetter u i
-  have hCorner_v : ∀ i : (Fin m → α),
-      V v * blocks v i * (V v)ᴴ = P v * (Kraus.block A m) i * P v := by
-    intro i
-    calc
-      V v * blocks v i * (V v)ᴴ = (φ v (blocks v i)).val := by
-        exact (hEmbed v (blocks v i)).symm
-      _ = P v * (Kraus.block A m) i * P v := hLetter v i
-  -- The gauge-phase relation gives a nonzero vector in the `(u,v)` corner; the
-  -- period-transfer contradiction then forces it to vanish.
-  obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig⟩ :
-      ∃ (U : MatrixAlg D) (ζ : ℂ), ‖ζ‖ = 1 ∧ U ≠ 0 ∧ U = P u * U * P v ∧
-        ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m) U = ζ • U := by
-    have : NeZero (dim u) := ⟨hNondeg u⟩
-    obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig_block⟩ :=
-      exists_offDiag_eigenvector_of_gaugePhase_cast_left
-        (D := D) (β := Fin m → α) (Du := dim u) (Dv := dim v) hdim
-        (C := Kraus.block A m) (Au := blocks u) (Av := blocks v)
-        (hBlocks_lc u) (hBlocks_lc v) hIrr_v
-        (fun i => hComm u i) (fun i => hComm v i)
-        (hV_iso u) (hV_iso v) (hV_range u) (hV_range v)
-        hCorner_u hCorner_v hGPE
-    refine ⟨U, ζ, hζ, hU_ne, hSupp, ?_⟩
-    simpa [Kraus.transferMap_block] using hEig_block
-  exact hU_ne
-    (offDiag_eigenvector_eq_zero_of_isPeriodic A hP hPproj hPsum hCyclic hOrth
-      hζ hSupp hEig)
-
-/-- Distinct compressed sectors of a cyclic sector decomposition are not gauge-phase
-equivalent.
-
-Source: DCCSP17, arXiv:1708.00029, Lemma `bdcf`, lines 404--423.
-A hypothetical gauge-phase equivalence produces a nonzero peripheral
-eigenvector supported between two distinct cyclic corners. Periodicity of
-the original irreducible tensor forces this eigenvector to vanish.
-The periodicity hypothesis is essential: orthogonality of the corners alone
-does not exclude gauge-phase equivalent sectors. -/
+block `B`) whose distinct sectors are gauge-phase equivalent. -/
 lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
     (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
     (hP : IsPeriodic m A)
@@ -489,207 +387,48 @@ lemma sectorBlocks_not_gaugePhaseEquiv_of_ne
     ¬ GaugePhaseEquiv
       (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocks u))
       (blocks v) := by
-  have hPairwise : Pairwise fun i j : Fin m => P i * P j = 0 :=
-    pairwise_mul_zero_of_orthogonalProjection_sum_one P hPproj hPsum
-  have hOrth : P u * P v = 0 := hPairwise huv
-  exact
-    not_gaugePhaseEquiv_of_orthogonal_cyclicSector_traces
-      A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
-      hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg hdim.symm hOrth
-
-/-- Sector-asymptotic step for the self-overlap proof.
-
-After blocking by the period, the cyclic sector decomposition should make each
-compressed sector a primitive normalized tensor, while distinct sectors are
-asymptotically orthogonal.
-
-This theorem isolates the passage from cyclic-sector decomposition data to the
-overlap-asymptotic statement. -/
-private theorem sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {dim : Fin m → ℕ}
-    (blocks :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    {P : Fin m → MatrixAlg D}
-    {φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hCyclicP :
-      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    (hComm :
-      ∀ k (i : Fin m → α),
-        P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
-    (hTrace :
-      ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-        mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
-    (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-          (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-          (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
-    (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
-    (hStar : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k Xᴴ).val = ((φ k X).val)ᴴ)
-    (hLetter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
-    {V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ}
-    (hV_iso : ∀ k, (V k)ᴴ * V k = 1)
-    (hV_range : ∀ k, V k * (V k)ᴴ = P k)
-    (hEmbed : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k X).val = V k * X * (V k)ᴴ)
-    (hNondeg : ∀ k, dim k ≠ 0)
-    (u v : Fin m) :
-    Tendsto
-      (fun k => mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) k)
-      atTop (nhds (if u = v then (1 : ℂ) else 0)) := by
-  classical
-  have hCyclic : IsCyclicSectorDecomp A blocks :=
+  have hOrth : P u * P v = 0 :=
+    pairwise_mul_zero_of_orthogonalProjection_sum_one P hPproj hPsum huv
+  have : NeZero D := ⟨hP.bondDim_ne_zero⟩
+  intro hGPE
+  have hCyclicDecomp : IsCyclicSectorDecomp A blocks :=
     ⟨P, φ, hPproj, hPsum, hCyclicP, hComm, hTrace, hIntertwine, hMul, hStar⟩
-  by_cases huv : u = v
-  · subst v
+  have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
+    (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
+      A hP blocks hCyclicDecomp v).2
+  have hCorner_u : ∀ i : (Fin m → α),
+      V u * blocks u i * (V u)ᴴ = P u * (Kraus.block A m) i * P u := by
+    intro i
+    calc
+      V u * blocks u i * (V u)ᴴ = (φ u (blocks u i)).val := by
+        exact (hEmbed u (blocks u i)).symm
+      _ = P u * (Kraus.block A m) i * P u := hLetter u i
+  have hCorner_v : ∀ i : (Fin m → α),
+      V v * blocks v i * (V v)ᴴ = P v * (Kraus.block A m) i * P v := by
+    intro i
+    calc
+      V v * blocks v i * (V v)ᴴ = (φ v (blocks v i)).val := by
+        exact (hEmbed v (blocks v i)).symm
+      _ = P v * (Kraus.block A m) i * P v := hLetter v i
+  -- The gauge-phase relation gives a nonzero vector in the `(u,v)` corner; the
+  -- period-transfer contradiction then forces it to vanish.
+  obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig⟩ :
+      ∃ (U : MatrixAlg D) (ζ : ℂ), ‖ζ‖ = 1 ∧ U ≠ 0 ∧ U = P u * U * P v ∧
+        ((Kraus.mapLM (ι := α) (n := Fin D) A) ^ m) U = ζ • U := by
     have : NeZero (dim u) := ⟨hNondeg u⟩
-    obtain ⟨hPrim, hIrr⟩ :=
-      primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hCyclic u
-    obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix, htr, hgap⟩ :=
-      Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
-        (blocks u) hIrr (hBlocks_lc u) hPrim
-    have hSelf :
-        Tendsto
-          (fun k =>
-            mpvOverlap (α := (Fin m → α)) (blocks u) (blocks u) k)
-          atTop (nhds (1 : ℂ)) :=
-      mpvOverlap_tendsto_one_of_transfer_spectralRadius_compl_lt_one
-        (blocks u) (hBlocks_lc u) ρ hρ_fix hρ_ne hρ_psd (by
-          simpa using hgap)
-    simpa using hSelf
-  · have hIrr_u : Kraus.IsIrreducibleFamily (blocks u) :=
-      (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hCyclic u).2
-    have hIrr_v : Kraus.IsIrreducibleFamily (blocks v) :=
-      (primitive_and_irreducible_sectorBlocks_of_cyclicDecomp
-        A hP blocks hCyclic v).2
-    have : NeZero (dim u) := ⟨hNondeg u⟩
-    have : NeZero (dim v) := ⟨hNondeg v⟩
-    by_cases hdim : dim u = dim v
-    · have hNot :
-          ¬ GaugePhaseEquiv
-            (cast (congr_arg (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim) (blocks u))
-            (blocks v) :=
-        sectorBlocks_not_gaugePhaseEquiv_of_ne
-          A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
-          hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg huv hdim
-      have hZero :
-          Tendsto
-            (fun k =>
-              mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) k)
-            atTop (nhds (0 : ℂ)) :=
-        mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
-          hdim (blocks u) (blocks v) hIrr_u hIrr_v
-          (hBlocks_lc u) (hBlocks_lc v) hNot
-      simpa [huv] using hZero
-    · have hZero :
-          Tendsto
-            (fun k =>
-              mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) k)
-            atTop (nhds (0 : ℂ)) :=
-        mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
-          (blocks u) (blocks v) hIrr_u hIrr_v
-          (hBlocks_lc u) (hBlocks_lc v) hdim
-      simpa [huv] using hZero
-
-/-- Self-overlap limit for a blocked tensor from a cyclic sector decomposition.
-
-If `Kraus.block A m` splits as the sum of compressed cyclic sector tensors
-`blocks u`, each sector is normalized to have self-overlap tending to `1`, and
-distinct sectors are asymptotically orthogonal. Expanding the blocked
-self-overlap as the finite double sum over sector overlaps therefore gives the
-limit `m`, one contribution from each sector. -/
-private theorem blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp
-    (A : MPTensor α (Fin D)) {m : ℕ} [NeZero m]
-    (hP : IsPeriodic m A)
-    {dim : Fin m → ℕ}
-    (blocks :
-      (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (hBlocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocks k i)ᴴ * blocks k i = 1)
-    (hBlocks_mpv :
-      SameMPV (Kraus.block A m)
-        (toTensorFromBlocks (μ := fun _ => 1) blocks))
-    {P : Fin m → MatrixAlg D}
-    {φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)}
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hCyclicP :
-      ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    (hComm :
-      ∀ k (i : Fin m → α),
-        P k * (Kraus.block A m) i = (Kraus.block A m) i * P k)
-    (hTrace :
-      ∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-        mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace)
-    (hIntertwine : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-          (fun i => (blocks k i)ᴴ) X)).val =
-        Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-          (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
-    (hMul : ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
-    (hStar : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k Xᴴ).val = ((φ k X).val)ᴴ)
-    (hLetter : ∀ k (i : Fin m → α),
-      (φ k (blocks k i)).val = P k * (Kraus.block A m) i * P k)
-    {V : (k : Fin m) → Matrix (Fin D) (Fin (dim k)) ℂ}
-    (hV_iso : ∀ k, (V k)ᴴ * V k = 1)
-    (hV_range : ∀ k, V k * (V k)ᴴ = P k)
-    (hEmbed : ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-      (φ k X).val = V k * X * (V k)ᴴ)
-    (hNondeg : ∀ k, dim k ≠ 0) :
-    Tendsto
-      (fun k => mpvOverlap (α := (Fin m → α))
-        (Kraus.block A m)
-        (Kraus.block A m) k)
-      atTop (nhds (m : ℂ)) := by
-  classical
-  have hOverlap_eq : ∀ N,
-      mpvOverlap (α := (Fin m → α))
-          (Kraus.block A m)
-          (Kraus.block A m) N =
-        ∑ u : Fin m, ∑ v : Fin m,
-          mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N := by
-    intro N
-    exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
-      (Kraus.block A m)
-      (Kraus.block A m)
-      blocks blocks hBlocks_mpv hBlocks_mpv N
-  have hInner : ∀ u : Fin m,
-      Tendsto
-        (fun N => ∑ v : Fin m,
-          mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N)
-        atTop (nhds (∑ v : Fin m, if u = v then (1 : ℂ) else 0)) := by
-    intro u
-    exact tendsto_finsetSum (s := Finset.univ) fun v _ =>
-      sectorOverlap_tendsto_delta_of_cyclicSectorDecomp
-        A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
-        hIntertwine hMul hStar hLetter hV_iso hV_range hEmbed hNondeg u v
-  have hSum :
-      Tendsto
-        (fun N => ∑ u : Fin m, ∑ v : Fin m,
-          mpvOverlap (α := (Fin m → α)) (blocks u) (blocks v) N)
-        atTop (nhds (∑ u : Fin m, ∑ v : Fin m, if u = v then (1 : ℂ) else 0)) := by
-    exact tendsto_finsetSum (s := Finset.univ) fun u _ => hInner u
-  have hLimit :
-      (∑ u : Fin m, ∑ v : Fin m, if u = v then (1 : ℂ) else 0) = (m : ℂ) := by
-    simp
-  simpa [hLimit] using Filter.Tendsto.congr (fun N => (hOverlap_eq N).symm) hSum
+    obtain ⟨U, ζ, hζ, hU_ne, hSupp, hEig_block⟩ :=
+      exists_offDiag_eigenvector_of_gaugePhase_cast_left
+        (D := D) (β := Fin m → α) (Du := dim u) (Dv := dim v) hdim.symm
+        (C := Kraus.block A m) (Au := blocks u) (Av := blocks v)
+        (hBlocks_lc u) (hBlocks_lc v) hIrr_v
+        (fun i => hComm u i) (fun i => hComm v i)
+        (hV_iso u) (hV_iso v) (hV_range u) (hV_range v)
+        hCorner_u hCorner_v hGPE
+    refine ⟨U, ζ, hζ, hU_ne, hSupp, ?_⟩
+    simpa [Kraus.transferMap_block] using hEig_block
+  exact hU_ne
+    (offDiag_eigenvector_eq_zero_of_isPeriodic A hP hPproj hPsum hCyclicP hOrth
+      hζ hSupp hEig)
 
 /-- Self-overlap of a periodic tensor: `⟨V_N(A)|V_N(A)⟩ = tr(E_A^N)`, and
 since the peripheral eigenvalues are `m`-th roots of unity, each contributing 1
@@ -710,20 +449,41 @@ theorem periodicSelfOverlap_tendsto
       ∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k := by
     intro k
     simpa [cyclicNextOfPos, Fin.add_def] using hCyclicRaw k
+  have hCyclic : IsCyclicSectorDecomp A blocks :=
+    ⟨P, φ, hPproj, hPsum, hCyclicP, hComm, hTrace, hIntertwine, hMul, hStar⟩
+  have hSector := primitive_and_irreducible_sectorBlocks_of_cyclicDecomp A hP blocks hCyclic
+  have (u : Fin m) : NeZero (dim u) := ⟨hNondeg u⟩
+  -- Each sector has asymptotic norm one, and distinct sectors are asymptotically orthogonal.
+  have hDelta (u v : Fin m) :
+      Tendsto (fun k => mpvOverlap (blocks u) (blocks v) k) atTop
+        (nhds (if u = v then (1 : ℂ) else 0)) := by
+    by_cases huv : u = v
+    · subst v
+      obtain ⟨ρ, hρ_psd, hρ_ne, hρ_fix, htr, hgap⟩ :=
+        Kraus.spectralRadius_compl_lt_one_of_peripheralPrimitive_of_irreducible
+          (blocks u) (hSector u).2 (hBlocks_lc u) (hSector u).1
+      simpa using mpvOverlap_tendsto_one_of_transfer_spectralRadius_compl_lt_one
+        (blocks u) (hBlocks_lc u) ρ hρ_fix hρ_ne hρ_psd (by simpa using hgap)
+    · rw [ite_eq_right huv]
+      by_cases hdim : dim u = dim v
+      · exact mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
+          hdim (blocks u) (blocks v) (hSector u).2 (hSector v).2 (hBlocks_lc u) (hBlocks_lc v)
+          (sectorBlocks_not_gaugePhaseEquiv_of_ne
+            A hP blocks hBlocks_lc hPproj hPsum hCyclicP hComm hTrace
+            hIntertwine hMul hStar hLetterRaw hV_iso hV_range hEmbed hNondeg huv hdim)
+      · exact mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP
+          (blocks u) (blocks v) (hSector u).2 (hSector v).2 (hBlocks_lc u) (hBlocks_lc v) hdim
   have hBlocked :
-      Tendsto
-        (fun k => mpvOverlap (α := (Fin m → α))
-          (Kraus.block A m)
-          (Kraus.block A m) k)
-        atTop (nhds (m : ℂ)) :=
-    blockTensor_selfOverlap_tendsto_of_cyclicSectorDecomp
-      A hP blocks hBlocks_lc hBlocks_mpv hPproj hPsum hCyclicP hComm hTrace
-      hIntertwine hMul hStar hLetterRaw hV_iso hV_range hEmbed hNondeg
+      Tendsto (fun k => mpvOverlap (Kraus.block A m) (Kraus.block A m) k) atTop
+        (nhds (m : ℂ)) := by
+    have hSum := tendsto_finsetSum Finset.univ fun u _ =>
+      tendsto_finsetSum Finset.univ fun v _ => hDelta u v
+    simpa using hSum.congr fun N => (mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one
+      (Kraus.block A m) (Kraus.block A m) blocks blocks hBlocks_mpv hBlocks_mpv N).symm
   refine hBlocked.congr' ?_
   filter_upwards with k
   rw [mpvOverlap_block_self_eq]
   simp [Nat.mul_comm]
-
 
 end MPSTensor
 
