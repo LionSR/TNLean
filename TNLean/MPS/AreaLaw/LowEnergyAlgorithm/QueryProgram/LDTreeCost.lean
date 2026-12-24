@@ -42,6 +42,11 @@ each query is charged an explicit textbook polynomial cost in its declared dimen
 bond budgets, arithmetic is exact, and the implementation behind each oracle answer is left
 abstract; see `docs/paper-gaps/alvv16_cost_model.tex`.
 
+**Scope restriction (fixed margin):** the constant `C` is chosen after `μ` and before `L`, whereas
+Theorem `t:alg2` (line 1869) allows `μ = Ω(1 / log n)` to decrease with the length. The accuracy and
+probability statements of `SoftLDPrintedNodeTreeOutput` hold for every `μ`; the cost bound for `μ`
+depending on `L` is not proved. See `docs/paper-gaps/alvv16_cost_model.tex`.
+
 **Local fix (state count, sampling, and lower-estimate convention):** exact-margin Ritz extraction
 yields `dim G(etaLD - μ)` states rather than the false-source full-window count `dim G(etaLD)`;
 sampling is parametrized by `β = 1 / L²` (giving success probability `> 1 - 1 / L`); soft
