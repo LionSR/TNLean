@@ -16,245 +16,75 @@
 \maketitle
 \gapnote{false-source}{resolved}
 
-\section{The assertion}
+\section{The source statement}
 
-The gauge-consistency step in the Fundamental Theorem for injective PEPS
-asserts that two vertex-injective tensors on a simple graph which generate the
-same state are related by one global family of edge gauges
-\cite{Molnar2018NormalPEPS}. After the source equation labelled
-\path{eq:inj_equal_edge}, blocking one vertex against its complement gives a
-scalar proportionality
+The Fundamental Theorem for injective PEPS in Ref.~\cite{Molnar2018NormalPEPS}
+says that two injective tensor families $A,B$ on a simple graph $G=(V,E)$ that
+generate the same state are related by one family of invertible edge gauges
+$X=(X_e)_{e\in E}$. In the proof, after the equation labelled
+\path{eq:inj_equal_edge}, blocking one vertex against its complement gives
+nonzero scalars with
 \begin{align}
     A_v
-        &= \lambda_v\,\widetilde B_v.
+     & = \lambda_v\,\widetilde B_v,
     \label{eq:peps_gaugeConsistency_connectivity_gap_vertex_proportionality}
 \end{align}
-The source then states that ``the constants $\lambda_v$ can be incorporated
-into the gauge transformations''
-\cite{Molnar2018NormalPEPS}.\footnote{Repository source:
-\path{Papers/1804.04964/paper_normal.tex:1207}.}
-
-For a graph $G=(V,E)$, let $X=(X_e)_{e\in E}$ be one global family of
-invertible edge gauges, and let
-$\operatorname{gaugeVertex}(A,X)_v$ denote its oriented action on the tensor
-$A_v$. The formal gauge-consistency statement requires
-\begin{align}
-    B_v(\eta)_\sigma
-        &= \operatorname{gaugeVertex}(A,X)_v(\eta)_\sigma
-    \label{eq:peps_gaugeConsistency_connectivity_gap_formal_gauge_consistency}
-\end{align}
-for every $v$, virtual configuration $\eta$, and physical index $\sigma$.
-This is the conclusion of \leanid{TNLean.PEPS.fundamentalTheorem_PEPS} once the
-bond spaces of the two tensors are identified.
+where $\widetilde B$ is $B$ with the edge gauges absorbed. The source then says
+that ``the constants $\lambda_v$ can be incorporated into the gauge
+transformations'' (line~1207 of \path{Papers/1804.04964/paper_normal.tex}).
+This needs $G$ to be connected, which is not stated.
 
 \section{Failure without connectivity}
 
-The reduction to the vertex scalars in
-Eq.~\ref{eq:peps_gaugeConsistency_connectivity_gap_vertex_proportionality} is
-correct. Their absorption into edge gauges is not valid on an arbitrary graph.
-
-Fix an orientation of each edge. To absorb the nonzero vertex scalars
-$\lambda_v$, one needs nonzero edge scalars $s=(s_e)_{e\in E}$. Define the
-oriented endpoint scalar by
-\begin{align}
-    s_{v,e}
-        &=
-        \begin{cases}
-            s_e, & \text{if $v$ is the tail of $e$},\\
-            s_e^{-1}, & \text{if $v$ is the head of $e$}.
-        \end{cases}
-    \label{eq:peps_gaugeConsistency_connectivity_gap_oriented_edge_scalar}
-\end{align}
-Absorption requires the incidence equations
+Orient every edge. Absorbing the $\lambda_v$ requires nonzero edge scalars
+$s_e$ with
 \begin{align}
     \prod_{e\ni v}s_{v,e}
-        &= \lambda_v^{-1}
-        \qquad\text{for every }v\in V.
+     & = \lambda_v^{-1}
+    \quad\text{for every }v,
+     & s_{v,e}
+     & =
+    \begin{cases}
+        s_e,      & \text{if $v$ is the tail of $e$}, \\
+        s_e^{-1}, & \text{if $v$ is the head of $e$}.
+    \end{cases}
     \label{eq:peps_gaugeConsistency_connectivity_gap_incidence_equations}
 \end{align}
-For every connected component $C\subseteq V$, multiplying the left-hand sides
-of Eq.~\ref{eq:peps_gaugeConsistency_connectivity_gap_incidence_equations}
-cancels each edge scalar against its inverse:
+In the product of these equations over a connected component $C$ every edge
+scalar cancels its inverse, so a solution exists only if
 \begin{align}
-    \prod_{v\in C}\prod_{e\ni v}s_{v,e}
-        &= 1.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_component_cancellation}
-\end{align}
-Thus the reciprocal vertex-scalar family is absorbable only if
-\begin{align}
-    \prod_{v\in C}\lambda_v^{-1}
-        &= 1
-        \qquad\text{for every connected component }C.
+    \prod_{v\in C}\lambda_v
+     & = 1
+    \quad\text{for every connected component }C.
     \label{eq:peps_gaugeConsistency_connectivity_gap_component_product_condition}
 \end{align}
-State equality forces only the product over all vertices. On a connected graph,
-this is the single condition in
-Eq.~\ref{eq:peps_gaugeConsistency_connectivity_gap_component_product_condition};
-on a disconnected graph, it does not force the condition separately on each
-component.
+Equality of the states gives only the product over all of $V$.
 
-\subsection{Empty-graph witness}
-
-Let $G=(\{0,1\},\varnothing)$, take physical dimension one, and define
-bond-dimension-one tensors by
+\paragraph{Counterexample.}
+Let $G$ have two vertices and no edge, with physical dimension one and
 \begin{align}
-    A_0
-        &= 2,
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_A_zero}\\
-    A_1
-        &= 3,
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_A_one}\\
-    B_0
-        &= 6,
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_B_zero}\\
-    B_1
-        &= 1.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_B_one}
+    A_0 & =2, & A_1 & =3, & B_0 & =6, & B_1 & =1.
+    \label{eq:peps_gaugeConsistency_connectivity_gap_witness}
 \end{align}
-Every vertex tensor is a single nonzero number, so both PEPS are
-vertex-injective. Their states agree because
-\begin{align}
-    \langle A\rangle
-        &= A_0A_1
-         = 6,
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_state_A}\\
-    \langle B\rangle
-        &= B_0B_1
-         = 6.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_state_B}
-\end{align}
-All bond dimensions are vacuously positive because the graph has no edges.
+Both families are injective, both states equal $6$, and there is no edge to
+carry a gauge, so $A$ and $B$ are not gauge equivalent. The theorem without
+connectivity is therefore false.%
+\footnote{\leanid{TNLean.PEPS.GaugeConsistencyConnectivityCounterexample.fundamentalTheoremPEPS_false_without_connectivity}.}
 
-The empty graph admits only the empty edge-gauge family. Its action is trivial:
-\begin{align}
-    \operatorname{gaugeVertex}(A,X)_v
-        &= A_v
-        \qquad\text{for every }v\in\{0,1\}.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_empty_gauge_action}
-\end{align}
-The conclusion in
-Eq.~\ref{eq:peps_gaugeConsistency_connectivity_gap_formal_gauge_consistency}
-would therefore imply $A=B$, but
-\begin{align}
-    A_0
-        &= 2
-         \neq 6
-         = B_0.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_witness_contradiction}
-\end{align}
-Hence the theorem is false on this input when no connectivity hypothesis is
-imposed.
+\section{The corrected theorem}
 
-This counterexample has been checked in \Lean:
-\leanid{TNLean.PEPS.GaugeConsistencyConnectivityCounterexample.fundamentalTheoremPEPS_false_without_connectivity}
-uses only the standard logical dependencies \leanid{propext},
-\leanid{Classical.choice}, and \leanid{Quot.sound}. The empty edge gauge satisfies
-\begin{align}
-    \operatorname{GaugeEquiv}A\,B
-        &\Longleftrightarrow A=B.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_empty_graph_gauge_equiv}
-\end{align}
-
-\section{Corrected hypothesis}
-
-The theorem in Ref.~\cite{Molnar2018NormalPEPS} is intended for connected
-PEPS. A PEPS on a disconnected graph is a product of independent states and
-lies outside the local blocking argument used there. The faithful correction
-adds connectivity to \leanid{TNLean.PEPS.fundamentalTheorem_PEPS} through
-\leanid{SimpleGraph.Connected}.
-
-Under connectivity, state equality and state nonvanishing give
-\begin{align}
-    \prod_{v\in V}\lambda_v
-        &= 1.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_global_scalar_product}
-\end{align}
-A spanning-tree construction then produces edge scalars whose oriented
-incidence products realize the reciprocals:
-\begin{align}
-    \prod_{e\ni v}s_{v,e}
-        &= \lambda_v^{-1}
-        \qquad\text{for every }v\in V.
-    \label{eq:peps_gaugeConsistency_connectivity_gap_connected_scalar_solution}
-\end{align}
-These scalars absorb the vertex proportionalities into one global gauge
-family.
-
-\section{What is established}
-
-\begin{itemize}
-    \item
-    \emph{Per-vertex scalar.}
-    After the edge gauges are absorbed, two one-site-different injective regions
-    with injective complements give, at every vertex $v$, a nonzero scalar $c_v$
-    satisfying
-    \begin{align}
-        A_v
-            &= c_v\,\widetilde B_v.
-        \label{eq:peps_gaugeConsistency_connectivity_gap_formal_vertex_scalar}
-    \end{align}
-
-    \item
-    \emph{Gauge inversion.}
-    Inverting the absorbed gauge gives
-    \begin{align}
-        B_v
-            &= c_v^{-1}
-               \operatorname{gaugeVertex}(A,Z^{-1})_v.
-        \label{eq:peps_gaugeConsistency_connectivity_gap_inverse_absorbed_gauge}
-    \end{align}
-    This identity reduces gauge consistency to the edge-scalar incidence
-    problem.
-
-    \item
-    \emph{Gauge assembly.}
-    If $G$ is connected and
-    \begin{align}
-        \prod_{v\in V}c_v
-            &= 1,
-        \label{eq:peps_gaugeConsistency_connectivity_gap_formal_product_one}
-    \end{align}
-    then \leanid{TNLean.PEPS.exists_edgeScalars_of_connected} solves
-    \begin{align}
-        \prod_{e\ni v}s_{v,e}
-            &= c_v^{-1}
-            \qquad\text{for every }v\in V.
-        \label{eq:peps_gaugeConsistency_connectivity_gap_formal_edge_scalar_solve}
-    \end{align}
-    Folding these scalars into the inverse absorbed gauge produces one global
-    family satisfying
-    \begin{align}
-        B_v
-            &= \operatorname{gaugeVertex}(A,X)_v
-            \qquad\text{for every }v\in V.
-        \label{eq:peps_gaugeConsistency_connectivity_gap_assembled_global_gauge}
-    \end{align}
-    This step is formalized by
-    \leanid{TNLean.PEPS.perVertex_gauge_identity}. The cancellation
-    \leanid{TNLean.PEPS.prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero} proves
-    Eq.~\ref{eq:peps_gaugeConsistency_connectivity_gap_formal_product_one}.
-
-    \item
-    \emph{State nonvanishing.}
-    The product cancellation uses a nonzero state coefficient:
-    \begin{align}
-        \exists \sigma,\quad
-        \langle A\rangle_\sigma
-            &\neq 0.
-        \label{eq:peps_gaugeConsistency_connectivity_gap_nonzero_state_coefficient}
-    \end{align}
-    This statement is formalized by
-    \leanid{TNLean.PEPS.exists_stateCoeff_ne_zero_of_regionInjective}. For an
-    injective PEPS, whose virtual bond spaces are nonzero, it is the standing assumption in
-    Ref.~\cite{Molnar2018NormalPEPS} that an injective PEPS is a genuine
-    nonzero state.
-
-    The derivation splits a state coefficient at a region with injective block and
-    injective complement. An injective family contains no zero member, so some
-    boundary configuration has a nonzero complement vector, and injectivity of the
-    region then forces a nonzero coefficient. Nonzero bond spaces make the set of
-    boundary configurations nonempty.
-\end{itemize}
+Let $G$ be connected. An injective PEPS has a nonzero state coefficient: split
+the state at a region that is injective and has an injective complement; the
+complement family is linearly independent, hence has no zero member, and
+injectivity of the region gives a nonzero coefficient. Comparing the two states then gives
+$\prod_{v\in V}\lambda_v=1$, and a spanning tree solves
+(\ref{eq:peps_gaugeConsistency_connectivity_gap_incidence_equations}). Folding the $s_e$ into the edge gauges gives
+one global gauge family with $B=X\cdot A$.\footnote{\leanid{TNLean.PEPS.fundamentalTheorem_PEPS}, using
+    \leanid{TNLean.PEPS.exists_stateCoeff_ne_zero_of_regionInjective},
+    \leanid{TNLean.PEPS.prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero} and
+    \leanid{TNLean.PEPS.exists_edgeScalars_of_connected}.}
+The added hypothesis is that $G$ is connected. A PEPS on a disconnected graph is
+a product of independent states.
 
 \section{Normal tensors on disconnected graphs}
 
@@ -264,38 +94,24 @@ take local scalars $(2,3,1)$ and $(6,1,1)$ in physical dimension one.
 Every region is injective, and at each vertex $v$ the regions $\{v+1\}$
 and $\{v,v+1\}$, with indices modulo three, meet the one-site comparison
 hypotheses with nonempty complements. Both contractions are $6$.
-There are no edge gauges, so the scalar-free conclusion fails. This
-example is proved by
-\leanid{TNLean.PEPS.exists_normalPEPS_sameState_not_gaugeEquiv}.
+There are no edge gauges, so the scalar-free conclusion
+fails.\footnote{\leanid{TNLean.PEPS.exists_normalPEPS_sameState_not_gaugeEquiv}.}
 
 On an arbitrary finite graph, the corrected normal theorem gives
 $A_v=c_v(Z\cdot B)_v$ with nonzero $c_v$ and $\prod_v c_v=1$.
 Comparison cuts without a crossing edge use equality of the two products
 of blocked coefficients. Injectivity makes the blocked vectors nonzero,
-so the factors are individually proportional. With this additional case
-the proof gives vertex proportionalities on every graph. The product
-constraint comes from the nonzero closed state. The gauges are still
+so the factors are individually proportional. The product constraint comes from
+the nonzero closed state. The gauges are still
 unique up to a nonzero scalar on each edge, since the total product of
-the vertex scalars in either presentation is one in every edge insertion.
-These results are
-\leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars} and
-\leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique}.
+the vertex scalars in either presentation is one in every edge
+insertion.\footnote{\leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars}
+    and
+    \leanid{TNLean.PEPS.fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique}.}
 
-\section{Verdict}
-
-The source claim is false as printed for disconnected graphs. The empty-graph
-witness satisfies the stated injectivity hypotheses, including nonzero bond
-spaces, has
-equal PEPS states, and admits no global edge gauge relating the local tensors.
-Adding connectivity gives the intended theorem, and the corrected formal
-development is resolved.
-
-This connectivity gap differs from the balanced-edge-scalar gap recorded in
-\path{docs/paper-gaps/peps_gauge_edge_scalars.tex}. That note concerns the
-uniqueness clause
-\leanid{TNLean.PEPS.gauge_unique_mod_edge_scalars}, for which even a connected
-graph has non-global edge-scalar freedom. The present note concerns existence:
-disconnectedness prevents the assembly of one global gauge family.
+The uniqueness clause of the injective theorem has a separate defect, which
+occurs on connected graphs; see
+\path{docs/paper-gaps/peps_gauge_edge_scalars.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

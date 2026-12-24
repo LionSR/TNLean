@@ -47,7 +47,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_bnt_uniqueness_zero_coefficient`](cpsv16_bnt_uniqueness_zero_coefficient.tex) (clarification, resolved): The Nonzero-Coefficient Convention for CPSV16 Canonical Forms
 - [`cpsv16_canonical_form_renormalization_flow_phase_gap`](cpsv16_canonical_form_renormalization_flow_phase_gap.tex) (false source, resolved): A Phase Obstruction to Canonical-Form Renormalization-Flow Convergence
 - [`cpsv16_cf_normalization_and_proportional_comparison`](cpsv16_cf_normalization_and_proportional_comparison.tex) (unfaithful, resolved): Canonical-Form Weight Normalization and the Proportional MPV Comparison
-- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
+- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, open): The Commuting-Form-to-SAL Implication for Simple MPDOs
 - [`cpsv16_decorrelation_slice_expansion_fix`](cpsv16_decorrelation_slice_expansion_fix.tex) (clarification, resolved): The marginal-support expansion in CPSV16 Appendix D.2
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11
@@ -221,7 +221,7 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_inverse_compatible_comparison_matrix`](fbc25_inverse_compatible_comparison_matrix.tex) (scope restriction, resolved): The Comparison Matrix Between the Two First-Cut Factorizations
 - [`fbc25_inverse_compatible_tilde_omission`](fbc25_inverse_compatible_tilde_omission.tex) (local correction, resolved): The Missing Tilde in the Inverse-Compatible Gate Argument
 - [`fbc25_mpu_action_stabilizer_source_audit`](fbc25_mpu_action_stabilizer_source_audit.tex) (open gap, resolved): Source Boundary for MPU Action Tensors and Stabilizer Data
-- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, resolved): Defect Covariance in State-Level Gauging
+- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, open): Defect Covariance in State-Level Gauging
 - [`fbc25_truncated_symmetry_endpoint_unitarity_scope`](fbc25_truncated_symmetry_endpoint_unitarity_scope.tex) (scope restriction, resolved): Endpoint-Coordinate Scope of Truncated-Symmetry Unitarity
 
 ## Garre-Rubio, Lootens, Molnár, *Classifying phases protected by matrix product operator symmetries using matrix product states*, arXiv:2203.12563
@@ -331,7 +331,7 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
 - [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
-- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
+- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, resolved): The scope of the buffered low-energy filter construction
 - [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
 - [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation

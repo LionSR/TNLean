@@ -117,13 +117,8 @@ The consecutive-cut identification turns this equality into
     \label{eq:cpsv16_rfp_sal_data_processing_area_law_saturation}
 \end{align}
 
-The primary formal declaration is
-\leanid{MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero} in
-\doclink{TNLean/MPS/MPDO/RFP/RFPViaTSSAL}. The channel identities are supplied by
-\leanid{MPOTensor.tensorMapBoth_bipartitionedNormalizedMPO} and
-\leanid{MPOTensor.tensorMapBoth_bipartitionedNormalizedMPO_reverse}; the chain
-quantity \leanid{MPOTensor.mutualInfoChain} is defined as the bipartite mutual
-information across the consecutive cut, so no further identification is needed.
+The theorem is \leanid{MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero} in
+\doclink{TNLean/MPS/MPDO/RFP/RFPViaTSSAL}.
 
 \section{Source zero correlation length}
 
@@ -167,19 +162,10 @@ contradicting the positive-length nonvanishing hypothesis. Thus
         0.
     \label{eq:cpsv16_rfp_sal_data_processing_nonzero_transfer}
 \end{align}
-Literal physical-trace idempotence follows directly; nonvanishing supplies the
-separate scale-invariant relation.
-
-The direct formalization of the literal Definition~4.2 conclusion from
-Ref.~\cite{Cirac2016MPDO_arXiv} is
+The theorem for literal ZCL is
 \leanid{MPOTensor.isPhysicalTraceIdempotent_of_isRFPViaTS} in
-\doclink{TNLean/MPS/Operator/DensityOperator/RFPViaTS}. Combining it with
-\leanid{MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero} gives the source-facing
-forward implication: positive semidefinite rings, nonzero trace at every
-positive length, and the local renormalization equations of Definition~4.1
-imply literal ZCL and SAL. The theorem
-\leanid{MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero}
-gives the scale-invariant form of ZCL instead.
+\doclink{TNLean/MPS/Operator/DensityOperator/RFPViaTS}. It uses only trace
+preservation, not the nonvanishing of the traces.
 
 \section{Tensors in canonical form}
 
@@ -210,37 +196,13 @@ vanishing virtual summand, because the bond dimensions of the blocks satisfy
 (lines~214--219). Such a summand does not change the operators
 $\rho^{(N)}(M)$, and it affects none of the statements above.
 
-\section{Classification}
-
-Proposition \texttt{propsimple} of Ref.~\cite{Cirac2016MPDO_arXiv} is complete
-under the explicit nonzero-trace density-family condition. Theorem~4.9 of
-Ref.~\cite{Cirac2017MPDO_AnnPhys} is partial and partly refuted for independent
-reasons. The normal Case-I form of Lemma~C.5 is complete. In Case II, the
-conditional projector-controlled channel assembly after common-weight
-absorption is complete, but the source's representative-factorization premise
-is false under the complete standing hypotheses. Separately, unequal raw
-repeated-copy weights refute the literal implication (iv)$\Rightarrow$(v).
-The bare source conclusion (ii)$\Rightarrow$(v) is also false: the ambient
-trace-norm obstruction of
-\path{docs/paper-gaps/cpsv16_prop_c15_blocking_channel_false.tex} excludes the
-two-to-three channel asserted by Proposition~C.15 and the twice-applied
-two-to-four refinement map. The completed forward implication uses no
-simplicity hypothesis.
-
 \section{Conclusion}
 
-The source implication from local mixed-state RFP maps to ZCL and SAL is valid
-at the normalization boundary implicit in its density-operator convention.
-Positivity and local renormalization alone do not exclude the zero family;
-nonzero trace at every positive length does. Under that condition, the two
-localized channel identities give mutual-information inequalities in opposite
-directions, and
-Eq.~\ref{eq:cpsv16_rfp_sal_data_processing_mutual_information_equality}
-establishes SAL. Trace preservation also gives the literal transfer
-idempotence in
-Eq.~\ref{eq:cpsv16_rfp_sal_data_processing_physical_trace_idempotence}.
-Accordingly, this note records a resolved clarification rather than a change to
-the source proposition.
+For a nonzero tensor in canonical form that generates density operators, the
+local renormalization equations imply ZCL and SAL, as
+Proposition~\texttt{propsimple} of Ref.~\cite{Cirac2016MPDO_arXiv} states. The
+proof does not use simplicity of the tensor. For a tensor not in canonical form,
+the traces $\tr\rho^{(N)}(M)$ must be assumed nonzero.
 
 \bibliographystyle{alpha}
 \bibliography{references}

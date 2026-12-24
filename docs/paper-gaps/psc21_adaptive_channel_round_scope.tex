@@ -26,6 +26,7 @@ For an outcome tuple $J$, let $K_J=\bigotimes_iK_{i,J(i)}$.
 If $\Psi_J$ is the channel selected by that tuple, averaging the outcomes gives
 \begin{align}
     \rho & \longmapsto\sum_J\Psi_J(K_J\rho K_J^{\dagger}).
+    \label{eq:psc21_adaptive_average}
 \end{align}
 These are unnormalized operations. Their traces already contain the outcome
 probabilities, so no division by probabilities is needed, even on branches
@@ -50,65 +51,45 @@ most $T_1$ and $T_2$ has depth at most $T_1+T_2$.\footnote{Formal declarations:
     \leanid{QuantumCircuit.IsAdaptiveProtocol.comp} in QICLean's
     \path{QICLean/Circuit/Model/Protocol}.}
 
-The existing fixed-basis measurement round has Kraus operators
+A measurement round in a fixed basis has Kraus operators
 $V_mP_mU$, where $U$ is its circuit, the orthogonal projections $P_m$ sum to
 $I$, and $V_m$ is the product of conditional local corrections.
 Its Kraus operators satisfy
 \begin{align}
     \sum_m(V_mP_mU)^{\dagger}(V_mP_mU) & =I.
+    \label{eq:psc21_adaptive_round_kraus}
 \end{align}
-Thus its average map is a channel on arbitrary inputs.\footnote{Formal declarations:
-    \leanid{QuantumCircuit.Circuit.map_vecMulVec} and
-    \leanid{QuantumCircuit.Circuit.isAdaptiveProtocol_map} in QICLean's
-    \path{QICLean/Circuit/Model/Measurement}.}
+Thus its average map is a channel on arbitrary inputs.
 The round is also a finite adaptive protocol of depth equal to its circuit
 length: an onsite instrument measures the selected sites, then the outcome
 selects the onsite correction.\footnote{Formal declaration:
     \leanid{QuantumCircuit.Circuit.isAdaptiveProtocol_map} in QICLean's
     \path{QICLean/Circuit/Model/Measurement}.}
 
-\section{Resolution: fixed-block \textit{QCcc} model and port-ring comparison}
-Both boundaries identified in the earlier open note are now resolved formally
-in QICLean:
-\begin{enumerate}
-    \item \emph{Fixed-block \textit{QCcc} architecture and embeddings.}
-          Sequential sitewise adaptive local operations along a duplicate-free
-          site list (enforcing at most one measurement per site in adaptive
-          order) are formalized by
-          \leanid{QuantumCircuit.IsSequentialSiteLOCC}
-          (\path{QICLean/Circuit/Model/QCcc}). Single blocks
-          \leanid{QuantumCircuit.IsQCccBlock} combine local environment
-          preparation in $D$, a depth-$\ell$ unitary circuit bounded by $B$
-          outside $D$, a sequential sitewise measurement subcircuit, and
-          environment partial trace; $k$-block compositions
-          \leanid{QuantumCircuit.IsQCccProtocol} embed into
-          \leanid{QuantumCircuit.IsAdaptiveProtocol} at depth at most $k\ell$
-          and induce the equivalence relation
-          \leanid{QuantumCircuit.IsQCccPhaseEquivalent} with block count $k$
-          quantified independently of system size $N$. Unitary circuits embed
-          into $1$-block protocols
-          (\leanid{QuantumCircuit.IsUnitaryCircuit.isQCccBlock}) and one-round
-          measurement conversions embed into $2$-block protocols
-          (\leanid{QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol}
-          in \path{QICLean/Circuit/Model/QCccOneRound}).
-    \item \emph{Physical gate-cost comparison.} Every uniformly $B$-bounded
-          ring protocol ($B\le d^k$) compiles into a $1$-block port-ring
-          \textit{QCcc} protocol of depth at most $2kT$ with port wires
-          excluded from $D$ and bound $d$ outside $D$, and uniformly bounded
-          asymptotic conversions compile into asymptotic port-ring
-          \textit{QCcc} conversions
-          (\leanid{QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock},
-          \leanid{QuantumCircuit.exists_portRing_isQCccAsymptoticConversion_of_uniform_bound}
-          in \path{QICLean/Circuit/Compile/QCccPort}). Conversely, without a
-          uniform bound on intermediate dimensions, depth-$1$ enlarged-site
-          protocols cannot be simulated within any uniform port-ring depth
-          (\leanid{QuantumCircuit.not_exists_uniform_portRing_depth_bound} in
-          \path{QICLean/Circuit/Compile/PortEntanglementSeparation}).
-\end{enumerate}
-The separate matrix-product-state classification remains tracked under
-\path{docs/paper-gaps/psc21_mps_classification_scope.tex}.\footnote{Finite
-    adaptive conversions are tracked by \ghissue{8382}; the resource comparison
-    is tracked by \ghissue{8640} under \ghissue{8622}.}
+\section{The source's channels with a fixed number of blocks}
+Adaptive protocols allow an unbounded number of measurement rounds. The source's
+relation fixes the number $k$ of composed channels independently of the system
+size. One block of depth $\ell$ prepares local environments at a set $D$ of sites,
+applies a unitary circuit of depth at most $\ell$ whose local dimensions outside
+$D$ are at most $B$, measures the sites one after another, each at most once, with
+local unitaries depending on the earlier outcomes, and traces out the
+environments. A composition of $k$ blocks is an adaptive protocol of depth at most
+$k\ell$. Asymptotic conversion with $k$ chosen before $N$ and polylogarithmic
+$\ell$ induces an equivalence relation. A unitary circuit is one block, and a
+conversion by one measurement round is a composition of two blocks.\footnote{%
+    \leanid{QuantumCircuit.IsSequentialSiteLOCC},
+    \leanid{QuantumCircuit.IsQCccBlock},
+    \leanid{QuantumCircuit.IsQCccProtocol},
+    \leanid{QuantumCircuit.IsQCccPhaseEquivalent} and
+    \leanid{QuantumCircuit.isQCccPhaseEquivalent_equivalence} in QICLean's
+    \path{QICLean/Circuit/Model/QCcc}, and
+    \leanid{QuantumCircuit.IsOneRoundConversion.exists_isQCccProtocol} in
+    \path{QICLean/Circuit/Model/QCccOneRound}.}
+
+The cost of intersite gates on physical qudits is compared with the cost of gates
+on enlarged sites in \path{docs/paper-gaps/psc21_physical_port_simulation_scope.tex}, and the
+classification of matrix product states is treated in
+\cite{gap:psc21_mps_classification_scope}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

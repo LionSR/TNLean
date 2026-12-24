@@ -125,8 +125,7 @@ covering $(2,3)(4,5)\cdots$ contains the pair $11$. Hence
 and together with $c=\mu^m$ this gives $\mu=0$. In either case $M=0$, so
 $U$ is singular and the left side
 vanishes, which forces $c=0$. No change of physical basis turns the literal
-tensor into a tensor for the Majumdar--Ghosh state: the symmetric pair state is
-the obstruction. This basis-change argument is not formalized; the formal
+tensor into a tensor for the Majumdar--Ghosh state. This basis-change argument is not formalized; the formal
 statement is the scalar non-proportionality above.
 
 \section{The correction: the singlet on the spin levels}
@@ -214,14 +213,15 @@ $H\psi=-\tfrac{3N}{8}\psi$.\footnote{Formal declarations:
 \doclink{TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshDimer} and
 \doclink{TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshHamiltonian}.}
 
-\section{Remaining formal boundary}
-
-Two statements are not formalized. The first is the lower bound
-$H\ge-\tfrac{3N}{8}$, which follows from
-$H=\sum_i h_i$ and $h\ge-\tfrac38$ and makes the eigenvectors above ground
-states. The second is that the periodic three-site chain ground space of $A$
-is exactly two-dimensional on even rings of length at least four, spanned by
-the two coverings. Neither affects the notational correction recorded here.
+Moreover $H\ge-\tfrac{3N}{8}$ for $N\ge3$, and on even rings with $N\ge4$ the
+eigenspace of $H$ for $-\tfrac{3N}{8}$, which is the chain ground space of $A$,
+is two-dimensional and spanned by the two coverings. This proves the review's
+description of the ground states.\footnote{Formal declarations:
+\leanid{MPSTensor.majumdarGhoshHamiltonian_eigenvalue_ge} and
+\leanid{MPSTensor.majumdarGhoshHamiltonian_eigenspace_eq_span} in
+\doclink{TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshLowerBound}, and
+\leanid{MPSTensor.majumdarGhosh_finrank_chainGroundSpace} in
+\doclink{TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshGroundSpace}.}
 
 \section{Verdict}
 

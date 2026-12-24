@@ -21,9 +21,8 @@ $\alpha=t+r$. The source asserts that every such pair has a
 zero-correlation-length representative.\footnote{Source traceability:
     \path{Papers/2011.12127/TN-Review-main.tex}, lines 1120--1130 and 1147--1157.}
 
-\section{The resolved scope}
-The earlier formalization handled linear on-site symmetries only.
-\leanid{MPSTensor.mixedTensorAction} now conjugates tensor letters for time
+\section{The construction}
+\leanid{MPSTensor.mixedTensorAction} conjugates tensor letters for time
 reversal and transposes them for reflection. The ordered-product theorem
 \leanid{SymmetryParity.symmetryLetter_list_prod} and
 \leanid{MPSTensor.mpv_mixedTensorAction} show that reflection reverses the
@@ -36,9 +35,11 @@ $\mathrm U(1)$, with its conjugation action. The classes
 they are not a second hand-built quotient or a relabeling of all complex
 units. The equations are
 \begin{align}
-    \phi(gh) & =\phi(g)C_{t(g)}(\phi(h)),               \\
+    \phi(gh) & =\phi(g)C_{t(g)}(\phi(h)),
+    \label{eq:rmp_spt_onsite_scope_character_cocycle}\\
     \omega(gh,k)\omega(g,h)
              & =C_{t(g)+r(g)}(\omega(h,k))\omega(g,hk).
+    \label{eq:rmp_spt_onsite_scope_virtual_cocycle}
 \end{align}
 The two parities are deliberately distinct: reflection conjugates the
 virtual gauge through transposition, but does not conjugate a scalar phase.
@@ -72,11 +73,10 @@ character has the same $\mathrm U(1)$ cohomology class. Injectivity gives
 pointwise scalar gauge equivalence, unitarity forces unit-modulus scalars,
 and their ratio is the twisted coboundary.
 
-\section{Conventions and remaining boundaries}
+\section{Conventions}
 At $t=r=0$ the local action and cocycle equations specialize to the on-site
-ones. The existing arbitrary-character on-site theorems remain available.
-The construction retains the corrected dimer tensor: it does not reinstate
-the erroneous printed tensor discussed in
+ones. The construction uses the corrected dimer tensor in place of the printed
+one, see
 \cite{gap:rmp_spt_fixed_point_tensor}. Its bond space is nonzero because
 $D=|G|$ for a finite group. The result is the fixed-point realization and its
 class independence; it does not by itself prove a new mixed-symmetry gapped
