@@ -172,7 +172,7 @@ theorem exists_soft_low_density_calibration_data (q : ℕ) (hq : 2 ≤ q) (w : �
   have hbase := TNLean.MPS.AreaLaw.softHeat_base_bounds
   obtain ⟨Cpoly, ppoly, hCpoly, hGeom⟩ := Real.exists_geometric_order_polynomial_bound
     (2 * (Real.exp (1 / 3 : ℝ) - 1)) (3 * ((u ^ 10 : ℕ) : ℝ) * 2 ^ (u ^ 10 + 1)) _
-    hbase.1 hbase.2 (by positivity) hxi q (by omega) (u ^ 10 + 1) (u ^ 16)
+    hbase.1 hbase.2 q (by omega) (u ^ 10 + 1) (u ^ 16)
   refine ⟨u, hu, Cpoly, ppoly, hCpoly, ?_⟩
   intro ell m k t T Dc Mc tau g xi hell' hm' ht' hk' hT' hDc hMc htau' hg' hxi'
   subst hell' hm' hk' hg' ht' hT' hDc hMc htau' hxi'

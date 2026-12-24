@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Matrix.MatrixReindex
-import QICLean.Circuit.Party.Compression.SourceSampling.Approximation
+import QICLean.Circuit.Party.Compression.SamplingTheorem
 import TNLean.Network.IncidentFactor.OriginalGateSamplePhysicalSum
 import TNLean.Network.DistributedContraction.SourceSampleIndices
 import TNLean.Network.DistributedContraction.DistributedOperatorContraction

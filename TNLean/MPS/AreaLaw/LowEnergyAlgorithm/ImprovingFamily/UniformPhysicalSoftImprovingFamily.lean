@@ -688,7 +688,7 @@ theorem exists_uniform_soft_parameters (q : ℕ) (hq : 2 ≤ q)
   have hbase := softHeat_base_bounds
   obtain ⟨Cpoly, ppoly, hCpoly, hGeom⟩ := Real.exists_geometric_order_polynomial_bound
     (2 * (Real.exp (1 / 3 : ℝ) - 1)) (t * 2 ^ (m + 1)) xi hbase.1 hbase.2
-    (by positivity) hxi q (by omega) (m + 1) k
+    q (by omega) (m + 1) k
   refine ⟨Cpoly, ppoly, hCpoly, hell, hm, hk, htfloor, hTfloor, hT0,
     hD2, hM34, htau, htau1, hxi, hxi1, hO, hR, hDelta,
     hSampling.1, hSampling.2.1, hSampling.2.2, ?_⟩

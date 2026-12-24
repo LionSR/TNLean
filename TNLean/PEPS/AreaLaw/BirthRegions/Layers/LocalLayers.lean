@@ -12,7 +12,7 @@ import QICLean.ManyBody.Sites.Dyadic.DyadicRefinement
 import Mathlib.Data.Nat.Find
 import Mathlib.Order.Monotone.Basic
 import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import QICLean.ManyBody.Sites.Dyadic.DistanceLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
@@ -22,7 +22,7 @@ Two facts about the translated dyadic layers of Section 11 at the fine scale of 
 regions: beyond one index threshold only the same or an adjacent layer occurs within a
 fine-cell distance, and a point outside the dyadic neighbourhood lies in exactly one fine cell
 of the later layers. The distances and partitions of the layers themselves are
-`QICLean.ManyBody.Sites.Dyadic.DistanceLayers` and `QICLean.ManyBody.Sites.Dyadic.LayerPartition`.
+`QICLean.ManyBody.Sites.Template.DistanceLayers` and `QICLean.ManyBody.Sites.Dyadic.LayerPartition`.
 
 * `TNLean.PEPS.AreaLaw.Geometry.dyadicLayer_dist_nonadjacent_fineScale`,
   `TNLean.PEPS.AreaLaw.Geometry.dyadicLayer_nearby_indices`: only neighbouring layers occur at a
