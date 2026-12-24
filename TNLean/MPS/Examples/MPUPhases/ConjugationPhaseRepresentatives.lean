@@ -511,14 +511,14 @@ theorem exampleGates_props (c s₁ s₂ : Bool) :
   · obtain ⟨hinv, hcase, -, -, hdet⟩ := conjugation_caseI_gates (e := e) s₁ s₂
     exact ⟨gateU_isUnitaryBetween e (signGate_mem_unitaryGroup s₁),
       gateV_isUnitaryBetween e (signGate_mem_unitaryGroup s₂),
-      by simpa only [reindexPhysical_refl] using hinv, fun _ ↦ hcase, Bool.noConfusion, hdet⟩
+      hinv, fun _ ↦ hcase, Bool.noConfusion, hdet⟩
   · obtain ⟨hinv, hcase, hdu, hdv⟩ := conjugation_caseII_gates (e := e) hℓ hr s₁ s₂
     refine ⟨((isUnitaryBetween_iff_mem_unitaryGroup _).mpr
         (regroupedR_mem_unitaryGroup hℓ hr)).mul _ _
           (gateU_isUnitaryBetween e (signGate_mem_unitaryGroup s₁)),
       (gateV_isUnitaryBetween e (signGate_mem_unitaryGroup s₂)).mul _ _
         ((isUnitaryBetween_iff_mem_unitaryGroup _).mpr (regroupedR_mem_unitaryGroup hr hℓ)),
-      by simpa only [reindexPhysical_refl] using hinv, Bool.noConfusion, fun _ ↦ hcase, ?_⟩
+      hinv, Bool.noConfusion, fun _ ↦ hcase, ?_⟩
     have h := Matrix.det_mul_swap_eq (exampleU hℓ hr e true s₁) (exampleV hℓ hr e true s₂) e
     refine h.trans ?_
     change ((regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e).det *
@@ -588,8 +588,8 @@ theorem conjugation_evenRank_four_phases :
     obtain ⟨s, hs⟩ : ∃ s : Bool, boolSign true * boolSign s =
         ((u * v).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det := by
       rcases det_mul_eq_one_or_neg_one S (hc 1 Nat.one_pos) with h | h
-      · exact ⟨true, by simp [boolSign, h]⟩
-      · exact ⟨false, by simp [boolSign, h]⟩
+      · exact ⟨true, by rw [h]; simp [boolSign]⟩
+      · exact ⟨false, by rw [h]; simp [boolSign]⟩
     obtain ⟨c, hcase⟩ : ∃ c : Bool, (c = false ∧ IsConjugationCaseI u v) ∨
         (c = true ∧ IsConjugationCaseII u v) := by
       rcases S.isConjugationCase_of_conjugation hc with h | h

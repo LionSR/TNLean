@@ -96,7 +96,8 @@ theorem shiftExampleTildeU₁_strictlyEquivalentUnderSymmetry_conjugation_shiftE
     ((MPTensor.isMPUCanonicalForm_reindexPhysical_iff (Equiv.prodCongr _ _)).2 hcf₂)
     (shiftExampleTildeU₁StandardForm d)
     (shiftExampleTildeU₂StandardForm d)).reindexPhysical_conjugation (shiftPairPhysicalEquiv d).symm
-  rwa [reindexPhysical_symm_reindexPhysical, reindexPhysical_symm_reindexPhysical] at h
+  exact (reindexPhysical_symm_reindexPhysical (shiftPairPhysicalEquiv d) (shiftExampleTildeU₁ d)) ▸
+    (reindexPhysical_symm_reindexPhysical (shiftPairPhysicalEquiv d) (shiftExampleTildeU₂ d)) ▸ h
 
 /-- **Strict conjugation equivalence of $U_1$ and $U_2$ for every positive `d`.** Transported from
 $\widetilde U_1$ and $\widetilde U_2$ by Lemma `lemma:sym-trafo-swap`. The source asserts that

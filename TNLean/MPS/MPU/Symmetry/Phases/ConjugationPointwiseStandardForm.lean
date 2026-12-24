@@ -372,7 +372,8 @@ theorem swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_if
     have hcases : d % 4 = 0 ∨ d % 4 = 2 := by obtain ⟨k, rfl⟩ := heven; omega
     refine ⟨fun ⟨_, hdu, _⟩ h2 ↦ ?_, fun hne ↦ ?_⟩
     · change (Matrix.swapMatrix d).det = (1 : Matrix (Fin d × Fin d) _ ℂ).det at hdu
-      rw [Matrix.det_swapMatrix_eq_neg_one_of_mod_four (Or.inl h2), Matrix.det_one] at hdu; norm_num at hdu
+      rw [Matrix.det_swapMatrix_eq_neg_one_of_mod_four (Or.inl h2), Matrix.det_one] at hdu
+      norm_num at hdu
     · have hdet := Matrix.det_swapMatrix_eq_one_of_mod_four (Or.inl (hcases.resolve_right hne))
       refine ⟨Or.inl ⟨⟨(map_star_swapMatrix _), map_star_one_mat⟩,
         ⟨map_star_one_mat, (map_star_swapMatrix _)⟩⟩, by

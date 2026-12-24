@@ -19,7 +19,8 @@ even-rank strict conjugation equivalence problem for MPUs (arXiv:1703.09188,
 `prop:conjsym-strict-equiv` lines 1480--1546, `lem:equivalent-symmetry` lines 1369--1379,
 `ex:all-phases-under-conjugation` lines 1845--1876, `prop:eqiv-U1-U2-conjugate` lines 2158--2200).
 Even-rank strict conjugation equivalence is classified by the pair `(case, det(uv))`; the example
-gates realizing the four classes are in `TNLean.MPS.Examples.MPUPhases.ConjugationPhaseRepresentatives`.
+gates realizing the four classes are in
+`TNLean.MPS.Examples.MPUPhases.ConjugationPhaseRepresentatives`.
 `Id` is strictly equivalent under conjugation to brickwork `CZ`, and the printed separate-
 determinant obstruction, unblocked conjugation path criterion, and `d = 4k + 2` swap separation all
 fail for unrestricted paths. See `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
