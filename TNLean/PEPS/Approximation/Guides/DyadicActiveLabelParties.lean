@@ -92,7 +92,7 @@ def RepaintingUses (j' r' s' : ℕ) (x : ℕ × ℕ × ℕ) : Prop :=
 the guide uniform on `2 ^ j`-blocks: the parties of the nine blocks of side `2 ^ j` whose
 indices differ by at most one in each coordinate from those of the block `(u - 1, v - 1)` below
 and to the left of the corner. These contain the four blocks at the corner, and they are the
-blocks whose labels the resize step reads (`resize_step_isSourceBounded`).
+blocks whose labels the resize step reads (`resize_step`).
 
 Source: Polynomial-PEPS manuscript (Sept 24 2026), “Resizing uses the current block labels near
 its junction”, `06-geometry.tex:127–131, 594`. -/

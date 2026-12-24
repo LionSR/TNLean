@@ -238,7 +238,7 @@ no holes, this is the normalization of $\Omega$.
     Every hierarchy block label is mapped to its block party by every repainting's party map, and tag holders at true vertices are non-placeholder incident labels, so Lemma~\ref{thm:peps_guide_frame_owner_agreement} and Lemma~\ref{thm:peps_bounded_change_closure} apply. Every point of $(0,2^k)^2$ has a neighborhood in $(0,2^k)^2$ where the level block guide takes block labels, which displaced readings preserve (Lemma~\ref{lem:peps_dyadic_sampled_guides}).
 \end{proof}
 
-\begin{lemma}[The operations of the protocol as bounded changes]
+\begin{lemma}[The parties of a repainting and the lens exchange]
     \label{thm:peps_protocol_bounded_changes}
     \lean{TNLean.PEPS.Approximation.DyadicSquare.index,
         TNLean.PEPS.Approximation.DyadicSquare.inRoot_index,
@@ -249,19 +249,15 @@ no holes, this is the normalization of $\Omega$.
         TNLean.PEPS.Approximation.coe_subset_eventUses_of_window,
         TNLean.PEPS.Approximation.coe_blockParties_subset_eventUses,
         TNLean.PEPS.Approximation.IsProtocolConstants.lt_one_div_four_thousand,
-        TNLean.PEPS.Approximation.isBoundedChange_of_step,
-        TNLean.PEPS.Approximation.directRepainting_isBoundedChange,
-        TNLean.PEPS.Approximation.isBoundedChange_of_birth,
-        TNLean.PEPS.Approximation.isBoundedChange_of_death,
         TNLean.PEPS.Approximation.isBoundedChange_of_exchange}
     \leanok
-    \uses{thm:peps_bounded_change_closure,def:peps_dyadic_protocol_parties,thm:peps_dyadic_direct_repainting_constants,def:peps_dyadic_block_guide,def:peps_dyadic_hierarchy}
-    Every hierarchy square has its index in the root square of its level, and the protocol constants satisfy $\epsilon_0<1/4000$. Under the party map of a repainting of $R$, the labels of the $3\times3$ window around $R$ at any stage of its level pass, the new label of $R$, and the placeholder all map to parties used by the repainting of $R$. Consequently, under Lemma~\ref{thm:peps_dyadic_direct_repainting_constants}, direct repainting of $R$ is a bounded change with participants used by $R$, error $(2b+1)L^{-20}$, and $\le 2b$ pair sources per monomial ($b$ the protocol patch bound). Likewise, each point treatment, treatment removal, resize, bulk birth, bulk death, or lens exchange (with $0$ nonprivate gates) is a bounded change with participants among the parties of its step theorem (\texttt{06-geometry.tex}, lines 91--100, 328--541 and 559--596).
+    \uses{thm:peps_guide_frame_reading_gates,thm:peps_bounded_change_closure,def:peps_dyadic_protocol_parties,thm:peps_dyadic_direct_repainting_constants,def:peps_dyadic_block_guide,def:peps_dyadic_hierarchy}
+    Every hierarchy square has its index in the root square of its level, and the protocol constants satisfy $\epsilon_0<1/4000$. Under the party map of a repainting of $R$, the labels of the $3\times3$ window around $R$ at any stage of its level pass, the new label of $R$, and the placeholder all map to parties used by the repainting of $R$. Consequently the parties of the direct repainting of $R$ (Lemma~\ref{thm:peps_dyadic_direct_repainting_constants}) and of the point treatments of $R$ (Lemma~\ref{thm:peps_guide_frame_reading_gates}) are used by the repainting of $R$. A lens exchange is a bounded change with $0$ nonprivate gates (\texttt{06-geometry.tex}, lines 91--100, 328--541 and 559--596).
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_dyadic_direct_repainting_constants,thm:peps_dyadic_protocol_parties,thm:peps_dyadic_repainting_valid_labels,thm:peps_dyadic_active_label_parties,def:peps_dyadic_used_parties,def:peps_dyadic_protocol_parties,thm:peps_dyadic_block_ratio,thm:peps_guide_frame_resize_treatment_gates,lem:peps_dyadic_active_labels,thm:peps_bounded_change_closure,thm:peps_protocol_constants,def:peps_sheet_stack,def:peps_dyadic_block_guide}
-    The root-index bound follows from Definition~\ref{def:peps_dyadic_hierarchy}, and $2\epsilon_0(a_0+1)\le a_0/2$ with $a_0=1/5000$ gives $\epsilon_0\le 1/20004<1/4000$ (Lemma~\ref{thm:peps_protocol_constants}). By Lemma~\ref{lem:peps_dyadic_active_labels} and Lemma~\ref{thm:peps_dyadic_active_label_parties}, labels in the $3\times3$ window around $R$ map to parties used by $R$ (Definition~\ref{def:peps_dyadic_used_parties}). Lemma~\ref{thm:peps_bounded_change_closure} and Lemma~\ref{thm:peps_dyadic_direct_repainting_constants} then convert each step to a bounded change while preserving the $2b$ pair-source bound.
+    The root-index bound follows from Definition~\ref{def:peps_dyadic_hierarchy}, and $2\epsilon_0(a_0+1)\le a_0/2$ with $a_0=1/5000$ gives $\epsilon_0\le 1/20004<1/4000$ (Lemma~\ref{thm:peps_protocol_constants}). By Lemma~\ref{lem:peps_dyadic_active_labels} and Lemma~\ref{thm:peps_dyadic_active_label_parties}, labels in the $3\times3$ window around $R$ map to parties used by $R$ (Definition~\ref{def:peps_dyadic_used_parties}). A lens exchange uses no pair source, so by Lemma~\ref{thm:peps_bounded_change_closure} it is a bounded change without nonprivate gate.
 \end{proof}
 
 \begin{lemma}[The parties of a junction resize]
@@ -1143,13 +1139,14 @@ no holes, this is the normalization of $\Omega$.
     Induction along the mark list gives $m$-step treatment and untreatment chains, which concatenate with the middle step to length $m+1+m=2m+1$; the memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
 \end{proof}
 
-\begin{lemma}[Enlarging the error bound of frame changes]
+\begin{lemma}[Enlarging the bounds of frame changes]
     \label{lem:peps_protocol_frame_change_error_mono}
     \lean{TNLean.PEPS.Approximation.HasFrameChange.mono_error,
-        TNLean.PEPS.Approximation.HasPairChange.mono_error}
+        TNLean.PEPS.Approximation.HasPairChange.mono_error,
+        TNLean.PEPS.Approximation.HasFrameChange.mono_parties}
     \leanok
     \uses{def:peps_frame,def:peps_frame_change,def:peps_protocol_pair_change}
-    For $\varepsilon\le\varepsilon'$, any bounded frame or pair change (Definitions~\ref{def:peps_frame_change} and~\ref{def:peps_protocol_pair_change}) with bounds $(S,r,K,r_s,\varepsilon)$ is also one with bounds $(S,r,K,r_s,\varepsilon')$.
+    For $\varepsilon\le\varepsilon'$, any bounded frame or pair change (Definitions~\ref{def:peps_frame_change} and~\ref{def:peps_protocol_pair_change}) with bounds $(S,r,K,r_s,\varepsilon)$ is also one with bounds $(S,r,K,r_s,\varepsilon')$. A bounded frame change with participant set $S$ is also one with any participant set containing $S$.
 \end{lemma}
 
 \begin{proof}\leanok

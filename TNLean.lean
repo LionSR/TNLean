@@ -2433,13 +2433,13 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicResizeStep
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicSuppliedPatchSteps
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+public import TNLean.PEPS.Approximation.Frames.FrameChange
 public import TNLean.PEPS.Approximation.Frames.FrameRegisters
 public import TNLean.PEPS.Approximation.Frames.HomogeneousOwnership
 public import TNLean.PEPS.Approximation.Frames.RankOneBlocks

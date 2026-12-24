@@ -25,7 +25,7 @@ are therefore `B` or labels of the nine blocks around `S` (`reading_mem_blockLab
 `tagHolder_mem_blockLabels`), provided the homogenizing label is one of these. The parties of these
 at most ten labels (`blockParties`) are the specified parties of the point treatment and of its
 removal, which is one original circuit with at most one nonprivate gate whose participants are
-among them (`pointTreatment_step_isSourceBounded`).
+among them (`pointTreatment_step`).
 
 ## Main definitions
 
@@ -35,7 +35,7 @@ among them (`pointTreatment_step_isSourceBounded`).
 
 * `Approximation.RepaintingBaseline.IsUnmodifiedGuide.apply_mem`.
 * `Approximation.reading_mem_blockLabels`, `Approximation.tagHolder_mem_blockLabels`.
-* `Approximation.pointTreatment_step_isSourceBounded`.
+* `Approximation.pointTreatment_step`.
 
 ## References
 
@@ -234,14 +234,14 @@ number `(2 (t + 2 r + u) / u + 1)²` of net patches. Then there is an original c
 registers of the frame of `g₁` with holes at `V` to those of the frame of `g₂` with holes at
 `V'`, with at most one nonprivate gate, all participants among the parties of `B` and of the
 nine blocks around `S`, expansion bounds as in
-`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`, and
+`GuideFrameRewrite.PlaneConditions.hasFrameChange`, and
 reference-vector error at most `(2b + 1) L^{-20}`. Every monomial
 of the gate has at most `2b` pair sources (Theorem 5.2, item 3, `04-compression.tex`,
 lines 143–147).
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 481–505 and 574–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
-theorem pointTreatment_step_isSourceBounded [NeZero q] [Fintype Party] [DecidableEq Party]
+theorem pointTreatment_step [NeZero q] [Fintype Party] [DecidableEq Party]
     {n t r u : ℝ} (hn : 0 < n) (ht : 0 < t)
     (hr : 0 < r) (hu : 0 < u) (hsep : 2 * t + 6 * r + 3 * u < n) {lab : ℤ × ℤ → κ} {S : ℤ × ℤ}
     {B : κ}
@@ -270,18 +270,9 @@ theorem pointTreatment_step_isSourceBounded [NeZero q] [Fintype Party] [Decidabl
     {Ω : EuclideanSpace ℂ (ι → Fin q)} (hΩ : ‖Ω‖ ≤ 1)
     (hεpatch : ∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
     (hεhole : ∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
-    ∃ w : OriginalCircuit (guideFrame pos q g₁ own ph rank V hole hpV).system
-        (guideFrame pos q g₂ own ph rank V' hole hpV').system,
-      w.nonprivateCount ≤ 1 ∧
-      (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑(blockParties own lab S B)) ∧
-      w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^
-        (2 * b) * L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-      w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-        L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-      ‖toEuclideanLin w.op ((guideFrame pos q g₁ own ph rank V hole hpV).regRef Ω) -
-        (guideFrame pos q g₂ own ph rank V' hole hpV').regRef Ω‖ ≤
-        (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-      w.IsSourceBounded (2 * b) := by
+    HasFrameChange Ω (guideFrame pos q g₁ own ph rank V hole hpV)
+      (guideFrame pos q g₂ own ph rank V' hole hpV') ↑(blockParties own lab S B) (2 * b)
+      (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   have htn : 2 * t < n := by linarith
   have hP : ∀ p, dist p (blockCorner n Q₀) ≤ t + 2 * r + 3 * u →
       own (g₁ p) ∈ blockParties own lab S B ∧ own (g₂ p) ∈ blockParties own lab S B :=
@@ -308,14 +299,14 @@ theorem pointTreatment_step_isSourceBounded [NeZero q] [Fintype Party] [Decidabl
   subst h₁ h₂ h₃ h₄ h₅ h₆ h₈
   have hparties : G.parties.card ≤ b :=
     h₉ ▸ (card_blockParties_le _ _ _ _).trans (by omega)
-  obtain ⟨w, w₁, w₂, w₃, w₄, w₅, w₆⟩ := hG.exists_originalCircuit_isSourceBounded (C := C)
+  have H := hG.hasFrameChange (C := C)
     (c := c) (b := b) hL
     (fun a _ => h₇ ▸ hcardHole a) (fun z _ => hcardPatch z) (fun a _ => hcardHole a)
     (by exact_mod_cast h₁₄.trans hb) hold hnew hparties hΩ (fun z _ => hεpatch z)
     (fun a _ => hεhole a)
   have e₂ : G.newFrame = guideFrame pos q G.new G.own G.ph G.rank V' G.holeOld hpV' :=
     guideFrame_congr h₁₁ h₇ _ _
-  rw [← G.oldFrame_eq h₁₀ hpV, ← e₂]
-  exact ⟨w, w₁, h₉ ▸ w₂, w₃, w₄, w₅, w₆⟩
+  rw [← G.oldFrame_eq h₁₀ hpV, ← e₂, ← h₉]
+  exact H
 
 end TNLean.PEPS.Approximation

@@ -279,3 +279,27 @@ sector decomposition of the regular and semi-regular representations.
 | `Injectivity/Regular/RegularTorusSite.lean` | `IsGIsometric.exists_accessibleVirtualSite` |
 | `Injectivity/SemiRegular/RegularFourier.lean` | `exists_unitary_leftRegular_matrix_blocks`, `exists_unitary_leftRegular_sector_representations` |
 | `Injectivity/SemiRegular/RegularFourierMatrix.lean` | `fourier_matrix_intertwiner` |
+
+## The typical state across a cut
+
+The compressed state across a cut, its entropy, and the lower bound on the label mass of its
+replicas are `typicalCutState`, `typicalCutEntropy` and `HasTypicalLabelMass`
+(`AreaLaw/CollarEntropy/TypicalCutState.lean`). They were local definitions repeated in every
+statement from the norm comparisons to the scanner. No declaration was removed.
+
+## One conclusion for the small-patch rewrites
+
+Every step theorem of the protocol now concludes with `HasFrameChange`, a bounded frame change with
+bounded pair sources (`Approximation/Frames/FrameChange.lean`), instead of a list of six properties
+of a circuit. The versions for supplied patches, for the chosen constants, and those that only
+converted one form of the conclusion into the other are gone.
+
+| Module | Deleted or renamed declarations |
+|---|---|
+| `Approximation/FrameChanges/DyadicDirectRepaintingStep.lean` | `IsProtocolConstants.directRepainting_step`, `directRepainting_step_isSourceBounded` → `directRepainting_step` |
+| `Approximation/FrameChanges/DyadicPointTreatmentReadingStep.lean` | `pointTreatment_step_reading_isSourceBounded_of_le` → `pointTreatment_step_reading_of_le` |
+| `Approximation/FrameChanges/DyadicPointTreatmentStep.lean` | `pointTreatment_step_isSourceBounded` → `pointTreatment_step` |
+| `Approximation/FrameChanges/DyadicProtocolChanges.lean` | `directRepainting_isBoundedChange`, `isBoundedChange_of_birth`, `isBoundedChange_of_death`, `isBoundedChange_of_step` |
+| `Approximation/FrameChanges/DyadicResizeStep.lean` | `resize_step_isSourceBounded` → `resize_step`, `resize_step_reading_isSourceBounded_of_le` → `resize_step_reading_of_le` |
+| `Approximation/FrameChanges/DyadicSuppliedPatchSteps.lean` (deleted; the supplied patches are in `GuideFramePatchData.lean`) | `pointTreatment_step_supplied_of_le`, `resize_step_supplied_of_le` |
+| `Approximation/FrameChanges/GuideFrameRewriteCircuit.lean` | `PlaneConditions.exists_originalCircuit_isSourceBounded` → `PlaneConditions.hasFrameChange` |

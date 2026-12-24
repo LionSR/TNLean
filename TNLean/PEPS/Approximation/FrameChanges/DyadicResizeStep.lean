@@ -39,16 +39,16 @@ neighbours.
 
 Combining the plane conditions of the resize of one hole (`exists_resize_planeConditions`) with the
 small-patch rewrite between frames of guides as one gate
-(`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`): the resize of the hole
+(`GuideFrameRewrite.PlaneConditions.hasFrameChange`): the resize of the hole
 at a grid corner `c₀`, from the frame of the reading `g` with hole patches `holeOld` at `V` to the
 frame of the same reading with hole patches `holeNew`, is an original circuit with at most one
 nonprivate gate whose participants are parties of the labels of the nine blocks around the block
 below and to the left of `c₀`, with reference-vector error at most `(2b + 1) L^{-20}`, and with at
-most `2b` pair sources in every monomial (`resize_step_isSourceBounded`).
+most `2b` pair sources in every monomial (`resize_step`).
 
 ### Main results
 
-* `Approximation.resize_step_isSourceBounded`.
+* `Approximation.resize_step`.
 
 ### References
 
@@ -64,12 +64,12 @@ two-owner condition of these readings, at every intermediate configuration
 (`resizing_footprintRatio_mixed_reading_of_le`), in place of the minimum given by the compactness
 observation. For every such ratio `ν > 0` this file takes the patches of radius `u = ν n`, so
 that `2 u = ν (2 n)`, and every `b` bounding the number of net patches, and so turns every such
-resize into one gate (`resize_step_reading_isSourceBounded_of_le`), with the two-owner
-hypotheses of `resize_step_isSourceBounded` discharged.
+resize into one gate (`resize_step_reading_of_le`), with the two-owner
+hypotheses of `resize_step` discharged.
 
 ### Main results
 
-* `Approximation.resize_step_reading_isSourceBounded_of_le`.
+* `Approximation.resize_step_reading_of_le`.
 
 ### References
 
@@ -326,14 +326,14 @@ labels of the nine blocks around the block `Q - (1, 1)`, and an original circuit
 registers of the frame of `g` with hole patches `holeOld` at `V` to those of the frame of `g` with
 hole patches `holeNew` at `V`, with at most one nonprivate gate, all participants in that set,
 expansion bounds as in
-`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`, and
+`GuideFrameRewrite.PlaneConditions.hasFrameChange`, and
 reference-vector error at most `(2b + 1) L^{-20}`. Every monomial
 of the gate has at most `2b` pair sources (Theorem 5.2, item 3, `04-compression.tex`,
 lines 143–147).
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 529–541 and 574–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
-theorem resize_step_isSourceBounded [NeZero q] [Fintype Party] [DecidableEq Party]
+theorem resize_step [NeZero q] [Fintype Party] [DecidableEq Party]
     {N R u : ℝ} (hN : 0 < N) (hR : 0 < R)
     (hu : 0 < u) (hsep : 4 * R + 3 * u < N) {lab : ℤ × ℤ → κ} {Q : ℤ × ℤ} {v : ℝ × ℝ}
     {g : ℝ × ℝ → κ}
@@ -365,22 +365,14 @@ theorem resize_step_isSourceBounded [NeZero q] [Fintype Party] [DecidableEq Part
     (hεhole : ∀ z, ‖toEuclideanLin (holeOld z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) :
     ∃ P : Finset Party, P.card ≤ 9 ∧
       (∀ x ∈ P, ∃ R ∈ blockWindow 1, x = own (lab (R + (Q.1 - 1, Q.2 - 1)))) ∧
-      ∃ w : OriginalCircuit (guideFrame pos q g own ph rank V holeOld hpOld).system
-        (guideFrame pos q g own ph rank V holeNew hpNew).system,
-      w.nonprivateCount ≤ 1 ∧ (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑P) ∧
-      w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^
-        (2 * b) * L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-      w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-        L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-      ‖toEuclideanLin w.op ((guideFrame pos q g own ph rank V holeOld hpOld).regRef Ω) -
-        (guideFrame pos q g own ph rank V holeNew hpNew).regRef Ω‖ ≤
-        (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-      w.IsSourceBounded (2 * b) := by
+      HasFrameChange Ω (guideFrame pos q g own ph rank V holeOld hpOld)
+        (guideFrame pos q g own ph rank V holeNew hpNew) ↑P (2 * b)
+        (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   obtain ⟨G, hG, ho, hn', how, hph, hrk, hho, hhn, hpt, hUA, hUA', hA, hA', hN', hP, -,
     hdesc⟩ := exists_resize_planeConditions (Party := Party) hN hR hu hsep hg own ph rank hV hc₀
       hVc holeOld holeNew patch hcenter hscale hsame hpatch htwoOld htwoNew
   subst ho how hph hrk hho hhn hpt
-  obtain ⟨w, h₁, h₂, h₃, h₄, h₅, h₆⟩ := hG.exists_originalCircuit_isSourceBounded (C := C)
+  have H := hG.hasFrameChange (C := C)
     (c := c) (b := b) hL
     (fun a _ => hcardNew a) (fun z _ => hcardPatch z) (fun a _ => hcardOld a)
     (by exact_mod_cast hN'.trans hb) (hA.trans (by omega)) (hA'.trans (by omega))
@@ -388,7 +380,7 @@ theorem resize_step_isSourceBounded [NeZero q] [Fintype Party] [DecidableEq Part
   have e₂ : G.newFrame = guideFrame pos q G.old G.own G.ph G.rank V G.holeNew hpNew := by
     rw [G.newFrame_eq hUA' hpNew, hn']
   rw [← G.oldFrame_eq hUA hpOld, ← e₂]
-  exact ⟨G.parties, hP, hdesc, w, h₁, h₂, h₃, h₄, h₅, h₆⟩
+  exact ⟨G.parties, hP, hdesc, H⟩
 
 end TNLean.PEPS.Approximation
 end
@@ -410,12 +402,12 @@ ratio `0 < ν ≤ resizeRatio ε₀ = min(ε₀, 1) / 8`, every generic displace
 and every reading `g` along `v` of a guide uniform on the `2n`-blocks, the resize of the hole at a
 grid corner `c₀` of the `2n`-grid, between hole patches centered at their points of radii `h_n` or
 `h_{2n}` that agree away from `c₀`, with patches of radius `ν n`, is a circuit as in
-`resize_step_isSourceBounded` for every `b ≥ 9` with `(2 (4 ε₀ + ν) / ν + 1)² ≤ b`. Every monomial
+`resize_step` for every `b ≥ 9` with `(2 (4 ε₀ + ν) / ν + 1)² ≤ b`. Every monomial
 of the gate has at most `2b` pair sources (Theorem 5.2, item 3, `04-compression.tex`, lines
 143–147).
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 102–133, 447–479, 529–541 and 559–570. -/
-theorem resize_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
+theorem resize_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
     (hε₀ : ε₀ ≤ 1 / 16) :
     ∀ ν : ℝ, 0 < ν → ν ≤ resizeRatio ε₀ → ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
       ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
@@ -446,18 +438,9 @@ theorem resize_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0 < ε₀
       (∀ z, ‖toEuclideanLin (holeOld z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) →
       ∃ P : Finset Party, P.card ≤ 9 ∧
         (∀ x ∈ P, ∃ R ∈ blockWindow 1, x = own (lab (R + (Q.1 - 1, Q.2 - 1)))) ∧
-        ∃ w : OriginalCircuit (guideFrame pos q g own ph rank V holeOld hpOld).system
-          (guideFrame pos q g own ph rank V holeNew hpNew).system,
-        w.nonprivateCount ≤ 1 ∧ (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑P) ∧
-        w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) *
-          (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-            L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-        w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-          L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-        ‖toEuclideanLin w.op ((guideFrame pos q g own ph rank V holeOld hpOld).regRef Ω) -
-          (guideFrame pos q g own ph rank V holeNew hpNew).regRef Ω‖ ≤
-          (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-        w.IsSourceBounded (2 * b) := by
+        HasFrameChange Ω (guideFrame pos q g own ph rank V holeOld hpOld)
+          (guideFrame pos q g own ph rank V holeNew hpNew) ↑P (2 * b)
+          (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   refine fun ν hν hνν' {v} _ {ι _ _ q _ pos κ Party _ _ n t} hn hnt {lab Q g} hg own ph rank
     {V} hV hc₀ hVc holeOld holeNew patch hcenter hscale hsame hpatch hpOld hpNew
     {C c b L} hL hcOld hcNew hcPatch hb hb9 {Ω} hΩ hεp hεh => ?_
@@ -485,7 +468,7 @@ theorem resize_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0 < ε₀
       field_simp
       ring
     rwa [e]
-  exact resize_step_isSourceBounded (R := 2 * ε₀ * n) hn2 (by positivity) (by positivity)
+  exact resize_step (R := 2 * ε₀ * n) hn2 (by positivity) (by positivity)
     (by nlinarith only [hε₀, hn, hνle]) hg own ph rank hV hc₀ hVc holeOld holeNew patch hcenter
     (fun z => ⟨hRle _ (hscale z).1, hRle _ (hscale z).2⟩) hsame hpatch
     (htwo holeOld fun z => (hscale z).1) (htwo holeNew fun z => (hscale z).2) hpOld hpNew hL

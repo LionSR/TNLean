@@ -20,13 +20,13 @@ about all marks is the homogenization about that mark alone, or no homogenizatio
 `0 < ν ≤ pointTreatmentRatio ε₀`, this file takes the
 hole radius `ε₀ t`, the patches of radius `u = ν t / 2`, so that `2 u = ν t`, and every `b`
 bounding the number of net patches, and so turns every point treatment and every removal into one
-gate (`pointTreatment_step_reading_isSourceBounded_of_le`), with the two-owner hypotheses of
-`pointTreatment_step_isSourceBounded` discharged.
+gate (`pointTreatment_step_reading_of_le`), with the two-owner hypotheses of
+`pointTreatment_step` discharged.
 
 ## Main results
 
 * `Approximation.pointTreatment_footprintRatio_homogenize_reading_of_le`.
-* `Approximation.pointTreatment_step_reading_isSourceBounded_of_le`.
+* `Approximation.pointTreatment_step_reading_of_le`.
 
 ## References
 
@@ -101,12 +101,12 @@ variable {κ Party : Type}
 /-- **The point treatments as gates, with one footprint ratio and their pair sources.** For
 every ratio `0 < ν ≤ pointTreatmentRatio ε₀`, with hole radius `ε₀ t` and patches of radius
 `ν t / 2`, the point treatment of one mark and its removal are each an original circuit as in
-`pointTreatment_step_isSourceBounded`, at every scale `t` with `8 t < n`, at most `2b` pair sources
+`pointTreatment_step`, at every scale `t` with `8 t < n`, at most `2b` pair sources
 occurring in every monomial of the gate.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 447–505 and 559–570; Theorem 5.2,
 item 3, `04-compression.tex`, lines 143–147. -/
-theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
+theorem pointTreatment_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
     (hε₀ : ε₀ ≤ 1 / 16) :
     ∀ ν : ℝ, 0 < ν → ν ≤ pointTreatmentRatio ε₀ → ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
       ∀ {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} [NeZero q] {pos : ι → ℝ × ℝ}
@@ -136,19 +136,9 @@ theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0
       ∀ {Ω : EuclideanSpace ℂ (ι → Fin q)}, ‖Ω‖ ≤ 1 →
       (∀ z, ‖toEuclideanLin (patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) →
       (∀ z, ‖toEuclideanLin (hole z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) →
-      ∃ w : OriginalCircuit (guideFrame pos q g₁ own ph rank V hole hpV).system
-          (guideFrame pos q g₂ own ph rank V' hole hpV').system,
-        w.nonprivateCount ≤ 1 ∧
-        (∀ γ, (↑(w.participants γ) : Set Party) ⊆ ↑(blockParties own lab S B)) ∧
-        w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) *
-          (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-            L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-        w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-          L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-        ‖toEuclideanLin w.op ((guideFrame pos q g₁ own ph rank V hole hpV).regRef Ω) -
-          (guideFrame pos q g₂ own ph rank V' hole hpV').regRef Ω‖ ≤
-          (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-        w.IsSourceBounded (2 * b) := by
+      HasFrameChange Ω (guideFrame pos q g₁ own ph rank V hole hpV)
+        (guideFrame pos q g₂ own ph rank V' hole hpV') ↑(blockParties own lab S B) (2 * b)
+        (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   have H := pointTreatment_footprintRatio_homogenize_reading_of_le hε
   refine fun ν hν hνν {v} hv
     {ι _ _ q _ pos κ Party _ _ n t} hn ht htn {lab S B g} hg
@@ -170,7 +160,7 @@ theorem pointTreatment_step_reading_isSourceBounded_of_le {ε₀ : ℝ} (hε : 0
       field_simp
       ring
     rwa [e]
-  exact pointTreatment_step_isSourceBounded hn ht (by positivity) (by positivity)
+  exact pointTreatment_step hn ht (by positivity) (by positivity)
     (by nlinarith only [hε₀, ht, htn, hνle]) hg Q₀ hQS hM L₀
     hL₀ hg₁ hg₂ own ph rank hV hV' hVV' hole patch hhole hpatch hpV hpV' hW
     (H := {c | c ∈ closedBall (blockCorner n Q₀) (3 * t) ∧ IsTrueVertex g₁ c})

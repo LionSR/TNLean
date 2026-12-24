@@ -8,6 +8,7 @@ module
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.PatchRewrite.PatchRewriteCircuit
 public import TNLean.PEPS.Approximation.Frames.FrameBoundedChanges
+public import TNLean.PEPS.Approximation.Frames.FrameChange
 
 /-!
 # A small-patch rewrite between frames of guides as one gate
@@ -16,7 +17,7 @@ Under the plane conditions of Lemma 6.3 (`GuideFrameRewrite.PlaneConditions`), a
 frames of two guides is an original circuit from the registers of the old frame to those of the new
 frame with at most one nonprivate gate, whose participants are specified parties, and which maps the
 reference vector of the old frame to that of the new frame up to `(2b + 1) L^{-20}`
-(`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`). The frames of guides
+(`GuideFrameRewrite.PlaneConditions.hasFrameChange`). The frames of guides
 list their holes in the order of their centers, while Lemma 6.3 lists the untouched holes first; the
 two orders are identified by a relabelling of the tags at every party, which moves the reference
 vector of one listing to that of the other (`EncodedFrame.Frame.exists_relabel_of_perm`), as in the
@@ -27,7 +28,7 @@ canonical identification of tag orderings of the source.
 * `EncodedFrame.Frame.exists_relabel_of_perm`: frames with the same owners whose holes are listed
   in two orders are identified by a relabelling of the bases of the parties, which maps reference
   vectors to reference vectors.
-* `Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`.
+* `Approximation.GuideFrameRewrite.PlaneConditions.hasFrameChange`.
 
 ## References
 
@@ -105,7 +106,7 @@ lines 143–147).
 Polynomial-PEPS manuscript, Lemma 6.3 `lem:small-rewrite`, `05-frames.tex`, lines 188–218; the
 canonical identification of tag orderings, lines 74–75 and 84–85; the gates of Proposition 7.1,
 `06-geometry.tex`, lines 574–583. -/
-theorem PlaneConditions.exists_originalCircuit_isSourceBounded (h : G.PlaneConditions)
+theorem PlaneConditions.hasFrameChange (h : G.PlaneConditions)
     {C c b L : ℕ} (hL : 1 ≤ L)
     (hnew : ∀ a ∈ G.newAffected, Fintype.card (G.holeNew a).Tag ≤ C * L ^ c)
     (hpatch : ∀ z ∈ G.centers, Fintype.card (G.patch z).Tag ≤ C * L ^ c)
@@ -116,15 +117,9 @@ theorem PlaneConditions.exists_originalCircuit_isSourceBounded (h : G.PlaneCondi
     (hεpatch : ∀ z ∈ G.centers, ‖toEuclideanLin (G.patch z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹)
     (hεold : ∀ a ∈ G.oldAffected, ‖toEuclideanLin (G.holeOld a).proj Ω - Ω‖ ≤
       ((L : ℝ) ^ 60)⁻¹) :
-    ∃ w : OriginalCircuit G.oldFrame.system G.newFrame.system, w.nonprivateCount ≤ 1 ∧
-      (∀ g, (↑(w.participants g) : Set Party) ⊆ ↑G.parties) ∧
-      w.IsExpansionBounded (2 * b) ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^
-        (2 * b) * L ^ (3 * b * c + 4 * b * (3 * b * c + 30)) : ℕ) ∧
-      w.IsMonomialBounded ((C + 1) ^ (3 * b) * (16 * b ^ 2 * (C + 1) ^ (6 * b) + 1) ^ (2 * b) *
-        L ^ (3 * b * c + 4 * b * (3 * b * c + 30))) ∧
-      ‖toEuclideanLin w.op (G.oldFrame.regRef Ω) - G.newFrame.regRef Ω‖ ≤
-        (2 * b + 1) * ((L : ℝ) ^ 20)⁻¹ ∧
-      w.IsSourceBounded (2 * b) := by
+    HasFrameChange Ω G.oldFrame
+      G.newFrame ↑G.parties (2 * b)
+      (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   set R := G.toSmallPatchRewrite h.untouched_agree
   have hR := h.conditions
   obtain ⟨c₀, Ma, -, -, href, hop, hcount, hpart, hexp, hmono, hsrc⟩ :=
@@ -150,11 +145,11 @@ theorem PlaneConditions.exists_originalCircuit_isSourceBounded (h : G.PlaneCondi
   obtain ⟨e₃, hr₃⟩ := Frame.exists_relabel_of_perm R.newFrame G.newFrame rfl hp₃
   have h₁ := OriginalCircuit.nonprivateCount_relabel e₁
   have h₃ := OriginalCircuit.nonprivateCount_relabel e₃
-  refine ⟨(OriginalCircuit.relabel e₁).comp (c₀.comp (OriginalCircuit.relabel e₃)), ?_, ?_,
+  refine ⟨(OriginalCircuit.relabel e₁).comp (c₀.comp (OriginalCircuit.relabel e₃)), ⟨?_, ?_,
     ⟨OriginalCircuit.isExpansionBounded_of_nonprivateCount_eq_zero h₁ _ _, hexp,
       OriginalCircuit.isExpansionBounded_of_nonprivateCount_eq_zero h₃ _ _⟩,
     ⟨OriginalCircuit.isMonomialBounded_of_nonprivateCount_eq_zero h₁ _, hmono,
-      OriginalCircuit.isMonomialBounded_of_nonprivateCount_eq_zero h₃ _⟩, ?_,
+      OriginalCircuit.isMonomialBounded_of_nonprivateCount_eq_zero h₃ _⟩, ?_⟩,
     ⟨OriginalCircuit.isSourceBounded_of_nonprivateCount_eq_zero h₁ _, hsrc,
       OriginalCircuit.isSourceBounded_of_nonprivateCount_eq_zero h₃ _⟩⟩
   · simp only [OriginalCircuit.nonprivateCount_comp, h₁, h₃, zero_add, add_zero]

@@ -9,7 +9,7 @@ public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedTrueVertices
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicOwnerSwitch
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolStack
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicSuppliedPatchSteps
+public import TNLean.PEPS.Approximation.FrameChanges.GuideFramePatchData
 
 /-!
 # The main frame between repaintings

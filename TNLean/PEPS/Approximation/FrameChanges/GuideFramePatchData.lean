@@ -6,12 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+public import TNLean.PEPS.Approximation.Frames.SheetStack
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 
 /-!
 # Patch data of small-patch rewrites from the adaptive patch constraint
 
 The small-patch rewrites between frames of guides of Proposition 7.1
-(`GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded`) take three kinds of
+(`GuideFrameRewrite.PlaneConditions.hasFrameChange`) take three kinds of
 patch data as hypotheses: polynomial bounds on the numbers of tags, errors at most `L^{-60}` of the
 patch projectors on the ground vector, and a tag for every hole of the old frame. In the dyadic
 protocol every hole and every additional patch is the patch chosen from Proposition 4.1 at test
@@ -25,6 +27,8 @@ error on a unit vector is `1 > L^{-p}`.
 
 * `EncodedFrame.IsSuppliedPatch`: a patch chosen from the supply of Proposition 4.1 at some center
   and admissible scale.
+* `EncodedFrame.suppliedPatch`: the supplied patch at every center, with a radius depending on the
+  center, and its center, scale, tag count, error and tag.
 
 ## Main results
 
@@ -118,25 +122,58 @@ theorem nonempty_tag (h : IsSuppliedPatch S P) (hΩ : ‖Ω‖ = 1) (hL : 2 ≤ 
 
 end IsSuppliedPatch
 
-end EncodedFrame
-
-namespace Approximation
-
-open EncodedFrame
-
-variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {κ Party : Type}
-
-namespace GuideFrameRewrite
-
-variable {G : GuideFrameRewrite pos q κ Party} {Ω : EuclideanSpace ℂ (ι → Fin q)}
-  {B₀ C c : ℝ} {L : ℕ}
-
 theorem rpow_neg_sixty (L : ℕ) : (L : ℝ) ^ (-(60 : ℝ)) = ((L : ℝ) ^ 60)⁻¹ := by
   rw [Real.rpow_neg (Nat.cast_nonneg _)]
   norm_cast
 
-end GuideFrameRewrite
+/-- **Supplied patches.** The patch chosen from the supply of Proposition 4.1 at every center
+`z`, with radius `ρ z` in `(0, B₀ log L]`. It depends only on the center and the radius, so a
+given center and radius receive the same patch on every sheet.
 
-end Approximation
+Polynomial-PEPS manuscript, `03-patches.tex`, lines 26–49, and `06-geometry.tex`,
+lines 109–118. -/
+def suppliedPatch (S : AdaptivePatchSupply pos Ω B₀ C c p L) (ρ : ℝ × ℝ → ℝ)
+    (hρ : ∀ z, 0 < ρ z ∧ ρ z ≤ B₀ * Real.log L) (z : ℝ × ℝ) : SquarePatch pos q :=
+  patchAt S z (hρ z)
+
+variable (S : AdaptivePatchSupply pos Ω B₀ C c p L) {ρ : ℝ × ℝ → ℝ}
+  (hρ : ∀ z, 0 < ρ z ∧ ρ z ≤ B₀ * Real.log L)
+
+@[simp] theorem suppliedPatch_center (z : ℝ × ℝ) : (suppliedPatch S ρ hρ z).center = z :=
+  patchAt_center S z (hρ z)
+
+@[simp] theorem suppliedPatch_scale (z : ℝ × ℝ) : (suppliedPatch S ρ hρ z).scale = ρ z :=
+  patchAt_scale S z (hρ z)
+
+theorem isSuppliedPatch_suppliedPatch (z : ℝ × ℝ) : IsSuppliedPatch S (suppliedPatch S ρ hρ z) :=
+  ⟨z, ρ z, hρ z, rfl⟩
+
+/-- Supplied patches at a center with equal radii agree. -/
+theorem suppliedPatch_congr {ρ' : ℝ × ℝ → ℝ} (hρ' : ∀ z, 0 < ρ' z ∧ ρ' z ≤ B₀ * Real.log L)
+    {z : ℝ × ℝ} (h : ρ z = ρ' z) : suppliedPatch S ρ hρ z = suppliedPatch S ρ' hρ' z := by
+  unfold suppliedPatch
+  generalize hρ z = a, hρ' z = b
+  revert a b
+  rw [h]
+  intro a b
+  rfl
+
+/-- The patch data of supplied patches at test exponent `60`: at most `C' L^{c'}` tags, error at
+most `L^{-60}` on `Ω`, and a tag, for `‖Ω‖ = 1`, `L ≥ 2` and natural `C' ≥ max 1 C`, `c' ≥ c`.
+
+Polynomial-PEPS manuscript, `03-patches.tex`, lines 26–49, and `06-geometry.tex`,
+lines 109–124 and 574–583. -/
+theorem suppliedPatch_data (S : AdaptivePatchSupply pos Ω B₀ C c 60 L) (hΩ : ‖Ω‖ = 1)
+    (hL : 2 ≤ L) {C' c' : ℕ} (hC : C ≤ C') (hC' : 1 ≤ C') (hc : c ≤ c') :
+    (∀ z, Fintype.card (suppliedPatch S ρ hρ z).Tag ≤ C' * L ^ c') ∧
+      (∀ z, ‖toEuclideanLin (suppliedPatch S ρ hρ z).proj Ω - Ω‖ ≤ ((L : ℝ) ^ 60)⁻¹) ∧
+      ∀ z, Nonempty (suppliedPatch S ρ hρ z).Tag :=
+  ⟨fun z => (isSuppliedPatch_suppliedPatch S hρ z).card_tag_le (by omega) hC hC' hc,
+    fun z => by
+      rw [← rpow_neg_sixty]
+      exact (isSuppliedPatch_suppliedPatch S hρ z).norm_toEuclideanLin_proj_sub_le,
+    fun z => (isSuppliedPatch_suppliedPatch S hρ z).nonempty_tag hΩ hL (by norm_num)⟩
+
+end EncodedFrame
 
 end TNLean.PEPS

@@ -200,7 +200,7 @@ outer sample.
         TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions,
         TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.conditions,
         TNLean.PEPS.EncodedFrame.Frame.exists_relabel_of_perm,
-        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.exists_originalCircuit_isSourceBounded}
+        TNLean.PEPS.Approximation.GuideFrameRewrite.PlaneConditions.hasFrameChange}
     \leanok
     \uses{def:peps_guide_frame,lem:peps_guide_frame_tags,thm:peps_frame_small_rewrite_gate_sources}
     Consider old and new guides $g_{\rm old},g_{\rm new}$ with one owner map $\varpi$, a
@@ -244,12 +244,11 @@ outer sample.
 \begin{lemma}[Direct repaintings, resizes and point treatments as small-patch rewrites]
     \label{thm:peps_guide_frame_rewrite_events}
     \lean{TNLean.PEPS.Approximation.exists_directRepainting_planeConditions,
-        TNLean.PEPS.Approximation.directRepainting_step_isSourceBounded,
+        TNLean.PEPS.Approximation.directRepainting_step,
         TNLean.PEPS.Approximation.exists_resize_planeConditions,
         TNLean.PEPS.Approximation.exists_local_planeConditions,
         TNLean.PEPS.Approximation.dist_le_or_le_dist_of_isTrueVertex_homogenize,
-        TNLean.PEPS.Approximation.exists_pointTreatment_planeConditions,
-        TNLean.PEPS.Approximation.directRepainting_step}
+        TNLean.PEPS.Approximation.exists_pointTreatment_planeConditions}
     \leanok
     \uses{thm:peps_guide_frame_rewrite}
     The plane conditions of Lemma~\ref{thm:peps_guide_frame_rewrite} hold in
@@ -386,8 +385,8 @@ outer sample.
         TNLean.PEPS.Approximation.blockParties,
         TNLean.PEPS.Approximation.mem_blockParties,
         TNLean.PEPS.Approximation.card_blockParties_le,
-        TNLean.PEPS.Approximation.resize_step_isSourceBounded,
-        TNLean.PEPS.Approximation.pointTreatment_step_isSourceBounded}
+        TNLean.PEPS.Approximation.resize_step,
+        TNLean.PEPS.Approximation.pointTreatment_step}
     \leanok
     \uses{thm:peps_guide_frame_rewrite_events,lem:peps_treated_true_vertices}
     Assume the hole and patch bounds of Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources}: at most $CL^c$ cylinder terms, projector error at most
@@ -472,8 +471,8 @@ outer sample.
     \label{thm:peps_guide_frame_reading_gates}
     \lean{TNLean.PEPS.Approximation.homogenize_iUnion_eq_of_notMem,
         TNLean.PEPS.Approximation.pointTreatment_footprintRatio_homogenize_reading_of_le,
-        TNLean.PEPS.Approximation.resize_step_reading_isSourceBounded_of_le,
-        TNLean.PEPS.Approximation.pointTreatment_step_reading_isSourceBounded_of_le}
+        TNLean.PEPS.Approximation.resize_step_reading_of_le,
+        TNLean.PEPS.Approximation.pointTreatment_step_reading_of_le}
     \leanok
     \uses{thm:peps_guide_frame_resize_treatment_gates,thm:peps_dyadic_sampled_ratio,thm:peps_guide_frame_mark_ratio,thm:peps_dyadic_block_reading_ratio}
     Fix $0<\epsilon_0\le\tfrac1{16}$. Each of the following two statements
@@ -517,37 +516,29 @@ outer sample.
     and the ratio.
 \end{proof}
 
-\begin{lemma}[Resizes and point treatments with adaptive patches]
+\begin{lemma}[Hole patches and net patches from the adaptive supply]
     \label{thm:peps_guide_frame_supplied_gates}
     \lean{TNLean.PEPS.EncodedFrame.suppliedPatch,
         TNLean.PEPS.EncodedFrame.suppliedPatch_center,
         TNLean.PEPS.EncodedFrame.suppliedPatch_scale,
         TNLean.PEPS.EncodedFrame.isSuppliedPatch_suppliedPatch,
         TNLean.PEPS.EncodedFrame.suppliedPatch_congr,
-        TNLean.PEPS.EncodedFrame.suppliedPatch_data,
-        TNLean.PEPS.Approximation.resize_step_supplied_of_le,
-        TNLean.PEPS.Approximation.pointTreatment_step_supplied_of_le}
+        TNLean.PEPS.EncodedFrame.suppliedPatch_data}
     \leanok
-    \uses{thm:peps_guide_frame_reading_gates,lem:peps_guide_frame_patch_data}
+    \uses{lem:peps_guide_frame_patch_data}
     Assume the adaptive patch constraint (Definition~\ref{def:peps_adaptive_patch_constraint}) at test exponent $p=60$ on the sheet,
-    and choose every hole patch and net patch as the supplied patch of Lemma~\ref{lem:peps_adaptive_patch_supply} at
-    its center and radius in $(0,B_0\log L]$. Let
-    $\lVert\Omega\rVert=1$, $L\ge2$, and let $C'\ge\max(1,C)$ and $c'\ge c$ be
-    natural numbers. Then items~1 and~2 of
-    Lemma~\ref{thm:peps_guide_frame_reading_gates} hold with the same
-    threshold $\nu'$ and constants $C',c'$, without separate hypotheses on patch tags or errors. For the resize, the old and new hole
-    radii lie in $\{\epsilon_0\min(n,t),\epsilon_0\min(2n,t)\}$ and
-    agree away from the resized corner. Every monomial of these gates has at most
-    $2b$ pair sources (\texttt{06-geometry.tex}, lines 109--133, 481--505 and
-    529--541; \texttt{04-compression.tex}, lines 143--147).
+    let $\rho(z)\in(0,B_0\log L]$ be a radius for every center $z$, and take at $z$ the supplied patch of
+    Lemma~\ref{lem:peps_adaptive_patch_supply} with center $z$ and radius $\rho(z)$. This patch depends only on $z$ and $\rho(z)$.
+    If $\lVert\Omega\rVert=1$ and $L\ge2$, then for all integers $C'\ge\max(1,C)$ and $c'\ge c$ every patch of the family has at most
+    $C'L^{c'}$ tags, projector error at most $L^{-60}$ on $\Omega$, and at least one tag. These are the bounds on the hole patches and
+    the net patches in Lemmas~\ref{thm:peps_guide_frame_rewrite_events} and~\ref{thm:peps_guide_frame_reading_gates}
+    (\texttt{06-geometry.tex}, lines 109--133 and 574--583).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:peps_guide_frame_patch_data,lem:peps_adaptive_patch_supply,thm:peps_frame_small_rewrite_gate_sources}
-    By Lemma~\ref{lem:peps_adaptive_patch_supply}, the supplied patch at $(z,u)$ depends only on $(z,u)$, so
-    the old and new holes agree wherever their radii agree. By Lemma~\ref{lem:peps_guide_frame_patch_data}, each patch has at most
-    $C'L^{c'}$ tags, projector error at most $L^{-60}$ on $\Omega$, and at least one tag, discharging the hypotheses of
-    Lemma~\ref{thm:peps_frame_small_rewrite_gate_sources} and bounding the pair sources by $2b$.
+    \uses{lem:peps_guide_frame_patch_data,lem:peps_adaptive_patch_supply}
+    By Lemma~\ref{lem:peps_adaptive_patch_supply}, the supplied patch at $(z,u)$ depends only on $(z,u)$. The bounds are those of
+    Lemma~\ref{lem:peps_guide_frame_patch_data} at each center.
 \end{proof}
 
 \begin{lemma}[The direct repainting at the constants of the protocol]
@@ -557,8 +548,7 @@ outer sample.
         TNLean.PEPS.Approximation.directRepaintingRatio_pos,
         TNLean.PEPS.Approximation.isDirectRepaintingRatio_of_le,
         TNLean.PEPS.Approximation.IsDirectRepaintingRatio.hasTwoOwnerFootprints,
-        TNLean.PEPS.Approximation.directRepainting_step_of_protocolSeparations,
-        TNLean.PEPS.Approximation.IsProtocolConstants.directRepainting_step}
+        TNLean.PEPS.Approximation.directRepainting_step_of_protocolSeparations}
     \leanok
     \uses{thm:peps_dyadic_block_reading_ratio,thm:peps_guide_frame_rewrite_events,thm:peps_protocol_constants}
     For $\epsilon_0>0$ and any $K_0$, let
