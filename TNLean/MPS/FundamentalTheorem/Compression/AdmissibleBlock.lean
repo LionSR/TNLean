@@ -8,19 +8,19 @@ module
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
-import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.WordModule.Flag
 import Mathlib.Analysis.CStarAlgebra.Classes
 import Mathlib.LinearAlgebra.FreeModule.PID
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 
 /-!
 # Admissible blocks
 
 A tensor `C` of bond dimension `c` is *admissible* when it is irreducible
 (`Matrix.IsIrreducibleAction C`: no subspace other than `0` and `ℂ^c` is invariant under every
-letter) and some letter is nonzero (`∃ i, C i ≠ 0`). Throughout the library the two conditions are
-written as two separate hypotheses, `hirr` and `hlet`, as in the density theorem and the
-independence of traces on which these statements rest.
+letter) and some letter is nonzero (`∃ i, C i ≠ 0`); this is `MPTensor.IsAdmissible`.
 
 This file collects the facts about admissible blocks used by the fundamental theorem for arbitrary
 tensors. That a matrix commuting with every letter is a
@@ -30,17 +30,18 @@ irreducibility and nonzero-letter facts is `isIrreducibleAction_of_isNormal` tog
 
 ## Main results
 
-* `MPSTensor.eq_empty_of_isIrreducibleAction_of_forall_sum_trace_evalWord_eq_zero`.
 * `MPSTensor.eq_zero_of_forall_apply_mul_eq_zero`,
   `MPSTensor.eq_zero_of_forall_mul_apply_eq_zero`.
 * `MPSTensor.exists_ne_nil_and_trace_evalWord_ne_zero`,
   `MPSTensor.exists_length_eq_and_evalWord_ne_zero`.
-* `MPSTensor.isIrreducibleAction_smul`, `MPSTensor.exists_smul_apply_ne_zero`.
-* `MPSTensor.isIrreducibleAction_transpose_of_isIrreducibleAction`,
-  `MPSTensor.exists_transpose_ne_zero`.
+* `MPTensor.IsAdmissible.smul`, `MPTensor.IsAdmissible.transpose`.
+* `MPSTensor.exists_equiv_isGaugeRelated_of_sum_trace_eq`: counting gauge classes.
+* `MPSTensor.isIrreducibleAction_transpose_of_isIrreducibleAction`.
 -/
 
 @[expose] public section
+
+open MPTensor
 
 open scoped Matrix
 
@@ -48,26 +49,14 @@ namespace MPSTensor
 
 open WordAlgebra
 
-variable {d : ℕ}
+variable {α : Type*}
 
-/-- **Vanishing sums of characters**. If the word traces of a finite family
-of admissible tensors sum to zero on every nonempty word, the family is empty. -/
-theorem eq_empty_of_isIrreducibleAction_of_forall_sum_trace_evalWord_eq_zero {ι : Type*}
-    {D : ι → ℕ} {S : Finset ι} {C : ∀ s, MPSTensor d (D s)}
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (h : ∀ w : List (Fin d), w ≠ [] → ∑ s ∈ S, Matrix.trace (Kraus.evalWord (C s) w) = 0) :
-    S = ∅ :=
-  finset_eq_empty_of_isSimpleModule_of_forall_sum_trace_evalWord_eq_zero S C
-    (fun s hs => (isIrreducibleAction_and_pos_iff_isSimpleModule (C s)).mp
-      ⟨hirr s hs, dim_pos_of_exists_ne_zero (hlet s hs)⟩)
-    (fun s hs => exists_ofWord_smul_ne_zero_of_exists_ne_zero (hlet s hs)) h
-
-variable {c : ℕ} {C : MPSTensor d c}
+variable {c : ℕ} {C : MPTensor α (Fin c)}
 
 /-- **Facts about admissible blocks**. For an admissible tensor `C`, a
 `c × m` matrix `E` with `C^i E = 0` for every letter is zero. -/
-theorem eq_zero_of_forall_apply_mul_eq_zero (hirr : Matrix.IsIrreducibleAction C)
-    (hlet : ∃ i, C i ≠ 0) {m : ℕ} {E : Matrix (Fin c) (Fin m) ℂ} (h : ∀ i, C i * E = 0) :
+theorem eq_zero_of_forall_apply_mul_eq_zero (hadm : IsAdmissible C) {m : ℕ}
+    {E : Matrix (Fin c) (Fin m) ℂ} (h : ∀ i, C i * E = 0) :
     E = 0 := by
   let N : Submodule ℂ (Fin c → ℂ) := ⨅ i, LinearMap.ker (Matrix.toLin' (C i))
   have hmem : ∀ v, v ∈ N ↔ ∀ i, C i *ᵥ v = 0 := fun v => by
@@ -75,8 +64,8 @@ theorem eq_zero_of_forall_apply_mul_eq_zero (hirr : Matrix.IsIrreducibleAction C
   have hinv : Matrix.IsInvariantSubmodule C N := fun i v hv => by
     rw [(hmem v).mp hv i]
     exact N.zero_mem
-  have hN : N = ⊥ := (hirr N hinv).resolve_right fun htop => by
-    obtain ⟨i, hi⟩ := hlet
+  have hN : N = ⊥ := (hadm.1 N hinv).resolve_right fun htop => by
+    obtain ⟨i, hi⟩ := hadm.2
     refine hi (Matrix.toLin'.map_eq_zero_iff.mp (LinearMap.ext fun v => ?_))
     simpa using (hmem v).mp (htop ▸ Submodule.mem_top) i
   ext r k
@@ -122,40 +111,38 @@ lemma isIrreducibleAction_transpose_of_isIrreducibleAction
 
 /-- **Facts about admissible blocks**. For an admissible tensor `C`, an
 `m × c` matrix `E` with `E C^i = 0` for every letter is zero. -/
-theorem eq_zero_of_forall_mul_apply_eq_zero (hirr : Matrix.IsIrreducibleAction C)
-    (hlet : ∃ i, C i ≠ 0) {m : ℕ} {E : Matrix (Fin m) (Fin c) ℂ} (h : ∀ i, E * C i = 0) :
+theorem eq_zero_of_forall_mul_apply_eq_zero (hadm : IsAdmissible C) {m : ℕ}
+    {E : Matrix (Fin m) (Fin c) ℂ} (h : ∀ i, E * C i = 0) :
     E = 0 := by
-  obtain ⟨i₀, hi₀⟩ := hlet
+  obtain ⟨i₀, hi₀⟩ := hadm.2
   have hT := eq_zero_of_forall_apply_mul_eq_zero (C := fun i => (C i)ᵀ)
-    (isIrreducibleAction_transpose_of_isIrreducibleAction hirr)
-    ⟨i₀, fun h0 => hi₀ (Matrix.transpose_eq_zero.1 h0)⟩ (E := Eᵀ) fun i => by
+    ⟨isIrreducibleAction_transpose_of_isIrreducibleAction hadm.1,
+      i₀, fun h0 => hi₀ (Matrix.transpose_eq_zero.1 h0)⟩ (E := Eᵀ) fun i => by
       rw [← Matrix.transpose_mul, h i, Matrix.transpose_zero]
   exact Matrix.transpose_eq_zero.1 hT
 
 /-- **Admissible blocks, the character**. The character of
 an admissible tensor does not vanish: some nonempty word has nonzero trace. -/
-theorem exists_ne_nil_and_trace_evalWord_ne_zero (hirr : Matrix.IsIrreducibleAction C)
-    (hlet : ∃ i, C i ≠ 0) :
-    ∃ w : List (Fin d), w ≠ [] ∧ Matrix.trace (Kraus.evalWord C w) ≠ 0 := by
+theorem exists_ne_nil_and_trace_evalWord_ne_zero (hadm : IsAdmissible C) :
+    ∃ w : List α, w ≠ [] ∧ Matrix.trace (Kraus.evalWord C w) ≠ 0 := by
   by_contra hcon
   push Not at hcon
   have h1 := eq_zero_of_forall_sum_mul_trace_evalWord_eq_zero (J := Unit) (D := fun _ => c)
-    (fun _ => C) (fun _ => hirr) (fun j k hjk => absurd (Subsingleton.elim j k) hjk)
-    (fun _ => hlet) (fun _ => 1) fun w hw => by simp [hcon w hw]
+    (fun _ => C) (fun _ => hadm) (fun j k hjk => absurd (Subsingleton.elim j k) hjk) (fun _ => 1)
+    fun w hw => by simp [hcon w hw]
   exact one_ne_zero (congrFun h1 ())
 
 /-- **Admissible blocks, the words**. No length kills every
 word of an admissible tensor: for every `n` some word of length `n` is nonzero. -/
-theorem exists_length_eq_and_evalWord_ne_zero (hirr : Matrix.IsIrreducibleAction C)
-    (hlet : ∃ i, C i ≠ 0) (n : ℕ) :
-    ∃ w : List (Fin d), w.length = n ∧ Kraus.evalWord C w ≠ 0 := by
+theorem exists_length_eq_and_evalWord_ne_zero (hadm : IsAdmissible C) (n : ℕ) :
+    ∃ w : List α, w.length = n ∧ Kraus.evalWord C w ≠ 0 := by
   by_contra hcon
   push Not at hcon
-  have hge : ∀ v : List (Fin d), n ≤ v.length → Kraus.evalWord C v = 0 := by
+  have hge : ∀ v : List α, n ≤ v.length → Kraus.evalWord C v = 0 := by
     intro v hv
     rw [← List.take_append_drop n v, Kraus.evalWord_append, hcon _ (List.length_take_of_le hv),
       Matrix.zero_mul]
-  have hpow : ∀ (w : List (Fin d)) (k : ℕ), ∃ v : List (Fin d),
+  have hpow : ∀ (w : List α) (k : ℕ), ∃ v : List α,
       v.length = k * w.length ∧ Kraus.evalWord C v = Kraus.evalWord C w ^ k := by
     intro w k
     induction k with
@@ -164,7 +151,7 @@ theorem exists_length_eq_and_evalWord_ne_zero (hirr : Matrix.IsIrreducibleAction
       obtain ⟨v, hv, hv'⟩ := ih
       exact ⟨w ++ v, by rw [List.length_append, hv]; ring,
         by rw [Kraus.evalWord_append, hv', pow_succ']⟩
-  obtain ⟨w, hw, htr⟩ := exists_ne_nil_and_trace_evalWord_ne_zero hirr hlet
+  obtain ⟨w, hw, htr⟩ := exists_ne_nil_and_trace_evalWord_ne_zero hadm
   obtain ⟨v, hv, hv'⟩ := hpow w n
   have hlen : n ≤ v.length := by
     rw [hv]
@@ -172,8 +159,7 @@ theorem exists_length_eq_and_evalWord_ne_zero (hirr : Matrix.IsIrreducibleAction
   have hnil : IsNilpotent (Kraus.evalWord C w) := ⟨n, by rw [← hv']; exact hge v hlen⟩
   exact htr (Matrix.isNilpotent_trace_of_isNilpotent hnil).eq_zero
 
-/-- **Admissible blocks, irreducibility**. A nonzero
-multiple `μ C` of an irreducible tensor is irreducible. -/
+/-- A nonzero multiple `μ C` of an irreducible tensor is irreducible. -/
 theorem isIrreducibleAction_smul (hirr : Matrix.IsIrreducibleAction C) {μ : ℂ} (hμ : μ ≠ 0) :
     Matrix.IsIrreducibleAction (μ • C) := by
   intro W hW
@@ -181,17 +167,35 @@ theorem isIrreducibleAction_smul (hirr : Matrix.IsIrreducibleAction C) {μ : ℂ
   have := W.smul_mem μ⁻¹ (hW i v hv)
   rwa [Pi.smul_apply, Matrix.smul_mulVec, smul_smul, inv_mul_cancel₀ hμ, one_smul] at this
 
-/-- **Admissible blocks, the nonzero letter**. A nonzero
-multiple `μ C` of a tensor with a nonzero letter has a nonzero letter. -/
-theorem exists_smul_apply_ne_zero (hlet : ∃ i, C i ≠ 0) {μ : ℂ} (hμ : μ ≠ 0) :
-    ∃ i, (μ • C) i ≠ 0 := by
-  obtain ⟨i, hi⟩ := hlet
-  exact ⟨i, by rw [Pi.smul_apply]; exact smul_ne_zero hμ hi⟩
+/-- A nonzero multiple `μ C` of an admissible tensor is admissible. -/
+theorem _root_.MPTensor.IsAdmissible.smul (hadm : IsAdmissible C) {μ : ℂ} (hμ : μ ≠ 0) :
+    IsAdmissible (μ • C) :=
+  ⟨isIrreducibleAction_smul hadm.1 hμ, hadm.2.imp fun _ hi => smul_ne_zero hμ hi⟩
 
-/-- **Admissible blocks, the nonzero letter**. The
-transpose of a tensor with a nonzero letter has a nonzero letter. -/
-theorem exists_transpose_ne_zero (hlet : ∃ i, C i ≠ 0) : ∃ i, (C i)ᵀ ≠ 0 := by
-  obtain ⟨i, hi⟩ := hlet
-  exact ⟨i, fun h => hi (Matrix.transpose_eq_zero.1 h)⟩
+/-- The transpose of an admissible tensor is admissible. -/
+theorem _root_.MPTensor.IsAdmissible.transpose (hadm : IsAdmissible C) :
+    IsAdmissible fun i => (C i)ᵀ :=
+  ⟨isIrreducibleAction_transpose_of_isIrreducibleAction hadm.1,
+    hadm.2.imp fun _ hi h => hi (Matrix.transpose_eq_zero.1 h)⟩
+
+/-- **Counting gauge classes.** Two finite families of admissible tensors, repetitions allowed,
+whose word traces have equal sums on every nonempty word are related by a bijection pairing gauge
+related members: `WordAlgebra.exists_equiv_nonempty_linearEquiv_of_sum_traceWord_eq` for the word
+modules. -/
+theorem exists_equiv_isGaugeRelated_of_sum_trace_eq {I J : Type*} [Fintype I] [Fintype J]
+    {DI : I → ℕ} {DJ : J → ℕ} {A : ∀ a, MPTensor α (Fin (DI a))}
+    {A' : ∀ b, MPTensor α (Fin (DJ b))} (hA : ∀ a, IsAdmissible (A a))
+    (hA' : ∀ b, IsAdmissible (A' b))
+    (h : ∀ w : List α, w ≠ [] →
+      ∑ a, (Kraus.evalWord (A a) w).trace = ∑ b, (Kraus.evalWord (A' b) w).trace) :
+    ∃ τ : I ≃ J, ∀ a, IsGaugeRelated (A a) (A' (τ a)) := by
+  have := fun a => (hA a).isSimpleModule
+  have := fun b => (hA' b).isSimpleModule
+  obtain ⟨τ, hτ⟩ := exists_equiv_nonempty_linearEquiv_of_sum_traceWord_eq
+    (M := fun a => (A a).WordModule) (N := fun b => (A' b).WordModule)
+    (fun a => exists_ofWord_smul_ne_zero_of_exists_ne_zero (hA a).2)
+    (fun b => exists_ofWord_smul_ne_zero_of_exists_ne_zero (hA' b).2)
+    fun w hw => by simpa only [traceWord_wordModule] using h w hw
+  exact ⟨τ, fun a => (hτ a).elim isGaugeRelated_of_linearEquiv⟩
 
 end MPSTensor

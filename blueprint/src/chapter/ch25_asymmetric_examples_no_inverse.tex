@@ -1,0 +1,75 @@
+\section{Duality operators without matrix product inverses}%
+\label{sec:asymex_no_inverse}
+
+The theorems on products of operators and states with several blocks
+(Section~\ref{sec:asym_mpo_multiblock}) show that the operators of this chapter
+have no inverse among matrix product operators. The bond dimension of the
+inverse is arbitrary, and the inverse is not assumed to be symmetric or to lie
+in a fusion algebra.
+
+\begin{theorem}[The Kramers--Wannier operator]
+    \label{thm:asymex_kw_no_inverse}
+    \lean{KWExample.exists_mpo_kwTensor_mul_mpo_ne_one,
+        KWExample.exists_mpo_mulVec_plusState_ne_ghzState}
+    \leanok
+    \uses{def:asymex_kw,lem:asymex_kw_states}
+    Let $K_N$ be the Kramers--Wannier operator and let $p_N$ and $g_N$ be the
+    product state and the GHZ state of~(\ref{eq:asymex_kw_states}).
+    \begin{enumerate}
+        \item For every matrix product operator tensor $S$ there is $N\geq1$
+              with $K_N\,O_N(S)\neq\Id$.
+        \item If $O_N(S)\,O_N(T)=\Id$ for every $N\geq1$, then
+              $O_N(T)\,p_N\neq g_N$ for some $N\geq1$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_mpo_invertible_permutes,thm:asymex_kw_plus}
+    An operator with a matrix product inverse preserves the number of blocks of
+    a state (Theorem~\ref{thm:asym_mpo_invertible_permutes}). The state $p_N$
+    has one block. The states $K_Np_N=2^Ng_N$ and $g_N$ have two, one for each
+    ferromagnetic product state.
+\end{proof}
+
+\begin{theorem}[The Fibonacci operator]
+    \label{thm:asymex_fib_no_inverse}
+    \lean{FibonacciCompression.mpo_fibTau_mul_sub,
+        FibonacciCompression.not_exists_mpo_inverse_fibTau}
+    \leanok
+    \uses{def:asymex_fib,thm:asymex_fib_anomaly_fusion_algebra}
+    The Fibonacci operators satisfy $O_\tau\,(O_\tau-O_1)=O_1$ at every
+    $N\geq1$, but there is no matrix product operator tensor $S$ with
+    $O_\tau\,O_N(S)=O_N(S)\,O_\tau=O_1$ for every $N\geq1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_mpo_invertible_label,thm:asymex_fib_normal}
+    The first identity is $O_\tau^2=O_1+O_\tau$ with $O_\tau O_1=O_\tau$. Since
+    $\sum_cN_{\tau\tau}^c=2$, the second statement is
+    Theorem~\ref{thm:asym_mpo_invertible_label}.
+\end{proof}
+
+On the image of the projector $O_1$ the operator $O_\tau$ is therefore
+invertible at every length, with inverse $O_\tau-O_1$. The coefficient $-1$ is
+not a number of blocks, and this inverse is not the periodic operator of any
+tensor. The distinction between invertible and non-invertible symmetries thus
+concerns the family of operators over all lengths, not the rank of one of them.
+
+\begin{theorem}[The Ising operator]
+    \label{thm:asymex_ising_no_inverse}
+    \lean{IsingTwist.not_exists_mpo_inverse_isingSigma}
+    \leanok
+    \uses{def:asymex_ising_tensors,ex:mpo_symmetry_ising}
+    Let $O_1$, $O_\psi$, $O_\sigma$ be the operators of the Ising fusion algebra,
+    $O_\sigma^2=O_1+O_\psi$. There is no matrix product operator tensor $S$ with
+    $O_\sigma\,O_N(S)=O_N(S)\,O_\sigma=O_1$ for every $N\geq1$.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:asym_mpo_invertible_label,thm:asymex_ising_normal}
+    Here $\sum_cN_{\sigma\sigma}^c=2$, and
+    Theorem~\ref{thm:asym_mpo_invertible_label} applies.
+\end{proof}

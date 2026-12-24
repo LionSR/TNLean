@@ -14,17 +14,17 @@ import Mathlib.LinearAlgebra.FreeModule.PID
 /-!
 # The word-algebra module of a tensor
 
-A tensor `B : MPSTensor d D` defines a representation `ρ_B` of the word algebra on `ℂ^D` by
+A tensor `B : MPTensor α (Fin D)` defines a representation `ρ_B` of the word algebra on `ℂ^D` by
 `ρ_B(x_i) = B^i` (`Notes/OpenProblemsTN/problems/p5_asymmetric_fundamental_theorem.tex`, §7.4).
-This file represents that module structure as `MPSTensor.WordModule B`, identifies the action of a
+This file represents that module structure as `MPTensor.WordModule B`, identifies the action of a
 word with the word evaluation `Kraus.evalWord`, identifies the word traces with the periodic
 coefficients, and proves that normal tensors define simple modules (Lemma 7.4 of the note,
 `lem:p5-normal-simple`).
 
 ## Main definitions
 
-* `MPSTensor.wordRep B`: the free-monoid representation `w ↦ B^w` on `Fin D → ℂ`.
-* `MPSTensor.WordModule B`: the word-algebra module `ℂ^D` of the tensor.
+* `MPTensor.wordRep B`: the free-monoid representation `w ↦ B^w` on `Fin D → ℂ`.
+* `MPTensor.WordModule B`: the word-algebra module `ℂ^D` of the tensor.
 
 ## Main results
 
@@ -36,22 +36,25 @@ coefficients, and proves that normal tensors define simple modules (Lemma 7.4 of
 
 @[expose] public section
 
+open MPTensor
+
 namespace MPSTensor
 
 open WordAlgebra Matrix
 
-variable {d D : ℕ}
+variable {α : Type*} {D : ℕ}
 
 /-- The representation of the free monoid on words attached to a tensor, sending the word `w`
 to the linear map of `B^w = B^{i_1} ⋯ B^{i_N}`. -/
-noncomputable def wordRep (B : MPSTensor d D) : Representation ℂ (FreeMonoid (Fin d)) (Fin D → ℂ) :=
+noncomputable def _root_.MPTensor.wordRep (B : MPTensor α (Fin D)) :
+    Representation ℂ (FreeMonoid α) (Fin D → ℂ) :=
   FreeMonoid.lift fun i => Matrix.toLin' (B i)
 
-lemma wordRep_of (B : MPSTensor d D) (i : Fin d) :
+lemma wordRep_of (B : MPTensor α (Fin D)) (i : α) :
     B.wordRep (FreeMonoid.of i) = Matrix.toLin' (B i) :=
   FreeMonoid.lift_eval_of _ _
 
-lemma wordRep_ofList (B : MPSTensor d D) (w : List (Fin d)) :
+lemma wordRep_ofList (B : MPTensor α (Fin D)) (w : List α) :
     B.wordRep (FreeMonoid.ofList w) = Matrix.toLin' (Kraus.evalWord B w) := by
   induction w with
   | nil => simp [FreeMonoid.ofList_nil, Kraus.evalWord, Module.End.one_eq_id]
@@ -60,20 +63,21 @@ lemma wordRep_ofList (B : MPSTensor d D) (w : List (Fin d)) :
     exact (Matrix.mulVecLin_mul _ _).symm
 
 /-- The word-algebra module `ℂ^D` of a tensor. -/
-abbrev WordModule (B : MPSTensor d D) := B.wordRep.asModule
+abbrev _root_.MPTensor.WordModule (B : MPTensor α (Fin D)) := B.wordRep.asModule
 
 /-- Identification of the module with the coordinate space. -/
-noncomputable abbrev WordModule.toVec (B : MPSTensor d D) : B.WordModule ≃ₗ[ℂ] (Fin D → ℂ) :=
+noncomputable abbrev _root_.MPTensor.WordModule.toVec (B : MPTensor α (Fin D)) :
+    B.WordModule ≃ₗ[ℂ] (Fin D → ℂ) :=
   B.wordRep.asModuleEquiv
 
-lemma asModuleEquiv_ofWord_smul (B : MPSTensor d D) (w : List (Fin d)) (v : B.WordModule) :
+lemma asModuleEquiv_ofWord_smul (B : MPTensor α (Fin D)) (w : List α) (v : B.WordModule) :
     B.wordRep.asModuleEquiv (ofWord w • v) = Kraus.evalWord B w *ᵥ B.wordRep.asModuleEquiv v := by
   rw [Representation.asModuleEquiv_map_smul, ofWord, Representation.asAlgebraHom_of, wordRep_ofList]
   rfl
 
 /-- The action of the word algebra on `ℂ^D` is conjugate to matrix-vector multiplication. -/
-lemma lsmul_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
-    Algebra.lsmul ℂ ℂ B.WordModule (ofWord w : WordAlgebra (Fin d)) =
+lemma lsmul_wordModule_ofWord (B : MPTensor α (Fin D)) (w : List α) :
+    Algebra.lsmul ℂ ℂ B.WordModule (ofWord w : WordAlgebra α) =
       B.wordRep.asModuleEquiv.symm.conj (Matrix.toLin' (Kraus.evalWord B w)) := by
   ext v
   rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, Algebra.lsmul_apply,
@@ -82,13 +86,13 @@ lemma lsmul_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
   rfl
 
 /-- The word traces of the module are the periodic coefficients `tr (B^w)`. -/
-lemma traceWord_wordModule (B : MPSTensor d D) (w : List (Fin d)) :
+lemma traceWord_wordModule (B : MPTensor α (Fin D)) (w : List α) :
     traceWord B.WordModule w = Matrix.trace (Kraus.evalWord B w) := by
   rw [traceWord_def, lsmul_wordModule_ofWord, LinearMap.trace_conj',
     LinearMap.trace_eq_matrix_trace ℂ (Pi.basisFun ℂ (Fin D)), LinearMap.toMatrix_eq_toMatrix']
   exact congrArg Matrix.trace (Matrix.toMatrix'_mulVecLin _)
 
-lemma traceChar_wordModule_ofWord (B : MPSTensor d D) (w : List (Fin d)) :
+lemma traceChar_wordModule_ofWord (B : MPTensor α (Fin D)) (w : List α) :
     traceChar B.WordModule (ofWord w) = Matrix.trace (Kraus.evalWord B w) :=
   traceWord_wordModule B w
 
@@ -105,8 +109,8 @@ lemma exists_matrix_mulVec_eq {v : Fin D → ℂ} (hv : v ≠ 0) (u : Fin D → 
 /-- A normal tensor of positive bond dimension defines a simple module: a nonzero invariant
 subspace is invariant under every linear combination of length-`L` words, hence under every
 matrix, hence is everything (Lemma 7.4 of the P5 note, `lem:p5-normal-simple`). -/
-theorem isSimpleModule_wordModule_of_isNormal (B : MPSTensor d D) (hB : Kraus.IsNormal B)
-    (hD : 0 < D) : IsSimpleModule (WordAlgebra (Fin d)) B.WordModule := by
+theorem isSimpleModule_wordModule_of_isNormal (B : MPTensor α (Fin D)) (hB : Kraus.IsNormal B)
+    (hD : 0 < D) : IsSimpleModule (WordAlgebra α) B.WordModule := by
   obtain ⟨L, -, hL⟩ := hB
   have : Nonempty (Fin D) := ⟨⟨0, hD⟩⟩
   have : Nontrivial (Fin D → ℂ) := inferInstance
@@ -136,8 +140,8 @@ theorem isSimpleModule_wordModule_of_isNormal (B : MPSTensor d D) (hB : Kraus.Is
       rw [Matrix.add_mulVec, map_add]
       exact K.add_mem hY hZ
     | smul c Y _ hY =>
-      rw [Matrix.smul_mulVec, map_smul, ← algebraMap_smul (WordAlgebra (Fin d)) c]
-      exact K.smul_mem (algebraMap ℂ (WordAlgebra (Fin d)) c) hY
+      rw [Matrix.smul_mulVec, map_smul, ← algebraMap_smul (WordAlgebra α) c]
+      exact K.smul_mem (algebraMap ℂ (WordAlgebra α) c) hY
   have := hmem X (hL ▸ Submodule.mem_top)
   rwa [hX, LinearEquiv.symm_apply_apply] at this
 
@@ -164,16 +168,14 @@ to `n` increase inside a space of dimension `D₁ ^ 2 + D₂ ^ 2`, and a single 
 * `MPSTensor.sameMPV₂Pos_of_forall_trace_evalWord_eq`
 -/
 
-open MPTensor
-
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*}
 
 /-- Words of the block diagonal tensor `B ⊕ B'`, realized in the product algebra, are the pairs
 of words. -/
-theorem prod_map_prodMk_eq_evalWord {D₁ D₂ : ℕ} (B : MPSTensor d D₁) (B' : MPSTensor d D₂)
-    (w : List (Fin d)) :
+theorem prod_map_prodMk_eq_evalWord {D₁ D₂ : ℕ} (B : MPTensor α (Fin D₁)) (B' : MPTensor α (Fin D₂))
+    (w : List α) :
     (w.map fun i => (B i, B' i)).prod = (Kraus.evalWord B w, Kraus.evalWord B' w) := by
   induction w with
   | nil => rfl
@@ -181,7 +183,7 @@ theorem prod_map_prodMk_eq_evalWord {D₁ D₂ : ℕ} (B : MPSTensor d D₁) (B'
 
 /-- **Finite trace test.** If `tr B^w = tr B'^w` for every word with
 `1 ≤ |w| ≤ D₁ ^ 2 + D₂ ^ 2`, then `B` and `B'` have the same states at every positive length. -/
-theorem sameMPV₂Pos_of_forall_trace_evalWord_eq {D₁ D₂ : ℕ}
+theorem sameMPV₂Pos_of_forall_trace_evalWord_eq {d D₁ D₂ : ℕ}
     {B : MPSTensor d D₁} {B' : MPSTensor d D₂}
     (h : ∀ w : List (Fin d), 1 ≤ w.length → w.length ≤ D₁ ^ 2 + D₂ ^ 2 →
       Matrix.trace (Kraus.evalWord B w) = Matrix.trace (Kraus.evalWord B' w)) :

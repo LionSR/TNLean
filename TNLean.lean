@@ -703,6 +703,7 @@ public import TNLean.MPS.Examples.MultiBlock.GHZSectors
 public import TNLean.MPS.Examples.MultiBlock.JordanBoundary
 public import TNLean.MPS.Examples.MultiBlock.Multiplicity
 public import TNLean.MPS.Examples.MultiBlock.NoGauge
+public import TNLean.MPS.Examples.MultiBlock.NonInvertibleOperators
 public import TNLean.MPS.Examples.MultiBlock.OneBlock
 public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
 public import TNLean.MPS.Examples.MultiBlock.ParityAmplitudes
@@ -860,12 +861,14 @@ public import TNLean.MPS.Examples.Z3.Z3FusionAlgebra
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockDiagonalCommutant
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockDiagonalLimit
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.CompletelyReducible
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeScalars
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.InvariantFlags
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPair
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ReductionPairOneBlock
@@ -923,8 +926,11 @@ public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallStringGroup
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocksGauge
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.CompleteZipperFusionOfCompression
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.FusionRing
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.LetterBialgebra
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 public import TNLean.MPS.FundamentalTheorem.Periodic.EqualCase
 public import TNLean.MPS.FundamentalTheorem.Periodic.IrreducibleFormII

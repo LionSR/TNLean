@@ -52,12 +52,12 @@ namespace MPSTensor
 
 open WordAlgebra
 
-variable {d : ℕ}
+variable {α : Type*}
 
 /-- Same states at every positive length means equal traces on every nonempty word. -/
-theorem sameMPV₂Pos_iff_forall_trace_evalWord_eq {D₁ D₂ : ℕ} {A : MPSTensor d D₁}
-    {A' : MPSTensor d D₂} :
-    SameMPV₂Pos A A' ↔ ∀ w : List (Fin d), w ≠ [] →
+theorem sameMPV₂Pos_iff_forall_trace_evalWord_eq {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)}
+    {A' : MPTensor α (Fin D₂)} :
+    SameMPV₂Pos A A' ↔ ∀ w : List α, w ≠ [] →
       Matrix.trace (Kraus.evalWord A w) = Matrix.trace (Kraus.evalWord A' w) := by
   refine ⟨fun h w hw => h.trace_evalWord w hw, fun h N hN σ => ?_⟩
   simp only [mpv_eq, coeff_eq]
@@ -67,14 +67,14 @@ theorem sameMPV₂Pos_iff_forall_trace_evalWord_eq {D₁ D₂ : ℕ} {A : MPSTen
   omega
 
 /-- Gauge equivalent tensors have equal word traces. -/
-theorem IsGaugeRelated.trace_evalWord_eq {D₁ D₂ : ℕ} {A : MPSTensor d D₁}
-    {A' : MPSTensor d D₂} (h : IsGaugeRelated A A') (w : List (Fin d)) :
+theorem IsGaugeRelated.trace_evalWord_eq {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)}
+    {A' : MPTensor α (Fin D₂)} (h : IsGaugeRelated A A') (w : List α) :
     Matrix.trace (Kraus.evalWord A w) = Matrix.trace (Kraus.evalWord A' w) := by
   obtain ⟨e⟩ := nonempty_linearEquiv_wordModule_of_isGaugeRelated h
   rw [← traceWord_wordModule, ← traceWord_wordModule, traceWord_congr e]
 
 /-- Gauge equivalent tensors have the same states. -/
-theorem IsGaugeRelated.sameMPV₂Pos {D₁ D₂ : ℕ} {A : MPSTensor d D₁} {A' : MPSTensor d D₂}
+theorem IsGaugeRelated.sameMPV₂Pos {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {A' : MPTensor α (Fin D₂)}
     (h : IsGaugeRelated A A') : SameMPV₂Pos A A' :=
   sameMPV₂Pos_iff_forall_trace_evalWord_eq.2 fun w _ => h.trace_evalWord_eq w
 
@@ -86,14 +86,15 @@ section
 
 namespace MPSTensor
 
-variable {d : ℕ}
+variable {α : Type*}
 
 /-- **Proportional states with one scalar.** `A` and `c • B` have the same states at every positive
 length exactly when every coefficient of `A` of length `N` is `c ^ N` times the corresponding
 coefficient of `B`. -/
-theorem sameMPV₂Pos_smul_iff {D₁ D₂ : ℕ} {A : MPSTensor d D₁} {B : MPSTensor d D₂} {c : ℂ} :
+theorem sameMPV₂Pos_smul_iff {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} {c : ℂ}
+    :
     SameMPV₂Pos A (c • B) ↔
-      ∀ N, 0 < N → ∀ σ : Fin N → Fin d, mpv A σ = c ^ N * mpv B σ := by
+      ∀ N, 0 < N → ∀ σ : Fin N → α, mpv A σ = c ^ N * mpv B σ := by
   refine forall_congr' fun N => forall_congr' fun _ => forall_congr' fun σ => ?_
   rw [← mpv_smul c B σ]
   rfl

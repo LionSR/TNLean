@@ -39,7 +39,7 @@ namespace MultiBlockExamples
 
 namespace Worked
 
-open MPSTensor
+open MPTensor MPSTensor
 
 /-! ### The dimension matrix -/
 
@@ -593,8 +593,8 @@ theorem isAdaptedFactorization_redG_redGt :
       (toC atInt).submatrix tauGt tauGt
     let PX : Matrix (BlockSpace dims labels 1) (BlockSpace dims labels 1) ℂ :=
       (toC pxInt).submatrix tauGt tauG
-    IsAdaptedFactorization redG redGt isIrreducibleAction_blocks exists_ne_zero_blocks
-      isIrreducibleAction_blocks' exists_ne_zero_blocks'
+    IsAdaptedFactorization redG redGt isAdmissible_blocks
+      isAdmissible_blocks'
       (Equiv.refl (BlockIndex labels 1)) complement gammaGauge 𝔄 𝔄' intertwiner ∧
     (∑ b, Matrix.blockEmbed (slotSize dims) b * intertwiner b *
       Matrix.blockProj (slotSize dims) b) = PX ∧

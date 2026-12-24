@@ -10,6 +10,8 @@ public import Mathlib.Analysis.Normed.Algebra.Spectrum
 import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
 import QICLean.Spectral.Radius.NonnegativeSpectralRadius
 import Mathlib.Analysis.Matrix.Spectrum
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # Matrix product operator symmetries: positive symmetric boundary states
@@ -189,7 +191,7 @@ theorem exists_pos_symmetric_boundary_state [Nonempty κ] {O : ∀ a, MPOTensor 
     (hN : IsFusionRing N e dual) {A : ∀ x, MPSTensor d (D x)} {M : ι → κ → κ → ℂ}
     (hsym : IsMPOSymmetricFamily O A M)
     (hunit : ∀ x y, M e x y = if x = y then 1 else 0) (hA : ∀ x, Kraus.IsNormal (A x))
-    (hD : ∀ x, 0 < D x) {L₀ : ℕ} (hL₀ : 0 < L₀)
+    (hD : ∀ x, 0 < D x) {L₀ : ℕ}
     (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => mpv (A x) σ) :
     ∃ v : κ → ℝ, (∀ x, 0 < v x) ∧
       (fun σ : Fin L₀ → Fin d => ∑ x, (v x : ℂ) * mpv (A x) σ) ≠ 0 ∧
@@ -197,7 +199,9 @@ theorem exists_pos_symmetric_boundary_state [Nonempty κ] {O : ∀ a, MPOTensor 
       ∀ L : ℕ, 0 < L →
         mpo (O a) L *ᵥ (fun σ : Fin L → Fin d => ∑ x, (v x : ℂ) * mpv (A x) σ) =
           (perronFrobeniusDim N a : ℂ) • fun σ : Fin L → Fin d => ∑ x, (v x : ℂ) * mpv (A x) σ := by
-  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym hA hD hL₀ hli
+  obtain ⟨M', hMM', hM'⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
   have hunit' : ∀ x y, M' e x y = if x = y then 1 else 0 := by
     intro x y
     have h := hunit x y

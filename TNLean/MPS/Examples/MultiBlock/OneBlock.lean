@@ -52,7 +52,7 @@ namespace MultiBlockExamples
 
 namespace OneBlock
 
-open MPSTensor MultiBlockExamples.SharpnessOneBlock
+open MPTensor MPSTensor MultiBlockExamples.SharpnessOneBlock
 
 /-- The block `C = (1)` is normal (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.15): its letter spans `M₁(ℂ)`. -/
@@ -214,20 +214,16 @@ theorem flagVec_one_firstCompression_and_lastCompression :
       flagVec (lastCompressionGen (z := 1)) k = Submodule.span ℂ {e 0 - e 1} :=
   ⟨flagVec_first_one, flagVec_last_one⟩
 
-theorem isIrreducibleAction_blockC :
-    ∀ s ∈ oneSlot, Matrix.IsIrreducibleAction (blockC s) := fun s hs =>
-  isIrreducibleAction_of_isNormal _ (isNormal_blockC s hs) (blockC_pos s hs)
-
-theorem exists_ne_zero_blockC : ∀ s ∈ oneSlot, ∃ i, blockC s i ≠ 0 := fun s hs =>
-  exists_ne_zero_of_isNormal_of_pos (isNormal_blockC s hs) (blockC_pos s hs)
+theorem isAdmissible_blockC : ∀ s ∈ oneSlot, IsAdmissible (blockC s) := fun s hs =>
+  .of_isNormal (isNormal_blockC s hs) (blockC_pos s hs)
 
 theorem matching_first_last :
     (firstCompressionGen (z := 1)).matching (lastCompressionGen (z := 1))
-        isIrreducibleAction_blockC exists_ne_zero_blockC
-        isIrreducibleAction_blockC exists_ne_zero_blockC
+        isAdmissible_blockC
+        isAdmissible_blockC
         ((firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)) =
       (lastCompressionGen (z := 1)).ord (Sum.inl oneSlotMem) := by
-  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ _ _ ⟨e 0, ?_, ?_, ?_⟩ ?_
+  refine matching_eq_of_flagVec_inf _ _ _ _ _ _ ⟨e 0, ?_, ?_, ?_⟩ ?_
   · rw [flagVec_first_one _ rfl]; exact Submodule.mem_span_singleton_self _
   · rw [flagVec_eq_top _ _ rfl]; exact Submodule.mem_top
   · rw [flagVec_eq_bot _ _ rfl]; simp
@@ -407,14 +403,14 @@ theorem left_right_matching_firstCompression_lastCompression :
     ((firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)).val = 0 ∧
     ((lastCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)).val = 1 ∧
     (firstCompressionGen (z := 1)).matching (lastCompressionGen (z := 1))
-        isIrreducibleAction_blockC exists_ne_zero_blockC
-        isIrreducibleAction_blockC exists_ne_zero_blockC
+        isAdmissible_blockC
+        isAdmissible_blockC
         ((firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)) =
       (lastCompressionGen (z := 1)).ord (Sum.inl oneSlotMem) ∧
     (let k := (firstCompressionGen (z := 1)).ord (Sum.inl oneSlotMem)
      let m := (firstCompressionGen (z := 1)).matching (lastCompressionGen (z := 1))
-       isIrreducibleAction_blockC exists_ne_zero_blockC
-       isIrreducibleAction_blockC exists_ne_zero_blockC k
+       isAdmissible_blockC
+       isAdmissible_blockC k
      (((firstCompressionGen (z := 1)).flag k.succ ⊓
          (lastCompressionGen (z := 1)).flag m.succ).restrictScalars ℂ).map
          (WordModule.toVec (tensorBGen 1)).toLinearMap = Submodule.span ℂ {e 0} ∧

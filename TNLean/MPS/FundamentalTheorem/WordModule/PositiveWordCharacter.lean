@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
 import TNLean.MPS.Tensor.Words.TracePairing
 import Mathlib.RingTheory.FiniteLength
 import Mathlib.LinearAlgebra.FreeModule.PID
@@ -24,11 +25,8 @@ series, so there exist integers `a, b : ℕ` and a finite-dimensional semisimple
 without a `ZeroModule ι` summand such that `U^{\mathrm{ss}} ≃ M × (Fin a → ZeroModule ι)` and
 `V^{\mathrm{ss}} ≃ M × (Fin b → ZeroModule ι)`.
 
-The proof avoids a matrix-level Artin–Wedderburn reduction: it lifts simple-module separation by
-elements of `F₊` from tensor modules to arbitrary finite families of finite-dimensional simple
-`F`-modules, evaluates the trace character on a positive-ideal separator for each nontrivial simple
-module `Q`, and matches the nontrivial composition factors via Jordan–Hölder uniqueness of the
-semisimplification.
+The word traces of a module are the sums of those of its composition factors, and word traces count
+the simple modules on which some letter acts as a nonzero map (`SimpleSeparation.lean`).
 
 ## Main definitions
 
@@ -44,10 +42,7 @@ semisimplification.
 
 * `WordAlgebra.nonempty_linearEquiv_zeroModule_iff`: a finite-dimensional simple module is
   isomorphic to `ZeroModule ι` if and only if every generator acts as zero.
-* `WordAlgebra.exists_aug_eq_zero_of_forall_isEmpty_linearEquiv`: separation of a simple module
-  with nontrivial generator action from any finite family of non-isomorphic simple modules by an
-  element of `F₊`.
-* `WordAlgebra.exists_compositionSeries`, `WordAlgebra.nonempty_linearEquiv_semisimplification`,
+* `WordAlgebra.nonempty_linearEquiv_semisimplification`,
   `WordAlgebra.traceChar_semisimplification`,
   `WordAlgebra.card_subquot_equiv_eq_compositionMultiplicity`: existence, Jordan–Hölder uniqueness,
   and trace preservation of the semisimplification and composition multiplicities.
@@ -64,6 +59,8 @@ semisimplification.
 universe u v w
 
 namespace WordAlgebra
+
+open MPSTensor (flagStep)
 
 section ZeroModule
 
@@ -140,64 +137,9 @@ private lemma isEmpty_linearEquiv_zeroModule_iff {Q : Type*} [AddCommGroup Q] [M
 
 end ZeroModule
 
-section Separation
-
-variable {ι : Type*}
-
-/-- Separation of a finite-dimensional simple `WordAlgebra ι`-module with nontrivial generator
-action from any finite family of non-isomorphic finite-dimensional simple modules, by an element
-of the positive ideal `F₊` (`aug p = 0`) acting as the identity on `Q` and as zero on every
-member of the family (blueprint `thm:asym_separation`). -/
-theorem exists_aug_eq_zero_of_forall_isEmpty_linearEquiv {κ : Type*}
-    (Q : Type*) [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra ι) Q]
-    [IsScalarTower ℂ (WordAlgebra ι) Q] [FiniteDimensional ℂ Q] [IsSimpleModule (WordAlgebra ι) Q]
-    (hQ : ∃ (i : ι) (q : Q), (ofWord [i] : WordAlgebra ι) • q ≠ 0)
-    (S : Finset κ) (T : κ → Type*) [∀ s, AddCommGroup (T s)] [∀ s, Module ℂ (T s)]
-    [∀ s, Module (WordAlgebra ι) (T s)] [∀ s, IsScalarTower ℂ (WordAlgebra ι) (T s)]
-    [∀ s, FiniteDimensional ℂ (T s)]
-    (hT : ∀ s ∈ S, IsSimpleModule (WordAlgebra ι) (T s))
-    (hne : ∀ s ∈ S, IsEmpty (Q ≃ₗ[WordAlgebra ι] T s)) :
-    ∃ p : WordAlgebra ι, aug p = 0 ∧ (∀ q : Q, p • q = q) ∧
-      ∀ s ∈ S, ∀ v : T s, p • v = 0 := by
-  classical
-  induction S using Finset.induction_on with
-  | empty =>
-    obtain ⟨u, hu, hu'⟩ := exists_aug_eq_zero_smul_eq_self Q hQ
-    exact ⟨u, hu, hu', fun s hs => (Finset.notMem_empty s hs).elim⟩
-  | insert t S ht ih =>
-    obtain ⟨p₁, hp₁, hp₁Q, hp₁S⟩ := ih (fun s hs => hT s (Finset.mem_insert_of_mem hs))
-      (fun s hs => hne s (Finset.mem_insert_of_mem hs))
-    have := hT t (Finset.mem_insert_self t S)
-    obtain ⟨p₂, hp₂, hp₂Q, hp₂T⟩ := exists_aug_eq_zero_smul_eq_self_smul_eq_zero Q (T t) hQ
-      (hne t (Finset.mem_insert_self t S))
-    refine ⟨p₂ * p₁, aug_mul_right hp₂ p₁, fun q => by rw [mul_smul, hp₁Q, hp₂Q], ?_⟩
-    intro s hs v
-    rcases Finset.mem_insert.1 hs with rfl | hs
-    · rw [mul_smul, hp₂T]
-    · rw [mul_smul, hp₁S s hs, smul_zero]
-
-end Separation
-
 section Semisimplification
 
 variable {ι : Type*}
-
-/-- Every step of a composition series of submodules is a simple module. -/
-private theorem isSimpleModule_subquot {U : Type*} [AddCommGroup U] [Module (WordAlgebra ι) U]
-    (s : CompositionSeries (Submodule (WordAlgebra ι) U)) (k : Fin s.length) :
-    IsSimpleModule (WordAlgebra ι) (Submodule.subquot (s k.castSucc) (s k.succ)) :=
-  (covBy_iff_quot_is_simple (s.lt_succ k).le).1 (s.step k)
-
-/-- Every subquotient of a finite-dimensional `WordAlgebra ι`-module is finite-dimensional over
-`ℂ`. -/
-private theorem finiteDimensional_subquot {U : Type*} [AddCommGroup U] [Module ℂ U]
-    [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U]
-    (A B : Submodule (WordAlgebra ι) U) :
-    FiniteDimensional ℂ (Submodule.subquot A B) := by
-  have : FiniteDimensional ℂ B :=
-    Module.Finite.of_injective (B.subtype.restrictScalars ℂ) B.subtype_injective
-  exact LinearEquiv.finiteDimensional
-    (Submodule.Quotient.restrictScalarsEquiv ℂ (A.comap B.subtype))
 
 /-- View a composition series from `⊥` to `⊤` as a `CoveringMatching.CoveringChain`. -/
 private def toCoveringChain {U : Type*} [AddCommGroup U] [Module (WordAlgebra ι) U]
@@ -207,17 +149,6 @@ private def toCoveringChain {U : Type*} [AddCommGroup U] [Module (WordAlgebra ι
   toFun_zero := h0
   toFun_last := h1
   covBy := s.step
-
-/-- Trace characters are invariant under isomorphism of word-algebra modules. -/
-private theorem traceChar_congr {U : Type u} {V : Type v} [AddCommGroup U] [Module ℂ U]
-    [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [AddCommGroup V] [Module ℂ V]
-    [Module (WordAlgebra ι) V] [IsScalarTower ℂ (WordAlgebra ι) V]
-    (e : U ≃ₗ[WordAlgebra ι] V) (p : WordAlgebra ι) :
-    traceChar U p = traceChar V p := by
-  have : Algebra.lsmul ℂ ℂ V p = (e.restrictScalars ℂ).conj (Algebra.lsmul ℂ ℂ U p) := by
-    ext v
-    simp [LinearEquiv.conj_apply, map_smul]
-  rw [traceChar_apply, traceChar_apply, this, LinearMap.trace_conj']
 
 /-- The trace character of a finite product of finite-dimensional word-algebra modules is the sum
 of the trace characters of the factors. -/
@@ -244,48 +175,27 @@ private theorem traceChar_eq_sum_subquot {U : Type*} [AddCommGroup U] [Module �
     (s : CompositionSeries (Submodule (WordAlgebra ι) U)) (h0 : s.head = ⊥) (h1 : s.last = ⊤)
     (p : WordAlgebra ι) :
     traceChar U p =
-      ∑ k : Fin s.length, traceChar (Submodule.subquot (s k.castSucc) (s k.succ)) p := by
-  have h : (traceChar (ι := ι) U) =
-      ∑ k : Fin s.length, traceChar (ι := ι) (Submodule.subquot (s k.castSucc) (s k.succ)) := by
-    refine LinearMap.ext fun q => ?_
-    induction q using MonoidAlgebra.induction_on with
-    | of g =>
-      rw [LinearMap.sum_apply]
-      change traceWord (ι := ι) U (FreeMonoid.toList g) =
-        ∑ k : Fin s.length,
-          traceWord (ι := ι) (Submodule.subquot (s k.castSucc) (s k.succ)) (FreeMonoid.toList g)
-      rw [← traceWord_eq_sum_subquot s.toFun h0 s.strictMono.monotone]
-      have hlast : s.toFun (Fin.last s.length) = ⊤ := h1
-      rw [hlast]
-      exact traceWord_congr Submodule.topEquiv.symm _
-    | add f g hf hg => rw [map_add, map_add, hf, hg]
-    | smul c f hf => rw [map_smul, map_smul, hf]
-  simpa [LinearMap.sum_apply] using LinearMap.congr_fun h p
-
-/-- Every finite-dimensional `WordAlgebra ι`-module over `ℂ` admits a composition series from `⊥`
-to `⊤`. -/
-theorem exists_compositionSeries (U : Type*) [AddCommGroup U] [Module ℂ U]
-    [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U] :
-    ∃ s : CompositionSeries (Submodule (WordAlgebra ι) U), s.head = ⊥ ∧ s.last = ⊤ := by
-  have : IsNoetherian (WordAlgebra ι) U := isNoetherian_of_tower ℂ inferInstance
-  have : IsArtinian (WordAlgebra ι) U := isArtinian_of_tower ℂ inferInstance
-  exact exists_compositionSeries_of_isNoetherian_isArtinian _ _
+      ∑ k : Fin s.length, traceChar (flagStep s k) p := by
+  induction p using MonoidAlgebra.induction_on with
+  | of g => exact MPSTensor.traceWord_eq_sum_flagStep h0 h1 (FreeMonoid.toList g)
+  | add f g hf hg => simp only [map_add, hf, hg, Finset.sum_add_distrib]
+  | smul c f hf => simp only [map_smul, hf, Finset.smul_sum]
 
 /-- A chosen composition series from `⊥` to `⊤` for a finite-dimensional `WordAlgebra ι`-module. -/
 noncomputable def chosenSeries (ι : Type*) (U : Type*) [AddCommGroup U] [Module ℂ U]
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U] :
     CompositionSeries (Submodule (WordAlgebra ι) U) :=
-  Classical.choose (exists_compositionSeries (ι := ι) U)
+  Classical.choose (exists_compositionSeries (α := ι) U)
 
 private lemma chosenSeries_head (U : Type*) [AddCommGroup U] [Module ℂ U]
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U] :
     (chosenSeries ι U).head = ⊥ :=
-  (Classical.choose_spec (exists_compositionSeries (ι := ι) U)).1
+  (Classical.choose_spec (exists_compositionSeries (α := ι) U)).1
 
 private lemma chosenSeries_last (U : Type*) [AddCommGroup U] [Module ℂ U]
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U] :
     (chosenSeries ι U).last = ⊤ :=
-  (Classical.choose_spec (exists_compositionSeries (ι := ι) U)).2
+  (Classical.choose_spec (exists_compositionSeries (α := ι) U)).2
 
 /-- The semisimplification `U^{\mathrm{ss}}` of a finite-dimensional `WordAlgebra ι`-module `U`,
 formed as the direct sum of the simple composition factors of a chosen composition series. Up to
@@ -295,7 +205,7 @@ noncomputable def Semisimplification (ι : Type*) (U : Type*) [AddCommGroup U] [
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U] :
     Type _ :=
   ∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)
+    flagStep (chosenSeries ι U) k
 
 section SemisimplificationInstances
 
@@ -304,41 +214,33 @@ variable (U : Type*) [AddCommGroup U] [Module ℂ U] [Module (WordAlgebra ι) U]
 
 noncomputable instance : AddCommGroup (Semisimplification ι U) :=
   inferInstanceAs <| AddCommGroup (∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
+    flagStep (chosenSeries ι U) k)
 
 noncomputable instance : Module ℂ (Semisimplification ι U) :=
   inferInstanceAs <| Module ℂ (∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
+    flagStep (chosenSeries ι U) k)
 
 noncomputable instance : Module (WordAlgebra ι) (Semisimplification ι U) :=
   inferInstanceAs <| Module (WordAlgebra ι) (∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
+    flagStep (chosenSeries ι U) k)
 
 instance : IsScalarTower ℂ (WordAlgebra ι) (Semisimplification ι U) :=
   inferInstanceAs <| IsScalarTower ℂ (WordAlgebra ι) (∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
+    flagStep (chosenSeries ι U) k)
 
 instance : FiniteDimensional ℂ (Semisimplification ι U) := by
-  have : ∀ k : Fin (chosenSeries ι U).length,
-      FiniteDimensional ℂ
-        (Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) :=
-    fun k => finiteDimensional_subquot _ _
   exact inferInstanceAs <| FiniteDimensional ℂ (∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
+    flagStep (chosenSeries ι U) k)
 
 instance : IsSemisimpleModule (WordAlgebra ι) (Semisimplification ι U) := by
-  have : ∀ k : Fin (chosenSeries ι U).length,
-      IsSimpleModule (WordAlgebra ι)
-        (Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) :=
-    fun k => isSimpleModule_subquot (chosenSeries ι U) k
   exact inferInstanceAs <| IsSemisimpleModule (WordAlgebra ι) (∀ k : Fin (chosenSeries ι U).length,
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
+    flagStep (chosenSeries ι U) k)
 
 /-- Identification of `Semisimplification ι U` with the underlying product of factors. -/
 private noncomputable def semisimplificationEquivPi :
     Semisimplification ι U ≃ₗ[WordAlgebra ι]
       (∀ k : Fin (chosenSeries ι U).length,
-        Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) :=
+        flagStep (chosenSeries ι U) k) :=
   LinearEquiv.refl (WordAlgebra ι) _
 
 end SemisimplificationInstances
@@ -348,7 +250,7 @@ end SemisimplificationInstances
 theorem nonempty_linearEquiv_semisimplification {U : Type*} [AddCommGroup U] [Module ℂ U]
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U]
     (s : CompositionSeries (Submodule (WordAlgebra ι) U)) (h0 : s.head = ⊥) (h1 : s.last = ⊤) :
-    Nonempty ((∀ k : Fin s.length, Submodule.subquot (s k.castSucc) (s k.succ)) ≃ₗ[WordAlgebra ι]
+    Nonempty ((∀ k : Fin s.length, flagStep s k) ≃ₗ[WordAlgebra ι]
       Semisimplification ι U) := by
   let c := toCoveringChain s h0 h1
   let c₀ := toCoveringChain (chosenSeries ι U) (chosenSeries_head U) (chosenSeries_last U)
@@ -356,7 +258,7 @@ theorem nonempty_linearEquiv_semisimplification {U : Type*} [AddCommGroup U] [Mo
   have he := c.nonempty_subquotEquiv_jumpEquiv c₀
   let e₁ := LinearEquiv.piCongrRight fun k => (he k).some
   let e₂ := LinearEquiv.piCongrLeft (WordAlgebra ι)
-    (fun l => Submodule.subquot ((chosenSeries ι U) l.castSucc) ((chosenSeries ι U) l.succ)) e
+    (fun l => flagStep (chosenSeries ι U) l) e
   let e₃ := (semisimplificationEquivPi (ι := ι) U).symm
   exact ⟨(e₁.trans e₂).trans e₃⟩
 
@@ -366,10 +268,6 @@ theorem traceChar_semisimplification (U : Type*) [AddCommGroup U] [Module ℂ U]
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U]
     (p : WordAlgebra ι) :
     traceChar (Semisimplification ι U) p = traceChar U p := by
-  have : ∀ k : Fin (chosenSeries ι U).length,
-      FiniteDimensional ℂ
-        (Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) :=
-    fun k => finiteDimensional_subquot _ _
   rw [traceChar_congr (semisimplificationEquivPi U) p, traceChar_pi,
     ← traceChar_eq_sum_subquot (chosenSeries ι U) (chosenSeries_head U) (chosenSeries_last U) p]
 
@@ -380,8 +278,7 @@ noncomputable def compositionMultiplicity (ι : Type*) (U : Type*) [AddCommGroup
     [Module (WordAlgebra ι) U] [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U]
     (Q : Type*) [AddCommGroup Q] [Module (WordAlgebra ι) Q] : ℕ :=
   Nat.card {k : Fin (chosenSeries ι U).length //
-    Nonempty (Submodule.subquot
-      ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ) ≃ₗ[WordAlgebra ι] Q)}
+    Nonempty (flagStep (chosenSeries ι U) k ≃ₗ[WordAlgebra ι] Q)}
 
 /-- Jordan–Hölder invariance of composition multiplicities: every composition series of `U` from
 `⊥` to `⊤` has `compositionMultiplicity ι U Q` factors isomorphic to `Q`. -/
@@ -390,7 +287,7 @@ theorem card_subquot_equiv_eq_compositionMultiplicity {U : Type*} [AddCommGroup 
     (s : CompositionSeries (Submodule (WordAlgebra ι) U)) (h0 : s.head = ⊥) (h1 : s.last = ⊤)
     (Q : Type*) [AddCommGroup Q] [Module (WordAlgebra ι) Q] :
     Nat.card {k : Fin s.length //
-        Nonempty (Submodule.subquot (s k.castSucc) (s k.succ) ≃ₗ[WordAlgebra ι] Q)} =
+        Nonempty (flagStep s k ≃ₗ[WordAlgebra ι] Q)} =
       compositionMultiplicity ι U Q := by
   let c := toCoveringChain s h0 h1
   let c₀ := toCoveringChain (chosenSeries ι U) (chosenSeries_head U) (chosenSeries_last U)
@@ -405,46 +302,19 @@ section PositiveWordCharacter
 
 variable {ι : Type*}
 
-/-- Evaluating the trace character of `U` on an element `p` acting as the identity on `Q` and as
-zero on every composition factor of `U` not isomorphic to `Q` yields
-`(compositionMultiplicity ι U Q) * finrank ℂ Q`. -/
-private theorem traceChar_eq_compositionMultiplicity_mul_finrank
+/-- Modules with equal trace characters on `F₊` have equal sums of word traces over the steps of
+their composition series. -/
+private theorem sum_traceWord_flagStep_eq
     {U : Type u} [AddCommGroup U] [Module ℂ U] [Module (WordAlgebra ι) U]
     [IsScalarTower ℂ (WordAlgebra ι) U] [FiniteDimensional ℂ U]
-    {Q : Type w} [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra ι) Q]
-    [IsScalarTower ℂ (WordAlgebra ι) Q] [FiniteDimensional ℂ Q]
-    {p : WordAlgebra ι} (hpQ : ∀ q : Q, p • q = q)
-    (hpNe : ∀ k : Fin (chosenSeries ι U).length,
-      IsEmpty (Q ≃ₗ[WordAlgebra ι]
-        Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) →
-      ∀ x : Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ),
-        p • x = 0) :
-    traceChar U p = (compositionMultiplicity ι U Q : ℂ) * (Module.finrank ℂ Q : ℂ) := by
-  classical
-  have hQtr : traceChar Q p = (Module.finrank ℂ Q : ℂ) := by
-    have hid : Algebra.lsmul ℂ ℂ Q p = LinearMap.id := LinearMap.ext fun q => hpQ q
-    rw [traceChar_apply, hid, LinearMap.trace_id]
-  rw [traceChar_eq_sum_subquot (chosenSeries ι U) (chosenSeries_head U) (chosenSeries_last U) p]
-  have hterm : ∀ k : Fin (chosenSeries ι U).length,
-      traceChar
-          (Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) p =
-        if Nonempty (Submodule.subquot ((chosenSeries ι U) k.castSucc)
-            ((chosenSeries ι U) k.succ) ≃ₗ[WordAlgebra ι] Q) then
-          (Module.finrank ℂ Q : ℂ)
-        else 0 := by
-    intro k
-    split_ifs with hk
-    · rw [traceChar_congr hk.some p, hQtr]
-    · have hne : IsEmpty (Q ≃ₗ[WordAlgebra ι]
-          Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) :=
-        ⟨fun e => hk ⟨e.symm⟩⟩
-      have hzero : Algebra.lsmul ℂ ℂ
-          (Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) p = 0 :=
-        LinearMap.ext fun x => hpNe k hne x
-      rw [traceChar_apply, hzero, map_zero]
-  simp_rw [hterm, Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-  congr 1
-  rw [compositionMultiplicity, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    {V : Type v} [AddCommGroup V] [Module ℂ V] [Module (WordAlgebra ι) V]
+    [IsScalarTower ℂ (WordAlgebra ι) V] [FiniteDimensional ℂ V]
+    (h : ∀ p : WordAlgebra ι, aug p = 0 → traceChar U p = traceChar V p) (w : List ι)
+    (hw : w ≠ []) : ∑ k, traceWord (flagStep (chosenSeries ι U) k) w =
+      ∑ l, traceWord (flagStep (chosenSeries ι V) l) w := by
+  rw [← MPSTensor.traceWord_eq_sum_flagStep (chosenSeries_head U) (chosenSeries_last U),
+    ← MPSTensor.traceWord_eq_sum_flagStep (chosenSeries_head V) (chosenSeries_last V)]
+  exact h _ (by simp [aug_ofWord, hw])
 
 /-- **Positive-word character lemma (multiplicity form)** (blueprint `lem:asym_character`).
 If two finite-dimensional `WordAlgebra ι`-modules `U` and `V` satisfy
@@ -460,44 +330,10 @@ theorem compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug
     (Q : Type w) [AddCommGroup Q] [Module ℂ Q] [Module (WordAlgebra ι) Q]
     [IsScalarTower ℂ (WordAlgebra ι) Q] [FiniteDimensional ℂ Q] [IsSimpleModule (WordAlgebra ι) Q]
     (hQ : IsEmpty (Q ≃ₗ[WordAlgebra ι] ZeroModule ι)) :
-    compositionMultiplicity ι U Q = compositionMultiplicity ι V Q := by
-  classical
-  have : ∀ k : Fin (chosenSeries ι U).length,
-      FiniteDimensional ℂ
-        (Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)) :=
-    fun k => finiteDimensional_subquot _ _
-  have : ∀ l : Fin (chosenSeries ι V).length,
-      FiniteDimensional ℂ
-        (Submodule.subquot ((chosenSeries ι V) l.castSucc) ((chosenSeries ι V) l.succ)) :=
-    fun l => finiteDimensional_subquot _ _
-  have hQgen := isEmpty_linearEquiv_zeroModule_iff.1 hQ
-  let SU : Finset (Fin (chosenSeries ι U).length) := Finset.univ.filter fun k =>
-    IsEmpty (Q ≃ₗ[WordAlgebra ι]
-      Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
-  let SV : Finset (Fin (chosenSeries ι V).length) := Finset.univ.filter fun l =>
-    IsEmpty (Q ≃ₗ[WordAlgebra ι]
-      Submodule.subquot ((chosenSeries ι V) l.castSucc) ((chosenSeries ι V) l.succ))
-  obtain ⟨p₁, hp₁, hp₁Q, hp₁S⟩ := exists_aug_eq_zero_of_forall_isEmpty_linearEquiv Q hQgen SU
-    (fun k => Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ))
-    (fun k _ => isSimpleModule_subquot (chosenSeries ι U) k)
-    (fun k hk => (Finset.mem_filter.1 hk).2)
-  obtain ⟨p₂, hp₂, hp₂Q, hp₂S⟩ := exists_aug_eq_zero_of_forall_isEmpty_linearEquiv Q hQgen SV
-    (fun l => Submodule.subquot ((chosenSeries ι V) l.castSucc) ((chosenSeries ι V) l.succ))
-    (fun l _ => isSimpleModule_subquot (chosenSeries ι V) l)
-    (fun l hl => (Finset.mem_filter.1 hl).2)
-  have hpQ : ∀ q : Q, (p₂ * p₁) • q = q := fun q => by rw [mul_smul, hp₁Q, hp₂Q]
-  have htrU := traceChar_eq_compositionMultiplicity_mul_finrank (U := U) (Q := Q) hpQ
-    (fun k hk x => by
-      rw [mul_smul, hp₁S k (Finset.mem_filter.2 ⟨Finset.mem_univ k, hk⟩) x, smul_zero])
-  have htrV := traceChar_eq_compositionMultiplicity_mul_finrank (U := V) (Q := Q) hpQ
-    (fun l hl x => by
-      rw [mul_smul, hp₂S l (Finset.mem_filter.2 ⟨Finset.mem_univ l, hl⟩) (p₁ • x)])
-  have heq : (compositionMultiplicity ι U Q : ℂ) * (Module.finrank ℂ Q : ℂ) =
-      (compositionMultiplicity ι V Q : ℂ) * (Module.finrank ℂ Q : ℂ) := by
-    rw [← htrU, ← htrV, h (p₂ * p₁) (aug_mul_right hp₂ p₁)]
-  have : Nontrivial Q := IsSimpleModule.nontrivial (WordAlgebra ι) Q
-  have hdim : (Module.finrank ℂ Q : ℂ) ≠ 0 := Nat.cast_ne_zero.2 Module.finrank_pos.ne'
-  exact_mod_cast mul_right_cancel₀ hdim heq
+    compositionMultiplicity ι U Q = compositionMultiplicity ι V Q :=
+  card_nonempty_linearEquiv_eq (M := flagStep (chosenSeries ι U))
+    (N := flagStep (chosenSeries ι V)) Q (sum_traceWord_flagStep_eq h)
+    (isEmpty_linearEquiv_zeroModule_iff.1 hQ)
 
 /-- Split a dependent product over an index type according to a decidable predicate. -/
 private noncomputable def piEquivProdSubtype {R α : Type*} [Ring R] (P : α → Prop)
@@ -554,86 +390,31 @@ theorem exists_semisimplification_equiv_prod_zeroModule
       Nonempty (Semisimplification ι V ≃ₗ[WordAlgebra ι] M × (Fin b → ZeroModule ι)) := by
   classical
   let FU : Fin (chosenSeries ι U).length → Type u := fun k =>
-    Submodule.subquot ((chosenSeries ι U) k.castSucc) ((chosenSeries ι U) k.succ)
+    flagStep (chosenSeries ι U) k
   let FV : Fin (chosenSeries ι V).length → Type v := fun l =>
-    Submodule.subquot ((chosenSeries ι V) l.castSucc) ((chosenSeries ι V) l.succ)
-  have : ∀ k, FiniteDimensional ℂ (FU k) := fun k => finiteDimensional_subquot _ _
-  have : ∀ l, FiniteDimensional ℂ (FV l) := fun l => finiteDimensional_subquot _ _
-  have : ∀ k, IsSimpleModule (WordAlgebra ι) (FU k) := fun k =>
-    isSimpleModule_subquot (chosenSeries ι U) k
-  have : ∀ l, IsSimpleModule (WordAlgebra ι) (FV l) := fun l =>
-    isSimpleModule_subquot (chosenSeries ι V) l
+    flagStep (chosenSeries ι V) l
   let PU : Fin (chosenSeries ι U).length → Prop :=
-    fun k => IsEmpty (FU k ≃ₗ[WordAlgebra ι] ZeroModule ι)
+    fun k => HasNonzeroLetter ι (FU k)
   let PV : Fin (chosenSeries ι V).length → Prop :=
-    fun l => IsEmpty (FV l ≃ₗ[WordAlgebra ι] ZeroModule ι)
+    fun l => HasNonzeroLetter ι (FV l)
   let α := {k : Fin (chosenSeries ι U).length // PU k}
   let β := {l : Fin (chosenSeries ι V).length // PV l}
-  -- Group nontrivial composition factors of `U` by isomorphism class and match each fiber with `V`.
-  let r : Setoid α :=
-    ⟨fun k₁ k₂ => Nonempty (FU k₁.val ≃ₗ[WordAlgebra ι] FU k₂.val),
-      ⟨fun _ => ⟨LinearEquiv.refl _ _⟩, fun ⟨e⟩ => ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ => ⟨e₁.trans e₂⟩⟩⟩
-  let Qt := Quotient r
-  let : Fintype Qt := Fintype.ofFinite Qt
-  have hmatchV : ∀ l : β, ∃ k : α, Nonempty (FU k.val ≃ₗ[WordAlgebra ι] FV l.val) := by
-    intro l
-    have hposV : 0 < compositionMultiplicity ι V (FV l.val) := by
-      rw [compositionMultiplicity, Nat.card_eq_fintype_card, Fintype.card_pos_iff]
-      exact ⟨⟨l.val, ⟨LinearEquiv.refl _ _⟩⟩⟩
-    have hposU : 0 < compositionMultiplicity ι U (FV l.val) := by
-      rwa [compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug h (FV l.val) l.property]
-    rw [compositionMultiplicity, Nat.card_eq_fintype_card, Fintype.card_pos_iff] at hposU
-    obtain ⟨⟨k, ⟨e⟩⟩⟩ := hposU
-    exact ⟨⟨k, ⟨fun ez => l.property.false (e.symm.trans ez)⟩⟩, ⟨e⟩⟩
-  let f : α → Qt := Quotient.mk r
-  let g : β → Qt := fun l => Quotient.mk r (Classical.choose (hmatchV l))
-  have hg_spec : ∀ l : β,
-      Nonempty (FU (Classical.choose (hmatchV l)).val ≃ₗ[WordAlgebra ι] FV l.val) :=
-    fun l => Classical.choose_spec (hmatchV l)
-  have hfiber : ∀ q : Qt,
-      Fintype.card {k : α // f k = q} = Fintype.card {l : β // g l = q} := by
-    intro q
-    let k₀ : α := q.out
-    have hk₀ : Quotient.mk r k₀ = q := Quotient.out_eq q
-    have hUeq : Fintype.card {k : α // f k = q} = compositionMultiplicity ι U (FU k₀.val) := by
-      rw [compositionMultiplicity, Nat.card_eq_fintype_card]
-      refine Fintype.card_congr
-        { toFun := fun ⟨k, hk⟩ => ⟨k.val, Quotient.exact (hk.trans hk₀.symm)⟩
-          invFun := fun ⟨k, hk⟩ =>
-            ⟨⟨k, ⟨fun ez => k₀.property.false (hk.some.symm.trans ez)⟩⟩,
-              (Quotient.sound hk).trans hk₀⟩
-          left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
-          right_inv := fun ⟨_, _⟩ => rfl }
-    have hVeq : Fintype.card {l : β // g l = q} = compositionMultiplicity ι V (FU k₀.val) := by
-      rw [compositionMultiplicity, Nat.card_eq_fintype_card]
-      refine Fintype.card_congr
-        { toFun := fun ⟨l, hl⟩ =>
-            ⟨l.val, ⟨(hg_spec l).some.symm.trans (Quotient.exact (hl.trans hk₀.symm)).some⟩⟩
-          invFun := fun ⟨l, hl⟩ =>
-            let l' : β := ⟨l, ⟨fun ez => k₀.property.false (hl.some.symm.trans ez)⟩⟩
-            ⟨l', (Quotient.sound (s := r) ⟨(hg_spec l').some.trans hl.some⟩).trans hk₀⟩
-          left_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
-          right_inv := fun ⟨_, _⟩ => rfl }
-    rw [hUeq, hVeq]
-    exact compositionMultiplicity_eq_of_traceChar_eq_on_ker_aug h (FU k₀.val) k₀.property
-  let E : ∀ q : Qt, {k : α // f k = q} ≃ {l : β // g l = q} :=
-    fun q => Fintype.equivOfCardEq (hfiber q)
-  let τ : α ≃ β :=
-    (Equiv.sigmaFiberEquiv f).symm.trans ((Equiv.sigmaCongrRight E).trans (Equiv.sigmaFiberEquiv g))
-  have hτ : ∀ k : α, Nonempty (FU k.val ≃ₗ[WordAlgebra ι] FV (τ k).val) := by
-    intro k
-    have hq : g (τ k) = f k := (E (f k) ⟨k, rfl⟩).property
-    have h1 : Nonempty (FU (Classical.choose (hmatchV (τ k))).val ≃ₗ[WordAlgebra ι] FU k.val) :=
-      Quotient.exact hq
-    exact ⟨h1.some.symm.trans (hg_spec (τ k)).some⟩
+  -- Match the nontrivial composition factors of `U` with those of `V`.
+  obtain ⟨τ, hτ⟩ := exists_equiv_nonempty_linearEquiv_of_sum_traceWord_eq
+    (M := fun k : α => FU k.val) (N := fun l : β => FV l.val) (fun k => k.property)
+    (fun l => l.property) fun w hw => by
+      rw [← sum_traceWord_eq_sum_hasNonzeroLetter hw, ← sum_traceWord_eq_sum_hasNonzeroLetter hw]
+      exact sum_traceWord_flagStep_eq h w hw
   -- Assemble the `ZeroModule ι`-free semisimple module `M` and the two decompositions.
   let M : Type u := ∀ k : α, FU k.val
   let a := Fintype.card {k : Fin (chosenSeries ι U).length // ¬ PU k}
   let b := Fintype.card {l : Fin (chosenSeries ι V).length // ¬ PV l}
   have hUzero : ∀ k : {k : Fin (chosenSeries ι U).length // ¬ PU k},
-      Nonempty (FU k.val ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun k => not_isEmpty_iff.1 k.property
+      Nonempty (FU k.val ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun k =>
+    not_isEmpty_iff.1 fun h0 => k.property (isEmpty_linearEquiv_zeroModule_iff.1 h0)
   have hVzero : ∀ l : {l : Fin (chosenSeries ι V).length // ¬ PV l},
-      Nonempty (FV l.val ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun l => not_isEmpty_iff.1 l.property
+      Nonempty (FV l.val ≃ₗ[WordAlgebra ι] ZeroModule ι) := fun l =>
+    not_isEmpty_iff.1 fun h0 => l.property (isEmpty_linearEquiv_zeroModule_iff.1 h0)
   let eU : Semisimplification ι U ≃ₗ[WordAlgebra ι] M × (Fin a → ZeroModule ι) :=
     (semisimplificationEquivPi U).trans
       ((piEquivProdSubtype (R := WordAlgebra ι) PU FU).trans
@@ -653,7 +434,7 @@ theorem exists_semisimplification_equiv_prod_zeroModule
               (Fintype.equivFin {l : Fin (chosenSeries ι V).length // ¬ PV l})))))
   exact ⟨a, b, M, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, isEmpty_submodule_equiv_zeroModule_of_forall_isEmpty (fun k : α => FU k.val)
-      (fun k => k.property), ⟨eU⟩, ⟨eV⟩⟩
+      (fun k => isEmpty_linearEquiv_zeroModule_iff.2 k.property), ⟨eU⟩, ⟨eV⟩⟩
 
 /-- **Positive-word character lemma (nonempty-word form)** (blueprint `lem:asym_character`).
 If two finite-dimensional `WordAlgebra ι`-modules have equal word traces on every nonempty word,

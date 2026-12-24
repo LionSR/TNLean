@@ -10,6 +10,7 @@ public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 import QICLean.Algebra.Polynomial.TailPowerSumUniqueness
 import TNLean.MPS.Transfer.Scaling
@@ -19,7 +20,6 @@ import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 import QICLean.Kraus.IrreducibleAction
 import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
 import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
@@ -266,8 +266,7 @@ private theorem norm_eq_one_of_coe_nnnorm_sq_eq_one {c : ℂ} (h : (‖c‖₊ :
 nonzero scalar for each block, over a pairwise non-repeated family of periodic blocks; blocks
 written over the same periodic block are gauge related up to a nonzero scalar. -/
 theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → ℕ}
-    (CU : ∀ u, MPSTensor d (DU u)) (hirr : ∀ u, Matrix.IsIrreducibleAction (CU u))
-    (hlet : ∀ u, ∃ i, CU u i ≠ 0) :
+    (CU : ∀ u, MPSTensor d (DU u)) (hadm : ∀ u, IsAdmissible (CU u)) :
     ∃ (g : ℕ) (dim : Fin g → ℕ) (R : ∀ j, MPSTensor d (dim j)) (per : Fin g → ℕ)
       (cls : U → Fin g) (lam : U → ℂ),
       (∀ j, IsPeriodic (per j) (R j)) ∧
@@ -302,10 +301,10 @@ theorem exists_periodic_class_decomposition {U : Type*} [Finite U] {DU : U → �
     intro j
     have hNZ : NeZero (DU (rep j)) := by
       refine ⟨fun h0 => ?_⟩
-      obtain ⟨i, hi⟩ := hlet (rep j)
+      obtain ⟨i, hi⟩ := (hadm (rep j)).2
       exact hi (Matrix.ext fun a _ => absurd a.isLt (by omega))
     exact exists_leftCanonical_periodic_scale_of_irreducible
-      (Kraus.isIrreducibleFamily_of_isIrreducibleAction _ (hirr (rep j))) (hlet (rep j))
+      (Kraus.isIrreducibleFamily_of_isIrreducibleAction _ (hadm (rep j)).1) (hadm (rep j)).2
   choose R ζ per hζ hgauge hmpvR hper using hfam
   let cls : U → Fin (Fintype.card (Quotient st)) := fun u => eQ (Quotient.mk st u)
   have hrel_rep : ∀ u, rel u (rep (cls u)) := fun u => by
@@ -379,8 +378,8 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
     {T : Finset κ} {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
     {A : MPSTensor d DA} {B : MPSTensor d DB}
     (P : MultiBlockCompression A S C) (Q : MultiBlockCompression B T C')
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
     (h : EventuallyNonzeroProportionalMPV₂ A B) :
     ∀ s ∈ S, ∃ t ∈ T, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C s) (c • C' t) := by
   classical
@@ -394,14 +393,10 @@ private theorem forall_exists_isGaugeRelated_smul_of_eventually_core {DA DB : �
     match u with
     | Sum.inl s => C s.val
     | Sum.inr t => C' t.val
-  have hirrU : ∀ u, Matrix.IsIrreducibleAction (CU u) := by
-    rintro (s | t)
-    exacts [hirr s.val s.property, hirr' t.val t.property]
-  have hletU : ∀ u, ∃ i, CU u i ≠ 0 := by
-    rintro (s | t)
-    exacts [hlet s.val s.property, hlet' t.val t.property]
+  have hadmU : ∀ u, IsAdmissible (CU u) :=
+    Sum.rec (fun s => hadm s.val s.property) fun t => hadm' t.val t.property
   obtain ⟨g, dim, R, per, cls, lam, hper, hnonrep, hlam, hmpv, hcls⟩ :=
-    exists_periodic_class_decomposition CU hirrU hletU
+    exists_periodic_class_decomposition CU hadmU
   obtain ⟨N₁, hN₁⟩ := exists_forall_coeff_eq_zero_of_isSpectrallyPeriodic R
     (fun j => (hper j).isSpectrallyPeriodic) hnonrep
   obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp h
@@ -483,15 +478,15 @@ theorem forall_exists_isGaugeRelated_smul_of_eventuallyNonzeroProportionalMPV₂
     {T : Finset κ} {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
     {A : MPSTensor d DA} {B : MPSTensor d DB}
     (hP : Nonempty (MultiBlockCompression A S C)) (hQ : Nonempty (MultiBlockCompression B T C'))
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
     (h : EventuallyNonzeroProportionalMPV₂ A B) :
     (∀ s ∈ S, ∃ t ∈ T, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C s) (c • C' t)) ∧
       ∀ t ∈ T, ∃ s ∈ S, ∃ c : ℂ, c ≠ 0 ∧ IsGaugeRelated (C' t) (c • C s) := by
   obtain ⟨P⟩ := hP
   obtain ⟨Q⟩ := hQ
-  exact ⟨forall_exists_isGaugeRelated_smul_of_eventually_core P Q hirr hlet hirr' hlet' h,
-    forall_exists_isGaugeRelated_smul_of_eventually_core Q P hirr' hlet' hirr hlet h.symm⟩
+  exact ⟨forall_exists_isGaugeRelated_smul_of_eventually_core P Q hadm hadm' h,
+    forall_exists_isGaugeRelated_smul_of_eventually_core Q P hadm' hadm h.symm⟩
 
 /-- **Periods of matched factors.** If `C` is gauge related to `c • C'`, then any normalizations `a
 • C` and `a' • C'` that are spectrally periodic have the same period: the period is an invariant of
@@ -545,22 +540,18 @@ theorem exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul {DA DB : �
     {T : Finset κ} {C : ∀ s, MPSTensor d (D s)} {C' : ∀ t, MPSTensor d (D' t)}
     {A : MPSTensor d DA} {B : MPSTensor d DB}
     (hP : Nonempty (MultiBlockCompression A S C)) (hQ : Nonempty (MultiBlockCompression B T C'))
-    (hirr : ∀ s ∈ S, Matrix.IsIrreducibleAction (C s)) (hlet : ∀ s ∈ S, ∃ i, C s i ≠ 0)
-    (hirr' : ∀ t ∈ T, Matrix.IsIrreducibleAction (C' t)) (hlet' : ∀ t ∈ T, ∃ i, C' t i ≠ 0)
+    (hadm : ∀ s ∈ S, IsAdmissible (C s))
+    (hadm' : ∀ t ∈ T, IsAdmissible (C' t))
     {lam : ℂ} (hlam : lam ≠ 0)
     (h : ∀ᶠ N in Filter.atTop, ∀ σ : Fin N → Fin d, mpv A σ = lam ^ N * mpv B σ) :
     ∃ τ : {s // s ∈ S} ≃ {t // t ∈ T}, ∀ s, IsGaugeRelated (C s.val) (lam • C' (τ s).val) := by
   classical
   obtain ⟨P⟩ := hP
   obtain ⟨Q⟩ := hQ
-  have hirrl : ∀ t ∈ T, Matrix.IsIrreducibleAction (lam • C' t) := fun t ht =>
-    isIrreducibleAction_smul (hirr' t ht) hlam
-  have hletl : ∀ t ∈ T, ∃ i, (lam • C' t) i ≠ 0 := fun t ht =>
-    exists_smul_apply_ne_zero (hlet' t ht) hlam
-  obtain ⟨Q', -⟩ := exists_multiBlockCompression_z_eq_of_isIrreducibleAction T
-    (fun t => lam • C' t) hirrl hletl (lam • B) fun w hw => by
-      rw [trace_evalWord_smul, Q.trace_evalWord_eq_sum w hw, Finset.mul_sum]
-      exact Finset.sum_congr rfl fun t _ => (trace_evalWord_smul lam (C' t) w).symm
+  have hadml : ∀ t ∈ T, IsAdmissible (lam • C' t) := fun t ht => (hadm' t ht).smul hlam
+  obtain ⟨Q'⟩ := (nonempty_multiBlockCompression_iff hadml (B := lam • B)).2 fun w hw => by
+    rw [trace_evalWord_smul, Q.trace_evalWord_eq_sum w hw, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun t _ => (trace_evalWord_smul lam (C' t) w).symm
   have hsame : SameMPV₂Pos A (lam • B) := by
     obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp h
     refine sameMPV₂Pos_of_forall_le_length_trace_evalWord_eq N₁ fun w hw => ?_
@@ -568,7 +559,7 @@ theorem exists_equiv_isGaugeRelated_smul_of_eventually_mpv_eq_pow_mul {DA DB : �
     simp only [mpv_eq, coeff_eq, List.ofFn_get] at h1
     rw [h1, trace_evalWord_smul]
   obtain ⟨-, τ, hτ⟩ :=
-    P.z_sub_z_eq_and_exists_equiv_isGaugeRelated_of_sameMPV₂Pos Q' hirr hlet hirrl hletl hsame
+    P.z_sub_z_eq_and_exists_equiv_isGaugeRelated_of_sameMPV₂Pos Q' hadm hadml hsame
   exact ⟨τ, hτ⟩
 
 end MPSTensor
