@@ -121,17 +121,6 @@ theorem rotatedJointMixed_blockInsertedBoundaryMap_injective (hR : IsCrossingMet
     (wordTupleSpanTop_rotatedJointMixedBase A₀ A₁ hR h₀ h₁) _
     (fun x ↦ bondInterpolationMatrix_ne_zero (hD₀ x) (hD₁ x) γ) hL
 
-/-- Constant rank `∑ x, (D₀ x + D₁ x)^2` of the rotated extended boundary support on all of `ℝ`. -/
-theorem finrank_rotatedJointMixed_extendedBoundarySupport (hR : IsCrossingMetric R)
-    (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
-    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x) (γ : ℝ) {L : ℕ} (hL : 0 < L) :
-    Module.finrank ℂ (blockInsertedBoundaryMap (rotatedJointMixedBase R A₀ A₁)
-      (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) L).range =
-        ∑ x, (D₀ x + D₁ x) * (D₀ x + D₁ x) :=
-  finrank_range_blockInsertedBoundaryMap _
-    (wordTupleSpanTop_rotatedJointMixedBase A₀ A₁ hR h₀ h₁) _
-    (fun x ↦ bondInterpolationMatrix_ne_zero (hD₀ x) (hD₁ x) γ) hL
-
 /-- Continuity of `rotatedJointMixedInteraction R A₀ A₁` on all of `ℝ`.
 Source: GLM23, arXiv:2203.12563v3, Section 5, lines 1690–1777. -/
 theorem continuous_rotatedJointMixedInteraction (hR : IsCrossingMetric R)
@@ -223,23 +212,6 @@ theorem blockPeriodicMpvMapES_rotatedJointMixedInterpolation_injective (hR : IsC
   intro c c' h
   refine blockPeriodicMpvMapES_jointMixedEndpointInterpolation_injective A₀ A₁ h₀ h₁ hD₀ hD₁ γ hN ?_
   rw [blockPeriodicMpvMapES_jointMixed_eq A₀ A₁ hR, h, blockPeriodicMpvMapES_jointMixed_eq A₀ A₁ hR]
-
-/-- Linear independence of the rotated periodic block states on `[0, 1]` for all `N ≥ 1`. -/
-theorem linearIndependent_mpv_rotatedJointMixedInterpolation (hR : IsCrossingMetric R)
-    (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1)
-    (hD₀ : ∀ x, 0 < D₀ x) (hD₁ : ∀ x, 0 < D₁ x) (γ : unitInterval) {N : ℕ} (hN : 1 ≤ N) :
-    LinearIndependent ℂ (fun x : Fin s ↦
-      (mpv (rotatedJointMixedInterpolation R A₀ A₁ γ x) :
-        NSiteSpace (Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁)) N)) := by
-  rw [Fintype.linearIndependent_iff]; intro c hc
-  have hzero : blockPeriodicMpvMapES (rotatedJointMixedInterpolation R A₀ A₁ γ) N
-      (WithLp.toLp 2 c) = 0 := by
-    apply PiLp.ext; intro σ
-    simpa only [blockPeriodicMpvMapES_apply, PiLp.zero_apply, Finset.sum_apply,
-      Pi.smul_apply, smul_eq_mul, Pi.zero_apply] using congrFun hc σ
-  have hc0 := blockPeriodicMpvMapES_rotatedJointMixedInterpolation_injective A₀ A₁ hR
-    h₀ h₁ hD₀ hD₁ γ hN (hzero.trans (map_zero _).symm)
-  exact fun x ↦ congrArg (fun v : EuclideanSpace ℂ (Fin s) ↦ v x) hc0
 
 /-- **Ground space of the rotated path.** For every `γ ∈ [0, 1]` and every ring of `N ≥ 2` sites
 the ground space is the span of the periodic block vectors.
