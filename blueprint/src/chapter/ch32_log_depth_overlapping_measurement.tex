@@ -425,6 +425,33 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     Lemma~\ref{thm:ldp_coherent_supported_blocks}.
 \end{proof}
 
+\begin{lemma}[Normal tensors at a prescribed accuracy]
+    \label{lem:ldp_normal_tensor_accuracy}
+    \lean{MPSPreparation.exists_preparation_of_isNormal,
+        MPSPreparation.hasBlockStateCircuits_isPreparedInDepth}
+    \leanok
+    \uses{lem:ldp_normal_sectors_preparation,thm:ldp_approximating_state_depth}
+    Let $A$ be normal, and consider a class of circuits and a function $f$
+    satisfying (1) and (2) of Lemma~\ref{lem:ldp_normal_sectors_preparation} for
+    $b=1$. Then there is $c$ such that, for every $N\geq2$ with
+    $\ket{\phi_N(A)}\neq0$ and every $0<\varepsilon\leq1$, a unit vector of error
+    at most $\varepsilon$ against $\ket{\phi_N}$ is prepared in depth at most
+    $c\,f(\log(N/\varepsilon))$. Unitary circuits satisfy (1) for $b=1$ with
+    $f(x)=x$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    \uses{thm:normalized_primitive_gauge}
+    For $D=0$ the periodic states vanish. Otherwise bring $A$ into the
+    gauge~(\ref{eq:ldp_normal_gauge}), with a positive definite fixed point of
+    trace one. This multiplies $\ket{\phi_N(A)}$ by a nonzero scalar
+    $\beta(N)$, so $\ket{\phi_N(A)}$ is a superposition of one normal sector, and
+    the condition on mixed transfer maps is empty. For unitary circuits, the
+    state in (1) is a unit multiple of the block state of one pair, prepared in
+    depth $2Cq$ by Lemma~\ref{thm:ldp_approximating_state_depth}; the scalar is
+    absorbed by one factor of the product state.
+\end{proof}
+
 \begin{lemma}[Every translation-invariant MPS with measurements, in depth
         $O(\log(N/\varepsilon))$]
     \label{thm:ldp_overlapping_measurement_depth}
