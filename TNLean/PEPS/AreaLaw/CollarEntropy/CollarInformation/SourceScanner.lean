@@ -382,7 +382,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   refine ⟨Ctr, hCtr, fun q _ hq Ce ↦ ?_⟩
   let μ : ℕ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
   have hC₁ : 0 < 3 * (μ : ℝ) + 1 := by positivity
-  obtain ⟨Ctarget, c, Cent, eent, Cen, een, hCtarget, hc, hchalf, henergy⟩ :=
+  obtain ⟨Ctarget, c, hCtarget, hc, hchalf, henergy⟩ :=
     henergy q (by omega) (3 * (μ : ℝ) + 1) hC₁ μ
       (le_add_of_nonneg_right zero_le_one)
   obtain ⟨C, Cl, hC, hCl, henergy⟩ := henergy X

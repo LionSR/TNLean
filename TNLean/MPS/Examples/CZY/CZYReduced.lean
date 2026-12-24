@@ -143,68 +143,14 @@ theorem czyX11_conj (a : Fin 2 × Fin 2) :
 
 /-! ### The compression of `A_0` onto `δ` -/
 
-/-- The block ordering of `A_0`: a zero slot, the target `δ`, and a zero slot. -/
-def czyReducedOrd : BlockIndex oneSlot 2 ≃ Fin 3 where
-  toFun
-    | Sum.inl _ => 1
-    | Sum.inr t => ![0, 2] t
-  invFun
-    | 0 => Sum.inr 0
-    | 1 => Sum.inl ⟨(), Finset.mem_singleton_self ()⟩
-    | 2 => Sum.inr 1
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The labelling of the three bond coordinates of `A_0` by the graded block space. -/
-def czyReducedTau : BlockSpace squareDim oneSlot 2 ≃ Fin 3 where
-  toFun x := czyReducedOrd x.1
-  invFun
-    | 0 => ⟨Sum.inr 0, 0⟩
-    | 1 => ⟨Sum.inl ⟨(), Finset.mem_singleton_self ()⟩, 0⟩
-    | 2 => ⟨Sum.inr 1, 0⟩
-  left_inv := by decide
-  right_inv := by decide
-
-/-- The identity gauge of `A_0`, relabelled along the block coordinates. -/
-def czyReducedGauge : (Fin 3 → ℂ) ≃ₗ[ℂ] (BlockSpace squareDim oneSlot 2 → ℂ) :=
-  gaugeOfRingMatrix (Int.castRingHom ℂ) czyReducedTau 1 1 (Matrix.mul_one 1) (Matrix.mul_one 1)
-
-theorem czyReduced_conjMatrix (i : Fin 2 × Fin 2) :
-    conjMatrix czyReducedGauge (czyReducedTensor i) =
-      (complexOfInt (czyReducedIntTensor i)).submatrix czyReducedTau czyReducedTau := by
-  rw [czyReducedGauge, conjMatrix_gaugeOfRingMatrix _ _ _ _ (A := czyReducedTensor i)
-    (AR := czyReducedIntTensor i) rfl, Matrix.one_mul, Matrix.mul_one]
-
-private theorem czyReduced_triangular_int (i : Fin 2 × Fin 2)
-    (x y : BlockSpace squareDim oneSlot 2) (h : czyReducedOrd y.1 < czyReducedOrd x.1) :
-    czyReducedIntTensor i (czyReducedTau x) (czyReducedTau y) = 0 := by
-  revert i x y
-  decide
-
-private theorem czyReduced_matched_int (i : Fin 2 × Fin 2) (p q : Fin 1) :
-    czyReducedIntTensor i (czyReducedTau ⟨Sum.inl oneSlotMem, p⟩)
-        (czyReducedTau ⟨Sum.inl oneSlotMem, q⟩) = identityIntTensor i p q := by
-  obtain rfl : p = 0 := Subsingleton.elim p 0
-  obtain rfl : q = 0 := Subsingleton.elim q 0
-  revert i
-  decide
-
-private theorem czyReduced_unmatched_int (i : Fin 2 × Fin 2) (t : Fin 2) (p q : Fin 1) :
-    czyReducedIntTensor i (czyReducedTau ⟨Sum.inr t, p⟩) (czyReducedTau ⟨Sum.inr t, q⟩) = 0 := by
-  revert i t p q
-  decide
-
 /-- **`A_0` as a multi-block compression onto `δ`** with one matched slot and two zero slots
 (arXiv:2509.03600, main.tex lines 223–240, read through the multi-block asymmetric compression
-theorem). -/
+theorem). The letters are upper triangular in the given basis, with `δ` on the second diagonal
+entry. -/
 def czyReduced_compression : MultiBlockCompression czyReducedTensor oneSlot czySquareTarget :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) czyReducedOrd czyReducedTau czyReducedGauge
-    czyReducedIntTensor czyReduced_conjMatrix (fun _ => identityIntTensor) czySquareTarget_eq
-    (by exact czyReduced_triangular_int)
-    (fun i s p q => by
-      obtain rfl := eq_oneSlotMem s
-      exact czyReduced_matched_int i p q)
-    (by exact czyReduced_unmatched_int)
+  .ofRingFlag (Int.castRingHom ℂ) 2 (Sum.elim (fun _ => 1) ![0, 2]) (by decide) (by decide)
+    czyReducedIntTensor (fun _ => rfl) (fun _ => identityIntTensor) czySquareTarget_eq 1 1
+    (Matrix.mul_one 1) (by decide)
 
 /-- **Nilpotency of the remainder of `A_0`**: every word of length at least `1 + 2 = 3` in the
 remainder vanishes. -/

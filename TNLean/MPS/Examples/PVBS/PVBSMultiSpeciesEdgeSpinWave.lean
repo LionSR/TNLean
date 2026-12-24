@@ -178,52 +178,6 @@ private theorem norm_pvbsMultiUnitWeight {q : Fin n → ℂ} {η : Fin n → Fin
     Finset.prod_eq_one fun p _ => by split_ifs; exacts [norm_pvbsMultiExtPhase_eq_one hη _ _,
       norm_one], mul_one]
 
-private theorem pvbsMultiWeight_adjacent_swap {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
-    (hη : IsPVBSExchangePhase η) {N : ℕ} (σ : Cfg (n + 1) N) {k : ℕ} (hk : k + 1 < N)
-    (hne : σ ⟨k, by omega⟩ ≠ σ ⟨k + 1, hk⟩) :
-    extP q (σ ⟨k, by omega⟩) * pvbsMultiWeight q η σ =
-      extE η (σ ⟨k + 1, hk⟩) (σ ⟨k, by omega⟩) * extP q (σ ⟨k + 1, hk⟩) *
-        pvbsMultiWeight q η (σ ∘ swap ⟨k, by omega⟩ ⟨k + 1, hk⟩) := by
-  classical
-  let i0 : Fin N := ⟨k, by omega⟩; let i1 : Fin N := ⟨k + 1, hk⟩; let τ := swap i0 i1
-  have hi01 : i0 ≠ i1 := Fin.ne_of_val_ne (by simp [i0, i1])
-  have hgeom : extP q (σ i0) * (∏ x : Fin N, extP q (σ x) ^ x.val) =
-      extP q (σ i1) * (∏ x : Fin N, extP q (σ (τ x)) ^ x.val) := by
-    rw [prod_erase_two hi01 (fun x : Fin N => extP q (σ x) ^ x.val),
-      prod_erase_two hi01 (fun x : Fin N => extP q (σ (τ x)) ^ x.val),
-      show (∏ x ∈ (univ.erase i0).erase i1, extP q (σ (τ x)) ^ x.val) =
-        ∏ x ∈ (univ.erase i0).erase i1, extP q (σ x) ^ x.val from Finset.prod_congr rfl fun x hx =>
-        by dsimp only [τ]; rw [Equiv.swap_apply_of_ne_of_ne
-          (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1 (Finset.mem_erase.mp hx).1]]
-    simp only [τ, Equiv.swap_apply_left, Equiv.swap_apply_right, i0, i1, pow_succ]; ring
-  let invF (ρ : Cfg (n + 1) N) (p : Fin N × Fin N) : ℂ :=
-    if p.1 < p.2 ∧ ρ p.2 < ρ p.1 then extE η (ρ p.2) (ρ p.1) else 1
-  have hinv : (∏ p : Fin N × Fin N, invF σ p) =
-      extE η (σ i1) (σ i0) * ∏ p : Fin N × Fin N, invF (σ ∘ τ) p := by
-    have hpne : (i0, i1) ≠ (i1, i0) := fun h => hi01 (congrArg Prod.fst h)
-    have h10 (ρ : Cfg (n + 1) N) : invF ρ (i1, i0) = 1 :=
-      ite_eq_right fun h => absurd h.1 (not_lt.mpr (by simp [Fin.le_def, i0, i1]))
-    rw [← Fintype.prod_equiv (Equiv.prodCongr τ τ) (fun p => invF (σ ∘ τ) (τ p.1, τ p.2))
-      (invF (σ ∘ τ)) (fun _ => rfl), prod_erase_two hpne (invF σ), prod_erase_two hpne,
-      show ∏ p ∈ (univ.erase (i0, i1)).erase (i1, i0), invF σ p =
-        ∏ p ∈ (univ.erase (i0, i1)).erase (i1, i0), invF (σ ∘ τ) (τ p.1, τ p.2) from
-        Finset.prod_congr rfl fun p hp => by
-          simp only [Finset.mem_erase, Finset.mem_univ, and_true] at hp
-          have hlt : p.1 < p.2 ↔ τ p.1 < τ p.2 := by
-            simp only [τ, Equiv.swap_apply_def, Fin.lt_def]
-            split_ifs <;> simp_all [Fin.ext_iff, Prod.ext_iff, i0, i1] <;> omega
-          simp [invF, τ, hlt]]
-    simp only [τ, Equiv.swap_apply_left, Equiv.swap_apply_right, h10, one_mul]
-    rw [show invF σ (i0, i1) = extE η (σ i1) (σ i0) * invF (σ ∘ τ) (i0, i1) by
-      simp only [invF, Function.comp_apply, τ, Equiv.swap_apply_left, Equiv.swap_apply_right,
-        show i0 < i1 by simp [Fin.lt_def, i0, i1], true_and]
-      rcases lt_or_gt_of_ne hne with hab | hba
-      · rw [ite_eq_right (not_lt.mpr hab.le), ite_eq_left hab]; exact (extE_mul_swap hη _ _).symm
-      · rw [ite_eq_left hba, ite_eq_right (not_lt.mpr hba.le), mul_one]]; ring
-  change extP q (σ i0) * ((∏ x, extP q (σ x) ^ x.val) * ∏ p, invF σ p) = extE η (σ i1) (σ i0) *
-    extP q (σ i1) * ((∏ x, extP q (σ (τ x)) ^ x.val) * ∏ p, invF (σ ∘ τ) p)
-  rw [hinv]; linear_combination (extE η (σ i1) (σ i0) * ∏ p, invF (σ ∘ τ) p) * hgeom
-
 private theorem pvbsLocalStep_unitWeight {q : Fin n → ℂ} {η : Fin n → Fin n → ℂ}
     (hη : IsPVBSExchangePhase η) {r : ℝ} (hr : 0 < r) (hq : ∀ i, ‖q i‖ = r) {N : ℕ}
     (σ : Cfg (n + 1) N) {k : ℕ} (hk : k + 1 < N) (ha0 : σ ⟨k, by omega⟩ ≠ 0)

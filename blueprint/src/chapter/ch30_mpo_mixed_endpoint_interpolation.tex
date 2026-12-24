@@ -1,6 +1,5 @@
 % Source: arXiv:2203.12563v3, REsubmission.tex, lines 1580--1601 and 1687--1692.
-% This leaf establishes the actual mixed tensor and its extended two-site
-% supports. It does not claim MPO coherence or a uniform many-body gap.
+% The mixed tensor and its extended two-site supports.
 
 \section{Mixed interpolation and endpoint supports}
 \label{sec:mpo_mixed_endpoints}
@@ -179,88 +178,7 @@ physical-support coordinates and $0<\gamma<1$.
     (\ref{eq:mpo_inserted_boundary}), giving the equality of supports.
 \end{proof}
 
-\subsection{Local sectors at the first endpoint}
-
-\begin{definition}[Physical row and column sectors]
-    \label{def:mpo_mixed_physical_sectors}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpointRowSector,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector,
-        MPSTensor.MPOSymmetry.mixedEndpointRowSector_apply,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector_apply}
-    \leanok
-    \uses{def:mpo_mixed_endpoint_tensor}
-    Put $P_0=I_{D_0}\oplus0$.
-    On the two-site physical space, let $R_k$ and $C_k$ be the diagonal
-    projections onto configurations whose row and column register,
-    respectively, at site $k\in\{0,1\}$ lies in $I_0$.
-\end{definition}
-
-\begin{lemma}[Boundary action of the outer sector projections]
-    \label{thm:mpo_mixed_outer_sectors}
-    \lean{MPSTensor.MPOSymmetry.bondInterpolationMatrix_mul_mixedEndpointBase,
-        MPSTensor.MPOSymmetry.mixedEndpointRowSector_insertedTwoSiteMap,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector_insertedTwoSiteMap,
-        MPSTensor.MPOSymmetry.range_insertedTwoSiteMap_invariant_rowSector,
-        MPSTensor.MPOSymmetry.range_insertedTwoSiteMap_invariant_columnSector}
-    \leanok
-    \uses{def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support}
-    For every inserted matrix $W$ and boundary matrix $X$,
-    \begin{align}
-        R_0\Gamma_{A,W}(X) & =\Gamma_{A,W}(XP_0),
-                           & C_1\Gamma_{A,W}(X)   & =\Gamma_{A,W}(P_0X).
-        \label{eq:mpo_mixed_outer_sectors}
-    \end{align}
-    Hence $\mathcal S'_{A,W}$ is invariant under both outer sector projections.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_mixed_interior,def:mpo_mixed_endpoint_tensor,def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support}
-    Left multiplication by $P_0$ selects the physical row sector of each
-    letter, while right multiplication selects its column sector.
-    Moving the former insertion around the trace gives
-    $\tr(P_0A^iWA^jX)=\tr(A^iWA^jXP_0)$, while the latter identity is
-    $\tr(A^iWA^jP_0X)$ directly; both expressions have the form of an
-    extended boundary vector.
-\end{proof}
-
-\begin{lemma}[Inner sectors of the first endpoint support]
-    \label{thm:mpo_mixed_inner_sectors}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpointColumnSector_zero_insertedTwoSiteMap,
-        MPSTensor.MPOSymmetry.mixedEndpointRowSector_one_insertedTwoSiteMap}
-    \leanok
-    \uses{def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support}
-    Every $v\in\mathcal S'_0$ satisfies $C_0v=v$ and $R_1v=v$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_mixed_interior,thm:mpo_mixed_outer_sectors,def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support}
-    In $\tr(A^iP_0A^jX)$, a first letter with column in $I_1$ satisfies
-    $A^iP_0=0$, and a second letter with row in $I_1$ satisfies
-    $P_0A^j=0$. All such physical coefficients vanish.
-\end{proof}
-
-\begin{lemma}[Reducing outer sectors]
-    \label{thm:mpo_mixed_reducing_sectors}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpointRowSector_isSymmetric,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector_isSymmetric,
-        MPSTensor.MPOSymmetry.mixedEndpointRowSector_commute_extendedSupport_starProjection,
-        MPSTensor.MPOSymmetry.mixedEndpointColumnSector_commute_extendedSupport_starProjection}
-    \leanok
-    \uses{def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support}
-    The maps $R_0,C_1$ are self-adjoint and commute with
-    $\Pi_{\mathcal S'_{A,W}}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_mixed_outer_sectors,def:mpo_mixed_physical_sectors}
-    Their diagonal entries are zero or one, so they are self-adjoint.
-    If a self-adjoint map $Q$ preserves a subspace $S$, it also preserves
-    $S^\perp$: $\langle Qv,w\rangle=\langle v,Qw\rangle=0$ for
-    $v\in S^\perp$ and $w\in S$.
-    Uniqueness of orthogonal projection therefore gives
-    $Q\Pi_S=\Pi_SQ$, which applies to the outer-sector invariance of
-    $\mathcal S'_{A,W}$.
-\end{proof}
+\subsection{The first endpoint}
 
 \begin{definition}[Embedded first endpoint]
     \label{def:mpo_mixed_first_endpoint}
@@ -272,55 +190,16 @@ physical-support coordinates and $0<\gamma<1$.
     $V_0:\C^{D_0}\to V$ be the coordinate inclusion.
 \end{definition}
 
-\begin{lemma}[First-corner compression and support inclusion]
+\begin{lemma}[Compression to the first virtual summand]
     \label{thm:mpo_mixed_first_support}
-    \lean{MPSTensor.MPOSymmetry.isInjective_mixedEndpointLeftTensor,
-        MPSTensor.MPOSymmetry.coordinateInclusion_first_projection_eq_bondWeight,
-        MPSTensor.MPOSymmetry.mixedEndpointBase_first_compression,
-        MPSTensor.MPOSymmetry.insertedTwoSiteMap_first_boundary,
-        MPSTensor.MPOSymmetry.map_groundSpace_mixedEndpointLeftTensor_le_extendedSupport}
+    \lean{MPSTensor.MPOSymmetry.coordinateInclusion_first_projection_eq_bondWeight,
+        MPSTensor.MPOSymmetry.mixedEndpointBase_first_compression}
     \leanok
-    \uses{def:mpo_mixed_first_endpoint,def:mpo_mixed_extended_support,def:ground_space_es,def:injective}
-    The tensor $B_0$ is injective whenever $A_0$ is injective, and
-    $V_0V_0^*=P_0$, $V_0^*A^iV_0=B_0^i$.
-    For every endpoint boundary matrix $X$,
-    \begin{align}
-        \Gamma_{A,P_0}(V_0XV_0^*) & =\Gamma^{B_0}_2(X).
-        \label{eq:mpo_mixed_corner_boundary}
-    \end{align}
-    Consequently $G_2(B_0)\subseteq\mathcal S'_0$.
+    \uses{def:mpo_mixed_first_endpoint,def:mpo_mixed_endpoint_tensor}
+    One has $V_0V_0^*=W(0)$ and $V_0^*A^iV_0=B_0^i$ for every letter $i$.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:mpo_mixed_first_endpoint,def:mpo_mixed_endpoint_tensor,def:mpo_mixed_extended_support,def:spt_coordinate_inclusions,def:injective,def:ground_space_es,lem:ground_space_map_apply,def:eval_word}
-    Every letter of $A_0$ occurs in $B_0$, so its span remains full.
-    Coordinate compression selects the first diagonal virtual block.
-    Substituting $P_0=V_0V_0^*$ and moving the last factor around the
-    trace gives
-    \begin{align}
-        \tr(A^iP_0A^jV_0XV_0^*)
-         & =\tr((V_0^*A^iV_0)(V_0^*A^jV_0)X)
-        =\tr(B_0^iB_0^jX).
-    \end{align}
-    This is (\ref{eq:mpo_mixed_corner_boundary}), and every vector in
-    $G_2(B_0)$ has such a boundary representation.
-\end{proof}
-
-\begin{lemma}[The canonical endpoint support is the outer physical corner]
-    \label{thm:mpo_mixed_corner_support}
-    \lean{MPSTensor.MPOSymmetry.mixedEndpoint_extendedSupport_outerCorner_eq_map_groundSpace}
-    \leanok
-    \uses{def:mpo_mixed_physical_sectors,def:mpo_mixed_extended_support,def:mpo_mixed_first_endpoint,def:ground_space_es}
-    The image of $\mathcal S'_0$ under $R_0C_1$ is exactly $G_2(B_0)$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:mpo_mixed_outer_sectors,thm:mpo_mixed_first_support,def:ground_space_es}
-    Applying both outer projections replaces $X$ by $P_0XP_0$.
-    Since $P_0=V_0V_0^*$, this boundary equals
-    $V_0(V_0^*XV_0)V_0^*$ and (\ref{eq:mpo_mixed_corner_boundary})
-    places the resulting vector in $G_2(B_0)$.
-    Conversely, $V_0^*V_0=I$ implies
-    $P_0(V_0XV_0^*)P_0=V_0XV_0^*$, so every canonical endpoint vector
-    is the outer-corner image of its padded-boundary vector.
+    Compare the four blocks in (\ref{eq:mpo_mixed_letters}) and
+    (\ref{eq:mpo_mixed_weight}).
 \end{proof}

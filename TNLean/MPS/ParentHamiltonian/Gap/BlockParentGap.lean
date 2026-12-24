@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
 import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
@@ -85,9 +86,8 @@ theorem exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_word
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R : ℕ} (hS : 0 < S)
     (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      (parentChainInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian δ := by
   let T := toTensorFromBlocks (μ := μ) A
   have hKernel : ∀ L N : ℕ, S + 1 ≤ L → L ≤ N →
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction T L N).hamiltonian) =
@@ -103,9 +103,7 @@ theorem exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_word
     exists_pos_toMatrix'_parentInteraction_hamiltonian_parentChainInteraction_comparison
       T (hKernel R (2 * p) hR (by omega))
   obtain ⟨δ, hδ, hGap⟩ := Nat.exists_pos_forall_of_eventually
-    (P := fun N δ ↦ ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction T R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z)
+    (P := fun N δ ↦ HasGapAboveKernel (parentChainInteraction T R N).hamiltonian δ)
     (fun N γ η hle hgap ↦ ManyBody.forall_hasEigenvalue_mono hle hgap)
     (fun N ↦ ManyBody.exists_pos_forall_hasEigenvalue
       (posSemidef_hamiltonian_parentChainInteraction T R N))
@@ -125,10 +123,8 @@ theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordT
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R : ℕ} (hS : 0 < S)
     (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z :=
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian γ :=
   exists_parentRingInteraction_gap_of_parentChainInteraction_gap _ (by omega)
     (exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
       μ A hμ hS hSpan hR)
@@ -144,10 +140,8 @@ theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNBl
     (hμ : ∀ j, μ j ≠ 0) (hDistinct : BlocksNotGaugePhaseEquiv A)
     {L₀ R : ℕ} (hL₀ : 0 < L₀) (hBlk : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
     (hR : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z :=
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian γ :=
   exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop μ A hμ
     (lt_max_of_lt_left hL₀)
     (wordTupleSpanTop_of_ge_of_isNBlkInjective A hL₀ hBlk hDistinct le_rfl) hR
@@ -163,10 +157,8 @@ theorem exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNor
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
     (hDistinct : BlocksNotGaugePhaseEquiv A) {K R : ℕ} (hK : 0 < K) (hdim : ∑ j, dim j ≤ K)
     (hR : 3 * K ^ 5 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z := by
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction (toTensorFromBlocks (μ := μ) A) R N).hamiltonian γ := by
   obtain ⟨S, hS, hSK, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five A hNormal
     (fun j ↦ NeZero.pos _) hDistinct hK hdim
   exact exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
@@ -179,9 +171,8 @@ Hamiltonians with range `R ≥ S + 1` have a positive gap uniform over all open 
 theorem exists_hamiltonian_parentChainInteraction_gap_of_isNBlkInjective {D : ℕ} [NeZero D]
     {A : MPTensor α (Fin D)} {S R : ℕ} (hS : 0 < S) (hA : Kraus.IsNBlkInjective A S)
     (hR : S + 1 ≤ R) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian δ := by
   have : Nonempty α := by
     by_contra hα
     have : IsEmpty (Fin S → α) := ⟨fun w ↦ hα ⟨w ⟨0, hS⟩⟩⟩
@@ -201,9 +192,8 @@ omit [Nonempty α] in
 the strict Knabe inequality `1 < m γ`. -/
 theorem exists_strict_window_of_isInjective {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)}
     (hA : Kraus.IsInjective A) :
-    ∃ m : ℕ, 2 ≤ m ∧ ∃ γ : ℝ, 1 < (m : ℝ) * γ ∧ ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A 2 (m + 1)).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z := by
+    ∃ m : ℕ, 2 ≤ m ∧ ∃ γ : ℝ, 1 < (m : ℝ) * γ ∧ HasGapAboveKernel
+      (parentChainInteraction A 2 (m + 1)).hamiltonian γ := by
   obtain ⟨m, hm, γ, _, hnum, hGap⟩ := exists_strict_window_of_parentChainInteraction_gap A
     one_le_two (exists_hamiltonian_parentChainInteraction_gap_of_isNBlkInjective one_pos
       (Kraus.isNBlkInjective_one_of_isInjective hA) le_rfl)

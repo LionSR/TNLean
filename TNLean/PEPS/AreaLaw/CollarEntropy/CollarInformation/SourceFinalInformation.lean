@@ -110,10 +110,10 @@ open SpectralFilter ActualTerminals
 
 open Classical in
 /-- Conditional actual collar mutual-information bound at the literal final scales, size
-threshold `N`, budget constants `Ctarget, CB`, transport threshold `ct`, and source entropy
+threshold `N`, budget constants `Ctarget, CB`, and source entropy
 coefficient `Ce`. Source: `08-scanner.tex`, lines 868--911 and 936--941. -/
 abbrev SourceActualMutualInformationAt (q R : ℕ) [NeZero q]
-    (J Δ C_T C₁ Ctr Ctarget CB ct Ce : ℝ) (multiplicity N : ℕ) : Prop :=
+    (J Δ C_T C₁ Ctr Ctarget CB Ce : ℝ) (multiplicity N : ℕ) : Prop :=
   ForallFinalSharpEntropyScan q R J Δ C_T C₁ Ctr Ce multiplicity N fun Λ T _ h S Ω ↦
     let L := finalSharpScannerExponents.L S.n
     let X := S.A.filter fun x ↦ x.val ∈ T
@@ -133,7 +133,7 @@ abbrev SourceActualMutualInformationAt (q R : ℕ) [NeZero q]
         (Matrix.vecMulVec Ω.ofLp (star Ω.ofLp))) *
           Real.log (Real.exp 1 * Fintype.card (ManyBody.RegionConfig β X))
       ∀ W : ℝ, 1 ≤ W → W ≤ (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-        let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ ct →
+        let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ transportThreshold →
         ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
           2 * ManyBody.regionMutualInformation Ω X (S.truncationSet L)ᶜ ≤
             sharpInformationBound St c Bpre (Real.log z) W τ
@@ -158,7 +158,7 @@ open Classical in
 /-- **Collar information before absorption.** The physical collar information obeys the scalar
 sharp bound, with one source witness and one label sequence, at the named truncation
 constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
-`R, J, Δ, C_T`, and at any transport constants satisfying the finite-family transport bound.
+`R, J, Δ, C_T`.
 Source: `08-scanner.tex`, lines 868--911 and 936--941. -/
 theorem sourceTarget_actual_mutualInformation_bound_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
@@ -166,13 +166,12 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
-    {ct Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ Ce : ℝ, 0 ≤ Ce →
       SourceActualMutualInformationAt q R J Δ C_T C₁ Ctr (targetBudgetConstant q R Ctr)
-        (statusMarginalBudgetConstant q R Ctr) ct Ce multiplicity
+        (statusMarginalBudgetConstant q R Ctr) Ce multiplicity
         (sourceSelectedSharpEnergyThreshold q R (Δ / positiveNormalization 1 (Δ / 2) J) C_T C₁
-          multiplicity P Ce Ctr Cent eent Cen een) := by
+          multiplicity P Ce Ctr) := by
   classical
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
@@ -181,11 +180,11 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   have hnT := hn
   simp only [sourceSelectedSharpEnergyThreshold, max_le_iff] at hnT
   have hnpos : 0 < S.n := lt_of_lt_of_le two_pos
-    ((two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _).trans hn)
+    ((two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _).trans hn)
   obtain ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
     hwindow, hd, ell, hpre, hdim, hweights⟩ :=
     sourceTarget_selected_actualCharge_sharp_energy_explicit hq R hJ hΔ hC_T hC₁ multiplicity
-      hmultiplicity P hP htransport hCtrEq Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph
+      hmultiplicity P hP hCtrEq Ce hCe Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph
       hanchor hn hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear htargetEntropy
       hprefix hrD hDpos hDm
   refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
@@ -256,17 +255,17 @@ energy threshold, the final source-error threshold at `C₀ = 512 e (2 / g)` and
 budget coefficient, and the final transport-smallness threshold (`08-scanner.tex`,
 lines 868--941). -/
 noncomputable def sourceFinalInformationThreshold (q R : ℕ) (g C_T C₁ : ℝ) (multiplicity : ℕ)
-    (P Ce Ctr ct Cent eent Cen een : ℝ) : ℕ :=
-  max (sourceSelectedSharpEnergyThreshold q R g C_T C₁ multiplicity P Ce Ctr Cent eent Cen een)
+    (P Ce Ctr : ℝ) : ℕ :=
+  max (sourceSelectedSharpEnergyThreshold q R g C_T C₁ multiplicity P Ce Ctr)
     (max (finalSharpErrorThreshold (512 * Real.exp 1 * (2 / g))
         (statusMarginalBudgetConstant q R Ctr))
-      (finalSharpTransportThreshold q Ctr ct))
+      (finalSharpTransportThreshold q Ctr transportThreshold))
 
 /-- The final-scale source information threshold is at least two. -/
 theorem two_le_sourceFinalInformationThreshold (q R : ℕ) (g C_T C₁ : ℝ) (multiplicity : ℕ)
-    (P Ce Ctr ct Cent eent Cen een : ℝ) :
-    2 ≤ sourceFinalInformationThreshold q R g C_T C₁ multiplicity P Ce Ctr ct Cent eent Cen een :=
-  (two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _).trans (le_max_left _ _)
+    (P Ce Ctr : ℝ) :
+    2 ≤ sourceFinalInformationThreshold q R g C_T C₁ multiplicity P Ce Ctr :=
+  (two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _).trans (le_max_left _ _)
 
 /-- The explicit coefficient of the final-scale source information: the final source-error
 coefficient `finalSharpErrorConstant Ce √(2 / g) ((C_T + 1) log q) (log q)`
@@ -278,26 +277,23 @@ open Classical in
 /-- **Collar information at the final scales.** The original-state collar information is bounded
 by the power `62497/62500` of `n`, hence by `n^(1-ε)`, at the named truncation
 constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on
-`R, J, Δ, C_T`, and at any transport constants with `0 < ct` satisfying the finite-family
-transport bound. Source: `08-scanner.tex`, lines 868--941. -/
+`R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 868--941. -/
 theorem sourceTarget_finalScale_mutualInformation_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
     {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     (hP : (Exponents.scannerNu : ℝ) ≤ P)
-    {ct Cent eent Cen een : ℝ} (hct : 0 < ct)
-    (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ Ce : ℝ, 0 ≤ Ce →
       SourceFinalScaleMutualInformationAt q R J Δ C_T C₁ Ctr Ce
         (sourceFinalInformationConstant q (Δ / positiveNormalization 1 (Δ / 2) J) C_T Ce)
         multiplicity
         (sourceFinalInformationThreshold q R (Δ / positiveNormalization 1 (Δ / 2) J) C_T C₁
-          multiplicity P Ce Ctr ct Cent eent Cen een) := by
+          multiplicity P Ce Ctr) := by
   classical
   have hsource := sourceTarget_actual_mutualInformation_bound_explicit hq R hJ hΔ hC_T
-    hC₁ multiplicity hmultiplicity P hP htransport hCtrEq
+    hC₁ multiplicity hmultiplicity P hP hCtrEq
   have hCtr : 0 < Ctr := by
     rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   let CB := statusMarginalBudgetConstant q R Ctr
@@ -309,8 +305,8 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
   have hCvol : 0 ≤ C_T + 1 := by linarith only [hC_T]
   have htarget := fun n (hn : truncationEntropyThreshold q g (C_T + 1) ≤ n) =>
     abs_regionEntropy_sub_le_of_truncationEntropyThreshold_le q hq g (C_T + 1) hg hn
-  have hsmall := fun n (hn : finalSharpTransportThreshold q Ctr ct ≤ n) =>
-    finalSharp_transport_smallness_of_threshold_le hq hCtr.le hct hn
+  have hsmall := fun n (hn : finalSharpTransportThreshold q Ctr transportThreshold ≤ n) =>
+    finalSharp_transport_smallness_of_threshold_le hq hCtr.le transportThreshold_pos hn
   intro Ce hCe
   have herror := fun n (hn : finalSharpErrorThreshold C₀ CB ≤ n) =>
     finalSharp_source_error_le_of_finalSharpErrorThreshold_le q hq Ce C₀ CB g (C_T + 1) hCe hC₀
@@ -326,7 +322,7 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
   simp only [sourceSelectedSharpEnergyThreshold, max_le_iff] at hnT
   replace hnT := hnT.2.2.2.1
   have hn2 : 2 ≤ S.n :=
-    (two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _ _ _ _ _).trans hnS
+    (two_le_sourceSelectedSharpEnergyThreshold _ _ _ _ _ _ _ _ _).trans hnS
   have hn1 : (1 : ℝ) ≤ S.n := by exact_mod_cast (show 1 ≤ S.n by omega)
   let W := (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ)
   let a := W / (S.K : ℝ)
