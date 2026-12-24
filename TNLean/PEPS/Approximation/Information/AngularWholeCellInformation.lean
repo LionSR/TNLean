@@ -142,4 +142,3 @@ theorem mutualInformation_selectedRegion_le_of_cell_bound
 end TNLean.PEPS.Approximation
 
 end
-

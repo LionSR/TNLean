@@ -34,7 +34,7 @@ Independently formalized from the manuscript; no upstream Lean proof text is reu
 
 @[expose] public section
 
-open ManyBody (latticeTruncationRadiusConstant latticeTruncationRadiusConstant_pos)
+open ManyBody (latticeTruncationRadiusConstant)
 
 open scoped Matrix.Norms.L2Operator
 
@@ -65,7 +65,7 @@ noncomputable def sublinearCollarThreshold (q R : ℕ) (J Δ Cbox Ctr ct Cent ee
   Scan.collarThreshold q R J Δ (collarBoxConstant q Cbox) Ctr ct Cent eent Cen een
 
 /-- **Proposition 9.6 at a named constant, threshold and truncation constant.** The sublinear
-collar bound of `sublinearCollarBound_real_of_boxEntropy` from a safe-box bound
+collar bound from a safe-box bound
 `Cbox r^(1 + ε_box)` at clearance `2R + 11`, with the truncation constant
 `latticeTruncationRadiusConstant R J Δ 10` and any transport constants `c₀, Cent, eent, Cen, een`
 with `0 < c₀` satisfying the finite-family transport bound, such as QICLean's universal transport
@@ -78,34 +78,9 @@ theorem sublinearCollarBound_real_of_boxEntropy_explicit
       Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)))
     {c₀ Cent eent Cen een : ℝ} (hc₀ : 0 < c₀)
     (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) :
-      ∀ n s₀ : ℕ, sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)
-          c₀ Cent eent Cen een ≤ n →
-        ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-            (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-          ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-            ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-              T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-              ManyBody.regionMutualInformation Ω
-                  (A.filter fun x ↦ x.val ∈ T.points)
-                  (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-                sublinearCollarConstant q J Δ Cbox *
-                  (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-              ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * n ∧
-              ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * n ∧
-              ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦
-                  x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                  A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * n ∧
-              ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * (n : ℝ) ^ 2 := by
+    SublinearCollarBoundAt q R J Δ D₀ Ctpl (sublinearCollarConstant q J Δ Cbox)
+      (sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10)
+        c₀ Cent eent Cen een) := by
   let d : ℕ := 2 * R + 10
   have hd : 3 ≤ d := by dsimp only [d]; omega
   have hp : 0 ≤ 1 + (Exponents.boxError : ℝ) := by
@@ -122,7 +97,7 @@ theorem sublinearCollarBound_real_of_boxEntropy_explicit
   have hD₀1 : (1 : ℝ) ≤ D₀ := by
     linarith [show (0 : ℝ) ≤ (R : ℝ) from Nat.cast_nonneg R]
   refine sublinearCollarBound_of_mutualInformation_le_at hCtpl hD₀1 _ _ ?_
-  intro n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A T hsep hL
+  intro n s₀ hn Λ Ω ⟨h, hh, hhJ, E₀, hΩ, hgap, hspan⟩ A T hsep hL
   have hsep' : T.IsSeparated (d : ℝ) (ManyBody.boundaryEndpoints Λ A) := by
     intro t ht z hz
     exact lt_of_le_of_lt
@@ -130,79 +105,12 @@ theorem sublinearCollarBound_real_of_boxEntropy_explicit
         (mul_le_mul_of_nonneg_left hdreal.le (by norm_num : (0 : ℝ) ≤ 4))
         (Nat.cast_nonneg s₀)) (hsep t ht z hz)
   have hi := (hinfo n s₀ hn Λ h hh hhJ E₀ Ω hΩ hgap hspan A T hsep' hL).2
-  dsimp only [Exponents.scannerEll, Exponents.amplificationEpsilon] at hi ⊢
+  dsimp only [Exponents.scannerEll, collarPart, Exponents.collarWidth,
+    Exponents.amplificationEpsilon] at hi ⊢
   nlinarith only [hi]
 
-/-- **Proposition 9.6 at a named constant and threshold.** Let `Cbox ≥ 0` bound the safe-box
-entropy at clearance `2R + 11` by `Cbox r^(1 + ε_box)`. Subdivision gives the same estimate at
-clearance `2R + 10` with the constant `collarBoxConstant q Cbox`. Then for every real clearance
-`D₀ > 2R + 10` and every template constant `Ctpl ≥ 24`, all assertions of the sublinear collar
-bound hold with the constant `sublinearCollarConstant q J Δ Cbox` from the threshold
-`sublinearCollarThreshold q R J Δ Cbox Ctr ct Cent eent Cen een` on. The truncation constant
-`Ctr` and the transport constants `ct, Cent, eent, Cen, een` are existential; they depend only
-on `q, R, J, Δ`.
-
-Source: area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943, with the real
-safety parameter of `02-initial.tex`, line 225, revision
-`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
-theorem sublinearCollarBound_real_of_boxEntropy
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl Cbox : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
-    (hCtpl : 24 ≤ Ctpl) (hCbox : 0 ≤ Cbox)
-    (hbox : ∀ r : ℕ, 1 ≤ r → boxEntropy q R J Δ (2 * R + 11) r ≤
-      Cbox * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ))) :
-    ∃ Ctr ct Cent eent Cen een : ℝ, 0 < Ctr ∧ 0 < ct ∧
-      ∀ n s₀ : ℕ, sublinearCollarThreshold q R J Δ Cbox Ctr ct Cent eent Cen een ≤ n →
-        ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-            (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-          ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-          groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-            ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-              T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-              ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-              ManyBody.regionMutualInformation Ω
-                  (A.filter fun x ↦ x.val ∈ T.points)
-                  (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                    ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-                sublinearCollarConstant q J Δ Cbox *
-                  (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-              ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * n ∧
-              ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * n ∧
-              ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦
-                  x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                  A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * n ∧
-              ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-                sublinearCollarConstant q J Δ Cbox * (n : ℝ) ^ 2 := by
-  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htr⟩ := Scan.CollarScan.exists_finiteFamilyTransportBound
-  exact ⟨_, c₀, Cent, eent, Cen, een,
-    latticeTruncationRadiusConstant_pos R hΔ (by norm_num : (0 : ℝ) ≤ 10), hc₀,
-    sublinearCollarBound_real_of_boxEntropy_explicit q R hq hJ hΔ hD₀ hCtpl hCbox hbox hc₀ htr⟩
-
-/-- The sublinear collar bound for every real clearance allowed by the source.
-Source: area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943,
-with the real safety parameter of `02-initial.tex`, line 225, revision
-`adc7f1241b42e322a6451854ab7e4b4c146bf78a`.
-The original-state information estimate follows from the physical safe-box
-bootstrap and the proved integer-clearance comparison. -/
-theorem sublinearCollarBound_real
-    (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
-    (hCtpl : 24 ≤ Ctpl) :
-    SublinearCollarBound q R J Δ D₀ Ctpl := by
-  obtain ⟨Cb, hCb, hbox⟩ := Scan.exists_boxEntropy_le_boxError q R hq hJ hΔ
-  obtain ⟨_, _, _, _, _, _, _, _, hcol⟩ :=
-    sublinearCollarBound_real_of_boxEntropy q R hq hJ hΔ hD₀ hCtpl hCb.le (hbox _ (by omega))
-  exact ⟨_, _, hcol⟩
-
 /-- **Proposition 9.6 at explicit constants.** For every real clearance `D₀ > 2R + 10` and every
-template constant `Ctpl ≥ 24`, all assertions of the sublinear collar bound
-`SublinearCollarBound q R J Δ D₀ Ctpl` hold with the constant
+template constant `Ctpl ≥ 24`, the sublinear collar bound holds with the constant
 `C₁ = sublinearCollarConstant q J Δ Cbox` from the threshold
 `N₁ = sublinearCollarThreshold q R J Δ Cbox (latticeTruncationRadiusConstant R J Δ 10) c₀ Cent
 eent Cen een` on, where `Cbox = Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een` is
@@ -217,41 +125,27 @@ theorem sublinearCollarBound_real_explicit
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
     (hCtpl : 24 ≤ Ctpl) (c₀ Cent eent Cen een : ℝ) (hc₀ : 0 < c₀)
     (htr : Scan.CollarScan.FiniteFamilyTransportBound c₀ Cent eent Cen een) :
-    ∀ n s₀ : ℕ, sublinearCollarThreshold q R J Δ
+    SublinearCollarBoundAt q R J Δ D₀ Ctpl
+      (sublinearCollarConstant q J Δ
+        (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een))
+      (sublinearCollarThreshold q R J Δ
         (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een)
-        (latticeTruncationRadiusConstant R J Δ 10) c₀ Cent eent Cen een ≤ n →
-      ∀ Λ : Finset (ℤ × ℤ), ∀ h : PlaneInteraction Λ q R, (∀ X, (h.term X).IsHermitian) →
-          (∀ X, ‖h.term X‖ ≤ J) → ∀ E₀ : ℝ,
-        ∀ Ω : EuclideanSpace ℂ (↥Λ → Fin q), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-          ∀ A : Finset ↥Λ, ∀ T : ManyBody.Template Ctpl n s₀,
-            T.IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A) →
-            ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ ≤ s₀ →
-            ManyBody.regionMutualInformation Ω
-                (A.filter fun x ↦ x.val ∈ T.points)
-                (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                  ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)ᶜ ≤
-              sublinearCollarConstant q J Δ
-                  (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een) *
-                (n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ)) ∧
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-              sublinearCollarConstant q J Δ
-                (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een) * n ∧
-            ((edgeBoundary (planeDomainGraph Λ) (A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊)).card : ℝ) ≤
-              sublinearCollarConstant q J Δ
-                (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een) * n ∧
-            ((edgeBoundary (planeDomainGraph Λ) ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) \
-                A.filter fun x ↦ x.val ∈ T.points)).card : ℝ) ≤
-              sublinearCollarConstant q J Δ
-                (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een) * n ∧
-            ((A.filter fun x ↦ x.val ∈ ambientDilation T.points
-                ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊).card : ℝ) ≤
-              sublinearCollarConstant q J Δ
-                (Scan.physicalBoxConstantExplicit q R J Δ c₀ Cent eent Cen een) * (n : ℝ) ^ 2 :=
+        (latticeTruncationRadiusConstant R J Δ 10) c₀ Cent eent Cen een) :=
   sublinearCollarBound_real_of_boxEntropy_explicit q R hq hJ hΔ hD₀ hCtpl
     (Scan.physicalBoxConstantExplicit_nonneg q R hq hJ hΔ c₀ Cent eent Cen een)
     (Scan.boxEntropy_le_boxError_explicit q R hq hJ hΔ hc₀ htr _ (by omega)) hc₀ htr
+
+/-- The sublinear collar bound for every real clearance allowed by the source.
+Source: area-law Proposition 9.6, `08-scanner.tex`, lines 808–827 and 942–943,
+with the real safety parameter of `02-initial.tex`, line 225, revision
+`adc7f1241b42e322a6451854ab7e4b4c146bf78a`. The constant and the threshold are those of
+`sublinearCollarBound_real_explicit` at any transport constants. -/
+theorem sublinearCollarBound_real
+    (q R : ℕ) (hq : 1 ≤ q) {J Δ D₀ Ctpl : ℝ}
+    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hD₀ : 2 * (R : ℝ) + 10 < D₀)
+    (hCtpl : 24 ≤ Ctpl) :
+    SublinearCollarBound q R J Δ D₀ Ctpl := by
+  obtain ⟨c₀, Cent, eent, Cen, een, hc₀, htr⟩ := Scan.CollarScan.exists_finiteFamilyTransportBound
+  exact ⟨_, _, sublinearCollarBound_real_explicit q R hq hJ hΔ hD₀ hCtpl _ _ _ _ _ hc₀ htr⟩
 
 end TNLean.PEPS.AreaLaw

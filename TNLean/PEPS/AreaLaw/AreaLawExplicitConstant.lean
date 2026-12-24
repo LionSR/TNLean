@@ -130,14 +130,15 @@ theorem uniformAreaLaw_explicit_of_le (q R : ℕ) (hq : 1 ≤ q) {J Δ : ℝ} (h
       B * (r : ℝ) ^ (1 + (Exponents.boxError : ℝ)) := fun r hr ↦
     (Scan.boxEntropy_le_boxError_explicit q R hq hJ hΔ hc₀ htr _ (by omega) r hr).trans
       (mul_le_mul_of_nonneg_right hB (Real.rpow_nonneg (Nat.cast_nonneg r) _))
-  refine ⟨uniformAreaLawConstantOf_nonneg hq _ _, ?_⟩
+  refine ⟨uniformAreaLawConstantOf_nonneg hq _ _, fun Λ H hH hHJ E₀ Ω hΩ hgap hspan ↦ ?_⟩
   exact regionEntropy_le_of_collar_amplification_twoFamilies_constants hq hΔ
     (sublinearCollarBound_real_of_boxEntropy_explicit (D₀ := 2 * (R : ℝ) + 11) (Ctpl := 24) q R
       hq hJ hΔ (by linarith) le_rfl hB₀ hbox hc₀ htr)
-    (amplificationBound_explicit (J := J) (C₀ := max (sublinearCollarConstant q J Δ B) 1)
+    (amplificationBoundAt_explicit (J := J) (C₀ := max (sublinearCollarConstant q J Δ B) 1)
       q R hΔ (lt_max_of_lt_right one_pos) 100)
     (isTwoFamilyDecompositionConstant_twoFamilyDecompositionConstant _ _ _
       Geometry.isBirthSeparationConstant_birthTemplateSeparationConstant)
+    ⟨H, hH, hHJ, E₀, hΩ, hgap, hspan⟩
 
 /-- **The area law with an explicit constant, from the transport bound.** Fix `q ≥ 1`, `R`,
 `J ≥ 0` and `Δ > 0`, and let `c₀, Cent, eent, Cen, een` be transport constants with

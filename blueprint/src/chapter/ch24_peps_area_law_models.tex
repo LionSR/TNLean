@@ -880,7 +880,9 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 \begin{definition}[The sublinear collar bound]
     \label{def:area_law_collar_bound}
     \lean{TNLean.PEPS.AreaLaw.SublinearCollarBound,
-        TNLean.PEPS.AreaLaw.SublinearCollarBoundAt}
+        TNLean.PEPS.AreaLaw.SublinearCollarBoundAt,
+        TNLean.PEPS.AreaLaw.IsPlaneGroundState,
+        TNLean.PEPS.AreaLaw.CollarEstimate}
     \leanok
     \uses{def:area_law_ground_entropy,def:area_law_template,thm:area_law_exponent_gaps}
     Fix $q,R,J,\Delta$ and $D_0,C_{\rm tpl}$. The sublinear collar bound
@@ -901,7 +903,8 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 \begin{definition}[The amplification bound]
     \label{def:area_law_amplification_bound}
     \lean{TNLean.PEPS.AreaLaw.AmplificationBound,
-        TNLean.PEPS.AreaLaw.AmplificationBoundAt}
+        TNLean.PEPS.AreaLaw.AmplificationBoundAt,
+        TNLean.PEPS.AreaLaw.AmplifiedEstimate}
     \leanok
     \uses{def:area_law_ground_entropy,def:area_law_radius_exponent}
     Fix $q,R,J,\Delta$. The amplification bound
@@ -1240,14 +1243,14 @@ subregion gap assumption.
 
 \begin{remark}[Amplification]
     \label{rem:peps_companion_amplification}
-    \uses{def:area_law_amplification_bound,thm:area_law_amplification,thm:area_law_uniform_collar_threshold,thm:peps_coarse_information_of_collar,thm:peps_coarse_information}
+    \uses{def:area_law_amplification_bound,thm:area_law_amplification,thm:area_law_uniform_collar_threshold,thm:peps_coarse_information_finite_domain,thm:peps_coarse_information}
     Definition~\ref{def:area_law_amplification_bound} states
     \cite[Proposition~10.2]{OpenAI2026AreaLaw} at $\alpha=p/(p+1)$ with
     $p=10^6$ ($\alpha>1-10^{-6}$) and $\beta_0=1-2\cdot10^{-6}$, proved in
     Theorem~\ref{thm:area_law_amplification} with $\ell+2r=o(n^{\beta_0})$ from
     Lemma~\ref{thm:area_law_uniform_collar_threshold}. Its specialization at
     $A=\Gamma$ and $M=1$ \cite[Proposition~3.1]{OpenAI2026PolynomialPEPS} is
-    Lemma~\ref{thm:peps_coarse_information_of_collar} and
+    Lemma~\ref{thm:peps_coarse_information_finite_domain} and
     Lemma~\ref{thm:peps_coarse_information}.
 \end{remark}
 
@@ -1315,30 +1318,6 @@ subregion gap assumption.
     $2I_\Omega(X:\Lambda\setminus S_0)\leq C_m n^{1-1/100000}$ for $n\ge N$, and
     Lemma~\ref{thm:area_law_collar_bound_of_information} gives the remaining
     bounds with $C=\max(C_m/2,10)$.
-\end{proof}
-
-\begin{lemma}[Sublinear collar bound at the constants of its proof]
-    \label{thm:area_law_sublinear_collar_named}
-    \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real_of_boxEntropy}
-    \leanok
-    \uses{def:area_law_collar_bound}
-    In this auxiliary refinement of Lemma~\ref{thm:area_law_sublinear_collar}
-    (carrying hypotheses absent from \cite[Proposition~9.6]{OpenAI2026AreaLaw}),
-    fix $q,R,J,\Delta,D_0,C_{\mathrm{tpl}}$ as in
-    Lemma~\ref{thm:area_law_sublinear_collar}.
-    If $C_b\geq0$ satisfies
-              $F_{\mathrm{box},2R+11}(r)\leq C_br^{1+e_*}$ for all $r\geq1$,
-              then the conclusions of Lemma~\ref{thm:area_law_sublinear_collar}
-              hold with $C=\max(C_m/2,10)$ and explicit threshold $N$, where
-              $C_m$ is the collar information coefficient at input
-              $4C_b+4\log q+1$.
-
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:arealaw-box-clearance-comparison,thm:template-final-information,thm:area_law_collar_bound_of_information}
-    Apply Lemma~\ref{thm:arealaw-box-clearance-comparison} at $d=2R+10$,
-    Theorem~\ref{thm:template-final-information}, and
-    Lemma~\ref{thm:area_law_collar_bound_of_information}.
 \end{proof}
 
 \begin{lemma}[Sublinear collar bound at given transport constants]

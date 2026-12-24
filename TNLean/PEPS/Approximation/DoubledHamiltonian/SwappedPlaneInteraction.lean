@@ -259,4 +259,3 @@ end ManyBody.PlaneInteraction
 end
 
 end
-

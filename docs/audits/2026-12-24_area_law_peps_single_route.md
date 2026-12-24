@@ -245,3 +245,22 @@ constants, were merged. No hypothesis was added to a surviving declaration, and 
 | `AreaLaw/Scanner/Statuses/StatusMarginalMoments.lean` | `exists_source_statusMarginal_moment_bounds`, `exists_truncated_statusMarginal_moment_bounds` |
 | `AreaLaw/Scanner/Statuses/SubsystemDimensionScale.lean` | `exists_transportLogDimBound_log_four` |
 | `AreaLaw/Scanner/Statuses/TargetTypicalWindow.lean` | `exists_truncated_target_typical_window`, `exists_truncated_target_typical_window_uniform_in_q` |
+
+## One record for each repeated hypothesis list
+
+The gapped ground vectors of the model are now the predicate `IsPlaneGroundState R J Δ Ω`; the
+square-grid family `IsRangeSquareGroundState` is that predicate at the integer square. The
+conclusion of Proposition 9.6 is the record `CollarEstimate`, that of Proposition 10.2 is
+`AmplifiedEstimate`, and `SublinearCollarBoundAt`, `AmplificationBoundAt` quantify them over the
+model. The PEPS information estimates are proved once from these records: the cell bound gives the
+annular induction, and the square grid follows from the plane. This removed the versions
+conditional on an unproved collar bound:
+
+| Module | Deleted declarations |
+|---|---|
+| `Approximation/Information/AngularInformationFromCollar.lean` | `angularInformationBound_of_sublinearCollarBound`, `angularInformationBound_of_sublinearCollarBoundAt_le`, `angularThreshold`, `exp_one_le_angularThreshold`, `isAngularScale_of_sublinearCollarBoundAt_le`, `isAngularScale_of_sublinearCollarBoundAt_le_explicit` |
+| `Approximation/Information/AngularSingleScaleReset.lean` | `angularSingleScaleThreshold`, `exp_one_le_angularSingleScaleThreshold` |
+| `Approximation/Information/CoarseInformation.lean` | `coarse_mutualInformation_le_of_sublinearCollarBound`, `coarse_mutualInformation_le_square_of_sublinearCollarBound`, `exists_sublinearCollarBoundAt_amplificationBoundAt` |
+| `Approximation/Information/SquareCellConditionalInformation.lean` | `cell_conditionalMutualInformation_le_square_of_sublinearCollarBoundAt`, `exists_cell_conditionalMutualInformation_le_square_of_sublinearCollarBound` |
+| `AreaLaw/AmplificationProof.lean` | `amplificationBound_explicit` |
+| `AreaLaw/CollarEntropy/CollarInformation/PhysicalCollarInformation.lean` | `sublinearCollarBound_real_of_boxEntropy` |

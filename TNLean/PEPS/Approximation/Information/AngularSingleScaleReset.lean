@@ -45,28 +45,6 @@ Source: polynomial-PEPS manuscript, equation `eq:info-cell-clearance`, `02-infor
 lines 716–723. -/
 noncomputable def angularClearance (a a' d : ℝ) : ℝ := (a / 2 - 3 * a' - d) / d
 
-/-- The size threshold of the reset at one annular scale: the larger of the cell-reset
-threshold `angularCellResetThreshold a' d C_p C₁ M K` and the threshold
-`resetThreshold q J Δ p` of Lemma 3.3. Here `C_p = resetWidth J Δ p` is the reset width of
-Lemma 3.3, `M` bounds the number of new cells, and `C₁ = cellInformationConstant q c C_tpl N
-C_a N_a`, `K = cellInformationExponent c C_tpl N C_a N_a` are the constants of Lemma 3.2 at the
-clearance coefficient `c = angularClearance a a' d`, the collar threshold `N` and the
-amplification constant and threshold `C_a`, `N_a`.
-
-Source: polynomial-PEPS manuscript, Proposition 3.4, `02-information.tex`, lines 727–774. -/
-noncomputable def angularSingleScaleThreshold (q : ℕ) (J Δ a a' d p Ctpl : ℝ) (N : ℕ)
-    (Ca : ℝ) (Na M : ℕ) : ℝ :=
-  max (angularCellResetThreshold a' d (resetWidth J Δ p)
-      (cellInformationConstant q (angularClearance a a' d) Ctpl N Ca Na) M
-      (cellInformationExponent (angularClearance a a' d) Ctpl N Ca Na))
-    (resetThreshold q J Δ p)
-
-/-- The single-scale reset threshold is at least `e`. -/
-theorem exp_one_le_angularSingleScaleThreshold (q : ℕ) (J Δ a a' d p Ctpl : ℝ) (N : ℕ)
-    (Ca : ℝ) (Na M : ℕ) :
-    Real.exp 1 ≤ angularSingleScaleThreshold q J Δ a a' d p Ctpl N Ca Na M :=
-  (exp_one_le_angularCellResetThreshold _ _ _ _ _ _).trans (le_max_left _ _)
-
 open Classical in
 /-- **Uniform information reset at one annular scale, for a family of states.** Given a cell bound
 and a reset bound of the family, every slope `D ≥ angularCellResetSlope C_p a' d` and every size at

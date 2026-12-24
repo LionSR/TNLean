@@ -62,19 +62,15 @@ theorem graphNeighborhood_collar_subset_of_threshold_le (C : ℝ) {n : ℕ}
     (hr : (r : ℝ) ≤ C * (n : ℝ) ^ (Exponents.radiusExponent : ℝ))
     (Λ : Finset (ℤ × ℤ)) (A : Finset ↥Λ) (T : Finset (ℤ × ℤ))
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-      (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) +
-          (n : ℝ) ^ (Exponents.beta : ℝ) <
+      (Exponents.collarWidth n : ℝ) + (n : ℝ) ^ (Exponents.beta : ℝ) <
         ((supDist t z : ℤ) : ℝ)) :
-    graphNeighborhood (planeDomainGraph Λ)
-        (A.filter fun x ↦ x.val ∈ ambientDilation T
-          ⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊) (2 * r) ⊆ A := by
+    graphNeighborhood (planeDomainGraph Λ) (collarPart A T n) (2 * r) ⊆ A := by
   refine (graphNeighborhood_subset_of_cut_clearance Λ T A _ (2 * r) ?_).trans
     (Finset.filter_subset _ _)
   intro t ht z hz
   have hsmall := Exponents.collar_radius_lt_of_collarRadiusThreshold_le one_pos hn r hr
-  have hL : (0 : ℝ) ≤
-      (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) := Nat.cast_nonneg _
-  have hlt : ((⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ + 2 * r : ℕ) : ℝ) <
+  have hL : (0 : ℝ) ≤ (Exponents.collarWidth n : ℝ) := Nat.cast_nonneg _
+  have hlt : ((Exponents.collarWidth n + 2 * r : ℕ) : ℝ) <
       ((supDist t z : ℤ) : ℝ) := by
     have hc := hclear t ht z hz
     push_cast at hc ⊢

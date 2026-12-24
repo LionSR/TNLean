@@ -201,7 +201,8 @@ theorem coe_subset_eventUses_of_junctionWindow (R : RepaintedSquare k) (J : Dyad
   exact eventUses_labelParty_protocolLevelLabels_junction R J hd hR' hin
 
 /-- **Parties of a junction resize.** The parties of `resize_step_isSourceBounded` at the junction
-`J`, read through the party map of a repainting `R` at the end of the pass to the level of `J`, are used
+`J`, read through the party map of a repainting `R` at the end of the pass to the level of `J`, are
+  used
 by the resize at `J`, except possibly the placeholder party of `R`, which holds the label of the
 blocks outside the root square.
 

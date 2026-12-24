@@ -2480,9 +2480,9 @@ public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
 public import TNLean.PEPS.Approximation.Guides.DyadicWallSlopes
 public import TNLean.PEPS.Approximation.HoleEncoder
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
-public import TNLean.PEPS.Approximation.Information.AngularInformationFromCollar
 public import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
 public import TNLean.PEPS.Approximation.Information.AngularInformationGeometry
+public import TNLean.PEPS.Approximation.Information.AngularInformationOfBounds
 public import TNLean.PEPS.Approximation.Information.AngularInformationReset
 public import TNLean.PEPS.Approximation.Information.AngularResetWidthFromCellInformation
 public import TNLean.PEPS.Approximation.Information.AngularSingleScaleReset
@@ -2717,6 +2717,7 @@ public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.RadiusBound
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
 public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+public import TNLean.PEPS.AreaLaw.PlaneGroundState
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.InitialBoxEstimate
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.SafeRectangleDilation

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.PlaneGroundState
 
 /-!
 # Ground states of range-`R` Hamiltonians on the square
@@ -54,10 +54,7 @@ Source: polynomial-PEPS `eq:model` and `eq:global-gap` (`00-introduction.tex`, l
 read with interactions of range `R` as in area-law Theorem 1.1. -/
 def IsRangeSquareGroundState (q R : ℕ) (J Δ : ℝ) (L : ℕ)
     (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))) : Prop :=
-  ∃ (H : PlaneInteraction (ManyBody.rectangularDomain L L) q R) (_ : ∀ X, (H.term X).IsHermitian)
-      (_ : ∀ X, ‖H.term X‖ ≤ J) (E₀ : ℝ),
-    (‖ManyBody.rectangleAreaLawState Ω‖ = 1 ∧ IsGapped H.hamiltonian E₀ Δ ∧
-      groundSpace H.hamiltonian E₀ = Submodule.span ℂ {ManyBody.rectangleAreaLawState Ω})
+  AreaLaw.IsPlaneGroundState R J Δ (ManyBody.rectangleAreaLawState Ω)
 
 /-- A ground vector of the range-`R` family is a unit vector.
 Source: polynomial-PEPS `eq:global-gap` (`00-introduction.tex`, lines 46–49). -/

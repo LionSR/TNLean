@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Information.CoarseInformation
 public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation
+public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
@@ -35,7 +36,7 @@ open ManyBody (Config Qudits SquareLatticeVertex)
 open scoped Matrix.Norms.L2Operator
 
 open ManyBody (IsGapped groundSpace SquareInteraction PlaneInteraction rectangleEmbedding supDist
-  natCast_supDist)
+  natCast_supDist rectangleSiteEquiv rectangleSiteEquiv_val)
 
 namespace TNLean.PEPS.Approximation
 
@@ -96,20 +97,16 @@ induced domains and interaction range. -/
 theorem coarse_mutualInformation_le {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ}
     (hJ : 0 ≤ J) (hΔ : 0 < Δ) (N₀ : ℕ) (A₀ : ℝ) :
     ∃ β : ℝ, β < 1 ∧ ∃ C u₀ : ℝ, ∀ u : ℝ, u₀ ≤ u →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ)
-        (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), IsPlaneGroundState R J Δ Ω →
         ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
           (∀ x ∈ T, ∀ y ∈ T, ((supDist x y : ℤ) : ℝ) ≤ A₀ * u) →
           ∀ X ⊆ Finset.univ.filter (fun x : ↥Λ ↦ x.val ∈ T),
           ∀ E : Finset ↥Λ,
             (∀ t ∈ T, ∀ y ∈ E, u ^ β < ((supDist t y.val : ℤ) : ℝ)) →
             ManyBody.regionMutualInformation Ω X E ≤ C := by
-  have hcol : SublinearCollarBound q R J Δ (2 * (R : ℝ) + 11) 24 :=
-    sublinearCollarBound_real q R hq hJ hΔ (by linarith) (by norm_num)
-  exact coarse_mutualInformation_le_of_sublinearCollarBound hΔ hcol N₀ A₀
+  exact ⟨_, beta_lt_one, _, _, coarse_mutualInformation_le_of_sublinearCollarBoundAt
+    (sublinearCollarBoundAt_closed (R := R) (D₀ := 2 * (R : ℝ) + 11) hq hJ hΔ (by linarith))
+    (amplificationBoundAt_collarAmplification hΔ _) N₀ A₀⟩
 
 /-- Proposition 3.1 on the original square grid, with no assumed collar bound.
 The constants precede the scale, Hamiltonian, ground vector, translated
@@ -133,8 +130,44 @@ theorem coarse_mutualInformation_le_square {q : ℕ} (hq : 1 ≤ q)
             (∀ t ∈ T, ∀ v ∈ E,
               u ^ β < ((supDist t (rectangleEmbedding v + c) : ℤ) : ℝ)) →
             ManyBody.regionMutualInformation Ω X E ≤ C := by
-  have hcol : SublinearCollarBound q 1 J Δ 13 24 :=
-    sublinearCollarBound_real q 1 hq hJ hΔ (by norm_num) (by norm_num)
-  exact coarse_mutualInformation_le_square_of_sublinearCollarBound hΔ hcol N₀ A₀
+  classical
+  obtain ⟨β, hβ, C, u₀, hmain⟩ :=
+    coarse_mutualInformation_le (R := 1) hq hJ hΔ N₀ A₀
+  refine ⟨β, hβ, C, u₀, fun u hu L h hh hhJ E₀ Ω hΩ hgap hspan c T hT hdiam X hX E hE ↦ ?_⟩
+  set σ := rectangleSiteEquiv L L
+  have hdist (x y : ℤ × ℤ) :
+      (supDist (x + -c) y : ℤ) = (supDist x (y + c) : ℤ) := by
+    simp only [natCast_supDist, Prod.fst_add, Prod.snd_add, Prod.fst_neg,
+      Prod.snd_neg]
+    congr 2 <;> ring_nf
+  have hdist' (x y : ℤ × ℤ) :
+      (supDist (x + -c) (y + -c) : ℤ) = (supDist x y : ℤ) := by
+    rw [hdist, neg_add_cancel_right]
+  have h := hmain u hu (ManyBody.rectangularDomain L L)
+    (ManyBody.rectangleAreaLawState Ω)
+    (IsSquareGroundState.isRangeSquareGroundState ⟨h, hh, hhJ, E₀, hΩ, hgap, hspan⟩)
+    (T.image fun t ↦ t + -c) (hT.translate (-c))
+    (by
+      simp only [Finset.mem_image]
+      rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
+      rw [hdist']
+      exact hdiam x hx y hy)
+    (X.map σ.toEmbedding)
+    (by
+      intro y hy
+      obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hy
+      have hv' := (Finset.mem_filter.mp (hX hv)).2
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_image.mpr
+        ⟨rectangleEmbedding v + c, hv', ?_⟩⟩
+      simp [σ])
+    (E.map σ.toEmbedding)
+    (by
+      simp only [Finset.mem_image, Finset.mem_map]
+      rintro _ ⟨t, ht, rfl⟩ _ ⟨v, hv, rfl⟩
+      rw [Equiv.toEmbedding_apply, rectangleSiteEquiv_val, hdist]
+      exact hE t ht v hv)
+  rwa [ManyBody.rectangleAreaLawState, show ManyBody.rectangleConfigurationEquiv L L q =
+    σ.arrowCongr (Equiv.refl (Fin q)) from rfl,
+    finiteProductMutualInformation_relabel] at h
 
 end TNLean.PEPS.Approximation

@@ -117,11 +117,7 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
     (hamp : AmplificationBoundAt q R J Δ (max C 1) 1 Ca Na) {c : ℝ} (hc : 0 < c) :
     ∀ s : ℝ, 1 ≤ s → ∀ (o : ℝ × ℝ) (m₀ : ℤ × ℤ) (A : Set (ℤ × ℤ)),
       m₀ ∉ A →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), IsPlaneGroundState R J Δ Ω →
         let G : Finset ↥Λ :=
           Finset.univ.filter (fun x ↦ x.val ∈ CellPartition.cellSample o s m₀)
         let B : Finset ↥Λ := Finset.univ.filter
@@ -147,7 +143,8 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
   set ustar := CellPartition.cellStopScale β (max u₀ u₁)
   set Cp := CellPartition.cellPartitionConstant β (max u₀ u₁)
   set K := CellPartition.cellPartitionExponent β (max u₀ u₁)
-  intro s hs o m₀ A hm₀ Λ h hh hhJ E₀ Ω hΩ hgap hspan G B E hE hclear
+  intro s hs o m₀ A hm₀ Λ Ω hΩ G B E hE hclear
+  obtain ⟨-, -, -, -, hnorm, -⟩ := id hΩ
   obtain ⟨P, scale, hscale, hrect, hdiam, houtside, hearlier, hcount⟩ :=
     hpart s hs o m₀ (fun i ↦ if i ∈ A then 0 else 1)
   let Q : OrderedTwoFamilyPartition G := P.comap (fun x : ↥Λ ↦ x.val)
@@ -174,7 +171,7 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
         scale i ^ β < dist (integerPoint x) (integerPoint y.val)) :
       ManyBody.regionMutualInformation Ω (Q.piece i) F ≤ C₂ :=
     hcoarse (scale i) ((le_max_left _ _).trans (hustar.trans (hscale i).1))
-      Λ h hh hhJ E₀ Ω hΩ hgap hspan (P.piece i) (hbox i)
+      Λ Ω hΩ (P.piece i) (hbox i)
       (fun x hx y hy ↦ by simpa only [hdist, one_mul] using hdiam i x hx y hy)
       (Q.piece i) (fun _ hx ↦ hx) F
       (fun x hx y hy ↦ by simpa only [hdist] using hF x hx y hy)
@@ -222,7 +219,7 @@ theorem cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
       Ω G E B ≤ 2 * (Q.residual.card : ℝ) * Real.log q + Q.pieceCount * C₂ := by
     simpa only [ManyBody.conditionalMutualInformation] using
       regionEntropy_conditional_le_card_residual_add_pieceCount
-        Λ q Ω hΩ G B E Q hGB hdisj.1 hdisj.2 C₂ h₀ h₁
+        Λ q Ω hnorm G B E Q hGB hdisj.1 hdisj.2 C₂ h₀ h₁
   have hres : (Q.residual.card : ℝ) ≤ P.residual.card :=
     Nat.cast_le.mpr (P.card_residual_comap_le (fun x : ↥Λ ↦ x.val)
       Subtype.val_injective)

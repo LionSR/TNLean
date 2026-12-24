@@ -340,27 +340,6 @@ namespace TNLean.PEPS.AreaLaw
 
 open Filter Geometry
 
-/-- The conclusion of Proposition 11.2 at a lower scale threshold `n_*` with
-constant `C`: every cut with positive boundary has an ordered two-family
-partition with separated birth templates, `|D| ≤ C b` and `∑ nᵢ^(-100) ≤ C b`.
-Source: area-law Section 11, `prop:two-families`, `10-geometry.tex`,
-lines 98–141. -/
-def IsTwoFamilyDecompositionConstant (D₀ Ctpl : ℝ) (nstar : ℕ) (C : ℝ) : Prop :=
-  ∀ Λ : Finset (ℤ × ℤ), ∀ A : Finset ↥Λ, 0 < (edgeBoundary (planeDomainGraph Λ) A).card →
-    ∃ P : ManyBody.OrderedTwoFamilyPartition A, ∃ n s : Fin P.pieceCount → ℕ,
-      ∃ T : ∀ i, ManyBody.Template Ctpl (n i) (s i),
-        (P.residual.card : ℝ) ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card ∧
-        (∀ i, (P.piece i).Nonempty) ∧
-        (∀ i, P.piece i ⊆ A.filter fun x ↦ x.val ∈ (T i).points) ∧
-        (∀ i, (T i).IsSeparated D₀ (ManyBody.boundaryEndpoints Λ A)) ∧
-        (∀ i, ⌊(n i : ℝ) ^ (1 - (Exponents.geometryEll : ℝ))⌋₊ ≤ s i) ∧
-        (∀ i, nstar ≤ n i) ∧
-        (∀ i, ∀ t ∈ (T i).points, ∀ z ∈ ManyBody.boundaryEndpoints Λ A,
-          2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t z : ℤ) : ℝ)) ∧
-        (∀ i, ∀ t ∈ (T i).points, ∀ x ∈ P.earlierSameFamily i,
-          2 * (n i : ℝ) ^ (Exponents.beta : ℝ) < ((supDist t x.val : ℤ) : ℝ)) ∧
-        ∑ i, ((n i : ℝ) ^ 100)⁻¹ ≤ C * (edgeBoundary (planeDomainGraph Λ) A).card
-
 /-- The lower bound `U = max (max U₁ U₂) (max (n_* / C_B) 1)` imposed on the
 characteristic lengths of identifiers of positive birth rank: `U₁` is the
 fine-clearance threshold, `U₂` the belt and replacement dilation threshold at
