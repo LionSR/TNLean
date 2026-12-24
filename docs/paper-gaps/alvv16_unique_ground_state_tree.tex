@@ -229,18 +229,28 @@ sites, and each merge ends with one trimming instead of one after every round.
 A chain of length one has no bond and is not considered.
 
 \paragraph{What remains.}
-The source writes $\delta=n^{-\omega(1)}$ without a lower bound on $\delta$. If
-the theorem is read as an assertion about some error below every inverse power
-of $n$, it is proved above. If it is read as an assertion about every such error,
-the range where $\log(1/\delta)$ is not $O(\log^an)$ for any $a<4/3$ is open.
-There the obstruction is no longer the trimming but the bond dimension $D$ of an
-approximation of $\Gamma$ itself. An algorithm that writes down its output in
-time $n^{1+o(1)}M(n)$ needs an approximation of $\Gamma$ of polynomial bond
-within the error $\delta$, and the area law does not supply one for arbitrarily
-small $\delta$. The literal assertion for every $\delta=n^{-\omega(1)}$ would be
-false if some frustration-free chain with a unique ground state and a gap
-bounded below had, across a middle cut, $k$-th Schmidt coefficients decaying no
-faster than $\exp(-C\log^2k)$. No such chain is constructed here.
+The source writes $\delta=n^{-\omega(1)}$ without a lower bound on $\delta$. Its
+proof \cite[lines 1835--1838]{Arad2016RigorousRG} uses the area law only for
+approximations of accuracy $1/\operatorname{poly}(n)$, and every such accuracy is
+covered by~(\ref{eq:alvv16_unique_accuracy_range}) with $a=1$. The printed range
+is nevertheless larger, and two parts of it are missing.
+
+First, the restriction $a<4/3$ comes from the approximation used here, which is
+that of the general gapped case, $D=\exp(\tilde O(\log^{3/4}(n/\delta)))$. For
+frustration-free chains \cite[Section~5, lines 851--870]{Arad2013AreaLaw}
+obtains the smaller exponent $2/3$. The formalized form holds for every accuracy
+at most $1$, with an additional factor
+$\log\log(n/\delta)$.\footnote{\leanid{TNLean.MPS.AreaLaw.exists_aklv_frustrationFree_sequential_mps_approximation}
+in \doclink{TNLean/MPS/AreaLaw/ChebyshevAGSP/FrustrationFree/FrustrationFreeMPSApproximation}.}
+Used as the reference vector in the refinement, it would give the same theorem
+for $a<3/2$. This substitution has not been made.
+
+Second, for $a\ge3/2$ neither area law gives an approximation of $\Gamma$ of
+bond $n^{o(1)}$. No assertion is made there, and no counterexample is known here.
+The literal assertion for every $\delta=n^{-\omega(1)}$ would be false if some
+frustration-free chain with a unique ground state and a gap bounded below had,
+across a middle cut, $k$-th Schmidt coefficients decaying no faster than
+$\exp(-C\log^2k)$.
 
 \bibliographystyle{unsrt}
 \bibliography{references}
