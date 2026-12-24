@@ -201,7 +201,7 @@ private theorem fusionSynthesis_norm_eq_actionL_norm {d' : ℕ} {D' : Fin s → 
   have hSS : SS = SAᴴ := by
     have hIdK {m n k : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) : (idKron k M)ᴴ = idKron k Mᴴ := by
       ext i j; simp [idKron, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-        Matrix.one_apply, eq_comm]; split_ifs <;> simp
+        Matrix.one_apply, eq_comm]
     have hAss {n₁ n₂ n₃ : ℕ} :
         (mulTensorAssocInvMatrix n₁ n₂ n₃)ᴴ = mulTensorAssocMatrix n₁ n₂ n₃ := by
       ext i j; simp [mulTensorAssocInvMatrix, mulTensorAssocMatrix, PEquiv.toMatrix_apply,
@@ -226,7 +226,7 @@ private theorem fusionSynthesis_norm_eq_actionL_norm {d' : ℕ} {D' : Fin s → 
             (Fin.ext (by have := hχ' b; omega)))) hu]; simp [w', Matrix.conjTranspose_apply]
     have hKh : (kronId (WF' a b c₀ μ₀) (D' x₀))ᴴ = kronId (WF' a b c₀ μ₀)ᴴ (D' x₀) := by
       ext i j; simp [kronId, Matrix.conjTranspose_apply, Matrix.kroneckerMap_apply,
-        Matrix.one_apply, eq_comm]; split_ifs <;> simp
+        Matrix.one_apply, eq_comm]
     rw [hKh, MPOTensor.kronId_mul, hWF_sq]; ext i j
     obtain ⟨⟨a₁, b₁⟩, rfl⟩ := finProdFinEquiv.surjective i
     obtain ⟨⟨a₂, b₂⟩, rfl⟩ := finProdFinEquiv.surjective j
