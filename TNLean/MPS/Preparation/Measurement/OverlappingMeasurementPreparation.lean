@@ -7,19 +7,12 @@ module
 
 public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
 public import QICLean.Circuit.Model.AsymptoticPreparation
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 
@@ -87,7 +80,8 @@ For an arbitrary tensor and every length `N ≥ 2`, on the original sites, see
   — logarithmic preparation from an exact normal-sector expansion.
 * `exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn`
   — the preparation of `∑ⱼ αⱼ (⊗ₖ V_k) ⊗ₖ |ω_j⟩` in depth `O(L)`.
-* `MPSPreparation.exists_blockIsometryState_eq_smul` — a chain of one block.
+* `MPSPreparation.hasBlockStateCircuits_isOneRoundConversion` — the same as circuits for block
+  states of linear rate, the form used by `MPSPreparation.exists_preparation_of_normal_sectors`.
 * `MPSPreparation.exists_isOneRoundConversion_le_log_of_mpvState_ne_zero`,
   `MPSPreparation.exists_isOneRoundConversion_le_log` — error `ε` in
   depth `O(log(N/ε))`.

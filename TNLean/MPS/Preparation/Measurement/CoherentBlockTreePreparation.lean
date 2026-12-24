@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Model.Measurement
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import QICLean.Circuit.Geometry.Ring
 public import TNLean.MPS.Preparation.Measurement.SupportedBlockApproximation
 import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
 import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ

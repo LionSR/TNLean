@@ -12,12 +12,7 @@ import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import TNLean.MPS.CanonicalForm.BNTPresentation.RepresentativeAfterBlocking
 import QICLean.Analysis.Norm.UnitNormalizationDistance
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
-import QICLean.Kraus.Transfer
 
 /-!
 # Non-normal canonical states in double-logarithmic measurement depth

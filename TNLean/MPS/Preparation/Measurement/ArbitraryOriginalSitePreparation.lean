@@ -11,25 +11,15 @@ import TNLean.MPS.Preparation.Measurement.OverlappingMeasurementPreparation
 import TNLean.MPS.Preparation.Measurement.CoherentBlockTreePreparation
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import QICLean.Analysis.Norm.UnitNormalizationDistance
-import QICLean.Analysis.Real.PowerExponential
 import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
-import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
-import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
 import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Measurement preparation of arbitrary translation-invariant MPS on original sites
@@ -42,6 +32,9 @@ canonical-form, injectivity, or period assumption, is prepared on the original p
   finite family of gauge-phase inequivalent left-canonical normal sectors on `g`-site blocks, with
   faithful stationary matrices and strict mixed-transfer gaps, matching `mpv A` at every chain
   length `M * g` with `(M * g).gcd D.factorial = g`.
+* `MPSPreparation.exists_preparation_divisor`, `MPSPreparation.exists_preparation_of_divisors`: the
+  passage from circuits for block states of grouped tensors to a fixed divisor class, and from the
+  divisor classes to every length, for one round and for several rounds alike.
 * `MPSPreparation.exists_isOneRoundConversion_divisor_le_log`: prepares every nonzero target in a
   fixed divisor class `g` on `Geometry.ring (M * g)` in one measurement round and depth
   `O(log (M / ε))`.
@@ -467,7 +460,8 @@ theorem exists_isOneRoundConversion_le_log_arbitrary {d D : ℕ} (A : MPSTensor 
   rcases Nat.lt_or_ge d 2 with hd1 | hd2
   · refine ⟨0, fun ε hε _ N _ _ h0 ↦ ⟨_, 0, norm_normalizedMPVState h0, by simp,
       exists_isOneRoundConversion_of_isPreparedInDepth
-        (isPreparedInDepth_zero_of_le_one (by omega) _) (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
+        (isPreparedInDepth_zero_of_le_one (by omega) _)
+        (coe_ne_zero_of_norm_eq_one (norm_normalizedMPVState h0)),
       one_sub_norm_inner_self_le hε (norm_normalizedMPVState h0)⟩⟩
   obtain ⟨c, hc⟩ := exists_preparation_of_divisors A (f := fun x ↦ x)
     (Prep := fun N T ψ ↦ ∃ T₁ T₂, T₁ + T₂ ≤ T ∧ ∃ v : Fin N → Fin d → ℂ,

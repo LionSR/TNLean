@@ -301,6 +301,130 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     modulus $t_{jj'}$ is below one; the maximum of these bounds gives $t$.
 \end{proof}
 
+\begin{lemma}[The block length for a prescribed accuracy]
+    \label{lem:ldp_block_length_choice}
+    \lean{MPSPreparation.exists_depth_le_of_block_error,
+        MPSPreparation.exists_linear_cost_le,
+        MPSPreparation.exists_tree_cost_le,
+        MPSPreparation.log_log_two_add_one_pos,
+        MPSPreparation.monotoneOn_log_add_one}
+    \leanok
+    \uses{lem:ldp_block_length_threshold_error}
+    Let $f$ be nondecreasing on $[\log2,\infty)$ with $f(\log2)>0$, and let
+    $\kappa(q)$ be depths such that for all $a>0$ and $b\geq0$ there is $c'$
+    with $\kappa(q)\leq c'f(x)$ whenever $x\geq\log2$ and $q\leq ax+b$. Let
+    $K,r>0$ and $k,L\in\N$. Suppose that a ring of $N\geq2$ sites, for $N$ in a
+    given set of lengths, is prepared
+    \begin{enumerate}
+        \item in depth $\kappa(q)$ with error $KN^ke^{-rq}$, for every
+            $1\leq q\leq N$ with $q\geq L$;
+        \item in depth $\kappa(N)$ with error $0$, if $N\geq L$;
+        \item in a depth $K_s$ independent of $N$ with error $0$, if $N<L$.
+    \end{enumerate}
+    Then there is $c$ such that for these $N$ and every $0<\varepsilon\leq1$ it
+    is prepared with error $\varepsilon$ in depth at most
+    $c\,f(\log(N/\varepsilon))$. The condition on $\kappa$ holds for
+    $\kappa(q)=Cq$ and $f(x)=x$, and for
+    $\kappa(q)=C(\lfloor\log_2q\rfloor+1)$ and $f(x)=\log(x+1)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    Let $a=\max(k,1)/r$, $b=\max(\log K,0)/r+L+1$, $x=\log(N/\varepsilon)$ and
+    $q=\lceil ax+b\rceil$, so $q\leq ax+b+1$. If $q\leq N$, the error of (1) is
+    at most $\varepsilon$ by Lemma~\ref{lem:ldp_block_length_threshold_error}.
+    If $L\leq N<q$, use (2), where $N\leq ax+b+1$. If $N<L$, use (3), where
+    $K_s\leq(K_s/f(\log2))f(x)$ by monotonicity. For the two examples,
+    $ax+b\leq(a+b/\log2)x$ for $x\geq\log2$, and
+    $2^{\lfloor\log_2q\rfloor}\leq q$ for $q\geq1$, so that
+    $\lfloor\log_2q\rfloor\leq\log_2(a+b+1)+\log_2(x+1)$, while
+    $\log(x+1)\geq\log(1+\log2)>0$.
+\end{proof}
+
+\begin{lemma}[Block approximation of a superposition of normal sectors]
+    \label{lem:ldp_supported_block_approximation}
+    \lean{MPSPreparation.exists_supported_block_approximation}
+    \leanok
+    \uses{thm:ldp_overlapping_unequal_blocks_error,lem:ldp_overlapping_block_injectivity,lem:ldp_overlapping_one_block_chain,lem:ldp_common_mixed_gap,def:ldp_block_isometry_state}
+    Let $A_1,\dots,A_b$, $b\geq1$, be normal tensors in the
+    gauge~(\ref{eq:ldp_normal_gauge}) with positive definite fixed points of
+    trace one, whose mixed transfer maps $\E_{jj'}$, $j\neq j'$, have all
+    eigenvalues of modulus below one. There are a tensor $A$, a set $S$ of its
+    bond pairs, orthonormal pairs $\omega_1,\dots,\omega_b$ whose products are
+    supported on $S$, a length $L$ and $K,r>0$ such that the $m$-site blocked
+    tensors of $A$ are injective on $S$ for $m\geq L$, and such that for every
+    $\ket\phi=\sum_j\beta_j\ket{\phi_N(A_j)}\neq0$ the following holds.
+    \begin{enumerate}
+        \item There is a unit vector $\alpha$ such that, for every cutting of
+            the ring into $M$ blocks of at least $q\geq L$ sites, the state
+            $\sum_j\alpha_j\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
+                \bigotimes_k\ket{\omega_j}$ has norm one and error at most
+            $KMe^{-rq}$ against $\ket\phi/\lVert\phi\rVert$.
+        \item If $N\geq L$, then $\ket\phi/\lVert\phi\rVert=V^{(N)}\ket\omega$
+            for a unit pair $\omega$ supported on $S$.
+    \end{enumerate}
+\end{lemma}
+\begin{proof}
+    \leanok
+    Take $A=\bigoplus_jA_j$ with unit weights, $S$ the bond pairs of the blocks,
+    $\omega_j$ the pair of the fixed point of $A_j$, and
+    $\alpha=\beta/\lVert\beta\rVert$. With the rate $t$ of
+    Lemma~\ref{lem:ldp_common_mixed_gap}, injectivity is
+    Lemma~\ref{lem:ldp_overlapping_block_injectivity}, (1) is
+    Lemma~\ref{thm:ldp_overlapping_unequal_blocks_error} at $\gamma=1/4$ with
+    $r=-\tfrac14\log t$, and (2) is
+    Lemma~\ref{lem:ldp_overlapping_one_block_chain}.
+\end{proof}
+
+\begin{lemma}[Superpositions of normal sectors at a prescribed accuracy]
+    \label{lem:ldp_normal_sectors_preparation}
+    \lean{MPSPreparation.exists_preparation_of_normal_sectors,
+        MPSPreparation.exists_preparation_of_supported_block_approximation,
+        MPSPreparation.PreparesBlockStates,
+        MPSPreparation.HasBlockStateCircuits,
+        MPSPreparation.preparesBlockStates_of_tree,
+        MPSPreparation.hasBlockStateCircuits_isOneRoundConversion,
+        MPSPreparation.hasBlockStateCircuits_isMeasurementConversion}
+    \leanok
+    \uses{lem:ldp_block_length_choice,lem:ldp_supported_block_approximation,thm:ldp_injective_on_measurement,thm:ldp_coherent_supported_blocks,thm:ldp_short_chain_preparation}
+    Let $A_1,\dots,A_b$ be as in
+    Lemma~\ref{lem:ldp_supported_block_approximation}, and let
+    $\ket{\phi_N}=\sum_j\beta_j(N)\ket{\phi_N(A_j)}\neq0$ for $N$ in a given set
+    of lengths, with arbitrary complex $\beta_j(N)$. Consider a class of
+    circuits and a function $f$ as in Lemma~\ref{lem:ldp_block_length_choice}
+    such that
+    \begin{enumerate}
+        \item for every tensor $A$ whose $m$-site blocked tensors are injective
+            on a set $S$ of bond pairs for all large $m$, and for
+            $b'\in\{1,b\}$, the states
+            $\sum_{j\leq b'}\alpha_j\bigl(\bigotimes_kV^{(\ell_k)}\bigr)
+                \bigotimes_k\ket{\omega_j}$ of orthonormal pairs supported on
+            $S$ and unit vectors $\alpha$, for blocks of
+            $q\leq\ell_k\leq2q$ sites with $q$ large, are prepared in a depth
+            $\kappa(q)$ as in Lemma~\ref{lem:ldp_block_length_choice};
+        \item unit vectors on rings of bounded length are prepared in bounded
+            depth.
+    \end{enumerate}
+    Then there is $c$ such that for these $N\geq2$ and every
+    $0<\varepsilon\leq1$ a unit vector of error at most $\varepsilon$ against
+    $\ket{\phi_N}/\lVert\phi_N\rVert$ is prepared in depth at most
+    $c\,f(\log(N/\varepsilon))$. For $d\geq2$, circuits with one round of
+    measurements satisfy (1) with $f(x)=x$, and measurement rounds satisfy (1)
+    with $f(x)=\log(x+1)$.
+\end{lemma}
+\begin{proof}
+    \leanok
+    For $q\leq N$ cut the ring into $\lfloor N/q\rfloor\leq N$ blocks, all of
+    $q$ sites except the last one of $q+(N\bmod q)<2q$ sites.
+    Lemma~\ref{lem:ldp_supported_block_approximation} gives the error
+    $KNe^{-rq}$, and for one block the exact state, so
+    Lemma~\ref{lem:ldp_block_length_choice} applies with $k=1$. For $b=0$ the
+    states vanish. One round of measurements prepares the states in (1) in
+    depth $2Cq$ by Lemma~\ref{thm:ldp_injective_on_measurement}. For
+    measurement rounds choose $h$ with $2^{h+2}s\leq q<2^{h+1}(4s)$; the depth is
+    $C(h+1)\leq C(\lfloor\log_2q\rfloor+1)$ by
+    Lemma~\ref{thm:ldp_coherent_supported_blocks}.
+\end{proof}
+
 \begin{lemma}[Every translation-invariant MPS with measurements, in depth
         $O(\log(N/\varepsilon))$]
     \label{thm:ldp_overlapping_measurement_depth}
@@ -308,7 +432,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
         MPSPreparation.exists_mpvState_repeatedBlockSum_ne_zero,
         MPSPreparation.exists_isOneRoundConversion_le_log}
     \leanok
-    \uses{thm:ldp_injective_on_measurement,thm:ldp_overlapping_unequal_blocks_error,lem:ldp_overlapping_block_injectivity,lem:ldp_overlapping_one_block_chain,lem:ldp_common_mixed_gap,def:ldp_repeated_block_sum,thm:ldp_chain_depth,thm:ldp_short_chain_preparation,lem:ldp_log_threshold_error,lem:ldp_shared_overlap_estimates}
+    \uses{lem:ldp_normal_sectors_preparation,lem:ldp_common_mixed_gap,def:ldp_repeated_block_sum,lem:ldp_shared_overlap_estimates}
     Let $A$ be the direct sum with multiplicities of
     Definition~\ref{def:ldp_repeated_block_sum}, with nonzero complex weights,
     every block $A_j$ normal in the gauge (\ref{eq:ldp_normal_gauge}) with a
@@ -330,29 +454,14 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Let $t$ be the rate of Lemma~\ref{lem:ldp_common_mixed_gap},
-    $r=-\tfrac14\log t$, $K$ the constant of
-    Lemma~\ref{thm:ldp_overlapping_unequal_blocks_error} at $\gamma=1/4$, and
-    $L_{\min}$ larger than the lengths of
-    Lemma~\ref{lem:ldp_overlapping_block_injectivity}(2) and
-    Lemma~\ref{thm:ldp_injective_on_measurement}. Let
-    $Q=a\log(N/\varepsilon)+b'$ with $a=1/r$ and
-    $b'=\max(\log K,0)/r+L_{\min}$, and $q=\lceil Q\rceil$. When $q\leq N$, cutting the
-    chain into $\lfloor N/q\rfloor-1$ blocks of length $q$ and one of length
-    $q+(N\bmod q)<2q$ ensures that every blocked map is injective on the bond pairs of the
-    blocks, the state of Lemma~\ref{thm:ldp_overlapping_unequal_blocks_error}
-    has error at most $KNe^{-rq}\leq\varepsilon$ by
-    Lemma~\ref{lem:ldp_log_threshold_error}, and it is prepared in depth
-    $O(q)=O(\log(N/\varepsilon))$ by
-    Lemma~\ref{thm:ldp_injective_on_measurement}. If $L_{\min}\leq N<q$, the
-    normalized target itself is $V^{(N)}\ket\omega$ by
-    Lemma~\ref{lem:ldp_overlapping_one_block_chain} and is prepared by a circuit
-    of depth $O(N)=O(\log(N/\varepsilon))$ by Theorem~\ref{thm:ldp_chain_depth}.
-    If $N<L_{\min}$, it is prepared in bounded depth by
-    Lemma~\ref{thm:ldp_short_chain_preparation}. For the second statement,
+    The periodic state of $A$ is $\sum_j\beta_j\ket{\phi_N(A_j)}$, so the first
+    statement is Lemma~\ref{lem:ldp_normal_sectors_preparation} for circuits with
+    one round of measurements and $f(x)=x$; for $d\leq1$ the target is prepared
+    in depth $0$. For the second statement,
     $\lvert\lVert\phi_N(A)\rVert^2/w-1\rvert\leq Ke^{-N/(4\xi_t)}$, with
-    $\xi_t$ the correlation length at $t$ and
-    $w=\sum_j\lvert\beta_j\rvert^2$ by
+    $\xi_t$ the correlation length at the rate $t$ of
+    Lemma~\ref{lem:ldp_common_mixed_gap} and
+    $w=\sum_j\lvert\beta_j\rvert^2$, by
     Lemma~\ref{lem:ldp_shared_overlap_estimates}(5), which is below one for
     large $N$.
 \end{proof}

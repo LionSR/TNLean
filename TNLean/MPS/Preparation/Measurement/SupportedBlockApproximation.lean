@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
 import TNLean.MPS.Preparation.Circuit.AccuracyScale
 import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
@@ -14,7 +15,6 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
 import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
 import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 import TNLean.MPS.Preparation.BlockSum.OverlappingBlockStates
-import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 
@@ -324,7 +324,9 @@ every `|φ⟩ = ∑ⱼ β_j |φ_N(A_j)⟩ ≠ 0`,
 * on `N ≥ L` sites, `φ/‖φ‖` is the block state of one pair supported on `S`.
 
 arXiv:2307.01696, Supplemental Material, eqs. (S2)–(S7) and Lemma 1'(ii); the direct sum with unit
-weights is the correction recorded in `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`. -/
+weights is the correction recorded in `docs/paper-gaps/mswc24_measurement_preparation_scope.tex`,
+and the condition on the mixed transfer maps the one recorded in
+`docs/paper-gaps/mswc24_block_form_mixed_overlap.tex`. -/
 theorem exists_supported_block_approximation {b : ℕ} [NeZero b] {Dj : Fin b → ℕ}
     {Aj : (j : Fin b) → MPSTensor d (Dj j)}
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
