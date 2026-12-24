@@ -648,75 +648,30 @@ strong subadditivity for a normalized three-site reduced state.
     over the Hayashi sectors gives the asserted $P_sA_iP_t$ identities.
 \end{proof}
 
-\begin{definition}[Completion on the zero-weight Markov sectors]
-    \label{def:mpdo_completed_bnt_sector_projection}
-    \lean{MPOTensor.completedBntSectorLabel}
-    \lean{MPOTensor.completedBntSectorProjection}
+\begin{lemma}[Completion of pairwise orthogonal projections]
+    \label{thm:pairwise_orthogonal_projections_resolution}
+    \lean{MPOTensor.exists_resolution_of_pairwise_orthogonal}
     \leanok
-    \uses{def:mpdo_bnt_sector_projection}
-    Fix a BNT label $s_0$. Each positive-weight Markov sector retains its
-    unique BNT label, while every zero-weight Markov sector is assigned the
-    label $s_0$. If $\widehat S_s$ is the set of Markov sectors with completed
-    label $s$, define
+    Let $P_1,\ldots,P_g$, with $g\geq1$, be pairwise orthogonal projections on
+    $\C^d$. There are pairwise orthogonal projections
+    $\widehat P_1,\ldots,\widehat P_g$ with $\sum_s\widehat P_s=\Id$ such that,
+    whenever $P_iA=A=AP_i$ for a label $i$ and a matrix $A$,
     \begin{align}
-        \widehat P_s
-         & =\sum_{k\in\widehat S_s}Q_k.
-        \notag
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Separating projectors with copy-independent weights]
-    \label{thm:mpdo_sal_bnt_separating_projectors_copy_independent}
-    \lean{MPOTensor.completedBntSectorProjection_isOrthogonal}
-    \lean{MPOTensor.completedBntSectorProjection_mul_eq_zero}
-    \lean{MPOTensor.sum_completedBntSectorProjection}
-    \lean{MPOTensor.%
-        completedBntSectorProjection_mul_physicalSlice_mul_eq_zero}
-    \lean{MPOTensor.%
-        exists_bntSeparatingProjectors_of_sameMPV₂Pos_isSAL_of_weight_copy_independent}
-    \leanok
-    \uses{def:mpdo_completed_bnt_sector_projection,thm:mpdo_bnt_projector_local_selection}
-    Let $K$ be simple, in biCF, and satisfy SAL. Assume in addition that the
-    common blocking has been performed, the copy weights over each BNT
-    representative agree, and the representatives have a simultaneous
-    one-site span. Specializing the separating-projector lemma of
-    \cite[Appendix~C.2, lines~1680--1737]{Cirac2016MPDO_arXiv} to
-    copy-independent weights, there is a distinguished BNT label $s_0$ such
-    that the completed projectors are orthogonal, satisfy
-    \begin{align}
-        \widehat P_s\widehat P_t & =0 \quad (s\ne t),
-        \notag                                        \\
-        \sum_s\widehat P_s       & =\Id,
-        \notag
-    \end{align}
-    and annihilate every mismatched physical slice of the $i$-th BNT
-    representative whenever $s\ne t$ or $i\ne s$:
-    \begin{align}
-        \widehat P_sK_i^{\beta\alpha}\widehat P_t & =0.
+        \widehat P_sA\widehat P_t & =0
+        \quad\text{if }s\ne t\text{ or }i\ne s.
         \notag
     \end{align}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_four_site_sal_bnt_sector_projectors,thm:mpdo_bnt_projector_local_selection}
-    A unit-modulus BNT weight gives the label $s_0$. The Markov-sector
-    projections $Q_k$ are mutually orthogonal and sum to the identity, so
-    partitioning all labels by $\widehat S_s$ proves orthogonality and the
-    identity resolution. If $p_k=0$, then
-    $Q_kK_i^{\beta\alpha}Q_k=0$ for every $i,\beta,\alpha$. If $p_k\ne0$, then
-    $Q_kK_i^{\beta\alpha}Q_k=0$ whenever the BNT label of sector $k$ is not
-    $i$. For distinct Markov sectors,
-    $Q_kK_i^{\beta\alpha}Q_l=0$ whenever $k\ne l$. Hence, whenever $s\ne t$
-    or $i\ne s$,
-    \begin{align}
-        \widehat P_sK_i^{\beta\alpha}\widehat P_t
-         & =\sum_{k\in\widehat S_s}\sum_{l\in\widehat S_t}
-        Q_kK_i^{\beta\alpha}Q_l
-        =0,
-        \notag
-    \end{align}
-    since every summand vanishes by one of the three preceding cases.
+    Put $R=\Id-\sum_tP_t$. It is a projection with $RP_i=0=P_iR$ for every $i$.
+    Fix a label $s_0$ and set $\widehat P_{s_0}=P_{s_0}+R$ and
+    $\widehat P_s=P_s$ for $s\ne s_0$. These are pairwise orthogonal
+    projections with sum $\Id$. Moreover
+    $\widehat P_sP_i=\delta_{s,i}P_i=P_i\widehat P_s$, so
+    $\widehat P_sA\widehat P_t
+        =\widehat P_sP_iAP_i\widehat P_t=\delta_{s,i}\delta_{i,t}A$.
 \end{proof}
 
 \begin{lemma}[Separating projectors for a simple tensor satisfying ZCL and SAL]
@@ -724,7 +679,7 @@ strong subadditivity for a normalized three-site reduced state.
     \lean{MPOTensor.%
         exists_bntSeparatingProjectors_of_horizontalCF_isSourceZCL_isSAL}
     \leanok
-    \uses{thm:mpdo_scale_invariant_weight_copy_independent,thm:mpdo_sal_bnt_separating_projectors_copy_independent}
+    \uses{def:is_sal,def:mpo_source_zcl}
     As in the separating-projector lemma of
     \cite[Appendix~C.2, lines~1626--1691]{Cirac2016MPDO_arXiv}, let $K$ be a
     simple tensor in block-injective canonical form which satisfies ZCL and
@@ -741,13 +696,18 @@ strong subadditivity for a normalized three-site reduced state.
 
 \begin{proof}
     \leanok
+    \uses{thm:mpdo_scale_invariant_weight_copy_independent,thm:mpdo_four_site_sal_bnt_sector_projectors,thm:mpdo_bnt_projector_local_selection,thm:pairwise_orthogonal_projections_resolution}
     Writing the horizontal canonical form as
     $K=G(\bigoplus_{j,q}\mu_{j,q}\mathcal K_j)G^{-1}$, restricting the ZCL
     equation to the $(j,q)$-th block and using the non-nilpotence given by
     simplicity gives $\mu_{j,q}=\mu_{j,q'}$ for all $j,q,q'$.
     The block-diagonal gauge preserves every positive-length periodic state,
-    so the canonical-form tensor and $K$ generate the same such states. The
-    preceding copy-independent-weight theorem now provides the projectors.
+    so the canonical-form tensor and $K$ generate the same such states. Since
+    the weights are copy independent, saturation of the area law gives the BNT
+    projectors on the positive-weight Markov support, and the projector of
+    label $i$ absorbs every $K_i^{\beta\alpha}$ on both sides.
+    Lemma~\ref{thm:pairwise_orthogonal_projections_resolution} completes them
+    to a resolution of the identity.
 \end{proof}
 
 \begin{lemma}[Positive-length BNT-sector compression]
