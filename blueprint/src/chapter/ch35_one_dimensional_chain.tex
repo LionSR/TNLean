@@ -1868,6 +1868,13 @@ allowed. These are the two-replica operators in
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:information_reset_of_supported_localization, thm:domain_supported_gaussian_integral}
+    A Gaussian filter of the Hamiltonian maps the doubled ground vector to its
+    copy with the two replicas exchanged on $D$, up to a scalar and a small error.
+    The filter can be localized near the region between $D$ and $C$ and near the
+    boundary of $D$, and replaced there by a unitary. This unitary does not touch
+    the cores, so exchanging the replicas on one core is nearly invisible, which
+    bounds the mutual information of the cores.
+
     Set $r=2p+10$. Choose the filter constants $A,T_0>0$ and the domain
     locality constants $C,v>0$, and put
     \begin{align}
