@@ -82,6 +82,20 @@ private theorem posSemidef_pvbsMultiOpenInteraction_restrict (q : Fin n → ℂ)
       (posSemidef_pvbsMultiOpenInteraction_term q η N k).nonneg
   exact Matrix.nonneg_iff_posSemidef.mp h
 
+/-- Restricting to a condition that every bond satisfies keeps the whole Hamiltonian. -/
+private theorem pvbsMultiOpen_restrict_eq_of_forall (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, P i) :
+    ((Hopen q η N).restrict P).hamiltonian = (Hopen q η N).hamiltonian := by
+  rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, Interaction.hamiltonian,
+    Finset.filter_true_of_mem fun i _ => h i]
+
+/-- Restricting to a condition that no bond satisfies gives zero. -/
+private theorem pvbsMultiOpen_restrict_eq_zero (q : Fin n → ℂ) (η : Fin n → Fin n → ℂ)
+    {N : ℕ} {P : Fin (N + 1 - 2) → Prop} [DecidablePred P] (h : ∀ i, ¬P i) :
+    ((Hopen q η N).restrict P).hamiltonian = 0 := by
+  rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
+    Finset.filter_false_of_mem fun i _ => h i, Finset.sum_empty]
+
 private theorem posSemidef_pvbsMultiOpenInteraction_hamiltonian (q : Fin n → ℂ)
     (η : Fin n → Fin n → ℂ) (N : ℕ) : (Hopen q η N).hamiltonian.PosSemidef :=
   Interaction.posSemidef_hamiltonian_chainTranslates (posSemidef_pvbsMultiLocalMatrix q η) N
@@ -436,9 +450,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
   have hzero : G.projection 0 = LinearMap.id := by
     have hker : ker (toEuclideanLin ((Hopen q η N).restrict fun i => i.val + 2 ≤ 0).hamiltonian) =
         ⊤ := by
-      rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-        Finset.sum_eq_zero fun i hi => by have := (Finset.mem_filter.mp hi).2; omega,
-        map_zero, LinearMap.ker_zero]
+      rw [pvbsMultiOpen_restrict_eq_zero q η fun i => by omega, map_zero, LinearMap.ker_zero]
     refine LinearMap.ext fun x => ?_
     simp only [G, pvbsMultiOpenNestedProjections, pvbsMultiOpenPrefixProj, LinearMap.id_apply]
     exact Submodule.starProjection_eq_self_iff.mpr (by rw [hker]; trivial)
@@ -446,10 +458,7 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
       LinearMap.range (G.projection N) = ker (toEuclideanLin (Hopen q η N).hamiltonian) := by
     simp only [G, pvbsMultiOpenNestedProjections, pvbsMultiOpenPrefixProj,
       Submodule.range_starProjection]
-    congr 2
-    rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian, Interaction.hamiltonian]
-    refine Finset.sum_subset (Finset.filter_subset _ _) fun i _ hi => ?_
-    exfalso; exact hi (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by have := i.isLt; omega⟩)
+    rw [pvbsMultiOpen_restrict_eq_of_forall q η fun i => by omega]
   have hQ : ∀ m ∈ Finset.range N, (Q m).IsSymmetricProjection := fun _ _ =>
     Submodule.isSymmetricProjection_starProjection _
   have hcomm : ∀ k ∈ Finset.range N, ∀ m, m < k - l ∨ k < m →
@@ -487,8 +496,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
     by_cases hm0 : m = 0
     · subst hm0
       have hloc0 : localH 0 = 0 := by
-        simp only [localH, Interaction.hamiltonian_restrict, Interaction.partialHamiltonian]
-        rw [Finset.sum_eq_zero fun i hi => by have := (Finset.mem_filter.mp hi).2; omega, map_zero]
+        simp only [localH]
+        rw [pvbsMultiOpen_restrict_eq_zero q η fun i => by omega, map_zero]
       have hQ0 : Q 0 x = x :=
         Submodule.starProjection_eq_self_iff.mpr (by
           change x ∈ ker (localH 0); rw [hloc0]; trivial)
@@ -513,11 +522,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
           funext i; exact propext (by dsimp [a, W]; omega)
         have hRestr :
             ((Hopen q η W).restrict fun j => a ≤ a + j.val ∧ a + j.val + 2 ≤ a + W).hamiltonian =
-            (Hopen q η W).hamiltonian := by
-          rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-            Interaction.hamiltonian]
-          exact Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj =>
-            absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by have := j.isLt; omega⟩) hj
+            (Hopen q η W).hamiltonian :=
+          pvbsMultiOpen_restrict_eq_of_forall q η fun j => by omega
         simpa only [localH, hPred, hRestr] using
           toEuclideanLin_pvbsMultiOpen_restrict_conj_intervalSplitOfEq q hη hN_eq
             (fun k => a ≤ k ∧ k + 2 ≤ a + W) (fun _ h => h)
@@ -556,12 +562,8 @@ theorem exists_pos_isGapped_pvbsMultiOpen_of_ne_zero {q : Fin n → ℂ} {η : F
           (fun k => k + 2 ≤ m + 1) (fun k => k + 2 ≤ m + 1)
           (fun k hk => by omega) fun _ _ => Iff.rfl
         have hfull : ((Hopen q η W).restrict fun j => j.val + 2 ≤ m + 1).hamiltonian =
-            (Hopen q η W).hamiltonian := by
-          rw [Interaction.hamiltonian_restrict, Interaction.partialHamiltonian,
-            Interaction.hamiltonian]
-          exact Finset.sum_subset (Finset.filter_subset _ _) fun j _ hj =>
-            absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-              by have := j.isLt; dsimp [W, K] at *; omega⟩) hj
+            (Hopen q η W).hamiltonian :=
+          pvbsMultiOpen_restrict_eq_of_forall q η fun j => by omega
         rw [hfull] at h1; exact h1
       have hQ_m : U.toLinearEquiv.conj (Q m) =
           (ContinuousLinearMap.rightFiberwiseMap (S := Cfg (n + 1) 0 × Cfg (n + 1) r)
