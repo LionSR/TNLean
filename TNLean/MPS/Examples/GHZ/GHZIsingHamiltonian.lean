@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.KroneckerSum
 public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
@@ -344,30 +345,6 @@ theorem isingHamiltonian_add_eq_parentHamiltonian {N : ℕ} [NeZero N] (hN : 2 �
 
 /-! ### Ground energy and twofold-degenerate ground space -/
 
-/-- Every eigenvalue of the periodic ferromagnetic Ising Hamiltonian on
-\(N \ge 2\) qubits is real and at least \(-N\). -/
-theorem isingHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 2 ≤ N) {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) μ) :
-    μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
-  have hlin : Matrix.toLin' (isingHamiltonian N) + (N : ℂ) • LinearMap.id =
-      (2 : ℂ) • Matrix.toLin' (parentRingInteraction ghzTensor 2 N).hamiltonian := by
-    have hone : Matrix.toLin' (1 : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) = LinearMap.id :=
-      Matrix.mulVecLin_one
-    rw [← hone, ← map_smul, ← map_add,
-      isingHamiltonian_add_eq_parentHamiltonian hN, map_smul]
-  have hμ' : Module.End.HasEigenvalue (Matrix.toLin' (isingHamiltonian N)) μ := by
-    obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-    refine Module.End.hasEigenvalue_of_hasEigenvector (x := WithLp.ofLp v) ⟨?_, by
-      intro h0
-      exact hv.2 ((WithLp.ofLp_injective 2) (by simpa using h0))⟩
-    rw [Module.End.mem_eigenspace_iff]
-    have hve := Module.End.mem_eigenspace_iff.mp hv.1
-    exact congrArg WithLp.ofLp hve
-  have h := Complex.le_def.1 (neg_le_of_hasEigenvalue_of_add_eq_smul_parentHamiltonian
-    hlin (by norm_num [Complex.le_def]) hμ')
-  simp only [Complex.neg_re, Complex.neg_im, Complex.natCast_re, Complex.natCast_im] at h
-  exact ⟨by linarith [h.2], by linarith [h.1]⟩
-
 /-- The ground space of the periodic ferromagnetic Ising Hamiltonian at energy
 \(-N\) is the span of the two constant configurations \(\ket{0}^{\otimes N}\)
 and \(\ket{1}^{\otimes N}\), and coincides with
@@ -495,55 +472,22 @@ private lemma even_card_domainWalls {N : ℕ} [NeZero N] (σ : Fin N → Fin 2) 
   · rw [h.neg_one_pow] at hprod
     norm_num at hprod
 
-/-- Every eigenvalue of a diagonal matrix is one of its diagonal entries. -/
-private lemma hasEigenvalue_toEuclideanLin_diagonal {n : Type*} [Fintype n] [DecidableEq n]
-    (d : n → ℂ) {μ : ℂ}
-    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (Matrix.diagonal d)) μ) :
-    ∃ σ : n, d σ = μ := by
-  obtain ⟨v, hv⟩ := hμ.exists_hasEigenvector
-  have hne : ∃ σ : n, v σ ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hv.2 (by ext σ; exact h σ)
-  obtain ⟨σ, hσ⟩ := hne
-  have heq := congrArg (fun w : EuclideanSpace ℂ n => w σ)
-    (Module.End.mem_eigenspace_iff.mp hv.1)
-  simp only [Matrix.toLpLin_apply, Matrix.mulVec_diagonal, PiLp.smul_apply, smul_eq_mul] at heq
-  exact ⟨σ, mul_right_cancel₀ hσ heq⟩
-
-/-- On a periodic ring of \(N \ge 2\) qubits, the ferromagnetic Ising Hamiltonian
-is gapped at ground energy \(-N\) with spectral gap at least \(4\). -/
-theorem isingHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    ManyBody.IsGapped (isingHamiltonian N) (-(N : ℝ)) 4 := by
-  refine ⟨Module.End.hasEigenvalue_iff.mp <| hasEigenvalue_of_eigenspace_finrank_ne_zero (by
-    change Module.finrank ℂ (ManyBody.groundSpace (isingHamiltonian N) (-(N : ℝ))) ≠ 0
-    rw [isingHamiltonian_groundSpace_finrank hN]; decide), fun μ hμ => ?_⟩
-  · rw [isingHamiltonian_eq_diagonal hN] at hμ
-    obtain ⟨σ, hσ⟩ := hasEigenvalue_toEuclideanLin_diagonal _ hμ
-    rw [isingEnergy_eq_domainWalls] at hσ
-    rcases (domainWalls σ).card.eq_zero_or_pos with h0 | hpos
-    · left
-      rw [← hσ, h0]
-      simp
-    · right
-      obtain ⟨k, hk⟩ := even_card_domainWalls σ
-      have hk1 : 1 ≤ k := by omega
-      have hcard : 2 ≤ (domainWalls σ).card := by omega
-      rw [← hσ, Complex.le_def]
-      refine ⟨?_, ?_⟩
-      · have hcardR : (2 : ℝ) ≤ ((domainWalls σ).card : ℝ) := by exact_mod_cast hcard
-        simp only [Complex.ofReal_add, Complex.ofReal_neg, Complex.ofReal_natCast,
-          Complex.ofReal_ofNat, Complex.add_re, Complex.neg_re, Complex.natCast_re,
-          Complex.re_ofNat, Complex.mul_re, Complex.im_ofNat, Complex.natCast_im, mul_zero,
-          sub_zero]
-        linarith
-      · simp
+/-- On a ring of \(N \ge 2\) qubits the periodic ferromagnetic Ising Hamiltonian is diagonal
+with real entries \(-N + 2 |\mathrm{domainWalls}(\sigma)|\). -/
+private lemma isingHamiltonian_eq_diagonal_domainWalls {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
+    isingHamiltonian N = Matrix.diagonal fun σ =>
+      ((-(N : ℝ) + 2 * ((domainWalls σ).card : ℝ) : ℝ) : ℂ) := by
+  rw [isingHamiltonian_eq_diagonal hN]
+  congr 1
+  funext σ
+  rw [isingEnergy_eq_domainWalls]
+  push_cast
+  rfl
 
 /-- The single-spin-flip configuration \(\ket{1 0 \cdots 0}\) has exactly two
-domain walls on a ring of \(N \ge 2\) qubits, so \(-N + 4\) is an eigenvalue of
-the periodic ferromagnetic Ising Hamiltonian. -/
-theorem isingHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ) + 4) := by
+domain walls on a ring of \(N \ge 2\) qubits. -/
+private lemma exists_card_domainWalls_eq_two {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
+    ∃ σ : Fin N → Fin 2, (domainWalls σ).card = 2 := by
   let σ₁ : Fin N → Fin 2 := Function.update (fun _ => 0) 0 1
   have h1ne0 : (1 : Fin N) ≠ 0 := Fin.one_ne_zero_of_two_le hN
   have hneg1ne0 : (-1 : Fin N) ≠ 0 := by
@@ -561,26 +505,26 @@ theorem isingHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN : 2
         simp [σ₁, heq, hneg1ne0]
       · have hne : i ≠ -1 := fun h => hi1 (by rw [h, neg_add_cancel])
         simp [σ₁, hi0, hi1, hne]
-  have hcard : (domainWalls σ₁).card = 2 := by
-    rw [hdw, Finset.card_pair hneg1ne0.symm]
-  have heigen : Matrix.toEuclideanLin (isingHamiltonian N)
-      (EuclideanSpace.single σ₁ (1 : ℂ)) =
-      (-(N : ℂ) + 4) • EuclideanSpace.single σ₁ (1 : ℂ) := by
-    rw [isingHamiltonian_eq_diagonal hN]
-    ext τ
-    simp only [Matrix.toLpLin_apply, Matrix.mulVec_diagonal, PiLp.smul_apply, smul_eq_mul]
-    change _ * (EuclideanSpace.single σ₁ (1 : ℂ)) τ = _ * (EuclideanSpace.single σ₁ (1 : ℂ)) τ
-    rw [PiLp.single_apply]
-    split_ifs with hτ
-    · subst hτ
-      rw [isingEnergy_eq_domainWalls, hcard]
-      norm_num
-    · simp
-  exact Module.End.hasEigenvalue_of_hasEigenvector
-    ⟨Module.End.mem_eigenspace_iff.mpr heigen, by
-      intro h
-      have := congrArg (fun w : EuclideanSpace ℂ (Fin N → Fin 2) => w σ₁) h
-      simp at this⟩
+  exact ⟨σ₁, by rw [hdw, Finset.card_pair hneg1ne0.symm]⟩
+
+/-- Every eigenvalue of the periodic ferromagnetic Ising Hamiltonian on
+\(N \ge 2\) qubits is real and at least \(-N\). -/
+theorem isingHamiltonian_eigenvalue_ge {N : ℕ} [NeZero N] (hN : 2 ≤ N) {μ : ℂ}
+    (hμ : Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) μ) :
+    μ.im = 0 ∧ -(N : ℝ) ≤ μ.re := by
+  rw [isingHamiltonian_eq_diagonal_domainWalls hN,
+    ManyBody.hasEigenvalue_toEuclideanLin_diagonal_iff] at hμ
+  obtain ⟨σ, rfl⟩ := hμ
+  exact ⟨Complex.ofReal_im _, by rw [Complex.ofReal_re]; simp⟩
+
+/-- On a ring of \(N \ge 2\) qubits, \(-N + 4\) is an eigenvalue of the periodic
+ferromagnetic Ising Hamiltonian, attained at a single spin flip. -/
+theorem isingHamiltonian_hasEigenvalue_firstExcited {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
+    Module.End.HasEigenvalue (Matrix.toEuclideanLin (isingHamiltonian N)) (-(N : ℂ) + 4) := by
+  rw [isingHamiltonian_eq_diagonal_domainWalls hN,
+    ManyBody.hasEigenvalue_toEuclideanLin_diagonal_iff]
+  obtain ⟨σ, hσ⟩ := exists_card_domainWalls_eq_two hN
+  exact ⟨σ, by rw [hσ]; norm_num⟩
 
 /-- On a periodic ring of \(N \ge 2\) qubits, the exact spectral gap of the
 ferromagnetic Ising Hamiltonian above its ground energy \(-N\) is \(4\):
@@ -588,16 +532,25 @@ ferromagnetic Ising Hamiltonian above its ground energy \(-N\) is \(4\):
 \(\Delta \le 4\). -/
 theorem isingHamiltonian_isGapped_iff {N : ℕ} [NeZero N] (hN : 2 ≤ N) {Δ : ℝ} :
     ManyBody.IsGapped (isingHamiltonian N) (-(N : ℝ)) Δ ↔ Δ ≤ 4 := by
+  rw [isingHamiltonian_eq_diagonal_domainWalls hN, ManyBody.isGapped_diagonal_iff]
   constructor
-  · intro hgap
-    rcases hgap.2 _ (isingHamiltonian_hasEigenvalue_firstExcited hN) with heq | hle
-    · norm_num at heq
-    · have hre := (Complex.le_def.mp hle).1
-      simp only [Complex.ofReal_add, Complex.ofReal_neg, Complex.ofReal_natCast, Complex.add_re,
-        Complex.neg_re, Complex.natCast_re, Complex.ofReal_re, Complex.re_ofNat] at hre
-      linarith
-  · intro hΔ
-    exact (isingHamiltonian_isGapped hN).mono hΔ
+  · rintro ⟨-, h⟩
+    obtain ⟨σ, hσ⟩ := exists_card_domainWalls_eq_two hN
+    have h1 := h σ
+    rw [hσ] at h1
+    rcases h1 with h1 | h1 <;> push_cast at h1 <;> linarith
+  · refine fun hΔ => ⟨⟨fun _ => 0, by simp [domainWalls]⟩, fun σ => ?_⟩
+    obtain ⟨k, hk⟩ := even_card_domainWalls σ
+    rcases k.eq_zero_or_pos with h0 | hpos
+    · exact .inl (by simp [hk, h0])
+    · have hcard : (2 : ℝ) ≤ (domainWalls σ).card := by exact_mod_cast (by omega)
+      exact .inr (by linarith)
+
+/-- On a periodic ring of \(N \ge 2\) qubits, the ferromagnetic Ising Hamiltonian
+is gapped at ground energy \(-N\) with spectral gap at least \(4\). -/
+theorem isingHamiltonian_isGapped {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
+    ManyBody.IsGapped (isingHamiltonian N) (-(N : ℝ)) 4 :=
+  (isingHamiltonian_isGapped_iff hN).mpr le_rfl
 
 end MPSTensor
 
