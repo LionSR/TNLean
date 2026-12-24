@@ -1274,35 +1274,62 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     gives $\tr H(X)=0$ for every $X\in\MD$.
 \end{proof}
 
-\begin{lemma}[Refinement from a supported Choi-face perturbation direction]
-    \label{lem:periodic_refinement_supported_choi_direction}
-    \lean{MPSTensor.isPRefinable_of_supported_annihilating_root_direction,
-        MPSTensor.isPRefinable_of_supported_anticommuting_root_direction}
+A root of small Kraus rank can be selected whenever sufficiently many roots lie on
+a common linear family. The reason is a dimension count in the positive cone.
+
+\begin{lemma}[Low-rank points of affine sections of the positive cone]
+    \label{lem:affine_section_low_rank}
+    \lean{Matrix.PosSemidef.exists_add_mem_rank_sq_le}
     \leanok
-    \uses{def:p_refinable}
+    Let $G\in\MN{r}$ be positive semidefinite and let $\mathcal V$ be a real
+    vector space of traceless Hermitian matrices in $\MN{r}$. Some $G+H$ with
+    $H\in\mathcal V$ is positive semidefinite with
+    $(\operatorname{rank}(G+H))^2\le r^2-\dim_{\R}\mathcal V$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrices with the trace of $G$ whose class modulo
+    $\mathcal V\oplus\R\,\Id_r$ is that of $G$ form $G+\mathcal V$. These are
+    $1+(r^2-\dim_{\R}\mathcal V-1)$ real linear constraints on Hermitian
+    matrices, and a positive semidefinite solution of minimal rank $m$ satisfies
+    $m^2\le r^2-\dim_{\R}\mathcal V$
+    (Lemma~\ref{lem:peps_local_rank_reduction}): otherwise a traceless Hermitian matrix supported on
+    its range lies in $\mathcal V$, and one moves along it to the boundary of the
+    cone.
+\end{proof}
+
+\begin{lemma}[Root selection in a linear family]
+    \label{lem:periodic_refinement_null_family}
+    \lean{MPSTensor.isPRefinable_of_affine_root_family,
+        MPSTensor.isPRefinable_of_null_family}
+    \leanok
+    \uses{def:p_refinable,lem:affine_section_low_rank}
     Let $B$ have physical dimension $d$ and positive bond dimension $D$, let
-    $p\ge2$, and let $\mathcal F$ be a channel on $\MD$ with $\E_B=\mathcal F^p$
-    and $\operatorname{rank}C_{\mathcal F}\le d+1$. Let $\mathcal K$ be a
-    complex-linear endomorphism of $\MD$ with $\tr\mathcal K(X)=0$ for every
-    $X$, and suppose $C_{\mathcal F}=VGV^\dagger$ and
-    $C_{\mathcal K}=VJV^\dagger$ for an isometry $V^\dagger V=\Id_r$, a
-    positive definite $G\in\MN{r}$, and a nonzero Hermitian $J\in\MN{r}$. If
-    either $\mathcal F\mathcal K=\mathcal K\mathcal F=\mathcal K^2=0$, or else
-    $\mathcal F\mathcal K+\mathcal K\mathcal F=0$, $\mathcal K^2=0$, and
-    $\mathcal F^2\mathcal K=0$, then $B$ is $p$-refinable.
+    $p>0$, and let $\mathcal F$ be a completely positive map on $\MD$ with
+    $\E_B=\mathcal F^p$. Let $V$ be an isometry from $\C^r$ with
+    $C_{\mathcal F}\in V\MN{r}V^\dagger$, and let $\mathcal V$ be a real vector
+    space of complex-linear endomorphisms $\mathcal H$ of $\MD$ with
+    $C_{\mathcal H}=VJV^\dagger$ for a traceless Hermitian $J$. If
+    \begin{align}
+        (\mathcal F+\mathcal H)^p & =\E_B\quad(\mathcal H\in\mathcal V),
+        \qquad r^2<(d+1)^2+\dim_{\R}\mathcal V,
+        \notag
+    \end{align}
+    then $B$ is $p$-refinable. For $p\ge2$ the first condition holds if every
+    $\mathcal H\in\mathcal V$ satisfies
+    $\mathcal F\mathcal H+\mathcal H\mathcal F=0$, $\mathcal H^2=0$ and
+    $\mathcal F^2\mathcal H=0$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:periodic_refinement_from_bounded_root}
-    In the annihilating case~\cite[``Channel rank reduction inside a supported Choi face'']{QICLean2026Blueprint},
-    and in the anticommuting case~\cite[``Channel rank reduction along a coupled direction'']{QICLean2026Blueprint},
-    yield a nonzero real $t$ such that $\mathcal F+t\mathcal K$ is a channel
-    with $(\mathcal F+t\mathcal K)^p=\mathcal F^p=\E_B$ and
-    $\operatorname{rank}C_{\mathcal F+t\mathcal K}<\operatorname{rank}C_{\mathcal F}\le d+1$.
-    Hence $\operatorname{rank}C_{\mathcal F+t\mathcal K}\le d$, so choosing a
-    minimal Kraus representation of $\mathcal F+t\mathcal K$ and applying
-    Lemma~\ref{thm:periodic_refinement_from_bounded_root} proves
-    $p$-refinability of $B$.
+    Apply Lemma~\ref{lem:affine_section_low_rank} to
+    $V^\dagger C_{\mathcal F}V$ and the matrices $J$. The resulting
+    $\mathcal F+\mathcal H$ is a completely positive root of $\E_B$ of Choi rank
+    at most $d$, and Lemma~\ref{thm:periodic_refinement_from_bounded_root}
+    applies. For the last assertion, expand $(\mathcal F+\mathcal H)^p$: the
+    square is $\mathcal F^2$, and $\mathcal F^2\mathcal H=0$ and
+    $\mathcal H\mathcal F^2=0$ remove $\mathcal H$ from all higher powers.
 \end{proof}
 
 \begin{definition}[Diagonal classical-channel endomorphism]
@@ -1698,7 +1725,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \ref{lem:periodic_refinement_unital_root},
     \ref{lem:periodic_refinement_irreducible_unital_transfer},
     \ref{lem:periodic_refinement_projected_semigroup}, and
-    \ref{lem:periodic_refinement_supported_choi_direction}, together with
+    \ref{lem:periodic_refinement_null_family}, together with
     Theorem~\ref{thm:periodic_quartic_refinement_equivalence} and
     Corollary~\ref{cor:periodic_multiblock_quartic_and_reducible_quintic_refinement},
     establish the converse (and for all single- and multi-block targets of

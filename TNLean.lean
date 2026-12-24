@@ -992,6 +992,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankCounterexample
+public import TNLean.MPS.FundamentalTheorem.Refinement.RootRankNullFamily
 public import TNLean.MPS.FundamentalTheorem.Refinement.RowBorderedSkewRect
 public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
