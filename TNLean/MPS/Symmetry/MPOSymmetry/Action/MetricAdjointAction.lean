@@ -96,66 +96,120 @@ section Existence
 variable {A : ∀ x, I → Matrix (n x) (n x) ℂ} {r : X → ℝ} {ρ Λ : ∀ x, Matrix (n x) (n x) ℂ}
 
 omit [Fintype X] in
-/-- An eigenvector of a mixed transfer map at the common Perron value intertwines the two blocks.
+/-- **Schwarz identity for a mixed transfer map.** If `E_{xz}(Y) = t Y` with `t` real and
+`D_i = A_x^i Y - c Y ρ_z⁻¹ A_z^i ρ_z`, then
+`∑ i, D_i ρ_z⁻¹ D_i† = E_x(Z) - 2 c t Z + c² r_z Z` for `Z = Y ρ_z⁻¹ Y†`. This is its trace
+against the left fixed point of `E_x`. -/
+private theorem sum_trace_defect
+    (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
+    (hΛ : ∀ x, ∑ i, (A x i)ᴴ * Λ x * A x i = (r x : ℂ) • Λ x)
+    (hρpos : ∀ x, (ρ x).PosDef) {x z : X} {t : ℝ} (c : ℝ)
+    {Y : Matrix (n x) (n z) ℂ} (hY : blockTransfer A x z Y = (t : ℂ) • Y) :
+    ∑ i, (Λ x * ((A x i * Y - (c : ℂ) • (Y * (ρ z)⁻¹ * A z i * ρ z)) * (ρ z)⁻¹ *
+        (A x i * Y - (c : ℂ) • (Y * (ρ z)⁻¹ * A z i * ρ z))ᴴ)).trace =
+      ((r x - 2 * c * t + c ^ 2 * r z : ℝ) : ℂ) * (Λ x * (Y * (ρ z)⁻¹ * Yᴴ)).trace := by
+  have hu : IsUnit (ρ z).det := (Matrix.isUnit_iff_isUnit_det _).mp (hρpos z).isUnit
+  have hinv : ((ρ z)⁻¹)ᴴ = (ρ z)⁻¹ := (hρpos z).inv.isHermitian.eq
+  set Z := Y * (ρ z)⁻¹ * Yᴴ with hZ
+  have hYstar : ∑ i, A z i * Yᴴ * (A x i)ᴴ = (t : ℂ) • Yᴴ := by
+    have := congrArg Matrix.conjTranspose hY
+    simpa [blockTransfer, Matrix.conjTranspose_sum, Matrix.mul_assoc] using this
+  have hterm (i : I) : (A x i * Y - (c : ℂ) • (Y * (ρ z)⁻¹ * A z i * ρ z)) * (ρ z)⁻¹ *
+        (A x i * Y - (c : ℂ) • (Y * (ρ z)⁻¹ * A z i * ρ z))ᴴ = A x i * Z * (A x i)ᴴ -
+      (c : ℂ) • ((A x i * Y * (A z i)ᴴ) * ((ρ z)⁻¹ * Yᴴ)) -
+      (c : ℂ) • (Y * (ρ z)⁻¹ * (A z i * Yᴴ * (A x i)ᴴ)) +
+      ((c : ℂ) * c) • (Y * (ρ z)⁻¹ * (A z i * ρ z * (A z i)ᴴ) * ((ρ z)⁻¹ * Yᴴ)) := by
+    have h₁ (M : Matrix (n z) (n x) ℂ) : ρ z * ((ρ z)⁻¹ * M) = M :=
+      Matrix.mul_nonsing_inv_cancel_left _ _ hu
+    have h₂ (M : Matrix (n z) (n x) ℂ) : (ρ z)⁻¹ * (ρ z * M) = M :=
+      Matrix.nonsing_inv_mul_cancel_left _ _ hu
+    simp only [hZ, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, Matrix.conjTranspose_mul,
+      hinv, (hρpos z).isHermitian.eq, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
+      Matrix.mul_smul, Matrix.mul_assoc, h₁, h₂, smul_sub, smul_smul, Complex.star_def,
+      Complex.conj_ofReal]
+    abel
+  have hYY : ∑ i, A x i * Y * (A z i)ᴴ = (t : ℂ) • Y := hY
+  have hzz : ∑ i, A z i * ρ z * (A z i)ᴴ = (r z : ℂ) • ρ z := hρ z
+  have hcyc (i : I) : (Λ x * (A x i * Z * (A x i)ᴴ)).trace =
+      ((A x i)ᴴ * Λ x * A x i * Z).trace := by
+    rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
+    simp only [Matrix.mul_assoc]
+  have hZZ : Y * (ρ z)⁻¹ * ρ z * ((ρ z)⁻¹ * Yᴴ) = Z := by
+    rw [Matrix.nonsing_inv_mul_cancel_right _ _ hu, hZ, Matrix.mul_assoc]
+  have hZ' : Y * ((ρ z)⁻¹ * Yᴴ) = Z := by rw [hZ, Matrix.mul_assoc]
+  have hsum : ∑ i, (A x i * Y - (c : ℂ) • (Y * (ρ z)⁻¹ * A z i * ρ z)) * (ρ z)⁻¹ *
+        (A x i * Y - (c : ℂ) • (Y * (ρ z)⁻¹ * A z i * ρ z))ᴴ =
+      ∑ i, A x i * Z * (A x i)ᴴ + ((-(2 * c * t) + c ^ 2 * r z : ℝ) : ℂ) • Z := by
+    simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum,
+      ← Matrix.sum_mul, ← Matrix.mul_sum, hYY, hYstar, hzz, Matrix.smul_mul, Matrix.mul_smul,
+      hZZ, hZ', ← hZ]
+    push_cast
+    module
+  rw [← Matrix.trace_sum, ← Matrix.mul_sum, hsum, Matrix.mul_add, Matrix.trace_add,
+    Matrix.mul_sum, Matrix.trace_sum, Finset.sum_congr rfl fun i _ ↦ hcyc i,
+    ← Matrix.trace_sum, ← Matrix.sum_mul, hΛ x, Matrix.smul_mul, Matrix.trace_smul,
+    Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul, smul_eq_mul]
+  push_cast
+  ring
 
-With `D_i = A_x^i Y - Y ρ_z⁻¹ A_z^i ρ_z` one has
-`∑ i, D_i ρ_z⁻¹ D_i† = E_x(Y ρ_z⁻¹ Y†) - r Y ρ_z⁻¹ Y†`, whose trace against the left fixed point
-of `E_x` vanishes. -/
+omit [Fintype X] in
+private theorem trace_defect_nonneg (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef)
+    {x z : X} (D : Matrix (n x) (n z) ℂ) : 0 ≤ (Λ x * (D * (ρ z)⁻¹ * Dᴴ)).trace :=
+  Matrix.PosSemidef.trace_mul_nonneg (hΛpos x).posSemidef
+    ((hρpos z).inv.posSemidef.mul_mul_conjTranspose_same _)
+
+omit [Fintype X] in
+private theorem eq_zero_of_trace_defect (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef)
+    {x z : X} {D : Matrix (n x) (n z) ℂ} (h : (Λ x * (D * (ρ z)⁻¹ * Dᴴ)).trace = 0) : D = 0 := by
+  have hD : D * (ρ z)⁻¹ * Dᴴ = 0 := Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
+    ((hρpos z).inv.posSemidef.mul_mul_conjTranspose_same _) (hΛpos x) h
+  refine Matrix.conjTranspose_mul_self_eq_zero.mp <|
+    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
+      (Matrix.posSemidef_conjTranspose_mul_self D) (hρpos z).inv ?_
+  rw [Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.trace_mul_comm, hD, Matrix.trace_zero]
+
+omit [Fintype X] in
+/-- A real eigenvalue `t` of the mixed transfer map of two blocks satisfies `t² ≤ r_x r_z`. -/
+theorem sq_le_of_blockTransfer_eq (hpos : ∀ x, 0 < r x)
+    (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
+    (hΛ : ∀ x, ∑ i, (A x i)ᴴ * Λ x * A x i = (r x : ℂ) • Λ x)
+    (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef) {x z : X} {t : ℝ}
+    {Y : Matrix (n x) (n z) ℂ} (hY0 : Y ≠ 0) (hY : blockTransfer A x z Y = (t : ℂ) • Y) :
+    t ^ 2 ≤ r x * r z := by
+  have hZ : 0 < (Λ x * (Y * (ρ z)⁻¹ * Yᴴ)).trace :=
+    lt_of_le_of_ne (trace_defect_nonneg hρpos hΛpos Y)
+      fun h ↦ hY0 (eq_zero_of_trace_defect hρpos hΛpos h.symm)
+  have hsum := sum_trace_defect hρ hΛ hρpos (t / r z) hY
+  have h0 : 0 ≤ ((r x - 2 * (t / r z) * t + (t / r z) ^ 2 * r z : ℝ) : ℂ) *
+      (Λ x * (Y * (ρ z)⁻¹ * Yᴴ)).trace :=
+    hsum ▸ Finset.sum_nonneg fun i _ ↦ trace_defect_nonneg hρpos hΛpos _
+  have h1 : (0 : ℝ) ≤ r x - 2 * (t / r z) * t + (t / r z) ^ 2 * r z := by
+    by_contra hneg
+    have hneg' : ((r x - 2 * (t / r z) * t + (t / r z) ^ 2 * r z : ℝ) : ℂ) < 0 := by
+      exact_mod_cast not_le.mp hneg
+    exact (mul_neg_of_neg_of_pos hneg' hZ).not_ge h0
+  have hz := hpos z
+  have h2 : r x - 2 * (t / r z) * t + (t / r z) ^ 2 * r z = r x - t ^ 2 / r z := by
+    field_simp; ring
+  rw [h2, sub_nonneg, div_le_iff₀ hz] at h1
+  exact h1
+
+omit [Fintype X] in
+/-- An eigenvector of a mixed transfer map at the common Perron value intertwines the two
+blocks. -/
 theorem mul_eq_mul_of_blockTransfer_eq
     (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
     (hΛ : ∀ x, ∑ i, (A x i)ᴴ * Λ x * A x i = (r x : ℂ) • Λ x)
     (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef) {x z : X} (hr : r x = r z)
     {Y : Matrix (n x) (n z) ℂ} (hY : blockTransfer A x z Y = (r x : ℂ) • Y) (i : I) :
     A x i * Y = Y * (ρ z)⁻¹ * A z i * ρ z := by
-  have hu : IsUnit (ρ z).det := (Matrix.isUnit_iff_isUnit_det _).mp (hρpos z).isUnit
-  have hinv : ((ρ z)⁻¹)ᴴ = (ρ z)⁻¹ := (hρpos z).inv.isHermitian.eq
-  set D : I → Matrix (n x) (n z) ℂ := fun i ↦ A x i * Y - Y * (ρ z)⁻¹ * A z i * ρ z with hD
-  set Z := Y * (ρ z)⁻¹ * Yᴴ with hZ
-  have hYstar : ∑ i, A z i * Yᴴ * (A x i)ᴴ = (r x : ℂ) • Yᴴ := by
-    have := congrArg Matrix.conjTranspose hY
-    simpa [blockTransfer, Matrix.conjTranspose_sum, Matrix.mul_assoc] using this
-  have hsum : ∑ i, D i * (ρ z)⁻¹ * (D i)ᴴ = ∑ i, A x i * Z * (A x i)ᴴ - (r x : ℂ) • Z := by
-    have hterm (i : I) : D i * (ρ z)⁻¹ * (D i)ᴴ = A x i * Z * (A x i)ᴴ -
-        (A x i * Y * (A z i)ᴴ) * ((ρ z)⁻¹ * Yᴴ) - Y * (ρ z)⁻¹ * (A z i * Yᴴ * (A x i)ᴴ) +
-        Y * (ρ z)⁻¹ * (A z i * ρ z * (A z i)ᴴ) * ((ρ z)⁻¹ * Yᴴ) := by
-      have h₁ (M : Matrix (n z) (n x) ℂ) : ρ z * ((ρ z)⁻¹ * M) = M :=
-        Matrix.mul_nonsing_inv_cancel_left _ _ hu
-      have h₂ (M : Matrix (n z) (n x) ℂ) : (ρ z)⁻¹ * (ρ z * M) = M :=
-        Matrix.nonsing_inv_mul_cancel_left _ _ hu
-      simp only [hD, hZ, Matrix.conjTranspose_sub, Matrix.conjTranspose_mul, hinv,
-        (hρpos z).isHermitian.eq, Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_assoc, h₁, h₂]
-      abel
-    have hYY : ∑ i, A x i * Y * (A z i)ᴴ = (r x : ℂ) • Y := hY
-    have hzz : ∑ i, A z i * ρ z * (A z i)ᴴ = (r z : ℂ) • ρ z := hρ z
-    simp only [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Matrix.sum_mul,
-      ← Matrix.mul_sum, hYY, hYstar, hzz, ← hr, Matrix.smul_mul, Matrix.mul_smul]
-    have : Y * (ρ z)⁻¹ * ρ z * ((ρ z)⁻¹ * Yᴴ) = Z := by
-      rw [Matrix.nonsing_inv_mul_cancel_right _ _ hu, hZ, Matrix.mul_assoc]
-    rw [this, ← Matrix.mul_assoc]
-    abel
-  have htr : ∑ i, (Λ x * (D i * (ρ z)⁻¹ * (D i)ᴴ)).trace = 0 := by
-    have hcyc (i : I) : (Λ x * (A x i * Z * (A x i)ᴴ)).trace =
-        ((A x i)ᴴ * Λ x * A x i * Z).trace := by
-      rw [← Matrix.mul_assoc, Matrix.trace_mul_comm]
-      simp only [Matrix.mul_assoc]
-    rw [← Matrix.trace_sum, ← Matrix.mul_sum, hsum, Matrix.mul_sub, Matrix.trace_sub,
-      Matrix.mul_sum, Matrix.trace_sum]
-    simp only [hcyc]
-    rw [← Matrix.trace_sum, ← Matrix.sum_mul, hΛ x]
-    simp
-  have hpsd (i : I) : (D i * (ρ z)⁻¹ * (D i)ᴴ).PosSemidef :=
-    (hρpos z).inv.posSemidef.mul_mul_conjTranspose_same _
-  have hzero : (Λ x * (D i * (ρ z)⁻¹ * (D i)ᴴ)).trace = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦
-      Matrix.PosSemidef.trace_mul_nonneg (hΛpos x).posSemidef (hpsd i)).mp htr i (Finset.mem_univ i)
-  have hDi : D i * (ρ z)⁻¹ * (D i)ᴴ = 0 :=
-    Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero (hpsd i) (hΛpos x) hzero
-  have hDz : D i = 0 := by
-    refine Matrix.conjTranspose_mul_self_eq_zero.mp <|
-      Matrix.posSemidef_eq_zero_of_posDef_trace_mul_eq_zero
-        (Matrix.posSemidef_conjTranspose_mul_self (D i)) (hρpos z).inv ?_
-    rw [Matrix.trace_mul_comm, Matrix.mul_assoc, Matrix.trace_mul_comm, hDi, Matrix.trace_zero]
-  exact sub_eq_zero.mp hDz
+  have hsum := sum_trace_defect hρ hΛ hρpos 1 hY
+  rw [show r x - 2 * 1 * r x + 1 ^ 2 * r z = 0 by rw [hr]; ring, Complex.ofReal_zero,
+    zero_mul] at hsum
+  have h := eq_zero_of_trace_defect hρpos hΛpos
+    ((Finset.sum_eq_zero_iff_of_nonneg fun i _ ↦ trace_defect_nonneg hρpos hΛpos _).mp hsum i
+      (Finset.mem_univ i))
+  simpa only [Complex.ofReal_one, one_smul, sub_eq_zero] using h
 
 omit [Fintype X] in
 /-- Blocks whose letters span all tuples of matrices have the fixed-point data required above.
@@ -361,6 +415,68 @@ private theorem exists_coupling (h : SliceAction O A W V)
     rw [hρ.cross x z (Ne.symm hz) ((hr x y μ).trans (hr' y z ν)) _ (hfix μ z ν)]
     simp [blockTransfer]
   · simp
+
+/-- An edge `x → y` of the action of `O` continues to an edge `y → z` of the action of `O†`
+along which the Perron values satisfy `r_y² ≤ r_x r_z`. -/
+private theorem exists_edge_sq_le (h : SliceAction O A W V)
+    (h' : SliceAction (fun β α ↦ (O β α)ᴴ) A W' V') {r : X → ℝ}
+    {ρ Λ : ∀ x, Matrix (n x) (n x) ℂ} (hpos : ∀ x, 0 < r x)
+    (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
+    (hΛ : ∀ x, ∑ i, (A x i)ᴴ * Λ x * A x i = (r x : ℂ) • Λ x)
+    (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef) [∀ x, Nonempty (n x)]
+    {x y : X} (μ : m x y) : ∃ z, Nonempty (m' y z) ∧ r y ^ 2 ≤ r x * r z := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  have hcarry (z : X) (ν : m' y z) : carry W V' x y z μ ν (ρ y) = 0 := by
+    by_contra h0
+    refine (hcon z ⟨ν⟩).not_ge (sq_le_of_blockTransfer_eq hpos hρ hΛ hρpos hΛpos h0 ?_)
+    rw [← carry_blockTransfer h h', hρ]
+    simp only [carry, Matrix.mul_smul, Matrix.smul_mul, Finset.smul_sum]
+  have hW (β : κ) : W x y μ β = 0 := by
+    have hmain := mul_blockTransfer h h' x y μ (ρ y) β
+    have hzero (z : X) : blockTransfer A x z (0 : Matrix (n x) (n z) ℂ) = 0 := by
+      simp only [blockTransfer, Matrix.mul_zero, Matrix.zero_mul, Finset.sum_const_zero]
+    simp only [hρ y, hcarry, hzero, Matrix.zero_mul,
+      Finset.sum_const_zero, Matrix.mul_smul] at hmain
+    have h0 := (smul_eq_zero.mp hmain).resolve_left (by exact_mod_cast (hpos y).ne')
+    have hu : IsUnit (ρ y).det := (Matrix.isUnit_iff_isUnit_det _).mp (hρpos y).isUnit
+    rw [← Matrix.mul_nonsing_inv_cancel_right _ (W x y μ β) hu, h0, Matrix.zero_mul]
+  have h1 := h.same x y μ μ
+  simp only [hW, Matrix.mul_zero, Finset.sum_const_zero, ite_true] at h1
+  obtain ⟨i⟩ := (inferInstance : Nonempty (n y))
+  simpa using congrFun (congrFun h1 i) i
+
+/-- **Equal Perron values along the action.** If the actions of `O` and of its adjoint have
+reciprocal supports, all blocks connected by the action have the same Perron value. No
+normalization of the blocks is assumed. -/
+theorem perron_eq (h : SliceAction O A W V) (h' : SliceAction (fun β α ↦ (O β α)ᴴ) A W' V')
+    {r : X → ℝ} {ρ Λ : ∀ x, Matrix (n x) (n x) ℂ} (hpos : ∀ x, 0 < r x)
+    (hρ : ∀ x, blockTransfer A x x (ρ x) = (r x : ℂ) • ρ x)
+    (hΛ : ∀ x, ∑ i, (A x i)ᴴ * Λ x * A x i = (r x : ℂ) • Λ x)
+    (hρpos : ∀ x, (ρ x).PosDef) (hΛpos : ∀ x, (Λ x).PosDef) [∀ x, Nonempty (n x)]
+    (hrec : ∀ x y, Nonempty (m x y) ↔ Nonempty (m' y x)) (x y : X) (μ : m x y) : r x = r y := by
+  classical
+  by_contra hne
+  let bad : Finset (X × X) := Finset.univ.filter fun p ↦ Nonempty (m p.1 p.2) ∧ r p.1 ≠ r p.2
+  obtain ⟨⟨u, v⟩, huv, hmax⟩ := bad.exists_max_image (fun p ↦ max (r p.1) (r p.2))
+    ⟨(x, y), by simp [bad, hne, Nonempty.intro μ]⟩
+  simp only [bad, Finset.mem_filter, Finset.mem_univ, true_and, Prod.forall] at huv hmax
+  obtain ⟨⟨τ⟩, huv⟩ := huv
+  have h'' : SliceAction (fun β α ↦ ((fun β α ↦ (O β α)ᴴ) β α)ᴴ) A W V := by
+    simpa only [Matrix.conjTranspose_conjTranspose] using h
+  rcases lt_or_gt_of_ne huv with hlt | hlt
+  · obtain ⟨z, hz, hle⟩ := exists_edge_sq_le h h' hpos hρ hΛ hρpos hΛpos τ
+    have hzv : r v < r z := by nlinarith [hpos u, hpos v, hpos z]
+    have := hmax z v ⟨(hrec z v).mpr hz, hzv.ne'⟩
+    rw [max_eq_left hzv.le, max_eq_right hlt.le] at this
+    exact this.not_gt hzv
+  · obtain ⟨τ'⟩ := (hrec u v).mp ⟨τ⟩
+    obtain ⟨z, hz, hle⟩ := exists_edge_sq_le h' h'' hpos hρ hΛ hρpos hΛpos τ'
+    have hzu : r u < r z := by nlinarith [hpos u, hpos v, hpos z]
+    have := hmax u z ⟨hz, hzu.ne⟩
+    rw [max_eq_right hzu.le, max_eq_left hlt.le] at this
+    exact this.not_gt hzu
 
 variable {r : X → ℂ} {ρ Λ : ∀ x, Matrix (n x) (n x) ℂ}
 
