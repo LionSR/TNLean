@@ -58,10 +58,8 @@ the number $Np$ of original sites.
 \begin{lemma}[Local spaces under coisometric reconstruction]
     \label{lem:coisometric_reconstruction_local_space}
     \lean{MPSTensor.groundSpace_eq_of_coisometry_reconstruction}
-    \lean{MPTensor.CanonicalFormData.%
-        groundSpace_block_eq_iSup_representatives}
     \leanok
-    \uses{def:ground_space_parent,thm:block_sum_local_ground_space}
+    \uses{def:ground_space_parent}
     Let $A=(A^i)$ and $C=(C^i)$ have the same physical alphabet, and suppose
     there is a coisometry $U:\C^D\to\C^n$ such that
     $UU^\dagger=I_n$ and $A^i=U^\dagger C^iU$ for every $i$. Then, for every
@@ -70,13 +68,6 @@ the number $Np$ of original sites.
         G_L(A) & =G_L(C).
         \label{eq:coisometric_reconstruction_local_space}
     \end{align}
-    In particular, if $(A_j)_{j=1}^g$ are the distinct BNT representatives
-    selected from explicit canonical-form data for $A$, then, for $p,L\geq1$,
-    \begin{align}
-        G_L\!\left(A^{[p]}\right)
-         & =\bigvee_{j=1}^{g}G_L\!\left(A_j^{[p]}\right).
-        \label{eq:cpsv_blocked_representative_local_space}
-    \end{align}
     Identity~(\ref{eq:coisometric_reconstruction_local_space}) is a derived trace identity for an exact coisometric
     reconstruction. It is not the direct-sum canonical-form equation
     of CPSV16.
@@ -84,7 +75,6 @@ the number $Np$ of original sites.
 
 \begin{proof}
     \leanok
-    \uses{thm:ph_canonical_representative_local_spaces,thm:blocked_local_ground_space_transport}
     For every word $w$ of positive length,
     $A^w=U^\dagger C^wU$. Cyclicity of the trace gives
     \begin{align}
@@ -96,13 +86,31 @@ the number $Np$ of original sites.
         \label{eq:gamma_lc_from_u_adj}
     \end{align}
     where (\ref{eq:gamma_lc_from_u_adj}) uses $UU^\dagger=I_n$, proving
-    (\ref{eq:coisometric_reconstruction_local_space}). For explicit
-    canonical-form data,
+    (\ref{eq:coisometric_reconstruction_local_space}).
+\end{proof}
+
+\begin{lemma}[Local spaces of a blocked canonical tensor]
+    \label{lem:blocked_canonical_representative_local_space}
+    \lean{MPTensor.CanonicalFormData.%
+        groundSpace_block_eq_iSup_representatives}
+    \leanok
+    \uses{def:ground_space_parent}
+    Let $(A_j)_{j=1}^g$ be the distinct BNT representatives
+    selected from explicit canonical-form data for $A$. Then, for $p,L\geq1$,
+    \begin{align}
+        G_L\!\left(A^{[p]}\right)
+         & =\bigvee_{j=1}^{g}G_L\!\left(A_j^{[p]}\right).
+        \label{eq:cpsv_blocked_representative_local_space}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{thm:ph_canonical_representative_local_spaces,thm:blocked_local_ground_space_transport}
     Lemma~\ref{thm:ph_canonical_representative_local_spaces} gives
     $G_{pL}(A)=\bigvee_jG_{pL}(A_j)$, and
     Lemma~\ref{thm:blocked_local_ground_space_transport} transports both sides
-    to $L$ blocked sites, proving
-    (\ref{eq:cpsv_blocked_representative_local_space}).
+    to $L$ blocked sites.
 \end{proof}
 
 \begin{lemma}[Spanning clause at a simultaneous injectivity length]
@@ -230,7 +238,7 @@ the number $Np$ of original sites.
 
 \begin{proof}
     \leanok
-    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:canonical_bounded_range_ground_space,thm:cpsv_bnt_blocked_simultaneous_span,thm:cpsv_bnt_positive_blocking,lem:coisometric_reconstruction_local_space,thm:block_sum_local_ground_space,thm:ph_block_ground_space_at_simultaneous_injectivity,lem:parent_spanning_of_local_space_eq,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
+    \uses{thm:cpsv_canonical_form_bnt_refinement,thm:canonical_bounded_range_ground_space,thm:cpsv_bnt_blocked_simultaneous_span,thm:cpsv_bnt_positive_blocking,lem:blocked_canonical_representative_local_space,thm:block_sum_local_ground_space,thm:ph_block_ground_space_at_simultaneous_injectivity,lem:parent_spanning_of_local_space_eq,thm:parent_hamiltonian_kernel_eq_chain_ground_space}
     Lemma~\ref{thm:canonical_bounded_range_ground_space} provides a length
     $p\geq1$ with $p+1\leq3D^5$ at which the word tuples of the distinct normal
     representatives $A_j$ span the product of their full matrix algebras.
@@ -244,7 +252,7 @@ the number $Np$ of original sites.
          & =\spn\left\{\ket{V^{(N)}(A_j^{[p]})}:1\leq j\leq g\right\}.
         \label{eq:cpsv_blocked_representative_parent_spanning}
     \end{align}
-    Lemma~\ref{lem:coisometric_reconstruction_local_space} gives
+    Lemma~\ref{lem:blocked_canonical_representative_local_space} gives
     \begin{align}
         G_2(A^{[p]})
          & =\bigvee_{j=1}^{g}G_2(A_j^{[p]})=G_2(C).
