@@ -14,7 +14,7 @@ public import TNLean.MPS.Tensor.Words.TracePairing
 public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.FlagExistence
+public import TNLean.MPS.FundamentalTheorem.Arbitrary.InvariantFlags
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.FundamentalTheorem.WordModule.ReachableSubspace
@@ -53,8 +53,8 @@ letter of `C`; when `C` is irreducible these are the nonzero scalars by Schur's 
   `MPSTensor.exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec`,
   `MPSTensor.exists_linearEquiv_forall_asModuleEquiv_eq_mulVec`.
 * `MPTensor.IsReduction.exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable`,
-  `MPTensor.IsReduction.exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq`,
-  `IsReduction.exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol_inr_eq`.
+  `MPTensor.IsReduction.exists_multiBlockCompression_left_eq_and_right_eq`,
+  `MPTensor.IsReduction.exists_multiBlockCompression_leftRow_inr_eq_and_rightCol_inr_eq`.
 -/
 
 @[expose] public section
@@ -67,12 +67,12 @@ namespace MPSTensor
 
 open WordAlgebra
 
-variable {d D c : ℕ} {B : MPSTensor d D} {C : MPSTensor d c}
+variable {α : Type*} {D c : ℕ} {B : MPTensor α (Fin D)} {C : MPTensor α (Fin c)}
 
 /-! ### Auxiliary facts -/
 
 /-- Membership in a word-algebra submodule through its image in coordinates. -/
-theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra (Fin d)) B.WordModule}
+theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra α) B.WordModule}
     {V : Submodule ℂ (Fin D → ℂ)}
     (hK : (K.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = V)
     {x : B.WordModule} : x ∈ K ↔ B.wordRep.asModuleEquiv x ∈ V := by
@@ -84,32 +84,32 @@ theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra (Fin d)) B.WordModule}
     rwa [(B.wordRep.asModuleEquiv).injective hyx] at hy
 
 /-- The matrix of a word-algebra endomorphism of the word module of `C`. -/
-private noncomputable def endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
+private noncomputable def endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra α] C.WordModule) :
     Matrix (Fin c) (Fin c) ℂ :=
   LinearMap.toMatrix'
     ((C.wordRep.asModuleEquiv.symm.trans ((φ.restrictScalars ℂ).trans C.wordRep.asModuleEquiv) :
       (Fin c → ℂ) ≃ₗ[ℂ] (Fin c → ℂ)) : (Fin c → ℂ) →ₗ[ℂ] (Fin c → ℂ))
 
-private theorem endMatrix_mulVec (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
+private theorem endMatrix_mulVec (φ : C.WordModule ≃ₗ[WordAlgebra α] C.WordModule)
     (v : Fin c → ℂ) :
     endMatrix φ *ᵥ v = C.wordRep.asModuleEquiv (φ (C.wordRep.asModuleEquiv.symm v)) := by
   rw [endMatrix, LinearMap.toMatrix'_mulVec]
   rfl
 
-private theorem endMatrix_mulVec_asModuleEquiv (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)]
+private theorem endMatrix_mulVec_asModuleEquiv (φ : C.WordModule ≃ₗ[WordAlgebra α]
     C.WordModule)
     (y : C.WordModule) :
     endMatrix φ *ᵥ C.wordRep.asModuleEquiv y = C.wordRep.asModuleEquiv (φ y) := by
   rw [endMatrix_mulVec, LinearEquiv.symm_apply_apply]
 
-private theorem isUnit_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
+private theorem isUnit_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra α] C.WordModule) :
     IsUnit (endMatrix φ) := by
   refine ⟨⟨endMatrix φ, endMatrix φ.symm, ?_, ?_⟩, rfl⟩ <;>
   · refine Matrix.mulVec_injective <| funext fun v => ?_
     simp [← Matrix.mulVec_mulVec, endMatrix_mulVec]
 
-private theorem commute_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
-    (i : Fin d) :
+private theorem commute_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra α] C.WordModule)
+    (i : α) :
     Commute (endMatrix φ) (C i) := by
   refine Matrix.mulVec_injective <| funext fun v => ?_
   obtain ⟨y, rfl⟩ := C.wordRep.asModuleEquiv.surjective v
@@ -122,8 +122,8 @@ private theorem commute_endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)]
 /-- A section and an extension of `q ρ` through a subquotient form a reduction pair (the converse
 half of the classification of reduction pairs). -/
 private theorem isReduction_of_section_of_extension
-    {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
-    (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) {P : Matrix (Fin c) (Fin D) ℂ}
+    {K U : Submodule (WordAlgebra α) B.WordModule}
+    (q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule) {P : Matrix (Fin c) (Fin D) ℂ}
     {E : Matrix (Fin D) (Fin c) ℂ}
     (hE : ∀ v : Fin c → ℂ, ∃ u : U, B.wordRep.asModuleEquiv (u : B.WordModule) = E *ᵥ v ∧
       C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v)
@@ -135,15 +135,15 @@ private theorem isReduction_of_section_of_extension
   · obtain ⟨u, hu, hqu⟩ := hE v
     rw [← Matrix.mulVec_mulVec, ← hu, hP u, hqu, Matrix.one_mulVec]
   · obtain ⟨u, hu, hqu⟩ := hE v
-    have h1 := hP ((ofWord w : WordAlgebra (Fin d)) • u)
+    have h1 := hP ((ofWord w : WordAlgebra α) • u)
     rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, map_smul,
       asModuleEquiv_ofWord_smul, hqu] at h1
     simpa only [← Matrix.mulVec_mulVec] using h1
 
 /-- Every isomorphism `q` from a subquotient to the word module of `C` has a linear section and a
 linear extension. -/
-private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
-    (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
+private theorem exists_section_and_extension {K U : Submodule (WordAlgebra α) B.WordModule}
+    (q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule) :
     ∃ (P : Matrix (Fin c) (Fin D) ℂ) (E : Matrix (Fin D) (Fin c) ℂ),
       (∀ v : Fin c → ℂ, ∃ u : U, B.wordRep.asModuleEquiv (u : B.WordModule) = E *ᵥ v ∧
         C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v) ∧
@@ -157,9 +157,9 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
         rfl
       map_smul' := fun a u => by
         have hsm : (⟨(a • u).val, (a • u).property⟩ : U) =
-            (algebraMap ℂ (WordAlgebra (Fin d)) a) • (⟨u.val, u.property⟩ : U) := by
+            (algebraMap ℂ (WordAlgebra α) a) • (⟨u.val, u.property⟩ : U) := by
           apply Subtype.ext
-          change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra (Fin d)) a)
+          change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra α) a)
               • (u : B.WordModule)
           rw [algebraMap_smul]
         rw [hsm, Submodule.Quotient.mk_smul, map_smul, algebraMap_smul, map_smul,
@@ -187,8 +187,8 @@ reduction pair from `B` to `C` exists if and only if the word module of `C` is i
 subquotient `U / K` of the word module of `B`, for invariant subspaces `K ≤ U`. -/
 theorem exists_isReduction_iff_exists_le_and_nonempty_linearEquiv :
     (∃ (P : Matrix (Fin c) (Fin D) ℂ) (E : Matrix (Fin D) (Fin c) ℂ), IsReduction B C P E) ↔
-      ∃ K U : Submodule (WordAlgebra (Fin d)) B.WordModule, K ≤ U ∧
-        Nonempty (Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) := by
+      ∃ K U : Submodule (WordAlgebra α) B.WordModule, K ≤ U ∧
+        Nonempty (Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule) := by
   constructor
   · rintro ⟨P, E, h⟩
     obtain ⟨U', K', hKU, -, -, hq⟩ := h.exists_quotient_linearEquiv_wordModule
@@ -199,13 +199,13 @@ theorem exists_isReduction_iff_exists_le_and_nonempty_linearEquiv :
 
 section Subquotient
 
-variable {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
+variable {K U : Submodule (WordAlgebra α) B.WordModule}
 
 /-- **Linear sections through a subquotient**. For
 invariant subspaces `K`, `U` of the word module of `B`, an isomorphism `q` from `U / K` to the word
 module of `C` and the quotient map `ρ : U → U / K`, the matrix `E` (`D × c`) is a linear section of
 `q ρ`: for every `v ∈ ℂ^c` the vector `E v` lies in `U` and `q (ρ (E v)) = v`. -/
-def IsSubquotSection (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
+def IsSubquotSection (q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule)
     (E : Matrix (Fin D) (Fin c) ℂ) : Prop :=
   ∀ v : Fin c → ℂ, ∃ u : U, B.wordRep.asModuleEquiv (u : B.WordModule) = E *ᵥ v ∧
     C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u)) = v
@@ -214,7 +214,7 @@ def IsSubquotSection (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.Wo
 invariant subspaces `K`, `U` of the word module of `B`, an isomorphism `q` from `U / K` to the word
 module of `C` and the quotient map `ρ : U → U / K`, the matrix `P` (`c × D`) extends `q ρ` from `U`
 to `ℂ^D`: `P u = q (ρ u)` for every `u ∈ U`. -/
-def IsSubquotExtension (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule)
+def IsSubquotExtension (q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule)
     (P : Matrix (Fin c) (Fin D) ℂ) : Prop :=
   ∀ u : U, P *ᵥ B.wordRep.asModuleEquiv (u : B.WordModule) =
     C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk u))
@@ -228,13 +228,13 @@ section of `q ρ` and `P` extends `q ρ` from `U` to `ℂ^D`. -/
 theorem isReduction_iff_exists_isSubquotSection_and_isSubquotExtension
     {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ} :
     IsReduction B C P E ↔
-      ∃ (K U : Submodule (WordAlgebra (Fin d)) B.WordModule) (_ : K ≤ U)
-        (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule),
+      ∃ (K U : Submodule (WordAlgebra α) B.WordModule) (_ : K ≤ U)
+        (q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule),
         IsSubquotSection q E ∧ IsSubquotExtension q P := by
   constructor
   · intro h
     obtain ⟨U', K', f, hKU, hU, -, hsurj, hker, hf⟩ := h.exists_surjective_wordModule_ker_eq
-    let q : Submodule.subquot K' U' ≃ₗ[WordAlgebra (Fin d)] C.WordModule :=
+    let q : Submodule.subquot K' U' ≃ₗ[WordAlgebra α] C.WordModule :=
       (Submodule.quotEquivOfEq _ _ hker.symm).trans (f.quotKerEquivOfSurjective hsurj)
     have hq : ∀ u : U', q (Submodule.Quotient.mk u) = f u := fun u => by
       simp only [q, LinearEquiv.trans_apply, Submodule.quotEquivOfEq_mk,
@@ -251,13 +251,13 @@ theorem isReduction_iff_exists_isSubquotSection_and_isSubquotExtension
 
 section Parametrization
 
-variable {K U : Submodule (WordAlgebra (Fin d)) B.WordModule}
+variable {K U : Submodule (WordAlgebra α) B.WordModule}
 
 /-- **The sections differ by maps into `K`**. For fixed
 `K ≤ U` and `q`, if `E` is a linear section of `q ρ`, then `E'` is one exactly when `E' - E` maps
 `ℂ^c` into `K`. -/
 theorem IsSubquotSection.isSubquotSection_iff_forall_sub_mulVec_mem
-    {q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule} {E : Matrix (Fin D) (Fin c) ℂ}
+    {q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule} {E : Matrix (Fin D) (Fin c) ℂ}
     (hE : IsSubquotSection q E) (hKU : K ≤ U) {E' : Matrix (Fin D) (Fin c) ℂ} :
     IsSubquotSection q E' ↔
       ∀ v : Fin c → ℂ, (B.wordRep.asModuleEquiv).symm ((E' - E) *ᵥ v) ∈ K := by
@@ -285,7 +285,7 @@ theorem IsSubquotSection.isSubquotSection_iff_forall_sub_mulVec_mem
 fixed `K ≤ U` and `q`, if `P` extends `q ρ`, then `P'` does exactly when `P' - P` vanishes on
 `U`. -/
 theorem IsSubquotExtension.isSubquotExtension_iff_forall_sub_mulVec_eq_zero
-    {q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule} {P : Matrix (Fin c) (Fin D) ℂ}
+    {q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule} {P : Matrix (Fin c) (Fin D) ℂ}
     (hP : IsSubquotExtension q P) {P' : Matrix (Fin c) (Fin D) ℂ} :
     IsSubquotExtension q P' ↔
       ∀ u : U, (P' - P) *ᵥ B.wordRep.asModuleEquiv (u : B.WordModule) = 0 := by
@@ -300,7 +300,7 @@ theorem IsSubquotExtension.isSubquotExtension_iff_forall_sub_mulVec_eq_zero
 isomorphisms `q`, `q'` from `U / K` to the word module of `C` differ by an invertible matrix
 commuting with every letter of `C`. -/
 theorem exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec
-    (q q' : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
+    (q q' : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule) :
     ∃ X : Matrix (Fin c) (Fin c) ℂ, IsUnit X ∧ (∀ i, Commute X (C i)) ∧
       ∀ y, C.wordRep.asModuleEquiv (q' y) = X *ᵥ C.wordRep.asModuleEquiv (q y) := by
   refine ⟨endMatrix (q.symm.trans q'), isUnit_endMatrix _, commute_endMatrix _, fun y => ?_⟩
@@ -310,16 +310,16 @@ theorem exists_isUnit_and_forall_commute_and_forall_asModuleEquiv_eq_mulVec
 with every letter of `C` turns an isomorphism `q` from `U / K` to the word module of `C` into
 another one, `X q`. -/
 theorem exists_linearEquiv_forall_asModuleEquiv_eq_mulVec
-    (q : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule) {X : Matrix (Fin c) (Fin c) ℂ}
+    (q : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule) {X : Matrix (Fin c) (Fin c) ℂ}
     (hX : IsUnit X) (hXC : ∀ i, Commute X (C i)) :
-    ∃ q' : Submodule.subquot K U ≃ₗ[WordAlgebra (Fin d)] C.WordModule,
+    ∃ q' : Submodule.subquot K U ≃ₗ[WordAlgebra α] C.WordModule,
       ∀ y, C.wordRep.asModuleEquiv (q' y) = X *ᵥ C.wordRep.asModuleEquiv (q y) := by
   let e : C.WordModule ≃ₗ[ℂ] C.WordModule := C.wordRep.asModuleEquiv.trans
     ((Matrix.toLinearEquiv' X hX.invertible).trans C.wordRep.asModuleEquiv.symm)
   have he : ∀ y, C.wordRep.asModuleEquiv (e y) = X *ᵥ C.wordRep.asModuleEquiv y := fun y => by
     simp only [e, LinearEquiv.trans_apply, LinearEquiv.apply_symm_apply]
     rfl
-  let φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule :=
+  let φ : C.WordModule ≃ₗ[WordAlgebra α] C.WordModule :=
     linearEquivOfLetter e fun i y => C.wordRep.asModuleEquiv.injective (by
       rw [he, asModuleEquiv_letter_smul, asModuleEquiv_letter_smul, he, Matrix.mulVec_mulVec,
         Matrix.mulVec_mulVec, (hXC i).eq])
@@ -332,7 +332,7 @@ section PairAux
 variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 
 /-- The remainder maps `U` into `K`. -/
-theorem reductionResidual_mulVec_mem_reachableKer (h : IsReduction B C P E) (i : Fin d)
+theorem reductionResidual_mulVec_mem_reachableKer (h : IsReduction B C P E) (i : α)
     {x : Fin D → ℂ} (hx : x ∈ reachable B E) :
     reductionResidual B C P E i *ᵥ x ∈ reachableKer B P E := by
   have hR : reductionResidual B C P E i *ᵥ x = B i *ᵥ x - E *ᵥ (C i *ᵥ (P *ᵥ x)) := by
@@ -344,7 +344,7 @@ theorem reductionResidual_mulVec_mem_reachableKer (h : IsReduction B C P E) (i :
 
 /-- On `K` the remainder words are the words of `B`. -/
 theorem evalWord_reductionResidual_mulVec_of_mem_reachableKer (h : IsReduction B C P E)
-    (w : List (Fin d)) {x : Fin D → ℂ} (hx : x ∈ reachableKer B P E) :
+    (w : List α) {x : Fin D → ℂ} (hx : x ∈ reachableKer B P E) :
     Kraus.evalWord (reductionResidual B C P E) w *ᵥ x = Kraus.evalWord B w *ᵥ x := by
   induction w with
   | nil => rfl
@@ -358,7 +358,7 @@ theorem evalWord_reductionResidual_mulVec_of_mem_reachableKer (h : IsReduction B
 
 /-- Modulo `U` the remainder words are the words of `B`. -/
 theorem evalWord_reductionResidual_mulVec_sub_mem_reachable (h : IsReduction B C P E)
-    (w : List (Fin d)) (y : Fin D → ℂ) :
+    (w : List α) (y : Fin D → ℂ) :
     Kraus.evalWord (reductionResidual B C P E) w *ᵥ y - Kraus.evalWord B w *ᵥ y ∈
       reachable B E := by
   induction w with
@@ -385,32 +385,32 @@ variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 positive bond dimension: the step `U / K` is the simple word module of `C`. -/
 private theorem exists_covBy_and_map_eq (h : IsReduction B C P E)
     (hirr : Matrix.IsIrreducibleAction C) (hc : 0 < c) :
-    ∃ K' U' : Submodule (WordAlgebra (Fin d)) B.WordModule, K' ⋖ U' ∧
+    ∃ K' U' : Submodule (WordAlgebra α) B.WordModule, K' ⋖ U' ∧
       (U'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
       (K'.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
-      Nonempty (Submodule.subquot K' U' ≃ₗ[WordAlgebra (Fin d)] C.WordModule) := by
+      Nonempty (Submodule.subquot K' U' ≃ₗ[WordAlgebra α] C.WordModule) := by
   obtain ⟨U', K', hKU, hU, hK, ⟨q⟩⟩ := h.exists_quotient_linearEquiv_wordModule
-  have : IsSimpleModule (WordAlgebra (Fin d)) C.WordModule :=
+  have : IsSimpleModule (WordAlgebra α) C.WordModule :=
     (isIrreducibleAction_and_pos_iff_isSimpleModule C).1 ⟨hirr, hc⟩
-  have hs : IsSimpleModule (WordAlgebra (Fin d)) (Submodule.subquot K' U') := IsSimpleModule.congr q
+  have hs : IsSimpleModule (WordAlgebra α) (Submodule.subquot K' U') := IsSimpleModule.congr q
   exact ⟨K', U', (covBy_iff_quot_is_simple hKU).2 hs, hU, hK, ⟨q⟩⟩
 
 /-- A step `K ⋖ U` of invariant subspaces is a pair of consecutive members of a composition
 series of the word module from `0` to the whole bond space. -/
 private theorem exists_compositionSeries_eq_of_covBy
-    {K' U' : Submodule (WordAlgebra (Fin d)) B.WordModule} (hcov : K' ⋖ U') :
-    ∃ s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule),
+    {K' U' : Submodule (WordAlgebra α) B.WordModule} (hcov : K' ⋖ U') :
+    ∃ s : CompositionSeries (Submodule (WordAlgebra α) B.WordModule),
       s.head = ⊥ ∧ s.last = ⊤ ∧ ∃ k : Fin s.length, s k.castSucc = K' ∧ s k.succ = U' := by
-  have : IsNoetherian (WordAlgebra (Fin d)) B.WordModule := isNoetherian_of_tower ℂ inferInstance
-  have : IsArtinian (WordAlgebra (Fin d)) B.WordModule := isArtinian_of_tower ℂ inferInstance
-  let s₀ : LTSeries (Submodule (WordAlgebra (Fin d)) B.WordModule) :=
+  have : IsNoetherian (WordAlgebra α) B.WordModule := isNoetherian_of_tower ℂ inferInstance
+  have : IsArtinian (WordAlgebra α) B.WordModule := isArtinian_of_tower ℂ inferInstance
+  let s₀ : LTSeries (Submodule (WordAlgebra α) B.WordModule) :=
     { length := 1
       toFun := ![K', U']
       step := fun i => by fin_cases i; exact hcov.lt }
   obtain ⟨t, i, hti, ht0, htl⟩ := LTSeries.exists_relSeries_covBy_and_head_eq_bot_and_last_eq_bot s₀
   have h0 : t (i 0) = K' := congrFun hti 0
   have h1 : t (i 1) = U' := congrFun hti 1
-  let tl : LTSeries (Submodule (WordAlgebra (Fin d)) B.WordModule) :=
+  let tl : LTSeries (Submodule (WordAlgebra α) B.WordModule) :=
     ⟨t.length, t.toFun, fun j => (t.step j).lt⟩
   have hmono : StrictMono t.toFun := tl.strictMono
   have hlt : i 0 < i 1 := by
@@ -434,6 +434,13 @@ private theorem exists_compositionSeries_eq_of_covBy
   · exact (congrArg t.toFun (Fin.ext rfl)).trans h0
   · exact (congrArg t.toFun (Fin.ext (by rw [Fin.val_succ]; exact hsucc.symm))).trans h1
 
+private theorem mul_blockProj_apply_of_fst_ne {m o : Type*} [DecidableEq o]
+    {n : o → ℕ} {k : o} (X : Matrix m (Fin (n k)) ℂ) (x : m) {y : Σ k, Fin (n k)} (hy : y.1 ≠ k) :
+    (X * Matrix.blockProj n k) x y = 0 := by
+  rw [Matrix.mul_apply]
+  exact Finset.sum_eq_zero fun j _ => by
+    rw [show Matrix.blockProj n k j y = 0 from Matrix.blockEmbed_apply_of_fst_ne hy j, mul_zero]
+
 /-- **Changing the coordinates of a reduction to a given pair** (the adapted basis).
 Let `Q₀` be a multi-block reduction of `B`, `b₀` a slot of `Q₀`, and `(P, E)` a reduction pair from
 `B` to the diagonal block of `b₀` whose subspaces `K`, `U` (`reachableKer`, `reachable`) are the
@@ -443,7 +450,7 @@ diagonal blocks such that the reduction `(σ, h g)` has the maps `P` and `E` at 
 consists of the old basis vectors before `b₀`, the columns of `E`, and the old basis vectors after
 `b₀` moved into `ker P`. -/
 private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [DecidableEq ι]
-    {Dι : ι → ℕ} {S : Finset ι} {C' : ∀ s, MPSTensor d (Dι s)}
+    {Dι : ι → ℕ} {S : Finset ι} {C' : ∀ s, MPTensor α (Fin (Dι s))}
     (Q₀ : MultiBlockCompression B S C') (b₀ : BlockIndex S Q₀.z)
     {P : Matrix (Fin (slotSize Dι b₀)) (Fin D) ℂ} {E : Matrix (Fin D) (Fin (slotSize Dι b₀)) ℂ}
     (h : IsReduction B (slotTensor C' b₀) P E)
@@ -460,190 +467,149 @@ private theorem exists_conjTriangular_leftRow_eq_and_rightCol_eq {ι : Type*} [D
       (Q₀.conjTriangular ht hμ hdiag).leftRow b₀ = P ∧
         (Q₀.conjTriangular ht hμ hdiag).rightCol b₀ = E := by
   classical
-  have hmemU : ∀ x : B.WordModule, x ∈ Q₀.flag (Q₀.ord b₀).succ ↔
-      B.wordRep.asModuleEquiv x ∈ reachable B E := fun x => mem_iff_of_map_eq hU
-  have hmemK : ∀ x : B.WordModule, x ∈ Q₀.flag (Q₀.ord b₀).castSucc ↔
-      B.wordRep.asModuleEquiv x ∈ reachableKer B P E := fun x => mem_iff_of_map_eq hK
-  -- the reading map of `b₀` kills `K`, and on `U` it intertwines
-  have hW0 : ∀ y ∈ reachableKer B P E, Q₀.leftRow b₀ *ᵥ y = 0 := fun y hy => by
-    have := Q₀.leftRow_mulVec_eq_zero_of_mem (b := b₀)
-      (x := (B.wordRep.asModuleEquiv).symm y) ((hmemK _).2 (by rwa [LinearEquiv.apply_symm_apply]))
-    rwa [LinearEquiv.apply_symm_apply] at this
-  -- `W₀ E` commutes with the diagonal block, hence is a scalar `l`
-  have hP0E : ∀ i, (Q₀.leftRow b₀ * E) * slotTensor C' b₀ i =
-      slotTensor C' b₀ i * (Q₀.leftRow b₀ * E) := by
-    intro i
+  let G := gaugeMatrix Q₀.gauge
+  let Gi := gaugeMatrixInv Q₀.gauge
+  let e : Matrix (BlockSpace Dι S Q₀.z) _ ℂ := Matrix.blockEmbed (slotSize Dι) b₀
+  let p : Matrix _ (BlockSpace Dι S Q₀.z) ℂ := Matrix.blockProj (slotSize Dι) b₀
+  have hGiG : Gi * G = 1 := gaugeMatrixInv_mul_gaugeMatrix _
+  have hGGi : G * Gi = 1 := gaugeMatrix_mul_gaugeMatrixInv _
+  have hpe : p * e = 1 := Matrix.blockProj_mul_blockEmbed_self b₀
+  -- in block coordinates `E` vanishes after `b₀`, and `P` vanishes before `b₀`
+  have hEmem : ∀ w, (B.wordRep.asModuleEquiv).symm (E *ᵥ w) ∈ Q₀.flag (Q₀.ord b₀).succ :=
+    fun w => (mem_iff_of_map_eq hU).2
+      (by rw [LinearEquiv.apply_symm_apply]; exact mulVec_mem_reachable_self E w)
+  have ha : ∀ x j, Q₀.ord b₀ < Q₀.ord x.1 → (G * E) x j = 0 := fun x j hx => by
+    have h1 := Q₀.mem_flag_iff.1 (hEmem (Pi.single j 1)) x (Fin.succ_le_castSucc_iff.2 hx)
+    rw [Q₀.coord_apply, LinearEquiv.apply_symm_apply, ← gaugeMatrix_mulVec, Matrix.mulVec_mulVec,
+      Matrix.mulVec_single_one] at h1
+    exact h1
+  have hr : ∀ j y, Q₀.ord y.1 < Q₀.ord b₀ → (P * Gi) j y = 0 := fun j y hy => by
+    have h1 : (B.wordRep.asModuleEquiv).symm (Gi *ᵥ Pi.single y 1) ∈
+        Q₀.flag (Q₀.ord b₀).castSucc := Q₀.mem_flag_iff.2 fun x hx => by
+      rw [Q₀.coord_apply, LinearEquiv.apply_symm_apply, ← gaugeMatrix_mulVec, Matrix.mulVec_mulVec,
+        hGGi, Matrix.one_mulVec]
+      refine Pi.single_eq_of_ne (fun hxy => ?_) _
+      exact absurd (hxy ▸ hy) (not_lt.2 (Fin.castSucc_le_castSucc_iff.1 hx))
+    have h2 := (mem_reachableKer_iff.1 ((mem_iff_of_map_eq hK).1 h1)).2
+    rw [LinearEquiv.apply_symm_apply, Matrix.mulVec_mulVec, Matrix.mulVec_single_one] at h2
+    exact congrFun h2 j
+  -- `r'` is the part of `P` after `b₀`
+  let r' : Matrix (Fin (slotSize Dι b₀)) (BlockSpace Dι S Q₀.z) ℂ :=
+    Matrix.of fun j y => if Q₀.ord b₀ < Q₀.ord y.1 then (P * Gi) j y else 0
+  have hr'e : r' * e = 0 := by
+    ext j k
+    simp [r', e, Matrix.mul_blockEmbed_apply]
+  have hr'a : r' * (G * E) = 0 := by
+    ext j k
+    rw [Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun x _ => ?_
+    by_cases hx : Q₀.ord b₀ < Q₀.ord x.1
+    · rw [ha x k hx, mul_zero]
+    · simp [r', hx]
+  have hrsplit : P * Gi = (P * Gi) * e * p + r' := by
+    ext j ⟨b, k⟩
+    rw [Matrix.add_apply]
+    by_cases hb : b = b₀
+    · subst hb
+      simp [r', e, p, Matrix.mul_apply, Matrix.blockProj, Matrix.blockEmbed]
+    · rw [mul_blockProj_apply_of_fst_ne _ j (y := ⟨b, k⟩) hb, zero_add]
+      rcases lt_trichotomy (Q₀.ord b₀) (Q₀.ord b) with hlt | heq | hlt
+      · simp [r', hlt]
+      · exact absurd (Q₀.ord.injective heq).symm hb
+      · rw [hr j ⟨b, k⟩ hlt]
+        simp [r', not_lt.2 hlt.le]
+  -- the diagonal block `p G E` is a nonzero scalar
+  have hra : (P * Gi) * (G * E) = 1 := by
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc Gi, hGiG, Matrix.one_mul, h.mul_eq_one]
+  have hra' : (P * Gi) * e * (p * (G * E)) = 1 := by
+    rw [← Matrix.mul_assoc, ← hra]
+    conv_rhs => rw [hrsplit, Matrix.add_mul, hr'a, add_zero]
+  obtain ⟨l, hl⟩ := hschur (p * (G * E)) fun i => by
     refine Matrix.mulVec_injective <| funext fun v => ?_
     have hEv : E *ᵥ v ∈ reachable B E := mulVec_mem_reachable_self E v
+    have h0 := Q₀.leftRow_mulVec_eq_zero_of_mem (b := b₀)
+      (x := (B.wordRep.asModuleEquiv).symm (reductionResidual B (slotTensor C' b₀) P E i *ᵥ E *ᵥ v))
+      ((mem_iff_of_map_eq hK).2 (by
+        rw [LinearEquiv.apply_symm_apply]
+        exact reductionResidual_mulVec_mem_reachableKer h i hEv))
+    have h1 : Q₀.leftRow b₀ *ᵥ (B i *ᵥ (B.wordRep.asModuleEquiv ((B.wordRep.asModuleEquiv).symm
+        (E *ᵥ v)))) = slotTensor C' b₀ i *ᵥ _ := Q₀.leftRow_mulVec_mulVec_of_mem i (hEmem v)
     have hRv : reductionResidual B (slotTensor C' b₀) P E i *ᵥ (E *ᵥ v) =
         B i *ᵥ (E *ᵥ v) - E *ᵥ (slotTensor C' b₀ i *ᵥ v) := by
       simp only [reductionResidual, Matrix.sub_mul, Matrix.sub_mulVec, Matrix.mulVec_mulVec,
         Matrix.mul_assoc, h.mul_eq_one, Matrix.mul_one]
-    have h0 := hW0 _ (reductionResidual_mulVec_mem_reachableKer h i hEv)
-    have h1 := Q₀.leftRow_mulVec_mulVec_of_mem (b := b₀) i
-      (x := (B.wordRep.asModuleEquiv).symm (E *ᵥ v))
-      ((hmemU _).2 (by rwa [LinearEquiv.apply_symm_apply]))
-    rw [LinearEquiv.apply_symm_apply] at h1
-    rw [hRv, Matrix.mulVec_sub, sub_eq_zero] at h0
+    rw [LinearEquiv.apply_symm_apply] at h0 h1
+    rw [hRv, Matrix.mulVec_sub, h1, sub_eq_zero] at h0
     simp only [← Matrix.mulVec_mulVec]
-    rw [← h0, h1]
-    rfl
-  obtain ⟨l, hl⟩ := hschur _ hP0E
+    simp only [MultiBlockCompression.leftRow, ← Matrix.mulVec_mulVec] at h0
+    exact h0.symm
+  have : NeZero (slotSize Dι b₀) := ⟨hpos.ne'⟩
   have hl0 : l ≠ 0 := by
     rintro rfl
-    rw [zero_smul] at hl
-    obtain ⟨x, hx, hxv⟩ := Q₀.leftRow_surjOn b₀
-      (Set.mem_univ (Pi.single (⟨0, hpos⟩ : Fin (slotSize Dι b₀)) (1 : ℂ)))
-    have hxU := (hmemU x).1 hx
-    have hdec : B.wordRep.asModuleEquiv x - E *ᵥ (P *ᵥ B.wordRep.asModuleEquiv x) ∈
-        reachableKer B P E := mem_reachableKer_iff.2 ⟨Submodule.sub_mem _ hxU
-          (mulVec_mem_reachable_self _ _), by
-          rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec, h.mul_eq_one, Matrix.one_mulVec, sub_self]⟩
-    have h0 := hW0 _ hdec
-    rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec (M := Q₀.leftRow b₀) (N := E), hl,
-      Matrix.zero_mulVec, sub_zero] at h0
-    have h2 := congrFun (hxv.symm.trans h0) ⟨0, hpos⟩
-    simp at h2
-  -- the new basis, as the columns of `F`
-  let G := gaugeMatrix Q₀.gauge
-  let Gi := gaugeMatrixInv Q₀.gauge
-  let ey : BlockSpace Dι S Q₀.z → BlockSpace Dι S Q₀.z → ℂ := fun y => Pi.single y 1
-  let fvec : BlockSpace Dι S Q₀.z → Fin D → ℂ := fun y =>
-    ((if y.1 = b₀ then 0 else Gi *ᵥ ey y) + E *ᵥ (fun j => ey y ⟨b₀, j⟩)) -
-      (if Q₀.ord b₀ < Q₀.ord y.1 then E *ᵥ (P *ᵥ (Gi *ᵥ ey y)) else 0)
-  let F : Matrix (Fin D) (BlockSpace Dι S Q₀.z) ℂ := Matrix.of fun a y => fvec y a
-  let T := G * F
-  have hFcol : ∀ y, F *ᵥ ey y = fvec y := fun y => by
-    rw [Matrix.mulVec_single_one]
-    rfl
-  have hz : ∀ y : BlockSpace Dι S Q₀.z, y.1 ≠ b₀ → (fun j => ey y ⟨b₀, j⟩) = 0 :=
-    fun y hy => funext fun j => Pi.single_eq_of_ne (fun h' => hy (by rw [← h'])) _
-  have hb0 : ∀ b (j : Fin (slotSize Dι b)), (fun j' => ey ⟨b, j⟩ ⟨b, j'⟩) = Pi.single j 1 :=
-    fun b j => funext fun j' => by simp [ey, Pi.single_apply]
-  have hfeq : ∀ y, y.1 = b₀ → fvec y = E *ᵥ (fun j => ey y ⟨b₀, j⟩) := fun y hy => by
-    simp only [fvec, hy, ite_true, lt_irrefl, ite_false, zero_add, sub_zero]
-  have hflt : ∀ y, y.1 ≠ b₀ → Q₀.ord b₀ < Q₀.ord y.1 →
-      fvec y = Gi *ᵥ ey y - E *ᵥ (P *ᵥ (Gi *ᵥ ey y)) := fun y hy hky => by
-    simp only [fvec, hy, ite_false, hky, ite_true, hz y hy, Matrix.mulVec_zero, add_zero]
-  have hfle : ∀ y, y.1 ≠ b₀ → ¬ Q₀.ord b₀ < Q₀.ord y.1 → fvec y = Gi *ᵥ ey y := fun y hy hky => by
-    simp only [fvec, hy, ite_false, hky, hz y hy, Matrix.mulVec_zero, add_zero, sub_zero]
-  have hGimem : ∀ y, (B.wordRep.asModuleEquiv).symm (Gi *ᵥ ey y) ∈ Q₀.flag (Q₀.ord y.1).succ :=
-    fun y => by
-      refine Q₀.mem_flag_iff.2 fun x hx => ?_
-      rw [Q₀.coord_apply, LinearEquiv.apply_symm_apply]
-      change Q₀.gauge (gaugeMatrixInv Q₀.gauge *ᵥ ey y) x = 0
-      rw [gaugeMatrixInv, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap,
-        LinearEquiv.apply_symm_apply]
-      have hxy : x ≠ y := by
-        rintro rfl
-        exact absurd hx (not_le.2 Fin.castSucc_lt_succ)
-      exact Pi.single_eq_of_ne hxy _
-  have hUle : ∀ b : BlockIndex S Q₀.z, Q₀.ord b₀ < Q₀.ord b →
-      Q₀.flag (Q₀.ord b₀).succ ≤ Q₀.flag (Q₀.ord b).castSucc := fun b hb =>
-    Q₀.flag_mono (Fin.succ_le_castSucc_iff.2 hb)
-  have hEmem : ∀ w : Fin (slotSize Dι b₀) → ℂ,
-      (B.wordRep.asModuleEquiv).symm (E *ᵥ w) ∈ Q₀.flag (Q₀.ord b₀).succ := fun w =>
-    (hmemU _).2 (by rw [LinearEquiv.apply_symm_apply]; exact mulVec_mem_reachable_self E w)
-  have hfmem : ∀ y, (B.wordRep.asModuleEquiv).symm (fvec y) ∈ Q₀.flag (Q₀.ord y.1).succ := by
-    intro y
-    by_cases hy : y.1 = b₀
-    · rw [hfeq y hy, hy]
-      exact hEmem _
-    · by_cases hky : Q₀.ord b₀ < Q₀.ord y.1
-      · rw [hflt y hy hky, map_sub]
-        exact Submodule.sub_mem _ (hGimem y)
-          (Q₀.flag_mono Fin.castSucc_lt_succ.le (hUle y.1 hky (hEmem _)))
-      · rw [hfle y hy hky]
-        exact hGimem y
-  have hT : ∀ x y, T x y = Q₀.gauge (fvec y) x := fun x y => by
-    have h1 := congrFun (Matrix.mulVec_single_one T y) x
-    rw [Matrix.col_apply] at h1
-    rw [← h1]
-    change ((G * F) *ᵥ ey y) x = _
-    rw [← Matrix.mulVec_mulVec, hFcol]
-    change (gaugeMatrix Q₀.gauge *ᵥ fvec y) x = _
-    rw [gaugeMatrix, LinearMap.toMatrix'_mulVec, LinearEquiv.coe_toLinearMap]
-  have ht : T.BlockTriangular fun x => Q₀.ord x.1 := fun x y hxy => by
-    rw [hT]
-    have := Q₀.mem_flag_iff.1 (hfmem y) x (Fin.succ_le_castSucc_iff.2 hxy)
-    rwa [Q₀.coord_apply, LinearEquiv.apply_symm_apply] at this
+    rw [hl, zero_smul, Matrix.mul_zero] at hra'
+    exact zero_ne_one hra'
+  -- the change of basis: `T e = G E` and `(P G⁻¹) T = p`
+  let T := 1 + (G * E - e) * p - G * E * r'
+  have hTe : T * e = G * E := by
+    simp only [T, Matrix.sub_mul, Matrix.add_mul, Matrix.mul_assoc, hpe, hr'e]
+    simp
+  have hrT : (P * Gi) * T = p := by
+    have h1 : (P * Gi) * T = P * Gi + ((P * Gi) * (G * E) - (P * Gi) * e) * p -
+        (P * Gi) * (G * E) * r' := by
+      simp only [T, Matrix.mul_sub, Matrix.mul_add, Matrix.mul_one, Matrix.sub_mul,
+        Matrix.mul_assoc]
+    rw [h1, hra, Matrix.sub_mul, Matrix.one_mul, Matrix.one_mul]
+    nth_rw 1 [hrsplit]
+    abel
+  have hT : ∀ x y, y.1 ≠ b₀ → (Q₀.ord b₀ < Q₀.ord y.1 → (G * E) x = 0) →
+      T x y = (1 : Matrix _ _ ℂ) x y := fun x y hy hx => by
+    have h2 : (G * E * r') x y = 0 := by
+      rw [Matrix.mul_apply]
+      refine Finset.sum_eq_zero fun j _ => ?_
+      by_cases hyb : Q₀.ord b₀ < Q₀.ord y.1
+      · rw [hx hyb, Pi.zero_apply, zero_mul]
+      · simp [r', hyb]
+    simp only [T, Matrix.sub_apply, Matrix.add_apply, h2, sub_zero]
+    rw [mul_blockProj_apply_of_fst_ne _ x hy, add_zero]
+  have hTb : ∀ x j, T x ⟨b₀, j⟩ = (G * E) x j := fun x j => by
+    rw [← hTe, Matrix.mul_blockEmbed_apply]
+  have ht : T.BlockTriangular fun x => Q₀.ord x.1 := by
+    rintro x ⟨b, j⟩ hxy
+    by_cases hb : b = b₀
+    · subst hb
+      rw [hTb, ha x j hxy]
+    · rw [hT x ⟨b, j⟩ hb fun hyb => funext fun k => ha x k (hyb.trans hxy)]
+      exact Matrix.one_apply_ne fun hxy' => hxy.ne (by rw [hxy'])
   let μ : BlockIndex S Q₀.z → ℂ := fun b => if b = b₀ then l else 1
   have hμ : ∀ b, μ b ≠ 0 := fun b => by
     simp only [μ]
     split_ifs
-    · exact hl0
-    · exact one_ne_zero
+    exacts [hl0, one_ne_zero]
   have hdiag : ∀ b, T.blockDiag' b = μ b • 1 := by
     intro b
-    ext j' j
-    rw [Matrix.blockDiag'_apply, hT, show Q₀.gauge (fvec ⟨b, j⟩) ⟨b, j'⟩ =
-      (Q₀.leftRow b *ᵥ fvec ⟨b, j⟩) j' by rw [Q₀.leftRow_mulVec]]
     by_cases hb : b = b₀
     · subst hb
-      rw [hfeq _ rfl, hb0, Matrix.mulVec_mulVec, hl, Matrix.smul_mulVec, Matrix.one_mulVec]
-      simp [μ, Matrix.one_apply, Pi.single_apply]
-    · have hlG : Q₀.leftRow b *ᵥ (Gi *ᵥ ey ⟨b, j⟩) = Pi.single j 1 := by
-        rw [Matrix.mulVec_mulVec, MultiBlockCompression.leftRow, Matrix.mul_assoc,
-          gaugeMatrix_mul_gaugeMatrixInv, Matrix.mul_one, blockProj_mulVec]
-        exact hb0 b j
-      have hval : Q₀.leftRow b *ᵥ fvec ⟨b, j⟩ = Pi.single j 1 := by
-        by_cases hky : Q₀.ord b₀ < Q₀.ord b
-        · have h0 := Q₀.leftRow_mulVec_eq_zero_of_mem (b := b)
-            (hUle b hky (hEmem (P *ᵥ (Gi *ᵥ ey ⟨b, j⟩))))
-          rw [LinearEquiv.apply_symm_apply] at h0
-          rw [hflt ⟨b, j⟩ hb hky, Matrix.mulVec_sub, h0, sub_zero, hlG]
-        · rw [hfle ⟨b, j⟩ hb hky, hlG]
-      rw [hval]
-      simp [μ, hb, Matrix.one_apply, Pi.single_apply]
+      rw [← Matrix.blockProj_mul_mul_blockEmbed, Matrix.mul_assoc]
+      change p * (T * e) = _
+      rw [hTe, hl]
+      simp [μ]
+    · ext j' j
+      rw [Matrix.blockDiag'_apply, hT ⟨b, j'⟩ ⟨b, j⟩ hb fun hyb => funext fun k => ha _ k hyb]
+      simp [μ, hb, Matrix.one_apply]
   have hdetT := Q₀.isUnit_det_of_blockDiag'_eq_smul ht hμ hdiag
-  have hFT : F = Gi * T := by
-    change F = gaugeMatrixInv Q₀.gauge * (gaugeMatrix Q₀.gauge * F)
-    rw [← Matrix.mul_assoc, gaugeMatrixInv_mul_gaugeMatrix, Matrix.one_mul]
-  have hPF : P * F = Matrix.blockProj (slotSize Dι) b₀ := by
-    have hcol : ∀ y, P *ᵥ fvec y = fun j => ey y ⟨b₀, j⟩ := by
-      intro y
-      by_cases hy : y.1 = b₀
-      · rw [hfeq y hy, Matrix.mulVec_mulVec, h.mul_eq_one, Matrix.one_mulVec]
-      · rw [hz y hy]
-        have hne : Q₀.ord y.1 ≠ Q₀.ord b₀ := fun h' => hy (Q₀.ord.injective h')
-        by_cases hky : Q₀.ord b₀ < Q₀.ord y.1
-        · rw [hflt y hy hky, Matrix.mulVec_sub, Matrix.mulVec_mulVec (M := P) (N :=
-            E), h.mul_eq_one,
-            Matrix.one_mulVec, sub_self]
-        · have hlt : Q₀.ord y.1 < Q₀.ord b₀ := lt_of_le_of_ne (not_lt.1 hky) hne
-          have hmK : (B.wordRep.asModuleEquiv).symm (Gi *ᵥ ey y) ∈
-              Q₀.flag (Q₀.ord b₀).castSucc :=
-            Q₀.flag_mono (Fin.succ_le_castSucc_iff.2 hlt) (hGimem y)
-          have := (mem_reachableKer_iff.1 ((hmemK _).1 hmK)).2
-          rw [LinearEquiv.apply_symm_apply] at this
-          rw [hfle y hy hky, this]
-    ext j y
-    have h1 := congrFun (Matrix.mulVec_single_one (P * F) y) j
-    have h2 := congrFun (Matrix.mulVec_single_one (Matrix.blockProj (slotSize Dι) b₀) y) j
-    rw [Matrix.col_apply] at h1 h2
-    rw [← h1, ← h2, ← Matrix.mulVec_mulVec]
-    change (P *ᵥ (F *ᵥ ey y)) j = (Matrix.blockProj (slotSize Dι) b₀ *ᵥ ey y) j
-    rw [hFcol, hcol, blockProj_mulVec]
-  have hFE : F * Matrix.blockEmbed (slotSize Dι) b₀ = E := by
-    ext a j
-    rw [Matrix.mul_blockEmbed_apply]
-    change fvec ⟨b₀, j⟩ a = E a j
-    rw [hfeq _ rfl, hb0, Matrix.mulVec_single_one, Matrix.col_apply]
   have htH := Q₀.blockTriangular_inv_of_blockDiag'_eq_smul ht hμ hdiag
-  have hμH : ∀ b, (fun b => (μ b)⁻¹) b ≠ 0 := fun b => inv_ne_zero (hμ b)
-  have hdiagH : ∀ b, T⁻¹.blockDiag' b = (fun b => (μ b)⁻¹) b • 1 :=
-    Q₀.blockDiag'_inv_of_blockDiag'_eq_smul ht hμ hdiag
+  have hμH : ∀ b, (μ b)⁻¹ ≠ 0 := fun b => inv_ne_zero (hμ b)
+  have hdiagH := Q₀.blockDiag'_inv_of_blockDiag'_eq_smul ht hμ hdiag
   refine ⟨T⁻¹, htH, fun b => (μ b)⁻¹, hμH, hdiagH, ?_, ?_⟩
-  · change Matrix.blockProj (slotSize Dι) b₀ *
-      gaugeMatrix (Q₀.conjTriangularGauge htH hμH hdiagH) = P
-    rw [MultiBlockCompression.gaugeMatrix_conjTriangularGauge, ← hPF, hFT]
-    change P * (gaugeMatrixInv Q₀.gauge * T) * (T⁻¹ * gaugeMatrix Q₀.gauge) = P
-    rw [Matrix.mul_assoc, Matrix.mul_assoc, ← Matrix.mul_assoc T, Matrix.mul_nonsing_inv (A := T)
-      hdetT, Matrix.one_mul, gaugeMatrixInv_mul_gaugeMatrix, Matrix.mul_one]
-  · change gaugeMatrixInv (Q₀.conjTriangularGauge htH hμH hdiagH) *
-      Matrix.blockEmbed (slotSize Dι) b₀ = E
+  · change p * gaugeMatrix (Q₀.conjTriangularGauge htH hμH hdiagH) = P
+    rw [MultiBlockCompression.gaugeMatrix_conjTriangularGauge, ← hrT, Matrix.mul_assoc,
+      ← Matrix.mul_assoc T, Matrix.mul_nonsing_inv (A := T) hdetT, Matrix.one_mul,
+      Matrix.mul_assoc]
+    exact (congrArg (P * ·) hGiG).trans (Matrix.mul_one P)
+  · change gaugeMatrixInv (Q₀.conjTriangularGauge htH hμH hdiagH) * e = E
     rw [MultiBlockCompression.gaugeMatrixInv_conjTriangularGauge,
-      Matrix.nonsing_inv_nonsing_inv (A := T) hdetT, ← hFT, hFE]
+      Matrix.nonsing_inv_nonsing_inv (A := T) hdetT, Matrix.mul_assoc, hTe, ← Matrix.mul_assoc]
+    exact (congrArg (· * E) hGiG).trans (Matrix.one_mul E)
 
 end FlagAux
 
@@ -655,7 +621,7 @@ namespace MPTensor.IsReduction
 
 open MPSTensor WordAlgebra
 
-variable {d D c : ℕ} {B : MPSTensor d D} {C : MPSTensor d c}
+variable {α : Type*} {D c : ℕ} {B : MPTensor α (Fin D)} {C : MPTensor α (Fin c)}
 
 variable {P : Matrix (Fin c) (Fin D) ℂ} {E : Matrix (Fin D) (Fin c) ℂ}
 
@@ -664,7 +630,7 @@ a reduction pair `(P, E)` onto an irreducible `C` with `c ≥ 1`, the subspaces 
 (`reachableKer B P E` and `reachable B E`) are consecutive members of an invariant flag of `B`. -/
 theorem exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable
     (h : IsReduction B C P E) (hirr : Matrix.IsIrreducibleAction C) (hc : 0 < c) :
-    ∃ s : CompositionSeries (Submodule (WordAlgebra (Fin d)) B.WordModule),
+    ∃ s : CompositionSeries (Submodule (WordAlgebra α) B.WordModule),
       s.head = ⊥ ∧ s.last = ⊤ ∧ ∃ k : Fin s.length,
         ((s k.castSucc).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap =
             reachableKer B P E ∧
@@ -674,252 +640,118 @@ theorem exists_compositionSeries_map_eq_reachableKer_and_map_eq_reachable
   obtain ⟨s, h0, h1, k, hk0, hk1⟩ := exists_compositionSeries_eq_of_covBy hcov
   exact ⟨s, h0, h1, k, by rw [hk0, hK], by rw [hk1, hU]⟩
 
-/-- **A reduction pair is the pair of a block of a reduction adapted to its flag**. For a reduction
-pair `(P, E)` onto an irreducible `C` with `c ≥ 1`, there is a multi-block reduction `Q` of `B` onto
-a family indexed by `Option (Fin r)`, with block `C` at `none` and admissible blocks `C' k`
-elsewhere, such that the members of the flag of `Q` just below and at the position of the block
-`none` are `K = reachableKer B P E` and `U = reachable B E`, and the maps of `Q` at `none` are
-exactly `P` and `E`. All blocks being irreducible of positive bond dimension, every step of the flag
-of `Q` is simple, so this flag is an invariant flag of `B` with `K`, `U` consecutive members, and
-the block coordinates of `Q` are a basis adapted to it. -/
-theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
-    (h : IsReduction B C P E) (hirr : Matrix.IsIrreducibleAction C) (hc : 0 < c) :
-    ∃ (r : ℕ) (D' : Fin r → ℕ) (C' : ∀ k, MPSTensor d (D' k))
-      (Q : MultiBlockCompression (D := fun s : Option (Fin r) => s.elim c D') B Finset.univ
-        (fun s => Option.rec (motive := fun s => MPSTensor d (s.elim c D')) C C' s)),
-      (∀ k, Matrix.IsIrreducibleAction (C' k)) ∧ (∀ k, ∃ i, C' k i ≠ 0) ∧
-        ((Q.flag (Q.ord (Sum.inl ⟨none, Finset.mem_univ _⟩)).castSucc).restrictScalars ℂ).map
-            (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
-          ((Q.flag (Q.ord (Sum.inl ⟨none, Finset.mem_univ _⟩)).succ).restrictScalars ℂ).map
-              (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
-            Q.left ⟨none, Finset.mem_univ _⟩ = P ∧ Q.right ⟨none, Finset.mem_univ _⟩ = E := by
-  classical
-  obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hirr hc
-  obtain ⟨s, hs0, hs1, k, hk0, hk1⟩ := exists_compositionSeries_eq_of_covBy hcov
-  let p : Fin s.length → Prop := fun j => ∃ (i : Fin d)
-    (x : Submodule.subquot (s j.castSucc) (s j.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
-  have hzero : ∀ j, ¬ p j → ∀ (i : Fin d) (x : Submodule.subquot (s j.castSucc) (s j.succ)),
-      (ofWord [i] : WordAlgebra (Fin d)) • x = 0 := fun j hj i x => by
-    simp only [p, not_exists, not_not] at hj
-    exact hj i x
-  let eT := Fintype.equivFin {j : Fin s.length // j ≠ k ∧ p j}
-  let eZ := Fintype.equivFin {j : Fin s.length // j ≠ k ∧ ¬ p j}
-  let r := Fintype.card {j : Fin s.length // j ≠ k ∧ p j}
-  let z := Fintype.card {j : Fin s.length // j ≠ k ∧ ¬ p j}
-  let D' : Fin r → ℕ := fun t =>
-    Module.finrank ℂ (Submodule.subquot (s (eT.symm t).val.castSucc) (s (eT.symm t).val.succ))
-  let C' : ∀ t, MPSTensor d (D' t) := fun t =>
-    stepTensor s (eT.symm t).val (Module.finBasis ℂ _).equivFun
-  let lab : Fin s.length ≃ BlockIndex (Finset.univ : Finset (Option (Fin r))) z :=
-    { toFun := fun j => if hj : j = k then Sum.inl ⟨none, Finset.mem_univ _⟩ else
-        if hp : p j then Sum.inl ⟨some (eT ⟨j, hj, hp⟩), Finset.mem_univ _⟩
-        else Sum.inr (eZ ⟨j, hj, hp⟩)
-      invFun := fun b => Sum.elim (fun x => Option.elim x.val k fun t => (eT.symm t).val)
-        (fun t => (eZ.symm t).val) b
-      left_inv := fun j => by
-        by_cases hj : j = k
-        · simp [hj]
-        · by_cases hp : p j
-          · simp [hj, hp]
-          · simp [hj, hp]
-      right_inv := fun b => by
-        rcases b with ⟨_ | t, ht⟩ | t
-        · simp
-        · have h1 := (eT.symm t).property.1
-          have h2 := (eT.symm t).property.2
-          simp [h1, h2]
-        · have h1 := (eZ.symm t).property.1
-          have h2 := (eZ.symm t).property.2
-          simp [h1, h2] }
-  let F : FlagData B.WordModule (Finset.univ : Finset (Option (Fin r)))
-      (D := fun x : Option (Fin r) => x.elim c D')
-      (fun x => Option.rec (motive := fun x => MPSTensor d (x.elim c D')) C C' x) :=
-    { r := s.length
-      z := z
-      H := s.toFun
-      H_zero := hs0
-      H_last := hs1
-      H_mono := s.strictMono.monotone
-      label := lab
-      label_bijective := lab.bijective
-      matched := fun j b hjb => by
-        obtain rfl : j = lab.symm (Sum.inl b) := (lab.symm_apply_eq.2 hjb.symm).symm
-        rcases b with ⟨_ | t, hb⟩
-        · exact ⟨(Submodule.subquotCongr hk0 hk1).trans q⟩
-        · exact nonempty_linearEquiv_wordModule_stepTensor s _ _
-      unmatched_finrank := fun j t hjt => by
-        obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact finrank_subquot_eq_one_of_forall_smul_eq_zero s _ (hzero _ (eZ.symm t).property.2)
-      unmatched_smul := fun j t hjt => by
-        obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact hzero _ (eZ.symm t).property.2 }
-  let Q₀ := F.toMultiBlockCompression
-  let b₀ : BlockIndex (Finset.univ : Finset (Option (Fin r))) Q₀.z :=
-    Sum.inl ⟨none, Finset.mem_univ _⟩
-  have hord : Q₀.ord b₀ = Fin.cast F.r_eq k := by
-    change finCongr F.r_eq (F.labelEquiv.symm b₀) = Fin.cast F.r_eq k
-    rw [show F.labelEquiv.symm b₀ = k from F.labelEquiv.symm_apply_eq.2 (by
-      change b₀ = lab k
-      simp [lab, b₀]
-      rfl)]
-    rfl
-  have hflagK : Q₀.flag (Q₀.ord b₀).castSucc = K' :=
-    ((congrArg (fun m => Q₀.flag m.castSucc) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).castSucc =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.castSucc))).trans
-      ((F.toMultiBlockCompression_flag k.castSucc).trans hk0)
-  have hflagU : Q₀.flag (Q₀.ord b₀).succ = U' :=
-    ((congrArg (fun m => Q₀.flag m.succ) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).succ =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.succ))).trans
-      ((F.toMultiBlockCompression_flag k.succ).trans hk1)
-  obtain ⟨H, ht, μ, hμ, hdiag, hl, hr⟩ := exists_conjTriangular_leftRow_eq_and_rightCol_eq Q₀ b₀
-    (P := P) (E := E) h (by rw [hflagU]; exact hU) (by rw [hflagK]; exact hK)
-    (fun X hX => exists_eq_smul_one_of_intertwines hirr hX) hc
-  refine ⟨r, D', C', Q₀.conjTriangular ht hμ hdiag, fun t => isIrreducibleAction_stepTensor s _ _,
-    fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).property.2, ?_, ?_, hl, hr⟩
-  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
-      (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
-      ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
-        (hdiag := hdiag) _).trans hflagK)).trans hK
-  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
-      (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
-      ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
-        (hdiag := hdiag) _).trans hflagU)).trans hU
+/-- A tensor with a nonzero letter has positive bond dimension. -/
+private theorem pos_of_exists_ne_zero (h : ∃ i, C i ≠ 0) : 0 < c := by
+  obtain ⟨i, hi⟩ := h
+  refine Nat.pos_of_ne_zero fun hc => hi ?_
+  subst hc
+  exact Subsingleton.elim _ _
 
-/-- **A reduction pair onto a zero letter is the pair of a zero block**. For a reduction pair
-`(P, E)` from `B` to the `1 × 1` zero tensor there is a multi-block
-reduction `Q` of `B` onto a family of admissible blocks and a zero block `t` of `Q` such that the
-members of the flag of `Q` just below and at the position of `t` are `K = reachableKer B P E` and `U
-= reachable B E`, and the maps of `Q` at `t` are exactly `P` and `E`. As in
-`exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq`, the flag of `Q` is an invariant
-flag of `B`. -/
-theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol_inr_eq
-    {P : Matrix (Fin 1) (Fin D) ℂ} {E : Matrix (Fin D) (Fin 1) ℂ}
-    (h : IsReduction B (0 : MPSTensor d 1) P E) :
-    ∃ (r : ℕ) (D' : Fin r → ℕ) (C' : ∀ k, MPSTensor d (D' k))
-      (Q : MultiBlockCompression B Finset.univ C') (t : Fin Q.z),
-      (∀ k, Matrix.IsIrreducibleAction (C' k)) ∧ (∀ k, ∃ i, C' k i ≠ 0) ∧
-        ((Q.flag (Q.ord (Sum.inr t)).castSucc).restrictScalars ℂ).map
-            (B.wordRep.asModuleEquiv).toLinearMap = reachableKer B P E ∧
-          ((Q.flag (Q.ord (Sum.inr t)).succ).restrictScalars ℂ).map
-              (B.wordRep.asModuleEquiv).toLinearMap = reachable B E ∧
-            Q.leftRow (Sum.inr t) = P ∧ Q.rightCol (Sum.inr t) = E := by
+/-- The reachable subspace does not change under a change of basis of the target. -/
+private theorem reachable_mul_eq {c' : ℕ} {E : Matrix (Fin D) (Fin c) ℂ}
+    {X : Matrix (Fin c') (Fin c) ℂ} {Y : Matrix (Fin c) (Fin c') ℂ} (hYX : Y * X = 1) :
+    reachable B (E * Y) = reachable B E := by
+  refine le_antisymm (Submodule.span_le.2 (Set.iUnion_subset fun w => ?_))
+    (Submodule.span_le.2 (Set.iUnion_subset fun w => ?_))
+  · rintro _ ⟨v, rfl⟩
+    have := evalWord_mulVec_mem_reachable B E w (Y *ᵥ v)
+    rwa [Matrix.mulVec_mulVec _ E Y] at this
+  · rintro _ ⟨v, rfl⟩
+    have := evalWord_mulVec_mem_reachable B (E * Y) w (X *ᵥ v)
+    rwa [Matrix.mulVec_mulVec _ (E * Y), Matrix.mul_assoc, hYX, Matrix.mul_one] at this
+
+/-- **A reduction pair is the pair of a block of a reduction.** Let `(P, E)` be a reduction pair of
+`B` onto an admissible `C`. There are an invariant flag `s` of `B` in which `K = reachableKer B P E`
+and `U = reachable B E` are consecutive, with `U / K` a nonzero step `k`, and a reduction `Q` of `B`
+onto the tensors of the nonzero steps of `s`, with flag `s`, whose maps at `k` are `P` and `E` up to
+the change of basis `X` between `C` and the tensor of the step. -/
+theorem exists_multiBlockCompression_left_eq_and_right_eq (h : IsReduction B C P E)
+    (hC : IsAdmissible C) :
+    ∃ (s : CompositionSeries (Submodule (WordAlgebra α) B.WordModule)) (k : Fin s.length)
+      (hk : k ∈ nonzeroSteps s) (Q : MultiBlockCompression B (nonzeroSteps s) (stepTensor s))
+      (hr : s.length = (nonzeroSteps s).card + Q.z)
+      (X : Matrix (Fin (Module.finrank ℂ (flagStep s k))) (Fin c) ℂ)
+      (Y : Matrix (Fin c) (Fin (Module.finrank ℂ (flagStep s k))) ℂ),
+      X * Y = 1 ∧ Y * X = 1 ∧
+        ((s k.castSucc).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap =
+          reachableKer B P E ∧
+        ((s k.succ).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap =
+          reachable B E ∧
+        (∀ j : Fin (s.length + 1), Q.flag (Fin.cast (congrArg (· + 1) hr) j) = s j) ∧
+        Q.left ⟨k, hk⟩ = X * P ∧ Q.right ⟨k, hk⟩ = E * Y := by
   classical
-  have hirr0 : Matrix.IsIrreducibleAction (0 : MPSTensor d 1) := by
-    intro W _
-    rcases eq_or_ne W ⊥ with h0 | h0
-    · exact Or.inl h0
-    · right
-      obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff W).1 h0
-      have hv1 : v 0 ≠ 0 := fun h' => hv0 (funext fun i => by rw [Fin.fin_one_eq_zero i]; exact h')
-      refine eq_top_iff.2 fun u _ => ?_
-      have hsm := W.smul_mem (u 0 / v 0) hv
-      convert hsm using 1
-      funext i
-      rw [Fin.fin_one_eq_zero i, Pi.smul_apply, smul_eq_mul, div_mul_cancel₀ _ hv1]
-  obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hirr0 Nat.one_pos
-  obtain ⟨s, hs0, hs1, k, hk0, hk1⟩ := exists_compositionSeries_eq_of_covBy hcov
-  let p : Fin s.length → Prop := fun j => ∃ (i : Fin d)
-    (x : Submodule.subquot (s j.castSucc) (s j.succ)), (ofWord [i] : WordAlgebra (Fin d)) • x ≠ 0
-  have hzero : ∀ j, ¬ p j → ∀ (i : Fin d) (x : Submodule.subquot (s j.castSucc) (s j.succ)),
-      (ofWord [i] : WordAlgebra (Fin d)) • x = 0 := fun j hj i x => by
-    simp only [p, not_exists, not_not] at hj
-    exact hj i x
-  have hkZ : ¬ p k := by
-    simp only [p, not_exists, not_not]
-    intro i x
-    let e := (Submodule.subquotCongr hk0 hk1).trans q
-    refine e.injective ?_
-    apply (MPSTensor.wordRep (0 : MPSTensor d 1)).asModuleEquiv.injective
+  have hc := pos_of_exists_ne_zero hC.2
+  obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hC.1 hc
+  obtain ⟨s, hs0, hs1, k, rfl, rfl⟩ := exists_compositionSeries_eq_of_covBy hcov
+  obtain ⟨f⟩ := nonempty_linearEquiv_wordModule_moduleTensor (α := α) (flagStep s k)
+  obtain ⟨X, Y, hXY, hYX, hint⟩ := isGaugeRelated_of_linearEquiv (f.symm.trans q)
+  have hk : k ∈ nonzeroSteps s := mem_nonzeroSteps.2 <| by
+    obtain ⟨i, x, hx⟩ := exists_ofWord_smul_ne_zero_of_exists_ne_zero hC.2
+    exact ⟨i, q.symm x, fun h0 => hx (q.symm.injective (by rw [map_smul, h0, map_zero]))⟩
+  obtain ⟨Q₀, hr, hflag, hord⟩ := exists_multiBlockCompression_flag_eq hs0 hs1
+  have hint' (w : List α) : X * Kraus.evalWord C w * Y = Kraus.evalWord (stepTensor s k) w := by
+    rw [← Kraus.evalWord_intertwine _ _ X hint, Matrix.mul_assoc, hXY, Matrix.mul_one]
+  have hred : IsReduction B (stepTensor s k) (X * P) (E * Y) :=
+    ⟨by rw [Matrix.mul_assoc, ← Matrix.mul_assoc P, h.mul_eq_one, Matrix.one_mul, hXY],
+      fun w => by rw [← hint', ← h.evalWord]; simp only [Matrix.mul_assoc]⟩
+  have hkerX : reachableKer B (X * P) (E * Y) = reachableKer B P E := by
+    ext v
+    rw [mem_reachableKer_iff, mem_reachableKer_iff, reachable_mul_eq hYX, ← Matrix.mulVec_mulVec]
+    refine and_congr_right fun _ => ⟨fun h0 => ?_, fun h0 => by rw [h0, Matrix.mulVec_zero]⟩
+    rw [← Matrix.one_mulVec (P *ᵥ v), ← hYX, ← Matrix.mulVec_mulVec, h0, Matrix.mulVec_zero]
+  obtain ⟨H, ht, μ, hμ, hdiag, hl, hr'⟩ := exists_conjTriangular_leftRow_eq_and_rightCol_eq Q₀
+    (Sum.inl ⟨k, hk⟩) (P := X * P) (E := E * Y) hred
+    (by rw [reachable_mul_eq hYX, ← hU, ← hflag k.succ, hord k hk]; rfl)
+    (by rw [hkerX, ← hK, ← hflag k.castSucc, hord k hk]; rfl)
+    (fun Z hZ => exists_eq_smul_one_of_intertwines (isAdmissible_stepTensor hk).1 hZ)
+    (pos_of_exists_ne_zero (isAdmissible_stepTensor hk).2)
+  exact ⟨s, k, hk, Q₀.conjTriangular ht hμ hdiag, hr, X, Y, hXY, hYX, hK, hU,
+    fun j => (MultiBlockCompression.conjTriangular_flag ..).trans (hflag j), hl, hr'⟩
+
+/-- **A reduction pair onto a zero letter is the pair of a zero block.** Let `(P, E)` be a reduction
+pair of `B` onto the zero tensor of bond dimension one. There are an invariant flag `s` of `B` in
+which `reachableKer B P E` and `reachable B E` are consecutive, at a zero step `k`, and a reduction
+of `B` onto the tensors of the nonzero steps of `s`, with flag `s`, whose maps at the zero block in
+position `k` are `P` and `E`. -/
+theorem exists_multiBlockCompression_leftRow_inr_eq_and_rightCol_inr_eq
+    {P : Matrix (Fin 1) (Fin D) ℂ} {E : Matrix (Fin D) (Fin 1) ℂ}
+    (h : IsReduction B (0 : MPTensor α (Fin 1)) P E) :
+    ∃ (s : CompositionSeries (Submodule (WordAlgebra α) B.WordModule)) (k : Fin s.length)
+      (Q : MultiBlockCompression B (nonzeroSteps s) (stepTensor s)) (t : Fin Q.z)
+      (hr : s.length = (nonzeroSteps s).card + Q.z),
+      ((s k.castSucc).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap =
+          reachableKer B P E ∧
+        ((s k.succ).restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap =
+          reachable B E ∧
+        (∀ j : Fin (s.length + 1), Q.flag (Fin.cast (congrArg (· + 1) hr) j) = s j) ∧
+        Q.ord (Sum.inr t) = Fin.cast hr k ∧
+        Q.leftRow (Sum.inr t) = P ∧ Q.rightCol (Sum.inr t) = E := by
+  classical
+  have hirr : Matrix.IsIrreducibleAction (0 : MPTensor α (Fin 1)) := fun W _ => by
+    have : IsSimpleModule ℂ (Fin 1 → ℂ) :=
+      isSimpleModule_iff_finrank_eq_one.2 (by simp)
+    exact eq_bot_or_eq_top W
+  obtain ⟨K', U', hcov, hU, hK, ⟨q⟩⟩ := exists_covBy_and_map_eq h hirr Nat.one_pos
+  obtain ⟨s, hs0, hs1, k, rfl, rfl⟩ := exists_compositionSeries_eq_of_covBy hcov
+  have hk : k ∉ nonzeroSteps s := fun hk => by
+    obtain ⟨i, x, hx⟩ := mem_nonzeroSteps.1 hk
+    refine hx (q.injective ?_)
+    apply (MPTensor.wordRep (0 : MPTensor α (Fin 1))).asModuleEquiv.injective
     rw [map_smul, asModuleEquiv_letter_smul, map_zero, map_zero]
     exact Matrix.zero_mulVec _
-  let eT := Fintype.equivFin {j : Fin s.length // p j}
-  let eZ := Fintype.equivFin {j : Fin s.length // ¬ p j}
-  let r := Fintype.card {j : Fin s.length // p j}
-  let z := Fintype.card {j : Fin s.length // ¬ p j}
-  let D' : Fin r → ℕ := fun t =>
-    Module.finrank ℂ (Submodule.subquot (s (eT.symm t).val.castSucc) (s (eT.symm t).val.succ))
-  let C' : ∀ t, MPSTensor d (D' t) := fun t =>
-    stepTensor s (eT.symm t).val (Module.finBasis ℂ _).equivFun
-  let lab : Fin s.length ≃ BlockIndex (Finset.univ : Finset (Fin r)) z :=
-    { toFun := fun j => if hp : p j then Sum.inl ⟨eT ⟨j, hp⟩, Finset.mem_univ _⟩
-        else Sum.inr (eZ ⟨j, hp⟩)
-      invFun := fun b => Sum.elim (fun x => (eT.symm x.val).val) (fun t => (eZ.symm t).val) b
-      left_inv := fun j => by
-        by_cases hp : p j
-        · simp [hp]
-        · simp [hp]
-      right_inv := fun b => by
-        rcases b with ⟨t, ht⟩ | t
-        · have h2 := (eT.symm t).property
-          simp [h2]
-        · have h2 := (eZ.symm t).property
-          simp [h2] }
-  let F : FlagData B.WordModule (Finset.univ : Finset (Fin r)) C' :=
-    { r := s.length
-      z := z
-      H := s.toFun
-      H_zero := hs0
-      H_last := hs1
-      H_mono := s.strictMono.monotone
-      label := lab
-      label_bijective := lab.bijective
-      matched := fun j b hjb => by
-        obtain rfl : j = lab.symm (Sum.inl b) := (lab.symm_apply_eq.2 hjb.symm).symm
-        exact nonempty_linearEquiv_wordModule_stepTensor s _ _
-      unmatched_finrank := fun j t hjt => by
-        obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact finrank_subquot_eq_one_of_forall_smul_eq_zero s _ (hzero _ (eZ.symm t).property)
-      unmatched_smul := fun j t hjt => by
-        obtain rfl : j = lab.symm (Sum.inr t) := (lab.symm_apply_eq.2 hjt.symm).symm
-        exact hzero _ (eZ.symm t).property }
-  let Q₀ := F.toMultiBlockCompression
-  let t₀ : Fin Q₀.z := eZ ⟨k, hkZ⟩
-  have hord : Q₀.ord (Sum.inr t₀) = Fin.cast F.r_eq k := by
-    change finCongr F.r_eq (F.labelEquiv.symm (Sum.inr t₀)) = Fin.cast F.r_eq k
-    rw [show F.labelEquiv.symm (Sum.inr t₀) = k from F.labelEquiv.symm_apply_eq.2 (by
-      change Sum.inr t₀ = lab k
-      simp [lab, t₀, hkZ]
-      rfl)]
-    rfl
-  have hflagK : Q₀.flag (Q₀.ord (Sum.inr t₀)).castSucc = K' :=
-    ((congrArg (fun m => Q₀.flag m.castSucc) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).castSucc =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.castSucc))).trans
-      ((F.toMultiBlockCompression_flag k.castSucc).trans hk0)
-  have hflagU : Q₀.flag (Q₀.ord (Sum.inr t₀)).succ = U' :=
-    ((congrArg (fun m => Q₀.flag m.succ) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).succ =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.succ))).trans
-      ((F.toMultiBlockCompression_flag k.succ).trans hk1)
-  obtain ⟨H, ht, μ, hμ, hdiag, hl, hr⟩ := exists_conjTriangular_leftRow_eq_and_rightCol_eq Q₀
-    (Sum.inr t₀) (P := P) (E := E) h (by rw [hflagU]; exact hU) (by rw [hflagK]; exact hK)
-    (fun X _ => ⟨X ⟨0, Nat.one_pos⟩ ⟨0, Nat.one_pos⟩, by
-      ext i j
-      have hi : i = ⟨0, Nat.one_pos⟩ := Fin.ext (by
-        have := i.isLt
-        change i.val < 1 at this
-        change i.val = 0
-        omega)
-      have hj : j = ⟨0, Nat.one_pos⟩ := Fin.ext (by
-        have := j.isLt
-        change j.val < 1 at this
-        change j.val = 0
-        omega)
-      subst hi
-      subst hj
-      simp⟩) Nat.one_pos
-  refine ⟨r, D', C', Q₀.conjTriangular ht hμ hdiag, t₀,
-    fun t => isIrreducibleAction_stepTensor s _ _,
-    fun t => exists_stepTensor_apply_ne_zero s _ _ (eT.symm t).property, ?_, ?_, hl, hr⟩
-  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
-      (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
-      ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
-        (hdiag := hdiag) _).trans hflagK)).trans hK
-  · exact (congrArg (fun M : Submodule (WordAlgebra (Fin d)) B.WordModule =>
-      (M.restrictScalars ℂ).map (B.wordRep.asModuleEquiv).toLinearMap)
-      ((MultiBlockCompression.conjTriangular_flag (P := Q₀) (ht := ht) (hμ := hμ)
-        (hdiag := hdiag) _).trans hflagU)).trans hU
+  obtain ⟨Q₀, hr, hflag, hord⟩ := exists_multiBlockCompression_flag_eq hs0 hs1
+  obtain ⟨t, ht⟩ : ∃ t, Q₀.ord (Sum.inr t) = Fin.cast hr k := by
+    obtain ⟨⟨j, hj⟩ | t, hb⟩ := Q₀.ord.surjective (Fin.cast hr k)
+    · exact absurd (Fin.cast_injective hr ((hord j hj).symm.trans hb) ▸ hj) hk
+    · exact ⟨t, hb⟩
+  obtain ⟨H, htr, μ, hμ, hdiag, hl, hr'⟩ := exists_conjTriangular_leftRow_eq_and_rightCol_eq Q₀
+    (Sum.inr t) (P := P) (E := E) h (by rw [← hU, ← hflag k.succ, ht]; rfl)
+    (by rw [← hK, ← hflag k.castSucc, ht]; rfl)
+    (fun X _ => ⟨X (0 : Fin 1) (0 : Fin 1), Matrix.ext fun i j => by
+      obtain rfl := Subsingleton.elim (α := Fin 1) i 0
+      obtain rfl := Subsingleton.elim (α := Fin 1) j 0
+      exact (mul_one _).symm⟩) Nat.one_pos
+  exact ⟨s, k, Q₀.conjTriangular htr hμ hdiag, t, hr, hK, hU,
+    fun j => (MultiBlockCompression.conjTriangular_flag ..).trans (hflag j), ht, hl, hr'⟩
 
 end MPTensor.IsReduction

@@ -420,7 +420,9 @@ theorem IsMPOSymmetricFamily.exists_nat_actionTensors {K : Type*} [Fintype K] {�
     (hli : LinearIndependent ℂ fun x => fun σ : Fin L₀ → Fin d => MPTensor.mpv (A x) σ) :
     ∃ N : L → K → K → ℕ, (∀ a x y, M a x y = N a x y) ∧
       ∀ a x, Nonempty (ActionTensors O A N a x) := by
-  choose N hN using exists_nat_eq_of_isMPOSymmetricFamily O A M hsym hA hD hli
+  choose N hN using exists_nat_eq_of_isMPOSymmetricFamily O A M hsym
+    (fun x => .of_isNormal (hA x) (hD x))
+    (MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent hli)
   refine ⟨N, hN, fun a x => nonempty_actionTensors_of_mpo_mulVec_eq_sum O A N hA hD a x
     fun n hn => ?_⟩
   rw [hsym a x n hn]

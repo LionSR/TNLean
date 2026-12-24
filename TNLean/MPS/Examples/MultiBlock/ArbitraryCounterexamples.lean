@@ -327,18 +327,14 @@ theorem left_redGtOne_slotC2 : redGtOne.left slotC2 = toC !![-2, -3, -1, 1] :=
 theorem left_redG_slotC2 : redG.left slotC2 = toC !![0, -1, 0, 1] :=
   redG_spec.2.2.2.2.2.2.2.2.1
 
-/-- The hypotheses of the two long-word theorems that hold: the blocks are irreducible with a
-nonzero letter, `C₂`
+/-- The hypotheses of the two long-word theorems that hold: the blocks are admissible, `C₂`
 occurs once up to gauge, and `C₂` is the last slot of `g = g₀`. -/
 theorem hypotheses_slotC2 :
-    (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
-      (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
+    (∀ s ∈ labels, IsAdmissible (blocks s)) ∧
       (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       ∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2) := by
-  refine ⟨fun s hs => isIrreducibleAction_of_isNormal _ (isNormal_blocks s hs) (dims_pos s hs),
-    fun s hs => ?_, fun t _ h => ?_, fun b => ?_⟩
-  · have : NeZero (dims s) := ⟨(dims_pos s hs).ne'⟩
-    exact MPSTensor.exists_apply_ne_zero_of_isNormal (isNormal_blocks s hs)
+  refine ⟨fun s hs => .of_isNormal (isNormal_blocks s hs) (dims_pos s hs), fun t _ h => ?_,
+    fun b => ?_⟩
   · fin_cases t
     · exact absurd h.dim_eq (by decide)
     · rfl
@@ -405,13 +401,11 @@ hypotheses of `MPSTensor.MultiBlockCompression.exists_left_eq_smul_of_last`
 for `P = g₀`, `Q = ĝ'` and the block `C₂` hold except that `C₂` is not last in `Q`, and
 `Ŵ_{C₂} = (-2, -3, -1, 1)` is not a multiple of `W_{C₂} = (0, -1, 0, 1)`. -/
 theorem not_exists_left_eq_smul_of_last_in_one_reduction :
-    (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
-      (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
+    (∀ s ∈ labels, IsAdmissible (blocks s)) ∧
       (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       (∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2)) ∧
       ¬ ∃ c : ℂ, c ≠ 0 ∧ redGtOne.left slotC2 = c • redG.left slotC2 := by
-  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2.1,
-    hypotheses_slotC2.2.2.2, ?_⟩
+  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2, ?_⟩
   rintro ⟨c, -, hc⟩
   have h := left_mul_evalWord_replicate_ne_smul 0 c
   rw [List.replicate_zero, Kraus.evalWord_nil, Matrix.mul_one, Matrix.mul_one] at h
@@ -427,15 +421,13 @@ for `P = g₀`, `Q = ĝ'` and the block `C₂` hold (with `C₂` even the last 
 `Ŵ_{C₂} B^w = c W_{C₂} B^w` for all
 words with `|w| ≥ z = 1`. -/
 theorem not_exists_left_mul_evalWord_eq_smul_of_last_in_one_reduction :
-    (∀ s ∈ labels, Matrix.IsIrreducibleAction (blocks s)) ∧
-      (∀ s ∈ labels, ∃ i, blocks s i ≠ 0) ∧
+    (∀ s ∈ labels, IsAdmissible (blocks s)) ∧
       (∀ t ∈ labels, IsGaugeRelated (blocks slotC2.val) (blocks t) → t = slotC2.val) ∧
       (∀ b, redG.ord b ≤ redG.ord (Sum.inl slotC2)) ∧
       ¬ ∃ c : ℂ, c ≠ 0 ∧ ∀ w : List (Fin 2), redG.z ≤ w.length →
         redGtOne.left slotC2 * Kraus.evalWord tensorB w =
           c • (redG.left slotC2 * Kraus.evalWord tensorB w) := by
-  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2.1,
-    hypotheses_slotC2.2.2.2, ?_⟩
+  refine ⟨hypotheses_slotC2.1, hypotheses_slotC2.2.1, hypotheses_slotC2.2.2, ?_⟩
   rintro ⟨c, -, hc⟩
   exact left_mul_evalWord_replicate_ne_smul redG.z c (hc _ (List.length_replicate ..).ge)
 

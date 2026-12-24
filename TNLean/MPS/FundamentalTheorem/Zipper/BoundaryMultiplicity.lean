@@ -124,11 +124,13 @@ theorem isNIMRep_of_periodic_expansions_of_isInjective
     (hact : IsMPOSymmetricFamily O A (fun a x y ↦ (M a x y : ℂ)))
     (hInj : ∀ x, Kraus.IsInjective (A x)) (hD : ∀ x, 0 < D x)
     (hne : MPSTensor.BlocksNotGaugePhaseEquiv A) : IsNIMRep N M := by
-  obtain ⟨L, hL, hSpan⟩ :=
+  obtain ⟨L, -, hSpan⟩ :=
     MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj x).isNormal) hD hne
   intro a b x y
-  have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact hL
-    (hSpan.linearIndependent_mpv hD) a b x y
+  have he := sum_fusion_mul_eq_sum_mul_of_isMPOSymmetricFamily hfus hact
+    (fun x ↦ .of_isNormal (hInj x).isNormal (hD x))
+    (MPSTensor.pairwise_not_isGaugeRelated_of_linearIndependent (hSpan.linearIndependent_mpv hD))
+    a b x y
   exact_mod_cast he
 
 /-- A simultaneous span on the pair alphabet gives linear
