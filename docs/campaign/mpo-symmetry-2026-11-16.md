@@ -4,7 +4,7 @@
 
 Owner: the separate campaign delegated from thread `6af54194-8060-8191-9800-f45dd86d90e6`.
 Branch: `feat/10521-controlled-z-combined-symmetry`. Issue: #10521, combined family and
-relative action class; the physical phase theorem remains open.
+relative action class, and phase separation.
 Claim comment: https://github.com/LionSR/TNLean/issues/10521#issuecomment-6903716068.
 
 ## Mathematical dependency order
@@ -19,7 +19,6 @@ Claim comment: https://github.com/LionSR/TNLean/issues/10521#issuecomment-690371
 4. Compute and compare the two actual L-symbol classes, and prove continuity of relative
    classes along continuous left action reduction paths and the closed-fusion obstruction
    for the combined controlled-Z family and its positive blockings.
-   Remaining: physical path invariance or a source-faithful physical classification.
 
 ## Verified mathematical results
 
@@ -54,12 +53,11 @@ Claim comment: https://github.com/LionSR/TNLean/issues/10521#issuecomment-690371
   satisfying exact letterwise closed fusion realizes the combined family or any positive
   blocking of it.
 
-## Remaining physical obligations
+## Status
 
-The remaining physical work is to construct suitable continuous local action reductions from
-an independent physical path, address changes of minimal state bond dimension, and prove the
-connection to the source's allowed symmetric gapped paths. A GLM23 route must construct and
-verify an alternative admissible arbitrary-boundary symmetry embedding; the unchanged
-combined family and its positive blockings cannot satisfy exact closed fusion. These remain
-open mathematical obligations, documented in
+The remark of arXiv:2502.20257, line 3970, is proved for the phases of arXiv:2404.15883, which are
+orbits under finite-depth circuits of symmetric gates
+(`TNLean/MPS/Examples/ControlledZ/ControlledZPhaseSeparation.lean`). Phases defined by gapped
+Hamiltonian paths are classified for normal matrix product ground states; what is not proved
+beyond that is recorded in
 `docs/paper-gaps/fbc25_controlled_z_split_index_class_scope.tex`.

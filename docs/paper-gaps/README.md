@@ -194,7 +194,7 @@ notes, are in the QICLean repository and are published at
 - [`mpu_standard_form_parity_gap`](mpu_standard_form_parity_gap.tex) (false source, resolved): The unblocked parity reading of the Fundamental Theorem of matrix product unitaries
 - [`mpu_standard_form_path_cross_section`](mpu_standard_form_path_cross_section.tex) (clarification, resolved): Continuous Standard Forms Along a Path Without the Slice Theorem
 - [`mpu_swap_symmetry_one_sided`](mpu_swap_symmetry_one_sided.tex) (local correction, resolved): One-Sided Swap Transformation of MPU Symmetries
-- [`mpu_symmetry_ancilla_transport`](mpu_symmetry_ancilla_transport.tex) (scope restriction, open): Identity-Ancilla Transport of MPU Symmetries
+- [`mpu_symmetry_ancilla_transport`](mpu_symmetry_ancilla_transport.tex) (scope restriction, resolved): Identity-Ancilla Transport of MPU Symmetries
 - [`mpu_symmetry_path_criterion_blocking`](mpu_symmetry_path_criterion_blocking.tex) (false source, resolved): Blocking in the Symmetry-Preserving Standard-Form Path Criterion
 - [`mpu_time_reversal_blocking_parity_route`](mpu_time_reversal_blocking_parity_route.tex) (local correction, resolved): Blocking Parity of the Time-Reversal Sign Without the Unwinding
 - [`mpu_two_projection_projector_typo`](mpu_two_projection_projector_typo.tex) (local correction, resolved): Two-Projection Decomposition: Repeated-Projector Typo
@@ -213,7 +213,7 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_alternating_network_nondegeneracy`](fbc25_alternating_network_nondegeneracy.tex) (local correction, resolved): Nondegeneracy in the Alternating-Network Proportionality Lemma
 - [`fbc25_boundary_dressed_l_symbols`](fbc25_boundary_dressed_l_symbols.tex) (local correction, resolved): Boundary-Dressed Gauge Scalars and L-Symbols
 - [`fbc25_complementary_truncation_shared_endpoints`](fbc25_complementary_truncation_shared_endpoints.tex) (local correction, resolved): The Length of the Complementary Truncated Symmetry
-- [`fbc25_controlled_z_split_index_class_scope`](fbc25_controlled_z_split_index_class_scope.tex) (scope restriction, open): The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example
+- [`fbc25_controlled_z_split_index_class_scope`](fbc25_controlled_z_split_index_class_scope.tex) (scope restriction, resolved): The Combined Symmetry-Protected Phase of the Controlled-$Z$ Example
 - [`fbc25_czx_action_empty_word`](fbc25_czx_action_empty_word.tex) (false source, resolved): The Empty Interior Word in the Printed CZX Action Pair
 - [`fbc25_czx_defect_domains`](fbc25_czx_defect_domains.tex) (clarification, resolved): CZX Defect Domains from the Source Diagrams
 - [`fbc25_czx_fusion_coordinate_compatibility`](fbc25_czx_fusion_coordinate_compatibility.tex) (local correction, resolved): Compatibility of CZX Fusion and Action Coordinates
