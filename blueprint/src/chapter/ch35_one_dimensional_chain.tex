@@ -610,6 +610,11 @@ Theorem~B a second way, by a sequential preparation protocol.
     \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
         thm:peps_frame_sheet_swap_norm, thm:peps_sheet_swap_doubled_cancellation,
         lem:chain_boundary_crossing_count}
+    The swap on $D$ exchanges the two copies of every interaction term inside $D$
+    and fixes the terms outside $D$. In the difference of the two Hamiltonians only
+    the terms crossing the boundary survive, and their number is bounded by the
+    size of the boundary.
+
     The support reduction for a conjugated tensor product in paired
     coordinates shows that $FT_{X,b}F^\dagger$ is supported on $X$.
     The same is true of $T_{X,b}$, so subtraction preserves its support.
@@ -634,11 +639,8 @@ Theorem~B a second way, by a sequential preparation protocol.
     \begin{align}
         F(T_{X,0}+T_{X,1})F^\dagger=T_{X,0}+T_{X,1}.
     \end{align}
-    By definition, each doubled interaction is $T_{X,0}+T_{X,1}$.
-    Summing these identities expresses $\widehat H$ as the sum of these
-    pairs. Distributing conjugation and subtraction over the finite sum
-    cancels each pair outside $\mathcal C$, leaving exactly the sum over
-    the crossing supports. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
+    Since $\widehat H=\sum_X(T_{X,0}+T_{X,1})$, only the crossing supports
+    contribute to $F\widehat HF^\dagger-\widehat H$. Finally, Lemma~\ref{lem:chain_boundary_crossing_count}
     gives $|\mathcal C|\le2^{2R}|\partial D|$; counting the two replica
     labels for each support gives the stated bound.
 
@@ -2393,6 +2395,11 @@ allowed. These are the two-replica operators in
 \begin{proof}
     \leanok
     \uses{thm:chain_information_reset,thm:chain_area_law,thm:chain_interval_neighborhood_entropy}
+    Surround $T$ by a neighbourhood $D$ of width proportional to $\log L$, and let
+    $C$ be the complement of a larger one. The area law bounds
+    $I_\Omega(D:C)$ by a constant, and the information reset reduces this constant
+    to $L^{-p}$ on the cores $T\subseteq D$ and $E\subseteq C$.
+
     Put $\overline C=\max\{0,C_{\mathrm{int}}(q,R,J,\Delta)\}$ and
     $b=4k_0\overline C$. Choose $C_p$ and the length threshold from
     Lemma~\ref{thm:chain_information_reset}, and set
@@ -2401,9 +2408,7 @@ allowed. These are the two-replica operators in
     \end{align}
     Enlarge the threshold so that $\log L\ge1$.
     These choices use only the fixed parameters.
-    In any such chain there is a site, and its singleton term
-    has $0\le\|h_{\{x\}}\|\le J$. Thus $J\ge0$ is derived from the
-    model, rather than imposed as a further hypothesis, and
+    A singleton term gives $0\le\|h_{\{x\}}\|\le J$, so
     Theorem~\ref{thm:chain_area_law} applies.
     Put $s=\log L$ and $w=C_p(1+b+s)>0$. Then
     \begin{align}
@@ -2435,15 +2440,12 @@ allowed. These are the two-replica operators in
     The interval area law bounds every interval entropy by
     $\overline C$. Lemma~\ref{thm:chain_interval_neighborhood_entropy},
     applied at radius $w+1$, therefore gives $S(D)\le k_0\overline C$.
-    Its empty-component alternative retains empty interval labels,
-    and its union estimate requires no disjointness of the enlarged intervals.
     The Araki--Lieb inequality now gives
     \begin{align}
         I_\Omega(D:C)\le2S(D)\le2k_0\overline C\le b.
     \end{align}
     Applying Lemma~\ref{thm:chain_information_reset} to these regions
-    and cores proves the assertion. All pairwise conditions involving
-    an empty set are vacuous, so no nonemptiness condition is needed.
+    and cores proves the assertion.
 \end{proof}
 
 \section{Matrix product state approximation}
