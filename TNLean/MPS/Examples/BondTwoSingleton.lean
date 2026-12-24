@@ -32,7 +32,7 @@ argument of Proposition 4.13 (lines 1898–1921).
 * `MPTensor.IsCanonicalForm` and `MPSTensor.IsBasisOfNormalTensors` (canonical forms):
   the doubled-index tensor is in literal canonical form with the singleton as basis;
   arXiv:1606.00608, eq. `II_CF1`.
-* `MPSTensor.isNormalTensor_of_bondDim_one_of_transferMap_eq_id` and
+* `MPSTensor.isNormalTensor_of_dim_one` and
   `MPSTensor.isNormalTensor_of_isNormal_leftCanonical` (normal tensors): normality of the
   retained blocks.
 * `MPOTensor.mpo_cyclicEdgeWeightTensor` (cyclic nearest-neighbour weights): the ambient

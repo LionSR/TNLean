@@ -1334,12 +1334,13 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \label{thm:cpsv_examples410_412_status}
     The separations asserted in
     \cite[Examples~4.10--4.12, lines~897--942]{Cirac2016MPDO_arXiv} are decided
-    as follows.  Example~4.10, read with one left and one right bit flip and
-    $p=1/4$ (Definition~\ref{def:cpsv_example410_corrected_tensor}), has source
-    zero correlation length and does not saturate the area law
+    as follows.  Example~4.10, read with one left and one right bit flip
+    (Definition~\ref{def:cpsv_example410_corrected_tensor}), has source
+    zero correlation length for every flip probability $p$, and
+    $I_2>I_1$ on the ring of four spins exactly for $p\notin\{0,1/2,1\}$
     (Lemmas~\ref{thm:cpsv_example410_source_zcl}
-    and~\ref{thm:cpsv_example410_tensor_entropy_obstruction}); no claim is made
-    about the printed universal statement in $p$.  The printed finite periodic
+    and~\ref{thm:cpsv_example410_tensor_entropy_obstruction}); the source
+    claims $I_2>I_1$ also at $p=1$, where $I_2=I_1$.  The printed finite periodic
     family of Example~4.11 fails both saturation and source zero correlation
     length (Lemmas~\ref{thm:cpsv_example411_ambient_not_sal}
     and~\ref{thm:cpsv_example411_not_source_zcl}).  The printed tensor of
@@ -1358,7 +1359,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 
 % Local correction of CPSV16 Example 4.10, lines 897--905.
 % The source repeats the left-qubit label; this definition uses one left and
-% one right bit flip and fixes p=1/4. See
+% one right bit flip. See
 % docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
 \begin{definition}[Corrected tensor for Example 4.10]
     \label{def:cpsv_example410_corrected_tensor}
@@ -1369,14 +1370,14 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         MPOTensor.CPSVExample410Operator.purifierTerm,
         MPOTensor.CPSVExample410Operator.M}
     \leanok
-    Identifying the local four-dimensional spin with two qubits and writing
-    $U=\sigma_x\otimes\sigma_x$, the corrected tensor starts from one Bell pair on every bond and
-    applies independently at each site the channel
+    Let $0\leq p\leq1$. Identifying the local four-dimensional spin with two qubits and
+    writing $U=\sigma_x\otimes\sigma_x$, the corrected tensor starts from one Bell pair on
+    every bond and applies independently at each site the channel
     \begin{align}
-        \mathcal E(X) & =\tfrac14 UXU^*+\tfrac34X. \notag
+        \mathcal E(X) & =p\,UXU^*+(1-p)X. \notag
     \end{align}
     Equivalently, the local purification uses Kraus amplitudes
-    $\sqrt3/2$ for the identity and $1/2$ for the correlated flip,
+    $\sqrt{1-p}$ for the identity and $\sqrt p$ for the correlated flip,
     distinct from the repeated-left expression printed in the source.
 \end{definition}
 
@@ -1392,14 +1393,14 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         MPOTensor.CPSVExample410Operator.M_isSourceZCL}
     \leanok
     \uses{def:cpsv_example410_corrected_tensor,def:mpo_source_zcl}
-    The corrected tensor is locally purified and hence positive at every
-    chain length.  It has source zero correlation length.
+    For every $0\leq p\leq1$ the corrected tensor is locally purified and hence
+    positive at every chain length.  It has source zero correlation length.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:cpsv_example410_corrected_tensor,lem:complex_ofreal_sqrt_sq,thm:mpo_source_zcl_of_physical_trace_idempotent}
-    Its physical-trace transfer is the nonzero projector
+    Its physical-trace transfer does not depend on $p$ and is the nonzero projector
     \begin{align}
         P & =\frac12
         \begin{pmatrix}
@@ -1412,48 +1413,6 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     Since $P^2=P$, the tensor has source zero correlation length.
 \end{proof}
 
-\begin{lemma}[One- through four-site spectra of the corrected tensor]
-    \label{thm:cpsv_example410_four_site_spectrum}
-    \lean{MPOTensor.CPSVExample410Spectrum.charpoly_roots_one,
-        MPOTensor.CPSVExample410Spectrum.charpoly_roots_two,
-        MPOTensor.CPSVExample410Spectrum.charpoly_roots_three,
-        MPOTensor.CPSVExample410Spectrum.charpoly_roots_four}
-    \leanok
-    \uses{def:cpsv_example410_corrected_tensor}
-    The normalized reduced states on one, two, three, and four consecutive
-    sites have characteristic-polynomial root multisets
-    \begin{align}
-        L=1: & \quad \{0^{[0]},(1/4)^{[4]}\}, \notag                 \\
-        L=2: & \quad \{0^{[8]},(5/32)^{[4]},(3/32)^{[4]}\}, \notag   \\
-        L=3: & \quad \{0^{[48]},(7/64)^{[4]},(3/64)^{[12]}\}, \notag \\
-        L=4: & \quad \{0^{[248]},(41/128)^{[1]},(15/128)^{[4]},
-        (9/128)^{[3]}\}. \notag
-    \end{align}
-    These spectra are consequences of the corrected $p=1/4$ tensor and are
-    not formulas stated in the source.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{def:cpsv_example410_corrected_tensor,thm:cpsv_example410_bond_distribution}
-    For $1\leq L\leq4$, the proof constructs a bond-window weight family
-    $w_L$ and an isometry $V_L$ such that
-    \begin{align}
-        \rho_L & =V_L\operatorname{diag}(w_L)V_L^\dagger,
-               & V_L^\dagger V_L                          & =I. \notag
-    \end{align}
-    The diagonal weights give the listed nonzero roots.  The zero-root counts
-    from the orthogonal complements are
-    \begin{align}
-        4^1-2^2 & =0,
-                & 4^2-2^3 & =8,
-                & 4^3-2^4 & =48,
-                & 4^4-2^4 & =240. \notag
-    \end{align}
-    At four sites the eight odd-parity bond patterns have zero weight and
-    account for the remaining eight zero roots.
-\end{proof}
-
 % Project-derived weight layer for CPSV16 Example 4.10, lines 897--905.
 % See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
 \begin{definition}[Correlated-flip weight families for Example 4.10]
@@ -1462,25 +1421,20 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         CPSVExample410CorrelatedFlip.flipProb,
         CPSVExample410CorrelatedFlip.bondPattern,
         CPSVExample410CorrelatedFlip.bondWeight,
-        CPSVExample410CorrelatedFlip.bondWeightValue,
-        CPSVExample410CorrelatedFlip.oneBondWeight,
-        CPSVExample410CorrelatedFlip.twoBondWeight,
         CPSVExample410CorrelatedFlip.windowWeightOne,
         CPSVExample410CorrelatedFlip.windowWeightTwo,
         CPSVExample410CorrelatedFlip.windowWeightThree}
     \leanok
-    Placing one maximally entangled qubit pair on each bond of the four-spin
-    ring and applying the corrected correlated
-    flip with flip probability one quarter independently at every spin, a joint flip configuration
-    $s\in\{0,1\}^4$ has probability
+    Placing one Bell pair on each bond of the four-spin ring and flipping both
+    qubits of every spin independently with probability $p$, a joint flip
+    configuration $s\in\{0,1\}^4$ has probability
     \begin{align}
-        P(s) & =\prod_{n=1}^4\left(\tfrac14\right)^{s_n}
-        \left(\tfrac34\right)^{1-s_n},
+        P(s) & =\prod_{n=1}^4p^{s_n}(1-p)^{1-s_n},
         \notag
     \end{align}
     and its bond pattern $t\in\{0,1\}^4$ is $t_n=s_n\oplus s_{n+1}$, with
-    spin five identified with spin one.  Let $q$ denote the pushforward of
-    $P$ to bond patterns.  The weight family of a window of $k$ consecutive
+    spin five identified with spin one.  Let $q$ denote the distribution of the
+    bond patterns.  The weight family of a window of $k$ consecutive
     spins, $1\le k\le 3$, assigns to each configuration of its $k-1$
     interior bond labels and its two boundary qubits one quarter of the
     marginal probability of those interior labels; the four-spin window
@@ -1489,180 +1443,170 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 
 % Project-derived weight layer for CPSV16 Example 4.10, lines 897--905.
 % See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
-\begin{lemma}[Exact bond-pattern distribution for Example 4.10]
+\begin{lemma}[Bond-label distributions for Example 4.10]
     \label{thm:cpsv_example410_bond_distribution}
     \lean{CPSVExample410CorrelatedFlip.sum_flipProb,
-        CPSVExample410CorrelatedFlip.flipProb_nonneg,
+        CPSVExample410CorrelatedFlip.bondWeightValue,
         CPSVExample410CorrelatedFlip.bondWeight_eq_bondWeightValue,
-        CPSVExample410CorrelatedFlip.bondWeight_nonneg,
-        CPSVExample410CorrelatedFlip.sum_bondWeight,
-        CPSVExample410CorrelatedFlip.oneBondWeight_false,
-        CPSVExample410CorrelatedFlip.oneBondWeight_true,
-        CPSVExample410CorrelatedFlip.twoBondWeight_false_false,
-        CPSVExample410CorrelatedFlip.twoBondWeight_of_pair_ne_false_false,
+        CPSVExample410CorrelatedFlip.oneBondWeight,
+        CPSVExample410CorrelatedFlip.twoBondWeight,
         CPSVExample410CorrelatedFlip.oneBondWeight_eq_marginal,
         CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal,
-        CPSVExample410CorrelatedFlip.windowWeightOne_nonneg,
-        CPSVExample410CorrelatedFlip.windowWeightTwo_nonneg,
-        CPSVExample410CorrelatedFlip.windowWeightThree_nonneg,
-        CPSVExample410CorrelatedFlip.sum_windowWeightOne,
-        CPSVExample410CorrelatedFlip.sum_windowWeightTwo,
-        CPSVExample410CorrelatedFlip.sum_windowWeightThree}
+        CPSVExample410CorrelatedFlip.marginals_twoBondWeight,
+        CPSVExample410CorrelatedFlip.isJointDistribution_twoBondWeight}
     \leanok
     \uses{def:cpsv_example410_correlated_flip_weights}
-    The flip-configuration distribution is a probability distribution on
-    $\{0,1\}^4$.  The bond-pattern distribution takes the value $41/128$ on
-    the unflipped pattern, $15/128$ on each of the four patterns flipping two cyclically
-    adjacent bonds, $9/128$ on the two patterns flipping two opposite bonds
+    The distribution $q$ is $p^4+(1-p)^4$ on the unflipped pattern,
+    $p(1-p)(p^2+(1-p)^2)$ on each of the four patterns flipping two cyclically
+    adjacent bonds, $2p^2(1-p)^2$ on the two patterns flipping two opposite bonds
     and on the fully flipped pattern, and zero on the eight patterns with an
-    odd number of flipped bonds.  Its one-bond marginal is $(5/8,3/8)$, and
-    its two-adjacent-bond marginal assigns $7/16$ to the doubly unflipped
-    pair and $3/16$ to each of the three remaining pairs.  All the window
-    weight families are probability distributions.
+    odd number of flipped bonds.  One bond is flipped with probability
+    $2p(1-p)$.  Two adjacent bonds are both unflipped with probability
+    $p^3+(1-p)^3$, and each of the three other pairs of labels has probability
+    $p(1-p)$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:cpsv_example410_correlated_flip_weights}
-    Each value is a finite sum of products of the factors $1/4$ and $3/4$
-    over the sixteen flip configurations, evaluated exactly.
+    Each value is a finite sum of products of the factors $p$ and $1-p$
+    over the sixteen flip configurations.
 \end{proof}
 
-% Project-derived weight layer for CPSV16 Example 4.10, lines 897--905.
-% See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
-\begin{lemma}[Exact window entropies for Example 4.10]
-    \label{thm:cpsv_example410_window_entropies}
-    \lean{CPSVExample410CorrelatedFlip.entropyOne,
-        CPSVExample410CorrelatedFlip.entropyTwo,
-        CPSVExample410CorrelatedFlip.entropyThree,
-        CPSVExample410CorrelatedFlip.entropyFour,
-        CPSVExample410CorrelatedFlip.entropyOne_eq,
-        CPSVExample410CorrelatedFlip.entropyTwo_eq,
-        CPSVExample410CorrelatedFlip.entropyThree_eq,
-        CPSVExample410CorrelatedFlip.entropyFour_eq}
+\begin{lemma}[Dependence of consecutive bond labels]
+    \label{thm:cpsv_example410_bond_dependence}
+    \lean{Entropy.classicalMutualInformation_nonneg,
+        Entropy.classicalMutualInformation_eq_zero_iff,
+        Entropy.classicalMutualInformation_pos_iff,
+        CPSVExample410CorrelatedFlip.twoBondWeight_mutualInformation_pos_iff}
     \leanok
     \uses{thm:cpsv_example410_bond_distribution}
-    Let $\tilde S_k$ denote the entropy $\sum_x h(w(x))$ of the window
-    weight family for $k$ consecutive spins, with $h(x)=-x\log x$ and $\log$
-    the natural logarithm.  Then
-    \begin{align}
-        \tilde S_1 & =2\log 2,\notag                                     \\
-        \tilde S_2 & =5\log 2-\tfrac58\log 5-\tfrac38\log 3,\notag       \\
-        \tilde S_3 & =6\log 2-\tfrac7{16}\log 7-\tfrac9{16}\log 3,\notag \\
-        \tilde S_4 & =7\log 2-\tfrac{41}{128}\log 41
-        -\tfrac{57}{64}\log 3-\tfrac{15}{32}\log 5.
-        \notag
-    \end{align}
-    Divided by $\log 2$ these are the printed decimals $2$, $2.9544$,
-    $3.8802$, and $2.7839$.
+    The mutual information $H(X)+H(Y)-H(X,Y)$ of two random variables with
+    finitely many values is nonnegative, and it is zero if and only if $X$ and $Y$
+    are independent.  For $0\leq p\leq1$ the mutual information of the labels
+    $t_1,t_2$ of two adjacent bonds is therefore positive if and only if
+    $p\notin\{0,1/2,1\}$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:cpsv_example410_bond_distribution}
-    The window weight families list the values
-    $(1/4)^{[4]}$; $(5/32)^{[4]},(3/32)^{[4]}$;
-    $(7/64)^{[4]},(3/64)^{[12]}$; and
-    $(41/128)^{[1]},(15/128)^{[4]},(9/128)^{[3]}$.
-    Summing $h$ over each family and expanding the logarithms of the
-    rational values gives the displayed closed forms.
+    Let $P$ be the joint distribution, with marginals $r$ and $c$.  By
+    $\log x\leq x-1$, with equality only at $x=1$,
+    \begin{align}
+        P_{xy}\log\frac{P_{xy}}{r_xc_y} & \geq P_{xy}-r_xc_y,\notag
+    \end{align}
+    with equality only if $P_{xy}=r_xc_y$; for $P_{xy}=0$ the left side is zero.  The
+    sum over $x,y$ of the left side is the mutual information, and that of the
+    right side is zero.
+
+    For the bond labels at $p\in\{0,1/2,1\}$ all four products agree with the
+    joint probabilities.  For other $p$, independence would give
+    $p(1-p)=4p^2(1-p)^2$, that is, $p(1-p)(1-2p)^2=0$.
 \end{proof}
 
-% Project-derived scalar certificate for CPSV16 Example 4.10.
-% See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
-\begin{lemma}[Positivity of the Example 4.10 logarithmic ratio]
-    \label{thm:cpsv_example410_log_ratio_pos}
-    \lean{CPSVExamples410411Arithmetic.example410_integer_inequality,
-        CPSVExamples410411Arithmetic.example410_log_ratio_pos}
+\begin{lemma}[Diagonalization of the reduced states]
+    \label{thm:cpsv_example410_four_site_spectrum}
+    \lean{MPOTensor.CPSVExample410Spectrum.exists_isometry_reducedBlockState_one,
+        MPOTensor.CPSVExample410Spectrum.exists_isometry_reducedBlockState_two,
+        MPOTensor.CPSVExample410Spectrum.exists_isometry_reducedBlockState_three,
+        MPOTensor.CPSVExample410Spectrum.exists_isometry_reducedBlockState_four}
     \leanok
-    The exact scalar ratio from the four-site calculation satisfies
+    \uses{def:cpsv_example410_corrected_tensor,def:cpsv_example410_correlated_flip_weights}
+    For $1\leq L\leq4$ and $0\leq p\leq1$, let $w_L$ be the weight family of the
+    window of $L$ spins.  The normalized reduced state of $L$ consecutive spins of the
+    ring of four spins is
     \begin{align}
-        \log\!\left(
-        \frac{2^{32}7^7}{3^3 5^{20}}
-        \right) & >0. \notag
+        \rho_L & =V_L\operatorname{diag}(w_L)V_L^\dagger,
+               & V_L^\dagger V_L                          & =\Id \notag
     \end{align}
+    for some matrix $V_L$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The numerator and denominator are the integers
-    $2^{32}7^7=3537090251849728$ and $3^3 5^{20}=2574920654296875$, so the
-    ratio is greater than one and its logarithm is strictly positive.
+    \uses{def:cpsv_example410_corrected_tensor,thm:cpsv_example410_bond_distribution}
+    The columns of $V_L$ are products of Bell vectors, one for each whole bond of
+    the window and unflipped or flipped according to its label, and of
+    computational basis vectors for the two boundary qubits.  They are orthonormal.
+    Simultaneous flips of the two qubits of the spins turn a product of
+    Bell vectors into the product with the labels $t_n=s_n\oplus s_{n+1}$, and
+    a half of a Bell pair is maximally mixed.
 \end{proof}
 
-% Project-derived weight layer for CPSV16 Example 4.10, lines 897--905.
-% See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
-\begin{lemma}[Exact mutual-information defect for Example 4.10]
-    \label{thm:cpsv_example410_mutual_information_defect}
-    \lean{CPSVExample410CorrelatedFlip.mutualInfoOne,
-        CPSVExample410CorrelatedFlip.mutualInfoTwo,
-        CPSVExample410CorrelatedFlip.mutualInfoTwo_sub_mutualInfoOne_eq,
-        CPSVExample410CorrelatedFlip.mutualInfoTwo_sub_mutualInfoOne_pos}
-    \leanok
-    \uses{thm:cpsv_example410_window_entropies}
-    For $\tilde I_1=\tilde S_1+\tilde S_3-\tilde S_4$ and
-    $\tilde I_2=2\tilde S_2-\tilde S_4$,
-    \begin{align}
-        \tilde I_2-\tilde I_1
-         & =\frac1{16}\log\!\left(
-        \frac{2^{32}7^7}{3^3 5^{20}}\right)>0.
-        \notag
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:cpsv_example410_window_entropies,thm:cpsv_example410_log_ratio_pos}
-    Since $\tilde I_2-\tilde I_1=2\tilde S_2-\tilde S_1-\tilde S_3$,
-    substituting the closed forms and collecting logarithms gives the
-    displayed identity; positivity follows from the certified integer
-    comparison.
-\end{proof}
-
-% Corrected fixed-parameter conclusion for CPSV16 Example 4.10.
-% The source prints the channel and decimal entropies. The root multisets and
-% exact entropy calculation below are project-derived.
-\begin{lemma}[Entropy obstruction for the corrected Example 4.10 tensor]
+% Corrected conclusion for CPSV16 Example 4.10.
+% The source claims I_2>I_1 also at p=1. See
+% docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
+\begin{lemma}[Mutual informations of the corrected Example 4.10 tensor]
     \label{thm:cpsv_example410_tensor_entropy_obstruction}
-    \lean{MPOTensor.CPSVExample410Entropy.blockEntropy_one,
+    \lean{CPSVExample410CorrelatedFlip.sum_negMulLog_windowWeightOne,
+        CPSVExample410CorrelatedFlip.sum_negMulLog_windowWeightTwo,
+        CPSVExample410CorrelatedFlip.sum_negMulLog_windowWeightThree,
+        MPOTensor.CPSVExample410Entropy.blockEntropy_one,
         MPOTensor.CPSVExample410Entropy.blockEntropy_two,
         MPOTensor.CPSVExample410Entropy.blockEntropy_three,
         MPOTensor.CPSVExample410Entropy.blockEntropy_four,
         MPOTensor.CPSVExample410Entropy.mutualInfo_two_sub_one,
-        MPOTensor.CPSVExample410Entropy.mutualInfo_two_sub_one_pos,
+        MPOTensor.CPSVExample410Entropy.mutualInfo_one_lt_two_iff,
+        MPOTensor.CPSVExample410Entropy.mutualInfo_two_eq_one,
         MPOTensor.CPSVExample410Entropy.M_not_isSAL,
         MPOTensor.CPSVExample410Entropy.M_isSourceZCL_and_not_isSAL}
     \leanok
-    \uses{def:cpsv_example410_corrected_tensor,def:block_entropy,def:mutual_info_chain,def:is_sal,def:mpo_source_zcl}
-    For the corrected tensor at $p=1/4$ on the four-site ring, let $S_L$ be
-    the entropy of $L$ consecutive spins, with natural logarithms. Then
+    \uses{def:cpsv_example410_corrected_tensor,def:cpsv_example410_correlated_flip_weights,def:block_entropy,def:mutual_info_chain,def:is_sal,def:mpo_source_zcl}
+    Let $0\leq p\leq1$, let $S_L$ be the entropy of $L$ consecutive spins of the
+    corrected tensor on the four-spin ring, with natural logarithms, and let $H$
+    denote the entropy of the bond labels. Then
     \begin{align}
-        S_1 & =2\log 2,\notag                                     \\
-        S_2 & =5\log 2-\tfrac58\log 5-\tfrac38\log 3,\notag       \\
-        S_3 & =6\log 2-\tfrac7{16}\log 7-\tfrac9{16}\log 3,\notag \\
-        S_4 & =7\log 2-\tfrac{41}{128}\log 41
-        -\tfrac{57}{64}\log 3-\tfrac{15}{32}\log 5.\notag
+        S_1     & =2\log 2,
+                & S_2             & =2\log 2+H(t_1),\notag         \\
+        S_3     & =2\log 2+H(t_1,t_2),
+                & S_4             & =H(t_1,t_2,t_3,t_4),\notag     \\
+        I_2-I_1 & =2H(t_1)-H(t_1,t_2).\notag
     \end{align}
-    Consequently,
-    \begin{align}
-        I_2-I_1
-         & =\frac1{16}\log\!\left(
-        \frac{2^{32}7^7}{3^3 5^{20}}\right)>0.\notag
-    \end{align}
-    The tensor has source zero correlation length and does not saturate the
-    area law. These identities concern only the corrected fixed value
-    $p=1/4$.
+    Hence $I_2>I_1$ if and only if $p\notin\{0,1/2,1\}$. For these $p$ the
+    tensor has source zero correlation length and does not saturate the area
+    law. At $p=1$, a value for which
+    \cite[line~904]{Cirac2016MPDO_arXiv} claims the strict inequality, $I_2=I_1$
+    \cite{gap:cpsv16_examples_4_10_4_11_entropy}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:block_entropy_of_charpoly_roots,thm:cpsv_example410_source_zcl,thm:cpsv_example410_four_site_spectrum,thm:cpsv_example410_window_entropies,thm:cpsv_example410_mutual_information_defect,thm:cpsv_example410_log_ratio_pos,lem:sal_const}
-    The four root multisets give the displayed block entropies. Substitution
-    into $I_L=S_L+S_{4-L}-S_4$ gives the exact logarithmic ratio, which is
-    positive by Lemma~\ref{thm:cpsv_example410_log_ratio_pos}. If the area
-    law saturated, Lemma~\ref{lem:sal_const} would give $I_1=I_2$, a
-    contradiction. The source zero-correlation-length statement is
-    Lemma~\ref{thm:cpsv_example410_source_zcl}.
+    \uses{thm:cpsv_example410_source_zcl,thm:cpsv_example410_four_site_spectrum,thm:cpsv_example410_bond_distribution,thm:cpsv_example410_bond_dependence,lem:sal_const}
+    By Lemma~\ref{thm:cpsv_example410_four_site_spectrum}, $S_L$ is the entropy of
+    the weight family $w_L$. Each of the two maximally mixed boundary qubits
+    contributes $\log2$. Substitution into $I_L=S_L+S_{4-L}-S_4$ gives
+    $I_2-I_1$, which is the mutual information of $t_1$ and $t_2$, and
+    Lemma~\ref{thm:cpsv_example410_bond_dependence} decides its sign. If the area
+    law saturated, Lemma~\ref{lem:sal_const} would give $I_1=I_2$.
+\end{proof}
+
+\begin{corollary}[The printed entropies of Example 4.10]
+    \label{thm:cpsv_example410_quarter}
+    \lean{MPOTensor.CPSVExample410Entropy.blockEntropy_quarter,
+        MPOTensor.CPSVExample410Entropy.mutualInfo_two_sub_one_quarter}
+    \leanok
+    \uses{def:cpsv_example410_corrected_tensor,def:block_entropy,def:mutual_info_chain}
+    At $p=1/4$,
+    \begin{align}
+        S_1     & =2\log 2,\notag                                     \\
+        S_2     & =5\log 2-\tfrac58\log 5-\tfrac38\log 3,\notag       \\
+        S_3     & =6\log 2-\tfrac7{16}\log 7-\tfrac9{16}\log 3,\notag \\
+        S_4     & =7\log 2-\tfrac{41}{128}\log 41
+        -\tfrac{57}{64}\log 3-\tfrac{15}{32}\log 5,\notag             \\
+        I_2-I_1 & =\frac1{16}\log\!\left(
+        \frac{2^{32}7^7}{3^3 5^{20}}\right).\notag
+    \end{align}
+    Divided by $\log 2$ the entropies are the printed decimals $2$, $2.9544$,
+    $3.8802$, and $2.7839$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:cpsv_example410_tensor_entropy_obstruction,thm:cpsv_example410_bond_distribution}
+    The one-bond distribution is $(5/8,3/8)$, the two-bond distribution is $7/16$
+    once and $3/16$ three times, and $q$ takes the value $41/128$ once, $15/128$
+    four times and $9/128$ three times.
 \end{proof}
 
 % CPSV16 Example 4.11, lines 907--924.
@@ -2076,7 +2020,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 % See docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex.
 \begin{lemma}[Positivity of the Example 4.11 logarithmic ratio]
     \label{thm:cpsv_example411_log_ratio_pos}
-    \lean{CPSVExamples410411Arithmetic.example411_log_ratio_pos}
+    \lean{MPOTensor.CPSVExample411Entropy.log_ratio_pos}
     \leanok
     The exact scalar ratio from the four-site calculation satisfies
     \[

@@ -9,9 +9,9 @@ public import TNLean.MPS.Examples.MultiBlock.SharpnessOneBlockGeneral
 public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 public import TNLean.MPS.Examples.MultiBlock.Periodic
 import TNLean.MPS.FundamentalTheorem.Compression.UniquenessAllReductions
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # Two flags with one block
@@ -56,18 +56,8 @@ open MPTensor MPSTensor MultiBlockExamples.SharpnessOneBlock
 
 /-- The block `C = (1)` is normal (*The asymmetric fundamental theorem of matrix product states*,
 Example 6.15): its letter spans `M₁(ℂ)`. -/
-theorem isNormal_blockC : ∀ s ∈ oneSlot, Kraus.IsNormal (blockC s) := by
-  intro s _
-  refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun x y => ?_)
-  obtain rfl : x = 0 := Subsingleton.elim x 0
-  obtain rfl : y = 0 := Subsingleton.elim y 0
-  have h1 : Matrix.single (0 : Fin 1) (0 : Fin 1) (1 : ℂ) = blockC s 0 := by
-    ext i j
-    obtain rfl : i = 0 := Subsingleton.elim i 0
-    obtain rfl : j = 0 := Subsingleton.elim j 0
-    simp [blockC]
-  rw [h1]
-  exact Submodule.subset_span ⟨0, rfl⟩
+theorem isNormal_blockC : ∀ s ∈ oneSlot, Kraus.IsNormal (blockC s) :=
+  fun _ _ => isNormal_of_bondOne 0 (by simp [blockC])
 
 theorem blockC_pos : ∀ s ∈ oneSlot, 0 < (fun _ : Unit => 1) s := fun _ _ => Nat.one_pos
 

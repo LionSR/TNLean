@@ -221,7 +221,7 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_inverse_compatible_comparison_matrix`](fbc25_inverse_compatible_comparison_matrix.tex) (scope restriction, resolved): The Comparison Matrix Between the Two First-Cut Factorizations
 - [`fbc25_inverse_compatible_tilde_omission`](fbc25_inverse_compatible_tilde_omission.tex) (local correction, resolved): The Missing Tilde in the Inverse-Compatible Gate Argument
 - [`fbc25_mpu_action_stabilizer_source_audit`](fbc25_mpu_action_stabilizer_source_audit.tex) (open gap, resolved): Source Boundary for MPU Action Tensors and Stabilizer Data
-- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, resolved): Defect Covariance in State-Level Gauging
+- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, open): Defect Covariance in State-Level Gauging
 - [`fbc25_truncated_symmetry_endpoint_unitarity_scope`](fbc25_truncated_symmetry_endpoint_unitarity_scope.tex) (scope restriction, resolved): Endpoint-Coordinate Scope of Truncated-Symmetry Unitarity
 
 ## Garre-Rubio, Lootens, Molnár, *Classifying phases protected by matrix product operator symmetries using matrix product states*, arXiv:2203.12563
@@ -331,7 +331,7 @@ notes, are in the QICLean repository and are published at
 - [`alvv16_final_filter_gain`](alvv16_final_filter_gain.tex) (false source, resolved): Normalized error reduction in the final ALVV iteration
 - [`alvv16_frustration_free_truncation_rank`](alvv16_frustration_free_truncation_rank.tex) (false source, resolved): Schmidt Rank of the ALVV Frustration-Free Truncation
 - [`alvv16_low_energy_family_buffers`](alvv16_low_energy_family_buffers.tex) (scope restriction, resolved): Buffers in the ALVV Low-Energy Improving-Family Construction
-- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, open): The scope of the buffered low-energy filter construction
+- [`alvv16_low_energy_family_scope`](alvv16_low_energy_family_scope.tex) (scope restriction, resolved): The scope of the buffered low-energy filter construction
 - [`alvv16_soft_regional_energy_centering`](alvv16_soft_regional_energy_centering.tex) (false source, resolved): Energy centers and the central soft regional operator
 - [`alvv16_soft_regional_residuals`](alvv16_soft_regional_residuals.tex) (scope restriction, resolved): Corrected regional soft-truncation residuals and parameter bounds
 - [`alvv16_soft_truncation_energy_estimate`](alvv16_soft_truncation_energy_estimate.tex) (false source, resolved): The First Uniform Energy Estimate for ALVV Soft Truncation
@@ -382,4 +382,4 @@ notes, are in the QICLean repository and are published at
 - [`hjpw04_petz_factorization_maximally_mixed_scope`](hjpw04_petz_factorization_maximally_mixed_scope.tex) (scope restriction, resolved): Support scope of the HJPW product-reference Petz factorization
 - [`hjpw04_ssa_product_marginal_reference`](hjpw04_ssa_product_marginal_reference.tex) (clarification, resolved): The Product-Marginal Reference in the Relative-Entropy Form of Strong Subadditivity
 - [`tnlean_bnt_ft_theorem_surface`](tnlean_bnt_ft_theorem_surface.tex) (clarification, resolved): Formal Statements of the Fundamental Theorem for Canonical Forms
-- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, open): The Three-Object Ising Twist: Channels and Formal Scope
+- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, resolved): The Three-Object Ising Twist: Channels and Formal Scope

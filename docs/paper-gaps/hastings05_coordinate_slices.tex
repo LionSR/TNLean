@@ -19,7 +19,8 @@ Hastings, \emph{Solving gapped Hamiltonians locally}
 hierarchical construction to higher dimensions: group sites according to
 one coordinate, or combine $2^D$ sites at a time. It asserts that a
 projection length polynomial in $\log N$ still suffices. The first option
-is now constructed on full finite rectangular boxes in every dimension.
+is constructed here on full finite rectangular boxes in every dimension, for local
+terms that satisfy the source's equation (low).
 
 The more general construction uses a finite nonempty site set $V$, a
 coordinate $z:V\to\mathbb N$, a radius $\ell\ge1$, and physical operators
@@ -36,9 +37,10 @@ $b_i=\lfloor\max\{0,z(i)-\ell\}/(2\ell)\rfloor$. Every supporting site
 of $M_i$ belongs to slice $b_i$ or $b_i+1$. For $B\ge1$ coarse slices,
 assign the term to edge $b_i+1$ when $b_i+1<B$, and to edge zero
 otherwise. Let $A_j$ be the sum of terms assigned to $j$. Then
-\[
+\begin{align}
  \sum_{j<B}A_j=\sum_iM_i,
-\]
+ \label{eq:hastings05_slices_partition}
+\end{align}
 and each internal $A_j$ is supported on slices $j-1,j$. If
 $z(v)<2\ell B$ for every site, edge zero is supported on the last and
 first slices. The latter support statement and coverage of all physical
@@ -52,18 +54,20 @@ blocks.\footnote{Declarations:
 
 Write $n=|V|$. For a unit reference state $\psi$, suppose the Hermitian
 local terms satisfy
-\[
+\begin{align}
  \|M_i\|\le J,\qquad
  \|(M_i-\langle\psi,M_i\psi\rangle)\psi\|\le Je^{-r}.
-\]
+ \label{eq:hastings05_slices_residual_input}
+\end{align}
 This is the local residual input of equation (low), lines 633--639, with
 a common coefficient for the norm and residual estimates. Fixed local
 constants are included in that coefficient. Summation over a fibre gives
-\[
+\begin{align}
  \|A_j-\langle\psi,A_j\psi\rangle\|\le2nJ,
  \qquad
  \|(A_j-\langle\psi,A_j\psi\rangle)\psi\|\le nJe^{-r}.
-\]
+ \label{eq:hastings05_slices_edge_bounds}
+\end{align}
 Thus no residual or support estimate for unspecified pair operators is
 an assumption of this construction.\footnote{Declarations:
 \leanid{Matrix.residual_edgePartition_le},
@@ -77,13 +81,15 @@ Set $K=J_{\rm eff}=2nJ$, let
 $h=\max\{2,\lceil\log_2 B\rceil\}$, and extend the finite edge family by
 zero up to $2^h$ edges. The corrected hierarchy and its closing window
 are determined by these actual operators. With
-\[
+\begin{align}
  r\ge512h^2\bigl(1+\max\{0,\log(2nJ/\Delta)\}\bigr),
-\]
+ \label{eq:hastings05_slices_length}
+\end{align}
 they retain a unit vector $\phi$ with
-\[
+\begin{align}
  \|\phi-\psi\|\le2(3^{h+1}-1)e^{-r/8}.
-\]
+ \label{eq:hastings05_slices_retained}
+\end{align}
 The vector is retained at every node of the binary tree, and the finite
 slice family covers all physical sites. The deficiency correction and
 the extra closing window are as in the notes
@@ -108,10 +114,11 @@ while fixing the others at zero injects its side into $V$, so $B\le n$.
 The coordinate extent and the metric-to-strip implication are immediate
 from the box coordinates and are proved formally. The sufficient
 projection length is therefore at most
-\[
+\begin{align}
  512(\lceil\log_2n\rceil+2)^3
  \bigl(1+\max\{0,\log(2J/\Delta)\}\bigr).
-\]
+ \label{eq:hastings05_slices_box_length}
+\end{align}
 This proves the asserted polynomial logarithmic dependence for the
 coordinate-slice option on full rectangular boxes in arbitrary dimension.
 No bond-dimension formula is asserted by the source passage or supplied

@@ -51,8 +51,9 @@ makes this dependence explicit. The abstract advertises the uniform
 polynomial case with constant ground energy.
 The published theorem treats $\varepsilon_0$ as a complexity parameter;
 it does not impose an unprinted bounded-energy hypothesis. Thus the omission
-of $\varepsilon_0$ in the preprint was corrected in publication. The example below concerns that omitted dependence, and does
-not contradict the published theorem.
+of $\varepsilon_0$ in the preprint was corrected in publication. The example
+below concerns that omitted dependence, and does not contradict the published
+theorem.
 
 \section{A commuting chain with zero local minima}
 
@@ -131,7 +132,7 @@ $m=0$. The contradiction is to the sampled approximate projection at
 the powers required by equation~\path{e:cutdown}, not to an
 upper-bound statement interpreted without that requirement.
 
-\section{Quantitative repair and formalization boundary}
+\section{The corrected estimate}
 
 The normalization already displays the correct energy dependence. Put
 $a=n-\varepsilon_0\ge1$, choose $Q\ge1$, and take
@@ -145,176 +146,57 @@ $m=\lceil a\log Q/\varepsilon\rceil$. Then
     \label{eq:lvv_sampling_energy_dependence}
 \end{align}
 Here $\varepsilon_0\ge0$, and the ceiling costs the factor $C^2$.
-The usual matrix concentration estimate can therefore give a polynomial
-sample count on families with bounded $\varepsilon_0$, or an
-energy-dependent exponent as in the published statement. A stronger
-concentration theorem cannot give the stated normalized operator-norm
-approximation with that energy-independent polynomial count on
+The matrix Bernstein inequality therefore gives a polynomial sample count on
+families with bounded $\varepsilon_0/\varepsilon$, and an energy-dependent
+exponent in general, as in the published statement. For $\eta>0$ put $R=C^m+1$ and
+\begin{align}
+    \ell   & =\left\lceil
+    \frac{2R^2+2R\eta/3}{\eta^2}\log(8q^n n^3)
+    \right\rceil+1,
+    \label{eq:lvv_sampling_corrected_count} \\
+    \kappa & =\left\lceil 2m/n+2\log(4\ell n^4)\right\rceil.
+    \label{eq:lvv_sampling_corrected_multiplicity}
+\end{align}
+With probability at least $1-1/(2n^3)$, simultaneously $\|K-A\|<\eta$ and every
+letter occurs at most $\kappa$ times in every sampled word; each of the two
+failures has probability at most $1/(4n^3)$. No concentration theorem gives the
+stated normalized estimate with an energy-independent polynomial count on
 (\ref{eq:lvv_sampling_chain}).
 
-The uniform polynomial construction for unrestricted gapped chains
-requires a different approximate projection or a derived energy
-reduction. A different finite Gaussian construction for arbitrary ground
-energy is given independently by Huang~\cite[Section~5.4]{Huang2015GroundState},
-based on locality estimates. The energy-dependent construction must retain
-its ground-energy exponent.
-A replacement construction is still required before the unrestricted
-preprint conclusion can be claimed.
+The scalar $C^m$ itself is harmless: the source notes (\path{algo53.tex},
+line~614) that it disappears after normalizing the output vectors. The word
+length and the sample count depend on $\varepsilon_0$ in any case.
 
-\section{The actual high-probability event}
+\section{The theorems}
 
-The probability estimate itself is preserved in
-\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledProjector.lean}.
-The underlying law is the actual product of uniform letters on
-$\{0,\ldots,n-1\}^{\ell\times m}$, with the last label denoting the
-identity padding letter. For fixed physical ground data, $m\ge0$ and
-$\eta>0$, put $R=C^m+1$ and choose
-\begin{align*}
- \ell&=\left\lceil
-   \frac{2R^2+2R\eta/3}{\eta^2}\log(8q^n n^3)
-   \right\rceil+1,\\
- \kappa&=\left\lceil 2m/n+2\log(4\ell n^4)\right\rceil.
-\end{align*}
-The joint event $\|K-A\|<\eta$ and at most $\kappa$ occurrences of every
-letter in every sampled word has probability at least $1-1/(2n^3)$,
-hence at least the source's $1-1/n^3$. The matrix-accuracy failure and
-all-word multiplicity failure are each bounded by $1/(4n^3)$ under this
-same product law.
+The probability estimate with (\ref{eq:lvv_sampling_corrected_count}) and
+(\ref{eq:lvv_sampling_corrected_multiplicity}) is
+\leanid{TNLean.MPS.AreaLaw.one_sub_le_measureReal_sampledProjector}, and the
+normalization bound (\ref{eq:lvv_sampling_energy_dependence}) is
+\leanid{TNLean.MPS.AreaLaw.powerNormalization_pow_two_mul_ceil_le}.
+For a gapped chain with one-dimensional ground space,
+\leanid{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine} gives one
+word family with $\|K-A\|<1/Q$, operator Schmidt rank at most $\ell q^{2u}$ at
+every cut, where $u=\lceil2m/n+2\log(4\ell n^4)\rceil+1$, and
+$\|K-|\Gamma\rangle\langle\Gamma|\|<2/Q$; the resulting error
+reduction for viable families is
+\leanid{TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine}.
 
-This assertion specifies the distribution and the joint event. It is
-stronger than existence of one successful family, and is not inferred
-from the separate existence-only or bracketed sampling constructions.
-Its explicit count retains the ground-energy dependence in
-(\ref{eq:lvv_sampling_energy_dependence}), consistently with the published
-Methods correction. It does not recover the preprint's energy-independent
-exponent or choose unknown-energy trials. The distinction between this
-probability theorem and a trial-energy algorithm remains essential.
+The example (\ref{eq:lvv_sampling_chain}) is
+\leanid{TNLean.MPS.AreaLaw.counterexampleInteraction}, with ground space and gap in
+\leanid{TNLean.MPS.AreaLaw.groundSpace_counterexampleInteraction},
+\leanid{TNLean.MPS.AreaLaw.isGapped_counterexampleInteraction} and
+\leanid{TNLean.MPS.AreaLaw.not_isGapped_counterexampleInteraction_of_lt}.
+The bound (\ref{eq:lvv_sampling_failure}) and its limit are
+\leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_le_counterexample}
+and
+\leanid{TNLean.MPS.AreaLaw.tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero}.
 
-\section{Overall scaling and an unknown energy}
-
-The scalar $C^m$ is not itself an obstacle to using the left-factor
-construction without an energy input. The published Methods discussion before Proposition~1,
-author PDF page~6, explicitly observes that an overall scalar is immaterial after
-normalizing the output vectors. The same point occurs in
-\path{algo53.tex}, line~614. One may use the unscaled sum
-$\ell^{-1}\sum_jP_{I_j}$; multiplication of all factors by one nonzero
-scalar preserves their spans and Schmidt ranks.
-
-What remains energy-dependent in the present formal statement is the
-selection of its word length, relative error and sample budget.
-A known upper bound on the energy, or a proved sequence of trial bounds
-with a valid acceptance and termination argument, would address a different
-question from computing the immaterial scalar. Such a bound cannot be
-inferred merely by subtracting the global ground energy while retaining
-positive original local contractions.
-
-Both source versions use the power of the full original nearest-neighbour
-Hamiltonian. Its left and right block sums occur in the size-trimming
-optimization; they do not replace the original letters in this sampler.
-Subtracting their two separate minima gives a residual ground energy in
-$[0,1]$, but the shifted block operators are nonlocal and can have norm of
-order the chain length. Their internal-cut ranks are not controlled by the
-original-letter estimate. Substituting them would require new norm and
-spatial-rank arguments.
-
-\section{The checked finite construction}
-
-Writing $\Delta=\varepsilon>0$ for the spectral gap, the energy-dependent
-normalization and Corollary~2.14 are formalized in
-\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledProjector.lean}:
-at the logarithmic power, $C^m\le n(1/\eta)^{\varepsilon_0/\Delta}$, and the
-sampled operator approximates the power $A$ with simultaneously bounded letter
-counts, for an explicit sample count. The deterministic error reduction in
-\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledCutDecomposition.lean}
-then supplies, at each cut, one family of at most $\ell q^{2\kappa}$ left
-factors, each of operator Schmidt rank at most $q^{2\kappa}$ at every internal
-left cut, chosen before the input viable family. The counts depend explicitly on
-the specified ground energy.
-
-Both the counterexample of Sections~2--3 and the remaining ground-line
-extensions are now formalized in
-\path{TNLean/MPS/AreaLaw/GroundStateAlgorithm/ApproximateProjector/SampledGroundEnergyCounterexample.lean}:
-\begin{enumerate}
-    \item \emph{Commuting $(2r+1)$-qubit counterexample.} Indexing sites by
-    $0,\ldots,2r$, bonds by $0,\ldots,2r-1$ (so even bond $2j$ and odd bond
-    $2j+1$ match $H_{2j+1}$ and $H_{2j+2}$ in~(\ref{eq:lvv_sampling_chain})),
-    and the identity padding letter by the even label $2r$, the module defines
-    the diagonal interaction (\leanid{TNLean.MPS.AreaLaw.counterexampleInteraction}) and proves
-    $0\le H_i\le (7/8)I\le I$, pairwise commutation, minimum eigenvalue $0$ for
-    every $H_i$, the total Hamiltonian~(\ref{eq:lvv_sampling_hamiltonian}),
-    unique ground vector $\Gamma=|0\rangle^{\otimes(2r+1)}$ at energy
-    $\varepsilon_0=r/2$, and exact spectral gap $\Delta=1/8$ attained by
-    flipping site $0$ (\leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_term_posSemidef},
-    \leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_term_le_seven_eighths},
-    \leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_term_commute},
-    \leanid{TNLean.MPS.AreaLaw.minEigenvalue_counterexampleInteraction_term},
-    \leanid{TNLean.MPS.AreaLaw.counterexampleInteraction_hamiltonian},
-    \leanid{TNLean.MPS.AreaLaw.groundSpace_counterexampleInteraction},
-    \leanid{TNLean.MPS.AreaLaw.isGapped_counterexampleInteraction},
-    \leanid{TNLean.MPS.AreaLaw.hasEigenvalue_counterexampleInteraction_firstExcited},
-    \leanid{TNLean.MPS.AreaLaw.not_isGapped_counterexampleInteraction_of_lt}). For any word $w$ of
-    length $m$, it proves the ground-state word eigenvalue
-    $Z(w)=C^m 2^{-B(w)}$ with odd-letter count $B(w)$, the moments
-    $\mathbb E[Z]=1$ and $\mathbb E[\sqrt{Z}]=\alpha_p^m$, and the uniform decay
-    bound $\alpha_p^2\le 95/96$
-    (\leanid{TNLean.MPS.AreaLaw.toEuclideanLin_scaledBondComplementWord_counterexampleGroundVector},
-    \leanid{TNLean.MPS.AreaLaw.integral_counterexampleWordEigenvalue},
-    \leanid{TNLean.MPS.AreaLaw.integral_sqrt_counterexampleWordEigenvalue},
-    \leanid{TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_eq},
-    \leanid{TNLean.MPS.AreaLaw.counterexampleDecayFactor_sq_le}). Subadditivity of the square root
-    and Markov's inequality establish~(\ref{eq:lvv_sampling_failure}) for every
-    operator $A_0$ satisfying $\langle\Gamma,A_0\Gamma\rangle=1$---instantiated
-    to both $A$ and $|\Gamma\rangle\langle\Gamma|$---and prove convergence to
-    $0$ as $r\to\infty$ for every fixed polynomial bound on $\ell$ and linear
-    power $m\ge c(2r+1)$ with $c>0$
-    (\leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_le_counterexample},
-    \leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_powerProjector_le_counterexample},
-    \leanid{TNLean.MPS.AreaLaw.measureReal_norm_sampledProjector_sub_groundProjection_le_counterexample},
-    \leanid{TNLean.MPS.AreaLaw.tendsto_measureReal_norm_sampledProjector_sub_counterexample_zero}).
-
-    \item \emph{Single-family simultaneous approximation and all-cut rank.} Given
-    $Q\ge 1$, set $m=\lceil((n-\varepsilon_0)/\Delta)\log Q\rceil$. The
-    squared normalization estimate $C^{2m}\le n^2 Q^{2\varepsilon_0/\Delta}$ of
-    (\ref{eq:lvv_sampling_energy_dependence})
-    (\leanid{TNLean.MPS.AreaLaw.powerNormalization_pow_two_mul_ceil_le}) yields an explicit
-    positive sample count
-    $\ell=\lceil 10\,n^2 Q^{2\varepsilon_0/\Delta} Q^2\log(8q^n n^3)\rceil+1$
-    (\leanid{TNLean.MPS.AreaLaw.sampledProjectorEnergyWordCount}) retaining the factor
-    $n^2 Q^{2\varepsilon_0/\Delta}$. Whenever every letter count in every word
-    is strictly below an integer cap $u$, the sampled operator $K$ has operator
-    Schmidt rank at most $\ell q^{2u}$ across every chain cut
-    (\leanid{TNLean.MPS.AreaLaw.operatorSchmidtRank_cutOperator_sampledProjector_le}). For any
-    gapped positive-contraction chain with one-dimensional ground space,
-    \leanid{TNLean.MPS.AreaLaw.exists_sampledProjector_joint_groundLine} produces a single word
-    family achieving $\|K-A\|<1/Q$, strict letter multiplicity below
-    $u=\lceil 2m/n+2\log(4\ell n^4)\rceil+1$, all-cut operator Schmidt rank at
-    most $\ell q^{2u}$, and simultaneously
-    $\|A-|\Omega\rangle\langle\Omega|\|\le 1/Q$ and
-    $\|K-|\Omega\rangle\langle\Omega|\|<2/Q$ for every unit vector $\Omega$ in
-    the ground space.
-
-    \item \emph{Ground-line cut-factor selection.} For $0<\delta\le 1$, taking
-    $Q=8/\delta$ and $D=q^{2u}$,
-    \leanid{TNLean.MPS.AreaLaw.exists_sampled_errorReduction_groundLine} selects a single word
-    family and, at every cut, at most $\ell D$ left and right cut factors with
-    internal left-cut rank at most $D$ before quantifying over every unit vector
-    $\Omega$ in the one-dimensional ground space and every $(s,b,1/2)$-viable
-    MPS family $S$ (size at most $s$, bond dimension at most $b$, error $1/2$),
-    delivering $\|K-|\Omega\rangle\langle\Omega|\|<\delta/4$ and a
-    $\delta$-viable error-reduction family for $\Omega$ of size at most
-    $\ell D s$ and bond dimension at most $D\max(1,b)$.
-\end{enumerate}
-The word length and explicit sample count still specify the ground energy in
-advance, and none of these results supplies an energy-independent polynomial
-count.
-
-The separate Gaussian energy-mesh construction supplies successive
-polynomial viable families at fixed dimension, gap and the stated conservative
-precision, without a ground-energy input. It is a different construction;
-it does not repair the false normalized estimate for the original uniform
-sampler or establish the printed running-time bound. The remaining
-source-level construction and complexity comparisons are tracked by
-issues \#9822 and \#9823 under \#9832.
+The running time of the source's Theorem~1, and whether an energy-independent
+polynomial sample count is possible by another argument, are the subject of
+\path{lvv13_runtime_ground_energy.tex}. That note also gives polynomial viable
+families for every ground energy, by the Gaussian construction of
+Huang~\cite[Section~5.4]{Huang2015GroundState}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
