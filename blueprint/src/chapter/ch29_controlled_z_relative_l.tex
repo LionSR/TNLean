@@ -247,6 +247,10 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpug_controlled_z_rational_reductions}
+    All matrices are explicit. The factor $\delta_{l,0}$ in $V_g$ removes the
+    sums over the operator bond, and what remains are the symmetry relation of $S$
+    and the multiplication rule of $\rho$.
+
     In the product $V_g W_g$, the Kronecker delta $\delta_{l,0}$ collapses the
     MPO bond sum to $l=0$, where $(-1)^{0\cdot a}=1$, while $\delta_{a,b}$
     collapses the bit sum and $\rho(g)^{-1}\rho(g)=I_{D_S}$, giving

@@ -952,6 +952,10 @@ decomposition is asserted here.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpug_inverse_cut_adjoint_comparison,thm:mpug_inverse_cut_comparison,def:mpug_inverse_cut_factors,def:mpug_inverse_cut_gauges,def:mpu_source_uv}
+    Express the factors in $u$ through those in $v^\dagger$. The two gauge
+    matrices $\overline T$ and $T$ then meet on the contracted bond and give the
+    scalar $\sigma$.
+
     Conjugating the phase relation by $T$ gives
     $\overline T T=T^\dagger(T\overline T)T=\sigma I_D$.
     Lemma~\ref{thm:mpug_inverse_cut_adjoint_comparison} and
