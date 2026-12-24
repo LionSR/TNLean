@@ -1,6 +1,6 @@
 # The fundamental theorem of matrix product states, as a Comparator challenge
 
-`TNLeanComparator/MPSFundamentalTheorem/Challenge.lean` imports Mathlib only and states three
+`Challenge.lean` imports Mathlib only and states three
 theorems about the states `tr (A (σ 0) * ⋯ * A (σ (N - 1)))` of a family `A` of square matrices:
 
 1. every tensor generates, on all rings, the states of a direct sum of irreducible blocks;
@@ -20,5 +20,5 @@ requires. To check the statement against the proof:
 ```sh
 lake build TNLeanComparator
 lake comparator \
-  --config verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+  --config verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
 ```

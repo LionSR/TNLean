@@ -44,6 +44,6 @@ globs = ["Challenge", "Solution"]
 
 [[lean_lib]]
 name = "TNLeanComparator"
-srcDir = "verification/mps-fundamental-theorem"
+srcDir = "verification"
 roots = []
 globs = ["TNLeanComparator.+"]

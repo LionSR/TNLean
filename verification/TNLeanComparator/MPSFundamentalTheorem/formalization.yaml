@@ -62,17 +62,17 @@ status:
   - Classical.choice
   main_results:
   - declaration: MPSFundamentalTheorem.exists_irreducible_directSum
-    file: verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
+    file: verification/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
     sorry_count: 0
-    comparator_config: verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+    comparator_config: verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
   - declaration: MPSFundamentalTheorem.eventually_state_eq_iff
-    file: verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
+    file: verification/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
     sorry_count: 0
-    comparator_config: verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+    comparator_config: verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
   - declaration: MPSFundamentalTheorem.isSimilar_smul_of_eventually_proportional
-    file: verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
+    file: verification/TNLeanComparator/MPSFundamentalTheorem/Solution.lean
     sorry_count: 0
-    comparator_config: verification/mps-fundamental-theorem/TNLeanComparator/MPSFundamentalTheorem/comparator.json
+    comparator_config: verification/TNLeanComparator/MPSFundamentalTheorem/comparator.json
 automation:
   methods:
   - method: agent
