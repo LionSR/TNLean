@@ -636,6 +636,9 @@ refines them into primitive irreducible blocks.
 
 \begin{proof}\leanok
     \uses{def:pgvwc07_positive_length_witness,thm:nonzero_irreducible_block_decomposition,thm:unital_data_irreducible,thm:irreducible_tensor_to_action,lem:irreducible_action_to_tensor,thm:irreducible_unital_scalar_fixed_point,thm:pgvwc07_dual_diag_unital}
+    Split off invariant subspaces until every block is irreducible, and then
+    normalize each block separately.
+
     As in \cite[Theorem~4]{PerezGarcia2007Matrix}, strict dimension induction
     produces the nonzero irreducible decomposition. On a nonzero
     current block, Perron--Frobenius gives a positive semidefinite eigenvector
