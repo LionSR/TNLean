@@ -1100,10 +1100,35 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     representative; positivity makes both sides of the inequality real.
 \end{proof}
 
+\begin{definition}[Commutator gap in pure zero-energy states]
+    \label{def:pure_commutator_gap}
+    \lean{MPSTensor.HasPureCommutatorGap}
+    \leanok
+    Let $h$ be an interaction of range $R$ and let $\gamma\in\mathbb R$. For $a\in\mathbb Z$ and
+    a matrix $X$ on $k>0$ consecutive sites, put $X_a=j_{a,k}(X)$ and
+    \begin{align}
+        H_{\ell,r}^{a,k}
+        =j_{a-\ell,\ell+k+r}\bigl(H_h(\ell+k+r)\bigr).
+        \notag
+    \end{align}
+    The interaction $h$ has the \emph{commutator gap} $\gamma$ if, for every pure
+    zero-energy state $\varphi$ and all $a,k,X$ with $\varphi(X_a)=0$, the limit
+    of the energies exists when both margins $\ell,r$ tend to infinity, and
+    \begin{align}
+        \lim_{\ell,r\to\infty}\varphi\bigl(X_a^*[H_{\ell,r}^{a,k},X_a]\bigr)
+        \geq\gamma\varphi(X_a^*X_a).
+        \label{eq:blocked_primitive_literal_gap}
+    \end{align}
+    The same constant serves all states and observables, and the limit then exists along
+    every exhaustion with diverging margins. This is the gap of the infinite chain in
+    \cite[Theorem~1.2]{Nachtergaele1996Spectral}.
+\end{definition}
+
 \begin{lemma}[A pure-state gap from an exact blocked primitive presentation]
     \label{thm:blocked_primitive_quasi_local_gap}
     \lean{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family}
     \leanok
+    \uses{def:pure_commutator_gap}
     Let $d,L>0$ and let $A$ be an MPS tensor. Suppose that a finite,
     possibly empty, family of pairwise gauge-phase inequivalent normalized
     primitive tensors $B_j$ of positive bond dimensions has faithful invariant
@@ -1115,23 +1140,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     Let $h\geq0$ have range $R>0$, and suppose
     $\ker H_h(n)=\mathcal G_n(A)$ for all sufficiently large $n$.
-    There is one $\gamma>0$ with the following property. For every pure
-    zero-energy state $\varphi$, every $a\in\mathbb Z$, and every matrix $X$
-    on $k>0$ consecutive original sites, put $X_a=j_{a,k}(X)$ and assume
-    $\varphi(X_a)=0$. Along every filter for which the two margins
-    $\ell,r$ tend to infinity, there is $e\in\mathbb C$ such that
-    \begin{align}
-        \varphi\bigl(X_a^*[H_{\ell,r}^{a,k},X_a]\bigr) & \longrightarrow e,
-                                                       &
-        \gamma\varphi(X_a^*X_a)                        & \leq e,
-        \label{eq:blocked_primitive_literal_gap}                                                        \\
-        H_{\ell,r}^{a,k}
-                                                       & =j_{a-\ell,\ell+k+r}\bigl(H_h(\ell+k+r)\bigr).
-        \nonumber
-    \end{align}
-    The energy and variance are real and nonnegative. The same $\gamma$
-    works for all states, observables, filters, and diverging margins.
-    No translation invariance of $\varphi$ or short-range injectivity
+    Then $h$ has a commutator gap $\gamma>0$
+    (Definition~\ref{def:pure_commutator_gap}).
+    No translation invariance of the states or short-range injectivity
     bound is assumed. This is the exact-presentation version of the
     blocking reduction in \cite[Theorem~1.2 and Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
@@ -1151,14 +1162,12 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:periodic_block_family_quasi_local_gap}
     \lean{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family}
     \leanok
+    \uses{def:pure_commutator_gap}
     Let $d>0$, let $(A_j)$ be a finite, possibly empty, family of normalized
     periodic tensors of periods $m_j$, and let $\mu_j\neq0$.
     Put $T=\bigoplus_j\mu_jA_j$. Let $h\geq0$ have arbitrary range $R>0$,
     and suppose that $\ker H_h(n)=\mathcal G_n(T)$ for every sufficiently
-    large $n$. There is one $\gamma>0$ such that every pure zero-energy
-    state and every centered original local observable satisfy
-    (\ref{eq:blocked_primitive_literal_gap}), for every filter and every pair
-    of diverging boundary margins. The common blocking length, primitive
+    large $n$. Then $h$ has a commutator gap $\gamma>0$. The common blocking length, primitive
     tensors, faithful invariant matrices, and sector inequivalence are
     derived from periodicity. Competing states are not assumed translation
     invariant. For an empty tensor family the zero-energy state face is empty.
@@ -1957,22 +1966,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:faithful_generators_quasi_local_gap}
     \lean{MPSTensor.exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fixedPoint}
     \leanok
+    \uses{def:pure_commutator_gap}
     Let $A$ have positive bond dimension, assume $\sum_iA_i^*A_i=I$, and
     let $\rho>0$ satisfy $E_A(\rho)=\rho$. Let $h\geq0$ have range $R>0$,
     and suppose that $\ker H_h(N)=G_A(N)$ for every sufficiently large $N$.
-    There is one $\gamma>0$ with the following property. For every pure
-    zero-energy state $\varphi$, every observable $X$ supported on a
-    positive-length interval $[a,a+k)$ with $\varphi(X)=0$, and every filter
-    along which $\ell_n,r_n\to\infty$, put
-    $\Lambda_n=[a-\ell_n,a+k+r_n)$. Then the finite-volume limit
-    exists and satisfies
-    \begin{align}
-        \lim_n\varphi\!\left(X^*[H_{h,\Lambda_n},X]\right)
-        \geq\gamma\varphi(X^*X).
-        \label{eq:faithful_generators_literal_gap}
-    \end{align}
+    Then $h$ has a commutator gap $\gamma>0$.
     Neither irreducibility nor periodicity of $A$, nor translation
-    invariance of $\varphi$, is assumed. This is a consequence for given
+    invariance of the zero-energy states, is assumed. This is a consequence for given
     faithful normalized generating data in the setting of
     \cite[Theorem~1.2 and Sections~3,~6]{Nachtergaele1996Spectral}.
     Constructing such data from an arbitrary GVBS boundary limit remains
@@ -1985,9 +1985,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     stationary matrix yields a finite periodic family $B_j$ with
     $G_A(N)=G_{\bigoplus_jB_j}(N)$ at every length. Hence the same
     interaction has these joint spaces as its eventual kernels. Applying
-    the periodic-family gap theorem with unit weights proves
-    (\ref{eq:faithful_generators_literal_gap}), with its constant chosen
-    before the state, observable, or exhaustion.
+    the periodic-family gap theorem with unit weights gives the commutator gap.
 \end{proof}
 
 \begin{lemma}[Zero energy of the generated stationary state]
@@ -2466,32 +2464,6 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     the canonical interaction back to the original weighted family.
 \end{proof}
 
-\begin{lemma}[Canonical interaction for faithful stationary generators]
-    \label{thm:faithful_generators_canonical_interaction}
-    \lean{MPSTensor.exists_ker_hamiltonian_parentChainInteraction_of_leftCanonical_of_posDef_fixedPoint,
-        MPSTensor.exists_posSemidef_ker_hamiltonian_chainTranslates_of_leftCanonical_of_posDef_fixedPoint}
-    \leanok
-    Let $A$ have positive bond dimension, satisfy $\sum_iA_i^*A_i=I$,
-    and have a faithful stationary matrix $\rho>0$.
-    There exists $R_0>0$ such that its canonical open Hamiltonians satisfy
-    \begin{align}
-        \forall\,N\geq R\geq R_0:\ \ker H^{\mathrm{open}}_{R,N}(A)=G_A(N).
-    \end{align}
-    In particular, the canonical local projection of range $R_0$ defines
-    a positive parent interaction with these exact kernels.
-    The tensor need not be irreducible or periodic, and no interaction or
-    kernel identity is given. This concerns the normalized generating
-    data in \cite[Section~3]{Nachtergaele1996Spectral}.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:faithful_periodic_ground_space_presentation,thm:periodic_family_canonical_interaction,lem:canonical_interaction_support_transport}
-    The faithful stationary matrix makes every invariant projection reducing.
-    Decompose into normalized irreducible periodic corners, preserving every
-    boundary space. Construct the periodic-family canonical interaction.
-    Equality of the local supports then transfers the canonical matrices
-    and open Hamiltonians back to $A$.
-\end{proof}
-
 \begin{lemma}[Preservation of a primitive stationary fixed point]
     \label{thm:primitive_stationary_witness_transport}
     \lean{Kraus.HasComplementaryFixedPointGap.block,
@@ -2849,6 +2821,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:faithful_generators_constructed_finite_quasi_local_gap}
     \lean{MPSTensor.exists_positive_parent_finite_and_quasiLocal_gap_of_leftCanonical_of_posDef_fixedPoint}
     \leanok
+    \uses{def:pure_commutator_gap}
     Under the preceding hypotheses, there are $R>0$, a positive interaction $h$
     of range $R$, and constants $\delta,\gamma>0$ such that
     \begin{align}
@@ -2856,16 +2829,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \forall\,N\geq0,\ v\perp\ker H_h(N):\ \delta\|v\|\leq\|H_h(N)v\|.
     \end{align}
     The generated stationary state belongs to the zero-energy face of $h$.
-    Every pure state $\varphi$ in this face and every observable $X$ on an
-    interval of positive length with $\varphi(X)=0$ satisfy
-    \begin{align}
-        \lim_{\Lambda\nearrow\mathbb Z}
-        \varphi\bigl(X^*[H_{h,\Lambda},X]\bigr)
-        \geq\gamma\varphi(X^*X).
-    \end{align}
-    The limit holds along every interval exhaustion for which both margins
-    around the support of $X$ diverge. The choices of $R,h,\delta,\gamma$
-    precede the state, observable, and exhaustion. No purity of the generated
+    The interaction $h$ has the commutator gap $\gamma$. No purity of the generated
     stationary state is assumed. This is the given generating-data case of
     \cite{Nachtergaele1996Spectral}, Theorems~1.1--1.2 and Section~6.
 \end{lemma}
@@ -2914,22 +2878,14 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:periodic_family_constructed_finite_quasi_local_gap}
     \lean{MPSTensor.exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family}
     \leanok
+    \uses{def:pure_commutator_gap}
     Under the preceding hypotheses, one can choose $R>0$ and the
     canonical positive interaction $h$ of range $R$ so that its open
     kernels are $\mathcal G_T(N)$ for every $N\ge R$.
     There exists $\delta>0$ such that every nonzero eigenvalue of the
     open-chain Hamiltonian is at least $\delta$ at every original volume,
     including $N<R$.
-    For the same interaction there exists $\gamma>0$ such that every
-    pure normalized zero-energy state $\varphi$ and every centered
-    local observable $X$ on a positive-length interval satisfy
-    \begin{align}
-        \lim\varphi\bigl(X^*[H_{[a-\ell,a+k+r)},X]\bigr)=e,
-        \qquad \gamma\varphi(X^*X)\le e.
-    \end{align}
-    The limit holds along every exhaustion with both margins diverging.
-    Both constants precede the states, observables, filters, and margins.
-    No translation invariance of a classified state is assumed.
+    The same interaction has a commutator gap $\gamma>0$.
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:periodic_family_uniform_original_open_gap,lem:positive_canonical_interaction_exact_open_kernels,thm:periodic_block_family_quasi_local_gap}
@@ -2944,6 +2900,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:stationary_generators_finite_quasi_local_gap}
     \lean{MPSTensor.exists_positive_parent_finite_and_quasiLocal_gap_of_leftCanonical_of_posSemidef_fixedPoint}
     \leanok
+    \uses{def:pure_commutator_gap}
     Let $A$ satisfy $\sum_i A_i^*A_i=I$, and let $\rho\geq0$ have
     nonzero trace and satisfy $\sum_i A_i\rho A_i^*=\rho$.
     There exist a tensor $B$ of positive bond dimension and a faithful
@@ -2969,17 +2926,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \qquad\bigl(N\geq0,\ v\perp\ker H^{\mathrm{open}}_{h,N}\bigr).
     \end{align}
     Here $\mathcal F_h$ denotes the normalized positive states with zero
-    expectation of every translate of $h$. For every pure
-    $\varphi\in\mathcal F_h$, every local observable $X$ on a
-    positive-length interval $[a,a+k)$ with $\varphi(X)=0$, and every
-    interval exhaustion whose left and right margins both diverge,
-    \begin{align}
-        \lim \varphi\bigl(X^*[H_{h,[a-\ell,a+k+r)},X]\bigr) & =e,
-        \\
-        \gamma\varphi(X^*X)                                 & \leq e.
-    \end{align}
-    The interaction and constant are chosen before the pure state,
-    observable, filter, and margins. The generated state may be mixed;
+    expectation of every translate of $h$, and $h$ has the commutator gap
+    $\gamma$. The generated state may be mixed;
     neither its purity nor translation invariance of the competing
     states is required. The finite kernels are $G_B(N)$; equality with
     $G_A(N)$ is not asserted.
@@ -3013,35 +2961,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     Theorem~1.2, in the given faithful generating-data setting.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:faithful_generators_uniform_open_gap,thm:canonical_gap_to_eventual_kernel_interaction}
-    Choose a sufficiently long window $W$ with exact kernel $G_A(W)$ and
-    a uniform canonical gap at range $W$. Positivity gives a local lower bound
-    $H_h(W)\geq\kappa P_{G_A(W)^\perp}$ with $\kappa>0$.
-    Summing these windows counts each original term at most $W-R+1$ times.
-    This transfers the canonical gap to all sufficiently long chains. The
-    finitely many remaining volumes are included by a positive finite minimum
-    above their kernels.
-\end{proof}
-
-\begin{lemma}[Both gaps for the same given faithful parent interaction]
-    \label{thm:faithful_generators_given_interaction_finite_quasi_local_gap}
-    \lean{MPSTensor.exists_given_interaction_finite_quasiLocal_gap_of_leftCanonical_of_posDef_fixedPoint}
-    \leanok
-    Under the hypotheses of
-    Lemma~\ref{thm:faithful_generators_given_interaction_uniform_gap}, the
-    interaction $h$ has a uniform finite-volume gap at every original chain length and one common
-    infinite-volume commutator gap in every pure zero-energy state.
-    The infinite-volume limit holds along every interval exhaustion with both
-    margins around the local observable diverging. Both positive constants
-    precede the state, observable, and exhaustion.
-    This is the given-interaction conclusion of \cite{Nachtergaele1996Spectral},
-    Theorem~1.2, in the given faithful generating-data setting.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:faithful_generators_given_interaction_uniform_gap,thm:faithful_generators_quasi_local_gap}
-    Apply Lemma~\ref{thm:faithful_generators_given_interaction_uniform_gap} and
-    the commutator gap of Lemma~\ref{thm:faithful_generators_quasi_local_gap} to
-    the interaction $h$ and its eventual kernel identity.
+    \uses{thm:faithful_periodic_ground_space_presentation,thm:periodic_family_given_interaction_uniform_open_gap}
+    By Lemma~\ref{thm:faithful_periodic_ground_space_presentation}, $A$ has the
+    same local spaces, at every length, as a finite sum of periodic tensors.
+    The hypothesis on $h$ is therefore the one of
+    Lemma~\ref{thm:periodic_family_given_interaction_uniform_open_gap}.
 \end{proof}
 
 \begin{definition}[Reversed physical product of one-site observables]
@@ -3118,29 +3042,4 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     below the given Hamiltonian. The window comparison transfers the
     canonical gap, and a positive minimum includes the remaining short
     volumes above their kernels.
-\end{proof}
-
-\begin{lemma}[Finite and infinite gaps for a given periodic-family interaction]
-    \label{thm:periodic_family_given_interaction_finite_quasi_local_gap}
-    \lean{MPSTensor.exists_finite_quasiLocal_gap_of_periodic_family_of_eventual_kernel}
-    \leanok
-    Under the preceding hypotheses and for range $R>0$, the same given
-    interaction $h$ has a constant $\delta>0$ bounding below the nonzero
-    eigenvalues of its open-chain Hamiltonians at every length, and
-    a constant $\gamma>0$ such that every pure normalized zero-energy
-    state $\varphi$ and every centered local observable $X$ on a
-    positive-length interval beginning at $a$ satisfy
-    \begin{align}
-        \lim\varphi\bigl(X^*[H_{[a-\ell,a+k+r)}(h),X]\bigr) & =e,    \\
-        \gamma\varphi(X^*X)                                 & \le e.
-    \end{align}
-    The limit holds along every exhaustion with both margins diverging.
-    Both constants precede the states, observables, filters, and margins.
-    No translation invariance of a classified state is assumed.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:periodic_family_given_interaction_uniform_open_gap,thm:periodic_block_family_quasi_local_gap}
-    Combine the given-interaction finite gap with the original-chain
-    periodic-family commutator theorem, applied to exactly the same
-    given interaction and eventual kernel identity.
 \end{proof}

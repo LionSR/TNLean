@@ -74,18 +74,13 @@ theorem eventually_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_s
     {S R m : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) (hm : R ≤ m) {x₀ : X} {γ : ℝ}
     (hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ)
-    (hgap : ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R
-          (m + R - 1)).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z) :
+    (hgap : HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R (m + R - 1)).hamiltonian
+      γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ (N : ℕ) (hN : 2 * m ≤ N),
       haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   have hmpos : 0 < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
   have hthreshold : ((R : ℝ) - 1) ^ 2 / (m : ℝ) < γ :=
     (div_lt_iff₀ hmpos).2 (by simpa only [mul_comm] using hnum)
@@ -130,17 +125,11 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∃ N₀ : ℕ, ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   refine hK.exists_uniform_pos_nat_bounds (fun δ N₀ x ↦ ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z)
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
     (fun hle hgap N _ hN ↦ ManyBody.forall_hasEigenvalue_mono hle (hgap N hN))
     (fun hle hgap N _ hN ↦ hgap N (hle.trans hN)) fun x _ ↦ ?_
   obtain ⟨m, hm, γ, _hγ, hnum, hgap⟩ :=
@@ -163,21 +152,15 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   obtain ⟨δ₀, hδ₀, N₀, hlong⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact
       μ A hμ hA hS hSpan hR hK
   obtain ⟨δ, hδ, hgap⟩ := Nat.exists_pos_forall_of_eventually
     (P := fun N δ => ∀ hN : R ≤ N, ∀ x ∈ K, haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z)
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
     (fun N γ δ hle h hN x hx => ManyBody.forall_hasEigenvalue_mono hle (h hN x hx))
     (fun N => by
       by_cases hN : R ≤ N
@@ -206,11 +189,8 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N),
       haveI : NeZero N := NeZero.of_gt (lt_of_lt_of_le
         (by positivity : 0 < 3 * (max (∑ j, dim j) 1) ^ 5) (hR.trans hN));
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction
-            (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   classical
   rcases isEmpty_or_nonempty X with hX | hX
   · let := hX

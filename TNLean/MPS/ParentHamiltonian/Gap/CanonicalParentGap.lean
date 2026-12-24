@@ -80,9 +80,8 @@ theorem _root_.MPTensor.CanonicalFormData.exists_parentChainInteraction_gap_of_w
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hR : S + 1 ≤ R) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian δ := by
   have : ∀ j, NeZero (data.dim (data.representativeIndex j)) :=
     fun j ↦ ⟨(data.dim_pos (data.representativeIndex j)).ne'⟩
   simp only [parentChainInteraction, data.parentInteraction_eq_representatives (by omega : 0 < R)]
@@ -98,9 +97,8 @@ theorem _root_.MPTensor.CanonicalFormData.exists_parentRingInteraction_gap_of_wo
     (hSpan : WordTupleSpanTop
       (fun j ↦ data.blocks (data.representativeIndex j)) S)
     (hR : S + 1 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z :=
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian γ :=
   exists_parentRingInteraction_gap_of_parentChainInteraction_gap A (by omega)
     (data.exists_parentChainInteraction_gap_of_wordTupleSpanTop hS hSpan hR)
 
@@ -113,9 +111,8 @@ theorem
     _root_.MPTensor.IsCanonicalForm.exists_parentChainInteraction_gap_of_three_bondDim_pow_five_le
     {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction A R N).hamiltonian δ := by
   obtain ⟨data⟩ := hA
   obtain ⟨S, hS, hBound, hSpan⟩ :=
     data.exists_positive_wordTupleSpanTop_succ_le_three_bondDim_pow_five
@@ -128,9 +125,8 @@ theorem
     _root_.MPTensor.IsCanonicalForm.exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le
     {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentRingInteraction A R N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z := by
+    ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
+      (parentRingInteraction A R N).hamiltonian γ := by
   have : 0 < D ^ 5 := Nat.pow_pos (NeZero.pos D)
   exact exists_parentRingInteraction_gap_of_parentChainInteraction_gap A (by omega)
     (hA.exists_parentChainInteraction_gap_of_three_bondDim_pow_five_le hR)

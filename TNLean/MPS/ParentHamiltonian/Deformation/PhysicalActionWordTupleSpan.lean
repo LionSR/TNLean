@@ -94,11 +94,9 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_physical
     (hUnit : ∀ x, IsUnit (M x)) (μ : X → Fin r → ℂ) (hμ : ∀ x j, μ x j ≠ 0)
     {K : Set X} (hK : IsCompact K) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-          (parentRingInteraction (toTensorFromBlocks (μ := μ x)
-            (fun j => rotatePhysical (M x) (A j))) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentRingInteraction (toTensorFromBlocks (μ := μ x) (fun j => rotatePhysical (M x) (A j)))
+          R N).hamiltonian δ := by
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ (fun x j => rotatePhysical (M x) (A j)) hμ
     (fun j => continuous_rotatePhysical_family M (fun _ => A j) hM continuous_const)

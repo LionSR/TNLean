@@ -56,9 +56,9 @@ theorem hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal
           _).symm.toLinearMap).starProjection -
         (leftBoundaryMapES A (K + L) Q).range.starProjection.comp
           (reassocTailBoundaryMapES A K L Q).range.starProjection‖ ≤ ε) :
-    ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A (2 * p) (p * M + q)).hamiltonian) z →
-        z = 0 ∨ (((1 - ε * Real.sqrt 2) ^ 2 * (1 - ε) : ℝ) : ℂ) ≤ z := by
+    HasGapAboveKernel
+      (parentChainInteraction A (2 * p) (p * M + q)).hamiltonian
+        ((1 - ε * Real.sqrt 2) ^ 2 * (1 - ε)) := by
   let N := p * M + q
   let κ := (1 - ε * Real.sqrt 2) ^ 2
   let U := LinearMap.ker
@@ -159,9 +159,8 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ N : ℕ, 2 * p ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian)
-          z → z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian (1 - η) := by
   let B := toTensorFromBlocks (μ := μ) A
   let ε := η / (4 * Real.sqrt 2)
   have hsqrt : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
@@ -206,15 +205,12 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
   intro N hN
   have hM : 2 ≤ N / p := (Nat.le_div_iff_mul_le hp0).2 (by simpa [mul_comm] using hN)
   have hq : N % p < p := Nat.mod_lt N hp0
-  let F (n : ℕ) : Prop := ∀ z : ℂ, Module.End.HasEigenvalue
-    (Matrix.toEuclideanLin (parentChainInteraction B (2 * p) n).hamiltonian) z →
-      z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z
+  let F (n : ℕ) : Prop := HasGapAboveKernel (parentChainInteraction B (2 * p) n).hamiltonian (1 - η)
   change F N
   suffices hAll : F (p * (N / p) + N % p) by
     simpa only [Nat.div_add_mod] using hAll
-  change ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-    (parentChainInteraction B (2 * p) (p * (N / p) + N % p)).hamiltonian) z →
-      z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z
+  change HasGapAboveKernel
+    (parentChainInteraction B (2 * p) (p * (N / p) + N % p)).hamiltonian (1 - η)
   by_cases hqzero : N % p = 0
   · rw [hqzero, Nat.add_zero]
     exact ManyBody.forall_hasEigenvalue_mono (by linarith)
@@ -236,9 +232,8 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     {η : ℝ} (hη : 0 < η) (hηone : η < 1) :
     ∀ᶠ p : ℕ in atTop, ∀ N : ℕ, 2 * p ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian)
-          z → z = 0 ∨ ((1 - η : ℝ) : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (μ := μ) A) (2 * p) N).hamiltonian (1 - η) := by
   obtain ⟨B, ρ, hP, hρ, hGauge, hGS⟩ :=
     exists_hasComplementaryFixedPointGap_family_of_isNormal A hNormal
   filter_upwards [eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub

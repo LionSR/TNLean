@@ -134,10 +134,9 @@ theorem norm_toEuclideanLin_hamiltonian_restrict_parentChainInteraction_of_mem_o
 arXiv:cond-mat/9410110, Theorem 2.1(i), lines 1119--1130. -/
 theorem unit_gap_hamiltonian_restrict_parentChainInteraction (A : MPTensor α (Fin D)) {L N n : ℕ}
     (hLn : L ≤ n) (hnN : n ≤ N) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin ((parentChainInteraction A L N).restrict
-        fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian) μ →
-      μ = 0 ∨ (1 : ℂ) ≤ μ :=
+    HasGapAboveKernel
+      ((parentChainInteraction A L N).restrict
+        fun i ↦ n - L ≤ i.val ∧ i.val + L ≤ n).hamiltonian 1 :=
   ManyBody.forall_hasEigenvalue_one_of_isStarProjection
     (isStarProjection_hamiltonian_restrict_parentChainInteraction A hLn hnN)
 

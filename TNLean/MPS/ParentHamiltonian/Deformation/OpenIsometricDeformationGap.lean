@@ -48,11 +48,9 @@ theorem exists_uniform_hamiltonian_parentChainInteraction_gap_positivePhysicalDe
     (μ : Fin r → ℂ) (hμ : ∀ j, μ j ≠ 0)
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction
-          (toTensorFromBlocks μ
-            (fun j => rotatePhysical (positivePhysicalDeformation Q γ) (A j))) 2 N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks μ (fun j => rotatePhysical
+          (positivePhysicalDeformation Q γ) (A j))) 2 N).hamiltonian δ := by
   obtain ⟨δ, hδ, hgap⟩ :=
     exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_compact_all_lengths
       (fun _ : unitInterval => μ)
@@ -75,10 +73,9 @@ theorem exists_uniform_positiveDeformedParentInteraction_open_gap
     (μ : Fin r → ℂ) (hμ : ∀ j, μ j ≠ 0)
     (Q : Matrix α α ℂ) (hQ : Q.PosDef) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+      HasGapAboveKernel
         (ManyBody.Interaction.chainTranslates 2 N
-          (positiveDeformedParentInteraction Q (toTensorFromBlocks μ A) γ)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+          (positiveDeformedParentInteraction Q (toTensorFromBlocks μ A) γ)).hamiltonian δ := by
   have hParent (γ : unitInterval) : IsParentInteraction
       (toTensorFromBlocks μ (fun j => rotatePhysical (positivePhysicalDeformation Q γ) (A j)))
       2 (Matrix.toEuclideanLin
@@ -108,10 +105,9 @@ arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
 theorem exists_uniform_isometricDeformation_open_parent_gap
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction
-          (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2 N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z :=
+      HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (fun _ => 1) (isometricDeformationBlocks A γ)) 2
+          N).hamiltonian δ :=
   exists_uniform_hamiltonian_parentChainInteraction_gap_positivePhysicalDeformation
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
@@ -123,10 +119,9 @@ arXiv:cond-mat/9410110, Theorem 1.2 and Section 6. -/
 theorem exists_uniform_isometricDeformation_open_interaction_gap
     (A : (j : Fin r) → MPTensor α (Fin (dim j))) (hSpan : WordTupleSpanTop A 1) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
-      ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.chainTranslates 2 N
-          (isometricDeformationInteraction A γ)).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z :=
+      HasGapAboveKernel
+        (ManyBody.Interaction.chainTranslates 2 N (isometricDeformationInteraction A γ)).hamiltonian
+          δ :=
   exists_uniform_positiveDeformedParentInteraction_open_gap
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
@@ -143,11 +138,9 @@ theorem exists_blocked_isometricDeformation_open_parent_gap_of_isNormalTensor
     (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
-        ∀ z : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (parentChainInteraction
-            (toTensorFromBlocks (fun _ => 1)
-              (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian) z →
-            z = 0 ∨ (δ : ℂ) ≤ z := by
+        HasGapAboveKernel
+          (parentChainInteraction (toTensorFromBlocks (fun _ => 1)
+            (isometricDeformationBlocks (fun j => Kraus.block (A j) L) γ)) 2 N).hamiltonian δ := by
   let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
     exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
@@ -166,10 +159,9 @@ theorem exists_blocked_isometricDeformation_open_interaction_gap_of_isNormalTens
     (hNormal : ∀ j, IsNormalTensor (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
     ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ γ : unitInterval, ∀ N : ℕ, 2 ≤ N →
-        ∀ z : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+        HasGapAboveKernel
           (ManyBody.Interaction.chainTranslates 2 N
-            (isometricDeformationInteraction (fun j => Kraus.block (A j) L) γ)).hamiltonian) z →
-            z = 0 ∨ (δ : ℂ) ≤ z := by
+            (isometricDeformationInteraction (fun j => Kraus.block (A j) L) γ)).hamiltonian δ := by
   let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
     exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct

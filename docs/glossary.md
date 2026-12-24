@@ -1889,6 +1889,34 @@ The following notions use different transfer objects and are not interchangeable
 - **Caveat:** for `L > N` the terms are `0` by convention and the zero space is
   the whole space.
 
+## Spectral gaps of parent Hamiltonians
+
+### `HasGapAboveKernel`
+
+- **Declaration:** `HasGapAboveKernel H γ`, for a square complex matrix `H` and
+  a real number `γ`: every eigenvalue of `H` is zero or at least `γ`.
+- **Defined in:** `TNLean/Algebra/HasGapAboveKernel.lean`.
+- **Meaning:** the finite-volume gap above the kernel. For a positive
+  semidefinite matrix and `γ > 0` it says that the first nonzero eigenvalue is
+  at least `γ`. It is an abbreviation, so statements which write the condition
+  out apply directly.
+- **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 2.1.
+
+### `MPSTensor.HasPureCommutatorGap`
+
+- **Declaration:** `MPSTensor.HasPureCommutatorGap h γ`, for a finite-range
+  interaction `h` on the infinite chain and a real number `γ`.
+- **Defined in:**
+  `TNLean/MPS/ParentHamiltonian/QuasiLocalState/QuasiLocalParentGroundStateFace.lean`.
+- **Meaning:** the infinite-volume gap. For every pure state `φ` of zero energy
+  and every local observable `X` with `φ(X) = 0`, the energies
+  `φ(X* [H_Λ, X])` converge when both margins of the interval `Λ` around the
+  support of `X` diverge, and the limit is at least `γ φ(X* X)`.
+- **Source:** Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2.
+- **Caveat:** the limit is taken along the product filter on `ℕ × ℕ`. Composing
+  with a pair of margins that both diverge gives the limit along any other
+  filter, so nothing is lost by fixing this one.
+
 ## Gauge relations between blocks
 
 ### `MPSTensor.IsGaugeRelated`

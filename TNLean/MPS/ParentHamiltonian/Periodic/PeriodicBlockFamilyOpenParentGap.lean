@@ -31,8 +31,8 @@ also at volumes shorter than the interaction range.
 Equivalent sectors are removed without changing any finite ground space.
 For a nonempty selected family, a common blocking length gives a literal
 primitive isometric resolution. The aligned gap and the decay of the projection
-defect then give a gap at every original length. The empty family is covered directly by the aligned theorem with
-blocking length one. Canonical support transport returns the bound to the
+defect then give a gap at every original length. The empty family is covered directly by the
+aligned theorem with blocking length one. Canonical support transport returns the bound to the
 original weighted family.
 
 The constructed canonical interaction also has a common literal
@@ -73,7 +73,7 @@ It also contains the following results.
 
 * `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd`: aligned
   finite-chain gaps for periodic block families.
-* `MPSTensor.exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution`:
+* `exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution`:
   a gap at all volumes from an aligned gap and a primitive-sector resolution.
 * `MPSTensor.IsPeriodic.exists_powered_cyclic_primitive_sector_resolution`,
   `MPSTensor.exists_commonBlock_primitive_sector_resolution_of_isPeriodic`: primitive
@@ -355,9 +355,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd
         ((groundSpace (toTensorFromBlocks μ A) n).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ N,
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R (N * L) h).hamiltonian)) z →
-          z = 0 ∨ (γ : ℂ) ≤ z := by
+      HasGapAboveKernel ((chainTranslates R (N * L) h).hamiltonian) γ := by
   obtain ⟨g, bdim, hdim, B, ρ, hP, hρ, hDistinct, hJoint⟩ :=
     exists_primitive_blockFamilyPresentation_of_period_dvd μ A hμ m hPeriodic L hL hdiv
   let : NeZero L := ⟨Nat.ne_of_gt hL⟩
@@ -392,8 +390,8 @@ variable {d D L : ℕ}
 
 /-- Exact canonical kernels and an eventual aligned gap extend to all original
 volumes under the supplied primitive-sector resolution. The gap is measured
-above the actual kernel, including short volumes. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
-Lemma commutation (ii). This is an auxiliary criterion with explicit
+above the actual kernel, including short volumes.
+Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii). This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
     [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
@@ -409,13 +407,9 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_prim
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) =
           ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     {γ : ℝ} (hγ : 0 < γ)
-    (hAligned : ∀ n ≥ N₀, ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R (n * L)).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
+    (hAligned : ∀ n ≥ N₀, HasGapAboveKernel (parentChainInteraction A R (n * L)).hamiltonian γ) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ N,
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ :=
+      HasGapAboveKernel (parentChainInteraction A R N).hamiltonian δ :=
   exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_residue_cover_limit
     A hR hL hKernel hγ hAligned (fun K r =>
       residual_cover_projection_defect_tendsto_zero_of_primitive_resolution
@@ -447,10 +441,8 @@ private theorem exists_aligned_canonical_gap_of_periodic_family
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap))
     (L : ℕ) (hL : 0 < L) (hdiv : ∀ j, m j ∣ L) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ n, ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R (n * L)).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z := by
+    ∃ γ : ℝ, 0 < γ ∧ ∀ n, HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R (n * L)).hamiltonian γ := by
   let T := toTensorFromBlocks (fun _ => 1) A
   have hEventual : ∀ᶠ N in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction T R N).hamiltonian) =
@@ -470,16 +462,12 @@ private theorem exists_canonical_gap_of_empty_periodic_family {D : Fin 0 → ℕ
               (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ N, ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ N, HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian δ := by
   obtain ⟨γ, hγ, hGap⟩ := exists_aligned_canonical_gap_of_periodic_family
     A m hPeriodic hKernel 1 zero_lt_one (fun j => Fin.elim0 j)
-  let P (N : ℕ) : Prop := ∀ z : ℂ, Module.End.HasEigenvalue
-    (Matrix.toEuclideanLin
-        (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian) z →
-      z = 0 ∨ (γ : ℂ) ≤ z
+  let P (N : ℕ) : Prop := HasGapAboveKernel
+    (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian γ
   refine ⟨γ, hγ, ?_⟩
   intro N
   have hN : P (N * 1) := hGap N
@@ -497,10 +485,8 @@ private theorem exists_canonical_gap_of_periodic_family
               (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian) =
         ((groundSpace (toTensorFromBlocks (fun _ => 1) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ N, ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ N, HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (fun _ => 1) A) R N).hamiltonian δ := by
   classical
   by_cases hb : b = 0
   · subst b
@@ -539,10 +525,8 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
                 (parentChainInteraction (toTensorFromBlocks μ A) R N).hamiltonian) =
           ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap)) ∧
-      ∃ δ : ℝ, 0 < δ ∧ ∀ N, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-            (parentChainInteraction (toTensorFromBlocks μ A) R N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      ∃ δ : ℝ, 0 < δ ∧ ∀ N, HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks μ A) R N).hamiltonian δ := by
   obtain ⟨g, sel, hsel, hD, hP, hDistinct, hCover, hJoint⟩ :=
     exists_periodic_sector_representatives μ A hμ hPeriodic
   let B := fun j => A (sel j)
@@ -582,35 +566,15 @@ theorem exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_fam
           ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
               _).symm.toLinearMap)) ∧
     ∃ δ : ℝ, 0 < δ ∧
-      (∀ N, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) z →
-          z = 0 ∨ (δ : ℂ) ≤ z) ∧
-    ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable (Fin d) a k X -
-                quasiLocalIntervalObservable (Fin d) a k X *
-                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
+      (∀ N, HasGapAboveKernel ((chainTranslates R N h).hamiltonian) δ) ∧
+    ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   obtain ⟨R, hR, hAll⟩ := exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
     μ A hμ m hPeriodic
   obtain ⟨hKernelCanonical, δ, hδ, hGapCanonical⟩ := hAll R le_rfl
   obtain ⟨h, heq, hh, hKernel⟩ :=
     exists_posSemidef_eq_toMatrix'_parentInteraction_of_ker_hamiltonian_parentChainInteraction
       (toTensorFromBlocks μ A) hKernelCanonical
-  have hGapMatrix (N : ℕ) : ∀ z : ℂ, Module.End.HasEigenvalue
-    (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) z →
-      z = 0 ∨ (δ : ℂ) ≤ z := by
+  have hGapMatrix (N : ℕ) : HasGapAboveKernel ((chainTranslates R N h).hamiltonian) δ := by
     rw [heq]
     exact hGapCanonical N
   have hEventual := (eventually_ge_atTop R).mono fun N hN => hKernel N hN
@@ -646,56 +610,13 @@ theorem exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_ke
         ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ N,
-      ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      HasGapAboveKernel ((chainTranslates R N h).hamiltonian) δ := by
   obtain ⟨R₀, hR₀, hCanonical⟩ := exists_hamiltonian_parentChainInteraction_gap_of_periodic_family
     μ A hμ m hPeriodic
   exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
     (toTensorFromBlocks μ A)
     (fun W hW ↦ ⟨(hCanonical W hW).1, (hCanonical W hW).2.imp fun _ h ↦ ⟨h.1, fun N _ ↦ h.2 N⟩⟩)
     h hh hKernel
-
-/-- One supplied positive interaction with eventual periodic-family open
-kernels has both an all-length finite gap and a common literal infinite-volume
-commutator gap for every pure zero-energy state. The constants precede all
-states, observables, filters, and divergent margins. Source: Nachtergaele,
-arXiv:cond-mat/9410110, Theorems 1.1--1.2 and Section 6, lines 2593--2675. -/
-theorem exists_finite_quasiLocal_gap_of_periodic_family_of_eventual_kernel
-    (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
-    (m : Fin b → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j))
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
-    (hKernel : ∀ᶠ N in atTop,
-      LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
-        ((groundSpace (toTensorFromBlocks μ A) N).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) :
-    ∃ δ : ℝ, 0 < δ ∧
-      (∀ N, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin ((chainTranslates R N h).hamiltonian)) z →
-          z = 0 ∨ (δ : ℂ) ≤ z) ∧
-    ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable (Fin d) a k X -
-                quasiLocalIntervalObservable (Fin d) a k X *
-                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
-  obtain ⟨δ, hδ, hFinite⟩ :=
-    exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_kernel
-      μ A hμ m hPeriodic h hh hKernel
-  obtain ⟨γ, hγ, hInfinite⟩ := exists_pos_quasiLocalCommutator_limit_gap_of_periodic_family
-    μ A hμ m hPeriodic h hR hh hKernel
-  exact ⟨δ, hδ, hFinite, γ, hγ, hInfinite⟩
 
 end MPSTensor
 

@@ -217,9 +217,8 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     {K : Set X} (hK : IsCompact K) (hR : S + 1 ≤ R) (hRN : R ≤ N) :
     haveI : NeZero N := ⟨by omega⟩;
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ ν : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      (parentRingInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian) ν →
-        ν = 0 ∨ (δ : ℂ) ≤ ν := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, HasGapAboveKernel
+      (parentRingInteraction (toTensorFromBlocks (μ x) (A x)) R N).hamiltonian δ := by
   have : NeZero N := ⟨by omega⟩
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega : S ≤ R)

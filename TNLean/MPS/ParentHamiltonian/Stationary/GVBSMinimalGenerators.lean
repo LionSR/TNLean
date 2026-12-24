@@ -699,26 +699,8 @@ theorem exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit [NeZero d]
             ((groundSpace A' N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ∧
         ω ∈ parentGroundStateFace h ∧
         ∃ δ : ℝ, 0 < δ ∧
-        (∀ N, ∀ μ : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-            μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-        ∃ γ : ℝ, 0 < γ ∧
-        ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-          φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-          ∀ (a : ℤ) {m : ℕ} (X : Matrix (Cfg d m) (Cfg d m) ℂ),
-            0 < m → φ (quasiLocalIntervalObservable (Fin d) a m X) = 0 →
-            ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-              Tendsto ℓ f atTop → Tendsto r f atTop →
-            ∃ e : ℂ, Tendsto (fun n => φ
-              (star (quasiLocalIntervalObservable (Fin d) a m X) *
-                (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + m) + r n)
-                    ((chainTranslates R ((ℓ n + m) + r n) h).hamiltonian) *
-                  quasiLocalIntervalObservable (Fin d) a m X -
-                  quasiLocalIntervalObservable (Fin d) a m X *
-                    quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + m) + r n)
-                      ((chainTranslates R ((ℓ n + m) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-              (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a m X) *
-                quasiLocalIntervalObservable (Fin d) a m X) ≤ e := by
+        (∀ N, HasGapAboveKernel (chainTranslates R N h).hamiltonian δ) ∧
+        ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   obtain ⟨D', hD'pos, hD'le, A', ρ', hTP', hρ', hTr', hFix', hMin, hState, _⟩ :=
     exists_minimal_faithful_generators_of_isGVBSBoundaryLimit hLim
   let : NeZero D' := ⟨Nat.ne_of_gt hD'pos⟩

@@ -60,12 +60,10 @@ interpretation of the local gap in Nachtergaele, arXiv:cond-mat/9410110, conditi
 lines 1045--1056. -/
 theorem hamiltonian_prefix_parentChainInteraction_gap_of_local_gap
     (A : MPTensor α (Fin D)) {R n q : ℕ} {κ : ℝ}
-    (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      ((parentChainInteraction A R (n + q)).restrict fun i ↦ i.val + R ≤ n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ := by
+    (hGap : HasGapAboveKernel (parentChainInteraction A R n).hamiltonian κ) :
+    HasGapAboveKernel
+      ((parentChainInteraction A R (n + q)).restrict
+        fun i ↦ i.val + R ≤ n).hamiltonian κ := by
   have hConj :=
     hamiltonian_prefix_parentChainInteraction_conj_rightSpectatorConfigLinearIsometryEquiv
       A (L := R) (n := n) (r := q) (p := n) le_rfl
@@ -86,13 +84,10 @@ lines 1045--1056. -/
 theorem hamiltonian_restrict_parentChainInteraction_gap_of_local_gap
     (A : MPTensor α (Fin D)) {R W N n : ℕ} (hR : 0 < R) (hRW : R ≤ W)
     (hWn : W ≤ n) (hnN : n ≤ N) {κ : ℝ}
-    (hGap : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+    (hGap : HasGapAboveKernel (parentChainInteraction A R W).hamiltonian κ) :
+    HasGapAboveKernel
       ((parentChainInteraction A R N).restrict
-        fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ := by
+        fun i ↦ n - W ≤ i.val ∧ i.val + R ≤ n).hamiltonian κ := by
   have hConj := hamiltonian_restrict_parentChainInteraction_conj_cyclicActiveBlock A hR hRW hWn hnN
   exact ContinuousLinearMap.forall_hasEigenvalue_of_conj_rightFiberwiseMap
     (cyclicActiveBlockConfigLinearIsometryEquiv (α := α) W (hWn.trans hnN) ⟨n - W, by omega⟩) _
@@ -235,9 +230,7 @@ theorem cyclicWindowSum_hamiltonian_restrict_parentChainInteraction_quadraticFor
     {N R m : ℕ} [NeZero (N + 2 * m)] (A : MPTensor α (Fin D))
     (hR : 0 < R) (hm : 0 < m) (hRN : R ≤ N) {γ : ℝ} (hγ : 0 < γ)
     (hOpenGap : ∀ W : ℕ, R ≤ W → W ≤ m + R - 1 →
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) μ →
-          μ = 0 ∨ (γ : ℂ) ≤ μ)
+      HasGapAboveKernel (parentChainInteraction A R W).hamiltonian γ)
     (s : ZMod (N + 2 * m)) (v : EuclideanSpace ℂ (Fin N → α)) :
     γ * (⟪ProjectionGeometry.cyclicWindowSum (fun t : ZMod (N + 2 * m) ↦ Matrix.toEuclideanLin
         ((parentChainInteraction A R N).restrict fun i ↦ i.val = t.val).hamiltonian) m s v,
@@ -268,15 +261,11 @@ theorem hamiltonian_parentChainInteraction_gap_of_finite_open_gaps
     (A : MPTensor α (Fin D)) {R m : ℕ} (hR : 1 ≤ R) (hmR : R ≤ m)
     {γ : ℝ} (hnum : ((R : ℝ) - 1) ^ 2 < (m : ℝ) * γ)
     (hOpenGap : ∀ W : ℕ, R ≤ W → W ≤ m + R - 1 →
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A R W).hamiltonian) μ →
-          μ = 0 ∨ (γ : ℂ) ≤ μ) :
+      HasGapAboveKernel (parentChainInteraction A R W).hamiltonian γ) :
     let δ : ℝ := ((m : ℝ) * γ - ((R : ℝ) - 1) ^ 2) /
       ((m : ℝ) - (R : ℝ) + 1)
     0 < δ ∧ ∀ N : ℕ, R ≤ N →
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
+      HasGapAboveKernel (parentChainInteraction A R N).hamiltonian δ := by
   classical
   dsimp only
   have hm : 0 < m := by omega

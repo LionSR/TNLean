@@ -69,16 +69,10 @@ theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {x₀ : X} {γ : ℝ} (hγ : 0 < γ)
-    (hgap : ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (γ : ℂ) ≤ z) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    (hgap : ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x₀) (A x₀)) R N).hamiltonian γ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ x in 𝓝 x₀, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   obtain ⟨n, hn⟩ := exists_lt_nsmul (half_pos hγ) (((R : ℝ) - 1) ^ 2)
   let m := n + R
   have hnm : (n : ℝ) ≤ (m : ℝ) := by exact_mod_cast (Nat.le_add_right n R)
@@ -111,17 +105,11 @@ theorem
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   have hlocal : ∀ x ∈ K, ∃ δ : ℝ, 0 < δ ∧ ∃ n : ℕ,
-      ∀ᶠ y in 𝓝 x, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin
-            (parentChainInteraction (toTensorFromBlocks (μ := μ y) (A y)) R
-                N).hamiltonian) z →
-          z = 0 ∨ (δ : ℂ) ≤ z := by
+      ∀ᶠ y in 𝓝 x, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+        (parentChainInteraction (toTensorFromBlocks (μ := μ y) (A y)) R N).hamiltonian δ := by
     intro x _
     obtain ⟨γ, hγ, hgap⟩ :=
       exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
@@ -129,11 +117,8 @@ theorem
     exact (eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_uniform_gap
       μ A hμ hA hS hSpan hR hγ hgap).imp fun δ h ↦ ⟨h.1, 0, h.2⟩
   obtain ⟨δ, hδ, _, hgap⟩ := hK.exists_uniform_pos_nat_bounds
-    (fun δ _ x ↦ ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-          (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R
-              N).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z)
+    (fun δ _ x ↦ ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (parentChainInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
     (fun {_δ _δ' _n _x} hle hgap N hN ↦ ManyBody.forall_hasEigenvalue_mono hle (hgap N hN))
     (fun {_δ _n _n' _x} _hle hgap ↦ hgap) hlocal
   exact ⟨δ, hδ, hgap⟩
@@ -181,10 +166,8 @@ theorem exists_uniform_block_openParentInteraction_gap_of_compact
     (hParent : ∀ x, IsParentInteraction
       (toTensorFromBlocks (μ := μ x) (A x)) R (Matrix.toEuclideanLin (H x)))
     {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → ∀ z : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin
-        (ManyBody.Interaction.chainTranslates R N (H x)).hamiltonian) z →
-        z = 0 ∨ (δ : ℂ) ≤ z := by
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ N : ℕ, R ≤ N → HasGapAboveKernel
+      (ManyBody.Interaction.chainTranslates R N (H x)).hamiltonian δ := by
   have hSpanR (x : X) : WordTupleSpanTop (A x) R :=
     wordTupleSpanTop_of_ge (A x) hS (hSpan x) (by omega)
   obtain ⟨γ, hγ, hGap⟩ :=

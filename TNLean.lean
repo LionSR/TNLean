@@ -10,6 +10,7 @@ public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
 public import TNLean.Algebra.FiniteHankelRank
 public import TNLean.Algebra.GInjective
+public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
@@ -1711,7 +1712,6 @@ public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroun
 public import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
-public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
 public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSMinimalGenerators
 public import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra

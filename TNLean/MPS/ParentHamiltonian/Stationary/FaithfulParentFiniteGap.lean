@@ -90,23 +90,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fix
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
-    ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable (Fin d) a k X -
-                quasiLocalIntervalObservable (Fin d) a k X *
-                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
+    ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
   obtain ⟨b, _hb, dim, _hdim, B, _V, m, hPeriodic, _hV, _hSum, _hOrth,
     _hInt, _hCoInt, _hCorner, hGS⟩ :=
@@ -147,9 +131,7 @@ theorem exists_hamiltonian_parentChainInteraction_gap_of_leftCanonical_of_posDef
         LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) =
             ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ∧
       ∃ δ : ℝ, 0 < δ ∧ ∀ N,
-        ∀ μ : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-            μ = 0 ∨ (δ : ℂ) ≤ μ := by
+        HasGapAboveKernel (parentChainInteraction A R N).hamiltonian δ := by
   let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
   obtain ⟨b, _hb, dim, _hdim, B, _V, m, hPeriodic, _hV, _hSum, _hOrth,
     _hInt, _hCoInt, _hCorner, hGS⟩ :=
@@ -184,26 +166,8 @@ theorem exists_positive_parent_finite_and_quasiLocal_gap_of_leftCanonical_of_pos
       quasiLocalExpectation A hA hρ.posSemidef hFix (ne_of_gt hρ.trace_pos) ∈
         parentGroundStateFace h ∧
       ∃ δ : ℝ, 0 < δ ∧
-      (∀ N, ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-      ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable (Fin d) a k X -
-                quasiLocalIntervalObservable (Fin d) a k X *
-                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
+      (∀ N, HasGapAboveKernel (chainTranslates R N h).hamiltonian δ) ∧
+      ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
   change (∑ i, (A i)ᴴ * A i) = 1 at hA
   obtain ⟨R, hR, hRange⟩ :=
@@ -250,58 +214,13 @@ theorem exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint
       (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) = ((groundSpace A N).map
           (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ N,
-      ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  obtain ⟨R₀, hR₀, hCanonical⟩ :=
-    exists_hamiltonian_parentChainInteraction_gap_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix
-  exact exists_toEuclideanLin_hamiltonian_chainTranslates_gap_of_canonical_gaps_of_eventual_kernel
-    A (fun W hW ↦ (hCanonical W hW).imp_right fun ⟨δ, hδ, hGap⟩ ↦ ⟨δ, hδ, fun N _ ↦ hGap N⟩)
-    h hh hKernel
-
-/-- The same given positive interaction has a uniform finite gap above the kernel and
-one literal infinite-volume commutator gap in every pure zero-energy state.
-Only its eventual exact open kernels are supplied. Source: Nachtergaele,
-arXiv:cond-mat/9410110, Theorem 1.2, lines 933--947, and Section 6,
-in the supplied faithful generating-data setting. -/
-theorem exists_given_interaction_finite_quasiLocal_gap_of_leftCanonical_of_posDef_fixedPoint
-    [NeZero D] (A : MPSTensor d D) (hA : IsLeftCanonical A)
-    {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
-    (hFix : Kraus.map A ρ = ρ)
-    (h : Matrix (Cfg d R) (Cfg d R) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
-    (hKernel : ∀ᶠ N in atTop, LinearMap.ker
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) = ((groundSpace A N).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
-    ∃ δ : ℝ, 0 < δ ∧
-      (∀ N, ∀ μ : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-      ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Cfg d k) (Cfg d k) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable (Fin d) a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable (Fin d) a k X -
-                quasiLocalIntervalObservable (Fin d) a k X *
-                  quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a k X) *
-              quasiLocalIntervalObservable (Fin d) a k X) ≤ e := by
+      HasGapAboveKernel (chainTranslates R N h).hamiltonian δ := by
   let _ : NeZero d := ⟨hA.physDim_ne_zero⟩
-  obtain ⟨δ, hδ, hFinite⟩ :=
-    exists_given_interaction_gap_of_leftCanonical_of_posDef_fixedPoint
-      A hA hρ hFix h hh hKernel
-  obtain ⟨γ, hγ, hInfinite⟩ :=
-    exists_pos_quasiLocalCommutator_limit_gap_of_leftCanonical_of_posDef_fixedPoint
-      A hA hρ hFix h hR hh hKernel
-  exact ⟨δ, hδ, hFinite, γ, hγ, hInfinite⟩
+  obtain ⟨b, _, dim, _, B, _, m, hPeriodic, _, _, _, _, _, _, hGS⟩ :=
+    exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint A hA hρ hFix
+  exact exists_hamiltonian_chainTranslates_gap_of_periodic_family_of_eventual_kernel
+    (fun _ => 1) B (fun _ => one_ne_zero) m hPeriodic h hh
+    (hKernel.mono fun N hN => hN.trans (hGS N))
 
 end MPSTensor
 

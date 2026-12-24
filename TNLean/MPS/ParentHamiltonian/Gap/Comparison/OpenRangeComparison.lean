@@ -166,12 +166,8 @@ theorem toEuclideanLin_hamiltonian_chainTranslates_gap_of_long_gap_at_length
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
     (hLongKer : LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) =
       ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap))
-    (hLong : ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A W N).hamiltonian) μ →
-        μ = 0 ∨ (γ : ℂ) ≤ μ) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-        μ = 0 ∨ ((κ * γ / (W - R + 1 : ℕ) : ℝ) : ℂ) ≤ μ := by
+    (hLong : HasGapAboveKernel (parentChainInteraction A W N).hamiltonian γ) :
+    HasGapAboveKernel (chainTranslates R N h).hamiltonian (κ * γ / (W - R + 1 : ℕ)) := by
   have hOrder := hamiltonian_chainTranslates_comparison_of_local A h hh hRW (N := N) hLocal
   rw [← Matrix.toEuclideanLin_le_toEuclideanLin_iff, map_smul, map_smul] at hOrder
   exact LinearMap.IsPositive.forall_hasEigenvalue_of_scaled_comparison
