@@ -369,8 +369,9 @@ After the merge of main at `cac6d455`.
   the long-middle degenerate-ground family, which its accuracy-parameterized version replaced.
 - **Copies of QICLean statements.** The Chebyshev filter between nested spectral spaces had a
   second, identical statement here; the blueprint cites the QICLean theorem. Private copies of the
-  scalar spectral-window budget, the trace of a reindexed matrix and Kronecker amplification of a
-  product now use the QICLean lemmas.
+  scalar spectral-window budget, the trace of a reindexed matrix, Kronecker amplification of a
+  product, a Kronecker product acting on a product vector and the reindexing of a Kronecker left
+  factor now use the QICLean lemmas.
 - **Shared within the library.** The adjoint of the complex image of an integer matrix is one
   lemma beside the image, in place of private copies in the AKLT and cluster examples.
 
