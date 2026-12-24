@@ -8,7 +8,6 @@ module
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Products of pairs as chains of site-dependent tensors
