@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Ising.IsingDimension
+public import TNLean.MPS.Examples.Ising.IsingFSymbol
 public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 public import TNLean.MPS.Examples.Ising.IsingFusionRules

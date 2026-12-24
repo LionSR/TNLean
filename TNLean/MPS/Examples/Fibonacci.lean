@@ -23,7 +23,6 @@ public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
 public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 public import TNLean.MPS.Examples.Fibonacci.FibonacciPeriodicRank
 public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetFusion
-public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
 public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 public import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
 public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon

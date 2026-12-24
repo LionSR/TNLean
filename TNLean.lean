@@ -627,7 +627,6 @@ public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepClassification
 public import TNLean.MPS.Examples.Fibonacci.FibonacciNIMRepDecomposition
 public import TNLean.MPS.Examples.Fibonacci.FibonacciPeriodicRank
 public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetFusion
-public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
 public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
 public import TNLean.MPS.Examples.Fibonacci.FibonacciVacuum
 public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
@@ -648,11 +647,13 @@ public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Examples.IdentityPlusZString.FourCycleEntropy
 public import TNLean.MPS.Examples.IdentityPlusZString.IdentityPlusZString
 public import TNLean.MPS.Examples.IdentityPlusZString.Literal
+public import TNLean.MPS.Examples.IdentityPlusZString.MaximallyMixedMarginals
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
 public import TNLean.MPS.Examples.Ising
 public import TNLean.MPS.Examples.Ising.IsingBoundaryTensor
 public import TNLean.MPS.Examples.Ising.IsingDimension
+public import TNLean.MPS.Examples.Ising.IsingFSymbol
 public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 public import TNLean.MPS.Examples.Ising.IsingFusionIsometries
@@ -1074,6 +1075,7 @@ public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
 public import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
+public import TNLean.MPS.MPDO.Fusion.FSymbolFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.FusionIsometryChannels
 public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 public import TNLean.MPS.MPDO.Fusion.RegisterBoundaryTensor

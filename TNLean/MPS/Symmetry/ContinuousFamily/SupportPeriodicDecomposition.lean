@@ -62,9 +62,9 @@ open scoped Matrix
 namespace MPSTensor
 
 private theorem evalWord_add_of_cross_products_zero
-    {d k : ℕ} (L R : MPSTensor d k)
+    {α : Type*} {k : ℕ} (L R : MPTensor α (Fin k))
     (hLR : ∀ i j, L i * R j = 0) (hRL : ∀ i j, R i * L j = 0)
-    (w : List (Fin d)) (hw : w ≠ []) :
+    (w : List α) (hw : w ≠ []) :
     Kraus.evalWord (fun i => L i + R i) w = Kraus.evalWord L w + Kraus.evalWord R w := by
   induction w with
   | nil => exact (hw rfl).elim
@@ -80,16 +80,16 @@ private theorem evalWord_add_of_cross_products_zero
 coefficient into the supported tensor and the complementary diagonal corner.
 Source context: arXiv:quant-ph/0608197, Th:TIcanonical, lines 785–815. -/
 theorem mpv_eq_compression_add_transient_of_upperZero
-    {d k D N : ℕ} (B : MPSTensor d k) (C : MPSTensor d D)
+    {α : Type*} [Finite α] {k D N : ℕ} (B : MPTensor α (Fin k)) (C : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hC : ∀ i, C i = Kᴴ * B i * K)
     (hUpper : ∀ i, (K * Kᴴ) * B i * (1 - K * Kᴴ) = 0)
-    (hN : 0 < N) (x : Fin N → Fin d) :
+    (hN : 0 < N) (x : Fin N → α) :
     mpv B x = mpv C x + mpv (fun i => (1 - K * Kᴴ) * B i * (1 - K * Kᴴ)) x := by
   let P := K * Kᴴ
   let Q := 1 - P
-  let L : MPSTensor d k := fun i => P * B i * P
-  let R : MPSTensor d k := fun i => Q * B i * Q
+  let L : MPTensor α (Fin k) := fun i => P * B i * P
+  let R : MPTensor α (Fin k) := fun i => Q * B i * Q
   have hP : IsOrthogonalProjection P := ⟨Matrix.isHermitian_mul_conjTranspose_self K, by
     simp only [P, Matrix.mul_assoc, ← Matrix.mul_assoc Kᴴ K,
       show Kᴴ * K = 1 from hK, Matrix.one_mul]⟩
@@ -178,7 +178,7 @@ complex dimension. This finite-dimensional trace-duality identity requires
 no positivity, normalization, irreducibility or nonzero dimension assumption.
 Source context: arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem finrank_adjointFixedSpace_eq_transferFixedSpace
-    {d D : ℕ} (B : MPSTensor d D) :
+    {α : Type*} [Fintype α] {D : ℕ} (B : MPTensor α (Fin D)) :
     Module.finrank ℂ (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM B)) =
       Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM B) 1) := by
   have hId : Matrix.traceAdjointMap
@@ -226,7 +226,8 @@ range is invariant under every adjoint letter. This finite-dimensional
 auxiliary result is used in the support reduction of arXiv:1010.3732,
 Appendix C, lines 2653–2717. -/
 private theorem isUnital_compression_of_isUnital_of_upperZero
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α]
+    {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K) (hB : Kraus.IsUnital B)
     (hUpper : ∀ i, (K * Kᴴ) * B i * (1 - K * Kᴴ) = 0) :
@@ -258,7 +259,8 @@ arXiv:1010.3732, Appendix C, lines 2653–2717; stationary support invariance
 and irreducibility are Wolf, Lemma 6.4 and Theorem 6.3. This is an auxiliary
 preparation result; it asserts no equality of finite periodic rays. -/
 theorem prepare_stationary_support_compression
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α]
+    {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K) (hB : Kraus.IsUnital B)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
@@ -295,7 +297,8 @@ theorem prepare_stationary_support_compression
 
 /-- Isometric support expansion preserves nonzero adjoint eigenvectors. -/
 private theorem hasEigenvalue_adjointMap_compression_lift
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α]
+    {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
@@ -318,7 +321,8 @@ private theorem hasEigenvalue_adjointMap_compression_lift
 
 /-- The transfer spectrum on a stationary support lies in the ambient spectrum. -/
 private theorem hasEigenvalue_mapLM_support_compression
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α]
+    {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
@@ -338,7 +342,8 @@ number below one. The spectral bound is supplied, not inferred from a physical
 Hamiltonian gap. Source context: Wolf, Proposition 6.1 and Theorem 6.8;
 arXiv:1606.00608, lines 231–235; arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem isNormalTensor_of_unital_stationary_support_compression
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α]
+    {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K) (hB : Kraus.IsUnital B)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
@@ -404,7 +409,8 @@ attribute [local instance]
 
 namespace MPSTensor
 
-private theorem map_corner_supported {d D : ℕ} (A : MPSTensor d D)
+private theorem map_corner_supported {α : Type*} [Fintype α]
+    {D : ℕ} (A : MPTensor α (Fin D))
     (Q : Matrix (Fin D) (Fin D) ℂ) (hQ : IsOrthogonalProjection Q)
     (X : Matrix (Fin D) (Fin D) ℂ) :
     Q * Kraus.map (fun i => Q * A i * Q) X * Q =
@@ -417,7 +423,8 @@ private theorem map_corner_supported {d D : ℕ} (A : MPSTensor d D)
   simp only [← Matrix.mul_assoc, hQ.2]
   simp only [Matrix.mul_assoc, hQ.2]
 
-private theorem map_corner_eq_of_supported {d D : ℕ} (A : MPSTensor d D)
+private theorem map_corner_eq_of_supported {α : Type*} [Fintype α]
+    {D : ℕ} (A : MPTensor α (Fin D))
     (Q : Matrix (Fin D) (Fin D) ℂ) (hQ : IsOrthogonalProjection Q)
     (hUpper : ∀ i, (1 - Q) * A i * Q = 0)
     (X : Matrix (Fin D) (Fin D) ℂ) (hX : Q * X * Q = X) :
@@ -441,7 +448,8 @@ private theorem map_corner_eq_of_supported {d D : ℕ} (A : MPSTensor d D)
 on the ambient nonunit spectrum. A one-dimensional ambient fixed space rules
 out eigenvalue one in the corner complementary to a nonzero projection. -/
 theorem spectrum_transferMap_transientCorner_norm_le
-    {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hUnital : Kraus.IsUnital A)
+    {α : Type*} [Fintype α]
+    {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (hUnital : Kraus.IsUnital A)
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (P : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P) (hPZero : P ≠ 0)
     (hUpper : ∀ i, P * A i * (1 - P) = 0)
@@ -506,7 +514,8 @@ has a periodic MPS norm tending to zero. In combination with the exact
 triangular trace split, this permits asymptotic comparison with the recurrent
 corner without asserting equality of their finite-ring rays. -/
 theorem norm_mpvState_transientCorner_tendsto_zero_of_transfer_spectrum
-    {d D : ℕ} [NeZero D] (A : MPSTensor d D) (hUnital : Kraus.IsUnital A)
+    {α : Type*} [Fintype α]
+    {D : ℕ} [NeZero D] (A : MPTensor α (Fin D)) (hUnital : Kraus.IsUnital A)
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (P : Matrix (Fin D) (Fin D) ℂ) (hP : IsOrthogonalProjection P) (hPZero : P ≠ 0)
     (hUpper : ∀ i, P * A i * (1 - P) = 0)
@@ -515,7 +524,7 @@ theorem norm_mpvState_transientCorner_tendsto_zero_of_transfer_spectrum
     Filter.Tendsto
       (fun N : ℕ => ‖mpvState (fun i => (1 - P) * A i * (1 - P)) N‖)
       Filter.atTop (nhds (0 : ℝ)) := by
-  let R : MPSTensor d D := fun i => (1 - P) * A i * (1 - P)
+  let R : MPTensor α (Fin D) := fun i => (1 - P) * A i * (1 - P)
   have hBound : ∀ z ∈ spectrum ℂ (Kraus.mapLM R), ‖z‖ ≤ q :=
     spectrum_transferMap_transientCorner_norm_le A hUnital hDim P hP hPZero
       hUpper q hq hspec
@@ -572,14 +581,14 @@ open Filter
 namespace MPSTensor
 
 private theorem exists_gaugePhase_of_unit_overlap_of_faithful_adjoint_fixedPoints
-    {d D E : ℕ} [NeZero D] [NeZero E]
-    (A : MPSTensor d D) (C : MPSTensor d E)
+    {α : Type*} [Fintype α] {D E : ℕ} [NeZero D] [NeZero E]
+    (A : MPTensor α (Fin D)) (C : MPTensor α (Fin E))
     (hA : Kraus.IsIrreducibleFamily A) (hC : Kraus.IsIrreducibleFamily C)
     (σ : Matrix (Fin D) (Fin D) ℂ) (τ : Matrix (Fin E) (Fin E) ℂ)
     (hσ : σ.PosDef) (hτ : τ.PosDef)
     (hσfix : Kraus.adjointMap A σ = σ) (hτfix : Kraus.adjointMap C τ = τ)
     (hOverlap : Tendsto (fun N => ‖mpvOverlap A C N‖) atTop (𝓝 (1 : ℝ))) :
-    ∃ h : D = E, GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) A) C := by
+    ∃ h : D = E, GaugePhaseEquiv (cast (congrArg (fun n ↦ MPTensor α (Fin n)) h) A) C := by
   let A' := Kraus.tpGauge A σ
   let C' := Kraus.tpGauge C τ
   have hATP : ∑ i, (A' i)ᴴ * A' i = 1 :=
@@ -618,19 +627,19 @@ Faithful adjoint stationary matrices give pure trace-preserving gauges. This
 conditional auxiliary statement is used in arXiv:1010.3732, Appendix C,
 lines 2653–2717; gauge recovery is arXiv:1606.00608, Lemma equalMPS. -/
 theorem exists_dim_eq_gaugePhase_of_vanishing_periodic_remainder
-    {d D E k l : ℕ} [NeZero D] [NeZero E]
-    (A : MPSTensor d D) (B : MPSTensor d k)
-    (C : MPSTensor d E) (R : MPSTensor d l)
+    {α : Type*} [Fintype α] {D E k l : ℕ} [NeZero D] [NeZero E]
+    (A : MPTensor α (Fin D)) (B : MPTensor α (Fin k))
+    (C : MPTensor α (Fin E)) (R : MPTensor α (Fin l))
     (hA : Kraus.IsIrreducibleFamily A) (hC : Kraus.IsIrreducibleFamily C)
     (σ : Matrix (Fin D) (Fin D) ℂ) (τ : Matrix (Fin E) (Fin E) ℂ)
     (hσ : σ.PosDef) (hτ : τ.PosDef)
     (hσfix : Kraus.adjointMap A σ = σ) (hτfix : Kraus.adjointMap C τ = τ)
     (M : ℝ) (hBound : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
-    (hdecomp : ∀ᶠ N in atTop, ∀ x : Fin N → Fin d,
+    (hdecomp : ∀ᶠ N in atTop, ∀ x : Fin N → α,
       mpv B x = mpv C x + mpv R x)
     (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ)))
     (hOverlap : Tendsto (fun N => ‖mpvOverlap A B N‖) atTop (𝓝 (1 : ℝ))) :
-    ∃ h : D = E, GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) A) C := by
+    ∃ h : D = E, GaugePhaseEquiv (cast (congrArg (fun n ↦ MPTensor α (Fin n)) h) A) C := by
   have hRetained := mpvOverlap_norm_tendsto_one_of_eventual_decomposition
     A B C R M hBound hdecomp hR hOverlap
   exact exists_gaugePhase_of_unit_overlap_of_faithful_adjoint_fixedPoints
@@ -668,7 +677,7 @@ adjoint fixed matrix. No positivity assumption on the comparison matrix is requi
 Source context: arXiv:1010.3732, Appendix C, lines 2653–2717, stationary support
 of a limiting unital tensor; the fixed-space duality is finite-dimensional linear algebra. -/
 theorem normalized_adjoint_fixed_unique_of_transfer_fixed_finrank_one
-    {d k : ℕ} (B : MPSTensor d k)
+    {α : Type*} [Fintype α] {k : ℕ} (B : MPTensor α (Fin k))
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM B) 1) = 1)
     (σ : Matrix (Fin k) (Fin k) ℂ)
     (hfix : Kraus.adjointMap B σ = σ) (htrace : σ.trace = 1)
@@ -698,8 +707,8 @@ Source context: arXiv:1010.3732, Appendix C, lines 2653–2717, using
 arXiv:1606.00608, Lemma equalMPS. The spectral bound and overlap limit are
 supplied hypotheses; no physical-gap implication is asserted. -/
 theorem exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
-    {d D E k : ℕ} [NeZero D]
-    (A : MPSTensor d D) (B : MPSTensor d k) (C : MPSTensor d E)
+    {α : Type*} [Fintype α] {D E k : ℕ} [NeZero D]
+    (A : MPTensor α (Fin D)) (B : MPTensor α (Fin k)) (C : MPTensor α (Fin E))
     (hA : Kraus.IsIrreducibleFamily A)
     (τ : Matrix (Fin D) (Fin D) ℂ) (hτ : τ.PosDef)
     (hτfix : Kraus.adjointMap A τ = τ)
@@ -714,7 +723,7 @@ theorem exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
     (M : ℝ) (hBound : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
     (hOverlap : Tendsto (fun N => ‖mpvOverlap A B N‖) atTop (𝓝 (1 : ℝ))) :
     IsNormalTensor C ∧
-      ∃ h : D = E, GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) A) C := by
+      ∃ h : D = E, GaugePhaseEquiv (cast (congrArg (fun n ↦ MPTensor α (Fin n)) h) A) C := by
   have hk : k ≠ 0 := by
     intro hzero
     subst k
@@ -748,7 +757,7 @@ theorem exists_dim_eq_gaugePhase_of_unital_stationary_support_overlap
     exact hσ.supportProj_ne_zero_of_ne_zero hσne
   have hR := norm_mpvState_transientCorner_tendsto_zero_of_transfer_spectrum
     B hB hDim (K * Kᴴ) hP hPne hUpper q hq hqOne hspec
-  have hdecomp : ∀ᶠ N in atTop, ∀ x : Fin N → Fin d,
+  have hdecomp : ∀ᶠ N in atTop, ∀ x : Fin N → α,
       mpv B x = mpv C x + mpv (fun i => (1 - K * Kᴴ) * B i * (1 - K * Kᴴ)) x := by
     filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
     exact mpv_eq_compression_add_transient_of_upperZero B C K hK hC hUpper hN

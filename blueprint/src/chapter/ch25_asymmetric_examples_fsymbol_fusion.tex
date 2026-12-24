@@ -1,0 +1,210 @@
+%% Fusion of operator tensors by isometries, and the case in which the
+%% isometries are multiplicity-free F-symbols; applied to the Fibonacci and
+%% Ising operators in the files that follow.
+\section{Fusion by isometries}%
+\label{sec:asymex_fusion_isometries}
+
+The operator tensors of a string-net model are built from $F$-symbols, and so
+are the isometries which decompose their products; the pentagon equation is the
+decomposition~\cite{Bultinck2017Anyons}. This section states the argument
+once, for fusion rules without multiplicities. The Fibonacci and the Ising
+operators are the two cases treated below.
+
+\begin{definition}[Fusion by isometries]
+    \label{def:asymex_fusion_isometries}
+    \lean{MPOTensor.FusionIsometries}
+    \leanok
+    \uses{def:mpo_tensor}
+    Let $\Lambda$ be a finite set of labels and let $A_a$, $a\in\Lambda$, be
+    operator tensors on one set of horizontal labels, with auxiliary spaces
+    $P_a$. A \emph{fusion by isometries} consists of finite sets
+    $\mathcal C_{ab}^c$, weights $w_x>0$ and isometries
+    $V_x\colon P_c\to P_a\otimes P_b$ for $x\in\mathcal C_{ab}^c$, such that
+    for fixed $a,b$ the ranges of the $V_x$ are pairwise orthogonal and
+    \begin{align}
+        \sum_jA_a^{hj}\otimes A_b^{jk}
+         & =\sum_c\sum_{x\in\mathcal C_{ab}^c}w_xV_xA_c^{hk}V_x^\dagger
+        \label{eq:asymex_fusion_isometries}
+    \end{align}
+    for all $h,k$.
+\end{definition}
+
+\begin{theorem}[Periodic operators and channels from fusion isometries]
+    \label{thm:asymex_fusion_isometries_channels}
+    \lean{MPOTensor.FusionIsometries.mpo_mul_mpo,
+        MPOTensor.ofVerticalSum, MPOTensor.FusionIsometries.isRFPViaTS}
+    \leanok
+    \uses{def:asymex_fusion_isometries,def:mpo_family,def:is_rfp_via_ts}
+    Let $A_a$ have a fusion by isometries.
+    \begin{enumerate}
+        \item At every length $L\ge1$,
+              $O_L(A_a)O_L(A_b)
+                  =\sum_c\bigl(\sum_{x\in\mathcal C_{ab}^c}w_x^L\bigr)O_L(A_c)$.
+        \item Let $\mu_a>0$ satisfy
+              $\sum_{a,b}\sum_{x\in\mathcal C_{ab}^c}\mu_a\mu_bw_x=\mu_c$ for
+              every $c$. Let $K$ be the tensor obtained from
+              $\bigoplus_a\mu_aA_a$ by exchanging the horizontal and the
+              vertical directions, so that its physical space is
+              $\bigoplus_aP_a$. Then $K$ is a renormalization fixed point.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:channel_on_orthogonal_sectors}
+    The ranges of the $V_x$ are orthogonal, so a product of the matrices
+    (\ref{eq:asymex_fusion_isometries}) of length $L\ge1$ is the sum over $x$ of
+    $w_x^LV_x(\cdots)V_x^\dagger$; the trace gives the first assertion.
+    For the second, let $J_a$ be the inclusion of $P_a$. The one-site letters of
+    $K$ are $\sum_c\mu_cJ_cA_c^{hk}J_c^\dagger$, and the two-site letters are
+    $\sum_c\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}A_c^{hk}W_{abx}^\dagger$ with the
+    isometries $W_{abx}=(J_a\otimes J_b)V_x$, whose ranges are pairwise
+    orthogonal. By Lemma~\ref{lem:channel_on_orthogonal_sectors} there is a
+    trace-preserving completely positive map sending
+    $J_cYJ_c^\dagger$ to
+    $\mu_c^{-1}\sum_{a,b,x}\mu_a\mu_bw_xW_{abx}YW_{abx}^\dagger$, and one sending
+    $W_{abx}YW_{abx}^\dagger$ to $J_cYJ_c^\dagger$. The condition on $\mu$ says
+    that the first preserves the trace, and that the second reproduces the
+    coefficient $\mu_c$.
+\end{proof}
+
+\begin{lemma}[Fusion coisometries give a fusion by isometries]
+    \label{thm:asymex_fusion_coisometry_rows}
+    \lean{MPOTensor.BNTFusionCoisometryFamily.toFusionIsometries}
+    \leanok
+    \uses{def:asymex_fusion_isometries,def:mpdo_bnt_fusion_coisometry_family}
+    Let $U_{\alpha,\beta}$ and $\chi_{\alpha,\beta,\gamma}$ be the fusion
+    coisometries and the positive diagonal matrices of
+    Definition~\ref{def:mpdo_bnt_fusion_coisometry_family}. For the $x$-th
+    diagonal entry of $\chi_{\alpha,\beta,\gamma}$ let $V_x$ be the adjoint of
+    the rows of $U_{\alpha,\beta}$ in the $x$-th copy of the bond space of
+    $M_\gamma$. Then the $V_x$, with these entries as weights, are a fusion by
+    isometries of the tensors $M_\gamma$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix $V_x^\dagger V_y$ is a block of
+    $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=1$, which gives the isometry
+    and orthogonality relations. Reading the reconstruction
+    $U_{\alpha,\beta}^\dagger\bigl(\bigoplus_\gamma
+        \chi_{\alpha,\beta,\gamma}\otimes M_\gamma^{hk}\bigr)U_{\alpha,\beta}$
+    block by block gives (\ref{eq:asymex_fusion_isometries}).
+\end{proof}
+
+\begin{definition}[Multiplicity-free $F$-symbols]
+    \label{def:asymex_fsymbols}
+    \lean{MPOTensor.IsMultiplicityFreeFSymbol}
+    \leanok
+    Let $\Lambda$ be a finite set of labels with multiplicities
+    $N_{ab}^c\in\{0,1\}$. A family of \emph{multiplicity-free $F$-symbols}
+    consists of complex numbers $F^{aby}_{x,cw}$ such that
+    \begin{enumerate}
+        \item $F^{aby}_{x,cw}=0$ unless
+              $N_{ab}^c=N_{cy}^x=N_{aw}^x=N_{by}^w=1$;
+        \item for $a,b,x,y$ fixed and $c,c'$ with
+              $N_{ab}^c=N_{cy}^x=N_{ab}^{c'}=N_{c'y}^x=1$,
+              $\sum_w\overline{F^{aby}_{x,cw}}\,F^{aby}_{x,c'w}=\delta_{cc'}$;
+        \item the pentagon equation holds:
+              \begin{align}
+                  F^{awr}_{u,xw'}F^{byr}_{w',wv}
+                   & =\sum_cF^{aby}_{x,cw}F^{cyr}_{u,xv}\,
+                  \overline{F^{abv}_{u,cw'}}.
+                  \label{eq:asymex_fsymbol_pentagon}
+              \end{align}
+    \end{enumerate}
+    % Source anchor: arXiv:1511.08090, lines 237--300.
+\end{definition}
+
+\begin{definition}[String-net tensors of $F$-symbols]
+    \label{def:asymex_fsymbol_tensors}
+    \lean{MPOTensor.fSymbolTensor, MPOTensor.fSymbolPairTensor,
+        MPOTensor.fSymbolIso}
+    \leanok
+    \uses{def:asymex_fsymbols,def:mpo_tensor}
+    Let $P_a$ be the space with orthonormal basis the bond pairs $(x,w)$ with
+    $N_{aw}^x=1$.
+    \begin{enumerate}
+        \item Let the horizontal labels be triples $h=(x,r,u)$ of an upper-left
+              object, an edge label and an upper-right object. The tensor $M_a$
+              has the entry $F^{awr}_{u,xw'}$ in $M_a^{hj}$ at the bond pairs
+              $(x,w)$ and $(u,w')$ when $h=(x,r,u)$ and $j=(w,r,w')$, and all
+              its other entries vanish.
+        \item Let the horizontal labels be pairs $i=(x,r)$. The tensor $T_a$ has
+              the entry $F^{awr}_{u,xw'}$ in $T_a^{ij}$ at the bond pairs
+              $(x,w)$ and $(u,w')$ when $i=(x,r)$ and $j=(w,r)$, for every
+              $(u,w')$, and all its other entries vanish.
+        \item The map $V_{ab}^c\colon P_c\to P_a\otimes P_b$ has the entry
+              $F^{aby}_{x,cw}$ at $((x,w),(w,y))$ and $(x,y)$, and all its other
+              entries vanish.
+    \end{enumerate}
+    The tensors $T_a$ are the form drawn
+    in~\cite[Appendix~D.1]{Bultinck2017Anyons}, up to the closed-loop factors.
+    % Source anchor: arXiv:1511.08090, lines 1262--1268.
+\end{definition}
+
+\begin{theorem}[The pentagon equation as a fusion by isometries]
+    \label{thm:asymex_fsymbol_fusion}
+    \lean{MPOTensor.IsMultiplicityFreeFSymbol.fusionIsometries,
+        MPOTensor.IsMultiplicityFreeFSymbol.mpo_mul_mpo}
+    \leanok
+    \uses{def:asymex_fsymbol_tensors,def:asymex_fusion_isometries}
+    Let $F$ be multiplicity-free $F$-symbols. The maps $V_{ab}^c$ with
+    $N_{ab}^c=1$ are isometries, for fixed $a,b$ their ranges are pairwise
+    orthogonal, and
+    \begin{align}
+        \sum_jM_a^{hj}\otimes M_b^{jk}
+         & =\sum_cN_{ab}^c\,V_{ab}^cM_c^{hk}(V_{ab}^c)^\dagger
+        \label{eq:asymex_fsymbol_fusion}
+    \end{align}
+    for all triples $h,k$. The same holds when the horizontal labels are
+    restricted to a set of triples containing all $(x,r,u)$ with
+    $N_{xr}^u=1$. Consequently
+    $O_L(M_a)O_L(M_b)=\sum_cN_{ab}^cO_L(M_c)$ at every length $L\ge1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_fusion_isometries_channels}
+    In $(V_{ab}^c)^\dagger V_{ab}^{c'}$ the entry between $(x,y)$ and
+    $(x',y')$ vanishes unless $(x,y)=(x',y')$, and is then the sum in the second
+    condition of Definition~\ref{def:asymex_fsymbols}; for given $w$ the bond
+    pairs $(x,w)$ and $(w,y)$ exist whenever the summand is not zero. For the
+    decomposition, both sides of (\ref{eq:asymex_fsymbol_fusion}) vanish at
+    the bond pairs $((x,w),(w_1,y))$ and $((u,w'),(w'_1,v))$ unless $w_1=w$,
+    $w'_1=w'$, $h=(x,r,u)$ and $k=(y,r,v)$. In that case only $j=(w,r,w')$
+    contributes on the left, and only the bond pairs $(x,y)$ and $(u,v)$ of
+    $P_c$ on the right, so the identity is
+    (\ref{eq:asymex_fsymbol_pentagon}). The product law is
+    Theorem~\ref{thm:asymex_fusion_isometries_channels}.
+\end{proof}
+
+\begin{theorem}[Fusion rules on plaquettes and edges]
+    \label{thm:asymex_fsymbol_pair_fusion}
+    \lean{MPOTensor.mpo_fSymbolPairTensor, MPOTensor.tripleConfig,
+        MPOTensor.IsMultiplicityFreeFSymbol.mpo_fSymbolPairTensor_mul}
+    \leanok
+    \uses{def:asymex_fsymbol_tensors}
+    For a configuration $i=((x_l,r_l))_l$ on a ring of length $L\ge1$ put
+    $\hat\imath=((x_l,r_l,x_{l+1}))_l$. Then
+    $\bra{i}O_L(T_a)\ket{j}=\bra{\hat\imath}O_L(M_a)\ket{\hat\jmath}$, and for
+    multiplicity-free $F$-symbols
+    \begin{align}
+        O_L(T_a)O_L(T_b) & =\sum_cN_{ab}^cO_L(T_c).
+        \label{eq:asymex_fsymbol_pair_fusion}
+    \end{align}
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:asymex_fsymbol_fusion}
+    Expand both traces over closed sequences of bond pairs. In either case a
+    nonzero term has the bond pair $(x_l,w_l)$ at the site $l$, where $x_l$ and
+    $w_l$ are the objects of $i_l$ and $j_l$; the requirement of $M_a$ on the
+    next bond pair is then satisfied, and the terms agree. The same expansion
+    shows that $\bra{\hat\imath}O_L(M_a)\ket{\eta}=0$ unless
+    $\eta=\hat\jmath$ for some $j$. So the sum over intermediate
+    configurations in $O_L(M_a)O_L(M_b)$ runs over the configurations
+    $\hat\jmath$, and Theorem~\ref{thm:asymex_fsymbol_fusion} gives
+    (\ref{eq:asymex_fsymbol_pair_fusion}).
+\end{proof}
+
+The letters of $T_a$ are not themselves decomposed exactly: in the stacked
+letters the right objects of the two factors need not agree, and the
+corresponding entries do not contribute to the trace.

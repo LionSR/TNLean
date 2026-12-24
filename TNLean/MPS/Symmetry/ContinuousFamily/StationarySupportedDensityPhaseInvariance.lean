@@ -74,7 +74,7 @@ namespace MPSTensor
 /-- Stationary support invariance makes the adjoint transfer map intertwine
 expansion from support coordinates. Source: Wolf, Lemma 6.4. -/
 theorem adjointMap_compression_lift
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α] {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
@@ -114,7 +114,7 @@ trace-one stationarity and its uniqueness. Unitality is not required for
 this algebraic implication. Source context: arXiv:1010.3732, Appendix C,
 lines 2653–2717; stationary support invariance is Wolf, Lemma 6.4. -/
 theorem stationaryMatrix_compression_unique
-    {d k D : ℕ} (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α] {k D : ℕ} (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)
@@ -149,10 +149,11 @@ theorem stationaryMatrix_compression_unique
       show Kᴴ * K = 1 from hK, Matrix.one_mul, Matrix.mul_one] using h
 
 private theorem eventually_class_of_continuousAt_pointwise_compression
-    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {d r : ℕ} (hr : 0 < r)
+    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
+    {r : ℕ} (hr : 0 < r)
     (D : T → ℕ) (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
-    (A : ∀ t, MPSTensor d (D t))
+    (A : ∀ t, MPTensor α (Fin (D t)))
     (J : ∀ t, Matrix (Fin (D t)) (Fin r) ℂ)
     (S : Set T) (hSopen : IsOpen S)
     (hJ : ∀ t ∈ S, (J t).IsIsometry)
@@ -160,11 +161,11 @@ private theorem eventually_class_of_continuousAt_pointwise_compression
       Matrix.unitaryGroup _ ℂ)
     (hComm : ∀ t ∈ S, ∀ g, Commute ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ)
       (J t * (J t)ᴴ))
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
-    (hCov : ∀ t ∈ S, ∀ g i, ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • A t j =
+    (U : G →* Matrix.unitaryGroup α ℂ)
+    (hCov : ∀ t ∈ S, ∀ g i, ∑ j, (U g : Matrix α α ℂ) i j • A t j =
       ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
         ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
-    (C : T → MPSTensor d r) (hC : ContinuousOn C S)
+    (C : T → MPTensor α (Fin r)) (hC : ContinuousOn C S)
     (t₀ : T) (ht₀ : t₀ ∈ S) (hInj : Kraus.IsInjective (C t₀))
     (hCompress : ∀ t ∈ S, ∀ i, C t i = (J t)ᴴ * A t i * J t) :
     ∀ᶠ t in 𝓝 t₀, groupCohomology.IsMulCoboundary₂ (ω t / ω t₀) := by
@@ -173,12 +174,12 @@ private theorem eventually_class_of_continuousAt_pointwise_compression
     (ρ t).exists_unitary_compression (J t) (hJ t t.property)
       (hUnitary t t.property) (hComm t t.property)
   have hCovC : ∀ t : S, ∀ g i,
-      ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • C t j =
+      ∑ j, (U g : Matrix α α ℂ) i j • C t j =
         ((σ t).X g⁻¹ : Matrix (Fin r) (Fin r) ℂ) * C t i *
           ((σ t).X g⁻¹ : Matrix (Fin r) (Fin r) ℂ)ᴴ := by
     intro t g i
-    have hrot : ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • C t j =
-        (J t)ᴴ * (∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • A t j) * J t := by
+    have hrot : ∑ j, (U g : Matrix α α ℂ) i j • C t j =
+        (J t)ᴴ * (∑ j, (U g : Matrix α α ℂ) i j • A t j) * J t := by
       simp only [hCompress t t.property, Matrix.mul_sum, Matrix.sum_mul,
         Matrix.mul_smul, Matrix.smul_mul]
     rw [hrot, hCov t t.property, hσ, hCompress t t.property]
@@ -234,10 +235,11 @@ only at the base parameter. Continuous canonical bond data are supplied;
 no implication from a physical gap is asserted. Source context:
 arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem eventually_cohomologousTo_of_continuousOn_unique_stationary_density
-    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {d k : ℕ}
+    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
+    {k : ℕ}
     (D : T → ℕ) (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
-    (B : T → MPSTensor d k) (hB : Continuous B)
+    (B : T → MPTensor α (Fin k)) (hB : Continuous B)
     (σ : T → Matrix (Fin k) (Fin k) ℂ)
     (S : Set T) (hS : IsOpen S) (hσcont : ContinuousOn σ S)
     (hσ : ∀ t, (σ t).PosSemidef) (htrace : ∀ t, (σ t).trace = 1)
@@ -246,11 +248,11 @@ theorem eventually_cohomologousTo_of_continuousOn_unique_stationary_density
     (K : ∀ t, Matrix (Fin k) (Fin (D t)) ℂ)
     (hK : ∀ t, (K t).IsIsometry)
     (hsupport : ∀ t, K t * (K t)ᴴ = (hσ t).supportProj)
-    (A : ∀ t, MPSTensor d (D t))
+    (A : ∀ t, MPTensor α (Fin (D t)))
     (hA : ∀ t i, A t i = (K t)ᴴ * B t i * K t)
     (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ) ∈
       Matrix.unitaryGroup _ ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
+    (U : G →* Matrix.unitaryGroup α ℂ)
     (hCov : ∀ t g, rotatePhysical (U g) (A t) = fun i =>
       ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
         ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
@@ -286,7 +288,7 @@ theorem eventually_cohomologousTo_of_continuousOn_unique_stationary_density
     apply Matrix.isometry_absorption_of_projector_absorption (J t) (hJ t ht).1
     rw [hsupport t, (hJ t ht).2]
     exact Matrix.supportProj_mul_spectralCorner (hσ t) ha hab
-  let C : T → MPSTensor d (D t₀) := fun t i => (J t)ᴴ * B t i * J t
+  let C : T → MPTensor α (Fin (D t₀)) := fun t i => (J t)ᴴ * B t i * J t
   have hCcont : ContinuousOn C R := by
     rw [continuousOn_iff_continuous_domRestrict]
     exact continuous_pi fun i =>
@@ -330,10 +332,11 @@ canonical tensors and supported exact covariance remain hypotheses; this
 does not construct them from a physical gap. Source context:
 arXiv:1010.3732, Appendix C, lines 2653–2717. -/
 theorem eventually_cohomologousTo_of_continuous_unital_supported_family
-    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {d k : ℕ}
+    {T : Type*} [TopologicalSpace T] {G : Type} [Group G] {α : Type*} [Fintype α] [DecidableEq α]
+    {k : ℕ}
     (D : T → ℕ) (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
-    (B : T → MPSTensor d k) (hB : Continuous B)
+    (B : T → MPTensor α (Fin k)) (hB : Continuous B)
     (hUnital : ∀ t, Kraus.IsUnital (B t))
     (σ : T → Matrix (Fin k) (Fin k) ℂ)
     (hσ : ∀ t, (σ t).PosSemidef) (htrace : ∀ t, (σ t).trace = 1)
@@ -341,11 +344,11 @@ theorem eventually_cohomologousTo_of_continuous_unital_supported_family
     (K : ∀ t, Matrix (Fin k) (Fin (D t)) ℂ)
     (hK : ∀ t, (K t).IsIsometry)
     (hsupport : ∀ t, K t * (K t)ᴴ = (hσ t).supportProj)
-    (A : ∀ t, MPSTensor d (D t))
+    (A : ∀ t, MPTensor α (Fin (D t)))
     (hA : ∀ t i, A t i = (K t)ᴴ * B t i * K t)
     (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ) ∈
       Matrix.unitaryGroup _ ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
+    (U : G →* Matrix.unitaryGroup α ℂ)
     (hCov : ∀ t g, rotatePhysical (U g) (A t) = fun i =>
       ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
         ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
@@ -373,80 +376,6 @@ theorem eventually_cohomologousTo_of_continuous_unital_supported_family
   exact eventually_cohomologousTo_of_continuousOn_unique_stationary_density
     D ω ρ B hB σ S hS hcont hσ htrace hfix (fun t ht => (huniq t ht).2)
     K hK hsupport A hA hUnitary U hCov t₀ ht₀ hInj
-
-
-/-- A unitary physical representation transported along an equivalence of
-alphabets, by simultaneous reindexing of rows and columns. -/
-def unitaryRepReindex {G α β : Type*} [Group G] [Fintype α] [DecidableEq α]
-    [Fintype β] [DecidableEq β] (e : α ≃ β) (U : G →* Matrix.unitaryGroup α ℂ) :
-    G →* Matrix.unitaryGroup β ℂ where
-  toFun g := ⟨Matrix.reindex e e (U g : Matrix α α ℂ),
-    Matrix.reindex_mem_unitaryGroup e _ (U g).property⟩
-  map_one' := by ext i j; simp [Matrix.one_apply, e.symm.injective.eq_iff]
-  map_mul' g h := by
-    ext1
-    simp [Matrix.reindex_apply, Matrix.submatrix_mul_equiv]
-
-/-- Exact virtual covariance under a unitary physical action survives
-reindexing the alphabet together with the action. -/
-theorem rotatePhysical_reindexPhysical_unitaryRepReindex {G α β : Type*} [Group G]
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β] {m : ℕ} (e : α ≃ β)
-    (U : G →* Matrix.unitaryGroup α ℂ) (X : MPTensor α (Fin m))
-    (V : Matrix (Fin m) (Fin m) ℂ) (g : G)
-    (h : rotatePhysical (U g) X = fun i => V * X i * Vᴴ) :
-    rotatePhysical (unitaryRepReindex e U g) (Kraus.reindexPhysical e.symm X) =
-      fun i => V * Kraus.reindexPhysical e.symm X i * Vᴴ := by
-  funext i
-  have h' := congrFun h (e.symm i)
-  simp only [rotatePhysical_apply] at h' ⊢
-  change ∑ j, (U g : Matrix α α ℂ) (e.symm i) (e.symm j) • X (e.symm j) = V * X (e.symm i) * Vᴴ
-  rw [← h']
-  exact e.symm.sum_comp fun j => (U g : Matrix α α ℂ) (e.symm i) j • X j
-
-/-- The numbered-alphabet case of the theorem below. -/
-private theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family_fin
-    {T : Type*} [τ : TopologicalSpace T] {G : Type} [Group G] {d k : ℕ}
-    (D : T → ℕ) (ω : T → ScalarCocycle G)
-    (ρ : ∀ t, ProjectiveRepresentation (D := D t) (ω t))
-    (B : T → MPSTensor d k) (t₀ : T) (hB : ContinuousAt B t₀)
-    (hUnital : ∀ t, Kraus.IsUnital (B t))
-    (σ : T → Matrix (Fin k) (Fin k) ℂ)
-    (hσ : ∀ t, (σ t).PosSemidef) (htrace : ∀ t, (σ t).trace = 1)
-    (hfix : ∀ t, Kraus.adjointMap (B t) (σ t) = σ t)
-    (K : ∀ t, Matrix (Fin k) (Fin (D t)) ℂ)
-    (hK : ∀ t, (K t).IsIsometry)
-    (hsupport : ∀ t, K t * (K t)ᴴ = (hσ t).supportProj)
-    (A : ∀ t, MPSTensor d (D t))
-    (hA : ∀ t i, A t i = (K t)ᴴ * B t i * K t)
-    (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin (D t)) (Fin (D t)) ℂ) ∈
-      Matrix.unitaryGroup _ ℂ)
-    (U : G →* Matrix.unitaryGroup (Fin d) ℂ)
-    (hCov : ∀ t g, rotatePhysical (U g) (A t) = fun i =>
-      ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ) * A t i *
-        ((ρ t).X (g⁻¹) : Matrix (Fin (D t)) (Fin (D t)) ℂ)ᴴ)
-    (hdim : Module.finrank ℂ
-      (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM (B t₀))) = 1)
-    (hInj : Kraus.IsInjective (A t₀)) :
-    ∀ᶠ t in 𝓝 t₀, groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
-        (groupCohomology.cocyclesOfIsMulCocycle₂
-          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t)
-            (Matrix.supportFrame_dimension_pos_of_trace_one
-              (K t) (σ t) (hσ t) (hsupport t) (htrace t)))) =
-      groupCohomology.H2π (Rep.ofMulDistribMulAction G ℂˣ)
-        (groupCohomology.cocyclesOfIsMulCocycle₂
-          (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t₀)
-            (Matrix.supportFrame_dimension_pos_of_trace_one
-              (K t₀) (σ t₀) (hσ t₀) (hsupport t₀) (htrace t₀)))) := by
-  have hNhds : @nhds T (τ ⊓ TopologicalSpace.induced B inferInstance) t₀ =
-      @nhds T τ t₀ := by
-    rw [nhds_inf, nhds_induced, inf_eq_left]
-    exact tendsto_iff_comap.mp hB
-  let : TopologicalSpace T := τ ⊓ TopologicalSpace.induced B inferInstance
-  have hCont : Continuous B := continuous_iff_le_induced.mpr inf_le_right
-  have hClass := eventually_cohomologousTo_of_continuous_unital_supported_family
-    D ω ρ B hCont hUnital σ hσ htrace hfix K hK hsupport A hA hUnitary U hCov t₀ hdim hInj
-  rw [hNhds] at hClass
-  exact hClass
 
 /-- A unital ambient tensor family continuous at one parameter has locally constant
 virtual class on its stationary support, for an arbitrary topological parameter space.
@@ -489,23 +418,16 @@ theorem eventually_cohomologousTo_of_continuousAt_unital_supported_family
           (ScalarCocycle.isMulCocycle₂_of_projRep (ρ t₀)
             (Matrix.supportFrame_dimension_pos_of_trace_one
               (K t₀) (σ t₀) (hσ t₀) (hsupport t₀) (htrace t₀)))) := by
-  let e := Fintype.equivFin α
-  have hAdj : ∀ t Z, Kraus.adjointMap (fun i => B t (e.symm i)) Z = Kraus.adjointMap (B t) Z :=
-    fun t Z => e.symm.sum_comp fun j => (B t j)ᴴ * Z * B t j
-  refine eventually_cohomologousTo_of_continuousAt_unital_supported_family_fin D ω ρ
-    (fun t i => B t (e.symm i)) t₀
-    (continuousAt_pi.mpr fun i => (continuous_apply (e.symm i)).continuousAt.comp hB)
-    (fun t => (e.symm.sum_comp fun j => B t j * (B t j)ᴴ).trans (hUnital t)) σ hσ htrace
-    (fun t => (hAdj t (σ t)).trans (hfix t)) K hK hsupport (fun t i => A t (e.symm i))
-    (fun t i => hA t (e.symm i)) hUnitary (unitaryRepReindex e U)
-    (fun t g => rotatePhysical_reindexPhysical_unitaryRepReindex e U _ _ g (hCov t g))
-    (by rw [show Kraus.adjointMapLM (fun i => B t₀ (e.symm i)) = Kraus.adjointMapLM (B t₀) from
-      LinearMap.ext (hAdj t₀)]; exact hdim)
-    (by
-      unfold Kraus.IsInjective
-      rw [show Set.range (fun i => A t₀ (e.symm i)) = Set.range (A t₀) from
-        e.symm.surjective.range_comp _]
-      exact hInj)
+  have hNhds : @nhds T (τ ⊓ TopologicalSpace.induced B inferInstance) t₀ =
+      @nhds T τ t₀ := by
+    rw [nhds_inf, nhds_induced, inf_eq_left]
+    exact tendsto_iff_comap.mp hB
+  let : TopologicalSpace T := τ ⊓ TopologicalSpace.induced B inferInstance
+  have hCont : Continuous B := continuous_iff_le_induced.mpr inf_le_right
+  have hClass := eventually_cohomologousTo_of_continuous_unital_supported_family
+    D ω ρ B hCont hUnital σ hσ htrace hfix K hK hsupport A hA hUnitary U hCov t₀ hdim hInj
+  rw [hNhds] at hClass
+  exact hClass
 
 end MPSTensor
 
@@ -520,7 +442,7 @@ open Matrix
 irreducible. Its compressed stationary density is faithful because the
 compression uses the entire support. -/
 theorem MPSTensor.isIrreducibleMap_of_unital_support_compression
-    {d k D : ℕ} [NeZero D] (B : MPSTensor d k) (A : MPSTensor d D)
+    {α : Type*} [Fintype α] {k D : ℕ} [NeZero D] (B : MPTensor α (Fin k)) (A : MPTensor α (Fin D))
     (K : Matrix (Fin k) (Fin D) ℂ) (hK : K.IsIsometry)
     (hA : ∀ i, A i = Kᴴ * B i * K) (hUnital : Kraus.IsUnital A)
     (σ : Matrix (Fin k) (Fin k) ℂ) (hσ : σ.PosSemidef)

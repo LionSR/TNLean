@@ -203,14 +203,11 @@ def chainIndicator (N : ℕ) : Matrix (Fin N → Fin 8) (Fin N → Fin 8) ℂ :=
 /-- The chain indicator is the outer product of the indicator vector of the
 cyclic bond-matching condition with itself, hence positive semidefinite. -/
 lemma chainIndicator_posSemidef (N : ℕ) : (chainIndicator N).PosSemidef := by
-  let c : (Fin N → Fin 8) → ℂ := fun σ => if IsCyclicBondMatched N σ then (1 : ℂ) else 0
-  have h_eq : chainIndicator N = Matrix.vecMulVec c (star c) := by
-    ext σ τ
-    dsimp [chainIndicator, c, Matrix.vecMulVec, Matrix.of_apply]
-    by_cases hσ : IsCyclicBondMatched N σ <;>
-      by_cases hτ : IsCyclicBondMatched N τ <;> simp [hσ, hτ]
-  rw [h_eq]
-  exact Matrix.posSemidef_vecMulVec_self_star c
+  convert Matrix.posSemidef_vecMulVec_self_star fun σ =>
+    if IsCyclicBondMatched N σ then (1 : ℂ) else 0
+  ext σ τ
+  by_cases hσ : IsCyclicBondMatched N σ <;> by_cases hτ : IsCyclicBondMatched N τ <;>
+    simp [chainIndicator, Matrix.vecMulVec_apply, hσ, hτ]
 
 /-- **Closed-chain entry formula.**  For a positive chain length, the matrix
 element of the closed operator at a pair of physical strings is the cyclic

@@ -240,9 +240,9 @@ open Filter
 namespace MPSTensor
 
 private theorem norm_mpvOverlap_sub_le_of_decomposition
-    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (C : MPSTensor d F) (R : MPSTensor d K) (N : ℕ)
-    (hdecomp : ∀ σ : Fin N → Fin d, mpv B σ = mpv C σ + mpv R σ) :
+    {α : Type*} [Fintype α] {D E F K : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (C : MPTensor α (Fin F)) (R : MPTensor α (Fin K)) (N : ℕ)
+    (hdecomp : ∀ σ : Fin N → α, mpv B σ = mpv C σ + mpv R σ) :
     ‖mpvOverlap A B N - mpvOverlap A C N‖ ≤
       ‖mpvState A N‖ * ‖mpvState R N‖ := by
   rw [mpvOverlap_eq_star_mpvInner, mpvOverlap_eq_star_mpvInner]
@@ -257,10 +257,10 @@ limiting overlap with an eventually bounded periodic state. This is an
 auxiliary asymptotic statement for arXiv:1010.3732, Appendix C, lines 2653–2717;
 no exact equality of the supported periodic rays is assumed. -/
 theorem mpvOverlap_sub_tendsto_zero_of_eventual_decomposition
-    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (C : MPSTensor d F) (R : MPSTensor d K) (M : ℝ)
+    {α : Type*} [Fintype α] {D E F K : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (C : MPTensor α (Fin F)) (R : MPTensor α (Fin K)) (M : ℝ)
     (hA : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
-    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → α,
       mpv B σ = mpv C σ + mpv R σ)
     (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ))) :
     Tendsto (fun N => mpvOverlap A B N - mpvOverlap A C N)
@@ -276,10 +276,10 @@ that tends to one. This is an auxiliary asymptotic statement for
 arXiv:1010.3732, Appendix C, lines 2653–2717. It asserts asymptotic overlap
 preservation after compression. -/
 theorem mpvOverlap_norm_tendsto_one_of_eventual_decomposition
-    {d D E F K : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (C : MPSTensor d F) (R : MPSTensor d K) (M : ℝ)
+    {α : Type*} [Fintype α] {D E F K : ℕ} (A : MPTensor α (Fin D)) (B : MPTensor α (Fin E))
+    (C : MPTensor α (Fin F)) (R : MPTensor α (Fin K)) (M : ℝ)
     (hA : ∀ᶠ N in atTop, ‖mpvState A N‖ ≤ M)
-    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → Fin d,
+    (hdecomp : ∀ᶠ N in atTop, ∀ σ : Fin N → α,
       mpv B σ = mpv C σ + mpv R σ)
     (hR : Tendsto (fun N => ‖mpvState R N‖) atTop (𝓝 (0 : ℝ)))
     (hOverlap : Tendsto (fun N => ‖mpvOverlap A B N‖) atTop (𝓝 (1 : ℝ))) :

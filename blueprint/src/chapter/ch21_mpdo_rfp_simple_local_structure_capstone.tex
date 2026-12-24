@@ -2229,11 +2229,9 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     of $L$, and $M$ satisfies saturation of the area law.
 \end{lemma}
 \begin{proof}\leanok
-    The identity term contributes the dimension of the traced complement,
-    while the signed term contains the vanishing one-site sum $1+(-1)$.  The
-    entropy of the resulting maximally mixed state is $L\log 2$; the two block
-    terms in the mutual information then add to $N\log 2$ independently of the
-    cut.
+    \uses{lem:identity_plus_z_string_marginals}
+    This is Lemma~\ref{lem:identity_plus_z_string_marginals} with
+    $a_N=b_N=1$.
 \end{proof}
 
 % Project-derived four-site consequence of CPSV16 Example 4.12, lines 932--938.
