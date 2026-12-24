@@ -81,7 +81,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 
 /-- An operator that fixes the unit vector `Γ`, preserves inner products with it, and contracts its
 orthogonal complement reduces the excited part of the squared norm by the contraction factor. -/
-private theorem norm_sq_apply_le_of_contraction {K : E →L[ℂ] E} {Γ : E} {κ : ℝ} (hΓ : ‖Γ‖ = 1)
+theorem norm_sq_apply_le_of_contraction {K : E →L[ℂ] E} {Γ : E} {κ : ℝ} (hΓ : ‖Γ‖ = 1)
     (hfix : K Γ = Γ) (hinner : ∀ x, ⟪Γ, K x⟫_ℂ = ⟪Γ, x⟫_ℂ)
     (hcontr : ∀ x, ⟪Γ, x⟫_ℂ = 0 → ‖K x‖ ^ 2 ≤ κ * ‖x‖ ^ 2) (x : E) :
     ‖K x‖ ^ 2 ≤ ‖⟪Γ, x⟫_ℂ‖ ^ 2 + κ * (‖x‖ ^ 2 - ‖⟪Γ, x⟫_ℂ‖ ^ 2) := by
