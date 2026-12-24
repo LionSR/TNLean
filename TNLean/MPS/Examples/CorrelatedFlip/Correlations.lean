@@ -124,7 +124,8 @@ theorem exists_isPhysicalTraceIdempotent_correlation_ne :
       ∃ O₁ O₂ : Matrix (Fin 4) (Fin 4) ℂ, ∀ middleGap : ℕ,
         periodicTwoPointCorrelation N O₁ O₂ middleGap 0 ≠
           periodicTwoPointCorrelation N O₁ O₂ middleGap 1 := by
-  refine ⟨M 0, M_isMPDO 0, physTraceTransfer_M_sq le_rfl zero_le_one, leftPauliZ, rightPauliZ, fun g ↦ ?_⟩
+  refine ⟨M 0, M_isMPDO 0, physTraceTransfer_M_sq le_rfl zero_le_one, leftPauliZ, rightPauliZ,
+    fun g ↦ ?_⟩
   rw [periodicTwoPointCorrelation_wrapGap_zero, periodicTwoPointCorrelation_wrapGap_pos g one_pos]
   exact one_ne_zero
 
