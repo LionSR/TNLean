@@ -106,3 +106,26 @@ the representatives are members of the family they keep those properties.
 * `MPVBlockPhaseEquiv.map_groundSpace_eq_of_isNormalTensor`,
   `MPVBlockPhaseEquiv.map_groundSpace_eq_of_isPeriodic`,
   `MPVBlockPhaseEquiv.dim_eq_and_gaugePhaseEquiv_of_isPeriodic`, which only served that route.
+
+## The one-step intersection for a periodic tensor
+
+`BlockGroundSpace/CyclicBoundaryIntersection.lean` with `Sector/PeriodicOpenIntersection.lean`, and
+`Sector/PeriodicCyclicWordSpan.lean`, each developed the same argument: boundary matrices of the
+opposite cyclic degree, compression onto them, the adjoint exchanging the two degrees, injectivity
+of the boundary map on that degree, and the one-step intersection. They also each derived the
+cyclic word span of a periodic tensor, once with an unspecified threshold and once at `6 * D ^ 2`.
+
+The algebraic part now lives only in `CyclicBoundaryIntersection.lean`, the word span only in
+`exists_cyclic_wordSpan_eq_of_isPeriodic`. Removed:
+
+* the module `Sector/PeriodicOpenIntersection.lean` with
+  `IsPeriodic.exists_eventually_cyclic_wordSpan`; its other theorem,
+  `IsPeriodic.exists_eventually_groundSpace_restriction_intersection`, moved to
+  `Sector/PeriodicCyclicWordSpan.lean` and follows from the quantitative span;
+* `dualCyclicMatrixSubspace` (equal to `cyclicBoundarySpace`), `dualCyclicProject` and its lemmas
+  (now `cyclicBoundaryProj`, `cyclicBoundaryProj_mem`, `trace_cyclicBoundaryProj_mul`);
+* `sum_cyclicBoundary_mem`, `groundSpaceMap_sum_cyclicBoundary` (now
+  `groundSpaceMap_cyclicBoundaryProj`) and the one-directional
+  `conjTranspose_mem_cyclicMatrixSubspace_of_cyclicBoundary`;
+* `groundSpace_succ_of_shift_mem`, now
+  `PeriodicCyclicSpanData.groundSpace_eq_restriction_intersection`.

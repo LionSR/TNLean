@@ -1174,7 +1174,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \lean{MPSTensor.cyclicBoundarySpace,
         MPSTensor.cyclicBoundarySpace_mul_left,
         MPSTensor.cyclicBoundarySpace_mul_right,
-        MPSTensor.conjTranspose_mem_cyclicMatrixSubspace_of_cyclicBoundary}
+        MPSTensor.conjTranspose_mem_cyclicMatrixSubspace_iff}
     \leanok
     For matrices $P_u$ indexed by $\mathbb Z/m\mathbb Z$, define
     \begin{align}
@@ -1183,7 +1183,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     If $P_uA_i=A_iP_{u+1}$, both $A_iX$ and $XA_i$ belong
     to $V_n$ whenever $X\in V_{n+1}$.
-    When the $P_u$ are Hermitian, $X\in V_n$ implies that
+    When the $P_u$ are Hermitian, $X\in V_n$ if and only if
     $X^*$ has the word degree $n$, namely $P_uX^*=X^*P_{u+n}$.
     These are the cyclic coordinates of
     \cite[Lemma~5]{DeLasCuevas2017Irreducible}.
@@ -1196,8 +1196,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \begin{lemma}[Compression of a cyclic boundary]
     \label{thm:cyclic_boundary_compression}
-    \lean{MPSTensor.sum_cyclicBoundary_mem,
-        MPSTensor.groundSpaceMap_sum_cyclicBoundary,
+    \lean{MPSTensor.cyclicBoundaryProj,
+        MPSTensor.cyclicBoundaryProj_mem,
+        MPSTensor.trace_cyclicBoundaryProj_mul,
+        MPSTensor.groundSpaceMap_cyclicBoundaryProj,
         MPSTensor.exists_cyclicBoundary_of_mem_groundSpace}
     \leanok
     Let $m>0$, let $P_uP_v=\delta_{uv}P_u$, and assume
@@ -1208,6 +1210,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \qquad \Gamma_n(C_n(X))=\Gamma_n(X).
         \notag
     \end{align}
+    More generally $\operatorname{tr}(C_n(X)Y)=\operatorname{tr}(XY)$ for every
+    $Y$ of word degree $n$.
     In particular every vector in $G_n(A)$ has a representative in $V_n$.
     This is the cyclic-boundary preparation for the intersection
     property in \cite[equations (3.10)--(3.11)]{Nachtergaele1996Spectral}.
@@ -1448,17 +1452,13 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     and its adjoint gives the two intertwiners.
 \end{proof}
 
-\begin{lemma}[Eventual cyclic spanning and original intersection]
+\begin{lemma}[One-step intersection for a periodic tensor]
     \label{thm:periodic_original_intersection}
-    \lean{MPSTensor.IsPeriodic.exists_eventually_cyclic_wordSpan,
+    \lean{MPSTensor.PeriodicCyclicSpanData.groundSpace_eq_restriction_intersection,
         MPSTensor.IsPeriodic.exists_eventually_groundSpace_restriction_intersection}
     \leanok
-    Let $A$ be a normalized irreducible periodic tensor of period $m$.
-    There is an orthogonal resolution $\{P_u\}_{u\in\Z/m\Z}$ satisfying
-    $P_uA_i=A_iP_{u+1}$, and a threshold $n_0$, such that for every $n\ge n_0$
-    the length-$n$ words span precisely
-    $\{X:P_uX=XP_{u+n}\text{ for all }u\}$.
-    Consequently,
+    Let $A$ be a normalized irreducible periodic tensor. There is a threshold
+    $n_0$ such that
     \begin{align}
         \forall\,n\ge n_0:\ (G_{n+1}(A)\otimes\C^d)\cap(\C^d\otimes G_{n+1}(A))=G_{n+2}(A).
         \notag
@@ -1468,12 +1468,11 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[equations (3.10)--(3.11)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:cyclic_primitive_sector_resolution,thm:cyclic_blocked_initial_word_span,thm:cyclic_word_span_propagation,thm:cyclic_boundary_intersection}
-    Simultaneous spanning of the primitive blocked sectors gives spanning of
-    one degree-zero cyclic corner algebra. Negating the cyclic labels puts the
-    projections in the word-degree convention. The adjoint-word resolution
-    propagates this span to all later lengths. Restricted boundary injectivity
-    then gives the intersection identity.
+    \uses{lem:periodic_cyclic_word_span,thm:cyclic_boundary_intersection}
+    By Lemma~\ref{lem:periodic_cyclic_word_span} the words of every length
+    $n\ge n_0=6D^2$ span exactly the matrices of word degree $n$ for a cyclic
+    resolution of the identity. Restricted boundary injectivity then gives the
+    intersection identity.
 \end{proof}
 
 \begin{definition}[Matrix of the canonical parent interaction]

@@ -1570,7 +1570,6 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlock
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockedGroundSpace
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
 public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedGroundSpaceProjection

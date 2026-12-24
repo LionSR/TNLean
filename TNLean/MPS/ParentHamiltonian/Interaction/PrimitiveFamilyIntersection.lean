@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap

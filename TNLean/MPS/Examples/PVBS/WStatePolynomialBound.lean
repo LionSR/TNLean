@@ -53,7 +53,7 @@ open MPTensor
 
 namespace MPSTensor
 
-/-! ### Sector-dimension lower bound on `dualCyclicMatrixSubspace` -/
+/-! ### Sector-dimension lower bound on `cyclicBoundarySpace` -/
 
 /-- The subspace of `Fin D → ℂ` equal to the range of `Matrix.toLin' P`. -/
 abbrev projRange {D : ℕ} (P : Matrix (Fin D) (Fin D) ℂ) : Submodule ℂ (Fin D → ℂ) :=
@@ -103,7 +103,7 @@ private theorem sum_finrank_projRange_eq {D m : ℕ} [NeZero m]
   have hfin := LinearEquiv.finrank_eq (LinearEquiv.ofBijective φ hbij)
   simpa [Module.finrank_pi_fintype, Module.finrank_fintype_fun_eq_card] using hfin
 
-/-- The dimension of `dualCyclicMatrixSubspace Q R` is at least the sum of the products
+/-- The dimension of `cyclicBoundarySpace Q R` is at least the sum of the products
 `dim(im Q_u) * dim(im Q_{u + R})` across all cyclic sectors `u : ZMod m`. -/
 theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
     {Q : ZMod m → Matrix (Fin D) (Fin D) ℂ}
@@ -111,7 +111,7 @@ theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
     (R : ℕ) :
     ∑ u : ZMod m, Module.finrank ℂ (projRange (Q u)) *
         Module.finrank ℂ (projRange (Q (u + (R : ZMod m)))) ≤
-      Module.finrank ℂ (dualCyclicMatrixSubspace Q R) := by
+      Module.finrank ℂ (cyclicBoundarySpace Q R) := by
   let projMap (u : ZMod m) : (Fin D → ℂ) →ₗ[ℂ] projRange (Q u) :=
     { toFun := fun x ↦ ⟨Q u *ᵥ x, ⟨x, rfl⟩⟩
       map_add' := fun x y ↦ Subtype.ext (by simp [Matrix.mulVec_add])
@@ -123,7 +123,7 @@ theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
   have hmul : ∀ A B : Matrix (Fin D) (Fin D) ℂ,
       Matrix.toLin' (A * B) = Matrix.toLin' A ∘ₗ Matrix.toLin' B := fun A B ↦ by
     simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
-  have hemb_mem : ∀ f, emb f ∈ dualCyclicMatrixSubspace Q R := by
+  have hemb_mem : ∀ f, emb f ∈ cyclicBoundarySpace Q R := by
     intro f v
     apply Matrix.toLin'.injective
     apply LinearMap.ext
@@ -162,7 +162,7 @@ theorem sum_mul_finrank_projRange_le_dualCyclic {D m : ℕ} [NeZero m]
         Matrix.zero_mulVec]
     · intro h; exact absurd (Finset.mem_univ v) h
   let Φ : (∀ u : ZMod m, projRange (Q u) →ₗ[ℂ] projRange (Q (u + (R : ZMod m)))) →ₗ[ℂ]
-      dualCyclicMatrixSubspace Q R :=
+      cyclicBoundarySpace Q R :=
     { toFun := fun f ↦ ⟨emb f, hemb_mem f⟩
       map_add' := fun f g ↦ Subtype.ext (by
         simp only [emb, Submodule.coe_add, ← Finset.sum_add_distrib]
@@ -508,7 +508,7 @@ private theorem sum_mul_finrank_projRange_le_two_of_blocks
   have hRR' : R + R' = N := Nat.add_sub_cancel' (by omega)
   have hR'_ge : R ≤ R' := by omega
   have hdual_eq_R' : ∀ j : Fin b,
-      dualCyclicMatrixSubspace (C j).Q R = cyclicMatrixSubspace (C j).Q R' := fun j ↦ by
+      cyclicBoundarySpace (C j).Q R = cyclicMatrixSubspace (C j).Q R' := fun j ↦ by
     have hN0 : (N : ZMod (m j)) = 0 := (ZMod.natCast_eq_zero_iff N (m j)).mpr (hm_dvd j)
     have hR'neg : (R' : ZMod (m j)) = -(R : ZMod (m j)) := by
       have h : (R : ZMod (m j)) + (R' : ZMod (m j)) = 0 := by rw [← Nat.cast_add, hRR', hN0]
@@ -521,7 +521,7 @@ private theorem sum_mul_finrank_projRange_le_two_of_blocks
     · intro hX u
       have := hX (u + (R : ZMod (m j)))
       simpa [hR'neg, add_assoc] using this
-  let Ψ : (∀ j : Fin b, dualCyclicMatrixSubspace (C j).Q R) →ₗ[ℂ] Cfg 2 R → ℂ :=
+  let Ψ : (∀ j : Fin b, cyclicBoundarySpace (C j).Q R) →ₗ[ℂ] Cfg 2 R → ℂ :=
     { toFun := fun Y σ ↦
         ∑ j : Fin b, coef j * Matrix.trace ((Y j).val * Kraus.evalWord (B j) (List.ofFn σ))
       map_add' := fun Y₁ Y₂ ↦ by
@@ -648,10 +648,10 @@ private theorem sum_mul_finrank_projRange_le_two_of_blocks
     calc ∑ j : Fin b, ∑ u : ZMod (m j),
           Module.finrank ℂ (projRange ((C j).Q u)) *
             Module.finrank ℂ (projRange ((C j).Q (u + (R : ZMod (m j)))))
-        ≤ ∑ j : Fin b, Module.finrank ℂ (dualCyclicMatrixSubspace (C j).Q R) :=
+        ≤ ∑ j : Fin b, Module.finrank ℂ (cyclicBoundarySpace (C j).Q R) :=
           Finset.sum_le_sum fun j _ ↦
             sum_mul_finrank_projRange_le_dualCyclic (C j).proj (C j).ortho R
-      _ = Module.finrank ℂ (∀ j : Fin b, dualCyclicMatrixSubspace (C j).Q R) :=
+      _ = Module.finrank ℂ (∀ j : Fin b, cyclicBoundarySpace (C j).Q R) :=
           (Module.finrank_pi_fintype ℂ).symm
       _ = Module.finrank ℂ (LinearMap.range Ψ) := (LinearMap.finrank_range_of_inj hΨ_inj).symm
       _ ≤ Module.finrank ℂ W₂ := Submodule.finrank_mono hΨ_range

@@ -11,7 +11,7 @@ public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 public import QICLean.Analysis.Topology.MatrixRankClosed
 public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicOpenIntersection
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
