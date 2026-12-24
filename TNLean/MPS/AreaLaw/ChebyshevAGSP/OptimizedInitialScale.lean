@@ -27,6 +27,17 @@ namespace TNLean.MPS.AreaLaw
 noncomputable def aklvInitialRankLogCoefficient (A : ℝ) : ℝ :=
   100 * (A + 1) * (8 + 2 * log (A + 1))
 
+/-- For `s ≥ 1`, `log (q (s² + 1)) ≤ log q + 1 + 2 log s`. -/
+private theorem log_width_base_le {q s : ℝ} (hq : 0 < q) (hs : 1 ≤ s) :
+    log (q * (s ^ 2 + 1)) ≤ log q + 1 + 2 * log s := by
+  have hs0 : 0 < s := by linarith only [hs]
+  have h : q * (s ^ 2 + 1) ≤ q * (2 * s ^ 2) :=
+    mul_le_mul_of_nonneg_left (by nlinarith only [hs]) hq.le
+  refine (log_le_log (by positivity) h).trans ?_
+  rw [log_mul hq.ne' (by positivity), log_mul two_ne_zero (by positivity), log_pow]
+  push_cast
+  linarith only [log_two_lt_d9]
+
 /-- Initial-width bounds hold without a chain length or a fitting-window
 premise. In particular they supply every auxiliary scale premise in the
 sharp accuracy-dependent degree comparison. -/
@@ -89,23 +100,9 @@ theorem aklv_initial_width_bounds {A g : ℝ} (hA : 1 ≤ A) (hg : 0 < g) (hg1 :
   let b := (q : ℝ) * ((s0 : ℝ) ^ 2 + 1)
   have hb : 0 < b := by dsimp only [b]; positivity
   have hbase : log b ≤ (8 + 2 * log (A + 1)) * u := by
-    have hbup : b ≤ (q : ℝ) * (2 * (s0 : ℝ) ^ 2) := by
-      dsimp only [b]
-      nlinarith only [mul_nonneg hqpos.le (show 0 ≤ (s0 : ℝ) ^ 2 - 1 by nlinarith only [hs01R])]
-    have h := log_le_log hb hbup
-    have hright : log ((q : ℝ) * (2 * (s0 : ℝ) ^ 2)) =
-        log (q : ℝ) + log 2 + 2 * log (s0 : ℝ) := by
-      rw [log_mul (ne_of_gt hqpos) (by positivity),
-        log_mul (by norm_num : (2 : ℝ) ≠ 0) (by positivity), log_pow]
-      norm_num
-      ring
-    rw [hright] at h
+    have h := log_width_base_le hqpos hs01R
     have hlogq : log (q : ℝ) ≤ u := by dsimp only [u]; linarith only [hglog]
-    have hlog2 : log (2 : ℝ) ≤ 1 := by
-      have h := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-      norm_num at h
-      exact h
-    nlinarith only [hqlog, hglog, hlogS, h, hlog2]
+    nlinarith only [hqlog, hglog, hlogS, h]
   have hbase0 : 0 ≤ log b := by
     apply log_nonneg
     dsimp only [b]
@@ -192,23 +189,9 @@ theorem aklv_initial_width_separated_bounds {A g : ℝ}
   let b := (q : ℝ) * ((s0 : ℝ) ^ 2 + 1)
   have hb : 0 < b := by dsimp only [b]; positivity
   have hbase : log b ≤ (8 + 2 * log (A + 1)) * v + 2 * w := by
-    have hbup : b ≤ (q : ℝ) * (2 * (s0 : ℝ) ^ 2) := by
-      dsimp only [b]
-      nlinarith only [mul_nonneg hqpos.le (show 0 ≤ (s0 : ℝ) ^ 2 - 1 by nlinarith only [hs01R])]
-    have h := log_le_log hb hbup
-    have hright : log ((q : ℝ) * (2 * (s0 : ℝ) ^ 2)) =
-        log (q : ℝ) + log 2 + 2 * log (s0 : ℝ) := by
-      rw [log_mul (ne_of_gt hqpos) (by positivity),
-        log_mul (by norm_num : (2 : ℝ) ≠ 0) (by positivity), log_pow]
-      norm_num
-      ring
-    rw [hright] at h
+    have h := log_width_base_le hqpos hs01R
     have hlogq : log (q : ℝ) ≤ v := by dsimp only [v]; linarith only
-    have hlog2 : log (2 : ℝ) ≤ 1 := by
-      have hh := log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
-      norm_num at hh
-      exact hh
-    nlinarith only [hqlog, hAlog, hlogS, h, hlog2]
+    nlinarith only [hqlog, hAlog, hlogS, h]
   have hbase0 : 0 ≤ log b := by
     apply log_nonneg
     dsimp only [b]

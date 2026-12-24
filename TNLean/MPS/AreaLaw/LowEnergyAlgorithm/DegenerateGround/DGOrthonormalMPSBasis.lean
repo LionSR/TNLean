@@ -114,6 +114,17 @@ private theorem exists_orthonormal_mps_basis_of_single_vector_mps
   intro basis i
   exact hall (basis i) (basis i).property
 
+/-- The accuracy `ε = δ / (8 (r + 1))` of the single-vector approximations. -/
+private theorem orthonormalBasis_accuracy (L r : ℕ) {delta : ℝ} (hdelta : 0 < delta)
+    (hdelta1 : delta ≤ 1) :
+    0 < delta / (8 * ((r : ℝ) + 1)) ∧ delta / (8 * ((r : ℝ) + 1)) ≤ 1 ∧
+      16 * ((L : ℝ) + 1) / (delta / (8 * ((r : ℝ) + 1))) =
+        128 * ((L : ℝ) + 1) * ((r : ℝ) + 1) / delta := by
+  have hr : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
+  refine ⟨by positivity, (div_le_iff₀ (by positivity)).mpr (by linarith only [hdelta1, hr]), ?_⟩
+  field_simp
+  ring
+
 /-- **Single orthonormal MPS basis for a degenerate ground space (capped gap).**
 One universal constant `K > 0` constructs an `r`-dimensional subspace `V` of open-boundary
 matrix product states that is `delta`-close to the full ground space `G` in both directions and is
@@ -160,17 +171,9 @@ theorem exists_physical_dg_orthonormal_mps_basis :
   refine ⟨K, hK, ?_⟩
   intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u
     delta hdelta hdelta1 eps a
-  have heps : 0 < eps := by dsimp only [eps]; positivity
-  have heps1 : eps ≤ 1 := by
-    apply (div_le_iff₀ (by positivity : 0 < 8 * ((r : ℝ) + 1))).mpr
-    have hr : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
-    linarith only [hdelta1, hr]
+  obtain ⟨heps, heps1, hscale⟩ := orthonormalBasis_accuracy L r hdelta hdelta1
   obtain ⟨B, hB, hlogB, hvec⟩ :=
     hglobal L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap eps heps heps1
-  have hscale : 16 * ((L : ℝ) + 1) / eps = 128 * ((L : ℝ) + 1) * ((r : ℝ) + 1) / delta := by
-    dsimp only [eps]
-    field_simp
-    ring
   rw [hscale] at hlogB
   with_reducible refine ⟨B, hB, hlogB, ?_⟩
   with_reducible_and_instances
@@ -227,16 +230,8 @@ theorem exists_physical_dg_orthonormal_mps_basis_uncapped :
   obtain ⟨hmax, hglobal⟩ := hunc L q Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
   with_reducible refine ⟨hmax, ?_⟩
   intro delta hdelta hdelta1 eps a
-  have heps : 0 < eps := by dsimp only [eps]; positivity
-  have heps1 : eps ≤ 1 := by
-    apply (div_le_iff₀ (by positivity : 0 < 8 * ((r : ℝ) + 1))).mpr
-    have hr : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
-    linarith only [hdelta1, hr]
+  obtain ⟨heps, heps1, hscale⟩ := orthonormalBasis_accuracy L r hdelta hdelta1
   obtain ⟨B, hB, hlogB, hvec⟩ := hglobal eps heps heps1
-  have hscale : 16 * ((L : ℝ) + 1) / eps = 128 * ((L : ℝ) + 1) * ((r : ℝ) + 1) / delta := by
-    dsimp only [eps]
-    field_simp
-    ring
   rw [hscale] at hlogB
   with_reducible refine ⟨B, hB, hlogB, ?_⟩
   with_reducible_and_instances
@@ -291,18 +286,10 @@ theorem exists_physical_dg_orthonormal_mps_basis_of_isFrustrationFree :
   refine ⟨K, hK, ?_⟩
   intro L q Φ h0 h1 hff mu nu gamma hgamma H hH hmu hnu hmunu hgap G r g u
     delta hdelta hdelta1 eps a
-  have heps : 0 < eps := by dsimp only [eps]; positivity
-  have heps1 : eps ≤ 1 := by
-    apply (div_le_iff₀ (by positivity : 0 < 8 * ((r : ℝ) + 1))).mpr
-    have hr : 0 ≤ (r : ℝ) := Nat.cast_nonneg r
-    linarith only [hdelta1, hr]
+  obtain ⟨heps, heps1, hscale⟩ := orthonormalBasis_accuracy L r hdelta hdelta1
   with_reducible_and_instances
     obtain ⟨B, hB, hlogB, hvec⟩ :=
       hffGlobal L q Φ h0 h1 hff mu nu gamma hgamma hmu hnu hmunu hgap eps heps heps1
-  have hscale : 16 * ((L : ℝ) + 1) / eps = 128 * ((L : ℝ) + 1) * ((r : ℝ) + 1) / delta := by
-    dsimp only [eps]
-    field_simp
-    ring
   rw [hscale] at hlogB
   with_reducible refine ⟨B, hB, hlogB, ?_⟩
   with_reducible_and_instances

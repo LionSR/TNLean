@@ -543,6 +543,28 @@ private theorem isOpenMPS_changingRegionalMiddleFactor
   rw [← hW] at hslice
   exact hslice
 
+/-- The number of operators in a family transferred from the region `E` to the region `J`. -/
+theorem card_changingRegionalMiddleFamily_index {ι : Type*} [Fintype ι] {T q : ℕ}
+    (E J : Finset (Fin T)) :
+    let β := fun _ : Fin T ↦ Fin q
+    Fintype.card (ι × (ManyBody.RegionConfig β (E \ J) × ManyBody.RegionConfig β (E \ J)) ×
+      (ManyBody.RegionConfig β (J \ E) × ManyBody.RegionConfig β (J \ E))) =
+        Fintype.card ι * q ^ (2 * (E \ J).card + 2 * (J \ E).card) := by
+  intro β
+  let A := E \ J
+  let B := J \ E
+  calc
+    Fintype.card (ι × (ManyBody.RegionConfig β A × ManyBody.RegionConfig β A) ×
+        (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)) = Fintype.card ι *
+        Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
+        Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
+      Matrix.card_exchangedMiddleFamily_index
+    _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
+      simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
+        Fintype.card_coe, ← pow_mul]
+      rw [Nat.mul_assoc, ← pow_add]
+      rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+
 /-- The actual regional change of interval has one prescribed family with
 natural MPO bounds and an exact cardinality. Exterior coefficients are
 supplied only afterwards. Positivity and the interval containments are
@@ -592,17 +614,7 @@ theorem changingRegionalMiddleFamily_mpo_and_global_decomposition
     (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
   let W := changingRegionalMiddleFamily β E J V
   let eJ := intervalShiftOrderIso huv hv
-  have hcard : Fintype.card I = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-    calc
-      Fintype.card I = Fintype.card ι *
-          Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
-          Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
-        Matrix.card_exchangedMiddleFamily_index
-      _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-        simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
-          Fintype.card_coe, ← pow_mul]
-        rw [Nat.mul_assoc, ← pow_add]
-        rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+  have hcard := card_changingRegionalMiddleFamily_index (ι := ι) (q := q) E J
   have hW : ∀ r : I, IsOpenMPS (v - u) (q * q) (max 1 (D r.1)) (fun x ↦
       W r (fun z ↦ (finProdFinEquiv.symm (x (eJ.symm z))).1)
         (fun z ↦ (finProdFinEquiv.symm (x (eJ.symm z))).2)) := by

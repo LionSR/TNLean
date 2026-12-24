@@ -714,17 +714,7 @@ theorem changingRegionalMiddleFamily_trace_and_global_decomposition
     (ManyBody.RegionConfig β B × ManyBody.RegionConfig β B)
   let W := changingRegionalMiddleFamily β E J V
   let eJ := intervalShiftOrderIso huv hv
-  have hcard : Fintype.card I = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-    calc
-      Fintype.card I = Fintype.card ι *
-          Fintype.card (ManyBody.RegionConfig β A) ^ 2 *
-          Fintype.card (ManyBody.RegionConfig β B) ^ 2 :=
-        Matrix.card_exchangedMiddleFamily_index
-      _ = Fintype.card ι * q ^ (2 * A.card + 2 * B.card) := by
-        simp only [ManyBody.RegionConfig, β, Fintype.card_fun, Fintype.card_fin,
-          Fintype.card_coe, ← pow_mul]
-        rw [Nat.mul_assoc, ← pow_add]
-        rw [show A.card * 2 + B.card * 2 = 2 * A.card + 2 * B.card by omega]
+  have hcard := card_changingRegionalMiddleFamily_index (ι := ι) (q := q) E J
   have hW : ∀ r : I, ∃ Cnew : Matrix (Fin (D r.1)) (Fin (D r.1)) ℂ,
       ∃ Anew : Fin (v - u) → MPOTensor q (D r.1),
         (W r).submatrix (fun σ z ↦ σ (eJ.symm z))
