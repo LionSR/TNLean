@@ -24,6 +24,11 @@ the relaxation time, Theorem 12.3 there).
 The convention is that `S i j` is the rate from `j` to `i`, and `P i j` the probability of a step
 from `j` to `i`. The proof diagonalizes the Hermitian matrix `G = -e^{βH/2} S e^{-βH/2}`.
 
+**Local fix (eigenvalues near `-1`):** The gap of the generator `N (P - 1)` does not control the
+eigenvalues of `P` near `-1`. The bounds in discrete time therefore assume that the eigenvalues of
+`P` are at least `-(1 - Δ/N)`, which holds for lazy chains. The source does not state this
+hypothesis; see `docs/paper-gaps/gmc15_preparation_resources.tex`.
+
 ## Main results
 
 * `MarkovGenerator.HasSpectralGap` — a spectral gap of the generator.
