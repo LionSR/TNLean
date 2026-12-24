@@ -9,6 +9,7 @@ public import QICLean.ManyBody.Entropy.Cut.RegionalViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftRegionalEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 import QICLean.Algebra.Module.FinSpanOfFinrank
+import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
@@ -269,6 +270,50 @@ theorem isViable_iSup_map_words_of_spanning
     rw [Submodule.iSup_map_word_eq_top (fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ)
       (n := interval L p r → Fin q) (W i)) S (hW S hS0) (hW ⊤ hne) k]
     exact Submodule.isViable_top _ (div_nonneg (pow_nonneg hDelta _) (sq_nonneg _)) _
+
+/-- The matrix units on an interval improve every space viable for a nonzero target, for ordered
+words of every length and for one normalized application. They serve the intervals of at most
+`4 * ell` sites in ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1621–1643. -/
+theorem exists_matrixUnit_target_word_family {D : ℕ} (hpr : p ≤ r) (hrL : r ≤ L)
+    (hK : q ^ (2 * (interval L p r).card) ≤ D) {Delta : ℝ}
+    (hDelta0 : 0 ≤ Delta) (T : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (hT : T ≠ ⊥) :
+    ∃ F : Fin D → EuclideanSpace ℂ (interval L p r → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L p r → Fin q),
+    (∀ (power : ℕ) (S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) (delta : ℝ),
+      Submodule.IsViable delta S (T.map (Entropy.regionTensorCoordinates q
+        (interval L p r)).toLinearEquiv.toLinearMap) → delta < 1 →
+      let grow := ⨆ w : Fin power → Fin D,
+        S.map ((List.ofFn (fun j ↦ F (w j))).prod : _ →ₗ[ℂ] _)
+      Module.finrank ℂ grow ≤ D ^ power * Module.finrank ℂ S ∧
+        Submodule.IsViable (Delta ^ power / (1 - delta) ^ 2) grow
+          (T.map (Entropy.regionTensorCoordinates q
+            (interval L p r)).toLinearEquiv.toLinearMap)) ∧
+    ∀ delta, 0 ≤ delta → delta < 1 →
+      ∀ S : Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)),
+      Submodule.IsCloseTo delta (Submodule.prodExt S ({v // v ∉ interval L p r} → Fin q))
+        (T.map (Entropy.regionConfigurationSplit q
+          (interval L p r)).toLinearEquiv.toLinearMap) →
+      Submodule.IsCloseTo (Delta * delta / (1 - delta + Delta * delta))
+        (Submodule.prodExt (⨆ i, S.map (F i).toLinearMap)
+          ({v // v ∉ interval L p r} → Fin q))
+        (T.map (Entropy.regionConfigurationSplit q
+          (interval L p r)).toLinearEquiv.toLinearMap) := by
+  classical
+  obtain ⟨W, _, hW⟩ := exists_matrixUnit_spanning_family hpr hrL hK
+  let F := fun i ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (n := interval L p r → Fin q) (W i)
+  refine ⟨F, fun power S delta hS hdelta1 ↦ ⟨?_,
+    isViable_iSup_map_words_of_spanning hW T hDelta0 power S delta hS hdelta1⟩,
+    fun delta hdelta0 hdelta1 S hS ↦ ?_⟩
+  · refine (Submodule.finrank_iSup_map_le_card_mul S _).trans_eq ?_
+    rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
+  · have hS0 : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot
+      ((Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p r) S T).mp hS) hdelta1
+      (fun h ↦ hT (Submodule.map_injective_of_injective (LinearEquiv.injective _)
+        (h.trans (Submodule.map_bot _).symm)))
+    refine (Entropy.isCloseTo_prodExt_region_iff_isViable (interval L p r) _ T).mpr ?_
+    rw [show ⨆ i, S.map (F i).toLinearMap = ⊤ from hW S hS0]
+    exact Submodule.isViable_top _ (div_nonneg (mul_nonneg hDelta0 hdelta0)
+      (add_nonneg (sub_nonneg.mpr hdelta1.le) (mul_nonneg hDelta0 hdelta0))) _
 
 /-- **Short intervals.** If `q^{2|J|} ≤ K`, the matrix units on the interval `J`, padded by zero,
 are `K` matrix product operators of bond dimension one that improve viability for every space
