@@ -8,11 +8,13 @@ module
 public import QICLean.Analysis.Real.SoftTruncation
 public import QICLean.ManyBody.Hamiltonian.Models
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
 import TNLean.Algebra.MinEigenvalueOrder
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.UniformSoftMiddleMPO
 import TNLean.MPS.Tensor.OpenMPS.OpenMPSProduct
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Regional energies from a rough two-sided estimate
