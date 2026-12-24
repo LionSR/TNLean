@@ -5,21 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-public import QICLean.Algebra.Combinatorics.FinSum
 public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 public import QICLean.Spectral.Filter.EnergyTruncation
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.Projection.ProjectedPositiveEnergy
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
-public import QICLean.Spectral.Filter.SoftTruncationHardResidual
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-public import QICLean.Spectral.LowEnergy.WeightedLowRestriction
-public import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Analysis.Order.WeylMonotonicity
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
+import QICLean.Spectral.LowEnergy.RelativeLowEnergyCloseness
+import QICLean.Spectral.LowEnergy.WeightedLowRestriction
 
 /-!
 # Actual residuals for one regional hard truncation

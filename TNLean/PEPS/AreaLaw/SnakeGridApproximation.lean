@@ -6,17 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-public import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
-public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
 public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.Relabel
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.PEPS.AreaLaw.AreaLawTheorem
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.VaryingBond.RectangularIntervals
+import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import TNLean.PEPS.AreaLaw.AreaLawTheorem
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
 
 /-!
 # Snake-order matrix product approximation on an open square

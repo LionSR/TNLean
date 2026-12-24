@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import QICLean.Representation.UnitaryCompletionClass
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+import QICLean.Representation.ZMod2Representation
 
 /-!
 # The CZX defect domains and prescribed defect maps

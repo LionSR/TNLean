@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
+import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondContraction
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The two-site ground space of the SPT fixed point

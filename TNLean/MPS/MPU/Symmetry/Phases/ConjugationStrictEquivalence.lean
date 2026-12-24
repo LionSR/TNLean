@@ -6,12 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
-public import QICLean.Analysis.Topology.OrthogonalGroupJoined
-public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
-public import TNLean.MPS.MPU.Symmetry.Conjugation.StandardFormConjugation
-public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
-public import QICLean.Analysis.Isometry.ConjugationDeterminant
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
 
 /-!
 # Strict equivalence under conjugation

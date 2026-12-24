@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import QICLean.Algebra.Unitary.UnitaryVectorSwap
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Normalized conjugacy-class creation on accessible group registers

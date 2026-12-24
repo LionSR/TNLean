@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
-public import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorChainDecomposition
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
-public import TNLean.MPS.Operator.Simple.SectorEtaPositivity
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPruning
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorVirtualSpanning
 
 /-!
 # Primitivity of the active inverse-map sector trace matrix

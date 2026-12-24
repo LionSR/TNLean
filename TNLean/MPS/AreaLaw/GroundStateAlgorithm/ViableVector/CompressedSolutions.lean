@@ -5,27 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.ApproximateCertificates
-public import QICLean.Channel.BoundarySDP.Basic
-public import QICLean.Channel.BoundarySDP.CanonicalSearch
-public import QICLean.Channel.BoundarySDP.CertificateRounding
-public import QICLean.Channel.BoundarySDP.CertificateSearch
-public import QICLean.Channel.BoundarySDP.ErrorBudgets
-public import QICLean.Channel.BoundarySDP.GramMeshes
-public import QICLean.Channel.BoundarySDP.InputEncoding
-public import QICLean.Channel.BoundarySDP.RationalCertificateTests
-public import QICLean.Channel.BoundarySDP.RationalCoordinates
-public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
-public import QICLean.Channel.BoundarySDP.RationalMatrixHeights
-public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
-public import QICLean.Channel.BoundarySDP.SearchCompleteness
-public import QICLean.Channel.BoundarySDP.SearchCost
-public import QICLean.Channel.BoundarySDP.SearchSoundness
-public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalOutput
+import QICLean.ManyBody.Hamiltonian.Chain.RangeOne
+import QICLean.Spectral.Eigenvalue.DominantEigenvectorUniqueness
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixL2Contraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Compressed boundary solutions and finite density approximation

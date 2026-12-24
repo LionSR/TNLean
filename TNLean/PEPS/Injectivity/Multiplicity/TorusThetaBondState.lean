@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
 public import QICLean.Representation.Character.Theta
-public import QICLean.Algebra.MonoidAux
+public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
+import TNLean.PEPS.Injectivity.TorusSector.TorusProjectorExpansion
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Moving fourth-root site weights onto the actual torus bonds

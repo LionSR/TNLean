@@ -6,14 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridHamiltonian
-public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Exponential.HermitianUnitaryPath
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import Mathlib.Data.List.OfFn
 
 /-!
 # Exact evolution inside the explicit grid blocks

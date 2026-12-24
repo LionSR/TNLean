@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalColumns
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalLeafCircuitPlacement
+public import TNLean.MPS.MPU.Circuit.Interval.MinimalLeafCircuits
+import TNLean.MPS.MPU.Circuit.Interval.MinimalLeafCircuitPlacement
 
 /-!
 # Initialized columns of the actual minimal interval leaves

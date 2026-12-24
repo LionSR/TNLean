@@ -6,19 +6,17 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
-public import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
-public import Mathlib.Data.Finset.NoncommProd
-public import QICLean.Algebra.Combinatorics.DyadicBlock
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Sites.Hierarchy.SupportedHierarchy
-public import QICLean.ManyBody.Sites.Product.ProductOperatorTrace
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Spectral.LowEnergy.HierarchyLevels
-public import QICLean.Spectral.Filter.ChebyshevSpectralFilter
-public import QICLean.Spectral.Filter.Gaussian.SpectralGap
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.AreaLaw.Spectral.TwoWindowPolynomialCutRank
+import QICLean.Spectral.Filter.ChebyshevSpectralFilter
+import QICLean.Spectral.Filter.ExteriorClippingGap
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.Gaussian.SpectralGap
+import QICLean.Spectral.Gap.PositiveGapUniqueness
 
 /-!
 # Chebyshev filters of a truncated chain

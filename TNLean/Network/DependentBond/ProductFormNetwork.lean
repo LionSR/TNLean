@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
 public import QICLean.ManyBody.Sites.Product.ProductForm
 public import TNLean.Network.DependentBond.DependentDiagonalContraction
 public import TNLean.Network.DependentBond.DependentNetworkColumn
+public import QICLean.Analysis.ClusterExpansion.Percolation
+public import QICLean.ManyBody.Dynamics.Interaction
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
 
 /-!
 # Native edge-dependent operator network from a matrix product form

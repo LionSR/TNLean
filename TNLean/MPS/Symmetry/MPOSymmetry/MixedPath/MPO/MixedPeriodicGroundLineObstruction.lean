@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointAdjointObstruction
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # A periodic ground-line obstruction for the mixed generator

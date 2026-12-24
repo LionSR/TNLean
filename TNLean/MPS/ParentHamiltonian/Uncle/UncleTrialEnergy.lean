@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialLocalization
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Exact quadratic energy of the two-wall uncle trial

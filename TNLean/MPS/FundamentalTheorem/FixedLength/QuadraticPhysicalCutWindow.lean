@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.FixedLength.InjectivePeriodicCuts
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
+public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
+import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 
 /-!
 # A quadratic solution from actual physical cut bases

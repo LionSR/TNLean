@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.GapAtMostTwo
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+public import QICLean.ManyBody.Entropy.Cut.RightLocalLift
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.Analysis.TraceNorm.TraceDistance
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.GapAtMostTwo
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The capped-gap estimates in the printed large-gap form

@@ -6,16 +6,18 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Spectral.Radius.PowerDecay
-public import QICLean.Channel.Peripheral.Spectrum.SpectralRadius
-public import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-public import QICLean.Channel.Irreducible.CollatzWielandt
 public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.BlockingTransfer
-public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Tensor
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Channel.Irreducible.CollatzWielandt
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.RussoDye
+import QICLean.Kraus.Transfer
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Exponential transfer convergence for the normalized uncle blocks

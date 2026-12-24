@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingRewrite
-public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolConstants
-public import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
+public import TNLean.PEPS.Approximation.Frames.FrameRegisters
+public import TNLean.PEPS.Approximation.Guides.DyadicChamberSampling
+import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewriteCircuit
+import TNLean.PEPS.Approximation.Guides.DyadicReadingFootprints
 
 /-!
 # The direct repainting of a square as one gate

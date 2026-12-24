@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Algebra.Order.Interval.Set.Instances
-public import Mathlib.Topology.Path
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Symmetric gapped interaction paths on a common physical space

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.SingleCrossingDescent
-public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescentBundle
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge
 
 /-!
 # The relaxed-triple merge collapse for the normal PEPS theorem

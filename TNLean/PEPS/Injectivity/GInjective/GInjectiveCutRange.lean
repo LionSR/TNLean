@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
-public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Tensor.GraphState.RegularBoundary
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
 
 /-!
 # Physical ranges recovered from a regular G-injective cut

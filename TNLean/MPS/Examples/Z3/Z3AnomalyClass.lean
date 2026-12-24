@@ -7,11 +7,14 @@ module
 
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
-public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUDU
-public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUUU
 public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+public import TNLean.MPS.Examples.Z3.Z3AnomalyTreeData
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUDU
+import TNLean.MPS.Examples.Z3.Z3AnomalyTreeUUU
 
 /-!
 # The anomaly class of the `ℤ₃` representation `{1, U, U†}`

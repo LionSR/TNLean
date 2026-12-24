@@ -7,7 +7,11 @@ module
 
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import Mathlib.Data.Matrix.Basis
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.RingTheory.FiniteType
 
 /-!
 # Physical endpoints for string order

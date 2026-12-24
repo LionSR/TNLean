@@ -8,9 +8,15 @@ module
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrimTree
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.CanonicalWordTrim
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import QICLean.Probability.Sampling.ViableSubspaceMinimum
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Low-density `D s²`-bounded merge tree with fourth-order soft-truncated `Generate` MPO families

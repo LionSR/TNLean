@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Convex.PathConnected
-public import Mathlib.Analysis.Normed.Affine.Convex
-public import Mathlib.Analysis.Normed.Module.Convex
 public import TNLean.PEPS.Approximation.Guides.DyadicRepaintingSchedule
+public import Mathlib.Topology.Connected.Basic
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Point treatment of the large-scale dyadic repainting

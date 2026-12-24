@@ -6,11 +6,14 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import TNLean.MPS.Preparation.Normal.DepthLogBound
-public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
 public import TNLean.MPS.Preparation.Tree.UnequalMERA
-public import TNLean.MPS.Preparation.Tree.PolarMerge
+import TNLean.MPS.Preparation.Normal.DepthLogBound
+import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import TNLean.MPS.Preparation.Tree.PolarMerge
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
 
 /-!
 # Normal MPS as finite-range MERA at every chain length

@@ -7,11 +7,11 @@ module
 
 public import TNLean.MPS.Examples.CZX.CZXSquare
 public import TNLean.MPS.Examples.CZY.CZYTensor
-public import TNLean.MPS.FundamentalTheorem.Compression.Splitting
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # CZY: the stacked square as a nonsplit compression onto the identity

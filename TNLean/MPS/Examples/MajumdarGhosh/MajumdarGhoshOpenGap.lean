@@ -6,10 +6,27 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshLowerBound
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshGroundSpace
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.EigenvalueGap
+import QICLean.Spectral.Gap.PositiveComparisonGap
 
 /-!
 # Even open-chain spectral gap of the Majumdar–Ghosh parent Hamiltonian
@@ -830,8 +847,9 @@ theorem majumdarGhosh_grouped_c3_bound (M : ℕ) :
         ‖LinearMap.toContinuousLinearMap ((groupedIntervalGroundProjectionES A 2 N (k + 2)).comp
           ((groupedNestedGroundProjectionsES A 2 N).martingaleDifference (k + 2)))‖ ≤ rhs := by
       rintro N r rfl
-      exact norm_suffixGroundProjection_comp_prefixDifference_le_active A
+      have h := norm_suffixGroundProjection_comp_prefixDifference_le_active A
         (R := 4) (l := 4) (n := 2 * k + 6) (r := r) (p := 2 * k + 4) (by omega)
+      exact h
     exact haux (2 * M) (2 * M - (2 * k + 6)) (by omega)
   have hleft_ker := ker_hamiltonian_prefix_parentChainInteraction_eq_range_leftBoundaryMapES
     A (R := 4) (n := 2 * k + 4) (r := 2)

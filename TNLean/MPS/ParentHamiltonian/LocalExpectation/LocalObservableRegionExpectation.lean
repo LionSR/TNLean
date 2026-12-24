@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableState
 public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 
 /-!
 # Local MPS expectations on arbitrary finite integer regions

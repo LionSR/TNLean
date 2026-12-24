@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # Entropy of the virtual regular boundary state

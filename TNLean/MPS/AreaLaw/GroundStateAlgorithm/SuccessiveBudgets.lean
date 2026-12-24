@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterPolynomial
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ConstantRankCut
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterPolynomial
 
 /-!
 # Uniform budgets for successive viable sets

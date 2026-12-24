@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
 public import QICLean.ManyBody.Sites.Lattice.NestedPatches
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
 
 /-!
 # Original-state entropy on the selected nested squares

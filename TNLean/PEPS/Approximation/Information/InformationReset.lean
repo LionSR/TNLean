@@ -6,15 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.ResetUnitary
-public import QICLean.ManyBody.Sites.ReplicaSwap
-public import QICLean.ManyBody.Entropy.InformationReset
-public import QICLean.Analysis.Real.InformationResetScalar
-public import QICLean.ManyBody.Sites.Support
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.ManyBody.Sites.ThreeRegion.SwapCorrection
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Sites.Lattice.SupDistance
+import QICLean.ManyBody.Entropy.InformationReset
+import QICLean.Circuit.Geometry.Basic
+import QICLean.Analysis.Real.InformationResetScalar
 
 /-!
 # The information reset
@@ -297,8 +292,7 @@ theorem mutualInformation_cores_le_of_reset_unitary {L q : ℕ}
   rw [hψ, hF, hU₀]
   simp only [Matrix.submatrix_mulVec_equiv, Function.comp_assoc,
     Equiv.self_comp_symm, Function.comp_id, ← WithLp.toLp_sub]
-  rw [show (U *ᵥ ψ) ∘ e - (F *ᵥ ψ) ∘ e = (U *ᵥ ψ - F *ᵥ ψ) ∘ e from rfl,
-    EuclideanSpace.norm_toLp_comp_equiv, WithLp.toLp_sub]
+  rw [← Pi.sub_comp, EuclideanSpace.norm_toLp_comp_equiv, WithLp.toLp_sub]
   exact hUerr
 
 /-- The reset width `C_p = K + 2` of Lemma 3.3, where `K = resetRadius J Δ (2p + 10)` is the

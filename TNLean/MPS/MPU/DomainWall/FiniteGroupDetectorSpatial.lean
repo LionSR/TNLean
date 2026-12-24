@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
-public import Mathlib.Tactic.Group
+public import Mathlib.Algebra.BigOperators.Group.List.Defs
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Algebra.Group.Basic
+import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorPhase
 
 /-!
 # Spatial factors of the chronological finite-group detector

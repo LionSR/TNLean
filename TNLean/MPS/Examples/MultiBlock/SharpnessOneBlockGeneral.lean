@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.MultiBlock.FlagVectors
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+public import TNLean.MPS.FundamentalTheorem.Compression.LabelledFlag
+import TNLean.MPS.Examples.MultiBlock.FlagVectors
 
 /-!
 # Sharpness of the one-block bound for every number of zero slots

@@ -7,9 +7,8 @@ module
 
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteCyclicInverse
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
 public import TNLean.QCA.Automorphism.IsQCA
-public import TNLean.QCA.Automorphism.FinitePropagation
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
 
 /-!
 # Actual local preimages of the supplied standard-form action

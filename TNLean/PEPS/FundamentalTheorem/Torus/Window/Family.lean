@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # The staircase window family around a horizontal edge

@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Positive
-public import Mathlib.Tactic.Ring
-public import QICLean.Analysis.Order.PosSemidefCommute
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # The \(\ell^2\) pairing of coefficient vectors

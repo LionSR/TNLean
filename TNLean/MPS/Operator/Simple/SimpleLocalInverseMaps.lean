@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
+public import QICLean.Kraus.NormalCommutant
 
 /-!
 # Local inverse maps for simple MPDO tensors

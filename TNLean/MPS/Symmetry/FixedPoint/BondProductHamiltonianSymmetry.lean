@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
-public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
 
 /-!
 # Symmetry of the independent-bond parent Hamiltonian

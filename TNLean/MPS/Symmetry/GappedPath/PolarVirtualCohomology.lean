@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
-public import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
+import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
+import TNLean.MPS.Symmetry.OnSite.SymmetricMPS
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
 
 /-!
 # Virtual cohomology along the symmetric polar deformation

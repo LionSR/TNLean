@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.ManyBody.Entropy.SumSitesProduct
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
+import QICLean.ManyBody.Entropy.SumSitesProduct
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
 
 /-!
 # The physical sites enlarged by two copies of the target

@@ -5,14 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
-public import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
-public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
-public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
-public import QICLean.Algebra.Matrix.MonomialMatrix
-public import QICLean.Algebra.MonoidAux
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.Network.LabelledOpenCoefficient
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import TNLean.PEPS.ParentHamiltonian.Placement.ProductSiteProjectorCommutation
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Algebra.MonoidAux
+import QICLean.ManyBody.Sites.Placement.RegionPlacement
+import QICLean.Analysis.Projection.IsometricProjectorTransport
 
 /-!
 # Commuting parent Hamiltonians of G-isometric PEPS on finite directed multigraphs

@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
-public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Unitary endpoints need not give an adjoint-closed mixed boundary range
@@ -92,16 +94,26 @@ private theorem virtualInvolution_mul_endpoint_mul (i : Fin 4) :
       Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, Matrix.smul_empty] <;>
     norm_num
 
+/-- The endpoint coefficients as an integer matrix. -/
+private def intCoefficients : Matrix (Fin 4) (Fin 4) ℤ :=
+  !![2, -2, 1, -1; -2, 4, -1, 2; 1, -1, 1, -1; -1, 2, -1, 2]
+
+private theorem intCoefficients_map :
+    intCoefficients.map (Int.castRingHom ℂ) = endpointCoefficients := by
+  simp [← Matrix.ext_iff, Fin.forall_fin_succ, intCoefficients, endpointCoefficients]
+
 /-- The displayed endpoint letters span the full two-by-two matrix algebra. -/
 theorem endpoint_isInjective : Kraus.IsInjective endpoint := by
-  let R : Matrix (Fin 4) (Fin 4) ℂ :=
+  let R : Matrix (Fin 4) (Fin 4) ℤ :=
     !![2, 1, -2, -1; 1, 1, -1, -1; -2, -1, 4, 2; -1, -1, 2, 2]
+  have hR : R.map (Int.castRingHom ℂ) * endpointCoefficients = 1 := by
+    rw [← intCoefficients_map, ← Matrix.map_mul, show R * intCoefficients = 1 by decide,
+      Matrix.map_one _ (map_zero _) (map_one _)]
+  obtain ⟨e, he⟩ : ∃ e : Fin 2 × Fin 2 ≃ Fin 4,
+      physicalMatrix endpoint = endpointCoefficients.submatrix id e := ⟨finProdFinEquiv, rfl⟩
   apply isInjective_of_leftInverse_physicalMatrix endpoint
-    (R.submatrix finProdFinEquiv id)
-  ext ⟨a, b⟩ ⟨c, d⟩
-  fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-    norm_num [R, physicalMatrix, endpoint, endpointCoefficients, Matrix.mul_apply,
-      Fin.sum_univ_succ, finProdFinEquiv, Matrix.one_apply, Prod.ext_iff]
+    ((R.map (Int.castRingHom ℂ)).submatrix e id)
+  rw [he, ← Matrix.submatrix_mul _ _ _ _ _ Function.bijective_id, hR, Matrix.submatrix_one_equiv]
 
 /-- The unitary physical endpoint symmetry has an exact action decomposition
 with the non-Hermitian virtual involution. -/
@@ -161,10 +173,14 @@ def endpointGramFactor : Matrix (Fin 4) (Fin 4) ℂ :=
 /-- The Gram identity `Rᴴ R = endpointCoefficients`. -/
 theorem endpointGramFactor_conjTranspose_mul_self :
     endpointGramFactorᴴ * endpointGramFactor = endpointCoefficients := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [endpointGramFactor, endpointCoefficients, Matrix.mul_apply, Fin.sum_univ_succ,
-      Matrix.conjTranspose_apply]
+  let R : Matrix (Fin 4) (Fin 4) ℤ := !![1, -1, 0, 0; 0, 1, 0, 0; 1, -1, 1, -1; 0, 1, 0, 1]
+  have hR : R.map (Int.castRingHom ℂ) = endpointGramFactor := by
+    simp [← Matrix.ext_iff, Fin.forall_fin_succ, R, endpointGramFactor]
+  have hT : endpointGramFactorᴴ = Rᵀ.map (Int.castRingHom ℂ) := by
+    rw [← hR]
+    ext i j
+    exact map_intCast (starRingEnd ℂ) (R j i)
+  rw [hT, ← hR, ← Matrix.map_mul, ← intCoefficients_map, show Rᵀ * R = intCoefficients by decide]
 
 /-- The Gram factor `R` is unimodular: `det R = 1`. -/
 theorem det_endpointGramFactor : endpointGramFactor.det = 1 := by
@@ -179,10 +195,10 @@ theorem endpointCoefficients_posSemidef : endpointCoefficients.PosSemidef := by
 
 /-- The first endpoint physical operator is unitary. -/
 theorem physicalInvolution_unitary : physicalInvolutionᴴ * physicalInvolution = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [physicalInvolution, Matrix.mul_apply, Fin.sum_univ_succ,
-      Matrix.conjTranspose_apply, Matrix.diagonal_apply]
+  rw [physicalInvolution, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal,
+    ← Matrix.diagonal_one]
+  congr 1; ext i
+  fin_cases i <;> simp
 
 /-- The first endpoint tensor is fixed by the physical adjoint. -/
 theorem physicalAdjointTensor_endpointMPO :
@@ -217,14 +233,13 @@ theorem mixedMPO_letters :
     mixedMPO (0, 0) = Matrix.single 0 0 1 ∧ mixedMPO (2, 2) = Matrix.single 0 1 3 ∧
     mixedMPO (2, 5) = Matrix.single 0 1 2 ∧ mixedMPO (5, 2) = Matrix.single 0 1 (-4) ∧
     mixedMPO (6, 6) = Matrix.single 1 0 3 ∧ mixedMPO (8, 8) = Matrix.single 1 1 1 := by
+  have hl (x : ℂ) : ∑ _μ : Fin 1, x * 1 = x := (Fin.sum_univ_one _).trans (mul_one x)
+  have hr (x : ℂ) : ∑ _μ : Fin 1, 1 * x = x := (Fin.sum_univ_one _).trans (one_mul x)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    first
-    | exact (rfl : (0 : ℂ) = 0)
-    | norm_num [mixedMPO, mixedEndpointMPO,
-        mixedEndpointMPOLetter, mixedEndpointPhysicalEquiv, endpointMPO, scalarMPO,
-        physicalInvolution, virtualInvolution, Matrix.diagonal_apply,
-        Matrix.single_apply, Fin.sum_univ_succ, finSumFinEquiv, finProdFinEquiv,
-        Fin.addCases, Fin.divNat, Fin.modNat, Matrix.one_apply]
+    try first
+      | exact (rfl : (0 : ℂ) = 0)
+      | exact (rfl : (1 : ℂ) = 1)
+  exacts [hl 3, hl 2, hl (-4), hr 3]
 
 /-- The mixed MPO itself is one-site injective as a tensor on the pair alphabet; failure of
 adjoint closure is not caused by redundant MPO bonds. -/

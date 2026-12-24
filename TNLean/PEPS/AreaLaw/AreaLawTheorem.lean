@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.PEPS.AreaLaw.RectangularSpecialization
+import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
 
 /-!
 # The two-dimensional area law

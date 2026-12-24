@@ -5,17 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.ReductionExistence
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-public import TNLean.MPS.Operator.Product.OperatorProduct
-public import TNLean.MPS.MPU.Simple.RectangularSourceRanks
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.Operator.Unitary.StandardForm
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.ReductionExistence
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
+import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Additivity of the matrix product unitary index under composition

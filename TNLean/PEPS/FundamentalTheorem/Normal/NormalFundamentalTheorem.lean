@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
-public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
 
 /-!

@@ -6,16 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolPhysicalPreparation
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Fintype.BigOperators
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
-public import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
-public import TNLean.Network.DistributedContraction.IdentityBondCutRank
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Algebra.Order.Floor.Semiring
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+public import TNLean.Network.DependentBond.DependentNetworkColumn
+public import TNLean.Network.DependentBond.WholeGroupContraction
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolCutCoordinates
+import TNLean.Network.SampledApproximation.DistributedGateMapConstruction
+import TNLean.Network.DistributedContraction.IdentityBondCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Physical matrix product state approximation by the chain-sweep protocol
@@ -518,9 +517,9 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
     have herrors := protocol_error_bounds hL
     with_reducible_and_instances
       obtain ⟨Gate, hGateFinite, hGateDecidable, participants, root, hroot,
-          Label, hLabelFinite, k, c, T, _hσ, _hσρ, _hρlow, _hρhigh,
-          _halphabetReal, _hdegree, _hcommonGate, _hcongestion, _halphabetNat,
-          hcolumn⟩ := hnetwork i
+          Label, hLabelFinite, k, c, T, hT⟩ := hnetwork i
+    have hcolumn := hT.2.2.2.2.2.2.2.2.2
+    clear hT
     let := hGateFinite
     let := hGateDecidable
     let := hLabelFinite

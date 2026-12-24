@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Gate.Givens
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRArithmetic
-public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
 public import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
+import QICLean.Circuit.Gate.Givens
+import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPointContraction
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Rounded Givens row updates

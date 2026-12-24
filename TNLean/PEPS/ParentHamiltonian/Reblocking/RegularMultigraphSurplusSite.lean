@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # Directed-multigraph surplus sites and uniform original-tensor transport

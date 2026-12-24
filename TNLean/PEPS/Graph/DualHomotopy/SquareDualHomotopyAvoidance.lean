@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.DualHomotopy.SquareDualHomotopy
-public import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Combinatorics.SimpleGraph.Paths
-public import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
+public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 
 /-!
 # Open-square simply connected avoidance and uncrossed complement connectivity

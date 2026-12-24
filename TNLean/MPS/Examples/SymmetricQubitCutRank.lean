@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.InformationTheory.Hamming
-public import Mathlib.Algebra.BigOperators.Fin
-public import TNLean.Algebra.FiniteHankelRank
+public import Mathlib.LinearAlgebra.Matrix.Rank
+import TNLean.Algebra.FiniteHankelRank
 
 /-!
 # Cut rank of symmetric qubit tensors

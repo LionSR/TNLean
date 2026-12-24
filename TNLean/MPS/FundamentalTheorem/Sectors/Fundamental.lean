@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-public import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import QICLean.Algebra.Unitary.IsometricFrameEmbedding
+import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Tensor.DirectSum.MatchedBlocks
+import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The Fundamental Theorem with unitary similarities

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemSize
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemSize
 
 /-!
 # Physical logarithmic dimensions for actual transport

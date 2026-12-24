@@ -7,6 +7,14 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSampleOnceTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.BalancedRegionalEnergy
+import QICLean.Analysis.Parameter.ViableRefinementParameters
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGSampleOnceParameters
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Sample-once interleaved `D s²` output: polynomial bond, energy, and printed refinement steps
@@ -454,7 +462,8 @@ theorem exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy :
   have hDN : 1 ≤ Dcommon * Nfinal := by
     have hrho0 : 0 < rho := hrhoParam.2.2.1
     have hD0 : (0 : ℝ) < D := by exact_mod_cast Nat.zero_lt_one.trans_le hD1
-    have hNf : 1 ≤ Nfinal := Nat.one_le_ceil_iff.mpr (by positivity)
+    have hNf : 1 ≤ Nfinal := Nat.one_le_ceil_iff.mpr
+      (div_pos (mul_pos (by norm_num) (pow_pos hD0 12)) (mul_pos hrhoParam.1 hrho0))
     simpa only [one_mul] using Nat.mul_le_mul (hDtree.trans (Nat.le_max_left Dtree b)) hNf
   have hE := henergy xi seed (by with_reducible exact hseed)
   have hrootSpan : IsIntervalSpanWithRankBound L q 0 L M xi

@@ -5,16 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjectorPolynomial
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveStep
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
-public import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.OrthonormalRounding
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalRepresentationBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.PolynomialPrecision
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import TNLean.MPS.AreaLaw.ViableSet.FinalMPS
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.OrthonormalRounding
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalRepresentationBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.PolynomialPrecision
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # The sampled viable-set induction with fixed polynomial bounds

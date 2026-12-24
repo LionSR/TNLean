@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Examples.Spin.SpinOperator
 
 /-!

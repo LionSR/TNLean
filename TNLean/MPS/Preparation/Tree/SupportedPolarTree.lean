@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Tree.IsometryTree
 public import TNLean.MPS.Preparation.Tree.PolarMerge
 public import TNLean.MPS.Tensor.Physical.SupportedPolar
 

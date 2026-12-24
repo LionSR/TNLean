@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
-public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
-public import TNLean.MPS.Preparation.Sequential.SequentialResources
+public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCPrefixFactors
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalRecurrences
+import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalPhysicalRanks
 
 /-!
 # Canonical form of open-boundary matrix product states

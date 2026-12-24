@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
-public import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Exchanging the endpoints of the actual joint mixed family

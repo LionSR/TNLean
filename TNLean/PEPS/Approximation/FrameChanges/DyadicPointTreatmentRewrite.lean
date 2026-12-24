@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
-public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
-public import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
-public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
+public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
+public import TNLean.PEPS.Approximation.Guides.DyadicUnmodifiedVertices
+import TNLean.PEPS.Approximation.Guides.DyadicRimPatterns
+import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 
 /-!
 # Local small-patch rewrites between frames of guides

@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-public import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
 
 /-!
 # Unitary gates from the actual adjacent support factors

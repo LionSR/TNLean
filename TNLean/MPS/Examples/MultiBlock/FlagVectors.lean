@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessCommonBasis
+public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The flag of a reduction read in coordinates

@@ -6,26 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.BoundarySDP.ApproximateCertificates
-public import QICLean.Channel.BoundarySDP.Basic
-public import QICLean.Channel.BoundarySDP.CanonicalSearch
-public import QICLean.Channel.BoundarySDP.CertificateRounding
-public import QICLean.Channel.BoundarySDP.CertificateSearch
-public import QICLean.Channel.BoundarySDP.ErrorBudgets
-public import QICLean.Channel.BoundarySDP.GramMeshes
-public import QICLean.Channel.BoundarySDP.InputEncoding
-public import QICLean.Channel.BoundarySDP.RationalCertificateTests
-public import QICLean.Channel.BoundarySDP.RationalCoordinates
-public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
-public import QICLean.Channel.BoundarySDP.RationalMatrixHeights
-public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
-public import QICLean.Channel.BoundarySDP.SearchCompleteness
-public import QICLean.Channel.BoundarySDP.SearchCost
-public import QICLean.Channel.BoundarySDP.SearchSoundness
-public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.ErrorBudgets
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.SpanEncodings
+import QICLean.Channel.BoundarySDP.ErrorBudgets
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.CompressedSolutions
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Approximate semidefinite certificates and uniform coordinate soundness

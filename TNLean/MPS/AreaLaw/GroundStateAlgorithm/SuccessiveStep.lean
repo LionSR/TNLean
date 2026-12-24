@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SuccessiveBudgets
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridLocalization
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.ViableFilter
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SizeBondTrimming
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # One complete step of the successive viable-set construction

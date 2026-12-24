@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalViableFamilies
+public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
+public import TNLean.MPS.AreaLaw.ViableSet.Span
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundarySDP.SupportCoordinates
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Rational representations of finite spans

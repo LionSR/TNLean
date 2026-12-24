@@ -5,14 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.NormalizedChain
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Spectral.Gap.PositiveGapUniqueness
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SchmidtRank.PolynomialRank
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Filter.ExteriorClippingGap
+import QICLean.Spectral.Eigenvalue.GlobalGap
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Spectral.Perturbation.GapPerturbation
 
 /-!
 # A physical Chebyshev filter for the original frustration-free ground vector
@@ -471,7 +475,7 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   refine ⟨A, hA, hA21, ?_⟩
   intro q g hq hg hg1 g0 u u0 s ell t R D delta
   have hg0 : 0 < g0 := by dsimp only [g0]; positivity
-  have hg01 : g0 ≤ 1 := by dsimp only [g0]; linarith
+  have hg01 : g0 ≤ 1 := by dsimp only [g0]; linarith only [hg1]
   have hg0g : g0 ≤ g := by dsimp only [g0]; linarith only [hg]
   let t0 := 1024 + 16 * log (1 / g0)
   let R0 := 2 * t0 + (s : ℝ)
@@ -500,10 +504,10 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   have hu0le : u0 ≤ (1 + log 8192) * u := by
     rw [hu0eq]
     linarith only [mul_le_mul_of_nonneg_left hu hL, hu, hL]
-  have hlarge : 1 ≤ A * u0 ^ 2 := by
-    have hsquare : 1 ≤ u0 ^ 2 := by nlinarith only [hlogg0, hlogq]
-    have hm := mul_le_mul_of_nonneg_left hsquare (by linarith only [hA21] : 0 ≤ A)
-    nlinarith only [hA21, hm]
+  clear_value D ell s u u0
+  have hu00 : 0 ≤ u0 := zero_le_one.trans hu0
+  have hA0 : 0 ≤ A + 1 := by linarith only [hA21]
+  have hlarge : 1 ≤ A * u0 ^ 2 := one_le_mul_of_one_le_of_one_le hA (one_le_pow₀ hu0)
   have hsInv : 1 / g ≤ (s : ℝ) := by
     calc
       1 / g ≤ 1 / g0 := one_div_le_one_div_of_le hg0 hg0g
@@ -521,7 +525,7 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
   have hcross : (9 * g0 / 10) * R ≤ (g / 2) * R0 := by
     have hm := mul_le_mul_of_nonneg_left hRcompare (by positivity : 0 ≤ 9 * g0 / 10)
     have hc := mul_le_mul_of_nonneg_right hcoef hR0.le
-    linarith only [hm, hc]
+    exact hm.trans ((mul_assoc _ _ _).symm.trans_le hc)
   have hratio : (9 * g0 / 10) / R0 ≤ (g / 2) / R :=
     (div_le_div_iff₀ hR0 hR).mpr hcross
   have hdelta : 0 < delta := by dsimp only [delta]; positivity
@@ -537,11 +541,9 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
       (s : ℝ) ≤ (A + 1) * u0 ^ 2 / g0 := hsUpper
       _ ≤ (A + 1) * ((1 + log 8192) * u) ^ 2 / g0 :=
         div_le_div_of_nonneg_right
-          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀
-            (by linarith only [hg1, hg0, hlogg0, hlogq, hcoef] : (0 : ℝ) ≤ u0) hu0le 2)
-            (by linarith only [hA21, hg1, hg0, hcoef] : 0 ≤ A + 1)) hg0.le
+          (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu00 hu0le 2) hA0) hg0.le
       _ = _ := by dsimp only [g0]; rw [div_div_eq_mul_div]; ring
-  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA21, hg1, hg0, hcoef])
+  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA21])
   have hC : 0 ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 := by positivity
   refine ⟨hs21, hsInv, hsUpper', hdiv, hsqrt, hR, hdelta, htrade,
     htrade.trans_lt (by norm_num), ?_⟩
@@ -549,8 +551,7 @@ lemma exists_aklv_frustrationFree_scalar_parameters :
     log (D : ℝ) ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 * u0 ^ 3 := hlogD
     _ ≤ 198 * (A + 1) * (6 + 2 * log (A + 1)) / g0 *
         ((1 + log 8192) * u) ^ 3 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀
-          (by linarith only [hg1, hg0, hlogg0, hlogq, hcoef] : (0 : ℝ) ≤ u0) hu0le 3) hC
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hu00 hu0le 3) hC
     _ = _ := by dsimp only [g0]; rw [div_div_eq_mul_div]; ring
 
 end Real

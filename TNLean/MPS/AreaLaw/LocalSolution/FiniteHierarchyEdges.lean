@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
-public import Mathlib.Data.Nat.Log
 
 /-!
 # Finite interaction families in the binary hierarchy

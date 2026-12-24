@@ -6,13 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
-public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
 public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 
 /-!
 # Opposing corners on fine-cell sides

@@ -7,13 +7,25 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
-public import QICLean.Analysis.Support.InverseSandwich
-public import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
-public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
-public import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import QICLean.Channel.PartialTrace.MarginalSupportAbsorption
+import QICLean.Entropy.StrongSubadditivity.UnnormalizedStrongSubadditivity
+import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.Schmidt.MaximalOverlap
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
+import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Support.InverseSandwich
+import QICLean.Analysis.Support.ProjectionOrder
+import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 
 /-!
 # Mixed ground-projector area laws and exact Gram-inverse projector

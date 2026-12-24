@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 
 /-!
 # Boundary-restriction matrix comparisons for the closure property

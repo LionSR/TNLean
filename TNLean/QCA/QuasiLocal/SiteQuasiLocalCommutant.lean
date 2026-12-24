@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Central.Basic
-public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Channel.Twirl.ComplementaryWeylTwirl
 public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Channel.Twirl.ComplementaryWeylTwirl
+import QICLean.Analysis.Norm.CStarMatrixKronecker
+import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
 # Finite generation, relative commutants, and scalar center for general spin systems
@@ -447,6 +448,54 @@ private lemma reindex_kronecker_one_eq_localInclusion {Λ Δ : Finset V} (h : Λ
   rw [Matrix.one_apply]
   exact (localInclusion_apply_split h B x y).symm
 
+/-- The Weyl twirl of the second factor, written in the algebra of an index set `m ≃ S × C`. -/
+private lemma reindex_complementaryWeylTwirl {m S C : Type*} [Fintype m]
+    [Fintype S] [DecidableEq S] [Fintype C] {n : ℕ} [NeZero n]
+    (e : m ≃ S × C) (eC : C ≃ ZMod n) (ζ : ℂ) (M : CStarMatrix m m ℂ) :
+    CStarMatrix.ofMatrix (Matrix.reindex e.symm e.symm (Matrix.complementaryWeylTwirl eC ζ
+        (Matrix.reindex e e (CStarMatrix.ofMatrix.symm M)))) =
+      ((n : ℂ) ^ 2)⁻¹ • ∑ a : ZMod n, ∑ b : ZMod n,
+        (CStarMatrix.ofMatrix (Matrix.reindex e.symm e.symm
+          ((1 : Matrix S S ℂ) ⊗ₖ Matrix.reindexedWeyl eC ζ a b)) : CStarMatrix m m ℂ) * M *
+        star (CStarMatrix.ofMatrix (Matrix.reindex e.symm e.symm
+          ((1 : Matrix S S ℂ) ⊗ₖ Matrix.reindexedWeyl eC ζ a b))) := by
+  classical
+  let φ : Matrix (S × C) (S × C) ℂ ≃⋆ₐ[ℂ] CStarMatrix m m ℂ :=
+    (Matrix.reindexStarAlgEquiv ℂ ℂ e.symm).trans CStarMatrix.ofMatrixStarAlgEquiv
+  have hM : φ (Matrix.reindex e e (CStarMatrix.ofMatrix.symm M)) = M :=
+    congrArg CStarMatrix.ofMatrix
+      ((Matrix.reindex e e).symm_apply_apply (CStarMatrix.ofMatrix.symm M))
+  change φ (Matrix.complementaryWeylTwirl eC ζ _) = _
+  rw [Matrix.complementaryWeylTwirl, map_smul]
+  simp only [map_sum, map_mul, ← Matrix.star_eq_conjTranspose, map_star, hM]
+  rfl
+
+/-- Averaging an element over conjugations by unitaries that fix `x` does not increase its
+distance to `x`. -/
+private lemma norm_average_conj_sub_le {A : Type*} [CStarAlgebra A] {n : ℕ} [NeZero n]
+    (u : ZMod n → ZMod n → A) (hu : ∀ a b, u a b ∈ unitary A) (M x : A)
+    (hx : ∀ a b, u a b * x * star (u a b) = x) :
+    ‖((n : ℂ) ^ 2)⁻¹ • ∑ a, ∑ b, u a b * M * star (u a b) - x‖ ≤ ‖M - x‖ := by
+  have hn : (n : ℂ) ^ 2 ≠ 0 := pow_ne_zero 2 (Nat.cast_ne_zero.mpr (NeZero.ne n))
+  have hterm (a b : ZMod n) : ‖u a b * M * star (u a b) - x‖ ≤ ‖M - x‖ := by
+    have heq : u a b * M * star (u a b) - x = u a b * (M - x) * star (u a b) := by
+      rw [mul_sub, sub_mul, hx]
+    rw [heq, CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hu a b)),
+      CStarRing.norm_mem_unitary_mul _ (hu a b)]
+  have hsum : ((n : ℂ) ^ 2)⁻¹ • ∑ a, ∑ b, u a b * M * star (u a b) - x =
+      ((n : ℂ) ^ 2)⁻¹ • ∑ a, ∑ b, (u a b * M * star (u a b) - x) := by
+    simp only [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, ZMod.card]
+    rw [smul_smul, ← Nat.cast_smul_eq_nsmul ℂ, smul_sub, Nat.cast_mul, ← sq,
+      inv_smul_smul₀ hn]
+  rw [hsum, norm_smul, norm_inv, norm_pow, Complex.norm_natCast,
+    inv_mul_le_iff₀ (pow_pos (Nat.cast_pos.mpr (NeZero.pos n)) 2)]
+  calc
+    _ ≤ ∑ _a : ZMod n, ∑ _b : ZMod n, ‖M - x‖ :=
+      (norm_sum_le _ _).trans <| Finset.sum_le_sum fun a _ ↦
+        (norm_sum_le _ _).trans <| Finset.sum_le_sum fun b _ ↦ hterm a b
+    _ = (n : ℝ) ^ 2 * ‖M - x‖ := by
+      simp only [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul, sq, mul_assoc]
+
 /-- A quasi-local observable has exact support in `Λ` if and only if it commutes with every
 observable supported in a finite region disjoint from `Λ`. -/
 theorem quasiLocalSupportedIn_iff_commute_disjoint (x : QuasiLocalAlgebra X) (Λ : Finset V) :
@@ -522,79 +571,14 @@ theorem quasiLocalSupportedIn_iff_commute_disjoint (x : QuasiLocalAlgebra X) (Λ
       rw [hUlocal, quasiLocalObservable_localInclusion X
         (Finset.sdiff_subset : Δ \ Λ ⊆ Δ)] at hunit
       rw [hcomm.eq.symm, mul_assoc, (Unitary.mem_iff.mp hunit).2, mul_one]
-    have hUnorm (a b : ZMod dC) : ‖quasiLocalObservable X Δ (U a b)‖ = 1 := by
-      rw [norm_quasiLocalObservable, hUlocal, localInclusion_norm]
-      exact CStarRing.norm_of_mem_unitary (hWunitary a b)
-    have hterm (a b : ZMod dC) :
-        ‖quasiLocalObservable X Δ (U a b * M * star (U a b)) - x‖ ≤
-          ‖quasiLocalObservable X Δ M - x‖ := by
-      have heq : quasiLocalObservable X Δ (U a b * M * star (U a b)) - x =
-          quasiLocalObservable X Δ (U a b) * (quasiLocalObservable X Δ M - x) *
-            star (quasiLocalObservable X Δ (U a b)) := by
-        rw [map_mul, map_mul, map_star, mul_sub, sub_mul, hUfix]
-      rw [heq]
-      calc
-        _ ≤ ‖quasiLocalObservable X Δ (U a b)‖ * ‖quasiLocalObservable X Δ M - x‖ *
-              ‖star (quasiLocalObservable X Δ (U a b))‖ :=
-          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-        _ = _ := by rw [hUnorm, norm_star, hUnorm, one_mul, mul_one]
-    have havg : quasiLocalObservable X Δ T - x =
-        ((dC : ℂ) ^ 2)⁻¹ • ∑ a : ZMod dC, ∑ b : ZMod dC,
-          (quasiLocalObservable X Δ (U a b * M * star (U a b)) - x) := by
-      dsimp only [T, Tsplit, Matrix.complementaryWeylTwirl, Msplit]
-      let K (a b : ZMod dC) : Matrix (S × C) (S × C) ℂ :=
-        (1 : Matrix S S ℂ) ⊗ₖ Matrix.reindexedWeyl eC ζ a b
-      have hreindex (a b : ZMod dC) :
-          CStarMatrix.ofMatrixStarAlgEquiv ((Matrix.reindexAlgEquiv ℂ ℂ e.symm)
-              (K a b * Matrix.reindex e e (CStarMatrix.ofMatrix.symm M) * (K a b)ᴴ)) =
-            U a b * M * star (U a b) := by
-        apply CStarMatrix.ofMatrix.injective
-        change (Matrix.reindexAlgEquiv ℂ ℂ e.symm)
-              (K a b * Matrix.reindex e e (CStarMatrix.ofMatrix.symm M) * (K a b)ᴴ) =
-            Matrix.reindex e.symm e.symm (K a b) * CStarMatrix.ofMatrix.symm M *
-              (Matrix.reindex e.symm e.symm (K a b))ᴴ
-        rw [map_mul, map_mul]
-        change Matrix.reindex e.symm e.symm (K a b) *
-              Matrix.reindex e.symm e.symm (Matrix.reindex e e (CStarMatrix.ofMatrix.symm M)) *
-              Matrix.reindex e.symm e.symm (K a b)ᴴ = _
-        have hinv :
-            Matrix.reindex e.symm e.symm (Matrix.reindex e e (CStarMatrix.ofMatrix.symm M)) =
-              CStarMatrix.ofMatrix.symm M :=
-          (Matrix.reindex e e).symm_apply_apply (CStarMatrix.ofMatrix.symm M)
-        rw [hinv]
-        congr 1
-      have hlocalavg :
-          CStarMatrix.ofMatrix (Matrix.reindex e.symm e.symm
-            (((dC : ℂ) ^ 2)⁻¹ • ∑ a : ZMod dC, ∑ b : ZMod dC,
-              K a b * Matrix.reindex e e (CStarMatrix.ofMatrix.symm M) * (K a b)ᴴ)) =
-            ((dC : ℂ) ^ 2)⁻¹ • ∑ a : ZMod dC, ∑ b : ZMod dC, (U a b * M * star (U a b)) := by
-        change CStarMatrix.ofMatrixStarAlgEquiv ((Matrix.reindexAlgEquiv ℂ ℂ e.symm)
-            (((dC : ℂ) ^ 2)⁻¹ • ∑ a : ZMod dC, ∑ b : ZMod dC,
-              K a b * Matrix.reindex e e (CStarMatrix.ofMatrix.symm M) * (K a b)ᴴ)) = _
-        simp only [map_smul, map_sum]
-        simp_rw [hreindex]
-      rw [hlocalavg, map_smul]
-      simp only [map_sum, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-        ZMod.card, smul_sub]
-      rw [← Nat.cast_smul_eq_nsmul ℂ dC, ← Nat.cast_smul_eq_nsmul ℂ dC, smul_smul, smul_smul]
-      have hdC : (dC : ℂ) ≠ 0 := by exact_mod_cast NeZero.ne dC
-      congr 1
-      field_simp
-      simp
+    have hTavg : T = ((dC : ℂ) ^ 2)⁻¹ •
+        ∑ a : ZMod dC, ∑ b : ZMod dC, U a b * M * star (U a b) :=
+      reindex_complementaryWeylTwirl e eC ζ M
     have hdist : dist x (quasiLocalObservable X Δ T) ≤ dist x (quasiLocalObservable X Δ M) := by
-      rw [dist_comm, dist_eq_norm, dist_eq_norm, havg, norm_smul]
-      calc
-        _ ≤ ‖((dC : ℂ) ^ 2)⁻¹‖ *
-            ∑ _a : ZMod dC, ∑ _b : ZMod dC, ‖quasiLocalObservable X Δ M - x‖ := by
-          gcongr
-          exact (norm_sum_le _ _).trans <| Finset.sum_le_sum fun a _ ↦
-            (norm_sum_le _ _).trans <| Finset.sum_le_sum fun b _ ↦ hterm a b
-        _ = _ := by
-          simp only [norm_inv, norm_pow, Complex.norm_natCast, Finset.sum_const,
-            Finset.card_univ, ZMod.card, nsmul_eq_mul]
-          have hdC : (dC : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne dC
-          field_simp
-          exact norm_sub_rev _ _
+      rw [dist_comm, dist_comm x, dist_eq_norm, dist_eq_norm, hTavg, map_smul]
+      simp only [map_sum, map_mul, map_star]
+      exact norm_average_conj_sub_le (fun a b ↦ quasiLocalObservable X Δ (U a b)) hUunitary
+        (quasiLocalObservable X Δ M) x hUfix
     exact hdist.trans_lt (by rw [quasiLocalObservable_localInclusion X hΓΔ A]; exact hxz)
 
 /-- A quasi-local observable commuting with every embedded finite-region observable is a unique

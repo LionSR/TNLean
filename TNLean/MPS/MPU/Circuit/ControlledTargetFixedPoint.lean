@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Data.Nat.Sqrt
 
 /-!
 # Fixed-point division and square roots

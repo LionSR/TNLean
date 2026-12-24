@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpScalarBounds
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
+import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpScalarBounds
 
 /-!
 # The explicit source error budget after the replica limit

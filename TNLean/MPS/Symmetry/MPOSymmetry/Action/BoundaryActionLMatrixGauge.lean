@@ -7,8 +7,10 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryZipperUniqueness
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Gauge transformations of the multiplicity L and F matrices

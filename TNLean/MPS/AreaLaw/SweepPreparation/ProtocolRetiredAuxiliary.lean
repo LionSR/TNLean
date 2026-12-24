@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepFrames
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
 
 /-!
 # Retired auxiliary sheets at their original copy labels

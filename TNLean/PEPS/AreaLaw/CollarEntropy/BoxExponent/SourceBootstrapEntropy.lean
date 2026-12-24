@@ -9,11 +9,10 @@ public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.SourceRoughSelectio
 public import TNLean.PEPS.AreaLaw.CollarEntropy.ChargePoints.RoughSelectedDensity
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapPrincipalEnergyBounds
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapTypicalBudget
-public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapParameters
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FixedWeightTransportSmallness
 public import TNLean.PEPS.AreaLaw.Collar.Scales.ScannerRoundedAdmissibility
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapReplicaAbsorption
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 
 /-!
 # Original-state entropy improvement from the actual rough scanner

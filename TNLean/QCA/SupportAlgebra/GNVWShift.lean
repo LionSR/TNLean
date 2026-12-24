@@ -6,17 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Free
 public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Algebra.StarSubalgebra.CommutingProduct
-public import QICLean.Algebra.Kronecker.CommutingDecomposition
-public import QICLean.Algebra.Kronecker.SupportAlgebra
-public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!
 # Direct GNVW normalization of the two one-site translations

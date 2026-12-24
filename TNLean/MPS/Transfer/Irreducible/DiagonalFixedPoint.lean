@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import QICLean.Algebra.Matrix.MatrixAux
-public import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
-public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Kraus.Transfer
-public import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-public import QICLean.Channel.Irreducible.Growth.KernelDescent
 public import Mathlib.LinearAlgebra.Matrix.IsDiag
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import QICLean.Channel.Schwarz.Basic
+public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Kraus.Transfer
+import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
+import QICLean.Channel.Irreducible.Growth.KernelDescent
+import QICLean.Channel.Irreducible.AdjointFamily
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Irreducible Form II: diagonal positive-definite fixed point

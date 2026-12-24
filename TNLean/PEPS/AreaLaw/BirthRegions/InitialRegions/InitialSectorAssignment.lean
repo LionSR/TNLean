@@ -5,20 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
 public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-public import Mathlib.Analysis.Convex.PathConnected
-public import Mathlib.Analysis.Normed.Module.RCLike.Real
-public import Mathlib.Analysis.Convex.Hull
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanCycle
-public import Mathlib.Data.Finset.SymmDiff
-public import Mathlib.SetTheory.Cardinal.Finite
-public import Mathlib.Algebra.Group.Even
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import Mathlib.Logic.Relation
+import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegionBoundaries
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Actual initial regions in the eight open sectors

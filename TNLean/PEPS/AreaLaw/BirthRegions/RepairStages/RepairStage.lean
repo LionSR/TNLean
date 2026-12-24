@@ -8,7 +8,6 @@ module
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialMarkFamily
 public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentAssignments
-public import Mathlib.Algebra.BigOperators.Finprod
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
 
 /-!

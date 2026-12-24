@@ -6,13 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
-public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import QICLean.Entropy.VonNeumann.EntropyDecomposition
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Operator.DensityOperator.ZCL
+import QICLean.Entropy.VonNeumann.EntropyDecomposition
 
 /-!
 # A periodic MPDO without a thermodynamic limit

@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
-public import TNLean.PEPS.Tensor.Network.Defs
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeMiddlePhysical
-public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
+public import TNLean.PEPS.Tensor.Network.Blocking
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
 
 /-!
 # Edge gauge extraction from insertion algebra isomorphisms

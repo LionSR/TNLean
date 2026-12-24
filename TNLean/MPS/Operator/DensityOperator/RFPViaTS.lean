@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import QICLean.Channel.KrausMap.KrausCPTP
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Channel.Basic
 
 /-!
 # MPDO renormalization fixed point via trace-preserving CP maps (Definition 4.1)

@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.PhysicalProductRangeSupport
+import TNLean.PEPS.Injectivity.Multiplicity.PhysicalProductRangeSupport
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
 # Canonical parent bond support for arbitrary edge orientations

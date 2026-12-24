@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
-public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Contracting a two-site bond operator

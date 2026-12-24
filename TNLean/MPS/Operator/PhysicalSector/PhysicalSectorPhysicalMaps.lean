@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
-public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoarseGrainingAction
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementAction
+public import QICLean.Algebra.Kronecker.TensorMap
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureCoordinates
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoarseGraining
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinement
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoarseGrainingAction
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementAction
 
 /-!
 # Physical-coordinate refinement and coarse-graining channels

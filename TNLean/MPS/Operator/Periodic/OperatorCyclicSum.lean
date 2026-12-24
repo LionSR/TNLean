@@ -5,10 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Operator.Defs
 public import QICLean.Kraus.Injectivity
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # Entries of a periodic operator as a sum over bond configurations

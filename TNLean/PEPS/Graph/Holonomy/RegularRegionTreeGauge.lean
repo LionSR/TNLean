@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCoordinates
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
+import Mathlib.Tactic.Group
 
 /-!
 # Removing regular bond operators on a spanning tree

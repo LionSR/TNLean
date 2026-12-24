@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 public import TNLean.PEPS.AreaLaw.Collar.Scales.StatusScaleSeparation
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
 
 /-!
 # Uniform old-history tails and the split-counting margin

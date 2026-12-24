@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
-public import TNLean.MPS.RFP.ResidualWordSpan
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.ResidualIsometry
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.RFP.ResidualWordSpan
 
 /-!
 # Two-site support of a residual-isometry family
@@ -131,8 +132,8 @@ theorem twoSiteBondEmbedding_range
         ((Pi.single j v : TwoSiteBoundary dim) k)
     change (∑ k : Fin r, f k) = (h.sector j).twoSiteBasicEmbedding v
     calc
-      _ = f j := Finset.sum_eq_single j (fun k _ hkj ↦ by
-        simp [f, Pi.single_eq_of_ne hkj]) (by simp)
+      _ = f j := Fintype.sum_eq_single j (fun k hkj ↦ by
+        simp [f, Pi.single_eq_of_ne hkj])
       _ = _ := by simp [f]
 
 /-- The equal-sector bond-insertion range is exactly the two-site local ground

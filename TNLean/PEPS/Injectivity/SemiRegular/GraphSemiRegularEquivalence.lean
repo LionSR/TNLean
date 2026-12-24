@@ -6,13 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.GraphRegularStateNonzero
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
+import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 
 /-!
 # Minimal semi-regular states on finite graphs

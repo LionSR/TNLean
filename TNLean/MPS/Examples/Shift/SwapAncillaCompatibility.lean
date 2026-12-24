@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncillaLeftMul
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Obstructions to dimension-only swap stabilization

@@ -5,15 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.EigenspaceMap
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
-public import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Channel.KrausMap.KrausMap
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor
-public import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.Injectivity
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
+import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadPositivity
 
 /-!
 # Spectral consequences of normality for the transfer map

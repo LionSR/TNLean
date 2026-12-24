@@ -5,8 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
 public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+public import TNLean.MPS.Examples.MultiBlock.OneSlotGauge
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the four non-split pair blocks of the condensation defect

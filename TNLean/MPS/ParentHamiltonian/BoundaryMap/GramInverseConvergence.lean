@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Calculus.NeumannInverse
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
-public import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.Calculus.NeumannInverse
 
 /-!
 # Convergence of inverse MPS Gram operators
@@ -38,7 +42,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 /-- Operators on the finite-dimensional boundary space have summable geometric series, since
 that operator space is complete. Stating the completeness directly keeps instance search
 from timing out on the Neumann-series lemmas below. -/
-local instance : HasSummableGeomSeries
+private local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=
   have : CompleteSpace
       (EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=
@@ -67,7 +71,7 @@ namespace Kraus.HasComplementaryFixedPointGap
 open MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-local instance : HasSummableGeomSeries
+private local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=
   have : CompleteSpace
       (EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=

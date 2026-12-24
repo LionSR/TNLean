@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
-public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Literal CPSV canonical forms under positive physical blocking

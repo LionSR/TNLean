@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegionGram
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Order.Sym2
 
 /-!
 # The cycle exponent in a connected regular region

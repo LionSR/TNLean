@@ -7,10 +7,9 @@ module
 
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-public import Mathlib.Analysis.Complex.Trigonometric
-public import Mathlib.Tactic.FunProp
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 public import QICLean.Analysis.Isometry.UnitPhaseScalar
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Removing the local transposition phase along actual standard forms

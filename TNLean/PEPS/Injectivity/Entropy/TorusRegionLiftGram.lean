@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeGram
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeBoundary
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeGram
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Actual native closure regions with a supplied integer lift

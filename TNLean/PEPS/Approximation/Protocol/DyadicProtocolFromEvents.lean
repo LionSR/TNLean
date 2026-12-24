@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolAssembly
-public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
+public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolBoundaryStates
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolAssembly
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolStateTransitions
+import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
 
 /-!
 # The dyadic protocol from its large-scale repaintings

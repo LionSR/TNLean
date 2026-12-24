@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.FrobeniusHilbert
-public import QICLean.Kraus.Transfer
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWBoundaryConvention
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Kraus.Transfer
 
 /-!
 # FNW boundary scalar-product identities

@@ -8,7 +8,8 @@ module
 public import TNLean.PEPS.Injectivity.CutSpace.DependentBondCoefficients
 public import TNLean.Network.DependentBond.DependentBondCut
 public import TNLean.PEPS.Injectivity.CutSpace.DependentBondProjectorExpansion
-public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import QICLean.Algebra.Kronecker.PiKronecker
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Coherent bond expansions forced by complementary cuts

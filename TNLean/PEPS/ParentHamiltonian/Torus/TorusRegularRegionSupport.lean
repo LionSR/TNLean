@@ -7,6 +7,8 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
 public import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
+import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 
 /-!
 # Physical supports of regular G-injective torus regions

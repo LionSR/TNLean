@@ -7,8 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Information.CellConditionalInformation
 public import TNLean.PEPS.Approximation.Information.AngularInformationBound
-public import TNLean.PEPS.Approximation.Cells.AngularGridCells
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
 
 /-!
 # Conditional information of a square-lattice cell

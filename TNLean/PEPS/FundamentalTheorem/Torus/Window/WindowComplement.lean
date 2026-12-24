@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowRegion
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import Mathlib.Data.ZMod.Basic
 
 /-!
 # Seam-wrapping window complements on the torus

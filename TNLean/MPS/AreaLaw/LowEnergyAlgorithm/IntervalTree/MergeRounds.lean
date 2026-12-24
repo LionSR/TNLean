@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # The number of rounds and the error of a sampled merge

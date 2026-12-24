@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
+public import TNLean.PEPS.Approximation.FrameChanges.DyadicTreatedFrameDescriptions
+public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrames
+import TNLean.PEPS.Approximation.Protocol.DyadicBandStepChanges
+import TNLean.PEPS.Approximation.Protocol.DyadicBulkFrames
 
 /-!
 # The central birth as a change of the main sheet

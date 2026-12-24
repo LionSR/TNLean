@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.List.Range
+public import Mathlib.Tactic.Attr.Core
 
 /-!
 # Balanced binary partitions of finite physical intervals

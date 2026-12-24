@@ -5,12 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Data.Fintype.BigOperators
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 
 /-!
 # Sharp bond-one middle family for ALVV Proposition 5.7

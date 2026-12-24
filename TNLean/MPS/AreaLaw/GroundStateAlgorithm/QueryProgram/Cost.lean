@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Combinatorics.NatPolynomialBound
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNetPolynomial
 
 /-!
 # The polynomial cost of the ground-state program

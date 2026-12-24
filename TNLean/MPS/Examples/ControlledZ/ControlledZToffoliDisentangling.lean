@@ -6,9 +6,18 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.ControlledZ.ControlledZEdgeMPU
-public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
-public import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
+import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsLSymbol
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # Depth-1 Toffoli disentangling and blocked splitting for split-index MPS
@@ -172,15 +181,13 @@ def nextBit (a : Fin 2) (w : Fin 4) : Fin 4 :=
 def toffoliFlip (y : Fin 4) : Fin 4 := nextBit 1 y
 private lemma toffoliFlip_invol (y : Fin 4) : toffoliFlip (toffoliFlip y) = y := by
   fin_cases y <;> rfl
-private lemma bit0_toffoliFlip (y : Fin 4) : bit0 (toffoliFlip y) = bit0 y := by
-  fin_cases y <;> rfl
+private lemma bit0_toffoliFlip (y : Fin 4) : bit0 (toffoliFlip y) = bit0 y := by fin_cases y <;> rfl
 /-- Bundled `EdgeMPUData 4` for the single-site Toffoli MPU (`arXiv:2404.15883`, §6.3). -/
 def toffoliEdgeData : EdgeMPUData 4 :=
   edgeDataOfBitPerm bit0 toffoliFlip (by exact toffoliFlip_invol) (by exact bit0_toffoliFlip)
 /-- Depth-1 bond-2 commuting-gate Toffoli matrix product unitary on qubit-plus-ancilla sites
 `Fin 4`, mapping `combinedFamily` to an on-site action (`arXiv:2404.15883`, §6.3). -/
-def toffoliMPU : MPOTensor 4 2 :=
-  edgeMPU toffoliEdgeData.Q₀ toffoliEdgeData.Q₁ toffoliEdgeData.Φ
+def toffoliMPU : MPOTensor 4 2 := edgeMPU toffoliEdgeData.Q₀ toffoliEdgeData.Q₁ toffoliEdgeData.Φ
 private lemma toffoliMPU_apply (y z : Fin 4) (l r : Fin 2) :
     toffoliMPU (y, z) l r =
       if r = bit0 z ∧ y = (if l = 0 then z else toffoliFlip z) then 1 else 0 :=
@@ -560,12 +567,10 @@ theorem exists_disentangled_injective_rep {D_S D_A D_B L₀ : ℕ} (hDS : 0 < D_
         (if g.toAdd.1 = 0 then 1 else zSign a) * ∑ γ,
           (ρ.X g : Matrix _ _ ℂ) α γ * C y (finProdFinEquiv (a, γ)) w := by
       rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type,
-        Fintype.sum_eq_single a fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [zMat, Dz, hb.symm]]
+        Fintype.sum_eq_single a fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [zMat, Dz, hb.symm]]
       simp [zMat, Dz, Finset.mul_sum, mul_assoc]
     rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]; simp_rw [hL]
-    rw [Fintype.sum_eq_single c fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [zMatInv, Dz, hb]]
+    rw [Fintype.sum_eq_single c fun b hb ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [zMatInv, Dz, hb]]
     simp only [zMatInv, Dz, Matrix.submatrix_apply, Equiv.symm_apply_apply,
       Matrix.kroneckerMap_apply, Matrix.diagonal_apply_eq, C, disentangledSimpsMPS,
       Matrix.of_apply]
@@ -828,8 +833,7 @@ theorem mpo_toffoli_blockFin_mulVec {D_A D_B L₀ N : ℕ} [NeZero N] (hL₀ : 0
             Kraus.evalWord_nil, Matrix.mul_one, Matrix.mul_apply]
           simp_rw [ih (Nat.succ_pos k') (fun i ↦ s i.castSucc) (fun i ↦ t i.castSucc) l,
             toffoliMPU_apply]
-          rw [Fintype.sum_eq_single (bit0 (t ⟨k', by omega⟩)) fun m hm ↦ by
-            simp [stepCond, hm]]
+          rw [Fintype.sum_eq_single (bit0 (t ⟨k', by omega⟩)) fun m hm ↦ by simp [stepCond, hm]]
           have hlast : (if bit0 (t ⟨k', by omega⟩) = 0 then t (Fin.last (k' + 1))
               else toffoliFlip (t (Fin.last (k' + 1)))) =
               nextBit (bit0 (t ⟨k', by omega⟩)) (t (Fin.last (k' + 1))) := by

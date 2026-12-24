@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 public import TNLean.MPS.Operator.Product.BlockOp
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBlockedRFP
+import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # Blocked renormalization channels from representative trace factorizations

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import Mathlib.Data.List.TakeDrop
+public import TNLean.MPS.Tensor.Chain.Defs
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # Nonwrapping intervals of a tensor chain

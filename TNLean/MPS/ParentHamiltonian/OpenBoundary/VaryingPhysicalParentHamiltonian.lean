@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.DependentPairCoordinates
-public import Mathlib.Analysis.InnerProductSpace.Positive
+public import TNLean.MPS.ParentHamiltonian.OpenBoundary.PhysicalAlphabetEmbedding
 
 /-!
 # The open parent on genuinely varying physical spaces

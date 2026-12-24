@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import QICLean.Kraus.Transfer
 public import QICLean.Kraus.MixedMap.Basic
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Physical matrices of matrix product tensors

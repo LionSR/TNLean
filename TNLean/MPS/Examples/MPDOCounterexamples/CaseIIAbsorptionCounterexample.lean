@@ -5,11 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.SupportCompletion
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
 public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.MPDO.RFP.RFPViaTSSAL
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.KrausMap.SupportCompletion
+import QICLean.Kraus.Transfer
 
 /-!
 # Coefficient absorption need not preserve CPSV normality

@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Tactic.Ring
 
 /-!
 # Boundary Gram matrices for a parity rotation

@@ -8,14 +8,20 @@ module
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
-public import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
 public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
-public import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
-public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
-public import TNLean.MPS.MPU.Index.CompositionIndex
-public import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
 public import TNLean.MPS.MPU.Representation.GroupIndex
-public import TNLean.MPS.MPU.Representation.DaggerInverseGauge
+public import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.MPU.Simple.SourcePeriodicSewing
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
+import TNLean.MPS.MPU.Index.CompositionIndex
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.Representation.DaggerInverseGauge
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Physical-space truncated symmetries, interior action, and complementary relation

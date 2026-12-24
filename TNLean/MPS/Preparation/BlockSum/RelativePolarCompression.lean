@@ -5,10 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
-public import TNLean.MPS.Preparation.Polar.PolarCompression
-public import QICLean.Analysis.Norm.IdempotentTracePerturbation
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Preparation.BlockSum.RepeatedOverlappingBlockWeights
+import TNLean.MPS.Preparation.Polar.PolarCompression
+import QICLean.Analysis.Norm.IdempotentTracePerturbation
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # The diagonal deficit of the relative polar columns
@@ -300,7 +309,7 @@ theorem relative_diagonal_geometry
   have hx : ‖x j‖ ^ 2 ≤ 1 := by
     rw [← hsum]
     exact Finset.single_le_sum (fun k _ => sq_nonneg ‖x k‖) (Finset.mem_univ j)
-  have hx1 : ‖x j‖ ≤ 1 := by nlinarith [norm_nonneg (x j)]
+  have hx1 : ‖x j‖ ≤ 1 := (sq_le_one_iff₀ (norm_nonneg _)).mp hx
   have hre : α.re ≤ 1 := by
     calc
       α.re ≤ ‖α‖ := Complex.re_le_norm _
@@ -317,7 +326,7 @@ theorem relative_diagonal_geometry
     (Finset.mem_univ j)
   rw [hsum] at hsplit
   change 1 - α.re = (‖x j - y‖ ^ 2 + ∑ k ∈ Finset.univ.erase j, ‖x k‖ ^ 2) / 2
-  linarith
+  linarith only [hdist, hsplit]
 open scoped Matrix.Norms.L2Operator in
 /-- A finite-dimensional constant bounds the diagonal deficit uniformly in all copy weights. -/
 theorem exists_relative_diagonal_deficit_le
@@ -459,8 +468,7 @@ theorem exists_norm_one_sub_relative_diagonal_le
       rw [mul_pow, hr]
       ring
     _ ≤ (Cc * K ^ 2 + 1) * Real.exp (-(2 * γ) * q / correlationLength lam₂) := by
-      gcongr
-      norm_num
+      exact mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (Real.exp_pos _).le
 
 end ActualColumns
 
@@ -548,10 +556,12 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
   let Kt := ‖LinearMap.toContinuousLinearMap Ψ‖
   let t := Kt + Ca + 1
   have ht0 : 0 < t := by dsimp only [t]; positivity
-  have htKt : Kt ≤ t := by dsimp only [t]; linarith
+  have hKt0 : 0 ≤ Kt := norm_nonneg _
+  have htKt : Kt ≤ t := by dsimp only [t]; linarith only [hCa]
   have htCa : Ca ≤ t ^ 2 := by
-    dsimp only [t]
-    nlinarith only [norm_nonneg (LinearMap.toContinuousLinearMap Ψ)]
+    have h1 : 1 ≤ t := by dsimp only [t]; linarith only [hCa, hKt0]
+    have h2 : Ca ≤ t := by dsimp only [t]; linarith only [hKt0]
+    exact h2.trans (le_self_pow₀ h1 two_ne_zero)
   let C := C0 * t ^ 2 + 1
   refine ⟨C, by dsimp only [C]; positivity, fun μ q hq δ M hM hrow hsmall => ?_⟩
   let H := relativeRow (repeatedBlockSum Aj ι μ) ι μ q j j
@@ -587,7 +597,7 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
       ((mul_le_mul_of_nonneg_left hHd (norm_nonneg _)).trans
         (mul_le_mul_of_nonneg_right htKt hδ0))
   have hsmall' : C0 * (M * (t * δ) ^ 2) < 1 := by
-    have hcoeff : C0 * t ^ 2 ≤ C := by dsimp only [C]; linarith
+    have hcoeff : C0 * t ^ 2 ≤ C := le_add_of_nonneg_right zero_le_one
     calc
       _ = (C0 * t ^ 2) * (M * δ ^ 2) := by ring
       _ ≤ C * (M * δ ^ 2) := mul_le_mul_of_nonneg_right hcoeff (by positivity)
@@ -598,7 +608,7 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
     trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap _ _ M
   rw [hover] at h
   refine h.trans ?_
-  have hcoeff : C0 * t ^ 2 ≤ C := by dsimp only [C]; linarith
+  have hcoeff : C0 * t ^ 2 ≤ C := le_add_of_nonneg_right zero_le_one
   calc
     _ = (C0 * t ^ 2) * (M * δ ^ 2) *
         Real.exp ((C0 * t ^ 2) * (M * δ ^ 2)) := by
@@ -635,8 +645,8 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
   have hKr : 0 ≤ Kr := norm_nonneg _
   let C := Kr * Kt ^ 2 + Kt ^ 2 + 1
   have hC0 : 0 < C := by dsimp only [C]; positivity
-  have hCkt : Kt ^ 2 ≤ C := by dsimp only [C]; nlinarith [sq_nonneg Kt]
-  have hCkr : Kr * Kt ^ 2 ≤ C := by dsimp only [C]; nlinarith [sq_nonneg Kt]
+  have hCkt : Kt ^ 2 ≤ C := by dsimp only [C]; linarith only [mul_nonneg hKr (sq_nonneg Kt)]
+  have hCkr : Kr * Kt ^ 2 ≤ C := by dsimp only [C]; linarith only [sq_nonneg Kt]
   refine ⟨C, hC0, fun G δ M hG hM hsmall => ?_⟩
   have hδ0 : 0 ≤ δ := (norm_nonneg G).trans hG
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
@@ -648,9 +658,8 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
       calc
         _ = Kt ^ 2 * δ ^ 2 := mul_pow _ _ _
         _ ≤ C * δ ^ 2 := mul_le_mul_of_nonneg_right hCkt (sq_nonneg δ)
-        _ ≤ C * (M * δ ^ 2) := by
-          gcongr
-          exact le_mul_of_one_le_left (sq_nonneg δ) hM1
+        _ ≤ C * (M * δ ^ 2) :=
+          mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (sq_nonneg δ) hM1) hC0.le
     nlinarith only [hsmall, hsq]
   have hpower : ‖(Ψ G) ^ M‖ ≤ Kt ^ 2 * δ ^ 2 := by
     calc
@@ -671,9 +680,8 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
       calc
         _ = (Kr * Kt ^ 2) * δ ^ 2 := by ring
         _ ≤ C * δ ^ 2 := mul_le_mul_of_nonneg_right hCkr (sq_nonneg δ)
-        _ ≤ C * (M * δ ^ 2) := by
-          gcongr
-          exact le_mul_of_one_le_left (sq_nonneg δ) hM1
+        _ ≤ C * (M * δ ^ 2) :=
+          mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (sq_nonneg δ) hM1) hC0.le
     _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) := by
       exact le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
 

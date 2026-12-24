@@ -5,10 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Proportional
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+import TNLean.MPS.FundamentalTheorem.Arbitrary.GaugeConversions
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import QICLean.Kraus.Transfer
 
 /-!
 # Weighted states and dependent states

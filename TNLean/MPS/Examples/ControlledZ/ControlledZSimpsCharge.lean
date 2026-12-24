@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.CocycleCohomology
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSymmetricCircuit
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Split-index MPS symmetry charge rigidity

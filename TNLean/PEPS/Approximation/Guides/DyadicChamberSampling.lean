@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Order.Basic
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # The sampled guides of the source are the readings of the formal guides

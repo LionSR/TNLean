@@ -7,11 +7,9 @@ module
 
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.AncillaTransport
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeRestoring
-public import QICLean.Algebra.PartialTrace
-public import QICLean.Analysis.Isometry.RestoringVectors
-public import QICLean.Entropy.Typical.Density
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import QICLean.Analysis.Norm.RootChannel
+import QICLean.Analysis.Isometry.FramePerturbation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # The restoring operator with the two ancillary copies as spectators

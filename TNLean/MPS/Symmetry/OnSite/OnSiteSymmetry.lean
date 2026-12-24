@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.ScaledNormality
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.Defs
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # On-site symmetry with a character

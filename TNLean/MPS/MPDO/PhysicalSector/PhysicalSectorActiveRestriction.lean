@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorActiveCoordinates
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
 
 /-!
 # Canonical physical restriction from active sector factors

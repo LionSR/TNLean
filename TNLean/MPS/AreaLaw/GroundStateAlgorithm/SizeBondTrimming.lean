@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ViableVector.Selection
-public import TNLean.MPS.AreaLaw.ViableSet.BondTrimming
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BondTrimmingBound
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ViabilityStability
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # Size and bond trimming before the ground vector is supplied

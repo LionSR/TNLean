@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Compile.SwapRouting
-public import TNLean.MPS.Tensor.VaryingBond.Staircase
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.Unitary
+public import QICLean.ManyBody.Sites.PlacedConfiguration
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+import QICLean.Circuit.Compile.SwapRouting
+import TNLean.MPS.Tensor.VaryingBond.Staircase
 
 /-!
 # The unitary of one block as a circuit of depth `O(q)`

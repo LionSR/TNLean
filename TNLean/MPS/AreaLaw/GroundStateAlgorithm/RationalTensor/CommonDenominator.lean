@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.RationalCoordinates
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalTensorApproximation
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergy
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
+public import QICLean.Channel.BoundarySDP.RationalMatrixCodes
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalStorage
 
 /-!
 # Common denominators for rational tensor contractions

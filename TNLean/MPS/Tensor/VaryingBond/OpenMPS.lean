@@ -5,11 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.Channel.Schmidt.Rank
 public import QICLean.ManyBody.Sites.CutMatrix
 public import QICLean.ManyBody.Sites.Lattice.Chain
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC

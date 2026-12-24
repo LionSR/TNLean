@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedAveragingBondState
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # G-injectivity for arbitrary edge orientations

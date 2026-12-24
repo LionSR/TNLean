@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.TransportRound
+import QICLean.Channel.OperatorMean.Derivative
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # The literal scan energy sum

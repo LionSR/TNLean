@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-public import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Coherent bond states under restoration of representation multiplicities

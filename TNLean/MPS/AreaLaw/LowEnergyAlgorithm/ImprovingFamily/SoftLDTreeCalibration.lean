@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Parameterized fourth-order soft-truncation scalar calibration (ALVV)
@@ -238,7 +239,10 @@ private lemma fourthOrder_residual_le_of_scale {q ell : ℕ} {g etaMax C_ell K_r
     3 * ((8 * C) * Real.exp (-(T - V) / 8) + (t / (4 : ℝ)) * (T / t) ^ 4) ≤ Bres := by
   intro t Bres T
   set S := fourthOrderLogScale q g etaMax
-  obtain ⟨hS20, hlogeS, _, hlog_invg⟩ := fourthOrderLogScale_bounds hq hg hg1 hetaMax
+  obtain ⟨hS20, hlogeS, _, hlog_invg⟩ :
+      20 ≤ S ∧ Real.log (etaMax + 3) ≤ S ∧ Real.log ((q : ℝ) / g) ≤ S ∧ Real.log (g⁻¹) ≤ S :=
+    fourthOrderLogScale_bounds hq hg hg1 hetaMax
+  clear_value S
   have hE3 : (3 : ℝ) ≤ etaMax + 3 := by linarith only [hetaMax]
   have hK0 : 0 < K_res := by linarith only [hK_lo]
   have hC0 : 0 < C_ell := by linarith only [hC_lo]
@@ -428,6 +432,7 @@ theorem fourthOrder_scalar_calibration_of_scale {q : ℕ} {g etaMax C_ell K_res 
     have hceil : (ell : ℝ) ≤ X + 1 := (Nat.ceil_lt_add_one (by positivity)).le
     have h2X : (2 * C_ell) * (etaMax + 3) ^ 2 * S ^ 2 / g = 2 * X := by dsimp only [X]; ring
     rw [h2X]; linarith only [hceil, hbase_ge]
+  clear_value ell
   have hell100R : (100 : ℝ) ≤ (ell : ℝ) := by linarith only [hell_lo, hbase_ge]
   have hell100 : 100 ≤ ell := by exact_mod_cast hell100R
   have hell0 : (0 : ℝ) < (ell : ℝ) := by linarith only [hell100R]
@@ -543,7 +548,8 @@ theorem fourthOrder_cluster_order_and_bond_of_scale {q N : ℕ} {g etaMax C_ell 
   change 100 ≤ ell at hell100; change Msoft ≤ 30 * (ell : ℝ) at hM_hi
   change etaMax + 34 ≤ Msoft at hM_lo; change 0 < xi at hxi_pos; change xi ≤ 1 at hxi_one
   change xi = g ^ 4 / (K_xi * (Msoft + 8)) at hxi_eq
-  obtain ⟨_, _, _, hlog_invg⟩ := fourthOrderLogScale_bounds hq hg hg1 hetaMax
+  change 20 ≤ S at hS20
+  have hlog_invg : Real.log (g⁻¹) ≤ S := (fourthOrderLogScale_bounds hq hg hg1 hetaMax).2.2.2
   have hell100R : (100 : ℝ) ≤ (ell : ℝ) := by exact_mod_cast hell100
   have hell0 : (0 : ℝ) < (ell : ℝ) := by linarith only [hell100R]
   have hqR : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
@@ -578,6 +584,7 @@ theorem fourthOrder_cluster_order_and_bond_of_scale {q N : ℕ} {g etaMax C_ell 
     (Real.log_le_log hell0 (by nlinarith only [hqR, hell0])).trans
       (log_q_mul_ell_le_of_scale hq hg hg1 hetaMax (by linarith only [hC_lo]) hC_hi hell0 hell_hi
         hS20)
+  clear_value xi Msoft t ell S
   have hneg_log_inner : -Real.log (Real.log (1 + xi / (t * (2 : ℝ) ^ 5))) ≤ 20 * S := by
     have h1 := Real.log_le_log (by positivity) hhalf_log
     have h2 : -Real.log ((xi / (t * (2 : ℝ) ^ 5)) / 2) = Real.log (2 * (t * (2 : ℝ) ^ 5) / xi) := by
@@ -619,6 +626,7 @@ theorem fourthOrder_cluster_order_and_bond_of_scale {q N : ℕ} {g etaMax C_ell 
       linarith only [hlogN_pos, hS20]
   refine ⟨horder_le, ?_⟩
   have horder1 : (1 : ℝ) ≤ (order : ℝ) := by exact_mod_cast le_max_left 1 _
+  clear_value order
   have hB2_le : ((B + 2 : ℕ) : ℝ) ≤ 12 * (order : ℝ) ^ 2 * (q : ℝ) ^ order := by
     have hBform : ((B + 2 : ℕ) : ℝ) = 10 * (order : ℝ) ^ 2 * (q : ℝ) ^ order + 2 := by
       dsimp only [B]; push_cast; ring

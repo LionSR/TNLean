@@ -5,10 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Algebra.Star.StarAlgHom
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.BasedRingEquiv
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Basic
+import Mathlib.Analysis.Normed.Ring.Lemmas
+import Mathlib.Basic.Real.Star
 
 /-!
 # Duality anti-involution, positivity, and Perron–Frobenius homomorphism on fusion rings

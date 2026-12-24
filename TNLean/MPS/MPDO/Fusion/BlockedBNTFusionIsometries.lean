@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPDO.Fusion.BNTFusionIsometries
-public import TNLean.MPS.Operator.PairAlphabet
 public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 
 /-!
 # Blocking the length-independent BNT fusion isometries

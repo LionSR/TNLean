@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
-public import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
 
 /-!
 # Deriving the local time-reversal certificate from the actual coarse factors

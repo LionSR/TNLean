@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.DependentProducts
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import QICLean.Algebra.Combinatorics.DependentProducts
 
 /-!
 # Canonical projector coordinates for actual twisted regular regions

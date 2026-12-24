@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Template.Rows
-public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-public import Mathlib.Data.Int.Interval
+public import QICLean.ManyBody.Sites.Template.Defs
+import QICLean.ManyBody.Sites.Template.Rows
 
 /-!
 # Chambers of finitely many axis-parallel lines

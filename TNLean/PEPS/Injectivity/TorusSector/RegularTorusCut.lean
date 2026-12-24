@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
-public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 
 /-!
 # Graph contraction of actual regular torus closures

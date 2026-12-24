@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
 
 /-!
 # Kernel descent for the blocked-region tensor

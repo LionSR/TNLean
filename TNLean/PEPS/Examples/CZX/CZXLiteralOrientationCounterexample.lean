@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.CZX.CZX
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Literal printed bond orientation of the CZX PEPS fails to produce the plaquette state

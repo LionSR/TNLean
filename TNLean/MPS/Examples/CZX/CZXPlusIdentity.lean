@@ -6,8 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.CZX.CZXTensor
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # CZX plus identity: a non-simple fusion with length-oscillating integer coefficients
