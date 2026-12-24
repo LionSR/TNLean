@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Information.AngularInformationFromCollar
-public import TNLean.PEPS.Approximation.Information.CellConditionalInformationFromGap
+public import TNLean.PEPS.Approximation.Information.AngularInformationFromGap
 public import TNLean.PEPS.Approximation.Information.RangeInformationReset
 public import TNLean.PEPS.AreaLaw.RangeSquareGroundState
 
@@ -23,9 +22,8 @@ The proof of Proposition 3.4 uses the Hamiltonian only through two estimates for
 the family: the cell bound of Lemma 3.2 on the square (`SquareCellInformationBound`) and the
 information reset of Lemma 3.3 (`SquareResetBound`). For any family with these two estimates the
 proposition is `isAngularScale_of_bounds`, in
-`TNLean.PEPS.Approximation.Information.AngularInformationFromCollar`, which also gives the range-one
-statements. This file supplies the two estimates for the
-range-`R` family: the cell bound from the integer-domain bound at range `R`
+`TNLean.PEPS.Approximation.Information.AngularInformationOfBounds`. This file supplies the two
+estimates for the range-`R` family: the cell bound from the integer-domain bound at range `R`
 (`cell_conditionalMutualInformation_le_closed`), and the reset from Lemma 3.3 at range `R`
 (`ManyBody.PlaneInteraction.information_reset_of_rangeResetThreshold_le`), both read in
 the coordinates of the square.
@@ -63,26 +61,11 @@ open ManyBody (supDist)
 
 noncomputable section
 
-
 namespace TNLean.PEPS.Approximation
 
 open TNLean.PEPS.AreaLaw AngularGrid
 
 /-! ### The two estimates at range `R` -/
-
-/-- **The cell bound of Lemma 3.2 at range `R` for the range-`R` family,** with the closed-form
-constants `cellInformationConstantClosed q R J Δ c` and `cellInformationExponentClosed q R J Δ c`.
-The manuscript states Lemma 3.2 for range one only; this extends it to range `R`.
-Source: `02-information.tex`, Lemma 3.2, lines 161–311. -/
-theorem IsRangeSquareGroundState.squareCellInformationBound {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) {c : ℝ} (hc : 0 < c) :
-    SquareCellInformationBound q (IsRangeSquareGroundState q R J Δ) c
-      (cellInformationConstantClosed q R J Δ c) (cellInformationExponentClosed q R J Δ c) := by
-  intro s hs o m₀ A hm₀ L Ω hΩ
-  obtain ⟨H, hH, hHJ, E₀, hΩ', hgap, hspan⟩ := hΩ
-  exact cell_conditionalMutualInformation_le_square_of_rectangle Ω o m₀ A
-    (cell_conditionalMutualInformation_le_closed hq hJ hΔ hc s hs (o - (1, 1)) m₀ A hm₀
-      (rectangularDomain L L) H hH hHJ E₀ (ManyBody.rectangleAreaLawState Ω) hΩ' hgap hspan)
 
 /-- The mutual information of a state of the square equals that of its placement on the integer
 square, for the corresponding sets of sites. -/
@@ -155,34 +138,6 @@ def rangeAngularThreshold (q R : ℕ) (J Δ a A₀ : ℝ) (m₀ : ℕ) (p : ℝ)
         (angularClearance a (angularMargin a) (angularCellSide a))))
     (rangeResetThreshold q R J Δ p)
 
-/-- The closed form `D_R = 2400 C_{p,R} / min(a, 1)` of the slope of Proposition 3.4 at
-range `R`. -/
-theorem rangeAngularScale_eq (R : ℕ) {J Δ a p : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (ha : 0 < a)
-    (hp : 0 < p) :
-    rangeAngularScale R J Δ a p = 2400 * rangeResetWidth R J Δ p / min a 1 := by
-  have hm : 0 < min a 1 := lt_min ha one_pos
-  have hm1 : min a 1 ≤ 1 := min_le_right _ _
-  have hCp : 1 ≤ rangeResetWidth R J Δ p := by
-    have := rangeResetRadius_pos R hJ hΔ (by linarith : 0 ≤ 2 * p + 10)
-    have : (0 : ℝ) ≤ R := Nat.cast_nonneg R
-    unfold rangeResetWidth; linarith
-  have h1 : 12 * rangeResetWidth R J Δ p / angularMargin a =
-      2400 * rangeResetWidth R J Δ p / min a 1 := by
-    unfold angularMargin
-    field_simp
-    ring
-  have h2 : 1 / angularCellSide a = 1600 / min a 1 := by
-    unfold angularCellSide angularMargin
-    field_simp
-    ring
-  have hX : 1 ≤ 2400 * rangeResetWidth R J Δ p / min a 1 := by
-    rw [le_div_iff₀ hm]
-    linarith
-  have hY : 1600 / min a 1 ≤ 2400 * rangeResetWidth R J Δ p / min a 1 :=
-    div_le_div_of_nonneg_right (by linarith) hm.le
-  unfold rangeAngularScale angularCellResetSlope
-  rw [h1, h2, max_eq_left hY, max_eq_right hX]
-
 /-- **Proposition 3.4 at range `R`, at closed-form constants.** For `q ≥ 1`, `J ≥ 0`,
 `Δ > 0`, `a > 0`, `m₀ ∈ ℕ` and an integer `p > 0`, every slope
 `D ≥ rangeAngularScale R J Δ a p` and every threshold `L₀ ≥ rangeAngularThreshold q R J Δ a A₀ m₀ p`
@@ -198,11 +153,8 @@ theorem isAngularScale_range_closed_le {q R : ℕ} (hq : 1 ≤ q) {J Δ : ℝ} (
     (hL₀ : rangeAngularThreshold q R J Δ a A₀ m₀ p ≤ L₀) :
     IsAngularScale q (IsRangeSquareGroundState q R J Δ) a A₀ m₀ p D L₀ := by
   have hp' : (0 : ℝ) < p := by exact_mod_cast hp
-  obtain ⟨ha', ha'a, hd, hda', -⟩ := angularMargin_cellSide_bounds ha
-  have hc : 0 < angularClearance a (angularMargin a) (angularCellSide a) :=
-    div_pos (angular_clearance_pos ha' ha'a hda') hd
   exact isAngularScale_of_bounds (fun _ _ hΩ ↦ hΩ.norm_eq_one) ha m₀ hp
-    (IsRangeSquareGroundState.squareCellInformationBound hq hJ hΔ hc)
+    (IsRangeSquareGroundState.squareCellInformationBound hq hJ hΔ (angularClearance_pos ha))
     (IsRangeSquareGroundState.squareResetBound hq hJ hΔ hp')
     (cellInformationConstantClosed_pos q R J Δ _)
     (cellInformationExponentClosed_pos q R J Δ _).le (rangeResetWidth_pos R hJ hΔ hp') hD hL₀

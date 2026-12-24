@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.SharpMomentScale
-public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 
 /-!
 # Scalar ingredients for the final sharp collar comparison
@@ -115,13 +114,6 @@ theorem ScannerExponents.bandCount_le_rpow_of_scaleFactsThreshold_le (X : Scanne
     mul_nonneg (show (0 : ℝ) ≤ X.K n from Nat.cast_nonneg _)
       (show (0 : ℝ) ≤ X.m n from Nat.cast_nonneg _)]
 
-/-- The upper power of the literal rounded band count, complementing the
-accepted lower power. No asymptotic replacement of either floor is made. -/
-theorem ScannerExponents.eventually_bandCount_le_rpow (X : ScannerExponents) :
-    ∀ᶠ n : ℕ in atTop, 2 ≤ n ∧
-      (X.K n : ℝ) ≤ (n : ℝ) ^ (1 - X.ell - X.mu) :=
-  eventually_atTop.2 ⟨_, fun _ => X.bandCount_le_rpow_of_scaleFactsThreshold_le⟩
-
 /-- The explicit threshold of the final per-band scale bounds: the scale-facts threshold of
 the final exponents and `2 ≤ n^(1/4000)` (`08-scanner.tex`, lines 32--41 and 839--865). -/
 noncomputable def finalSharpScaleThreshold : ℕ :=
@@ -183,24 +175,6 @@ theorem finalSharp_scale_bounds_of_finalSharpScaleThreshold_le {n : ℕ}
         norm_num [Exponents.scannerOmega]
   · rw [Real.rpow_neg hnpos.le, one_div]
     simpa only [one_div] using inv_anti₀ (by norm_num) ht
-
-/-- The actual rounded source scales have the two required per-band bounds,
-and the prescribed final fraction is eventually at most one half. The fixed
-coefficient precedes the system size; no physical datum enters it. -/
-theorem exists_finalSharp_scale_bounds :
-    ∃ Ca : ℝ, 1 ≤ Ca ∧ ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      let L := Nat.floor ((n : ℝ) ^ (1 - (Exponents.scannerEll : ℝ)))
-      let m := Nat.floor ((n : ℝ) ^ (Exponents.scannerMu : ℝ))
-      let K := L / (8 * m)
-      let W := (n : ℝ) ^ (Exponents.scannerOmega : ℝ)
-      let a := W / (K : ℝ)
-      1 ≤ K ∧ 0 < a ∧
-        a ≤ Ca * (n : ℝ) ^ (-37497 / 50000 : ℝ) ∧
-        1 / a ≤ (n : ℝ) ^ (37497 / 50000 : ℝ) ∧
-        0 < (n : ℝ) ^ (-(1 / 4000 : ℝ)) ∧
-        (n : ℝ) ^ (-(1 / 4000 : ℝ)) ≤ 1 / 2 :=
-  ⟨32, by norm_num, _, two_le_finalSharpScaleThreshold,
-    fun _ => finalSharp_scale_bounds_of_finalSharpScaleThreshold_le⟩
 
 /-- The quantitative source trace budget has its actual fixed coefficient.
 The first limit is unrelated to this system-size estimate. -/

@@ -487,7 +487,7 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[Descendants of one initial mark through finitely many generations]
     \label{thm:area_law_repair_root_prefix_count}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_repairMarkAncestor_prefix_layer_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.repairMarkAncestor_prefix_layer_le}
     \leanok
     \uses{def:area_law_repair_stage,def:area_law_repair_ancestors,lem:area_law_repair_metric_invariants}
     For every $S_*>1$, there exists $K>0$ (depending only on $S_*$) such that for any repair
@@ -515,7 +515,7 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 \begin{lemma}[A uniform bound for marks in finitely many generations]
     \label{thm:area_law_repair_total_mark_prefix_count}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_repairStage_markIndex_prefix_bound}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.repairStage_markIndex_prefix_le}
     \leanok
     \uses{def:area_law_hamiltonian,def:area_law_repair_stage,lem:area_law_repair_metric_invariants}
     For every $S_*>1$, there exists $M>0$ such that for any $o\in\mathbb R^2$, finite
@@ -577,20 +577,3 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
     forces $K_{j+n}=\varnothing$.
 \end{proof}
 
-% Source: 10-geometry.tex, initial marks, lines 325--363,
-% geometry:trim-margins, lines 380--394, and geometry:repair-induction,
-% termination argument, lines 538--541.
-\begin{lemma}[Thresholds for a common empty generation]
-    \label{thm:area_law_repair_uniform_empty_thresholds}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_uniform_isEmpty_repairStage_markIndex}
-    \leanok
-    \uses{lem:area_law_repair_metric_choice,thm:area_law_repair_common_empty_generation}
-    For every $0<a_0\le1/4$ there exists $T$ such that for every $S_*\ge T$ and width $C_0$
-    there exists $K$ such that for every finite domain, cut, and $k_0\ge K$, some generation
-    $N\ge0$ satisfies $K_N=\varnothing$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:area_law_repair_metric_choice,thm:area_law_repair_common_empty_generation}
-    Immediate from Lemma~\ref{lem:area_law_repair_metric_choice} and
-    Lemma~\ref{thm:area_law_repair_common_empty_generation}.
-\end{proof}

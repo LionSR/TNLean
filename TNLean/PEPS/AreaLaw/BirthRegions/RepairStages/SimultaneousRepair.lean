@@ -117,24 +117,6 @@ theorem repairHalfSide_le_of_repairMarginThreshold_le {a₀ S : ℝ} (ha₀ : 0 
   rw [one_mul, Real.rpow_one] at h
   exact (repairHalfSide_le_rpow hS0).trans h
 
-/-- For every positive constant `a₀`, the removal half-side is eventually at
-most `(a₀ / 1000) S`; the threshold is `repairMarginThreshold a₀`.
-Source: area-law Section 11, `geometry:trim-margins`, lines 386–391. -/
-theorem eventually_repairHalfSide_le {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    ∀ᶠ S in Filter.atTop, repairHalfSide S ≤ a₀ / 1000 * S :=
-  Filter.eventually_atTop.2 ⟨repairMarginThreshold a₀,
-    fun _ hS ↦ repairHalfSide_le_of_repairMarginThreshold_le ha₀ hS⟩
-
-/-- For every positive constant `a₀`, all sufficiently large scales satisfy the
-three removal margins `S ^ ρ₀ / 2 ≤ d(S) ≤ S ^ ρ₀` and `d(S) ≤ (a₀ / 1000) S`;
-a stopping scale `S_*` may be taken as large as required.
-Source: area-law Section 11, `geometry:trim-margins`, lines 380–391. -/
-theorem eventually_repairHalfSide_margins {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    ∀ᶠ S in Filter.atTop, 1 / 2 * S ^ (Exponents.rho : ℝ) ≤ repairHalfSide S ∧
-      repairHalfSide S ≤ S ^ (Exponents.rho : ℝ) ∧ repairHalfSide S ≤ a₀ / 1000 * S := by
-  filter_upwards [eventually_repairHalfSide_le ha₀, Filter.eventually_gt_atTop 0] with S h hS
-  exact ⟨half_rpow_le_repairHalfSide hS, repairHalfSide_le_rpow hS, h⟩
-
 /-- The closed removal square about a mark at its assigned parent scale.
 The product metric is the maximum of the two coordinate distances.
 Source: area-law Section 11, `geometry:trim-radius`, lines 398–399. -/
