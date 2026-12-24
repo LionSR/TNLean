@@ -1,0 +1,58 @@
+# Parallel variants of one theorem
+
+Two developments in the tensor-network core stated the same theorem several times under
+slightly different hypotheses. Each now has one statement, from which the printed forms follow.
+
+## Symmetry of the isometric deformation
+
+Source: Schuch, Pérez-García and Cirac, lines 645–676. The source works with several blocks, a
+symmetry up to phase, and trace-preserving normalization. Beside that development stood a copy
+for one block, exact symmetry and the unital normalization, which
+`docs/paper-gaps/spc11_isometric_symmetry_unitary_virtual.tex` already described as not needed for
+the source assertion. It was removed, together with four theorems asserting that a sum of
+symmetric local terms is symmetric when the symmetry of the terms is supplied; the two summation
+lemmas give these directly.
+
+Removed from `MPS/ParentHamiltonian/Deformation/IsometricDeformationSymmetry.lean`:
+
+- the `SingleBlockUnitalCovariance` section: `exists_unitary_virtual_of_isOnSiteSymmetric`,
+  `exists_blockPhysicalMatrix_unitary_covariance_of_isOnSiteSymmetric`,
+  `commute_leftPolarPhysicalFactor_of_isOnSiteSymmetric`,
+  `exists_isometricDeformationBlocks_unitary_covariance_of_isOnSiteSymmetric`;
+- the supplied-symmetry sums: `isometricDeformation_hamiltonian_translationInvariant_commute`,
+  `isometricDeformation_hamiltonian_chainTranslates_commute`,
+  `hamiltonian_parentRingInteraction_isometricDeformation_commute`,
+  `hamiltonian_parentChainInteraction_isometricDeformation_commute`;
+- the single-block theorems with suffix `_of_isOnSiteSymmetric` for the ground space, the local
+  interaction, the translation-invariant and open sums, and the parent Hamiltonians.
+
+## Compression of a family of distributed constructions
+
+Source: polynomial-PEPS manuscript, Theorem 5.2 and Remark 5.3. The theorem was stated for
+explicit or existential constants, for bounds on each coefficient or on the coefficient sum, and
+for equal or separate arity and lifetime bounds. The general statement has explicit constants, a
+bound on the coefficient sum, and separate arity `a` and lifetime `b`. The arity is now carried
+through the whole argument, so the incidence bound `2 b (a - 1)` is no longer proved a second time
+for the finished network. A bound on each coefficient gives one on the sum by multiplying with the
+number of monomials. The printed Theorem 5.2 remains as `exists_uniform_sampled_network`.
+
+Removed from `Network/SampledApproximation/`:
+
+- `UniformApproximateNetworkBounds`: `exists_uniform_sampled_approximate_network_bounds`;
+- `UniformApproximateSampledNetwork`: `compressionPrefactor`, `compressionExponent`, their
+  positivity lemmas and their comparisons with `sumCompressionPrefactor` and
+  `sampledNetworkExponent`, and `uniform_approximate_sampled_network_of_le`;
+- `DistributedGateMapConstruction`: `uniform_sampled_network_of_le`,
+  `exists_uniform_sampled_network_of_arity_lifetime`,
+  `exists_uniform_sampled_network_sub_pure_le`, the equal-bound form of
+  `uniform_sampled_network_of_sum_le` (the name now denotes the former
+  `uniform_sampled_network_of_sum_le_of_arity_lifetime`),
+  `card_incidentSourceDensityLinks_le_of_arity_lifetime` and
+  `card_incidentPhysicalFirstDensityLinks_le_of_arity_lifetime` (now the statements without the
+  suffix in `ActualNetworkResourceCoupling`);
+- `ActualNetworkResourceCoupling`: `card_sourceNetworkAlphabet_le_of_power_bounds`,
+  `card_physicalFirstNetworkAlphabet_le_power`, `card_incidentPhysicalFirstLinks_le`,
+  `exists_original_gate_of_physicalFirst_link`. These treated an arbitrary retained set of gate
+  occurrences; only the set of occurrences with a participant is ever used.
+
+Uses were checked in this repository only. The downstream repositories were not accessible.
