@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.AdjointAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TransferMetric
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointRotatedMixedPathGap
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.MetricMixedMPO
 
@@ -181,19 +181,6 @@ theorem rotatedJointMixedInteraction_commute_mpoWithBoundary {χ : ℕ}
   refine closure_minimal (fun t ht ↦ ?_) hclosed hγ
   change _ = _
   rw [rotatedJointMixedInteraction_eq_toMatrix'_parentInteraction A₀ A₁ R ht]
-  let F : Bool → MPOTensor (jointMixedPhysicalDim d₀ d₁ D₀ D₁) χ :=
-    fun b ↦ if b then MPOTensor.physicalAdjointTensor T else T
-  refine (MPOTensor.parentInteraction_matrix_commute_mpoWithBoundary_of_forall_isBoundaryCompatible
-    (T := F) (fun b ↦ ?_) (by norm_num) (fun b X ↦ ⟨!b, X.map (starRingEnd ℂ), ?_⟩) false X).eq
-  · cases b
-    exacts [hT t, hT' t]
-  · rw [MPOTensor.conjTranspose_mpoWithBoundary]
-    cases b
-    · rfl
-    · simp only [F, Bool.not_true, Bool.false_eq_true, ite_true, ite_false]
-      congr 1
-      funext ⟨i, j⟩
-      ext β α
-      simp [MPOTensor.physicalAdjointTensor]
+  exact ((hT t).commute_parentInteraction_mpoWithBoundary (hT' t) two_pos X).eq
 
 end MPSTensor.MPOSymmetry

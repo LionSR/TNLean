@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.Algebra.ActiveConfigurationGap
 public import TNLean.Algebra.ComplexOfInt
+public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CyclicSuccessor
 public import TNLean.Algebra.DirectSumFixedPoints
 public import TNLean.Algebra.FiniteHankelRank
@@ -14,6 +16,7 @@ public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.OrthogonalSectors
+public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -1934,6 +1937,7 @@ public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.GappedPath.CanonicalInjectiveGappedPath
+public import TNLean.MPS.Symmetry.GappedPath.ConvexGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSPhaseGaugeInvariance
@@ -1951,17 +1955,23 @@ public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
 public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.AdjointAction
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BlockBoundaryCompatibility
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixPath
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryGroupSpecialization
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundarySingleBlockObstruction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryZipperBlocked
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.MetricAdjointAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.PhysicalSimilarity
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.RingTreeData
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TransferMetric
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryBlocked
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPaddingGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularPhysicalPadding
+public import TNLean.MPS.Symmetry.MPOSymmetry.Action.UnitalBlockGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.DiagonalTwist
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
@@ -2075,9 +2085,13 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnla
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarEnlargedWeakHopf
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointRepS3WeakHopfParent
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointRotatedMixedPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointRotatedMixedPathGap
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedMixedPathGap
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedSliceAdjoint
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointWeightedWeakHopfParent
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.MetricMixedMPO
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.MetricMixedPath
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ActiveMixedWeakHopfObstruction
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedHermitianGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
@@ -2152,6 +2166,8 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointU
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointMixedWeakHopfEndpointObstructions
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointNonisometricWeakHopfRealization
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MPOSymmetricGappedPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhaseClassification
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MetricPhasePath
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockActionBasisConvergence
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockCoupledPentagon

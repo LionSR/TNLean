@@ -56,6 +56,18 @@ theorem posSemidef_rotatedJointMixedInteraction (R)
       LinearMap.IsSymmetric.id.sub
         (Submodule.isSymmetricProjection_starProjection S).isSymmetric⟩).isPositive
 
+open scoped Matrix.Norms.L2Operator in
+theorem rotatedJointMixedInteraction_norm_le_one (R)
+    (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x)) (γ : ℝ) :
+    ‖rotatedJointMixedInteraction R A₀ A₁ γ‖ ≤ 1 := by
+  refine IsStarProjection.norm_le _ ⟨?_, (posSemidef_rotatedJointMixedInteraction R A₀ A₁ γ).1⟩
+  apply Matrix.toEuclideanLin.injective
+  let S := (blockInsertedBoundaryMap (rotatedJointMixedBase R A₀ A₁)
+    (fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ) 2).range
+  have h := (Submodule.isSymmetricProjection_starProjection S).isIdempotentElem.one_sub
+  rw [Matrix.toEuclideanLin_mul, toEuclideanLin_rotatedJointMixedInteraction]
+  exact h
+
 variable (A₀ : (x : Fin s) → MPSTensor d₀ (D₀ x)) (A₁ : (x : Fin s) → MPSTensor d₁ (D₁ x))
 
 theorem wordTupleSpanTop_rotatedJointMixedBase (hR : IsCrossingMetric R)
