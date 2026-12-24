@@ -100,19 +100,25 @@ lemma akltTensor_conjTranspose (k : Fin 3) :
   rw [Matrix.eta_fin_two (akltTensor k)ᴴ]
   fin_cases k <;> simp [akltTensor]
 
+/-- The AKLT transfer map in matrix entries: off-diagonal entries are multiplied by `-1/3`, and the
+diagonal entries are mixed. -/
+theorem aklt_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
+    Kraus.mapLM akltTensor X =
+      !![(X 0 0 + 2 * X 1 1) / 3, -X 0 1 / 3; -X 1 0 / 3, (2 * X 0 0 + X 1 1) / 3] := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by simpa using Complex.ofReal_sqrt_sq 2 (by norm_num)
+  have h3 : ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ ^ 2 = 1 / 3 := by
+    rw [inv_pow]; simpa using congrArg (·⁻¹) (Complex.ofReal_sqrt_sq 3 (by norm_num))
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, akltTensor, Matrix.mul_apply, Fin.sum_univ_two, div_eq_mul_inv] <;>
+    grind
+
 /-- The identity is a fixed point of the AKLT transfer map: `E(I) = I`. -/
 theorem aklt_transferMap_one :
     Kraus.mapLM akltTensor 1 = 1 := by
-  have h : (↑(1 / Real.sqrt 3) : ℂ) * ↑(1 / Real.sqrt 3) +
-      ↑(Real.sqrt 2 / Real.sqrt 3) * ↑(Real.sqrt 2 / Real.sqrt 3) = 1 := by
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add, div_mul_div_comm,
-      div_mul_div_comm, Real.mul_self_sqrt (by norm_num), Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_three, akltTensor_conjTranspose,
-    akltTensor_zero, akltTensor_one, akltTensor_two, Matrix.mul_one]
-  generalize (↑(1 / Real.sqrt 3) : ℂ) = x at h
-  generalize (↑(Real.sqrt 2 / Real.sqrt 3) : ℂ) = y at h
-  simp [Matrix.one_fin_two, h]
+  rw [aklt_transferMap_apply]
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num
 
 /-! ### Normality (2-block injectivity) -/
 

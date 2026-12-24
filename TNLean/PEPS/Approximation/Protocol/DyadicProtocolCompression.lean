@@ -139,20 +139,6 @@ def toDistributedConstruction (hL : 0 < L) :
   norm_initialVector := D.norm_initialVector
   circuit := (D.chain D.changes).comp (OriginalCircuit.relabel fun p ↦ (D.finalSystemEquiv p).symm)
 
-/-- Every property of the composed changes that passes to a relabelling of the bases of the
-output holds for the circuit of the protocol read as a distributed construction, which only
-relabels its final memory as the physical and private registers.
-Source: Polynomial-PEPS manuscript (Sept 24 2026), `07-assembly.tex:45–49`. -/
-theorem toDistributedConstruction_circuit_induction (hL : 0 < L)
-    (Q : ∀ (X Y : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)], OriginalCircuit X Y → Prop)
-    (hrel : ∀ (X Y Z : P → Type) [∀ p, Fintype (X p)] [∀ p, DecidableEq (X p)]
-      [∀ p, Fintype (Y p)] [∀ p, DecidableEq (Y p)] [∀ p, Fintype (Z p)]
-      [∀ p, DecidableEq (Z p)] (w : OriginalCircuit X Y) (e : ∀ p, Z p ≃ Y p), Q X Y w →
-        Q X Z (w.comp (OriginalCircuit.relabel e)))
-    (h : Q _ _ (D.chain D.changes)) : Q _ _ (D.toDistributedConstruction hL).circuit :=
-  hrel _ _ _ _ _ h
-
 /-- Every nonprivate gate of the protocol circuit has the participating set of a nonprivate gate
 of one change.
 Source: Polynomial-PEPS manuscript (Sept 24 2026), Proposition 7.1, item 2,

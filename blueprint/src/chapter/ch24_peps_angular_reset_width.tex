@@ -45,8 +45,11 @@ allow arbitrary fixed real values.
     \lean{TNLean.PEPS.Approximation.reset_scale_polylog_le_of_resetPolylogScale_le}
     \leanok
     \uses{def:peps_angular_reset_width_constants}
-    Let $K,C_3\in\mathbb R$ and $c>0$. For every $s\ge S(K,C_3,c)$, the bound
-    (\ref{eq:peps_reset_polylog_width}) holds.
+    Let $K,C_3\in\mathbb R$ and $c>0$. For every $s\ge S(K,C_3,c)$,
+    \begin{align}
+        C_3(1+\log s)^K\le \frac c2s.
+        \label{eq:peps_reset_polylog_width}
+    \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -55,23 +58,6 @@ allow arbitrary fixed real values.
     comparison of a real power of the logarithm with a larger power gives
     $\max\{C_3,0\}(1+\log s)^K\le\frac{c}{2e}\,es=\frac c2s$, and
     $C_3\le\max\{C_3,0\}$.
-\end{proof}
-
-\begin{lemma}[Sublinear polylogarithmic width]
-    \label{thm:peps_reset_polylog_width}
-    \lean{TNLean.PEPS.Approximation.exists_reset_scale_polylog_le}
-    \leanok
-    There is a real $S\ge1$ such that, for every $s\ge S$,
-    \begin{align}
-        C_3(1+\log s)^K\le \frac c2s.
-        \label{eq:peps_reset_polylog_width}
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_reset_polylog_width_explicit,def:peps_angular_reset_width_constants}
-    Take $S=S(K,C_3,c)\ge1$ in
-    Lemma~\ref{thm:peps_reset_polylog_width_explicit}.
 \end{proof}
 
 \begin{lemma}[Uniform width at every scale, with an explicit threshold]
@@ -99,32 +85,6 @@ allow arbitrary fixed real values.
     $c>0$ and $s\ge1$.
 \end{proof}
 
-\begin{lemma}[Uniform width at every scale]
-    \label{thm:peps_angular_reset_uniform_width}
-    \lean{
-        TNLean.PEPS.Approximation.exists_angular_reset_width_bound_of_slope,
-        TNLean.PEPS.Approximation.exists_angular_reset_width_bound
-    }
-    \leanok
-    Fix $D>0$ with $D\ge4C_4/c$. There is a real $L_0\ge2$ such that,
-    for every real $L\ge L_0$, one has $e^{\max(K,1)}\le D\log L$,
-    and for every real $s\ge D\log L$,
-    \begin{align}
-        B(L,s)\le\frac{3c}{4}s<cs.
-        \label{eq:peps_angular_reset_uniform_width}
-    \end{align}
-    In particular one can choose $D=\max\{1,4C_4/c\}$ before choosing
-    $L_0$. Once the coefficients and exponent are fixed, both choices are independent
-    of $L$ and $s$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_angular_reset_uniform_width_explicit,def:peps_angular_reset_width_constants}
-    Take $L_0=L_{\rm w}(K,C_3,c,D)\ge2$ in
-    Lemma~\ref{thm:peps_angular_reset_uniform_width_explicit}; for the second
-    statement take $D=\max\{1,4C_4/c\}$.
-\end{proof}
-
 \begin{corollary}[Fitting an upper-bounded reset width, with an explicit threshold]
     \label{cor:peps_angular_reset_width_fits_explicit}
     \lean{TNLean.PEPS.Approximation.angular_reset_width_lt_of_threshold_le}
@@ -140,16 +100,3 @@ allow arbitrary fixed real values.
     $w\le B(L,s)\le\frac{3c}{4}s<cs$.
 \end{proof}
 
-\begin{corollary}[Fitting an upper-bounded reset width]
-    \label{cor:peps_angular_reset_width_fits}
-    \lean{TNLean.PEPS.Approximation.exists_angular_reset_width_lt_of_slope}
-    \leanok
-    With the same fixed constants, any width function bounded above by
-    $B(L,s)$ is strictly smaller than $cs$ throughout the stated range.
-\end{corollary}
-\begin{proof}
-    \leanok
-    \uses{cor:peps_angular_reset_width_fits_explicit,def:peps_angular_reset_width_constants}
-    Take $L_0=L_{\rm w}(K,C_3,c,D)\ge2$ in
-    Corollary~\ref{cor:peps_angular_reset_width_fits_explicit}.
-\end{proof}

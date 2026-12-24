@@ -8,12 +8,10 @@ module
 public import TNLean.MPS.Examples.Weyl.Charges
 public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
 public import TNLean.MPS.Examples.Weyl.CyclicPhases
-public import TNLean.MPS.Examples.Weyl.LetterRelations
 public import TNLean.MPS.Examples.Weyl.LocalSpace
+public import TNLean.MPS.Examples.Weyl.OpenIntersection
 public import TNLean.MPS.Examples.Weyl.PeriodicKernel
 public import TNLean.MPS.Examples.Weyl.SectorModel
-public import TNLean.MPS.Examples.Weyl.SevenCyclicObstruction
-public import TNLean.MPS.Examples.Weyl.ShortOverlapBridges
 public import TNLean.MPS.Examples.Weyl.WeylSpans
 public import TNLean.MPS.Examples.Weyl.WeylWords
 
@@ -36,11 +34,6 @@ this is not a counterexample to an eventual fixed-tensor conclusion of that theo
   `MPSTensor.chainGroundSpace_le_of_local_le_restriction_intersection_submodules` (open-segment
   and cyclic-local iteration): global boundary-space membership from the seven-site constraints;
   PGVWC07, Theorem 12.
-* `MPSTensor.groundSpaceMap_mul_eq_of_restrict` and `MPSTensor.mem_groundSpace_succ_of_intertwine`
-  (inverting and growing back): the long-window intersections; arXiv:2011.12127, Section IV.C,
-  lines 2013–2078.
-* `MPSTensor.groundSpaceMap_injective_of_wordSpan_eq_top` (boundary map of a spanning length):
-  injectivity of the boundary map from degree eight on.
 * `MPSTensor.ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace`,
   `MPSTensor.groundSpace_hamiltonian_parentRingInteraction_eq_map_ker` and
   `MPSTensor.cyclicTranslateState_mem_chainGroundSpace` (periodic parent kernel): the periodic

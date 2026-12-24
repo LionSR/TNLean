@@ -608,8 +608,7 @@ theorem hasWordExpansion_of_compressed_two_one_fin_four
     exact hasWordExpansion_of_std S1 hIrr1 hForm1 hv1 hf1
 
 /-- **Unconditional `D = 4` `HasWordExpansion`**: every irreducible subspace `S ≤ M_4(ℂ)`
-satisfies `HasWordExpansion S`. Source: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+satisfies `HasWordExpansion S`. Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_fin_four
     (S : Submodule ℂ (Matrix (Fin 4) (Fin 4) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin 4 → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
@@ -683,8 +682,7 @@ theorem hasWordExpansion_of_irreducible_fin_four
       (hasWordExpansion_of_isKoszulSubspace ST hIrrT h31T h)
 
 /-- **Unified `HasWordExpansion` for all irreducible matrix subspaces of dimension `d ≤ 4`.**
-Source: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source: arXiv:1708.00029, Theorem 4.1, lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_le_four {d : ℕ} (hd : d ≤ 4)
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :

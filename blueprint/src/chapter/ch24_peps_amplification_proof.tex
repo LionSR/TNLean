@@ -286,7 +286,7 @@ comparison treats the two copies as additional sites.
 
 \begin{lemma}[The amplification radius is a power of the scale]
     \label{thm:al_amp_radius_bound}
-    \lean{TNLean.PEPS.AreaLaw.exists_amplificationRadius_le}
+    \lean{TNLean.PEPS.AreaLaw.amplificationRadius_le_coefficient_mul_rpow}
     \leanok
     \uses{def:area_law_amplification_time_radius}
     Let $g>0$, $C'\ge0$, $C_0\ge0$, $\alpha>0$, $0<\varepsilon\le2/5$, and
@@ -312,7 +312,7 @@ comparison treats the two copies as additional sites.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:area_law_amplification_of_radius_output,thm:al_amp_restoring_transport,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_constraint_omission,thm:al_lattice_product_truncation,thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:al_amp_radius_bound}
+    \uses{thm:al_amp_restoring_transport,thm:al_amp_constraint_word_lists,thm:al_lattice_excited_decay,thm:al_lattice_constraint_omission,thm:al_lattice_product_truncation,thm:area_law_amplification_scale_bounds,thm:al_amp_typical_projectors,thm:al_amp_ancilla_sites,thm:al_amp_supported_polar,thm:al_amp_enlarged_steps,thm:al_amp_radius_bound}
     If $q=0$ or $J<0$, a gapped ground vector exists only on $\Lambda=\varnothing$.
     Otherwise fix $p=10^6$, $\alpha=p/(p+1)$, and $K=4(M+2)$. At scale $n$, set
     $w=n^{3/5}$, $\mathcal I=I_\Omega(X:\Lambda\setminus S_0)$, and $\delta=n^{-2K}$,
@@ -337,14 +337,13 @@ comparison treats the two copies as additional sites.
     via (\ref{eq:al_amp_enlarged_mi_bound}),
     $I_\Omega(X':J)\le 24(1+C_0\log q)\,n^{-M}$ for every $X'\subseteq X$ and
     $J\subseteq\Lambda\setminus N_{2r}^\Lambda(S_0)$. Finally,
-    Lemma~\ref{thm:area_law_amplification_of_radius_output} yields the
+    Lemma~\ref{thm:area_law_amplification_cut_clearance} yields the
     cut-clearance form.
 \end{proof}
 
 \begin{lemma}[Amplification at the constants of its proof]
     \label{thm:area_law_amplification_explicit}
-    \lean{TNLean.PEPS.AreaLaw.amplificationBound_explicit,
-        TNLean.PEPS.AreaLaw.amplificationBoundAt_explicit}
+    \lean{TNLean.PEPS.AreaLaw.amplificationBoundAt_explicit}
     \leanok
     \uses{def:area_law_amplification_bound}
     Let $q,R\in\mathbb N$, $J\in\mathbb R$, $\Delta>0$, $C_0>0$, and
@@ -362,21 +361,3 @@ comparison treats the two copies as additional sites.
     constructed in the proof of Theorem~\ref{thm:area_law_amplification}.
 \end{proof}
 
-\begin{lemma}[Uniform area law from the collar and two-family bounds]
-    \label{thm:area_law_conditional_collar_two_families}
-    \lean{TNLean.PEPS.AreaLaw.uniformAreaLaw_of_collar_twoFamilies}
-    \leanok
-    \uses{def:area_law_collar_bound,def:area_law_two_family_decomposition}
-    Suppose that for all $q\ge1$, $R\ge0$, and $J,\Delta>0$ there exist template
-    constants $D_0,C_{\rm tpl}$ satisfying the sublinear collar bound
-    (Definition~\ref{def:area_law_collar_bound}) and the two-family
-    decomposition (Definition~\ref{def:area_law_two_family_decomposition}). Then
-    Theorem~\ref{thm:openai_uniform_area_law} holds, proving Theorem~1.1 of
-    \cite{OpenAI2026AreaLaw} conditionally on Propositions~9.6 and~11.2.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_conditional_assembly,thm:area_law_amplification}
-    Combine Lemma~\ref{thm:area_law_conditional_assembly} with
-    Theorem~\ref{thm:area_law_amplification}.
-\end{proof}

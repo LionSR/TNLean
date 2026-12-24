@@ -48,8 +48,6 @@ correction and the final entropy comparison are not treated here.
 * `TNLean.PEPS.AreaLaw.restoringOperator_estimates`:
   `eq:amplification-operator-norm`, `eq:amplification-adjoint-error` and
   `eq:amplification-ground-component` for given failure probabilities `δ`.
-* `TNLean.PEPS.AreaLaw.exists_restoringOperator_estimates`: the same at all large
-  scales, with `w = n^(3/5)` and `δ = n^(-2K)`.
 
 ## References
 
@@ -527,61 +525,5 @@ theorem sqrt_rpow_neg_two_mul (n K : ℕ) :
   rw [Real.rpow_neg (Nat.cast_nonneg n),
     show (2 * K : ℝ) = ((2 * K : ℕ) : ℝ) by push_cast; ring, Real.rpow_natCast, pow_mul',
     ← inv_pow, Real.sqrt_sq (by positivity)]
-
-/-- **The restoring operator at large scales.** Fix `q ≥ 1`, a range `R`, a strength
-`J ≥ 0`, a gap `Δ > 0`, `C₀ ≥ 0` and an integer `K`. Beyond a threshold depending only on
-these data, the following holds at every scale `n` for every gapped ground vector `Ω` of
-a range-`R` Hamiltonian of strength `J` on a finite domain, every two disjoint regions
-`X, Y` such that `X`, `Y` and `S₀ = X ∪ Y` have at most `C₀ n` crossing edges each, and
-all unit blank vectors. With the typical projections at width `w = n^(3/5)`, the
-restoring and column operators have norm at most `exp ((𝓘 + 3w)/2)` with
-`𝓘 = I_Ω(X : Z')`, the physical ground component of `R₀ φ` has norm at most one, and
-`‖R₀^† L'^† η - φ‖ ≤ 3 n^(-K) + ‖L'^† Ω - Ω‖` for every physical operator `L'`.
-This combines `eq:amplification-typical-error` (`δ = n^(-2K)`) with
-`restoringOperator_estimates`. Source: `09-amplification.tex`, lines 304–447. -/
-theorem exists_restoringOperator_estimates (hq : 1 ≤ q) (R : ℕ) {J : ℝ}
-    (hJ : 0 ≤ J) {Δ : ℝ} (hΔ : 0 < Δ) {C₀ : ℝ} (hC₀ : 0 ≤ C₀) (K : ℕ) :
-    ∃ N : ℕ, 1 ≤ N ∧
-      ∀ (n : ℕ), N ≤ n → ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R)
-          (_ : ∀ X, (h.term X).IsHermitian) (_ : ∀ X, ‖h.term X‖ ≤ J)
-        (E₀ : ℝ) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ (X Y : Finset ↥Λ) (hXY : Disjoint X Y),
-          ((ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) X).card : ℝ) ≤ C₀ * n →
-          ((ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) Y).card : ℝ) ≤ C₀ * n →
-          ((ManyBody.edgeBoundary (ManyBody.planeDomainGraph Λ) (X ∪ Y)).card : ℝ) ≤ C₀ * n →
-          ∀ (sBlank xBlank eBlank : RegionalConfiguration q X → ℂ),
-            ‖WithLp.toLp 2 sBlank‖ = 1 → ‖WithLp.toLp 2 xBlank‖ = 1 →
-            ‖WithLp.toLp 2 eBlank‖ = 1 →
-            let w := (n : ℝ) ^ ((3 : ℝ) / 5)
-            let p := (ManyBody.regionState_isHermitian X Ω).eigenvalues
-            let E := Entropy.typicalSet p (ManyBody.regionEntropy Ω X) w
-            let T := typicalProjection Λ q Ω Y w
-            let Q := restoringCutProjection Ω X Y hXY w
-            let ψ := restoringVector Ω X Y hXY
-            let I := ManyBody.regionMutualInformation Ω X
-              (X ∪ Y)ᶜ
-            ‖ψ‖ = 1 ∧
-              ‖Entropy.restoringOperator E p sBlank xBlank Q T‖ ≤
-                Real.exp ((I + 3 * w) / 2) ∧
-              ‖Entropy.columnOperator E p sBlank eBlank Q T‖ ≤
-                Real.exp ((I + 3 * w) / 2) ∧
-              ‖Entropy.restoringGroundComponent E p sBlank xBlank Q T ψ‖ ≤ 1 ∧
-              ∀ L : Matrix ((RegionalConfiguration q X × RegionalConfiguration q Y) ×
-                  ({v // v ∉ X ∪ Y} → Fin q)) ((RegionalConfiguration q X ×
-                    RegionalConfiguration q Y) × ({v // v ∉ X ∪ Y} → Fin q)) ℂ,
-                ‖WithLp.toLp 2 ((Entropy.restoringGlobal E p sBlank xBlank Q T)ᴴ *ᵥ
-                    ((Entropy.restoringPhysicalLift L)ᴴ *ᵥ
-                      (Entropy.restoringRestored p ψ).ofLp)) -
-                  Entropy.restoringCopy sBlank xBlank ψ‖ ≤
-                  3 * ((n : ℝ) ^ K)⁻¹ + ‖WithLp.toLp 2 (Lᴴ *ᵥ ψ.ofLp) - ψ‖ := by
-  obtain ⟨N, hN1, hN⟩ := exists_typicalProjectors_three_cuts (J := J) hq R hJ hΔ hC₀ K
-  refine ⟨N, hN1, ?_⟩
-  intro n hn Λ h hh hhJ E₀ Ω hΩ hgap hspan X Y hXY hX hY hS sBlank xBlank eBlank hs hx he
-  have hfail := hN n hn Λ h hh hhJ E₀ Ω hΩ hgap hspan X Y (X ∪ Y) hX hY hS
-  have hmain := restoringOperator_estimates Ω hΩ X Y hXY ((n : ℝ) ^ ((3 : ℝ) / 5))
-    ((n : ℝ) ^ (-(2 * K : ℝ))) (hfail X (by simp)).2.2.2 (hfail Y (by simp)).2.2.2
-    (hfail (X ∪ Y) (by simp)).2.2.2 sBlank xBlank eBlank hs hx he
-  rwa [sqrt_rpow_neg_two_mul] at hmain
 
 end TNLean.PEPS.AreaLaw
