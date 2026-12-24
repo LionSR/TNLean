@@ -2,8 +2,8 @@
 
 \begin{lemma}[Eventual rounded clearance]
     \label{thm:area_law_rounded_clearance}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_rounded_clearance_threshold,
-        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.exists_rounded_clearance_threshold}
+    \lean{TNLean.PEPS.AreaLaw.Scan.rounded_clearance_of_threshold_le,
+        TNLean.PEPS.AreaLaw.Scan.ScannerExponents.rounded_clearance_of_threshold_le}
     \leanok
     Fix $C_2>0$, $C_r\ge0$, and $0<\ell<1$. There is an integer $S\ge1$
     such that, for every integer $s\ge S$, setting
@@ -30,27 +30,3 @@
     both stated bounds for every $D_0\ge1$.
 \end{proof}
 
-\begin{lemma}[Safe selected shell cells]
-    \label{thm:area_law_rounded_safe_shell_cells}
-    \lean{TNLean.PEPS.AreaLaw.Scan.exists_safe_shell_cells_of_rounded_scales}
-    \leanok
-    \uses{def:area_law_safe_rectangle,def:area_law_capped_dyadic_partition,def:area_template_dyadic_rectangle}
-    For the rounded scales of
-    Lemma~\ref{thm:area_law_rounded_clearance} and all parent sizes
-    $s\ge S$, whenever $j\le L$ and $2^{K_{\rm cap}}\le L$, every square selected
-    by the capped dyadic partition of $Q^{+j}\setminus Q$ is safe, and
-    every parent site has sup-norm distance strictly greater than
-    $2L+10r_0$ from every crossing-edge endpoint.
-    The dyadic cap exponent $K_{\rm cap}$ is independent of the scanner band count.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:area_law_rounded_clearance,thm:area_law_rectangle_shell_safe_cells}
-    For $s\ge S$, the rounded-clearance bound gives
-    \begin{align}
-        D_0L+L & =(D_0+1)L\le D_0s,
-    \end{align}
-    so Lemma~\ref{thm:area_law_rectangle_shell_safe_cells} makes every
-    selected square safe. Because safety of $Q$ gives strict distance
-    $>D_0s$, the second bound $2L+10r_0\le D_0s$ yields the asserted
-    strict endpoint clearance.
-\end{proof}

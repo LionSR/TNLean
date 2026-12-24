@@ -171,16 +171,20 @@ theorem rightCol_gaugeOfMatrix (P : MultiBlockCompression B S C)
   · intro h
     exact absurd (Finset.mem_univ (⟨b, j⟩ : BlockSpace D S P.z)) h
 
-/-- Membership in the flag of a reduction with an explicit gauge `G`: the coordinates `G v` at
-the slots of positions `≥ k` vanish. -/
+/-- Membership in the flag of a reduction with an explicit gauge `G`: the coordinates `G v`
+that `τ` assigns to the slots of positions `≥ k` vanish. -/
 theorem mem_flagVec_gaugeOfMatrix (P : MultiBlockCompression B S C)
     {τ : BlockSpace D S P.z ≃ Fin DB} {G Ginv : Matrix (Fin DB) (Fin DB) ℂ}
     {hG : G * Ginv = 1} {hG' : Ginv * G = 1}
-    (hgauge : P.gauge = gaugeOfMatrix τ G Ginv hG hG') (k : Fin (S.card + P.z + 1))
+    (hgauge : P.gauge = gaugeOfMatrix τ G Ginv hG hG') (pos : Fin DB → ℕ)
+    (hpos : ∀ n, (P.ord (τ.symm n).1).val = pos n) (k : Fin (S.card + P.z + 1))
     (v : Fin DB → ℂ) :
-    v ∈ flagVec P k ↔ ∀ y : BlockSpace D S P.z, k ≤ (P.ord y.1).castSucc → (G *ᵥ v) (τ y) = 0 := by
-  rw [mem_flagVec_iff, hgauge]
-  rfl
+    v ∈ flagVec P k ↔ ∀ n, k.val ≤ pos n → (G *ᵥ v) n = 0 := by
+  rw [mem_flagVec_iff, hgauge, ← τ.symm.forall_congr_right]
+  refine forall_congr' fun n => ?_
+  rw [Fin.le_def, Fin.val_castSucc, hpos]
+  change _ → (G *ᵥ v) (τ (τ.symm n)) = 0 ↔ _
+  rw [τ.apply_symm_apply]
 
 variable {κ : Type*} [DecidableEq κ] {D' : κ → ℕ} {S' : Finset κ} {C' : ∀ t, MPSTensor d (D' t)}
 

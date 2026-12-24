@@ -685,8 +685,7 @@ theorem exists_isUnit_mem_sq_dim_ahat_m_g_zero {k : ℕ}
 
 /-- **`S^2` invertibility for `dim â(S) ≥ m` (`m ≥ 3`)**: any irreducible `S ≤ M_{m+2}(ℂ)`
 with `CodimTwoStd S` and `m ≤ dim â(S)` has an invertible element in `S^2`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),
@@ -754,8 +753,7 @@ theorem exists_isUnit_mem_sq_of_codimTwoStd_dim_ahat_ge {m : ℕ} (hm : 3 ≤ m)
 
 /-- **Word expansion for high-`â` codimension-2 compressed subspaces (`m ≥ 3`)**: every
 irreducible `S ≤ M_{m+2}(ℂ)` in `CodimTwoStd` normal form with `m ≤ dim â(S)` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_codimTwoStd_dim_ahat_ge {m : ℕ} (hm : 3 ≤ m)
     {S : Submodule ℂ (Matrix (Fin (m + 2)) (Fin (m + 2)) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin (m + 2) → ℂ),

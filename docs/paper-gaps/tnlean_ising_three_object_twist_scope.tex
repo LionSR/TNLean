@@ -36,17 +36,13 @@ $O_L(\widehat A_\sigma)^2=2^L(O_L(A_1)+O_L(A_\psi))$. Hence
 The same formula holds for traces along every nonempty word. It supplies
 four weighted normal blocks, namely $5\widehat A_\sigma$,
 $3\widehat A_\sigma$, $2\sqrt2 A_1$, and $2\sqrt2 A_\psi$.
-Asymmetric compression gives $40=4+4+3+3+26$, with twenty-six
-one-dimensional zero diagonal blocks in an upper-triangular presentation.
-An explicit change of auxiliary coordinates strengthens this to a block-diagonal
-presentation. It is the direct sum of the twenty-four-dimensional gauge for
-the two abelian bond objects and the sixteen-dimensional gauge for
-$\sigma\otimes\sigma$. The inverse of the latter is half its transpose.
-After separating the four active blocks from the twenty-six zero coordinates,
-the off-diagonal remainder vanishes. The left projection and right inclusion
-intertwine every letter with its weighted target. This statement concerns
-this explicit choice; the compression obtained only from the trace theorem
-need not be the same choice.
+The fusion tensors $V_s$ of the three fusion rules decompose every letter
+of the product as $\sum_sV_sC_s^{a}W_s$ over these four blocks $C_s$, with
+$W_sV_t=\delta_{st}\mathbf 1$. This gives a compression with
+$40=4+4+3+3+26$, that is, twenty-six one-dimensional zero diagonal blocks, and
+with vanishing remainder: the matrices $W_s$ and $V_s$ intertwine every letter
+with its weighted target. A compression obtained only from the trace theorem
+need not be this one.
 
 The three-term coefficient $5^L+3^L+2^L$ for a single $\sigma$ target,
 and the three-slot compression requested in issue 7833, are not the
@@ -106,10 +102,7 @@ The local result is in
 \path{TNLean/MPS/Examples/Ising/IsingThreeObjectTwist.lean}:
 \leanid{IsingTwist.thetaThree_mpo_mul_isingSigma},
 \leanid{IsingTwist.isingBondObjectThree_trace_evalWord},
-\leanid{IsingTwist.isingBondObjectThree_compression_exists}, and
-\leanid{IsingTwist.isingBondObjectThree_z_eq}.
-The explicit split compression is in
-\path{TNLean/MPS/Examples/Ising/IsingThreeObjectGauge.lean}:
+\leanid{IsingTwist.isingBondObjectThree_z_eq},
 \leanid{IsingTwist.isingThreeSplitCompression},
 \leanid{IsingTwist.isingBondObjectThree_split_remainder},
 \leanid{IsingTwist.isingBondObjectThree_mul_right_eq_right_mul}, and

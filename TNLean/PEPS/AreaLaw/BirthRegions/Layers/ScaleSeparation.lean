@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.DyadicScales
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniform separation of the three dyadic scales
@@ -60,24 +59,5 @@ theorem dyadicScale_side_ratios (d k : ℕ) (hk : 10000000 * d ≤ k) :
     exact pow_le_pow_right₀ (by norm_num) (by omega)
   · rw [← pow_add]
     exact pow_le_pow_right₀ (by norm_num) (by omega)
-
-/-- Every fixed multiplicative factor separates the fine-cell side, layer
-side, and belt pitch at all sufficiently large scales. The threshold is
-independent of the domain and cut.
-Source: area-law Section 11, `prop:two-families`, lines 200–207. -/
-theorem exists_dyadicScale_side_ratios (M : ℝ) :
-    ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
-      M * (2 : ℝ) ^ fineScaleIndex k ≤ (2 : ℝ) ^ k ∧
-        M * (2 : ℝ) ^ k ≤ (2 : ℝ) ^ pitchScaleIndex k := by
-  obtain ⟨d, hd⟩ := pow_unbounded_of_one_lt M (by norm_num : (1 : ℝ) < 2)
-  refine ⟨10000000 * d, ?_⟩
-  intro k hk
-  have h := dyadicScale_side_ratios d k hk
-  have h' : (2 : ℝ) ^ d * (2 : ℝ) ^ fineScaleIndex k ≤ (2 : ℝ) ^ k ∧
-      (2 : ℝ) ^ d * (2 : ℝ) ^ k ≤ (2 : ℝ) ^ pitchScaleIndex k := by
-    exact_mod_cast h
-  constructor
-  · exact (mul_le_mul_of_nonneg_right hd.le (pow_nonneg (by norm_num) _)).trans h'.1
-  · exact (mul_le_mul_of_nonneg_right hd.le (pow_nonneg (by norm_num) _)).trans h'.2
 
 end TNLean.PEPS.AreaLaw.Geometry

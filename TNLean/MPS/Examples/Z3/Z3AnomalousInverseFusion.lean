@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Rings.EisensteinCertificates
 public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+public import TNLean.MPS.FundamentalTheorem.Compression.FlagGauge
 import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
@@ -91,40 +92,9 @@ open EisensteinInt MPSTensor
 /-- The bond dimension of a one-dimensional target. -/
 abbrev scalarDim : Unit → ℕ := fun _ => 1
 
-/-- The block ordering of the blocks with a one-dimensional target: two zero slots, the target,
+/-- The first coordinate of each block with a one-dimensional target: two zero slots, the target,
 a zero slot (data file §2.2 and §2.3). -/
-def scalarOrd : BlockIndex oneSlot 3 ≃ Fin 4 where
-  toFun
-    | Sum.inl _ => 2
-    | Sum.inr t => ![0, 1, 3] t
-  invFun
-    | 0 => Sum.inr 0
-    | 1 => Sum.inr 1
-    | 2 => Sum.inl oneSlotMem
-    | 3 => Sum.inr 2
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
-
-/-- The bond coordinate attached to a graded coordinate of a block with a one-dimensional
-target. -/
-def scalarCoordNat (x : BlockSpace scalarDim oneSlot 3) : ℕ :=
-  Sum.elim (fun _ => 2) ![0, 1, 3] x.1 + (x.2 : ℕ)
-
-theorem scalarCoordNat_lt (x : BlockSpace scalarDim oneSlot 3) : scalarCoordNat x < 4 := by
-  revert x
-  decide_sparse
-
-/-- The labelling of the four bond coordinates of a block with a one-dimensional target by the
-graded block space. -/
-def scalarCoord : BlockSpace scalarDim oneSlot 3 ≃ Fin 4 where
-  toFun x := ⟨scalarCoordNat x, scalarCoordNat_lt x⟩
-  invFun
-    | 0 => ⟨Sum.inr 0, ⟨0, by decide⟩⟩
-    | 1 => ⟨Sum.inr 1, ⟨0, by decide⟩⟩
-    | 2 => ⟨Sum.inl oneSlotMem, ⟨0, by decide⟩⟩
-    | 3 => ⟨Sum.inr 2, ⟨0, by decide⟩⟩
-  left_inv := by decide +kernel
-  right_inv := by decide +kernel
+def scalarPos : BlockIndex oneSlot 3 → ℕ := Sum.elim (fun _ => 2) ![0, 1, 3]
 
 /-! ### The block `U ⊗ U† → δ` (data file §2.2)
 
@@ -148,42 +118,6 @@ def udGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
      ⟨1, 1⟩, ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩]
 
-theorem udGauge_mul_inv : udGaugeEis * udGaugeInvEis = 1 := by decide_sparse
-
-theorem udGaugeInv_mul : udGaugeInvEis * udGaugeEis = 1 := by decide_sparse
-
-/-- The letters of the stacked tensor of `U ⊗ U†` in the block coordinates: block upper triangular,
-with the letters of `δ` on the diagonal block of the target and zero on the zero slots (data file
-§2.2). -/
-def udConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
-  | (0, 0) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, -1⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-  | (0, 1) => 0
-  | (0, 2) => 0
-  | (1, 0) => 0
-  | (1, 1) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, -1⟩, ⟨0, -1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-  | (1, 2) => 0
-  | (2, 0) => 0
-  | (2, 1) => 0
-  | (2, 2) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, -1⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 2⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-
-theorem ud_conj_eq (i : Fin 3 × Fin 3) :
-    udGaugeEis * udStackEis i * udGaugeInvEis = udConjEis i := by
-  rw [← Matrix.tabulate_eq (udStackEis i)]
-  revert i
-  decide_sparse [udStackEis]
-
 /-- The single target of the block `U ⊗ U† → δ`. -/
 def udTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
 
@@ -191,40 +125,13 @@ theorem udTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
     udTarget s a = complexOfEisenstein (identityEis a) :=
   rfl
 
-private theorem ud_triangular (i : Fin 3 × Fin 3) (x y : BlockSpace scalarDim oneSlot 3)
-    (h : scalarOrd y.1 < scalarOrd x.1) :
-    (udGaugeEis * udStackEis i * udGaugeInvEis) (scalarCoord x) (scalarCoord y) = 0 := by
-  rw [ud_conj_eq]
-  revert i x y h
-  decide_sparse
-
-private theorem ud_matched (i : Fin 3 × Fin 3) :
-    (Matrix.of fun p q : Fin 1 =>
-      udConjEis i (scalarCoord ⟨Sum.inl oneSlotMem, p⟩) (scalarCoord ⟨Sum.inl oneSlotMem, q⟩)) =
-      identityEis i := by
-  revert i
-  decide_sparse
-
-private theorem ud_unmatched (i : Fin 3 × Fin 3) (t : Fin 3) :
-    (Matrix.of fun p q : Fin 1 =>
-      udConjEis i (scalarCoord ⟨Sum.inr t, p⟩) (scalarCoord ⟨Sum.inr t, q⟩)) = 0 := by
-  revert i t
-  decide_sparse
-
 /-- **The multi-block asymmetric compression datum of the block `U ⊗ U† → δ`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.2): the stacked tensor of `U ⊗ U†` compresses onto `δ` with `3`
 zero slots. -/
 def ud_compression : MultiBlockCompression udStack oneSlot udTarget :=
-  MultiBlockCompression.ofEisenstein udStackEis udStack_eq (fun _ => identityEis)
-    udTarget_eq 3 scalarOrd scalarCoord udGaugeEis udGaugeInvEis udGauge_mul_inv udGaugeInv_mul
-    (by exact ud_triangular)
-    (fun i s p q => by
-      rw [ud_conj_eq]
-      obtain ⟨⟨⟩, _⟩ := s
-      exact congrFun (congrFun (ud_matched i) p) q)
-    (fun i t p q => by
-      rw [ud_conj_eq]
-      exact congrFun (congrFun (ud_unmatched i t) p) q)
+  .ofRingFlag eisensteinToComplex 3 scalarPos (by decide) (by decide) udStackEis udStack_eq
+    (fun _ => identityEis) udTarget_eq udGaugeEis udGaugeInvEis (by decide_sparse)
+    (by decide_sparse)
 
 /-- **The word-trace form of `U ⊗ U† → δ`** (data file §2.2): at every positive length the stacked
 tensor of `U ⊗ U†` has the word traces of `δ`. -/
@@ -241,56 +148,29 @@ theorem ud_right_eq :
       complexOfEisenstein !![⟨1, 0⟩;
            ⟨0, 0⟩;
            ⟨0, 0⟩;
-           ⟨1, 0⟩] := by
-  rw [ud_compression.right_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _ udGauge_mul_inv)
-    (hG' := Matrix.complexOfRing_mul_eq_one _ udGaugeInv_mul) rfl, ← complexOfEisenstein_submatrix]
-  congr 1
-  decide +kernel
+           ⟨1, 0⟩] :=
+  (MultiBlockCompression.right_ofRingFlag _).trans
+    (congrArg complexOfEisenstein (by decide +kernel))
 
 theorem ud_left_eq :
     ud_compression.left oneSlotMem =
-      complexOfEisenstein !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩] := by
-  rw [ud_compression.left_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _ udGauge_mul_inv)
-    (hG' := Matrix.complexOfRing_mul_eq_one _ udGaugeInv_mul) rfl, ← complexOfEisenstein_submatrix]
-  congr 1
-  decide +kernel
+      complexOfEisenstein !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩] :=
+  (MultiBlockCompression.left_ofRingFlag _).trans (congrArg complexOfEisenstein (by decide +kernel))
 
 /-- **The dimension count of `U ⊗ U† → δ`**: `4 = 1 + 3` (P5 note, Theorem 7.7(vii)). -/
 theorem ud_dim_eq : (4 : ℕ) = ∑ s ∈ oneSlot, scalarDim s + 3 :=
   ud_compression.dim_eq
 
 /-- The remainder letters `R^i = B^i - V C^i W` of the block `U ⊗ U† → δ` (data file §2.2). -/
-def udRemainderEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
-  | (0, 0) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, -1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-  | (0, 1) => 0
-  | (0, 2) => 0
-  | (1, 0) => 0
-  | (1, 1) =>
-    !![⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, 0⟩;
-       ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, 0⟩]
-  | (1, 2) => 0
-  | (2, 0) => 0
-  | (2, 1) => 0
-  | (2, 2) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, -1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
+def udRemainderEis (i : Fin 3 × Fin 3) : Matrix (Fin 4) (Fin 4) EisensteinInt :=
+  udStackEis i - !![⟨1, 0⟩; ⟨0, 0⟩; ⟨0, 0⟩; ⟨1, 0⟩] * identityEis i *
+    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩]
 
 theorem ud_remainder_eq (i : Fin 3 × Fin 3) :
     ud_compression.remainder i = complexOfEisenstein (udRemainderEis i) := by
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, ud_left_eq, ud_right_eq, udStack_eq,
     udTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
-  congr 1
-  rw [← Matrix.tabulate_eq (udStackEis i)]
-  revert i
-  decide_sparse [udStackEis]
+  rfl
 
 /-- The three letters carrying the nonzero remainder matrices of `U ⊗ U† → δ`. -/
 def udRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]
@@ -405,42 +285,6 @@ def duGaugeInvEis : Matrix (Fin 4) (Fin 4) EisensteinInt :=
      ⟨1, 1⟩, ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
      ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩]
 
-theorem duGauge_mul_inv : duGaugeEis * duGaugeInvEis = 1 := by decide_sparse
-
-theorem duGaugeInv_mul : duGaugeInvEis * duGaugeEis = 1 := by decide_sparse
-
-/-- The letters of the stacked tensor of `U† ⊗ U` in the block coordinates: block upper triangular,
-with the letters of `δ` on the diagonal block of the target and zero on the zero slots (data file
-§2.3). -/
-def duConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
-  | (0, 0) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, -1⟩, ⟨0, -1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨1, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-  | (0, 1) => 0
-  | (0, 2) => 0
-  | (1, 0) => 0
-  | (1, 1) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, -1⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-  | (1, 2) => 0
-  | (2, 0) => 0
-  | (2, 1) => 0
-  | (2, 2) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, -1⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 2⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-
-theorem du_conj_eq (i : Fin 3 × Fin 3) :
-    duGaugeEis * duStackEis i * duGaugeInvEis = duConjEis i := by
-  rw [← Matrix.tabulate_eq (duStackEis i)]
-  revert i
-  decide_sparse [duStackEis]
-
 /-- The single target of the block `U† ⊗ U → δ`. -/
 def duTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
 
@@ -448,40 +292,13 @@ theorem duTarget_eq (s : Unit) (a : Fin 3 × Fin 3) :
     duTarget s a = complexOfEisenstein (identityEis a) :=
   rfl
 
-private theorem du_triangular (i : Fin 3 × Fin 3) (x y : BlockSpace scalarDim oneSlot 3)
-    (h : scalarOrd y.1 < scalarOrd x.1) :
-    (duGaugeEis * duStackEis i * duGaugeInvEis) (scalarCoord x) (scalarCoord y) = 0 := by
-  rw [du_conj_eq]
-  revert i x y h
-  decide_sparse
-
-private theorem du_matched (i : Fin 3 × Fin 3) :
-    (Matrix.of fun p q : Fin 1 =>
-      duConjEis i (scalarCoord ⟨Sum.inl oneSlotMem, p⟩) (scalarCoord ⟨Sum.inl oneSlotMem, q⟩)) =
-      identityEis i := by
-  revert i
-  decide_sparse
-
-private theorem du_unmatched (i : Fin 3 × Fin 3) (t : Fin 3) :
-    (Matrix.of fun p q : Fin 1 =>
-      duConjEis i (scalarCoord ⟨Sum.inr t, p⟩) (scalarCoord ⟨Sum.inr t, q⟩)) = 0 := by
-  revert i t
-  decide_sparse
-
 /-- **The multi-block asymmetric compression datum of the block `U† ⊗ U → δ`** (P5 note, Theorem
 7.7, clauses (i)–(iii); data file §2.3): the stacked tensor of `U† ⊗ U` compresses onto `δ` with `3`
 zero slots. -/
 def du_compression : MultiBlockCompression duStack oneSlot duTarget :=
-  MultiBlockCompression.ofEisenstein duStackEis duStack_eq (fun _ => identityEis)
-    duTarget_eq 3 scalarOrd scalarCoord duGaugeEis duGaugeInvEis duGauge_mul_inv duGaugeInv_mul
-    (by exact du_triangular)
-    (fun i s p q => by
-      rw [du_conj_eq]
-      obtain ⟨⟨⟩, _⟩ := s
-      exact congrFun (congrFun (du_matched i) p) q)
-    (fun i t p q => by
-      rw [du_conj_eq]
-      exact congrFun (congrFun (du_unmatched i t) p) q)
+  .ofRingFlag eisensteinToComplex 3 scalarPos (by decide) (by decide) duStackEis duStack_eq
+    (fun _ => identityEis) duTarget_eq duGaugeEis duGaugeInvEis (by decide_sparse)
+    (by decide_sparse)
 
 /-- **The word-trace form of `U† ⊗ U → δ`** (data file §2.3): at every positive length the stacked
 tensor of `U† ⊗ U` has the word traces of `δ`. -/
@@ -498,56 +315,29 @@ theorem du_right_eq :
       complexOfEisenstein !![⟨1, 0⟩;
            ⟨0, 0⟩;
            ⟨0, 0⟩;
-           ⟨1, 0⟩] := by
-  rw [du_compression.right_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _ duGauge_mul_inv)
-    (hG' := Matrix.complexOfRing_mul_eq_one _ duGaugeInv_mul) rfl, ← complexOfEisenstein_submatrix]
-  congr 1
-  decide +kernel
+           ⟨1, 0⟩] :=
+  (MultiBlockCompression.right_ofRingFlag _).trans
+    (congrArg complexOfEisenstein (by decide +kernel))
 
 theorem du_left_eq :
     du_compression.left oneSlotMem =
-      complexOfEisenstein !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩] := by
-  rw [du_compression.left_gaugeOfMatrix (hG := Matrix.complexOfRing_mul_eq_one _ duGauge_mul_inv)
-    (hG' := Matrix.complexOfRing_mul_eq_one _ duGaugeInv_mul) rfl, ← complexOfEisenstein_submatrix]
-  congr 1
-  decide +kernel
+      complexOfEisenstein !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩] :=
+  (MultiBlockCompression.left_ofRingFlag _).trans (congrArg complexOfEisenstein (by decide +kernel))
 
 /-- **The dimension count of `U† ⊗ U → δ`**: `4 = 1 + 3` (P5 note, Theorem 7.7(vii)). -/
 theorem du_dim_eq : (4 : ℕ) = ∑ s ∈ oneSlot, scalarDim s + 3 :=
   du_compression.dim_eq
 
 /-- The remainder letters `R^i = B^i - V C^i W` of the block `U† ⊗ U → δ` (data file §2.3). -/
-def duRemainderEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
-  | (0, 0) =>
-    !![⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, 0⟩;
-       ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨1, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, 0⟩]
-  | (0, 1) => 0
-  | (0, 2) => 0
-  | (1, 0) => 0
-  | (1, 1) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, -1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
-  | (1, 2) => 0
-  | (2, 0) => 0
-  | (2, 1) => 0
-  | (2, 2) =>
-    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨-1, -1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 1⟩;
-       ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩]
+def duRemainderEis (i : Fin 3 × Fin 3) : Matrix (Fin 4) (Fin 4) EisensteinInt :=
+  duStackEis i - !![⟨1, 0⟩; ⟨0, 0⟩; ⟨0, 0⟩; ⟨1, 0⟩] * identityEis i *
+    !![⟨0, 0⟩, ⟨0, 0⟩, ⟨0, 0⟩, ⟨1, 0⟩]
 
 theorem du_remainder_eq (i : Fin 3 × Fin 3) :
     du_compression.remainder i = complexOfEisenstein (duRemainderEis i) := by
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, du_left_eq, du_right_eq, duStack_eq,
     duTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
-  congr 1
-  rw [← Matrix.tabulate_eq (duStackEis i)]
-  revert i
-  decide_sparse [duStackEis]
+  rfl
 
 /-- The three letters carrying the nonzero remainder matrices of `U† ⊗ U → δ`. -/
 def duRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]

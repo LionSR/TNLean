@@ -205,13 +205,7 @@ def ScannerStatement (X : ScannerExponents) (R : ℕ) (J Δ CT : ℝ) : Prop :=
         ∃ (hm : 0 < S.m) (hM : 0 < S.M) (hd : 0 < E.card),
         haveI : NeZero E.card := ⟨hd.ne'⟩
         let d := E.card
-        let β := fun _ : ↥Λ ↦ Fin q
-        let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-          (ManyBody.cutEquiv β (S.target T)) Ωt
-        let ψ : ManyBody.ComplConfig β (S.target T) × Fin d → ℂ := fun x ↦
-          compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-        let Sent := _root_.vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-          (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+        let Sent := typicalCutEntropy Ωt (S.target T) E
         ∃ ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)),
           (∀ k, 0 < k → scanPrevector q d Ωt ell k ≠ 0 ∧
             ‖WithLp.toLp 2 (scanPrevector q d Ωt ell k)‖ ≤ 1) ∧
@@ -388,7 +382,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   refine ⟨Ctr, hCtr, fun q _ hq Ce ↦ ?_⟩
   let μ : ℕ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
   have hC₁ : 0 < 3 * (μ : ℝ) + 1 := by positivity
-  obtain ⟨Ctarget, c, Cent, eent, Cen, een, hCtarget, hc, hchalf, henergy⟩ :=
+  obtain ⟨Ctarget, c, hCtarget, hc, hchalf, henergy⟩ :=
     henergy q (by omega) (3 * (μ : ℝ) + 1) hC₁ μ
       (le_add_of_nonneg_right zero_le_one)
   obtain ⟨C, Cl, hC, hCl, henergy⟩ := henergy X
@@ -434,7 +428,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   obtain ⟨hwindow, hd, hpdata⟩ := hwindowData
   refine ⟨hwindow.1, hwindow.2.1, hwindow.2.2.1, hwindow.2.2.2.1, hm, hM, hd, ?_⟩
   have : NeZero E.card := NeZero.of_pos hd
-  intro d β ΩX ψ Sent
+  intro d Sent
   obtain ⟨ell, hpre, hmass, hdim, hweights⟩ := hpdata
   refine ⟨ell, fun k hk ↦
     ⟨(augmentedReplicaPrevector_ne_zero_iff_global q d k Ωt (ell k)).2 (hpre k hk).1,
@@ -453,15 +447,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   obtain ⟨hBnorm, hnorm⟩ := hnorm Λ T hT S hyp.graph_eq hyp.depth_eq hyp.anchor_mem
     hm hM (by omega) (X.L S.n) (by omega) hyp.r₀_eq (by omega) hDpos hDm hKL
     hyp.rows_le hyp.clearance
-  have hρ : ManyBody.regionState Ωt (S.target T) =
-      Matrix.partialTraceRight (Matrix.vecMulVec ΩX (star ΩX)) :=
-    ManyBody.regionState_eq_partialTraceRight_cutVector (S.target T) Ωt
-  have hzEq :
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian.spectralRestrictionMass E =
-        z := by simp only [← hρ, z]
-  have hz : 0 <
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian.spectralRestrictionMass E :=
-    hzEq.symm ▸ hwindow.2.2.1
+  have hz : 0 < z := hwindow.2.2.1
   obtain ⟨hroughLower, hsharp⟩ :=
     hnorm h hh hhJ Ω hΔ hyp.norm_eq_one e Ωt htrgs.1 htrgs.2.1 htrgs.2.2 E hd hz ell
       hpre hmass hdim W hW (hasmall'.trans hchalf)
@@ -525,7 +511,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
       (25 * (C₀ * Bnorm) * a ≤ 25 * (C₀ * Bmarg) * a) :=
     ⟨by gcongr, by gcongr⟩
   have hendpoint := scanner_endpoint_rough_upper (X := X) S hm hM hyp.m_eq dims energy a W z Bsh
-    Bexc cEnd d pre hlimEnd (hupperEnd.mono fun k hk s hs p ↦ by rw [← hzEq]; exact (hk s hs p).2.2)
+    Bexc cEnd d pre hlimEnd (hupperEnd.mono fun k hk s hs p ↦ (hk s hs p).2.2)
   refine ⟨Bsh, Bexc, Bmarg, hBsh, hBexc, hBnorm.trans hBnorm_le, hBmarg_upper,
     (fun Y u hu ↦ S.log_surprisalMoment_truncated_regionState_le h hh hhJ Ω
       hyp.graph_eq hyp.anchor_mem hΔ hyp.norm_eq_one (X.L S.n) htrgs.1 htrgs.2.1 htrgs.2.2 Y hu),
@@ -563,8 +549,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   obtain ⟨_, hSU, hSL⟩ :=
     hkSharp ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hBnorm_le) ha.le).trans hsmallMarg) s p
   refine ⟨?_, ?_⟩
-  · rw [← hzEq]
-    exact hSU.trans (_root_.add_le_add
+  · exact hSU.trans (_root_.add_le_add
       (sub_le_sub (_root_.add_le_add le_rfl hBudgetErrors.1) le_rfl) le_rfl)
   intro τ hτ hτhalf
   refine le_trans ?_ (hSL τ hτ hτhalf)

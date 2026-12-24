@@ -141,31 +141,6 @@ midpoints are the points of $\{-1,0,1\}^2$.
 \end{proof}
 
 % Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
-% geometry:birth-separation, lines 616--645.
-\begin{lemma}[Compactness away from the marks]
-    \label{thm:area_law_contact_dichotomy}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_pos_le_norm_sub_away_from_intPoints,
-        TNLean.PEPS.AreaLaw.Geometry.exists_pos_contact_dichotomy,
-        TNLean.PEPS.AreaLaw.Geometry.exists_pos_common_contact_dichotomy,
-        TNLean.PEPS.AreaLaw.Geometry.exists_pos_forall_of_finite}
-    \leanok
-    \uses{thm:area_law_contact_angular_estimate}
-    If $X,Y\subseteq\mathbb R^2$ are compact, quarter-sectorial at every $q\in\mathbb Z^2$,
-    and satisfy $X\cap Y\subseteq\mathbb Z^2$, then there exists $\eta>0$ such that for all
-    $x\in X$ and $y\in Y$, either $\|x-y\|\ge\eta$, or there exists $q\in\mathbb Z^2$ with
-    $\|x-q\|,\|y-q\|<1/4$ and $\|x-y\|\ge\frac12\|y-q\|$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    The set of $(x,y)\in X\times Y$ not lying together in any open ball $\{z:\|z-q\|<1/4\}$
-    ($q\in\mathbb Z^2$) is compact and disjoint from the diagonal (since $X\cap Y\subseteq\mathbb Z^2$),
-    so $\|x-y\|$ attains a minimum $\eta>0$ on it; on each ball $\{z:\|z-q\|<1/4\}$,
-    $X\cap Y$ meets the ball at most at $q$ and Lemma~\ref{thm:area_law_contact_angular_estimate}
-    gives (\ref{eq:area_law_contact_angular_estimate}).
-\end{proof}
-
-% Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
 % geometry:birth-separation, lines 616--625, with geometry:initial-stars,
 % lines 352--359.
 \begin{lemma}[Explicit separation of belt polygons]
@@ -230,7 +205,6 @@ rescaled local patterns in the source's compactness argument.
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairNormRunRegion,
         TNLean.PEPS.AreaLaw.Geometry.repairSameLabelBound,
         TNLean.PEPS.AreaLaw.Geometry.repairSameLabel_dichotomy,
-        TNLean.PEPS.AreaLaw.Geometry.exists_repairSameLabel_dichotomy,
         TNLean.PEPS.AreaLaw.Geometry.repairBirth_separation,
         TNLean.PEPS.AreaLaw.Geometry.exists_repairBirth_separation}
     \leanok
@@ -301,8 +275,6 @@ rescaled local patterns in the source's compactness argument.
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairRegionLift,
         TNLean.PEPS.AreaLaw.Geometry.repairFinalRegion,
         TNLean.PEPS.AreaLaw.Geometry.IsRepairBirthSeparated,
-        TNLean.PEPS.AreaLaw.Geometry.exists_isRepairBirthSeparated_of_isUniformRepairInduction,
-        TNLean.PEPS.AreaLaw.Geometry.exists_isRepairBirthSeparated_of_uniformRepairInductionStatement,
         TNLean.PEPS.AreaLaw.Geometry.exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement}
     \leanok
     \uses{thm:area_law_replacement_birth_separation_local,thm:area_law_star_same_label_bound,def:area_law_uniform_repair_conclusion,lem:area_law_repair_metric_choice}
@@ -387,8 +359,7 @@ Definition~\ref{def:area_law_normalized_repair_fan}).
 % geometry:birth-separation, lines 597--645.
 \begin{lemma}[Uniform dichotomy for atoms]
     \label{thm:area_law_belt_atom_dichotomy}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.beltAtom_dichotomy,
-        TNLean.PEPS.AreaLaw.Geometry.exists_beltAtom_dichotomy}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.beltAtom_dichotomy}
     \leanok
     \uses{thm:area_law_belt_atoms,thm:area_law_belt_polygon_separation}
     Let $\eta=1/28$. For any two atoms $A,B$ with
@@ -475,8 +446,7 @@ Definition~\ref{def:area_law_normalized_repair_fan}).
         comparison regions]
     \label{thm:area_law_initial_belt_birth_separation_local}
     \lean{TNLean.PEPS.AreaLaw.Geometry.birthTemplateSeparationConstant,
-        TNLean.PEPS.AreaLaw.Geometry.initialBeltRun_birth_separation,
-        TNLean.PEPS.AreaLaw.Geometry.exists_initialBeltRun_birth_separation}
+        TNLean.PEPS.AreaLaw.Geometry.initialBeltRun_birth_separation}
     \leanok
     \uses{def:area_law_initial_birth_regions,def:area_law_initial_open_regions,def:area_law_belt_cell_marks}
     There is $c_1>0$ with the following property. Fix an origin, a finite
@@ -544,8 +514,6 @@ Definition~\ref{def:area_law_normalized_repair_fan}).
     \label{thm:area_law_birth_separation_conditional}
     \lean{TNLean.PEPS.AreaLaw.Geometry.IsInitialBirthSeparated.mono,
         TNLean.PEPS.AreaLaw.Geometry.IsRepairBirthSeparated.mono,
-        TNLean.PEPS.AreaLaw.Geometry.exists_birthSeparation_of_uniformRepairInductionStatement,
-        TNLean.PEPS.AreaLaw.Geometry.exists_birthSeparation_of_initialIsolatedStars,
         TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation_of_uniformRepairInductionStatement,
         TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation_of_initialIsolatedStars}
     \leanok
@@ -578,8 +546,7 @@ Lemma~\ref{thm:area_law_birth_separation}~\cite{gap:arealaw2d_birth_separation_s
 % geometry:birth-separation, lines 573--582.
 \begin{lemma}[Birth-template separation]
     \label{thm:area_law_birth_separation}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_birthSeparation,
-        TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation}
     \leanok
     \uses{def:area_law_repair_stage}
     There is a fixed $c_1>0$ such that the following holds, for every layer

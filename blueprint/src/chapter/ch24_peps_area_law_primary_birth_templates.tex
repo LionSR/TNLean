@@ -65,7 +65,7 @@ its scanner scale and birth template as follows.
     \label{thm:area_law_primary_scanner_constant}
     \lean{TNLean.PEPS.AreaLaw.Geometry.primaryBirthTemplate_scale,
         TNLean.PEPS.AreaLaw.Geometry.two_pow_pitchScaleIndex_le_primaryScannerScale,
-        TNLean.PEPS.AreaLaw.Geometry.exists_primaryScannerConstant}
+        TNLean.PEPS.AreaLaw.Geometry.primaryScannerConstant_spec}
     \leanok
     For any $C_{\rm tpl}$, setting $C_P=\max\{18C_{\rm tpl},1\}$ in~(\ref{eq:area_law_primary_scanner_scale})
     ensures that every primary at belt pitch $p_k$ satisfies
@@ -112,8 +112,8 @@ its scanner scale and birth template as follows.
 
 \begin{lemma}[Primary scale limits]
     \label{thm:area_law_primary_scale_limits}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.eventually_primaryScaleLimits,
-        TNLean.PEPS.AreaLaw.Geometry.le_primaryScannerScale}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.primaryScaleLimits_of_primaryScaleLimitThreshold_le,
+        TNLean.PEPS.AreaLaw.Geometry.le_primaryScannerScale_of_primaryScannerScaleThreshold_le}
     \leanok
     For any $C_P$ and $\varepsilon>0$, all sufficiently large $k$ (uniformly
     over primaries) satisfy

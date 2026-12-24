@@ -10,6 +10,7 @@ import TNLean.Algebra.InstanceShortcuts
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Multi-Species PVBS Open-Chain Edge Bound States and Conjectured Gap Refutation
