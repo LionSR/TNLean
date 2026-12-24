@@ -100,99 +100,33 @@ def repS3SingleToMulti (L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]) :
     L a b ⟨0, finCongr (repS3Z1_eq_singleBlock a z y) i, finCongr (repS3Z1_eq_singleBlock b x z) j⟩
       ⟨c, finCongr (repS3Z1_eq_singleBlock c x y) k, μ⟩
 
-/-- Restrict a `MultiBlockLSymbols repS3Fusion repS3Z1` family to `SingleBlockLSymbols`. -/
-def repS3MultiToSingle (L : MultiBlockLSymbols repS3Fusion repS3Z1) :
-    SingleBlockLSymbols repS3Fusion ![1, 2, 1] :=
-  fun a b ⟨_, i, j⟩ ⟨c, k, μ⟩ ↦
-    L a b 0 0
-      ⟨0, (finCongr (repS3Z1_eq_singleBlock a 0 0)).symm i,
-          (finCongr (repS3Z1_eq_singleBlock b 0 0)).symm j⟩
-      ⟨c, (finCongr (repS3Z1_eq_singleBlock c 0 0)).symm k, μ⟩
-
 /-- Canonical multi-block `L`-symbol for the `H = ℤ₁` phase of `Rep(S₃)` (1 block, `π · s = 2 s`).
 Source: GLM23, `arXiv:2203.12563v3`, §6.1 (`Rep(S₃)`, lines 1939–1940). -/
 def repS3Z1LSymbol : MultiBlockLSymbols repS3Fusion repS3Z1 :=
   repS3SingleToMulti repS3CanonicalLSymbol
 
+/-- For one block with multiplicities `M a x y = m a`, the multi-block coupled pentagon equations
+are the single-block ones. -/
+private theorem mem_coupledPentagonLocus_of_eq_singleBlock {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
+    {F : FusionFSymbols Nf} {m : Fin r → ℕ} {M : Fin r → Fin 1 → Fin 1 → ℕ}
+    (h : ∀ a x y, M a x y = m a) {L : SingleBlockLSymbols Nf m}
+    (hL : L ∈ SingleBlockCoupledPentagonLocus F) :
+    (fun a b x y p q ↦ L a b ⟨0, finCongr (h a p.1 y) p.2.1, finCongr (h b x p.1) p.2.2⟩
+        ⟨q.1, finCongr (h q.1 x y) q.2.1, q.2.2⟩ : MultiBlockLSymbols Nf M) ∈
+      MultiBlockCoupledPentagonLocus F := by
+  obtain rfl : M = fun a _ _ ↦ m a := funext fun a ↦ funext fun x ↦ funext fun y ↦ h a x y
+  refine (congrArg (· ∈ MultiBlockCoupledPentagonLocus F) ?_).mpr
+    ((mem_singleBlockCoupledPentagonLocus_iff_multiBlock F L).mp hL)
+  ext a b x y ⟨z, i, j⟩ q
+  obtain rfl := Fin.eq_zero z
+  rfl
+
 /-- `repS3SingleToMulti` preserves membership in the coupled-pentagon locus. -/
 theorem repS3SingleToMulti_mem_coupledPentagonLocus
     {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
     (hL : L ∈ SingleBlockCoupledPentagonLocus repS3FSymbols) :
-    repS3SingleToMulti L ∈ MultiBlockCoupledPentagonLocus repS3FSymbols := by
-  let eSeq (a b : Fin 3) (x y : Fin 1) :
-      SequentialActionMultiplicity repS3Z1 a b x y ≃
-        SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ (![1, 2, 1] : Fin 3 → ℕ) c) a b 0 0 :=
-    { toFun := fun ⟨z, i, j⟩ ↦
-        ⟨0, finCongr (repS3Z1_eq_singleBlock a z y) i, finCongr (repS3Z1_eq_singleBlock b x z) j⟩
-      invFun := fun ⟨_, i, j⟩ ↦
-        ⟨0, (finCongr (repS3Z1_eq_singleBlock a 0 y)).symm i,
-            (finCongr (repS3Z1_eq_singleBlock b x 0)).symm j⟩
-      left_inv := fun ⟨z, i, j⟩ ↦ by obtain rfl : z = 0 := Fin.eq_zero z; simp
-      right_inv := fun ⟨z, i, j⟩ ↦ by obtain rfl : z = 0 := Fin.eq_zero z; simp }
-  let eFus (a b : Fin 3) (x y : Fin 1) :
-      FusionActionMultiplicity repS3Fusion repS3Z1 a b x y ≃
-        FusionActionMultiplicity repS3Fusion
-          (fun c (_ _ : Fin 1) ↦ (![1, 2, 1] : Fin 3 → ℕ) c) a b 0 0 :=
-    { toFun := fun ⟨c, k, μ⟩ ↦ ⟨c, finCongr (repS3Z1_eq_singleBlock c x y) k, μ⟩
-      invFun := fun ⟨c, k, μ⟩ ↦ ⟨c, (finCongr (repS3Z1_eq_singleBlock c x y)).symm k, μ⟩
-      left_inv := fun ⟨c, k, μ⟩ ↦ by simp
-      right_inv := fun ⟨c, k, μ⟩ ↦ by simp }
-  constructor
-  · intro a b x y
-    obtain ⟨K, hLK, hKL⟩ := hL.1 a b
-    refine ⟨Matrix.of fun q p ↦ K (eFus a b x y q) (eSeq a b x y p), ?_, ?_⟩
-    · ext p₁ p₂
-      change (∑ q, repS3SingleToMulti L a b x y p₁ q * K (eFus a b x y q) (eSeq a b x y p₂)) =
-        (1 : Matrix (SequentialActionMultiplicity repS3Z1 a b x y)
-          (SequentialActionMultiplicity repS3Z1 a b x y) ℂ) p₁ p₂
-      have hsum : (∑ q, repS3SingleToMulti L a b x y p₁ q * K (eFus a b x y q) (eSeq a b x y p₂)) =
-          ∑ q', L a b (eSeq a b x y p₁) q' * K q' (eSeq a b x y p₂) :=
-        Fintype.sum_equiv (eFus a b x y) _ _ fun _ ↦ rfl
-      rw [hsum, Matrix.one_apply]
-      have h1 := congrFun (congrFun hLK (eSeq a b x y p₁)) (eSeq a b x y p₂)
-      simpa only [Matrix.mul_apply, Matrix.one_apply, (eSeq a b x y).injective.eq_iff] using h1
-    · ext q₁ q₂
-      change (∑ p, K (eFus a b x y q₁) (eSeq a b x y p) * repS3SingleToMulti L a b x y p q₂) =
-        (1 : Matrix (FusionActionMultiplicity repS3Fusion repS3Z1 a b x y)
-          (FusionActionMultiplicity repS3Fusion repS3Z1 a b x y) ℂ) q₁ q₂
-      have hsum : (∑ p, K (eFus a b x y q₁) (eSeq a b x y p) * repS3SingleToMulti L a b x y p q₂) =
-          ∑ p', K (eFus a b x y q₁) p' * L a b p' (eFus a b x y q₂) :=
-        Fintype.sum_equiv (eSeq a b x y) _ _ fun _ ↦ rfl
-      rw [hsum, Matrix.one_apply]
-      have h1 := congrFun (congrFun hKL (eFus a b x y q₁)) (eFus a b x y q₂)
-      simpa only [Matrix.mul_apply, Matrix.one_apply, (eFus a b x y).injective.eq_iff] using h1
-  · intro a b c e f x y z w i j k l' μ ν
-    obtain rfl : x = 0 := Fin.eq_zero x; obtain rfl : y = 0 := Fin.eq_zero y
-    obtain rfl : z = 0 := Fin.eq_zero z; obtain rfl : w = 0 := Fin.eq_zero w
-    have hpent := hL.2 a b c e f
-      (finCongr (repS3Z1_eq_singleBlock a 0 0) i)
-      (finCongr (repS3Z1_eq_singleBlock b 0 0) j)
-      (finCongr (repS3Z1_eq_singleBlock c 0 0) k)
-      (finCongr (repS3Z1_eq_singleBlock e 0 0) l') μ ν
-    have hLHS : ∀ v : Fin 3,
-        (∑ n : Fin (repS3Z1 v 0 0), ∑ η : Fin (repS3Fusion a b v), ∑ χ' : Fin (repS3Fusion v c e),
-          repS3SingleToMulti L a b 0 0 ⟨0, i, j⟩ ⟨v, n, η⟩ *
-            repS3SingleToMulti L v c 0 0 ⟨0, n, k⟩ ⟨e, l', χ'⟩ *
-            repS3FSymbols a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩) =
-        ∑ n : Fin ((![1, 2, 1] : Fin 3 → ℕ) v), ∑ η : Fin (repS3Fusion a b v),
-          ∑ χ' : Fin (repS3Fusion v c e),
-            L a b ⟨0, finCongr (repS3Z1_eq_singleBlock a 0 0) i,
-                finCongr (repS3Z1_eq_singleBlock b 0 0) j⟩ ⟨v, n, η⟩ *
-              L v c ⟨0, n, finCongr (repS3Z1_eq_singleBlock c 0 0) k⟩
-                ⟨e, finCongr (repS3Z1_eq_singleBlock e 0 0) l', χ'⟩ *
-              repS3FSymbols a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ := fun v ↦
-      Fintype.sum_equiv (finCongr (repS3Z1_eq_singleBlock v 0 0)) _ _ fun _ ↦ rfl
-    have hRHS : (∑ l : Fin (repS3Z1 f 0 0),
-          repS3SingleToMulti L b c 0 0 ⟨0, j, k⟩ ⟨f, l, μ⟩ *
-            repS3SingleToMulti L a f 0 0 ⟨0, i, l⟩ ⟨e, l', ν⟩) =
-        ∑ l : Fin ((![1, 2, 1] : Fin 3 → ℕ) f),
-          L b c ⟨0, finCongr (repS3Z1_eq_singleBlock b 0 0) j,
-              finCongr (repS3Z1_eq_singleBlock c 0 0) k⟩ ⟨f, l, μ⟩ *
-            L a f ⟨0, finCongr (repS3Z1_eq_singleBlock a 0 0) i, l⟩
-              ⟨e, finCongr (repS3Z1_eq_singleBlock e 0 0) l', ν⟩ :=
-      Fintype.sum_equiv (finCongr (repS3Z1_eq_singleBlock f 0 0)) _ _ fun _ ↦ rfl
-    simp_rw [hLHS, hRHS]
-    exact hpent
+    repS3SingleToMulti L ∈ MultiBlockCoupledPentagonLocus repS3FSymbols :=
+  mem_coupledPentagonLocus_of_eq_singleBlock repS3Z1_eq_singleBlock hL
 
 /-- `repS3Z1LSymbol` belongs to `MultiBlockCoupledPentagonLocus repS3FSymbols`. -/
 theorem repS3Z1LSymbol_mem_coupledPentagonLocus :
@@ -274,6 +208,10 @@ private theorem sum_fin_eq_list_finRange {n : ℕ} (g : Fin n → ℤ) :
     ext i; simp
   rw [huniv, List.sum_toFinset g (List.nodup_finRange n)]
 
+private theorem sum_fin_const {n : ℕ} (hn : n ≤ 1) (c : ℂ) :
+    ∑ _ : Fin n, c = if 0 < n then c else 0 := by
+  interval_cases n <;> simp
+
 private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
     (M : Fin 3 → Fin s → Fin s → ℕ) (hM1 : ∀ a x y, M a x y ≤ 1)
     (MB : Fin 3 → Fin s → Fin s → Bool) (hMB : ∀ a x y, MB a x y = true ↔ 0 < M a x y)
@@ -288,6 +226,11 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
     fun {u v w} i₁ i₂ ↦ Fin.ext (by have := hM1 u v w; omega)
   have hsubN : ∀ {u v w : Fin 3} (μ₁ μ₂ : Fin (repS3Fusion u v w)), μ₁ = μ₂ :=
     fun {u v w} μ₁ μ₂ ↦ Fin.ext (by have := repS3Fusion_le_one u v w; omega)
+  have hsumM (a : Fin 3) (x y : Fin s) (c : ℂ) :
+      ∑ _ : Fin (M a x y), c = if 0 < M a x y then c else 0 := sum_fin_const (hM1 a x y) c
+  have hsumN (a b c : Fin 3) (z : ℂ) :
+      ∑ _ : Fin (repS3Fusion a b c), z = if 0 < repS3Fusion a b c then z else 0 :=
+    sum_fin_const (repS3Fusion_le_one a b c) z
   have hLdC : (Lden : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hLd
   have hKdC : (Kden : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hKd
   have hLKdC : (Lden : ℂ) * (Kden : ℂ) ≠ 0 := mul_ne_zero hLdC hKdC
@@ -341,24 +284,14 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
           ((∑ c : Fin 3, if 0 < M c x y ∧ 0 < repS3Fusion a b c then
               LInt a b x y z₁ c * KInt a b x y c z₂ else 0 : ℤ) : ℂ) /
             ((Lden : ℂ) * (Kden : ℂ)) := by
-        rw [Fintype.sum_sigma, Int.cast_sum, Finset.sum_div]
-        refine Finset.sum_congr rfl fun c _ ↦ ?_
-        rw [Fintype.sum_prod_type]
-        by_cases hc : 0 < M c x y ∧ 0 < repS3Fusion a b c
-        · simp only [hc.1, hc.2, and_self, ↓reduceIte, Int.cast_mul]
-          rw [Fintype.sum_eq_single ⟨0, hc.1⟩ (fun k hk ↦ (hk (hsubM k _)).elim),
-            Fintype.sum_eq_single ⟨0, hc.2⟩ (fun μ hμ ↦ (hμ (hsubN μ _)).elim)]
-          ring
-        · simp only [hc, ↓reduceIte, Int.cast_zero, zero_div]
-          exact Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦
-            (hc ⟨Nat.pos_of_ne_zero (Fin.pos k).ne', Nat.pos_of_ne_zero (Fin.pos μ).ne'⟩).elim
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type, hsumM, hsumN, Int.cast_sum,
+          Finset.sum_div, ite_and]
+        exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> push_cast <;> ring
       change (∑ q : FusionActionMultiplicity repS3Fusion M a b x y,
           ((LInt a b x y z₁ q.1 : ℂ) / (Lden : ℂ)) * ((KInt a b x y q.1 z₂ : ℂ) / (Kden : ℂ))) =
         (1 : Matrix (SequentialActionMultiplicity M a b x y)
           (SequentialActionMultiplicity M a b x y) ℂ) ⟨z₁, i₁, j₁⟩ ⟨z₂, i₂, j₂⟩
-      rw [hLHS, hLK_int a b x y z₁ z₂ (Nat.pos_of_ne_zero (Fin.pos i₁).ne')
-        (Nat.pos_of_ne_zero (Fin.pos j₁).ne') (Nat.pos_of_ne_zero (Fin.pos i₂).ne')
-        (Nat.pos_of_ne_zero (Fin.pos j₂).ne'), Matrix.one_apply]
+      rw [hLHS, hLK_int a b x y z₁ z₂ i₁.pos j₁.pos i₂.pos j₂.pos, Matrix.one_apply]
       by_cases hz : z₁ = z₂
       · subst hz; rw [hsubM i₁ i₂, hsubM j₁ j₂]; simp [div_self hLKdC]
       · have hne : (⟨z₁, i₁, j₁⟩ : SequentialActionMultiplicity M a b x y) ≠ ⟨z₂, i₂, j₂⟩ :=
@@ -370,24 +303,14 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
           ((∑ z : Fin s, if 0 < M a z y ∧ 0 < M b x z then
               KInt a b x y c₁ z * LInt a b x y z c₂ else 0 : ℤ) : ℂ) /
             ((Lden : ℂ) * (Kden : ℂ)) := by
-        rw [Fintype.sum_sigma, Int.cast_sum, Finset.sum_div]
-        refine Finset.sum_congr rfl fun z _ ↦ ?_
-        rw [Fintype.sum_prod_type]
-        by_cases hz : 0 < M a z y ∧ 0 < M b x z
-        · simp only [hz.1, hz.2, and_self, ↓reduceIte, Int.cast_mul]
-          rw [Fintype.sum_eq_single ⟨0, hz.1⟩ (fun i hi ↦ (hi (hsubM i _)).elim),
-            Fintype.sum_eq_single ⟨0, hz.2⟩ (fun j hj ↦ (hj (hsubM j _)).elim)]
-          ring
-        · simp only [hz, ↓reduceIte, Int.cast_zero, zero_div]
-          exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
-            (hz ⟨Nat.pos_of_ne_zero (Fin.pos i).ne', Nat.pos_of_ne_zero (Fin.pos j).ne'⟩).elim
+        simp only [Fintype.sum_sigma, Fintype.sum_prod_type, hsumM, Int.cast_sum,
+          Finset.sum_div, ite_and]
+        exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> push_cast <;> ring
       change (∑ p : SequentialActionMultiplicity M a b x y,
           ((KInt a b x y c₁ p.1 : ℂ) / (Kden : ℂ)) * ((LInt a b x y p.1 c₂ : ℂ) / (Lden : ℂ))) =
         (1 : Matrix (FusionActionMultiplicity repS3Fusion M a b x y)
           (FusionActionMultiplicity repS3Fusion M a b x y) ℂ) ⟨c₁, k₁, μ₁⟩ ⟨c₂, k₂, μ₂⟩
-      rw [hLHS, hKL_int a b c₁ c₂ x y (Nat.pos_of_ne_zero (Fin.pos k₁).ne')
-        (Nat.pos_of_ne_zero (Fin.pos μ₁).ne') (Nat.pos_of_ne_zero (Fin.pos k₂).ne')
-        (Nat.pos_of_ne_zero (Fin.pos μ₂).ne'), Matrix.one_apply]
+      rw [hLHS, hKL_int a b c₁ c₂ x y k₁.pos μ₁.pos k₂.pos μ₂.pos, Matrix.one_apply]
       by_cases hc : c₁ = c₂
       · subst hc; rw [hsubM k₁ k₂, hsubN μ₁ μ₂]; simp [div_self hLKdC]
       · have hne : (⟨c₁, k₁, μ₁⟩ : FusionActionMultiplicity repS3Fusion M a b x y) ≠
@@ -401,33 +324,18 @@ private theorem mem_coupledPentagonLocus_repS3_of_bool {s : ℕ}
         ((∑ v : Fin 3, if 0 < M v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e then
             LInt a b w y z v * LInt v c x y w e * repS3FInt a b c e v f else 0 : ℤ) : ℂ) /
           (2 * (Lden : ℂ) ^ 2) := by
-      rw [Int.cast_sum, Finset.sum_div]
-      refine Finset.sum_congr rfl fun v _ ↦ ?_
-      by_cases hv : 0 < M v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e
-      · simp only [hv.1, hv.2.1, hv.2.2, and_self, ↓reduceIte, Int.cast_mul]
-        rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun n hn ↦ (hn (hsubM n _)).elim),
-          Fintype.sum_eq_single ⟨0, hv.2.1⟩ (fun η hη ↦ (hη (hsubN η _)).elim),
-          Fintype.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' hχ ↦ (hχ (hsubN χ' _)).elim),
-          repS3FSymbols_eq_int_div_two]
-        ring
-      · simp only [hv, ↓reduceIte, Int.cast_zero, zero_div]
-        exact Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦
-          Finset.sum_eq_zero fun χ' _ ↦ (hv ⟨Nat.pos_of_ne_zero (Fin.pos n).ne',
-            Nat.pos_of_ne_zero (Fin.pos η).ne', Nat.pos_of_ne_zero (Fin.pos χ').ne'⟩).elim
+      simp only [repS3FSymbols_eq_int_div_two, hsumM, hsumN, Int.cast_sum, Finset.sum_div, ite_and]
+      exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> push_cast <;> ring
     have hRHS : (∑ l : Fin (M f x z),
           ((LInt b c x z w f : ℂ) / (Lden : ℂ)) * ((LInt a f x y z e : ℂ) / (Lden : ℂ))) =
         ((if 0 < M f x z then 2 * (LInt b c x z w f * LInt a f x y z e) else 0 : ℤ) : ℂ) /
           (2 * (Lden : ℂ) ^ 2) := by
-      by_cases hf : 0 < M f x z
-      · simp only [hf, ↓reduceIte, Int.cast_mul, Int.cast_ofNat]
-        rw [Fintype.sum_eq_single ⟨0, hf⟩ (fun l hl ↦ (hl (hsubM l _)).elim)]
-        field_simp
-      · simp only [hf, ↓reduceIte, Int.cast_zero, zero_div]
-        exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim
-    rw [hLHS, hRHS, hPent_int a b c e f x y z w (Nat.pos_of_ne_zero (Fin.pos i).ne')
-      (Nat.pos_of_ne_zero (Fin.pos j).ne') (Nat.pos_of_ne_zero (Fin.pos k).ne')
-      (Nat.pos_of_ne_zero (Fin.pos l').ne') (Nat.pos_of_ne_zero (Fin.pos μ).ne')
-      (Nat.pos_of_ne_zero (Fin.pos ν).ne')]
+      rw [hsumM]
+      split_ifs
+      · push_cast; field_simp
+      · simp
+    rw [hLHS, hRHS, hPent_int a b c e f x y z w i.pos j.pos k.pos l'.pos
+      μ.pos ν.pos]
 
 end RepS3IntCheck
 
