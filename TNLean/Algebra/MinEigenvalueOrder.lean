@@ -56,6 +56,12 @@ theorem minEigenvalue_sub_smul_one (hA : A.IsHermitian) {p : ℝ}
   rw [← hAp.smul_one_le_iff_le_minEigenvalue, le_sub_iff_add_le (b := p),
     ← hA.smul_one_le_iff_le_minEigenvalue, Complex.ofReal_add, add_smul, ← le_sub_iff_add_le]
 
+/-- The least eigenvalue is at most the norm in absolute value. -/
+theorem abs_minEigenvalue_le_norm (hA : A.IsHermitian) : |minEigenvalue hA| ≤ ‖A‖ := by
+  obtain ⟨i, hi⟩ := minEigenvalue_achieved hA
+  have h := spectrum.norm_le_norm_of_mem (𝕜 := ℝ) (hA.eigenvalues_mem_spectrum_real i)
+  rwa [hi, Real.norm_eq_abs] at h
+
 /-- Least eigenvalues of Hermitian matrices differ by at most the norm of the difference. -/
 theorem abs_minEigenvalue_sub_le (hA : A.IsHermitian) (hB : B.IsHermitian) :
     |minEigenvalue hA - minEigenvalue hB| ≤ ‖A - B‖ := by

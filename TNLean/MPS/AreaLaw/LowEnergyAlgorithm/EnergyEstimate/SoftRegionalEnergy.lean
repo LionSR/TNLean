@@ -32,6 +32,8 @@ least energy approximates the uncentred `ε_M`
 
 * `TNLean.MPS.AreaLaw.ALVV.regionalHamiltonian`: the restriction `H_M` as a matrix on the
   sites of `M`.
+* `TNLean.MPS.AreaLaw.ALVV.IsRegionalEnergyOperator`: the approximations of
+  `h_{4,60}(H_M - (ε' - 10))`.
 
 ## Main results
 
@@ -237,6 +239,107 @@ private theorem isOpenMPS_one_of_subsingleton {n q : ℕ} [Subsingleton (Fin q)]
     rw [h]
     exact (isOpenMPS_prod fun _ _ ↦ 1).smul _
 
+/-- The operators `Z` on the sites of `M = [l, r)` from which the energy of `M` is read off, given
+the estimate `ε'`: Hermitian matrices within `1 / 8` of the soft truncation
+`h_{4,60}(H_M - (ε' - 10))`, both extended by the identity to the chain. ALVV,
+arXiv:1602.08828v2, the operator `H̃_M` of Theorems `t:aisefficient` and `t:aisgaplessefficient`
+(lines 1360–1457), centred at `ε' - 10`. -/
+structure IsRegionalEnergyOperator {L q l r : ℕ} (hlr : l ≤ r) (hrL : r ≤ L)
+    (Φ : ManyBody.BondInteraction L q) (epsHat : ℝ)
+    (Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ) : Prop where
+  /-- The operator is Hermitian. -/
+  isHermitian : Z.IsHermitian
+  /-- The operator approximates the soft truncation. -/
+  norm_sub_le : ‖cfc (Real.softTruncation 60 4)
+      (ManyBody.placeAlong (X := fun _ ↦ Fin q) (intervalSites hlr hrL)
+        (regionalHamiltonian hlr hrL Φ) - ((epsHat - 10 : ℝ) : ℂ) • 1) -
+    ManyBody.placeAlong (X := fun _ ↦ Fin q) (intervalSites hlr hrL) Z‖ ≤ 1 / 8
+
+/-- For every estimate accurate to `10`, an operator reading off the regional energy has norm at
+most `144` and determines the energy within `1 / 2`. ALVV, arXiv:1602.08828v2, Theorems
+`t:aisefficient` and `t:aisgaplessefficient`, lines 1360–1457. -/
+theorem IsRegionalEnergyOperator.norm_le_and_energy {L q l r : ℕ} [NeZero q] {hlr : l ≤ r}
+    {hrL : r ≤ L} {Φ : ManyBody.BondInteraction L q} (h0 : ∀ i, 0 ≤ Φ.term i) {epsHat : ℝ}
+    {Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ}
+    (hZ : IsRegionalEnergyOperator hlr hrL Φ epsHat Z)
+    (hest : |minEigenvalue (posSemidef_regionalHamiltonian hlr hrL h0).isHermitian - epsHat|
+      ≤ 10) :
+    ‖Z‖ ≤ 144 ∧ |minEigenvalue (posSemidef_regionalHamiltonian hlr hrL h0).isHermitian -
+      (epsHat - 10 + minEigenvalue hZ.isHermitian)| < 1 / 2 := by
+  have hHM := (posSemidef_regionalHamiltonian hlr hrL h0).isHermitian
+  have hA := ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) (intervalSites hlr hrL) hHM
+  have hZphys := ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) (intervalSites hlr hrL)
+    hZ.isHermitian
+  have hAmin := minEigenvalue_placeAlong (intervalSites hlr hrL) hHM hA
+  rw [abs_le] at hest
+  have hlog4 : Real.log 4 < 1.39 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    push_cast; linarith only [Real.log_two_lt_d9]
+  obtain ⟨henergy, hnorm⟩ := hA.softTruncation_minEigenvalue hZphys (p := epsHat - 10) (t := 60)
+    (by rw [hAmin]; linarith only [hest.1]) (by rw [hAmin]; linarith only [hest.2]) le_rfl
+    hZ.norm_sub_le
+  rw [minEigenvalue_placeAlong _ hZ.isHermitian hZphys, hAmin] at henergy
+  rw [ManyBody.norm_placeAlong] at hnorm
+  refine ⟨hnorm.trans (by linarith only [hlog4]), ?_⟩
+  rw [abs_lt] at henergy ⊢
+  constructor <;> linarith only [henergy.1, henergy.2]
+
+/-- For every estimate accurate to `10`, the operator reading off the regional energy can be taken
+to be a matrix product operator of bond dimension at most `q ^ (30 log(L + 2) + 160)`. ALVV,
+arXiv:1602.08828v2, Theorems `t:aisefficient` and `t:aisgaplessefficient`, lines 1360–1457. -/
+theorem exists_isRegionalEnergyOperator_mpo {L q l r : ℕ} [NeZero q] (hL : 0 < L)
+    (hlr : l ≤ r) (hrL : r ≤ L) (Φ : ManyBody.BondInteraction L q)
+    (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1) :
+    ∃ B : ℕ, 1 ≤ B ∧ Real.log B ≤ (30 * Real.log ((L : ℝ) + 2) + 160) * Real.log q ∧
+      ∀ epsHat : ℝ,
+        |minEigenvalue (posSemidef_regionalHamiltonian hlr hrL h0).isHermitian - epsHat| ≤ 10 →
+        ∃ Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ,
+          IsRegionalEnergyOperator hlr hrL Φ epsHat Z ∧
+          IsOpenMPS (r - l) (q * q) B (fun w ↦ Z
+            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
+            (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) := by
+  obtain ⟨N, rfl⟩ : ∃ N, L = N + 1 := ⟨L - 1, by omega⟩
+  have hHM := (posSemidef_regionalHamiltonian hlr hrL h0).isHermitian
+  let sites := intervalSites hlr hrL
+  let A := Φ.partialHamiltonian (Finset.univ.filter
+    (fun i : Fin N ↦ l ≤ i.val ∧ i.val + 1 < r))
+  have hAeq : ManyBody.placeAlong (X := fun _ ↦ Fin q) sites (regionalHamiltonian hlr hrL Φ) = A :=
+    placeAlong_regionalHamiltonian hlr hrL Φ
+  have hA : A.IsHermitian := hAeq ▸ ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) sites hHM
+  have hAmin : minEigenvalue hA = minEigenvalue hHM := by
+    rw [← minEigenvalue_placeAlong sites hHM (hAeq ▸ hA)]
+    congr 1
+    exact hAeq.symm
+  obtain ⟨Acore, C, hopen, hherm, happrox⟩ :=
+    exists_uniform_native_soft_middle_mpo (m := 4) (Nat.pos_of_neZero q) hlr hrL (by norm_num)
+      Φ h0 h1 (minEigenvalue hA) 60 (1 / 8) (hA.smul_one_le_iff_le_minEigenvalue.mpr le_rfl)
+      (by norm_num) (by norm_num)
+  beta_reduce at hopen hherm happrox
+  let Z : ℝ → Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ := fun epsHat ↦
+    MPOTensor.traceChainOperator Acore (∑ a : Fin (4 + 1),
+      (Real.exp ((epsHat - 10 - minEigenvalue hA) / 60) : ℂ) ^ a.val • C a)
+  have hfinal (epsHat : ℝ) (hest : |minEigenvalue hHM - epsHat| ≤ 10) :
+      IsRegionalEnergyOperator hlr hrL Φ epsHat (Z epsHat) := by
+    rw [abs_le] at hest
+    obtain ⟨-, -, -, herr⟩ := happrox (epsHat - 10) (by rw [hAmin]; linarith only [hest.1])
+    have hplace (Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ) :
+        ManyBody.place (X := fun _ ↦ Fin q) (interval (N + 1) l r)
+          (ManyBody.placeAlong (X := fun _ ↦ Fin q)
+            (intervalShiftOrderIso hlr hrL).toEquiv.toEmbedding Z) =
+          ManyBody.placeAlong (X := fun _ ↦ Fin q) sites Z := by
+      rw [← ManyBody.placeAlong_subtype, ManyBody.placeAlong_placeAlong]
+      rfl
+    rw [hplace] at herr
+    exact ⟨(hherm _).1, by rw [hAeq]; exact herr⟩
+  rcases Nat.lt_or_ge 1 q with hq | hq
+  · refine ⟨_, ?_, log_regional_energy_bond_le (L := N + 1) hq, fun epsHat hest ↦
+      ⟨Z epsHat, hfinal epsHat hest, hopen _⟩⟩
+    exact Nat.one_le_iff_ne_zero.mpr (by positivity)
+  · obtain rfl : q = 1 := le_antisymm hq (Nat.pos_of_neZero q)
+    have : Subsingleton (Fin (1 * 1)) := inferInstanceAs (Subsingleton (Fin 1))
+    exact ⟨1, le_rfl, by simp, fun epsHat hest ↦
+      ⟨Z epsHat, hfinal epsHat hest, isOpenMPS_one_of_subsingleton _⟩⟩
+
 /-- **The regional energy from an estimate accurate to `10`.** Let `H_M` be the restriction of a
 nearest-neighbour Hamiltonian with `0 ≤ h_i ≤ 1` to an interval `M` of a chain of `L` sites, with
 least energy `ε_M`. For every estimate `|ε_M - ε'| ≤ 10` there is a Hermitian matrix product
@@ -259,57 +362,10 @@ theorem exists_centered_regional_energy_mpo {L q l r : ℕ} [NeZero q] (hL : 0 <
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).1)
             (fun v ↦ ((finProdFinEquiv (m := q) (n := q)).symm (w v)).2)) ∧
           ‖Z‖ ≤ 144 ∧ |minEigenvalue hHM - (epsHat - 10 + minEigenvalue hZ)| < 1 / 2 := by
-  obtain ⟨N, rfl⟩ : ∃ N, L = N + 1 := ⟨L - 1, by omega⟩
   intro hHM
-  let sites := intervalSites hlr hrL
-  let A := Φ.partialHamiltonian (Finset.univ.filter
-    (fun i : Fin N ↦ l ≤ i.val ∧ i.val + 1 < r))
-  have hAeq : ManyBody.placeAlong (X := fun _ ↦ Fin q) sites (regionalHamiltonian hlr hrL Φ) = A :=
-    placeAlong_regionalHamiltonian hlr hrL Φ
-  have hA : A.IsHermitian := hAeq ▸ ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) sites hHM
-  have hAmin : minEigenvalue hA = minEigenvalue hHM := by
-    rw [← minEigenvalue_placeAlong sites hHM (hAeq ▸ hA)]
-    congr 1
-    exact hAeq.symm
-  obtain ⟨Acore, C, hopen, hherm, happrox⟩ :=
-    exists_uniform_native_soft_middle_mpo (m := 4) (Nat.pos_of_neZero q) hlr hrL (by norm_num)
-      Φ h0 h1 (minEigenvalue hA) 60 (1 / 8) (hA.smul_one_le_iff_le_minEigenvalue.mpr le_rfl)
-      (by norm_num) (by norm_num)
-  beta_reduce at hopen hherm happrox
-  have hlog4 : Real.log 4 < 1.39 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
-    push_cast; linarith only [Real.log_two_lt_d9]
-  let Z : ℝ → Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ := fun epsHat ↦
-    MPOTensor.traceChainOperator Acore (∑ a : Fin (4 + 1),
-      (Real.exp ((epsHat - 10 - minEigenvalue hA) / 60) : ℂ) ^ a.val • C a)
-  have hZ (epsHat : ℝ) : (Z epsHat).IsHermitian := (hherm _).1
-  have hfinal (epsHat : ℝ) (hest : |minEigenvalue hHM - epsHat| ≤ 10) : ‖Z epsHat‖ ≤ 144 ∧
-      |minEigenvalue hHM - (epsHat - 10 + minEigenvalue (hZ epsHat))| < 1 / 2 := by
-    rw [abs_le] at hest
-    obtain ⟨-, -, -, herr⟩ := happrox (epsHat - 10) (by rw [hAmin]; linarith only [hest.1])
-    have hplace (Z : Matrix (Fin (r - l) → Fin q) (Fin (r - l) → Fin q) ℂ) :
-        ManyBody.place (X := fun _ ↦ Fin q) (interval (N + 1) l r)
-          (ManyBody.placeAlong (X := fun _ ↦ Fin q)
-            (intervalShiftOrderIso hlr hrL).toEquiv.toEmbedding Z) =
-          ManyBody.placeAlong (X := fun _ ↦ Fin q) sites Z := by
-      rw [← ManyBody.placeAlong_subtype, ManyBody.placeAlong_placeAlong]
-      rfl
-    rw [hplace] at herr
-    have hZphys := ManyBody.isHermitian_placeAlong (X := fun _ ↦ Fin q) sites (hZ epsHat)
-    obtain ⟨henergy, hnorm⟩ := hA.softTruncation_minEigenvalue hZphys (t := 60)
-      (by rw [hAmin]; linarith only [hest.1]) (by rw [hAmin]; linarith only [hest.2]) le_rfl herr
-    rw [minEigenvalue_placeAlong sites (hZ epsHat) hZphys, hAmin] at henergy
-    rw [ManyBody.norm_placeAlong] at hnorm
-    refine ⟨hnorm.trans (by linarith only [hlog4]), ?_⟩
-    rw [abs_lt] at henergy ⊢
-    constructor <;> linarith only [henergy.1, henergy.2]
-  rcases Nat.lt_or_ge 1 q with hq | hq
-  · refine ⟨_, ?_, log_regional_energy_bond_le (L := N + 1) hq, fun epsHat hest ↦
-      ⟨Z epsHat, hZ epsHat, hopen _, hfinal epsHat hest⟩⟩
-    exact Nat.one_le_iff_ne_zero.mpr (by positivity)
-  · obtain rfl : q = 1 := le_antisymm hq (Nat.pos_of_neZero q)
-    have : Subsingleton (Fin (1 * 1)) := inferInstanceAs (Subsingleton (Fin 1))
-    exact ⟨1, le_rfl, by simp, fun epsHat hest ↦
-      ⟨Z epsHat, hZ epsHat, isOpenMPS_one_of_subsingleton _, hfinal epsHat hest⟩⟩
+  obtain ⟨B, hB, hlogB, h⟩ := exists_isRegionalEnergyOperator_mpo hL hlr hrL Φ h0 h1
+  refine ⟨B, hB, hlogB, fun epsHat hest ↦ ?_⟩
+  obtain ⟨Z, hZ, hopen⟩ := h epsHat hest
+  exact ⟨Z, hZ.isHermitian, hopen, hZ.norm_le_and_energy h0 hest⟩
 
 end TNLean.MPS.AreaLaw.ALVV
