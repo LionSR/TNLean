@@ -524,7 +524,9 @@ private lemma parityPow_comm_of_isGraded (hB : IsGradedMPSTensor pPhys₂ pVirt�
     rw [hB.parityMatrix_mul j, smul_smul, paritySign_mul_self, one_smul]
 
 omit [Fintype β₁] [DecidableEq β₁] in
-private lemma gradedTensorProd_eq_kronecker (pPhys₁ : α₁ → ZMod 2) (pVirt₂ : β₂ → ZMod 2)
+/-- The letters of the graded tensor product as Kronecker products: the Koszul signs are a power
+of the parity matrix of the second factor. -/
+lemma gradedTensorProd_eq_kronecker (pPhys₁ : α₁ → ZMod 2) (pVirt₂ : β₂ → ZMod 2)
     (A : MPTensor α₁ β₁) (B : MPTensor α₂ β₂) (p : α₁ × α₂) :
     gradedTensorProd pPhys₁ pVirt₂ A B p = A p.1 ⊗ₖ (parityPow pVirt₂ (pPhys₁ p.1) * B p.2) := by
   ext ⟨a, c⟩ ⟨b, d⟩; simp only [gradedTensorProd, Matrix.of_apply, Matrix.kroneckerMap_apply]

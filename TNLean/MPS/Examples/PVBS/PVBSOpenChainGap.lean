@@ -15,6 +15,7 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Uniform multi-particle open-chain spectral gap for the one-species PVBS model

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Weyl.WeylWords
+public import QICLean.Kraus.Injectivity
+public import QICLean.Kraus.WordSpan
 import QICLean.Algebra.Matrix.MatrixSingleSpan
 import QICLean.Channel.Twirl.WeylTwirl
 

@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Weyl.CyclicPhases
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Examples.Weyl.LocalSpace
 
 /-!
 # Intersections of the open Weyl boundary spaces

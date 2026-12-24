@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Open-chain one-particle spectrum of the one-species PVBS model

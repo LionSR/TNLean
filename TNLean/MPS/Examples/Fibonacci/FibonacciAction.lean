@@ -9,6 +9,7 @@ public import TNLean.MPS.Examples.Fibonacci.Fibonacci
 public import TNLean.MPS.FundamentalTheorem.Compression.FusionTensors
 import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 import Mathlib.Algebra.Order.Ring.Star
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # Fibonacci action: the regular representation on two normal states

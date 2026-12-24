@@ -12,6 +12,7 @@ import QICLean.Algebra.Combinatorics.TupleEquiv
 import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Multi-species product vacua with boundary states
