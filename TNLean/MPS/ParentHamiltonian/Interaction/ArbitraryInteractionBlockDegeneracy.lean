@@ -7,8 +7,9 @@ import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 import TNLean.MPS.Tensor.Overlap
 import QICLean.Spectral.Gap.WeightedPositiveKernel
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceMapContinuity
-import TNLean.MPS.ParentHamiltonian.Gap.Comparison.PeriodicRangeComparison
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.Spectral.Gap.PositiveComparisonGap
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
@@ -297,6 +298,19 @@ namespace MPSTensor
 
 variable {d D : ℕ} {A : MPSTensor d D}
 
+/-- Two or more separated canonical blocks, each injective at length `L₀ > 0`, are simultaneously
+injective at every length `N ≥ 3(r-1)(L₀+1)`. Source: PGVWC07, Lemma 5 and Theorem 11, lines
+1328–1400. -/
+private theorem PGVWC07CanonicalFormData.wordTupleSpanTop_of_isNBlkInjective
+    (data : PGVWC07CanonicalFormData A) (hr : 2 ≤ data.r)
+    (hDistinct : BlocksNotGaugePhaseEquiv data.blocks) {L₀ N : ℕ} (hL₀ : 0 < L₀)
+    (hC1 : ∀ j, Kraus.IsNBlkInjective (data.blocks j) L₀)
+    (hN : 3 * (data.r - 1) * (L₀ + 1) ≤ N) : WordTupleSpanTop data.blocks N := by
+  have : ∀ j, NeZero (data.dim j) := fun j => ⟨(data.dim_pos j).ne'⟩
+  have : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  exact wordTupleSpanTop_of_ge_of_isNBlkInjective data.blocks hL₀ hC1 hDistinct
+    (max_le (by nlinarith) hN)
+
 /-- At the source volume bound, the Hamiltonian of the translates on the ring of any positive
 semidefinite local matrix annihilating the original canonical vector annihilates every block
 vector. The simultaneous span and all individual local annihilation equations are derived.
@@ -325,14 +339,8 @@ theorem PGVWC07CanonicalFormData.toEuclideanLin_hamiltonian_translationInvariant
   have : NeZero N := ⟨by
     have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
     omega⟩
-  classical
-  have hpred : 1 ≤ data.r - 1 := by omega
-  have hL₀Bound : L₀ ≤ 3 * (data.r - 1) * (L₀ + 1) := by
-    have hm : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := by
-      simpa only [one_mul] using Nat.mul_le_mul_right (L₀ + 1) hpred
-    linarith
   have hSpan : WordTupleSpanTop data.blocks (N - L) :=
-    data.wordTupleSpanTop_of_ge hL₀ hC1 hDistinct (by omega)
+    data.wordTupleSpanTop_of_isNBlkInjective hr hDistinct hL₀ hC1 (by omega)
   have hsum : mpvState A N =
       ∑ j, (data.weight j : ℂ) ^ N • mpvState (data.blocks j) N := by
     apply PiLp.ext
@@ -372,14 +380,8 @@ theorem PGVWC07CanonicalFormData.blockCount_le_finrank_ker_hamiltonian_translati
     have := Nat.mul_pos (Nat.mul_pos three_pos (Nat.sub_pos_of_lt hr)) (Nat.add_one_pos L₀)
     omega⟩
   classical
-  let : ∀ j, NeZero (data.dim j) := fun j => ⟨(data.dim_pos j).ne'⟩
-  have hpred : 1 ≤ data.r - 1 := by omega
-  have hL₀Bound : L₀ ≤ 3 * (data.r - 1) * (L₀ + 1) := by
-    have hm : L₀ + 1 ≤ (data.r - 1) * (L₀ + 1) := by
-      simpa only [one_mul] using Nat.mul_le_mul_right (L₀ + 1) hpred
-    linarith
   have hSpan : WordTupleSpanTop data.blocks N :=
-    data.wordTupleSpanTop_of_ge hL₀ hC1 hDistinct (by omega)
+    data.wordTupleSpanTop_of_isNBlkInjective hr hDistinct hL₀ hC1 (by omega)
   have hIndependent := linearIndependent_mpvState_of_wordTupleSpanTop data.blocks hSpan
   have hblocks := data.toEuclideanLin_hamiltonian_translationInvariant_blocks_eq_zero
     hr hDistinct hL₀ hC1 hN h hh hzero

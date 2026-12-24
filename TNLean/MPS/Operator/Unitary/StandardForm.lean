@@ -173,31 +173,6 @@ theorem blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂
 
 end SourceFactors
 
-/-- Contracting the right source leg of the paper gate $v=X_1\mathbin{-}X_2$
-with $Y_1$ leaves the open $X_2$ leg of the first tensor letter.
-
-Source: CPSV17 equations `uuvv` and `vdagger`, lines 532--543. -/
-theorem sum_sourceV_mul_sourceY₁
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (i₁ j₁ i₂ : α) (a : Fin D) (l : Fin ℓ[U]) :
-    (∑ r : Fin r[U],
-      sourceV U ρ hρ (i₁, i₂) (r, l) * sourceY₁ U ρ hρ r (a, j₁)) =
-      ∑ b : Fin D, U (i₁, j₁) a b * sourceX₂ U (b, i₂) l := by
-  classical
-  simp only [sourceV_apply, Finset.sum_mul]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro b _
-  calc
-    _ = (∑ r : Fin r[U], sourceX₁ U ρ hρ (i₁, b) r *
-          sourceY₁ U ρ hρ r (a, j₁)) * sourceX₂ U (b, i₂) l := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro r _
-      ring
-    _ = _ := by
-      rw [← Matrix.mul_apply, sourceX₁_mul_sourceY₁_apply]
-
 /-- The open two-site matrix product factors through the paper gate $v$ and
 the two right source factors.
 
@@ -213,23 +188,6 @@ theorem mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂
     SourceFactors.mul_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U
       (sourceFactors U ρ hρ) i₁ j₁ i₂ j₂ a c
 
-/-- Pair-index reformulation of the open two-site factorization. The output
-pair is \(q\), while \(j\) is the input pair. The name \(p\) remains reserved for the
-retained output pair in the conjugated factor of a later Gram contraction.
-
-Source: CPSV17 equations `uuvv` and `vdagger`, lines 532--543. This source-$v$
-identity does not prove equation `uUnitary` or Lemma `lemuisometry`, which concern
-source gate $u$. -/
-theorem mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂_pair
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (q j : α × α) (a c : Fin D) :
-    (U (q.1, j.1) * U (q.2, j.2)) a c =
-      ∑ r : Fin r[U], ∑ l : Fin ℓ[U],
-        sourceV U ρ hρ q (r, l) * sourceY₁ U ρ hρ r (a, j.1) *
-          sourceY₂ U l (j.2, c) :=
-  mul_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂ U ρ hρ
-    q.1 j.1 q.2 j.2 a c
-
 /-- The two-site operator block `U.blockOp 2` has the compact-SVD $X_2$--$u$--$X_1$ source
 form.
 
@@ -243,21 +201,6 @@ theorem blockOp_two_apply_eq_sum_sourceX₂_mul_sourceU_mul_sourceX₁
           sourceX₁ U ρ hρ (σ 1, c) r := by
   simpa [sourceFactors, sourceFactors_sourceU] using
     SourceFactors.blockOp_two_apply_eq_sum_X₂_mul_sourceU_mul_X₁ U
-      (sourceFactors U ρ hρ) σ τ a c
-
-/-- The two-site operator block `U.blockOp 2` has the compact-SVD $v$--$Y_1$--$Y_2$ source
-form.
-
-Source: CPSV17 equations `uuvv` and `vdagger`, lines 532--543. -/
-theorem blockOp_two_apply_eq_sum_sourceV_mul_sourceY₁_mul_sourceY₂
-    (ρ : Matrix (Fin D) (Fin D) ℂ) (hρ : ρ.PosDef)
-    (σ τ : Fin 2 → α) (a c : Fin D) :
-    U.blockOp 2 (σ, τ) a c =
-      ∑ r : Fin r[U], ∑ l : Fin ℓ[U],
-        sourceV U ρ hρ (σ 0, σ 1) (r, l) * sourceY₁ U ρ hρ r (a, τ 0) *
-          sourceY₂ U l (τ 1, c) := by
-  simpa [sourceFactors, sourceFactors_sourceV] using
-    SourceFactors.blockOp_two_apply_eq_sum_sourceV_mul_Y₁_mul_Y₂ U
       (sourceFactors U ρ hρ) σ τ a c
 
 end MPOTensor

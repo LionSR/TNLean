@@ -117,12 +117,6 @@ theorem exists_uniform_pow_bound_of_tendsto_spectralRadius_lt
           mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hB1 hj_lt.le) (pow_nonneg hq'0.le r)
       _ ≤ C * q' ^ r := mul_le_mul_of_nonneg_right (le_max_right _ _) (pow_nonneg hq'0.le r)
 
-section WeylContinuity
-
-open scoped Matrix.Norms.L2Operator
-
-end WeylContinuity
-
 end PowerBoundAndWeyl
 
 /-! ### Unital stationary projection, unitary gauge upgrade, and limit block matching -/

@@ -181,24 +181,6 @@ trace-norm estimates do not involve private dimensions.
     the remaining claims.
 \end{proof}
 
-\begin{lemma}[Natural inverse-power accuracy]
-    \label{thm:peps_approximate_natural_accuracy}
-    \lean{QuantumCircuit.Party.gateApproximation_error_inv_pow_le}
-    \lean{QuantumCircuit.Party.EffectCircuit.traceNorm_rescaledOriginal_density_sub_le_inv_pow}
-    \uses{def:peps_original_gate_density}
-    \leanok
-    Let $N\le CL^n$ with $n,p\in\N$ and $L\ge\max\{1,16C\}$. Local accuracy
-    $\delta=L^{-(n+p+1)}$ gives
-    $\|\widetilde\rho_\delta(x)-\rho_G(x)\|_1\le L^{-p}/4$
-    for $\|x\|\le1$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:peps_approximate_physical_error}
-    Lemma~\ref{thm:peps_approximate_physical_error} gives
-    $\|\widetilde\rho_\delta(x)-\rho_G(x)\|_1\le4L^{-(n+p+1)}N\le(16C/L)L^{-p}/4\le L^{-p}/4$.
-\end{proof}
-
 \begin{lemma}[One fixed accuracy exponent for approximate gates]
     \label{thm:peps_approximate_gate_real_accuracy}
     \lean{QuantumCircuit.Party.gateApproximation_error_real_pow_le}

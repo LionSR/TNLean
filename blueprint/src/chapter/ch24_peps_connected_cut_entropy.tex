@@ -20,7 +20,7 @@ is fixed by the number of bonds that cross the cut.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_boundary_density,thm:peps_flat_density_entropy}
+    \uses{thm:peps_regular_boundary_density}
     The identity $\rho^2=r^{-1}\rho$ applied to each eigenvector gives
     eigenvalue $0$ or $r^{-1}$. With $0\log0=0$, each entropy summand
     is therefore its eigenvalue times $\log r$. Their sum is
@@ -59,13 +59,12 @@ is fixed by the number of bonds that cross the cut.
     $\{0,r^{-1}\}$, and $S(\rho_A)=n\log|G|$.
 
     This proves the preservation of the boundary spectrum under specified
-    maps isometric on the invariant subspace. Applying it to a physical
-    PEPS region still requires identification of these maps and this
-    boundary vector with the geometric contraction in
-    \cite[Theorem~6.9]{Schuch2010PEPS}.
+    maps isometric on the invariant subspace. For the physical regions of
+    \cite[Theorem~6.9]{Schuch2010PEPS} these maps come from
+    Lemma~\ref{thm:peps_connected_regular_region_gram}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_regular_boundary_density,thm:peps_flat_density_entropy}
+    \uses{thm:peps_regular_boundary_density}
     The coefficient matrix transforms by $C\mapsto ACB^{\mathsf T}$.
     Since $P$ is real symmetric, $B^\dagger B=P$ gives
     $B^{\mathsf T}\overline B=P$, so the partial trace is
@@ -75,7 +74,7 @@ is fixed by the number of bonds that cross the cut.
     $\operatorname{ran}P$, and is therefore injective there; its image
     is $\operatorname{ran}Q$, of dimension $r$. The trace and spectrum
     follow from the projection property, and
-    Lemma~\ref{thm:peps_flat_density_entropy} gives the entropy.
+    Lemma~\cite[``Entropy of a flat density operator'']{QICLean2026Blueprint} gives the entropy.
 \end{proof}
 
 \begin{lemma}[Normalization of specified physical cut maps]%
@@ -104,7 +103,8 @@ is fixed by the number of bonds that cross the cut.
     Lemma~\ref{thm:peps_connected_regular_region_gram} derives them
     from local $G$-isometry for connected untwisted regions, including
     regions containing cycles. The twisted torus contractions of
-    \cite[Theorem~6.9]{Schuch2010PEPS} remain separate.
+    \cite[Theorem~6.9]{Schuch2010PEPS} are treated in
+    Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
     The scalar convention is recorded in
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
@@ -160,7 +160,6 @@ is fixed by the number of bonds that cross the cut.
         TNLean.PEPS.regularTweezerEquiv_symm_apply,
         TNLean.PEPS.regularTweezer_relative_label,
         TNLean.PEPS.regularTweezerEquiv_symm_apply_twisted,
-        TNLean.PEPS.regularTweezerEquiv_symm_apply_conjugated,
         TNLean.PEPS.regularTweezerMatrix,
         TNLean.PEPS.regularTweezerMatrix_mem_unitaryGroup,
         TNLean.PEPS.regularTweezerState,

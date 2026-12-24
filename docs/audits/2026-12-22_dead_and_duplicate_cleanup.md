@@ -22,7 +22,12 @@
 - A fourth pass removed superseded and abandoned developments and about 140 unused hypotheses.
 - A fifth pass removed second routes to theorems on closed chains and on the torus, and
   examples that refute constructions no longer used.
-- Net change in Lean sources: 1,634 files, +25,494/−73,864 lines, a reduction of 48,370.
+- A sixth pass states the fundamental theorems for sector decompositions once.
+- A seventh pass does the same for block sums, parent Hamiltonians, quantum cellular automata,
+  the area-law algorithms and state preparation, and removes from the blueprint the entries that
+  QICLean's blueprint contains.
+- Net change in Lean sources: 1,634 files, +25,494/−73,864 lines in the first six passes, and 695
+  files, +7,979/−49,448 lines in the seventh: a reduction of 89,839 lines.
 
 ## Weakened hypotheses
 
@@ -215,7 +220,7 @@ Passages whose content was out of date were rewritten or removed:
 - **Files deleted.** `blueprint/src/print.pdf` was a build product. `blueprint/
   qiclean_split_residual.json` listed the cross-references left open by the extraction of QICLean,
   and nothing read it. `docs/one_definition_per_notion.md` was a plan whose steps are done; its
-  outcome is part F4 of `docs/many_body_circuit_architecture.md`.
+  outcome is the section "No dual systems" of `docs/many_body_circuit_architecture.md`.
 - **Layer documents.** `docs/library_layers.md` carried module counts that no longer held and the
   history of the reorganization. It now describes the present directories and lists the
   declarations that still sit away from their layer. `docs/import_structure.md` was shortened in
@@ -312,6 +317,63 @@ alphabet, and each variant which another theorem implies is gone.
   `tnlean_bnt_ft_theorem_surface`; their published addresses lead there. The note on the periodic
   route was condensed from 1,066 to about 200 lines, the one on normalization from 658 to 110.
   Five entries on constructions internal to the project left `docs/counterexamples.md`.
+
+## Seventh pass
+
+One statement per result in the later chapters, and a blueprint without the entries that QICLean's
+blueprint contains.
+
+- **Block sums and vertical decompositions.** Block sums of normal tensors span simultaneously at
+  an explicit length without any normalization, and linear independence, the matching of bases of
+  normal tensors and both cases of the fundamental theorem hold with no gauge condition. The
+  vertical canonical form and the fusion decomposition have one proof each, Theorem 4.14 of
+  arXiv:1606.00608 is organized around matched vertical decompositions, and the gap theorems for
+  block sums are in one module.
+- **Gaps of parent Hamiltonians.** The conditional martingale reductions and the range-two theorem
+  with constant 1/8 are gone in favour of the unconditional theorems, as are the copies for a
+  single tensor and for periodic chains.
+- **Quantum cellular automata.** The spin-chain copies of about 100 results on general lattices
+  are gone, with seven modules that held only restatements.
+- **Area-law algorithms.** The second formalization of the source length of Hastings, the copies
+  for honest oracles, the versions with an unspecified degree and the conditional area law on the
+  square grid are gone.
+- **State preparation.** The first- and second-order error bounds for repeated overlapping blocks
+  are one theorem for every rate `0 < γ < 2`.
+- **Blueprint.** About 1,000 entries are gone: those for deleted declarations, about 470 that
+  repeated an entry of QICLean's blueprint, now cited, and about 125 auxiliary results of QICLean
+  that no entry used.
+- **Notes.** Six notes were merged into others and sixteen condensed. For example,
+  `lvv13_runtime_ground_energy` went from 2,245 to 411 lines,
+  `mpu_canonical_form_full_support` from 1,572 to 534 and
+  `rmp_peps_quantum_double_g_isometry` from 1,495 to 443. They keep the source statement, the
+  mathematics of the deviation and the present scope, and leave the list of declarations to the
+  blueprint. `docs/paper-gaps/README.md` is a complete index with one line per note.
+- **Status remarks.** About 150 sentences in docstrings, notes and blueprint entries that called a
+  result open or separate although another module proves it were corrected.
+- **Finished plans.** `docs/many_body_circuit_architecture.md` and
+  `docs/tensor_type_unification.md` were migration plans whose steps are done. They now describe
+  the architecture that resulted, on 258 and 80 lines. The directory table of
+  `docs/library_layers.md` matches the tree, and citations of files that moved or never existed
+  were corrected.
+- **Instances and notations.** About 300 local instances deriving one lower bound on a torus
+  period from another are six shared ones, and 82 local copies of eight notations are scoped
+  notations.
+- Net change in Lean sources: 695 files, +7,979/−49,448 lines, a reduction of 41,469, and 80 fewer
+  modules.
+
+## Eighth pass
+
+After the merge of main at `cac6d455`.
+
+- **Left unused by main.** Three powers of a cube root of unity, a fact about `-1` in `ZMod`, and
+  the long-middle degenerate-ground family, which its accuracy-parameterized version replaced.
+- **Copies of QICLean statements.** The Chebyshev filter between nested spectral spaces had a
+  second, identical statement here; the blueprint cites the QICLean theorem. Private copies of the
+  scalar spectral-window budget, the trace of a reindexed matrix, Kronecker amplification of a
+  product, a Kronecker product acting on a product vector and the reindexing of a Kronecker left
+  factor now use the QICLean lemmas.
+- **Shared within the library.** The adjoint of the complex image of an integer matrix is one
+  lemma beside the image, in place of private copies in the AKLT and cluster examples.
 
 ## Kept although unused
 

@@ -151,30 +151,22 @@ theorem exists_weight_normalization {r : ℕ} (hr : 0 < r)
   · rw [norm_div, hm_norm, ← hk₀]
     exact div_self hm_pos.ne'
 
-/-- The copy weights of the phase-class-collapsed decomposition of prepared blocks have
-the moduli of the original weights: the phase-class scalar between two
-phase-equivalent left-canonical, primitive, irreducible blocks has unit modulus.
+/-- The copy weights of the phase-class-collapsed decomposition of normal tensors have
+the moduli of the original weights, since the phase-class scalar between two
+phase-equivalent normal tensors has unit modulus.
 
 Source: arXiv:1606.00608, lines 246 and 1135--1148. -/
-theorem norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
+theorem norm_collapsedBntSectorDecomp_weight
     {r : ℕ} {dim : Fin r → ℕ} (μ : Fin r → ℂ)
     (blocks : (k : Fin r) → MPTensor α (Fin (dim k)))
-    (hDim : ∀ k, 0 < dim k)
-    (hTP : ∀ k, IsLeftCanonical (blocks k))
-    (hPrim : ∀ k, _root_.IsPrimitive (Kraus.mapLM (blocks k)))
-    (hIrr : ∀ k, Kraus.IsIrreducibleFamily (blocks k))
-    (hμne : ∀ k, μ k ≠ 0)
+    (hNormal : ∀ k, IsNormalTensor (blocks k)) (hμne : ∀ k, μ k ≠ 0)
     (j : Fin (collapsedBntSectorDecomp (α := α) μ blocks hμne).basisCount)
     (q : Fin ((collapsedBntSectorDecomp (α := α) μ blocks hμne).copies j)) :
     ‖(collapsedBntSectorDecomp (α := α) μ blocks hμne).weight j q‖ =
       ‖μ ((mpvPhaseClassData (α := α) blocks).enum j q)‖ := by
-  have : ∀ k, NeZero (dim k) := fun k => ⟨(hDim k).ne'⟩
-  set classes := mpvPhaseClassData (α := α) blocks
-  change ‖(classes.enum_phase j q).choose * μ (classes.enum j q)‖ = _
-  rw [norm_mul, norm_choose_MPVBlockPhaseEquiv_eq_one
-    (hTP (classes.repr j)) (hTP (classes.enum j q))
-    (hPrim (classes.repr j)) (hPrim (classes.enum j q))
-    (hIrr (classes.repr j)) (hIrr (classes.enum j q)) (classes.enum_phase j q), one_mul]
+  refine (norm_mul _ _).trans ?_
+  exact (congrArg (· * _) (norm_choose_MPVBlockPhaseEquiv_eq_one (hNormal _) (hNormal _)
+    ((mpvPhaseClassData blocks).enum_phase j q))).trans (one_mul _)
 
 /-- **Normalized basis of normal tensors of a nonzero MPV family.**
 
@@ -213,7 +205,7 @@ theorem exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized
         ∀ N : ℕ, 0 < N → ∀ σ : Fin N → Fin p → α,
           mpv (Kraus.block A p) σ = (m : ℂ) ^ N * mpv P.toTensor σ := by
   classical
-  obtain ⟨p, hp, r, dim, μ, blocks, hDim, hTP, hPrim, hIrr, -, hμne, hSamePos⟩ :=
+  obtain ⟨p, hp, r, dim, μ, blocks, hNormal, hLeft, -, hμne, hSamePos⟩ :=
     exists_prepared_BNT_blocks_afterBlocking_pos A
   -- The nonvanishing hypothesis forces a nonempty block family.
   have hr : 0 < r := by
@@ -235,11 +227,9 @@ theorem exists_isLeftCanonicalBNTPresentation_afterBlocking_pos_normalized
   have hSame : SameMPV₂Pos P.toTensor
       (toTensorFromBlocks (α := Fin p → α) (μ := ν) blocks) :=
     collapsedBntSectorDecomp_sameMPV₂Pos (α := Fin p → α) ν blocks hne
-  have hNormP := norm_collapsedBntSectorDecomp_weight_of_tp_primitive_irr
-    ν blocks hDim hTP hPrim hIrr hne
+  have hNormP := norm_collapsedBntSectorDecomp_weight ν blocks hNormal hne
   refine ⟨p, hp, m, hm, P,
-    isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp_of_tp_primitive_irr_blocks
-      ν blocks hDim hTP hPrim hIrr hne hr,
+    isLeftCanonicalBNTPresentation_collapsedBntSectorDecomp ν blocks hNormal hLeft hne hr,
     fun j q => (hNormP j q).trans_le (hLe _), ?_, ?_⟩
   · obtain ⟨k₀, hk₀⟩ := hUnit
     obtain ⟨j, q, hjq⟩ := (mpvPhaseClassData (α := Fin p → α) blocks).exists_enum_eq k₀

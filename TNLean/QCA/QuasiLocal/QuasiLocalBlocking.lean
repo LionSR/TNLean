@@ -33,6 +33,8 @@ open scoped ComplexOrder
 
 namespace SpinChain
 
+open SpinSystem
+
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
 

@@ -16,12 +16,11 @@ canonical closures gives their simultaneous-conjugacy operators, multiplied by o
 nonzero scalar. The operators are independent for a semi-regular virtual representation;
 therefore the actual closure vectors are independent as well.
 
-Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, the independence argument
-of Theorem 5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. The commuting-family
-result proves this independence component with its semi-regular hypothesis. Independence
-for all pair classes, including noncommuting pairs, is an auxiliary extension. Rectangular
-and size-one tori are algebraic extensions. No parent-Hamiltonian ground-space assertion
-is made; that separate part of the source theorem remains open, as recorded in
+Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, the independence argument of Theorem
+5.9, `Papers/1001.3807/paper_v3.tex`, lines 1582–1621. The commuting-family result proves this
+independence component with its semi-regular hypothesis. Independence for all pair classes,
+including noncommuting pairs, is an auxiliary extension. Rectangular and size-one tori are
+algebraic extensions. No parent-Hamiltonian ground-space assertion is made here; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 ## References

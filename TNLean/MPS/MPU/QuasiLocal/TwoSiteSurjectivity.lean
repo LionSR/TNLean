@@ -32,6 +32,8 @@ open Fin.CommRing
 
 namespace SpinChain
 
+open SpinSystem
+
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
   {u : Matrix (Fin ℓ × Fin r) ((Fin k → Fin d) × (Fin k → Fin d)) ℂ}
@@ -81,11 +83,8 @@ theorem exists_local_preimage_bufferedMPUQuasiLocalAction
     hU k hk hNk a S hJ B
   let C := localInclusion hRing A
   have hC : localInclusion hK C =
-      (finiteChainConjugation hU hN a).symm (localInclusion hJ B) := by
-    rw [show localInclusion hK C =
-      localInclusion (finiteRingNeighbourhood_subset a N J (4 * k)) A by
-        exact DFunLike.congr_fun (localInclusion_trans hRing hK) A]
-    exact hA
+      (finiteChainConjugation hU hN a).symm (localInclusion hJ B) :=
+    (localInclusion_localInclusion hRing hK A).trans hA
   refine ⟨C, ?_⟩
   rw [bufferedMPUQuasiLocalAction_finiteChainConjugation hU k hk S K a N hN hK hKbounds C,
     hC, StarAlgEquiv.apply_symm_apply, quasiLocalObservable_localInclusion]

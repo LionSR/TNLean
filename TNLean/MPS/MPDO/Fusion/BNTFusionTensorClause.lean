@@ -86,16 +86,6 @@ structure BNTFusionTensorClause (M : MPOTensor d D)
   Source: CPSV16, Appendix C.4, lines 2020--2029. -/
   fusionCoisometry_mul_conjTranspose : ∀ α β : Fin labelCount,
     fusionCoisometry α β * (fusionCoisometry α β)ᴴ = 1
-  /-- The sitewise fusion identity for the concrete vertical BNT tensors.
-
-  Source: arXiv:1606.00608, Theorem 4.14(iii), label `Ualphabeta`,
-  lines 986--993. -/
-  fusion : ∀ (α β : Fin labelCount) (i j : Fin D),
-    fusionCoisometry α β *
-        (mulTensor (tensor α) (tensor β)) (i, j) *
-          (fusionCoisometry α β)ᴴ =
-      Matrix.blockDiagonal' fun γ =>
-        chi.matrix α β γ ⊗ₖ (tensor γ) (i, j)
   /-- The active direct sum reconstructs each product letter, so any omitted
   common corner is zero.
 
@@ -129,7 +119,6 @@ def toBNTFusionCoisometryFamily (H : BNTFusionTensorClause M) :
   posEntries := H.chi_pos
   fusionCoisometry := H.fusionCoisometry
   coisometry := H.fusionCoisometry_mul_conjTranspose
-  fusion := H.fusion
   reconstruction := H.fusionReconstruction
 
 /-- **Tensor-attached implication (iii) to (ii) of Theorem 4.14.**

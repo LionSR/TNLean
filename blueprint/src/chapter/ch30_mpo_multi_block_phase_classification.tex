@@ -37,7 +37,7 @@ apply to this solution, while the Haar-cointegral ones do not.
 
 \begin{lemma}[Same-ground-space action $L$-matrix invariance and permuted unitary gauge upgrade]
     \label{lem:mpo_mb_same_ground_space_invariance}
-    \lean{MPSTensor.MPOSymmetry.exists_positive_wordTupleSpanTop_of_isNormal_blocks,
+    \lean{
         MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_of_same_blocks,
         MPSTensor.MPOSymmetry.actionLMatrixPermGaugeEquiv_of_same_multiBlockGroundSpace,
         MPSTensor.MPOSymmetry.unitaryMultiBlockLSymbolPermGaugeEquiv_iff_multiBlockLSymbolPermGaugeEquiv_of_isUnitary}
@@ -47,11 +47,6 @@ apply to this solution, while the Haar-cointegral ones do not.
     $\chi_a\in\N$ with exact fusion tensors $(V^F,W^F)$ of multiplicities
     $N^c_{ab}$.
     \begin{enumerate}
-        \item If $A=\{A_x\}_{x\in\Fin{s}}$ is a family of individually normal,
-              pairwise gauge-phase-inequivalent tensors of positive bond
-              dimensions $D_x>0$, then there exists an integer $L\ge 1$ such
-              that the $L$-letter word tuples of $A$ span
-              $\prod_{x\in\Fin{s}}\MN{D_x}$.
         \item If two exact biorthogonal action decompositions $(V^A,W^A)$ and
               $(\widetilde{V}^A,\widetilde{W}^A)$ of $O$ act on the same family
               $A$ of individually normal, pairwise gauge-phase-inequivalent
@@ -82,18 +77,9 @@ apply to this solution, while the Haar-cointegral ones do not.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_complete_zipper_of_compression_blocked,thm:glm_boundary_multiplicity_gauge,thm:glm_boundary_action_l_factor,lem:mpo_mb_degenerate_gaussian_bound,lem:mpo_mb_limit_block_matching,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_haar_cointegral}
-    For~(1), pass each normal block $A_x$ to its unital normal gauge
-    $A_x^{\mathrm u}=c_x X_x A_x X_x^{-1}$ ($c_x\ne 0$, $X_x\in\GL_{D_x}(\C)$),
-    preserving normality, spectral radius $1$, and pairwise gauge-phase
-    inequivalence. Invoking
-    Lemma~\ref{thm:mpdo_complete_zipper_of_compression_blocked} yields a
-    positive length $L\ge 1$ at which the $L$-letter word tuples of
-    $A^{\mathrm u}$ span $\prod_{x\in\Fin{s}}\MN{D_x}$, and pulling back along
-    the linear automorphism $(Z_x)_x\mapsto(c_x^{-L}X_x^{-1}Z_x X_x)_x$ yields
-    simultaneous length-$L$ spanning for $A$.
-
-    For~(2), apply~(1) to obtain a simultaneous spanning length $L\ge 1$. For
+    \uses{thm:normal_blocks_simultaneous_span,thm:glm_boundary_multiplicity_gauge,thm:glm_boundary_action_l_factor,lem:mpo_mb_degenerate_gaussian_bound,lem:mpo_mb_limit_block_matching,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_haar_cointegral}
+    For~(1), Theorem~\ref{thm:normal_blocks_simultaneous_span} gives a length
+    $L\ge1$ at which the word tuples of $A$ span $\prod_{x\in\Fin{s}}\MN{D_x}$. For
     each $(a,x,y,z)$ and $\mu\in\Fin{M_{a,x}^y}$, $\nu\in\Fin{M_{a,x}^z}$,
     biorthogonal cross-intertwining gives single-letter intertwining between
     $A_y$ and $A_z$ for both $V^A_{a,x,y,\mu}\widetilde{W}^A_{a,x,z,\nu}$ and
@@ -112,7 +98,7 @@ apply to this solution, while the Haar-cointegral ones do not.
     evaluating the sequential-versus-fusion cross-product on a nonzero word of
     $A_y$ gives $L(W^F,V^A,W^A)=C\cdot L(W^F,\widetilde{V}^A,\widetilde{W}^A)$.
 
-    For~(3), pass $A_0$ to a unital normal gauge $A_0^{\mathrm u}$ (preserving
+    For~(2), pass $A_0$ to a unital normal gauge $A_0^{\mathrm u}$ (preserving
     both the periodic ground space and pairwise gauge-phase inequivalence).
     Comparing the large-ring Gram matrices of $A_0^{\mathrm u}$ and the unital
     family $A_1$ produces a block permutation $\sigma\in S_s$ such that
@@ -125,10 +111,10 @@ apply to this solution, while the Haar-cointegral ones do not.
     whenever $M_{0,a,\sigma(x)}^{\sigma(y)}>0$. Transporting the exact action
     decomposition of $A_0$ along the block gauges and locked scalars produces
     an exact action decomposition on $A_1$ whose $L$-matrices equal the
-    $\sigma$-permuted $L$-matrices of $A_0$; applying~(2)
+    $\sigma$-permuted $L$-matrices of $A_0$; applying~(1)
     gives~(\ref{eq:mpo_mb_same_gs_equiv}).
 
-    For~(4), one direction is immediate since unitary gauges are invertible.
+    For~(3), one direction is immediate since unitary gauges are invertible.
     Conversely, if $L_1\sim_{S_s,\GL}L_0$, let $\sigma\in S_s$ witness
     $M_1=\sigma^*M_0$ and $L_1\sim_{\GL}\sigma^*L_0$. By
     Lemma~\ref{lem:mpo_mb_block_permutation_props}, $\sigma^*L_0$ inherits
@@ -211,9 +197,9 @@ apply to this solution, while the Haar-cointegral ones do not.
 
     For~(2), choose a witness family at each $\gamma\in[0,1]$ and define
     $M(\gamma)$ and $L(\gamma)=L(W^F,V^A(\gamma),W^A(\gamma))$. Part~(i)
-    follows from Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(1) and
+    follows from Theorem~\ref{thm:normal_blocks_simultaneous_span} and
     Theorem~\ref{thm:mpo_cap_multi_block_realization}, and part~(ii) follows
-    from Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(3). For~(iii),
+    from Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(2). For~(iii),
     given $x_n\to t_0$ in $[0,1]$, surjectivity of the stacked action analysis
     map bounds $M(x_n)_{a,u}^v\le \chi_a D(x_n)_u\le \chi_a D_{\max}$, so the
     pair $(D(x_n),M(x_n))$ takes finitely many values and a first strictly
@@ -284,13 +270,13 @@ apply to this solution, while the Haar-cointegral ones do not.
     Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) yields
     $L(1)\sim_{S_s,\GL}L(0)$, and transitivity gives the endpoint equivalence.
 
-    For~(2), Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(1) and
+    For~(2), Theorem~\ref{thm:normal_blocks_simultaneous_span} and
     Theorem~\ref{thm:mpo_cap_multi_block_realization} show that
     $L(W^F,V^{A_0},W^{A_0})$ solves the multi-block coupled pentagon equation
     for $F$, so unitarity yields a multi-block Haar cointegral by
     Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}, claim~(1) yields
     $\GL$ permutation-gauge equivalence, and
-    Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(4) upgrades it to
+    Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(3) upgrades it to
     unitary permutation-gauge equivalence.
 \end{proof}
 
@@ -389,7 +375,7 @@ apply to this solution, while the Haar-cointegral ones do not.
     \uses{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim,thm:mpo_cap_multi_block_global_dim_pos,thm:mpo_cap_multi_block_realization,lem:mpo_mb_same_ground_space_invariance}
     Theorem~\ref{thm:mpo_cap_multi_block_global_dim_pos}(1) automatically
     supplies $\lambda_t\ne 0$ for all $t\in\Fin{s}$ at the $\gamma=0$ endpoint
-    (using Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(1) and
+    (using Theorem~\ref{thm:normal_blocks_simultaneous_span} and
     Theorem~\ref{thm:mpo_cap_multi_block_realization}(2) to place
     $L(W^F,V^{A_0},W^{A_0})\in\mathcal P(F,M_0)$ in claim~(2)), reducing both
     claims to Theorem~\ref{thm:mpo_mb_pointwise_phase_invariance_nonzero_dim}(2)--(3).
@@ -531,7 +517,6 @@ apply to this solution, while the Haar-cointegral ones do not.
 \begin{lemma}[Periodic-adjoint unitalization and reversal and concatenation of symmetric gapped paths]
     \label{lem:mpo_mb_periodic_adjoint_unitalization}
     \lean{MPSTensor.MPOSymmetry.exists_unital_normal_exact_action_of_periodicAdjoint,
-        MPSTensor.MPOSymmetry.blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one,
         MPSTensor.MPOSymmetricGappedPath.reverse,
         MPSTensor.MPOSymmetricGappedPath.trans,
         MPSTensor.MPOSymmetricGappedPath.trans_mem}
@@ -549,9 +534,6 @@ apply to this solution, while the Haar-cointegral ones do not.
               the same positive periodic MPS rays as $C$ and exact biorthogonal
               action decompositions $(V^B,W^B)$ of $O$ on $B$ with the same
               multiplicities $M$.
-        \item Simultaneous one-site spanning of $A$ with positive bond
-              dimensions implies pairwise gauge-phase inequivalence of the
-              blocks of $A$.
         \item Reversal $\gamma\mapsto h(1-\gamma)$ and piecewise concatenation
               of two $O$-symmetric uniformly gapped continuous paths
               $h_0\to h_1$ and $h_1\to h_2$ produce $O$-symmetric uniformly
@@ -588,8 +570,7 @@ apply to this solution, while the Haar-cointegral ones do not.
     $(V^C,W^C)$ by $X_x$ then produces exact biorthogonal action decompositions
     $(V^B,W^B)$ on $B$.
 
-    Claim~(2) follows directly from simultaneous spanning separating distinct
-    blocks. Claim~(3) checks endpoint values, Hermiticity, unit norm bound,
+    Claim~(2) checks endpoint values, Hermiticity, unit norm bound,
     continuity on $[0,1]$, minimum of the two positive spectral gaps, and
     periodic MPO commutation directly on the reparameterized intervals
     $[0,1/2]$ and $[1/2,1]$.
@@ -709,7 +690,7 @@ apply to this solution, while the Haar-cointegral ones do not.
     using bijectivity of $\mathrm{dual}$ forces equality
     $M_{\mathrm{dual}(a),x}^y=M_{a,y}^x$, hence support duality; on each stage
     simultaneous one-site spanning gives normality and pairwise gauge-phase
-    inequivalence (Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2)),
+    inequivalence (Lemma~\ref{lem:pgvwc07_block_tuple_span}),
     so Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(1) produces a
     unital normal pointwise witness of bond dimension at most $D_{\max}$.
 
@@ -719,7 +700,7 @@ apply to this solution, while the Haar-cointegral ones do not.
     the exact $J$-action on $E_L\cdot A_0$ and $E_R\cdot A_1$
     (Lemma~\ref{lem:mpo_mb_fusion_endpoint_embedding_props}(4)) gives periodic
     commutation on the canonical endpoint parent interactions, gluing the three
-    stages with Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(3) yields
+    stages with Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2) yields
     the continuous path, and the dual-gauge boundary identity at $X=\Id$
     supplies $J_a^{(N)\dagger}=J_{\mathrm{dual}(a)}^{(N)}$ and support
     duality.
@@ -914,7 +895,7 @@ apply to this solution, while the Haar-cointegral ones do not.
 
     For~(3), simultaneous one-site spanning implies individual block
     injectivity (hence normality), pairwise gauge-phase inequivalence
-    (Lemma~\ref{lem:mpo_mb_periodic_adjoint_unitalization}(2)), and exact
+    (Lemma~\ref{lem:pgvwc07_block_tuple_span}), and exact
     multi-block ground-space generation of the embedded canonical two-site
     parent interactions (Lemma~\ref{lem:mpo_mb_dual_gauge_reduction}(2)),
     discharging all hypotheses of~(2).
@@ -1021,7 +1002,7 @@ apply to this solution, while the Haar-cointegral ones do not.
     $\sim_{S_s,\GL}$ follows from
     Theorem~\ref{thm:mpo_cap_multi_block_realization},
     Theorem~\ref{thm:mpo_cap_multi_block_haar_cointegral}, and
-    Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(4).
+    Lemma~\ref{lem:mpo_mb_same_ground_space_invariance}(3).
 \end{proof}
 
 \subsection{Yang--Lee Fibonacci non-Haar boundary counterexample}
@@ -1160,4 +1141,3 @@ apply to this solution, while the Haar-cointegral ones do not.
     witnessed directly by $(N^{\mathrm{Fib}},N^{\mathrm{Fib}},0,\id,
         F^{\mathrm{YL}},L^{\mathrm{YL}})$.
 \end{proof}
-

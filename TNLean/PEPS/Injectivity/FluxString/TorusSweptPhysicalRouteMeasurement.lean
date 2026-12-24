@@ -24,14 +24,6 @@ open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance measuredRouteWidthFour : Fact (4 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance measuredRouteHeightThree : Fact (3 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance measuredRouteWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance measuredRouteHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}

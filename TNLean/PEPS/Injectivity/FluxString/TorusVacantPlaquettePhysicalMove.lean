@@ -28,18 +28,6 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance vacantMoveWidthFour : Fact (3 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance vacantMoveHeightFour : Fact (3 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance vacantMoveWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance vacantMoveHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance vacantMoveWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance vacantMoveHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 private def horizontal (direction : Fin 4) : Bool := direction = 0 ∨ direction = 2

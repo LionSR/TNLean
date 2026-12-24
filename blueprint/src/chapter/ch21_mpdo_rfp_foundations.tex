@@ -17,6 +17,28 @@
     % Gap documented in docs/paper-gaps/cpsv16_zcl_canonical_form_normalization.tex.
 \end{definition}
 
+\begin{lemma}[The trace of the density operator]
+    \label{lem:mpdo_trace_loop_chain}
+    \lean{MPOTensor.sum_evalWord_diag_eq_physTraceTransfer_pow}
+    \lean{MPOTensor.trace_mpo_eq_trace_physTraceTransfer_pow}
+    \leanok
+    \uses{def:mpo_family,def:mpo_physical_trace_transfer}
+    For every length $N$,
+    \begin{align}
+        \sum_{\sigma}
+        M^{\sigma_1\sigma_1}\cdots M^{\sigma_N\sigma_N}
+         & =\mathcal T_M^N,
+        \notag
+    \end{align}
+    and hence $\tr H^{(N)}=\tr(\mathcal T_M^N)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    By induction on $N$, splitting off the first site. Taking the trace on the
+    bond space and summing the diagonal entries of $H^{(N)}$ gives the second
+    identity.
+\end{proof}
+
 \begin{definition}[Physical-trace idempotence]
     \label{def:mpo_physical_trace_idempotence}
     \lean{MPOTensor.IsPhysicalTraceIdempotent}
@@ -48,9 +70,10 @@
 
 \begin{definition}[Periodic two-point MPDO correlation]
     \label{def:mpdo_periodic_two_point_correlation}
+    \lean{MPOTensor.verticalLoopWith}
     \lean{MPOTensor.periodicTwoPointCorrelation}
     \leanok
-    \uses{def:mpdo_vertical_loops,def:mpo_physical_trace_transfer}
+    \uses{def:mpo_physical_trace_transfer}
     For one-site observables $O_1,O_2\in\MN{d}$ and complementary gap
     lengths $g_{\mathrm{mid}},g_{\mathrm{wrap}}\geq0$, set
     \begin{align}

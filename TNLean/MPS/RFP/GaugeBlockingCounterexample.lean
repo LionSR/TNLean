@@ -68,7 +68,9 @@ noncomputable def doubledVirtualGauge {D : ℕ} (X : GL (Fin D) ℂ) : GL (Fin (
 private noncomputable def cubeCoordinateSwap :
     Equiv.Perm (Fin (∑ k : Fin 2, cubePhaseBondDim k)) :=
   finSigmaFinEquiv.symm.trans
-    (blockIndexCoordinateEquiv cubePhaseBondDim (Equiv.swap 0 1))
+    ((Equiv.sigmaCongr (Equiv.swap 0 1) fun _ ↦ Equiv.refl _ :
+      ((k : Fin 2) × Fin (cubePhaseBondDim (Equiv.swap 0 1 k))) ≃
+        (k : Fin 2) × Fin (cubePhaseBondDim k)).trans finSigmaFinEquiv)
 
 /-- The invertible permutation gauge exchanging the $1$ and $\omega$ virtual
 coordinates of `cubePhaseTensor`.
@@ -313,7 +315,7 @@ theorem cube_phase_blocked_gauge_identity (i : Fin 1) :
           primitiveCubeRoot ^ 3 := by ring
       _ = 1 := primitiveCubeRoot_pow_three
   fin_cases ka <;> fin_cases aa <;> fin_cases kb <;> fin_cases bb <;>
-    simp [cubeCoordinateSwap, blockIndexCoordinateEquiv, Equiv.sigmaCongr,
+    simp [cubeCoordinateSwap, Equiv.sigmaCongr,
       Equiv.sigmaCongrRight, Equiv.sigmaCongrLeft, cubePhaseTensor,
       toTensorFromBlocks, Matrix.reindex_apply, Matrix.blockDiagonal'_apply,
       cubePhaseWeight, cubePhaseBondDim,

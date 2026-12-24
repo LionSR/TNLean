@@ -22,8 +22,6 @@ open scoped Matrix BigOperators
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G X : Type*} [Group G] [Fintype X] [DecidableEq X]
 
 /-- The oriented incident matrix is exactly the native four-leg matrix in

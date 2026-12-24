@@ -73,28 +73,28 @@ vertical decompositions (lines~1933--1936 and 2046--2085):
             \otimes\chi_{\alpha,\beta,\gamma})^L\right)O_L(M_\gamma).
 \label{eq:cpgsv17_blocked_chi_uniformity_source_bnt_comparison}
 \end{align}
-The comparison identifies $A_\gamma$ with a unitary conjugate of $M_\gamma$
-after relabelling; this step is documented in
-\path{cpsv16_two_site_sector_unitary_gauge_gap.tex}. Linear independence of the
-operators at all large lengths and positivity then give
+Every $A_\gamma$ generates the vectors of one of the $M_{\gamma'}$ up to the
+powers of a scalar, and positivity makes the two tensors unitarily equivalent, as
+documented in \path{cpsv16_two_site_sector_unitary_gauge_gap.tex}. After
+relabelling, linear independence of the operators at all large lengths gives
 \begin{align}
-    \{\nu_{\gamma,k}\}_k
+    \tr(\nu_\gamma^L)
         &=
-        \left\{\mu_{\alpha,k_1}\mu_{\beta,k_2}
-        \chi_{\alpha,\beta,\gamma,k_3}\right\}_{\alpha,\beta,k_1,k_2,k_3},
+        \sum_{\alpha,\beta}
+        \tr\!\left((\mu_\alpha\otimes\mu_\beta
+            \otimes\chi_{\alpha,\beta,\gamma})^L\right)
 \label{eq:cpgsv17_blocked_chi_uniformity_multiplicity_multiset}
 \end{align}
-by \leanid{MPOTensor.BNTMultiplicitySpectrumComparison.ofEventuallyEqualPowerSums}.
-Summing (\ref{eq:cpgsv17_blocked_chi_uniformity_multiplicity_multiset}) and using
-(\ref{eq:cpgsv17_blocked_chi_uniformity_source_idempotent_condition}) gives
-$\tr(\nu_\gamma)=m_\gamma$
-(\leanid{MPOTensor.BNTAlgebraClause.twoMultiplicityTrace_eq_traceScalar}). This
-is what normalizes the factors $\nu_\gamma/m_\gamma$ in the maps at
-lines~2065--2085. If the vertical canonical form discards a zero sector, those
-maps are trace preserving only on the retained physical supports; their
-completion to the full matrix algebras is documented in
+for all large $L$. Both sides are power sums of positive numbers, so the equality
+holds at $L=1$, where
+(\ref{eq:cpgsv17_blocked_chi_uniformity_source_idempotent_condition}) turns it into
+$\tr(\nu_\gamma)=m_\gamma$. These steps are
+\leanid{MPOTensor.BNTAlgebraTensorClause.matched}, and they normalize the factors
+$\nu_\gamma/m_\gamma$ in the maps at lines~2065--2085. If the vertical canonical
+form discards a zero sector, those maps are trace preserving only on the retained
+physical supports; their completion to the full matrix algebras is documented in
 \path{cpgsv17_vertical_isometry_zero_sector.tex}. The resulting implication is
-\leanid{MPOTensor.BNTAlgebraTensorClause.isRFPViaTS}.
+\leanid{MPOTensor.HasBNTAlgebraTensorClause.isRFPViaTS}.
 
 \section{The rescaling-stable example $R$}
 
@@ -275,29 +275,11 @@ The simultaneous inverse relation at line~269 of \texttt{AnyonsPEPS.tex} is
         &= \delta_{d,d'}1.
 \label{eq:cpgsv17_blocked_chi_uniformity_simultaneous_inverse_relation}
 \end{align}
-It separates all final-label blocks at once. The predicate
-\leanid{MPSTensor.HasBlockSelectorWords}
-records its exact finite-word consequence as a hypothesis. At a positive word
-length, the selector polynomial supplies pair-fusion completeness: every
-nonempty word in the unweighted direct sum lies in the range of the
-corresponding fusion isometry, and summing the selector polynomials over the
-final label gives the identity. This is formalized by
-\leanid{MPOTensor.BNTFusionIsometryFamily.fusionIsometry_mul_conjTranspose_eq_one_of_lengthIndependent_of_selectorWords}.
-The positive-length restriction is necessary because the telescoping argument
-uses at least one conjugated letter.
-
-For a general coefficient-form BNT,
-\leanid{MPSTensor.IsBasisOfNormalTensors.exists_blocked_wordTupleSpanTop_one}
-derives positive bond dimensions, a common positive blocking length, and the
-simultaneous one-letter span of the blocked representatives. The span contains
-every tuple that is the identity on one labelled block and zero on all others.
-Hence one-letter injectivity and selector coefficients can be extracted after
-the same common blocking without adding either property to the BNT definition.
-
-The pre-blocking common word span is exposed by
-\leanid{MPSTensor.IsBasisOfNormalTensors.exists_positive_wordTupleSpanTop}.
-Its selector coefficients connect directly to the fusion-family formulation.
-Consequently,
+It separates all final-label blocks at once. For a basis of normal tensors it is a
+theorem at some positive word length, because the tuples of words of that length
+span the product of the matrix algebras
+(\leanid{MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal}). Hence the range
+of $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger$ contains the direct sum, and
 \leanid{MPOTensor.BNTFusionIsometryFamily.fusionIsometry_mul_conjTranspose_eq_one_of_bnt_of_lengthIndependent}
 proves
 \begin{align}
@@ -305,10 +287,9 @@ proves
         &= I
 \label{eq:cpgsv17_blocked_chi_uniformity_bnt_derived_coisometry}
 \end{align}
-from the BNT witness and length-independent fusion data, without a selector
-or coisometry hypothesis. The BNT argument supplies a positive selector
-length, so the empty-chain case is unused. This is a short consequence of the
-source ingredients, not a proof printed verbatim in either source.
+from the basis of normal tensors and the length-independent fusion data alone.
+This is a short consequence of the source ingredients, not a proof printed
+verbatim in either source.
 
 For the positive-diagonal fusion family, assume explicitly that the labelled
 doubled-index tensors are identified with a BNT witness. The declaration
@@ -317,9 +298,7 @@ transports the construction through the same positive block length. It
 derives the common one-letter span and injectivity of every blocked labelled
 tensor and proves the blocked conjugation identity, both zipper orientations,
 and literal reconstruction. Its multiplicity is the dimension of the
-specialized chi space. The blocking length is positive; the empty-chain
-conjugation formula is not used to prove coisometry, which instead follows
-from positive-length BNT selectors.
+specialized chi space.
 
 The declaration
 \leanid{MPSTensor.WordTupleSpanTop.exists_mpo_block_left_inverse} extracts the
@@ -330,11 +309,11 @@ analysis map. These maps and the blocked identities are assembled by
 \leanid{MPOTensor.BNTFusionIsometryFamily.exists_blocked_completeZipperFusionFamily}.
 Thus the existing printed $F$-matrix and pentagon theorem apply to the
 length-independent source BNT fusion family without an additional
-injectivity, selector, inverse, or coisometry hypothesis.
+injectivity, inverse, or coisometry hypothesis.
 
 The RFP tensor supplies both the labelled fusion-isometry family and its
 identification with the BNT of the vertical canonical form through
-\leanid{MPOTensor.HasBNTFusionTensorClause.of_isRFPViaTS}. This closes the
+\leanid{MPOTensor.IsRFPViaTS.hasBNTFusionTensorClause}. This closes the
 corrected active-support form of the Appendix~C.3--C.4 implication in
 Ref.~\cite{Cirac2016MPDO_arXiv}. It is logically independent of the complete
 zipper construction that follows.
@@ -361,8 +340,7 @@ by
 \leanid{MPOTensor.CompleteZipperFusionFamily.printedFMatrix_mul_inversePrintedFMatrix},
 and
 \leanid{MPOTensor.CompleteZipperFusionFamily.inversePrintedFMatrix_mul_printedFMatrix}.
-No length-independent coefficient system, selector words, or additional
-present-blocking injectivity hypothesis is imposed on this source-labelled
+No length-independent coefficient system or additional injectivity hypothesis is imposed on this source-labelled
 result. Whenever every analysis map is the conjugate transpose of the
 corresponding synthesis map (as holds for the blocked BNT construction by
 \leanid{MPOTensor.BNTFusionIsometryFamily.blockedFusionAnalysis_eq_conjTranspose_synthesis}),

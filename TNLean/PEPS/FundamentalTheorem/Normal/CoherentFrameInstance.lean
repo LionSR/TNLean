@@ -160,19 +160,6 @@ noncomputable def legPair2 {cbd : Edge coarseGraph → ℕ} :
           ((incident2_cases incidentBC2).resolve_left h) ▸ b') = b'
       rw [dite_eq_right (show incidentBC2 ≠ incidentRC2 by decide)]
 
-/-! ### Crossing exclusivity at a super-site
-
-Under the partition the two crossing classes at a super-site are exclusive: a
-boundary edge crossing to one partner region does not cross to the other, because
-the two partner regions are disjoint. These lemmas make the boundary-edge
-partition of a region a genuine dichotomy. -/
-
-namespace CoarseBlockingFrame
-
-variable (F : CoarseBlockingFrame (G := G) (d := d) A)
-
-end CoarseBlockingFrame
-
 /-! ### Region-level crossing classification
 
 The crossing classification of a region boundary edge depends only on the three

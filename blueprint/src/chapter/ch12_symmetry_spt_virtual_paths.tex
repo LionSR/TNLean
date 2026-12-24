@@ -152,9 +152,8 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     can be chosen continuously and invertibly near each parameter.
     No continuous virtual family is assumed.
     This is the local, fixed-dimension step of
-    \cite[Section~II.F.2]{Schuch2011Phases}; interval gluing and changes
-    of minimal bond dimension remain separate steps, as recorded in
-    \cite{gap:spc11_spt_interpolation_upper_range}.
+    \cite[Section~II.F.2]{Schuch2011Phases}. The interval version is
+    Lemma~\ref{thm:spt_tensor_path_class_invariance}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -892,8 +891,8 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     continuous wherever the matrices are injective.
     These are auxiliary ingredients for the support argument in
     \cite[Appendix~C]{Schuch2011Phases}. Continuity and fixed rank of $P$
-    are hypotheses here; deriving the relevant canonical supports from
-    the physical gap remains open
+    are hypotheses here. The classification theorem does not need
+    continuous canonical supports
     \cite{gap:spc11_spt_interpolation_upper_range}.
 \end{lemma}
 
@@ -994,10 +993,9 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     cohomologous factor systems. No continuous virtual family is an
     input, and no finiteness assumption on $G$ is needed.
     This is the fixed-dimension, exact-symmetry part of
-    \cite[Section~II.F.2]{Schuch2011Phases}; varying minimal support and
-    extraction of continuous tensors from an independent ground-state
-    path remain open, as recorded in
-    \cite{gap:spc11_spt_interpolation_upper_range}.
+    \cite[Section~II.F.2]{Schuch2011Phases}. Paths of ground states whose
+    minimal bond dimension may change are treated in
+    Theorem~\ref{thm:spt_pointwise_ground_physical_class}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1072,9 +1070,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     exactly the same factor system $\omega$.
     This is the algebraic restriction in
     \cite[Appendix~C]{Schuch2011Phases}. The invariant bond subspace
-    is given here; deriving it continuously from the physical gap
-    remains a separate problem, recorded in
-    \cite{gap:spc11_spt_interpolation_upper_range}.
+    is given here.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1116,54 +1112,6 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     construction to this projection. At $t_0$, $P(t_0)J_0=J_0$, whose
     polar isometry is $J_0$ itself. The cutoff vanishes at zero, so its
     range lies in the support of every positive semidefinite matrix.
-\end{proof}
-
-\begin{definition}[Individual matrix extension along an isometry]
-    \label{def:spt_supported_matrix_extension}
-    \lean{Matrix.isometryExtendByIdentity}
-    \leanok
-    For an isometry $K:\C^D\to\C^k$ and a matrix $X\in\MN{D}$, set
-    $\widetilde X=KXK^\dagger+(I-KK^\dagger)$.
-    This is~\cite[``Extension of a matrix along an
-        isometry'']{QICLean2026Blueprint}.
-\end{definition}
-
-\begin{lemma}[Comparison of supported bond frames]
-    \label{thm:spt_supported_frame_comparison}
-    \lean{Matrix.isometryExtendByIdentity_mul_isometry,
-        Matrix.isometry_conjTranspose_mul_isometryExtendByIdentity,
-        Matrix.isometry_reconstruct_of_supportProj,
-        Matrix.commute_isometryExtendByIdentity_of_commute_compression,
-        Matrix.isometry_absorption_of_projector_absorption,
-        Matrix.isIsometry_conjTranspose_mul_of_absorption,
-        Matrix.isometry_double_compression_eq_of_absorption,
-        Matrix.commute_compression_of_commute_isometryExtendByIdentity,
-        Matrix.supportFrame_dimension_pos_of_trace_one}
-    \leanok
-    \uses{def:spt_supported_matrix_extension}
-    Let $K:\C^D\to\C^k$ be isometric. Then
-    $\widetilde X K=KX$ and $K^\dagger\widetilde X=XK^\dagger$.
-    If $\sigma\geq0$ has support $KK^\dagger$, then
-    $\sigma=K(K^\dagger\sigma K)K^\dagger$; commutation of $X$ with
-    $K^\dagger\sigma K$ implies commutation of $\widetilde X$ with $\sigma$.
-    If $J:\C^r\to\C^k$ is isometric and $KK^\dagger J=J$, then
-    $K^\dagger J$ is isometric and
-    $(K^\dagger J)^\dagger(K^\dagger M K)(K^\dagger J)=J^\dagger M J$.
-    The absorption $KK^\dagger JJ^\dagger=JJ^\dagger$ already implies
-    $KK^\dagger J=J$.
-    An operator $P$ commuting with $\widetilde X$ has compression
-    $K^\dagger P K$ commuting with $X$.
-    Finally, $\tr\sigma=1$ forces $D>0$.
-\end{lemma}
-
-\begin{proof}\leanok
-    Multiply the defining matrix extension by $K$ and $K^\dagger$ and
-    use $K^\dagger K=I$. The support projection absorbs $\sigma$ on
-    both sides, giving the reconstruction identity. The same identities
-    prove the commutation and nested-compression assertions.
-    Multiplication of $KK^\dagger JJ^\dagger=JJ^\dagger$ by $J$ gives
-    frame absorption. If $D=0$, the support is zero and hence
-    $\sigma=0$, contradicting its trace.
 \end{proof}
 
 \begin{lemma}[Symmetry of a unique stationary matrix]
@@ -1231,7 +1179,9 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_stationary_density_compression,thm:spt_unique_stationary_symmetry,thm:spt_local_stationary_density,thm:spt_local_spectral_support,thm:spt_supported_frame_comparison,thm:spt_invariant_bond_compression,thm:spc_aux_local_tensor_class}
+    \uses{thm:spt_stationary_density_compression, thm:spt_unique_stationary_symmetry,
+        thm:spt_local_stationary_density, thm:spt_local_spectral_support,
+        thm:spt_invariant_bond_compression, thm:spc_aux_local_tensor_class}
     Compression preserves stationary uniqueness. Exact physical covariance
     then forces each virtual action to commute with the compressed
     density. Retain the separated spectral corner of $\sigma(t)$ whose value

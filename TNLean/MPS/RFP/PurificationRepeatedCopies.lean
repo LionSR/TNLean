@@ -7,6 +7,7 @@ import TNLean.MPS.Operator.Periodic.LPDO
 import TNLean.MPS.RFP.CPSVCanonicalForm
 import TNLean.MPS.RFP.ResidualFamilySupport
 import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # Density operators of canonical purification fixed points
@@ -59,8 +60,7 @@ theorem purificationDensity_eq_sum_copy_crossDensity {d dK D : ℕ}
         (m j * star (m k)) • purificationCrossDensity (P.basis j) (P.basis k) N := by
   intro P m
   have heq : SameMPV₂Pos (purificationTensor A) P.toTensor :=
-    ref.source_sameMPV₂Pos_groupedTensor.trans
-      ref.groupedTensor_sameMPV₂Pos_representativeSectorDecomposition
+    ref.sameMPV₂Pos_representativeSectorDecomposition
   have hAmp : purificationAmplitude A N =
       ∑ j : Fin P.basisCount, m j • sectorPurificationAmplitude (P.basis j) N := by
     ext σ κ
@@ -262,18 +262,12 @@ theorem exists_purificationDensity_residualPurificationChannel {d dK D : ℕ}
     ref.isTransferIdempotent_iff_copy_isometry.mp hRFP
   refine ⟨Λ, U, hpos, htr, hU, ?_, ?_, ?_⟩
   · intro j q
-    change ‖ref.copyWeight (data.classCopyEquiv ⟨j, q⟩) *
+    change ‖data.weights (data.classCopyEquiv ⟨j, q⟩) *
       ref.copyPhase (data.classCopyEquiv ⟨j, q⟩)‖ = 1
-    rw [norm_mul, ref.copyWeightEq, hw, ref.copyPhaseNorm, one_mul]
+    rw [norm_mul, hw, ref.copyPhaseNorm, one_mul]
   · intro j q q'
-    have hq := data.classCopy_classCopyEquiv j q
-    have hq' := data.classCopy_classCopyEquiv j q'
-    change ref.copyWeight (data.classCopyEquiv ⟨j, q⟩) *
-      ref.copyPhase (data.classCopyEquiv ⟨j, q⟩) =
-      ref.copyWeight (data.classCopyEquiv ⟨j, q'⟩) *
-        ref.copyPhase (data.classCopyEquiv ⟨j, q'⟩)
-    rw [ref.copyWeightEq, ref.copyWeightEq]
-    exact hphase _ _ (by rw [hq, hq'])
+    exact hphase _ _ ((congrArg Sigma.fst (data.classCopy_classCopyEquiv j q)).trans
+      (congrArg Sigma.fst (data.classCopy_classCopyEquiv j q')).symm)
   · intro N iN
     rw [purificationDensity_eq_sum_copy_crossDensity A ref (NeZero.pos N)]
     exact Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun k _ ↦

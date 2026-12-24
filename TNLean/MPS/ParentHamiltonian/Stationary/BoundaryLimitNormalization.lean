@@ -41,24 +41,12 @@ Section 3, equations (3.1)--(3.5), lines 1387--1451.
 -/
 
 open MPTensor SpinChain
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
 
 variable {d k : ℕ}
-
-/-- Two different sectors of the same tensor are gauge-phase inequivalent when each tensor has
-pairwise inequivalent sectors. -/
-private theorem not_gaugePhaseEquiv_of_fst_eq {g : ℕ} {per : Fin g → ℕ}
-    {sdim : ∀ j, Fin (per j) → ℕ} {α : Type*} (B : ∀ j u, MPTensor α (Fin (sdim j u)))
-    (hB : ∀ j, BlocksNotGaugePhaseEquiv (B j)) {s₁ s₂ : (j : Fin g) × Fin (per j)} (hs : s₁ ≠ s₂)
-    (h1 : s₁.1 = s₂.1) (e : sdim s₂.1 s₂.2 = sdim s₁.1 s₁.2) :
-    ¬ GaugePhaseEquiv (e ▸ B s₂.1 s₂.2) (B s₁.1 s₁.2) := by
-  obtain ⟨j₁, u₁⟩ := s₁
-  obtain ⟨j₂, u₂⟩ := s₂
-  dsimp only at h1
-  subst h1
-  exact fun hG => hB j₁ u₂ u₁ (fun h => hs (by rw [h])) e (by simpa only [eqRec_eq_cast] using hG)
 
 private theorem sum_comp_le_of_injective {m r : ℕ} {sel : Fin m → Fin r}
     (hsel : Function.Injective sel) (f : Fin r → ℕ) : ∑ j, f (sel j) ≤ ∑ i, f i :=
@@ -89,7 +77,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     (hPerC : ∀ j, IsPeriodic (perC j) (C j))
     (ω : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ) (hState : ω ∈ quasiLocalStateSpace (Fin d))
     (hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X)
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X)
     (hSuppC : ∀ (a : ℤ) (R : ℕ), 0 < R →
       ω (quasiLocalIntervalObservable (Fin d) a R
         (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := fun _ => 1) C) R)) = 1) :
@@ -146,21 +134,9 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   have hPflat : ∀ i, Kraus.HasComplementaryFixedPointGap (Bflat i) (ρflat i) :=
     fun i => hPblk (eS i).1 (eS i).2
   have hρflat : ∀ i, (ρflat i).PosDef := fun i => hρblk (eS i).1 (eS i).2
-  have hBsep : ∀ i₁ i₂ : Fin sCard, i₁ ≠ i₂ → ∀ e : sdim i₂ = sdim i₁,
-      ¬ GaugePhaseEquiv (e ▸ Bflat i₂) (Bflat i₁) := by
-    intro i₁ i₂ hne e hGauge
-    have hsne : eS i₁ ≠ eS i₂ := fun h => hne (eS.injective h)
-    rcases eq_or_ne (eS i₁).1 (eS i₂).1 with h1 | h1
-    · exact not_gaugePhaseEquiv_of_fst_eq Bblk hSepBlk hsne h1 e hGauge
-    · have hOrig : ∀ e' : dim₀ (eS i₂).1 = dim₀ (eS i₁).1,
-          ¬ GaugePhaseEquiv (e' ▸ E₀ (eS i₂).1) (E₀ (eS i₁).1) := fun e' h =>
-        hSep₀ (eS i₂).1 (eS i₁).1 (Ne.symm h1) e' (by simpa only [eqRec_eq_cast] using h)
-      exact (hPer₀ (eS i₁).1).not_gaugePhaseEquiv_of_primitive_corners (hPer₀ (eS i₂).1)
-        hOrig hLpos (Bblk (eS i₁).1 (eS i₁).2) (Bblk (eS i₂).1 (eS i₂).2)
-        (Vblk (eS i₁).1 (eS i₁).2) (Vblk (eS i₂).1 (eS i₂).2)
-        (hPblk (eS i₁).1 (eS i₁).2) (hρblk (eS i₁).1 (eS i₁).2)
-        (hIsoBlk (eS i₁).1 (eS i₁).2) (hIsoBlk (eS i₂).1 (eS i₂).2)
-        (hCoIntBlk (eS i₁).1 (eS i₁).2) (hCoIntBlk (eS i₂).1 (eS i₂).2) e hGauge
+  have hBsep : BlocksNotGaugePhaseEquiv Bflat :=
+    (blocksNotGaugePhaseEquiv_primitive_sectors_of_isPeriodic hPer₀ hSep₀ hLpos Bblk Vblk hPblk
+      hρblk hSepBlk hIsoBlk hCoIntBlk).comp eS.injective
   let Vflat : ∀ i : Fin sCard, Matrix (Fin (∑ j, dim₀ j)) (Fin (sdim i)) ℂ :=
     fun i => blockInclusion dim₀ (eS i).1 * Vblk (eS i).1 (eS i).2
   have hVflatIso (i : Fin sCard) : (Vflat i)ᴴ * Vflat i = 1 := by
@@ -213,7 +189,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
     ext Z
     have hLne : (L : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne L)
     have hLHS : ω Z =
-        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) := by
+        (L : ℂ)⁻¹ * ∑ t : Fin L, ω (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) := by
       simp_rw [hTrans]
       simp [Finset.sum_const, nsmul_eq_mul, inv_mul_cancel_left₀ hLne]
     rw [hLHS, hωDecomp]
@@ -224,7 +200,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
             (wFlat i : ℂ) * quasiLocalBlockingFunctional (Fin d) L
               (quasiLocalExpectation (Bflat i) (hPflat i).norm (hPflat i).fixedPoint_psd
                 (hPflat i).fixedPoint_is_fixed (hPflat i).trace_ne_zero)
-              (quasiLocalTranslation (Fin d) (t.val : ℤ) Z) =
+              (quasiLocalTranslation ℤ (Fin d) (t.val : ℤ) Z) =
           (wFlat i : ℂ) * quasiLocalExpectation (E₀ (eS i).1) (hTPE₀ (eS i).1)
             (hρE (eS i).1).posSemidef (hFixE (eS i).1)
             (by rw [hTrE (eS i).1]; exact one_ne_zero) Z := by

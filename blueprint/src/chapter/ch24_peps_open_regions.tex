@@ -34,8 +34,7 @@ bonds.
         TNLean.PEPS.regionInteriorBondProd_eq_exterior_mul_exterior,
         TNLean.PEPS.regionExteriorMultiplicity_ne_zero,
         TNLean.PEPS.stateCoeff_eq_openRegionComplement,
-        TNLean.PEPS.stateCoeff_eq_openRegionComplement_of_regularBonds,
-        TNLean.PEPS.stateCoeff_rectangle_eq_openRegionComplement_of_regularBonds}
+        TNLean.PEPS.stateCoeff_eq_openRegionComplement_of_regularBonds}
     \leanok
     \uses{def:peps_open_region_contraction}
     Suppose every bond space has positive dimension. The coefficient
@@ -50,9 +49,10 @@ bonds.
     edge assignments, it equals $T_R$ multiplied by the product of
     the dimensions of all edges wholly outside $R$.
 
-    This is an exact finite-region contraction identity. Identifying
-    its cut maps with isometries on the regular invariant boundary
-    remains a separate step in \cite[Theorem~6.9]{Schuch2010PEPS}.
+    This is an exact finite-region contraction identity. For $G$-isometric tensors,
+    Lemma~\ref{thm:peps_connected_regular_region_gram} shows that its cut maps are
+    multiples of isometries on the invariant boundary space, as used in
+    \cite[Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     Splitting each edge assignment into its incident and exterior parts separates
@@ -96,7 +96,6 @@ bonds.
         TNLean.PEPS.regularBoundaryOrbitBasis_eq_sum,
         TNLean.PEPS.regularBoundaryOrbitBasis_dotProduct}
     \leanok
-    \uses{thm:peps_regular_blocking_coordinates}
     Let $b\geq1$ and let $G$ act on $G^b$ by simultaneous left
     multiplication. Its invariant functions have dimension $|G|^{b-1}$.
     In the invariant-boundary calculation used in the proof of
@@ -119,7 +118,7 @@ bonds.
         TNLean.PEPS.regularBoundaryDensity,
         TNLean.PEPS.regularBoundaryTranslationState}
     \leanok
-    \uses{thm:peps_regular_boundary_invariants,thm:peps_group_averaging}
+    \uses{thm:peps_regular_boundary_invariants}
     Set $b=n+1$ and $r=|G|^n$, and let $P$ be the averaging projector
     on $\mathbb C[G^b]$. The unnormalized bipartite boundary vector has
     coefficients
@@ -215,27 +214,6 @@ bonds.
     unchanged. Averaging this symmetry gives $AP=A$. The exact cut
     identity gives $K=AB^{\mathsf T}$, and inserting $P$ and then
     $C=P/\sqrt r$ yields the remaining formulas.
-\end{proof}
-
-\begin{lemma}[Independent finite choices]%
-    \label{thm:peps_finite_indicator_sum}
-    \lean{Fintype.prod_sum_boole}
-    \leanok
-    Let $I$ be a finite set, let $J_i$ be finite sets indexed by $i\in I$,
-    and let $P_i$ be a condition on $J_i$. In every commutative semiring,
-    \begin{align}
-        \prod_{i\in I}\sum_{j\in J_i}\mathbf1_{P_i(j)}
-        =\sum_{f\in\prod_{i\in I}J_i}
-        \mathbf1_{\{P_i(f_i)\text{ for every }i\in I\}}.
-    \end{align}
-    Thus multiplying the separate numbers of admissible choices counts
-    the admissible simultaneous choices.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``Independent finite choices'']{QICLean2026Blueprint}.
-    Distributing the finite product over the finite sums reduces each summand to a product of
-    zero-one indicators, which is the indicator of the conjunction of their conditions.
 \end{proof}
 
 \begin{lemma}[Physical maps commute with the open-region contraction]%
@@ -400,7 +378,7 @@ bonds.
     \lean{TNLean.PEPS.regularProjectorTwistedRegionMatrix,
         TNLean.PEPS.regularProjectorTwistedRegionMatrix_apply}
     \leanok
-    \uses{def:peps_regular_twisted_region,def:peps_regular_projector_open_region,thm:peps_finite_indicator_sum}
+    \uses{def:peps_regular_twisted_region, def:peps_regular_projector_open_region}
     For arbitrary inserted group elements $u_e$, including those on
     crossing bonds, define
     \begin{align}

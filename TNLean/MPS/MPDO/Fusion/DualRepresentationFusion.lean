@@ -7,7 +7,7 @@ import QICLean.Algebra.PreBialgebra
 import TNLean.MPS.Operator.Boundary.WeakHopfRepresentation
 import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
 import TNLean.MPS.Operator.Fusion.BoundaryZipper
-import TNLean.MPS.CanonicalForm.BlockSeparation.TraceSeparation
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 import TNLean.MPS.Operator.Fusion.CompleteZipperFusionCoassoc
 import Mathlib.RingTheory.SimpleModule.IsAlgClosed
 

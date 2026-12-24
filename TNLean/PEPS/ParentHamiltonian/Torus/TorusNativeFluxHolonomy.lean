@@ -129,8 +129,6 @@ theorem torusBondPlaquetteHolonomy_torusDualFluxLabels_loop
 
 variable [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "Γₜ" => torusGraph width height
 
 /-- Ordered graph labels retain the native horizontal transport even at the

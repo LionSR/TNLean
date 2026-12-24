@@ -14,9 +14,10 @@ Source: SCP10, arXiv:1001.3807, lines 2760–2827, including the footnote on
 physical implementation on the support. All normalizations are derived from
 the actual color-difference coefficients.
 
-**Scope restriction (one locally oriented block):** The tensor-map identities
-apply to one actual translated four-site block. They do not yet assert a globally
-tiled renormalization. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (one locally oriented block):** The tensor-map identities apply to one
+actual translated four-site block. The tiling of the torus is in
+`KitaevGlobalPhysicalSupportTiling`. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)
@@ -172,10 +173,6 @@ theorem kitaevColorSupportIsometry_isIsometry :
 section Native
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance kitaevSupportWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance kitaevSupportHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "TV" => TorusVertex width height
 private abbrev Physical (v : TV) :=
   {w : TV // w ∈ torusPlaquetteRegion v} → KitaevBit

@@ -123,10 +123,6 @@ theorem small_natCast_eq_iff {n a b : ℕ} (ha : a < n) (hb : b < n) :
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (2 < height)]
-local instance twoPlaquetteWidthFact : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance twoPlaquetteHeightFact : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 omit [NeZero width] in
 private theorem twoPlaquetteX_lt (i : Fin 6) : twoPlaquetteX i + 1 < width := by
@@ -365,8 +361,6 @@ section NativePlaquette
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

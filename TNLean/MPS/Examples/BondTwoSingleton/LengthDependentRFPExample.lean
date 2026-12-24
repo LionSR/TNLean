@@ -3,7 +3,7 @@ Copyright (c) 2026 TNLean contributors. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
-import TNLean.MPS.MPDO.AmbientSectorMaps.BNTAlgebraTensorClauseReflectedTarget
+import TNLean.MPS.MPDO.Fusion.RFPCharacterization
 import TNLean.MPS.Examples.BondTwoSingleton.BondTwoSingletonBaseModel
 import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 
@@ -79,7 +79,7 @@ theorem exists_isRFPViaTS_not_lengthIndependent_bntCoefficients :
         IsMPDO M ∧ IsRFPViaTS M ∧ ¬ H.coeffs.LengthIndependent := by
   refine ⟨baseMPO, baseMPOBNTAlgebraTensorClause,
     baseMPO_isCanonicalForm, baseMPO_isMPDO, ?_, ?_⟩
-  · exact baseMPOBNTAlgebraTensorClause.isRFPViaTS
+  · exact HasBNTAlgebraTensorClause.isRFPViaTS ⟨baseMPOBNTAlgebraTensorClause⟩
       baseMPO_isCanonicalForm baseMPO_isMPDO
   · exact normalizedSingletonCoeffs_not_lengthIndependent
 

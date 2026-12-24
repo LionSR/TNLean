@@ -795,10 +795,11 @@ theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
   have hGauge' : GaugePhaseEquiv setup.A' setup.B' :=
     modulus_one_eigenvalue_implies_gauge_of_irreducible_TP
       setup.A' setup.B' setup.hIrrA' setup.hIrrB' setup.hA'TP setup.hB'TP hRadGe
-  simpa [setup.hA'_def, setup.hB'_def, setup.hB_def] using
-    gaugePhaseEquiv_of_gaugeEquiv_left_right
-    (gaugeEquiv_tpGauge (A := A) (ρ := setup.σ) setup.hσ_pd)
-    hGauge'
-    (gaugeEquiv_tpGauge (A := setup.B) (ρ := setup.σ) setup.hσ_pd)
+  have hB : GaugePhaseEquiv setup.B' setup.B := by
+    simpa [setup.hB'_def] using
+      (gaugeEquiv_tpGauge (A := setup.B) (ρ := setup.σ) setup.hσ_pd).symm.toGaugePhaseEquiv
+  simpa [setup.hA'_def, setup.hB_def] using
+    (gaugeEquiv_tpGauge (A := A) (ρ := setup.σ) setup.hσ_pd).toGaugePhaseEquiv.trans
+      ((by simpa [setup.hA'_def] using hGauge' : GaugePhaseEquiv _ _).trans hB)
 
 end MPSTensor

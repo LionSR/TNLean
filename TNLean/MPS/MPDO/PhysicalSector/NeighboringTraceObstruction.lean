@@ -6,7 +6,8 @@ Authors: TNLean contributors
 import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
 import TNLean.MPS.MPDO.PhysicalSector.PhysicalSectorTraceMatrix
 import TNLean.MPS.MPDO.PhysicalSector.SectorPairingTransfer
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import TNLean.MPS.Operator.DensityOperator.ZCL
 
 /-!
 # Unit closure traces from a neighboring trace factorization

@@ -35,14 +35,6 @@ open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (4 < width)] [Fact (2 < height)]
-local instance threeOutputWidthThree : Fact (3 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeOutputWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeOutputWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 4 < width); omega⟩
-local instance threeOutputHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 2 < height); omega⟩
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

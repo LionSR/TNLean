@@ -22,10 +22,9 @@ fluxon-braiding passage, local source lines 2340–2415. A source glyph `s` alon
 a depicted rightward or downward matrix arrow corresponds to directed native
 transport `s⁻¹`; upward transport therefore uses `s`. Native ordered bonds
 receive that directed value or its inverse according to their endpoint order.
-**Scope restriction:** This is an explicit translated finite-torus completion
-with horizontal and vertical periods at least seven and six. It establishes
-finite geometry, not the physical braiding identity. The latter remains
-separate in `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction:** This is an explicit translated finite-torus completion with horizontal
+and vertical periods at least seven and six. It establishes finite geometry, not the physical
+braiding identity. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)
@@ -57,14 +56,6 @@ theorem card_sweptPatchCoordinate : Fintype.card SweptPatchCoordinate = 20 := by
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (6 < width)] [Fact (5 < height)]
-local instance sweptPatchWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPatchHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
-local instance sweptPatchWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPatchHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

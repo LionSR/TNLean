@@ -134,7 +134,7 @@ namespace TNLean.PEPS.AreaLaw.Geometry
 `S_*`, where `K = repairDescendantLayerConstant S_* 1` and
 `B = polynomialDyadicBudget K`. This is the coefficient `M_t` of the
 two-family decomposition. Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `geometry:descendant-count` and
 `geometry:total-repairs`, lines 668–692. -/
 def repairMarkCountConstant (Sstar : ℝ) : ℝ :=

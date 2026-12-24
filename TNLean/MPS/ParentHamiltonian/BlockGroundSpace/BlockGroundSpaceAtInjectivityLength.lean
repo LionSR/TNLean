@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 import Mathlib.GroupTheory.OrderOfElement
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BoundaryMatrix.PGVWC07CutRank
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
@@ -13,9 +12,7 @@ import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingTraceReconstruction
 import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
 import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-import TNLean.MPS.CanonicalForm.BlockSeparation.Selectors
-import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockWordSpanNormalization
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
@@ -237,45 +234,43 @@ theorem mem_bntMPSVectorSpan_of_cyclic_openBoundary [Finite α]
   exact boundary_commutes_evalWord_of_cyclic_intertwining
     (A j) (fun i ↦ X i j) s (fun i a ↦ hStep i a j) ω 0
 
-/-- The periodic parent kernel is the span of the block MPS vectors once the
-interaction range exceeds a simultaneous injectivity length. Trace-preserving
-normalization supplies the open-chain intersection property. This is the
-normalized form of arXiv:2011.12127, Section IV.C, lines 2126--2129. -/
-theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop_of_tracePreserving
+omit [Fintype α] [DecidableEq α] in
+/-- The periodic local constraints have exactly the span of the component MPS vectors as their
+ground space once the interaction range exceeds a simultaneous injectivity length \(S>0\).
+Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2126--2129. The interaction range on
+\(S+1\) sites is that of the normal-tensor theorem at lines 2087--2094; the closure argument
+at lines 2078--2079 allows larger interactions. -/
+theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
     [Nonempty α] (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) (hTP : ∀ j, ∑ a, (A j a)ᴴ * A j a = 1)
-    {S L N : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
+    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
+    (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    haveI : NeZero N := ⟨by omega⟩;
-    LinearMap.ker
-        (Matrix.toLin'
-          (parentRingInteraction (toTensorFromBlocks (μ := μ) A) L N).hamiltonian) =
+    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
       bntMPSVectorSpan A N := by
-  have hSpans : ∀ n ≥ S, WordTupleSpanTop A n := fun n hn ↦
-    wordTupleSpanTop_of_ge_of_tracePreserving A hSpan hTP hn
+  classical
+  have : Fintype α := Fintype.ofFinite α
   have hOpen : chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N ≤
       groundSpace (toTensorFromBlocks (μ := μ) A) N := by
     intro φ hφ
-    apply contiguous_mem_groundSpace_toTensorFromBlocks μ A hμ hTP hSpans hSL hLN
+    apply contiguous_mem_groundSpace_toTensorFromBlocks μ A hμ hS hSpan hSL hLN
     intro k hk τ
     rw [chainGroundSpace, ite_eq_left hLN] at hφ
     simp only [Submodule.mem_iInf, Submodule.mem_comap] at hφ
     rw [← cyclicRestrictₗ_eq_contiguousRestrictₗ
       (show (⟨k, by omega⟩ : Fin N).val + L ≤ N from hk)]
     exact hφ ⟨k, by omega⟩ τ
-  refine le_antisymm ?_
-    (bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ (by omega) hLN)
-  intro ψ hψ
-  apply mem_bntMPSVectorSpan_of_cyclic_openBoundary A (by omega)
-    (hSpans (N - 1) (by omega)) ψ
-  intro i
-  have hcyclic := cyclicTranslateState_mem_chainGroundSpace
-    (toTensorFromBlocks (μ := μ) A) hLN i
-    (ker_hamiltonian_parentRingInteraction_le_chainGroundSpace _ (by omega) hLN hψ)
-  obtain ⟨X, hX⟩ := hOpen hcyclic
-  refine ⟨fun j ↦ (μ j) ^ N • Matrix.finSigmaDiagonalBlock X j, ?_⟩
-  rw [← hX]
-  exact BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock μ A N X
+  have : NeZero N := ⟨by omega⟩
+  refine le_antisymm (fun ψ hψ ↦ ?_) ?_
+  · apply mem_bntMPSVectorSpan_of_cyclic_openBoundary A (by omega)
+      (wordTupleSpanTop_of_ge A hS hSpan (by omega : S ≤ N - 1)) ψ
+    intro i
+    obtain ⟨X, hX⟩ := hOpen (cyclicTranslateState_mem_chainGroundSpace
+      (toTensorFromBlocks (μ := μ) A) hLN i hψ)
+    refine ⟨fun j ↦ (μ j) ^ N • Matrix.finSigmaDiagonalBlock X j, ?_⟩
+    rw [← hX]
+    exact BlockSumGroundSpace.groundSpaceMap_toTensorFromBlocks_eq_sum_diagonalBlock μ A N X
+  · rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN]
+    exact bntMPSVectorSpan_le_ker_parentHamiltonian_toTensorFromBlocks μ A hμ (by omega) hLN
 
 end MPSTensor
 
@@ -288,55 +283,6 @@ open scoped BigOperators
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
-    [∀ j, NeZero (dim j)]
-
-omit [DecidableEq α] [Fintype α] [Nonempty α] in
-/-- The one-step intersection property of a block sum: with
-\(\mathcal S_m=\bigvee_jG_m(A_j)\) and a simultaneous word span at length \(n>0\),
-\[
-  \mathbb C^d\otimes\mathcal S_{n+1}\cap\mathcal S_{n+1}\otimes\mathbb C^d
-    =\mathcal S_{n+2}.
-\]
-No normalization of the blocks is assumed: primitive normalization preserves every local
-space. Source: PGVWC07, arXiv:quant-ph/0608197, Theorem 12, proof lines 1430--1452. -/
-theorem iSup_groundSpace_eq_restriction_intersection_of_wordTupleSpanTop [Finite α]
-    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    {n : ℕ} (hn : 0 < n) (hSpan : WordTupleSpanTop A n) :
-    ((⨅ b, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictLastₗ b)) ⊓
-      (⨅ a, (⨆ j, groundSpace (A j) (n + 1)).comap (restrictFirstₗ a))) =
-      ⨆ j, groundSpace (A j) (n + 2) := by
-  have : Fintype α := Fintype.ofFinite α
-  classical
-  obtain ⟨B, ρ, hP, _hρ, hSpanB, hGS, _hBNT⟩ :=
-    exists_hasComplementaryFixedPointGap_family_of_wordTupleSpanTop A hn hSpan
-  simp only [hGS]
-  exact iSup_groundSpace_eq_restriction_intersection_of_tracePreserving B hSpanB
-    fun j ↦ (hP j).norm
-
-omit [DecidableEq α] [Fintype α] in
-/-- The periodic local constraints have exactly the span of the component
-MPS vectors as their ground space once the interaction range exceeds the
-supplied simultaneous injectivity length. Source: CPGSV21,
-arXiv:2011.12127, Section IV.C, lines 2126--2129. The interaction range on
-\(S+1\) sites is that of the normal-tensor theorem at lines 2087--2094; the
-closure argument at lines 2078--2079 allows larger interactions. -/
-theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
-    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
-    (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
-    (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
-    chainGroundSpace (toTensorFromBlocks (μ := μ) A) L N =
-      bntMPSVectorSpan A N := by
-  classical
-  have : Fintype α := Fintype.ofFinite α
-  obtain ⟨B, ρ, hP, _hρ, hSpanB, hHam, hBNT⟩ :=
-    exists_hasComplementaryFixedPointGap_family_parentHamiltonian_eq_of_wordTupleSpanTop
-      μ A hμ hS hSpan
-  have : NeZero N := ⟨by omega⟩
-  rw [← ker_hamiltonian_parentRingInteraction_eq_chainGroundSpace _ (by omega) hLN,
-    parentRingInteraction_eq_of_parentInteraction_eq (hHam L) N, hBNT]
-  exact ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop_of_tracePreserving
-    μ B hμ (fun j ↦ (hP j).norm) hS hSpanB hSL hLN
 
 /-- The canonical periodic parent Hamiltonian has precisely the component
 MPS span as its kernel, including at the minimal ring length \(S+1\).
@@ -366,21 +312,18 @@ theorem hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleS
     μ A hμ hS hSpan hSL hN.le
 
 open scoped Matrix ComplexOrder in
-/-- **PGVWC07, Theorem 12** (`2blocks.2`). For pairwise inequivalent blocks in the source
-normalization (unital, with a positive definite fixed point of the dual map, irreducible),
-each injective at length \(L_0\), every interaction range exceeding
-\(\max(L_0,3(b-1)(L_0+1))\) has the span of the block MPS vectors as the kernel of its
-parent Hamiltonian, on every ring at least as long as the interaction range.
+/-- **PGVWC07, Theorem 12** (`2blocks.2`). For pairwise inequivalent blocks, each injective at
+length \(L_0\), every interaction range exceeding \(\max(L_0,3(b-1)(L_0+1))\) has the span
+of the block MPS vectors as the kernel of its parent Hamiltonian, on every ring at least as
+long as the interaction range. The normalization of the blocks in the source (unital, with a
+positive definite fixed point of the dual map) is not needed.
 
 The source states the range \(3(b-1)(L_0+1)+1\) for \(b\ge2\) blocks, where it exceeds
 \(L_0\), and asks for \(N\ge L+L_0\) sites; the maximum also covers a single block.
 Source: arXiv:quant-ph/0608197, lines 1424--1456. -/
-theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective
+theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
-    (hμ : ∀ j, μ j ≠ 0) (hUnital : ∀ j, ∑ a, A j a * (A j a)ᴴ = 1)
-    (hDual : ∀ j, ∃ Λ : Matrix (Fin (dim j)) (Fin (dim j)) ℂ, Λ.PosDef ∧
-      Kraus.mapLM (ι := α) (n := Fin (dim j)) (fun a ↦ (A j a)ᴴ) Λ = Λ)
-    (hIrr : ∀ j, Kraus.IsIrreducibleFamily (A j))
+    (hμ : ∀ j, μ j ≠ 0)
     {L₀ L N : ℕ} (hL₀ : 0 < L₀) (hC1 : ∀ j, Kraus.IsNBlkInjective (A j) L₀)
     (hDistinct : BlocksNotGaugePhaseEquiv A)
     (hRange : max L₀ (3 * (r - 1) * (L₀ + 1)) + 1 ≤ L) (hLN : L ≤ N) :
@@ -391,8 +334,7 @@ theorem ker_parentHamiltonian_toTensorFromBlocks_eq_of_isNBlkInjective
       bntMPSVectorSpan A N :=
   ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop μ A hμ
     (lt_of_lt_of_le hL₀ (le_max_left _ _))
-    (wordTupleSpanTop_of_ge_of_isNBlkInjective A (fun j ↦ NeZero.pos (dim j)) hUnital hDual
-      hIrr hL₀ hC1 hDistinct le_rfl) hRange hLN
+    (wordTupleSpanTop_of_ge_of_isNBlkInjective A hL₀ hC1 hDistinct le_rfl) hRange hLN
 
 /-- Any positive local terms with the prescribed parent kernels have the
 same periodic ground space. The terms need not be orthogonal projections.

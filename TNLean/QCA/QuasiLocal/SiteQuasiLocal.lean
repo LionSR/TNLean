@@ -182,19 +182,6 @@ lemma algebraicLocalAlgebra_starAlgHom_ext {f g : AlgebraicLocalAlgebra X →⋆
   induction x using DirectLimit.induction with
   | _ Λ A => exact DFunLike.congr_fun (h Λ) A
 
-lemma algebraicLocalAlgebraLift_unique
-    (g : (Λ : Finset V) → LocalAlgebra X Λ →⋆ₐ[ℂ] B)
-    (hg : ∀ (Λ Γ : Finset V) (h : Λ ⊆ Γ) (A : LocalAlgebra X Λ),
-      g Γ (localInclusion h A) = g Λ A)
-    (f : AlgebraicLocalAlgebra X →⋆ₐ[ℂ] B)
-    (hf : ∀ Λ, f.comp (localObservable X Λ) = g Λ) :
-    f = algebraicLocalAlgebraLift g hg := by
-  apply algebraicLocalAlgebra_starAlgHom_ext
-  intro Λ
-  rw [hf]
-  ext A
-  exact (algebraicLocalAlgebraLift_localObservable g hg Λ A).symm
-
 end UniversalProperty
 
 /-- An algebraic local observable is supported in `Λ` if it has a representative in `Λ`. -/

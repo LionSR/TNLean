@@ -18,12 +18,10 @@ family already constructed, followed by the canonical completion map.
 Source: arXiv:1703.09188, Appendix norm completion and finite conjugation,
 lines 2292--2306.
 
-**Scope restriction (supplied standard form):** A positive supplied block
-length and its two-site standard form remain inputs, and the propagation
-radius is expressed in that supplied block length. All ten public declarations
-cover the derived forward endomorphism; an inverse automorphism, surjectivity,
-the bare-MPU standard-form construction, and the source bond-dimension radius
-bound remain separate. See
+**Scope restriction (supplied standard form):** A positive supplied block length and its
+two-site standard form remain inputs, and the propagation radius is expressed in that supplied
+block length. The declarations concern the forward endomorphism. A general matrix product
+unitary is treated in `SpinChain.exists_isQCA_of_isMPU`; see
 `docs/paper-gaps/mpu_qca_complete_block_heisenberg_scope.tex`.
 
 It also contains the following results.
@@ -38,6 +36,8 @@ section TwoSiteQuasiLocalAction
 open scoped Topology
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)
@@ -160,6 +160,8 @@ lines 2298--2306.
 
 namespace SpinChain
 
+open SpinSystem
+
 private theorem singleton_window_subset_regionSumset (k : ℕ) (Λ : Finset ℤ)
     (x : ℤ) (hx : x ∈ Λ) :
     finiteChainRegion (x - (2 * k : ℕ)) (3 * (2 * k)) ⊆
@@ -212,7 +214,7 @@ theorem bufferedMPUAlgebraicAction_supportedIn {Λ : Finset ℤ}
     change bufferedMPULocalAction hU k {x} B ∈ (localObservable (Fin d) K).range
     rw [bufferedMPULocalAction_eq_finiteChainLocalObservable hU k hk S
       {x} b (3 * (2 * k)) hN hsite hb]
-    apply range_localObservable_mono (Fin d) (singleton_window_subset_regionSumset k Λ x hx)
+    apply range_localObservable_mono (fun _ ↦ Fin d) (singleton_window_subset_regionSumset k Λ x hx)
     exact ⟨finiteChainConjugation hU hN b (localInclusion hsite B), rfl⟩
   have hmem : localObservable (Fin d) Λ A ∈ T :=
     range_localObservable_le_of_singletons Λ T hsites ⟨A, rfl⟩

@@ -61,255 +61,41 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     $G_L^{\mathrm{ES}}(B)=\bigvee_jG_L^{\mathrm{ES}}(A_j)$.
 \end{proof}
 
-\begin{lemma}[Boundary compatibility in the trace-preserving normalization]
-    \label{thm:ph_tp_boundary_compatibility}
-    \lean{MPSTensor.boundary_matrix_eq_of_compatibility_of_tracePreserving}
-    \leanok
-    Suppose that $\sum_b (A^b)^\dagger A^b=\Id$ and that
-    $A^b C_a=D_b A^a$ for every pair of physical letters $a,b$.
-    In the trace-preserving form of the boundary calculation in
-    \cite[Theorem~12]{PerezGarcia2007Matrix}, $E=\sum_b(A^b)^\dagger D_b$
-    satisfies $C_a=EA^a$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Multiplication on the left by $(A^b)^\dagger$ and summation over $b$
-    gives $C_a=\sum_b(A^b)^\dagger D_b A^a=EA^a$.
-\end{proof}
-
-\begin{lemma}[Block intersections in the trace-preserving normalization]
-    \label{thm:ph_tp_block_intersection}
-    \lean{MPSTensor.mem_iSup_groundSpace_of_iSup_restrictions_of_tracePreserving,
-        MPSTensor.iSup_groundSpace_eq_restriction_intersection_of_tracePreserving}
-    \leanok
-    Let $A^0,\ldots,A^{r-1}$ satisfy
-    $\sum_a(A^{j,a})^\dagger A^{j,a}=\Id$ for each $j$.
-    Suppose that the tuples $(A^{0,w},\ldots,A^{r-1,w})$, with $|w|=n$,
-    span $\prod_j\MN{D_j}$. Writing $S_m=\sum_jG_m(A^j)$, one has
-    \begin{align}
-        (\C^d\otimes S_{n+1})\cap(S_{n+1}\otimes\C^d)=S_{n+2}.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:pgvwc07_trace_decompositions_from_block_restrictions,lem:blockwise_boundary_compatibility_from_traces,thm:ph_tp_boundary_compatibility,lem:left_boundary_summands_mem_block_ground_spaces,lem:ground_space_in_left_ground,lem:ground_space_in_right_ground}
-    By Lemma~\ref{lem:pgvwc07_trace_decompositions_from_block_restrictions},
-    the two endpoint restrictions provide boundary matrices $C_a^j$ and
-    $D_b^j$, and Lemma~\ref{lem:blockwise_boundary_compatibility_from_traces}
-    together with the simultaneous word span gives $A^{j,b}C_a^j=D_b^j A^{j,a}$.
-    With $E_j=\sum_b(A^{j,b})^\dagger D_b^j$,
-    Lemma~\ref{thm:ph_tp_boundary_compatibility} yields $C_a^j=E_jA^{j,a}$,
-    so Lemma~\ref{lem:left_boundary_summands_mem_block_ground_spaces} places
-    each boundary summand in $G_{n+2}(A^j)$.
-    Conversely, Lemmas~\ref{lem:ground_space_in_left_ground}
-    and~\ref{lem:ground_space_in_right_ground} restrict a boundary-condition
-    vector at its first or last physical letter to give the reverse inclusions
-    \begin{align}
-        G_{n+2}(A^j) & \subseteq\C^d\otimes G_{n+1}(A^j),
-        \notag                                            \\
-        G_{n+2}(A^j) & \subseteq G_{n+1}(A^j)\otimes\C^d.
-        \notag
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Open-chain ground space of trace-preserving blocks]
+\begin{lemma}[Open-chain ground space of a block sum]
     \label{thm:ph_tp_block_open_ground_space}
     \lean{MPSTensor.contiguous_mem_groundSpace_toTensorFromBlocks,
-        MPSTensor.ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace}
+        MPSTensor.ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop}
     \leanok
-    Let $d>0$, and let $B=\bigoplus_j\mu_j A^j$, where every $\mu_j$ is nonzero
-    and $\sum_a(A^{j,a})^\dagger A^{j,a}=\Id$ for every $j$.
-    Suppose that the simultaneous word tuples span the full product matrix
-    algebra at every length $n\ge L_0$. For $L_0+1\le L\le N$, the
-    open-chain parent Hamiltonian with interaction range $L$ satisfies
+    \uses{def:open_parent_hamiltonian_es,def:blockwise_product_word_span,def:ground_space_parent}
+    Let $B=\bigoplus_j\mu_jA^j$ with every $\mu_j$ nonzero, and suppose that the
+    word tuples of length $S>0$ of the blocks span the product matrix algebra. Let
+    $S+1\leq L\leq N$. If every restriction of a vector to $L$ consecutive sites
+    lies in $G_L(B)$, then the vector lies in $G_N(B)$. In particular
     \begin{align}
         \ker H^{\mathrm{open}}_{N,L}(B)=G_N(B)=\sum_jG_N(A^j).
         \notag
     \end{align}
+    This is the iteration in \cite[Theorem~12]{PerezGarcia2007Matrix} and
+    \cite[Section~IV.C, lines~2114--2129]{Cirac2021Matrix}; the blocks need no
+    normalization.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ph_tp_block_intersection,lem:open_chain_iteration_subspace_sequence,thm:block_sum_local_ground_space,def:open_parent_hamiltonian_es,thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es,thm:open_ground_space_le_hamiltonian_kernel,rem:cyclic_window_operators,rem:euclidean_local_projector_ingredients}
-    By Definition~\ref{def:open_parent_hamiltonian_es}, the Hamiltonian is a
-    sum of orthogonal projectors,
-    \begin{align}
-        H^{\mathrm{open}}_{N,L}(B) & =\sum_{i\in I_{L,N}}h_{i,\mathrm{ES}}(B,L),
-        \notag                                                                   \\
-        h_{i,\mathrm{ES}}(B,L)     & \ge0.
-        \notag
-    \end{align}
-    Hence, by Lemma~\ref{thm:open_parent_hamiltonian_zero_local_terms},
-    \begin{align}
-        \ker H^{\mathrm{open}}_{N,L}(B)
-        =\bigcap_{i\in I_{L,N}}\ker h_{i,\mathrm{ES}}(B,L),
-        \notag
-    \end{align}
-    so, by Lemmas~\ref{lem:local_term_es_kernel_restrictions}
-    and~\ref{lem:mem_ground_space_es}, every contiguous length-$L$ restriction
-    of a zero-energy vector lies in $G_L(B)$. Combining the block intersection
-    identity of Lemma~\ref{thm:ph_tp_block_intersection} with
-    Lemma~\ref{lem:open_chain_iteration_subspace_sequence} extends these
-    constraints one site at a time, giving membership in $G_N(B)$. Conversely,
-    Lemma~\ref{thm:open_ground_space_le_hamiltonian_kernel} gives
-    $G_N(B)\subseteq\ker H^{\mathrm{open}}_{N,L}(B)$, and
-    Lemma~\ref{thm:block_sum_local_ground_space} with nonzero block weights
-    identifies $G_N(B)$ with the sum $\sum_jG_N(A^j)$.
-\end{proof}
+    \uses{lem:block_restriction_intersection_subspace,thm:block_word_span_propagation,lem:open_chain_iteration_subspace_sequence,thm:block_sum_local_ground_space,thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es,thm:open_ground_space_le_hamiltonian_kernel}
+    The word tuples of every length $n\geq S$ span the product algebra by
+    Lemma~\ref{thm:block_word_span_propagation}. Hence
+    Lemma~\ref{lem:block_restriction_intersection_subspace} applies at every length
+    $n\geq S$, and Lemma~\ref{lem:open_chain_iteration_subspace_sequence} extends
+    the constraints on $L$ sites one site at a time to $N$ sites.
 
-\begin{lemma}[Three-block pairwise separation from block injectivity]
-    \label{thm:ph_three_block_pairwise_separation}
-    \lean{MPSTensor.hasPairBlockSeparatingWords_threeBlock_of_blocksNotGaugePhaseEquiv_c1}
-    \leanok
-    \uses{def:pairwise_block_separating_words,def:l_blk_injective,def:blocks_not_gauge_phase_equiv}
-    Let $A^0,\ldots,A^{r-1}$ be tensors with positive bond dimensions such
-    that each $A^j$ is irreducible, satisfies
-    $\sum_a(A^{j,a})^\dagger A^{j,a}=\Id$, and has self-overlap tending to
-    $1$ with the chain length. Suppose that no two distinct blocks are
-    related by a virtual gauge and a nonzero complex scalar. Let $L_0>0$ and
-    suppose that every $A^j$ is block injective at the lengths $L_0$,
-    $L_0+1$ and $S=3(L_0+1)$. Then for all $k\ne j$ there are coefficients
-    $c_\omega$ with
-    \begin{align}
-        \sum_{|\omega|=S}c_\omega A_k^\omega & =I,
-        \notag                                     \\
-        \sum_{|\omega|=S}c_\omega A_j^\omega & =0.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:bnt_direct_sum_injective_prefix_word_span,lem:direct_sum_two_block_dimension_step,lem:pair_trace_separation_to_pairwise_block_separation}
-    For any distinct indices $k\ne j$ with $D_k\ne D_j$, the strict-size branch
-    of Lemma~\ref{lem:direct_sum_two_block_dimension_step} at the comparison
-    length $L_0+1$ gives
-    \begin{align}
-        \spn\{(A_k^\omega,A_j^\omega):|\omega|=S\}=\MN{D_k}\times\MN{D_j}.
-        \notag
-    \end{align}
-    If $D_k=D_j$, the blocks are not related by a virtual gauge and a nonzero
-    scalar, so their periodic matrix product vectors are not proportional at
-    arbitrarily long chain lengths, and the same lemma gives
-    $\mathcal G_S^{A_k}\cap\mathcal G_S^{A_j}=\{0\}$ and the same pair span.
-    In both cases the pair is trace separated at length $S$, which is
-    Lemma~\ref{lem:bnt_direct_sum_injective_prefix_word_span}, and
-    Lemma~\ref{lem:pair_trace_separation_to_pairwise_block_separation}
-    converts the pair span into the displayed equations.
-\end{proof}
-
-\begin{lemma}[Eventual word span from block selectors]
-    \label{thm:ph_eventual_word_span_from_selectors}
-    \lean{MPSTensor.eventually_wordTupleSpanTop_of_blockSelectorWords_of_isNBlkInjective}
-    \leanok
-    \uses{def:l_blk_injective,def:blockwise_product_word_span}
-    Let $A^0,\ldots,A^{r-1}$ be tensors, let $p>0$, and suppose that every
-    $A^j$ is block injective at length $p$. Suppose that for every $k$ there
-    are coefficients $c_\omega^{(k)}$ with
-    \begin{align}
-        \sum_{|\omega|=s}c_\omega^{(k)}A_j^\omega=
-        \begin{cases}
-            I, & j=k,    \\
-            0, & j\ne k.
-        \end{cases}
-        \notag
-    \end{align}
-    Then there is $L_0$ such that, for every $L\ge L_0$, the tuples
-    $(A^{0,w},\ldots,A^{r-1,w})$, with $|w|=L$, span $\prod_j\MN{D_j}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:wordspan_blk_inj_succ,lem:product_word_span_from_bnt_block_separation}
-    With $L_0=s+p$, any $L\ge L_0$ satisfies $L-s\ge p$, so
-    Lemma~\ref{thm:wordspan_blk_inj_succ} makes every $A^j$ block injective
-    at length $L-s$. Applying
-    Lemma~\ref{lem:product_word_span_from_bnt_block_separation} with the
-    length-$s$ selectors then gives the full product span at length
-    $(L-s)+s=L$.
-\end{proof}
-
-\begin{lemma}[Eventual simultaneous word span of primitive blocks]
-    \label{thm:ph_primitive_blocks_word_span}
-    \lean{MPSTensor.exists_eventually_wordTupleSpanTop_of_hasComplementaryFixedPointGap}
-    \leanok
-    \uses{def:primitive_mps,def:gauge_phase_equiv}
-    Let $A^0,\ldots,A^{r-1}$ be trace-preserving primitive tensors with
-    positive bond dimensions and positive definite fixed points.
-    Suppose that no two distinct blocks are related by conjugation and a
-    nonzero complex scalar. Then there is $L_0$ such that, for every $L\ge L_0$,
-    the tuples $(A^{0,w},\ldots,A^{r-1,w})$, with $|w|=L$, span
-    $\prod_j\MN{D_j}$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:normal_from_primitive_posdef,thm:common_exact_block_injectivity_normal_left_canonical,thm:wordspan_blk_inj_succ,thm:peripheral_primitive_irreducible_overlap_one,thm:ph_three_block_pairwise_separation,lem:block_separating_equations_from_pairwise_separation,thm:ph_eventual_word_span_from_selectors}
-    By Lemma~\ref{thm:normal_from_primitive_posdef}, primitivity gives
-    normality, and
-    Lemma~\ref{thm:common_exact_block_injectivity_normal_left_canonical}
-    provides a common positive length $p$ at which every block is injective.
-    By Lemma~\ref{thm:wordspan_blk_inj_succ}, injectivity persists at every
-    length at least $p$, including $p+1$ and $3(p+1)$. Because each block is
-    irreducible with a primitive transfer map,
-    Lemma~\ref{thm:peripheral_primitive_irreducible_overlap_one} gives
-    $O_{A^jA^j}(N)\to1$.
-    Lemma~\ref{thm:ph_three_block_pairwise_separation} with
-    $L_0=p$ gives, for every ordered pair $k\ne j$, a word polynomial of
-    length $3(p+1)$ equal to $I$ on block $k$ and to $0$ on block $j$.
-    Lemma~\ref{lem:block_separating_equations_from_pairwise_separation}
-    multiplies these polynomials into selectors of the common length
-    $s=(r-1)\cdot3(p+1)$:
-    \begin{align}
-        \sum_{|\omega|=s}c_\omega^{(k)}A_j^\omega=
-        \begin{cases}
-            I, & j=k,    \\
-            0, & j\ne k.
-        \end{cases}
-        \notag
-    \end{align}
-    Lemma~\ref{thm:ph_eventual_word_span_from_selectors} then gives the full
-    product span at every length $L\ge s+p$.
-\end{proof}
-
-\begin{lemma}[Uniform open-chain kernel threshold for primitive blocks]
-    \label{thm:ph_primitive_blocks_open_kernel}
-    \lean{MPSTensor.exists_ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_map_groundSpace}
-    \leanok
-    \uses{def:primitive_mps,def:gauge_phase_equiv}
-    Let $d>0$ and $B=\bigoplus_j\mu_jA^j$, with nonzero coefficients $\mu_j$.
-    Suppose that the blocks have positive bond dimensions, are trace-preserving
-    and primitive with positive definite fixed points, and are pairwise
-    inequivalent under conjugation and a nonzero scalar.
-    There is $L_0>0$ such that for every $L_0\le L\le N$,
-    \begin{align}
-        \ker H^{\mathrm{open}}_{N,L}(B)=G_N(B).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ph_primitive_blocks_word_span,thm:ph_tp_block_open_ground_space}
-    Taking $L_0$ one larger than the eventual simultaneous word-span
-    threshold of Lemma~\ref{thm:ph_primitive_blocks_word_span} and applying
-    Lemma~\ref{thm:ph_tp_block_open_ground_space} gives the stated kernel
-    identity for every $L_0\le L\le N$.
-\end{proof}
-
-\begin{lemma}[Nonzero rescalings preserve gauge-phase equivalence]
-    \label{thm:gauge_phase_equiv_of_nonzero_rescalings}
-    \lean{MPSTensor.gaugePhaseEquiv_of_smul_smul_cast}
-    \leanok
-    \uses{def:gauge_phase_equiv}
-    Let $A$ and $B$ be tensors of the same bond dimension, and let
-    $c,e\in\C$ be nonzero. If $cA$ and $eB$ are gauge-phase equivalent,
-    then $A$ and $B$ are gauge-phase equivalent.
-\end{lemma}
-\begin{proof}
-    \leanok
-    If $eB^i=\zeta X(cA^i)X^{-1}$ for every $i$, with $\zeta\ne0$, then
-    \begin{align}
-        B^i=\frac{\zeta c}{e}\,XA^iX^{-1}
-        \notag
-    \end{align}
-    for every $i$, and $\zeta c/e\ne0$.
+    The Hamiltonian is a sum of orthogonal projections, so a vector in its kernel
+    is annihilated by each of them, by
+    Lemma~\ref{thm:open_parent_hamiltonian_zero_local_terms}; by
+    Lemmas~\ref{lem:local_term_es_kernel_restrictions}
+    and~\ref{lem:mem_ground_space_es} its restrictions to $L$ consecutive sites lie
+    in $G_L(B)$. This gives one inclusion, and
+    Lemma~\ref{thm:open_ground_space_le_hamiltonian_kernel} the other. The last
+    equality is Lemma~\ref{thm:block_sum_local_ground_space}.
 \end{proof}
 
 \begin{lemma}[Primitive representatives of inequivalent normal blocks]
@@ -328,191 +114,65 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:normalized_primitive_gauge,lem:gauge_phase_equiv_transport_left_right,thm:gauge_phase_equiv_of_nonzero_rescalings}
+    \uses{thm:normalized_primitive_gauge}
     Lemma~\ref{thm:normalized_primitive_gauge} normalizes each block
     independently via a nonzero rescaling and virtual gauge that leave its local
     ground spaces unchanged. Thus $B^{i,a}=\zeta_iX_iA^{i,a}X_i^{-1}$ for every
-    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. If $D_i=D_j$
-    and $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ for every $a$, with $\zeta\ne0$ and $Y$
-    invertible, then composing the gauges by
-    Lemma~\ref{lem:gauge_phase_equiv_transport_left_right} and removing the
-    nonzero rescalings by
-    Lemma~\ref{thm:gauge_phase_equiv_of_nonzero_rescalings} gives
-    \begin{align}
-        A^{i,a}=\frac{\zeta\zeta_j}{\zeta_i}\,
-        \bigl(X_i^{-1}YX_j\bigr)A^{j,a}\bigl(X_i^{-1}YX_j\bigr)^{-1}
-        \notag
-    \end{align}
-    for every $a$, contrary to the hypothesis.
+    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. A relation
+    $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ with $\zeta\ne0$ and $Y$ invertible would give a
+    relation of the same kind between $A^i$ and $A^j$, contrary to the hypothesis.
 \end{proof}
 
-\begin{lemma}[Blockwise replacement preserves parent Hamiltonians]
+\begin{lemma}[Block sums with equal block ground spaces]
     \label{thm:ph_block_replacement_parent_equality}
-    \lean{MPSTensor.groundSpace_toTensorFromBlocks_eq_of_block_groundSpace_eq,
-        MPSTensor.hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_of_block_groundSpace_eq}
+    \lean{MPSTensor.groundSpace_toTensorFromBlocks_eq_of_block_groundSpace_eq}
     \leanok
-    \uses{def:parent_hamiltonian}
-    Let $A^j$ and $B^j$ have the same respective bond dimensions, and let
-    all coefficients $\mu_j,\nu_j$ be nonzero. If $G_L(A^j)=G_L(B^j)$ for
-    every $j$, then the direct-sum tensors $A=\bigoplus_j\mu_jA^j$ and
-    $B=\bigoplus_j\nu_jB^j$ satisfy $G_L(A)=G_L(B)$.
-    Their canonical periodic parent Hamiltonians of range $L$ coincide at
-    every volume: $H^{\mathrm{ES}}_{N,L}(A)=H^{\mathrm{ES}}_{N,L}(B)$.
+    \uses{def:ground_space_parent}
+    Let all coefficients $\mu_j,\nu_j$ be nonzero. If $G_L(A^j)=G_L(B^j)$ for
+    every $j$, then the direct sums $A=\bigoplus_j\mu_jA^j$ and
+    $B=\bigoplus_j\nu_jB^j$ satisfy $G_L(A)=G_L(B)$, and hence have the same
+    parent interaction of range $L$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:block_sum_local_ground_space}
-    The direct-sum local ground spaces are the sums of the respective block
-    spaces. Equality of these spaces gives equality of their orthogonal
-    complement projections and hence of every translated parent interaction.
+    By Lemma~\ref{thm:block_sum_local_ground_space} both local ground spaces are
+    the sum of the block spaces.
 \end{proof}
 
-\begin{lemma}[Primitive block representatives with unchanged Hamiltonians]
-    \label{thm:ph_primitive_representatives_parent_equality}
-    \lean{MPSTensor.exists_hasComplementaryFixedPointGap_family_hamiltonian_eq_of_isNormal}
-    \leanok
-    \uses{def:parent_hamiltonian}
-    Let $A=\bigoplus_j\mu_jA^j$ have nonzero coefficients and normal blocks
-    of positive bond dimensions. Suppose that no two distinct blocks are
-    related by conjugation and a nonzero scalar.
-    There are normalized primitive blocks $B^j$, with positive definite
-    invariant matrices, which remain pairwise inequivalent and satisfy
-    $H^{\mathrm{ES}}_{N,L}(A)=H^{\mathrm{ES}}_{N,L}(B)$ for every $L,N$, where
-    $B=\bigoplus_j\mu_jB^j$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:normal_blocks_primitive_representatives,thm:ph_block_replacement_parent_equality}
-    Normalizing each block retains its local ground spaces and the
-    inequivalence of distinct blocks, so the direct-sum parent Hamiltonians
-    coincide at each interaction range and volume.
-\end{proof}
-
-\begin{lemma}[Primitive normalization at a fixed C1 length]
-    \label{lem:normal-block-primitive-c1-normalization}
-    \lean{MPSTensor.exists_hasComplementaryFixedPointGap_family_hamiltonian_eq_of_common_isNBlkInjective}
-    \leanok
-    Suppose that a finite family of nonzero-dimensional MPS tensors is
-    block injective at a common positive word length $L_0$, and that its members
-    are pairwise inequivalent under virtual conjugation and nonzero scalar
-    multiplication. Then each tensor admits a normalized primitive
-    representative, with positive definite invariant matrix, which remains
-    block injective at length $L_0$.
-    The representatives remain pairwise inequivalent. For any nonzero
-    weights, the original and normalized block sums have exactly the same
-    periodic parent Hamiltonians at every interaction range and chain length.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:normalized_primitive_gauge,thm:ph_block_replacement_parent_equality}
-    Lemma~\ref{thm:normalized_primitive_gauge} normalizes each tensor by
-    a nonzero scalar and an invertible virtual conjugation, preserving
-    block injectivity at each fixed word length, all local ground spaces, and
-    pairwise inequivalence. By
-    Lemma~\ref{thm:ph_block_replacement_parent_equality}, equal block
-    ground spaces give equal ground spaces of the weighted block sums, leaving
-    every local parent projection and therefore every periodic parent
-    Hamiltonian unchanged.
-\end{proof}
-
-\begin{lemma}[Propagation of simultaneous spans in trace-preserving form]
-    \label{thm:ph_tp_word_span_propagation}
-    \lean{MPSTensor.wordTupleSpanTop_succ_of_tracePreserving,
-        MPSTensor.wordTupleSpanTop_of_ge_of_tracePreserving}
-    \leanok
-    Suppose that $\sum_a(A^{j,a})^\dagger A^{j,a}=\Id$ for every block $j$.
-    If the simultaneous length-$L$ word tuples span the product matrix
-    algebra, the same holds at every length $n\ge L$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{lem:block_separating_equations_from_pairwise_separation}
-    For an arbitrary tuple $(M_j)_j$, each
-    $(M_j(A^{j,a})^\dagger)_j$ is a linear combination of length-$L$ word
-    tuples. Appending the letter $a$ and summing over $a$ yields
-    $(M_j)_j$ by trace-preserving normalization, establishing the one-site
-    extension and, by induction, every larger length.
-\end{proof}
-
-\begin{theorem}[The printed open-chain threshold for primitive blocks]
-    \label{thm:ph_primitive_blocks_sharp_open_kernel}
-    \lean{MPSTensor.ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_threeBlock_bound}
-    \leanok
-    Let $d>0$, $r\ge2$, and $B=\bigoplus_{j=0}^{r-1}\mu_jA^j$, with all
-    coefficients nonzero. Suppose that the blocks have positive bond
-    dimensions, are trace-preserving and primitive with positive definite
-    invariant matrices, and are pairwise inequivalent under conjugation
-    and multiplication by a nonzero scalar.
-    Suppose that each block is block injective at the given common length
-    $L_0>0$. At the interaction threshold of
-    \cite[Theorem~12]{PerezGarcia2007Matrix} in trace-preserving coordinates,
-    namely
-    \begin{align}
-        3(r-1)(L_0+1)+1\le R\le N,
-        \notag
-    \end{align}
-    the open-chain parent Hamiltonian satisfies
-    $\ker H^{\mathrm{open}}_{N,R}(B)=G_N(B)$.
-\end{theorem}
-\begin{proof}
-    \leanok
-    \uses{lem:bnt_direct_sum_block_separation_word_span,thm:ph_tp_word_span_propagation,thm:ph_tp_block_open_ground_space}
-    The simultaneous-span estimate of
-    Lemma~\ref{lem:bnt_direct_sum_block_separation_word_span}, the direct-sum
-    lemma of \cite[lines~1346--1408]{PerezGarcia2007Matrix}, gives the full
-    product matrix algebra at length $3(r-1)(L_0+1)$. Trace-preserving propagation keeps
-    the span full at every larger length. The block intersection theorem
-    therefore gives the kernel identity at the stated interaction range.
-\end{proof}
-
-\begin{lemma}[A periodic gap for normal block sums]
+\begin{lemma}[Periodic gaps for block sums]
     \label{thm:normal_block_sum_parent_gap}
-    \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNormal, MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_threshold_of_isNormal}
+    \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop,
+        MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNBlkInjective,
+        MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_isNormal}
     \leanok
-    Let $A^0,\ldots,A^{r-1}$ be normal MPS tensors with positive physical and
-    bond dimensions, pairwise inequivalent under virtual conjugation and
-    nonzero scalar multiplication. Let $B=\bigoplus_j\mu_j A^j$, where
-    every $\mu_j$ is nonzero.
-    There is a positive integer $R_0$ such that, for every $R\geq R_0$,
-    there are constants $\gamma_R>0$ and $N_R\in\mathbb N$ for which
-    every nonzero eigenvalue of the canonical periodic parent Hamiltonian
-    $H_{R,N}$ is at least $\gamma_R$ for every $N\geq N_R$.
-    In particular, at least one positive interaction range has a uniform
-    eventual periodic gap.
+    \uses{def:parent_hamiltonian,def:blockwise_product_word_span,def:l_blk_injective,def:normal,def:blocks_not_gauge_phase_equiv}
+    Let $A^0,\ldots,A^{r-1}$ have positive physical and bond dimensions, and let
+    $B=\bigoplus_j\mu_jA^j$ with every $\mu_j$ nonzero. There is $\gamma>0$ such
+    that, for every $N\geq1$, every nonzero eigenvalue of $H_{N,R}^{\mathrm{ES}}(B)$
+    is at least $\gamma$, in each of the following cases:
+    \begin{enumerate}
+        \item the word tuples of length $S>0$ of the blocks span the product matrix
+              algebra, and $R\geq S+1$;
+        \item every block is $L_0$-block injective for a common $L_0>0$, no two
+              blocks are related by a gauge and a scalar, and
+              $R\geq\max\{L_0,3(r-1)(L_0+1)\}+1$;
+        \item every block is normal, no two blocks are related by a gauge and a
+              scalar, and $R\geq3K^5$ with $K\geq\max\{1,\sum_jD_j\}$.
+    \end{enumerate}
+    This is the gap assertion of
+    \cite[Section~IV.C, lines~2183--2187]{Cirac2021Matrix}, at the interaction
+    ranges of the intersection argument; shorter ranges are discussed in
+    \cite{gap:cpgsv21_short_range_parent_gap}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ph_primitive_representatives_parent_equality,thm:primitive_block_sum_parent_gap,thm:primitive_block_sum_parent_gap_threshold}
-    Replacing each block by a normalized primitive representative preserves
-    inequivalence and leaves every parent Hamiltonian unchanged, so the uniform
-    gap theorem for primitive block sums applies with the same
-    interaction ranges and constants.
-\end{proof}
-
-\begin{lemma}[The gap at the prescribed interaction range]
-    \label{thm:normal-block-parent-gap-three-block-bound}
-    \lean{MPSTensor.exists_hamiltonian_parentRingInteraction_toTensorFromBlocks_uniform_gap_of_isNBlkInjective}
-    \leanok
-    Let $A^0,\ldots,A^{r-1}$, $r\geq2$, be MPS tensors with positive
-    physical and bond dimensions, block injective at a common positive word
-    length $L_0$, and pairwise inequivalent under virtual conjugation and nonzero
-    scalar multiplication. Let $B=\bigoplus_j\mu_j A^j$, with every
-    $\mu_j\ne0$. For every prescribed range satisfying the interaction bound of
-    \cite[Theorem~12]{PerezGarcia2007Matrix},
-    \begin{align}
-        R\geq3(r-1)(L_0+1)+1,
-    \end{align}
-    there is a constant $\gamma_R>0$ such that the canonical periodic parent
-    Hamiltonian $H_{R,N}$ of $B$ satisfies the block-injective
-    parent-Hamiltonian gap of \cite[Section~IV.C]{Cirac2021Matrix}: for
-    every chain length $N\geq1$, every nonzero eigenvalue of $H_{R,N}$ is at
-    least $\gamma_R$.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{lem:normal-block-primitive-c1-normalization,thm:primitive-block-parent-uniform-gap-three-block-bound}
-    Normalizing the blocks to primitive representatives preserves the
-    specified injectivity length $L_0$ and leaves their periodic parent Hamiltonians
-    unchanged at every range and chain length, so the
-    primitive-block gap theorem applies at the prescribed range.
+    \uses{thm:block_open_gap_all_lengths_simultaneous_injectivity,thm:block_strict_open_windows,lem:pgvwc07_block_tuple_span,thm:normal_blocks_simultaneous_span}
+    In the first case the open-chain gap of
+    Lemma~\ref{thm:block_open_gap_all_lengths_simultaneous_injectivity} passes to
+    rings by Lemma~\ref{thm:block_strict_open_windows}. The other two cases follow,
+    since the word tuples span at length $\max\{L_0,3(r-1)(L_0+1)\}$ by
+    Lemma~\ref{lem:pgvwc07_block_tuple_span}, and at some length $S>0$ with
+    $S+1\leq3K^5$ by Theorem~\ref{thm:normal_blocks_simultaneous_span}.
 \end{proof}
 
 \begin{lemma}[Cyclic propagation of boundary intertwiners]
@@ -570,92 +230,13 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     the sum of their lines.
 \end{proof}
 
-\begin{lemma}[Periodic ground space at a simultaneous injectivity length]
-    \label{thm:ph_block_periodic_closure_tp}
-    \lean{MPSTensor.ker_parentHamiltonian_toTensorFromBlocks_eq_of_wordTupleSpanTop_of_tracePreserving}
-    \leanok
-    Let $B=\bigoplus_j\mu_j A^j$ have nonzero block coefficients and positive
-    physical dimension. Suppose that each block is trace preserving and
-    that the simultaneous words of length $S>0$ span the product matrix
-    algebra. For every $S+1\leq L\leq N$, the periodic parent Hamiltonian
-    satisfies
-    \begin{align}
-        \ker H_L^{(N)}(B)=\operatorname{span}\{V^{(N)}(A^j):j\}.
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ph_block_cyclic_boundary_closure,thm:ph_tp_word_span_propagation,thm:ph_tp_block_open_ground_space,lem:bnt_span_le_parent_hamiltonian_kernel,lem:parent_cyclic_translate_preserves_chain_space,thm:parent_hamiltonian_kernel_le_chain_ground_space}
-    Trace-preserving normalization propagates simultaneous injectivity to
-    every length at least $S$, in particular to $N-1$. The open-chain
-    intersection property expresses each periodic ground vector as a sum
-    of block boundary vectors at every cut. Cyclic closure places this
-    vector in the span of the periodic block vectors. Conversely, each
-    periodic block vector satisfies every local parent constraint.
-\end{proof}
-
-\begin{lemma}[Independent rescaling of simultaneous word spans]
-    \label{thm:block_word_span_independent_rescaling}
-    \lean{MPSTensor.wordTupleSpanTop_of_family_smul}
-    \leanok
-    Suppose the length-$S$ word tuples of a finite family $A^0,\ldots,A^{r-1}$
-    span the full product matrix algebra. If every $\zeta_j$ is nonzero,
-    the word tuples of $\zeta_0A^0,\ldots,\zeta_{r-1}A^{r-1}$ also span that
-    algebra at the same length $S$.
-\end{lemma}
-\begin{proof}\leanok
-    Rescaling the $j$th block multiplies its length-$S$ words by
-    $\zeta_j^S$. Expressing $(\zeta_j^{-S}M_j)_j$ in the original word span
-    for any target tuple $(M_j)_j$ therefore expresses $(M_j)_j$ in the
-    rescaled word span with the same coefficients.
-\end{proof}
-
-\begin{lemma}[Primitive normalization at a simultaneous injectivity length]
-    \label{thm:block_word_span_primitive_normalization}
-    \lean{MPSTensor.exists_hasComplementaryFixedPointGap_family_of_wordTupleSpanTop, MPSTensor.exists_hasComplementaryFixedPointGap_family_parentHamiltonian_eq_of_wordTupleSpanTop}
-    \leanok
-    Let $S>0$, and suppose the length-$S$ word tuples of a finite family
-    $A^0,\ldots,A^{r-1}$ with positive bond dimensions span the full product
-    matrix algebra. There are normalized primitive representatives
-    $B^0,\ldots,B^{r-1}$, with positive definite fixed points, whose word tuples
-    still span the full product algebra at length $S$.
-    For every $0\leq j<r$, every length $L$, and every chain length $N$,
-    \begin{align}
-        G_L(A^j) & =G_L(B^j),\notag                                      \\
-        \operatorname{span}\{V^{(N)}(A^k):0\leq k<r\}
-                 & =\operatorname{span}\{V^{(N)}(B^k):0\leq k<r\}.\notag
-    \end{align}
-    For any nonzero weights $\mu_j$, the periodic parent Hamiltonians
-    of $\bigoplus_j\mu_j A^j$ and $\bigoplus_j\mu_j B^j$ are equal at every
-    interaction range and chain length.
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:block_word_span_independent_rescaling,thm:word_tuple_span_gauge_invariance,thm:normalized_primitive_gauge,thm:block_sum_local_ground_space,lem:bnt_span_eq_sum_mpv_submodules}
-    Projection of the simultaneous span onto each matrix summand proves
-    injectivity of every block at length $S$. Each block is therefore normal
-    and admits a primitive representative obtained by a rescaling by some
-    $\zeta_j\neq0$ and an invertible virtual conjugation. Both operations
-    preserve the simultaneous word span at the specified length. They
-    preserve every component ground space, and the periodic component
-    vectors satisfy
-    \begin{align}
-        V^{(N)}(B^j) & =\zeta_j^{\,N}\,V^{(N)}(A^j).\notag
-    \end{align}
-    Since $\zeta_j^{\,N}\neq0$, each block spans the same line for $A^j$ and
-    $B^j$, and the two spans, being the sums of these lines
-    (Lemma~\ref{lem:bnt_span_eq_sum_mpv_submodules}), agree. Taking sums of the
-    component ground spaces proves equality of the direct-sum parent
-    Hamiltonians.
-\end{proof}
-
 \begin{lemma}[One-step block intersection]
     \label{lem:block_restriction_intersection_subspace}
     \lean{MPSTensor.iSup_groundSpace_eq_restriction_intersection_of_wordTupleSpanTop}
     \leanok
-    Let $A^0,\ldots,A^{r-1}$ have positive bond dimensions, and suppose that their
-    length-$n$ word tuples span the full product matrix algebra, where $n>0$.
-    With $\mathcal S_m=\sum_jG_m(A^j)$,
+    \uses{def:blockwise_product_word_span,def:ground_space_parent}
+    Suppose that the word tuples of length $n>0$ of $A^0,\ldots,A^{r-1}$ span the
+    product matrix algebra. With $\mathcal S_m=\sum_jG_m(A^j)$,
     \begin{align}
         (\C^d\otimes\mathcal S_{n+1})\cap(\mathcal S_{n+1}\otimes\C^d)
          & =\mathcal S_{n+2}. \notag
@@ -665,11 +246,19 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     blocks.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,thm:ph_tp_block_intersection}
-    The normalized primitive representatives of
-    Lemma~\ref{thm:block_word_span_primitive_normalization} have the same local
-    spaces and the same simultaneous span at length $n$, and they are trace
-    preserving. Lemma~\ref{thm:ph_tp_block_intersection} applies to them.
+    \uses{lem:pgvwc07_trace_decompositions_from_block_restrictions,lem:blockwise_boundary_compatibility_from_traces,lem:left_boundary_summands_mem_block_ground_spaces,thm:block_injective_of_word_tuple_span}
+    A vector $\psi$ in the intersection is
+    \begin{align}
+        \psi(a\,w\,b) & =\sum_j\tr(A^{j,w}A^{j,b}C^j_a)
+        =\sum_j\tr(A^{j,w}D^j_bA^{j,a}) \notag
+    \end{align}
+    for letters $a,b$, words $w$ of length $n$ and matrices $C^j_a,D^j_b$. The word
+    tuples of length $n$ separate the blocks, so $A^{j,b}C^j_a=D^j_bA^{j,a}$. The
+    words of length $n$ in $A^j$ span the full matrix algebra, so there are $R^j_b$
+    with $\sum_bR^j_bA^{j,b}=\Id$. Put $X^j=\sum_bR^j_bD^j_b$. Then
+    $C^j_a=\sum_bR^j_bA^{j,b}C^j_a=X^jA^{j,a}$, and
+    $\psi(a\,w\,b)=\sum_j\tr(A^{j,a}A^{j,w}A^{j,b}X^j)$ lies in $\mathcal S_{n+2}$.
+    The other inclusion is immediate.
 \end{proof}
 
 \begin{lemma}[Periodic ground space at simultaneous block injectivity]
@@ -699,10 +288,12 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     at the interaction range specified by the preceding intersection argument.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:block_word_span_primitive_normalization,thm:ph_block_periodic_closure_tp,thm:parent_hamiltonian_kernel_eq_chain_ground_space,lem:local_term_es_average,thm:weighted_sum_kernel,thm:parent_ring_ground_space_kernel}
-    Normalizing the blocks while retaining simultaneous injectivity at length
-    $S$ leaves the parent Hamiltonians and the span of the periodic component
-    vectors unchanged, so the trace-preserving block closure theorem applies.
+    \uses{thm:ph_tp_block_open_ground_space,thm:block_word_span_propagation,thm:ph_block_cyclic_boundary_closure,thm:parent_hamiltonian_kernel_eq_chain_ground_space,lem:local_term_es_average,thm:weighted_sum_kernel,thm:parent_ring_ground_space_kernel}
+    Cut the ring at any site. By Lemma~\ref{thm:ph_tp_block_open_ground_space} the
+    constraints on the windows not crossing the cut give block boundary matrices
+    for the whole chain, and Lemma~\ref{thm:ph_block_cyclic_boundary_closure},
+    applied at length $N-1\geq S$, compares the cuts. The reverse inclusion is
+    immediate.
     Because positive operators $H_i$ satisfy
     \begin{align}
         \ker\Bigl(\sum_i H_i\Bigr) & =\bigcap_i\ker H_i,
@@ -737,7 +328,7 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 
 \begin{proof}
     \leanok
-    \uses{thm:cpsv_bnt_sharp_span_ambient_cap,thm:ph_canonical_block_closure}
+    \uses{thm:ph_canonical_block_closure}
     Because the representative bond dimensions sum to at most $D$, the
     simultaneous span estimate yields $S>0$ with $S+1\leq3D^5$. Setting
     $R=S+1$ and applying periodic closure for canonical tensors establishes the

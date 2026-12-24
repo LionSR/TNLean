@@ -46,6 +46,8 @@ No completed algebra or infinite-volume state is constructed here.
 
 namespace SpinChain
 
+open SpinSystem
+
 private theorem interval_complement_eq_iff {α : Type*} {N b c : ℕ}
     (σ τ : Fin ((b + N) + c) → α) :
     (∀ i : Fin ((b + N) + c), ¬ (b ≤ i.val ∧ i.val < b + N) → σ i = τ i) ↔
@@ -102,6 +104,7 @@ end IntervalObservableCoordinates
 section LocalObservableRegionExpectation
 
 open SpinChain
+open SpinSystem (localInclusion localInclusion_localInclusion)
 
 namespace MPSTensor
 
@@ -160,7 +163,7 @@ private theorem intervalExpectation_region_independent (A : MPTensor α (Fin D))
   have hright' : a' + M ≤ p + L := by rw [hLp]; exact le_max_right _ _
   have h := intervalExpectation_of_bounds A ρ hTP hfix hleft hright (localInclusion hΛ X)
   have h' := intervalExpectation_of_bounds A ρ hTP hfix hleft' hright' (localInclusion hΛ' X)
-  simp only [← StarAlgHom.comp_apply, localInclusion_trans] at h h'
+  simp only [localInclusion_localInclusion] at h h'
   exact h.symm.trans h'
 
 private theorem region_subset_centered_interval (Λ : Finset ℤ) :
@@ -181,7 +184,8 @@ noncomputable def localObservableExpectation (A : MPTensor α (Fin D))
   (observableInsertionExpectationₗ A ρ (2 * Λ.sup Int.natAbs + 1)).comp
     (((intervalCoordinates α (-((Λ.sup Int.natAbs : ℕ) : ℤ))
       (2 * Λ.sup Int.natAbs + 1)).toAlgEquiv.toLinearEquiv.toLinearMap).comp
-        (localInclusion (region_subset_centered_interval Λ)).toAlgHom.toLinearMap)
+        (localInclusion (X := fun _ : ℤ ↦ α)
+          (region_subset_centered_interval Λ)).toAlgHom.toLinearMap)
 
 /-- Evaluating a finite-region observable in any containing interval gives the
 same local expectation. Source: Nachtergaele, arXiv:cond-mat/9410110,
@@ -212,7 +216,7 @@ theorem localObservableExpectation_localInclusion (A : MPTensor α (Fin D))
     (intervalCoordinates α (-((Γ.sup Int.natAbs : ℕ) : ℤ))
       (2 * Γ.sup Int.natAbs + 1)
         (localInclusion (region_subset_centered_interval Γ) (localInclusion hΛΓ X))) = _
-  simp only [← StarAlgHom.comp_apply, localInclusion_trans]
+  simp only [localInclusion_localInclusion]
 
 end MPSTensor
 

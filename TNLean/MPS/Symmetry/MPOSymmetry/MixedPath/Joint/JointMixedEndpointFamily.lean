@@ -237,12 +237,10 @@ theorem wordTupleSpanTop_jointMixedEndpointLeftTensor
     (A₁ : (x : Fin r) → MPSTensor d₁ (D₁ x))
     (h₀ : WordTupleSpanTop A₀ 1) (h₁ : WordTupleSpanTop A₁ 1) :
     WordTupleSpanTop (jointMixedEndpointLeftTensor A₀ d₁ D₁) 1 := by
-  have h := wordTupleSpanTop_one_of_rectangular_compression
-    (jointMixedEndpointBase A₀ A₁) (wordTupleSpanTop_jointMixedEndpointBase A₀ A₁ h₀ h₁)
-    (fun x => (Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x) :
-      Fin (D₀ x) ↪ Fin (D₀ x + D₁ x)))ᴴ)
-    (fun x => Matrix.coordinateInclusion (Fin.castAddEmb (D₁ x)))
-    (fun x => Matrix.coordinateInclusion_isometry _)
+  have hiso (x : Fin r) := Matrix.coordinateInclusion_isometry
+    (Fin.castAddEmb (D₁ x) : Fin (D₀ x) ↪ Fin (D₀ x + D₁ x))
+  have h := wordTupleSpanTop_one_of_mul_mul
+    (wordTupleSpanTop_jointMixedEndpointBase A₀ A₁ h₀ h₁) hiso hiso
   simpa only [jointMixedEndpointBase_first_compression] using h
 
 /-- The actual path multiplies each mixed block by its prescribed bond
@@ -277,9 +275,11 @@ theorem wordTupleSpanTop_jointMixedEndpointInterpolation
   have hunit (x : Fin r) :=
     isUnit_bondInterpolationMatrix_of_mem_Ioo (D₀ := D₀ x) (D₁ := D₁ x) hγ
   choose u hu using hunit
-  exact wordTupleSpanTop_one_of_right_inverse (jointMixedEndpointBase A₀ A₁)
-    (wordTupleSpanTop_jointMixedEndpointBase A₀ A₁ h₀ h₁)
-    (fun x => bondInterpolationMatrix (D₀ x) (D₁ x) γ)
-    (fun x => ↑((u x)⁻¹)) (fun x => by rw [← hu x]; exact (u x).inv_mul)
+  have h := wordTupleSpanTop_one_of_mul_mul (L := fun _ ↦ 1)
+    (R := fun x ↦ bondInterpolationMatrix (D₀ x) (D₁ x) γ)
+    (wordTupleSpanTop_jointMixedEndpointBase A₀ A₁ h₀ h₁) (fun _ ↦ Matrix.one_mul 1)
+    (fun x ↦ (congrArg (↑(u x)⁻¹ * ·) (hu x)).symm.trans (u x).inv_mul)
+  simp only [Matrix.one_mul] at h
+  exact h
 
 end MPSTensor.MPOSymmetry

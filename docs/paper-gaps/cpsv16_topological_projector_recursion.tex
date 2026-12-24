@@ -90,24 +90,20 @@ The pairwise fusion identity is the well-typed equality
 Moreover, the coisometry identity
 $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=I$ implies that
 $U_{\alpha,\beta}^\dagger Q_{\alpha,\beta}U_{\alpha,\beta}$ is an orthogonal
-projection whenever $Q_{\alpha,\beta}$ is one. The older family
-\leanid{MPOTensor.BNTFusionIsometryFamily} proves the same one-layer statement
-under the additional full-support hypothesis. It is a specialization, not a
-construction on a different terminal space.
+projection whenever $Q_{\alpha,\beta}$ is one.
 
 \paragraph{Local fix: terminal trace orientation.}
 The active fusion map has the retained-row orientation
 $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=I$, as recorded in
-\path{docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex}. Pull request
-\#4640 temporarily interpreted the terminal trace as the one-site closed
-operator $O_1(M_\gamma)$. That operator closes the bond leg and acts on the
-common horizontal space. By contrast, the terminal factor in the diagram
+\path{docs/paper-gaps/cpsv16_figure11_fusion_coisometry.tex}. The terminal trace
+is not the one-site closed operator $O_1(M_\gamma)$, which closes the bond leg and
+acts on the common horizontal space. The terminal factor in the diagram
 defining $Q_N$ closes the horizontal operator leg and acts on the bond space
 of $M_\gamma$. The two contractions appear separately in
 \path{Papers/1606.00608/MPDO_O_L_A_.png} and
 \path{Papers/1606.00608/MPDO_Structure.png}.
 Equation~\ref{eq:cpsv16_topological_projector_recursion_one_layer_terminal_fusion}
-restores the latter contraction.
+uses the latter contraction.
 
 For a matrix product density operator, every terminal matrix with this
 orientation is positive semidefinite:
@@ -116,18 +112,10 @@ orientation is positive semidefinite:
     &\geq 0.
     \label{eq:cpsv16_topological_projector_recursion_terminal_positivity}
 \end{align}
-At chain length one, the retained vertical congruence preserves positivity.
-Restricting to one label $\gamma$ and one diagonal coordinate $q$ of its
-positive multiplicity matrix gives the principal-block inequality
-\begin{align}
-    (\mu_\gamma)_{q,q}\tr(M_\gamma)
-    &\geq 0.
-    \label{eq:cpsv16_topological_projector_recursion_weighted_terminal_positivity}
-\end{align}
-Since $(\mu_\gamma)_{q,q}>0$, division by this scalar proves
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_terminal_positivity}.
-This argument is formalized by
-\leanid{MPOTensor.BNTFusionTensorClause.physTraceTransfer_tensor_posSemidef}.
+The tensor $M_\gamma$ is a compression $W^\dagger\widetilde MW=\omega M_\gamma$ of the
+vertical tensor by an isometry $W$, with $\omega>0$. Summing over equal horizontal
+indices gives $\omega\tr(M_\gamma)=W^\dagger\rho^{(1)}(M)W\geq0$. This is
+\leanid{MPOTensor.CPSVVerticalDecomposition.physTraceTransfer_tensor_posSemidef}.
 It supplies the positivity required for the spectral decomposition at
 lines~1010--1016 of Ref.~\cite{Cirac2016MPDO_arXiv}, but it does not assert
 that the terminal matrices are projections.
@@ -224,11 +212,8 @@ compatibility hypothesis.
 
 The assembled operator is
 \leanid{MPOTensor.BNTFusionTensorClause.topologicalDensityOperatorSucc}. Its
-argument is one less than the positive source chain length. The source-facing
-existence theorem
-\leanid{MPOTensor.exists_topologicalDensityDecomposition_of_isRFPViaTS}
-chooses one vertical decomposition and proves both all-label identities for
-every positive $N$.
+argument is one less than the positive source chain length. Both identities are
+\leanid{MPOTensor.BNTFusionTensorClause.hasTopologicalDensityDecomposition}.
 
 \section{The all-label commutator}
 
@@ -256,17 +241,12 @@ caller-supplied compatibility condition. The two factors are
 \leanid{MPOTensor.BNTFusionTensorClause.topologicalMultiplicityWeightFactorSucc}
 and
 \leanid{MPOTensor.BNTFusionTensorClause.topologicalRecursiveFactorSucc}.
-The source-facing theorem
-\leanid{MPOTensor.exists_topologicalDensityDecomposition_and_factorCommutator_of_isRFPViaTS}
-chooses the same fusion clause for the all-label density identities and
-Eq.~\ref{eq:cpsv16_topological_projector_recursion_density_commutator}.
 
 \section{The terminal spectral refinement}
 
-Fix the BNT fusion clause selected from the horizontal-canonical MPDO and its
-renormalization-fixed-point data. The length-independence hypothesis concerns
-the positive trace-power coefficients of this fixed clause; it does not
-permit an existential choice of a different fusion clause.
+Fix the BNT fusion clause obtained from the renormalization fixed point. The
+length-independence hypothesis concerns the positive trace-power coefficients of
+this clause.
 
 For each terminal label $\gamma$, define $K_\gamma=\tr(M_\gamma)$. Since
 $K_\gamma$ is positive semidefinite, it has a spectral decomposition
@@ -278,8 +258,7 @@ $K_\gamma$ is positive semidefinite, it has a spectral decomposition
     &\geq0.
     \label{eq:cpsv16_topological_projector_recursion_terminal_eigenvalue_positivity}
 \end{align}
-One-site MPDO positivity, restricted to a fixed BNT copy and divided by its
-strictly positive multiplicity weight, proves $K_\gamma\geq0$. The operators
+The operators
 $E_{\gamma,k}$ are rank-one orthogonal projections.
 
 Extend $E_{\gamma,k}$ by zero on all other terminal labels, and transport it
@@ -311,8 +290,8 @@ For every positive chain length,
       \lambda_{\gamma,k}A_NP_{\gamma,k}^{(N)}.
     \label{eq:cpsv16_topological_projector_recursion_terminal_density_refinement}
 \end{align}
-This refinement is formalized by
-\leanid{MPOTensor.terminalSpectralProjectorRefinement_of_isRFPViaTS}.
+This refinement is one of the conclusions of
+\leanid{MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition}.
 
 \section{Physical-space completion and chain-length boundary}
 
@@ -338,11 +317,8 @@ this analogue. Extending the retained one-site energy by zero on the orthogonal
 physical complement gives a finite physical-space Hamiltonian, and transporting
 the retained projectors through the adjoint sitewise coisometry gives physical
 projectors. This completes the source decomposition for every chain length
-$L\geq2$.\footnote{Formal declaration:
-\leanid{MPOTensor.physicalTopologicalGibbsDecomposition_of_isRFPViaTS_of_canonicalForm}
-in \doclink{TNLean/MPS/MPDO/TopologicalForm/TopologicalPhysicalGibbs}. The corresponding
-Blueprint entry is
-\path{thm:mpdo_literal_cpsv_physical_coordinate_gibbs_at_least_two}.}
+$L\geq2$, again in
+\leanid{MPOTensor.IsRFPViaTS.exists_topologicalGibbsDecomposition}.
 The complementary-subspace construction is recorded in
 \path{docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex}.
 

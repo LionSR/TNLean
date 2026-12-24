@@ -277,29 +277,6 @@ theorem pRefinementCanonicalization_pullback_of_irreducibleForm
 
 end Refinable
 
-/-- **Theorem 4.1, forward direction (witness-based form).**
-
-If we can produce a witness `A : MPTensor α (Fin D)` for the `p`-refinement of `B`
-satisfying *both* left-canonical normalization (`∑ᵢ Aᵢᴴ · Aᵢ = 1`, so that the
-transfer map `E_A` is a CPTP channel) *and* the channel-level matching
-`E_B = E_{A^{[p]}}`, then `E_B` is `p`-divisible: concretely, it equals
-`(E_A)^p`.
-
-The proof combines the channel-level blocking identity `E_{A^{[p]}} = (E_A)^p`
-(`Kraus.transferMap_block`) with the left-canonical channel property
-`Kraus.isChannel_mapLM`. The bridging from the direct coefficient-level
-`IsPRefinable B p` hypothesis to this witness is handled in
-`isPDivisibleChannel_of_isPRefinable_toTensorFromBlocks` in
-`Theorem41ForwardBlockForm`. -/
-theorem thm_4_1_p_refinement_forward_witness
-    (B : MPTensor α (Fin D)) (p : ℕ)
-    (A : MPTensor α (Fin D))
-    (hA_norm : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hTransferEq : Kraus.mapLM B = Kraus.mapLM (Kraus.block A p)) :
-    IsPDivisibleChannel (Kraus.mapLM B) p :=
-  ⟨Kraus.mapLM A, Kraus.isChannel_mapLM A hA_norm, by
-    rw [hTransferEq, Kraus.transferMap_block]⟩
-
 end Theorem41Forward
 
 end MPSTensor

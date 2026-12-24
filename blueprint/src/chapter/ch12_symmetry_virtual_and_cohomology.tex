@@ -625,25 +625,6 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
     This is~\cite[``Multiplicative 2-cocycle condition'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[A projective factor system is a cocycle]
-    \label{thm:is_cocycle_of_projective_rep}
-    \lean{ScalarCocycle.isMulCocycle₂_of_projRep}
-    \leanok
-    \uses{def:is_cocycle,def:projective_rep,lem:cocycle_of_assoc}
-    If $D>0$ and $\rho:G\to\GL_D(\C)$ obeys
-    $\rho(g)\rho(h)=\omega(g,h)\rho(gh)$, then $\omega$ is a
-    $\C^\times$-valued $2$-cocycle.
-\end{lemma}
-
-\begin{proof}\leanok
-    This is~\cite[``A projective factor system is a
-        cocycle'']{QICLean2026Blueprint}.
-    By Lemma~\ref{lem:cocycle_of_assoc}, associativity gives the scalar
-    cocycle identity in $\C$.  Because the inclusion
-    $\C^\times\hookrightarrow\C$ is injective, the same identity holds in
-    $\C^\times$, satisfying Definition~\ref{def:is_cocycle}.
-\end{proof}
-
 \begin{definition}[Second cohomology group]\label{def:h2_cx}
     \mathlibok % Mathlib: groupCohomology.H2 and groupCohomology.H2π of
     % Rep.ofMulDistribMulAction G ℂˣ, for the trivial action
@@ -676,35 +657,6 @@ establishes non-triviality of the class.
     This is~\cite[``Commutator phase'']{QICLean2026Blueprint}.
 \end{definition}
 
-\begin{lemma}[The commutator phase is a class invariant]\label{thm:comm_phase_invariant}
-    \lean{ScalarCocycle.commPhase_eq_of_isMulCoboundary₂_div}
-    \leanok
-    \uses{def:comm_phase,def:cohomologous_to}
-    If $\omega_1\sim\omega_2$ and $gh=hg$, then
-    $\beta_{\omega_1}(g,h)=\beta_{\omega_2}(g,h)$.
-\end{lemma}
-
-\begin{proof}\leanok\uses{def:comm_phase,def:cohomologous_to}
-    This is~\cite[``The commutator phase is a class
-        invariant'']{QICLean2026Blueprint}.
-    For a cochain $\varphi$ with
-    $\omega_1(g,h)=\varphi(g)\varphi(h)\varphi(gh)^{-1}\omega_2(g,h)$,
-    substituting into the ratio and using
-    $gh=hg$ and the commutativity of $\C^{\times}$ gives
-    \begin{align}
-        \beta_{\omega_1}(g,h)
-         & =
-        \frac{\varphi(g)\varphi(h)\varphi(gh)^{-1} \omega_2(g,h)}
-        {\varphi(h)\varphi(g)\varphi(hg)^{-1} \omega_2(h,g)}
-        \notag                                  \\
-         & =\frac{\omega_2(g,h)}{\omega_2(h,g)}
-        =\beta_{\omega_2}(g,h),
-        \label{eq:symmetry_comm_phase_invariance}
-    \end{align}
-    where the $\varphi$-factors cancel since
-    $\varphi(gh)=\varphi(hg)$.
-\end{proof}
-
 \begin{definition}[Non-trivial cohomology class]\label{def:nontrivial_class}
     \mathlibok % Mathlib: groupCohomology.H2π applied to the cocycle is nonzero.
     \uses{def:cohomologous_to,def:h2_cx}
@@ -712,83 +664,3 @@ establishes non-triviality of the class.
         class} when $[\omega]\neq 0$ in $H^2(G,\C^{\times})$.
 \end{definition}
 
-\begin{lemma}[The trivial class]\label{thm:trivial_class}
-    \lean{ScalarCocycle.H2π_one,
-        ScalarCohomology.H2π_eq_zero_iff_isMulCoboundary₂}
-    \leanok
-    \uses{def:cohomologous_to,def:h2_cx}
-    The class of the constant cocycle $1$ is zero, and $[\omega]=0$ exactly
-    when $\omega$ is cohomologous to $1$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:mpug_h2_trivial_coefficients}
-    This is~\cite[``The trivial class'']{QICLean2026Blueprint}.
-    The constant cocycle $1$ is the identity of the group of cocycles, so its
-    class is zero. By (\ref{eq:mpug_h2_class_comparison}) of
-    Lemma~\ref{thm:mpug_h2_trivial_coefficients}, $\omega\sim1$ exactly
-    when $[\omega]=[1]=0$.
-\end{proof}
-
-\begin{lemma}[Commutator-phase non-triviality test]\label{thm:nontrivial_of_comm_phase}
-    \lean{ScalarCocycle.H2π_ne_zero_of_commPhase_ne_one}
-    \leanok
-    \uses{def:nontrivial_class,def:comm_phase,thm:comm_phase_invariant}
-    If a $2$-cocycle $\omega$ has $\beta_\omega(g,h)\neq 1$ at a commuting
-    pair $g,h$, then $\omega$ has a non-trivial class.
-\end{lemma}
-
-\begin{proof}\leanok\uses{thm:comm_phase_invariant,thm:trivial_class}
-    This is~\cite[``Commutator-phase non-triviality
-        test'']{QICLean2026Blueprint}.
-    The trivial cocycle has commutator phase $1$ at every pair, so by
-    Lemma~\ref{thm:comm_phase_invariant} and
-    (\ref{eq:symmetry_comm_phase_invariance}), any cocycle cohomologous to it
-    has $\beta=1$ at every commuting pair. Contrapositively,
-    $\beta_\omega(g,h)\neq 1$ for one commuting pair forces $\omega$ to be
-    non-cohomologous to the trivial cocycle.
-\end{proof}
-
-\begin{lemma}[The commutator phase of a cocycle is a bicharacter]
-    \label{thm:comm_phase_bicharacter}
-    \lean{ScalarCocycle.commPhase_swap,
-        ScalarCocycle.apply_one_right,
-        ScalarCocycle.apply_one_left,
-        ScalarCocycle.commPhase_one_right,
-        ScalarCocycle.commPhase_mul_right,
-        ScalarCocycle.commPhase_mul_left,
-        ScalarCocycle.commPhase_pow_left}
-    \leanok
-    \uses{def:comm_phase,def:is_cocycle}
-    For every $2$-cochain, $\beta_\omega(h,g)=\beta_\omega(g,h)^{-1}$. If
-    $\omega$ is a $2$-cocycle, then $\omega(g,e)=\omega(e,g)=\omega(e,e)$, so
-    $\beta_\omega(g,e)=1$, and for $g$ commuting with $h$ and $k$,
-    \begin{align}
-        \beta_\omega(g,hk) & =\beta_\omega(g,h)\,\beta_\omega(g,k).
-        \label{eq:symmetry_comm_phase_bicharacter}
-    \end{align}
-    The same holds in the first argument, and
-    $\beta_\omega(g^n,h)=\beta_\omega(g,h)^n$ when $gh=hg$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{def:comm_phase,def:is_cocycle}
-    This is~\cite[``The commutator phase of a cocycle is a
-        bicharacter'']{QICLean2026Blueprint}.
-    The cocycle equation at $(g,e,e)$ and $(e,e,g)$ gives the values at the
-    identity. For (\ref{eq:symmetry_comm_phase_bicharacter}), the cocycle
-    equation at $(g,h,k)$, $(h,g,k)$ and $(h,k,g)$ reads
-    \begin{align}
-        \omega(g,h)\omega(gh,k) & =\omega(g,hk)\omega(h,k),
-        \notag                                              \\
-        \omega(h,g)\omega(gh,k) & =\omega(h,gk)\omega(g,k),
-        \notag                                              \\
-        \omega(h,k)\omega(hk,g) & =\omega(h,gk)\omega(k,g),
-        \notag
-    \end{align}
-    using $hg=gh$ and $kg=gk$. Dividing the first by the third and
-    substituting the second for $\omega(h,gk)$ gives
-    $\omega(g,hk)/\omega(hk,g)
-        =\omega(g,h)\omega(g,k)/(\omega(h,g)\omega(k,g))$. Antisymmetry gives
-    the first argument, and induction on $n$ gives the powers.
-\end{proof}

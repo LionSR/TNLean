@@ -511,19 +511,6 @@ variable {d₀ d₁ r s : ℕ} {χ₀ χ₁ : Fin r → ℕ} {D₀ D₁ : Fin s 
   (hSpan₀ : WordTupleSpanTop A₀ 1) (hSpan₁ : WordTupleSpanTop A₁ 1)
   (hD₀ : ∀ y, 0 < D₀ y) (hD₁ : ∀ y, 0 < D₁ y)
 
-private theorem isInjective_of_wordTupleSpanTop_one {d : ℕ} {D : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D x)} (hSpan : WordTupleSpanTop A 1) (x : Fin s) :
-    Kraus.IsInjective (A x) := by
-  classical
-  have htop := (wordTupleSpanTop_one_iff A).mp hSpan
-  apply top_unique
-  intro M _
-  have hM : Pi.single x M ∈ Submodule.span ℂ (Set.range fun i => fun y => A y i) := by
-    rw [htop]; exact Submodule.mem_top
-  have hmap := Submodule.apply_mem_span_image_of_mem_span (LinearMap.proj x) hM
-  rw [LinearMap.proj_apply, Pi.single_eq_same, ← Set.range_comp] at hmap
-  exact hmap
-
 private theorem jointMixedMPO_fusion_00 (a b : Fin r)
     (hF₀ : ∀ a b,
       IsBiorthogonalDecomposition (MPOTensor.mulTensor (O₀ a) (O₀ b))
@@ -603,8 +590,8 @@ private theorem jointMixedMPO_fusion_01 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-    hF₀ hA₀ hF₁ hA₁ (isInjective_of_wordTupleSpanTop_one hSpan₀)
-    (isInjective_of_wordTupleSpanTop_one hSpan₁) hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
+    hF₀ hA₀ hF₁ hA₁ hSpan₀.isInjective_one
+    hSpan₁.isInjective_one hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
     a b x y hL p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢
@@ -635,8 +622,8 @@ private theorem jointMixedMPO_fusion_10 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀
-    hF₁ hA₁ hF₀ hA₀ (isInjective_of_wordTupleSpanTop_one hSpan₁)
-    (isInjective_of_wordTupleSpanTop_one hSpan₀) hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
+    hF₁ hA₁ hF₀ hA₀ hSpan₁.isInjective_one
+    hSpan₀.isInjective_one hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
     a b x y hL.symm p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢

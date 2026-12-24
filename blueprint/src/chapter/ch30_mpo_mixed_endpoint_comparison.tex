@@ -155,13 +155,15 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:periodic-fixed-interaction,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical,lem:local_term_es_average,lem:transported_es_positive,lem:positive-comparison-kernel-gap,thm:compact_parent_gap}
+    \uses{def:periodic-fixed-interaction, thm:periodic-fixed-interaction-order,
+        thm:periodic-fixed-interaction-canonical, lem:local_term_es_average,
+        lem:transported_es_positive, thm:compact_parent_gap}
     On a ring of length $N\geq 2$, translating $R_0$ to bond $i$ equals
     translating $R_1$ to bond $i-1$, and translating $C_1$ to bond $i$ equals
     translating $C_0$ to bond $i+1$. Order preservation of cyclic extension
     gives $h_i\leq h'_i+h'_{i-1}+h'_{i+1}$, and summing over $i$ yields
     $H'_N\leq K_N\leq 3H'_N$. Positivity and
-    Lemma~\ref{lem:positive-comparison-kernel-gap} give equal kernels and
+    Lemma~\cite[``Kernels and gaps under a two-sided comparison'']{QICLean2026Blueprint} give equal kernels and
     factor-$1/3$ gap transfer. When $B$ is injective with positive bond
     dimension, Theorem~\ref{thm:compact_parent_gap} applied to the constant
     family $B$ supplies a uniform canonical gap, which transfers to $H'_N$.
@@ -208,7 +210,12 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:periodic-fixed-interaction,thm:mpo_mixed_endpoint_projector_comparison,thm:mpo_mixed_second_endpoint_comparison,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical,lem:local_term_es_average,lem:transported_es_positive,lem:positive-comparison-kernel-gap,thm:parent_ring_ground_space_kernel,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:ground_space_unique_periodic,thm:mpo_mixed_first_support,thm:compact_parent_gap}
+    \uses{def:periodic-fixed-interaction, thm:mpo_mixed_endpoint_projector_comparison,
+        thm:mpo_mixed_second_endpoint_comparison, thm:periodic-fixed-interaction-order,
+        thm:periodic-fixed-interaction-canonical, lem:local_term_es_average,
+        lem:transported_es_positive, thm:parent_ring_ground_space_kernel,
+        thm:parent_hamiltonian_kernel_eq_chain_ground_space, thm:ground_space_unique_periodic,
+        thm:mpo_mixed_first_support, thm:compact_parent_gap}
     A missing outer row sector on one edge is an inner row sector of
     the previous edge; a missing outer column sector is an inner column
     sector of the next edge. Cyclic extension preserves order by
@@ -219,7 +226,7 @@
         \leq h'_{p,i-1}+h'_{p,i}+h'_{p,i+1}.
     \end{align}
     Summing counts each extended term three times, also when $N=2$.
-    Positivity and Lemma~\ref{lem:positive-comparison-kernel-gap} give
+    Positivity and Lemma~\cite[``Kernels and gaps under a two-sided comparison'']{QICLean2026Blueprint} give
     equal kernels and transfer the canonical gap with factor $1/3$.
     When $A_p$ is injective and $D_p>0$, the embedded tensor $B_p$ is
     one-site injective. Lemma~\ref{thm:ground_space_unique_periodic}

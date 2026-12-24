@@ -53,16 +53,6 @@ theorem isOpenMPS_operator_entries_prod {L q : ℕ}
       ∏ v, M v (w v).divNat (w v).modNat) :=
   isOpenMPS_prod (fun v i ↦ M v i.divNat i.modNat)
 
-/-- A tensor product of one-site matrices has bond dimension bound one.
-This is the product-operator case of ALVV, arXiv:1602.08828v2,
-Proposition 5.7, lines 1324–1333. -/
-theorem isOpenMPS_operator_entries_piKronecker {L q : ℕ}
-    (M : Fin L → Matrix (Fin q) (Fin q) ℂ) :
-    IsOpenMPS L (q * q) 1 (fun w ↦
-      Matrix.piKronecker M
-        (fun v ↦ (w v).divNat) (fun v ↦ (w v).modNat)) :=
-  isOpenMPS_operator_entries_prod M
-
 /-- An arbitrary operator placed at one site has bond dimension bound one.
 No positivity or nonzero local dimension is required. Supporting locality
 algebra for ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1324–1333. -/

@@ -506,7 +506,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
         MPSTensor.MPOSymmetry.h2EquivOfMulEquiv,
         MPSTensor.MPOSymmetry.abelianMPOPhase_fiber_equiv_solutionClasses}
     \leanok
-    \uses{def:mpo_sec6_abelian_mpo_phase,thm:mpug_stabilizer_torsor}
+    \uses{def:mpo_sec6_abelian_mpo_phase}
     Let $G$ be a commutative group and $\omega:G^3\to\C^\times$ a $3$-cocycle.
     \begin{enumerate}
         \item If $\omega_1,\omega_2$ represent the same class in
@@ -530,7 +530,7 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     to $H$; choosing coset representatives via
     Lemma~\ref{thm:mpug_stabilizer_transition} and a $2$-cochain trivializing
     $\omega|_H$ yields a basepoint solution $F_0$ on $G/H$, and composing~(2)
-    with the torsor bijection of Lemma~\ref{thm:mpug_stabilizer_torsor} gives
+    with the torsor bijection of Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} gives
     the fiber bijection.
 \end{proof}
 
@@ -568,13 +568,13 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_h2_order_le_two,lem:mpo_sec6_abelian_phase_torsor,thm:asymex_group_cocycle_cyclic_classes}
+    \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_abelian_phase_torsor}
     Claim~(1) checks whether $g\in H$. By Lemma~\ref{lem:mpo_sec6_h2_order_le_two},
     both subgroups have trivial $H^2$, while $\omega_0|_{\Z_2}$ is trivial and
     $\omega_1|_{\Z_2}$ has invariant $\sigma(\omega_1)=-1\neq 1$; this gives
     the counts for $\omega_p$, and Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1)
     together with the normalized-representative classification of
-    Lemma~\ref{thm:asymex_group_cocycle_cyclic_classes} extends the count to
+    Lemma~\cite[``The classes of the cyclic cocycles'']{QICLean2026Blueprint} extends the count to
     every $3$-cocycle $\omega$. Claim~(3) evaluates the cyclic $2$-cochain
     invariant identity at $g=g^{-1}$. Claim~(4) verifies commutation of
     $X^{\otimes N}$ with each $X_j$ and $Z_j Z_{j+1}$ entrywise in the
@@ -618,9 +618,9 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_sec6_h2_order_le_two,lem:mpo_sec6_klein_h2,lem:mpo_sec6_abelian_phase_torsor,thm:asymex_klein_cocycle_restrictions,thm:asymex_klein_complete_classification}
+    \uses{lem:mpo_sec6_h2_order_le_two, lem:mpo_sec6_klein_h2, lem:mpo_sec6_abelian_phase_torsor}
     Case-splitting on membership of $a,b,c$ yields the five distinct subgroups
-    of $K_4$. By Lemma~\ref{thm:asymex_klein_cocycle_restrictions}, a subgroup
+    of $K_4$. By Lemma~\cite[``Cocycle equation and restriction signs'']{QICLean2026Blueprint}, a subgroup
     $H\le K_4$ trivializes $\omega_{p,q,r}|_H$ if and only if
     $(a\in H\Rightarrow p=0)$, $(b\in H\Rightarrow q=0)$, and
     $(c\in H\Rightarrow p+q+r=0)$. Summing $|H^2(H,\C^\times)|$ over the
@@ -630,6 +630,6 @@ and across all eight classes in $H^3(\Z_2\times\Z_2,\C^\times)$.
     Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(2) on $H=K_4$ (contribution
     $2$) establishes~(\ref{eq:mpo_sec6_klein_phase_formula}). Specializing
     $(p,q,r)$ gives the four row families, and combining
-    Lemma~\ref{thm:asymex_klein_complete_classification} with
+    Lemma~\cite[``Complete classification of Klein three-cocycles'']{QICLean2026Blueprint} with
     Lemma~\ref{lem:mpo_sec6_abelian_phase_torsor}(1) yields~(3).
 \end{proof}

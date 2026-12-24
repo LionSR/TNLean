@@ -598,7 +598,7 @@ def jointMixedThreeStageAttachmentPath_toMultiBlockPointwise {r s d₀ d₁ : �
       obtain ⟨B, VB, WB, hBU, hBSep, hBRay, hActB⟩ :=
         exists_unital_normal_exact_action_of_periodicAdjoint hD' dual hAdjJ hDualM
           (fun x ↦ (hSpanC.isInjective_one x).isNormal)
-          (blocksNotGaugePhaseEquiv_of_wordTupleSpanTop_one hD' hSpanC) hActC
+          (hSpanC.blocksNotGaugePhaseEquiv hD') hActC
       exact ⟨D', hD', hBnd, B, M, VB, WB, fun x ↦ (hBU x).1, fun x ↦ (hBU x).2, hBSep,
         isMultiBlockGroundSpace_of_samePositiveMpvRay hGS hBRay, hActB⟩
     have hD0_le : ∀ x, D₀ x ≤ Dmax := fun x ↦

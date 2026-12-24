@@ -805,8 +805,6 @@
         supportedPhysicalBond_supported_physicalSupportProj,
         MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_supported,
         MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_pairwise_comm,
-        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_adjacent_comm,
-        MPOTensor.PhysicalSectorFactorization.supportedPhysicalBond_two_zero_one_comm,
         MPOTensor.PhysicalSectorFactorization.mpo_eq_product_supportedPhysicalBond,
         MPOTensor.PhysicalSectorFactorization.supportedCommutingBond,
         MPOTensor.PhysicalSectorFactorization.supportedCommutingForm}
@@ -1083,9 +1081,6 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 % This node records normality of the representatives, biCF, exact assembly,
 % and nonnilpotence separately from the analytic and entropy conditions of the
 % same example.
-% The IsHorizontalCF conclusion uses the BNT-refined notion; its
-% scope relative to the literal source grouping is documented in
-% docs/paper-gaps/cpgsv17_vertical_cf_grouping.tex.
 \begin{lemma}[Normal BNT representatives, biCF, exact direct sum, and
         nonnilpotence in the Case-II example]
     \label{thm:mpdo_caseii_absorption_algebraic_data}
@@ -1094,10 +1089,9 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         MPOTensor.CaseIIAbsorptionCounterexample.sectors_wordTupleSpanTop_one,
         MPOTensor.CaseIIAbsorptionCounterexample.ambient_eq_weighted_basis_blocks,
         MPOTensor.CaseIIAbsorptionCounterexample.ambient_eq_sectors_toTensor,
-        MPOTensor.CaseIIAbsorptionCounterexample.ambient_isHorizontalCF,
         MPOTensor.CaseIIAbsorptionCounterexample.sectors_basis_physTraceTransfer_not_isNilpotent}
     \leanok
-    \uses{def:nt_cpsv,def:sector_bnt_cf,def:blockwise_product_word_span,rem:word_tuple_span_top,def:horizontal_cf_mpdo,def:mpo_physical_trace_transfer}
+    \uses{def:nt_cpsv,def:sector_bnt_cf,def:blockwise_product_word_span,def:mpo_physical_trace_transfer}
     Let $A_0,A_1$ be the bond-one tensors whose only nonzero doubled-physical
     entries are
     \begin{align}
@@ -1112,8 +1106,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
         M^{ab} & =\operatorname{diag}
         \bigl(\mu_0A_0^{ab},\mu_1A_1^{ab}\bigr), \notag
     \end{align}
-    both entrywise and as a doubled-index MPS tensor, and is in
-    BNT-refined horizontal form. In addition, the doubled physical-trace
+    both entrywise and as a doubled-index MPS tensor. The doubled physical-trace
     transfer of neither representative is nilpotent.
 
     Each representative occurs in exactly one copy. Thus independence of the
@@ -1139,9 +1132,9 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     which proves the simultaneous one-letter span. Direct evaluation gives
     \begin{align}
         M^{ab} & =\operatorname{diag}
-        \bigl((1/\sqrt2)A_0^{ab},A_1^{ab}\bigr), \notag
+        \bigl((1/\sqrt2)A_0^{ab},A_1^{ab}\bigr). \notag
     \end{align}
-    and hence the identity block gauge. Finally,
+    Finally,
     \begin{align}
         \mathcal T_{\mathrm{phys}}(A_0) & =\frac2{\sqrt2}, \notag \\
         \mathcal T_{\mathrm{phys}}(A_1) & =1, \notag
@@ -2302,35 +2295,6 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 
 % Project-derived consequence of Beigi's spatial decomposition and the HJPW
 % quantum Markov direct-sum form.
-\begin{lemma}[Positive commuting overlapping products are quantum Markov]
-    \label{thm:positive_commuting_overlapping_product_markov}
-    \lean{Matrix.exists_quantumMarkovDecomposition_of_positive_overlapping_product}
-    \leanok
-    Let $\rho_{ABC}$ be a trace-one operator, and let $X_{AB}$ and $Y_{BC}$
-    be positive semidefinite operators. Suppose that their natural lifts to
-    $ABC$ commute and that, after the natural reassociation of the three
-    tensor factors,
-    \begin{align}
-        \rho_{ABC}=(X_{AB}\otimes I_C)(I_A\otimes Y_{BC}).
-        \notag
-    \end{align}
-    Then $\rho_{ABC}$ admits a quantum Markov decomposition on $B$.
-\end{lemma}
-\begin{proof}\leanok
-
-    The spatial decomposition
-    \cite[Lemma~2.1]{Beigi2012Classification} gives a unitary decomposition
-    $B=\bigoplus_q B_q^L\otimes B_q^R$ in which the two overlapping actions
-    have the forms $R_q\otimes I_{B_q^R}$ and
-    $I_{B_q^L}\otimes S_q$. Compression of the original positive operators
-    shows that every $R_q$ and $S_q$ is positive semidefinite. Normalizing the
-    two factors in each summand and setting
-    $p_q=\operatorname{tr}(R_q)\operatorname{tr}(S_q)$, the factorization and
-    the trace-one hypothesis imply $\sum_q p_q=1$, while zero factors give
-    zero-weight summands. Thus the transformed state is the direct sum
-    $\bigoplus_q p_q\,\widehat R_q\otimes\widehat S_q$, which is the quantum
-    Markov form of \cite[Theorem~6]{Hayden2004Structure}.
-\end{proof}
 
 % Derived four-site consequence of CPSV16 Definition 4.8, lines 829--850.
 % Issue #6072: the missing and unlinked statement is now proved. The former
@@ -2355,7 +2319,7 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:mpdo_source_gsnnch,thm:positive_commuting_overlapping_product_markov}
+    \uses{def:mpdo_source_gsnnch}
     Writing $B_j^{(x)}$ for the four translated bonds in sector $x$, $n_x$
     for its multiplicity, and $c>0$ for the common normalization, set
     \begin{align}
@@ -2371,8 +2335,8 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 
     In the displayed tripartition, $L=X_{AB}\otimes I_C$ and
     $R=I_A\otimes Y_{BC}$ for positive semidefinite $X_{AB}$ and $Y_{BC}$.
-    The preceding theorem therefore gives a quantum Markov decomposition of
-    $\rho$ on $B$. Its direct-sum product form gives the asserted entropy
+    By Theorem~\cite[``Positive commuting overlapping products are quantum Markov'']{QICLean2026Blueprint},
+    $\rho$ has a quantum Markov decomposition on $B$. Its direct-sum product form gives the asserted entropy
     equality.
 \end{proof}
 

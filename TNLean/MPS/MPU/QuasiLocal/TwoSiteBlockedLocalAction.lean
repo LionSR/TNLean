@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
 import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-import TNLean.QCA.Automorphism.BlockingQCA
-import TNLean.QCA.QuasiLocal.QuasiLocalCommutant
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.Automorphism.BlockingQCA
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import TNLean.QCA.QuasiLocal.QuasiLocal
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Exact local action after the supplied physical blocking
@@ -25,6 +26,8 @@ lines 603–622 and 2300–2334.
 open scoped Matrix
 
 namespace SpinChain
+
+open SpinSystem
 
 variable {d D ℓ r : ℕ} [NeZero d] {U : MPOTensor d D}
   (hU : MPOTensor.IsMPU U) (k : ℕ) (hk : 0 < k)

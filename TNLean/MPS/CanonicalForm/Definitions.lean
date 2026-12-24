@@ -360,15 +360,6 @@ theorem isCanonicalFormII {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
 
 end CanonicalFormIIData
 
-namespace IsCanonicalFormII
-
-/-- Choose normalized retained-block data from a canonical-form-II predicate. -/
-noncomputable def data {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
-    (h : IsCanonicalFormII A) : CanonicalFormIIData A :=
-  Classical.choice h
-
-end IsCanonicalFormII
-
 /-! ## Basis of normal tensors (BNT) -/
 
 /--

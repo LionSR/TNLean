@@ -33,14 +33,6 @@ open scoped Matrix
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (3 < width)] [Fact (3 < height)]
-local instance routeStepWidthTwo : Fact (2 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance routeStepWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 3 < width); omega⟩
-local instance routeStepHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
-local instance routeStepHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 3 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 variable {G : Type*} [Group G]

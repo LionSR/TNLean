@@ -32,6 +32,8 @@ and empty intervals are included.
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- Expanding a consecutive blocked interval multiplies its start and
 length by the block length. This includes negative starts and empty intervals.
 Source: CPGSV17, arXiv:1703.09188, Appendix, lines 2308 and 2313--2320. -/
@@ -105,7 +107,7 @@ theorem quasiLocalBlocking_quasiLocalIntervalObservable (α : Type*) [Fintype α
         (Matrix.reindex (Kraus.blockConfigEquiv α N L)
           (Kraus.blockConfigEquiv α N L) X) := by
   rw [quasiLocalIntervalObservable_apply, quasiLocalBlocking_quasiLocalObservable,
-    ← quasiLocalObservable_localInclusion α (expandedRegion_finiteChainRegion L a N).le]
+    ← quasiLocalObservable_localInclusion (fun _ ↦ α) (expandedRegion_finiteChainRegion L a N).le]
   rw [quasiLocalIntervalObservable_apply]
   apply congrArg (quasiLocalObservable α (finiteChainRegion (a * L) (N * L)))
   apply (intervalCoordinates α (a * L) (N * L)).injective

@@ -8,20 +8,17 @@ import Mathlib.Data.Finset.Image
 import TNLean.QCA.LocalAlgebra.LocalAlgebra
 
 /-!
-# Finite-region translations for additive spin lattices and spin chains
+# Finite-region translations for additive spin lattices
 
 For an additive abelian lattice `V` (`[AddCommGroup V]`) with homogeneous on-site alphabet `α`,
 this file defines the translated finite region `Λ + a`, configuration translation, and finite-region
 star-algebra equivalence `SpinSystem.localTranslation`, together with their compatibility with
-canonical local inclusions. It then specializes the entire interface to the one-dimensional chain
-`V = ℤ` in `namespace SpinChain`.
+canonical local inclusions. The one-dimensional chain is the case `V = ℤ`.
 
 ## Main definitions
 
 * `SpinSystem.translateRegion`, `SpinSystem.configTranslation`, `SpinSystem.localTranslation` —
   finite-region translations on an arbitrary additive lattice `V`.
-* `SpinChain.translateRegion`, `SpinChain.Config.translation`, `SpinChain.localTranslation` —
-  the `V = ℤ` specializations.
 
 ## References
 
@@ -193,150 +190,3 @@ lemma localTranslation_localInclusion [DecidableEq V] {α : Type*} [Fintype α] 
 end RegionGeometry
 
 end SpinSystem
-
-namespace SpinChain
-
-/-- The translated region \(\Lambda + a\) for a finite lattice region \(\Lambda \subset \mathbb Z\).
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-abbrev translateRegion (a : ℤ) (Λ : Finset ℤ) : Finset ℤ :=
-  SpinSystem.translateRegion (V := ℤ) a Λ
-
-@[simp]
-lemma mem_translateRegion (a : ℤ) (Λ : Finset ℤ) (i : ℤ) :
-    i ∈ translateRegion a Λ ↔ i - a ∈ Λ :=
-  SpinSystem.mem_translateRegion (V := ℤ) a Λ i
-
-@[simp]
-lemma mem_translateRegion_add (a : ℤ) (Λ : Finset ℤ) (i : ℤ) :
-    i + a ∈ translateRegion a Λ ↔ i ∈ Λ :=
-  SpinSystem.mem_translateRegion_add (V := ℤ) a Λ i
-
-@[simp]
-lemma translateRegion_zero (Λ : Finset ℤ) : translateRegion 0 Λ = Λ :=
-  SpinSystem.translateRegion_zero (V := ℤ) Λ
-
-lemma translateRegion_add (a b : ℤ) (Λ : Finset ℤ) :
-    translateRegion b (translateRegion a Λ) = translateRegion (a + b) Λ :=
-  SpinSystem.translateRegion_add (V := ℤ) a b Λ
-
-lemma translateRegion_mono (a : ℤ) {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) :
-    translateRegion a Λ ⊆ translateRegion a Γ :=
-  SpinSystem.translateRegion_mono (V := ℤ) a h
-
-@[simp]
-lemma siteTranslation_apply_val (a : ℤ) (Λ : Finset ℤ) (i : Λ) :
-    (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i : ℤ) = i + a :=
-  SpinSystem.siteTranslation_apply_val (V := ℤ) a Λ i
-
-@[simp]
-lemma siteTranslation_symm_apply_val (a : ℤ) (Λ : Finset ℤ) (i : translateRegion a Λ) :
-    ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i : ℤ) = i - a :=
-  SpinSystem.siteTranslation_symm_apply_val (V := ℤ) a Λ i
-
-@[simp]
-lemma siteTranslation_zero (Λ : Finset ℤ) (i : Λ) :
-    (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i : ℤ) = i :=
-  SpinSystem.siteTranslation_zero (V := ℤ) Λ i
-
-lemma siteTranslation_add (a b : ℤ) (Λ : Finset ℤ) (i : Λ) :
-    (Finset.equivMap (Equiv.addRight b).toEmbedding (translateRegion a Λ)
-        (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) : ℤ) =
-      (Finset.equivMap (Equiv.addRight (a + b)).toEmbedding Λ i : ℤ) :=
-  SpinSystem.siteTranslation_add (V := ℤ) a b Λ i
-
-namespace Config
-
-/-- Relabelling configurations by the lattice translation `i ↦ i + a`.
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-noncomputable abbrev translation (α : Type*) (a : ℤ) (Λ : Finset ℤ) :
-    Config α Λ ≃ Config α (translateRegion a Λ) :=
-  SpinSystem.configTranslation (V := ℤ) α a Λ
-
-@[simp]
-lemma translation_apply (α : Type*) (a : ℤ) (Λ : Finset ℤ)
-    (x : Config α Λ) (i : translateRegion a Λ) :
-    translation α a Λ x i =
-      x ((Finset.equivMap (Equiv.addRight a).toEmbedding Λ).symm i) :=
-  rfl
-
-@[simp]
-lemma translation_symm_apply (α : Type*) (a : ℤ) (Λ : Finset ℤ)
-    (x : Config α (translateRegion a Λ)) (i : Λ) :
-    (translation α a Λ).symm x i =
-      x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) :=
-  rfl
-
-@[simp]
-lemma translation_apply_siteTranslation (α : Type*) (a : ℤ) (Λ : Finset ℤ)
-    (x : Config α Λ) (i : Λ) :
-    translation α a Λ x (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i) = x i :=
-  SpinSystem.configTranslation_apply_siteTranslation (V := ℤ) α a Λ x i
-
-@[simp]
-lemma translation_zero (α : Type*) (Λ : Finset ℤ) (x : Config α Λ) (i : Λ) :
-    translation α 0 Λ x (Finset.equivMap (Equiv.addRight 0).toEmbedding Λ i) = x i := by
-  simp
-
-lemma translation_add (α : Type*) (a b : ℤ) (Λ : Finset ℤ) (x : Config α Λ) (i : Λ) :
-    translation α b (translateRegion a Λ) (translation α a Λ x)
-        (Finset.equivMap (Equiv.addRight b).toEmbedding (translateRegion a Λ)
-          (Finset.equivMap (Equiv.addRight a).toEmbedding Λ i)) =
-      translation α (a + b) Λ x
-        (Finset.equivMap (Equiv.addRight (a + b)).toEmbedding Λ i) := by
-  simp only [translation_apply, Equiv.symm_apply_apply]
-
-end Config
-
-/-- The finite-region translation `LocalAlgebra α Λ ≃⋆ₐ[ℂ] LocalAlgebra α (translateRegion a Λ)`.
-Source: arXiv:1703.09188, Appendix, lines 2292--2298. -/
-noncomputable abbrev localTranslation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    (Λ : Finset ℤ) :
-    LocalAlgebra α Λ ≃⋆ₐ[ℂ] LocalAlgebra α (translateRegion a Λ) :=
-  SpinSystem.localTranslation (V := ℤ) α a Λ
-
-@[simp]
-lemma localTranslation_apply (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra α Λ) (x y : Config α (translateRegion a Λ)) :
-    localTranslation α a Λ A x y =
-      A ((Config.translation α a Λ).symm x) ((Config.translation α a Λ).symm y) :=
-  rfl
-
-open scoped ComplexOrder in
-lemma localTranslation_norm (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra α Λ) :
-    ‖localTranslation α a Λ A‖ = ‖A‖ :=
-  SpinSystem.localTranslation_norm (V := ℤ) α a Λ A
-
-open scoped ComplexOrder in
-lemma localTranslation_isometry (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ) (Λ : Finset ℤ) :
-    Isometry (localTranslation α a Λ) :=
-  SpinSystem.localTranslation_isometry (V := ℤ) α a Λ
-
-@[simp]
-lemma localTranslation_apply_translation (α : Type*) [Fintype α] [DecidableEq α] (a : ℤ)
-    (Λ : Finset ℤ) (A : LocalAlgebra α Λ) (x y : Config α Λ) :
-    localTranslation α a Λ A (Config.translation α a Λ x) (Config.translation α a Λ y) = A x y := by
-  simp
-
-@[simp]
-lemma localTranslation_zero (α : Type*) [Fintype α] [DecidableEq α] (Λ : Finset ℤ)
-    (A : LocalAlgebra α Λ) (x y : Config α Λ) :
-    localTranslation α 0 Λ A (Config.translation α 0 Λ x) (Config.translation α 0 Λ y) = A x y := by
-  simp
-
-lemma localTranslation_add (α : Type*) [Fintype α] [DecidableEq α] (a b : ℤ) (Λ : Finset ℤ)
-    (A : LocalAlgebra α Λ) (x y : Config α Λ) :
-    localTranslation α b (translateRegion a Λ) (localTranslation α a Λ A)
-        (Config.translation α b (translateRegion a Λ) (Config.translation α a Λ x))
-        (Config.translation α b (translateRegion a Λ) (Config.translation α a Λ y)) =
-      localTranslation α (a + b) Λ A
-        (Config.translation α (a + b) Λ x) (Config.translation α (a + b) Λ y) := by
-  simp
-
-lemma localTranslation_localInclusion {α : Type*} [Fintype α] [DecidableEq α] (a : ℤ)
-    {Λ Γ : Finset ℤ} (h : Λ ⊆ Γ) (A : LocalAlgebra α Λ) :
-    localTranslation α a Γ (localInclusion h A) =
-      localInclusion (translateRegion_mono a h) (localTranslation α a Λ A) :=
-  SpinSystem.localTranslation_localInclusion (V := ℤ) a h A
-
-end SpinChain

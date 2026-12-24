@@ -102,7 +102,7 @@ theorem summable_polynomial_dyadic_decay (p : ℝ) :
 weighted sparse-belt decay. It is one plus the value of a convergent series of
 explicit terms, and depends only on `p` and the fixed geometric exponent `δ₀`.
 Auxiliary to the explicit constant of Theorem 1.1
-(`docs/notes/arealaw2d_explicit_constant.tex`, row 41).
+(`gapped-2d-notes/arealaw2d_explicit_constant.tex`, row 41).
 Source: Section 11, `geometry:total-repairs`, lines 668–692. -/
 noncomputable def polynomialDyadicBudget (p : ℝ) : ℝ :=
   1 + ∑' k : ℕ, ((k : ℝ) + 1) ^ p *

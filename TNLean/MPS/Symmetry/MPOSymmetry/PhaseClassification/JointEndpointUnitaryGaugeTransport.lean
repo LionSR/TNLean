@@ -165,19 +165,12 @@ theorem isNormal_virtualBondGaugeMPO {χ : ℕ} (X : GL (Fin χ) ℂ) {O : MPOTe
     (hO : Kraus.IsNormal O) : Kraus.IsNormal (virtualBondGaugeMPO X O) :=
   MPTensor.isNormal_of_gaugeEquiv hO ⟨X⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩
 
-private theorem gaugeEquiv_cast {α : Type*} {m n : ℕ} (h : m = n) {A B : MPTensor α (Fin m)}
-    (hG : GaugeEquiv A B) :
-    GaugeEquiv (cast (congr_arg (fun k ↦ MPTensor α (Fin k)) h) A)
-      (cast (congr_arg (fun k ↦ MPTensor α (Fin k)) h) B) := by
-  subst h; exact hG
-
 /-- Virtual-bond conjugation preserves `BlocksNotGaugePhaseEquiv`. -/
 theorem blocksNotGaugePhaseEquiv_virtualBondGaugeMPO {O : ∀ a : Fin r, MPOTensor d (χ a)}
     (hDistinct : BlocksNotGaugePhaseEquiv O) (X : ∀ a, GL (Fin (χ a)) ℂ) :
-    BlocksNotGaugePhaseEquiv (fun a ↦ virtualBondGaugeMPO (X a) (O a)) := fun a b hab hdim hGP ↦
-  hDistinct a b hab hdim (MPTensor.gaugePhaseEquiv_of_gaugeEquiv_left_right
-    (gaugeEquiv_cast hdim ⟨(X a)⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩) hGP
-    ⟨(X b)⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩)
+    BlocksNotGaugePhaseEquiv (fun a ↦ virtualBondGaugeMPO (X a) (O a)) :=
+  hDistinct.of_gaugePhaseEquiv fun a ↦
+    GaugeEquiv.toGaugePhaseEquiv ⟨(X a)⁻¹, fun _ ↦ by simp [virtualBondGaugeMPO]⟩
 
 /-- Virtual-bond conjugation preserves `MPOTensor.IsPeriodicAdjointFamily` in both directions. -/
 theorem isPeriodicAdjointFamily_virtualBondGaugeMPO {O : ∀ a : Fin r, MPOTensor d (χ a)}

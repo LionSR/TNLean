@@ -11,8 +11,9 @@ import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 import QICLean.Analysis.FunctionalCalculus.LeftPolar
-import TNLean.MPS.CanonicalForm.BlockSeparation.SharpBlocking
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 import TNLean.MPS.ParentHamiltonian.Deformation.PositivePhysicalDeformationGap
+import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 
 /-!
 # The isometric deformation of a jointly injective block tensor
@@ -207,6 +208,20 @@ theorem exists_uniform_isometricDeformation_interaction_gap
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
 
+omit [DecidableEq α] [Nonempty α] in
+omit [Fintype α] in
+/-- Pairwise inequivalent normal blocks become simultaneously injective after blocking \(L>0\)
+sites, with \(L+1\leq3\max(\sum_jD_j,1)^5\).
+Source: arXiv:1606.00608, lines 317--345. -/
+theorem exists_block_wordTupleSpanTop_one_of_isNormal [Finite α]
+    (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (hNormal : ∀ j, Kraus.IsNormal (A j)) (hDistinct : BlocksNotGaugePhaseEquiv A) :
+    ∃ L : ℕ, 0 < L ∧ L + 1 ≤ 3 * (max (∑ j, dim j) 1) ^ 5 ∧
+      WordTupleSpanTop (fun j => Kraus.block (A j) L) 1 := by
+  obtain ⟨L, hL, hBound, hSpan⟩ := exists_wordTupleSpanTop_succ_le_three_mul_pow_five A hNormal
+    (fun j ↦ NeZero.pos _) hDistinct (lt_max_of_lt_right one_pos) (le_max_left _ _)
+  exact ⟨L, hL, hBound, wordTupleSpanTop_block_one A hSpan⟩
+
 omit [∀ j, NeZero (dim j)] in
 /-- Pairwise inequivalent normal blocks have a finite initial blocking
 after which their constructed isometric deformation has a uniform positive
@@ -227,7 +242,7 @@ theorem exists_blocked_isometricDeformation_parent_gap_of_isNormalTensor
             z = 0 ∨ (δ : ℂ) ≤ z := by
   let : ∀ j, NeZero (dim j) := fun j => ⟨(hNormal j).bondDim_ne_zero⟩
   obtain ⟨L, hL, hBound, hSpan⟩ :=
-    exists_positive_block_wordTupleSpanTop_one_of_isNormalTensor A hNormal hDistinct
+    exists_block_wordTupleSpanTop_one_of_isNormal A (fun j ↦ (hNormal j).isNormal) hDistinct
   exact ⟨L, hL, hBound, exists_uniform_isometricDeformation_parent_gap
     (fun j => Kraus.block (A j) L) hSpan⟩
 

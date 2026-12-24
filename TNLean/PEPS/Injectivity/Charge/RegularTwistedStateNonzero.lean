@@ -122,8 +122,6 @@ theorem stateCoeff_regularTwistedSite_ne_zero_of_isGInjective
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
   [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 /-- Every actual native regular G-isometric torus state with inserted bond
 operators is nonzero. This includes all four plaquette flux-string attachment sides.
 Source: auxiliary nonvanishing for SCP10, Theorem 6.15, lines 2217–2267. -/

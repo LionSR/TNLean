@@ -350,19 +350,11 @@ theorem exists_positive_wordTupleSpanTop_jointMixedMPO (hD₀ : ∀ x, 0 < D₀ 
     (horth₁ : ∀ a x y μ ν, μ ≠ ν → VA₁ a x y μ * WA₁ a x y ν = 0)
     (hDistinct : BlocksNotGaugePhaseEquiv
       (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a))) : ∃ L : ℕ, 0 < L ∧
-      WordTupleSpanTop (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) L := by
-  have hDim (a) : 0 < χ₀ a + χ₁ a := Nat.add_pos_left (hDim₀ a) _
-  choose scale hscale hNormal using fun a ↦ show ∃ ζ : ℂ, ζ ≠ 0 ∧ IsNormalTensor
-      (ζ • jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) from by
-    have : NeZero (χ₀ a + χ₁ a) := ⟨(hDim a).ne'⟩
-    obtain ⟨B, ζ, hζ, hG, -, -, hB⟩ := MPSTensor.exists_leftCanonical_normalTensor_scale_of_isNormal
-      (isNormal_jointMixedMPO_of_isNormal (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
-        hD₀ hD₁ (hM a) (hO₀ a) (hO₁ a) (hret₀ a) (hret₁ a) (horth₀ a) (horth₁ a))
-    exact ⟨ζ, hζ, IsNormalTensor.of_gaugeEquiv hB hG⟩
-  obtain ⟨L, hL, hSpan⟩ := MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hNormal hDim
-    (fun j k hjk hdim hGPE ↦ hDistinct j k hjk hdim
-      (MPSTensor.gaugePhaseEquiv_of_smul_smul_cast hdim (hscale j) (hscale k) hGPE))
-  exact ⟨L, hL, MPSTensor.wordTupleSpanTop_of_smul hscale hSpan⟩
+      WordTupleSpanTop (fun a ↦ jointMixedMPO (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)) L :=
+  MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal
+    (fun a ↦ isNormal_jointMixedMPO_of_isNormal (O₀ a) (O₁ a) (VA₀ a) (VA₁ a) (WA₀ a) (WA₁ a)
+      hD₀ hD₁ (hM a) (hO₀ a) (hO₁ a) (hret₀ a) (hret₁ a) (horth₀ a) (horth₁ a))
+    (fun a ↦ Nat.add_pos_left (hDim₀ a) _) hDistinct
 end JointMixedNormalityAndSpan
 section JointChainCompatibility
 variable {d₀ d₁ s χ₀ χ₁ : ℕ} {D₀ D₁ : Fin s → ℕ} {M : Fin s → Fin s → ℕ}

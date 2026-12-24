@@ -207,23 +207,4 @@ theorem stateCoeff_eq_openRegionComplement_of_regularBonds
   rw [hBond e]
   exact Fintype.card_ne_zero
 
-/-- Source: arXiv:1001.3807, rectangular region cut in `eq:iso:L-shape-scenario`,
-lines 1935–1957. This is the coefficient factorization for an actual contiguous
-rectangle in a finite square lattice with regular bond dimensions. It is an
-auxiliary contraction identity, without an entropy conclusion. -/
-theorem stateCoeff_rectangle_eq_openRegionComplement_of_regularBonds
-    {H : Type*} [Group H] [Fintype H] {width height : ℕ}
-    (A : Tensor (squareLatticeGraph width height) d)
-    (xStart yStart xLength yLength : ℕ)
-    (hBond : ∀ e, A.bondDim e = Fintype.card H) :
-    let R := squareLatticeContiguousRectangle xStart yStart xLength yLength
-    ∀ (σ : RegionPhysicalConfig (d := d) R)
-      (τ : RegionPhysicalConfig (d := d) (Finset.univ \ R)),
-      stateCoeff A (assembleRegionσ R σ τ) =
-        ∑ μ : RegionBoundaryConfig A R,
-          openRegionWeight A R μ σ *
-            openRegionWeight A (Finset.univ \ R) (regionComplementBoundaryConfig A R μ) τ := by
-  intro R σ τ
-  exact stateCoeff_eq_openRegionComplement_of_regularBonds A R hBond σ τ
-
 end TNLean.PEPS

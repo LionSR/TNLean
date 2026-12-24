@@ -139,12 +139,6 @@ theorem regularWalkHolonomy_gauge (u : Edge Γ → G) (k : V → G)
     rw [regularWalkHolonomy_cons, ih, regularDirectedTransport_gauge, regularWalkHolonomy_cons]
     group
 
-/-- A closed-walk holonomy transforms by conjugation at its base vertex. -/
-theorem regularWalkHolonomy_gauge_loop (u : Edge Γ → G) (k : V → G)
-    {v : V} (p : Γ.Walk v v) :
-    regularWalkHolonomy (regularVertexGaugeOperators k u) p =
-      (k v)⁻¹ * regularWalkHolonomy u p * k v := regularWalkHolonomy_gauge u k p
-
 /-- A native gradient has endpoint transport, independently of the chosen walk. -/
 theorem regularWalkHolonomy_gradient (k : V → G) {v w : V} (p : Γ.Walk v w) :
     regularWalkHolonomy (fun e => k e.val.2 * (k e.val.1)⁻¹) p = k w * (k v)⁻¹ := by

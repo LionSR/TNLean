@@ -23,8 +23,6 @@ open scoped Matrix BigOperators
 
 namespace MPTensor
 
-open MPSTensor
-
 variable {α : Type*} {D_A D_B : ℕ}
 
 /-- The reduction-specific residual letter $N^i=B^i-WA^iV$.

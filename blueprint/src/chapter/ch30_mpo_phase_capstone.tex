@@ -296,7 +296,8 @@ affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
     \lean{MPOTensor.exists_actionLMatrixGaugeEquiv_of_hasDerivAt,
         MPSTensor.MPOSymmetry.exists_singleBlock_actionLMatrixGaugeEquiv_of_hasDerivAt}
     \leanok
-    \uses{def:glm_boundary_action_l_matrix,thm:glm_boundary_action_l_exists,lem:glm_l_path_frame,def:mpo_action_l_matrix_gauge_equiv}
+    \uses{def:glm_boundary_action_l_matrix, thm:glm_boundary_action_l_exists,
+        def:mpo_action_l_matrix_gauge_equiv}
     Let $\{O_a\}_{a=0}^{r-1}$ be fixed operator tensors with exact biorthogonal
     fusion decompositions $(V^F,W^F)$, let $U\subseteq\R$ be open and
     preconnected, and let $\gamma\mapsto\{A_x(\gamma)\}_{x=0}^{s-1}$ be a
@@ -327,8 +328,8 @@ affine attachments of Definition~\ref{def:mpo_arbitrary_endpoint_attachment}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:glm_l_path_frame,thm:glm_boundary_action_l_exists,def:mpo_action_l_matrix_gauge_equiv}
-    For each $(a,x,y)$, applying Lemma~\ref{lem:glm_l_path_frame} to the frame
+    \uses{thm:glm_boundary_action_l_exists, def:mpo_action_l_matrix_gauge_equiv}
+    For each $(a,x,y)$, applying Lemma~\cite[``A frame whose derivative stays in its span'']{QICLean2026Blueprint} to the frame
     $\{V^A_{a,x,y,i}(\gamma)\}$ with biorthogonal dual
     $\{W^A_{a,x,y,i}(\gamma)\}$ on the connected open set $U$ yields
     $G_{a,x,y}\in\GL_{M_{a,x}^y}(\C)$ with
@@ -547,7 +548,8 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
         MPOTensor.GroupFamily.exists_closed_fusion_and_exact_lSymbol_of_isBoundaryCompatible_group,
         MPOTensor.GroupFamily.exactGroup_h2EquivSolutionClasses}
     \leanok
-    \uses{def:mpo_cap_exact_group_data,thm:mpo_cap_boundary_closed_onsite,def:glm_boundary_action_l_matrix,thm:mpug_permuted_block_l_compatibility,thm:mpug_fixed_block_trivializes,thm:mpug_stabilizer_torsor}
+    \uses{def:mpo_cap_exact_group_data, thm:mpo_cap_boundary_closed_onsite,
+        def:glm_boundary_action_l_matrix, thm:mpug_permuted_block_l_compatibility}
     Keep the exact biorthogonal group fusion and action data of
     Definition~\ref{def:mpo_cap_exact_group_data} with normal blocks.
     \begin{enumerate}
@@ -582,7 +584,8 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{def:mpo_cap_exact_group_data,thm:mpo_cap_boundary_closed_onsite,thm:glm_boundary_source_decomposition,thm:mpug_permuted_block_l_compatibility,thm:mpug_fixed_block_trivializes,thm:mpug_stabilizer_torsor}
+    \uses{def:mpo_cap_exact_group_data, thm:mpo_cap_boundary_closed_onsite,
+        thm:glm_boundary_source_decomposition, thm:mpug_permuted_block_l_compatibility}
     Closedness~(\ref{eq:mpo_cap_exact_closed_fusion}) gives the exact
     right-intertwining identity $(O_g\cdot O_h\cdot O_k)^w W^{\mathrm{R}}_{g,h,k}
         =W^{\mathrm{R}}_{g,h,k} O_{ghk}^w$ for every word $w$. Multiplying the
@@ -598,9 +601,9 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
     For~(3), linear independence of the periodic state vectors fixes
     $M_{e_G(g),e_X(x)}^y=\delta_{y,e_X(g\cdot x)}$, and
     Theorem~\ref{thm:mpug_permuted_block_l_compatibility} and
-    Theorem~\ref{thm:mpug_fixed_block_trivializes} give the differential and
+    Lemma~\cite[``A point fixed by a subgroup trivializes the restricted three-cocycle'']{QICLean2026Blueprint} give the differential and
     stabilizer trivialization. Claim~(4) applies
-    Lemma~\ref{thm:mpug_stabilizer_torsor} based at the exact solution $L$.
+    Lemma~\cite[``Classification and torsor of stabilizer L-symbols'']{QICLean2026Blueprint} based at the exact solution $L$.
 \end{proof}
 
 \section{Symmetric commutation on the arbitrary-alphabet block-injective path}
@@ -1220,7 +1223,8 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_cap_exact_group_symbols,thm:mpug_single_block_l_compatibility,thm:trivial_class,def:mpo_action_l_matrix_gauge_equiv}
+    \uses{thm:mpo_cap_exact_group_symbols, thm:mpug_single_block_l_compatibility,
+        def:mpo_action_l_matrix_gauge_equiv}
     Claim~(1) specializes Theorem~\ref{thm:mpo_cap_exact_group_symbols}(2) to
     the trivial one-point $G$-set. For~(2), since $m_a=1$ every gauge matrix
     $G_{a,0,0}\in\GL_1(\C)$ is a nonzero scalar $u(e_G^{-1}(a))\in\C^\times$,
@@ -1230,7 +1234,7 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
     (\ref{eq:mpo_cap_relative_lsymbol_coboundary}). For~(3),
     Lemma~\ref{thm:mpug_single_block_l_compatibility} yields
     $d_{23}(L_0/L_1)=\operatorname{const}(\omega_0/\omega_1)=1$, so $L_0/L_1$
-    is a multiplicative $2$-cocycle, and Lemma~\ref{thm:trivial_class}
+    is a multiplicative $2$-cocycle, and Lemma~\cite[``The trivial class'']{QICLean2026Blueprint}
     identifies~(\ref{eq:mpo_cap_relative_lsymbol_coboundary}) with
     $[L_0/L_1]=0$ in $H^2(G,\C^\times)$.
 \end{proof}
@@ -1305,7 +1309,9 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{lem:mpo_cap_l_gauge_iff_h2,lem:mpo_cap_mixed_group_normal_rep,lem:mpo_cap_three_stage_pointwise_path,lem:mpo_cap_group_pointwise_necessity,lem:mpo_action_l_matrix_gauge_alignment,lem:mpo_cap_attachment_commutation,thm:trivial_class}
+    \uses{lem:mpo_cap_l_gauge_iff_h2, lem:mpo_cap_mixed_group_normal_rep,
+        lem:mpo_cap_three_stage_pointwise_path, lem:mpo_cap_group_pointwise_necessity,
+        lem:mpo_action_l_matrix_gauge_alignment, lem:mpo_cap_attachment_commutation}
     The equivalence $(1)\Leftrightarrow(2)$ is
     Lemma~\ref{lem:mpo_cap_l_gauge_iff_h2}(2). For $(1)\Rightarrow(3)$,
     Lemma~\ref{lem:mpo_action_l_matrix_gauge_alignment} regauges $(V^A_1,W^A_1)$
@@ -1321,7 +1327,7 @@ in~\cite{gap:glm23_mpo_symmetric_mps_scope,gap:fbc25_controlled_z_split_index_cl
     of bond bound $D_0+D_1$. For $(3)\Rightarrow(2)$,
     Lemma~\ref{lem:mpo_cap_group_pointwise_necessity} shows directly that
     $L_0/L_1$ is a multiplicative $2$-coboundary. When $\omega_0=\omega_1$,
-    Lemma~\ref{lem:mpo_cap_l_gauge_iff_h2}(3) and Lemma~\ref{thm:trivial_class}
+    Lemma~\ref{lem:mpo_cap_l_gauge_iff_h2}(3) and Lemma~\cite[``The trivial class'']{QICLean2026Blueprint}
     identify~(2) with $[L_0/L_1]=0$ in $H^2(G,\C^\times)$.
 \end{proof}
 

@@ -118,7 +118,7 @@ $\sum_i(A_j^i)^\dagger A_j^i=\mathbf 1$ with positive definite fixed points
 $\sigma_j$ of trace one. Let $\lambda_2$ bound the moduli of the eigenvalues other than
 one of every transfer matrix $E_{jj}$ and the moduli of all eigenvalues of the mixed
 transfer matrices $E_{jj'}$, $j\neq j'$, so that $\xi=-1/\ln\lvert\lambda_2\rvert$ is at
-least $\xi_{\mathrm{diag}}$ and $\xi_{\mathrm{off\text{-}diag}}$, and let $0<\gamma<1$.
+least $\xi_{\mathrm{diag}}$ and $\xi_{\mathrm{off\text{-}diag}}$, and let $0<\gamma<2$.
 Then there is $C$ with
 \begin{align}
     \varepsilon\leq Cy\,e^{Cy}\quad\text{and}\quad\varepsilon\leq Cy,\qquad
@@ -128,21 +128,24 @@ Then there is $C$ with
 for every $q\geq1$ and $M\geq1$, for the source's state (S7) itself: the same $V$, the
 same pairs and the same weights. No orthogonality and no condition $q=o(N)$ is needed.
 This is the statement of part~(ii) with $\xi_{\mathrm{diag}}$ replaced by
-$\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$, for $0<\gamma<1$ in place of the
-source's $0<\gamma<1/2$.
+$\max(\xi_{\mathrm{diag}},\xi_{\mathrm{off\text{-}diag}})$, for $0<\gamma<2$ in place of the
+source's $0<\gamma<1/2$. For the counterexample, $\lambda_2=\tau=3/5$ is admissible, and the
+error is at least $\tau^{2q}/16$ for $M\geq3$; so the range of $\gamma$ is sharp up to its
+endpoint $2$, and so is the factor $M$, by the numerical check $\varepsilon\approx M\tau^{2q}/8$.
 
-The proof replaces the block form (\ref{eq:mswc24_mixed_block_form}) by an estimate.
+The proof replaces the block form (\ref{eq:mswc24_mixed_block_form}) by an estimate. Put
+$\gamma=2\gamma'$ with $0<\gamma'<1$.
 With $K_j$ the isometries placing the bond pairs of block $j$, the blocked map is
 $B=\sum_jB_jK_j^\dagger$ and
 $B^\dagger B=\sum_{j,j'}K_jB_j^\dagger B_{j'}K_{j'}^\dagger$. The diagonal blocks satisfy
-$\lVert B_j^\dagger B_j-\sigma_j^T\otimes\mathbf 1\rVert\leq Ke^{-\gamma q/\xi}$ as in the
+$\lVert B_j^\dagger B_j-\sigma_j^T\otimes\mathbf 1\rVert\leq Ke^{-\gamma'q/\xi}$ as in the
 normal case, and the off-diagonal blocks are the entries of $E_{j'j}^q$, so
-$\lVert B_j^\dagger B_{j'}\rVert\leq Ke^{-\gamma q/\xi}$. Their common limit
+$\lVert B_j^\dagger B_{j'}\rVert\leq Ke^{-\gamma'q/\xi}$. Their common limit
 $G_\infty=\sum_jK_j(\sigma_j^T\otimes\mathbf 1)K_j^\dagger$ vanishes on the bond pairs
 $(a,b)$ with $a$ and $b$ in different blocks, and so does $B^\dagger B$. Adding the
 projector $Q$ onto these pairs makes $G_\infty+Q$ positive definite, and $PQ=0$ gives
 $\sqrt{B^\dagger B+Q}=P+Q$. The square root is Lipschitz at a positive definite point,
-so $\lVert P-P_\infty\rVert\leq Ke^{-\gamma q/\xi}$ with
+so $\lVert P-P_\infty\rVert\leq Ke^{-\gamma'q/\xi}$ with
 $P_\infty=\sum_jK_j((\sqrt{\sigma_j})^T\otimes\mathbf 1)K_j^\dagger$.
 
 Since $V^\dagger B=P$, the overlap of the unnormalized state
@@ -150,36 +153,11 @@ $V^{\otimes M}\sum_j\alpha_j\ket{\Omega_j}$ with $\ket{\phi_N(A)}$ is
 $b^{-1/2}\sum_jz_j$ with $z_j=\braket{\Omega_j}{\phi_M(P)}$, and $V^{\otimes M}$ does not
 increase norms, so normalizing the approximating state only increases the overlap.
 The mixed transfer matrix of $P_\infty$ against the fixed-point tensor of block $j$,
-placed in the full bond space, is $\rho\mapsto\operatorname{Tr}(\Pi_j\rho)\,\tilde\sigma_j$,
+placed in the full bond space, is $R_j:\rho\mapsto\operatorname{Tr}(\Pi_j\rho)\,\tilde\sigma_j$,
 with $\Pi_j$ the projector onto the bond coordinates of block $j$ and
 $\tilde\sigma_j$ the embedded fixed point; it is idempotent with trace one. The
-telescoping estimate of the normal case then gives
-$\lvert z_j-1\rvert\leq Cy\,e^{Cy}$. Finally
-$\lVert\phi_N(A)\rVert^2=\sum_{j,j'}\braket{\phi_N(A_j)}{\phi_N(A_{j'})}$, whose diagonal
-terms are one up to $O(e^{-\gamma N/\xi})$ and whose other terms are
-$O(e^{-\gamma N/\xi})$. With $S=\sum_jz_j$ and $t=\lVert\phi_N(A)\rVert$, the
-inequality $1-\lvert S\rvert/(\sqrt b\,t)\leq\lvert S-b\rvert+\lvert t^2-b\rvert$ for
-$b\geq1$ gives (\ref{eq:mswc24_mixed_corrected}).
-
-The first-order Lipschitz estimate gives the rate $e^{-\gamma q/\xi}$; the
-counterexample and the numerical checks below show the error to be of order
-$(N/q)\tau^{2q}$, of second order in the overlaps. The next section proves this rate.
-
-\section{The second-order rate}
-Keep the hypotheses of the previous section.
-Then there is $C$ with
-\begin{align}
-    \varepsilon\leq Cy\,e^{Cy}\quad\text{and}\quad\varepsilon\leq Cy,\qquad
-    y=\frac Nq\,e^{-2\gamma q/\xi},
-    \label{eq:mswc24_mixed_second_order}
-\end{align}
-for every $q\geq1$ and $M\geq1$, for the source's state (S7). Since $\xi$ may be the correlation
-length of any $\lambda_2$ with $\lvert\lambda_2\rvert$ at least the spectral radius $\tau$ of the
-mixed transfer matrices and the subleading moduli of the blocks, the error is
-$O\bigl((N/q)\,\lvert\lambda_2\rvert^{2\gamma q}\bigr)$ for every $\gamma<1$. For the counterexample,
-$\lambda_2=\tau=3/5$ is admissible, and the error is at least $\tau^{2q}/16$ for $M\geq3$; so the
-exponent $2q/\xi$ is sharp up to $\gamma<1$, and so is the factor $M$, by the numerical check
-$\varepsilon\approx M\tau^{2q}/8$.
+telescoping estimate of the normal case gives $z_j=1$ up to first order in
+$\lVert P-P_\infty\rVert$; the error (\ref{eq:mswc24_mixed_corrected}) is of second order.
 
 The positive part converges to $P_\infty$ only to first order in the overlaps: its blocks
 between distinct blocks are of order $\tau^q$. For the displayed example, the active Gram matrix is
@@ -219,55 +197,24 @@ Writing $\tau_q=\alpha(R_j+Z)$ with $R_jZR_j=0$, the trace of $(R_j+Z)^M$ is one
 $O(M\lVert Z\rVert^2)$ for $M\geq2$, and $0\leq1-\alpha^M\leq M(1-\alpha)$; the reality of $\alpha$
 keeps the phases $\alpha^M$ of the blocks from adding a term of order $M^2\lVert P-P_\infty\rVert^2$
 to $\lvert\sum_jz_j\rvert$. So $\lvert z_j-1\rvert\leq Cy\,e^{Cy}$. The norm of the target satisfies
-$\lvert\lVert\phi_N(A)\rVert^2-b\rvert=O(e^{-\gamma N/\xi})$, which is $O(e^{-2\gamma q/\xi})$ for
+$\lvert\lVert\phi_N(A)\rVert^2-b\rvert=O(e^{-\gamma'N/\xi})$, which is $O(e^{-\gamma q/\xi})$ for
 $M\geq2$. With $s=\lvert\sum_jz_j\rvert/\sqrt b$ and $t=\lVert\phi_N(A)\rVert$, the error is at most
 $1-s/t\leq2(t^2-s^2)$ once $t^2\geq1/2$, and $t^2-s^2$ is at most $O(y)$. For $M=1$ the norm of
 the target is only first-order close to $b$, and a different estimate is used: with
 $u=\phi_1(P)$ and $W=\sum_j\phi_1(P'_{j,\infty})$, one has $\lVert W\rVert^2=b$, $\sum_jz_j=\braket Wu$,
 $t^2-s^2\leq\lVert u-W\rVert^2$, and $W=\phi_1(P_\infty)$, so $t^2-s^2=O(\lVert P-P_\infty\rVert^2)$.
 
-\section{Weights of different moduli}
-Let every block still have multiplicity one, now with weight $\mu_j$. For multiplicity one the
+\section{Weights of different moduli and phases}
+Let every block still have multiplicity one, now with weight $\mu_j\neq0$. For multiplicity one the
 phase of $\mu_j$ can be absorbed into $A_j$, which stays normal with the same transfer map; the
-weight of block $j$ in (S7) is then $\beta_j=\lvert\mu_j\rvert^N$. So let $0\leq w_j\leq1$ be real
-with $\max_jw_j=1$, the normalization of the source \cite[after eq.~(S2)]{Malz2024Preparation},
-let $A=\bigoplus_jw_jA_j$ and $\beta_j=w_j^N$, and keep the hypotheses of the previous section on
-the blocks, on $\lambda_2$ and on $\gamma$. Then (\ref{eq:mswc24_mixed_corrected}) holds for the
-source's state (S7), with a constant $C$ that does not depend on $q$ or $M$, again for every
-$q\geq1$ and $M\geq1$.
-
-The Lipschitz step of the previous section fails: the limit of the Gram matrices is now
-$G_\infty^{(q)}=\sum_jw_j^{2q}K_j(\sigma_j^T\otimes\mathbf 1)K_j^\dagger$, whose smallest
-eigenvalue on the blocks of weight $w_j<1$ tends to zero as $q$ grows. Three changes repair the
-argument.
-\begin{enumerate}
-    \item Writing $B=\sum_jw_j^qB_jK_j^\dagger$, every block of $B^\dagger B-G_\infty^{(q)}$ is a
-          block of the unit-weight case multiplied by $w_j^qw_{j'}^q\leq1$, so
-          $\lVert B^\dagger B-G_\infty^{(q)}\rVert\leq Ke^{-\gamma'q/\xi}$ for every
-          $0<\gamma'<1$, with $K$ independent of the weights.
-    \item The square root is $\tfrac12$-Hölder on positive semidefinite matrices,
-          $\lVert\sqrt X-\sqrt Y\rVert\leq\lVert X-Y\rVert^{1/2}$, the bound used in
-          \cite[Supplemental Material, eq.~(26)]{Piroli2021LOCC}. With $\gamma'=2\gamma<1$ it gives
-          $\lVert P-P_\infty^{(q)}\rVert\leq K^{1/2}e^{-\gamma q/\xi}$, where
-          $P_\infty^{(q)}=\sum_jw_j^qK_j((\sqrt{\sigma_j})^T\otimes\mathbf 1)K_j^\dagger$. The
-          halving of the exponent is absorbed by the range $0<\gamma<1/2$ of the source.
-    \item The mixed transfer matrix of $P_\infty^{(q)}$ against the fixed-point tensor of block
-          $j$ is $w_j^q$ times the rank-one idempotent $R_j:\rho\mapsto\operatorname{Tr}(\Pi_j\rho)
-              \tilde\sigma_j$ of trace one. Its powers $w_j^{qk}R_j$ are bounded by
-          $\lVert R_j\rVert$, uniformly in $q$, so the telescoping estimate gives
-          $\lvert z_j-w_j^N\rvert\leq C_jye^{C_jy}$.
-\end{enumerate}
-With $S=\sum_j\beta_jz_j$ and $b=\sum_j\beta_j^2\geq1$ one has
-$\lvert S-b\rvert\leq\sum_j\lvert z_j-\beta_j\rvert$, and as before
-$\bigl\lvert\lVert\phi_N(A)\rVert^2-b\bigr\rvert\leq Ke^{-\gamma N/\xi}$; the inequality of the
-previous section gives (\ref{eq:mswc24_mixed_corrected}).
-
-The Hölder step limits this argument to $0<\gamma<1/2$. The bound
-(\ref{eq:mswc24_mixed_corrected}) holds for every $0<\gamma<1$, with a constant that does not
-depend on the weights: blocks of weight zero contribute nothing and may be dropped, and for
-nonzero weights the direct sum is the case of multiplicity one of the repeated blocks of
-\cite{gap:mswc24_repeated_overlap_small_weight_sum}, where the positive part is estimated
-relative to the weights and no exponent is lost.
+weight of block $j$ in (S7) is then $\beta_j=\lvert\mu_j\rvert^N$. With these coefficients
+(\ref{eq:mswc24_mixed_corrected}) holds for the source's state (S7), with a constant $C$ that does
+not depend on $q$, $M$ or the weights. The limit of the Gram matrices is now
+$\sum_j\lvert\mu_j\rvert^{2q}K_j(\sigma_j^T\otimes\mathbf 1)K_j^\dagger$, whose smallest
+eigenvalue on the blocks of smaller weight tends to zero as $q$ grows, so the Lipschitz step fails.
+The positive part is estimated relative to the weights instead, as in
+\cite{gap:mswc24_repeated_block_corrected_state}, of which this is the case of one copy of each
+block.
 
 The phase cannot be kept in $\beta_j$. Write $\mu_j=\lvert\mu_j\rvert u_j$ with
 $u_j=e^{i\theta_j}$, let $B_0$ be the blocked map for the weights $\lvert\mu_j\rvert$, and let
@@ -364,26 +311,16 @@ bound.\footnote{Formal declarations:
     \leanid{MPSTensor.embeddedFixedPointPair_overlappingBlockSector} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockCounterexample}.}
 
-The corrected bound (\ref{eq:mswc24_mixed_corrected}) and its second-order refinement
-(\ref{eq:mswc24_mixed_second_order}) are formalized directly in full generality for arbitrary
+The corrected bound (\ref{eq:mswc24_mixed_corrected}) is formalized for arbitrary
 multiplicities and arbitrary nonzero complex copy weights, with constants independent of the
-weights (subsuming the earlier multiplicity-one unit-weight, real-weight, and complex-weight
-stepping stones, which were retired); the positive-part perturbation, overlap ingredients, and
-one-copy state identification are formalized alongside them.\footnote{Formal declarations:
+weights, for the corrected state of \cite{gap:mswc24_repeated_block_corrected_state}, together with
+the positive-part perturbation used for blocked sites of unequal
+lengths.\footnote{Formal declarations:
     \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum} and
     \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights};
-    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq},
-    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq},
-    \leanid{MPSTensor.norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le} and
-    \leanid{MPSTensor.one_sub_div_le_two_mul_of_sq_sub_sq_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError};
     \leanid{MPSTensor.exists_norm_polarPos_block_blockSum_sub_le} in
     \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockGram};
-    \leanid{MPSTensor.mixedMapLM_blockSumPosLimit_apply},
-    \leanid{MPSTensor.exists_norm_mpvOverlap_polarPosTensor_blockSum_sub_one_le} and
-    \leanid{MPSTensor.exists_abs_norm_mpvState_blockSum_sq_sub_le} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/OverlappingBlockOverlap};
     \leanid{MPSTensor.im_trace_mixedMapLM_ofPhysicalMatrixLM_fixedPointTensor} in
     \doclink{TNLean/MPS/Preparation/Polar/PolarCompression};
     \leanid{IsIdempotentElem.exists_norm_trace_pow_sub_one_le_sq} in
@@ -440,7 +377,7 @@ projector of $P$, from the eigendecomposition of $B^\dagger B$.
           by $M\lambda^{2q}$ stays between $0.11$ and $0.58$ for $M\in\{1,2,4,8\}$ and
           $q\in\{4,6,8,10\}$, and for the counterexample it is $0.125$ at $M=4,16$ and
           $q=6,8,10$, the value $Ms^2/8$, in agreement with
-          (\ref{eq:mswc24_mixed_second_order}).
+          (\ref{eq:mswc24_mixed_corrected}).
     \item For three further pairs of random normal blocks of the same kind, with
           $\lambda=0.846$, $0.609$ and $0.743$, and weights $(1,w_2)$, the relative error
           $\lvert z_2/w_2^N-1\rvert/(M\lambda^{2q})$ of the overlap of the block of smaller weight
@@ -469,143 +406,31 @@ $q=o(N)$. For multiplicity one the phase of $\mu_j$ can be absorbed into $A_j$,
 which stays normal with the same transfer map, so $\mu_j>0$ is no loss. The orthogonality
 at one block length $q_0$ also makes the mixed transfer matrices nilpotent,
 $E_{jj'}^{q_0}=0$, so every $\lambda_2$ bounds their eigenvalues and this repair is a special case
-of the general overlapping-blocks statement below (so the separate orthogonal-block corollary was
-retired). The orthogonal polar decomposition, approximating-vector reduction, and vanishing
+of the general overlapping-blocks statement below. The orthogonal polar decomposition, approximating-vector reduction, and vanishing
 mixed transfer map are formalized.\footnote{Formal declarations:
     \leanid{Matrix.polarIso_sum_of_orthogonal} in
     \path{QICLean/Analysis/FunctionalCalculus/MatrixPolarUniqueness.lean};
     \leanid{MPSTensor.nonNormalApproxVector_blockSum} and
     \leanid{MPSTensor.mixedMapLM_eq_zero_of_conjTranspose_physicalMatrix_mul_eq_zero} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/OrthogonalBlockSum};
-    subsuming error bounds in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedOverlappingBlockWeights} and
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.}
+    \doclink{TNLean/MPS/Preparation/BlockSum/OrthogonalBlockSum}.}
 The orthogonality holds for instance when distinct blocks use disjoint sets of
 physical indices.
 
 The second keeps the source's hypotheses and construction, apart from the phases of the
 weights, and corrects the rate: it
 is (\ref{eq:mswc24_mixed_corrected}), with the correlation lengths of the mixed
-transfer matrices included in $\xi$. It is formalized for multiplicity one and all complex
-weights not all zero, for every $0<\gamma<1$ and with a constant independent of the weights, with
+transfer matrices included in $\xi$ and
 $\beta_j=\lvert\mu_j\rvert^N$ in place of the coefficients $\mu_j^N$ that (S6) and (S7) take
 from (S4); with those coefficients the counterexample (\ref{eq:mswc24_phase_overlap}) refutes
-(S7). Blocks with multiplicity combined with overlaps are formalized for the corrected state of
-\cite{gap:mswc24_repeated_block_corrected_state}, which replaces (S7), for all nonzero complex
-weights and the coefficients $\beta_j=\sum_k\mu_{j,k}^N$ of (S4), with constants independent of the
-weights: the sums $\beta_j$ may cancel and $\sum_j\lvert\beta_j\rvert^2$ may be arbitrarily small
-\cite{gap:mswc24_repeated_overlap_small_weight_sum}. The proof estimates the positive part relative
-to the weights of the blocks, $\lVert(P-P_\infty)C^{-1}\rVert\leq Ke^{-\gamma q/\xi}$ with
-$C=\sum_jc_jL_jL_j^\dagger$, from a Sylvester equation for $(P-P_\infty)C^{-1}$. The state (S7)
+(S7). For blocks with multiplicity the state (S7) is replaced by the corrected state of
+\cite{gap:mswc24_repeated_block_corrected_state}, with the coefficients
+$\beta_j=\sum_k\mu_{j,k}^N$ of (S4). The state (S7)
 itself, with the pairs of block $j$ on one copy $k_j$, is the corrected state when its coefficients
 are $\beta_j(c_j/\mu_{j,k_j}^q)^M$ with $c_j=(\sum_k\lvert\mu_{j,k}\rvert^{2q})^{1/2}$, which is
-$\lvert\mu_j\rvert^N$ for multiplicity one; with these coefficients the bounds above hold for
-(S7) and weights of any phase \cite{gap:mswc24_repeated_block_corrected_state}. For multiplicity
-one and weight one the rate is also formalized at second order,
-(\ref{eq:mswc24_mixed_second_order}), which is sharp up to $\gamma<1$. The second-order rate for
-weights of different moduli and for blocks with multiplicity is formalized for the
-normalized corrected approximating state for every $M\geq1$, combining the $M\geq2$ relative-row
-overlap estimate with the $M=1$ quadratic projection estimate of the next section. The relative
-positive-part and column-normalization estimates remove the small-weight obstruction for the
-individual relative-row overlaps. Namely, write $H_{jj'}=L_j^\dagger PC^{-1}L_{j'}$ and let $F_j$
-be the fixed-point tensor of $\sigma_j$. The second-order overlap estimate gives
-$\lvert\braket{\phi_M(F_j)}{\phi_M(H_{jj'})}-\delta_{jj'}\rvert
-    \leq C_0M\delta^2e^{C_0M\delta^2}$ for $M\geq2$ and $C_0M\delta^2<1$ whenever all relative
-blocks are within $\delta$ of their limits.\footnote{Formal declarations:
-    \leanid{MPSTensor.exists_norm_relativeRow_sub_le} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RelativePositivePart};
-    \leanid{MPSTensor.relative_diagonal_geometry} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RelativePolarCompression};
-    \leanid{MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_sq} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RelativePolarCompression}.}
-Substituting $\delta=Ke^{-\gamma q/\xi}$ gives the second-order spectral rate
-$C_*y e^{C_*y}$, $y=Me^{-2\gamma q/\xi}$, for each relative-row overlap beyond a threshold
-$q_0$, with $C_*=C_0K^2+1$ and both constants independent of the nonzero complex copy weights.
-This substitution is written as
-\leanid{MPSTensor.exists_norm_relative_row_overlap_sub_ite_le_exp_sq} in
-\doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}. It assumes
-$e^{-\gamma/\xi}<1$, so it does not treat the convention
-$\xi=0$ at $\lambda_2=0$.
-
-For $M\geq2$, these estimates combine with $z_j=\sum_{j'}\beta_{j'}w_{jj'}$ and the
-target-norm estimate relative to $B=\sum_j\lvert\beta_j\rvert^2$. Since
-$\lvert\beta_j\beta_{j'}\rvert\leq B$, the normalized numerator error is bounded by
-$\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert$, without a uniform lower bound on $B$.
-The relative target-norm error is $O(e^{-\gamma Mq/\xi})$, which is
-$O(e^{-2\gamma q/\xi})$ for $M\geq2$.
-This argument is formalized as
-\leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq_of_two_le} in
-\doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.
-The absolute-trace estimate for the relative-row overlaps is only quadratic for $M\geq2$;
-the $M=1$ case is proved by the separate quadratic projection estimate below and combined with
-the $M\geq2$ case to give the unrestricted $M\geq1$ bounds
-\leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq} and
-\leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq} in the same
-module, resolving \ghissue{10571}. The original printed source statement (with eq.~(S7) and
-$\xi_{\mathrm{diag}}$) remains refuted by the counterexamples above; the corrected state and
-mixed-transfer rate are now formalized for all $M\geq1$ at second order.
-
-\section{One block with arbitrary copy weights}
-For $M=1$, the following projection argument avoids dividing by any individual copy weight
-or by a uniform lower bound on the power sums. Its matrix identities, projection bound, and
-normalized-state error estimate are formalized in
-\doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.
-
-Use pair coordinates, let $D_j$ be the bond dimension of block $j$, let
-$e=\sum_a\ket{a,a}$ on the full bond space and $e_j=\sum_a\ket{a,a}$ on
-block $j$ (so $\lVert e_j\rVert^2=D_j$), and put
-$\beta_j=\sum_k\mu_{j,k}^{q}$ and $B=\sum_j\lvert\beta_j\rvert^2>0$.
-Let $C=\sum_jc_jL_jL_j^\dagger$ be the copy-scale matrix,
-$\Pi=\sum_jL_jL_j^\dagger$, and let $C^{-1}$ mean its inverse on the range of $\Pi$.
-The definition of the copy isometries gives
-\begin{align}
-    L_j^\dagger e=\frac{\beta_j}{c_j}e_j,
-    \qquad \eta:=Ce=\sum_j\beta_jL_je_j.
-    \label{eq:mswc24_one_block_trace_vector}
-\end{align}
-Since the $L_j$ have orthogonal ranges and are isometries,
-$\lVert\eta\rVert^2=\sum_j D_j\lvert\beta_j\rvert^2\leq D_*B$, where
-$D_*=\sum_jD_j$ (or $\max_jD_j$) is fixed independently of the weights.
-
-Write $u=Pe$, the one-site periodic vector of the polar tensor in pair coordinates,
-and let $F_j=\sqrt{\sigma_j}^{\,\mathsf T}\otimes\Id$ be the physical matrix of its
-fixed-point tensor. Then $f_j=F_je_j$ is its one-site periodic vector. Its coefficient
-at $(a,b)$ is $(\sqrt{\sigma_j})_{ba}$, and
-$\lVert f_j\rVert=1$. The corrected seed before the partial isometry is
-$W=\sum_j\beta_jL_jf_j$, so $\lVert W\rVert^2=B$.
-The support identity $P\Pi=P$, the relation $C^{-1}C=\Pi$, and the corrected limit
-$P_\infty=\sum_jc_jL_jF_jL_j^\dagger$ give
-\begin{align}
-    u-W=(P-P_\infty)C^{-1}\eta.
-    \label{eq:mswc24_one_block_relative_difference}
-\end{align}
-Consequently the relative positive-part estimate, with $x=e^{-\gamma/\xi}<1$, gives
-$\lVert u-W\rVert^2\leq D_*BK^2x^{2q}$ beyond a threshold independent of the weights.
-The squared distance from the line through $W$ is at most this squared distance:
-\begin{align}
-    \lVert u\rVert^2-\frac{\lvert\braket Wu\rvert^2}{B}
-        \leq\lVert u-W\rVert^2
-        \leq \lVert(P-P_\infty)C^{-1}\rVert^2 D_*B
-        \leq D_*BK^2x^{2q}.
-    \label{eq:mswc24_one_block_projection}
-\end{align}
-The scalar projection inequality is formalized as
-\leanid{MPSTensor.norm_sq_sub_norm_inner_sq_div_le} in
-\doclink{TNLean/MPS/CanonicalForm/FixedPointApproximation/SecondOrderOverlap}.
-
-The polar identity gives $\lVert u\rVert=\lVert\phi_q\rVert$ and the unnormalized
-overlap after the partial isometry is $\braket Wu/\sqrt B$. That partial isometry does
-not increase the norm of $W/\sqrt B$, so normalization can only improve the overlap.
-The relative target-norm estimate ensures $\lVert u\rVert^2/B\geq1/2$ once $C x^{2q}<1$ for a
-constant $C$ independent of the weights. Applying the elementary normalized projection
-inequality to (\ref{eq:mswc24_one_block_projection}) after division by $B$ gives
-$\varepsilon\leq2D_*K^2x^{2q}$. Short block lengths and the range $Cx^{2q}\geq1$ use the trivial
-bound $\varepsilon\leq1$.\footnote{Formal declarations:
-    \leanid{MPSTensor.norm_mpvState_sq_sub_norm_sum_mpvOverlap_sq_div_le},
-    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq_one},
-    \leanid{MPSTensor.exists_approximationError_le_repeatedOverlappingBlockSum_sq} and
-    \leanid{MPSTensor.exists_approximationError_le_mul_repeatedOverlappingBlockSum_sq} in
-    \doclink{TNLean/MPS/Preparation/BlockSum/RepeatedSecondOrderBlockError}.}
+$\lvert\mu_j\rvert^N$ for multiplicity one. In both forms the bound is formalized for every
+$0<\gamma<2$ and all nonzero complex weights, with constants independent of the weights. The
+printed statement, with (S7) and $\xi_{\mathrm{diag}}$, remains refuted by the counterexamples
+above.
 
 \bibliographystyle{alpha}
 \bibliography{references}

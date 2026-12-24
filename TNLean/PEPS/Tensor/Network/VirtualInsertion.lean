@@ -523,12 +523,6 @@ noncomputable def localProjectorAt (A : Tensor G d) {v : V}
     (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) :=
   physRealizeLocalOpAt A hv LinearMap.id
 
-/-- The virtual identity realizes a projection onto the image of the local
- tensor map. -/
-noncomputable def localProjector (A : Tensor G d) (hA : IsVertexInjective A)
-    (v : V) : (Fin d → ℂ) →ₗ[ℂ] (Fin d → ℂ) :=
-  localProjectorAt A (hA v)
-
 /-- Pull a local physical operator back to the virtual coefficient space,
 under per-vertex linear independence of the tensor family at `v`.
 

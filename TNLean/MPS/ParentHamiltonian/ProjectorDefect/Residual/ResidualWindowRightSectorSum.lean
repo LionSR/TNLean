@@ -75,8 +75,7 @@ theorem tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {M r : κ → ℕ}
     {J : κ → Type*} [∀ n, Fintype (J n)]
     (U : ∀ n, EuclideanSpace ℂ (Fin (M n * L + r n) → α) ≃ₗᵢ[ℂ] EuclideanSpace ℂ (J n))
@@ -92,7 +91,7 @@ theorem tendsto_norm_isometric_residual_sector_projection_sum_sub_iSup_zero
   filter_upwards [hM.eventually (Filter.eventually_all.2 fun i =>
     Filter.eventually_all.2 fun j => Filter.eventually_all.2 fun hij =>
       (hP i).eventually_norm_inner_blockedResidualBoundaryMapES_le_of_inequivalent
-        A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct i j hij) hε)] with n hn
+        A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε)] with n hn
   intro i j hij x hx y hy
   obtain ⟨a, rfl⟩ := hx
   obtain ⟨b, rfl⟩ := hy
@@ -117,8 +116,7 @@ theorem tendsto_norm_residualWindowRight_sector_projection_sum_sub_iSup_zero
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : dim j = dim i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     {κ : Type*} {f : Filter κ} {K M r : κ → ℕ} (hM : Filter.Tendsto M f Filter.atTop) :
     Filter.Tendsto (fun n =>
       ‖(∑ j, (residualWindowRightMapES A (B j) (V j) (K n) (M n) (r n)).range.starProjection) -

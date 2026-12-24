@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+import TNLean.MPS.Operator.Product.OperatorProduct
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
 import TNLean.MPS.Operator.ActionTensorReduction
 

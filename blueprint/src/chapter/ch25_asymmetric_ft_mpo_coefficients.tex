@@ -279,10 +279,9 @@ of a channel $c$ is then a separate block of the reduction.
 
 \begin{corollary}[Gauge freedom of a multiplicity-free fusion channel]
     \label{cor:asym_fusion_gauge_single}
-    \lean{MPTensor.IsReduction.exists_boundary_dressed_proportional_of_forall_le,
-        MPOTensor.exists_boundary_dressed_proportional_of_mpo_mul_eq}
+    \lean{MPTensor.IsReduction.exists_boundary_dressed_proportional_of_forall_le}
     \leanok
-    \uses{thm:mps_reduction_boundary_dressed_uniqueness}
+    \uses{thm:mps_reduction_boundary_dressed_uniqueness,cor:asym_fusion_action_multiplicity}
     Let $(V,W)$ and $(V',W')$ be two reductions of the stacked product $B$
     of $M_a$ and $M_b$ onto the same normal tensor $M_c$, each with a
     remainder all of whose products of at least $K$ factors vanish. Then

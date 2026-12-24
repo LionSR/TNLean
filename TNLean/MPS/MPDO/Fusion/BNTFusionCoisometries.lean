@@ -81,12 +81,6 @@ structure BNTFusionCoisometryFamily (Λ : Type*) [Fintype Λ] [DecidableEq Λ]
   /-- Each fusion map is a coisometry onto the retained direct sum. -/
   coisometry : ∀ α β : Λ,
     fusionCoisometry α β * (fusionCoisometry α β)ᴴ = 1
-  /-- Conjugation onto the retained space gives the positive weighted direct
-  sum, letter by letter. -/
-  fusion : ∀ (α β : Λ) (i j : Fin p),
-    fusionCoisometry α β * (mulTensor (tensor α) (tensor β)) (i, j) *
-        (fusionCoisometry α β)ᴴ =
-      Matrix.blockDiagonal' fun γ => chi.matrix α β γ ⊗ₖ tensor γ (i, j)
   /-- The retained direct sum reconstructs every product letter; equivalently,
   the omitted common corner is zero. -/
   reconstruction : ∀ (α β : Λ) (i j : Fin p),
@@ -121,6 +115,14 @@ theorem mulTensor_mul_fusionCoisometry_conjTranspose
           Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (i, j) := by
   rw [Fam.reconstruction]
   simp only [Matrix.mul_assoc, Fam.coisometry, Matrix.mul_one]
+
+/-- Conjugation onto the retained space gives the positive weighted direct
+sum, letter by letter. -/
+theorem fusion (α β : Λ) (i j : Fin p) :
+    Fam.fusionCoisometry α β * mulTensor (Fam.tensor α) (Fam.tensor β) (i, j) *
+        (Fam.fusionCoisometry α β)ᴴ =
+      Matrix.blockDiagonal' fun γ => Fam.chi.matrix α β γ ⊗ₖ Fam.tensor γ (i, j) := by
+  rw [Fam.fusionCoisometry_mul_mulTensor, Matrix.mul_assoc, Fam.coisometry, Matrix.mul_one]
 
 /-- For every positive chain length, the product of two labelled closed-chain
 operators is the sum over retained labels with coefficients

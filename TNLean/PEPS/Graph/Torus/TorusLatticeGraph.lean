@@ -32,7 +32,8 @@ The vertex coordinate ring `ZMod width` is finite and nontrivial exactly when
 `1 < width`, recorded as the instances `[NeZero width]` (finiteness) and
 `[Fact (1 < width)]` (nontriviality, hence no self-loops); likewise for the
 vertical coordinate. The torus is genuinely a cycle in each direction precisely
-under `1 < width` and `1 < height`, matching the source's large periodic lattice.
+under `1 < width` and `1 < height`, matching the source's large periodic lattice. A larger
+lower bound on a period supplies the smaller ones by instances.
 
 ## Design note on the vertex linear order
 
@@ -66,6 +67,23 @@ open ManyBody (Edge)
 
 namespace TNLean
 namespace PEPS
+
+/-! ### Lower bounds on a period
+
+The constructions on the torus ask for periods greater than one, two, up to seven. A larger lower
+bound supplies the smaller ones. -/
+
+instance fact_one_lt {n : ℕ} [h : Fact (2 < n)] : Fact (1 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_two_lt {n : ℕ} [h : Fact (3 < n)] : Fact (2 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_three_lt {n : ℕ} [h : Fact (4 < n)] : Fact (3 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_four_lt {n : ℕ} [h : Fact (5 < n)] : Fact (4 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_five_lt {n : ℕ} [h : Fact (6 < n)] : Fact (5 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
+
+instance fact_six_lt {n : ℕ} [h : Fact (7 < n)] : Fact (6 < n) := ⟨Nat.lt_of_succ_lt h.out⟩
 
 /-- The vertex set of the discrete torus of size `width × height`: pairs of
 periodic horizontal and vertical coordinates.  Translation acts on it by
@@ -574,8 +592,6 @@ section IncidentLegs
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 /-- The ordered head of a horizontal seam is its native rightward origin. -/
 theorem torusRightEdge_head_of_wrap (v : TorusVertex width height) (hv : v.1 + 1 = 0) :

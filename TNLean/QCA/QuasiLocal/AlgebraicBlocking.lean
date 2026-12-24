@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.QCA.LocalAlgebra.Blocking
-import TNLean.QCA.QuasiLocal.LocalNorm
+import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Blocking algebraic-local observables
@@ -33,6 +33,8 @@ automata.
 open scoped ComplexOrder
 
 namespace SpinChain
+
+open SpinSystem
 
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
   CStarMatrix.instNormedRing CStarMatrix.instCStarRing
@@ -146,7 +148,7 @@ noncomputable def algebraicLocalBlockingHom (α : Type*) [Fintype α] [Decidable
           (localBlocking α L Γ (localInclusion h A)) =
         localObservable α (expandedRegion L Λ) (localBlocking α L Λ A)
       rw [localBlocking_localInclusion]
-      exact localObservable_localInclusion α (expandedRegion_mono h) _)
+      exact localObservable_localInclusion (fun _ ↦ α) (expandedRegion_mono h) _)
 
 /-- Forward algebraic-local blocking evaluates by finite blocking on every local
 representative. -/
@@ -165,7 +167,7 @@ noncomputable def algebraicLocalUnblockingHom (α : Type*) [Fintype α] [Decidab
   algebraicLocalAlgebraLift
     (fun Δ ↦ (localObservable (Fin L → α) (blockHull L Δ)).comp
       ((localBlocking α L (blockHull L Δ)).symm.toStarAlgHom.comp
-        (localInclusion (subset_expandedRegion_blockHull L Δ))))
+        (localInclusion (X := fun _ : ℤ ↦ α) (subset_expandedRegion_blockHull L Δ))))
     (by
       intro Δ Θ h A
       let hHull : blockHull L Δ ⊆ blockHull L Θ := blockHull_mono h
@@ -174,8 +176,7 @@ noncomputable def algebraicLocalUnblockingHom (α : Type*) [Fintype α] [Decidab
       have horiginal :
           localInclusion hΘ (localInclusion h A) =
             localInclusion (expandedRegion_mono hHull) (localInclusion hΔ A) := by
-        rw [← StarAlgHom.comp_apply, localInclusion_trans,
-          ← StarAlgHom.comp_apply, localInclusion_trans]
+        rw [localInclusion_localInclusion, localInclusion_localInclusion]
       have hblocked :
           (localBlocking α L (blockHull L Θ)).symm
               (localInclusion hΘ (localInclusion h A)) =
@@ -219,25 +220,25 @@ private lemma algebraicLocalBlockingHom_injective (α : Type*) [Fintype α] [Dec
     Function.Injective (algebraicLocalBlockingHom α L) := by
   intro X Y hXY
   obtain ⟨Λ, A, rfl⟩ := DirectLimit.exists_eq_mk
-    (localAlgebraMap (Fin L → α)) X
+    (localAlgebraMap (fun _ ↦ Fin L → α)) X
   obtain ⟨Γ, B, rfl⟩ := DirectLimit.exists_eq_mk
-    (localAlgebraMap (Fin L → α)) Y
+    (localAlgebraMap (fun _ ↦ Fin L → α)) Y
   let Ω := Λ ∪ Γ
   let hΛ : Λ ⊆ Ω := Finset.subset_union_left
   let hΓ : Γ ⊆ Ω := Finset.subset_union_right
   have hExpanded :
       localInclusion (expandedRegion_mono hΛ) (localBlocking α L Λ A) =
         localInclusion (expandedRegion_mono hΓ) (localBlocking α L Γ B) := by
-    apply localObservable_injective α (expandedRegion L Ω)
+    apply localObservable_injective (fun _ ↦ α) (expandedRegion L Ω)
     calc
       localObservable α (expandedRegion L Ω)
           (localInclusion (expandedRegion_mono hΛ) (localBlocking α L Λ A)) =
         localObservable α (expandedRegion L Λ) (localBlocking α L Λ A) :=
-          localObservable_localInclusion α (expandedRegion_mono hΛ) _
+          localObservable_localInclusion (fun _ ↦ α) (expandedRegion_mono hΛ) _
       _ = localObservable α (expandedRegion L Γ) (localBlocking α L Γ B) := hXY
       _ = localObservable α (expandedRegion L Ω)
           (localInclusion (expandedRegion_mono hΓ) (localBlocking α L Γ B)) :=
-          (localObservable_localInclusion α (expandedRegion_mono hΓ) _).symm
+          (localObservable_localInclusion (fun _ ↦ α) (expandedRegion_mono hΓ) _).symm
   have hFinite : localInclusion hΛ A = localInclusion hΓ B := by
     apply (localBlocking α L Ω).injective
     calc
@@ -275,7 +276,7 @@ lemma algebraicLocalBlockingHom_comp_unblockingHom (α : Type*) [Fintype α] [De
         exact congrArg (localObservable α (expandedRegion L (blockHull L Δ)))
           (Equiv.apply_symm_apply (localBlocking α L (blockHull L Δ)).toEquiv B)
     _ = localObservable α Δ A :=
-      localObservable_localInclusion α (subset_expandedRegion_blockHull L Δ) A
+      localObservable_localInclusion (fun _ ↦ α) (subset_expandedRegion_blockHull L Δ) A
 
 /-- Blocking consecutive groups of `L` sites gives an equivalence between the blocked and
 original algebraic local algebras.

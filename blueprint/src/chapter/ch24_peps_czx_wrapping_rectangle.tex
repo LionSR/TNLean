@@ -30,14 +30,13 @@ normalization corrections recorded in Section~\ref{sec:peps_czx_rectangle_bounda
 
 \begin{lemma}[Faithful physical boundary symmetry of a cyclic rectangle]%
     \label{thm:czx_wrapping_boundary}
-    \lean{TNLean.PEPS.range_openRegionMap_czxWrappingRectangle,
-        TNLean.PEPS.finrank_range_openRegionMap_czxWrappingRectangle,
+    \lean{TNLean.PEPS.finrank_range_openRegionMap_czxWrappingRectangle,
         TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangle_review,
         TNLean.PEPS.regionPhysicalProductMatrix_czxWrappingRectangle_czxBoundaryFamily}
     \leanok
-    \uses{def:czx_wrapping_boundary,thm:czx_boundary_anomaly}
-    The columns of $F_s$ span $\operatorname{im}A_{R_s}$, and
-    $\dim\operatorname{im}A_{R_s}=2^P$. If
+    \uses{def:czx_wrapping_boundary,thm:czx_boundary_anomaly,lem:czx_simple_region_boundary}
+    By Lemma~\ref{lem:czx_simple_region_boundary}, the columns of $F_s$ span
+    $\operatorname{im}A_{R_s}$, whose dimension is $2^P$. If
     $U_{R_s}=\bigotimes_{v\in R_s}U_{CZX}$ and $O_P(A)$ is the printed
     CZX matrix product operator, then
     \begin{align}

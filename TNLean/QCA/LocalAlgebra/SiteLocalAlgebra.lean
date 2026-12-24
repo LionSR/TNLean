@@ -198,11 +198,10 @@ theorem localInclusion_refl (Λ : Finset V) :
   exact ManyBody.subregionPlace_self (X := X) (R := Λ) A
 
 /-- Canonical finite-region inclusions compose functorially. -/
-theorem localInclusion_trans {Λ Γ Δ : Finset V} (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ) :
-    (localInclusion (X := X) hΓΔ).comp (localInclusion hΛΓ) =
-      localInclusion (hΛΓ.trans hΓΔ) := by
-  ext A : 1
-  exact ManyBody.subregionPlace_subregionPlace (X := X) hΛΓ hΓΔ A
+theorem localInclusion_localInclusion {Λ Γ Δ : Finset V} (hΛΓ : Λ ⊆ Γ) (hΓΔ : Γ ⊆ Δ)
+    (A : LocalAlgebra X Λ) :
+    localInclusion hΓΔ (localInclusion hΛΓ A) = localInclusion (hΛΓ.trans hΓΔ) A :=
+  ManyBody.subregionPlace_subregionPlace (X := X) hΛΓ hΓΔ A
 
 /-- Observables on disjoint finite regions commute inside the union algebra. -/
 theorem localInclusion_commute_of_disjoint {Λ Γ : Finset V} (hΛΓ : Disjoint Λ Γ)

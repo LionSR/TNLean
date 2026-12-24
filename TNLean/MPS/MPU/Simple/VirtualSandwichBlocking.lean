@@ -115,15 +115,6 @@ theorem IsMPU.virtualSandwich [Fintype α] [DecidableEq α]
   rw [mpo_virtualSandwich A U B hBA N]
   exact hU N hN
 
-/-- The similarity by an invertible matrix `X` preserves the MPU property.
-
-Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/
-theorem IsMPU.virtualSandwich_gl [Fintype α] [DecidableEq α]
-    {U : MPTensor (α × α) (Fin D)} (hU : IsMPU U) (X : GL (Fin D) ℂ) :
-    IsMPU (MPOTensor.virtualSandwich (X : Matrix (Fin D) (Fin D) ℂ) U
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) :=
-  hU.virtualSandwich _ _ (Units.inv_mul X)
-
 /-- A bond similarity preserves the right source-cut rank of every blocking.
 
 Source: arXiv:1703.09188, Proposition IV.5, lines 773--804; MD.tex Lemma 1.2. -/

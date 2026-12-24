@@ -20,11 +20,10 @@ representation with each irreducible repeated by its dimension.
 Source: SCP10, arXiv:1001.3807, Section 7, lines 2977–3019. The support and
 state equality are derived from the actual contraction, not assumed.
 
-**Scope restriction (supplied decomposition):** The theorem takes an orthogonal
-internal irreducible decomposition with character multiplicity one and supplied
-orthonormal sector bases. It does not construct the smallest semi-regular
-representation or identify the restored representation with the left-regular
-representation. Those representation-existence steps remain separate; see
+**Scope restriction (supplied decomposition):** The theorem takes an orthogonal internal
+irreducible decomposition with character multiplicity one and supplied orthonormal sector bases.
+It does not construct the smallest semi-regular representation or identify the restored
+representation with the left-regular representation. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 

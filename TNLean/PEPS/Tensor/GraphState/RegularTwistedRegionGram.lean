@@ -21,11 +21,9 @@ the invariant subspace turns this sum into its total weight times the projector.
 This is an auxiliary twisted-region calculation for Schuch, Cirac, and
 Pérez-García, arXiv:1001.3807, proof of Theorem 6.9, lines 1935–1990 and 2062–2072.
 
-**Scope restriction (twisted regions):** The bond operators are trivial on
-crossing edges, and the two internal assignments share a connected common
-untwisted subgraph. The source's general torus cut and disentangling argument
-remain separate; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
-No entropy assertion is made here.
+**Scope restriction (twisted regions):** The bond operators are trivial on crossing edges, and
+the two internal assignments share a connected common untwisted subgraph. See
+`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No entropy assertion is made here.
 
 ## References
 

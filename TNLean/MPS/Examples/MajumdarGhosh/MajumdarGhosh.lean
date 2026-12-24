@@ -81,7 +81,7 @@ together with the closed inter-dimer link.
 -/
 
 open scoped Matrix BigOperators
-open Matrix Finset MPSTensor
+open Matrix Finset
 
 noncomputable section
 

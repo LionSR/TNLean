@@ -768,8 +768,8 @@ theorem selectedFixedProduct_reducedBlockState_eq_changePhysicalBasis
     let F :=
       data.fixedProductTensorDataPhysicalSectorFactorization
     F.sectorCoordinateTensor.reducedBlockState N L hL =
-      (PhysicalSectorFactorization.changePhysicalBasis
-        F.physicalCoordinateMatrix K).reducedBlockState N L hL := by
+      MPOTensor.reducedBlockState (PhysicalSectorFactorization.changePhysicalBasis
+        F.physicalCoordinateMatrix K) N L hL := by
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
   let M :=
@@ -795,7 +795,7 @@ private theorem selectedFixedProduct_reducedBlockState_eq_of_source_eq
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
   let U := F.physicalCoordinateMatrix
-  let M := PhysicalSectorFactorization.changePhysicalBasis U K
+  let M : MPOTensor _ D := PhysicalSectorFactorization.changePhysicalBasis U K
   calc
     F.sectorCoordinateTensor.reducedBlockState N₁ L hL₁ =
         M.reducedBlockState N₁ L hL₁ :=
@@ -863,7 +863,7 @@ theorem exists_pos_trace_mpo_selectedFixedProduct_of_isSourceZCL
   let F :=
     data.fixedProductTensorDataPhysicalSectorFactorization
   let U := F.physicalCoordinateMatrix
-  let M := PhysicalSectorFactorization.changePhysicalBasis U K
+  let M : MPOTensor _ D := PhysicalSectorFactorization.changePhysicalBasis U K
   let : NeZero N := ⟨by omega⟩
   have hpos : ∀ q h, (F.neighboringOperator q h).PosSemidef :=
     data.fixedProductTensorDataPhysicalSectorFactorization_neighboring_pos

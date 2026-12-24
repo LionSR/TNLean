@@ -207,7 +207,7 @@ theorem actionLMatrixPermGaugeEquiv_endpoints_of_isFusionRing
     {F : FusionFSymbols Nf} (hFmove : SatisfiesFusionSynthesisFMove WF F) :
     ActionLMatrixPermGaugeEquiv WF VA₀ WA₀ WF VA₁ WA₁ := by
   obtain ⟨Llen, hLpos, hSpan₀⟩ :=
-    exists_positive_wordTupleSpanTop_of_isNormal_blocks hD₀ hA₀Norm hA₀Sep
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal hA₀Norm hD₀ hA₀Sep
   have hAct0Mem : actionLMatrix WF VA₀ WA₀ ∈ MultiBlockCoupledPentagonLocus F :=
     actionLMatrix_mem_multiBlockCoupledPentagonLocus_of_exact_action VF WF hF hAct₀ hA₀Norm hD₀
       hFmove hLpos hSpan₀

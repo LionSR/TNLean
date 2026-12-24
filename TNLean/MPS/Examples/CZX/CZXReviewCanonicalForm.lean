@@ -7,7 +7,7 @@ import QICLean.Algebra.Hermitian.OrthogonalProjection
 import QICLean.Kraus.Word
 import TNLean.MPS.Examples.CZX.CZXReviewTensor
 import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-import TNLean.MPS.CanonicalForm.SimpleMPO.StackedLayers
+import TNLean.MPS.Operator.Product.OperatorProduct
 
 /-!
 # The CZX matrix product unitary of the review: canonical form of its square

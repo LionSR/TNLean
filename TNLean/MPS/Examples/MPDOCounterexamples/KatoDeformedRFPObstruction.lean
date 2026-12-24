@@ -7,7 +7,8 @@ import QICLean.Algebra.Combinatorics.FinSum
 import QICLean.Analysis.Real.ComplexSqrt
 import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-import TNLean.MPS.CanonicalForm.VerticalForm.SectorTrace
+import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
+import TNLean.MPS.Operator.DensityOperator.ZCL
 import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
 import TNLean.MPS.CanonicalForm.PhysicalReindex
 

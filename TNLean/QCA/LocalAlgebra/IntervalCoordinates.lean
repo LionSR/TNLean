@@ -30,6 +30,8 @@ constructed here.
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- The half-open integer interval of \(N\) consecutive sites beginning at \(a\).
 This is the finite chain used to interpret the finite-size operator \(U^{(N)}\)
 in arXiv:1703.09188, equation `eq:appendix-1`, lines 2300--2306, and the

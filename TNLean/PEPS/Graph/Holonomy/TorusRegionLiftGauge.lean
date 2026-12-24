@@ -16,11 +16,8 @@ horizontal and vertical unit step. For commuting closure labels, its integer
 deck coordinates give an explicit vertex gauge removing every internal closure
 operator, including operators on the original seams.
 
-**Scope restriction (supplied integer lift):** This is an auxiliary algebraic
-consequence of a geometric lift, not a definition of a disk or a formalization of
-SCP10 Theorem 6.9. Establishing such lifts from the topology of arbitrary disk
-regions, and removing the sector-dependent boundary transport by operations on
-the complement, remain separate steps. See
+**Scope restriction (supplied integer lift):** This is an auxiliary algebraic consequence of a
+geometric lift, not a definition of a disk or a formalization of SCP10 Theorem 6.9. See
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807, seam deformation
@@ -40,9 +37,6 @@ namespace TNLean.PEPS
 
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 variable {G : Type*} [Group G]
 

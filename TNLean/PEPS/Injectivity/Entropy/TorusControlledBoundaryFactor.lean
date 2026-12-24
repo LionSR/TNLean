@@ -19,13 +19,10 @@ unitary, chosen before all sectors and coefficients, separates a common normaliz
 maximally entangled factor and a common normalized region ancillary vector from
 every coherent sum of the actual canonical cut contractions.
 
-**Scope restriction (supplied complementary winding loops):** The torus graph
-has width and height at least three, and the actual closed-cell region realization
-is simply connected. Two spanning trees, boundary numbering, and complementary
-loops with matching winding are supplied. Existence of these loops for the paper's
-disk geometry and transport to the original physical site tensors remain separate;
-see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No group-valued flatness,
+**Scope restriction (supplied complementary winding loops):** The torus graph has width and
+height at least three, and the actual closed-cell region realization is simply connected. Two
+spanning trees, boundary numbering, and complementary loops with matching winding are supplied.
+See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. No group-valued flatness,
 relative-word identity, Gram formula, or tensor factorization is assumed.
 
 Source: Schuch, Cirac, and Pérez-García, arXiv:1001.3807,
@@ -46,9 +43,6 @@ namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
 
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height

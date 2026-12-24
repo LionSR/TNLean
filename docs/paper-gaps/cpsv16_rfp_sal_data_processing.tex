@@ -177,48 +177,38 @@ Ref.~\cite{Cirac2016MPDO_arXiv} is
 \leanid{MPOTensor.isSAL_of_isRFPViaTS_of_trace_ne_zero} gives the source-facing
 forward implication: positive semidefinite rings, nonzero trace at every
 positive length, and the local renormalization equations of Definition~4.1
-imply literal ZCL and SAL. The convenience theorem
+imply literal ZCL and SAL. The theorem
 \leanid{MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero}
-records the broader scale-invariant ZCL corollary and is not the paper-facing
-statement.
+gives the scale-invariant form of ZCL instead.
 
-\section{Horizontal specialization}
+\section{Tensors in canonical form}
 
-The declaration \leanid{MPOTensor.isSAL_of_isRFPViaTS} gives the horizontal
-SAL specialization. Together with
-\leanid{MPOTensor.isPhysicalTraceIdempotent_of_isRFPViaTS}, it yields the
-paper-facing horizontal corollary. The broader scale-invariant conclusion
-follows from \leanid{MPOTensor.isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero}
-once the horizontal hypothesis supplies nonvanishing positive-length traces.
-
-The BNT-refined horizontal hypothesis is stronger than the
-density-family boundary above. It supplies
+For a nonzero tensor $M$ in canonical form the normalization condition is a
+theorem: if $M$ generates density operators and satisfies the equations of
+Definition~4.1, then
 \begin{align}
     \tr\rho^{(N)}(M)
         &\ne
         0,
-        \qquad N\geq 1,
-    \label{eq:cpsv16_rfp_sal_data_processing_horizontal_nonzero_trace}
+        \qquad N\geq 1
+    \label{eq:cpsv16_rfp_sal_data_processing_canonical_nonzero_trace}
 \end{align}
-through
-\leanid{MPOTensor.trace_mpo_ne_zero_of_isHorizontalCF_isMPDO_isRFPViaTS}.
-The mutual-information argument itself uses no horizontal decomposition.
+(\leanid{MPOTensor.IsRFPViaTS.trace_mpo_ne_zero}). Otherwise all
+$\rho^{(N)}(M)$ would vanish, because they are positive and the trace does not
+depend on $N$, and Lemma~L of Ref.~\cite{Cirac2016MPDO_arXiv} would give $M=0$.
+Hence \leanid{MPOTensor.isSAL_of_isRFPViaTS} assumes only $M\neq0$ besides the
+hypotheses of the source.
 
-The literal source canonical-form construction in
-Ref.~\cite{Cirac2016MPDO_arXiv} permits an additional all-zero virtual summand
-because it allows
+The canonical form of Ref.~\cite{Cirac2016MPDO_arXiv} allows an additional
+vanishing virtual summand, because the bond dimensions of the blocks satisfy
 \begin{align}
     \sum_k D_k
         &\leq
-        D.
+        D
     \label{eq:cpsv16_rfp_sal_data_processing_source_virtual_dimension_bound}
 \end{align}
-\footnote{Source:
-\path{Papers/1606.00608/MPDO-22-12-17-2.tex:214--219}.}
-This observation does not leave Proposition \texttt{propsimple} open. The
-proposition is stated and proved at its density-operator normalization
-boundary, while horizontal form provides a stronger sufficient condition for
-that boundary.
+(lines~214--219). Such a summand does not change the operators
+$\rho^{(N)}(M)$, and it affects none of the statements above.
 
 \section{Classification}
 

@@ -61,9 +61,6 @@ theorem regionGroundSpace_regularTwistedSite_eq_of_trivial_on_incident
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)] [DecidableEq G]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 local notation "X" => TorusVertex width height
 
 /-- Every native holonomy closure has all local physical slices in the

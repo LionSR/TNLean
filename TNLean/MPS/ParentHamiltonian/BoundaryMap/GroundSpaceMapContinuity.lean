@@ -189,24 +189,4 @@ theorem continuous_toMatrix'_parentInteraction_family
   continuous_toMatrix'_parentInteraction_family_of_groundProjection A L
     (continuous_map_groundSpace_starProjection_family A hA L hInj)
 
-/-- The Hamiltonian of the parent interaction on the open chain at fixed volume varies
-continuously along a tensor family injective at the interaction range. -/
-theorem continuous_hamiltonian_parentChainInteraction_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A) {L N : ℕ}
-    (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
-    Continuous fun x => (parentChainInteraction (A x) L N).hamiltonian :=
-  continuous_hamiltonian_parentChainInteraction_family_of_groundProjection A
-    (continuous_map_groundSpace_starProjection_family A hA L hInj)
-
-/-- The Hamiltonian of the parent interaction on the ring at fixed volume varies continuously
-along a tensor family injective at the interaction range. -/
-theorem continuous_hamiltonian_parentRingInteraction_family
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A) {L N : ℕ} [NeZero N]
-    (hLN : L ≤ N) (hInj : ∀ x, Kraus.IsNBlkInjective (A x) L) :
-    Continuous fun x => (parentRingInteraction (A x) L N).hamiltonian :=
-  continuous_hamiltonian_parentRingInteraction_family_of_groundProjection A hLN
-    (continuous_map_groundSpace_starProjection_family A hA L hInj)
-
 end MPSTensor

@@ -23,50 +23,6 @@ Source: arXiv:1703.09188, lines 2037--2041.
 
 namespace MPOTensor
 
-/-- The source ranks of the specified right-shift tensor are positive. -/
-lemma sourceRanks_pos_rightShiftTensor (d : ℕ) [NeZero d] :
-    0 < r[rightShiftTensor d] ∧ 0 < ℓ[rightShiftTensor d] := by
-  rw [rightRank_rightShiftTensor, leftRank_rightShiftTensor]
-  exact ⟨Nat.mul_pos (NeZero.pos d) (NeZero.pos d), Nat.zero_lt_one⟩
-
-/-- The source ranks of the specified left-shift tensor are positive. -/
-lemma sourceRanks_pos_leftShiftTensor (d : ℕ) [NeZero d] :
-    0 < r[leftShiftTensor d] ∧ 0 < ℓ[leftShiftTensor d] := by
-  rw [rightRank_leftShiftTensor, leftRank_leftShiftTensor]
-  exact ⟨Nat.zero_lt_one, Nat.mul_pos (NeZero.pos d) (NeZero.pos d)⟩
-
-/-- The source ranks of the specified bond-one identity tensor are positive. -/
-lemma sourceRanks_pos_identityMPUTensor (d : ℕ) [NeZero d] :
-    0 < r[identityMPUTensor d] ∧ 0 < ℓ[identityMPUTensor d] := by
-  rw [rightRank_identityMPUTensor, leftRank_identityMPUTensor]
-  exact ⟨NeZero.pos d, NeZero.pos d⟩
-
-/-- The source ranks of the specified tensor for $U_1$ are positive. -/
-lemma sourceRanks_pos_shiftExampleU₁ (d : ℕ) [NeZero d] :
-    0 < r[shiftExampleU₁ d] ∧ 0 < ℓ[shiftExampleU₁ d] := by
-  simp only [shiftExampleU₁, rightRank_tensorProduct, leftRank_tensorProduct,
-    rightRank_identityMPUTensor, leftRank_identityMPUTensor]
-  exact ⟨Nat.mul_pos (NeZero.pos d) (NeZero.pos d),
-    Nat.mul_pos (NeZero.pos d) (NeZero.pos d)⟩
-
-/-- The source ranks of the specified tensor for $U_2$ are positive. -/
-lemma sourceRanks_pos_shiftExampleU₂ (d : ℕ) [NeZero d] :
-    0 < r[shiftExampleU₂ d] ∧ 0 < ℓ[shiftExampleU₂ d] := by
-  simp only [shiftExampleU₂, rightRank_tensorProduct, leftRank_tensorProduct,
-    rightRank_leftShiftTensor, rightRank_rightShiftTensor,
-    leftRank_leftShiftTensor, leftRank_rightShiftTensor, one_mul, mul_one]
-  exact ⟨Nat.mul_pos (NeZero.pos d) (NeZero.pos d),
-    Nat.mul_pos (NeZero.pos d) (NeZero.pos d)⟩
-
-/-- The source ranks of the specified tensor for $U_3$ are positive. -/
-lemma sourceRanks_pos_shiftExampleU₃ (d : ℕ) [NeZero d] :
-    0 < r[shiftExampleU₃ d] ∧ 0 < ℓ[shiftExampleU₃ d] := by
-  simp only [shiftExampleU₃, rightRank_tensorProduct, leftRank_tensorProduct,
-    rightRank_rightShiftTensor, rightRank_leftShiftTensor,
-    leftRank_rightShiftTensor, leftRank_leftShiftTensor, one_mul, mul_one]
-  exact ⟨Nat.mul_pos (NeZero.pos d) (NeZero.pos d),
-    Nat.mul_pos (NeZero.pos d) (NeZero.pos d)⟩
-
 /-- The specified right-shift tensor has source-index value $\log_2 d$.
 
 Source: arXiv:1703.09188, lines 2039--2041. This is a value for the displayed

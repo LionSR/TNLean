@@ -257,7 +257,7 @@ end Stages
 /-! ### One scale constant for both kinds -/
 
 /-- The belt and replacement scanner coefficient `C_B = 32 C_tpl`. Auxiliary to the
-explicit constant of Theorem 1.1 (`docs/notes/arealaw2d_explicit_constant.tex`).
+explicit constant of Theorem 1.1 (`gapped-2d-notes/arealaw2d_explicit_constant.tex`).
 Source: area-law Section 11, `10-geometry.tex`, lines 731–739 and 761–762. -/
 def beltScannerConstant (Ctpl : ℝ) : ℝ :=
   32 * Ctpl

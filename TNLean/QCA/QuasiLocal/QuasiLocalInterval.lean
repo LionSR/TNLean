@@ -25,6 +25,8 @@ open scoped ComplexOrder
 
 namespace SpinChain
 
+open SpinSystem
+
 /-- The quasi-local inclusion of an observable in consecutive matrix coordinates.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3. -/
 noncomputable def quasiLocalIntervalObservable (α : Type*) [Fintype α] [DecidableEq α]

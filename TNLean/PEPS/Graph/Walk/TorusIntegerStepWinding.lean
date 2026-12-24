@@ -37,9 +37,6 @@ def torusIntegerDeckCoordinate (width height : ℕ) (a : ℤ × ℤ) : ℤ × �
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 private theorem winding_right_integer (a : ℤ × ℤ) :
     torusDirectedWinding (torusGraph_adj_right (a.1 : ZMod width) (a.2 : ZMod height)) =
       torusIntegerDeckCoordinate width height (a + (1, 0)) -

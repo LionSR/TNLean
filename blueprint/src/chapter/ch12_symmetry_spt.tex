@@ -29,11 +29,11 @@ of the virtual projective representation.
 
 \begin{remark}[Cohomology with $\C^\times$ and $\mathrm{U}(1)$ coefficients]
     \label{rem:spt_scalar_character_conventions}
-    \uses{def:is_same_spt_phase,def:h2_cx,thm:mpug_circle_complex_units_h2}
+    \uses{def:is_same_spt_phase, def:h2_cx}
     While factor systems here take values in $\C^\times$, for finite groups $G$
     every class admits a unit-modulus representative, identifying
     $H^2(G,\C^\times)$ with $H^2(G,\mathrm U(1))$%
-    \ifftmpsvolume.\else\ (Lemma~\ref{thm:mpug_circle_complex_units_h2}).\fi
+    \ifftmpsvolume.\else\ (Lemma~\cite[``Circle and nonzero-complex coefficients in degree two'']{QICLean2026Blueprint}).\fi
 \end{remark}
 
 \begin{definition}[Polar deformation in the original physical space]
@@ -780,7 +780,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,lem:trace_mul_transfer_map_adjoint,thm:virtual_gauge_fixes_boundary_state,lem:gauge_equiv_twisted}
+    \uses{lem:trace_mul_transfer_map_adjoint, thm:virtual_gauge_fixes_boundary_state,
+        lem:gauge_equiv_twisted}
     Perron--Frobenius theory gives $\Lambda>0$ and $r>0$ with
     $\E_A^\dagger(\Lambda)=r\Lambda$. Trace duality and unitality give
     \begin{align}
@@ -816,7 +817,9 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:injective_irreducible,thm:unital_data_irreducible,thm:local_ground_space_rescaling,thm:local_ground_space_gauge_invariance,lem:on_site_symmetric_smul_gauge,thm:spt_unitary_virtual_covariance_unital,def:spt_polar_gapped_interaction_path}
+    \uses{thm:unital_data_irreducible, thm:local_ground_space_rescaling,
+        thm:local_ground_space_gauge_invariance, lem:on_site_symmetric_smul_gauge,
+        thm:spt_unitary_virtual_covariance_unital, def:spt_polar_gapped_interaction_path}
     Perron normalization gives $B$ by nonzero rescaling and virtual gauge.
     Both operations preserve the local MPS spaces, hence all canonical
     parent interactions; they also preserve on-site symmetry and
@@ -1111,7 +1114,7 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
         ScalarCocycle.regularProjectiveForClass_mem_unitaryGroup,
         MPSTensor.exists_unitary_sptFixedPoint_of_isCocycle}
     \leanok
-    \uses{thm:spt_fixed_point_class,thm:mpug_twisted_regular_multiplication,thm:mpug_twisted_regular_unitary,thm:mpug_circle_complex_units_h2}
+    \uses{thm:spt_fixed_point_class}
     Let $G$ be a finite group, $\phi:G\to\C^\times$ a character,
     and $\omega$ a 2-cocycle. There is a unitary
     projective representation $\rho$ of $G$ on $\C^G$ whose factor system is
@@ -1124,7 +1127,7 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_fixed_point_class,thm:mpug_twisted_regular_multiplication,thm:mpug_twisted_regular_unitary,thm:mpug_circle_complex_units_h2}
+    \uses{thm:spt_fixed_point_class}
     Let $\bar\omega=\omega/|\omega|$ be the pointwise phase of $\omega$, which is
     cohomologous to $\omega$ because $G$ is finite.
     The twisted left regular matrices $L_g$ of the inverse cocycle
@@ -1934,30 +1937,13 @@ and the regrouping of physical registers into bonds.
     their continuity as the bond coefficients vanish is unnecessary.
 \end{proof}
 
-\begin{lemma}[Projection onto an isometric image]
-    \label{thm:spt_isometric_image_projection}
-    \lean{LinearIsometry.starProjection_map_eq_comp_adjoint}
-    \leanok
-    Let $T:H\to K$ be an isometry between finite-dimensional Hilbert
-    spaces, let $G\subseteq H$ be a subspace, and denote its orthogonal
-    projection by $P_G$. Then $P_{TG}=TP_GT^\dagger$.
-\end{lemma}
-
-\begin{proof}\leanok
-    For $y\in K$, the vector $TP_GT^\dagger y$ lies in $TG$.
-    For every $x\in G$, the adjoint identity and isometry give
-    $\langle y-TP_GT^\dagger y,Tx\rangle
-        =\langle T^\dagger y-P_GT^\dagger y,x\rangle=0$.
-    These two properties characterize the orthogonal projection.
-\end{proof}
-
 \begin{lemma}[Canonical parents under physical isometries]
     \label{thm:spt_physical_embedding_parent}
     \lean{MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry,
         MPSTensor.parentInteraction_matrix_rotatePhysical_isometry,
         MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry_apply_of_adjoint_eq_zero}
     \leanok
-    \uses{thm:spt_physical_embedding_boundary,thm:spt_isometric_image_projection,def:parent_interaction}
+    \uses{thm:spt_physical_embedding_boundary, def:parent_interaction}
     Suppose $E^\dagger E=I$ and set $T_L=E^{\otimes L}$.
     The canonical parent projection satisfies
     \begin{align}
@@ -1972,7 +1958,7 @@ and the regrouping of physical registers into bonds.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_physical_embedding_boundary,thm:spt_isometric_image_projection,def:parent_interaction}
+    \uses{thm:spt_physical_embedding_boundary, def:parent_interaction}
     The embedded boundary space is $T_LG_L(A)$, whose projection is
     $T_LP_{G_L(A)}T_L^\dagger$. Taking the complementary projection
     and substituting $h_L(A)=I-P_{G_L(A)}$ proves
@@ -2169,24 +2155,6 @@ canonical form is $\E_A(\Id)=\Id$ and the fixed point is that of the adjoint
 map $\E_A^\dagger$; the reflected normalization, in which the fixed point of
 $\E_A$ itself is used, describes the same spectrum.
 
-\begin{lemma}[Anticommuting invertible operators force even dimension]
-    \label{lem:even_finrank_of_anticommute}
-    \lean{Module.End.even_finrank_of_anticommute, Matrix.even_finrank_eigenspace_of_anticommute}
-    \leanok
-    Let $f,g$ be invertible operators on a finite-dimensional complex vector
-    space $V$ with $fg=-gf$.  Then $\dim V$ is even.  Consequently, if a matrix
-    $\Lambda$ commutes with two anticommuting invertible matrices $X$ and $Y$,
-    every eigenspace of $\Lambda$ has even dimension.
-\end{lemma}
-
-\begin{proof}\leanok
-    Taking determinants in $fg=-gf$ gives
-    $\det f\det g=(-1)^{\dim V}\det g\det f$ with $\det f\det g\neq0$, so
-    $(-1)^{\dim V}=1$.  For the second statement, $X$ and $Y$ map each eigenspace
-    of $\Lambda$ into itself, and their restrictions are invertible and
-    anticommute.
-\end{proof}
-
 \begin{lemma}[Virtual gauges fix the boundary state]
     \label{thm:virtual_gauge_fixes_boundary_state}
     \lean{MPSTensor.exists_unitary_gauge_of_symmetry, MPSTensor.commute_boundaryState_of_symmetry}
@@ -2212,23 +2180,6 @@ $\E_A$ itself is used, describes the same spectrum.
     is a multiple of $W=V^\dagger$.
 \end{proof}
 
-\begin{lemma}[No one-dimensional eigenspace for a commutant of a non-trivial projective representation]
-    \label{lem:projective_commutant_eigenspace}
-    \lean{ProjectiveRepresentation.finrank_eigenspace_ne_one_of_commute}
-    \leanok
-    \uses{def:projective_rep,def:scalar_cocycle,def:nontrivial_class}
-    Let $\rho$ be a projective representation of $G$ on $\C^D$ whose factor system
-    $\omega$ is not cohomologous to the trivial one, and let $\Lambda$ commute with
-    every $\rho(g)$.  Then no eigenspace of $\Lambda$ is one-dimensional.
-\end{lemma}
-
-\begin{proof}\leanok
-    Each $\rho(g)$ maps every eigenspace of $\Lambda$ into itself.  If an
-    eigenspace were spanned by one vector $v$, then $\rho(g)v=c_gv$ with
-    $c_g\neq0$, and $\rho(g)\rho(h)=\omega(g,h)\rho(gh)$ applied to $v$ gives
-    $\omega(g,h)=c_gc_hc_{gh}^{-1}$, a coboundary.
-\end{proof}
-
 \begin{lemma}[Degeneracy of the entanglement spectrum]
     \label{thm:spt_entanglement_spectrum_degenerate}
     \lean{MPSTensor.finrank_eigenspace_ne_one_of_isNontrivialClass}
@@ -2245,10 +2196,10 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:virtual_gauge_fixes_boundary_state,lem:projective_commutant_eigenspace}
+    \uses{thm:virtual_gauge_fixes_boundary_state}
     Every $\rho(g)$ is the virtual gauge of $U(g^{-1})$ and commutes with $\Lambda$
     by Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}, so
-    Lemma~\ref{lem:projective_commutant_eigenspace} excludes one-dimensional
+    Lemma~\cite[``No one-dimensional eigenspace for a commutant of a non-trivial projective representation'']{QICLean2026Blueprint} excludes one-dimensional
     eigenspaces.
 \end{proof}
 
@@ -2266,10 +2217,10 @@ $\E_A$ itself is used, describes the same spectrum.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:virtual_gauge_fixes_boundary_state,lem:even_finrank_of_anticommute}
+    \uses{thm:virtual_gauge_fixes_boundary_state}
     Both gauges commute with $\Lambda$ by
     Lemma~\ref{thm:virtual_gauge_fixes_boundary_state}, so
-    Lemma~\ref{lem:even_finrank_of_anticommute} gives even dimension on every
+    Lemma~\cite[``Anticommuting invertible operators force even dimension'']{QICLean2026Blueprint} gives even dimension on every
     eigenspace.
 \end{proof}
 

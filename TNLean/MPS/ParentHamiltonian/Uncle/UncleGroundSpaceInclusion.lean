@@ -35,14 +35,6 @@ open ManyBody.Interaction (translationInvariant)
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
 
-private theorem trace_uncleBlockMatrix
-    (A : Matrix (Fin a) (Fin a) ℂ) (R : Matrix (Fin a) (Fin b) ℂ)
-    (L : Matrix (Fin b) (Fin a) ℂ) (B : Matrix (Fin b) (Fin b) ℂ) :
-    Matrix.trace (uncleBlockMatrix A R L B) = Matrix.trace A + Matrix.trace B := by
-  rw [uncleBlockMatrix, Matrix.trace_reindex]
-  simp only [Matrix.trace, Matrix.diag, Fintype.sum_sum_type,
-    Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂]
-
 /-- A boundary matrix supported on the first diagonal block recovers the
 first tensor's two-site boundary map. Source: arXiv:1210.6613,
 eq:uncletensor-2site and proof of thm:gs-subspace-uncle, lines 1050–1065. -/

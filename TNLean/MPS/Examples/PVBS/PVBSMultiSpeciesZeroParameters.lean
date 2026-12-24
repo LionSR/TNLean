@@ -28,8 +28,7 @@ noncomputable section
 
 namespace MPSTensor
 
-local notation "extP" => pvbsMultiExtParam
-local notation "extE" => pvbsMultiExtPhase
+open scoped PVBS
 
 variable {n : ℕ}
 

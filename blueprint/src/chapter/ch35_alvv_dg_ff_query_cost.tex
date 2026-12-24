@@ -287,8 +287,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \label{thm:alvv_dg_tree_program_spec}
     \lean{TNLean.MPS.AreaLaw.ALVV.dgFactorDTreeGood,
         TNLean.MPS.AreaLaw.ALVV.valid_oracle_dg_tree_good,
-        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec,
-        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_oracle_spec}
+        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_valid_oracle_spec}
     \leanok
     \uses{lem:alvv_dg_tree_program,thm:alvv_dg_affine_filter_refinement}
     There exists a universal constant $K>0$ such that for every $K'\ge K$,
@@ -300,7 +299,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $s=\lceil 4096r_G(1+\log r_G+\log D+\log(1/\beta'))\rceil$,
     $c=\lceil\log_D s\rceil$, and $R=c+1$, the deterministic computation of
     Lemma~\ref{lem:alvv_dg_tree_program} (with $k_{\rm out}=r_G$) satisfies,
-    for every valid oracle $o$ (and in particular for the honest oracle):
+    for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued along every run is bond-bounded, and the query
               count is at most the declared cost, which is at most $C_{\rm dg}$.
@@ -387,8 +386,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
 \begin{theorem}[Polynomial $n^{\widetilde O(\gamma^{-2})}$ query complexity for gapped degenerate ground spaces]
     \label{thm:alvv_dg_poly_cost}
     \lean{TNLean.MPS.AreaLaw.ALVV.dgAlgorithm_inv_sq_beta_bounds,
-        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost,
-        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_honest_success_poly_cost}
+        TNLean.MPS.AreaLaw.ALVV.exists_dgAlgorithmProgram_success_poly_cost}
     \leanok
     \uses{thm:alvv_dg_tree_program_spec,lem:alvv_dg_poly_cost_envelopes}
     Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, and polynomial
@@ -403,8 +401,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist $R\in\mathbb N$, a
     certified output bond $B_{\rm out}\le C_{\rm out}(L+2)^{6p_r+2p_\delta+12}$,
     and an oracle-independent deterministic query program family $\mathcal P(U)$
-    such that for every valid oracle $o$ (and in particular for the honest
-    oracle):
+    such that for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
               for every multi-round Haar coordinate $U$.
@@ -475,8 +472,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     \label{thm:alvv_ff_tree_program_spec}
     \lean{TNLean.MPS.AreaLaw.ALVV.ffHalfScale_parameter_bounds,
         TNLean.MPS.AreaLaw.ALVV.valid_oracle_ff_tree_good,
-        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_valid_oracle_spec,
-        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_oracle_spec}
+        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_valid_oracle_spec}
     \leanok
     \uses{lem:alvv_ff_tree_program,thm:alvv_dg_affine_filter_refinement,thm:alvv_unique_ground_state_printed_node_tree}
     There exists a universal constant $K>0$ such that for every $K'\ge K$,
@@ -487,8 +483,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     $D=D_{\rm FF}(q,\gamma)$, $B_{\rm op}=B_{\rm FF}(q,\gamma)$,
     $s=\lceil 4096(1+\log D+\log(1/\beta))\rceil$, $c=\lceil\log_D s\rceil$,
     and $M_0=D^cs\le Ds^2$, the deterministic computation of
-    Lemma~\ref{lem:alvv_ff_tree_program} satisfies, for every valid oracle $o$
-    (and in particular for the honest oracle):
+    Lemma~\ref{lem:alvv_ff_tree_program} satisfies, for every valid oracle $o$:
     \begin{enumerate}
         \item Every query along every run is bond-bounded, and the query count
               is at most the declared cost, which is at most $C_{\rm alg}$.
@@ -595,8 +590,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
 \begin{theorem}[Universal-degree polynomial query complexity for unique frustration-free ground states]
     \label{thm:alvv_ff_poly_cost}
     \lean{TNLean.MPS.AreaLaw.ALVV.unit_overlap_of_isCloseTo_span_singleton,
-        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost,
-        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_honest_success_poly_cost}
+        TNLean.MPS.AreaLaw.ALVV.exists_ffAlgorithmProgram_success_poly_cost}
     \leanok
     \uses{thm:alvv_ff_tree_program_spec,lem:alvv_ff_poly_cost_envelopes}
     Fix local dimension $q\ge 2$, spectral gap $\gamma>0$, and polynomial
@@ -613,8 +607,7 @@ $(q,\gamma)$-independent total degree $6p_\delta+18$~\cite{gap:alvv16_unique_gro
     oracle-independent Step~3 continuation $\mathcal P_{\rm step3}$ such that
     for every Haar coordinate $U$, $\mathcal P(U)$ executes
     $\mathcal P_{\rm tree}(U)$ and passes its output subspace into
-    $\mathcal P_{\rm step3}$, and for every valid oracle $o$ (and in particular
-    for the honest oracle):
+    $\mathcal P_{\rm step3}$, and for every valid oracle $o$:
     \begin{enumerate}
         \item Every query issued by $\mathcal P_{\rm tree}(U)$ and every query
               issued by $\mathcal P(U)$ under $o$ is bond-bounded for every

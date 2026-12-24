@@ -13,7 +13,7 @@ periodic vectors. Symmetry and transfer-map properties are proved in the GHZ exa
 -/
 
 open scoped Matrix BigOperators
-open Matrix Finset MPSTensor
+open Matrix Finset
 
 namespace MPSTensor
 

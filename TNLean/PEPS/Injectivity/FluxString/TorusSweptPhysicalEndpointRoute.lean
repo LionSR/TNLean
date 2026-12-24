@@ -18,14 +18,6 @@ arXiv:1001.3807, lines 2340–2423; no braid or movement identity is asserted.
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance sweptPhysicalRouteWidthSix : Fact (6 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance sweptPhysicalRouteHeightFive : Fact (5 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance sweptPhysicalRouteWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 6 < width); omega⟩
-local instance sweptPhysicalRouteHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 5 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 

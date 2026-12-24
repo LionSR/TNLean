@@ -9,7 +9,6 @@ import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
 import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
 import TNLean.MPS.Examples.Dimer.RescalingStableChiUniformity
 import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
-import TNLean.MPS.MPDO.SectorMaps.VerticalSectorCoordinates
 import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPViaTS
 
 /-!
@@ -21,15 +20,14 @@ The normalized vertical component is the doubled tensor of the four matrices
 ## Main definitions
 
 * `verticalComponent` is the normalized doubled vertical component.
-* `oneLabelVerticalCoisometry` is the identity coisometry for its singleton
-  weighted reconstruction.
+* `R_verticalDecomposition` is the vertical canonical decomposition with this
+  component as its only normal tensor.
 * `R_oneLabelBNTAlgebraTensorClause` packages the explicit tensor-attached
   clause with multiplicity weight `25/32` and diagonal data `oneLabelChi`.
 
 ## Main results
 
-* `verticalComponent_isBasisOfNormalTensors` proves that the normalized
-  component gives the one-label vertical BNT basis of `R`.
+* `verticalComponent_isNormalTensor` proves that the normalized component is a normal tensor.
 * `mpo_verticalComponent` identifies the closed operators of the component with the
   pure-state density matrices of `A`.
 * `mpvOverlap_A_eq_wMat_pow_trace` identifies the component square coefficient
@@ -184,225 +182,11 @@ theorem verticalComponent_isNormalTensor : verticalComponent.IsNormalTensor :=
   MPSTensor.isNormalTensor_of_isNormal_leftCanonical verticalComponent
     verticalComponent_isNormal verticalComponent_isLeftCanonical
 
-/-- The constant physical letter used to witness a nonzero component MPV. -/
-private def verticalZeroLetter : Fin 4 × Fin 4 :=
-  ((0 : Fin 4), (0 : Fin 4))
-
-private theorem verticalComponent_mpv_zeroLoop (N : ℕ) (hN : 0 < N) :
-    MPTensor.mpv verticalComponent (fun _ : Fin N ↦ verticalZeroLetter) =
-      (16 / 25 : ℂ) ^ N := by
-  rw [MPSTensor.mpv_const_eq_trace_pow]
-  have hletter : verticalComponent verticalZeroLetter =
-      (16 / 25 : ℂ) • Matrix.single (0 : Fin 4) (0 : Fin 4) 1 := by
-    rw [verticalZeroLetter, verticalComponent_apply]
-    simp only [sVal, aRow, aCol]
-    rw [show bondEquiv ((0 : Fin 2), (0 : Fin 2)) = (0 : Fin 4) by rfl]
-    norm_num
-  rw [hletter, smul_pow]
-  have hE : IsIdempotentElem (Matrix.single (0 : Fin 4) (0 : Fin 4) (1 : ℂ)) := by
-    simp [IsIdempotentElem, Matrix.single_mul_single_same]
-  rw [hE.pow_eq (Nat.ne_of_gt hN), Matrix.trace_smul, Matrix.trace_single_eq_same, smul_eq_mul,
-    mul_one]
-
-/-- The normalized vertical component is the singleton CPSV basis of normal tensors. -/
-theorem verticalComponent_isBasisOfNormalTensors :
-    MPSTensor.IsBasisOfNormalTensors (verticalTensor R)
-      (fun _ : Fin 1 ↦ ⟨4, verticalComponent⟩) := by
-  refine {
-    blocks_normal := fun _ ↦ verticalComponent_isNormalTensor
-    spans_mpv := ?_
-    eventually_li := ?_
-  }
-  · intro N _hN
-    refine ⟨fun _ ↦ (25 / 32 : ℂ) ^ N, ?_⟩
-    intro σ
-    simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
-    rw [verticalTensor_R_eq_smul_verticalComponent]
-    change MPTensor.mpv (fun i ↦ (25 / 32 : ℂ) • verticalComponent i) σ = _
-    exact MPSTensor.mpv_smul (25 / 32 : ℂ) verticalComponent σ
-  · refine ⟨0, ?_⟩
-    intro N hN
-    apply LinearIndependent.of_subsingleton (i := (0 : Fin 1))
-    intro hzero
-    have hcomponent := congrArg
-      (fun v : MPSTensor.MPVSpace (Fin 4 × Fin 4) N ↦ v (fun _ : Fin N ↦ verticalZeroLetter)) hzero
-    have hpow : (16 / 25 : ℂ) ^ N ≠ 0 := pow_ne_zero N (by norm_num)
-    apply hpow
-    simpa only [MPSTensor.mpvState_apply, verticalComponent_mpv_zeroLoop N hN,
-      PiLp.zero_apply] using hcomponent
-
-private abbrev oneLabelBondDim : Fin 1 → ℕ := fun _ ↦ 4
-private abbrev oneLabelMultiplicity : Fin 1 → ℕ := fun _ ↦ 1
-private def oneLabelWeight : (α : Fin 1) → Fin (oneLabelMultiplicity α) → ℂ :=
-  fun _ _ ↦ 25 / 32
-private def oneLabelVerticalFamily :
-    (α : Fin 1) → MPOTensor 4 (oneLabelBondDim α) :=
-  fun _ ↦ verticalComponent
-
-private abbrev OneLabelRetainedCoordinate :=
-  Fin (∑ q : Fin (∑ α : Fin 1, oneLabelMultiplicity α),
-    verticalCopyDim oneLabelBondDim oneLabelMultiplicity q)
-
-private def oneLabelSectorCoordinateEquiv :
-    (Σ α : Fin 1, Fin (oneLabelMultiplicity α) ×
-      Fin (oneLabelBondDim α)) ≃ Fin 4 where
-  toFun x := x.2.2
-  invFun i := ⟨0, (0, i)⟩
-  left_inv x := by
-    rcases x with ⟨α, q, i⟩
-    fin_cases α
-    fin_cases q
-    rfl
-  right_inv _ := rfl
-
-private def oneLabelRetainedCoordinateEquiv : OneLabelRetainedCoordinate ≃ Fin 4 :=
-  (verticalSectorFinEquiv oneLabelBondDim oneLabelMultiplicity).symm.trans
-    oneLabelSectorCoordinateEquiv
-
-private theorem oneLabelRetainedCoordinateEquiv_apply (x : OneLabelRetainedCoordinate) :
-    oneLabelRetainedCoordinateEquiv x = x := by
-  fin_cases x <;> rfl
-
-/-- The identity coordinate matrix on the four-dimensional vertical space. -/
-noncomputable def oneLabelVerticalCoisometry :
-    Matrix OneLabelRetainedCoordinate (Fin 4) ℂ :=
-  Matrix.reindex oneLabelRetainedCoordinateEquiv.symm (Equiv.refl (Fin 4))
-    (1 : Matrix (Fin 4) (Fin 4) ℂ)
-
-private theorem oneLabelVerticalCoisometry_apply
-    (x : OneLabelRetainedCoordinate) (i : Fin 4) :
-    oneLabelVerticalCoisometry x i =
-      if oneLabelRetainedCoordinateEquiv x = i then 1 else 0 := by
-  simp [oneLabelVerticalCoisometry, Matrix.reindex_apply, Matrix.one_apply]
-
-private theorem oneLabel_verticalAssembledTensor :
-    verticalAssembledTensor oneLabelBondDim oneLabelMultiplicity
-      oneLabelWeight oneLabelVerticalFamily =
-        (25 / 32 : ℂ) • verticalComponent := by
-  let e : (Σ _k : Fin 1, Fin 4) ≃ Fin 4 := finSigmaFinEquiv
-  have hsymm (i : Fin 4) : e.symm i = ⟨0, i⟩ := by
-    apply e.injective
-    rw [e.apply_symm_apply]
-    ext
-    exact (@finSigmaFinEquiv_one (fun _ : Fin 1 ↦ 4) ⟨(0 : Fin 1), i⟩).symm
-  funext v
-  ext i j
-  simp only [verticalAssembledTensor, verticalCopyWeights, verticalCopyBlocks,
-    verticalCopyDim, MPTensor.toTensorFromBlocks, oneLabelWeight,
-    oneLabelVerticalFamily]
-  change (Matrix.reindex e e
-      (Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-        (25 / 32 : ℂ) • verticalComponent v))) i j =
-          ((25 / 32 : ℂ) • verticalComponent v) i j
-  change Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-      (25 / 32 : ℂ) • verticalComponent v) (e.symm i) (e.symm j) =
-    ((25 / 32 : ℂ) • verticalComponent v) i j
-  calc
-    _ = Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-        (25 / 32 : ℂ) • verticalComponent v) ⟨0, i⟩ ⟨0, j⟩ :=
-      congrArg₂ (Matrix.blockDiagonal' (fun _k : Fin 1 ↦
-        (25 / 32 : ℂ) • verticalComponent v)) (hsymm i) (hsymm j)
-    _ = _ := Matrix.blockDiagonal'_apply_eq
-      (fun _k : Fin 1 ↦ (25 / 32 : ℂ) • verticalComponent v) 0 i j
-
-private theorem oneLabelMultiplicity_pos (α : Fin 1) :
-    0 < oneLabelMultiplicity α := by simp
-
-private theorem oneLabelWeight_pos (α : Fin 1) (q : Fin (oneLabelMultiplicity α)) :
-    (0 : ℂ) < oneLabelWeight α q := by
-  norm_num [oneLabelWeight]
-
-private theorem oneLabelVerticalCoisometry_coisometry :
-    oneLabelVerticalCoisometry * oneLabelVerticalCoisometryᴴ =
-      (1 : Matrix OneLabelRetainedCoordinate OneLabelRetainedCoordinate ℂ) := by
-  ext x y
-  simp [Matrix.mul_apply, Matrix.conjTranspose_apply,
-    oneLabelVerticalCoisometry_apply, Matrix.one_apply]
-
-private theorem oneLabelRetainedCoordinate_reindex_eq_self
-    (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    Matrix.reindex oneLabelRetainedCoordinateEquiv.symm
-      oneLabelRetainedCoordinateEquiv.symm X = X := by
-  ext x y
-  simp [Matrix.reindex_apply, oneLabelRetainedCoordinateEquiv_apply]
-
-private theorem oneLabelVerticalCoisometry_conj
-    (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    oneLabelVerticalCoisometry * X * oneLabelVerticalCoisometryᴴ =
-      Matrix.reindex oneLabelRetainedCoordinateEquiv.symm
-        oneLabelRetainedCoordinateEquiv.symm X := by
-  ext x y
-  simp [Matrix.mul_apply, Matrix.conjTranspose_apply,
-    oneLabelVerticalCoisometry_apply, Matrix.reindex_apply]
-
-private theorem oneLabelVerticalCoisometry_conjTranspose :
-    (oneLabelVerticalCoisometryᴴ :
-      Matrix (Fin 4) OneLabelRetainedCoordinate ℂ) =
-      Matrix.reindex (Equiv.refl (Fin 4))
-        oneLabelRetainedCoordinateEquiv.symm
-        (1 : Matrix (Fin 4) (Fin 4) ℂ) := by
-  ext i x
-  rw [Matrix.conjTranspose_apply, oneLabelVerticalCoisometry_apply]
-  change star (if oneLabelRetainedCoordinateEquiv x = i then 1 else 0) =
-    if i = oneLabelRetainedCoordinateEquiv x then 1 else 0
-  by_cases h : oneLabelRetainedCoordinateEquiv x = i
-  · simp [h]
-  · simp [h, Ne.symm h]
-
-private theorem oneLabelVerticalCoisometry_reconstruction
-    (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    oneLabelVerticalCoisometryᴴ *
-      Matrix.reindex oneLabelRetainedCoordinateEquiv.symm
-        oneLabelRetainedCoordinateEquiv.symm X *
-      oneLabelVerticalCoisometry = X := by
-  rw [oneLabelVerticalCoisometry_conjTranspose, oneLabelVerticalCoisometry]
-  have hleft :
-      Matrix.reindex (Equiv.refl (Fin 4)) oneLabelRetainedCoordinateEquiv.symm
-          (1 : Matrix (Fin 4) (Fin 4) ℂ) *
-        Matrix.reindex oneLabelRetainedCoordinateEquiv.symm
-          oneLabelRetainedCoordinateEquiv.symm X =
-      Matrix.reindex (Equiv.refl (Fin 4)) oneLabelRetainedCoordinateEquiv.symm
-        ((1 : Matrix (Fin 4) (Fin 4) ℂ) * X) := by
-    simpa only [Matrix.coe_reindexLinearEquiv] using
-      Matrix.reindexLinearEquiv_mul ℂ ℂ
-        (Equiv.refl (Fin 4)) oneLabelRetainedCoordinateEquiv.symm
-        oneLabelRetainedCoordinateEquiv.symm
-        (1 : Matrix (Fin 4) (Fin 4) ℂ) X
-  rw [hleft]
-  have hright :
-      Matrix.reindex (Equiv.refl (Fin 4)) oneLabelRetainedCoordinateEquiv.symm
-          ((1 : Matrix (Fin 4) (Fin 4) ℂ) * X) *
-        Matrix.reindex oneLabelRetainedCoordinateEquiv.symm
-          (Equiv.refl (Fin 4)) (1 : Matrix (Fin 4) (Fin 4) ℂ) =
-      Matrix.reindex (Equiv.refl (Fin 4)) (Equiv.refl (Fin 4))
-        (((1 : Matrix (Fin 4) (Fin 4) ℂ) * X) * 1) := by
-    simpa only [Matrix.coe_reindexLinearEquiv] using
-      Matrix.reindexLinearEquiv_mul ℂ ℂ
-        (Equiv.refl (Fin 4)) oneLabelRetainedCoordinateEquiv.symm
-        (Equiv.refl (Fin 4))
-        ((1 : Matrix (Fin 4) (Fin 4) ℂ) * X)
-        (1 : Matrix (Fin 4) (Fin 4) ℂ)
-  rw [hright]
-  simp [Matrix.reindex_apply]
-
-private theorem R_vertical_forward (v : Fin 4 × Fin 4) :
-    oneLabelVerticalCoisometry * verticalTensor R v *
-        oneLabelVerticalCoisometryᴴ =
-      verticalAssembledTensor oneLabelBondDim oneLabelMultiplicity
-        oneLabelWeight oneLabelVerticalFamily v := by
-  rw [oneLabel_verticalAssembledTensor, verticalTensor_R_eq_smul_verticalComponent,
-    oneLabelVerticalCoisometry_conj, oneLabelRetainedCoordinate_reindex_eq_self]
-
-private theorem R_vertical_reconstruction (v : Fin 4 × Fin 4) :
-    verticalTensor R v = oneLabelVerticalCoisometryᴴ *
-      verticalAssembledTensor oneLabelBondDim oneLabelMultiplicity
-        oneLabelWeight oneLabelVerticalFamily v *
-      oneLabelVerticalCoisometry := by
-  rw [oneLabel_verticalAssembledTensor, verticalTensor_R_eq_smul_verticalComponent]
-  have h := oneLabelVerticalCoisometry_reconstruction
-    ((25 / 32 : ℂ) • verticalComponent v)
-  rw [oneLabelRetainedCoordinate_reindex_eq_self] at h
-  exact h.symm
+/-- The vertical tensor of `R` is `25/32` times the normalized vertical component, which gives its
+vertical canonical decomposition with one label. -/
+noncomputable def R_verticalDecomposition : CPSVVerticalDecomposition R :=
+  .ofNormalTensor verticalComponent_isNormalTensor (ω := 25 / 32) (by norm_num) 1 (by simp)
+    fun v ↦ by simp [verticalTensor_R_eq_smul_verticalComponent]
 
 /-- The concrete vertical component operator is the pure-state density matrix of `A`. -/
 theorem mpo_verticalComponent (L : ℕ) :
@@ -486,12 +270,12 @@ theorem mpvOverlap_A_eq_wMat_pow_trace (L : ℕ) (hL : 0 < L) :
       simp
 
 private theorem oneLabel_sameLengthProduct :
-    (verticalBNTOperatorFamily (D := 4) oneLabelVerticalFamily).HasSameLengthProductForm
+    (verticalBNTOperatorFamily fun _ : Fin 1 ↦ verticalComponent).HasSameLengthProductForm
       oneLabelCoeffs := by
   intro L hL α β
   fin_cases α
   fin_cases β
-  simp only [verticalBNTOperatorFamily_operator, oneLabelVerticalFamily,
+  simp only [verticalBNTOperatorFamily_operator,
     Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
   rw [mpo_verticalComponent, pureState_mul_self,
     mpvOverlap_A_eq_wMat_pow_trace L hL,
@@ -499,11 +283,11 @@ private theorem oneLabel_sameLengthProduct :
   congr 2
 
 private theorem oneLabel_idempotent :
-    (verticalBNTTraceScalarFamily oneLabelWeight).HasIdempotentCoefficientForm
+    (verticalBNTTraceScalarFamily fun _ (_ : Fin 1) ↦ (25 / 32 : ℂ)).HasIdempotentCoefficientForm
       oneLabelCoeffs := by
   intro γ
   fin_cases γ
-  simp only [verticalBNTTraceScalarFamily_traceScalar, oneLabelWeight,
+  simp only [verticalBNTTraceScalarFamily_traceScalar,
     Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
   change (25 / 32 : ℂ) = oneLabelCoeffs.coeff 1 0 0 0 *
     ((25 / 32 : ℂ) * (25 / 32 : ℂ))
@@ -512,29 +296,17 @@ private theorem oneLabel_idempotent :
 
 private noncomputable def R_oneLabelAlgebraClause :
     BNTAlgebraClause oneLabelCoeffs
-      (verticalBNTOperatorFamily (D := 4) oneLabelVerticalFamily)
-      (verticalBNTTraceScalarFamily oneLabelWeight) where
+      (verticalBNTOperatorFamily fun _ : Fin 1 ↦ verticalComponent)
+      (verticalBNTTraceScalarFamily fun _ (_ : Fin 1) ↦ (25 / 32 : ℂ)) where
   positiveChi := oneLabelChiTracePowerForm
   sameLengthProduct := oneLabel_sameLengthProduct
   idempotent := oneLabel_idempotent
 
 /-- The complete explicit one-label BNT algebra tensor clause for `R`. -/
 noncomputable def R_oneLabelBNTAlgebraTensorClause : BNTAlgebraTensorClause R where
-  labelCount := 1
-  bondDim := oneLabelBondDim
-  multiplicity := oneLabelMultiplicity
-  weight := oneLabelWeight
-  tensor := oneLabelVerticalFamily
-  verticalCoisometry := oneLabelVerticalCoisometry
-  multiplicity_pos := oneLabelMultiplicity_pos
-  weight_pos := oneLabelWeight_pos
-  coisometry := oneLabelVerticalCoisometry_coisometry
-  isBasisOfNormalTensors := verticalComponent_isBasisOfNormalTensors
-  forward := R_vertical_forward
-  reconstruction := R_vertical_reconstruction
+  __ := R_verticalDecomposition
   coeffs := oneLabelCoeffs
   algebraClause := R_oneLabelAlgebraClause
-
 
 end MPOTensor.RescalingStableLengthDependentRFP
 end

@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 import QICLean.Spectral.Gap.EigenvalueGap
 import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
-import TNLean.MPS.ParentHamiltonian.Continuity.CompactNormalParentGap
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalityChain
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+import TNLean.MPS.Tensor.Words.WordSpan
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 
 /-!
@@ -90,54 +97,6 @@ theorem exists_uniform_hamiltonian_translationInvariant_gap_of_compact_canonical
     (ManyBody.Interaction.posSemidef_hamiltonian_translationInvariant
       (Matrix.isPositive_toEuclideanLin_iff.mp (hParent x).isPositive))
     hκ hC hLowerN (hComparison N).2 (hGap x hx N hN)
-
-/-- The compact normal-family gap holds for continuous positive parent
-interactions at every fixed range \(R\ge D^4+1\), on all rings of \(N\ge R\) sites.
-Source: arXiv:1010.3732, Appendix A, single-block case;
-arXiv:0909.5347, lines 828--831. -/
-theorem exists_uniform_parentInteraction_gap_of_compact_isNormal_at_range
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D R : ℕ} [NeZero D]
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A)
-    (hNormal : ∀ x, Kraus.IsNormal (A x)) (hR : D ^ 4 + 1 ≤ R)
-    (H : X → Matrix (Fin R → α) (Fin R → α) ℂ)
-    (hH : Continuous H) (hParent : ∀ x, IsParentInteraction (A x) R (Matrix.toEuclideanLin (H x)))
-    {S : Set X} (hS : IsCompact S) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ S, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ := by
-  have hInj (x : X) : Kraus.IsNBlkInjective (A x) R :=
-    Kraus.isNBlkInjective_of_le (pow_pos (NeZero.pos D) 4)
-      (isNBlkInjective_pow_four_of_isNormal (A x) (hNormal x)) (by omega)
-  obtain ⟨γ, hγ, hGap⟩ :=
-    exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isNormal_at_range
-      A hA hNormal hR hS
-  obtain ⟨δ, hδ, h⟩ :=
-    exists_uniform_hamiltonian_translationInvariant_gap_of_compact_canonical_gap (N₀ := R) A
-      (continuous_map_groundSpace_starProjection_family A hA R hInj) H hH hParent hS hγ
-      fun x hx N _ hN ↦ (ManyBody.isGapped_zero_iff.mp (hGap x hx N hN)).2
-  exact ⟨δ, hδ, fun x hx N hN ↦
-    haveI : NeZero N := ⟨by omega⟩
-    h x hx N hN⟩
-
-/-- Compact normal families retain a common gap for continuous positive
-parent interactions at the explicit range \(D^4+1\). Source:
-arXiv:1010.3732, Appendix A, single-block case; arXiv:0909.5347, Theorem 1. -/
-theorem exists_uniform_parentInteraction_gap_of_compact_isNormal
-    {X : Type*} [TopologicalSpace X] {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D]
-    (A : X → MPTensor α (Fin D)) (hA : Continuous A)
-    (hNormal : ∀ x, Kraus.IsNormal (A x))
-    (H : X → Matrix (Fin (D ^ 4 + 1) → α) (Fin (D ^ 4 + 1) → α) ℂ)
-    (hH : Continuous H)
-    (hParent : ∀ x, IsParentInteraction (A x) (D ^ 4 + 1) (Matrix.toEuclideanLin (H x)))
-    {S : Set X} (hS : IsCompact S) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ S, ∀ (N : ℕ) (hN : D ^ 4 + 1 ≤ N),
-      haveI : NeZero N := ⟨by omega⟩;
-      ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-        (ManyBody.Interaction.translationInvariant N (H x)).hamiltonian) μ →
-          μ = 0 ∨ (δ : ℂ) ≤ μ :=
-  exists_uniform_parentInteraction_gap_of_compact_isNormal_at_range
-    A hA hNormal le_rfl H hH hParent hS
 
 /-- Continuous positive interactions for several blocks have a uniform gap
 at every range exceeding a common simultaneous injectivity length. Nonzero

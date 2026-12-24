@@ -4,30 +4,22 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: TNLean contributors
 -/
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-import TNLean.MPS.ParentHamiltonian.BulkObservable.PrimitiveLocalParentInteractionGap
-import TNLean.MPS.ParentHamiltonian.Gap.PrimitiveBlockOpenGapAllLengths
-
-import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
+import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
 
 /-!
 # Local commutator inequalities for primitive sectors of a multiblock tensor
 
-A centered interior observable in a distinguished primitive sector has
-vanishing projection onto the full sum of sector ground spaces. Together
-with a positive finite-volume gap, primitive convergence of the excitation
-norm and the local commutator energy gives a local commutator inequality.
-At a positive simultaneous injectivity length, the open-chain gap and
-kernel identity supply one positive constant for every sector and every
-centered local observable.
+A centered interior observable in a distinguished primitive sector has vanishing projection onto the
+full sum of sector ground spaces. Together with an eventual positive gap in finite volume, the
+limits of the excitation norm and of the local commutator energy give a local commutator inequality
+in that sector.
 
-Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6,
-lines 2649--2675; CPGSV21, arXiv:2011.12127, lines 2170--2172.
+Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and Section 6, lines 2649--2675;
+CPGSV21, arXiv:2011.12127, lines 2170--2172.
 
-**Scope restriction (finite-interval sector expectations):** The conclusions
-are stated for the consistent finite-interval expectations of normalized
-primitive sectors. The automatic existence results assume interaction range
-at least one more than a supplied simultaneous injectivity length. The
-completed-state and GNS formulations remain separate; see
+**Scope restriction (finite-interval sector expectations):** The inequalities concern the consistent
+finite-interval expectations of normalized primitive sectors; see
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 -/
 
@@ -38,7 +30,6 @@ open scoped Matrix Topology ComplexOrder InnerProductSpace
 
 namespace MPSTensor
 
-section FiniteFamily
 variable {ι : Type*} [Finite ι]
     {α : Type*} [Fintype α] [DecidableEq α] {D : ι → ℕ} [∀ i, NeZero (D i)]
 
@@ -49,8 +40,7 @@ theorem bulkObservable_iSup_groundSpace_projection_norm_sq_tendsto_zero
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {κ : Type*} {f : Filter κ} {ℓ r : κ → ℕ}
@@ -94,8 +84,7 @@ theorem multiblock_commutator_gap_of_bulkObservable_energy_limit
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (ω : ι) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ)
     (hcenter : observableInsertionExpectation (A ω) (ρ ω) X = 0)
     {ℓ r : ℕ → ℕ} (hℓ : Tendsto ℓ atTop atTop) (hr : Tendsto r atTop atTop)
@@ -149,8 +138,7 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
     (A : ∀ i, MPTensor α (Fin (D i)))
     (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
     (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i))
+    (hDistinct : BlocksNotGaugePhaseEquiv A)
     (ω : ι) {R k : ℕ} (h : Matrix (Fin R → α) (Fin R → α) ℂ)
     (hh : h.PosSemidef)
     (X : Matrix (Fin k → α) (Fin k → α) ℂ) (hR : 0 < R)
@@ -185,87 +173,5 @@ theorem multiblock_localCommutator_gap_of_openInteraction_gap
       (ManyBody.Interaction.posSemidef_hamiltonian_chainTranslates hh (N n)))
     hGap
     hKernel hGround hUnit hEnergy
-
-end FiniteFamily
-section BlockFamily
-variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ} [Nonempty α]
-    [∀ i, NeZero (D i)]
-
-/-- Every positive parent interaction of a weighted multiblock tensor has one
-positive local commutator constant for all primitive sectors and all centered
-local observables at range exceeding a supplied simultaneous injectivity length.
-The finite-volume gap, joint kernel, separation, and boundary approximants are
-derived internally. Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2
-and Section 6; CPGSV21, arXiv:2011.12127, lines 2170--2172. -/
-theorem exists_pos_multiblock_localCommutator_gap_of_isParentInteraction
-    (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
-    (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
-    (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R)
-    (h : Matrix (Fin R → α) (Fin R → α) ℂ)
-    (hh : IsParentInteraction (toTensorFromBlocks (μ := μ) A) R
-      (Matrix.toEuclideanLin h)) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ ω : Fin b, ∀ {k : ℕ}
-      (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → observableInsertionExpectation (A ω) (ρ ω) X = 0 →
-        γ * (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re ≤
-          (observableInsertionExpectation (A ω) (ρ ω) (localCommutatorObservable h X)).re := by
-  let T := toTensorFromBlocks (μ := μ) A
-  have hRpos : 0 < R := by omega
-  have hKernel : ∀ N, R ≤ N →
-      LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction T R N).hamiltonian) =
-          ((groundSpace T N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-    fun N hN =>
-      ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
-        μ A hμ hS hSpan hR hN
-  obtain ⟨δ, hδ, hcanonical⟩ :=
-    exists_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
-      μ A hμ hS hSpan hR
-  obtain ⟨γ, hγ, hgap⟩ :=
-    hh.exists_hamiltonian_chainTranslates_uniform_gap_of_canonical_gap hδ hcanonical
-  have hDistinct : ∀ i j, i ≠ j → ∀ h : D j = D i,
-      ¬ GaugePhaseEquiv (h ▸ A j) (A i) := fun i j hij h => by
-    simpa only [eqRec_eq_cast] using not_gaugePhaseEquiv_of_wordTupleSpanTop A hSpan i j hij h
-  refine ⟨γ, hγ, ?_⟩
-  intro ω k X _ hcenter
-  let N (n : ℕ) := (n + (R - 1) + k) + (R - 1 + n)
-  have hN : Tendsto N atTop atTop :=
-    tendsto_atTop_mono (fun n => by dsimp [N]; omega) tendsto_id
-  obtain ⟨ψ, hg, hu⟩ := (hP ω).exists_eventually_unit_map_groundSpace (hρ ω) N hN
-  apply multiblock_localCommutator_gap_of_openInteraction_gap
-    A ρ hP hρ hDistinct ω h (Matrix.isPositive_toEuclideanLin_iff.mp hh.isPositive) X hRpos
-    hcenter ψ
-  · exact Eventually.of_forall fun n => by
-      rw [hh.ker_hamiltonian_chainTranslates_eq_ker_parentChainInteraction,
-        hKernel (N n) (by dsimp [N]; omega), map_groundSpace_toTensorFromBlocks_eq_iSup μ A hμ]
-  · exact Eventually.of_forall fun n => hgap (N n) (by dsimp [N]; omega)
-  · exact Eventually.of_forall hg
-  · exact hu
-
-/-- The canonical parent interaction at simultaneous injectivity admits one
-positive commutator constant for all primitive sectors and all centered local
-observables. Source: Nachtergaele, arXiv:cond-mat/9410110, Theorem 1.2 and
-Section 6, lines 2649--2675. -/
-theorem exists_pos_multiblock_localCommutator_gap_of_wordTupleSpanTop
-    (μ : Fin b → ℂ) (A : ∀ i, MPTensor α (Fin (D i))) (hμ : ∀ i, μ i ≠ 0)
-    (ρ : ∀ i, Matrix (Fin (D i)) (Fin (D i)) ℂ)
-    (hP : ∀ i, Kraus.HasComplementaryFixedPointGap (A i) (ρ i)) (hρ : ∀ i, (ρ i).PosDef)
-    {S R : ℕ} (hS : 0 < S) (hSpan : WordTupleSpanTop A S) (hR : S + 1 ≤ R) :
-    ∃ γ : ℝ, 0 < γ ∧ ∀ ω : Fin b, ∀ {k : ℕ}
-      (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → observableInsertionExpectation (A ω) (ρ ω) X = 0 →
-        γ * (observableInsertionExpectation (A ω) (ρ ω) (Xᴴ * X)).re ≤
-          (observableInsertionExpectation (A ω) (ρ ω) (localCommutatorObservable
-            ((Matrix.toEuclideanCLM (n := (Fin R → α)) (𝕜 := ℂ)).symm
-              (((groundSpace (toTensorFromBlocks (μ := μ) A) R).map (WithLp.linearEquiv
-                  2 ℂ _).symm.toLinearMap))ᗮ.starProjection)
-            X)).re := by
-  let T := toTensorFromBlocks (μ := μ) A
-  let h := LinearMap.toMatrix' (parentInteraction T R)
-  exact exists_pos_multiblock_localCommutator_gap_of_isParentInteraction
-    μ A hμ ρ hP hρ hS hSpan hR h
-    (isParentInteraction_toEuclideanLin_toMatrix'_parentInteraction T R)
-
-end BlockFamily
 
 end MPSTensor

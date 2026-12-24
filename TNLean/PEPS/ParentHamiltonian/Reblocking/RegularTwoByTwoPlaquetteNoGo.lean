@@ -367,8 +367,6 @@ private theorem plaquetteEnergy_ge_five_of_two_ne_zero {w h d : ℕ} [NeZero w] 
     [Fact (2 < w)] [Fact (2 < h)] [NeZero d] {σ : TorusVertex w h → Fin d}
     {p₁ p₂ : TorusVertex w h} (hne : p₁ ≠ p₂) (h₁ : σ p₁ ≠ 0) (h₂ : σ p₂ ≠ 0) :
     5 ≤ plaquetteEnergy w h σ := by
-  have : Fact (1 < w) := ⟨by have := Fact.out (p := 2 < w); omega⟩
-  have : Fact (1 < h) := ⟨by have := Fact.out (p := 2 < h); omega⟩
   have hpair_inj : ∀ {n : ℕ} [NeZero n] [Fact (2 < n)] (x y : ZMod n),
       ({x, x - 1} : Finset (ZMod n)) = {y, y - 1} → x = y := by
     intro n _ _ x y hxy

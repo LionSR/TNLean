@@ -31,7 +31,7 @@ open scoped Matrix Kronecker BigOperators
 
 namespace SpinChain.PropagatesWithin
 
-open SpinSystem (quasiLocalStarAlgHom_ext_evenPair)
+open SpinSystem
 open SpinSystem.PropagatesWithin
 
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
@@ -159,9 +159,9 @@ theorem margolusAlternatingPairRule_translation
     (hω : PropagatesWithin ω (Finset.Icc (-1) 1))
     (hcov : TranslationCovariant ω) (t x : ℤ)
     (A : Matrix (Config α (evenPair (x + 1))) (Config α (evenPair (x + 1))) ℂ) :
-    ω (quasiLocalTranslation α t
+    ω (quasiLocalTranslation ℤ α t
       (matrixToQuasiLocalObservable α (evenPair (x + 1)) A)) =
-      quasiLocalTranslation α t
+      quasiLocalTranslation ℤ α t
         (margolusAlternatingPairRule hω x (margolusInputRule hω (x + 1) A)) := by
   rw [(translationCovariant_iff ω).mp hcov t,
     margolusAlternatingPairRule_input]

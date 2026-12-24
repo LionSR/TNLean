@@ -374,7 +374,8 @@ theorem exists_actionLMatrixGaugeEquiv_of_hasDerivAt
       rw [← hGG]; exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
     rw [hsum]; split_ifs <;> simp
   obtain ⟨L, hLpos, hSpan⟩ :=
-    MPSTensor.exists_positive_wordTupleSpanTop_of_isInjective (hInj γ hγ) hD (hne γ hγ)
+    MPSTensor.exists_positive_wordTupleSpanTop_of_isNormal (fun x ↦ (hInj γ hγ x).isNormal) hD
+      (hne γ hγ)
   have hAnal := actionLMatrix_analysis VF WF (VA γ) (WA γ)
     hF (hA γ hγ) (fun w ↦ (hInj γ hγ w).isNormal) hD a b x hLpos hSpan
   let coeff : FusionActionMultiplicity N M a b x y → ℂ :=

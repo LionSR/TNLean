@@ -25,12 +25,9 @@ local contraction identity; no state equality or Gram identity is assumed.
 Source: SCP10, arXiv:1001.3807, Theorem 6.16, `thm:anyons:move-fluxons`,
 lines 2270–2301, using the controlled permutation of lines 1961–1966.
 
-**Scope restriction (two-cycle block operation):** The statements take a chosen
-spanning tree and two distinct non-tree internal bonds. Instantiating the native
-six-vertex geometry and transporting the operation through arbitrary original
-G-isometric physical tensors remain separate. These auxiliary statements are
-not the full physical flux-moving theorem; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+**Scope restriction (two-cycle block operation):** The statements take a chosen spanning tree
+and two distinct non-tree internal bonds. These auxiliary statements are not the full physical
+flux-moving theorem; see `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
 open ManyBody (Edge)

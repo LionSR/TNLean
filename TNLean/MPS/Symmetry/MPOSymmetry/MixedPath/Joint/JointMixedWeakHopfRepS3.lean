@@ -76,18 +76,6 @@ private theorem omega3_sq_mul_sq : omega3 ^ 2 * omega3 ^ 2 = omega3 := by
   calc omega3 ^ 2 * omega3 ^ 2 = omega3 ^ 3 * omega3 := by ring
     _ = omega3 := by rw [omega3_cube, one_mul]
 
-private theorem omega3_pow4 : omega3 ^ 4 = omega3 := by
-  calc omega3 ^ 4 = omega3 ^ 3 * omega3 := by ring
-    _ = omega3 := by rw [omega3_cube, one_mul]
-
-private theorem omega3_pow5 : omega3 ^ 5 = omega3 ^ 2 := by
-  calc omega3 ^ 5 = omega3 ^ 3 * omega3 ^ 2 := by ring
-    _ = omega3 ^ 2 := by rw [omega3_cube, one_mul]
-
-private theorem omega3_pow6 : omega3 ^ 6 = 1 := by
-  calc omega3 ^ 6 = (omega3 ^ 3) ^ 2 := by ring
-    _ = 1 := by rw [omega3_cube, one_pow]
-
 private theorem invSqrtTwo_mul_add_self :
     Complex.invSqrtTwo * Complex.invSqrtTwo + Complex.invSqrtTwo * Complex.invSqrtTwo = 1 := by
   rw [Complex.invSqrtTwo_mul_self]; norm_num

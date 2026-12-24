@@ -71,10 +71,6 @@ open scoped Kronecker ComplexOrder MatrixOrder InnerProductSpace Matrix.Norms.L2
 
 open ManyBody (IsGapped groundSpace PlaneInteraction)
 
-namespace Matrix
-
-end Matrix
-
 namespace TNLean.PEPS.AreaLaw
 
 /-- Configurations of a region of a finite domain, with `q` levels at each site.

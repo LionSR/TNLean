@@ -141,12 +141,6 @@ def HasNNCPHGroundSpaces (B : MPTensor α (Fin D))
     {r : ℕ} {dim : Fin r → ℕ} (A : (j : Fin r) → MPTensor α (Fin (dim j))) : Prop :=
   ∀ N : ℕ, (hN : 2 < N) → haveI : NeZero N := ⟨by omega⟩; HasNNCPHGroundSpace B A N
 
-/-- The nearest-neighbor commuting condition is a special case of the commuting
-parent Hamiltonian (length two). -/
-theorem IsNNCPH.isCommutingParentHam {A : MPTensor α (Fin D)} {N : ℕ} (h : IsNNCPH A N) :
-    IsCommutingParentHam A 2 N :=
-  h
-
 /-- The full fixed-chain NNCPH ground-space condition includes length-two
 local-term commutation. -/
 theorem HasNNCPHGroundSpace.isNNCPH {B : MPTensor α (Fin D)}

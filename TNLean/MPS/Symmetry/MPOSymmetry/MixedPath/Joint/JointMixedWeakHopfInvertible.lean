@@ -52,16 +52,6 @@ variable {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} (D : JointMixedFusion
 -- `simp` would otherwise search for a nonemptiness instance of every index type it meets.
 attribute [-simp] Finset.univ_eq_empty Fintype.card_eq_zero
 
-private theorem isNormal_of_wordTupleSpanTop_one {d : ℕ} {D' : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D' x)} (hSpan : MPSTensor.WordTupleSpanTop A 1) (x : Fin s) :
-    Kraus.IsNormal (A x) := by
-  classical
-  have htop := (MPSTensor.wordTupleSpanTop_one_iff A).mp hSpan
-  refine Kraus.IsInjective.isNormal (top_unique fun M _ ↦ ?_)
-  have hmap := Submodule.apply_mem_span_image_of_mem_span (LinearMap.proj x)
-    (htop.symm ▸ Submodule.mem_top : Pi.single x M ∈ _)
-  rwa [LinearMap.proj_apply, Pi.single_eq_same, ← Set.range_comp] at hmap
-
 private theorem slice_mul_conjTranspose_bondDim_one {d χ : ℕ} {T : MPOTensor d χ} (hχ : χ = 1)
     (hRow : ∀ i j, ∑ k, T (i, k) * (T (j, k))ᴴ = if i = j then 1 else 0) :
     (Matrix.of fun p q : Fin d ↦ T (p, q) ⟨0, hχ ▸ Nat.zero_lt_one⟩ ⟨0, hχ ▸ Nat.zero_lt_one⟩) *
@@ -197,7 +187,7 @@ private theorem fusionSynthesis_norm_eq_actionL_norm {d' : ℕ} {D' : Fin s → 
       actionLMatrix WF' VA' WA' a b x₀ y p q₀ := by
   intro q₀ w'
   have hcross := MPOTensor.actionLMatrix_cross VF' WF' VA' WA' hF' hA'
-    (isNormal_of_wordTupleSpanTop_one hSpan') hD' a b x₀ y p q₀
+    (fun x ↦ (hSpan'.isInjective_one x).isNormal) hD' a b x₀ y p q₀
   set SA := sequentialActionAnalysis VA' a b x₀ (sequentialActionPathEquiv a b x₀ ⟨y, p⟩)
   set SS := sequentialActionSynthesis WA' a b x₀ (sequentialActionPathEquiv a b x₀ ⟨y, p⟩)
   set FS := fusionThenActionSynthesis WF' WA' a b x₀ (fusionActionPathEquiv a b x₀ ⟨y, q₀⟩)
@@ -298,7 +288,7 @@ theorem coproduct_conjTranspose_of_bondDim_one (hχ₀ : ∀ a, D.χ₀ a = 1) (
     obtain ⟨y, hya, _⟩ := unique_of_sum_eq_one (hM_row a z)
     let p : SequentialActionMultiplicity D.M a b x₀ y := ⟨z, ⟨0, by omega⟩, ⟨0, by omega⟩⟩
     have hLinv := MPOTensor.actionLMatrix_inverse D.VF₀ D.WF₀ D.VA₀ D.WA₀ D.hF₀ D.hA₀
-      (isNormal_of_wordTupleSpanTop_one D.hSpan₀) D.hD₀ a b x₀ y one_pos D.hSpan₀
+      (fun x ↦ (D.hSpan₀.isInjective_one x).isNormal) D.hD₀ a b x₀ y one_pos D.hSpan₀
     have ⟨q, _⟩ : ∃ q : FusionActionMultiplicity D.N D.M a b x₀ y, True := by
       by_contra hne; push Not at hne
       have h1 := congrFun (congrFun hLinv.1 p) p

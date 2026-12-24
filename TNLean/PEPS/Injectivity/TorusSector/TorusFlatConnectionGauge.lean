@@ -114,9 +114,6 @@ section Native
 
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 /-- Native rightward transport of an ordered torus bond assignment. -/
 def torusNativeRightTransport (u : Edge (torusGraph width height) → G)
     (v : TorusVertex width height) : G :=

@@ -435,7 +435,8 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:irreducible_form_ii_block_bondDim_ne_zero,thm:irreducible_left_canonical_periodic,thm:psd_fp_unique_irred,thm:transfer_map_irreducible_of_tensor,thm:transfer_cp}
+    \uses{lem:irreducible_form_ii_block_bondDim_ne_zero, thm:irreducible_left_canonical_periodic,
+        thm:transfer_map_irreducible_of_tensor, thm:transfer_cp}
     Since $D>0$, Lemma~\ref{thm:irreducible_left_canonical_periodic} gives a
     positive period $m$ making $A$ an $m$-periodic tensor. Let $\rho$ be the
     diagonal positive-definite trace-one fixed point of $\E_A$. Because
@@ -444,7 +445,7 @@ versions (Corollary~\ref{cor:periodic_ft_arbitrary}).
     $\rho=\diag(\lambda_0,\ldots,\lambda_{D-1})$ and
     $\sum_{a=0}^{D-1}\lambda_a=\tr(\rho)=1$. If $\sigma\ge 0$ satisfies
     $\tr(\sigma)=1$ and $\E_A(\sigma)=\sigma$, then
-    Theorem~\ref{thm:psd_fp_unique_irred} gives $\sigma=c\rho$ for some
+    Theorem~\cite[``Irreducible eigenvector uniqueness for positive maps'']{QICLean2026Blueprint} gives $\sigma=c\rho$ for some
     $c\in\C$; taking traces yields $1=\tr(\sigma)=c\tr(\rho)=c$, hence
     $\sigma=\rho$.
 \end{proof}

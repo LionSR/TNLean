@@ -35,9 +35,6 @@ namespace TNLean.PEPS
 variable {width height d : ℕ} [NeZero width] [NeZero height]
 variable [Fact (2 < width)] [Fact (2 < height)]
 
-local instance : Fact (1 < width) := ⟨by have := Fact.out (p := 2 < width); omega⟩
-local instance : Fact (1 < height) := ⟨by have := Fact.out (p := 2 < height); omega⟩
-
 /-- The rectangular boundary-count entropy bound for arbitrary tensors.
 Source: CPGSV21, Section II.A.3, PEPS area law at line 445. -/
 theorem entropy_torusRectangle_le_perimeter

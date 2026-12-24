@@ -29,6 +29,7 @@ lines 1387--1451.
 -/
 
 open MPTensor SpinChain
+open SpinSystem (quasiLocalTranslation)
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor
@@ -279,9 +280,9 @@ private theorem evalWord_zero_eq_zero {D : ℕ} (B : MPSTensor d D) (hB : ∀ s,
 without changing its coordinate matrix. -/
 theorem quasiLocalTranslation_quasiLocalIntervalObservable_eq [NeZero d]
     (a b : ℤ) (N : ℕ) (X : Matrix (Cfg d N) (Cfg d N) ℂ) :
-    quasiLocalTranslation (Fin d) b (quasiLocalIntervalObservable (Fin d) a N X) =
+    quasiLocalTranslation ℤ (Fin d) b (quasiLocalIntervalObservable (Fin d) a N X) =
       quasiLocalIntervalObservable (Fin d) (a + b) N X := by
-  change quasiLocalTranslation (Fin d) b
+  change quasiLocalTranslation ℤ (Fin d) b
     (quasiLocalObservable (Fin d) (finiteChainRegion a N)
       ((intervalCoordinates (Fin d) a N).symm X)) = _
   rw [quasiLocalTranslation_intervalCoordinates, StarAlgEquiv.apply_symm_apply]
@@ -562,7 +563,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
     [NeZero d] (T : MPSTensor d k) (ω : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ)
     (hω : ω ∈ quasiLocalStateSpace (Fin d))
     (hTrans : ∀ (b : ℤ) (X : QuasiLocalAlgebra (Fin d)),
-      ω (quasiLocalTranslation (Fin d) b X) = ω X)
+      ω (quasiLocalTranslation ℤ (Fin d) b X) = ω X)
     (hSupp : ∀ (a : ℤ) (n : ℕ),
       ω (quasiLocalIntervalObservable (Fin d) a n (groundSpaceProjectionMatrix T n)) = 1) :
     ∃ (r : ℕ) (_ : 0 < r) (bdim : Fin r → ℕ), (∀ j, 0 < bdim j) ∧ (∑ j, bdim j) ≤ k ∧

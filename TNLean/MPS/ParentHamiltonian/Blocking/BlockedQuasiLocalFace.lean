@@ -6,6 +6,7 @@ Authors: TNLean contributors
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.MultiblockQuasiLocalSupport
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedGroundSpaceProjection
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.BlockedQuasiLocalSupport
+import TNLean.MPS.CanonicalForm.BNT.Separation
 
 /-!
 # Supported states from an exact blocked primitive representation
@@ -25,9 +26,8 @@ state spaces, not only their translation-invariant subsets.
 
 **Scope restriction (exact blocked representation):** The classification
 assumes the displayed equality of every blocked finite-chain space with the
-joint primitive-sector space. Existence of this representation from periodic
-tensor data is a separate result. Identification with an arbitrary GVBS
-construction in the source remains separate; see
+joint primitive-sector space. The passage from a general GVBS presentation, and
+from periodic tensors, to such a representation is described in
 docs/paper-gaps/nachtergaele96_infinite_volume_ground_projection.tex.
 The first two support-transport results require no primitive-sector hypothesis.
 
@@ -87,8 +87,7 @@ theorem groundSpace_supported_iff_convex_combination_of_blocked_primitive_family
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
@@ -122,8 +121,7 @@ theorem isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
     (B : ∀ j, MPTensor (Fin L → α) (Fin (E j))) (hμ : ∀ j, μ j ≠ 0)
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : ∀ i j, i ≠ j → ∀ e : E j = E i,
-      ¬ GaugePhaseEquiv (e ▸ B j) (B i))
+    (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap) =
       ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ

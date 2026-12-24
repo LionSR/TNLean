@@ -99,6 +99,26 @@ theorem MPVPhaseClassData.exists_unitary_sectorDecomposition
     (by rwa [Matrix.conjTranspose_conjTranspose])
     (by simpa only [Matrix.conjTranspose_conjTranspose] using h)
 
+open scoped ComplexOrder in
+/-- Every tensor has the same vectors, at every positive length, as a sum of left-canonical periodic
+blocks grouped into pairwise non-repeated representatives, of at most the same bond dimension.
+
+Source: arXiv:1708.00029, Proposition 2.1 (`thm:irr`, lines 266--271) and `eq:bdnr`,
+lines 286--305. -/
+theorem exists_periodic_sectorDecomposition {D : ℕ} (A : MPTensor α (Fin D)) :
+    ∃ (P : SectorDecomposition α) (period : Fin P.basisCount → ℕ),
+      (∀ j, IsPeriodic (period j) (P.basis j)) ∧
+      (∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) ∧
+      P.totalDim ≤ D ∧ SameMPV₂Pos A P.toTensor := by
+  obtain ⟨r, dim, μ, blocks, period, hPer, hμ, _, hSame, hDim⟩ :=
+    exists_periodic_blockDecomposition A
+  let classes := mpvPhaseClassData blocks
+  obtain ⟨ξ, hξ, hTotal, hGroup, -⟩ :=
+    classes.exists_unitary_sectorDecomposition μ (fun k ↦ (hμ k).ne') hPer
+  exact ⟨classes.toSectorDecomposition μ ξ (fun k ↦ (hμ k).ne') hξ, _,
+    fun j ↦ hPer (classes.repr j), classes.not_hetRepeatedBlocks, hTotal.trans_le hDim,
+    hSame.trans hGroup⟩
+
 /-- If a weighted sum of left-canonical periodic blocks has the same positive-length
 vectors as a non-repeated periodic decomposition with unit-modulus weights, all
 original weights have modulus one. Grouping repeated blocks is constructed here,

@@ -14,13 +14,11 @@ matrices are semi-regular, so the general semi-regular closure theorem gives non
 and independence for every regular G-injective site map, without a local isometry
 assumption.
 
-**Scope restriction (regular virtual representation):** the commuting-family independence
-result is the regular-representation part of Schuch, Cirac, and Pérez-García,
-arXiv:1001.3807, Theorem 5.9, source lines 1582–1621. Identification with the
-parent-Hamiltonian ground space remains separate; see
-`docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`. Independence for
-noncommuting classes is an auxiliary extension of the closure-vector argument, not a
-ground-state assertion. Rectangular and size-one tori are algebraic extensions.
+**Scope restriction (regular virtual representation):** the commuting-family independence result
+is the regular-representation part of Schuch, Cirac, and Pérez-García, arXiv:1001.3807, Theorem
+5.9, source lines 1582–1621. See `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
+Independence for noncommuting classes is an auxiliary extension of the closure-vector argument,
+not a ground-state assertion. Rectangular and size-one tori are algebraic extensions.
 
 ## References
 

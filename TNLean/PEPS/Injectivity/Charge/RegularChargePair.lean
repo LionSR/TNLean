@@ -210,7 +210,6 @@ theorem normalizedRegularBraidedChargePairCoefficient_normSq
   rw [hn]
   simp [pow_two]
 
-
 omit [DecidableEq G] in
 /-- The normalized actual charge-pair vector has unit squared norm.
 Source: SCP10, lines 2505–2535; auxiliary accessible-coordinate normalization. -/
@@ -227,7 +226,6 @@ theorem normalizedRegularChargePairCoefficient_normSq
     regularChargePairCoefficient σ.character p = (Nat.card G : ℂ)^2 from
       regularChargePairCoefficient_normSq σ hσ p]
   simp [pow_two]
-
 
 omit [DecidableEq G] in
 /-- A nontrivial irreducible charge-pair vector is orthogonal to the normalized
@@ -363,10 +361,10 @@ section RegularChargeReferencePreparation
 /-!
 ## Symmetric preparation on the two internal reference labels
 
-The normalized uniform vector and normalized correlated charge-pair coefficient
-are invariant under simultaneous left translation. Their exchange is therefore
-unitary and commutes with that translation. This is the reference-coordinate
-operation needed by the actual six-site block, not yet its physical realization.
+The normalized uniform vector and normalized correlated charge-pair coefficient are invariant
+under simultaneous left translation. Their exchange is therefore unitary and commutes with that
+translation. This is the reference-coordinate operation needed by the six-site block, not its
+physical realization.
 Source: SCP10, arXiv:1001.3807, charge-pair creation, lines 2505–2558.
 -/
 

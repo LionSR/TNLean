@@ -26,8 +26,8 @@
     output is therefore independent of its length. This is a finite
     complete-block consequence of
     the standard-form and finite-conjugation formulas in
-    \cite[lines~603--622 and~2300--2306]{Cirac2017MPU}, under the scope restriction and remaining
-    assembly recorded in \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~603--622 and~2300--2306]{Cirac2017MPU}, for a given standard form; the
+    source statement is Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
     Fixing all exterior indices gives the already derived three-block
@@ -63,8 +63,7 @@
     In particular, the local output is independent of both residual
     lengths, and no divisibility condition on $N$ is imposed.
     This is the one-window finite-conjugation consequence of
-    \cite[lines~2300--2306]{Cirac2017MPU}, with the remaining scope recorded
-    in \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     The actual direct-block equivalence identifies the three complete
@@ -96,11 +95,8 @@
         = I_p\otimes O_k(A)\otimes I_s .
     \]
     Both window matrices are independent of $p$ and $s$. Tensor factors
-    are written in the original order of the sites. This is the finite
-    buffering identity underlying
-    \cite[lines~2300--2306]{Cirac2017MPU}; finite-region assembly is
-    given below, with the inverse and completion scope recorded in
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    are written in the original order of the sites. This is the finite buffering
+    identity underlying \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     Separate the prefix and suffix words from the complete central
@@ -163,10 +159,7 @@
     represents exactly the local observable $O_k(A)$ in the algebraic
     local algebra. Consequently its value is independent of both
     buffers, including the position and length of the ambient interval.
-    This is the one-window instance of
-    \cite[lines~2300--2306]{Cirac2017MPU}; finite-region assembly is
-    given below, with the inverse and completion scope recorded in
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    This is the one-window instance of \cite[lines~2300--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     Equality of the complementary coordinates is precisely equality
@@ -193,10 +186,8 @@
     input inclusion represents this fixed output in the algebraic
     local algebra. Thus the complete algebra on the central $2k$
     sites is covered, rather than a chosen family of coefficient
-    slices. Finite-region generation is derived below; the inverse
-    family and completion remain separate from this instance of
-    \cite[lines~2300--2306]{Cirac2017MPU}; see
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    slices. This is an instance of \cite[lines~2300--2306]{Cirac2017MPU}; finite regions
+    are treated in Lemma~\ref{thm:mpu_finite_heisenberg_arbitrary_region_compatibility}.
 \end{lemma}
 \begin{proof}\leanok
     The direct-block decoding bijection identifies the middle input
@@ -227,10 +218,8 @@
     homomorphism from $\mathcal A_\Lambda$ into the algebraic local
     algebra. In particular a symmetric buffer of radius $4k$ suffices.
     This is derived compatibility for the supplied standard form in
-    \cite[lines~2300--2306]{Cirac2017MPU}. Construction of that form from
-    a bare MPU, the inverse family, completion, and the source radius
-    remain separate as recorded in
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~2300--2306]{Cirac2017MPU}. A general MPU, the inverse and the source
+    radius are treated in Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
     For $x\in\Lambda$, place its one-site algebra in the complete central
@@ -265,9 +254,7 @@
     physical operator norm. The forward family is built from the
     actual finite MPU operators; compatibility and norm preservation
     are conclusions. This gives the forward algebraic-local part of
-    \cite[lines~2292--2306]{Cirac2017MPU}; the inverse and completed
-    automorphism remain separate as in
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~2292--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     The largest absolute site coordinate of a finite support is finite.
@@ -301,9 +288,8 @@
     sufficiently buffered ambient interval, without imposing divisibility
     on its length. No inverse or surjectivity is
     assumed. This supplies the completed forward map in
-    \cite[lines~2296--2306]{Cirac2017MPU}; the inverse and full source
-    automorphism statement remain separate as in
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~2296--2306]{Cirac2017MPU}; the automorphism is
+    Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
     Norm preservation makes the actual algebraic-local homomorphism an
@@ -316,12 +302,12 @@
 
 \begin{lemma}[Finite one-site generation and inverse support reflection]
     \label{lem:mpu_singleton_generation_and_inverse_reflection}
-    \lean{SpinChain.range_localObservable_empty_le,
-        SpinChain.range_localObservable_le_of_singletons,
-        SpinChain.commute_localObservable_of_singletons,
-        SpinChain.mem_range_localInclusion_iff_commute_outside_singletons,
-        SpinChain.inverse_mem_range_localInclusion_of_forward_commute,
-        SpinChain.inverse_mem_range_localInclusion_of_forward_support}
+    \lean{SpinSystem.range_localObservable_empty_le,
+        SpinSystem.range_localObservable_le_of_singletons,
+        SpinSystem.commute_localObservable_of_singletons,
+        SpinSystem.mem_range_localInclusion_iff_commute_outside_singletons,
+        SpinSystem.inverse_mem_range_localInclusion_of_forward_commute,
+        SpinSystem.inverse_mem_range_localInclusion_of_forward_support}
     \leanok
     The one-site algebras generate every finite local algebra; the empty
     local algebra consists of scalars. An observable on a finite region
@@ -492,8 +478,7 @@
     Covariance is derived from the actual homogeneous finite operators;
     no covariance or inverse hypothesis is supplied. This is the
     forward translation statement in
-    \cite[lines~2292--2306]{Cirac2017MPU}, with the source restriction
-    recorded in \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~2292--2306]{Cirac2017MPU}.
 \end{lemma}
 \begin{proof}\leanok
     Canonical translation and consecutive coordinates give the same
@@ -524,10 +509,8 @@
     The same support statement holds before completion in the algebraic
     local algebra. No output support or inverse property is supplied
     as a hypothesis. This is the forward propagation ingredient of
-    \cite[lines~2298--2306]{Cirac2017MPU}, with the radius expressed
-    in the supplied block length. Its bond-dimension bound and inverse
-    assembly remain separate as in
-    \cite{gap:mpu_qca_complete_block_heisenberg_scope}.
+    \cite[lines~2298--2306]{Cirac2017MPU}, with the radius expressed in the supplied
+    block length. The bond-dimension bound is in Theorem~\ref{thm:mpu_actual_qca}.
 \end{lemma}
 \begin{proof}\leanok
     For a one-site observable at $x$, choose the actual chain

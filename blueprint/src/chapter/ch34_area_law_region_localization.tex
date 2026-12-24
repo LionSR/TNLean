@@ -75,7 +75,8 @@
     constants of Definition~\ref{def:area_graph_ball_localization_constants}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:quasilocal-lr,thm:qc_commutator_norm_bound,thm:qc_commutator_reverse_evolution,lem:qc_site_expectation_properties,lem:qc_site_expectation_commutator,def:area_graph_ball_localization_constants}
+    \uses{lem:quasilocal-lr, thm:qc_commutator_norm_bound, thm:qc_commutator_reverse_evolution,
+        def:area_graph_ball_localization_constants}
     Let $C_0=C_0(R)$, $v=v(R,J)$ and $c=1/2$. By
     Theorem~\ref{lem:quasilocal-lr}, the singleton localization estimate holds
     with these constants.
@@ -89,7 +90,7 @@
         \|[\tau_t(A),U]\|=\|[A,D]\|
         \leq2C_0\|A\|e^{v|t|-cl}.
     \end{align*}
-    Lemma~\ref{lem:qc_site_expectation_commutator} sums these bounds over
+    Theorem~\cite[``Localization error through on-site commutators'']{QICLean2026Blueprint} sums these bounds over
     at most $|\Lambda|$ sites:
     \begin{align*}
         \|\tau_t(A)-E_{N_l(S)}(\tau_t(A))\|

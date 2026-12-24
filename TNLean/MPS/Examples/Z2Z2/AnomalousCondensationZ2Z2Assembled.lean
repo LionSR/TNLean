@@ -285,10 +285,6 @@ def condensationSquare_compression :
   MultiBlockCompression.directSum pairCompression (mulBond condensationBond condensationBond)
     condensationSquare_eq_blockDiagonal
 
-/-- The assembled datum has twelve zero slots, three in each non-split pair. -/
-theorem condensationSquare_compression_z_eq : condensationSquare_compression.z = 12 :=
-  condensationSquare_compression_z _
-
 /-- A compression datum read against its target carried with the weight one has the same
 remainder. -/
 private theorem remainder_ofTargetEq_one {D DB : ℕ} {B : MPOTensor 4 DB} {C : MPOTensor 4 D}

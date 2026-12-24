@@ -11,11 +11,10 @@ import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
 /-!
 # Actual commutator-class measurement after the literal endpoint route
 
-The actual partner-first reunion loop is supported in the native six-site
-block around the final two neighbouring plaquettes. A complete original-spin
-projective measurement, chosen before all flux and exterior labels, detects
-its derived commutator class on every boundary column and the actual cut.
-Physical implementation of the preceding twelve moves remains separate.
+The actual partner-first reunion loop is supported in the native six-site block around the final
+two neighbouring plaquettes. A complete original-spin projective measurement, chosen before all
+flux and exterior labels, detects its derived commutator class on every boundary column and the
+actual cut.
 Source: SCP10, arXiv:1001.3807, Section 6.6, joint-flux alignment and detection,
 local lines 2387–2415. No parent-Hamiltonian assertion is made.
 **Scope restriction (finite torus and regular action):** The width is at least
@@ -30,14 +29,6 @@ open scoped BigOperators Matrix ComplexOrder
 namespace TNLean.PEPS
 variable {width height : ℕ} [NeZero width] [NeZero height]
 variable [Fact (7 < width)] [Fact (6 < height)]
-local instance routeMeasurementWidthThree : Fact (3 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeMeasurementHeightTwo : Fact (2 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
-local instance routeMeasurementWidthOne : Fact (1 < width) :=
-  ⟨by have := Fact.out (p := 7 < width); omega⟩
-local instance routeMeasurementHeightOne : Fact (1 < height) :=
-  ⟨by have := Fact.out (p := 6 < height); omega⟩
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
 /-- The actual six-site block supporting the final two neighbouring B loops.
@@ -71,8 +62,7 @@ theorem regularWalkHolonomy_torusSweptRoute_jointClass_trivial_iff
 /-- One complete measurement on the actual six original spins detects the
 commutator class derived from the literal final route assignment, uniformly
 in both flux labels, all crossing/exterior operators and all boundary columns.
-Source: SCP10, joint flux and alignment, lines 2387–2415.
-Physical implementation of the preceding route remains separate. -/
+Source: SCP10, joint flux and alignment, lines 2387–2415. -/
 theorem IsGIsometric.exists_torusSweptRouteReunion_physicalMeasurement
     (a : (v : X) → (IncidentEdge Γₜ v → G) → Fin d → ℂ)
     (ha : ∀ v, IsGIsometric (regularLegRepresentation (IncidentEdge Γₜ v))

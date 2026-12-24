@@ -230,8 +230,10 @@ observables required at source lines~1250--1258 of
 Ref.~\cite{Cirac2016MPDO_arXiv}. Specifically, the realization theorem selects
 a target BNT sector and realizes the rank-one insertion $|R)(l|$ on that sector
 via a region of length at most $3D^5$, while giving zero on all other sector
-pairs.\footnote{Formal theorem:
-\leanid{MPSTensor.IsLeftCanonicalBNTPresentation.exists_basis_physicalObservableTransfer_rankOne_le_three_totalDim_pow_five}.}
+pairs.\footnote{Formal theorems:
+\leanid{MPSTensor.WordTupleSpanTop.exists_physicalObservableTransfer_directSum_rankOne},
+at the length given by
+\leanid{MPSTensor.exists_wordTupleSpanTop_succ_le_three_mul_pow_five}.}
 Because this theorem operates on the unweighted basis direct sum rather than
 the raw weighted repeated-copy tensor,\footnote{Formal declarations:
 \leanid{MPSTensor.directSumTensor P.basis} and

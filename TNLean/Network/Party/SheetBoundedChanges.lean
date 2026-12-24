@@ -40,9 +40,10 @@ As in the note, the exponent is a free real parameter `p` (the information hypot
 
 ## References
 
-* One-dimensional note, `docs/notes/one_dimensional_note/part2b_mps_protocol.tex`: bounded
-  changes, lines 47–64; Lemma `lem:birth`, lines 70–94; Lemma `lem:exchange`, lines 112–158;
-  the remark of lines 165–171.
+* One-dimensional note,
+  `gapped-2d-notes/one_dimensional_area_law_and_mps/part2b_mps_protocol.tex`: bounded changes,
+  lines 47–64; Lemma `lem:birth`, lines 70–94; Lemma `lem:exchange`, lines 112–158; the remark of
+  lines 165–171.
 * Polynomial-PEPS manuscript (September 24, 2026), `05-frames.tex`: bounded changes,
   lines 99–105; Lemma 6.5 `lem:birth`, lines 396–456; Lemma 6.6 `lem:exchange`, lines 460–561;
   allowed monomials, `04-compression.tex`, lines 32–35.

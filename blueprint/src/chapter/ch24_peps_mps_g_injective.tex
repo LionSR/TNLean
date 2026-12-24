@@ -42,7 +42,6 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_group_averaging}
     Since $\tr[A^iU_gXU_g^{-1}]=\tr[U_g^{-1}A^iU_gX]$, invariance of
     $\mathcal{P}(A)$ under conjugation by $U_g$ says that $U_g^{-1}A^iU_g$
     and $A^i$ have the same trace pairing with every operator $X$; pairing
@@ -74,7 +73,7 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_mps_g_injective_source_form,thm:peps_g_injective_left_inverse,thm:peps_delta_expansion}
+    \uses{thm:peps_mps_g_injective_source_form, thm:peps_g_injective_left_inverse}
     Invariance of $C$ follows from
     $U_gA^iB^jU_g^{-1}=(U_gA^iU_g^{-1})(U_gB^jU_g^{-1})$. For the left
     inverse, first $\sum_i\tr[A^iY]\,L_A\ket{i}=\sigma(Y)$ for every $Y$.
@@ -143,7 +142,7 @@ $M$, $N$, $U_g$ sit on a bond.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_mps_g_injective_source_form,thm:peps_group_averaging}
+    \uses{thm:peps_mps_g_injective_source_form}
     Invariance of $C$ is invariance of the map $X\mapsto(\tr[C^iX])_i$ under
     conjugation, and an invariant map does not see the average over the
     group. For the second claim, $U_gYZU_g^{-1}=(U_gYU_g^{-1})Z$.
@@ -296,42 +295,6 @@ $G$-injective for the representation $U$.
     vector as a combination of the states $\ket{\mathcal M(A|U_g)}$.
 \end{proof}
 
-\begin{lemma}[Twirled representation operators]%
-    \label{lem:peps_twirled_representation}
-    \lean{Representation.rep_mul_charProjector,
-        Representation.apply_conj_of_mem_irreducibleCharacters,
-        Representation.sum_rep_conj_apply_of_mem,
-        Representation.averageMap_linHom_rep,
-        Representation.linearIndependent_charProjector,
-        Representation.linearIndependent_of_isSemiRegular,
-        Representation.linearIndependent_averageMap_conjClasses}
-    \leanok
-    \uses{thm:peps_isotypic_projectors,thm:peps_group_averaging,thm:peps_semiregular_trace}
-    The isotypic projectors $P_i$ commute with every $U_g$, are linearly
-    independent, and
-    \begin{align*}
-        \sigma(U_g)=\frac{1}{|G|}\sum_hU_{hgh^{-1}}
-        =\sum_{i=1}^{r}\frac{\chi_i(g)}{\chi_i(1)}\,P_i .
-    \end{align*}
-    If $U$ is semi-regular, then the operators $U_g$ are linearly independent,
-    and so are the twirls $\sigma(U_g)$ of one representative $g$ of each
-    conjugacy class \cite[Section~``Parent Hamiltonians'']{Schuch2010PEPS}.
-\end{lemma}
-
-\begin{proof}\leanok
-    On an irreducible subrepresentation with character $\chi_i$ the operator
-    $\sum_hU_{hgh^{-1}}$ commutes with the representation, so by Schur's lemma
-    it is a scalar, and its trace $|G|\chi_i(g)$ fixes the scalar as
-    $|G|\chi_i(g)/\chi_i(1)$; the projector $P_i$ acts there as the identity
-    and every other projector as zero. Evaluating $\sum_i\mu_iP_i$ on a nonzero
-    vector of such a subrepresentation gives $\mu_i$ times the vector. For
-    semi-regular $U$, the functional $X\mapsto\tr[U_{g^{-1}}X\Delta]$ takes the
-    value $\delta_{g,h}$ on $U_h$ by
-    Lemma~\ref{thm:peps_semiregular_trace}; on $\sigma(U_k)$ it is
-    $\frac{1}{|G|}$ times the number of $h$ with $hkh^{-1}=g$, which vanishes
-    unless $k$ is conjugate to $g$ and is positive for $k=g$.
-\end{proof}
-
 \begin{theorem}[Structure of the ground space of a $G$-injective tensor]%
     \label{thm:peps_mps_g_injective_ground_space_structure}
     \lean{MPSTensor.groundSpaceMap_toMatrix'_averageMap,
@@ -343,7 +306,7 @@ $G$-injective for the representation $U$.
         MPSTensor.finrank_chainGroundSpace_of_isSemiRegular,
         MPSTensor.card_irreducibleCharacterFinset_of_isSemiRegular}
     \leanok
-    \uses{thm:peps_mps_g_injective_parent_hamiltonian,lem:peps_twirled_representation,def:peps_semiregular}
+    \uses{thm:peps_mps_g_injective_parent_hamiltonian, def:peps_semiregular}
     Let $2\le L\le N$, and let $\chi_1,\dots,\chi_I$ be the distinct
     characters of the irreducible representations occurring in $U$, with
     isotypic projectors $P_i$. The states $\ket{\mathcal M(A|P_i)}$ are
@@ -358,7 +321,7 @@ $G$-injective for the representation $U$.
 \begin{proof}\leanok
     Since $A$ is invariant, $\ket{\mathcal M(A|K)}=\ket{\mathcal M(A|\sigma(K))}$
     for every closure $K$; in particular the closures of one conjugacy class
-    give the same state. By Lemma~\ref{lem:peps_twirled_representation} each
+    give the same state. By Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint} each
     $\ket{\mathcal M(A|U_g)}$ is a combination of the states
     $\ket{\mathcal M(A|P_i)}$, and conversely each $P_i$ is a combination of
     the $U_g$, so Lemma~\ref{thm:peps_mps_g_injective_parent_hamiltonian}
@@ -366,7 +329,7 @@ $G$-injective for the representation $U$.
     $G$-injective, so $K\mapsto\ket{\mathcal M(A|K)}$ is injective on the
     operators commuting with every $U_g$. These contain the projectors $P_i$
     and the twirls $\sigma(U_g)$, and
-    Lemma~\ref{lem:peps_twirled_representation} gives the linear independence
+    Lemma~\cite[``Twirled representation operators'']{QICLean2026Blueprint} gives the linear independence
     of both families. Computing the dimension of $\mathcal G_{2,2}(A)$ in the
     two ways gives $I$ equal to the number of conjugacy classes. The source
     instead quotes that the numbers of conjugacy classes and of irreducible

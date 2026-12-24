@@ -61,7 +61,7 @@ for arbitrary vectors. Empty and one-site chains have no internal projections.
 ## References
 
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 7, Proposition 7.1
+  global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Proposition 7.1
   (sequential truncation).
 -/
 

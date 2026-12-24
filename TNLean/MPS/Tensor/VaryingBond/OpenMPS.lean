@@ -37,7 +37,7 @@ and those of the remaining sites as columns; its rank is the Schmidt rank across
 ## References
 
 * TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 7, Theorem B and
+  global gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 7, Theorem B and
   Proposition 7.1 (sequential truncation).
 -/
 

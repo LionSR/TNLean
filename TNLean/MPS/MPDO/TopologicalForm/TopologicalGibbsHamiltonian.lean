@@ -23,7 +23,7 @@ presentation used in the source definition of a nearest-neighbor Hamiltonian.
 spectral projector, and Gibbs identity in this file acts on the retained
 nonzero vertical sectors; the exact sitewise reconstruction of the physical
 MPDO does not yet give a physical-space Hamiltonian or physical-space
-projectors.  See
+projectors, which are obtained in `TNLean.MPS.MPDO.TopologicalForm.TopologicalPhysicalGibbs`.  See
 `docs/paper-gaps/cpsv16_topological_gibbs_physical_complement.tex`.
 
 **Scope restriction (positive chains of length at least two):** Definition 4.8
@@ -38,11 +38,9 @@ retained chains — `topologicalGibbsHamiltonianSuccSucc`,
 `physicalIndexedTopologicalSpectralProjectorSucc_commutes_gibbsFactor`,
 `topologicalDensityOperatorSucc_eq_sum_projector_mul_gibbsFactor`,
 `topologicalDensityOperatorSucc_eq_sum_physicalIndexedProjector_mul_gibbsFactor`,
-`singleKrausMap_gibbsDecomposition_eq_mpo`,
 `singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo`,
-`HasTopologicalGibbsDecomposition`, `hasTopologicalGibbsDecomposition`, and
-`topologicalGibbsDecomposition_of_isRFPViaTS` — act on retained chains of
-length `N + 2`, i.e. at least two. The remaining declarations are not
+`HasTopologicalGibbsDecomposition` and `hasTopologicalGibbsDecomposition` — act on retained chains
+of length `N + 2`, i.e. at least two. The remaining declarations are not
 restricted: `topologicalMultiplicityWeightFactorSucc_eq_diagonal` and the
 zero-padded physical-indexed families (`physicalIndexedTerminalEigenvalue`,
 `physicalIndexedTopologicalSpectralProjectorSucc`, and their lemmas) are
@@ -58,7 +56,6 @@ chain length at all. See
 **Local fix (rectangular vertical map):** Exact physical reconstruction uses the adjoint of the
 retained-row coisometry, rather than treating that rectangular matrix as a square unitary. See
 `docs/paper-gaps/cpgsv17_vertical_isometry_zero_sector.tex`. Applies to
-`singleKrausMap_gibbsDecomposition_eq_mpo`,
 `singleKrausMap_physicalIndexedGibbsDecomposition_eq_mpo`.
 -/
 
@@ -68,7 +65,7 @@ noncomputable section
 
 namespace MPOTensor
 
-variable {d N : ℕ}
+variable {N : ℕ}
 
 /-- Placing a diagonal two-site operator which depends only on its first
 site on the window of two consecutive sites starting at `i` gives the
@@ -76,12 +73,12 @@ corresponding diagonal one-site operator on the periodic chain.
 
 Source: arXiv:1606.00608, Definition 4.8, lines 831--847, and the
 translation-invariant Hamiltonian at lines 1013--1016. -/
-theorem placeAlong_ringWindow_twoSite_first_diagonal
-    (hN : 2 ≤ N) (i : Fin N) (f : Fin d → ℂ) :
-    ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-        (Matrix.diagonal fun x : Fin 2 → Fin d ↦
-          f (x ⟨0, by omega⟩)) =
-      Matrix.diagonal fun σ : Fin N → Fin d ↦ f (σ i) := by
+theorem placeAlong_ringWindow_twoSite_first_diagonal {α : Type*} [Finite α] [DecidableEq α]
+    (hN : 2 ≤ N) (i : Fin N) (f : α → ℂ) :
+    ManyBody.placeAlong (X := fun _ ↦ α) (ManyBody.ringWindow hN i)
+        (Matrix.diagonal fun x : Fin 2 → α ↦ f (x ⟨0, by omega⟩)) =
+      Matrix.diagonal fun σ : Fin N → α ↦ f (σ i) := by
+  have := Fintype.ofFinite α
   rw [ManyBody.placeAlong_diagonal]
   beta_reduce
   rw [MPSTensor.ringWindow_zero hN i]
@@ -101,39 +98,21 @@ coisometry. -/
 theorem terminalSpectralIndex_card_le_physicalDim
     (H : BNTFusionTensorClause M) :
     Fintype.card H.TerminalSpectralIndex ≤ d := by
-  let e := verticalCopyCoordinateEquiv H.bondDim H.multiplicity
-  let g : H.TerminalSpectralIndex →
-      ((p : H.VerticalCopy) × Fin (H.bondDim p.1)) :=
+  let f : H.TerminalSpectralIndex → H.RetainedIndex :=
     fun s ↦ ⟨⟨s.1, ⟨0, H.multiplicity_pos s.1⟩⟩, s.2⟩
-  let f : H.TerminalSpectralIndex → Fin H.verticalRetainedDim :=
-    fun s ↦ e.symm (g s)
   have hf : Function.Injective f := by
-    apply e.symm.injective.comp
-    intro s t hst
-    rcases s with ⟨α, k⟩
-    rcases t with ⟨β, l⟩
-    simp only [g] at hst
+    rintro ⟨α, k⟩ ⟨β, l⟩ hst
     cases hst
     rfl
-  have hterminal :
-      Fintype.card H.TerminalSpectralIndex ≤ H.verticalRetainedDim := by
-    simpa only [Fintype.card_fin] using
+  calc
+    Fintype.card H.TerminalSpectralIndex ≤ Fintype.card H.RetainedIndex :=
       Fintype.card_le_of_injective f hf
-  have hretained : H.verticalRetainedDim ≤ d := by
-    calc
-      H.verticalRetainedDim =
-          (1 : Matrix (Fin H.verticalRetainedDim)
-            (Fin H.verticalRetainedDim) ℂ).rank := by
-        rw [Matrix.rank_one, Fintype.card_fin]
-      _ = (H.verticalCoisometry * H.verticalCoisometryᴴ).rank := by
-        rw [H.coisometry]
-      _ ≤ H.verticalCoisometry.rank :=
-        Matrix.rank_mul_le_left H.verticalCoisometry
-          H.verticalCoisometryᴴ
-      _ ≤ d := by
-        simpa only [Fintype.card_fin] using
-          Matrix.rank_le_card_width H.verticalCoisometry
-  exact hterminal.trans hretained
+    _ = (H.verticalCoisometry * H.verticalCoisometryᴴ).rank := by
+      rw [H.coisometry, Matrix.rank_one]
+    _ ≤ H.verticalCoisometry.rank :=
+      Matrix.rank_mul_le_left H.verticalCoisometry H.verticalCoisometryᴴ
+    _ ≤ d := by
+      simpa only [Fintype.card_fin] using Matrix.rank_le_card_width H.verticalCoisometry
 
 /-- Embed the terminal spectral sectors into the paper's `d`-element
 single-site index.
@@ -204,7 +183,7 @@ theorem topologicalMultiplicityWeightFactorSucc_eq_diagonal
     (H : BNTFusionTensorClause M) (N : ℕ) :
     H.topologicalMultiplicityWeightFactorSucc N =
       Matrix.diagonal fun x :
-          Fin (N + 1) → Fin H.verticalRetainedDim ↦
+          Fin (N + 1) → H.RetainedIndex ↦
         ∏ n, H.retainedMultiplicityWeightEntry (x n) := by
   ext x y
   obtain ⟨⟨p, u⟩, rfl⟩ :=
@@ -225,7 +204,6 @@ theorem topologicalMultiplicityWeightFactorSucc_eq_diagonal
       apply Finset.prod_congr rfl
       intro n _
       rw [H.verticalCopyChainEquiv_symm_apply]
-      rw [Equiv.apply_symm_apply]
     · have hSigma :
           (⟨p, u⟩ : H.VerticalCopyChainIndex N) ≠ ⟨p, v⟩ := by
         intro h
@@ -249,8 +227,8 @@ one-site energy on the first site and as the identity on the second.
 Source: arXiv:1606.00608, the nearest-neighbor Hamiltonian at
 lines 1013--1016. -/
 def topologicalGibbsLocalTerm (H : BNTFusionTensorClause M) :
-    Matrix (Fin 2 → Fin H.verticalRetainedDim)
-      (Fin 2 → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin 2 → H.RetainedIndex)
+      (Fin 2 → H.RetainedIndex) ℂ :=
   Matrix.diagonal fun x ↦
     (H.retainedMultiplicityEnergyEntry (x ⟨0, by omega⟩) : ℂ)
 
@@ -271,10 +249,10 @@ retained chain of length `N + 2`.
 Source: arXiv:1606.00608, `H_N = sum_i h_{i,i+1}` at lines 1013--1016. -/
 def topologicalGibbsHamiltonianSuccSucc
     (H : BNTFusionTensorClause M) (N : ℕ) :
-    Matrix (Fin (N + 2) → Fin H.verticalRetainedDim)
-      (Fin (N + 2) → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin (N + 2) → H.RetainedIndex)
+      (Fin (N + 2) → H.RetainedIndex) ℂ :=
   ∑ i : Fin (N + 2),
-    ManyBody.placeAlong (X := fun _ ↦ Fin H.verticalRetainedDim)
+    ManyBody.placeAlong (X := fun _ ↦ H.RetainedIndex)
       (ManyBody.ringWindow (by omega : 2 ≤ N + 2) i) H.topologicalGibbsLocalTerm
 
 /-- The terminal eigenvalue family, zero-padded to the paper's `d`-element
@@ -295,8 +273,8 @@ Source: arXiv:1606.00608, the projectors `P_i^(N)` with
 def physicalIndexedTopologicalSpectralProjectorSucc
     (H : BNTFusionTensorClause M) (hM : IsMPDO M)
     (N : ℕ) (i : Fin d) :
-    Matrix (Fin (N + 1) → Fin H.verticalRetainedDim)
-      (Fin (N + 1) → Fin H.verticalRetainedDim) ℂ :=
+    Matrix (Fin (N + 1) → H.RetainedIndex)
+      (Fin (N + 1) → H.RetainedIndex) ℂ :=
   Function.extend H.terminalSpectralEmbedding
     (H.topologicalSpectralProjectorSucc hM N) (fun _ ↦ 0) i
 
@@ -343,15 +321,14 @@ coordinates.
 Source: arXiv:1606.00608, the translated local terms at lines 1013--1016. -/
 theorem topologicalGibbsBondSuccSucc_eq_diagonal
     (H : BNTFusionTensorClause M) (N : ℕ) (i : Fin (N + 2)) :
-    ManyBody.placeAlong (X := fun _ ↦ Fin H.verticalRetainedDim)
+    ManyBody.placeAlong (X := fun _ ↦ H.RetainedIndex)
         (ManyBody.ringWindow (by omega : 2 ≤ N + 2) i) H.topologicalGibbsLocalTerm =
       Matrix.diagonal fun σ :
-          Fin (N + 2) → Fin H.verticalRetainedDim ↦
+          Fin (N + 2) → H.RetainedIndex ↦
         (H.retainedMultiplicityEnergyEntry (σ i) : ℂ) := by
   unfold topologicalGibbsLocalTerm
   simpa only using
-    (MPOTensor.placeAlong_ringWindow_twoSite_first_diagonal
-      (d := H.verticalRetainedDim) (by omega) i
+    (MPOTensor.placeAlong_ringWindow_twoSite_first_diagonal (by omega) i
       (fun r ↦ (H.retainedMultiplicityEnergyEntry r : ℂ)))
 
 /-- Periodic translates of the local Hamiltonian term commute pairwise.
@@ -362,9 +339,9 @@ theorem topologicalGibbsBondSuccSucc_commute
     (H : BNTFusionTensorClause M) (N : ℕ)
     (i j : Fin (N + 2)) :
     Commute
-      (ManyBody.placeAlong (X := fun _ ↦ Fin H.verticalRetainedDim)
+      (ManyBody.placeAlong (X := fun _ ↦ H.RetainedIndex)
         (ManyBody.ringWindow (by omega : 2 ≤ N + 2) i) H.topologicalGibbsLocalTerm)
-      (ManyBody.placeAlong (X := fun _ ↦ Fin H.verticalRetainedDim)
+      (ManyBody.placeAlong (X := fun _ ↦ H.RetainedIndex)
         (ManyBody.ringWindow (by omega : 2 ≤ N + 2) j) H.topologicalGibbsLocalTerm) := by
   rw [H.topologicalGibbsBondSuccSucc_eq_diagonal N i,
     H.topologicalGibbsBondSuccSucc_eq_diagonal N j]
@@ -378,7 +355,7 @@ theorem topologicalGibbsHamiltonianSuccSucc_eq_diagonal
     (H : BNTFusionTensorClause M) (N : ℕ) :
     H.topologicalGibbsHamiltonianSuccSucc N =
       Matrix.diagonal fun σ :
-          Fin (N + 2) → Fin H.verticalRetainedDim ↦
+          Fin (N + 2) → H.RetainedIndex ↦
         ∑ i, (H.retainedMultiplicityEnergyEntry (σ i) : ℂ) := by
   unfold topologicalGibbsHamiltonianSuccSucc
   simp_rw [H.topologicalGibbsBondSuccSucc_eq_diagonal]
@@ -410,8 +387,7 @@ theorem exp_neg_topologicalGibbsHamiltonianSuccSucc
   apply Finset.prod_congr rfl
   intro i _
   have hentry := congrArg
-    (fun A : Matrix (Fin H.verticalRetainedDim)
-        (Fin H.verticalRetainedDim) ℂ ↦ A (σ i) (σ i))
+    (fun A : Matrix H.RetainedIndex H.RetainedIndex ℂ ↦ A (σ i) (σ i))
     H.exp_neg_retainedMultiplicityEnergy
   simpa [retainedMultiplicityEnergy, retainedMultiplicityOperator,
     Matrix.exp_diagonal] using hentry
@@ -515,29 +491,6 @@ theorem topologicalDensityOperatorSucc_eq_sum_physicalIndexedProjector_mul_gibbs
     (NormedSpace.exp
       (-H.topologicalGibbsHamiltonianSuccSucc N))).symm
 
-/-- Applying the adjoint sitewise vertical map to the Gibbs/projector sum
-reconstructs the physical MPDO density operator exactly.
-
-Source: arXiv:1606.00608, the local-equivalence statement at line 999 and
-the density formula at lines 1013--1016.
--/
-theorem singleKrausMap_gibbsDecomposition_eq_mpo
-    (H : BNTFusionTensorClause M) (hM : IsMPDO M) (N : ℕ) :
-    singleKrausMap
-        (Matrix.piKronecker fun _ : Fin (N + 2) ↦ H.verticalCoisometryᴴ)
-        (∑ s : H.TerminalSpectralIndex,
-          (H.terminalEigenvalue hM s : ℂ) •
-            (H.topologicalSpectralProjectorSucc hM (N + 1) s *
-              NormedSpace.exp
-                (-H.topologicalGibbsHamiltonianSuccSucc N))) =
-      mpo M (N + 2) := by
-  rw [←
-    H.topologicalDensityOperatorSucc_eq_sum_projector_mul_gibbsFactor
-      hM N]
-  exact
-    H.singleKrausMap_conjTranspose_verticalCoisometry_topologicalDensityOperatorSucc_eq_mpo
-      (N + 1)
-
 /-- The zero-padded `d`-term Gibbs/projector sum reconstructs the physical
 MPDO density operator exactly.
 
@@ -578,9 +531,9 @@ def HasTopologicalGibbsDecomposition (H : BNTFusionTensorClause M)
     ∀ N : ℕ,
       (∀ i j : Fin (N + 2),
         Commute
-          (ManyBody.placeAlong (X := fun _ ↦ Fin H.verticalRetainedDim)
+          (ManyBody.placeAlong (X := fun _ ↦ H.RetainedIndex)
             (ManyBody.ringWindow (by omega : 2 ≤ N + 2) i) H.topologicalGibbsLocalTerm)
-          (ManyBody.placeAlong (X := fun _ ↦ Fin H.verticalRetainedDim)
+          (ManyBody.placeAlong (X := fun _ ↦ H.RetainedIndex)
             (ManyBody.ringWindow (by omega : 2 ≤ N + 2) j) H.topologicalGibbsLocalTerm)) ∧
       NormedSpace.exp (-H.topologicalGibbsHamiltonianSuccSucc N) =
           H.topologicalMultiplicityWeightFactorSucc (N + 1) ∧
@@ -642,38 +595,3 @@ theorem hasTopologicalGibbsDecomposition
       hM N i⟩
 
 end MPOTensor.BNTFusionTensorClause
-
-namespace MPOTensor
-
-variable {d D : ℕ}
-
-/-- **Retained-coordinate Gibbs decomposition for a length-independent RFP MPDO.**
-
-The BNT fusion clause, positive multiplicity weights, local Hamiltonian,
-terminal eigenweights, and topological projectors are all selected or
-constructed internally.  The conclusion includes the preceding all-label
-density decomposition, factor commutator, terminal spectral refinement, and
-the retained commuting nearest-neighbor Gibbs formula.
-
-Source: arXiv:1606.00608, lines 999--1016. -/
-theorem topologicalGibbsDecomposition_of_isRFPViaTS
-    (M : MPOTensor d D) (hHorizontal : IsHorizontalCF M)
-    (hM : IsMPDO M) (hRFP : IsRFPViaTS M)
-    (hLI : (BNTLabelCoefficientFamily.ofChi
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP).chi).LengthIndependent) :
-    let H := rfpBNTFusionTensorClause M hHorizontal hM hRFP
-    H.HasTopologicalDensityDecomposition ∧
-      H.HasTopologicalDensityFactorCommutator ∧
-        H.HasTerminalSpectralProjectorRefinement hM ∧
-          H.HasTopologicalGibbsDecomposition hM := by
-  dsimp only
-  exact ⟨BNTFusionTensorClause.hasTopologicalDensityDecomposition
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP),
-    BNTFusionTensorClause.hasTopologicalDensityFactorCommutator
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP),
-    BNTFusionTensorClause.hasTerminalSpectralProjectorRefinement
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP) hM hLI,
-    BNTFusionTensorClause.hasTopologicalGibbsDecomposition
-      (rfpBNTFusionTensorClause M hHorizontal hM hRFP) hM hLI⟩
-
-end MPOTensor

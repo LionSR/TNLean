@@ -58,10 +58,10 @@ constants and propagate to `C_int` and `C₀` in `TNLean.MPS.AreaLaw.Entropy.Are
 
 ## References
 
-* TNLean note, *A one-dimensional area law and matrix product state approximation from a
-  global gap* (`docs/notes/one_dimensional_note`), Section 4, Lemma 4.2 (`lem:buffer`),
-  with the constants of the local fix above, and Remark 6.3 (`rem:sharper`) for the
-  logarithmic energy estimate.
+* TNLean note, *A one-dimensional area law and matrix product state approximation from a global
+  gap* (`gapped-2d-notes/one_dimensional_area_law_and_mps`), Section 4, Lemma 4.2 (`lem:buffer`),
+  with the constants of the local fix above, and Remark 6.3 (`rem:sharper`) for the logarithmic
+  energy estimate.
 -/
 
 open ManyBody (ChainSupport card_interval_le interval interval_mono mem_interval ChainInteraction)

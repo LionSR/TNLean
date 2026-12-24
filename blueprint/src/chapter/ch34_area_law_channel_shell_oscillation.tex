@@ -61,8 +61,8 @@ Definition~\ref{def:qc_site_expectation}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:al_site_expectation_order,def:al_local_root_channel}
-    By Lemma~\ref{lem:al_site_expectation_order}, $0\le k_K\le\mathbb 1$, so
+    \uses{def:al_local_root_channel}
+    By Theorem~\cite[``The region expectation is a conditional expectation'']{QICLean2026Blueprint}, $0\le k_K\le\mathbb 1$, so
     $G^2+R^2=\mathbb 1=G_K^2+R_K^2$. Thus $V\psi=\widehat G\psi\oplus\widehat R\psi$
     is an isometry with $\mathcal E(B)=V^\dagger(B\oplus B)V$, giving
     (\ref{eq:al_shell_full_contraction}); the same factorization for
@@ -92,7 +92,7 @@ Definition~\ref{def:qc_site_expectation}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:al_site_expectation_order,def:al_local_root_channel}
+    \uses{def:al_local_root_channel}
     All roots in~(\ref{eq:al_shell_full_roots})
     and~(\ref{eq:al_shell_local_roots}) satisfy $\|\cdot\|\le1$, and the
     square-root H\"older inequality gives
@@ -130,7 +130,7 @@ Definition~\ref{def:qc_site_expectation}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:al_site_expectation_order,def:al_local_root_channel}
+    \uses{def:al_local_root_channel}
     Since $k_K\in\mathcal A_K$, functional calculus gives
     $G_K,R_K\in\mathcal A_K$. If $[B,\widehat C]=0$ on $\mathcal A_K$, then
     \begin{align}
@@ -156,7 +156,7 @@ Definition~\ref{def:qc_site_expectation}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_root_channel_commutant,thm:al_root_channel_contraction,thm:qc_site_oscillation_bounds}
+    \uses{thm:al_root_channel_commutant, thm:al_root_channel_contraction}
     For every unitary $U\in\mathcal A_{\{y\}}\subseteq\mathcal A_{I\setminus K}$,
     Lemmas~\ref{thm:al_root_channel_commutant}
     and~\ref{thm:al_root_channel_contraction} give
@@ -257,13 +257,13 @@ Definition~\ref{def:qc_site_expectation}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:al_channel_shell_norm,thm:al_channel_shell_commutant,def:al_local_channel_shell,thm:qc_spectator_commutant,thm:qc_spectator_error,thm:qc_site_oscillation_bounds}
+    \uses{thm:al_channel_shell_norm, thm:al_channel_shell_commutant, def:al_local_channel_shell}
     Following \cite[Section~10]{OpenAI2026AreaLaw}, let
     $\|\Delta_m(C)\|\le\eta\|C\|$ with $\eta=2$ ($m=0$) or
     $\eta=4(\sqrt{\varepsilon_{\rm next}}+\sqrt{\varepsilon_{\rm prev}})$
     ($m=l+1$) from Lemma~\ref{thm:al_channel_shell_norm}. For
     $\overline B=E_{I\setminus K_m}^{\mathcal K}(B)$,
-    Lemmas~\ref{thm:qc_spectator_commutant} and~\ref{thm:qc_spectator_error}
+    Lemmas~\cite[``Commutation on the averaged sites'']{QICLean2026Blueprint} and~\cite[``Averaging error from on-site commutator bounds'']{QICLean2026Blueprint}
     give, for all $A\in\mathcal A_{K_m}$,
     \begin{align}
         [\overline B,\widehat A] & =0,
