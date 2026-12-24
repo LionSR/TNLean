@@ -175,24 +175,6 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     $S+1\leq3K^5$ by Theorem~\ref{thm:normal_blocks_simultaneous_span}.
 \end{proof}
 
-\begin{lemma}[Cyclic propagation of boundary intertwiners]
-    \label{thm:cyclic-boundary-intertwining}
-    \lean{MPSTensor.boundary_commutes_evalWord_of_cyclic_intertwining}
-    \leanok
-    Let $N\geq1$, let $s\in\mathbb Z/N\mathbb Z$, and suppose matrices $Y_i$
-    satisfy $Y_iA^a=A^aY_{s+i}$ for every $i$ and physical label $a$.
-    Then, for every word $w$ of length $N$ and every $i$,
-    \begin{align}
-        Y_iA^w=A^wY_i.
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:cyclic_window_boundary_matrix_transport}
-    Propagating the intertwining identity through the word gives
-    $Y_iA^w=A^wY_{Ns+i}$. Since $Ns=0$ in the cyclic index group, the two
-    boundary matrices coincide.
-\end{proof}
-
 \begin{lemma}[Cyclic closure of block boundary matrices]
     \label{thm:ph_block_cyclic_boundary_closure}
     \lean{MPSTensor.mem_bntMPSVectorSpan_of_cyclic_openBoundary}

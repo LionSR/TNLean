@@ -933,6 +933,74 @@
     For $d>1$ the powers $d^{k+2}$ and $d^k$ differ.
 \end{proof}
 
+\begin{lemma}[Distance to unitaries with little transport]
+    \label{thm:mpu_shift_transport_distance}
+    \lean{MPOTensor.quarter_le_norm_sub_mul_mul}
+    \leanok
+    Let $V$ be a finite set of sites with local dimension $q\ge2$, let
+    $A,K,K'\subseteq V$ with $K\cap K'=\varnothing$, and let $D\subseteq K$ have
+    more sites than $A\cap K$. Let $S,P,W_1,W_2$ be unitaries on
+    $(\C^q)^{\otimes V}$ such that $SxS^\dagger$ acts on $A$ for every $x$ acting
+    on $D$, $P^\dagger zP$ acts on $A$ for every $z$ acting on $A$, $W_1$ acts on
+    $K$, and $W_2$ acts on $K'$. Then
+    \begin{align}
+        \lVert S-PW_1W_2\rVert\ge\tfrac14.
+        \label{eq:mpu_shift_transport_distance}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:qc_site_expectation}
+    The map $x\mapsto E_{A\cap K}(W_1xW_1^\dagger)$ from operators on $D$ to
+    operators on $A\cap K$ has a nonzero kernel vector $x$, since
+    $q^{2|D|}>q^{2|A\cap K|}$. Put $y=W_1xW_1^\dagger$, $F=PW_1W_2$ and
+    $\delta=\lVert S-F\rVert$. As $W_2$ commutes with $x$, one has
+    $P^\dagger(FxF^\dagger)P=y$, so $z=P^\dagger(SxS^\dagger)P$, which acts on
+    $A$, satisfies $\lVert z-y\rVert\le2\delta\lVert x\rVert$. Then
+    $z'=E_K(z)$ acts on $A\cap K$ and $\lVert z'-y\rVert\le2\delta\lVert x\rVert$.
+    Applying $E_{A\cap K}$ gives $\lVert z'\rVert\le2\delta\lVert x\rVert$. Hence
+    $\lVert x\rVert=\lVert y\rVert\le4\delta\lVert x\rVert$.
+\end{proof}
+
+\begin{theorem}[The shift is not approximated by local time evolution]
+    \label{thm:mpu_shift_not_local_evolution}
+    \lean{MPOTensor.exists_forall_le_norm_rightShift_sub_evolution,
+        MPOTensor.exists_forall_le_norm_leftShift_sub_evolution}
+    \leanok
+    Let $q\ge2$, $R\in\N$, $b,T\in\R$ and $\delta<1/4$. There is $N_0$ such that
+    the following holds on every ring of $N\ge N_0$ sites. Let $H=\sum_kh_k$ be a
+    finite sum of Hermitian terms, each acting on a set of sites of diameter at
+    most $R$ in the ring, such that at each site the norms of the terms acting on
+    it add up to at most $b$. Then, for $|t|\le T$ and $|\zeta|=1$, the right shift
+    $T^{(N)}$ of local dimension $q$ satisfies
+    \begin{align}
+        \lVert T^{(N)}-\zeta e^{itH}\rVert\ge\delta,
+        \label{eq:mpu_shift_not_local_evolution}
+    \end{align}
+    and so does the left shift. This is the statement of
+    \cite[Section~II]{Cirac2021Matrix} that the shift cannot be approximated by the
+    evolution of a local Hamiltonian.
+    % Source: review TN-Review-main.tex lines 401 and 2609.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpu_shift_transport_distance,def:qc_projected_relative_evolution}
+    Cut the ring into the half $A=\{0,\dots,\lfloor N/2\rfloor-1\}$ and its
+    complement, and let $B_1$, $B_2$ be the sums of the terms that cross the first
+    and the second cut. The operator $P=e^{it(H-B_1-B_2)}$ is a product of a unitary
+    on $A$ and one on its complement. By the Lieb--Robinson bound, the evolutions
+    of $B_1$ and $B_2$ under $H$ up to time $T$ are localized within distance $l$
+    of the cuts up to an error of order $e^{-l/2}$, uniformly in $N$. The product
+    of the projected relative evolutions near the two cuts therefore gives
+    unitaries $W_1$, $W_2$ near the cuts with
+    $\lVert e^{itH}-PW_1W_2\rVert\le1/4-\delta$ for large $l$, and these act on
+    disjoint sets $K$, $K'$ for large $N$. Let $D$ consist of $A\cap K$ and the site
+    before the first cut. The right shift, multiplied by any phase, sends operators
+    on $D$ to operators on $A$, so
+    Lemma~\ref{thm:mpu_shift_transport_distance} applies. The left shift is the
+    adjoint of the right shift.
+\end{proof}
+
 \begin{definition}[Explicit source factors for the three shift MPUs]
     \label{def:threeMPU_supplied_source_factors}
     \lean{MPOTensor.identitySourceFactors,

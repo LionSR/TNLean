@@ -9,859 +9,330 @@
 
 \title{PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay}
 \author{}
-\date{2026-12-02}
+\date{2026-12-02, updated 2026-12-24}
 
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{The source statement}
+Theorems~1 and~2 of Ref.~\cite{PerezGarcia2008StringOrder} are proved, and so is
+the criterion for continuous symmetries
+\cite[lines~352--359]{PerezGarcia2008StringOrder}, with ``nontrivial'' read as in
+Section~\ref{sec:pgwsvc08_continuous}.
 
-Let $\Psi$ be a translationally invariant state. P\'erez-Garc\'ia, Wolf, Sanz,
-Verstraete, and Cirac define string order by the existence of a local unitary
-$u\neq\mathbf{1}$ and local endpoint operators $x,y$, which may be taken
-Hermitian, such that
+\section{The source statements}
+
+Let $\Psi$ be a translationally invariant state. The source defines string
+order by the existence of a local unitary $u\neq\mathbf{1}$ and local endpoint
+operators $x,y$, which may be taken Hermitian, such that
 \begin{align}
-    S_N(x,y,u,\Psi)
-     & := \bra{\Psi}
-    x\otimes u^{\otimes N}\otimes y
-    \ket{\Psi},
-    \label{eq:pgwsvc08_string_order_virtual_boundary_physical_correlator} \\
-    \lim_{N\to\infty}
-    \left|S_N(x,y,u,\Psi)\right|
-     & >0.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_positive_limit}
+    \lim_{N\to\infty}\left|S_N(x,y,u,\Psi)\right| & >0,
+    & S_N(x,y,u,\Psi)
+    & :=\bra{\Psi}x\otimes u^{\otimes N}\otimes y\ket{\Psi}
+    \label{eq:pgwsvc08_boundary_string_order}
 \end{align}
-The source denotes this definition by \path{SOP}
-\cite[lines~112--122]{PerezGarcia2008StringOrder}.\footnote{Local source file:
-\path{Papers/0802.0447/StringOrder-v10.tex}. A source footnote in
-lines~124--127 cites Verstraete--Mart{\'i}n-Delgado--Cirac,
-Phys.\ Rev.\ Lett.\ 92, 087201, for an ``alternative but equivalent''
-definition in which the endpoints access the virtual levels. The source does
-not prove this equivalence.}
+\cite[lines~112--122]{PerezGarcia2008StringOrder}. (Source file:
+\path{Papers/0802.0447/StringOrder-v10.tex}. A footnote in lines~124--127 cites,
+without proof, an ``alternative but equivalent'' definition whose endpoints
+access the virtual levels.)
 
-The twist $u$ and the endpoint operators $x,y$ are all existentially
-quantified. The fixed-endpoint order parameter used historically for the
-Haldane chain is a special case.
-
-For a pure finitely correlated state $\Psi_\infty$, let $\Lambda$ be its
-positive virtual density matrix, let $\mathcal{E}_u$ be the transfer map
-twisted by $u$, and let $\mathcal{E}_x,\mathcal{E}_y$ be the transfer maps
-twisted by the endpoint operators. The source gives
-\begin{align}
-    S_N(x,y,u,\Psi_\infty)
-     & =
-    \tr\!\left[\Lambda
-        \mathcal{E}_x
-        \mathcal{E}_u^N
-        \mathcal{E}_y(\mathbf{1})\right].
-    \label{eq:pgwsvc08_string_order_virtual_boundary_source_transfer_form}
-\end{align}
-This is the source formula \path{SOPMP}
-\cite[lines~176--181]{PerezGarcia2008StringOrder}.
-
-Theorem~1 of Ref.~\cite{PerezGarcia2008StringOrder} gives an equivalent
-criterion. A pure finitely correlated state has string order if and only if
-there exist a unitary $\widetilde{u}\neq\mathbf{1}$, a virtual matrix $V$, and
-physical indices $n,m$ such that
-\begin{align}
-    \mathcal{E}_{\widetilde{u}}(V)
-     & =V,
-    \label{eq:pgwsvc08_string_order_virtual_boundary_source_fixed_point} \\
-    \tr\!\left(V\Lambda A_nA_m^\dagger\right)
-     & \neq0.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}
-\end{align}
-The source labels this result \path{Th1}
-\cite[lines~270--276]{PerezGarcia2008StringOrder}. Condition
-(\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability})
-realizes the endpoint through $x=\ketbra{n}{m}$ and
-$y=x^\dagger\widetilde{u}$, as shown in lines~257--268 of the same source.
-
-The source removes
-(\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}) when
-$x$ and $y$ may be products of observables on $D^2$ spins
-\cite[lines~278--296]{PerezGarcia2008StringOrder}. For bond dimension $D$,
-define
-\begin{align}
-    S_\ell
-     & :=
-    \operatorname{span}
-    \left\{A_{n_1}\cdots A_{n_\ell}
-    A_{m_\ell}^\dagger\cdots A_{m_1}^\dagger\right\}.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_endpoint_span}
-\end{align}
-For an injective tensor, these spaces grow strictly until they exhaust
-$M_D(\mathbb{C})$. Endpoint operators on sufficiently many physical sites can
-therefore realize every $D\times D$ virtual matrix.
-
-\section{The restored peripheral phase}
-
-In lines~241--255 of Ref.~\cite{PerezGarcia2008StringOrder}, choose right and
-left peripheral matrices $V,Y$ for an eigenvalue
-$\lambda=e^{i\theta}$. Iterating the twisted transfer map gives
-\begin{align}
-    \mathcal{E}_u^N(V)
-     & =\lambda^N V,
-    \label{eq:pgwsvc08_string_order_virtual_boundary_peripheral_iteration} \\
-     & =e^{iN\theta}V.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_peripheral_phase}
-\end{align}
-The leading asymptotic contribution is consequently
-\begin{align}
-    S_N(x,y,u,\Psi_\infty)
-     & =
-    e^{iN\theta}
-    \tr\!\left[Y\mathcal{E}_y(\mathbf{1})\right]
-    \tr\!\left[\Lambda\mathcal{E}_x(V)\right]
-    +o(1).
-    \label{eq:pgwsvc08_string_order_virtual_boundary_corrected_asymptotic}
-\end{align}
-Lines~249--250 of the source print only the product of the traces and omit
-$e^{iN\theta}$. This factor is required before the rephasing
-$\widetilde{u}=e^{-i\theta}u$. The omission does not alter the absolute-value
-criterion because
-\begin{align}
-    \left|e^{iN\theta}\right|
-     & =1,
-    \label{eq:pgwsvc08_string_order_virtual_boundary_phase_modulus}
-\end{align}
-but it changes the complex asymptotic formula.
-
-The blueprint restores the phase in the proof of
-\path{thm:pgwsvc08_physical_string_order} in
-\path{blueprint/src/chapter/ch12_symmetry_string_order.tex}. The correlator is
-formalized as \leanid{MPSTensor.physicalStringOrderParam}. The literal
-printed assertion is retained for comparison and marked \path{notready};
-the explicit projective correction below is a separate statement.
-The fixed-correlator asymptotic formula is now supplied by
-\leanid{MPSTensor.physicalStringOrderParam_phase_adjusted_tendsto}:
-$\mu^{-N}S_N\to\alpha_y\beta_x$. The magnitude limit is proved by
-\leanid{MPSTensor.physicalStringOrderParam_norm_tendsto}.
-The inline \path{Local fix} comment at the corrected display records the
-source phase correction.
-
-\section{Formalized physical and virtual-boundary forms}
-
-The transfer-form physical correlator is formally defined by
+For a pure finitely correlated state with matrices $A_i$ and positive virtual
+density $\Lambda$,
 \begin{align}
     S_N(x,y,u)
-     & :=
-    \tr\!\left[\Lambda
-        \mathcal{E}_x
-        \mathcal{E}_u^N
-        \mathcal{E}_y(\mathbf{1})\right].
-    \label{eq:pgwsvc08_string_order_virtual_boundary_formal_physical_parameter}
+     & =\tr\!\left[\Lambda\,\mathcal E_x\,
+        \mathcal E_u^N\,\mathcal E_y(\Id)\right],
+    \label{eq:pgwsvc08_boundary_transfer_form}
 \end{align}
-\footnote{Formal declaration:
-    \leanid{MPSTensor.physicalStringOrderParam} in
-    \path{TNLean/MPS/Transfer/Correlation/StringOrderDefs.lean}.}
-The physical predicate uses the explicit projective correction
-$u\notin\C\Id$, rather than the literal $u\ne\Id$ printed by the source.
-It asserts that there exist such a unitary $u$, physical endpoint operators
-$x,y$, and a number $s>0$ such that
+where $\mathcal E_O$ is the transfer map twisted by $O$
+\cite[lines~176--181]{PerezGarcia2008StringOrder}. Theorem~1
+\cite[lines~270--276]{PerezGarcia2008StringOrder} says that string order holds
+if and only if there are a unitary $\widetilde u\neq\Id$, a matrix $V$, and
+indices $n,m$ with
 \begin{align}
-    \left|S_N(x,y,u)\right|
-     & \xrightarrow[N\to\infty]{}s.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_formal_positive_limit}
+    \mathcal E_{\widetilde u}(V) & =V,
+    & \tr\!\left(V\Lambda A_nA_m^\dagger\right) & \neq0.
+    \label{eq:pgwsvc08_boundary_theorem1}
 \end{align}
-\footnote{Formal declaration:
-    \leanid{MPSTensor.HasPhysicalStringOrder} in
-    \path{TNLean/MPS/Transfer/Correlation/StringOrderDefs.lean}.}
+The trace condition is realized by $x=\ketbra{n}{m}$ and
+$y=x^\dagger\widetilde u$ (lines~257--268), and is dropped when $x,y$ may be
+products of observables on $D^2$ spins (lines~278--296). Theorem~2 states that,
+for a fixed $u$, the state is invariant under $u^{\otimes N}$ if and only if
+$\mathcal E_u$ has spectral radius one.
 
-The main formal theorems instead use virtual-boundary nondecay. For virtual
-matrices $X,Y\in M_D(\mathbb{C})$ and a fixed twist $u$, define
+The formal development first used a different condition,
+\emph{virtual-boundary nondecay}: there are $X,Y\in M_D(\C)$ and $c>0$ with
 \begin{align}
-    T_L(X,Y,u)
-     & :=
-    \tr\!\left(\Lambda X\mathcal{E}_u^L(Y)\right).
-    \label{eq:pgwsvc08_string_order_virtual_boundary_virtual_functional}
+    \left|T_N(X,Y,u)\right| & \geq c\quad\text{for all }N,
+    & T_N(X,Y,u) & :=\tr\!\left(\Lambda X\mathcal E_u^N(Y)\right).
+    \label{eq:pgwsvc08_boundary_nondecay}
 \end{align}
-\footnote{Formal declaration:
-    \leanid{MPSTensor.stringOrderBoundaryParam} in
-    \path{TNLean/MPS/Transfer/Correlation/StringOrderDefs.lean}.}
-Virtual-boundary nondecay means that there exist $X,Y$ and $c>0$ such that
-\begin{align}
-    \left\lVert T_L(X,Y,u)\right\rVert
-     & \geq c
-    \label{eq:pgwsvc08_string_order_virtual_boundary_uniform_nondecay}
-\end{align}
-for every length $L$.\footnote{Formal declaration:
-    \leanid{MPSTensor.HasStringOrder} in
-    \path{TNLean/MPS/Transfer/Correlation/StringOrderDefs.lean}.}
+It differs from (\ref{eq:pgwsvc08_boundary_string_order}) in its endpoints, in
+asking for a uniform bound in place of a limit, and in fixing the twist.
+The next sections show that the two agree.\footnote{Definitions:
+    \leanid{MPSTensor.physicalStringOrderParam},
+    \leanid{MPSTensor.HasPhysicalStringOrder},
+    \leanid{MPSTensor.stringOrderBoundaryParam} and
+    \leanid{MPSTensor.HasStringOrder}.}
 
-The earlier formal development proved that virtual-boundary nondecay is
-equivalent to virtual local covariance, and proved universal virtual-boundary
-nondecay for on-site-symmetric tensors, under the stricter hypothesis of
-one-site injectivity.\footnote{Earlier one-site-injective declarations:
-    \leanid{MPSTensor.stringOrder_iff_localSymmetry},
-    \leanid{MPSTensor.hasStringOrder_of_symmetric_injective}, and
-    \leanid{MPSTensor.hasStringOrder_iff_of_symmetric_injective} in
-    \path{TNLean/MPS/Symmetry/StringOrder/StringOrder.lean}.}
-All of these results are now lifted to the source's pure canonical regime
-without one-site injectivity in
-Section~\ref{sec:pgwsvc08_unified_pure_canonical}.
+\section{Conventions and corrections}
 
-The physical and virtual-boundary notions differ structurally in four
-respects, each of which is now bridged formally in the pure canonical regime
-(Section~\ref{sec:pgwsvc08_unified_pure_canonical}).
-
-\begin{enumerate}
-    \item
-          \emph{Physical and virtual endpoints.}
-          The source quantifies over physical endpoint operators $x,y$ with
-          bounded site support, whereas the virtual predicate quantifies over
-          arbitrary matrices $X,Y$. For any invertible $\Lambda$, every
-          finite-support physical correlator is an exact instance of
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_functional})
-          via the trace-adjoint left boundary
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge}).
-          Conversely, under canonical purity (which implies normality without
-          one-site injectivity), the span argument
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_span})
-          realizes every virtual pair on $D^2$ physical sites at each end for
-          every individual middle length, and supplies $D^2$-site Hermitian
-          product endpoints whenever $\rho(\mathcal E_u)=1$.
-
-    \item
-          \emph{Positive limit and uniform lower bound.}
-          The source requires
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_positive_limit}),
-          whereas the virtual definition requires
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_uniform_nondecay})
-          for every length. Although a single witness pair with a positive
-          limit may vanish at finitely many small lengths, under canonical
-          purity every fixed pair $(X,Y)$ with a uniform lower bound has a
-          positive limit via
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_limit}), and
-          existentially over $(X,Y)$ the uniform lower bound, positive limit,
-          and nondecay to zero are equivalent.
-
-    \item
-          \emph{Left-boundary form.}
-          The physical transfer expression applies the endpoint through the
-          trace-pairing adjoint, $\mathcal{E}_x^\dagger(\Lambda)$, whereas the
-          virtual expression multiplies by $\Lambda X$. For invertible
-          $\Lambda$, the exact identity
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge})
-          identifies every finite-support physical left endpoint with
-          $X=\Lambda^{-1}(\mathcal E_x^{[p]})^\dagger(\Lambda)$, and under
-          canonical purity every virtual $X$ is realized in that form on $D^2$
-          sites by
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_inverse_bridge}).
-
-    \item
-          \emph{Fixed and existential twists.}
-          Physical string order quantifies existentially over nonscalar
-          unitaries $u\notin\C\Id$, whereas virtual nondecay takes $u$ as a
-          parameter, following the fixed-twist perspective of Theorem~2 in
-          Ref.~\cite{PerezGarcia2008StringOrder}. The fixed-twist six-way
-          equivalence holds for every unitary $u$, and quantifying over
-          $u\notin\C\Id$ yields the existential projective $D^2$-site
-          Theorem~1 and its equivalence with Theorem~2 in
-          Section~\ref{sec:pgwsvc08_unified_pure_canonical}.
-\end{enumerate}
-
-\section{Fixed support and the full periodic-ring closure}
-
-The thermodynamic-limit paragraph after display MPS, lines 137--162, fixes
-an observable before increasing the ambient periodic ring. This is distinct
-from display RL, lines 381--388, whose twist occupies the entire growing
-ring. Write $\Phi_L(A)$ for the raw periodic vector and
-$Z_L=\langle\Phi_L(A),\Phi_L(A)\rangle$. For fixed support length $k$ and
-physical operator $O$, the exact normalized expectation is
-\begin{align}
-    C_{k,n}(O)
-     & =\frac{\operatorname{Tr}(\mathcal E_O\mathcal E_A^n)}{Z_{k+n}},
-     & Z_L                                                             & =\operatorname{Tr}(\mathcal E_A^L).
-    \label{eq:pgwsvc08_periodic_fixed_support}
-\end{align}
-Here $\operatorname{Tr}$ is the trace of an endomorphism of the virtual matrix
-space. At a zero periodic vector the formal normalized expectation has value
-zero; cancellation is used only when $Z_L\ne0$.
-
-Suppose $D>0$, $\mathcal E_A(\Id)=\Id$, and $\Lambda>0$ is a stationary dual
-density with trace one. Assume explicitly that every nonzero eigenmatrix
-with eigenvalue of modulus one is a scalar multiple of $\Id$, with
-eigenvalue one. This is the simple-peripheral-space interpretation of the
-source's pure canonical regime; uniqueness merely as a set of peripheral
-eigenvalues is insufficient. Then
-$\mathcal E_A^n(X)\to\tr(\Lambda X)\Id$, so $Z_L\to1$ and hence $Z_L\ne0$
-for all sufficiently large $L$. Consequently
-\begin{align}
-    C_{k,n}(O) & \longrightarrow\tr\!\left(\Lambda\mathcal E_O(\Id)\right).
-    \label{eq:pgwsvc08_periodic_stationary_limit}
-\end{align}
-The formal statements are
-\leanid{MPSTensor.pureCanonical_mpvState_inner_self_tendsto_one},
-\leanid{MPSTensor.pureCanonical_eventually_mpvState_ne_zero}, and
-\leanid{MPSTensor.pureCanonical_mpvExpectation_appendObservable_tendsto}.
-The exact tensor-power insertion identity
-\leanid{MPSTensor.physicalObservableTransfer_piKronecker_const} specializes
-(\ref{eq:pgwsvc08_periodic_stationary_limit}) to display SOPMP for each fixed
-middle length $N$, including finite endpoint blocks. The statements are
-\leanid{MPSTensor.pureCanonical_mpvExpectation_string_tendsto} and
-\leanid{MPSTensor.pureCanonical_mpvExpectation_block_string_tendsto}.
-These results do not exchange the exterior and string-length limits and
-provide no rate uniform in $N$.
-
-The finite-size form now supplies one rate $0<r<1$, constants $C_0>0$,
-and a tail $L\geq N_0$ with $|Z_L-1|\leq C_0r^L$ and $|Z_L|\geq1/2$.
-For every fixed $k,O$, a possibly observable-dependent constant $C_O>0$
-bounds the error in (\ref{eq:pgwsvc08_periodic_stationary_limit}) by
-$C_Or^n$ for $n\geq N_0$. This is
-\leanid{MPSTensor.pureCanonical_periodic_expectations_le_geometric}.
-The rate is common to fixed observables, but the prefactors are not asserted
-to be uniform over a sequence of growing supports. The transfer estimate
-\leanid{MPSTensor.canonical_transfer_pow_sub_stationary_le_geometric}
-uses the row-sum matrix norm and its induced endomorphism norm; it derives
-its spectral gap from the existing complementary remainder.
-
-For the raw full-ring numerator,
-$\langle\Phi_L,u^{\otimes L}\Phi_L\rangle=\operatorname{Tr}(\mathcal E_u^L)$.
-Write $\widehat R_L(u)$ for its normalized version. Its exact formula is
-\begin{align}
-    \widehat R_L(u) & =\frac{\operatorname{Tr}(\mathcal E_u^L)}{Z_L}.
-    \label{eq:pgwsvc08_periodic_full_ring}
-\end{align}
-This is
-\leanid{MPSTensor.mpvExpectation_piKronecker_const_eq_trace_div}; it is not
-$\tr(\Lambda\mathcal E_u^L(\Id))$. If
-$\sum_j u_{ij}A_j=\mu V A_iV^\dagger$ with $V$ unitary, the exact transfer
-similarity and trace cyclicity give
-\begin{align}
-    \operatorname{Tr}(\mathcal E_u^L)
-     & =\mu^L Z_L,
-     & \widehat R_L(u) & =\mu^L\quad(Z_L\ne0).
-    \label{eq:pgwsvc08_periodic_full_phase}
-\end{align}
-The corresponding formal statements are
-\leanid{MPSTensor.trace_twistedTransferIter_eq_phase_mul_trace_transfer_pow}
-and \leanid{MPSTensor.mpvExpectation_piKronecker_const_eq_phase_pow}.
-
-Thus the complex limit printed in the RL passage requires a phase
-qualification: for $|\mu|=1$ and $\mu\ne1$ it does not exist. Its magnitude
-converges to one and its phase-adjusted value converges to one. These are
-\leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_not_tendsto},
-\leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_norm_tendsto_one}, and
-\leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_phase_adjusted_tendsto_one}.
-When $\rho(\mathcal E_u)<1$, the complex normalized overlap tends to zero.
-For unitary $u$, the existing spectral bound therefore gives the zero-or-one
-limiting-magnitude alternatives in
-\leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_dichotomy}.
-The already defined faithful pure tensor verifies the unconjugated phase
-$i^L$ and failure of a complex limit for the twist $-\Id$ in
-\leanid{MPSTensor.stringPhaseTensor_fullRing_I_eq_pow} and
-\leanid{MPSTensor.stringPhaseTensor_fullRing_neg_one_not_tendsto}.
-
-For any prescribed $q>\rho(\mathcal E_u)$, the finite-ring bound
-$|\widehat R_L(u)|\leq C_uq^L$ holds on an eventual nonzero tail, by
-\leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_le_geometric}.
-The physical stationary string satisfies a prescribed-rate bound at every
-length in \leanid{MPSTensor.physicalStringOrderParam_le_geometric}.
-In the symmetry branch,
-\leanid{MPSTensor.physicalStringOrderParam_phase_adjusted_le_geometric}
-bounds $|\mu^{-N}S_N-\alpha_y\beta_x|$ geometrically for $N\geq1$,
-with the phase retained. None of these bounds assumes diagonalizability.
-
-The printed examples also have exact finite-ring conclusions. For AKLT,
-$Z_L=1+3(-1/3)^L$, so the sole zero vector occurs at $L=1$; its normalized
-symmetry overlap is one at every other length and zero at that exceptional
-length. For the cluster tensor the positive-length vectors have squared
-norm one, the empty coefficient is two, and the $(-\sigma_x)^{\otimes L}$
-overlap is one at every length. The statements are
-\leanid{MPSTensor.akltPGWSVC08_mpvState_inner_self},
-\leanid{MPSTensor.akltPGWSVC08_fullRing}, and
-\leanid{MPSTensor.clusterTensorRMP_fullRing}.
-The one-site and two-site cluster vectors use the existing ring convention,
-giving $|{-}\rangle$ and $|{+}\rangle\otimes|{+}\rangle$, respectively.
-
-These conclusions do not establish the RL paragraph's separate assertion
-about a parameterized Hamiltonian gap closing. The literal Theorem~1 issue and its projective correction remain
-as described in the earlier sections.
-
-\section{Explicit physical-endpoint examples}
-
-The two printed one-dimensional examples are now proved directly with
-physical endpoint operators. These calculations use the stationary
-infinite-chain transfer expression above. The fixed-support thermodynamic
-result (\ref{eq:pgwsvc08_periodic_stationary_limit}) supplies the periodic-ring
-interpretation when its canonical purity assumptions hold; it does not
-identify a fixed-support limit with the growing full-ring quantity. They also do not invoke the
-one-site injectivity hypothesis of the general virtual-boundary criteria.
-
-\paragraph{AKLT.}
-In the physical order $(m=0,+1,-1)$, the printed tensor has letters
-$(\sigma_z,\sqrt2\sigma_+,\sqrt2\sigma_-)/\sqrt3$. It is a diagonal unitary
-physical rephasing of the existing AKLT tensor, which has a negative last
-letter. The rephasing commutes with the chosen endpoints
-$x=y=S_z=\operatorname{diag}(0,1,-1)$ and twist
-$u=e^{i\pi S_z}=\operatorname{diag}(1,-1,-1)$.
-\leanid{MPSTensor.akltPGWSVC08_sigmaZ_intertwine} exhibits the printed virtual
-gauge $V=\sigma_z$, and \leanid{MPSTensor.akltSpinRotationZ_eq_exp} identifies
-the actual matrix exponential.
-
-The canonical density is $\Lambda=\Id/2$. It is positive, normalized and
-stationary, as proved by \leanid{MPSTensor.akltPGWSVC08_canonical}.
-The source's display \texttt{fixed} requires $\tr\Lambda=1$, whereas
-Example~1 prints $\Lambda=\Id$. The latter is a normalization error:
-\leanid{MPSTensor.physicalStringOrderParam_akltPGWSVC08} proves the printed
-value $-4/9$ for every middle length $N\geq0$ with $\Id/2$, and
-\leanid{MPSTensor.physicalStringOrderParam_akltPGWSVC08_identity_boundary}
-proves that the literal identity boundary would give $-8/9$.
-The concrete endpoints satisfy the physical positive-limit predicate,
-\leanid{MPSTensor.akltPGWSVC08_hasPhysicalStringOrder}.
-
-\paragraph{Cluster state.}
-The source matrices are exactly the existing review tensor
-\leanid{MPSTensor.clusterTensorRMP}, rather than its transposed representative.
-With $u=-\sigma_x$, $V=\sigma_y$ and $\Lambda=\Id/2$, every endpoint trace
-$\tr(V\Lambda A_nA_j^\dagger)$ vanishes. Moreover,
-\leanid{MPSTensor.clusterTensorRMP_physicalStringOrderParam_eq_zero} proves
-$S_N(x,y,-\sigma_x)=0$ for arbitrary one-site endpoints whenever $N\geq2$.
-The absence assertion fixes this twist; it does not quantify over other
-possible physical unitaries.
-
-For the printed two-site endpoints $x=\sigma_z\otimes\sigma_y$ and
-$y=\sigma_y\otimes\sigma_z$,
-\leanid{MPSTensor.clusterTensorRMP_twoSite_physicalStringOrderParam} gives
-\begin{align}
-    \tr\!\left[\frac{\Id}{2}\,
-        \mathcal E_x^{(2)}\mathcal E_{-\sigma_x}^{N}
-    \mathcal E_y^{(2)}(\Id)\right] & =1
-\end{align}
-for every \emph{single-site} middle length, including odd lengths.
-The blocked-index convention fixes the endpoint order. The corresponding
-physical string-order predicate is also proved on the two-site blocked tensor
-by \leanid{MPSTensor.clusterBlockedRMP_hasPhysicalStringOrder}, where the
-middle length counts blocks and the twist is $u\otimes u$.
-
-These results supply the printed data in Examples~1--2 of
-\cite[lines~392--411]{PerezGarcia2008StringOrder}, tracked by \ghissue{8268}.
-The general physical-endpoint realization and reduced-density-operator
-symmetry theorems in \ghissue{4872} are established in
-Sections~\ref{sec:pgwsvc08_stationary_physical_densities}
-and~\ref{sec:pgwsvc08_unified_pure_canonical}.
-
-\section{Canonical purity and the spectral lemma}
-
-The spectral lemma is now treated without one-site injectivity in
-\leanid{MPSTensor.pureCanonical_twistedTransfer_spectral_lemma}.
-Its canonical hypotheses are $\mathcal E_A(\Id)=\Id$, a faithful normalized
-stationary dual density $\Lambda$, and the spectral-purity condition
-that every nonzero peripheral eigenmatrix is scalar, with eigenvalue $1$.
-This includes fixed-space simplicity. The source's phrase ``only one
-eigenvalue of modulus one'' must not be read merely as a condition on the
-set of eigenvalue values: the identity channel would then be a counterexample.
-No equivalence with algebraic simplicity or a separate physical-state
-purity predicate is asserted here.
-
-\leanid{MPSTensor.isIrreducibleMap_of_canonical_fixedSpace} derives
-irreducibility from faithful canonical density and fixed-space simplicity,
-using the channel library's spectral characterization. The older injective
-interfaces remain as specializations. The result bounds the actual spectral
-radius and characterizes equality by a unitary virtual intertwiner,
-including invariance of $\Lambda$.
-
-The identity
-\begin{align}
-    \mathcal E_u(X) & =\mu V\mathcal E_A(V^\dagger X)
-\end{align}
-retains the peripheral phase. It transfers every peripheral eigenpair to
-$\mathcal E_A$, proving that there is at most one peripheral eigenvalue
-and that the associated eigenmatrices are unique up to nonzero scalar.
-\leanid{MPSTensor.physicalEigenbasis_exp_intertwining_iff} identifies the
-literal source relation in a physical eigenbasis,
-$V^\dagger\widetilde A_j=e^{i(\theta-\theta_j)}
-    \widetilde A_jV^\dagger$.
-\leanid{MPSTensor.twistedTransfer_spectralRadius_eq_one_iff_eigenbasis}
-also supplies the exact representative $0\leq\theta<2\pi$.
-This resolves the spectral lemma's one-site-injectivity restriction; the
-physical endpoint and reduced-state symmetry equivalences that build on it
-are established in
-Sections~\ref{sec:pgwsvc08_stationary_physical_densities}
-and~\ref{sec:pgwsvc08_unified_pure_canonical}.
-
-\section{The physical selection rule for a fixed twist}
-
-For a fixed physical unitary $u$ with virtual unitary intertwiner $V$ and
-peripheral phase $\mu$, define the actual physical endpoint coefficients
-\begin{align}
-    \alpha_y & =\tr[\Lambda V^\dagger\mathcal E_y(\Id)], &
-    \beta_x  & =\tr[\Lambda\mathcal E_x(V)].
-\end{align}
-The canonical spectral-purity hypotheses imply the ordinary transfer limit
-$\mathcal E_A^N(X)\to\tr(\Lambda X)\Id$. The proof reuses the existing
-FNW remainder machinery on the conjugate-transposed family and does not
-assume diagonalizability. The exact phase-retaining identity
-$\mathcal E_u^N(X)=\mu^N V\mathcal E_A^N(V^\dagger X)$ then gives
-$|S_N|\to|\alpha_y|\,|\beta_x|$.
-
-\leanid{MPSTensor.hasPhysicalStringOrderWith_iff_endpoint_coefficients}
-proves the positive-limit criterion for these fixed physical data.
-Writing $u_0=\mu^{-1}u$, the actual endpoint choice
-$y=x^\dagger u_0$ satisfies $\alpha_y=\overline{\beta_x}$.
-Matrix-unit realization and this pairing give
-\leanid{MPSTensor.exists_hasPhysicalStringOrderWith_iff_letter_coefficient}:
-for the fixed twist and intertwiner, physical one-site endpoints exist
-exactly when $\tr(V\Lambda A_nA_m^\dagger)\ne0$ for some $n,m$.
-\leanid{MPSTensor.pureCanonical_physicalString_selection_rule} uses the
-explicit source canonical spectral-purity condition, deriving irreducibility
-rather than assuming one-site injectivity.
-
-\section{The explicit projective convention}
-
-The source's inequality $u\ne\Id$ is not preserved by removal of a
-peripheral phase: $u=\mu\Id$ becomes $u_0=\Id$.
-Indeed identity endpoints give
-$S_N(\Id,\Id,\mu\Id)=\mu^N$ whenever
-$\mathcal E(\Id)=\Id$ and $\operatorname{tr}\Lambda=1$.
-For $\mu=-1$, the literal nonidentity condition therefore has positive
-limiting magnitude for every such tensor, with Hermitian endpoints.
-
-The physical predicate now explicitly requires $u\notin\C\Id$.
-This convention is stable under scalar rephasing and is a correction to the
-printed definition. It is not an extra assumption silently attached to
-Theorem~1. There is no parallel literal-source predicate: the printed
-condition is expressed directly when evaluating scalar witnesses.
-The two existing physical AKLT and cluster witnesses are nonscalar, so their
-correlator calculations remain unchanged. The fixed-endpoint physical
-condition and fixed-twist virtual-boundary nondecay are also unchanged;
-the latter legitimately includes identity symmetry elements.
-
-For a fixed twist the phase-retaining selection criterion is
-\begin{align}
-    \mathcal E_u(V) & =\mu V,
-                    & |\mu|                                      & =1,
-                    & \operatorname{tr}(V\Lambda A_nA_m^\dagger) & \ne0.
-    \label{eq:pgwsvc08_projective_peripheral_criterion}
-\end{align}
-Under the corrected nonscalar convention, $u_0=\mu^{-1}u$ remains nonscalar
-and has a fixed eigenmatrix. Thus the projective global criterion and the
-printed literal assertion have different nontriviality conventions.
-The corrected projective and phase-retaining criteria are proved. The
-literal printed assertion is false, as the explicit nondegenerate
-counterexample in \path{pgwsvc08_string_order_scalar_phase.tex} shows.
-
-\section{Dimension-bounded physical endpoints}
-
-For a normal tensor and an invertible stationary matrix $\Omega$, the spaces
-\begin{align}
-    S_\ell(\Omega) & =\operatorname{span}_{\C}
-    \{A^\sigma\Omega(A^\tau)^\dagger:|\sigma|=|\tau|=\ell\}
-    \notag
-\end{align}
-are increasing. A plateau propagates, whereas normality implies eventual
-fullness. Since the ambient matrix algebra has dimension $D^2$, this gives
-$S_{D^2}(\Omega)=M_D(\C)$. Consequently every virtual boundary has a
-physical representative on $D^2$ sites.
-For the left boundary, apply the weighted statement to the adjoint letters
-at the stationary matrix $\Lambda$ and reverse the physical words.
-Both endpoints then satisfy the exact identity
-\begin{align}
-    \operatorname{tr}\!\left[\Lambda\mathcal E_x^{[D^2]}
-        \mathcal E_u^N\bigl(\mathcal E_y^{[D^2]}(\Id)\bigr)\right]
-     & =\operatorname{tr}\!\left[\Lambda X\mathcal E_u^N(Y)\right]
-    \notag
-\end{align}
-for every individual middle length $N$, with the original twist $u$.
-Neither the endpoint operators nor their support depend on $N$.
-\footnote{The actual algebraic declarations
-    \leanid{MPSTensor.exists_physicalObservableTransfer_eq_at_stationary},
-    \leanid{MPSTensor.exists_physicalStringBlockEndpoints}, and
-    \leanid{MPSTensor.exists_isHermitian_physicalStringProductEndpoints}
-    and their final module headers have been checked in the production import
-    graph.}
-
-When only nonvanishing of an endpoint coefficient is needed, its linearity
-first selects a tensor product of one-site matrix units. Multilinearity and
-Hermitian real/imaginary decomposition then select a Hermitian factor at
-each site while keeping that coefficient nonzero. This supplies literal
-products of $D^2$ Hermitian one-site operators. Arbitrary virtual boundaries
-need not have Hermitian product representatives, so that nonvanishing
-statement is separate from exact realization.
-
-\section{Stationary physical reduced densities}
-\label{sec:pgwsvc08_stationary_physical_densities}
-
-The physical state in Theorem~2 is now represented by its stationary
-finite-block density matrices
-\begin{align}
-    (\varrho_N(A,\Lambda))_{s,t}
-        &=\tr(\Lambda A_sA_t^\dagger),
-    \label{eq:pgwsvc08_stationary_physical_density}\\
-    \varrho_N(A,\Lambda)
-        &=P_N(\Lambda^{\mathsf T}\otimes\mathbf1_D)P_N^\dagger,
-    \qquad (P_N)_{s,(a,b)}=(A_s)_{a,b}.
-    \label{eq:pgwsvc08_stationary_physical_factorization}
-\end{align}
-This is a physical matrix on $N$ sites, not the virtual stationary matrix
-$\Lambda$ and not a reduction of a finite periodic vector.
-For every physical block operator $O$, it represents the existing transfer
-functional exactly: $\tr(\varrho_NO)=\tr(\Lambda\mathcal E_O^{[N]}(\mathbf1))$,
-with coefficient orientation $O_{t,s}$ and without a Hermitian restriction.
-Under $\Lambda\geq0$, $\tr\Lambda=1$, $\mathcal E_A(\mathbf1)=\mathbf1$,
-and $\mathcal E_A^*(\Lambda)=\Lambda$, these matrices are positive,
-trace one, and consistent under tracing out either end. Their ranks are
-at most $D^2$. A square-root factorization through the virtual pair space
-proves $D^{-2}\leq\tr(\varrho_N^2)$ independently of $N$.
-
-For $B_i=\sum_j u_{ij}A_j$ put $G_N=(P_N^A)^\dagger P_N^B$ and
-$K=\Lambda^{\mathsf T}\otimes\mathbf1_D$. The exact contraction is
-\begin{align}
-    \tr(\varrho_N(A,\Lambda)\varrho_N(B,\Lambda))
-        &=\tr(KG_NKG_N^\dagger),
-    \label{eq:pgwsvc08_stationary_physical_overlap}\\
-    (G_N)_{(a,b),(c,e)}
-        &=\bigl[\mathcal E_u^N(\ketbra{e}{b})\bigr]_{c,a}.
-    \label{eq:pgwsvc08_stationary_physical_gram}
-\end{align}
-The density construction, consistency, covariance, purity bound, and the
-conditional decay of this contraction are formalized.
-The final source-canonical equivalence, which derives the decay from
-$\rho(\mathcal E_u)<1$ and uses peripheral rigidity in the opposite
-direction, is
-\leanid{MPSTensor.stationaryBlockDensity_invariant_iff_spectralRadius_eq_one}.
-Its hypotheses are exactly the source's pure finitely correlated state
-assumptions, so Theorem~2 for a fixed physical unitary is formalized.
-
-The fixed-$u$ statement includes scalar unitaries. It does not impose the
-projective nonscalar convention used for the existential string-order
-criterion. A regression considers $A_0=|0\rangle\langle0|$,
-$A_1=|1\rangle\langle1|$, $\Lambda=\operatorname{diag}(3/4,1/4)$,
-and $u=X$. Here $\Lambda$ is faithful, the channel is unital and dual
-stationary, and the twisted map is the nonzero projection onto the
-off-diagonal matrices, of spectral radius one. Nevertheless,
-$\varrho_1=\Lambda$ is not $X$-invariant. Thus faithfulness and
-stationarity alone do not justify dropping the source purity assumption.
-
-\section{Effective continuous generators}
-
-For the continuous criterion in source lines~352--359, the scalar virtual
-line is excluded explicitly: $H\notin\C\Id$.  With
-$F_{(a,b),i}=(A_i)_{ab}$ and $L=H\otimes\Id-\Id\otimes\overline H$,
-the Gram matrix $FF^\dagger$ is a realignment of the source transfer matrix,
-not the same matrix.  Their commutators have corresponding realigned entries.
-The supported Hermitian lift $K_0$ satisfies $FK_0=LF$ and vanishes on
-$\ker F$.  The physical row generator is $K=K_0^{\mathsf T}$, so its action
-is zero on $\overline{\ker F}$.  Identity action on that unused physical
-support is the convention for the constructed symmetry; this introduces no
-new counterexample to the source.
-
-Canonical purity makes $K$ nonscalar whenever $H$ is nonscalar.  Otherwise
-$[H,A_i]=cA_i$ would give $H-\mathcal E(H)=c\Id$; stationarity gives $c=0$,
-and fixed-space simplicity makes $H$ scalar.  A nonzero derivative of a
-matrix-unit commutator then makes $\exp(itK)$ nonscalar at every sufficiently
-small nonzero real $t$.  The exact, unphased covariance gives
-\begin{align}
- \lim_{N\to\infty}S_N(\Id,\Id,\exp(itK))
- &=\left|\operatorname{tr}(\Lambda\exp(itH))\right|^2>0.
- \notag
-\end{align}
-The positivity holds near zero by continuity and $\operatorname{tr}\Lambda=1$.
-This establishes the effective-generator forward implication with Hermitian
-identity endpoints.  It does not classify arbitrary physical stabilizers on
-unused support, prove a converse for them, or exchange the limits in $t$ and
-$N$.  The earlier literal scalar-phase correction remains unchanged.
-
-\section{Unified pure canonical equivalence and projective block Theorem~1}
-\label{sec:pgwsvc08_unified_pure_canonical}
-
+\paragraph{Purity.}
 Say that $(A,\Lambda)$ is \emph{pure canonical} when $\Lambda>0$,
-$\tr\Lambda=1$, $\mathcal E_A(\Id)=\Id$, $\mathcal E_A^*(\Lambda)=\Lambda$,
-and every nonzero peripheral eigenmatrix of $\mathcal E_A$ is a scalar
-multiple of $\Id$ with eigenvalue $1$. Under the unital and faithful
-stationary-density hypotheses, this condition is equivalent to algebraic
-normality of $A$, with no one-site injectivity
-assumption.\footnote{Formal declarations: \leanid{MPSTensor.IsPureCanonical},
-    \leanid{MPSTensor.IsPureCanonical.neZero},
-    \leanid{MPSTensor.IsPureCanonical.isIrreducibleMap_and_isPrimitive},
-    \leanid{MPSTensor.IsPureCanonical.isNormal},
-    \leanid{MPSTensor.IsPureCanonical.of_isNormal}, and
-    \leanid{MPSTensor.isPureCanonical_iff_isNormal} in
-    \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+$\tr\Lambda=1$, $\mathcal E_A(\Id)=\Id$, $\mathcal E_A^*(\Lambda)=\Lambda$, and
+every nonzero eigenmatrix of $\mathcal E_A$ with eigenvalue of modulus one is a
+scalar multiple of $\Id$, with eigenvalue one. This is the reading of the
+source's phrase ``only one eigenvalue of modulus one''. A condition on the set
+of eigenvalues alone would admit the identity channel, for which the spectral
+lemma fails. Given the other hypotheses, the condition is equivalent to
+normality of $A$; injectivity on one site is not
+assumed.\footnote{\leanid{MPSTensor.IsPureCanonical},
+    \leanid{MPSTensor.isPureCanonical_iff_isNormal}.}
 
-For physical block observables $x$ on $p$ sites and $y$ on $q$ sites, define
-the finite-support physical string correlator and identify it, whenever
-$\Lambda$ is invertible, with the virtual-boundary functional
-(\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_functional}) via
-trace-pairing duality:
-\begin{align}
-    S_N^{[p,q]}(x,y,u)
-     & := \tr\!\left[\Lambda\,\mathcal E_x^{[p]}\,
-    \mathcal E_u^N\!\left(\mathcal E_y^{[q]}(\Id)\right)\right]
-    \label{eq:pgwsvc08_string_order_virtual_boundary_block_correlator} \\
-     & = \tr\!\left[\Lambda\left(\Lambda^{-1}
-    (\mathcal E_x^{[p]})^\dagger(\Lambda)\right)
-    \mathcal E_u^N\!\left(\mathcal E_y^{[q]}(\Id)\right)\right].
-    \label{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge}
-\end{align}
-Conversely, canonical purity realizes every virtual left boundary
-$X\in M_D(\C)$ on $D^2$ sites:
-\begin{align}
-    \Lambda^{-1}(\mathcal E_x^{[D^2]})^\dagger(\Lambda)
-     & = X.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_left_inverse_bridge}
-\end{align}
-In particular, $\rho(\mathcal E_u)<1$ forces $S_N^{[p,q]}(x,y,u)\to 0$ for
-every finite support $p,q$.\footnote{Formal declarations:
-    \leanid{MPSTensor.physicalBlockStringOrderParam},
-    \leanid{MPSTensor.physicalBlockStringOrderParam_eq_stringOrderBoundaryParam},
-    \leanid{MPSTensor.IsPureCanonical.exists_leftBoundary_traceAdjoint_eq}, and
-    \leanid{MPSTensor.physicalBlockStringOrderParam_tendsto_zero_of_spectralRadius_lt_one}
-    in \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+Purity cannot be dropped. For $A_0=|0\rangle\langle0|$,
+$A_1=|1\rangle\langle1|$, $\Lambda=\operatorname{diag}(3/4,1/4)$ and $u=X$, the
+density $\Lambda$ is faithful and stationary, and $\mathcal E_u$ is a nonzero
+projection onto the off-diagonal matrices, of spectral radius one. The one-site
+density is $\Lambda$ itself, which is not $X$-invariant.
 
-When $\rho(\mathcal E_u)=1$ and a unitary $V$ with $|\mu|=1$ satisfies
-$\sum_j u_{ij}A_j=\mu VA_iV^\dagger$, the demodulated transfer limit gives,
-for every fixed virtual pair $(X,Y)$,
+\paragraph{Scalar twists.}
+The condition $u\neq\Id$ is replaced by $u\notin\C\Id$, which is stable under
+the rephasing $u\mapsto\mu^{-1}u$. With $u\neq\Id$ Theorem~1 is false; see
+\path{pgwsvc08_string_order_scalar_phase.tex}.
+
+\paragraph{The phase in the asymptotic formula.}
+If $\mathcal E_u(V)=e^{i\theta}V$ and $Y$ is the corresponding left
+eigenmatrix, then
+\begin{align}
+    S_N(x,y,u)
+     & =e^{iN\theta}\,
+    \tr\!\left[Y\mathcal E_y(\Id)\right]
+    \tr\!\left[\Lambda\mathcal E_x(V)\right]+o(1).
+    \label{eq:pgwsvc08_boundary_asymptotic}
+\end{align}
+Lines~249--250 of the source omit $e^{iN\theta}$. The absolute-value criterion
+is unaffected.\footnote{\leanid{MPSTensor.physicalStringOrderParam_phase_adjusted_tendsto},
+    \leanid{MPSTensor.physicalStringOrderParam_norm_tendsto}.}
+
+\section{The equivalences}
+
+\paragraph{Spectral lemma.}
+For pure canonical $(A,\Lambda)$ and unitary $u$, the spectral radius of
+$\mathcal E_u$ is at most one, with equality if and only if there are a unitary
+$V$ and $|\mu|=1$ with $\sum_ju_{ij}A_j=\mu VA_iV^\dagger$; then
+$V^\dagger\Lambda V=\Lambda$. The identity
+$\mathcal E_u(X)=\mu V\mathcal E_A(V^\dagger X)$ shows that there is at most one
+peripheral eigenvalue, with eigenmatrix unique up to a
+scalar.\footnote{\leanid{MPSTensor.pureCanonical_twistedTransfer_spectral_lemma},
+    \leanid{MPSTensor.physicalEigenbasis_exp_intertwining_iff}.}
+
+\paragraph{One-site endpoints.}
+Put $\alpha_y=\tr[\Lambda V^\dagger\mathcal E_y(\Id)]$ and
+$\beta_x=\tr[\Lambda\mathcal E_x(V)]$. Since
+$\mathcal E_A^N(X)\to\tr(\Lambda X)\Id$ and
+$\mathcal E_u^N(X)=\mu^NV\mathcal E_A^N(V^\dagger X)$, one has
+$|S_N|\to|\alpha_y||\beta_x|$. For $y=x^\dagger\mu^{-1}u$ the coefficients
+satisfy $\alpha_y=\overline{\beta_x}$, so one-site endpoints exist exactly when
+$\tr(V\Lambda A_nA_m^\dagger)\neq0$ for some $n,m$. This is Theorem~1 with the
+trace condition.\footnote{\leanid{MPSTensor.pureCanonical_physicalString_selection_rule},
+    \leanid{MPSTensor.hasPhysicalStringOrder_iff_exists_fixed_letter}.}
+
+\paragraph{Endpoints on $D^2$ sites.}
+For an invertible stationary matrix $\Omega$ the spaces
+\begin{align}
+    S_\ell(\Omega)
+     & =\operatorname{span}
+    \{A^\sigma\Omega(A^\tau)^\dagger:|\sigma|=|\tau|=\ell\}
+    \label{eq:pgwsvc08_boundary_span}
+\end{align}
+increase with $\ell$. If two consecutive ones agree, all later ones do, while
+normality makes them eventually equal to $M_D(\C)$; hence
+$S_{D^2}(\Omega)=M_D(\C)$. With $\Omega=\Id$ this realizes every right boundary
+as $\mathcal E_y^{[D^2]}(\Id)$. The left boundary of a physical endpoint is
+\begin{align}
+    X & =\Lambda^{-1}(\mathcal E_x^{[p]})^\dagger(\Lambda),
+    \label{eq:pgwsvc08_boundary_left_bridge}
+\end{align}
+and the adjoint letters with $\Omega=\Lambda$ realize every $X$ in this form on
+$p=D^2$ sites. The operators do not depend on $N$. If only a nonzero limit is
+needed, multilinearity and the decomposition into Hermitian parts allow $x,y$
+to be products of $D^2$ Hermitian one-site
+operators.\footnote{\leanid{MPSTensor.pureCanonical_exists_physicalStringBlockEndpoints},
+    \leanid{MPSTensor.pureCanonical_exists_isHermitian_physicalStringProductOrder}.}
+
+\paragraph{Limits and uniform bounds.}
+In the case of spectral radius one, for every fixed pair $(X,Y)$,
 \begin{align}
     \left|T_N(X,Y,u)\right|
-     & \xrightarrow[N\to\infty]{}
+     & \longrightarrow
     \left|\tr(\Lambda V^\dagger Y)\right|
     \left|\tr(\Lambda XV)\right|.
-    \label{eq:pgwsvc08_string_order_virtual_boundary_virtual_limit}
+    \label{eq:pgwsvc08_boundary_virtual_limit}
 \end{align}
-Hence a uniform positive lower bound on a fixed pair $(X,Y)$ implies a
-positive limit for that same pair, and existentially over $(X,Y)$ the
-uniform lower bound, positive limit, and nondecay to zero are all
-equivalent.\footnote{Formal declarations:
-    \leanid{MPSTensor.IsPureCanonical.virtualBoundary_norm_tendsto},
-    \leanid{MPSTensor.IsPureCanonical.virtualBoundary_pos_limit_of_uniform_lower_bound},
-    and \leanid{MPSTensor.IsPureCanonical.virtualBoundary_nondecay_tfae} in
-    \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+So a uniform lower bound for a pair gives a positive limit for that pair, and
+the existence of a pair with a uniform bound, with a positive limit, or without
+decay to zero are
+equivalent.\footnote{\leanid{MPSTensor.IsPureCanonical.virtualBoundary_nondecay_tfae}.}
 
-Chaining the pure canonical spectral lemma, the $D^2$-site Hermitian-product
-endpoint construction, the left-boundary bridge
-(\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge}), and the
-stationary block-density equivalence yields a six-way equivalence for every
-pure canonical $(A,\Lambda)$ and fixed unitary $u$ (without one-site
-injectivity):\footnote{Formal declarations:
-    \leanid{MPSTensor.HasPhysicalHermitianProductStringOrder},
-    \leanid{MPSTensor.HasFiniteSupportPhysicalStringOrder},
-    \leanid{MPSTensor.IsPureCanonical.twistedTransfer_spectralRadius_eq_one_iff_exists_peripheral_eigen},
-    \leanid{MPSTensor.IsPureCanonical.stringOrder_tfae},
-    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_localSymmetry},
-    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_physicalHermitianProductStringOrder},
-    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_finiteSupportPhysicalStringOrder},
-    \leanid{MPSTensor.IsPureCanonical.stringOrder_iff_stationaryBlockDensity_invariant},
-    and \leanid{MPSTensor.IsPureCanonical.localSymmetry_iff_exists_unitary_peripheral_eigen}
-    in \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
-\begin{enumerate}
-    \item virtual-boundary nondecay
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_uniform_nondecay});
-    \item $D^2$-site Hermitian-product physical string order, meaning
-          there exist Hermitian one-site operators $x_j,y_j$ ($0\le j<D^2$)
-          and $s>0$ with
-          $|S_N^{[D^2,D^2]}(\bigotimes_j x_j,\bigotimes_j y_j,u)|\to s$;
-    \item arbitrary finite-support physical string order, meaning there
-          exist $p,q,x,y$ and $s>0$ with $|S_N^{[p,q]}(x,y,u)|\to s$;
-    \item virtual local covariance with boundary invariance, meaning
-          there exist a unitary $V$ and $|\mu|=1$ with
-          $\sum_j u_{ij}A_j=\mu VA_iV^\dagger$ and $V^\dagger\Lambda V=\Lambda$;
-    \item $\rho(\mathcal E_u)=1$, equivalently existence of a nonzero (or
-          unitary) peripheral eigenmatrix $\mathcal E_u(V)=\mu V$ with
-          $|\mu|=1$;
-    \item Theorem~2 stationary block-density invariance
-          $u^{\otimes N}\varrho_N(A,\Lambda)(u^\dagger)^{\otimes N}
-          =\varrho_N(A,\Lambda)$ for all $N$.
-\end{enumerate}
-
-Quantifying over projectively nontrivial unitaries $u\notin\C\Id$ establishes
-the $D^2$-site form of Theorem~1 in
-Ref.~\cite[lines~278--296]{PerezGarcia2008StringOrder} without the one-site
-letter-trace hypothesis
-(\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}) and
-unifies it with Theorem~2. For pure canonical $(A,\Lambda)$, the following six
-assertions are equivalent: existence of a unitary $u\notin\C\Id$ with (1)
-$D^2$-site Hermitian-product physical string order, (2) arbitrary
-finite-support physical string order, (3) virtual-boundary nondecay, (4) a
-nonzero fixed matrix satisfying
+\paragraph{Reduced densities.}
+The physical state in Theorem~2 is given by its $N$-site density matrices
 \begin{align}
-    \mathcal E_{u_0}(V)
-     & = V
-    \label{eq:pgwsvc08_string_order_virtual_boundary_projective_block_fixed}
+    (\varrho_N)_{s,t} & =\tr(\Lambda A_sA_t^\dagger).
+    \label{eq:pgwsvc08_boundary_density}
 \end{align}
-for some unitary $u_0\notin\C\Id$, (5) a nonzero unit-modulus eigenmatrix
-$\mathcal E_u(V)=\mu V$, or (6) stationary block-density invariance at every
-length $N$. Passing from (5) to (4) sets $u_0=\mu^{-1}u$, which remains
-nonscalar.\footnote{Formal declarations:
-    \leanid{MPSTensor.IsPureCanonical.projectiveBlockStringOrder_tfae},
-    \leanid{MPSTensor.IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_fixed},
-    and \leanid{MPSTensor.IsPureCanonical.exists_physicalHermitianProductStringOrder_iff_exists_density_invariant}
-    in \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
+They are positive, of trace one, consistent under tracing out either end, and
+satisfy $\tr(\varrho_NO)=\tr(\Lambda\mathcal E_O^{[N]}(\Id))$. Their rank is at
+most $D^2$, so $\tr(\varrho_N^2)\geq D^{-2}$ for every $N$. If the spectral
+radius of $\mathcal E_u$ is below one, the overlap of $\varrho_N$ with its
+rotated copy tends to zero, which contradicts invariance.
+\footnote{\leanid{MPSTensor.stationaryBlockDensity_invariant_iff_spectralRadius_eq_one}.}
 
-Finally, on-site symmetry universality is lifted off one-site injectivity to
-all pure canonical and normal canonical tensors (with arbitrary bond
-dimensions). If $u^{\otimes L}\ket{\Phi_L(A)}=c_L\ket{\Phi_L(A)}$ with
-$|c_L|=1$ on an eventual tail of chain lengths, then
-$|\langle u^{\otimes L}\rangle_L|\to 1$, which excludes the
-$\rho(\mathcal E_u)<1$ branch of the full-ring spectral dichotomy and forces
-$\rho(\mathcal E_u)=1$, hence all six fixed-twist conditions above. In
-particular, any pure canonical or normal canonical tensor invariant under a
-unitary on-site representation has string order for every symmetry
-element.\footnote{Formal declarations:
-    \leanid{MPSTensor.IsPureCanonical.spectralRadius_eq_one_of_eventually_mpv_rotatePhysical_eq_smul},
-    \leanid{MPSTensor.hasStringOrder_of_symmetric_pureCanonical},
-    \leanid{MPSTensor.hasStringOrder_iff_of_symmetric_pureCanonical},
-    \leanid{MPSTensor.hasStringOrder_of_symmetric_normal}, and
-    \leanid{MPSTensor.hasStringOrder_iff_of_symmetric_normal} in
-    \path{TNLean/MPS/Symmetry/StringOrder/PureCanonicalStringOrder.lean}.}
-
-\section{Verdict and scope boundaries}
-
-\textbf{Verdict: resolved.} All MPS-algebra scope restrictions tracked by this
-note (including \ghissue{4872}, which absorbed \ghissue{2660}) are resolved in
-the source's pure canonical finitely correlated state regime without one-site
-injectivity:\footnote{Production summary declarations:
-    \leanid{MPSTensor.isNormal_of_pureCanonical},
-    \leanid{MPSTensor.pureCanonical_exists_physicalStringBlockEndpoints},
-    \leanid{MPSTensor.pureCanonical_exists_isHermitian_physicalStringProductOrder},
-    \leanid{MPSTensor.pureCanonical_exists_physicalStringOrderWith_iff_peripheral_letter},
-    \leanid{MPSTensor.hasPhysicalStringOrder_iff_exists_fixed_letter},
-    \leanid{MPSTensor.IsPureCanonical.stringOrder_tfae},
-    \leanid{MPSTensor.IsPureCanonical.projectiveBlockStringOrder_tfae},
-    \leanid{MPSTensor.hasStringOrder_of_symmetric_pureCanonical}, and
-    \leanid{MPSTensor.stringPhaseTensor_literal_criterion_counterexample}.}
-\begin{itemize}
-    \item the four Section~3 differences between physical string order and
-          virtual-boundary nondecay are formally bridged by
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_left_adjoint_bridge})--(\ref{eq:pgwsvc08_string_order_virtual_boundary_virtual_limit})
-          and the six-way equivalences of
-          Section~\ref{sec:pgwsvc08_unified_pure_canonical};
-    \item the fixed-twist virtual-boundary, $D^2$-site Hermitian-product,
-          arbitrary finite-support physical, virtual local-covariance,
-          spectral-radius, and Theorem~2 stationary block-density criteria are
-          proved equivalent under pure canonical hypotheses;
-    \item the existential projective one-site Theorem~1 (with
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}))
-          and the existential projective $D^2$-site / finite-support
-          Theorem~1 (dropping
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_endpoint_realizability}),
-          giving
-          (\ref{eq:pgwsvc08_string_order_virtual_boundary_projective_block_fixed}))
-          together with the equivalence to Theorem~2 over nonscalar unitaries
-          $u\notin\C\Id$ are proved;
-    \item on-site symmetry string-order universality is lifted off one-site
-          injectivity to pure canonical and normal canonical tensors.
-\end{itemize}
-
-Three separate boundaries outside the resolved MPS-algebra equivalence remain
-explicitly documented:
+\paragraph{Conclusion.}
+For pure canonical $(A,\Lambda)$ and a fixed unitary $u$ the following are
+equivalent:\footnote{\leanid{MPSTensor.IsPureCanonical.stringOrder_tfae}.}
 \begin{enumerate}
-    \item The literal printed nonidentity condition $u\ne\Id$ of Theorem~1 is
-          false as printed (refuted by the nondegenerate canonical example in
-          \path{pgwsvc08_string_order_scalar_phase.tex}); the formal physical
-          predicates enforce the explicit projective correction $u\notin\C\Id$.
-    \item The periodic full-ring dichotomy of Section~4 does not establish the
-          separate assertion of
-          Ref.~\cite[lines~386--388]{PerezGarcia2008StringOrder} concerning
-          gap closure along a parameterized family of Hamiltonians.
-    \item The effective continuous-generator result of Section~11 proves the
-          forward implication from a nonscalar Hermitian virtual generator
-          $H\notin\C\Id$ to physical string order with identity endpoints; it
-          does not classify arbitrary continuous physical stabilizers on
-          unused physical support.
+    \item virtual-boundary nondecay (\ref{eq:pgwsvc08_boundary_nondecay});
+    \item a positive limit of $|S_N|$ with Hermitian product endpoints on $D^2$
+          sites;
+    \item a positive limit of $|S_N|$ with endpoints on some finite number of
+          sites;
+    \item $\sum_ju_{ij}A_j=\mu VA_iV^\dagger$ and $V^\dagger\Lambda V=\Lambda$
+          for a unitary $V$ and $|\mu|=1$;
+    \item the spectral radius of $\mathcal E_u$ is one;
+    \item $u^{\otimes N}\varrho_N(u^\dagger)^{\otimes N}=\varrho_N$ for all $N$.
 \end{enumerate}
+Quantifying over $u\notin\C\Id$ gives the $D^2$-site form of Theorem~1 and its
+equivalence with Theorem~2.\footnote{\leanid{MPSTensor.IsPureCanonical.projectiveBlockStringOrder_tfae}.}
+A pure canonical or normal canonical tensor invariant under a unitary on-site
+representation has string order, in the sense of
+(\ref{eq:pgwsvc08_boundary_nondecay}), for every group
+element.\footnote{\leanid{MPSTensor.hasStringOrder_of_symmetric_pureCanonical},
+    \leanid{MPSTensor.hasStringOrder_of_symmetric_normal}.}
+
+\section{Periodic rings}
+
+Let $\Phi_L$ be the periodic vector and
+$Z_L=\langle\Phi_L,\Phi_L\rangle=\operatorname{Tr}(\mathcal E_A^L)$, where
+$\operatorname{Tr}$ is the trace on endomorphisms of $M_D(\C)$. In the pure
+canonical case $Z_L\to1$. For an operator $O$ on $k$ fixed sites the normalized
+expectation satisfies
+\begin{align}
+    \frac{\operatorname{Tr}(\mathcal E_O\mathcal E_A^n)}{Z_{k+n}}
+     & \longrightarrow\tr\!\left(\Lambda\mathcal E_O(\Id)\right)
+    \qquad(n\to\infty),
+    \label{eq:pgwsvc08_boundary_fixed_support}
+\end{align}
+which is the thermodynamic limit of lines~137--162 of the source. The error is
+at most $C_Or^n$ with $r<1$ independent of $O$; the constant $C_O$ is not
+uniform in the support, so the limits in the ring size and in the string length
+are not
+exchanged.\footnote{\leanid{MPSTensor.pureCanonical_mpvExpectation_appendObservable_tendsto},
+    \leanid{MPSTensor.pureCanonical_periodic_expectations_le_geometric}.}
+
+For a twist on the whole ring (lines~381--388),
+\begin{align}
+    R_L(u) & =\frac{\operatorname{Tr}(\mathcal E_u^L)}{Z_L},
+    & R_L(u) & =\mu^L\ \text{ if }\
+    \sum_ju_{ij}A_j=\mu VA_iV^\dagger\text{ and }Z_L\neq0.
+    \label{eq:pgwsvc08_boundary_full_ring}
+\end{align}
+The limit $R_\infty(u)=\lim_LR_L(u)$ printed in the source therefore does not
+exist when $\mu\neq1$. The limit of $|R_L(u)|$ exists and is one or zero,
+according to whether the spectral radius of $\mathcal E_u$ is one or
+smaller.\footnote{\leanid{MPSTensor.mpvExpectation_piKronecker_const_eq_trace_div},
+    \leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_not_tendsto},
+    \leanid{MPSTensor.pureCanonical_mpvExpectation_fullRing_dichotomy}.}
+The source remarks that $R_\infty(u)$ can vanish only if the gap is closed. For
+Hamiltonians $H_L$ with the symmetry $u$ the reason is elementary: if $\Phi_L$ is the
+unique ground state of $H_L$, then $u^{\otimes L}\Phi_L=c_L\Phi_L$ with $|c_L|=1$, so
+$|R_L(u)|=1$. Hence $R_L(u)\to0$ forces a degenerate ground state for all large
+$L$.\footnote{\leanid{MPSTensor.eventually_degenerate_of_mpvExpectation_fullRing_tendsto_zero}.}
+
+\section{The two examples}
+
+\paragraph{AKLT.}
+In the order $(m=0,+1,-1)$ the printed matrices are
+$(\sigma_z,\sqrt2\sigma_+,\sqrt2\sigma_-)/\sqrt3$. With $x=y=S_z$ and
+$u=e^{i\pi S_z}$ one has $V=\sigma_z$ and $S_N=-4/9$ for every $N\geq0$, as
+printed, for $\Lambda=\Id/2$. Example~1 prints $\Lambda=\Id$, which violates
+$\tr\Lambda=1$ and would give $-8/9$. On rings $Z_L=1+3(-1/3)^L$, which
+vanishes only at $L=1$.\footnote{\leanid{MPSTensor.physicalStringOrderParam_akltPGWSVC08},
+    \leanid{MPSTensor.physicalStringOrderParam_akltPGWSVC08_identity_boundary},
+    \leanid{MPSTensor.akltPGWSVC08_fullRing}.}
+
+\paragraph{Cluster state.}
+Take $u=-\sigma_x$, $V=\sigma_y$ and $\Lambda=\Id/2$. Every trace
+$\tr(V\Lambda A_nA_j^\dagger)$ vanishes, and $S_N(x,y,u)=0$ for all one-site
+$x,y$ and $N\geq2$; this concerns the given twist only. For
+$x=\sigma_z\otimes\sigma_y$ and $y=\sigma_y\otimes\sigma_z$ the correlator is
+$1$ for every number $N$ of middle sites, even or odd. On every ring of
+positive length
+$R_L(u)=1$.\footnote{\leanid{MPSTensor.clusterTensorRMP_physicalStringOrderParam_eq_zero},
+    \leanid{MPSTensor.clusterTensorRMP_twoSite_physicalStringOrderParam},
+    \leanid{MPSTensor.clusterTensorRMP_fullRing}.}
+
+\section{Continuous symmetries}
+\label{sec:pgwsvc08_continuous}
+
+Lines~352--359 of the source state that a pure finitely correlated state has a
+continuous local symmetry if and only if
+\begin{align}
+    M(H) & :=[E,H\otimes\Id-\Id\otimes\overline H]=0,
+    & E & =\sum_jA_j\otimes\overline{A_j},
+    \label{eq:pgwsvc08_boundary_generator}
+\end{align}
+has a nontrivial Hermitian solution. Scalar $H$ always solve it, so nontrivial
+must mean $H\notin\C\Id$. Some symmetries are trivial in the same sense: a unitary
+$u$ that multiplies every physical vector $\sum_i(A_i)_{ab}\ket{i}$ by one common
+phase fixes the state for any $A$. Examples are $u(t)=e^{it}\Id$ and, for the product
+state $D=1$, $A=(1,0)$, the family $u(t)=\operatorname{diag}(1,e^{it})$; for $D=1$
+every $H$ is scalar. These are the symmetries whose virtual unitary $V$ is scalar.
+The source has symmetry groups represented by matrices ``different from the identity''
+in view (lines~331--336), and its criterion is for $V=e^{i\phi H}$. A continuous
+symmetry is therefore a continuous family of unitaries $u(t)$, $u(0)=\Id$, that
+leaves all $\varrho_N$ invariant and whose virtual unitary is not scalar for some
+$t$. With this reading the criterion is
+true.\footnote{\leanid{MPSTensor.IsPureCanonical.exists_generator_iff_continuous_symmetry}
+in \doclink{TNLean/MPS/Symmetry/StringOrder/ContinuousSymmetryCriterion}.} The family
+need not be differentiable or a one-parameter group.
+
+\paragraph{From $H$ to a symmetry.}
+Put $F_{(a,b),i}=(A_i)_{ab}$
+and $L=H\otimes\Id-\Id\otimes\overline H$. There is a Hermitian $K_0$ with
+$FK_0=LF$ and $K_0=0$ on $\ker F$, and $K=K_0^{\mathsf T}$ satisfies
+$\sum_jK_{ij}A_j=[H,A_i]$. If $K=c\Id$, then $H-\mathcal E_A(H)$ is a multiple
+of $c\Id$; stationarity of $\Lambda$ gives $c=0$, and purity makes $H$ scalar.
+So $K$ is nonscalar, and so is $e^{itK}$ for small $t\neq0$. Moreover
+\begin{align}
+    \lim_{N\to\infty}S_N(\Id,\Id,e^{itK})
+     & =\left|\tr(\Lambda e^{itH})\right|^2,
+    \label{eq:pgwsvc08_boundary_continuous_limit}
+\end{align}
+which is positive for small
+$t$.\footnote{\leanid{MPSTensor.pureCanonical_continuous_generator_identity_endpoints}.}
+
+\paragraph{From a symmetry to $H$.}
+The source expands $V=e^{i\phi H}$ to first order, which presupposes a differentiable
+choice of $V$. This is avoided as follows. For each $t$ the equivalences above give
+$V(t)$ and $\mu(t)$ with $\sum_ju(t)_{ij}A_j=\mu(t)V(t)A_iV(t)^\dagger$, where $V(t)$
+is unique up to a phase and $[E,V(t)\otimes\overline{V(t)}]=0$. The set of $t$ with
+scalar $V(t)$ is closed, contains $0$, and is not all of $\mathbb R$, so it is not open.
+Hence there are $t_n\to t_0$ with $V(t_0)$ scalar and $V(t_n)$ not scalar. By
+compactness and uniqueness, the phases can be chosen such that $V(t_n)\to\Id$ along a
+subsequence, and then such that $\tr V(t_n)>0$. Put $X_n=V(t_n)-\Id\neq0$. Then
+\begin{align}
+    X_n+X_n^\dagger+X_nX_n^\dagger
+     & =0,
+    \label{eq:pgwsvc08_boundary_tangent_unitary} \\
+    [E,X_n\otimes\Id+\Id\otimes\overline{X_n}+X_n\otimes\overline{X_n}]
+     & =0.
+    \label{eq:pgwsvc08_boundary_tangent_commutator}
+\end{align}
+Divide by $\|X_n\|$ and let $K'$ be a limit point of $X_n/\|X_n\|$. The quadratic terms
+vanish in the limit, so $K'$ is antihermitian of norm one, has real and hence zero
+trace, and satisfies $[E,K'\otimes\Id+\Id\otimes\overline{K'}]=0$. Therefore $H=-iK'$ is
+Hermitian and traceless, is not zero and so not scalar, and solves
+(\ref{eq:pgwsvc08_boundary_generator}).\footnote{\leanid{MPSTensor.exists_generator_of_tendsto_one}.}
 
 \bibliographystyle{alpha}
 \bibliography{references}

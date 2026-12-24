@@ -129,6 +129,43 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
     applies.
 \end{proof}
 
+\begin{lemma}[The two-site projector of a non-isometric tensor]%
+    \label{thm:peps_mps_nonisometric_projector}
+    \lean{TNLean.PEPS.groundProjectorOfLeftInverse,
+        TNLean.PEPS.groundProjectorOfLeftInverse_single_apply,
+        TNLean.PEPS.groundProjectorOfLeftInverse_comp_mpsSiteMap,
+        TNLean.PEPS.isIdempotentElem_groundProjectorOfLeftInverse,
+        TNLean.PEPS.range_groundProjectorOfLeftInverse,
+        TNLean.PEPS.exists_isGInjective_groundProjector_not_isHermitian}
+    \leanok
+    \uses{thm:peps_mps_g_injective_concatenation,thm:peps_mps_g_isometric_local_terms}
+    Let $A$ be a matrix product tensor that is $G$-injective for the left-regular
+    representation, and let $\mathcal{L}$ be a left inverse,
+    $\mathcal{L}\,\mathcal{P}(A)=\sigma$. The operator
+    \begin{align}
+        P'=\sum_{ijkl}\operatorname{tr}\bigl[A^{i}A^{j}\,\mathcal{L}\ket{l}\,
+            \mathcal{L}\ket{k}\bigr]\ket{ij}\bra{kl}
+        \notag
+    \end{align}
+    is idempotent with range $\mathcal{S}_{2}$. It is not self-adjoint in
+    general: for $G=\{1,s\}$ the tensor $A^{0}=\mathbb{1}$,
+    $A^{1}=\mathbb{1}+L_{s}$ is $G$-injective with $\mathcal{P}(A)$ surjective,
+    and $P'$ is not Hermitian
+    \cite[Section~``Commuting parent Hamiltonians'']{Schuch2010PEPS}.
+\end{lemma}
+
+\begin{proof}\leanok
+    For $C^{ij}=A^{i}A^{j}$ the map
+    $C^{-1}\ket{kl}=\mathcal{L}\ket{l}\,\mathcal{L}\ket{k}$ satisfies
+    $C^{-1}\mathcal{P}(C)=\sigma$, and $P'=\mathcal{P}(C)C^{-1}$. Since
+    $\mathcal{P}(C)\sigma=\mathcal{P}(C)$, the operator $P'$ fixes the range
+    $\mathcal{S}_{2}$ of $\mathcal{P}(C)$, which contains its own range. In the
+    example $\mathcal{L}$ is unique, with
+    $\mathcal{L}\ket{0}=(\mathbb{1}-L_{s})/2$ and
+    $\mathcal{L}\ket{1}=L_{s}/2$, so that $\bra{00}P'\ket{01}=-1/2$ and
+    $\bra{01}P'\ket{00}=0$.
+\end{proof}
+
 \begin{lemma}[Commuting parent Hamiltonians for $G$-isometric matrix product states]%
     \label{thm:peps_mps_g_isometric_commuting}
     \lean{TNLean.PEPS.regularAdjoint_leftRegular,

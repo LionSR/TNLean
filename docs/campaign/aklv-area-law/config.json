@@ -106,7 +106,7 @@
     ]
   },
   "leanDirs": [
-    "TNLean/MPS/AreaLaw/AKLV"
+    "TNLean/MPS/AreaLaw/ChebyshevAGSP"
   ],
   "routes": [
     {

@@ -120,6 +120,14 @@ def physicalAdjointTensor (K : MPTensor (α × α) (Fin D)) : MPTensor (α × α
     (i j : α) (b a : Fin D) :
     physicalAdjointTensor K (i, j) b a = star (K (j, i) b a) := rfl
 
+/-- Physical adjoint is an involution. This is the local algebraic involution underlying the
+output-layer reflection used in arXiv:1703.09188, Lemma `lemuisometry` (lines 545--557). -/
+@[simp] theorem physicalAdjointTensor_physicalAdjointTensor
+    (U : MPTensor (α × α) (Fin D)) :
+    physicalAdjointTensor (physicalAdjointTensor U) = U := by
+  ext ⟨i, j⟩ a b
+  simp only [physicalAdjointTensor_apply, star_star]
+
 /-- Scalar multiplication is conjugated by the physical adjoint. -/
 @[simp] theorem physicalAdjointTensor_smul (c : ℂ) (U : MPTensor (α × α) (Fin D)) :
     physicalAdjointTensor (c • U) = star c • physicalAdjointTensor U := by

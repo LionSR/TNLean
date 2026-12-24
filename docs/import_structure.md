@@ -74,21 +74,19 @@ The finite-dimensional algebra behind the preparation circuits does not depend o
 convergence that the circuits approximate:
 
 - `MPS/Tensor/Physical/PhysicalMatrix` holds the tensor-to-physical-matrix reshape, its inverse, and
-  the Gram and transfer entry identities
-  ([audit](audits/2026-10-04_physical_matrix_core.md)); `BlockedPolar` beside it adds polar factors.
+  the Gram and transfer entry identities; `BlockedPolar` beside it adds polar factors.
 - `MPS/Transfer/RenormalizationFixedPoint` holds the fixed-point pair states
   (`FixedPointPairState`) and the block-state maps (`BlockIsometryState`).
 - `MPS/CanonicalForm/FixedPointApproximation` adds the convergence of the approximating state.
 - `MPS/Preparation/Circuit/BlockStatePreparation` assembles the pair and block-unitary layers. The
   inhomogeneous and short-chain preparations import it directly and avoid the normal-gauge
-  construction ([first audit](audits/2026-10-04_preparation_algebra_dependency_extraction.md),
-  [second audit](audits/2026-10-05_inhomogeneous_preparation_imports.md)).
+  construction.
 
 ## Archive exclusion
 
 `TNLean/Archive/` is outside the production manifest and is not imported by `TNLean.lean`. It
-contains retired, documentary, or alternate routes retained for reference. See
-`TNLean/Archive/README.md` for the policy and the replacement paths.
+contains checked counterexamples that no production module uses; see
+`TNLean/Archive/README.md`.
 
 ## Size policy
 

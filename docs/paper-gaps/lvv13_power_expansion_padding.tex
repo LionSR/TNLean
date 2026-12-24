@@ -21,10 +21,11 @@ acting on the qudits $i$ and $i+1$ and $0\le H_i\le 1$ (lines 283--284). They
 define $A=\bigl((1-H/n)/(1-\varepsilon_0/n)\bigr)^m$ (line 600), and with
 $P_i=1-H_i$ and $C=1/(1-\varepsilon_0/n)$ they write (equation
 \texttt{eq:a-exp}, lines 606--609)
-\begin{align*}
+\begin{align}
   A=C^m\frac{1}{n^m}\sum_{I=(i_1,\ldots,i_m)\in\{1,\ldots,n\}^m}P_I,
   \qquad P_I=\prod_{j=1}^mP_{i_j}.
-\end{align*}
+  \label{eq:lvv13_power_expansion_padding_printed}
+\end{align}
 
 \section{The point at issue}
 The sum runs over words in the $n$ letters $1,\ldots,n$, but $H$ has only the

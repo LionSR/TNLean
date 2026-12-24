@@ -50,8 +50,10 @@ written together with lecture notes that set the order and choice of results.
   `QICLean/ManyBody/Dynamics/` (QICLean dependency) and in the PEPS area-law development.
   LocalityLean proves the analytic bounds and a local-approximation theorem.
   The statements have not been compared in detail.
-- **Gaussian tensor networks.** TNLean has none; BosonicLean and FermionicLean
-  cover Gaussian matrix product states, bosonic and fermionic.
+- **Gaussian tensor networks.** TNLean has one two-dimensional example, the
+  chiral Gaussian fermionic PEPS of `TNLean/PEPS/Examples/GaussianFermionic/`;
+  BosonicLean and FermionicLean cover Gaussian matrix product states, bosonic
+  and fermionic.
 
 ## How TNLean would use them
 

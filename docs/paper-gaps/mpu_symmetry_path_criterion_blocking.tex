@@ -12,68 +12,82 @@
 
 \begin{document}
 \maketitle
+\emergencystretch=5em
 \gapnote{false-source}{resolved}
 
-\section{The printed statements}
+\section{The printed lemma}
 
-Lemma~\path{lem:equivalent-symmetry} of Ref.~\cite{Cirac2017MPU}
-(lines~1369--1379) states that two MPUs described by simple tensors are strictly
-equivalent under a symmetry $\mathcal S$ if and only if there are continuous
-families of unitaries $\tilde u(p),\tilde v(p)$, $p\in[0,1]$, which generate the
-two MPUs at $p=0,1$ and an MPU invariant under $\mathcal S$ for every $p$. The
-proof is a reference to Corollary~\path{coruvSF}. That corollary (lines~869--884)
-gives continuous gates along a path of MPUs only after blocking $2k_0$ sites,
-$k_0\leq D^4$, because a tensor on the path need not be simple: the range of the
-interaction may grow in the interior of the path.
+Lemma~\texttt{lem:equivalent-symmetry} of Ref.~\cite{Cirac2017MPU}
+(lines~1369--1379) states that two MPUs described by simple tensors
+$\mathcal U_1,\mathcal U_2$ are strictly equivalent under a symmetry
+$\mathcal S$ if and only if there are continuous families of unitaries
+$\tilde u(p),\tilde v(p)$, $p\in[0,1]$, whose endpoints generate the two MPUs
+and which generate an MPU invariant under $\mathcal S$ for every $p$. Strict
+equivalence (Definition~\texttt{def:strictly-equivalent-symmetry},
+lines~1345--1354) means that a continuous path of tensors, not necessarily in
+canonical form, joins the two tensors through MPUs invariant under $\mathcal S$.
+The gates act on standard-form sites, that is, on two-site blocks of a simple
+tensor. Symmetries are imposed at positive chain lengths.
 
-Three later statements use the lemma without blocking, all for complex
-conjugation and even ranks $r,\ell$:
-\begin{itemize}
-    \item Theorem~\path{prop:conjsym-strict-equiv} (lines~1482--1546): strict
-          equivalence requires the same case of Proposition~\path{corconj} and
-          $\det u_1=\det u_2$, $\det v_1=\det v_2$ separately;
-    \item Example~\path{ex:all-phases-under-conjugation} (lines~1845--1876):
-          there are eight classes;
-    \item Proposition~\path{prop:eqiv-U1-U2-conjugate} (lines~2164--2191): the
-          identity $U_1$ and the counterpropagating shift $U_2$ are not
-          strictly equivalent when $d=4k+2$.
-\end{itemize}
-The lemma without blocking and these three claims are false.
+The reverse direction is correct. The forward direction is false, and so are
+three statements about complex conjugation derived from it: the necessity of
+$\det u_1=\det u_2$ and $\det v_1=\det v_2$ separately in
+Theorem~\texttt{prop:conjsym-strict-equiv}, the count of eight phases in
+Example~\texttt{ex:all-phases-under-conjugation}, and the separation at
+$d=4k+2$ in Proposition~\texttt{prop:eqiv-U1-U2-conjugate}.
 
-\section{The corrected criterion}
+\section{What holds}
 
-Let $\mathcal U_1,\mathcal U_2$ be simple tensors in canonical form~II, and let
-$\mathcal S$ be imposed at positive chain lengths. The following are
-equivalent:
-\begin{enumerate}
-    \item for some $m\geq1$ the blocks of $m$ sites of $\mathcal U_1$ and
-          $\mathcal U_2$ are strictly equivalent under $\mathcal S$;
-    \item for some $k\geq1$ there are continuous families of unitaries on blocks
-          of $k$ sites which are standard-form unitaries of $\mathcal U_1$ and
-          $\mathcal U_2$ at $p=0,1$ and generate MPUs invariant under
-          $\mathcal S$.
-\end{enumerate}
-From the second statement to the first, the tensors built from the gates form a
-continuous path, and an interpolation of the half factors joins each end to the
-given tensor without changing any periodic operator. From the first to the
-second, Corollary~\path{coruvSF} gives the gates, the index fixes their ranks,
-and Theorem~\path{FundamentalMPU} identifies the gates at the two ends with
-standard-form unitaries of the given tensors.\footnote{Results:
-    \leanid{MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path},
-    from \leanid{MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_of_gate_path}
-    and \leanid{MPOTensor.exists_gate_path_of_strictlyEquivalentUnderSymmetry}.}
+\paragraph{Reverse direction.} A symmetric path of gates on blocks of $k$ sites
+gives a continuous path of tensors on blocks of $2k$ sites, and interpolating
+half factors joins each endpoint to the tensor of its own gates without
+changing a periodic operator. So the $2k$-site blocks are strictly equivalent;
+$k=1$ is the printed statement
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_blockOp_of_gate_path}).
 
-No blocking is needed if every tensor on the path has a two-site standard form.
-Constancy of the index fixes the ranks, and the gates, determined up to local
-unitaries at each point, can be chosen continuously by lifting
-$u(p)=(x(p)\otimes y(p))u_0(p)$.\footnote{Results:
-    \leanid{MPOTensor.IsMPU.exists_continuous_standardForm_of_pointwise_standardForm_path}
-    and \leanid{MPOTensor.strictlyEquivalentUnderSymmetry_pointwiseStandardForm_iff_exists_gate_path}.}
+\paragraph{Forward direction after blocking.} The tensors along a strict
+equivalence need not be simple. Corollary~\texttt{coruvSF}, on which the
+printed proof rests, gives continuous gates only for the MPUs
+$U^{(2k_0N)}(p)$ with $k_0\le D^4$, where $D$ is the bond dimension of the
+path. Hence there is a symmetric path of gates between the $k_0$-site blocks
+for some $k_0>0$
+(\leanid{MPOTensor.exists_gate_path_of_strictlyEquivalentUnderSymmetry}).
 
-\section{A symmetry for which blocking is necessary}
+\paragraph{The corrected criterion.} Let $\mathcal U_1,\mathcal U_2$ be simple
+and in canonical form~II. The $m$-site blocks are strictly equivalent under
+$\mathcal S$ for some $m\geq1$ if and only if, for some $k\geq1$, continuous
+families of unitaries on blocks of $k$ sites are standard-form unitaries of
+$\mathcal U_1$ and $\mathcal U_2$ at $p=0,1$ and generate MPUs invariant under
+$\mathcal S$. This combines the two directions above; the index fixes the ranks
+of the gates, and Theorem~\texttt{FundamentalMPU} identifies the gates at the two
+ends with standard-form unitaries of the given tensors
+(\leanid{MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path}).
+
+\paragraph{Forward direction without blocking on a restricted path.} Suppose
+that every tensor of the path has a two-site standard form with gates of
+intermediate dimensions $\ell r=d^2$; continuity of the gates is not assumed.
+The MPU $W_0$ generated by such gates has index
+\begin{align}
+    \operatorname{ind}(W_0)
+     & =\log_2\frac{r[W_0]}{d^2}
+    =\log_2\frac{r}{d}.
+    \label{eq:mpu_symmetry_path_criterion_blocking_gate_index}
+\end{align}
+The index is constant along the path, so $(\ell,r)$ is too. Continuity of the
+circuits at lengths $2$ and $3$ makes the left gate continuous modulo
+$U(\ell)\otimes U(r)$; lifting it to a continuous unitary path makes the
+correspondingly gauged right gate continuous. So the printed criterion holds,
+for every $\mathcal S$, when strict equivalence is restricted to such paths, in
+particular to paths of simple tensors
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_pointwiseStandardForm_iff_exists_gate_path},
+\leanid{MPOTensor.IsMPU.exists_continuous_standardForm_of_pointwise_simple_path}).
+
+\section{Counterexample for a general symmetry}
 \label{sec:general-symmetry-counterexample}
 
-On qubits, let $U^{(N)}(p)$, $p\in[0,1]$, be the diagonal operator with entries
+Let $\mathcal U_1$ and $\mathcal U_2$ be the bond-dimension-one tensors of
+$\Id$ and $Z$ on $\C^2$. Join them by the diagonal range-three MPUs with
+entries
 \begin{align}
     U^{(N)}(p)_{\sigma,\sigma}
      & =\prod_{x\in\mathbb Z_N}
@@ -81,140 +95,207 @@ On qubits, let $U^{(N)}(p)$, $p\in[0,1]$, be the diagonal operator with entries
     +i\frac{\pi}{2}\sin(\pi p)\,\mathbf 1_{\sigma_{x-3}=1\wedge\sigma_x=1}\Bigr).
     \label{eq:mpu_symmetry_path_criterion_blocking_counterexample}
 \end{align}
-It is generated by a continuous family of tensors of bond dimension eight and
-joins the identity to $Z^{\otimes N}$, both simple with bond dimension one. Let
-$P_N$ be the compact set of the operators $U^{(N)}(p)$, and let
+They have bond dimension $8$. At $p=0,1$ the interaction vanishes and leaves a
+three-bit shift register, which the $8\times8$ Walsh--Hadamard gauge makes
+triangular with diagonal part $\mathcal U_1$ or $\mathcal U_2$ padded by zeros;
+so the endpoints are joined to $\mathcal U_1$ and $\mathcal U_2$ through tensors
+with unchanged periodic operators. Let $P_N=\{U^{(N)}(p):p\in[0,1]\}$ and
 \begin{align}
     \mathcal S_N(X)
      & =\exp\!\Bigl(i\,\frac{d(X,P_N)}{1+d(X,P_N)}\Bigr)X.
     \label{eq:mpu_symmetry_path_criterion_blocking_symmetry}
 \end{align}
-This action is continuous, preserves unitarity, and fixes a nonzero operator
-exactly when it lies in $P_N$. So the identity and $Z$ are strictly equivalent
-under $\mathcal S$. An invariant path of gates would have to pass through
-$U^{(10)}(q)$ with $0<q<1$ on ten qubits. A two-layer circuit on pairs of sites
-propagates site~$0$ only into the sites $9,0,1,2$, while $U^{(10)}(q)$ couples
-the sites $0$ and $3$ unless $\sin(\pi q)=0$. Hence no such path
-exists.\footnote{Result:
-    \leanid{MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion}.}
+This is continuous, preserves unitaries, and fixes $X\neq0$ if and only if
+$X\in P_N$. Hence $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent
+under $\mathcal S$.
 
-\section{Conjugation with even ranks}
+On five two-site blocks a standard-form circuit carries site~$0$ only into
+$\{9,0,1,2\}$, which does not contain site~$3$. Conjugating the bit flip at
+site~$0$ by the circuit therefore gives the same matrix element between
+$|000b0\cdots0\rangle$ and $|100b0\cdots0\rangle$ for $b=0$ and $b=1$. For
+$U^{(10)}(q)$ this forces $\exp(-i\frac\pi2\sin(\pi q))=1$, so
+$q\in\{0,1\}$. By connectedness no continuous path of gates generating
+$\mathcal S$-invariant MPUs joins $\mathcal U_1$ and $\mathcal U_2$
+(\leanid{MPOTensor.exists_counterexample_unblocked_symmetry_path_criterion}).
+
+\section{Complex conjugation}
+
+Let $(u,v)$ be standard-form gates of a conjugation-invariant MPU with
+intermediate dimensions $(\ell,r)$. By Proposition~\texttt{corconj} they are in
+Case~I or Case~II.
+
+\paragraph{Invariants of a path of tensors.}
+On one standard-form site the MPU has determinant $\pm\det(uv)$, with the sign
+of the exchange of the two physical sites. It is unitary there although
+unitarity is only required for $N\geq2$: the double-layer letters satisfy
+$\tr[(W^{ij})^N]=\delta_{ij}$ for $N\geq2$, which forces $\tr W^{ij}=\delta_{ij}$.
+Along a conjugation-invariant path this determinant is real, hence constant.
+So $\det(uv)$ is invariant under strict equivalence for all $\ell,r$
+(\leanid{MPOTensor.StrictlyEquivalentUnderSymmetry.det_mul_eq_of_conjugation}).
+
+The case is also invariant, even after blocking. If
+$\overline{\mathcal U^{ij}}=X^\dagger\mathcal U^{ij}X$ with $X$ unitary
+(lines~1761--1782), the same $X$ serves every block, and Case~I or~II holds
+according to $X\overline X=1$ or $-1$ (lines~1791--1797). Along a path of gates
+$\overline uu^\dagger=x\otimes y$ is continuous and its partial transpose is
+$\pm x\otimes y$ in the two cases, so the case is constant; the forward
+direction after blocking supplies such a path. This proves the ``only if'' part
+of Corollary~\texttt{cor:equiv-under-conjugation} (lines~1548--1567), for which
+the source gives no argument
+(\leanid{MPOTensor.isConjugationCaseI_iff_of_blockOp},
+\leanid{MPOTensor.equivalentUnderSymmetry_conjugation_iff_same_case}).
+
+\paragraph{One rank odd.}
+If $\ell$ or $r$ is odd, two conjugation-invariant tensors are strictly
+equivalent if and only if $\det(u_1v_1)=\det(u_2v_2)$, as
+Theorem~\texttt{conjphs} (lines~1406--1446) states, and then a real path of
+gates exists without blocking
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_det_mul_eq},
+\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd}).
+
+\paragraph{Both ranks even: paths of gates.}
+Along a symmetric path of gates the number
+$\det(x)^{r/2}\det(y)^{\ell/2}\det u=\pm1$ is constant and equals $\det u$ in
+the normal form of Proposition~\texttt{corconj}; the same holds for $v$. Hence
+gates in normal form are joined by such a path if and only if they have the
+same case, $\det u_1=\det u_2$ and $\det v_1=\det v_2$
+(\leanid{MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even}).
+For paths whose tensors all have a two-site standard form, the printed
+Theorem~\texttt{prop:conjsym-strict-equiv}, the eight phases, and the separation
+at $d=4k+2$ are therefore correct
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetryPointwiseStandardForm_conjugation_iff_of_even},
+\leanid{MPOTensor.conjugation_evenRank_eight_phases_pointwiseStandardForm},
+\leanid{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_iff}).
+
+\paragraph{Blocking loses the separate determinants.}
+The gates after one blocking (lines~1456--1458 and~1556--1561) are
+\begin{align}
+    u^{(2)}_{11',22'} & = v_{1'2}u_{11'}u_{22'}, &
+    v^{(2)}_{11',22'} & = v_{1'2},
+    \label{eq:mpu_symmetry_path_criterion_blocking_1}
+\end{align}
+so $\det(u^{(2)}v^{(2)})=\det(uv)^{2r\ell}=1$ and, for even ranks,
+$\det u^{(2)}=(\det(u)^2\det v)^{r\ell}=1$ and
+$\det v^{(2)}=(\det v)^{r\ell}=1$. The forward direction after blocking thus
+says nothing about $\det u$ and $\det v$. Blocking can also change the parity
+of the ranks: $r_k=d^k2^{\operatorname{ind}}$ and
+$\ell_k=d^k2^{-\operatorname{ind}}$, so $d=2$ and $\operatorname{ind}=1$ give
+$(\ell,r)=(1,4)$ before blocking and even ranks for $k\geq2$.
+
+\section{Both ranks even: the correct classification}
 \label{sec:even-rank-resolution}
 
-Let $r$ and $\ell$ be even. Two canonical-form tensors, invariant under
-conjugation, with standard forms $(u_1,v_1)$ and $(u_2,v_2)$ of ranks $(\ell,r)$
-are strictly equivalent under conjugation if and only if they lie in the same
-case and
-\begin{align}
-    \det(u_1)\det(v_1) & =\det(u_2)\det(v_2).
-    \label{eq:mpu_symmetry_path_criterion_blocking_det}
-\end{align}
+Let $\ell$ and $r$ be even. Two conjugation-invariant canonical-form tensors
+with these ranks are strictly equivalent under conjugation if and only if they
+have the same case and $\det(u_1v_1)=\det(u_2v_2)$
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even}).
+Necessity was shown above. For sufficiency it remains to change the signs of
+$\det u$ and $\det v$ simultaneously by a path of tensors.
 
-\paragraph{Necessity.} The MPU on a ring of one standard-form site is real and
-unitary, with determinant $\pm\det(uv)$; it is constant on a path. The case is
-invariant because it is the sign of $X\overline X$ for the conjugation gauge $X$
-of the tensor (lines~1761--1797), which blocking does not change.
+\paragraph{Reduction to paths of operators.}
+Let $W$ have bond dimension $D$ and the same periodic operators as a
+canonical-form tensor $R$ of bond dimension $K\le D$. Then $W$ is joined to
+$R\oplus0_{D-K}$ by tensors with the same periodic operators: scale the
+off-diagonal block of a triangular form to zero, contract the nilpotent
+complement to zero, and rotate the gauge. So it suffices to give a continuous
+path of conjugation-invariant MPU tensors whose endpoints generate the two MPUs
+(\leanid{MPOTensor.strictlyEquivalentUnderSymmetry_of_mpo_path}).
 
-\paragraph{Sufficiency.} If the determinants agree separately, the orthogonal
-group joins the gates, as in the source. It remains to change the signs of
-$\det u$ and $\det v$ together. Let $T$ be a real diagonal MPU with signs that
-couple neighbouring sites, and let $\gamma(t)$ be a path in the special
-orthogonal group from $\Id$ to a permutation matrix. The commutator
+\paragraph{Case~I.}
+Write $I_m=\{0,\dots,m-1\}$. Let $D_U$ be the diagonal matrix on
+$I_\ell\times I_r$ with $-1$ at $(\ell-1,0)$ and $1$ elsewhere, and $D_V$ the
+one on $I_r\times I_\ell$ with $-1$ at $(0,\ell-1)$; both have determinant
+$-1$. Let $T$ be the diagonal tensor of bond dimension $\ell$ with
 \begin{align}
-    X(t) & =T\,\gamma(t)^{\otimes N}\,T^\dagger\,\gamma(t)^{\dagger\otimes N}
-    \label{eq:mpu_symmetry_path_criterion_blocking_commutator}
-\end{align}
-is a real MPU of fixed bond dimension, equal to $\Id$ at $t=0$. For
-\begin{align}
-    T_{\sigma,\sigma}
-     & =\prod_{x\in\mathbb Z_N}(-1)^{\mathbf 1_{a_x<a_{x+1}\wedge b_x=0}},
-     & \sigma_x & =(a_x,b_x)\in\{0,\ldots,\ell-1\}\times\{0,\ldots,r-1\},
+    U^{(N)}(T)
+     & =\operatorname{diag}_{\sigma\in(I_\ell\times I_r)^N}
+    \prod_{x\in\mathbb Z_N}(-1)^{\mathbf 1_{a_x<a_{x+1}\wedge b_x=0}},
+    \qquad\sigma_x=(a_x,b_x),
     \label{eq:mpu_symmetry_path_criterion_blocking_case1_T}
 \end{align}
-and the cyclic shift $a\mapsto a+1$, which has determinant one on
-$\C^\ell\otimes\C^r$ because $r$ is even, all pair terms cancel at $t=1$ and only
-one-site signs remain:
+and let $M=P_{(a\mapsto a+1\bmod\ell)}\otimes\Id_r$. Since $r$ is even,
+$\det M=1$, so a path $\gamma_M$ in $SO(\ell r)$ joins $\Id$ to $M$. The path
 \begin{align}
-    \mathbf 1_{a<a'}+\mathbf 1_{a+1<a'+1}
-     & \equiv\mathbf 1_{a=\ell-1}+\mathbf 1_{a'=\ell-1}\pmod2,
+    X(t) & =\bigl(T\cdot\gamma_M(t)\bigr)\bigl(T\cdot\gamma_M(t)^\dagger\bigr)
+    \label{eq:mpu_symmetry_path_criterion_blocking_case1_X}
+\end{align}
+of bond dimension $\ell^2$ is real and unitary at every length, and
+$U^{(N)}(X(0))=U^{(N)}(T)^2=\Id$. The congruence
+\begin{align}
+    \mathbf 1_{a<\beta\wedge b=0}
+    +\mathbf 1_{(a+1)\bmod\ell<(\beta+1)\bmod\ell\wedge b=0}
+     & \equiv \mathbf 1_{a=\ell-1\wedge b=0}
+    +\mathbf 1_{\beta=\ell-1\wedge b=0}
+    \pmod 2
     \label{eq:mpu_symmetry_path_criterion_blocking_mod2}
 \end{align}
-with $a+1$ and $a'+1$ taken modulo $\ell$. The first sign acts on the output of
-$u$ and the second on the input of $v$, each with determinant $-1$. Placed
-between the two layers, $X(t)$ joins $(u,v)$ to gates with both signs reversed.
-In Case~II the same commutator is taken in the eigenbasis of
-$\sigma_y\otimes\sigma_y$, where the gates $R$ that turn symplectic into
-orthogonal matrices are diagonal.\footnote{Results:
-    \leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even},
-    with the paths in \leanid{MPOTensor.exists_caseISignFlipPath} and
-    \leanid{MPOTensor.exists_caseIICommutatorPath}, and with the reduction of a
-    path of MPUs to its canonical-form ends in
-    \leanid{MPOTensor.IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq}.}
+shows that $U^{(N)}(X(1))$ is $D_U^{\otimes N}$ times the shifted
+$D_V^{\otimes N}$. Inserting $X(t)$ between the two layers of the circuit
+$(u,v)$ joins it to $(D_Uu,vD_V)$
+(\leanid{MPOTensor.caseISignFlip_strictlyEquivalent}).
 
-\paragraph{The smallest example.} For $r=\ell=2$ the gates $u=v=\Id$ and
-$u=v=\mathrm{CZ}=\operatorname{diag}(1,1,1,-1)$ give the identity and the
-brickwork circuit of controlled-$Z$ gates. They are strictly equivalent under
-conjugation, while $\det(\Id)=1\neq-1=\det(\mathrm{CZ})$. No invariant path of
-gates joins them, so the pair refutes both
-Theorem~\path{prop:conjsym-strict-equiv} and the lemma without
-blocking.\footnote{Results: \leanid{MPOTensor.not_printed_conjsym_strict_equiv}
-    and \leanid{MPOTensor.not_unblocked_symmetry_path_criterion_conjugation}.}
+\paragraph{Case~II.}
+Group $I_\ell\times I_r\simeq(I_{\ell/2}\times I_{r/2})\times(I_2\times I_2)$.
+On the last factor let
+$R=\frac{1-i}{2}(\Id_4+i\,Y\otimes Y)$ and
+$U_y=\frac1{\sqrt2}\bigl(\begin{smallmatrix}1&1\\i&-i\end{smallmatrix}\bigr)$,
+and put $R_{\ell,r}=\Id_{\ell r/4}\otimes R$ and
+$U_{\mathrm{site}}=\Id_{\ell r/4}\otimes(U_y\otimes U_y)$. Let $S_U$ be the
+real involution of determinant $-1$ that exchanges $(0,1)$ and $(1,0)$ in the
+block $(0,0)$, and $S_V$ the same on $I_r\times I_\ell$. Then $S_U$ commutes
+with $R_{\ell,r}$ and $U_{\mathrm{site}}$. Gates in symplectic normal form are
+$u=R_{\ell,r}u_T$ and $v=v_TR_{r,\ell}$ with $u_T,v_T$ real. The product of
+$R_{\ell,r}^{\otimes N}$ and the shifted $R_{r,\ell}^{\otimes N}$ is
+$U^{(N)}(W_0)$ for a real tensor $W_0$ of bond dimension $2$ which is diagonal
+in the basis $U_{\mathrm{site}}^{\otimes N}$, with phases
+$r(a_x,b_x)r(b_x,a_{x+1})$, where $r(x,y)=-i$ if $x=y$ and $1$ otherwise.
 
-\paragraph{What the separate determinants measure.} They are invariants of paths
-of gates, and equivalently of paths on which every tensor has a two-site standard
-form. With $\overline uu^\dagger=x\otimes y$, the quantity
+The matrix $M_1=\Id_{\ell r/4}\otimes(Z\otimes Z)\in SO(\ell r)$ becomes, in
+this basis, the permutation $\pi$ flipping both bits. Let $\gamma_{M_1}$ be a
+path in $SO(\ell r)$ from $\Id$ to $M_1$. Let $A$ be the tensor of bond
+dimension $4$, diagonal in the same basis, with bond index $(a,\tilde a)$,
+where $(\tilde a,\tilde b)$ is the $S_U$-image of $(a,b)$, and with
+fourth-root-of-unity weights such that
+$\overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}=w(p,(a',\tilde a'))$ and
 \begin{align}
-    J(u) & =\det(x)^{r/2}\det(y)^{\ell/2}\det(u)
-    \label{eq:mpu_symmetry_path_criterion_blocking_J}
+    w(p,(a',\tilde a'))\,
+    \overline{w(\pi(p),(\bar a',\bar{\tilde a'}))}
+     & =r(b,a')\,\overline{r(\tilde b,\tilde a')}\,
+    \overline{\phi(a,\tilde a)}\,\phi(a',\tilde a'),
+    \label{eq:mpu_symmetry_path_criterion_blocking_case2_w}
 \end{align}
-is $\pm1$, does not depend on the choice of $x,y$, equals $\det u$ in the normal
-form, and is constant on a path of gates. For this finer relation the source's
-eight classes and its exclusion of $d=4k+2$ are
-correct.\footnote{Results:
-    \leanid{MPOTensor.exists_unblocked_conjugation_gate_path_iff_same_case_and_det_eq_of_even},
-    \leanid{MPOTensor.exists_conjugation_pointwiseStandardForm_path_iff_same_case_and_det_eq_of_even},
-    \leanid{MPOTensor.conjugation_evenRank_eight_phases_pointwiseStandardForm},
-    \leanid{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_iff}
-    and \leanid{MPOTensor.not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2}.}
-Blocking loses even this information: the blocked gates have determinants in
-which $\det u$ and $\det v$ enter with even exponents.
+with $\phi(a,s)=1$ for $a=s$ and $i$ otherwise. Then
+$C(t)=(A\cdot\gamma_{M_1}(t))(\overline A\cdot\gamma_{M_1}(t)^\dagger)$ is a
+real unitary path of bond dimension $16$ with
+\begin{align}
+    U^{(N)}(C(0)) & =\Id, &
+    U^{(N)}(C(1)) & =U^{(N)}(W_0)S_U^{\otimes N}U^{(N)}(W_0)^\dagger
+    S_U^{\otimes N}.
+    \label{eq:mpu_symmetry_path_criterion_blocking_case2_C}
+\end{align}
+Three paths now join $(u,v)$ to $(S_Uu,vS_V)$: insert $X(t)$ to the left of
+$W_0$; deform $(D_U,D_V)$ to $(S_U,S_V)$ among orthogonal matrices of
+determinant $-1$; and insert $C(t)$ to move $S_U^{\otimes N}$ past $W_0$
+(\leanid{MPOTensor.caseIISignFlip_strictlyEquivalent}).
 
-\paragraph{The two examples.} With $u_\pm,v_\pm$ and $u'_\pm,v'_\pm$ as in
-Example~\path{ex:all-phases-under-conjugation}, the pairs $(s,t)$ and $(-s,-t)$
-of signs are equivalent in each case, so the eight pairs represent four
-classes.\footnote{Result:
-    \leanid{MPOTensor.ConjugationExamples.conjugation_evenRank_four_phases}.} The
-swapped tensors $\widetilde U_1,\widetilde U_2$ of
-Proposition~\path{prop:eqiv-U1-U2-conjugate} have the gates $(\mathbb S,\Id)$ and
-$(\Id,\mathbb S)$ with the same product, so $U_1$ and $U_2$ are strictly
-equivalent under conjugation for every $d>0$.\footnote{Result:
-    \leanid{MPOTensor.shiftExampleU₁_strictlyEquivalentUnderSymmetry_conjugation_shiftExampleU₂}.}
-
-\section{Conjugation with an odd rank}
-\label{sec:conjugation-consequences}
-
-Theorem~\path{conjphs} (lines~1406--1446) is correct with the source's
-hypotheses. Its invariant $\det(uv)$ is the determinant on one site used above,
-so the proof does not need the lemma. When $r$ or $\ell$ is odd the equality of
-$\det(uv)$ also gives a path of real gates, so here the lemma holds without
-blocking.\footnote{Results:
-    \leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_det_mul_eq}
-    and
-    \leanid{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_exists_unblocked_gate_path_of_odd}.}
-
-\section{Equivalence with blocking}
-
-Corollary~\path{cor:equiv-under-conjugation} (lines~1548--1567) allows blocking
-from the start, so it is not affected. The source proves only that tensors in the
-same case are equivalent. The converse needs that the case is preserved by
-blocking, which is the statement about $X\overline X$ above, and that it is
-constant on a path of gates: the partial transpose of
-$\overline uu^\dagger=x\otimes y$ on the first factor is $+x\otimes y$ in Case~I
-and $-x\otimes y$ in Case~II, so the two cases are closed and
-disjoint.\footnote{Results:
-    \leanid{MPOTensor.equivalentUnderSymmetry_conjugation_iff_same_case},
-    \leanid{MPOTensor.isConjugationCaseI_iff_of_blockOp} and
-    \leanid{MPOTensor.isConjugationCase_const_of_path}.}
+\paragraph{Consequences.}
+\begin{enumerate}
+    \item At even ranks there are exactly four phases under conjugation,
+          labelled by the case and $\det(uv)=\pm1$, not eight
+          (\leanid{MPOTensor.conjugation_evenRank_four_phases}).
+    \item For $\ell=r=2$ the identity, $u=v=\Id$, and the brickwork
+          $\prod_j\mathrm{CZ}_{j,j+1}$, $u=v=\mathrm{CZ}$, are strictly
+          equivalent, although $\det\Id=1\neq-1=\det\mathrm{CZ}$. This refutes
+          the separate determinants in Theorem~\texttt{prop:conjsym-strict-equiv}
+          (\leanid{MPOTensor.not_printed_conjsym_strict_equiv}) and, since no
+          symmetric path of gates joins the two, the forward direction of
+          Lemma~\texttt{lem:equivalent-symmetry} for conjugation
+          (\leanid{MPOTensor.not_unblocked_symmetry_path_criterion_conjugation}).
+    \item For every $d>0$, including $d=4k+2$, the standard forms
+          $(\mathbb S,\Id)$ and $(\Id,\mathbb S)$ with $\mathbb S$ the swap are
+          strictly equivalent under conjugation
+          (\leanid{MPOTensor.swapStandardForm_strictlyEquivalentUnderSymmetry_conjugation}).
+\end{enumerate}
 
 \bibliographystyle{alpha}
 \bibliography{references}

@@ -45,20 +45,17 @@ vanishes.\footnote{Source: \texttt{openai/math} revision
 is also stated in the polynomial-PEPS manuscript, \texttt{00-introduction.tex},
 lines 36--49.}
 
-\section{What is proved and the extra hypothesis}
+\section{Reduction to the area law on $\mathbb Z^2$}
 
-The formalization proves that Theorem~1.1 of the paper (the uniform area law on
-arbitrary finite subsets of $\mathbb Z^2$) implies Corollary~1.2, taking
-Theorem~1.1 as an explicit hypothesis. To reduce the rectangular lattice to the
-general $\mathbb Z^2$ setting, the formal proof embeds $V$ into $\mathbb Z^2$,
-replaces each site and edge term by its Hermitian part on the corresponding
-singleton or pair support in $\mathbb Z^2$, and sets the interaction to zero on
+Corollary~1.2 follows from the uniform area law of Theorem~1.1, for arbitrary finite
+subsets of $\mathbb Z^2$, with no extra condition. Embed $V$ into $\mathbb Z^2$,
+replace each site and edge term by its Hermitian part on the corresponding
+singleton or pair support in $\mathbb Z^2$, and set the interaction to zero on
 all other supports. Under the configuration isometry $U$ between the two
-Hilbert spaces, the embedded Hamiltonian equals $UHU^*$. The proof establishes
-that $U$ preserves the unit ground vector, the spectral gap $\Delta$, the
+Hilbert spaces, the embedded Hamiltonian equals $UHU^*$. The map $U$ preserves the unit ground vector, the spectral gap $\Delta$, the
 regional entropy $S_\Omega(A)$, and the cardinalities of $\partial_V A$,
-$\partial_{\rm in}A$, and $Z_A$, and derives the vertex-boundary inequalities in
-(\ref{eq:rectangular_scope_bounds}) from the degree bound of the rectangular
+$\partial_{\rm in}A$, and $Z_A$. The vertex-boundary inequalities in
+(\ref{eq:rectangular_scope_bounds}) follow from the degree bound of the rectangular
 grid.\footnote{Declarations:
 \leanid{ManyBody.Interaction.hermitianPart},
 \leanid{ManyBody.RectangleInteraction.toPlaneInteraction},
@@ -69,41 +66,16 @@ grid.\footnote{Declarations:
 \leanid{ManyBody.card_innerBoundary_rectangular}, and
 \leanid{ManyBody.card_endpointBoundary_rectangular}.}
 
-Consequently, Corollary~1.2 is proved conditionally on the uniform
-finite-domain area law of Theorem~1.1, rather than unconditionally from the
-lattice Hamiltonian hypotheses alone.\footnote{Declarations:
-\leanid{TNLean.PEPS.AreaLaw.UniformAreaLaw},
-\leanid{TNLean.PEPS.AreaLaw.UniformAreaLaw.rectangularEntropyAreaLaw}, and
-\leanid{TNLean.PEPS.AreaLaw.RectangularEntropyAreaLaw}.}
-Setting $w=h=L$ recovers the square-grid area-law statement used by the
-polynomial-PEPS construction without further assumptions.\footnote{Declaration:
-\leanid{TNLean.PEPS.AreaLaw.RectangularEntropyAreaLaw.squareEntropyAreaLaw}.}
+\section{The theorems}
 
-\section{Effect on the paper}
-
-This note records a stage of the formalization, not a flaw in the paper: the
-deduction of Corollary~1.2 from Theorem~1.1 introduces no extra geometric or
-physical conditions.
-
-\section{Resolution}
-
-The uniform finite-domain area law of Theorem~1.1 is now proved from the
-spectral-gap hypotheses alone. Its proof combines the sublinear collar bound
-(Proposition~9.6), its amplification (Proposition~10.2) and the two-family
-decomposition with separated birth templates
-(Proposition~11.2).\footnote{Declarations:
-\leanid{TNLean.PEPS.AreaLaw.sublinearCollarBound_real},
-\leanid{TNLean.PEPS.AreaLaw.amplificationBound},
-\leanid{TNLean.PEPS.AreaLaw.twoFamilyDecomposition}, and
-\leanid{TNLean.PEPS.AreaLaw.uniformAreaLaw}.}
-Applying the reduction above to it discharges the explicit hypothesis, so
-Corollary~1.2 holds unconditionally in all three forms of
-(\ref{eq:rectangular_scope_bounds}), on rectangles and, for the two vertex
-forms, on every finite induced domain. The square-grid statement used by the
-polynomial-PEPS construction follows at $w=h=L$.\footnote{Declarations:
-\leanid{TNLean.PEPS.AreaLaw.rectangularEntropyAreaLaw},
-\leanid{TNLean.PEPS.AreaLaw.uniformAreaLaw_vertex_boundary_bounds}, and
-\leanid{TNLean.PEPS.AreaLaw.squareEntropyAreaLaw}.}
+Theorem~1.1 is \leanid{TNLean.PEPS.AreaLaw.uniformAreaLaw}, from the
+spectral-gap hypotheses alone. The first bound in
+(\ref{eq:rectangular_scope_bounds}) and its vertex forms on rectangles are
+\leanid{TNLean.PEPS.AreaLaw.rectangularEntropyAreaLaw}; the vertex forms on
+every finite induced domain are
+\leanid{TNLean.PEPS.AreaLaw.uniformAreaLaw_vertex_boundary_bounds}. The square-grid
+statement used by the polynomial-PEPS construction, $w=h=L$, is
+\leanid{TNLean.PEPS.AreaLaw.squareEntropyAreaLaw}.
 
 \bibliographystyle{alpha}
 \bibliography{references}

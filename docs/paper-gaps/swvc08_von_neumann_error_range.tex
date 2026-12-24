@@ -135,11 +135,11 @@ accuracy~\cite{Schuch2008EntropyScaling}; choosing this small accuracy
 therefore suffices for the von Neumann growth obstruction.
 The qualitative conclusion survives the correction of the finite-error range.
 
-This note gives a mathematical counterexample and repair. It does not
-claim a Lean proof of the pure-state error identity, its combination with
-the entropy split, or the full growth obstruction.\footnote{The remaining
-    formalization is tracked in
-    \href{https://github.com/LionSR/TNLean/issues/9857}{issue 9857}.}
+The repaired bound, for unnormalized approximants and error below one, is
+\leanid{TNLean.MPS.AreaLaw.IsOpenMPS.regionEntropy_interval_le_log_add_half_error},
+and the growth obstruction is
+\leanid{TNLean.MPS.AreaLaw.not_isEfficientlyApproximableByMPS_of_linear_vonNeumann_growth}.
+The counterexample for errors above one is proved only in this note.
 
 \bibliographystyle{alpha}
 \bibliography{references}

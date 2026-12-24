@@ -53,6 +53,24 @@ it asks for this equality at every length including zero. It is a normalized
 presentation of the vectors and not a similarity of the matrices. It is used
 for blocked presentations, not in the Fundamental Theorems.
 
+\section{The dichotomy}
+
+The source proves Proposition \emph{equal-or-orthogonal-generalized} by
+comparing the cyclic sectors of the two blocked tensors, lines 903--1118. The
+formal proof does not use the periods.\footnote{Formal declaration:
+\leanid{MPSTensor.periodicOverlapDichotomy}.} The two tensors are irreducible
+and trace preserving. If the mixed transfer map
+$X\mapsto\sum_iA^iX(B^i)^\dagger$ has spectral radius one, an eigenvector of a
+peripheral eigenvalue yields an invertible intertwiner, so $D_a=D_b$ and
+$B^i=\zeta XA^iX^{-1}$ with $\zeta\neq0$. Uniqueness of the
+positive eigenvector of an irreducible positive map, Theorem~6.3 of
+Ref.~\cite{Wolf2012Quantum}, gives $|\zeta|=1$. If the spectral radius is
+smaller than one, the overlap tends to zero.
+
+The steps of the source's own proof are formalized as separate statements,
+which the sections below on different periods, distinct sectors and matching
+compare with the source. They are not used in the proof of the dichotomy.
+
 \section{The period of a block}
 
 The source defines a block by irreducibility and spectral radius one, line

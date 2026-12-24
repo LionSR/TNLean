@@ -14,14 +14,11 @@
 The discussion of~\cite{Malz2024Preparation} states that MPS in the same
 phase can be transformed into each other with a logarithmic-depth circuit.
 It does not specify a non-normal phase predicate or how a selected vector
-in a degenerate groundspace is transported. Issue
-\href{https://github.com/LionSR/TNLean/issues/8469}{8469} asks for a circuit
-between normalized periodic vectors, without a compatibility condition on
-their sector amplitudes. The obstruction below concerns the interpretation
-that equality of parent groundspaces suffices for this chosen-vector claim.
-It does not refute every interpretation of the paper's informal remark.
-The faithful reading, recorded in
-\cite{gap:mswc24_same_phase_circuit_normal_case}, is the ground-space one: a
+in a degenerate groundspace is transported. The obstruction below shows
+that equality of parent groundspaces does not suffice to convert the
+normalized periodic vectors into each other. It does not refute every
+interpretation of the paper's informal remark. The reading adopted in
+\cite{gap:mswc24_same_phase_circuit_normal_case} is the ground-space one: a
 phase fixes the parent Hamiltonian's ground space, and the conversion of whole
 ground spaces is formalized. The compatible-seed condition below is a further
 sufficient condition for converting chosen vectors, and the obstruction shows
@@ -30,20 +27,20 @@ that some such condition is necessary.
 \section{A quantitative obstruction}
 Consider the tensors
 \begin{align}
-    A^0 & =\operatorname{diag}(1,1,0), & A^1 & =\operatorname{diag}(0,0,1), \\
+    A^0 & =\operatorname{diag}(1,1,0), & A^1 & =\operatorname{diag}(0,0,1),
+    \label{eq:mswc24_compatible_seed_first_tensor} \\
     B^0 & =\operatorname{diag}(1,0),   & B^1 & =\operatorname{diag}(0,1).
+    \label{eq:mswc24_compatible_seed_second_tensor}
 \end{align}
 For every positive length their normalized periodic vectors are
 \begin{align}
     \psi_N & =(2|0^N\rangle+|1^N\rangle)/\sqrt5, &
     \phi_N & =(|0^N\rangle+|1^N\rangle)/\sqrt2.
+    \label{eq:mswc24_compatible_seed_vectors}
 \end{align}
 Both have local parent support
 $\operatorname{span}\{|00\rangle,|11\rangle\}$ and the same ferromagnetic
-parent groundspace. All copy weights are nonzero. The first tensor and its
-periodic-vector formula already occur in
-\doclink{TNLean/MPS/Preparation/BlockSum/RepeatedBlockCounterexample}; no claim about
-its previously corrected polar approximation is needed here.
+parent groundspace. All copy weights are nonzero.
 
 Let $U$ be a depth-$T$ nearest-neighbor unitary circuit on the ring, and
 assume $N>4T+4$. Choose two sites whose backward light cones are disjoint
@@ -57,6 +54,7 @@ $b_k=\langle k^N|Y|k^N\rangle$, with $a_k,b_k\in[-1,1]$, gives
 \begin{align}
     \operatorname{Cov}_{U\psi_N}(Z_i,Z_j)
      & =p(1-p)(a_0-a_1)(b_0-b_1)\leq 16/25.
+    \label{eq:mswc24_compatible_seed_covariance}
 \end{align}
 The covariance in $\phi_N$ equals one. Choose a scalar $|c|=1$ minimizing
 $\eta=\|U\psi_N-c\phi_N\|$. Every unitary observable has expectation
@@ -66,6 +64,7 @@ most $6\eta$, so $\eta\geq3/50$. Phase alignment gives
 \begin{align}
     \eta^2=2(1-|\langle U\psi_N|\phi_N\rangle|),\qquad
     1-|\langle U\psi_N|\phi_N\rangle|\geq9/5000.
+    \label{eq:mswc24_compatible_seed_overlap}
 \end{align}
 Thus overlap error strictly below $9/5000$ requires $N\leq4T+4$.
 Fixing an accuracy below this bound excludes any depth
@@ -82,10 +81,6 @@ Hamiltonians, are proved in
 \doclink{TNLean/MPS/Preparation/BlockSum/GHZSectorParent}.
 The sector coefficient two comes from two identical virtual copies, each
 with scalar weight one; it is a trace multiplicity independent of $N$.
-The existing polar-approximation counterexample is not used to infer a
-circuit lower bound. The same-phase scope question remains attached to
-issue~8469 because this obstruction concerns selected vectors with
-incompatible sector probabilities, rather than every phase definition.
 
 \section{The sufficient statement}
 Suppose normalized vectors $a,b$ are approximated by $U_A\chi_A,U_B\chi_B$
@@ -93,11 +88,17 @@ with errors $\varepsilon_A,\varepsilon_B$, where both seeds are normalized
 and $R\chi_A=\chi_B$. Require $U_A,U_B,R$ to be actual circuits on one
 common physical ring, of depths $T_A,T_B,T_R$. Then
 \begin{align}
-    U                       & =U_BRU_A^\dagger,                   & T_U & \leq T_A+T_R+T_B, \\
+    U                       & =U_BRU_A^\dagger,                   & T_U & \leq T_A+T_R+T_B,
+    \label{eq:mswc24_compatible_seed_conversion} \\
     1-|\langle Ua|b\rangle| & \leq2(\varepsilon_A+\varepsilon_B).
+    \label{eq:mswc24_compatible_seed_error}
 \end{align}
 The common-seed case has $R=I$, $T_R=0$. Taking endpoint errors at most
-$\varepsilon/4$ and uniform depth bounds yields $O(\log(N/\varepsilon))$.
+$\varepsilon/4$ and uniform depth bounds yields $O(\log(N/\varepsilon))$.\footnote{%
+    \leanid{MPSPreparation.exists_isUnitaryCircuit_of_compatible_seeds},
+    \leanid{MPSPreparation.exists_isUnitaryCircuit_of_common_seed} and
+    \leanid{MPSPreparation.exists_isUnitaryCircuit_le_log_of_compatible_seeds} in
+    \doclink{TNLean/MPS/Preparation/Normal/CompatibleSeedCircuitEquivalence}.}
 The constants must precede both $N$ and $\varepsilon$ in the quantifiers.
 No symmetry constraint is imposed, and no constant-depth or exact target
 conversion is claimed. Any auxiliary registers must be included with their

@@ -96,11 +96,9 @@ modules of their own arguments; the lemmas about arbitrary matrices, operators, 
 entropies used there belong to QICLean.
 
 **The archive.** `TNLean/Archive` belongs to no layer: no production module imports it, and it is
-excluded from the root import and from the checks. It holds two Perron--Frobenius counterexamples
-cited in `docs/counterexamples.md`, the separation counterexample `BlockSepCounterexample`, and the
-alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart is
-`MPS/Transfer/Irreducible/BlockingViaAdjoint`. Deleting it, or moving the cited counterexamples into
-`Examples`, is the maintainer's decision.
+excluded from the root import and from the checks. It holds three counterexamples cited in
+`docs/counterexamples.md`: two on Perron--Frobenius theory and the separation counterexample
+`BlockSepCounterexample`. Moving them into `Examples` is the maintainer's decision.
 
 ## Directories
 
@@ -183,7 +181,7 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `MPS/ParentHamiltonian/BlockGroundSpace/BoundaryMatrix` | boundary-matrix identities and trace decompositions of the block-diagonal intersection property (the C, D, E identities, crossing and last-cut comparisons, cut rank) |
 | `MPS/ParentHamiltonian/BlockGroundSpace/Sector` | ground spaces of periodic tensors through primitive sectors: blocked and residual boundary maps, cyclic and powered primitive resolutions, sector representatives, residual boundary Gram operators |
 | `MPS/ParentHamiltonian/Blocking` | interactions and states transported along physical blocking: blocked interaction matrices and windows, blocked faces and supports, gaps over residues of the chain length |
-| `MPS/ParentHamiltonian/BoundaryMap` | the boundary map Gamma_L in Euclidean coordinates, interval ground spaces, Gram and mixed Gram operators and their limits, spectator-indexed tail and left boundary maps, blocked configuration transport, continuity of Gamma_L in the tensor |
+| `MPS/ParentHamiltonian/BoundaryMap` | the boundary map Gamma_L in Euclidean coordinates, interval ground spaces, Gram and mixed Gram operators and their limits, the boundary map of a tensor with primitive sectors, spectator-indexed tail and left boundary maps, blocked configuration transport, continuity of Gamma_L in the tensor |
 | `MPS/ParentHamiltonian/BulkObservable` | observables far from the boundary: commutators with open Hamiltonians, compressions to ground spaces, sector decompositions, local commutator gaps |
 | `MPS/ParentHamiltonian/Commuting` | nearest-neighbour commuting parent Hamiltonians: commutation conditions, three-site supports, pair lifts, the structural data of the isometry form, frame operator |
 | `MPS/ParentHamiltonian/Commuting/SectorGraph` | the sector graph of a nearest-neighbour commuting parent interaction, its loops, loop tensors and their identification with normal tensors |
@@ -194,12 +192,11 @@ alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart i
 | `MPS/ParentHamiltonian/Gap/Filtration` | the nested open-chain ground projections and martingale differences, conditions C1 to C3, grouped and sparse windows, spectator transport |
 | `MPS/ParentHamiltonian/Interaction` | arbitrary positive interactions with a prescribed kernel: periodic and open interaction sums, comparison with the canonical projector, interaction gaps, degeneracy for block tensors, prime-length dichotomy, physical-sector kernels, original-lattice intersections |
 | `MPS/ParentHamiltonian/LocalExpectation` | finite-interval expectations of a tensor: observable insertion transfer maps, local states, region and translation invariance, supports and densities, mixed insertions, supplied isometries |
-| `MPS/ParentHamiltonian/OpenBoundary` | open chains with site-dependent bond and physical dimensions: rectangular products, boundary states, pair projectors, uniqueness of the open parent ground state |
+| `MPS/ParentHamiltonian/OpenBoundary` | open chains with site-dependent bond and physical dimensions: the open parent Hamiltonian and its kernel, uniqueness of its ground state |
 | `MPS/ParentHamiltonian/ParentInteraction` | the canonical parent projector on the Euclidean space, its cyclic translates, the periodic and open parent Hamiltonians, matrix representations, the frustration-free kernel inclusion, rescaled and shifted Hamiltonians, physical embeddings and the deformed parent interaction, comparison of an open Hamiltonian with its kernel projection, the quadratic-form gap reduction; cyclic window coordinates |
 | `MPS/ParentHamiltonian/Periodic` | gaps and ground states of normalized periodic tensors and periodic families |
-| `MPS/ParentHamiltonian/ProjectorDefect` | the projector defect of two overlapping interval ground spaces and its decay: the Fannes-Nachtergaele-Werner boundary estimate (transfer convention, limit map, weighted virtual Hilbert space, lower boundary constant, overlap coordinates), interval projector sums for block families, the overlap length threshold |
+| `MPS/ParentHamiltonian/ProjectorDefect` | the projector defect of two overlapping interval ground spaces and its decay: one estimate for overlapping intervals, its form for tensors with primitive sectors (block sums, periodic tensors), the Fannes-Nachtergaele-Werner constants (transfer convention, limit map, weighted virtual Hilbert space, lower boundary constant), the overlap length threshold |
 | `MPS/ParentHamiltonian/ProjectorDefect/DimensionConstant` | the four-dimensional weighted matrix-unit tensor and its Markov matrix, used to show that the printed coefficient of the defect bound fails |
-| `MPS/ParentHamiltonian/ProjectorDefect/Residual` | residual windows of periodic tensors: window maps and coordinates, sector sums, mixed Gram decay, joint projection decay, the residual cover defect |
 | `MPS/ParentHamiltonian/QuasiLocalState` | quasi-local states: commutator locality, the zero-energy face of an interaction, purity and uniqueness for primitive tensors, classification for multiblock tensors, commutator gaps |
 | `MPS/ParentHamiltonian/Stationary` | normalized tensors with a positive (faithful or degenerate) stationary virtual matrix: support compression, periodic presentation, finite and quasi-local gaps, ground-state faces |
 | `MPS/ParentHamiltonian/Uncle` | the uncle tensor and uncle Hamiltonian: boundary words, walls, trials, Gram asymptotics, variational eigenvalues |
@@ -438,10 +435,13 @@ upward because of them; each can move when its module is next changed.
 |---|---|---|
 | `contiguousCfg`, `replaceWindow`, `cyclicForwardSite`, `cyclicWindowSupport`, `cyclicWindowsOverlap`, `cyclicRestrictₗ` and the other statements about sites | `CyclicWindow`, `CyclicTranslation`, `RestrictTransport` (`MPS/Tensor/GroundSpace`) | QICLean, sites |
 | `unitaryGL`, `coisometryExtendGL`; `zeroPad`; `spans_eq_top_of_rank_mul_eq_card`; `rank_regroup_left`, `rank_regroup_right`; `physicalIdMatrix` | `CoisometryGauge`, `VaryingBondOBC`, `AffineFactorizationRank`, `CutMatrixGrowth`, `PhysicalAncillaLeftMul` | QICLean, matrices |
+| `Matrix.exists_eq_monomial_of_diagonal_mul_eq` | `NondegenerateFixedPoint` (`MPS/FundamentalTheorem/FixedLength`) | QICLean, matrices |
 | `hasDerivAt_idKron_entries`, `hasDerivAt_const_entries` | `BoundaryActionLMatrixPath` | QICLean, analysis |
 | `tripartiteSplitEquiv`, `ssa_cast_ineq` | `MutualInfoMonotone` | QICLean, entropy |
 | `ChainOperator`, a second name for the operator type of QICLean | `MPS/Operator/Simple/CommutingForm` | to be replaced |
 | `copyConfigurationEquiv`, `copyProduct` and their norms | `CopyProduct` | QICLean, sites |
+| `Entropy.classicalMutualInformation_nonneg`, `classicalMutualInformation_eq_zero_iff`, `classicalMutualInformation_pos_iff` | `ClassicalMutualInformation` (`Algebra`) | QICLean, entropy |
+| `regionExpectation_mem_supportedOperators_inter`, `exists_ne_zero_regionExpectation_conj_eq_zero`, `quarter_le_norm_sub_mul_mul` | `ShiftFactorizationBound` (`MPS/Examples/Shift`) | QICLean, sites |
 | `localTensorMap_injective`, `localLeftInverse`; `IsVertexInjective`, `IsInjective`; `RegionBlockedTensorInjective` and its transports | `VirtualInsertion`, `Defs`, `RegionBlock`, `RegionTransport`, `TorusTranslationInvariant` (`PEPS/Tensor`) | `PEPS/Injectivity/Region` |
 
 The namespaces `TNLean.PEPS.AreaLaw.Geometry`, `TNLean.PEPS.AreaLaw.Scan`, `TNLean.MPS.AreaLaw.ALVV`,
@@ -464,7 +464,7 @@ One directory per model or small family of models. No library module imports an 
 | `MPS/Examples/CZY` | CZY operator of the Levin–Gu edge: reduced tensor, fusion maps, stacked square as non-split compression |
 | `MPS/Examples/Cluster` | Cluster state: tensor from controlled-`Z`, stabilizer parent Hamiltonian, `ℤ₂ × ℤ₂` SPT fixed point, physical string order, ground state of the source tensor; zero correlation length of GHZ and cluster states (renormalization fixed points) |
 | `MPS/Examples/ControlledZ` | Next-nearest-neighbour controlled-`Z` MPU and the gauging of its non-on-site `ℤ₂` symmetry |
-| `MPS/Examples/CorrelatedFlip` | correlated flip MPDO (Example 4.10): flip weights, entropy and its arithmetic, operator, spectrum |
+| `MPS/Examples/CorrelatedFlip` | correlated flip MPDO (Example 4.10): flip weights, operator, spectrum, entropy |
 | `MPS/Examples/Dimer` | Quantum dimer: the rescaling-stable Bell-bond tensor (strong `ZZ`, weak `XX` symmetry), the twisted and graded dimer (MPDO symmetries and renormalization fixed points, fusion rule) |
 | `MPS/Examples/Fibonacci` | Fibonacci fusion `τ ⊗ τ = 1 ⊕ τ`: MPO algebra, action on normal states, anomaly (no single normal invariant state), NIM-representations, L-symbol equals F-symbol, golden chain, string-net F- and G-symbols |
 | `MPS/Examples/GHZ` | GHZ state (qubit and `d`-level): non-injective normal form with `d` blocks, `G`-injective fixed-point tensor, parent-Hamiltonian ground space |
