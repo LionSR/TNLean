@@ -21,7 +21,7 @@ factor prepares the target exactly. No injectivity or spectral assumption is req
 
 This controls the short-chain branch `N < q` when an accuracy-dependent blocking length
 exceeds the whole ring. Generic finite-dimensional synthesis is used only for the fixed
-finite set `N < 3D`, not for arbitrarily long chains.
+finite set `N < 2 ⌈log_d D⌉`, not for arbitrarily long chains.
 
 Sequences whose pair-approximation errors tend to zero without a rate are treated in
 `OptimalBlockThreshold`.
@@ -72,18 +72,13 @@ theorem exists_isPreparedInDepth_normalizedChainState (d D : ℕ) (hd : 0 < d) :
   by_cases hd1 : d ≤ 1
   · exact ⟨0, fun N _ A _ => ⟨0, by simp, isPreparedInDepth_zero_of_le_one hd1 _⟩⟩
   have hd2 : 2 ≤ d := by omega
-  have hDD : D * D ≤ d ^ (3 * D) := by
-    have h : D ≤ d ^ D := Nat.lt_two_pow_self.le.trans (Nat.pow_le_pow_left hd2 D)
-    calc D * D ≤ d ^ D * d ^ D := Nat.mul_le_mul h h
-      _ = d ^ (2 * D) := by rw [← pow_add]; ring_nf
-      _ ≤ d ^ (3 * D) := Nat.pow_le_pow_right (by omega) (by omega)
-  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hDD
-  obtain ⟨K, hK⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (3 * D)
+  obtain ⟨C, hC⟩ := exists_isPreparedInDepth_blockMatVector d D hd2
+  obtain ⟨K, hK⟩ := exists_isPreparedInDepth_of_norm_eq_one hd (2 * Nat.clog d D)
   refine ⟨max C K, fun N _ A hA => ?_⟩
   have hunit : ‖(‖chainState A‖ : ℂ)⁻¹ • chainState A‖ = 1 := by
     rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
       inv_mul_cancel₀ (norm_ne_zero_iff.mpr hA)]
-  by_cases hN : 3 * D ≤ N
+  by_cases hN : 2 * Nat.clog d D ≤ N
   · have hsum : ∑ _ : Fin 1, N = N := by simp
     let Y : MPVSpace (Fin (D * D)) 1 := (‖chainState A‖ : ℂ)⁻¹ • chainPosState A hsum
     have hY : ‖Y‖ = 1 := by
@@ -184,10 +179,10 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
   obtain ⟨Cb, hCb⟩ := exists_isPreparedInDepth_of_isPairApproximable d D
   obtain ⟨Ce, hCe⟩ := exists_isPreparedInDepth_normalizedChainState d D hd
   let a : ℝ := max (k : ℝ) 1 / r
-  let b : ℝ := max (Real.log K) 0 / r + 3 * D + 1
+  let b : ℝ := max (Real.log K) 0 / r + 2 * Nat.clog d D + 1
   have ha : 0 < a := by dsimp [a]; positivity
   have hb : 1 ≤ b := by
-    have : 0 ≤ max (Real.log K) 0 / r + 3 * D := by positivity
+    have : 0 ≤ max (Real.log K) 0 / r + 2 * Nat.clog d D := by positivity
     dsimp [b]
     linarith
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
@@ -234,16 +229,18 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
   by_cases hqN : q ≤ N
   · obtain ⟨M, hM, ℓ, hsum, hℓq, hℓ2q, happ⟩ := hrate N q hq0 hqN hN₀
     let : NeZero M := ⟨hM.ne'⟩
-    have h3Dq : 3 * D ≤ q := by
-      have hbD : (3 * D : ℝ) ≤ b := by
+    have hDq' : 2 * Nat.clog d D ≤ q := by
+      have hbD : (2 * Nat.clog d D : ℝ) ≤ b := by
         have : 0 ≤ max (Real.log K) 0 / r := by positivity
         dsimp [b]
         linarith
-      have hDq : (3 * D : ℝ) ≤ q := by dsimp [Q] at hQq; nlinarith only [ha, hlog0, hQq, hbD]
+      have hDq : (2 * Nat.clog d D : ℝ) ≤ q := by
+        dsimp [Q] at hQq
+        nlinarith only [ha, hlog0, hQq, hbD]
       exact_mod_cast hDq
     obtain ⟨ψ, hψ, hprep, herr⟩ := hCb ℓ hsum (A N) (2 * q)
       (K * ((N : ℝ) ^ k * Real.exp (-(r * q))))
-      (fun j => h3Dq.trans (hℓq j)) hℓ2q happ
+      (fun j => hDq'.trans (hℓq j)) hℓ2q happ
     refine ⟨ψ, Cb * (2 * q), hψ, ?_, hprep, herr.trans ?_⟩
     · push_cast
       have hCb0 : (0 : ℝ) ≤ Cb := Nat.cast_nonneg _
@@ -253,7 +250,7 @@ theorem exists_isPreparedInDepth_inhomogeneous_le_log_of_uniform_rate_from
         _ ≤ 4 * Cb * (c₀ * Real.log (N / ε)) := by gcongr
         _ ≤ (4 * Cb * c₀ + Ce * c₀) * Real.log (N / ε) := by linarith
     · exact mul_pow_mul_exp_neg_le_of_le hK hr (by linarith) hε hε1
-        (le_refl a) (by dsimp [b]; have := Nat.cast_nonneg (α := ℝ) D; linarith) hQq
+        (le_refl a) (by dsimp [b]; have := Nat.cast_nonneg (α := ℝ) (Nat.clog d D); linarith) hQq
   · obtain ⟨T, hT, hprep⟩ := hCe N (zeroPad (A N)) (by
       rw [← state_eq_chainState]
       exact norm_ne_zero_iff.mp hn)

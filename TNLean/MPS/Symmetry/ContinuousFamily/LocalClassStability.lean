@@ -66,14 +66,14 @@ Appendix C, lines 2653–2717, and does not construct tensors or virtual actions
 from a gapped Hamiltonian path. -/
 theorem eventually_cohomologousTo_of_continuousAt_exact_unitary_covariance
     {T : Type*} [TopologicalSpace T] {G : Type} [Group G]
-    {d D : ℕ} [NeZero D] (C : T → MPSTensor d D) (t₀ : T)
+    {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ} [NeZero D] (C : T → MPTensor α (Fin D)) (t₀ : T)
     (hC : ContinuousAt C t₀) (hInject : Kraus.IsInjective (C t₀))
-    (U : G → Matrix.unitaryGroup (Fin d) ℂ)
+    (U : G → Matrix.unitaryGroup α ℂ)
     (ω : T → ScalarCocycle G)
     (ρ : ∀ t, ProjectiveRepresentation (D := D) (ω t))
     (hUnitary : ∀ t g, ((ρ t).X g : Matrix (Fin D) (Fin D) ℂ) ∈
       Matrix.unitaryGroup _ ℂ)
-    (hCov : ∀ t g i, ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • C t j =
+    (hCov : ∀ t g i, ∑ j, (U g : Matrix α α ℂ) i j • C t j =
       ((ρ t).X g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * C t i *
         ((ρ t).X g⁻¹ : Matrix (Fin D) (Fin D) ℂ)ᴴ) :
     ∀ᶠ t in 𝓝 t₀,
@@ -249,8 +249,8 @@ adjoint stationary density near a point with one-dimensional adjoint fixed space
 Positivity is obtained from Wolf, Theorem 6.11, using uniqueness of the normalized
 fixed matrix. The resulting density is permitted to change rank. -/
 theorem exists_local_continuous_adjointStationaryDensity_of_unital
-    {T : Type*} [TopologicalSpace T] {d D : ℕ} [NeZero D]
-    (B : T → MPSTensor d D) (hB : Continuous B)
+    {T : Type*} [TopologicalSpace T] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    (B : T → MPTensor α (Fin D)) (hB : Continuous B)
     (hUnital : ∀ t, Kraus.IsUnital (B t)) (t₀ : T)
     (hdim : Module.finrank ℂ
       (LinearMap.ker (LinearMap.id - Kraus.adjointMapLM (B t₀))) = 1) :
@@ -264,7 +264,7 @@ theorem exists_local_continuous_adjointStationaryDensity_of_unital
     fun t ↦ (Kraus.adjointMapLM (B t)).toContinuousLinearMap
   have hE : Continuous E := by
     refine continuous_clm_apply.mpr (fun X ↦ ?_)
-    change Continuous (fun t ↦ ∑ i : Fin d, (B t i)ᴴ * X * B t i)
+    change Continuous (fun t ↦ ∑ i : α, (B t i)ᴴ * X * B t i)
     exact continuous_finsetSum _ (fun i _ ↦
       ((((continuous_apply i).comp hB).matrix_conjTranspose).matrix_mul continuous_const).matrix_mul
         ((continuous_apply i).comp hB))
@@ -284,8 +284,8 @@ follow from the normalized stationary branch constructed above (Wolf, Theorem 6.
 This supplies the local density-continuity step discussed in SPC11, Appendix C,
 under the explicit one-dimensional adjoint fixed-space hypothesis. -/
 theorem exists_open_continuousOn_stationaryDensity_of_unital
-    {T : Type*} [TopologicalSpace T] {d D : ℕ} [NeZero D]
-    (B : T → MPSTensor d D) (hB : Continuous B)
+    {T : Type*} [TopologicalSpace T] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    (B : T → MPTensor α (Fin D)) (hB : Continuous B)
     (hUnital : ∀ t, Kraus.IsUnital (B t))
     (σ : T → Matrix (Fin D) (Fin D) ℂ)
     (hTrace : ∀ t, Matrix.trace (σ t) = 1)
