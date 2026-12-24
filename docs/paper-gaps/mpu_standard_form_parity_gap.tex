@@ -6,7 +6,7 @@
 \input{command}
 \title{The unblocked parity reading of the Fundamental Theorem of matrix product unitaries}
 \author{}
-\date{2026-09-26; updated 2026-12-02}
+\date{2026-09-26; updated 2026-12-24}
 \begin{document}
 \maketitle
 \gapnote{false-source}{resolved}
@@ -129,16 +129,30 @@ for example, $V^{(3)}=-I_8\ne I_8=U^{(3)}$.
 \section{Correct scope}
 
 The local equations compare standard forms of $\mathcal U_2$ and
-$\mathcal V_2$. Their converse can assert equality of the blocked periodic
-families, equivalently $U^{(2N)}=V^{(2N)}$ for positive $N$, but cannot by
-itself assert equality of the original families at every length. The forward
-implication from equality of the original families to the local relations is
-not affected. A converse about the original families needs an additional
-condition detecting odd lengths; it is a corrected theorem, not the printed
-source assertion. In particular, adding such a condition to a formal theorem
-must not be presented as a proof of the unqualified source-labelled
-equivalence. The virtual-unitary-gauge theorem obtained from equality at all
-lengths $N>1$ concerns only the forward direction and remains valid.
+$\mathcal V_2$, so the theorem holds with the lengths counted in two-site blocks.
+Let $\mathcal U,\mathcal V$ be simple and in canonical form~II, with factors built
+from any compact decompositions of their cuts. Then
+\begin{align}
+    U^{(2N)}=V^{(2N)}\ \text{for every }N\geq1
+    \iff
+    \text{(SFuu) and (SFvv) hold for some unitaries }x,y,z.
+    \label{eq:mpu_standard_form_parity_corrected}
+\end{align}
+The forward implication is stronger than the printed one, since it uses only the
+even lengths. They determine the tensor up to a sign,
+\begin{align}
+    \eta\mathcal V & =z\,\mathcal U\,z^\dagger, & \eta & =\pm1,
+    \label{eq:mpu_standard_form_parity_sign}
+\end{align}
+and the sign can be put into the right factors: $\eta\mathcal V$ has cuts
+$X_1\cdot\eta Y_1$ and $X_2\cdot\eta Y_2$ and the gate
+$\eta^2u_{\mathcal V}=u_{\mathcal V}$. Equality at every length is the case
+$\eta=1$: it is equivalent to $\mathcal V=z\,\mathcal U\,z^\dagger$.\footnote{Results:
+    \leanid{MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_iff_exists_half_factor_gauges},
+    \leanid{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq_even}
+    and \leanid{MPOTensor.IsMPUCanonicalFormII.mpo_eq_iff_exists_unitary_conj}. For
+    standard forms with arbitrary gates and no canonical form, see
+    \leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_iff_exists_gate_gauges}.}
 
 The existing identities \leanid{MPTensor.blockOp_smul},
 \leanid{MPOTensor.mpo_smul}, and \leanid{MPOTensor.mpo_idTensor} give a short
@@ -170,12 +184,6 @@ $U^{(N)}\ne V^{(N)}$ at every odd length (in particular $N=3$).\footnote{Results
     \leanid{MPOTensor.parity_local_SFvv_gate},
     \leanid{MPOTensor.parity_coinciding_gates_local_SFuu_SFvv}, and
     \leanid{MPOTensor.exists_simple_canonicalFormII_SFuu_SFvv_mpo_three_ne}.}
-The unaffected forward implication and the corrected blocked-family converse
-are likewise formalized.\footnote{Results:
-    \leanid{MPOTensor.IsMPUCanonicalFormII.exists_half_factor_gauges_of_mpo_eq},
-    \leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_of_half_factor_gauges},
-    \leanid{MPOTensor.IsMPUCanonicalFormII.mpo_two_mul_eq_of_source_gate_gauges},
-    and \leanid{MPOTensor.TwoSiteStandardFormData.mpo_eq_iff_exists_gate_gauges}.}
 
 \section{Even lengths in the chirality criterion}
 
