@@ -535,7 +535,7 @@ eigenspace.
 
 \begin{proof}
     \leanok
-    \uses{thm:cluster_stabilizer_unique_gs,thm:cluster_normal,thm:gauge_invariance,lem:mpv_smul}
+    \uses{thm:cluster_normal,thm:gauge_invariance,lem:mpv_smul,thm:cluster_source_stabilizer_chain_ground_space,thm:chain_ground_space_eq_mpv_normal,lem:cluster_stabilizer_parent_interaction,lem:cluster_hamiltonian_ground_space_and_gap}
     Applying $\sigma^z$ at every site changes every stabilizer eigenvalue from
     $+1$ to $-1$. To relate $\ket{V^{(N)}(A_{\mathrm{cl}})}$ to
     $\ket{V^{(N)}(A_{\mathrm{src}})}$, let
@@ -569,35 +569,25 @@ eigenspace.
     $s$. This proves (\ref{eq:cluster_source_vector}); nonvanishing follows
     from the nonzero cluster vector, since $(\sqrt2)^N\ne0$ and $U^2=\Id$.
 
-    Conjugating by $\sigma^z$ fixes $\sigma^z$ and sends $\sigma^x$ to
-    $-\sigma^x$. The three sites in each $K_i$ are distinct, so $UK_iU=-K_i$.
-    If $K_iv=v$ for every $i$, then $K_i(Uv)=-Uv$ for every $i$.
-    Conversely, if $K_iw=-w$ for every $i$, then $K_i(Uw)=Uw$; applying $U$
-    again returns $w$. Thus $U$ maps the common $+1$ eigenspace bijectively
-    onto the common $-1$ eigenspace. By
-    Lemma~\ref{thm:cluster_stabilizer_unique_gs} and
-    (\ref{eq:cluster_source_vector}),
+    The four products $A_{\mathrm{src}}^sA_{\mathrm{src}}^t$ span the
+    $2\times2$ matrices, so $A_{\mathrm{src}}$ is injective after blocking two
+    sites. By Lemma~\ref{thm:cluster_source_stabilizer_chain_ground_space} and
+    Lemma~\ref{thm:chain_ground_space_eq_mpv_normal} with $L=3\le N$,
     \begin{align}
-        \bigcap_i\{v:K_iv=-v\} & =\C\ket{V^{(N)}(A_{\mathrm{src}})}.\notag
+        \bigcap_i\{v:K_iv=-v\}
+         & =\mathcal G_{N,3}(A_{\mathrm{src}})
+        =\C\ket{V^{(N)}(A_{\mathrm{src}})}.\notag
     \end{align}
-    This space is one-dimensional.
+    The three-site parent interaction of $A_{\mathrm{src}}$ is
+    $\tfrac12(\Id+K)$ (Lemma~\ref{lem:cluster_stabilizer_parent_interaction}),
+    so $H+N\Id$ is twice the parent Hamiltonian by
+    (\ref{eq:cluster_source_hamiltonian_parent_sum}), whose kernel is $\mathcal G_{N,3}(A_{\mathrm{src}})$. Hence
+    $\ker(H+N\Id)=\C\ket{V^{(N)}(A_{\mathrm{src}})}$.
 
-    % The formal argument below uses norm preservation and the real quadratic
-    % form; it does not invoke a separately formalized Hermiticity theorem.
-    Each $K_i$ changes coefficient signs and permutes the computational basis,
-    so it preserves the norm. Expanding the squares gives
-    \begin{align}
-        \frac12\sum_i\|(\Id+K_i)v\|^2
-         & =N\|v\|^2+\operatorname{Re}\langle v,Hv\rangle\ge0.
-        \label{eq:cluster_source_energy}
-    \end{align}
-    Equality holds exactly when every $(\Id+K_i)v$ vanishes, that is, when
-    $v\in\C\ket{V^{(N)}(A_{\mathrm{src}})}$. Conversely, summing the equations
-    $K_i\ket{V^{(N)}(A_{\mathrm{src}})}=-\ket{V^{(N)}(A_{\mathrm{src}})}$
-    gives $H\ket{V^{(N)}(A_{\mathrm{src}})}=-N\ket{V^{(N)}(A_{\mathrm{src}})}$.
-    Together with (\ref{eq:cluster_source_energy}), this identifies $-N$ as
-    the attained ground energy and its eigenspace as
-    $\C\ket{V^{(N)}(A_{\mathrm{src}})}$.
+    Finally, each $K_i$ changes coefficient signs and permutes the
+    computational basis, so it preserves the norm, and therefore
+    $\operatorname{Re}\langle v,K_iv\rangle\ge-\|v\|^2$ for every $v$. Summing
+    over $i$ gives the energy bound.
 \end{proof}
 
 \begin{definition}[Periodic cluster stabilizer Hamiltonian]
@@ -653,8 +643,9 @@ eigenspace.
     the eight three-qubit basis configurations reproduces the coordinate formula
     of Definition~\ref{def:cluster_stabilizer}. Flipping the middle qubit twice
     returns the configuration and squares the sign $(-1)^{s_0 + s_2}$ to $1$,
-    giving $K^2 = \Id$. Reindexing the $\ell^2$ pairing by the middle-qubit
-    flip involution shows that $K$ is symmetric, hence Hermitian. For
+    giving $K^2 = \Id$. The matrix of $K$ is real, and it is symmetric because
+    the middle-qubit flip is an involution that preserves the sign; hence $K$ is
+    Hermitian. For
     $\varepsilon \in \{+1, -1\}$ and $Q_\varepsilon = \tfrac{1}{2}(\Id - \varepsilon K)$,
     the involution and self-adjointness properties give
     $Q_\varepsilon^\dagger = Q_\varepsilon$, $Q_\varepsilon^2 = Q_\varepsilon$,
