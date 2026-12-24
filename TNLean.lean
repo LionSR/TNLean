@@ -3299,7 +3299,7 @@ public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDete
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledGroundStateEntropy
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledNonuniformParent
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteCut
 public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
 public import TNLean.PEPS.ParentHamiltonian.Torus.MixedGroundProjectorAreaLaw
 public import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound

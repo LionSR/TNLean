@@ -730,13 +730,12 @@ stages:
           (\leanid{TNLean.PEPS.IsGIsometric.torusLabelledPlaquetteHamiltonian_commutingClosure_iff}).
     \item \emph{Full plaquette-parent kernel spanning and ground-space dimension
               for all $w,h\ge 2$}
-          (\path{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledParentSpanning.lean},
+          (\path{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledNonuniformParent.lean},
           \path{TNLean/PEPS/ParentHamiltonian/Torus/Labelled/TorusLabelledParentGroundSpace.lean}).
           Using exterior plaquette bond cuts
           (\leanid{TNLean.PEPS.torusLabelledPlaquetteCutBonds}) and the
-          dependent-bond cut-space extraction
-          (\leanid{TNLean.PEPS.IsGInjective.exists_torusLabelledParent_exposed_cutSpace},
-          \leanid{TNLean.PEPS.bondCoefficientExtraction_eq_zero_of_mem_plaquetteCutSpaces_not_flat}),
+          classification for site-dependent tensors
+          (\leanid{TNLean.PEPS.ker_torusLabelledDependentPlaquetteParent_eq_commutingClosureSpan}),
           every positive four-spin labelled plaquette parent Hamiltonian of a
           semi-regular $G$-injective site tensor on any torus $w,h\ge 2$
           (including $2\times 2$, $2\times h$, and $w\times 2$, without
