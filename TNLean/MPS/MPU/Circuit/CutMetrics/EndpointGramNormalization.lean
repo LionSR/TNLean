@@ -7,7 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.CutGram.AffineGramHull
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Matrix.MatrixAux
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Endpoint normalization for MPU prefix Grams

@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.Basic
-public import TNLean.MPS.Tensor.Words.WordSpan
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.Words.Basic
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Basic parent-Hamiltonian properties

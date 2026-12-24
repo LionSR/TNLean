@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
-public import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
-public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+import TNLean.MPS.MPU.Symmetry.Phases.LevelTriangularReduction
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Range-three diagonal MPU path and path-fixing symmetry

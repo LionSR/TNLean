@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 public import TNLean.MPS.Operator.Unitary.SourceUV
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
 
 /-!
 # Source factors for an arbitrary choice of compact decompositions

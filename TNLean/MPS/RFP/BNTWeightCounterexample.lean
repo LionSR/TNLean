@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
-public import TNLean.MPS.RFP.BoundaryClosure
+public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import QICLean.Kraus.Transfer
+import TNLean.MPS.RFP.BoundaryClosure
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Raw BNT weights obstruct the unrestricted pure ZCL equivalence

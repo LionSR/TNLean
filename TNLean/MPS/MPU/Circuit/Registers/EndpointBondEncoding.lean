@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
+import TNLean.MPS.Tensor.VaryingBond.CutRank
 
 /-!
 # Endpoint-aware encodings of minimal cut labels

@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.ThreeRegionMerge
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.FiberCollapse
 
 /-!
 # The inserted-coefficient descent for the normal PEPS theorem

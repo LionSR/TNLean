@@ -5,7 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.Combinatorics.SimpleGraph.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Low-dimensional word expansion and arbitrary-dimension skew-symmetric expansion
@@ -402,8 +410,10 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
       LinearEquiv.map_zero]
   have hNoL : ∀ y : Fin 3 → ℂ, (∀ A ∈ range Φ, Aᵀ *ᵥ y = 0) → y = 0 := fun y hy => by
     let φ : T →ₗ[ℂ] ℂ :=
-      ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by simp [dotProduct_add]⟩,
-        fun _ _ => by simp [dotProduct_smul]⟩
+      ⟨⟨fun t => y ⬝ᵥ bT.equivFun t, fun _ _ => by rw [LinearEquiv.map_add, dotProduct_add]⟩,
+        fun c t => by
+          change y ⬝ᵥ bT.equivFun (c • t) = c • (y ⬝ᵥ bT.equivFun t)
+          rw [LinearEquiv.map_smul, dotProduct_smul]⟩
     have hLe : S * M ≤ (ker φ).map T.subtype := Submodule.mul_le.mpr fun X hX Y hY =>
       ⟨⟨X * Y, hSM ▸ mul_mem_mul hX hY⟩, mem_ker.mpr <| by
         have hdot : y ⬝ᵥ (Φ ⟨X, hX⟩ *ᵥ bM.equivFun ⟨Y, hY⟩) = 0 := by
@@ -473,7 +483,9 @@ theorem four_le_finrank_pow_of_irreducible {d : ℕ}
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hW'eq.symm ▸ hComp' _ ⟨⟨X, hX⟩, rfl⟩ v hvV')
     rw [hΦmulVec] at hc
     exact Submodule.mem_span_singleton.mpr ⟨c, by
-      simpa [C] using congrArg (fun u => (bT.equivFun.symm u).val) hc⟩
+      change c • (bT.equivFun.symm w₀).val = _
+      rw [← SetLike.val_smul, ← LinearEquiv.map_smul, hc, LinearEquiv.symm_apply_apply]
+      rfl⟩
   obtain ⟨i₀, j₀, hCij⟩ : ∃ i₀ j₀ : Fin d, C i₀ j₀ ≠ 0 := by_contra fun h => hCne (Matrix.ext (by
     push Not at h; exact h))
   let η : Matrix (Fin d) (Fin d) ℂ →ₗ[ℂ] ℂ :=

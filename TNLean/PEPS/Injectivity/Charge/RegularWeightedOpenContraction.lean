@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
 /-!
 # Actual character-weighted open contractions in original physical coordinates

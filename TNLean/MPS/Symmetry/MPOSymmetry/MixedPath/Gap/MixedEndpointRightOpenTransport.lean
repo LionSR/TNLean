@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenSectors
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 
 /-!
 # Actual open-Hamiltonian transport between the mixed endpoints

@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
+public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
+import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 
 /-!
 # Physical symmetry of an actual CZX region

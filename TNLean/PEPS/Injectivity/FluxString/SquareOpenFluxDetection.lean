@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.FluxString.SquareOpenFluxDeformation
-public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-public import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
-public import Mathlib.Logic.Equiv.Option
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 
 /-!
 # Open-square graph flux detection, endpoint immobility, and vacuum reduced densities

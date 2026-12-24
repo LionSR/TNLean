@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Invertible-square criteria for `D = 4` `(2, 1)`-compressed subspaces
@@ -46,6 +50,40 @@ private def bhat (M : Mat4) : Vec3 := ![M 0 3, M 1 3, M 3 3]
 private def nVec (M : Mat4) : Vec3 := cross3 (ahat M) (bhat M)
 private def x0Vec (M : Mat4) : Vec4 := ![-M 2 1, M 2 0, 0, 0]
 private def y0Vec (M : Mat4) : Vec4 := ![nVec M 0, nVec M 1, 0, nVec M 2]
+
+/-- Two vectors with zero cross product satisfy every `2 × 2` minor relation. -/
+private lemma smul_add_neg_smul_eq_zero_of_cross3 {a b : Vec3} (h : ∀ i, cross3 a b i = 0)
+    (k i : Fin 3) : b k * a i + -a k * b i = 0 := by
+  have h0 : a 1 * b 2 - a 2 * b 1 = 0 := h 0
+  have h1 : a 2 * b 0 - a 0 * b 2 = 0 := h 1
+  have h2 : a 0 * b 1 - a 1 * b 0 = 0 := h 2
+  match k, i with
+  | 0, 0 | 1, 1 | 2, 2 => ring
+  | 0, 1 => linear_combination -h2
+  | 1, 0 => linear_combination h2
+  | 0, 2 => linear_combination h1
+  | 2, 0 => linear_combination -h1
+  | 1, 2 => linear_combination -h0
+  | 2, 1 => linear_combination h0
+
+/-- A vector orthogonal to `f` and `a` is parallel to their cross product. -/
+private lemma mul_cross3_comm {n f a : Vec3} (h1 : n ⬝ᵥ f = 0) (h2 : n ⬝ᵥ a = 0)
+    (i j : Fin 3) : n i * cross3 f a j = n j * cross3 f a i := by
+  rw [dotProduct, Fin.sum_univ_three] at h1 h2
+  have h01 : n 0 * (f 2 * a 0 - f 0 * a 2) = n 1 * (f 1 * a 2 - f 2 * a 1) := by
+    linear_combination f 2 * h2 - a 2 * h1
+  have h12 : n 1 * (f 0 * a 1 - f 1 * a 0) = n 2 * (f 2 * a 0 - f 0 * a 2) := by
+    linear_combination f 0 * h2 - a 0 * h1
+  have h02 : n 0 * (f 0 * a 1 - f 1 * a 0) = n 2 * (f 1 * a 2 - f 2 * a 1) := by
+    linear_combination a 1 * h1 - f 1 * h2
+  match i, j with
+  | 0, 0 | 1, 1 | 2, 2 => rfl
+  | 0, 1 => exact h01
+  | 1, 0 => exact h01.symm
+  | 1, 2 => exact h12
+  | 2, 1 => exact h12.symm
+  | 0, 2 => exact h02
+  | 2, 0 => exact h02.symm
 
 private lemma mulVec_x0Vec {M : Mat4}
     (h21 : M 0 0 = 0 ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 = 0 ∧ M 3 0 = 0 ∧ M 3 1 = 0) :
@@ -148,16 +186,9 @@ private theorem v_and_n_ne_zero_of_rank_three {M : Mat4}
       · exact ⟨1, 0, Or.inl one_ne_zero, by simp [ha]⟩
       · obtain ⟨k, hk⟩ : ∃ k : Fin 3, ahat M k ≠ 0 := by
           by_contra h0; push Not at h0; exact ha (funext h0)
-        refine ⟨bhat M k, -ahat M k, Or.inr (neg_ne_zero.mpr hk), funext fun i => ?_⟩
-        have hn0 : ahat M 1 * bhat M 2 - ahat M 2 * bhat M 1 = 0 := h.1
-        have hn1 : ahat M 2 * bhat M 0 - ahat M 0 * bhat M 2 = 0 := h.2.1
-        have hn2 : ahat M 0 * bhat M 1 - ahat M 1 * bhat M 0 = 0 := h.2.2
-        fin_cases k <;> fin_cases i <;>
-          simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, neg_smul, Pi.add_apply,
-            Pi.smul_apply, smul_eq_mul, Pi.neg_apply, Pi.zero_apply] <;>
-          first | linear_combination | linear_combination hn0 | linear_combination -hn0 |
-            linear_combination hn1 | linear_combination -hn1 |
-            linear_combination hn2 | linear_combination -hn2
+        exact ⟨bhat M k, -ahat M k, Or.inr (neg_ne_zero.mpr hk), funext fun i =>
+          smul_add_neg_smul_eq_zero_of_cross3
+            (fun | 0 => h.1 | 1 => h.2.1 | 2 => h.2.2) k i⟩
     obtain ⟨c, d, hcd, hLin⟩ := hDep
     have hLe2 : finrank ℂ (range M.mulVecLin) ≤ 2 := by
       have h0 : M 0 2 * c + M 0 3 * d = 0 := by
@@ -285,6 +316,11 @@ private noncomputable def linPoly (a b : ℂ) : Polynomial ℂ :=
 private lemma linPoly_eval (a b t : ℂ) : (linPoly a b).eval t = a + t * b := by
   simp [linPoly]; ring
 
+private lemma linPoly_mul_coeff_two (a b c d : ℂ) :
+    (linPoly a b * linPoly c d).coeff 2 = b * d := by
+  simp [linPoly, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C,
+    Polynomial.coeff_X]
+
 private noncomputable def nVecPoly (A B : Mat4) (k : Fin 3) : Polynomial ℂ :=
   match k with
   | 0 => linPoly (A 1 2) (B 1 2) * linPoly (A 3 3) (B 3 3) -
@@ -296,7 +332,10 @@ private noncomputable def nVecPoly (A B : Mat4) (k : Fin 3) : Polynomial ℂ :=
 
 private lemma nVecPoly_eval (A B : Mat4) (k : Fin 3) (t : ℂ) :
     (nVecPoly A B k).eval t = nVec (A + t • B) k := by
-  fin_cases k <;> simp [nVecPoly, linPoly, nVec, cross3, ahat, bhat] <;> ring
+  match k with
+  | 0 | 1 | 2 =>
+    simp only [nVecPoly, Polynomial.eval_sub, Polynomial.eval_mul, linPoly_eval]
+    rfl
 
 private lemma nVecPoly_ne_zero_of_left {A B : Mat4} {k : Fin 3} (h : nVec A k ≠ 0) :
     nVecPoly A B k ≠ 0 := fun h0 => h <| by
@@ -306,10 +345,10 @@ private lemma nVecPoly_ne_zero_of_left {A B : Mat4} {k : Fin 3} (h : nVec A k �
 private lemma nVecPoly_ne_zero_of_right {A B : Mat4} {k : Fin 3} (h : nVec B k ≠ 0) :
     nVecPoly A B k ≠ 0 := fun h0 => h <| by
   have he := congrArg (fun p : Polynomial ℂ => p.coeff 2) h0
-  fin_cases k <;>
-    (simp [nVecPoly, linPoly, nVec, cross3, ahat, bhat, Polynomial.coeff_mul,
-       Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C, Polynomial.coeff_X] at he ⊢;
-     linear_combination he)
+  match k with
+  | 0 | 1 | 2 =>
+    simp only [nVecPoly, Polynomial.coeff_sub, linPoly_mul_coeff_two, Polynomial.coeff_zero] at he
+    exact he
 
 /-- From `Ms ∈ S` with `v(Ms) ≠ 0` and `n(Ms) ≠ 0`, and `Mf ∈ S` with `f(Mf) = 1`, some `X ∈ S` has
 `v(X) ≠ 0` and `(n₀(X), n₁(X)) ≠ (0, 0)`. -/
@@ -492,18 +531,7 @@ theorem exists_isUnit_mem_sq_of_compressed_dim_ahat_ge_two_std
   have hPar (A : Mat4) (hAS : A ∈ S) : nVec A = (nVec A kw / w0 kw) • w0 := by
     have h1 := hOrthAll A Mf hAS hMfS
     have h2 := hOrthAll A Ma hAS hMaS
-    have hCross (a b : Fin 3) : nVec A a * w0 b = nVec A b * w0 a := by
-      simp only [dotProduct, Fin.sum_univ_three] at h1 h2
-      fin_cases a <;> fin_cases b <;>
-        simp only [w0, cross3, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-          Matrix.head_cons, Matrix.tail_cons] <;>
-        first | linear_combination | linear_combination ahat Mf 0 * h2 - ahat Ma 0 * h1 |
-          linear_combination ahat Ma 0 * h1 - ahat Mf 0 * h2 |
-          linear_combination ahat Mf 1 * h2 - ahat Ma 1 * h1 |
-          linear_combination ahat Ma 1 * h1 - ahat Mf 1 * h2 |
-          linear_combination ahat Mf 2 * h2 - ahat Ma 2 * h1 |
-          linear_combination ahat Ma 2 * h1 - ahat Mf 2 * h2
+    have hCross (a b : Fin 3) : nVec A a * w0 b = nVec A b * w0 a := mul_cross3_comm h1 h2 a b
     exact funext fun i => mul_left_cancel₀ hkw (by
       change w0 kw * nVec A i = w0 kw * (nVec A kw / w0 kw * w0 i)
       rw [← mul_assoc, mul_div_cancel₀ _ hkw, mul_comm (w0 kw), hCross i kw, mul_comm])
@@ -630,8 +658,7 @@ theorem exists_isUnit_mem_sq_of_compressed_cf_fg_two_std
   have hpC : pC ≠ 0 := fun h0 => by
     have h := congrArg (fun f : Polynomial ℂ => f.coeff 2) h0
     have h2 : pC.coeff 2 = Y2 2 0 * Y2 3 1 - Y2 2 1 * Y2 3 0 := by
-      simp [pC, linPoly, Polynomial.coeff_mul,
-        Finset.Nat.sum_antidiagonal_succ, Polynomial.coeff_C, Polynomial.coeff_X]
+      rw [Polynomial.coeff_sub, linPoly_mul_coeff_two, linPoly_mul_coeff_two]
     rw [h2, hY2C, Polynomial.coeff_zero] at h; exact one_ne_zero h
   obtain ⟨t, ht⟩ := exists_forall_eval_ne_zero Finset.univ ![pB, pC]
     (fun i _ => by fin_cases i <;> [exact hpB; exact hpC])

@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.LinearAlgebra.Span.Basic
+import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Rectangular overlap reconstruction for varying-bond open chains

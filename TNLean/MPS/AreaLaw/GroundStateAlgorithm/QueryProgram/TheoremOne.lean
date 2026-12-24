@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
 
 /-!
 # Theorem 1: polynomial time in the chain length and the accuracy

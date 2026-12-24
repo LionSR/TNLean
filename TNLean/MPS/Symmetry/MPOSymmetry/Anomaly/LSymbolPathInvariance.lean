@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Cohomology.GeneralizedCocycle
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
-public import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+import TNLean.MPS.Symmetry.Projective.ProjectivePathInvariance
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
 # Relative action two-cocycles and continuous cocycle paths

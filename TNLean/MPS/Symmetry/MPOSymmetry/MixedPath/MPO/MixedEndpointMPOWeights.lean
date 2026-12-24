@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPO
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 
 /-!
 # Bond-weight transport through the mixed endpoint action maps

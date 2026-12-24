@@ -5,18 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
-public import Mathlib.Analysis.Normed.Group.Real
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-public import Mathlib.Tactic.ByContra
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
 public import Lean.Elab.Tactic.Ext
 public import Lean.Elab.Tactic.Omega
 public import Lean.Elab.Tactic.RCases
+import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Dyadic annular layers and cumulative angular separation

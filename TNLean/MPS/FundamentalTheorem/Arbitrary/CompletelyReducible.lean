@@ -5,14 +5,23 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.SimpleModule.Basic
 public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import QICLean.Channel.Schwarz.Basic
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.LinearAlgebra.UnitaryGroup
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.InvariantFlags
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
-public import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import TNLean.MPS.FundamentalTheorem.Compression.UniquenessBlocks
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Kraus.IrreducibleAction
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.Algebra.DirectSum.LinearMap
 
 /-!
 # Completely reducible tensors and unitary gauges

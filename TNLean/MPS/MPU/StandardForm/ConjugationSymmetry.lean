@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGates
 
 /-!
 # Conjugation equations of a supplied two-site standard form

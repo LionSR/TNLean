@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularPhysicalChargePairCreation
-public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # The return measurement on six original torus spins

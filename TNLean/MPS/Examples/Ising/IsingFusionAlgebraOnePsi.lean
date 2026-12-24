@@ -5,7 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.Examples.Ising.IsingTensors
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 
 /-!
 # Ising anyon chain: the fusion rules of the vacuum and fermion operators

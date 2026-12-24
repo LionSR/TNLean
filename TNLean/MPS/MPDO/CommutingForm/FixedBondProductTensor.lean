@@ -7,11 +7,14 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
 public import TNLean.MPS.Operator.Periodic.CyclicEdgeWeightTensor
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Fixed matrix-product representations of commuting-bond products

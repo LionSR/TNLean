@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
-public import Mathlib.LinearAlgebra.Pi
 public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
+public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import Mathlib.Analysis.CStarAlgebra.Classes
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointInterpolation
+import QICLean.Algebra.Matrix.MatrixSingleSpan
 
 /-!
 # The actual mixed block family with shared physical alphabets

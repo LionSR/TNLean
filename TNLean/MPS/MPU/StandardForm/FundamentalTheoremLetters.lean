@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
 public import TNLean.MPS.Operator.Unitary.Simple
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
 
 /-!
 # The fundamental theorem of matrix product unitaries at the level of letters

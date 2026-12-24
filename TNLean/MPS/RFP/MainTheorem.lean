@@ -11,6 +11,9 @@ public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSect
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopBNTIdentification
 public import TNLean.MPS.RFP.NNCPHMultiSector
 public import TNLean.MPS.RFP.ZCLCharacterization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
+import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Fixed points, zero correlation length and commuting parent Hamiltonians

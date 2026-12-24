@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixTracePairing
 public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Trace pairing tools for MPS

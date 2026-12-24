@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
-public import TNLean.MPS.Operator.Fusion.BoundaryZipper
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
+public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPONormality
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Block-sum assembly and one-site spanning for the active mixed common MPO

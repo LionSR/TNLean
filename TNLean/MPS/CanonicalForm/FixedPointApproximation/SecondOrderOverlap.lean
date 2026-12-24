@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.IdempotentTracePerturbation
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import QICLean.Analysis.Norm.UnitNormalizationDistance
+public import TNLean.MPS.Tensor.Overlap
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+public import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Analysis.Norm.IdempotentTracePerturbation
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
 
 /-!
 # The overlap of the positive part with the fixed point, to second order
@@ -238,6 +241,36 @@ theorem norm_sq_sub_norm_inner_sq_le {F : Type*} [NormedAddCommGroup F]
 
 /-! ### The overlap to second order -/
 
+/-- Bernoulli's inequality for a number whose distance below one is at most `κ δ² / 2`. -/
+private lemma one_sub_mul_le_pow_of_one_sub_le {a κ δ : ℝ} (ha : 1 / 2 ≤ a)
+    (h : 1 - a ≤ κ * δ ^ 2 / 2) (M : ℕ) : 1 - κ * (M * δ ^ 2) / 2 ≤ a ^ M := by
+  have h1 := one_add_mul_le_pow (show (-2 : ℝ) ≤ a - 1 by linarith only [ha]) M
+  rw [add_sub_cancel] at h1
+  linarith only [h1, mul_le_mul_of_nonneg_left h (Nat.cast_nonneg (α := ℝ) M)]
+
+/-- If `p ≥ 1 - κ y / 2` and `t ≥ 1 - 2 E z y e^{2 z y}`, then `1 - p t ≤ C y e^{C y}` as soon as
+`C ≥ κ + 2 E z` and `C ≥ 2 z`. -/
+private lemma one_sub_mul_le_mul_exp {κ E z y C p t : ℝ} (hκ : 0 ≤ κ) (hE : 0 ≤ E) (hz : 0 ≤ z)
+    (hy : 0 ≤ y) (hC : κ + 2 * E * z ≤ C) (hC' : 2 * z ≤ C) (hp : 0 ≤ p) (ht : 0 ≤ t)
+    (hpκ : 1 - κ * y / 2 ≤ p) (htE : 1 - E * (2 * z * y) * Real.exp (2 * z * y) ≤ t) :
+    1 - p * t ≤ C * y * Real.exp (C * y) := by
+  have hκy : 0 ≤ κ * y := mul_nonneg hκ hy
+  have hEzy : 0 ≤ E * (2 * z * y) := by positivity
+  have hCy : 0 ≤ C * y := mul_nonneg ((mul_nonneg two_pos.le hz).trans hC') hy
+  have hexp : 1 ≤ Real.exp (C * y) := Real.one_le_exp hCy
+  have hEb := mul_le_mul_of_nonneg_left
+    (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hC' hy)) hEzy
+  have hCb := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC hy)
+    (Real.exp_pos (C * y)).le
+  have hlow : 1 - p * t ≤ κ * y / 2 + E * (2 * z * y) * Real.exp (2 * z * y) := by
+    have hEb0 := mul_nonneg hEzy (Real.exp_pos (2 * z * y)).le
+    generalize E * (2 * z * y) * Real.exp (2 * z * y) = e at htE hEb0
+    by_cases h1 : 1 - e ≤ 0
+    · linarith only [h1, hκy, mul_nonneg hp ht]
+    · linarith only [mul_le_mul_of_nonneg_right hpκ (not_le.1 h1).le,
+        mul_le_mul_of_nonneg_left htE hp, mul_nonneg hκy hEb0]
+  linarith only [hlow, hEb, hCb, mul_le_mul_of_nonneg_left hexp hκy, hκy]
+
 open scoped Matrix.Norms.L2Operator in
 /-- **Overlap of the positive part with the fixed point, to second order.** In the setting of
 `exists_norm_polarPos_block_sub_le`, with `0 < γ < 1` and `x = e^{-γ/ξ}`, there is
@@ -406,51 +439,21 @@ theorem exists_one_sub_norm_mpvOverlap_polarPosTensor_le_sq (A : MPSTensor d D)
   rw [hMz] at hpert
   -- `|⟨φ_M(P_∞)|φ_M(P_q)⟩| = |α|^M |Tr(τ_∞ + Z)^M| ≥ 1 - Kι² y/2 - E`.
   set Eb := E₀ * (2 * zc * y) * Real.exp (2 * zc * y) with hEb
-  have hEb0 : 0 ≤ Eb := by positivity
   have ha : mpvOverlap Pq (fixedPointTensor σ) M = α ^ M * ((τ + Z) ^ M).trace := by
     rw [← trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap, ← hTdef, hTZ, smul_pow,
       Matrix.trace_smul, smul_eq_mul]
   have hpowα : 1 - Kι ^ 2 * y / 2 ≤ ‖α‖ ^ M := by
-    have h := one_add_mul_le_pow (show (-2 : ℝ) ≤ ‖α‖ - 1 by linarith only [hαhalf]) M
-    rw [add_sub_cancel] at h
-    have h1 : (M : ℝ) * (1 - ‖α‖) ≤ Kι ^ 2 * y / 2 := by
-      calc (M : ℝ) * (1 - ‖α‖) ≤ M * (Kι ^ 2 * δ ^ 2 / 2) :=
-            mul_le_mul_of_nonneg_left hre (by positivity)
-        _ = Kι ^ 2 * (M * δ ^ 2) / 2 := by ring
-        _ = Kι ^ 2 * y / 2 := by rw [hydef, hδ2]
-    linarith only [h, h1]
+    rw [hydef, hδ2]
+    exact one_sub_mul_le_pow_of_one_sub_le hαhalf hre M
   have htrZ : 1 - Eb ≤ ‖((τ + Z) ^ M).trace‖ := by
     have h := norm_sub_norm_le (1 : ℂ) (((τ + Z) ^ M).trace)
     rw [norm_one, norm_sub_rev] at h
     have h' : ‖Matrix.trace ((τ + Z) ^ M) - 1‖ ≤ Eb := by
       rw [hEb, hE₀def]; exact hpert
     linarith only [h, h']
-  have hlow : 1 - ‖mpvOverlap Pq (fixedPointTensor σ) M‖ ≤ Kι ^ 2 * y / 2 + Eb := by
-    rw [ha, norm_mul, norm_pow]
-    have hp0 : 0 ≤ ‖α‖ ^ M := by positivity
-    have hr0 : 0 ≤ ‖((τ + Z) ^ M).trace‖ := norm_nonneg _
-    have hu0 : 0 ≤ Kι ^ 2 * y / 2 := by positivity
-    by_cases h1 : 1 - Eb ≤ 0
-    · linarith only [h1, hp0, hr0, hu0, mul_nonneg hp0 hr0]
-    by_cases h2 : 1 - Kι ^ 2 * y / 2 ≤ 0
-    · linarith only [h2, hEb0, mul_nonneg hp0 hr0]
-    push Not at h1 h2
-    nlinarith only [mul_le_mul hpowα htrZ h1.le hp0, hu0, hEb0, mul_nonneg hu0 hEb0]
-  -- Conclusion.
-  have hexp : 1 ≤ Real.exp (C * y) := Real.one_le_exp (by positivity)
-  have hexp' : Real.exp (2 * zc * y) ≤ Real.exp (C * y) :=
-    Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hC4 hy0)
-  have h1 : Eb ≤ 2 * E₀ * zc * y * Real.exp (C * y) := by
-    rw [hEb, show E₀ * (2 * zc * y) = 2 * E₀ * zc * y by ring]
-    exact mul_le_mul_of_nonneg_left hexp' (by positivity)
-  have h2 : Kι ^ 2 * y / 2 ≤ Kι ^ 2 * y * Real.exp (C * y) := by
-    have : 0 ≤ Kι ^ 2 * y := by positivity
-    nlinarith only [this, hexp]
-  have h3 : (Kι ^ 2 + 2 * E₀ * zc) * y * Real.exp (C * y) ≤ C * y * Real.exp (C * y) :=
-    mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC3 hy0) (by positivity)
-  have h4 : Kι ^ 2 * y * Real.exp (C * y) + 2 * E₀ * zc * y * Real.exp (C * y) =
-      (Kι ^ 2 + 2 * E₀ * zc) * y * Real.exp (C * y) := by ring
-  linarith only [hlow, h1, h2, h3, h4]
+  rw [ha, norm_mul, norm_pow]
+  exact one_sub_mul_le_mul_exp hKι2 hE₀ hzc hy0 hC3 hC4 (pow_nonneg (norm_nonneg _) _)
+    (norm_nonneg _) hpowα htrZ
 
 /-- **One block, to second order.** In the setting of `exists_norm_polarPos_block_sub_le`,
 with `0 < γ < 1` and `x = e^{-γ/ξ}`, there is `K ≥ 0` with

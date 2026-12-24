@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
-public import QICLean.Circuit.Compile.ImageReflection
-public import QICLean.ManyBody.Sites.Support
 public import QICLean.Circuit.Geometry.Graph
 public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Circuit.Gate.UniformPostselection
+import QICLean.Circuit.Compile.ImageReflection
 
 /-!
 # Logical support is preserved by amplification

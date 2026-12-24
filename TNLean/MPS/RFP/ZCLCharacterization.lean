@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 public import TNLean.MPS.RFP.BoundaryClosure
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Zero correlation length of a tensor and fixed points of its basis tensors

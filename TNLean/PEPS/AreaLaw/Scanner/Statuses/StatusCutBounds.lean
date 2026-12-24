@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 
 /-!
 # Physical cut-edge bounds for actual scan statuses

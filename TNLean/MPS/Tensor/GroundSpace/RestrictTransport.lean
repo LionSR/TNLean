@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
 public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
-public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Arithmetic transport for open-chain restriction maps

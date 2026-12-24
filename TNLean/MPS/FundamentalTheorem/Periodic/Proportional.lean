@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
 
 /-!
 # The fundamental theorem for tensors in irreducible form, proportional case

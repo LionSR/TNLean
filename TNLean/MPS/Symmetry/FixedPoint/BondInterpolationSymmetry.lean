@@ -6,12 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Unitary.MatrixCoordinateInclusion
-public import Mathlib.Data.Fin.Embedding
 public import QICLean.Analysis.Cohomology.ProjectiveUnitary
 
 /-!

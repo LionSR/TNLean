@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Transfer
-public import QICLean.Kraus.PrimitiveFixedPoint
 public import QICLean.Kraus.PrimitiveFixedPoint.Basic
 public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Word
+import QICLean.Kraus.Transfer
 
 /-!
 # Primitivity consequences for MPS transfer maps

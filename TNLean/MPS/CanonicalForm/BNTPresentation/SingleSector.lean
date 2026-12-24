@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.KrausGauge
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-public import TNLean.MPS.Tensor.Tactic
+import TNLean.MPS.Tensor.Tactic
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Single-sector BNT canonical forms

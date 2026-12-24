@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.IdempotentTracePerturbation
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Preparation.Polar.PolarCompression
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+public import TNLean.MPS.Transfer.Correlation.Correlations
+public import QICLean.Channel.TransferMatrix.Basic
+import QICLean.Analysis.Norm.IdempotentTracePerturbation
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.Preparation.Polar.PolarCompression
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Second-order mixed-transfer overlap for unequal block lengths

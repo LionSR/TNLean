@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-public import QICLean.Analysis.Projection.TwoProjectionCompression
+public import QICLean.Kraus.PrimitiveFixedPoint
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import QICLean.Analysis.Projection.TwoProjectionCompression
+import QICLean.Algebra.Combinatorics.FiniteCauchySchwarz
 
 /-!
 # Cross-sector overlaps of residual windows

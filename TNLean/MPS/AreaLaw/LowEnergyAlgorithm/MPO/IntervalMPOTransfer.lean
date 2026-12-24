@@ -7,12 +7,9 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-public import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Matrix product bounds under a change of interval

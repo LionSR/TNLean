@@ -5,15 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 public import TNLean.MPS.MPU.Circuit.Merging.CompatibleBondDilationCircuit
 public import TNLean.MPS.MPU.Circuit.Merging.SuccessAttenuationCircuit
-public import TNLean.MPS.MPU.Circuit.Merging.SupportedAmplification
-public import QICLean.Circuit.Model.UnitaryPlacement
-public import QICLean.Circuit.Compile.ChainPlacement
 public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-public import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
-public import Mathlib.Logic.Equiv.Fin.Basic
+import TNLean.MPS.MPU.Circuit.Merging.SupportedAmplification
+import QICLean.Circuit.Compile.ChainPlacement
+import TNLean.MPS.MPU.Circuit.Merging.SingleSiteCircuit
 
 /-!
 # Exact encoded interval merging circuits

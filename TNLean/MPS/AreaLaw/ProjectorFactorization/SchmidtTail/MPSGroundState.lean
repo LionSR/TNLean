@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.PositiveFactorization
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
+public import TNLean.MPS.Tensor.VaryingBond.SequentialTruncation
+import TNLean.MPS.AreaLaw.ProjectorFactorization.SchmidtTail.SchmidtTailMPS
 
 /-!
 # Matrix product state approximation of a gapped ground state

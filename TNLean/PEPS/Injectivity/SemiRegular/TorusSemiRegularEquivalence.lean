@@ -6,13 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
-public import TNLean.PEPS.Injectivity.Multiplicity.BondCoordinateTransport
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondSupport
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
-public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.TorusPhysicalCoherentMap
 
 /-!
 # The physical transformation from weighted blocks to the regular torus state

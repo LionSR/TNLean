@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+public import TNLean.MPS.RFP.AppendixBTwoSiteBasicSupport
+import TNLean.MPS.RFP.AppendixBVirtualPairCommutation
 
 /-!
 # Appendix B support-projection commutation

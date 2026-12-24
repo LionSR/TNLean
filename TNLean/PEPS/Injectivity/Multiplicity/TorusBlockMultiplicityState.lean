@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusMultiplicityBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
-public import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import TNLean.PEPS.Injectivity.Multiplicity.SemiRegularBondProductIsometry
+import TNLean.PEPS.Injectivity.Multiplicity.CoherentMultiplicityTransport
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The explicit fourth-root block construction on the native torus

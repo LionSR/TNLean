@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 public import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapWindow
 public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # Varying-dimension window transport, bond-dimension equality, and gauge equivalence at `n ≥ 2L + 1`

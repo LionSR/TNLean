@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.Fin
 public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
 public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicHierarchyCounts
+public import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.EReal.Operations
+import Mathlib.Data.Fintype.Fin
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # The event and operation schedule of the dyadic distribution protocol

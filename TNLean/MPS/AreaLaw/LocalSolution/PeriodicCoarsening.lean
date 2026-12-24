@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
-public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.Data.Nat.Dist
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import TNLean.MPS.AreaLaw.LocalSolution.CoordinateSliceHierarchy
 
 /-!
 # Sharp coarsening of a periodic one-dimensional chain

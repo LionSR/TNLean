@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicActiveLabelParties
 public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
+import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # Patch data of the junction resizes and the direct repaintings

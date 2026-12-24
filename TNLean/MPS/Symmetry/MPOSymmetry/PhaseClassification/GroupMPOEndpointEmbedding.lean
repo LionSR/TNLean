@@ -5,9 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.ExactGroupAdapter
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.InjectivePhaseClassification
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import TNLean.MPS.Operator.Boundary.BoundaryBlockFusion
+public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+import TNLean.MPS.Tensor.Physical.PhysicalIndexMixing
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Exact finite-group MPO endpoints and fusion-compatible embeddings

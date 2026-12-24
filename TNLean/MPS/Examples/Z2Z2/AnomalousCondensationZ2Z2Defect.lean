@@ -5,13 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
-public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
-public import TNLean.MPS.Tensor.Words.ScaledNormality
 public import TNLean.MPS.Operator.Product.DirectSum
 public import TNLean.MPS.Operator.Product.OperatorProduct
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2NonSplit
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Split
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Anomalous `ℤ/2 × ℤ/2` symmetry: the condensation defect and its stacked compression

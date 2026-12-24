@@ -5,8 +5,6 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.LinearAlgebra.Projection
-public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor
 public import QICLean.Kraus.WordCompression
 

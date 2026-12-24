@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Birth separation of a replacement from its local comparison regions

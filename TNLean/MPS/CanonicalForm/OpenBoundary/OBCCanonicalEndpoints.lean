@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.OpenBoundary.OBCCanonicalConfigurations
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
-public import QICLean.Spectral.Eigenvalue.CompactSVD
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import QICLean.Spectral.Eigenvalue.CompactSVD
 
 /-!
 # Endpoint normalizations of OBC cut factors

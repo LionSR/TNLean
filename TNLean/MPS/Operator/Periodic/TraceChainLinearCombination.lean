@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
-public import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Finite linear combinations of actual operator chains

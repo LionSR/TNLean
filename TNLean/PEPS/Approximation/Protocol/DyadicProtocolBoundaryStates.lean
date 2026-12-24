@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicEventScheduleOrder
 public import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
 
 /-!

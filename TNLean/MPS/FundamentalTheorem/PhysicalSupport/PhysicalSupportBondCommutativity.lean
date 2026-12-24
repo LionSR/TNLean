@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
+import TNLean.MPS.Operator.PhysicalSector.GSNNCHSectorSum
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondCommutativity
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTwoSite
 
 /-!
 # Commuting bonds on an isometric physical support

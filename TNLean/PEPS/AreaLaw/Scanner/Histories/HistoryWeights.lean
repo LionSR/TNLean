@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Positivity
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Prod
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Tactic.Positivity.Finset
 
 /-!
 # Classical weights of actual scanner histories

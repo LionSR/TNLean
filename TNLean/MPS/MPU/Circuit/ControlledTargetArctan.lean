@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Data.Finset.Range
+import Mathlib.Analysis.SpecialFunctions.Complex.Arctan
 
 /-!
 # Geometric convergence of the reduced arctangent series

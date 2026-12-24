@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Matching blocked contractions and the input-tail isometry

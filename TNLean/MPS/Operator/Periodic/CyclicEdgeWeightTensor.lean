@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Matrix-product tensors for cyclic nearest-neighbor weights

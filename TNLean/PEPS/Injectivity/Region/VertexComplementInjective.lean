@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Region.VertexComplement
+import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!
 # Vertex-complement injectivity as a region specialization

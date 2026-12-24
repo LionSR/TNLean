@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.TranslationInvariant
-public import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-public import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.CanonicalForm.TranslationInvariant
+import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+import TNLean.MPS.Tensor.VaryingBond.PeriodicBondPadding
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # A quantitative prime-length bond-dimension dichotomy

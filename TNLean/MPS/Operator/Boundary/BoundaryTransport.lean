@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Boundary.Boundary
+public import TNLean.MPS.Operator.Product.OperatorProduct
+import QICLean.Algebra.PartialTrace
 
 /-!
 # Arbitrary boundaries and exact local decompositions

@@ -8,8 +8,7 @@ module
 public import TNLean.MPS.Examples.MPUPhases.TimeReversalTraceSigns
 public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-public import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!
 # The four time-reversal classes of the example standard forms

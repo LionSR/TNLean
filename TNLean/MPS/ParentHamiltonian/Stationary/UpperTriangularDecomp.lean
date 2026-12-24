@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
 public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Block-upper-triangular irreducible decomposition and commuting-projection bounds
@@ -32,7 +36,6 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 3, equations (3.1)--(3.5).
 
 @[expose] public section
 
-open MPTensor
 open scoped Matrix BigOperators ComplexOrder MatrixOrder
 
 namespace MPSTensor

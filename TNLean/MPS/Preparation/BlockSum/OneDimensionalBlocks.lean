@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 
 /-!
 # One-dimensional normal blocks in a canonical form

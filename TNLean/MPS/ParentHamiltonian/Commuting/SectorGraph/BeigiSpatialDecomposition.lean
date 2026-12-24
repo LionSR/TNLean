@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Kronecker.CommutingDecomposition
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 public import TNLean.MPS.ParentHamiltonian.Commuting.KroneckerTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Spatial decomposition of the two-site parent interaction

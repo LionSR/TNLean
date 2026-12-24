@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyRadius
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyEdges
-public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
-public import QICLean.Spectral.LowEnergy.HierarchyEnergy
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 
 /-!
 # The quantitative periodic hierarchy

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-public import TNLean.MPS.Tensor.Reduction.Reduction
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedSymmetry
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # Explicit fusion reductions for the combined controlled-Z symmetry

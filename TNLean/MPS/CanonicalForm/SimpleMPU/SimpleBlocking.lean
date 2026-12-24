@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+public import TNLean.MPS.CanonicalForm.SimpleMPU.DoubleLayerContraction
+import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormInsertion
+import QICLean.Algebra.Matrix.RankOneSandwich
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Bounded blocking to a simple matrix product unitary

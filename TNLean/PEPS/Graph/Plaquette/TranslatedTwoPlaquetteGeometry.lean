@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
-public import TNLean.PEPS.Graph.Torus.TorusTranslation
 
 /-!
 # The actual two-plaquette block at every torus position

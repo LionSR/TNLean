@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
 public import QICLean.ManyBody.Replica.BandMetric.Setup
-public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Auxiliary factors and physical scanner partitions

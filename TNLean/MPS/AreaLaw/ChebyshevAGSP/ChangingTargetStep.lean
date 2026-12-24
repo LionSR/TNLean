@@ -6,9 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SequenceParameters
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Algebra.Combinatorics.IndexInduction
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
+public import QICLean.Channel.Schmidt.Rank
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.ClippedFilter
+import QICLean.Analysis.Norm.ExpectationOverlap
+import QICLean.Channel.Schmidt.ProductOverlapBootstrap
+import QICLean.ManyBody.Entropy.Filter.Prefix
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Filter.DensityPowerIteration
 
 /-!
 # A dyadic step for the actual changing-target AKLV sequence
@@ -405,15 +410,13 @@ theorem exists_aklv_physical_changing_target_sequence :
   obtain ⟨A, hA, hA21, hinit⟩ := exists_aklv_physical_product_initialization
   refine ⟨A, hA, hA21, ?_⟩
   intro L q a Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited u s ha
-  obtain ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p,
-      hregional, hEeq, hE0, hE6, _hBpos, _hBnorm, _hE, hφ,
-      heigen, _hprojector, hclose, hdegree, hpE, hfix, _hrankK,
-      χ, vL, vR, c, hχ, hproduct, _hoverlap, hKχ, hc, hψunit, hψrank, _hψφ, hψΩ⟩ :=
+  obtain ⟨hq, hg1, hs, hlogD, e, E0, E, φ, p, hregional, hEeq, hE0, hE6, h⟩ :=
     hinit L q a Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited ha
-  let B := ManyBody.BondInteraction.twoBlockTruncatedHamiltonian (a + 2) (a + s - 1) Φ e
-    (aklvLogarithmicThreshold g) Finset.univ
-  let K : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ := Polynomial.aeval B p
-  let ψ0 := c • (‖toEuclideanLin K χ‖⁻¹ : ℂ) • toEuclideanLin K χ
+  extract_lets B K at h
+  obtain ⟨-, -, -, hφ, heigen, -, hclose, hdegree, hpE, hfix, -, χ, vL, vR, c, hχ, hproduct, -,
+    hKχ, hc, h⟩ := h
+  extract_lets ψ0 at h
+  obtain ⟨hψunit, hψrank, -, hψΩ⟩ := h
   have hinitRelation : IsAKLVSequenceInitialization a s Φ e g Ω ψ0 :=
     ⟨E, φ, χ, p, c, vL, vR, hφ, heigen, hclose, hdegree,
       hpE, hχ, hproduct, hfix, hKχ, hc, rfl⟩
@@ -422,8 +425,6 @@ theorem exists_aklv_physical_changing_target_sequence :
       schmidtRank (WithLp.ofLp (ManyBody.cutVector (interval L 0 (a + s / 2)) x)) ≤
         aklvSequenceRankBound q g s i}
   change 21 ≤ s at hs
-  change ‖ψ0‖ = 1 at hψunit
-  change ‖ψ0 - Ω‖ ^ 2 ≤ 1 / 16 at hψΩ
   let initial : State 0 := by
     refine ⟨ψ0, hψunit, ?_, ?_⟩
     · simpa only [(aklvSequenceWeight_zero_succ 0).1] using hψΩ

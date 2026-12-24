@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
 # Regional blocks of global physical operators

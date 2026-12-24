@@ -6,12 +6,19 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
-public import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
-public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
-public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
-public import QICLean.Channel.KrausMap.SingleKrausMap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
+public import TNLean.MPS.Symmetry.SPTClassification.EmbeddedFixedPointParent
+import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGroundSpace
+import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorBondExtension
+import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
+import TNLean.MPS.Symmetry.FixedPoint.BondProductEndpointGroundSpace
+import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # The fixed-point path in the common physical representation

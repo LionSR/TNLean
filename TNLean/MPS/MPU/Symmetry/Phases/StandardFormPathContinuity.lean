@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Topology.MatrixGroupJoined
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
-public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+import QICLean.Analysis.Topology.MatrixGroupJoined
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesSupplied
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
 
 /-!
 # Continuity of standard-form gates modulo local unitaries

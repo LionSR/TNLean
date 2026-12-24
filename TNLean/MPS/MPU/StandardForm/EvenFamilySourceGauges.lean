@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
-public import TNLean.MPS.MPU.Simple.SourceFactorsScalar
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.Operator.Unitary.SourceUV
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.MPU.Simple.SourceFactorsScalar
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
 
 /-!
 # Supplied source gates from equality on even periodic chains

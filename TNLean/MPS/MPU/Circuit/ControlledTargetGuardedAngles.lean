@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Sum
 public import TNLean.MPS.MPU.Circuit.ControlledTargetAngles
+import QICLean.Circuit.Protocol.ZeroRegister.GateCount
 
 /-!
 # Target gates controlled by signed words and pivot tests

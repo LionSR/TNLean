@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
-public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
 
 /-!
 # Local parent constraints exclude nontrivial regular holonomy

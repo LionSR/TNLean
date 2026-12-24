@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.ManyBody.Entropy.Cut.RegionSplit
-public import QICLean.ManyBody.Entropy.MovementEtaRegional
-public import QICLean.Algebra.Combinatorics.OrderedSetFunction
+import QICLean.ManyBody.Entropy.Cut.RegionSplit
+import QICLean.Algebra.Combinatorics.OrderedSetFunction
+import QICLean.ManyBody.Entropy.RegionEntropy
 
 /-!
 # Regional entropy of consecutive block products

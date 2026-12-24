@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.RoundedClearance
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
-public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
-public import QICLean.ManyBody.Sites.Lattice.RectangleChildren
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixBoundary
+import QICLean.ManyBody.Sites.Lattice.RectangleChildren
 
 /-!
 # Actual scanner geometry for a weakly safe integer rectangle

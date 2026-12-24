@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # The density factors of the twisted dimer

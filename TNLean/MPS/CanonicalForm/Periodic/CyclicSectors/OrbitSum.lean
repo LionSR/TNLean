@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Sector irreducibility: orbit-sum lemmas

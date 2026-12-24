@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 
 /-!
 # Periodic chain ground spaces for parent Hamiltonians

@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
 
 /-!
 # Concrete tensors and BNT canonical forms

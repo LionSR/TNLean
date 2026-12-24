@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.NestedPatches.NestedPatchApproximation
-public import TNLean.PEPS.Approximation.NestedPatches.NestedCylinderSquarePatch
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
+public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
+import TNLean.PEPS.Approximation.NestedPatches.NestedCylinderSquarePatch
+import TNLean.PEPS.AreaLaw.OriginalNestedPatchEntropy
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Adaptive square patches from the square entropy area law

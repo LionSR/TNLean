@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaSites
-public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
-public import QICLean.Analysis.Isometry.PolarUnitaryCorrection
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.LatticeAncillaTransport
+import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.GoodRealizationUnitary
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
+import QICLean.Analysis.Norm.MatrixKroneckerContraction
+import QICLean.Analysis.Norm.RootChannel
 
 /-!
 # Steps of the proof of Proposition 10.2 on the enlarged sites

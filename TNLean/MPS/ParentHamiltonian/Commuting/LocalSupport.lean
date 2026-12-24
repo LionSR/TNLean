@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Local support maps for overlapping nearest-neighbor parent terms

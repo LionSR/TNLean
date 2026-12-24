@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 public import TNLean.Network.DependentBond.DependentBondCut
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # The native labelled bonds and four seam cuts

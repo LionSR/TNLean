@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-public import Mathlib.Algebra.Module.Submodule.Equiv
 
 /-!
 # Regional ground spaces under physical changes of coordinates

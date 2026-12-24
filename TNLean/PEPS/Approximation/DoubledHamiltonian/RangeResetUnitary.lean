@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedPlaneInteraction
-public import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Sites.SupportedUnitary
+public import QICLean.ManyBody.Entropy.RegionalReset
+import TNLean.PEPS.Approximation.DoubledHamiltonian.SupportedPhysicalBufferGaussian
+import QICLean.ManyBody.Sites.SupportedUnitary
 
 /-!
 # The supported unitary of the information reset at interaction range `R`

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Star.TensorProduct
-public import Mathlib.LinearAlgebra.Basis.Bilinear
-public import Mathlib.LinearAlgebra.Matrix.StdBasis
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
 public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.WeakHopfParentAverage
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # The Bell-pair weak Hopf algebra

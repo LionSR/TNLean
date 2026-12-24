@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorFamily
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+import TNLean.MPS.CanonicalForm.NormalBlocks.TPGauge
 
 /-!
 # Common blocked cyclic-sector construction

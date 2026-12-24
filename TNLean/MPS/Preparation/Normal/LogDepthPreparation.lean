@@ -5,13 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Normal.BlockApproximationError
-public import TNLean.MPS.Preparation.Normal.DepthLogBound
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
-public import QICLean.Analysis.Isometry.UnitaryMulVecInner
-public import TNLean.MPS.Preparation.Circuit.StateApproximationError
-public import QICLean.Circuit.Model.ProductPreparation
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
+import TNLean.MPS.Preparation.Normal.DepthLogBound
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
+import QICLean.Circuit.Model.ProductPreparation
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
 # Preparation of a normal translation-invariant MPS in depth `O(log(N/ε))`, every chain length
@@ -137,6 +143,7 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
       exact mul_le_mul_of_nonneg_left hlog (zero_le_one.trans hb1)
     simp only [c₀, add_mul]
     linarith only [hbl]
+  clear_value c₀
   -- Each depth bound below is a multiple of `log(N/ε)`.
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cb * c₀ * Real.log (N / ε) ∨
       (T : ℝ) ≤ Ce * c₀ * Real.log (N / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (N / ε)) →
@@ -146,7 +153,9 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
     have h2 : 0 ≤ Ce * c₀ * Real.log (N / ε) := by positivity
     have h3 : 0 ≤ Ks / Real.log 2 * Real.log (N / ε) := by positivity
     rw [add_mul, add_mul]
-    rcases hT with h | h | h <;> linarith only [h2, h3, h, h1]
+    exact hT.elim (fun h => by linarith only [h2, h3, h])
+      (fun hT => hT.elim (fun h => by linarith only [h1, h3, h])
+        (fun h => by linarith only [h1, h2, h]))
   -- The error is unchanged by the gauge and the rescaling.
   have hphase := norm_inner_normalizedMPVState_of_mpv_eq hζ (hmpv N)
   have hself : ∀ v : MPVSpace (Fin d) N, ‖v‖ = 1 → 1 - ‖⟪v, v⟫_ℂ‖ ≤ ε := fun v hv => by
@@ -202,9 +211,8 @@ theorem exists_isPreparedInDepth_le_log_of_mpvState_ne_zero {D : ℕ} (A : MPSTe
         hc _ (Or.inr (Or.inl ?_)), hCe B N (by omega) (hinj N (by omega)) hB0, ?_⟩
       · push_cast
         have : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
-        calc (Ce : ℝ) * N ≤ Ce * Q := by gcongr
-          _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
-          _ = Ce * c₀ * Real.log (N / ε) := by ring
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hNQ.le.trans hQc) this
       · rw [← hphase]
         exact hself _ (norm_normalizedMPVState hB0)
     · refine ⟨normalizedMPVState A N, Ks, norm_normalizedMPVState h0,

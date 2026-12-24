@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNT.Basic
 public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+public import TNLean.MPS.CanonicalForm.Definitions
+public import QICLean.Kraus.MixedMap.Basic
+import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Separation of normal tensors

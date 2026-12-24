@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
-public import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 public import TNLean.MPS.MPU.Index.Index
+public import TNLean.MPS.MPU.CanonicalForm.BondPadding
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+import TNLean.MPS.MPU.StandardForm.VirtualGaugePath
+import QICLean.Analysis.Topology.MatrixGroupJoined
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.VirtualSandwichBlocking
 
 /-!
 # Interpolating two standard-form presentations with the same gates

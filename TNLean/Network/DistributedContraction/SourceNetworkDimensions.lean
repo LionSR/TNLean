@@ -7,8 +7,6 @@ module
 
 public import QICLean.Circuit.Party.Compression.PartialExpansion.Choices
 public import TNLean.Network.DistributedContraction.DistributedOperatorContraction
-public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
 
 /-! # Dimensions and original-gate locality of the source density network
 

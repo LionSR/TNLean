@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshDimer
 public import TNLean.MPS.Examples.Spin.SpinHalf
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 
 /-!
 # Majumdar-Ghosh: the Hamiltonian and the dimer coverings

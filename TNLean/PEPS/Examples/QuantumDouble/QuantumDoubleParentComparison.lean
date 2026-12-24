@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentGroundStateObservables
-public import QICLean.Representation.Character.SemiRegularGroupAlgebra
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusOrientedIncidentGInjectivity
+import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentGroundStateObservables
+import QICLean.Representation.Character.SemiRegularGroupAlgebra
 
 /-!
 # Equivalence of the quantum-double and PEPS parent Hamiltonians

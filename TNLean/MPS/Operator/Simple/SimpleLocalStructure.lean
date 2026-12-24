@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.Simple.SimpleLocalInverseMaps
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import QICLean.Entropy.StrongSubadditivity.MarkovChain
 public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+public import QICLean.Entropy.Recovery.HayashiMarkovStructure
+import QICLean.Entropy.StrongSubadditivity.MarkovChain
 
 /-!
 # Simple MPDO local structure

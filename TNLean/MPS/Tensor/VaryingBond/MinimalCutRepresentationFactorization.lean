@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-public import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
+import TNLean.MPS.Tensor.CutGram.AffineFactorizationRank
 
 /-!
 # Spanning factors of the minimal physical cuts

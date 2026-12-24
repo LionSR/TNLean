@@ -5,13 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Data.Fin.Basic
-public import Mathlib.Algebra.Group.Fin.Basic
-public import QICLean.Kraus.WordSpan
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.Linarith
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
 
 /-!
 # Matrices in the cyclic quantum Wielandt example

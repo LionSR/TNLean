@@ -6,7 +6,10 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import TNLean.MPS.Examples.Rings.EisensteinCertificates
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Anomalous `ℤ/3` example: the group-law fusion blocks `U ⊗ U` and `U† ⊗ U†`
@@ -177,8 +180,9 @@ def uuConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
 
 theorem uu_conj_eq (i : Fin 3 × Fin 3) :
     uuGaugeEis * uuStackEis i * uuGaugeInvEis = uuConjEis i := by
+  rw [← Matrix.tabulate_eq (uuStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [uuStackEis]
 
 /-- The single target of the block `U ⊗ U → U†`. -/
 def uuTarget : (s : Unit) → MPOTensor 3 (pairDim s) := fun _ => uDagTensor
@@ -285,8 +289,9 @@ theorem uu_remainder_eq (i : Fin 3 × Fin 3) :
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, uu_left_eq, uu_right_eq, uuStack_eq,
     uuTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
   congr 1
+  rw [← Matrix.tabulate_eq (uuStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [uuStackEis]
 
 /-- The three letters carrying the nonzero remainder matrices of `U ⊗ U → U†`. -/
 def uuRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 1), (1, 2), (2, 0)]
@@ -344,7 +349,7 @@ private theorem uuRight_certificate :
     (Matrix.of fun rs j => uuRightCert (finProdFinEquiv (m := 4) (n := 2) rs) j) *
         (sitewiseEqMatrix uuStackEis uDagEis).submatrix uuRightRows id =
       (⟨3, 6⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [uuStackEis]
 
 /-- **No nonzero right sitewise intertwiner for `U ⊗ U → U†`** (data file §2.1): the compression
 exists at the level of words but not site by site. -/
@@ -375,7 +380,7 @@ private theorem uuLeft_certificate :
         (sitewiseEqMatrix (fun i => (uuStackEis i)ᵀ)
           fun i => (uDagEis i)ᵀ).submatrix uuLeftRows id =
       (⟨1, 0⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [uuStackEis]
 
 /-- **No nonzero left sitewise intertwiner for `U ⊗ U → U†`** (data file §2.1). -/
 theorem uu_left_intertwiner_eq_zero (Y : Matrix (Fin 2) (Fin 4) ℂ)
@@ -443,8 +448,9 @@ def ddConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
 
 theorem dd_conj_eq (i : Fin 3 × Fin 3) :
     ddGaugeEis * ddStackEis i * ddGaugeInvEis = ddConjEis i := by
+  rw [← Matrix.tabulate_eq (ddStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [ddStackEis]
 
 /-- The single target of the block `U† ⊗ U† → U`. -/
 def ddTarget : (s : Unit) → MPOTensor 3 (pairDim s) := fun _ => uTensor
@@ -551,8 +557,9 @@ theorem dd_remainder_eq (i : Fin 3 × Fin 3) :
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, dd_left_eq, dd_right_eq, ddStack_eq,
     ddTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
   congr 1
+  rw [← Matrix.tabulate_eq (ddStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [ddStackEis]
 
 /-- The three letters carrying the nonzero remainder matrices of `U† ⊗ U† → U`. -/
 def ddRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 2), (1, 0), (2, 1)]
@@ -610,7 +617,7 @@ private theorem ddRight_certificate :
     (Matrix.of fun rs j => ddRightCert (finProdFinEquiv (m := 4) (n := 2) rs) j) *
         (sitewiseEqMatrix ddStackEis uEis).submatrix ddRightRows id =
       (⟨-6, -3⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [ddStackEis]
 
 /-- **No nonzero right sitewise intertwiner for `U† ⊗ U† → U`** (data file §2.4): the compression
 exists at the level of words but not site by site. -/
@@ -641,7 +648,7 @@ private theorem ddLeft_certificate :
         (sitewiseEqMatrix (fun i => (ddStackEis i)ᵀ)
           fun i => (uEis i)ᵀ).submatrix ddLeftRows id =
       (⟨-1, -1⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [ddStackEis]
 
 /-- **No nonzero left sitewise intertwiner for `U† ⊗ U† → U`** (data file §2.4). -/
 theorem dd_left_intertwiner_eq_zero (Y : Matrix (Fin 2) (Fin 4) ℂ)

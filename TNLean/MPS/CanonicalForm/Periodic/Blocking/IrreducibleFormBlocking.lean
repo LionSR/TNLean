@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.FixedSpace
 public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.FixedSpace
 
 /-!
 # Positive blocking of an irreducible-form presentation

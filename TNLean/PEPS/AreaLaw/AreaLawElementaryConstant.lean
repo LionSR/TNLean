@@ -8,7 +8,6 @@ module
 public import TNLean.PEPS.AreaLaw.AreaLawExplicitConstant
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapRoundBound
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxStepBound
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # The two-dimensional area law with a constant that iterates no recursion

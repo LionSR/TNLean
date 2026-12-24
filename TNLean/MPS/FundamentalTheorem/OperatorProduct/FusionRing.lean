@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 
 /-!
 # Matrix product operator algebras: the structure constants are multiplicities

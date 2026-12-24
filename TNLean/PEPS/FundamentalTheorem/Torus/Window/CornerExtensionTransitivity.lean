@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
-public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowExtension
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Transitivity of the corner extension across nested regions

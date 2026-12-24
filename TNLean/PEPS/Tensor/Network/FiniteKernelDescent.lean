@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Empty
+public import Mathlib.Data.Finset.Erase
+import Mathlib.Data.Finset.Basic
 
 /-!
 # Finite kernel descent for PEPS blocking arguments

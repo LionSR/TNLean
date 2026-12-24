@@ -7,9 +7,8 @@ module
 
 public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 public import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Local Gram expansion of a torus PEPS with bond operators

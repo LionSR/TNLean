@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.Positivity
-public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Trace-normalized weights for paper-facing shift source factors

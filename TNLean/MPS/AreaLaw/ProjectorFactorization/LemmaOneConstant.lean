@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ProjectorFactorization
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # A polynomial bound on the constant of Lemma 1
@@ -133,18 +132,20 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   have hα0 : 0 ≤ α := by positivity
   have hp0 : 0 ≤ p := by positivity
   have hK₁0 : 0 ≤ K₁ := by positivity
-  refine ⟨K, by positivity, fun {x} hx ↦ ?_⟩
+  have hK0 : 0 ≤ K := by positivity
+  clear_value K K₁ β p α d b
+  refine ⟨K, hK0, fun {x} hx ↦ ?_⟩
   obtain ⟨hξ16, hxξ⟩ := sixteen_le_lemmaOneLength_and_le R hx
-  set ξ := lemmaOneLength R x 1 with hξ
+  generalize hξ : lemmaOneLength R x 1 = ξ at hξ16 hxξ ⊢
   have hξ1 : 1 ≤ ξ := by linarith only [hξ16]
   have hξ0 : 0 < ξ := by linarith only [hξ16]
   have h12 : ξ ≤ ξ ^ 2 := by nlinarith only [hξ16]
-  have h23 : ξ ^ 2 ≤ ξ ^ 3 := by nlinarith only [hξ16, h12]
-  have h03 : 1 ≤ ξ ^ 3 := by nlinarith only [hξ16, h12, h23]
+  have h23 : ξ ^ 2 ≤ ξ ^ 3 := pow_le_pow_right₀ hξ1 (by decide)
+  have h03 : 1 ≤ ξ ^ 3 := one_le_pow₀ hξ1
   -- the ingredients
   have ha : chainLRPrefactor R x ≤ α * ξ := by
     unfold chainLRPrefactor
-    rw [abs_of_nonneg (by positivity), hα, ← hb]
+    rw [abs_of_nonneg (by positivity), hα, ← hb, ← hd]
     have : 2 + 4 * (b * x) * exp (2 * R) ≤ (2 + 4 * b * exp (2 * R)) * ξ := by
       have he : 0 ≤ 4 * b * exp (2 * R) := by positivity
       nlinarith only [hξ16, hxξ, he]
@@ -163,16 +164,21 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
       linarith only [hcR, this]
     have t3 : 96 * (chainLRPrefactor R x * (3 * (R : ℝ)) ^ 2 * (p * x ^ 2)) ≤
         96 * (α * (3 * (R : ℝ)) ^ 2 * p) * ξ ^ 3 := by
-      calc 96 * (chainLRPrefactor R x * (3 * (R : ℝ)) ^ 2 * (p * x ^ 2))
-          ≤ 96 * (α * ξ * (3 * (R : ℝ)) ^ 2 * (p * ξ ^ 2)) := by gcongr
-        _ = 96 * (α * (3 * (R : ℝ)) ^ 2 * p) * ξ ^ 3 := by ring
+      have h1 := mul_le_mul ha hcR hcR0 (mul_nonneg hα0 hξ0.le)
+      have h2 := mul_le_mul_of_nonneg_left h1 (by positivity : 0 ≤ 96 * (3 * (R : ℝ)) ^ 2)
+      linarith only [h2]
     have t4 : 9 * chainLRPrefactor R x * (4 * 2 ^ (2 * R + 1) * x + 2 * (p * x ^ 2)) * C ≤
         9 * α * (4 * b + 2 * p) * C * ξ ^ 3 := by
       have hb' : (2 : ℝ) ^ (2 * R + 1) = b := by rw [hb]; push_cast; rfl
       rw [hb']
+      have h1 : 4 * b * x + 2 * (p * x ^ 2) ≤ (4 * b + 2 * p) * ξ ^ 2 := by
+        have := mul_le_mul_of_nonneg_left (hxξ.trans h12) hb0
+        linarith only [this, hcR]
+      have h2 := mul_le_mul ha h1 (by positivity) (mul_nonneg hα0 hξ0.le)
+      have h3 := mul_le_mul_of_nonneg_left h2 (by positivity : 0 ≤ 9 * C)
       calc 9 * chainLRPrefactor R x * (4 * b * x + 2 * (p * x ^ 2)) * C
-          ≤ 9 * (α * ξ) * (4 * b * ξ + 2 * (p * ξ ^ 2)) * C := by gcongr
-        _ ≤ 9 * (α * ξ) * (4 * b * ξ ^ 2 + 2 * (p * ξ ^ 2)) * C := by gcongr
+          = 9 * C * (chainLRPrefactor R x * (4 * b * x + 2 * (p * x ^ 2))) := by ring
+        _ ≤ 9 * C * (α * ξ * ((4 * b + 2 * p) * ξ ^ 2)) := h3
         _ = 9 * α * (4 * b + 2 * p) * C * ξ ^ 3 := by ring
     rw [hK₁]
     linarith only [hξ16, h12, h23, t2, t3, t4]
@@ -187,7 +193,8 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   have hB : lemmaOneSqrtB R x 1 ≤ (4 * p + 2) * ξ ^ 2 := by
     unfold lemmaOneSqrtB lemmaOneBudgetB
     simp only [div_one]
-    have : (1 : ℝ) ≤ ξ ^ 2 := by nlinarith only [hξ16, h12]
+    rw [← hp]
+    have : (1 : ℝ) ≤ ξ ^ 2 := hξ1.trans h12
     linarith only [hξ16, h12, hcR]
   have hB0 : 0 ≤ lemmaOneSqrtB R x 1 := lemmaOneBudgetB_nonneg one_pos (by positivity)
   -- the cost of absorbing `√l`
@@ -200,7 +207,8 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
   have hS0 : 0 ≤ 1 / √(2 * exp 1 * (1 / (6 * ξ) - 1 / (κ * ξ))) := by positivity
   -- assembly
   unfold lemmaOneConst lemmaOneSqrtA
-  have hmax : max (lemmaOneBudgetA R 1 (chainLRPrefactor R x) (↑(cutCommutatorConst R) * x ^ 2) x)
+  rw [← hp, hξ]
+  have hmax : max (lemmaOneBudgetA R 1 (chainLRPrefactor R x) (p * x ^ 2) x)
       (exp ((12 * R + 8 : ℝ) / (6 * ξ))) ≤ K₁ * ξ ^ 3 + exp ((12 * R + 8 : ℝ) / 6) * ξ ^ 3 := by
     refine max_le ?_ ?_
     · have := (exp_pos ((12 * R + 8 : ℝ) / 6)).le
@@ -210,7 +218,7 @@ theorem lemmaOneConst_le_pow (R : ℕ) {κ : ℝ} (hκ : 6 < κ) :
       linarith only [hE, this]
   have hprod : lemmaOneSqrtB R x 1 * (1 / √(2 * exp 1 * (1 / (6 * ξ) - 1 / (κ * ξ)))) ≤
       (4 * p + 2) * (1 / √β) * ξ ^ 3 := by
-    calc _ ≤ (4 * p + 2) * ξ ^ 2 * (1 / √β * ξ) := by gcongr
+    calc _ ≤ (4 * p + 2) * ξ ^ 2 * (1 / √β * ξ) := mul_le_mul hB hS hS0 (by positivity)
       _ = (4 * p + 2) * (1 / √β) * ξ ^ 3 := by ring
   rw [hK]
   linarith only [hmax, hprod]

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalSufficiency
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
 
 /-!
 # Time reversal for arbitrary supplied standard forms

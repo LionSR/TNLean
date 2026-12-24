@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
 public import TNLean.MPS.Operator.Simple.CommutingForm
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
 
 /-!
 # Positivity of orthogonally supported BNT coefficients

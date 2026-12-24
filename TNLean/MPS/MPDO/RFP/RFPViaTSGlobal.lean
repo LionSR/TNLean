@@ -5,12 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import QICLean.Channel.KrausMap.LocalizedKrausCPTP
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
-public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Algebra.Kronecker.TensorMap
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Channel.KrausMap.LocalizedKrausCPTP
+import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice
 
 /-!
 # Global action of the MPDO renormalization maps

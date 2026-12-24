@@ -5,13 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.ColumnRowPartitioned
-public import Mathlib.LinearAlgebra.Matrix.Hermitian
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Tactic.Module
-public import Mathlib.Tactic.NormNum
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!

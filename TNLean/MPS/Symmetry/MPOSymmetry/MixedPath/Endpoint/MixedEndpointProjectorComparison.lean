@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSectors
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointReducingSectors
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointReducingSectors
+import QICLean.Spectral.Gap.ReducingProjectionGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Endpoint interaction comparisons from the physical sectors

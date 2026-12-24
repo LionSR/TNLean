@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Representation.InverseCompatibleTruncation
 public import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
-public import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+import TNLean.MPS.MPU.Representation.InverseCompatibleTruncation
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
 
 /-!
 # Unitarity and phase cancellation of the raw inverse-compatible words

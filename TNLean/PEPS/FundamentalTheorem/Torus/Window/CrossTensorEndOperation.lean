@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndOperation
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.VirtualOperationFamily
+public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairBoundary
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndOperation
 
 /-!
 # The cross-tensor end operation on a staircase edge

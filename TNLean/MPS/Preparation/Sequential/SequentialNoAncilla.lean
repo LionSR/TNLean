@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import QICLean.Circuit.Gate.PartialIsometryDilation
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 public import TNLean.MPS.Preparation.Sequential.Sequential
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
+import QICLean.Circuit.Gate.PartialIsometryDilation
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Sequential generation without an ancilla

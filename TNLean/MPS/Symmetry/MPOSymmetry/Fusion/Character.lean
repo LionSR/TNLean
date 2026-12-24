@@ -5,8 +5,12 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.IntegralRankOneAction
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 
 /-!
 # Matrix product operator symmetries: single blocks, fusion characters and invertible labels

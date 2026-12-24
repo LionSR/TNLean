@@ -9,6 +9,7 @@ public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.Transfer.Correlation.Correlations
 public import TNLean.MPS.Transfer.ObservableTransfer
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+public import QICLean.Kraus.MixedMap.Basic
 
 /-!
 # Zero correlation length (ZCL) for MPS tensors

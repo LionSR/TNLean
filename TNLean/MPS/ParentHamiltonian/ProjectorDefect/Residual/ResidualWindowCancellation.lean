@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowGram
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
-public import TNLean.Tactic.MatrixReciprocalSmul
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
+import TNLean.Tactic.Attr
 
 /-!
 # Limiting cancellation for residual window Grams

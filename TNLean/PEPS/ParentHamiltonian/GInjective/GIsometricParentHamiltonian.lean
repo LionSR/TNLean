@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Commuting.FrameOperator
 public import TNLean.PEPS.Injectivity.GInjective.GIsometric
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # Commuting parent Hamiltonians of G-isometric matrix product states

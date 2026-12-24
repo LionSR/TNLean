@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.LocalGaugeExtraction
+public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
 
 /-!
 # Fundamental Theorem for injective PEPS

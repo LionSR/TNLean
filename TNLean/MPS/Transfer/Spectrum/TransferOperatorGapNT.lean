@@ -7,12 +7,11 @@ module
 
 public import QICLean.Kraus.MixedMap.Gap
 public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Analysis.Norm.MatrixOperatorSpace
-public import QICLean.Kraus.MixedMap.GaugeConstruction
-public import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-public import TNLean.MPS.Tensor.BondReindex
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Transfer-operator gap for normal tensor blocks

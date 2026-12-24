@@ -5,15 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
 public import TNLean.MPS.CanonicalForm.Definitions
-public import QICLean.Channel.Irreducible.InvariantProjection
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Transfer.Scaling
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import QICLean.Channel.Irreducible.CollatzWielandt
-public import QICLean.Channel.Irreducible.SpectralRadius
+public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosure
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureDecomposition
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Channel.Irreducible.SpectralRadius
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Kraus.Transfer
 
 /-!
 # Spectral steps of the canonical-form sufficient condition

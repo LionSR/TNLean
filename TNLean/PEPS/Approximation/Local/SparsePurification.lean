@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Nat.Choose.Bounds
-public import TNLean.PEPS.Approximation.Local.TilePurification
+public import QICLean.ManyBody.Sites.RegionState
+public import TNLean.PEPS.Approximation.Local.WindowShifts
+import TNLean.PEPS.Approximation.Local.TilePurification
+import QICLean.ManyBody.Sites.RegisterPurification
 
 /-!
 # Purify all small data marginals on a shifted tile

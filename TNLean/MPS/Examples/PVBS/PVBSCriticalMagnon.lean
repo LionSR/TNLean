@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 public import QICLean.ManyBody.Sites.OneMagnon
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
 
 /-!
 # Critical PVBS dynamics in the one-particle sector

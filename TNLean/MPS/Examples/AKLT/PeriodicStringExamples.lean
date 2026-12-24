@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 public import TNLean.MPS.Examples.AKLT.AKLTPhysicalStringOrder
-public import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
+public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
+public import TNLean.MPS.Examples.Cluster.ClusterReview
+import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
+import TNLean.MPS.Examples.Cluster.ClusterPhysicalStringOrder
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-!
 # Exact periodic AKLT and cluster symmetry overlaps

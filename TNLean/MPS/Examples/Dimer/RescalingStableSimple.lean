@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
+public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFPCanonicalForm
 
 /-!
 # Simplicity of the dimer tensor

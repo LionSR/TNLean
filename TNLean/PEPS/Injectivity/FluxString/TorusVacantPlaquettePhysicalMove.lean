@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Flux.TorusActualRouteFluxMove
 public import TNLean.PEPS.Injectivity.FluxString.TorusSweptRouteBondAssignments
+public import TNLean.PEPS.Injectivity.Flux.TorusGaugedRouteStep
+import TNLean.PEPS.Injectivity.Flux.TorusActualRouteFluxMove
 
 /-!
 # Fixed original-spin operations in the four plaquette directions

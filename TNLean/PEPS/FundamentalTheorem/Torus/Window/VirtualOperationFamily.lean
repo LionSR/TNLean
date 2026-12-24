@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.PhysicalOperation
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.FamilyCrossing
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
+public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 
 /-!
 # One virtual operation on the staircase window family

@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
-public import QICLean.Analysis.Calculus.NeumannInverse
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.Calculus.NeumannInverse
 
 /-!
 # Supported inverses of correlated residual Gram operators
@@ -314,7 +317,7 @@ private theorem norm_residualBoundaryGramExtension_sub_rightMetric_le
   exact norm_blockedResidualBoundaryMapES_gram_sub_limit_le A B V ρ htr N r
     (norm_correlatedTailMapES_le_one_of_wordGram_eq_projection A V r Q hQ hGram)
 
-local instance : HasSummableGeomSeries
+private local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
   have : CompleteSpace
       (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
@@ -535,7 +538,7 @@ namespace Kraus.HasComplementaryFixedPointGap
 open MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D E L : ℕ}
-local instance : HasSummableGeomSeries
+private local instance : HasSummableGeomSeries
     (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
   have : CompleteSpace
       (EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin E × Fin D)) :=
