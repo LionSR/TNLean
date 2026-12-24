@@ -243,7 +243,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_corner_reference (D : ℕ) :
   obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_sqrt_cornerReferenceMap D
   obtain ⟨c, hc, hb⟩ := exists_uniform_reference_bounds D
   have hc0 : 0 ≤ c := by linarith
-  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_one_le_of_reference_bounds D c
+  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds D c
     (c * Kp) hc (mul_nonneg hc0 hKp)
   refine ⟨C, hC, fun {M} _ d _ A σ b hσ htr hsupp δ hδ hA => ?_⟩
   have := Matrix.neZero_of_trace_eq_one (htr 0)
@@ -321,7 +321,7 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le_corner_reference (D : ℕ) :
     dsimp [X]
     rw [dite_eq_left hjM]
   rw [hprod]
-  exact hbound X Y hδ hY hXY M htrace
+  simpa only [htrace] using hbound X Y hδ hY hXY M
 
 /-- Uniform overlap control for singular, site-dependent density references. The square-root
 loss comes from the global Hölder estimate; no minimum eigenvalue is assumed. -/

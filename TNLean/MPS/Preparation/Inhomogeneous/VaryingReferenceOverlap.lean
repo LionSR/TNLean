@@ -196,25 +196,24 @@ theorem exists_uniform_reference_bounds (D : ℕ) :
 /-- Bounded reference products and square-root local errors give a uniform exponential
 trace bound. This is the ordered telescoping argument of arXiv:2103.13367, Supplemental
 Material, proof of Theorem MPS_classification, followed by the matrix trace bound. -/
-theorem exists_norm_trace_prod_sub_one_le_of_reference_bounds (D : ℕ) (c L : ℝ)
+theorem exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds (D : ℕ) (c L : ℝ)
     (hc : 1 ≤ c) (hL : 0 ≤ L) :
     ∃ C : ℝ, 0 < C ∧ ∀ (X Y : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)
       {δ : ℝ}, 0 ≤ δ →
       (∀ a n : ℕ, ‖((List.range n).map (fun j => Y (a + j))).prod‖ ≤ c) →
       (∀ j, ‖X j - Y j‖ ≤ L * Real.sqrt δ) → ∀ M : ℕ,
-      Matrix.trace ((List.range M).map Y).prod = 1 →
-      ‖Matrix.trace ((List.range M).map X).prod - 1‖ ≤
+      ‖Matrix.trace ((List.range M).map X).prod - Matrix.trace ((List.range M).map Y).prod‖ ≤
         C * (M * Real.sqrt δ) * Real.exp (C * (M * Real.sqrt δ)) := by
   let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   let K := c * L
   have hc0 : 0 ≤ c := by linarith
   have hK : 0 ≤ K := mul_nonneg hc0 hL
   let C := ‖trL‖ * c * K + K + 1
-  refine ⟨C, by dsimp [C]; positivity, fun X Y δ hδ hY hXY M htrace => ?_⟩
+  refine ⟨C, by dsimp [C]; positivity, fun X Y δ hδ hY hXY M => ?_⟩
   have ht := norm_prod_range_sub_prod_range_le_of_forall_norm_prod_le hY hXY M
   have hgeom := one_add_pow_sub_one_le_mul_exp
     (show 0 ≤ c * (L * Real.sqrt δ) by positivity) M
-  rw [← htrace, ← Matrix.trace_sub]
+  rw [← Matrix.trace_sub]
   change ‖trL _‖ ≤ _
   calc ‖trL _‖ ≤ ‖trL‖ * ‖((List.range M).map X).prod - ((List.range M).map Y).prod‖ :=
         trL.le_opNorm _
