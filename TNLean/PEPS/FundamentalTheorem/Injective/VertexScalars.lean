@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiKronecker
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Absorbing vertex scalars into edge gauges

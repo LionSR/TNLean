@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Basic.Complex.Basic
-public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
 
 /-!
 # Translation-invariant torus states have orientation-uniform bond dimensions

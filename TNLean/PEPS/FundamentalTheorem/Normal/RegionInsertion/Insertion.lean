@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 
 /-!

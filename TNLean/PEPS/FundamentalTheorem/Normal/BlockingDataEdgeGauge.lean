@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.CoefficientTransfer
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SingleBondPair
 public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 
 /-!
 # The gauge on an edge around which two PEPS are blocked

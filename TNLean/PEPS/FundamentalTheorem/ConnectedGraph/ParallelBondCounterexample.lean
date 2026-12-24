@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+import TNLean.PEPS.Injectivity.Region.OverlapUnion
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalPhysicalSymmetry
 
 /-!
 # A blocking around an edge needs that edge as its whole bond

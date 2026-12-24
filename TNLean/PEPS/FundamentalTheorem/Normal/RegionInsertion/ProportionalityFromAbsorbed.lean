@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison

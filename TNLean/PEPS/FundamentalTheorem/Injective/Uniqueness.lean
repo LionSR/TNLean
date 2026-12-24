@@ -8,8 +8,8 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 import TNLean.PEPS.FundamentalTheorem.Injective.TensorFactorScalar
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Uniqueness modulo balanced edge scalars

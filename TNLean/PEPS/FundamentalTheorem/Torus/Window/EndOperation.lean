@@ -6,12 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
-import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 
 /-!
 # The virtual operation on the staircase reference edge

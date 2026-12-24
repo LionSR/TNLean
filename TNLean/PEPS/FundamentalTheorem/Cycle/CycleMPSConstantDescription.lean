@@ -11,7 +11,7 @@ import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
 import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
-import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.InjectiveFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Translation-invariant description of an injective closed MPS chain

@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
 
 /-!
 # Two regions joined by a single bond

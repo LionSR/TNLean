@@ -7,8 +7,8 @@ module
 
 public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 import QICLean.Algebra.Kronecker.PiKroneckerRange
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Contraction after independent changes of virtual legs

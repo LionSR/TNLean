@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingInterior
 public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
 public import TNLean.PEPS.Tensor.Region.CrossingEdge

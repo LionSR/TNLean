@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 public import TNLean.PEPS.Tensor.Network.Defs
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # The gauge matrix of an isomorphism of insertion algebras

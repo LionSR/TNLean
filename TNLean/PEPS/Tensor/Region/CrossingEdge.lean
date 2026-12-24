@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.RegionBlock
+public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!
 # Edges crossing between two regions

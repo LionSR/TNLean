@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import TNLean.PEPS.Tensor.Network.Defs
 
 /-!
 # The PEPS coefficient with a matrix inserted on one edge

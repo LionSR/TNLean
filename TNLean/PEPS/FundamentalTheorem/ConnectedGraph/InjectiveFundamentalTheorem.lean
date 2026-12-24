@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
+public import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 
 /-!
 # Fundamental Theorem for injective PEPS

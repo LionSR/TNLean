@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 
 /-!

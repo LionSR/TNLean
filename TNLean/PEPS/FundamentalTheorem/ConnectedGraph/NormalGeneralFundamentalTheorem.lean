@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-public import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
@@ -14,6 +13,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
 import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 
 /-!
 # The Fundamental Theorem for normal PEPS

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
-public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
 import TNLean.PEPS.FundamentalTheorem.Normal.BlockingDataEdgeGauge
 import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
@@ -17,6 +16,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBou
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # The absorbed gauge family and per-vertex scalar of the general normal PEPS comparison

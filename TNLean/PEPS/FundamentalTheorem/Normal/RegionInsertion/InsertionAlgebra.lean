@@ -7,8 +7,8 @@ module
 
 public import Mathlib.Algebra.Algebra.Equiv
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 
 /-!
 # Region-blocked insertion algebra for the normal PEPS Fundamental Theorem

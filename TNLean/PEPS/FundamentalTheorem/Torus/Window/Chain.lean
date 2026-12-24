@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.DeformedWindow
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 import Mathlib.Data.ZMod.Basic
 

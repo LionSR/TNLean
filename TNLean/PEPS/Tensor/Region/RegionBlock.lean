@@ -9,8 +9,6 @@ public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import TNLean.PEPS.Graph.Region.InjectiveRegion
 public import TNLean.PEPS.Tensor.Network.Defs
-public import TNLean.PEPS.Tensor.Network.FiniteKernelDescent
-public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Blocked-region tensor for an arbitrary PEPS region
