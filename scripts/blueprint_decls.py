@@ -5,10 +5,13 @@ With ``--write FILE`` the cited names go to FILE, for ``lake exe checkdecls FILE
 nightly run checks them against the compiled library. Without it, each name's last component
 must occur as an identifier in the code of TNLean or QICLean. This takes seconds, needs
 no build, and catches the usual mistake: a declaration renamed without its citations.
+It also finds two slips that stop the nightly build of the blueprint: a blank line inside
+``\\lean{...}`` or ``\\uses{...}``, and a bibliography key defined twice.
 """
 
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +55,22 @@ def glossary_names() -> dict[str, list[str]]:
     return names
 
 
+def build_stoppers() -> list[str]:
+    """Blank lines in macro arguments, and repeated bibliography keys."""
+    problems = []
+    for path in sorted((ROOT / "blueprint/src").glob("**/*.tex")):
+        text = path.read_text(encoding="utf-8")
+        for match in re.finditer(r"\\(?:lean|uses)\s*\{[^{}]*?\n[ \t]*\n", text):
+            line = text.count("\n", 0, match.end())
+            problems.append(f"{path.name}:{line} has a blank line inside a macro argument")
+    for path in (ROOT / "blueprint/src/references.bib", ROOT / "docs/paper-gaps/references.bib"):
+        keys = re.findall(r"^@\w+\{\s*([^,\s]+)\s*,", path.read_text(encoding="utf-8"), re.M)
+        count = Counter(key.lower() for key in keys)
+        problems += [f"{path.relative_to(ROOT)} defines {key} {n} times"
+                     for key, n in count.items() if n > 1]
+    return problems
+
+
 def identifiers(directory: Path) -> set[str]:
     return {word for path in directory.rglob("*.lean")
             for word in IDENTIFIER.findall(LEAN_COMMENT.sub(" ", path.read_text(encoding="utf-8")))}
@@ -72,6 +91,7 @@ def main() -> int:
     # One blueprint entry owns a declaration; the others refer to that entry by \uses.
     problems += [f"{' and '.join(files)} both tag {name}"
                  for name, files in tagged.items() if len(files) > 1]
+    problems += build_stoppers()
     for problem in problems:
         print(f"::error::{problem}")
     print(f"{len(cited)} cited declarations, {len(problems)} problems")
