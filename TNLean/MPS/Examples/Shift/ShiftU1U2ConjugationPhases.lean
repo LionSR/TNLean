@@ -64,7 +64,7 @@ section SwapDeterminant
 private theorem sign_prodComm (d : ℕ) :
     Equiv.Perm.sign (Equiv.prodComm (Fin d) (Fin d)) = (-1 : ℤˣ) ^ (d * (d - 1) / 2) := by
   let e : Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d)) ≃ Fin d :=
-    { toFun := fun x ↦ x.1.1
+    { toFun := fun x ↦ x.val.1
       invFun := fun a ↦ ⟨(a, a), rfl⟩
       left_inv := fun ⟨⟨a, b⟩, h⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst h).symm)
       right_inv := fun _ ↦ rfl }
