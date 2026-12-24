@@ -127,7 +127,10 @@
         TNLean.PEPS.kitaevCoarseReducedGroundProjector,
         TNLean.PEPS.kitaevZeroAncillaProjector}
     \leanok
-    \uses{def:peps_kitaev_physical_support,def:peps_kitaev_periodic_tiling,def:peps_kitaev_periodic_block_contraction,def:peps_torus_g_closure}
+    \uses{def:peps_kitaev_physical_support,
+        def:peps_kitaev_periodic_tiling,
+        def:peps_kitaev_periodic_block_contraction,
+        def:peps_torus_g_closure}
     Let $G=\Z_2$ act on $\C^{\Z_2}$ by the additive-shift representation
     $(U^{\mathrm{bit}}_g)_{x,y}=\delta_{x,g+y}$, and let $U^{\mathrm{reg}}$
     be its regular representation. Write $K$ and $K_3$ for the four-spin and
@@ -194,7 +197,9 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:peps_kitaev_periodic_tiling,thm:peps_kitaev_global_blocking,thm:peps_kitaev_checkerboard_map_identity}
+    \uses{thm:peps_kitaev_periodic_tiling,
+        thm:peps_kitaev_global_blocking,
+        thm:peps_kitaev_checkerboard_map_identity}
     Under the doubled-coordinate bijection $T_C\times\{0,1,2,3\}\simeq T_F$ of
     Lemma~\ref{thm:peps_kitaev_periodic_tiling}, every internal bond of a
     $2\times 2$ block avoids both fine seams, while the two fine bonds crossing
@@ -317,7 +322,10 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:peps_kitaev_global_twisted_blocking,lem:peps_kitaev_global_parity_unitary,thm:peps_torus_physical_map_contraction,thm:peps_regular_torus_closure_overlap}
+    \uses{thm:peps_kitaev_global_twisted_blocking,
+        lem:peps_kitaev_global_parity_unitary,
+        thm:peps_torus_physical_map_contraction,
+        thm:peps_regular_torus_closure_overlap}
     By Theorem~\ref{thm:peps_kitaev_global_twisted_blocking} and
     Lemma~\ref{lem:peps_kitaev_global_parity_unitary}, applying
     $R^{\otimes w\ell}$ to
@@ -386,7 +394,9 @@
 \end{theorem}
 \begin{proof}
     \leanok
-    \uses{thm:peps_kitaev_global_ancilla_disentangling,thm:peps_torus_labelled_parent_ground_space,cor:peps_torus_labelled_projector_and_closure_iff}
+    \uses{thm:peps_kitaev_global_ancilla_disentangling,
+        thm:peps_torus_labelled_parent_ground_space,
+        cor:peps_torus_labelled_projector_and_closure_iff}
     By (\ref{eq:peps_kitaev_fine_overlap}), the four fine twisted states are
     pairwise orthogonal with common squared norm $2^{2w\ell+1}$, so
     $P_{\mathrm{fine}}$ is Hermitian, idempotent, and has range

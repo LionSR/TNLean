@@ -231,7 +231,9 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \lean{MPSPreparation.exists_isOneRoundConversion_blockIsometryState_of_isInjectiveOn,
         MPSPreparation.exists_isOneRoundConversion_of_isPreparedInDepth}
     \leanok
-    \uses{def:qc_measurement_circuit_preparation,thm:ldp_window_ghz_measurement,thm:ldp_block_sum_unitary,thm:ldp_sequential_factorization_on,def:ldp_block_isometry_state}
+    \uses{def:qc_measurement_circuit_preparation, thm:ldp_window_ghz_measurement,
+        thm:ldp_block_sum_unitary, thm:ldp_sequential_factorization_on,
+        def:ldp_block_isometry_state}
     For $d\geq2$, every bond dimension $D$ and every number $b$ of labels, there
     are $C$ and $L_0$ such that the following holds. Let $A$ be a tensor of bond
     dimension $D$, $S$ a set of bond pairs, $\omega_1,\dots,\omega_b$
@@ -360,7 +362,7 @@ decomposition of the $\ell$-site blocked map of $\bigoplus_jA_j$.
     \label{thm:ldp_qccc_classification_forward}
     \lean{MPSPreparation.isAsymptoticallyPreparedWithMeasurementsInDepth_normalizedMPVState}
     \leanok
-    \uses{thm:ldp_overlapping_measurement_depth,def:qc_asymptotic_measurement_preparation}
+    \uses{thm:ldp_overlapping_measurement_depth, def:qc_asymptotic_measurement_preparation}
     Let $A$ be as in Lemma~\ref{thm:ldp_overlapping_measurement_depth}, and
     let $\ket{\phi_N(A)}\neq0$ for all large $N$. There is $C$ such that the
     sequence of normalized states $\ket{\phi_N}$ is asymptotically prepared

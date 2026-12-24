@@ -53,6 +53,7 @@ of two Kitaev chains to an even-type graded-injective tensor of bond
 dimension two, resolving the former bosonic-only scope restriction
 recorded in~\cite{gap:rmp_kitaev_chain_bosonic_scope}.
 
+
 \begin{definition}[Twisted periodic amplitude]\label{def:kitaev_twisted_coeff}
     \lean{MPSTensor.kitaevTwistedCoeff}
     \leanok
@@ -270,7 +271,7 @@ tensors.
     \label{def:graded_mps_tensor}
     \lean{MPSTensor.IsGradedMPSTensor, MPSTensor.IsOddGradedMatrix}
     \leanok
-    \uses{def:mps_tensor,def:graded_parity_operator}
+    \uses{def:mps_tensor, def:graded_parity_operator}
     Let $A=(A^i)_{i\in\alpha}$ be a family of matrices on $\C^\beta$ and let
     $\mc{P}$ be the virtual parity operator~(\ref{eq:kitaev_parity_matrix}).
     Following~\cite[Section~II.A--II.B]{Bultinck2017FermionicMPS}, $A$ is an
@@ -288,7 +289,7 @@ tensors.
         MPSTensor.IsGradedMPSTensor.parityMatrix_mul,
         MPSTensor.IsGradedMPSTensor.evalWord_conj}
     \leanok
-    \uses{def:graded_mps_tensor,def:eval_word}
+    \uses{def:graded_mps_tensor, def:eval_word}
     The virtual parity operator satisfies $\mc{P}^2=\Id$. If $A$ is an even
     $\Z_2$-graded MPS tensor, then $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ for every
     $i\in\alpha$ and
@@ -314,7 +315,7 @@ tensors.
         MPSTensor.twistedGradedCoeff, MPSTensor.twistedGradedMPV,
         MPSTensor.physicalParityAction}
     \leanok
-    \uses{def:graded_parity_operator,def:eval_word}
+    \uses{def:graded_parity_operator, def:eval_word}
     Following~\cite[Section~II.A--II.B]{Bultinck2017FermionicMPS}, for a tensor
     $A=(A^i)_{i\in\alpha}$ on $\C^\beta$ and a virtual matrix $Y\in M_\beta(\C)$,
     define the even-parity and $Y$-twisted periodic amplitudes of a word $w$ by
@@ -338,7 +339,7 @@ tensors.
         MPSTensor.IsGradedMPSTensor.twistedGradedCoeff_eq_zero_of_even,
         MPSTensor.IsGradedMPSTensor.physicalParityAction_twistedGradedMPV}
     \leanok
-    \uses{def:graded_mps_tensor,def:graded_periodic_contractions}
+    \uses{def:graded_mps_tensor, def:graded_periodic_contractions}
     Let $A$ be an even $\Z_2$-graded MPS tensor and let $Y$ be an odd virtual
     matrix. Then:
     \begin{enumerate}
@@ -380,7 +381,7 @@ tensors.
         MPSTensor.twistedGradedCoeff_cons_eq_append,
         MPSTensor.IsGradedMPSTensor.twistedGradedCoeff_fermionic_shift}
     \leanok
-    \uses{def:graded_mps_tensor,def:graded_periodic_contractions}
+    \uses{def:graded_mps_tensor, def:graded_periodic_contractions}
     Following~\cite[Appendix~A]{Bultinck2017FermionicMPS}, let $A$ be an even
     $\Z_2$-graded MPS tensor, $i\in\alpha$, and $w$ a word. Then
     \begin{align}
@@ -399,7 +400,7 @@ tensors.
 
 \begin{proof}
     \leanok
-    \uses{lem:graded_mps_word_parity,lem:graded_periodic_parity_eigenvalues}
+    \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
     Using $\mc{P}A^i=(-1)^{|i|}A^i\mc{P}$ and trace cyclicity yields the first
     equality in~(\ref{eq:kitaev_even_translation}). When $|i|+|w|=0$ we have
     $|w|=|i|$ in $\Z/2\Z$, so $(-1)^{|i|}=(-1)^{|i||w|}$; when $|i|+|w|=1$,
@@ -414,7 +415,7 @@ tensors.
     \label{def:graded_irreducible}
     \lean{MPSTensor.HasGradedInvariantProj, MPSTensor.IsGradedIrreducible}
     \leanok
-    \uses{def:graded_parity_operator,def:mps_tensor}
+    \uses{def:graded_parity_operator, def:mps_tensor}
     Following~\cite[Section~II.C]{Bultinck2017FermionicMPS}, a tensor $A$ on
     $\C^\beta$ admits a \emph{graded invariant projection} if there exists an
     orthogonal projection $P\in M_\beta(\C)$ with $P\neq 0$, $P\neq\Id$,
@@ -445,7 +446,7 @@ tensors.
     \lean{MPSTensor.matrixCommutant_eq_sup_even_odd,
         MPSTensor.trace_parityMatrix_mul_eq_zero_of_mem_matrixCommutant}
     \leanok
-    \uses{def:graded_mps_tensor,def:graded_commutant_subspaces}
+    \uses{def:graded_mps_tensor, def:graded_commutant_subspaces}
     Let $Y\in M_\beta(\C)$ be odd ($\mc{P}Y\mc{P}=-Y$) and satisfy $Y^2=c\Id$
     for a scalar $c\neq 0$. Then:
     \begin{enumerate}
@@ -482,7 +483,7 @@ tensors.
     \lean{MPSTensor.IsEvenGradedInjective, MPSTensor.IsOddGradedInjective,
         MPSTensor.IsGradedInjective}
     \leanok
-    \uses{def:graded_mps_tensor,def:injective,def:graded_commutant_subspaces}
+    \uses{def:graded_mps_tensor, def:injective, def:graded_commutant_subspaces}
     Following~\cite[Section~II.C]{Bultinck2017FermionicMPS}, an even
     $\Z_2$-graded MPS tensor $A$ on $\C^\beta$ is:
     \begin{enumerate}
@@ -502,7 +503,7 @@ tensors.
         MPSTensor.IsOddGradedInjective.isGradedIrreducible,
         MPSTensor.IsGradedInjective.isGradedIrreducible}
     \leanok
-    \uses{def:graded_irreducible,def:graded_injective,def:irreducible_tensor}
+    \uses{def:graded_irreducible, def:graded_injective, def:irreducible_tensor}
     Every bosonic-irreducible tensor is graded-irreducible for every virtual
     grading. Moreover, every even-type or odd-type graded-injective tensor is
     graded-irreducible.
@@ -541,7 +542,8 @@ tensors.
         MPSTensor.IsOddGradedInjective.not_isNormal,
         MPSTensor.IsOddGradedInjective.wordSpan_eq}
     \leanok
-    \uses{def:graded_injective,def:graded_periodic_contractions,def:normal,def:word_span}
+    \uses{def:graded_injective, def:graded_periodic_contractions,
+        def:normal, def:word_span}
     Let $A$ be odd-type graded-injective on a nonempty virtual space $\C^\beta$
     with odd witness $Y$. Then:
     \begin{enumerate}
@@ -554,7 +556,7 @@ tensors.
 
 \begin{proof}
     \leanok
-    \uses{lem:odd_commutant_splitting,lem:graded_mps_word_parity}
+    \uses{lem:odd_commutant_splitting, lem:graded_mps_word_parity}
     Every $A^i$ commutes with $Y$, hence every word product $A^w$ lies in
     $\mc{C}(Y)$, so $\tr(\mc{P}A^w)=0$ by
     Lemma~\ref{lem:odd_commutant_splitting}(2). The linear functional
@@ -586,7 +588,8 @@ tensors.
         MPSTensor.kitaevTensor_isGradedIrreducible,
         MPSTensor.kitaevTensor_gradedCoeff_eq_zero}
     \leanok
-    \uses{def:kitaev_tensor,def:kitaev_parity,def:graded_injective,def:graded_irreducible,def:graded_periodic_contractions}
+    \uses{def:kitaev_tensor, def:kitaev_parity, def:graded_injective,
+        def:graded_irreducible, def:graded_periodic_contractions}
     Equip both the physical and virtual spaces of the Kitaev-chain tensor
     $A=(A^0,A^1)=(\Id,Y)$ with the grading $p_K$ of
     Definition~\ref{def:kitaev_parity}, so that the virtual parity operator is
@@ -607,7 +610,8 @@ tensors.
 
 \begin{proof}
     \leanok
-    \uses{lem:kitaev_twist_sq,thm:graded_injective_irreducible,lem:odd_graded_injective_consequences}
+    \uses{lem:kitaev_twist_sq, thm:graded_injective_irreducible,
+        lem:odd_graded_injective_consequences}
     Direct $2\times 2$ matrix multiplication verifies $\mc{P}=\sigma^z$,
     $\sigma^z A^i\sigma^z=(-1)^{|i|}A^i$, and $\sigma^z Y\sigma^z=-Y$. For
     $M\in\MN{2}$, the condition $MY=YM$ is equivalent to $M_{00}=M_{11}$ and
@@ -624,7 +628,8 @@ tensors.
     \lean{MPSTensor.physicalParityAction_kitaevParity_eq_prod_pauliZ,
         MPSTensor.kitaevSectorTensor_not_parity_eigenstate}
     \leanok
-    \uses{def:kitaev_parity,def:graded_periodic_contractions,thm:kitaev_two_injective}
+    \uses{def:kitaev_parity, def:graded_periodic_contractions,
+        thm:kitaev_two_injective}
     On $N$ spinless fermions, the global physical parity operator acts by
     $(P_{\mathrm{phys}}\psi)(\sigma)=\bigl(\prod_{k=0}^{N-1}\sigma^z_{\sigma_k,\sigma_k}\bigr)\psi(\sigma)$.
     For every scalar $c\neq 0$ and every $N\ge 1$---in particular for both
@@ -650,7 +655,7 @@ tensors.
     \lean{MPSTensor.prodParity, MPSTensor.gradedTensorProd,
         MPSTensor.interleaveKoszulSign}
     \leanok
-    \uses{def:graded_parity_operator,def:mps_tensor}
+    \uses{def:graded_parity_operator, def:mps_tensor}
     Given gradings $p_1:\alpha_1\to\Z/2\Z$ and $p_2:\alpha_2\to\Z/2\Z$, the
     product grading on $\alpha_1\times\alpha_2$ is
     $p_{12}(x_1,x_2)=p_1(x_1)+p_2(x_2)$. Following
@@ -678,7 +683,8 @@ tensors.
         MPSTensor.gradedTensorProd_gradedCoeff,
         MPSTensor.gradedTensorProd_twistedGradedCoeff}
     \leanok
-    \uses{def:graded_mps_tensor,def:graded_periodic_contractions,def:graded_tensor_product}
+    \uses{def:graded_mps_tensor, def:graded_periodic_contractions,
+        def:graded_tensor_product}
     Let $A$ and $B$ be even $\Z_2$-graded MPS tensors with virtual parity
     operators $\mc{P}_1$ and $\mc{P}_2$, and for a word $w$ of pairs let $w_1$
     and $w_2$ be its first and second projections. Then:
@@ -700,7 +706,7 @@ tensors.
 
 \begin{proof}
     \leanok
-    \uses{lem:graded_mps_word_parity,lem:graded_periodic_parity_eigenvalues}
+    \uses{lem:graded_mps_word_parity, lem:graded_periodic_parity_eigenvalues}
     By~(\ref{eq:kitaev_graded_tensor_prod}),
     $(A\otimes_g B)^{(i,j)}=A^i\otimes(\mc{P}_2^{|i|}B^j)$, and
     $\mc{P}_{12}=\mc{P}_1\otimes\mc{P}_2$. Conjugation by $\mc{P}_{12}$ then
@@ -743,7 +749,9 @@ tensors.
         MPSTensor.kitaevDouble_gauge_blockDiagonal,
         MPSTensor.kitaevDouble_twistedCoeff_eq_reduced_gradedCoeff}
     \leanok
-    \uses{def:kitaev_tensor,def:kitaev_twisted_coeff,def:kitaev_parity,def:graded_injective,def:graded_periodic_contractions,def:graded_tensor_product,def:kitaev_double_reduced}
+    \uses{def:kitaev_tensor, def:kitaev_twisted_coeff, def:kitaev_parity,
+        def:graded_injective, def:graded_periodic_contractions,
+        def:graded_tensor_product, def:kitaev_double_reduced}
     Let $A$ be the Kitaev-chain tensor and $R,W$ be as in
     Definition~\ref{def:kitaev_double_reduced}. Then:
     \begin{enumerate}
@@ -771,7 +779,8 @@ tensors.
 
 \begin{proof}
     \leanok
-    \uses{lem:graded_tensor_product_contraction,thm:kitaev_odd_graded_injective,lem:odd_commutant_splitting}
+    \uses{lem:graded_tensor_product_contraction, thm:kitaev_odd_graded_injective,
+        lem:odd_commutant_splitting}
     Direct $2\times 2$ evaluation verifies $\sigma^z R^{(i,j)}\sigma^z
         =(-1)^{|i|+|j|}R^{(i,j)}$, and any $M\in\MN{2}$ expands explicitly as a
     linear combination of $\{\Id,-i\sigma^z,-i\sigma^x,Y\}$, proving~(1).
@@ -872,7 +881,8 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \label{thm:kitaev_fermion_parity_props}
     \lean{MPSTensor.kitaevFermionParity_props}
     \leanok
-    \uses{def:kitaev_fermion_parity,def:kitaev_parity,def:graded_parity_operator,thm:kitaev_majorana_clifford}
+    \uses{def:kitaev_fermion_parity, def:kitaev_parity,
+        def:graded_parity_operator, thm:kitaev_majorana_clifford}
     For every $N\in\N$, the operator $P_F$ satisfies:
     \begin{enumerate}
         \item $P_F^\dagger = P_F$ and $P_F^2 = \Id$;
@@ -922,7 +932,8 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \lean{MPSTensor.kitaevBondStabilizer_props,
         MPSTensor.kitaevOpenHamiltonian_forms_and_posSemidef}
     \leanok
-    \uses{def:kitaev_open_hamiltonian,def:kitaev_fermion_parity,thm:kitaev_majorana_clifford,thm:kitaev_fermion_parity_props}
+    \uses{def:kitaev_open_hamiltonian, def:kitaev_fermion_parity,
+        thm:kitaev_majorana_clifford, thm:kitaev_fermion_parity_props}
     For every $N\in\N$ and all $0\le j,\ell<N-1$:
     \begin{enumerate}
         \item $K_j = X_j X_{j+1}$, $K_j^\dagger = K_j$, $K_j^2 = \Id$,
@@ -955,7 +966,8 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \lean{MPSTensor.kitaevLeftEdgeMode, MPSTensor.kitaevRightEdgeMode,
         MPSTensor.kitaevEdgeParity, MPSTensor.kitaevGroundParitySector}
     \leanok
-    \uses{def:kitaev_jw_majorana,def:kitaev_fermion_parity,def:kitaev_open_hamiltonian}
+    \uses{def:kitaev_jw_majorana, def:kitaev_fermion_parity,
+        def:kitaev_open_hamiltonian}
     For $N\ge 1$, the left and right unpaired edge modes are $\gamma_0$ and
     $\gamma_{2N-1}$, and their nonlocal edge-parity operator is
     \begin{align}
@@ -978,7 +990,8 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         MPSTensor.kitaevLeftEdgeModeParityEquiv,
         MPSTensor.kitaevRightEdgeModeParityEquiv}
     \leanok
-    \uses{def:kitaev_edge_modes,thm:kitaev_majorana_clifford,thm:kitaev_fermion_parity_props,thm:kitaev_open_hamiltonian_props}
+    \uses{def:kitaev_edge_modes, thm:kitaev_majorana_clifford,
+        thm:kitaev_fermion_parity_props, thm:kitaev_open_hamiltonian_props}
     Let $N\ge 1$. Then:
     \begin{enumerate}
         \item $\gamma_0 = X_0$ and
@@ -1056,7 +1069,9 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         MPSTensor.kitaevGroundStates_props,
         MPSTensor.kitaevOpenHamiltonian_groundSpace_eq_and_finrank}
     \leanok
-    \uses{def:kitaev_hadamard_ground_states,def:kitaev_open_hamiltonian,def:kitaev_edge_modes,thm:kitaev_open_hamiltonian_props,thm:kitaev_edge_modes}
+    \uses{def:kitaev_hadamard_ground_states, def:kitaev_open_hamiltonian,
+        def:kitaev_edge_modes, thm:kitaev_open_hamiltonian_props,
+        thm:kitaev_edge_modes}
     For every $N\in\N$:
     \begin{enumerate}
         \item $H^{\otimes N}$ is Hermitian, involutive, and unitary, satisfies
@@ -1133,7 +1148,9 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
     \lean{MPSTensor.kitaevPhaseUnitary_mem_unitaryGroup,
         MPSTensor.openState_kitaevTensor_groundSpace_bridge}
     \leanok
-    \uses{def:kitaev_phase_unitary,def:kitaev_tensor,def:kitaev_hadamard_ground_states,lem:kitaev_eval_word,lem:kitaev_open_boundary,thm:kitaev_hadamard_ground_space}
+    \uses{def:kitaev_phase_unitary, def:kitaev_tensor,
+        def:kitaev_hadamard_ground_states, lem:kitaev_eval_word,
+        lem:kitaev_open_boundary, thm:kitaev_hadamard_ground_space}
     For every $N\in\N$, $U_S$ is unitary ($U_S U_S^\dagger=\Id$). For every
     $N\ge 2$, letting $A$ be the Kitaev-chain tensor of
     Definition~\ref{def:kitaev_tensor} and writing
@@ -1192,7 +1209,7 @@ and~\cite[Section~II]{Bultinck2017FermionicMPS}.
         MPSTensor.kitaevFirstExcitedKet_props,
         MPSTensor.kitaevOpenHamiltonian_isGapped_iff}
     \leanok
-    \uses{def:kitaev_first_excited,thm:kitaev_hadamard_ground_space}
+    \uses{def:kitaev_first_excited, thm:kitaev_hadamard_ground_space}
     For every $N\ge 2$:
     \begin{enumerate}
         \item for every $\varphi \in (\ker H_{\mathrm{open},N}^{\mathrm{FF}})^\perp$,

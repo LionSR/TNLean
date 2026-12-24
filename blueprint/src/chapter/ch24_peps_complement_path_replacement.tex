@@ -67,7 +67,9 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_torus_complement_path_replacement,thm:peps_integer_boundary_contour_connected,thm:peps_torus_integer_cell_lift}
+    \uses{thm:peps_torus_complement_path_replacement,
+        thm:peps_integer_boundary_contour_connected,
+        thm:peps_torus_integer_cell_lift}
     Induct on the length of $p$. An exterior first edge is retained and
     the remaining walk is treated inductively. If the first edge enters
     $R$, split at the first subsequent exit. The finite interior segment
@@ -96,7 +98,8 @@
     all of whose visited plaquettes lie outside $R$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_simply_connected_walk_avoidance,def:peps_dual_path_graph_walk}
+    \uses{lem:peps_simply_connected_walk_avoidance,
+        def:peps_dual_path_graph_walk}
     Encode $p$ as a graph walk and use the complementary detour. Every
     native graph edge has a corresponding direction label, so decode
     the detour as $q$. For either path $r:a\to b$,
@@ -129,7 +132,8 @@
     $n_v(q)(v)=0$ if $v\in R$ or $v+(0,1)\in R$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_simply_connected_dual_avoidance,def:peps_physical_forbidden_dual_plaquettes}
+    \uses{lem:peps_simply_connected_dual_avoidance,
+        def:peps_physical_forbidden_dual_plaquettes}
     Apply the native detour lemma to the computed forbidden plaquettes.
     All four physical corners of every visited plaquette lie outside $R$.
     Each step crosses a bond between two corners of one of its endpoint

@@ -369,7 +369,7 @@
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_single_block_l_symbol_spec,thm:mpug_single_block_l_compatibility}
+    \uses{thm:mpug_single_block_l_symbol_spec, thm:mpug_single_block_l_compatibility}
     Action tensors exist by
     Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, so
     Lemma~\ref{thm:mpug_single_block_l_compatibility} applies, and Lemma~\cite[``A point fixed by a subgroup trivializes the restricted three-cocycle'']{QICLean2026Blueprint} for the
@@ -449,7 +449,8 @@ $N\geq1$.
     \lean{MPOTensor.GroupFamily.BlockActionData.d₂₃_lSymbol,
         MPOTensor.GroupFamily.IsNormalRepresentation.isMulCoboundary₃_comap_omega_of_fixed}
     \leanok
-    \uses{def:mpug_permuted_block_l_symbol,thm:mpug_anomaly_three_cochain_spec,thm:mpug_permuted_block_l_symbol_spec,thm:mpug_dressed_proportionality}
+    \uses{def:mpug_permuted_block_l_symbol, thm:mpug_anomaly_three_cochain_spec,
+        thm:mpug_permuted_block_l_symbol_spec, thm:mpug_dressed_proportionality}
     For all $x\in\mathsf X$ and $g,h,k\in G$,
     \begin{align}
         L^x_{g,hk}L^x_{h,k}
@@ -461,7 +462,7 @@ $N\geq1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_anomaly_three_cochain_spec}
+    \uses{thm:mpug_permuted_block_l_symbol_spec, thm:mpug_anomaly_three_cochain_spec}
     Write
     \begin{align}
         \alpha^x_{g,h}  & =V_{g,hx}(\mathbf 1\otimes V_{h,x})\,\mathsf a^{-1}, &
@@ -1516,7 +1517,8 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_domain_wall_pentagon,thm:mpug_domain_wall_state,thm:mpug_permuted_block_l_compatibility}
+    \uses{thm:mpug_domain_wall_pentagon, thm:mpug_domain_wall_state,
+        thm:mpug_permuted_block_l_compatibility}
     Applying $g$ twice, Lemma~\ref{thm:mpug_domain_wall_pentagon} shows that
     $g^2=e$ carries $e_{AB}$ to itself with phase
     $b=(L^y_{g,g}/L^x_{g,g})\,c_{BA}c_{AB}\neq0$. The same theorem for $(e,e)$

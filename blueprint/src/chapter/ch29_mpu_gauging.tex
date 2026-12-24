@@ -442,7 +442,10 @@ normalized flattening of every $\mathcal U_g$ is left-canonical.
 \end{center}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_physical_adjoint_inverse_mpv,thm:mps_equality_reduction_exists,thm:mps_rectangular_reduction_identities,thm:ft_single,lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:mpu_physical_adjoint_normalized_flattening}
+    \uses{thm:mpug_physical_adjoint_inverse_mpv, thm:mps_equality_reduction_exists,
+        thm:mps_rectangular_reduction_identities, thm:ft_single,
+        lem:left_canonical_irreducible_same_phase_unitary_gauge,
+        thm:mpu_physical_adjoint_normalized_flattening}
     Applying the equality-case reduction theorem first to
     $\mathcal U_g^\dagger$ and $\mathcal U_{g^{-1}}$, and then with $g$ and
     $g^{-1}$ exchanged, gives $D_{g^{-1}}\leq D_g$ and $D_g\leq D_{g^{-1}}$,
@@ -491,7 +494,8 @@ not the Hermitian adjoint $A^\dagger=(A^*)^{\mathsf T}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpug_dagger_inverse_gauge,thm:mpu_physical_adjoint_identities,lem:gauge_unique_up_to_scalar}
+    \uses{thm:mpug_dagger_inverse_gauge, thm:mpu_physical_adjoint_identities,
+        lem:gauge_unique_up_to_scalar}
     Applying physical adjunction to (\ref{eq:mpug_dagger_inverse_gauge}) for
     $g^{-1}$, and using its involutivity and unitarity, produces a second gauge
     $T_{g^{-1}}^*$ from $\mathcal U_{g^{-1}}$ to $\mathcal U_g^\dagger$. By
@@ -868,7 +872,9 @@ decomposition is asserted here.
     identities, not adjoint or unitarity identities.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_cut_factorization,thm:mpug_inverse_cut_left_inverse,thm:mpug_inverse_cut_right_inverse,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,thm:mpu_source_factor_right_inverses}
+    \uses{thm:mpug_inverse_cut_factorization, thm:mpug_inverse_cut_left_inverse,
+        thm:mpug_inverse_cut_right_inverse, thm:mpu_source_factorizations,
+        thm:mpu_source_factor_normalizations, thm:mpu_source_factor_right_inverses}
     The two first-cut factorizations give $XY=\widetilde X\widetilde Y$, while
     their one-sided inverses satisfy $\widetilde L\widetilde X=I_r$,
     $LX=I_\ell$, $YR=I_\ell$, and $\widetilde Y\widetilde Z=I_r$. Applying
@@ -1014,7 +1020,7 @@ decomposition is asserted here.
     $KK^\dagger=I_r$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lemuisometry,ThmFund1,thm:mpug_inverse_cut_gate_identity}
+    \uses{lemuisometry, ThmFund1, thm:mpug_inverse_cut_gate_identity}
     Canonical form gives $d,D>0$, and Lemma~\ref{lemuisometry} gives
     $d^2\leq r\ell$, so both rank spaces are nonempty. By
     Lemma~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint},
@@ -1474,7 +1480,8 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     No simplicity hypothesis on the physical adjoint is required.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_source_unitary_transport,thm:mpug_staircase_gates_unitary,thm:mpug_inverse_movement_transport}
+    \uses{thm:mpug_inverse_source_unitary_transport, thm:mpug_staircase_gates_unitary,
+        thm:mpug_inverse_movement_transport}
     Lemma~\ref{thm:mpug_inverse_source_unitary_transport} makes $C$
     unitary, and Lemma~\ref{thm:mpug_staircase_gates_unitary} makes the
     chosen gates $w_L(S_0),w_R(S_0)$ unitary. While the left gate is unchanged,
@@ -1583,7 +1590,9 @@ of the chosen first right inverse, or the complete set of pleasant properties.
     $u_{\mathrm{new}}=\sigma v_{\mathrm{new}}^\dagger$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_new_u_transport,thm:mpug_inverse_new_v_transport,thm:mpug_inverse_cut_comparison_unitary,thm:mpug_inverse_cut_unitary_consequences,ThmFund1,thm:mpug_inverse_cut_gate_identity}
+    \uses{thm:mpug_inverse_new_u_transport, thm:mpug_inverse_new_v_transport,
+        thm:mpug_inverse_cut_comparison_unitary, thm:mpug_inverse_cut_unitary_consequences,
+        ThmFund1, thm:mpug_inverse_cut_gate_identity}
     For the old source gates $u,v$ at the recorded weight $\rho$, the
     comparison results give $J=K^\dagger$ and $K^\dagger K=I_\ell$, so
     \begin{align}
@@ -2426,7 +2435,7 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:decomposition_map,lem:mpug_inverse_contraction_open_alternating_network}
+    \uses{def:decomposition_map, lem:mpug_inverse_contraction_open_alternating_network}
     Applying Lemma~\ref{lem:mpug_inverse_contraction_open_alternating_network}
     to both sides of (\ref{eq:mpug_alternating_network_equality}) with matrix
     units chosen to prescribe arbitrary entries of all $B_i$ isolates those
@@ -2727,7 +2736,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{ThmFund1,thm:mpug_staircase_first_network_isometry,thm:mpug_staircase_second_network_isometry}
+    \uses{ThmFund1, thm:mpug_staircase_first_network_isometry,
+        thm:mpug_staircase_second_network_isometry}
     Theorem~\ref{ThmFund1} gives unitary $u,v$ and $d_rd_l=d^2>0$.
     Lemma~\ref{thm:mpug_staircase_first_network_isometry} gives
     \begin{align}
@@ -3022,7 +3032,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     Theorems~\ref{thm:mpug_physical_truncated_symmetry_unitary_of_index_zero}--\ref{thm:mpug_group_physical_truncated_symmetry_conj_interior}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{ThmFund1,thm:mpug_staircase_gates_unitary,thm:mpug_truncated_symmetry_zero,thm:mpug_truncated_symmetry_left_growth,def:mpug_truncated_symmetry}
+    \uses{ThmFund1, thm:mpug_staircase_gates_unitary, thm:mpug_truncated_symmetry_zero,
+        thm:mpug_truncated_symmetry_left_growth, def:mpug_truncated_symmetry}
     Theorem~\ref{ThmFund1} gives unitary $u$, and
     Lemma~\ref{thm:mpug_staircase_gates_unitary} gives unitary $w_L$,
     both for the constructed source factors. We proceed by induction on
@@ -3136,7 +3147,8 @@ Assume from now until the end of this section that $G$ is finite and $d>0$.
     is needed.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_source_unitary_transport,thm:mpug_inverse_truncation_transport,thm:mpug_truncated_symmetry_unitary}
+    \uses{thm:mpug_inverse_source_unitary_transport, thm:mpug_inverse_truncation_transport,
+        thm:mpug_truncated_symmetry_unitary}
     The comparison $C$ is unitary. By
     Lemma~\cite[``Kronecker product of unitary maps'']{QICLean2026Blueprint},
     $Q_N=I_\ell\otimes(I_{\Omega_N}\otimes C^\dagger)$ is unitary.
@@ -3257,7 +3269,7 @@ truncated-chain sewing identity or a finite-group physical-action assertion.
     independent of $N$ at total source length $N+2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:mpug_inverse_word_unitary,thm:mpug_inverse_word_adjoint,def:mpu_canonical_form_ii}
+    \uses{thm:mpug_inverse_word_unitary, thm:mpug_inverse_word_adjoint, def:mpu_canonical_form_ii}
     Canonical form II gives $D>0$.
     Lemma~\cite[``Scalar phase from a unitary relation'']{QICLean2026Blueprint} applied to
     $T\overline T=\sigma I_D$ therefore gives
@@ -4084,7 +4096,8 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_physical_truncated_symmetry_conj_interior}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_interior_eq_mpo}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,def:mpo_family}
+    \uses{def:mpu_canonical_form_ii, def:mpu_simple, def:mpug_physical_truncated_symmetry,
+        def:mpo_family}
     Let $\mathcal U$ be a simple MPU tensor in canonical form II with endpoint
     bijections $e_l\colon\{0,\ldots,\ell[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$
     and $e_r\colon\{0,\ldots,r[\mathcal U]-1\}\xrightarrow{\sim}\{0,\ldots,d-1\}$,
@@ -4136,7 +4149,8 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_physical_truncated_symmetry_conj_adjoint_interior}
     \lean{MPOTensor.IsMPUCanonicalFormII.physicalTruncatedSymmetry_conj_adjoint_interior_eq_mpo}
     \leanok
-    \uses{def:mpu_canonical_form_ii,def:mpu_simple,def:mpug_physical_truncated_symmetry,def:mpo_family}
+    \uses{def:mpu_canonical_form_ii, def:mpu_simple, def:mpug_physical_truncated_symmetry,
+        def:mpo_family}
     Under the hypotheses of
     Theorem~\ref{thm:mpug_physical_truncated_symmetry_conj_interior}, let
     $e_L,p,k,q,e_R,H\geq0$ satisfy
@@ -4180,7 +4194,8 @@ physical-space complementary finite-chain relation, resolving
     \label{thm:mpug_group_physical_truncated_symmetry_conj_interior}
     \lean{MPOTensor.GroupFamily.IsRepresentation.physicalTruncatedSymmetry_conj_interior_eq_mpo}
     \leanok
-    \uses{def:mpug_group_representation,def:mpu_canonical_form_ii,def:mpug_physical_truncated_symmetry,thm:mpug_finite_group_source_ranks}
+    \uses{def:mpug_group_representation, def:mpu_canonical_form_ii,
+        def:mpug_physical_truncated_symmetry, thm:mpug_finite_group_source_ranks}
     Let $G$ be a finite group and let $\{\mathcal U_x\}_{x\in G}$ be a
     representation by simple injective MPU tensors of physical dimension $d$.
     For every $g\in G$ equipped with a canonical-form-II presentation and its

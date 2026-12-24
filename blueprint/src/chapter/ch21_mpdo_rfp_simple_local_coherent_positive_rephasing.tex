@@ -440,7 +440,9 @@
     \lean{MPOTensor.exists_rephased_inverseMapPhysicalSectorFactorization}
     \lean{MPOTensor.nonempty_commutingForm_of_recurrentSupport}
     \leanok
-    \uses{def:mpdo_physical_sector_rephasing,def:mpdo_eta_recurrent_support,lem:mpdo_eta_reachability_equivalence,thm:positive_rescaling_phase_unique,thm:mpdo_eta_cycle_positive_rescaling}
+    \uses{def:mpdo_physical_sector_rephasing, def:mpdo_eta_recurrent_support,
+        lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
+        thm:mpdo_eta_cycle_positive_rescaling}
     Let $(\eta_{k,h})$ be a neighboring-operator family for which every
     nonempty cyclic tensor product is positive semidefinite. Suppose, in
     addition, that every nonzero edge $k\to h$ admits a directed return path
@@ -465,7 +467,9 @@
 
 \begin{proof}
     \leanok
-    \uses{lem:mpdo_eta_reachability_equivalence,thm:positive_rescaling_phase_unique,thm:mpdo_eta_cycle_positive_rescaling,def:mpdo_physical_sector_rephasing,thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
+    \uses{lem:mpdo_eta_reachability_equivalence, thm:positive_rescaling_phase_unique,
+        thm:mpdo_eta_cycle_positive_rescaling, def:mpdo_physical_sector_rephasing,
+        thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     For a nonzero edge, choosing a directed return path and closing it with the
     edge yields a cyclic tensor product whose positive rescaling gives a scalar
     making the edge operator positive; retaining its unit-modulus part defines
@@ -500,7 +504,12 @@
 
 \begin{proof}
     \leanok
-    \uses{def:mpdo_eta_recurrent_support,thm:mpdo_cyclic_eta_posSemidef,thm:mpdo_eta_cycle_positive_rescaling,def:mpdo_zero_weight_reparameterized_inverse_map_factorization,thm:mpdo_zero_weight_reparameterized_neighboring_operator,thm:mpdo_sector_virtual_matrix_spanning,thm:mpdo_sector_support_triangle_closure,thm:positive_rescaling_phase_unique,thm:mpdo_eta_coherent_positive_choice_recurrent}
+    \uses{def:mpdo_eta_recurrent_support, thm:mpdo_cyclic_eta_posSemidef,
+        thm:mpdo_eta_cycle_positive_rescaling,
+        def:mpdo_zero_weight_reparameterized_inverse_map_factorization,
+        thm:mpdo_zero_weight_reparameterized_neighboring_operator,
+        thm:mpdo_sector_virtual_matrix_spanning, thm:mpdo_sector_support_triangle_closure,
+        thm:positive_rescaling_phase_unique, thm:mpdo_eta_coherent_positive_choice_recurrent}
     Setting the right tensor to zero in every zero-weight sector leaves the
     factorization unchanged because the left tensor already vanishes there,
     and removes every support edge incident to such a sector. Every remaining

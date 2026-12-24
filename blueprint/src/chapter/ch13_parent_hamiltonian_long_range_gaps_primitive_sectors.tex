@@ -300,7 +300,8 @@
     no spectral-gap assumption is made.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:finite_open_interaction_matrix,def:fixed_local_commutator_observable,thm:bulk_observable_algebra}
+    \uses{def:finite_open_interaction_matrix, def:fixed_local_commutator_observable,
+        thm:bulk_observable_algebra}
     Terms disjoint from the support of $X$ have zero commutator. The remaining
     terms are precisely the translates in the enlarged interval. Reindex
     their sum and use multiplicativity of the interval inclusion. Multiplying
@@ -776,7 +777,8 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:multiblock_sector_excitation_projection_limit,thm:primitive_bulk_excitation_norm_limit}
+    \uses{thm:multiblock_sector_excitation_projection_limit,
+        thm:primitive_bulk_excitation_norm_limit}
     The distinguished sector lies in the full ground space. Primitive
     convergence gives $\|B_n\psi_n\|^2\to\operatorname{Re}\eta_\alpha(X^*X)$,
     and the preceding theorem removes its full ground component. Apply the
@@ -1400,7 +1402,10 @@
     \cite[Theorem~1.1]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:interval_state_projection_estimates,thm:multiblock_bulk_observable_sector_decomposition,thm:sector_projection_sum_error_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:quasi_local_interval_observable,thm:mps_quasi_local_interval_expectation}
+    \uses{thm:interval_state_projection_estimates,
+        thm:multiblock_bulk_observable_sector_decomposition, thm:sector_projection_sum_error_decay,
+        thm:inequivalent_block_ground_space_overlap_decay, thm:quasi_local_interval_observable,
+        thm:mps_quasi_local_interval_expectation}
     On $I_n=[-n,n+1)$, put
     $w_j(n)=\varphi(j_{-n,2n+1}(p_{A_j}(2n+1)))$.
     Positivity gives real weights in $[0,1]$. The sum of the sector

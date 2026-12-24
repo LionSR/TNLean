@@ -504,7 +504,7 @@ The brick wall is the honeycomb on tori of even width and height
         TNLean.PEPS.torusArcRectangle_eq_biUnion_honeycombFace,
         TNLean.PEPS.regionBlockedTensorInjective_honeycombBrick}
     \leanok
-    \uses{def:peps_honeycomb_cluster,def:peps_open_region_contraction}
+    \uses{def:peps_honeycomb_cluster, def:peps_open_region_contraction}
     Let $G$ be a finite simple graph and $R=\{v_0,\dots,v_5\}$ a six-site cycle
     in which each $v_i$ is adjacent exactly to $v_{i-1}$, $v_{i+1}$, and one
     exterior vertex $w_i\notin R$. Then the open-region matrix $T_R$ of the
@@ -533,7 +533,7 @@ The brick wall is the honeycomb on tori of even width and height
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_honeycomb_cluster_state,thm:peps_regionInjectivityUnionClosure_of_overlap}
+    \uses{thm:peps_honeycomb_cluster_state, thm:peps_regionInjectivityUnionClosure_of_overlap}
     For any six-site hexagonal face $R$, regrouping the eighteen vertex-edge
     factors of $T_R(\mu;\sigma)$ into the six internal bonds and six crossing
     legs gives one normalized Hadamard entry $H_{ab}$ per internal bond
@@ -580,7 +580,7 @@ The brick wall is the honeycomb on tori of even width and height
         TNLean.PEPS.unpackPlaquetteSpin,
         TNLean.PEPS.honeycombPlaquettePEPS}
     \leanok
-    \uses{lem:peps_honeycomb_general_partition,def:peps_tensor}
+    \uses{lem:peps_honeycomb_general_partition, def:peps_tensor}
     For $m\ge 2$ and $n\ge 3$, let $\Gamma_{m,n}$ be the six-regular
     quotient triangular-torus simple graph on $\Z_{2m}\times\Z_n$ joining
     each plaquette cell $c=(a,b)$ (writing $s=a\bmod 2\in\{0,1\}$) to the six
@@ -624,7 +624,7 @@ The brick wall is the honeycomb on tori of even width and height
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peps_honeycomb_general_partition,thm:fundamentalTheorem_PEPS}
+    \uses{lem:peps_honeycomb_general_partition, thm:fundamentalTheorem_PEPS}
     Stepping vertically by $(a,b)\mapsto(a,b+1)$ connects every column
     $(a,\cdot)$ and stepping horizontally by
     $(a,b)\mapsto(a+1,b+(a\bmod 2))$ advances $a\mapsto a+1$, proving
@@ -1648,7 +1648,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
         TNLean.PEPS.not_isVertexInjective_rvbPEPS,
         TNLean.PEPS.not_isInjective_rvbPEPS}
     \leanok
-    \uses{def:peps_rvb_parity,def:peps_rvb_tensor,def:peps_rvb_virtual_su2,def:peps_g_injective,def:peps_torus_bond_network,def:IsVertexInjective,def:peps_injective_tensor}
+    \uses{def:peps_rvb_parity,def:peps_rvb_tensor,def:peps_rvb_virtual_su2,
+        def:peps_g_injective,def:peps_torus_bond_network,def:IsVertexInjective,
+        def:peps_injective_tensor}
     The parity operator $Z_{\mathrm{virt}}$ satisfies $Z_{\mathrm{virt}}^2=\mathbb{1}$
     and $Z_{\mathrm{virt}}V(U)=V(U)Z_{\mathrm{virt}}$ for every $U\in M_2(\C)$.
     The RVB tensor has odd virtual parity:
@@ -1749,7 +1751,8 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peps_rvb_local_su2,lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge,lem:peps_rvb_flux_closure}
+    \uses{lem:peps_rvb_local_su2,lem:peps_rvb_parity_noninjective,
+        lem:peps_torus_bond_network_gauge,lem:peps_rvb_flux_closure}
     Factoring $A=P(\mathbb{1}\otimes\mathbb{1}\otimes Y\otimes Y)$ at each site
     and reindexing the contracted half-edges rewrites
     $\ket{\Psi^{(a,b)}_{x_0,y_0}}$ as a bond network with $P$ at every site,
@@ -1789,7 +1792,8 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge,lem:peps_rvb_flux_closure}
+    \uses{lem:peps_rvb_parity_noninjective,lem:peps_torus_bond_network_gauge,
+        lem:peps_rvb_flux_closure}
     Apply Lemma~\ref{lem:peps_torus_bond_network_gauge} with $Z_{\mathrm{virt}}$
     on every leg at every site. Because $Z_{\mathrm{virt}}$ commutes with
     $Z_{\mathrm{virt}}^a$ and $Z_{\mathrm{virt}}^b$ and satisfies
@@ -1901,7 +1905,8 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
 \end{theorem}
 
 \begin{proof}\leanok
-    \uses{lem:peps_rvb_seam_deformation,thm:peps_rvb_odd_area,lem:peps_rvb_flux_closure}
+    \uses{lem:peps_rvb_seam_deformation,thm:peps_rvb_odd_area,
+        lem:peps_rvb_flux_closure}
     Assume $w\ge 3$ is even (so $w\ge 4$) and evaluate
     (\ref{eq:peps_rvb_seam_dimer}) of Lemma~\ref{lem:peps_rvb_seam_deformation}
     at $\sigma^{\mathrm{h}}(x,y)=\tau(x)$. Since $Y_{s,s}=0$ for $s\in\{0,1\}$

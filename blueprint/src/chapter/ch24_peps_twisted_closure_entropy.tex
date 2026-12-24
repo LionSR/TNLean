@@ -377,7 +377,8 @@ torus.
     inverse normalization is interpreted as inverse scalar multiplication.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_central_twist_open_gram,thm:peps_regular_twisted_cut_entropy,thm:peps_regular_open_region_projector}
+    \uses{lem:peps_central_twist_open_gram,
+        thm:peps_regular_twisted_cut_entropy,thm:peps_regular_open_region_projector}
     The observed open-region matrix is unchanged because every incident
     insertion is identity. The complementary open-region Gram matrix is
     unchanged by the preceding lemma. Substitute both identities into
@@ -404,7 +405,11 @@ torus.
     equating their global states with the vacuum.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_physical_dual_identity_insertions,lem:peps_dual_full_support_classification,lem:peps_central_twist_reduced_matrix,thm:peps_dual_flux_deformation,lem:peps_torus_labelled_regular_nonzero}
+    \uses{lem:peps_physical_dual_identity_insertions,
+        lem:peps_dual_full_support_classification,
+        lem:peps_central_twist_reduced_matrix,
+        thm:peps_dual_flux_deformation,
+        lem:peps_torus_labelled_regular_nonzero}
     Derive the native detour with identity insertions on all incident
     physical bonds. Its lifted displacement agrees with that of $p$,
     so $d(q)=d(p)$ and full-support completeness give $q\sim_Xp$.
@@ -489,7 +494,9 @@ torus.
     No centrality of the group insertions is required.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_anchored_complement_gauge,thm:peps_regular_twisted_state_nonzero,thm:peps_regular_twisted_cut_entropy,thm:peps_regular_boundary_normalization,thm:peps_regular_boundary_physical_realization,thm:peps_fixed_boundary_factor_density}
+    \uses{lem:peps_anchored_complement_gauge,thm:peps_regular_twisted_state_nonzero,
+        thm:peps_regular_twisted_cut_entropy,thm:peps_regular_boundary_normalization,
+        thm:peps_regular_boundary_physical_realization,thm:peps_fixed_boundary_factor_density}
     Construct the complementary tree gauge, extend it by the identity on
     the observation region, and preserve the actual physical vector.
     The resulting complementary tree is a common connected untwisted
@@ -538,7 +545,8 @@ torus.
     safe exterior collar. The group element may be noncentral.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_physical_forbidden_dual_plaquettes,def:peps_integer_exterior_collar_graph}
+    \uses{def:peps_physical_forbidden_dual_plaquettes,
+        def:peps_integer_exterior_collar_graph}
     Both unoccupied endpoints of a safe collar edge are near one common
     occupied center. This center is a corner of one of the two dual
     plaquettes adjacent to the crossed physical bond. At least one such
@@ -563,7 +571,10 @@ torus.
     derived from the actual exterior collar.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_flux_safe_collar_untwisted,thm:peps_torus_integer_cell_lift,thm:peps_integer_boundary_contour_connected,thm:peps_torus_region_boundary_lift}
+    \uses{lem:peps_flux_safe_collar_untwisted,
+        thm:peps_torus_integer_cell_lift,
+        thm:peps_integer_boundary_contour_connected,
+        thm:peps_torus_region_boundary_lift}
     Choose one planar integer-cell lift with simply connected occupied
     union whose exterior collar projects outside the physical region.
     Its safe exterior graph is connected. Project that graph into the
@@ -585,7 +596,10 @@ torus.
     Both actual native cuts are nonzero.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_flux_untwisted_boundary_component,lem:peps_flux_avoiding_incident_identity,lem:peps_anchored_twist_density,thm:peps_torus_simply_connected_complement,def:peps_dual_flux_cut}
+    \uses{lem:peps_flux_untwisted_boundary_component,
+        lem:peps_flux_avoiding_incident_identity,
+        lem:peps_anchored_twist_density,
+        thm:peps_torus_simply_connected_complement,def:peps_dual_flux_cut}
     The exterior collar supplies an untwisted component joining all
     complementary boundary endpoints, and avoidance supplies identity
     on the observed incident bonds for the same path. Simple connectedness
@@ -615,7 +629,9 @@ torus.
     The insertion element may be noncentral and the winding is unrestricted.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_native_avoiding_flux_density,lem:peps_dual_full_support_classification,lem:peps_simply_connected_dual_avoidance,thm:peps_dual_flux_deformation}
+    \uses{lem:peps_native_avoiding_flux_density,
+        lem:peps_dual_full_support_classification,
+        lem:peps_simply_connected_dual_avoidance,thm:peps_dual_flux_deformation}
     Construct a dual detour avoiding the computed forbidden plaquettes
     with the same lifted displacement as the original path. Full-support
     homotopy completeness gives $q\sim_Xp$. Virtual invariance gives
@@ -673,7 +689,8 @@ torus.
     The insertion element is arbitrary and winding is unrestricted.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:peps_native_noncentral_flux_density,lem:peps_cut_density_subregion}
+    \uses{lem:peps_native_noncentral_flux_density,
+        lem:peps_cut_density_subregion}
     The native flux-density result gives equal normalized densities and
     nonzero cuts on $S$. The marginal identity passes the equality to $R$.
     Nonzero cuts on $S$ imply nonzero coefficient vectors, and therefore
@@ -749,7 +766,11 @@ torus.
     $R^c$ and no simple-connectedness assumption on $R$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peps_closed_walk_class_physical_measurement,thm:peps_physical_cut_column_action,thm:peps_regular_twisted_state_nonzero,thm:peps_regular_torus_incident_isometry,def:peps_dual_flux_cut}
+    \uses{thm:peps_closed_walk_class_physical_measurement,
+        thm:peps_physical_cut_column_action,
+        thm:peps_regular_twisted_state_nonzero,
+        thm:peps_regular_torus_incident_isometry,
+        def:peps_dual_flux_cut}
     By Lemma~\ref{thm:peps_closed_walk_class_physical_measurement}, the
     complete observed closed-walk measurement has a projector $Q$ onto the
     holonomy class of $u$. Applying
@@ -797,7 +818,9 @@ torus.
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:peps_annular_flux_observation,lem:peps_wilson_density_obstruction,thm:peps_dual_flux_orientation}
+    \uses{def:peps_annular_flux_observation,
+        lem:peps_wilson_density_obstruction,
+        thm:peps_dual_flux_orientation}
     Finite verification checks that all eight physical corners of $(1,1)$ and
     $(5,1)$ lie outside $R$. The support of $w$ induces a connected subgraph of
     the $7\times 7$ torus. The path $p$ crosses only the four downward bonds

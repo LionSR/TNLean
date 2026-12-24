@@ -25,7 +25,8 @@ is recorded in
         MPSTensor.continuous_hamiltonian_parentChainInteraction_family_of_groundProjection,
         MPSTensor.continuous_hamiltonian_parentRingInteraction_family_of_groundProjection}
     \leanok
-    \uses{def:ground_space_map_es,def:ground_space_es,def:open_parent_hamiltonian_es,def:parent_hamiltonian}
+    \uses{def:ground_space_map_es, def:ground_space_es, def:open_parent_hamiltonian_es,
+        def:parent_hamiltonian}
     Let $x\mapsto A_x$ be a continuous family of tensors. For fixed $L$, the
     boundary map $X\mapsto\sum_\sigma\operatorname{tr}(A_{x,\sigma}X)\lvert\sigma\rangle$
     on $L$ sites is continuous in $x$. If every $A_x$ is $L$-block injective,
@@ -37,7 +38,8 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{thm:ground_space_map_es_single,thm:ground_space_map_es_injective_block,thm:ground_space_map_es_injective_range_projector,lem:local_term_es_average}
+    \uses{thm:ground_space_map_es_single, thm:ground_space_map_es_injective_block,
+        thm:ground_space_map_es_injective_range_projector, lem:local_term_es_average}
     Each matrix entry of the boundary map is a trace of a fixed product of
     tensor letters. Block injectivity makes the boundary map injective, and its
     range is the local ground space, so
@@ -207,7 +209,8 @@ is recorded in
 
 \begin{proof}
     \leanok
-    \uses{def:block_ground_space_map,thm:block_ground_space_map_injective,thm:compact_kernel_gap,thm:block_word_span_propagation}
+    \uses{def:block_ground_space_map, thm:block_ground_space_map_injective, thm:compact_kernel_gap,
+        thm:block_word_span_propagation}
     The joint boundary map has fixed domain, is injective, and has range
     equal to the sum of the local block spaces. Its range projection
     therefore depends continuously on the parameter. Restricting the

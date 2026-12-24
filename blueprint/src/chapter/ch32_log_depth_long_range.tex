@@ -113,7 +113,7 @@ depth $O(q)$.
     \label{thm:ldp_window_ghz_measurement}
     \lean{MPSPreparation.exists_isOneRoundConversion_windowGHZState}
     \leanok
-    \uses{def:ldp_window_ghz_state,def:qc_measurement_preparation,lem:ldp_block_layers_configurations,lem:ldp_block_shift}
+    \uses{def:ldp_window_ghz_state, def:qc_measurement_preparation, lem:ldp_block_layers_configurations, lem:ldp_block_shift}
     Let $r_1\geq2$. There is $C$ such that for every ring of $N$ sites cut into
     $M\geq1$ blocks of lengths $3r_1\leq\ell_k\leq L$ and every unit vector
     $\alpha$ on $(\C^d)^{\otimes r_1}$, the GHZ-type state on the registers of
@@ -176,7 +176,7 @@ depth $O(q)$.
         MPSPreparation.SparseRegister.gate_interior,
         MPSPreparation.SparseRegister.padding_conj_gates}
     \leanok
-    \uses{thm:ldp_window_ghz_measurement,def:qc_measurement_rounds}
+    \uses{thm:ldp_window_ghz_measurement, def:qc_measurement_rounds}
     Fix $d\ge1$ and $r_1\ge2$. There is $C$ such that, for every cyclic
     partition into $M\ge1$ blocks of lengths $\ell_k\ge3r_1$ and every unit
     vector $\alpha$ on $(\C^d)^{\otimes r_1}$, the GHZ-type state of

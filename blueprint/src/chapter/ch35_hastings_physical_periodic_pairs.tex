@@ -190,7 +190,9 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     \label{thm:hastings05_degenerate_periodic_pairs}
     \lean{TNLean.MPS.AreaLaw.LocalSolution.degeneratePeriodicFilteredPair_properties}
     \leanok
-    \uses{thm:hastings05_physical_periodic_pairs,lem:hastings05_periodic_ring_sphere,lem:hastings05_projection_gap_transfer}
+    \uses{thm:hastings05_physical_periodic_pairs,
+        lem:hastings05_periodic_ring_sphere,
+        lem:hastings05_projection_gap_transfer}
     Under the periodic-ring Hamiltonian hypotheses of
     Lemma~\ref{thm:hastings05_physical_periodic_pairs}, drop the uniqueness
     assumption and suppose only that $H=\sum_i h_i$ has spectral gap
@@ -396,7 +398,10 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     \lean{TNLean.MPS.AreaLaw.LocalSolution.mkDyadicProjectionHierarchy,
         TNLean.MPS.AreaLaw.LocalSolution.HasPeriodicHierarchyTTN}
     \leanok
-    \uses{def:hastings05_dyadic_hierarchy_ttn,def:hastings05_constructed_hierarchy,thm:hastings05_supersite_final_states,def:hastings05_retained_tree}
+    \uses{def:hastings05_dyadic_hierarchy_ttn,
+        def:hastings05_constructed_hierarchy,
+        thm:hastings05_supersite_final_states,
+        def:hastings05_retained_tree}
     Every constructed supersite projection hierarchy of Hermitian dyadic-block
     edge operators forms a dyadic projection hierarchy in the sense of
     Definition~\ref{def:hastings05_dyadic_hierarchy_ttn}. For a truncated
@@ -421,7 +426,9 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     \label{thm:hastings05_physical_periodic_ttn}
     \lean{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_isometricTTN}
     \leanok
-    \uses{def:hastings05_periodic_hierarchy_ttn,thm:hastings05_hierarchy_ttn,thm:hastings_periodic_physical_hierarchy}
+    \uses{def:hastings05_periodic_hierarchy_ttn,
+        thm:hastings05_hierarchy_ttn,
+        thm:hastings_periodic_physical_hierarchy}
     Fix $R\ge0$, $J>0$, and $\Delta>0$. There exist constants $c_1,\eta>0$ and
     $C\ge0$, independent of chain length, with the following property. Let
     $H=\sum_{i=0}^{M-1} g_i$ be a Hermitian local Hamiltonian on a nonempty
@@ -447,7 +454,9 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     $n$~\cite{gap:hastings05_two_dim_ground_basis,gap:hastings05_hierarchical_energy}.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:hastings05_projection_gap_transfer,thm:hastings05_hierarchy_ttn,thm:hastings_periodic_physical_hierarchy}
+    \uses{lem:hastings05_projection_gap_transfer,
+        thm:hastings05_hierarchy_ttn,
+        thm:hastings_periodic_physical_hierarchy}
     Let $P_0$ be the orthogonal projection onto $K_0$.
     Lemma~\ref{lem:hastings05_projection_gap_transfer} gives the rank-$n$
     quadratic gap~(\ref{eq:hastings05_rankn_quad_gap}) and $\tr(P_0)=n$,
@@ -469,7 +478,9 @@ hierarchy~\cite{gap:hastings05_hierarchical_projection,gap:hastings05_hierarchic
     \label{cor:hastings05_unique_ground_periodic_ttn}
     \lean{TNLean.MPS.AreaLaw.LocalSolution.exists_periodicPhysicalHierarchy_of_isGapped_isometricTTN}
     \leanok
-    \uses{def:hastings05_periodic_hierarchy_ttn,thm:hastings05_hierarchy_ttn,thm:hastings_periodic_unique_ground_hierarchy}
+    \uses{def:hastings05_periodic_hierarchy_ttn,
+        thm:hastings05_hierarchy_ttn,
+        thm:hastings_periodic_unique_ground_hierarchy}
     Fix $R\ge0$, $J>0$, and $\Delta>0$. There exist constants $c_1,\eta>0$ and
     $C\ge0$, independent of chain length, such that whenever
     $H=\sum_{i=0}^{M-1} g_i$ on a nonempty periodic chain satisfies the local

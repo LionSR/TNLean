@@ -33,7 +33,8 @@ concern these given tensors; the constants may depend on them.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_mixed_support_continuity,thm:mpo_mixed_extended_open_kernel,thm:compact_kernel_gap}
+    \uses{thm:mpo_mixed_support_continuity, thm:mpo_mixed_extended_open_kernel,
+        thm:compact_kernel_gap}
     Extension by exterior identities and a fixed permutation of the
     physical coordinates preserve operator continuity. Summing the
     finitely many nonwrapping terms gives continuity of the open sum.
@@ -75,7 +76,10 @@ concern these given tensors; the constants may depend on them.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:asymex_absorbing_compression,thm:mpo_mixed_first_support,thm:mpo_mixed_second_endpoint_comparison,thm:mpo_mixed_interior,thm:mpo_mixed_periodic_endpoint_gaps,thm:mpv_ne_zero_blk_injective,thm:chain_ground_space_eq_mpv_blk,thm:compact_kernel_gap}
+    \uses{lem:asymex_absorbing_compression, thm:mpo_mixed_first_support,
+        thm:mpo_mixed_second_endpoint_comparison, thm:mpo_mixed_interior,
+        thm:mpo_mixed_periodic_endpoint_gaps, thm:mpv_ne_zero_blk_injective,
+        thm:chain_ground_space_eq_mpv_blk, thm:compact_kernel_gap}
     At zero, every weighted letter is right-absorbed by the first
     virtual corner. Compressing a nonempty product into that corner
     preserves its trace and gives the embedded endpoint product.
@@ -102,7 +106,10 @@ concern these given tensors; the constants may depend on them.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:mpo_mixed_open_endpoint_gaps,thm:mpo_mixed_interior,thm:open_parent_hamiltonian_kernel_ground_space,thm:mpo_mixed_open_gap_continuity,thm:mpo_mixed_periodic_endpoint_gaps,thm:parent_hamiltonian_gap_from_open_knabe_block,thm:mpo_mixed_periodic_line_continuity}
+    \uses{thm:mpo_mixed_open_endpoint_gaps, thm:mpo_mixed_interior,
+        thm:open_parent_hamiltonian_kernel_ground_space, thm:mpo_mixed_open_gap_continuity,
+        thm:mpo_mixed_periodic_endpoint_gaps, thm:parent_hamiltonian_gap_from_open_knabe_block,
+        thm:mpo_mixed_periodic_line_continuity}
     At either endpoint, its derived eventual open gap gives a window
     with $m\geq2$ local terms and $m+1$ sites whose gap $\eta$ satisfies
     $1<m\eta$. In the interior, injectivity gives such a strict

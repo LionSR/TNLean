@@ -15,6 +15,7 @@
     characterization.
 \end{proof}
 
+
 \begin{lemma}[A reference span from approximants to a basis]
     \label{thm:mps_basis_reference_subspace}
     \lean{TNLean.MPS.AreaLaw.exists_reference_subspace_of_isOpenMPS_basis_approximations}
@@ -99,6 +100,8 @@
     bound gives (\ref{eq:physical_reference_accuracy}) and
     (\ref{eq:physical_reference_bond}).
 \end{proof}
+
+
 
 \begin{lemma}[Collective trimming on an arbitrary interval]
     \label{thm:interval_trimming_reference}
@@ -190,6 +193,7 @@
     canonical configuration identification carries the constructed
     candidate to the stated parent interval and preserves dimension.
 \end{proof}
+
 
 \begin{definition}[Balanced recursive interval spaces]
     \label{def:balanced_interval_spaces}
@@ -369,6 +373,7 @@
     Definition~\ref{def:balanced_interval_spaces} to this operation.
 \end{definition}
 
+
 \begin{definition}[Guarded failure at an actual node]
     \label{def:guarded_interval_failure}
     \lean{TNLean.MPS.AreaLaw.guardedIntervalFailure}
@@ -412,6 +417,7 @@
     the set inclusion. Only descendants of the specified root are used.
 \end{proof}
 
+
 \begin{lemma}[Geometry of the listed internal intervals]
     \label{thm:balanced_interval_merge_bounds}
     \lean{TNLean.MPS.AreaLaw.bounds_of_mem_balancedIntervalMergeList}
@@ -428,6 +434,7 @@
     apply the induction hypothesis to its list. The root has length
     greater than $w$ by the subdivision rule.
 \end{proof}
+
 
 \begin{lemma}[Joint Borel projection of the actual sampled tree]
     \label{lem:borel_canonical_interval_sampling_tree}
@@ -488,6 +495,7 @@ These statements concern the literal existing sampled recursion. They do
 not assume a measurable subspace family, an independent replacement for
 an actual child, or a local probability bound. Summing conditional failure
 probabilities remains a separate argument.
+
 
 \begin{lemma}[A conditional bound for guarded and root failures]
     \label{thm:balanced_interval_failure_probability}
@@ -577,6 +585,7 @@ finite product of samples; the same estimate applies.
     $Q$-failure. Thus its two children satisfy $P$ and the parent fails
     $P$, giving the required guarded failure in the unchanged union.
 \end{proof}
+
 
 \begin{lemma}[Joint failure under independent coordinate laws]
     \label{lem:independent_interval_joint_failure_probability}
@@ -671,6 +680,7 @@ finite product of samples; the same estimate applies.
     the Borel parent-success event.
 \end{proof}
 
+
 \begin{lemma}[A true guarded section of the canonical sampled parent]
     \label{thm:canonical_guarded_sampling_section}
     \lean{TNLean.MPS.AreaLaw.rankUnitaryHaar_guarded_canonicalIntervalSamplingTree_update_le}
@@ -703,6 +713,7 @@ finite product of samples; the same estimate applies.
     fixed-child parent. Monotonicity of measure and the given estimate
     prove the bound. The seed and original target are unchanged throughout.
 \end{proof}
+
 
 \begin{lemma}[Conditional joint success of the actual canonical hierarchy]
     \label{thm:canonical_interval_joint_probability}
@@ -767,6 +778,7 @@ finite product of samples; the same estimate applies.
     dimension, and an orthonormal basis spans it.
 \end{proof}
 
+
 \begin{lemma}[Full-interval generators and native matrix product states]
     \label{lem:full_interval_mps_span}
     \lean{TNLean.MPS.AreaLaw.fullIntervalRead,
@@ -791,6 +803,7 @@ finite product of samples; the same estimate applies.
     the actual finite image of the recorded generators; its cardinality
     is at most $n$, including repeated or zero generators.
 \end{proof}
+
 
 \begin{lemma}[Whole-interval viability in native coordinates]
     \label{lem:full_interval_viability}
@@ -892,6 +905,7 @@ recursive root remains a separate step.
     gives the recorded-vector rank bound.
 \end{proof}
 
+
 \begin{lemma}[The physical raw-filter step at the same root]
     \label{lem:physical_dg_native_root_filter_trim}
     \lean{TNLean.MPS.AreaLaw.fullIntervalFilterTrimStep_normalized_affine_eq_raw,
@@ -937,6 +951,7 @@ recursive root remains a separate step.
     The normalized recurrence replaces the printed multiplicative overlap
     gain as described in~\cite{gap:alvv16_final_filter_gain}.
 \end{proof}
+
 
 \begin{lemma}[Literal finite filter-and-trim iterates]
     \label{lem:full_interval_filter_trim_iterates}
@@ -992,6 +1007,7 @@ recursive root remains a separate step.
     the recorded-generator conclusion applies.
 \end{proof}
 
+
 \begin{lemma}[Arbitrary logarithmic step count and printed final refinement]
     \label{lem:physical_dg_printed_refinement_steps}
     \lean{TNLean.MPS.AreaLaw.physical_dg_filterTrimIterate_of_log_bound_isCloseTo,
@@ -1037,6 +1053,7 @@ recursive root remains a separate step.
     $n_{\mathrm{printed}}\ge 1$ and
     $n_{\mathrm{printed}}\ge(4/c)\log(1/\delta)$.
 \end{proof}
+
 
 \begin{lemma}[A native bond bound after a positive trimming iterate]
     \label{lem:full_interval_trim_native_mps}

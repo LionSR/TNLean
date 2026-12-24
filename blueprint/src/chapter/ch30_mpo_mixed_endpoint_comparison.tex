@@ -155,7 +155,9 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:periodic-fixed-interaction,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical,lem:local_term_es_average,lem:transported_es_positive,thm:compact_parent_gap}
+    \uses{def:periodic-fixed-interaction, thm:periodic-fixed-interaction-order,
+        thm:periodic-fixed-interaction-canonical, lem:local_term_es_average,
+        lem:transported_es_positive, thm:compact_parent_gap}
     On a ring of length $N\geq 2$, translating $R_0$ to bond $i$ equals
     translating $R_1$ to bond $i-1$, and translating $C_1$ to bond $i$ equals
     translating $C_0$ to bond $i+1$. Order preservation of cyclic extension
@@ -208,7 +210,12 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:periodic-fixed-interaction,thm:mpo_mixed_endpoint_projector_comparison,thm:mpo_mixed_second_endpoint_comparison,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical,lem:local_term_es_average,lem:transported_es_positive,thm:parent_ring_ground_space_kernel,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:ground_space_unique_periodic,thm:mpo_mixed_first_support,thm:compact_parent_gap}
+    \uses{def:periodic-fixed-interaction, thm:mpo_mixed_endpoint_projector_comparison,
+        thm:mpo_mixed_second_endpoint_comparison, thm:periodic-fixed-interaction-order,
+        thm:periodic-fixed-interaction-canonical, lem:local_term_es_average,
+        lem:transported_es_positive, thm:parent_ring_ground_space_kernel,
+        thm:parent_hamiltonian_kernel_eq_chain_ground_space, thm:ground_space_unique_periodic,
+        thm:mpo_mixed_first_support, thm:compact_parent_gap}
     A missing outer row sector on one edge is an inner row sector of
     the previous edge; a missing outer column sector is an inner column
     sector of the next edge. Cyclic extension preserves order by

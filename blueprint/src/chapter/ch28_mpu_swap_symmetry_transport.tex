@@ -64,7 +64,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:threeMPU2_chain_formulas,thm:mpu_pointwise_symmetry_invariance_comparison}
+    \uses{thm:threeMPU2_chain_formulas, thm:mpu_pointwise_symmetry_invariance_comparison}
     The swap satisfies
     $S_N^2=I$, $S_N^\dagger=S_N^{\mathsf T}=S_N$, and
     $\overline{S_N}=S_N$. Consequently, for every $N>0$,
@@ -240,7 +240,9 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:mpu_positive_block_symmetry_path_transport,thm:mpu_pointwise_symmetry_invariance_comparison,thm:mpu_one_sided_swap_invariance,thm:threeMPU2_chain_formulas}
+    \uses{thm:mpu_positive_block_symmetry_path_transport,
+        thm:mpu_pointwise_symmetry_invariance_comparison, thm:mpu_one_sided_swap_invariance,
+        thm:threeMPU2_chain_formulas}
     Blocking identifies the sitewise swap with
     $B_N=(\mathbb S^{\otimes k})^{\otimes N}$. Reindexing the original
     $Nk$ physical sites preserves adjunction, transposition, and

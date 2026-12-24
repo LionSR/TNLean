@@ -26,7 +26,8 @@
     \label{lem:mpug_action_scalar_local}
     \lean{MPOTensor.GroupFamily.ActionData.eq_lSymbol_of_isDressedProportional}
     \leanok
-    \uses{thm:mpug_dressed_proportionality,thm:mpug_single_block_l_symbol_spec}
+    \uses{thm:mpug_dressed_proportionality,
+        thm:mpug_single_block_l_symbol_spec}
     Let $L,R$ be the two action trees of a normal invariant state of positive
     bond dimension. If $LB^w=zRB^w$ for every sufficiently long word $w$, then
     $z$ is the state's selected $L$-symbol.
@@ -94,7 +95,7 @@
         ControlledZGauging.complexOfRing_combinedRationalProduct,
         ControlledZGauging.combinedFusionData}
     \leanok
-    \uses{def:mpug_controlled_z_rational_reductions,lem:mpug_reduction_coefficient_map}
+    \uses{def:mpug_controlled_z_rational_reductions, lem:mpug_reduction_coefficient_map}
     The rational tensors and their stacked products map entrywise to the
     complex tensors of the combined family and their products. The displayed
     caps give fusion reductions for the family, and every reduction equation
@@ -138,7 +139,8 @@
         ControlledZGauging.fixesMPV_combinedFamily_of_eq_simpsState}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_simps_to_mps,def:mpug_simps_symmetry_spanning,def:mpug_controlled_z_rational_reductions}
+    \uses{def:mpug_simps_to_mps, def:mpug_simps_symmetry_spanning,
+        def:mpug_controlled_z_rational_reductions}
     Let $B$ be the canonical lifting~(\ref{eq:mpug_simps_to_mps_def}) of a
     split-index tensor $S^{a,b}\in\MN{D_S}$.
     \begin{enumerate}
@@ -202,7 +204,8 @@
         ControlledZGauging.simpsActionData_actV_eq_smul_fuseV}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_simps_to_mps,def:mpug_simps_symmetry_spanning,lem:mpug_controlled_z_explicit_reductions}
+    \uses{def:mpug_simps_to_mps, def:mpug_simps_symmetry_spanning,
+        lem:mpug_controlled_z_explicit_reductions}
     Let $S^{a,b}\in\MN{D_S}$ be split-index symmetric under a projective
     representation $\rho$ of $\Z_2\times\Z_2$ with factor system $\omega$, and
     let $B$ be its canonical lifting~(\ref{eq:mpug_simps_to_mps_def}). For
@@ -291,7 +294,8 @@
     \lean{MPOTensor.GroupFamily.ActionData.exists_lSymbol_eq_coboundary_mul_of_sameMPV₂Pos}
     \leanok
     \discussion{10521}
-    \uses{thm:mps_equality_reduction_exists,thm:mpug_dressed_proportionality,thm:mpug_single_block_l_symbol_spec}
+    \uses{thm:mps_equality_reduction_exists, thm:mpug_dressed_proportionality,
+        thm:mpug_single_block_l_symbol_spec}
     Let $O_g$ ($g\in G$) be a group family of matrix product operators with
     fusion reductions $F^<_{g,h}$. Let $B$ be a (not necessarily normal)
     $O$-invariant matrix product tensor equipped with action reductions
@@ -389,7 +393,9 @@
         ControlledZGauging.simps_pair_relativeLSymbol_H2π_eq_zero_iff}
     \leanok
     \discussion{10521}
-    \uses{lem:mpug_simps_to_mps_state_invariance,lem:mpug_simps_action_data,lem:mpug_l_symbol_reduction_transport,lem:mpug_relative_l_gauge,lem:mpug_trivial_split_index,lem:mpo_sec6_klein_h2}
+    \uses{lem:mpug_simps_to_mps_state_invariance, lem:mpug_simps_action_data,
+        lem:mpug_l_symbol_reduction_transport, lem:mpug_relative_l_gauge,
+        lem:mpug_trivial_split_index, lem:mpo_sec6_klein_h2}
     Following \cite[Section~6.3]{Stephen2024SIMPS} and
     \cite[line~3970]{FrancoRubio2025MPUGauging}, let $S^{a,b}\in\MN{D_S}$
     ($D_S>0$) be any split-index symmetric tensor under a projective
@@ -470,7 +476,11 @@
         ControlledZGauging.not_exists_mpoPointwiseNormalMPSGroundPath_blockFin_simps_zeroState_of_H2π_ne_zero}
     \leanok
     \discussion{10521}
-    \uses{lem:mpug_simps_to_mps_state_invariance,thm:mpug_simps_relative_l_bridge,def:mpug_mpo_pointwise_ground_path,thm:mpug_mpo_pointwise_ground_path_invariance,lem:mpug_l_symbol_blocking}
+    \uses{lem:mpug_simps_to_mps_state_invariance,
+        thm:mpug_simps_relative_l_bridge,
+        def:mpug_mpo_pointwise_ground_path,
+        thm:mpug_mpo_pointwise_ground_path_invariance,
+        lem:mpug_l_symbol_blocking}
     Let $S_1,S_2$ be split-index symmetric tensors of positive dimensions with
     projective factor systems $\omega_1,\omega_2$ satisfying
     $[\omega_1]\ne[\omega_2]$ in $H^2(\Z_2\times\Z_2,\C^\times)$, and let
@@ -625,7 +635,7 @@
         ControlledZGauging.exists_normal_actTensor_edgeMPU}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_edge_mpu,lem:mpug_edge_mpu_unitary}
+    \uses{def:mpug_edge_mpu, lem:mpug_edge_mpu_unitary}
     Let $(Q_0,Q_1,\Phi)$ be bond-two commuting-gate edge data on $\C^d$ with
     tensor $W$.
     \begin{enumerate}
@@ -709,7 +719,7 @@
         ControlledZGauging.hamiltonian_edgeConj3}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_edge_conj3,lem:mpug_edge_mpu_unitary}
+    \uses{def:mpug_edge_conj3, lem:mpug_edge_mpu_unitary}
     Let $(Q_0,Q_1,\Phi)$ be bond-two commuting-gate edge data on $\C^d$ with
     tensor $W$.
     \begin{enumerate}
@@ -790,7 +800,7 @@
         ControlledZGauging.exists_disentangled_injective_rep}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_toffoli_disentangling,def:mpug_simps_to_mps,lem:mpo_sec6_klein_h2}
+    \uses{def:mpug_toffoli_disentangling, def:mpug_simps_to_mps, lem:mpo_sec6_klein_h2}
     \begin{enumerate}
         \item If $E^\dagger E=\Id$, then $(E^{[L]})^\dagger E^{[L]}=\Id$; in
               particular $J^\dagger J=\Id$. For every matrix product tensor
@@ -879,7 +889,7 @@
         ControlledZGauging.block_combined_intertwine_entry}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_blocked_toffoli_split,lem:mpug_edge_mpu_unitary}
+    \uses{def:mpug_blocked_toffoli_split, lem:mpug_edge_mpu_unitary}
     Fix $L_0>0$ and set $E_{\mathrm{blk}}=T_{\mathrm{int}}^{(L_0)} J^{[L_0]}\in M_{4^{L_0},2^{L_0}}(\C)$.
     \begin{enumerate}
         \item $T_{\mathrm{int}}^{(L_0)}$ is a unitary involution, and for every
@@ -1006,7 +1016,7 @@
         ControlledZGauging.extFusionData}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_blocked_toffoli_split,def:mpug_controlled_z_rational_reductions}
+    \uses{def:mpug_blocked_toffoli_split, def:mpug_controlled_z_rational_reductions}
     Let $E_1,E_2\in M_{m,n}(\C)$ be orthogonal isometries
     ($E_1^\dagger E_1=E_2^\dagger E_2=\Id_n$, $E_1^\dagger E_2=0$). For any
     $X\in\MN{n}$ and scalar $c\in\C$, define the subspace extension
@@ -1047,7 +1057,10 @@
         ControlledZGauging.extFamily_isNormalRepresentation}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_extended_combined_family,lem:mpug_blocked_toffoli_relations,lem:mpug_edge_mpu_onsite_normal,lem:mpug_mpo_intertwining_transport}
+    \uses{def:mpug_extended_combined_family,
+        lem:mpug_blocked_toffoli_relations,
+        lem:mpug_edge_mpu_onsite_normal,
+        lem:mpug_mpo_intertwining_transport}
     Under the hypotheses of Definition~\ref{def:mpug_extended_combined_family}:
     \begin{enumerate}
         \item For every $X\in\MN{4^{L_0}}$ and $c\in\C$,
@@ -1100,7 +1113,7 @@
     \lean{ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_mpo_intertwining_embedding,def:mpug_mpo_pointwise_ground_path}
+    \uses{def:mpug_mpo_intertwining_embedding, def:mpug_mpo_pointwise_ground_path}
     Following \cite[Sections~3.4 and~6.3]{Stephen2024SIMPS},
     \cite[line~3970]{FrancoRubio2025MPUGauging}, and
     \cite[Section~5]{GarreRubio2023MPOSym}, two qubit matrix product tensors
@@ -1123,7 +1136,11 @@
         ControlledZGauging.IsSameCombinedSymmetryPointwiseMPSPhase.H2π_eq}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_simps_pointwise_phase,lem:mpug_mpo_intertwining_transport,lem:mpug_l_symbol_blocking,thm:mpug_mpo_pointwise_ground_path_invariance,thm:mpug_simps_relative_l_bridge}
+    \uses{def:mpug_simps_pointwise_phase,
+        lem:mpug_mpo_intertwining_transport,
+        lem:mpug_l_symbol_blocking,
+        thm:mpug_mpo_pointwise_ground_path_invariance,
+        thm:mpug_simps_relative_l_bridge}
     \begin{enumerate}
         \item Any direct $L$-blocked combined-symmetric pointwise-normal
               exact-MPS ground path ($L>0$) between $A_1^{[L]}$ and $A_2^{[L]}$
@@ -1161,7 +1178,18 @@
         ControlledZGauging.not_isSameCombinedSymmetryPointwiseMPSPhase_stateTensor_zeroState}
     \leanok
     \discussion{10521}
-    \uses{def:mpug_simps_pointwise_phase,lem:mpug_trivial_split_index,lem:mpug_controlled_z_combined_class,lem:mpug_simps_pointwise_phase_necessity,lem:mpug_edge_mpu_onsite_normal,lem:mpug_edge_conj3_properties,lem:mpug_block_isometry_and_disentangled_rep,lem:mpug_extended_combined_family_properties,cor:uniform_injective_blocking_normal_bnt,thm:spt_exact_phase_unitary_preparation,thm:spt_unitary_factor_alignment,def:spt_common_physical_injective_ground_path}
+    \uses{def:mpug_simps_pointwise_phase,
+        lem:mpug_trivial_split_index,
+        lem:mpug_controlled_z_combined_class,
+        lem:mpug_simps_pointwise_phase_necessity,
+        lem:mpug_edge_mpu_onsite_normal,
+        lem:mpug_edge_conj3_properties,
+        lem:mpug_block_isometry_and_disentangled_rep,
+        lem:mpug_extended_combined_family_properties,
+        cor:uniform_injective_blocking_normal_bnt,
+        thm:spt_exact_phase_unitary_preparation,
+        thm:spt_unitary_factor_alignment,
+        def:spt_common_physical_injective_ground_path}
     Let $S_1,S_2$ ($D_1,D_2>0$) be split-index symmetric tensors under
     projective representations $\rho_1,\rho_2$ of $\Z_2\times\Z_2$ with factor
     systems $\omega_1,\omega_2$, and let $A_1,A_2$ ($D_{A_1},D_{A_2}>0$) be

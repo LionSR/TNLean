@@ -492,7 +492,8 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \label{lem:qca_shift_one_invariance}
     \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_shiftOne}
     \leanok
-    \uses{def:qca_regrouping,def:qca_propagates_within,def:qca_gnvw_index}
+    \uses{def:qca_regrouping,def:qca_propagates_within,
+        def:qca_gnvw_index}
     For every nearest-neighbour star-automorphism $\omega$ of $\mathcal A(d)$,
     the one-site shifted regrouping $\omega_{f_1}$ has the same GNVW index:
     \begin{align}
@@ -502,7 +503,10 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,lem:qca_image_pair_adjacent_generation,lem:qca_physical_pair_adjacent_generation,thm:qca_gnvw_index_dimtransfer}
+    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
+        lem:qca_image_pair_adjacent_generation,
+        lem:qca_physical_pair_adjacent_generation,
+        thm:qca_gnvw_index_dimtransfer}
     Let $\widehat{\mathcal R}_y\subset\mathcal A(d)$ be the embedded support
     algebras of $\omega$ of matrix sizes $r(y)$, and let
     $\widehat{\mathcal S}_y\subset\mathcal A(D_{f_1})$ be those of
@@ -540,7 +544,8 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \label{lem:qca_wide_cell_regrouping}
     \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_regroup_of_gap_four_even_ends}
     \leanok
-    \uses{def:qca_regrouping,def:qca_propagates_within,def:qca_gnvw_index}
+    \uses{def:qca_regrouping,def:qca_propagates_within,
+        def:qca_gnvw_index}
     Let $g\colon\mathbb Z\to\mathbb Z$ be strictly increasing with
     $g(n)+4\le g(n+1)$ for all $n\in\mathbb Z$ and with $g(0)$ and $g(2)$ both
     even. Then
@@ -551,7 +556,10 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,lem:qca_image_pair_adjacent_generation,lem:qca_physical_pair_adjacent_generation,thm:qca_gnvw_index_dimtransfer}
+    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
+        lem:qca_image_pair_adjacent_generation,
+        lem:qca_physical_pair_adjacent_generation,
+        thm:qca_gnvw_index_dimtransfer}
     Write $g(0)=2k$, $b=g(1)$, and $g(2)=2m$ with $k+1<m$. Induction using the
     adjacent-generation identities (\ref{eq:qca_image_pair_adjacent_generation})
     and (\ref{eq:qca_physical_pair_adjacent_generation}) gives
@@ -597,7 +605,8 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \label{thm:qca_regrouping_invariance}
     \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_regroup}
     \leanok
-    \uses{def:qca_regrouping,def:qca_propagates_within,def:qca_gnvw_index}
+    \uses{def:qca_regrouping,def:qca_propagates_within,
+        def:qca_gnvw_index}
     For every site-dependent dimension profile
     $d\colon\mathbb Z\to\mathbb N_{>0}$, every nearest-neighbour
     star-automorphism $\omega$ of $\mathcal A(d)$, and every strictly
@@ -609,7 +618,8 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,lem:qca_shift_one_invariance,lem:qca_wide_cell_regrouping}
+    \uses{lem:qca_regrouping_range_and_shift,lem:qca_regroup_propagates,
+        lem:qca_shift_one_invariance,lem:qca_wide_cell_regrouping}
     Consider the three values $f(0)$, $f(8)$, and $f(16)$. By the pigeonhole
     principle, at least two share the same parity, so there exists a pair
     $(s,t)\in\{(1,0),(1,2),(2,0)\}$ such that
@@ -684,7 +694,10 @@ nearest-neighbour blocking lengths for homogeneous finite-propagation QCAs
     \end{enumerate}
 \end{corollary}
 \begin{proof}\leanok
-    \uses{thm:qca_regrouping_invariance,thm:qca_site_dependent_homogeneous_specialization,lem:qca_blocked_nearest_neighbor,thm:qca_finite_propagation_exists_blocked_nearest_neighbor}
+    \uses{thm:qca_regrouping_invariance,
+        thm:qca_site_dependent_homogeneous_specialization,
+        lem:qca_blocked_nearest_neighbor,
+        thm:qca_finite_propagation_exists_blocked_nearest_neighbor}
     Via the canonical homogeneous-to-site-dependent isomorphism of
     Theorem~\ref{thm:qca_site_dependent_homogeneous_specialization}, uniform
     $L$-blocking $\omega^{[L]}$ is conjugate by a finite-region-preserving
@@ -734,7 +747,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \label{lem:qca_site_dependent_composition_double_pairing}
     \lean{SiteDependentChain.PropagatesWithin.trans_regroupDouble}
     \leanok
-    \uses{def:qca_double_site_pairing,def:qca_propagates_within,def:qca_regrouping}
+    \uses{def:qca_double_site_pairing,def:qca_propagates_within,
+        def:qca_regrouping}
     Let $\omega_1,\omega_2$ be star-automorphisms of the site-dependent
     quasi-local algebra $\mathcal A(d)$ that each propagate within
     $\{-1,0,1\}$. Then the two-site regrouped composition
@@ -757,7 +771,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \label{thm:qca_site_dependent_composition_multiplicativity}
     \lean{SiteDependentChain.PropagatesWithin.gnvwIndex_trans_regroupDouble}
     \leanok
-    \uses{lem:qca_site_dependent_composition_double_pairing,def:qca_gnvw_index}
+    \uses{lem:qca_site_dependent_composition_double_pairing,
+        def:qca_gnvw_index}
     Let $\omega_1,\omega_2$ be nearest-neighbour star-automorphisms of the
     site-dependent quasi-local algebra $\mathcal A(d)$. Then
     \begin{align}
@@ -767,7 +782,11 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:qca_image_pair_adjacent_generation,lem:qca_physical_pair_adjacent_generation,lem:qca_support_factor_presentations,lem:qca_shift_one_invariance,thm:qca_gnvw_index_dimtransfer}
+    \uses{lem:qca_image_pair_adjacent_generation,
+        lem:qca_physical_pair_adjacent_generation,
+        lem:qca_support_factor_presentations,
+        lem:qca_shift_one_invariance,
+        thm:qca_gnvw_index_dimtransfer}
     Let $\omega_2'=(\omega_2)_{f_1}$ be the unit-shifted regrouping of
     $\omega_2$ with regrouping isomorphism $\Phi_1$. On the four-site block
     $E_{f_2}(\{0,1\})=\{0,1\}\cup\{2,3\}$, adjacent support generation for
@@ -850,7 +869,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{cor:qca_homogeneous_blocking_uniqueness,lem:qca_blocked_nearest_neighbor}
+    \uses{cor:qca_homogeneous_blocking_uniqueness,
+        lem:qca_blocked_nearest_neighbor}
     Items~(1) and~(2) restate the existence and uniqueness specification of
     Corollary~\ref{cor:qca_homogeneous_blocking_uniqueness}(3). Item~(3)
     follows by specializing~(1) to $k=1$ and applying uniform blocking
@@ -867,7 +887,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
         SpinChain.PropagatesWithin.gnvwIndex_refl,
         SpinChain.HasFinitePropagation.gnvwIndex_symm}
     \leanok
-    \uses{def:qca_canonical_gnvw_index,lem:qca_forward_propagation_comp,thm:qca_inverse_propagation}
+    \uses{def:qca_canonical_gnvw_index,lem:qca_forward_propagation_comp,
+        thm:qca_inverse_propagation}
     Let $\alpha$ be a finite nonempty alphabet and let $\omega,\omega_1,
         \omega_2$ be finite-propagation star-automorphisms of $\mathcal A(\alpha)$.
     \begin{enumerate}
@@ -890,7 +911,10 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:qca_site_dependent_composition_multiplicativity,thm:qca_site_dependent_homogeneous_specialization,lem:qca_blocked_nearest_neighbor,lem:qca_canonical_gnvw_index_characterization}
+    \uses{thm:qca_site_dependent_composition_multiplicativity,
+        thm:qca_site_dependent_homogeneous_specialization,
+        lem:qca_blocked_nearest_neighbor,
+        lem:qca_canonical_gnvw_index_characterization}
     For~(1), $0\in\{-1,0,1\}$ implies $\Lambda\subseteq\Lambda+\{-1,0,1\}$ for
     every finite region $\Lambda$. For~(2), pick symmetric radii $R_1,R_2\ge 0$
     for $\omega_1,\omega_2$ and set $B=\max(R_1,R_2)+1$. By
@@ -924,7 +948,9 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \lean{SpinChain.finitePropagationSubgroup,SpinChain.qcaSubgroup,
         SpinChain.gnvwIndexHom,SpinChain.qcaGnvwIndexHom}
     \leanok
-    \uses{def:qca_finite_propagation,def:qca,def:qca_canonical_gnvw_index,thm:qca_gnvw_index_composition_identity_inverse,thm:qca_composition,thm:qca_inverse}
+    \uses{def:qca_finite_propagation,def:qca,def:qca_canonical_gnvw_index,
+        thm:qca_gnvw_index_composition_identity_inverse,
+        thm:qca_composition,thm:qca_inverse}
     The finite-propagation star-automorphisms and the one-dimensional QCAs on
     $\mathcal A(\alpha)$ form subgroups $G_{\mathrm{fp}}(\alpha)$ and
     $G_{\mathrm{QCA}}(\alpha)$ of $\operatorname{Aut}(\mathcal A(\alpha))$.
@@ -1007,7 +1033,9 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \label{def:qca_tensor_automorphism}
     \lean{SpinChain.tensorAutomorphism}
     \leanok
-    \uses{def:qca_stacked_chain_embeddings,def:qca_finite_propagation,def:qca_compatible_local_automorphism,def:qca_compatible_quasi_local_equiv}
+    \uses{def:qca_stacked_chain_embeddings,def:qca_finite_propagation,
+        def:qca_compatible_local_automorphism,
+        def:qca_compatible_quasi_local_equiv}
     Let $\omega_1\in\operatorname{Aut}(\mathcal A(\alpha))$ and
     $\omega_2\in\operatorname{Aut}(\mathcal A(\beta))$ have finite forward
     propagation. Choosing a common propagation neighborhood $N=N_1\cup N_2$,
@@ -1026,7 +1054,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
         SpinChain.tensorAutomorphism_propagatesWithin,
         SpinChain.HasFinitePropagation.tensor}
     \leanok
-    \uses{def:qca_tensor_automorphism,lem:qca_stacked_chain_embeddings_properties}
+    \uses{def:qca_tensor_automorphism,
+        lem:qca_stacked_chain_embeddings_properties}
     Let $\omega_1\in\operatorname{Aut}(\mathcal A(\alpha))$ and
     $\omega_2\in\operatorname{Aut}(\mathcal A(\beta))$ have finite forward
     propagation.
@@ -1049,7 +1078,8 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \end{enumerate}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:qca_compatible_local_propagation,lem:qca_kronecker_embedding_supports}
+    \uses{thm:qca_compatible_local_propagation,
+        lem:qca_kronecker_embedding_supports}
     For~(1), the local Kronecker factors generate the full local matrix algebra
     on each finite region $\Lambda$, so two star-automorphisms agreeing on
     $\iota_L$ and $\iota_R$ agree on all local observables and hence by
@@ -1079,7 +1109,14 @@ group homomorphisms into $\mathbb Q_{>0}$, and multiplicativity under stacking
     \end{align}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:qca_canonical_gnvw_index_characterization,lem:qca_blocked_nearest_neighbor,thm:qca_site_dependent_homogeneous_specialization,lem:qca_image_pair_adjacent_generation,lem:qca_physical_pair_adjacent_generation,lem:qca_support_factor_presentations,thm:qca_gnvw_index_dimtransfer,lem:qca_stacked_chain_embeddings_properties}
+    \uses{lem:qca_canonical_gnvw_index_characterization,
+        lem:qca_blocked_nearest_neighbor,
+        thm:qca_site_dependent_homogeneous_specialization,
+        lem:qca_image_pair_adjacent_generation,
+        lem:qca_physical_pair_adjacent_generation,
+        lem:qca_support_factor_presentations,
+        thm:qca_gnvw_index_dimtransfer,
+        lem:qca_stacked_chain_embeddings_properties}
     Choose symmetric radii $R_1,R_2\ge 0$ for $\omega_1,\omega_2$ and set
     $B=\max(R_1,R_2)+1$. By
     Lemma~\ref{lem:qca_tensor_automorphism_properties}(3) and

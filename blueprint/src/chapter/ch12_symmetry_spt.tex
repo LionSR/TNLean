@@ -29,7 +29,7 @@ of the virtual projective representation.
 
 \begin{remark}[Cohomology with $\C^\times$ and $\mathrm{U}(1)$ coefficients]
     \label{rem:spt_scalar_character_conventions}
-    \uses{def:is_same_spt_phase,def:h2_cx}
+    \uses{def:is_same_spt_phase, def:h2_cx}
     While factor systems here take values in $\C^\times$, for finite groups $G$
     every class admits a unit-modulus representative, identifying
     $H^2(G,\C^\times)$ with $H^2(G,\mathrm U(1))$%
@@ -780,7 +780,8 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:trace_mul_transfer_map_adjoint,thm:virtual_gauge_fixes_boundary_state,lem:gauge_equiv_twisted}
+    \uses{lem:trace_mul_transfer_map_adjoint, thm:virtual_gauge_fixes_boundary_state,
+        lem:gauge_equiv_twisted}
     Perron--Frobenius theory gives $\Lambda>0$ and $r>0$ with
     $\E_A^\dagger(\Lambda)=r\Lambda$. Trace duality and unitality give
     \begin{align}
@@ -816,7 +817,9 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:unital_data_irreducible,thm:local_ground_space_rescaling,thm:local_ground_space_gauge_invariance,lem:on_site_symmetric_smul_gauge,thm:spt_unitary_virtual_covariance_unital,def:spt_polar_gapped_interaction_path}
+    \uses{thm:unital_data_irreducible, thm:local_ground_space_rescaling,
+        thm:local_ground_space_gauge_invariance, lem:on_site_symmetric_smul_gauge,
+        thm:spt_unitary_virtual_covariance_unital, def:spt_polar_gapped_interaction_path}
     Perron normalization gives $B$ by nonzero rescaling and virtual gauge.
     Both operations preserve the local MPS spaces, hence all canonical
     parent interactions; they also preserve on-site symmetry and
@@ -1940,7 +1943,7 @@ and the regrouping of physical registers into bonds.
         MPSTensor.parentInteraction_matrix_rotatePhysical_isometry,
         MPSTensor.toEuclideanLin_toMatrix'_parentInteraction_rotatePhysical_isometry_apply_of_adjoint_eq_zero}
     \leanok
-    \uses{thm:spt_physical_embedding_boundary,def:parent_interaction}
+    \uses{thm:spt_physical_embedding_boundary, def:parent_interaction}
     Suppose $E^\dagger E=I$ and set $T_L=E^{\otimes L}$.
     The canonical parent projection satisfies
     \begin{align}
@@ -1955,7 +1958,7 @@ and the regrouping of physical registers into bonds.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:spt_physical_embedding_boundary,def:parent_interaction}
+    \uses{thm:spt_physical_embedding_boundary, def:parent_interaction}
     The embedded boundary space is $T_LG_L(A)$, whose projection is
     $T_LP_{G_L(A)}T_L^\dagger$. Taking the complementary projection
     and substituting $h_L(A)=I-P_{G_L(A)}$ proves

@@ -171,7 +171,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{definition}
 \begin{proof}
     \leanok
-    \uses{def:chain_doubled_hamiltonian,thm:peps_sheet_swap_conjugate_support,thm:peps_frame_sheet_swap_norm}
+    \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
+        thm:peps_frame_sheet_swap_norm}
     The support identity for the conjugated doubled interaction gives
     support on $X$, and taking adjoints preserves Hermiticity.
     Since $\|F\|\le1$, the doubled interaction estimate gives
@@ -606,7 +607,9 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{def:chain_doubled_hamiltonian,thm:peps_sheet_swap_conjugate_support,thm:peps_frame_sheet_swap_norm,thm:peps_sheet_swap_doubled_cancellation,lem:chain_boundary_crossing_count}
+    \uses{def:chain_doubled_hamiltonian, thm:peps_sheet_swap_conjugate_support,
+        thm:peps_frame_sheet_swap_norm, thm:peps_sheet_swap_doubled_cancellation,
+        lem:chain_boundary_crossing_count}
     The support reduction for a conjugated tensor product in paired
     coordinates shows that $FT_{X,b}F^\dagger$ is supported on $X$.
     The same is true of $T_{X,b}$, so subtraction preserves its support.
@@ -791,7 +794,7 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{lem:graph_supported_gaussian_integral}
     \lean{ManyBody.exists_supported_gaussian_integral_graphNeighborhood}
     \leanok
-    \uses{thm:qc_supported_gaussian_projection_bounds,def:qc_site_expectation}
+    \uses{thm:qc_supported_gaussian_projection_bounds, def:qc_site_expectation}
     Let $\Gamma$ be a finite graph on a vertex set $V$ whose spheres have at
     most two vertices, and let $K'=\sum_k h_k$ be a finite family of
     Hermitian terms as in Lemma~\cite[``Lieb--Robinson estimates on a one-dimensional graph'']{QICLean2026Blueprint},
@@ -867,7 +870,8 @@ Theorem~B a second way, by a sequential preparation protocol.
     \input{figures/chain_qc_gaussian_filter}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{def:chain_swapped_doubled_hamiltonian,thm:chain_relative_generator_localization,lem:graph_supported_gaussian_integral,lem:chain_site_norm_budget}
+    \uses{def:chain_swapped_doubled_hamiltonian, thm:chain_relative_generator_localization,
+        lem:graph_supported_gaussian_integral, lem:chain_site_norm_budget}
     Let $a,v$ be the localization constants, put
     $d=4|J|a(R+1)^2N_R$ and $C=a+d>0$.
     Apply Lemma~\ref{thm:qc_supported_gaussian_projection_bounds} with
@@ -890,7 +894,8 @@ Theorem~B a second way, by a sequential preparation protocol.
     \label{lem:information_reset_of_supported_localization}
     \lean{ManyBody.information_reset_of_supported_localization}
     \leanok
-    \uses{thm:peps_reset_regional_filter,thm:peps_reset_polar_step,thm:regional_reset_cores_entropy}
+    \uses{thm:peps_reset_regional_filter, thm:peps_reset_polar_step,
+        thm:regional_reset_cores_entropy}
     Fix $q\ge1$, a natural $R$, a gap $\Delta>0$, an exponent $p>0$ and
     constants $C_{\mathrm{int}},v>0$. There are $C_p>0$ and a natural
     $L_0\ge1$, depending only on these data, with the following property.
@@ -912,7 +917,8 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_reset_regional_filter,thm:peps_reset_polar_step,thm:regional_reset_cores_entropy}
+    \uses{thm:peps_reset_regional_filter, thm:peps_reset_polar_step,
+        thm:regional_reset_cores_entropy}
     This is the argument of Lemma~\ref{thm:chain_information_reset} below,
     with the supported Gaussian integral and the separation of the reset
     support from the cores taken as the two hypotheses.
@@ -952,7 +958,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{lem:information_reset_of_supported_localization,thm:chain_supported_gaussian_integral}
+    \uses{lem:information_reset_of_supported_localization, thm:chain_supported_gaussian_integral}
     Set $r=2p+10$. Choose the Gaussian constants $A,T_0>0$ from
     Corollary~\ref{thm:peps_reset_regional_filter} once, and choose the locality
     constants $C,v>0$ from Lemma~\ref{thm:chain_supported_gaussian_integral}.
@@ -1714,7 +1720,8 @@ allowed. These are the two-replica operators in
     \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:domain_partial_swap_crossing,lem:domain_site_norm_budget,thm:domain_graph_spheres,lem:graph_evolved_perturbation_localization}
+    \uses{thm:domain_partial_swap_crossing, lem:domain_site_norm_budget, thm:domain_graph_spheres,
+        lem:graph_evolved_perturbation_localization}
     The swapped domain family has interaction bound $2J$, so its per-site
     norm budget is $b_0$. Every distance sphere of the induced graph has at most
     two sites, so the localization estimate of
@@ -1851,7 +1858,7 @@ allowed. These are the two-replica operators in
     \cite{gap:tnlean_one_dimensional_connected_domain_scope}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:information_reset_of_supported_localization,thm:domain_supported_gaussian_integral}
+    \uses{lem:information_reset_of_supported_localization, thm:domain_supported_gaussian_integral}
     Set $r=2p+10$. Choose the filter constants $A,T_0>0$ and the domain
     locality constants $C,v>0$, and put
     \begin{align}
@@ -2729,6 +2736,7 @@ allowed. These are the two-replica operators in
         \left(\frac{L}{\varepsilon}\right)^{64s}.\notag
     \end{align}
 \end{proof}
+
 
 \section{Matrix product approximation along a square-grid snake}
 

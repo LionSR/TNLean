@@ -39,6 +39,7 @@ Definition~\ref{def:physical_string_order_param}.
     operators term by term.
 \end{proof}
 
+
 \begin{lemma}[The companion tensor has the same transfer map]
     \label{lem:transfer_map_twisted_companion}
     \lean{MPSTensor.transferMap_twistedMixedCompanion_eq}
@@ -107,6 +108,7 @@ Definition~\ref{def:physical_string_order_param}.
     convergence to $0$.
 \end{proof}
 
+
 \section{Kraus mixing, transfer expansions, and a common TP gauge}
 \label{sec:app_symmetry_common_tp_gauge}
 
@@ -133,6 +135,7 @@ common trace-preserving gauge.
     By the corresponding theorem in the companion quantum-channel volume~\cite[``Unitary freedom of Kraus representations'']{QICLean2026Blueprint}, a Kraus
     decomposition is invariant under any unitary change of Kraus operators.
 \end{proof}
+
 
 \begin{definition}[Common trace-preserving gauge for a twisted pair]
     \label{def:twisted_tp_gauge_setup}
@@ -172,7 +175,7 @@ common trace-preserving gauge.
     \label{def:twisted_tp_gauge_setup_construction}
     \lean{MPSTensor.twistedTPGaugeSetup}
     \leanok
-    \uses{def:twisted_tp_gauge_setup,lem:transfer_map_twisted_companion}
+    \uses{def:twisted_tp_gauge_setup, lem:transfer_map_twisted_companion}
     Let $D>0$. When $A$ is injective, $uu^\dagger=\Id_d$, and
     $\E_A(\Id)=\Id$, the unique positive definite stationary state of the
     adjoint channel provides the data of

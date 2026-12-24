@@ -828,7 +828,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:blocked_interaction_comparison,thm:configuration_reindex_kernel_gap}
+    \uses{thm:blocked_interaction_comparison, thm:configuration_reindex_kernel_gap}
     Carry the blocked estimate to original coordinates.
     The two positive order comparisons give coincident kernels and
     transfer the lower bound on the nonzero eigenvalues with the stated
@@ -2744,7 +2744,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \uses{def:residual_window_mixed_gram_residual}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_overlap_factors,thm:residual_supported_inverse_uniform_tail,thm:residual_window_gram_errors,thm:residual_window_virtual_norm}
+    \uses{thm:residual_window_overlap_factors, thm:residual_supported_inverse_uniform_tail,
+        thm:residual_window_gram_errors, thm:residual_window_virtual_norm}
     The centered limiting mixed Gram is bounded by the common-prefix Gram error
     and hence tends to zero. Replace successively the right-window Gram, the
     supported full-boundary inverse, and the left-window Gram by their limits.
@@ -2913,7 +2914,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \uses{def:residual_window_coordinates,def:residual_window_mixed_gram_residual}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_full_window_gram,thm:residual_window_grams}
+    \uses{thm:residual_full_window_gram, thm:residual_window_grams}
     The right Gram and its supported inverse act independently on prefix
     configurations. The left Gram and its inverse act independently on tail
     configurations. Both factorizations of the full boundary map have the exact
@@ -2938,7 +2939,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_supported_projector_cancellation,thm:residual_window_mixed_gram_decay,thm:residual_supported_inverse_uniform_tail}
+    \uses{thm:residual_window_supported_projector_cancellation,
+        thm:residual_window_mixed_gram_decay, thm:residual_supported_inverse_uniform_tail}
     The primitive supported-inverse estimates give the inverse identities
     and uniform bounds at lengths $M$ and $K+M$. The ordinary primitive Gram
     inverse is uniformly bounded at length $K+M$. The window maps are uniformly
@@ -2965,7 +2967,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_primitive_projection_decay,thm:residual_window_cross_sector_decay,thm:residual_window_left_sector_sum,thm:residual_window_right_sector_sum,thm:residual_window_full_sector_sum}
+    \uses{thm:residual_window_primitive_projection_decay, thm:residual_window_cross_sector_decay,
+        thm:residual_window_left_sector_sum, thm:residual_window_right_sector_sum,
+        thm:residual_window_full_sector_sum}
     Replace each joint projection by the sum of its sector projections.
     The three replacement errors vanish. The paired sector defects vanish
     by the supported same-sector cancellation, and the different-sector
@@ -3640,7 +3644,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Lemma~6]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:cyclic_primitive_sector_resolution,thm:blocked_residual_ground_space_resolution,thm:residual_supported_inverse_uniform_tail,thm:residual_sector_overlap_decay,thm:subspace_overlap_lower_gram,thm:sector_bounded_preimages,def:residual_boundary_embedding,thm:inverse_cyclic_word_gram}
+    \uses{thm:cyclic_primitive_sector_resolution, thm:blocked_residual_ground_space_resolution,
+        thm:residual_supported_inverse_uniform_tail, thm:residual_sector_overlap_decay,
+        thm:subspace_overlap_lower_gram, thm:sector_bounded_preimages,
+        def:residual_boundary_embedding, thm:inverse_cyclic_word_gram}
     Write $n=Nm+r$ using the tensor's period $m$. Its primitive cyclic
     sectors give residual maps $S_j$ and supported inverses $H_j$ with
     $S_jH_jS_j^*=P_{\operatorname{ran}S_j}$ and uniformly bounded
@@ -3738,7 +3745,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \cite[Section~6]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:open_residue_cover_gap_criterion,thm:finite_open_residue_gaps,lem:positive-kernel-projection-comparison}
+    \uses{thm:open_residue_cover_gap_criterion, thm:finite_open_residue_gaps,
+        lem:positive-kernel-projection-comparison}
     Convergence along every selection gives one overlap length at which
     every exterior choice has projection defect at most $1/2$.
     Increase that overlap length to lie beyond the aligned-gap threshold
@@ -4020,7 +4028,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     and tail-Gram hypotheses are given explicitly.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:residual_window_joint_projection_decay,thm:residual_window_right_joint_range,thm:residual_window_left_joint_range_cover,thm:residual_window_full_joint_range_cover}
+    \uses{thm:residual_window_joint_projection_decay, thm:residual_window_right_joint_range,
+        thm:residual_window_left_joint_range_cover, thm:residual_window_full_joint_range_cover}
     The three joint sector spaces equal the corresponding original
     interval spaces under one configuration isometry. Their joint
     projection defect converges to zero by primitive-sector decay and

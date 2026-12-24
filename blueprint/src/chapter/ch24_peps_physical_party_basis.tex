@@ -24,6 +24,7 @@ These coordinates apply to the local contractions in
 
 % Polynomial-PEPS Theorem 5.2, 04-compression.tex, lines 137--151 and 565--588.
 
+
 \begin{definition}[Selected physical coordinate families and party bases]
     \label{def:peps_selected_family_physical_basis}
     \lean{QuantumCircuit.Party.SourceCircuit.blockPhys}
@@ -33,6 +34,7 @@ These coordinates apply to the local contractions in
 \end{definition}
 
 % Polynomial-PEPS Theorem 5.2, 04-compression.tex, lines 137--151, 409--417 and 565--588.
+
 
 \begin{definition}[Physical and private columns at a selected owner]
     \label{def:peps_selected_physical_private_basis}
@@ -52,6 +54,8 @@ These coordinates apply to the local contractions in
     and $C_*$ is the $1\times1$ matrix $1$.
 \end{definition}
 
+
+
 \begin{definition}[Original physical configurations]
     \label{def:peps_selected_physical_configurations}
     \lean{QuantumCircuit.Party.SourceCircuit.blockPhysEquiv}
@@ -59,6 +63,8 @@ These coordinates apply to the local contractions in
     \uses{def:peps_selected_family_physical_basis}
     The bijection $e:\prod_{q\in Q}X_q\to\prod_{p\in P}\{0,\ldots,d(p)-1\}$ is defined by $e(x)_p:=x_{\iota(p)}$, with inverse $e^{-1}(y)_*=\bullet$ and $e^{-1}(y)_{\iota(p)}=y_p$.
 \end{definition}
+
+
 
 \begin{lemma}[The exterior scalar in original physical configurations]
     \label{thm:peps_selected_physical_product_scalar}
