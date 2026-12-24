@@ -6,7 +6,7 @@
 \input{./command}
 \title{The $\mathrm{Rep}(S_3)$ and $su(2)_4$ Phases: Completeness of the Lists}
 \author{}
-\date{2026-09-27; updated 2026-12-08}
+\date{2026-09-27; updated 2026-12-24}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{resolved}
@@ -38,7 +38,7 @@ representation of the fusion ring,
 with the unit acting as the identity.
 
 \section{Completeness of the lists}
-Formalized: every listed action satisfies (\ref{eq:glm23_list_nimrep}), with the $\mathbb Z_3$ action
+Every listed action satisfies (\ref{eq:glm23_list_nimrep}), with the $\mathbb Z_3$ action
 corrected as recorded in the note on the $\mathbb Z_3$ table, the restrictions
 stated by the source hold, and on a single block the list is complete. A representation on one
 block with the unit acting trivially is a ring homomorphism to $\mathbb Z$
@@ -66,7 +66,7 @@ self-dual.\footnote{Results:
     \leanid{MPOTensor.not_isTransposeDual_repS3NonDual}.}
 
 \section{Completeness among dual representations}
-Formalized: with the duality added, the lists are complete on any finite
+With the duality added, the lists of multiplicities are complete on any finite
 number of blocks. Every label of either ring is self-dual, so the duality
 says that every $M_a$ is symmetric. In a representation of
 $\mathrm{Rep}(S_3)$ satisfying (\ref{eq:glm23_list_nimrep}) with trivial unit
@@ -92,22 +92,16 @@ $\tfrac12\times\tfrac12=0+1$ and $\tfrac12\times2=\tfrac32$ then fix the
 action of $\tfrac12$ around each such configuration.
 
 \section{Coupled-pentagon completeness for $\mathrm{Rep}(S_3)$}
-For $\mathrm{Rep}(S_3)$, both the transpose-duality input hypothesis and the
-associativity-data gap are now removed at the level of multi-block
-coupled-pentagon $L$-symbols. First, any solution
-$L\in\mathcal P(F^{\mathrm{Rep}(S_3)},M)$ with $M_{0,x}^y=\delta_{xy}$
-automatically forces transpose duality $M_a^{\mathsf T}=M_a$, ruling out
-non-dual solutions such as~(\ref{eq:glm23_list_counterexample}) directly from
-the coupled pentagon equations.\footnote{Result:
+For $\mathrm{Rep}(S_3)$ the $L$-symbols are classified as well. A phase carries
+$L$-symbols satisfying the coupled pentagon equations with the $F$-symbols of the
+category, and these equations with $M_{0,x}^y=\delta_{xy}$ imply the duality
+$M_{a^*}=M_a^{\mathsf T}$. This excludes~(\ref{eq:glm23_list_counterexample}),
+and holds for every fusion ring.\footnote{Result:
     \leanid{MPSTensor.MPOSymmetry.isTransposeDual_of_mem_multiBlockCoupledPentagonLocus}.}
-Second, explicit canonical coupled-pentagon $L$-symbols are constructed for all
-four subgroup phases $H\in\{\mathbb Z_1,\mathbb Z_2,\mathbb Z_3,S_3\}$, each
-subgroup carries a unique $\mathrm{GL}$-gauge orbit of coupled-pentagon
-solutions, and the two three-block phases ($\mathbb Z_3$ and $S_3$) are not
-permutation-gauge equivalent. Combining automatic transpose duality with the
-indecomposable multiplicity classification yields the complete four-phase
-classification of all indecomposable coupled-pentagon solutions for
-$\mathrm{Rep}(S_3)$ with no duality premise.\footnote{Results:
+Each of the four subgroups carries an explicit solution of the coupled pentagon
+equations, unique up to gauge, and the two phases with three blocks,
+$\mathbb Z_3$ and $S_3$, are not equivalent. Hence every indecomposable solution is
+equivalent to exactly one of the four, with no duality hypothesis.\footnote{Results:
     \leanid{MPSTensor.MPOSymmetry.repS3Z1LSymbol_mem_coupledPentagonLocus},
     \leanid{MPSTensor.MPOSymmetry.repS3Z2LSymbol_mem_coupledPentagonLocus},
     \leanid{MPSTensor.MPOSymmetry.repS3Z3LSymbol_mem_coupledPentagonLocus},
@@ -119,12 +113,40 @@ $\mathrm{Rep}(S_3)$ with no duality premise.\footnote{Results:
     \leanid{MPSTensor.MPOSymmetry.not_permGaugeEquiv_repS3Z3_repS3Regular}, and
     \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_repS3_of_isIndecomposable}.}
 
-For $su(2)_4$, the coupled-pentagon associativity classification remains
-separate: the multiplicity list is complete once transpose duality is supplied
-(or derived from a coupled-pentagon solution via the same automatic Frobenius
-reciprocity theorem), while explicit canonical $L$-symbols and single-orbit
-uniqueness on the five-block and four-block $\mathcal M_{TY}$ modules are left
-for future work.
+\section{Coupled-pentagon completeness for $su(2)_4$}
+The same holds for $su(2)_4$. Transpose duality follows from a solution of the
+coupled pentagon equation, both the five-block module and $\mathcal M_{TY}$ carry
+a solution for one explicit family of $F$-symbols, and on each of them the
+solution is unique up to gauge for every family of $F$-symbols.\footnote{Results:
+    \leanid{MPSTensor.MPOSymmetry.exists_equiv_of_mem_locus_su24},
+    \leanid{MPSTensor.MPOSymmetry.su24RegularLSymbols_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.su24TYLSymbols_mem_coupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_su24} and
+    \leanid{MPSTensor.MPOSymmetry.exists_permGaugeEquiv_su24_of_isIndecomposable}.}
+
+The source prints neither family of symbols. For $su(2)_4$ it considers ``the unique solution
+with positive Frobenius--Schur indicators'', citing the literature. The family used here is that
+solution: the entry of $F^{aaa}_a$ at the trivial channels is $1/\sqrt3$, $1/2$, $1/\sqrt3$, $1$ for
+$a=\tfrac12,1,\tfrac32,2$. The uniqueness is the cited result.
+
+\section{The $\mathrm{Rep}(S_3)$ phases as restrictions}
+The source obtains the $L$-symbols of the $\mathbb Z_1$, $\mathbb Z_2$ and $\mathbb Z_3$ phases of
+$\mathrm{Rep}(S_3)$ by restricting those of $su(2)_4$ to the block $s$ of $\mathcal M_{TY}$, the
+blocks $\tfrac12,\tfrac32$ of the five-block phase, and the blocks $x,y,z$ of
+$\mathcal M_{TY}$.\footnote{Source traceability: lines 1940, 1957 and 1972.} All three statements
+hold. A solution of the coupled pentagon equation restricts to any set of labels closed under fusion
+and any set of blocks invariant under them. The $F$-symbols of $su(2)_4$ with labels $0,1,2$ are
+those of $\mathrm{Rep}(S_3)$ once the fusion vertices $\pi\times\pi\to1$, $\psi\times\pi\to\pi$ and
+$\psi\times\psi\to1$ are rescaled by $2$ and $\pi\times\psi\to\pi$ by $-2$. In these scales the three
+restrictions are gauge equivalent to the solutions constructed directly for
+$\mathrm{Rep}(S_3)$.\footnote{Results:
+    \leanid{MPSTensor.MPOSymmetry.restrict_mem_multiBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.changeFusionBasis_mem_multiBlockCoupledPentagonLocus},
+    \leanid{MPSTensor.MPOSymmetry.changeFusionBasisF_restrict_su24FSymbols},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z1_restrict_su24TY},
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z2_restrict_su24Regular} and
+    \leanid{MPSTensor.MPOSymmetry.multiBlockLSymbolGaugeEquiv_repS3Z3_restrict_su24TY}.}
+
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

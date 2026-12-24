@@ -12,16 +12,16 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionFSymbols
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalBasisAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
 public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
 import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Multi-block fusion endpoint embeddings, mixed-MPO embeddings, and block reindexing
 
 Supplies the isometric physical endpoint embeddings and block-reindexing transport lemmas needed by
-varying-bond multi-block fixed-`F` phase classification (`MultiBlockMixedCanonicalParentPath` and
-`MultiBlockUnconditionalPhaseClassification`):
+varying-bond multi-block fixed-`F` phase classification
+(`MultiBlockUnconditionalPhaseClassification`):
 
 1. **General multi-block fusion endpoint embeddings:** `MultiBlockFusionEndpointEmbedding`
    formalizes an isometric physical embedding `E : Matrix (Fin d) (Fin d₀) ℂ` of a multi-block
@@ -37,7 +37,7 @@ varying-bond multi-block fixed-`F` phase classification (`MultiBlockMixedCanonic
    `satisfiesFusionSynthesisFMove_mixedEndpointMPOFusionSynthesis`.
 3. **Block-reindexing transport:** `wordTupleSpanTop_reindexBlocks`,
    `isBiorthogonalDecomposition_reindexBlocks`,
-   `parentInteraction_toTensorFromBlocks_reindexBlocks`, `jointScalarGram_reindexBlocks`, and
+   `parentInteraction_toTensorFromBlocks_reindexBlocks`, and
    `multiBlockFusionEndpointEmbedding_reindexBlocks` transport all endpoint hypotheses across any
    block permutation `σ : Equiv.Perm (Fin s)`.
 
@@ -561,35 +561,6 @@ theorem parentInteraction_toTensorFromBlocks_reindexBlocks {s d R : ℕ} {D : Fi
     exact Submodule.map_injective_of_injective
       (WithLp.linearEquiv 2 ℂ (Cfg d R → ℂ)).symm.injective hmap
   simp only [parentInteraction, hGS]
-
-/-- Joint scalar physical Gram is invariant under block reindexing `σ : Equiv.Perm (Fin s)`. -/
-theorem jointScalarGram_reindexBlocks {s d : ℕ} {D : Fin s → ℕ}
-    {A : ∀ x : Fin s, MPSTensor d (D x)} {lam : ℂ} (σ : Equiv.Perm (Fin s))
-    (hGram : (jointPhysicalMatrix A)ᴴ * jointPhysicalMatrix A = lam • 1) :
-    (jointPhysicalMatrix (fun x ↦ A (σ x)))ᴴ * jointPhysicalMatrix (fun x ↦ A (σ x)) = lam • 1 := by
-  ext p q
-  obtain ⟨⟨x, ab⟩, rfl⟩ := finSigmaFinEquiv.surjective p
-  obtain ⟨⟨y, uv⟩, rfl⟩ := finSigmaFinEquiv.surjective q
-  obtain ⟨⟨a, b⟩, rfl⟩ := finProdFinEquiv.surjective ab
-  obtain ⟨⟨u, v⟩, rfl⟩ := finProdFinEquiv.surjective uv
-  have h := congrFun (congrFun hGram
-    (finSigmaFinEquiv ⟨σ x, finProdFinEquiv (a, b)⟩))
-    (finSigmaFinEquiv ⟨σ y, finProdFinEquiv (u, v)⟩)
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, jointPhysicalMatrix_apply,
-    Matrix.smul_apply, Matrix.one_apply, smul_eq_mul] at h ⊢
-  rw [h]
-  have hiff : (⟨σ x, finProdFinEquiv (a, b)⟩ : (z : Fin s) × Fin (D z * D z)) =
-        ⟨σ y, finProdFinEquiv (u, v)⟩ ↔
-      (⟨x, finProdFinEquiv (a, b)⟩ : (z : Fin s) × Fin (D (σ z) * D (σ z))) =
-        ⟨y, finProdFinEquiv (u, v)⟩ := by
-    constructor
-    · intro h0
-      have hxy : x = y := σ.injective (Sigma.mk.inj_iff.mp h0).1; subst hxy
-      exact Sigma.ext rfl (Sigma.mk.inj_iff.mp h0).2
-    · intro h0
-      have hxy : x = y := (Sigma.mk.inj_iff.mp h0).1; subst hxy
-      exact Sigma.ext rfl (Sigma.mk.inj_iff.mp h0).2
-  simp only [EmbeddingLike.apply_eq_iff_eq, hiff]
 
 /-- Pulling back a `MultiBlockFusionEndpointEmbedding` of reindexed blocks `fun x ↦ A (σ x)`
 recovers a `MultiBlockFusionEndpointEmbedding` of the original blocks `A` with the same `E`. -/
