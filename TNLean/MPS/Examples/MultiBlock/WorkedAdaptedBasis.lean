@@ -68,30 +68,15 @@ theorem finrank_span_triple {x y w : Fin 4 → ℂ} (h : LinearIndependent ℂ !
 
 theorem finrank_span_redG_one : Module.finrank ℂ (Submodule.span ℂ
     {(![1, 0, -1, 0] : Fin 4 → ℂ), ![-1, 1, -1, 1]}) = 2 := by
-  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * 1 + g 1 * (-1) = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * 1 = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 1
-  have g1 : g 1 = 0 := by linear_combination c1
-  have g0 : g 0 = 0 := by linear_combination c0 + c1
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
+  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem finrank_span_redG_two : Module.finrank ℂ (Submodule.span ℂ
     {(![1, 0, -1, 0] : Fin 4 → ℂ), ![-1, 1, -1, 1], ![-1, 0, 2, 0]}) = 3 := by
-  refine finrank_span_triple (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * 1 + g 1 * (-1) + g 2 * (-1) = 0 := by
-    simpa [Fin.sum_univ_three] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * 1 + g 2 * 0 = 0 := by simpa [Fin.sum_univ_three] using congrFun hg 1
-  have c2 : g 0 * (-1) + g 1 * (-1) + g 2 * 2 = 0 := by
-    simpa [Fin.sum_univ_three] using congrFun hg 2
-  have g1 : g 1 = 0 := by linear_combination c1
-  have g2 : g 2 = 0 := by linear_combination c0 + c2 + 2 * c1
-  have g0 : g 0 = 0 := by linear_combination c0 + c1 + g2
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
-  · exact g2
+  refine finrank_span_triple (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem finrank_span_redGt_one :
     Module.finrank ℂ (Submodule.span ℂ {(![-1, 0, 2, 0] : Fin 4 → ℂ)}) = 1 := by
@@ -101,14 +86,9 @@ theorem finrank_span_redGt_one :
 
 theorem finrank_span_redGt_two : Module.finrank ℂ (Submodule.span ℂ
     {(![-1, 0, 2, 0] : Fin 4 → ℂ), ![2, -1, -2, 0]}) = 2 := by
-  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => ?_)
-  have c0 : g 0 * (-1) + g 1 * 2 = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 0
-  have c1 : g 0 * 0 + g 1 * (-1) = 0 := by simpa [Fin.sum_univ_two] using congrFun hg 1
-  have g1 : g 1 = 0 := by linear_combination -c1
-  have g0 : g 0 = 0 := by linear_combination -c0 - 2 * c1
-  intro i; fin_cases i
-  · exact g0
-  · exact g1
+  refine finrank_span_pair (Fintype.linearIndependent_iff.2 fun g hg => by
+    simp [funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] at hg ⊢
+    grind)
 
 theorem flagVec_redG_one_inf_flagVec_redGt_two :
     flagVec redG (posG 0) ⊓ flagVec redGt (posGt 1) = ⊥ := by
@@ -117,14 +97,8 @@ theorem flagVec_redG_one_inf_flagVec_redGt_two :
   obtain ⟨hv1, hv2⟩ := Submodule.mem_inf.1 hv
   rw [mem_flagVec_redG_one _ rfl] at hv1
   rw [mem_flagVec_redGt_two _ rfl] at hv2
-  obtain ⟨a, b⟩ := hv1
-  obtain ⟨c, e⟩ := hv2
   rw [Submodule.mem_bot]
-  ext i; fin_cases i
-  · simp; linear_combination -a + b + c - 2 * e
-  · simp; linear_combination -b + e
-  · simp; linear_combination 2 * a - c
-  · simp; linear_combination e
+  ext i; fin_cases i <;> simp <;> grind
 
 /-- **The dimension matrix** (*The asymmetric fundamental theorem of matrix product states*, Example
 6.16): `dim (M_k ∩ M_tilde_{k'})` for `k, k' = 1, 2, 3` (rows `k`, columns `k'`) is
