@@ -275,6 +275,12 @@ state the two models separately following
 \begin{proof}
     \leanok
     \uses{thm:area_law_closed_constant}
+    The region is cut into a small remainder, of size comparable to its boundary,
+    and pieces far from the boundary. The gap makes each piece almost uncorrelated
+    with everything beyond its own neighbourhood. The entropies of the pieces then
+    cancel between two counts of the same total, and only the remainder and the
+    small correlation errors contribute.
+
     Theorem~\ref{thm:area_law_closed_constant} proves the bound with
     $C=C_{\rm AL}(q,R,J,\Delta)$ assembled as follows. Write
     $I_\Omega(B:C)=S_\Omega(B)+S_\Omega(C)-S_\Omega(B\cup C)$ for disjoint
