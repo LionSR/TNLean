@@ -822,12 +822,12 @@
 
 \begin{proof}\leanok
     \uses{lem:mpu_even_family_virtual_sign_gauge,lem:mpu_source_factors_scalar_transport,FundamentalMPU}
-    Write $\eta V=zUz^\dagger$ with $\eta^2=1$. Transport the supplied
-    factors of $V$ to those of $\eta V$. Their gates are unchanged since
-    the unshifted gate acquires $\eta^2$ and the shifted gate acquires no
-    scalar. Apply the normalized factor comparison under the actual virtual
-    sandwich, then transport the rank-coordinate unitaries back. Nonzero
-    scaling and unitary virtual conjugation preserve both source ranks.
+    Write $\eta V=zUz^\dagger$ with $\eta^2=1$. Nonzero scaling and unitary
+    virtual conjugation preserve both source ranks. The half-factor relations
+    of Theorem~\ref{FundamentalMPU} give the relation for $u$, and contracting
+    $X_1(V)=(I\otimes\bar z)X_1(U)y^\dagger$ with
+    $X_2(V)=(z\otimes I)X_2(U)x^\dagger$ over the virtual leg gives the relation
+    for $v$.
 \end{proof}
 
 \begin{lemma}[Forward adjoint certificate for actual normalized source factors]
@@ -1303,8 +1303,11 @@
         \iota_x\bigl(\mathcal S_{d,N}(X)\bigr)
          & = \mathcal S_{dx,N}\bigl(\iota_x(X)\bigr).
     \end{align}
-    Thus the action on the full enlarged operator algebra is part of the given data; it
-    is not obtained by extending its values on operators $X\otimes I$.
+    The action on the full enlarged operator algebra is part of the given data; it
+    is not obtained by extending its values on operators $X\otimes I$. Coherence
+    is not part of Definition~\ref{def:equivalent-symmetry}; it is what lets an
+    invariant tensor stay invariant when an ancilla is attached. Conjugation,
+    adjunction and transposition satisfy it.
     % Source lines: paper_v2.tex 1356--1364.
 \end{definition}
 
@@ -1414,86 +1417,77 @@
 
 \begin{definition}[Equivalence under a symmetry]
     \label{def:equivalent-symmetry}
-    \notready
+    \lean{MPOTensor.EquivalentUnderSymmetry}
+    \leanok
     \discussion{6017}
-    \uses{def:strictly-equivalent-symmetry,def:equivalent-tensors}
-    Let $\mathcal U$ and $\mathcal V$ have physical dimensions $d_a$ and
-    $d_b$. They are equivalent under a symmetry $\mathcal S$ if there are a
-    positive blocking length $k$ and coprime positive ancilla dimensions
+    \uses{def:strictly-equivalent-symmetry,def:equivalent-tensors,def:mpu_blocked_finite_chain_symmetry}
+    Let $\mathcal S$ be a symmetry acting on the operators of every physical
+    dimension, that is, a finite-chain operator symmetry $\mathcal S_d$ for
+    every $d$. Let $\mathcal U$ and $\mathcal V$ be MPU tensors of physical
+    dimensions $d_a$ and $d_b$. They are equivalent under $\mathcal S$ if there
+    are a positive blocking length $k$ and coprime positive ancilla dimensions
     $p_a,p_b$ with $p_ad_a=p_bd_b$ such that $(\mathcal U^{(p_a)})_k$ and
-    $(\mathcal V^{(p_b)})_k$ are strictly equivalent under $\mathcal S$.
+    $(\mathcal V^{(p_b)})_k$ are strictly equivalent under $\mathcal S$ at
+    physical dimension $p_bd_b$ blocked $k$ sites. The ancillas are attached
+    before the blocking. No relation between the actions at different
+    dimensions is assumed; see \cite{gap:mpu_symmetry_ancilla_transport}.
     % Source lines: paper_v2.tex 1356--1366.
 \end{definition}
 
-\begin{definition}[Coherent-family equivalence under a symmetry]
-    \label{def:mpu_coherent_family_equivalent_symmetry}
-    \lean{MPOTensor.EquivalentUnderSymmetry}
-    \leanok
-    \discussion{7015}
-    \uses{def:strictly-equivalent-symmetry,def:equivalent-tensors,def:mpu_coherent_symmetry_family,def:mpu_blocked_finite_chain_symmetry}
-    % **Scope restriction (coherent family):** the symmetry is
-    % supplied at every physical dimension and semiconjugates the canonical
-    % identity-ancilla embeddings. Documented in
-    % docs/paper-gaps/mpu_symmetry_ancilla_transport.tex.
-    Let $\mathcal U$ and $\mathcal V$
-    have physical dimensions $d_a$ and $d_b$. They are coherently equivalent
-    under a dimension-indexed symmetry family $\mathcal S$ if they are MPUs and
-    there are a positive blocking length $k$ and coprime positive ancilla
-    dimensions $p_a,p_b$ with $p_ad_a=p_bd_b$ such that
-    $(\mathcal U^{(p_a)})_k$ and
-    $(\mathcal V^{(p_b)})_k$ are strictly equivalent under the $k$-site
-    blocking of the given enlarged-dimension symmetry. The family obeys the
-    identity-ancilla semiconjugacy law, and its applicable blocked lengths are
-    precisely the lengths $N$ for which $Nk\in A$. The ancillas are attached
-    before the common blocking.
-    % Source lines: paper_v2.tex 1356--1366, under the stated restrictions.
-\end{definition}
-
-\begin{lemma}[Forgetting symmetry from coherent stabilized equivalence]
+\begin{lemma}[Forgetting symmetry from stabilized equivalence]
     \label{thm:mpu_symmetry_equivalence_forget}
     \lean{MPOTensor.EquivalentUnderSymmetry.toEquivalent}
     \leanok
-    \uses{def:mpu_coherent_family_equivalent_symmetry,def:equivalent-tensors,lem:mpu_strict_symmetry_equivalence_forget}
-    Equivalence under a coherent symmetry family implies ordinary
-    equivalence after the same ancillas and blocking.
+    \uses{def:equivalent-symmetry,def:equivalent-tensors,lem:mpu_strict_symmetry_equivalence_forget}
+    Equivalence under a symmetry implies ordinary equivalence after the same
+    ancillas and blocking.
 \end{lemma}
 
 \begin{proof}\leanok
-    Retain the MPU hypotheses, positive coprime ancilla dimensions, common
-    positive blocking length, and physical-dimension equality from the
-    symmetry-preserving equivalence data. Forgetting invariance from its final strict
-    path gives the required ordinary stabilized equivalence.
+    The ancillas and the blocking are kept, and the strict path between the
+    enlarged tensors forgets its invariance.
 \end{proof}
 
 \begin{lemma}[Standard-form path criterion]
     \label{lem:equivalent-symmetry}
-    \notready
+    \lean{MPOTensor.exists_strictlyEquivalentUnderSymmetry_blockOp_iff_exists_gate_path,
+        MPOTensor.TwoSiteStandardFormData.reindexPhysical}
+    \leanok
     \discussion{6017}
-    \uses{def:strictly-equivalent-symmetry,coruvSF,FundamentalMPU,lem:mpu_symmetry_path_criterion_reverse,lem:mpu_symmetry_path_criterion_forward}
-    Two MPUs described by simple tensors are strictly equivalent under
-    $\mathcal S$ if and only if their standard-form unitaries are joined by
-    continuous families $\widetilde u(p)$ and $\widetilde v(p)$ whose generated
-    MPU is invariant under $\mathcal S$ for every $p\in[0,1]$. The reverse
-    direction is Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse} with $k=1$.
-    The proof of the forward direction through Corollary~\ref{coruvSF} yields
-    gates only after blocking further sites, which is
-    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward}. For general
-    finite-chain symmetries (even continuous, unitary-preserving actions at
-    all positive lengths) the unblocked forward direction is false
-    (Lemma~\ref{lem:mpu_symmetry_path_criterion_counterexample}); it holds
-    without blocking for any positive-length symmetry on paths remaining in
-    the pointwise-standard-form or pointwise-simple locus
-    (Lemmas~\ref{lem:mpu_unblocked_coruvSF_pointwise_standard_form}
-    and~\ref{lem:mpu_symmetry_path_criterion_pointwise_standard_form}), and
-    for complex conjugation without locus restriction when one rank is odd
-    (Lemma~\ref{lem:mpu_conjugation_odd_rank_unblocked_path_criterion}), while
-    for complex conjugation with both ranks even the unrestricted unblocked
-    forward direction is false
-    (Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}); see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}. This is
-    \cite[Lemma~VI.3]{Cirac2017MPU}.
+    \uses{def:strictly-equivalent-symmetry,def:mpu_finite_chain_operator_symmetry,def:mpu_canonical_form_ii,SF}
+    Let $\mathcal U_1,\mathcal U_2$ be simple tensors in canonical form II and
+    let $\mathcal S$ be a symmetry imposed at positive chain lengths. The
+    following are equivalent.
+    \begin{enumerate}
+        \item For some $m\geq1$ the blocks of $m$ sites of $\mathcal U_1$ and
+              $\mathcal U_2$ are strictly equivalent under $\mathcal S$.
+        \item For some $k\geq1$ there are continuous families of unitaries
+              $\widetilde u(p),\widetilde v(p)$, $p\in[0,1]$, on blocks of $k$
+              sites, which are standard-form unitaries of the $k$-site block
+              of $\mathcal U_1$ at $p=0$ and of $\mathcal U_2$ at $p=1$, and
+              which generate MPUs invariant under $\mathcal S$ for every $p$.
+    \end{enumerate}
+    The blocking cannot be dropped. In
+    \cite[Lemma~VI.3]{Cirac2017MPU} both statements are made for the original
+    sites, and then the second need not follow from the first: along a
+    continuous path of MPUs the range of the interaction may exceed one site
+    even though both ends are simple
+    (Lemma~\ref{lem:mpu_symmetry_path_criterion_counterexample} and
+    Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}); see
+    \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1366--1380.
 \end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:mpu_symmetry_path_criterion_reverse,lem:mpu_symmetry_path_criterion_forward}
+    Suppose the blocks of $m$ sites are strictly equivalent. They are again
+    simple and in canonical form II, so
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_forward} gives gates on blocks
+    of $k$ sites of these blocks, that is, on blocks of $mk$ original sites.
+    Conversely, gates on blocks of $k$ sites give the strict equivalence of the
+    blocks of $2k$ sites by
+    Lemma~\ref{lem:mpu_symmetry_path_criterion_reverse}.
+\end{proof}
 
 \begin{lemma}[Standard-form path criterion, reverse direction]
     \label{lem:mpu_symmetry_path_criterion_reverse}
@@ -1516,7 +1510,7 @@
     under $\mathcal S$ blocked $2k$ sites. For $k=1$, with the lengths of $U^{(N)}$ counted on the
     standard-form chain as in \cite{gap:mpu_standard_form_canonical_convention}
     and \cite{gap:mpu_standard_form_parity_gap}, this is the reverse direction
-    of Lemma~\ref{lem:equivalent-symmetry}.
+    of \cite[Lemma~VI.3]{Cirac2017MPU}.
     % Source lines: paper_v2.tex 1369--1376.
 \end{lemma}
 
@@ -1556,8 +1550,8 @@
     standard-form unitaries of the two-site blocks of the $k$-site blocks of
     $\mathcal U_1$ and $\mathcal U_2$, and the MPU generated by
     $\widetilde u(p),\widetilde v(p)$ is invariant under $\mathcal S$ blocked
-    $2k$ sites for every $p$. The forward direction of
-    Lemma~\ref{lem:equivalent-symmetry} asks for this with $k=1$; see
+    $2k$ sites for every $p$. In
+    \cite[Lemma~VI.3]{Cirac2017MPU} this is asserted with $k=1$; see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source lines: paper_v2.tex 1369--1379.
 \end{lemma}
@@ -1855,8 +1849,8 @@
               unblocked symmetric gate path of ranks $(\ell,r)$ between $W_1$
               and $W_2$.
     \end{enumerate}
-    This establishes Lemma~\ref{lem:equivalent-symmetry} without extra
-    blocking ($k=1$) for arbitrary finite-chain symmetries when the path
+    This is the criterion of Lemma~\ref{lem:equivalent-symmetry} without
+    blocking for arbitrary finite-chain symmetries when the path
     remains in the pointwise-standard-form locus; see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
     % Source context: paper_v2.tex 1369--1379.
@@ -2229,42 +2223,6 @@
     formula gives both identities.
 \end{proof}
 
-\begin{theorem}[Strict conjugation equivalence for even source ranks]
-    \label{prop:conjsym-strict-equiv}
-    \notready
-    \discussion{5713}
-    \uses{prop1conj, corconj, lem:equivalent-symmetry, thm:mpu_conjugation_even_rank_if}
-    Suppose $r$ and $\ell$ are even. Two conjugation-invariant MPUs in the
-    standard forms of Lemma~\ref{corconj} are strictly equivalent under
-    conjugation if and only if they belong to the same case and
-    \begin{align}
-        \det(u_1) & =\det(u_2), &
-        \det(v_1) & =\det(v_2).
-    \end{align}
-    The ``if'' direction is
-    Lemma~\ref{thm:mpu_conjugation_even_rank_if}. For the ``only if''
-    direction, strict equivalence of two-site blocks unconditionally preserves
-    the Case~I/II class and the product $\det(u_i)\det(v_i)$
-    (Lemmas~\ref{lem:mpu_conjugation_one_site_determinant}
-    and~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}), while the separate
-    determinants $\det(u_i)$ and $\det(v_i)$ are equivalent to the existence
-    of an unblocked conjugation-invariant gate path
-    (Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}) and,
-    equivalently, to the existence of a conjugation-invariant path remaining
-    in the pointwise-standard-form locus
-    (Lemma~\ref{lem:mpu_conjugation_even_rank_pointwise_standard_form_iff},
-    with the identity versus brickwork controlled-$Z$ obstruction in
-    Corollary~\ref{cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction});
-    for unrestricted continuous conjugation-invariant paths the
-    separate-determinant obstruction is false
-    (Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations}), and strict
-    conjugation equivalence is classified instead by the case and total
-    determinant $\det(u_1 v_1)=\det(u_2 v_2)$
-    (Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted}), see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}.
-    % Source lines: paper_v2.tex 1464--1546.
-\end{theorem}
-
 \begin{lemma}[Determinants along a conjugation-invariant gate path]
     \label{lem:mpu_conjugation_gate_path_determinants}
     \lean{MPOTensor.det_eq_of_symmetric_gate_path,
@@ -2286,9 +2244,9 @@
     Lemma~\ref{corconj}; similarly for $v$ with the conjugate weight. Both are
     constant in $p$. In particular, if $u(0),v(0)$ and $u(1),v(1)$ are both in
     the orthogonal form, or both in the symplectic form, then
-    $\det u(0)=\det u(1)$ and $\det v(0)=\det v(1)$. This is the step of the
-    ``only if'' direction of Theorem~\ref{prop:conjsym-strict-equiv} that
-    follows the symmetry path criterion.
+    $\det u(0)=\det u(1)$ and $\det v(0)=\det v(1)$. These are the invariants
+    of \cite[Theorem~VI.6]{Cirac2017MPU}, which hold along paths of gates and
+    not along every path of MPUs.
     % Source lines: paper_v2.tex 1500--1534.
 \end{lemma}
 
@@ -2789,28 +2747,35 @@
     Lemma~\ref{lem:mpu_case_ii_sign_flip_building_blocks}.
 \end{proof}
 
-\begin{theorem}[Unrestricted strict conjugation classification for even source ranks]
-    \label{thm:mpu_conjugation_even_rank_unrestricted}
+\begin{theorem}[Strict conjugation equivalence for even source ranks]
+    \label{prop:conjsym-strict-equiv}
     \lean{MPOTensor.strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even}
     \leanok
-    \discussion{7019}
+    \discussion{5713}
     \uses{corconj,def:strictly-equivalent-symmetry}
     Suppose $\ell$ and $r$ are even, and let $W_1,W_2$ be canonical-form
-    conjugation-invariant tensors on pairs of sites admitting two-site
-    standard forms $(u_1,v_1)$ and $(u_2,v_2)$ of ranks $(\ell,r)$. Then $W_1$
-    and $W_2$ are strictly equivalent under complex conjugation if and only if
-    $(u_1,v_1)$ and $(u_2,v_2)$ belong to the same case of
-    Lemma~\ref{corconj} and
+    conjugation-invariant tensors on pairs of sites with two-site standard
+    forms $(u_1,v_1)$ and $(u_2,v_2)$ of ranks $(\ell,r)$. Then $W_1$ and $W_2$
+    are strictly equivalent under conjugation if and only if they belong to the
+    same case of Lemma~\ref{corconj} and
     \begin{align}
-        \det(u_1 v_1) & =\det(u_2 v_2),
-        \label{eq:mpu_conjugation_even_rank_unrestricted_det}
+        \det(u_1)\det(v_1) & =\det(u_2)\det(v_2),
+        \label{eq:mpu_conjsym_strict_equiv_det}
     \end{align}
-    where each product $u_i v_i$ is square-indexed via the factor exchange
-    $I_\ell\times I_r\simeq I_r\times I_\ell$.
-    This supersedes the separate-determinant criterion printed in
-    Theorem~\ref{prop:conjsym-strict-equiv}; see
+    where $\det(u_i)\det(v_i)$ is the determinant of the square matrix
+    $u_iv_i$, formed with the exchange $\C^\ell\otimes\C^r\simeq\C^r\otimes\C^\ell$.
+
+    In \cite[Theorem~VI.6]{Cirac2017MPU} the two determinants are required to
+    agree separately. That condition is sufficient but not necessary: a path
+    through MPUs of longer range changes the signs of $\det(u)$ and $\det(v)$
+    together (Lemmas~\ref{lem:mpu_case_i_sign_flip}
+    and~\ref{lem:mpu_case_ii_sign_flip}), and
+    Corollary~\ref{cor:mpu_conjugation_unrestricted_refutations} exhibits it
+    between the identity and the brickwork circuit of controlled-$Z$ gates. The
+    separate determinants are invariants of paths of gates
+    (Lemma~\ref{lem:mpu_conjugation_even_rank_gate_path_iff}); see
     \cite{gap:mpu_symmetry_path_criterion_blocking}.
-    % Source context: paper_v2.tex 1480--1546.
+    % Source lines: paper_v2.tex 1464--1546.
 \end{theorem}
 
 \begin{proof}
@@ -2818,14 +2783,14 @@
     \uses{lem:mpu_same_case_of_strict_conjugation_equiv,lem:mpu_conjugation_one_site_determinant,corconj,thm:mpu_conjugation_even_rank_if,lem:mpu_case_i_sign_flip,lem:mpu_case_ii_sign_flip,lem:mpu_strict_equiv_of_mpo_path,lem:mpu_conjugation_gate_path_determinants,thm:mpu_standard_form_canonical_representative}
     Necessity of the same Case~I/II branch is
     Lemma~\ref{lem:mpu_same_case_of_strict_conjugation_equiv}, and necessity
-    of (\ref{eq:mpu_conjugation_even_rank_unrestricted_det}) is
+    of (\ref{eq:mpu_conjsym_strict_equiv_det}) is
     Lemma~\ref{lem:mpu_conjugation_one_site_determinant}. Conversely, gauge
     both standard forms into the orthogonal (Case~I) or symplectic (Case~II)
     normal form $(u_1',v_1')$ and $(u_2',v_2')$ by Lemma~\ref{corconj}. In
     both cases $\det(u_i'),\det(v_i')\in\{1,-1\}$
     (Lemma~\ref{lem:mpu_conjugation_gate_path_determinants}), and
     $\det(u_1')\det(v_1')=\det(u_2')\det(v_2')$ by
-    (\ref{eq:mpu_conjugation_even_rank_unrestricted_det}). If
+    (\ref{eq:mpu_conjsym_strict_equiv_det}). If
     $\det(u_1')=\det(u_2')$, then $\det(v_1')=\det(v_2')$ and
     Lemma~\ref{thm:mpu_conjugation_even_rank_if} gives strict equivalence. If
     $\det(u_1')=-\det(u_2')$, then also $\det(v_1')=-\det(v_2')$; applying
@@ -2845,19 +2810,17 @@
         MPOTensor.not_unblocked_symmetry_path_criterion_conjugation}
     \leanok
     \discussion{7019}
-    \uses{thm:mpu_conjugation_even_rank_unrestricted,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction,lem:mpu_conjugation_even_rank_gate_path_iff}
+    \uses{prop:conjsym-strict-equiv,cor:mpu_conjugation_id_cz_pointwise_standard_form_obstruction,lem:mpu_conjugation_even_rank_gate_path_iff}
     On $\mathbb C^2\otimes\mathbb C^2$:
     \begin{enumerate}
         \item Any two canonical-form tensors carrying the real two-site
               standard forms $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are
               strictly equivalent under complex conjugation.
         \item The separate-determinant necessity
-              $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$ printed in
-              Theorem~\ref{prop:conjsym-strict-equiv} is false for
-              unrestricted conjugation-invariant paths.
-        \item The unblocked forward direction of
-              Lemma~\ref{lem:equivalent-symmetry} fails for complex
-              conjugation: there exist canonical-form conjugation-invariant
+              $\det(u_1)=\det(u_2)$ and $\det(v_1)=\det(v_2)$ stated in
+              \cite[Theorem~VI.6]{Cirac2017MPU} is false.
+        \item The forward direction of Lemma~\ref{lem:equivalent-symmetry}
+              with $m=k=1$ fails for complex conjugation: there exist canonical-form conjugation-invariant
               tensors on $\mathbb C^2\otimes\mathbb C^2$ that are strictly
               equivalent under complex conjugation while admitting no
               continuous conjugation-invariant unblocked gate path joining
@@ -2869,10 +2832,10 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:mpu_conjugation_even_rank_unrestricted,lem:mpu_conjugation_even_rank_gate_path_iff,thm:mpu_standard_form_canonical_representative}
+    \uses{prop:conjsym-strict-equiv,lem:mpu_conjugation_even_rank_gate_path_iff,thm:mpu_standard_form_canonical_representative}
     Both $(\Id,\Id)$ and $(\mathrm{CZ},\mathrm{CZ})$ are real (Case~I) with
     $\det(\Id\cdot\Id)=1=\det(\mathrm{CZ}\cdot\mathrm{CZ})$, so
-    Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted} proves strict
+    Theorem~\ref{prop:conjsym-strict-equiv} proves strict
     conjugation equivalence. Constructing canonical-form representatives via
     Lemma~\ref{thm:mpu_standard_form_canonical_representative}, the mismatch
     $\det(\Id)=1\neq-1=\det(\mathrm{CZ})$ refutes the printed
@@ -2903,9 +2866,9 @@
     \end{align}
     then $\mathcal U_1$ and $\mathcal U_2$ are strictly equivalent under
     conjugation. This is the ``if'' direction of
-    Theorem~\ref{prop:conjsym-strict-equiv}; the ``only if'' direction is false for
-    unrestricted paths (Theorem~\ref{thm:mpu_conjugation_even_rank_unrestricted}), see
-    \cite{gap:mpu_symmetry_path_criterion_blocking}.
+    \cite[Theorem~VI.6]{Cirac2017MPU}; by
+    Theorem~\ref{prop:conjsym-strict-equiv} the product of the two determinants
+    already suffices.
     % Source lines: paper_v2.tex 1480--1546.
 \end{lemma}
 

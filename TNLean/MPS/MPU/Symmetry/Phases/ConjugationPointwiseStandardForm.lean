@@ -351,30 +351,6 @@ theorem conjugation_evenRank_eight_phases_pointwiseStandardForm
 
 /-! ### The two swap standard forms of `prop:eqiv-U1-U2-conjugate` -/
 
--- Local copy: `Matrix.det_swapMatrix` is in `MPS/Examples/Shift/` (not importable from `MPS/MPU`).
-private theorem det_swapMatrix_of_mod_four {d : ℕ} :
-    (d % 4 = 0 → (Matrix.swapMatrix d).det = 1) ∧ (d % 4 = 2 → (Matrix.swapMatrix d).det = -1) := by
-  have hdet : (Matrix.swapMatrix d).det = (-1 : ℂ) ^ (d * (d - 1) / 2) := by
-    rw [show Matrix.swapMatrix d = (1 : Matrix (Fin d × Fin d) _ ℂ).submatrix
-        (Equiv.prodComm (Fin d) (Fin d)) id by
-          ext ⟨_, _⟩ ⟨_, _⟩; simp [Matrix.swapMatrix_apply, Matrix.one_apply, and_comm],
-      Matrix.det_permute, Matrix.det_one, mul_one,
-      Equiv.Perm.sign_of_pow_two_eq_one (by ext ⟨_, _⟩ <;> rfl),
-      show Fintype.card (Function.fixedPoints (Equiv.prodComm (Fin d) (Fin d))) = d from
-        (Fintype.card_congr ⟨fun p ↦ p.val.1, fun a ↦ ⟨(a, a), rfl⟩,
-          fun ⟨⟨_, _⟩, hab⟩ ↦ Subtype.ext (Prod.ext rfl (congrArg Prod.fst hab).symm),
-          fun _ ↦ rfl⟩).trans (Fintype.card_fin d), Fintype.card_prod, Fintype.card_fin,
-      show d * d - d = d * (d - 1) by rw [Nat.mul_sub_left_distrib, mul_one]]; simp
-  rw [hdet]; refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k := ⟨d / 4, by omega⟩
-    exact Even.neg_one_pow ⟨k * (4 * k - 1), by
-      rw [show 4 * k * (4 * k - 1) = 2 * (k * (4 * k - 1) + k * (4 * k - 1)) by ring,
-        Nat.mul_div_cancel_left _ two_pos]⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, d = 4 * k + 2 := ⟨d / 4, by omega⟩
-    exact Odd.neg_one_pow ⟨4 * k * k + 3 * k, by
-      rw [show 4 * k + 2 - 1 = 4 * k + 1 by omega, show (4 * k + 2) * (4 * k + 1) =
-        2 * (2 * (4 * k * k + 3 * k) + 1) by ring, Nat.mul_div_cancel_left _ two_pos]⟩
-
 /-- **Exact pointwise-standard-form classification for `(S, 1)` vs. `(1, S)`.** Two canonical-form
 tensors with real two-site forms `(swapMatrix d, 1)` and `(1, swapMatrix d)` are strictly
 equivalent under conjugation on the pointwise-standard-form locus iff `d % 4 ≠ 2`.
@@ -396,8 +372,8 @@ theorem swapStandardForm_strictlyEquivalentUnderSymmetryPointwiseStandardForm_if
     have hcases : d % 4 = 0 ∨ d % 4 = 2 := by obtain ⟨k, rfl⟩ := heven; omega
     refine ⟨fun ⟨_, hdu, _⟩ h2 ↦ ?_, fun hne ↦ ?_⟩
     · change (Matrix.swapMatrix d).det = (1 : Matrix (Fin d × Fin d) _ ℂ).det at hdu
-      rw [det_swapMatrix_of_mod_four.2 h2, Matrix.det_one] at hdu; norm_num at hdu
-    · have hdet := det_swapMatrix_of_mod_four.1 (hcases.resolve_right hne)
+      rw [Matrix.det_swapMatrix_eq_neg_one_of_mod_four (Or.inl h2), Matrix.det_one] at hdu; norm_num at hdu
+    · have hdet := Matrix.det_swapMatrix_eq_one_of_mod_four (Or.inl (hcases.resolve_right hne))
       refine ⟨Or.inl ⟨⟨(map_star_swapMatrix _), map_star_one_mat⟩,
         ⟨map_star_one_mat, (map_star_swapMatrix _)⟩⟩, by
           change (Matrix.swapMatrix d).det = (1 : Matrix (Fin d × Fin d) _ ℂ).det
@@ -451,7 +427,7 @@ theorem not_exists_conjugation_swapPointwiseStandardForm_path_u1_u2
     (Or.inl ⟨(map_star_swapMatrix _), map_star_one_mat⟩)
     (Or.inl ⟨map_star_one_mat, (map_star_swapMatrix _)⟩) (Equiv.refl _) (Or.inl <| by
       change (Matrix.swapMatrix d).det ≠ (1 : Matrix (Fin d × Fin d) _ ℂ).det
-      rw [det_swapMatrix_of_mod_four.2 hd, Matrix.det_one]; norm_num)
+      rw [Matrix.det_swapMatrix_eq_neg_one_of_mod_four (Or.inl hd), Matrix.det_one]; norm_num)
     (by unfold ketLeftMul; fun_prop)
     (fun p {N} hN ↦ by
       change (mpo (ketLeftMul (γ p) S) N).map (starRingEnd ℂ) = mpo (ketLeftMul (γ p) S) N

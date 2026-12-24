@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
 public import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 
@@ -25,8 +26,8 @@ the tensors in standard form built from these gates:
 * `det u_± = det v_± = ±1`, `det (u_+ v_±) = ±1`, and
   `det u'_± = det v'_± = ±(-1)^{rℓ/4}`, using `det R = -1`.
 
-That these labels name distinct strict phases is the "only if" direction of Theorems `conjphs`
-and `prop:conjsym-strict-equiv`, which is not used here.
+Theorem `conjphs` and the corrected Theorem `prop:conjsym-strict-equiv` then give the classes: two
+when one rank is odd, four when both are even.
 
 **Local fix (side of `R` on `v'`):** the source prints `v'_± = (1 ⊗ R) v_±`; here `R` acts on the
 input of `v'`, as in Corollary `cor:sympl-to-orthogonal`. Documented in
@@ -39,6 +40,8 @@ input of `v'`, as in Corollary `cor:sympl-to-orthogonal`. Documented in
 * `MPOTensor.ConjugationExamples.exists_isMPUCanonicalForm_signGates`,
   `MPOTensor.ConjugationExamples.conjugation_oddRank_two_phases`: the two phases under conjugation
   when one rank is odd.
+* `MPOTensor.ConjugationExamples.conjugation_evenRank_four_phases`: the four phases when both ranks
+  are even.
 -/
 
 @[expose] public section
@@ -348,10 +351,10 @@ end MPOTensor
 
 end ConjugationPhaseRepresentatives
 
-section ConjugationOddRankPhases
+section ConjugationPhases
 
 /-!
-## The two phases under conjugation when one rank is odd
+## The phases under conjugation
 
 Example `ex:all-phases-under-conjugation` of arXiv:1703.09188 (lines 1845--1876) states that, when
 one of the ranks `ℓ, r` is odd, the gates `(u₊, v₊)` and `(u₊, v₋)`, with `u₊ = v₊ = 1` and
@@ -477,8 +480,131 @@ theorem conjugation_oddRank_two_phases [NeZero d] [NeZero ℓ] [NeZero r]
     · exact Or.inl h.symm
     · exact Or.inr h.symm
 
+/-! ### The four phases when both ranks are even -/
+
+section EvenRanks
+
+variable [NeZero d] [NeZero ℓ] [NeZero r]
+  (hℓ : Even ℓ) (hr : Even r) (e : Fin ℓ × Fin r ≃ Fin d × Fin d)
+
+/-- The unshifted example gate at even ranks: `u_s` in Case I and `u'_s = (1 ⊗ R) u_s` in Case II,
+the case being chosen by `c`. Source: arXiv:1703.09188, lines 1851--1865. -/
+noncomputable def exampleU (c s : Bool) : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ :=
+  if c then regroupedR hℓ hr * gateU e (signGate s) else gateU e (signGate s)
+
+/-- The shifted example gate at even ranks: `v_s` in Case I and `v'_s = v_s (1 ⊗ R)` in Case II.
+Source: arXiv:1703.09188, lines 1851--1865. -/
+noncomputable def exampleV (c s : Bool) : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ :=
+  if c then gateV e (signGate s) * regroupedR hr hℓ else gateV e (signGate s)
+
+/-- The example gates are unitary, generate an MPU invariant under conjugation, lie in the chosen
+case, and satisfy `det(u v) = s₁ s₂`: the two factors `det R = -1` cancel between `u'` and `v'`. -/
+theorem exampleGates_props (c s₁ s₂ : Bool) :
+    (exampleU hℓ hr e c s₁).IsUnitaryBetween ∧ (exampleV hℓ hr e c s₂).IsUnitaryBetween ∧
+      IsInvariantUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d))
+        (standardFormTensorOfGates (exampleU hℓ hr e c s₁) (exampleV hℓ hr e c s₂)) ∧
+      (c = false → IsConjugationCaseI (exampleU hℓ hr e c s₁) (exampleV hℓ hr e c s₂)) ∧
+      (c = true → IsConjugationCaseII (exampleU hℓ hr e c s₁) (exampleV hℓ hr e c s₂)) ∧
+      ((exampleU hℓ hr e c s₁ * exampleV hℓ hr e c s₂).submatrix id
+        (Equiv.prodComm (Fin ℓ) (Fin r))).det = boolSign s₁ * boolSign s₂ := by
+  cases c
+  · obtain ⟨hinv, hcase, -, -, hdet⟩ := conjugation_caseI_gates (e := e) s₁ s₂
+    exact ⟨gateU_isUnitaryBetween e (signGate_mem_unitaryGroup s₁),
+      gateV_isUnitaryBetween e (signGate_mem_unitaryGroup s₂),
+      by simpa only [reindexPhysical_refl] using hinv, fun _ ↦ hcase, Bool.noConfusion, hdet⟩
+  · obtain ⟨hinv, hcase, hdu, hdv⟩ := conjugation_caseII_gates (e := e) hℓ hr s₁ s₂
+    refine ⟨((isUnitaryBetween_iff_mem_unitaryGroup _).mpr
+        (regroupedR_mem_unitaryGroup hℓ hr)).mul _ _
+          (gateU_isUnitaryBetween e (signGate_mem_unitaryGroup s₁)),
+      (gateV_isUnitaryBetween e (signGate_mem_unitaryGroup s₂)).mul _ _
+        ((isUnitaryBetween_iff_mem_unitaryGroup _).mpr (regroupedR_mem_unitaryGroup hr hℓ)),
+      by simpa only [reindexPhysical_refl] using hinv, Bool.noConfusion, fun _ ↦ hcase, ?_⟩
+    have h := Matrix.det_mul_swap_eq (exampleU hℓ hr e true s₁) (exampleV hℓ hr e true s₂) e
+    refine h.trans ?_
+    change ((regroupedR hℓ hr * gateU e (signGate s₁)).submatrix id e).det *
+      ((gateV e (signGate s₂) * regroupedR hr hℓ).submatrix id (inputEquiv e)).det = _
+    rw [hdu, hdv, Nat.mul_comm (r / 2)]
+    linear_combination (boolSign s₁ * boolSign s₂) *
+      (pow_mul_pow_eq_one ((ℓ / 2) * (r / 2)) (by norm_num : (-1 : ℂ) * -1 = 1))
+
+/-- **Example `ex:all-phases-under-conjugation`, both ranks even.** Let `ℓ, r` be even and fix an
+identification `ℂ^ℓ ⊗ ℂ^r ≅ ℂ^d ⊗ ℂ^d`. Each of the eight gate pairs `(u_{s₁}, v_{s₂})`,
+`(u'_{s₁}, v'_{s₂})` belongs to a tensor on pairs in canonical form. Two such tensors are strictly
+equivalent under conjugation if and only if their gates lie in the same case and have the same
+product of signs `s₁ s₂`. Every tensor on pairs in canonical form, invariant under conjugation, with
+a standard form of the same ranks is strictly equivalent to one of them. So the eight pairs
+represent all classes, and there are four classes.
+
+**Local fix (four classes):** the source counts eight classes, because it separates
+`(u_{s₁}, v_{s₂})` from `(u_{-s₁}, v_{-s₂})` by the separate determinants of `u` and `v`. These are
+not invariants of a path of MPUs; see `docs/paper-gaps/mpu_symmetry_path_criterion_blocking.tex`.
+
+Source: arXiv:1703.09188, Example `ex:all-phases-under-conjugation`, lines 1845--1876. -/
+theorem conjugation_evenRank_four_phases :
+    (∀ c s₁ s₂, ∃ (K : ℕ) (W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)),
+      MPTensor.IsMPUCanonicalForm W ∧
+        Nonempty (TwoSiteStandardFormData W (exampleU hℓ hr e c s₁) (exampleV hℓ hr e c s₂))) ∧
+    (∀ {c s₁ s₂ c' t₁ t₂} {K K' : ℕ}
+      {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)}
+      {W' : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K')},
+      MPTensor.IsMPUCanonicalForm W → MPTensor.IsMPUCanonicalForm W' →
+      TwoSiteStandardFormData W (exampleU hℓ hr e c s₁) (exampleV hℓ hr e c s₂) →
+      TwoSiteStandardFormData W' (exampleU hℓ hr e c' t₁) (exampleV hℓ hr e c' t₂) →
+      (StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) W W' (Equiv.refl _) ↔
+        c = c' ∧ boolSign s₁ * boolSign s₂ = boolSign t₁ * boolSign t₂)) ∧
+    ∀ {D : ℕ} (X : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin D))
+      {u : Matrix (Fin ℓ × Fin r) (Fin d × Fin d) ℂ}
+      {v : Matrix (Fin d × Fin d) (Fin r × Fin ℓ) ℂ}, TwoSiteStandardFormData X u v →
+      MPTensor.IsMPUCanonicalForm X →
+      (∀ N : ℕ, 0 < N → mpo X N = (mpo X N).map (starRingEnd ℂ)) →
+      ∃ c s, ∀ {K : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)},
+        MPTensor.IsMPUCanonicalForm W →
+        TwoSiteStandardFormData W (exampleU hℓ hr e c true) (exampleV hℓ hr e c s) →
+        StrictlyEquivalentUnderSymmetry (conjugationSymmetry (Fin 2 → Fin d)) W X
+          (Equiv.refl _) := by
+  have hreal : ∀ {c s₁ s₂} {K : ℕ} {W : MPTensor ((Fin 2 → Fin d) × (Fin 2 → Fin d)) (Fin K)},
+      TwoSiteStandardFormData W (exampleU hℓ hr e c s₁) (exampleV hℓ hr e c s₂) →
+      ∀ N : ℕ, 0 < N → mpo W N = (mpo W N).map (starRingEnd ℂ) := by
+    intro c s₁ s₂ K W S N hN
+    obtain ⟨hu, hv, hinv, -⟩ := exampleGates_props hℓ hr e c s₁ s₂
+    rw [S.mpo_eq_of_same_gates (standardFormTensorOfGatesData _ _ hu hv) N hN]
+    exact (hinv hN).symm
+  refine ⟨fun c s₁ s₂ ↦ ?_, ?_, ?_⟩
+  · obtain ⟨hu, hv, -⟩ := exampleGates_props hℓ hr e c s₁ s₂
+    obtain ⟨K, W, hcf, hS, -⟩ := exists_isMPUCanonicalForm_twoSiteStandardFormData _ _ hu hv
+    exact ⟨K, W, hcf, hS⟩
+  · intro c s₁ s₂ c' t₁ t₂ K K' W W' hcf hcf' S S'
+    obtain ⟨-, -, -, hI, hII, hdet⟩ := exampleGates_props hℓ hr e c s₁ s₂
+    obtain ⟨-, -, -, hI', hII', hdet'⟩ := exampleGates_props hℓ hr e c' t₁ t₂
+    have hne := not_isConjugationCaseI_and_isConjugationCaseII (v := exampleV hℓ hr e c s₂)
+      S.u_unitary.2
+    have hne' := not_isConjugationCaseI_and_isConjugationCaseII (v := exampleV hℓ hr e c' t₂)
+      S'.u_unitary.2
+    rw [strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even hℓ hr
+      hcf hcf' (hreal S) (hreal S') S S', hdet, hdet']
+    refine and_congr_left fun _ ↦ ?_
+    cases c <;> cases c' <;> simp_all
+  · intro D X u v S hcf hc
+    obtain ⟨s, hs⟩ : ∃ s : Bool, boolSign true * boolSign s =
+        ((u * v).submatrix id (Equiv.prodComm (Fin ℓ) (Fin r))).det := by
+      rcases det_mul_eq_one_or_neg_one S (hc 1 Nat.one_pos) with h | h
+      · exact ⟨true, by simp [boolSign, h]⟩
+      · exact ⟨false, by simp [boolSign, h]⟩
+    obtain ⟨c, hcase⟩ : ∃ c : Bool, (c = false ∧ IsConjugationCaseI u v) ∨
+        (c = true ∧ IsConjugationCaseII u v) := by
+      rcases S.isConjugationCase_of_conjugation hc with h | h
+      · exact ⟨false, Or.inl ⟨rfl, h⟩⟩
+      · exact ⟨true, Or.inr ⟨rfl, h⟩⟩
+    refine ⟨c, s, fun {K W} hcfW SW ↦ ?_⟩
+    obtain ⟨-, -, -, hI, hII, hdet⟩ := exampleGates_props hℓ hr e c true s
+    exact (strictlyEquivalentUnderSymmetry_conjugation_iff_same_case_and_det_mul_eq_of_even hℓ hr
+      hcfW hcf (hreal SW) hc SW S).mpr
+        ⟨hcase.imp (fun h ↦ ⟨hI h.1, h.2⟩) fun h ↦ ⟨hII h.1, h.2⟩, hdet.trans hs⟩
+
+end EvenRanks
+
 end ConjugationExamples
 
 end MPOTensor
 
-end ConjugationOddRankPhases
+end ConjugationPhases
