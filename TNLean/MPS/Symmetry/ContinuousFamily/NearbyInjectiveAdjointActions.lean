@@ -95,16 +95,16 @@ end ContinuousLinearMap
 
 namespace Matrix
 
-private theorem norm_toEuclideanCLM_transpose_le_one {d : ℕ}
-    (U : Matrix.unitaryGroup (Fin d) ℂ) :
-    ‖(Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((U : Matrix (Fin d) (Fin d) ℂ)ᵀ)‖ ≤ 1 := by
-  have hU : (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((U : Matrix (Fin d) (Fin d) ℂ)ᵀ) ∈
-      unitary (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)) :=
-    Unitary.map_mem (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ))
+private theorem norm_toEuclideanCLM_transpose_le_one {α : Type*} [Fintype α] [DecidableEq α]
+    (U : Matrix.unitaryGroup α ℂ) :
+    ‖(Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)) ((U : Matrix α α ℂ)ᵀ)‖ ≤ 1 := by
+  have hU : (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)) ((U : Matrix α α ℂ)ᵀ) ∈
+      unitary (EuclideanSpace ℂ α →L[ℂ] EuclideanSpace ℂ α) :=
+    Unitary.map_mem (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ))
       (Matrix.transpose_mem_unitaryGroup_iff.mpr U.property)
   rcases subsingleton_or_nontrivial
-      (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)) with h | h
-  · have : (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) ((U : Matrix (Fin d) (Fin d) ℂ)ᵀ) = 0 :=
+      (EuclideanSpace ℂ α →L[ℂ] EuclideanSpace ℂ α) with h | h
+  · have : (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)) ((U : Matrix α α ℂ)ᵀ) = 0 :=
       Subsingleton.elim _ _
     simp only [this, norm_zero, zero_le_one]
   · exact (CStarRing.norm_of_mem_unitary hU).le
@@ -113,14 +113,16 @@ end Matrix
 
 namespace MPSTensor
 
+variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+
 /-- The coefficient map in Euclidean column-vector coordinates. -/
-noncomputable def coefficientEuclideanMap {d D : ℕ} (C : MPSTensor d D) :
-    EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D) :=
+noncomputable def coefficientEuclideanMap (C : MPTensor α (Fin D)) :
+    EuclideanSpace ℂ α →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D) :=
   (Matrix.toEuclideanLin (Matrix.of fun ab i => C i ab.2 ab.1)).toContinuousLinearMap
 
 /-- The Euclidean coefficient map is the vectorized linear combination of the letters. -/
-theorem coefficientEuclideanMap_apply {d D : ℕ} (C : MPSTensor d D)
-    (x : EuclideanSpace ℂ (Fin d)) :
+theorem coefficientEuclideanMap_apply (C : MPTensor α (Fin D))
+    (x : EuclideanSpace ℂ α) :
     coefficientEuclideanMap C x = Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
       (Fintype.linearCombination ℂ C (WithLp.ofLp x)) := by
   apply PiLp.ext
@@ -131,27 +133,27 @@ theorem coefficientEuclideanMap_apply {d D : ℕ} (C : MPSTensor d D)
     Matrix.of_apply, Fintype.linearCombination_apply, Matrix.sum_apply,
     Matrix.smul_apply, smul_eq_mul, mul_comm]
 
-private def coefficientMatrixLinear {d D : ℕ} :
-    MPSTensor d D →ₗ[ℂ] Matrix (Fin D × Fin D) (Fin d) ℂ where
+private def coefficientMatrixLinear :
+    MPTensor α (Fin D) →ₗ[ℂ] Matrix (Fin D × Fin D) α ℂ where
   toFun C := Matrix.of fun ab i => C i ab.2 ab.1
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private noncomputable def coefficientEuclideanMapLinear {d D : ℕ} :
-    MPSTensor d D →ₗ[ℂ]
-      (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=
+private noncomputable def coefficientEuclideanMapLinear :
+    MPTensor α (Fin D) →ₗ[ℂ]
+      (EuclideanSpace ℂ α →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D)) :=
   LinearMap.toContinuousLinearMap.toLinearMap.comp
-    ((Matrix.toEuclideanLin (𝕜 := ℂ) (m := Fin D × Fin D) (n := Fin d)).toLinearMap.comp
+    ((Matrix.toEuclideanLin (𝕜 := ℂ) (m := Fin D × Fin D) (n := α)).toLinearMap.comp
       coefficientMatrixLinear)
 
 /-- The coefficient operator depends continuously on the tensor. -/
-theorem continuous_coefficientEuclideanMap {d D : ℕ} :
-    Continuous (fun C : MPSTensor d D => coefficientEuclideanMap C) :=
+theorem continuous_coefficientEuclideanMap :
+    Continuous (fun C : MPTensor α (Fin D) => coefficientEuclideanMap C) :=
   coefficientEuclideanMapLinear.continuous_of_finiteDimensional
 
 /-- Injectivity of the tensor makes its coefficient operator surjective. -/
-theorem coefficientEuclideanMap_surjective_of_isInjective {d D : ℕ}
-    (C : MPSTensor d D) (hC : Kraus.IsInjective C) :
+theorem coefficientEuclideanMap_surjective_of_isInjective
+    (C : MPTensor α (Fin D)) (hC : Kraus.IsInjective C) :
     Function.Surjective (coefficientEuclideanMap C) := by
   have hLC : Function.Surjective (Fintype.linearCombination ℂ C) := by
     rw [← LinearMap.range_eq_top, Fintype.range_linearCombination]
@@ -162,8 +164,9 @@ theorem coefficientEuclideanMap_surjective_of_isInjective {d D : ℕ}
   rw [coefficientEuclideanMap_apply, WithLp.ofLp_toLp, hu]
   exact (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).apply_symm_apply x
 
-private theorem isUnit_self_comp_adjoint_of_surjective {d D : ℕ}
-    (Φ : EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D))
+omit [DecidableEq α] in
+private theorem isUnit_self_comp_adjoint_of_surjective
+    (Φ : EuclideanSpace ℂ α →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D))
     (hΦ : Function.Surjective Φ) : IsUnit (Φ.comp Φ.adjoint) := by
   have hRange : Φ.range = ⊤ := LinearMap.range_eq_top.mpr hΦ
   have hKer : Φ.adjoint.ker = ⊥ := by
@@ -176,13 +179,13 @@ private theorem isUnit_self_comp_adjoint_of_surjective {d D : ℕ}
     ⟨hInj, LinearMap.injective_iff_surjective.mp hInj⟩
 
 /-- The Gram right inverse of the Euclidean coefficient operator. -/
-noncomputable def coefficientRightInverse {d D : ℕ} (C : MPSTensor d D) :
-    EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin d) :=
+noncomputable def coefficientRightInverse (C : MPTensor α (Fin D)) :
+    EuclideanSpace ℂ (Fin D × Fin D) →L[ℂ] EuclideanSpace ℂ α :=
   (coefficientEuclideanMap C).adjoint.comp
     (Ring.inverse ((coefficientEuclideanMap C).comp (coefficientEuclideanMap C).adjoint))
 
-private theorem coefficientEuclideanMap_comp_rightInverse_of_isUnit {d D : ℕ}
-    (C : MPSTensor d D)
+private theorem coefficientEuclideanMap_comp_rightInverse_of_isUnit
+    (C : MPTensor α (Fin D))
     (hUnit : IsUnit ((coefficientEuclideanMap C).comp
       (coefficientEuclideanMap C).adjoint)) :
     (coefficientEuclideanMap C).comp (coefficientRightInverse C) =
@@ -195,30 +198,30 @@ private theorem coefficientEuclideanMap_comp_rightInverse_of_isUnit {d D : ℕ}
   exact Ring.mul_inverse_cancel _ hUnit
 
 /-- The coefficient Gram formula is a right inverse for an injective tensor. -/
-theorem coefficientEuclideanMap_comp_rightInverse_of_isInjective {d D : ℕ}
-    (C : MPSTensor d D) (hC : Kraus.IsInjective C) :
+theorem coefficientEuclideanMap_comp_rightInverse_of_isInjective
+    (C : MPTensor α (Fin D)) (hC : Kraus.IsInjective C) :
     (coefficientEuclideanMap C).comp (coefficientRightInverse C) =
       ContinuousLinearMap.id ℂ (EuclideanSpace ℂ (Fin D × Fin D)) := by
   have hUnit := isUnit_self_comp_adjoint_of_surjective (coefficientEuclideanMap C)
     (coefficientEuclideanMap_surjective_of_isInjective C hC)
   exact coefficientEuclideanMap_comp_rightInverse_of_isUnit C hUnit
 
-private theorem continuous_coefficientGram {d D : ℕ} :
-    Continuous (fun B : MPSTensor d D =>
+private theorem continuous_coefficientGram :
+    Continuous (fun B : MPTensor α (Fin D) =>
       (coefficientEuclideanMap B).comp (coefficientEuclideanMap B).adjoint) := by
-  have hΦ : Continuous (fun B : MPSTensor d D => coefficientEuclideanMap B) :=
+  have hΦ : Continuous (fun B : MPTensor α (Fin D) => coefficientEuclideanMap B) :=
     continuous_coefficientEuclideanMap
   exact hΦ.clm_comp (ContinuousLinearMap.adjoint.continuous.comp hΦ)
 
 /-- The coefficient Gram right inverse is continuous at every injective tensor. -/
-theorem continuousAt_coefficientRightInverse_of_isInjective {d D : ℕ}
-    (C : MPSTensor d D) (hC : Kraus.IsInjective C) :
+theorem continuousAt_coefficientRightInverse_of_isInjective
+    (C : MPTensor α (Fin D)) (hC : Kraus.IsInjective C) :
     ContinuousAt coefficientRightInverse C := by
-  have hΦ : Continuous (fun B : MPSTensor d D => coefficientEuclideanMap B) :=
+  have hΦ : Continuous (fun B : MPTensor α (Fin D) => coefficientEuclideanMap B) :=
     continuous_coefficientEuclideanMap
-  have hAdj : Continuous (fun B : MPSTensor d D => (coefficientEuclideanMap B).adjoint) :=
+  have hAdj : Continuous (fun B : MPTensor α (Fin D) => (coefficientEuclideanMap B).adjoint) :=
     ContinuousLinearMap.adjoint.continuous.comp hΦ
-  have hGram : Continuous (fun B : MPSTensor d D =>
+  have hGram : Continuous (fun B : MPTensor α (Fin D) =>
       (coefficientEuclideanMap B).comp (coefficientEuclideanMap B).adjoint) :=
     continuous_coefficientGram
   obtain ⟨u, hu⟩ := isUnit_self_comp_adjoint_of_surjective (coefficientEuclideanMap C)
@@ -227,20 +230,20 @@ theorem continuousAt_coefficientRightInverse_of_isInjective {d D : ℕ}
       ((coefficientEuclideanMap C).comp (coefficientEuclideanMap C).adjoint) := by
     rw [← hu]
     exact NormedRing.inverse_continuousAt u
-  have hInvGram : ContinuousAt (fun B : MPSTensor d D =>
+  have hInvGram : ContinuousAt (fun B : MPTensor α (Fin D) =>
       Ring.inverse ((coefficientEuclideanMap B).comp
         (coefficientEuclideanMap B).adjoint)) C :=
-    ContinuousAt.comp (f := fun B : MPSTensor d D =>
+    ContinuousAt.comp (f := fun B : MPTensor α (Fin D) =>
       (coefficientEuclideanMap B).comp (coefficientEuclideanMap B).adjoint)
       hInv hGram.continuousAt
   exact hAdj.continuousAt.clm_comp hInvGram
 
 /-- Tensor covariance intertwines the coefficient map with the transposed
 physical action. -/
-theorem coefficientEuclideanMap_covariance {d D : ℕ} (C : MPSTensor d D)
-    (U : Matrix (Fin d) (Fin d) ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
+theorem coefficientEuclideanMap_covariance (C : MPTensor α (Fin D))
+    (U : Matrix α α ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
     (hCov : ∀ i, ∑ j, U i j • C j = V * C i * Vᴴ) :
-    (coefficientEuclideanMap C).comp ((Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) Uᵀ) =
+    (coefficientEuclideanMap C).comp ((Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)) Uᵀ) =
       (Matrix.conjugationEuclideanCLM V).comp (coefficientEuclideanMap C) := by
   apply ContinuousLinearMap.ext
   intro x
@@ -260,12 +263,12 @@ theorem coefficientEuclideanMap_covariance {d D : ℕ} (C : MPSTensor d D)
 
 /-- For an injective tensor, the virtual adjoint action is determined by the
 physical action and the coefficient Gram right inverse. -/
-theorem conjugationEuclideanCLM_eq_coefficients_of_isInjective {d D : ℕ}
-    (C : MPSTensor d D) (hC : Kraus.IsInjective C)
-    (U : Matrix (Fin d) (Fin d) ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
+theorem conjugationEuclideanCLM_eq_coefficients_of_isInjective
+    (C : MPTensor α (Fin D)) (hC : Kraus.IsInjective C)
+    (U : Matrix α α ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
     (hCov : ∀ i, ∑ j, U i j • C j = V * C i * Vᴴ) :
     Matrix.conjugationEuclideanCLM V = (coefficientEuclideanMap C).comp
-      (((Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ)) Uᵀ).comp
+      (((Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)) Uᵀ).comp
         (coefficientRightInverse C)) := by
   rw [← ContinuousLinearMap.comp_assoc, coefficientEuclideanMap_covariance C U V hCov,
     ContinuousLinearMap.comp_assoc, coefficientEuclideanMap_comp_rightInverse_of_isInjective C hC,
@@ -275,13 +278,13 @@ theorem conjugationEuclideanCLM_eq_coefficients_of_isInjective {d D : ℕ}
 same unitary physical action are uniformly close to the adjoint action at the
 base tensor. No continuity of the virtual matrices is assumed. -/
 theorem eventually_uniform_conjugationEuclideanCLM_of_covariance
-    {G : Type*} {d D : ℕ} (C₀ : MPSTensor d D) (hC₀ : Kraus.IsInjective C₀)
-    (U : G → Matrix.unitaryGroup (Fin d) ℂ)
+    {G : Type*} (C₀ : MPTensor α (Fin D)) (hC₀ : Kraus.IsInjective C₀)
+    (U : G → Matrix.unitaryGroup α ℂ)
     (V₀ : G → Matrix (Fin D) (Fin D) ℂ)
-    (hCov₀ : ∀ g i, ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • C₀ j =
+    (hCov₀ : ∀ g i, ∑ j, (U g : Matrix α α ℂ) i j • C₀ j =
       V₀ g * C₀ i * (V₀ g)ᴴ) (ε : ℝ) (hε : 0 < ε) :
     ∀ᶠ C in 𝓝 C₀, ∀ g (V : Matrix (Fin D) (Fin D) ℂ),
-      (∀ i, ∑ j, (U g : Matrix (Fin d) (Fin d) ℂ) i j • C j = V * C i * Vᴴ) →
+      (∀ i, ∑ j, (U g : Matrix α α ℂ) i j • C j = V * C i * Vᴴ) →
       ‖Matrix.conjugationEuclideanCLM V - Matrix.conjugationEuclideanCLM (V₀ g)‖ < ε := by
   have hUnit₀ := isUnit_self_comp_adjoint_of_surjective (coefficientEuclideanMap C₀)
     (coefficientEuclideanMap_surjective_of_isInjective C₀ hC₀)
@@ -292,15 +295,15 @@ theorem eventually_uniform_conjugationEuclideanCLM_of_covariance
     coefficientEuclideanMap coefficientRightInverse C₀
     continuous_coefficientEuclideanMap.continuousAt
     (continuousAt_coefficientRightInverse_of_isInjective C₀ hC₀)
-    (fun g => (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ))
-      ((U g : Matrix (Fin d) (Fin d) ℂ)ᵀ))
+    (fun g => (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ))
+      ((U g : Matrix α α ℂ)ᵀ))
     (fun g => Matrix.norm_toEuclideanCLM_transpose_le_one (U g)) ε hε
   filter_upwards [hUnitEvent, hEstimate] with C hUnit hEstimate
   intro g V hCov
   have hVC : Matrix.conjugationEuclideanCLM V =
       (coefficientEuclideanMap C).comp
-        (((Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℂ))
-          ((U g : Matrix (Fin d) (Fin d) ℂ)ᵀ)).comp (coefficientRightInverse C)) := by
+        (((Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ))
+          ((U g : Matrix α α ℂ)ᵀ)).comp (coefficientRightInverse C)) := by
     rw [← ContinuousLinearMap.comp_assoc,
       coefficientEuclideanMap_covariance C (U g) V hCov,
       ContinuousLinearMap.comp_assoc, coefficientEuclideanMap_comp_rightInverse_of_isUnit C hUnit,

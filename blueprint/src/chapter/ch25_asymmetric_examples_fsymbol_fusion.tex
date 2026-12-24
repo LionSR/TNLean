@@ -67,6 +67,29 @@ operators are the two cases treated below.
     coefficient $\mu_c$.
 \end{proof}
 
+\begin{lemma}[Fusion coisometries give a fusion by isometries]
+    \label{thm:asymex_fusion_coisometry_rows}
+    \lean{MPOTensor.BNTFusionCoisometryFamily.toFusionIsometries}
+    \leanok
+    \uses{def:asymex_fusion_isometries,def:mpdo_bnt_fusion_coisometry_family}
+    Let $U_{\alpha,\beta}$ and $\chi_{\alpha,\beta,\gamma}$ be the fusion
+    coisometries and the positive diagonal matrices of
+    Definition~\ref{def:mpdo_bnt_fusion_coisometry_family}. For the $x$-th
+    diagonal entry of $\chi_{\alpha,\beta,\gamma}$ let $V_x$ be the adjoint of
+    the rows of $U_{\alpha,\beta}$ in the $x$-th copy of the bond space of
+    $M_\gamma$. Then the $V_x$, with these entries as weights, are a fusion by
+    isometries of the tensors $M_\gamma$.
+\end{lemma}
+
+\begin{proof}\leanok
+    The matrix $V_x^\dagger V_y$ is a block of
+    $U_{\alpha,\beta}U_{\alpha,\beta}^\dagger=1$, which gives the isometry
+    and orthogonality relations. Reading the reconstruction
+    $U_{\alpha,\beta}^\dagger\bigl(\bigoplus_\gamma
+        \chi_{\alpha,\beta,\gamma}\otimes M_\gamma^{hk}\bigr)U_{\alpha,\beta}$
+    block by block gives (\ref{eq:asymex_fusion_isometries}).
+\end{proof}
+
 \begin{definition}[Multiplicity-free $F$-symbols]
     \label{def:asymex_fsymbols}
     \lean{MPOTensor.IsMultiplicityFreeFSymbol}
