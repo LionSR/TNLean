@@ -5,8 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockMixedCanonicalParentPath
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseClassification
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.ActionLMatrixGaugeEquiv
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockDegenerateTransferBound
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.BlockInjectivePhaseClassification
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
 
 /-!
 # Unit-channel multiplicity, isometric parent ground spaces, and unitary dual-gauge reduction
@@ -106,10 +114,10 @@ private theorem blockSliceAdjointM_unit_eq {r s : ℕ} {M : Fin r → Fin s → 
     blockSliceAdjointM H' (WA' e) (VA' (dual e)) x x m (hde.symm ▸ m) =
       ρ' * H' (hde.symm ▸ u') u' := by
   have hD'ne : (D' x : ℂ) ≠ 0 := by exact_mod_cast hD'.ne'
-  rw [blockSliceAdjointM, Finset.sum_eq_single u' (fun v _ hv ↦ (hv (Fin.ext (by omega))).elim)
-    (by simp), Finset.sum_eq_single (hde.symm ▸ u') (fun v _ hv ↦ (hv (Fin.ext (by
+  rw [blockSliceAdjointM, Fintype.sum_eq_single u' (fun v hv ↦ (hv (Fin.ext (by omega))).elim),
+  Fintype.sum_eq_single (hde.symm ▸ u') (fun v hv ↦ (hv (Fin.ext (by
       have hch : χ' (dual e) = 1 := by rw [hde]; exact he'
-      have h1 := v.isLt; have h2 := (hde.symm ▸ u').isLt; omega))).elim) (by simp)]
+      have h1 := v.isLt; have h2 := (hde.symm ▸ u').isLt; omega))).elim)]
   have hVA_eq : ∀ l v, VA' (dual e) x x (hde.symm ▸ m) l
       (finProdFinEquiv (hde.symm ▸ u', v)) = if v = l then ρ' else 0 := fun l v ↦ by
     have aux : ∀ {c : Fin r} (hc : c = e),
@@ -124,7 +132,7 @@ private theorem blockSliceAdjointM_unit_eq {r s : ℕ} {M : Fin r → Fin s → 
     have hsum_l : ∀ l : Fin (D' x), ∑ v : Fin (D' x), (if v = l then ρ' else 0) *
         H' (hde.symm ▸ u') u' * star (if l = v then (1 : ℂ) else 0) =
         ρ' * H' (hde.symm ▸ u') u' := fun l ↦ by
-      rw [Finset.sum_eq_single l (fun v _ hvl ↦ by simp [hvl]) (by simp)]; simp
+      rw [Fintype.sum_eq_single l (fun v hvl ↦ by simp [hvl])]; simp
     simp_rw [hsum_l]; simp
   rw [hinner, ← mul_assoc, inv_mul_cancel₀ hD'ne, one_mul]
 
@@ -260,27 +268,27 @@ theorem exists_dualBlockEndpointGaugeData_of_unitaryActionLMatrixGaugeEquiv
     have h1 := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U e x x).property) (m_e x))
       (m_e x)
     rw [Matrix.mul_apply, Matrix.one_apply_eq,
-      Finset.sum_eq_single (m_e x) (fun ν _ hν ↦ (hν (huniq_e x ν)).elim) (by simp)] at h1
+      Fintype.sum_eq_single (m_e x) (fun ν hν ↦ (hν (huniq_e x ν)).elim)] at h1
     simpa [ue_fn, Matrix.conjTranspose_apply] using h1
   have hVA₁'_e : ∀ x, VA₁' e x x (m_e x) = ue_fn x • VA₁ e x x (m_e x) := fun x ↦ by
     ext r' p; simp only [VA₁', blockMultGaugeAnalysis, Matrix.sum_apply, Matrix.smul_apply,
       smul_eq_mul]
-    rw [Finset.sum_eq_single (m_e x) (fun ν _ hν ↦ (hν (huniq_e x ν)).elim) (by simp),
+    rw [Fintype.sum_eq_single (m_e x) (fun ν hν ↦ (hν (huniq_e x ν)).elim),
       unitaryToGL_val]
   have hWA₁'_e : ∀ x, WA₁' e x x (m_e x) = star (ue_fn x) • WA₁ e x x (m_e x) := fun x ↦ by
     ext p r'; simp only [WA₁', blockMultGaugeSynthesis, Matrix.sum_apply, Matrix.smul_apply,
       smul_eq_mul]
-    rw [Finset.sum_eq_single (m_e x) (fun ν _ hν ↦ (hν (huniq_e x ν)).elim) (by simp),
+    rw [Fintype.sum_eq_single (m_e x) (fun ν hν ↦ (hν (huniq_e x ν)).elim),
       unitaryToGL_inv_val, Matrix.conjTranspose_apply]
   let x₀ : Fin s := ⟨0, hs⟩; let ue : ℂ := ue_fn x₀
   have hue_const : ∀ x : Fin s, ue_fn x = ue := by
     let u₀ : Fin (χ₀ e) := ⟨0, by omega⟩; let u₁ : Fin (χ₁ e) := ⟨0, by omega⟩
     have hHe1_ne : H₁ e (hde.symm ▸ u₁) u₁ ≠ 0 := by
       have h1 := congrFun (congrFun (hGH₁ e) u₁) u₁
-      rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single (hde.symm ▸ u₁)
-        (fun v _ hv ↦ (hv (Fin.ext (by
+      rw [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_eq_single (hde.symm ▸ u₁)
+        (fun v hv ↦ (hv (Fin.ext (by
           have : χ₁ (dual e) = 1 := by rw [hde]; exact he₁
-          have h1v := v.isLt; have h2v := (hde.symm ▸ u₁).isLt; omega))).elim) (by simp)] at h1
+          have h1v := v.isLt; have h2v := (hde.symm ▸ u₁).isLt; omega))).elim)] at h1
       intro hz; rw [hz, mul_zero] at h1; exact zero_ne_one h1
     have hval : ∀ x : Fin s, ue_fn x * ((ρ₁ e * κ₁ e) * (ρ₁ e * H₁ e (hde.symm ▸ u₁) u₁)) =
           (ρ₀ e * κ₀ e) * (ρ₀ e * H₀ e (hde.symm ▸ u₀) u₀) := fun x ↦ by

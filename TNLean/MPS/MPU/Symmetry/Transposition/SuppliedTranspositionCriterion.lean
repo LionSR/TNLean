@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
-public import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionLocalSufficiency
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
 
 /-!
 # Transposition for arbitrary supplied standard forms

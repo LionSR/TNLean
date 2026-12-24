@@ -5,8 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicConicalGuides
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintTemplates
+public import TNLean.PEPS.Approximation.Guides.DyadicWallSlopes
+public import Mathlib.Topology.Algebra.Monoid.Defs
+public import Mathlib.Topology.Algebra.MulAction
+import TNLean.PEPS.Approximation.Guides.DyadicConicalGuides
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Analysis.Normed.Group.Continuity
+import Mathlib.Analysis.RCLike.Basic
 
 /-!
 # An explicit footprint ratio near a mark

@@ -5,7 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesOpenGap
+public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesPartition
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # General Multi-Species Periodic PVBS: Zero-Parameter Elimination and Vacuum Uniqueness

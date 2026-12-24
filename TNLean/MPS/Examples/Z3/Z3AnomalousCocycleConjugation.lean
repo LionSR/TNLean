@@ -8,6 +8,7 @@ module
 public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicDomainWall
 public import TNLean.MPS.Examples.Z3.Z3AnomalyClass
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.FusionTensors
+import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
 
 /-!
 # Anomalous `ℤ₃` symmetry: the representation `{1, U, U†}` against the cocycle construction

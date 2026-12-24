@@ -8,7 +8,10 @@ module
 public import TNLean.MPS.Symmetry.FixedPoint.WeightedMatrixUnitParent
 public import TNLean.MPS.Symmetry.GappedPath.GappedInteractionPathComposition
 public import TNLean.MPS.Symmetry.SPTClassification.FixedPointGappedPathWitness
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
 public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
 
 /-!
 # Gapped paths between weighted canonical parents

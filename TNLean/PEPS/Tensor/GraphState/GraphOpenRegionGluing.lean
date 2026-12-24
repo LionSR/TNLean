@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Joining two actual open regions with fixed external labels

@@ -5,9 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.NumberTheory.Real.GoldenRatio
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAnomaly
 public import TNLean.MPS.Operator.Product.DirectSum
+import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Algebra.Matrix.MatrixReindex
 
 /-!
 # Fibonacci string-net: the operator tensor from the F-symbols

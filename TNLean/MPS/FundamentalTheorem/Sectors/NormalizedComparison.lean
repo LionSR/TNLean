@@ -5,9 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
-public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-public import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+import TNLean.MPS.FundamentalTheorem.Sectors.CoeffIdentity
+import TNLean.MPS.FundamentalTheorem.Sectors.Presentation
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # Comparison of normalized presentations by bases of normal tensors

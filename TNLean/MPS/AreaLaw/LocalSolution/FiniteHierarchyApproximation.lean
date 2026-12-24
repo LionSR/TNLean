@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
 public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # The quantitative hierarchy from finite physical inputs

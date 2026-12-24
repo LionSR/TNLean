@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.SampledSuccessiveConstruction
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SweepProgram
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.GroundStateProgram
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # The sampled ground-state program and its success probability

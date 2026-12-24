@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Equivalence.Equivalence
-public import TNLean.MPS.MPU.Index.GeneralIndexContinuity
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 
 /-!
 # Equivalent matrix product unitaries have equal index

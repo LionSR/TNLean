@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Basic.Complex.Basic
-public import QICLean.Algebra.Combinatorics.BinaryCharacterSum
-public import QICLean.Algebra.Combinatorics.GeneralizeDecide
-public import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 public import QICLean.Representation.GaussOperator
-public import QICLean.Representation.ZMod2Representation
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
+import QICLean.Representation.ZMod2Representation
 
 /-!
 # The displayed CZX circuit tuple and its local Gauss operator

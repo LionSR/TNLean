@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalGateCertificate
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
 
 /-!
 # Even-ring contraction of the local time-reversal equation

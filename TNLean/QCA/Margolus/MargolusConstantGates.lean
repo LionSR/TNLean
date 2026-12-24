@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.Margolus.MargolusCoherentCoordinates
-public import TNLean.QCA.LocalAlgebra.LocalAlgebra
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.MatrixAlgebra.MatrixStarEquivSpatial
+import TNLean.QCA.Margolus.MargolusAlternatingLocalRule
 
 /-!
 # One fixed pair of actual Margolus gates

@@ -5,14 +5,15 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Examples.KramersWannier.KramersWannierPhysical
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Kramers–Wannier duality as a matrix product operator bimodule

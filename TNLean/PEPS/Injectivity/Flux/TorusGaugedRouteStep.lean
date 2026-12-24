@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Flux.TorusTranslatedFluxMove
 public import TNLean.PEPS.Injectivity.Flux.TorusVerticalFluxMove
-public import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
+import TNLean.PEPS.Injectivity.Flux.RegularGaugedCyclePhysicalPermutation
+import QICLean.Analysis.Isometry.UnitaryMulVecInner
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
 
 /-!
 # All four elementary original-spin route operations

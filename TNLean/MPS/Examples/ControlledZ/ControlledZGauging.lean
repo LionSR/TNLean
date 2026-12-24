@@ -5,20 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import TNLean.Algebra.ComplexOfInt
 public import QICLean.Algebra.Matrix.MonomialMatrix
-public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
-public import TNLean.MPS.Tensor.Words.SplitIndexTrace
 public import TNLean.MPS.Examples.Cluster.ClusterReview
-public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorCohomology
+public import QICLean.Algebra.Combinatorics.ZModIntCast
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
+import TNLean.MPS.Tensor.Words.SplitIndexTrace
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # The non-onsite `ℤ₂` controlled-`Z` symmetry and its gauging

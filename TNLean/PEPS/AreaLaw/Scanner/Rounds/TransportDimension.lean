@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemDimension
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.FillTransport
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SubsystemSize
 
 /-!
 # Actual transport dimensions with unrestricted auxiliary factors

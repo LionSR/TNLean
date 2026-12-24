@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import QICLean.Algebra.MonoidAux
 public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
-public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondRegionBlocks
+import QICLean.Algebra.MonoidAux
 
 /-!
 # Open averaging contractions with arbitrary native edge orientations

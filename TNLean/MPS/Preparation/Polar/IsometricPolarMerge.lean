@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 public import TNLean.MPS.Preparation.Tree.IsometryTree
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Isometric completions at a binary polar merge

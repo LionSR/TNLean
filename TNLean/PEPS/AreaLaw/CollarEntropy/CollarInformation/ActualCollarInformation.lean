@@ -5,11 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
-public import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Ring
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+public import QICLean.Entropy.Typical.PureCompression
+public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
+public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
+public import QICLean.Analysis.TraceNorm.TraceDistance
+import TNLean.PEPS.AreaLaw.CollarEntropy.NormComparisons.SourceActualTerminalEntropy
+import TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.CollarInformation
+import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
+import QICLean.ManyBody.Entropy.MutualInformationPerturbation
 
 /-!
 # The mutual information measured by the actual sharp entropy expression

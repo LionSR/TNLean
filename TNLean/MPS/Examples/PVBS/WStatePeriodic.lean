@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.PVBS.WState
-public import TNLean.MPS.Tensor.Words.Basic
-public import QICLean.Algebra.Polynomial.NewtonGirard
+import TNLean.MPS.Tensor.Words.Basic
+import QICLean.Algebra.Polynomial.NewtonGirard
+import QICLean.Kraus.Blocking
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # W state: periodic (trace) boundary conditions

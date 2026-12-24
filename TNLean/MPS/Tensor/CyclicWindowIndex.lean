@@ -5,6 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Equiv.Fin.Basic
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!

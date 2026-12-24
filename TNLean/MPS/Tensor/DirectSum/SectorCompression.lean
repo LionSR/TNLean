@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 

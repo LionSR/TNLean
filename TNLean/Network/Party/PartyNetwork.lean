@@ -6,11 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Network.DependentBond.DependentBondNetwork
-public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Matrix.Diagonal
+import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
 
 /-!
 # Party networks

@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionBlueFactorization
+import TNLean.PEPS.Injectivity.Region.DisjointUnion
 
 /-!
 # The overlapping union lemma: host geometries, the first strip, and the crossing edges

@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductRealization
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Positive physical sectors retained by the fixed-product constructor

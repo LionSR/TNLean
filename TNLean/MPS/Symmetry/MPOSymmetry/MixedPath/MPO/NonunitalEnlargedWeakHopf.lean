@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.ArbitraryPhysicalMixedPathGap
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedMPO
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.ArbitraryPhysicalMixedWeakHopfParent
 
 /-!
 # Nonunital enlarged-space weak-Hopf realization of `arbitraryPhysicalMixedMPO`

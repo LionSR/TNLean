@@ -7,8 +7,14 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
+import TNLean.PEPS.Injectivity.Region.RegionKernelDescent
+import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 
 /-!
 # The Fundamental Theorem for normal PEPS

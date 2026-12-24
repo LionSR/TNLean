@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.AbelianPhases.CyclicTwoPhaseCounts
-public import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+public import QICLean.Algebra.Cohomology.KleinCocycleTable
+import QICLean.Algebra.Cohomology.KleinCocycleCompleteness
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 
 /-!
 # Exact MPO-symmetric phase counts for `ℤ₂ × ℤ₂`

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import QICLean.Algebra.Matrix.MonomialMatrix
 
 /-!

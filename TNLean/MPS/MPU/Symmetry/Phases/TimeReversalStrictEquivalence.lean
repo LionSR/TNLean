@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
-public import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
-public import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
+import TNLean.MPS.MPU.Symmetry.Phases.TimeReversalSignInvariance
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The time-reversal signs are invariants of strict equivalence

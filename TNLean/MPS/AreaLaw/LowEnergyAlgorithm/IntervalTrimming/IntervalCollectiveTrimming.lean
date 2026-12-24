@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 public import QICLean.ManyBody.Subspace.Trimming
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.ManyBody.Subspace.Sampling.CanonicalHalfSamplingParent
-public import QICLean.ManyBody.Subspace.Sampling.StoppedHalfSamplingSeed
+public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import TNLean.MPS.Tensor.OpenMPS.CutReducedState
 
 /-!
 # Collective trimming on an arbitrary interval

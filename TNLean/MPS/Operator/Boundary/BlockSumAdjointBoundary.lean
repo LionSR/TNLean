@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Boundary.BlockBoundarySelector
-public import TNLean.MPS.Operator.Boundary.Boundary
 public import TNLean.MPS.Operator.Boundary.NormalAdjointBoundary
-public import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!
 # Adjoint closure of actual normal block-sum MPO families

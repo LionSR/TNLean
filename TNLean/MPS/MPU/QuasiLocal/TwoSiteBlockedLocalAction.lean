@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 public import TNLean.QCA.Automorphism.BlockingQCA
-public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
-public import TNLean.QCA.QuasiLocal.QuasiLocal
-public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+public import TNLean.MPS.MPU.QuasiLocal.TwoSiteFiniteHeisenberg
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import TNLean.MPS.MPU.QuasiLocal.FiniteWindowSupport
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteBufferedAction
 
 /-!
 # Exact local action after the supplied physical blocking

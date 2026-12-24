@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
-public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
+public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+public import TNLean.PEPS.Tensor.Region.RegionBlock
 
 /-!
 # Region-two-block wrapping for the normal PEPS Fundamental Theorem

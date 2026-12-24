@@ -5,8 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+public import QICLean.Analysis.Real.ComplexSqrt
+public import TNLean.MPS.Examples.Ising.IsingGauge
+public import TNLean.MPS.Examples.Ising.Zsqrt2OperatorFusion
+public import TNLean.MPS.Operator.Product.DirectSum
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising anyon chain: the fusion rule `σ × σ = 1 + ψ`
@@ -126,16 +131,61 @@ theorem isingOnePsiZ_eq_zero_of_rho_ne (h h' : Fin 10) (hne : isingRho h ≠ isi
   rw [isingOnePsiZ, isingOneZ_eq_zero_of_rho_ne h h' hne, isingPsiZ_eq_zero_of_rho_ne h h' hne]
   simp
 
+/-- The ten remaining rows of the change of bond coordinates vanish on the coordinates of the
+nonzero stacked letters. -/
+private theorem isingGaugeSigmaSigmaZ_natAdd : ∀ h h' : Fin 10, isingRho h' = isingRho h →
+    ∀ j ∈ isingSigmaNext h, isingSigmaCoefZ h j * isingSigmaCoefZ j h' = 0 ∨ ∀ a : Fin 10,
+      isingGaugeSigmaSigmaZ (Fin.natAdd 6 a)
+          (finProdFinEquiv (isingSigmaRow h j, isingSigmaRow j h')) = 0 ∧
+        isingGaugeSigmaSigmaZ (Fin.natAdd 6 a)
+          (finProdFinEquiv (isingSigmaCol h j, isingSigmaCol j h')) = 0 := by
+  decide +kernel
+
+/-- The entries of the letter identity of `σ × σ = 1 + ψ` in the six rows and columns of the
+channels `1` and `ψ`. -/
+private theorem isingSigmaSigma_conj_castAdd : ∀ h h' : Fin 10, isingRho h' = isingRho h →
+    ∀ a b : Fin 6, ((isingSigmaNext h).map fun j =>
+      isingSigmaCoefZ h j * isingSigmaCoefZ j h' *
+          isingGaugeSigmaSigmaZ (Fin.castAdd 10 a)
+            (finProdFinEquiv (isingSigmaRow h j, isingSigmaRow j h')) *
+        isingGaugeSigmaSigmaZ (Fin.castAdd 10 b)
+          (finProdFinEquiv (isingSigmaCol h j, isingSigmaCol j h'))).sum =
+      2 * isingOnePsiZ (h, h') a b := by
+  decide_sparse [isingOnePsiZ, Matrix.mul_eq_sparseMulEntry]
+
 /-- The letter identity of `σ × σ = 1 + ψ` on the letters whose two labels carry the same
 middle label `ρ`, decided over `ℤ√2` from the scaled-matrix-unit form of the stacked letters. -/
 private theorem isingSigmaSigma_conj_of_rho_eq : ∀ h h' : Fin 10, isingRho h' = isingRho h →
     isingGaugeSigmaSigmaZ * mulZsqrt2Tensor isingSigmaZ isingSigmaZ (h, h') *
         isingGaugeSigmaSigmaZᵀ = (2 : ℤ√2) • padZsqrt2 10 (isingOnePsiZ (h, h')) := by
-  intro h h'
+  intro h h' hρ
   rw [mul_mulTensorR_mul_transpose_eq_list _ _ _ _ _ _ _ _ isingSigmaZ_eq_smul_single
     isingSigmaZ_eq_smul_single isingSigmaNext isingSigmaNext_nodup isingSigmaCoef_eq_zero]
-  revert h h'
-  decide_sparse [isingOnePsiZ, Matrix.mul_eq_sparseMulEntry]
+  ext1 (x : Fin (6 + 10)) (y : Fin (6 + 10))
+  rw [Matrix.of_apply, Matrix.smul_apply, padZsqrt2, Matrix.submatrix_apply]
+  induction x using Fin.addCases with
+  | left a =>
+    induction y using Fin.addCases with
+    | left b =>
+      rw [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_castAdd]
+      exact isingSigmaSigma_conj_castAdd h h' hρ a b
+    | right b =>
+      rw [finSumFinEquiv_symm_apply_castAdd, finSumFinEquiv_symm_apply_natAdd,
+        Matrix.fromBlocks_apply₁₂, Matrix.zero_apply, smul_zero]
+      refine List.sum_eq_zero (List.forall_mem_map.mpr fun j hj => ?_)
+      rcases isingGaugeSigmaSigmaZ_natAdd h h' hρ j hj with h0 | h0
+      · rw [h0, zero_mul, zero_mul]
+      · rw [(h0 b).2, mul_zero]
+  | right a =>
+    have hzero : Matrix.fromBlocks (isingOnePsiZ (h, h')) 0 0 (0 : Matrix (Fin 10) (Fin 10) (ℤ√2))
+        (finSumFinEquiv.symm (Fin.natAdd 6 a)) (finSumFinEquiv.symm y) = 0 := by
+      rw [finSumFinEquiv_symm_apply_natAdd]
+      cases finSumFinEquiv.symm y <;> rfl
+    rw [hzero, smul_zero]
+    refine List.sum_eq_zero (List.forall_mem_map.mpr fun j hj => ?_)
+    rcases isingGaugeSigmaSigmaZ_natAdd h h' hρ j hj with h0 | h0
+    · rw [h0, zero_mul, zero_mul]
+    · rw [(h0 a).1, mul_zero, zero_mul]
 
 /-- **The letter identity of `σ × σ = 1 + ψ`.** Every letter of `(√2 A_σ) ⋆ (√2 A_σ)`,
 conjugated by the change of bond coordinates, is `2` times the direct sum of `2 A_1`, `2 A_ψ`

@@ -6,8 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingTensors
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
-public import TNLean.MPS.FundamentalTheorem.Compression.ProjectorWeightedSum
+public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+import Mathlib.Algebra.Order.Ring.Star
 
 /-!
 # The weighted Ising bond object, its stacked product, and the gauge

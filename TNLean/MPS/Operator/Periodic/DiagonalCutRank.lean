@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
 public import QICLean.Entropy.Classical.MutualInformation
 public import TNLean.MPS.Operator.Defs
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.Analysis.RCLike.Lemmas
 
 /-!
 # Rank of a diagonal matrix-product-operator cut

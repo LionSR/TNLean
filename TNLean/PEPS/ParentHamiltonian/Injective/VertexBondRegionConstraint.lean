@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexBondCoordinates
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
 
 /-!
 # Internal Bell constraints from actual regional virtual contractions

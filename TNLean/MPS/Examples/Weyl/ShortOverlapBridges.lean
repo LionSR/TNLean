@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
-public import TNLean.MPS.Examples.Weyl.CyclicPhases
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import TNLean.MPS.Examples.Weyl.CyclicChargeDetection
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Examples.Weyl.LocalSpace
 
 /-!
 # Finite charge bridges for the two short overlaps

@@ -5,8 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
+public import TNLean.MPS.MPU.Simple.SourceFactorChoice
+public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremLetters
+import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
 
 /-!
 # The fundamental theorem of matrix product unitaries: half factors

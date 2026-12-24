@@ -5,12 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.NormalCommutant
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.TracePairing
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The mixed-bond cross matrix in the MPS reduction proof

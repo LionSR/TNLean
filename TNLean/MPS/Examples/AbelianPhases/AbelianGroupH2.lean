@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.Log
-public import QICLean.Algebra.Cohomology.CocycleCommPhase
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+import QICLean.Algebra.Cohomology.CocycleCommPhase
+import Mathlib.Analysis.SpecialFunctions.Complex.Log
 
 /-!
 # Second group cohomology for groups of order at most two and the Klein four-group

@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
-public import Mathlib.Data.Set.Finite.Basic
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PolynomialBudget
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.MeshGeometry
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
 
 /-!
 # A finite family of initial marks

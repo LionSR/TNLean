@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Injectivity
-public import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 public import TNLean.MPS.Tensor.Physical.TensorProduct
+public import Mathlib.RingTheory.MatrixAlgebra
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
 
 /-!
 # Homogeneous word spans of independent tensor products

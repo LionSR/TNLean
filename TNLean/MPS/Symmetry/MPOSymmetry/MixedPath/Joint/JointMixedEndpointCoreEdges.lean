@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeProjectors
 public import QICLean.Spectral.Gap.EuclideanSigmaFiberwiseMap
+public import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Joint normalized edge constraints as dependent spectator extensions

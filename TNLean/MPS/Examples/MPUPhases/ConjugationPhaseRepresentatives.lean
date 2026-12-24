@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankUnrestricted
-public import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 
 /-!
 # Invariants of the example gates for the phases under conjugation

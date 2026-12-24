@@ -5,16 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.SupportCounting
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Sites.Config
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Sites.Lattice.Plane
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.Analysis.Support.ProjectionOrder
 public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
 
 /-!
 # Statements of the two-dimensional area laws

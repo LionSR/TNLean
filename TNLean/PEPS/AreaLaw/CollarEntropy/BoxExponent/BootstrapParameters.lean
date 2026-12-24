@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Linarith
 public import TNLean.PEPS.AreaLaw.Collar.Defs
 
 /-!

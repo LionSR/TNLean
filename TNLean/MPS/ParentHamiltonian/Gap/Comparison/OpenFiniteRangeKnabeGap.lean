@@ -5,12 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenKnabePadding
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
-public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import QICLean.Spectral.Gap.FiniteRangeKnabe
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenKnabePadding
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import QICLean.Spectral.Gap.EuclideanFiberwiseGap
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # A finite-size gap criterion for open parent Hamiltonians

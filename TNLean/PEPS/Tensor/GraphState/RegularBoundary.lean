@@ -5,12 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Data.Matrix.Mul
 public import Mathlib.RepresentationTheory.Invariants
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.StdBasis
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Analysis.Complex.Order
 
 /-!
 # Invariant regular boundary vectors

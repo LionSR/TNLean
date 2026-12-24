@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledProjector
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.ErrorReduction
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.CutDecomposition
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
 
 /-!
 # Simultaneous bond bounds for the sampled left factors

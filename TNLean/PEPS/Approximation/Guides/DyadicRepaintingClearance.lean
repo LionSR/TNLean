@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicEdgeBands
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Clearance of the repainting operations of a dyadic square

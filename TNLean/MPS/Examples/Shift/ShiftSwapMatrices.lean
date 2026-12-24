@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
 public import TNLean.MPS.Examples.Shift.ShiftSourceFactors
 
 /-!

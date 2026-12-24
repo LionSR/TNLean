@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
 public import TNLean.PEPS.AreaLaw.Collar.AugmentedPartition
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 
 /-!
 # Target and positive-depth receiving regions

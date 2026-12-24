@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
 public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Rounded scanner weights in the marginal-moment interval

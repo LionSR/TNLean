@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
-public import TNLean.MPS.Tensor.Words.CyclicRotation
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import TNLean.MPS.Operator.DensityOperator.MutualInfoMonotone
+import TNLean.MPS.Tensor.Words.CyclicRotation
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Pure states as MPDOs and the pure-state area law

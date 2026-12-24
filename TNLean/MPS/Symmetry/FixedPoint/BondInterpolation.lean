@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Instances.Matrix
+public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Interpolation of two maximally entangled bonds

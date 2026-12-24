@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.FinCases
+public import TNLean.PEPS.Injectivity.CutSpace.DependentPartialAverageSupport
+import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 
 /-!
 # Independently sized three-block open cut intersections

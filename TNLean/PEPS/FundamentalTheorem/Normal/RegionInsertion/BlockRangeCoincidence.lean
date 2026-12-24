@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Block-level image coincidence for the normal PEPS Fundamental Theorem

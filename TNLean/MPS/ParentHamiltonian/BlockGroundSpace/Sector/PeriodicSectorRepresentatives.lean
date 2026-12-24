@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.UnblockedPowerSumCoefficients
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PrimitiveSectorRepresentatives
+public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.Tensor.BondReindex
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
 
 /-!
 # Periodic representatives preserving open-boundary support

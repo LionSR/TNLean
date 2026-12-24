@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Examples.Cluster.Cluster
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
 
 /-!
 # Cluster-state stabilizer parent Hamiltonian

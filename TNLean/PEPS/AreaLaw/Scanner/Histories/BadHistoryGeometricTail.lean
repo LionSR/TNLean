@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryTimeUnion
-public import QICLean.Analysis.Real.ExcitationSubsetCounts
+import QICLean.Analysis.Real.ExcitationSubsetCounts
 
 /-!
 # A geometric finite tail for actual bad scan histories

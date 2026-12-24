@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Actual twisted block coefficients in spanning-tree coordinates

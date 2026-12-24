@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import TNLean.MPS.Tensor.Physical.Blocking
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import QICLean.Kraus.Blocking
 
 /-!
 # Gauge uniqueness for injective MPS tensors

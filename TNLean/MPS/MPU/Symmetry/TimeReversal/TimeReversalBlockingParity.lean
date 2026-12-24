@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
-public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalSignIntrinsic
-public import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
-public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import TNLean.MPS.MPU.Symmetry.TimeReversal.CanonicalTwistedTransfer
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
 
 /-!
 # Blocking parity of the time-reversal sign

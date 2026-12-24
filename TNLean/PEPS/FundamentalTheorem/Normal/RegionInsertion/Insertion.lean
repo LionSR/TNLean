@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
-public import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 
 /-!
 # Region-level matrix insertion for the normal PEPS Fundamental Theorem

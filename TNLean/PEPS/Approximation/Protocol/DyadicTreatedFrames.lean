@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
+public import TNLean.PEPS.Approximation.Protocol.DyadicLevelEvents
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFromEvents
 
 /-!
 # The frames of a large-scale repainting and its point treatments

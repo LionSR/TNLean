@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.NormalCommutant
-public import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
-public import TNLean.MPS.Operator.Product.ActionTensor
-public import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # Uniqueness of zipper fusion and action tensors up to the multiplicity gauge

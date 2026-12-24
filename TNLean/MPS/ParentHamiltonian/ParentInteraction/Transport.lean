@@ -5,15 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
-public import QICLean.Analysis.Projection.Geometry
-public import QICLean.Analysis.TraceNorm.TraceNormAbs
-public import TNLean.MPS.Operator.Simple.CommutingForm
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import QICLean.Algebra.Hermitian.ProjectionMatrixRange
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # Cyclic restrictions, the local parent interaction and the parent interaction on the ring

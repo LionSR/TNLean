@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovSectorProjectors
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteReducedClosure
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
 
 /-!
 # BNT sector projectors for the four-site SAL marginal

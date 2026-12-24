@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentSpanning
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
+import TNLean.PEPS.Injectivity.CutSpace.DependentCutBondSupport
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
 
 /-!
 # Full labelled-bond torus plaquette parent ground space and dimension (`width, height ≥ 2`)

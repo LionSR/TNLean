@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+public import QICLean.Representation.Character.UnitaryAlgebra
+public import TNLean.PEPS.Injectivity.Charge.RegularChargeDetectorMatrix
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import QICLean.Representation.Character.SemiRegular
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourier
 
 /-!
 # Completeness of the regular charge detectors

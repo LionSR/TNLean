@@ -6,7 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationOddRankEquivalence
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+public import QICLean.Algebra.Kronecker.MaximallyEntangled
+public import QICLean.Analysis.Isometry.ConjugationCovariantGauge
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
 
 /-!
 # Equivalence of conjugation-invariant MPUs in the same case

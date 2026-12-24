@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
-public import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
-public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
-public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
-public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
+import TNLean.PEPS.ParentHamiltonian.Torus.RegularTorusRectangleEntropyBound
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Coherent torus sectors recover interior regional ground spaces

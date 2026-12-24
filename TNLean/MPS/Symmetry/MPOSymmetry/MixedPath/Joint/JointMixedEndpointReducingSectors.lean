@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
-public import QICLean.Spectral.Gap.ReducingProjectionGap
+import QICLean.Spectral.Gap.ReducingProjectionGap
 
 /-!
 # Reducing phase projections of the actual joint endpoint

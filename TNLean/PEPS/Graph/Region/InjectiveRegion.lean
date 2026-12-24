@@ -5,14 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Finset.Basic
-public import Mathlib.Data.Finset.SDiff
-public import Mathlib.Data.Finset.Union
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Tactic.FinCases
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Order.Sym2
 public import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
+import Mathlib.Tactic.FinCases
 
 /-!
 # Region decompositions for PEPS injectivity arguments

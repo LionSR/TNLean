@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Cluster.ClusterParentHamiltonian
-public import QICLean.Algebra.Word.OrderedProduct
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Ground state of the source cluster tensor

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
-public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 
 /-!

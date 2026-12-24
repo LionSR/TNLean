@@ -7,6 +7,7 @@ module
 
 public import Mathlib.RingTheory.Bialgebra.Basic
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # Matrix product operators and the bialgebra of their letters

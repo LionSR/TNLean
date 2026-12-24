@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.SimpleMPO.FourSiteSectorProjectors
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
 
 /-!
 # Separating projectors for a simple tensor satisfying saturation of the area law

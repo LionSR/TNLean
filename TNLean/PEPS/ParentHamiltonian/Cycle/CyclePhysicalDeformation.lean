@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Cycle.CycleParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.MPS.Tensor.Physical.PhysicalRotation
+public import TNLean.PEPS.Tensor.Cycle.CycleMPSTensor
+import TNLean.PEPS.ParentHamiltonian.Cycle.CycleParentGroundSpace
 
 /-!
 # Periodic-chain physical deformation from the graph theorem

@@ -5,9 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-public import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
-public import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
+public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import TNLean.PEPS.Injectivity.Boundary.PureCutLocalEquivalence
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import TNLean.PEPS.Injectivity.Entropy.TorusStripeLocalEquivalence
+import TNLean.PEPS.Injectivity.Entropy.RegularGInjectiveSimplyConnectedEntropy
+import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
 
 /-!
 # Local observables and entropy of every regular torus parent ground state

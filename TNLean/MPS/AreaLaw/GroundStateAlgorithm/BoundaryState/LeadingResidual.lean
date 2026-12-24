@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.ViableLeadingBounds
-public import QICLean.Spectral.Gap.CodimensionOneGap
-public import QICLean.Spectral.Filter.DensityPowerIteration
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Spectral.LowEnergy.DominantEigenvector
 
 /-!
 # Residual certification for the LVV leading vector

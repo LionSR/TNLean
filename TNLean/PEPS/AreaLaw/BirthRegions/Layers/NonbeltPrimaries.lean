@@ -6,10 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryCounting
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.FineBelts
-public import Mathlib.Data.Int.ModEq
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Primary birth regions of non-belt fine cells

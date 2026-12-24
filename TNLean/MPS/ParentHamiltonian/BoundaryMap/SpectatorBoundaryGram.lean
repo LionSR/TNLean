@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundary
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Hilbert-space spectator boundary maps

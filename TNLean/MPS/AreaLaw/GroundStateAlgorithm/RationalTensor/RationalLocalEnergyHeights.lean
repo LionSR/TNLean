@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyBounds
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyCost
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBinaryBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.ContractionHeights
 
 /-!
 # Heights of actual rational local-energy values

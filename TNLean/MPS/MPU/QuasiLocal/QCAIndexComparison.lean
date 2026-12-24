@@ -7,12 +7,13 @@ module
 
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
 public import TNLean.MPS.MPU.QuasiLocal.QuasiLocalAction
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteCanonicalPairImage
 public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 public import TNLean.QCA.Margolus.MargolusConstantGates
-public import TNLean.QCA.QuasiLocal.QuasiLocal
-public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+public import TNLean.QCA.Automorphism.BlockingQCA
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteCanonicalPairImage
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
 
 /-!
 # The logarithmic MPU index and the actual QCA index

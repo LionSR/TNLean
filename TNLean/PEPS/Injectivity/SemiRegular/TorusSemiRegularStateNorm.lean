@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
-public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
+import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
 
 /-!
 # Exact normalization of the Section 7 torus states

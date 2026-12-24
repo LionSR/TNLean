@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
-public import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
-public import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledFluxDetection
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxCollarAvoidance
+import TNLean.PEPS.Injectivity.Entropy.TorusSimplyConnectedPhysicalDensity
+import TNLean.PEPS.Injectivity.FluxString.RegularFluxTwistDensity
+import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
+import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 
 /-!
 # Vacuum reduced densities of native torus flux strings

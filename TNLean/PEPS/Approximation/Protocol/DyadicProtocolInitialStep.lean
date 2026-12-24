@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.NestedPatches.AdaptivePatchSupply
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
 public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
-public import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
 
 /-!
 # The initial step of the dyadic protocol

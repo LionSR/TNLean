@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # The renormalization fixed-point maps for the rescaling-stable example

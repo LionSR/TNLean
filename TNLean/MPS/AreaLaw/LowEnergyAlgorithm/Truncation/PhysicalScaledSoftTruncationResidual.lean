@@ -5,11 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
-public import QICLean.Spectral.Filter.SoftTruncationRemainder
-public import QICLean.Spectral.Filter.SoftTruncationCoercivity
-public import QICLean.Spectral.Perturbation.ResidualComparison
-public import QICLean.Spectral.Filter.SoftTruncationAccuracy
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.HardTruncationResidual
+import QICLean.Spectral.Filter.SoftTruncationRemainder
+import QICLean.Spectral.Perturbation.ResidualComparison
+import QICLean.Spectral.Filter.SoftTruncationAccuracy
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+import QICLean.Spectral.Filter.SoftTruncationCoercivity
+import QICLean.Spectral.LowEnergy.ExponentialWeightRestriction
 
 /-!
 # The physical residual at independent soft-truncation scale and order

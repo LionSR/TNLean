@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpErrorBudget
+public import TNLean.PEPS.AreaLaw.Collar.Scales.FinalSharpScalarBounds
 
 /-!
 # Final source error absorption with the paper's exponent

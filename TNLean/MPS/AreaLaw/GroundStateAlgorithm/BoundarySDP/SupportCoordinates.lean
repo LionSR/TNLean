@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.BoundarySDP.RationalMatrixMeshes
 public import QICLean.Channel.BoundarySDP.SemidefiniteRepair
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
-public import TNLean.MPS.AreaLaw.ViableSet.Span
-public import TNLean.MPS.AreaLaw.ViableSet.Basic
-public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
-public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.FiniteBoundarySelection
 
 /-!
 # Rational coordinates for the retained support

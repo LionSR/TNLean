@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
-public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Unitary.MatrixGramUnitary
+import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Local equivalence of pure states with a common reduced density

@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 public import TNLean.QCA.State.BlockingStateTransport
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 
 /-!
 # Ground-space projection observables under physical blocking

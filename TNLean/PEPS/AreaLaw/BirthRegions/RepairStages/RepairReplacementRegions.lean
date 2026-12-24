@@ -7,10 +7,8 @@ module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.SimultaneousRepair
-public import Mathlib.Topology.Algebra.ConstMulAction
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-public import Mathlib.Data.Set.Disjoint
+import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
 
 /-!
 # Replacement sectors from a current wedge assignment

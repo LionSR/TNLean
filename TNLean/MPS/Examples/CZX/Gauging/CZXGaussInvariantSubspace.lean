@@ -7,10 +7,12 @@ module
 
 public import QICLean.Algebra.Matrix.MonomialFixedSubspace
 public import TNLean.MPS.Examples.CZX.Gauging.CZXGaussCircuitTuple
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
 public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
-public import TNLean.MPS.MPU.Gauging.GaussProjectorPlacement
-public import TNLean.Algebra.CyclicSuccessor
+public import QICLean.ManyBody.Sites.Placement.PlaceAlongMonomial
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
+import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # The gauge-invariant subspace of the displayed CZX circuit tuple

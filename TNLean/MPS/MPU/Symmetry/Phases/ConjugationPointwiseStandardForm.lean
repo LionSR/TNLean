@@ -6,9 +6,14 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Algebra.Unitary.SymplecticOrthogonalFour
 public import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
-public import QICLean.Algebra.Matrix.MatrixReindex
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Conjugation phases on the pointwise-standard-form locus

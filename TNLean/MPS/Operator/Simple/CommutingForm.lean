@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.DensityOperator.ZCL
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Algebra.Kronecker.PiKronecker
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-public import TNLean.MPS.Tensor.CyclicWindowIndex
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.Tensor.CyclicWindowIndex
 
 /-!
 # Commuting form and GSNNCH data for simple MPDOs

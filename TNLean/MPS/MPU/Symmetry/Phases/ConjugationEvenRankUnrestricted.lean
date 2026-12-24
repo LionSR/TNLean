@@ -5,9 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankCaseIISignFlip
 public import TNLean.MPS.MPU.Symmetry.Phases.PointwiseStandardFormPath
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.StandardForm.SourceFactorChoiceGates
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationGatePathDeterminant
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
 
 /-!
 # Unrestricted even-rank strict conjugation classification

@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.BlockSum.RelativePositivePart
-public import TNLean.MPS.Preparation.BlockSum.RepeatedBlockSum
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockError
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
 
 /-!
 # Overlaps of the corrected state for repeated blocks with overlapping states

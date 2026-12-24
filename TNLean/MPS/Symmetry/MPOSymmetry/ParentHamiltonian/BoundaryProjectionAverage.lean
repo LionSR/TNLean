@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
-public import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryUnitSupport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryParentCommutation
+import TNLean.MPS.Symmetry.MPOSymmetry.ParentHamiltonian.BoundaryUnitSupport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.Algebra.StarSubalgebra.Isotypic
 
 /-!
 # Boundary averaging of the canonical MPS support

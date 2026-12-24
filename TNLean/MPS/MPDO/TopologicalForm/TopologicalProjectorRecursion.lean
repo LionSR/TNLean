@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.TopologicalForm.TopologicalProjectors
+public import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import Mathlib.Algebra.Star.StarProjection
+import Mathlib.Analysis.CStarAlgebra.Classes
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Recursive fusion histories for the topological projector

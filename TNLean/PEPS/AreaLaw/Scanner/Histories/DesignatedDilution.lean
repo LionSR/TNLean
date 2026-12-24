@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
+import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Dilution of actual designated split incidences

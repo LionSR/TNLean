@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Endpoint contraction and growth of truncated symmetries

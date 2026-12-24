@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationReplacement
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BeltFacetSeparation
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationFan
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFanSectors
+import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
 
 /-!
 # Elementary triangles of the normalized belt arrangement

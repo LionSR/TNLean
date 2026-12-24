@@ -5,8 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Examples.Ising.IsingGauge
+import TNLean.MPS.Examples.Ising.IsingLetterBlockwise
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Weighted Ising twist: the hidden bond objects

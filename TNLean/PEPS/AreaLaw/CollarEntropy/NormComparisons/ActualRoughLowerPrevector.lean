@@ -6,15 +6,15 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Representation.Bell.LabelDimensionRemainder
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Exponents
-public import QICLean.ManyBody.Entropy.Template.TwoFamilies
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualTerminalPartitions
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
-public import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-public import QICLean.Analysis.Parameter.RoughLowerCoefficient
+public import QICLean.Representation.Bell.ReplicaPrevector
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
+import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import QICLean.Analysis.Parameter.RoughLowerCoefficient
+import QICLean.Representation.Permutation.TrivialLabel
 
 /-!
 # The same supplied physical sequence in the actual rough lower estimate

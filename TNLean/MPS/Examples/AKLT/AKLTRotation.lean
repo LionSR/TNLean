@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import QICLean.Analysis.Real.EulerAngles
+public import QICLean.Algebra.SpinCover.Basic
+import QICLean.Analysis.Real.EulerAngles
 
 /-!
 # On-site rotational symmetry of the AKLT state

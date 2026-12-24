@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixAux
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Recurrence from physical-sector spanning

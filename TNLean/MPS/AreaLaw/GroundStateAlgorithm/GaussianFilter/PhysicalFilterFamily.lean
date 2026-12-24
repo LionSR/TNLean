@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterPolynomial
-public import QICLean.Spectral.Filter.Gaussian.ApproximateEnergy
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.PhysicalGaussian
-public import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.FilterParameters
+import QICLean.Spectral.Filter.Gaussian.ApproximateEnergy
+import QICLean.Spectral.Filter.PhysicalPowerFilterLowerGap
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # A finite family of ground filters from a positive nearest-neighbour chain

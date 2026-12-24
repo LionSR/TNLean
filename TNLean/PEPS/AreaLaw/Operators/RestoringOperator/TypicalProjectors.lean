@@ -7,10 +7,7 @@ module
 
 public import QICLean.Analysis.Real.ExplicitThresholds
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
 public import QICLean.Entropy.Typical.Density
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 
 /-!
 # Typical projectors of the amplification proposition

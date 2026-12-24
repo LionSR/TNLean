@@ -6,6 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSectorBounds
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Single-Occupancy Sector Martingale C3 Bound for Multi-Species PVBS

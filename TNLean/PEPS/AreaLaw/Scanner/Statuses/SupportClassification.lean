@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.TerminalSplits
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SideSeparation
 
 /-!
 # Classification of actual terminal supports

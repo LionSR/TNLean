@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Trace
 public import TNLean.MPS.Operator.Defs
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
 /-!
 # First-site actions on matrix product density operators

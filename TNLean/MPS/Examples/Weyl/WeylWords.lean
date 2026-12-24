@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Twirl.WeylTwirl
 public import QICLean.Kraus.Word
 public import TNLean.MPS.Examples.Weyl.Charges
 public import TNLean.MPS.Tensor
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import QICLean.Channel.Twirl.WeylTwirl
 
 /-!
 # Fifth-root Weyl words with an exceptional central degree

@@ -7,13 +7,10 @@ module
 
 public import QICLean.Algebra.Word.CoreWordCoefficients
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.TraceCoreSlices
-public import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.Algebra.BigOperators.Ring.List
-public import Mathlib.Logic.Function.Basic
 public import TNLean.MPS.Operator.Periodic.TraceChainOperator
 public import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # Retained matrices and finite families of ordered cores

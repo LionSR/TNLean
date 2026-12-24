@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.VonNeumann.Entropy
-public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-public import QICLean.ManyBody.Entropy.MixedRegionEntropy
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Analysis.Parameter.LowDensityCountParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Entropy.MixedRegionEntropy
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.FrustrationFreeLargeGap
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
+import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
+import QICLean.Entropy.VonNeumann.MaximallyMixedSubspace
 
 /-!
 # Mixed-state regional entropy and mutual-information area laws

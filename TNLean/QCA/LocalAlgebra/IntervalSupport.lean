@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
-public import QICLean.ManyBody.Sites.PlacedConfiguration
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!

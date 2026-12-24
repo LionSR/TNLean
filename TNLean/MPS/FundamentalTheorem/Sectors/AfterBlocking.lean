@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
-public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocksNormalized
+import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
+import TNLean.MPS.FundamentalTheorem.Sectors.Fundamental
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
 
 /-!
 # The Fundamental Theorem for arbitrary tensors, after blocking

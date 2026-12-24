@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import QICLean.Representation.Character.TensorProduct
-public import QICLean.Representation.Character.TranslatedOrthogonality
-public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
-public import QICLean.Algebra.Unitary.UnitaryVectorSwap
-public import QICLean.Algebra.Matrix.MonomialMatrix
+import QICLean.Representation.Character.TensorProduct
+import QICLean.Representation.Character.TranslatedOrthogonality
+import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+import QICLean.Algebra.Unitary.UnitaryVectorSwap
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.LinearAlgebra.FreeModule.PID
+import QICLean.Representation.Character.DeltaPositive
 
 /-!
 # Charge-pair coefficients and the interferometric return measurement

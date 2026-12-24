@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Logic.Equiv.Basic
-public import Mathlib.Logic.Function.Basic
-public import Mathlib.Data.Fin.Basic
 public import Std.Sat.AIG.Lemmas
 public import TNLean.MPS.MPU.Circuit.ControlledTargetCleanup
-public import QICLean.Circuit.Protocol.ZeroRegister.GateCount
-public import QICLean.ManyBody.Sites.ConfigurationMap
+public import Std.Sat.AIG.Basic
+public import QICLean.Circuit.Core.LocalGate
+import QICLean.Circuit.Protocol.ZeroRegister.GateCount
+import QICLean.ManyBody.Sites.ConfigurationMap
 
 /-!
 # Reversible evaluation of a Boolean controller

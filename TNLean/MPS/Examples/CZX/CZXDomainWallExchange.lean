@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.CZX.CZXDomainWalls
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
+import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallExchange
 
 /-!
 # CZX: equal domain-wall phases and a string over a pair of walls

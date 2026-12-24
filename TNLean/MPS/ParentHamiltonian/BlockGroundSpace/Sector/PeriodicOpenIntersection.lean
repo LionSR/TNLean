@@ -5,12 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
+public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.Periodic.CyclicBlockedWordSpan
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.CyclicBoundaryIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # One-step intersection of the open ground spaces of a periodic tensor

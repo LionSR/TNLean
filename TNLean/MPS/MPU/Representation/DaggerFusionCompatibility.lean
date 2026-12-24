@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Conjugation
-public import TNLean.MPS.Tensor.Reduction.ReductionBlocking
 public import TNLean.MPS.MPU.Representation.DaggerInverseGauge
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 
 /-!
 # Daggered fusion tensors and the scalars of `prop:zetas`

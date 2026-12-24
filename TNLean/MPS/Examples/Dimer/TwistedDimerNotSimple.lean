@@ -5,13 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
-public import TNLean.MPS.Operator.DensityOperator.ZCL
 public import TNLean.MPS.CanonicalForm.SimpleMPO.Simple
 public import TNLean.MPS.Examples.Dimer.TwistedDimerHorizontalCF
+import QICLean.Analysis.Order.ComplexPhasePositivity
 
 /-!
 # The twisted quantum dimer is not simple

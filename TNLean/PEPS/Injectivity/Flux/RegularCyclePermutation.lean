@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
 public import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleFluxMove
+import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
 /-!
 # Conjugation-equivariant permutations of accessible cycle coordinates

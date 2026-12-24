@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.MPU.Circuit.Registers.SupportedChildColumns
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalColumnEncoding
+public import TNLean.MPS.MPU.Circuit.CutMetrics.MinimalCutIntervals
+public import TNLean.MPS.MPU.Circuit.Registers.EndpointBondEncoding
 
 /-!
 # Actual minimal interval columns on the full logical register

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Product.ActionTensor
 public import TNLean.MPS.Operator.Boundary.BoundaryTransport
 
 /-!
