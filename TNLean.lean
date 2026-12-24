@@ -13,6 +13,7 @@ public import TNLean.Algebra.GInjective
 public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
+public import TNLean.Algebra.MinEigenvalueOrder
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
@@ -181,8 +182,10 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGS
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalGroundReference
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.BalancedRegionalEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RegionalEnergyNormCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.RestrictedRegionalEnergyCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftRegionalEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftWordNodeEnergy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FFHalfScaleParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeChain
@@ -199,6 +202,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSof
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftCalibration
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.FourthOrderSharpSoftFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.RegionalImprovingMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
