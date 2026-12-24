@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Algebra.Matrix.TraceFormDuality
 public import QICLean.Kraus.Blocking
+import QICLean.Algebra.Matrix.TraceFormDuality
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Simultaneous word spans of a block family

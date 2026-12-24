@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TNLean.MPS.Operator.Unitary.SourceUV
 public import TNLean.MPS.MPU.CanonicalForm.TensorProduct
 

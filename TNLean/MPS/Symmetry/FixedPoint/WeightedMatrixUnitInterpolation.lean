@@ -5,13 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.CyclicTrace
-public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolation
 public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
-public import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import TNLean.MPS.Symmetry.FixedPoint.BondInterpolationSymmetry
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # Weighted matrix-unit tensor for the bond interpolation

@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.GroupFusionAlgebra
+public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
 
 /-!
 # Group fusion algebras from exact group representations

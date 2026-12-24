@@ -6,10 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import Mathlib.Data.Finset.Sort
-public import Mathlib.Data.Fintype.Basic
-public import Mathlib.Tactic.SplitIfs
-public import Mathlib.Tactic.Tauto
 
 /-!
 # Physical partitions and the deterministic collar schedule

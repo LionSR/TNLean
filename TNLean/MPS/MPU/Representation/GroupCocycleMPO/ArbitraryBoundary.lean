@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Group matrix product operators from a three-cocycle: the arbitrary-boundary operators

@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
-public import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
+import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupportTransport
+import TNLean.MPS.ParentHamiltonian.Commuting.OverlapReduction
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import TNLean.MPS.Tensor.Overlap
 
 /-!
 # The frame operator of the local ground space

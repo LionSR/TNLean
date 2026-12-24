@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-public import QICLean.Algebra.MonoidAux
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.PEPS.Tensor.GraphState.GraphOpenRegionContraction
 public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import QICLean.Algebra.MonoidAux
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Closed contractions with inserted oriented bond matrices

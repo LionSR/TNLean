@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.TransferMatrix.Basic
-public import QICLean.Kraus.Transfer
 public import TNLean.MPS.Tensor
-public import TNLean.MPS.Tensor.Defs
-public import Mathlib.Data.Matrix.Basis
+public import QICLean.Kraus.Word
 
 /-!
 # Transfer insertions of physical block observables

@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Product.BlockOp
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormOpenWord
 
 /-!

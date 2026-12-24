@@ -12,7 +12,7 @@ described in [`circuit_channel_architecture.md`](circuit_channel_architecture.md
 
 ## The module system
 
-Every file of the library begins, after the copyright comment, with `module`, then `public import`
+Every file of the library begins, after the copyright comment, with `module`, then the import
 lines, the module docstring, and `@[expose] public section`. Three rules follow from this:
 
 * Statements, and the bodies of definitions, may not mention a `private` declaration. Proofs may.
@@ -21,6 +21,14 @@ lines, the module docstring, and `@[expose] public section`. Three rules follow 
   does not rebuild them.
 * An edit of a proof or of a docstring rebuilds only the module itself. An edit of a statement or
   of the body of an exposed definition rebuilds every module that imports it.
+
+Hence an import is `public` only when a statement, or the body of an exposed definition, needs it:
+that is, when the importing modules need it too. An import that only proofs need is a plain
+`import`, after the public ones. The importing modules then neither load it nor are rebuilt when it
+changes, and a module that uses a lemma imports the module that states it. When a statement needs
+a declaration that is imported privately, Lean names the import to make public. `lake shake
+--keep-prefix TNLean` lists the imports that a module does not need; its proposals to import a
+module only for the notation or the tactic extensions declared in it can be ignored.
 
 ## Layers
 

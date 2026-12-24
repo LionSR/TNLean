@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
-public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTMarkovSectorProjectors
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 
 /-!
 # Restriction to an orthogonal physical sector

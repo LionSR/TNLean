@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSupport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
 
 /-!

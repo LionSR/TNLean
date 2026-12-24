@@ -5,11 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceProperties
-public import TNLean.MPS.MPU.Representation.InverseCompatibleGates
 public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
 public import TNLean.MPS.MPU.Representation.InverseCompatiblePeriodicComposition
 public import TNLean.MPS.MPU.Simple.ThreeLeggedDecomposition
+public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+import TNLean.MPS.MPU.Representation.InverseCompatibleSourceProperties
+import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.SourceXPhysicalNormalization
+import TNLean.MPS.MPU.Simple.SourceYOneNormalization
+import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.MPS.MPU.Simple.SourceYTwoNormalization
+import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 
 /-!
 # The pleasant properties of the inverse-compatible source decomposition

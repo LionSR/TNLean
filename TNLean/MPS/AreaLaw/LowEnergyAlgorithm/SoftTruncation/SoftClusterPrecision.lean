@@ -5,22 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.SpectralWindowPrecision
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Tactic.Module
-public import QICLean.Spectral.Filter.SoftTruncationHighProjection
-public import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
-public import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import QICLean.ManyBody.Sites.Twirl
-public import TNLean.MPS.Operator.Periodic.TraceChainHermitian
-public import QICLean.Analysis.Norm.PrincipalSubmatrixNorm
-public import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+import QICLean.Analysis.Parameter.SpectralWindowPrecision
+import QICLean.Spectral.Filter.SoftTruncationHighProjection
+import QICLean.Spectral.Filter.ShiftedSoftHardTruncation
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.SoftTruncationMPOAccuracy
+import TNLean.MPS.Operator.Periodic.TraceChainHermitian
+import QICLean.Analysis.Parameter.SoftRegionalEnergyParameters
+import QICLean.Algebra.Hermitian.HermitianPartSum
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
 
 /-!
 # Scalar budgets for physical soft clusters

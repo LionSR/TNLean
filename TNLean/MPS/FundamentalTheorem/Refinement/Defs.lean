@@ -5,15 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Basic
-public import QICLean.Channel.KrausMap.KrausRepresentation
-public import QICLean.Channel.KrausMap.KrausUnitaryFreedom
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 
 /-!
 # Theorem 4.1 definitions

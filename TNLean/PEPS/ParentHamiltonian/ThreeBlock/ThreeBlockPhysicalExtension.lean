@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.ThreeBlock.ThreeBlockDependentCutIntersection
-public import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Identity exterior endpoints for three independent physical tensors

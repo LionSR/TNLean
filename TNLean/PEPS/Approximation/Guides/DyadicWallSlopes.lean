@@ -5,8 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.LocallyConstant.Basic
 public import TNLean.PEPS.Approximation.Guides.DyadicChamberSampling
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Algebra.Order.Field.Power
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Data.Nat.Totient
+import Mathlib.Logic.Equiv.PartialEquiv
+import Mathlib.Tactic.ContinuousFunctionalCalculus
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # Wall directions and wall slopes

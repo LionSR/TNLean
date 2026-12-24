@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Charge.RegularChargePairSectors
-public import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
 public import TNLean.PEPS.Graph.Plaquette.VerticalTwoPlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.TorusCharge.TorusPhysicalChargePairCreation
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # Two-spin charge readout of the actual prepared six-spin pair

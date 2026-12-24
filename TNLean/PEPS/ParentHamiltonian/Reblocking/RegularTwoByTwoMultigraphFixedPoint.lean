@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
 public import TNLean.PEPS.Injectivity.Regular.TorusTwoByTwoTwistedGeometry
-public import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
 public import TNLean.PEPS.Tensor.Torus.TorusLabelledOpenCoefficient
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphPhysicalBlocking
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularMultigraphSurplusSite
+import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 
 /-!
 # All-period two-by-two regular PEPS fixed-point renormalization on the labelled torus

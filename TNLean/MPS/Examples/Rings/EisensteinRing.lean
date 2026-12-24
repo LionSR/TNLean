@@ -5,10 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Analysis.Real.Sqrt
-public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.Operator.Product.OperatorProduct
 public import QICLean.Algebra.Matrix.EisensteinInt
+public import QICLean.Algebra.Matrix.ComplexOfRing
+import TNLean.MPS.Tensor
 
 /-!
 # The ring of Eisenstein integers

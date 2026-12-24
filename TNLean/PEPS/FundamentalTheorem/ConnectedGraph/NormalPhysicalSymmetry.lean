@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-public import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
-public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Virtual gauges for a physical symmetry of a normal tensor network

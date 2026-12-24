@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductParentHamiltonian
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
 public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
+import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
 
 /-!
 # Independent-bond parent Hamiltonian in physical coordinates

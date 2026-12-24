@@ -5,8 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
-public import TNLean.MPS.Tensor.Chain.Defs
 public import TNLean.MPS.Tensor.VaryingBond.VaryingBondChain
 
 /-!

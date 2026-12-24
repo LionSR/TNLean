@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # Fusion `F`-symbols and synthesis `F`-move

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaDecomposition
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import TNLean.Algebra.CyclicSuccessor
+import TNLean.Algebra.CyclicSuccessor
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Cyclic transport of neighboring operators

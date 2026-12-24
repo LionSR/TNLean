@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Worked
-public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessLongWords
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.CanonicalForm.Definitions
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import QICLean.Kraus.Transfer
 
 /-!
 # Counterexamples for the fundamental theorem for arbitrary tensors

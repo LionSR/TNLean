@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Plaquette.TranslatedTwoPlaquetteGeometry
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.Group
 
 /-!
 # The outer walk and joint flux of two adjacent torus plaquettes

@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Boundary.RegularBoundarySupportedGram
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 
 /-!
 # Supported boundary Hamiltonians of actual regular PEPS regions

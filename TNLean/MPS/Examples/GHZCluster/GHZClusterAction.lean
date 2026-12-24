@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 public import QICLean.Algebra.Matrix.MonomialMatrix
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
+public import QICLean.Algebra.Matrix.ComplexOfRing
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
 
 /-!
 # The GHZ–cluster physical representation and literal action table

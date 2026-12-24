@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
 
 /-!
 # Lattice points in the births of retained regions

@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Algebra.Matrix.KroneckerEmbed
+public import TNLean.MPS.Tensor
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Quadratic reconstruction system for the translation-invariant canonical form

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopy
-public import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualRectangle
+public import TNLean.PEPS.Injectivity.TorusSector.TorusBondFlatConnection
+import TNLean.PEPS.Injectivity.TorusSector.TorusGroupGaugeContraction
 
 /-!
 # Physical equality under genuine flux-string path deformations

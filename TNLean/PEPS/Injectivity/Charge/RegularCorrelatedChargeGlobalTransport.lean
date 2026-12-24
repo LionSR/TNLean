@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Charge.RegularEdgeChargeContraction
-public import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
-public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+import TNLean.PEPS.Tensor.GraphState.GraphBondContraction
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
 
 /-!
 # Actual correlated charge coefficients across a physical cut

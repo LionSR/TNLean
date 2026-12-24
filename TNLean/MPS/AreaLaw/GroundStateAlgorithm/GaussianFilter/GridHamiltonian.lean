@@ -7,10 +7,7 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.Lattice.ChainBlocks
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.Algebra.Hermitian.HermitianPartSum
+import QICLean.Algebra.Hermitian.HermitianPartSum
 
 /-!
 # The Hamiltonian decomposition associated with the uniform grid

@@ -6,11 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Defs
-public import Mathlib.Data.List.OfFn
-public import Mathlib.Data.Fin.Tuple.Basic
-public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
-public import Mathlib.Data.Matrix.Basic
-public import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Trace contraction of a site-dependent operator chain

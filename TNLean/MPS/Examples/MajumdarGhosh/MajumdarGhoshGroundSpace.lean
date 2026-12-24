@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MajumdarGhosh.MajumdarGhoshHamiltonian
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import TNLean.MPS.Tensor.GroundSpace.RingBoundaryCommutation
 
 /-!
 # Majumdar-Ghosh: the ground space of the parent Hamiltonian

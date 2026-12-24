@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 public import TNLean.MPS.Examples.Dimer.TwistedDimerCoefficients
 public import TNLean.MPS.Examples.Dimer.TwistedDimerFlagSectors
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 
 /-!
 # The same-length product law of the twisted-dimer flag sectors

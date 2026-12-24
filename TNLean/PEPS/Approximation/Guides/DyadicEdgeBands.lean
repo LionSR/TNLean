@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.Instances.Real.Lemmas
-public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Order.BourbakiWitt
+public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
+import Mathlib.Topology.Algebra.Ring.Real
 
 /-!
 # Edge bands of a repainted dyadic square

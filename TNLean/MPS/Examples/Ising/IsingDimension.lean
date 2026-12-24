@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Dimension
 public import TNLean.MPS.Examples.Ising.IsingFusion
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 /-!
 # The Perron–Frobenius dimensions of the Ising fusion ring

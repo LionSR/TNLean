@@ -5,12 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Weyl.PeriodicKernel
-public import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
-public import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
-public import Mathlib.RingTheory.RootsOfUnity.Complex
-public import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
-public import TNLean.MPS.Tensor.Overlap
+public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Examples.Weyl.WeylWords
+public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+import TNLean.MPS.Examples.Weyl.PeriodicKernel
+import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
+import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTransport
+import TNLean.MPS.Operator.DensityOperator.PeriodicFiniteRepresentation
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import Mathlib.RingTheory.RootsOfUnity.Complex
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # A fixed interaction with an exceptional short-volume ground line

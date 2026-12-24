@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.RegionalReplacementGap
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.FrustrationFreeRank
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.PhysicalFrustrationFreeTruncation
-public import QICLean.ManyBody.Hamiltonian.FrustrationFreeSweep
+import QICLean.Analysis.Projection.SweepContraction
+import QICLean.ManyBody.Hamiltonian.KernelGap
+import QICLean.Spectral.Gap.WeightedPositiveKernel
 
 /-!
 # The regional replacement on a nearest-neighbor chain

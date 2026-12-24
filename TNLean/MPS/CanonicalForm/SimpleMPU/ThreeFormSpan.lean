@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.CanonicalForm.SimpleMPU.ResidualAlgebra
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Three-form span for the second MPU blocking

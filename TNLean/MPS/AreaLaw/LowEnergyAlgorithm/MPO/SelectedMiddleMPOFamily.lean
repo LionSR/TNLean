@@ -5,19 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.SelectedMiddleData
-public import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
-public import QICLean.Algebra.Word.TwoMarkerMiddleWords
-public import QICLean.Algebra.OperatorSchmidt.Bounds
-public import QICLean.ManyBody.Sites.OperatorSchmidtRank
-public import QICLean.ManyBody.Sites.Placement.Basic
-public import QICLean.ManyBody.Sites.Placement.PlaceAlong
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.LinearAlgebra.Matrix.Reindex
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.Algebra.OperatorSchmidt.TwoMarkerMiddleFactors
+import QICLean.Algebra.OperatorSchmidt.Bounds
+import QICLean.ManyBody.Sites.OperatorSchmidtRank
+import QICLean.ManyBody.Entropy.Filter.OutputCovariance
 
 /-!
 # Common matrix product families for selected two-marker coefficients

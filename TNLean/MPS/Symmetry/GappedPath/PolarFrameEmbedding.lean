@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
 public import TNLean.MPS.Symmetry.GappedPath.EmbeddedInjectiveGappedPath
+public import TNLean.MPS.Tensor.Physical.BlockedPolar
 
 /-!
 # Physical embeddings selected by the polar frame

@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTThreeSiteCollapse
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.Simple.HayashiSectorComparison
+public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+import TNLean.MPS.Operator.Simple.HayashiSectorComparison
 
 /-!
 # Comparison of BNT and quantum-Markov sectors

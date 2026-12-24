@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
-public import TNLean.MPS.Transfer.Scaling
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+import TNLean.MPS.CanonicalForm.BNTPresentation.PreparedBlocks
+import TNLean.MPS.Transfer.Scaling
+import TNLean.MPS.Transfer.Irreducible.CommonBlockingPeriod
+import Mathlib.LinearAlgebra.Eigenspace.Zero
+import QICLean.Algebra.Polynomial.NewtonGirard
 
 /-!
 # Normalized bases of normal tensors after blocking

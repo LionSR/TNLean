@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import QICLean.Algebra.Matrix.MatrixAux
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Local spaces of block-diagonal tensors

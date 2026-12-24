@@ -5,15 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondCommutativity
-public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-public import TNLean.MPS.Tensor.CyclicWindowIndex
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
+public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import TNLean.MPS.Tensor.CyclicWindowIndex
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 
 /-!
 # Finite-chain products on an isometric physical support

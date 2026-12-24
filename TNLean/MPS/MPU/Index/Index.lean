@@ -6,10 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-public import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 public import TNLean.MPS.MPU.Index.SourceIndexValue
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # The index of a canonical-form-II matrix product unitary

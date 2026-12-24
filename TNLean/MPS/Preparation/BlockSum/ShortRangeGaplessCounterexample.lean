@@ -6,7 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergGap
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.Preparation.BlockSum.OneDimensionalBlocks
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
 
 /-!
 # Sharpness of the simultaneous-spanning range for canonical parent Hamiltonians
@@ -187,7 +196,7 @@ theorem shortRangeHeisenbergTensor_one_vacuous_uniform_gap (γ : ℝ) :
   intro N _ z hz
   rw [hamiltonian_parentRingInteraction_shortRangeHeisenbergTensor_one_eq_zero, map_zero] at hz
   obtain ⟨v, hv⟩ := hz.exists_hasEigenvector
-  have hzv : z • v = 0 := by simpa using hv.apply_eq_smul.symm
+  have hzv : z • v = 0 := hv.apply_eq_smul.symm.trans (LinearMap.zero_apply v)
   exact Or.inl ((smul_eq_zero.mp hzv).resolve_right hv.2)
 
 /-- At range `R = 2`, the canonical parent interaction of `shortRangeHeisenbergTensor` is
@@ -401,7 +410,8 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergTe
     simp only [SpinChain.oneMagnon_singleDown, Function.comp_apply]
     exact sum_open_bond_sub_swap hN f j
   · have hnot : ∀ j : Fin N, σ ≠ SpinChain.singleDown j := by simpa using hσ
-    simp [SpinChain.oneMagnon_eq_zero_of_not_singleDown _ hnot]
+    simp only [SpinChain.oneMagnon_eq_zero_of_not_singleDown _ hnot, sub_self,
+      Finset.sum_const_zero, zero_div]
 
 /-- The first nonconstant Neumann cosine eigenvalue `1 - cos (π / N)` of the normalized
 open-path Laplacian. -/
@@ -413,7 +423,7 @@ theorem openCosineGap_pos {N : ℕ} (hN : 2 ≤ N) : 0 < openCosineGap N := by
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hNpos : (0 : ℝ) < N := lt_of_lt_of_le zero_lt_two hN'
   have hθle : Real.pi / N ≤ Real.pi :=
-    (div_le_iff₀ hNpos).2 (by nlinarith [Real.pi_pos])
+    div_le_self Real.pi_pos.le (by linarith only [hN'])
   have hθpos : 0 < Real.pi / N := div_pos Real.pi_pos hNpos
   simpa only [openCosineGap, Real.cos_zero] using
     sub_pos.mpr (Real.cos_lt_cos_of_nonneg_of_le_pi (x := 0) le_rfl hθle hθpos)
@@ -460,11 +470,11 @@ theorem shortRangeHeisenbergOpenMagnon_ne_zero {N : ℕ} (hN : 2 ≤ N) :
     simpa using h0
   have hN' : (2 : ℝ) ≤ N := by exact_mod_cast hN
   have hNpos : (0 : ℝ) < N := lt_of_lt_of_le zero_lt_two hN'
-  have hpos : 0 < Real.cos (Real.pi / (2 * (N : ℝ))) := by
-    refine Real.cos_pos_of_mem_Ioo ⟨?_, ?_⟩
-    · linarith [div_pos Real.pi_pos (mul_pos zero_lt_two hNpos), Real.pi_pos]
-    · exact (div_lt_div_iff₀ (mul_pos zero_lt_two hNpos) zero_lt_two).2 (by nlinarith only [hN',
-        Real.pi_pos])
+  have hpos : 0 < Real.cos (Real.pi / (2 * (N : ℝ))) :=
+    Real.cos_pos_of_mem_Ioo
+      ⟨(neg_neg_of_pos Real.pi_div_two_pos).trans
+          (div_pos Real.pi_pos (mul_pos zero_lt_two hNpos)),
+        div_lt_div_of_pos_left Real.pi_pos zero_lt_two (by linarith only [hN'])⟩
   exact hpos.ne' hreal
 
 /-- On an open chain of at least two sites, the Neumann cosine one-magnon vector is an exact
@@ -543,7 +553,7 @@ theorem toEuclideanLin_hamiltonian_parentChainInteraction_shortRangeHeisenbergOp
         Complex.ofReal_add, Complex.ofReal_ofNat, Complex.ofReal_natCast, Complex.ofReal_one,
         Nat.cast_add, Nat.cast_one, h2, Nat.cast_pred, Complex.ofReal_sub, φ, add_zero, zero_add,
         zero_div, Complex.ofReal_zero]
-  · simp [φ, Complex.ofReal_mul]
+  · exact (Complex.ofReal_mul _ _).symm
 
 /-- By self-adjointness and positivity of `1 - cos (π / N)`, the open-chain Neumann cosine
 one-magnon eigenvector is orthogonal to the entire kernel of the range-two open-chain parent

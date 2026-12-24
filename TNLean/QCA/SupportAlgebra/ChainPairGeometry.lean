@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import TNLean.QCA.Automorphism.FiniteLocalRestriction
-public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+public import TNLean.QCA.Automorphism.FinitePropagation
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Pair-blocking geometry, even-pair generation, and matrix-coefficient compressions on \(\mathbb Z\)

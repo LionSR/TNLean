@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.QuasiLocal.AlgebraicBlocking
-public import TNLean.QCA.QuasiLocal.QuasiLocal
 
 /-!
 # Blocking quasi-local observables

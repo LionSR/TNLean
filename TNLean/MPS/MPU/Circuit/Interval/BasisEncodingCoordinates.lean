@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Circuit.Model.CleanWorkspace
 public import TNLean.MPS.MPU.Circuit.Merging.EncodedUniformMergingCircuit
-public import Mathlib.Logic.Equiv.Set
 
 /-!
 # Coordinate identities for prescribed basis inclusions

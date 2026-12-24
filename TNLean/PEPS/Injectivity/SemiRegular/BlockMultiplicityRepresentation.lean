@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # Arbitrary positive multiplicities of matrix representation blocks

@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.SpectralCluster
-public import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.AreaLaw.ChebyshevAGSP.Normalization
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.SpectralCluster
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # The AKLV physical robustness bound at logarithmic and polynomial thresholds

@@ -8,7 +8,8 @@ module
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicDirectRepaintingStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicPointTreatmentStep
 public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolOwners
-public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import QICLean.Circuit.Party.Sheet.StackChange
+public import TNLean.PEPS.Approximation.Frames.SheetStack
 
 /-!
 # The changes of the dyadic protocol as bounded changes

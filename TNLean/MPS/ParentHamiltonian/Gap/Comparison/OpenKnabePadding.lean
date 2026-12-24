@@ -5,12 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbient
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import QICLean.Spectral.Gap.IsometricCompressionGap
-public import QICLean.Spectral.Gap.WeightedPositiveKernel
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 
 /-!
 # Zero padding of open-chain interactions into a cyclic family

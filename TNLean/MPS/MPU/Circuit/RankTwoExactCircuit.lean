@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.ExponentialBounds
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Nat.Log
-public import QICLean.Circuit.Compile.SwapRouting
-public import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
 public import TNLean.MPS.MPU.Circuit.RankTwoCircuitRecursion
+public import QICLean.Circuit.Core.Qudit
+public import QICLean.Circuit.Geometry.Graph
+public import QICLean.Circuit.Model.CleanWorkspace
+import QICLean.Circuit.Compile.SwapRouting
+import TNLean.MPS.MPU.Circuit.Bounds.PolynomialOverheadBounds
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Exact circuits for qubit unitaries of consecutive operator cut rank at most two

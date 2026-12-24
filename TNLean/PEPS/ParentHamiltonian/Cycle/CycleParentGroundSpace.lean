@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Cycle.CycleGroundSpace
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
 # The full parent space of proper arcs on a cycle

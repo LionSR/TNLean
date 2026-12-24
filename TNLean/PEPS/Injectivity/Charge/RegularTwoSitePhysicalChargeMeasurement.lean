@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.BinaryProjectionFamily
 public import TNLean.PEPS.Injectivity.Charge.RegularTwoSiteChargeDetector
 public import TNLean.PEPS.Injectivity.Charge.RegularChargeCompleteMeasurement
+import QICLean.Algebra.Hermitian.BinaryProjectionFamily
+import TNLean.PEPS.Injectivity.Charge.RegularChargeLabels
+import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 
 /-!
 # Original-spin charge measurement for two regular isometric sites

@@ -5,7 +5,24 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.FundamentalTheorem.OperatorGroup.AnomalyObstruction
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import QICLean.Analysis.Projection.PosSemidefSupport
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolSpectralReduction
+import QICLean.Analysis.Support.Compression
+import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolPathInvariance
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MixedTransferSpectrum
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Channel.FixedPoint.Stationary.SupportInvariance
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Sequence stability of relative MPO L-symbols across varying bond dimensions

@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualPresentation
-public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
-public import Mathlib.Data.Finset.Max
+public import TNLean.PEPS.Graph.DualHomotopy.TorusDualWinding
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.GroupTheory.FreeGroup.Reduce
+public import Mathlib.Data.ZMod.Basic
+import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 
 /-!
 # Face-generator elimination, proper-support normal forms, and homotopy decision

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
 public import QICLean.Kraus.RectangularChain
-public import Mathlib.Data.List.OfFn
-public import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
+import QICLean.Algebra.Word.OrderedProduct
 
 /-!
 # Reconstruction along a varying-bond open chain

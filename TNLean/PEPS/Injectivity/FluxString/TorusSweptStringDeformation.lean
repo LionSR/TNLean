@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
-public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Literal swept-string assignments on a translated torus patch

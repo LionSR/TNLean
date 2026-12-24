@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
-public import Mathlib.Data.List.Chain
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 
 /-!
 # Charge ancestry of the actual finite scanner

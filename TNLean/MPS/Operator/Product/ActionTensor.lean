@@ -5,7 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import TNLean.MPS.Operator.Defs
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.PartialTrace
 
 /-!
 # The action tensor of a matrix product operator on a matrix product state

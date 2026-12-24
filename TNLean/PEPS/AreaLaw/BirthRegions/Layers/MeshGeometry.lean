@@ -6,15 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.BeltMarks
-public import QICLean.ManyBody.Sites.Template.Defs
-public import Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Basic
-public import Mathlib.Topology.MetricSpace.Pseudo.Constructions
-public import Mathlib.Analysis.Convex.Between
-public import Mathlib.Analysis.Normed.Affine.Convex
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Template.DistanceLayers
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+import QICLean.ManyBody.Sites.Template.DistanceLayers
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.ScaleSeparation
+import Mathlib.Analysis.Normed.Affine.Convex
 
 /-!
 # Separation on the quarter mesh

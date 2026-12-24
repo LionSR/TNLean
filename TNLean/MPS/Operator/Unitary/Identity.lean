@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Defs
 public import TNLean.MPS.Operator.Unitary.Basic
 
 /-!

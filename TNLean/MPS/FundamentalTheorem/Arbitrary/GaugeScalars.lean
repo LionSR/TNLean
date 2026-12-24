@@ -5,8 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
-public import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
+public import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPermutation
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Peripheral.Projection.CesaroRecurrence
 
 /-!
 # The gauge scalars of admissible, normal and periodic blocks

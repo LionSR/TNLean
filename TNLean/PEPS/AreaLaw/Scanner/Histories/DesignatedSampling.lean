@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.ExpectedMoveCost
 public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
+import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Actual sampling of the truncated designated supports

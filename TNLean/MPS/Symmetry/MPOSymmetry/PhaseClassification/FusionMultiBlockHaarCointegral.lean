@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.FusionRing
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeightedHaar
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Normed.Algebra.Spectrum
 
 /-!
 # Multi-block Haar cointegral and automatic unitary gauge upgrade

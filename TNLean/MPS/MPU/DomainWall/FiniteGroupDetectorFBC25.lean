@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
-public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCorrected
 public import TNLean.MPS.MPU.Representation.GroupIndex
 public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+public import TNLean.MPS.MPU.DomainWall.DetectorGeometry
+public import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorTransport
+import TNLean.MPS.MPU.DomainWall.FiniteGroupDetectorCorrected
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Unconditional line-2108 anomaly detection for FBC25 truncated-symmetry intervals

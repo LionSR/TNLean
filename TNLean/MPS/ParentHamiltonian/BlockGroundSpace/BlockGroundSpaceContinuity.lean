@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import QICLean.Analysis.Projection.InjectiveRangeProjector
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceMapContinuity
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Continuity of local ground spaces for several normal blocks

@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.TorusRegionLiftGauge
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
+public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
 
 /-!
 # Canonical coordinates of integer-lifted torus regions

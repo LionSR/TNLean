@@ -5,10 +5,13 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
 public import TNLean.MPS.Examples.Z3.Z3AnomalousDefect
 public import TNLean.MPS.Examples.Z3.Z3AnomalousRepresentation
+public import TNLean.MPS.Examples.Z3.Z3AnomalousUnitary
+import QICLean.Representation.Twirl.FiniteGroupUnitaryAverage
+import TNLean.MPS.Examples.Z3.Z3AnomalousFusion
+import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
+import QICLean.Analysis.Projection.PosSemidefSupport
 
 /-!
 # Anomalous `ℤ/3` example: the normalized condensation defect is a projector

@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapEstimate
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWLowerBoundary
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapCoordinates
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWOverlapEstimate
 
 /-!
 # FNW aggregate orthogonality estimates

@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.LinearCombination
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationAngular
+import Mathlib.Analysis.Normed.Ring.Basic
+import Mathlib.Data.EReal.Operations
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Topology.Algebra.InfiniteSum.Order
+import Mathlib.Topology.MetricSpace.Bounded
 
 /-!
 # Explicit separation of polygons cut out by belt facets

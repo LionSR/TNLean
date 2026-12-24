@@ -5,7 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.Examples.Ising.IsingGauge
+import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
 
 /-!
 # The Ising sector letters, read off block by block

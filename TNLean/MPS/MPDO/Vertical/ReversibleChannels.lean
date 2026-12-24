@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
-public import QICLean.Kraus.BlockTriangularWord
-public import TNLean.Algebra.DirectSumFixedPoints
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.MPDO.Vertical.MatchedSectors
-public import TNLean.MPS.MPDO.Vertical.VerticalCompression
+public import QICLean.Channel.FixedPoint.DirectSum.DirectSumKraus
+import QICLean.Channel.FixedPoint.DirectSum.DirectSumBlockPermutation
+import QICLean.Kraus.BlockTriangularWord
+import TNLean.Algebra.DirectSumFixedPoints
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.MPDO.Vertical.VerticalCompression
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 
 /-!
 # Vertical tensors exchanged by channels have matched decompositions
@@ -275,8 +279,8 @@ theorem matched_of_isChannel (D₁ : CPSVVerticalDecomposition M) (D₂ : CPSVVe
     (D₁.sectorTrace_pos i) (D₂.sectorTrace_pos (f i)) (U i) fun v ↦ by
       have h := congrFun (hTV v) (f i)
       rw [← Finset.univ_sum_single (V₁ v), map_sum, Finset.sum_apply,
-        Finset.sum_eq_single i (fun j _ hj ↦ by
-          rw [hU, Pi.single_eq_of_ne (f.injective.ne hj.symm)]) (by simp), hU,
+        Fintype.sum_eq_single i (fun j hj ↦ by
+          rw [hU, Pi.single_eq_of_ne (f.injective.ne hj.symm)]), hU,
         Pi.single_eq_same] at h
       exact h.symm
   exact ⟨hV, htr⟩

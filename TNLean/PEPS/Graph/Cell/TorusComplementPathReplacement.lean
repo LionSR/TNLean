@@ -6,11 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-public import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
-public import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 public import TNLean.PEPS.Graph.Walk.TorusComplementCycleWords
-public import TNLean.PEPS.Graph.Cell.TorusExteriorPathApproximation
-public import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
+public import Mathlib.Topology.Instances.AddCircle.Defs
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
+import TNLean.PEPS.Graph.Cell.TorusExteriorPathApproximation
+import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
 
 /-!
 # Complementary path replacement within the genuine exterior collar

@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.ChainInterval
-public import QICLean.ManyBody.Sites.Lattice.Line
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.RegionEntropy
 public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
-public import Mathlib.Combinatorics.SimpleGraph.Metric
+import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
 # Logarithmic dimension dependence and polynomial range dependence

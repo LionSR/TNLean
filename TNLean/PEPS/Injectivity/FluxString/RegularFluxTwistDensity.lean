@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
 public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
-public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
-public import TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity
-public import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
 public import QICLean.ManyBody.Sites.RegionMatrix
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+import TNLean.PEPS.Graph.Holonomy.RegularTreeGaugeTransport
+import TNLean.PEPS.Injectivity.Boundary.FixedBoundaryFactorDensity
+import TNLean.PEPS.Injectivity.Charge.RegularTwistedStateNonzero
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Reduced densities for central and anchored complementary twists

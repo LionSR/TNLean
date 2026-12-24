@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridPropagation
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.GaussianFilter.GridParameters
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 
 /-!
 # Uniform physical propagation at prescribed accuracy

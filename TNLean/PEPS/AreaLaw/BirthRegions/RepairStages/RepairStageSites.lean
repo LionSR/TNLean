@@ -6,10 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-public import Mathlib.Data.Set.Finite.Lattice
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import TNLean.PEPS.AreaLaw.BirthRegions.InitialRegions.InitialRegions
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 
 /-!
 # Lattice sites in the actual repair regions

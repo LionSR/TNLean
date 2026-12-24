@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 public import TNLean.MPS.Operator.Simple.SectorFactorization
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Physical-sector factorization from the inverse-map tensors

@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
-public import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
+import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularEquivalence
+import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+import TNLean.PEPS.Injectivity.SemiRegular.TorusSemiRegularStateNorm
+import TNLean.PEPS.Injectivity.SemiRegular.RegularFourierMatrix
 
 /-!
 # Dimensions of the Fourier and single-copy virtual spaces

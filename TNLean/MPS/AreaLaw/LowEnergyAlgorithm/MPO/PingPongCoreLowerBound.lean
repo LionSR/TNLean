@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreMPO
-public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Data.Nat.Choose.Vandermonde
+import Mathlib.Data.Nat.Choose.Vandermonde
 
 /-!
 # Exact midpoint operator Schmidt rank lower bound for the core Ping-Pong Hamiltonian

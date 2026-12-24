@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Regular.RegularPhysicalCutTransfer
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Renyi.FlatDensityEntropy
 
 /-!
 # Reduced densities under supported physical maps

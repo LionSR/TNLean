@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
+public import TNLean.MPS.Examples.Fibonacci.MultiplicityFreeCoupledPentagon
+public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
+import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 
 /-!
 # Coupled-pentagon sign equations for the `ℤ₃` phase of `Rep(S₃)`

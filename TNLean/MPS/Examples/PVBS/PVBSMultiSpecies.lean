@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.MatrixStarProjection
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
+import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.FrustrationFree
 
 /-!
 # Multi-species product vacua with boundary states
@@ -124,8 +128,7 @@ theorem extE_mul_swap (hη : IsPVBSExchangePhase η) (a b : Fin (n + 1)) :
   rw [extE_conj hη a b, mul_star_eq_norm_sq, norm_pvbsMultiExtPhase_eq_one hη]; norm_num
 /-- `pvbsMultiLocalMatrix q η` is a Hermitian orthogonal projection (`IsStarProjection`). -/
 theorem isStarProjection_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
-    IsStarProjection (pvbsMultiLocalMatrix q η) :=
-  Submodule.isStarProjection_starProjectionMatrix _
+    IsStarProjection (pvbsMultiLocalMatrix q η) := Submodule.isStarProjection_starProjectionMatrix _
 /-- `pvbsMultiLocalMatrix q η` is positive semidefinite. -/
 theorem posSemidef_pvbsMultiLocalMatrix (η : Fin n → Fin n → ℂ) :
     (pvbsMultiLocalMatrix q η).PosSemidef := by
@@ -238,8 +241,7 @@ theorem toEuclideanLin_pvbsMultiRingInteraction_term_apply (hη : IsPVBSExchange
   rw [Interaction.translationInvariant_term_of_le _ hN i, placeAlong_mulVec_apply_of _ _ v.ofLp σ
     (replaceWindow 2 i σ) (replaceWindow_ringWindow hN i σ)
     (fun τ _ hv => replaceWindow_of_forall_ringWindow_ne hN i σ τ hv)]
-  have h1 : replaceWindow 2 i σ (extractWindow 2 i σ) = σ :=
-    replaceWindow_extractWindow 2 i σ
+  have h1 : replaceWindow 2 i σ (extractWindow 2 i σ) = σ := replaceWindow_extractWindow 2 i σ
   have h2 : replaceWindow 2 i σ (extractWindow 2 i σ ∘ swap 0 1) =
       σ ∘ swap i (cyclicForwardSite i 1) := by
     rw [replaceWindow_extractWindow_comp_swap hN i σ 0 1]

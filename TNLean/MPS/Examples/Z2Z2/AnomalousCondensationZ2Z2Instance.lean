@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
 public import TNLean.MPS.MPU.Representation.GroupCocycleMPO.Instances
+public import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Defect
+import TNLean.MPS.Examples.Z2Z2.AnomalousCondensationZ2Z2Unitary
 
 /-!
 # Anomalous `ℤ₂ × ℤ₂` symmetry: the two-qubit tensors against the cocycle construction

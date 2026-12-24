@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.FullIntervalViability
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalGenerators
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
-public import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
+import QICLean.ManyBody.Subspace.ReferenceFilterTrimming
 
 /-!
 # Actual filtering and collective trimming at the same full-chain root

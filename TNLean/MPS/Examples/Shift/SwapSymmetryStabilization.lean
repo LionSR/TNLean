@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
-public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixBlocking
+import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
 
 /-!
 # Swap comparisons with an identity ancilla

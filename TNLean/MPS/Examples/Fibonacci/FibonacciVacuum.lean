@@ -6,7 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.Fibonacci
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Fibonacci vacuum operator: the projection onto admissible configurations

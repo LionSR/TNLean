@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
 
 /-!
 # Consecutive operator cut ranks of periodic MPOs

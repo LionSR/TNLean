@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Module.FinSpanOfFinrank
 public import QICLean.Representation.Character.Theta
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import QICLean.Algebra.Module.FinSpanOfFinrank
+import Mathlib.Algebra.DirectSum.LinearMap
+import QICLean.Analysis.Real.ComplexSqrt
 
 /-!
 # The isometry which restores representation multiplicities on a bond

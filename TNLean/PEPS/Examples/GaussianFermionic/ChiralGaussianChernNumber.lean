@@ -5,15 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Calculus.Deriv.Shift
-public import Mathlib.Analysis.Matrix.Normed
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import TNLean.PEPS.Examples.GaussianFermionic.ChiralGaussianPEPS
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.Matrix.Normed
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Stereographic Berry curvature, Chern number, and gaplessness of the chiral Gaussian PEPS

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+import TNLean.PEPS.AreaLaw.BirthRegions.Stars.IsolatedStars
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
 
 /-!
 # Templates for belt tiles and replacements

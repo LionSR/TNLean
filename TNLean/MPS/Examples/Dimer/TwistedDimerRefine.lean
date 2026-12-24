@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.Dimer.TwistedDimerMPDO
-public import TNLean.MPS.Operator.DensityOperator.RFPViaTS
+public import QICLean.Channel.Basic
+public import QICLean.Channel.KrausMap.KrausAction
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # The refinement channel of the twisted quantum dimer

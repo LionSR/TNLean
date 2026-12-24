@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutReconstruction
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCut
+import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutReconstruction
+import TNLean.PEPS.Injectivity.CutSpace.DependentBondLocalInverse
 
 /-!
 # Intersections of actual lifted regional ranges

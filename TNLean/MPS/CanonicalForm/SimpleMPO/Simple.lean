@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNTPresentation.Refinement
 public import TNLean.MPS.CanonicalForm.BNTPresentation.SectorBlocking
 public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleTensor
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
+public import TNLean.MPS.Operator.Product.BlockOp
+import TNLean.MPS.CanonicalForm.PhysicalReindex
+import TNLean.MPS.CanonicalForm.BNTPresentation.Characterization
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Definition 4.7 simplicity

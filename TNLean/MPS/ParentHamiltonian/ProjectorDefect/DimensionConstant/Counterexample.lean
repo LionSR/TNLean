@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Basic.Real.Basic
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.ProjectorWitness
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovPrimitive
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovChannel
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.ProjectorWitness
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.MarkovPrimitive
 
 /-!
 # The prescribed coefficient at overlap two

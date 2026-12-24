@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSectors
-public import QICLean.Spectral.Gap.ReducingProjectionGap
+import QICLean.Spectral.Gap.ReducingProjectionGap
 
 /-!
 # Reducing physical sectors of the extended support

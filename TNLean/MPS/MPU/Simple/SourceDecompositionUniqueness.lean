@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Analysis.Isometry.UnitaryKronecker
 public import TNLean.MPS.Operator.Unitary.SourceCuts
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Uniqueness of the raw source decompositions

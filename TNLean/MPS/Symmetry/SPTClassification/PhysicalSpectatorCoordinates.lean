@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # Sector coordinates for a common physical space

@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryCover
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.PhysicalChargeAncestry
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.SelectedChainProbability
+public import QICLean.Algebra.Combinatorics.TimedPaths
+public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+import TNLean.PEPS.AreaLaw.Scanner.Histories.AncestryCover
+import TNLean.PEPS.AreaLaw.Scanner.Histories.PhysicalChargeAncestry
+import TNLean.PEPS.AreaLaw.Scanner.Histories.SelectedChainProbability
+import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
 
 /-!
 # A finite bad-endpoint probability bound

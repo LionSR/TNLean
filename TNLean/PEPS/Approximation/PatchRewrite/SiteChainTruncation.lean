@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Network.DependentBond.GroupTruncation
 public import TNLean.PEPS.Approximation.PatchRewrite.SiteChainNetwork
+import TNLean.Network.DependentBond.GroupTruncation
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Dimension-free truncation of chains of rank-one site operators

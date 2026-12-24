@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.DGAffineFilterRefinement
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgram
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.FFTreeProgramSpec
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.MergeRounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Subpolynomial merge-tree bond and cost bounds for `ffMergeTreeProgram`
@@ -120,7 +124,7 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
           (count : ℝ) ≤ C * ((L : ℝ) + 2) ^ α ∧
           ((Bop ^ power : ℕ) : ℝ) ≤ C * ((L : ℝ) + 2) ^ α := by
   intro D Bop
-  obtain ⟨_, hD2, _, hBop1⟩ := ffHalfScale_parameter_bounds hq hγ
+  obtain ⟨_, hD2, _, hBop1⟩ : _ ∧ 2 ≤ D ∧ _ ∧ 1 ≤ Bop := ffHalfScale_parameter_bounds hq hγ
   have hlogD_pos : 0 < Real.log (D : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < D))
   have hlogBop_nn : 0 ≤ Real.log (Bop : ℝ) := Real.log_nonneg (by exact_mod_cast hBop1)
   let pB : ℕ := max 2 (Nat.ceil (Real.log (Bop : ℝ) / Real.log (D : ℝ)))
@@ -129,13 +133,16 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
   have hθ_pos : 0 < α / (pB : ℝ) := div_pos hα hpB_pos
   obtain ⟨Cs, hCs1, hs_bound⟩ := ff_s_le_rpow hq hγ hθ_pos
   let C : ℝ := max ((D : ℝ) * Cs ^ 2) ((Bop : ℝ) * Cs ^ pB)
-  have hC1 : 1 ≤ C := by
-    have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast (by omega : 1 ≤ D)
-    have h1 : 1 ≤ (D : ℝ) * Cs ^ 2 := by nlinarith only [hD1, one_le_pow₀ hCs1 (n := 2)]
-    exact h1.trans (le_max_left _ _)
+  have hDC : (D : ℝ) * Cs ^ 2 ≤ C := le_max_left _ _
+  have hBC : (Bop : ℝ) * Cs ^ pB ≤ C := le_max_right _ _
+  have hratio_le : Real.log (Bop : ℝ) / Real.log (D : ℝ) ≤ (pB : ℝ) :=
+    (Nat.le_ceil _).trans (Nat.cast_le.mpr (le_max_right 2 _))
+  clear_value C pB
+  have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast (by omega : 1 ≤ D)
+  have hC1 : 1 ≤ C := (one_le_mul_of_one_le_of_one_le hD1 (one_le_pow₀ hCs1)).trans hDC
   refine ⟨C, hC1, ?_⟩
   intro L hL s power count
-  have hs_le := hs_bound L hL
+  have hs_le : (s : ℝ) ≤ Cs * ((L : ℝ) + 2) ^ (α / (pB : ℝ)) := hs_bound L hL
   have hL1 : (1 : ℝ) ≤ L := by exact_mod_cast (by omega : 1 ≤ L)
   have hs2 : 2 ≤ s := by
     have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
@@ -143,17 +150,21 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
       (div_le_one (by positivity)).mpr (one_le_pow₀ hL1)
     simpa only [Nat.cast_one, mul_one, Real.log_one, add_zero] using
       two_le_uniform_sample_size (by omega : 1 ≤ D) le_rfl hbeta0 hbeta1
+  obtain ⟨hpow1, -, hnat, -⟩ := merge_single_base_printed_node_bounds hD2 hs2
+  change 1 ≤ power at hpow1
+  change count ≤ D * s ^ 2 at hnat
+  have hlt_s : D ^ (power - 1) < s :=
+    (Nat.lt_clog_iff_pow_lt (by omega : 1 < D)).mp (Nat.sub_lt hpow1 one_pos)
+  clear_value count power s D Bop
   have hs_alpha : (s : ℝ) ≤ C * ((L : ℝ) + 2) ^ α := by
     have hθ_le : α / (pB : ℝ) ≤ α :=
       div_le_self hα.le (by exact_mod_cast (by omega : 1 ≤ pB))
-    have hCs_C : Cs ≤ C := by
-      have hD1 : (1 : ℝ) ≤ D := by exact_mod_cast (by omega : 1 ≤ D)
-      have h1 : Cs ≤ (D : ℝ) * Cs ^ 2 := by nlinarith only [hD1, hCs1]
-      exact h1.trans (le_max_left _ _)
+    have hCs_C : Cs ≤ C :=
+      ((le_self_pow₀ hCs1 two_ne_zero).trans
+        (le_mul_of_one_le_left (sq_nonneg Cs) hD1)).trans hDC
     exact hs_le.trans (mul_le_mul hCs_C (rpow_add_two_mono hθ_le)
       (Real.rpow_nonneg (by positivity) _) (by linarith only [hC1]))
   have hcnt_alpha : (count : ℝ) ≤ C * ((L : ℝ) + 2) ^ α := by
-    have hnat : count ≤ D * s ^ 2 := (merge_single_base_printed_node_bounds hD2 hs2).2.2.1
     have h1 : (count : ℝ) ≤ (D : ℝ) * (s : ℝ) ^ 2 := by exact_mod_cast hnat
     have hs2p := rpow_pow_bound (k := 2) (Nat.cast_nonneg s) hs_le
     have hexp : (2 : ℝ) * (α / (pB : ℝ)) ≤ α := by
@@ -165,12 +176,9 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
             (Nat.cast_nonneg D))
       _ = ((D : ℝ) * Cs ^ 2) * ((L : ℝ) + 2) ^ ((2 : ℝ) * (α / (pB : ℝ))) := by ring
       _ ≤ C * ((L : ℝ) + 2) ^ α :=
-          mul_le_mul (le_max_left _ _) (rpow_add_two_mono hexp)
+          mul_le_mul hDC (rpow_add_two_mono hexp)
             (Real.rpow_nonneg (by positivity) _) (by linarith only [hC1])
   have hBop_alpha : ((Bop ^ power : ℕ) : ℝ) ≤ C * ((L : ℝ) + 2) ^ α := by
-    have hpow1 : 1 ≤ power := (merge_single_base_printed_node_bounds hD2 hs2).1
-    have hlt_s : D ^ (power - 1) < s :=
-      (Nat.lt_clog_iff_pow_lt (by omega : 1 < D)).mp (by omega)
     have hpred_log : ((power - 1 : ℕ) : ℝ) * Real.log (D : ℝ) ≤ Real.log (s : ℝ) := by
       have hcast : ((D : ℝ) ^ (power - 1)) ≤ (s : ℝ) := by exact_mod_cast hlt_s.le
       have hlog := Real.log_le_log (by positivity) hcast
@@ -181,8 +189,6 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
       have hspos : (0 : ℝ) < s := by exact_mod_cast (by omega : 0 < s)
       have hBop_pos : (0 : ℝ) < Bop := by exact_mod_cast hBop1
       have hlogs_nn : 0 ≤ Real.log (s : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ s))
-      have hratio_le : Real.log (Bop : ℝ) / Real.log (D : ℝ) ≤ (pB : ℝ) :=
-        (Nat.le_ceil _).trans (by exact_mod_cast le_max_right 2 _)
       have hlog_ineq : ((power - 1 : ℕ) : ℝ) * Real.log (Bop : ℝ) ≤
           (pB : ℝ) * Real.log (s : ℝ) := by
         calc ((power - 1 : ℕ) : ℝ) * Real.log (Bop : ℝ)
@@ -207,7 +213,7 @@ theorem ff_bop_pow_clog_le_rpow {q : ℕ} {γ α : ℝ}
           mul_le_mul_of_nonneg_left hspB (Nat.cast_nonneg Bop)
       _ = ((Bop : ℝ) * Cs ^ pB) * ((L : ℝ) + 2) ^ α := by ring
       _ ≤ C * ((L : ℝ) + 2) ^ α :=
-          mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg (by positivity) α)
+          mul_le_mul_of_nonneg_right hBC (Real.rpow_nonneg (by positivity) α)
   exact ⟨hs_alpha, hcnt_alpha, hBop_alpha⟩
 
 /-- **Per-node declared merge-tree cost envelope in `(X, Z)` coordinates.**
@@ -230,8 +236,8 @@ theorem ffMergeNodeCost_le_mul_pow {L q width D Bop power s count : ℕ}
         (1 + (D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) +
         (1 + C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) +
         (1 + (q : ℝ) * (C1 * Cbw) ^ 3)) * (X ^ 4 * Z ^ 27) := by
-  have hXZ1 : (1 : ℝ) ≤ X ^ 4 * Z ^ 27 := by
-    nlinarith only [one_le_pow₀ hX1 (n := 4), one_le_pow₀ hZ1 (n := 27)]
+  have hXZ1 : (1 : ℝ) ≤ X ^ 4 * Z ^ 27 :=
+    one_le_mul_of_one_le_of_one_le (one_le_pow₀ hX1) (one_le_pow₀ hZ1)
   have hpow {a b : ℕ} (ha : a ≤ 4) (hb : b ≤ 27) : X ^ a * Z ^ b ≤ X ^ 4 * Z ^ 27 :=
     mul_le_mul (pow_le_pow_right₀ hX1 ha) (pow_le_pow_right₀ hZ1 hb) (by positivity) (by positivity)
   have bL := natCast_nonneg_le hL
@@ -386,7 +392,9 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
     dsimp only [Ctr]; linarith only [h1, h2, h3, h4, h5, h6]
   refine ⟨Cbn, Ctr, hCbn1, hCtr1, ?_⟩
   intro L hL Dref xi s power count
-  obtain ⟨hs_le, hcnt_le, hBopP_le⟩ := hsub L hL
+  obtain ⟨hs_le, hcnt_le, hBopP_le⟩ : (s : ℝ) ≤ C1 * ((L : ℝ) + 2) ^ α ∧
+      (count : ℝ) ≤ C1 * ((L : ℝ) + 2) ^ α ∧
+      ((Bop ^ power : ℕ) : ℝ) ≤ C1 * ((L : ℝ) + 2) ^ α := hsub L hL
   set X : ℝ := (L : ℝ) + 2
   set Z : ℝ := X ^ α
   have hX1 : 1 ≤ X := by dsimp only [X]; linarith only [Nat.cast_nonneg (α := ℝ) L]
@@ -398,14 +406,25 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
     have hraw := (href_poly L 1 (1 / 10000) hL le_rfl (by simp) (by norm_num) (by norm_num)
       (by norm_num)).2
     simpa only [one_pow, one_mul, Nat.cast_zero, mul_zero, zero_add] using hraw
+  have hcnt_eq : D ^ power * s = count := rfl
+  have hCtr : Ctr = (leafSpaceCost q width : ℝ) +
+      ((1 + C1 ^ 2 * (q : ℝ) * Cbn ^ 2) +
+        (1 + (q : ℝ) * Cbm ^ 2 * C1 ^ 6 + C1 ^ 3 * (q : ℝ) * Cbm ^ 2) +
+        (1 + (D : ℝ) * (q : ℝ) ^ 2 * (Bop : ℝ) ^ 2) +
+        (1 + C1 ^ 3 * (q : ℝ) ^ 2 * Cbm ^ 2) +
+        (1 + (q : ℝ) * (C1 * Cbw) ^ 3)) := rfl
+  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only
   have hinv_xi2 : (1 / xi) ^ 2 ≤ Cxi ^ 2 * (X * Z ^ 2) := by
     have heq : (1 / xi) ^ 2 = (1000 * (Dref : ℝ)) ^ 2 * ((L : ℝ) + 1) := by
       dsimp only [xi]; rw [one_div_one_div, mul_pow, Real.sq_sqrt (by positivity)]
     rw [heq]
     calc (1000 * (Dref : ℝ)) ^ 2 * ((L : ℝ) + 1)
-        ≤ (1000 * (Cref * Z)) ^ 2 * X := by
-          gcongr; dsimp only [X]; linarith only
+        ≤ (1000 * (Cref * Z)) ^ 2 * X :=
+          mul_le_mul (pow_le_pow_left₀ (by positivity)
+            (mul_le_mul_of_nonneg_left hDref_le (by norm_num)) 2)
+            (by dsimp only [X]; linarith only) (by positivity) (sq_nonneg _)
       _ = Cxi ^ 2 * (X * Z ^ 2) := by dsimp only [Cxi]; ring
+  clear_value Ctr count power s xi Dref D Bop width Cxi Z X
   have bc := natCast_nonneg_le hcnt_le
   have bX := And.intro (sq_nonneg (1 / xi)) hinv_xi2
   have hBn_XZ : (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * X * Z ^ 4 := by
@@ -416,8 +435,8 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
         _ = (C1 * Cxi ^ 2) * (X * Z ^ 3) := by ring
     have hceil : ((⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤ (C1 * Cxi ^ 2 + 1) * (X * Z ^ 3) := by
       have h1 : ((⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤ (count : ℝ) / xi ^ 2 + 1 :=
-        (Nat.ceil_lt_add_one (by positivity)).le
-      have hXZ : (1 : ℝ) ≤ X * Z ^ 3 := by nlinarith only [hX1, one_le_pow₀ hZ1 (n := 3)]
+        (Nat.ceil_lt_add_one (div_nonneg (Nat.cast_nonneg _) (sq_nonneg xi))).le
+      have hXZ : (1 : ℝ) ≤ X * Z ^ 3 := one_le_mul_of_one_le_of_one_le hX1 (one_le_pow₀ hZ1)
       linarith only [h1, hdiv, hXZ]
     have bC := natCast_nonneg_le hceil
     have htrim : ((count * ⌈(count : ℝ) / xi ^ 2⌉₊ : ℕ) : ℝ) ≤
@@ -427,16 +446,16 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
           ≤ (C1 * Z) * ((C1 * Cxi ^ 2 + 1) * (X * Z ^ 3)) := (mul_nonneg_le bc bC).2
         _ = (C1 * (C1 * Cxi ^ 2 + 1)) * (X * Z ^ 4) := by ring
     dsimp only [ldTreeNodeBond]; rw [Nat.cast_max]
-    have hXZ4 : (1 : ℝ) ≤ X * Z ^ 4 := by nlinarith only [hX1, one_le_pow₀ hZ1 (n := 4)]
+    have hXZ4 : (1 : ℝ) ≤ X * Z ^ 4 := one_le_mul_of_one_le_of_one_le hX1 (one_le_pow₀ hZ1)
     exact max_le
       (hCbn_qw.trans ((le_mul_of_one_le_right hCbn0 hXZ4).trans_eq (by ring)))
       ((htrim.trans (mul_le_mul_of_nonneg_right hCbn_tr (by positivity))).trans_eq (by ring))
-  have hBn_eps : (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * ((L : ℝ) + 2) ^ (1 + ε) := by
+  have hBn_eps : (ldTreeNodeBond q width count xi : ℝ) ≤ Cbn * X ^ (1 + ε) := by
     have h1 : Cbn * X * Z ^ 4 = Cbn * X ^ (1 + 4 * α) := by
       rw [hZpow 4, mul_assoc, Real.rpow_add hXpos, Real.rpow_one]; push_cast; rfl
     rw [h1] at hBn_XZ
     exact hBn_XZ.trans (mul_le_mul_of_nonneg_left
-      (rpow_add_two_mono (by dsimp only [α]; linarith only [hε])) hCbn0)
+      (Real.rpow_le_rpow_of_exponent_le hX1 (by dsimp only [α]; linarith only [hε])) hCbn0)
   refine ⟨hBn_eps, ?_⟩
   have hBn1 : 1 ≤ ldTreeNodeBond q width count xi :=
     (Nat.one_le_pow width q (by omega)).trans (le_max_left _ _)
@@ -450,17 +469,14 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
   have bP := natCast_nonneg_le hBopP_le
   have hBw : (ldTreeWordImageBond q width D Bop power s count xi : ℝ) ≤ Cbw * X * Z ^ 8 := by
     dsimp only [ldTreeWordImageBond]; simp only [Nat.cast_mul]
-    have hcnt_eq : ((D ^ power : ℕ) : ℝ) * (s : ℝ) = (count : ℝ) := by
-      dsimp only [count]; rw [Nat.cast_mul]
-    rw [hcnt_eq]
+    rw [← Nat.cast_mul, hcnt_eq]
     calc (count : ℝ) * (((Bop ^ power : ℕ) : ℝ) * (ldTreeMergeBond q width count xi : ℝ))
         ≤ (C1 * Z) * ((C1 * Z) * (Cbm * X * Z ^ 6)) := (mul_nonneg_le bc (mul_nonneg_le bP bM)).2
       _ = Cbw * X * Z ^ 8 := by dsimp only [Cbw]; ring
-  have hL_X : (L : ℝ) ≤ X := by dsimp only [X]; linarith only
-  have hnode := ffMergeNodeCost_le_mul_pow hX1 hZ1 hC10 hBn1 rfl hL_X hs_le hcnt_le
+  have hnode := ffMergeNodeCost_le_mul_pow hX1 hZ1 hC10 hBn1 hcnt_eq hL_X hs_le hcnt_le
     hBopP_le hBn_XZ hBm hBw
-  have hXZ427 : (1 : ℝ) ≤ X ^ 4 * Z ^ 27 := by
-    nlinarith only [one_le_pow₀ hX1 (n := 4), one_le_pow₀ hZ1 (n := 27)]
+  have hXZ427 : (1 : ℝ) ≤ X ^ 4 * Z ^ 27 :=
+    one_le_mul_of_one_le_of_one_le (one_le_pow₀ hX1) (one_le_pow₀ hZ1)
   have hleaf_le : (leafSpaceCost q width : ℝ) ≤ (leafSpaceCost q width : ℝ) * (X ^ 4 * Z ^ 27) :=
     le_mul_of_one_le_right (Nat.cast_nonneg _) hXZ427
   rw [max_eq_right (by omega : 1 ≤ L), Nat.cast_mul, Nat.cast_add]
@@ -470,9 +486,9 @@ theorem ffMergeTree_bond_and_cost_le_rpow {K' γ ε : ℝ} {q : ℕ}
             (ldMergeNodeCost L q width D Bop power s count xi : ℝ))
         ≤ X * (Ctr * (X ^ 4 * Z ^ 27)) := by
           refine mul_le_mul hL_X ?_ (by positivity) (by linarith only [hX1])
-          dsimp only [Ctr]; linarith only [hleaf_le, hnode]
+          rw [hCtr]; linarith only [hleaf_le, hnode]
       _ = Ctr * (X ^ 5 * Z ^ 27) := by ring
-  have hexp : X ^ 5 * Z ^ 27 = ((L : ℝ) + 2) ^ (5 + ε) := by
+  have hexp : X ^ 5 * Z ^ 27 = X ^ (5 + ε) := by
     rw [hZpow 27, ← Real.rpow_natCast X 5, ← Real.rpow_add hXpos]
     congr 1; dsimp only [α]; push_cast; ring
   rwa [hexp] at htot

@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
 public import QICLean.Spectral.LowEnergy.ChebyshevViability
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Cluster bond, tight window losses, and shrinking-buffer asymptotics
@@ -336,16 +338,22 @@ theorem softLDTree_window_scalar_bounds {q : ℕ} {w etaMax E mu0 cc eta R : ℝ
     rw [hD6]
     exact hcontr c0 c1 (by dsimp only [c0]; linarith only [hmu30, h3w, hw, hrho1_nn])
       (by dsimp only [c0]; linarith only [hmuE, hE4, hetaMax_le, hw, hrho1_lt]) hgap
-  exact ⟨hxi_pos, hhwin,
-    ⟨by dsimp only [eta1]; linarith only [h3w],
-      by dsimp only [eta1]; linarith only [hU, ht_floor, hw],
-      by dsimp only [eta1]; linarith only [hU, hT_floor, hw],
-      by dsimp only [eta1]; linarith only [hTorig, hw]⟩,
-    ⟨by dsimp only [eta2]; linarith only [h3w, hw],
-      by dsimp only [eta2]; linarith only [hU, ht_floor, hw],
-      by dsimp only [eta2]; linarith only [hU, hT_floor, hw],
-      by dsimp only [eta2]; linarith only [hTorig, hw]⟩,
-    by dsimp only [L2]; positivity, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩
+  have hL2_nn : 0 ≤ L2 :=
+    div_nonneg (mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)) (sq_nonneg _)
+  have heta1 : eta1 = eta - 3 * w := rfl
+  have heta2 : eta2 = eta - w / 2 := rfl
+  clear hres hcontr
+  clear_value L1 L2 c1 c0 rho1 rho2 rhoH1 Dsingle Dc xi Msoft hwin T Bres eta1 eta2 t
+  refine ⟨hxi_pos, hhwin, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩,
+    hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩
+  · linarith only [heta1, h3w]
+  · linarith only [heta1, hU, ht_floor, hw]
+  · linarith only [heta1, hU, hT_floor, hw]
+  · linarith only [heta1, hTorig, hw]
+  · linarith only [heta2, h3w, hw]
+  · linarith only [heta2, hU, ht_floor, hw]
+  · linarith only [heta2, hU, hT_floor, hw]
+  · linarith only [heta2, hTorig, hw]
 
 /-- **Sharp fourth-order asymptotic bounds for low-density merge-tree schedules:** for any
 declared band ceiling `η_max ≥ 0`, constants `C_D, C_B, C_M > 0` depending only on `η_max`
@@ -386,6 +394,9 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
     heatWeight clusterBase order bond LL
   obtain ⟨hg, _, _, hS20, hell100, _, hell_hi, _, hM_hi, _, hxi_one, _, _, _, hlogDc, _, _⟩ :=
     softLDTree_scalar_calibration hq hw hetaMax
+  change 20 ≤ S at hS20
+  change 100 ≤ ell at hell100
+  change (ell : ℝ) ≤ (2000000000000 : ℝ) * (etaMax + 3) ^ 2 * S ^ 2 / g at hell_hi
   change Msoft ≤ 30 * (ell : ℝ) at hM_hi
   change xi ≤ 1 at hxi_one
   change Real.log (Dc : ℝ) ≤ 581 * (ell : ℝ) * S at hlogDc
@@ -442,16 +453,19 @@ theorem softLDTree_shrinking_asymptotics (etaMax : ℝ) (hetaMax : 0 ≤ etaMax)
     have h1 : Msoft + xi ≤ 31 * (ell : ℝ) := by linarith only [hM_hi, hxi_one, hell100R]
     have h2 := mul_le_mul_of_nonneg_left hell_L (by norm_num : (0 : ℝ) ≤ 31)
     linarith only [h1, h2, show 31 * (K * (LL / μ) * S ^ 2) = 31 * K * (LL / μ) * S ^ 2 by ring]
-  have hbb := (softLDTree_cluster_order_and_bond (N := L - 1) hq hw hetaMax).2
+  have hbb : (((bond + 2) ^ k : ℕ) : ℝ) ≤ Real.exp (11 * (ell : ℝ) ^ 2 *
+      (10 * Real.log (((L - 1 : ℕ) : ℝ) + 2) + 101 * S) * Real.log (q : ℝ)) :=
+    (softLDTree_cluster_order_and_bond (N := L - 1) hq hw hetaMax).2
+  have hlogLm1 : Real.log (((L - 1 : ℕ) : ℝ) + 2) ≤ LL :=
+    Real.log_le_log (by positivity) (by
+      have : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
+      linarith only [this])
+  clear_value bond order xi Msoft Dsingle Dc k ell S LL
   have hbond : (((bond + 2) ^ k : ℕ) : ℝ) ≤
       Real.exp (11 * K ^ 2 * 111 * (LL ^ 3 / μ ^ 2) * Real.log (q : ℝ) * S ^ 5) := by
     refine hbb.trans (Real.exp_le_exp.mpr ?_)
     have hqR : (2 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq
     have hlogq0 : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by linarith only [hqR])
-    have hlogLm1 : Real.log (((L - 1 : ℕ) : ℝ) + 2) ≤ LL :=
-      Real.log_le_log (by positivity) (by
-        have : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast Nat.sub_le L 1
-        linarith only [this])
     have hell2 : (ell : ℝ) ^ 2 ≤ K ^ 2 * (LL ^ 2 / μ ^ 2) * S ^ 4 := by
       have hpow := pow_le_pow_left₀ (by positivity) hell_L 2
       simpa [mul_pow, div_pow, ← pow_mul] using hpow

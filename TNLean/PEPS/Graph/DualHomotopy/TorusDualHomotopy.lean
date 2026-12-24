@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualPath
+import Mathlib.Tactic.Abel
 
 /-!
 # Elementary endpoint-preserving dual-string deformations

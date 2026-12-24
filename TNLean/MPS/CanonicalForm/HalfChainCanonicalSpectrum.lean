@@ -7,10 +7,12 @@ module
 
 public import TNLean.MPS.Tensor.HalfChain.HalfChainSpectrum
 public import TNLean.MPS.CanonicalForm.Definitions
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Channel.Schwarz.Closure
-public import QICLean.Channel.Irreducible.InvariantProjection
-public import TNLean.MPS.CanonicalForm.TranslationInvariant
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import QICLean.Channel.Schwarz.Closure
+import TNLean.MPS.CanonicalForm.TranslationInvariant
+import QICLean.Kraus.Transfer
+import QICLean.Channel.Irreducible.AdjointFamily
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Half-chain spectrum in the unital canonical convention

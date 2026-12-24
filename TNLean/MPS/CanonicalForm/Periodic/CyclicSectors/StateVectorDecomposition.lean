@@ -5,12 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
 public import TNLean.MPS.Tensor.Chain.Defs
-public import QICLean.Channel.Peripheral.Irreducible.LetterShift
+public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CornerTransition
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.PeriodicSectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
+import QICLean.Channel.Peripheral.Irreducible.LetterShift
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Fixed-length state-vector decomposition of a periodic MPS

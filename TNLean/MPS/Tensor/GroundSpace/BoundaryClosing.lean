@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingWitness
+public import TNLean.MPS.Tensor.GroundSpace.WrappingWindow
+import TNLean.MPS.Tensor.GroundSpace.BoundaryClosingWitness
+import TNLean.MPS.Tensor.GroundSpace.BoundaryOverlap
 
 /-!
 # Cyclic-window constraints at the periodic boundary

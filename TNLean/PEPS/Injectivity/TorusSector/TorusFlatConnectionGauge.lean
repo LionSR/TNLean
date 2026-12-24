@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
-public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
-public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 
 /-!
 # Reduction of a flat torus connection to two commuting seams

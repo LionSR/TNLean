@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximatingState
+public import TNLean.MPS.Preparation.BlockSum.NonNormalFixedPoint
+public import TNLean.MPS.Tensor.DirectSum.BlockSum
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 
 /-!
 # Direct sums of blocks with multiplicities

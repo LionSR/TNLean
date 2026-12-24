@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionLocalNecessity
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-public import QICLean.Analysis.Isometry.UnitPhaseScalar
-public import TNLean.MPS.MPU.Symmetry.Transposition.TranspositionGateCertificate
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+public import TNLean.MPS.Operator.Unitary.StaircaseGates
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.Symmetry.AntiInvolutionLocalCriterion
 
 /-!
 # Even-ring converse of the local transposition phase equation

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.Pi.Lemmas
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Coherent color changes on the full periodic quantum-double lattice

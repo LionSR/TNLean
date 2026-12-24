@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.BlockingTransfer
-public import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
-public import TNLean.MPS.Tensor.Tactic
-
-public import Mathlib.Algebra.GCDMonoid.Finset
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Transfer.Irreducible.BlockingViaAdjoint
 
 /-!
 # Common blocking periods: SameMPV compatibility and primitivity under multiples

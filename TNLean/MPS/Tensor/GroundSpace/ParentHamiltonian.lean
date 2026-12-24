@@ -6,14 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import QICLean.Analysis.Projection.CoordinateRangeProjector
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Hamiltonian.FrustrationFree
 public import QICLean.ManyBody.Hamiltonian.Models
-
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.Analysis.Projection.CoordinateRangeProjector
 
 /-!
 # Parent interaction and parent Hamiltonian (definitions)

@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixComparison
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import QICLean.ManyBody.Sites.Template.CutBoundary
-public import QICLean.ManyBody.Sites.Template.AmbientBoundary
+import QICLean.ManyBody.Sites.Template.CutBoundary
 
 /-!
 # Physical edge boundaries of deterministic depth prefixes

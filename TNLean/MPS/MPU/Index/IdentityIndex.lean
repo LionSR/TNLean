@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Index.IdentitySourceRanks
 public import TNLean.MPS.MPU.Index.Index
 public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+public import TNLean.MPS.Operator.Unitary.Identity
+import TNLean.MPS.MPU.Index.IdentitySourceRanks
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Index of the bond-one identity tensor

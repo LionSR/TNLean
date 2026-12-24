@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.DomainWallString
 public import TNLean.MPS.MPU.DomainWall.DetectorCentralWindow
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
 
 /-!
 # Effective domain-wall creation and central-window advancement for arbitrary truncations

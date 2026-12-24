@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSurjective
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced
+import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 
 /-!
 # Complete classification of kernel-free all-singular subspaces of `M_4(ℂ)`

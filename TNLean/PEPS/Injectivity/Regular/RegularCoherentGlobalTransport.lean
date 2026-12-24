@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 
 /-!

@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
-public import QICLean.Spectral.Radius.PowerDecay
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import TNLean.MPS.CanonicalForm.Definitions
+import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Exponential decay of physical connected correlations

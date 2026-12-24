@@ -5,12 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
-public import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.MPS.Tensor.DirectSum.BlockGauge
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import TNLean.MPS.MPDO.Entropy.LocalOrthogonalSumAreaLaw
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
+import TNLean.MPS.MPDO.BNTSectors.BNTSectorAnalyticProperties
+import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 
 /-!
 # Saturated area law for orthogonal commuting sectors

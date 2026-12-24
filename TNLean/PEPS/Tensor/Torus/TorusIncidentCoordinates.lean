@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusSiteTensor
-public import Mathlib.Data.Fin.VecNotation
+public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 
 /-!
 # Coordinates on the four native torus bonds

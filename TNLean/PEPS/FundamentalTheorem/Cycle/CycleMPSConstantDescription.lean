@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
 public import TNLean.PEPS.FundamentalTheorem.Cycle.CycleShiftBondUniformity
-
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import TNLean.PEPS.Injectivity.Region.CycleMPSChainArc
+import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import TNLean.PEPS.FundamentalTheorem.Cycle.CycleMPSFundamentalTheorem
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import TNLean.PEPS.FundamentalTheorem.Cycle.VaryingChainOverlapGauge
+import TNLean.PEPS.FundamentalTheorem.Injective.FundamentalTheorem
 
 /-!
 # Translation-invariant description of an injective closed MPS chain

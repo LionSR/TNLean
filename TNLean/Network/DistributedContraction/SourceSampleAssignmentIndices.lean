@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Network.DistributedContraction.SourceSampleIndices
-public import QICLean.Circuit.Party.Compression.PartialExpansion.Sources
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
+import QICLean.Circuit.Party.Compression.PartialExpansion.Coefficients
 
 /-! # Reindexing the common source-sample assignment
 

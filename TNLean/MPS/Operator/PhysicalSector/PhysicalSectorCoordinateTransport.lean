@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSum
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBlockedRFP
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.Operator.PhysicalSector.NeighboringPreparation
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorSubspinMaps
+import QICLean.Algebra.Combinatorics.FinSum
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Physical-coordinate transport of sector closures

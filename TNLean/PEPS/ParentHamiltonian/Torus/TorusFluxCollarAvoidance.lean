@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
-public import TNLean.PEPS.Graph.Cell.TorusSimplyConnectedComplement
 public import TNLean.PEPS.Graph.DualHomotopy.TorusDualHomotopyAvoidance
 public import TNLean.PEPS.Injectivity.TorusSector.TorusDualFluxString
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
-public import Mathlib.Tactic.Tauto
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
+import TNLean.PEPS.Graph.Cell.IntegerCellBoundaryContour
+import TNLean.PEPS.Graph.Cell.TorusRegionBoundaryLift
+import TNLean.PEPS.Graph.Cell.TorusRegionExteriorCollar
 
 /-!
 # Untwisted exterior collar and boundary component for avoiding flux paths

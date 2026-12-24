@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveHamiltonian
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The zero second-sector comparator and its intrinsic open gap

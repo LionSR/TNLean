@@ -7,8 +7,10 @@ module
 
 public import TNLean.MPS.Tensor.VaryingBond.MinimalPhysicalCuts
 public import TNLean.MPS.MPU.Circuit.CutMetrics.PhysicalCutConfigurations
-public import TNLean.MPS.MPU.Circuit.CutMetrics.SimultaneousGramMetrics
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
+public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
+public import TNLean.MPS.Tensor.CutGram.PrefixGramNormalizer
+import TNLean.MPS.MPU.Circuit.CutMetrics.SimultaneousGramMetrics
 
 /-!
 # Balanced cut metrics of a finite unitary

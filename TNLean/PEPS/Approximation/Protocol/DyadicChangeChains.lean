@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Protocol.DyadicTreatedFrameBoundary
+public import TNLean.PEPS.Approximation.Protocol.DyadicExchangeChange
 
 /-!
 # Chains of changes
@@ -35,7 +35,7 @@ noncomputable section
 
 namespace TNLean.PEPS.Approximation
 
-open EncodedFrame PairEffect
+open EncodedFrame
 
 /-- **A chain of `n` steps.** A sequence of `n + 1` states from `a` to `b`, each related to the
 next by `Rel`. -/

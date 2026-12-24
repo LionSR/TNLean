@@ -5,14 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.Spin.SpinOperator
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
-public import TNLean.Algebra.CyclicSuccessor
+public import TNLean.MPS.Examples.GHZ.GHZ
+import QICLean.Algebra.Combinatorics.TupleEquiv
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.ShiftedParentHamiltonian
+import TNLean.Algebra.CyclicSuccessor
 
 /-!
 # GHZ state: the ferromagnetic Ising parent Hamiltonian and spectral gap

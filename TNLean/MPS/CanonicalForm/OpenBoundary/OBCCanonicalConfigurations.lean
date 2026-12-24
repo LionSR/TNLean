@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationFactorization
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Physical configuration decompositions for OBC canonical equations

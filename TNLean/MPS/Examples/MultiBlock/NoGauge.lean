@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.MultiBlock.Periodic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Same word traces, no gauge

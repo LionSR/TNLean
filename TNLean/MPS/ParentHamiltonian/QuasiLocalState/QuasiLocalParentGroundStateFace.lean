@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.State.StateSpace
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Zero-energy states for positive parent interactions

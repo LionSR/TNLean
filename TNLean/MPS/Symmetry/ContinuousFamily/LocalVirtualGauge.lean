@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixUnitConjugator
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
+public import TNLean.MPS.Tensor.Physical.PhysicalMatrix
+public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Topology.Instances.Matrix
-public import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
+import TNLean.MPS.Tensor.Physical.BlockedPolar
+import QICLean.Algebra.MatrixAlgebra.MatrixUnitFactorization
 
 /-!
 # Local continuous virtual gauges

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
-public import TNLean.MPS.Operator.Product.OperatorProduct
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.Associator
-public import TNLean.MPS.Operator.ActionTensorReduction
+public import QICLean.Algebra.Cohomology.PermutationCochains
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import TNLean.MPS.Operator.ActionTensorReduction
 
 /-!
 # L-symbols of blocks permuted by a group of matrix product operators
@@ -111,7 +111,7 @@ theorem actTensor_idTensor_apply {d D₀ : ℕ} (B : MPSTensor d D₀) (i : Fin 
   have h1 : ∀ z : Fin (1 * D₀), (finProdFinEquiv.symm z).1 = 0 := fun _ ↦ Subsingleton.elim _ _
   simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
     Matrix.kroneckerMap_apply, MPOTensor.idTensor, hx, h1]
-  rw [Finset.sum_eq_single i (fun b _ hb ↦ by simp [Ne.symm hb]) (by simp)]
+  rw [Fintype.sum_eq_single i (fun b hb ↦ by simp [Ne.symm hb])]
   simp
 
 omit [Group G] [MulAction G X] in

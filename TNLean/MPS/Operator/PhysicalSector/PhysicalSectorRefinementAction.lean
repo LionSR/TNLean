@@ -8,7 +8,7 @@ module
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureCoordinates
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureTwo
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinement
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorOmegaPreparation
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureThree
 
 /-!
 # Action of the physical-sector refinement maps

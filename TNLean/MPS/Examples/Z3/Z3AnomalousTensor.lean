@@ -5,9 +5,9 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
-public import TNLean.MPS.Operator.Defs
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.Examples.Rings.EisensteinRing
+public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
+import TNLean.MPS.Examples.Rings.EisensteinCertificates
 
 /-!
 # The anomalous `ℤ/3` matrix product operator symmetry

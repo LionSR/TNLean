@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCBoundaryStates
+import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCReconstruction
 
 /-!
 # The state line of a varying-bond open parent Hamiltonian

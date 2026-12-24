@@ -7,9 +7,10 @@ module
 
 public import TNLean.MPS.Tensor.Overlap
 public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
-public import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
-public import QICLean.Circuit.Compile.ChainUniversality
 public import QICLean.Circuit.Model.CleanWorkspace
+public import QICLean.Circuit.Geometry.Graph
+import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # Exact neighboring-pair circuit for the normalized bond dilation

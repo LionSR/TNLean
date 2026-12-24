@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorPositiveBond
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowTwoSite
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorBondTransport
 
 /-!
 # The crossed two-site translates of the physical-sector bond

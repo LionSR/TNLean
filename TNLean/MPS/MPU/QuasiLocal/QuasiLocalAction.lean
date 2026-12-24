@@ -5,15 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
-public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-public import Mathlib.Analysis.CStarAlgebra.Spectrum
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteSurjectivity
-public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-public import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteQuasiLocalAction
-public import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
-public import TNLean.QCA.Automorphism.IsQCA
+import TNLean.MPS.MPU.CanonicalForm.ReducedCanonicalRepresentative
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
+import TNLean.MPS.MPU.QuasiLocal.FiniteChainAdjoint
+import TNLean.MPS.MPU.QuasiLocal.TwoSiteTranslationCovariance
 
 /-!
 # The actual quasi-local QCA of a matrix product unitary
