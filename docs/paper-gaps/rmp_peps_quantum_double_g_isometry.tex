@@ -5,7 +5,7 @@
 \input{command}
 \title{Quantum-Double PEPS: Normalization, Representations and Scope}
 \author{}
-\date{2026-12-07}
+\date{2026-12-24}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -314,8 +314,8 @@ block.\footnote{Results:
     \leanid{TNLean.PEPS.IsGIsometric.exists_torusPlaquette_fluxClass_measurement}
     and
     \leanid{TNLean.PEPS.exists_regularClosedWalkClass_physicalMeasurement}.}
-Other routes of the flux braid and the irreversible merging of fluxes are not
-formalized. A single charge is treated only in an open block: on a closed torus
+The table records the routes for which the torus statements are written out; the
+source fixes no particular route. A single charge is treated only in an open block: on a closed torus
 its contraction can vanish by the constraint on the total charge.
 
 For the charge--flux braid let $\chi$ be the character of a unitary irreducible
@@ -422,17 +422,47 @@ dual network with the equal-weight superposition of all Gauss-law
 configurations holds on the torus only for trivial holonomy; the configurations
 of nontrivial holonomy have coefficient $0$.
 
-The restrictions that remain open are:
-\begin{enumerate}
-    \item period one, and periods two for the statements proved on the simple
-    torus graph;
-    \item the entropy, flux and charge statements for semi-regular
-    representations other than the regular one, except for the charge--flux
-    braid;
-    \item the bulk statements of Section~6.6 of \cite{Schuch2010PEPS} on
-    lattices other than the finite tori above, other braid routes, and the
-    merging of fluxes.
-\end{enumerate}
+One restriction remains open. Theorems~6.7 and~6.9 and Corollaries~6.8 and~6.10 of
+\cite{Schuch2010PEPS}, on unitaries supported on two stripes, local
+indistinguishability and entropy, are stated for a torus of unspecified size and
+proved here for periods at least three. For a period equal to two the lattice has
+parallel bonds. The only simply connected regions are then segments of one row or
+column, and for these the entropy statement is not yet proved on the lattice with
+labelled bonds. For a period equal to one there is no such region, because the bond of
+a site to itself closes around the torus.
+
+The other differences are not restrictions of the source.
+\begin{itemize}
+    \item The parent Hamiltonian acts on four distinct spins, so it is defined only
+    for periods at least two, all of which are covered.
+    \item Entropy, fluxes and charges are treated for the regular representation. This
+    is the source's setting: Definition~``def:iso:isopeps'' includes $U_g=L_g$ in
+    the notion of $G$-isometry, and Section~6 is about $G$-isometric tensors.
+    \item Section~6.6 of the source works in the bulk, for any boundary far away. The
+    operations are proved in this form: on a connected region $R$ of an arbitrary
+    finite graph one operator on the spins of $R$ acts as stated on the open
+    contraction over $R$ for every labelling of the boundary bonds, hence inside
+    every network that contains $R$. This covers the measurement of the flux through
+    any closed walk, and therefore of the joint flux of any number of
+    plaquettes that the walk surrounds; the motion of a flux from one independent
+    cycle to a second; the creation of the
+    flux pair; and the motion, creation and measurement of
+    charges.\footnote{Results:
+        \leanid{TNLean.PEPS.exists_regularClosedWalkClass_physicalMeasurement},
+        \leanid{TNLean.PEPS.exists_unitary_regularTwoCyclePhysicalFluxMove},
+        \leanid{TNLean.PEPS.exists_unitary_regularCyclePhysicalFluxCreation},
+        \leanid{TNLean.PEPS.exists_unitary_regularPhysicalChargeMotion_of_connected},
+        \leanid{TNLean.PEPS.exists_unitary_regularPhysicalChargePairCreation} and
+        \leanid{TNLean.PEPS.exists_regularTwoSitePhysicalAllChargeMeasurement}.}
+    The table above lists the sizes at which the torus contains the regions drawn in
+    the source.
+    \item The source computes the braid of two fluxes by moving a string over a
+    plaquette, which uses only the invariance of the tensors, and states no theorem
+    about a particular route. One route is carried out step by step on the physical
+    spins. The merging of two fluxes is mentioned only as an irreversible process that
+    needs a measurement.
+\end{itemize}
+
 The $2\times2$ renormalization of
 \cite[Observations~6.5--6.6 and Section~7]{Schuch2010PEPS} is the subject of
 \path{docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex} and

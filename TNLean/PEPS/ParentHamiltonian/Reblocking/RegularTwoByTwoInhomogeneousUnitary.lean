@@ -23,9 +23,9 @@ commuting-closure subspace onto `(ker H_c(a₀)) ⊗ ℂ Ω_anc` (`w, h ≥ 2`) 
 
 Source: SCP10, arXiv:1001.3807, Def. 5.6, Thms. 5.7, 5.9, 6.9, Obs. 6.5–6.6
 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915, 2027–2076).
-**Scope restriction (regular finite-group representations):** site-dependent regular `G`-isometric
-four-leg tensors (`w, h ≥ 1`, ground sector `w, h ≥ 2`); nonregular representations and approximate
-schemes are not treated. See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
+The tensors here are site-dependent regular `G`-isometric four-leg tensors (`w, h ≥ 1`, ground
+sector `w, h ≥ 2`); other representations are treated in the `MultiplicityRegular` and
+`SemiRegular` modules of this directory. See `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
 

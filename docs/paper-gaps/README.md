@@ -149,8 +149,8 @@ notes, are in the QICLean repository and are published at
 - [`scp10_g_isometric_commuting_parent_hamiltonian`](scp10_g_isometric_commuting_parent_hamiltonian.tex) (scope restriction, resolved): Commuting Parent Hamiltonians of $G$-Isometric Tensors: the Projector and the Scope
 - [`scp10_general_group_physical_blocking`](scp10_general_group_physical_blocking.tex) (scope restriction, resolved): Physical bond separation on directed multigraphs with edge-dependent surplus bundles
 - [`scp10_quantum_double_local_hamiltonian`](scp10_quantum_double_local_hamiltonian.tex) (local correction, resolved): Quantum-double Hamiltonian terms: normalization and full-torus formalization
-- [`scp10_twisted_two_by_two_regular_fixed_point`](scp10_twisted_two_by_two_regular_fixed_point.tex) (scope restriction, open): Uniform native-closure regular PEPS renormalization
-- [`scp10_two_by_two_regular_fixed_point`](scp10_two_by_two_regular_fixed_point.tex) (scope restriction, open): Two-by-two regular PEPS renormalization with the original tensor
+- [`scp10_twisted_two_by_two_regular_fixed_point`](scp10_twisted_two_by_two_regular_fixed_point.tex) (scope restriction, resolved): Uniform native-closure regular PEPS renormalization
+- [`scp10_two_by_two_regular_fixed_point`](scp10_two_by_two_regular_fixed_point.tex) (scope restriction, resolved): Two-by-two regular PEPS renormalization with the original tensor
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
