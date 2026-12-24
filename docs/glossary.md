@@ -1521,8 +1521,7 @@ model different levels of data and different sources.
   assumption. Nonnilpotency is independent of the chosen presentation by
   `MPOTensor.bnt_basis_not_isNilpotent_iff`. The line-246 unit-weight witness
   is not part of the predicate, and there is no separate all-length
-  nonvanishing variant; see
-  `docs/audits/2026-08-24_degenerate_readings_wave_2.md`.
+  nonvanishing variant: Definition 4.7 states neither clause.
 - Scalar rescaling of a closed length-$N$ MPO obeys
   $\rho_N(cM)=c^N\rho_N(M)$ by `MPOTensor.mpo_smul`, not a
   $|c|^{2N}$ law. Accordingly, `MPOTensor.isMPDO_smul_ofReal_iff` and
@@ -1811,9 +1810,11 @@ The following notions use different transfer objects and are not interchangeable
   operator and averaged projector through
   `MPOTensor.placedGaussOperator_mulVec_gaugedVector` and
   `MPOTensor.placedGaussProjector_mulVec_gaugedVector`.
-- **Caveat:** no current theorem derives either predicate from the paper's
-  concrete locally orthogonal MPS blocks. That missing specialization and the
-  CZX four-domain instance are recorded in
+- **Caveat:** both predicates are derived from a
+  `MPOTensor.LocallyOrthogonalDefectSystem`, which takes the unitary
+  right-fusion operators and the unit-modulus $L$-symbols as data. Their
+  construction from an MPU representation permuting locally orthogonal blocks
+  is missing; see
   `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 ## States of the quasi-local algebra
@@ -2522,8 +2523,11 @@ in `MPS/Preparation/` uses it.
   are free. Onsite channels may enlarge the dimension, and a layer on the
   enlarged sites still costs one depth unit. No uniform intermediate-dimension
   bound is imposed. There is no classical feedforward. The source's intersite
-  gates act only on fixed-dimensional physical qudits; no uniform-depth
-  simulation or inclusion in its LOCC relation is proved. See
+  gates act only on fixed-dimensional physical qudits. A uniform-depth
+  simulation there holds for protocols of uniformly bounded local dimension
+  (`QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`) and is
+  impossible without such a bound
+  (`QuantumCircuit.not_exists_uniform_portRing_depth_bound`). See
   `docs/paper-gaps/psc21_local_channel_phase_scope.tex`.
 
 #### `QuantumCircuit.IsAdaptiveProtocol`
@@ -2546,8 +2550,8 @@ in `MPS/Preparation/` uses it.
   included), and `QuantumCircuit.Circuit.isAdaptiveProtocol_map` (the average map of a
   measurement circuit has the same depth bound).
 - **Caveat:** intermediate onsite dimensions are unrestricted; a two-site
-  gate on the enlarged spaces still costs one layer. No uniform-depth
-  simulation into the source physical-qudit model is established. Also,
+  gate on the enlarged spaces still costs one layer, so this depth does not
+  bound the depth in the source's physical-qudit model. Also,
   this is an upper bound on quantum depth. The source fixes the number of
   composed `QCcc` blocks independently of system size; a block can already
   contain sequential measurements/corrections at many sites. The circuit does
@@ -2647,8 +2651,7 @@ operators on the configurations. The scope of the local channel model relative t
   `ManyBody.regionExpectation (D : Finset V) (A : Matrix (Config X) (Config X) ℂ)`,
   with the linear map `ManyBody.regionExpectationLM`; QICLean,
   `QICLean/ManyBody/Sites/RegionExpectation.lean`. TNLean uses it at
-  `X := fun _ ↦ Fin q`; TNLean's former site expectation was deleted in
-  follow-up F12 of `docs/audits/2026-11-17_qiclean_pin_49b9aa93_followups.md`.
+  `X := fun _ ↦ Fin q`.
 - **Meaning:** the normalized partial trace
   `E_K(B) = |X_{V∖K}|⁻¹ Tr_{V∖K}(B) ⊗ 1`, with the factors at their
   original sites.
@@ -2998,8 +3001,9 @@ chosen honest construction. The cost model is recorded in
   this predicate.
 - **Caveat:** the formalized obstructions constrain one tensor across several
   lengths (`MPSTensor.not_isPeriodicWState_of_lt`,
-  `MPSTensor.exists_not_isPeriodicWState_le`). The source's single-length bound
-  $D^3\log D=\Omega(N)$ is not formalized; see
+  `MPSTensor.exists_not_isPeriodicWState_le`). At a single length,
+  `MPSTensor.lt_thirtySix_mul_pow_three_of_isPeriodicWState` gives $N<36D^3$,
+  which for $D\ge2$ implies the source's $D^3\log D=\Omega(N)$; see
   `docs/paper-gaps/rmp_w_state_ti_bound.tex`.
 
 ## Scalar L-symbols of group matrix product operators
@@ -4804,8 +4808,8 @@ Chapter 33 of the TNLean blueprint.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; closes `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and (together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`) resolves `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
-| `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; closes `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
+| `QuantumCircuit.IsQCccProtocol`, `QuantumCircuit.IsQCccPhaseEquivalent` (QICLean) | Fixed-block `QCcc` channel protocols (alternating bounded-depth local unitary layers and sequential one-measurement-per-site LOCC subcircuits) and the induced mutual asymptotic phase-equivalence relation with size-independent block count `k` | arXiv:2103.13367; see `docs/paper-gaps/psc21_adaptive_channel_round_scope.tex` and, together with original-ring `< 2q²` blocked-gate compilation in `QICLean/Circuit/Compile/BlockedGateCompile.lean` and direct physical-port-ring unblocking in depth `≤ q(q-1) < q²` (`q ≥ 1`, 1-block), `≤ q²+q < 2q²` (`q ≥ 2`, 2-block; depth `≤ 1 < 2` for `q = 1` unitary layers), and `≤ max(q(q-1), (q²+q)T)` (`< 2q²T` for `q ≥ 2, T ≥ 1`) for `B`-bounded protocols with `B ≤ d^q`, plus matching `≥ 2q²` sequential swap-count lower bounds in `QICLean/Circuit/Compile/UnblockPort{Perm,Gate,,LowerBound}.lean`, `docs/paper-gaps/psc21_local_channel_phase_scope.tex`. |
+| `ManyBody.cutRank`, `QuantumCircuit.IsBoundedProtocol.exists_portRing_isQCccBlock`, `QuantumCircuit.not_exists_uniform_portRing_depth_bound` (QICLean) | Bipartite cut Schmidt rank, environment rigidity, 1-block `QCcc` port-ring compilation of uniformly `B`-bounded protocols (`B ≤ d^k`), and quantitative separation between unbounded enlarged-site protocols and fixed-physical-port circuits | arXiv:2103.13367; see `docs/paper-gaps/psc21_physical_port_simulation_scope.tex`. |
 
 ## Fermionic $\mathbb{Z}_2$-graded matrix product states
 

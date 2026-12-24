@@ -7,10 +7,10 @@ module
 
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
 public import TNLean.MPS.Transfer.Irreducible.Periodic
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
 import QICLean.Analysis.Topology.MatrixRankClosed
-import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
@@ -61,7 +61,13 @@ This is the core technical result of the paper: all subsequent theorems
 (proportional FT, equal FT with Z-gauge, symmetry corollary) depend on it.
 
 Source: arXiv:1708.00029, Proposition equal-or-orthogonal-generalized
-(statement, lines 589--609; appendix proof, lines 903--1118). -/
+(statement, lines 589--609; appendix proof, lines 903--1118).
+
+**Local fix (proof route):** the source compares the cyclic sectors of the two
+blocked tensors. Here only irreducibility and left-canonical normalization are
+used: the overlap decays unless the bond dimensions agree and the tensors are
+gauge-phase equivalent, and then the phase has modulus one. See
+`docs/paper-gaps/dccsp17_periodic_overlap_route_alignment.tex`. -/
 theorem periodicOverlapDichotomy
     {D₁ D₂ : ℕ}
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
@@ -70,67 +76,19 @@ theorem periodicOverlapDichotomy
     Tendsto (fun N => mpvOverlap A B N) atTop (nhds 0)
       ∨ ∃ (hdim : D₁ = D₂),
           UnitGaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B := by
-  -- APPENDIX CASE SPLIT (arXiv:1708.00029 lines 915--1117):
-  --   * m_a ≠ m_b            → `periodicOverlap_tendsto_zero_of_ne_period`
-  --   * m_a = m_b, D₁ ≠ D₂ → `periodicOverlap_tendsto_zero_of_ne_dim`
-  --   * same period/dim, no sector match
-  --                            → `periodicOverlap_tendsto_zero_of_no_sector_match`
-  --   * same period/dim, a sector match
-  --                            → `periodicOverlap_gaugeEquiv_of_sector_match`
-  -- Each branch theorem is proved.  In the sector-match branch,
-  -- `sectorTensor_proportional_of_blockedMatch` supplies the full-cycle contraction
-  -- and phase assembly before `periodicOverlap_gaugeEquiv_of_sector_match` returns
-  -- the repeated-block relation.
-  classical
-  by_cases hm : m_a = m_b
-  · subst hm
-    have : NeZero m_a := ⟨hA.period_pos.ne'⟩
-    by_cases hD : D₁ = D₂
-    · subst hD
-      obtain ⟨dimA, blocksA, PA, φA, hA_blocks_lc, hA_mpv, hPAproj, hPAsum,
-        hAShift', hAComm, hATrace, hAIntertwine, hAMul, hAStar, hNondegA,
-        hA_letter⟩ :=
-        exists_cyclic_sector_decomp_with_letter_after_blocking_of_isPeriodic A hA
-      obtain ⟨dimB, blocksB, PB, φB, hB_blocks_lc, hB_mpv, hPBproj, hPBsum,
-        hBShift', hBComm, hBTrace, hBIntertwine, hBMul, hBStar, hNondegB,
-        hB_letter⟩ :=
-        exists_cyclic_sector_decomp_with_letter_after_blocking_of_isPeriodic B hB
-      have hAShift :
-          ∀ k, Kraus.mapLM (ι := α) (n := Fin D₁) (fun i => (A i)ᴴ) (PA (k + 1)) =
-            PA k := by
-        intro k
-        simpa [cyclicNextOfPos, Fin.add_def] using hAShift' k
-      have hBShift :
-          ∀ k, Kraus.mapLM (ι := α) (n := Fin D₁) (fun i => (B i)ᴴ) (PB (k + 1)) =
-            PB k := by
-        intro k
-        simpa [cyclicNextOfPos, Fin.add_def] using hBShift' k
-      have hA_cyclic_with : IsCyclicSectorDecompWith A blocksA PA φA :=
-        ⟨hPAproj, hPAsum, hAShift, hAComm, hATrace, hAIntertwine, hAMul,
-          hAStar⟩
-      have hB_cyclic_with : IsCyclicSectorDecompWith B blocksB PB φB :=
-        ⟨hPBproj, hPBsum, hBShift, hBComm, hBTrace, hBIntertwine, hBMul,
-          hBStar⟩
-      have hA_cyclic : IsCyclicSectorDecomp A blocksA :=
-        ⟨PA, φA, hA_cyclic_with⟩
-      have hB_cyclic : IsCyclicSectorDecomp B blocksB :=
-        ⟨PB, φB, hB_cyclic_with⟩
-      by_cases hmatch : ∃ (u₀ v₀ : Fin m_a) (hdim : dimA u₀ = dimB v₀),
-          GaugePhaseEquiv
-            (cast (congr_arg (fun n ↦ MPTensor (Fin m_a → α) (Fin n)) hdim) (blocksA u₀))
-            (blocksB v₀)
-      · refine Or.inr ⟨rfl, ?_⟩
-        simpa using
-          periodicOverlap_gaugeEquiv_of_sector_match A B hA hB blocksA blocksB
-            hA_blocks_lc hB_blocks_lc hA_cyclic_with
-            hB_cyclic_with hA_letter hB_letter hNondegA hmatch
-      · refine Or.inl ?_
-        refine periodicOverlap_tendsto_zero_of_no_sector_match A B hA hB blocksA blocksB
-          hA_blocks_lc hB_blocks_lc hA_mpv hB_mpv hA_cyclic hB_cyclic hNondegA hNondegB ?_
-        intro u v hdim _ hgpe
-        exact hmatch ⟨u, v, hdim, hgpe⟩
-    · exact Or.inl (periodicOverlap_tendsto_zero_of_ne_dim A B hA hB hD)
-  · exact Or.inl (periodicOverlap_tendsto_zero_of_ne_period A B hA hB hm)
+  have : NeZero D₁ := ⟨hA.bondDim_ne_zero⟩
+  have : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
+  by_cases hD : D₁ = D₂
+  · subst hD
+    by_cases h : GaugePhaseEquiv A B
+    · obtain ⟨X, ζ, hζ, hX⟩ := h
+      exact .inr ⟨rfl, .of_norm_eq_one X
+        (gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible
+          hA.leftCanonical hB.leftCanonical hB.irreducible hζ hX) hX⟩
+    · exact .inl (mpvOverlap_tendsto_zero_of_irreducible_TP A B hA.irreducible hB.irreducible
+        hA.leftCanonical hB.leftCanonical h)
+  · exact .inl (mpvOverlap_tendsto_zero_of_dim_ne_of_irreducible_TP A B hA.irreducible
+      hB.irreducible hA.leftCanonical hB.leftCanonical hD)
 
 /-- A finite periodic family is eventually linearly independent along a common
 period when every cross overlap tends to zero.

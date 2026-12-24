@@ -122,6 +122,30 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
     (\ref{eq:periodic_string_exact_phase}).
 \end{proof}
 
+\begin{lemma}[A vanishing full-ring expectation requires a degeneracy]
+    \label{thm:full_ring_expectation_degeneracy}
+    \lean{MPSTensor.norm_mpvExpectation_eq_one_of_unique_eigenvector,
+        MPSTensor.eventually_degenerate_of_mpvExpectation_fullRing_tendsto_zero}
+    \leanok
+    \uses{def:source_periodic_string_overlap}
+    Let $u$ be unitary and let $H_L$ be matrices on rings of $L$ sites that
+    commute with $u^{\otimes L}$ and satisfy
+    $H_L\Phi_L(A)=e_L\Phi_L(A)$. If $\Phi_L(A)\neq0$ and every solution of
+    $H_L\varphi=e_L\varphi$ is a multiple of $\Phi_L(A)$, then
+    $|\langle u^{\otimes L}\rangle_L|=1$. Consequently, if $\Phi_L(A)\neq0$ for
+    all large $L$ and $\langle u^{\otimes L}\rangle_L\to0$, then for all large
+    $L$ the eigenvalue $e_L$ of $H_L$ is degenerate. In particular a unique
+    ground state of a Hamiltonian with the symmetry $u$ cannot have a
+    vanishing limit $R_\infty(u)$
+    \cite[lines~364--388]{PerezGarcia2008StringOrder}.
+\end{lemma}
+\begin{proof}
+    \leanok
+    The vector $u^{\otimes L}\Phi_L(A)$ is an eigenvector of $H_L$ for $e_L$,
+    hence equal to $c\,\Phi_L(A)$, and $|c|=1$ since $u^{\otimes L}$ is unitary.
+    The normalized expectation is $c$.
+\end{proof}
+
 \begin{lemma}[Full-ring spectral alternatives]
     \label{thm:periodic_string_spectral_alternatives}
     \lean{MPSTensor.pureCanonical_mpvExpectation_fullRing_dichotomy,
@@ -140,7 +164,6 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
     eventually $\mu^L$; as recorded in~\cite{gap:pgwsvc08_string_order_virtual_boundary}
     for display RL (lines 381--388), its phase-adjusted value tends to one,
     while the unadjusted complex sequence has no limit whenever $\mu\ne1$.
-    No implication concerning a parameterized Hamiltonian gap is asserted.
 \end{lemma}
 \begin{proof}
     \leanok

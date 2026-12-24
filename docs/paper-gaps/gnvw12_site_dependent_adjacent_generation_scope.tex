@@ -16,309 +16,115 @@ Adjacent Generation, and Index}
 \maketitle
 \gapnote{scope-restriction}{resolved}
 
-\section{The site-dependent GNVW construction}
+\section{Source construction}
 
-Gross--Nesme--Vogts--Werner allow the cell algebra at each site
-$y\in\mathbb Z$ to have a site-dependent positive matrix size
-\cite[Section~7.2]{Gross2012IndexTheory}:
+Gross--Nesme--Vogts--Werner allow a different matrix size at each site
+$y\in\mathbb Z$ \cite[Section~7.2]{Gross2012IndexTheory} (lines~557--600 of
+arXiv:0910.3675v2):
 \begin{align}
     \mathcal A_y
-     & =M_{d(y)}(\mathbb C).
+     & =M_{d(y)}(\mathbb C),\qquad d(y)>0.
     \label{eq:gnvw12_site_dependent_adjacent_generation_scope_cell_algebra}
 \end{align}
-For each $x\in\mathbb Z$, define the even pair and its left and right
-neighbouring pairs by
-\begin{align}
-    E_x
-     & =\{2x,2x+1\},
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_even_pair} \\
-    L_x
-     & =\{2x-1,2x\},
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_left_pair} \\
-    P_x
-     & =\{2x+1,2x+2\}.
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_right_pair}
-\end{align}
-For a nearest-neighbour automorphism $\alpha$, locality gives
+Put $E_x=\{2x,2x+1\}$, $L_x=\{2x-1,2x\}$ and $P_x=\{2x+1,2x+2\}$. For a
+nearest-neighbour automorphism $\alpha$,
 \begin{align}
     \alpha(\mathcal A_{E_x})
      & \subseteq
-    \mathcal A_{L_x}\otimes\mathcal A_{P_x}.
+    \mathcal A_{L_x}\otimes\mathcal A_{P_x},
     \label{eq:gnvw12_site_dependent_adjacent_generation_scope_locality}
 \end{align}
-
-Using the factor order in
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_locality}), source
-equation \texttt{RR2x} defines the support algebras
+and equation \texttt{RR2x} (lines~1251--1266) defines
 \begin{align}
     \mathcal R_{2x}
      & =\operatorname{Spp}_{\mathrm L}
     (\alpha(\mathcal A_{E_x}))
     \subseteq\mathcal A_{L_x},
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_left_support} \\
+    &
     \mathcal R_{2x+1}
      & =\operatorname{Spp}_{\mathrm R}
     (\alpha(\mathcal A_{E_x}))
     \subseteq\mathcal A_{P_x}.
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_right_support}
+    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_supports}
 \end{align}
-These definitions appear at lines 1251--1266 of \cite{Gross2012IndexTheory};
-the site-dependent cell structure and causal-automorphism assumptions appear at
-lines 557--600. Neither
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_locality}) nor
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_left_support})--%
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_right_support})
-assumes translation covariance.
-
-\section{Adjacent generation and dimensions}
-
-Let $r(y)>0$ denote the matrix size of the support algebra at site $y$:
+The support algebras commute pairwise (lines~1270--1274), are full matrix
+algebras $\mathcal R_y\cong M_{r(y)}(\mathbb C)$, and satisfy the
+adjacent-generation identities \texttt{AARReven} and \texttt{AARRodd}
+(lines~1276--1315):
 \begin{align}
-    \mathcal R_y
-     & \cong M_{r(y)}(\mathbb C).
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_support_size}
+    \alpha(\mathcal A_{E_x})
+     & =\mathcal R_{2x}\vee\mathcal R_{2x+1}, &
+    \mathcal R_{2x+1}\vee\mathcal R_{2x+2}
+     & =\mathcal A_{P_x}.
+    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_resolution_gen}
 \end{align}
-The adjacent-generation argument yields two ordered product identities:
+Comparing matrix sizes,
 \begin{align}
     d(2x)d(2x+1)
      & =r(2x)r(2x+1),
     \label{eq:gnvw12_site_dependent_adjacent_generation_scope_even_dimension} \\
     r(2x+1)r(2x+2)
-     & =d(2x+1)d(2x+2).
+     & =d(2x+1)d(2x+2),
     \label{eq:gnvw12_site_dependent_adjacent_generation_scope_odd_dimension}
 \end{align}
-The first identity is the matrix-size consequence of source equation
-\texttt{AARReven} (lines 1276--1287), and the second follows from equation
-\texttt{AARRodd} (lines 1306--1315) of \cite{Gross2012IndexTheory}. Dividing
-these identities gives
-\begin{align}
-    \frac{r(2x)}{d(2x)}
-     & =\frac{d(2x+1)}{r(2x+1)},
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_even_odd_ratio} \\
-    \frac{d(2x+1)}{r(2x+1)}
-     & =\frac{r(2x+2)}{d(2x+2)}.
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_odd_even_ratio}
-\end{align}
-Together, these equalities are the site-independent multiplicative index
-relation:
+which give the site-independent index, equation \texttt{dimtransfer}
+(lines~1317--1329):
 \begin{align}
     \frac{r(2x)}{d(2x)}
      & =\frac{d(2x+1)}{r(2x+1)}
     =\frac{r(2x+2)}{d(2x+2)}.
     \label{eq:gnvw12_site_dependent_adjacent_generation_scope_index_ratio}
 \end{align}
-The source labels this relation \texttt{dimtransfer}; it appears at lines
-1317--1329 of Ref.~\cite{Gross2012IndexTheory}.
+The restriction in question is to a constant matrix size $d(y)=d$. It is the
+setting of the matrix-product-unitary appendix
+\cite[lines~2320--2329]{Cirac2017MPU}, but not of
+Ref.~\cite{Gross2012IndexTheory}. No statement assumes translation covariance.
 
-\section{The earlier homogeneous specialization}
+\section{Site-dependent chains}
 
-The earlier spin-chain algebra used one fixed positive on-site matrix size
-$d$. Hence
-\begin{align}
-    d(y)
-     & =d
-    \qquad\text{for every }y\in\mathbb Z.
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_constant_size}
-\end{align}
-Under
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_constant_size}), the
-dimension identities become
-\begin{align}
-    d^2
-     & =r(2x)r(2x+1),
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_even} \\
-    r(2x+1)r(2x+2)
-     & =d^2,
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_odd}  \\
-    \frac{r(2x)}{d}
-     & =\frac{d}{r(2x+1)}
-    =\frac{r(2x+2)}{d}.
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_ratio}
-\end{align}
-Cirac--P\'erez-Garc\'ia--Schuch--Verstraete use this homogeneous setting:
-their Appendix fixes $\mathcal A_y\cong M_d(\mathbb C)$ and constructs the
-even support algebra at lines 2320--2329
-\cite{Cirac2017MPU}.
+For $d\colon\mathbb Z\to\mathbb N_{>0}$ a finite region $\Lambda$ carries the
+matrix algebra on the configurations $\prod_{y\in\Lambda}\{0,\dots,d(y)-1\}$.
+These algebras, with their unital isometric inclusions, have a directed limit
+whose norm completion $\mathcal A(d)$ has scalar centre
+(\leanid{SiteDependentChain.QuasiLocalAlgebra} in
+\doclink{TNLean/QCA/QuasiLocal/SiteQuasiLocal},
+\leanid{SpinSystem.existsUnique_eq_smul_one_of_commute}).
 
-The initial theorems proved for the fixed-$d$ spin chain established the
-homogeneous forms of
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_locality}) and
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_left_support})--%
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_right_support}),
-together with two-sided support containment. They also proved that the
-canonically embedded support algebras at distinct site indices commute
-pairwise. This is the homogeneous specialization of the consecutive/disjoint
-commutation argument at lines 1270--1274 of
-Ref.~\cite{Gross2012IndexTheory}; it does not use translation covariance.%
-\footnote{Unified declarations:
-    \leanid{SpinSystem.PropagatesWithin.evenPairLocalImage},
-    \leanid{SpinSystem.PropagatesWithin.evenSupportAlgebra},
-    \leanid{SpinSystem.PropagatesWithin.oddSupportAlgebra}, and
-    \leanid{SpinSystem.PropagatesWithin.evenPairLocalImage_le_support_kroneckerSubmodule},
-    together with
-    \leanid{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}.}
-The fixed-$d$ development also classified every support algebra as a full
-matrix factor of positive size, proved both adjacent-generation equalities
-at lines 1276--1290 of Ref.~\cite{Gross2012IndexTheory}, and proved the
-dimension identities
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_even})
-and
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_odd}).
-The ratio identity
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_ratio})
-followed as their algebraic consequence.%
-\footnote{Unified declarations:
-    \leanid{SpinSystem.PropagatesWithin.exists_evenSupportAlgebra_matrix},
-    \leanid{SpinSystem.PropagatesWithin.exists_oddSupportAlgebra_matrix},
-    \leanid{SpinSystem.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
-    \leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair},
-    \leanid{SpinSystem.PropagatesWithin.evenSupportAlgebra_matrixSize_mul_odd},
-    \leanid{SpinSystem.PropagatesWithin.oddSupportAlgebra_matrixSize_mul_even_add_one},
-    and
-    \leanid{SpinSystem.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}.}
-These sizes defined the positive rational GNVW index
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_homogeneous_ratio}),
-and the one-site shifts had index $d$ and $d^{-1}$; the shift example and
-its subscript correction are recorded in
-\path{docs/paper-gaps/gnvw12_shift_example_subscript.tex}.%
-\footnote{Unified declarations:
-    \leanid{SpinSystem.PropagatesWithin.gnvwIndex},
-    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_even},
-    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_odd} and
-    \leanid{SpinSystem.PropagatesWithin.gnvwIndex_ratio_eq}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainGNVWIndex};
-    \leanid{SpinChain.PropagatesWithin.gnvwIndex_quasiLocalTranslation_neg_one} and
-    \leanid{SpinChain.PropagatesWithin.gnvwIndex_quasiLocalTranslation_one}
-    in \doclink{TNLean/QCA/SupportAlgebra/GNVWShift}.}
-
-This restriction differs from the full-matrix-factor restriction recorded in
-\path{docs/paper-gaps/gnvw12_support_algebra_full_matrix_scope.tex}. That note
-compares full complex matrix factors with arbitrary finite-dimensional
-$C^*$-algebras. The present note compares a fixed matrix size along the chain
-with the site-dependent full matrix sizes allowed by
-Ref.~\cite{Gross2012IndexTheory}.
-
-\section{Resolution}
-
-The homogeneous-chain scope restriction is now eliminated for arbitrary
-site-dependent positive local dimensions $d\colon\mathbb Z\to\mathbb N_{>0}$,
-including the norm-completed quasi-local $C^*$-algebra, exact recovery of the
-homogeneous index, and a heterogeneous family realizing every positive rational
-index.
-
-\paragraph{Site-dependent local observable system and $C^*$-completion.}
-For any $d\colon\mathbb Z\to\mathbb N_{>0}$, each finite region
-$\Lambda\subset\mathbb Z$ is assigned the dependent configuration space
-$\mathcal C_d(\Lambda)=\prod_{y\in\Lambda}\{0,\dots,d(y)-1\}$ of cardinality
-$\prod_{y\in\Lambda}d(y)$ and matrix $C^*$-algebra
-$\mathcal A_\Lambda(d)=M_{\mathcal C_d(\Lambda)}(\mathbb C)$, with canonical
-injective isometric unital star-algebra inclusions
-$\iota_{\Lambda\subseteq\Gamma}\colon\mathcal A_\Lambda(d)\to\mathcal A_\Gamma(d)$,
-ordered bipartite and tripartite coordinate isomorphisms, directed limit
-$\mathcal A_{\mathrm{loc}}(d)$, and norm-completed quasi-local $C^*$-algebra
-$\mathcal A(d)$. Disjoint observables commute, the even-pair algebras generate
-$\mathcal A_{\mathrm{loc}}(d)$, and a Weyl-unitary averaging argument proves
-that $\mathcal A(d)$ has scalar center $Z(\mathcal A(d))=\mathbb C I$.%
-\footnote{Formal declarations:
-    \leanid{SiteDependentChain.Config},
-    \leanid{SiteDependentChain.LocalAlgebra},
-    \leanid{SpinSystem.localInclusion},
-    \leanid{SpinSystem.bipartiteLocalAlgebraEquiv},
-    \leanid{SpinSystem.tripartiteLocalAlgebraEquiv},
-    \leanid{SiteDependentChain.AlgebraicLocalAlgebra},
-    \leanid{SiteDependentChain.QuasiLocalAlgebra},
-    \leanid{SiteDependentChain.quasiLocalObservable},
-    \leanid{SpinSystem.iSup_range_localObservable_evenPair}, and
-    \leanid{SpinSystem.existsUnique_eq_smul_one_of_commute}
-    in \doclink{TNLean/QCA/LocalAlgebra/SiteLocalAlgebra},
-    \doclink{TNLean/QCA/QuasiLocal/SiteQuasiLocal},
-    \doclink{TNLean/QCA/QuasiLocal/SiteQuasiLocalCommutant}, and
-    \doclink{TNLean/QCA/SupportAlgebra/ChainPairGeometry}.}
-
-\paragraph{Support algebras, commutation, factors, and adjacent generation.}
-For any star-automorphism $\omega$ of $\mathcal A(d)$ propagating within
-$\{-1,0,1\}$, the finite-region restrictions in ordered $L_x\times P_x$
-coordinates define the site-dependent support algebras
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_left_support})--%
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_right_support}) and
-their global embeddings $\widehat{\mathcal R}_y\subset\mathcal A(d)$. Distinct
-support algebras commute pairwise, their global join is norm-dense in
-$\mathcal A(d)$, every $\mathcal R_y$ has scalar center and admits a positive
-full-matrix presentation $\mathcal R_y\cong M_{r(y)}(\mathbb C)$, and both
-adjacent-generation identities
-\begin{align}
-    \omega\bigl(\mathcal A_{E_x}(d)\bigr)
-     & =\widehat{\mathcal R}_{2x}\vee\widehat{\mathcal R}_{2x+1}, &
-    \widehat{\mathcal R}_{2x+1}\vee\widehat{\mathcal R}_{2x+2}
-     & =\iota_{P_x}\bigl(\mathcal A_{P_x}(d)\bigr)
-    \label{eq:gnvw12_site_dependent_adjacent_generation_scope_resolution_gen}
-\end{align}
-(as well as the $L_x$ shift
-$\widehat{\mathcal R}_{2x-1}\vee\widehat{\mathcal R}_{2x}=\iota_{L_x}(\mathcal A_{L_x}(d))$)
-hold for every $x\in\mathbb Z$. Comparing matrix sizes across
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_resolution_gen}) yields
-both site-dependent dimension identities
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_even_dimension}) and
-(\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_odd_dimension})
-together with $r(2x-1)r(2x)=d(2x-1)d(2x)$.%
-\footnote{Unified arbitrary-alphabet declarations:
-    \leanid{SpinSystem.PropagatesWithin},
-    \leanid{SpinSystem.PropagatesWithin.evenSupportAlgebra},
-    \leanid{SpinSystem.PropagatesWithin.oddSupportAlgebra},
-    \leanid{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute},
-    \leanid{SpinSystem.PropagatesWithin.supportAlgebraJoin_topologicalClosure_eq_top},
-    \leanid{SpinSystem.PropagatesWithin.exists_evenSupportAlgebra_matrix},
-    \leanid{SpinSystem.PropagatesWithin.exists_oddSupportAlgebra_matrix},
-    \leanid{SpinSystem.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
-    \leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair},
-    \leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_leftPair}, and
-    \leanid{SpinSystem.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}.}
-
-\paragraph{Site-independent GNVW index and homogeneous recovery.}
-From the coherent matrix-size family $r\colon\mathbb Z\to\mathbb N_{>0}$, the
-positive rational GNVW index $\operatorname{ind}(\omega)=r(0)/d(0)\in\mathbb Q_{>0}$
-is proved to satisfy the full site-independent transfer relation
+For every star-automorphism of $\mathcal A(d)$ propagating within
+$\{-1,0,1\}$, the assertions of the first section are proved in
+\doclink{TNLean/QCA/SupportAlgebra/SiteChainSupportAlgebra}: pairwise
+commutation
+(\leanid{SpinSystem.PropagatesWithin.embeddedSupportAlgebra_pairwise_commute}),
+full matrix form
+(\leanid{SpinSystem.PropagatesWithin.exists_evenSupportAlgebra_matrix},
+\leanid{SpinSystem.PropagatesWithin.exists_oddSupportAlgebra_matrix}),
+adjacent generation
+(\leanid{SpinSystem.PropagatesWithin.range_image_evenPair_eq_adjacentSupportJoin},
+\leanid{SpinSystem.PropagatesWithin.adjacentSupportJoin_eq_range_rightPair}),
+and the dimension identities
+(\leanid{SpinSystem.PropagatesWithin.exists_supportAlgebra_matrixSizes_mul}).
+The index $r(0)/d(0)\in\mathbb Q_{>0}$ satisfies
 (\ref{eq:gnvw12_site_dependent_adjacent_generation_scope_index_ratio}) at every
-cut $x\in\mathbb Z$, independently of the chosen full-matrix presentation of
-any support factor. When $d(y)\equiv|\alpha|$ is constant, the canonical
-star-algebra isomorphism between the homogeneous spin chain and the
-constant-profile site-dependent chain transports nearest-neighbour propagation
-and identifies the general index with the earlier homogeneous index.%
-\footnote{Unified arbitrary-alphabet declarations:
-    \leanid{SpinSystem.PropagatesWithin.gnvwIndex},
-    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_even},
-    \leanid{SpinSystem.PropagatesWithin.coe_gnvwIndex_eq_odd},
-    \leanid{SpinSystem.PropagatesWithin.gnvwIndex_ratio_eq},
-    \leanid{SiteDependentChain.homogQuasiLocalEquiv},
-    \leanid{SiteDependentChain.propagatesWithin_homogConjugate}, and
-    \leanid{SiteDependentChain.gnvwIndex_homogConjugate_eq}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteChainGNVWIndex}.}
+$x$ and does not depend on the matrix presentations
+(\leanid{SpinSystem.PropagatesWithin.gnvwIndex_ratio_eq} in
+\doclink{TNLean/QCA/SupportAlgebra/SiteChainGNVWIndex}). For constant $d$ it is
+the index of the homogeneous chain
+(\leanid{SiteDependentChain.gnvwIndex_homogConjugate_eq}).
 
-\paragraph{Heterogeneous split-register examples.}
-For arbitrary positive integers $p,q\ge 1$ and any site-dependent stationary
-profile $c\colon\mathbb Z\to\mathbb N_{>0}$, the split-register automorphism
-$\alpha_{p,q,c}$ on the heterogeneous chain $d(y)=p\,c(y)\,q$ shifts the
-$p$-register one site left, fixes the $c(y)$-register, and shifts the
-$q$-register one site right. It propagates within $\{-1,0,1\}$ and satisfies
+\paragraph{Example.}
+Let $p,q\ge 1$, let $c\colon\mathbb Z\to\mathbb N_{>0}$, and put
+$d(y)=p\,c(y)\,q$. The automorphism $\alpha_{p,q,c}$ which shifts the
+$p$-register one site to the left, fixes the $c(y)$-register, and shifts the
+$q$-register one site to the right satisfies
 \begin{align}
     \operatorname{ind}(\alpha_{p,q,c})
-     & =\frac{p}{q}\in\mathbb Q_{>0}.
+     & =\frac{p}{q}.
     \label{eq:gnvw12_site_dependent_adjacent_generation_scope_split_index}
 \end{align}
-Taking $p=3$, $q=2$, and the alternating stationary profile $c(2x)=1$,
-$c(2x+1)=2$ yields a concrete non-homogeneous chain with $d(2x)=6$,
-$d(2x+1)=12$, and non-integer GNVW index $3/2$.%
-\footnote{Formal declarations:
-    \leanid{SiteDependentChain.splitDim},
-    \leanid{SiteDependentChain.splitRegisterQCA},
-    \leanid{SiteDependentChain.splitRegisterQCA_propagatesWithin},
-    \leanid{SiteDependentChain.gnvwIndex_splitRegisterQCA},
-    \leanid{SiteDependentChain.alternatingProfile}, and
-    \leanid{SiteDependentChain.gnvwIndex_alternating_example}
-    in \doclink{TNLean/QCA/SupportAlgebra/SiteDependentSplitRegister}.}
+So every positive rational is an index on a chain with unequal cells. For
+$p=3$, $q=2$, $c(2x)=1$, $c(2x+1)=2$ one has $d(2x)=6$, $d(2x+1)=12$ and index
+$3/2$ (\leanid{SiteDependentChain.gnvwIndex_splitRegisterQCA},
+\leanid{SiteDependentChain.gnvwIndex_alternating_example}).
 
 \bibliographystyle{alpha}
 \bibliography{references}

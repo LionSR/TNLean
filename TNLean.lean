@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Algebra.ActiveConfigurationGap
+public import TNLean.Algebra.ClassicalMutualInformation
 public import TNLean.Algebra.ComplexOfInt
 public import TNLean.Algebra.ConvexGap
 public import TNLean.Algebra.CyclicSuccessor
@@ -575,7 +576,6 @@ public import TNLean.MPS.Examples.ControlledZ.ControlledZToffoliDisentangling
 public import TNLean.MPS.Examples.ControlledZ.MPOIntertwiningEmbedding
 public import TNLean.MPS.Examples.CorrelatedFlip
 public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
-public import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
@@ -785,7 +785,9 @@ public import TNLean.MPS.Examples.Shift.Shift
 public import TNLean.MPS.Examples.Shift.ShiftAncillaSymmetricPhases
 public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+public import TNLean.MPS.Examples.Shift.ShiftFactorizationBound
 public import TNLean.MPS.Examples.Shift.ShiftIndex
+public import TNLean.MPS.Examples.Shift.ShiftLocalEvolution
 public import TNLean.MPS.Examples.Shift.ShiftNormalizedSourceFactors
 public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
 public import TNLean.MPS.Examples.Shift.ShiftPublicIndex
@@ -909,6 +911,7 @@ public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessMatrixForm
 public import TNLean.MPS.FundamentalTheorem.Compression.UniquenessSameFlag
 public import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
 public import TNLean.MPS.FundamentalTheorem.FixedLength.InjectivePeriodicCuts
+public import TNLean.MPS.FundamentalTheorem.FixedLength.NondegenerateFixedPoint
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticCanonicalOBCWindow
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPerronNormalization
 public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticPhysicalCutWindow
@@ -2138,6 +2141,7 @@ public import TNLean.MPS.Symmetry.SPTClassification.PointwiseExactMPSPhase
 public import TNLean.MPS.Symmetry.SPTClassification.WeightedMatrixUnitParentPath
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.ContinuousStringEndpoints
+public import TNLean.MPS.Symmetry.StringOrder.ContinuousSymmetryCriterion
 public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
 public import TNLean.MPS.Symmetry.StringOrder.PeriodicFullRingString
 public import TNLean.MPS.Symmetry.StringOrder.PeriodicPhysicalString
@@ -3169,6 +3173,7 @@ public import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveMPSParentHamilt
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GInjectiveStripParentGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.GInjective.GIsometricParentHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.GInjective.MixedPhysicalProductMap
+public import TNLean.PEPS.ParentHamiltonian.GInjective.NonIsometricGroundProjector
 public import TNLean.PEPS.ParentHamiltonian.GInjective.RegularRegionBoundaryHamiltonian
 public import TNLean.PEPS.ParentHamiltonian.Injective.GInjectiveParentTransport
 public import TNLean.PEPS.ParentHamiltonian.Injective.InjectiveCoveringParentGroundSpace

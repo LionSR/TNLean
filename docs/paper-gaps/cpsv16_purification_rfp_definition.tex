@@ -38,8 +38,7 @@ tensor $A$'' from the one-site presentation. Thus the
 source-facing convention includes that local presentation; it is not merely an
 existential equality of positive-length operator families.
 
-The predicate \leanid{MPOTensor.IsPRFP} now records this convention directly.
-It consists of the one-site ancillary-contraction identity and the pure-state
+The predicate \leanid{MPOTensor.IsPRFP} records this convention. It consists of the one-site ancillary-contraction identity and the pure-state
 fixed-point condition on $A$. The positive-length equation
 \eqref{eq:cpsv16_prfp_global_equation} is a consequence, proved by
 \leanid{MPOTensor.IsPRFP.hasPurificationRFPWitness}.
@@ -69,12 +68,11 @@ source-facing PRFP predicate, because the tensor $Q$ is not asserted to have
 that local presentation.
 
 The auxiliary predicate
-\leanid{MPOTensor.HasGlobalPurificationEquation} remains useful for stating
+\leanid{MPOTensor.HasGlobalPurificationEquation} states
 Eq.~\eqref{eq:cpsv16_prfp_global_equation}. The predicate
 \leanid{MPOTensor.HasPurificationRFPWitness} packages this equation together
 with the pure-state RFP condition on the purifier. Neither predicate is
-Definition~\cpsvref{def:Puri-RFP} by itself. The separate local-PRFP alias was removed after its
-content became the source-facing \leanid{MPOTensor.IsPRFP} definition.
+Definition~\cpsvref{def:Puri-RFP} by itself.
 
 \section{Formalized forward implication}
 
@@ -135,9 +133,10 @@ idempotence makes these weights unit scalars and forces agreement within
 each phase class $j$. For the corresponding virtual ring vector
 $\Phi_j^{(N)}$, the mixed contribution to the density operator is
 \begin{align}
-    m_j(N)\overline{m_k(N)}\,
+    &m_j(N)\overline{m_k(N)}\,
     \mathcal E^{\otimes N}
     \bigl(\lvert\Phi_j^{(N)}\rangle\langle\Phi_k^{(N)}\rvert\bigr).
+    \label{eq:cpsv16_prfp_mixed_contribution}
 \end{align}
 Here $\mathcal E$ is the composition of the common residual physical isometry
 and the ancillary trace. The proof uses the square-root diagonal factors
