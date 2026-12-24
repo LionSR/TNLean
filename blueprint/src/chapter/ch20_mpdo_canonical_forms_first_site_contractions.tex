@@ -13,6 +13,36 @@
     \cite[Appendix~C.3, lines~1835--1840]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
+\begin{lemma}[Separation of the representatives by weighted traces]
+    \label{lem:representative_weighted_trace_separation}
+    \lean{MPSTensor.SectorDecomposition.eq_zero_of_sum_coeff_mul_trace_eq_zero}
+    \leanok
+    \uses{def:sector_weight_data,def:blocks_not_gauge_phase_equiv,def:normal}
+    Let $A=\bigoplus_{j}\bigoplus_{q=1}^{r_j}\mu_{j,q}A_j$ with $r_j\geq1$ and
+    $\mu_{j,q}\neq0$, where the tensors $A_j$ are normal, of bond dimension
+    $D_j\geq1$, and no two of them are related by a gauge and a scalar. Put
+    $c_j^{(N)}=\sum_q\mu_{j,q}^N$. Let $k\geq0$ and $C_j\in\MN{D_j}$. If
+    \begin{align}
+        \sum_jc_j^{(k+n)}\tr(C_jA_j^w)
+         & =0
+        \notag
+    \end{align}
+    for every $n\geq1$ and every word $w$ of length $n$, then $C_j=0$ for
+    every $j$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:sector_decomposition_coeff_not_eventually_zero,thm:normal_blocks_simultaneous_span,lem:block_matrices_zero_from_trace_pairings}
+    By Theorem~\ref{thm:normal_blocks_simultaneous_span} there is a length
+    $L_0$ from which on the words of the tensors $A_j$ span
+    $\prod_j\MN{D_j}$ simultaneously. Fix $j$. By
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero} the coefficient $c_j^{(N)}$ is nonzero for
+    arbitrarily large $N$; choose such an $N=k+n$ with $n>L_0$. The
+    hypothesis at the length $n$ and the simultaneous span give
+    $c_i^{(N)}C_i=0$ for every $i$, and for $i=j$ the coefficient may be
+    cancelled.
+\end{proof}
+
 \begin{lemma}[Lemma L for the representatives of a sector decomposition]
     \label{thm:representative_grouped_insert_eq}
     \lean{MPSTensor.SectorDecomposition.sum_smul_basis_eq_zero}
@@ -34,22 +64,18 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:paper_decomp_formula,cor:nonvanishing_finite_power_sum,thm:normal_blocks_simultaneous_span,lem:block_matrices_zero_from_trace_pairings}
-    By Theorem~\ref{thm:normal_blocks_simultaneous_span} there is a length
-    $L_0$ from which on the words of the tensors $A_j$ span
-    $\prod_j\MN{D_j}$ simultaneously. Corollary~\ref{cor:nonvanishing_finite_power_sum},
-    applied to the numbers $\mu_{j,q}^{L_0+2}$ for a fixed $j$, gives
-    $r\geq1$ such that $c_j^{(L+1)}=\sum_q\mu_{j,q}^{L+1}\neq0$ for
-    $L+1=(L_0+2)r$. Grouping the copies of each representative, the hypothesis
-    at the length $L$ reads
+    \uses{lem:paper_decomp_formula,lem:representative_weighted_trace_separation}
+    Grouping the copies of each representative, the hypothesis at the length
+    $L$ reads
     \begin{align}
-        \sum_{k}\tr\Bigl(c_k^{(L+1)}\Bigl(\sum_ic_iA_k^i\Bigr)A_k^w\Bigr)
+        \sum_jc_j^{(L+1)}\tr\Bigl(\Bigl(\sum_ic_iA_j^i\Bigr)A_j^w\Bigr)
          & =0
         \notag
     \end{align}
-    for every word $w$ of length $L$. By the simultaneous span,
-    $c_j^{(L+1)}\sum_ic_iA_j^i=0$, and the coefficient may be cancelled. The
-    statement on $Y$ and $Z$ is the case $c_i=Y_{si}-Z_{si}$ for each $s$.
+    for every word $w$ of length $L$. This is the hypothesis of
+    Lemma~\ref{lem:representative_weighted_trace_separation} for $k=1$ and
+    $C_j=\sum_ic_iA_j^i$. The statement on $Y$ and $Z$ is the case
+    $c_i=Y_{si}-Z_{si}$ for each $s$.
 \end{proof}
 
 \begin{lemma}[Lemma L]
