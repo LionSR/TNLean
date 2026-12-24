@@ -162,7 +162,7 @@ notes, are in the QICLean repository and are published at
 ## Pérez-García, Wolf, Sanz, Verstraete, Cirac, *String order and symmetries in quantum spin lattices*, arXiv:0802.0447
 
 - [`pgwsvc08_string_order_scalar_phase`](pgwsvc08_string_order_scalar_phase.tex) (false source, resolved): Scalar Phases in the Physical String-Order Criterion
-- [`pgwsvc08_string_order_virtual_boundary`](pgwsvc08_string_order_virtual_boundary.tex) (scope restriction, resolved): PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay
+- [`pgwsvc08_string_order_virtual_boundary`](pgwsvc08_string_order_virtual_boundary.tex) (scope restriction, open): PGWSVC08 Physical String Order versus Virtual-Boundary Nondecay
 
 ## Sanz, Pérez-García, Wolf, Cirac, *A quantum version of Wielandt’s inequality*, arXiv:0909.5347
 
@@ -221,7 +221,7 @@ notes, are in the QICLean repository and are published at
 - [`fbc25_inverse_compatible_comparison_matrix`](fbc25_inverse_compatible_comparison_matrix.tex) (scope restriction, resolved): The Comparison Matrix Between the Two First-Cut Factorizations
 - [`fbc25_inverse_compatible_tilde_omission`](fbc25_inverse_compatible_tilde_omission.tex) (local correction, resolved): The Missing Tilde in the Inverse-Compatible Gate Argument
 - [`fbc25_mpu_action_stabilizer_source_audit`](fbc25_mpu_action_stabilizer_source_audit.tex) (open gap, resolved): Source Boundary for MPU Action Tensors and Stabilizer Data
-- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, resolved): Defect Covariance in State-Level Gauging
+- [`fbc25_state_level_gauging_covariance`](fbc25_state_level_gauging_covariance.tex) (scope restriction, open): Defect Covariance in State-Level Gauging
 - [`fbc25_truncated_symmetry_endpoint_unitarity_scope`](fbc25_truncated_symmetry_endpoint_unitarity_scope.tex) (scope restriction, resolved): Endpoint-Coordinate Scope of Truncated-Symmetry Unitarity
 
 ## Garre-Rubio, Lootens, Molnár, *Classifying phases protected by matrix product operator symmetries using matrix product states*, arXiv:2203.12563
