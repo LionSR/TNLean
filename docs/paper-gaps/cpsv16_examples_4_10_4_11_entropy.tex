@@ -9,7 +9,7 @@
 
 \title{Finite-Ring Entropy Corrections for CPSV16 Examples 4.10 and 4.11}
 \author{}
-\date{2026-08-12}
+\date{2026-12-24}
 
 \begin{document}
 \maketitle
@@ -124,12 +124,40 @@ Because $\ln 2>0$, positivity reduces to
 \end{align}
 Hence $I_2>I_1$ at $p=1/4$.
 
-The source also claims $I_2>I_1$ for every $p\ne 0,1/2$
-\cite[Example~4.10]{Cirac2016MPDO_arXiv}. This exception list omits $p=1$.
-At $p=1$, every spin is flipped deterministically, so the resulting state is
-related to the initial Bell-pair ring by an on-site unitary and equality
-returns. The certified correction is the explicit $p=1/4$ witness; the printed
-universal statement must not be used as a formal hypothesis.
+\subsection{All flip probabilities}
+
+The source claims $I_2>I_1$ for every $p\ne0,1/2$
+\cite[Example~4.10]{Cirac2016MPDO_arXiv}. Let $s_n\in\{0,1\}$ record whether
+spin $n$ is flipped. The Bell pair on the bond between spins $n$ and $n+1$ is
+flipped if and only if the label $t_n=s_n\oplus s_{n+1}$ is one. A block of
+$L\leq3$ spins contains $L-1$ complete bonds and two halves of Bell pairs, which
+are maximally mixed. Hence, in bits,
+\begin{align}
+    S_L
+        &= 2+H(t_1,\ldots,t_{L-1}),
+        \qquad 1\leq L\leq3,
+    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_label_entropy}\\
+    I_2-I_1
+        &= H(t_1)+H(t_2)-H(t_1,t_2).
+    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_label_information}
+\end{align}
+The defect is the mutual information of two consecutive labels. With
+$\theta=p(1-p)$, each label is one with probability $2\theta$, and
+\begin{align}
+    \Pr(t_1=t_2=1)
+        &= p(1-p)^2+p^2(1-p)
+         = \theta.
+    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_joint_label}
+\end{align}
+The labels are independent if and only if $\theta=4\theta^2$, that is, if
+$\theta=0$ or $\theta=1/4$. Therefore
+\begin{align}
+    I_2>I_1
+        &\quad\Longleftrightarrow\quad p\notin\{0,\tfrac12,1\}.
+    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_all_p}
+\end{align}
+The printed list of exceptions omits $p=1$, where every spin is flipped, which is
+a local unitary.
 
 \section{Example~4.11: the literal periodic state}
 
@@ -249,9 +277,8 @@ calculation; it is not asserted in Ref.~\cite{Cirac2016MPDO_arXiv}.
 
 \section{Formalization boundary}
 
-Example~4.10 yields an exact corrected witness at $p=1/4$. The repeated
-left-qubit label and the incomplete universal exception list must not be
-formalized as printed. For Example~4.11, the printed saturation clause is
+Example~4.10 holds with the left--right flip and with $p=1$ added to the
+exceptions. For Example~4.11, the printed saturation clause is
 false for the literal finite periodic family. The independent claim that the
 family does not have zero correlation length is verified both for the literal
 diagram in Definition~4.2 of
@@ -261,7 +288,7 @@ repair.
 \paragraph{Local correction for the Example~4.10 tensor.}
 
 The module \doclink{TNLean/MPS/Examples/CorrelatedFlip/Operator} defines the
-left--right correlated flip at $p=1/4$, not the repeated-left expression. The
+left--right correlated flip for every $p\in[0,1]$, not the repeated-left expression. The
 declaration \leanid{MPOTensor.CPSVExample410Operator.M_isMPDO} proves
 positivity at every chain length. Its physical-trace transfer is the nonzero
 projector
@@ -283,73 +310,20 @@ Consequently,
 \leanid{MPOTensor.CPSVExample410Operator.M_isSourceZCL} proves source zero
 correlation length for the corrected tensor.
 
-\paragraph{Project-derived Example~4.10 spectra and entropies.}
+\paragraph{Entropies in Example~4.10.}
 
-The module \doclink{TNLean/MPS/Examples/CorrelatedFlip/Spectrum} identifies each
-normalized reduced operator as an isometric image of a diagonal bond-window
-distribution. The declarations
-\leanid{MPOTensor.CPSVExample410Spectrum.charpoly_roots_one},
-\leanid{MPOTensor.CPSVExample410Spectrum.charpoly_roots_two},
-\leanid{MPOTensor.CPSVExample410Spectrum.charpoly_roots_three}, and
-\leanid{MPOTensor.CPSVExample410Spectrum.charpoly_roots_four} prove the full
-root multisets
-\begin{align}
-    L=1:\quad
-    &\left\{0^{[0]},(1/4)^{[4]}\right\},
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_full_roots_one}\\
-    L=2:\quad
-    &\left\{0^{[8]},(5/32)^{[4]},(3/32)^{[4]}\right\},
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_full_roots_two}\\
-    L=3:\quad
-    &\left\{0^{[48]},(7/64)^{[4]},(3/64)^{[12]}\right\},
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_full_roots_three}\\
-    L=4:\quad
-    &\left\{0^{[248]},(41/128)^{[1]},(15/128)^{[4]},
-        (9/128)^{[3]}\right\}.
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_full_roots_four}
-\end{align}
-These are consequences of the corrected $p=1/4$ interpretation, not formulas
-printed in Ref.~\cite{Cirac2016MPDO_arXiv}.
-
-The module \doclink{TNLean/MPS/Examples/CorrelatedFlip/Entropy} derives the block
-entropies from these root multisets. The declarations
-\leanid{MPOTensor.CPSVExample410Entropy.blockEntropy_one},
-\leanid{MPOTensor.CPSVExample410Entropy.blockEntropy_two},
-\leanid{MPOTensor.CPSVExample410Entropy.blockEntropy_three}, and
-\leanid{MPOTensor.CPSVExample410Entropy.blockEntropy_four} identify them with
-the exact correlated-flip window entropies. The declaration
-\leanid{MPOTensor.CPSVExample410Entropy.mutualInfo_two_sub_one} proves
-\begin{align}
-    I_2-I_1
-        &= \frac{1}{16}
-            \ln\!\left(\frac{2^{32}7^7}{3^3 5^{20}}\right).
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_formal_defect}
-\end{align}
-The declaration
-\leanid{MPOTensor.CPSVExample410Entropy.mutualInfo_two_sub_one_pos} proves
-positivity. The proof uses the established spectra and exact integer
-comparison, not the printed decimals. Finally,
-\leanid{MPOTensor.CPSVExample410Entropy.M_not_isSAL} converts the strict defect
-into failure of saturation, and
-\leanid{MPOTensor.CPSVExample410Entropy.M_isSourceZCL_and_not_isSAL} proves
-\begin{align}
-    \mathrm{IsSourceZCL}(M)
-        &\mathbin{\land}\neg\mathrm{IsSAL}(M).
-    \label{eq:cpsv16_examples_4_10_4_11_entropy_example410_zcl_not_sal}
-\end{align}
-
-\paragraph{Certified scalar endpoints.}
-
-The module
-\doclink{TNLean/MPS/Examples/CorrelatedFlip/EntropyArithmetic} certifies the scalar
-endpoints. The declarations
-\leanid{CPSVExamples410411Arithmetic.example410_integer_inequality} and
-\leanid{CPSVExamples410411Arithmetic.example411_integer_inequality} prove the
-exact natural-number comparisons. The declarations
-\leanid{CPSVExamples410411Arithmetic.example410_log_ratio_pos} and
-\leanid{CPSVExamples410411Arithmetic.example411_log_ratio_pos} prove
-positivity of the corresponding logarithmic ratios. These results entered the
-project in commit \texttt{a79bfc93314f3f721abecdbc184065497672d7e5}.
+The module \doclink{TNLean/MPS/Examples/CorrelatedFlip/Spectrum} writes each
+reduced state as an isometric image of the diagonal distribution of the bond
+labels and derives the block entropies
+\leanid{MPOTensor.CPSVExample410Spectrum.blockEntropy_one} to
+\leanid{MPOTensor.CPSVExample410Spectrum.blockEntropy_four}. The labels and their
+entropies are treated in \doclink{TNLean/MPS/Examples/CorrelatedFlip/FlipWeights};
+the values at $p=1/4$ are \leanid{CPSVExample410CorrelatedFlip.entropies_quarter}.
+Equation~\ref{eq:cpsv16_examples_4_10_4_11_entropy_example410_all_p} is
+\leanid{MPOTensor.CPSVExample410Entropy.mutualInfoChain_one_lt_two_iff}, and
+\leanid{MPOTensor.CPSVExample410Entropy.isSourceZCL_and_not_isSAL} states that the
+tensor has source zero correlation length and does not saturate the area law for
+$p\notin\{0,\tfrac12,1\}$.
 
 \paragraph{Project-derived effective-binary finite-ring blocks.}
 
@@ -511,9 +485,8 @@ the root multisets. In natural-logarithm units,
         &> 0.
     \label{eq:cpsv16_examples_4_10_4_11_entropy_example411_formal_defect_positive}
 \end{align}
-Dividing by $\ln 2$ gives the bit-valued formula. The strict inequality reuses
-\leanid{CPSVExamples410411Arithmetic.example411_log_ratio_pos}; it does not
-recompute the spectra or integer comparison. The effective binary tensor
+Dividing by $\ln 2$ gives the bit-valued formula. The strict inequality is
+Eq.~\ref{eq:cpsv16_examples_4_10_4_11_entropy_example411_integer_inequality}. The effective binary tensor
 therefore fails SAL. Contraposition of SAL descent through the physical
 isometry gives the same conclusion for the ambient tensor
 \leanid{MPOTensor.CPSVExample411Ambient.ambientM}.
@@ -527,11 +500,7 @@ non-zero-correlation-length clause is verified for the literal finite periodic
 family, while the printed saturation clause is false. No conclusion is made
 about thermodynamic behavior or the legacy doubled-index convention.
 
-For Example~4.10, the corrected fixed-$p=1/4$ tensor, its MPDO property,
-source zero correlation length, complete one- through four-site spectra, block
-entropies, positive mutual-information defect, and non-SAL conclusion are
-complete. These results do not establish the printed universal statement in
-$p$, and $p=1$ is an additional exception.
+For Example~4.10 no restriction remains.
 
 Example~4.12 lies outside this entropy correction. Its statement,
 dependencies, and separate normalization question remain unchanged.
@@ -539,12 +508,10 @@ dependencies, and separate normalization question remain unchanged.
 \section{Verdict}
 
 For Example~4.10, the repeated left-qubit label requires a local correction to
-the left--right correlated flip. At $p=1/4$, the corrected tensor has source
-zero correlation length, and its complete one- through four-site spectra give
-the exact block entropies. The positive defect $I_2-I_1$ proves failure of
-area-law saturation. These spectra and exact entropy identities are
-project-derived; the source prints only the channel and decimal entropies. The
-printed universal exception list must also include $p=1$.
+the left--right correlated flip. The corrected tensor has source zero correlation
+length for every $p$, and $I_2>I_1$ on four spins exactly when
+$p\notin\{0,\tfrac12,1\}$. The printed list of exceptions must also include
+$p=1$.
 
 For Example~4.11, the printed separation is only partly correct for the literal
 periodic state. The exact finite-marginal mismatch verifies failure of

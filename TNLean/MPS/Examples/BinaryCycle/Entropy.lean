@@ -10,7 +10,6 @@ public import TNLean.MPS.Operator.Simple.CommutingForm
 import QICLean.ManyBody.Sites.Lattice.Ring
 import QICLean.ManyBody.Sites.Placement.PlaceAlong
 import TNLean.MPS.Examples.BinaryCycle.Spectrum
-import TNLean.MPS.Examples.CorrelatedFlip.EntropyArithmetic
 import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 /-!
@@ -18,9 +17,9 @@ import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 
 This module derives the natural-logarithm block entropies of the effective binary model on a
 four-site ring from its previously established characteristic-polynomial roots. Their mutual
-information difference is the logarithm of the exact positive ratio certified separately in the
-arithmetic module. Hence the effective tensor does not satisfy saturation of the area law, and the
-same conclusion holds after its isometric inclusion into the two-qubit one-site space.
+information difference is the logarithm of a rational number greater than one. Hence the effective
+tensor does not satisfy saturation of the area law, and the same conclusion holds after its
+isometric inclusion into the two-qubit one-site space.
 
 These are project-derived finite-periodic consequences of the neighboring operators printed in
 CPSV16 Example 4.11. They do not assert zero correlation length or a thermodynamic-limit claim.
@@ -173,7 +172,9 @@ theorem mutualInfo_two_sub_one_pos :
     0 < mutualInfoChain M 4 2 (by omega) (M_isMPDO 4 (by omega)) -
       mutualInfoChain M 4 1 (by omega) (M_isMPDO 4 (by omega)) := by
   rw [mutualInfo_two_sub_one]
-  positivity [CPSVExamples410411Arithmetic.example411_log_ratio_pos]
+  have hratio : 0 < Real.log (((41 : ℝ) ^ 82 * 5 ^ 50) / (2 ^ 48 * 13 ^ 52 * 7 ^ 112)) :=
+    Real.log_pos (by norm_num)
+  positivity
 
 /-- The effective binary finite-ring tensor does not satisfy saturation of the area law. -/
 theorem M_not_isSAL : ¬ IsSAL M := by

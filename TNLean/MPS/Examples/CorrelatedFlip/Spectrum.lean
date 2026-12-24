@@ -18,28 +18,20 @@ import TNLean.MPS.Tensor.Words.CyclicTrace
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
-# Reduced-state spectra of corrected CPSV16 Example 4.10
+# Reduced states of corrected CPSV16 Example 4.10
 
 The corrected tensor is a mixture of products of Bell states. A flip configuration on the four
-spins determines the cyclic difference pattern on the four bonds. The corresponding sixteen
-Bell-network vectors form an orthonormal family, while the eight odd-parity patterns have zero
-weight. Successive prefix partial traces give the one-, two-, and three-site spectra from this
-four-site decomposition at flip probability one quarter.
+spins determines the differences on the four bonds, and the corresponding Bell-network vectors
+form an orthonormal family. Successive partial traces give the one-, two- and three-site states:
+isometric images of the diagonal distributions of the bond labels, for every flip probability.
 
 **Local fix (left-right correlated flip):** CPSV16 lines 901--902 repeat the left-qubit label.
-This module uses the left-right flip defined in `CPSVExample410Operator`, whose bond-pattern
-weights agree with the entropy values printed at source line 904. See
-`docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
+See `docs/paper-gaps/cpsv16_examples_4_10_4_11_entropy.tex`.
 
 ## Main results
 
-* `charpoly_roots_one`: the one-site state has four roots $1/4$.
-* `charpoly_roots_two`: the two-site state has eight zero roots and nonzero roots $5/32$ and
-  $3/32$, each four times.
-* `charpoly_roots_three`: the three-site state has 48 zero roots, root $7/64$ four times, and
-  root $3/64$ twelve times.
-* `charpoly_roots_four`: the normalized four-site state has nonzero roots $41/128$ once,
-  $15/128$ four times, and $9/128$ three times.
+* `blockEntropy_one`, `blockEntropy_two`, `blockEntropy_three`, `blockEntropy_four`: the block
+  entropies are the entropies of the bond-label distributions.
 
 ## Reference
 
@@ -53,7 +45,9 @@ open scoped Matrix BigOperators ComplexOrder Kronecker
 noncomputable section
 
 namespace MPOTensor.CPSVExample410Spectrum
-open MPOTensor MPOTensor.CPSVExample410Operator
+open MPOTensor MPOTensor.CPSVExample410Operator CPSVExample410CorrelatedFlip
+
+variable (p : unitInterval)
 
 private lemma single_mul_single_eq_if {a b c : Type*} [Fintype b]
     [DecidableEq a] [DecidableEq b] [DecidableEq c]
@@ -86,8 +80,8 @@ private lemma toggle_eq_iff_xor_eq (k l x y : Fin 2) :
   fin_cases k <;> fin_cases l <;> fin_cases x <;> fin_cases y <;> decide
 
 private lemma purifier_eq_single (i : Fin 4) (k : Fin 2) :
-    purifier i k = Matrix.single (toggle k (pairEquiv i).1) (toggle k (pairEquiv i).2)
-      (channelCoeff k / Real.sqrt 2) := by
+    purifier p i k = Matrix.single (toggle k (pairEquiv i).1) (toggle k (pairEquiv i).2)
+      (channelCoeff p k / Real.sqrt 2) := by
   fin_cases k <;>
     simp [purifier, correlatedFlip, toggle, Matrix.smul_single, smul_eq_mul]
 
@@ -170,9 +164,9 @@ private theorem VFour_isometry : VFourᴴ * VFour = 1 :=
   Matrix.IsIsometry.reindex rawFour rawFour_isometry rowFourEquiv (Equiv.refl _)
 
 private theorem amplitude (κ : Fin 4 → Fin 2) (σ : Fin 4 → Fin 4) :
-    Matrix.trace ((List.ofFn fun l => purifier (σ l) (κ l)).prod) =
-      (∏ n, channelCoeff (κ n)) * VFour σ
-        (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) := by
+    Matrix.trace ((List.ofFn fun l => purifier p (σ l) (κ l)).prod) =
+      (∏ n, channelCoeff p (κ n)) * VFour σ
+        (bondPattern (flipTuple κ)) := by
   rw [VFour_apply]
   simp only [purifier_eq_single, List.ofFn_succ, Fin.isValue, Fin.succ_zero_eq_one,
     Fin.succ_one_eq_two, Fin.reduceSucc, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one,
@@ -181,7 +175,7 @@ private theorem amplitude (κ : Fin 4 → Fin 2) (σ : Fin 4 → Fin 4) :
     toggle_eq_iff_xor_eq, ← ite_and]
   refine if_congr ?_ ?_ rfl
   · simp only [physicalBondPattern, flipTuple, boolOfFin,
-      CPSVExample410CorrelatedFlip.bondPattern, Prod.mk.injEq]
+      bondPattern, Prod.mk.injEq]
     rw [Bool.xor_comm (finTwoEquiv (pairEquiv (σ 0)).1), Bool.xor_comm (finTwoEquiv (κ 0))
       (finTwoEquiv (κ 3))]
     tauto
@@ -202,43 +196,33 @@ private def flipConfigEquiv : (Fin 4 → Fin 2) ≃ (Bool × Bool × Bool × Boo
     simp [flipTuple, boolOfFin]
 
 private lemma channelCoeff_normSq (k : Fin 2) :
-    channelCoeff k * (starRingEnd ℂ) (channelCoeff k) =
-      (CPSVExample410CorrelatedFlip.flipWeight (boolOfFin k) : ℂ) := by
-  have h0 : finTwoEquiv (0 : Fin 2) = false := by decide
-  have h1 : finTwoEquiv (1 : Fin 2) = true := by decide
-  fin_cases k
-  · simp [channelCoeff, boolOfFin, CPSVExample410CorrelatedFlip.flipWeight, h0]
-    have hsqrtThreeSq : ((↑(Real.sqrt 3) : ℂ) ^ 2) = 3 :=
-      Complex.ofReal_sqrt_sq 3 (by positivity)
-    field_simp
-    ring_nf at hsqrtThreeSq ⊢
-    rw [hsqrtThreeSq]
-    norm_num [map_ofNat]
-  · norm_num [channelCoeff, boolOfFin, CPSVExample410CorrelatedFlip.flipWeight, h1,
-      map_ofNat]
+    channelCoeff p k * (starRingEnd ℂ) (channelCoeff p k) =
+      (flipWeight p (boolOfFin k) : ℂ) := by
+  rw [channelCoeff_mul_conj]
+  fin_cases k <;> simp [boolOfFin, flipWeight, finTwoEquiv]
 
 private lemma channelCoeff_prod_normSq (κ : Fin 4 → Fin 2) :
-    (∏ n, channelCoeff (κ n)) * star (∏ n, channelCoeff (κ n)) =
-      (CPSVExample410CorrelatedFlip.flipProb (flipTuple κ) : ℂ) := by
+    (∏ n, channelCoeff p (κ n)) * star (∏ n, channelCoeff p (κ n)) =
+      (flipProb p (flipTuple κ) : ℂ) := by
   rw [Fin.prod_univ_four]
-  change channelCoeff (κ 0) * channelCoeff (κ 1) * channelCoeff (κ 2) *
-      channelCoeff (κ 3) *
-      (starRingEnd ℂ) (channelCoeff (κ 0) * channelCoeff (κ 1) *
-        channelCoeff (κ 2) * channelCoeff (κ 3)) = _
+  change channelCoeff p (κ 0) * channelCoeff p (κ 1) * channelCoeff p (κ 2) *
+      channelCoeff p (κ 3) *
+      (starRingEnd ℂ) (channelCoeff p (κ 0) * channelCoeff p (κ 1) *
+        channelCoeff p (κ 2) * channelCoeff p (κ 3)) = _
   rw [map_mul, map_mul, map_mul]
-  rw [show channelCoeff (κ 0) * channelCoeff (κ 1) * channelCoeff (κ 2) *
-      channelCoeff (κ 3) *
-      ((starRingEnd ℂ) (channelCoeff (κ 0)) *
-        (starRingEnd ℂ) (channelCoeff (κ 1)) *
-        (starRingEnd ℂ) (channelCoeff (κ 2)) *
-        (starRingEnd ℂ) (channelCoeff (κ 3))) =
-      (channelCoeff (κ 0) * (starRingEnd ℂ) (channelCoeff (κ 0))) *
-        (channelCoeff (κ 1) * (starRingEnd ℂ) (channelCoeff (κ 1))) *
-        (channelCoeff (κ 2) * (starRingEnd ℂ) (channelCoeff (κ 2))) *
-        (channelCoeff (κ 3) * (starRingEnd ℂ) (channelCoeff (κ 3))) by ring]
+  rw [show channelCoeff p (κ 0) * channelCoeff p (κ 1) * channelCoeff p (κ 2) *
+      channelCoeff p (κ 3) *
+      ((starRingEnd ℂ) (channelCoeff p (κ 0)) *
+        (starRingEnd ℂ) (channelCoeff p (κ 1)) *
+        (starRingEnd ℂ) (channelCoeff p (κ 2)) *
+        (starRingEnd ℂ) (channelCoeff p (κ 3))) =
+      (channelCoeff p (κ 0) * (starRingEnd ℂ) (channelCoeff p (κ 0))) *
+        (channelCoeff p (κ 1) * (starRingEnd ℂ) (channelCoeff p (κ 1))) *
+        (channelCoeff p (κ 2) * (starRingEnd ℂ) (channelCoeff p (κ 2))) *
+        (channelCoeff p (κ 3) * (starRingEnd ℂ) (channelCoeff p (κ 3))) by ring]
   rw [channelCoeff_normSq, channelCoeff_normSq, channelCoeff_normSq,
     channelCoeff_normSq]
-  simp [CPSVExample410CorrelatedFlip.flipProb, flipTuple, boolOfFin]
+  simp [flipProb, flipTuple, boolOfFin]
 
 private lemma star_VFour (σ : Fin 4 → Fin 4) (t : Bool × Bool × Bool × Bool) :
     (starRingEnd ℂ) (VFour σ t) = VFour σ t := by
@@ -272,26 +256,26 @@ private lemma singleKrausMap_diagonal_apply_of_real
   · simp
 
 private lemma sum_bondWeight_mul (f : (Bool × Bool × Bool × Bool) → ℂ) :
-    ∑ t, (CPSVExample410CorrelatedFlip.bondWeight t : ℂ) * f t =
-      ∑ s, (CPSVExample410CorrelatedFlip.flipProb s : ℂ) *
-        f (CPSVExample410CorrelatedFlip.bondPattern s) := by
-  simp only [CPSVExample410CorrelatedFlip.bondWeight, Complex.ofReal_sum]
+    ∑ t, (bondWeight p t : ℂ) * f t =
+      ∑ s, (flipProb p s : ℂ) *
+        f (bondPattern s) := by
+  simp only [bondWeight, Complex.ofReal_sum]
   simp_rw [Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro s _
-  rw [Finset.sum_eq_single (CPSVExample410CorrelatedFlip.bondPattern s)]
+  rw [Finset.sum_eq_single (bondPattern s)]
   · rw [ite_eq_left rfl]
   · intro t _ ht
     rw [ite_eq_right ht.symm, Complex.ofReal_zero, zero_mul]
   · simp
 
 private theorem mpo_four_eq_purification :
-    mpo M 4 = ∑ κ : Fin 4 → Fin 2,
+    mpo (M p) 4 = ∑ κ : Fin 4 → Fin 2,
       Matrix.vecMulVec
-        (fun σ => Matrix.trace ((List.ofFn fun l => purifier (σ l) (κ l)).prod))
-        (star (fun σ => Matrix.trace ((List.ofFn fun l => purifier (σ l) (κ l)).prod))) := by
-  rw [mpo_eq_purificationDensity (M := M) purifier pairEquiv
+        (fun σ => Matrix.trace ((List.ofFn fun l => purifier p (σ l) (κ l)).prod))
+        (star (fun σ => Matrix.trace ((List.ofFn fun l => purifier p (σ l) (κ l)).prod))) := by
+  rw [mpo_eq_purificationDensity (M := M p) (purifier p) pairEquiv
     (fun _ _ => rfl) 4]
   ext σ τ
   simp only [purificationDensity, Matrix.of_apply, Matrix.sum_apply,
@@ -303,55 +287,55 @@ private theorem mpo_four_eq_purification :
 
 
 private theorem mpo_four_eq_bellDiagonal :
-    mpo M 4 = singleKrausMap VFour
+    mpo (M p) 4 = singleKrausMap VFour
       (Matrix.diagonal fun t =>
-        (CPSVExample410CorrelatedFlip.bondWeight t : ℂ)) := by
+        (bondWeight p t : ℂ)) := by
   rw [mpo_four_eq_purification]
   ext σ τ
   simp only [Matrix.sum_apply, Matrix.vecMulVec_apply, Pi.star_apply]
   simp_rw [amplitude]
   have hsummand (κ : Fin 4 → Fin 2) :
-      (∏ n, channelCoeff (κ n)) *
-          VFour σ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) *
-        (starRingEnd ℂ) ((∏ n, channelCoeff (κ n)) *
-          VFour τ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ))) =
-      (CPSVExample410CorrelatedFlip.flipProb (flipTuple κ) : ℂ) *
-        VFour σ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) *
-        VFour τ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) := by
+      (∏ n, channelCoeff p (κ n)) *
+          VFour σ (bondPattern (flipTuple κ)) *
+        (starRingEnd ℂ) ((∏ n, channelCoeff p (κ n)) *
+          VFour τ (bondPattern (flipTuple κ))) =
+      (flipProb p (flipTuple κ) : ℂ) *
+        VFour σ (bondPattern (flipTuple κ)) *
+        VFour τ (bondPattern (flipTuple κ)) := by
     exact mul_mul_star_mul_of_real _ _ _ _
-      (star_VFour τ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)))
-      (channelCoeff_prod_normSq κ)
+      (star_VFour τ (bondPattern (flipTuple κ)))
+      (channelCoeff_prod_normSq p κ)
   have hsumκ :
       (∑ κ : Fin 4 → Fin 2,
-        (∏ n, channelCoeff (κ n)) *
-            VFour σ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) *
-          star ((∏ n, channelCoeff (κ n)) *
-            VFour τ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)))) =
+        (∏ n, channelCoeff p (κ n)) *
+            VFour σ (bondPattern (flipTuple κ)) *
+          star ((∏ n, channelCoeff p (κ n)) *
+            VFour τ (bondPattern (flipTuple κ)))) =
       ∑ κ : Fin 4 → Fin 2,
-        (CPSVExample410CorrelatedFlip.flipProb (flipTuple κ) : ℂ) *
-          VFour σ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) *
-          VFour τ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) := by
+        (flipProb p (flipTuple κ) : ℂ) *
+          VFour σ (bondPattern (flipTuple κ)) *
+          VFour τ (bondPattern (flipTuple κ)) := by
     apply Finset.sum_congr rfl
     intro κ _
-    change (∏ n, channelCoeff (κ n)) *
-        VFour σ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ)) *
-      (starRingEnd ℂ) ((∏ n, channelCoeff (κ n)) *
-        VFour τ (CPSVExample410CorrelatedFlip.bondPattern (flipTuple κ))) = _
+    change (∏ n, channelCoeff p (κ n)) *
+        VFour σ (bondPattern (flipTuple κ)) *
+      (starRingEnd ℂ) ((∏ n, channelCoeff p (κ n)) *
+        VFour τ (bondPattern (flipTuple κ))) = _
     exact hsummand κ
   rw [hsumκ]
   let g : (Bool × Bool × Bool × Bool) → ℂ := fun s ↦
-    (CPSVExample410CorrelatedFlip.flipProb s : ℂ) *
-      VFour σ (CPSVExample410CorrelatedFlip.bondPattern s) *
-      VFour τ (CPSVExample410CorrelatedFlip.bondPattern s)
+    (flipProb p s : ℂ) *
+      VFour σ (bondPattern s) *
+      VFour τ (bondPattern s)
   have hsum : (∑ x, g (flipConfigEquiv x)) = ∑ s, g s := flipConfigEquiv.sum_comp g
   change (∑ x, g (flipConfigEquiv x)) = _
   rw [hsum]
   dsimp only [g]
   rw [singleKrausMap_diagonal_apply_of_real VFour _ star_VFour]
   simpa only [mul_assoc] using
-    (sum_bondWeight_mul (fun t ↦ VFour σ t * VFour τ t)).symm
+    (sum_bondWeight_mul p (fun t ↦ VFour σ t * VFour τ t)).symm
 
-private theorem trace_mpo_four : (mpo M 4).trace = 1 := by
+private theorem trace_mpo_four : (mpo (M p) 4).trace = 1 := by
   rw [trace_mpo_eq_trace_physTraceTransfer_pow,
     physTraceTransfer_M]
   have hp : traceProjector ^ 4 = traceProjector := by
@@ -363,14 +347,14 @@ private theorem trace_mpo_four : (mpo M 4).trace = 1 := by
   norm_num
 
 private theorem reduced_four_eq_bellDiagonal :
-    reducedBlockState M 4 4 (by omega) = singleKrausMap VFour
+    reducedBlockState (M p) 4 4 (by omega) = singleKrausMap VFour
       (Matrix.diagonal fun t =>
-        (CPSVExample410CorrelatedFlip.bondWeight t : ℂ)) := by
+        (bondWeight p t : ℂ)) := by
   ext σ τ
   rw [reducedBlockState_apply_eq_trace_evalWord_mul_physTraceTransfer_pow,
     trace_mpo_four]
   simp only [inv_one, one_mul, Nat.sub_self, pow_zero, Matrix.mul_one]
-  change mpo M 4 σ τ = _
+  change mpo (M p) 4 σ τ = _
   rw [mpo_four_eq_bellDiagonal]
 
 private lemma VFour_apply_bell (σ : Fin 4 → Fin 4)
@@ -606,15 +590,6 @@ private lemma half_ite_eq_bitEmbedding (a b : Fin 2) :
         bitEmbedding a false * bitEmbedding b false) / 2 := by
   fin_cases a <;> fin_cases b <;> simp [bitEmbedding, finTwoEquiv]
 
-/-- The distribution of one bond label is the marginal of that of two. -/
-private lemma oneBondWeight_eq_add (u : Bool) :
-    CPSVExample410CorrelatedFlip.oneBondWeight u =
-      CPSVExample410CorrelatedFlip.twoBondWeight u true +
-        CPSVExample410CorrelatedFlip.twoBondWeight u false := by
-  rw [CPSVExample410CorrelatedFlip.oneBondWeight_eq_marginal,
-    CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal,
-    CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal, Fintype.sum_bool]
-
 private lemma VThree_append_one (σ : Fin 2 → Fin 4) (q : Fin 2 × Fin 2)
     (x : Bool × Bool × Bool × Bool) :
     VThree (Fin.append σ (rowOneEquiv q)) x =
@@ -700,182 +675,121 @@ private def collapseOneEntry (σ τ : Fin 1 → Fin 4) (x : Bool × Bool × Bool
   (if (pairEquiv (σ 0)).2 = (pairEquiv (τ 0)).2 then 1 / 2 else 0)
 
 private theorem reduced_three_eq_bellDiagonal :
-    reducedBlockState M 4 3 (by omega) = singleKrausMap VThree
+    reducedBlockState (M p) 4 3 (by omega) = singleKrausMap VThree
       (Matrix.diagonal fun x =>
-        (CPSVExample410CorrelatedFlip.windowWeightThree x : ℂ)) := by
+        (windowWeightThree p x : ℂ)) := by
   ext σ τ
-  have hcollapse := collapse_last M (N := 4) (a := 3) (b := 0) (c := 1)
+  have hcollapse := collapse_last (M p) (N := 4) (a := 3) (b := 0) (c := 1)
     (by omega) σ τ
   change (∑ z : Fin 1 → Fin 4,
-      reducedBlockState M 4 4 (by omega) (Fin.append σ z) (Fin.append τ z)) = _
+      reducedBlockState (M p) 4 4 (by omega) (Fin.append σ z) (Fin.append τ z)) = _
     at hcollapse
   rw [← hcollapse]
   simp_rw [reduced_four_eq_bellDiagonal]
   simp only [singleKrausMap_diagonal_apply_of_real VFour _ star_VFour]
   rw [singleKrausMap_diagonal_apply_of_real VThree _ star_VThree]
   rw [Finset.sum_comm]
-  trans ∑ t, (CPSVExample410CorrelatedFlip.bondWeight t : ℂ) *
+  trans ∑ t, (bondWeight p t : ℂ) *
     collapseThreeEntry σ τ t
   · apply Finset.sum_congr rfl
     intro t _
     exact weighted_collapse_one VFour
-      (fun t => (CPSVExample410CorrelatedFlip.bondWeight t : ℂ))
+      (fun t => (bondWeight p t : ℂ))
       collapseThreeEntry VFour_collapse_one σ τ t
-  · simp only [CPSVExample410CorrelatedFlip.windowWeightThree,
-      CPSVExample410CorrelatedFlip.twoBondWeight_eq_marginal, collapseThreeEntry, VThree_apply,
+  · simp only [windowWeightThree,
+      twoBondWeight, collapseThreeEntry, VThree_apply,
       half_ite_eq_bitEmbedding, Fintype.sum_prod_type, Fintype.sum_bool, Complex.ofReal_div,
       Complex.ofReal_add, Complex.ofReal_ofNat]
     ring
 
 private theorem reduced_two_eq_bellDiagonal :
-    reducedBlockState M 4 2 (by omega) = singleKrausMap VTwo
+    reducedBlockState (M p) 4 2 (by omega) = singleKrausMap VTwo
       (Matrix.diagonal fun x =>
-        (CPSVExample410CorrelatedFlip.windowWeightTwo x : ℂ)) := by
+        (windowWeightTwo p x : ℂ)) := by
   ext σ τ
-  have hcollapse := collapse_last M (N := 4) (a := 2) (b := 0) (c := 1)
+  have hcollapse := collapse_last (M p) (N := 4) (a := 2) (b := 0) (c := 1)
     (by omega) σ τ
   change (∑ z : Fin 1 → Fin 4,
-      reducedBlockState M 4 3 (by omega) (Fin.append σ z) (Fin.append τ z)) = _
+      reducedBlockState (M p) 4 3 (by omega) (Fin.append σ z) (Fin.append τ z)) = _
     at hcollapse
   rw [← hcollapse]
   simp_rw [reduced_three_eq_bellDiagonal]
   simp only [singleKrausMap_diagonal_apply_of_real VThree _ star_VThree]
   rw [singleKrausMap_diagonal_apply_of_real VTwo _ star_VTwo, Finset.sum_comm]
-  trans ∑ x, (CPSVExample410CorrelatedFlip.windowWeightThree x : ℂ) *
+  trans ∑ x, (windowWeightThree p x : ℂ) *
     collapseTwoEntry σ τ x
   · apply Finset.sum_congr rfl
     intro x _
     exact weighted_collapse_one VThree
-      (fun x => (CPSVExample410CorrelatedFlip.windowWeightThree x : ℂ))
+      (fun x => (windowWeightThree p x : ℂ))
       collapseTwoEntry VThree_collapse_one σ τ x
-  · simp only [CPSVExample410CorrelatedFlip.windowWeightThree,
-      CPSVExample410CorrelatedFlip.windowWeightTwo, oneBondWeight_eq_add, collapseTwoEntry,
+  · simp only [windowWeightThree,
+      windowWeightTwo, oneBondWeight, collapseTwoEntry,
       VTwo_apply, half_ite_eq_bitEmbedding, Fintype.sum_prod_type, Fintype.sum_bool,
       Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_ofNat]
     ring
 
 private theorem reduced_one_eq_bellDiagonal :
-    reducedBlockState M 4 1 (by omega) = singleKrausMap VOne
+    reducedBlockState (M p) 4 1 (by omega) = singleKrausMap VOne
       (Matrix.diagonal fun x =>
-        (CPSVExample410CorrelatedFlip.windowWeightOne x : ℂ)) := by
+        (windowWeightOne x : ℂ)) := by
   ext σ τ
-  have hcollapse := collapse_last M (N := 4) (a := 1) (b := 0) (c := 1)
+  have hcollapse := collapse_last (M p) (N := 4) (a := 1) (b := 0) (c := 1)
     (by omega) σ τ
   change (∑ z : Fin 1 → Fin 4,
-      reducedBlockState M 4 2 (by omega) (Fin.append σ z) (Fin.append τ z)) = _
+      reducedBlockState (M p) 4 2 (by omega) (Fin.append σ z) (Fin.append τ z)) = _
     at hcollapse
   rw [← hcollapse]
   simp_rw [reduced_two_eq_bellDiagonal]
   simp only [singleKrausMap_diagonal_apply_of_real VTwo _ star_VTwo]
   rw [singleKrausMap_diagonal_apply_of_real VOne _ star_VOne, Finset.sum_comm]
-  trans ∑ x, (CPSVExample410CorrelatedFlip.windowWeightTwo x : ℂ) *
+  trans ∑ x, (windowWeightTwo p x : ℂ) *
     collapseOneEntry σ τ x
   · apply Finset.sum_congr rfl
     intro x _
     exact weighted_collapse_one VTwo
-      (fun x => (CPSVExample410CorrelatedFlip.windowWeightTwo x : ℂ))
+      (fun x => (windowWeightTwo p x : ℂ))
       collapseOneEntry VTwo_collapse_one σ τ x
-  · simp only [CPSVExample410CorrelatedFlip.windowWeightTwo,
-      CPSVExample410CorrelatedFlip.windowWeightOne,
-      CPSVExample410CorrelatedFlip.oneBondWeight_false,
-      CPSVExample410CorrelatedFlip.oneBondWeight_true, collapseOneEntry, VOne_apply,
+  · simp only [windowWeightTwo,
+      windowWeightOne,
+      oneBondWeight_eq, Bool.false_eq_true, ite_true, ite_false, Complex.ofReal_sub,
+      Complex.ofReal_mul, collapseOneEntry, VOne_apply,
       half_ite_eq_bitEmbedding, Fintype.sum_prod_type, Fintype.sum_bool, Complex.ofReal_div,
       Complex.ofReal_ofNat, Complex.ofReal_one]
     ring
 
-/-- The normalized one-site state has four characteristic-polynomial roots equal to $1/4$.
-This spectrum is a project-derived consequence of the corrected $p=1/4$ reading of CPSV16
-Example 4.10. -/
-theorem charpoly_roots_one :
-    (reducedBlockState M 4 1 (by omega)).charpoly.roots = 4 • {(1 / 4 : ℂ)} := by
-  rw [reduced_one_eq_bellDiagonal,
-    Matrix.singleKrausMap_charpoly_roots_eq_zero_add_of_isometry VOne VOne_isometry]
-  simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_prod, Fintype.card_bool,
-    Nat.reducePow]
-  rw [Matrix.charpoly_roots_diagonal_ofReal]
-  have huniv : (Finset.univ.val : Multiset (Bool × Bool)) =
-      {(false, false), (false, true), (true, false), (true, true)} := by decide
-  rw [huniv]
-  norm_num [CPSVExample410CorrelatedFlip.windowWeightOne]
-  simp only [← Multiset.singleton_add]
-  abel
+/-- The entropy of a block whose reduced state is an isometric image of a diagonal matrix. -/
+private lemma blockEntropy_eq_sum_negMulLog {L : ℕ} (hL : L ≤ 4) {β : Type*} [Fintype β]
+    [DecidableEq β] (V : Matrix (Fin L → Fin 4) β ℂ) (hV : Vᴴ * V = 1) (w : β → ℝ)
+    (h : reducedBlockState (M p) 4 L hL =
+      singleKrausMap V (Matrix.diagonal fun x ↦ (w x : ℂ))) :
+    blockEntropy (M p) 4 L hL (M_isMPDO p 4 (by omega)) = ∑ x, Real.negMulLog (w x) := by
+  rw [blockEntropy_of_charpoly_roots_eq (M p) hL (M_isMPDO p 4 (by omega))
+    ((Fintype.card (Fin L → Fin 4) - Fintype.card β) • {(0 : ℝ)} +
+      Finset.univ.val.map w)]
+  · simp [Multiset.map_nsmul, Multiset.sum_nsmul]
+  · rw [h, Matrix.singleKrausMap_charpoly_roots_eq_zero_add_of_isometry V hV,
+      Matrix.charpoly_roots_diagonal_ofReal]
+    simp [Multiset.map_nsmul]
 
-/-- The normalized two-site state has eight zero roots, four roots $5/32$, and four roots
-$3/32$. This spectrum is a project-derived consequence of the corrected $p=1/4$ reading of
-CPSV16 Example 4.10. -/
-theorem charpoly_roots_two :
-    (reducedBlockState M 4 2 (by omega)).charpoly.roots =
-      8 • {(0 : ℂ)} + 4 • {(5 / 32 : ℂ)} + 4 • {(3 / 32 : ℂ)} := by
-  rw [reduced_two_eq_bellDiagonal,
-    Matrix.singleKrausMap_charpoly_roots_eq_zero_add_of_isometry VTwo VTwo_isometry]
-  simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_prod, Fintype.card_bool,
-    Nat.reducePow]
-  rw [Matrix.charpoly_roots_diagonal_ofReal]
-  have huniv : (Finset.univ.val : Multiset (Bool × Bool × Bool)) =
-      {(false, false, false), (false, false, true),
-        (false, true, false), (false, true, true),
-        (true, false, false), (true, false, true),
-        (true, true, false), (true, true, true)} := by decide
-  rw [huniv]
-  norm_num [CPSVExample410CorrelatedFlip.windowWeightTwo,
-    CPSVExample410CorrelatedFlip.oneBondWeight_false,
-    CPSVExample410CorrelatedFlip.oneBondWeight_true]
-  simp only [← Multiset.singleton_add]
-  abel
+/-- The one-site block entropy on the ring of four spins. -/
+theorem blockEntropy_one :
+    blockEntropy (M p) 4 1 (by omega) (M_isMPDO p 4 (by omega)) = entropyOne :=
+  blockEntropy_eq_sum_negMulLog p _ VOne VOne_isometry _ (reduced_one_eq_bellDiagonal p)
 
-/-- The normalized three-site state has 48 zero roots, four roots $7/64$, and twelve roots
-$3/64$. This spectrum is a project-derived consequence of the corrected $p=1/4$ reading of
-CPSV16 Example 4.10. -/
-theorem charpoly_roots_three :
-    (reducedBlockState M 4 3 (by omega)).charpoly.roots =
-      48 • {(0 : ℂ)} + 4 • {(7 / 64 : ℂ)} + 12 • {(3 / 64 : ℂ)} := by
-  rw [reduced_three_eq_bellDiagonal,
-    Matrix.singleKrausMap_charpoly_roots_eq_zero_add_of_isometry VThree VThree_isometry]
-  simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_prod, Fintype.card_bool,
-    Nat.reducePow]
-  rw [Matrix.charpoly_roots_diagonal_ofReal]
-  have huniv : (Finset.univ.val : Multiset (Bool × Bool × Bool × Bool)) =
-      {(false, false, false, false), (false, false, false, true),
-        (false, false, true, false), (false, false, true, true),
-        (false, true, false, false), (false, true, false, true),
-        (false, true, true, false), (false, true, true, true),
-        (true, false, false, false), (true, false, false, true),
-        (true, false, true, false), (true, false, true, true),
-        (true, true, false, false), (true, true, false, true),
-        (true, true, true, false), (true, true, true, true)} := by decide
-  rw [huniv]
-  norm_num [CPSVExample410CorrelatedFlip.windowWeightThree,
-    CPSVExample410CorrelatedFlip.twoBondWeight_false_false,
-    CPSVExample410CorrelatedFlip.twoBondWeight_of_pair_ne_false_false]
-  simp only [← Multiset.singleton_add]
-  abel
+/-- The two-site block entropy on the ring of four spins. -/
+theorem blockEntropy_two :
+    blockEntropy (M p) 4 2 (by omega) (M_isMPDO p 4 (by omega)) = entropyTwo p :=
+  blockEntropy_eq_sum_negMulLog p _ VTwo VTwo_isometry _ (reduced_two_eq_bellDiagonal p)
 
-/-- The normalized four-site state has nonzero eigenvalues $41/128$ once, $15/128$ four times,
-and $9/128$ three times. Its remaining 248 characteristic-polynomial roots are zero. CPSV16
-Example 4.10, lines 897--905. -/
-theorem charpoly_roots_four :
-    (reducedBlockState M 4 4 (by omega)).charpoly.roots =
-      248 • {(0 : ℂ)} + {(41 / 128 : ℂ)} + 4 • {(15 / 128 : ℂ)} +
-        3 • {(9 / 128 : ℂ)} := by
-  rw [reduced_four_eq_bellDiagonal,
-    Matrix.singleKrausMap_charpoly_roots_eq_zero_add_of_isometry VFour VFour_isometry]
-  simp only [Fintype.card_fun, Fintype.card_fin, Fintype.card_prod, Fintype.card_bool]
-  rw [Matrix.charpoly_roots_diagonal_ofReal]
-  rw [CPSVExample410CorrelatedFlip.bondWeight_eq_bondWeightValue]
-  have huniv :
-      (Finset.univ.val : Multiset (Bool × Bool × Bool × Bool)) =
-        {(true, false, false, false), (false, true, false, false),
-          (false, false, true, false), (false, false, false, true),
-          (true, true, true, false), (true, true, false, true),
-          (true, false, true, true), (false, true, true, true),
-          (false, false, false, false),
-          (true, true, false, false), (false, true, true, false),
-          (false, false, true, true), (true, false, false, true),
-          (true, false, true, false), (false, true, false, true),
-          (true, true, true, true)} := by decide
-  rw [huniv]
-  norm_num [CPSVExample410CorrelatedFlip.bondWeightValue]
-  simp only [← Multiset.singleton_add]
-  abel
+/-- The three-site block entropy on the ring of four spins. -/
+theorem blockEntropy_three :
+    blockEntropy (M p) 4 3 (by omega) (M_isMPDO p 4 (by omega)) = entropyThree p :=
+  blockEntropy_eq_sum_negMulLog p _ VThree VThree_isometry _ (reduced_three_eq_bellDiagonal p)
+
+/-- The entropy of the state of the ring of four spins. -/
+theorem blockEntropy_four :
+    blockEntropy (M p) 4 4 (by omega) (M_isMPDO p 4 (by omega)) = entropyFour p :=
+  blockEntropy_eq_sum_negMulLog p _ VFour VFour_isometry _ (reduced_four_eq_bellDiagonal p)
 
 end MPOTensor.CPSVExample410Spectrum

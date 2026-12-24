@@ -143,11 +143,12 @@ contraction obtained from equation `Corr` at lines 490--496 by replacing the
 pure transfer matrix with the physical-trace transfer. At fixed arbitrary
 middle gap, literal idempotence makes this contraction ring-length independent
 between any two positive wrapping gaps; the unchanged middle gap may be zero,
-so adjacent marked sites are included. This is a scope-restricted completion
-at the positive-varied-gap boundary. Separately, equal gap sums give fixed-ring
+so adjacent marked sites are included. Separately, equal gap sums give fixed-ring
 distance independence for observables nonadjacent on both complementary arcs
 when all four compared gaps are positive. The unrestricted claim comparing a
-zero varied gap with a positive one is not made. This zero-power boundary and
+zero varied gap with a positive one is false for the tensor of Example 4.10
+(`MPOTensor.CPSVExample410Operator.exists_isPhysicalTraceIdempotent_correlation_ne`).
+This boundary and
 the fact that normalization is introduced only later, at lines 792--793, are
 recorded in
 `docs/paper-gaps/cpsv16_mpdo_zcl_correlation_length_boundary.tex`.
@@ -160,7 +161,7 @@ is unlabelled and is recorded here and in the maintained coverage crosswalk.
 | Source result | Source line | Role | Disposition |
 |---|---:|---|---|
 | Example 3.4, `Ex:ZCL` | 453 | CID does not imply a renormalization fixed point | **Complete** in Chapter 15: `def:cpsv16_example_34_tensor`, `thm:cpsv16_example_34_mpv`, `thm:cpsv16_example_34_cid`, and `thm:cpsv16_example_34_not_rfp` |
-| Example 4.10, `ExZCLnoSAL` | 898 | ZCL does not imply SAL | **Complete for the corrected fixed-$p=1/4$ witness.** The printed repeated-left channel is corrected to a left-right flip. `CPSVExample410Operator` proves that the corrected tensor is an MPDO with source ZCL, `CPSVExample410Spectrum` proves the full one- through four-site operator spectra, including zero multiplicities $0$, $8$, $48$, and $248$, and `CPSVExample410Entropy` derives the exact tensor block entropies and the positive defect $I_2-I_1=\frac1{16}\log\!\left(\frac{2^{32}7^7}{3^3 5^{20}}\right)$. Hence the tensor satisfies $\mathrm{IsSourceZCL}\land\neg\mathrm{IsSAL}$. The spectra and exact entropy and linking calculations are project-derived consequences of the corrected reading, not formulas printed in CPSV16. No universal claim in $p$ is made, and the printed exception list also misses $p=1$ |
+| Example 4.10, `ExZCLnoSAL` | 898 | ZCL does not imply SAL | **Complete, with two corrections.** The printed repeated-left channel is corrected to a left-right flip, and $p=1$ is added to the exceptions. For every $p$ the tensor is an MPDO with source ZCL (`CPSVExample410Operator`), its block entropies on four spins are those of the bond labels (`CPSVExample410Spectrum`), and $I_1<I_2$ if and only if $p\notin\{0,1/2,1\}$ (`CPSVExample410Entropy.mutualInfoChain_one_lt_two_iff`); for these $p$ the tensor is not SAL. The printed decimals at $p=1/4$ are `CPSVExample410CorrelatedFlip.entropies_quarter` |
 | Example 4.11, `ExSALnoZCL` | 908 | SAL does not imply ZCL | Printed SAL claim refuted for the literal finite periodic family; exact spectra, entropy, and effective/ambient non-SAL are formalized, while `CPSVExample411SourceZCL` proves that both physical-trace transfers are nonzero and fail the literal Definition 4.2 idempotence diagram, as well as its scale-invariant repair; no legacy doubled-index ZCL or thermodynamic claim is made |
 | Example 4.12, unlabelled | 932 | The toric-code boundary tensor is claimed to be SAL, ZCL, and RFP, but not of the simple GSNNCH form | The formula, positivity, one-site trace loss, and SAL are complete. The printed tensor satisfies $\mathcal T_M^2=2\mathcal T_M\ne\mathcal T_M$, so literal ZCL and the trace-preserving channel equations are false for that representative. For $\widehat M=(1/2)M$, explicit parity channels prove the bare channel predicate without added hypotheses; its horizontal normal-block weights have modulus $1/\sqrt2$, so the line-246 unit-weight convention is not supplied. Independently, the normalized four-site state has a strict SSA defect. A four-site Definition 4.8 decomposition gives positive commuting overlapping factors and hence a quantum Markov decomposition for $A=\{0\}$, $B=\{1,3\}$, $C=\{2\}$. The exact coordinate identity therefore proves that the printed tensor is not GSNNCH, discharging the tasks tracked in #6072 and #6045 without extra hypotheses. This Markov implication is derived from Definition 4.8 rather than printed as a separate CPSV16 lemma. |
 
@@ -207,7 +208,7 @@ the printed statement.
 | Lemma A.5 | none since the nonzero-coefficient convention; anchor on `thm:bounded_power_sum_multiset` | `thm:bounded_power_sum_multiset` |
 | Corollary A.6 | none since the nonzero-coefficient convention; anchor on `cor:sector_bnt_proportional_unitary_sector_match` | unitary refinements in Chapter 11 |
 | Proposition C.14 | none since the printed-status stub `thm:cpsv_prop_c14_printed_status` was removed as redundant; anchor on `thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal` | `thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal` |
-| Examples 4.10--4.12 | `thm:cpsv_examples410_412_status` | Example 4.10 is complete for the corrected fixed-$p=1/4$ witness under #6301; Example 4.11's printed SAL clause is refuted and its printed non-ZCL clause is verified under #6302; Example 4.12 has the literal normalization obstruction, normalized channel equations, strict four-site SSA defect, and full GSNNCH exclusion complete under #6038, with the line-246 unit-weight boundary recorded |
+| Examples 4.10--4.12 | `thm:cpsv_examples410_412_status` | Example 4.10 is complete for every flip probability, with a left-right flip and the additional exception $p=1$; Example 4.11's printed SAL clause is refuted and its printed non-ZCL clause is verified under #6302; Example 4.12 has the literal normalization obstruction, normalized channel equations, strict four-site SSA defect, and full GSNNCH exclusion complete under #6038, with the line-246 unit-weight boundary recorded |
 | Appendix D `RFP-gauge` | none since the printed-status stub `thm:cpsv_rfp_gauge_printed_status` was removed; anchor on `thm:cpsv_pure_rfp_gauge_status` | exact cube-phase refutation completed under closed issue #5920 |
 | Appendix D Fibonacci periodic rank formula | `thm:cpsv_fibonacci_periodic_rank`; `thm:cpsv_fibonacci_operator_rank_not_geometric`; `thm:cpsv_fibonacci_not_strong_rfp` | complete periodic rank formula, non-geometricity, and $\lnot\,\mathrm{IsStrongRFP}$ conclusion |
 
