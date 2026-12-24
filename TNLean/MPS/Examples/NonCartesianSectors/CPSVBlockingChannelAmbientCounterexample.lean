@@ -114,10 +114,10 @@ theorem ambient_blockTwo_not_isRFPViaTS
   intro hRFP
   obtain ⟨_S, T, _hS, hT, _hSclose, hTclose⟩ := hRFP
   apply not_exists_ambient_two_to_four_site_map mu B hmu hGauge
-  refine ⟨refinementMapInChainCoordinates T,
-    refinementMapInChainCoordinates_isChannel hT, fun X ↦ ?_⟩
-  exact refinementMapInChainCoordinates_physCloseN
-    (ambient mu B hmu) T hTclose X
+  refine ⟨Matrix.equivReindexMap (blockedTwoChainEquiv 5).symm ∘ₗ T,
+    isChannel_comp hT (Matrix.equivReindexMap_isChannel _), fun X ↦ ?_⟩
+  rw [LinearMap.comp_apply, ← physClose1_blockOp_eq_physCloseN, hTclose,
+    ← equivReindexMap_physCloseN_four_eq_physClose2_blockTwo, equivReindexMap_symm_apply_self]
 
 /-- **False source result:** CPSV16 Proposition `prop2to5` is false under its
 complete standing hypotheses, and the same witness refutes the blocked

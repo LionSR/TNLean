@@ -41,49 +41,6 @@ establish it.
 % The concrete dependent-sum equivalences for T_0, S_0, T_2, and S_2 are
 % stated in ch21_mpdo_rfp_simple_local_normalized_preparations.tex after the eta preparations.
 
-\begin{lemma}[Compressed sums of completely positive maps]
-    \label{lem:mpdo_compressed_cp_sum}
-    \lean{isCPMap_sum_comp_singleKrausMap}
-    \leanok
-
-    Let $(P_i)_i$ be finitely many operators on $H$ and let each
-    $\Phi_i:\End_{\C}(H)\to\End_{\C}(K)$ be completely positive. Then
-    \begin{align}
-        X & \mapsto\sum_i\Phi_i(P_iXP_i^\dagger)
-        \notag
-    \end{align}
-    is completely positive. No completeness or orthogonality condition on
-    the $P_i$ is required.
-\end{lemma}
-\begin{proof}\leanok
-
-    Composing each Kraus family of $\Phi_i$ with the corresponding $P_i$
-    gives one combined rectangular Kraus family representing the sum.
-\end{proof}
-
-\begin{lemma}[Trace selection by projector-controlled sums]
-    \label{lem:mpdo_projector_controlled_trace_selection}
-    \lean{trace_sum_comp_singleKrausMap_of_starProjections}
-    \leanok
-
-    Let $(P_i)_i$ be finitely many orthogonal projections on $H$, not
-    necessarily resolving the identity, and let each
-    $\Phi_i:\End_{\C}(H)\to\End_{\C}(K)$ be trace-preserving and
-    completely positive. Then, for every $X$,
-    \begin{align}
-        \tr\Bigl(\sum_i\Phi_i(P_iXP_i)\Bigr)
-         & =\tr\Bigl(\Bigl(\sum_iP_i\Bigr)X\Bigr).
-        \notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    Trace preservation of each $\Phi_i$ reduces the left side to
-    $\sum_i\tr(P_iXP_i)$; cyclicity of the trace and idempotence of each
-    projection give $\tr(P_iXP_i)=\tr(P_iX)$.
-\end{proof}
-
-% Projection-first channel construction in CPSV16, Appendix C.2, lines 1810--1817.
-
 The state-preparation map $\mathcal P_\rho(X)=X\otimes\rho$ from operators on
 $A$ to operators on $A\otimes B$, used in the maps $\mathcal T_1$ and
 $\mathcal S_1$ of
