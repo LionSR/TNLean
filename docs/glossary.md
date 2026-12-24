@@ -1825,9 +1825,11 @@ The following notions use different transfer objects and are not interchangeable
   operator and averaged projector through
   `MPOTensor.placedGaussOperator_mulVec_gaugedVector` and
   `MPOTensor.placedGaussProjector_mulVec_gaugedVector`.
-- **Caveat:** no current theorem derives either predicate from the paper's
-  concrete locally orthogonal MPS blocks. That missing specialization and the
-  CZX four-domain instance are recorded in
+- **Concrete instance:** both predicates hold for every
+  `MPOTensor.LocallyOrthogonalDefectSystem`, and
+  `MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem`
+  constructs such a system from a representation by matrix product unitaries and
+  locally orthogonal injective blocks permuted by it. See
   `docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
 
 ## States of the quasi-local algebra

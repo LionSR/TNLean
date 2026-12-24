@@ -242,3 +242,161 @@ identities, so behind an end they behave as exact intertwiners.
     commute if and only if $\omega=1$. This implies that the class of $\omega$
     is trivial, and the converse is the last clause of the gauge.
 \end{proof}
+
+\subsection{Defect tensors on permuted blocks}
+
+The same idea applies to the other end of the string. A string of
+$\mathcal U_g$ acting on a matrix product state may be cut on its right, and
+this end can also be moved. It provides the defect tensors of state-level
+gauging, together with their fusion rule, for the representation itself.
+
+\begin{definition}[Defect tensor]
+    \label{def:mpug_defect_tensor}
+    \lean{MPOTensor.StringEnd.rightEnd,
+        MPOTensor.GroupFamily.BlockActionData.defectTensor}
+    \leanok
+    \uses{def:mpug_string_end,def:mpug_permuted_block_l_symbol}
+    Let $\{\mathcal U_g\}_{g\in G}$ be a representation, let $\{A_x\}_{x\in X}$
+    be matrix product state tensors permuted by it, and let $V_{g,x}$ be the
+    left action tensor from the bond of $\mathcal U_gA_x$ to that of $A_{gx}$.
+    Write $\mathcal U_g^{ij}=\sum_sy_{g,s}^{j}\,x_{g,s}^{i}$ as
+    in~(\ref{eq:mpug_string_end_factorization}). The \emph{defect tensor} of
+    $g$ on the block $x$ is \cite{FrancoRubio2025MPUGauging}
+    \begin{align}
+        g[x]^s & =V_{g,x}\sum_{j}y_{g,s}^{j}\otimes A_x^{j}.
+        \label{eq:mpug_defect_tensor}
+    \end{align}
+\end{definition}
+
+\begin{lemma}[Moving a defect]
+    \label{lem:mpug_defect_tensor_movement}
+    \lean{MPOTensor.StringEnd.actTensor_mul_rightEnd,
+        MPOTensor.StringEnd.isRightReachable,
+        MPOTensor.IsRightReachable.mul_eq_zero,
+        MPOTensor.IsRightReachable.pull_through,
+        MPOTensor.GroupFamily.BlockActionData.mul_defectTensor}
+    \leanok
+    \uses{def:mpug_defect_tensor,def:injective}
+    Let the blocks $A_x$ be injective, with
+    $U_g^{(N)}\ket{V^{(N)}(A_x)}=\ket{V^{(N)}(A_{gx})}$ for all $N\geq1$. Then
+    \begin{align}
+        A_{gx}^{i}\,g[x]^t & =\sum_{s,j}(w_R^{g})_{(i,t),(s,j)}\,g[x]^s A_x^{j}.
+        \label{eq:mpug_defect_movement}
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:mpug_string_end}
+    Let $C^s=\sum_jy_{g,s}^{j}\otimes A_x^{j}$. By the definition of the
+    movement gate, $(\mathcal U_gA_x)^iC^t=\sum_{s,j}(w_R^{g})_{(i,t),(s,j)}\,C^sA_x^j$.
+    Inverting the unitary $w_R^g$ expresses $C^sA_x^j$ through the matrices
+    $(\mathcal U_gA_x)^iC^t$. Hence if $M(\mathcal U_gA_x)^{\mathbf w}=0$ for all
+    words of one length, then $MC^s=0$ by induction and injectivity of $A_x$.
+    The identity
+    $V_{g,x}(\mathcal U_gA_x)^i=A_{gx}^iV_{g,x}$ holds in front of long words, so
+    it holds in front of $C^t$, which gives the claim.
+\end{proof}
+
+\begin{theorem}[Fusion of defects]
+    \label{thm:mpug_defect_tensor_fusion}
+    \lean{MPOTensor.StringEnd.rightStack,
+        MPOTensor.StringEnd.evalWord_mul_fuse_rightEnd,
+        MPOTensor.GroupFamily.BlockActionData.fusion_defectTensor}
+    \leanok
+    \uses{def:mpug_defect_tensor,def:mpug_fusion_operator,def:mpug_permuted_block_l_symbol}
+    Under the hypotheses of Lemma~\ref{lem:mpug_defect_tensor_movement}, for
+    all $g,h\in G$ and $x\in X$,
+    \begin{align}
+        \sum_{s,t}(\lambda_{g,h})_{(k,r),(s,t)}\,g[hx]^s\,h[x]^t
+         & =L^x_{g,h}\,A_{ghx}^{k}\,gh[x]^r,
+        \label{eq:mpug_defect_fusion}
+    \end{align}
+    where $L^x_{g,h}$ is the L-symbol of the chosen fusion and action tensors
+    \cite[lines~3303--3332]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_defect_tensor_movement,lem:mpug_string_end_pull_through,thm:mpug_permuted_block_l_symbol_spec}
+    Let $T=\mathcal U_g\mathcal U_hA_x$ and let $S^{s,t}$ be the two right ends
+    on neighbouring sites. Contracting with the left ends and
+    using~(\ref{eq:mpug_fusion_operator}) one finds, for long words
+    $\mathbf w$,
+    \begin{align}
+        T^{\mathbf w}\sum_{s,t}(\lambda_{g,h})_{(k,r),(s,t)}S^{s,t}
+         & =T^{\mathbf w}\,T^{k}\,(F^>_{g,h}\otimes\Id)\,C_{gh}^{r},
+        \label{eq:mpug_right_end_fusion}
+    \end{align}
+    because the left end $x_{gh}$ is injective and $F^>_{g,h}$ is pulled through
+    behind long words. Close the left bond by the two successive action
+    tensors. On the left-hand side the ends absorb the words, which gives
+    $A_{ghx}^{\mathbf w}$ times the left-hand side of~(\ref{eq:mpug_defect_fusion}).
+    On the right-hand side the successive action tensors may be replaced by
+    $L^x_{g,h}$ times fusion followed by the action of $gh$, which gives
+    $A_{ghx}^{\mathbf w}$ times the right-hand side. Since $A_{ghx}$ is
+    injective, the word can be cancelled.
+\end{proof}
+
+\begin{theorem}[Normalized defect tensors]
+    \label{thm:mpug_defect_tensor_normalization}
+    \lean{MPOTensor.GroupFamily.BlockActionData.map_defect_eigenvector,
+        MPOTensor.GroupFamily.BlockActionData.exists_map_defect,
+        MPOTensor.GroupFamily.BlockActionData.exists_defectTensor_one,
+        MPOTensor.GroupFamily.BlockActionData.IsNormalized,
+        MPOTensor.GroupFamily.BlockActionData.exists_isNormalized,
+        MPOTensor.GroupFamily.BlockActionData.IsNormalized.star_lSymbol_mul_self}
+    \leanok
+    \uses{thm:mpug_defect_tensor_fusion,thm:mpug_fusion_operator_gauge}
+    Let a finite group be represented by simple injective matrix product
+    unitaries in canonical form~II, with the fusion operators of
+    Theorem~\ref{thm:mpug_fusion_operator_gauge}, and let it permute injective
+    blocks $A_x$. The action tensors can be rescaled such that
+    \begin{align}
+        e[x]=A_x \qquad\text{and}\qquad \lvert L^x_{g,h}\rvert=1
+        \label{eq:mpug_defect_normalization}
+    \end{align}
+    for all $g,h\in G$ and $x\in X$
+    \cite[lines~3268--3346]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{lem:mpug_defect_tensor_movement,thm:mpug_defect_tensor_fusion}
+    Let $\rho_x>0$ be the Perron eigenvector of
+    $\mathcal E_x(Y)=\sum_iA_x^iY(A_x^i)^\dagger$, with eigenvalue $r_x>0$.
+    By~(\ref{eq:mpug_defect_movement}) and unitarity of $w_R^g$, the nonzero
+    positive matrix $\sum_sg[x]^s\rho_x(g[x]^s)^\dagger$ is an eigenvector of
+    $\mathcal E_{gx}$ with eigenvalue $r_x$. So $r_{gx}=r_x$, and the matrix is
+    a positive multiple of $\rho_{gx}$, which a rescaling of $V_{g,x}$ makes
+    equal to $r_x\rho_{gx}$. Conjugating $\rho_x$ by both sides
+    of~(\ref{eq:mpug_defect_fusion}), summing over $(k,r)$ and using that
+    $\lambda_{g,h}$ is unitary, one obtains
+    $r_x^2\rho_{ghx}=\lvert L^x_{g,h}\rvert^2r_x^2\rho_{ghx}$. For $g=h=e$,
+    where $\lambda_{e,e}=\Id$, (\ref{eq:mpug_defect_fusion}) says that
+    $(e[x]^k-L^x_{e,e}A_x^k)\,e[x]^r=0$ for all $r$. Multiplying by
+    $\rho_x(e[x]^r)^\dagger$ and summing over $r$ gives $e[x]=L^x_{e,e}A_x$, and
+    the phase is absorbed in $V_{e,x}$.
+\end{proof}
+
+\begin{theorem}[State-level gauging data of a representation]
+    \label{thm:mpug_defect_system_of_representation}
+    \lean{MPOTensor.GroupFamily.FusionGauge.exists_locallyOrthogonalDefectSystem,
+        MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem}
+    \leanok
+    \uses{def:mpug_locally_orthogonal_defect_system,thm:mpug_defect_tensor_normalization}
+    Let a finite group $G$ be represented by simple injective matrix product
+    unitaries in canonical form~II, and let it permute a finite family of
+    injective blocks that are locally orthogonal in the sense
+    of~(\ref{eq:mpug_local_orthogonality}). The blocks, the matrices $M(g,i)$
+    with entries $g[x]^i$, the fusion operators $\lambda_{g,h}$ and the
+    L-symbols form a locally orthogonal defect system. Consequently there are
+    modified fusion operators and modified Gauss operators that leave the gauged
+    state invariant \cite[lines~4215--4335]{FrancoRubio2025MPUGauging}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:mpug_defect_tensor_normalization,thm:mpug_defect_tensor_fusion,thm:mpug_concrete_state_level_gauging}
+    The matrices $M(g,i)$ carry the block $x$ to the block $gx$, and
+    $M(e,i)=\bigoplus_xA_x^i$ by~(\ref{eq:mpug_defect_normalization}).
+    Equation~(\ref{eq:mpug_right_fusion_eq}) is~(\ref{eq:mpug_defect_fusion})
+    with $A_{ghx}=e[ghx]$, and the L-symbols are phases. The last statement is
+    Theorem~\ref{thm:mpug_concrete_state_level_gauging}.
+\end{proof}

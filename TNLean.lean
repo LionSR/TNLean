@@ -1250,6 +1250,7 @@ public import TNLean.MPS.MPU.Equivalence.PhysicalMatrixSymmetryTransport
 public import TNLean.MPS.MPU.Equivalence.SymmetryPathTransport
 public import TNLean.MPS.MPU.Gauging.AnomalyCommutation
 public import TNLean.MPS.MPU.Gauging.ConcreteDefectGaugingCovariance
+public import TNLean.MPS.MPU.Gauging.DefectTensor
 public import TNLean.MPS.MPU.Gauging.FusionOperators
 public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
 public import TNLean.MPS.MPU.Gauging.GaussProjectorCommutation
@@ -1316,6 +1317,7 @@ public import TNLean.MPS.MPU.Representation.InverseCompatibleTruncation
 public import TNLean.MPS.MPU.Representation.InverseCompatibleWordAdjoint
 public import TNLean.MPS.MPU.Representation.InverseCompatibleWordUnitarity
 public import TNLean.MPS.MPU.Representation.ReductionCommonBlocking
+public import TNLean.MPS.MPU.Representation.StateEnd
 public import TNLean.MPS.MPU.Representation.StringEnd
 public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
 public import TNLean.MPS.MPU.Simple.CanonicalFormBlocking

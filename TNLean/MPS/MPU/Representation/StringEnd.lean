@@ -129,6 +129,47 @@ theorem vecKron_vecMul_mulTensorAssocMatrix (u : Fin D₁ → ℂ) (v : Fin D₂
   have h' := h (finProdFinEquiv (finProdFinEquiv (a, b), c))
   rw [hp, h', vecKron_apply, vecKron_apply, ← hp, vecKron_apply, vecKron_apply, mul_assoc]
 
+/-! ### Pulling a reduction through behind a long word -/
+
+/-- Behind a word at least as long as the bond dimension, the right tensor of a reduction
+intertwines the two tensors: `Aʷ (Aᵖ W - W Bᵖ) = 0`.
+Source: arXiv:2502.20257, `eq:fusion_1`, there for tensors blocked until one site suffices. -/
+theorem _root_.MPTensor.IsReduction.evalWord_mul_sub_eq_zero {β : Type*}
+    {A : MPTensor β (Fin D)} {B : MPTensor β (Fin D₁)}
+    {V : Matrix (Fin D₁) (Fin D) ℂ} {W : Matrix (Fin D) (Fin D₁) ℂ}
+    (h : IsReduction A B V W) (hAB : SameMPV₂Pos A B) (w : List β) (hw : D ≤ w.length) (p : β) :
+    Kraus.evalWord A w * (A p * W - W * B p) = 0 := by
+  have hword : ∀ w : List β, ∀ q : List β, q ≠ [] →
+      Kraus.evalWord A w * Kraus.evalWord (MPTensor.reductionResidual A B V W) q * W =
+        Kraus.evalWord (MPTensor.reductionResidual A B V W) (w ++ q) * W := by
+    intro w
+    induction w using List.reverseRecOn with
+    | nil => intro q _; simp
+    | append_singleton w x ih =>
+        intro q hq
+        have h0 := h.evalWord_reductionResidual_sandwich_eq_zero q hq
+        have hA : A x = MPTensor.reductionResidual A B V W x + W * B x * V := by
+          simp [MPTensor.reductionResidual]
+        have h1 := ih (x :: q) (List.cons_ne_nil _ _)
+        rw [Kraus.evalWord_cons] at h1
+        rw [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, hA,
+          List.append_assoc, List.singleton_append, ← h1]
+        have : Kraus.evalWord A w * (W * B x * V) *
+            Kraus.evalWord (MPTensor.reductionResidual A B V W) q * W =
+            Kraus.evalWord A w * (W * B x) *
+              (V * Kraus.evalWord (MPTensor.reductionResidual A B V W) q * W) := by
+          simp only [Matrix.mul_assoc]
+        rw [Matrix.mul_add, Matrix.add_mul, Matrix.add_mul, this, h0, Matrix.mul_zero, add_zero]
+        simp only [Matrix.mul_assoc]
+  have hres : A p * W - W * B p = MPTensor.reductionResidual A B V W p * W := by
+    rw [MPTensor.reductionResidual, Matrix.sub_mul, Matrix.mul_assoc _ V W, h.mul_eq_one,
+      Matrix.mul_one]
+  have := hword w [p] (List.cons_ne_nil _ _)
+  rw [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one] at this
+  rw [hres, ← Matrix.mul_assoc, this,
+    h.evalWord_reductionResidual_eq_zero_of_bondDim_le_length hAB _ (by simp; omega),
+    Matrix.zero_mul]
+
 /-! ### Ends that can be moved to the left -/
 
 /-- A family of ends of `A`-strings, given by the row vectors `y b i` on the open bond with output
@@ -171,38 +212,9 @@ theorem vecMul_mul_reduction (hy : IsReachable A y) {B : MPTensor (α × α) (Fi
     {V : Matrix (Fin D₁) (Fin D) ℂ} {W : Matrix (Fin D) (Fin D₁) ℂ}
     (h : IsReduction A B V W) (hAB : SameMPV₂Pos A B) (b : ι) (k : α) (p : α × α) :
     y b k ᵥ* A p ᵥ* W = y b k ᵥ* W ᵥ* B p := by
-  have hN := h.bondDim_isReductionResidualNilpotencyBound hAB
-  have hword : ∀ w : List (α × α), ∀ q : List (α × α), q ≠ [] →
-      Kraus.evalWord A w * Kraus.evalWord (MPTensor.reductionResidual A B V W) q * W =
-        Kraus.evalWord (MPTensor.reductionResidual A B V W) (w ++ q) * W := by
-    intro w
-    induction w using List.reverseRecOn with
-    | nil => intro q _; simp
-    | append_singleton w x ih =>
-        intro q hq
-        have h0 := h.evalWord_reductionResidual_sandwich_eq_zero q hq
-        have hA : A x = MPTensor.reductionResidual A B V W x + W * B x * V := by
-          simp [MPTensor.reductionResidual]
-        have h1 := ih (x :: q) (List.cons_ne_nil _ _)
-        rw [Kraus.evalWord_cons] at h1
-        rw [Kraus.evalWord_append, Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one, hA,
-          List.append_assoc, List.singleton_append, ← h1]
-        have : Kraus.evalWord A w * (W * B x * V) *
-            Kraus.evalWord (MPTensor.reductionResidual A B V W) q * W =
-            Kraus.evalWord A w * (W * B x) *
-              (V * Kraus.evalWord (MPTensor.reductionResidual A B V W) q * W) := by
-          simp only [Matrix.mul_assoc]
-        rw [Matrix.mul_add, Matrix.add_mul, Matrix.add_mul, this, h0, Matrix.mul_zero, add_zero]
-        simp only [Matrix.mul_assoc]
-  have h0 := hy.vecMul_eq_zero (n := D) (A p * W - W * B p) (fun w hw ↦ ?_) b k
-  · rwa [Matrix.vecMul_sub, ← Matrix.vecMul_vecMul, ← Matrix.vecMul_vecMul, sub_eq_zero] at h0
-  · have hres : A p * W - W * B p = MPTensor.reductionResidual A B V W p * W := by
-      rw [MPTensor.reductionResidual, Matrix.sub_mul, Matrix.mul_assoc _ V W, h.mul_eq_one,
-        Matrix.mul_one]
-    have := hword w [p] (List.cons_ne_nil _ _)
-    rw [Kraus.evalWord_cons, Kraus.evalWord_nil, Matrix.mul_one] at this
-    rw [hres, ← Matrix.mul_assoc, this, Kraus.evalWord_append, hN w hw, Matrix.zero_mul,
-      Matrix.zero_mul]
+  have h0 := hy.vecMul_eq_zero (n := D) (A p * W - W * B p)
+    (fun w hw ↦ h.evalWord_mul_sub_eq_zero hAB w hw.ge p) b k
+  rwa [Matrix.vecMul_sub, ← Matrix.vecMul_vecMul, ← Matrix.vecMul_vecMul, sub_eq_zero] at h0
 
 end IsReachable
 

@@ -14,11 +14,13 @@ import TNLean.MPS.Tensor.Words.CyclicTrace
 # Concrete FBC25 defect covariance and state-level gauging from locally orthogonal blocks
 
 This module supplies the source-to-abstraction bridge for state-level gauging in FBC25
-(arXiv:2502.20257, Section `sec:state_level`, `Papers/2502.20257/main.tex` lines 4215--4335),
-resolving the scope restriction recorded in
-`docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
+(arXiv:2502.20257, Section `sec:state_level`, `Papers/2502.20257/main.tex` lines 4215--4335).
 
-Starting from concrete finite-group gauging data:
+It starts from the following gauging data, which
+`MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem` in
+`TNLean/MPS/MPU/Gauging/DefectTensor.lean` constructs from a representation by matrix product
+unitaries and locally orthogonal injective blocks permuted by it
+(`docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`):
 
 * a finite family of MPS blocks `A_x` (`x : X`, bond dimension `dim x`) with a left `G`-action on
   `X`, satisfying exact local orthogonality `Kraus.mixedMapLM (A x) (A y) = 0` for `x ≠ y`
