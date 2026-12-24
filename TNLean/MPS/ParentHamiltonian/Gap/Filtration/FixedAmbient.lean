@@ -8,6 +8,7 @@ module
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
 public import QICLean.ManyBody.Hamiltonian.Martingale.DifferenceProjections
 public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import QICLean.Analysis.Projection.CommutingProjectionProduct
@@ -200,12 +201,11 @@ auxiliary two-interval consequence of the projector estimate in Nachtergaele,
 arXiv:cond-mat/9410110, Section 6, Lemma `commutation` (ii). -/
 theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
     (A : MPTensor α (Fin D)) (R N n W : ℕ) {κ : ℝ} (hκ : 0 ≤ κ)
-    (hLeft : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
-      ((parentChainInteraction A R N).restrict fun i ↦ i.val + R ≤ n).hamiltonian) μ →
-        μ = 0 ∨ (κ : ℂ) ≤ μ)
-    (hRight : ∀ μ : ℂ, Module.End.HasEigenvalue (Matrix.toEuclideanLin
+    (hLeft : HasGapAboveKernel
       ((parentChainInteraction A R N).restrict
-        fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian) μ → μ = 0 ∨ (κ : ℂ) ≤ μ)
+        fun i ↦ i.val + R ≤ n).hamiltonian κ)
+    (hRight : HasGapAboveKernel
+      ((parentChainInteraction A R N).restrict fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian κ)
     (hDefect : ‖(LinearMap.ker
         (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian)).starProjection -
       (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
@@ -213,9 +213,7 @@ theorem hamiltonian_parentChainInteraction_gap_of_overlapping_interval_gaps
         (LinearMap.ker (Matrix.toEuclideanLin ((parentChainInteraction A R N).restrict
           fun i ↦ N - W ≤ i.val ∧ i.val + R ≤ N).hamiltonian)).starProjection‖ ≤
       (1 / 2 : ℝ)) :
-    ∀ μ : ℂ, Module.End.HasEigenvalue
-      (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) μ →
-        μ = 0 ∨ ((κ / 16 : ℝ) : ℂ) ≤ μ := by
+    HasGapAboveKernel (parentChainInteraction A R N).hamiltonian (κ / 16) := by
   have hnn := fun i ↦ Matrix.nonneg_iff_posSemidef.mpr
     (posSemidef_parentChainInteraction_term A R N i)
   have hPL := Matrix.isPositive_toEuclideanLin_iff.mpr

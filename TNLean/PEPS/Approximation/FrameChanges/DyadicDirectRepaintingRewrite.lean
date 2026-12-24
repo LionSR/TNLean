@@ -9,7 +9,6 @@ public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
 public import TNLean.PEPS.Approximation.FrameChanges.GuideFrameRewrite
 public import TNLean.PEPS.Approximation.Guides.DyadicGuideReadings
 public import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
-import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
 import TNLean.PEPS.Approximation.Guides.DyadicSampledGuides
 
 /-!
@@ -23,7 +22,7 @@ readings of two guides uniform on the `n`-blocks that differ only on the block `
 radius `r` at given finite sets of true vertices, given patches of radius `u` on the net, and the
 two-owner condition of the readings near the block as a hypothesis
 (`exists_directRepainting_planeConditions`). The two-owner condition is
-`exists_directRepainting_footprintRatio_reading` for `2 u = ν n`.
+proved in `DyadicDirectRepaintingStep` for `2 u = ν n`.
 
 The untouched holes are the holes at the true vertices other than the corners of `S`; the
 affected holes are those at its corners. The specified parties are the parties of the labels of

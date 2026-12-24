@@ -74,25 +74,6 @@ theorem exists_annularLayer_selectedIndices {X : Set (ℝ × ℝ)} {n A₀ d r :
     (o := o) (d := d) (r := r) hd (dyadicScale_pos hn j) hcover
   exact ⟨S, hS, hcard.trans (Nat.mul_le_mul_right _ hF)⟩
 
-/-- The bounded ambient squares of side `s_j` asserted before the cell
-construction are themselves a literal grid cover. -/
-theorem exists_annularLayer_square_cover {X : Set (ℝ × ℝ)} {n A₀ : ℝ}
-    {V : Finset (ℝ × ℝ)} {m₀ : ℕ} (hn : 0 < n)
-    (hdiam : ∀ x ∈ X, ∀ y ∈ X, dist x y ≤ A₀ * n)
-    (hV : V.card ≤ m₀) (o : ℝ × ℝ) (m j : ℕ) :
-    ∃ S : Finset (ℤ × ℤ),
-      S.card ≤ (m₀ + 1) * (2 * ⌈max A₀ 2⌉₊ + 3) ^ 2 ∧
-      ∀ x ∈ annularLayer X n V m j,
-        ∃ i ∈ S, x ∈ cell o (dyadicScale n j) i := by
-  obtain ⟨S, hS, hcard⟩ := exists_annularLayer_selectedIndices
-    (d := 1) (r := 0) hn (by norm_num) hdiam hV o m j
-  refine ⟨S, by simpa using hcard, fun x hx ↦ ?_⟩
-  refine ⟨owner o (dyadicScale n j) x, ?_, mem_cell_owner (dyadicScale_pos hn j)⟩
-  apply (hS _).2
-  refine ⟨x, ?_, x, hx, ?_⟩
-  · simpa only [one_mul] using (mem_cell_owner (o := o) (x := x) (dyadicScale_pos hn j))
-  · simp
-
 /-- The cells newly selected at a later annular step have the same uniform
 bound even when the preceding processed group is arbitrarily large. -/
 theorem exists_annular_newIndices {X : Set (ℝ × ℝ)} {n A₀ d r : ℝ}

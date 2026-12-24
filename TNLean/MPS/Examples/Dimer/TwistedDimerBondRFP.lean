@@ -9,7 +9,7 @@ public import TNLean.MPS.Examples.Dimer.TwistedDimerUnitaryFactorization
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
 import TNLean.MPS.Examples.Dimer.TwistedDimerFactorStates
 import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-import QICLean.Algebra.Kronecker.KroneckerFactorPositivity
+import TNLean.MPS.Operator.DensityOperator.RFPBondInsertion
 
 /-!
 # The mixed-Bell bond dimer
@@ -61,45 +61,13 @@ lemma sigmaDimer_mul (a b c d : Bond) :
     intro he
     exact h (Prod.mk.inj (bondSiteEquiv.injective he))
 
-/-- Regroup an exterior site and an inserted bond into two physical sites:
-$((l,r),(u,v))\mapsto((l,u),(v,r))$. -/
-def bondInsertionEquiv : (Fin 4 × Bond) ≃ (Fin 4 × Fin 4) where
-  toFun a := (bondSiteEquiv ((bondSiteEquiv.symm a.1).1, a.2.1),
-    bondSiteEquiv (a.2.2, (bondSiteEquiv.symm a.1).2))
-  invFun a := (bondSiteEquiv ((bondSiteEquiv.symm a.1).1,
-    (bondSiteEquiv.symm a.2).2),
-    ((bondSiteEquiv.symm a.1).2, (bondSiteEquiv.symm a.2).1))
-  left_inv a := by simp
-  right_inv a := by simp
-
-/-- Refinement adjoins the exact normalized Bell mixture and regroups the qubits. -/
-def sigmaDimerRefine : Matrix (Fin 4) (Fin 4) ℂ →ₗ[ℂ]
-    Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ :=
-  Matrix.equivReindexMap bondInsertionEquiv ∘ₗ Matrix.preparationMap sigma
-
-/-- Coarse-graining undoes the regrouping and traces out the inserted bond. -/
-def sigmaDimerCoarse : Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℂ →ₗ[ℂ]
-    Matrix (Fin 4) (Fin 4) ℂ :=
-  Matrix.partialTraceRightLM ∘ₗ Matrix.equivReindexMap bondInsertionEquiv.symm
-
-/-- The source two-letter identity, valid for every virtual boundary matrix. -/
-theorem sigmaDimerRefine_physClose1 (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    sigmaDimerRefine (physClose1 sigmaDimer X) = physClose2 sigmaDimer X := by
-  ext i j
-  obtain ⟨i₁, i₂⟩ := i
-  obtain ⟨j₁, j₂⟩ := j
-  obtain ⟨a, rfl⟩ := bondSiteEquiv.surjective i₁
-  obtain ⟨b, rfl⟩ := bondSiteEquiv.surjective j₁
-  obtain ⟨c, rfl⟩ := bondSiteEquiv.surjective i₂
-  obtain ⟨d, rfl⟩ := bondSiteEquiv.surjective j₂
-  have hr (Y : Matrix (Fin 4) (Fin 4) ℂ) :
-      sigmaDimerRefine Y (bondSiteEquiv a, bondSiteEquiv c)
-        (bondSiteEquiv b, bondSiteEquiv d) =
-      Y (bondSiteEquiv (a.1, c.2)) (bondSiteEquiv (b.1, d.2)) *
-        sigma (a.2, c.1) (b.2, d.1) := by
-    change Y _ _ * sigma _ _ = _
-    simp [bondInsertionEquiv]
-  rw [hr]
+/-- The two-site physical operator is the one-site physical operator on the two exterior qubits,
+tensored with the bond state on the two interior qubits, for every virtual boundary matrix. -/
+theorem sigmaDimer_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) (l r l' r' u v u' v' : Fin 2) :
+    physClose2 sigmaDimer X (bondSiteEquiv (l, u), bondSiteEquiv (v, r))
+        (bondSiteEquiv (l', u'), bondSiteEquiv (v', r')) =
+      physClose1 sigmaDimer X (bondSiteEquiv (l, r)) (bondSiteEquiv (l', r')) *
+        sigma (u, v) (u', v') := by
   rw [sigmaDimer_physClose1, sigma, bondState_apply, physClose2_apply, sigmaDimer_mul]
   split_ifs <;> simp_all [Matrix.trace_single_mul, mul_assoc, mul_comm, mul_left_comm]
 
@@ -187,47 +155,12 @@ theorem trace_mpo_sigmaDimer {N : ℕ} (hN : 0 < N) :
   exact ((incomingBondEquiv N).sum_comp (fun a => powN sigma N a a)).trans
     (trace_powN_sigma N)
 
-/-- Inserting the normalized positive bond state is a quantum channel. -/
-theorem sigmaDimerRefine_isChannel : IsChannel sigmaDimerRefine :=
-  isChannel_comp
-    (Matrix.preparationMap_isChannel sigma sigma_posSemidef trace_sigma)
-    (Matrix.equivReindexMap_isChannel bondInsertionEquiv)
-
-/-- Undoing the permutation and tracing the inserted bond is a quantum channel. -/
-theorem sigmaDimerCoarse_isChannel : IsChannel sigmaDimerCoarse :=
-  isChannel_comp (Matrix.equivReindexMap_isChannel bondInsertionEquiv.symm)
-    Matrix.partialTraceRightLM_isChannel
-
-/-- Coarse-graining reverses refinement on every input operator. -/
-lemma sigmaDimerCoarse_refine (Y : Matrix (Fin 4) (Fin 4) ℂ) :
-    sigmaDimerCoarse (sigmaDimerRefine Y) = Y := by
-  have h : Matrix.equivReindexMap bondInsertionEquiv.symm
-      (Matrix.equivReindexMap bondInsertionEquiv (Matrix.preparationMap sigma Y)) =
-      Matrix.preparationMap sigma Y := by
-    ext i j
-    change (Matrix.preparationMap sigma Y)
-      (bondInsertionEquiv.symm (bondInsertionEquiv i))
-      (bondInsertionEquiv.symm (bondInsertionEquiv j)) = _
-    simp only [Equiv.symm_apply_apply]
-  change Matrix.partialTraceRightLM
-    (Matrix.equivReindexMap bondInsertionEquiv.symm
-      (Matrix.equivReindexMap bondInsertionEquiv (Matrix.preparationMap sigma Y))) = Y
-  rw [h]
-  change Matrix.partialTraceRight (Y ⊗ₖ sigma) = Y
-  rw [Matrix.partialTraceRight_kronecker, trace_sigma, one_smul]
-
-/-- The coarse-graining closure equation holds for arbitrary virtual boundaries. -/
-theorem sigmaDimerCoarse_physClose2 (X : Matrix (Fin 4) (Fin 4) ℂ) :
-    sigmaDimerCoarse (physClose2 sigmaDimer X) = physClose1 sigmaDimer X := by
-  rw [← sigmaDimerRefine_physClose1, sigmaDimerCoarse_refine]
-
 /-- The mixed-Bell bond dimer satisfies the two quantum-channel equations of
 CPSV16 Definition 4.1, by the insertion and partial-trace construction of
 Proposition `prop:p6-r44-dimer` in the graded dimer twist note. -/
 theorem sigmaDimer_isRFPViaTS : IsRFPViaTS sigmaDimer :=
-  ⟨sigmaDimerCoarse, sigmaDimerRefine, sigmaDimerCoarse_isChannel,
-    sigmaDimerRefine_isChannel, sigmaDimerCoarse_physClose2,
-    sigmaDimerRefine_physClose1⟩
+  isRFPViaTS_of_physClose2_eq_mul sigmaDimer bondSiteEquiv sigma_posSemidef trace_sigma
+    sigmaDimer_physClose2
 
 /-- Split each physical site into its left/right qubits and its flag, without
 moving any qubit between sites. This is distinct from the incoming-bond regrouping. -/

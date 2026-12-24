@@ -5,41 +5,30 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
 public import QICLean.Kraus.PrimitiveFixedPoint
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGramInverse
-import QICLean.Analysis.Projection.SupportedRangeProjector
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.MPS.CanonicalForm.BNT.Separation
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
 import QICLean.Analysis.Projection.OverlapMatrix
-import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.Algebra.InstanceShortcuts
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import Mathlib.Combinatorics.SimpleGraph.Init
 
 /-!
-# Bounded lifts from finitely many subspaces
+# Independence of periodic tensor boundary spaces
 
-Suppose a linear map has bounded preimages on each member of a finite family
-of subspaces. A lower Gram estimate controls the components of a vector in
-their joint space, and hence gives bounded preimages on that joint space.
-The bound is independent of the dimensions of the subspaces.
-
-This is a finite-sum consequence of the lower Gram estimate in Nachtergaele,
-arXiv:cond-mat/9410110, Lemma overlapestimate, lines 2109--2175.
-
-## Independence of periodic tensor boundary spaces
-
-For a normalized periodic tensor, primitive cyclic sectors supply bounded
-virtual preimages of every original-chain boundary vector. The supported
-residual Gram inverses are uniform over all tails, and a finite lower Gram
-estimate combines the sectors. Thus the preimage bound holds at every
-sufficiently large original length, rather than only at blocked lengths.
+For a normalized periodic tensor, the primitive cyclic sectors supply bounded
+virtual preimages of every original-chain boundary vector: a length is a
+multiple of the period and one of finitely many remainders, and for each
+remainder the bound holds with a constant independent of the length. Thus the
+preimage bound holds at every sufficiently large original length, rather than
+only at blocked lengths.
 
 For two inequivalent periodic tensors, the original mixed-transfer operator
 has spectral radius below one. Its powers therefore tend to zero; the
@@ -65,173 +54,11 @@ open MPTensor
 
 section PeriodicGroundSpaceIndependence
 
-section
-
 open scoped Matrix BigOperators ComplexOrder InnerProductSpace
 open Filter
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] {D E L : ℕ}
+variable {α : Type*} [Fintype α] {D : ℕ}
 
-section
-open scoped Matrix.Norms.Frobenius
-
-/-- Embed a rectangular sector boundary in the original bond algebra by
-\(Y\mapsto YV^\dagger\). This preserves the literal order of the boundary trace.
-Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag. -/
-noncomputable def residualBoundaryEmbeddingES (V : Matrix (Fin D) (Fin E) ℂ) :
-    EuclideanSpace ℂ (Fin E × Fin D) →L[ℂ] EuclideanSpace ℂ (Fin D × Fin D) :=
-  LinearMap.toContinuousLinearMap <|
-    (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).toLinearEquiv.toLinearMap.comp
-      ((mulRightLinearMap (Fin D) ℂ Vᴴ).comp
-        (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm.toLinearEquiv.toLinearMap)
-
-/-- The rectangular boundary embedding acts by right multiplication by the
-adjoint sector isometry. Source: arXiv:1708.00029, equation Aoffdiag. -/
-@[simp] theorem residualBoundaryEmbeddingES_apply
-    (V : Matrix (Fin D) (Fin E) ℂ) (Y : Matrix (Fin D) (Fin E) ℂ) :
-    residualBoundaryEmbeddingES V (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E) Y) =
-      Matrix.frobeniusEquivEuclidean (Fin D) (Fin D) (Y * Vᴴ) := by
-  change Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)
-    ((Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm
-      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E) Y) * Vᴴ) = _
-  rw [(Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).symm_apply_apply]
-
-omit [DecidableEq α] in
-/-- The correlated residual map is an original-chain boundary map at the
-boundary \(YV^\dagger\); neither the original site order nor the boundary trace is
-reversed. Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag. -/
-theorem blockedResidualBoundaryMapES_eq_groundSpaceMapES_comp
-    (A : MPTensor α (Fin D)) (B : MPTensor (Fin L → α) (Fin E))
-    (V : Matrix (Fin D) (Fin E) ℂ)
-    (hInt : ∀ i, Vᴴ * Kraus.block A L i = B i * Vᴴ) (N r : ℕ) :
-    blockedResidualBoundaryMapES A L B V N r =
-      (groundSpaceMapES A (N * L + r)).comp (residualBoundaryEmbeddingES V) := by
-  ext1 x
-  obtain ⟨Y, rfl⟩ := (Matrix.frobeniusEquivEuclidean (Fin D) (Fin E)).surjective x
-  rw [ContinuousLinearMap.comp_apply, residualBoundaryEmbeddingES_apply,
-    blockedResidualBoundaryMapES_frobeniusEquivEuclidean_apply,
-    groundSpaceMapES_frobeniusEquivEuclidean_apply,
-    blockedResidualBoundaryMap_eq_groundSpaceMap_mul_conjTranspose A B V hInt]
-end
-
-private theorem exists_boundary_lift_of_sector_lower_bound
-    {ι : Type*} [Fintype ι] {U F : Type*}
-    [NormedAddCommGroup U] [NormedSpace ℂ U]
-    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
-    {W : ι → Type*} [∀ j, NormedAddCommGroup (W j)]
-    [∀ j, InnerProductSpace ℂ (W j)] [∀ j, CompleteSpace (W j)]
-    (T : U →L[ℂ] F) (S : ∀ j, W j →L[ℂ] F) (J : ∀ j, W j →L[ℂ] U)
-    (H : ∀ j, W j →L[ℂ] W j) (c : ι → ℝ) (hc : ∀ j, 0 ≤ c j)
-    (hFactor : ∀ j, T.comp (J j) = S j)
-    (hProj : ∀ j, (S j).comp ((H j).comp (S j).adjoint) = (S j).range.starProjection)
-    (hBound : ∀ j, ‖J j‖ * ‖H j‖ * ‖S j‖ ≤ c j)
-    (hLower : ∀ v : ∀ j, (S j).range,
-      (1 / 2 : ℝ) * (∑ j, ‖(v j : F)‖ ^ 2) ≤ ‖∑ j, (v j : F)‖ ^ 2)
-    {x : F} (hx : x ∈ ⨆ j, (S j).range) :
-    ∃ u : U, T u = x ∧ ‖u‖ ≤ (2 * ∑ j, c j) * ‖x‖ := by
-  apply Submodule.exists_norm_le_preimage_of_mem_iSup_of_lower_gram
-    T.toLinearMap (fun j => (S j).range) c hc hLower ?_ hx
-  intro j y hy
-  let w := H j ((S j).adjoint y)
-  have hw : S j w = y := by
-    simpa only [ContinuousLinearMap.comp_apply, w,
-      Submodule.starProjection_eq_self_iff.mpr hy] using
-      congrArg (fun P : F →L[ℂ] F => P y) (hProj j)
-  refine ⟨J j w, ?_, ?_⟩
-  · change T (J j w) = y
-    rw [← ContinuousLinearMap.comp_apply, hFactor]
-    exact hw
-  · calc
-      _ ≤ ‖J j‖ * (‖H j‖ * (‖S j‖ * ‖y‖)) := by
-        dsimp only [w]
-        exact ((J j).le_opNorm _).trans (mul_le_mul_of_nonneg_left
-          (((H j).le_opNorm _).trans (mul_le_mul_of_nonneg_left
-            (by simpa only [ContinuousLinearMap.adjoint.norm_map] using
-              (S j).adjoint.le_opNorm y) (norm_nonneg _))) (norm_nonneg _))
-      _ = (‖J j‖ * ‖H j‖ * ‖S j‖) * ‖y‖ := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (hBound j) (norm_nonneg _)
-
-open scoped Matrix.Norms.L2Operator
-
-omit [DecidableEq α] in
-private theorem exists_eventually_boundary_lift_of_residual_resolution
-    [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
-    (A : MPTensor α (Fin D)) (B : ∀ j, MPTensor (Fin L → α) (Fin (dim j)))
-    (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
-    (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : BlocksNotGaugePhaseEquiv B)
-    (hSum : ∑ j, V j * (V j)ᴴ = 1)
-    (hInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
-    (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
-    (hQ : ∀ j r, IsOrthogonalProjection (Q j r))
-    (hGram : ∀ j r, ∑ τ : (Fin r → α), (Kraus.evalWord A (List.ofFn τ))ᴴ *
-      (V j * (V j)ᴴ) * Kraus.evalWord A (List.ofFn τ) = Q j r) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ N in atTop, ∀ r,
-      ∀ x ∈ ((groundSpace A (N * L + r)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap), ∃ u,
-        groundSpaceMapES A (N * L + r) u = x ∧ ‖u‖ ≤ C * ‖x‖ := by
-  classical
-  let c (j : ι) := ‖residualBoundaryEmbeddingES (V j)‖ *
-    (2 * ‖Ring.inverse (rectangularRightGramMetric D (ρ j))‖) *
-    (‖rectangularRightGramMetric D (ρ j)‖ + 2)
-  have hc (j : ι) : 0 ≤ c j := by dsimp only [c]; positivity
-  let C₀ : Matrix ι ι ℝ := fun i j => if i = j then 0 else 1
-  let ε : ℝ := 1 / (2 * (‖C₀‖ + 1))
-  have hε : 0 < ε := by dsimp only [ε]; positivity
-  have hSmall : ‖ε • C₀‖ ≤ 1 / 2 := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos hε]
-    dsimp only [ε]
-    rw [one_div_mul_eq_div]
-    apply (div_le_iff₀ (by positivity)).mpr
-    linarith [norm_nonneg C₀]
-  refine ⟨(2 * (∑ j, c j)) + 1, by positivity, ?_⟩
-  filter_upwards [Filter.eventually_all.2 fun j =>
-    (hP j).eventually_residualBoundaryGramInverse_properties (hρ j) A (V j)
-      (Q j) (hQ j) (hGram j),
-    Filter.eventually_all.2 fun i => Filter.eventually_all.2 fun j =>
-      Filter.eventually_all.2 fun hij =>
-        (hP i).eventually_norm_inner_blockedResidualBoundaryMapES_le_of_inequivalent
-          A A (V i) (V j) (hP j) (hρ i) (hρ j) (hDistinct.forall_ne_transport i j hij) hε]
-    with N hI hO
-  intro r x hx
-  let S (j : ι) := blockedResidualBoundaryMapES A L (B j) (V j) N r
-  let H (j : ι) := residualBoundaryGramInverse A (B j) (V j) (ρ j) (Q j r) N r
-  have hLower (v : ∀ j, (S j).range) :
-      (1 / 2 : ℝ) * (∑ j, ‖(v j : EuclideanSpace ℂ (Fin (N * L + r) → α))‖ ^ 2) ≤
-        ‖∑ j, (v j : EuclideanSpace ℂ (Fin (N * L + r) → α))‖ ^ 2 := by
-    have h := Submodule.norm_sum_sq_ge_of_overlapMatrix
-      (fun j => (v j : EuclideanSpace ℂ (Fin (N * L + r) → α))) (ε • C₀)
-      (fun i => by change ε * (if i = i then 0 else 1) = 0; simp)
-      (fun i j hij => by
-        change ‖⟪(v i : EuclideanSpace ℂ (Fin (N * L + r) → α)),
-          (v j : EuclideanSpace ℂ (Fin (N * L + r) → α))⟫_ℂ‖ ≤
-          (ε * (if i = j then 0 else 1)) *
-            ‖(v i : EuclideanSpace ℂ (Fin (N * L + r) → α))‖ *
-            ‖(v j : EuclideanSpace ℂ (Fin (N * L + r) → α))‖
-        simpa only [ite_eq_right hij, mul_one] using hO i j hij r _ (v i).property _ (v j).property)
-    exact (mul_le_mul_of_nonneg_right (by linarith : (1 / 2 : ℝ) ≤ 1 - ‖ε • C₀‖)
-      (Finset.sum_nonneg fun j _ => sq_nonneg _)).trans h
-  have hProj (j : ι) : (S j).comp ((H j).comp (S j).adjoint) = (S j).range.starProjection := by
-    apply ContinuousLinearMap.comp_supportedGramInverse_adjoint_eq_starProjection
-      (S j) (H j) (rectangularRowProjection (dim j) (Q j r))
-    · rw [← ContinuousLinearMap.star_eq_adjoint]
-      exact (rectangularRowProjection_isStarProjection (E := dim j) (hQ j r)).isSelfAdjoint.star_eq
-    · exact (hI j r).2.2.1
-    · exact (hI j r).2.2.2.1
-  have hBound (j : ι) : ‖residualBoundaryEmbeddingES (V j)‖ * ‖H j‖ * ‖S j‖ ≤ c j :=
-    mul_le_mul (mul_le_mul_of_nonneg_left (hI j r).2.2.2.2.1 (norm_nonneg _))
-      (hI j r).2.2.2.2.2 (norm_nonneg _) (mul_nonneg (norm_nonneg _) (by positivity))
-  have hx' : x ∈ ⨆ j, (S j).range := by
-    simpa only [S,
-      ← map_groundSpace_eq_iSup_range_blockedResidualBoundaryMapES A B V hSum hInt N r] using hx
-  obtain ⟨u, hu, hnorm⟩ := exists_boundary_lift_of_sector_lower_bound
-    (groundSpaceMapES A (N * L + r)) S (fun j => residualBoundaryEmbeddingES (V j)) H c hc
-    (fun j => (blockedResidualBoundaryMapES_eq_groundSpaceMapES_comp
-      A (B j) (V j) (hInt j) N r).symm)
-    hProj hBound hLower hx'
-  exact ⟨u, hu, hnorm.trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg x))⟩
-
-omit [DecidableEq α] in
 /-- Every sufficiently long original-chain boundary vector of a normalized
 periodic tensor has a uniformly bounded virtual preimage. This holds at all
 residue lengths, without injectivity of the full boundary map.
@@ -245,31 +72,26 @@ theorem IsPeriodic.exists_eventually_groundSpaceMapES_preimage_norm_le
           _).symm.toLinearMap), ∃ u, groundSpaceMapES A n u = x ∧ ‖u‖ ≤ C * ‖x‖ := by
   classical
   let _ : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
-  let _ : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  obtain ⟨dim, hdim, B, P, V, ρ, hP, hρ, hDistinct, hProj, hSum,
-    hShift, hIso, hV, hInt, hCoInt⟩ := hA.exists_cyclic_primitive_sector_resolution
-  let _ : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-  let Q (j : Fin m) (r : ℕ) := P (j - r • (1 : Fin m))
-  have hQ : ∀ j r, IsOrthogonalProjection (Q j r) :=
-    fun j r => hProj (j - r • (1 : Fin m))
-  have hGram (j : Fin m) (r : ℕ) :
-      (∑ τ : (Fin r → α), (Kraus.evalWord A (List.ofFn τ))ᴴ * (V j * (V j)ᴴ) *
-        Kraus.evalWord A (List.ofFn τ) : Matrix (Fin D) (Fin D) ℂ) = Q j r := by
-    simpa only [Q, hV] using
-      sum_word_conjTranspose_inverseCyclic_projection_mul_word A P hA.leftCanonical hShift j r
-  obtain ⟨C, hC, hLift⟩ := exists_eventually_boundary_lift_of_residual_resolution
-    A B V ρ hP hρ hDistinct
-    (by simpa only [hV] using hSum) hCoInt Q hQ hGram
-  refine ⟨C, hC, ?_⟩
-  obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.1 hLift
-  filter_upwards [Filter.eventually_ge_atTop (N₀ * m)] with n hn
-  have hq : N₀ ≤ n / m := (Nat.le_div_iff_mul_le hA.period_pos).2 hn
-  have heq : n / m * m + n % m = n := by
-    simpa only [Nat.mul_comm] using Nat.div_add_mod n m
-  rw [← heq]
-  exact hN₀ (n / m) hq (n % m)
+  obtain ⟨dim, hdim, B, P, V, ρ, hP, hρ, hDistinct, -, hSum, -, -, hV, hInt, -⟩ :=
+    hA.exists_cyclic_primitive_sector_resolution
+  let _ : ∀ j, NeZero (dim j) := fun j ↦ ⟨Nat.ne_of_gt (hdim j)⟩
+  choose C hC hLift using exists_eventually_boundary_lift_of_primitive_sectors
+    A B V ρ hP hρ hDistinct (by simpa only [hV] using hSum)
+  -- A length is a multiple of the period and one of finitely many remainders.
+  refine ⟨∑ r : Fin m, C r, Finset.sum_pos (fun r _ ↦ hC r) Finset.univ_nonempty, ?_⟩
+  have hdiv : Tendsto (· / m) atTop atTop := Nat.tendsto_div_const_atTop (NeZero.ne m)
+  filter_upwards [hdiv.eventually (eventually_all.2 fun r : Fin m ↦ hLift r)] with n hn
+  let r : Fin m := ⟨n % m, Nat.mod_lt n hA.period_pos⟩
+  have heq : n / m * m + r = n := Nat.div_add_mod' n m
+  have h := hn r (n / m * m) (Kraus.blockConfigEquiv α (n / m) m).symm
+    fun j ↦ evalWord_mul_eq_of_block_intertwine (hInt j) _
+  rw [heq] at h
+  intro x hx
+  obtain ⟨u, hu, hle⟩ := h x hx
+  exact ⟨u, hu, hle.trans (mul_le_mul_of_nonneg_right
+    (Finset.single_le_sum (f := fun r : Fin m ↦ C r) (fun r _ ↦ (hC r).le)
+      (Finset.mem_univ r)) (norm_nonneg x))⟩
 
-omit [DecidableEq α] in
 /-- Gauge-phase inequivalent normalized periodic tensors have uniformly
 vanishing overlaps between their original local boundary spaces. Their
 periods may differ. No inequivalence of blocked corners is assumed.
@@ -289,18 +111,8 @@ theorem IsPeriodic.eventually_norm_inner_map_groundSpace_le_of_inequivalent
   classical
   let _ : NeZero D := ⟨hA.bondDim_ne_zero⟩
   let _ : NeZero D₂ := ⟨hB.bondDim_ne_zero⟩
-  have hgap : Kraus.mixedMapSpectralRadius B A < 1 := by
-    by_cases hD : D₂ = D
-    · subst D₂
-      exact Kraus.mixedMapSpectralRadius_lt_one_of_irreducible_TP B A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB.irreducible)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible)
-        hB.leftCanonical hA.leftCanonical
-        (fun h => hDistinct rfl (gaugePhaseEquiv_of_krausGaugePhaseEquiv h))
-    · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP B A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily B hB.irreducible)
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hA.irreducible)
-        hB.leftCanonical hA.leftCanonical hD
+  have hgap := mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP B A
+    hB.irreducible hA.irreducible hB.leftCanonical hA.leftCanonical hDistinct
   obtain ⟨C, hC, hLiftA⟩ := hA.exists_eventually_groundSpaceMapES_preimage_norm_le
   obtain ⟨C₂, hC₂, hLiftB⟩ := hB.exists_eventually_groundSpaceMapES_preimage_norm_le
   have hDecay : Tendsto (fun n => C *
@@ -334,7 +146,6 @@ theorem IsPeriodic.eventually_norm_inner_map_groundSpace_le_of_inequivalent
     h.trans (hbound.trans (mul_le_mul_of_nonneg_right
       (mul_le_mul_of_nonneg_right hn.le (norm_nonneg x)) (norm_nonneg y)))
 
-omit [DecidableEq α] in
 /-- A finite family of pairwise gauge-phase inequivalent normalized periodic
 tensors has independent original-chain boundary spaces at every sufficiently
 large length. No common period or additional dimension hypothesis is needed.
@@ -358,8 +169,6 @@ theorem eventually_map_groundSpace_iSupIndep_of_isPeriodic
   exact fun i j hij => hn i j hij
 
 end MPSTensor
-
-end
 
 end PeriodicGroundSpaceIndependence
 
@@ -388,9 +197,9 @@ C1C2 and limP12.
 open scoped Matrix BigOperators InnerProductSpace Matrix.Norms.Frobenius ComplexOrder
 open Filter
 namespace MPSTensor
-variable {α : Type*} [Fintype α] [DecidableEq α] {D E D₂ F L : ℕ}
+variable {α : Type*} [Fintype α] {D E D₂ F L : ℕ}
 
-omit [DecidableEq α] [Fintype α] in
+omit [Fintype α] in
 /-- An isometric virtual embedding with the adjoint letter intertwiner
 places every sector boundary vector in the original boundary space.
 Source: arXiv:1708.00029, Lemma bdcf and equation Aoffdiag. -/
@@ -422,7 +231,6 @@ theorem map_groundSpace_le_of_isometric_cointertwiner [Finite α]
   rw [groundSpaceMapES_frobeniusEquivEuclidean_apply,
     groundSpaceMapES_frobeniusEquivEuclidean_apply, hEmbed]
 
-omit [DecidableEq α] in
 /-- Primitive corners of gauge-phase inequivalent normalized periodic
 original tensors cannot be gauge-phase equivalent at a common positive
 blocking length. Only one corner requires a primitive faithful witness.

@@ -84,18 +84,4 @@ theorem ScannerExponents.fixedWeightFour_transport_smallness_of_threshold_le
       ring
     _ ≤ ct := (div_le_iff₀ hKpos).2 hnum
 
-/-- Total weight four satisfies every fixed positive actual transport
-smallness threshold at the source's rounded squared-logarithmic radius.
-The physical dimension, radius coefficient, scanner exponents and transport
-threshold are fixed before the size. No sharp-margin condition is used.
-Source: `08-scanner.tex`, lines 49, 358--359 and 693--755, adc7f124. -/
-theorem ScannerExponents.exists_fixedWeightFour_transport_smallness
-    (X : ScannerExponents) {q : ℕ} (hq : 1 ≤ q)
-    {Cr ct : ℝ} (hCr : 0 ≤ Cr) (hct : 0 < ct) :
-    ∃ N : ℕ, 2 ≤ N ∧ ∀ n : ℕ, N ≤ n →
-      8 ≤ X.K n ∧ 0 < X.a 4 n ∧
-        X.a 4 n * transportLogDimBound q (roundedLogRadius Cr n) ≤ ct :=
-  ⟨_, by unfold fixedWeightTransportThreshold; omega,
-    fun _ => X.fixedWeightFour_transport_smallness_of_threshold_le hq hCr hct⟩
-
 end TNLean.PEPS.AreaLaw.Scan

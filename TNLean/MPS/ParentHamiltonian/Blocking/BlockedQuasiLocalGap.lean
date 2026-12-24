@@ -413,23 +413,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     (hker : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
         ((groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) :
-    ∃ γ : ℝ, 0 < γ ∧
-      ∀ φ : QuasiLocalAlgebra α →L[ℂ] ℂ,
-        φ ∈ parentGroundStateFace h → IsPureQuasiLocalState α φ →
-        ∀ (a : ℤ) {k : ℕ} (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-          0 < k → φ (quasiLocalIntervalObservable α a k X) = 0 →
-          ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-            Tendsto ℓ f atTop → Tendsto r f atTop →
-          ∃ e : ℂ, Tendsto (fun n => φ
-            (star (quasiLocalIntervalObservable α a k X) *
-              (quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                  ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian) *
-                quasiLocalIntervalObservable α a k X -
-                quasiLocalIntervalObservable α a k X *
-                  quasiLocalIntervalObservable α (a - (ℓ n : ℤ)) ((ℓ n + k) + r n)
-                    ((chainTranslates R ((ℓ n + k) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-            (γ : ℂ) * φ (star (quasiLocalIntervalObservable α a k X) *
-              quasiLocalIntervalObservable α a k X) ≤ e := by
+    ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   let K := R + L
   have hK : 0 < K := by dsimp [K]; omega
   have hcover : R + L ≤ K * L + 1 :=
@@ -462,9 +446,9 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
         (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero := by
     rw [hφj]
     exact (quasiLocalBlockingFunctional α L).symm_apply_apply _
-  intro a k X hk hcenter ι f ℓ r hℓ hr
+  intro a k X hk hcenter
   apply quasiLocalCommutator_limit_gap_of_blocking φ hφ.1.2.2 h hR hh hK hcover hφ.2 γ
-    (fun a' k' Y hk' hcenter' => ?_) hℓ hr a X hk hcenter
+    (fun a' k' Y hk' hcenter' => ?_) Filter.tendsto_fst Filter.tendsto_snd a X hk hcenter
   simpa only [hInv] using hGap j a' Y hk' (by simpa only [hInv] using hcenter')
 end MPSTensor
 

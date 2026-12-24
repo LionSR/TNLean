@@ -1,6 +1,7 @@
 \begin{lemma}[Common physical density with geometrically derived exterior walks]%
     \label{thm:peps_torus_simply_connected_physical_density}
-    \lean{TNLean.PEPS.IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected}
+    \lean{TNLean.PEPS.nonempty_torusCutCoordinates_of_isSimplyConnected,
+        TNLean.PEPS.IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected}
     \leanok
     \uses{def:peps_renyi_entropy}
     Work on a native torus with both dimensions at least three and
@@ -70,10 +71,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:peps_torus_physical_local_equivalence,thm:peps_torus_simply_connected_boundary_loops,thm:peps_torus_simply_connected_complement}
-    Derive the complementary winding loops from the simple
-    connectedness and apply
-    \ref{thm:peps_torus_physical_local_equivalence}.
+    \uses{thm:peps_torus_simply_connected_physical_density,thm:peps_pure_cut_local_equivalence}
+    The common physical reduced density of
+    Lemma~\ref{thm:peps_torus_simply_connected_physical_density} gives
+    $\widehat A\widehat A^\dagger=\widehat B\widehat B^\dagger$.
+    Multiplying by $O$ and taking traces gives the equality of expectations,
+    and Lemma~\ref{thm:peps_pure_cut_local_equivalence} gives the unitary.
 \end{proof}
 
 \begin{lemma}[Vacuum reduced density of a closed flux string]%

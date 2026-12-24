@@ -559,8 +559,7 @@ private lemma q23_elim_skew {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
         hv30Ne hB0S hB0v0 hMaS hMa0 hMaf hcMa hW0_prop hbt0 hgt0 hc0 hEx
 
 /-- **`S^3` invertibility for quintic `QuinticDimTwoStd` subspaces (`dim S ≥ 5`)**: produces an
-invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+invertible element in `S^3`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem exists_isUnit_mem_cube_of_quinticDimTwoStd
     {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hQ : QuinticDimTwoStd S) (hDim5 : 5 ≤ finrank ℂ S) :
@@ -671,7 +670,7 @@ theorem exists_isUnit_mem_cube_of_quinticDimTwoStd
 
 /-- **Word expansion for quintic dimension-2 `â` subspaces**: every irreducible `S ≤ M_5(ℂ)` in
 `CodimTwoStd` normal form with `dim â(S) = 2` satisfies `HasWordExpansion S`. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_codimTwoStd_dim_ahat_two_fin_five
     {S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)}
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),
@@ -701,7 +700,7 @@ theorem hasWordExpansion_of_codimTwoStd_dim_ahat_two_fin_five
 
 /-- **Word expansion for `(3, 1)`-compressed irreducible subspaces of `M_5(ℂ)`**: combines the
 `dim â(S) = 1`, `dim â(S) = 2`, and `dim â(S) ∈ {3, 4}` branches. Source context:
-arXiv:1708.00029, Theorem 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_compressed_three_one
     (S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ))
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),
@@ -733,8 +732,7 @@ theorem hasWordExpansion_of_compressed_three_one
 
 /-- **Word expansion for `(4, 2)`-compressed irreducible subspaces of `M_5(ℂ)`**: follows from
 `hasWordExpansion_of_compressed_three_one` via transpose duality (`compressed_transpose_rect`).
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_compressed_four_two
     (S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ))
     (hIrred : ∀ U : Submodule ℂ (Fin 5 → ℂ),

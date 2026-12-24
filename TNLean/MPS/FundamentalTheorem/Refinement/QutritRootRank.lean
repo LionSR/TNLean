@@ -407,8 +407,8 @@ theorem allSingular_classification_fin_three
 Combines invertibility for `d ≤ 2` (`exists_isUnit_mem_of_irreducible_le_two`) with the `M_3(ℂ)`
 all-singular classification (`allSingular_classification_fin_three`), `(2, 1)`-compressed expansion
 (`hasWordExpansion_of_compressed_pred_one`), and skew-symmetric expansion
-(`hasWordExpansion_of_equiv_skew`). Source context: arXiv:1708.00029, Theorem 4.1, lines 715--818;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+(`hasWordExpansion_of_equiv_skew`). Source context: arXiv:1708.00029, Theorem 4.1,
+lines 715--818. -/
 theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
     (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
@@ -436,8 +436,7 @@ theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
 
 /-- **Arbitrary-dimension word expansion for irreducible rank-`≤ 2` subspaces.** Every irreducible
 complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) whose elements all have rank at most `2` satisfies
-`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`HasWordExpansion S`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_irreducible_rank_le_two {d : ℕ}
     (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
     (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),

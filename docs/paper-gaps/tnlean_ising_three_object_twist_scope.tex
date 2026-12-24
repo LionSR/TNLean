@@ -5,7 +5,7 @@
 \input{command}
 \title{The Three-Object Ising Twist: Channels and Formal Scope}
 \author{}
-\date{2026-10-02}
+\date{2026-12-24}
 \begin{document}
 \maketitle
 \gapnote{scope-restriction}{open}
@@ -16,7 +16,7 @@ The Ising fusion rules and $F$-symbols are given in
 Ref.~\cite{Bultinck2017Anyons}, Appendix D.2. The weighted bond-object
 construction is a project example motivated by the question following
 Theorem 4.14 of Ref.~\cite{Cirac2016MPDO_arXiv}; it is not a tensor printed
-in either paper. Its local construction record is
+in either paper. Its construction record, kept outside this repository, is
 \path{Notes/OpenProblemsTN/checks/asym_ising_action_data.md}, sections
 0 and 1.4. The relevant equations are stated here independently of that
 local record.
@@ -36,17 +36,13 @@ $O_L(\widehat A_\sigma)^2=2^L(O_L(A_1)+O_L(A_\psi))$. Hence
 The same formula holds for traces along every nonempty word. It supplies
 four weighted normal blocks, namely $5\widehat A_\sigma$,
 $3\widehat A_\sigma$, $2\sqrt2 A_1$, and $2\sqrt2 A_\psi$.
-Asymmetric compression gives $40=4+4+3+3+26$, with twenty-six
-one-dimensional zero diagonal blocks in an upper-triangular presentation.
-An explicit change of auxiliary coordinates strengthens this to a block-diagonal
-presentation. It is the direct sum of the twenty-four-dimensional gauge for
-the two abelian bond objects and the sixteen-dimensional gauge for
-$\sigma\otimes\sigma$. The inverse of the latter is half its transpose.
-After separating the four active blocks from the twenty-six zero coordinates,
-the off-diagonal remainder vanishes. The left projection and right inclusion
-intertwine every letter with its weighted target. This statement concerns
-this explicit choice; the compression obtained only from the trace theorem
-need not be the same choice.
+The fusion tensors $V_s$ of the three fusion rules decompose every letter
+of the product as $\sum_sV_sC_s^{a}W_s$ over these four blocks $C_s$, with
+$W_sV_t=\delta_{st}\mathbf 1$. This gives a compression with
+$40=4+4+3+3+26$, that is, twenty-six one-dimensional zero diagonal blocks, and
+with vanishing remainder: the matrices $W_s$ and $V_s$ intertwine every letter
+with its weighted target. A compression obtained only from the trace theorem
+need not be this one.
 
 The three-term coefficient $5^L+3^L+2^L$ for a single $\sigma$ target,
 and the three-slot compression requested in issue 7833, are not the
@@ -86,8 +82,12 @@ At $(f,f')=(\sigma,\sigma)$ the stacked auxiliary dimension is $4096$,
 the alphabet has $25600$ letters, and the active targets have dimensions
 $48,48,48,48,64,64$. Direct exhaustive kernel evaluation of dense matrices
 at this size is not a suitable extension of the existing small examples.
-No exact full-tensor certificate is supplied here. The elimination plan is
-to define the reduced letters $X_f$ at the rational point, prove their
+No exact full-tensor certificate is supplied here. The entries of the
+reduced letters $X_f$ are given only in the external construction record
+cited above and not in this repository. Until they are recorded here,
+(\ref{eq:ising_full_boundary_fusion}) is a statement about unspecified
+tensors and cannot be formalized. The elimination plan is
+to record and define the reduced letters $X_f$ at the rational point, prove their
 fusion from the sparse Ising $F$-move identities and the register matrix-unit
 contraction, and then restore the outer register in
 (\ref{eq:ising_full_boundary}). Positivity, normalization and refinement
@@ -102,10 +102,7 @@ The local result is in
 \path{TNLean/MPS/Examples/Ising/IsingThreeObjectTwist.lean}:
 \leanid{IsingTwist.thetaThree_mpo_mul_isingSigma},
 \leanid{IsingTwist.isingBondObjectThree_trace_evalWord},
-\leanid{IsingTwist.isingBondObjectThree_compression_exists}, and
-\leanid{IsingTwist.isingBondObjectThree_z_eq}.
-The explicit split compression is in
-\path{TNLean/MPS/Examples/Ising/IsingThreeObjectGauge.lean}:
+\leanid{IsingTwist.isingBondObjectThree_z_eq},
 \leanid{IsingTwist.isingThreeSplitCompression},
 \leanid{IsingTwist.isingBondObjectThree_split_remainder},
 \leanid{IsingTwist.isingBondObjectThree_mul_right_eq_right_mul}, and

@@ -46,14 +46,13 @@ spanned by the periodic AKLT vector: the AKLT state is the unique ground state o
 The physical labelling \(0,1,2\leftrightarrow m=0,+1,-1\) is the convention fixed
 in `TNLean.MPS.Examples.Spin.SpinOne`.
 
-**Scope restriction (periodic chains, \(N\ge3\)):** the source fixes no boundary
-condition or chain length; the ground-state theorems here are proved on periodic
-chains of \(N\ge3\) sites, the range of the existing two-site uniqueness theorem
-`aklt_chainGroundSpace_two_eq_mpvSubmodule`. The open-chain polynomial ground
-energy and fourfold ground space are proved in `AKLTOpenPolynomialHamiltonian`;
-`AKLTSpinSectors` identifies the one-dimensional singlet and three-dimensional
-triplet for every \(N\ge2\). See
-`docs/paper-gaps/rmp_example_parent_hamiltonian_scope.tex`.
+**Chain lengths.** The source fixes no boundary condition or chain length. The uniqueness
+theorems here are for periodic chains of \(N\ge3\) sites. This bound is necessary: for \(N=2\)
+the two bond terms coincide, \(\mathbf S_0\cdot\mathbf S_1\) being symmetric in the two sites, so
+the ground space is the four-dimensional space of total spin \(0\) or \(1\). The open-chain
+polynomial ground energy and fourfold ground space are proved in `AKLTOpenPolynomialHamiltonian`;
+`AKLTSpinSectors` identifies the one-dimensional singlet and three-dimensional triplet for every
+\(N\ge2\).
 
 ## Main definitions
 * `MPSTensor.akltBondTerm` : the two-site term \(h\)

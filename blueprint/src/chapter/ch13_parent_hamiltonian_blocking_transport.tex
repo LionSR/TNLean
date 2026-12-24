@@ -89,14 +89,13 @@ the number $Np$ of original sites.
     (\ref{eq:coisometric_reconstruction_local_space}).
 \end{proof}
 
-\begin{lemma}[Local spaces of a blocked canonical tensor]
+\begin{lemma}[Blocked local spaces of canonical representatives]
     \label{lem:blocked_canonical_representative_local_space}
-    \lean{MPTensor.CanonicalFormData.%
-        groundSpace_block_eq_iSup_representatives}
+    \lean{MPTensor.CanonicalFormData.groundSpace_block_eq_iSup_representatives}
     \leanok
     \uses{def:ground_space_parent}
-    Let $(A_j)_{j=1}^g$ be the distinct BNT representatives
-    selected from explicit canonical-form data for $A$. Then, for $p,L\geq1$,
+    If $(A_j)_{j=1}^g$ are the distinct BNT representatives
+    selected from explicit canonical-form data for $A$, then, for $p,L\geq1$,
     \begin{align}
         G_L\!\left(A^{[p]}\right)
          & =\bigvee_{j=1}^{g}G_L\!\left(A_j^{[p]}\right).

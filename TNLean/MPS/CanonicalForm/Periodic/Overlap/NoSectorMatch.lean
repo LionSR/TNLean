@@ -316,16 +316,13 @@ private theorem gaugePhase_blockTensor_overlap_not_tendsto_zero_of_periodic
   have hm_norm_ne : ‖(m : ℂ)‖ ≠ 0 := by
     simpa using (Nat.cast_ne_zero.mpr (NeZero.ne m) : (m : ℂ) ≠ 0)
   have hζnorm : ‖ζ‖ = 1 := by
-    exact norm_eq_one_of_selfOverlap_scale_at_nonzero_limit
-      (A := Ablk) (B := Bblk) (ζ := ζ) hm_norm_ne
-      hA_self.norm hB_self.norm
-      (mpvOverlap_self_scale_of_mpv_eq_pow_mul (A := Ablk) (B := Bblk) (ζ := ζ) hmpv)
+    exact norm_eq_one_of_mpv_eq_pow_mul hm_norm_ne hA_self.norm hB_self.norm
+      fun N _ => hmpv N
   have hCrossNormEq : ∀ N,
       ‖mpvOverlap (α := (Fin m → α)) Ablk Bblk N‖ =
         ‖mpvOverlap (α := (Fin m → α)) Ablk Ablk N‖ := by
     intro N
-    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (A := Ablk) (B := Bblk)
-      (ζ := ζ) hmpv N]
+    rw [mpvOverlap_eq_star_pow_mul_self_of_mpv_eq_pow_mul (hmpv N)]
     simp [norm_pow, hζnorm]
   have hCrossNormZero : Tendsto
       (fun N => ‖mpvOverlap (α := (Fin m → α)) Ablk Bblk N‖)

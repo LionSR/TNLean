@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.BulkObservable.MultiblockLocalCommutatorGap
 import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 import TNLean.Algebra.InstanceShortcuts
@@ -72,9 +73,7 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
         ((groundSpace (toTensorFromBlocks (μ := μ) A) N).map (WithLp.linearEquiv 2 ℂ
             _).symm.toLinearMap)) :
     ∃ γ : ℝ, 0 < γ ∧
-      (∀ N : ℕ, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) z →
-          z = 0 ∨ (γ : ℂ) ≤ z) ∧
+      (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ j : Fin b, ∀ {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
       0 < k → observableInsertionExpectation (A j) (ρ j) X = 0 →
@@ -115,9 +114,7 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
     let ω := fun j => quasiLocalExpectation (A j) (hP j).norm (hP j).fixedPoint_psd
       (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero
     ∃ γ : ℝ, 0 < γ ∧
-      (∀ N : ℕ, ∀ z : ℂ, Module.End.HasEigenvalue
-        (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) z →
-          z = 0 ∨ (γ : ℂ) ≤ z) ∧
+      (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ (j : Fin b) (a : ℤ) {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
       0 < k → ω j (quasiLocalIntervalObservable α a k X) = 0 →

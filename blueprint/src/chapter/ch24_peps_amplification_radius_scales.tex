@@ -31,8 +31,7 @@
 \begin{lemma}[Uniform control of rounded collars]
     \label{thm:area_law_uniform_collar_threshold}
     \leanok
-    \lean{TNLean.PEPS.AreaLaw.Exponents.exists_collar_radius_threshold,
-        TNLean.PEPS.AreaLaw.Exponents.collar_add_radius_isLittleO}
+    \lean{TNLean.PEPS.AreaLaw.Exponents.collar_radius_lt_of_collarRadiusThreshold_le}
     \uses{thm:area_law_radius_exponent_gaps}
     For every $C\in\mathbb R$ and $\eta>0$, there is a threshold $N\ge2$ depending
     only on $C$ and $\eta$ such that
@@ -96,7 +95,7 @@ inputs.
 \begin{lemma}[A polynomial weight under a stretched exponential]
     \label{thm:area_law_amplification_poly_stretched_exp}
     \leanok
-    \lean{TNLean.PEPS.AreaLaw.exists_one_add_sq_mul_exp_neg_rpow_le}
+    \lean{TNLean.PEPS.AreaLaw.one_add_sq_mul_exp_neg_rpow_le_polyStretchedExpBound}
     Let $c,\alpha>0$. There is $B\ge1$, depending only on $c$ and $\alpha$,
     such that $(1+r)^2e^{-cr^\alpha}\le B$ for every $r\ge0$.
 \end{lemma}
@@ -111,7 +110,7 @@ inputs.
 \begin{lemma}[The scale choices]
     \label{thm:area_law_amplification_scale_bounds}
     \leanok
-    \lean{TNLean.PEPS.AreaLaw.amplification_scale_bounds}
+    \lean{TNLean.PEPS.AreaLaw.amplification_scale_bounds_of_threshold_le}
     \uses{def:area_law_amplification_time_radius}
     Let $g,c,\alpha>0$, let $v,C,C_0\ge0$ and let $K\ge1$ be an integer.
     Without any upper bound on $\mathcal I$, the explicit scale control of
@@ -143,7 +142,7 @@ inputs.
 \begin{lemma}[A good clock realization]
     \label{thm:area_law_amplification_good_realization}
     \leanok
-    \lean{TNLean.PEPS.AreaLaw.exists_good_realization}
+    \lean{TNLean.PEPS.AreaLaw.good_realization_of_threshold_le}
     \uses{def:area_law_amplification_time_radius}
     Let $g,c,\alpha,v,C,C_0,K$ be as in
     Lemma~\ref{thm:area_law_amplification_scale_bounds}. There are $C'>0$

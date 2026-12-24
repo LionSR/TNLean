@@ -107,21 +107,8 @@ abbrev SourceLabelMassAndDim {Λ : Finset (ℤ × ℤ)} {q : ℕ}
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (X : Finset ↥Λ)
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) X))
     (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) (P : Prop) : Prop :=
-  let β := fun _ : ↥Λ ↦ Fin q
-  let d := E.card
-  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-  let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-    compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-  let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-    (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
-  (∀ᶠ k : ℕ in atTop,
-    (2 * (((k + 1) ^ (d ^ 2) : ℕ) : ℝ))⁻¹ ≤
-      ‖WithLp.toLp 2
-        (((1 : Matrix (Fin k → ManyBody.ComplConfig β X)
-          (Fin k → ManyBody.ComplConfig β X) ℂ) ⊗ₖ
-          labelProj (copyPerm (Fin d) k) (ell k)) *ᵥ
-          (fun x : (Fin k → ManyBody.ComplConfig β X) ×
-            (Fin k → Fin d) ↦ ∏ i, ψ (x.1 i, x.2 i)))‖ ^ 2) ∧
+  let Sent := typicalCutEntropy Ωt X E
+  HasTypicalLabelMass Ωt X E ell ∧
   Asymptotics.IsLittleO atTop
     (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent) (fun k : ℕ ↦ (k : ℝ)) ∧
   P
@@ -133,7 +120,7 @@ Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 abbrev SourceRoughIntervalPoints {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZero q]
     [LinearOrder (AdmissibleSupport Λ R)] (h : PlaneInteraction Λ q R)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q))
-    (F : ScannerExponents) (J Δ P Cent eent C Cl Bsh W a : ℝ)
+    (F : ScannerExponents) (J Δ P C Cl Bsh W a : ℝ)
     (hm : 0 < S.m) (hM : 0 < S.M) (e : ℝ) (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q) (S.A.filter fun x ↦ x.val ∈ T)))
     (z : ℝ) (hd : 0 < E.card) (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k)))
@@ -149,7 +136,7 @@ abbrev SourceRoughIntervalPoints {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZer
   let ℓ := transportLogDimBound q S.r₀
   let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
     (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log q))
-  let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
+  let rate := transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent
   ∀ p₀ p₁ : ℝ, 0 < p₀ → p₀ < p₁ → p₁ < 1 → ∀ᶠ k : ℕ in atTop,
     ∃ s : Fin (S.n * S.m), ∃ p ∈ Set.Icc p₀ p₁,
       let Q := S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p
@@ -168,10 +155,10 @@ abbrev SourceRoughIntervalPoints {Λ T : Finset (ℤ × ℤ)} {q R : ℕ} [NeZer
 
 open Classical in
 /-- General-weight physical charge selection at scanner exponents `F`, size threshold `N`,
-target-budget constant `Ctarget`, transport constants `ct, Cent, eent`, and energy-cap
+target-budget constant `Ctarget`, and energy-cap
 constants `C, Cl`. Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and 399--533. -/
 abbrev SourceRoughDensityEnergyAt (q R : ℕ) [NeZero q]
-    (J Δ C_T C₁ P Ctr Ctarget ct Cent eent C Cl : ℝ)
+    (J Δ C_T C₁ P Ctr Ctarget C Cl : ℝ)
     (multiplicity N : ℕ) (F : ScannerExponents) : Prop :=
   ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F (fun n _ ↦ F.K n)
     fun _ T _ h S Ω ↦
@@ -185,7 +172,7 @@ abbrev SourceRoughDensityEnergyAt (q R : ℕ) [NeZero q]
         SourceLabelMassAndDim Ωt X E ell <|
           ∀ W : ℝ, 0 < W →
             let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀
-            a * ℓ ≤ ct →
+            a * ℓ ≤ transportThreshold →
             ∃ (b rem : ℕ → ℝ) (Cb cU cR Ci : ℝ),
               0 ≤ Cb ∧ 0 ≤ cU ∧ 0 ≤ cR ∧ 0 ≤ Ci ∧
               (∀ k, 0 ≤ b k) ∧ (∀ k, b k ≤ Cb * Real.log (k + 2)) ∧
@@ -193,37 +180,32 @@ abbrev SourceRoughDensityEnergyAt (q R : ℕ) [NeZero q]
               Tendsto (Real.bellOverlapRemainder E.card cU S.K) atTop (𝓝 0) ∧
               Tendsto (roughEndpointRemainder E.card cR S.K
                 (Ci + (2 * S.n * S.m : ℕ) * Cb)) atTop (𝓝 0) ∧
-              SourceRoughIntervalPoints h S Ω F J Δ P Cent eent C Cl Bsh W a hm hM e Ωt E z hd
+              SourceRoughIntervalPoints h S Ω F J Δ P C Cl Bsh W a hm hM e Ωt E z hd
                 ell rem Cb cU cR Ci fun _ _ _ hdef hnorm hupper ↦ hdef ∧ hnorm ∧ hupper
 
 open Classical in
 /-- Weight-four rough physical charge selection and two-sided rough norm comparisons at scanner
 exponents `F`, size threshold `N`, target-budget constant `Ctarget`, transport constants
-`ct, Cent, eent`, and energy-cap constants `C, Cl`.
+and energy-cap constants `C, Cl`.
 Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 abbrev SourceRoughComparisonAt (q R : ℕ) [NeZero q]
-    (J Δ C_T C₁ P Ctr Ctarget ct Cent eent C Cl : ℝ)
+    (J Δ C_T C₁ P Ctr Ctarget C Cl : ℝ)
     (multiplicity N : ℕ) (F : ScannerExponents) : Prop :=
   ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F (fun n _ ↦ F.K n)
-    fun Λ T _ h S Ω ↦
+    fun _ T _ h S Ω ↦
       ∀ Ce η : ℝ, (∀ j : ℕ, j ≤ F.L S.n →
         ManyBody.regionEntropy Ω (positiveDepthPrefix S.A S.depth (j : ℤ)) ≤
           Ce * ((S.n : ℝ) * (F.L S.n : ℝ) ^ η + S.n)) →
       2 * S.r₀ ≤ S.D → ∀ (_hDpos : 1 ≤ S.D) (_hDm : 4 * S.D ≤ S.m),
       let L := F.L S.n; let X := S.A.filter fun x ↦ x.val ∈ T
-      let β := fun _ : ↥Λ ↦ Fin q
       let Bsh := Ce * ((S.n : ℝ) * (L : ℝ) ^ η + S.n) + (S.n : ℝ) ^ (-247 : ℝ)
       HasSourceRoughReplicaWitness h J Δ C_T Ctarget S Ω L fun hm hM e Ωt E z hd ell ↦
         let d := E.card
-        let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
-        let ψ : ManyBody.ComplConfig β X × Fin d → ℂ := fun x ↦
-          compressedTypicalPureState ΩX E ((Finset.equivFin E).symm x.2, x.1)
-        let Sent := vonNeumannEntropy (Matrix.partialTraceLeft (Matrix.vecMulVec ψ (star ψ)))
-          (Matrix.posSemidef_vecMulVec_self_star ψ).partialTraceLeft.isHermitian
+        let Sent := typicalCutEntropy Ωt X E
         Asymptotics.IsLittleO atTop
           (fun k : ℕ ↦ Real.log (ell k).dim - (k : ℝ) * Sent) (fun k : ℕ ↦ (k : ℝ)) ∧
         let a := 4 / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀
-        a * ℓ ≤ ct →
+        a * ℓ ≤ transportThreshold →
         ∃ (b rem : ℕ → ℝ) (Cb cU cR Ci cL Cf : ℝ),
           0 ≤ Cb ∧ 0 ≤ cU ∧ 0 ≤ cR ∧ 0 ≤ Ci ∧ 0 ≤ cL ∧ 0 ≤ Cf ∧
           (∀ k, 0 ≤ b k) ∧ (∀ k, b k ≤ Cb * Real.log (k + 2)) ∧
@@ -232,7 +214,7 @@ abbrev SourceRoughComparisonAt (q R : ℕ) [NeZero q]
           Tendsto (roughEndpointRemainder d cR S.K
             (Ci + (2 * S.n * S.m : ℕ) * Cb)) atTop (𝓝 0) ∧
           Tendsto (roughLowerRemainder S.K cL Cf ell Sent) atTop (𝓝 0) ∧
-          SourceRoughIntervalPoints h S Ω F J Δ P Cent eent C Cl Bsh 4 a hm hM e Ωt E z hd
+          SourceRoughIntervalPoints h S Ω F J Δ P C Cl Bsh 4 a hm hM e Ωt E z hd
             ell rem Cb cU cR Ci fun k defect normSq hdef hnorm hupper ↦
               0 ≤ defect ∧ hdef ∧ hnorm ∧ hupper ∧
               ∀ τ : ℝ, 0 < τ → τ ≤ 1 / 2 →
@@ -241,20 +223,19 @@ abbrev SourceRoughComparisonAt (q R : ℕ) [NeZero q]
                     roughLowerRemainder S.K cL Cf ell Sent k ≤ -Real.log normSq / (k : ℝ)
 
 open Classical in
-/-- General-weight physical charge selection at arbitrary scanner exponents and explicit transport
-and truncation constants. One truncated ground vector and one Schmidt--Bell label sequence supply
+/-- General-weight physical charge selection at arbitrary scanner exponents and the explicit
+truncation constant. One truncated ground vector and one Schmidt--Bell label sequence supply
 the selected density, actual energy cap, and rough upper norm comparison for every `W > 0` with
-`W / K * ℓ ≤ ct`. Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and 399--533. -/
+`W / K * ℓ ≤ transportThreshold`. Source: `08-scanner.tex`, Proposition 9.2, lines 349--397 and
+399--533. -/
 theorem sourceTarget_selected_actualCharge_density_energy_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ) {ct Cent eent Cen een : ℝ}
-    (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
+    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ F : ScannerExponents,
-      SourceRoughDensityEnergyAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr) ct Cent eent
-        (actualChargeEnergyCoefficient q Ctr multiplicity Cen een)
-        (transportLogExponent een (een + 1 / 8)) multiplicity
+      SourceRoughDensityEnergyAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr)
+        (actualChargeEnergyCoefficient q Ctr multiplicity) actualChargeEnergyExponent multiplicity
         (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
           multiplicity P) F := by
   classical
@@ -283,7 +264,7 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   obtain ⟨hcard, hX, _, e, Ωt, htrgs, he0, he, _, htrace, _, _, hBX, htail, hwindow⟩ :=
     htarget Λ h hh hhJ S E₀ Ω F T hT hΩ hgap hspan hgraph hanchor hnT hr hsize hdepth hrows hclear
   obtain ⟨_, _, hcoefficient⟩ := F.actualCharge_energy_coefficients_of_threshold_le q hCtr hC₁
-    hC_T multiplicity P Cen een hnC Λ T hT R S rfl hmScale
+    hC_T multiplicity P hnC Λ T hT R S rfl hmScale
     (by simpa only [ScannerExponents.K, ScannerExponents.L, ← hmScale] using hKScale) hDScale hr
     hCeq hsize hgraph hdepth hclear hrows hmult
   refine ⟨hm, hM, hK8, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
@@ -293,15 +274,9 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   have hd : 0 < E.card := Finset.card_pos.mpr hwindow.2.2.2.2.1; refine ⟨hwindow, hd, ?_⟩
   have : NeZero E.card := NeZero.of_pos hd
   let d := E.card
-  let ΩX := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β X) Ωt
   let dims := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
   let energy := S.actualEnergyTerms h Ω J Δ L (fun _ ↦ d)
-  have hρ : ManyBody.regionState Ωt X = Matrix.partialTraceRight (Matrix.vecMulVec ΩX (star ΩX)) :=
-    ManyBody.regionState_eq_partialTraceRight_cutVector X Ωt
-  have hzEq : Matrix.IsHermitian.spectralRestrictionMass
-      (posSemidef_vecMulVec_self_star ΩX).partialTraceRight.isHermitian E = z := by
-    simp only [← hρ, z]
-  have hz := hzEq.symm ▸ hwindow.2.2.1
+  have hz := hwindow.2.2.1
   obtain ⟨ell, hphysical, hmass, hdim⟩ := exists_global_schmidtBellPrevector
     (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) Ωt e htrgs.1
     (ManyBody.mulVec_eq_of_groundSpace_eq_span htrgs.2.2) X E hz
@@ -311,7 +286,7 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
       globalReplicaCopiesEquiv β (Fin d) (Fin d) k); ξ ≠ 0 ∧ ‖ξ‖ ≤ 1 :=
     fun k hk ↦ ⟨(hphysical k hk).1, (hphysical k hk).2.1⟩
   refine ⟨ell, hpre, hmass, hdim, ?_⟩; intro W hW a ℓ hasmall
-  let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
+  let rate := transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent
   have ha : 0 < a := div_pos hW (Nat.cast_pos.mpr (by omega))
   have hWa : a * (S.K : ℝ) = W := div_mul_cancel₀ _ (Nat.cast_ne_zero.mpr (by omega))
   have hsh : ∀ j : Fin (L + 1),
@@ -325,9 +300,9 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   obtain ⟨cR, Ci, hcR, hCi, _, hend⟩ := eventually_actualScan_suppliedPrevector_endpoint_budget
     hT S hgraph hdepth hm hM a ha (show 0 < S.n by omega) (show S.r₀ ≤ S.D by omega) hDpos hDm
     L hKL hrows Ωt htrgs.1 E ell Bsh hsh hz (fun k hk ↦ (hpre k hk).2) hmass
-  simp only [hzEq, hWa] at hupper hend
+  simp only [hWa] at hupper hend
   obtain ⟨b, rem, Cb, hCb, hb0, hb, hrem0, hrem, hselect⟩ :=
-    actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransportBound htransport
+    actualCharges_selection_energy_planeDomainGraph
       (d := d) h hh hhJ Ω S hT hgraph hdepth hanchor hΔ hΩ hn2 hrD hDpos hDm
       hKL hCp hCm hrows hmult hclear ha hasmall
   refine ⟨b, rem, Cb, cU, cR, Ci, hCb, hcU, hcR, hCi, hb0, hb, hrem0, hrem, hlimU,
@@ -337,39 +312,39 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
   obtain ⟨hnonzero, hsym, heigen⟩ := augmented_prevector_properties_of_global q d k Ωt (ell k)
     (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (hphysical k hk).1 (hphysical k hk).2.2.1
   obtain ⟨s, p, hp, hQ, henergy⟩ := hselect pre k hk hsym hnonzero e heigen p₀ p₁ hp₀ hp₀₁ hp₁
-  have hrate : Cent * (k : ℝ) * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent = (k : ℝ) * rate := by
+  have hrate : transportEntropyConst * (k : ℝ) * a * S.K * a ^ (1 / 4 : ℝ) *
+      ℓ ^ transportEntropyExponent = (k : ℝ) * rate := by
     dsimp only [rate]; ring
   exact ⟨s, p, hp,
     selected_density_of_rough_endpoint (rate := rate) hk (show 0 < S.n by omega) hm
       (show 0 < S.D by omega) (show 0 < S.K by omega) ha hCp (sub_pos.mpr hp₀₁) hWa cR Ci Cb
       hendK.2 (hb k) (by simp only [ℓ] at hrate; simpa only [hrate] using hQ),
     S.actualCharge_defect_le_of_density_energy_bound_at_exponent hm hM s.val h Ω L hΔ F.ell W
-      Cen een _ _ P (rem k) e hW.le pre k p henergy (hcoefficient (fun _ ↦ d) J h hh hhJ Ω Δ
+      transportEnergyConst transportEnergyExponent _ _ P (rem k) e hW.le pre k p henergy
+          (hcoefficient (fun _ ↦ d) J h hh hhJ Ω Δ
         s.val (Nat.succ_le_of_lt s.isLt) W hW.le k pre hsym hnonzero p
         ⟨hp₀.trans_le hp.1, hp.2.trans_lt hp₁⟩),
     (hupperK s.val (Nat.succ_le_of_lt s.isLt) p).2⟩
 
 open Classical in
-/-- The rough-only physical source selection of
-`exists_sourceTarget_selected_actualCharge_rough_comparison` at the
-named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends
-only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
+/-- **Rough selection.** At arbitrary fixed scanner exponents and total weight four, one actual
+target-window vector and one physical label sequence give a selected charge with the rough norm
+comparison, at the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T +
+1)`, which depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 399--533 and 693--769. -/
 theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
     {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    {ct Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ F : ScannerExponents,
-      SourceRoughComparisonAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr) ct Cent eent
-        (actualChargeEnergyCoefficient q Ctr multiplicity Cen een)
-        (transportLogExponent een (een + 1 / 8)) multiplicity
+      SourceRoughComparisonAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr)
+        (actualChargeEnergyCoefficient q Ctr multiplicity) actualChargeEnergyExponent multiplicity
         (F.sourceRoughSelectionThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
           multiplicity P) F := by
   classical
   have hcore := sourceTarget_selected_actualCharge_density_energy_explicit hq R hJ hΔ hC_T hC₁
-    multiplicity hmultiplicity P htransport hCtrEq
+    multiplicity hmultiplicity P hCtrEq
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro F Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
@@ -403,35 +378,5 @@ theorem sourceTarget_selected_actualCharge_rough_comparison_explicit
   obtain ⟨s, p, hp, hdensity, hcap, hnorm, hupper⟩ := hkpoints
   have hlowerCharge := (hlower k hk s p).2.2
   exact ⟨s, p, hp, hdensity, hlowerCharge.2.1, hcap, hnorm, hupper, hlowerCharge.2.2⟩
-
-
-open Classical in
-/-- At arbitrary fixed scanner exponents and total weight four, one actual
-target-window vector and one physical label sequence give a selected density,
-its actual energy cap, and both rough comparisons at the same selected point.
-All outer constants and thresholds precede the physical instance. Source:
-`08-scanner.tex`, lines 399--533 and 693--769. -/
-theorem exists_sourceTarget_selected_actualCharge_rough_comparison
-    {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
-    {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
-    (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ) :
-    ∃ Ctr Ctarget ct Cent eent _Cen _een : ℝ,
-      0 < Ctr ∧ 0 < Ctarget ∧ 0 < ct ∧
-      ∀ F : ScannerExponents, ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧
-        ∃ N : ℕ, 2 ≤ N ∧
-        SourceRoughComparisonAt q R J Δ C_T C₁ P Ctr Ctarget ct Cent eent C Cl
-          multiplicity N F := by
-  obtain ⟨ct, Cent, eent, Cen, een, hct, htransport⟩ := exists_finiteFamilyTransportBound
-  let Ctr := latticeTruncationRadiusConstant R J Δ (C_T + 1)
-  have hCtr : 0 < Ctr := latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have hall := sourceTarget_selected_actualCharge_rough_comparison_explicit hq R hJ hΔ hC_T
-    hC₁ multiplicity hmultiplicity P htransport (Ctr := Ctr) rfl
-  have hcoeff := transport_coefficients_log_bound (NeZero.pos q) hCtr.le
-    (10 * (10 * (multiplicity : ℝ)) ^ (7 / 8 : ℝ) * |Cen|) een
-    (50 * (multiplicity : ℝ) * (2 : ℝ) ^ (1 / 8 : ℝ) * |Cen|) (een + 1 / 8)
-  exact ⟨Ctr, _, ct, Cent, eent, Cen, een, hCtr, one_pos.trans_le (le_max_left _ _), hct,
-    fun F => ⟨_, _, one_le_mul_of_one_le_of_one_le (by norm_num) hcoeff.1, hcoeff.2.1, _,
-      (le_max_left _ _).trans (le_max_left _ _), hall F⟩⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan

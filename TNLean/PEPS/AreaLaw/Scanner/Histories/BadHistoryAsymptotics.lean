@@ -8,7 +8,6 @@ module
 public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusAsymptotics
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryGeometricTail
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryPowerBound
-import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Arbitrary inverse-power decay of the actual finite bad-history bound
@@ -182,23 +181,6 @@ theorem badHistory_bound_le_rpow_of_threshold_le
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right hpref (Real.rpow_nonneg (Nat.cast_nonneg n) _)
     _ ≤ _ := CollarScan.badHistory_power_le hnR hc hJ'
-
-/-- The finite expression proved from actual ancestry is smaller than every
-fixed inverse power at the source scales, uniformly in the scanner and target. -/
-theorem eventually_badHistory_bound_le_rpow
-    {ell kappa mu Cr C1 Ct : ℝ} (hell : 0 < ell) (hkappa : 0 < kappa)
-    (hmu : mu < 1 - ell) (hCr : 0 < Cr) (hC1 : 0 < C1) (hCt : 0 ≤ Ct)
-    (multiplicity : ℕ) (p : ℝ) :
-    ∀ᶠ n : ℕ in atTop, ∀ (V : Type u) (I : Type v) (S : CollarScan V I) (t : ℕ),
-      S.n = n → S.m = ⌊(n : ℝ) ^ mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ kappa⌉₊ → S.r₀ = roundedLogRadius Cr n →
-      S.M = ⌈C1 * n * S.D⌉₊ → (t : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      ((S.K * 2 * (t + S.n * ⌊(n : ℝ) ^ (1 - ell)⌋₊) *
-        (n * S.m + 1) : ℕ) : ℝ) * S.geometricBadTail (n * S.m) multiplicity ≤
-        (n : ℝ) ^ (-p) :=
-  eventually_atTop.2 ⟨_, fun _ => badHistory_bound_le_rpow_of_threshold_le hell hkappa hmu
-    hCr hC1 hCt multiplicity p⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 

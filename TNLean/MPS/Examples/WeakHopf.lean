@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.WeakHopf.BellPairWeakHopf
 public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopf
+public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopfUnitObstruction
 
 /-!
 # Weak Hopf algebras of a Bell pair and of a finite set
@@ -17,7 +18,9 @@ lines 2463–2466). The first is `End(ℂ^r ⊗ ℂ^r)` with the Bell-pair comul
 Bell projector as canonical integral, represented on the state tensor `A^{ij} = E_{ij}/√r`,
 which is injective at one site. The second is the commutative and cocommutative algebra `ℂ^m`
 of functions on a finite set, a weak but not an ordinary Hopf algebra for `m ≥ 2`, whose
-average is the pinching by the represented idempotents.
+average is the pinching by the represented idempotents. For two points and the three blocks
+`|0⟩`, `|1⟩`, `|0⟩ + |1⟩`, injective only after blocking, the average of the support projection
+is strictly smaller than the support projection.
 
 ## General theorems instantiated
 
@@ -27,6 +30,8 @@ average is the pinching by the represented idempotents.
   compatible state): the average fixes the support projection `P_n` of the Bell-pair state,
   and the pinching fixes the support projection of every compatible state injective after
   blocking; GLM23, Appendix B, lines 2463–2466.
+* `MPOTensor.WeakHopfRepresentation.weakHopfAverage_starProjection_eq_self_iff` (the average
+  fixes `P_n` exactly when the unit fixes the support): it fails for the three blocks above.
 * `MPOTensor.WeakHopfRepresentation.weakHopfAverage_eq_sum` (the average as a sum over the
   integral): the explicit formulas `E_n(X) = r^{-2} tr(Q_n X) Q_n` and the pinching.
 * `MPSTensor.toMatrix'_parentInteraction_ne_zero` (parent interactions): the canonical parent

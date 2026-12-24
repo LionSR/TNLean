@@ -28,25 +28,18 @@ collar plus the doubled amplification radius stays below `u^β` with `β = β₀
 neighborhood of the collar lies in the ambient enlargement of `T` by the same width,
 so every remote set `E` avoids it.
 
-The auxiliary theorem `coarse_mutualInformation_le_of_sublinearCollarBound` retains the
-sublinear collar bound as an explicit premise. The physical collar estimate is proved in
-`TNLean.PEPS.AreaLaw.CollarEntropy.CollarInformation.PhysicalCollarInformation`. The theorems of
-`CoarseInformationFromGap` discharge this premise for the original Hamiltonian and gap
-parameters, including arbitrary common real translations of the coordinates. The reductions here
-are used by
-`CellConditionalInformationFromGap` for Lemma 3.2 and by `AngularInformationFromGap` for
-Proposition 3.4 of the polynomial-PEPS manuscript.
+The theorem `coarse_mutualInformation_le_of_sublinearCollarBoundAt` takes the collar bound and the
+amplification bound at given constants. Both are proved, and `CoarseInformationFromGap` supplies
+them: Proposition 3.1 is `coarse_mutualInformation_le` there, and on the open square grid
+`coarse_mutualInformation_le_square`.
 
 ## Main statements
 
 * `coarse_mutualInformation_le_of_sublinearCollarBoundAt`: Proposition 3.1 with the named
   exponent `β₀`, constant `max(C_a, 0)` and threshold `coarseInformationThreshold`, from the
   collar bound and the amplification bound at given constants and thresholds.
-* `coarse_mutualInformation_le_of_sublinearCollarBound`: Proposition 3.1 on every
-  finite induced domain, for every subset of `Λ ∩ T` in the first argument, assuming
-  the sublinear collar bound.
-* `coarse_mutualInformation_le_square_of_sublinearCollarBound`: the same on the
-  original open square grid, after a common translation of the lattice coordinates.
+* `collarAmplificationConstant`, `collarAmplificationThreshold`: the constants of the
+  amplification bound at a given collar constant.
 
 ## References
 
@@ -138,11 +131,7 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
     (hcol : SublinearCollarBoundAt q R J Δ D₀ Ctpl C N)
     (hamp : AmplificationBoundAt q R J Δ (max C 1) 1 Ca Na) (N₀ : ℕ) (A₀ : ℝ) :
     ∀ u : ℝ, coarseInformationThreshold Ctpl N₀ A₀ N Ca Na ≤ u →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ)
-        (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
+      ∀ (Λ : Finset (ℤ × ℤ)) (Ω : EuclideanSpace ℂ (↥Λ → Fin q)), IsPlaneGroundState R J Δ Ω →
         ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
           (∀ x ∈ T, ∀ y ∈ T, ((supDist x y : ℤ) : ℝ) ≤ A₀ * u) →
           ∀ X ⊆ Finset.univ.filter (fun x : ↥Λ ↦ x.val ∈ T),
@@ -178,13 +167,13 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
       (⌊(n : ℝ) ^ (1 - (Exponents.amplificationEpsilon : ℝ))⌋₊ : ℝ) + 2 * r <
         η * (n : ℝ) ^ (Exponents.beta : ℝ) :=
     fun _ hn r hr ↦ Exponents.collar_radius_lt_of_collarRadiusThreshold_le hηpos hn r hr
-  intro u hu Λ h hh hhJ E₀ Ω hΩ hgap hspan T hT hdiam X hX E hE
+  intro u hu Λ Ω hΩ T hT hdiam X hX E hE
   have huN : ((max (max N Na) (max N₃ 2) : ℕ) : ℝ) ≤ u := (le_max_left _ _).trans hu
   have huK : K ^ ε⁻¹ ≤ u := (le_max_right _ _).trans hu
   have hu2 : (2 : ℝ) ≤ u := le_trans (by exact_mod_cast (by omega :
     2 ≤ max (max N Na) (max N₃ 2))) huN
   have hu0 : 0 ≤ u := by linarith only [hu2]
-  have hnorm : ‖Ω‖ = 1 := hΩ
+  obtain ⟨-, -, -, -, hnorm, -⟩ := id hΩ
   -- An empty target forces an empty first system.
   rcases T.eq_empty_or_nonempty with rfl | hTne
   · have hX0 : X = ∅ := Finset.subset_empty.mp (hX.trans (by simp only [Finset.univ_eq_attach,
@@ -254,19 +243,13 @@ theorem coarse_mutualInformation_le_of_sublinearCollarBoundAt {q R : ℕ}
     intro x _ z hz
     rw [boundaryEndpoints_univ] at hz
     simp at hz
-  obtain ⟨hI, hXcut, hScut, hYcut, hcard⟩ :=
-    hcol n s₀ ((le_max_left _ _).trans ((le_max_left _ _).trans hnN)) Λ h hh hhJ E₀ Ω hΩ hgap hspan
-      Finset.univ Tt hsep hℓ
+  have hcollar := hcol n s₀ ((le_max_left _ _).trans ((le_max_left _ _).trans hnN)) Λ Ω hΩ
+    Finset.univ Tt hsep hℓ
   have hn0' : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  have hle (x : ℝ) (hx : 0 ≤ x) : C * x ≤ C₀ * x :=
-    mul_le_mul_of_nonneg_right (le_max_left _ _) hx
   -- Amplification.
   obtain ⟨r, hr, hout, -⟩ :=
-    hamp n hn2 ((le_max_right _ _).trans ((le_max_left _ _).trans hnN)) Λ h hh hhJ E₀
-        Ω hΩ hgap hspan
-      Finset.univ Tt.points (hcard.trans (hle _ (by positivity)))
-      (hXcut.trans (hle _ hn0')) (hYcut.trans (hle _ hn0')) (hScut.trans (hle _ hn0'))
-      (hI.trans (hle _ (by positivity)))
+    hamp n hn2 ((le_max_right _ _).trans ((le_max_left _ _).trans hnN)) Λ Ω hΩ
+      Finset.univ Tt.points (hcollar.mono (le_max_left _ _))
   -- The collar plus the doubled radius stays below `u^β`.
   have hrad : (⌊(n : ℝ) ^ (1 - ε)⌋₊ : ℝ) + 2 * r < u ^ β₀ := by
     have h := hN₃ n ((le_max_left _ _).trans ((le_max_right _ _).trans hnN)) r hr
@@ -326,58 +309,6 @@ theorem amplificationBoundAt_collarAmplification {q R : ℕ} {J Δ : ℝ} (hΔ :
       (collarAmplificationThreshold q R J Δ C) :=
   amplificationBoundAt_explicit (J := J) q R hΔ (lt_of_lt_of_le one_pos (le_max_right _ _)) 1
 
-/-- The constant and threshold of the sublinear collar bound of area-law Proposition 9.6,
-together with the amplification constant and threshold of Proposition 10.2 at the collar
-constant `max C 1` and the power `M = 1`, which are `collarAmplificationConstant` and
-`collarAmplificationThreshold`. Existential corollaries of the named-constant
-theorems, which take `SublinearCollarBoundAt` and `AmplificationBoundAt`, obtain both
-premises from it. Source: area-law Propositions 9.6 (`08-scanner.tex`, lines 808–827) and
-10.2 (`09-amplification.tex`, lines 261–296). -/
-theorem exists_sublinearCollarBoundAt_amplificationBoundAt {q R : ℕ} {J Δ D₀ Ctpl : ℝ}
-    (hΔ : 0 < Δ) (hcol : SublinearCollarBound q R J Δ D₀ Ctpl) :
-    ∃ C : ℝ, ∃ N : ℕ, ∃ Ca : ℝ, ∃ Na : ℕ, SublinearCollarBoundAt q R J Δ D₀ Ctpl C N ∧
-      AmplificationBoundAt q R J Δ (max C 1) 1 Ca Na := by
-  obtain ⟨C, N, hcol⟩ := hcol
-  exact ⟨C, N, _, _, hcol, amplificationBoundAt_collarAmplification hΔ C⟩
-
-/-- **Proposition 3.1 from the sublinear collar bound.** Fix the Hamiltonian parameters
-`q, R, J` and a gap `Δ > 0`, and assume the sublinear collar bound of area-law
-Proposition 9.6 for some template constants `D₀, Ctpl`. Fix `N₀` and `A₀`. There are
-`β < 1`, `C` and `u₀` such that for every scale `u ≥ u₀`, every finite induced domain
-`Λ`, every Hamiltonian of range `R` and bound `J` with a unit ground vector `Ω` and
-full-system gap `Δ`, every union `T` of at most `N₀` lattice boxes with
-`diam_∞ T ≤ A₀ u`, every subset `X` of `Λ ∩ T` and every physical set `E` with
-`dist_∞(E, T) > u^β`, one has `I_Ω(X : E) ≤ C`. The constants are chosen before `u`,
-the domain, the Hamiltonian, `T`, `X` and `E`.
-
-Every rectangle with arbitrary open or closed sides has a box as lattice sample
-(`isBoxUnion_of_ordConnected`), and an empty `T` is allowed. A common translation of
-the coordinates gives another domain, so it is covered as well. The constants are those of
-`coarse_mutualInformation_le_of_sublinearCollarBoundAt`, at the collar constant and threshold
-and at the amplification constant and threshold supplied by `amplificationBound`.
-
-This is a reduction: the sublinear collar bound is assumed, while the amplification
-proposition is the proved `amplificationBound`. Source: polynomial-PEPS
-Proposition 3.1, `02-information.tex` lines 91–145. -/
-theorem coarse_mutualInformation_le_of_sublinearCollarBound {q R : ℕ} {J Δ D₀ Ctpl : ℝ}
-    (hΔ : 0 < Δ) (hcol : SublinearCollarBound q R J Δ D₀ Ctpl) (N₀ : ℕ) (A₀ : ℝ) :
-    ∃ β : ℝ, β < 1 ∧ ∃ C u₀ : ℝ, ∀ u : ℝ, u₀ ≤ u →
-      ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
-          (_ : ∀ X, ‖h.term X‖ ≤ J) (E₀ : ℝ)
-        (Ω : EuclideanSpace ℂ (↥Λ → Fin q)),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
-          (∀ x ∈ T, ∀ y ∈ T, ((supDist x y : ℤ) : ℝ) ≤ A₀ * u) →
-          ∀ X ⊆ Finset.univ.filter (fun x : ↥Λ ↦ x.val ∈ T),
-          ∀ E : Finset ↥Λ,
-            (∀ t ∈ T, ∀ y ∈ E, u ^ β < ((supDist t y.val : ℤ) : ℝ)) →
-            ManyBody.regionMutualInformation Ω X E ≤ C := by
-  obtain ⟨C, N, Ca, Na, hcol, hamp⟩ :=
-    exists_sublinearCollarBoundAt_amplificationBoundAt hΔ hcol
-  exact ⟨_, beta_lt_one, _, _,
-    coarse_mutualInformation_le_of_sublinearCollarBoundAt hcol hamp N₀ A₀⟩
-
 /-- Mutual information is unchanged by relabeling the sites along a bijection, once both
 regions are relabeled. Source: polynomial-PEPS `01-preliminaries.tex`, lines 23–31. -/
 theorem finiteProductMutualInformation_relabel {V W : Type*} [Fintype V] [DecidableEq V]
@@ -389,76 +320,5 @@ theorem finiteProductMutualInformation_relabel {V W : Type*} [Fintype V] [Decida
       ManyBody.regionMutualInformation Ω X E := by
   simp only [ManyBody.regionMutualInformation, ← Finset.map_union,
     finiteProductEntropy_relabel]
-
-/-- **Proposition 3.1 on the square grid, from the sublinear collar bound.** Fix `q`,
-`J : ℝ` and `Δ > 0`, and assume the sublinear collar bound at range one. Fix `N₀` and
-`A₀`. There are `β < 1`, `C` and `u₀` such that for every scale `u ≥ u₀`, every open
-square of side `L`, every Hamiltonian of the model with a unit ground vector `Ω` and
-full-system gap `Δ`, every translation `c` of the lattice coordinates, every union `T`
-of at most `N₀` lattice boxes with `diam_∞ T ≤ A₀ u`, every set `X` of sites whose
-translated coordinates lie in `T`, and every set `E` of sites at sup-norm distance
-greater than `u^β` from `T`, one has `I_Ω(X : E) ≤ C`.
-
-This is a reduction: the sublinear collar bound is assumed. Source: polynomial-PEPS
-Proposition 3.1, `02-information.tex` lines 91–145. -/
-theorem coarse_mutualInformation_le_square_of_sublinearCollarBound {q : ℕ}
-    {J Δ D₀ Ctpl : ℝ} (hΔ : 0 < Δ)
-    (hcol : SublinearCollarBound q 1 J Δ D₀ Ctpl) (N₀ : ℕ) (A₀ : ℝ) :
-    ∃ β : ℝ, β < 1 ∧ ∃ C u₀ : ℝ, ∀ u : ℝ, u₀ ≤ u →
-      ∀ (L : ℕ) (h : SquareInteraction L q) (_ : h.hamiltonian.IsHermitian)
-          (_ : ∀ i, ‖h.term i‖ ≤ J) (E₀ : ℝ)
-          (Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))),
-        ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ Δ →
-        groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω} →
-        ∀ c : ℤ × ℤ, ∀ T : Finset (ℤ × ℤ), IsBoxUnion N₀ T →
-          (∀ x ∈ T, ∀ y ∈ T, ((supDist x y : ℤ) : ℝ) ≤ A₀ * u) →
-          ∀ X ⊆ Finset.univ.filter
-              (fun v : SquareLatticeVertex L L ↦ rectangleEmbedding v + c ∈ T),
-          ∀ E : Finset (SquareLatticeVertex L L),
-            (∀ t ∈ T, ∀ v ∈ E,
-              u ^ β < ((supDist t (rectangleEmbedding v + c) : ℤ) : ℝ)) →
-            ManyBody.regionMutualInformation Ω X E ≤ C := by
-  classical
-  obtain ⟨β, hβ, C, u₀, hmain⟩ :=
-    coarse_mutualInformation_le_of_sublinearCollarBound hΔ hcol N₀ A₀
-  refine ⟨β, hβ, C, u₀, fun u hu L h hh hhJ E₀ Ω hΩ hgap hspan c T hT hdiam X hX E hE ↦ ?_⟩
-  set σ := rectangleSiteEquiv L L
-  have hdist (x y : ℤ × ℤ) :
-      (supDist (x + -c) y : ℤ) = (supDist x (y + c) : ℤ) := by
-    simp only [natCast_supDist, Prod.fst_add, Prod.snd_add, Prod.fst_neg,
-      Prod.snd_neg]
-    congr 2 <;> ring_nf
-  have hdist' (x y : ℤ × ℤ) :
-      (supDist (x + -c) (y + -c) : ℤ) = (supDist x y : ℤ) := by
-    rw [hdist, neg_add_cancel_right]
-  obtain ⟨hΩ', hgap', hspan'⟩ := h.isGapped_toPlaneInteraction_hermitianPart hh hΩ hgap hspan
-  have h := hmain u hu (ManyBody.rectangularDomain L L)
-    (ManyBody.RectangleInteraction.toPlaneInteraction h.hermitianPart)
-    h.isHermitian_toPlaneInteraction_hermitianPart_term
-    (h.norm_toPlaneInteraction_hermitianPart_term_le hhJ) E₀
-    (ManyBody.rectangleAreaLawState Ω) hΩ' hgap' hspan'
-    (T.image fun t ↦ t + -c) (hT.translate (-c))
-    (by
-      simp only [Finset.mem_image]
-      rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-      rw [hdist']
-      exact hdiam x hx y hy)
-    (X.map σ.toEmbedding)
-    (by
-      intro y hy
-      obtain ⟨v, hv, rfl⟩ := Finset.mem_map.mp hy
-      have hv' := (Finset.mem_filter.mp (hX hv)).2
-      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_image.mpr
-        ⟨rectangleEmbedding v + c, hv', ?_⟩⟩
-      simp [σ])
-    (E.map σ.toEmbedding)
-    (by
-      simp only [Finset.mem_image, Finset.mem_map]
-      rintro _ ⟨t, ht, rfl⟩ _ ⟨v, hv, rfl⟩
-      rw [Equiv.toEmbedding_apply, rectangleSiteEquiv_val, hdist]
-      exact hE t ht v hv)
-  rwa [ManyBody.rectangleAreaLawState, show ManyBody.rectangleConfigurationEquiv L L q =
-    σ.arrowCongr (Equiv.refl (Fin q)) from rfl,
-    finiteProductMutualInformation_relabel] at h
 
 end TNLean.PEPS.Approximation
