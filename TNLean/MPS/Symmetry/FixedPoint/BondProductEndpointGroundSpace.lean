@@ -22,7 +22,7 @@ Schuch--Pérez-García--Cirac, arXiv:1010.3732, Section II.D.2.
 
 @[expose] public section
 
-open scoped Matrix MatrixOrder InnerProductSpace
+open scoped Matrix MatrixOrder ComplexOrder InnerProductSpace
 
 namespace MPSTensor
 
