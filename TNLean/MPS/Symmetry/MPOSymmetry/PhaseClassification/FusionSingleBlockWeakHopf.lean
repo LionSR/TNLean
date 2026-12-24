@@ -105,8 +105,8 @@ theorem mbSingleWeakHopfBasis_apply (p : MultiBlockWeakHopfBasisIdx (singleMBMul
   ext q
   simp only [mbSingleWeakHopfBasis, Module.Basis.repr_self, Finsupp.single_apply,
     Module.Basis.ofEquivFun_repr_apply]
-  change (if p = q then (1 : ℂ) else 0) = mbWeakHopfDual q (mbWeakHopfUnit p)
-  simp [mbWeakHopfDual, mbWeakHopfUnit_apply]
+  change (if q = p then (1 : ℂ) else 0) = mbWeakHopfDual q (mbWeakHopfUnit p)
+  simp [mbWeakHopfDual, mbWeakHopfUnit_apply, eq_comm]
 
 theorem mbSingleLinear_apply_eq_sum {V : Type*} [AddCommGroup V] [Module ℂ V]
     (f : MultiBlockWeakHopfAlg (singleMBMult m) →ₗ[ℂ] V)
