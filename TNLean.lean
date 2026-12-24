@@ -371,6 +371,7 @@ public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.CanonicalForm.BlockSeparation.FirstSiteInsertion
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.BondOne
 public import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 public import TNLean.MPS.CanonicalForm.Correlation.FiniteRingCorrelationLimit
@@ -2251,6 +2252,7 @@ public import TNLean.MPS.Tensor.Words.CyclicRotation
 public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Tensor.Words.CyclicTraceForcedBond
 public import TNLean.MPS.Tensor.Words.LetterScaledNormality
+public import TNLean.MPS.Tensor.Words.LetterSpan
 public import TNLean.MPS.Tensor.Words.OneSidedInverse
 public import TNLean.MPS.Tensor.Words.ScaledNormality
 public import TNLean.MPS.Tensor.Words.SplitIndexTrace

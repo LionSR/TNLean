@@ -14,9 +14,9 @@ public import TNLean.Algebra.ComplexOfInt
 public import TNLean.MPS.FundamentalTheorem.Compression.RingEmbedding
 public import QICLean.Algebra.Combinatorics.ZModIntCast
 import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
-import QICLean.Algebra.Matrix.MatrixSingleSpan
 import TNLean.MPS.Examples.CZX.Gauging.CZXGHZAction
 import TNLean.MPS.FundamentalTheorem.OperatorGroup.AssociatorToolkit
+import TNLean.MPS.Tensor.Words.LetterSpan
 
 /-!
 # The anomaly and the L-symbols of the blocked CZX matrix product unitary
@@ -445,15 +445,9 @@ theorem block_apply (x : Multiplicative (ZMod 2)) (i : Fin 4) :
   reindexPhysical_block_ghzSectorTensor_apply _ i
 
 /-- Both blocked GHZ sectors are normal: one letter is the identity. -/
-theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) := by
-  refine ⟨1, one_pos, Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_⟩
-  have hij : Matrix.single i j (1 : ℂ) = 1 := by
-    ext r c
-    simp [Subsingleton.elim i r, Subsingleton.elim j c, Subsingleton.elim r c, Matrix.one_apply]
-  rw [hij]
-  refine Submodule.subset_span ⟨fun _ ↦ finProdFinEquiv (Multiplicative.toAdd x,
-    Multiplicative.toAdd x), ?_⟩
-  simp [block_apply]
+theorem block_isNormal (x : Multiplicative (ZMod 2)) : Kraus.IsNormal (block x) :=
+  isNormal_of_bondOne (finProdFinEquiv (Multiplicative.toAdd x, Multiplicative.toAdd x))
+    (by simp [block_apply])
 
 private theorem evalWord_blockedSector (x : Fin 2) (w : List (Fin 4)) :
     Kraus.evalWord (blockedSector x) w =
