@@ -99,6 +99,26 @@ abbrev Cfg (d N : ℕ) := Fin N → Fin d
 viewed as an `ℓ²` space over configurations. -/
 abbrev MPVSpace (α : Type*) (N : ℕ) := EuclideanSpace ℂ (Fin N → α)
 
+section Sums
+
+variable {α : Type*} [Fintype α] {M : Type*} [AddCommMonoid M]
+
+/-- A sum over two-site configurations is a double sum over the two letters. -/
+theorem sum_cfg_two (f : (Fin 2 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
+  rw [← (finTwoArrowEquiv α).symm.sum_comp, Fintype.sum_prod_type]
+  rfl
+
+/-- A sum over three-site configurations is a triple sum over the three letters. -/
+theorem sum_cfg_three (f : (Fin 3 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, ∑ c, f ![a, b, c] := by
+  classical
+  rw [← (Fin.consEquiv fun _ : Fin 3 => α).sum_comp, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  rw [sum_cfg_two]
+  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
+  congr 1
+
+end Sums
+
 variable {α : Type u} [Fintype α]
 
 /-- The MPV coefficients of `A` at system size `N`, as an element of the Hilbert space

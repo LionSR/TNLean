@@ -280,16 +280,6 @@ theorem torusRectanglePerimeterEdge_boundary (xStart yStart w h : ℕ)
   · exact rectangle_boundary_left xStart yStart w h hw hx hy hwp
       (i.val - (2 * w + h)) (by omega)
 
-private theorem rectangle_cast_eq_iff {n : ℕ} [NeZero n]
-    {a b : ℕ} (ha : a < n) (hb : b < n) :
-    (a : ZMod n) = (b : ZMod n) ↔ a = b := by
-  constructor
-  · intro h
-    have hv := congrArg ZMod.val h
-    simpa only [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] using hv
-  · rintro rfl
-    rfl
-
 /-- No actual crossing bond is repeated by the clockwise numbering. -/
 theorem torusRectanglePerimeterEdge_injective (xStart yStart w h : ℕ)
     (hw : 0 < w) (hh : 0 < h) (hx : xStart + w ≤ width) (hy : yStart + h ≤ height)
@@ -310,8 +300,8 @@ theorem torusRectanglePerimeterEdge_injective (xStart yStart w h : ℕ)
   all_goals try exact (hys he.2.symm).elim
   all_goals
     rcases he with ⟨he1, he2⟩
-    try rw [rectangle_cast_eq_iff (by omega) (by omega)] at he1
-    try rw [rectangle_cast_eq_iff (by omega) (by omega)] at he2
+    try rw [small_natCast_eq_iff (by omega) (by omega)] at he1
+    try rw [small_natCast_eq_iff (by omega) (by omega)] at he2
     omega
 
 /-- The clockwise numbering is a bijection onto the actual crossing bonds.
@@ -409,7 +399,7 @@ def torusRectanglePerimeterCorner (xStart yStart w h : ℕ)
   ((xStart : ZMod width) + ((rectanglePerimeterCorner w h i).1 : ZMod width),
     (yStart : ZMod height) + ((rectanglePerimeterCorner w h i).2 : ZMod height))
 
-omit [Fact (2 < width)] [Fact (2 < height)] in
+omit [NeZero width] [NeZero height] [Fact (2 < width)] [Fact (2 < height)] in
 /-- Proper rectangle side lengths keep all perimeter plaquette corners
 separate even when the rectangle meets the coordinate seam. -/
 theorem torusRectanglePerimeterCorner_injective (xStart yStart w h : ℕ)
@@ -423,8 +413,8 @@ theorem torusRectanglePerimeterCorner_injective (xStart yStart w h : ℕ)
   have h1 := add_left_cancel (congrArg Prod.fst hij)
   have h2 := add_left_cancel (congrArg Prod.snd hij)
   apply Prod.ext
-  · exact (rectangle_cast_eq_iff (by omega) (by omega)).mp h1
-  · exact (rectangle_cast_eq_iff (by omega) (by omega)).mp h2
+  · exact (small_natCast_eq_iff (by omega) (by omega)).mp h1
+  · exact (small_natCast_eq_iff (by omega) (by omega)).mp h2
 
 /-! ### `SimpleDualBoundary` for bounded coordinate rectangles -/
 

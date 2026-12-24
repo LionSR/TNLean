@@ -58,28 +58,6 @@ namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-section Sums
-
-variable {M : Type*} [AddCommMonoid M]
-
-omit [DecidableEq α] in
-/-- A sum over two-site configurations is a double sum over the two letters. -/
-theorem sum_cfg_two (f : (Fin 2 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, f ![a, b] := by
-  rw [← (finTwoArrowEquiv α).symm.sum_comp, Fintype.sum_prod_type]
-  rfl
-
-omit [DecidableEq α] in
-/-- A sum over three-site configurations is a triple sum over the three letters. -/
-theorem sum_cfg_three (f : (Fin 3 → α) → M) : ∑ σ, f σ = ∑ a, ∑ b, ∑ c, f ![a, b, c] := by
-  classical
-  rw [← (Fin.consEquiv fun _ : Fin 3 => α).sum_comp, Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun a _ => ?_
-  rw [sum_cfg_two]
-  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => ?_
-  congr 1
-
-end Sums
-
 /-- The adjoint of the boundary parametrization \(\Gamma_n\) for the Hilbert--Schmidt inner product:
 \(\psi \mapsto \sum_\tau \psi(\tau) (A^\tau)^\dagger\). -/
 noncomputable def groundSpaceMapAdjoint (A : MPTensor α (Fin D)) (n : ℕ) :

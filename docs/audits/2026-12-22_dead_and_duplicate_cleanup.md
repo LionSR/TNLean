@@ -375,6 +375,32 @@ After the merge of main at `cac6d455`.
 - **Shared within the library.** The adjoint of the complex image of an integer matrix is one
   lemma beside the image, in place of private copies in the AKLT and cluster examples.
 
+## Ninth pass
+
+After the merge of main at `d17a7ee5`, which pins QICLean at `7bde791f`.
+
+- **Private copies of public lemmas.** In the even-rank conjugation classification, four private
+  helpers were QICLean's `Matrix.det_mul_swap_eq`, `Matrix.det_mul_submatrix` and
+  `Matrix.det_submatrix_mul` and Mathlib's `Matrix.map_mul`, restated for a product given entry by
+  entry; the cut matrix of a placed operator is QICLean's
+  `ManyBody.cutMatrix_place_mulVec`, which also proves the public `cutMatrix_localLift`.
+- **Moved to where both users see them.** Three lemmas moved down to the module that defines
+  what they are about, so that private copies in modules not importing their old home could go:
+  the independence of directed transport from the adjacency proof
+  (`regularDirectedTransport_eq_of_endpoints`, beside the definition), the injectivity of the
+  cast to `ZMod n` below `n` (`small_natCast_eq_iff`, into the torus lattice graph; two copies in
+  the CZX boundary modules), and the sums over two- and three-site configurations
+  (`sum_cfg_two`, `sum_cfg_three`, beside `Cfg`; a private copy in the AKLT Hamiltonian and an
+  inline one in the PVBS gap). The vanishing of all `2 × 2` minors as a bound on the rank
+  (`finrank_range_le_one_of_two_minor`) moved into the rank-two compression module, where the
+  two-row case is now a corollary of it instead of a second proof.
+- **Hypotheses the proofs do not need.** Canonical form of an MPU survives attaching an ancilla
+  and blocking without the instance hypotheses `[NeZero D]`, `[NeZero d]` and `[Nonempty α]`:
+  bond dimension zero and an empty alphabet are handled inside the three theorems, so the private
+  wrappers that did this in the balanced-ancilla module are gone. Four boundary lemmas of the CZX
+  examples no longer carry `[NeZero height]` or `[NeZero width]`, which only the removed copies of
+  the cast lemma had used.
+
 ## Kept although unused
 
 - Counterexamples and the named endpoints of a development, among them
