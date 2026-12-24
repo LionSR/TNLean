@@ -104,24 +104,25 @@ lemma akltTensor_conjTranspose (k : Fin 3) :
     ext a b <;> fin_cases a <;> fin_cases b <;>
     simp [Matrix.conjTranspose_apply, star_one, star_zero, star_neg]
 
+/-- The AKLT transfer map in matrix entries: off-diagonal entries are multiplied by `-1/3`, and the
+diagonal entries are mixed. -/
+theorem aklt_transferMap_apply (X : Matrix (Fin 2) (Fin 2) ℂ) :
+    Kraus.mapLM akltTensor X =
+      !![(X 0 0 + 2 * X 1 1) / 3, -X 0 1 / 3; -X 1 0 / 3, (2 * X 0 0 + X 1 1) / 3] := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by simpa using Complex.ofReal_sqrt_sq 2 (by norm_num)
+  have h3 : ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ ^ 2 = 1 / 3 := by
+    rw [inv_pow]; simpa using congrArg (·⁻¹) (Complex.ofReal_sqrt_sq 3 (by norm_num))
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, akltTensor, Matrix.mul_apply, Fin.sum_univ_two, div_eq_mul_inv] <;>
+    grind
+
 /-- The identity is a fixed point of the AKLT transfer map: `E(I) = I`. -/
 theorem aklt_transferMap_one :
     Kraus.mapLM akltTensor 1 = 1 := by
+  rw [aklt_transferMap_apply]
   ext i j
-  simp only [Kraus.transferMap_apply, Fin.sum_univ_three, Matrix.add_apply,
-    akltTensor_conjTranspose]
-  fin_cases i <;> fin_cases j <;>
-    simp only [akltTensor, one_div, Complex.ofReal_inv, smul_of, smul_cons,
-      smul_eq_mul, mul_one, mul_zero, Matrix.smul_empty, mul_neg,
-      Fin.zero_eta, Fin.isValue, Fin.mk_one, Matrix.mul_apply, of_apply, cons_val',
-      cons_val_fin_one, cons_val_zero, cons_val_one, Fin.sum_univ_two,
-      zero_mul, add_zero, zero_add, Complex.ofReal_div, neg_smul, neg_of,
-      neg_cons, neg_zero, Matrix.neg_empty, ne_eq, zero_ne_one, one_ne_zero,
-      not_false_eq_true, one_apply_eq, one_apply_ne, neg_mul, neg_neg] <;> (
-      rw [div_mul_div_comm, ← _root_.mul_inv_rev, ← sq, ← sq,
-        Complex.ofReal_sqrt_sq 3 (by positivity),
-        Complex.ofReal_sqrt_sq 2 (by positivity)]
-      norm_num)
+  fin_cases i <;> fin_cases j <;> norm_num
 
 /-! ### Normality (2-block injectivity) -/
 
