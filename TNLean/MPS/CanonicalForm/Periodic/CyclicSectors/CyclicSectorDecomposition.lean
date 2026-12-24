@@ -31,15 +31,14 @@ The file therefore
 3. proves that the resulting sector blocks are primitive and
    tensor-irreducible.
 
-The bulk of the projection-multiplicativity and orbit-lift
+The bulk of the projection-multiplicativity and orbit-sum
 arguments are internal to the period-removal step; they are not
 exposed as independent results of CPSV.
 
 It also contains the following results.
 
-* `MPSTensor.cyclic_projection_ne_zero_of_sum_one`,
-  `MPSTensor.compressedTensor_adjointTransferMap_cornerBridge`: corner bridge for compressed cyclic
-  sectors.
+* `MPSTensor.compressedTensor_adjointTransferMap_cornerBridge`: corner bridge for compressed
+  cyclic sectors.
 
 ## References
 
@@ -67,53 +66,12 @@ intertwines the two transfer maps.
 
 ### Main results
 
-* `MPSTensor.cyclic_projection_ne_zero_of_sum_one` — a family summing to the
-  identity whose members a linear map permutes cyclically has no zero member.
 * `MPSTensor.compressedTensor_adjointTransferMap_cornerBridge` — primitivity and
   irreducibility of the corner restriction pass to the compressed tensor's
   adjoint transfer map.
 -/
 
 namespace MPSTensor
-
-/-- If cyclic projections sum to `1`, then none of the summands can vanish. -/
-theorem cyclic_projection_ne_zero_of_sum_one
-    {m D : ℕ} [NeZero m] [NeZero D]
-    {T : MatrixEnd D} {P : Fin m → MatrixAlg D}
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hCyclic : ∀ k, T (P (k + 1)) = P k) :
-    ∀ k, P k ≠ 0 := by
-  by_contra! hzero
-  obtain ⟨k₀, hk₀⟩ := hzero
-  have hback : ∀ j : Fin m, P (j + 1) = 0 → P j = 0 := by
-    intro j hj
-    rw [← hCyclic j, hj, map_zero]
-  have hall : ∀ j : Fin m, P j = 0 := by
-    suffices hs : ∀ n : ℕ, n < m → ∀ j : Fin m,
-        (k₀ - j).val = n → P j = 0 by
-      intro j
-      exact hs _ (k₀ - j).isLt j rfl
-    intro n
-    induction n with
-    | zero =>
-        intro _ j hj
-        have : k₀ - j = 0 := by
-          ext
-          simp only [Fin.coe_ofNat_eq_mod, Nat.zero_mod, Fin.val_eq_zero_iff] at hj ⊢
-          exact hj
-        have : k₀ = j := sub_eq_zero.mp this
-        subst this
-        exact hk₀
-    | succ n ih =>
-        intro hd j hj
-        apply hback j
-        apply ih (by omega) (j + 1)
-        have h_eq : k₀ - (j + 1) = (k₀ - j) - 1 := by abel
-        rw [h_eq, Fin.val_sub_one_of_ne_zero (by intro h; simp [h] at hj)]
-        omega
-  exact absurd
-    (show (∑ k : Fin m, P k) = 0 from Finset.sum_eq_zero (fun k _ => hall k))
-    (by rw [hPsum]; exact one_ne_zero)
 
 /-- **Compression-transfer comparison theorem.**
 
@@ -321,118 +279,11 @@ The remaining theorems in this section prove that the cyclic-sector
 blocks produced by period removal are primitive and tensor-irreducible.
 These are internal lemmas that close the orbit-sum / corner-compression
 argument; they are not independent results of CPSV.
-
-The sequence of theorems proceeds through progressively weaker
-hypotheses (corner-irreducible → proj-step → fixed-algebra-rigidity
-→ scalar-blocked-fixed-points) until the unconditional form
-`primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking`
-is reached.  Only the unconditional form and the top-level existence theorem
-`exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducibleFamily`
-are used in the canonical-form proof.
 -/
 
-/-- Transport corner primitivity and corner irreducibility of the blocked adjoint
-transfer map to the compressed cyclic-sector tensors.
-
-The only remaining hypothesis beyond the cyclic-sector decomposition data is the
-corner irreducibility theorem for `((Kraus.mapLM A†)^m)` on each projection
-`P k`. In particular, this theorem isolates the orbit-sum / `hProjStep` part of
-the non-periodic proof chain from the subsequent compression-transport
-step. -/
-private theorem
-    primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking_of_cornerIrreducible
-    {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
-    (A : MPTensor α (Fin D))
-    (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    {γ : ℂ}
-    (hγprim : IsPrimitiveRoot γ m)
-    (hperiph :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
-        Set.range (fun j : Fin m => γ ^ (j : ℕ)))
-    {dim : Fin m → ℕ}
-    (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-    (P : Fin m → MatrixAlg D)
-    (φ : (k : Fin m) →
-      Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k))
-    (hPproj : ∀ k, IsOrthogonalProjection (P k))
-    (hPsum : ∑ k : Fin m, P k = 1)
-    (hcyclic :
-      ∀ k : Fin m,
-        Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k)
-    (hIntertwine :
-      ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-            (fun i => (blocks k i)ᴴ) X)).val =
-          Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-            (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val))
-    (hMul :
-      ∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k (X * Y)).val = (φ k X).val * (φ k Y).val)
-    (hStar :
-      ∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-        (φ k Xᴴ).val = ((φ k X).val)ᴴ)
-    (hNondeg : ∀ k, dim k ≠ 0)
-    (hCornerIrr :
-      ∀ k : Fin m,
-        IsIrreducibleOnCorner
-          (P k)
-          ((Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) ^ m)) :
-    ∀ u : Fin m,
-      _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
-        Kraus.IsIrreducibleFamily (blocks u) := by
-  let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
-  have hMulLeft := cyclic_projection_mul_left (A := A) (m := m) hTP P hPproj hcyclic
-  have hMulRight := cyclic_projection_mul_right (A := A) (m := m) hTP P hPproj hcyclic
-  have hPne : ∀ k : Fin m, P k ≠ 0 :=
-    cyclic_projection_ne_zero_of_sum_one hPsum hcyclic
-  intro u
-  have : NeZero (dim u) := ⟨hNondeg u⟩
-  let hInv : PreservesCorner (P u) (T ^ m) :=
-    preserves_corner_pow_of_cyclic_decomp (T := T) P hPproj hPsum hcyclic hMulLeft hMulRight u
-  have hCornerPrim : _root_.IsPrimitive (cornerRestriction (P u) (T ^ m) hInv) :=
-    isPrimitive_restriction_of_cyclic_decomp (T := T)
-      hγprim hperiph P hPproj hPsum hcyclic hMulLeft hMulRight hPne u
-  have hTpow :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-        (fun i => (Kraus.block A m i)ᴴ) = T ^ m := by
-    ext X : 1
-    exact transferMap_adjoint_blocked_eq_pow A m X
-  obtain ⟨hPrimAdj, hIrrAdj⟩ :=
-    compressedTensor_adjointTransferMap_cornerBridge
-      (B := Kraus.block A m) (C := blocks u) (P := P u) (T := T ^ m) (φ := φ u)
-      hTpow (hPproj u) (hIntertwine u) (hMul u) (hStar u) hInv hCornerPrim (hCornerIrr u)
-  have hM : (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ).PosDef := by
-    classical
-    simpa only using (Matrix.PosDef.one (n := Fin (dim u)) (R := ℂ))
-  let : NormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
-      hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
-      hM.posSemidef
-  have hAdj :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (fun i => (blocks u i)ᴴ) =
-        (Kraus.mapLM (blocks u)).adjoint := by
-    simpa only using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := blocks u))
-  have hPrimAdj' :
-      _root_.IsPrimitive
-        ((Kraus.mapLM (blocks u)).adjoint) := by
-    simpa only [hAdj] using hPrimAdj
-  refine ⟨(IsPrimitive.adjoint_iff
-    (E := Kraus.mapLM (blocks u))).1 hPrimAdj', ?_⟩
-  exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (blocks u)
-    ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff (blocks u)).mp hIrrAdj)
-
-/-- Unconditional: cyclic-sector blocks after period removal are primitive and
-tensor-irreducible.
-
-This is the internal lemma that closes the orbit-sum / corner-compression
-argument.  It uses `isIrreducibleOnCorner_of_cyclic_decomp_mps` so that no
-extra projection-step or fixed-point-algebra hypotheses are needed when the
-ambient tensor is irreducible and trace-preserving. -/
+/-- The sector blocks of a period-blocked irreducible trace-preserving tensor are primitive
+and tensor-irreducible: the period power of the adjoint transfer map is primitive and
+irreducible on every sector corner, and the compression maps carry both properties over. -/
 theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
     {α : Type*} [Fintype α] {D m : ℕ} [NeZero D] [NeZero m]
     (A : MPTensor α (Fin D))
@@ -470,81 +321,73 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
       _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
         Kraus.IsIrreducibleFamily (blocks u) := by
   let T : MatrixEnd D := Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)
-  have hIrrAdj : IsIrreducibleMap T := by
-    simpa [T] using
-      Kraus.isIrreducibleMap_mapLM_conjTranspose A
-        (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
+  have hIrrAdjA : IsIrreducibleMap T :=
+    Kraus.isIrreducibleMap_mapLM_conjTranspose A
+      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
   have hMulLeft := cyclic_projection_mul_left (A := A) (m := m) hTP P hPproj hcyclic
   have hMulRight := cyclic_projection_mul_right (A := A) (m := m) hTP P hPproj hcyclic
-  have hCornerIrr :
-      ∀ k : Fin m, IsIrreducibleOnCorner (P k) (T ^ m) := by
-    intro k
-    exact isIrreducibleOnCorner_of_cyclic_decomp_mps
-      (A := A) (m := m) hIrrAdj hTP P hPproj hPsum hcyclic hMulLeft hMulRight k
-  exact primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking_of_cornerIrreducible
-    A hTP hγprim hperiph blocks P φ hPproj hPsum hcyclic hIntertwine hMul hStar hNondeg
-    hCornerIrr
+  have hPne : ∀ k : Fin m, P k ≠ 0 :=
+    cyclic_projection_ne_zero_of_sum_one hPsum hcyclic
+  intro u
+  have : NeZero (dim u) := ⟨hNondeg u⟩
+  let hInv : PreservesCorner (P u) (T ^ m) :=
+    preserves_corner_pow_of_cyclic_decomp (T := T) P hPproj hPsum hcyclic hMulLeft hMulRight u
+  have hCornerPrim : _root_.IsPrimitive (cornerRestriction (P u) (T ^ m) hInv) :=
+    isPrimitive_restriction_of_cyclic_decomp (T := T)
+      hγprim hperiph P hPproj hPsum hcyclic hMulLeft hMulRight hPne u
+  have hTpow :
+      Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
+        (fun i => (Kraus.block A m i)ᴴ) = T ^ m := by
+    ext X : 1
+    exact transferMap_adjoint_blocked_eq_pow A m X
+  obtain ⟨hPrimAdj, hIrrAdj⟩ :=
+    compressedTensor_adjointTransferMap_cornerBridge
+      (B := Kraus.block A m) (C := blocks u) (P := P u) (T := T ^ m) (φ := φ u)
+      hTpow (hPproj u) (hIntertwine u) (hMul u) (hStar u) hInv hCornerPrim
+      (isIrreducibleOnCorner_of_cyclic_decomp_mps hIrrAdjA hTP P hPproj hPsum hcyclic u)
+  have hM : (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ).PosDef := by
+    classical
+    simpa only using (Matrix.PosDef.one (n := Fin (dim u)) (R := ℂ))
+  let : NormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
+    Matrix.toMatrixNormedAddCommGroup (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1 hM
+  let : SeminormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
+    Matrix.toMatrixSeminormedAddCommGroup (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
+      hM.posSemidef
+  let : InnerProductSpace ℂ (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
+    Matrix.toMatrixInnerProductSpace (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
+      hM.posSemidef
+  have hAdj :
+      Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (fun i => (blocks u i)ᴴ) =
+        (Kraus.mapLM (blocks u)).adjoint := by
+    simpa only using
+      (Kraus.mapLM_conjTranspose_eq_adjoint (K := blocks u))
+  have hPrimAdj' :
+      _root_.IsPrimitive
+        ((Kraus.mapLM (blocks u)).adjoint) := by
+    simpa only [hAdj] using hPrimAdj
+  refine ⟨(IsPrimitive.adjoint_iff
+    (E := Kraus.mapLM (blocks u))).1 hPrimAdj', ?_⟩
+  exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (blocks u)
+    ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff (blocks u)).mp hIrrAdj)
 
-/-- QPF derivation for period removal.
-
-For an irreducible trace-preserving tensor, there are a positive period `m`, a
-primitive `m`th root `γ`, and a cyclic-sector decomposition of `A^[m]`.  The
-positive adjoint fixed point and the map-level irreducibility are consequences
-of quantum Perron--Frobenius theory, so the only hypotheses are
-trace-preservation and tensor irreducibility. -/
-private theorem exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irreducible
+/-- The peripheral spectrum of the adjoint transfer map of an irreducible trace-preserving
+tensor is the set of powers of a primitive root of unity. -/
+private theorem exists_period_of_TP_of_irreducible
     {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
     (A : MPTensor α (Fin D))
     (hTP : ∑ i : α, (A i)ᴴ * A i = 1)
-    (hIrr : Kraus.IsIrreducibleFamily A) :
-    ∃ (m : ℕ) (_ : NeZero m) (_ : 0 < m) (γ : ℂ),
+    (hIrr : IsIrreducibleMap (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ))) :
+    ∃ (m : ℕ) (_ : NeZero m) (γ : ℂ),
       IsPrimitiveRoot γ m ∧
       peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
-        Set.range (fun j : Fin m => γ ^ (j : ℕ)) ∧
-      ∃ (dim : Fin m → ℕ)
-        (blocks : (k : Fin m) → MPTensor (Fin m → α) (Fin (dim k)))
-        (P : Fin m → MatrixAlg D)
-        (φ : (k : Fin m) →
-          Matrix (Fin (dim k)) (Fin (dim k)) ℂ ≃ₗ[ℂ] cornerSubmodule (P k)),
-        (∀ k, ∑ i : (Fin m → α), (blocks k i)ᴴ * blocks k i = 1) ∧
-        SameMPV (Kraus.block A m)
-          (toTensorFromBlocks (α := (Fin m → α)) (μ := fun _ : Fin m => (1 : ℂ))
-            blocks) ∧
-        (∀ k, IsOrthogonalProjection (P k)) ∧
-        (∑ k : Fin m, P k = 1) ∧
-        (∀ k, Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) (P (k + 1)) = P k) ∧
-        (∀ k (i : Fin m → α),
-          P k * (Kraus.block A m) i = (Kraus.block A m) i * P k) ∧
-        (∀ k (N : ℕ) (σ : Fin N → (Fin m → α)),
-          mpv (blocks k) σ = (P k * Kraus.evalWord (Kraus.block A m) (List.ofFn σ)).trace) ∧
-        (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-          (φ k (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k))
-              (fun i => (blocks k i)ᴴ) X)).val =
-            Kraus.mapLM (ι := (Fin m → α)) (n := Fin D)
-              (fun i => (P k * Kraus.block A m i)ᴴ) ((φ k X).val)) ∧
-        (∀ k (X Y : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-          (φ k (X * Y)).val = (φ k X).val * (φ k Y).val) ∧
-        (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
-          (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
-        (∀ k, dim k ≠ 0) := by
-  obtain ⟨K, h_unitalK, hIrrK, ρ, hρ_pd, h_adjfix, rfl⟩ :=
-    conjTranspose_kraus_setup A hTP hIrr
-  have hIrrKLM : IsIrreducibleMap (Kraus.mapLM (fun i => (A i)ᴴ)) := by
-    exact hIrrK
-  obtain ⟨m, hm_pos, -, hperiph_range, -⟩ := SchwarzMap.wolf_theorem_6_6
+        Set.range (fun j : Fin m => γ ^ (j : ℕ)) := by
+  have hUnital : Kraus.IsUnital (ι := α) (n := Fin D) (fun i => (A i)ᴴ) := by
+    simpa [Kraus.IsUnital] using hTP
+  obtain ⟨m, hm_pos, -, hperiph, -⟩ := SchwarzMap.wolf_theorem_6_6
     (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) (Kraus.isPositiveMap_mapLM _)
-    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ h_unitalK)
-    (Kraus.mapLM_isSchwarzMap _ h_unitalK) hIrrKLM
-  let γ : ℂ := Complex.exp (2 * ↑Real.pi * Complex.I / ↑m)
-  have hγ_prim : IsPrimitiveRoot γ m := Complex.isPrimitiveRoot_exp m hm_pos.ne'
-  let hne : NeZero m := ⟨Nat.ne_of_gt hm_pos⟩
-  have : NeZero m := hne
-  obtain ⟨dim, blocks, P, φ, _V, hTP_blocks, hSame, hPproj, hPsum, hcyclic, hComm,
-      hTrace, hIntertwine, hMul, hStar, _hLetter, _hV_iso, _hV_range, _hEmbed, hNondeg⟩ :=
-    exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry A hTP
-      hIrrK hγ_prim hperiph_range
-  exact ⟨m, hne, hm_pos, γ, hγ_prim, hperiph_range, dim, blocks, P, φ, hTP_blocks, hSame,
-    hPproj, hPsum, hcyclic, hComm, hTrace, hIntertwine, hMul, hStar, hNondeg⟩
+    (by simpa only [Kraus.mapLM_apply] using Kraus.map_one_of_isUnital _ hUnital)
+    (Kraus.mapLM_isSchwarzMap _ hUnital) hIrr
+  exact ⟨m, ⟨hm_pos.ne'⟩, _, Complex.isPrimitiveRoot_exp m hm_pos.ne', hperiph⟩
 
 /-- **Period removal by blocking.**
 
@@ -588,13 +431,14 @@ theorem exists_cyclic_sector_decomp_after_blocking_of_TP_of_isIrreducibleFamily
       (∀ k (X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ),
         (φ k Xᴴ).val = ((φ k X).val)ᴴ) ∧
       (∀ k, dim k ≠ 0) := by
-  obtain ⟨m, hne, hm_pos, _γ, _hγ_prim, _hperiph, hdecomp⟩ :=
-    exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irreducible
-      A hTP hIrr
-  have : NeZero m := hne
-  obtain ⟨dim, blocks, P, φ, hTP_blocks, hSame, hPproj, hPsum, hcyclic, hComm,
-    hTrace, hIntertwine, hMul, hStar, hNondeg⟩ := hdecomp
-  exact ⟨m, hne, hm_pos, dim, blocks, P, φ, hTP_blocks, hSame, hPproj, hPsum, hcyclic,
+  have hIrrAdj := Kraus.isIrreducibleMap_mapLM_conjTranspose A
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
+  obtain ⟨m, hne, γ, hγ_prim, hperiph⟩ := exists_period_of_TP_of_irreducible A hTP hIrrAdj
+  obtain ⟨dim, blocks, P, φ, _V, hTP_blocks, hSame, hPproj, hPsum, hcyclic, hComm,
+      hTrace, hIntertwine, hMul, hStar, _hLetter, _hV_iso, _hV_range, _hEmbed, hNondeg⟩ :=
+    exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry A hTP
+      hIrrAdj hγ_prim hperiph
+  exact ⟨m, hne, NeZero.pos m, dim, blocks, P, φ, hTP_blocks, hSame, hPproj, hPsum, hcyclic,
     hComm, hTrace, hIntertwine, hMul, hStar, hNondeg⟩
 
 /-- **Period removal with primitive, irreducible sectors.**
@@ -622,20 +466,21 @@ theorem exists_primitive_irreducible_cyclic_sector_decomp_of_TP_of_isIrreducible
         (Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim k)) (blocks k))) ∧
       (∀ k, Kraus.IsIrreducibleFamily (blocks k)) ∧
       (∀ k, 0 < dim k) := by
-  obtain ⟨m, hne, hm_pos, _γ, hγ_prim, hperiph_range, hdecomp⟩ :=
-    exists_cyclic_sector_decomp_with_peripheral_data_of_TP_of_irreducible
-      A hTP hIrr
-  have : NeZero m := hne
-  obtain ⟨dim, blocks, P, φ, hTP_blocks, hSame, hPproj, hPsum, hcyclic, _hComm,
-      _hTrace, hIntertwine, hMul, hStar, hNondeg⟩ :=
-    hdecomp
+  have hIrrAdj := Kraus.isIrreducibleMap_mapLM_conjTranspose A
+    (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrr)
+  obtain ⟨m, hne, γ, hγ_prim, hperiph_range⟩ :=
+    exists_period_of_TP_of_irreducible A hTP hIrrAdj
+  obtain ⟨dim, blocks, P, φ, _V, hTP_blocks, hSame, hPproj, hPsum, hcyclic, _hComm,
+      _hTrace, hIntertwine, hMul, hStar, _hLetter, _hV_iso, _hV_range, _hEmbed, hNondeg⟩ :=
+    exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry A hTP
+      hIrrAdj hγ_prim hperiph_range
   have hPrimIrr : ∀ u : Fin m,
       _root_.IsPrimitive (Kraus.mapLM (blocks u)) ∧
         Kraus.IsIrreducibleFamily (blocks u) :=
     primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
       A hTP hIrr hγ_prim hperiph_range blocks P φ hPproj hPsum hcyclic hIntertwine hMul hStar
       hNondeg
-  refine ⟨m, hm_pos, dim, blocks, hTP_blocks, hSame, ?_, ?_, ?_⟩
+  refine ⟨m, NeZero.pos m, dim, blocks, hTP_blocks, hSame, ?_, ?_, ?_⟩
   · intro k
     exact (hPrimIrr k).1
   · intro k
