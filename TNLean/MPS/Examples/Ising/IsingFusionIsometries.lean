@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Ising.IsingGSymbol
-public import TNLean.MPS.MPDO.Fusion.FusionIsometryChannels
+public import TNLean.MPS.Examples.Ising.IsingFSymbol
+public import TNLean.MPS.MPDO.Fusion.FSymbolFusionIsometries
 
 /-!
 # The Ising F-symbols as fusion isometries
@@ -22,7 +22,8 @@ the stacked letters are the sum of the conjugated letters of the fusion products
 
 `∑_j A_a^{hj} ⊗ A_b^{jk} = ∑_c N_{ab}^c V_{ab}^c A_c^{hk} (V_{ab}^c)†`,
 
-with no remainder. Both identities are decided over `ℤ[√2]`.
+with no remainder (`MPOTensor.IsMultiplicityFreeFSymbol.fusionIsometries`). Both identities of the
+F-symbols are decided over `ℤ[√2]`.
 
 **Source.** The F-symbols are those of arXiv:1511.08090, Appendix D.2, lines 1305--1323; the zipper
 form of the pentagon equation is in the section "Associativity and the pentagon equation",
@@ -30,12 +31,12 @@ lines 237--300, of the same paper.
 
 ## Main definitions
 
-* `IsingTwist.isingFusionIso`: the isometry `V_{ab}^c`.
 * `IsingTwist.isingFusionIsometries`: the exact fusion decomposition of the Ising tensors.
 
 ## Main results
 
 * `IsingTwist.isingFSymbolZ_pentagon`: the pentagon equation of the Ising F-symbols.
+* `IsingTwist.isMultiplicityFreeFSymbol_ising`: they are unitary and multiplicity-free.
 
 ## References
 
@@ -57,6 +58,10 @@ open MPOTensor Zsqrtd
 /-! ### The pentagon equation -/
 
 private theorem isingFusion_swap : ∀ a b c : Fin 3, isingFusion a b c = isingFusion a c b := by
+  decide +kernel
+
+private theorem isingFusion_rotate : ∀ a b c : Fin 3,
+    isingFusion a b c = isingFusion c a b := by
   decide +kernel
 
 private theorem fusion_pos_of_fSymbol_ne_zero {a b c d e f : Fin 3}
@@ -115,215 +120,64 @@ theorem isingFSymbol_pentagon (a b x u v y w w' r : Fin 3) :
 
 /-! ### The fusion isometries -/
 
-/-- The fusion isometry `V_{ab}^c`: at bond letters `p = (x, w)`, `q = (w, y)`, `z = (x, y)` its
-entry is the F-symbol `F^{aby}_{x,cw}`. -/
-def isingFusionIso (a b c : Fin 3) :
-    Matrix (Fin (isingDim a) × Fin (isingDim b)) (Fin (isingDim c)) ℂ :=
-  Matrix.of fun p z ↦
-    if (isingBondLetter a p.1).2 = (isingBondLetter b p.2).1 ∧
-        isingBondLetter c z = ((isingBondLetter a p.1).1, (isingBondLetter b p.2).2) then
-      isingFSymbol a b (isingBondLetter b p.2).2 (isingBondLetter a p.1).1 c
-        (isingBondLetter a p.1).2
-    else 0
-
-/-- The fusion isometry scaled by `√2`, over `ℤ[√2]`. -/
-private def fusionIsoZ (a b c : Fin 3) (p : Fin (isingDim a)) (q : Fin (isingDim b))
-    (z : Fin (isingDim c)) : ℤ√2 :=
-  if (isingBondLetter a p).2 = (isingBondLetter b q).1 ∧
-      isingBondLetter c z = ((isingBondLetter a p).1, (isingBondLetter b q).2) then
-    isingFSymbolZ a b (isingBondLetter b q).2 (isingBondLetter a p).1 c (isingBondLetter a p).2
-  else 0
-
-private theorem fusionIsoZ_orthogonal : ∀ (a b c c' : Fin 3) (z : Fin (isingDim c))
-    (z' : Fin (isingDim c')), ∑ p, ∑ q, fusionIsoZ a b c p q z * fusionIsoZ a b c' p q z' =
-      if 0 < isingFusion a b c ∧ c = c' ∧ z.val = z'.val then 2 else 0 := by
+private theorem isingFSymbolZ_orthogonal : ∀ a b y x c c' : Fin 3, isingFusion a b c ≠ 0 →
+    isingFusion c y x ≠ 0 → isingFusion a b c' ≠ 0 → isingFusion c' y x ≠ 0 →
+    ∑ w, isingFSymbolZ a b y x c w * isingFSymbolZ a b y x c' w = if c = c' then 2 else 0 := by
   decide +kernel
-
-private theorem isingFusionIso_apply (a b c : Fin 3) (p : Fin (isingDim a) × Fin (isingDim b))
-    (z : Fin (isingDim c)) : isingFusionIso a b c p z =
-      (Real.sqrt 2 : ℂ)⁻¹ * zsqrt2ToComplex (fusionIsoZ a b c p.1 p.2 z) := by
-  simp only [isingFusionIso, fusionIsoZ, Matrix.of_apply, isingFSymbol]
-  split_ifs <;> simp
 
 private theorem star_isingFSymbol (a b c d e f : Fin 3) :
     star (isingFSymbol a b c d e f) = isingFSymbol a b c d e f := by
   simp [isingFSymbol, zsqrt2ToComplex]
 
-private theorem star_isingFusionIso (a b c : Fin 3) (p : Fin (isingDim a) × Fin (isingDim b))
-    (z : Fin (isingDim c)) : star (isingFusionIso a b c p z) = isingFusionIso a b c p z := by
-  simp only [isingFusionIso, Matrix.of_apply]
-  split_ifs
-  · exact star_isingFSymbol _ _ _ _ _ _
-  · exact star_zero _
+/-- **The Ising F-symbols are unitary solutions of the pentagon equation**, without
+multiplicities.
 
-private theorem isingFusionIso_conjTranspose_mul_apply (a b c c' : Fin 3) (z : Fin (isingDim c))
-    (z' : Fin (isingDim c')) : ((isingFusionIso a b c)ᴴ * isingFusionIso a b c') z z' =
-      if 0 < isingFusion a b c ∧ c = c' ∧ z.val = z'.val then 1 else 0 := by
-  have hs : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
-    rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
-    norm_num
-  have h := congrArg zsqrt2ToComplex (fusionIsoZ_orthogonal a b c c' z z')
-  simp only [map_mul, map_sum] at h
-  rw [Matrix.mul_apply, Fintype.sum_prod_type]
-  calc _ = ∑ p, ∑ q, (1 / 2 : ℂ) * (zsqrt2ToComplex (fusionIsoZ a b c p q z) *
-        zsqrt2ToComplex (fusionIsoZ a b c' p q z')) := by
-        refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
-        rw [Matrix.conjTranspose_apply, star_isingFusionIso, isingFusionIso_apply,
-          isingFusionIso_apply, ← hs]
-        ring
-    _ = _ := by
-        simp only [← Finset.mul_sum, h]
-        split_ifs <;> simp [map_ofNat]
+Source: arXiv:1511.08090, Appendix D.2, lines 1305--1323. -/
+theorem isMultiplicityFreeFSymbol_ising : IsMultiplicityFreeFSymbol isingFusion isingFSymbol where
+  le_one := by decide +kernel
+  admissible {a b y x c w} hne := by
+    have h := fusion_pos_of_fSymbol_ne_zero (a := a) (b := b) (c := y) (d := x) (e := c) (f := w)
+      fun h' ↦ hne (by simp [isingFSymbol, h'])
+    exact ⟨h.1.ne', isingFusion_rotate y x c ▸ h.2.1.ne', isingFusion_swap a x w ▸ h.2.2.1.ne',
+      h.2.2.2.ne'⟩
+  orthonormal {a b y x c c'} h₁ h₂ h₃ h₄ := by
+    have hs : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = 1 / 2 := by
+      rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num)]
+      norm_num
+    have h := congrArg zsqrt2ToComplex (isingFSymbolZ_orthogonal a b y x c c' h₁ h₂ h₃ h₄)
+    simp only [map_mul, map_sum] at h
+    calc _ = ∑ w, (1 / 2 : ℂ) * (zsqrt2ToComplex (isingFSymbolZ a b y x c w) *
+          zsqrt2ToComplex (isingFSymbolZ a b y x c' w)) := Finset.sum_congr rfl fun w _ ↦ by
+            rw [star_isingFSymbol, isingFSymbol, isingFSymbol, ← hs]
+            ring
+      _ = _ := by
+          rw [← Finset.mul_sum, h]
+          split_ifs <;> simp [map_ofNat]
+  pentagon a b x u v y w w' r := by
+    simp only [star_isingFSymbol, isingFSymbol_pentagon]
 
-private theorem existsUnique_bondLetter : ∀ a b c u l m : Fin 3,
-    isingFSymbolZ a b l u c m ≠ 0 → ∃! z, isingBondLetter c z = (u, l) := by
-  unfold ExistsUnique
-  decide +kernel
-
-private theorem existsUnique_label : ∀ b y r w w' v : Fin 3, isingFSymbolZ b y r w' w v ≠ 0 →
-    ∃! j, isingLeft j = w ∧ isingRho j = r ∧ isingRight j = w' := by
-  unfold ExistsUnique
-  decide +kernel
-
-private theorem fSymbolZ_ne_zero {a b c d e f : Fin 3} (h : isingFSymbol a b c d e f ≠ 0) :
-    isingFSymbolZ a b c d e f ≠ 0 := fun h' ↦ h (by simp [isingFSymbol, h'])
-
-/-- A sum over an index determined by a condition is the summand, if the summand vanishes whenever
-the condition does not determine the index. -/
-private theorem sum_ite_of_existsUnique {ι : Type*} [Fintype ι] (p : ι → Prop) [DecidablePred p]
-    (x : ℂ) (h : x ≠ 0 → ∃! i, p i) : ∑ i, (if p i then x else 0) = x := by
-  by_cases hx : x = 0
-  · simp [hx]
-  · obtain ⟨i, hi, huniq⟩ := h hx
-    rw [Fintype.sum_eq_single i fun j hj ↦ ite_eq_right fun hp ↦ hj (huniq j hp)]
-    exact ite_eq_left hi
-
-/-- The bond letters and labels at which a stacked letter of the Ising tensors can be nonzero. -/
-private def Compatible {a b : Fin 3} (h k : Fin 10) (p p' : Fin (isingDim a))
-    (q q' : Fin (isingDim b)) : Prop :=
-  isingRho h = isingRho k ∧
-    (isingLeft h = (isingBondLetter a p).1 ∧ isingLeft k = (isingBondLetter b q).2 ∧
-      (isingBondLetter a p).2 = (isingBondLetter b q).1) ∧
-    (isingRight h = (isingBondLetter a p').1 ∧ isingRight k = (isingBondLetter b q').2 ∧
-      (isingBondLetter a p').2 = (isingBondLetter b q').1)
-
-private instance {a b : Fin 3} (h k : Fin 10) (p p' : Fin (isingDim a)) (q q' : Fin (isingDim b)) :
-    Decidable (Compatible h k p p' q q') :=
-  inferInstanceAs (Decidable (_ ∧ (_ ∧ _ ∧ _) ∧ (_ ∧ _ ∧ _)))
-
-private theorem sum_isingBlock (a b : Fin 3) (h k : Fin 10) (p p' : Fin (isingDim a))
-    (q q' : Fin (isingDim b)) :
-    ∑ j, isingBlock a (h, j) p p' * isingBlock b (j, k) q q' =
-      if Compatible h k p p' q q' then
-        isingFSymbol a (isingBondLetter a p).2 (isingRho h) (isingRight h) (isingLeft h)
-            (isingBondLetter a p').2 *
-          isingFSymbol b (isingLeft k) (isingRho h) (isingBondLetter a p').2
-            (isingBondLetter a p).2 (isingRight k)
-      else 0 := by
-  have hterm : ∀ j, isingBlock a (h, j) p p' * isingBlock b (j, k) q q' =
-      if Compatible h k p p' q q' then
-        (if isingLeft j = (isingBondLetter a p).2 ∧ isingRho j = isingRho h ∧
-            isingRight j = (isingBondLetter a p').2 then
-          isingFSymbol a (isingBondLetter a p).2 (isingRho h) (isingRight h) (isingLeft h)
-              (isingBondLetter a p').2 *
-            isingFSymbol b (isingLeft k) (isingRho h) (isingBondLetter a p').2
-              (isingBondLetter a p).2 (isingRight k)
-        else 0)
-      else 0 := fun j ↦ by
-    rw [isingBlock_apply_eq_fSymbol, isingBlock_apply_eq_fSymbol, ite_zero_mul_ite_zero]
-    simp only [Prod.ext_iff]
-    by_cases hj : isingLeft j = (isingBondLetter a p).2 ∧ isingRho j = isingRho h ∧
-        isingRight j = (isingBondLetter a p').2
-    · obtain ⟨h₁, h₂, h₃⟩ := hj
-      rw [h₁, h₂, h₃]
-      simp only [true_and, and_true, ite_true]
-      refine ite_congr (propext ⟨?_, ?_⟩) (fun _ ↦ rfl) fun _ ↦ rfl <;> grind [Compatible]
-    · rw [ite_eq_right hj, ite_self]
-      exact ite_eq_right (by grind)
-  simp only [hterm]
-  split_ifs with hc
-  · exact sum_ite_of_existsUnique _ _ fun hne ↦
-      existsUnique_label _ _ _ _ _ _ (fSymbolZ_ne_zero (right_ne_zero_of_mul hne))
-  · exact Finset.sum_const_zero
-
-private theorem isingFusionIso_conj_apply (a b c : Fin 3) (h k : Fin 10) (p p' : Fin (isingDim a))
-    (q q' : Fin (isingDim b)) :
-    (isingFusionIso a b c * isingBlock c (h, k) * (isingFusionIso a b c)ᴴ) (p, q) (p', q') =
-      if Compatible h k p p' q q' then
-        isingFSymbol a b (isingLeft k) (isingLeft h) c (isingBondLetter a p).2 *
-            isingFSymbol c (isingLeft k) (isingRho h) (isingRight h) (isingLeft h) (isingRight k) *
-          isingFSymbol a b (isingRight k) (isingRight h) c (isingBondLetter a p').2
-      else 0 := by
-  have hterm : ∀ z z', isingFusionIso a b c (p, q) z * isingBlock c (h, k) z z' *
-      star (isingFusionIso a b c (p', q') z') =
-      if isingBondLetter c z = (isingLeft h, isingLeft k) then
-        (if isingBondLetter c z' = (isingRight h, isingRight k) then
-          (if Compatible h k p p' q q' then
-            isingFSymbol a b (isingLeft k) (isingLeft h) c (isingBondLetter a p).2 *
-                isingFSymbol c (isingLeft k) (isingRho h) (isingRight h) (isingLeft h)
-                  (isingRight k) *
-              isingFSymbol a b (isingRight k) (isingRight h) c (isingBondLetter a p').2
-          else 0)
-        else 0)
-      else 0 := fun z z' ↦ by
-    rw [star_isingFusionIso, isingBlock_apply_eq_fSymbol]
-    simp only [isingFusionIso, Matrix.of_apply, Prod.ext_iff]
-    split_ifs <;> grind [Compatible]
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Finset.sum_mul, hterm]
-  by_cases hc : Compatible h k p p' q q'
-  · simp only [hc, ite_true]
-    rw [Finset.sum_comm]
-    set x := isingFSymbol a b (isingLeft k) (isingLeft h) c (isingBondLetter a p).2 *
-      isingFSymbol c (isingLeft k) (isingRho h) (isingRight h) (isingLeft h) (isingRight k) *
-        isingFSymbol a b (isingRight k) (isingRight h) c (isingBondLetter a p').2 with hx
-    have h₂ : ∑ z', (if isingBondLetter c z' = (isingRight h, isingRight k) then x else 0) = x :=
-      sum_ite_of_existsUnique _ _ fun hne ↦ existsUnique_bondLetter _ _ _ _ _ _
-        (fSymbolZ_ne_zero (right_ne_zero_of_mul (hx ▸ hne)))
-    have h₁ : ∑ z, (if isingBondLetter c z = (isingLeft h, isingLeft k) then x else 0) = x :=
-      sum_ite_of_existsUnique _ _ fun hne ↦ existsUnique_bondLetter _ _ _ _ _ _
-        (fSymbolZ_ne_zero (left_ne_zero_of_mul (left_ne_zero_of_mul (hx ▸ hne))))
-    refine Eq.trans (Finset.sum_congr rfl fun z _ ↦ ?_) h₁
-    split_ifs
-    · exact h₂
-    · exact Finset.sum_const_zero
-  · simp [hc]
+/-- The bond letters of the block `a` are the pairs `(x, w)` with `N_{aw}^x ≠ 0`. -/
+def isingBondEquiv (a : Fin 3) :
+    Fin (isingDim a) ≃ {p : Fin 3 × Fin 3 // isingFusion a p.2 p.1 ≠ 0} :=
+  Equiv.ofBijective (fun p ↦ ⟨isingBondLetter a p, by revert a; decide +kernel⟩) ⟨
+    fun p q h ↦ by
+      have hinj : ∀ a, Function.Injective (isingBondLetter a) := by
+        unfold Function.Injective
+        decide +kernel
+      exact hinj a (congrArg Subtype.val h),
+    fun ⟨p, hp⟩ ↦ by
+      have hsurj : ∀ a p, isingFusion a p.2 p.1 ≠ 0 → ∃ z, isingBondLetter a z = p := by
+        decide +kernel
+      obtain ⟨z, hz⟩ := hsurj a p hp
+      exact ⟨z, Subtype.ext hz⟩⟩
 
 /-- **The Ising tensors have an exact fusion decomposition**, with the F-symbols as isometries and
-unit weights. -/
+unit weights. The ten physical letters are the admissible triples. -/
 def isingFusionIsometries :
-    FusionIsometries isingBlock fun a b c ↦ Fin (isingFusion a b c) where
-  weight _ := 1
-  weight_pos _ := one_pos
-  iso {a b c} _ := isingFusionIso a b c
-  iso_conjTranspose_mul_self {a b c} x := by
-    ext z z'
-    rw [isingFusionIso_conjTranspose_mul_apply]
-    simp [x.pos, Matrix.one_apply, Fin.ext_iff]
-  iso_conjTranspose_mul_of_ne {a b} := by
-    rintro ⟨c, x⟩ ⟨c', x'⟩ hne
-    ext z z'
-    rw [isingFusionIso_conjTranspose_mul_apply, Matrix.zero_apply, ite_eq_right]
-    rintro ⟨-, rfl, -⟩
-    have h : ∀ a b c : Fin 3, isingFusion a b c ≤ 1 := by decide +kernel
-    exact hne (by rw [show x = x' from Fin.ext (by have := h a b c; omega)])
-  sum_kronecker a b h k := by
-    ext ⟨p, q⟩ ⟨p', q'⟩
-    have hsum : ∀ c, ∑ x : Fin (isingFusion a b c), ((1 : ℝ) : ℂ) •
-        (isingFusionIso a b c * isingBlock c (h, k) * (isingFusionIso a b c)ᴴ) =
-        isingFusionIso a b c * isingBlock c (h, k) * (isingFusionIso a b c)ᴴ := fun c ↦ by
-      have hle : ∀ a b c : Fin 3, isingFusion a b c ≤ 1 := by decide +kernel
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Complex.ofReal_one, one_smul]
-      rcases Nat.le_one_iff_eq_zero_or_eq_one.1 (hle a b c) with h0 | h0
-      · have hV : isingFusionIso a b c = 0 := by
-          ext x z
-          simp [isingFusionIso, isingFSymbol, isingFSymbolZ, h0]
-        simp [hV]
-      · rw [h0, one_smul]
-    simp only [hsum]
-    simp only [Matrix.sum_apply, Matrix.kroneckerMap_apply, isingFusionIso_conj_apply,
-      sum_isingBlock]
-    split_ifs with hc
-    · exact isingFSymbol_pentagon _ _ _ _ _ _ _ _ _
-    · exact Finset.sum_const_zero.symm
+    FusionIsometries isingBlock fun a b c ↦ Fin (isingFusion a b c) :=
+  isMultiplicityFreeFSymbol_ising.fusionIsometries isingBondEquiv
+    (fun h ↦ (isingLeft h, isingRho h, isingRight h))
+    (by unfold Function.Injective; decide +kernel) (by decide +kernel)
+    fun a ↦ by ext v p q; exact isingBlock_apply_eq_fSymbol a v.1 v.2 p q
 
 end IsingTwist
