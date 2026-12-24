@@ -264,15 +264,15 @@ bounds of Definition~\ref{def:peps_dyadic_protocol}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:peps_distributed_construction_compression_of_le,def:peps_compression_constants,lem:peps_protocol_compressed_party_network,lem:peps_protocol_circuit_bounds}
+    \uses{thm:peps_separate_arity_compression,def:peps_compression_constants,lem:peps_protocol_compressed_party_network,lem:peps_protocol_circuit_bounds}
     By Lemma~\ref{lem:peps_protocol_circuit_bounds}, the composed circuits for
     $L\ge\max\{2,L_0\}$ and $\Omega\in\mathcal F(L)$ have at most $bC_NL^3$
     nonprivate gates, $\le b$ parties per gate, $\le b$ gates per party,
     physical dimensions $\le q$, and gate expansions with $\le C_KL^k$
     monomials, coefficient sum $\le C_KL^k$, and $\le r$ pair effects per
     monomial. Applying
-    Lemma~\ref{thm:peps_distributed_construction_compression_of_le} with
-    $p=5$ and $s=k$ produces a contraction $\tau$ within $\varepsilon=L^{-5}$
+    Theorem~\ref{thm:peps_separate_arity_compression} with $a=b$,
+    $p=5$ and coefficient-sum exponent $k$ produces a contraction $\tau$ within $\varepsilon=L^{-5}$
     of the physical density with link size $\le C_pL^\alpha$ and degree
     $\le 2b(b-1)$, where
     $C_p=C_\Sigma(r,b,\max\{C_N,0\}b,q,\max\{C_K,0\},C_K)$ and

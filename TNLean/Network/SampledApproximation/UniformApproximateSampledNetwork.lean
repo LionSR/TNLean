@@ -55,40 +55,6 @@ theorem TNLean.Network.mul_pow_le_max_zero_mul_pow (C : ℝ) {x : ℝ}
 
 namespace TNLean.Network
 
-/-- The prefactor of Theorem 5.2 in terms of the constants of its hypotheses:
-`sampledNetworkPrefactor` at gate-count constant `1 + max C_N 0`,
-physical-dimension constant `1 + max C_D 0`, monomial-count constant
-`max C_K 0` and coefficient-sum constant `1 + max C_K 0 * max C_C 0`, where
-`C_C` is the termwise coefficient constant.
-
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
-202–204 and 565–585. -/
-noncomputable def compressionPrefactor (r b : ℕ) (C_N C_D C_K C_C : ℝ) : ℝ :=
-  sampledNetworkPrefactor r b (1 + max C_N 0) (1 + max C_D 0) (max C_K 0)
-    (1 + max C_K 0 * max C_C 0)
-
-/-- The link exponent of Theorem 5.2 in terms of the exponents of its
-hypotheses: `sampledNetworkExponent` with coefficient-sum exponent `u + v`,
-where `u` is the monomial-count exponent and `v` the termwise coefficient
-exponent.
-
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
-202–204 and 565–585. -/
-noncomputable def compressionExponent (r b n d u v : ℕ) (p : ℝ) : ℕ :=
-  sampledNetworkExponent r b n d u (u + v) p
-
-/-- The prefactor of Theorem 5.2 is positive (`04-compression.tex`,
-lines 565–585). -/
-theorem compressionPrefactor_pos (r b : ℕ) (C_N C_D C_K C_C : ℝ) :
-    0 < compressionPrefactor r b C_N C_D C_K C_C :=
-  sampledNetworkPrefactor_pos _ _ _ _ _ _
-
-/-- The link exponent of Theorem 5.2 is positive for a positive accuracy
-exponent (`04-compression.tex`, lines 565–585). -/
-theorem compressionExponent_pos (r b n d u v : ℕ) {p : ℝ} (hp : 0 < p) :
-    0 < compressionExponent r b n d u v p :=
-  sampledNetworkExponent_pos _ _ _ _ _ _ hp
-
 /-- The prefactor of Theorem 5.2 from an absolute coefficient-sum bound:
 `sampledNetworkPrefactor` at gate-count constant `1 + max C_N 0`,
 physical-dimension constant `1 + max C_D 0`, monomial-count constant
@@ -98,21 +64,6 @@ Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 199–208 and 565–585. -/
 noncomputable def sumCompressionPrefactor (r b : ℕ) (C_N C_D C_K C_S : ℝ) : ℝ :=
   sampledNetworkPrefactor r b (1 + max C_N 0) (1 + max C_D 0) (max C_K 0) (1 + max C_S 0)
-
-/-- The prefactor of Theorem 5.2 from termwise coefficient bounds is the prefactor from the
-coefficient-sum bound `max C_K 0 * max C_C 0`, the product of the monomial-count and termwise
-constants (`04-compression.tex`, lines 143–147 and 199–208). -/
-theorem compressionPrefactor_eq_sumCompressionPrefactor (r b : ℕ) (C_N C_D C_K C_C : ℝ) :
-    compressionPrefactor r b C_N C_D C_K C_C =
-      sumCompressionPrefactor r b C_N C_D C_K (max C_K 0 * max C_C 0) := by
-  rw [compressionPrefactor, sumCompressionPrefactor,
-    max_eq_left (mul_nonneg (le_max_right C_K 0) (le_max_right C_C 0))]
-
-/-- The termwise link exponent of Theorem 5.2 is the coefficient-sum exponent at
-coefficient-sum degree `u + v` (`04-compression.tex`, lines 565–585). -/
-theorem compressionExponent_eq_sampledNetworkExponent (r b n d u v : ℕ) (p : ℝ) :
-    compressionExponent r b n d u v p = sampledNetworkExponent r b n d u (u + v) p :=
-  rfl
 
 namespace DistributedOperatorContraction
 
@@ -154,8 +105,8 @@ open TNLean.Network ManyBody
 attribute [local instance] Classical.propDecidable
 
 /-- A reexpanded sampled operator tensor network for an original gate-map construction `C` of
-size `L ≥ 2`, with arity/lifetime bound `b`, gate-count bound `C_N * L ^ n`, physical-dimension
-exponent `d` with constant `C_D`, pair-effect bound `r`, accuracy exponent `p`, link-alphabet
+size `L ≥ 2`, with arity bound `a`, lifetime bound `b`, gate-count bound `C_N * L ^ n`,
+physical-dimension exponent `d` with constant `C_D`, pair-effect bound `r`, accuracy exponent `p`, link-alphabet
 prefactor `C_p`, and link-alphabet exponent `α`.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175, 565–588 and
 590–600. -/
@@ -164,7 +115,7 @@ abbrev HasReexpandedSampledNetwork
     {X : P → Type} [∀ j, Fintype (X j)] [∀ j, DecidableEq (X j)]
     {physicalDim : P → ℕ} {V : P → Type} [∀ j, Fintype (V j)] [∀ j, DecidableEq (V j)]
     (C : GateMapConstruction P X physicalDim V)
-    (L : ℝ) (hL : 2 ≤ L) (b n d : ℕ) (C_N C_D : ℝ)
+    (L : ℝ) (hL : 2 ≤ L) (a b n d : ℕ) (C_N C_D : ℝ)
     (hN₀ : (C.circuit.numGates : ℝ) ≤ C_N * L ^ n)
     (r : ℕ) (p C_p : ℝ) (α : ℕ) : Prop :=
   let countC := 1 + max C_N 0
@@ -180,7 +131,7 @@ abbrev HasReexpandedSampledNetwork
     ∃ (B : ℝ≥0) (_ : 1 ≤ B)
       (hb : w.IsExpansionBounded r (B : ℝ))
       (happrox : w.IsGateApproximation (L ^ (n + ⌈p⌉₊ + ⌈16 * countC⌉₊))⁻¹ G),
-      w.HasSampledApproximateNetwork G L hL r b n countC
+      w.HasSampledApproximateNetwork G L hL r a b n countC
         (by dsimp [countC]; linarith [le_max_right C_N 0]) B D hb hNre p happrox
         (fun _ M ↦ M) C.physicalDensity C_p α ref.participants
 
@@ -192,21 +143,21 @@ variable {ι : Type*} (size : ι → ℝ) (hsize : ∀ i, 2 ≤ size i)
   (physicalDim : ∀ L, P L → ℕ)
   (V : ∀ L, P L → Type) [∀ L j, Fintype (V L j)] [∀ L j, DecidableEq (V L j)]
   (C₀ : ∀ L, GateMapConstruction (P L) (X L) (physicalDim L) (V L))
-  (b n d : ℕ) (C_N C_D : ℝ)
+  (a b n d : ℕ) (hab : a ≤ b) (C_N C_D : ℝ)
   (hN₀ : ∀ L, ((C₀ L).circuit.numGates : ℝ) ≤ C_N * (size L) ^ n)
   (hphysical₀ : ∀ L j, (physicalDim L j : ℝ) ≤ C_D * (size L) ^ d)
-  (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ b)
+  (harity₀ : ∀ L g, ((C₀ L).circuit.participants g).card ≤ a)
   (hlifetime₀ : ∀ L j, (C₀ L).circuit.participationCount j ≤ b)
 
-include hsize hphysical₀ harity₀ hlifetime₀
+include hsize hab hphysical₀ harity₀ hlifetime₀
 
 /-- **Theorem 5.2 from coefficient-sum bounds.** Expansions available at one fixed
 inverse-power precision, with `r` pair effects per monomial, monomial-count bound `C_K L ^ u`
 and absolute coefficient-sum bound `C_S L ^ s` at every gate, yield literal operator tensor
 networks approximating the original density uniformly in size. The link alphabets are at most
 `C_p * L ^ α` for every `C_p ≥ sumCompressionPrefactor r b C_N C_D C_K C_S` and every
-`α ≥ sampledNetworkExponent r b n d u s p`. The termwise form
-`uniform_approximate_sampled_network_of_le` is the case `s = u + v`.
+`α ≥ sampledNetworkExponent r b n d u s p`. A termwise
+bound `C_C L ^ v` on the coefficients is the case `C_S = max C_K 0 * max C_C 0`, `s = u + v`.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 143–147 and 199–208 (the
 coefficient sums), 137–175, 565–588 and 590–600. -/
 theorem uniform_approximate_sampled_network_of_sum_le
@@ -220,7 +171,7 @@ theorem uniform_approximate_sampled_network_of_sum_le
         ((C₀ L).circuit.reexpandGateMaps lists (C₀ L).gateMaps))
     {C_p : ℝ} {α : ℕ} (hC : sumCompressionPrefactor r b C_N C_D C_K₀ C_S₀ ≤ C_p)
     (hα : sampledNetworkExponent r b n d u s p ≤ α) :
-    ∀ L, (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p
+    ∀ L, (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) a b n d C_N C_D (hN₀ L) r p C_p
       α := by
   classical
   let countC := 1 + max C_N 0
@@ -230,7 +181,7 @@ theorem uniform_approximate_sampled_network_of_sum_le
   have hCB : 0 ≤ C_B := add_nonneg zero_le_one (le_max_right _ _)
   have hfamily :=
     EffectCircuit.uniform_sampled_approximate_network_bounds_of_le
-      r b n d countC (1 + max C_D 0) (by dsimp [countC]; linarith [le_max_right C_N 0])
+      r a b n d hab countC (1 + max C_D 0) (by dsimp [countC]; linarith [le_max_right C_N 0])
       C_K C_B u s hCK hCB p hC hα
   intro L
   let C := C₀ L
@@ -258,7 +209,7 @@ theorem uniform_approximate_sampled_network_of_sum_le
     rw [ref.numGates_reexpand lists]
     exact (hN₀ L).trans (mul_le_mul_of_nonneg_right
       ((le_max_left _ _).trans (le_add_of_nonneg_left zero_le_one)) (by positivity))
-  have harity : ∀ g, (w.participants g).card ≤ b := by
+  have harity : ∀ g, (w.participants g).card ≤ a := by
     intro g
     rw [ref.participants_reexpand lists g]
     exact harity₀ L _
@@ -296,44 +247,11 @@ theorem uniform_approximate_sampled_network_of_sum_le
     have hpart := ref.participants_reexpand lists g
     exact ⟨hpart ▸ hjg, hpart ▸ hlg⟩
 
-/-- Expansions available at one fixed inverse-power precision, with `r` pair
-effects per monomial, monomial-count bound `C_K L ^ u` and termwise coefficient
-bound `C_C L ^ v`, yield literal operator tensor networks approximating the
-original density uniformly in size. The link alphabets are at most
-`C_p * L ^ α` for every `C_p ≥ compressionPrefactor r b C_N C_D C_K C_C` and
-every `α ≥ compressionExponent r b n d u v p`.
-Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
-565–588 and 590–600. -/
-theorem uniform_approximate_sampled_network_of_le
-    (r : ℕ) (C_K₀ C_C₀ : ℝ) (u v : ℕ) (p : ℝ)
-    (hLists : ∀ L, ∃ (lists : (C₀ L).circuit.GateLists) (K : ℕ),
-      ((C₀ L).circuit.reexpand lists).IsTermwiseBounded r (C_C₀ * (size L) ^ v) ∧
-      (∀ g, ((C₀ L).circuit.reexpand lists).monomialCount g ≤ K) ∧
-      (K : ℝ) ≤ C_K₀ * (size L) ^ u ∧
-      ((C₀ L).circuit.reexpand lists).IsGateApproximation
-        ((size L) ^ (n + ⌈p⌉₊ + ⌈16 * (1 + max C_N 0)⌉₊))⁻¹
-        ((C₀ L).circuit.reexpandGateMaps lists (C₀ L).gateMaps))
-    {C_p : ℝ} {α : ℕ} (hC : compressionPrefactor r b C_N C_D C_K₀ C_C₀ ≤ C_p)
-    (hα : compressionExponent r b n d u v p ≤ α) :
-    ∀ L, (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p
-      α := by
-  refine uniform_approximate_sampled_network_of_sum_le size hsize P X physicalDim V C₀ b n d
-    C_N C_D hN₀ hphysical₀ harity₀ hlifetime₀ r C_K₀ (max C_K₀ 0 * max C_C₀ 0) u (u + v) p
-    (fun L ↦ ?_) (by rwa [compressionPrefactor_eq_sumCompressionPrefactor] at hC) hα
-  obtain ⟨lists, K, ht, hm, hK, happrox⟩ := hLists L
-  have hL0 : 0 ≤ size L := by linarith [hsize L]
-  exact ⟨lists, K, EffectCircuit.isExpansionBounded_of_termwise_power_bounds _ (size L)
-    (max C_K₀ 0) (max C_C₀ 0) u v hL0 (le_max_right _ _) hm
-    (ht.mono_coefficient (mul_pow_le_max_zero_mul_pow C_C₀ hL0 v))
-    (hK.trans (mul_pow_le_max_zero_mul_pow C_K₀ hL0 u)), hm, hK, happrox⟩
-
 /-- Expansions available at each fixed inverse-power precision yield literal
 operator tensor networks approximating the original density uniformly in size.
 The precision, monomial source/effect bound, and polynomial constants are all
-chosen before the size. The only coefficient hypothesis is termwise. The
-constants are `compressionPrefactor` and `compressionExponent` at the expansion
-data of the selected precision, as in
-`uniform_approximate_sampled_network_of_le`.
+chosen before the size. The only coefficient hypothesis is termwise; the
+coefficient sums are at most the monomial count times the termwise bound.
 Source: polynomial-PEPS Theorem 5.2, `04-compression.tex`, lines 137–175,
 565–588 and 590–600. -/
 theorem exists_uniform_approximate_sampled_network
@@ -346,12 +264,20 @@ theorem exists_uniform_approximate_sampled_network
             ((C₀ L).circuit.reexpandGateMaps lists (C₀ L).gateMaps))
     (p : ℝ) (hp : 0 < p) :
     ∃ (r : ℕ) (C_p : ℝ) (α : ℕ), 0 ≤ C_p ∧ 0 < α ∧ ∀ L,
-      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) b n d C_N C_D (hN₀ L) r p C_p α := by
+      (C₀ L).HasReexpandedSampledNetwork (size L) (hsize L) a b n d C_N C_D (hN₀ L) r p C_p α := by
   obtain ⟨r, C_K, C_C, u, v, hLists⟩ := hExpansionAvailability (n + ⌈p⌉₊ + ⌈16 * (1 + max C_N 0)⌉₊)
-  exact ⟨r, compressionPrefactor r b C_N C_D C_K C_C, compressionExponent r b n d u v p,
-    (compressionPrefactor_pos r b C_N C_D C_K C_C).le, compressionExponent_pos r b n d u v hp,
-    uniform_approximate_sampled_network_of_le size hsize P X physicalDim V C₀ b n d C_N C_D hN₀
-      hphysical₀ harity₀ hlifetime₀ r C_K C_C u v p hLists le_rfl le_rfl⟩
+  refine ⟨r, sumCompressionPrefactor r b C_N C_D C_K (max C_K 0 * max C_C 0),
+    sampledNetworkExponent r b n d u (u + v) p, (sampledNetworkPrefactor_pos _ _ _ _ _ _).le,
+    sampledNetworkExponent_pos _ _ _ _ _ _ hp,
+    uniform_approximate_sampled_network_of_sum_le size hsize P X physicalDim V C₀ a b n d hab
+      C_N C_D hN₀ hphysical₀ harity₀ hlifetime₀ r C_K (max C_K 0 * max C_C 0) u (u + v) p
+      (fun L ↦ ?_) le_rfl le_rfl⟩
+  obtain ⟨lists, K, ht, hm, hK, happrox⟩ := hLists L
+  have hL0 : 0 ≤ size L := by linarith [hsize L]
+  exact ⟨lists, K, EffectCircuit.isExpansionBounded_of_termwise_power_bounds _ (size L)
+    (max C_K 0) (max C_C 0) u v hL0 (le_max_right _ _) hm
+    (ht.mono_coefficient (mul_pow_le_max_zero_mul_pow C_C hL0 v))
+    (hK.trans (mul_pow_le_max_zero_mul_pow C_K hL0 u)), hm, hK, happrox⟩
 
 end UniformFamily
 
