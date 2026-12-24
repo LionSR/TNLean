@@ -440,6 +440,8 @@ upward because of them; each can move when its module is next changed.
 | `tripartiteSplitEquiv`, `ssa_cast_ineq` | `MutualInfoMonotone` | QICLean, entropy |
 | `ChainOperator`, a second name for the operator type of QICLean | `MPS/Operator/Simple/CommutingForm` | to be replaced |
 | `copyConfigurationEquiv`, `copyProduct` and their norms | `CopyProduct` | QICLean, sites |
+| `Entropy.classicalMutualInformation_nonneg`, `classicalMutualInformation_eq_zero_iff`, `classicalMutualInformation_pos_iff` | `ClassicalMutualInformation` (`Algebra`) | QICLean, entropy |
+| `regionExpectation_mem_supportedOperators_inter`, `exists_ne_zero_regionExpectation_conj_eq_zero`, `quarter_le_norm_sub_mul_mul` | `ShiftFactorizationBound` (`MPS/Examples/Shift`) | QICLean, sites |
 | `localTensorMap_injective`, `localLeftInverse`; `IsVertexInjective`, `IsInjective`; `RegionBlockedTensorInjective` and its transports | `VirtualInsertion`, `Defs`, `RegionBlock`, `RegionTransport`, `TorusTranslationInvariant` (`PEPS/Tensor`) | `PEPS/Injectivity/Region` |
 
 The namespaces `TNLean.PEPS.AreaLaw.Geometry`, `TNLean.PEPS.AreaLaw.Scan`, `TNLean.MPS.AreaLaw.ALVV`,
