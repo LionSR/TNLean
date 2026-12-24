@@ -75,8 +75,8 @@ theorem placeAlong_bond_mul_eq_zero {N : ℕ} (data : GSNNCHData d N)
 
 /-- **One bond for all sectors.** A length-four operator realized by GSNNCH data is the product of
 the translates of one positive bond, and these translates commute. The commutation on two
-overlapping windows is also stated in the coordinates of a three-fold tensor product. Each sector bond is
-rescaled by the fourth root of the overall scalar times its multiplicity.
+overlapping windows is also stated in the coordinates of a three-fold tensor product. Each sector
+bond is rescaled by the fourth root of the overall scalar times its multiplicity.
 
 Source: arXiv:1606.00608, Definition 4.8, lines 838--850. -/
 theorem exists_singleBond (data : GSNNCHData d 4) {ρ : ChainOperator d 4} (hρ : data.Realizes ρ) :
