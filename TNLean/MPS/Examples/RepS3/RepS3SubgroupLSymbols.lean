@@ -100,99 +100,33 @@ def repS3SingleToMulti (L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]) :
     L a b ⟨0, finCongr (repS3Z1_eq_singleBlock a z y) i, finCongr (repS3Z1_eq_singleBlock b x z) j⟩
       ⟨c, finCongr (repS3Z1_eq_singleBlock c x y) k, μ⟩
 
-/-- Restrict a `MultiBlockLSymbols repS3Fusion repS3Z1` family to `SingleBlockLSymbols`. -/
-def repS3MultiToSingle (L : MultiBlockLSymbols repS3Fusion repS3Z1) :
-    SingleBlockLSymbols repS3Fusion ![1, 2, 1] :=
-  fun a b ⟨_, i, j⟩ ⟨c, k, μ⟩ ↦
-    L a b 0 0
-      ⟨0, (finCongr (repS3Z1_eq_singleBlock a 0 0)).symm i,
-          (finCongr (repS3Z1_eq_singleBlock b 0 0)).symm j⟩
-      ⟨c, (finCongr (repS3Z1_eq_singleBlock c 0 0)).symm k, μ⟩
-
 /-- Canonical multi-block `L`-symbol for the `H = ℤ₁` phase of `Rep(S₃)` (1 block, `π · s = 2 s`).
 Source: GLM23, `arXiv:2203.12563v3`, §6.1 (`Rep(S₃)`, lines 1939–1940). -/
 def repS3Z1LSymbol : MultiBlockLSymbols repS3Fusion repS3Z1 :=
   repS3SingleToMulti repS3CanonicalLSymbol
 
+/-- For one block with multiplicities `M a x y = m a`, the multi-block coupled pentagon equations
+are the single-block ones. -/
+private theorem mem_coupledPentagonLocus_of_eq_singleBlock {r : ℕ} {Nf : Fin r → Fin r → Fin r → ℕ}
+    {F : FusionFSymbols Nf} {m : Fin r → ℕ} {M : Fin r → Fin 1 → Fin 1 → ℕ}
+    (h : ∀ a x y, M a x y = m a) {L : SingleBlockLSymbols Nf m}
+    (hL : L ∈ SingleBlockCoupledPentagonLocus F) :
+    (fun a b x y p q ↦ L a b ⟨0, finCongr (h a p.1 y) p.2.1, finCongr (h b x p.1) p.2.2⟩
+        ⟨q.1, finCongr (h q.1 x y) q.2.1, q.2.2⟩ : MultiBlockLSymbols Nf M) ∈
+      MultiBlockCoupledPentagonLocus F := by
+  obtain rfl : M = fun a _ _ ↦ m a := funext fun a ↦ funext fun x ↦ funext fun y ↦ h a x y
+  refine (congrArg (· ∈ MultiBlockCoupledPentagonLocus F) ?_).mpr
+    ((mem_singleBlockCoupledPentagonLocus_iff_multiBlock F L).mp hL)
+  ext a b x y ⟨z, i, j⟩ q
+  obtain rfl := Fin.eq_zero z
+  rfl
+
 /-- `repS3SingleToMulti` preserves membership in the coupled-pentagon locus. -/
 theorem repS3SingleToMulti_mem_coupledPentagonLocus
     {L : SingleBlockLSymbols repS3Fusion ![1, 2, 1]}
     (hL : L ∈ SingleBlockCoupledPentagonLocus repS3FSymbols) :
-    repS3SingleToMulti L ∈ MultiBlockCoupledPentagonLocus repS3FSymbols := by
-  let eSeq (a b : Fin 3) (x y : Fin 1) :
-      SequentialActionMultiplicity repS3Z1 a b x y ≃
-        SequentialActionMultiplicity (fun c (_ _ : Fin 1) ↦ (![1, 2, 1] : Fin 3 → ℕ) c) a b 0 0 :=
-    { toFun := fun ⟨z, i, j⟩ ↦
-        ⟨0, finCongr (repS3Z1_eq_singleBlock a z y) i, finCongr (repS3Z1_eq_singleBlock b x z) j⟩
-      invFun := fun ⟨_, i, j⟩ ↦
-        ⟨0, (finCongr (repS3Z1_eq_singleBlock a 0 y)).symm i,
-            (finCongr (repS3Z1_eq_singleBlock b x 0)).symm j⟩
-      left_inv := fun ⟨z, i, j⟩ ↦ by obtain rfl : z = 0 := Fin.eq_zero z; simp
-      right_inv := fun ⟨z, i, j⟩ ↦ by obtain rfl : z = 0 := Fin.eq_zero z; simp }
-  let eFus (a b : Fin 3) (x y : Fin 1) :
-      FusionActionMultiplicity repS3Fusion repS3Z1 a b x y ≃
-        FusionActionMultiplicity repS3Fusion
-          (fun c (_ _ : Fin 1) ↦ (![1, 2, 1] : Fin 3 → ℕ) c) a b 0 0 :=
-    { toFun := fun ⟨c, k, μ⟩ ↦ ⟨c, finCongr (repS3Z1_eq_singleBlock c x y) k, μ⟩
-      invFun := fun ⟨c, k, μ⟩ ↦ ⟨c, (finCongr (repS3Z1_eq_singleBlock c x y)).symm k, μ⟩
-      left_inv := fun ⟨c, k, μ⟩ ↦ by simp
-      right_inv := fun ⟨c, k, μ⟩ ↦ by simp }
-  constructor
-  · intro a b x y
-    obtain ⟨K, hLK, hKL⟩ := hL.1 a b
-    refine ⟨Matrix.of fun q p ↦ K (eFus a b x y q) (eSeq a b x y p), ?_, ?_⟩
-    · ext p₁ p₂
-      change (∑ q, repS3SingleToMulti L a b x y p₁ q * K (eFus a b x y q) (eSeq a b x y p₂)) =
-        (1 : Matrix (SequentialActionMultiplicity repS3Z1 a b x y)
-          (SequentialActionMultiplicity repS3Z1 a b x y) ℂ) p₁ p₂
-      have hsum : (∑ q, repS3SingleToMulti L a b x y p₁ q * K (eFus a b x y q) (eSeq a b x y p₂)) =
-          ∑ q', L a b (eSeq a b x y p₁) q' * K q' (eSeq a b x y p₂) :=
-        Fintype.sum_equiv (eFus a b x y) _ _ fun _ ↦ rfl
-      rw [hsum, Matrix.one_apply]
-      have h1 := congrFun (congrFun hLK (eSeq a b x y p₁)) (eSeq a b x y p₂)
-      simpa only [Matrix.mul_apply, Matrix.one_apply, (eSeq a b x y).injective.eq_iff] using h1
-    · ext q₁ q₂
-      change (∑ p, K (eFus a b x y q₁) (eSeq a b x y p) * repS3SingleToMulti L a b x y p q₂) =
-        (1 : Matrix (FusionActionMultiplicity repS3Fusion repS3Z1 a b x y)
-          (FusionActionMultiplicity repS3Fusion repS3Z1 a b x y) ℂ) q₁ q₂
-      have hsum : (∑ p, K (eFus a b x y q₁) (eSeq a b x y p) * repS3SingleToMulti L a b x y p q₂) =
-          ∑ p', K (eFus a b x y q₁) p' * L a b p' (eFus a b x y q₂) :=
-        Fintype.sum_equiv (eSeq a b x y) _ _ fun _ ↦ rfl
-      rw [hsum, Matrix.one_apply]
-      have h1 := congrFun (congrFun hKL (eFus a b x y q₁)) (eFus a b x y q₂)
-      simpa only [Matrix.mul_apply, Matrix.one_apply, (eFus a b x y).injective.eq_iff] using h1
-  · intro a b c e f x y z w i j k l' μ ν
-    obtain rfl : x = 0 := Fin.eq_zero x; obtain rfl : y = 0 := Fin.eq_zero y
-    obtain rfl : z = 0 := Fin.eq_zero z; obtain rfl : w = 0 := Fin.eq_zero w
-    have hpent := hL.2 a b c e f
-      (finCongr (repS3Z1_eq_singleBlock a 0 0) i)
-      (finCongr (repS3Z1_eq_singleBlock b 0 0) j)
-      (finCongr (repS3Z1_eq_singleBlock c 0 0) k)
-      (finCongr (repS3Z1_eq_singleBlock e 0 0) l') μ ν
-    have hLHS : ∀ v : Fin 3,
-        (∑ n : Fin (repS3Z1 v 0 0), ∑ η : Fin (repS3Fusion a b v), ∑ χ' : Fin (repS3Fusion v c e),
-          repS3SingleToMulti L a b 0 0 ⟨0, i, j⟩ ⟨v, n, η⟩ *
-            repS3SingleToMulti L v c 0 0 ⟨0, n, k⟩ ⟨e, l', χ'⟩ *
-            repS3FSymbols a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩) =
-        ∑ n : Fin ((![1, 2, 1] : Fin 3 → ℕ) v), ∑ η : Fin (repS3Fusion a b v),
-          ∑ χ' : Fin (repS3Fusion v c e),
-            L a b ⟨0, finCongr (repS3Z1_eq_singleBlock a 0 0) i,
-                finCongr (repS3Z1_eq_singleBlock b 0 0) j⟩ ⟨v, n, η⟩ *
-              L v c ⟨0, n, finCongr (repS3Z1_eq_singleBlock c 0 0) k⟩
-                ⟨e, finCongr (repS3Z1_eq_singleBlock e 0 0) l', χ'⟩ *
-              repS3FSymbols a b c e ⟨v, η, χ'⟩ ⟨f, μ, ν⟩ := fun v ↦
-      Fintype.sum_equiv (finCongr (repS3Z1_eq_singleBlock v 0 0)) _ _ fun _ ↦ rfl
-    have hRHS : (∑ l : Fin (repS3Z1 f 0 0),
-          repS3SingleToMulti L b c 0 0 ⟨0, j, k⟩ ⟨f, l, μ⟩ *
-            repS3SingleToMulti L a f 0 0 ⟨0, i, l⟩ ⟨e, l', ν⟩) =
-        ∑ l : Fin ((![1, 2, 1] : Fin 3 → ℕ) f),
-          L b c ⟨0, finCongr (repS3Z1_eq_singleBlock b 0 0) j,
-              finCongr (repS3Z1_eq_singleBlock c 0 0) k⟩ ⟨f, l, μ⟩ *
-            L a f ⟨0, finCongr (repS3Z1_eq_singleBlock a 0 0) i, l⟩
-              ⟨e, finCongr (repS3Z1_eq_singleBlock e 0 0) l', ν⟩ :=
-      Fintype.sum_equiv (finCongr (repS3Z1_eq_singleBlock f 0 0)) _ _ fun _ ↦ rfl
-    simp_rw [hLHS, hRHS]
-    exact hpent
+    repS3SingleToMulti L ∈ MultiBlockCoupledPentagonLocus repS3FSymbols :=
+  mem_coupledPentagonLocus_of_eq_singleBlock repS3Z1_eq_singleBlock hL
 
 /-- `repS3Z1LSymbol` belongs to `MultiBlockCoupledPentagonLocus repS3FSymbols`. -/
 theorem repS3Z1LSymbol_mem_coupledPentagonLocus :
