@@ -77,8 +77,8 @@ convergence that the circuits approximate:
 ## Archive exclusion
 
 `TNLean/Archive/` is outside the production manifest and is not imported by `TNLean.lean`. It
-contains retired, documentary, or alternate routes retained for reference. See
-`TNLean/Archive/README.md` for the policy and the replacement paths.
+contains checked counterexamples that no production module uses; see
+`TNLean/Archive/README.md`.
 
 ## Size policy
 

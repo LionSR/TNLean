@@ -96,11 +96,9 @@ modules of their own arguments; the lemmas about arbitrary matrices, operators, 
 entropies used there belong to QICLean.
 
 **The archive.** `TNLean/Archive` belongs to no layer: no production module imports it, and it is
-excluded from the root import and from the checks. It holds two Perron--Frobenius counterexamples
-cited in `docs/counterexamples.md`, the separation counterexample `BlockSepCounterexample`, and the
-alternate periodicity proof `BlockingPeriodicityCFII2`, whose live counterpart is
-`MPS/Transfer/Irreducible/BlockingViaAdjoint`. Deleting it, or moving the cited counterexamples into
-`Examples`, is the maintainer's decision.
+excluded from the root import and from the checks. It holds three counterexamples cited in
+`docs/counterexamples.md`: two on Perron--Frobenius theory and the separation counterexample
+`BlockSepCounterexample`. Moving them into `Examples` is the maintainer's decision.
 
 ## Directories
 
