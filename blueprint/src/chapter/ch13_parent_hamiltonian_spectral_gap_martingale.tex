@@ -2727,24 +2727,30 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 \begin{lemma}[Mixed boundary Gram decay]
     \label{thm:mixed_boundary_gram_decay}
     \lean{MPSTensor.adjoint_groundSpaceMapES_comp_tendsto_zero,
-        MPSTensor.adjoint_groundSpaceMapES_comp_tendsto_zero_of_spectralRadius_lt_one}
+        MPSTensor.adjoint_groundSpaceMapES_comp_tendsto_zero_of_spectralRadius_lt_one,
+        Kraus.HasComplementaryFixedPointGap.adjoint_groundSpaceMapES_comp_tendsto_zero_of_inequivalent}
     \leanok
-    \uses{thm:mixed_boundary_gram_identity,def:ground_space_map_es,def:mixed_transfer_rect}
+    \uses{thm:mixed_boundary_gram_identity,def:ground_space_map_es,def:mixed_transfer_rect,def:gauge_phase_equiv}
     If $(F_{BA}^{\mathrm{rect}})^n(X)\to0$ for every boundary matrix $X$, then
     $\lVert\Gamma_n^{\mathrm{ES}}(A)^*\Gamma_n^{\mathrm{ES}}(B)\rVert\to0$.
     In particular this holds when the spectral radius of
-    $F_{BA}^{\mathrm{rect}}$ is less than one.
+    $F_{BA}^{\mathrm{rect}}$ is less than one, and hence when $A$ and $B$ are
+    trace-preserving tensors with positive-definite fixed matrices and
+    complementary transfer spectral radii less than one which, if their bond
+    dimensions agree, are not gauge-phase equivalent.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mixed_boundary_gram_identity}
+    \uses{thm:mixed_boundary_gram_identity,lem:transfer_operator_gap_inequivalent_irr_tp,lem:irreducible_map_from_primitive}
     Lemma~\ref{thm:mixed_boundary_gram_identity} gives convergence of every entry of the mixed
     Gram operator. Its domain and codomain have fixed finite dimensions,
     so entrywise convergence implies convergence in operator norm.
     As in equation~\textup{limP12} in the proof of the lemma \textup{disjoint}
     in \cite{Nachtergaele1996Spectral}, a spectral radius less than one gives
-    decay of the powers of $F_{BA}^{\mathrm{rect}}$.
+    decay of the powers of $F_{BA}^{\mathrm{rect}}$. In the last case the tensors
+    are irreducible by Lemma~\ref{lem:irreducible_map_from_primitive}, and Lemma~\ref{lem:transfer_operator_gap_inequivalent_irr_tp}
+    gives this bound.
 \end{proof}
 
 \begin{lemma}[Ground-space overlap from mixed Gram bounds]
@@ -2797,19 +2803,8 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{thm:mixed_boundary_gram_decay,thm:ground_space_overlap_mixed_gram,thm:primitive_ground_space_gram_inverse_tendsto,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp,lem:irreducible_map_from_primitive}
-    By Lemma~\ref{lem:irreducible_map_from_primitive}, the positive-definite
-    fixed matrices and complementary gaps imply irreducibility.
-    For equal bond dimensions, inequivalence and
-    Lemma~\ref{thm:transfer_operator_gap_irr_tp} give
-    $\rho_{\spec}(F_{BA}^{\mathrm{rect}})=\rho_{\spec}(F_{BA})<1$.
-    For unequal bond dimensions, a peripheral eigenvector of
-    $F_{BA}^{\mathrm{rect}}$ would force equality of the bond dimensions, so
-    Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp} gives
-    \begin{align}
-        \rho_{\spec}(F_{BA}^{\mathrm{rect}}) & <1,
-    \end{align}
-    so the mixed boundary Gram operators tend to zero by
+    \uses{thm:mixed_boundary_gram_decay,thm:ground_space_overlap_mixed_gram,thm:primitive_ground_space_gram_inverse_tendsto}
+    The mixed boundary Gram operators tend to zero by
     Lemma~\ref{thm:mixed_boundary_gram_decay}. The inverses of the two ordinary
     Gram operators converge, and
     Lemma~\ref{thm:ground_space_overlap_mixed_gram} yields the overlap decay.
