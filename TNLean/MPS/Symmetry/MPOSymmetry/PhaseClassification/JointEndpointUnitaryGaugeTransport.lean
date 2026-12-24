@@ -132,15 +132,14 @@ private theorem kronId_idKron_assocInv {m n l : ℕ} (A : Matrix (Fin m) (Fin m)
     simp_rw [hassoc_eq]
     have hme : MPOTensor.mulTensorAssocEquiv m n l q₀ = r₀ := by
       simp [MPOTensor.mulTensorAssocEquiv, q₀, r₀]
-    rw [hme, Finset.sum_eq_single r₀ (fun _ _ hne ↦ by simp [hne]) (by simp)]; simp
+    rw [hme, Fintype.sum_eq_single r₀ (fun _ hne ↦ by simp [hne])]; simp
   have hLHS' : (kronId A (n * l) * idKron m (kronId B l)) p₀ r₀ =
       if u₃ = v₃ then A u₁ v₁ * B u₂ v₂ else 0 := by
     rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
     simp only [p₀, r₀, kronId, idKron, Matrix.submatrix_apply, Equiv.symm_apply_apply,
       Matrix.kroneckerMap_apply, Matrix.one_apply]
-    rw [Finset.sum_eq_single v₁ (fun _ _ hne ↦ by simp [hne]) (by simp),
-      Finset.sum_eq_single (finProdFinEquiv (u₂, u₃)) (fun _ _ hne ↦ by simp [Ne.symm hne])
-        (by simp)]
+    rw [Fintype.sum_eq_single v₁ (fun _ hne ↦ by simp [hne]),
+      Fintype.sum_eq_single (finProdFinEquiv (u₂, u₃)) (fun _ hne ↦ by simp [Ne.symm hne])]
     simp only [Equiv.symm_apply_apply, ↓reduceIte, mul_one, one_mul]
     by_cases h3 : u₃ = v₃ <;> simp [h3]
   have hRHS : (mulTensorAssocInvMatrix m n l * kronId (kronMat A B) l) p₀ q₀ =
@@ -149,10 +148,10 @@ private theorem kronId_idKron_assocInv {m n l : ℕ} (A : Matrix (Fin m) (Fin m)
     simp_rw [hassoc_eq]
     have hme : MPOTensor.mulTensorAssocEquiv m n l s₀ = p₀ := by
       simp [MPOTensor.mulTensorAssocEquiv, s₀, p₀]
-    rw [Finset.sum_eq_single s₀ (fun y _ hne ↦ by
+    rw [Fintype.sum_eq_single s₀ (fun y hne ↦ by
       have : p₀ ≠ MPOTensor.mulTensorAssocEquiv m n l y := fun h ↦
         hne ((MPOTensor.mulTensorAssocEquiv m n l).injective (h.symm.trans hme.symm))
-      simp [this]) (by simp), hme]; simp
+      simp [this]), hme]; simp
   have hRHS' : kronId (kronMat A B) l s₀ q₀ = if u₃ = v₃ then A u₁ v₁ * B u₂ v₂ else 0 := by
     simp only [s₀, q₀, kronId, kronMat, Matrix.submatrix_apply, Equiv.symm_apply_apply,
       Matrix.kroneckerMap_apply, Matrix.one_apply]
@@ -416,7 +415,7 @@ private theorem exists_unitChannel_actionGauge {D' : Fin s → ℕ} {χ : Fin r 
   have hmul : (X unit).val u₀ u₀ * (X unit)⁻¹.val u₀ u₀ = 1 := by
     have h1 := congrFun (congrFun (X unit).mul_inv u₀) u₀
     rw [Matrix.mul_apply, Matrix.one_apply_eq,
-      Finset.sum_eq_single u₀ (fun u _ hne ↦ absurd (hu u) hne) (by simp)] at h1
+      Fintype.sum_eq_single u₀ (fun u hne ↦ absurd (hu u) hne)] at h1
     exact h1
   set z : ℂ := (X unit).val u₀ u₀
   have hz : z ≠ 0 := left_ne_zero_of_mul_eq_one hmul

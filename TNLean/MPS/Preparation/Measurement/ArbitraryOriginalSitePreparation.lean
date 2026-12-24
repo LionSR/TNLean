@@ -243,6 +243,29 @@ end Lift
 
 section PerDivisor
 
+/-- `K m e^{-r q} ≤ ε` for `m ≤ M` once the block length `q` is at least
+`log(M/ε) / r + max(log K, 0) / r + s`. -/
+private theorem mul_mul_exp_neg_le_of_block_length {K M ε r s q m : ℝ} (hK : 0 < K) (hM : 0 < M)
+    (hε : 0 < ε) (hr : 0 < r) (hs : 0 ≤ s) (hm : m ≤ M)
+    (hq : 1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + s) ≤ q) :
+    K * (m * Real.exp (-(r * q))) ≤ ε := by
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm (Real.exp_pos _).le)
+    hK.le).trans (mul_mul_exp_neg_le_of_log_le hK hM hε ?_)
+  have h1 := mul_le_mul_of_nonneg_left hq hr.le
+  have h2 : r * (1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + s)) =
+      Real.log (M / ε) + max (Real.log K) 0 + r * s := by field_simp; ring
+  rw [Real.log_div hM.ne' hε.ne'] at h2 h1
+  linarith only [h1, h2, mul_nonneg hr.le hs, le_max_left (Real.log K) 0]
+
+/-- A bound by one of three nonnegative multiples of `x` is a bound by their sum. -/
+private theorem le_sum_three_mul_of_or {a b c x t : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hx : 0 ≤ x) (h : t ≤ a * x ∨ t ≤ b * x ∨ t ≤ c * x) : t ≤ (a + b + c) * x := by
+  rw [add_mul, add_mul]
+  have h1 : 0 ≤ a * x := mul_nonneg ha hx
+  have h2 : 0 ≤ b * x := mul_nonneg hb hx
+  have h3 : 0 ≤ c * x := mul_nonneg hc hx
+  rcases h with h | h | h <;> linarith only [h2, h3, h, h1]
+
 /-- **One-round original-site preparation for a fixed divisor class.** For `2 ≤ d`, any
 `A : MPSTensor d D`, and any positive `g`, there is a constant `c` such that for all `0 < ε ≤ 1`
 and all `M ≥ 2` with `(M * g).gcd D.factorial = g` and `mpvState A (M * g) ≠ 0`, a unit vector
@@ -304,8 +327,8 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
   set bq : ℝ := max (Real.log K) 0 / r + Lmin
   have hb1 : 1 ≤ bq := by
     have : 0 ≤ max (Real.log K) 0 / r := by positivity
-    have : (1 : ℝ) ≤ Lmin := by exact_mod_cast (show 1 ≤ Lmin by omega)
-    linarith
+    have h1 : (1 : ℝ) ≤ Lmin := by exact_mod_cast (show 1 ≤ Lmin by omega)
+    linarith only [this, h1]
   set c₀ := a + bq / Real.log 2
   have hc₀ : 0 ≤ c₀ := by positivity
   refine ⟨4 * Cp * c₀ + C1 * c₀ + Ks / Real.log 2, fun ε hε hε1 M _ hM2 hgcd h0 ↦ ?_⟩
@@ -324,11 +347,8 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
     simp only [c₀, add_mul]; linarith only [hbl]
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ 4 * Cp * c₀ * Real.log (M / ε) ∨
       (T : ℝ) ≤ C1 * c₀ * Real.log (M / ε) ∨ (T : ℝ) ≤ Ks / Real.log 2 * Real.log (M / ε)) →
-      (T : ℝ) ≤ (4 * Cp * c₀ + C1 * c₀ + Ks / Real.log 2) * Real.log (M / ε) := fun T hT ↦ by
-    have h1 : 0 ≤ 4 * Cp * c₀ * Real.log (M / ε) := by positivity
-    have h2 : 0 ≤ C1 * c₀ * Real.log (M / ε) := by positivity
-    have h3 : 0 ≤ Ks / Real.log 2 * Real.log (M / ε) := by positivity
-    rw [add_mul, add_mul]; rcases hT with h | h | h <;> linarith only [h2, h3, h, h1]
+      (T : ℝ) ≤ (4 * Cp * c₀ + C1 * c₀ + Ks / Real.log 2) * Real.log (M / ε) := fun _ ↦
+    le_sum_three_mul_of_or (by positivity) (by positivity) (by positivity) hlog0
   let φ₀ : MPVSpace (Fin n) M := WithLp.toLp 2 fun x ↦ mpv A (groupCfgEquiv e M x)
   have hφ₀_eq : ∀ x, φ₀ x = ∑ j, β M j * mpv (Aj j) x := fun x ↦ hφ M hgcd x
   have hφ₀_ne : φ₀ ≠ 0 := (liftGroupState_inner_normalizedMPVState e A M 0).1 h0
@@ -341,6 +361,9 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
       have : 0 ≤ a * Real.log (M / ε) + max (Real.log K) 0 / r := by positivity
       linarith only [hQq, this]
     exact_mod_cast this
+  have hqr : 1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + Lmin) ≤ (q : ℝ) := hQq
+  have hMQ' : ¬q ≤ M → (M : ℝ) < Q := fun h ↦ Nat.lt_ceil.mp (not_le.mp h)
+  clear_value q Q c₀ bq a
   by_cases hqM : q ≤ M
   · obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqM
     have hinjℓ : ∀ k, IsInjectiveOn (Kraus.block AJ (ℓ k)) (blockPairs ι' : Set _) :=
@@ -365,18 +388,9 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
       refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
       rw [hexp]
       have hMM : ((m' + 1 : ℕ) : ℝ) ≤ M := by rw [← hm]; exact_mod_cast Nat.div_le_self M q
-      have hM0 : (0 : ℝ) < M := by linarith only [hM2']
-      have hrq : Real.log K + Real.log M - Real.log ε ≤ r * q := by
-        have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
-        have h2 : r * Q = Real.log (M / ε) + max (Real.log K) 0 + r * Lmin := by
-          simp only [Q, bq, a]; field_simp; ring
-        rw [Real.log_div hM0.ne' hε.ne'] at h2
-        have : 0 ≤ r * Lmin := by positivity
-        linarith [le_max_left (Real.log K) 0]
-      calc K * (((m' + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
-          ≤ K * (M * Real.exp (-(r * q))) := by gcongr
-        _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hM0 hε hrq
-  · have hMQ : (M : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqM)
+      exact mul_mul_exp_neg_le_of_block_length hK (by linarith only [hM2']) hε hr0
+        (Nat.cast_nonneg _) hMM hqr
+  · have hMQ : (M : ℝ) < Q := hMQ' hqM
     have hψ1 := norm_normalizedMPVState h0
     by_cases hML : Lmin ≤ M
     · have hM1 : ∑ _ : Fin 1, M = M := by simp
@@ -389,14 +403,11 @@ theorem exists_isOneRoundConversion_divisor_le_log {d D : ℕ} (hd2 : 2 ≤ d)
       refine ⟨normalizedMPVState A (M * g), C1 * M, hψ1, hc _ (Or.inr (Or.inl ?_)), ?_,
         one_sub_norm_inner_self_le hε hψ1⟩
       · push_cast; have : (0 : ℝ) ≤ C1 := Nat.cast_nonneg _
-        calc (C1 : ℝ) * M ≤ C1 * Q := by gcongr
-          _ ≤ C1 * (c₀ * Real.log (M / ε)) := by gcongr
-          _ = C1 * c₀ * Real.log (M / ε) := by ring
+        rw [mul_assoc]
+        exact mul_le_mul_of_nonneg_left (hMQ.le.trans hQc) this
       · have hp := hC1 AJ (blockPairs ι') (fun _ : Fin 1 ↦ ω₁)
-          (fun j j' ↦ by simpa only [RCLike.star_def, Subsingleton.elim j j',
-             ↓reduceIte] using hω₁) (fun _ ↦ 1) (by simp only [
-             Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, star_one, mul_one,
-             Finset.sum_const, Finset.card_singleton, one_smul])
+          (fun j j' ↦ by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁) (fun _ ↦ 1)
+          (by rw [Fin.sum_univ_one, star_one, mul_one])
           (fun _ : Fin 1 ↦ M) hM1 M (fun _ c ↦ hω₁S c) (fun _ ↦ by omega) (fun _ ↦ le_rfl)
           (fun _ ↦ hinjM)
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
@@ -489,7 +500,7 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
         have := hμ.le.trans hLX; positivity
       have h2 : (Ks : ℝ) ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (M / ε) + 1) :=
         calc (Ks : ℝ) = Ks / Real.log (1 + Real.log 2) * Real.log (1 + Real.log 2) := by field_simp
-          _ ≤ _ := by gcongr
+          _ ≤ _ := mul_le_mul_of_nonneg_left hLX (div_nonneg (Nat.cast_nonneg _) hμ.le)
       have h3 : 0 ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (M / ε) + 1) := by
         have := hμ.le.trans hLX; positivity
       rw [add_mul]; rcases hT with h | h
@@ -510,6 +521,10 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
       have : (0 : ℝ) ≤ a * Real.log (M / ε) + max (Real.log K) 0 / r + 1 := by positivity
       linarith only [hQq, this]
     exact_mod_cast this
+  have hqr : 1 / r * Real.log (M / ε) + (max (Real.log K) 0 / r + (4 * s + 1)) ≤ (q : ℝ) := by
+    rw [← add_assoc (max (Real.log K) 0 / r)]; exact hQq
+  have hMQ' : ¬q ≤ M → (M : ℝ) < Q := fun h ↦ Nat.lt_ceil.mp (not_le.mp h)
+  clear_value q
   by_cases hqM : q ≤ M
   · have hq0 : 0 < q := by omega
     obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqM
@@ -543,18 +558,9 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
       refine (herr (β M) hβ (m' + 1) ℓ hsum q hℓq hinjℓ φ₀ hφ₀_eq).trans ?_
       rw [hexp]
       have hMM : ((m' + 1 : ℕ) : ℝ) ≤ M := by rw [← hm]; exact_mod_cast Nat.div_le_self M q
-      have hM0 : (0 : ℝ) < M := by linarith only [hM2']
-      have hrq : Real.log K + Real.log M - Real.log ε ≤ r * q := by
-        have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
-        have h2 : r * Q = Real.log (M / ε) + max (Real.log K) 0 + r * (4 * s + 1) := by
-          simp only [Q, bq, a]; field_simp; ring
-        rw [Real.log_div hM0.ne' hε.ne'] at h2
-        have : 0 ≤ r * (4 * s + 1) := by positivity
-        linarith only [h1, h2, this, le_max_left (Real.log K) 0]
-      calc K * (((m' + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
-          ≤ K * (M * Real.exp (-(r * q))) := by gcongr
-        _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hM0 hε hrq
-  · have hMQ : (M : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqM)
+      exact mul_mul_exp_neg_le_of_block_length hK (by linarith only [hM2']) hε hr0
+        (by positivity) hMM hqr
+  · have hMQ : (M : ℝ) < Q := hMQ' hqM
     have hψ1 := norm_normalizedMPVState h0
     by_cases hM4 : 4 * s ≤ M
     · have hM1 : ∑ _ : Fin 1, M = M := by simp
@@ -576,8 +582,8 @@ theorem exists_isMeasurementConversion_divisor_le_log_log {d D : ℕ} (hd2 : 2 �
           (fun _ ↦ by
             rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
           (fun _ ↦ ω₁)
-          (fun j j' ↦ by simpa only [RCLike.star_def, Subsingleton.elim j j', ↓reduceIte] using hω₁)
-          (fun _ x ↦ hω₁S x) (fun _ ↦ 1) (by simp)
+          (fun j j' ↦ by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁)
+          (fun _ x ↦ hω₁S x) (fun _ ↦ 1) (by rw [Fin.sum_univ_one, star_one, mul_one])
         simpa only [Fin.sum_univ_one, one_mul, ← hl1, liftGroupState, PiLp.toLp_apply] using hp
     · refine ⟨normalizedMPVState A (M * g), Ks, hψ1, hc _ (Or.inr le_rfl),
         (hKs (M * g) (hM2.trans (Nat.le_mul_of_pos_right M hg1))

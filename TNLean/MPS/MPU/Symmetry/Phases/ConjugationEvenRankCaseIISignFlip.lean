@@ -49,15 +49,42 @@ private def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![1, 0; 0, -1]
 noncomputable def sigmaYUnitary : Matrix (Fin 2) (Fin 2) ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) • !![1, 1; Complex.I, -Complex.I]
 
+private theorem inv_sqrt_two_props : starRingEnd ℂ ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ ∧
+    (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ = (2 : ℂ)⁻¹ := by
+  refine ⟨by rw [map_inv₀, Complex.conj_ofReal], ?_⟩
+  rw [← mul_inv, ← Complex.ofReal_mul, Real.mul_self_sqrt (by norm_num), Complex.ofReal_ofNat]
+
+private theorem fin_two_congr {a b c d a' b' c' d' : ℂ} (ha : a = a') (hb : b = b')
+    (hc : c = c') (hd : d = d') : !![a, b; c, d] = !![a', b'; c', d'] := by
+  rw [ha, hb, hc, hd]
+
+private theorem sigmaYUnitary_conj (a b c d : ℂ) :
+    sigmaYUnitaryᴴ * !![a, b; c, d] * sigmaYUnitary =
+      !![(a + Complex.I * b - Complex.I * c + d) / 2, (a - Complex.I * b - Complex.I * c - d) / 2;
+        (a + Complex.I * b + Complex.I * c - d) / 2,
+        (a - Complex.I * b + Complex.I * c + d) / 2] := by
+  have hH : (!![1, 1; Complex.I, -Complex.I] : Matrix (Fin 2) (Fin 2) ℂ)ᴴ =
+      !![1, -Complex.I; 1, Complex.I] := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp
+  rw [sigmaYUnitary, Matrix.conjTranspose_smul, hH, Matrix.smul_mul, Matrix.smul_mul,
+    Matrix.mul_smul, smul_smul, ← starRingEnd_apply, inv_sqrt_two_props.1, inv_sqrt_two_props.2,
+    Matrix.mul_fin_two, Matrix.mul_fin_two]
+  simp only [Matrix.smul_of, Matrix.smul_cons, Matrix.smul_empty, smul_eq_mul]
+  refine fin_two_congr ?_ ?_ ?_ ?_
+  · linear_combination (-d / 2) * Complex.I_mul_I
+  · linear_combination (d / 2) * Complex.I_mul_I
+  · linear_combination (d / 2) * Complex.I_mul_I
+  · linear_combination (-d / 2) * Complex.I_mul_I
+
 private theorem swapMatrix_comm_kronecker_self {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :
     Matrix.swapMatrix n * (A ⊗ₖ A) = (A ⊗ₖ A) * Matrix.swapMatrix n := by
   ext ⟨a, b⟩ ⟨c, d⟩
   simp only [Matrix.mul_apply, Matrix.swapMatrix_apply, Matrix.kroneckerMap_apply,
     Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single b (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single a (fun y _ hy ↦ by simp [Ne.symm hy]) (by simp),
-    Finset.sum_eq_single d (fun x _ hx ↦ by simp [hx]) (by simp),
-    Finset.sum_eq_single c (fun y _ hy ↦ by simp [hy]) (by simp)]
+  rw [Fintype.sum_eq_single b (fun x hx ↦ by simp [Ne.symm hx]),
+    Fintype.sum_eq_single a (fun y hy ↦ by simp [Ne.symm hy]),
+    Fintype.sum_eq_single d (fun x hx ↦ by simp [hx]),
+    Fintype.sum_eq_single c (fun y hy ↦ by simp [hy])]
   simp [mul_comm]
 
 private theorem sigmaYUnitary_props :
@@ -73,30 +100,22 @@ private theorem sigmaYUnitary_props :
       Matrix.symplecticOrthogonalR * Matrix.swapMatrix 2 ∧
     Matrix.swapMatrix 2 * (Matrix.symplecticY ⊗ₖ Matrix.symplecticY) =
       (Matrix.symplecticY ⊗ₖ Matrix.symplecticY) * Matrix.swapMatrix 2 := by
-  have h2 : ((Real.sqrt 2 : ℂ)⁻¹) ^ 2 = (2 : ℂ)⁻¹ := by
-    rw [inv_pow, ← Complex.ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
-  have h2r : starRingEnd ℂ ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by
-    rw [map_inv₀, Complex.conj_ofReal]
   have hUU : sigmaYUnitaryᴴ * sigmaYUnitary = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq] <;> norm_num
+    rw [← Matrix.mul_one sigmaYUnitaryᴴ, Matrix.one_fin_two, sigmaYUnitary_conj]
+    exact fin_two_congr (by ring) (by ring) (by ring) (by ring)
   have hUY : sigmaYUnitaryᴴ * Matrix.symplecticY * sigmaYUnitary =
       Matrix.diagonal ![Complex.I, -Complex.I] := by
+    rw [Matrix.symplecticY, sigmaYUnitary_conj, Matrix.diagonal_fin_two]
+    exact fin_two_congr (by simp) (by simp) (by simp) (by simp)
+  have hUZ : sigmaYUnitaryᴴ * pauliZ * sigmaYUnitary = pauliX := by
+    rw [pauliZ, sigmaYUnitary_conj, pauliX]
+    exact fin_two_congr (by ring) (by ring) (by ring) (by ring)
+  have hstar : sigmaYUnitary.map (starRingEnd ℂ) = pauliZ * sigmaYUnitary := by
     ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, Matrix.symplecticY, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2] <;> ring
+      simp [sigmaYUnitary, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, inv_sqrt_two_props.1]
   have hswY := swapMatrix_comm_kronecker_self Matrix.symplecticY
-  refine ⟨hUU, ?_, ?_, ?_, ?_, swapMatrix_comm_kronecker_self sigmaYUnitary, ?_, hswY⟩
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq]
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, pauliX, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq] <;> norm_num
-  · ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sigmaYUnitary, pauliX, pauliZ, Matrix.mul_apply, Fin.sum_univ_two, h2r] <;>
-      ring_nf <;> simp [h2, Complex.I_sq] <;> norm_num
+  refine ⟨hUU, mul_eq_one_comm.mp hUU, by rw [hstar, ← Matrix.mul_assoc, hUZ], hUZ, ?_,
+    swapMatrix_comm_kronecker_self sigmaYUnitary, ?_, hswY⟩
   · rw [Matrix.symplecticOrthogonalR, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add,
       Matrix.add_mul, Matrix.mul_one, Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
       hUU, Matrix.one_kronecker_one, Matrix.mul_smul, Matrix.smul_mul, ← Matrix.mul_kronecker_mul,
@@ -161,9 +180,7 @@ theorem sympR_props (hℓ : Even ℓ) (hr : Even r) :
     (sympR hℓ hr).map (starRingEnd ℂ) =
       sympR hℓ hr * (Matrix.sourceSkewForm hℓ ⊗ₖ Matrix.sourceSkewForm hr) ∧
     ((sympR hℓ hr).det = 1 ∨ (sympR hℓ hr).det = -1) := by
-  have hR_symm : Matrix.symplecticOrthogonalRᵀ = Matrix.symplecticOrthogonalR := by
-    ext ⟨a, b⟩ ⟨c, d⟩; fin_cases a <;> fin_cases b <;> fin_cases c <;> fin_cases d <;>
-      simp [Matrix.symplecticOrthogonalR, Matrix.symplecticY, Matrix.kroneckerMap_apply]
+  have hR_symm := Matrix.symplecticOrthogonalR_transpose_and_conjTranspose.1
   have hRstar : Matrix.symplecticOrthogonalR.map (starRingEnd ℂ) =
       Matrix.symplecticOrthogonalRᴴ := by
     ext i j; simp only [Matrix.map_apply, Matrix.conjTranspose_apply, ← RCLike.star_def]
@@ -358,8 +375,8 @@ private theorem caseIISwapU_comm_regroupLift [NeZero ℓ] [NeZero r] (hℓ : Eve
   rw [Matrix.mul_apply, Fintype.sum_prod_type]
   conv_rhs => rw [Matrix.mul_apply, Fintype.sum_prod_type]
   simp only [Matrix.of_apply, Matrix.kroneckerMap_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single p (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single q (fun x _ hx ↦ by simp [hx]) (by simp)]
+  rw [Fintype.sum_eq_single p (fun x hx ↦ by simp [Ne.symm hx]),
+    Fintype.sum_eq_single q (fun x hx ↦ by simp [hx])]
   by_cases hpq : p = q
   · subst hpq; simp only [↓reduceIte, one_mul]
     by_cases h0 : p = (finZero hℓ, finZero hr)
@@ -387,9 +404,8 @@ theorem caseIISwapU_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Even r
       apply_ite star, star_one, star_zero]
     exact if_congr ⟨fun h ↦ by rw [← h, hinv], fun h ↦ by rw [← h, hinv]⟩ rfl rfl
   have hmul : caseIISwapU hℓ hr * caseIISwapU hℓ hr = 1 := by
-    ext p q; rw [Matrix.mul_apply, Finset.sum_eq_single (swapBit0 hℓ hr p)
-      (fun x _ hx ↦ by simp [caseIISwapU, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])
-      (by simp)]
+    ext p q; rw [Matrix.mul_apply, Fintype.sum_eq_single (swapBit0 hℓ hr p)
+      (fun x hx ↦ by simp [caseIISwapU, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])]
     simp [caseIISwapU, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, hinv, Matrix.one_apply]
   refine ⟨⟨by rw [Matrix.IsIsometry, hH, hmul], by rw [Matrix.IsCoisometry, hH, hmul]⟩, ?_, ?_,
     hmul, hH, caseIISwapU_comm_regroupLift hℓ hr _ sigmaYUnitary_props.2.2.2.2.2.2.1, ?_⟩
@@ -551,12 +567,22 @@ theorem caseIIW0Tensor_props [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (hr : Eve
       congr 2; congr 1; funext σ; rw [← Finset.prod_mul_distrib]
       exact Finset.prod_congr rfl fun _ _ ↦ mul_comm _ _
 
-private def caseIIWeight (c : Bool) (sa sb ap satp : Fin 2) : ℂ :=
+/-- The exponent `k` of the weight `i ^ k` in `caseIIWeight`. -/
+private def caseIIExponent (c : Bool) (sa sb ap satp : Fin 2) : ℕ :=
   let sat := if c then sb else sa
   let sbt := if c then sa else sb
   let tSym := xor (xor (decide (sb = 1 ∧ ap = 1)) (decide (sbt = 1 ∧ satp = 1)))
     (xor (decide (sa = 1 ∧ sat = 0)) (decide (ap = 1 ∧ satp = 0)))
-  if tSym then (if sa = 0 then Complex.I else -Complex.I) else 1
+  if tSym then (if sa = 0 then 1 else 3) else 0
+
+private def caseIIWeight (c : Bool) (sa sb ap satp : Fin 2) : ℂ :=
+  Complex.I ^ caseIIExponent c sa sb ap satp
+
+private theorem star_I_pow (k : ℕ) : star (Complex.I ^ k) = Complex.I ^ (3 * k) := by
+  rw [star_pow, pow_mul, Complex.I_pow_three]; simp
+
+private theorem I_pow_congr {j k : ℕ} (h : j % 4 = k % 4) : Complex.I ^ j = Complex.I ^ k := by
+  rw [Complex.I_pow_eq_pow_mod, h, ← Complex.I_pow_eq_pow_mod]
 
 private theorem caseIIWeight_props (c : Bool) (sa sb ap satp : Fin 2) :
     let sw := Equiv.swap (0 : Fin 2) 1
@@ -567,8 +593,28 @@ private theorem caseIIWeight_props (c : Bool) (sa sb ap satp : Fin 2) :
     star (caseIIWeight c (sw sa) (sw sb) (sw ap) (sw satp)) = caseIIWeight c sa sb ap satp ∧
     caseIIWeight c sa sb ap satp * star (caseIIWeight c (sw sa) (sw sb) (sw ap) (sw satp)) =
       rPhase sb ap * star (rPhase sbt satp) * (star (phi sa sat) * phi ap satp) := by
-  cases c <;> fin_cases sa <;> fin_cases sb <;> fin_cases ap <;> fin_cases satp <;>
-    simp [caseIIWeight, rPhase]
+  have hr (a b : Fin 2) : rPhase a b = Complex.I ^ (if a = b then 3 else 0) := by
+    unfold rPhase; split_ifs <;> simp
+  have hphi (a s : Fin 2) :
+      (if a = s then 1 else Complex.I) = Complex.I ^ (if a = s then 0 else 1) := by
+    split_ifs <;> simp
+  dsimp only [caseIIWeight]
+  simp only [hr, hphi, star_I_pow, ← pow_add]
+  refine ⟨(I_pow_congr (k := 0) (by omega)).trans (pow_zero _), I_pow_congr ?_, I_pow_congr ?_⟩
+  · revert c sa sb ap satp; decide
+  · revert c sa sb ap satp; decide
+
+private theorem continuous_braRightMul_matrix {T β : Type*} [TopologicalSpace T] [Fintype β] {D : ℕ}
+    (A : MPTensor (β × β) (Fin D)) {M : T → Matrix β β ℂ} (hM : Continuous M) :
+    Continuous fun t ↦ braRightMul A (M t) :=
+  continuous_pi fun p ↦ continuous_finsetSum _ fun k _ ↦
+    (hM.matrix_elem k p.2).smul continuous_const
+
+private theorem continuous_ketLeftMul_matrix {T β : Type*} [TopologicalSpace T] [Fintype β] {D : ℕ}
+    (A : MPTensor (β × β) (Fin D)) {M : T → Matrix β β ℂ} (hM : Continuous M) :
+    Continuous fun t ↦ ketLeftMul A (M t) :=
+  continuous_pi fun p ↦ continuous_finsetSum _ fun k _ ↦
+    (hM.matrix_elem p.1 k).smul continuous_const
 
 /-- **Case II bond-16 real commutator path.** For even `ℓ, r > 0`, there is a continuous path of
 real unitary MPO tensors of bond dimension `16` joining `1` to the commutator
@@ -629,8 +675,8 @@ theorem exists_caseIICommutatorPath [NeZero ℓ] [NeZero r] (hℓ : Even ℓ) (h
   have hMH : Continuous (fun t ↦ (γM t)ᴴ) := continuous_pi fun i ↦ continuous_pi fun j ↦
     Complex.continuous_conj.comp ((continuous_apply i).comp
       ((continuous_apply j).comp γM.continuous))
-  refine ⟨C, continuous_mulTensor (by unfold braRightMul; fun_prop)
-      (by unfold braRightMul; fun_prop),
+  refine ⟨C, continuous_mulTensor (continuous_braRightMul_matrix Acomp γM.continuous)
+      (continuous_braRightMul_matrix Abar hMH),
     fun t N hN ↦ by
       have : NeZero N := ⟨hN.ne'⟩
       exact commutator_mpo_real_unitary Acomp Abar (γM t) N (hA N).2 (hAb N).2 (hγM t).1 (hγM t).2,
@@ -870,7 +916,7 @@ theorem caseIISignFlip_strictlyEquivalent [Nonempty α] [NeZero ℓ] [NeZero r]
     strictlyEquivalentUnderSymmetry_of_mpo_path (fun _ hN ↦ hN) hRaCF.isMPUCanonicalForm
       hRbCF.isMPUCanonicalForm L1b
       (continuous_twoSiteSandwich e uT (continuous_const.matrix_mul γV.continuous)
-        (by unfold ketLeftMul; fun_prop))
+        (continuous_ketLeftMul_matrix _ γU.continuous))
       (fun t ↦ (hL1b_ok t).1) (fun t ↦ (hL1b_ok t).2)
       (fun N hN ↦ by
         have : NeZero N := ⟨hN.ne'⟩; rw [hRa_mpo N hN]

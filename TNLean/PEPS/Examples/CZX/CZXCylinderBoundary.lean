@@ -112,11 +112,11 @@ theorem mpo_reviewCZXTensor_kronecker_self_mulVec_pairedState (N : ℕ) [NeZero 
   ext ⟨s₁, s₂⟩
   simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply,
     CZXCompression.mpo_reviewCZXTensor_apply, czxCylinderPairedBoundaryState]
-  rw [Fintype.sum_prod_type, Finset.sum_eq_single (CZXCompression.spinFlip N s₁)
-      (fun t₁ _ ht₁ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [show s₁ ≠ CZXCompression.spinFlip N t₁ from fun h ↦ ht₁ (by rw [h, hinv])]) (by simp),
-    Finset.sum_eq_single (CZXCompression.spinFlip N s₂) (fun t₂ _ ht₂ ↦ by
-      simp [show s₂ ≠ CZXCompression.spinFlip N t₂ from fun h ↦ ht₂ (by rw [h, hinv])]) (by simp)]
+  rw [Fintype.sum_prod_type, Fintype.sum_eq_single (CZXCompression.spinFlip N s₁)
+      (fun t₁ ht₁ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [show s₁ ≠ CZXCompression.spinFlip N t₁ from fun h ↦ ht₁ (by rw [h, hinv])]),
+    Fintype.sum_eq_single (CZXCompression.spinFlip N s₂) (fun t₂ ht₂ ↦ by
+      simp [show s₂ ≠ CZXCompression.spinFlip N t₂ from fun h ↦ ht₂ (by rw [h, hinv])])]
   simp only [hinv, ↓reduceIte, (CZXCompression.spinFlip N).injective.eq_iff]
   by_cases hs : s₁ = s₂
   · subst hs; simp only [↓reduceIte, mul_one, ← pow_add, ← two_mul, pow_mul]; norm_num

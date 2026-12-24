@@ -179,10 +179,10 @@ theorem orthonormalizeBlockAction (hD : ∀ x, 0 < D x) {A : ∀ x : Fin s, MPST
         ext r₁ r₂
         rw [Matrix.mul_apply, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
         have hα : ∀ α : Fin (χ unit), α = ⟨0, by omega⟩ := fun α ↦ Fin.ext (by omega)
-        rw [Finset.sum_eq_single (⟨0, by omega⟩ : Fin (χ unit))
-          (fun α _ hne ↦ absurd (hα α) hne) (by simp)]
+        rw [Fintype.sum_eq_single (⟨0, by omega⟩ : Fin (χ unit))
+          (fun α hne ↦ absurd (hα α) hne)]
         simp only [Matrix.conjTranspose_apply, hWA_unit, Matrix.one_apply]
-        rw [Finset.sum_eq_single r₁ (fun k _ hne ↦ by simp [hne]) (by simp)]
+        rw [Fintype.sum_eq_single r₁ (fun k hne ↦ by simp [hne])]
         by_cases h : r₁ = r₂ <;> simp [h]
       have hDx : (D x : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (hD x).ne'
       simp only [H, blockActionGramMatrix, hWW, Matrix.trace_one, Fintype.card_fin,
@@ -332,11 +332,11 @@ private theorem actionLMatrix_unit_unit_apply {χ : Fin r → ℕ} {D : Fin s �
         simp [mulTensorAssocInvMatrix, t₀, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply]
       rw [hassoc, mul_one, ht₀, Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
         Fintype.sum_prod_type]
-      rw [Finset.sum_eq_single α (fun α' _ hne ↦ by
-        exact absurd ((Fin.ext (by omega) : α' = q₀).trans hα.symm) hne) (by simp)]
+      rw [Fintype.sum_eq_single α (fun α' hne ↦ by
+        exact absurd ((Fin.ext (by omega) : α' = q₀).trans hα.symm) hne)]
       simp only [hVA_unit, idKron, Matrix.submatrix_apply, Equiv.symm_apply_apply,
         Matrix.kroneckerMap_apply, Matrix.one_apply_eq, mul_ite, mul_one, mul_zero]
-      rw [Finset.sum_eq_single r' (fun t _ hne ↦ by simp [Ne.symm hne]) (by simp)]
+      rw [Fintype.sum_eq_single r' (fun t hne ↦ by simp [Ne.symm hne])]
       simp
     · intro t _ ht
       have h0 : mulTensorAssocInvMatrix (χ unit) (χ unit) (D x) t
@@ -355,11 +355,10 @@ private theorem actionLMatrix_unit_unit_apply {χ : Fin r → ℕ} {D : Fin s �
       dsimp only [p₀]; omega)
     rw [fusionThenActionSynthesis, Matrix.mul_apply, ← finProdFinEquiv.sum_comp,
       Fintype.sum_prod_type]
-    rw [Finset.sum_eq_single q₀ (fun q _ hne ↦ absurd (Fin.ext (by dsimp only [q₀]; omega)) hne)
-      (by simp)]
+    rw [Fintype.sum_eq_single q₀ (fun q hne ↦ absurd (Fin.ext (by dsimp only [q₀]; omega)) hne)]
     simp only [kronId, Matrix.submatrix_apply, Equiv.symm_apply_apply, Matrix.kroneckerMap_apply,
       Matrix.one_apply, hWA_unit, hab]
-    rw [Finset.sum_eq_single k (fun k' _ hne ↦ by simp [Ne.symm hne]) (by simp)]
+    rw [Fintype.sum_eq_single k (fun k' hne ↦ by simp [Ne.symm hne])]
     by_cases hks : k = s' <;> simp [hks]
   have hprod : sequentialActionAnalysis VA unit unit x ⟨⟨x, m_e⟩, ⟨x, m_e⟩⟩ *
       fusionThenActionSynthesis WF WA unit unit x ⟨⟨unit, k_ee⟩, ⟨x, m_e⟩⟩ =
@@ -369,9 +368,9 @@ private theorem actionLMatrix_unit_unit_apply {χ : Fin r → ℕ} {D : Fin s �
     have hp : ∀ ab : Fin (χ unit * χ unit), ab = p₀ := fun ab ↦ Fin.ext (by
       have h1 : χ unit * χ unit = 1 := by rw [hχ_unit]
       dsimp only [p₀]; omega)
-    rw [Finset.sum_eq_single p₀ (fun ab _ hne ↦ absurd (hp ab) hne) (by simp)]
+    rw [Fintype.sum_eq_single p₀ (fun ab hne ↦ absurd (hp ab) hne)]
     simp_rw [hSeq_entry, hFus_entry, Equiv.symm_apply_apply]
-    rw [Finset.sum_eq_single r' (fun k _ hne ↦ by simp [Ne.symm hne]) (by simp)]
+    rw [Fintype.sum_eq_single r' (fun k hne ↦ by simp [Ne.symm hne])]
     by_cases h : r' = s' <;> simp [h]
   have hDx : (D x : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (hD x).ne'
   change (D x : ℂ)⁻¹ * Matrix.trace
@@ -424,7 +423,7 @@ private theorem unitaryGauge_unit_eq_one {O₀ : ∀ a : Fin r, MPOTensor d₀ (
   have h1 := hU unit unit unit x x x m_e m_e m_e k_ee
   have hm_eq : ∀ m : Fin (M unit x x), m = m_e := fun m ↦ Fin.ext (by dsimp only [m_e]; omega)
   have hsum1 (f : Fin (M unit x x) → ℂ) : ∑ m, f m = f m_e :=
-    Finset.sum_eq_single m_e (fun m _ hne ↦ absurd (hm_eq m) hne) (by simp)
+    Fintype.sum_eq_single m_e (fun m hne ↦ absurd (hm_eq m) hne)
   simp_rw [hsum1] at h1
   rw [actionLMatrix_unit_unit_apply hχ₁_unit hD₁ hVA₁_unit hWA₁_unit x m_e k_ee,
     actionLMatrix_unit_unit_apply hχ₀_unit hD₀ hVA₀_unit hWA₀_unit x m_e k_ee,
@@ -433,8 +432,8 @@ private theorem unitaryGauge_unit_eq_one {O₀ : ∀ a : Fin r, MPOTensor d₀ (
   let z : ℂ := (U unit x x).val m_e m_e
   have hz_unit : z * star z = 1 := by
     have hu := congrFun (congrFun (Matrix.mem_unitaryGroup_iff.mp (U unit x x).property) m_e) m_e
-    rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single m_e
-      (fun m _ hne ↦ absurd (hm_eq m) hne) (by simp)] at hu
+    rw [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_eq_single m_e
+      (fun m hne ↦ absurd (hm_eq m) hne)] at hu
     simpa only [z, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] using hu
   have hWF_ne : WF₀ unit unit unit k_ee ⟨0, by rw [hχ₀_unit]; decide⟩
       ⟨0, by rw [hχ₀_unit]; decide⟩ ≠ 0 := by

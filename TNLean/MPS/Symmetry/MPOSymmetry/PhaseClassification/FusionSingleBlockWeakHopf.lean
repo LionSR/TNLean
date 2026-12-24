@@ -118,8 +118,8 @@ theorem mbSingleLinear_apply_eq_sum {V : Type*} [AddCommGroup V] [Module ℂ V]
 theorem mbSingleDual_linear (p : MultiBlockWeakHopfBasisIdx (singleMBMult m))
     (X : MultiBlockWeakHopfAlg (singleMBMult m)) :
     mbWeakHopfDual p X = ∑ q, mbWeakHopfDual q X * mbWeakHopfDual p (mbWeakHopfUnit q) := by
-  rw [Finset.sum_eq_single p (fun q _ hq ↦ by
-    simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hq]) (by simp)]
+  rw [Fintype.sum_eq_single p (fun q hq ↦ by
+    simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hq])]
   simp [mbWeakHopfDual, mbWeakHopfUnit_apply]
 
 theorem mbSingleTraceState_unit (p : MultiBlockWeakHopfBasisIdx (singleMBMult m)) :
@@ -132,8 +132,8 @@ theorem mbSingleTraceState_unit (p : MultiBlockWeakHopfBasisIdx (singleMBMult m)
     (mbSingleToExtAlg (mbWeakHopfUnit ⟨b, ⟨0, 0, j₁⟩, ⟨0, 0, j₂⟩⟩)) = _
   simp only [weightedBlockTrace, Fin.sum_univ_one, singleBlockWeight, Complex.ofReal_div,
     Complex.ofReal_natCast, mbSingleToExtAlg]
-  rw [Finset.sum_eq_single b (fun c _ hc ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun i _ ↦ by
-    simp [mbWeakHopfUnit_apply, Ne.symm hc])) (by simp)]
+  rw [Fintype.sum_eq_single b (fun c hc ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun i _ ↦ by
+    simp [mbWeakHopfUnit_apply, Ne.symm hc]))]
   simp only [mbWeakHopfUnit_apply, Sigma.mk.inj_iff, heq_eq_eq, true_and, Prod.mk.injEq]
   by_cases hj : j₁ = j₂
   · subst hj; simp [Finset.sum_ite_eq, div_eq_inv_mul]
@@ -189,7 +189,7 @@ theorem rightCoint_one_eq_globalDim_single
   simp only [rightCoint, canonicalMultiBlockGlobalDim, Fin.sum_univ_one, Matrix.trace,
     Matrix.diag_apply, Pi.one_apply, Matrix.one_apply]
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun k₁ _ ↦ ?_
-  rw [Finset.sum_eq_single k₁ (fun k₂ _ h ↦ by simp [Ne.symm h]) (by simp)]
+  rw [Fintype.sum_eq_single k₁ (fun k₂ h ↦ by simp [Ne.symm h])]
   simp
 
 /-- **Unimodularity at `s = 1`:** `ρ^L_{0,0} = ρ^R_{0,0}`, proved directly from
@@ -310,9 +310,9 @@ theorem thetaR_rightCoint_mul_single
           rw [← Matrix.mul_assoc, hd.hCiC a 0 0, Matrix.one_mul]
       _ = hd.Ci a 0 0 := by rw [h2, Matrix.mul_one]
   rw [Fintype.sum_sigma]; simp only [Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single (dual a) (fun b _ hb ↦ Finset.sum_eq_zero fun ⟨_, _, _⟩ _ ↦
+  rw [Fintype.sum_eq_single (dual a) (fun b hb ↦ Finset.sum_eq_zero fun ⟨_, _, _⟩ _ ↦
     Finset.sum_eq_zero fun ⟨_, _, _⟩ _ ↦ by
-      simp [coprodCoeff, hd.coprod_weakHopfIntegral, hb]) (by simp)]
+      simp [coprodCoeff, hd.coprod_weakHopfIntegral, hb])]
   simp only [Fintype.sum_sigma, Fin.sum_univ_one, coprodCoeff, hd.coprod_weakHopfIntegral,
     ↓reduceDIte, mul_inv_cancel₀ (hd.hlam 0), one_mul]
   have hrc : ∀ j₁ j₂ : Fin (m (dual a)),
@@ -320,17 +320,17 @@ theorem thetaR_rightCoint_mul_single
         (hd.γ (dual a))⁻¹ * ∑ k : Fin (m (dual a)),
           hd.pivotalMat (dual a) 0 0 j₂ k * Y (dual a) ⟨0, 0, k⟩ ⟨0, 0, j₁⟩ := fun j₁ j₂ ↦ by
     dsimp only [rightCoint]
-    rw [Finset.sum_eq_single (dual a) (fun c _ hc ↦ Finset.sum_eq_zero fun _ _ ↦
+    rw [Fintype.sum_eq_single (dual a) (fun c hc ↦ Finset.sum_eq_zero fun _ _ ↦
       Finset.sum_eq_zero fun _ _ ↦ by
-        simp [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfUnit_apply, Ne.symm hc]) (by simp)]
+        simp [Pi.mul_apply, Matrix.mul_apply, mbWeakHopfUnit_apply, Ne.symm hc])]
     simp_rw [hd.canonicalMultiBlockCointegralWeight_eq_pivotalMat, Matrix.smul_apply, smul_eq_mul]
     rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k₁ _ ↦ ?_
-    rw [Finset.sum_eq_single j₂ (fun k₂ _ hk₂ ↦ by
+    rw [Fintype.sum_eq_single j₂ (fun k₂ hk₂ ↦ by
       simp only [Pi.mul_apply, Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_one]
       exact mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ by
-        simp [mbWeakHopfUnit_apply, Ne.symm hk₂])) (by simp)]
+        simp [mbWeakHopfUnit_apply, Ne.symm hk₂]))]
     simp only [Pi.mul_apply, Matrix.mul_apply, Fintype.sum_sigma, Fin.sum_univ_one]
-    rw [Finset.sum_eq_single j₁ (fun u _ hu ↦ by simp [mbWeakHopfUnit_apply, Ne.symm hu]) (by simp)]
+    rw [Fintype.sum_eq_single j₁ (fun u hu ↦ by simp [mbWeakHopfUnit_apply, Ne.symm hu])]
     simp only [mbWeakHopfUnit_apply, ↓reduceIte, mul_one]; ring
   simp_rw [hrc, hd.pairB_eq_smul_pairCDualInv_transpose a 0 0, mul_inv_cancel₀ (hd.hlam 0),
     one_mul, Matrix.smul_apply, smul_eq_mul]
@@ -390,8 +390,8 @@ theorem antipode_weakHopfIntegral_single
           multiBlockPairC hd.hN hd.hMe (fun a b _ _ ↦ L a b) a 0 0 i₁ j₁ * hd.Ci a 0 0 j₂ i₁) =
         multiBlockPairC hd.hN hd.hMe (fun a b _ _ ↦ L a b) a 0 0 i₁ j₁ * hd.Ci a 0 0 j₁ i₁ :=
       fun j₁ ↦ by
-        rw [Finset.sum_eq_single j₁ (fun j₂ _ hj ↦ absurd
-          (Fin.ext (by have h1 := j₁.isLt; have h2 := j₂.isLt; omega)) hj) (by simp)]
+        rw [Fintype.sum_eq_single j₁ (fun j₂ hj ↦ absurd
+          (Fin.ext (by have h1 := j₁.isLt; have h2 := j₂.isLt; omega)) hj)]
     simp only [hsum1]
   · have hda : dual a ≠ e := fun h ↦ ha (by rw [← hd.hN.dual_dual a, h, hd.hN.dual_unit])
     simp [ha, hda]

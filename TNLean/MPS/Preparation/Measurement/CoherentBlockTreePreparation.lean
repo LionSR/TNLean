@@ -293,16 +293,16 @@ theorem exists_log_log_preparation_of_supported_block_approximation
   have hs0 : 0 < s := by omega
   obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd0 (4 * s)
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a := 1 / r with ha
-  set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1 with hb
+  set a := 1 / r
+  set bq : ℝ := max (Real.log K) 0 / r + 4 * s + 1
   have ha0 : 0 < a := by positivity
-  have hmax : 0 ≤ max (Real.log K) 0 / r := by positivity
   have hb0 : 0 ≤ bq := by positivity
-  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith)
+  have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
   set c₀ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) +
     1 / Real.log 2)
   have hc₀ : 0 ≤ c₀ := by
-    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two (by linarith)
+    have : 0 ≤ Real.logb 2 (a + bq + 1) := Real.logb_nonneg one_lt_two
+      (by linarith only [ha0, hb0])
     positivity
   refine ⟨c₀ + Ks / Real.log (1 + Real.log 2), fun ε hε hε1 N _ hN hvalid => ?_⟩
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
@@ -310,7 +310,7 @@ theorem exists_log_log_preparation_of_supported_block_approximation
     Real.log_le_log two_pos (hN2.trans (le_div_self (by positivity) hε hε1))
   have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
   have hLX : Real.log (1 + Real.log 2) ≤ Real.log (Real.log (N / ε) + 1) :=
-    Real.log_le_log (by positivity) (by linarith)
+    Real.log_le_log (by positivity) (by linarith only [hlog])
   have hLX0 : 0 ≤ Real.log (Real.log (N / ε) + 1) := hμ.le.trans hLX
   -- Each depth bound below is `c₀ log(log(N/ε) + 1)` or a bounded depth.
   have hc : ∀ T : ℕ, ((T : ℝ) ≤ c₀ * Real.log (Real.log (N / ε) + 1) ∨ T ≤ Ks) →
@@ -320,27 +320,38 @@ theorem exists_log_log_preparation_of_supported_block_approximation
     have h2 : (Ks : ℝ) ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
       calc (Ks : ℝ) = Ks / Real.log (1 + Real.log 2) * Real.log (1 + Real.log 2) := by
             field_simp
-        _ ≤ _ := by gcongr
+        _ ≤ _ := mul_le_mul_of_nonneg_left hLX (by positivity)
     have h3 : 0 ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
       positivity
     rw [add_mul]
     rcases hT with h | h
-    · linarith
+    · linarith only [h, h3]
     · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-      linarith
+      linarith only [this, h1, h2]
   have hself : 1 - ‖⟪target N, target N⟫_ℂ‖ ≤ ε := by
     rw [inner_self_eq_norm_sq_to_K, htarget N hvalid]
     norm_num [hε.le]
-  set Q := a * Real.log (N / ε) + bq with hQ
-  set q := ⌈Q⌉₊ with hqdef
+  set Q := a * Real.log (N / ε) + bq
+  set q := ⌈Q⌉₊
   have hQq : Q ≤ q := Nat.le_ceil Q
   have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by positivity)
   have h4s : 4 * s ≤ q := by
     have : ((4 * s : ℕ) : ℝ) ≤ q := by
       push_cast
       have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith
+      linarith only [hQq, this]
     exact_mod_cast this
+  have hNQ' : ¬q ≤ N → (N : ℝ) < Q := fun h => Nat.lt_ceil.mp (not_le.mp h)
+  -- `r q ≥ log K + log(N/ε)`.
+  have hN0 : (0 : ℝ) < N := by linarith only [hN2]
+  have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
+    have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr.le
+    have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * (4 * s + 1) := by
+      simp only [Q, bq, a]; field_simp; ring
+    rw [Real.log_div hN0.ne' hε.ne'] at h2
+    have : 0 ≤ r * (4 * s + 1) := by positivity
+    linarith only [h1, h2, this, le_max_left (Real.log K) 0]
+  clear_value q
   by_cases hqN : q ≤ N
   · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
     have hq0 : 0 < q := by omega
@@ -361,29 +372,22 @@ theorem exists_log_log_preparation_of_supported_block_approximation
             _ ≤ 2 ^ (h + 2) * s := Nat.le_mul_of_pos_right _ hs0
             _ ≤ q := hh1
         exact_mod_cast this
-      linarith
+      linarith only [this, hqQ]
     · rw [hψ]
       exact hC (by omega) h ℓ hsum (fun k => hh1.trans (hℓq k))
         (fun k => (hℓ2 k).trans (by
           rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega))
         ω hω (fun j x => hωS j x) α hα
     · refine herr.trans ?_
-      -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
+      -- `K M e^{-r q} ≤ ε` from `M ≤ N`.
       have hMN : ((m + 1 : ℕ) : ℝ) ≤ N := by
         rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      have hN0 : (0 : ℝ) < N := by linarith
-      have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
-        have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr.le
-        have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * (4 * s + 1) := by
-          simp only [Q, bq, a]; field_simp; ring
-        rw [Real.log_div hN0.ne' hε.ne'] at h2
-        have : 0 ≤ r * (4 * s + 1) := by positivity
-        linarith [le_max_left (Real.log K) 0]
       calc K * (((m + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
-          ≤ K * (N * Real.exp (-(r * q))) := by gcongr
+          ≤ K * (N * Real.exp (-(r * q))) :=
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hMN (Real.exp_pos _).le) hK.le
         _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq
   · -- A whole-ring supported tree, even when the accuracy scale exceeds `N`.
-    have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
+    have hNQ : (N : ℝ) < Q := hNQ' hqN
     by_cases hN4 : 4 * s ≤ N
     · have hN1 : ∑ _ : Fin 1, N = N := by simp
       obtain ⟨ω₁, hω₁, hω₁S, heq⟩ := hexact N hvalid (by omega) hN1
@@ -396,14 +400,13 @@ theorem exists_log_log_preparation_of_supported_block_approximation
               _ ≤ 2 ^ (h + 2) * s := Nat.le_mul_of_pos_right _ hs0
               _ ≤ N := hh1
           exact_mod_cast this
-        linarith
+        linarith only [this, hNQ]
       · have hp := hC (b := 1) (by omega) h (fun _ : Fin 1 => N) hN1 (fun _ => hh1)
           (fun _ => by
             rw [show 2 ^ (h + 1) * (8 * s) = 2 * (2 ^ (h + 1) * (4 * s)) by ring]; omega)
           (fun _ => ω₁)
-          (fun j j' => by simpa only [RCLike.star_def, Subsingleton.elim j j',
-             ↓reduceIte] using hω₁)
-          (fun _ x => hω₁S x) (fun _ => 1) (by simp)
+          (fun j j' => by rw [ite_eq_left (Subsingleton.elim j j')]; exact hω₁)
+          (fun _ x => hω₁S x) (fun _ => 1) (by rw [Fin.sum_univ_one, star_one, mul_one])
         simpa only [Fin.sum_univ_one, one_mul, heq] using hp
     · have hψ := htarget N hvalid
       refine ⟨target N, Ks, hψ, hc _ (Or.inr le_rfl),

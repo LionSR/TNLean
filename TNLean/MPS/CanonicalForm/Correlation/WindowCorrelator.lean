@@ -137,8 +137,8 @@ theorem physicalObservableTransfer_one (A : MPTensor α (Fin D)) (L : ℕ) :
   intro Z
   rw [Kraus.mapLM_pow_apply, physicalObservableTransfer_apply]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
-  rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul])
-    (by simp), Matrix.one_apply_eq, one_smul]
+  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by rw [Matrix.one_apply_ne hτ, zero_smul]),
+  Matrix.one_apply_eq, one_smul]
 
 end BlockObservables
 

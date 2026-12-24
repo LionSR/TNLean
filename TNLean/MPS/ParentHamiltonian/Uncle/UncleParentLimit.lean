@@ -31,6 +31,15 @@ open scoped Matrix Topology
 
 namespace MPSTensor
 
+private theorem continuous_toEuclideanCLM (n : Type*) [Fintype n] [DecidableEq n] :
+    Continuous (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)) :=
+  (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
+
+private theorem continuous_toEuclideanCLM_symm (n : Type*) [Fintype n] [DecidableEq n] :
+    Continuous (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).symm :=
+  LinearMap.continuous_of_finiteDimensional
+    (Matrix.toEuclideanCLM (n := n) (𝕜 := ℂ)).symm.toAlgEquiv.toLinearMap
+
 open scoped Matrix.Norms.Frobenius in
 /-- Injectivity after blocking \(L\) sites at the base point suffices for
 continuity of the actual local MPS ground-space projector. No injectivity
@@ -60,16 +69,13 @@ theorem continuousAt_toMatrix'_parentInteraction_of_isNBlkInjective
     (A : X → MPTensor α (Fin D)) {x₀ : X} (hA : ContinuousAt A x₀) (L : ℕ)
     (hInj : Kraus.IsNBlkInjective (A x₀) L) :
     ContinuousAt (fun x => LinearMap.toMatrix' (parentInteraction (A x) L)) x₀ := by
-  let e := (Matrix.toEuclideanCLM : Matrix (Fin L → α) (Fin L → α) ℂ ≃⋆ₐ[ℂ] _).symm
-  have he : Continuous e := e.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
-  have heq : (fun x => LinearMap.toMatrix' (parentInteraction (A x) L)) =
-      fun x => e (1 - ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection) := by
-    funext x
-    rw [← toEuclideanCLM_toMatrix'_parentInteraction, StarAlgEquiv.symm_apply_apply]
-  rw [heq]
-  exact he.continuousAt.comp (continuousAt_const.sub
-    (continuousAt_map_groundSpace_starProjection_of_isNBlkInjective A hA L hInj))
+  have h := (continuous_toEuclideanCLM_symm (Fin L → α)).continuousAt.comp
+    ((continuousAt_map_groundSpace_starProjection_of_isNBlkInjective A hA L hInj).const_sub 1)
+  refine h.congr (Filter.Eventually.of_forall fun x => ?_)
+  change (Matrix.toEuclideanCLM (n := Fin L → α) (𝕜 := ℂ)).symm
+    (1 - ((groundSpace (A x) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection) =
+      LinearMap.toMatrix' (parentInteraction (A x) L)
+  rw [← toEuclideanCLM_toMatrix'_parentInteraction, StarAlgEquiv.symm_apply_apply]
 
 /-- The explicit uncle interaction on the original two physical sites: the matrix of the
 canonical one-site parent projector of the blocked uncle tensor, read in the coordinates of the
@@ -156,12 +162,11 @@ theorem tendsto_toMatrix'_parentInteraction_twoBlockPerturbation {α : Type*} [F
   have hP := continuousAt_toMatrix'_parentInteraction_of_isNBlkInjective
     (uncleTensorInterpolant A P B Q R L)
     (continuous_uncleTensorInterpolant A P B Q R L).continuousAt 1 hInj
-  let e := (Matrix.toEuclideanCLM : Matrix (Fin 2 → α) (Fin 2 → α) ℂ ≃⋆ₐ[ℂ] _)
-  have he : Continuous e := e.toAlgEquiv.toLinearMap.continuous_of_finiteDimensional
-  have hC : ContinuousAt (fun ε : ℂ => e
+  have hC : ContinuousAt (fun ε : ℂ => Matrix.toEuclideanCLM (n := Fin 2 → α) (𝕜 := ℂ)
       ((LinearMap.toMatrix' (parentInteraction (uncleTensorInterpolant A P B Q R L ε) 1)).submatrix
         (Kraus.blockConfigEquiv α 1 2).symm (Kraus.blockConfigEquiv α 1 2).symm)) 0 :=
-    he.continuousAt.comp ((Continuous.matrix_submatrix continuous_id _ _).continuousAt.comp hP)
+    (continuous_toEuclideanCLM (Fin 2 → α)).continuousAt.comp
+      ((Continuous.matrix_submatrix continuous_id _ _).continuousAt.comp hP)
   have hlim := hC.tendsto.mono_left (nhdsWithin_le_nhds (s := {0}ᶜ))
   simp only [uncleTensorInterpolant_zero] at hlim
   apply hlim.congr'
@@ -183,8 +188,6 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation {α : Typ
       (𝓝[≠] 0) (𝓝 (Matrix.toEuclideanCLM (𝕜 := ℂ)
         (ManyBody.Interaction.translationInvariant N (uncleInteraction A B R L)).hamiltonian)) := by
   have : NeZero N := ⟨by omega⟩
-  let e2 := (Matrix.toEuclideanCLM : Matrix (Fin 2 → α) (Fin 2 → α) ℂ ≃⋆ₐ[ℂ] _)
-  let eN := (Matrix.toEuclideanCLM : Matrix (Fin N → α) (Fin N → α) ℂ ≃⋆ₐ[ℂ] _)
   let F : Matrix (Fin 2 → α) (Fin 2 → α) ℂ →ₗ[ℂ] Matrix (Fin N → α) (Fin N → α) ℂ :=
     IsLinearMap.mk' (fun h => (ManyBody.Interaction.translationInvariant N h).hamiltonian)
       ⟨fun h h' => by
@@ -193,14 +196,11 @@ theorem tendsto_hamiltonian_parentRingInteraction_twoBlockPerturbation {α : Typ
       fun c h => by
         simp only [ManyBody.Interaction.hamiltonian_translationInvariant_of_le _ hN,
           ManyBody.placeAlong_smul, Finset.smul_sum]⟩
-  have hF : Continuous fun T : EuclideanSpace ℂ (Fin 2 → α) →L[ℂ] EuclideanSpace ℂ (Fin 2 → α) =>
-      eN (F (e2.symm T)) :=
-    (eN.toAlgEquiv.toLinearMap ∘ₗ F ∘ₗ
-      e2.symm.toAlgEquiv.toLinearMap).continuous_of_finiteDimensional
-  have hlim := (hF.tendsto _).comp
+  have hlim := ((continuous_toEuclideanCLM_symm (Fin 2 → α)).tendsto _).comp
     (tendsto_toMatrix'_parentInteraction_twoBlockPerturbation A P B Q R L hU)
-  simpa only [Function.comp_def, StarAlgEquiv.symm_apply_apply, e2, eN, F,
-    IsLinearMap.mk'_apply] using hlim
+  simp only [Function.comp_def, StarAlgEquiv.symm_apply_apply] at hlim
+  exact (((continuous_toEuclideanCLM (Fin N → α)).comp F.continuous_of_finiteDimensional).tendsto
+    _).comp hlim
 
 /-- The same finite-chain uncle limit holds along real perturbation parameters,
 with complex tensor entries and arbitrary diagonal perturbation blocks. -/

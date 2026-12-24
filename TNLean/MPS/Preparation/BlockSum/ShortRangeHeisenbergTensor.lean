@@ -128,11 +128,11 @@ theorem blockGroundSpaceMapES_shortRangeHeisenbergBlock_apply
       (if σ 0 = 0 ∧ σ 1 = 0 then c ⟨0, 0, 0⟩ else 0) +
       (if σ 0 = 1 ∧ σ 1 = 1 then c ⟨1, 0, 0⟩ else 0) + c ⟨2, 0, 0⟩ / 2 := by
   simp only [blockGroundSpaceMapES_apply, groundSpaceMap_apply, List.ofFn_succ, Fin.isValue,
-    Fin.succ_zero_eq_one, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one]
+    Fin.succ_zero_eq_one, List.ofFn_zero, Kraus.evalWord_cons, Kraus.evalWord_nil, mul_one,
+    Fin.sum_univ_three, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.of_apply,
+    Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, shortRangeHeisenbergBlock]
   generalize h₀ : σ 0 = a, h₁ : σ 1 = b
-  fin_cases a, b <;>
-    norm_num [shortRangeHeisenbergBlock, Matrix.trace, Matrix.mul_apply,
-      Fin.sum_univ_three, Complex.invSqrtTwo_mul_self, div_eq_mul_inv, mul_comm]
+  fin_cases a, b <;> simp [Complex.invSqrtTwo_mul_self, div_eq_mul_inv, mul_comm]
 
 /-- A two-site vector belongs to the local ground space exactly when its
 \(|01\rangle\) and \(|10\rangle\) coefficients agree. -/

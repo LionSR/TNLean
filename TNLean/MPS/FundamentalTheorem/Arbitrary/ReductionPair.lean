@@ -77,6 +77,22 @@ theorem mem_iff_of_map_eq {K : Submodule (WordAlgebra (Fin d)) B.WordModule}
   · rintro ⟨y, hy, hyx⟩
     rwa [(B.wordRep.asModuleEquiv).injective hyx] at hy
 
+/-- The flag of the compression of a labelled flag, just below a step. -/
+private theorem flag_castSucc_of_eq {ι : Type*} [DecidableEq ι] {S : Finset ι} {D' : ι → ℕ}
+    {C' : ∀ s, MPSTensor d (D' s)} (F : FlagData B.WordModule S C') {k : Fin F.r}
+    {j : Fin (S.card + F.z)} (h : j = Fin.cast F.r_eq k) :
+    F.toMultiBlockCompression.flag j.castSucc = F.H k.castSucc := by
+  subst h
+  exact F.toMultiBlockCompression_flag k.castSucc
+
+/-- The flag of the compression of a labelled flag, just above a step. -/
+private theorem flag_succ_of_eq {ι : Type*} [DecidableEq ι] {S : Finset ι} {D' : ι → ℕ}
+    {C' : ∀ s, MPSTensor d (D' s)} (F : FlagData B.WordModule S C') {k : Fin F.r}
+    {j : Fin (S.card + F.z)} (h : j = Fin.cast F.r_eq k) :
+    F.toMultiBlockCompression.flag j.succ = F.H k.succ := by
+  subst h
+  exact F.toMultiBlockCompression_flag k.succ
+
 /-- The matrix of a word-algebra endomorphism of the word module of `C`. -/
 private noncomputable def endMatrix (φ : C.WordModule ≃ₗ[WordAlgebra (Fin d)] C.WordModule) :
     Matrix (Fin c) (Fin c) ℂ :=
@@ -130,7 +146,7 @@ private theorem isReduction_of_section_of_extension
     rw [← Matrix.mulVec_mulVec, ← hu, hP u, hqu, Matrix.one_mulVec]
   · obtain ⟨u, hu, hqu⟩ := hE v
     have h1 := hP ((ofWord w : WordAlgebra (Fin d)) • u)
-    rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, map_smul,
+    rw [Submodule.coe_smul, asModuleEquiv_ofWord_smul, hu, Submodule.Quotient.mk_smul, q.map_smul,
       asModuleEquiv_ofWord_smul, hqu] at h1
     simpa only [← Matrix.mulVec_mulVec] using h1
 
@@ -147,7 +163,7 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
   let π : p →ₗ[ℂ] (Fin c → ℂ) :=
     { toFun := fun u => C.wordRep.asModuleEquiv (q (Submodule.Quotient.mk ⟨u.val, u.property⟩))
       map_add' := fun u u' => by
-        rw [← map_add, ← map_add, ← Submodule.Quotient.mk_add]
+        rw [← LinearEquiv.map_add, ← q.map_add, ← Submodule.Quotient.mk_add]
         rfl
       map_smul' := fun a u => by
         have hsm : (⟨(a • u).val, (a • u).property⟩ : U) =
@@ -156,7 +172,7 @@ private theorem exists_section_and_extension {K U : Submodule (WordAlgebra (Fin 
           change a • (u : B.WordModule) = (algebraMap ℂ (WordAlgebra (Fin d)) a)
               • (u : B.WordModule)
           rw [algebraMap_smul]
-        rw [hsm, Submodule.Quotient.mk_smul, map_smul, algebraMap_smul, map_smul,
+        rw [hsm, Submodule.Quotient.mk_smul, q.map_smul, algebraMap_smul, LinearEquiv.map_smul,
           RingHom.id_apply] }
   have hπ : Function.Surjective π := by
     intro v
@@ -758,15 +774,9 @@ theorem exists_multiBlockCompression_map_flag_eq_and_left_eq_and_right_eq
       rfl)]
     rfl
   have hflagK : Q₀.flag (Q₀.ord b₀).castSucc = K' :=
-    ((congrArg (fun m => Q₀.flag m.castSucc) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).castSucc =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.castSucc))).trans
-      ((F.toMultiBlockCompression_flag k.castSucc).trans hk0)
+    (flag_castSucc_of_eq F hord).trans hk0
   have hflagU : Q₀.flag (Q₀.ord b₀).succ = U' :=
-    ((congrArg (fun m => Q₀.flag m.succ) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).succ =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.succ))).trans
-      ((F.toMultiBlockCompression_flag k.succ).trans hk1)
+    (flag_succ_of_eq F hord).trans hk1
   obtain ⟨H, ht, μ, hμ, hdiag, hl, hr⟩ := exists_conjTriangular_leftRow_eq_and_rightCol_eq Q₀ b₀
     (P := P) (E := E) h (by rw [hflagU]; exact hU) (by rw [hflagK]; exact hK)
     (fun X hX => exists_eq_smul_one_of_intertwines hirr hX) hc
@@ -826,7 +836,7 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
     let e := (Submodule.subquotCongr hk0 hk1).trans q
     refine e.injective ?_
     apply (MPSTensor.wordRep (0 : MPSTensor d 1)).asModuleEquiv.injective
-    rw [map_smul, asModuleEquiv_letter_smul, map_zero, map_zero]
+    rw [e.map_smul, asModuleEquiv_letter_smul, e.map_zero, LinearEquiv.map_zero]
     exact Matrix.zero_mulVec _
   let eT := Fintype.equivFin {j : Fin s.length // p j}
   let eZ := Fintype.equivFin {j : Fin s.length // ¬ p j}
@@ -878,15 +888,9 @@ theorem exists_multiBlockCompression_map_flag_eq_and_leftRow_inr_eq_and_rightCol
       rfl)]
     rfl
   have hflagK : Q₀.flag (Q₀.ord (Sum.inr t₀)).castSucc = K' :=
-    ((congrArg (fun m => Q₀.flag m.castSucc) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).castSucc =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.castSucc))).trans
-      ((F.toMultiBlockCompression_flag k.castSucc).trans hk0)
+    (flag_castSucc_of_eq F hord).trans hk0
   have hflagU : Q₀.flag (Q₀.ord (Sum.inr t₀)).succ = U' :=
-    ((congrArg (fun m => Q₀.flag m.succ) hord).trans (congrArg Q₀.flag
-      (Fin.ext rfl : (Fin.cast F.r_eq k).succ =
-        Fin.cast (congrArg (· + 1) F.r_eq) k.succ))).trans
-      ((F.toMultiBlockCompression_flag k.succ).trans hk1)
+    (flag_succ_of_eq F hord).trans hk1
   obtain ⟨H, ht, μ, hμ, hdiag, hl, hr⟩ := exists_conjTriangular_leftRow_eq_and_rightCol_eq Q₀
     (Sum.inr t₀) (P := P) (E := E) h (by rw [hflagU]; exact hU) (by rw [hflagK]; exact hK)
     (fun X _ => ⟨X ⟨0, Nat.one_pos⟩ ⟨0, Nat.one_pos⟩, by

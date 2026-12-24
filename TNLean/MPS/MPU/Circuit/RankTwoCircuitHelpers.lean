@@ -59,6 +59,52 @@ def splitConfigEquiv (d N k : ℕ) (hk : k ≤ N) : Cfg d N ≃ Cfg d k × Cfg d
       have hnot : ¬ k + j.val < k := by omega
       simp only [hnot, ↓reduceDIte]; exact congrArg p.2 (Fin.ext (by dsimp; omega)))
 
+/-- Joining the sites `0, …, k - 1`, then `k, …, k + j - 1`, then the rest, in either order. -/
+private lemma splitConfigEquiv_symm_join_right {d N k j : ℕ} (hk : k ≤ N) (hj : j ≤ N - k)
+    (hkj : k + j ≤ N) (a : Cfg d k) (r : Cfg d j) (c : Cfg d (N - k - j)) :
+    (splitConfigEquiv d N k hk).symm (a, (splitConfigEquiv d (N - k) j hj).symm (r, c)) =
+      (splitConfigEquiv d N (k + j) hkj).symm
+        ((splitConfigEquiv d (k + j) k (Nat.le_add_right k j)).symm
+          (a, fun i ↦ r (Fin.cast (by omega) i)), fun i ↦ c (Fin.cast (by omega) i)) := by
+  funext s
+  change (if h : s.val < k then a ⟨s.val, h⟩ else
+      if h' : s.val - k < j then r ⟨s.val - k, h'⟩ else c ⟨s.val - k - j, by omega⟩) =
+    if h : s.val < k + j then
+      if h' : s.val < k then a ⟨s.val, h'⟩ else r ⟨s.val - k, by omega⟩
+    else c ⟨s.val - (k + j), by omega⟩
+  by_cases h1 : s.val < k
+  · have h2 : s.val < k + j := by omega
+    simp only [h1, h2, ↓reduceDIte]
+  · by_cases h2 : s.val < k + j
+    · have h3 : s.val - k < j := by omega
+      simp only [h1, h2, h3, ↓reduceDIte]
+    · have h3 : ¬ s.val - k < j := by omega
+      simp only [h1, h2, h3, ↓reduceDIte]
+      exact congrArg c (Fin.ext (Nat.sub_sub _ _ _))
+
+/-- Joining the sites `0, …, j - 1`, then `j, …, k - 1`, then the rest, in either order. -/
+private lemma splitConfigEquiv_symm_join_left {d N k j : ℕ} (hk : k ≤ N) (hj : j ≤ k)
+    (hjN : j ≤ N) (r : Cfg d j) (c : Cfg d (k - j)) (a : Cfg d (N - k)) :
+    (splitConfigEquiv d N k hk).symm ((splitConfigEquiv d k j hj).symm (r, c), a) =
+      (splitConfigEquiv d N j hjN).symm
+        (r, (splitConfigEquiv d (N - j) (k - j) (by omega)).symm
+          (c, fun i ↦ a (Fin.cast (by omega) i))) := by
+  funext s
+  change (if h : s.val < k then
+      if h' : s.val < j then r ⟨s.val, h'⟩ else c ⟨s.val - j, by omega⟩
+      else a ⟨s.val - k, by omega⟩) =
+    if h : s.val < j then r ⟨s.val, h⟩ else
+      if h' : s.val - j < k - j then c ⟨s.val - j, h'⟩ else a ⟨s.val - j - (k - j), by omega⟩
+  by_cases h1 : s.val < j
+  · have h2 : s.val < k := by omega
+    simp only [h1, h2, ↓reduceDIte]
+  · by_cases h2 : s.val < k
+    · have h3 : s.val - j < k - j := by omega
+      simp only [h1, h2, h3, ↓reduceDIte]
+    · have h3 : ¬ s.val - j < k - j := by omega
+      simp only [h1, h2, h3, ↓reduceDIte]
+      exact congrArg a (Fin.ext (by dsimp; omega))
+
 private def prefixRegionEquiv (d N k : ℕ) (hk : k ≤ N) :
     RegionConfig (fun _ : Fin N ↦ Fin d) (interval N 0 k) ≃ Cfg d k where
   toFun x i := x ⟨⟨i.val, by omega⟩, by rw [mem_interval]; dsimp; omega⟩
@@ -195,29 +241,8 @@ theorem cutRank_le_of_mem_operatorBlockSpan_right
     simp only [reindex_apply, submatrix_apply, operatorSchmidtMap_apply, Matrix.sum_apply,
       Matrix.smul_apply, smul_eq_mul, operatorBlock_apply, M, M₀, eRow, eCol, eJ, eC]
     refine Finset.sum_congr rfl fun ⟨a₁, a₂⟩ _ ↦ congrArg (X a₁ a₂ * ·) ?_
-    congr 1 <;> funext s <;> dsimp [splitConfigEquiv]
-    · by_cases h1 : s.val < k
-      · have h2 : s.val < k + j.val := by omega
-        simp [h1, h2]
-      · by_cases h2 : s.val < k + j.val
-        · have h3 : s.val - k < j.val := by omega
-          simp [h1, h2, h3]
-        · have h3 : ¬ s.val - k < j.val := by omega
-          simp only [h1, h2, h3, ↓reduceDIte, Equiv.prodCongr_apply, Equiv.coe_refl,
-            Prod.map_apply, Function.comp_apply, id_eq, Equiv.arrowCongr_apply, finCongr_symm,
-            finCongr_apply, Fin.cast_mk]
-          exact congrArg c₁ (Fin.ext (by dsimp; omega))
-    · by_cases h1 : s.val < k
-      · have h2 : s.val < k + j.val := by omega
-        simp [h1, h2]
-      · by_cases h2 : s.val < k + j.val
-        · have h3 : s.val - k < j.val := by omega
-          simp [h1, h2, h3]
-        · have h3 : ¬ s.val - k < j.val := by omega
-          simp only [h1, h2, h3, ↓reduceDIte, Equiv.prodCongr_apply, Equiv.coe_refl,
-            Prod.map_apply, Function.comp_apply, id_eq, Equiv.arrowCongr_apply, finCongr_symm,
-            finCongr_apply, Fin.cast_mk]
-          exact congrArg c₂ (Fin.ext (by dsimp; omega))
+    exact congrArg₂ U (splitConfigEquiv_symm_join_right hk hj hkj a₁ r₁ c₁)
+      (splitConfigEquiv_symm_join_right hk hj hkj a₂ r₂ c₂)
   rw [hcontract]
   exact Matrix.rank_contract_left_le M (fun a ↦ X a.1 a.2)
 
@@ -271,29 +296,8 @@ theorem cutRank_le_of_mem_operatorBlockSpan_left
     refine Finset.sum_congr rfl fun ⟨a₁, a₂⟩ _ ↦ ?_
     rw [mul_comm]
     refine congrArg (· * Y a₁ a₂) ?_
-    congr 1 <;> funext s <;> dsimp [splitConfigEquiv]
-    · by_cases h1 : s.val < j.val
-      · have h2 : s.val < k := by omega
-        simp [h1, h2]
-      · by_cases h2 : s.val < k
-        · have h3 : s.val - j.val < k - j.val := by omega
-          simp [h1, h2, h3]
-        · have h3 : ¬ s.val - j.val < k - j.val := by omega
-          simp only [h1, h2, h3, ↓reduceDIte, Equiv.prodProdProdComm_apply, Equiv.prodCongr_apply,
-            Equiv.coe_trans, Equiv.coe_fn_mk, Equiv.coe_refl, Prod.map_apply, Function.comp_apply,
-            id_eq, Equiv.arrowCongr_apply, finCongr_symm, finCongr_apply, Fin.cast_mk]
-          exact congrArg a₁ (Fin.ext (by dsimp; omega))
-    · by_cases h1 : s.val < j.val
-      · have h2 : s.val < k := by omega
-        simp [h1, h2]
-      · by_cases h2 : s.val < k
-        · have h3 : s.val - j.val < k - j.val := by omega
-          simp [h1, h2, h3]
-        · have h3 : ¬ s.val - j.val < k - j.val := by omega
-          simp only [h1, h2, h3, ↓reduceDIte, Equiv.prodProdProdComm_apply, Equiv.prodCongr_apply,
-            Equiv.coe_trans, Equiv.coe_fn_mk, Equiv.coe_refl, Prod.map_apply, Function.comp_apply,
-            id_eq, Equiv.arrowCongr_apply, finCongr_symm, finCongr_apply, Fin.cast_mk]
-          exact congrArg a₂ (Fin.ext (by dsimp; omega))
+    exact congrArg₂ U (splitConfigEquiv_symm_join_left hk hj hjN r₁ c₁ a₁)
+      (splitConfigEquiv_symm_join_left hk hj hjN r₂ c₂ a₂)
   rw [hcontract]
   exact Matrix.rank_contract_right_le M (fun a ↦ Y a.1 a.2)
 
@@ -706,7 +710,7 @@ theorem guardGate_conj_ctrlOn_clean {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z)
             obtain ⟨v, hvD, hne1, hne2⟩ := hneq
             rw [(mem_supportedOperators_iff.mp hM).1 (σ x) (σ y) ⟨v, hvD, hne2⟩,
               (mem_supportedOperators_iff.mp hM).1 x y ⟨v, hvD, hne1⟩]
-        · have hxg1 : x g = 1 := by generalize x g = v at hxg ⊢; fin_cases v <;> simp_all
+        · have hxg1 : x g = 1 := Fin.eq_one_of_ne_zero _ hxg
           have hσxg : σ x g = 0 := by simp [hσ_g, hx, hxg1]
           have hxy_ne : x ≠ y := fun h ↦ by
             rw [h] at hxg1; exact h10 (hxg1.symm.trans hyg)
@@ -717,7 +721,7 @@ theorem guardGate_conj_ctrlOn_clean {c z g : S} (hgc : g ≠ c) (hgz : g ≠ z)
       · by_cases hxg : x g = 0
         · have hσxg : σ x g = 0 := by simp [hσ_g, hx, hxg]
           simp only [hx, hσxg, hσ_eq, h01, ↓reduceIte, zero_mul, sub_zero, one_mul, zero_add]
-        · have hxg1 : x g = 1 := by generalize x g = v at hxg ⊢; fin_cases v <;> simp_all
+        · have hxg1 : x g = 1 := Fin.eq_one_of_ne_zero _ hxg
           have hσxg : σ x g = 1 := by simp [hσ_g, hx, hxg1]
           have hxy_ne : x ≠ y := fun h ↦ by
             rw [h] at hxg1; exact h10 (hxg1.symm.trans hyg)

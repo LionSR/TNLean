@@ -471,10 +471,10 @@ private theorem kronecker_shiftPhysicalSwap_mul_apply {d : ℕ} {β : Type*}
   rw [Matrix.mul_apply, Fintype.sum_prod_type, ← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   simp_rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
   simp only [Matrix.kroneckerMap_apply, shiftPhysicalSwap_apply, ite_mul, one_mul, zero_mul]
-  rw [Finset.sum_eq_single j (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single i (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single l (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp),
-    Finset.sum_eq_single k (fun x _ hx ↦ by simp [Ne.symm hx]) (by simp)]
+  rw [Fintype.sum_eq_single j (fun x hx ↦ by simp [Ne.symm hx]),
+    Fintype.sum_eq_single i (fun x hx ↦ by simp [Ne.symm hx]),
+    Fintype.sum_eq_single l (fun x hx ↦ by simp [Ne.symm hx]),
+    Fintype.sum_eq_single k (fun x hx ↦ by simp [Ne.symm hx])]
   simp
 
 /-- The trace-normalized first source gate of $\widetilde U_1$ is $\mathbb S \otimes \mathbb S$.

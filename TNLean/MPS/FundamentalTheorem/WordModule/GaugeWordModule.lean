@@ -84,6 +84,7 @@ theorem isSemisimpleModule_wordModule_of_conjTranspose_mem_adjoin (B : MPSTensor
   let S : StarSubalgebra ℂ (Matrix (Fin D) (Fin D) ℂ) :=
     { Algebra.adjoin ℂ (Set.range B) with star_mem' := hstarA _ }
   have := S.isSemisimpleModule
+  have : IsScalarTower ℂ S.toSubalgebra (Fin D → ℂ) := S.toSubalgebra.isScalarTower_mid
   rw [isSemisimpleModule_iff]
   refine ⟨fun K => ?_⟩
   set e : B.WordModule ≃ₗ[ℂ] (Fin D → ℂ) := B.wordRep.asModuleEquiv with he

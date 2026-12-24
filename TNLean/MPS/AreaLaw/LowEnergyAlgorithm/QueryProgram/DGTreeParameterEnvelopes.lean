@@ -306,6 +306,23 @@ theorem softLDGenerateMPOBond_dg_le_poly {q : ℕ} {γ : ℝ} (hq : 2 ≤ q) (h�
       _ = Real.exp (1111 * (ell : ℝ) ^ 2 * S * Real.log (q : ℝ)) * ((L : ℝ) + 2) ^ P_B := by
           rw [Real.exp_add, Real.exp_natCast_mul, Real.exp_log (by positivity)]
 
+/-- The product of a count `n` and the rounded-up quotient `n / ξ ^ 2` is polynomial in `L + 2`
+whenever `n` and `1 / ξ` are. Supporting ALVV, arXiv:1602.08828v2, Theorem `t:alg1`. -/
+private theorem mul_ceil_div_sq_le_poly {L n p_r p_δ : ℕ} {C C_x ξ : ℝ} (hC : 0 ≤ C)
+    (hξ : 0 ≤ 1 / ξ) (hn : (n : ℝ) ≤ C * ((L : ℝ) + 2) ^ (p_r + 1))
+    (hinv : 1 / ξ ≤ C_x * ((L : ℝ) + 2) ^ (2 * p_r + p_δ + 5)) :
+    ((n * ⌈(n : ℝ) / ξ ^ 2⌉₊ : ℕ) : ℝ) ≤
+      (C * (C * C_x ^ 2 + 1)) * ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) := by
+  have hξ2 := pow_le_mul_add_two_pow (a := 2 * p_r + p_δ + 5) hξ hinv 2
+  have hdiv : (n : ℝ) / ξ ^ 2 ≤
+      (C * C_x ^ 2) * ((L : ℝ) + 2) ^ (5 * p_r + 2 * p_δ + 11) := by
+    rw [div_eq_mul_one_div, ← one_div_pow,
+      show 5 * p_r + 2 * p_δ + 11 = p_r + 1 + 2 * (2 * p_r + p_δ + 5) by omega]
+    exact mul_le_mul_add_two_pow hC (sq_nonneg _) hn hξ2
+  have hceil := ceil_le_mul_add_two_pow (by positivity) hdiv
+  rw [Nat.cast_mul, show 6 * p_r + 2 * p_δ + 12 = p_r + 1 + (5 * p_r + 2 * p_δ + 11) by omega]
+  exact mul_le_mul_add_two_pow hC (Nat.cast_nonneg _) hn hceil
+
 /-- **Step 3 output MPS bond and schedule bounds with `(q, γ)`-independent polynomial degree.**
 Proves simultaneous polynomial bounds `s ≤ C_s (L + 2)^{p_r + 1}`, `τ ≤ C_τ (L + 2)^2`, and
 `Bout ≤ C_out (L + 2)^{6 p_r + 2 p_δ + 12}` for `dgAlgorithmProgram`. Supporting ALVV,
@@ -352,7 +369,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
   let C_out : ℝ := max 1 ((D : ℝ) * C_s * ((D : ℝ) * C_s * C_xiR ^ 2 + 1))
   refine ⟨C_s, C_τ, C_out, hCs1, hCτ1, le_max_left _ _, ?_⟩
   intro L rG δ hL hrG1 hrG hδ0 hδ1 hδinv beta' s delta' τ Bout
-  have hs_le := hs_poly L rG hL hrG1 hrG
+  have hs_le : (s : ℝ) ≤ C_s * ((L : ℝ) + 2) ^ (p_r + 1) := hs_poly L rG hL hrG1 hrG
+  clear_value s beta' D
   have hrG_le : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
     hrG.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity)
         (by linarith only [hδ0, hδ1]) p_r)
@@ -405,6 +423,7 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     rw [Nat.cast_max, Nat.cast_one]
     exact max_le (le_mul_add_two_pow_of_const (by linarith only [hCτ1]) hCτ1)
       (ceil_le_mul_add_two_pow harg0 harg_le)
+  clear_value C_τ C_logd C_d
   have hMamp : ldAffineAmplificationBound L γ 0 (γ / 2) delta' = 1 := by
     simp [ldAffineAmplificationBound]
   let ζ := ldAffinePerStepBudget L γ 0 (γ / 2) delta'
@@ -464,25 +483,8 @@ theorem dgTree_step3_bout_le_poly {K' γ C_r C_δ : ℝ} {q p_r p_δ : ℕ}
     have hxiR0_nn : 0 ≤ 1 / dgAffineRefinementTrimRadius K' L q rG γ δ := by
       dsimp only [dgAffineRefinementTrimRadius]
       exact one_div_nonneg.mpr (div_nonneg hζ0.le (by positivity))
-    have hxiR2 := pow_le_mul_add_two_pow (a := 2 * p_r + p_δ + 5) hxiR0_nn hinv_xiR 2
-    have hdiv : ((D * s : ℕ) : ℝ) / (dgAffineRefinementTrimRadius K' L q rG γ δ) ^ 2 ≤
-        ((D : ℝ) * C_s * C_xiR ^ 2) * ((L : ℝ) + 2) ^ (5 * p_r + 2 * p_δ + 11) := by
-      rw [div_eq_mul_one_div, ← one_div_pow]
-      have h := mul_le_mul_add_two_pow (a := p_r + 1) (b := 2 * (2 * p_r + p_δ + 5)) (by positivity)
-        (sq_nonneg _) hDs hxiR2
-      rwa [show p_r + 1 + 2 * (2 * p_r + p_δ + 5) = 5 * p_r + 2 * p_δ + 11 by omega] at h
-    have hceil := ceil_le_mul_add_two_pow (by positivity) hdiv
-    dsimp only [Bout, dgAffineRefinementOutputBond]
-    rw [Nat.cast_mul]
-    have hmul := mul_le_mul_add_two_pow (a := p_r + 1) (b := 5 * p_r + 2 * p_δ + 11) (by positivity)
-      (Nat.cast_nonneg _) hDs hceil
-    have hmul' : ((D * s : ℕ) : ℝ) *
-          ((⌈((D * s : ℕ) : ℝ) / (dgAffineRefinementTrimRadius K' L q rG γ δ) ^ 2⌉₊ : ℕ) : ℝ) ≤
-        ((D : ℝ) * C_s * ((D : ℝ) * C_s * C_xiR ^ 2 + 1)) *
-          ((L : ℝ) + 2) ^ (6 * p_r + 2 * p_δ + 12) := by
-      rwa [show p_r + 1 + (5 * p_r + 2 * p_δ + 11) = 6 * p_r + 2 * p_δ + 12 by omega] at hmul
-    with_reducible_and_instances
-      exact hmul'.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
+    exact (mul_ceil_div_sq_le_poly (by positivity) hxiR0_nn hDs hinv_xiR).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
   exact ⟨hs_le, hτ_le, hBout_le⟩
 
 end DGParameterEnvelopes

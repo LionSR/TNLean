@@ -491,6 +491,22 @@ theorem exists_norm_trace_prod_blockPosTensor_sub_le (hι : ∀ j, Function.Inje
 
 /-! ### The error -/
 
+private lemma mul_mul_exp_add_mul_le {a c k u : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (hk : 0 ≤ k)
+    (hu : 0 ≤ u) :
+    a * (c * u * Real.exp (c * u)) + k * u ≤
+      (a * c + c + k + 1) * u * Real.exp ((a * c + c + k + 1) * u) := by
+  have hac : 0 ≤ a * c := mul_nonneg ha hc
+  have hle : c ≤ a * c + c + k + 1 := by linarith only [hac, hk]
+  have h1 : a * (c * u * Real.exp (c * u)) ≤
+      a * (c * u * Real.exp ((a * c + c + k + 1) * u)) :=
+    mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+      (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hle hu)) (mul_nonneg hc hu)) ha
+  have h2 : k * u ≤ k * u * Real.exp ((a * c + c + k + 1) * u) :=
+    le_mul_of_one_le_right (mul_nonneg hk hu)
+      (Real.one_le_exp (mul_nonneg (hc.trans hle) hu))
+  have h3 : 0 ≤ (c + 1) * u * Real.exp ((a * c + c + k + 1) * u) := by positivity
+  linarith only [h1, h2, h3]
+
 open scoped Matrix.Norms.L2Operator in
 /-- **The error for overlapping blocks of unequal lengths and arbitrary weights.** Let the blocks
 `A_j` be normal in the gauge `∑ᵢ (A_jⁱ)† A_jⁱ = 1`, `E_{A_j}(σ_j) = σ_j`, `σ_j > 0`, `Tr σ_j = 1`
@@ -649,7 +665,7 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
     rw [he, abs_div, abs_of_pos hbb, div_le_iff₀ hbb]
     calc |t ^ 2 - bb| ≤ bb * Kt * x ^ N := h
       _ ≤ bb * Kt * u := by
-          gcongr
+          refine mul_le_mul_of_nonneg_left ?_ (by positivity)
           calc x ^ N ≤ x ^ q := pow_le_pow_of_le_one hx0 hx1 hqN
             _ ≤ u := le_mul_of_one_le_left (by positivity) hM
       _ = Kt * u * bb := by ring
@@ -670,21 +686,8 @@ theorem exists_one_sub_norm_inner_sum_blockIsometryState_le (hι : ∀ j, Functi
       field_simp
   rw [hkey] at hmain
   -- Combine.
-  have hcomb : 1 - ‖⟪ψ, ((‖φ‖ : ℂ)⁻¹) • φ⟫_ℂ‖ ≤ C' * u * Real.exp (C' * u) := by
-    refine hmain.trans ?_
-    have h1 : (b : ℝ) ^ 2 * (Cs * u * Real.exp (Cs * u)) ≤
-        (b : ℝ) ^ 2 * Cs * u * Real.exp (C' * u) := by
-      rw [← mul_assoc, ← mul_assoc]
-      gcongr
-      have : 0 ≤ (b : ℝ) ^ 2 * Cs := by positivity
-      simp only [C']; linarith only [hKt, this]
-    have h2 : Kt * u ≤ Kt * u * Real.exp (C' * u) :=
-      le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
-    have h3 : C' * u * Real.exp (C' * u) =
-        (b : ℝ) ^ 2 * Cs * u * Real.exp (C' * u) + Kt * u * Real.exp (C' * u) +
-          (Cs + 1) * u * Real.exp (C' * u) := by simp only [C']; ring
-    have h4 : 0 ≤ (Cs + 1) * u * Real.exp (C' * u) := by positivity
-    linarith only [h1, h2, h4]
+  have hcomb : 1 - ‖⟪ψ, ((‖φ‖ : ℂ)⁻¹) • φ⟫_ℂ‖ ≤ C' * u * Real.exp (C' * u) :=
+    hmain.trans (mul_mul_exp_add_mul_le (sq_nonneg (b : ℝ)) hCs0 hKt hu)
   exact le_mul_of_le_mul_exp_of_le (by linarith only [hC']) zero_le_one hu hcomb hle1
 
 end MPSTensor

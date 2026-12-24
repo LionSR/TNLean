@@ -199,7 +199,7 @@ theorem exists_aklv_frustrationFree_per_cut_approximation :
   obtain ⟨A, hA, _hA21, hscalar⟩ := exists_aklv_frustrationFree_scalar_parameters
   let W := 8192 * (A + 1) * (1 + log 8192) ^ 2
   let R := 8192 * (198 * (A + 1) * (6 + 2 * log (A + 1))) * (1 + log 8192) ^ 3
-  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith)
+  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
   have hlog8192 : 0 ≤ log (8192 : ℝ) := log_nonneg (by norm_num)
   have hW : 0 ≤ W := by dsimp only [W]; positivity
   have hR : 0 ≤ R := by dsimp only [R]; positivity
@@ -221,7 +221,7 @@ theorem exists_aklv_frustrationFree_per_cut_approximation :
   have hz : 1 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (show 1 ≤ q by omega))
-  have hu : 1 ≤ u := by dsimp only [u]; linarith
+  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogg, hlogq]
   have hr0 : 0 ≤ r := rpow_nonneg (by positivity) _
   have hB : aklvFrustrationFreeRankBound q s0 g rho = max (D0 * D1) (q ^ (s - s / 2)) := by
     unfold aklvFrustrationFreeRankBound
@@ -234,7 +234,7 @@ theorem exists_aklv_frustrationFree_per_cut_approximation :
     change _ ≤ (10001 * R + W + 8400000) * (u ^ 3 / g + r * (u + log (z + 1)))
     have hX : 0 ≤ u ^ 3 / g := by positivity
     have hY : 0 ≤ r * (u + log (z + 1)) := by
-      have := log_nonneg (show (1 : ℝ) ≤ z + 1 by linarith)
+      have := log_nonneg (show (1 : ℝ) ≤ z + 1 by linarith only [hz])
       positivity
     linarith only [hbound, hX, mul_nonneg (show 0 ≤ 10001 * R + W by positivity) hY]
   · intro k hk
@@ -385,11 +385,13 @@ theorem exists_aklv_frustrationFree_physical_entropy_bound :
   let W := 8192 * (A + 1) * (1 + log 8192) ^ 2
   let R := 8192 * (198 * (A + 1) * (6 + 2 * log (A + 1))) * (1 + log 8192) ^ 3
   let C := 4 * R + W
-  have hA0 : 0 ≤ A := by linarith
-  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith)
+  have hA0 : 0 ≤ A := by linarith only [hA]
+  have hlogA : 0 ≤ log (A + 1) := log_nonneg (by linarith only [hA])
   have hlog8192 : 0 ≤ log (8192 : ℝ) := log_nonneg (by norm_num)
   have hW : 0 < W := by dsimp only [W]; positivity
   have hR : 0 < R := by dsimp only [R]; positivity
+  have hRC : 4 * R ≤ C := by dsimp only [C]; linarith only [hW]
+  have hWC : W ≤ C := by dsimp only [C]; linarith only [hR]
   refine ⟨C, by dsimp only [C]; positivity, ?_⟩
   intro L q Φ g Ω hq h0 h1 hΩ hzero hgap hg hg1 k hk
   classical
@@ -411,9 +413,9 @@ theorem exists_aklv_frustrationFree_physical_entropy_bound :
   change log (D : ℝ) ≤ R / g * u ^ 3 at hlogD
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).mpr hg1)
   have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hu : 1 ≤ u := by dsimp only [u]; linarith
-  have hu0 : 0 ≤ u := by linarith
-  have hlogqu : log (q : ℝ) ≤ u := by dsimp only [u]; linarith
+  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogg, hlogq]
+  have hu0 : 0 ≤ u := zero_le_one.trans hu
+  have hlogqu : log (q : ℝ) ≤ u := by dsimp only [u]; linarith only [hlogg]
   by_cases hfit : ∃ a : ℕ, a + s / 2 = k ∧ a + s + 1 ≤ L
   · obtain ⟨a, hcenter, hfit⟩ := hfit
     obtain ⟨_hBpos, _hBH, _hBnorm, _hBΩ, _hBgap, hfilter⟩ :=
@@ -450,23 +452,19 @@ theorem exists_aklv_frustrationFree_physical_entropy_bound :
       _ ≤ 4 * (R / g * u ^ 3) := mul_le_mul_of_nonneg_left hlogD (by norm_num)
       _ = (4 * R) / g * u ^ 3 := by ring
       _ ≤ C / g * u ^ 3 := by
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        apply div_le_div_of_nonneg_right _ hg.le
-        dsimp only [C]
-        linarith
+        exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hRC hg.le)
+          (pow_nonneg hu0 3)
   · have hsmall := (aklv_short_side_of_no_centered_window hk hfit).trans (Nat.sub_le _ _)
     calc
       _ ≤ ((min k (L - k) : ℕ) : ℝ) * log (q : ℝ) :=
         aklv_regionEntropy_le_short_side hk Ω hΩ
       _ ≤ (s : ℝ) * u := mul_le_mul (by exact_mod_cast hsmall) hlogqu hlogq
         (Nat.cast_nonneg s)
-      _ ≤ (W / g * u ^ 2) * u := mul_le_mul_of_nonneg_right hsUpper (by linarith)
+      _ ≤ (W / g * u ^ 2) * u := mul_le_mul_of_nonneg_right hsUpper hu0
       _ = W / g * u ^ 3 := by ring
       _ ≤ C / g * u ^ 3 := by
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        apply div_le_div_of_nonneg_right _ hg.le
-        dsimp only [C]
-        linarith
+        exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hWC hg.le)
+          (pow_nonneg hu0 3)
 
 /-- The entropy bound under the hypotheses of the source theorem: a positive
 nearest-neighbour frustration-free chain whose unit ground vector `Ω` is unique, with

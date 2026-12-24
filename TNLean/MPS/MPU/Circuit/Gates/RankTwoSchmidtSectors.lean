@@ -452,9 +452,7 @@ theorem exists_local_unitary_diagonal_of_operatorSchmidtRank_two
       ((RA : Matrix m m ℂ) ⊗ₖ (RB : Matrix n n ℂ)) := by
     have hdiag_eq :
         D = diagonal (dA 0) ⊗ₖ diagonal dB0 + diagonal (dA 1) ⊗ₖ diagonal dB1 := by
-      ext ⟨i₁, j₁⟩ ⟨i₂, j₂⟩
-      simp only [D, M, Matrix.add_apply, kroneckerMap_apply, diagonal_apply, Prod.mk.injEq]
-      split_ifs <;> simp_all
+      rw [diagonal_kronecker_diagonal, diagonal_kronecker_diagonal, diagonal_add]
     rw [hdiag_eq, Matrix.mul_add, Matrix.add_mul, ← mul_kronecker_mul, ← mul_kronecker_mul,
       ← mul_kronecker_mul, ← mul_kronecker_mul, ← hA_diag 0, ← hA_diag 1, ← hB0, ← hB1,
       hU_sum]
@@ -576,10 +574,8 @@ theorem exists_two_projective_row_or_col_types_of_rank_le_two
       have hdim2 : Module.finrank ℂ
           (Submodule.span ℂ ({M.row i₀, M.row i₁} : Set (n → ℂ))) = 2 := by
         have hrange :
-            ({M.row i₀, M.row i₁} : Set (n → ℂ)) = Set.range ![M.row i₀, M.row i₁] := by
-          ext x; simp only [Set.mem_range, Fin.exists_fin_two, Matrix.cons_val_zero,
-            Matrix.cons_val_one, Matrix.cons_val_fin_one, Set.mem_insert_iff,
-            Set.mem_singleton_iff]; tauto
+            ({M.row i₀, M.row i₁} : Set (n → ℂ)) = Set.range ![M.row i₀, M.row i₁] :=
+          (Matrix.range_cons_cons_empty _ _ _).symm
         rw [hrange, finrank_span_eq_card hli, Fintype.card_fin]
       exact (Submodule.eq_of_le_of_finrank_le hle
         (by rw [Matrix.finrank_span_range_row, hdim2]; exact hrank)).symm

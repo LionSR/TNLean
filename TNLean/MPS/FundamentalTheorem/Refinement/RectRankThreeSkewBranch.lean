@@ -59,15 +59,20 @@ theorem diag3_block_identities_four_rect {n : ℕ} (hn : 4 ≤ n)
   let cFn : Fin 4 → Fin n := ![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, b]
   let B4 : Matrix (Fin 4) (Fin 4) ℂ := B.submatrix _root_.id cFn
   have hDet (t : ℂ) : (t • Matrix.diagonal ![1, 1, 1, 0] + B4).det = 0 := by
+    have hdiag : Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℂ) =
+        (Matrix.of fun (i : Fin 4) (j : Fin n) =>
+          if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0).submatrix _root_.id cFn :=
+      Matrix.ext fun
+        | 0, 0 | 1, 1 | 2, 2 | 0, 1 | 0, 2 | 1, 0 | 1, 2 | 2, 0 | 2, 1 => rfl
+        | 0, 3 | 1, 3 | 2, 3 =>
+          (ite_eq_right fun h => absurd (hb.trans_eq h.1.symm) (Nat.not_le.2 h.2)).symm
+        | 3, 0 | 3, 1 | 3, 2 => rfl
+        | 3, 3 =>
+          (ite_eq_right fun h : (3 : ℕ) = _ ∧ (3 : ℕ) < 3 => absurd h.2 (lt_irrefl 3)).symm
     rw [show t • Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℂ) + B4 =
         (t • (Matrix.of fun (i : Fin 4) (j : Fin n) =>
           if (i : ℕ) = (j : ℕ) ∧ (i : ℕ) < 3 then (1 : ℂ) else 0) +
-            B).submatrix _root_.id cFn by
-      ext i j; have hlt (k : ℕ) (hk : k < 3) : k ≠ (b : ℕ) := by omega
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.submatrix_apply, id_eq,
-        Matrix.diagonal_apply, B4, Matrix.of_apply, smul_eq_mul]
-      fin_cases i <;> fin_cases j <;>
-        simp [cFn, hlt 0 (by omega), hlt 1 (by omega), hlt 2 (by omega)]]
+            B).submatrix _root_.id cFn by rw [hdiag]; rfl]
     exact submatrix_four_det_eq_zero_of_rank_le_three_rect
       (hRank _ (L.add_mem (L.smul_mem t hE₃) hB)) _root_.id cFn
   obtain ⟨hY, hVU, hVXU, _⟩ := det_add_diag1110_identities B4 hDet
@@ -78,6 +83,46 @@ theorem diag3_block_identities_four_rect {n : ℕ} (hn : 4 ≤ n)
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
     Matrix.head_cons, Matrix.tail_cons, Fin.val_zero, Fin.val_one, Fin.val_two] at hVXU ⊢
   linear_combination hVXU
+
+/-- Two vectors of `ℂ³` with vanishing cross product have vanishing `2 × 2` minors. -/
+private lemma mul_eq_mul_of_cross3_eq_zero {p q : Fin 3 → ℂ} (h : cross3 p q = 0) (k i : Fin 3) :
+    q k * p i = q i * p k := by
+  have u0 : p 1 * q 2 - p 2 * q 1 = 0 := congrFun h 0
+  have u1 : p 2 * q 0 - p 0 * q 2 = 0 := congrFun h 1
+  have u2 : p 0 * q 1 - p 1 * q 0 = 0 := congrFun h 2
+  match k, i with
+  | 0, 0 | 1, 1 | 2, 2 => rfl
+  | 0, 1 => linear_combination -u2
+  | 1, 0 => linear_combination u2
+  | 1, 2 => linear_combination -u0
+  | 2, 1 => linear_combination u0
+  | 2, 0 => linear_combination -u1
+  | 0, 2 => linear_combination u1
+
+/-- A vector orthogonal to `p` and to `q` is proportional to their cross product. -/
+private lemma mul_cross3_of_orthogonal {p q y : Fin 3 → ℂ}
+    (h1 : y 0 * p 0 + y 1 * p 1 + y 2 * p 2 = 0) (h2 : y 0 * q 0 + y 1 * q 1 + y 2 * q 2 = 0)
+    (k i : Fin 3) : y i * cross3 p q k = cross3 p q i * y k := by
+  match k, i with
+  | 0, 0 | 1, 1 | 2, 2 => exact mul_comm _ _
+  | 0, 1 =>
+    change y 1 * (p 1 * q 2 - p 2 * q 1) = (p 2 * q 0 - p 0 * q 2) * y 0
+    linear_combination q 2 * h1 - p 2 * h2
+  | 1, 0 =>
+    change y 0 * (p 2 * q 0 - p 0 * q 2) = (p 1 * q 2 - p 2 * q 1) * y 1
+    linear_combination p 2 * h2 - q 2 * h1
+  | 0, 2 =>
+    change y 2 * (p 1 * q 2 - p 2 * q 1) = (p 0 * q 1 - p 1 * q 0) * y 0
+    linear_combination p 1 * h2 - q 1 * h1
+  | 2, 0 =>
+    change y 0 * (p 0 * q 1 - p 1 * q 0) = (p 1 * q 2 - p 2 * q 1) * y 2
+    linear_combination q 1 * h1 - p 1 * h2
+  | 1, 2 =>
+    change y 2 * (p 2 * q 0 - p 0 * q 2) = (p 0 * q 1 - p 1 * q 0) * y 1
+    linear_combination q 0 * h1 - p 0 * h2
+  | 2, 1 =>
+    change y 1 * (p 0 * q 1 - p 1 * q 0) = (p 2 * q 0 - p 0 * q 2) * y 2
+    linear_combination p 0 * h2 - q 0 * h1
 
 /-- If `X ∈ M_3(ℂ)` satisfies `X * Kᵢ = Kᵢ * Xᵀ` for two linearly independent `3 × 3`
 skew-symmetric matrices `K₁, K₂`, then `X` is a scalar multiple of the identity matrix.
@@ -108,28 +153,30 @@ theorem skew_intertwine_pair_eq_smul_one {K₁ K₂ X : Matrix (Fin 3) (Fin 3) �
       o20] at e0 e1 e2
     obtain ⟨k, hk⟩ : ∃ k : Fin 3, ax K k ≠ 0 := by
       by_contra h; push Not at h; exact hne (funext h)
+    have hcr : cross3 (ax K) v = 0 := funext fun
+      | 0 => by change K 0 2 * v 2 - K 1 0 * v 1 = 0; linear_combination e0
+      | 1 => by change K 1 0 * v 0 - K 2 1 * v 2 = 0; linear_combination e1
+      | 2 => by change K 2 1 * v 1 - K 0 2 * v 0 = 0; linear_combination e2
     refine ⟨v k / ax K k, funext fun i => ?_⟩
-    simp only [Pi.smul_apply, smul_eq_mul]; rw [div_mul_eq_mul_div, eq_div_iff hk]
-    fin_cases k <;> fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, ax,
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons] <;>
-      (first | linear_combination 0 | linear_combination e0 | linear_combination -e0
-             | linear_combination e1 | linear_combination -e1
-             | linear_combination e2 | linear_combination -e2)
+    rw [Pi.smul_apply, smul_eq_mul, div_mul_eq_mul_div, eq_div_iff hk]
+    exact (mul_eq_mul_of_cross3_eq_zero hcr k i).symm
   have hAxInd (α β : ℂ) (h : α • ax K₁ + β • ax K₂ = 0) : α = 0 ∧ β = 0 :=
     hInd α β <| by
     obtain ⟨d10, d11, d12, o101, o112, o120⟩ := hEnt K₁ hK₁
     obtain ⟨d20, d21, d22, o201, o212, o220⟩ := hEnt K₂ hK₂
-    have c0 := congrFun h 0; have c1 := congrFun h 1; have c2 := congrFun h 2
-    simp only [ax, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at c0 c1 c2
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.add_apply, Matrix.smul_apply,
-        smul_eq_mul, Matrix.zero_apply, d10, d11, d12, o101, o112, o120, d20, d21, d22, o201,
-        o212, o220] <;>
-      (first | ring1 | linear_combination c0 | linear_combination -c0
-             | linear_combination c1 | linear_combination -c1
-             | linear_combination c2 | linear_combination -c2)
+    have c0 : α * K₁ 2 1 + β * K₂ 2 1 = 0 := congrFun h 0
+    have c1 : α * K₁ 0 2 + β * K₂ 0 2 = 0 := congrFun h 1
+    have c2 : α * K₁ 1 0 + β * K₂ 1 0 = 0 := congrFun h 2
+    exact Matrix.ext fun
+      | 0, 0 => by change α * K₁ 0 0 + β * K₂ 0 0 = 0; rw [d10, d20]; ring
+      | 1, 1 => by change α * K₁ 1 1 + β * K₂ 1 1 = 0; rw [d11, d21]; ring
+      | 2, 2 => by change α * K₁ 2 2 + β * K₂ 2 2 = 0; rw [d12, d22]; ring
+      | 2, 1 => c0
+      | 0, 2 => c1
+      | 1, 0 => c2
+      | 1, 2 => by change α * K₁ 1 2 + β * K₂ 1 2 = 0; rw [o112, o212]; linear_combination -c0
+      | 2, 0 => by change α * K₁ 2 0 + β * K₂ 2 0 = 0; rw [o120, o220]; linear_combination -c1
+      | 0, 1 => by change α * K₁ 0 1 + β * K₂ 0 1 = 0; rw [o101, o201]; linear_combination -c2
   have hEig (K : Matrix (Fin 3) (Fin 3) ℂ) (hK : Kᵀ = -K) (hne : ax K ≠ 0)
       (hXK : X * K = K * Xᵀ) : ∃ t : ℂ, Xᵀ *ᵥ ax K = t • ax K :=
     hKerAx K hK hne <| by rw [Matrix.mulVec_mulVec, ← hXK, ← Matrix.mulVec_mulVec, hKax K hK,
@@ -138,15 +185,14 @@ theorem skew_intertwine_pair_eq_smul_one {K₁ K₂ X : Matrix (Fin 3) (Fin 3) �
     (hAxInd 1 0 (by simp [h])).1
   have h2ne : ax K₂ ≠ 0 := fun h => (one_ne_zero : (1 : ℂ) ≠ 0)
     (hAxInd 0 1 (by simp [h])).2
+  have hax12 : ax (K₁ + K₂) = ax K₁ + ax K₂ := funext fun | 0 => rfl | 1 => rfl | 2 => rfl
   have h12ne : ax (K₁ + K₂) ≠ 0 := fun h => (one_ne_zero : (1 : ℂ) ≠ 0)
-    (hAxInd 1 1 (funext fun i => by
-      have hi := congrFun h i; fin_cases i <;> simpa [ax] using hi)).1
+    (hAxInd 1 1 (by rw [one_smul, one_smul, ← hax12, h])).1
   obtain ⟨t1, ht1⟩ := hEig K₁ hK₁ h1ne hX₁
   obtain ⟨t2, ht2⟩ := hEig K₂ hK₂ h2ne hX₂
   obtain ⟨lam, hlam⟩ := hEig (K₁ + K₂)
     (by rw [Matrix.transpose_add, hK₁, hK₂, neg_add]) h12ne
     (by rw [Matrix.mul_add, Matrix.add_mul, hX₁, hX₂])
-  have hax12 : ax (K₁ + K₂) = ax K₁ + ax K₂ := funext fun i => by fin_cases i <;> simp [ax]
   rw [hax12, Matrix.mulVec_add, ht1, ht2, smul_add] at hlam
   have ht12 := hAxInd (t1 - lam) (t2 - lam) <| by
     ext i; have hi := congrFun hlam i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul,
@@ -162,17 +208,11 @@ theorem skew_intertwine_pair_eq_smul_one {K₁ K₂ X : Matrix (Fin 3) (Fin 3) �
     rw [Matrix.transpose_mul, hK, Matrix.neg_mul, ← h1]
   let u : Fin 3 → ℂ := cross3 (ax K₁) (ax K₂)
   have huNe : u ≠ 0 := fun hu0 => by
-    have u0 := congrFun hu0 0; have u1 := congrFun hu0 1; have u2 := congrFun hu0 2
-    simp only [u, cross3, Pi.zero_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons] at u0 u1 u2
     obtain ⟨k, hk⟩ : ∃ k : Fin 3, ax K₁ k ≠ 0 := by
       by_contra h; push Not at h; exact h1ne (funext h)
     exact hk (neg_eq_zero.mp (hAxInd (ax K₂ k) (-ax K₁ k) (funext fun i => by
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
-      fin_cases k <;> fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
-        (first | ring1 | linear_combination u0 | linear_combination -u0
-               | linear_combination u1 | linear_combination -u1
-               | linear_combination u2 | linear_combination -u2))).2)
+      linear_combination mul_eq_mul_of_cross3_eq_zero hu0 k i)).2)
   obtain ⟨k, hk⟩ : ∃ k : Fin 3, u k ≠ 0 := by
     by_contra h; push Not at h; exact huNe (funext h)
   let w : Fin 3 → ℂ := fun j => Y k j / u k
@@ -181,16 +221,7 @@ theorem skew_intertwine_pair_eq_smul_one {K₁ K₂ X : Matrix (Fin 3) (Fin 3) �
     have e1 := congrFun hY1 j; have e2 := congrFun hY2 j
     simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, Fin.sum_univ_three,
       Pi.zero_apply] at e1 e2
-    fin_cases k <;> fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, u,
-      cross3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons,
-      Matrix.tail_cons] <;>
-      (first | ring1
-             | linear_combination ax K₂ 2 * e1 - ax K₁ 2 * e2
-             | linear_combination -(ax K₂ 2 * e1 - ax K₁ 2 * e2)
-             | linear_combination -(ax K₂ 1 * e1 - ax K₁ 1 * e2)
-             | linear_combination ax K₂ 1 * e1 - ax K₁ 1 * e2
-             | linear_combination ax K₂ 0 * e1 - ax K₁ 0 * e2
-             | linear_combination -(ax K₂ 0 * e1 - ax K₁ 0 * e2))
+    exact mul_cross3_of_orthogonal (y := fun r => Y r j) e1 e2 k i
   have hKw (K : Matrix (Fin 3) (Fin 3) ℂ) (hK : Kᵀ = -K) (hXK : X * K = K * Xᵀ) :
       K *ᵥ w = 0 := by
     have hsk := hYK K hK hXK

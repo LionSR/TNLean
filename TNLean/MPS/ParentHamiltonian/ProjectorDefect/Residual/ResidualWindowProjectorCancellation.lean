@@ -103,6 +103,21 @@ theorem residualWindow_supported_projector_factorization
   · exact residualWindowRightMapES_comp_rightVirtualMapES A B V K M r
   · exact residualWindowLeftMapES_comp_correlatedTailMapES A B V K M r
 
+private theorem le_add_two_of_sq_le {f g k e : ℝ} (hf : f ^ 2 ≤ g) (hg : g ≤ e + k) (he : e < 1) :
+    f ≤ k + 2 := by
+  nlinarith only [hf, hg, he]
+
+private theorem mul_mul_mul_le {a b c d a' b' c' d' : ℝ} (ha₀ : 0 ≤ a) (hb₀ : 0 ≤ b)
+    (hc₀ : 0 ≤ c) (hd₀ : 0 ≤ d) (ha : a ≤ a') (hb : b ≤ b') (hc : c ≤ c') (hd : d ≤ d') :
+    a * b * c * d ≤ a' * b' * c' * d' := by
+  have := ha₀.trans ha
+  have := hb₀.trans hb
+  have := hc₀.trans hc
+  gcongr
+
+private theorem one_sub_half_inv_mul_half_mul (x : ℝ) : (1 - 1 / 2)⁻¹ * (1 / 2) * x = x := by
+  ring
+
 omit [DecidableEq α] in
 /-- The supported window projection defect tends to zero as the common
 primitive prefix grows, uniformly over arbitrary exterior lengths.
@@ -159,25 +174,21 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindow_projection_com
       (residualBoundaryGramInverse A B V ρ (Q (r i)) (M i) (r i))).trans
       (hiM (r i)).2.2.2.2.1
     have hInv : ‖Ring.inverse (groundSpaceGram B (K i + M i)) - Ring.inverse Kinf‖ ≤
-        ‖Ring.inverse Kinf‖ := by
-      simpa only [Kinf] using (show (1 - (1 / 2 : ℝ))⁻¹ * (1 / 2) *
-        ‖Ring.inverse Kinf‖ = ‖Ring.inverse Kinf‖ by ring_nf) ▸ hiOrd.2
+        ‖Ring.inverse Kinf‖ := hiOrd.2.trans_eq (one_sub_half_inv_mul_half_mul _)
     have hHL : ‖boundaryFiberwiseMap (Fin (r i) → α)
         (Ring.inverse (groundSpaceGram B (K i + M i)))‖ ≤ 2 * ‖Ring.inverse Kinf‖ :=
       (norm_boundaryFiberwiseMap_le _ _).trans ((norm_le_norm_sub_add
         (Ring.inverse (groundSpaceGram B (K i + M i))) (Ring.inverse Kinf)).trans
-          (by linarith))
+          ((add_le_add_left hInv _).trans_eq (two_mul _).symm))
     have hFSq : ‖residualWindowLeftMapES B (K i) (M i) (r i)‖ ^ 2 ≤
         ‖groundSpaceGram B (K i + M i)‖ := by
       rw [sq, ← ContinuousLinearMap.norm_adjoint_comp_self,
         residualWindowLeftMapES_adjoint_comp_self]
       exact norm_boundaryFiberwiseMap_le _ _
-    have hF : ‖residualWindowLeftMapES B (K i) (M i) (r i)‖ ≤ ‖Kinf‖ + 2 := by
-      have hG := norm_le_norm_sub_add (groundSpaceGram B (K i + M i)) Kinf
-      nlinarith only [hiSmall, hFSq, hG]
-    exact mul_le_mul (mul_le_mul (mul_le_mul hT hHT (norm_nonneg _)
-      (by positivity)) hHL (norm_nonneg _) (by positivity)) hF
-      (norm_nonneg _) (by positivity)
+    have hF : ‖residualWindowLeftMapES B (K i) (M i) (r i)‖ ≤ ‖Kinf‖ + 2 :=
+      le_add_two_of_sq_le hFSq (norm_le_norm_sub_add _ Kinf) hiSmall
+    exact mul_mul_mul_le (norm_nonneg _) (norm_nonneg _) (norm_nonneg _) (norm_nonneg _)
+      hT hHT hHL hF
   · exact hP.residualWindowMixedGramResidual_tendsto_zero hρ A V Q hQ hGram hM
 
 end MPSTensor

@@ -428,6 +428,20 @@ private lemma akltBellProj_props :
       complexOfInt_add, ← two_smul ℂ, smul_smul, smul_smul]
     norm_num
 
+private lemma partialTrace_smul_akltBellProj_add (x y : ℂ) :
+    partialTraceRight (x • akltBellProj + y • (1 - akltBellProj)) =
+        ((x + 3 * y) / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
+      partialTraceLeft (x • akltBellProj + y • (1 - akltBellProj)) =
+        ((x + 3 * y) / 2) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  constructor <;> (
+    ext a b
+    simp only [partialTraceRight_apply, partialTraceLeft_apply, Fin.sum_univ_two, Matrix.add_apply,
+      Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj, of_apply, Prod.mk.injEq,
+      smul_eq_mul]
+    fin_cases a <;> fin_cases b <;>
+      simp only [Fin.zero_eta, Fin.mk_one, and_true, and_false, zero_ne_one, one_ne_zero,
+        ↓reduceIte] <;> ring)
+
 /-- Reduced boundary cap density matrix `ρ_{AD}^{(N)} = Tr_C |ψ_N⟩⟨ψ_N|` on `Fin 2 × Fin 2`.
 Source: `docs/formalization/degenerate-ground-projector-recovery.md`, line 47. -/
 def akltCapDensity (N : ℕ) : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
@@ -464,8 +478,11 @@ theorem akltCapDensity_eq_bell_decomp (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) 
       fin_cases b <;> fin_cases b' <;> norm_num, show ((-1 / 3 : ℂ) ^ N) = (t : ℂ) by simp [t]]
   simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj,
     of_apply, single_apply, Prod.mk.injEq, smul_eq_mul, Complex.ofReal_div, Complex.ofReal_add,
-    Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_one, Complex.ofReal_ofNat]
-  fin_cases a <;> fin_cases b <;> fin_cases a' <;> fin_cases b' <;> norm_num <;> ring
+    Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_one, Complex.ofReal_ofNat,
+    eq_comm (a := b) (b := a), eq_comm (a := b') (b := a')]
+  by_cases hP : a = b ∧ a' = b' <;> simp only [hP, and_self, ↓reduceIte] <;>
+    by_cases ha : a = a' <;> by_cases hb : b = b' <;>
+    simp only [ha, hb, and_self, and_true, and_false, ↓reduceIte] <;> ring
 
 /-- The Bell basis of two spins one half without normalization, with integer entries. -/
 def akltBellMatInt : Matrix (Fin 2 × Fin 2) (Fin 4) ℤ :=
@@ -511,21 +528,22 @@ theorem akltCapDensity_bell_spectrum (N : ℕ) : let t : ℝ := (-1 / 3 : ℝ) ^
     show Uᴴ * akltBellProj * U = (1 / 2 : ℂ) • (Bᴴ * akltBellProj * B) by
       simp only [U, B, akltBellUnitary, conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul,
         smul_smul, inv_sqrt_two_mul_star], hBPB]
-  ext i j; simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, diagonal_apply,
-    Matrix.one_apply, smul_eq_mul]; dsimp only [t]; fin_cases i <;> fin_cases j <;> norm_num
+  ext i j
+  simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, diagonal_apply,
+    Matrix.one_apply, smul_eq_mul, t]
+  by_cases hij : i = j
+  · by_cases hj : j = 0 <;> simp [hij, hj]
+  · simp [hij]
 
 /-- Both boundary spins of the capped open AKLT row have maximally mixed marginals `I₂ / 2`. -/
 theorem akltCapDensity_marginals (N : ℕ) :
     partialTraceRight (akltCapDensity N) = (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) ∧
     partialTraceLeft (akltCapDensity N) = (1 / 2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [akltCapDensity_eq_bell_decomp]
-  constructor <;> (
-    ext a b
-    simp only [partialTraceRight_apply, partialTraceLeft_apply, Fin.sum_univ_two, Matrix.add_apply,
-      Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj, of_apply, Prod.mk.injEq,
-      smul_eq_mul, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul,
-      Complex.ofReal_one, Complex.ofReal_ofNat]
-    fin_cases a <;> fin_cases b <;> norm_num <;> ring)
+  have h (t : ℝ) : ((((1 + 3 * t) / 4 : ℝ) : ℂ) + 3 * (((1 - t) / 4 : ℝ) : ℂ)) / 2 = 1 / 2 := by
+    push_cast; ring
+  exact ⟨by rw [(partialTrace_smul_akltBellProj_add _ _).1, h],
+    by rw [(partialTrace_smul_akltBellProj_add _ _).2, h]⟩
 
 private lemma abs_neg_third_pow_le {N k : ℕ} (h : k ≤ N) :
     |(-1 / 3 : ℝ) ^ N| ≤ (1 / 3 : ℝ) ^ k := by
@@ -590,15 +608,11 @@ private lemma akltCapSqrt_props (N : ℕ) :
            rw [Matrix.sub_mul, Matrix.one_mul, akltBellProj_props.2, sub_self],
          smul_zero, add_zero, zero_add, smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt h12.1,
          Real.mul_self_sqrt h12.2, akltCapDensity_eq_bell_decomp], ?_⟩
-  ext d d'; rw [show Real.sqrt (akltOptimalSquaredFidelity N) =
-      (Real.sqrt (1 + 3 * (-1 / 3 : ℝ) ^ N) + 3 * Real.sqrt (1 - (-1 / 3 : ℝ) ^ N)) / 4 by
-    rw [akltOptimalSquaredFidelity, Real.sqrt_sq (by positivity)]]
-  simp only [partialTraceLeft_apply, Fin.sum_univ_two, akltCapSqrt, Matrix.add_apply,
-    Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply, akltBellProj, of_apply, Prod.mk.injEq,
-    smul_eq_mul, Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
-    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)],
-    Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_mul, Complex.ofReal_ofNat]
-  fin_cases d <;> fin_cases d' <;> norm_num <;> ring
+  rw [akltCapSqrt, (partialTrace_smul_akltBellProj_add _ _).2, akltOptimalSquaredFidelity,
+    Real.sqrt_sq (by positivity), Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
+    Real.sqrt_div' _ (by norm_num : (0 : ℝ) ≤ 4),
+    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]
+  congr 1; push_cast; ring
 
 private lemma akltParallelRows_data (b N : ℕ) :
     partialTraceRight (vecMulVec (akltParallelRowsState b N) (star (akltParallelRowsState b N))) =

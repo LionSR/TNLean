@@ -393,6 +393,20 @@ private lemma le_sum_three_mul_of_or {a b c x t : ℝ} (ha : 0 ≤ a) (hb : 0 �
   have h3 : 0 ≤ c * x := mul_nonneg hc hx
   rcases h with h | h | h <;> linarith only [h2, h3, h, h1]
 
+/-- `K m e^{-r q} ≤ ε` for `m ≤ N` once the block length `q` is at least
+`log(N/ε) / r + max(log K, 0) / r + s`. -/
+private lemma mul_mul_exp_neg_le_of_block_length {K N ε r s q m : ℝ} (hK : 0 < K) (hN : 0 < N)
+    (hε : 0 < ε) (hr : 0 < r) (hs : 0 ≤ s) (hm : m ≤ N)
+    (hq : 1 / r * Real.log (N / ε) + (max (Real.log K) 0 / r + s) ≤ q) :
+    K * (m * Real.exp (-(r * q))) ≤ ε := by
+  refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm (Real.exp_pos _).le)
+    hK.le).trans (mul_mul_exp_neg_le_of_log_le hK hN hε ?_)
+  have h1 := mul_le_mul_of_nonneg_left hq hr.le
+  have h2 : r * (1 / r * Real.log (N / ε) + (max (Real.log K) 0 / r + s)) =
+      Real.log (N / ε) + max (Real.log K) 0 + r * s := by field_simp; ring
+  rw [Real.log_div hN.ne' hε.ne'] at h2 h1
+  linarith only [h1, h2, mul_nonneg hr.le hs, le_max_left (Real.log K) 0]
+
 /-- A positive-length MPV expansion in a fixed normal family suffices for logarithmic
 measurement preparation. The coefficients can be arbitrary complex functions of length;
 only the target vector must be nonzero. The proof uses the unweighted sum of the normal
@@ -473,8 +487,8 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
     rw [mul_div_right_comm, neg_div_correlationLength, hnorm, hr]
     ring
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  set a := 1 / r with ha
-  set bq : ℝ := max (Real.log K) 0 / r + Lmin with hbq
+  set a := 1 / r
+  set bq : ℝ := max (Real.log K) 0 / r + Lmin
   have ha0 : 0 < a := by positivity
   have hmax : 0 ≤ max (Real.log K) 0 / r := by positivity
   have hb1 : 1 ≤ bq := by
@@ -487,7 +501,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
   have hlog : Real.log 2 ≤ Real.log (N / ε) :=
     Real.log_le_log two_pos (hN2'.trans (le_div_self (by positivity) hε hε1))
   have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
-  set Q := a * Real.log (N / ε) + bq with hQ
+  set Q := a * Real.log (N / ε) + bq
   have hQ1 : 1 ≤ Q := by
     have : 0 ≤ a * Real.log (N / ε) := by positivity
     linarith only [hb1, this]
@@ -508,7 +522,7 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
   have hnormφ : normalizedMPVState A N =
       ((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N :=
     rfl
-  set q := ⌈Q⌉₊ with hqdef
+  set q := ⌈Q⌉₊
   have hQq : Q ≤ q := Nat.le_ceil Q
   have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by linarith only [hQ1])
   have hq0 : 0 < q := by exact_mod_cast (show (0 : ℝ) < q by linarith only [hQ1, hQq])
@@ -517,6 +531,9 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
       have : 0 ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r := by positivity
       linarith only [hQq, this]
     exact_mod_cast this
+  have hqr : 1 / r * Real.log (N / ε) + (max (Real.log K) 0 / r + Lmin) ≤ (q : ℝ) := hQq
+  have hNQ' : ¬q ≤ N → (N : ℝ) < Q := fun h => Nat.lt_ceil.mp (not_le.mp h)
+  clear_value q Q c₀ bq a
   by_cases hqN : q ≤ N
   · -- Long chains: `M - 1` blocks of length `q` and one of length `q' = q + N % q < 2q`.
     obtain ⟨m', ℓ, hm, hsum, hℓq, hℓ2⟩ := exists_remainderBlocks hq0 hqN
@@ -549,19 +566,10 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
       -- `K M e^{-r q} ≤ ε` from `M ≤ N` and `r q ≥ log K + log(N/ε)`.
       have hMN : ((m' + 1 : ℕ) : ℝ) ≤ N := by
         rw [← hm]; exact_mod_cast Nat.div_le_self N q
-      have hN0 : (0 : ℝ) < N := by linarith only [hN2']
-      have hrq : Real.log K + Real.log N - Real.log ε ≤ r * q := by
-        have h1 : r * Q ≤ r * q := mul_le_mul_of_nonneg_left hQq hr0.le
-        have h2 : r * Q = Real.log (N / ε) + max (Real.log K) 0 + r * Lmin := by
-          simp only [Q, bq, a]; field_simp; ring
-        rw [Real.log_div hN0.ne' hε.ne'] at h2
-        have : 0 ≤ r * Lmin := by positivity
-        linarith only [h1, h2, this, le_max_left (Real.log K) 0]
-      calc K * (((m' + 1 : ℕ) : ℝ) * Real.exp (-(r * q)))
-          ≤ K * (N * Real.exp (-(r * q))) := by gcongr
-        _ ≤ ε := mul_mul_exp_neg_le_of_log_le hK hN0 hε hrq
+      exact mul_mul_exp_neg_le_of_block_length hK (by linarith only [hN2']) hε hr0
+        (Nat.cast_nonneg _) hMN hqr
   · -- Short chains: `N < a log(N/ε) + b`, and `|φ_N⟩` is prepared exactly.
-    have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
+    have hNQ : (N : ℝ) < Q := hNQ' hqN
     have hψ1 := norm_normalizedMPVState h0
     by_cases hNL : Lmin ≤ N
     · have hN1 : ∑ _ : Fin 1, N = N := by simp
@@ -581,9 +589,8 @@ theorem exists_isOneRoundConversion_le_log_of_mpv_eq_sum
         one_sub_norm_inner_self_le hε hψ1⟩
       push_cast
       have : (0 : ℝ) ≤ Ce := Nat.cast_nonneg _
-      calc (Ce : ℝ) * N ≤ Ce * Q := by gcongr
-        _ ≤ Ce * (c₀ * Real.log (N / ε)) := by gcongr
-        _ = Ce * c₀ * Real.log (N / ε) := by ring
+      rw [mul_assoc]
+      exact mul_le_mul_of_nonneg_left (hNQ.le.trans hQc) this
     · refine ⟨normalizedMPVState A N, Ks, hψ1,
         hc _ (Or.inr (Or.inr ?_)),
         exists_isOneRoundConversion_of_isPreparedInDepth_norm_eq_one hψ1

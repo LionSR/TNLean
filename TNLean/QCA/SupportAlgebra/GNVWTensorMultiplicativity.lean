@@ -35,6 +35,41 @@ private lemma starAlgEquiv_continuous {A B : Type*} [CStarAlgebra A] [CStarAlgeb
     (e : A ≃⋆ₐ[ℂ] B) : Continuous e :=
   (NonUnitalStarAlgHom.isometry e.toStarAlgHom e.injective).continuous
 
+/-- Two commuting embeddings `s₁`, `s₂` of algebras into `A` that intertwine automorphisms, carried
+to isomorphic algebras. -/
+private lemma exists_commuting_embeddings {A₁ A₂ A C₁ C₂ C : Type*}
+    [Semiring A₁] [Algebra ℂ A₁] [StarRing A₁] [StarModule ℂ A₁]
+    [Semiring A₂] [Algebra ℂ A₂] [StarRing A₂] [StarModule ℂ A₂]
+    [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    [Semiring C₁] [Algebra ℂ C₁] [StarRing C₁] [StarModule ℂ C₁]
+    [Semiring C₂] [Algebra ℂ C₂] [StarRing C₂] [StarModule ℂ C₂]
+    [Semiring C] [Algebra ℂ C] [StarRing C] [StarModule ℂ C]
+    (k₁ : C₁ ≃⋆ₐ[ℂ] A₁) (k₂ : C₂ ≃⋆ₐ[ℂ] A₂) (k : C ≃⋆ₐ[ℂ] A)
+    {s₁ : A₁ →⋆ₐ[ℂ] A} {s₂ : A₂ →⋆ₐ[ℂ] A} (hs₁ : Function.Injective s₁)
+    (hs₂ : Function.Injective s₂) (hs : ∀ x y, Commute (s₁ x) (s₂ y))
+    {ω₁ : A₁ ≃⋆ₐ[ℂ] A₁} {ω₂ : A₂ ≃⋆ₐ[ℂ] A₂} {Ω : A ≃⋆ₐ[ℂ] A}
+    (h₁ : ∀ x, Ω (s₁ x) = s₁ (ω₁ x)) (h₂ : ∀ y, Ω (s₂ y) = s₂ (ω₂ y))
+    {ι : Type*} {S₁ : ι → StarSubalgebra ℂ C₁} {S₂ : ι → StarSubalgebra ℂ C₂}
+    {S : ι → StarSubalgebra ℂ C}
+    (hS : ∀ i, (S i).map k.toStarAlgHom =
+      ((S₁ i).map k₁.toStarAlgHom).map s₁ ⊔ ((S₂ i).map k₂.toStarAlgHom).map s₂) :
+    ∃ (j₁ : C₁ →⋆ₐ[ℂ] C) (j₂ : C₂ →⋆ₐ[ℂ] C), Function.Injective j₁ ∧ Function.Injective j₂ ∧
+      (∀ x y, Commute (j₁ x) (j₂ y)) ∧ (∀ i, S i = (S₁ i).map j₁ ⊔ (S₂ i).map j₂) ∧
+      (∀ x, k.symm (Ω (k (j₁ x))) = j₁ (k₁.symm (ω₁ (k₁ x)))) ∧
+      ∀ y, k.symm (Ω (k (j₂ y))) = j₂ (k₂.symm (ω₂ (k₂ y))) := by
+  refine ⟨(k.symm.toStarAlgHom.comp s₁).comp k₁.toStarAlgHom,
+    (k.symm.toStarAlgHom.comp s₂).comp k₂.toStarAlgHom,
+    (k.symm.injective.comp hs₁).comp k₁.injective, (k.symm.injective.comp hs₂).comp k₂.injective,
+    fun x y ↦ (hs (k₁ x) (k₂ y)).map k.symm.toStarAlgHom, fun i ↦ ?_, fun x ↦ ?_, fun y ↦ ?_⟩
+  · have hk : k.symm.toStarAlgHom.comp k.toStarAlgHom = StarAlgHom.id ℂ C :=
+      StarAlgHom.ext k.symm_apply_apply
+    rw [← map_map, ← map_map, ← map_map, ← map_map, ← StarSubalgebra.map_sup, ← hS i, map_map, hk,
+      StarSubalgebra.map_id]
+  · change k.symm (Ω (k (k.symm (s₁ (k₁ x))))) = k.symm (s₁ (k₁ (k₁.symm (ω₁ (k₁ x)))))
+    rw [k.apply_symm_apply, k₁.apply_symm_apply, h₁]
+  · change k.symm (Ω (k (k.symm (s₂ (k₂ y))))) = k.symm (s₂ (k₂ (k₂.symm (ω₂ (k₂ y)))))
+    rw [k.apply_symm_apply, k₂.apply_symm_apply, h₂]
+
 section SiteDependentLaws
 open SpinSystem.PropagatesWithin
 variable {d : ℤ → ℕ} [∀ y, NeZero (d y)]
@@ -95,10 +130,9 @@ namespace SpinChain
 
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
   localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
-open SiteDependentChain (complHom complHom_eq starRange_comp
-  map_complHom_symm_map starAlgEquiv_continuous homogQuasiLocalEquiv
-  homogQuasiLocalEquiv_range propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq
-  gnvwIndex_tensor_of_intertwined)
+open SiteDependentChain (starAlgEquiv_continuous homogQuasiLocalEquiv
+  propagatesWithin_homogConjugate gnvwIndex_homogConjugate_eq
+  gnvwIndex_tensor_of_intertwined exists_commuting_embeddings)
 
 section TensorProduct
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
@@ -269,6 +303,17 @@ theorem HasFinitePropagation.tensor (hω₁ : HasFinitePropagation ω₁)
   have ⟨N₁, h₁⟩ := hω₁; have ⟨N₂, h₂⟩ := hω₂
   exact ⟨N₁ ∪ N₂, tensorAutomorphism_propagatesWithin hω₁ hω₂
     (h₁.mono Finset.subset_union_left) (h₂.mono Finset.subset_union_right)⟩
+/-- The regions of the chain over `γ`, carried to the chain over `δ` through the chain of the
+cardinality of `γ`. -/
+private lemma map_homogQuasiLocalEquiv_symm_trans {γ δ : Type*}
+    [Fintype γ] [DecidableEq γ] [Nonempty γ] [Fintype δ] [DecidableEq δ] [Nonempty δ]
+    (K : QuasiLocalAlgebra γ ≃⋆ₐ[ℂ] QuasiLocalAlgebra δ) {Λ : Finset ℤ}
+    {R : StarSubalgebra ℂ (QuasiLocalAlgebra δ)}
+    (hK : ((quasiLocalObservable γ Λ).range).map K.toStarAlgHom = R) :
+    ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ) Λ).range).map
+      ((homogQuasiLocalEquiv γ).symm.trans K).toStarAlgHom = R := by
+  rw [← hK, ← homogQuasiLocalEquiv_symm_map γ Λ, map_map]
+  rfl
 private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
     [Fintype γ₁] [DecidableEq γ₁] [Nonempty γ₁] [Fintype γ₂] [DecidableEq γ₂] [Nonempty γ₂]
     [Fintype γ₁₂] [DecidableEq γ₁₂] [Nonempty γ₁₂]
@@ -276,11 +321,11 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
     (K₁ : QuasiLocalAlgebra γ₁ ≃⋆ₐ[ℂ] QuasiLocalAlgebra α)
     (K₂ : QuasiLocalAlgebra γ₂ ≃⋆ₐ[ℂ] QuasiLocalAlgebra β)
     (K₁₂ : QuasiLocalAlgebra γ₁₂ ≃⋆ₐ[ℂ] QuasiLocalAlgebra (α × β)) (exp : Finset ℤ → Finset ℤ)
-    (hK₁ : ∀ Λ, ((complHom K₁).comp (quasiLocalObservable γ₁ Λ)).range =
+    (hK₁ : ∀ Λ, ((quasiLocalObservable γ₁ Λ).range).map K₁.toStarAlgHom =
       (quasiLocalObservable α (exp Λ)).range)
-    (hK₂ : ∀ Λ, ((complHom K₂).comp (quasiLocalObservable γ₂ Λ)).range =
+    (hK₂ : ∀ Λ, ((quasiLocalObservable γ₂ Λ).range).map K₂.toStarAlgHom =
       (quasiLocalObservable β (exp Λ)).range)
-    (hK₁₂ : ∀ Λ, ((complHom K₁₂).comp (quasiLocalObservable γ₁₂ Λ)).range =
+    (hK₁₂ : ∀ Λ, ((quasiLocalObservable γ₁₂ Λ).range).map K₁₂.toStarAlgHom =
       (quasiLocalObservable (α × β) (exp Λ)).range)
     (hL : ∀ x, Ω (stackLeftHom α β x) = stackLeftHom α β (ω₁ x))
     (hR : ∀ y, Ω (stackRightHom α β y) = stackRightHom α β (ω₂ y))
@@ -290,56 +335,25 @@ private lemma gnvwIndex_tensor_of_blocking {γ₁ γ₂ γ₁₂ : Type*}
     (hcard : Fintype.card γ₁₂ = Fintype.card γ₁ * Fintype.card γ₂) :
     SpinSystem.PropagatesWithin.gnvwIndex hb₁₂ =
       SpinSystem.PropagatesWithin.gnvwIndex hb₁ * SpinSystem.PropagatesWithin.gnvwIndex hb₂ := by
-  let H₁ := homogQuasiLocalEquiv γ₁; let H₂ := homogQuasiLocalEquiv γ₂
-  let H₁₂ := homogQuasiLocalEquiv γ₁₂; let g12 := (complHom H₁₂).comp (complHom K₁₂.symm)
-  let jL := (g12.comp (stackLeftHom α β)).comp ((complHom K₁).comp (complHom H₁.symm))
-  let jR := (g12.comp (stackRightHom α β)).comp ((complHom K₂).comp (complHom H₂.symm))
-  have hRng (Λ : Finset ℤ) :
-      (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁₂) Λ).range =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range).map jL ⊔
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₂) Λ).range).map jR := by
-    have h1 : (quasiLocalObservable α (exp Λ)).range =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range).map
-          ((complHom K₁).comp (complHom H₁.symm)) := by
-      rw [← hK₁ Λ, starRange_comp, ← homogQuasiLocalEquiv_symm_map γ₁ Λ, map_map]
-    have h2 : (quasiLocalObservable β (exp Λ)).range =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₂) Λ).range).map
-          ((complHom K₂).comp (complHom H₂.symm)) := by
-      rw [← hK₂ Λ, starRange_comp, ← homogQuasiLocalEquiv_symm_map γ₂ Λ, map_map]
-    have h12 : (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁₂) Λ).range =
-        ((quasiLocalObservable (α × β) (exp Λ)).range).map g12 := by
-      rw [← homogQuasiLocalEquiv_range γ₁₂ Λ, ← complHom_eq H₁₂,
-        ← map_complHom_symm_map K₁₂ (quasiLocalObservable γ₁₂ Λ).range,
-        ← starRange_comp (complHom K₁₂), hK₁₂ Λ, map_map]
-    have hLm : (((quasiLocalObservable α (exp Λ)).range).map (stackLeftHom α β)).map g12 =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range).map jL := by
-      rw [map_map, h1, map_map]
-    have hRm : (((quasiLocalObservable β (exp Λ)).range).map (stackRightHom α β)).map g12 =
-        ((SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₂) Λ).range).map jR := by
-      rw [map_map, h2, map_map]
-    rw [h12, range_quasiLocalObservable_prod α β (exp Λ), StarSubalgebra.map_sup, hLm, hRm]
+  let k₁ := (homogQuasiLocalEquiv γ₁).symm.trans K₁
+  let k₂ := (homogQuasiLocalEquiv γ₂).symm.trans K₂
+  let k := (homogQuasiLocalEquiv γ₁₂).symm.trans K₁₂
+  obtain ⟨jL, jR, hjL, hjR, hjC, hjRng, hJL, hJR⟩ :=
+    exists_commuting_embeddings k₁ k₂ k (stackLeftHom_injective α β) (stackRightHom_injective α β)
+      (commute_stackLeftHom_stackRightHom α β) hL hR
+      (S₁ := fun Λ ↦ (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁) Λ).range)
+      (S₂ := fun Λ ↦ (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₂) Λ).range)
+      (S := fun Λ ↦ (SiteDependentChain.quasiLocalObservable (fun _ ↦ Fintype.card γ₁₂) Λ).range)
+      fun Λ ↦ by
+        rw [map_homogQuasiLocalEquiv_symm_trans K₁ (hK₁ Λ),
+          map_homogQuasiLocalEquiv_symm_trans K₂ (hK₂ Λ),
+          map_homogQuasiLocalEquiv_symm_trans K₁₂ (hK₁₂ Λ)]
+        exact range_quasiLocalObservable_prod α β (exp Λ)
   rw [← gnvwIndex_homogConjugate_eq hb₁₂, ← gnvwIndex_homogConjugate_eq hb₁,
     ← gnvwIndex_homogConjugate_eq hb₂]
-  refine gnvwIndex_tensor_of_intertwined (propagatesWithin_homogConjugate hb₁)
+  exact gnvwIndex_tensor_of_intertwined (propagatesWithin_homogConjugate hb₁)
     (propagatesWithin_homogConjugate hb₂) (propagatesWithin_homogConjugate hb₁₂) jL jR
-    (((H₁₂.injective.comp K₁₂.symm.injective).comp (stackLeftHom_injective α β)).comp
-      (K₁.injective.comp H₁.symm.injective))
-    (((H₁₂.injective.comp K₁₂.symm.injective).comp (stackRightHom_injective α β)).comp
-      (K₂.injective.comp H₂.symm.injective))
-    (fun x y ↦ ((commute_stackLeftHom_stackRightHom α β (K₁ (H₁.symm x))
-      (K₂ (H₂.symm y))).map K₁₂.symm).map H₁₂) hRng
-    (StarAlgHom.ext fun x ↦ by
-      change H₁₂ (K₁₂.symm (Ω (K₁₂ (H₁₂.symm (H₁₂ (K₁₂.symm
-        (stackLeftHom α β (K₁ (H₁.symm x))))))))) =
-        H₁₂ (K₁₂.symm (stackLeftHom α β (K₁ (H₁.symm (H₁ (K₁.symm (ω₁ (K₁ (H₁.symm x)))))))))
-      rw [H₁₂.symm_apply_apply, K₁₂.apply_symm_apply, hL, H₁.symm_apply_apply,
-        K₁.apply_symm_apply])
-    (StarAlgHom.ext fun y ↦ by
-      change H₁₂ (K₁₂.symm (Ω (K₁₂ (H₁₂.symm (H₁₂ (K₁₂.symm
-        (stackRightHom α β (K₂ (H₂.symm y))))))))) =
-        H₁₂ (K₁₂.symm (stackRightHom α β (K₂ (H₂.symm (H₂ (K₂.symm (ω₂ (K₂ (H₂.symm y)))))))))
-      rw [H₁₂.symm_apply_apply, K₁₂.apply_symm_apply, hR, H₂.symm_apply_apply,
-        K₂.apply_symm_apply]) hcard
+    hjL hjR hjC hjRng (StarAlgHom.ext hJL) (StarAlgHom.ext hJR) hcard
 /-- Stacked-chain (tensor-product) multiplicativity of the GNVW index:
 \(\operatorname{ind}(\omega_1 \otimes \omega_2) =
 \operatorname{ind}(\omega_1)\operatorname{ind}(\omega_2)\) (GNVW, arXiv:0910.3675v2, Thm 6). -/
@@ -363,9 +377,8 @@ theorem HasFinitePropagation.gnvwIndex_tensor (hω₁ : HasFinitePropagation ω�
     hω₂.gnvwIndex_eq_blocked B hb₂]
   exact gnvwIndex_tensor_of_blocking (quasiLocalBlocking α B) (quasiLocalBlocking β B)
     (quasiLocalBlocking (α × β) B) (expandedRegion B)
-    (fun Λ ↦ (starRange_comp _ _).trans (quasiLocalBlocking_range α B Λ))
-    (fun Λ ↦ (starRange_comp _ _).trans (quasiLocalBlocking_range β B Λ))
-    (fun Λ ↦ (starRange_comp _ _).trans (quasiLocalBlocking_range (α × β) B Λ))
+    (quasiLocalBlocking_range α B) (quasiLocalBlocking_range β B)
+    (quasiLocalBlocking_range (α × β) B)
     (tensorAutomorphism_stackLeftHom hω₁ hω₂) (tensorAutomorphism_stackRightHom hω₁ hω₂)
     hb₁ hb₂ hb₁₂ (by simp [Fintype.card_prod, mul_pow])
 end StackedAutomorphism

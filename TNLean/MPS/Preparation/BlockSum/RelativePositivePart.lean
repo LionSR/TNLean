@@ -251,17 +251,16 @@ theorem norm_polarPos_sub_mul_sum_le (hiso : ∀ j, (L j)ᴴ * L j = 1)
     rw [hsplit]
     exact (hblockpsd.add (hΔpos.conjTranspose_mul_mul_same C)).add
       ((posSemidef_conjTranspose_mul_self C).smul
-        (Complex.zero_le_real.2 (by linarith)))
+        (Complex.zero_le_real.2 (sub_nonneg.mpr hΔ)))
   have hX : (P - S) * Ci = P * Ci + (-Ci) * S := by
     rw [Matrix.sub_mul, hSCi, Matrix.neg_mul, sub_eq_add_neg]
   have hPrn : ‖Pr‖ ≤ 1 := norm_le_one_of_isHermitian_of_mul_self hPr hPrPr
   rw [hX]
   refine (Matrix.norm_le_of_mul_add_mul_eq_mul (posSemidef_polarPos (Bt * C)) hSpsd
     (by positivity) hlow hsyl).trans ?_
-  gcongr
-  calc ‖Δ * Pr‖ ≤ ‖Δ‖ * ‖Pr‖ := Matrix.l2_opNorm_mul _ _
-    _ ≤ ‖Δ‖ * 1 := by gcongr
-    _ = ‖Δ‖ := mul_one _
+  exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
+    ((Matrix.l2_opNorm_mul _ _).trans (mul_le_of_le_one_right (norm_nonneg _) hPrn))
+    (inv_nonneg.mpr (Real.sqrt_nonneg _))) (sq_nonneg _)
 
 end Generic
 
@@ -455,7 +454,9 @@ theorem exists_norm_relativeRow_sub_le
   obtain ⟨q₀, hq₀⟩ := exists_pow_lt_of_lt_one (show 0 < l / 2 / (Kg + 1) by positivity) hx1
   set n := Fintype.card (Fin D × Fin D)
   set K := (n : ℝ) ^ 2 * (Real.sqrt (l / 2))⁻¹ * Kg
-  refine ⟨K, by positivity, q₀, fun μ q hq hq0 => ?_⟩
+  have hK0 : 0 ≤ K := mul_nonneg
+    (mul_nonneg (sq_nonneg _) (inv_nonneg.mpr (Real.sqrt_nonneg _))) hKg
+  refine ⟨K, hK0, q₀, fun μ q hq hq0 => ?_⟩
   have hxq : x ^ q ≤ x ^ q₀ := pow_le_pow_of_le_one hx0.le hx1.le hq
   set L := copyIsometry ι μ q
   have hiso : ∀ j, (L j)ᴴ * L j = 1 := fun j =>
@@ -471,8 +472,9 @@ theorem exists_norm_relativeRow_sub_le
     (L j)ᴴ‖ ≤ Kg * x ^ q at hΔ
   have hsmall : Kg * x ^ q ≤ l / 2 := by
     have h1 : (Kg + 1) * x ^ q₀ < l / 2 := by
-      rw [lt_div_iff₀ (by positivity : (0:ℝ) < Kg + 1)] at hq₀; linarith
-    nlinarith only [hKg, hxq, h1, pow_nonneg hx0.le q]
+      rw [lt_div_iff₀ (by positivity : (0:ℝ) < Kg + 1)] at hq₀; linarith only [hq₀]
+    have h2 : Kg * x ^ q ≤ Kg * x ^ q₀ := mul_le_mul_of_nonneg_left hxq hKg
+    linarith only [h1, h2, pow_nonneg hx0.le q₀]
   have hM : physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q) =
       Bt * ∑ j, (copyNorm μ q j : ℂ) • (L j * (L j)ᴴ) := by
     rw [physicalMatrix_block_repeatedBlockSum_eq_copyIsometry hι hdisj hq0, Matrix.sum_mul]
@@ -495,7 +497,9 @@ theorem exists_norm_relativeRow_sub_le
     (fun j => copyNorm_pos (μ.weight_fun_ne_zero j) q) hh hhg hl0 hg Bt hM (hΔ.trans hsmall)
   have hX : ‖(Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q)) -
       copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ ≤ K * x ^ q := by
-    calc _ ≤ (n : ℝ) ^ 2 * ((Real.sqrt (l / 2))⁻¹ * (Kg * x ^ q)) := key.trans (by gcongr)
+    calc _ ≤ (n : ℝ) ^ 2 * ((Real.sqrt (l / 2))⁻¹ * (Kg * x ^ q)) :=
+          key.trans (mul_le_mul_of_nonneg_left
+            (mul_le_mul_of_nonneg_left hΔ (inv_nonneg.mpr (Real.sqrt_nonneg _))) (sq_nonneg _))
       _ = K * x ^ q := by simp only [K]; ring
   refine ⟨hX, fun j j' => ?_⟩
   have hdiff : relativeRow (repeatedBlockSum Aj ι μ) ι μ q j j' - relativeRowLimit ι μ q σ j j' =
@@ -505,11 +509,12 @@ theorem exists_norm_relativeRow_sub_le
   rw [hdiff]
   calc _ ≤ ‖(L j)ᴴ‖ * ‖(Matrix.polarPos (physicalMatrix (Kraus.block (repeatedBlockSum Aj ι μ) q)) -
         copyPosLimit ι μ q σ) * copyScaleInv ι μ q‖ * ‖L j'‖ :=
-        (Matrix.l2_opNorm_mul _ _).trans (by gcongr; exact Matrix.l2_opNorm_mul _ _)
+        (Matrix.l2_opNorm_mul _ _).trans
+          (mul_le_mul_of_nonneg_right (Matrix.l2_opNorm_mul _ _) (norm_nonneg _))
     _ ≤ 1 * (K * x ^ q) * 1 := by
         rw [Matrix.l2_opNorm_conjTranspose]
-        gcongr
-        exacts [hLn j, hLn j']
+        exact mul_le_mul (mul_le_mul (hLn j) hX (norm_nonneg _) zero_le_one) (hLn j')
+          (norm_nonneg _) (mul_nonneg zero_le_one (mul_nonneg hK0 (pow_nonneg hx0.le q)))
     _ = K * x ^ q := by ring
 
 end MPSTensor

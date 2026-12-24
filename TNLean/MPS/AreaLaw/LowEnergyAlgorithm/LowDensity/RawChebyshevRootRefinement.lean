@@ -338,6 +338,23 @@ private theorem raw_trimming_budget {L cuts D : ℕ} {delta : ℝ} (hdelta : 0 <
         mul_le_mul_of_nonneg_left hroot (by positivity)
     _ = delta / 4 := by dsimp only [xi]; field_simp; ring
 
+private theorem le_ceil_of_scaled_mul_le {r n D L : ℕ} {δ : ℝ} (hδ : δ ≠ 0) (hD : 1 ≤ D)
+    (h : δ ^ 2 / (256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1)) * (r : ℝ) ≤ n) :
+    r ≤ ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2⌉₊ := by
+  have hD0 : (0 : ℝ) < D := Nat.cast_pos.mpr hD
+  have hc : (0 : ℝ) < 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
+  have hreal : (r : ℝ) ≤ 256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (n : ℝ) / δ ^ 2 := by
+    rw [le_div_iff₀ (by positivity)]
+    rw [div_mul_eq_mul_div, div_le_iff₀ hc] at h
+    linarith only [h]
+  exact_mod_cast hreal.trans (Nat.le_ceil _)
+
+private theorem mul_ceil_refined_mono {count D D' L : ℕ} {δ : ℝ} (h : D ≤ D') :
+    count * ⌈256 * (D : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / δ ^ 2⌉₊ ≤
+      count * ⌈256 * (D' : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / δ ^ 2⌉₊ := by
+  have hD : (D : ℝ) ≤ D' := Nat.cast_le.mpr h
+  exact Nat.mul_le_mul_left count (Nat.ceil_mono (by gcongr))
+
 /-- **Bandwidth-uniform raw Chebyshev root refinement and orthonormal Ritz extraction.** One
 universal constant `K > 0`, quantified before `etaLD > 0`, supplies for every `K' ≥ K`, every
 `etaLD > 0`, every positive local dimension `q ≥ 1`, every `0 ≤ c₀ < c₁ ≤ etaLD`, every `count ≥ 1`,
@@ -460,23 +477,10 @@ theorem exists_uniform_bandwidth_raw_chebyshev_root_refinement_orthonormal_ritz_
           (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) ≤
           ⌈256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / delta' ^ 2⌉₊ := by
       have hbound := hranks j hj k; rw [hxi2] at hbound
-      have hc : (0 : ℝ) < 256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) := by positivity
-      have hreal : (Matrix.schmidtRank (WithLp.ofLp
-          (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ) ≤
-          256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / delta' ^ 2 := by
-        rw [le_div_iff₀ (by positivity)]
-        have hmul := mul_le_mul_of_nonneg_left hbound hc.le
-        calc _ = (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) *
-              (delta' ^ 2 / (256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1)) *
-                (Matrix.schmidtRank (WithLp.ofLp
-                  (ManyBody.cutVector (intervalTrimCut L 0 L j) (vectors k))) : ℝ)) := by
-              field_simp
-          _ ≤ _ := hmul
-      exact_mod_cast hreal.trans (Nat.le_ceil _)
-    have hDle : (Dref : ℝ) ≤ (DrefR : ℝ) := by
-      exact_mod_cast Nat.mul_le_mul_left (rInner * rG) hB_le
+      exact le_ceil_of_scaled_mul_le hd0.ne' hDref hbound
     have hbond : count * ⌈256 * (Dref : ℝ) ^ 2 * ((L : ℝ) + 1) * (count : ℝ) / delta' ^ 2⌉₊ ≤
-        Bout := Nat.mul_le_mul_left count (Nat.ceil_mono (by gcongr))
+        Bout :=
+      mul_ceil_refined_mono (Nat.mul_le_mul_left (rInner * rG) hB_le)
     exact ((isOpenMPS_fullIntervalRead_of_mem_span vectors hrank (by rw [← hspan]; exact hy)).mono
       (Nat.mul_le_mul_right _ hn)).mono hbond
   obtain ⟨ψ, hψ, hψmem, hψE⟩ :=

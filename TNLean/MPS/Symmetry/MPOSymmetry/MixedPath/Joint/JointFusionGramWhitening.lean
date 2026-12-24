@@ -138,7 +138,7 @@ private theorem mulTensor_colUnitary {χ₁ χ₂ : ℕ} {O₁ : MPOTensor d χ�
             ((O₂ (m₁, i))ᴴ * O₂ (m₂, j))).submatrix finProdFinEquiv.symm finProdFinEquiv.symm)) =
           (((1 : Matrix (Fin χ₁) (Fin χ₁) ℂ) ⊗ₖ ((O₂ (m₁, i))ᴴ * O₂ (m₁, j))).submatrix
             finProdFinEquiv.symm finProdFinEquiv.symm) := by
-      rw [Finset.sum_eq_single m₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]; simp
+      rw [Fintype.sum_eq_single m₁ (fun _ hne ↦ by simp [Ne.symm hne])]; simp
     simp_rw [hm]; ext p q; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
   rw [h2, h₂ i j]; by_cases hij : i = j <;> simp [hij]
 
@@ -309,9 +309,8 @@ theorem fusionGram_and_inversion_of_unitary {O : ∀ a : Fin r, MPOTensor d (χ 
           simp only [B, Matrix.mul_apply, Matrix.conjTranspose_apply, Sigma.mk.injEq, heq_eq_eq,
             true_and]; rw [← h1]
           refine Finset.sum_congr rfl fun i _ ↦ ?_
-          rw [Fintype.sum_sigma, Finset.sum_eq_single s₁ (fun s _ hne ↦
-            Finset.sum_eq_zero fun _ _ ↦ by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hne])
-            (by simp)]
+          rw [Fintype.sum_sigma, Fintype.sum_eq_single s₁ (fun s hne ↦
+            Finset.sum_eq_zero fun _ _ ↦ by simp [Matrix.blockDiagonal'_apply_ne _ _ _ hne])]
           simp [Matrix.blockDiagonal'_apply_eq]
         · simp only [Sigma.mk.injEq, hs, false_and, ↓reduceIte]
           refine Finset.sum_eq_zero fun i _ ↦ ?_; rw [Matrix.mul_apply, Fintype.sum_sigma]
@@ -333,9 +332,9 @@ theorem fusionGram_and_inversion_of_unitary {O : ∀ a : Fin r, MPOTensor d (χ 
           simp only [B, Matrix.mul_apply, Matrix.conjTranspose_apply, Sigma.mk.injEq, heq_eq_eq,
             true_and]; rw [← h1]
           refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [Fintype.sum_sigma, Finset.sum_eq_single s₁ (fun s _ hne ↦
+          rw [Fintype.sum_sigma, Fintype.sum_eq_single s₁ (fun s hne ↦
             Finset.sum_eq_zero fun _ _ ↦ by
-              simp [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hne)]) (by simp)]
+              simp [Matrix.blockDiagonal'_apply_ne _ _ _ (Ne.symm hne)])]
           simp [Matrix.blockDiagonal'_apply_eq]
         · simp only [Sigma.mk.injEq, hs, false_and, ↓reduceIte]
           refine Finset.sum_eq_zero fun j _ ↦ ?_; rw [Matrix.mul_apply, Fintype.sum_sigma]

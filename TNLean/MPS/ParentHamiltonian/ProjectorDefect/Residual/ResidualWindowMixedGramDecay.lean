@@ -218,7 +218,8 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindowMixedGramResidu
     intro i
     exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
       ((mul_le_mul_of_nonneg_right
-        (IsStarProjection.norm_le _ (rectangularRowProjection_isStarProjection (hQ (r i))))
+        (IsStarProjection.norm_le (rectangularRowProjection E (Q (r i)))
+          (rectangularRowProjection_isStarProjection (hQ (r i))))
         (norm_nonneg _)).trans_eq (one_mul _))
   have hAerr : Filter.Tendsto (fun i => ‖(GT i).comp (J i) - (KT i).comp (J i)‖)
       l (nhds 0) := by
@@ -261,17 +262,16 @@ theorem _root_.Kraus.HasComplementaryFixedPointGap.residualWindowMixedGramResidu
       ‖(KT i).comp (J i)‖ * ‖(C i).adjoint.comp (GLeft i)‖ ≤ p ∧
       ‖(KT i).comp (J i)‖ * ‖I i‖ ≤ p := by
     filter_upwards [hHbound, hCBound] with i hiH hiC
-    have hu : 0 ≤ u := norm_nonneg _
-    have hg := norm_nonneg Kinf
-    have hj := Real.sqrt_nonneg (E : ℝ)
-    refine ⟨(mul_le_mul hiH hiC (norm_nonneg _) (by positivity)).trans ?_,
-      (mul_le_mul (haBound i) hiC (norm_nonneg _) (by positivity)).trans ?_,
-      (mul_le_mul (haBound i) (hI i) (norm_nonneg _) (by positivity)).trans ?_⟩
-    all_goals
-      apply le_of_sub_nonneg
-      dsimp only [p]
-      ring_nf
-      positivity
+    have hu : 0 ≤ 2 * u := mul_nonneg two_pos.le (norm_nonneg _)
+    have hg : 0 ≤ ‖Kinf‖ + 1 := add_nonneg (norm_nonneg _) zero_le_one
+    have hgj : 0 ≤ ‖Kinf‖ * Real.sqrt E := mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)
+    have hsum := add_nonneg hu hgj
+    have hHp := hiH.trans (le_add_of_nonneg_right hgj)
+    have hap := (haBound i).trans (le_add_of_nonneg_left hu)
+    have hCp := hiC.trans (le_add_of_nonneg_right (norm_nonneg _ : 0 ≤ u))
+    have hIp := (hI i).trans (le_add_of_nonneg_left hg)
+    exact ⟨mul_le_mul hHp hCp (norm_nonneg _) hsum, mul_le_mul hap hCp (norm_nonneg _) hsum,
+      mul_le_mul hap hIp (norm_nonneg _) hsum⟩
   have hProd := ContinuousLinearMap.tendsto_norm_comp_three_sub_zero_of_bounds
     (fun i => (GT i).comp (J i)) (fun i => (KT i).comp (J i)) H I
     (fun i => (C i).adjoint.comp (GLeft i)) (fun i => (C i).adjoint.comp (KL i))

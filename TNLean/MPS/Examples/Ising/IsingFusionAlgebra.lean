@@ -121,6 +121,9 @@ physical labels. -/
 theorem isingOneZ_eq_smul_single : ∀ h h' : Fin 10,
     isingOneZ (h, h') =
       (if h' = h then 1 else 0 : ℤ√2) • Matrix.single (isingLeft h) (isingRight h) 1 := by
+  intro h h'
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  revert h h'
   decide +kernel
 
 /-- Every letter of `A_ψ` over `ℤ√2` is a signed matrix unit between the label and its fusion
@@ -128,6 +131,9 @@ with `ψ`. -/
 theorem isingPsiZ_eq_smul_single : ∀ h h' : Fin 10,
     isingPsiZ (h, h') = (if h' = isingPsiFuse h then (if h = 7 then -1 else 1) else 0 : ℤ√2) •
       Matrix.single (isingPsiFlip (isingLeft h)) (isingPsiFlip (isingRight h)) 1 := by
+  intro h h'
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  revert h h'
   decide +kernel
 
 /-! ### The letters as scaled matrix units
@@ -160,6 +166,9 @@ def isingSigmaCol : Fin 10 → Fin 10 → Fin 4
 theorem isingSigmaZ_eq_smul_single : ∀ h h' : Fin 10,
     isingSigmaZ (h, h') =
       isingSigmaCoefZ h h' • Matrix.single (isingSigmaRow h h') (isingSigmaCol h h') 1 := by
+  intro h h'
+  rw [Matrix.smul_single, smul_eq_mul, mul_one]
+  revert h h'
   decide +kernel
 
 /-- The right labels with a nonzero letter of `A_1`. -/

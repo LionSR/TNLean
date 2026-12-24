@@ -413,16 +413,18 @@ private theorem bondToSimpleEdge_internal_iff (q : TV) (e : TB) :
       have : wx = qx := ((mem_plaq_iff qx qy _ _).mp ht).1.resolve_right fun h ↦
         (torusPlaquetteRegion_ne_add_two hh).1 (by dsimp; rw [h]; ring)
       subst wx; rcases ((mem_plaq_iff _ _ _ _).mp ht).2 with rfl | rfl <;>
-        simp [torusLabelledPlaquetteBonds]
+        simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, true_or, or_true]
     · simp only [torusLabelledBondTail, torusLabelledBondHead, ↓reduceIte] at ht hh
       have : wy = qy := ((mem_plaq_iff qx qy _ _).mp hh).2.resolve_right fun h ↦
         (torusPlaquetteRegion_ne_add_two ht).2 (by dsimp; rw [h]; ring)
       subst wy; rcases ((mem_plaq_iff _ _ _ _).mp hh).1 with rfl | rfl <;>
-        simp [torusLabelledPlaquetteBonds]
+        simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton,
+          true_or, or_true]
   · intro he
     simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
     rcases he with rfl | rfl | rfl | rfl <;>
-      simp [torusLabelledBondTail, torusLabelledBondHead, mem_plaq_iff]
+      simp only [torusLabelledBondTail, torusLabelledBondHead, mem_plaq_iff, true_or, or_true,
+        and_self, Bool.false_eq_true, ↓reduceIte]
 
 private theorem bondToSimpleEdge_boundary_iff (q : TV) (e : TB) :
     ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion q) (bondToSimpleEdge e) ↔
@@ -467,16 +469,26 @@ private def simplePlaquetteInternalEquiv (q : TV) :
   (torusLabelledPlaquetteBondEquiv q).trans
     (Equiv.subtypeEquiv bondToSimpleEdge fun e ↦ (bondToSimpleEdge_internal_iff q e).symm)
 
+omit [NeZero width] [NeZero height] in
+/-- The bond `labelledOuterBondVal q p` determines the leg `p`. -/
+private theorem labelledOuterBondVal_injective (q : TV) :
+    Function.Injective (labelledOuterBondVal q) := by
+  have hx := zmod_sub_one_ne_add_one q.1
+  have hy := zmod_sub_one_ne_add_one q.2
+  refine Function.LeftInverse.injective (g := fun e : TB ↦
+    if e.2 then if e.1.2 = q.2 - 1 then if e.1.1 = q.1 then (0, 0) else (1, 1)
+      else if e.1.1 = q.1 then (3, 0) else (2, 0)
+    else if e.1.1 = q.1 - 1 then if e.1.2 = q.2 then (0, 1) else (3, 1)
+      else if e.1.2 = q.2 then (1, 0) else (2, 1)) fun ⟨i, j⟩ ↦ ?_
+  fin_cases i <;> fin_cases j <;> simp [labelledOuterBondVal, hx.symm, hy.symm]
+
 private def simplePlaquetteBoundaryEquiv (q : TV) :
     Fin 4 × Fin 2 ≃ {e : ManyBody.Edge Γₜ //
       ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion q) e} := by
   refine Equiv.ofBijective (fun p ↦ ⟨bondToSimpleEdge (labelledOuterBond q p).val,
     (bondToSimpleEdge_boundary_iff q _).mpr ⟨p, rfl⟩⟩) ⟨?_, fun ⟨e, he⟩ ↦ ?_⟩
-  · rintro ⟨i1, i2⟩ ⟨j1, j2⟩ h
-    have hij := bondToSimpleEdge.injective (Subtype.ext_iff.mp h); rcases q with ⟨qx, qy⟩
-    have hx2 := zmod_sub_one_ne_add_one qx; have hy2 := zmod_sub_one_ne_add_one qy
-    fin_cases i1 <;> fin_cases i2 <;> fin_cases j1 <;> fin_cases j2 <;>
-      simp [labelledOuterBond, labelledOuterBondVal, hx2, hy2, Ne.symm hx2, Ne.symm hy2] at hij ⊢
+  · exact fun p₁ p₂ h ↦ labelledOuterBondVal_injective q
+      (bondToSimpleEdge.injective (Subtype.ext_iff.mp h))
   · obtain ⟨p, hp⟩ := (bondToSimpleEdge_boundary_iff q (bondToSimpleEdge.symm e)).mp
       (by simpa using he)
     exact ⟨p, Subtype.ext (by dsimp only; rw [hp, bondToSimpleEdge.apply_symm_apply])⟩
@@ -501,6 +513,9 @@ theorem mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace
       RegionPhysicalConfig (d := d) (torusPlaquetteRegion q) :=
     Equiv.piCongrLeft' (fun _ ↦ Fin d) eSub.symm
   let L := LinearEquiv.funCongrLeft ℂ ℂ eReg
+  have hL (f : RegionPhysicalConfig (d := d) (torusPlaquetteRegion q) → ℂ)
+      (σ : RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) :
+      L.toLinearMap f σ = f (eReg σ) := rfl
   have hwt (θ : {e : ManyBody.Edge Γₜ //
         ManyBody.IsRegionBoundaryEdge (torusPlaquetteRegion q) e} → V)
       (σ : RegionPhysicalConfig (d := d) (torusLabelledPlaquetteRegion q)) :
@@ -554,13 +569,11 @@ theorem mem_torusLabelledPlaquetteGroundSpace_iff_mem_regionGroundSpace
     · rintro ⟨θ, rfl⟩
       refine ⟨openRegionWeight _ _ (fun e ↦ Fintype.equivFin V (θ (eBdy.symm e))),
         ⟨_, rfl⟩, funext fun σ ↦ ?_⟩
-      change openRegionWeight _ (torusPlaquetteRegion q) _ (eReg σ) = _
-      rw [openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork, ← hwt]
+      rw [hL, openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork, ← hwt]
       simp [eBdy.symm_apply_apply]
     · rintro ⟨_, ⟨μ, rfl⟩, rfl⟩
       refine ⟨fun p ↦ (Fintype.equivFin V).symm (μ (eBdy p)), funext fun σ ↦ ?_⟩
-      change _ = openRegionWeight _ (torusPlaquetteRegion q) μ (eReg σ)
-      conv_rhs => rw [show μ = fun e ↦ Fintype.equivFin V ((Fintype.equivFin V).symm (μ e)) from
+      conv_rhs => rw [hL, show μ = fun e ↦ Fintype.equivFin V ((Fintype.equivFin V).symm (μ e)) from
         funext fun e ↦ ((Fintype.equivFin V).apply_symm_apply (μ e)).symm]
       rw [openRegionWeight_groupBondTensor_eq_graphOpenRegionNetwork, ← hwt]
   change L ψ ∈ torusLabelledPlaquetteGroundSpace a q ↔ _
@@ -573,9 +586,9 @@ private theorem place_eq_of_region_eq {d : ℕ} {R₁ R₂ : Finset TV} (hR : R�
     (S₂ : Submodule ℂ (RegionPhysicalConfig (d := d) R₂ → ℂ))
     (hS : ∀ ψ : RegionPhysicalConfig (d := d) R₂ → ℂ,
       (fun σ ↦ ψ (fun v ↦ σ ⟨v.val, hR.symm ▸ v.property⟩)) ∈ S₁ ↔ ψ ∈ S₂) :
-    ManyBody.place (X := fun _ ↦ Fin _) R₁
+    ManyBody.place (X := fun _ ↦ Fin d) R₁
       ((S₁.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjectionMatrix) =
-    ManyBody.place (X := fun _ ↦ Fin _) R₂
+    ManyBody.place (X := fun _ ↦ Fin d) R₂
       ((S₂.map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)ᗮ.starProjectionMatrix) := by
   subst hR; have hEq : S₁ = S₂ := Submodule.ext hS; subst hEq; rfl
 
@@ -623,19 +636,25 @@ theorem exists_torusLabelledBondGauge_plaquette_eq_one {G : Type*} [Group G]
   rcases q with ⟨x, y⟩; have hx : x + 1 ≠ x := by simp
   have hy : y + 1 ≠ y := by simp
   refine ⟨labelledPlaquetteGauge p (x, y), fun w hw ↦ ?_, fun e he ↦ ?_⟩
-  · simp only [labelledPlaquetteGauge,
-      show w ≠ (x + 1, y) from fun h ↦ hw (by simp [h, torusLabelledPlaquetteRegion]), ↓reduceIte,
-      show w ≠ (x, y + 1) from fun h ↦ hw (by simp [h, torusLabelledPlaquetteRegion]),
-      show w ≠ (x + 1, y + 1) from fun h ↦ hw (by simp [h, torusLabelledPlaquetteRegion])]
+  · simp only [torusLabelledPlaquetteRegion, Finset.mem_insert, Finset.mem_singleton,
+      not_or] at hw
+    simp only [labelledPlaquetteGauge, hw.2.1, hw.2.2.1, hw.2.2.2, ↓reduceIte]
   · simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
+    have k₀₀ : labelledPlaquetteGauge p (x, y) (x, y) = 1 := by
+      simp only [labelledPlaquetteGauge, Prod.mk.injEq, hx.symm, hy.symm, false_and, and_false,
+        ↓reduceIte]
+    have k₁₀ : labelledPlaquetteGauge p (x, y) (x + 1, y) = (p.1 (x, y))⁻¹ := ite_eq_left rfl
+    have k₀₁ : labelledPlaquetteGauge p (x, y) (x, y + 1) = p.2 (x, y) := by
+      simp only [labelledPlaquetteGauge, Prod.mk.injEq, hx.symm, false_and, ↓reduceIte]
+    have k₁₁ : labelledPlaquetteGauge p (x, y) (x + 1, y + 1) =
+        p.2 (x, y) * (p.1 (x, y + 1))⁻¹ := by
+      simp only [labelledPlaquetteGauge, Prod.mk.injEq, hx, hy, false_and, and_false, ↓reduceIte]
     rcases he with rfl | rfl | rfl | rfl
-    · simp only [Bool.false_eq_true, ↓reduceIte, torusBondGauge, labelledPlaquetteGauge,
-        Prod.mk.injEq, add_left_inj, ite_mul, one_mul, and_self, inv_mul_cancel, Ne.symm hx,
-        and_true, Ne.symm hy, and_false, inv_one, mul_one]
-    · simpa [torusBondGauge, labelledPlaquetteGauge, torusBondPlaquetteHolonomy,
-        hx, hy, Ne.symm hx, Ne.symm hy, mul_assoc] using hp
-    · simp [torusBondGauge, labelledPlaquetteGauge, hx, hy, Ne.symm hx, mul_assoc]
-    · simp [torusBondGauge, labelledPlaquetteGauge, hy, Ne.symm hx, Ne.symm hy]
+    · simp only [Bool.false_eq_true, ↓reduceIte, torusBondGauge, k₀₀, k₁₀]; group
+    · simp only [↓reduceIte, torusBondGauge, k₁₀, k₁₁]
+      simpa [torusBondPlaquetteHolonomy, mul_assoc] using hp
+    · simp only [Bool.false_eq_true, ↓reduceIte, torusBondGauge, k₀₁, k₁₁]; group
+    · simp only [↓reduceIte, torusBondGauge, k₀₀, k₀₁]; group
 
 private def labelledOuterBoundary {V : Type*} (q : TV)
     (ζ : {e : TB // e ∉ torusLabelledPlaquetteBonds q} → V × V) : Fin 4 × Fin 2 → V
@@ -652,8 +671,9 @@ private theorem outside_bond_not_mem_plaquette (q v : TV)
   intro he; apply hv; rw [← p.property]; rcases p with ⟨⟨e, b⟩, _⟩
   simp only [torusLabelledPlaquetteBonds, Finset.mem_insert, Finset.mem_singleton] at he
   rcases he with rfl | rfl | rfl | rfl <;> cases b <;>
-    simp [endpointVertex, torusLabelledBondHead, torusLabelledBondTail,
-      torusLabelledPlaquetteRegion]
+    simp only [endpointVertex, torusLabelledBondHead, torusLabelledBondTail,
+      mem_torusLabelledPlaquetteRegion_iff, Bool.false_eq_true, ↓reduceIte, true_or, or_true,
+      and_self]
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {d : ℕ}
 

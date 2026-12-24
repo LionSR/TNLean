@@ -137,7 +137,7 @@ theorem fusionV_mul_mulTensor {ω : G × G × G → ℂˣ} (hω : groupCohomolog
   simp only [mulTensor_apply, pairLabel, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     Matrix.sum_apply, Matrix.kroneckerMap_apply, tensor_apply]
   obtain ⟨a, b⟩ := p
-  rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [Ne.symm hc]) (by simp)]
+  rw [Fintype.sum_eq_single a (fun c hc ↦ by simp [Ne.symm hc])]
   by_cases hb : b = j
   · subst hb
     by_cases ha : a = siteShift e h b

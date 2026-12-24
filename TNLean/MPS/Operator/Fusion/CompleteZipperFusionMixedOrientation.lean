@@ -116,6 +116,48 @@ variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
   {α : Type v} [Fintype α] [DecidableEq α]
   (Fus : CompleteZipperFusionFamily Λ α)
 
+/-- An entry of `⊕ₖ G k ⊗ 1` with equal block and spectator labels. -/
+private theorem blockDiagonal_kronecker_one_apply {K : Type*} {I J : K → Type*}
+    [DecidableEq K] (N : K → Type*) [∀ k, DecidableEq (N k)] (G : ∀ k, Matrix (I k) (J k) ℂ)
+    (k : K) (i : I k) (j : J k) (n : N k) :
+    blockDiagonal' (fun k ↦ G k ⊗ₖ (1 : Matrix (N k) (N k) ℂ)) ⟨k, (i, n)⟩ ⟨k, (j, n)⟩ =
+      G k i j := by
+  rw [blockDiagonal'_apply_eq, kroneckerMap_apply, one_apply_eq, mul_one]
+
+/-- An entry of `⊕ₖ 1 ⊗ G k` with equal block and spectator labels. -/
+private theorem blockDiagonal_one_kronecker_apply {K : Type*} {I J : K → Type*}
+    [DecidableEq K] (N : K → Type*) [∀ k, DecidableEq (N k)] (G : ∀ k, Matrix (I k) (J k) ℂ)
+    (k : K) (i : I k) (j : J k) (n : N k) :
+    blockDiagonal' (fun k ↦ (1 : Matrix (N k) (N k) ℂ) ⊗ₖ G k) ⟨k, (n, i)⟩ ⟨k, (n, j)⟩ =
+      G k i j := by
+  rw [blockDiagonal'_apply_eq, kroneckerMap_apply, one_apply_eq, one_mul]
+
+/-- The matrix `⊕ₖ G k ⊗ 1` preserves the block and spectator labels. -/
+private theorem eq_of_blockDiagonal_kronecker_one_ne_zero {K : Type*} {I J N : K → Type*}
+    [DecidableEq K] [∀ k, DecidableEq (N k)] {G : ∀ k, Matrix (I k) (J k) ℂ}
+    {p : (k : K) × (I k × N k)} {q : (k : K) × (J k × N k)}
+    (h : blockDiagonal' (fun k ↦ G k ⊗ₖ (1 : Matrix (N k) (N k) ℂ)) p q ≠ 0) :
+    (⟨p.1, p.2.2⟩ : (k : K) × N k) = ⟨q.1, q.2.2⟩ := by
+  obtain ⟨k, i, n⟩ := p
+  obtain ⟨l, j, m⟩ := q
+  obtain rfl : k = l := by_contra fun hk ↦ h (blockDiagonal'_apply_ne _ _ _ hk)
+  rw [blockDiagonal'_apply_eq, kroneckerMap_apply] at h
+  obtain rfl : n = m := by_contra fun hn ↦ h (by rw [one_apply_ne hn, mul_zero])
+  rfl
+
+/-- The matrix `⊕ₖ 1 ⊗ G k` preserves the block and spectator labels. -/
+private theorem eq_of_blockDiagonal_one_kronecker_ne_zero {K : Type*} {I J N : K → Type*}
+    [DecidableEq K] [∀ k, DecidableEq (N k)] {G : ∀ k, Matrix (I k) (J k) ℂ}
+    {p : (k : K) × (N k × I k)} {q : (k : K) × (N k × J k)}
+    (h : blockDiagonal' (fun k ↦ (1 : Matrix (N k) (N k) ℂ) ⊗ₖ G k) p q ≠ 0) :
+    (⟨p.1, p.2.1⟩ : (k : K) × N k) = ⟨q.1, q.2.1⟩ := by
+  obtain ⟨k, n, i⟩ := p
+  obtain ⟨l, m, j⟩ := q
+  obtain rfl : k = l := by_contra fun hk ↦ h (blockDiagonal'_apply_ne _ _ _ hk)
+  rw [blockDiagonal'_apply_eq, kroneckerMap_apply] at h
+  obtain rfl : n = m := by_contra fun hn ↦ h (by rw [one_apply_ne hn, zero_mul])
+  rfl
+
 /-- The indexed mixed pentagon for the actual complete-zipper comparisons.
 
 The summation on the left runs over the intermediate label `k` and its three
@@ -197,16 +239,62 @@ theorem printedFMatrix_mixed_pentagon
       ∑ z : Fus.FourfoldMiddleMultiplicity a b c d e,
         C ⟨j, i, gamma, delta, kappa⟩ z *
           B z ⟨f, g, sigma, lambda, rho⟩ at h
-  conv_lhs =>
-    enter [2, k]
-    rw [Finset.sum_comm]
-  simpa only [E, D, Q, C, B, blockDiagonal'_apply,
-    kroneckerMap_apply, Matrix.one_apply, mul_ite, mul_one, mul_zero,
-    ite_mul, one_mul, zero_mul, mul_dite, dite_mul,
-    Fintype.sum_sigma, Finset.sum_dite_irrel, Fintype.sum_prod_type,
-    Finset.sum_const_zero, Finset.sum_dite_eq', Finset.mem_univ,
-    ↓reduceIte, cast_eq, Finset.sum_ite_eq', Finset.sum_dite_eq,
-    Finset.sum_ite_irrel, Finset.sum_ite_eq, Finset.mul_sum, mul_assoc] using h
+  have hR : (∑ omega, C ⟨j, i, gamma, delta, kappa⟩ ⟨f, i, sigma, omega, kappa⟩ *
+      B ⟨f, i, sigma, omega, kappa⟩ ⟨f, g, sigma, lambda, rho⟩) = _ :=
+    Fintype.sum_of_injective (fun omega : Fin (Fus.fusionMultiplicity f d i) ↦
+      (⟨f, i, sigma, omega, kappa⟩ : Fus.FourfoldMiddleMultiplicity a b c d e))
+      (fun _ _ h ↦ by cases h; rfl) _ (fun z ↦ C ⟨j, i, gamma, delta, kappa⟩ z *
+        B z ⟨f, g, sigma, lambda, rho⟩) (fun z hz ↦ by
+          by_contra h0
+          obtain ⟨f', i', sigma', omega, kappa'⟩ := z
+          cases eq_of_blockDiagonal_kronecker_one_ne_zero (left_ne_zero_of_mul h0)
+          cases eq_of_blockDiagonal_one_kronecker_ne_zero (right_ne_zero_of_mul h0)
+          exact hz ⟨omega, rfl⟩) fun _ ↦ rfl
+  have hD (k : Λ) (mu : Fin (Fus.fusionMultiplicity a b k))
+      (tau : Fin (Fus.fusionMultiplicity k j e)) :
+      (∑ nu, D ⟨k, j, mu, gamma, tau⟩ ⟨k, g, mu, nu, rho⟩ *
+        Q ⟨k, g, mu, nu, rho⟩ ⟨f, g, sigma, lambda, rho⟩) = _ :=
+    Fintype.sum_of_injective (fun nu : Fin (Fus.fusionMultiplicity k c g) ↦
+      (⟨k, g, mu, nu, rho⟩ : Fus.FourfoldLeftAssocMultiplicity a b c d e))
+      (fun _ _ h ↦ by cases h; rfl) _ (fun x ↦ D ⟨k, j, mu, gamma, tau⟩ x *
+        Q x ⟨f, g, sigma, lambda, rho⟩) (fun x hx ↦ by
+          by_contra h0
+          obtain ⟨k', g', mu', nu, rho'⟩ := x
+          cases eq_of_blockDiagonal_one_kronecker_ne_zero (left_ne_zero_of_mul h0)
+          cases eq_of_blockDiagonal_kronecker_one_ne_zero (right_ne_zero_of_mul h0)
+          exact hx ⟨nu, rfl⟩) fun _ ↦ rfl
+  have hE : (∑ w : (k : Λ) × (Fin (Fus.fusionMultiplicity a b k) ×
+      Fin (Fus.fusionMultiplicity k j e)),
+      E ⟨j, i, gamma, delta, kappa⟩ ⟨w.1, j, w.2.1, gamma, w.2.2⟩ *
+        ∑ x, D ⟨w.1, j, w.2.1, gamma, w.2.2⟩ x * Q x ⟨f, g, sigma, lambda, rho⟩) = _ :=
+    Fintype.sum_of_injective (fun w ↦
+      (⟨w.1, j, w.2.1, gamma, w.2.2⟩ : Fus.FourfoldPairMultiplicity a b c d e))
+      (by rintro ⟨_, _, _⟩ ⟨_, _, _⟩ h; cases h; rfl) _
+      (fun y ↦ E ⟨j, i, gamma, delta, kappa⟩ y *
+        ∑ x, D y x * Q x ⟨f, g, sigma, lambda, rho⟩) (fun y hy ↦ by
+          by_contra h0
+          obtain ⟨k', j', mu', gamma', tau'⟩ := y
+          cases eq_of_blockDiagonal_kronecker_one_ne_zero (left_ne_zero_of_mul h0)
+          exact hy ⟨⟨k', mu', tau'⟩, rfl⟩) fun _ ↦ rfl
+  refine Eq.trans ?_ (hE.trans (h.trans (hR.symm.trans ?_)))
+  · rw [Fintype.sum_sigma]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [Fintype.sum_prod_type, Finset.sum_comm]
+    refine Finset.sum_congr₂ fun mu _ tau _ ↦ ?_
+    rw [← hD, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun nu _ ↦ (mul_assoc _ _ _).trans ?_
+    refine congrArg₂ (· * ·) (Eq.symm ?_) (congrArg₂ (· * ·) (Eq.symm ?_) (Eq.symm ?_))
+    · exact blockDiagonal_kronecker_one_apply (fun t ↦ Fin (Fus.fusionMultiplicity c d t))
+        (fun t ↦ Fus.printedFMatrix a b t e) j ⟨i, delta, kappa⟩ ⟨k, mu, tau⟩ gamma
+    · exact blockDiagonal_one_kronecker_apply (fun t ↦ Fin (Fus.fusionMultiplicity a b t))
+        (fun t ↦ Fus.printedFMatrix t c d e) k ⟨j, gamma, tau⟩ ⟨g, nu, rho⟩ mu
+    · exact blockDiagonal_kronecker_one_apply (fun t ↦ Fin (Fus.fusionMultiplicity t d e))
+        (fun t ↦ Fus.inversePrintedFMatrix a b c t) g ⟨k, mu, nu⟩ ⟨f, sigma, lambda⟩ rho
+  · refine Finset.sum_congr rfl fun omega _ ↦ congrArg₂ (· * ·) ?_ ?_
+    · exact blockDiagonal_kronecker_one_apply (fun t ↦ Fin (Fus.fusionMultiplicity a t e))
+        (fun t ↦ Fus.printedFMatrix b c d t) i ⟨j, gamma, delta⟩ ⟨f, sigma, omega⟩ kappa
+    · exact blockDiagonal_one_kronecker_apply (fun t ↦ Fin (Fus.fusionMultiplicity b c t))
+        (fun t ↦ Fus.printedFMatrix a t d e) f ⟨i, omega, kappa⟩ ⟨g, lambda, rho⟩ sigma
 
 end MPOTensor.CompleteZipperFusionFamily
 

@@ -223,8 +223,8 @@ theorem sigmaBlockDiag_mul {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : ∀ i, Matrix (α i) (β i) ℂ) (B : ∀ i, Matrix (β i) (γ i) ℂ) :
     sigmaBlockDiag A *ₘ sigmaBlockDiag B = sigmaBlockDiag (fun i ↦ A i *ₘ B i) := by
   ext ⟨i₁, a₁⟩ ⟨i₂, c₂⟩; rw [Matrix.mul_apply, Fintype.sum_sigma]
-  rw [Finset.sum_eq_single i₁ (fun _ _ hj ↦ Finset.sum_eq_zero fun _ _ ↦ by
-    simp [sigmaBlockDiag, Ne.symm hj]) (by simp)]
+  rw [Fintype.sum_eq_single i₁ (fun _ hj ↦ Finset.sum_eq_zero fun _ _ ↦ by
+    simp [sigmaBlockDiag, Ne.symm hj])]
   by_cases hi : i₁ = i₂
   · subst hi; simp [sigmaBlockDiag, Matrix.mul_apply]
   · simp [sigmaBlockDiag, hi]
@@ -778,10 +778,10 @@ theorem multiBlockExtCoprod_counit_left {e : Fin r}
   have hlam_ne : ∀ z : Fin s, lam z ≠ 0 := fun z ↦ by
     have h := congrFun (congrFun (hLK e e z z) ⟨z, ie0 z, ie0 z⟩) ⟨z, ie0 z, ie0 z⟩
     simp only [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-    rw [Finset.sum_eq_single e (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun μ _ ↦ (hv (hμu e v μ)).elim) (by simp),
-      Finset.sum_eq_single (ie0 z) (fun u _ hu ↦ (hu (hie z u)).elim) (by simp),
-      Finset.sum_eq_single μee (fun μ _ hμ ↦ (hμ (hμ0 e μ)).elim) (by simp)] at h
+    rw [Fintype.sum_eq_single e (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun μ _ ↦ (hv (hμu e v μ)).elim),
+      Fintype.sum_eq_single (ie0 z) (fun u hu ↦ (hu (hie z u)).elim),
+      Fintype.sum_eq_single μee (fun μ hμ ↦ (hμ (hμ0 e μ)).elim)] at h
     exact left_ne_zero_of_mul_eq_one h
   refine ⟨lam, hlam_ne, fun X c x z z' ie ie' k k' ↦ ?_⟩
   obtain rfl : ie = ie0 z := hie z ie; obtain rfl : ie' = ie0 z' := hie z' ie'
@@ -795,27 +795,27 @@ theorem multiBlockExtCoprod_counit_left {e : Fin r}
     have h1 : EL w * KL w = 1 := by
       ext p q; have h := congrFun (congrFun (hLK e c x w) ⟨w, ie0 w, p⟩) ⟨w, ie0 w, q⟩
       simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-      rw [Finset.sum_eq_single c (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun μ _ ↦ (hv (hμu c v μ)).elim) (by simp)] at h
+      rw [Fintype.sum_eq_single c (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun μ _ ↦ (hv (hμu c v μ)).elim)] at h
       rw [Matrix.mul_apply, Matrix.one_apply]
       refine Eq.trans ?_ (by simpa [Sigma.mk.inj_iff, Prod.mk.injEq] using h)
       refine Finset.sum_congr rfl fun _ _ ↦ ?_
-      rw [Finset.sum_eq_single μec (fun μ _ hμ ↦ (hμ (hμ0 c μ)).elim) (by simp)]
+      rw [Fintype.sum_eq_single μec (fun μ hμ ↦ (hμ (hμ0 c μ)).elim)]
     have h2 : KL w * EL w = 1 := by
       ext p q; have h := congrFun (congrFun (hKL e c x w) ⟨c, p, μec⟩) ⟨c, q, μec⟩
       simp only [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma, Fintype.sum_prod_type] at h
-      rw [Finset.sum_eq_single w (fun t _ ht ↦ Finset.sum_eq_zero fun u _ ↦
-        (ht (hMe0 t w u)).elim) (by simp),
-        Finset.sum_eq_single (ie0 w) (fun u _ hu ↦ (hu (hie w u)).elim) (by simp)] at h
+      rw [Fintype.sum_eq_single w (fun t ht ↦ Finset.sum_eq_zero fun u _ ↦
+        (ht (hMe0 t w u)).elim),
+        Fintype.sum_eq_single (ie0 w) (fun u hu ↦ (hu (hie w u)).elim)] at h
       rw [Matrix.mul_apply, Matrix.one_apply]
       simpa [KL, EL, Sigma.mk.inj_iff, Prod.mk.injEq] using h
     have hSq : EL w * EL w = (lam w * cF) • EL w := by
       ext p q; have hP := hPent e e c c c x w w w (ie0 w) (ie0 w) p q μec μec
-      rw [Finset.sum_eq_single e (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-        Finset.sum_eq_zero fun η _ ↦ (hv (hμu e v η)).elim) (by simp),
-        Finset.sum_eq_single (ie0 w) (fun u _ hu ↦ (hu (hie w u)).elim) (by simp),
-        Finset.sum_eq_single μee (fun η _ hη ↦ (hη (hμ0 e η)).elim) (by simp),
-        Finset.sum_eq_single μec (fun χ' _ hχ' ↦ (hχ' (hμ0 c χ')).elim) (by simp)] at hP
+      rw [Fintype.sum_eq_single e (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+        Finset.sum_eq_zero fun η _ ↦ (hv (hμu e v η)).elim),
+        Fintype.sum_eq_single (ie0 w) (fun u hu ↦ (hu (hie w u)).elim),
+        Fintype.sum_eq_single μee (fun η hη ↦ (hη (hμ0 e η)).elim),
+        Fintype.sum_eq_single μec (fun χ' hχ' ↦ (hχ' (hμ0 c χ')).elim)] at hP
       rw [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul]; dsimp only [EL, lam, cF]
       rw [← hP]; ring
     exact ⟨by rw [← Matrix.one_mul (EL w), ← h2, Matrix.mul_assoc, hSq, Matrix.mul_smul, h2], h1⟩
@@ -827,17 +827,17 @@ theorem multiBlockExtCoprod_counit_left {e : Fin r}
     have hmul : (lam z' * cF) • KL z' = 1 := by
       simpa only [hELz', Matrix.smul_mul, Matrix.one_mul] using hEKz'
     rw [← one_smul ℂ (KL z'), ← inv_mul_cancel₀ (mul_ne_zero (hlam_ne z') hcF_ne), mul_smul, hmul]
-  rw [multiBlockExtCoprod_apply, Finset.sum_eq_single c (fun f _ hf ↦ Finset.sum_eq_zero fun μ _ ↦
-      (hf (hμu c f μ)).elim) (by simp),
-    Finset.sum_eq_single μec (fun μ _ hμ ↦ (hμ (hμ0 c μ)).elim) (by simp)]
+  rw [multiBlockExtCoprod_apply, Fintype.sum_eq_single c (fun f hf ↦ Finset.sum_eq_zero fun μ _ ↦
+      (hf (hμu c f μ)).elim),
+    Fintype.sum_eq_single μec (fun μ hμ ↦ (hμ (hμ0 c μ)).elim)]
   have hLval : ∀ l₁, L e c x z ⟨z, ie0 z, k⟩ ⟨c, l₁, μec⟩ = if k = l₁ then lam z * cF else 0 :=
     fun l₁ ↦ by simpa [EL, Matrix.smul_apply, Matrix.one_apply] using congrFun (congrFun hELz k) l₁
   have hKval : ∀ l₂, K e c x z' ⟨c, l₂, μec⟩ ⟨z', ie0 z', k'⟩ =
       if l₂ = k' then (lam z' * cF)⁻¹ else 0 := fun l₂ ↦ by
     simpa [KL, Matrix.smul_apply, Matrix.one_apply] using congrFun (congrFun hKLz' l₂) k'
   simp_rw [hLval, hKval]
-  rw [Finset.sum_eq_single k (fun _ _ h ↦ by simp [Ne.symm h]) (by simp),
-    Finset.sum_eq_single k' (fun _ _ h ↦ by simp [h]) (by simp)]
+  rw [Fintype.sum_eq_single k (fun _ h ↦ by simp [Ne.symm h]),
+    Fintype.sum_eq_single k' (fun _ h ↦ by simp [h])]
   simp only [↓reduceIte, mul_inv]
   rw [show lam z * cF * X c x ⟨z, k⟩ ⟨z', k'⟩ * ((lam z')⁻¹ * cF⁻¹) =
     lam z * (lam z')⁻¹ * (cF * cF⁻¹) * X c x ⟨z, k⟩ ⟨z', k'⟩ by ring,

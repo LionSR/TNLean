@@ -56,9 +56,18 @@ theorem aklt_spinOne_commutator (α i : Fin 3) :
     fin_cases a <;> simp [akltTensor, N, hsqrt2, div_eq_mul_inv, mul_comm]
   have h : ∑ a, spinOneOperator α i a • N a = N i * akltBoundarySpin α - akltBoundarySpin α * N i :=
     by
-    fin_cases α <;> fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-      simp [spinOneOperator, akltBoundarySpin, N, Fin.sum_univ_three] <;>
-      ring_nf <;> simp [Complex.invSqrtTwo_sq] <;> ring
+    have hs : Complex.invSqrtTwo * (2 * Complex.invSqrtTwo) = 1 := by
+      rw [mul_left_comm, Complex.invSqrtTwo_mul_self, mul_inv_cancel₀ two_ne_zero]
+    have hsI : Complex.invSqrtTwo * Complex.I * (2 * Complex.invSqrtTwo) = Complex.I := by
+      rw [mul_right_comm, hs, one_mul]
+    have h2 (z : ℂ) : 2 * Complex.invSqrtTwo * (2⁻¹ * z) = Complex.invSqrtTwo * z := by ring
+    have h2' (z : ℂ) : 2⁻¹ * z * (2 * Complex.invSqrtTwo) = Complex.invSqrtTwo * z := by ring
+    have h2'' : 2 * Complex.invSqrtTwo * 2⁻¹ = Complex.invSqrtTwo := by ring
+    have h3 : -(2 : ℂ)⁻¹ - 2⁻¹ = -1 := by norm_num
+    have h4 (z : ℂ) : z + z = 2 * z := (two_mul z).symm
+    rw [Fin.sum_univ_three]
+    fin_cases α <;> fin_cases i <;>
+      simp [spinOneOperator, akltBoundarySpin, N, hs, hsI, h2, h2', h2'', h3, h4]
   simp only [hN, Matrix.smul_mul, Matrix.mul_smul, ← smul_sub, ← h, Finset.smul_sum]
   exact Finset.sum_congr rfl fun a _ => smul_comm _ _ _
 
@@ -129,11 +138,19 @@ theorem akltBoundarySpin_casimir (X : Matrix (Fin 2) (Fin 2) ℂ) :
     (∑ α, (akltBoundarySpin α * (akltBoundarySpin α * X - X * akltBoundarySpin α) -
       (akltBoundarySpin α * X - X * akltBoundarySpin α) * akltBoundarySpin α)) =
       (2 : ℂ) • X - Matrix.trace X • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [akltBoundarySpin, Matrix.mul_apply, Matrix.trace,
-      Fin.sum_univ_three, Fin.sum_univ_two] <;> ring_nf <;>
-    simp [Complex.I_sq] <;> ring
+  have hI := Complex.I_mul_I
+  rw [Fin.sum_univ_three, Matrix.eta_fin_two X]
+  simp only [akltBoundarySpin, one_div, Matrix.smul_of, Matrix.smul_cons, smul_eq_mul, mul_zero,
+    mul_one, Matrix.smul_empty, mul_neg, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val, Matrix.mul_fin_two, zero_mul, neg_mul, add_zero, zero_add, Matrix.of_sub_of,
+    Matrix.of_add_of, Matrix.sub_cons, Matrix.add_cons, Matrix.head_cons, Matrix.tail_cons,
+    Matrix.empty_add_empty, Matrix.zero_empty, sub_self, Matrix.trace_fin_two_of,
+    Matrix.one_fin_two, EmbeddingLike.apply_eq_iff_eq, Matrix.vecCons_inj, and_true]
+  refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
+  · linear_combination -(X 0 0 - X 1 1) / 2 * hI
+  · linear_combination -(X 0 1 + X 1 0) / 2 * hI
+  · linear_combination -(X 0 1 + X 1 0) / 2 * hI
+  · linear_combination -(X 1 1 - X 0 0) / 2 * hI
 
 /-- On the open AKLT ground space the physical squared total spin acts by
 \(X\mapsto 2X-\operatorname{tr}(X)1\) on the boundary matrix.

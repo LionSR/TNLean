@@ -197,102 +197,52 @@ def threeBlockZ (h h' : Fin 10) :
   | Sum.inl ⟨3, _⟩ => (2 * sqrtd : ℤ√2) • isingPsiZ (h, h')
   | Sum.inr _ => 0
 
-private theorem threeBlockIdentity (h h' : Fin 10) :
+/-- The coordinates of the block space, with the two diagonal blocks of the gauge split into
+their own blocks. -/
+private def threeBlockSplit : BlockSpace isingThreeBlockDim (Finset.univ : Finset (Fin 4)) 26 →
+    BlockSpace isingBlockDim isingSlots 16 ⊕ ((Fin 3 ⊕ Fin 3) ⊕ Fin 10)
+  | ⟨Sum.inl ⟨0, _⟩, p⟩ => Sum.inl ⟨Sum.inl ⟨0, Finset.mem_univ 0⟩, p⟩
+  | ⟨Sum.inl ⟨1, _⟩, p⟩ => Sum.inl ⟨Sum.inl ⟨1, Finset.mem_univ 1⟩, p⟩
+  | ⟨Sum.inl ⟨2, _⟩, p⟩ => Sum.inr (Sum.inl (Sum.inl p))
+  | ⟨Sum.inl ⟨3, _⟩, p⟩ => Sum.inr (Sum.inl (Sum.inr p))
+  | ⟨Sum.inr t, _⟩ => if ht : t.val < 16 then Sum.inl ⟨Sum.inr ⟨t.val, ht⟩, ⟨0, Nat.zero_lt_one⟩⟩
+    else Sum.inr (Sum.inr ⟨t.val - 16, by omega⟩)
+
+private theorem threeBlockCoord_eq : ∀ x, threeBlockCoord x = Sum.map isingTau
+    (fun z => finSumFinEquiv (Sum.map finSumFinEquiv id z)) (threeBlockSplit x) := by
+  decide +kernel
+
+private theorem threeConjugatedLetterZ_submatrix (h h' : Fin 10) :
     (threeConjugatedLetterZ h h').submatrix threeBlockEquiv threeBlockEquiv =
-      Matrix.blockDiagonal' (threeBlockZ h h') := by
+      (Matrix.fromBlocks (Matrix.blockDiagonal' (isingBlockZ (isingSigmaZ (h, h')))) 0 0
+        ((sqrtd : ℤ√2) • Matrix.fromBlocks (Matrix.fromBlocks ((2 : ℤ√2) • isingOneZ (h, h')) 0 0
+          ((2 : ℤ√2) • isingPsiZ (h, h'))) 0 0 0)).submatrix threeBlockSplit threeBlockSplit := by
   rw [threeConjugatedLetterZ, threeOldConjugatedLetter]
   apply Matrix.ext
   intro x y
   simp only [Matrix.submatrix_apply, threeBlockEquiv, Equiv.trans_apply,
-    Equiv.ofBijective_apply, Equiv.symm_apply_apply]
-  obtain ⟨s | t, p⟩ := x
-  all_goals obtain ⟨s' | t', q⟩ := y
-  · obtain ⟨s, hs⟩ := s
-    obtain ⟨s', hs'⟩ := s'
-    fin_cases s <;> fin_cases s'
-    all_goals dsimp +instances [slotSize, isingThreeBlockDim] at p q ⊢
-    all_goals have hp := p.isLt
-    all_goals have hq := q.isLt
-    all_goals have hp4 : p.val < 4 := by omega
-    all_goals have hq4 : q.val < 4 := by omega
-    all_goals have hp8 : 4 + p.val < 8 := by omega
-    all_goals have hq8 : 4 + q.val < 8 := by omega
-    all_goals have hp6 : p.val < 6 := by omega
-    all_goals have hq6 : q.val < 6 := by omega
-    all_goals try have hp36 : 3 + p.val < 6 := by omega
-    all_goals try have hq36 : 3 + q.val < 6 := by omega
-    all_goals simp only [
-      Matrix.blockDiagonal', isingBlockZ, slotSize, isingWeightsZ, isingTau, Fin.isValue,
-      Fin.zero_eta, Equiv.symm_mk, Equiv.coe_fn_mk, padZsqrt2, Nat.reduceAdd, isingOnePsiZ,
-      finSumFinEquiv, Fin.addCases, Fin.cast_eq_self, eq_rec_constant, threeBlockCoord,
-      isingThreeBlockDim, Matrix.cons_val_zero, Matrix.fromBlocks_apply₁₁, Matrix.submatrix_apply,
-      hp4, ↓reduceDIte, Fin.eta, hq4, Matrix.of_apply, cast_eq, Matrix.smul_apply, smul_eq_mul,
-      threeBlockZ, Matrix.cons_val_one, add_lt_iff_neg_left, not_lt_zero, hq8,
-      add_tsub_cancel_left, Sum.inl.injEq, Subtype.mk.injEq, zero_ne_one, Matrix.cons_val,
-      Matrix.fromBlocks_apply₁₂, Matrix.zero_apply, Fin.reduceEq, hp8, one_ne_zero,
-      Matrix.cons_val_fin_one, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂, hp6,
-      Fin.castLT_mk, hq6, Fin.is_lt, Fin.subNat_mk]
-    all_goals simp_all [smul_eq_mul]
-    all_goals ac_rfl
-  · obtain ⟨s, hs⟩ := s
-    fin_cases s
-    all_goals by_cases ht : t'.val < 16
-    all_goals dsimp +instances [slotSize, isingThreeBlockDim] at p q ⊢
-    all_goals have hp := p.isLt
-    all_goals have hp4 : p.val < 4 := by omega
-    all_goals have hp8 : 4 + p.val < 8 := by omega
-    all_goals have hp6 : p.val < 6 := by omega
-    all_goals try have hp36 : 3 + p.val < 6 := by omega
-    all_goals have ht4 : ¬ 8 + t'.val < 4 := by omega
-    all_goals have ht8 : ¬ 8 + t'.val < 8 := by omega
-    all_goals have ht6 : ¬ 6 + (t'.val - 16) < 6 := by omega
-    all_goals simp only [
-      Matrix.blockDiagonal', isingBlockZ, isingWeightsZ, isingTau, Fin.isValue, Fin.zero_eta,
-      Equiv.symm_mk, Equiv.coe_fn_mk, padZsqrt2, Nat.reduceAdd, isingOnePsiZ, finSumFinEquiv,
-      Fin.addCases, Fin.cast_eq_self, eq_rec_constant, threeBlockCoord, ht, ↓reduceDIte,
-      Matrix.fromBlocks_apply₁₁, Matrix.submatrix_apply, hp4, Fin.eta, ht4, ht8, Matrix.of_apply,
-      add_tsub_cancel_left, reduceCtorEq, threeBlockZ, Matrix.fromBlocks_apply₁₂,
-      Matrix.zero_apply, add_lt_iff_neg_left, not_lt_zero, hp8, Matrix.fromBlocks_apply₂₁,
-      Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, hp6, Fin.castLT_mk, ht6, Fin.subNat_mk,
-      smul_eq_mul, mul_zero]
-    simp_all
-  · obtain ⟨s', hs'⟩ := s'
-    fin_cases s'
-    all_goals by_cases ht : t.val < 16
-    all_goals dsimp +instances [slotSize, isingThreeBlockDim] at p q ⊢
-    all_goals have hq4 : q.val < 4 := by omega
-    all_goals have hq8 : 4 + q.val < 8 := by omega
-    all_goals have hq6 : q.val < 6 := by omega
-    all_goals try have hq36 : 3 + q.val < 6 := by omega
-    all_goals have ht4 : ¬ 8 + t.val < 4 := by omega
-    all_goals have ht8 : ¬ 8 + t.val < 8 := by omega
-    all_goals have ht6 : ¬ 6 + (t.val - 16) < 6 := by omega
-    all_goals simp only [
-      Matrix.blockDiagonal', isingBlockZ, isingWeightsZ, isingTau, Fin.isValue, Fin.zero_eta,
-      Equiv.symm_mk, Equiv.coe_fn_mk, padZsqrt2, Nat.reduceAdd, isingOnePsiZ, finSumFinEquiv,
-      Fin.addCases, Fin.cast_eq_self, eq_rec_constant, threeBlockCoord, ht, ↓reduceDIte,
-      Matrix.fromBlocks_apply₁₁, Matrix.submatrix_apply, ht4, ht8, hq4, Fin.eta, Matrix.of_apply,
-      add_tsub_cancel_left, reduceCtorEq, threeBlockZ, Matrix.fromBlocks_apply₂₁,
-      Matrix.zero_apply, add_lt_iff_neg_left, not_lt_zero, hq8, Matrix.fromBlocks_apply₁₂,
-      Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, ht6, Fin.subNat_mk, hq6, Fin.castLT_mk,
-      smul_eq_mul, mul_zero]
-    simp_all
+    Equiv.ofBijective_apply, Equiv.symm_apply_apply, threeBlockCoord_eq]
+  rcases threeBlockSplit x with x | (x | x) | x <;>
+    rcases threeBlockSplit y with y | (y | y) | y <;> simp [padZsqrt2, isingOnePsiZ]
+
+private theorem threeBlockIdentity (h h' : Fin 10) :
+    (threeConjugatedLetterZ h h').submatrix threeBlockEquiv threeBlockEquiv =
+      Matrix.blockDiagonal' (threeBlockZ h h') := by
+  have hsmul : ∀ x : ℤ√2, sqrtd * (2 * x) = 2 * sqrtd * x := fun x => by ring
+  have hold : ∀ t, isingBlockZ (isingSigmaZ (h, h')) (Sum.inr t) = 0 := fun _ => rfl
+  have hnew : ∀ t, threeBlockZ h h' (Sum.inr t) = 0 := fun _ => rfl
+  rw [threeConjugatedLetterZ_submatrix]
+  apply Matrix.ext
+  intro x y
+  obtain ⟨⟨s, hs⟩ | t, p⟩ := x <;> obtain ⟨⟨s', hs'⟩ | t', q⟩ := y
+  · fin_cases s <;> fin_cases s'
+    all_goals first | rfl | exact hsmul _
+  · fin_cases s <;> by_cases ht : t'.val < 16
+    all_goals simp [threeBlockSplit, ht, Matrix.blockDiagonal'_apply]
+  · fin_cases s' <;> by_cases ht : t.val < 16
+    all_goals simp [threeBlockSplit, ht, Matrix.blockDiagonal'_apply]
   · by_cases ht : t.val < 16 <;> by_cases ht' : t'.val < 16
-    all_goals have ht4 : ¬ 8 + t.val < 4 := by omega
-    all_goals have ht8 : ¬ 8 + t.val < 8 := by omega
-    all_goals have ht6 : ¬ 6 + (t.val - 16) < 6 := by omega
-    all_goals have ht'4 : ¬ 8 + t'.val < 4 := by omega
-    all_goals have ht'8 : ¬ 8 + t'.val < 8 := by omega
-    all_goals have ht'6 : ¬ 6 + (t'.val - 16) < 6 := by omega
-    all_goals simp only [
-      Nat.reduceAdd, Matrix.blockDiagonal', isingBlockZ, isingWeightsZ, isingTau, Fin.isValue,
-      Fin.zero_eta, Equiv.symm_mk, Equiv.coe_fn_mk, padZsqrt2, isingOnePsiZ, finSumFinEquiv,
-      Fin.addCases, Fin.cast_eq_self, eq_rec_constant, threeBlockCoord, ht, ↓reduceDIte, ht',
-      Matrix.fromBlocks_apply₁₁, Matrix.submatrix_apply, ht4, ht8, ht'4, ht'8, Matrix.of_apply,
-      add_tsub_cancel_left, Sum.inr.injEq, Fin.mk.injEq, Matrix.zero_apply, dite_eq_ite, ite_self,
-      threeBlockZ, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-      Matrix.fromBlocks_apply₂₂, Matrix.smul_apply, ht6, Fin.subNat_mk, ht'6, smul_eq_mul,
-      mul_zero]
+    all_goals simp [threeBlockSplit, ht, ht', Matrix.blockDiagonal'_apply, hold, hnew]
 
 /-- An enumeration of the four blocks followed by the residual slots. -/
 def threeOrd : BlockIndex (Finset.univ : Finset (Fin 4)) 26 ≃ Fin 30 where

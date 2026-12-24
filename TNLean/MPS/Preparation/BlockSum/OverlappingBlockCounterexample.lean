@@ -318,8 +318,8 @@ theorem le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor {q M : ℕ
     have : Real.sqrt (1 - s) ≤ Real.sqrt (1 + s) := Real.sqrt_le_sqrt (by linarith only [hs0])
     simp only [v, overlappingBlockV]; linarith only [this]
   have hu0 : 0 ≤ u := by simp only [u, overlappingBlockU]; positivity
-  have hu1 : u ≤ 1 := (sq_le_one_iff₀ hu0).mp (by linarith [sq_nonneg v])
-  have hv1 : v ≤ 1 := (sq_le_one_iff₀ hv0).mp (by linarith [sq_nonneg u])
+  have hu1 : u ≤ 1 := (sq_le_one_iff₀ hu0).mp (by linarith only [huv, sq_nonneg v])
+  have hv1 : v ≤ 1 := (sq_le_one_iff₀ hv0).mp (by linarith only [huv, sq_nonneg u])
   have hsq1 : s ^ 2 ≤ 1 := pow_le_one₀ hs0 hs1
   have hab : Real.sqrt (1 + s) * Real.sqrt (1 - s) ≤ 1 - s ^ 2 / 2 := by
     rw [← Real.sqrt_mul (by linarith only [hs0]), Real.sqrt_le_iff]
@@ -328,7 +328,7 @@ theorem le_one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor {q M : ℕ
     rw [show u = (Real.sqrt (1 + s) + Real.sqrt (1 - s)) / 2 from rfl]
     linear_combination (ha + hb) / 4
   have hkey : u ^ 3 + v ^ 2 ≤ 1 - s ^ 2 / 16 := by
-    have hu2' : 1 / 2 ≤ u ^ 2 := by linarith [mul_nonneg ha0 hb0]
+    have hu2' : 1 / 2 ≤ u ^ 2 := by linarith only [hu2, mul_nonneg ha0 hb0]
     have h1u2 : s ^ 2 / 4 ≤ 1 - u ^ 2 := by linarith only [hab, hu2]
     have h1u : s ^ 2 / 8 ≤ 1 - u := by linarith only [h1u2, sq_nonneg (1 - u)]
     linarith only [huv, mul_le_mul hu2' h1u (by positivity) (by positivity)]
@@ -374,7 +374,7 @@ theorem one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor_le {q M : ℕ
     have : Real.sqrt (1 - s) ≤ Real.sqrt (1 + s) := Real.sqrt_le_sqrt (by linarith only [hs0])
     simp only [v, overlappingBlockV]; linarith only [this]
   have hu0 : 0 ≤ u := by simp only [u, overlappingBlockU]; positivity
-  have hu1 : u ≤ 1 := (sq_le_one_iff₀ hu0).mp (by linarith [sq_nonneg v])
+  have hu1 : u ≤ 1 := (sq_le_one_iff₀ hu0).mp (by linarith only [huv, sq_nonneg v])
   have hsq1 : s ^ 2 ≤ 1 := pow_le_one₀ hs0 hs1
   have hs2 : (9 / 25 : ℝ) ^ q = s ^ 2 := by
     rw [show s = (3 / 5 : ℝ) ^ q from rfl, ← pow_mul, mul_comm, pow_mul]; norm_num
@@ -389,14 +389,14 @@ theorem one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor_le {q M : ℕ
     rw [pow_one, pow_one, pow_one, huv1, div_self (Real.sqrt_pos.2 (by
         linarith only [hs0])).ne', abs_one]
     push_cast
-    linarith [sq_nonneg s]
+    linarith only [sq_nonneg s]
   · -- `u ≥ 1 - s²/2`, so `u^M ≥ 1 - M s²/2`, and `√(1 + s^M) ≤ 1 + s²/2`.
     have hab : 1 - s ^ 2 ≤ Real.sqrt (1 + s) * Real.sqrt (1 - s) := by
       rw [← Real.sqrt_mul (by linarith only [hs0])]
       refine Real.le_sqrt_of_sq_le ?_
       have ht0 : 0 ≤ 1 - s ^ 2 := by linarith only [hsq1]
-      have ht1 : 1 - s ^ 2 ≤ 1 := by linarith [sq_nonneg s]
-      linarith [mul_le_mul_of_nonneg_left ht1 ht0]
+      have ht1 : 1 - s ^ 2 ≤ 1 := by linarith only [sq_nonneg s]
+      linarith only [mul_le_mul_of_nonneg_left ht1 ht0]
     have hu2 : u ^ 2 = (1 + Real.sqrt (1 + s) * Real.sqrt (1 - s)) / 2 := by
       rw [show u = (Real.sqrt (1 + s) + Real.sqrt (1 - s)) / 2 from rfl]
       linear_combination (ha + hb) / 4
@@ -423,7 +423,7 @@ theorem one_sub_norm_nonNormalApproxOverlap_overlappingBlockTensor_le {q M : ℕ
         div_le_div₀ (by positivity) (hbern.trans hnum) hden0 hden
       have hfrac : 1 - (M : ℝ) * s ^ 2 ≤ (1 + (M : ℝ) * (u - 1)) / (1 + s ^ 2 / 2) := by
         rw [le_div_iff₀ (by positivity)]
-        linarith [mul_nonneg (Nat.cast_nonneg (α := ℝ) M) (sq_nonneg (s ^ 2)),
+        linarith only [hMu, mul_nonneg (Nat.cast_nonneg (α := ℝ) M) (sq_nonneg (s ^ 2)),
           mul_le_mul_of_nonneg_right hMr (sq_nonneg s)]
       linarith only [hlow, hfrac]
 

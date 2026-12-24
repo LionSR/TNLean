@@ -181,10 +181,10 @@ theorem mulTensor_tensor_apply (ω : G × G × G → ℂˣ) (g h : G) (i j : Fin
       (if q.2 = j then (ω (h, e.symm j, (e.symm j)⁻¹ * e.symm p.2) : ℂ) else 0) := by
   simp only [mulTensor_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply,
     Matrix.sum_apply, Matrix.kroneckerMap_apply]
-  rw [Finset.sum_eq_single (siteShift e h j)
-    (fun k _ hk ↦ by
+  rw [Fintype.sum_eq_single (siteShift e h j)
+    (fun k hk ↦ by
       have hk' : k ≠ e (h * e.symm j) := by simpa only [siteShift_apply] using hk
-      simp [tensor_apply, hk']) (by simp)]
+      simp [tensor_apply, hk'])]
   simp [tensor_apply]
 
 variable (e) in

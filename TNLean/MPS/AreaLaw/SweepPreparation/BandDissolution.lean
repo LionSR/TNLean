@@ -120,6 +120,18 @@ def frames (own : Fin L → Party) (A B C : Party) (a w : ℕ) :
   | 7 => [main₇ own A B C a w, aux₄ own A B C a w]
   | _ => [main₈ own A B C a w, aux₄ own A B C a w]
 
+private theorem frames_values (own : Fin L → Party) (A B C : Party) (a w : ℕ) :
+    frames own A B C a w 0 = [main₀ own, aux₀ C] ∧
+      frames own A B C a w 1 = [main₀ own, aux₁ B C a w] ∧
+      frames own A B C a w 2 = [main₀ own, aux₂ A B C a w] ∧
+      frames own A B C a w 3 = [main₀ own, aux₃ A B C a w] ∧
+      frames own A B C a w 4 = [main₄ own A B C a w, aux₄ own A B C a w] ∧
+      frames own A B C a w 5 = [main₅ own A B C a w, aux₄ own A B C a w] ∧
+      frames own A B C a w 6 = [main₆ own A B C a w, aux₄ own A B C a w] ∧
+      frames own A B C a w 7 = [main₇ own A B C a w, aux₄ own A B C a w] ∧
+      frames own A B C a w 8 = [main₈ own A B C a w, aux₄ own A B C a w] :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
 def participants (A B C : Party) (j : Fin 8) : Set Party :=
   match j.val with
   | 0 => {C, B}
@@ -142,7 +154,7 @@ private theorem aux₃_owner_normal_form (A B C : Party) (a w : ℕ) (x : Fin L)
       else if x ∈ interval L (a - 2 * w) (a - w) then B else C := by
   classical
   simp only [aux₃, aux₂, aux₁, aux₀, Sheet.changeOwner, mem_interval]
-  split_ifs <;> first | rfl | omega
+  grind
 
 /-- The open exchange window lies strictly below the surviving right auxiliary intervals. -/
 private theorem exchangeRegion_subset_window (a w : ℕ) (hleft : 8 * w ≤ a) :
@@ -233,9 +245,9 @@ theorem main₈_eq_changeOwner (own : Fin L → Party) (A B C : Party) (a w : �
   · have hown := hC x hxC
     rw [hown]
     simp only [mem_interval] at hxC ⊢
-    split_ifs <;> first | rfl | omega
+    grind
   · simp only [mem_interval] at hxC ⊢
-    split_ifs <;> first | rfl | omega
+    grind
 
 /-- The retired auxiliary retains A and B registers, even after A loses its main band. -/
 theorem aux₄_eq_raw (own : Fin L → Party) (A B C : Party) (a w : ℕ)
@@ -258,13 +270,13 @@ theorem aux₄_eq_raw (own : Fin L → Party) (A B C : Party) (a w : ℕ)
       omega)
     rw [ite_eq_left hxY, hown]
     simp only [mem_interval] at hxwin ⊢
-    split_ifs <;> first | rfl | omega
+    grind
   · have hnotLeft : x ∉ interval L (a - 6 * w) (a - 4 * w) := by
       intro hx
       exact hxY (left_changes_subset_exchangeRegion (L := L) a w hw hleft hx)
     rw [ite_eq_right hxY]
     simp only [mem_interval] at hnotLeft ⊢
-    split_ifs <;> first | rfl | omega
+    grind
 
 variable [DecidableEq Party]
 
@@ -517,7 +529,7 @@ theorem circuits_of_primitive_information
       omega)
     rw [hown]
     simp only [mem_interval] at hx ⊢
-    split_ifs <;> first | rfl | omega
+    grind
   have h₅ : ∀ x ∈ interval L (a - 5 * w) (a + w),
       (main₅ own A B C a w).owner x = A := by
     intro x hx
@@ -527,9 +539,9 @@ theorem circuits_of_primitive_information
     · have hown := hA x hxA
       rw [hown]
       simp only [mem_interval] at hx hxA ⊢
-      split_ifs <;> first | rfl | omega
+      grind
     · simp only [mem_interval] at hx hxA ⊢
-      split_ifs <;> first | rfl | omega
+      grind
   have h₆ : ∀ x ∈ interval L (a - 3 * w) a,
       (main₆ own A B C a w).owner x = B := fun x hx ↦ ite_eq_left (by
     simp only [mem_interval] at hx ⊢
@@ -540,7 +552,7 @@ theorem circuits_of_primitive_information
     simp only [main₇, main₆, main₅, Sheet.changeOwner]
     rw [main₄_owner_normal_form own A B C a w hw hleft hC]
     simp only [mem_interval] at hx ⊢
-    split_ifs <;> first | rfl | omega
+    grind
   have hsteps : ∀ j : Fin 8, ∃ c :
       OriginalCircuit (stackSystem (Sheet.system q) (pre ++ frames own A B C a w j.val ++ post) W)
         (stackSystem (Sheet.system q) (pre ++ frames own A B C a w (j.val + 1) ++ post) W),
@@ -550,9 +562,10 @@ theorem circuits_of_primitive_information
           (stackVec (fun S ↦ S.refVec Ω)
             (pre ++ frames own A B C a w (j.val + 1) ++ post) ξ) ∧
         c.IsSourceBounded 1 ∧ (j.val = 3 → c.nonprivateCount = 0) := by
+    obtain ⟨f0, f1, f2, f3, f4, f5, f6, f7, f8⟩ := frames_values own A B C a w
     intro j
     fin_cases j
-    · rw [frames.eq_1, frames.eq_2]
+    · rw [f0, f1]
       have hop := birth_liftOne (aux₀ C)
         (interval L (a - 6 * w) (a - w)) C B (by intro x hx; rfl) hΩ hI₀
         (pre ++ [main₀ own]) post ξ hξ
@@ -565,7 +578,7 @@ theorem circuits_of_primitive_information
       refine ⟨c, ?_, hs, ?_⟩
       · simpa [participants] using hc
       · norm_num
-    · rw [frames.eq_2, frames.eq_3]
+    · rw [f1, f2]
       have hop := birth_liftOne (aux₁ B C a w)
         (interval L (a - 5 * w) (a - 2 * w)) B A h₁ hΩ hI₁
         (pre ++ [main₀ own]) post ξ hξ
@@ -578,7 +591,7 @@ theorem circuits_of_primitive_information
       refine ⟨c, ?_, hs, ?_⟩
       · simpa [participants] using hc
       · norm_num
-    · rw [frames.eq_3, frames.eq_4]
+    · rw [f2, f3]
       have hop := birth_liftOne (aux₂ A B C a w)
         (interval L (a - 4 * w) (a - 3 * w)) A C h₂ hΩ hI₂
         (pre ++ [main₀ own]) post ξ hξ
@@ -591,51 +604,38 @@ theorem circuits_of_primitive_information
       refine ⟨c, ?_, hs, ?_⟩
       · simpa [participants] using hc
       · norm_num
-    · rw [frames.eq_4, frames.eq_5]
+    · rw [f3, f4]
       rw [append_pair_append, append_pair_append]
       obtain ⟨c, hc, hs, hzero⟩ := exchange_liftTwo own A B C a w hΩ hI₃ pre post ξ hξ
       exact ⟨c, by simpa [participants] using hc, hs, fun _ ↦ hzero⟩
-    · rw [frames.eq_5, frames.eq_6]
+    · rw [f4, f5]
       rw [append_pair_append, append_pair_append]
       have hop := death_liftOne (main₄ own A B C a w)
         (interval L (a - 4 * w) a) C A h₄ hΩ hI₄ pre
         (aux₄ own A B C a w :: post) ξ hξ
       obtain ⟨c, hc, hs⟩ := hop
-      refine ⟨c, hc.mono ?_ le_rfl le_rfl (by simp), hs, by simp⟩
-      intro x hx
-      simp only [participants, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-      tauto
-    · rw [frames.eq_6, frames.eq_7]
+      exact ⟨c, hc.mono (Set.pair_comm _ _).subset le_rfl le_rfl (by simp), hs, by simp⟩
+    · rw [f5, f6]
       rw [append_pair_append, append_pair_append]
       have hop := death_liftOne (main₅ own A B C a w)
         (interval L (a - 5 * w) (a + w)) A B h₅ hΩ hI₅ pre
         (aux₄ own A B C a w :: post) ξ hξ
       obtain ⟨c, hc, hs⟩ := hop
-      refine ⟨c, hc.mono ?_ le_rfl le_rfl (by simp), hs, by simp⟩
-      intro x hx
-      simp only [participants, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-      tauto
-    · rw [frames.eq_7, frames.eq_8]
+      exact ⟨c, hc.mono (Set.pair_comm _ _).subset le_rfl le_rfl (by simp), hs, by simp⟩
+    · rw [f6, f7]
       rw [append_pair_append, append_pair_append]
       have hop := birth_liftOne (main₆ own A B C a w)
         (interval L (a - 3 * w) a) B C h₆ hΩ hI₆ pre
         (aux₄ own A B C a w :: post) ξ hξ
       obtain ⟨c, hc, hs⟩ := hop
-      refine ⟨c, hc.mono ?_ le_rfl le_rfl (by simp), hs, by simp⟩
-      intro x hx
-      simp only [participants, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-      tauto
-    · rw [frames.eq_8, show frames own A B C a w 8 =
-          [main₈ own A B C a w, aux₄ own A B C a w] from rfl]
+      exact ⟨c, hc.mono subset_rfl le_rfl le_rfl (by simp), hs, by simp⟩
+    · rw [f7, f8]
       rw [append_pair_append, append_pair_append]
       have hop := death_liftOne (main₇ own A B C a w)
         (interval L (a - 6 * w) (a - 3 * w)) B C h₇ hΩ hI₇ pre
         (aux₄ own A B C a w :: post) ξ hξ
       obtain ⟨c, hc, hs⟩ := hop
-      refine ⟨c, hc.mono ?_ le_rfl le_rfl (by simp), hs, by simp⟩
-      intro x hx
-      simp only [participants, Set.mem_insert_iff, Set.mem_singleton_iff] at hx ⊢
-      tauto
+      exact ⟨c, hc.mono (Set.pair_comm _ _).subset le_rfl le_rfl (by simp), hs, by simp⟩
   choose c hc using hsteps
   exact ⟨c, hc⟩
 

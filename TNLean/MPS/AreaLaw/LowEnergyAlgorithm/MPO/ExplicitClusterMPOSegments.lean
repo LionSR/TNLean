@@ -579,7 +579,7 @@ theorem clusterPrefixSegmentSum_succ {N q r : ℕ}
   change ∑ F ∈ S (m + 1), term (m + 1) F = _
   rw [← Finset.sum_filter_add_sum_filter_not (S (m + 1))
     (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites)]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · have hfilt : (S (m + 1)).filter (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites) = S m :=
       filter_site_empty_segmentFamilies hm
     rw [hfilt]

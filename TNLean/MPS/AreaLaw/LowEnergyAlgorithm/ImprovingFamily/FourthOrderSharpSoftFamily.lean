@@ -77,6 +77,12 @@ private lemma spectralSpanLE_eq_bot_of_lt_ground {ι : Type*} [Fintype ι] [Deci
   rintro x ⟨v, hv, rfl⟩
   exact absurd (hv.trans_lt hc) (not_lt.mpr (hge v))
 
+/-- Every subspace is `δ`-close to the zero subspace. -/
+private lemma isCloseTo_bot_right {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V]
+    [FiniteDimensional ℂ V] (δ : ℝ) (T : Submodule ℂ V) : Submodule.IsCloseTo δ T ⊥ :=
+  Submodule.isCloseTo_iff.mpr fun v hv ↦ by
+    rw [(Submodule.mem_bot ℂ).mp hv, map_zero, norm_zero, zero_pow two_ne_zero, mul_zero]
+
 private lemma trivial_window_of_lt_three_w
     {ι mid ext : Type*} [Fintype ι] [DecidableEq ι] [Fintype mid] [DecidableEq mid]
     [Fintype ext]
@@ -108,10 +114,8 @@ private lemma trivial_window_of_lt_three_w
     intro v hv
     rw [Submodule.starProjection_eq_self_iff.mpr hv]
     nlinarith only [sq_nonneg ‖v‖]
-  · rw [hbot, Submodule.isCloseTo_iff]
-    intro v hv
-    rw [Submodule.mem_bot] at hv
-    simp [hv]
+  · rw [hbot]
+    exact isCloseTo_bot_right _ _
   · norm_num
   · intro Ssub delta _ _
     refine ⟨?_, ?_⟩
@@ -124,11 +128,8 @@ private lemma trivial_window_of_lt_three_w
         _ ≤ ∑ _i : Fin n, Module.finrank ℂ Ssub :=
             Finset.sum_le_sum fun i _ ↦ Submodule.finrank_map_le _ _
         _ = n * Module.finrank ℂ Ssub := by simp
-    · change Submodule.IsCloseTo _ _ (Submodule.map Tm.toLinearEquiv.toLinearMap ⊥)
-      rw [Submodule.map_bot, Submodule.isCloseTo_iff]
-      intro v hv
-      rw [Submodule.mem_bot] at hv
-      simp [hv]
+    · rw [Submodule.map_bot]
+      exact isCloseTo_bot_right _ _
 
 /-- Scalar estimates for the band case `3 w ≤ η` of `fourthOrder_soft_family_core`: the window
 resolution, the residual scales `ρ ≤ w / 2`, and the two `1 / 200` window losses. Numerical
@@ -383,7 +384,8 @@ theorem fourthOrder_soft_family_core
         calc crossings.card
             ≤ ({a + 1, a + 2 * ell, b + 1, b + 2 * ell} : Finset ℕ).card :=
               Finset.card_le_card_of_injOn (fun i : Fin N ↦ i.val + 1)
-                (fun i hi ↦ by simpa [crossings] using hi)
+                (fun i hi ↦ by
+                  exact Finset.mem_coe.mpr (Finset.mem_filter.mp hi).2)
                 (fun i _ j _ hij ↦ Fin.ext (by simpa using hij))
           _ ≤ 4 := Finset.card_le_four
       exact_mod_cast hc

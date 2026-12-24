@@ -119,9 +119,12 @@ theorem actedSector_apply (x : Fin 2) (i : Fin 4) :
   simp only [actedSector, blockedSector_apply, Matrix.ite_apply,
     Matrix.one_apply_eq, Matrix.zero_apply, mul_ite, mul_one, mul_zero,
     Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  fin_cases x <;> fin_cases i <;> fin_cases l <;> fin_cases r <;>
-    norm_num [actionLetter, actionMatrix, tensor_apply_pair, decoratedSiteTensor,
-      Matrix.mul_apply, Fin.sum_univ_two, finProdFinEquiv, Fin.divNat, Fin.modNat]
+  by_cases hi : i = actionLetter x
+  · rw [ite_eq_left hi, hi]
+    rfl
+  · have h : ∀ (x : Fin 2) (i : Fin 4), i ≠ actionLetter x →
+        i ≠ complementSite (finProdFinEquiv (x, x)) := by decide +kernel
+    rw [ite_eq_right hi, tensor_apply, ite_eq_right (fun hx ↦ h x i hi hx.1)]
 
 /-- Sparse support of the actual reindexed target sector.
 Source: arXiv:2502.20257, `Papers/2502.20257/main.tex` lines 4660–4670
@@ -140,9 +143,19 @@ action tensors printed at lines 4690–4694. -/
 theorem actionMatrix_coordinates :
     actionMatrix 0 = !![0, 0; -1, 1] ∧
     actionMatrix 1 = !![1, 1; 0, 0] := by
-  constructor <;> ext l r <;> fin_cases l <;> fin_cases r <;>
-    norm_num [actionMatrix, actionLetter, tensor_apply_pair, decoratedSiteTensor,
-      Matrix.mul_apply, Fin.sum_univ_two, finProdFinEquiv, Fin.divNat, Fin.modNat]
+  have h : ∀ x l r : Fin 2, (if actionLetter x = complementSite (finProdFinEquiv (x, x)) ∧
+      l = (show Fin 2 from (siteBits (actionLetter x)).1) then
+        (-1) ^ edgeExponent (actionLetter x) r else 0) =
+      (if x = 0 then ![![0, 0], ![-1, 1]] else ![![1, 1], ![0, 0]] : Fin 2 → Fin 2 → ℤ) l r := by
+    decide +kernel
+  have hc : ∀ x l r, actionMatrix x l r =
+      ((if x = 0 then ![![0, 0], ![-1, 1]] else ![![1, 1], ![0, 0]] : Fin 2 → Fin 2 → ℤ) l r :
+        ℂ) := by
+    intro x l r
+    rw [actionMatrix, tensor_apply, ← h x l r]
+    push_cast
+    rfl
+  constructor <;> ext l r <;> rw [hc] <;> fin_cases l <;> fin_cases r <;> simp
 
 /-- Kernel-checked local identities for the printed pair. In particular its
 empty contraction differs from its one-letter contraction.
@@ -163,12 +176,24 @@ theorem printedAction_finite_identities (x : Fin 2) :
     fin_cases x
     · exact actionMatrix_coordinates.1
     · exact actionMatrix_coordinates.2
-  rw [hC]
-  fin_cases x <;>
-    refine ⟨?_, ?_, ?_, ?_⟩ <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    norm_num [printedActionBra, printedActionKet, Matrix.mul_apply, Fin.sum_univ_succ,
-      Complex.I_sq, Matrix.one_apply, Matrix.vecMul, dotProduct] <;>
-    ring_nf <;> norm_num [Complex.I_sq]
+  have hbra : printedActionBra x = if x = 0 then !![0, -Complex.I] else !![1, 0] := by
+    ext i j
+    fin_cases x <;> fin_cases i <;> fin_cases j <;> simp [printedActionBra]
+  have hket : printedActionKet x =
+      if x = 0 then !![-Complex.I / 2; Complex.I / 2] else !![1 / 2; 1 / 2] := by
+    ext i j
+    fin_cases x <;> fin_cases i <;> fin_cases j <;> simp [printedActionKet]
+  have hone : (1 : Matrix (Fin 1) (Fin 1) ℂ) = !![1] := by
+    ext i j
+    fin_cases i; fin_cases j; rfl
+  have hzero : (0 : Fin 2 → ℂ) = ![0, 0] := by
+    ext i
+    fin_cases i <;> rfl
+  have hI : Complex.I * (Complex.I / 2) = -(1 / 2) := by
+    rw [mul_div_assoc', Complex.I_mul_I, neg_div]
+  have h2 : (2 : ℂ)⁻¹ + 2⁻¹ = 1 := by norm_num
+  rw [hC, hbra, hket, hone]
+  fin_cases x <;> refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [hI, hzero, neg_div, h2]
 
 private theorem evalWord_sparse {D : ℕ} (A : MPSTensor 4 D)
     (k : Fin 4) (C : Matrix (Fin D) (Fin D) ℂ)

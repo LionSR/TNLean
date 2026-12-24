@@ -484,10 +484,10 @@ theorem stateCoeff_assemble_eq_czxRegionBoundaryMatrix_mul
       (funext fun v ↦ by
         simpa [assembleRegionσ, (Finset.mem_sdiff.mp v.property).2] using congrFun hq v.val).trans
         (czxRegionPlaquettePhysical_eq_of_eq _ q _ _ (fun _ ↦ rfl) (fun _ ↦ rfl))
-    rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by
+    rw [Fintype.sum_eq_single c₀ (fun c hc ↦ by
         rw [czxRegionBoundaryMatrix_apply_eq_ite]; split_ifs with h1
         · exact absurd (czxRegionPlaquettePhysical_injective R (h1.choose_spec.symm.trans hσ)).2 hc
-        · simp) (by simp),
+        · simp),
       czxRegionBoundaryMatrix_apply_eq_ite, czxRegionBoundaryMatrix_apply_eq_ite,
       ite_eq_left ⟨fun p ↦ q p.val, hσ⟩, ite_eq_left ⟨fun p ↦ q p.val, hτ⟩]; simp
   · rw [ite_eq_right hex]; symm; refine Finset.sum_eq_zero fun c _ ↦ ?_
@@ -730,9 +730,9 @@ theorem czxRegionEffectiveSymmetry_mul_conjTranspose (R : Finset (TorusVertex wi
   ext c₁ c₂
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, czxRegionEffectiveSymmetry,
     Matrix.monomial_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single ((czxRegionEffectiveSymmetryFlip R).symm c₁)
-    (fun c _ hne ↦ by simp [show c₁ ≠ czxRegionEffectiveSymmetryFlip R c from
-      fun h ↦ hne ((Equiv.symm_apply_eq _).mpr h).symm]) (by simp)]
+  rw [Fintype.sum_eq_single ((czxRegionEffectiveSymmetryFlip R).symm c₁)
+    (fun c hne ↦ by simp [show c₁ ≠ czxRegionEffectiveSymmetryFlip R c from
+      fun h ↦ hne ((Equiv.symm_apply_eq _).mpr h).symm])]
   by_cases hc : c₁ = c₂
   · subst hc; simp only [Equiv.apply_symm_apply, ↓reduceIte, czxRegionEffectiveSymmetryPhase,
       czxRegionBoundaryPhase]

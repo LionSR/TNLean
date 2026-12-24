@@ -242,6 +242,17 @@ end ProjectionIsometry
 section DegeneratePeriodicPairs
 private abbrev RingSite (N ℓ : ℕ) := Fin N × Fin (2 * ℓ)
 
+/-- The component of `(∑ i ∈ s, a i) x` outside a subspace is bounded termwise. -/
+private lemma norm_sum_apply_sub_starProjection_le {κ β : Type*} [Fintype β] [DecidableEq β]
+    {s : Finset κ} {m : ℕ} (hs : s.card = m) (a : κ → Matrix β β ℂ)
+    (K : Submodule ℂ (EuclideanSpace ℂ β)) (x : EuclideanSpace ℂ β) {c : ℝ}
+    (h : ∀ i, ‖toEuclideanLin (a i) x - K.starProjection (toEuclideanLin (a i) x)‖ ≤ c) :
+    ‖toEuclideanCLM (n := β) (𝕜 := ℂ) (∑ i ∈ s, a i) x -
+        K.starProjection (toEuclideanCLM (n := β) (𝕜 := ℂ) (∑ i ∈ s, a i) x)‖ ≤ m * c := by
+  rw [map_sum, FunLike.coe_sum, Finset.sum_apply, map_sum, ← Finset.sum_sub_distrib]
+  exact (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ h i).trans_eq
+    (by rw [Finset.sum_const, hs, nsmul_eq_mul]))
+
 /-- **Degenerate periodic pair-operator family** for an `n`-dimensional gapped ground space
 (including scalar terminal classes): orthonormal basis, summed off-diagonal bounds, and rank-`n`
 gap transfer. Hastings, arXiv:cond-mat/0508554v3, lines 285–387, 609–639 and 1678–1708. -/
@@ -387,12 +398,7 @@ theorem degeneratePeriodicFilteredPair_properties {N ℓ d R S m : ℕ} [NeZero 
       (groundSpace H E₀) hv (fun c' ↦ (b c').property) hspan
       (toEuclideanCLM (n := RingSite N ℓ → Fin d) (𝕜 := ℂ) (M j)) c).trans
       (add_le_add ?_ le_rfl)
-    change ‖toEuclideanLin (periodicCoarseOperator a j) (v c) - (groundSpace H E₀).starProjection
-        (toEuclideanLin (periodicCoarseOperator a j) (v c))‖ ≤ _
-    simp only [periodicCoarseOperator, edgePartition, map_sum, LinearMap.sum_apply,
-      ← Finset.sum_sub_distrib]
-    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum fun i _ ↦ ?_).trans_eq (by
-      rw [Finset.sum_const, card_periodicCoarseEdge_fibre j, nsmul_eq_mul]))
+    refine norm_sum_apply_sub_starProjection_le (card_periodicCoarseEdge_fibre j) a _ _ fun i ↦ ?_
     have hsub := ManyBody.norm_sub_starProjection_apply_le_of_gaussianFilteredTerm
       hθ hΔ hH ((ManyBody.isGapped_iff_eigenvalues hH).mp hgap).2 (h i) (a i) (b c).property
     rw [hv.1 c, mul_one] at hsub

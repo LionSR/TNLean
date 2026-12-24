@@ -153,6 +153,7 @@ private noncomputable def transportedEdgeCoeffIdentityWitness
       exact regionInsertedCoeff_translate_coeffIdentity_conj hA hB a b R f hE Z hid hEX
         (glReindex (bondDim_boundaryEdgeMap_translate hB a b R f).symm Z) rfl M σ τ)
 
+attribute [local irreducible] ManyBody.Edge.map in
 private theorem exists_torusCovariantAbsorbedGaugeFamily_of_referenceWitnesses
     {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)

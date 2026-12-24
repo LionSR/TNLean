@@ -183,7 +183,10 @@ private theorem transferMap_blockDiag_fromBlocks [Fintype α] {n m D : ℕ} (hnm
     Matrix.conjTranspose_submatrix, Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_zero,
     Matrix.submatrix_mul_equiv, Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.zero_mul,
     add_zero, zero_add, Matrix.smul_apply, Matrix.submatrix_apply, Equiv.symm_apply_apply]
-  cases x <;> cases y <;> simp [Matrix.sum_apply, smul_eq_mul]
+  cases x <;> cases y <;>
+    simp only [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
+      Matrix.fromBlocks_apply₂₂, Matrix.sum_apply, Matrix.smul_apply, Matrix.zero_apply,
+      smul_zero, Finset.sum_const_zero]
 
 private theorem joinedIn_sameMPOSet_dropRight {n m D : ℕ} (hnm : n + m = D)
     (A : MPTensor (α × α) (Fin n)) (B : MPTensor (α × α) (Fin m))
@@ -338,13 +341,13 @@ theorem IsMPU.joinedIn_sameMPOSet_padBond_of_mpo_eq [Fintype α] [DecidableEq α
         have hL₁ : Kraus.mapLM (normalizedFlattening W') F₁ = μ • F₁ := by
           rw [transferMap_blockDiag_fromBlocks, show Kraus.mapLM (normalizedFlattening W₁)
               E₁ = μ • E₁ from by simpa [Module.End.mem_eigenspace_iff] using hE₁.1, map_zero]
-          ext a b; obtain ⟨x, rfl⟩ := e.surjective a; obtain ⟨y, rfl⟩ := e.surjective b
-          cases x <;> cases y <;> simp [F₁, e, smul_eq_mul]
+          change _ = Matrix.reindex e e (μ • Matrix.fromBlocks E₁ 0 0 0)
+          rw [Matrix.fromBlocks_smul, smul_zero, smul_zero, smul_zero]
         have hL₂ : Kraus.mapLM (normalizedFlattening W') F₂ = ν • F₂ := by
           rw [transferMap_blockDiag_fromBlocks, show Kraus.mapLM (normalizedFlattening W₂)
               E₂ = ν • E₂ from by simpa [Module.End.mem_eigenspace_iff] using hE₂.1, map_zero]
-          ext a b; obtain ⟨x, rfl⟩ := e.surjective a; obtain ⟨y, rfl⟩ := e.surjective b
-          cases x <;> cases y <;> simp [F₂, e, smul_eq_mul]
+          change _ = Matrix.reindex e e (ν • Matrix.fromBlocks 0 0 0 E₂)
+          rw [Matrix.fromBlocks_smul, smul_zero, smul_zero, smul_zero]
         let M' := transferMatrix (Kraus.mapLM (normalizedFlattening W'))
         have htr' : ∀ N, 1 < N → Matrix.trace (M' ^ N) = 1 :=
           fun N hN ↦ hW'_mpu.trace_transferMatrix_normalizedFlattening_pow_eq_one hN

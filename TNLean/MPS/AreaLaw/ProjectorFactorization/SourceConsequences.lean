@@ -73,26 +73,27 @@ theorem exists_entropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
   refine ⟨max K 1, le_max_right _ _, ?_⟩
   intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan j k r hk w ψ hw hrank hnorm P hP hPdef
   have hs : 80 ≤ (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := le_max_right _ _
-  have hξ : 0 < 6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := by linarith
-  have hC₁ : 1 ≤ max K 1 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3 :=
-    one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith))
+  have hF' := hF hJ hΔ h hh hhJ hΩ hgap hspan j
+  generalize max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80 = s at hs hF' ⊢
+  have hs0 : 0 < s := by linarith only [hs]
+  have hξ : 0 < 6 * s := by linarith only [hs0]
+  have hC₁ : 1 ≤ max K 1 * s ^ 3 :=
+    one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith only [hs]))
   rcases lt_or_ge q 2 with hq | hq
   · -- For `q ≤ 1` the entropy vanishes and the right side is nonnegative.
     have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
     subst hq1
     refine (ManyBody.regionEntropy_le_card_mul_log hΩ _).trans ?_
     have hk0 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
-    have hξ0 : 0 ≤ Real.log
-        (6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) / 2 + 1) :=
-      Real.log_nonneg (by linarith)
+    have hξ0 : 0 ≤ Real.log (6 * s / 2 + 1) := Real.log_nonneg (by linarith only [hs0])
     simp only [Nat.cast_one, Real.log_one, mul_zero, add_zero, Entropy.tailEntropyRemainder,
       one_pow, sub_self, Real.log_zero, zero_add]
-    linarith
+    linarith only [hk0, hξ0]
   · refine entropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
       (fun m ↦ ?_) hk w ψ hw hrank hnorm hP hPdef
-    obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
+    obtain ⟨OB, OL, OR, hFm⟩ := hF' m
     exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
-      (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
       (Real.exp_pos _).le)⟩
 
 /-- The Rényi bootstrap bound for `0 < α < 1` at the same source pair.
@@ -127,9 +128,12 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
   intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan α hα0 hα1 hconv j k r hk w ψ hw hrank
       hnorm P hP hPdef
   have hs : 80 ≤ (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := le_max_right _ _
-  have hξ : 0 < 6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := by linarith
-  have hC₁ : 1 ≤ max K 1 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3 :=
-    one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith))
+  have hF' := hF hJ hΔ h hh hhJ hΩ hgap hspan j
+  generalize max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80 = s at hs hF' hconv ⊢
+  have hs0 : 0 < s := by linarith only [hs]
+  have hξ : 0 < 6 * s := by linarith only [hs0]
+  have hC₁ : 1 ≤ max K 1 * s ^ 3 :=
+    one_le_mul_of_one_le_of_one_le (le_max_right _ _) (one_le_pow₀ (by linarith only [hs]))
   rcases lt_or_ge q 2 with hq | hq
   · -- For `q = 1` the Rényi entropy is at most zero and the right side is nonnegative.
     have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
@@ -138,20 +142,17 @@ theorem exists_renyiEntropy_le_of_overlap_schmidtRank_mixture_source (R : ℕ) :
     have hk0 : 0 ≤ Real.log k := Real.log_nonneg (by exact_mod_cast hk)
     simp only [Nat.cast_one, one_pow, Real.one_rpow, one_mul, Real.log_one, mul_zero,
       add_zero] at hconv ⊢
-    have hx0 := Real.exp_pos
-      (-(2 * α / (6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80))))
-    have hlog : Real.log (1 - Real.exp
-        (-(2 * α / (6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80))))) ≤ 0 :=
-      Real.log_nonpos (by linarith) (by linarith)
-    have h2 : Real.log (1 - Real.exp
-        (-(2 * α / (6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80))))) /
-        (1 - α) ≤ 0 := div_nonpos_of_nonpos_of_nonneg hlog (by linarith)
-    linarith
+    have hx0 := Real.exp_pos (-(2 * α / (6 * s)))
+    have hlog : Real.log (1 - Real.exp (-(2 * α / (6 * s)))) ≤ 0 :=
+      Real.log_nonpos (by linarith only [hconv]) (by linarith only [hx0])
+    have h2 : Real.log (1 - Real.exp (-(2 * α / (6 * s)))) / (1 - α) ≤ 0 :=
+      div_nonpos_of_nonpos_of_nonneg hlog (by linarith only [hα1])
+    linarith only [hk0, h2]
   · exact renyiEntropy_le_of_overlap_schmidtRank_mixture_of_isFactorizationAt hq hΩ j hξ hC₁
       hα0 hα1 hconv (fun m ↦ by
-        obtain ⟨OB, OL, OR, hFm⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
+        obtain ⟨OB, OL, OR, hFm⟩ := hF' m
         exact ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos (by linarith) 3).le)
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) (pow_pos hs0 3).le)
           (Real.exp_pos _).le)⟩) hk w ψ hw hrank hnorm hP hPdef
 
 /-- The Rényi bootstrap bound for `α > 1` at the same source pair.
@@ -209,30 +210,29 @@ theorem exists_relent_of_isGapped_source (R : ℕ) :
             (2 * (K * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3)) +
             relentConst := by
   obtain ⟨K₀, hK₀, hF⟩ := exists_projectorFactorization_source R
-  refine ⟨K₀ + 1, by linarith, ?_⟩
+  refine ⟨K₀ + 1, add_nonneg hK₀ zero_le_one, ?_⟩
   intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan c l hcl hS
   have hζ8 : 80 ≤ (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := le_max_right _ _
-  have hξ : 0 < 6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) := by linarith
-  have hpow : 1 ≤ (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3 :=
-    one_le_pow₀ (by linarith)
-  have hC₁ : 1 ≤ (K₀ + 1) * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) ^ 3 := by
+  have hF' := hF hJ hΔ h hh hhJ hΩ hgap hspan c
+  generalize max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80 = s at hζ8 hF' hS ⊢
+  have hξ : 0 < 6 * s := by linarith only [hζ8]
+  have hpow : 1 ≤ s ^ 3 := one_le_pow₀ (by linarith only [hζ8])
+  have hC₁ : 1 ≤ (K₀ + 1) * s ^ 3 := by
     nlinarith only [hK₀, hpow]
   rcases lt_or_ge q 2 with hq | hq
   · -- For `q = 1` the window condition fails: the entropy vanishes and `F(ξ', 1) > 0`.
     have hq1 : q = 1 := by have := NeZero.one_le (n := q); omega
     subst hq1
     have hS0 := ManyBody.regionEntropy_le_card_mul_log hΩ (interval L 0 c)
-    have hξ0 : 0 ≤ Real.log
-        (6 * (max (2 * (40 * (chainLRVelocity R J - 1)) / ΔE) 80) / 2 + 1) :=
-      Real.log_nonneg (by linarith)
+    have hξ0 : 0 ≤ Real.log (6 * s / 2 + 1) := Real.log_nonneg (by linarith only [hζ8])
     simp only [Nat.cast_one, Real.log_one, mul_zero, zero_add, Entropy.tailEntropyRemainder,
       one_pow, sub_self, Real.log_zero, add_zero] at hS hS0
     exfalso
-    linarith
+    linarith only [hS, hS0, hξ0]
   refine relent_of_projectorFactorization_of_le_entropy hq hΩ hcl hξ hC₁ (fun m _ ↦ ?_) hS
-  obtain ⟨OB, OL, OR, hF'⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c m
-  refine ⟨OB, OL, OR, hF'.mono (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)⟩
-  linarith
+  obtain ⟨OB, OL, OR, hFm⟩ := hF' m
+  refine ⟨OB, OL, OR, hFm.mono (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)⟩
+  linarith only [hC₁, hpow]
 
 
 /-- Matrix product state approximation with the printed entropy threshold and the
@@ -264,7 +264,7 @@ theorem exists_isOpenMPS_norm_sub_sq_le_of_isGapped_source (R : ℕ) :
   refine ⟨c₀, K, hc₀, hK, ?_⟩
   intro J ΔE hJ hΔ L q _ h hh hhJ E₀ Ω hΩ hgap hspan s ξ' C₁ Smax k' hk'
   have hs : 80 ≤ s := le_max_right _ _
-  have hξ : 0 < ξ' := by dsimp [ξ']; linarith
+  have hξ : 0 < ξ' := mul_pos (by norm_num) (by linarith only [hs])
   refine isOpenMPS_norm_sub_sq_le_of_isFactorizationAt_of_entropy hΩ hξ
     (fun j _ m _ ↦ ?_) (fun j _ ↦ ?_) hk'
   · obtain ⟨OB, OL, OR, hfac⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan j m
@@ -272,7 +272,9 @@ theorem exists_isOpenMPS_norm_sub_sq_le_of_isGapped_source (R : ℕ) :
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (exp_pos _).le)⟩
   · have hj := hS hJ hΔ h hh hhJ hΩ hgap hspan j
     calc exp (2 * ManyBody.regionEntropy (X := fun _ ↦ Fin q) Ω (interval L 0 j)) / 2
-        ≤ exp (2 * Smax) / 2 := by gcongr
+        ≤ exp (2 * Smax) / 2 :=
+          div_le_div_of_nonneg_right
+            (exp_le_exp.mpr (mul_le_mul_of_nonneg_left hj zero_le_two)) zero_le_two
       _ ≤ ⌈exp (2 * Smax) / 2⌉₊ := Nat.le_ceil _
 
 end Hastings

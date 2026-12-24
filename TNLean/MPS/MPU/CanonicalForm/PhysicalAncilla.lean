@@ -394,7 +394,7 @@ theorem doubleLayerTensor_tensorPhysicalId (U : MPOTensor d D) (p : ℕ) :
     · subst hab
       simp only [ite_true]
       refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [Finset.sum_eq_single a (fun c _ hca ↦ hz j c (Or.inl hca)) (by simp)]
+      rw [Fintype.sum_eq_single a (fun c hca ↦ hz j c (Or.inl hca))]
       ext x y
       simp [physicalAdjointTensor, tensorPhysicalId, Matrix.kroneckerMap_apply]
     · simp only [hab, ite_false]

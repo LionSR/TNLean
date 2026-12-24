@@ -373,10 +373,9 @@ private theorem cell_norm_ball (o : ℝ × ℝ) (ℓ : ℕ) (z : ℤ × ℤ) :
   rw [closure_dyadicCell]
   ext x
   simp only [Set.mem_ofPred_eq, Prod.norm_def, Real.norm_eq_abs, max_le_iff, abs_le,
-    Set.mem_prod, Set.mem_Icc]
-  dsimp [cellFanCenter]
-  constructor <;> intro h <;> constructor <;> constructor <;>
-    linarith [h.1.1, h.1.2, h.2.1, h.2.2]
+    Set.mem_prod, Set.mem_Icc, Prod.fst_sub, Prod.snd_sub, cellFanCenter]
+  refine and_congr (and_congr ?_ ?_) (and_congr ?_ ?_) <;> constructor <;> intro h <;>
+    linarith only [h]
 
 /-- The closed maximum-norm ball about a dyadic cell center is its closure.
 The maximum norm is the usual product norm on `ℝ × ℝ`.
@@ -449,8 +448,11 @@ private theorem sidePoint_mem_beltCellMarks (o : ℝ × ℝ) (ℓ : ℕ) (z : �
       | _ => (m, 0)
     apply Finset.mem_image.mpr
     refine ⟨p, Finset.mem_univ _, ?_⟩
-    fin_cases side <;> fin_cases m <;> apply Prod.ext <;>
-      norm_num [p, sidePoint, cellFanSideVector, cellFanCenter, smul_eq_mul] <;> ring
+    have hrev : ((2 - m : Fin 3).val : ℝ) = 2 - m.val := by fin_cases m <;> norm_num
+    fin_cases side <;> apply Prod.ext <;>
+      simp only [p, hrev, sidePoint, cellFanSideVector, cellFanCenter, Prod.fst_add, Prod.snd_add,
+        Prod.smul_fst, Prod.smul_snd, smul_eq_mul, Fin.val_zero, Fin.val_two, Nat.cast_zero,
+        Nat.cast_ofNat] <;> ring
   rcases hw with rfl | rfl | rfl
   · simpa using hmark 0
   · simpa using hmark 1

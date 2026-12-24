@@ -55,40 +55,28 @@ section DiscreteH2
 private theorem abs_arg_lt_pi_div_four_of_norm_sub_one_lt {z : ℂ}
     (hz : ‖z - 1‖ < 1 / 4) : |z.arg| < Real.pi / 4 := by
   have hre : 3 / 4 < z.re := by
-    have h1 : |z.re - 1| ≤ ‖z - 1‖ := by
-      simpa only [Complex.sub_re, Complex.one_re] using Complex.abs_re_le_norm (z - 1)
-    linarith [(abs_lt.mp (lt_of_le_of_lt h1 hz)).1]
+    have h1 : |z.re - 1| < 1 / 4 := (Complex.abs_re_le_norm (z - 1)).trans_lt hz
+    linarith [(abs_lt.mp h1).1]
   have him : |z.im| < 1 / 4 := by
-    have h1 : |z.im| ≤ ‖z - 1‖ := by
-      simpa only [Complex.sub_im, Complex.one_im, sub_zero] using Complex.abs_im_le_norm (z - 1)
-    exact lt_of_le_of_lt h1 hz
-  have hre_pos : 0 < z.re := by linarith
-  have hnorm_gt : 3 / 4 < ‖z‖ :=
-    lt_of_lt_of_le hre ((le_abs_self z.re).trans (Complex.abs_re_le_norm z))
-  have hnorm_pos : 0 < ‖z‖ := by linarith
-  have harg : z.arg = Real.arcsin (z.im / ‖z‖) := by
-    rw [Complex.arg, ite_eq_left hre_pos.le]
-  rw [harg]
-  have hdiv : |z.im / ‖z‖| < 1 / 2 := by
-    rw [abs_div, abs_of_pos hnorm_pos, div_lt_iff₀ hnorm_pos]
+    have h1 : |(z - 1).im| < 1 / 4 := (Complex.abs_im_le_norm (z - 1)).trans_lt hz
+    rwa [Complex.sub_im, Complex.one_im, sub_zero] at h1
+  have hnorm : 3 / 4 < ‖z‖ := hre.trans_le (Complex.re_le_norm z)
+  have hnorm_pos : 0 < ‖z‖ := lt_trans (by norm_num) hnorm
+  have hdiv : |z.im / ‖z‖| < Real.sin (Real.pi / 6) := by
+    rw [Real.sin_pi_div_six, abs_div, abs_of_pos hnorm_pos, div_lt_iff₀ hnorm_pos]
     linarith
   have hpi : 0 < Real.pi := Real.pi_pos
-  have hsin_lt : |z.im / ‖z‖| < Real.sin (Real.pi / 6) := by
-    simpa only [Real.sin_pi_div_six] using hdiv
-  rw [abs_lt] at hsin_lt ⊢
-  have hlt1 : -(Real.pi / 6) < Real.arcsin (z.im / ‖z‖) := by
-    have h1 : Real.arcsin (-(Real.sin (Real.pi / 6))) < Real.arcsin (z.im / ‖z‖) :=
-      Real.arcsin_lt_arcsin (by rw [Real.sin_pi_div_six]; norm_num) hsin_lt.1
-        (by rw [Real.sin_pi_div_six] at hsin_lt; linarith)
-    rw [Real.arcsin_neg, Real.arcsin_sin (by linarith) (by linarith)] at h1
-    exact h1
-  have hlt2 : Real.arcsin (z.im / ‖z‖) < Real.pi / 6 := by
-    have h2 : Real.arcsin (z.im / ‖z‖) < Real.arcsin (Real.sin (Real.pi / 6)) :=
-      Real.arcsin_lt_arcsin (by rw [Real.sin_pi_div_six] at hsin_lt; linarith) hsin_lt.2
-        (by rw [Real.sin_pi_div_six]; norm_num)
-    rw [Real.arcsin_sin (by linarith) (by linarith)] at h2
-    exact h2
-  constructor <;> linarith
+  have h64 : Real.pi / 6 < Real.pi / 4 := div_lt_div_of_pos_left hpi (by norm_num) (by norm_num)
+  have h62 : Real.pi / 6 < Real.pi / 2 := div_lt_div_of_pos_left hpi (by norm_num) (by norm_num)
+  have h60 : 0 < Real.pi / 6 := div_pos hpi (by norm_num)
+  have h20 : 0 < Real.pi / 2 := div_pos hpi (by norm_num)
+  rw [Complex.arg, ite_eq_left ((by norm_num : (0 : ℝ) ≤ 3 / 4).trans hre.le)]
+  refine (abs_lt.mpr ⟨?_, ?_⟩).trans h64
+  · refine (Real.lt_arcsin_iff_sin_lt' ⟨neg_le_neg h62.le, (neg_neg_of_pos h60).trans h20⟩).mpr ?_
+    rw [Real.sin_neg]
+    exact (abs_lt.mp hdiv).1
+  · exact (Real.arcsin_lt_iff_lt_sin' ⟨(neg_neg_of_pos h20).trans h60, h62.le⟩).mpr
+      (abs_lt.mp hdiv).2
 
 /-- Any sequence of finite-group scalar two-cocycles converging pointwise to one is eventually
 a two-coboundary. -/

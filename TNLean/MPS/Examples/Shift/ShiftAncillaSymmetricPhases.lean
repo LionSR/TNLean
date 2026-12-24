@@ -92,15 +92,14 @@ private theorem diagCollapseGauge_mul_inv [NeZero D₀] (S : Finset (Fin D₀)) 
   by_cases ha : a = 0
   · subst ha; by_cases hb : b = 0
     · subst hb
-      rw [Finset.sum_eq_single (0 : Fin D₀) (fun c _ hc ↦ by simp [diagCollapseGaugeInv, hc])
-        (by simp)]
+      rw [Fintype.sum_eq_single (0 : Fin D₀) (fun c hc ↦ by simp [diagCollapseGaugeInv, hc])]
       simp [diagCollapseGauge, diagCollapseGaugeInv]
     · by_cases hbS : b ∈ S
       · rw [sum_eq_pair_of_ne hb _ (fun c hc0 hcb ↦ by simp [diagCollapseGaugeInv, hc0, hcb])]
         simp [diagCollapseGauge, diagCollapseGaugeInv, Ne.symm hb, hbS]
-      · rw [Finset.sum_eq_single b (fun c _ hc ↦ by simp [diagCollapseGaugeInv, hc, hbS]) (by simp)]
+      · rw [Fintype.sum_eq_single b (fun c hc ↦ by simp [diagCollapseGaugeInv, hc, hbS])]
         simp [diagCollapseGauge, diagCollapseGaugeInv, Ne.symm hb, hbS]
-  · rw [Finset.sum_eq_single a (fun c _ hc ↦ by simp [diagCollapseGauge, ha, Ne.symm hc]) (by simp)]
+  · rw [Fintype.sum_eq_single a (fun c hc ↦ by simp [diagCollapseGauge, ha, Ne.symm hc])]
     simp [diagCollapseGauge, diagCollapseGaugeInv, ha]
 
 private theorem diagCollapseGauge_rankOne_mul_inv [NeZero D₀] {S : Finset (Fin D₀)} (h0 : 0 ∈ S)
@@ -111,13 +110,12 @@ private theorem diagCollapseGauge_rankOne_mul_inv [NeZero D₀] {S : Finset (Fin
       (diagCollapseGauge S *
           Matrix.of (fun u v : Fin D₀ ↦ if v ∈ S ∧ u = x then (1 : ℂ) else 0)) p r =
         if r ∈ S then diagCollapseGauge S p x else 0 := fun p r ↦ by
-    rw [Matrix.mul_apply, Finset.sum_eq_single x (fun c _ hc ↦ by simp [hc]) (by simp)]
+    rw [Matrix.mul_apply, Fintype.sum_eq_single x (fun c hc ↦ by simp [hc])]
     by_cases hr : r ∈ S <;> simp [hr]
   rw [Matrix.mul_apply]; simp_rw [hPM]
   by_cases hb : b = 0
   · subst hb
-    rw [Finset.sum_eq_single (0 : Fin D₀) (fun c _ hc ↦ by simp [diagCollapseGaugeInv, hc])
-      (by simp)]
+    rw [Fintype.sum_eq_single (0 : Fin D₀) (fun c hc ↦ by simp [diagCollapseGaugeInv, hc])]
     simp [diagCollapseGaugeInv, h0]
   · rw [ite_eq_right (fun h ↦ absurd h hb)]
     by_cases hbS : b ∈ S
@@ -359,10 +357,10 @@ private theorem ancillaLocalPath_one_apply (d : ℕ) (i₁ i₂ ia j₁ j₂ ja 
       Matrix.kroneckerMap_apply, Matrix.one_apply, Matrix.swapPath_one, Matrix.swapMatrix_apply]
     by_cases h₁ : i₁ = k₁ <;> by_cases h₂ : i₂ = ka <;> by_cases h₃ : ia = k₂ <;> simp [h₁, h₂, h₃]
   rw [ancillaLocalPath, hswap1, Matrix.mul_apply,
-    Finset.sum_eq_single (tripleEquiv d ((i₁, ia), i₂)) (fun k _ hk ↦ by
+    Fintype.sum_eq_single (tripleEquiv d ((i₁, ia), i₂)) (fun k hk ↦ by
       obtain ⟨⟨⟨k₁, k₂⟩, ka⟩, rfl⟩ := (tripleEquiv d).surjective k; rw [h2a]
       have hne : ¬(i₁ = k₁ ∧ i₂ = ka ∧ ia = k₂) := by rintro ⟨rfl, rfl, rfl⟩; exact hk rfl
-      simp [hne]) (by simp), h2a]
+      simp [hne]), h2a]
   simp only [tripleEquiv, Equiv.trans_apply, Equiv.prodCongr_apply, Equiv.refl_apply,
     Prod.map_apply, physicalIdMatrix_apply, shiftPhysicalSwap_apply, and_self, ↓reduceIte, one_mul]
   by_cases h₁ : i₁ = j₂ <;> by_cases h₂ : i₂ = ja <;> by_cases h₃ : ia = j₁ <;> simp [h₁, h₂, h₃]
@@ -453,7 +451,7 @@ theorem mpo_ancillaCrossSandwich (d : ℕ) (G H : Matrix (Fin d × Fin d) (Fin d
     intro k
     let k' : Fin N → Fin (d * d * d) := fun n ↦
       tripleEquiv d (((k n).divNat.modNat, (k n).divNat.divNat), (k n).modNat)
-    rw [Matrix.mul_apply, Finset.sum_eq_single k' (fun m _ hm ↦ by
+    rw [Matrix.mul_apply, Fintype.sum_eq_single k' (fun m hm ↦ by
         obtain ⟨n, hn⟩ := Function.ne_iff.mp hm
         have h0 : (Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) k m = 0 := by
           rw [Matrix.piKronecker_apply]; refine Finset.prod_eq_zero (Finset.mem_univ n) ?_
@@ -464,7 +462,7 @@ theorem mpo_ancillaCrossSandwich (d : ℕ) (G H : Matrix (Fin d × Fin d) (Fin d
           · exfalso; apply hn; rw [← tripleEquiv_symm_eq (m n)]
             simp only [k', ← h12.1, ← h12.2, ← h3]
           all_goals simp
-        rw [h0, zero_mul]) (by simp)]
+        rw [h0, zero_mul])]
     have hswap : (Matrix.piKronecker fun _ : Fin N ↦ ancillaSwapMatrix d d) k k' = 1 := by
       rw [Matrix.piKronecker_apply]; refine Finset.prod_eq_one fun n _ ↦ ?_
       nth_rewrite 1 [← tripleEquiv_symm_eq (k n)]
@@ -472,12 +470,12 @@ theorem mpo_ancillaCrossSandwich (d : ℕ) (G H : Matrix (Fin d × Fin d) (Fin d
     rw [hswap, one_mul]
   rw [Matrix.mul_assoc, Matrix.mul_apply]; simp_rw [hmid, ancillaCrossLayer_apply]
   rw [← (configTripleEquiv N d).sum_comp, Fintype.sum_prod_type, Fintype.sum_prod_type,
-    Finset.sum_eq_single (fun n ↦ (τ n).divNat.modNat) (fun k₁ _ hk₁ ↦
+    Fintype.sum_eq_single (fun n ↦ (τ n).divNat.modNat) (fun k₁ hk₁ ↦
       Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [configTripleEquiv, tripleEquiv, hk₁]) (by simp),
-    Finset.sum_eq_single (fun n ↦ (σ n).divNat.modNat) (fun k₂ _ hk₂ ↦
+        simp [configTripleEquiv, tripleEquiv, hk₁]),
+    Fintype.sum_eq_single (fun n ↦ (σ n).divNat.modNat) (fun k₂ hk₂ ↦
       Finset.sum_eq_zero fun _ _ ↦ by
-        simp [configTripleEquiv, tripleEquiv, Ne.symm hk₂]) (by simp),
+        simp [configTripleEquiv, tripleEquiv, Ne.symm hk₂]),
     Fintype.prod_sum]
   refine Finset.sum_congr rfl fun ka _ ↦ ?_
   simp [configTripleEquiv, tripleEquiv, Finset.prod_mul_distrib]
@@ -594,10 +592,10 @@ private theorem ketLeftMul_shiftPhysicalSwap_apply' {d D : ℕ} (U : MPOTensor (
     ketLeftMul U (shiftPhysicalSwap d) (finProdFinEquiv (i₁, i₂), j) α β =
       U (finProdFinEquiv (i₂, i₁), j) α β := by
   simp only [ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single (finProdFinEquiv (i₂, i₁)) (fun k _ hk ↦ by
+  rw [Fintype.sum_eq_single (finProdFinEquiv (i₂, i₁)) (fun k hk ↦ by
       obtain ⟨⟨k₁, k₂⟩, rfl⟩ := finProdFinEquiv.surjective k
       have hne : ¬(i₁ = k₂ ∧ i₂ = k₁) := fun ⟨h1, h2⟩ ↦ hk (by simp [h1, h2])
-      simp [shiftPhysicalSwap_apply, hne]) (by simp)]
+      simp [shiftPhysicalSwap_apply, hne])]
   simp [shiftPhysicalSwap_apply]
 
 /-- Endpoint `x = 0`: `ancillaCrossSandwich d 1 1` reduces in `SameMPOSet` to the bond padding of
@@ -632,7 +630,7 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_zero (d : ℕ) [NeZero d] :
       (∑ ka : Fin d, (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (ia, q₁) (ka, s₁) *
         (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) (ka, s₂) (ja, q₂)) =
         if ia = ja ∧ q₁ = s₁ ∧ q₂ = s₂ then 1 else 0 := fun ia ja q₁ q₂ s₁ s₂ ↦ by
-    rw [Finset.sum_eq_single ia (fun ka _ hka ↦ by simp [Matrix.one_apply, Ne.symm hka]) (by simp)]
+    rw [Fintype.sum_eq_single ia (fun ka hka ↦ by simp [Matrix.one_apply, Ne.symm hka])]
     simp only [Matrix.one_apply, Prod.mk.injEq, true_and]
     by_cases h1 : ia = ja <;> by_cases h2 : q₁ = s₁ <;> by_cases h3 : q₂ = s₂ <;>
       simp [h1, h2, h3, eq_comm]
@@ -695,23 +693,22 @@ private theorem joinedIn_sameMPOSet_ancillaEndpoint_one (d : ℕ) [NeZero d] :
     intro i₁ i₂ ia j₁ j₂ ja α β
     simp only [ancillaDaggerPath, Matrix.swapPath_one, Matrix.swapMatrix_conjTranspose,
       braRightMul, ketLeftMul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single (tripleEquiv d ((ja, j₁), j₂)) (fun k _ hk ↦ by
+    rw [Fintype.sum_eq_single (tripleEquiv d ((ja, j₁), j₂)) (fun k hk ↦ by
         obtain ⟨⟨⟨k₁, k₂⟩, ka⟩, rfl⟩ := (tripleEquiv d).surjective k
         have hne : ¬(j₁ = k₂ ∧ j₂ = ka ∧ ja = k₁) := fun ⟨h1, h2, h3⟩ ↦ hk (by simp [h1, h2, h3])
-        simp [Matrix.conjTranspose_apply, ancillaLocalPath_one_apply, hne]) (by simp)]
+        simp [Matrix.conjTranspose_apply, ancillaLocalPath_one_apply, hne])]
     simp only [Matrix.conjTranspose_apply, ancillaLocalPath_one_apply, and_self, ↓reduceIte,
       star_one, one_mul]
-    rw [Finset.sum_eq_single (tripleEquiv d ((ia, i₁), i₂)) (fun k _ hk ↦ by
+    rw [Fintype.sum_eq_single (tripleEquiv d ((ia, i₁), i₂)) (fun k hk ↦ by
         obtain ⟨⟨⟨k₁, k₂⟩, ka⟩, rfl⟩ := (tripleEquiv d).surjective k
         have hne : ¬(i₁ = k₂ ∧ i₂ = ka ∧ ia = k₁) := fun ⟨h1, h2, h3⟩ ↦ hk (by simp [h1, h2, h3])
-        simp [ancillaLocalPath_one_apply, hne]) (by simp)]
+        simp [ancillaLocalPath_one_apply, hne])]
     simp [ancillaLocalPath_one_apply]
   have hsumS : ∀ i₂ j₂ q₁ q₂ s₁ s₂ : Fin d,
       (∑ ka : Fin d, Matrix.swapMatrix d (i₂, q₁) (ka, s₁) *
         Matrix.swapMatrix d (ka, s₂) (j₂, q₂)) =
         if i₂ = s₁ ∧ j₂ = s₂ ∧ q₁ = q₂ then 1 else 0 := fun i₂ j₂ q₁ q₂ s₁ s₂ ↦ by
-    rw [Finset.sum_eq_single q₁ (fun ka _ hka ↦ by simp [Matrix.swapMatrix_apply, Ne.symm hka])
-      (by simp)]
+    rw [Fintype.sum_eq_single q₁ (fun ka hka ↦ by simp [Matrix.swapMatrix_apply, Ne.symm hka])]
     simp only [Matrix.swapMatrix_apply]
     by_cases h1 : i₂ = s₁ <;> by_cases h2 : j₂ = s₂ <;> by_cases h3 : q₁ = q₂ <;>
       simp [h1, h2, h3, eq_comm]

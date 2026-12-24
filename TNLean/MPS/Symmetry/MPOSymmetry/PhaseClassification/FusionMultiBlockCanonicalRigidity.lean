@@ -203,7 +203,7 @@ theorem multiBlockMatBlockTrace_normalized_one (hN : IsFusionRing Nf e dual)
       Matrix.trace, Matrix.diag_apply, Finset.mul_sum]
     refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun x _ ↦
       Finset.sum_congr rfl fun l₁ _ ↦ ?_
-    rw [Finset.sum_eq_single l₁ (fun l₂ _ hl ↦ by simp [Ne.symm hl]) (by simp)]; simp
+    rw [Fintype.sum_eq_single l₁ (fun l₂ hl ↦ by simp [Ne.symm hl])]; simp
   rw [htr, inv_mul_cancel₀ (hDim t)]
 
 /-- **Normalized canonical matrix cointegral identity:** for every

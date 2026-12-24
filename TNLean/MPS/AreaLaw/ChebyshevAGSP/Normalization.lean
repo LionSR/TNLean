@@ -109,7 +109,7 @@ private theorem aklv_normalization_bond_data {L q a s : ℕ}
   apply Finset.sum_congr rfl
   intro i _
   have hi := i.isLt
-  split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
+  split_ifs <;> first | (simp only [add_zero, zero_add]; done) | (exfalso; omega)
 
 open Classical in
 /-- The original three disjoint bulk minima and a normalized ground vector of the
@@ -216,7 +216,10 @@ theorem aklv_two_block_exterior_data {L q a s : ℕ}
       a + s - 1 ≤ i.val ∧ i.val + 1 < L), Φ.term i) = Φ.term ir +
       (∑ i ∈ Finset.univ.filter (fun i : Fin (L - 1) ↦
         a + s ≤ i.val ∧ i.val + 1 < L), Φ.term i)
-    rw [hrset, Finset.sum_insert (by simp [ir]; omega)]
+    refine (congrArg (fun S ↦ ∑ i ∈ S, Φ.term i) hrset).trans (Finset.sum_insert fun h ↦ ?_)
+    have hle := (Finset.mem_filter.mp h).2.1
+    dsimp only [ir] at hle
+    omega
   have hsupport (j : Fin 3) : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
       (C j) (interval L ((![0, a + 2, a + s - 1, L] : Fin 4 → ℕ) j.castSucc)
         ((![0, a + 2, a + s - 1, L] : Fin 4 → ℕ) j.succ)) := by
@@ -597,7 +600,7 @@ private theorem aklv_clipped_hamiltonian_formula {L q a s : ℕ}
       ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    split_ifs <;> first | (exfalso; omega) | simp only [add_zero, zero_add]
+    split_ifs <;> first | (simp only [add_zero, zero_add]; done) | (exfalso; omega)
   change (∑ j, ((if j ∈ (Finset.univ : Finset (Fin 2)).image
       (fun j ↦ (⟨2 * j.val, by omega⟩ : Fin 3)) then F j else C j) -
       (e j : ℂ) • 1)) + _ = _

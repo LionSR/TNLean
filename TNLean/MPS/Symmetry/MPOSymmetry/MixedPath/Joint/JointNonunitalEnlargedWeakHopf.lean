@@ -434,8 +434,8 @@ theorem enlargedNonunitalWeakHopfRep_mpo_eq_sum
     simp only [mixedBlockSelector, Matrix.sum_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
       Equiv.symm_apply_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
       Matrix.sigmaBlockInclusion, Matrix.one_apply, Equiv.apply_eq_iff_eq]
-    rw [Finset.sum_eq_single a
-      (fun c _ hca ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hca]) (by simp)]
+    rw [Fintype.sum_eq_single a
+      (fun c hca ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm hca])]
     by_cases hab : a = b
     · subst hab; simp
     · simp [hab, Ne.symm hab]

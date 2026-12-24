@@ -156,7 +156,7 @@ private theorem wordTupleSpanTop_of_forall_exists_mem (A : (k : Fin r) → MPTen
   refine eq_top_iff.2 fun M _ ↦ ?_
   choose N hN hNk hNj using h
   have hM : M = ∑ k, N k (M k) := funext fun j ↦ by
-    rw [Finset.sum_apply, Finset.sum_eq_single j (fun k _ hk ↦ hNj k (M k) j hk.symm) (by simp),
+    rw [Finset.sum_apply, Fintype.sum_eq_single j (fun k hk ↦ hNj k (M k) j hk.symm),
       hNk]
   exact hM ▸ Submodule.sum_mem _ fun k _ ↦ hN k (M k)
 

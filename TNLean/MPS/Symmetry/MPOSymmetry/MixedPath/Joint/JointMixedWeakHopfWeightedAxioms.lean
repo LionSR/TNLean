@@ -56,10 +56,6 @@ private theorem sum_inner_star {ι m n : Type*} [Fintype ι] [Fintype m] [Fintyp
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm.trans <|
     Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum _ _ _).symm
 
-private def physSector {d₀ d₁ s : ℕ} {D₀ D₁ : Fin s → ℕ} :
-    JointMixedPhysical d₀ d₁ D₀ D₁ → Fin 4
-  | .inl _ => 0 | .inr (.inl _) => 1 | .inr (.inr (.inl _)) => 2 | .inr (.inr (.inr _)) => 3
-
 private theorem weightedMPO_entry' {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a p q α β) :
     weightedJointMixedMPO B w a (Fintype.equivFin _ p, Fintype.equivFin _ q)
@@ -68,14 +64,150 @@ private theorem weightedMPO_entry' {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → 
         (B.WA₀ a) (B.WA₁ a) p q α β := by
   simp [weightedJointMixedMPO, jointWeightScale, jointMixedMPO_equivFin]
 
+private theorem weightedMPO_equivFin {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+    (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r)
+    (p q : JointMixedPhysical d₀ d₁ D₀ D₁) :
+    weightedJointMixedMPO B w a (Fintype.equivFin _ p, Fintype.equivFin _ q) =
+      (((Real.sqrt (jointPhysWeight w q / jointPhysWeight w p) : ℝ) : ℂ) •
+        jointMixedMPOLetter (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a) (B.WA₁ a) p q).submatrix
+          finSumFinEquiv.symm finSumFinEquiv.symm := by
+  ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
+  obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
+  rw [weightedMPO_entry', Matrix.submatrix_apply, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+  rfl
+
 private theorem weightedMPO_zero_of_sector_ne' {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
     (B : JointMixedFusionBase r s d₀ d₁ D₀ D₁) (w : Fin s → ℝ) (a : Fin r)
-    {p q : JointMixedPhysical d₀ d₁ D₀ D₁} (hne : physSector p ≠ physSector q) :
+    {p q : JointMixedPhysical d₀ d₁ D₀ D₁} (hne : jointSector p ≠ jointSector q) :
     weightedJointMixedMPO B w a (Fintype.equivFin _ p, Fintype.equivFin _ q) = 0 := by
-  ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
-  obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y; rw [weightedMPO_entry', Matrix.zero_apply]
-  rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;> rcases q with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-    first | exact (hne rfl).elim | exact mul_zero _
+  rw [weightedMPO_equivFin, jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ hne, smul_zero]
+  rfl
+
+/-- A sum over the joint physical alphabet of a function supported on the sector of `p` is a sum
+over that sector. -/
+private theorem sum_eq_sum_sector {X : Type*} [AddCommMonoid X] {s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+    (p : JointMixedPhysical d₀ d₁ D₀ D₁) (F : JointMixedPhysical d₀ d₁ D₀ D₁ → X)
+    (hF : ∀ k, jointSector k ≠ jointSector p → F k = 0) :
+    ∑ k, F k = match p with
+      | .inl _ => ∑ k, F (.inl k)
+      | .inr (.inl _) => ∑ k, F (.inr (.inl k))
+      | .inr (.inr (.inl _)) => ∑ k, F (.inr (.inr (.inl k)))
+      | .inr (.inr (.inr _)) => ∑ k, F (.inr (.inr (.inr k))) := by
+  rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
+  rcases p with p | p | p | p
+  · rw [Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inl k)) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inr (.inl k))) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inr (.inr k))) nofun, add_zero, add_zero, add_zero]
+  · rw [Finset.sum_eq_zero fun k _ ↦ hF (.inl k) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inr (.inl k))) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inr (.inr k))) nofun, zero_add, add_zero, add_zero]
+  · rw [Finset.sum_eq_zero fun k _ ↦ hF (.inl k) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inl k)) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inr (.inr k))) nofun, zero_add, zero_add, add_zero]
+  · rw [Finset.sum_eq_zero fun k _ ↦ hF (.inl k) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inl k)) nofun,
+      Finset.sum_eq_zero fun k _ ↦ hF (.inr (.inr (.inl k))) nofun, zero_add, zero_add, zero_add]
+
+private theorem sum_fromBlocks {κ l m n o : Type*} [Fintype κ] (A : κ → Matrix n l ℂ)
+    (B : κ → Matrix n m ℂ) (C : κ → Matrix o l ℂ) (E : κ → Matrix o m ℂ) :
+    ∑ k, Matrix.fromBlocks (A k) (B k) (C k) (E k) =
+      Matrix.fromBlocks (∑ k, A k) (∑ k, B k) (∑ k, C k) (∑ k, E k) := by
+  ext (i | i) (j | j) <;> simp only [Matrix.sum_apply, Matrix.fromBlocks_apply₁₁,
+    Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂]
+
+private theorem submatrix_sum_finSumFinEquiv {κ : Type*} [Fintype κ] {m n : ℕ}
+    (A : κ → Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℂ) :
+    ∑ k, (A k).submatrix finSumFinEquiv.symm finSumFinEquiv.symm =
+      (∑ k, A k).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := by
+  ext i j
+  simp only [Matrix.sum_apply, Matrix.submatrix_apply]
+
+section SectorIsometry
+
+variable {s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ} {m₀ m₁ : Type*} [Fintype m₀] [Fintype m₁]
+  [DecidableEq m₀] [DecidableEq m₁]
+  {L : JointMixedPhysical d₀ d₁ D₀ D₁ → JointMixedPhysical d₀ d₁ D₀ D₁ →
+    Matrix (m₀ ⊕ m₁) (m₀ ⊕ m₁) ℂ}
+  {T₀ : Fin d₀ → Fin d₀ → Matrix m₀ m₀ ℂ} {T₁ : Fin d₁ → Fin d₁ → Matrix m₁ m₁ ℂ}
+  {X : (x : Fin s) × (Fin (D₀ x) × Fin (D₁ x)) → (x : Fin s) × (Fin (D₀ x) × Fin (D₁ x)) →
+    Matrix m₀ m₁ ℂ}
+  {Y : (x : Fin s) × (Fin (D₁ x) × Fin (D₀ x)) → (x : Fin s) × (Fin (D₁ x) × Fin (D₀ x)) →
+    Matrix m₁ m₀ ℂ}
+
+/-- A family of letters that preserves the sector and is row-orthonormal in each sector is
+row-orthonormal, with the projector onto the left endpoint of the sector as its norm. -/
+private theorem sum_mul_conjTranspose_of_sector
+    (h : ∀ p q, jointSector p ≠ jointSector q → L p q = 0)
+    (h₀ : ∀ i j, L (.inl i) (.inl j) = Matrix.fromBlocks (T₀ i j) 0 0 0)
+    (h₁ : ∀ i j, L (.inr (.inr (.inr i))) (.inr (.inr (.inr j))) =
+      Matrix.fromBlocks 0 0 0 (T₁ i j))
+    (hX : ∀ i j, L (.inr (.inl i)) (.inr (.inl j)) = Matrix.fromBlocks 0 (X i j) 0 0)
+    (hY : ∀ i j, L (.inr (.inr (.inl i))) (.inr (.inr (.inl j))) =
+      Matrix.fromBlocks 0 0 (Y i j) 0)
+    (hT₀ : ∀ i j, ∑ k, T₀ i k * (T₀ j k)ᴴ = if i = j then 1 else 0)
+    (hT₁ : ∀ i j, ∑ k, T₁ i k * (T₁ j k)ᴴ = if i = j then 1 else 0)
+    (hX' : ∀ i j, ∑ k, X i k * (X j k)ᴴ = if i = j then 1 else 0)
+    (hY' : ∀ i j, ∑ k, Y i k * (Y j k)ᴴ = if i = j then 1 else 0)
+    (p q : JointMixedPhysical d₀ d₁ D₀ D₁) :
+    ∑ k, L p k * (L q k)ᴴ = if p = q then
+      if jointPhysLeftSide p then Matrix.fromBlocks 0 0 0 1 else Matrix.fromBlocks 1 0 0 0
+      else 0 := by
+  by_cases hsec : jointSector p = jointSector q
+  · refine (sum_eq_sum_sector p _ fun k hk ↦ by rw [h p k hk.symm, Matrix.zero_mul]).trans ?_
+    rcases p with p | p | p | p <;> rcases q with q | q | q | q <;>
+      cases hsec
+    · simp only [h₀, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply,
+        Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, add_zero, sum_fromBlocks,
+        Finset.sum_const_zero, hT₀, Sum.inl.injEq, jointPhysLeftSide]
+      split_ifs <;> first | rfl | contradiction | exact Matrix.fromBlocks_zero
+    · simp only [hX, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply,
+        Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, zero_add, add_zero,
+        sum_fromBlocks, Finset.sum_const_zero, hX', Sum.inl.injEq, Sum.inr.injEq,
+        jointPhysLeftSide]
+      split_ifs <;> first | rfl | contradiction | exact Matrix.fromBlocks_zero
+    · simp only [hY, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply,
+        Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, add_zero,
+        sum_fromBlocks, Finset.sum_const_zero, hY', Sum.inl.injEq, Sum.inr.injEq,
+        jointPhysLeftSide]
+      split_ifs <;> first | rfl | exact Matrix.fromBlocks_zero
+    · simp only [h₁, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply,
+        Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, zero_add, sum_fromBlocks,
+        Finset.sum_const_zero, hT₁, Sum.inr.injEq, jointPhysLeftSide]
+      split_ifs <;> first | rfl | exact Matrix.fromBlocks_zero
+  · rw [ite_eq_right fun hpq ↦ hsec (congrArg jointSector hpq)]
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    by_cases hk : jointSector p = jointSector k
+    · rw [h q k fun hq ↦ hsec (hk.trans hq.symm), Matrix.conjTranspose_zero, Matrix.mul_zero]
+    · rw [h p k hk, Matrix.zero_mul]
+
+/-- The corresponding statement for columns in the two endpoint sectors. -/
+private theorem sum_conjTranspose_mul_of_sector
+    (h : ∀ p q, jointSector p ≠ jointSector q → L p q = 0)
+    (h₀ : ∀ i j, L (.inl i) (.inl j) = Matrix.fromBlocks (T₀ i j) 0 0 0)
+    (h₁ : ∀ i j, L (.inr (.inr (.inr i))) (.inr (.inr (.inr j))) =
+      Matrix.fromBlocks 0 0 0 (T₁ i j))
+    (hT₀ : ∀ i j, ∑ k, (T₀ k i)ᴴ * T₀ k j = if i = j then 1 else 0)
+    (hT₁ : ∀ i j, ∑ k, (T₁ k i)ᴴ * T₁ k j = if i = j then 1 else 0)
+    {p q : JointMixedPhysical d₀ d₁ D₀ D₁}
+    (h03 : jointSector p = .s00 ∨ jointSector p = .s11) (hsec : jointSector p = jointSector q) :
+    ∑ k, (L k p)ᴴ * L k q = if p = q then
+      if jointPhysRightSide p then Matrix.fromBlocks 0 0 0 1 else Matrix.fromBlocks 1 0 0 0
+      else 0 := by
+  refine (sum_eq_sum_sector p _ fun k hk ↦ by
+    rw [h k p hk, Matrix.conjTranspose_zero, Matrix.zero_mul]).trans ?_
+  rcases p with p | p | p | p <;> rcases q with q | q | q | q <;>
+    first | (rcases h03 with h03 | h03 <;> cases h03; done) | cases hsec
+  · simp only [h₀, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply,
+      Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, add_zero, sum_fromBlocks,
+      Finset.sum_const_zero, hT₀, Sum.inl.injEq, jointPhysRightSide]
+    split_ifs <;> first | rfl | contradiction | exact Matrix.fromBlocks_zero
+  · simp only [h₁, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_multiply,
+      Matrix.conjTranspose_zero, Matrix.mul_zero, Matrix.zero_mul, zero_add, sum_fromBlocks,
+      Finset.sum_const_zero, hT₁, Sum.inr.injEq, jointPhysRightSide]
+    split_ifs <;> first | rfl | exact Matrix.fromBlocks_zero
+
+end SectorIsometry
+
 end Aux
 
 /-- Weighted unitary Frobenius reciprocity data on `JointMixedFusionBase` with positive weights
@@ -379,68 +511,68 @@ theorem oneSiteIsometry_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRe
         (jointPhysRightSide ((Fintype.equivFin _).symm i)) a else 0) := by
   let T := weightedJointMixedMPO B w; let e := Fintype.equivFin (JointMixedPhysical d₀ d₁ D₀ D₁)
   let P := mixedSectorProj B.χ₀ B.χ₁
-  have hite {m : ℕ} {Q : Prop} [Decidable Q] {A : Matrix (Fin m) (Fin m) ℂ}
-      (h : A = if Q then 1 else 0) (i j : Fin m) :
-      A i j = if Q then if i = j then 1 else 0 else 0 := by
-    have h' := congrFun (congrFun h i) j
-    rw [apply_ite (fun M : Matrix (Fin m) (Fin m) ℂ ↦ M i j)] at h'
-    simpa only [Matrix.one_apply, Matrix.zero_apply] using h'
+  let L (a : Fin r) (p q : JointMixedPhysical d₀ d₁ D₀ D₁) :=
+    ((Real.sqrt (jointPhysWeight w q / jointPhysWeight w p) : ℝ) : ℂ) •
+      jointMixedMPOLetter (B.O₀ a) (B.O₁ a) (B.VA₀ a) (B.VA₁ a) (B.WA₀ a) (B.WA₁ a) p q
+  have hL (a p q) (h : jointSector p ≠ jointSector q) : L a p q = 0 := by
+    dsimp only [L]
+    rw [jointMixedMPOLetter_eq_zero_of_sector_ne _ _ _ _ _ _ h, smul_zero]
+  have hL₀ (a i j) : L a (.inl i) (.inl j) = Matrix.fromBlocks (B.O₀ a (i, j)) 0 0 0 := by
+    simp only [L, jointPhysWeight, div_one, Real.sqrt_one, Complex.ofReal_one, one_smul,
+      jointMixedMPOLetter_left]
+  have hL₁ (a i j) : L a (.inr (.inr (.inr i))) (.inr (.inr (.inr j))) =
+      Matrix.fromBlocks 0 0 0 (B.O₁ a (i, j)) := by
+    simp only [L, jointPhysWeight, div_one, Real.sqrt_one, Complex.ofReal_one, one_smul,
+      jointMixedMPOLetter_right]
+  have hT (a p q) : T a (e p, e q) =
+      (L a p q).submatrix finSumFinEquiv.symm finSumFinEquiv.symm := weightedMPO_equivFin B w a p q
   have hRow : ∀ a i j, ∑ k, T a (i, k) * (T a (j, k))ᴴ =
       if i = j then P (jointPhysLeftSide (e.symm i)) a else 0 := fun a i j ↦ by
     obtain ⟨p, rfl⟩ := e.surjective i; obtain ⟨q, rfl⟩ := e.surjective j; rw [← e.sum_comp]
-    by_cases hsec : physSector p = physSector q
-    · ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
-      obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
-      rw [apply_ite (fun M : Matrix _ _ ℂ ↦ M (finSumFinEquiv α) (finSumFinEquiv β)),
-        Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
-      simp only [T, P, e, Matrix.mul_apply, Matrix.conjTranspose_apply, ← finSumFinEquiv.sum_comp,
-        Fintype.sum_sum_type, weightedMPO_entry', mixedSectorProj, Matrix.submatrix_apply,
-        Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
-      rcases p with p₀ | ⟨y, r₁, s₁⟩ | ⟨y, r₁, s₁⟩ | p₁ <;>
-        rcases q with q₀ | ⟨y', r₂, s₂⟩ | ⟨y', r₂, s₂⟩ | q₁ <;>
-        first | (simp [physSector] at hsec; done) |
-          (rcases α with α | α <;> rcases β with β | β <;> simp only [jointPhysLeftSide,
-            jointMixedMPOLetter, jointPhysWeight, div_one, Real.sqrt_one, Complex.ofReal_one,
-            one_mul, zero_mul, mul_zero, star_zero, Finset.sum_const_zero, add_zero, zero_add,
-            Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-            Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.one_apply, Bool.false_eq_true,
-            ↓reduceIte, Sum.inl.injEq, Sum.inr.injEq, Fintype.sum_sigma, Fintype.sum_prod_type,
-            ite_self])
-      · simpa only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.star_def] using hite (F.hO₀_row a p₀ q₀) α β
-      · exact (F.side0 a).cross_row_sum y y' r₁ s₁ r₂ s₂ α β
-      · exact (F.side1 a).cross_row_sum y y' r₁ s₁ r₂ s₂ α β
-      · simpa only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.star_def] using hite (F.hO₁_row a p₁ q₁) α β
-    · rw [ite_eq_right (by simpa using fun h ↦ hsec (congrArg physSector h))]
-      exact Finset.sum_eq_zero fun k _ ↦ by
-        dsimp only [T, e]; by_cases hk : physSector p = physSector k
-        · rw [weightedMPO_zero_of_sector_ne' _ _ _ (fun h ↦ hsec (hk.trans h.symm))]; simp
-        · rw [weightedMPO_zero_of_sector_ne' _ _ _ hk]; simp
+    simp only [hT, submatrix_mul_conjTranspose_submatrix, submatrix_sum_finSumFinEquiv,
+      Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
+    rw [sum_mul_conjTranspose_of_sector (hL a) (hL₀ a) (hL₁ a)
+      (X := fun u v ↦ ((Real.sqrt (w v.1 / w u.1) : ℝ) : ℂ) • Matrix.of fun α β ↦
+        ∑ μ, B.WA₀ a v.1 u.1 μ (finProdFinEquiv (α, v.2.1)) u.2.1 *
+          B.VA₁ a v.1 u.1 μ u.2.2 (finProdFinEquiv (β, v.2.2)))
+      (Y := fun u v ↦ ((Real.sqrt (w v.1 / w u.1) : ℝ) : ℂ) • Matrix.of fun α β ↦
+        ∑ μ, B.WA₁ a v.1 u.1 μ (finProdFinEquiv (α, v.2.1)) u.2.1 *
+          B.VA₀ a v.1 u.1 μ u.2.2 (finProdFinEquiv (β, v.2.2)))
+      (fun u v ↦ by
+        dsimp only [L]
+        rw [jointMixedMPOLetter_cross01, Matrix.fromBlocks_smul, smul_zero, smul_zero, smul_zero]
+        rfl)
+      (fun u v ↦ by
+        dsimp only [L]
+        rw [jointMixedMPOLetter_cross10, Matrix.fromBlocks_smul, smul_zero, smul_zero, smul_zero]
+        rfl)
+      (F.hO₀_row a) (F.hO₁_row a)
+      (fun u v ↦ by
+        ext α β
+        simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Matrix.smul_apply, Matrix.of_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
+        refine ((F.side0 a).cross_row_sum u.1 v.1 _ _ _ _ α β).trans ?_
+        exact (apply_ite (fun M : Matrix _ _ ℂ ↦ M α β) (u = v) 1 0).symm)
+      (fun u v ↦ by
+        ext α β
+        simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
+          Matrix.smul_apply, Matrix.of_apply, Fintype.sum_sigma, Fintype.sum_prod_type]
+        refine ((F.side1 a).cross_row_sum u.1 v.1 _ _ _ _ α β).trans ?_
+        exact (apply_ite (fun M : Matrix _ _ ℂ ↦ M α β) (u = v) 1 0).symm) p q]
+    dsimp only [P, mixedSectorProj]
+    split_ifs <;> rfl
   refine ⟨hRow, fun a i j ↦ ?_⟩
   obtain ⟨p, rfl⟩ := e.surjective i; obtain ⟨q, rfl⟩ := e.surjective j
-  by_cases hsec : physSector p = physSector q
-  · by_cases h03 : physSector p = 0 ∨ physSector p = 3
-    · rw [← e.sum_comp]; ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
-      obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β
-      rw [apply_ite (fun M : Matrix _ _ ℂ ↦ M (finSumFinEquiv α) (finSumFinEquiv β)),
-        Matrix.sum_apply, Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_sum_type]
-      simp only [e, Matrix.mul_apply, Matrix.conjTranspose_apply, ← finSumFinEquiv.sum_comp,
-        Fintype.sum_sum_type, weightedMPO_entry', mixedSectorProj, Matrix.submatrix_apply,
-        Equiv.symm_apply_apply, Equiv.apply_eq_iff_eq]
-      rcases p with p₀ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | p₁ <;>
-        rcases q with q₀ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | q₁ <;>
-        first | (simp [physSector] at hsec h03; done) |
-          (rcases α with α | α <;> rcases β with β | β <;> simp only [jointPhysRightSide,
-            jointMixedMPOLetter, jointPhysWeight, div_one, Real.sqrt_one, Complex.ofReal_one,
-            one_mul, zero_mul, mul_zero, star_zero, Finset.sum_const_zero, add_zero, zero_add,
-            Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-            Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.one_apply, Bool.false_eq_true,
-            ↓reduceIte, Sum.inl.injEq, Sum.inr.injEq, ite_self])
-      · simpa only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.star_def] using hite (F.hO₀_col a p₀ q₀) α β
-      · simpa only [Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-          Complex.star_def] using hite (F.hO₁_col a p₁ q₁) α β
+  by_cases hsec : jointSector p = jointSector q
+  · by_cases h03 : jointSector p = .s00 ∨ jointSector p = .s11
+    · rw [← e.sum_comp]
+      change ∑ k, (T a (e k, e p))ᴴ * T a (e k, e q) = _
+      simp only [hT, conjTranspose_submatrix_mul_submatrix, submatrix_sum_finSumFinEquiv,
+        Equiv.apply_eq_iff_eq]
+      rw [sum_conjTranspose_mul_of_sector (hL a) (hL₀ a) (hL₁ a) (F.hO₀_col a) (F.hO₁_col a)
+        h03 hsec, show (Fintype.equivFin _).symm (e p) = p from e.symm_apply_apply p]
+      dsimp only [mixedSectorProj]
+      split_ifs <;> rfl
     · let U := mixedEndpointBondGauge (F.U₀ a) (F.U₁ a) (F.c a)
       have hUt : Uᵀ * U.map (starRingEnd ℂ) = 1 := by
         rw [show U.map (starRingEnd ℂ) = Uᴴᵀ from rfl, ← Matrix.transpose_mul,
@@ -449,16 +581,16 @@ theorem oneSiteIsometry_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRe
           (mixedEndpointBondGauge_mul _ _ _ _ (inv_ne_zero (F.hc_ne_zero a)) (F.hU₀_hmul a)
             (F.hU₁_hmul a))
       have hswap {u v : JointMixedPhysical d₀ d₁ D₀ D₁}
-          (hv : physSector v ≠ 0 ∧ physSector v ≠ 3) :
+          (hv : jointSector v ≠ .s00 ∧ jointSector v ≠ .s11) :
           (T a (e u, e v))ᴴ = T a (e (swapPhys u), e (swapPhys v)) := by
-        by_cases huv : physSector u = physSector v
+        by_cases huv : jointSector u = jointSector v
         · ext α β; obtain ⟨α, rfl⟩ := finSumFinEquiv.surjective α
           obtain ⟨β, rfl⟩ := finSumFinEquiv.surjective β; dsimp only [T, e]
           rw [Matrix.conjTranspose_apply, weightedMPO_entry', weightedMPO_entry', star_mul',
             Complex.star_def, Complex.conj_ofReal, ← Complex.star_def]
           rcases u with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
             rcases v with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-            first | (simp [physSector] at hv huv; done) |
+            first | (first | exact (hv.1 rfl).elim | exact (hv.2 rfl).elim | cases huv; done) |
               (rcases α with α | α <;> rcases β with β | β <;> simp only [swapPhys, swapPhysFun,
                 Equiv.coe_fn_mk, jointMixedMPOLetter, jointPhysWeight, star_zero, mul_zero])
           all_goals
@@ -470,7 +602,7 @@ theorem oneSiteIsometry_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRe
             weightedMPO_zero_of_sector_ne' _ _ _ (by
               rcases u with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
                 rcases v with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-                simp [swapPhys, swapPhysFun, physSector] at huv ⊢)]
+                simp [swapPhys, swapPhysFun, jointSector] at huv ⊢)]
       have hAdj (u v) : (T a (e u, e v)).map (starRingEnd ℂ) =
           U * T (B.dual a) (e v, e u) * Uᴴ := by
         have h := physicalAdjointTensor_weightedJointMixedMPO_of_gauge B F.hw a
@@ -507,7 +639,7 @@ theorem oneSiteIsometry_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRe
       · subst hpq; simp only [e, Equiv.symm_apply_apply, ↓reduceIte]
         have hlr : jointPhysLeftSide (swapPhys p) = jointPhysRightSide p := by
           rcases p with _ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | _ <;>
-            first | (simp [physSector] at h03; done) | rfl
+            first | (exact (h03 (.inl rfl)).elim) | (exact (h03 (.inr rfl)).elim) | rfl
         have hUP (b : Bool) : U * P b (B.dual a) * Uᴴ = P b a := by
           rw [← gauge_conjTranspose F a]; cases b <;> simp [U, P, mixedEndpointBondGauge,
             mixedSectorProj, Matrix.submatrix_mul_equiv, Matrix.fromBlocks_multiply, F.hU₀_mul,
@@ -522,9 +654,9 @@ theorem oneSiteIsometry_of_weightedFrobeniusReciprocity (F : WeightedFrobeniusRe
         simpa [Matrix.map_mul, hPm, show Uᴴ.map (starRingEnd ℂ) = Uᵀ by ext; simp] using
           congrArg (Matrix.map · (starRingEnd ℂ)) (hUP (jointPhysRightSide p))
       · simp [Ne.symm hpq, hpq]
-  · rw [← e.sum_comp, ite_eq_right (by simpa using fun h ↦ hsec (congrArg physSector h))]
+  · rw [← e.sum_comp, ite_eq_right (by simpa using fun h ↦ hsec (congrArg jointSector h))]
     exact Finset.sum_eq_zero fun k _ ↦ by
-      dsimp only [e]; by_cases hk : physSector k = physSector p
+      dsimp only [e]; by_cases hk : jointSector k = jointSector p
       · rw [weightedMPO_zero_of_sector_ne' _ _ _ (hk.trans_ne hsec)]; simp
       · rw [weightedMPO_zero_of_sector_ne' _ _ _ hk]; simp
 

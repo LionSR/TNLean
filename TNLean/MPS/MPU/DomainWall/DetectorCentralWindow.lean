@@ -392,7 +392,7 @@ theorem exists_centralAct_one_bufferedWindow
     intro x i a b
     simp only [actTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
       Matrix.kroneckerMap_apply, htensor, hfst, hsnd]
-    rw [Finset.sum_eq_single i (fun b' _ hb' ↦ by simp [Ne.symm hb']) (by simp)]
+    rw [Fintype.sum_eq_single i (fun b' hb' ↦ by simp [Ne.symm hb'])]
     simp
   have hidRed : ∀ x : X, MPTensor.IsReduction (actTensor (F.tensor 1) (A x)) (A ((1 : G) • x))
       (idV x) (idW x) := fun x ↦ by

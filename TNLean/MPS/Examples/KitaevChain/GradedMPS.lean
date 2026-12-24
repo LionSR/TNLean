@@ -551,13 +551,9 @@ theorem kitaevTensor_span_eq_matrixCommutant :
       hi ▸ (kitaevTwist_mul_kitaevTensor i).symm) fun M hM => ?_
   change M * kitaevTwist = kitaevTwist * M at hM
   have h00 : M 0 0 = M 1 1 := by
-    have h := congrFun (congrFun hM 1) 0
-    simp only [kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one] at h; linear_combination h
+    simpa [kitaevTwist, Matrix.mul_apply] using (congrFun (congrFun hM 1) 0).symm
   have h10 : M 1 0 = -M 0 1 := by
-    have h := congrFun (congrFun hM 0) 0
-    simp only [kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-      Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one] at h; linear_combination -h
+    simpa [kitaevTwist, Matrix.mul_apply] using (congrFun (congrFun hM 0) 0).symm
   rw [show M = M 0 0 • kitaevTensor 0 + M 0 1 • kitaevTensor 1 by
     ext a b; fin_cases a <;> fin_cases b <;> simp [kitaevTwist, h00, h10]]
   exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span ⟨0, rfl⟩))
@@ -681,14 +677,7 @@ private lemma gradedTensorProd_eq_kronecker (pPhys₁ : α₁ → ZMod 2) (pVirt
 omit [Fintype β₁] [Fintype β₂] in
 private lemma parityMatrix_prodParity (p₁ : β₁ → ZMod 2) (p₂ : β₂ → ZMod 2) :
     parityMatrix (prodParity p₁ p₂) = parityMatrix p₁ ⊗ₖ parityMatrix p₂ := by
-  ext ⟨a, c⟩ ⟨b, d⟩
-  simp only [parityMatrix, prodParity, Matrix.diagonal_apply, Matrix.kroneckerMap_apply,
-    Prod.mk.injEq]
-  by_cases h1 : a = b
-  · subst h1; by_cases h2 : c = d
-    · subst h2; simp [paritySign_add]
-    · simp [h2]
-  · simp [h1]
+  simp only [parityMatrix, Matrix.diagonal_kronecker_diagonal, prodParity, paritySign_add]
 
 /-- Source: arXiv:1610.07849, lines 357–366. The graded tensor product of two even
 `ℤ₂`-graded MPS tensors is an even `ℤ₂`-graded MPS tensor. -/
@@ -783,18 +772,22 @@ theorem kitaevDoubleReducedTensor_isEvenGradedInjective :
     IsEvenGradedInjective (prodParity kitaevParity kitaevParity) kitaevParity
       kitaevDoubleReducedTensor := by
   refine ⟨fun ⟨i, j⟩ => ?_, ?_⟩
-  · rw [parityMatrix_kitaevParity]; ext a b
-    fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+  · rw [parityMatrix_kitaevParity]
+    fin_cases i <;> fin_cases j <;>
       simp [kitaevDoubleReducedTensor, prodParity, kitaevParity, pauliZ, pauliX_literal,
-        kitaevTwist, Matrix.mul_apply, Fin.sum_univ_two, ZMod.zmod2_one_add_one]
+        kitaevTwist, Matrix.one_fin_two, ZMod.zmod2_one_add_one]
   · rw [Kraus.IsInjective, eq_top_iff]; intro M _
+    have hI := Complex.I_mul_I
     rw [show M = ((M 0 0 + M 1 1) / 2) • kitaevDoubleReducedTensor (0, 0) +
         (Complex.I * (M 0 0 - M 1 1) / 2) • kitaevDoubleReducedTensor (1, 1) +
         (Complex.I * (M 0 1 + M 1 0) / 2) • kitaevDoubleReducedTensor (0, 1) +
         ((M 0 1 - M 1 0) / 2) • kitaevDoubleReducedTensor (1, 0) by
       ext a b; fin_cases a <;> fin_cases b <;>
-        simp [kitaevDoubleReducedTensor, pauliZ, pauliX_literal, kitaevTwist] <;>
-        ring_nf <;> simp [Complex.I_sq] <;> ring]
+        simp [kitaevDoubleReducedTensor, pauliZ, pauliX_literal, kitaevTwist]
+      · linear_combination (M 0 0 - M 1 1) / 2 * hI
+      · linear_combination (M 0 1 + M 1 0) / 2 * hI
+      · linear_combination (M 0 1 + M 1 0) / 2 * hI
+      · linear_combination -(M 0 0 - M 1 1) / 2 * hI]
     exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(0, 0), rfl⟩))
       (Submodule.smul_mem _ _ (Submodule.subset_span ⟨(1, 1), rfl⟩)))
@@ -820,23 +813,18 @@ noncomputable def kitaevDoubleGauge : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) �
 private lemma kitaevDiagUnitary_props :
     kitaevDiagUnitaryᴴ * kitaevDiagUnitary = 1 ∧
     kitaevDiagUnitaryᴴ * kitaevTwist * kitaevDiagUnitary = (-Complex.I) • pauliZ := by
-  have hinv : (Real.sqrt 2 : ℂ)⁻¹ * ((Real.sqrt 2 : ℂ)⁻¹ * (2 : ℂ)) = 1 := by
-    rw [← mul_assoc, Complex.ofReal_sqrt_inv_mul_self 2 (by norm_num)]; norm_num
-  have hstar : star ((Real.sqrt 2 : ℂ)⁻¹) = (Real.sqrt 2 : ℂ)⁻¹ := by simp [Complex.conj_ofReal]
-  let V : Matrix (Fin 2) (Fin 2) ℂ := !![1, 1; -Complex.I, Complex.I]
-  have hL : Vᴴ * V = (2 : ℂ) • 1 := by
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [V, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply] <;> ring_nf
-  have hY : Vᴴ * kitaevTwist * V = (2 : ℂ) • ((-Complex.I) • pauliZ) := by
-    ext a b; fin_cases a <;> fin_cases b <;>
-      simp [V, kitaevTwist, pauliZ, Matrix.mul_apply, Fin.sum_univ_two,
-        Matrix.conjTranspose_apply] <;> ring_nf
-  exact ⟨by change (((Real.sqrt 2 : ℂ)⁻¹) • V)ᴴ * (((Real.sqrt 2 : ℂ)⁻¹) • V) = 1
-            rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hstar, hL,
-              smul_smul, mul_assoc, hinv, one_smul],
-         by change (((Real.sqrt 2 : ℂ)⁻¹) • V)ᴴ * kitaevTwist * (((Real.sqrt 2 : ℂ)⁻¹) • V) = _
-            rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
-              smul_smul, hstar, hY, smul_smul, mul_assoc, hinv, one_smul]⟩
+  have hinv : (Real.sqrt 2 : ℂ)⁻¹ * (Real.sqrt 2 : ℂ)⁻¹ * 2 = 1 := by
+    rw [Complex.ofReal_sqrt_inv_mul_self 2 (by norm_num)]; norm_num
+  have hH : kitaevDiagUnitaryᴴ = (Real.sqrt 2 : ℂ)⁻¹ • !![1, Complex.I; 1, -Complex.I] := by
+    rw [Matrix.eta_fin_two kitaevDiagUnitaryᴴ]; simp [kitaevDiagUnitary, Complex.conj_ofReal]
+  rw [hH, kitaevDiagUnitary]
+  simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
+  constructor
+  · rw [show !![1, Complex.I; 1, -Complex.I] * !![1, 1; -Complex.I, Complex.I] = (2 : ℂ) • 1 by
+      simp [Matrix.one_fin_two, one_add_one_eq_two], smul_smul, hinv, one_smul]
+  · rw [show !![1, Complex.I; 1, -Complex.I] * kitaevTwist * !![1, 1; -Complex.I, Complex.I] =
+      (2 : ℂ) • ((-Complex.I) • pauliZ) by simp [kitaevTwist, pauliZ, two_mul],
+      smul_smul, hinv, one_smul]
 
 private lemma kitaevDoubleGauge_conj_submatrix (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ) :
     kitaevDoubleGaugeᴴ * M * kitaevDoubleGauge =
@@ -853,6 +841,35 @@ private lemma kitaevDoubleGauge_conj_submatrix (M : Matrix (Fin 2 × Fin 2) (Fin
   change (P * (kitaevDiagUnitary ⊗ₖ 1))ᴴ * M * (P * (kitaevDiagUnitary ⊗ₖ 1)) = _
   rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_kronecker, Matrix.conjTranspose_one,
     ← hPconj]; simp only [Matrix.mul_assoc]
+
+/-- The matrices `1`, `σx`, `Y`, `σz` over the integers, indexed by two bits. -/
+private def kitaevBlockInt : Fin 2 → Fin 2 → Matrix (Fin 2) (Fin 2) ℤ
+  | 0, 0 => 1 | 0, 1 => !![0, 1; 1, 0] | 1, 0 => !![0, 1; -1, 0] | 1, 1 => !![1, 0; 0, -1]
+
+private lemma kitaevBlockInt_map (i j : Fin 2) :
+    (kitaevBlockInt i j).map (Int.cast : ℤ → ℂ) =
+      if i = 0 then (if j = 0 then 1 else pauliX) else (if j = 0 then kitaevTwist else pauliZ) := by
+  rw [Matrix.eta_fin_two (Matrix.map _ _)]
+  fin_cases i <;> fin_cases j <;>
+    simp [kitaevBlockInt, kitaevTwist, pauliZ, pauliX_literal, Matrix.one_fin_two]
+
+private lemma kitaevTensor_eq_map (i : Fin 2) :
+    kitaevTensor i = (kitaevBlockInt i 0).map (Int.cast : ℤ → ℂ) := by
+  rw [kitaevBlockInt_map]
+  fin_cases i <;> simp [kitaevTwist, kitaevTensor, Matrix.one_fin_two]
+
+private lemma gradedTensorProd_submatrix_kitaevDoublePerm (p : Fin 2 × Fin 2) :
+    (gradedTensorProd kitaevParity kitaevParity kitaevTensor kitaevTensor p).submatrix
+        kitaevDoublePerm kitaevDoublePerm =
+      (kitaevBlockInt p.2 0).map (Int.cast : ℤ → ℂ) ⊗ₖ
+        (kitaevBlockInt p.1 p.2).map (Int.cast : ℤ → ℂ) := by
+  have h : ∀ i j u v u' v' : Fin 2, (if kitaevParity u * kitaevParity i = 0 then 1 else -1) *
+      kitaevBlockInt i 0 (u + v) (u' + v') * kitaevBlockInt j 0 u u' =
+        kitaevBlockInt j 0 u u' * kitaevBlockInt i j v v' := by decide +kernel
+  ext ⟨u, v⟩ ⟨u', v'⟩
+  simp only [gradedTensorProd, Matrix.submatrix_apply, Matrix.of_apply, Matrix.kroneckerMap_apply,
+    koszulSign, paritySign, kitaevTensor_eq_map, Matrix.map_apply]
+  exact_mod_cast congrArg (Int.cast : ℤ → ℂ) (h p.1 p.2 u v u' v')
 
 /-- Source: arXiv:1610.07849, Section II.D, lines 377–396. `kitaevDoubleGauge` is unitary,
 preserves virtual parity (`Wᴴ 𝒫_prod W = 1 ⊗ σz`), sends `-(Y ⊗_k (σz Y))` to `σz ⊗ (i σz)`,
@@ -880,34 +897,25 @@ theorem kitaevDouble_gauge_blockDiagonal :
         kitaevDoublePerm kitaevDoublePerm = 1 by ext r c; simp [Matrix.one_apply],
       Matrix.mul_one, ← Matrix.mul_kronecker_mul, kitaevDiagUnitary_props.1,
       Matrix.mul_one, Matrix.one_kronecker_one]
-  · rw [kitaevDoubleGauge_conj_submatrix, show (parityMatrix (prodParity kitaevParity
-        kitaevParity)).submatrix kitaevDoublePerm kitaevDoublePerm =
-        (1 : Matrix (Fin 2) (Fin 2) ℂ) ⊗ₖ pauliZ by
-      ext ⟨u, v⟩ ⟨u', v'⟩; fin_cases u <;> fin_cases v <;> fin_cases u' <;> fin_cases v' <;>
-        simp [kitaevDoublePerm, parityMatrix, prodParity, kitaevParity, pauliZ,
-          Matrix.kroneckerMap_apply, ZMod.zmod2_one_add_one],
+  · have h : ∀ x, prodParity kitaevParity kitaevParity (kitaevDoublePerm x) =
+        kitaevParity x.2 := by decide
+    rw [kitaevDoubleGauge_conj_submatrix, show (parityMatrix (prodParity kitaevParity
+        kitaevParity)).submatrix kitaevDoublePerm kitaevDoublePerm = 1 ⊗ₖ pauliZ by
+      rw [← parityMatrix_kitaevParity, parityMatrix, parityMatrix,
+        Matrix.submatrix_diagonal_equiv, ← Matrix.diagonal_one,
+        Matrix.diagonal_kronecker_diagonal]
+      simp only [Function.comp_def, h, one_mul],
       hkron, Matrix.mul_one, kitaevDiagUnitary_props.1]
-  · rw [kitaevDoubleGauge_conj_submatrix, show (-(kitaevTwist ⊗ₖ (pauliZ * kitaevTwist))).submatrix
-        kitaevDoublePerm kitaevDoublePerm = (-kitaevTwist) ⊗ₖ pauliZ by
-      ext ⟨u, v⟩ ⟨u', v'⟩; fin_cases u <;> fin_cases v <;> fin_cases u' <;> fin_cases v' <;>
-        simp [kitaevDoublePerm, kitaevTwist, pauliZ, Matrix.kroneckerMap_apply],
-      hkron, Matrix.mul_neg, Matrix.neg_mul, kitaevDiagUnitary_props.2,
-      show (-((-Complex.I) • pauliZ)) ⊗ₖ pauliZ = pauliZ ⊗ₖ (Complex.I • pauliZ) by
-        rw [neg_smul, neg_neg, Matrix.smul_kronecker, ← Matrix.kronecker_smul]]
-  · let B : Fin 2 × Fin 2 → Matrix (Fin 2) (Fin 2) ℂ
-      | (0, 0) => 1 | (0, 1) => pauliX | (1, 0) => kitaevTwist | (1, 1) => pauliZ
-    have hsub : ∀ p : Fin 2 × Fin 2,
-        (gradedTensorProd kitaevParity kitaevParity kitaevTensor kitaevTensor p).submatrix
-          kitaevDoublePerm kitaevDoublePerm =
-        (if p.2 = 0 then (1 : Matrix (Fin 2) (Fin 2) ℂ) else kitaevTwist) ⊗ₖ B p := by
-      rintro ⟨i, j⟩; ext ⟨u, v⟩ ⟨u', v'⟩
-      fin_cases i <;> fin_cases j <;> fin_cases u <;> fin_cases v <;>
-        fin_cases u' <;> fin_cases v' <;>
-        simp [B, kitaevDoublePerm, gradedTensorProd, koszulSign, kitaevParity, kitaevTwist,
-          pauliZ, pauliX_literal, Matrix.kroneckerMap_apply]
-    rintro ⟨i, j⟩; rw [kitaevDoubleGauge_conj_submatrix, hsub ⟨i, j⟩, hkron]
+  · have h := gradedTensorProd_submatrix_kitaevDoublePerm (1, 1)
+    simp only [gradedTensorProd_eq_kronecker, kitaevBlockInt_map, parityPow, kitaevTensor_one,
+      parityMatrix_kitaevParity, show kitaevParity 1 = 1 from rfl, one_ne_zero, ↓reduceIte] at h
+    rw [Matrix.mul_neg, Matrix.neg_mul, kitaevDoubleGauge_conj_submatrix, h, hkron,
+      kitaevDiagUnitary_props.2, Matrix.smul_kronecker, Matrix.kronecker_smul, neg_smul, neg_neg]
+  · rintro ⟨i, j⟩
+    rw [kitaevDoubleGauge_conj_submatrix, gradedTensorProd_submatrix_kitaevDoublePerm, hkron,
+      kitaevBlockInt_map, kitaevBlockInt_map]
     fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte, one_ne_zero, B,
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, ↓reduceIte, one_ne_zero,
         kitaevDoubleReducedTensor, Matrix.mul_one, kitaevDiagUnitary_props.1,
         kitaevDiagUnitary_props.2, Matrix.smul_kronecker, Matrix.kronecker_smul]
 
@@ -930,9 +938,8 @@ private lemma kitaevTwist_mul_evalWord_doubleReduced (w : List (Fin 2 × Fin 2))
         (Kraus.evalWord kitaevDoubleReducedTensor w * kitaevTwist) := by
   have hstep : ∀ p : Fin 2 × Fin 2, kitaevTwist * kitaevDoubleReducedTensor p =
       paritySign (kitaevParity p.2) • (kitaevDoubleReducedTensor p * kitaevTwist) := by
-    rintro ⟨i, j⟩; ext a b; fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
-      simp [kitaevDoubleReducedTensor, kitaevParity, kitaevTwist, pauliZ, pauliX_literal,
-        Matrix.mul_apply, Fin.sum_univ_two]
+    rintro ⟨i, j⟩; fin_cases i <;> fin_cases j <;>
+      simp [kitaevDoubleReducedTensor, kitaevParity, kitaevTwist, pauliZ, pauliX_literal]
   induction w with
   | nil => simp
   | cons p w ih =>

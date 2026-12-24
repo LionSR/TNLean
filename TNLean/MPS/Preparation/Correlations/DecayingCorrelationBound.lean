@@ -497,11 +497,11 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
   set B : ℝ := 1 + Nm EX + Nm EY + Nm EX * (Nm P + C) * Nm EY with hB_def
   have hB0 : 0 ≤ Nm EX * (Nm P + C) * Nm EY :=
     mul_nonneg (mul_nonneg (hNm0 _) (add_nonneg (hNm0 _) hC0.le)) (hNm0 _)
-  have hBX : Nm EX ≤ B := by have := hNm0 EY; rw [hB_def]; linarith
-  have hBY : Nm EY ≤ B := by have := hNm0 EX; rw [hB_def]; linarith
-  have hB1 : 1 ≤ B := by have := hNm0 EX; have := hNm0 EY; rw [hB_def]; linarith
+  have hBX : Nm EX ≤ B := by rw [hB_def]; linarith only [hNm0 EY, hB0]
+  have hBY : Nm EY ≤ B := by rw [hB_def]; linarith only [hNm0 EX, hB0]
+  have hB1 : 1 ≤ B := by rw [hB_def]; linarith only [hNm0 EX, hNm0 EY, hB0]
   set K₀ : ℝ := B * C with hK₀_def
-  have hK₀ : 0 < K₀ := mul_pos (by linarith) hC0
+  have hK₀ : 0 < K₀ := mul_pos (by linarith only [hB1]) hC0
   set M : ℝ := ‖α‖ + ‖β‖ + ∑ j, ‖a j‖ with hM_def
   have hsumnn : 0 ≤ ∑ j, ‖a j‖ := Finset.sum_nonneg fun j _ ↦ norm_nonneg _
   have hM : 0 ≤ M := add_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _)) hsumnn
@@ -513,8 +513,9 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     rw [pow_mul, ← mul_pow, hq_def, div_mul_cancel₀ _ hpos.ne']
   set δ : ℝ := min (1 / (2 * K₀)) (c₀ / (8 * (M + 2) ^ 2 * K₀)) with hδ_def
   have hM2 : 0 < 8 * (M + 2) ^ 2 * K₀ :=
-    mul_pos (mul_pos (by norm_num) (pow_pos (by linarith) 2)) hK₀
+    mul_pos (mul_pos (by norm_num) (pow_pos (by linarith only [hM]) 2)) hK₀
   have hδ : 0 < δ := lt_min (one_div_pos.mpr (mul_pos two_pos hK₀)) (div_pos hc₀ hM2)
+  clear_value δ q M K₀ B r
   obtain ⟨t₀, ht₀⟩ := exists_pow_lt_of_lt_one hδ hq1
   refine ⟨O, O', hOh, hO'h, hOn, hO'n, c₀ / 2, half_pos hc₀, K, hK1, hK2, hKreal, L + 2 + t₀,
     by omega, ?_⟩
@@ -540,10 +541,9 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     intro F k hF hk
     calc ‖LinearMap.trace ℂ _ (F * T ^ k)‖ ≤ Nm (F * T ^ k) := hNtr _
       _ ≤ Nm F * Nm (T ^ k) := hNmul _ _
-      _ ≤ B * (C * r ^ n) := by
-          gcongr
-          · exact hNm0 _
-          · exact (hNT k).trans (mul_le_mul_of_nonneg_left (hrpow k hk) hC0.le)
+      _ ≤ B * (C * r ^ n) :=
+          mul_le_mul hF ((hNT k).trans (mul_le_mul_of_nonneg_left (hrpow k hk) hC0.le)) (hNm0 _)
+            (zero_le_one.trans hB1)
       _ = K₀ * r ^ n := by rw [hK₀_def]; ring
   have hbZ : ‖LinearMap.trace ℂ _ (T ^ (L + t' + L + n))‖ ≤ K₀ * r ^ n := by
     have h1 := hrpow (L + t' + L + n) (by omega)
@@ -562,8 +562,7 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
       _ ≤ Nm EX * (Nm P + C) * Nm EY := by
           exact mul_le_mul_of_nonneg_right
             (mul_le_mul_of_nonneg_left (hEkn t' ht'1) (hNm0 _)) (hNm0 _)
-      _ ≤ B := by
-          have := hNm0 EX; have := hNm0 EY; rw [hB_def]; linarith) le_rfl
+      _ ≤ B := by rw [hB_def]; linarith only [hNm0 EX, hNm0 EY]) le_rfl
   set g : ℂ := limitCorrelator A ρ htr L O O' t' with hg_def
   have hbg : ‖g‖ ≤ ∑ j, ‖a j‖ := by
     rw [hg_def, hGO, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_norm]
@@ -583,7 +582,7 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     (pow_le_pow_of_le_one hq0.le hq1.le ht₀').trans ht₀.le
   have hlampow : ‖lam₂‖ ^ t' ≤ 1 := pow_le_one₀ (norm_nonneg _) hlt1.le
   have hε : K₀ * r ^ n ≤ 1 / 2 := by
-    have h1 : δ ≤ 1 / (2 * K₀) := min_le_left _ _
+    have h1 : δ ≤ 1 / (2 * K₀) := hδ_def.trans_le (min_le_left _ _)
     have h2 : r ^ n ≤ δ :=
       hrn.trans ((mul_le_of_le_one_right (pow_nonneg hq0.le _) hlampow).trans hqt)
     calc K₀ * r ^ n ≤ K₀ * (1 / (2 * K₀)) :=
@@ -599,14 +598,14 @@ theorem exists_decayingCorrelations {A : MPSTensor d D} {L : ℕ} (hL1 : 1 ≤ L
     (by rw [hM_def]; linarith only [norm_nonneg α, hsumnn])
     (hbg.trans (by rw [hM_def]; linarith only [norm_nonneg α, norm_nonneg β]))
   have hsmall : 4 * (M + 2) ^ 2 * (K₀ * r ^ n) ≤ c₀ / 2 * ‖lam₂‖ ^ t' := by
-    have h1 : δ ≤ c₀ / (8 * (M + 2) ^ 2 * K₀) := min_le_right _ _
-    have hMK : 0 < 8 * (M + 2) ^ 2 * K₀ := hM2
+    have h1 : δ ≤ c₀ / (8 * (M + 2) ^ 2 * K₀) := hδ_def.trans_le (min_le_right _ _)
     have h3 : 8 * (M + 2) ^ 2 * K₀ * δ ≤ c₀ := by
-      rw [le_div_iff₀ hMK] at h1
+      rw [le_div_iff₀ hM2] at h1
       linarith only [h1]
     have hl := pow_nonneg (norm_nonneg lam₂) t'
     calc 4 * (M + 2) ^ 2 * (K₀ * r ^ n) ≤ 4 * (M + 2) ^ 2 * (K₀ * (δ * ‖lam₂‖ ^ t')) := by
-          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hK₀.le) (by positivity)
+          refine mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left ?_ hK₀.le)
+            (mul_nonneg (by norm_num) (sq_nonneg _))
           exact hrn.trans (mul_le_mul_of_nonneg_right hqt hl)
       _ = (8 * (M + 2) ^ 2 * K₀ * δ) / 2 * ‖lam₂‖ ^ t' := by ring
       _ ≤ c₀ / 2 * ‖lam₂‖ ^ t' :=

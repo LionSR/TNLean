@@ -31,7 +31,6 @@ namespace SpinChain
 
 open SpinSystem hiding LocalAlgebra AlgebraicLocalAlgebra QuasiLocalAlgebra
   localObservable quasiLocalObservable matrixToQuasiLocalObservable PropagatesWithin
-open SiteDependentChain (starRange_comp)
 
 private lemma range_comp_equiv {R S T : Type*} [Semiring R] [Semiring S] [Semiring T]
     [Algebra ℂ R] [Algebra ℂ S] [Algebra ℂ T] [StarRing R] [StarRing S] [StarRing T]
@@ -39,6 +38,19 @@ private lemma range_comp_equiv {R S T : Type*} [Semiring R] [Semiring S] [Semiri
     (f.comp e.toStarAlgHom).range = f.range :=
   le_antisymm (fun _ ⟨a, h⟩ ↦ ⟨e a, h⟩) fun _ ⟨b, h⟩ ↦
     ⟨e.symm b, by change f (e (e.symm b)) = _; rw [e.apply_symm_apply]; exact h⟩
+
+/-- If `ψ ∘ g = φ ∘ f ∘ e` with `e` an equivalence, then `ψ (range g) = φ (range f)`. -/
+private lemma map_range_eq_map_range {R S T U V : Type*} [Semiring R] [Semiring S] [Semiring T]
+    [Semiring U] [Semiring V] [Algebra ℂ R] [Algebra ℂ S] [Algebra ℂ T] [Algebra ℂ U] [Algebra ℂ V]
+    [StarRing R] [StarRing S] [StarRing T] [StarRing U] [StarRing V] [StarModule ℂ T]
+    [StarModule ℂ U] [StarModule ℂ V] {e : R ≃⋆ₐ[ℂ] S} {f : S →⋆ₐ[ℂ] T} {φ : T →⋆ₐ[ℂ] V}
+    {g : R →⋆ₐ[ℂ] U} {ψ : U →⋆ₐ[ℂ] V} (h : ∀ a, ψ (g a) = φ (f (e a))) :
+    f.range.map φ = g.range.map ψ := by
+  apply le_antisymm
+  · rintro _ ⟨_, ⟨b, rfl⟩, rfl⟩
+    exact ⟨g (e.symm b), ⟨_, rfl⟩, (h _).trans (by rw [e.apply_symm_apply]; rfl)⟩
+  · rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
+    exact ⟨f (e a), ⟨_, rfl⟩, (h a).symm⟩
 
 section TensorProduct
 attribute [local instance] CStarMatrix.instNorm CStarMatrix.instNormedAddCommGroup
@@ -237,16 +249,12 @@ lemma range_quasiLocalObservable_prod (Λ : Finset ℤ) :
       ((quasiLocalObservable α Λ).range).map (stackLeftHom α β) ⊔
         ((quasiLocalObservable β Λ).range).map (stackRightHom α β) := by
   let φ := (quasiLocalObservable (α × β) Λ).comp (stackLocalEquiv α β Λ).symm.toStarAlgHom
-  have hL : (Matrix.leftKroneckerEmbed (n := Config β Λ)).range.map φ =
-      ((quasiLocalObservable α Λ).range).map (stackLeftHom α β) := by
-    rw [← starRange_comp, ← starRange_comp,
-      ← range_comp_equiv (φ.comp Matrix.leftKroneckerEmbed) ofMatrixStarAlgEquiv.symm]
-    congr 1; exact StarAlgHom.ext fun A ↦ (stackLeftHom_obs α β Λ A).symm
-  have hR : (Matrix.rightKroneckerEmbed (m := Config α Λ)).range.map φ =
-      ((quasiLocalObservable β Λ).range).map (stackRightHom α β) := by
-    rw [← starRange_comp, ← starRange_comp,
-      ← range_comp_equiv (φ.comp Matrix.rightKroneckerEmbed) ofMatrixStarAlgEquiv.symm]
-    congr 1; exact StarAlgHom.ext fun B ↦ (stackRightHom_obs α β Λ B).symm
+  have hL := map_range_eq_map_range (e := ofMatrixStarAlgEquiv.symm) (φ := φ)
+    (f := Matrix.leftKroneckerEmbed (n := Config β Λ)) (g := quasiLocalObservable α Λ)
+    (ψ := stackLeftHom α β) fun A ↦ by rw [stackLeftHom_obs]; rfl
+  have hR := map_range_eq_map_range (e := ofMatrixStarAlgEquiv.symm) (φ := φ)
+    (f := Matrix.rightKroneckerEmbed (m := Config α Λ)) (g := quasiLocalObservable β Λ)
+    (ψ := stackRightHom α β) fun B ↦ by rw [stackRightHom_obs]; rfl
   rw [← range_comp_equiv (quasiLocalObservable (α × β) Λ) (stackLocalEquiv α β Λ).symm,
     range_eq_map_top, ← sup_range_kroneckerEmbed_eq_top, StarSubalgebra.map_sup, hL, hR]
 end StackEmbeddings

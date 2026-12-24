@@ -545,6 +545,11 @@ private theorem trace_mul_fixedPointProj_of_trace_eq_one {D : ℕ}
     ext Z i j; simp [fixedPointProj, hρTr, mul_apply_eq_comp, map_smul]
   rw [h1, LinearMap.trace_smulRight, Matrix.traceLinearMap_apply]
 
+private theorem toEuclideanCLM_apply {n : Type*} [Fintype n] [DecidableEq n] (M : Matrix n n ℂ)
+    (v : EuclideanSpace ℂ n) :
+    Matrix.toEuclideanCLM (𝕜 := ℂ) M v = Matrix.toEuclideanLin M v :=
+  rfl
+
 /-- **Cancellation of the degenerate ground-projector commutator and thermodynamic clustering:**
 for a family `C : ∀ x : Fin s, MPSTensor d (D x)` of normal trace-preserving
 `BlocksNotGaugePhaseEquiv` MPS blocks with faithful stationary densities `ρ x`, as `n → ∞` on
@@ -662,15 +667,15 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
         (mixedMapLM_pow_tendsto_zero_of_spectralRadius_lt_one (C z) (C y)
           (mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP hNorm hTP hSep hyz))
   have hA_tend := hSingle Aop X (t + L) (by omega) fun y z n ↦ by
-    change ⟪mpvState (C y) _, Matrix.toEuclideanLin (Aop n) (mpvState (C z) _)⟫_ℂ = _
     dsimp only [Aop]
-    rw [inner_mpvState_toEuclideanLin_mixed, placeAlong_chainWindow_zero_eq_appendObservable t n X]
+    rw [toEuclideanCLM_apply, inner_mpvState_toEuclideanLin_mixed,
+      placeAlong_chainWindow_zero_eq_appendObservable t n X]
     simp only [mixedPhysicalObservableTransfer_appendObservable,
       mixedPhysicalObservableTransfer_one, mul_assoc, ← pow_add]
   have hB_tend := hSingle Bop Y (L + t) (by omega) fun y z n ↦ by
-    change ⟪mpvState (C y) _, Matrix.toEuclideanLin (Bop n) (mpvState (C z) _)⟫_ℂ = _
     dsimp only [Bop]
-    rw [inner_mpvState_toEuclideanLin_mixed, placeAlong_chainWindow_add_eq_appendObservable t n Y]
+    rw [toEuclideanCLM_apply, inner_mpvState_toEuclideanLin_mixed,
+      placeAlong_chainWindow_add_eq_appendObservable t n Y]
     simp only [mixedPhysicalObservableTransfer_appendObservable,
       mixedPhysicalObservableTransfer_one]
     rw [← pow_add, mul_assoc, LinearMap.trace_mul_comm, mul_assoc, ← pow_add,
@@ -736,7 +741,7 @@ theorem tendsto_degenerate_ground_projector_commutator_zero
     have hmul : Matrix.toEuclideanCLM (𝕜 := ℂ) (Aop n)
         (Matrix.toEuclideanCLM (𝕜 := ℂ) (Bop n) (ψ n)) =
         Matrix.toEuclideanLin (Aop n * Bop n) (ψ n) := by
-      rw [← mul_apply_eq_comp, ← map_mul]; rfl
+      rw [← mul_apply_eq_comp, ← map_mul, toEuclideanCLM_apply]
     rw [hmul, hE, zero_add, pow_eq_fixedPointProj_add_compl_pow _ htr
         (Kraus.isTracePreservingMap_mapLM_of_isTP _ (hTP x)) (hρFix x) hn,
       mul_add, map_add, hFP x, limitCorrelator_eq_compl_pow_of_pos (C x) (ρ x) htr (hTP x)
@@ -877,7 +882,9 @@ theorem exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path {d : ℕ}
     have hNormX := norm_placeAlong_le (X := fun _ ↦ Fin d) wX X
     have hNormY := norm_placeAlong_le (X := fun _ ↦ Fin d) wY Y
     have hCard : (F.card : ℝ) ≤ L x := by exact_mod_cast MPSPreparation.card_window_le N 0 (L x)
-    refine hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le)
+    refine le_trans (le_of_eq ?_) (hEst.trans (mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le))
+    · refine congrArg norm ?_
+      dsimp only
     have h1 : K * ((F.card : ℝ) + 1) ≤ K * ((L x : ℝ) + 1) :=
       mul_le_mul_of_nonneg_left (by linarith) hK.le
     exact mul_le_mul (mul_le_mul h1 hNormX (norm_nonneg _) (by positivity)) hNormY

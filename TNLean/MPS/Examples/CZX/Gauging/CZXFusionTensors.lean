@@ -76,78 +76,6 @@ private def fusionProductDiagonalLetter (i : Fin 4) : Matrix (Fin 4) (Fin 4) ℂ
 private def fusionProductLetter (i j : Fin 4) : Matrix (Fin 4) (Fin 4) ℂ :=
   if i = j then fusionProductDiagonalLetter i else 0
 
-private theorem fusion_product_letter_eq (i j : Fin 4) :
-    MPOTensor.mulTensor tensor tensor (i, j) = fusionProductLetter i j := by
-  have hc : ∀ j : Fin 4, complementSite j = j.rev := by decide
-  have hcc : ∀ j : Fin 4, complementSite (complementSite j) = j := by decide
-  have hb : ∀ i : Fin 4, siteBits i =
-      (show ZMod 2 from Fin.divNat (m := 2) (n := 2) i,
-        show ZMod 2 from Fin.modNat (m := 2) (n := 2) i) := by decide
-  simp only [MPOTensor.mulTensor_apply]
-  ext x y
-  rcases finProdFinEquiv.surjective x with ⟨⟨x₁, x₂⟩, rfl⟩
-  rcases finProdFinEquiv.surjective y with ⟨⟨y₁, y₂⟩, rfl⟩
-  simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply,
-    finProdFinEquiv.symm_apply_apply]
-  rw [Finset.sum_eq_single (complementSite i)]
-  · by_cases hij : i = j
-    · subst j
-      by_cases hx : x₁ = (show Fin 2 from (siteBits i).1) ∧
-          x₂ = (show Fin 2 from (siteBits (complementSite i)).1)
-      · rcases hx with ⟨rfl, rfl⟩
-        fin_cases i <;> fin_cases y₁ <;> fin_cases y₂ <;>
-          norm_num +decide [fusionProductLetter, fusionProductDiagonalLetter,
-            tensor_apply, hc, hb, edgeExponent, Fin.divNat, Fin.modNat, Fin.rev,
-            ZMod.val, Fin.reduceEq, finProdFinEquiv]
-      · have hz : fusionProductLetter i i (finProdFinEquiv (x₁, x₂))
-            (finProdFinEquiv (y₁, y₂)) = 0 := by
-          fin_cases i <;> fin_cases x₁ <;> fin_cases x₂ <;>
-            norm_num +decide [hc, hb, Fin.divNat, Fin.modNat, Fin.rev, ZMod.val,
-              Fin.reduceEq] at hx <;>
-            norm_num +decide [fusionProductLetter, fusionProductDiagonalLetter,
-              Fin.reduceEq, finProdFinEquiv]
-        rw [hz]
-        simp only [tensor_apply, ite_zero_mul_ite_zero]
-        split_ifs with h
-        · exact (hx ⟨h.1.2, h.2.2⟩).elim
-        · rfl
-    · have hne : complementSite i ≠ complementSite j := complementSite.injective.ne hij
-      simp [tensor_apply, hne, fusionProductLetter, hij]
-  · intro b _ hbne
-    have hfirst : i ≠ complementSite b := by
-      intro hi
-      apply hbne
-      calc
-        b = complementSite (complementSite b) := (hcc b).symm
-        _ = complementSite i := by rw [← hi]
-    rw [tensor_apply]
-    simp [hfirst]
-  · intro hbnot
-    exact (hbnot (Finset.mem_univ _)).elim
-
-/-- Coordinates of the two supported diagonal letters of the product tensor
-`CZX.tensor * CZX.tensor`: the physical letter `(3x, 3x)` carried by the GHZ
-block `x`, in the product-bond order `finProdFinEquiv`.
-
-Source: arXiv:2502.20257, `eq:MPU_CZX`, lines 4505--4547. -/
-theorem mulTensor_diagonal_letter_coordinates (x : Fin 2) :
-    MPOTensor.mulTensor tensor tensor (finProdFinEquiv (x, x), finProdFinEquiv (x, x)) =
-      if x = 0 then !![0, 0, 0, 0; -1, 1, -1, 1; 0, 0, 0, 0; 0, 0, 0, 0]
-      else !![0, 0, 0, 0; 0, 0, 0, 0; -1, -1, 1, 1; 0, 0, 0, 0] := by
-  rw [fusion_product_letter_eq]
-  fin_cases x <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    norm_num +decide [fusionProductLetter, fusionProductDiagonalLetter, finProdFinEquiv,
-      Fin.divNat, Fin.modNat, Fin.reduceEq]
-
-private theorem fusionV_mul_fusionW :
-    fusionV * fusionW = (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
-  ext i j
-  fin_cases i
-  fin_cases j
-  simp [fusionV, fusionW, Matrix.mul_apply, Fin.sum_univ_four]
-  ring_nf
-  simp [Complex.I_sq]
-
 /-- The diagonal letters `fusionProductDiagonalLetter` over the integers. -/
 private def fusionDiagonalLetterInt : Fin 4 → Matrix (Fin 4) (Fin 4) ℤ
   | 0 => !![0, 0, 0, 0; -1, 1, -1, 1; 0, 0, 0, 0; 0, 0, 0, 0]
@@ -175,6 +103,59 @@ private theorem fusionProductLetter_self (i : Fin 4) :
   simp only [fusionProductDiagonalLetter, apply_ite (Int.cast : ℤ → ℂ), Int.cast_neg,
     Int.cast_one, Int.cast_zero]
 
+private theorem fusion_product_letter_eq (i j : Fin 4) :
+    MPOTensor.mulTensor tensor tensor (i, j) = fusionProductLetter i j := by
+  let T (i j : Fin 4) (l r : Fin 2) : ℤ :=
+    if i = complementSite j ∧ l = (show Fin 2 from (siteBits i).1) then
+      (-1) ^ edgeExponent i r else 0
+  have hT (i j : Fin 4) (l r : Fin 2) : tensor (i, j) l r = T i j l r := by
+    simp only [tensor_apply, T, Int.cast_ite, Int.cast_pow, Int.cast_neg, Int.cast_one,
+      Int.cast_zero]
+  have h : ∀ (i j : Fin 4) (x₁ x₂ y₁ y₂ : Fin 2), ∑ k, T i k x₁ y₁ * T k j x₂ y₂ =
+      if i = j then fusionDiagonalLetterInt i (finProdFinEquiv (x₁, x₂))
+        (finProdFinEquiv (y₁, y₂)) else 0 := by
+    decide +kernel
+  rw [MPOTensor.mulTensor_apply]
+  ext x y
+  obtain ⟨⟨x₁, x₂⟩, rfl⟩ := finProdFinEquiv.surjective x
+  obtain ⟨⟨y₁, y₂⟩, rfl⟩ := finProdFinEquiv.surjective y
+  simp only [Matrix.submatrix_apply, Matrix.sum_apply, Matrix.kroneckerMap_apply,
+    finProdFinEquiv.symm_apply_apply, hT]
+  have hc := congrArg (Int.cast : ℤ → ℂ) (h i j x₁ x₂ y₁ y₂)
+  push_cast at hc
+  rw [hc]
+  split_ifs with hij
+  · subst hij
+    rw [fusionProductLetter_self, MPSTensor.complexOfInt_apply]
+  · rw [fusionProductLetter, ite_eq_right hij, Matrix.zero_apply]
+
+/-- Coordinates of the two supported diagonal letters of the product tensor
+`CZX.tensor * CZX.tensor`: the physical letter `(3x, 3x)` carried by the GHZ
+block `x`, in the product-bond order `finProdFinEquiv`.
+
+Source: arXiv:2502.20257, `eq:MPU_CZX`, lines 4505--4547. -/
+theorem mulTensor_diagonal_letter_coordinates (x : Fin 2) :
+    MPOTensor.mulTensor tensor tensor (finProdFinEquiv (x, x), finProdFinEquiv (x, x)) =
+      if x = 0 then !![0, 0, 0, 0; -1, 1, -1, 1; 0, 0, 0, 0; 0, 0, 0, 0]
+      else !![0, 0, 0, 0; 0, 0, 0, 0; -1, -1, 1, 1; 0, 0, 0, 0] := by
+  rw [fusion_product_letter_eq, fusionProductLetter_self]
+  fin_cases x
+  · change MPSTensor.complexOfInt (fusionDiagonalLetterInt 0) = _
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [fusionDiagonalLetterInt]
+  · change MPSTensor.complexOfInt (fusionDiagonalLetterInt 3) = _
+    ext a b
+    fin_cases a <;> fin_cases b <;> simp [fusionDiagonalLetterInt]
+
+private theorem fusionV_mul_fusionW :
+    fusionV * fusionW = (1 : Matrix (Fin 1) (Fin 1) ℂ) := by
+  ext i j
+  fin_cases i
+  fin_cases j
+  simp [fusionV, fusionW, Matrix.mul_apply, Fin.sum_univ_four]
+  ring_nf
+  simp [Complex.I_sq]
+
 /-- Twice the product of the two caps, over the integers. -/
 private def fusionCapInt : Matrix (Fin 4) (Fin 4) ℤ :=
   !![0, 0, 0, 0; 0, 1, -1, 0; 0, -1, 1, 0; 0, 0, 0, 0]
@@ -194,14 +175,21 @@ private theorem fusion_letter_compression (ij : Fin 4 × Fin 4) :
     fusionV * MPOTensor.mulTensor tensor tensor ij * fusionW = identityMPUTensor 4 ij := by
   obtain ⟨i, j⟩ := ij
   rw [fusion_product_letter_eq]
-  ext a b
-  fin_cases a
-  fin_cases b
-  fin_cases i <;> fin_cases j <;>
-    simp [fusionV, fusionW, fusionProductLetter, fusionProductDiagonalLetter,
-      identityMPUTensor, idTensor, Matrix.mul_apply, Fin.sum_univ_four, Fin.reduceEq] <;>
-    ring_nf <;>
-    simp [Complex.I_sq]
+  by_cases hij : i = j
+  · subst j
+    have hV : fusionV = Complex.I • MPSTensor.complexOfInt !![0, -1, 1, 0] := by
+      ext a b
+      fin_cases b <;> simp [fusionV]
+    have hW : fusionW = (Complex.I / 2) • MPSTensor.complexOfInt !![0; 1; -1; 0] := by
+      ext a b
+      fin_cases a <;> simp [fusionW, neg_div]
+    have h : ∀ i : Fin 4, !![0, -1, 1, 0] * fusionDiagonalLetterInt i * !![0; 1; -1; 0] =
+        (-2 : ℤ) • (1 : Matrix (Fin 1) (Fin 1) ℤ) := by decide +kernel
+    rw [hV, hW, fusionProductLetter_self, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
+      ← MPSTensor.complexOfInt_mul, ← MPSTensor.complexOfInt_mul, h,
+      MPSTensor.complexOfInt_zsmul, smul_smul, smul_smul, mul_div_assoc', Complex.I_mul_I]
+    norm_num [identityMPUTensor, idTensor, MPSTensor.complexOfInt_one]
+  · simp [fusionProductLetter, identityMPUTensor, idTensor, hij]
 
 private theorem fusion_projection_insertion (ij kl : Fin 4 × Fin 4) :
     MPOTensor.mulTensor tensor tensor ij * fusionW * fusionV *

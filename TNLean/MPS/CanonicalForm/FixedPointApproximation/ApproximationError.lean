@@ -130,6 +130,12 @@ noncomputable def mixedTransferMatrixLeft (B : MPSTensor (D * D) D) :
       Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ :=
   transferMatrixLM ∘ₗ mixedMapLMLeft B ∘ₗ ofPhysicalMatrixLM
 
+private theorem mul_mul_exp_mul_le {a k u : ℝ} (ha : 0 ≤ a) (hk : 0 ≤ k) (hu : 0 ≤ u) :
+    a * u * Real.exp (k * u) ≤ (a + k + 1) * u * Real.exp ((a + k + 1) * u) :=
+  mul_le_mul (mul_le_mul_of_nonneg_right (by linarith) hu)
+    (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right (by linarith) hu)) (Real.exp_nonneg _)
+    (mul_nonneg (by linarith) hu)
+
 open scoped Matrix.Norms.L2Operator in
 /-- **Telescoping bound for products of mixed transfer matrices.** In the setting of
 `exists_norm_polarPos_block_sub_le`, write `τ_L` for the mixed transfer matrix of the
@@ -214,10 +220,8 @@ theorem exists_norm_trace_prod_range_transferMatrix_sub_one_le (A : MPSTensor d 
           Real.exp (M * (c * (K₃ * K₁ * x ^ q))))) := by gcongr
     _ = K₄ * c * K * u * Real.exp (K * u) := by
         simp only [u, K]; ring_nf
-    _ ≤ (K₄ * c * K + K + 1) * u * Real.exp ((K₄ * c * K + K + 1) * u) := by
-        have hKC : K ≤ K₄ * c * K + K + 1 := by linarith only [mul_nonneg (mul_nonneg hK₄ hc) hK]
-        have hKC' : K₄ * c * K ≤ K₄ * c * K + K + 1 := by linarith
-        gcongr
+    _ ≤ (K₄ * c * K + K + 1) * u * Real.exp ((K₄ * c * K + K + 1) * u) :=
+        mul_mul_exp_mul_le (mul_nonneg (mul_nonneg hK₄ hc) hK) hK hu
 
 open scoped Matrix.Norms.L2Operator in
 /-- **Overlap of the positive part with the fixed point, as a complex number.** In the setting of

@@ -178,15 +178,30 @@ def blockedXyFusionData :
     (by exact block_pair_eq _ _ _ (funext xyEStacked_eq))
     (by simpa only [block_neg] using block_reduction _ _ _ xyXy_isReduction)
 
+/-- The stacked product with a tensor supported on equal physical labels has one summand. -/
+private theorem mulIntTensor_apply_of_diagonal {M : Fin 4 × Fin 4 → Matrix (Fin 4) (Fin 4) ℤ}
+    (hM : ∀ i j, i ≠ j → M (i, j) = 0) (N : Fin 4 × Fin 4 → Matrix (Fin 2) (Fin 2) ℤ)
+    (a : Fin 4 × Fin 4) (x y : Fin (4 * 2)) :
+    mulIntTensor M N a x y =
+      M (a.1, a.1) x.divNat y.divNat * N a x.modNat y.modNat := by
+  refine (congrFun₂ (mulTensorR_apply_eq_sparseMulTensor M N a) x y).trans ?_
+  rw [sparseMulTensor, ← Matrix.sum_mul_eq_sparseDot]
+  exact Finset.sum_eq_single a.1 (fun j _ hj => by rw [hM _ _ hj.symm]; exact zero_mul _)
+    fun h => absurd (Finset.mem_univ _) h
+
 private theorem xCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor xXInt xIntTensor a = (-1 : ℤ) ^ (a.2.val % 2) • kxCubeInt a := by
-  revert a
-  decide_sparse
+  ext x y
+  rw [mulIntTensor_apply_of_diagonal (by decide +kernel), Matrix.smul_apply]
+  revert a x y
+  decide +kernel
 
 private theorem xyCube_int (a : Fin 4 × Fin 4) :
     mulIntTensor xyXyInt xyIntTensor a = -((-1 : ℤ) ^ (a.2.val % 2) • kxyCubeInt a) := by
-  revert a
-  decide_sparse
+  ext x y
+  rw [mulIntTensor_apply_of_diagonal (by decide +kernel), Matrix.neg_apply, Matrix.smul_apply]
+  revert a x y
+  decide +kernel
 
 -- Only the sixteen raw letters are checked, never the 256 blocked letters.
 private theorem raw_x_tree_letter (a : Fin 4 × Fin 4) :

@@ -130,6 +130,22 @@ private theorem czyRightInt_mul (a b c i k : Fin 2) :
   exact (Matrix.submatrix_mul_equiv (czyFusionInt a (b + c) * G) T _ σ σ).trans
     (hF'.trans (hcast (add_assoc a b c) _ σ))
 
+/-- The first column of every letter of `A₀` vanishes. -/
+private theorem czyFamilyInt_apply_eq_zero (q i k : Fin 2) (r s : Fin (czyDim q)) :
+    czyFamilyInt q (i, k) r s = 0 ∨ q = 1 ∨ (s : ℕ) ≠ 0 := by
+  have h : ∀ (i k : Fin 2) (r : Fin 3), czyReducedIntTensor (i, k) r 0 = 0 := by decide
+  match q, r, s with
+  | 0, r, ⟨0, _⟩ => exact Or.inl (h i k r)
+  | 0, _, ⟨n + 1, _⟩ => exact Or.inr (Or.inr n.succ_ne_zero)
+  | 1, _, _ => exact Or.inr (Or.inl rfl)
+
+/-- The two fusions of three tensors agree up to the phase on the rows which the letters see. -/
+private theorem czyLeftInt_apply : ∀ (a b c : Fin 2) (s : Fin (czyDim (a + b + c)))
+    (x : (Fin (czyDim a) × Fin (czyDim b)) × Fin (czyDim c)), a + b + c = 1 ∨ (s : ℕ) ≠ 0 →
+    czyLeftInt a b c s x =
+      (if a = 1 ∧ b = 1 ∧ c = 1 then (-1 : ℤ) else 1) * czyRightInt a b c s x := by
+  decide_sparse [czyLeftInt, czyRightInt, czyFusionInt, Matrix.mul_eq_sum_sparseMulEntry]
+
 /-- The normalized fusion maps have phase `-1` exactly at the nontrivial triple
 after contraction with a physical letter. This is the restricted correction to
 arXiv:2509.03600, Section II, main.tex lines 283–294, described in
@@ -138,9 +154,13 @@ theorem czyFusion_supported_associativity_int (a b c i k : Fin 2) :
     czyLeftInt a b c * czyTripleInt a b c i k =
       (if a = 1 ∧ b = 1 ∧ c = 1 then (-1 : ℤ) else 1) •
         (czyRightInt a b c * czyTripleInt a b c i k) := by
-  rw [czyLeftInt_mul, czyRightInt_mul]
-  revert a b c i k
-  decide_sparse [czyLeftInt, czyRightInt, czyFusionInt, Matrix.mul_eq_sum_sparseMulEntry]
+  rw [czyLeftInt_mul, czyRightInt_mul, ← Matrix.mul_smul]
+  ext r x
+  rw [Matrix.mul_apply, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun s _ => ?_
+  rcases czyFamilyInt_apply_eq_zero (a + b + c) i k r s with h | h
+  · rw [h, zero_mul, zero_mul]
+  · rw [czyLeftInt_apply a b c s x h, Matrix.smul_apply, smul_eq_mul]
 
 /-- Complex form of the normalized associator relation on one physical-site image.
 This is the corrected formulation documented in

@@ -424,7 +424,8 @@ theorem isAdaptedFactorization_gOne_redSwap (α β δ : ℂ) (h : α * δ ≠ 0)
     generalize ord21 x.1 = a
     generalize ord21 y.1 = a'
     intro hxy
-    fin_cases a <;> fin_cases a' <;> simp_all
+    obtain ⟨rfl, rfl⟩ : a = 1 ∧ a' = 0 := by omega
+    rfl
   · intro b
     rcases blockIndex_cases b rfl with rfl | rfl
     · ext p q

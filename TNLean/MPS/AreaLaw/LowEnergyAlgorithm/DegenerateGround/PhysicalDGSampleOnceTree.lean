@@ -605,7 +605,8 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_wit
     simpa only [one_mul] using Nat.mul_le_mul (Nat.one_le_pow 2 rG hrG) hBref
   have hDref0 : (0 : ℝ) < (rG ^ 2 * Bref : ℕ) := by exact_mod_cast (Nat.zero_lt_one.trans_le hDref)
   have hwidth : 1 ≤ 4 * ell := (by decide : 1 ≤ 4 * 21).trans (Nat.mul_le_mul_left 4 hell)
-  refine ⟨by dsimp only [xiMax]; positivity, hwidth, ?_⟩
+  refine ⟨div_pos ha (mul_pos (mul_pos (by norm_num) hDref0) (Real.sqrt_pos.mpr
+    (Nat.cast_add_one_pos L))), hwidth, ?_⟩
   have hgapg : ∀ z ∈ spectrum ℝ H, z = mu ∨ mu + g ≤ z := fun z hz ↦
     (hgap z hz).imp_right fun hge ↦ by dsimp only [g]; linarith only [min_le_left gamma 1, hge]
   have hfamilies := fun J : LongIntervalIndex L (4 * ell) ↦
@@ -615,7 +616,8 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_failure_le_wit
       Φ h0 h1 mu hmu hgapg hq2 (Nat.le_max_left q 50) ((by decide : 1 ≤ 21).trans hell) ht21
       hg hg1 ⟨heps1, htail, hfilter⟩ rfl
       ⟨(by decide : 2 ≤ 4).trans hD4, hrG, hs2, hbeta, hbeta1.le, rfl, hk1, hBk, hMle,
-        by positivity, hDeltaLe, ha, haLe, htau, htauSmall, htauRef, hDref, rfl⟩
+        div_nonneg (by norm_num) (pow_nonneg (Nat.cast_nonneg D) 6), hDeltaLe, ha, haLe, htau,
+        htauSmall, htauRef, hDref, rfl⟩
       hH Uref (by with_reducible exact hUMPS) (by with_reducible rfl)
       (by with_reducible exact htargets) J.val.1 J.val.2 J.property.1 J.property.2.1 J.property.2.2
   choose T N F hN hTdim hTG hGT hTU hUT hWords hFixed using hfamilies
@@ -903,7 +905,8 @@ theorem exists_physical_dg_canonical_sampleOnce_printed_node_tree_ritz :
       have hrho :=
         (Real.viable_refinement_error_parameters hgamma ((div_le_one hA).mp hc1) heta).2.2.1
       have hD0 : (0 : ℝ) < D := by exact_mod_cast Nat.zero_lt_one.trans_le hD1
-      exact Nat.one_le_ceil_iff.mpr (by positivity)
+      exact Nat.one_le_ceil_iff.mpr
+        (div_pos (mul_pos (by norm_num) (pow_pos hD0 12)) (mul_pos hc hrho))
     simpa only [one_mul] using Nat.mul_le_mul (hDtree.trans (Nat.le_max_left Dtree b)) hNf
   have hrootMPS : ∀ z ∈ W0, IsOpenMPS L q
       (1000000 * (Dcommon * Nfinal) ^ 2 * (L + 1) * M ^ 2) (fun x ↦ z x) := fun z hz ↦

@@ -257,8 +257,9 @@ theorem commonCoord_conjTriangular :
       (Submodule.mem_inf.1 hyU).1
     simp only [one_smul] at e3
     exact e1.trans ((congrArg (Matrix.blockEmbed (slotSize D) b *ᵥ ·) e3).trans e2.symm)
-  · exact (map_zero _).trans (map_zero _).symm
-  · exact (map_add _ _ _).trans ((congrArg₂ (· + ·) hy hy').trans (map_add _ _ _).symm)
+  · exact (LinearEquiv.map_zero _).trans (LinearEquiv.map_zero _).symm
+  · exact (LinearEquiv.map_add _ _ _).trans
+      ((congrArg₂ (· + ·) hy hy').trans (LinearEquiv.map_add _ _ _).symm)
 
 /-- The coordinates `P_X Γ` of a vector of `L_j` read by the slot at the matched position. -/
 theorem commonCoord'_of_mem_of_matching_eq {j : Fin (S.card + P.z)} {b' : BlockIndex S' Q.z}
@@ -318,8 +319,9 @@ theorem commonCoord'_conjTriangular :
     have e3 := Q.leftRow_conjTriangular_mulVec_of_mem hu' (fun _ => one_ne_zero) hu1' hyQ
     simp only [one_smul] at e3
     exact e1.trans ((congrArg (Matrix.blockEmbed (slotSize D') b' *ᵥ ·) e3).trans e2.symm)
-  · exact (map_zero _).trans (map_zero _).symm
-  · exact (map_add _ _ _).trans ((congrArg₂ (· + ·) hy hy').trans (map_add _ _ _).symm)
+  · exact (LinearEquiv.map_zero _).trans (LinearEquiv.map_zero _).symm
+  · exact (LinearEquiv.map_add _ _ _).trans
+      ((congrArg₂ (· + ·) hy hy').trans (LinearEquiv.map_add _ _ _).symm)
 
 theorem commonGauge_conjTriangular :
     (P.conjTriangular hu (μ := fun _ => 1) (fun _ => one_ne_zero) hu1).commonGauge

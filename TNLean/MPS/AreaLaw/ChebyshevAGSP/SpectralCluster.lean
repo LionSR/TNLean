@@ -61,7 +61,7 @@ private theorem aklv_two_block_threshold_bounds {g tau t : ℝ}
   have htlog : g + 8 * Real.log D ≤ t := (le_max_right _ _).trans ht
   have hexp : Real.exp (-(t - g) / 8) ≤ D⁻¹ := by
     calc
-      _ ≤ Real.exp (-Real.log D) := Real.exp_le_exp.mpr (by linarith)
+      _ ≤ Real.exp (-Real.log D) := Real.exp_le_exp.mpr (by linarith only [htlog])
       _ = D⁻¹ := by rw [Real.exp_neg, Real.exp_log hD]
   have hcancel : C * D⁻¹ = tau * g / 1000000 := by
     dsimp only [D]
@@ -139,7 +139,7 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
     rw [hEeq, hshift]
     exact hgap
   refine ⟨e, E0, ⟨x, hx, hxe, he⟩,
-    by change E0 + S = mu; linarith, hE0, hE6, ?_⟩
+    by change E0 + S = mu; linarith only [hEeq], hE0, hE6, ?_⟩
   intro tau t htau htau1 ht B
   obtain ⟨ht11, htail⟩ := aklv_two_block_threshold_bounds hg htau ht
   obtain ⟨hB, hcenter, hresFull⟩ := hres g t hg.le ht11
@@ -169,7 +169,7 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
   have hspec (j : Fin L → Fin q) : a0 j = E0 ∨ E0 + g ≤ a0 j := by
     rcases hdich j with h | h
     · exact Or.inl h.1
-    · exact Or.inr (by linarith [h.1])
+    · exact Or.inr (by linarith only [h.1])
   have hsmall (T : Finset (Fin 2)) (η : ℝ) (hη : η ≤ g) :
       ‖(ι (B ∅) - ι (B Finset.univ)).domRestrict
         (Submodule.spectralSpanLE (hB T).eigenvectorBasis (hB T).eigenvalues (E0 + η))‖ ≤ ξ := by
@@ -180,7 +180,7 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
       (Submodule.mem_spectralSpanLE_iff _ _ _ _).mpr (by
         intro j hj
         exact (Submodule.mem_spectralSpanLE_iff _ _ _ _).mp
-          w.property j (by linarith))
+          w.property j (by linarith only [hj, hη]))
     have hbound := ((ι (H - B Finset.univ)).domRestrict
       (Submodule.spectralSpanLE
         (hB T).eigenvectorBasis (hB T).eigenvalues (E0 + g))).le_of_opNorm_le
@@ -195,8 +195,8 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
     Submodule.low_spectral_cluster_of_scaled_restricted_residuals
       (ι (B ∅)) (ι (B Finset.univ)) b0 v a0 lam (hEigen ∅) (hEigen Finset.univ)
       E0 g ξ tau hg htau htau1 hξ htail hspec
-      (hsmall ∅ (g / 40) (by linarith))
-      (hsmall Finset.univ (19 * g / 20) (by linarith))
+      (hsmall ∅ (g / 40) (by linarith only [hg]))
+      (hsmall Finset.univ (19 * g / 20) (by linarith only [hg]))
   have hG : Submodule.spectralSpanLE b0 a0 E0 = Submodule.span ℂ {Ω} := by
     apply le_antisymm
     · apply Submodule.span_le.mpr
@@ -205,14 +205,12 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
       rcases hdich j with h | h
       · rw [h.2]
         exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton Ω))
-      · exfalso
-        linarith [h.1]
+      · exact absurd h.1 (by linarith only [hj, hg])
     · apply (Submodule.span_singleton_le_iff_mem _ _).mpr
       rw [Submodule.mem_spectralSpanLE_iff]
       intro j hj
       rcases hdich j with h | h
-      · exfalso
-        linarith [h.1]
+      · exact absurd h.1 (by linarith only [hj, hg])
       · rw [OrthonormalBasis.repr_apply_apply, h.2]
   have hdimG : Module.finrank ℂ (Submodule.span ℂ {Ω}) = 1 :=
     finrank_span_singleton (by intro hzero; simp [hzero] at hΩ : Ω ≠ 0)
@@ -255,7 +253,7 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
     norm_smul, hΩ, mul_one] at hmass
   obtain ⟨θ, _hmin, hphase⟩ := exists_isMinOn_sq_norm_sub_exp_smul_le_of_gap
     (Δ := 1) (ε := tau / 200) (by norm_num) (v.norm_eq_one j0) hΩ
-    (by linarith : (1 : ℝ) * (1 - ‖⟪Ω, v j0⟫_ℂ‖ ^ 2) ≤ tau / 200)
+    (by linarith only [hmass, htau, htau1] : (1 : ℝ) * (1 - ‖⟪Ω, v j0⟫_ℂ‖ ^ 2) ≤ tau / 200)
   refine ⟨hB, hUV, by convert hdimU using 0, ?_, ?_, fun w hw0 hw1 ↦ (hwindow w hw0 hw1).1,
     hnewspec, j0, hj0, ?_, θ, ?_⟩
   · simpa only [hG] using hUG
@@ -264,8 +262,8 @@ theorem exists_aklv_cut_scaled_low_cluster {L q a s l r : ℕ} (hq : 0 < q)
     have hhigh : E0 + 19 * g / 20 < lam j := by
       by_contra! hnot
       exact hj (hlowunique j hnot)
-    linarith
-  · linarith
+    linarith only [hhigh, hj0]
+  · linarith only [hphase]
 
 open Classical in
 /-- The two exterior truncations have one low spectral line, separated by a

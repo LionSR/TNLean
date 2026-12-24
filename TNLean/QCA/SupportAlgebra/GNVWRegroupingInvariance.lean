@@ -159,11 +159,14 @@ theorem PropagatesWithin.gnvwIndex_shiftOne (hω : PropagatesWithin ω (Finset.I
       (range_quasiLocalObservable_mono _ (by decide)) : _ ≤ Q (Finset.Ico (-1) 4))
       hUsup (by decide))
     (StarSubalgebra.commutingSupEquivMatrix _ _ (commute_of_range_disjoint hLsup le_rfl (by decide))
-      ((supportEmbeddingEquiv _ _).symm.trans eR0) (rangeLocalMatrixEquiv d (Finset.Ico 1 4)))
-    ((complEquivMap Φ₁ _).symm.trans ((supportEmbeddingEquiv _ _).symm.trans eS3))
+      ((supportEmbeddingEquiv (SpinChain.leftPair 0) (evenSupportAlgebra hω 0)).symm.trans eR0)
+      (rangeLocalMatrixEquiv d (Finset.Ico 1 4)))
+    ((complEquivMap Φ₁ (embeddedOddSupportAlgebra hω1 1)).symm.trans
+      ((supportEmbeddingEquiv (SpinChain.rightPair 1) (oddSupportAlgebra hω1 1)).symm.trans eS3))
   let e5 : ↥(R0 ⊔ Q (Finset.Ico 1 4) ⊔ S3) ≃⋆ₐ[ℂ]
       Matrix (Fin (∏ y ∈ Finset.Ico (0 : ℤ) 5, d y)) _ ℂ := by
-    rw [← h5]; exact (complEquivMap ω _).symm.trans (rangeLocalMatrixEquiv d (Finset.Ico 0 5))
+    rw [← h5]; exact (complEquivMap ω (Q (Finset.Ico 0 5))).symm.trans
+      (rangeLocalMatrixEquiv d (Finset.Ico 0 5))
   have hcancel : r0 * s3 = d 0 * d 4 := Nat.eq_of_mul_eq_mul_right (NeZero.pos M) <| by
     have h : r0 * M * s3 = ∏ y ∈ Finset.Ico (0 : ℤ) 5, d y :=
       Matrix.matrixAlgEquiv_fin_eq (hTotal.symm.trans e5).toAlgEquiv
@@ -321,6 +324,32 @@ section HomogeneousBlocking
 variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
   {ω : QuasiLocalAlgebra α ≃⋆ₐ[ℂ] QuasiLocalAlgebra α}
 
+private lemma map_symm_map {A B : Type*} [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    [Semiring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B] (e : A ≃⋆ₐ[ℂ] B)
+    (S : StarSubalgebra ℂ A) : (S.map e.toStarAlgHom).map e.symm.toStarAlgHom = S := by
+  rw [StarSubalgebra.map_map, show e.symm.toStarAlgHom.comp e.toStarAlgHom = StarAlgHom.id ℂ A
+    from StarAlgHom.ext e.symm_apply_apply, StarSubalgebra.map_id]
+
+/-- The image of a star-subalgebra along a zigzag of four isomorphisms. -/
+private lemma range_comp_zigzag {R A B C D E : Type*} [Semiring R] [Algebra ℂ R] [StarRing R]
+    [StarModule ℂ R] [Semiring A] [Algebra ℂ A] [StarRing A] [StarModule ℂ A]
+    [Semiring B] [Algebra ℂ B] [StarRing B] [StarModule ℂ B]
+    [Semiring C] [Algebra ℂ C] [StarRing C] [StarModule ℂ C]
+    [Semiring D] [Algebra ℂ D] [StarRing D] [StarModule ℂ D]
+    [Semiring E] [Algebra ℂ E] [StarRing E] [StarModule ℂ E]
+    (f : R →⋆ₐ[ℂ] A) (e₁ : B ≃⋆ₐ[ℂ] A) (e₂ : B ≃⋆ₐ[ℂ] C) (e₃ : C ≃⋆ₐ[ℂ] D) (e₄ : E ≃⋆ₐ[ℂ] D)
+    {SB : StarSubalgebra ℂ B} {SC : StarSubalgebra ℂ C} {SD : StarSubalgebra ℂ D}
+    {SE : StarSubalgebra ℂ E} (h₁ : SB.map e₁.toStarAlgHom = f.range)
+    (h₂ : SB.map e₂.toStarAlgHom = SC) (h₃ : SC.map e₃.toStarAlgHom = SD)
+    (h₄ : SE.map e₄.toStarAlgHom = SD) :
+    ((((e₁.symm.trans e₂).trans e₃).trans e₄.symm).toStarAlgHom.comp f).range = SE := by
+  have hchain : (((f.range.map e₁.symm.toStarAlgHom).map e₂.toStarAlgHom).map
+      e₃.toStarAlgHom).map e₄.symm.toStarAlgHom = SE := by
+    rw [← h₁, map_symm_map, h₂, h₃, ← h₄, map_symm_map]
+  rw [← hchain, StarSubalgebra.map_map, StarSubalgebra.map_map, StarSubalgebra.map_map,
+    starRange_comp]
+  rfl
+
 private lemma gnvwIndex_blocked_eq_regroup {L : ℕ} [NeZero L]
     (hL : PropagatesWithin (blockedAutomorphism α L ω) (Finset.Icc (-1) 1)) :
     ∃ hR : SiteDependentChain.PropagatesWithin (regroupAut (strictMono_mul_nat L)
@@ -332,13 +361,11 @@ private lemma gnvwIndex_blocked_eq_regroup {L : ℕ} [NeZero L]
   let Ψ := ((Hβ.symm.trans (quasiLocalBlocking α L)).trans Hα).trans Φ.symm
   obtain ⟨hR, hEq⟩ := propagatesWithin_and_gnvwIndex_of_regionPreservingEquiv
     (regroupAut (strictMono_mul_nat L) (Hα.symm.trans (ω.trans Hα)))
-    (propagatesWithin_homogConjugate hL) Ψ (fun Λ ↦ by
-      rw [starRange_trans _ Φ.symm, starRange_trans _ Hα, starRange_trans Hβ.symm _,
-        starRange_comp (complHom Hβ.symm), ← homogQuasiLocalEquiv_range (Fin L → α) Λ,
-        ← complHom_eq Hβ, map_complHom_symm_map Hβ, complHom_eq (quasiLocalBlocking α L),
-        quasiLocalBlocking_range α L Λ, complHom_eq Hα,
-        homogQuasiLocalEquiv_range α _, expandedRegion_eq_regroupExpand L Λ,
-        ← regroupQuasiLocalEquiv_map _ (strictMono_mul_nat L) Λ, map_complHom_symm_map Φ])
+    (propagatesWithin_homogConjugate hL) Ψ (fun Λ ↦
+      range_comp_zigzag _ Hβ (quasiLocalBlocking α L) Hα Φ
+        (homogQuasiLocalEquiv_range (Fin L → α) Λ) (quasiLocalBlocking_range α L Λ)
+        (homogQuasiLocalEquiv_range α _) ((regroupQuasiLocalEquiv_map _ (strictMono_mul_nat L)
+          Λ).trans (by rw [expandedRegion_eq_regroupExpand L Λ])))
     fun x ↦ by
       simp only [Ψ, Hα, Hβ, Φ, regroupAut, blockedAutomorphism, StarAlgEquiv.trans_apply,
         StarAlgEquiv.apply_symm_apply, StarAlgEquiv.symm_apply_apply]

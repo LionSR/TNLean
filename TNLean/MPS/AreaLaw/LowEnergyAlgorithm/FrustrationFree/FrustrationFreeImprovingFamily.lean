@@ -314,6 +314,40 @@ private theorem exists_polynomial_word_viability {EM EE : Type*} [NormedAddCommG
     fun N A R hdec k S δ hS hδ ↦ (Submodule.IsViable.word_power_of_tensor_decomposition
       _ A R hdec (sq_nonneg _) hKT hKTo hlow hhigh k S δ hS hδ).2⟩
 
+/-- The word viability of `exists_polynomial_word_viability` for a Hermitian matrix `B` carried to
+a product space by an isometry, from the eigenvector data of `B` itself. Auxiliary to
+ALVV, arXiv:1602.08828v2, proof of Theorem `t:aisff`, lines 1592–1607. -/
+private theorem exists_conjugated_word_viability {σ ι EM EE : Type*} [Fintype σ] [DecidableEq σ]
+    [Fintype ι] [NormedAddCommGroup EM] [InnerProductSpace ℂ EM] [FiniteDimensional ℂ EM]
+    [NormedAddCommGroup EE] [InnerProductSpace ℂ EE] [FiniteDimensional ℂ EE]
+    (B : Matrix σ σ ℂ) (hB : B.IsHermitian)
+    (v : OrthonormalBasis ι ℂ (EuclideanSpace ℂ σ)) (lam : ι → ℝ)
+    (hv : ∀ i, B.toEuclideanLin (v i) = (lam i : ℂ) • v i) (degree : ℕ)
+    {η upper : ℝ} (hη : 0 < η) (hηu : η ≤ upper)
+    (hcluster : Submodule.spectralSpanLE v lam 0 = Submodule.spectralSpanLE v lam η)
+    (hnorm : ‖B‖ ≤ upper) (Tm : EuclideanSpace ℂ σ ≃ₗᵢ[ℂ] EM ⊗[ℂ] EE)
+    (T : Submodule ℂ (EM ⊗[ℂ] EE))
+    (hT : (Submodule.spectralSpanLE v lam 0).map Tm.toLinearEquiv.toLinearMap = T) :
+    ∃ Q : Polynomial ℂ, Q.natDegree ≤ degree ∧
+      ∀ (N : ℕ) (A : Fin N → EM →L[ℂ] EM) (R : Fin N → EE →L[ℂ] EE),
+        Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+            Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) (Polynomial.aeval B Q) ∘L
+            Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
+          ∑ r, TensorProduct.mapL (A r) (R r) →
+        ∀ (k : ℕ) (S : Submodule ℂ EM) (δ : ℝ), Submodule.IsViable (F := EE) δ S T → δ < 1 →
+          Submodule.IsViable (F := EE)
+            (((2 * Real.exp (-2 * (degree : ℝ) *
+              Real.sqrt ((η - 0) / (upper - 0)))) ^ 2) ^ k / (1 - δ) ^ 2)
+            (⨆ w : Fin k → Fin N, S.map ((List.ofFn fun j ↦ A (w j)).prod : EM →ₗ[ℂ] EM)) T := by
+  obtain ⟨hK, hgap, hupper, hmap⟩ :=
+    exists_canonical_isometric_spectral_data B hB v lam hv 0 η upper hcluster hnorm Tm
+  obtain ⟨Q, hQ, hvia⟩ := exists_polynomial_word_viability
+    (Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
+      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
+      Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap)
+    hK degree hη hηu hupper hgap T ((hmap 0).symm.trans hT)
+  exact ⟨Q, hQ, fun N A R hdec ↦ hvia N A R ((aeval_toEuclideanCLM_conj B Tm Q).trans hdec)⟩
+
 /-- The squared Chebyshev contraction of the long-interval family, in the form of the scalar
 parameter budget. -/
 private theorem chebyshev_contraction_eq (ℓ : ℕ) (g : ℝ) (hℓ : 1 ≤ ℓ) :
@@ -436,30 +470,14 @@ theorem exists_long_frustrationFree_family
   have hℓR : (1 : ℝ) ≤ ℓ := by exact_mod_cast hell
   have hnorm : ‖Ht‖ ≤ 10 * (ℓ : ℝ) := (norm_threeRegion_le hh Φ.mem a b ℓ).trans (by
       linarith only [hℓR])
-  obtain ⟨hK, hgapK, hupperK, hmapK⟩ :=
-    exists_canonical_isometric_spectral_data Ht hHerm v lam hv 0 (g / 20) (10 * ℓ)
-      hcluster hnorm Tm
-  let Hm : EM ⊗[ℂ] EE →L[ℂ] EM ⊗[ℂ] EE :=
-    Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L C Ht ∘L
-      Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
-  have hHm : (Hm : EM ⊗[ℂ] EE →ₗ[ℂ] EM ⊗[ℂ] EE).IsSymmetric := hK
-  have hT : Submodule.span ℂ (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ 0}) =
-      G := by
-    have h0 := (hmapK 0).symm
-    rw [hspan0] at h0
-    exact (spectralSpanLE_eigenvectorBasis_congr hHm hK rfl rfl 0).trans h0
-  obtain ⟨Qc, hQdeg, hvia⟩ := exists_polynomial_word_viability Hm hHm (ℓ ^ 2) (η := g / 20)
-    (upper := 10 * ℓ) (by positivity) (by linarith only [hg1, hℓR]) hupperK hgapK G hT
+  obtain ⟨Qc, hQdeg, hvia⟩ := exists_conjugated_word_viability Ht hHerm v lam hv (ℓ ^ 2)
+    (η := g / 20) (upper := 10 * ℓ) (by positivity) (by linarith only [hg1, hℓR])
+    hcluster hnorm Tm G (by rw [hspan0])
   set P := Polynomial.aeval Ht Qc
   obtain ⟨N, e, M, hN, hdec⟩ := exists_regionalSlice_decomposition J P
   let slice : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ := fun r ↦
     regionalSlice J P (e r).1 (e r).2
   have hconj := Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M slice hdec
-  with_reducible_and_instances
-    have hKdec : Polynomial.aeval Hm Qc = ∑ r, TensorProduct.mapL
-        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (slice r))
-        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ J} → Fin q) (M r)) :=
-      (aeval_toEuclideanCLM_conj Ht Tm Qc).trans hconj
   have hNle : N ≤ D ^ 2 := by
     rw [hN]
     exact operatorSchmidtRank_aeval_threeRegion_region_le hq1 Φ.mem hell hab hb Qc hQdeg J hsub
@@ -473,7 +491,7 @@ theorem exists_long_frustrationFree_family
         (2 * Real.exp (-2 * ((ℓ ^ 2 : ℕ) : ℝ) * Real.sqrt ((g / 20 - 0) / (10 * ℓ - 0)))) ^ 2 :=
       (chebyshev_contraction_eq ℓ g hell).symm
     rw [hΔeq]
-    with_reducible_and_instances exact hvia N _ _ hKdec k S δ hS hδ
+    with_reducible_and_instances exact hvia N _ _ hconj k S δ hS hδ
 
 /-- On a regional space of dimension at most one, a viable subspace for a nonzero target is the
 whole space, so it is viable at every nonnegative error. Auxiliary to ALVV, arXiv:1602.08828v2,

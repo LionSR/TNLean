@@ -60,7 +60,7 @@ theorem Matrix.exists_isChannel_of_orthogonal_isometries {α β ι : Type*} [Fin
   let P := ∑ p, V p * (V p)ᴴ
   have hPV : ∀ p, P * V p = V p := fun p ↦ by
     simp only [P, Matrix.sum_mul, Matrix.mul_assoc]
-    rw [Finset.sum_eq_single p (fun q _ hq ↦ by rw [horth q p hq, Matrix.mul_zero]) (by simp),
+    rw [Fintype.sum_eq_single p (fun q hq ↦ by rw [horth q p hq, Matrix.mul_zero]),
       hiso, Matrix.mul_one]
   have hPherm : P.IsHermitian := by
     simp [P, Matrix.IsHermitian, Matrix.conjTranspose_sum, Matrix.conjTranspose_mul]
@@ -84,7 +84,7 @@ theorem Matrix.exists_isChannel_of_orthogonal_isometries {α β ι : Type*} [Fin
   rw [Matrix.supportCompletion_apply_of_supported E P _ _ hPherm hPidem, hE]
   · refine Finset.sum_congr rfl fun p _ ↦ congrArg (T p) ?_
     simp only [Matrix.mul_sum, Matrix.sum_mul]
-    rw [Finset.sum_eq_single p (fun q _ hq ↦ ?_) (by simp)]
+    rw [Fintype.sum_eq_single p (fun q hq ↦ ?_)]
     · rw [Matrix.mul_assoc, Matrix.mul_assoc, hiso, Matrix.mul_one, ← Matrix.mul_assoc, hiso,
         Matrix.one_mul]
     · simp [← Matrix.mul_assoc, horth p q hq.symm]

@@ -305,25 +305,32 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
   set B : ℝ := (D : ℝ) ^ 3 * M + CQ + ‖Φ P‖ + 1 with hB_def
   have hB1 : 1 ≤ B := by
     have : 0 ≤ (D : ℝ) ^ 3 * M := by positivity
-    linarith [norm_nonneg (Φ P)]
-  have hB0 : 0 ≤ B := by linarith
+    linarith only [hB_def, hCQ, this, norm_nonneg (Φ P)]
+  have hB0 : 0 ≤ B := by linarith only [hB1]
   set K : ℝ := κ * B ^ 4 + 1 with hK_def
   have hK0 : 0 ≤ K := by positivity
   have hrk0 : ∀ k, 0 ≤ r ^ k := fun k ↦ pow_nonneg hr0 k
   have hrle : ∀ k, r ^ k ≤ 1 := fun k ↦ pow_le_one₀ hr0 hr1
+  have hDM : 0 ≤ (D : ℝ) ^ 3 * M := by positivity
+  have hCQB : CQ ≤ B := by linarith only [hB_def, hDM, norm_nonneg (Φ P)]
+  have hDB : (D : ℝ) ^ 3 * M ≤ B := by linarith only [hB_def, hCQ, norm_nonneg (Φ P)]
   have hQk : ∀ k, ‖Φ (Q ^ k)‖ ≤ B * r ^ k := fun k ↦
-    (hQ k).trans (mul_le_mul_of_nonneg_right (by linarith [norm_nonneg (Φ P),
-      (by positivity : 0 ≤ (D : ℝ) ^ 3 * M)]) (hrk0 k))
-  have hPB : ‖Φ P‖ ≤ B := by linarith [(by positivity : 0 ≤ (D : ℝ) ^ 3 * M)]
+    (hQ k).trans (mul_le_mul_of_nonneg_right hCQB (hrk0 k))
+  have hPB : ‖Φ P‖ ≤ B := by linarith only [hB_def, hCQ, hDM]
   have hEkB : ∀ k, 1 ≤ k → ‖Φ (E ^ k)‖ ≤ B := by
     intro k hk
     rw [hEk k hk, map_add]
     refine (norm_add_le _ _).trans ?_
     have h1 : ‖Φ (Q ^ k)‖ ≤ CQ := (hQ k).trans (mul_le_of_le_one_right hCQ.le (hrle k))
-    have h2 : 0 ≤ (D : ℝ) ^ 3 * M := by positivity
-    linarith
+    linarith only [hB_def, h1, hDM]
   clear_value K B κ Q P E
-  refine ⟨(4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1, by positivity, ?_⟩
+  obtain ⟨C, hC0, hC1, hC2⟩ : ∃ C : ℝ, 0 < C ∧ 4 * M ^ 2 * K ≤ C ∧
+      (4 * (K + 2) ^ 2 + 1) * K ≤ C := by
+    have h1 : 0 ≤ 4 * M ^ 2 * K := by positivity
+    have h2 : 0 ≤ (4 * (K + 2) ^ 2 + 1) * K := by positivity
+    exact ⟨(4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1, by linarith only [h1, h2],
+      by linarith only [h2], by linarith only [h1]⟩
+  refine ⟨C, hC0, ?_⟩
   intro w _ X Y hX hY a g h N hN hg hh
   set h' := h + a with hh'_def
   rw [mpvExpectation_mul_sub_mul_eq_mpvConnectedCorrelator A (by omega)]
@@ -347,18 +354,14 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     refine (norm_mpvExpectation_mul_sub_mul_le A hwX hwY).trans ?_
     have h4 : 2 * M ^ 2 ≤ 4 * M ^ 2 * ε := by
       have := mul_le_mul_of_nonneg_left hsmall.le (by positivity : (0 : ℝ) ≤ 4 * M ^ 2)
-      linarith
+      linarith only [this]
     have h5 : 4 * M ^ 2 * ε = (4 * M ^ 2 * K) * (r ^ g + r ^ h') := by rw [hε_def]; ring
-    have h6 : (4 * M ^ 2 * K) * (r ^ g + r ^ h') ≤
-        ((4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1) * (r ^ g + r ^ h') := by
-      gcongr
-      have : 0 ≤ (4 * (K + 2) ^ 2 + 1) * K := by positivity
-      linarith
-    linarith
+    have h6 : (4 * M ^ 2 * K) * (r ^ g + r ^ h') ≤ C * (r ^ g + r ^ h') :=
+      mul_le_mul_of_nonneg_right hC1 hS
+    linarith only [h4, h5, h6]
   /- Small `ε`: compare with the limit correlator. -/
   obtain ⟨EX, hEX_def⟩ : ∃ F, F = physicalObservableTransfer A w X := ⟨_, rfl⟩
   obtain ⟨EY, hEY_def⟩ : ∃ F, F = physicalObservableTransfer A w Y := ⟨_, rfl⟩
-  have hDB : (D : ℝ) ^ 3 * M ≤ B := by linarith [norm_nonneg (Φ P)]
   have hEX : ‖Φ EX‖ ≤ B := by
     rw [hEX_def]
     exact (norm_toContinuousLinearMap_physicalObservableTransfer_le hA w X).trans
@@ -377,7 +380,8 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     intro F k hF
     refine (htrb F).trans ?_
     calc κ * ‖Φ F‖ ≤ κ * (B ^ 4 * r ^ k) := mul_le_mul_of_nonneg_left hF hκ
-      _ ≤ K * r ^ k := by rw [hK_def, add_mul, one_mul, ← mul_assoc]; linarith [hrk0 k]
+      _ ≤ K * r ^ k := by
+          rw [hK_def, add_mul, one_mul, ← mul_assoc]; linarith only [hrk0 k]
   have hmul := @norm_toContinuousLinearMap_mul_le D
   have hpow : ∀ {i j : ℕ}, j ≤ i → r ^ i ≤ r ^ j := fun hij ↦ pow_le_pow_of_le_one hr0 hr1 hij
   have hrg : r ^ g ≤ r ^ g + r ^ h' := le_add_of_nonneg_right (hrk0 _)
@@ -446,9 +450,6 @@ theorem exists_norm_mpvExpectation_mul_sub_mul_le [NeZero D] {A : MPSTensor d D}
     hgl.trans (mul_le_mul_of_nonneg_left hrg hK0)
   calc _ ≤ 4 * (K + 2) ^ 2 * ε + K * (r ^ g + r ^ h') := add_le_add hmain hsum
     _ = ((4 * (K + 2) ^ 2 + 1) * K) * (r ^ g + r ^ h') := by rw [hε_def]; ring
-    _ ≤ ((4 * (K + 2) ^ 2 + 1) * K + 4 * M ^ 2 * K + 1) * (r ^ g + r ^ h') := by
-        gcongr
-        have : 0 ≤ 4 * M ^ 2 * K := by positivity
-        linarith
+    _ ≤ C * (r ^ g + r ^ h') := mul_le_mul_of_nonneg_right hC2 hS
 
 end MPSTensor

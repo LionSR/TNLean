@@ -123,19 +123,20 @@ theorem projectorState_isBlockScalarPhysicalGram :
     Fin.eq_zero v]
   simp [projectorState]
 
+private theorem physicalAdjointTensor_projectorMPO (a i j : Fin 2) :
+    physicalAdjointTensor (projectorMPO a) (i, j) = projectorMPO a (i, j) := by
+  ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
+  fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
+
 /-- `projectorMPO` obeys `IsPeriodicAdjointFamily projectorMPO id`. -/
 theorem projectorMPO_isPeriodicAdjointFamily :
     MPOTensor.IsPeriodicAdjointFamily projectorMPO id := by
   intro a L _
-  have hphys (i j : Fin 2) :
-      physicalAdjointTensor (projectorMPO a) (i, j) = projectorMPO a (i, j) := by
-    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
-    fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
   have hm := MPOTensor.mpo_eq_of_conj (M := projectorMPO a)
     (N := physicalAdjointTensor (projectorMPO a))
     (G := (1 : Matrix (Fin 1) (Fin 1) ℂ)) (H := 1)
     (Matrix.one_mul 1) (Matrix.one_mul 1)
-    (fun i j ↦ by rw [Matrix.one_mul, Matrix.mul_one, hphys i j]) L
+    (fun i j ↦ by rw [Matrix.one_mul, Matrix.mul_one, physicalAdjointTensor_projectorMPO]) L
   calc MPOTensor.mpo (projectorMPO (id a)) L
       = MPOTensor.mpo (physicalAdjointTensor (projectorMPO a)) L := hm
     _ = (MPOTensor.mpo (projectorMPO a) L)ᴴ := by
@@ -264,13 +265,9 @@ def projectorDualGauge (w : Fin 1 → ℝ) (hw : ∀ x, 0 < w x) (a : Fin 2) :
   hGH₀ := Matrix.one_mul 1; hHG₀ := Matrix.one_mul 1
   hGH₁ := Matrix.one_mul 1; hHG₁ := Matrix.one_mul 1
   hT₀ := fun i j ↦ by
-    rw [Matrix.one_mul, Matrix.mul_one]
-    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
-    fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
+    rw [Matrix.one_mul, Matrix.mul_one, physicalAdjointTensor_projectorMPO]
   hT₁ := fun i j ↦ by
-    rw [Matrix.one_mul, Matrix.mul_one]
-    ext u v; rw [Fin.eq_zero u, Fin.eq_zero v]
-    fin_cases a <;> fin_cases i <;> fin_cases j <;> simp [physicalAdjointTensor, projectorMPO]
+    rw [Matrix.one_mul, Matrix.mul_one, physicalAdjointTensor_projectorMPO]
   hW₀ := fun _ _ μ α r' k ↦ by
     rw [Fin.eq_zero α, Fin.eq_zero r', Fin.eq_zero k, Fin.eq_zero μ]; simp [Matrix.one_apply]
   hW₁ := fun _ _ μ α r' k ↦ by
@@ -367,8 +364,8 @@ private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁
   have hεP (b : Bool) : Coalgebra.counit (R := ℂ) (eB.symm (P b) * letter u u) =
       if b = false then 1 else 0 := by
     rw [counit_apply, CompleteZipperFusionFamily.tracePairing_apply,
-      Finset.sum_eq_single W.unit (fun c _ hc ↦ by simp [JointMixedFusionData.counitWitness,
-        hc]) (by simp)]
+      Fintype.sum_eq_single W.unit (fun c hc ↦ by simp [JointMixedFusionData.counitWitness,
+        hc])]
     simp only [JointMixedFusionData.counitWitness, ↓reduceIte, map_mul, Pi.mul_apply,
       toBoundarySpaceAlgEquiv_letter, CompleteZipperFusionFamily.letter,
       W.jointMPO_unit_blockOp W.spanLength_pos, hu, and_self, ↓reduceIte, hl, hr]
@@ -382,7 +379,7 @@ private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁
       ext x y; obtain ⟨x, rfl⟩ := finSumFinEquiv.surjective x
       obtain ⟨y, rfl⟩ := finSumFinEquiv.surjective y
       rw [Matrix.mul_apply,
-        Finset.sum_eq_single j0 (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp), hj0]
+        Fintype.sum_eq_single j0 (fun _ hne ↦ by simp [Ne.symm hne]), hj0]
       have h0' (m : ℕ) (hm : m = 1) (i : Fin m) : i = ⟨0, hm ▸ Nat.zero_lt_one⟩ :=
         Fin.ext (by omega)
       cases b <;>
@@ -394,9 +391,9 @@ private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁
     cases b
     · simp only [↓reduceIte, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.of_apply, one_mul,
         Matrix.single_apply]
-      rw [Finset.sum_eq_single j0 (fun _ _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [Ne.symm hne]) (by simp),
-        Finset.sum_eq_single j0 (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
+      rw [Fintype.sum_eq_single j0 (fun _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [Ne.symm hne]),
+        Fintype.sum_eq_single j0 (fun _ hne ↦ by simp [Ne.symm hne])]
       simp
     · simp
   change TensorProduct.lid ℂ _ ((Coalgebra.counit (R := ℂ)).rTensor _
@@ -407,6 +404,43 @@ private theorem targetCounitMap_letter_eq_false {r s d₀ d₁ : ℕ} {D₀ D₁
     mul_one, mul_one, map_add, LinearMap.rTensor_tmul, LinearMap.rTensor_tmul, map_add,
     TensorProduct.lid_tmul, TensorProduct.lid_tmul, hεP false, hεP true]
   simp [eB, P]
+
+/-- A mixed fusion datum with a chain configuration outside both endpoint sectors at its two ends,
+on which one of the blocked operators vanishes, has no antipode. -/
+private theorem not_isBNSWeakHopfData_of_blockOp_eq_zero {r s d₀ d₁ : ℕ} {D₀ D₁ : Fin s → ℕ}
+    (W : JointMixedFusionData r s d₀ d₁ D₀ D₁)
+    (hCompF₀ : ∀ a b, ∑ c, ∑ μ, W.WF₀ a b c μ * W.VF₀ a b c μ = 1)
+    (hCompF₁ : ∀ a b, ∑ c, ∑ μ, W.WF₁ a b c μ * W.VF₁ a b c μ = 1)
+    (u : Fin W.spanLength → Fin (jointMixedPhysicalDim d₀ d₁ D₀ D₁))
+    (hu : IsJointChainCompatible d₀ d₁ D₀ D₁ u)
+    (hl : jointPhysLeftSide ((Fintype.equivFin _).symm (u ⟨0, W.spanLength_pos⟩)) = false)
+    (hr : jointPhysRightSide ((Fintype.equivFin _).symm
+      (u ⟨W.spanLength - 1, Nat.sub_lt W.spanLength_pos Nat.one_pos⟩)) = false)
+    (a : Fin r) (hzero : ∀ v, (W.jointMPO a).blockOp W.spanLength (u, v) = 0)
+    (T : PreBialgebraDual W.boundaryStar →ₗ[ℂ] PreBialgebraDual W.boundaryStar)
+    (Ω : PreBialgebraDual W.boundaryStar) : ¬ IsBNSWeakHopfData W.boundaryStar T Ω := by
+  intro hBNS
+  obtain ⟨S, rfl⟩ := exists_dualMapOfEnd_eq W.boundaryStar T
+  have hAnt₁ := (MPOTensor.PreBialgebraDual.mul'_map_right_eq_targetCounit_iff
+    W.boundaryStar S).mp hBNS.2.2.2.2.2.2.2.2.2.2.1
+  let eB := toBoundarySpaceAlgEquiv (Fus := W.blockedFusionFamily)
+    (ε := W.blockedFusionFamily.tracePairing W.counitWitness)
+    (hε_l := W.counitWitness_word_left) (hε_r := W.counitWitness_word_right)
+  have hTarget := targetCounitMap_letter_eq_false W hCompF₀ hCompF₁ u hu hl hr
+  have hLHS : eB (LinearMap.mul' ℂ _
+      (TensorProduct.map LinearMap.id S (Coalgebra.comul (letter u u)))) a = 0 := by
+    rw [comul_letter, map_sum, map_sum, map_sum, Finset.sum_apply]
+    refine Finset.sum_eq_zero fun v _ ↦ ?_
+    simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
+      Pi.mul_apply]
+    change (W.jointMPO a).blockOp W.spanLength (u, v) * eB (S (letter v u)) a = 0
+    rw [hzero v, Matrix.zero_mul]
+  have hEq := congrFun (congrFun (congrArg (fun X ↦ eB X a) (hAnt₁ (letter u u)))
+    (finSumFinEquiv (.inl ⟨0, W.hDim₀ a⟩))) (finSumFinEquiv (.inl ⟨0, W.hDim₀ a⟩))
+  rw [hLHS, hTarget, AlgEquiv.apply_symm_apply] at hEq
+  simp only [mixedSectorProj, Matrix.zero_apply, Matrix.submatrix_apply,
+    Equiv.symm_apply_apply] at hEq
+  exact zero_ne_one hEq
 
 /-- **Sharp physical non-unitarity obstruction (rules out ALL weights `w`, ALL antipodes `T`, and
 ALL integrals `Ω`):** although `projectorWeightedData w hw` satisfies normality, distinctness,
@@ -419,21 +453,12 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
       PreBialgebraDual (projectorWeightedData w hw).boundaryStar)
     (Ω : PreBialgebraDual (projectorWeightedData w hw).boundaryStar) :
     ¬ IsBNSWeakHopfData (projectorWeightedData w hw).boundaryStar T Ω := by
-  intro hBNS
   let W := projectorWeightedData w hw
-  obtain ⟨S, hST⟩ := exists_dualMapOfEnd_eq W.boundaryStar T
-  have hAnt₁ : ∀ x, LinearMap.mul' ℂ _ (TensorProduct.map LinearMap.id S (Coalgebra.comul x)) =
-      targetCounitMap _ x :=
-    (MPOTensor.PreBialgebraDual.mul'_map_right_eq_targetCounit_iff W.boundaryStar S).mp
-      (hST ▸ hBNS.2.2.2.2.2.2.2.2.2.2.1)
   let ePhys := Fintype.equivFin (JointMixedPhysical 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))
   let p₁ : Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1)) :=
     ePhys (.inl 1)
   let u : Fin W.spanLength →
       Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1)) := fun _ ↦ p₁
-  let eB := toBoundarySpaceAlgEquiv (Fus := W.blockedFusionFamily)
-    (ε := W.blockedFusionFamily.tracePairing W.counitWitness)
-    (hε_l := W.counitWitness_word_left) (hε_r := W.counitWitness_word_right)
   have hCompF (a b : Fin 2) :
       ∑ c, ∑ μ : Fin (W.N a b c), W.WF₀ a b c μ * W.VF₀ a b c μ = 1 := by
     let c₀ : Fin 2 := if a = 0 ∧ b = 0 then 0 else 1
@@ -449,14 +474,6 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
         simp [W, projectorWeightedData, projectorFusionBase, projectorFusionN, c₀, hc]
       exact Finset.sum_eq_zero fun μ _ ↦ (Nat.not_lt_zero μ.val (by have := μ.isLt; omega)).elim
     · intro h; exact (h (Finset.mem_univ _)).elim
-  have hTarget : targetCounitMap _ (letter (Fus := W.blockedFusionFamily)
-      (ε := W.blockedFusionFamily.tracePairing W.counitWitness)
-      (hε_l := W.counitWitness_word_left) (hε_r := W.counitWitness_word_right) u u) =
-      eB.symm (mixedSectorProj W.χ₀ W.χ₁ false) :=
-    targetCounitMap_letter_eq_false W hCompF hCompF u
-      (fun _ ↦ by simp [u, p₁, ePhys, jointPhysRightSide, jointPhysLeftSide])
-      (by simp [u, p₁, ePhys, jointPhysLeftSide])
-      (by simp [u, p₁, ePhys, jointPhysRightSide])
   have hZero1 (v : Fin W.spanLength →
       Fin (jointMixedPhysicalDim 2 2 (fun _ : Fin 1 ↦ 1) (fun _ : Fin 1 ↦ 1))) :
       (W.jointMPO 1).blockOp W.spanLength (u, v) = 0 := by
@@ -481,20 +498,10 @@ theorem not_isBNSWeakHopfData_of_projector_mpo (w : Fin 1 → ℝ) (hw : ∀ x, 
       intro L hL u' v'; subst hL
       exact blockOp_succ_apply (W.jointMPO 1) n u' v'
     rw [heq W.spanLength hn u v, hstep0, Matrix.zero_mul]
-  have hLHS : eB (LinearMap.mul' ℂ _
-      (TensorProduct.map LinearMap.id S (Coalgebra.comul (letter u u)))) 1 = 0 := by
-    rw [comul_letter, map_sum, map_sum, map_sum, Finset.sum_apply]
-    refine Finset.sum_eq_zero fun v _ ↦ ?_
-    simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
-      Pi.mul_apply]
-    change (W.jointMPO 1).blockOp W.spanLength (u, v) * eB (S (letter v u)) 1 = 0
-    rw [hZero1 v, Matrix.zero_mul]
-  have hEq := congrFun (congrFun (congrArg (fun X ↦ eB X 1) (hAnt₁ (letter u u)))
-    (finSumFinEquiv (.inl ⟨0, W.hDim₀ 1⟩))) (finSumFinEquiv (.inl ⟨0, W.hDim₀ 1⟩))
-  rw [hLHS, hTarget, AlgEquiv.apply_symm_apply] at hEq
-  simp only [mixedSectorProj, Matrix.zero_apply, Matrix.submatrix_apply,
-    Equiv.symm_apply_apply] at hEq
-  exact zero_ne_one hEq
+  exact not_isBNSWeakHopfData_of_blockOp_eq_zero _ hCompF hCompF u
+    (fun _ ↦ by simp [u, p₁, ePhys, jointPhysRightSide, jointPhysLeftSide])
+    (by simp [u, p₁, ePhys, jointPhysLeftSide])
+    (by simp [u, p₁, ePhys, jointPhysRightSide]) 1 hZero1 T Ω
 
 end ProjectorObstruction
 
@@ -677,7 +684,7 @@ theorem exists_isPeriodicAdjointFamily_of_unitary_bondDim_one {d r : ℕ} {χ : 
     have hterm (k : Fin d) : ((O a (k, i))ᴴ * O a (k, j)) (z a) (z a) =
         star (O a (k, i) (z a) (z a)) * O a (k, j) (z a) (z a) := by
       rw [Matrix.mul_apply,
-        Finset.sum_eq_single (z a) (fun u _ hne ↦ absurd (hz a u) hne) (by simp),
+        Fintype.sum_eq_single (z a) (fun u hne ↦ absurd (hz a u) hne),
         Matrix.conjTranspose_apply]
     simp_rw [hterm] at h0
     rw [Matrix.mul_apply, Matrix.one_apply]
@@ -742,25 +749,25 @@ theorem exists_isPeriodicAdjointFamily_of_unitary_bondDim_one {d r : ℕ} {χ : 
     have hWFVF : WF a b c μ₀ p₀ (z c) * VF a b c μ₀ (z c) p₀ = 1 := by
       have h1 := congrFun (congrFun ((hF a b).retract ⟨c, μ₀⟩) (z c)) (z c)
       rw [Matrix.mul_apply, Matrix.one_apply_eq,
-        Finset.sum_eq_single p₀ (fun p _ hne ↦ absurd (hp₀ p) hne) (by simp)] at h1
-      simpa [mul_comm] using h1
+        Fintype.sum_eq_single p₀ (fun p hne ↦ absurd (hp₀ p) hne)] at h1
+      exact (mul_comm _ _).trans h1
     refine ⟨c, Matrix.ext fun i j ↦ ?_⟩
     have hlet := congrFun (congrFun ((hF a b).letter (i, j)) p₀) p₀
-    rw [Fintype.sum_sigma, Matrix.sum_apply, Finset.sum_eq_single c
-      (fun c' _ hc' ↦ by
+    rw [Fintype.sum_sigma, Matrix.sum_apply, Fintype.sum_eq_single c
+      (fun c' hc' ↦ by
         rw [Matrix.sum_apply]
         have h0 := hN0 c' hc'
-        exact Finset.sum_eq_zero fun μ _ ↦ (Nat.not_lt_zero μ.val (by have := μ.isLt; omega)).elim)
-      (by simp), Matrix.sum_apply, Finset.sum_eq_single μ₀
-      (fun μ _ hμ ↦ absurd (Fin.ext (by have := μ.isLt; omega)) hμ) (by simp)] at hlet
+        exact Finset.sum_eq_zero fun μ _ ↦
+          (Nat.not_lt_zero μ.val (by have := μ.isLt; omega)).elim), Matrix.sum_apply,
+      Fintype.sum_eq_single μ₀ (fun μ hμ ↦ absurd (Fin.ext (by have := μ.isLt; omega)) hμ)] at hlet
     have hLHS : mulTensor (O a) (O b) (i, j) p₀ p₀ = (U a * U b) i j := by
       rw [MPOTensor.mulTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply, Matrix.mul_apply]
       have hp : finProdFinEquiv.symm p₀ = (z a, z b) := Prod.ext (hz a _) (hz b _)
       rw [hp]; simp [U, Matrix.kroneckerMap_apply]
     have hRHS : (WF a b c μ₀ * O c (i, j) * VF a b c μ₀) p₀ p₀ = U c i j := by
-      rw [Matrix.mul_apply, Finset.sum_eq_single (z c) (fun u _ hne ↦ absurd (hz c u) hne)
-        (by simp), Matrix.mul_apply,
-        Finset.sum_eq_single (z c) (fun u _ hne ↦ absurd (hz c u) hne) (by simp)]
+      rw [Matrix.mul_apply, Fintype.sum_eq_single (z c) (fun u hne ↦ absurd (hz c u) hne),
+      Matrix.mul_apply,
+        Fintype.sum_eq_single (z c) (fun u hne ↦ absurd (hz c u) hne)]
       calc WF a b c μ₀ p₀ (z c) * O c (i, j) (z c) (z c) * VF a b c μ₀ (z c) p₀
           = (WF a b c μ₀ p₀ (z c) * VF a b c μ₀ (z c) p₀) * U c i j := by dsimp only [U]; ring
         _ = U c i j := by rw [hWFVF, one_mul]
@@ -791,17 +798,17 @@ theorem exists_isPeriodicAdjointFamily_of_unitary_bondDim_one {d r : ℕ} {χ : 
   let H : Matrix (Fin (χ (dual a))) (Fin (χ a)) ℂ := fun _ _ ↦ 1
   have hGH : G * H = 1 := by
     ext u v; rw [hz a u, hz a v, Matrix.mul_apply, Matrix.one_apply_eq,
-      Finset.sum_eq_single (z (dual a)) (fun w _ hne ↦ absurd (hz (dual a) w) hne) (by simp)]
+      Fintype.sum_eq_single (z (dual a)) (fun w hne ↦ absurd (hz (dual a) w) hne)]
     simp [G, H]
   have hHG : H * G = 1 := by
     ext u v; rw [hz (dual a) u, hz (dual a) v, Matrix.mul_apply, Matrix.one_apply_eq,
-      Finset.sum_eq_single (z a) (fun w _ hne ↦ absurd (hz a w) hne) (by simp)]
+      Fintype.sum_eq_single (z a) (fun w hne ↦ absurd (hz a w) hne)]
     simp [G, H]
   have hconj (i j : Fin d) : G * O (dual a) (i, j) * H = physicalAdjointTensor (O a) (i, j) := by
     ext u v; rw [hz a u, hz a v, Matrix.mul_apply,
-      Finset.sum_eq_single (z (dual a)) (fun w _ hne ↦ absurd (hz (dual a) w) hne) (by simp),
+      Fintype.sum_eq_single (z (dual a)) (fun w hne ↦ absurd (hz (dual a) w) hne),
       Matrix.mul_apply,
-      Finset.sum_eq_single (z (dual a)) (fun w _ hne ↦ absurd (hz (dual a) w) hne) (by simp)]
+      Fintype.sum_eq_single (z (dual a)) (fun w hne ↦ absurd (hz (dual a) w) hne)]
     have h := congrFun (congrFun (hU_dual a) i) j
     rw [Matrix.conjTranspose_apply] at h
     simpa [G, H, U, physicalAdjointTensor, Complex.star_def] using h

@@ -169,7 +169,10 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
   have hlogeta : 0 ≤ log (1 + etaLD) := log_nonneg (by linarith only [hLD])
   have hv1 : 1 ≤ v := by dsimp only [v]; linarith only [hlogm, hlogg, hlogeta]
   have hv0 : 0 ≤ v := zero_le_one.trans hv1
-  obtain ⟨hlow, hup, hAeta, hellpos, hlogbase⟩ :=
+  obtain ⟨hlow, hup, hAeta, hellpos, hlogbase⟩ :
+      A * v ^ 2 / g + etaLD ≤ (ell : ℝ) ∧ (ell : ℝ) ≤ (A + 1) * v ^ 2 / g + etaLD ∧
+        A + etaLD ≤ (ell : ℝ) ∧ 0 < (ell : ℝ) ∧
+        log ((m : ℝ) * (ell : ℝ) ^ 2) ≤ (6 + 2 * log (A + 2)) * v :=
     log_uniform_filter_base_le hA1 hLD hm hg hg1 rfl rfl
   have hell21R : (21 : ℝ) ≤ (ell : ℝ) := by linarith only [hA100, hLD, hAeta]
   have hell21 : 21 ≤ ell := by exact_mod_cast hell21R
@@ -195,6 +198,7 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
       _ = 22 * cA * ((A + 1) * v ^ 3 / g + etaLD * v) := by ring
   refine ⟨hell21, hcut, hlogD, ?_, ?_⟩
   · intro eta heta0 hetaLD xi
+    clear_value D ell
     have hAv : A * v ≤ (ell : ℝ) - etaLD := by
       have hvle : v ≤ v ^ 2 := by nlinarith only [hv1]
       have h1 : A * v ≤ A * v ^ 2 := mul_le_mul_of_nonneg_left hvle (by linarith only [hA1])
@@ -240,6 +244,7 @@ lemma exists_uniform_bandwidth_low_density_filter_parameters :
     with_reducible_and_instances
       exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hg.le hgw 2) (by norm_num)
   · intro R hR hRup
+    clear_value D ell v g
     let E : ℝ := 4 * (ell : ℝ) ^ 2 * sqrt ((4 * g / 5) / R)
     have hscale : A * v ^ 2 ≤ g * (ell : ℝ) := by
       have h1 : A * v ^ 2 / g ≤ (ell : ℝ) := by linarith only [hlow, hLD]
@@ -363,6 +368,8 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
       (Nat.ceil_lt_add_one (by positivity)).le
     have hrew : A * v ^ 2 / h + eta + v ^ 2 / h = (A + 1) * v ^ 2 / h + eta := by ring
     linarith only [hceil, hv2h, hrew]
+  have hlow' : A * v ^ 2 / h + eta ≤ (ell' : ℝ) := Nat.le_ceil _
+  clear_value ell ell' u v
   have hAup : A + 1 ≤ (101 / 100 : ℝ) * A := by linarith only [hA]
   have hvup : v ≤ (101 / 100 : ℝ) * u := by linarith only [hvu, hu]
   have hquad : (A + 1) * v ^ 2 / h ≤ (21 / 10) * (A * u ^ 2 / g) := by
@@ -387,7 +394,6 @@ lemma log_uniform_bandwidth_filter_count_half_step {A eta g h : ℝ} {m : ℕ}
     have h2 : A * (u ^ 2 / g) = A * u ^ 2 / g := by ring
     linarith only [hA, h1, h2, hlow, heta]
   have hell' : 100 ≤ (ell' : ℝ) := by
-    have hlow' : A * v ^ 2 / h + eta ≤ (ell' : ℝ) := Nat.le_ceil _
     have h1 : A ≤ A * (v ^ 2 / h) := by
       simpa only [mul_one] using mul_le_mul_of_nonneg_left hv2h (by linarith only [hA])
     have h2 : A * (v ^ 2 / h) = A * v ^ 2 / h := by ring
@@ -472,6 +478,7 @@ lemma uniform_bandwidth_capped_width_to_deficit {etaLD v : ℝ} {q : ℕ}
     dsimp only [u]; linarith only [hlogq, hlg, hlogeta]
   have hVnn : 0 ≤ V := by dsimp only [V]; linarith only [hlogq, hlogv, hlogeta]
   refine ⟨hg, hg1, hinvg, huV, ?_⟩
+  clear_value V u g b
   have hcube : u ^ 3 ≤ (5 * V) ^ 3 := pow_le_pow_left₀ hunn huV 3
   have h1 : u ^ 3 / g ≤ 1500 * ((1 + 1 / v) * V ^ 3) := by
     calc

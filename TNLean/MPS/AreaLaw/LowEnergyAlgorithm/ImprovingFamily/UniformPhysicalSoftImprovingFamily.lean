@@ -419,8 +419,8 @@ theorem exists_uniform_physical_soft_improving_family
     convert hcomp.2.2.2 Ghat hGhat hError using 0
   with_reducible_and_instances
     exact ⟨hcomp.2.2.1, happrox.1, happrox.2.1, happrox.2.2.1, happrox.2.2.2,
-      exists_uniformly_contracting_tensor_word_family J Ghat hGhat W hpolyDecomp D hnD E g
-        (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1⟩
+      (exists_uniformly_contracting_tensor_word_family J Ghat hGhat W hpolyDecomp D hnD E g
+        (Msoft + xi) hg hE1.2.2.2.1 hE4 hNorm happrox.1 :)⟩
 
 end TNLean.MPS.AreaLaw.ALVV
 

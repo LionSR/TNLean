@@ -98,7 +98,7 @@ theorem exists_sharp_approximation_scalar_parameters :
   have hlogg : 0 ≤ log (1 / g) := log_nonneg ((one_le_div hg).2 hg1)
   have hlogdelta : 0 ≤ log (1 / delta) := log_nonneg ((one_le_div hdelta).2 hdelta1)
   have ha : 16 ≤ a := by dsimp only [a]; linarith only [hlogg, hlogdelta]
-  have hau : u ≤ a := by dsimp only [a, u]; linarith
+  have hau : u ≤ a := by dsimp only [a, u]; linarith only []
   have hCu : C * u ≤ t := by
     change C * u ≤ C * a
     exact mul_le_mul_of_nonneg_left hau (by linarith only [hC])
@@ -254,6 +254,11 @@ theorem sharp_approximation_log_rank_budget
   have hcount : log (D1 : ℝ) ≤ kappa *
       (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)) * u * P :=
     sharp_polynomial_family_log_count q ell g a b hq hell hg hg1 ha hb hwindow
+  have hD1pos : (0 : ℝ) < (D1 : ℝ) := by
+    dsimp only [D1]
+    exact_mod_cast (by positivity : 0 < (q * ell ^ 2) ^ (22 * ell))
+  change log (D0 : ℝ) ≤ K0 / g * u ^ 3 at hbootstrap
+  clear_value D1 u
   have hcountpoly :
       (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)) * u ≤
         (11 + b) * (X + Y) := by
@@ -261,25 +266,23 @@ theorem sharp_approximation_log_rank_budget
       _ = 10 * (u / g) + b * Y := by dsimp only [Y]; ring
       _ ≤ 10 * X + b * Y := by linarith only [huX]
       _ ≤ (11 + b) * (X + Y) := by
-        nlinarith only [hX, hY, mul_nonneg hb hX]
+        linarith only [hX, hY, mul_nonneg hb hX]
   have hcountgrow : 2 * log (D1 : ℝ) ≤
       2 * kappa * (11 + b) * (X + Y) * P := by
     have hscale := mul_le_mul_of_nonneg_left hcountpoly hkappa
     have hscaleP := mul_le_mul_of_nonneg_right hscale (zero_le_one.trans hP)
-    nlinarith only [hcount, hscaleP]
+    linarith only [hcount, hscaleP]
   have hXgrow : X ≤ (X + Y) * P := by
-    nlinarith only [hY, mul_nonneg (add_nonneg hX hY) (sub_nonneg.mpr hP)]
+    exact (le_add_of_nonneg_right hY).trans (le_mul_of_one_le_right (add_nonneg hX hY) hP)
   have hbasegrow : 24 * log (D0 : ℝ) ≤ 24 * K0 * (X + Y) * P := by
     have hbase : log (D0 : ℝ) ≤ K0 * X := by
       calc
         _ ≤ K0 / g * u ^ 3 := hbootstrap
         _ = K0 * X := by dsimp only [X]; ring
     have hscale := mul_le_mul_of_nonneg_left hXgrow hK0
-    nlinarith only [hbase, hscale]
-  have hrpos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (by omega : 0 < r)
-  have hD0pos : (0 : ℝ) < (D0 : ℝ) := by exact_mod_cast (by omega : 0 < D0)
-  have hD1posN : 0 < D1 := by dsimp only [D1]; positivity
-  have hD1pos : (0 : ℝ) < (D1 : ℝ) := by exact_mod_cast hD1posN
+    linarith only [hbase, hscale]
+  have hrpos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr hr
+  have hD0pos : (0 : ℝ) < (D0 : ℝ) := Nat.cast_pos.mpr hD0
   have hidentity : log ((r * D0 ^ 24 * D1 ^ 2 : ℕ) : ℝ) =
       log (r : ℝ) + 24 * log (D0 : ℝ) + 2 * log (D1 : ℝ) := by
     simp only [Nat.cast_mul, Nat.cast_pow]

@@ -92,19 +92,22 @@ theorem tensor_apply (i j : Fin 4) (l r : Fin 2) :
     tensor (i, j) l r =
       if i = complementSite j ∧ l = (show Fin 2 from (siteBits i).1) then
         (-1 : ℂ) ^ edgeExponent i r else 0 := by
-  have hc : ∀ j : Fin 4, complementSite j = j.rev := by decide
-  have hb : ∀ i : Fin 4, (siteBits i).1 =
-      (show ZMod 2 from Fin.divNat (m := 2) (n := 2) i) := by decide
-  have he : ∀ (i : Fin 4) (r : Fin 2), edgeExponent i r =
-      (Fin.divNat (m := 2) (n := 2) i).val +
-      (Fin.modNat (m := 2) (n := 2) i).val +
-      (Fin.divNat (m := 2) (n := 2) i).val *
-      (Fin.modNat (m := 2) (n := 2) i).val +
-      (Fin.modNat (m := 2) (n := 2) i).val * r.val := by decide
-  rw [hc, hb, he, tensor_apply_pair]
-  fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
-    norm_num [decoratedSiteTensor, Matrix.mul_apply,
-      Fin.sum_univ_two, Fin.divNat, Fin.modNat, Fin.rev]
+  let D : Fin 2 × Fin 2 → Fin 2 → Fin 2 → ℤ := fun (u, d) l r ↦
+    if u = 1 - (d : ZMod 2) ∧ l = u then (-1) ^ (u.val + l.val * r.val) else 0
+  have hD : ∀ p l r, decoratedSiteTensor p l r = (D p l r : ℂ) := fun p l r ↦ by
+    simp only [D, decoratedSiteTensor, Int.cast_ite, Int.cast_pow, Int.cast_neg, Int.cast_one,
+      Int.cast_zero]
+  have h : ∀ (i j : Fin 4) (l r : Fin 2),
+      ∑ m, D (((finProdFinEquiv (m := 2) (n := 2)).symm i).1,
+          ((finProdFinEquiv (m := 2) (n := 2)).symm j).1) l m *
+        D (((finProdFinEquiv (m := 2) (n := 2)).symm i).2,
+          ((finProdFinEquiv (m := 2) (n := 2)).symm j).2) m r =
+      if i = complementSite j ∧ l = (show Fin 2 from (siteBits i).1) then
+        (-1) ^ edgeExponent i r else 0 := by
+    decide +kernel
+  rw [tensor_apply_pair, Matrix.mul_apply]
+  simp only [hD]
+  exact_mod_cast congrArg (Int.cast : ℤ → ℂ) (h i j l r)
 
 /-- FBC25 `eq:MPU_CZX` written with the six individual binary coordinates.
 The three conditions are the three Kronecker deltas in the diagram. -/
@@ -181,16 +184,25 @@ private theorem single_eq_tensor_combination (i j : Fin 2) :
         tensor (if i = 0 then 0 else 2, if i = 0 then 3 else 1) +
       (if j = 0 then (-1 / 2 : ℂ) else 1 / 2) •
         tensor (if i = 0 then 1 else 3, if i = 0 then 2 else 0) := by
-  have hc : ∀ (u d : Fin 4) (l : Fin 2),
-      (u = complementSite d ∧ l = (show Fin 2 from (siteBits u).1)) ↔
-        u = d.rev ∧ l = u.divNat (n := 2) := by decide
-  have he : ∀ (u : Fin 4) (r : Fin 2), edgeExponent u r =
-      u.val / 2 + u.val % 2 + (u.val / 2) * (u.val % 2) + (u.val % 2) * r.val := by
-    decide
+  let T : Fin 4 → Fin 4 → Fin 2 → Fin 2 → ℤ := fun u d l r ↦
+    if u = complementSite d ∧ l = (show Fin 2 from (siteBits u).1) then
+      (-1) ^ edgeExponent u r else 0
+  have hT : ∀ u d l r, tensor (u, d) l r = (T u d l r : ℂ) := fun u d l r ↦ by
+    simp only [T, tensor_apply, Int.cast_ite, Int.cast_pow, Int.cast_neg, Int.cast_one,
+      Int.cast_zero]
+  have h : ∀ i j l r : Fin 2, 2 * (if i = l ∧ j = r then 1 else 0) =
+      (if i = 0 then 1 else -1) * T (if i = 0 then 0 else 2) (if i = 0 then 3 else 1) l r +
+        (if j = 0 then -1 else 1) * T (if i = 0 then 1 else 3) (if i = 0 then 2 else 0) l r := by
+    decide +kernel
   ext l r
-  simp only [Matrix.add_apply, Matrix.smul_apply, tensor_apply, hc, he]
-  fin_cases i <;> fin_cases j <;> fin_cases l <;> fin_cases r <;>
-    norm_num [Matrix.single_apply, Fin.divNat, Fin.rev, Fin.ext_iff]
+  have h := congrArg (Int.cast : ℤ → ℂ) (h i j l r)
+  push_cast at h
+  simp only [Matrix.add_apply, Matrix.smul_apply, hT, Matrix.single_apply, smul_eq_mul]
+  rw [show (if i = 0 then (1 / 2 : ℂ) else -1 / 2) = (if i = 0 then 1 else -1) / 2 by
+      split_ifs <;> rfl,
+    show (if j = 0 then (-1 / 2 : ℂ) else 1 / 2) = (if j = 0 then -1 else 1) / 2 by
+      split_ifs <;> rfl]
+  linear_combination h / 2
 
 /-- The once-blocked CZX tensor is injective, as asserted immediately before
 arXiv:2502.20257, `eq:MPU_CZX` (lines 4505–4547). Its four nonzero physical

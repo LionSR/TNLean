@@ -40,6 +40,26 @@ private abbrev Vec4 := Fin 4 → ℂ
 private abbrev Mat3 := Matrix (Fin 3) (Fin 3) ℂ
 private abbrev Vec3 := Fin 3 → ℂ
 
+private theorem vec4_ext {x y : Vec4} (h0 : x 0 = y 0) (h1 : x 1 = y 1) (h2 : x 2 = y 2)
+    (h3 : x 3 = y 3) : x = y :=
+  funext fun | 0 => h0 | 1 => h1 | 2 => h2 | 3 => h3
+
+private theorem diagonal_apply_three (i : Fin 4) :
+    (Matrix.diagonal ![1, 1, 1, 0] : Mat4) i 3 = 0 := by
+  match i with | 0 | 1 | 2 | 3 => rfl
+
+private theorem P1_mul (M : Mat4) (i k : Fin 4) :
+    ((Matrix.of ![![0, 1, 0, 0], ![-1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]] : Mat4) * M) i k =
+      (match i with
+        | 0 => fun k => M 1 k | 1 => fun k => -M 0 k
+        | 2 => fun k => M 3 k | 3 => fun k => M 2 k : Fin 4 → ℂ) k := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  match i with
+  | 0 => change 0 * M 0 k + 1 * M 1 k + 0 * M 2 k + 0 * M 3 k = M 1 k; ring
+  | 1 => change -1 * M 0 k + 0 * M 1 k + 0 * M 2 k + 0 * M 3 k = -M 0 k; ring
+  | 2 => change 0 * M 0 k + 0 * M 1 k + 0 * M 2 k + 1 * M 3 k = M 3 k; ring
+  | 3 => change 0 * M 0 k + 0 * M 1 k + 1 * M 2 k + 0 * M 3 k = M 2 k; ring
+
 private theorem mul_P1_Q1 (p q1 z0 : ℂ) (M : Mat4) (i j : Fin 4) :
     ((Matrix.of ![![0, 1, 0, 0], ![-1, 0, 0, 0], ![0, 0, 0, 1], ![0, 0, 1, 0]] : Mat4) * M *
       (Matrix.of ![![1, 0, 0, 0], ![0, 1, 0, 0], ![0, 0, 0, 1], ![-p, -q1, 1, -z0]] : Mat4)) i j =
@@ -49,8 +69,21 @@ private theorem mul_P1_Q1 (p q1 z0 : ℂ) (M : Mat4) (i j : Fin 4) :
       match j with
       | 0 => r 0 - p * r 3 | 1 => r 1 - q1 * r 3
       | 2 => r 3 | 3 => r 2 - z0 * r 3 := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_four]
-  fin_cases i <;> fin_cases j <;> simp <;> ring
+  rw [Matrix.mul_apply, Fin.sum_univ_four, P1_mul, P1_mul, P1_mul, P1_mul]
+  generalize (match i with
+    | 0 => fun k => M 1 k | 1 => fun k => -M 0 k
+    | 2 => fun k => M 3 k | 3 => fun k => M 2 k : Fin 4 → ℂ) = r
+  match j with
+  | 0 => change r 0 * 1 + r 1 * 0 + r 2 * 0 + r 3 * -p = r 0 - p * r 3; ring
+  | 1 => change r 0 * 0 + r 1 * 1 + r 2 * 0 + r 3 * -q1 = r 1 - q1 * r 3; ring
+  | 2 => change r 0 * 0 + r 1 * 0 + r 2 * 0 + r 3 * 1 = r 3; ring
+  | 3 => change r 0 * 0 + r 1 * 0 + r 2 * 1 + r 3 * -z0 = r 2 - z0 * r 3; ring
+
+private theorem eta_skew_three {K : Matrix (Fin 3) (Fin 3) ℂ} (hSkew : Kᵀ = -K) :
+    K = !![0, -K 1 0, K 0 2; K 1 0, 0, -K 2 1; -K 0 2, K 2 1, 0] := by
+  have hoff (i j : Fin 3) : K j i = -K i j := congrFun (congrFun hSkew i) j
+  have hdiag (i : Fin 3) : K i i = 0 := self_eq_neg.mp (hoff i i)
+  conv_lhs => rw [Matrix.eta_fin_three K, hoff 1 0, hoff 2 1, hoff 0 2, hdiag, hdiag, hdiag]
 
 /-- Every nonzero complex `3 × 3` skew-symmetric matrix is congruent to
 `![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]]`. -/
@@ -58,52 +91,44 @@ theorem exists_congruence_skew_three {K : Matrix (Fin 3) (Fin 3) ℂ}
     (hSkew : Kᵀ = -K) (hKne : K ≠ 0) :
     ∃ T : Matrix (Fin 3) (Fin 3) ℂ, IsUnit T ∧
       Tᵀ * K * T = Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] := by
-  have hdiag (i : Fin 3) : K i i = 0 := (mul_eq_zero.mp (show (2 : ℂ) * K i i = 0 by
-    have h := congrFun (congrFun hSkew i) i
-    simp only [Matrix.transpose_apply, Matrix.neg_apply] at h; linear_combination h)).resolve_left
-    two_ne_zero
-  have hoff (i j : Fin 3) : K j i = -K i j := congrFun (congrFun hSkew i) j
-  let a : ℂ := K 2 1; let b : ℂ := K 0 2; let c : ℂ := K 1 0
-  have h10 : K 1 0 = c := rfl; have h21 : K 2 1 = a := rfl; have h02 : K 0 2 = b := rfl
-  have h01 : K 0 1 = -c := hoff 1 0; have h12 : K 1 2 = -a := hoff 2 1
-  have h20 : K 2 0 = -b := hoff 0 2
-  have habc : a ≠ 0 ∨ b ≠ 0 ∨ c ≠ 0 := by
-    by_contra h; push Not at h
-    exact hKne <| Matrix.ext fun i j => by
-      fin_cases i <;> fin_cases j <;> simp [hdiag, h01, h12, h20, a, b, c, h.1, h.2.1, h.2.2]
-  have hKeq : K = Matrix.of ![![0, -c, b], ![c, 0, -a], ![-b, a, 0]] := Matrix.ext fun i j => by
-    fin_cases i <;> fin_cases j <;> simp [hdiag, h01, h12, h20, h10, h21, h02]
-  rw [hKeq]
+  have hKeq := eta_skew_three hSkew
+  generalize K 2 1 = a at hKeq
+  generalize K 0 2 = b at hKeq
+  generalize K 1 0 = c at hKeq
+  subst hKeq
+  have hcomm (x y : ℂ) : x * y + -(y * x) = 0 := by ring
+  have hcomm' (x y : ℂ) : -(y * x) + x * y = 0 := by ring
+  have hinv (x y : ℂ) (hx : x ≠ 0) : x⁻¹ * y * x = y := by
+    rw [mul_right_comm, inv_mul_cancel₀ hx, one_mul]
   by_cases hc : c ≠ 0
-  · refine ⟨Matrix.of ![![1, 0, a], ![0, c⁻¹, b], ![0, 0, c]],
+  · refine ⟨!![1, 0, a; 0, c⁻¹, b; 0, 0, c],
       (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by
         rw [Matrix.det_fin_three]; simp [hc])), ?_⟩
-    ext i j
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, Matrix.of_apply]
-    fin_cases i <;> fin_cases j <;>
-      (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-        Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons];
-       field_simp [hc]; ring)
+    rw [show !![1, 0, a; 0, c⁻¹, b; 0, 0, c]ᵀ = !![1, 0, 0; 0, c⁻¹, 0; a, b, c] from
+      Matrix.eta_fin_three _, Matrix.mul_fin_three, Matrix.mul_fin_three]
+    simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, neg_mul, mul_neg,
+      neg_zero, mul_inv_cancel₀ hc, inv_mul_cancel₀ hc, hinv c a hc, hcomm, hcomm', add_neg_cancel]
   · by_cases hb : b ≠ 0
-    · refine ⟨Matrix.of ![![1, 0, a], ![0, 0, b], ![0, -b⁻¹, c]],
+    · refine ⟨!![1, 0, a; 0, 0, b; 0, -b⁻¹, c],
         (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by
           rw [Matrix.det_fin_three]; simp [hb])), ?_⟩
-      ext i j
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, Matrix.of_apply]
-      fin_cases i <;> fin_cases j <;>
-        (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons];
-         field_simp [hb]; ring)
-    · have ha : a ≠ 0 := habc.resolve_right (fun h => h.elim hb hc)
-      refine ⟨Matrix.of ![![0, 0, a], ![1, 0, b], ![0, a⁻¹, c]],
+      rw [show !![1, 0, a; 0, 0, b; 0, -b⁻¹, c]ᵀ = !![1, 0, 0; 0, 0, -b⁻¹; a, b, c] from
+        Matrix.eta_fin_three _, Matrix.mul_fin_three, Matrix.mul_fin_three]
+      simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, neg_mul, mul_neg,
+        neg_zero, mul_inv_cancel₀ hb, inv_mul_cancel₀ hb, hinv b a hb, hcomm, hcomm',
+        add_neg_cancel, neg_neg]
+    · have ha : a ≠ 0 := by
+        rintro rfl
+        rw [not_not.mp hb, not_not.mp hc] at hKne
+        exact hKne (by rw [neg_zero]; exact (Matrix.eta_fin_three 0).symm)
+      refine ⟨!![0, 0, a; 1, 0, b; 0, a⁻¹, c],
         (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr (by
           rw [Matrix.det_fin_three]; simp [ha])), ?_⟩
-      ext i j
-      simp only [Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_three, Matrix.of_apply]
-      fin_cases i <;> fin_cases j <;>
-        (simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-          Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons];
-         field_simp [ha]; ring)
+      rw [show !![0, 0, a; 1, 0, b; 0, a⁻¹, c]ᵀ = !![0, 1, 0; 0, 0, a⁻¹; a, b, c] from
+        Matrix.eta_fin_three _, Matrix.mul_fin_three, Matrix.mul_fin_three]
+      simp only [mul_zero, zero_mul, add_zero, zero_add, mul_one, one_mul, neg_mul, mul_neg,
+        neg_zero, mul_inv_cancel₀ ha, inv_mul_cancel₀ ha, hinv a b ha, hcomm, hcomm',
+        neg_add_cancel]
 
 private theorem normalized_extract
     (S1 : Submodule ℂ Mat4) (hES1 : Matrix.diagonal ![1, 1, 1, 0] ∈ S1)
@@ -452,31 +477,30 @@ private theorem normalized_koszul_branch
   let bwd : S1 →ₗ[ℂ] Vec4 :=
     ⟨⟨fun B => ![B.val 0 3, B.val 1 3, B.val 2 3, -(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 *
       B.val 2 3)],
-      fun _ _ => funext fun i => by
-        fin_cases i <;>
-          simp only [AddMemClass.coe_add, Matrix.add_apply, Pi.add_apply, Fin.zero_eta,
-            Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero, Matrix.cons_val_one,
-            Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-        ring⟩,
-     fun _ _ => funext fun i => by
-       fin_cases i <;>
-         simp only [SetLike.val_smul, Matrix.smul_apply, Pi.smul_apply, smul_eq_mul,
-           RingHom.id_apply, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.cons_val_zero,
-           Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons,
-           Matrix.tail_cons]
-       ring⟩
-  have hLeft : bwd.comp fwd = LinearMap.id := LinearMap.ext fun x => funext fun i => by
-    fin_cases i
-    · simp [fwd, bwd, hA0u.1, hA1u.1, hA2u.1]
-    · simp [fwd, bwd, hA0u.2.1, hA1u.2.1, hA2u.2.1]
-    · simp [fwd, bwd, hA0u.2.2.1, hA1u.2.2.1, hA2u.2.2.1]
-    · simp only [LinearMap.comp_apply, LinearMap.id_apply, fwd, bwd, LinearMap.coe_mk,
-        AddHom.coe_mk, Fin.reduceFinMk, Matrix.cons_val_three, Matrix.head_cons,
-        Matrix.tail_cons, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-        Matrix.diagonal_apply, Fin.reduceEq, ↓reduceIte, Matrix.cons_val_zero,
-        hA0u.1, hA0u.2.1, hA0u.2.2.1, hA1u.1, hA1u.2.1, hA1u.2.2.1, hA1u.2.2.2,
-        hA2u.1, hA2u.2.1, hA2u.2.2.1]
-      ring
+      fun B C => vec4_ext rfl rfl rfl (by
+        change -(B.val 0 0 + C.val 0 0 + A1 1 1 * (B.val 1 3 + C.val 1 3) - A2 0 0 *
+          (B.val 2 3 + C.val 2 3)) = -(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3) +
+            -(C.val 0 0 + A1 1 1 * C.val 1 3 - A2 0 0 * C.val 2 3)
+        ring)⟩,
+     fun c B => vec4_ext rfl rfl rfl (by
+       change -(c * B.val 0 0 + A1 1 1 * (c * B.val 1 3) - A2 0 0 * (c * B.val 2 3)) =
+         c * -(B.val 0 0 + A1 1 1 * B.val 1 3 - A2 0 0 * B.val 2 3)
+       ring)⟩
+  have hfwd (x : Vec4) (i j : Fin 4) : (fwd x : Mat4) i j =
+      -(x 3 + A0 0 0 * x 0 + A1 1 1 * x 1) * (Matrix.diagonal ![1, 1, 1, 0] : Mat4) i j +
+        x 0 * A0 i j + x 1 * A1 i j + x 2 * A2 i j := rfl
+  have hu0 (x : Vec4) : (fwd x : Mat4) 0 3 = x 0 := by
+    rw [hfwd, diagonal_apply_three, hA0u.1, hA1u.1, hA2u.1]; ring
+  have hu1 (x : Vec4) : (fwd x : Mat4) 1 3 = x 1 := by
+    rw [hfwd, diagonal_apply_three, hA0u.2.1, hA1u.2.1, hA2u.2.1]; ring
+  have hu2 (x : Vec4) : (fwd x : Mat4) 2 3 = x 2 := by
+    rw [hfwd, diagonal_apply_three, hA0u.2.2.1, hA1u.2.2.1, hA2u.2.2.1]; ring
+  have hLeft : bwd.comp fwd = LinearMap.id := LinearMap.ext fun x =>
+    vec4_ext (hu0 x) (hu1 x) (hu2 x) (by
+      change -((fwd x : Mat4) 0 0 + A1 1 1 * (fwd x : Mat4) 1 3 - A2 0 0 * (fwd x : Mat4) 2 3) =
+        x 3
+      rw [hu1, hu2, hfwd, hA1u.2.2.2, Matrix.diagonal_apply_eq, Matrix.cons_val_zero]
+      ring)
   have hRight : fwd.comp bwd = LinearMap.id := LinearMap.ext fun B => Subtype.ext <| by
     let K0 := B.val - B.val 0 3 • A0 - B.val 1 3 • A1 - B.val 2 3 • A2
     have hK0S : K0 ∈ S1 := S1.sub_mem (S1.sub_mem (S1.sub_mem B.property (S1.smul_mem _ hA0S))
@@ -501,33 +525,25 @@ private theorem normalized_koszul_branch
   have hQ := hQeq ![x 0, x 1, x 2]
   simp only [Qpoly, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at hQ
-  funext i
-  match i with
-  | 0 =>
-    simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+  refine vec4_ext ?_ ?_ ?_ ?_
+  · simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
       Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
       Fin.isValue, Matrix.cons_val_zero, ↓reduceIte, Fin.reduceEq,
       Pi.zero_apply, hA0u.1, hA1u.1, hA1u.2.2.2, hA2u.1, hA1_01, hA01.2, hA0_02, hA12.1, hA12.2]
     ring
-  | 1 =>
-    simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+  · simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
       Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
       Fin.isValue, Matrix.cons_val_one, Matrix.cons_val_zero, ↓reduceIte, Fin.reduceEq,
       Pi.zero_apply, hA0u.2.1, hA0u.2.2.2, hA1u.2.1, hA2u.2.1, hA0_10, hA01.1, hA02.1, hA02.2,
       hA1_12]
     ring
-  | 2 =>
-    simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+  · simp only [fwd, LinearMap.coe_mk, AddHom.coe_mk, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
       Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, Matrix.diagonal_apply,
       Fin.isValue, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, ↓reduceIte,
       Fin.reduceEq, Pi.zero_apply, hA0u.2.2.1, hA1u.2.2.1, hA2u.2.2.1, hA2u.2.2.2]
     linear_combination hQ
-  | 3 =>
-    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Pi.zero_apply,
-      v0, v1, v2, v3]
-    have hu0 : (fwd x : Mat4) 0 3 = x 0 := by simp [fwd, hA0u.1, hA1u.1, hA2u.1]
-    have hu1 : (fwd x : Mat4) 1 3 = x 1 := by simp [fwd, hA0u.2.1, hA1u.2.1, hA2u.2.1]
-    rw [hu0, hu1]; ring
+  · rw [Matrix.mulVec, dotProduct, Fin.sum_univ_four, v0, v1, v2, v3, hu0, hu1, Pi.zero_apply]
+    ring
 
 /-- Normalized surjective-border dichotomy: an all-singular subspace `S1 ⊆ M_4(ℂ)` containing
 `diag(1, 1, 1, 0)` with normalized border relation `v = ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] u`
@@ -549,6 +565,45 @@ theorem allSingular_rank_three_dim_u_eq_three_normalized_fin_four
       hA0_10 hA1_01 hA02 hA12 hA01 hwEq hKerU hPhi0.1 hPhi0.2.1 hPhi0.2.2)
   · exact Or.inr (normalized_koszul_branch S1 hES1 hvForm hA0S hA1S hA2S hA0u hA1u hA2u
       hA0_10 hA1_01 hA02 hA12 hA01 hwEq hKerU hI4_gen hPhi0)
+
+private theorem mul_blockDiag31One_apply_three (M : Mat4) (B : Mat3) (i : Fin 4) :
+    (M * blockDiag31One B) i 3 = M i 3 := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  change M i 0 * 0 + M i 1 * 0 + M i 2 * 0 + M i 3 * 1 = _; ring
+
+private theorem blockDiag31One_mul_apply_three (A : Mat3) (M : Mat4) (j : Fin 4) :
+    (blockDiag31One A * M) 3 j = M 3 j := by
+  rw [Matrix.mul_apply, Fin.sum_univ_four]
+  change 0 * M 0 j + 0 * M 1 j + 0 * M 2 j + 1 * M 3 j = _; ring
+
+private theorem blockDiag31One_conj_col (A B : Mat3) (M : Mat4) (i : Fin 3) :
+    (blockDiag31One A * M * blockDiag31One B) i.castSucc 3 =
+      (A *ᵥ fun k : Fin 3 => M k.castSucc 3) i := by
+  rw [mul_blockDiag31One_apply_three, Matrix.mul_apply, Fin.sum_univ_four, Matrix.mulVec,
+    dotProduct, Fin.sum_univ_three]
+  match i with
+  | 0 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
+  | 1 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
+  | 2 => exact (congrArg _ (zero_mul (M 3 3))).trans (add_zero _)
+
+private theorem blockDiag31One_conj_row (A B : Mat3) (M : Mat4) (j : Fin 3) :
+    (blockDiag31One A * M * blockDiag31One B) 3 j.castSucc =
+      (Bᵀ *ᵥ fun k : Fin 3 => M 3 k.castSucc) j := by
+  rw [Matrix.mul_assoc, blockDiag31One_mul_apply_three, Matrix.mul_apply, Fin.sum_univ_four,
+    Matrix.mulVec_transpose, Matrix.vecMul, dotProduct, Fin.sum_univ_three]
+  match j with
+  | 0 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
+  | 1 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
+  | 2 => exact (congrArg _ (mul_zero (M 3 3))).trans (add_zero _)
+
+private theorem skewNormal_mulVec (u : Vec3) :
+    ((Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] : Mat3) *ᵥ u) = ![-u 1, u 0, 0] := by
+  funext i
+  rw [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  match i with
+  | 0 => change 0 * u 0 + -1 * u 1 + 0 * u 2 = -u 1; ring
+  | 1 => change 1 * u 0 + 0 * u 1 + 0 * u 2 = u 0; ring
+  | 2 => change 0 * u 0 + 0 * u 1 + 0 * u 2 = 0; ring
 
 /-- For a kernel-free all-singular subspace `S ⊆ M_4(ℂ)` containing `diag(1, 1, 1, 0)` whose
 border column `M ↦ (M 0 3, M 1 3, M 2 3)` surjects onto `ℂ³`, `S` satisfies either
@@ -595,14 +650,11 @@ theorem allSingular_rank_three_dim_u_eq_three_fin_four
       rw [hs, neg_mul]
     rw [hsum]; linear_combination h
   have hKne : K ≠ 0 := fun hK0 => by
-    have h0 := hNoL ![0, 0, 0, 1] fun M hM => funext fun j => by
+    have h0 := hNoL (Pi.single 3 1) fun M hM => by
       have hv0 : v3LM M = 0 := by rw [hvEq M hM, hK0, Matrix.zero_mulVec]
-      have h30 : M 3 0 = 0 := congrFun hv0 0
-      have h31 : M 3 1 = 0 := congrFun hv0 1
-      have h32 : M 3 2 = 0 := congrFun hv0 2
-      have hm33 : M 3 3 = 0 := (hIds M hM).1
-      fin_cases j <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_four, h30, h31, h32, hm33]
-    exact (one_ne_zero : (1 : ℂ) ≠ 0) (by simpa using congrFun h0 3)
+      rw [Matrix.mulVec_single_one]
+      exact vec4_ext (congrFun hv0 0) (congrFun hv0 1) (congrFun hv0 2) (hIds M hM).1
+    exact one_ne_zero ((Pi.single_eq_same (M := fun _ => ℂ) 3 1).symm.trans (congrFun h0 3))
   obtain ⟨T3, ⟨⟨T3, T3inv, hTTi, hTiT⟩, rfl⟩, hTKT⟩ := exists_congruence_skew_three hKskew hKne
   let P0 : Mat4 := blockDiag31One T3inv; let Q0 : Mat4 := blockDiag31One T3
   have hP0u : IsUnit P0 := ⟨⟨P0, Q0, by rw [blockDiag31One_mul, hTiT, blockDiag31One_one],
@@ -618,14 +670,9 @@ theorem allSingular_rank_three_dim_u_eq_three_fin_four
   have hDet1 (M : Mat4) (hM : M ∈ S1) : M.det = 0 := by
     obtain ⟨M₀, hM₀, rfl⟩ := hM; simp [Matrix.det_mul, hDet M₀ hM₀]
   have huConj (M : Mat4) : u3LM (P0 * M * Q0) = T3inv *ᵥ u3LM M := by
-    ext i; change (P0 * M * Q0) i.castSucc 3 = (T3inv *ᵥ fun k : Fin 3 => M k.castSucc 3) i
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases i <;> simp [P0, Q0, blockDiag31One, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+    exact funext fun i => blockDiag31One_conj_col T3inv T3 M i
   have hvConj (M : Mat4) : v3LM (P0 * M * Q0) = T3ᵀ *ᵥ v3LM M := by
-    ext j; change (P0 * M * Q0) 3 j.castSucc = (T3ᵀ *ᵥ fun k : Fin 3 => M 3 k.castSucc) j
-    simp only [Matrix.mul_apply, Fin.sum_univ_four]
-    fin_cases j <;>
-      (simp [P0, Q0, blockDiag31One, Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring)
+    exact funext fun j => blockDiag31One_conj_row T3inv T3 M j
   have hvForm1 (M : Mat4) (hM : M ∈ S1) :
       M 3 0 = -M 1 3 ∧ M 3 1 = M 0 3 ∧ M 3 2 = 0 ∧ M 3 3 = 0 := by
     obtain ⟨M₀, hM₀, rfl⟩ := hM
@@ -634,25 +681,9 @@ theorem allSingular_rank_three_dim_u_eq_three_fin_four
         Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] *ᵥ u3LM (P0 * M₀ * Q0) := by
       rw [hvConj, huConj, hvEq M₀ hM₀, ← hTKT, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
         Matrix.mul_assoc, Matrix.mul_assoc, hTTi, Matrix.mul_one]
-    have hm33 : (P0 * M₀ * Q0) 3 3 = 0 := by
-      simp only [Matrix.mul_apply, Fin.sum_univ_four]
-      simp [P0, Q0, blockDiag31One, (hIds M₀ hM₀).1]
-    have h0 : (P0 * M₀ * Q0) 3 0 = -(P0 * M₀ * Q0) 1 3 := by
-      have h : (P0 * M₀ * Q0) 3 0 =
-          (Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] *ᵥ
-            fun k : Fin 3 => (P0 * M₀ * Q0) k.castSucc 3) 0 := congrFun hvEq1 0
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using h
-    have h1 : (P0 * M₀ * Q0) 3 1 = (P0 * M₀ * Q0) 0 3 := by
-      have h : (P0 * M₀ * Q0) 3 1 =
-          (Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] *ᵥ
-            fun k : Fin 3 => (P0 * M₀ * Q0) k.castSucc 3) 1 := congrFun hvEq1 1
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using h
-    have h2 : (P0 * M₀ * Q0) 3 2 = 0 := by
-      have h : (P0 * M₀ * Q0) 3 2 =
-          (Matrix.of ![![0, -1, 0], ![1, 0, 0], ![0, 0, 0]] *ᵥ u3LM (P0 * M₀ * Q0)) 2 :=
-        congrFun hvEq1 2
-      simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_three] using h
-    exact ⟨h0, h1, h2, hm33⟩
+    rw [skewNormal_mulVec] at hvEq1
+    exact ⟨congrFun hvEq1 0, congrFun hvEq1 1, congrFun hvEq1 2, by
+      rw [mul_blockDiag31One_apply_three, blockDiag31One_mul_apply_three, (hIds M₀ hM₀).1]⟩
   have hexS1 (j : Fin 3) : ∃ A ∈ S1, u3LM A = Pi.single j 1 := by
     obtain ⟨M₀, hM₀, hM₀u⟩ := Submodule.mem_map.mp (hUtop ▸ Submodule.mem_top :
       T3 *ᵥ Pi.single j (1 : ℂ) ∈ S.map u3LM)
@@ -661,25 +692,19 @@ theorem allSingular_rank_three_dim_u_eq_three_fin_four
   obtain ⟨A0', hA0'S, hA0'u⟩ := hexS1 0
   obtain ⟨A1', hA1'S, hA1'u⟩ := hexS1 1
   obtain ⟨A2', hA2'S, hA2'u⟩ := hexS1 2
-  have hA0'0 : A0' 0 3 = 1 := (congrFun hA0'u 0).trans (by simp)
-  have hA0'1 : A0' 1 3 = 0 := (congrFun hA0'u 1).trans (by simp)
-  have hA0'2 : A0' 2 3 = 0 := (congrFun hA0'u 2).trans (by simp)
-  have hA1'0 : A1' 0 3 = 0 := (congrFun hA1'u 0).trans (by simp)
-  have hA1'1 : A1' 1 3 = 1 := (congrFun hA1'u 1).trans (by simp)
-  have hA1'2 : A1' 2 3 = 0 := (congrFun hA1'u 2).trans (by simp)
-  have hA2'0 : A2' 0 3 = 0 := (congrFun hA2'u 0).trans (by simp)
-  have hA2'1 : A2' 1 3 = 0 := (congrFun hA2'u 1).trans (by simp)
-  have hA2'2 : A2' 2 3 = 1 := (congrFun hA2'u 2).trans (by simp)
-  let A0 : Mat4 := A0' - A0' 1 1 • Matrix.diagonal ![1, 1, 1, 0]
-  let A1 : Mat4 := A1' - A1' 0 0 • Matrix.diagonal ![1, 1, 1, 0]
-  let A2 : Mat4 := A2' - A2' 2 2 • Matrix.diagonal ![1, 1, 1, 0]
+  have hcol {A : Mat4} {j : Fin 3} (hA : u3LM A = Pi.single j 1) (c : ℂ) (i : Fin 3) :
+      (A - c • Matrix.diagonal ![1, 1, 1, 0] : Mat4) i.castSucc 3 = (Pi.single j 1 : Vec3) i := by
+    rw [Matrix.sub_apply, Matrix.smul_apply, diagonal_apply_three, smul_zero, sub_zero]
+    exact congrFun hA i
   exact allSingular_rank_three_dim_u_eq_three_normalized_fin_four S1 hES1 hDet1 hvForm1
-    (A0 := A0) (A1 := A1) (A2 := A2)
     (S1.sub_mem hA0'S (S1.smul_mem _ hES1))
     (S1.sub_mem hA1'S (S1.smul_mem _ hES1))
     (S1.sub_mem hA2'S (S1.smul_mem _ hES1))
-    ⟨by simp [A0, hA0'0], by simp [A0, hA0'1], by simp [A0, hA0'2], by simp [A0]⟩
-    ⟨by simp [A1, hA1'0], by simp [A1, hA1'1], by simp [A1, hA1'2], by simp [A1]⟩
-    ⟨by simp [A2, hA2'0], by simp [A2, hA2'1], by simp [A2, hA2'2], by simp [A2]⟩
+    ⟨hcol hA0'u _ 0, hcol hA0'u _ 1, hcol hA0'u _ 2,
+      sub_eq_zero.mpr (mul_one (A0' 1 1)).symm⟩
+    ⟨hcol hA1'u _ 0, hcol hA1'u _ 1, hcol hA1'u _ 2,
+      sub_eq_zero.mpr (mul_one (A1' 0 0)).symm⟩
+    ⟨hcol hA2'u _ 0, hcol hA2'u _ 1, hcol hA2'u _ 2,
+      sub_eq_zero.mpr (mul_one (A2' 2 2)).symm⟩
 
 end Matrix

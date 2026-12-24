@@ -88,10 +88,12 @@ private theorem retainedLeftNeighboringEntry_eq
         (F.leftSectorWord j kL i.succ)
         (zL.2 i) (zL'.2 i) := by
   classical
+  have hedge := F.retainedOpenEdgeEquiv_symm_internal_edge k z
+  have hedge' := F.retainedOpenEdgeEquiv_symm_internal_edge k z'
+  generalize (F.retainedOpenEdgeEquiv k).symm z = v at hu huM hedge
+  generalize (F.retainedOpenEdgeEquiv k).symm z' = v' at hu' huM' hedge'
   refine Fin.lastCases ?_ (fun p ↦ ?_) i
   · let e := Fin.castAdd C (Fin.last A)
-    let v := (F.retainedOpenEdgeEquiv k).symm z
-    let v' := (F.retainedOpenEdgeEquiv k).symm z'
     have he0 : (Fin.last (A + 1 + C)).succAbove e =
         ⟨Fin.last A, by omega⟩ := by
       ext
@@ -108,12 +110,8 @@ private theorem retainedLeftNeighboringEntry_eq
         F.leftSectorWord j kL (Fin.last A).succ := by
       rw [he1, hkMiddle]
       simp [leftSectorWord]
-    have hg := F.retainedOpenEdgeEquiv_symm_internal_edge k z e
-    have hg' := F.retainedOpenEdgeEquiv_symm_internal_edge k z' e
-    have huM_v : (v ⟨A + 1, by omega⟩).1 ≍
-        ((F.leftFiberOpenEdgeEquiv (F.leftSectorWord j kL)).symm zL).2 := huM
-    have huM_v' : (v' ⟨A + 1, by omega⟩).1 ≍
-        ((F.leftFiberOpenEdgeEquiv (F.leftSectorWord j kL)).symm zL').2 := huM'
+    have hg := hedge e
+    have hg' := hedge' e
     apply neighboringOperator_entry_eq_of_heq F hq hh
     · apply neighborIndex_heq_of_components F hq hh
       · refine (heq_of_eq (congrArg Prod.fst hg).symm).trans ?_
@@ -123,7 +121,7 @@ private theorem retainedLeftNeighboringEntry_eq
               (F.leftSectorWord j kL) zL (Fin.last A)))
       · refine (heq_of_eq (congrArg Prod.snd hg).symm).trans ?_
         exact ((sectorIndex_fst_heq_of_heq F (congrArg k he1)
-          (congr_arg_heq v he1)).trans huM_v).trans (heq_of_eq
+          (congr_arg_heq v he1)).trans huM).trans (heq_of_eq
             (F.leftFiberOpenEdgeEquiv_symm_edge_snd_last
               (F.leftSectorWord j kL) zL))
     · apply neighborIndex_heq_of_components F hq hh
@@ -134,12 +132,10 @@ private theorem retainedLeftNeighboringEntry_eq
               (F.leftSectorWord j kL) zL' (Fin.last A)))
       · refine (heq_of_eq (congrArg Prod.snd hg').symm).trans ?_
         exact ((sectorIndex_fst_heq_of_heq F (congrArg k he1)
-          (congr_arg_heq v' he1)).trans huM_v').trans (heq_of_eq
+          (congr_arg_heq v' he1)).trans huM').trans (heq_of_eq
             (F.leftFiberOpenEdgeEquiv_symm_edge_snd_last
               (F.leftSectorWord j kL) zL'))
   · let e := Fin.castAdd C p.castSucc
-    let v := (F.retainedOpenEdgeEquiv k).symm z
-    let v' := (F.retainedOpenEdgeEquiv k).symm z'
     have he0 : (Fin.last (A + 1 + C)).succAbove e =
         ⟨p.castSucc, by omega⟩ := by
       ext
@@ -158,8 +154,8 @@ private theorem retainedLeftNeighboringEntry_eq
       change kL p.succ = Fin.lastCases j kL p.castSucc.succ
       symm
       exact Fin.lastCases_castSucc p.succ
-    have hg := F.retainedOpenEdgeEquiv_symm_internal_edge k z e
-    have hg' := F.retainedOpenEdgeEquiv_symm_internal_edge k z' e
+    have hg := hedge e
+    have hg' := hedge' e
     apply neighboringOperator_entry_eq_of_heq F hq hh
     · apply neighborIndex_heq_of_components F hq hh
       · refine (heq_of_eq (congrArg Prod.fst hg).symm).trans ?_
@@ -214,10 +210,12 @@ private theorem retainedRightNeighboringEntry_eq
         (F.rightSectorWord j kR i.succ)
         (zR.1 i) (zR'.1 i) := by
   classical
+  have hedge := F.retainedOpenEdgeEquiv_symm_internal_edge k z
+  have hedge' := F.retainedOpenEdgeEquiv_symm_internal_edge k z'
+  generalize (F.retainedOpenEdgeEquiv k).symm z = v at hu huM hedge
+  generalize (F.retainedOpenEdgeEquiv k).symm z' = v' at hu' huM' hedge'
   refine Fin.cases ?_ (fun p ↦ ?_) i
   · let e := Fin.natAdd A (0 : Fin (C + 1))
-    let v := (F.retainedOpenEdgeEquiv k).symm z
-    let v' := (F.retainedOpenEdgeEquiv k).symm z'
     have he0 : (Fin.last (A + (C + 1))).succAbove e = ⟨A, by omega⟩ := by
       ext
       simp [e]
@@ -244,17 +242,13 @@ private theorem retainedRightNeighboringEntry_eq
             Fin.cases j kR (Fin.succ (0 : Fin (C + 1)))
           exact (@Fin.cases_succ (C + 1) (fun _ ↦ Fin F.sectorCount)
             j kR 0).symm
-    have hg := F.retainedOpenEdgeEquiv_symm_internal_edge k z e
-    have hg' := F.retainedOpenEdgeEquiv_symm_internal_edge k z' e
-    have huM_v : (v ⟨A, by omega⟩).2 ≍
-        ((F.rightFiberOpenEdgeEquiv (F.rightSectorWord j kR)).symm zR).1 := huM
-    have huM_v' : (v' ⟨A, by omega⟩).2 ≍
-        ((F.rightFiberOpenEdgeEquiv (F.rightSectorWord j kR)).symm zR').1 := huM'
+    have hg := hedge e
+    have hg' := hedge' e
     apply neighboringOperator_entry_eq_of_heq F hq hh
     · apply neighborIndex_heq_of_components F hq hh
       · refine (heq_of_eq (congrArg Prod.fst hg).symm).trans ?_
         exact ((sectorIndex_snd_heq_of_heq F (congrArg k he0)
-          (congr_arg_heq v he0)).trans huM_v).trans (heq_of_eq
+          (congr_arg_heq v he0)).trans huM).trans (heq_of_eq
             (F.rightFiberOpenEdgeEquiv_symm_edge_fst_zero
               (F.rightSectorWord j kR) zR))
       · refine (heq_of_eq (congrArg Prod.snd hg).symm).trans ?_
@@ -265,7 +259,7 @@ private theorem retainedRightNeighboringEntry_eq
     · apply neighborIndex_heq_of_components F hq hh
       · refine (heq_of_eq (congrArg Prod.fst hg').symm).trans ?_
         exact ((sectorIndex_snd_heq_of_heq F (congrArg k he0)
-          (congr_arg_heq v' he0)).trans huM_v').trans (heq_of_eq
+          (congr_arg_heq v' he0)).trans huM').trans (heq_of_eq
             (F.rightFiberOpenEdgeEquiv_symm_edge_fst_zero
               (F.rightSectorWord j kR) zR'))
       · refine (heq_of_eq (congrArg Prod.snd hg').symm).trans ?_
@@ -274,8 +268,6 @@ private theorem retainedRightNeighboringEntry_eq
             (heq_of_eq (F.rightFiberOpenEdgeEquiv_symm_edge_snd
               (F.rightSectorWord j kR) zR' 0))
   · let e := Fin.natAdd A p.succ
-    let v := (F.retainedOpenEdgeEquiv k).symm z
-    let v' := (F.retainedOpenEdgeEquiv k).symm z'
     have he0 : (Fin.last (A + (C + 1))).succAbove e =
         ⟨A + 1 + p, by omega⟩ := by
       ext
@@ -314,8 +306,8 @@ private theorem retainedRightNeighboringEntry_eq
         _ = kR p.succ := hkRight p.succ
         _ = F.rightSectorWord j kR p.succ.succ := by
           simp only [rightSectorWord, Fin.cases_succ]
-    have hg := F.retainedOpenEdgeEquiv_symm_internal_edge k z e
-    have hg' := F.retainedOpenEdgeEquiv_symm_internal_edge k z' e
+    have hg := hedge e
+    have hg' := hedge' e
     apply neighboringOperator_entry_eq_of_heq F hq hh
     · apply neighborIndex_heq_of_components F hq hh
       · refine (heq_of_eq (congrArg Prod.fst hg).symm).trans ?_

@@ -70,8 +70,8 @@ theorem exists_unitary_of_intertwiner {α : Type*} [Fintype α] [DecidableEq α]
   obtain ⟨W, hiso, horth, hrec⟩ := dec.exists_sectors
   have hW : ∀ p v, (W p)ᴴ * verticalTensor M v =
       (dec.weight p.1 p.2 • dec.tensor p.1 v) * (W p)ᴴ := fun p v ↦ by
-    rw [hrec, Matrix.mul_sum, Finset.sum_eq_single p (fun q _ hq ↦ by
-      simp only [← Matrix.mul_assoc, horth p q hq.symm, Matrix.zero_mul]) (by simp)]
+    rw [hrec, Matrix.mul_sum, Fintype.sum_eq_single p (fun q hq ↦ by
+      simp only [← Matrix.mul_assoc, horth p q hq.symm, Matrix.zero_mul])]
     simp only [← Matrix.mul_assoc, hiso, Matrix.one_mul]
   -- Some sector has a nonzero overlap with the range of `X`.
   obtain ⟨p, hp⟩ : ∃ p, (W p)ᴴ * X ≠ 0 := by
@@ -125,8 +125,8 @@ theorem exists_isometry_mulTensor (dec : CPSVVerticalDecomposition M) (k l : Fin
   obtain ⟨W, hiso, horth, hrec⟩ := dec.exists_sectors
   have hW : ∀ p v, verticalTensor M v * W p = W p * (dec.weight p.1 p.2 • dec.tensor p.1 v) :=
     fun p v ↦ by
-      rw [hrec, Matrix.sum_mul, Finset.sum_eq_single p (fun q _ hq ↦ by
-        simp only [Matrix.mul_assoc, horth q p hq, Matrix.mul_zero]) (by simp)]
+      rw [hrec, Matrix.sum_mul, Fintype.sum_eq_single p (fun q hq ↦ by
+        simp only [Matrix.mul_assoc, horth q p hq, Matrix.mul_zero])]
       simp only [Matrix.mul_assoc, hiso, Matrix.mul_one]
   let p : (k : Fin dec.labelCount) × Fin (dec.multiplicity k) := ⟨k, 0, dec.multiplicity_pos k⟩
   let q : (k : Fin dec.labelCount) × Fin (dec.multiplicity k) := ⟨l, 0, dec.multiplicity_pos l⟩

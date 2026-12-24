@@ -85,8 +85,7 @@ private theorem trace_eq_int_of_comm_invol_proj {V : Type*} [AddCommGroup V] [Mo
       hcomm, LinearMap.comp_assoc, hP]
   have hTP : T ∘ₗ P = T := by rw [LinearMap.comp_assoc, hP]
   have hT : T ∘ₗ T = P := by
-    calc (S2 ∘ₗ P) ∘ₗ (S2 ∘ₗ P) = S2 ∘ₗ ((P ∘ₗ S2) ∘ₗ P) := by
-          simp only [LinearMap.comp_assoc]
+    calc (S2 ∘ₗ P) ∘ₗ (S2 ∘ₗ P) = S2 ∘ₗ ((P ∘ₗ S2) ∘ₗ P) := by simp only [LinearMap.comp_assoc]
       _ = S2 ∘ₗ ((S2 ∘ₗ P) ∘ₗ P) := by rw [hcomm]
       _ = (S2 ∘ₗ S2) ∘ₗ (P ∘ₗ P) := by simp only [LinearMap.comp_assoc]
       _ = P := by rw [hS2, hP, LinearMap.id_comp]
@@ -200,14 +199,14 @@ private theorem trace_S2_comp_PR_eq_int_single
             hd.coprod X a b (p₁, q₁) (p₁, q₁) *
               ((singleBlockDimSq m : ℂ)⁻¹ * (m a : ℂ)) *
               ((singleBlockDimSq m : ℂ)⁻¹ * (m b : ℂ)) := fun p₁ ↦ by
-        rw [Finset.sum_eq_single p₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [Ne.symm h]) (by simp)]
+        rw [Fintype.sum_eq_single p₁ (fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [Ne.symm h])]
         simp only [↓reduceIte]
         rw [Fintype.sum_sigma]
         refine Finset.sum_congr rfl fun b _ ↦ ?_
         rw [Fintype.sum_prod_type]
         refine Finset.sum_congr rfl fun q₁ _ ↦ ?_
-        rw [Finset.sum_eq_single q₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+        rw [Fintype.sum_eq_single q₁ (fun _ h ↦ by simp [Ne.symm h])]
         simp [coprodCoeff]
       simp_rw [hdiag1]
       rw [Finset.sum_comm, Finset.mul_sum]
@@ -344,8 +343,7 @@ private theorem sum_coprodCoeff_antipode_sq_single
       rw [show mbWeakHopfDual p (S2 (mbWeakHopfUnit v)) =
         ∑ q, hd.coprodCoeff hd.weakHopfIntegral p q *
           ρR (hd.antipode (mbWeakHopfUnit v) * mbWeakHopfUnit q) from
-        (hd.thetaR_rightCoint_mul_single (hd.antipode (mbWeakHopfUnit v)) p).symm,
-        Finset.sum_mul]
+        (hd.thetaR_rightCoint_mul_single (hd.antipode (mbWeakHopfUnit v)) p).symm, Finset.sum_mul]
     simp_rw [hS2exp]; refine Finset.sum_congr rfl fun u _ ↦ ?_
     simp only [Finset.sum_mul, map_sum, map_smul, smul_eq_mul, Finset.mul_sum]
     have hswap : ∀ q v, (∑ p, hd.coprodCoeff hd.weakHopfIntegral p q *
@@ -391,8 +389,8 @@ private theorem sum_coprodCoeff_antipode_sq_single
       mbWeakHopfDual u hd.weakHopfIntegral := fun u ↦ by
     let we : MultiBlockWeakHopfBasisIdx (singleMBMult m) :=
       ⟨e, ⟨0, 0, ⟨0, by rw [hd.hMe]; simp⟩⟩, ⟨0, 0, ⟨0, by rw [hd.hMe]; simp⟩⟩⟩
-    rw [Finset.sum_eq_single we (fun w _ hw ↦ by
-      simp [counitRightCoeff, mbWeakHopfUnit_apply, we, hw]) (by simp)]
+    rw [Fintype.sum_eq_single we (fun w hw ↦ by
+      simp [counitRightCoeff, mbWeakHopfUnit_apply, we, hw])]
     simp only [counitRightCoeff, Fin.sum_univ_one, mul_inv_cancel₀ (hd.hlam 0),
       mbWeakHopfUnit_apply, we, ↓reduceIte, mul_one, coprodCoeff]
     have h := hd.coprod_counit_right hd.weakHopfIntegral u.1 u.2.1 u.2.2 0 0
@@ -457,8 +455,8 @@ private theorem trace_S2_comp_PR_eq_rightCoint_one_single
   change weightedBlockTrace (singleBlockWeight m) 0 (mbSingleToExtAlg hd.weakHopfIntegral) = _
   simp only [weightedBlockTrace, Fin.sum_univ_one, singleBlockWeight, Complex.ofReal_div,
     Complex.ofReal_natCast]
-  rw [Finset.sum_eq_single e (fun c _ hc ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ by
-    simp [mbSingleToExtAlg, weakHopfIntegral, hc])) (by simp)]
+  rw [Fintype.sum_eq_single e (fun c hc ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦ by
+    simp [mbSingleToExtAlg, weakHopfIntegral, hc]))]
   have hme : m e = 1 := by simpa [singleMBMult] using hd.hMe 0 0
   simp [mbSingleToExtAlg, weakHopfIntegral, hme, mul_inv_cancel₀ (hd.hlam 0)]
 
@@ -481,17 +479,15 @@ theorem hasSingleBlockHaarCointegral_of_pos
   have hJ2 : ∀ a, J a * J a = 1 := fun a ↦ by
     dsimp only [J]
     rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← pow_two, hβ2 a, hgSq a, smul_smul]
-    have hc : (hd.γ a)⁻¹ * hd.γ (dual a) * (hd.γ a * (hd.γ (dual a))⁻¹) = 1 := by
-      field_simp [hd.hγ a, hd.hγ (dual a)]
-    rw [hc, one_smul]
+    rw [mul_mul_mul_comm, inv_mul_cancel₀ (hd.hγ a), mul_inv_cancel₀ (hd.hγ (dual a)),
+      one_mul, one_smul]
   let qM : ∀ a, Matrix (Fin (m a)) (Fin (m a)) ℂ := fun a ↦ (2 : ℂ)⁻¹ • (1 + J a)
   have hqM2 : ∀ a, qM a * qM a = qM a := fun a ↦ by
     simp only [qM, Matrix.smul_mul, Matrix.mul_smul, Matrix.add_mul, Matrix.mul_add,
       Matrix.one_mul, Matrix.mul_one, hJ2 a]
     ext i j; simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]; ring
   let pa : Fin r → ℕ := fun a ↦ Module.finrank ℂ (LinearMap.range (Matrix.mulVecLin (qM a)))
-  have hpa_le : ∀ a, pa a ≤ m a := fun a ↦
-    (Submodule.finrank_le _).trans_eq (by simp)
+  have hpa_le : ∀ a, pa a ≤ m a := fun a ↦ (Submodule.finrank_le _).trans_eq (by simp)
   let da : Fin r → ℤ := fun a ↦ 2 * (pa a : ℤ) - (m a : ℤ)
   have htrG : ∀ a, (hd.pivotalMat a 0 0).trace = (hd.γ (dual a))⁻¹ := fun a ↦ by
     simpa [Fin.sum_univ_one] using hd.sum_trace_pivotalMat a 0
@@ -517,7 +513,8 @@ theorem hasSingleBlockHaarCointegral_of_pos
       push_cast; rfl
     exact Int.cast_injective hc
   have hda_le : ∀ a : Fin r, (da a) ^ 2 ≤ (m a : ℤ) ^ 2 := fun a ↦ by
-    have := hpa_le a; nlinarith [show da a = 2 * (pa a : ℤ) - (m a : ℤ) from rfl]
+    have := hpa_le a
+    exact sq_le_sq' (by dsimp only [da]; omega) (by dsimp only [da]; omega)
   have hsum_le : ∑ a : Fin r, (da a) ^ 2 ≤ (singleBlockDimSq m : ℤ) := by
     simpa [singleBlockDimSq, pow_two] using Finset.sum_le_sum fun a _ ↦ hda_le a
   have hsum_pos : 1 ≤ ∑ a : Fin r, (da a) ^ 2 := by
@@ -526,8 +523,9 @@ theorem hasSingleBlockHaarCointegral_of_pos
       have : pa e = 0 ∨ pa e = 1 := by omega
       rcases this with h | h <;> simp [da, h, hme]
     rw [← he1]; exact Finset.single_le_sum (fun a _ ↦ sq_nonneg _) (Finset.mem_univ e)
-  have hk1 : k = 1 := by
-    nlinarith [show (0 : ℤ) < (singleBlockDimSq m : ℤ) by exact_mod_cast hDpos]
+  have hDZ : (0 : ℤ) < singleBlockDimSq m := Int.natCast_pos.mpr hDpos
+  have hk1 : k = 1 := le_antisymm (le_of_mul_le_mul_left (by rwa [hdiv, mul_one]) hDZ)
+    ((mul_pos_iff_of_pos_left hDZ).mp (hsum_pos.trans_eq hdiv.symm))
   have hda_eq : ∀ a : Fin r, (da a) ^ 2 = (m a : ℤ) ^ 2 := fun a ↦
     (Finset.sum_eq_sum_iff_of_le (s := Finset.univ) (fun b _ ↦ hda_le b)).mp
       (by simpa [singleBlockDimSq, pow_two, hk1] using hdiv.symm) a (Finset.mem_univ a)
@@ -591,7 +589,7 @@ theorem hasSingleBlockHaarCointegral_of_pos
       Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero,
       Finset.mul_sum]
     refine Finset.sum_congr rfl fun k₁ _ ↦ ?_
-    rw [Finset.sum_eq_single k₁ (fun _ _ h ↦ by simp [h]) (by simp)]
+    rw [Fintype.sum_eq_single k₁ (fun _ h ↦ by simp [h])]
     simp only [↓reduceIte, mbSingleToExtAlg]
   refine ⟨K, fun a b ↦ hd.hLK a b 0 0, fun a b ↦ hd.hKL a b 0 0,
     fun X ↦ funext fun a ↦ funext fun t ↦ Matrix.ext fun ⟨z₁, i⟩ ⟨z₂, i'⟩ ↦ ?_⟩
@@ -608,8 +606,8 @@ theorem hasSingleBlockHaarCointegral_of_pos
         weightedPartialTraceRight (singleBlockWeight m)
           (multiBlockExtCoprod (toMultiBlockLSymbols L) K X) a 0 ⟨0, i⟩ ⟨0, i'⟩ := by
     dsimp only [dualConv]
-    rw [Finset.sum_eq_single p (fun u _ hu ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hu]) (by simp)]
+    rw [Fintype.sum_eq_single p (fun u hu ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hu])]
     simp only [mbWeakHopfDual, mbWeakHopfUnit_apply, ↓reduceIte, mul_one, hrc_eq_τ,
       mbSingleTraceState_unit, weightedPartialTraceRight, Fin.sum_univ_one, singleBlockWeight,
       Complex.ofReal_div, Complex.ofReal_natCast]
@@ -618,10 +616,9 @@ theorem hasSingleBlockHaarCointegral_of_pos
     rw [← mul_assoc, mul_div_cancel₀ _ hDne]
     simp only [Fintype.sum_prod_type, Fintype.sum_sigma, Fin.sum_univ_one, Finset.mul_sum]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
-    rw [Finset.sum_eq_single j (fun j' _ hj' ↦ by simp [Ne.symm hj']) (by simp)]
+    rw [Fintype.sum_eq_single j (fun j' hj' ↦ by simp [Ne.symm hj'])]
     simp only [↓reduceIte, coprodCoeff, p, hd.coprod_eq_multiBlockExtCoprod, hXmb]
-    have hDc : (singleBlockDimSq m : ℂ) * (singleBlockDimSq m : ℂ)⁻¹ = 1 :=
-      mul_inv_cancel₀ hDne
+    have hDc : (singleBlockDimSq m : ℂ) * (singleBlockDimSq m : ℂ)⁻¹ = 1 := mul_inv_cancel₀ hDne
     linear_combination multiBlockExtCoprod (toMultiBlockLSymbols L) K X a b 0
       ⟨0, ⟨0, i, j⟩⟩ ⟨0, ⟨0, i', j⟩⟩ * (m b : ℂ) * hDc
   rw [hL] at h1
@@ -902,8 +899,7 @@ theorem exists_nonUnitarizable_hasHaarCointegral_z2 :
       apply_unit := by dsimp only [Nf]; decide
       dual_anti := by dsimp only [Nf]; decide }
   let val : Fin 2 → Fin 2 → ℂ := fun a b ↦ if a = 1 ∧ b = 0 then 2 else 1
-  have hval0 : ∀ a b, val a b ≠ 0 := fun a b ↦ by
-    fin_cases a <;> fin_cases b <;> norm_num [val]
+  have hval0 : ∀ a b, val a b ≠ 0 := fun a b ↦ by fin_cases a <;> fin_cases b <;> norm_num [val]
   let L : SingleBlockLSymbols Nf m := fun a b _ _ ↦ val a b
   let F : FusionFSymbols Nf := fun a b c _ _ _ ↦
     (val b c * val a (b + c)) * (val a b * val (a + b) c)⁻¹
@@ -917,10 +913,10 @@ theorem exists_nonUnitarizable_hasHaarCointegral_z2 :
       obtain rfl := Fin.eq_zero i₁; obtain rfl := Fin.eq_zero i₂
       obtain rfl := Fin.eq_zero j₁; obtain rfl := Fin.eq_zero j₂
       rw [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_sigma]
-      rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by
+      rw [Fintype.sum_eq_single (a + b) (fun c hc ↦ by
         simp only [Fintype.sum_prod_type]
         exact Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun μ _ ↦
-          absurd μ.isLt (by simp [Nf, hc.symm])) (by simp)]
+          absurd μ.isLt (by simp [Nf, hc.symm]))]
       simp [Nf, m, L, K, mul_inv_cancel₀ (hval0 a b)]
     · obtain rfl := Fin.eq_zero k₁; obtain rfl := Fin.eq_zero k₂
       have hc1 : a + b = c₁ := by by_contra h; exact absurd μ₁.isLt (by simp [Nf, h])
@@ -935,8 +931,8 @@ theorem exists_nonUnitarizable_hasHaarCointegral_z2 :
     have hf : b + c = f := by by_contra h; exact absurd μ.isLt (by simp [Nf, h])
     have hd : a + f = d := by by_contra h; exact absurd ν.isLt (by simp [Nf, h])
     subst hf; subst hd
-    rw [Finset.sum_eq_single (a + b) (fun v _ hv ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun η _ ↦ absurd η.isLt (by simp [Nf, hv.symm])) (by simp)]
+    rw [Fintype.sum_eq_single (a + b) (fun v hv ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun η _ ↦ absurd η.isLt (by simp [Nf, hv.symm]))]
     have h1 : Nf a b (a + b) = 1 := by simp [Nf]
     have h2 : Nf (a + b) c (a + (b + c)) = 1 := by simp [Nf, add_assoc]
     have hLsum : (∑ n : Fin (m (a + b)), ∑ η : Fin (Nf a b (a + b)),
@@ -956,12 +952,11 @@ theorem exists_nonUnitarizable_hasHaarCointegral_z2 :
       ‖L₀ a b p q‖ = 1 := fun a b p q ↦ by
     have h := congrFun (congrFun (hU₀ a b).2 p) p
     rw [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_sigma] at h
-    have hq : q.1 = a + b := by
-      by_contra hne; exact absurd q.2.2.isLt (by simp [Nf, Ne.symm hne])
-    rw [Finset.sum_eq_single (a + b) (fun c _ hc ↦ by
+    have hq : q.1 = a + b := by by_contra hne; exact absurd q.2.2.isLt (by simp [Nf, Ne.symm hne])
+    rw [Fintype.sum_eq_single (a + b) (fun c hc ↦ by
       simp only [Fintype.sum_prod_type]
       exact Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun μ _ ↦
-        absurd μ.isLt (by simp [Nf, hc.symm])) (by simp)] at h
+        absurd μ.isLt (by simp [Nf, hc.symm]))] at h
     simp only [Fintype.sum_prod_type] at h
     have huniq : ∀ x : Fin (m (a + b)), x = ⟨0, by simp [m]⟩ := fun x ↦ Fin.ext (by
       have := x.isLt; dsimp [m] at this ⊢; omega)
@@ -971,14 +966,13 @@ theorem exists_nonUnitarizable_hasHaarCointegral_z2 :
       rcases q with ⟨c, x, μ⟩; dsimp at hq; subst hq
       exact Sigma.ext rfl (heq_of_eq (Prod.ext (huniq x) (hμ μ)))
     rw [hqe]
-    rw [Finset.sum_eq_single ⟨0, by simp [m]⟩ (fun x _ hx ↦ (hx (huniq x)).elim) (by simp),
-      Finset.sum_eq_single ⟨0, by simp [Nf]⟩ (fun μ _ hμ' ↦ (hμ' (hμ μ)).elim)
-        (by simp)] at h
+    rw [Fintype.sum_eq_single ⟨0, by simp [m]⟩ (fun x hx ↦ (hx (huniq x)).elim),
+      Fintype.sum_eq_single ⟨0, by simp [Nf]⟩ (fun μ hμ' ↦ (hμ' (hμ μ)).elim)] at h
     rw [Matrix.conjTranspose_apply, RCLike.star_def, Complex.mul_conj', ← Complex.ofReal_pow] at h
     let q0 : FusionActionMultiplicity Nf (fun c (_ _ : Fin 1) ↦ m c) a b 0 0 :=
       ⟨a + b, ⟨0, by simp [m]⟩, ⟨0, by simp [Nf]⟩⟩
     have hr : ‖L₀ a b p q0‖ ^ 2 = 1 := by exact_mod_cast h
-    nlinarith [norm_nonneg (L₀ a b p q0)]
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).mp hr
   have heval : ∀ (a b c : Fin 2) (hc : a + b = c), val a b =
       (G a).val 0 0 * (G b).val 0 0 * ((G c)⁻¹).val 0 0 *
         L₀ a b ⟨0, 0, 0⟩ ⟨c, 0, ⟨0, by simp [Nf, hc]⟩⟩ := fun a b c hc ↦ by

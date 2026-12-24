@@ -308,9 +308,7 @@ private theorem site_assembled (v : TV) (ξ : RI v → KitaevBit)
         (fun j => (port v i j).elim ξ θ) s := by
   unfold kitaevNativeCheckerboardSite
   rw [corner_orientation]
-  congr 1
-  funext j
-  exact assembled_leg v ξ θ i j
+  exact congrArg (kitaevElementaryTensor _ · s) (funext (assembled_leg v ξ θ i))
 
 private def cornerLabels (v : TV) (x : Fin 4 → KitaevBit)
     (θ : RB v → KitaevBit) : Fin 4 → Fin 4 → KitaevBit :=

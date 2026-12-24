@@ -515,9 +515,9 @@ theorem exists_protocol_isOpenMPS_norm_sub_phase_le
     have herrors := protocol_error_bounds hL
     with_reducible_and_instances
       obtain ⟨Gate, hGateFinite, hGateDecidable, participants, root, hroot,
-          Label, hLabelFinite, k, c, T, _hσ, _hσρ, _hρlow, _hρhigh,
-          _halphabetReal, _hdegree, _hcommonGate, _hcongestion, _halphabetNat,
-          hcolumn⟩ := hnetwork i
+          Label, hLabelFinite, k, c, T, hT⟩ := hnetwork i
+    have hcolumn := hT.2.2.2.2.2.2.2.2.2
+    clear hT
     let := hGateFinite
     let := hGateDecidable
     let := hLabelFinite

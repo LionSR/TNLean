@@ -279,8 +279,8 @@ theorem matched_of_isChannel (D₁ : CPSVVerticalDecomposition M) (D₂ : CPSVVe
     (D₁.sectorTrace_pos i) (D₂.sectorTrace_pos (f i)) (U i) fun v ↦ by
       have h := congrFun (hTV v) (f i)
       rw [← Finset.univ_sum_single (V₁ v), map_sum, Finset.sum_apply,
-        Finset.sum_eq_single i (fun j _ hj ↦ by
-          rw [hU, Pi.single_eq_of_ne (f.injective.ne hj.symm)]) (by simp), hU,
+        Fintype.sum_eq_single i (fun j hj ↦ by
+          rw [hU, Pi.single_eq_of_ne (f.injective.ne hj.symm)]), hU,
         Pi.single_eq_same] at h
       exact h.symm
   exact ⟨hV, htr⟩

@@ -180,8 +180,9 @@ def udConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
 
 theorem ud_conj_eq (i : Fin 3 × Fin 3) :
     udGaugeEis * udStackEis i * udGaugeInvEis = udConjEis i := by
+  rw [← Matrix.tabulate_eq (udStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [udStackEis]
 
 /-- The single target of the block `U ⊗ U† → δ`. -/
 def udTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
@@ -287,8 +288,9 @@ theorem ud_remainder_eq (i : Fin 3 × Fin 3) :
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, ud_left_eq, ud_right_eq, udStack_eq,
     udTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
   congr 1
+  rw [← Matrix.tabulate_eq (udStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [udStackEis]
 
 /-- The three letters carrying the nonzero remainder matrices of `U ⊗ U† → δ`. -/
 def udRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]
@@ -341,7 +343,7 @@ private theorem udRight_certificate :
     (Matrix.of fun rs j => udRightCert (finProdFinEquiv (m := 4) (n := 1) rs) j) *
         (sitewiseEqMatrix udStackEis identityEis).submatrix udRightRows id =
       (⟨-1, 1⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [udStackEis]
 
 /-- **No nonzero right sitewise intertwiner for `U ⊗ U† → δ`** (data file §2.2): the compression
 exists at the level of words but not site by site. -/
@@ -367,7 +369,7 @@ private theorem udLeft_certificate :
         (sitewiseEqMatrix (fun i => (udStackEis i)ᵀ)
           fun i => (identityEis i)ᵀ).submatrix udLeftRows id =
       (⟨1, 0⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [udStackEis]
 
 /-- **No nonzero left sitewise intertwiner for `U ⊗ U† → δ`** (data file §2.2). -/
 theorem ud_left_intertwiner_eq_zero (Y : Matrix (Fin 1) (Fin 4) ℂ)
@@ -435,8 +437,9 @@ def duConjEis : Fin 3 × Fin 3 → Matrix (Fin 4) (Fin 4) EisensteinInt
 
 theorem du_conj_eq (i : Fin 3 × Fin 3) :
     duGaugeEis * duStackEis i * duGaugeInvEis = duConjEis i := by
+  rw [← Matrix.tabulate_eq (duStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [duStackEis]
 
 /-- The single target of the block `U† ⊗ U → δ`. -/
 def duTarget : (s : Unit) → MPOTensor 3 (scalarDim s) := fun _ => identityTensor
@@ -542,8 +545,9 @@ theorem du_remainder_eq (i : Fin 3 × Fin 3) :
   rw [MultiBlockCompression.remainder_oneSlot _ oneSlotMem, du_left_eq, du_right_eq, duStack_eq,
     duTarget_eq, ← complexOfEisenstein_mul, ← complexOfEisenstein_mul, ← complexOfEisenstein_sub]
   congr 1
+  rw [← Matrix.tabulate_eq (duStackEis i)]
   revert i
-  decide_sparse
+  decide_sparse [duStackEis]
 
 /-- The three letters carrying the nonzero remainder matrices of `U† ⊗ U → δ`. -/
 def duRemainderSupport : Fin 3 → Fin 3 × Fin 3 := ![(0, 0), (1, 1), (2, 2)]
@@ -596,7 +600,7 @@ private theorem duRight_certificate :
     (Matrix.of fun rs j => duRightCert (finProdFinEquiv (m := 4) (n := 1) rs) j) *
         (sitewiseEqMatrix duStackEis identityEis).submatrix duRightRows id =
       (⟨-1, 1⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [duStackEis]
 
 /-- **No nonzero right sitewise intertwiner for `U† ⊗ U → δ`** (data file §2.3): the compression
 exists at the level of words but not site by site. -/
@@ -622,7 +626,7 @@ private theorem duLeft_certificate :
         (sitewiseEqMatrix (fun i => (duStackEis i)ᵀ)
           fun i => (identityEis i)ᵀ).submatrix duLeftRows id =
       (⟨-1, 0⟩ : EisensteinInt) • 1 := by
-  decide_sparse
+  decide_sparse [duStackEis]
 
 /-- **No nonzero left sitewise intertwiner for `U† ⊗ U → δ`** (data file §2.3). -/
 theorem du_left_intertwiner_eq_zero (Y : Matrix (Fin 1) (Fin 4) ℂ)
