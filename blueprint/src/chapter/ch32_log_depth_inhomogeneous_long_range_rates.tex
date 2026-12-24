@@ -82,7 +82,7 @@
     $C'=(2C_b+C_e)(a+B+1)$ suffices.
 \end{proof}
 
-\begin{theorem}[Inhomogeneous long-range preparation]
+\begin{theorem}[Inhomogeneous long-range preparation on long blocks]
     \label{thm:ldp_inhomogeneous_long_range_sequence}
     \lean{MPSPreparation.exists_isOneRoundConversion_inhomogeneousLongRange_sequence}
     \leanok
@@ -106,11 +106,12 @@
     one and bond dimension zero are trivial.
 \end{proof}
 
-This is the inhomogeneous long-range statement announced
+This is a restricted form of the inhomogeneous long-range statement announced
 in~\cite{Malz2024Preparation}, with the class defined as in the short-range
 case: blocks of logarithmic length and an approximation error tending to zero,
-with no assumed rate. The scale of the source, $q\propto\log(N/\varepsilon)$,
-eventually exceeds every $L_0$. To reach an accuracy
+with no assumed rate. The bound $\ell\ge L_0$ is an additional hypothesis: the
+source needs only $\ell\ge2\lceil\log_d D\rceil$ for its polar decompositions,
+and the lengths in between remain open. To reach an accuracy
 $\varepsilon$ chosen independently of $N$, a rate is needed.
 
 As proved by Theorem~\ref{thm:ldp_inhomogeneous_rate_obstruction}, qualitative

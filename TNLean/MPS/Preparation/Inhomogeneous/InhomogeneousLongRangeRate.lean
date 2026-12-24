@@ -23,14 +23,17 @@ where a pair product is replaced by a coherent sum of locally orthonormal ones (
 
 * `IsCoherentPairApproximable` is this approximation on one partition. Local orthonormality
   bounds the number of labels by `D²`, so constants are uniform in that number.
-* `exists_isOneRoundConversion_inhomogeneousLongRange_sequence` is the statement of the remark:
-  qualitative approximation on logarithmic blocks gives preparation in depth `O(log N)`, with
-  the approximation error.
+* `exists_isOneRoundConversion_inhomogeneousLongRange_sequence`: qualitative approximation on
+  logarithmic blocks of eventual length at least a constant `L₀(d, D)` gives preparation in
+  depth `O(log N)`, with the approximation error.
 * For an accuracy `ε` prescribed independently of `N`, a rate is needed
   (`InhomogeneousRateObstruction`); a uniform rate `K N^k exp(-r q)` gives depth
   `O(1 + log(N/ε))`. `InhomogeneousLongRangeClass` and `InhomogeneousLongRangeWindow` derive
   such a rate from local conditions.
 
+**Scope restriction (blocks of eventual length at least `L₀`):** the sequence theorem assumes a
+lower bound on the block lengths that the remark does not state. The polar decompositions of the
+source need `D ^ 2 ≤ d ^ q`, that is `q ≥ 2 ⌈log_d D⌉`; the constant `L₀` obtained here is larger.
 See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 -/
 
@@ -125,8 +128,9 @@ one measurement round in total depth `T n = O(log n)`, with error at most `δ n`
 This transfers to the coherent sums of arXiv:2307.01696, eq. (19), the definition by which the
 paragraph "Inhomogeneous short-range correlated MPS" specifies its class: blocks of length
 `q = O(log N)` and error tending to zero. No rate of convergence, no injectivity and no bound
-on the number of labels is assumed. The rings with shorter blocks are finitely many and are
-prepared exactly. -/
+on the number of labels is assumed. The lower bound `L₀` is a hypothesis beyond the source;
+see the scope restriction in the module docstring. The rings with shorter blocks are finitely
+many and are prepared exactly. -/
 theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ) :
     ∃ L₀ : ℕ, ∀ (M L b : ℕ → ℕ) [∀ n, NeZero (M n)] (ℓ : ∀ n, Fin (M n) → ℕ)
       (hN : ∀ n, ∑ k, ℓ n k = n + 1)
