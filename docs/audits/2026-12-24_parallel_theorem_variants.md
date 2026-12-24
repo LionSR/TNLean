@@ -152,3 +152,12 @@ the same module the orthogonality of the isometries and the dimension count of
 `exists_upperTriangular_irreducible_decomp` now follow from completeness instead of being carried
 through the induction. In `Stationary/PeriodicTranslationAverage.lean` local copies of
 `Kraus.evalWord_block`, `Kraus.transferMap_block` and `Matrix.posSemidef_sum` are gone.
+
+## Private copies of library lemmas
+
+Four private lemmas repeated existing ones and were removed in favour of
+`Matrix.exists_entry_ne_zero_of_ne_zero` and `ManyBody.interval_mono` (QICLean), and
+`Matrix.right_inv_eq_left_inv` and `Matrix.conjTranspose_transpose_eq_transpose_conjTranspose`
+(Mathlib). They were found by running `exact?` on 38 selected short private lemmas of the area. This
+was a sample, not a complete comparison: about ten of the 38 did not elaborate outside their
+modules or exceeded the time limit, and `exact?` does not find matches up to rearrangement.
