@@ -95,8 +95,6 @@ The explicit source-hypothesis conclusion is
 For an explicitly one-block canonical tensor, no irreducibility or
 complementary spectral gap is assumed in addition to the three canonical
 conditions and normalized C2 hypothesis.
-The earlier normal-tensor result is a valid intermediate theorem, not by
-itself the formal statement from those source hypotheses.
 
 The more general explicit-gap theorem allows singular nonnegative fixed
 points. Such points are outside the faithful canonical hypotheses of the
@@ -115,68 +113,32 @@ The phrase ``just one block'' at source lines 960--963 therefore requires
 an asymptotic dominant-block interpretation rather than literal deletion
 of all subleading weighted blocks at finite length.
 
-The one-block source-hypothesis corollary treats an explicitly one-block
-canonical tensor and derives normality in that setting. The reduction from
-an arbitrary weighted canonical representation satisfying C2 to its
-dominant block, and the physical spectral comparison, are given below.
-The boundary-index and decay corrections in the preceding sections are
-independent of this reduction.
+C2 must count the peripheral eigenvalue with algebraic multiplicity. If it only asked that
+$1$ be the unique peripheral eigenvalue as a value, the theorem would fail. For
+$A_0=\operatorname{diag}(1,0)$ and $A_1=\operatorname{diag}(0,1)$ the transfer spectrum is
+$\{1,1,0,0\}$. The canonical form has two unit-weight blocks of dimension one, and the
+normalized ring vector is $2^{-1/2}(|0^N\rangle+|1^N\rangle)$. Its half-chain spectrum is
+$(\tfrac12,\tfrac12,0,\ldots)$ at every length, which is not the spectrum of
+$\Lambda\otimes\Lambda$ for any positive diagonal $\Lambda$ of trace one. The source
+excludes this case by its remark that generic maps have no eigenvalues degenerate in
+magnitude.
 
-The physical disappearance estimate can be separated from the remaining
-peripheral-simplicity step. For canonical block weights $0<w_j\leq1$,
-positivity and unitality imply $\|\psi_N(A^j)\|\leq D_j$ at every length:
-the squared norm is the trace of a transfer power and all transfer
-eigenvalues have modulus at most one. Hence the exact weighted decomposition
-gives
+Let $0<w_j\leq1$ be the weights of the canonical blocks $A^j$, of dimensions $D_j$. The
+squared norm of $\psi_N(A^j)$ is the trace of a power of a transfer map whose eigenvalues
+have modulus at most one, so $\|\psi_N(A^j)\|\leq D_j$
+(\leanid{MPSTensor.norm_mpvState_le_bondDimension_of_unital}) and
 \begin{align}
     \left\|\psi_N(A)-\sum_{w_j=1}\psi_N(A^j)\right\|
-     & \leq\sum_{w_j<1}w_j^ND_j\longrightarrow0.
+     & \leq\sum_{w_j<1}w_j^ND_j\longrightarrow0
     \label{eq:pgvwc07_weighted_remainder_estimate}
 \end{align}
-The declarations
-\leanid{MPSTensor.norm_mpvState_le_bondDimension_of_unital} and
-\leanid{MPSTensor.PGVWC07CanonicalFormData.tendsto_norm_mpvState_sub_unitWeight_sum}
-write this estimate directly from the canonical hypotheses, without
-assuming any convergence or decay, and both are Lean-checked.
-
-This estimate does not identify the retained sum with a unique block.
-The one-block formalization of C2 excludes other peripheral eigenvalue
-values. For several blocks that exclusion alone cannot assert algebraic
-simplicity: repeated unit-weight blocks still have peripheral value one
-with multiplicity. The source's generic exclusion of eigenvalues degenerate
-in magnitude must be distinguished from a statement about distinct values.
-No additional simplicity hypothesis is silently incorporated into the
-weighted disappearance estimate. The generic multiplicity condition is now used explicitly in
-\leanid{MPSTensor.PGVWC07CanonicalFormData.exists_dominantNormalBlock_physical_limit_of_c2}:
-every peripheral eigenvalue is one and has algebraic multiplicity one.
-Canonical sector projections are actual nonzero eigenvectors with eigenvalues
-$w_j^2$. Positivity gives $r(\mathcal E_A)\leq\|\mathcal E_A(I)\|$,
-so radius one forces a unit weight; simplicity excludes two such sectors.
-Every block eigenvalue lifts to $w_j^2$ times that eigenvalue in the full
-transfer map, which makes the retained block normal. Combined with the
-physical remainder estimate, this derives convergence to the unique dominant
-normal block. These statements are Lean-checked under the multiplicity-aware
-reading of C2 stated above.
-
-That reading is the one under which Theorem~6 holds. If C2 only asked that
-$1$ be the unique peripheral eigenvalue as a distinct value, the theorem
-would fail for several blocks. For the two letters
-$A_0=\operatorname{diag}(1,0)$ and $A_1=\operatorname{diag}(0,1)$ the
-transfer spectrum is $\{1,1,0,0\}$, so $1$ is the only eigenvalue of
-modulus one as a value. The canonical form has two unit-weight blocks of
-dimension one, each with $\Lambda=1$, and the normalized ring vector is
-$2^{-1/2}(|0^N\rangle+|1^N\rangle)$. Its half-chain spectrum is
-$(\tfrac12,\tfrac12,0,\ldots)$ at every length, which is not the
-spectrum of $\Lambda\otimes\Lambda$ for any positive diagonal $\Lambda$
-of trace one; the source's assertion that C2 leaves just one block fails
-as well. The source excludes this case by its remark that generic maps
-have no eigenvalues degenerate in magnitude, so its C2 counts the
-peripheral eigenvalue with algebraic multiplicity. With spectral radius
-one, a canonical representation always has a unit-weight block, whose
-sector projection is an eigenvector for $1$; so asking that $1$ be the only
-unit-modulus eigenvalue and algebraically simple is exactly the requirement
-that $\mathcal E_A$ have one eigenvalue of modulus one counted with
-multiplicity.
+(\leanid{MPSTensor.PGVWC07CanonicalFormData.tendsto_norm_mpvState_sub_unitWeight_sum}).
+Each sector projection is an eigenvector of $\mathcal E_A$ with eigenvalue $w_j^2$. Since
+$r(\mathcal E_A)\leq\|\mathcal E_A(I)\|$, spectral radius one forces a unit weight, and
+simplicity excludes two. Every eigenvalue of a block, times $w_j^2$, is an eigenvalue of
+$\mathcal E_A$, so the retained block is normal. This gives convergence to the unique
+dominant block
+(\leanid{MPSTensor.PGVWC07CanonicalFormData.exists_dominantNormalBlock_physical_limit_of_c2}).
 
 The finite normalization and spectral comparison are in
 \path{TNLean/MPS/Tensor/HalfChain/HalfChainPhysicalStability.lean}.
@@ -203,20 +165,10 @@ $2\|\widehat\psi-\widehat\phi\|$.
 
 The theorem
 \leanid{MPSTensor.PGVWC07CanonicalFormData.exists_halfChainSpectrumLimit_of_c2}
-in \path{TNLean/MPS/ParentHamiltonian/WeightedCanonicalSectors.lean}
-combines the derived dominant block and physical remainder with these
-bounds. Its normalized faithful diagonal fixed point is derived from the
-canonical data, not added as a hypothesis. The actual weighted tensor's
-ordered normalized half-chain spectrum converges to that of the doubled
-dominant fixed point, and the finite norm is eventually positive. The
-ambient bond dimension is not separately assumed positive; the radius-one
-normalization excludes zero dimension.
-
-This theorem spells out generic C2 with algebraic multiplicity, consistent
-with the source's exclusion of eigenvalues degenerate in magnitude. It
-does not silently change the weaker distinct-value C2 hypothesis of the
-one-block theorem. With the conventions above, Theorem~6 is therefore
-formalized for a canonical representation with any number of blocks.
+in \path{TNLean/MPS/ParentHamiltonian/WeightedCanonicalSectors.lean} is Theorem~6 for a
+canonical representation with any number of blocks, with C2 read with multiplicity. The
+ordered normalized half-chain spectrum converges to that of the doubled fixed point of the
+dominant block, and the norm is eventually positive.
 
 \bibliographystyle{alpha}
 \bibliography{references}

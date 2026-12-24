@@ -14,177 +14,113 @@
 
 \begin{document}
 \maketitle
-\gapnote{scope-restriction}{resolved}
+\gapnote{scope-restriction}{open}
+
+The modified fusion operators are constructed from given unitary right-fusion
+operators obeying Eq.~\ref{eq:fbc25_slg_right_fusion}; that a block-injective
+MPS invariant under a matrix product unitary representation admits such
+operators, with unit-modulus $L$-symbols, is not proved.
 
 \section{Source statement}
 
-The modified-fusion lemma of
-Ref.~\cite[lines~4215--4326]{FrancoRubio2025MPUGauging} constructs unitary
-fusion operators from locally orthogonal matrix-product-state blocks. The
-resulting modified Gauss operators leave the gauged state invariant
-\cite[lines~4327--4335]{FrancoRubio2025MPUGauging}. Thus the paper derives the
-local defect support and covariance used in the invariance argument from its
-concrete defect tensors and fusion maps.
-
-\section{Former formal scope}
-
-The abstract universal-vector theorem starts with defect subspaces
-$\mathcal K_{a,b}$, prescribed maps $D_{a,b}$, and matter states
-$\ket{\Psi_\alpha}$.\footnote{The abstract universal-vector layer lives in
-    \path{TNLean/MPS/MPDO/GaugeInvariantSubspace.lean}, with
-    \leanid{MPOTensor.HasDefectSupport},
-    \leanid{MPOTensor.HasPrescribedDefectCovariance},
-    \leanid{MPOTensor.placedGaussOperator_mulVec_gaugedVector},
-    \leanid{MPOTensor.gaugedVector_mem_gaugeInvariantSubspace}, and
-    \leanid{MPOTensor.one_le_finrank_gaugeInvariantSubspace}.}
-It assumes that every two-site matter slice lies in the corresponding defect
-subspace and that, for every window $(j,j+1)$ with adjacent labels
-$(a,b)=(a_j,a_{j+1})$ and every $g\in G$,
+Let $\{A_x\}_{x\in X}$ be the injective blocks of an MPS permuted by a matrix
+product unitary representation of a finite group $G$, and let $v(g,h,x)$ be
+the two-site vector formed by the defect tensors $g[hx]$ and $h[x]$. The
+modified-fusion lemma of
+Ref.~\cite[lines~4215--4326]{FrancoRubio2025MPUGauging} states that, if the
+blocks are locally orthogonal, there are unitaries $\tilde\lambda_{g,h}$ with
 \begin{align}
-    (D_{a,b}\otimes\Id)\ket{\Psi_\alpha}
-     & =(D_{ag^{-1},gb}\otimes\Id)\ket{\Psi_{T_{j,g}\alpha}}.
+    \tilde\lambda_{g,h}\,v(g,h,x)
+     & =v(e,gh,x).
+    \label{eq:fbc25_slg_without_l}
+\end{align}
+The modified Gauss operators built from them leave the gauged state invariant
+\cite[lines~4327--4335]{FrancoRubio2025MPUGauging}. The proof starts from the
+unitary right-fusion operators $\lambda^R_{g,h}$, which satisfy the same
+identity up to a scalar $L^x_{g,h}\in\mathrm U(1)$. The source constructs
+these operators from the fusion and action tensors and obtains their unitarity
+in Proposition~\paperref{fbc25}{prop:unitarity_and_gauges}
+\cite[lines~3268--3346]{FrancoRubio2025MPUGauging}.
+
+\section{What is proved}
+
+Let $G$ act on a finite set $X$, and suppose given
+\begin{enumerate}
+    \item block tensors $A_x$ of bond dimension $\chi_x$ with
+          $\sum_i A_x^iX(A_y^i)^\dagger=0$ for all $x\neq y$ and all $X$;
+    \item defect matrices $M(g,i)$ on $\bigoplus_{x}\C^{\chi_x}$ carrying
+          sector $x$ to sector $gx$, with $M(e,i)=\bigoplus_xA_x^i$;
+    \item unitaries $\lambda^R_{g,h}$ on $\C^d\otimes\C^d$ and scalars
+          $L^x_{g,h}\in\mathrm U(1)$ such that, with
+          $v(g,h)_{u,w}(i_0,i_1)=\bigl(M(g,i_0)M(h,i_1)\bigr)_{u,w}$ and
+          $x(w)$ the block of the index $w$,
+          \begin{align}
+              \lambda^R_{g,h}\,v(g,h)_{u,w}
+               & =L^{x(w)}_{g,h}\,v(e,gh)_{u,w}.
+              \label{eq:fbc25_slg_right_fusion}
+          \end{align}
+\end{enumerate}
+These data are the fields of
+\leanid{MPOTensor.LocallyOrthogonalDefectSystem} in
+\doclink{TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance}.
+
+\paragraph{Modified fusion operators.}
+Local orthogonality and injectivity of $x\mapsto abx$ make
+$v(e,ab)_{u,w}$ and $v(e,ab)_{u',w'}$ orthogonal when $x(w)\neq x(w')$.
+Since $\lambda^R_{a,b}$ is unitary, Eq.~\ref{eq:fbc25_slg_right_fusion} gives
+the same orthogonality for the spaces
+$\mathcal K_{a,b,x}=\operatorname{span}\{v(a,b)_{u,w}:x(w)=x\}$. Hence
+\begin{align}
+    D_{a,b}
+     & =\sum_{x\in X}\overline{L^x_{a,b}}\,\lambda^R_{a,b}\,
+    P_{\mathcal K_{a,b,x}}
+    \label{eq:fbc25_slg_prescribed_map}
+\end{align}
+is a partial isometry with initial space
+$\mathcal K_{a,b}=\bigoplus_x\mathcal K_{a,b,x}$ and
+$D_{a,b}v(a,b)_{u,w}=v(e,ab)_{u,w}$. Its unitary extensions exist and are
+exactly the solutions of Eq.~\ref{eq:fbc25_slg_without_l}
+(\leanid{MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedFusionOperators},
+\leanid{MPOTensor.LocallyOrthogonalDefectSystem.isCompletion_iff}).
+
+\paragraph{Invariance of the gauged state.}
+The gauged state is $\sum_\alpha\ket{\Psi_\alpha}\otimes\ket\alpha$ with
+$\Psi_\alpha(m)=\tr\bigl(M(\alpha_0,m_0)\cdots M(\alpha_{N-1},m_{N-1})\bigr)$.
+For $N\geq2$ and a periodic window $(j,j+1)$, let $E_{\alpha,j,m}$ be the
+product of the matrices outside the window when the matter configuration
+is $m$. Cyclicity of the trace gives
+\begin{align}
+    \Psi_\alpha(m)
+     & =\sum_{u,w}\bigl(E_{\alpha,j,m}\bigr)_{w,u}\,
+    v(\alpha_j,\alpha_{j+1})_{u,w}(m_j,m_{j+1}).
+    \label{eq:fbc25_slg_slice_expansion}
+\end{align}
+The Gauss transformation
+$(\alpha_j,\alpha_{j+1})\mapsto(\alpha_jg^{-1},g\alpha_{j+1})$ changes neither
+$E_{\alpha,j,m}$ nor the product $\alpha_j\alpha_{j+1}$, so
+\begin{align}
+    (D_{\alpha_j,\alpha_{j+1}}\otimes\Id)\ket{\Psi_\alpha}
+     & =(D_{\alpha_jg^{-1},g\alpha_{j+1}}\otimes\Id)
+    \ket{\Psi_{T_{j,g}\alpha}}.
     \label{eq:fbc25_slg_covariance}
 \end{align}
-Under these hypotheses it proves invariance for every unitary completion of the
-prescribed maps. Previously, no source-to-abstraction bridge derived those two
-hypotheses from locally orthogonal blocks, concrete defect tensors, and the
-modified-fusion lemma.
+Therefore every unitary extension of the maps $D_{a,b}$ gives modified Gauss
+operators and projectors that fix the gauged state. Projecting the gauge legs
+onto $\ket e$ returns $\sum_x\ket{V^{(N)}(A_x)}$; when this is nonzero, the
+gauge-invariant subspace has dimension at least one
+(\leanid{MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedGaussLaw_fixing_gaugedMPS},
+\leanid{MPOTensor.LocallyOrthogonalDefectSystem.one_le_finrank_gaugeInvariantSubspace_of_originalMPS_ne_zero}).
 
-\section{Resolution}
+\section{What is missing}
 
-The full source-to-abstraction bridge is now formalized for an arbitrary finite
-group $G$ acting on the left on a finite set $X$ of block labels with per-block
-bond dimensions $\chi_x$.\footnote{All concrete bridge definitions and theorems
-    live in \path{TNLean/MPS/MPDO/ConcreteDefectGaugingCovariance.lean},
-    packaged around \leanid{MPOTensor.LocallyOrthogonalDefectSystem}.}
-Starting from concrete locally orthogonal block tensors $\{A_x\}_{x\in X}$
-satisfying
-\begin{align}
-    \sum_{i=0}^{d-1}A_x^i X(A_y^i)^\dagger & =0
-    \label{eq:fbc25_slg_local_orthog}
-\end{align}
-for all $x\neq y$, single-site defect matrices $M(g,i)$ on
-$\mathcal H_v=\bigoplus_{x\in X}\C^{\chi_x}$ mapping right sector $x$ to left
-sector $gx$ with $M(e,i)=\bigoplus_{x\in X}A_x^i$, and unmodified unitary
-right-fusion operators $\lambda^R_{g,h}\in\mathrm U(\C^d\otimes\C^d)$ with
-$L^x_{g,h}\in\mathrm U(1)$ obeying
-\begin{align}
-    v(g,h)_{u,v}(i_0,i_1)
-     & =\bigl(M(g,i_0)M(h,i_1)\bigr)_{u,v},
-    \label{eq:fbc25_slg_defect_vec}         \\
-    \lambda^R_{g,h}\,v(g,h)_{u,v}
-     & =L^{x(v)}_{g,h}\,v(e,gh)_{u,v},
-    \label{eq:fbc25_slg_right_fusion}
-\end{align}
-the development proves each step of
-Ref.~\cite[lines~4215--4335]{FrancoRubio2025MPUGauging}:
-\begin{enumerate}
-    \item \textbf{Sector orthogonality and modified fusion.}
-          Evaluating~\eqref{eq:fbc25_slg_local_orthog} on matrix units yields
-          entrywise orthogonality of distinct blocks, which together with
-          injectivity of $x\mapsto (ab)x$ gives
-          $\braket{v(e,ab)_{u',v'}}{v(e,ab)_{u,v}}=0$ whenever
-          $x(v)\neq x(v')$. Inserting
-          $(\lambda^R_{a,b})^\dagger\lambda^R_{a,b}=\Id$ and
-          \eqref{eq:fbc25_slg_right_fusion} transfers this orthogonality to the
-          sector defect subspaces
-          $\mathcal K_{a,b,x}=\operatorname{span}\{v(a,b)_{u,(x,\beta)}\}$.
-          Defining the total defect subspace
-          $\mathcal K_{a,b}=\operatorname{span}\{v(a,b)_{u,v}\}$ and the
-          canonical partial isometry
-          \begin{align}
-              D_{a,b}
-               & =\sum_{x\in X}\overline{L^x_{a,b}}\,\lambda^R_{a,b}\,
-              P_{\mathcal K_{a,b,x}},
-              \label{eq:fbc25_slg_prescribed_map}
-          \end{align}
-          where $P_{\mathcal K_{a,b,x}}$ is the orthogonal projection onto
-          $\mathcal K_{a,b,x}$, yields
-          \begin{align}
-              D_{a,b}\,v(a,b)_{u,v}
-               & =v(e,ab)_{u,v},
-              \label{eq:fbc25_slg_without_l}           \\
-              D_{a,b}^\dagger D_{a,b}
-               & =\sum_{x\in X}P_{\mathcal K_{a,b,x}}.
-              \label{eq:fbc25_slg_partial_isometry}
-          \end{align}
-          Thus $D_{a,b}$ is an isometry on $\mathcal K_{a,b}$, and unitary
-          completions $R=(U_{a,b})\in\mathfrak C(D)$ exist and are
-          characterized by $U_{a,b}\,v(a,b)_{u,v}=v(e,ab)_{u,v}$ without
-          $L$-symbols.\footnote{Formal declarations:
-              \leanid{Matrix.coordinateRangeProjector} and its orthogonality laws
-              (in QICLean's
-              \path{QICLean/Analysis/Projection/CoordinateRangeProjector.lean}),
-              \leanid{MPOTensor.sum_star_mul_eq_zero_of_mixedMapLM_eq_zero},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.star_defectVec_dotProduct_eq_zero},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.sectorDefectSubspace_orthogonal},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.prescribedDefectMap_mulVec_defectVec},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.prescribedDefectMap_isometry_on_defectSubspace},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.defectMaps},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.isCompletion_iff},
-              and
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedFusionOperators}.}
-    \item \textbf{Concrete gauged state, local support, and defect covariance.}
-          The periodic matrix product vector of the gauged tensor $C$ with
-          site matrices $M(a,i)$ equals
-          $\sum_\alpha\ket{\Psi_\alpha}\otimes\ket{\alpha}$ for the matter
-          defect states
-          $\Psi_\alpha(m)=\tr\bigl(M(a_0,m_0)\cdots M(a_{N-1},m_{N-1})\bigr)$.
-          For every chain length $N\geq2$ and periodic window $(j,j+1)$,
-          rotating the cyclic trace to start at site $j$ separates the two
-          window matrices from the complementary environment matrix
-          $E_{\alpha,j,x}$, expressing the two-site matter slice as
-          \begin{align}
-              m\longmapsto\Psi_\alpha\bigl(\operatorname{Repl}_j(x,m)\bigr)
-               & =\sum_{u,v}\bigl(E_{\alpha,j,x}\bigr)_{v,u}\,
-              v(a_j,a_{j+1})_{u,v}.
-              \label{eq:fbc25_slg_slice_expansion}
-          \end{align}
-          Because every summand lies in $\mathcal K_{a_j,a_{j+1}}$, local
-          defect support follows immediately. Because $E_{T_{j,g}\alpha,j,x}
-              =E_{\alpha,j,x}$ and $(a_jg^{-1})(ga_{j+1})=a_ja_{j+1}$, applying
-          \eqref{eq:fbc25_slg_prescribed_map} to
-          \eqref{eq:fbc25_slg_slice_expansion} proves the exact defect
-          covariance~\eqref{eq:fbc25_slg_covariance}.\footnote{Formal
-              declarations:
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.gaugedTensor},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.matterDefectState},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.mpv_gaugedTensor_eq_gaugedVector},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.windowEnvironment},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.windowEnvironment_chainLabelAction},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.matterDefectState_replaceWindow_eq_sum},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.hasDefectSupport},
-              and
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.hasPrescribedDefectCovariance}.}
-    \item \textbf{Specialization of universal-vector invariance.}
-          Specializing the abstract universal-vector theorem shows that for
-          every unitary completion $R\in\mathfrak C(D)$, every window
-          $(j,j+1)$, and every $g\in G$, the placed modified Gauss operator
-          $\widetilde{\mathcal G}^{j,j+1}_g(R)$ and projector
-          $\widetilde P_j(R)$ fix the concrete gauged state, placing it in the
-          gauge-invariant subspace $\mathcal V_N(R)$. Projecting all gauge legs
-          onto $\ket{e}$ recovers the original block-sum state
-          $\sum_{x\in X}\ket{V^{(N)}(A_x)}$, so nonvanishing of the original
-          state at length $N$ forces $\dim_{\C}\mathcal V_N(R)\geq1$ for every
-          completion $R$.\footnote{Formal declarations:
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.matterDefectState_const_one},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.placedGaussOperator_mulVec_gaugedMPS},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.placedGaussProjector_mulVec_gaugedMPS},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.gaugedMPS_mem_gaugeInvariantSubspace},
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.one_le_finrank_gaugeInvariantSubspace_of_originalMPS_ne_zero},
-              and
-              \leanid{MPOTensor.LocallyOrthogonalDefectSystem.exists_modifiedGaussLaw_fixing_gaugedMPS}.}
-\end{enumerate}
-
-The four-domain CZX defect data, completion-class membership of the displayed
-tuples, and explicit gauged CZX state were already resolved in a companion
-note.\footnote{See \path{docs/paper-gaps/fbc25_czx_defect_domains.tex} together
-    with \path{TNLean/MPS/Examples/CZX/Gauging/CZXDefectMaps.lean},
-    \path{TNLean/MPS/Examples/CZX/Gauging/CZXCompletion.lean}, and
-    \path{TNLean/MPS/Examples/CZX/Gauging/CZXGaugedMPS.lean}, tracked under
-    \ghissue{7569}.}
-Both parts of the elimination plan are therefore complete, and the scope
-restriction is resolved.
+It remains to construct, from a simple injective matrix product unitary
+representation and injective blocks permuted by it, the defect matrices
+$M(g,i)$ and unitary operators $\lambda^R_{g,h}$ satisfying
+Eq.~\ref{eq:fbc25_slg_right_fusion} with $L^x_{g,h}\in\mathrm U(1)$. This is
+the part of Proposition~\paperref{fbc25}{prop:unitarity_and_gauges} that the
+source uses in the lemma. For the CZX example the defect vectors and fusion
+operators are explicit; see
+\path{docs/paper-gaps/fbc25_czx_defect_domains.tex}.
 
 \bibliographystyle{alpha}
 \bibliography{references}
