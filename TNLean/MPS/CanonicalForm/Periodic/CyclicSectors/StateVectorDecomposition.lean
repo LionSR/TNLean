@@ -14,6 +14,7 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.UnitalCanonicalSpectrum
 import QICLean.Channel.Peripheral.Irreducible.LetterShift
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
 
