@@ -5,15 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenKernel
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointCornerSupport
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.Spectral.Gap.ReducingProjectionGap
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointReducingSectors
 import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 import QICLean.Analysis.Norm.MatrixToEuclidean
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointProjectorComparison
 
 /-!
 # Periodic phase penalties of the joint mixed endpoint

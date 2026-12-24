@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Stationary.MinimalAuxiliaryAlgebra
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
 public import TNLean.MPS.ParentHamiltonian.Stationary.GVBSBoundaryPresentation
+public import TNLean.Algebra.HasGapAboveKernel
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentFiniteGap
 import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
@@ -17,7 +17,6 @@ import QICLean.Channel.Peripheral.Spectrum.Conjugation
 import TNLean.Algebra.OrthogonalSectors
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicSectorRepresentatives
 import TNLean.MPS.ParentHamiltonian.Blocking.BlockedQuasiLocalFace
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
@@ -26,6 +25,8 @@ import TNLean.MPS.ParentHamiltonian.Stationary.BoundaryLimitNormalization
 import TNLean.MPS.ParentHamiltonian.Stationary.PeriodicTranslationAverage
 import TNLean.QCA.QuasiLocal.BlockingIntervalCoordinates
 import TNLean.Tactic.MatrixReciprocalSmul
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
 
 /-!
 # Exact purity characterization and minimal GVBS generators
@@ -481,8 +482,9 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       hGS_AB⟩ := exists_periodic_groundSpaceDecomposition_of_leftCanonical_of_posDef_fixedPoint
         A hTP hρ hFix
     let : ∀ j, NeZero (dim j) := fun j => ⟨Nat.ne_of_gt (hdim j)⟩
-    obtain ⟨g₀, sel, _hselInj, hdim₀, hPer₀, hSep₀, hCover, hGS_BE⟩ :=
-      exists_periodic_sector_representatives (fun _ => 1) B (fun _ => one_ne_zero) hPerB
+    obtain ⟨g₀, sel, _, hSep₀, hCover, hGS_BE⟩ :=
+      exists_gaugePhase_representatives (fun _ => 1) B (fun _ => one_ne_zero)
+    have hPer₀ := fun j => hPerB (sel j)
     let dim₀ : Fin g₀ → ℕ := fun j => dim (sel j)
     let E₀ : ∀ j : Fin g₀, MPSTensor d (dim₀ j) := fun j => B (sel j)
     let per₀ : Fin g₀ → ℕ := fun j => perB (sel j)
@@ -711,26 +713,8 @@ theorem exists_parent_interaction_and_gaps_of_isGVBSBoundaryLimit [NeZero d]
             ((groundSpace A' N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap)) ∧
         ω ∈ parentGroundStateFace h ∧
         ∃ δ : ℝ, 0 < δ ∧
-        (∀ N, ∀ μ : ℂ, Module.End.HasEigenvalue
-          (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) μ →
-            μ = 0 ∨ (δ : ℂ) ≤ μ) ∧
-        ∃ γ : ℝ, 0 < γ ∧
-        ∀ φ : QuasiLocalAlgebra (Fin d) →L[ℂ] ℂ,
-          φ ∈ parentGroundStateFace h → IsPureQuasiLocalState (Fin d) φ →
-          ∀ (a : ℤ) {m : ℕ} (X : Matrix (Cfg d m) (Cfg d m) ℂ),
-            0 < m → φ (quasiLocalIntervalObservable (Fin d) a m X) = 0 →
-            ∀ {ι : Type*} {f : Filter ι} {ℓ r : ι → ℕ},
-              Tendsto ℓ f atTop → Tendsto r f atTop →
-            ∃ e : ℂ, Tendsto (fun n => φ
-              (star (quasiLocalIntervalObservable (Fin d) a m X) *
-                (quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + m) + r n)
-                    ((chainTranslates R ((ℓ n + m) + r n) h).hamiltonian) *
-                  quasiLocalIntervalObservable (Fin d) a m X -
-                  quasiLocalIntervalObservable (Fin d) a m X *
-                    quasiLocalIntervalObservable (Fin d) (a - (ℓ n : ℤ)) ((ℓ n + m) + r n)
-                      ((chainTranslates R ((ℓ n + m) + r n) h).hamiltonian)))) f (𝓝 e) ∧
-              (γ : ℂ) * φ (star (quasiLocalIntervalObservable (Fin d) a m X) *
-                quasiLocalIntervalObservable (Fin d) a m X) ≤ e := by
+        (∀ N, HasGapAboveKernel (chainTranslates R N h).hamiltonian δ) ∧
+        ∃ γ : ℝ, 0 < γ ∧ HasPureCommutatorGap h γ := by
   obtain ⟨D', hD'pos, hD'le, A', ρ', hTP', hρ', hTr', hFix', hMin, hState, _⟩ :=
     exists_minimal_faithful_generators_of_isGVBSBoundaryLimit hLim
   let : NeZero D' := ⟨Nat.ne_of_gt hD'pos⟩

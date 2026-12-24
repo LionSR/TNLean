@@ -317,8 +317,7 @@ $\mathcal K_N=\spn_{\C}\{\ket{h}:q_N(h)=1\}$.
         IsingTwist.IsAdmissiblePath, IsingTwist.isingPsiFuse,
         IsingTwist.isingOne_eq_smul_single,
         IsingTwist.isingPsi_eq_smul_single,
-        MPOTensor.mpo_apply_of_eq_smul_single,
-        IsingTwist.isingGaugeOneOneZ, IsingTwist.isingGaugePsiPsiZ}
+        MPOTensor.mpo_apply_of_eq_smul_single}
     \leanok
     \uses{def:asymex_ising_tensors,lem:asymex_ising_unit_loop}
     Set $Q_N=O_N(A_1)$ and $S_N=O_N(A_\psi)$. For $N\geq1$,
@@ -470,62 +469,68 @@ operators~\cite{gap:bmwshv17_ising_boundary_tensor_normalization}. The
 same abstract algebra is realized by the topological defects of the
 Ising lattice model~\cite{Aasen2016Topological}.
 
-Each product is computed by one change of auxiliary coordinates of the
-product tensor.
+Each product is computed from fusion tensors: rectangular matrices that
+include the fusion channels in the auxiliary space of the product tensor.
 
-\begin{lemma}[Operator fusion from a change of auxiliary coordinates]%
-    \label{lem:asymex_ising_fusion_similarity}
-    \lean{MPSTensor.mpo_mul_eq_of_zsqrt2_conj, MPOTensor.mpo_eq_of_conj,
-        MPOTensor.evalWord_eq_mul_mul_of_conj, MPOTensor.mpo_zero_of_pos,
-        MPSTensor.padZsqrt2, MPSTensor.complexOfZsqrt2_padZsqrt2,
-        MPSTensor.padZsqrt2_smul_single}
+\begin{lemma}[Split compression from fusion tensors]%
+    \label{lem:asymex_fusion_tensors}
+    \lean{MPSTensor.MultiBlockCompression.ofRingFusionTensors,
+        MPSTensor.MultiBlockCompression.ofUnits,
+        MPSTensor.MultiBlockCompression.remainder_ofFusionTensors,
+        MPSTensor.MultiBlockCompression.right_ofFusionTensors,
+        MPSTensor.MultiBlockCompression.left_ofFusionTensors}
     \leanok
-    \uses{def:asymex_zsqrt2_ring,def:mpdo_operator_product}
-    Let $X$, $Y$, and $T$ be MPO tensors on the same physical space, with
-    entries in $\Z[\sqrt2]$ and auxiliary dimensions $D_X$, $D_Y$, and
-    $D_T$, and let $z\geq0$. Suppose that a nonzero $c\in\Z[\sqrt2]$ and
-    matrices $G$ of size $(D_T+z)\times D_XD_Y$ and $H$ of size
-    $D_XD_Y\times(D_T+z)$ with entries in $\Z[\sqrt2]$ satisfy
-    $GH=c\Id$, $HG=c\Id$, and
+    \uses{thm:asym_multiblock}
+    Let $B$ be a tensor of auxiliary dimension $D_B$ and $C_s$,
+    $s=1,\dots,n$, tensors of auxiliary dimension $D_s$ over the same
+    alphabet, with entries in a subring $R$ of $\C$. Suppose that matrices
+    $V_s$ of size $D_B\times D_s$ and $W_s$ of size $D_s\times D_B$ over $R$
+    and a nonzero $c\in R$ satisfy, for all $s,t$ and every letter $a$,
     \begin{align}
-        G\,(X\mathbin{\cdot}Y)^{kh}\,H
-         & =c\,\bigl(T^{kh}\oplus0_z\bigr)
-        \label{eq:asymex_ising_fusion_similarity}
+        W_sV_t & =c\,\delta_{st}\Id,
+         &
+        c\,B^a & =\sum_{s}V_sC_s^aW_s.
+        \label{eq:asymex_fusion_tensors}
     \end{align}
-    for all physical labels $k,h$, where $0_z$ is the zero matrix of
-    size $z$. Then $O_N(X)\,O_N(Y)=O_N(T)$ for every $N\geq1$.
+    Then $B$ has a compression in the sense of
+    Theorem~\ref{thm:asym_multiblock} onto the blocks $C_s$ with
+    $D_B-\sum_sD_s$ zero blocks and compression pairs $V_s$, $c^{-1}W_s$,
+    and its remainder vanishes.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:mpdo_operator_product_mpo,thm:mpo_direct_sum_additive}
-    The periodic operator of the product tensor $X\mathbin{\cdot}Y$ is
-    $O_N(X)\,O_N(Y)$. Over $\C$, the matrices $G$ and $c^{-1}H$ are
-    mutually inverse, so conjugating every matrix of $X\mathbin{\cdot}Y$
-    by them leaves the traces of all words unchanged. By
-    (\ref{eq:asymex_ising_fusion_similarity}) the conjugated tensor is
-    the direct sum of $T$ and the zero tensor of auxiliary dimension $z$.
-    Its periodic operator is $O_N(T)+O_N(0)$, and $O_N(0)=0$ for
-    $N\geq1$ because every word of positive length contains a zero
-    matrix.
+    The rows of the $c^{-1}W_s$ are linearly independent, with the columns
+    of the $V_s$ as dual vectors. Complete them by a basis of the common
+    kernel of the $W_s$, which has dimension $D_B-\sum_sD_s$. In these
+    coordinates every $B^a$ is block diagonal, with the blocks $C_s^a$
+    and zero on the common kernel.
+\end{proof}
+
+\begin{lemma}[Periodic operators of similar tensors]%
+    \label{lem:asymex_ising_fusion_similarity}
+    \lean{MPOTensor.mpo_eq_of_conj, MPOTensor.evalWord_eq_mul_mul_of_conj}
+    \leanok
+    \uses{def:mpo_family}
+    Let $M$ and $T$ be MPO tensors on the same physical space, and let $G$
+    and $H$ be matrices with $GH=\Id$, $HG=\Id$ and $T^{kh}=G\,M^{kh}\,H$
+    for all physical labels $k,h$. Then $O_N(M)=O_N(T)$ for every $N$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    For every word $w$ one has $T^w=G\,M^w\,H$, and the trace is cyclic.
 \end{proof}
 
 \begin{lemma}[Fusion with the sigma operator]%
     \label{thm:asymex_ising_sigma_fusion}
-    % Principal declarations: the four products; the gauges and the
-    % letter lemmas are the verification data of the proof.
     \lean{IsingTwist.isingOne_mul_isingSigma,
         IsingTwist.isingSigma_mul_isingOne,
         IsingTwist.isingPsi_mul_isingSigma,
         IsingTwist.isingSigma_mul_isingPsi,
-        IsingTwist.isingGaugeOneSigmaZ, IsingTwist.isingGaugeSigmaOneZ,
-        IsingTwist.isingGaugePsiSigmaZ, IsingTwist.isingGaugeSigmaPsiZ,
-        IsingTwist.isingSignPsiSigma, IsingTwist.isingSignSigmaPsi,
-        IsingTwist.isingSigmaZ_eq_smul_single,
-        IsingTwist.isingConj_of_rho_eq,
-        MPSTensor.mul_mulTensorR_mul_transpose_eq_list}
+        IsingTwist.isingSigmaZ_eq_smul_single}
     \leanok
-    \uses{def:asymex_ising_tensors,lem:asymex_ising_fusion_similarity}
+    \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     For $N\geq1$,
     \begin{align}
         O_N(A_1)\,O_N(\widehat A_\sigma)
@@ -539,16 +544,24 @@ product tensor.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_ising_sector_vanishing}
-    Each of the four products is an instance of
-    Lemma~\ref{lem:asymex_ising_fusion_similarity} with $c=1$, $z=8$,
-    a signed permutation matrix $G$ of size $12$, and $H=G^{\mathsf T}$. The
-    matrices of all three tensors are multiples of single matrix units,
-    so each conjugated matrix of the product tensor is a short explicit
-    sum. By Lemma~\ref{thm:asymex_ising_sector_vanishing}, both sides
-    of~(\ref{eq:asymex_ising_fusion_similarity}) vanish unless the two
-    physical labels have the same middle label $\rho$, and the remaining
-    identities are checked in exact arithmetic over $\Z[\sqrt2]$.
+    \uses{lem:asymex_fusion_tensors,prop:asym_compression_trace,thm:mpdo_operator_product_mpo}
+    In each of the four cases Lemma~\ref{lem:asymex_fusion_tensors} applies
+    to the product tensor, of auxiliary dimension $12$, with one block
+    $\widehat A_\sigma$, $c=1$ and $W=V^{\mathsf T}$. With coordinates
+    counted from zero in the order of the tensor product, the columns of
+    $V$ are
+    \begin{align}
+        1\times\sigma    & :\ e_8,\,e_9,\,e_2,\,e_7,  &
+        \sigma\times1    & :\ e_0,\,e_4,\,e_8,\,e_{11}, \\
+        \psi\times\sigma & :\ e_8,\,-e_9,\,e_7,\,e_2, &
+        \sigma\times\psi & :\ e_3,\,e_1,\,e_8,\,-e_{11}.
+    \end{align}
+    The matrices of the three tensors are multiples of single matrix
+    units, so~(\ref{eq:asymex_fusion_tensors}) is a comparison of a few
+    matrix entries in $\Z[\sqrt2]$. The product of the two periodic
+    operators is the periodic operator of the product tensor, and
+    Lemma~\ref{prop:asym_compression_trace} equates its traces with those
+    of $\widehat A_\sigma$.
 \end{proof}
 
 \begin{corollary}[Fusion with the unscaled sigma operator]%
@@ -589,14 +602,10 @@ product tensor.
     % IsingTwist.isingSigma_normalized_mul_self.
     \lean{IsingTwist.isingSigma_mul_isingSigma,
         IsingTwist.isingSigma_normalized_mul_self,
-        IsingTwist.isingGaugeSigmaSigmaZ, IsingTwist.isingOnePsiZ,
-        IsingTwist.isingSigmaSigma_conj,
-        IsingTwist.isingGaugeSigmaSigmaZ_mul_transpose,
-        IsingTwist.isingGaugeSigmaSigmaZ_transpose_mul,
-        IsingTwist.complexOfZsqrt2_isingOnePsiZ,
-        MPSTensor.twoTermMatrix, MPSTensor.twoTermMatrix_mul_mul_transpose}
+        IsingTwist.isingSigmaSigmaCompression,
+        IsingTwist.isingSigmaSigmaFusionUnits}
     \leanok
-    \uses{def:asymex_ising_tensors,lem:asymex_ising_fusion_similarity}
+    \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     For $N\geq1$,
     \begin{align}
         O_N(\widehat A_\sigma)^2
@@ -610,18 +619,21 @@ product tensor.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_ising_sector_vanishing,thm:mpo_direct_sum_additive,thm:mpdo_mpo_scalar_scaling}
-    Lemma~\ref{lem:asymex_ising_fusion_similarity} applies with
-    $X=Y=\widehat A_\sigma$, $c=2$, $z=10$, and $H=G^{\mathsf T}$, where the
-    matrix $G$ of size $16$ has fourteen rows of the form $\sqrt2e_i$ and
-    the two rows $e_2\pm e_7$. These two rows carry the F-move of
-    $F^{\sigma\sigma\sigma}_{\sigma}$, and $GG^{\mathsf T}=G^{\mathsf T}G=2\Id$. The target
-    tensor $T$ is the direct sum of $2A_1$ and $2A_\psi$. As in the proof
-    of Lemma~\ref{thm:asymex_ising_sigma_fusion}, the identity
-    (\ref{eq:asymex_ising_fusion_similarity}) is checked in exact
-    arithmetic within each sector of $\rho$. The periodic operator of
-    $T$ is $2^N\bigl(O_N(A_1)+O_N(A_\psi)\bigr)$ by additivity and the
-    scaling law, which gives~(\ref{eq:asymex_ising_sigma_square_scaled}).
+    \uses{lem:asymex_fusion_tensors,prop:asym_compression_trace,thm:mpdo_operator_product_mpo,thm:mpdo_mpo_scalar_scaling}
+    Lemma~\ref{lem:asymex_fusion_tensors} applies to the product tensor, of
+    auxiliary dimension $16$, with the two blocks $2A_1$ and $2A_\psi$,
+    $c=2$ and $W_s=V_s^{\mathsf T}$, where the columns are
+    \begin{align}
+        V_1    & :\ \sqrt2\,e_8,\ \sqrt2\,e_{13},\ e_2+e_7, &
+        V_\psi & :\ \sqrt2\,e_{12},\ \sqrt2\,e_9,\ e_2-e_7.
+    \end{align}
+    The columns $e_2\pm e_7$ carry the F-move of
+    $F^{\sigma\sigma\sigma}_{\sigma}$. The
+    identities~(\ref{eq:asymex_fusion_tensors}) are compared over
+    $\Z[\sqrt2]$ at the few nonzero positions. By
+    Lemma~\ref{prop:asym_compression_trace} and the scaling law the square is
+    $2^N\bigl(O_N(A_1)+O_N(A_\psi)\bigr)$, which
+    gives~(\ref{eq:asymex_ising_sigma_square_scaled}).
     Dividing by the square of the factor
     in~(\ref{eq:asymex_ising_sigma_scale}) gives~(\ref{eq:asymex_ising_sigma_square}).
 \end{proof}
@@ -731,8 +743,7 @@ of an MPDO renormalization fixed point.
 
 \begin{definition}[The weighted direct sum and the product tensor]%
     \label{def:asymex_ising_bond_object}
-    \lean{IsingTwist.thetaTwoZ, IsingTwist.thetaTwo, IsingTwist.isingBondObjectZ,
-        IsingTwist.isingBondObject}
+    \lean{IsingTwist.thetaTwoZ, IsingTwist.thetaTwo, IsingTwist.isingBondObject}
     \leanok
     \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
     Set $\Theta_2=5A_1\oplus3A_\psi$, with auxiliary space
@@ -791,102 +802,21 @@ In the periodic diagrams below, $L$ denotes the number of sites.
     \end{tenkz}
 \end{center}
 
-\subsection{The gauge and the block decomposition}%
-\label{sec:asymex_ising_gauge}
-
-The change of auxiliary coordinates is a signed permutation of the
-twenty-four coordinates of $B$. Its first four rows are the F-move
-isometry for $1\otimes\sigma=\sigma$, the next four are the F-move
-isometry for $\psi\otimes\sigma=\sigma$, and the remaining sixteen
-form a coordinate complement. The single negative sign is the F-symbol
-$[F^{\psi\sigma\psi}_\sigma]=-1$.
-
-\begin{definition}[Signed permutation matrices and the Ising gauge]%
-    \label{def:asymex_ising_gauge}
-    \lean{MPSTensor.signedPermMatrix, IsingTwist.isingPerm, IsingTwist.isingSign,
-        IsingTwist.isingGaugeZ, IsingTwist.isingGauge, IsingTwist.isingSlots,
-        IsingTwist.isingWeights, IsingTwist.isingTargets, IsingTwist.isingBlockZ}
-    \leanok
-    \uses{def:asymex_ising_bond_object,def:asymex_explicit_gauge}
-    For a map $\pi$ on an index set and a sign vector $s$, form the
-    matrix with entry $s(x)$ in row $x$ and column $\pi(x)$ and zero
-    elsewhere. When $\pi$ is a permutation, this is a signed permutation
-    matrix. The Ising gauge is the signed permutation matrix given by the
-    F-move rows described above, in the sense of
-    Definition~\ref{def:asymex_explicit_gauge}.
-    There are two nonzero blocks: one from $1\otimes\sigma=\sigma$,
-    with weight $5$, and one from $\psi\otimes\sigma=\sigma$, with
-    weight $3$. Both carry $\sqrt2A_\sigma$, of auxiliary dimension
-    four. The zero block has dimension $16=24-2\cdot4$.
-\end{definition}
-
-\begin{lemma}[Orthogonality of the Ising gauge]%
-    \label{thm:asymex_ising_gauge_unitary}
-    \lean{MPSTensor.signedPermMatrix_mul_mul_transpose,
-        IsingTwist.isingGaugeZ_mul_transpose, IsingTwist.isingGaugeZ_transpose_mul}
-    \leanok
-    \uses{def:asymex_ising_gauge}
-    For a permutation $\pi$ and sign vector $s$, let
-    $G_{x,\pi(x)}=s(x)$ and let all other entries of $G$ vanish.
-    For every matrix $M$,
-    \begin{align}
-        (GMG^{\mathsf T})_{xy} & =s(x)\,M_{\pi(x)\pi(y)}\,s(y).
-        \label{eq:asymex_ising_gauge_conj}
-    \end{align}
-    The Ising gauge $G$ satisfies $GG^{\mathsf T}=G^{\mathsf T}G=\Id$,
-    so its transpose is its inverse.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Identity~(\ref{eq:asymex_ising_gauge_conj}) follows by expanding the
-    matrix product against the two Kronecker deltas of the signed
-    permutation matrices. For the Ising gauge, both products with its
-    transpose are the identity, by finite verification over the
-    twenty-four rows.
-\end{proof}
-
-\begin{lemma}[The local block identity for the Ising product tensor]%
-    \label{thm:asymex_ising_letter_identity}
-    % Principal declaration: IsingTwist.isingGaugeZ_conj.
-    \lean{IsingTwist.isingGaugeZ_conj, IsingTwist.isingBondObject_conjMatrix}
-    \leanok
-    \uses{def:asymex_ising_gauge}
-    In the block coordinates of Definition~\ref{def:asymex_ising_gauge},
-    conjugation by the Ising gauge gives, for every pair $(h,h')$,
-    \begin{align}
-        GB^{(h,h')}G^{-1}
-         & =5(\sqrt2A_\sigma)^{(h,h')}
-        \oplus3(\sqrt2A_\sigma)^{(h,h')}\oplus0_{16}.
-        \label{eq:asymex_ising_local_blocks}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:asymex_ising_sector_vanishing,thm:asymex_ising_gauge_unitary}
-    If $\rho(h)\neq\rho(h')$, every summand in
-    (\ref{eq:asymex_ising_product_letters}) vanishes by
-    Lemma~\ref{thm:asymex_ising_sector_vanishing}.
-    The right-hand side of~(\ref{eq:asymex_ising_local_blocks}) also
-    vanishes. Otherwise, the sum defining $B^{(h,h')}$ restricts to
-    $\rho(g)=\rho(h)$. Formula~(\ref{eq:asymex_ising_gauge_conj})
-    reduces the claim to the entries in
-    Definitions~\ref{def:asymex_ising_tensors}
-    and~\ref{def:asymex_ising_gauge}, checked separately in the three
-    middle-label sectors.
-\end{proof}
-
 \subsection{Compression onto the \texorpdfstring{$\sigma$}{sigma} tensor}%
 \label{sec:asymex_ising_compression}
+
+The columns of the two fusion tensors are the F-move isometries for
+$1\otimes\sigma=\sigma$ and $\psi\otimes\sigma=\sigma$. The single
+negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
 
 \begin{lemma}[Compression of the Ising product tensor]%
     \label{thm:asymex_ising_compression}
     % Principal declaration: IsingTwist.isingCompression.
-    \lean{IsingTwist.isingCompression,
+    \lean{IsingTwist.isingCompression, IsingTwist.isingWeights,
+        IsingTwist.isingTargets, IsingTwist.isingFusionUnits,
         IsingTwist.isingBondObject_dim_eq, IsingTwist.isingBondObject_z_eq}
     \leanok
-    \uses{thm:asymex_ising_letter_identity,thm:asym_multiblock}
+    \uses{def:asymex_ising_bond_object,thm:asym_multiblock}
     The tensor $B$ of Definition~\ref{def:asymex_ising_bond_object}
     has the block triangular form of Theorem~\ref{thm:asym_multiblock}
     with two weighted copies of $\sqrt2A_\sigma$, of weights $5$ and
@@ -903,18 +833,21 @@ $[F^{\psi\sigma\psi}_\sigma]=-1$.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_explicit_gauge,thm:asymex_zsqrt2_ring}
-    Lemma~\ref{thm:asymex_ising_letter_identity} gives the block-diagonal
-    form of every conjugated local matrix over $\Z[\sqrt2]$.
-    Lemma~\ref{thm:asymex_zsqrt2_ring} preserves this identity over
-    $\C$. If $\iota_s$ and $p_s$ are the coordinate inclusion and
-    projection for block $s$, set $V_s=G^{-1}\iota_s$ and $W_s=p_sG$.
-    Then $W_sV_t=p_s\iota_t$, and
-    (\ref{eq:asymex_ising_local_blocks}) gives the compression identity.
-    Block diagonality gives triangularity as in
-    Lemma~\ref{thm:asymex_explicit_gauge}, and clause~(vii) of
-    Theorem~\ref{thm:asym_multiblock} gives the zero-block dimension
-    $24-(4+4)=16$.
+    \uses{lem:asymex_fusion_tensors,thm:asymex_zsqrt2_ring}
+    Take the matrices with columns
+    \begin{align}
+        V_0 & :\ e_8,\,e_9,\,e_2,\,e_7, &
+        V_1 & :\ e_{20},\,-e_{21},\,e_{19},\,e_{14},
+    \end{align}
+    and $W_s=V_s^{\mathsf T}$. All eight columns are orthonormal. Each matrix
+    of $B$ is a sum of at most a few multiples of matrix units, and comparing
+    entries over $\Z[\sqrt2]$ gives, for every pair $(h,h')$,
+    \begin{align}
+        B^{(h,h')} & =\sum_{s}V_s(\mu_s\sqrt2A_\sigma)^{(h,h')}W_s.
+        \label{eq:asymex_ising_local_blocks}
+    \end{align}
+    Lemma~\ref{lem:asymex_fusion_tensors} gives the compression, with
+    $24-(4+4)=16$ zero blocks.
 \end{proof}
 
 \begin{lemma}[The extension splits]%
@@ -935,10 +868,9 @@ $[F^{\psi\sigma\psi}_\sigma]=-1$.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_ising_letter_identity,prop:asym_split_intertwiners}
-    Every conjugated local matrix is block diagonal by
-    Lemma~\ref{thm:asymex_ising_letter_identity}. Its off-diagonal
-    blocks, which form the conjugated remainder, therefore vanish.
+    \uses{lem:asymex_fusion_tensors,prop:asym_split_intertwiners}
+    The remainder is the difference of the two sides
+    of~(\ref{eq:asymex_ising_local_blocks}).
     Corollary~\ref{prop:asym_split_intertwiners} then gives the two
     intertwining identities.
 \end{proof}
@@ -1236,8 +1168,8 @@ not from a length-independent normalization.
 \begin{lemma}[Compression of the weighted Verlinde action]%
     \label{thm:asymex_ising_action_compression}
     % Principal declaration: IsingTwist.sectorCompression.
-    \lean{IsingTwist.sectorSlots, IsingTwist.sectorLabel, IsingTwist.sectorWeights,
-        IsingTwist.sectorTargets, IsingTwist.sectorGauge, IsingTwist.sectorCompression,
+    \lean{IsingTwist.sectorLabel, IsingTwist.sectorWeights,
+        IsingTwist.sectorTargets, IsingTwist.sectorFusionUnits, IsingTwist.sectorCompression,
         IsingTwist.sectorAction_z_eq, IsingTwist.sectorAction_dim_eq}
     \leanok
     \uses{thm:asymex_ising_action_diagonal,thm:asym_multiblock}
@@ -1254,22 +1186,20 @@ not from a length-independent normalization.
 
 \begin{proof}
     \leanok
-    \uses{thm:asymex_explicit_gauge}
-    Let $H$ reorder the auxiliary coordinates as
-    $(2,5,8,9,0,1,3,4,6,7)$. For every physical letter $h$,
+    \uses{lem:asymex_fusion_tensors}
+    Let $V_s$ be the coordinate vectors $e_2,e_5,e_8,e_9$ and
+    $W_s=V_s^{\mathsf T}$. By
+    Lemma~\ref{thm:asymex_ising_action_diagonal}, for every physical letter
+    $h$,
     \begin{align}
-        HC^hH^{-1}
-         & =5\delta_{h,6}\oplus3\delta_{h,6}
-        \oplus2\delta_{h,0}\oplus2\delta_{h,3}\oplus0_6.
+        C^h
+         & =5\delta_{h,6}E_{22}+3\delta_{h,6}E_{55}
+        +2\delta_{h,0}E_{88}+2\delta_{h,3}E_{99},
         \label{eq:asymex_ising_action_blocks}
     \end{align}
-    This follows by permuting the diagonal matrices of
-    Lemma~\ref{thm:asymex_ising_action_diagonal}.
-    Block diagonality gives triangularity and identifies the four
-    target tensors as in Lemma~\ref{thm:asymex_explicit_gauge},
-    coordinate projections and inclusions form the reduction pairs, and
-    clause~(vii) of Theorem~\ref{thm:asym_multiblock} gives the
-    zero-block dimension $10-4=6$.
+    which is $\sum_sV_sC_s^hW_s$ for the four weighted product-state
+    tensors $C_s$. Lemma~\ref{lem:asymex_fusion_tensors} gives the
+    compression, with $10-4=6$ zero blocks.
 \end{proof}
 
 \begin{lemma}[The extension of the action tensor splits]%
@@ -1287,9 +1217,8 @@ not from a length-independent normalization.
 
 \begin{proof}
     \leanok
-    Formula~(\ref{eq:asymex_ising_action_blocks}) is block diagonal.
-    Subtracting its diagonal blocks therefore gives zero, so the
-    conjugated remainder and hence the remainder vanish.
+    Formula~(\ref{eq:asymex_ising_action_blocks}) decomposes every letter
+    into its four blocks, so the remainder vanishes.
 \end{proof}
 
 \begin{lemma}[The weighted Verlinde action]%

@@ -164,8 +164,7 @@ private lemma exists_u12Map_range_le_span {n : ℕ} (hn : 5 ≤ n)
 /-! ## Section 2: The `dim v(L) = 1` branch and the four-branch classification -/
 
 /-- In the `dim v(L) = 1` branch, once `M 0 b = M 2 b = 0` for all `3 ≤ b`, `L₁` is
-`(n - 2, 1)`- or `(n - 1, 2)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+`(n - 2, 1)`- or `(n - 1, 2)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero {n : ℕ} (hn : 5 ≤ n)
     (L₁ : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ))
     (hE₃₁ : diag3Mat 4 n ∈ L₁)
@@ -250,8 +249,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero {n : ℕ} (hn : 5 �
 
 /-- The `dim v(L) = 1` branch of the `4 × n` (`n ≥ 5`) kernel-free rank-`≤ 3` classification:
 if `diag(1, 1, 1, 0) ∈ L` and `M 3 1 = M 3 2 = 0` on `L`, then `L` is `(n - 2, 1)`-compressed
-or `(n - 1, 2)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+or `(n - 1, 2)`-compressed. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_three_four_by_ge_five_dim_v_one {n : ℕ} (hn : 5 ≤ n)
     (L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ))
     (hE₃ : (Matrix.of fun (i : Fin 4) (j : Fin n) =>
@@ -390,8 +388,7 @@ theorem rank_le_three_four_by_ge_five_dim_v_one {n : ℕ} (hn : 5 ≤ n)
 Every kernel-free complex linear subspace `L ≤ M_{4 × n}(ℂ)` (`n ≥ 5`) with
 `5 ≤ finrank ℂ L` whose elements all have rank at most `3` is `(n - 1, 1)`-compressed,
 `(n - 2, 1)`-compressed, `(n - 1, 2)`-compressed, or satisfies `IsRowBorderedSkewThreeRect L`.
-Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem rank_le_three_four_by_ge_five_classification {n : ℕ} (hn : 5 ≤ n)
     (L : Submodule ℂ (Matrix (Fin 4) (Fin n) ℂ))
     (hNoR : ∀ x : Fin n → ℂ, (∀ M ∈ L, M *ᵥ x = 0) → x = 0)

@@ -131,49 +131,57 @@ theorem groundSpace_eq_restriction_intersection_of_cyclicBoundary
     fun h => ⟨groundSpace_inLeftGround A (n + 1) h,
       groundSpace_inRightGround A (n + 1) h⟩⟩
 
+/-- Compression \(X\mapsto\sum_u P_{u+n}XP_u\) to the opposite cyclic corners.
+Source: arXiv:1708.00029, Lemma bdcf. -/
+def cyclicBoundaryProj [NeZero m] (P : ZMod m → Matrix (Fin D) (Fin D) ℂ) (n : ℕ)
+    (X : Matrix (Fin D) (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ :=
+  ∑ u : ZMod m, P (u + n) * X * P u
+
 /-- Compression to opposite cyclic corners has the required boundary degree.
 Source: arXiv:1708.00029, Lemma bdcf. -/
-theorem sum_cyclicBoundary_mem [NeZero m]
-    (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
+theorem cyclicBoundaryProj_mem [NeZero m]
+    {P : ZMod m → Matrix (Fin D) (Fin D) ℂ}
     (hOrth : ∀ u v, P u * P v = if u = v then P u else 0)
     (n : ℕ) (X : Matrix (Fin D) (Fin D) ℂ) :
-    (∑ u : ZMod m, P (u + n) * X * P u) ∈ cyclicBoundarySpace P n := by
-  classical
+    cyclicBoundaryProj P n X ∈ cyclicBoundarySpace P n := by
   intro v
-  have hL : P (v + n) * (∑ u : ZMod m, P (u + n) * X * P u) =
-      P (v + n) * X * P v := by
-    simp [Finset.mul_sum, ← Matrix.mul_assoc, hOrth]
-  have hR : (∑ u : ZMod m, P (u + n) * X * P u) * P v =
-      P (v + n) * X * P v := by
-    simp [Finset.sum_mul, Matrix.mul_assoc, hOrth]
+  have hL : P (v + n) * cyclicBoundaryProj P n X = P (v + n) * X * P v := by
+    simp [cyclicBoundaryProj, Finset.mul_sum, ← Matrix.mul_assoc, hOrth]
+  have hR : cyclicBoundaryProj P n X * P v = P (v + n) * X * P v := by
+    simp [cyclicBoundaryProj, Finset.sum_mul, Matrix.mul_assoc, hOrth]
   exact hL.trans hR.symm
+
+/-- Compression to opposite cyclic corners preserves the trace pairing with every matrix of
+word degree \(n\). Source: arXiv:1708.00029, Lemma bdcf. -/
+theorem trace_cyclicBoundaryProj_mul [NeZero m]
+    {P : ZMod m → Matrix (Fin D) (Fin D) ℂ}
+    (hOrth : ∀ u v, P u * P v = if u = v then P u else 0)
+    (hSum : ∑ u : ZMod m, P u = 1) {n : ℕ} (X : Matrix (Fin D) (Fin D) ℂ)
+    {Y : Matrix (Fin D) (Fin D) ℂ} (hY : Y ∈ cyclicMatrixSubspace P n) :
+    Matrix.trace (cyclicBoundaryProj P n X * Y) = Matrix.trace (X * Y) := by
+  have hTerm (u : ZMod m) :
+      Matrix.trace (P (u + n) * X * P u * Y) = Matrix.trace (X * (P u * Y)) := by
+    have hCorner : P u * Y * P (u + n) = P u * Y := by
+      rw [hY u, Matrix.mul_assoc, hOrth, ite_eq_left rfl]
+    rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.trace_mul_comm, Matrix.mul_assoc, hCorner]
+  simp only [cyclicBoundaryProj, Matrix.sum_mul, Matrix.trace_sum, hTerm]
+  rw [← Matrix.trace_sum, ← Matrix.mul_sum, ← Matrix.sum_mul, hSum, Matrix.one_mul]
 
 omit [DecidableEq α] [Fintype α] in
 /-- Compression to opposite cyclic corners preserves every open-boundary MPS vector.
 Source: Nachtergaele, arXiv:cond-mat/9410110, equations (3.10)--(3.11). -/
-theorem groundSpaceMap_sum_cyclicBoundary [NeZero m]
-    (A : MPTensor α (Fin D)) (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
+theorem groundSpaceMap_cyclicBoundaryProj [NeZero m]
+    (A : MPTensor α (Fin D)) {P : ZMod m → Matrix (Fin D) (Fin D) ℂ}
     (hOrth : ∀ u v, P u * P v = if u = v then P u else 0)
     (hSum : ∑ u : ZMod m, P u = 1) (n : ℕ)
     (hWord : ∀ u (σ : Fin n → α),
       P u * Kraus.evalWord A (List.ofFn σ) =
         Kraus.evalWord A (List.ofFn σ) * P (u + n))
     (X : Matrix (Fin D) (Fin D) ℂ) :
-    groundSpaceMap A n (∑ u : ZMod m, P (u + n) * X * P u) =
-      groundSpaceMap A n X := by
+    groundSpaceMap A n (cyclicBoundaryProj P n X) = groundSpaceMap A n X := by
   ext σ
-  have hCorner (u : ZMod m) :
-      P u * Kraus.evalWord A (List.ofFn σ) * P (u + n) =
-        P u * Kraus.evalWord A (List.ofFn σ) := by
-    rw [hWord, Matrix.mul_assoc, hOrth]
-    simp
-  have hTerm (u : ZMod m) :
-      Matrix.trace (Kraus.evalWord A (List.ofFn σ) * (P (u + n) * X * P u)) =
-        Matrix.trace (P u * Kraus.evalWord A (List.ofFn σ) * X) := by
-    simpa only [← Matrix.mul_assoc, hCorner] using
-      Matrix.trace_mul_cycle' (Kraus.evalWord A (List.ofFn σ)) (P (u + n) * X) (P u)
-  simp only [groundSpaceMap_apply, Finset.mul_sum, Matrix.trace_sum, hTerm]
-  rw [← Matrix.trace_sum, ← Finset.sum_mul, ← Finset.sum_mul, hSum, Matrix.one_mul]
+  simp only [groundSpaceMap_apply, Matrix.trace_mul_comm (Kraus.evalWord A (List.ofFn σ))]
+  exact trace_cyclicBoundaryProj_mul hOrth hSum X fun u => hWord u σ
 
 omit [DecidableEq α] [Fintype α] in
 /-- Every open-boundary MPS vector has a representative in its opposite cyclic degree.
@@ -190,8 +198,8 @@ theorem exists_cyclicBoundary_of_mem_groundSpace [Finite α] [NeZero m]
   classical
   have : Fintype α := Fintype.ofFinite α
   obtain ⟨X, rfl⟩ := LinearMap.mem_range.mp hψ
-  exact ⟨_, sum_cyclicBoundary_mem P hOrth n X,
-    groundSpaceMap_sum_cyclicBoundary A P hOrth hSum n hWord X⟩
+  exact ⟨_, cyclicBoundaryProj_mem hOrth n X,
+    groundSpaceMap_cyclicBoundaryProj A hOrth hSum n hWord X⟩
 
 omit [DecidableEq α] [Fintype α] in
 /-- The boundary map is injective on a subspace whose adjoints are spanned by words.
@@ -217,14 +225,14 @@ theorem groundSpaceMap_injOn_of_adjoint_mem_wordSpan
 
 /-- Taking the adjoint exchanges boundary and word cyclic degrees.
 Source: arXiv:1708.00029, Lemma bdcf. -/
-theorem conjTranspose_mem_cyclicMatrixSubspace_of_cyclicBoundary
-    (P : ZMod m → Matrix (Fin D) (Fin D) ℂ)
-    (hP : ∀ u, (P u).IsHermitian) {n : ℕ}
-    {X : Matrix (Fin D) (Fin D) ℂ} (hX : X ∈ cyclicBoundarySpace P n) :
-    Xᴴ ∈ cyclicMatrixSubspace P n := by
-  intro u
-  simpa only [Matrix.conjTranspose_mul, (hP u).eq, (hP (u + n)).eq] using
-    (congrArg Matrix.conjTranspose (hX u)).symm
+theorem conjTranspose_mem_cyclicMatrixSubspace_iff
+    {P : ZMod m → Matrix (Fin D) (Fin D) ℂ}
+    (hP : ∀ u, (P u).IsHermitian) {n : ℕ} {X : Matrix (Fin D) (Fin D) ℂ} :
+    Xᴴ ∈ cyclicMatrixSubspace P n ↔ X ∈ cyclicBoundarySpace P n := by
+  refine forall_congr' fun u => ?_
+  rw [← Matrix.conjTranspose_inj, eq_comm]
+  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, (hP u).eq,
+    (hP (u + n)).eq]
 
 omit [DecidableEq α] in
 /-- Full spanning of the relevant cyclic degree gives the original one-step
@@ -245,7 +253,7 @@ theorem groundSpace_eq_restriction_intersection_of_cyclic_wordSpan [NeZero m]
   apply groundSpace_eq_restriction_intersection_of_cyclicBoundary A P hCycle hLeftCanonical
   case hInjective =>
     exact groundSpaceMap_injOn_of_adjoint_mem_wordSpan A n _ fun X hX =>
-      hSpan.symm ▸ conjTranspose_mem_cyclicMatrixSubspace_of_cyclicBoundary P hP hX
+      hSpan.symm ▸ (conjTranspose_mem_cyclicMatrixSubspace_iff hP).mpr hX
   case hRepresent =>
     exact fun ψ hψ => exists_cyclicBoundary_of_mem_groundSpace A P hOrth hSum (n + 1)
       (fun u σ => by

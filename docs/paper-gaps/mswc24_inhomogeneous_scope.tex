@@ -174,21 +174,12 @@ $\delta\ge1$. This is a local fix of the intended reading, not a restriction.
               and
               \leanid{MPSPreparation.exists_isPreparedInDepth_of_isPairApproximable_of_two_clog}
               in \doclink{TNLean/MPS/Preparation/Inhomogeneous/OptimalBlockThreshold}.}
-          An earlier sequence-level result assumed an explicit positive
-          logarithmic lower bound $q_N\ge c\log N$ ($c>0$) so that
-          $q_N\ge3D$ eventually held, handling rings with $N<N_0(D,c)$ by
-          bounded-chain synthesis.\footnote{Formal declarations:
-              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_log_lower}
-              and
-              \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_sequence}
-              in \doclink{TNLean/MPS/Preparation/Inhomogeneous/InhomogeneousSequence}.}
           At the optimal threshold $2\lceil\log_d D\rceil$, combining the
           single-ring depth bound $T\le C_b L_N$ for $N\ge2\lceil\log_d D\rceil$
           with exact bounded-chain synthesis on the finitely many rings
-          $1\le N<2\lceil\log_d D\rceil$ (depth zero for $N=1$) removes the
-          positive lower-growth hypothesis altogether: only
-          $2\lceil\log_d D\rceil\le\ell_{N,k}\le L_N$ (for
-          $N\ge2\lceil\log_d D\rceil$) and $L_N=O(\log N)$ are required,
+          with shorter blocks leaves only the requirements
+          $2\lceil\log_d D\rceil\le\ell_{N,k}$ for large $N$,
+          $\ell_{N,k}\le L_N$ and $L_N=O(\log N)$,
           giving $T_N\le CL_N=O(\log N)$ and vanishing error
           $\varepsilon(\psi_N,\phi_N)\to0$.\footnote{Formal declarations:
               \leanid{MPSPreparation.exists_isPreparedInDepth_inhomogeneous_of_two_clog}
@@ -198,7 +189,7 @@ $\delta\ge1$. This is a local fix of the intended reading, not a restriction.
     \item \emph{Sequence-level statement.} With unit pairs satisfying
           $\varepsilon(\Omega,\phi_{\mathrm{pos}})\le\delta_N$ and
           $\delta_N\to0$, the sequence-level theorem at the optimal threshold
-          $2\lceil\log_d D\rceil$ (and earlier under the $c\log N$ lower bound)
+          $2\lceil\log_d D\rceil$
           gives prepared unit states on every positive ring length with depth
           at most $CL_N$ and error tending to zero. Thus $L_N=O(\log N)$ gives
           logarithmic depth. This removes the restriction to one ring,
@@ -674,15 +665,13 @@ prepared in depth~$0$ for arbitrary block lengths; for $d\le1$, the
 one-dimensional ring Hilbert space prepares the normalized state directly in
 depth~$0$.
 
-Finally, combining the single-ring bound $T\le C_b L_N$ for
-$N\ge 2\lceil\log_d D\rceil$ with exact bounded-chain unitary synthesis on the
-finitely many short rings $1\le N<2\lceil\log_d D\rceil$ (depth~$0$ for $N=1$)
-eliminates the explicit positive lower-growth hypothesis
-$c\log N\le\ell_{N,k}$ from the qualitative sequence theorem. Only
-$2\lceil\log_d D\rceil\le\ell_{N,k}\le L_N$ (whenever
-$N\ge 2\lceil\log_d D\rceil$) and $L_N=O(\log N)$ are required, yielding
-depths $T_N\le CL_N=O(\log N)$ with error tending to~$0$ and exact preparation
-for $N<2\lceil\log_d D\rceil$.
+Finally, combining the single-ring bound $T\le C_b L_N$ with exact unitary
+synthesis on finitely many exceptional rings gives the sequence theorem: if
+$2\lceil\log_d D\rceil\le\ell_{N,k}$ for large $N$, $\ell_{N,k}\le L_N$ and
+$L_N=O(\log N)$, the depths satisfy $T_N\le CL_N=O(\log N)$ with error tending
+to~$0$, and rings with $N<2\lceil\log_d D\rceil$ are prepared exactly. An
+explicit lower bound $c\log N\le\ell_{N,k}$ is not needed, but implies the
+hypothesis.
 
 \section{Verdict}
 All scope questions originally raised by this note are now resolved:

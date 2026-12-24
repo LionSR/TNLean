@@ -34,8 +34,10 @@ fixed point, its weights having modulus `1/√2`, as recorded in
   state fails equality in strong subadditivity, so neither `M` nor `M̂` is
   `MPOTensor.IsGSNNCH`; arXiv:1606.00608, Definition 4.8.
 * `MPOTensor.physTraceTransfer_sq_of_isRFPViaTS` (fixed points have idempotent transfer): the
-  printed tensor is not `MPOTensor.IsRFPViaTS`, while explicit parity channels make `M̂` one;
-  arXiv:1606.00608, Definition 4.1 and Appendix C, lines 1333–1340.
+  printed tensor is not `MPOTensor.IsRFPViaTS`; arXiv:1606.00608, Definition 4.1 and
+  Appendix C, lines 1333–1340.
+* `MPOTensor.isRFPViaTS_of_physClose2_eq_conj` (fixed points by insertion of a state): `M̂` is a
+  fixed point, since two sites are one site at their parity together with a uniform bit.
 * `MPOTensor.IsStrongMPOSymmetry` and `MPOTensor.IsWeakMPOSymmetry` (symmetries of density
   operators): strong `σ_z` symmetry at every length, and weak `σ_x` symmetry exactly at even
   length; arXiv:2504.16985, line 182.

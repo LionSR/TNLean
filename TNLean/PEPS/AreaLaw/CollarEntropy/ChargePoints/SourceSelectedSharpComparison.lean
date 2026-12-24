@@ -167,10 +167,10 @@ abbrev SharpTerminalComparisonBound {Λ T : Finset (ℤ × ℤ)} {q R : ℕ}
 
 open Classical in
 /-- Selected actual sharp comparison conclusion at the literal final scales, size threshold `N`,
-target and status budget constants `Ctarget, CB`, transport constants `ct, Cent, eent`, and
+target and status budget constants `Ctarget, CB`, and
 energy-cap constants `C, Cl`. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
 abbrev SourceSelectedSharpComparisonAt (q R : ℕ) [NeZero q]
-    (J Δ C_T C₁ P Ctr Ctarget CB ct Cent eent C Cl : ℝ) (multiplicity N : ℕ) : Prop :=
+    (J Δ C_T C₁ P Ctr Ctarget CB C Cl : ℝ) (multiplicity N : ℕ) : Prop :=
   let F := finalSharpScannerExponents
   ForallSourceChargeScan q R J Δ C_T C₁ Ctr multiplicity N F (fun n m ↦ F.L n / (8 * m))
     fun Λ T _ h S Ω ↦
@@ -190,10 +190,11 @@ abbrev SourceSelectedSharpComparisonAt (q R : ℕ) [NeZero q]
         let pre : (k : ℕ) → Config k (fun v ↦ Fin (dims v)) → ℂ := fun k ↦
           replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
         ∀ W : ℝ, 0 < W → W ≤ (S.n : ℝ) ^ (Exponents.scannerOmega : ℝ) →
-          let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ ct →
+          let a := W / (S.K : ℝ); let ℓ := transportLogDimBound q S.r₀; a * ℓ ≤ transportThreshold →
           let Brough := 2 * Real.log (d : ℝ) - Real.log z + W *
             (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ)))
-          let rate := Cent * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent
+          let rate := transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) *
+            ℓ ^ transportEntropyExponent
           HasSharpReplicaRemainders S.n S.m S.K d a Sent ell fun _ rem Cb cU cL Cf cR Ci ↦
             ∀ p₀ p₁ : ℝ, 0 < p₀ → p₀ < p₁ → p₁ < 1 → ∀ᶠ k : ℕ in atTop,
               ∃ s : Fin (S.n * S.m), ∃ p ∈ Set.Icc p₀ p₁,
@@ -217,18 +218,15 @@ open Classical in
 /-- **Sharp comparison at one selected charge.** A single truncated target window and a single
 physical label sequence produce an actual selected charge with the sharp terminal comparison, at
 the named truncation constant `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which
-depends only on `R, J, Δ, C_T`, and at any transport constants satisfying the finite-family
-transport bound. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
+depends only on `R, J, Δ, C_T`. Source: `08-scanner.tex`, lines 400--533 and 839--911. -/
 theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ) {J Δ C_T C₁ : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
     (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    {ct Cent eent Cen een : ℝ} (htransport : FiniteFamilyTransportBound ct Cent eent Cen een)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     SourceSelectedSharpComparisonAt q R J Δ C_T C₁ P Ctr (targetBudgetConstant q R Ctr)
-      (statusMarginalBudgetConstant q R Ctr) ct Cent eent
-      (actualChargeEnergyCoefficient q Ctr multiplicity Cen een)
-      (transportLogExponent een (een + 1 / 8)) multiplicity
+      (statusMarginalBudgetConstant q R Ctr) (actualChargeEnergyCoefficient q Ctr multiplicity)
+      actualChargeEnergyExponent multiplicity
       (sourceSelectedSharpThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) C₁ C_T
         multiplicity P) := by
   classical
@@ -252,7 +250,7 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   obtain ⟨_, _, hcoefficient⟩ :=
     finalSharpScannerExponents.actualCharge_energy_coefficients_of_threshold_le q
       (hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)) hC₁ hC_T multiplicity P
-      Cen een hnC Λ T hT R S rfl hmScale hKScale hDScale hr hCeq hsize hgraph hdepth hclear hrows
+      hnC Λ T hT R S rfl hmScale hKScale hDScale hr hCeq hsize hgraph hdepth hclear hrows
       hmult
   refine ⟨hm, hM, hK, hKL, hB, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail, ?_⟩
   let E := Entropy.typicalSet (ManyBody.regionState_isHermitian X Ωt).eigenvalues
@@ -284,7 +282,7 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
   obtain ⟨ha, har, haone, _, _⟩ := hsmall W hW hWle
   have hWa : a * (S.K : ℝ) = W := div_mul_cancel₀ W (Nat.cast_ne_zero.mpr (by omega))
   obtain ⟨b, rem, Cb, hCb, hb0, hb, hrem0, hrem, hselect⟩ :=
-    actualCharges_selection_energy_planeDomainGraph_of_finiteFamilyTransportBound htransport
+    actualCharges_selection_energy_planeDomainGraph
       (d := d) h hh hhJ Ω S hT hgraph hdepth hanchor hΔ hΩ hn2 hrD hDpos hDm
       hKL hCp hCm hrows hmult hclear ha hasmall
   obtain ⟨cU, cL, Cf, hcU, hcL, hCf, hlimU, hlimL, hsharp⟩ :=
@@ -308,10 +306,12 @@ theorem sourceTarget_selected_actualCharge_sharp_comparison_explicit
     (∑ i, S.truncatedEnergyTerm h Ω J Δ L i) e (hphysical k hk).1 (hphysical k hk).2.2.1
   obtain ⟨s, p, hp, hQ, henergy⟩ := hselect pre k hk hsym hnonzero e heigen p₀ p₁ hp₀ hp₀₁ hp₁
   have hcap := S.actualCharge_defect_le_of_density_energy_bound_at_exponent (J := J) hm hM s.val
-    h Ω L hΔ (Exponents.scannerEll : ℝ) W Cen een _ _ P (rem k) e hW.le pre k p henergy
+    h Ω L hΔ (Exponents.scannerEll : ℝ) W transportEnergyConst transportEnergyExponent _ _ P
+        (rem k) e hW.le pre k p henergy
     (hcoefficient (fun _ ↦ d) J h hh hhJ Ω Δ s.val (Nat.succ_le_of_lt s.isLt) W hW.le k pre
       hsym hnonzero p ⟨hp₀.trans_le hp.1, hp.2.trans_lt hp₁⟩)
-  have hr : Cent * (k : ℝ) * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ eent = (k : ℝ) * rate := by
+  have hr : transportEntropyConst * (k : ℝ) * a * S.K * a ^ (1 / 4 : ℝ) *
+      ℓ ^ transportEntropyExponent = (k : ℝ) * rate := by
     dsimp only [rate]; ring
   simp only [a, ℓ] at hr
   have hdensity := selected_density_of_rough_endpoint (rate := rate) hk (show 0 < S.n by omega) hm

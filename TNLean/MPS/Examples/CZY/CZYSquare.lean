@@ -100,65 +100,15 @@ spans the intersection of the common kernel and the common image of the letters.
 def czySquareGaugeInvInt : Matrix (Fin 4) (Fin 4) ℤ :=
   !![0, 0, 1, 0; 1, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1]
 
-theorem czySquareGauge_mul_inv : czySquareGaugeInt * czySquareGaugeInvInt = 1 := by decide
-
-theorem czySquareGaugeInv_mul : czySquareGaugeInvInt * czySquareGaugeInt = 1 := by decide
-
-/-- The gauge of the compression, with the block labelling of the CZX square: the target on
-the second coordinate and zero slots on the other three. -/
-def czySquareGauge : (Fin 4 → ℂ) ≃ₗ[ℂ] (BlockSpace squareDim oneSlot 3 → ℂ) :=
-  gaugeOfRingMatrix (Int.castRingHom ℂ) czxSquareTau czySquareGaugeInt czySquareGaugeInvInt
-    czySquareGauge_mul_inv czySquareGaugeInv_mul
-
-/-- The letters in the flag basis: upper triangular, with `δ` on the second diagonal entry. -/
-def czySquareConjInt : Fin 2 × Fin 2 → Matrix (Fin 4) (Fin 4) ℤ
-  | (0, 0) => !![0, 0, 0, 0; 0, 1, -1, 1; 0, 0, 0, 0; 0, 0, 0, 0]
-  | (0, 1) => 0
-  | (1, 0) => 0
-  | (1, 1) => !![0, -1, -1, 1; 0, 1, 1, -1; 0, 0, 0, 0; 0, 0, 0, 0]
-
-theorem czySquare_conj_int (i : Fin 2 × Fin 2) :
-    czySquareGaugeInt * czySquareInt i * czySquareGaugeInvInt = czySquareConjInt i := by
-  revert i
-  decide
-
-theorem czySquare_conjMatrix (i : Fin 2 × Fin 2) :
-    conjMatrix czySquareGauge (czySquare i) =
-      (complexOfInt (czySquareConjInt i)).submatrix czxSquareTau czxSquareTau := by
-  rw [czySquareGauge, conjMatrix_gaugeOfRingMatrix _ _ _ _ (czySquare_eq i), czySquare_conj_int]
-
 /-! ### The compression datum -/
-
-private theorem czySquare_triangular_int (i : Fin 2 × Fin 2)
-    (x y : BlockSpace squareDim oneSlot 3) (h : czxSquareOrd y.1 < czxSquareOrd x.1) :
-    czySquareConjInt i (czxSquareTau x) (czxSquareTau y) = 0 := by
-  revert i x y
-  decide
-
-private theorem czySquare_matched_int (i : Fin 2 × Fin 2) (p q : Fin 1) :
-    czySquareConjInt i (czxSquareTau ⟨Sum.inl oneSlotMem, p⟩)
-        (czxSquareTau ⟨Sum.inl oneSlotMem, q⟩) = identityIntTensor i p q := by
-  obtain rfl : p = 0 := Subsingleton.elim p 0
-  obtain rfl : q = 0 := Subsingleton.elim q 0
-  revert i
-  decide
-
-private theorem czySquare_unmatched_int (i : Fin 2 × Fin 2) (t : Fin 3) (p q : Fin 1) :
-    czySquareConjInt i (czxSquareTau ⟨Sum.inr t, p⟩) (czxSquareTau ⟨Sum.inr t, q⟩) = 0 := by
-  revert i t p q
-  decide
 
 /-- **The stacked CZY tensor as a multi-block compression onto `δ`**, with one matched slot and
 three zero slots (arXiv:2509.03600, main.tex lines 219–240, read through the multi-block
 asymmetric compression theorem). -/
 def czySquare_compression : MultiBlockCompression czySquare oneSlot czySquareTarget :=
-  MultiBlockCompression.ofRing (Int.castRingHom ℂ) czxSquareOrd czxSquareTau czySquareGauge
-    czySquareConjInt czySquare_conjMatrix (fun _ => identityIntTensor) czySquareTarget_eq
-    (by exact czySquare_triangular_int)
-    (fun i s p q => by
-      obtain rfl := eq_oneSlotMem s
-      exact czySquare_matched_int i p q)
-    (by exact czySquare_unmatched_int)
+  .ofRingFlag (Int.castRingHom ℂ) 3 czxSquarePos (by decide) (by decide) czySquareInt czySquare_eq
+    (fun _ => identityIntTensor) czySquareTarget_eq czySquareGaugeInt czySquareGaugeInvInt
+    (by decide) (by decide)
 
 /-! ### The periodic operator -/
 
@@ -201,22 +151,18 @@ def czySquareLeft : Matrix (Fin 1) (Fin 4) ℂ := !![0, 1, -1, 0]
 def czySquareRight : Matrix (Fin 4) (Fin 1) ℂ := !![0; 1; 0; 0]
 
 theorem czySquare_left_eq : czySquare_compression.left oneSlotMem = czySquareLeft := by
-  rw [MultiBlockCompression.left_gaugeOfMatrix czySquare_compression
-    (hG := Matrix.complexOfRing_mul_eq_one _ czySquareGauge_mul_inv)
-    (hG' := Matrix.complexOfRing_mul_eq_one _ czySquareGaugeInv_mul) rfl]
+  refine (MultiBlockCompression.left_ofRingFlag _).trans
+    ((congrArg complexOfInt (show _ = !![0, 1, -1, 0] by decide)).trans ?_)
   ext i y
-  change ((czySquareGaugeInt 1 y : ℤ) : ℂ) = czySquareLeft i y
   fin_cases i
-  fin_cases y <;> norm_num [czySquareGaugeInt, czySquareLeft]
+  fin_cases y <;> simp [czySquareLeft]
 
 theorem czySquare_right_eq : czySquare_compression.right oneSlotMem = czySquareRight := by
-  rw [MultiBlockCompression.right_gaugeOfMatrix czySquare_compression
-    (hG := Matrix.complexOfRing_mul_eq_one _ czySquareGauge_mul_inv)
-    (hG' := Matrix.complexOfRing_mul_eq_one _ czySquareGaugeInv_mul) rfl]
+  refine (MultiBlockCompression.right_ofRingFlag _).trans
+    ((congrArg complexOfInt (show _ = !![0; 1; 0; 0] by decide)).trans ?_)
   ext x j
-  change ((czySquareGaugeInvInt x 1 : ℤ) : ℂ) = czySquareRight x j
   fin_cases j
-  fin_cases x <;> norm_num [czySquareGaugeInvInt, czySquareRight]
+  fin_cases x <;> simp [czySquareRight]
 
 /-- **The explicit compression pair**: `W = (0,1,-1,0)` and `V = (0,1,0,0)ᵀ` compress every
 word of the stacked tensor onto the corresponding word of `δ`. -/
