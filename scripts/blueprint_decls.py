@@ -5,13 +5,14 @@ With ``--write FILE`` the cited names go to FILE, for ``lake exe checkdecls FILE
 nightly run checks them against the compiled library. Without it, each name's last component
 must occur as an identifier in the code of TNLean or QICLean. This takes seconds, needs
 no build, and catches the usual mistake: a declaration renamed without its citations.
-It also finds two slips that stop the nightly build of the blueprint: a blank line inside
-``\\lean{...}`` or ``\\uses{...}``, and a bibliography key defined twice.
+It also finds three slips that stop the nightly build of the blueprint: a blank line inside
+``\\lean{...}`` or ``\\uses{...}``, a cycle of ``\\uses``, and a repeated bibliography key.
 """
 
 import re
 import sys
 from collections import Counter
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,6 +23,9 @@ NAME = re.compile(r"[\w.'!?«»†]+")
 IDENTIFIER = re.compile(r"[\w'!?†]+")
 # Declarations of Mathlib, which the source check does not read.
 MATHLIB = {"groupCohomology.d₁₂_comp_d₂₃", "MulAction.orbitEquivQuotientStabilizer"}
+# The statements, proofs and labels that make up the dependency graph.
+GRAPH = re.compile(r"\\(begin|end)\{(definition|lemma|proposition|theorem|corollary|proof)\}"
+                   r"|\\(label|uses|proves)\s*\{([^{}]*)\}")
 # Placeholders that document the macro.
 PLACEHOLDERS = {"policy.tex": "someDeclaration", "template.tex": "modelCorrected"}
 
@@ -55,9 +59,38 @@ def glossary_names() -> dict[str, list[str]]:
     return names
 
 
+def uses_cycle() -> list[str]:
+    r"""A cycle among the entries of the blueprint, where a proof counts for its statement."""
+    entries, uses = {}, []
+    for path in sorted((ROOT / "blueprint/src").glob("**/*.tex")):
+        statement, inside = None, ""
+        for mark, kind, macro, payload in GRAPH.findall(COMMENT.sub("", path.read_text("utf-8"))):
+            if mark:
+                inside = kind if mark == "begin" else ""
+                if inside not in ("", "proof"):
+                    statement = []  # the labels of this entry
+            elif macro == "label" and inside not in ("", "proof"):
+                statement.append(payload)
+                entries[payload] = statement
+            elif macro == "proves":
+                statement = entries.get(payload, [payload])
+            elif macro == "uses" and inside and statement is not None:
+                uses.append((statement, re.split(r"\s*,\s*", payload.strip())))
+    graph = {}
+    for statement, labels in uses:
+        if statement:
+            graph.setdefault(statement[0], set()).update(
+                entries[label][0] for label in labels if label in entries)
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as error:
+        return ["cycle of \\uses: " + " -> ".join(error.args[1])]
+    return []
+
+
 def build_stoppers() -> list[str]:
-    """Blank lines in macro arguments, and repeated bibliography keys."""
-    problems = []
+    """Blank lines in macro arguments, cycles of citations and repeated bibliography keys."""
+    problems = uses_cycle()
     for path in sorted((ROOT / "blueprint/src").glob("**/*.tex")):
         text = path.read_text(encoding="utf-8")
         for match in re.finditer(r"\\(?:lean|uses)\s*\{[^{}]*?\n[ \t]*\n", text):
