@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.Operator.Unitary.Identity
 public import TNLean.MPS.Operator.Unitary.SourceCuts
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Source cuts and ranks of the identity tensor

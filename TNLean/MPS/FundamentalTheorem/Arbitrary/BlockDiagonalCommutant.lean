@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
-public import TNLean.MPS.FundamentalTheorem.Compression.AdmissibleBlock
 public import TNLean.MPS.FundamentalTheorem.Compression.SplitUniquenessGauge
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
 
 /-!
 # All gauges between completely reducible tensors

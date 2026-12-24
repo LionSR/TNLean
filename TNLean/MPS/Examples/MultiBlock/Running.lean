@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.Examples.MultiBlock.FlagVectors
 public import TNLean.MPS.Examples.MultiBlock.Periodic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # The running example

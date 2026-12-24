@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
+import QICLean.Analysis.Projection.ProjectorSumConvergence
 
 /-!
 # Sector projections for the right residual window

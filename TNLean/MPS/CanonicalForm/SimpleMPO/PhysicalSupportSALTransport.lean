@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.DensityOperator.AreaLaw
 public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Saturated-area-law transport through a physical support

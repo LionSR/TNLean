@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularInvariantStateSpan
-public import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionBondRightInvariance
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
 public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
-public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+import TNLean.PEPS.ParentHamiltonian.Injective.RegionVertexImageSupport
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionFlatness
 
 /-!
 # Global regular coordinates of arbitrary parent ground vectors

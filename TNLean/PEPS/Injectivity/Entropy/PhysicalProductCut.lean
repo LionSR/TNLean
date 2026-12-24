@@ -7,8 +7,6 @@ module
 
 public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 public import QICLean.ManyBody.Sites.CutMatrix
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Physical product maps across a finite partition

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.Polynomial.Pochhammer
 public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Polynomial factors and finite transients in physical correlations

@@ -5,10 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.NatPolynomialBound
 public import TNLean.MPS.Examples.Fibonacci.FibonacciAction
-public import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
+public import TNLean.MPS.Operator.Fusion.MPOSymmetry
+import QICLean.Algebra.Combinatorics.NatPolynomialBound
+import TNLean.MPS.Examples.Fibonacci.FibonacciUnit
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
 # Fibonacci anomaly: no single normal state carries the Fibonacci symmetry

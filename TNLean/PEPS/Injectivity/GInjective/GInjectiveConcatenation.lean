@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Representation.Character.TensorProduct
 public import TNLean.Algebra.GInjective
+public import QICLean.Representation.Character.Delta
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Stability of two-dimensional G-injectivity under concatenation

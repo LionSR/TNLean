@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
-public import Mathlib.LinearAlgebra.UnitaryGroup
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
+import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentation
 
 /-!
 # Minimal open-boundary representations of finite unitaries

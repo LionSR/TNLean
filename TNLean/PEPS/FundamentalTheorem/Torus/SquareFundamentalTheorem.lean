@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusFourLegTransformation
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
+public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCommonTensorCoordinates
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
+public import TNLean.PEPS.Injectivity.Normal.NormalSquareInjectivity
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusArcWindowFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The Fundamental Theorem for normal square-lattice PEPS with injective `2 × 3` rectangles

@@ -7,7 +7,6 @@ module
 
 public import TNLean.PEPS.Examples.ToricCode.KitaevNativeBoundaryCNOT
 public import QICLean.Analysis.Real.ComplexSqrt
-public import Mathlib.Tactic.Abel
 
 /-!
 # Physical support reduction of the actual checkerboard block

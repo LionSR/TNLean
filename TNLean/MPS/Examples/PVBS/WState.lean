@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.OpenBoundary
+public import TNLean.MPS.Tensor.Overlap
 
 /-!
 # W state: the open-boundary Matrix Product State

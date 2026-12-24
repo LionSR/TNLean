@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Finite-chain decomposition from a physical-sector factorization

@@ -6,9 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Model.Unitary
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import Mathlib.Order.Interval.Finset.Fin
-public import TNLean.Algebra.CyclicSuccessor
+import TNLean.Algebra.CyclicSuccessor
+import QICLean.ManyBody.Sites.Placement.PlaceAlong
 
 /-!
 # A fixed depth-two circuit with dressed interval truncations

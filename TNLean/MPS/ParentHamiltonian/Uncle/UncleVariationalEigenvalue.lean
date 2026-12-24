@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
 public import TNLean.MPS.Tensor.Overlap
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
-public import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
+public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleKernelConditions
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialOverlap
+import QICLean.Spectral.Eigenvalue.PositiveRayleighEigenvalue
 
 /-!
 # The finite variational spectral step for the uncle Hamiltonian

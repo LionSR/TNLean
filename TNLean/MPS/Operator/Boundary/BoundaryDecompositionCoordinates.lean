@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.BoundaryBiorthogonal
-public import QICLean.Algebra.Matrix.MatrixTracePairing
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+import QICLean.Algebra.Matrix.MatrixTracePairing
 
 /-!
 # Coordinate matrices of exact boundary decompositions

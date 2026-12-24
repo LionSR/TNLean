@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedParentCommutation
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointPolarSupport
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointSliceAdjointDerivation
+public import TNLean.Tactic.MatrixReciprocalSmul
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointFusionAdjoint
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
 
 /-!
 # Multi-block slice-adjoint derivation from joint scalar physical Gram and action L-matrices

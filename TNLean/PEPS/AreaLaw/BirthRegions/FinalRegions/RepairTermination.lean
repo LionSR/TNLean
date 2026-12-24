@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Set.Finite.Lattice
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
 public import TNLean.PEPS.AreaLaw.BirthRegions.Stars.RepairInductionMetric
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStageSites
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # A common empty generation of the repair

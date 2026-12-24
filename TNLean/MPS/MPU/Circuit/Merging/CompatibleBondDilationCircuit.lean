@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.CutMetrics.NormalizedBondDilation
-public import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
-public import QICLean.Circuit.Compile.ChainUniversality
 public import QICLean.Circuit.Model.CleanWorkspace
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
+import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # Bond dilation circuits compatible with the child register encodings

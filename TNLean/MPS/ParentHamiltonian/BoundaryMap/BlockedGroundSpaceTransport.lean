@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Physical.Blocking
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
+public import QICLean.Kraus.BlockedConfiguration
+public import QICLean.Kraus.Blocking
 
 /-!
 # Transport of ground spaces under physical blocking

@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeFluxCrossing
 public import TNLean.PEPS.Injectivity.Charge.RegularCorrelatedChargeGlobalTransport
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import QICLean.Algebra.Combinatorics.ZModIntCast
 
 /-!
 # The remote charge partner in an actual physical crossing

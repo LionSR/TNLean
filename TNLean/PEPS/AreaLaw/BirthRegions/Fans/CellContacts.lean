@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import Mathlib.Order.Interval.Set.Disjoint
+public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellFans
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.AdjacentScales
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
 
 /-!
 # Contacts between actual fine cells

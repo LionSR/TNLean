@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedEndpointEdgeFactors
+public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
 
 /-!
 # Joint polar compression and boundary-only edge normalization

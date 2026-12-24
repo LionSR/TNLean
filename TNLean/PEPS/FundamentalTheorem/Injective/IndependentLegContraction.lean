@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.PiKroneckerRange
+public import QICLean.Algebra.Kronecker.PiKronecker
 public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
+import QICLean.Algebra.Kronecker.PiKroneckerRange
 
 /-!
 # Contraction after independent changes of virtual legs

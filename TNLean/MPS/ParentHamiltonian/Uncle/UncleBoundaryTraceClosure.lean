@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleBoundaryProduct
-public import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
-public import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
 
 /-!
 # Boundary trace coefficients in the uncle closure argument

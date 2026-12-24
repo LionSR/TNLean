@@ -10,8 +10,7 @@ public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 public import TNLean.PEPS.Injectivity.Closure.TorusPhysicalMap
 public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-public import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # G-injectivity under physical maps
@@ -479,7 +478,7 @@ theorem IsGInjective.exists_normalized_isGIsometric_physicalEquiv (hT : IsGInjec
       apply Eκ.injective
       exact (hS xI).symm.trans (hzero.trans (map_zero Eκ).symm)
     have heI : eI xI = 0 := J.injective (hJ.trans (map_zero J).symm)
-    exact congrArg Subtype.val (eI.injective (heI.trans (map_zero eI).symm))
+    exact congrArg Subtype.val (eI.map_eq_zero_iff.mp heI)
   have hInner : ∀ x ∈ ρ.invariants, ∀ y ∈ ρ.invariants,
       star (S x) ⬝ᵥ S y = star x ⬝ᵥ y := by
     intro x hx y hy
@@ -488,7 +487,7 @@ theorem IsGInjective.exists_normalized_isGIsometric_physicalEquiv (hT : IsGInjec
     have h := euclideanSubmoduleIsometry_inner I R J (eI xI) (eI yI)
     change Eκ (J (eI yI)) ⬝ᵥ star (Eκ (J (eI xI))) = y ⬝ᵥ star x at h
     rw [hS xI, hS yI]
-    simpa only [dotProduct_comm] using h
+    rwa [dotProduct_comm, dotProduct_comm (star x)]
   have hSIso : IsGIsometric ρ S := by
     refine ⟨⟨hSinv, hSinj⟩, 1, zero_lt_one, ?_⟩
     simpa only [Complex.ofReal_one, one_mul] using hInner

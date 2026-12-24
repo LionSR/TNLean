@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.ALVVQuery
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLDTreeParameters
+import Mathlib.Analysis.Complex.ExponentialBounds
+import QICLean.Analysis.Parameter.ViableNodeSamplingParameters
 
 /-!
 # Constant word-length power and uniform basis log-bound envelopes for the ALVV merge tree
@@ -179,6 +181,16 @@ theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r
     calc 2 ^ (72 * ell) = (2 ^ (36 * ell)) ^ 2 := by rw [← pow_mul]; ring_nf
       _ ≤ D := Nat.pow_le_pow_left hDc 2
   have hD2 : 2 ≤ D := (Nat.le_self_pow (by omega) 2).trans hD_pow
+  have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
+  have hbeta1 : 1 / (L : ℝ) ^ 2 ≤ 1 := by
+    rw [div_le_one (by positivity)]; exact_mod_cast Nat.one_le_pow 2 L (by omega)
+  have hs_le : (s : ℝ) ≤ 4097 * (rG : ℝ) *
+      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) :=
+    (Real.viable_node_uniform_sampling_size hD2 hrG1 hbeta0 hbeta1).2.1
+  have hs_ge : 4096 * (rG : ℝ) *
+      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤ (s : ℝ) :=
+    Nat.le_ceil _
+  clear_value s D ell
   have hlogD_lo : 54 * LL / μ ≤ Real.log (D : ℝ) := by
     have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith only [Real.log_two_gt_d9]
     have hlogD1 : (72 * (ell : ℝ)) * Real.log 2 ≤ Real.log (D : ℝ) := by
@@ -195,12 +207,6 @@ theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r
     rw [h54]
     exact (mul_le_mul_of_nonneg_left (hinvw.trans hell_lo) (by norm_num)).trans h36
   have hlogD_pos : 0 < Real.log (D : ℝ) := lt_of_lt_of_le (by positivity) hlogD_lo
-  have hbeta0 : (0 : ℝ) < 1 / (L : ℝ) ^ 2 := by positivity
-  have hbeta1 : 1 / (L : ℝ) ^ 2 ≤ 1 := by
-    rw [div_le_one (by positivity)]; exact_mod_cast Nat.one_le_pow 2 L (by omega)
-  have hs_le : (s : ℝ) ≤ 4097 * (rG : ℝ) *
-      (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) :=
-    (Real.viable_node_uniform_sampling_size hD2 hrG1 hbeta0 hbeta1).2.1
   have hlogrG : Real.log (rG : ℝ) ≤ Real.log C_r + (p_r : ℝ) * LL := by
     have hL12 : (L : ℝ) + 1 ≤ (L : ℝ) + 2 := by linarith only []
     have hrG' : (rG : ℝ) ≤ C_r * ((L : ℝ) + 2) ^ p_r :=
@@ -223,10 +229,7 @@ theorem clog_softLDGenerateCount_s_le {L q rG : ℕ} {etaLD μ w C_r : ℝ} {p_r
     linarith only [h1, h2, hlogD_pos]
   have hs_pos : (0 : ℝ) < s := by
     have hrGR : (1 : ℝ) ≤ rG := by exact_mod_cast hrG1
-    have hceil : 4096 * (rG : ℝ) *
-        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))) ≤ (s : ℝ) :=
-      Nat.le_ceil _
-    nlinarith only [hrGR, hApos, hceil]
+    nlinarith only [hrGR, hApos, hs_ge]
   have hlogs : Real.log (s : ℝ) ≤
       (12 + 2 * Real.log C_r + 2 * (p_r : ℝ)) * LL + Real.log (D : ℝ) := by
     have h1 := Real.log_le_log hs_pos hs_le
@@ -395,6 +398,8 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
     push_cast at h
     have hCa_nn : 0 ≤ Real.log C_a := Real.log_nonneg hCa1
     dsimp only [C_la]; nlinarith only [h, hlogLL_le, hLLL1, hCa_nn]
+  clear_value g u a C_g C_u C_a C_la
+  have hpow : Real.log (LL + 2) ≤ (Real.log (LL + 2)) ^ 3 := le_self_pow₀ hLLL1 (by decide)
   have hterm1 : u ^ 3 / g ≤ C_u ^ 3 * C_g * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
     rw [div_eq_mul_one_div]
     have hu3 : u ^ 3 ≤ (C_u * Real.log (LL + 2)) ^ 3 := pow_le_pow_left₀ hu_nn hu_le 3
@@ -403,9 +408,6 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
       _ = C_u ^ 3 * C_g * LL * (Real.log (LL + 2)) ^ 3 := by ring
       _ ≤ C_u ^ 3 * C_g * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by gcongr
   have hterm2 : etaLD * u ≤ etaLD * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
-    have hpow : Real.log (LL + 2) ≤ (Real.log (LL + 2)) ^ 3 := by
-      have : (1 : ℝ) ≤ (Real.log (LL + 2)) ^ 2 := one_le_pow₀ hLLL1
-      nlinarith only [hLLL1, this]
     have hsq1 : (1 : ℝ) ≤ LL ^ 2 := one_le_pow₀ hLL1
     have hmul : Real.log (LL + 2) ≤ LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
       nlinarith only [hpow, hsq1, hLLL1]
@@ -424,15 +426,12 @@ theorem uniformLDBasisLogBound_le_quasipoly {K' etaLD C_r A_v A_e : ℝ} {q p_r 
         _ ≤ C_g * LL + C_a * LL ^ 2 := add_le_add hinvg_le ha_le
         _ ≤ C_g * LL ^ 2 + C_a * LL ^ 2 := by nlinarith only [hLL_le_sq, hCg1]
         _ = (C_g + C_a) * LL ^ 2 := by ring
-    have hpow : Real.log (LL + 2) ≤ (Real.log (LL + 2)) ^ 3 := by
-      have : (1 : ℝ) ≤ (Real.log (LL + 2)) ^ 2 := one_le_pow₀ hLLL1
-      nlinarith only [hLLL1, this]
     calc (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u
         ≤ ((C_g + C_a) * LL ^ 2) * (C_u * Real.log (LL + 2)) :=
           mul_le_mul hmix hu_le hu_nn (by positivity)
-      _ ≤ (C_g + C_a) * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
-          have : 0 ≤ (C_g + C_a) * C_u * LL ^ 2 := by positivity
-          nlinarith only [hpow, this]
+      _ = (C_g + C_a) * C_u * LL ^ 2 * Real.log (LL + 2) := by ring
+      _ ≤ (C_g + C_a) * C_u * LL ^ 2 * (Real.log (LL + 2)) ^ 3 :=
+          mul_le_mul_of_nonneg_left hpow (by positivity)
   have hsum : u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u ≤
       (C_u ^ 3 * C_g + etaLD * C_u + (C_g + C_a) * C_u) * LL ^ 2 * (Real.log (LL + 2)) ^ 3 := by
     linarith only [hterm1, hterm2, hterm3]

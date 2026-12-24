@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveMarkovDecomposition
 
 /-!
 # A non-Cartesian four-sector tensor

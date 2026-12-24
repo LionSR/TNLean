@@ -6,16 +6,11 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Matrix.DependentBlockDiagonal
-public import QICLean.Analysis.Isometry.CoisometricCompression
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Words.Basic
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Matrix.Block
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.Tensor.Tactic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.Tensor.Words.Basic
+import TNLean.MPS.Tensor.Tactic
+import QICLean.Algebra.Matrix.MatrixReindex
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Direct sums of matrix product tensors

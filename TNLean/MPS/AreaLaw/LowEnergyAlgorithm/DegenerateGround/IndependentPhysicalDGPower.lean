@@ -5,19 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
+import QICLean.Analysis.Parameter.PolynomialFilterParameters
+import TNLean.Algebra.RegionTensorCoordinates
+import QICLean.Spectral.LowEnergy.Cluster
 
 /-!
 # Actual operator-word powers and improving families at independent physical scales

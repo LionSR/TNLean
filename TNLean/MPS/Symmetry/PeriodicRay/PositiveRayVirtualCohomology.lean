@@ -6,10 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.ExactMPSGappedPhase
-public import TNLean.MPS.FundamentalTheorem.InjectivePhase
-public import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
-public import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
-public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+import TNLean.MPS.FundamentalTheorem.InjectivePhase
+import TNLean.MPS.Symmetry.PeriodicRay.FiniteRingReconstruction
+import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
+import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
+import TNLean.MPS.Symmetry.OnSite.VirtualRepresentation
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
 
 /-!
 # Virtual cohomology of a periodic state ray

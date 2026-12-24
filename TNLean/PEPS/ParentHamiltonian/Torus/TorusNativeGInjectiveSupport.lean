@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularRegionSupport
-public import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularRegionSupport
+import TNLean.PEPS.Injectivity.TorusSector.TorusIncidentGInjectivity
 
 /-!
 # Local support rigidity for native regular G-injective tensors

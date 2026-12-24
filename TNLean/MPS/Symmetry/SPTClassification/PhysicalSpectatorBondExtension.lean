@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.GappedPath.PhysicalInteractionGap
 public import TNLean.MPS.Symmetry.SPTClassification.PhysicalSpectatorCoordinates
-public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
+import QICLean.Channel.KrausMap.SingleKrausMap
 
 /-!
 # Independent virtual bonds with additional physical sectors

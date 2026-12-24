@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Region.CrossingEdge
-public import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # One-orientation window injectivity and the staircase end pair on the torus

@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.EndPairCrossing
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 
 /-!
 # The bond insertion as a window deformed state

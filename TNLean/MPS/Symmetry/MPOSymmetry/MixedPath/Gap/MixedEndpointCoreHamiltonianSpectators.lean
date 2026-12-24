@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointActiveEdgeNormalization
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointCoreEdgeSpectators
-public import QICLean.Spectral.Gap.EuclideanFiberwiseGap
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+import QICLean.Spectral.Gap.IsometricConjugationGap
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # The normalized open chain as one common core with exterior spectators

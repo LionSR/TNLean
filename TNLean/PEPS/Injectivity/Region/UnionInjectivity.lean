@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Injectivity.Region.NormalEdgeBlockingData
 public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!
 # Injectivity of the union of two injective region blocks

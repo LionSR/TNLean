@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankScale
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Logarithmic costs of the selected AKLV rank budgets

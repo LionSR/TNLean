@@ -7,8 +7,9 @@ module
 
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.TorusNativeOrientation
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedGInjective
-public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+import TNLean.PEPS.Injectivity.Regular.GInjectivePhysicalMap
 
 /-!
 # Native four-leg symmetry and oriented graph G-injectivity

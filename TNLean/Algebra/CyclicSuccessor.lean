@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.ZMod.Defs
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Tactic.ToDual
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Tactic.Finiteness.Attr
+import Mathlib.Tactic.SetLike
 
 /-!
 # Neighbours on a cycle

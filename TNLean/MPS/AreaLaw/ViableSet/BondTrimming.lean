@@ -5,13 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ViableSet.Basic
 public import TNLean.MPS.AreaLaw.ViableSet.SuccessiveTrimming
 public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
-public import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Channel.Schmidt.Trimming
-public import QICLean.Analysis.Projection.PhaseError
+import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
+import QICLean.Analysis.Projection.PhaseError
 
 /-!
 # Bond trimming of a finite left family

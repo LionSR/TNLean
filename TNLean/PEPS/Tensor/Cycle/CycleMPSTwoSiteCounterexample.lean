@@ -5,10 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
-public import Mathlib.LinearAlgebra.StdBasis
-public import Mathlib.Tactic.FinCases
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import Mathlib.Algebra.Order.BigOperators.Expect
+import Mathlib.Analysis.Complex.Order
+import Mathlib.LinearAlgebra.StdBasis
 
 /-!
 # The two-site cyclic MPS bond-uniformity claim is false

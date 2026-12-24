@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Mul
 
 /-!
 # Proportionality of per-leg matrices with equal products

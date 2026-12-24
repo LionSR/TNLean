@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 public import Mathlib.Algebra.Algebra.Equiv
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 
 /-!
 # Region-blocked insertion algebra for the normal PEPS Fundamental Theorem

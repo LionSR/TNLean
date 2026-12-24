@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 
 /-!
 # Parent spaces determined by a regular G-injective state

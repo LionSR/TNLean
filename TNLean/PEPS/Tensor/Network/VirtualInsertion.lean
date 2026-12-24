@@ -6,11 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Network.Defs
-
-public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Algebra.Algebra.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Local virtual operations for injective PEPS tensors

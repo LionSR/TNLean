@@ -5,7 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointBlockSliceAdjoint
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+import TNLean.MPS.Tensor.Gauge.JointOneSiteSpan
+import TNLean.Tactic.MatrixReciprocalSmul
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Block-scalar physical Gram and action multiplicity Gram matrices
@@ -90,11 +97,10 @@ theorem IsBlockScalarPhysicalGram.wordTupleSpanTop_one {A : ∀ x : Fin s, MPSTe
       X x a b • Pi.single x (Matrix.single a b (1 : ℂ)) := by
     funext y; ext u v
     simp only [Finset.sum_apply, Matrix.sum_apply, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single y (fun x _ hxy ↦ by simp [Pi.single_eq_of_ne (Ne.symm hxy)])
-      (by simp)]
+    rw [Fintype.sum_eq_single y (fun x hxy ↦ by simp [Pi.single_eq_of_ne (Ne.symm hxy)])]
     simp only [Pi.single_eq_same, Matrix.single_apply]
-    rw [Finset.sum_eq_single u (fun a _ hau ↦ by simp [hau]) (by simp),
-      Finset.sum_eq_single v (fun b _ hbv ↦ by simp [hbv]) (by simp)]
+    rw [Fintype.sum_eq_single u (fun a hau ↦ by simp [hau]),
+      Fintype.sum_eq_single v (fun b hbv ↦ by simp [hbv])]
     simp
   rw [hX]
   exact Submodule.sum_mem _ fun x _ ↦ Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦
@@ -118,8 +124,8 @@ theorem IsBlockScalarPhysicalGram.isInjective {A : ∀ x : Fin s, MPSTensor d (D
   have hX : X = ∑ a, ∑ b, X a b • Matrix.single a b (1 : ℂ) := by
     ext u v
     simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single_apply, smul_eq_mul]
-    rw [Finset.sum_eq_single u (fun a _ hau ↦ by simp [hau]) (by simp),
-      Finset.sum_eq_single v (fun b _ hbv ↦ by simp [hbv]) (by simp)]
+    rw [Fintype.sum_eq_single u (fun a hau ↦ by simp [hau]),
+      Fintype.sum_eq_single v (fun b hbv ↦ by simp [hbv])]
     simp
   rw [hX]
   exact Submodule.sum_mem _ fun a _ ↦ Submodule.sum_mem _ fun b _ ↦
@@ -234,7 +240,7 @@ private theorem actTensor_gram_eq_smul_one {A : ∀ x : Fin s, MPSTensor d (D x)
         (∑ k₂ : Fin d, ((if k₁ = k₂ then (1 : Matrix (Fin χ) (Fin χ) ℂ) else 0) α β) *
             (∑ c : Fin (D x), star (A x k₁ c a) * A x k₂ c b)) =
           (if α = β then (1 : ℂ) else 0) * ∑ c : Fin (D x), star (A x k₁ c a) * A x k₁ c b := by
-      rw [Finset.sum_eq_single k₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]
+      rw [Fintype.sum_eq_single k₁ (fun _ hne ↦ by simp [Ne.symm hne])]
       simp [Matrix.one_apply]
     simp_rw [hk, ← Finset.mul_sum]; exact congrArg _ Finset.sum_comm
   rw [hcol]
@@ -536,7 +542,7 @@ theorem fusion_complete_of_unitary {r : ℕ} {χ : Fin r → ℕ} {N : Fin r →
             (((1 : Matrix (Fin (χ a)) (Fin (χ a)) ℂ) ⊗ₖ
               ((O b (m₁, i₀))ᴴ * O b (m₁, i₀))).submatrix
                 finProdFinEquiv.symm finProdFinEquiv.symm) := by
-        rw [Finset.sum_eq_single m₁ (fun _ _ hne ↦ by simp [Ne.symm hne]) (by simp)]; simp
+        rw [Fintype.sum_eq_single m₁ (fun _ hne ↦ by simp [Ne.symm hne])]; simp
       simp_rw [hm]; ext p q; simp [Matrix.sum_apply, Matrix.kroneckerMap_apply, Finset.mul_sum]
     rw [h2, hO_col b i₀ i₀]; simp
   have hRHS : ∑ k : Fin d, (mulTensor (O a) (O b) (k, i₀))ᴴ * mulTensor (O a) (O b) (k, i₀) =

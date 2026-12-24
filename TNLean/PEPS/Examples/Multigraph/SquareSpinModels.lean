@@ -317,11 +317,11 @@ theorem labelledTorusOrientedRVBCoeff_eq_sum_dimer
     simp only [Fintype.prod_bool, rvbLabelledBondSinglet, torusLabelledBondTail,
       torusLabelledBondHead, ↓reduceIte, Bool.false_eq_true, enc, rvbCoveringBonds]
     have hf : (rvbBondLabel (c.val (v, false)) (σ v) = 2) ↔ c.val (v, false) = false := by
-      have hne := rvbBondLabel_ne_two_iff (c.val (v, false)) (σ v)
-      cases h : c.val (v, false) <;> simp_all
+      simpa only [ne_eq, not_not, Bool.not_eq_true] using
+        not_congr (rvbBondLabel_ne_two_iff (c.val (v, false)) (σ v))
     have ht : (rvbBondLabel (c.val (v, true)) (σ v) = 2) ↔ c.val (v, true) = false := by
-      have hne := rvbBondLabel_ne_two_iff (c.val (v, true)) (σ v)
-      cases h : c.val (v, true) <;> simp_all
+      simpa only [ne_eq, not_not, Bool.not_eq_true] using
+        not_congr (rvbBondLabel_ne_two_iff (c.val (v, true)) (σ v))
     simp only [hf, ht]
     cases c.val (v, false) <;> cases c.val (v, true) <;> simp
     ring

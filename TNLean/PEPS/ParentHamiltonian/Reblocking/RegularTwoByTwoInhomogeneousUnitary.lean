@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoUnitary
+public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledPlaquetteParent
+import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
+import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoNonzero
+import QICLean.Algebra.Kronecker.PiKroneckerRange
+import TNLean.PEPS.Injectivity.Regular.TwoByTwoTensorIsometry
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Site-dependent depth-1 ambient unitary renormalization for `2 × 2` regular PEPS
@@ -23,9 +29,8 @@ commuting-closure subspace onto `(ker H_c(a₀)) ⊗ ℂ Ω_anc` (`w, h ≥ 2`) 
 
 Source: SCP10, arXiv:1001.3807, Def. 5.6, Thms. 5.7, 5.9, 6.9, Obs. 6.5–6.6
 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915, 2027–2076).
-The tensors here are site-dependent regular `G`-isometric four-leg tensors (`w, h ≥ 1`, ground
-sector `w, h ≥ 2`); other representations are treated in the `MultiplicityRegular` and
-`SemiRegular` modules of this directory. See
+The tensors here are regular `G`-isometric (`w, h ≥ 1`, ground sector `w, h ≥ 2`); other
+representations are treated in the `MultiplicityRegular` and `SemiRegular` modules here. See
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and
 `docs/paper-gaps/scp10_twisted_two_by_two_regular_fixed_point.tex`.
 -/
@@ -35,8 +40,7 @@ sector `w, h ≥ 2`); other representations are treated in the `MultiplicityRegu
 noncomputable section
 open scoped BigOperators Matrix InnerProductSpace
 namespace TNLean.PEPS
-local notation "RegIso " t:arg =>
-  IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap t)
+local notation "RegIso " t:arg => IsGIsometric (regularLegRepresentation (Fin 4)) (regularSiteMap t)
 private abbrev RegGram {G P : Type*} [Group G] [Fintype G] [DecidableEq G] [Fintype P]
     (a : (Fin 4 → G) → P → ℂ) (c : ℝ) : Prop :=
   ∀ η θ, (∑ s : P, star (a η s) * a θ s) =
@@ -93,8 +97,7 @@ theorem twoByTwoBlockMatrixHet_conjTranspose_mul [DecidableEq G]
   calc _ = ((∏ i : Fin 4, (c i : ℂ)) / (Fintype.card G : ℂ) ^ 4) *
           ((Fintype.card G : ℂ) ^ 4 * ∑ g : G, if α = g • β then (1 : ℂ) else 0) := by
         congr 1; convert sum_twoByTwoSiteLegs_compatible α β using 4; split_ifs <;> rfl
-    _ = _ := by
-        rw [← mul_assoc, div_mul_cancel₀ _
+    _ = _ := by rw [← mul_assoc, div_mul_cancel₀ _
           (pow_ne_zero 4 (Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := G))))]; rfl
 
 /-- Gram matrix of `twoByTwoEmbeddedSurplusMatrix b ι` for target `b` with constant `d`. SCP10. -/
@@ -303,8 +306,7 @@ private theorem twoByTwoDepthOneRenormUnitary_conj_apply
     (tile : V × Fin 4 ≃ FV) (Uhom : UG4) (Wa : FV → UGP) (Wb : V → UGP)
     (ψ : EuclideanSpace ℂ (FV → P)) (ψc : EuclideanSpace ℂ (V → P))
     (Ω : EuclideanSpace ℂ (V → Fin 3 → P)) (r : ℂ)
-    (hstep : openNetRenormUnitary tile Uhom (onSiteUnitary Wa ψ) =
-      r • physicalStateProduct ψc Ω) :
+    (hstep : openNetRenormUnitary tile Uhom (onSiteUnitary Wa ψ) = r • physicalStateProduct ψc Ω) :
     twoByTwoDepthOneRenormUnitary tile (conjLocalBlockUnitary tile Uhom Wa Wb) ψ =
       r • physicalStateProduct ((onSiteUnitary Wb).symm ψc) Ω := by
   classical
@@ -502,8 +504,7 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_torus [DecidableEq P]
             ψf ≠ 0 ∧ ψc ≠ 0 ∧ Uren ψf = (R : ℂ) • physicalStateProduct ψc Ω ∧
               Uren.symm (physicalStateProduct ψc Ω) = (R : ℂ)⁻¹ • ψf ∧
               Uren ((‖ψf‖ : ℂ)⁻¹ • ψf) = physicalStateProduct ((‖ψc‖ : ℂ)⁻¹ • ψc) Ω) ∧
-          ∀ z : G × G → ℂ,
-            let x := ∑ p : G × G, z p • torusGClosureHet a p.1 p.2
+          ∀ z : G × G → ℂ, let x := ∑ p : G × G, z p • torusGClosureHet a p.1 p.2
             let y := ∑ p : G × G, z p • torusGClosureHet b p.1 p.2
             Uren x = (R : ℂ) • physicalStateProduct y Ω ∧ (x ≠ 0 ↔ y ≠ 0) ∧
               Uren.symm (physicalStateProduct y Ω) = (R : ℂ)⁻¹ • x ∧
@@ -613,8 +614,7 @@ private theorem finrank_span_openNetStateHet_eq [Fintype P] [Fintype V] [Fintype
         (multRegOpenNetState leg tw (multRegOneSite (a v₀))))) := by
   classical
   choose c hc ha_gram using fun v ↦ (ha v).exists_regularSiteGram
-  choose W hW using fun v ↦
-    exists_singleSiteGramUnitary (hc v) (hc v₀) (ha_gram v) (ha_gram v₀)
+  choose W hW using fun v ↦ exists_singleSiteGramUnitary (hc v) (hc v₀) (ha_gram v) (ha_gram v₀)
   have hrange : Set.range (fun β : B → G ↦ multRegOpenNetState leg tw (multRegOneSite (a v₀))
         (fun b ↦ (β b, 0))) =
       Set.range (multRegOpenNetState leg tw (multRegOneSite (a v₀))) := by
@@ -704,8 +704,7 @@ theorem exists_regularTwoByTwoInhomogeneousUnitary_openRect [Fintype P] [Decidab
   have hV : Fintype.card (ORV w h) = w * h := by simp
   have hE : Fintype.card (OpenRectInteriorBond w h) = 2 * w * h - w - h := by
     have hw := NeZero.pos w; have hh := NeZero.pos h; have hle : w + h ≤ 2 * w * h := by
-        nlinarith only [hw,
-        hh]
+        nlinarith only [hw, hh]
     simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_fin]
     zify [hw, hh, show w ≤ 2 * w * h by omega, show h ≤ 2 * w * h - w by omega]; ring
   have hVE : Fintype.card (ORV w h) + (2 * w * h - w - h) = 3 * w * h - w - h := by

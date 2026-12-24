@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransferCovariance
+import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 
 /-!
 # Uniqueness of the gauge on an edge up to a scalar

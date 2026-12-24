@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Fintype.Fin
-public import Mathlib.Tactic.FinCases
-public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-public import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusStateTranslationInvariant
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import TNLean.PEPS.Graph.Torus.TorusSingletonRegion
+import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
 
 /-!
 # Four-leg coordinates, repeated tensors and the local translation orbit

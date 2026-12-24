@@ -5,8 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Simple.HayashiSectorComparison
-public import QICLean.Algebra.Matrix.MatrixReindex
+public import TNLean.MPS.Operator.Defs
 
 /-!
 # Physical-sector factorizations of simple MPO tensors

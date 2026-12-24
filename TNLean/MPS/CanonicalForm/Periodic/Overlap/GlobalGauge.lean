@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Irreducible.Periodic
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+public import QICLean.Algebra.Hermitian.OrthogonalProjection
+public import TNLean.MPS.Tensor
+import QICLean.Algebra.Hermitian.CornerCompression
 
 /-!
 # Global-gauge construction for the periodic Fundamental Theorem

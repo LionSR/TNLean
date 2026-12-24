@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-
+public import QICLean.Channel.KrausMap.KrausAction
+public import TNLean.MPS.Tensor
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Correlations for normal MPS in the thermodynamic limit

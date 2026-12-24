@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocol
 public import TNLean.PEPS.Approximation.Frames.SheetStackReadoutCircuit
+import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
 
 /-!
 # The final reference vector `Ω ⊗ Ξ`

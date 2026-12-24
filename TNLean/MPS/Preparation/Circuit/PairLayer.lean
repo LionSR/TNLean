@@ -7,8 +7,7 @@ module
 
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockSites
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import TNLean.MPS.Transfer.RenormalizationFixedPoint.FixedPointPairState
+import QICLean.Circuit.Gate.PartialIsometryDilation
 
 /-!
 # Pair windows and the layer of entangled pairs

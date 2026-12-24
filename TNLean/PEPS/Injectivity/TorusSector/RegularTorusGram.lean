@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.DependentProducts
-public import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import TNLean.PEPS.Graph.Holonomy.RegularTorusBondCounting
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import QICLean.Algebra.Combinatorics.DependentProducts
+import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 
 /-!
 # Overlaps of actual regular torus closure states

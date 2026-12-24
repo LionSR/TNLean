@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
 public import TNLean.MPS.Examples.Dimer.RescalingStableLengthDependentRFP
 public import TNLean.MPS.Operator.Fusion.DensityOperatorSymmetry
+public import QICLean.Algebra.Hermitian.StateSymmetry
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 
 /-!
 # The rescaling-stable example `R`: strong `ZZ` and weak `XX` symmetry

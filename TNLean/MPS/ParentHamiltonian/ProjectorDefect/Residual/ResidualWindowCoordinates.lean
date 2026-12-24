@@ -8,7 +8,8 @@ module
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicResidualGroundSpace
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
 public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.Algebra.InstanceShortcuts
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Three-window coordinates for correlated residual boundaries

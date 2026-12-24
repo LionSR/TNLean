@@ -5,10 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalComparisonScalar
+public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGauge
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalEdgeGaugeFamily
 public import TNLean.PEPS.Injectivity.Normal.NormalSquareComparisonRegion
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.GaugeInjectivityBoundaryCoupling
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFromAbsorbed
+import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ScalarExtraction
 
 /-!
 # The unconditional normal PEPS Fundamental Theorem on the open square lattice

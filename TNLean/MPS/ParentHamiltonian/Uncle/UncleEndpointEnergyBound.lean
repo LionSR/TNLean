@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialPinnedWalls
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleTrialTransferNorm
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicRestrictionNorm
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The actual finite two-wall trial has linear energy

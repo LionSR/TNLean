@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
-public import TNLean.PEPS.FundamentalTheorem.Injective.EndOperationComposition
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # Two-injective-tensor comparison for PEPS

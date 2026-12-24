@@ -7,7 +7,8 @@ module
 
 public import TNLean.Network.DependentBond.DependentBondNetwork
 public import TNLean.Algebra.GInjective
-public import QICLean.Representation.Character.TensorProduct
+public import QICLean.Representation.Character.Delta
+import QICLean.Representation.Character.TensorProduct
 
 /-!
 # Canonical projector contractions with different bond dimensions

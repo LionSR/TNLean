@@ -6,7 +6,15 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
-public import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Preparation.BlockSum.NonNormalCanonicalForm
+public import TNLean.MPS.Preparation.Polar.BondEmbedding
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import QICLean.Channel.Choi.OperatorNormFrobenius
+import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
+import TNLean.MPS.Preparation.BlockSum.DiagonalPolar
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 
 /-!
 # Overlaps for a direct sum of blocks with overlapping states

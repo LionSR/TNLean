@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
+public import QICLean.Entropy.Renyi.VonNeumannBound
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionSupport
 
 /-!
 # An entropy bound for regular G-injective cuts

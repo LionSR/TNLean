@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-public import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Algebra.Combinatorics.IndexInduction
+import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 
 /-!
 # The pure particle projector at its matching periodic volume

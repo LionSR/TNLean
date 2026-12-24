@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellExteriorCollar
+import Mathlib.Topology.Metrizable.Uniformity
 
 /-!
 # Connectivity of occupied integer cells through their contacts

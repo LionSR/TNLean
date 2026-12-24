@@ -6,10 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Party.Original.Density
-public import QICLean.Channel.PartialTrace.BasisInvariance
-public import QICLean.Analysis.TraceNorm.SubnormalizedPureStateError
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Finset.Sort
 
 /-!
 # Physical block coordinates of the terminal chain registers

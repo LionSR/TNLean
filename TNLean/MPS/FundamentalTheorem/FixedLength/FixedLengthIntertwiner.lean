@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeSpan
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Module.BipartiteSumUniqueness
-public import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Module.BipartiteSumUniqueness
+import TNLean.MPS.FundamentalTheorem.FixedLength.QuadraticReconstruction
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # The fixed-length intertwiner of the PGVWC07 uniqueness theorem

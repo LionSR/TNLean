@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ArbitraryTensor
+import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 
 /-!
 # Distributing a family of blocks over several tensors

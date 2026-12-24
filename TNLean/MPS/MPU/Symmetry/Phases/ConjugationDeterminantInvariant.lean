@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
-public import TNLean.MPS.Operator.Unitary.Simple
-public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import QICLean.Analysis.Isometry.ConjugationDeterminant
+import TNLean.MPS.MPU.Symmetry.Phases.StandardFormPathContinuity
+import TNLean.MPS.MPU.Symmetry.Phases.SymmetryPathCriterion
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # The determinant invariant of conjugation symmetry

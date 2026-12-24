@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Network.DependentBond.DependentNetworkColumn
 public import TNLean.PEPS.Tensor.Network.Defs
-public import QICLean.Analysis.TraceNorm.ColumnSelection
+public import QICLean.Analysis.Norm.SchattenNorm
+import QICLean.Analysis.TraceNorm.ColumnSelection
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Extracting one ket column from an operator tensor network
@@ -51,7 +53,6 @@ noncomputable section
 open scoped BigOperators Matrix
 
 namespace TNLean.PEPS.Approximation
-open TNLean.Network
 
 section SimpleGraph
 

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
-public import TNLean.PEPS.Tensor.Region.RegionTransport
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Family
+public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # The uniform interior-bond product of the staircase windows under translation invariance

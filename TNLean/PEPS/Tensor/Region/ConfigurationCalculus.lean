@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Piecewise calculus for PEPS virtual configurations

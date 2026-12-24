@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Physical renormalization of four elementary quantum-double tensors

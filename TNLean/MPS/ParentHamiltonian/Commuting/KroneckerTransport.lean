@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
 public import QICLean.Algebra.Combinatorics.TupleEquiv
+public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
 
 /-!
 # Three-site transport of commuting pair matrices

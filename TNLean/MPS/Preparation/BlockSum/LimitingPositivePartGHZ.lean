@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
 public import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
-public import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.MPS.CanonicalForm.FixedPointApproximation.SecondOrderOverlap
+public import TNLean.MPS.Preparation.BlockSum.OverlappingBlockGram
+public import TNLean.MPS.Preparation.Polar.BondEmbedding
+import TNLean.MPS.Preparation.BlockSum.OverlappingBlockOverlap
+import TNLean.MPS.Preparation.BlockSum.SectorCopyCoordinates
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.Preparation.BlockSum.OrthogonalBlockSum
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Periodic vector and GHZ form of the limiting positive-part tensor

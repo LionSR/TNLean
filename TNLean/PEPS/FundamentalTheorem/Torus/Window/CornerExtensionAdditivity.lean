@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionTransitivity
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SingleBondPair
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.WindowExtension
 public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionTransitivity
 
 /-!
 # Additivity of the corner extension and the kernel reduction of the cancellation

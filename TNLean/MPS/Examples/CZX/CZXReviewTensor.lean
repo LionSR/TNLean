@@ -5,9 +5,14 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.CZX.CZXUnitary
-public import TNLean.MPS.Examples.CZX.CZXSquare
 public import TNLean.MPS.Examples.CZX.CZXNormalizationAudit
+public import QICLean.Algebra.Matrix.MonomialMatrix
+public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Examples.CZX.CZXTensor
+public import TNLean.MPS.Tensor.Chain.BinaryPhase
+import TNLean.MPS.Examples.CZX.CZXUnitary
+import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # The CZX matrix product unitary of the review: the tensor and its square

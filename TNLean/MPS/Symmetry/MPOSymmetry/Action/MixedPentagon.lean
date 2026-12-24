@@ -6,13 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryDecomposition
-public import TNLean.MPS.Operator.Fusion.BoundaryZipper
-public import TNLean.MPS.Operator.BoundaryActionTreeEntries
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-public import TNLean.MPS.Operator.Fusion.CompleteZipperFusion
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
-public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionMixedOrientation
-public import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryBlocked
+public import TNLean.MPS.Operator.Boundary.BoundaryClosedness
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionMixedOrientation
+import TNLean.MPS.Symmetry.MPOSymmetry.Action.TriangularBoundaryBlocked
+import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
 
 /-!
 # The auxiliary fusion comparison is the actual action L matrix

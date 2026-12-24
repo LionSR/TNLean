@@ -5,19 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.InstanceShortcuts
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
-public import QICLean.Analysis.Projection.InjectiveRangeProjector
-public import Mathlib.Topology.Order.Basic
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.DFinsupp
-public import QICLean.Analysis.Projection.OverlapMatrix
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import QICLean.Analysis.Projection.ProjectorSumConvergence
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryCrossObservableCompression
+import QICLean.Analysis.Projection.ProjectorSumConvergence
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
 
 /-!
 # Scalar compression of an interior observable to a primitive MPS ground space

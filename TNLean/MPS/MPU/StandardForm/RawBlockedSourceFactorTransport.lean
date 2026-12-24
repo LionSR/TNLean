@@ -5,9 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
-public import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
+public import TNLean.MPS.MPU.StandardForm.TwoSidedSourceFactors
+public import TNLean.MPS.MPU.StandardForm.VirtualSourceFactorTransport
 public import TNLean.MPS.MPU.StandardForm.SelectedSourceGateVirtualGauge
+public import TNLean.MPS.MPU.StandardForm.RawBlockedReducedCFII
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.MPU.Index.GeneralIndexContinuity
+import TNLean.MPS.MPU.Simple.RectangularSourceRanks
 
 /-!
 # Raw blocked two-sided $(L, R)$-weighted source-factor and gate transport

@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
-public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
 
 /-!
 # Spectator-indexed boundary maps for overlapping MPS windows

@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Entropy.Surprisal.FilterMoment
-public import QICLean.Spectral.Eigenvalue.GlobalGap
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # The product of the two marginals across a cut

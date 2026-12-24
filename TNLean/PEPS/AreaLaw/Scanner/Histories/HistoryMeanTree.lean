@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryWeights
-public import QICLean.Channel.OperatorMean.Derivative
-public import Mathlib.Data.Fintype.EquivFin
+public import QICLean.Channel.OperatorMean.Defs
+public import Mathlib.Tactic.Linter.HaveILetI
+import QICLean.Channel.OperatorMean.Derivative
 
 /-!
 # Recursive mean trees for actual scanner histories

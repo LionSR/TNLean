@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.AreaLawTheorem
-public import QICLean.ManyBody.Sites.Template.CutBoundary
 public import QICLean.ManyBody.Hamiltonian.GroundSpace
-public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
+public import QICLean.ManyBody.Hamiltonian.Models
+public import QICLean.ManyBody.Sites.Lattice.IntegerRectangle
+import TNLean.PEPS.AreaLaw.AreaLawTheorem
+import QICLean.ManyBody.Sites.Template.CutBoundary
+import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 
 /-!
 # Linear entropy bounds for safe rectangles

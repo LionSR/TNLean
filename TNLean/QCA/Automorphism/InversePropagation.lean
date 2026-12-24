@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.Automorphism.FinitePropagation
-public import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 public import TNLean.QCA.Automorphism.TranslationCovariance
+import TNLean.QCA.QuasiLocal.SiteQuasiLocalCommutant
 
 /-!
 # Inverse propagation of quasi-local automorphisms

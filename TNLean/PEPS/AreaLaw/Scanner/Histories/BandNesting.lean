@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
-public import Mathlib.Tactic.Linarith
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+import TNLean.PEPS.AreaLaw.Scanner.Histories.ChargeAncestry
 
 /-!
 # Cross-band nesting of actual physical partitions

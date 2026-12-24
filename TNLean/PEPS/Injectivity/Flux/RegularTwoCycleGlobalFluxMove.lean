@@ -5,15 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
 public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleConjugation
-public import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
-public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
-public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCyclePhysicalFluxMove
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
+import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
 
 /-!
 # The global contraction consequence of the two-cycle flux operation

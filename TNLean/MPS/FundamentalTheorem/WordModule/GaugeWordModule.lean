@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 public import TNLean.MPS.Operator.Fusion.ZipperUniqueness
-public import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
+import QICLean.Algebra.StarSubalgebra.StarClosedSemisimple
+import Mathlib.Analysis.CStarAlgebra.Classes
 
 /-!
 # Gauges give isomorphic word modules
@@ -87,6 +87,7 @@ theorem isSemisimpleModule_wordModule_of_conjTranspose_mem_adjoin (B : MPTensor 
   let S : StarSubalgebra ℂ (Matrix (Fin D) (Fin D) ℂ) :=
     { Algebra.adjoin ℂ (Set.range B) with star_mem' := hstarA _ }
   have := S.isSemisimpleModule
+  have : IsScalarTower ℂ S.toSubalgebra (Fin D → ℂ) := S.toSubalgebra.isScalarTower_mid
   rw [isSemisimpleModule_iff]
   refine ⟨fun K => ?_⟩
   set e : B.WordModule ≃ₗ[ℂ] (Fin D → ℂ) := B.wordRep.asModuleEquiv with he

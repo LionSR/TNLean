@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Approximation.Local.AssembledWindows
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import QICLean.Analysis.Norm.SchattenNorm
 
 /-!
 # Window scale and the finite-square cases

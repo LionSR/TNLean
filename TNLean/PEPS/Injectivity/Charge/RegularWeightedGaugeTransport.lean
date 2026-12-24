@@ -7,9 +7,8 @@ module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphInsertedBondState
 public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
-public import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
-public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
 public import TNLean.PEPS.Injectivity.Regular.RegularSweptPatchDeformation
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
 
 /-!
 # Actual regular contractions with arbitrary diagonal bond weights

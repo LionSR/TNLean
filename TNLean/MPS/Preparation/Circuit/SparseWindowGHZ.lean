@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Circuit.SparseRegisterPadding
-public import QICLean.Circuit.Model.Measurement
+import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Constant-depth coherent GHZ preparation on sparse registers

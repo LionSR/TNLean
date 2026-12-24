@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficientExpansion
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockedRegionLeftInverse
+public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
 
 /-!
 # The region-level absorbed plain equality from the per-edge conjugation identity

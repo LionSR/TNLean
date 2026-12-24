@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Network.EdgeInsertedCoefficient
-public import TNLean.PEPS.Tensor.Network.VirtualInsertion
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import TNLean.PEPS.Tensor.Network.EdgeInsertedCoefficient
+public import TNLean.PEPS.Tensor.Network.VirtualInsertion
 
 /-!
 # Gauge action for the injective PEPS Fundamental Theorem

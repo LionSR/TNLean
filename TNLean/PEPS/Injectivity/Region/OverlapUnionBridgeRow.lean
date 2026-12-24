@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Region.OverlapUnionGeometry
+public import TNLean.PEPS.Injectivity.Region.DisjointUnion
 
 /-!
 # The overlapping union lemma: the P₀-outer bridge and the closure

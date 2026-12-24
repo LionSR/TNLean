@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Expected nonnegative cost of actual charge moves

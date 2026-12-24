@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphOrientedCoordinateTransport
 public import TNLean.PEPS.ParentHamiltonian.SemiRegular.GraphBondFamilyRegionBlocks
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionPhysicalGroundSpaceTransport
 
 /-!
 # Canonical parent transport with arbitrary edge orientations

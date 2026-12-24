@@ -6,11 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Ising.IsingDimension
-public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
-public import TNLean.MPS.Examples.Ising.IsingTensors
-public import TNLean.MPS.Operator.Periodic.BondSimilarity
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Operator.Periodic.BondSimilarity
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
 
 /-!
 # Ising string-net: the source's G-symbol tensors and the F-symbol blocks

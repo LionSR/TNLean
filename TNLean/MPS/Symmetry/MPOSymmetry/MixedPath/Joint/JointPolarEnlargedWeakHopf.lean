@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Boundary.NonunitalWeakHopfRepresentation
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalEmbedding
-public import TNLean.MPS.Symmetry.GappedPath.PhysicalIsometricGapTransport
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointNonunitalEnlargedWeakHopf
+import TNLean.MPS.Symmetry.MPOSymmetry.OperatorInstances
 
 /-!
 # Polar-to-original ambient nonunital weak-Hopf realization for multi-block `jointMixedMPO`

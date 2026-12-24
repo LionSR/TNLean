@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
 public import TNLean.PEPS.Approximation.Guides.DyadicConicalFootprints
+import TNLean.PEPS.Approximation.Guides.DyadicBlockFootprints
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Topology.MetricSpace.IsometricSMul
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Footprint ratios of the sampled guides
@@ -388,10 +393,12 @@ theorem abs_sub_max_floor_mul_le {s x y : ℝ} (hs : 0 < s) (hne : ⌊x / s⌋ �
   rcases (by omega : ⌊x / s⌋ = ⌊y / s⌋ + 1 ∨ ⌊y / s⌋ = ⌊x / s⌋ + 1) with e | e
   · rw [max_eq_left (by omega), abs_le]
     have e' : (⌊x / s⌋ : ℝ) = ⌊y / s⌋ + 1 := by exact_mod_cast e
-    constructor <;> nlinarith only [hx, hxy, hyx, hs, hy', e']
+    have hs' := congrArg (· * s) e'
+    constructor <;> linarith only [hx, hxy, hyx, hy', hs']
   · rw [max_eq_right (by omega), abs_le]
     have e' : (⌊y / s⌋ : ℝ) = ⌊x / s⌋ + 1 := by exact_mod_cast e
-    constructor <;> nlinarith only [hy, hyx, hs, hx', hxy, e']
+    have hs' := congrArg (· * s) e'
+    constructor <;> linarith only [hy, hyx, hx', hxy, hs']
 
 /-- A reading of a block guide carries the label of a block on its open interior.
 
@@ -425,18 +432,16 @@ theorem IsDisplacedReading.blockCorner_mem_closure {ι : Type*} {s : ℝ} (hs : 
   have hτ0 : 0 < τ := by positivity
   have hτε : τ < ε := by have := min_le_left ε s; linarith only [hτ, hτ0, this]
   have hτs : τ < s := by have := min_le_right ε s; linarith only [hτ, hτ0, this]
-  have ha : a = A - 1 ∨ a = A := by omega
-  have hb : b = B - 1 ∨ b = B := by omega
-  set y : ℝ × ℝ := (s * A + ((a - A : ℤ) + 1 / 2) * τ, s * B + ((b - B : ℤ) + 1 / 2) * τ)
-  refine ⟨y, hg'.blockGuide_eq_of_mem hs ?_, ?_⟩
-  · rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;>
-      refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> simp only [y] <;> push_cast <;>
-      linarith only [hτ0, hτs]
-  · rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
-    simp only [blockCorner, y]
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> push_cast <;>
-      refine max_lt ?_ ?_ <;> rw [abs_lt] <;> constructor <;> linarith only [hτ0, hτε]
-
+  have coord {C c : ℤ} (h₁ : C - 1 ≤ c) (h₂ : c ≤ C) :
+      s * C + ((c - C : ℤ) + 1 / 2) * τ ∈ Ioo (s * c) (s * (c + 1)) ∧
+        dist (s * C + ((c - C : ℤ) + 1 / 2) * τ) (s * C) < ε := by
+    rw [Real.dist_eq, add_sub_cancel_left, abs_lt, mem_Ioo]
+    rcases (by omega : c = C - 1 ∨ c = C) with rfl | rfl <;> push_cast <;>
+      refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith only [hτ0, hτs, hτε]
+  refine ⟨(s * A + ((a - A : ℤ) + 1 / 2) * τ, s * B + ((b - B : ℤ) + 1 / 2) * τ),
+    hg'.blockGuide_eq_of_mem hs ⟨(coord ha₁ ha₂).1, (coord hb₁ hb₂).1⟩, ?_⟩
+  rw [dist_comm, Prod.dist_eq]
+  exact max_lt (coord ha₁ ha₂).2 (coord hb₁ hb₂).2
 
 /-- The block indices of two points closer than the side differ by at most one in each
 coordinate.

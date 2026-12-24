@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.SingleBondPair
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.StaircaseChaining
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowRegion
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The single-crossing geometry of the staircase end pair

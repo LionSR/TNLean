@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.CZX.CZXOpenRegion
-public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 public import TNLean.PEPS.Tensor.Region.RegionTransport
+public import TNLean.PEPS.Graph.Torus.TorusTranslation
+import TNLean.PEPS.Graph.Region.EdgeScalarSolve
+import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
 
 /-!
 # Simple dual boundaries on the discrete torus for the CZX PEPS

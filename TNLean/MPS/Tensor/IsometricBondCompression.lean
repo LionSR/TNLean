@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
 
 /-!
 # Boundary vectors under isometric bond compression

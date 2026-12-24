@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
-public import Mathlib.Logic.Equiv.Prod
 
 /-!
 # Local operators on the invariant regular boundary

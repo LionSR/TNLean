@@ -5,16 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.Algebra.ComplexOfInt
-public import TNLean.MPS.Tensor.Physical.Blocking
-public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.Symmetry.StringOrder.StringOrder
 public import TNLean.MPS.Examples.GHZ.GHZ
 public import QICLean.Representation.ZMod2Representation
-public import QICLean.Analysis.Real.ComplexSqrt
 public import QICLean.Algebra.Cohomology.CocycleCohomology
-public import QICLean.Algebra.Hermitian.MatrixScalarIdentity
 public import TNLean.MPS.CanonicalForm.Correlation.ZeroCorrelationLength
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.Symmetry.StringOrder.StringOrder
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Hermitian.MatrixScalarIdentity
+import QICLean.Kraus.Transfer
 
 /-!
 # Cluster state as a Matrix Product State

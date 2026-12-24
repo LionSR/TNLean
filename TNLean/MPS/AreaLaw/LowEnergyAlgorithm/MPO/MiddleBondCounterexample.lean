@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongFullChain
-public import Mathlib.Data.Nat.Sqrt
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PingPongCoreLowerBound
 
 /-!
 # Exponential refutation of the printed `B ^ k` middle bond bound for `B ≥ 2`

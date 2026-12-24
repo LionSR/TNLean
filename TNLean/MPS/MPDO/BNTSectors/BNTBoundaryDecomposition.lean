@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTProjectorSelection
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
-public import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
+public import TNLean.MPS.CanonicalForm.SimpleMPO.CommonWeightAbsorption
+public import QICLean.Algebra.Matrix.MatrixTracePairing
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.Tensor.DirectSum.BoundaryDecomposition
 
 /-!
 # Virtual boundaries of canonical BNT sums

@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.Margolus.MargolusUnitaryGates
-public import TNLean.QCA.Automorphism.TranslationCovariance
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The actual alternating rule on every even-pair observable

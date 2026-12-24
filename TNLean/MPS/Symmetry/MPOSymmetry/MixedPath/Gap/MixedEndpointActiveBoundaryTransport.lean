@@ -6,6 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointBoundaryFactors
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Operator.Defs
 
 /-!
 # Common-core coordinates for the active extended endpoint support

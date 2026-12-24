@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 public import TNLean.PEPS.FundamentalTheorem.Injective.VertexScalars
-public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 
 /-!
 # Fundamental Theorem for normal PEPS

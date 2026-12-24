@@ -6,6 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicWallSlopes
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.MulAction
+import Mathlib.Order.Interval.Set.Infinite
+import Mathlib.Analysis.Normed.Group.Continuity
+import Mathlib.Analysis.Normed.Module.Basic
+import Mathlib.Analysis.Normed.Order.Lattice
 
 /-!
 # Conical guides with walls on lines

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedSampling
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.ExpectedMoveCost
 
 /-!
 # Expected move cost for truncated designated supports

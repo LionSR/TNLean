@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycle
 public import TNLean.MPS.Operator.ReductionComposition
-public import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MPOProduct
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Algebra.Cohomology.GroupCohomologyDegreeThree
+public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
+import QICLean.Algebra.Cohomology.ScalarThreeCocycle
+import TNLean.MPS.FundamentalTheorem.Reduction.ReductionResidualComposition
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # The anomaly three-cocycle of a group of matrix product operators

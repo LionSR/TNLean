@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Dual
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
-public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.RepresentationTheory.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import Mathlib.LinearAlgebra.Matrix.Dual
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
 
 /-!
 # Representations in orthonormal coordinates

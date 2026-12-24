@@ -5,19 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Data.Fin.VecNotation
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.Ring
-public import QICLean.Spectral.Filter.EnergyTruncation
-public import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
-public import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
-public import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
-public import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
-public import QICLean.Spectral.LowEnergy.Cluster
+public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Analysis.Order.LowEnergyPerturbation
-public import QICLean.Analysis.Real.ExplicitThresholds
+import QICLean.ManyBody.Hamiltonian.DisjointRegionalGround
+import QICLean.ManyBody.Hamiltonian.Chain.RegionalTruncation
+import QICLean.Spectral.LowEnergy.Cluster
+import QICLean.Analysis.Real.ExplicitThresholds
+import QICLean.ManyBody.Hamiltonian.Chain.ConsecutiveRegions
+import QICLean.Spectral.Eigenvalue.GroundEnergyBounds
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 
 /-!
 # Five-region clipping at an independent energy cutoff

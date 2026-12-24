@@ -5,11 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Collar.Scales.Budgets
-public import QICLean.ManyBody.Entropy.MutualInformationPerturbation
-public import QICLean.ManyBody.Entropy.Typical.CompressedTypicalSiteCoordinates
 public import TNLean.PEPS.AreaLaw.Collar.Defs
-public import TNLean.PEPS.AreaLaw.Collar.Scales.SourceDensityScale
 
 /-!
 # The actual rough budget has the source entropy power

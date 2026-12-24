@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import TNLean.MPS.MPU.Circuit.ControlledTargetGivens
 public import TNLean.MPS.MPU.Circuit.ControlledTargetArctanRange
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Fixed-width extraction of complex phases

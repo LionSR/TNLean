@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
 public import QICLean.Analysis.Real.CycleLaplacianFourier
+public import QICLean.ManyBody.Sites.OneMagnon
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Thermodynamic gaplessness of the critical PVBS parent

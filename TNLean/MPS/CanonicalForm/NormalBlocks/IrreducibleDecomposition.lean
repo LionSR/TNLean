@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
-public import TNLean.MPS.Transfer.Irreducible.PerronGauge
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+import TNLean.MPS.Tensor.DirectSum.IrreducibleDecomposition
+import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
+import TNLean.MPS.Tensor.DirectSum.InvariantSubspaceDecomp
+import Mathlib.Analysis.Matrix.Order
 
 /-!
 # Canonical form existence reductions from the source proofs

@@ -7,10 +7,13 @@ module
 
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientBlocks
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalRecovery
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Channel.TraceNormContractivity
-public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
-public import TNLean.MPS.Operator.Product.BlockOp
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Channel.TraceNormContractivity
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Analysis.FunctionalCalculus.CfcConjugation
+import QICLean.Analysis.TraceNorm.TraceNormAbs
 
 /-!
 # The CPSV16 blocking-channel obstruction after physical embedding

@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
 public import TNLean.MPS.FundamentalTheorem.OperatorGroup.PermutedBlocks
+import QICLean.Algebra.Cohomology.ScalarThreeCocycleCyclicInvariant
+import TNLean.MPS.Operator.ActionTensorReduction
+import TNLean.MPS.Tensor.Reduction.ReductionResidual
+import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Domain walls between blocks permuted by a group of matrix product operators

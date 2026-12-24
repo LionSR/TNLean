@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.LocalAlgebra.Translation
-public import TNLean.QCA.QuasiLocal.QuasiLocal
+public import TNLean.QCA.QuasiLocal.SiteQuasiLocal
 
 /-!
 # Translations of algebraic-local observables

@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
 public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Rigidity of the non-Cartesian sector tensor

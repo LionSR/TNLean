@@ -7,8 +7,8 @@ module
 
 public import QICLean.Representation.Character.Twirl
 public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
-public import Mathlib.LinearAlgebra.Contraction
-public import Mathlib.LinearAlgebra.TensorProduct.Matrix
+public import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.LinearAlgebra.TensorProduct.Matrix
 
 /-!
 # Independent operator sums over simultaneous conjugacy classes

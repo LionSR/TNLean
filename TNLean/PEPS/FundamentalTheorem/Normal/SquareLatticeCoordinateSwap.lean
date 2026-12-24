@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.Region.UnionClosure
-public import TNLean.PEPS.Tensor.Region.RegionTransport
-public import TNLean.PEPS.Tensor.Region.CrossingEdge
 public import TNLean.PEPS.Injectivity.Normal.NormalEdgeBlockingTranslated
+public import TNLean.PEPS.Injectivity.Region.UnionClosure
+public import TNLean.PEPS.Tensor.Region.CrossingEdge
+public import TNLean.PEPS.Tensor.Region.RegionTransport
 
 /-!
 # Coordinate swap on finite square lattices
