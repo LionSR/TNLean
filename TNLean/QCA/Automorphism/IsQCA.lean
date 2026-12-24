@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.Automorphism.FinitePropagation
-public import TNLean.QCA.Automorphism.InversePropagation
 public import TNLean.QCA.Automorphism.TranslationCovariance
+import TNLean.QCA.Automorphism.InversePropagation
 
 /-!
 # One-dimensional quantum cellular automata

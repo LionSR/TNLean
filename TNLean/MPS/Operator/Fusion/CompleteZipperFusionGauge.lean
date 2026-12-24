@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.KroneckerEmbed
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
 
 /-!
 # Gauge covariance of the complete zipper F-matrices

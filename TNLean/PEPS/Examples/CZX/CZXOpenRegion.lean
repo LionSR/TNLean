@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
-public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
-public import TNLean.PEPS.Tensor.Region.RegionPhysicalMap
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
+public import TNLean.PEPS.Examples.CZX.CZX
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
+import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
 
 /-!
 # Actual open-region coefficients of the CZX tensor

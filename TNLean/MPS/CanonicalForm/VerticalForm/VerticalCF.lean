@@ -7,11 +7,10 @@ module
 
 public import TNLean.Algebra.OrthogonalSectors
 public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
-public import TNLean.MPS.Operator.PairAlphabet
 public import TNLean.MPS.Operator.Product.BlockOp
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Vertical canonical form of matrix product operator tensors

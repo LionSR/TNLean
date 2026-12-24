@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRWordCircuit
+import Std.Tactic.BVDecide.Normalize.BitVec
 
 /-!
 # Rotation angles from signed QR words

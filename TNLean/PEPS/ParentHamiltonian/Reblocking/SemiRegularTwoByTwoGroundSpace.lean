@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
-public import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
-public import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
+import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
 
 /-!
 # Parent ground-space conjugation and non-abelian dichotomy for semi-regular `2 × 2` RG

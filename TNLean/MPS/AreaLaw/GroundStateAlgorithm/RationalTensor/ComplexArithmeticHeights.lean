@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalGramContractionCost
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Rational heights inside counted complex arithmetic

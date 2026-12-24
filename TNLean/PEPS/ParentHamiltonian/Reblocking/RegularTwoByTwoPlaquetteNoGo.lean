@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoInhomogeneousUnitary
+public import TNLean.PEPS.ParentHamiltonian.Reblocking.RegularTwoByTwoExcitedSpectrum
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Canonical plaquette-projector no-go theorems for `2 × 2` regular PEPS renormalization
@@ -236,7 +237,7 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
         Finset.sum_const_zero]) (by simp only [Finset.mem_univ,
         not_true_eq_false, ↓reduceIte, one_mul, Finset.sum_ite_eq, mul_eq_zero,
         IsEmpty.forall_iff]),
-        Finset.sum_eq_single r (fun r' _ hr' ↦ by simp [Ne.symm hr']) (by simp)]
+        Fintype.sum_eq_single r (fun r' hr' ↦ by simp [Ne.symm hr'])]
       have hc₀' : Hc c c₀ = 0 := by simpa [Matrix.mulVec_single_one] using congrFun hc₀ c
       simp [hc₀']
     have h1Hanc_v : Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc *ᵥ v =
@@ -244,7 +245,7 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
       funext ⟨c, r⟩
       simp only [Matrix.mulVec, dotProduct, Matrix.kroneckerMap_apply, Fintype.sum_prod_type, v,
         Matrix.one_apply, ite_mul, one_mul, zero_mul]
-      rw [Finset.sum_eq_single c (fun c' _ hc' ↦ by simp [Ne.symm hc']) (by simp)]
+      rw [Fintype.sum_eq_single c (fun c' hc' ↦ by simp [Ne.symm hc'])]
       by_cases hc : c = c₀ <;> simp [hc]
     rw [heq, Matrix.add_mulVec, hHc1_v, zero_add, h1Hanc_v] at hq
     have hdot :
@@ -252,7 +253,7 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
         star ξ ⬝ᵥ (Hanc *ᵥ ξ) := by
       simp only [dotProduct, Pi.star_apply, v, Fintype.sum_prod_type, star_mul', apply_ite star,
         star_one, star_zero]
-      rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by simp [hc]) (by simp)]; simp
+      rw [Fintype.sum_eq_single c₀ (fun c hc ↦ by simp [hc])]; simp
     rwa [hdot] at hq
   have h1Hanc_psd : (Matrix.kroneckerMap (· * ·) (1 : Matrix C C ℂ) Hanc).PosSemidef :=
     Matrix.PosSemidef.one.kronecker hHanc_psd
@@ -294,7 +295,7 @@ theorem exists_ancillaGroundState_of_unitary_conj_tensorSum
     have h2 : star ψ₀ ⬝ᵥ ψ₀ = star Ω.ofLp ⬝ᵥ Ω.ofLp := by
       rw [hψ₀_prod]; simp only [dotProduct, Pi.star_apply, Fintype.sum_prod_type,
         physicalStateProduct, EuclideanSpace.basisFun_apply, star_mul']
-      rw [Finset.sum_eq_single c₀ (fun c _ hc ↦ by simp [hc]) (by simp)]; simp
+      rw [Fintype.sum_eq_single c₀ (fun c hc ↦ by simp [hc])]; simp
     have h3 : RCLike.re (star Ω.ofLp ⬝ᵥ Ω.ofLp) = 1 := by
       simpa using congrArg Complex.re (h2.symm.trans h1)
     rw [Matrix.re_star_dotProduct_self_eq_norm_sq] at h3; simpa only [sq_eq_one_iff,
@@ -610,8 +611,8 @@ theorem not_exists_unitary_conj_plaquetteProjector_two_by_two
     simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
       smul_eq_mul, vF, physicalStateProduct, EuclideanSpace.basisFun_apply, ZeroMemClass.coe_zero,
       Pi.zero_apply] at hval
-    rw [Finset.sum_eq_single σ (fun τ _ hτ ↦ by
-      simp [show σ.val ≠ τ.val from fun h ↦ hτ (Subtype.ext h.symm)]) (by simp)] at hval
+    rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by
+      simp [show σ.val ≠ τ.val from fun h ↦ hτ (Subtype.ext h.symm)])] at hval
     have h1 : (EuclideanSpace.single σ.val (1 : ℂ)).ofLp σ.val = 1 := by simp
     rw [h1, one_mul] at hval; exact (mul_eq_zero.mp hval).resolve_right hr
   have hlow : d ^ 4 - 1 ≤ Module.finrank ℂ F4 := by
@@ -918,7 +919,7 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
       simp only [Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply, Fintype.sum_prod_type,
         vψ, physicalStateProduct, EuclideanSpace.basisFun_apply, M,
         twoByTwoDepthOneRenormMatrix_apply, hΩ_prod]
-      rw [Finset.sum_eq_single σc (fun σ' _ hσ' ↦ by simp [hσ']) (by simp)]
+      rw [Fintype.sum_eq_single σc (fun σ' hσ' ↦ by simp [hσ'])]
       have h1 : (EuclideanSpace.single σc (1 : ℂ)).ofLp σc = 1 := by simp
       simp only [h1, one_mul, star_prod, ← Finset.prod_mul_distrib]
       rw [← Fintype.prod_sum (fun v (r : Fin 3 → Fin d) ↦
@@ -926,8 +927,8 @@ theorem not_exists_depthOne_conj_plaquetteProjector {d : ℕ} [NeZero d] (hd : 2
       refine Finset.prod_congr rfl fun v _ ↦ ?_
       simp only [φ, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply]
       rw [← (twoByTwoBlockSplitEquiv (Fin d)).symm.sum_comp, Fintype.sum_prod_type,
-        Finset.sum_eq_single (σc v) (fun s' _ hs' ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [twoByTwoBlockSplitEquiv, hs']) (by simp)]
+        Fintype.sum_eq_single (σc v) (fun s' hs' ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [twoByTwoBlockSplitEquiv, hs'])]
       simp [twoByTwoBlockSplitEquiv]
     have h1 : (M * Hf * Mᴴ) *ᵥ vψ = (plaquetteEnergy w h σc : ℂ) • vψ := by
       rw [heq, hHc_diag]; exact tensorSum_diagonal_eigenvector _ hHancΩ σc

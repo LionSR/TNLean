@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.MPU.Representation.InverseCompatibleSourceFactors
 public import TNLean.MPS.MPU.Simple.TruncatedSymmetryGrowth
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # Inverse-compatible transport of truncated symmetries

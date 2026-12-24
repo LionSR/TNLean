@@ -6,10 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Plaquette.TorusJointFluxGeometry
-public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
-public import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
-public import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
+public import Mathlib.Algebra.Group.ConjFinite
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # A physical measurement of the joint flux of two adjacent plaquettes

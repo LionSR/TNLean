@@ -6,8 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
-public import TNLean.MPS.Operator.BoundaryActionTreeEntries
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.Operator.BoundaryActionTreeEntries
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.Operator.Boundary.BoundaryDecompositionIntertwining
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Rectangular transport between endpoint action trees

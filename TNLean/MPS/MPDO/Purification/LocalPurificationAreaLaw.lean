@@ -7,8 +7,8 @@ module
 
 public import QICLean.Entropy.StrongSubadditivity.MutualInformationDataProcessing
 public import TNLean.MPS.Operator.Periodic.LPDO
-public import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+import TNLean.MPS.MPDO.Purification.LocalPurificationRFP
 
 /-!
 # Mutual-information bound from a local purification

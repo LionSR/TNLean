@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Operator.Simple.SimpleLocalStructure
+public import TNLean.MPS.Operator.Simple.SimpleLocalInverseMaps
+import QICLean.Entropy.StrongSubadditivity.EntropyMarkovReverse
 
 /-!
 # Hayashi-sector comparison for simple MPDO tensors

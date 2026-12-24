@@ -5,8 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # Rectangular rank-at-most-two compression

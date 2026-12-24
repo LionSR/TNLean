@@ -6,14 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
-public import Mathlib.Analysis.CStarAlgebra.Matrix
-public import Mathlib.LinearAlgebra.DFinsupp
-public import QICLean.Analysis.Projection.OverlapMatrix
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.SpecificLimits.Basic
-public import QICLean.Analysis.Projection.ProjectorSumConvergence
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
+import QICLean.Analysis.Projection.ProjectorSumConvergence
 
 /-!
 # Sector projection sums for the aligned left residual window

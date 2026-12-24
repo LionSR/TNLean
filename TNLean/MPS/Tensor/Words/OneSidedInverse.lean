@@ -6,14 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Defs
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import QICLean.Kraus.NormalCommutant
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.Algebra.Module.Submodule.Range
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Kraus.Injectivity
+import QICLean.Kraus.NormalCommutant
+import TNLean.MPS.Tensor.Words.TracePairing
 
 /-!
 # One-sided inverse of an injective MPS tensor

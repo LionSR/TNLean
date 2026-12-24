@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCanonicalRigidity
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockZigzag
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockDoubleDualDuality
+import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Multi-Block Global Dimension Positivity (ENO 2005, Theorem 2.3)

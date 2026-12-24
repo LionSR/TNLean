@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Simple.AdjointSimpleContraction
-public import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.MPS.MPU.Simple.SourceYPhysicalContractions
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Normalization of the first source Y factor

@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
-public import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
-public import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
+public import QICLean.Channel.Choi.Rectangular
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+import QICLean.Channel.KrausMap.KrausRank
+import QICLean.Channel.PSDConeAutomorphism.CyclicCornerPerturbation
+import QICLean.Channel.PSDConeAutomorphism.MeasurementRankReduction
+import TNLean.MPS.FundamentalTheorem.Refinement.RefinableOfDivisible
 
 /-!
 # Root selection inside a linear family of channel roots

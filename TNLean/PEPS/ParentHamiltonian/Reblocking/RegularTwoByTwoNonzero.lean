@@ -6,9 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-public import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import TNLean.PEPS.Injectivity.GInjective.GIsometricSupportCoordinates
+import TNLean.PEPS.Injectivity.TorusSector.RegularTorusSectors
 
 /-!
 # Nonvanishing of the original fine and coarse regular PEPS

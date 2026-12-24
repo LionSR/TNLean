@@ -5,7 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Representation.InverseCompatibleComparisonUnitarity
+public import TNLean.MPS.MPU.Representation.InverseCompatibleCutComparison
+import TNLean.MPS.MPU.Representation.InverseCompatibleComparisonUnitarity
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Literal gates of the inverse-compatible decomposition

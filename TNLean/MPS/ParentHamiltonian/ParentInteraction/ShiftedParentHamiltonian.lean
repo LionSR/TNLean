@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CoefficientPairing
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # Hamiltonians that are a shifted multiple of a parent Hamiltonian

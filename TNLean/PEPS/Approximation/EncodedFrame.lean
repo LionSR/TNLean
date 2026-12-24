@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Placement.Basic
 public import TNLean.PEPS.Approximation.HoleEncoder
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Sites.Product.ProductVector
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.Norm.MatrixL2Contraction
 
 /-!
 # Encoded frames

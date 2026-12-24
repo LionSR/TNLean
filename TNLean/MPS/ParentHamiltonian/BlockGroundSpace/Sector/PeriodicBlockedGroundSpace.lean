@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import TNLean.MPS.CanonicalForm.Periodic.Blocking.StepOrbitSectors
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.Periodic.Blocking.IrreducibleFormBlocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 
 /-!
 # Open MPS spaces under periodic blocking

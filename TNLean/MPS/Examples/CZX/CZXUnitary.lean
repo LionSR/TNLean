@@ -7,9 +7,10 @@ module
 
 public import TNLean.MPS.Tensor.Chain.BinaryPhase
 public import QICLean.Algebra.Matrix.MonomialMatrix
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
-public import TNLean.MPS.Examples.CZX.CZXSquare
 public import TNLean.MPS.CanonicalForm.SimpleMPU.GroupRepresentation
+public import TNLean.MPS.Examples.CZX.CZXTensor
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
+import TNLean.MPS.Examples.CZX.CZXSquare
 
 /-!
 # CZX: unitarity and the square of the undecorated operator

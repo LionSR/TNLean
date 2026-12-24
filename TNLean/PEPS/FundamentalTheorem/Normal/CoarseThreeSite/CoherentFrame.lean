@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.CoarseThreeSite
-public import TNLean.PEPS.FundamentalTheorem.Normal.NormalFundamentalTheorem
-public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertionAlgebra
 public import TNLean.PEPS.Injectivity.Region.DisjointUnionSetup
 
 /-!

@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Data.Nat.Log
-public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-public import TNLean.MPS.Preparation.Tree.PolarMerge
+public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
+import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # The state of blocks of unequal lengths with measurements in depth `O(log q)`

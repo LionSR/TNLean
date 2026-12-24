@@ -5,9 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import Mathlib.LinearAlgebra.Matrix.Reindex
-public import QICLean.Kraus.Word
 public import TNLean.MPS.Tensor.Defs
 
 /-!

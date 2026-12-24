@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Operations
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import QICLean.Kraus.Wielandt.KrausIterateChoi
-public import QICLean.Kraus.WordSpan
-public import TNLean.MPS.FundamentalTheorem.Refinement.FaithfulBlockDecomp
+public import QICLean.Channel.KrausMap.KrausAction
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.RingTheory.PiTensorProduct
+import QICLean.Algebra.Matrix.MatrixAux
 
 /-!
 # Single-block `(d - 1, 1)`-compressed expansion and projection invariance
@@ -147,15 +145,38 @@ private theorem compressed_std_exists_isUnit_mem_sq {m : ℕ} (hm : 2 ≤ m)
   have hLX {X : Mat (m + 1)} (hX : X ∈ S₀) (r c : Fin (m + 1)) : (L * X) r c =
       Fin.lastCases (Fin.lastCases (p X) (vLin X) c)
         (fun i => Fin.lastCases (uLin X i) (fun _ => 0) c) r := by
+    have hlast (c) : (L * X) (Fin.last m) c = X (Fin.last m) c - α ⬝ᵥ fun i => X i.castSucc c := by
+      simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, L, Matrix.of_apply, ite_true,
+        Fin.snoc_castSucc, Fin.snoc_last, one_mul, Pi.neg_apply, neg_mul, dotProduct,
+        Finset.sum_neg_distrib]
+      exact neg_add_eq_sub _ _
+    have hcast (i : Fin m) (c) : (L * X) i.castSucc c = X i.castSucc c := by
+      simp only [Matrix.mul_apply, L, Matrix.of_apply, Fin.castSucc_ne_last, ite_false,
+        Matrix.one_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_castSucc, L, Matrix.one_apply, Fin.castSucc_ne_last,
-        hBlk X hX, uLin_apply, vLin_apply, dotProduct, p, sub_eq_add_neg, add_comm]
+      simp only [hlast, hcast, Fin.lastCases_last, Fin.lastCases_castSucc]
+    · rfl
+    · simp only [hBlk X hX, dotProduct, mul_zero, Finset.sum_const_zero, sub_zero, vLin_apply]
+    · rfl
+    · exact hBlk X hX i j
   have hYR {Y : Mat (m + 1)} (hY : Y ∈ S₀) (r c : Fin (m + 1)) : (Y * R) r c =
       Fin.lastCases (Fin.lastCases (q Y) (vLin Y) c)
         (fun i => Fin.lastCases (uLin Y i) (fun _ => 0) c) r := by
+    have hlast (r) : (Y * R) r (Fin.last m) =
+        Y r (Fin.last m) - (fun j => Y r j.castSucc) ⬝ᵥ β := by
+      simp only [Matrix.mul_apply, Fin.sum_univ_castSucc, R, Matrix.of_apply, ite_true,
+        Fin.snoc_castSucc, Fin.snoc_last, mul_one, Pi.neg_apply, mul_neg, dotProduct,
+        Finset.sum_neg_distrib]
+      exact neg_add_eq_sub _ _
+    have hcast (r) (j : Fin m) : (Y * R) r j.castSucc = Y r j.castSucc := by
+      simp only [Matrix.mul_apply, R, Matrix.of_apply, Fin.castSucc_ne_last, ite_false,
+        Matrix.one_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
     refine Fin.lastCases ?_ (fun i => ?_) r <;> refine Fin.lastCases ?_ (fun j => ?_) c <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_castSucc, R, Matrix.one_apply, Fin.castSucc_ne_last,
-        hBlk Y hY, uLin_apply, vLin_apply, dotProduct, q, sub_eq_add_neg, add_comm]
+      simp only [hlast, hcast, Fin.lastCases_last, Fin.lastCases_castSucc]
+    · rfl
+    · rfl
+    · simp only [hBlk Y hY, dotProduct, zero_mul, Finset.sum_const_zero, sub_zero, uLin_apply]
+    · exact hBlk Y hY i j
   have hLXYR {X Y : Mat (m + 1)} (hX : X ∈ S₀) (hY : Y ∈ S₀) :
       L * (X * Y) * R = diagonal (Fin.snoc (α := fun _ => ℂ) 0 (vLin X ⬝ᵥ uLin Y)) +
         vecMulVec (Fin.snoc (uLin X) (p X)) (Fin.snoc (vLin Y) (q Y)) := by
@@ -408,7 +429,7 @@ private theorem compressed_similarity_std {m : ℕ} (hm : 2 ≤ m) {S : Submodul
         fun h0 => bW.ne_zero 0 (Subtype.ext h0)
     exact Fin.lastCases hlast (Fintype.linearIndependent_iff.mp
       (bV.linearIndependent.map' V.subtype (Submodule.ker_subtype V)) (fun i => c i.castSucc)
-      (by simpa [hlast] using hc))
+      (by rwa [hlast, zero_smul, add_zero] at hc))
   obtain ⟨u, hu⟩ := hRunit; let c := conjAlgEquiv u
   refine ⟨c, fun U hU => ?_, ?_⟩
   · have hinj : Function.Injective (u : Mat (m + 1)).mulVecLin := fun _ _ hEq => by

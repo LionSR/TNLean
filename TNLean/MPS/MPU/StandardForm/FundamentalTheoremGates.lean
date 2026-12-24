@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
+public import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # The fundamental theorem of matrix product unitaries: gates, sufficiency

@@ -5,8 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedProjections
+public import Mathlib.Analysis.InnerProductSpace.Positive
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import QICLean.ManyBody.Hamiltonian.Martingale.NachtergaeleFullRangeEstimate
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.FixedAmbientMartingaleBound
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.OpenParentGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Spectral.Gap.EigenvalueGap
 
 /-!
 # Sparse grouped open-chain energy bounds

@@ -6,7 +6,8 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.Fibonacci.FibonacciStringNetUnit
-public import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.SparseEvaluation
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # Fibonacci string-net: fusion rules on both edge labels

@@ -8,12 +8,10 @@ module
 public import QICLean.Analysis.Norm.FrobeniusHilbert
 public import QICLean.Channel.Choi.RectangularChoi
 public import QICLean.Analysis.Projection.InjectiveRangeProjector
-public import QICLean.Kraus.Transfer
-public import TNLean.Algebra.InstanceShortcuts
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import QICLean.Kraus.MixedMap.Basic
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+import QICLean.Kraus.Transfer
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Gram operators for MPS ground-space maps

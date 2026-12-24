@@ -5,11 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Growth of the coefficient rank between two chain cuts

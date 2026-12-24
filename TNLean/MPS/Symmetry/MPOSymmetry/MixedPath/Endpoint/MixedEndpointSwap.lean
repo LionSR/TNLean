@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import QICLean.Algebra.Matrix.MatrixReindex
-public import QICLean.Algebra.Combinatorics.FinSum
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointEmbedding
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Exchanging the two mixed endpoint sectors

@@ -6,9 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
-public import QICLean.ManyBody.Sites.Lattice.Square
-public import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
-public import Mathlib.Logic.Equiv.Prod
+import QICLean.ManyBody.Sites.Lattice.Square
 
 /-!
 # Open-boundary contraction of a finite PEPS region

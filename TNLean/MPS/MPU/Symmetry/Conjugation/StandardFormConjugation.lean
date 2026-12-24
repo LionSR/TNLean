@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.ConjugationSymmetry
-public import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.MPS.MPU.StandardForm.EvenFamilySourceGauges
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import QICLean.Analysis.Isometry.UnitaryEntrywiseConjugation
+import TNLean.MPS.MPU.Simple.SourceFactorsPhysicalAdjoint
 
 /-!
 # Conjugation symmetry of a matrix product unitary in standard form

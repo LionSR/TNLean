@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.FanRuns
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.ElementarySideOpponents
-public import Mathlib.Analysis.Convex.Topology
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
+import Mathlib.Analysis.Convex.Between
 
 /-!
 # Contacts between triangles and runs of one cell fan

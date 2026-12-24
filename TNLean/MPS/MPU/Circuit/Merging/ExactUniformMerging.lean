@@ -8,7 +8,6 @@ module
 public import QICLean.Circuit.Gate.UniformSuccessAttenuation
 public import QICLean.Circuit.Gate.UniformPostselection
 public import QICLean.Circuit.Gate.ExactAmplificationBudget
-public import Mathlib.Tactic.Linarith
 
 /-!
 # Exact merging at inverse-integer success amplitude

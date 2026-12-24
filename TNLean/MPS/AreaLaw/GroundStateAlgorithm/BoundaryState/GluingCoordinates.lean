@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
-public import TNLean.MPS.AreaLaw.ViableSet.Basic
 
 /-!
 # Left-block coordinates for gluing

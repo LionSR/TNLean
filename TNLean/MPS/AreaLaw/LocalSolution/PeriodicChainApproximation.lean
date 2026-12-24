@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.LocalSolution.PeriodicCoarsening
-public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyEdges
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyApproximation
+public import TNLean.MPS.AreaLaw.LocalSolution.HierarchyNesting
+import TNLean.MPS.AreaLaw.LocalSolution.FiniteHierarchyApproximation
+import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
 
 /-!
 # The quadratic logarithmic hierarchy on a periodic chain

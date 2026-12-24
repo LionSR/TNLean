@@ -6,8 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
-public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
+import TNLean.MPS.MPU.Simple.StaircaseUnitarity
 
 /-!
 # Minimal supplied half factors from the shifted gate

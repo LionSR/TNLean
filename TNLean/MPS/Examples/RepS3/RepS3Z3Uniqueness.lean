@@ -6,6 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.RepS3.RepS3Z3Step1
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 
 /-!
 # Unique `GL`-orbit for the `ℤ₃` phase of `Rep(S₃)`
@@ -35,36 +37,177 @@ namespace MPSTensor.MPOSymmetry
 
 section RepS3Z3Uniqueness
 
-private theorem z3_sym {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : 0 < repS3Z3 1 y x := by
-  rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
-    first | exact absurd h (by decide) | decide
+/-- All multiplicities at the position `(a, b; x, y | z, c)` are positive. -/
+private def Z3Adm (a b x y z c : Fin 3) : Prop :=
+  0 < repS3Z3 a z y ∧ 0 < repS3Z3 b x z ∧ 0 < repS3Z3 c x y ∧ 0 < repS3Fusion a b c
+
+private instance (a b x y z c : Fin 3) : Decidable (Z3Adm a b x y z c) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+/-- All multiplicities of the outer labels of a coupled pentagon equation are positive. -/
+private def Z3PentAdm (a b c e f x y z w : Fin 3) : Prop :=
+  (0 < repS3Z3 a z y ∧ 0 < repS3Z3 b w z ∧ 0 < repS3Z3 c x w ∧ 0 < repS3Z3 e x y) ∧
+    0 < repS3Fusion b c f ∧ 0 < repS3Fusion a f e
+
+private instance (a b c e f x y z w : Fin 3) : Decidable (Z3PentAdm a b c e f x y z w) :=
+  inferInstanceAs (Decidable (_ ∧ _))
+
+/-- The entry of `L` at `(a, b; x, y | z, c)`, and `0` where one of the multiplicities vanishes. -/
+private def z3E (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin 3) : ℂ :=
+  if h : Z3Adm a b x y z c then repS3Z3Entry L a b x y z c h.1 h.2.1 h.2.2.1 h.2.2.2 else 0
+
+private theorem z3E_eq (L : MultiBlockLSymbols repS3Fusion repS3Z3) {a b x y z c : Fin 3}
+    (h : Z3Adm a b x y z c) :
+    z3E L a b x y z c = repS3Z3Entry L a b x y z c h.1 h.2.1 h.2.2.1 h.2.2.2 :=
+  dite_eq_left h
+
+private theorem z3E_regauge (g : Fin 3 → Fin 3 → Fin 3 → ℂ) (hg : ∀ a x y, g a x y ≠ 0)
+    (L : MultiBlockLSymbols repS3Fusion repS3Z3) (a b x y z c : Fin 3) :
+    z3E (regaugeMultiBlockLSymbols (scalarMultiBlockGauge repS3Z3_le_one g hg) L) a b x y z c =
+      g a z y * g b x z * (g c x y)⁻¹ * z3E L a b x y z c := by
+  by_cases h : Z3Adm a b x y z c
+  · rw [z3E_eq _ h, z3E_eq _ h, z3_regauge]
+  · rw [z3E, z3E, dite_eq_right h, dite_eq_right h, mul_zero]
+
+/-- The coupled pentagon equation on entries. -/
+private theorem z3E_pent {L : MultiBlockLSymbols repS3Fusion repS3Z3}
+    (hP : MultiBlockCoupledPentagon repS3FSymbols L) (a b c e f x y z w : Fin 3)
+    (h : Z3PentAdm a b c e f x y z w) :
+    ∑ v : Fin 3, z3E L a b w y z v * z3E L v c x y w e * ((repS3FInt a b c e v f : ℂ) / 2) =
+      z3E L b c x z w f * z3E L a f x y z e := by
+  obtain ⟨⟨hi, hj, hk, hl⟩, hμ, hν⟩ := h
+  convert z3_pent hP a b c e f x y z w hi hj hk hl hμ hν using 1
+  · refine Finset.sum_congr rfl fun v _ ↦ ?_
+    by_cases hv : 0 < repS3Z3 v w y ∧ 0 < repS3Fusion a b v ∧ 0 < repS3Fusion v c e
+    · rw [dite_eq_left hv, z3E_eq L ⟨hi, hj, hv.1, hv.2.1⟩, z3E_eq L ⟨hv.1, hk, hl, hv.2.2⟩]
+    · rw [dite_eq_right hv]
+      by_cases h₁ : Z3Adm a b w y z v
+      · rw [show z3E L v c x y w e = 0 from
+          dite_eq_right fun h₂ ↦ hv ⟨h₁.2.2.1, h₁.2.2.2, h₂.2.2.2⟩, mul_zero, zero_mul]
+      · rw [show z3E L a b w y z v = 0 from dite_eq_right h₁, zero_mul, zero_mul]
+  · by_cases hf : 0 < repS3Z3 f x z
+    · rw [dite_eq_left hf, z3E_eq L ⟨hj, hk, hf, hμ⟩, z3E_eq L ⟨hi, hf, hl, hν⟩]
+    · rw [dite_eq_right hf, show z3E L b c x z w f = 0 from dite_eq_right fun h' ↦ hf h'.2.2.1,
+        zero_mul]
+
+private theorem z3_adm_diag : ∀ x z : Fin 3, x ≠ z → (Z3Adm 1 1 x x z 0 ∧ Z3Adm 1 1 x x z 2) ∧
+    Z3Adm 1 2 x z x 1 ∧ Z3Adm 2 1 x z z 1 ∧ Z3Adm 2 2 x x x 0 ∧ Z3Adm 0 1 x z z 1 ∧
+    Z3Adm 1 0 x z x 1 ∧ ¬Z3Adm 1 1 x x z 1 := by
+  decide +kernel
 
 private theorem z3_L11_diag_ne_zero {L : MultiBlockLSymbols repS3Fusion repS3Z3}
-    (hInv : IsInvertibleMultiBlockLSymbol L) {x z : Fin 3} (hxz : 0 < repS3Z3 1 x z)
-    (hzx : 0 < repS3Z3 1 z x)
-    (h2 : repS3Z3Entry L 1 1 x x z 2 hzx hxz (z3_d2 x) (by decide) =
-      -(repS3CyclicSign x z : ℂ) * repS3Z3Entry L 1 1 x x z 0 hzx hxz (z3_d0 x) (by decide)) :
-    repS3Z3Entry L 1 1 x x z 0 hzx hxz (z3_d0 x) (by decide) ≠ 0 := by
+    (hInv : IsInvertibleMultiBlockLSymbol L) {x z : Fin 3} (hxz : x ≠ z)
+    (h2 : z3E L 1 1 x x z 2 = -(repS3CyclicSign x z : ℂ) * z3E L 1 1 x x z 0) :
+    z3E L 1 1 x x z 0 ≠ 0 := by
   intro hp0
   obtain ⟨K, hLK, _⟩ := hInv 1 1 x x
-  let p : SequentialActionMultiplicity repS3Z3 1 1 x x := ⟨z, ⟨0, hzx⟩, ⟨0, hxz⟩⟩
+  have hadm := (z3_adm_diag x z hxz).1.1
+  let p : SequentialActionMultiplicity repS3Z3 1 1 x x := ⟨z, ⟨0, hadm.1⟩, ⟨0, hadm.2.1⟩⟩
   have h1 := congrFun (congrFun hLK p) p
-  have hzero : (L 1 1 x x * K) p p = 0 := by
-    rw [Matrix.mul_apply, Fintype.sum_sigma]
-    refine Finset.sum_eq_zero fun c _ ↦ ?_
-    rw [Fintype.sum_prod_type]
-    refine Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦ ?_
-    have hk_pos : 0 < repS3Z3 c x x := Nat.pos_of_ne_zero (Fin.pos k).ne'
-    have hμ_pos : 0 < repS3Fusion 1 1 c := Nat.pos_of_ne_zero (Fin.pos μ).ne'
-    have hk : k = ⟨0, hk_pos⟩ :=
-      Fin.ext (by change k.val = 0; have := repS3Z3_le_one c x x; have := k.isLt; omega)
-    have hμ : μ = ⟨0, hμ_pos⟩ :=
-      Fin.ext (by change μ.val = 0; have := repS3Fusion_le_one 1 1 c; have := μ.isLt; omega)
-    rw [hk, hμ]; rcases fin3_eq c with rfl | rfl | rfl
-    · change repS3Z3Entry L 1 1 x x z 0 hzx hxz _ _ * K _ p = 0; rw [hp0, zero_mul]
-    · exact absurd hk_pos (by rcases fin3_eq x with rfl | rfl | rfl <;> decide)
-    · change repS3Z3Entry L 1 1 x x z 2 hzx hxz _ _ * K _ p = 0; rw [h2, hp0, mul_zero, zero_mul]
-  rw [hzero, Matrix.one_apply_eq] at h1; exact zero_ne_one h1
+  have hL : ∀ q, L 1 1 x x p q = 0 := fun ⟨c, k, μ⟩ ↦ by
+    have hq : Z3Adm 1 1 x x z c := ⟨hadm.1, hadm.2.1, k.pos, μ.pos⟩
+    have hc : z3E L 1 1 x x z c = 0 := by
+      rcases fin3_eq c with rfl | rfl | rfl
+      · exact hp0
+      · exact dite_eq_right (z3_adm_diag x z hxz).2.2.2.2.2.2
+      · rw [h2, hp0, mul_zero]
+    obtain rfl : k = ⟨0, hq.2.2.1⟩ := Fin.ext (by have := repS3Z3_le_one c x x; omega)
+    obtain rfl : μ = ⟨0, hq.2.2.2⟩ := Fin.ext (by have := repS3Fusion_le_one 1 1 c; omega)
+    exact (z3E_eq L hq).symm.trans hc
+  rw [Matrix.mul_apply, Finset.sum_eq_zero fun q _ ↦ by rw [hL q, zero_mul],
+    Matrix.one_apply_eq] at h1
+  exact zero_ne_one h1
+
+/-- The normalized entries at `(1, 2)`, `(2, 1)` and `(2, 2)`. -/
+private def Z3SignNormalized (L : MultiBlockLSymbols repS3Fusion repS3Z3) : Prop :=
+  (∀ x y, x ≠ y → z3E L 1 2 x y x 1 = (repS3CyclicSign x y : ℂ)) ∧
+    (∀ x y, x ≠ y → z3E L 2 1 x y y 1 = (repS3CyclicSign x y : ℂ)) ∧
+    ∀ x, z3E L 2 2 x x x 0 = 1
+
+/-- The entries at `(1, 1; x, x | z, c)` of a solution of the coupled pentagon equations with the
+normalized `(1, 2)`, `(2, 1)` and `(2, 2)` entries. -/
+private theorem z3E_diag {L : MultiBlockLSymbols repS3Fusion repS3Z3}
+    (hP : MultiBlockCoupledPentagon repS3FSymbols L) (hL : ∀ b x y p q, L 0 b x y p q = 1)
+    (hR : ∀ a x y p q, L a 0 x y p q = 1)
+    (hN : Z3SignNormalized L) {x y : Fin 3} (hxy : x ≠ y) :
+    z3E L 1 1 x x y 2 = -(repS3CyclicSign x y : ℂ) * z3E L 1 1 x x y 0 ∧
+      z3E L 1 1 y y x 0 = z3E L 1 1 x x y 0 := by
+  obtain ⟨h12, h21, h22⟩ := hN
+  have h2 : ∀ x z : Fin 3, x ≠ z →
+      z3E L 1 1 x x z 2 = -(repS3CyclicSign x z : ℂ) * z3E L 1 1 x x z 0 := fun x z hxz ↦ by
+    have hadm : ∀ x z : Fin 3, x ≠ z → Z3PentAdm 1 1 2 0 1 x x z x ∧ ¬Z3Adm 0 2 x x x 0 := by
+      decide +kernel
+    have h := z3E_pent hP 1 1 2 0 1 x x z x (hadm x z hxz).1
+    rw [Fin.sum_univ_three, h12 x z hxz, h22,
+      show z3E L 0 2 x x x 0 = 0 from dite_eq_right (hadm x z hxz).2,
+      show z3E L 1 1 x x z 1 = 0 from dite_eq_right (z3_adm_diag x z hxz).2.2.2.2.2.2,
+      show repS3FInt 1 1 2 0 2 1 = -2 from rfl] at h
+    push_cast at h
+    linear_combination -h
+  refine ⟨h2 x y hxy, ?_⟩
+  have hadm : ∀ x y : Fin 3, x ≠ y → Z3PentAdm 1 1 1 1 0 x y x y ∧
+      repS3CyclicSign y x * repS3CyclicSign x y = -1 := by
+    decide +kernel
+  have h := z3E_pent hP 1 1 1 1 0 x y x y (hadm x y hxy).1
+  have hs : (repS3CyclicSign y x : ℂ) * repS3CyclicSign x y = -1 :=
+    mod_cast congrArg (Int.cast : ℤ → ℂ) (hadm x y hxy).2
+  obtain ⟨-, -, -, -, h01, h10, -⟩ := z3_adm_diag x y hxy
+  rw [Fin.sum_univ_three, h2 y x hxy.symm, h21 x y hxy,
+    show z3E L 1 1 y y x 1 = 0 from dite_eq_right (z3_adm_diag y x hxy.symm).2.2.2.2.2.2,
+    show z3E L 0 1 x y y 1 = 1 from (z3E_eq L h01).trans (hL 1 x y _ _),
+    show z3E L 1 0 x y x 1 = 1 from (z3E_eq L h10).trans (hR 1 x y _ _),
+    show repS3FInt 1 1 1 1 0 0 = 1 from rfl, show repS3FInt 1 1 1 1 2 0 = 1 from rfl] at h
+  push_cast at h
+  linear_combination h + 1 / 2 * z3E L 1 1 y y x 0 * hs
+
+/-- The two relations between the entries at `(1, 1; x, y | z, 1)` for distinct `x, y, z`, when the
+entries at `(1, 1; x, x | z, 0)` are `1`. -/
+private theorem z3E_off {L : MultiBlockLSymbols repS3Fusion repS3Z3}
+    (hP : MultiBlockCoupledPentagon repS3FSymbols L) (hL : ∀ b x y p q, L 0 b x y p q = 1)
+    (hR : ∀ a x y p q, L a 0 x y p q = 1) (hN : Z3SignNormalized L)
+    (hd : ∀ x z, x ≠ z → z3E L 1 1 x x z 0 = 1) (x y z : Fin 3)
+    (h : x ≠ y ∧ x ≠ z ∧ z ≠ y) :
+    z3E L 1 1 z y x 1 * z3E L 1 1 x y z 1 = 1 ∧ z3E L 1 1 x z y 1 * z3E L 1 1 x y z 1 = 1 := by
+  have hadm : ∀ x y z : Fin 3, (x ≠ y ∧ x ≠ z ∧ z ≠ y) →
+      (Z3PentAdm 1 1 1 1 0 x y x z ∧ ¬Z3Adm 1 1 z y x 0 ∧ ¬Z3Adm 1 1 z y x 2) ∧
+      Z3PentAdm 1 1 1 1 1 x y z y ∧ repS3CyclicSign y z * repS3CyclicSign x y = 1 := by
+    decide +kernel
+  obtain ⟨⟨hA, h0, h2⟩, hB, hs⟩ := hadm x y z h
+  replace hs : (repS3CyclicSign y z : ℂ) * repS3CyclicSign x y = 1 :=
+    mod_cast congrArg (Int.cast : ℤ → ℂ) hs
+  obtain ⟨-, -, -, -, h01, h10, -⟩ := z3_adm_diag x y h.1
+  have hA := z3E_pent hP 1 1 1 1 0 x y x z hA
+  have hB := z3E_pent hP 1 1 1 1 1 x y z y hB
+  rw [Fin.sum_univ_three, show z3E L 1 1 z y x 0 = 0 from dite_eq_right h0,
+    show z3E L 1 1 z y x 2 = 0 from dite_eq_right h2, hd x z h.2.1,
+    show z3E L 1 0 x y x 1 = 1 from (z3E_eq L h10).trans (hR 1 x y _ _),
+    show repS3FInt 1 1 1 1 1 0 = 2 from rfl] at hA
+  rw [Fin.sum_univ_three, (z3E_diag hP hL hR hN h.2.2.symm).1, hd y z h.2.2.symm, hN.2.1 x y h.1,
+    show z3E L 0 1 x y y 1 = 1 from (z3E_eq L h01).trans (hL 1 x y _ _),
+    show repS3FInt 1 1 1 1 0 1 = 1 from rfl, show repS3FInt 1 1 1 1 1 1 = 0 from rfl,
+    show repS3FInt 1 1 1 1 2 1 = -1 from rfl] at hB
+  push_cast at hA hB
+  exact ⟨by linear_combination hA, by linear_combination -hB + 1 / 2 * hs⟩
+
+private theorem z3_ne {x y : Fin 3} (h : 0 < repS3Z3 1 x y) : x ≠ y := by
+  rintro rfl
+  exact absurd h (by revert x; decide)
+
+private theorem z3SignNormalized_iff {L : MultiBlockLSymbols repS3Fusion repS3Z3} :
+    Z3SignNormalized L ↔
+      (∀ x y : Fin 3, (hxy : 0 < repS3Z3 1 x y) →
+        repS3Z3Entry L 1 2 x y x 1 hxy (z3_d2 x) hxy (by decide) = (repS3CyclicSign x y : ℂ)) ∧
+      (∀ x y : Fin 3, (hxy : 0 < repS3Z3 1 x y) →
+        repS3Z3Entry L 2 1 x y y 1 (z3_d2 y) hxy hxy (by decide) = (repS3CyclicSign x y : ℂ)) ∧
+      ∀ x : Fin 3, repS3Z3Entry L 2 2 x x x 0 (z3_d2 x) (z3_d2 x) (z3_d0 x) (by decide) = 1 := by
+  refine and_congr ⟨fun h x y hxy ↦ ?_, fun h x y hxy ↦ ?_⟩
+    (and_congr ⟨fun h x y hxy ↦ ?_, fun h x y hxy ↦ ?_⟩ ⟨fun h x ↦ ?_, fun h x ↦ ?_⟩)
+  · exact (z3E_eq L (z3_adm_diag x y (z3_ne hxy)).2.1).symm.trans (h x y (z3_ne hxy))
+  · exact (z3E_eq L (z3_adm_diag x y hxy).2.1).trans (h x y _)
+  · exact (z3E_eq L (z3_adm_diag x y (z3_ne hxy)).2.2.1).symm.trans (h x y (z3_ne hxy))
+  · exact (z3E_eq L (z3_adm_diag x y hxy).2.2.1).trans (h x y _)
+  · exact (z3E_eq L ⟨z3_d2 x, z3_d2 x, z3_d0 x, by decide⟩).symm.trans (h x)
+  · exact (z3E_eq L ⟨z3_d2 x, z3_d2 x, z3_d0 x, by decide⟩).trans (h x)
 
 /-- Second gauge-elimination stage on `repS3Z3`: normalizing all diagonal `(1,1; x,x | z,0)` and
 `(1,1; x,x | z,2)` entries while preserving unit normalization and the `(1,2)`, `(2,1)`, `(2,2)`
@@ -92,44 +235,12 @@ theorem exists_repS3Z3_diagNormalized_gaugeEquiv {L₁ : MultiBlockLSymbols repS
       (∀ x z : Fin 3, (hxz : 0 < repS3Z3 1 x z) → (hzx : 0 < repS3Z3 1 z x) →
         repS3Z3Entry L₂ 1 1 x x z 2 hzx hxz (z3_d2 x) (by decide) =
           -(repS3CyclicSign x z : ℂ)) := by
-  have hMe := z3_hMe
-  have hU1L' : ∀ b x y z c hi hj hk hμ, repS3Z3Entry L₁ 0 b x y z c hi hj hk hμ = 1 :=
-    fun b x y _ _ _ _ _ _ ↦ hU1L b x y _ _
-  have hU1R' : ∀ a x y z c hi hj hk hμ, repS3Z3Entry L₁ a 0 x y z c hi hj hk hμ = 1 :=
-    fun a x y _ _ _ _ _ _ ↦ hU1R a x y _ _
-  have h1_diag2 : ∀ x z : Fin 3, (hxz : 0 < repS3Z3 1 x z) → (hzx : 0 < repS3Z3 1 z x) →
-      repS3Z3Entry L₁ 1 1 x x z 2 hzx hxz (z3_d2 x) (by decide) =
-        -(repS3CyclicSign x z : ℂ) * repS3Z3Entry L₁ 1 1 x x z 0 hzx hxz (z3_d0 x) (by decide) := by
-    intro x z hxz hzx
-    have h := z3_pent hL₁.2 1 1 2 0 1 x x z x hzx hxz (z3_d2 x) (z3_d0 x) (by decide) (by decide)
-    rw [Fin.sum_univ_three] at h
-    rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
-    all_goals first
-      | exact absurd hxz (by decide)
-      | (apply neg_injective
-         simpa [repS3FInt, repS3Z3, repS3Fusion, h1_22, h1_12, repS3CyclicSign] using h)
-  have h1_sym : ∀ x y : Fin 3, (hxy : 0 < repS3Z3 1 x y) → (hyx : 0 < repS3Z3 1 y x) →
-      repS3Z3Entry L₁ 1 1 y y x 0 hxy hyx (z3_d0 y) (by decide) =
-        repS3Z3Entry L₁ 1 1 x x y 0 hyx hxy (z3_d0 x) (by decide) := by
-    intro x y hxy hyx
-    have h := z3_pent hL₁.2 1 1 1 1 0 x y x y hxy hyx hxy hxy (by decide) (by decide)
-    rw [Fin.sum_univ_three] at h
-    have hd2 := h1_diag2 y x hyx hxy
-    have hhalf : (2 : ℂ)⁻¹ + (2 : ℂ)⁻¹ = 1 := by norm_num
-    rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl
-    all_goals first
-      | exact absurd hxy (by decide)
-      | simpa [repS3FInt, repS3Z3, repS3Fusion, hU1L', hU1R', h1_21, hd2, repS3CyclicSign,
-          ← mul_add, hhalf] using h
-  have hp01_ne : repS3Z3Entry L₁ 1 1 0 0 1 0 ≠ 0 :=
-    z3_L11_diag_ne_zero hL₁.1 (by decide) (by decide) (h1_diag2 0 1 (by decide) (by decide))
-  have hp02_ne : repS3Z3Entry L₁ 1 1 0 0 2 0 ≠ 0 :=
-    z3_L11_diag_ne_zero hL₁.1 (by decide) (by decide) (h1_diag2 0 2 (by decide) (by decide))
-  have hp12_ne : repS3Z3Entry L₁ 1 1 1 1 2 0 ≠ 0 :=
-    z3_L11_diag_ne_zero hL₁.1 (by decide) (by decide) (h1_diag2 1 2 (by decide) (by decide))
-  let s01 : ℂ := Complex.exp (Complex.log (repS3Z3Entry L₁ 1 1 0 0 1 0) / 2)
-  let s02 : ℂ := Complex.exp (Complex.log (repS3Z3Entry L₁ 1 1 0 0 2 0) / 2)
-  let s12 : ℂ := Complex.exp (Complex.log (repS3Z3Entry L₁ 1 1 1 1 2 0) / 2)
+  have hN : Z3SignNormalized L₁ := z3SignNormalized_iff.2 ⟨h1_12, h1_21, h1_22⟩
+  have hdiag {x y : Fin 3} (hxy : x ≠ y) := z3E_diag hL₁.2 hU1L hU1R hN hxy
+  have hne {x y : Fin 3} (hxy : x ≠ y) := z3_L11_diag_ne_zero hL₁.1 hxy (hdiag hxy).1
+  let s01 : ℂ := Complex.exp (Complex.log (z3E L₁ 1 1 0 0 1 0) / 2)
+  let s02 : ℂ := Complex.exp (Complex.log (z3E L₁ 1 1 0 0 2 0) / 2)
+  let s12 : ℂ := Complex.exp (Complex.log (z3E L₁ 1 1 1 1 2 0) / 2)
   have hsq_exp : ∀ w : ℂ, w ≠ 0 →
       (Complex.exp (Complex.log w / 2))⁻¹ * (Complex.exp (Complex.log w / 2))⁻¹ * w = 1 :=
     fun w hw ↦ by
@@ -154,50 +265,35 @@ theorem exists_repS3Z3_diagNormalized_gaugeEquiv {L₁ : MultiBlockLSymbols repS
   have hL₂ : regaugeMultiBlockLSymbols G₂ L₁ ∈ MultiBlockCoupledPentagonLocus repS3FSymbols :=
     multiBlockCoupledPentagon_regauge_invariant repS3FSymbols G₂ L₁ hL₁
   obtain ⟨hU2L, hU2R⟩ :=
-    repS3UnitNormalized_regauge_scalar repS3Z3_le_one hMe g₂ hg₂ (fun _ ↦ by simp [g₂]) hU1L hU1R
-  have h2_12 : ∀ x y : Fin 3, (hxy : 0 < repS3Z3 1 x y) →
-      repS3Z3Entry (regaugeMultiBlockLSymbols G₂ L₁) 1 2 x y x 1 hxy (z3_d2 x) hxy (by decide) =
-        (repS3CyclicSign x y : ℂ) := fun x y hxy ↦ by
-    rw [z3_regauge, h1_12 x y hxy]
-    have h2x : g₂ 2 x x = 1 := by simp [g₂]
-    rw [h2x, mul_one, mul_inv_cancel₀ (hg₂ 1 x y), one_mul]
-  have h2_21 : ∀ x y : Fin 3, (hxy : 0 < repS3Z3 1 x y) →
-      repS3Z3Entry (regaugeMultiBlockLSymbols G₂ L₁) 2 1 x y y 1 (z3_d2 y) hxy hxy (by decide) =
-        (repS3CyclicSign x y : ℂ) := fun x y hxy ↦ by
-    rw [z3_regauge, h1_21 x y hxy]
-    have h2y : g₂ 2 y y = 1 := by simp [g₂]
-    rw [h2y, one_mul, mul_inv_cancel₀ (hg₂ 1 x y), one_mul]
-  have h2_22 : ∀ x : Fin 3,
-      repS3Z3Entry (regaugeMultiBlockLSymbols G₂ L₁) 2 2 x x x 0
-        (z3_d2 x) (z3_d2 x) (z3_d0 x) (by decide) = 1 := fun x ↦ by
-    rw [z3_regauge, h1_22 x]; simp [g₂]
-  have h2_diag0 : ∀ x z : Fin 3, (hxz : 0 < repS3Z3 1 x z) → (hzx : 0 < repS3Z3 1 z x) →
-      repS3Z3Entry (regaugeMultiBlockLSymbols G₂ L₁) 1 1 x x z 0
-        hzx hxz (z3_d0 x) (by decide) = 1 := fun x z hxz hzx ↦ by
-    rw [z3_regauge]
-    have h0x : g₂ 0 x x = 1 := by simp [g₂]
-    rw [h0x, inv_one, mul_one]
-    rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
-    · exact absurd hxz (by decide)
-    · simpa [g₂, s01] using hsq_exp _ hp01_ne
-    · simpa [g₂, s02] using hsq_exp _ hp02_ne
-    · rw [h1_sym 0 1 (by decide) (by decide)]; simpa [g₂, s01] using hsq_exp _ hp01_ne
-    · exact absurd hxz (by decide)
-    · simpa [g₂, s12] using hsq_exp _ hp12_ne
-    · rw [h1_sym 0 2 (by decide) (by decide)]; simpa [g₂, s02] using hsq_exp _ hp02_ne
-    · rw [h1_sym 1 2 (by decide) (by decide)]; simpa [g₂, s12] using hsq_exp _ hp12_ne
-    · exact absurd hxz (by decide)
-  have h2_diag2 : ∀ x z : Fin 3, (hxz : 0 < repS3Z3 1 x z) → (hzx : 0 < repS3Z3 1 z x) →
-      repS3Z3Entry (regaugeMultiBlockLSymbols G₂ L₁) 1 1 x x z 2
-        hzx hxz (z3_d2 x) (by decide) = -(repS3CyclicSign x z : ℂ) := fun x z hxz hzx ↦ by
-    rw [z3_regauge, h1_diag2 x z hxz hzx]
-    have h0x : g₂ 0 x x = 1 := by simp [g₂]
-    have h2x : g₂ 2 x x = 1 := by simp [g₂]
-    have h0 := h2_diag0 x z hxz hzx
-    rw [z3_regauge, h0x, inv_one, mul_one] at h0
-    rw [h2x, inv_one, mul_one]; linear_combination -(repS3CyclicSign x z : ℂ) * h0
-  exact ⟨regaugeMultiBlockLSymbols G₂ L₁, hL₂, ⟨G₂, rfl⟩, hU2L, hU2R, h2_12, h2_21, h2_22,
-    h2_diag0, h2_diag2⟩
+    repS3UnitNormalized_regauge_scalar repS3Z3_le_one z3_hMe g₂ hg₂ (fun _ ↦ by simp [g₂]) hU1L
+      hU1R
+  have h2 {x : Fin 3} : g₂ 2 x x = 1 := by simp [g₂]
+  have h0 {x : Fin 3} : g₂ 0 x x = 1 := by simp [g₂]
+  have hN₂ : Z3SignNormalized (regaugeMultiBlockLSymbols G₂ L₁) := by
+    refine ⟨fun x y hxy ↦ ?_, fun x y hxy ↦ ?_, fun x ↦ ?_⟩ <;> rw [z3E_regauge]
+    · rw [hN.1 x y hxy, h2, mul_one, mul_inv_cancel₀ (hg₂ 1 x y), one_mul]
+    · rw [hN.2.1 x y hxy, h2, one_mul, mul_inv_cancel₀ (hg₂ 1 x y), one_mul]
+    · rw [hN.2.2 x, h2, h0, inv_one, mul_one, mul_one, mul_one]
+  have hdiag0 : ∀ x z : Fin 3, x ≠ z →
+      z3E (regaugeMultiBlockLSymbols G₂ L₁) 1 1 x x z 0 = 1 := fun x z hxz ↦ by
+    have hlt : ∀ {x z : Fin 3}, x < z → g₂ 1 z x * g₂ 1 x z * z3E L₁ 1 1 x x z 0 = 1 := by
+      intro x z hxz
+      obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ :
+          (x = 0 ∧ z = 1) ∨ (x = 0 ∧ z = 2) ∨ (x = 1 ∧ z = 2) := by
+        revert x z; decide
+      · exact hsq_exp _ (hne (by decide))
+      · exact hsq_exp _ (hne (by decide))
+      · exact hsq_exp _ (hne (by decide))
+    rw [z3E_regauge, h0, inv_one, mul_one]
+    rcases lt_or_gt_of_ne hxz with h | h
+    · exact hlt h
+    · rw [← (hdiag hxz).2, mul_comm (g₂ 1 z x)]; exact hlt h
+  obtain ⟨h2_12, h2_21, h2_22⟩ := z3SignNormalized_iff.1 hN₂
+  refine ⟨regaugeMultiBlockLSymbols G₂ L₁, hL₂, ⟨G₂, rfl⟩, hU2L, hU2R, h2_12, h2_21, h2_22,
+    fun x z hxz hzx ↦ ?_, fun x z hxz hzx ↦ ?_⟩
+  · exact (z3E_eq _ (z3_adm_diag x z (z3_ne hxz)).1.1).symm.trans (hdiag0 x z (z3_ne hxz))
+  · refine (z3E_eq _ (z3_adm_diag x z (z3_ne hxz)).1.2).symm.trans ?_
+    rw [(z3E_diag hL₂.2 hU2L hU2R hN₂ (z3_ne hxz)).1, hdiag0 x z (z3_ne hxz), mul_one]
 
 /-- Final cube-root gauge-elimination stage on `repS3Z3`: every diagonally normalized
 coupled-pentagon `L`-symbol is `GL`-gauge equivalent to `repS3Z3LSymbol`.
@@ -217,75 +313,34 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
     (h2_diag2 : ∀ x z : Fin 3, (hxz : 0 < repS3Z3 1 x z) → (hzx : 0 < repS3Z3 1 z x) →
       repS3Z3Entry L₂ 1 1 x x z 2 hzx hxz (z3_d2 x) (by decide) = -(repS3CyclicSign x z : ℂ)) :
     MultiBlockLSymbolGaugeEquiv repS3Z3LSymbol L₂ := by
-  have hMe := z3_hMe
-  have hU2L' : ∀ b x y z c hi hj hk hμ, repS3Z3Entry L₂ 0 b x y z c hi hj hk hμ = 1 :=
-    fun b x y _ _ _ _ _ _ ↦ hU2L b x y _ _
-  have hU2R' : ∀ a x y z c hi hj hk hμ, repS3Z3Entry L₂ a 0 x y z c hi hj hk hμ = 1 :=
-    fun a x y _ _ _ _ _ _ ↦ hU2R a x y _ _
-  let lam : ℂ := repS3Z3Entry L₂ 1 1 0 1 2 1
-  have hlam_ne : lam ≠ 0 :=
-    repS3Entry_ne_zero_of_unique repS3Z3_le_one hL₂.1 (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by decide)
-  have hprod_A : ∀ x y z : Fin 3, (hxy : 0 < repS3Z3 1 x y) → (hxz : 0 < repS3Z3 1 x z) →
-      (hzy : 0 < repS3Z3 1 z y) →
-      repS3Z3Entry L₂ 1 1 z y x 1 hxy (z3_sym hxz) hzy (by decide) *
-        repS3Z3Entry L₂ 1 1 x y z 1 hzy hxz hxy (by decide) = 1 := by
-    intro x y z hxy hxz hzy
-    have h := z3_pent hL₂.2 1 1 1 1 0 x y x z hxy (z3_sym hxz) hxz hxy (by decide) (by decide)
-    rw [Fin.sum_univ_three] at h
-    rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
-      rcases fin3_eq z with rfl | rfl | rfl
-    all_goals first
-      | exact absurd hxy (by decide)
-      | exact absurd hxz (by decide)
-      | exact absurd hzy (by decide)
-      | simpa [repS3FInt, repS3Z3, repS3Fusion, hU2R', h2_diag0] using h
-  have hprod_B : ∀ x y z : Fin 3, (hxy : 0 < repS3Z3 1 x y) → (hxz : 0 < repS3Z3 1 x z) →
-      (hzy : 0 < repS3Z3 1 z y) →
-      repS3Z3Entry L₂ 1 1 x z y 1 (z3_sym hzy) hxy hxz (by decide) *
-        repS3Z3Entry L₂ 1 1 x y z 1 hzy hxz hxy (by decide) = 1 := by
-    intro x y z hxy hxz hzy
-    have h := z3_pent hL₂.2 1 1 1 1 1 x y z y hzy (z3_sym hzy) hxy hxy (by decide) (by decide)
-    rw [Fin.sum_univ_three] at h
-    have hhalf : (2 : ℂ)⁻¹ + -(-1 / 2 : ℂ) = 1 := by norm_num
-    rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
-      rcases fin3_eq z with rfl | rfl | rfl
-    all_goals first
-      | exact absurd hxy (by decide)
-      | exact absurd hxz (by decide)
-      | exact absurd hzy (by decide)
-      | simpa [repS3FInt, repS3Z3, repS3Fusion, hU2L', h2_21, h2_diag0, h2_diag2,
-          repS3CyclicSign, hhalf] using h.symm
-  have hq_21 : repS3Z3Entry L₂ 1 1 2 1 0 1 = lam⁻¹ :=
-    eq_inv_of_mul_eq_one_left (hprod_A 0 1 2 (by decide) (by decide) (by decide))
-  have hq_02 : repS3Z3Entry L₂ 1 1 0 2 1 1 = lam⁻¹ :=
-    eq_inv_of_mul_eq_one_left (hprod_B 0 1 2 (by decide) (by decide) (by decide))
-  have hq_12 : repS3Z3Entry L₂ 1 1 1 2 0 1 = lam := by
-    have h := hprod_A 0 2 1 (by decide) (by decide) (by decide)
-    rw [hq_02] at h
-    exact mul_right_cancel₀ (inv_ne_zero hlam_ne) (h.trans (mul_inv_cancel₀ hlam_ne).symm)
-  have hq_20 : repS3Z3Entry L₂ 1 1 2 0 1 1 = lam := by
-    have h := hprod_B 2 1 0 (by decide) (by decide) (by decide)
-    rw [hq_21] at h
-    exact mul_right_cancel₀ (inv_ne_zero hlam_ne) (h.trans (mul_inv_cancel₀ hlam_ne).symm)
-  have hq_10 : repS3Z3Entry L₂ 1 1 1 0 2 1 = lam⁻¹ := by
-    have h := hprod_B 1 2 0 (by decide) (by decide) (by decide)
-    rw [hq_12] at h; exact eq_inv_of_mul_eq_one_left h
-  have h2_off : ∀ x y z : Fin 3, (hi : 0 < repS3Z3 1 z y) → (hj : 0 < repS3Z3 1 x z) →
-      (hk : 0 < repS3Z3 1 x y) →
-      repS3Z3Entry L₂ 1 1 x y z 1 hi hj hk (by decide) =
-        if repS3CyclicSign x y = 1 then lam else lam⁻¹ := fun x y z hi hj hk ↦ by
-    rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
-      rcases fin3_eq z with rfl | rfl | rfl
-    all_goals try exact absurd hi (by decide)
-    all_goals try exact absurd hj (by decide)
-    all_goals try exact absurd hk (by decide)
-    · simp [repS3CyclicSign, lam]
-    · simpa [repS3CyclicSign] using hq_02
-    · simpa [repS3CyclicSign] using hq_10
-    · simpa [repS3CyclicSign] using hq_12
-    · simpa [repS3CyclicSign] using hq_20
-    · simpa [repS3CyclicSign] using hq_21
+  have hN : Z3SignNormalized L₂ := z3SignNormalized_iff.2 ⟨h2_12, h2_21, h2_22⟩
+  have hd0 : ∀ x z, x ≠ z → z3E L₂ 1 1 x x z 0 = 1 := fun x z hxz ↦
+    (z3E_eq L₂ (z3_adm_diag x z hxz).1.1).trans
+      (h2_diag0 x z (z3_adm_diag x z hxz).1.1.2.1 (z3_adm_diag x z hxz).1.1.1)
+  have hoff := z3E_off hL₂.2 hU2L hU2R hN hd0
+  generalize hlam : z3E L₂ 1 1 0 1 2 1 = lam at hoff
+  have hlam_ne : lam ≠ 0 := by
+    have h := (hoff 0 1 2 (by decide)).1
+    rw [hlam] at h
+    exact right_ne_zero_of_mul_eq_one h
+  have hq_21 : z3E L₂ 1 1 2 1 0 1 = lam⁻¹ :=
+    eq_inv_of_mul_eq_one_left (hlam ▸ (hoff 0 1 2 (by decide)).1)
+  have hq_02 : z3E L₂ 1 1 0 2 1 1 = lam⁻¹ :=
+    eq_inv_of_mul_eq_one_left (hlam ▸ (hoff 0 1 2 (by decide)).2)
+  have hq_12 : z3E L₂ 1 1 1 2 0 1 = lam :=
+    (eq_inv_of_mul_eq_one_left (hq_02 ▸ (hoff 0 2 1 (by decide)).1)).trans (inv_inv lam)
+  have hq_20 : z3E L₂ 1 1 2 0 1 1 = lam :=
+    (eq_inv_of_mul_eq_one_left (hq_21 ▸ (hoff 2 1 0 (by decide)).2)).trans (inv_inv lam)
+  have hq_10 : z3E L₂ 1 1 1 0 2 1 = lam⁻¹ :=
+    eq_inv_of_mul_eq_one_left (hq_12 ▸ (hoff 1 2 0 (by decide)).2)
+  have h2_off : ∀ x y z : Fin 3, (x ≠ y ∧ x ≠ z ∧ z ≠ y) →
+      z3E L₂ 1 1 x y z 1 = if repS3CyclicSign x y = 1 then lam else lam⁻¹ := fun x y z h ↦ by
+    obtain ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
+        ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ :
+        (x = 0 ∧ y = 1 ∧ z = 2) ∨ (x = 0 ∧ y = 2 ∧ z = 1) ∨ (x = 1 ∧ y = 0 ∧ z = 2) ∨
+          (x = 1 ∧ y = 2 ∧ z = 0) ∨ (x = 2 ∧ y = 0 ∧ z = 1) ∨ (x = 2 ∧ y = 1 ∧ z = 0) := by
+      revert x y z; decide
+    exacts [hlam, hq_02, hq_10, hq_12, hq_20, hq_21]
   let mu : ℂ := Complex.exp (Complex.log lam / 3)
   have hmu_ne : mu ≠ 0 := Complex.exp_ne_zero _
   have hmu_cube : mu ^ 3 = lam := by
@@ -299,101 +354,63 @@ theorem exists_multiBlockLSymbolGaugeEquiv_repS3Z3_of_diagNormalized
     · exact inv_ne_zero hmu_ne
     · exact one_ne_zero
   let G₃ := scalarMultiBlockGauge repS3Z3_le_one g₃ hg₃
-  obtain ⟨hU3L, hU3R⟩ :=
-    repS3UnitNormalized_regauge_scalar repS3Z3_le_one hMe g₃ hg₃ (fun _ ↦ by simp [g₃]) hU2L hU2R
+  obtain ⟨hU3L, hU3R⟩ := repS3UnitNormalized_regauge_scalar repS3Z3_le_one z3_hMe g₃ hg₃
+    (fun _ ↦ by simp [g₃]) hU2L hU2R
+  have key : ∀ u v x y z c, u ≠ 0 → v ≠ 0 → Z3Adm u v x y z c →
+      z3E (regaugeMultiBlockLSymbols G₃ L₂) u v x y z c = (repS3Z3Int u v x y z c : ℂ) := by
+    have h0 {x : Fin 3} : g₃ 0 x x = 1 := rfl
+    have h2 {x : Fin 3} : g₃ 2 x x = 1 := rfl
+    have hsign : ∀ x z : Fin 3, x ≠ z → (repS3CyclicSign x z = 1 ↔ repS3CyclicSign z x ≠ 1) := by
+      decide +kernel
+    have hsymm : ∀ x z : Fin 3, x ≠ z → g₃ 1 z x * g₃ 1 x z = 1 := fun x z hxz ↦ by
+      by_cases hs : repS3CyclicSign z x = 1
+      · simp only [g₃, hs, hsign x z hxz, ne_eq, not_true_eq_false, ↓reduceIte]
+        exact mul_inv_cancel₀ hmu_ne
+      · simp only [g₃, hs, hsign x z hxz, ne_eq, not_false_eq_true, ↓reduceIte]
+        exact inv_mul_cancel₀ hmu_ne
+    have h11 : ∀ x y z c, Z3Adm 1 1 x y z c →
+        (x = y ∧ x ≠ z ∧ (c = 0 ∨ c = 2)) ∨ (c = 1 ∧ x ≠ y ∧ x ≠ z ∧ z ≠ y) := by decide +kernel
+    have h12 : ∀ x y z c, Z3Adm 1 2 x y z c → z = x ∧ c = 1 ∧ x ≠ y := by decide +kernel
+    have h21 : ∀ x y z c, Z3Adm 2 1 x y z c → z = y ∧ c = 1 ∧ x ≠ y := by decide +kernel
+    have h22 : ∀ x y z c, Z3Adm 2 2 x y z c → x = y ∧ z = y ∧ c = 0 := by decide +kernel
+    intro u v x y z c hu hv h
+    rw [z3E_regauge]
+    obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ :
+        (u = 1 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨ (u = 2 ∧ v = 2) := by
+      clear h; revert u v; decide
+    on_goal 1 => obtain ⟨rfl, hxz, rfl | rfl⟩ | ⟨rfl, hd⟩ := h11 x y z c h
+    on_goal 4 => obtain ⟨rfl, rfl, hxy⟩ := h12 x y z c h
+    on_goal 5 => obtain ⟨rfl, rfl, hxy⟩ := h21 x y z c h
+    on_goal 6 => obtain ⟨rfl, rfl, rfl⟩ := h22 x y z c h
+    · rw [hd0 x z hxz, h0, hsymm x z hxz]
+      simp [repS3Z3Int]
+    · rw [z3E_eq L₂ h, h2_diag2 x z h.2.1 h.1, h2, hsymm x z hxz]
+      simp [repS3Z3Int]
+    · have hs : ∀ x y z : Fin 3, (x ≠ y ∧ x ≠ z ∧ z ≠ y) →
+          (repS3CyclicSign z y = 1 ↔ repS3CyclicSign x y ≠ 1) ∧
+            (repS3CyclicSign x z = 1 ↔ repS3CyclicSign x y ≠ 1) := by decide +kernel
+      rw [h2_off x y z hd, show repS3Z3Int 1 1 x y z 1 = 1 by simp [repS3Z3Int], Int.cast_one]
+      simp only [g₃, ↓reduceIte, hs x y z hd, ← hmu_cube]
+      by_cases h1 : repS3CyclicSign x y = 1 <;> simp only [h1, ne_eq, not_true_eq_false,
+        not_false_eq_true, ↓reduceIte] <;> field_simp
+    · rw [hN.1 z y hxy, h2, mul_one, mul_inv_cancel₀ (hg₃ 1 z y), one_mul]
+      simp [repS3Z3Int]
+    · rw [hN.2.1 x z hxy, h2, one_mul, mul_inv_cancel₀ (hg₃ 1 x z), one_mul]
+      simp [repS3Z3Int]
+    · rw [hN.2.2, h2, h0]
+      simp [repS3Z3Int]
   refine ⟨G₃, Eq.symm ?_⟩
-  funext u v x y p q
-  rcases p with ⟨z, i, j⟩; rcases q with ⟨c, k, μ⟩
-  have hsubM : ∀ {u' v' w' : Fin 3} (i₁ i₂ : Fin (repS3Z3 u' v' w')), i₁ = i₂ :=
-    fun {u' v' w'} i₁ i₂ ↦
-      Fin.ext (by have := repS3Z3_le_one u' v' w'; have := i₁.isLt; have := i₂.isLt; omega)
-  have hsubN : ∀ {u' v' w' : Fin 3} (μ₁ μ₂ : Fin (repS3Fusion u' v' w')), μ₁ = μ₂ :=
-    fun {u' v' w'} μ₁ μ₂ ↦
-      Fin.ext (by have := repS3Fusion_le_one u' v' w'; have := μ₁.isLt; have := μ₂.isLt; omega)
-  have hi : 0 < repS3Z3 u z y := Nat.pos_of_ne_zero (Fin.pos i).ne'
-  have hj : 0 < repS3Z3 v x z := Nat.pos_of_ne_zero (Fin.pos j).ne'
-  have hk : 0 < repS3Z3 c x y := Nat.pos_of_ne_zero (Fin.pos k).ne'
-  have hμ : 0 < repS3Fusion u v c := Nat.pos_of_ne_zero (Fin.pos μ).ne'
-  rw [hsubM i ⟨0, hi⟩, hsubM j ⟨0, hj⟩, hsubM k ⟨0, hk⟩, hsubN μ ⟨0, hμ⟩]
-  rcases fin3_eq u with rfl | rfl | rfl
-  · exact (hU3L v x y _ _).trans (by simp [repS3Z3LSymbol, repS3Z3Int])
-  · rcases fin3_eq v with rfl | rfl | rfl
-    · exact (hU3R 1 x y _ _).trans (by simp [repS3Z3LSymbol, repS3Z3Int])
-    · change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 1 1 x y z c hi hj hk hμ =
-        (repS3Z3Int 1 1 x y z c : ℂ)
-      rw [z3_regauge]
-      by_cases hxy : x = y
-      · subst hxy
-        have hc : c = 0 ∨ c = 2 := by
-          rcases fin3_eq c with rfl | rfl | rfl
-          · exact Or.inl rfl
-          · exact absurd hk (by rcases fin3_eq x with rfl | rfl | rfl <;> decide)
-          · exact Or.inr rfl
-        rcases hc with rfl | rfl
-        · rw [h2_diag0 x z hj hi]
-          rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
-          all_goals first
-            | exact absurd hj (by decide)
-            | simp [g₃, repS3Z3Int, repS3CyclicSign, hmu_ne]
-        · rw [h2_diag2 x z hj hi]
-          rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl
-          all_goals first
-            | exact absurd hj (by decide)
-            | simp [g₃, repS3Z3Int, repS3CyclicSign, hmu_ne]
-      · have hc : c = 1 := by
-          rcases fin3_eq c with rfl | rfl | rfl
-          · exfalso; rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl
-            all_goals first | exact hxy rfl | exact absurd hk (by decide)
-          · rfl
-          · exfalso; rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl
-            all_goals first | exact hxy rfl | exact absurd hk (by decide)
-        subst hc; rw [h2_off x y z hi hj hk]
-        rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq y with rfl | rfl | rfl <;>
-          rcases fin3_eq z with rfl | rfl | rfl
-        all_goals first
-          | exact absurd rfl hxy
-          | exact absurd hi (by decide)
-          | exact absurd hj (by decide)
-          | (simp only [g₃, repS3Z3Int, repS3CyclicSign, ← hmu_cube]
-             norm_num; field_simp [hmu_ne])
-    · have hc : c = 1 := by rcases fin3_eq c with rfl | rfl | rfl <;>
-        first | rfl | exact absurd hμ (by decide)
-      have hzx : z = x := by
-        rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
-          first | rfl | exact absurd hj (by decide)
-      subst hc; subst z
-      change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 1 2 x y x 1 hi hj hk hμ =
-        (repS3Z3Int 1 2 x y x 1 : ℂ)
-      rw [z3_regauge, h2_12 x y hk]
-      have h2x : g₃ 2 x x = 1 := by simp [g₃]
-      rw [h2x, mul_one, mul_inv_cancel₀ (hg₃ 1 x y), one_mul]
-      simp [repS3Z3Int]
-  · rcases fin3_eq v with rfl | rfl | rfl
-    · exact (hU3R 2 x y _ _).trans (by simp [repS3Z3LSymbol, repS3Z3Int])
-    · have hc : c = 1 := by rcases fin3_eq c with rfl | rfl | rfl <;>
-        first | rfl | exact absurd hμ (by decide)
-      have hzy : z = y := by
-        rcases fin3_eq y with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
-          first | rfl | exact absurd hi (by decide)
-      subst hc; subst z
-      change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 2 1 x y y 1 hi hj hk hμ =
-        (repS3Z3Int 2 1 x y y 1 : ℂ)
-      rw [z3_regauge, h2_21 x y hk]
-      have h2y : g₃ 2 y y = 1 := by simp [g₃]
-      rw [h2y, one_mul, mul_inv_cancel₀ (hg₃ 1 x y), one_mul]
-      simp [repS3Z3Int]
-    · have hc : c = 0 := by rcases fin3_eq c with rfl | rfl | rfl <;>
-        first | rfl | exact absurd hμ (by decide)
-      have hzx : z = x := by
-        rcases fin3_eq x with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
-          first | rfl | exact absurd hj (by decide)
-      have hzy : z = y := by
-        rcases fin3_eq y with rfl | rfl | rfl <;> rcases fin3_eq z with rfl | rfl | rfl <;>
-          first | rfl | exact absurd hi (by decide)
-      subst hc; subst hzx; subst hzy
-      change repS3Z3Entry (regaugeMultiBlockLSymbols G₃ L₂) 2 2 z z z 0 hi hj hk hμ =
-        (repS3Z3Int 2 2 z z z 0 : ℂ)
-      rw [z3_regauge, h2_22 z]; simp [g₃, repS3Z3Int]
+  funext u v x y ⟨z, i, j⟩ ⟨c, k, μ⟩
+  have h : Z3Adm u v x y z c := ⟨i.pos, j.pos, k.pos, μ.pos⟩
+  obtain rfl : i = ⟨0, h.1⟩ := Fin.ext (by have := repS3Z3_le_one u z y; omega)
+  obtain rfl : j = ⟨0, h.2.1⟩ := Fin.ext (by have := repS3Z3_le_one v x z; omega)
+  obtain rfl : k = ⟨0, h.2.2.1⟩ := Fin.ext (by have := repS3Z3_le_one c x y; omega)
+  obtain rfl : μ = ⟨0, h.2.2.2⟩ := Fin.ext (by have := repS3Fusion_le_one u v c; omega)
+  by_cases hu : u = 0
+  · subst hu; exact (hU3L v x y _ _).trans (by simp [repS3Z3LSymbol, repS3Z3Int])
+  · by_cases hv : v = 0
+    · subst hv; exact (hU3R u x y _ _).trans (by simp [repS3Z3LSymbol, repS3Z3Int])
+    · exact (z3E_eq _ h).symm.trans (key u v x y z c hu hv h)
 
 /-- Every coupled-pentagon `L`-symbol on `repS3Z3` (`H = ℤ₃`) is `GL`-gauge equivalent to
 `repS3Z3LSymbol`. Source: GLM23, `arXiv:2203.12563v3`, §6.1 (`Rep(S₃)`, lines 1959–1972). -/

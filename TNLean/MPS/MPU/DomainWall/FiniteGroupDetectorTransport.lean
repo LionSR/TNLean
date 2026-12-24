@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
 
 /-!
 # Transport through the intermediate detector states

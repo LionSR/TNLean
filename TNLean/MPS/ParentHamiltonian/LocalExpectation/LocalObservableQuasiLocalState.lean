@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableRegionExpectation
 public import TNLean.QCA.State.CompatibleLocalState
 public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # The quasi-local MPS expectation

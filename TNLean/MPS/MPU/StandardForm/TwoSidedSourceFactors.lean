@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
 public import TNLean.MPS.MPU.Simple.SourceFactorChoice
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Two-sided $(L, R)$-weighted source factors and gates

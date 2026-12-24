@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import TNLean.MPS.Preparation.Tree.TreeFactorization
 public import TNLean.MPS.Preparation.Tree.IsometryTree
 

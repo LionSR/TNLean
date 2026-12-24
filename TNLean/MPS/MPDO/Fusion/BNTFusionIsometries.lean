@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.MPDO.Coefficients.LengthIndependentCoefficients
 public import TNLean.MPS.Operator.Product.OperatorProduct
-public import TNLean.MPS.MPDO.Coefficients.BNTCoefficients
-public import QICLean.Algebra.Matrix.DependentBlockDiagonal
 
 /-!
 # The fusion isometries of Theorem IV.13(iii)

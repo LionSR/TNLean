@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointRightComparison
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Gap.MixedEndpointOpenGapContinuity
 public import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
-public import QICLean.Kraus.Word
-public import Mathlib.Topology.UnitInterval
+public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointSwap
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointRightComparison
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointProjectorComparison
+import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.RingEndpointComparison
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Periodic state and kernel continuity through the mixed endpoints

@@ -5,11 +5,11 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Data.Matrix.Basis
-public import TNLean.MPS.Tensor.Words.WordSpan
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
 public import TNLean.MPS.FundamentalTheorem.Compression.ExplicitGauge
-public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+public import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.Tensor.Words.WordSpan
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # A concrete parity-weighted tensor example

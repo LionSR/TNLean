@@ -5,11 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
-public import TNLean.MPS.Tensor.GroundSpace.BlockStrip
-public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
-public import TNLean.MPS.Tensor.Gauge.FiniteLength
-public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 
 /-!
 # Last-site factorization of a wrapping cyclic window

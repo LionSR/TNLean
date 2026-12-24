@@ -5,7 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.RingTheory.FiniteLength
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularLowRank
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Rectangular rank-at-most-three compression
@@ -280,10 +291,35 @@ theorem blockDiag3Id_conj_ge_lt {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ n)
     Matrix.toBlocks₂₁, Matrix.of_apply, split3Equiv_inl, split3Equiv_inr,
     show (⟨3 + (i.val - 3), by omega⟩ : Fin m) = i from Fin.ext (by dsimp; omega), mul_comm]
 
-private lemma fin3_mul_one {A B : Matrix (Fin 3) (Fin 3) ℂ}
-    (h : ∀ i j : Fin 3, A i 0 * B 0 j + A i 1 * B 1 j + A i 2 * B 2 j = if i = j then 1 else 0) :
-    A * B = 1 := by
-  ext i j; simpa [Matrix.mul_apply, Matrix.one_apply, Fin.sum_univ_three] using h i j
+private lemma lower_col_zero_mul_inv {x y z : ℂ} (hx : x ≠ 0) :
+    (!![x, 0, 0; y, 1, 0; z, 0, 1] * !![x⁻¹, 0, 0; -y * x⁻¹, 1, 0; -z * x⁻¹, 0, 1] :
+      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
+  simp [hx]
+
+private lemma swap_col_zero_mul_inv {y z : ℂ} (hy : y ≠ 0) :
+    (!![0, 1, 0; y, 0, 0; z, 0, 1] * !![0, y⁻¹, 0; 1, 0, 0; 0, -z * y⁻¹, 1] :
+      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
+  simp [hy]
+
+private lemma antidiag_mul_inv {z : ℂ} (hz : z ≠ 0) :
+    (!![0, 0, 1; 0, 1, 0; z, 0, 0] * !![0, 0, z⁻¹; 0, 1, 0; 1, 0, 0] :
+      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
+  simp [hz]
+
+private lemma lower_col_one_mul_inv {x y : ℂ} (hx : x ≠ 0) :
+    (!![1, 0, 0; 0, x, 0; 0, y, 1] * !![1, 0, 0; 0, x⁻¹, 0; 0, -y * x⁻¹, 1] :
+      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
+  simp [hx]
+
+private lemma swap_col_one_mul_inv {y : ℂ} (hy : y ≠ 0) :
+    (!![1, 0, 0; 0, 0, 1; 0, y, 0] * !![1, 0, 0; 0, 0, y⁻¹; 0, 1, 0] :
+      Matrix (Fin 3) (Fin 3) ℂ) = 1 := by
+  rw [Matrix.mul_fin_three, Matrix.one_fin_three]
+  simp [hy]
 
 /-- Every nonzero vector `a : Fin 3 → ℂ` can be sent to `e₀` by an invertible `3 × 3` matrix.
 Source context: arXiv:1708.00029, Theorem 4.1. -/
@@ -296,23 +332,16 @@ theorem exists_unit_fin_three_map_zero {a : Fin 3 → ℂ} (ha : a ≠ 0) :
     have h2 := mul_eq_one_comm.mp h1
     ⟨T, Tinv, h1, h2, by rw [← h3, Matrix.mulVec_mulVec, h2, Matrix.one_mulVec]⟩
   by_cases h0 : a 0 ≠ 0
-  · exact mk (Matrix.of ![![a 0, 0, 0], ![a 1, 1, 0], ![a 2, 0, 1]])
-      (Matrix.of ![![(a 0)⁻¹, 0, 0], ![-a 1 * (a 0)⁻¹, 1, 0], ![-a 2 * (a 0)⁻¹, 0, 1]])
-      (fin3_mul_one fun i j => by
-        fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h0, mul_comm])
-      (funext fun i => by fin_cases i <;> simp)
+  · exact mk _ _ (lower_col_zero_mul_inv (y := a 1) (z := a 2) h0)
+      ((Matrix.mulVec_single_one _ _).trans (funext fun | 0 => rfl | 1 => rfl | 2 => rfl))
   · push Not at h0; by_cases h1 : a 1 ≠ 0
-    · exact mk (Matrix.of ![![0, 1, 0], ![a 1, 0, 0], ![a 2, 0, 1]])
-        (Matrix.of ![![0, (a 1)⁻¹, 0], ![1, 0, 0], ![0, -a 2 * (a 1)⁻¹, 1]])
-        (fin3_mul_one fun i j => by
-          fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h1, mul_comm])
-        (funext fun i => by fin_cases i <;> simp [h0])
+    · exact mk _ _ (swap_col_zero_mul_inv (z := a 2) h1)
+        ((Matrix.mulVec_single_one _ _).trans (funext fun | 0 => h0.symm | 1 => rfl | 2 => rfl))
     · push Not at h1
-      have h2 : a 2 ≠ 0 := fun h2 => ha (funext fun i => by fin_cases i <;> assumption)
-      exact mk (Matrix.of ![![0, 0, 1], ![0, 1, 0], ![a 2, 0, 0]])
-        (Matrix.of ![![0, 0, (a 2)⁻¹], ![0, 1, 0], ![1, 0, 0]])
-        (fin3_mul_one fun i j => by fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h2])
-        (funext fun i => by fin_cases i <;> simp [h0, h1])
+      have h2 : a 2 ≠ 0 := fun h2 => ha (funext fun | 0 => h0 | 1 => h1 | 2 => h2)
+      exact mk _ _ (antidiag_mul_inv h2)
+        ((Matrix.mulVec_single_one _ _).trans
+          (funext fun | 0 => h0.symm | 1 => h1.symm | 2 => rfl))
 
 /-- For any nonzero `u : Fin 2 → ℂ`, there is a block-diagonal `1 ⊕ GL₂(ℂ)` matrix `T` fixing
 `e₀` (in both row `0` and column `0`) whose second column is `![0, u 0, u 1]`, so
@@ -326,26 +355,20 @@ theorem exists_unit_fin_three_fix_zero_col1 {u : Fin 2 → ℂ} (hu : u ≠ 0) :
   have hvec (T Tinv : Matrix (Fin 3) (Fin 3) ℂ) (hTiT : Tinv * T = 1)
       (h01 : T 0 1 = 0) (h11 : T 1 1 = u 0) (h21 : T 2 1 = u 1) :
       Tinv *ᵥ ![0, u 0, u 1] = Pi.single 1 1 := by
-    have hcol : T *ᵥ Pi.single 1 1 = ![0, u 0, u 1] := funext fun i => by
-      fin_cases i <;> simp [h01, h11, h21]
+    have hcol : T *ᵥ Pi.single 1 1 = ![0, u 0, u 1] :=
+      (Matrix.mulVec_single_one _ _).trans (funext fun | 0 => h01 | 1 => h11 | 2 => h21)
     rw [← hcol, Matrix.mulVec_mulVec, hTiT, Matrix.one_mulVec]
   by_cases h0 : u 0 ≠ 0
-  · have h1 : Matrix.of ![![1, 0, 0], ![0, u 0, 0], ![0, u 1, 1]] *
-        Matrix.of ![![1, 0, 0], ![0, (u 0)⁻¹, 0], ![0, -u 1 * (u 0)⁻¹, 1]] = 1 :=
-      fin3_mul_one fun i j => by fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h0, mul_comm]
+  · have h1 := lower_col_one_mul_inv (y := u 1) h0
     have h2 := mul_eq_one_comm.mp h1
-    exact ⟨_, _, h1, h2, rfl, rfl, rfl,
-      fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl, rfl, rfl,
-      hvec _ _ h2 rfl rfl rfl⟩
+    exact ⟨_, _, h1, h2, rfl, rfl, rfl, fun | 0 => rfl | 1 => rfl | 2 => rfl,
+      fun | 0 => rfl | 1 => rfl | 2 => rfl, rfl, rfl, hvec _ _ h2 rfl rfl rfl⟩
   · push Not at h0
-    have h1u : u 1 ≠ 0 := fun h1 => hu (funext fun i => by fin_cases i <;> assumption)
-    have h1 : Matrix.of ![![1, 0, 0], ![0, 0, 1], ![0, u 1, 0]] *
-        Matrix.of ![![1, 0, 0], ![0, 0, (u 1)⁻¹], ![0, 1, 0]] = 1 :=
-      fin3_mul_one fun i j => by fin_cases i <;> fin_cases j <;> simp [mul_inv_cancel₀ h1u]
+    have h1u : u 1 ≠ 0 := fun h1 => hu (funext fun | 0 => h0 | 1 => h1)
+    have h1 := swap_col_one_mul_inv h1u
     have h2 := mul_eq_one_comm.mp h1
-    exact ⟨_, _, h1, h2, rfl, rfl, rfl,
-      fun i => by fin_cases i <;> rfl, fun i => by fin_cases i <;> rfl, h0.symm, rfl,
-      hvec _ _ h2 rfl h0.symm rfl⟩
+    exact ⟨_, _, h1, h2, rfl, rfl, rfl, fun | 0 => rfl | 1 => rfl | 2 => rfl,
+      fun | 0 => rfl | 1 => rfl | 2 => rfl, h0.symm, rfl, hvec _ _ h2 rfl h0.symm rfl⟩
 
 /-! ## Section 3: Rectangular rank-`≤ 3` compression (`m ≥ 5`, `n ≥ 5`) -/
 
@@ -460,14 +483,14 @@ private theorem diag3_block_identities {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
   let cFn : Fin 4 → Fin n := ![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, b]
   let B4 : Matrix (Fin 4) (Fin 4) ℂ := B.submatrix rFn cFn
   have hDet (t : ℂ) : (t • Matrix.diagonal ![1, 1, 1, 0] + B4).det = 0 := by
+    have hdiag : Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℂ) = (diag3Mat m n).submatrix rFn cFn :=
+      Matrix.ext fun
+        | 0, 0 | 1, 1 | 2, 2 | 0, 1 | 0, 2 | 1, 0 | 1, 2 | 2, 0 | 2, 1 => rfl
+        | 0, 3 | 1, 3 | 2, 3 =>
+          (ite_eq_right fun h => absurd (hb.trans_eq h.1.symm) (Nat.not_le.2 h.2)).symm
+        | 3, 0 | 3, 1 | 3, 2 | 3, 3 => (ite_eq_right fun h => absurd h.2 (Nat.not_lt.2 ha)).symm
     rw [show t • Matrix.diagonal (![1, 1, 1, 0] : Fin 4 → ℂ) + B4 =
-        (t • diag3Mat m n + B).submatrix rFn cFn by
-      ext i j; have hlt (k : ℕ) (hk : k < 3) : k ≠ (b : ℕ) := by omega
-      simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.submatrix_apply,
-        Matrix.diagonal_apply, B4, diag3Mat, Matrix.of_apply, smul_eq_mul]
-      fin_cases i <;> fin_cases j <;>
-        simp [rFn, cFn, show ¬ (a : ℕ) < 3 by omega, hlt 0 (by omega), hlt 1 (by omega),
-          hlt 2 (by omega)]]
+        (t • diag3Mat m n + B).submatrix rFn cFn by rw [hdiag]; rfl]
     exact submatrix_four_det_eq_zero_of_rank_le_three_rect
       (hRank _ (S.add_mem (S.smul_mem t hE₃) hB)) _ _
   obtain ⟨hY, hVU, hVXU, _⟩ := det_add_diag1110_identities B4 hDet
@@ -684,8 +707,10 @@ private theorem rank_le_three_compressed_of_u_rank_le_one {m n : ℕ} (hm : 5 �
     have hV12rk : ∀ N ∈ S₁.map v12Blk, finrank ℂ (range N.mulVecLin) ≤ 1 := by
       rintro _ ⟨M, hM, rfl⟩
       refine finrank_range_le_one_of_two_minor fun i₁ i₂ j₁ j₂ => ?_
-      fin_cases j₁ <;> fin_cases j₂ <;> [ring; exact hV12rk2 M hM i₁ i₂;
-        linear_combination -(hV12rk2 M hM i₁ i₂); ring]
+      match j₁, j₂ with
+      | 0, 0 | 1, 1 => ring
+      | 0, 1 => exact hV12rk2 M hM i₁ i₂
+      | 1, 0 => linear_combination -(hV12rk2 M hM i₁ i₂)
     obtain ⟨u, hu0, huKer⟩ : ∃ u : Fin 2 → ℂ, u ≠ 0 ∧ ∀ M ∈ S₁, v12Blk M *ᵥ u = 0 := by
       rcases rank_le_one_dichotomy_rect (S₁.map v12Blk) hV12rk with ⟨w, _, hwImg⟩ | ⟨U, hU, hUKer⟩
       · exfalso
@@ -776,7 +801,7 @@ theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
     let bV := Module.finBasisOfFinrankEq ℂ V hV; let φ : V →ₗ[ℂ] ℂ := bV.coord ⟨0, by omega⟩
     have hr := LinearMap.finrank_range_add_finrank_ker φ
     rw [LinearMap.range_eq_top.mpr fun c => ⟨c • bV ⟨0, by omega⟩, by
-      simp [φ, map_smul, bV.coord_apply, bV.repr_self]⟩,
+      rw [φ.map_smul, bV.coord_apply, bV.repr_self, Finsupp.single_eq_same, smul_eq_mul, mul_one]⟩,
       finrank_top, Module.finrank_self, hV] at hr
     exact ⟨(ker φ).map V.subtype, W,
       (Submodule.equivMapOfInjective _ (Submodule.injective_subtype V) _).symm.finrank_eq.trans
@@ -851,8 +876,8 @@ theorem rank_le_three_compressed_rect {m n : ℕ} (hm : 5 ≤ m) (hn : 5 ≤ n)
                 ← Matrix.finrank_range_mulVecLin]
               exact hVRk B hB)
           ).imp hBack hBack with h1 | h2
-      · right; simpa [show m - (m - 2) = 2 by omega] using h1
-      · left; simpa [show m - (m - 1) = 1 by omega] using h2
+      · right; rwa [show m - (m - 2) = 2 by omega] at h1
+      · left; rwa [show m - (m - 1) = 1 by omega] at h2
 
 /-- **Square rank-`≤ 3` compression (`d ≥ 5`).** Every kernel-free complex subspace `S ≤ M_d(ℂ)`
 whose elements all have rank at most `3` is either `(d - 2, 1)`-compressed or its transpose is

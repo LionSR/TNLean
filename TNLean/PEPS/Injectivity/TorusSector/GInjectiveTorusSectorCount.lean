@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
-public import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
-public import Mathlib.LinearAlgebra.Dimension.Constructions
+public import Mathlib.Algebra.Group.ConjFinite
+public import QICLean.Representation.Character.Delta
+public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+import TNLean.PEPS.Injectivity.Closure.PairConjugacyCentralizer
 
 /-!
 # Dimension of the commuting G-injective torus closure space

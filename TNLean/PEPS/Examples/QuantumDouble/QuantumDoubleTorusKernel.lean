@@ -7,6 +7,9 @@ module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusHolonomy
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
+public import QICLean.ManyBody.Hamiltonian.FrustrationFree
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
 
 /-!
 # Common kernel, topological sectors, and degeneracy of the quantum double

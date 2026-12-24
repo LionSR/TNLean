@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.GHZ.GHZ
-public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+public import TNLean.MPS.Tensor.GHZ
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 
 /-!
 # GHZ parent-Hamiltonian local ground space

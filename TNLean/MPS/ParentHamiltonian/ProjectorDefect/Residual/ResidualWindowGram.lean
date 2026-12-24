@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.TensorProduct.EuclideanFiberwiseMap
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowCoordinates
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryOverlap
 
 /-!
 # Gram operators of the two residual windows

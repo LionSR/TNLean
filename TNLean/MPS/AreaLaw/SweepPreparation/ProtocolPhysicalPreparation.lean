@@ -5,15 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
-public import TNLean.MPS.AreaLaw.SweepPreparation.ChainStageIncidence
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
-public import QICLean.Analysis.Real.ExplicitThresholds
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepPlacement
-public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalWord
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Circuit.Party.Compression.Construction
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepLocalCircuits
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolSweepGeometry
+import QICLean.Analysis.Real.ExplicitThresholds
+import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalWord
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
 
 /-!
 # Physical preparation by a logarithmic-width chain sweep

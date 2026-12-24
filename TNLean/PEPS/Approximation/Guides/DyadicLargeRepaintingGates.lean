@@ -6,6 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicPatchRewriteGates
+public import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Analysis.Normed.Group.Basic
+import Mathlib.Analysis.Normed.Group.Uniform
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Gate data of the large-scale repaintings

@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.VaryingBond.CutRank
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import TNLean.MPS.Tensor.VaryingBond.CutRank
 
 /-!
 # Physical cuts and coordinate slicing

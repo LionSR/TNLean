@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
-public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Interval initialization flags fit in the common workspace

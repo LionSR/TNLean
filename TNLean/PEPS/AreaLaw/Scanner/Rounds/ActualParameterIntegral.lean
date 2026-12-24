@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualEntropySampling
-public import QICLean.ManyBody.Replica.BandMetric.OldLeafIntegral
+import QICLean.ManyBody.Replica.BandMetric.Energy
 
 /-!
 # Derived parameter regularity of actual charge defects

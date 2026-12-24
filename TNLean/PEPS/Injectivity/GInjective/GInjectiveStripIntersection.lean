@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPSIntersection
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
+public import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPS
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveMPSIntersection
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 
 /-!
 # Intersection of local boundary spaces along an inhomogeneous strip

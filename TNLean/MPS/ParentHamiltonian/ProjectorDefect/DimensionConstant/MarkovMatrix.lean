@@ -5,14 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Notation
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.NormNum
 public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Data.Rat.BigOperators
-public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Data.Matrix.Mul
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Data.Rat.BigOperators
+import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # A positive Markov matrix with a nonzero nilpotent remainder

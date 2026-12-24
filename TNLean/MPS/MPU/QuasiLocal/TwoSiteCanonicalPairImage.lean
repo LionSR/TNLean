@@ -5,22 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.StarSubalgebra.Equiv
-public import TNLean.QCA.LocalAlgebra.LocalAlgebra
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteBlockedLocalAction
 public import TNLean.MPS.MPU.QuasiLocal.TwoSiteOutputSupport
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
-public import Mathlib.Algebra.Star.Subalgebra
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import QICLean.Algebra.Matrix.KroneckerEmbed
-public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Algebra.Kronecker.TensorMap
-public import QICLean.Algebra.StarSubalgebra.CommutingProduct
-public import QICLean.Algebra.Kronecker.CommutingDecomposition
-public import QICLean.Algebra.Kronecker.SupportAlgebra
 public import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoetherUnitary
 
 /-!
 # The actual canonical QCA pair image of supplied MPU gates

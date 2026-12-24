@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.MPU.Circuit.Registers.IntervalRegisterLayout
 public import Mathlib.Data.Fin.Tuple.Embedding
-public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Coordinates of the actual joining registers

@@ -5,9 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
-public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
-public import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
+public import QICLean.Channel.KrausMap.KrausRank
+public import TNLean.MPS.FundamentalTheorem.Refinement.Defs
+public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticWordExpansion
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
+import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
+import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
+import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
 
 /-!
 # Quintic rank-at-most-three, `(3, 1)`-, and `(4, 2)`-compressed root-rank bounds

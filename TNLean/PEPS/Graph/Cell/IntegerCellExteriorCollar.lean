@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Graph.Cell.IntegerCellNoHoles
-public import Mathlib.Analysis.Convex.PathConnected
-public import Mathlib.Combinatorics.SimpleGraph.Cayley
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-public import Mathlib.Algebra.Order.Star.Real
-public import Mathlib.Topology.Algebra.Module.ModuleTopology
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.RCLike.Basic
+import Mathlib.Topology.Algebra.Module.ModuleTopology
 
 /-!
 # Continuous paths in an exterior integer-cell collar

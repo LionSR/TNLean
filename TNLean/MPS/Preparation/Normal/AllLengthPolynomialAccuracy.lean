@@ -5,10 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Semiring
 public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Preparation.Normal.LogDepthPreparation
 public import TNLean.MPS.Preparation.Circuit.RemainderBlocks
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.BlockIsometryState
+import TNLean.MPS.Preparation.Normal.LogDepthPreparation
+import QICLean.Analysis.Norm.UnitNormalizationDistance
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Normal.BlockApproximationError
 
 /-!
 # Polynomial accuracy under uniform and all-length blocking

@@ -7,15 +7,7 @@ module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
 public import TNLean.MPS.AreaLaw.SweepPreparation.BandDissolution
-public import QICLean.Circuit.Party.Original.Sequence
-public import Mathlib.Data.Finset.Prod
-public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Tactic.FinCases
-public import Mathlib.Tactic.NormNum
-public import Mathlib.Tactic.SplitIfs
 public import Aesop
-public import Mathlib.Data.Finset.Card
 
 /-!
 # Participants in the prescribed chain stages

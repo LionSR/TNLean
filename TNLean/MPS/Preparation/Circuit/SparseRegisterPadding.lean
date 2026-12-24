@@ -7,8 +7,8 @@ module
 
 public import TNLean.MPS.Preparation.Circuit.WindowGHZ
 public import QICLean.Circuit.Protocol.Teleportation.RegisterGates
-public import QICLean.Circuit.Compile.SwapRouting
-public import Mathlib.GroupTheory.Perm.ViaEmbedding
+import QICLean.Circuit.Compile.SwapRouting
+import QICLean.Circuit.Model.UnitaryPlacement
 
 /-!
 # Parity padding for sparse physical registers

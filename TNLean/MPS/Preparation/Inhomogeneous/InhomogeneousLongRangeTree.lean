@@ -5,16 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTreeState
-public import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
 public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRangeRate
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+public import TNLean.MPS.Preparation.Polar.MixedSequentialFactorization
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.GHZSeedCircuit
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.SparseWindowGHZ
+import TNLean.MPS.Preparation.Circuit.UnequalTreePreparation
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPolarTree
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import QICLean.Circuit.Compile.ChainUniversality
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import TNLean.MPS.Preparation.Polar.IsometricPolarMerge
 
 /-!
 # Double-logarithmic measurement preparation for inhomogeneous long-range MPS
@@ -551,6 +555,22 @@ end TreePreparation
 
 section LogLogDepth
 
+private lemma le_add_div_mul_of_or {T c K μ x : ℝ} (hc : 0 ≤ c) (hK : 0 ≤ K) (hμ : 0 < μ)
+    (hx : μ ≤ x) (h : T ≤ c * x ∨ T ≤ K) : T ≤ (c + K / μ) * x := by
+  have h1 : 0 ≤ c * x := mul_nonneg hc (hμ.le.trans hx)
+  have h2 : K ≤ K / μ * x := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ hμ]
+    exact mul_le_mul_of_nonneg_left hx hK
+  rw [add_mul]
+  rcases h with h | h
+  · linarith only [h, h2, hK]
+  · linarith only [h, h1, h2]
+
+private lemma two_pow_le_of_two_pow_add_two_mul_le {h s q : ℕ} (hs : 0 < s)
+    (hq : 2 ^ (h + 2) * s ≤ q) : 2 ^ h ≤ q :=
+  ((Nat.pow_le_pow_right two_pos (Nat.le_add_right h 2)).trans
+    (Nat.le_mul_of_pos_right _ hs)).trans hq
+
 /-- **Double-logarithmic measurement preparation for inhomogeneous long-range states under
 a uniform exponential coherent-pair rate (with varying label counts).**
 For `d ≥ 2`, `D ≥ 1`, and a family of inhomogeneous chains `A N` satisfying
@@ -582,12 +602,13 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
   classical
   have hd0 : 0 < d := by omega
   have : NeZero d := ⟨hd0.ne'⟩
-  set s := D * D + 2 with hsdef
+  set s := D * D + 2
   have hs : 2 ≤ s := by omega
   have hs0 : 0 < s := by omega
   have hdim : D * D ≤ d ^ s := by
     have hpow : s < d ^ s := Nat.lt_two_pow_self.trans_le (Nat.pow_le_pow_left hd s)
     omega
+  clear_value s
   obtain ⟨C, hC⟩ := exists_isMeasurementConversion_inhomogeneousLongRange_tree d s (8 * s) hs
   obtain ⟨Ks, hKs⟩ := exists_isPreparedInDepth_of_norm_eq_one hd0 (4 * s)
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
@@ -596,6 +617,7 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
   have ha0 : 0 < a := by positivity
   have hb0 : 0 ≤ bq := by positivity
   have hμ : 0 < Real.log (1 + Real.log 2) := Real.log_pos (by linarith only [hl2])
+  clear_value a bq
   set c₀ : ℝ := (C : ℝ) * ((1 + Real.logb 2 (a + bq + 1)) / Real.log (1 + Real.log 2) +
     1 / Real.log 2)
   have hc₀ : 0 ≤ c₀ := by
@@ -643,32 +665,20 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
       ((T : ℝ) ≤ c₀ * Real.log (Real.log (N / ε) + 1) ∨ T ≤ Ks) →
       (T : ℝ) ≤ c * Real.log (Real.log (N / ε) + 1) := by
     intro T hT
-    have h1 : 0 ≤ c₀ * Real.log (Real.log (N / ε) + 1) := by
-      have : 0 ≤ Real.log (Real.log (N / ε) + 1) := hμ.le.trans hLX
-      positivity
-    have h2 : (Ks : ℝ) ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
-      calc (Ks : ℝ) = Ks / Real.log (1 + Real.log 2) * Real.log (1 + Real.log 2) := by field_simp
-        _ ≤ _ := by gcongr
-    have h3 : 0 ≤ Ks / Real.log (1 + Real.log 2) * Real.log (Real.log (N / ε) + 1) := by
-      have : 0 ≤ Real.log (Real.log (N / ε) + 1) := hμ.le.trans hLX
-      positivity
-    dsimp only [c]
-    rw [add_mul]
-    rcases hT with h | h
-    · linarith only [h3, h]
-    · have : (T : ℝ) ≤ Ks := by exact_mod_cast h
-      linarith only [h1, h2, this]
+    exact le_add_div_mul_of_or hc₀ (Nat.cast_nonneg Ks) hμ hLX
+      (hT.imp_right fun h ↦ Nat.cast_le.mpr h)
   set Q := a * Real.log (N / ε) + bq with hQ
   set q := ⌈Q⌉₊ with hqdef
   have hQq : Q ≤ q := Nat.le_ceil Q
   have hqQ : (q : ℝ) < Q + 1 := Nat.ceil_lt_add_one (by
-    have : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog; positivity)
+    exact add_nonneg (mul_nonneg ha0.le (hl2.le.trans hlog)) hb0)
   have h4s : 4 * s ≤ q := by
     have : ((4 * s : ℕ) : ℝ) ≤ q := by
       push_cast
       have hlog0 : 0 ≤ Real.log (N / ε) := hl2.le.trans hlog
-      have : (0 : ℝ) ≤ a * Real.log (N / ε) + max (Real.log K) 0 / r + 1 := by positivity
-      linarith only [hQq, this]
+      have h1 : 0 ≤ a * Real.log (N / ε) := mul_nonneg ha0.le hlog0
+      have h2 : 0 ≤ max (Real.log K) 0 / r := div_nonneg (le_max_right _ _) hr.le
+      linarith only [hQq, hQ, hb, h1, h2]
     exact_mod_cast this
   by_cases hqN : q ≤ N
   · have hq0 : 0 < q := by omega
@@ -682,18 +692,13 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
     obtain ⟨hconv, hnorm, hinner⟩ := hX ω hω α hα
     refine ⟨_, C * (h + 1), hnorm, hbound_c _ (Or.inl ?_), hconv, ?_⟩
     · refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-      have : (2 : ℝ) ^ h ≤ q := by
-        have : 2 ^ h ≤ q := by
-          calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                rw [pow_add]; nlinarith only [hs0, Nat.one_le_two_pow (n := h)]
-            _ ≤ q := hh1
-        exact_mod_cast this
+      have : (2 : ℝ) ^ h ≤ q := by exact_mod_cast two_pow_le_of_two_pow_add_two_mul_le hs0 hh1
       linarith only [hqQ, this]
     · rw [hinner]
       refine herr.trans ?_
       have h4s0 : (0 : ℝ) ≤ 4 * s := by positivity
-      exact mul_pow_mul_exp_neg_le_of_le hK hr hN1_real hε hε1 (le_refl a)
-        (by dsimp [bq]; linarith only []) hQq
+      exact mul_pow_mul_exp_neg_le_of_le hK hr hN1_real hε hε1 ha.ge
+        (by linarith only [hb]) hQq
   · have hNQ : (N : ℝ) < Q := Nat.lt_ceil.mp (not_le.mp hqN)
     by_cases hN4 : 4 * s ≤ N
     · have hsum : ∑ _ : Fin 1, N = N := by simp
@@ -740,12 +745,7 @@ theorem exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_l
       refine ⟨(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N), C * (h + 1), hunit,
         hbound_c _ (Or.inl ?_), hconv, hself⟩
       refine natCast_mul_succ_le_mul_log ha0 hb0 hlog ?_
-      have : (2 : ℝ) ^ h ≤ N := by
-        have : 2 ^ h ≤ N := by
-          calc 2 ^ h ≤ 2 ^ (h + 2) * s := by
-                rw [pow_add]; nlinarith only [hs0, Nat.one_le_two_pow (n := h)]
-            _ ≤ N := hh1
-        exact_mod_cast this
+      have : (2 : ℝ) ^ h ≤ N := by exact_mod_cast two_pow_le_of_two_pow_add_two_mul_le hs0 hh1
       linarith only [hNQ, this]
     · refine ⟨(‖chainState (A N)‖ : ℂ)⁻¹ • chainState (A N), Ks, hunit,
         hbound_c _ (Or.inr le_rfl),

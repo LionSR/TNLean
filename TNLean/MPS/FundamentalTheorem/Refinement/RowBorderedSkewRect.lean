@@ -5,7 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeSkewBranch
+import Mathlib.Algebra.Order.Ring.Star
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Dimension.Localization
+import Mathlib.LinearAlgebra.Matrix.InvariantBasisNumber
+import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularSmallU
+import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 
 /-!
 # Row-bordered `Skew_3(ℂ)` rectangular subspaces and `dim v = 2` classification

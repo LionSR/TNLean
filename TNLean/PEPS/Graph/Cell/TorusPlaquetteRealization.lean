@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Cell.TorusRegionRealization
 public import TNLean.PEPS.Graph.Plaquette.TwoPlaquetteGeometry
+public import Mathlib.Topology.Instances.AddCircle.Defs
 
 /-!
 # Topology of native torus plaquettes

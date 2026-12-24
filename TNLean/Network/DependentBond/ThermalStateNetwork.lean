@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.ClusterExpansion.Temperature
 public import TNLean.Network.DependentBond.ProductFormNetwork
+public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
+public import Mathlib.Analysis.Matrix.Order
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.IndexCount
+import QICLean.Analysis.ClusterExpansion.Temperature
 
 /-!
 # Native tensor networks approximating the normalized thermal state

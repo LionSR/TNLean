@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
+public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportRestriction
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Two-site bonds on a physical support

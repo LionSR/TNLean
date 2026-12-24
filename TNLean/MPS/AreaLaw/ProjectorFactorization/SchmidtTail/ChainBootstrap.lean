@@ -5,12 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Norm.ApproximateProjector
 public import QICLean.Entropy.Renyi.SchmidtRankMixture
-public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
-public import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
-public import TNLean.MPS.AreaLaw.ProjectorFactorization.LiebRobinson
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import QICLean.ManyBody.Sites.CutMatrix
+public import TNLean.MPS.AreaLaw.ProjectorFactorization.LemmaOneConstant
+import TNLean.MPS.Tensor.OpenMPS.SupportedCutRank
+import QICLean.ManyBody.Entropy.RegionEntropyInequalities
+import TNLean.MPS.Tensor.OpenMPS.CutMatrixGrowth
+import TNLean.MPS.Tensor.VaryingBond.OpenMPS
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Hastings' bootstrap lemma on the chain, stage form

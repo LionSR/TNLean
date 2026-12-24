@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
-public import TNLean.MPS.CanonicalForm.PhysicalReindex
-public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.MPDO.Vertical.VerticalCompression
-public import TNLean.MPS.Operator.Product.BlockOp
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Vertical canonical form of matrix product density operators

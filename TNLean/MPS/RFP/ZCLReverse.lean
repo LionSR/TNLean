@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Channel.Irreducible.Ergodicity
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
-public import TNLean.MPS.RFP.PhysicalObservableRealization
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTOrthogonality
+import QICLean.Channel.Irreducible.Ergodicity
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.RenormalizationFixedPoint.BNTDirectSumBasis
+import TNLean.MPS.RFP.PhysicalObservableRealization
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Converse from zero correlation length to a renormalization fixed point

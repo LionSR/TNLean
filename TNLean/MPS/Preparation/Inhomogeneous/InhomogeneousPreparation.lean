@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 public import TNLean.MPS.Preparation.Inhomogeneous.VaryingBondBlocks
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Inhomogeneous short-range correlated matrix product states

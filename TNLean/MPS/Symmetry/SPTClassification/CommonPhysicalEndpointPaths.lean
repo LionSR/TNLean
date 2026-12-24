@@ -5,9 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalEndpoints
 
 /-!

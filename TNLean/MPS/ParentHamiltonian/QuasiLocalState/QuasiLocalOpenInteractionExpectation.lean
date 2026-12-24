@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
-public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+public import QICLean.ManyBody.Hamiltonian.Models
+public import TNLean.QCA.QuasiLocal.QuasiLocalInterval
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 
 /-!
 # Finite open-chain expectations from local zero energy

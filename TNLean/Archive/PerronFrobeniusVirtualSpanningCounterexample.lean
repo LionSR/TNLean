@@ -15,6 +15,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import QICLean.Algebra.PerronFrobenius.RankOne
 public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import QICLean.Kraus.Injectivity
 
 /-!
 # A virtual-spanning obstruction to the rank-one step in Lemma C.5

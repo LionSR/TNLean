@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
+public import TNLean.MPS.Examples.PVBS.PVBS
+import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 /-!
 # Periodic vacuum uniqueness for the PVBS parent Hamiltonian

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.Operator.Unitary.Simple
 public import TNLean.MPS.Operator.Unitary.SourceUV
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # The dressed source-v Gram equation

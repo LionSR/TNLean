@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ViableSet.Basic
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.Channel.Schmidt.Rank
 
 /-!
 # Left columns of a finite family

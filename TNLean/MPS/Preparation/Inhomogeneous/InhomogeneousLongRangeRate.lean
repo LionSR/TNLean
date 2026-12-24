@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.Real.PowerExponential
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
-public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+public import QICLean.Circuit.Model.Measurement
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousLongRange
+import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
 # Preparation of inhomogeneous long-range correlated states

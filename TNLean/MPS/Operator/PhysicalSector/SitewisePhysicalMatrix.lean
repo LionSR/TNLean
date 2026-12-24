@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.Operator.Periodic.FirstSite
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
 public import QICLean.Algebra.Kronecker.PiKronecker
-public import QICLean.Algebra.Kronecker.PiKroneckerProducts
-public import QICLean.Channel.KrausMap.SingleKrausMap
+import QICLean.Channel.KrausMap.SingleKrausPositivity
+import QICLean.Algebra.Word.OrderedProduct
+import QICLean.Algebra.Kronecker.PiKroneckerProducts
 
 /-!
 # Sitewise physical matrices on periodic MPOs

@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
 public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
+import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
 
 /-!
 # Entropy of regular torus closures across an interior rectangle

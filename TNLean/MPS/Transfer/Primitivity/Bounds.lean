@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Transfer.Primitivity.Equivalence
-public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
-public import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
-public import QICLean.Kraus.Wielandt.RankOne.BoundedWord
 public import QICLean.Kraus.Wielandt.QuantumWielandt
-public import TNLean.MPS.Tensor
-public import TNLean.MPS.Tensor.Words.WordSpan
+public import TNLean.MPS.Transfer.Primitivity.Definitions
+import TNLean.MPS.Transfer.Primitivity.RectangularSpan
+import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
+import TNLean.MPS.Tensor.Words.WordSpan
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
+import QICLean.Kraus.Wielandt.SpanGrowth.NonzeroTraceProduct
+import QICLean.Kraus.Wielandt.SpanGrowth.VectorToMatrixSpan
+import QICLean.Spectral.Eigenvalue.NonzeroTraceEigenvalue
 
 /-!
 # Theorem 1 — Quantum Wielandt's inequality (arXiv:0909.5347 / Wolf Section 6.9)

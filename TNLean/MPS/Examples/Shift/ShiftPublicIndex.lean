@@ -5,14 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
 public import TNLean.MPS.MPU.Index.RepresentativeIndex
-public import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
 public import TNLean.MPS.Examples.Shift.ShiftPaperSourceFactors
-public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
-public import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
-public import TNLean.MPS.Transfer.Scaling
+public import TNLean.MPS.Examples.Shift.Shift
+import QICLean.Analysis.Real.ComplexSqrt
+import TNLean.MPS.Examples.Shift.ShiftBlockedIndex
+import TNLean.MPS.MPU.Index.RepresentativeIndexTensorProduct
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Kraus.Transfer
 
 /-!
 # Public indices of the shift examples

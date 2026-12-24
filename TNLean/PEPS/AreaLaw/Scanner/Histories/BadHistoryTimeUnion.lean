@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryUnion
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import TNLean.PEPS.AreaLaw.Collar.PhysicalPartition
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.HistoryPrefixes
 
 /-!

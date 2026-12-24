@@ -7,7 +7,8 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
 public import TNLean.PEPS.Tensor.Torus.TorusTranslationInvariant
-public import TNLean.PEPS.Tensor.Region.RegionTransport
+import TNLean.PEPS.Tensor.Region.RegionTransport
+import Mathlib.Data.ZMod.Basic
 
 /-!
 # Exchange of torus coordinates

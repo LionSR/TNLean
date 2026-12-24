@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
 public import TNLean.MPS.Tensor.VaryingBond.MinimalCutRepresentationCuts
-public import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+public import TNLean.MPS.CanonicalForm.TranslationInvariant
+public import TNLean.MPS.FundamentalTheorem.FixedLength.FixedLengthIntertwiner
+import TNLean.MPS.FundamentalTheorem.FixedLength.TranslationInvariantUniqueness
+import QICLean.Kraus.Wielandt.SpanGrowth.CumulativeToWordSpan
+import TNLean.MPS.Tensor.Chain.BlockTensor
+import TNLean.MPS.Tensor.VaryingBond.CutRank
+import TNLean.MPS.Tensor.Words.ScaledNormality
 
 /-!
 # Exact physical cut ranks of injective periodic tensors

@@ -9,6 +9,7 @@ public import TNLean.MPS.Tensor.GHZ
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
 public import QICLean.Representation.ZMod2Representation
+import QICLean.Kraus.Transfer
 
 /-!
 # GHZ state as a Matrix Product State
@@ -62,8 +63,7 @@ theorem pauliX_literal : pauliX = !![0, 1; 1, 0] := by
   fin_cases i <;> fin_cases j <;> simp [pauliX]
 
 lemma pauliX_sq : pauliX * pauliX = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [pauliX, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [pauliX_literal, Matrix.one_fin_two]
 
 /-! ### Definition -/
 
@@ -143,11 +143,9 @@ private lemma ghz_gaugeEquiv_twisted :
       (twistedTensor ghzTensor z2PhysicalAction (Multiplicative.ofAdd 1)) := by
   refine ⟨clusterGaugeX, fun i => ?_⟩
   rw [ghz_twisted_generator_eq]
-  rw [swapGL_inv_val, swapGL_val]
-  ext a b
-  simp only [ghzTensor, Matrix.diagonal_apply, Pi.single_apply, Fin.rev]
-  fin_cases i <;> fin_cases a <;> fin_cases b <;>
-    simp [pauliX, Matrix.of_apply, Matrix.mul_apply, Fin.sum_univ_two]
+  rw [swapGL_inv_val, swapGL_val, pauliX_literal, Matrix.eta_fin_two (ghzTensor i),
+    Matrix.eta_fin_two (ghzTensor (Fin.rev i))]
+  fin_cases i <;> simp [ghzTensor]
 
 /-- The GHZ tensor is on-site symmetric under Z₂ = {1, σx}. -/
 theorem ghz_isOnSiteSymmetric_Z2 :
@@ -171,14 +169,13 @@ transfer map, are the transfer-matrix fingerprints of long-range order. -/
 def pauliZ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 0; 0, -1]
 
 lemma pauliZ_sq : pauliZ * pauliZ = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [pauliZ, Matrix.mul_apply, Fin.sum_univ_two]
+  simp [pauliZ, Matrix.one_fin_two]
 
 /-- Each GHZ matrix commutes with `σz`: both `A⁰` and `A¹` are diagonal. -/
 private lemma ghz_pauliZ_commutes (i : Fin 2) :
     pauliZ * ghzTensor i = ghzTensor i * pauliZ := by
-  fin_cases i <;> ext a b <;> fin_cases a <;> fin_cases b <;>
-    simp [pauliZ, ghzTensor, Matrix.mul_apply, Matrix.diagonal, Pi.single_apply]
+  rw [Matrix.eta_fin_two (ghzTensor i)]
+  simp [pauliZ, ghzTensor]
 
 /-- The virtual Z₂ representation on the bond space: the identity acts as `1` and
 the generator as `σz = diag(1, -1)`. -/
@@ -211,8 +208,7 @@ order. -/
 theorem ghz_orderParam_fixed :
     Kraus.mapLM ghzTensor (!![(1 : ℂ), 0; 0, -1]) = !![(1 : ℂ), 0; 0, -1] := by
   ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [ghzTensor, Fin.sum_univ_two, Matrix.diagonal,
-      Pi.single_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  rw [ghz_transferMap_entry]
+  fin_cases i <;> fin_cases j <;> simp
 
 end MPSTensor

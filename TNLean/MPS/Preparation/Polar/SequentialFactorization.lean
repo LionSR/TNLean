@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Chain.BlockTensor
-public import TNLean.MPS.Tensor.Physical.BlockedPolar
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
 public import TNLean.MPS.Tensor.Physical.SupportedPolar
+import TNLean.MPS.Tensor.Chain.BlockTensor
 
 /-!
 # Sequential factorization of the isometry of a blocked tensor

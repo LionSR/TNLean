@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.Guides.DyadicLevelSchedule
 public import TNLean.PEPS.Approximation.DyadicHierarchy.DyadicLifetimeIncidence
 public import TNLean.PEPS.Approximation.Guides.DyadicTrueVertices
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Normed.Group.Basic
 
 /-!
 # The active-label invariant for block parties

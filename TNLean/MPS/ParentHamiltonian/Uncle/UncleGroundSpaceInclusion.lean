@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixReindex
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleParentLimit
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
-public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
+public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections
 
 /-!
 # The two parent sectors lie in the actual uncle kernel

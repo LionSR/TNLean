@@ -5,13 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCIntersection
 public import QICLean.Analysis.TensorProduct.EuclideanExtendByZero
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Fin.Embedding
-public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.Logic.Embedding.Basic
+public import Mathlib.LinearAlgebra.Matrix.Bilinear
 
 /-!
 # Physical embeddings of rectangular open-chain families

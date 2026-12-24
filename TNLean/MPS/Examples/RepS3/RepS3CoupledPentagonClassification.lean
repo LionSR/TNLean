@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.RepS3.RepS3Z3Uniqueness
-public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockBlockPermutation
+import TNLean.MPS.Examples.RepS3.RepS3Z3Uniqueness
+import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.RepS3Classification
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusReciprocity
+import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 
 /-!
 # Complete four-phase coupled-pentagon classification for `Rep(S₃)`

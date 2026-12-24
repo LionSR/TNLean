@@ -6,10 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.Torus.TorusTwoByTwoBlocking
-public import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.PEPS.Injectivity.Closure.RegularTorusGramExpansion
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Exact two-by-two blocking of regular torus closures

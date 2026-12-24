@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Group.TypeTags.Basic
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.Basic.Complex.Basic
 

@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Spectral.Projection.EigenvectorProjection
-public import QICLean.Algebra.Combinatorics.FinSum
 public import TNLean.MPS.MPDO.TopologicalForm.TopologicalDensityDecomposition
 public import TNLean.MPS.MPDO.Vertical.VerticalCompression
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Terminal spectral projections in the recursive MPDO form

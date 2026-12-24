@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
 public import TNLean.MPS.Operator.Simple.SectorRecurrence
+public import Mathlib.Analysis.Complex.Circle
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorFactorization
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import QICLean.Analysis.Order.ComplexPhasePositivity
+import TNLean.MPS.Operator.PhysicalSector.InverseMapPhysicalSectorFactorization
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRephasing
+import TNLean.MPS.Operator.Simple.SectorEtaPositivity
 
 /-!
 # Positive sector rephasing under recurrent support

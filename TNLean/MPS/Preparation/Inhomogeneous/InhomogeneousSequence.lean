@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
-public import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import QICLean.Analysis.Real.PowerExponential
+public import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousPreparation
+import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
+import QICLean.Analysis.Real.PowerExponential
+import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
 
 /-!
 # Exact and accuracy-dependent preparation of inhomogeneous matrix product states

@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
-public import TNLean.MPS.Tensor.Reduction.Reduction
+public import QICLean.Kraus.Word
+public import TNLean.MPS.Tensor
+import TNLean.Tactic.Attr
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # Residual data for a rectangular MPS reduction

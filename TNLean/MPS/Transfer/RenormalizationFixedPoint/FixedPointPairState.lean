@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
-public import TNLean.MPS.Tensor.Words.CyclicTrace
 public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import TNLean.MPS.Tensor.Words.CyclicTrace
+import QICLean.Kraus.Transfer
 
 /-!
 # Fixed-point tensors and cyclic pair states

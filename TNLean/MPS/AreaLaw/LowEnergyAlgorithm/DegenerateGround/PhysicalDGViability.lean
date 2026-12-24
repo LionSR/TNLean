@@ -5,24 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.LowEnergy.ChebyshevViability
-public import QICLean.Spectral.LowEnergy.Coordinates
-public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
-public import QICLean.Analysis.Subspace.ViableSubspaceCoordinates
-public import QICLean.Analysis.Subspace.ViableSubspace
-public import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
-public import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
-public import QICLean.ManyBody.Entropy.RegionEntropy
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
-public import QICLean.ManyBody.Entropy.RegionEntropyInequalities
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
-public import QICLean.ManyBody.Sites.Lattice.Chain
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
-public import QICLean.Analysis.Parameter.PolynomialFilterParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
-public import TNLean.Algebra.RegionTensorCoordinates
+public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Analysis.Order.LowEnergyPerturbation
+public import QICLean.ManyBody.Hamiltonian.Models
+import QICLean.Spectral.LowEnergy.Coordinates
+import QICLean.Probability.Sampling.ViableSubspaceBootstrap
+import QICLean.Entropy.Classical.ProbabilityEntropyRankTails
+import QICLean.ManyBody.Entropy.ViableSubspaceEntropy
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A common viable-space enlargement for a gapped chain

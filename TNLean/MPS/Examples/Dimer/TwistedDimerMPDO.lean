@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.Matrix.Basis
-public import Mathlib.LinearAlgebra.Matrix.Trace
 public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
-public import TNLean.MPS.Operator.DensityOperator.ZCL
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # The $\mathbb Z_2$-twisted quantum dimer

@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import Mathlib.Logic.Equiv.Fin.Rotate
 public import TNLean.MPS.Operator.Interaction.PhysicalGibbsEmbedding
-public import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import TNLean.MPS.Tensor.Gauge.CoisometryGauge
 
 /-!
 # Regrouping physical registers into neighboring bonds

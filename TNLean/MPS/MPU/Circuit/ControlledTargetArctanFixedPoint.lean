@@ -6,8 +6,12 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetArctan
-public import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
-public import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Mul
+public import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Impl.Operations.Udiv
+import TNLean.MPS.MPU.Circuit.ControlledTargetFixedPoint
+import TNLean.MPS.MPU.Circuit.ControlledTargetBitArithmetic
+import Std.Tactic.BVDecide.Bitblast.BVExpr.Circuit.Lemmas.Const
+import Mathlib.Analysis.Normed.Ring.Basic
 
 /-!
 # Fixed-point Horner evaluation for arctangent

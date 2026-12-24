@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Normal.NormalBlocking
+import Mathlib.Tactic.FinCases
 
 /-!
 # Tiling injectivity for the normal PEPS edge-complement block

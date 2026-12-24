@@ -6,7 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Joint.JointMixedWeakHopfRepS3
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointEndpointUnitaryGaugeTransport
+public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockUnconditionalPhaseClassification
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.MultiBlockWeightedCanonicalParentPath
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.JointAutomaticPeriodicAdjoint
 
 /-!
 # Unequal-bond bidirectional multi-block fixed-`F` phase classification and `Rep(S₃)` corollary
@@ -90,12 +93,12 @@ theorem hasMultiBlockHaarCointegral_of_fusionMultGauge {r s : ℕ} {D : Fin s �
     rw [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_sigma]
     by_cases hc : c₁ = c₂
     · subst hc
-      rw [Finset.sum_eq_single c₁ (fun c _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [T, Ne.symm hne]) (by simp), Fintype.sum_prod_type]
+      rw [Fintype.sum_eq_single c₁ (fun c hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [T, Ne.symm hne]), Fintype.sum_prod_type]
       by_cases hk : k₁ = k₂
       · subst hk
-        rw [Finset.sum_eq_single k₁ (fun k _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [T, Ne.symm hne]) (by simp)]
+        rw [Fintype.sum_eq_single k₁ (fun k hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [T, Ne.symm hne])]
         simpa [T, Ti, Matrix.mul_apply, Matrix.one_apply] using
           congrFun (congrFun (Fg a b c₁).inv_mul μ₁) μ₂
       · rw [Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
@@ -109,10 +112,10 @@ theorem hasMultiBlockHaarCointegral_of_fusionMultGauge {r s : ℕ} {D : Fin s �
   have hL'eq (a b x y) : L' a b x y = L a b x y *ₘ T a b x y := by
     ext ⟨z, i, j⟩ ⟨c, k, μ⟩
     rw [Matrix.mul_apply, Fintype.sum_sigma,
-      Finset.sum_eq_single c (fun c' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [T, hne]) (by simp),
-      Fintype.sum_prod_type, Finset.sum_eq_single k
-        (fun k' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [T, hne]) (by simp)]
+      Fintype.sum_eq_single c (fun c' hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [T, hne]),
+      Fintype.sum_prod_type, Fintype.sum_eq_single k
+        (fun k' hne ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [T, hne])]
     simpa [L, L', T, mul_comm] using
       actionLMatrix_fusionRegauge WF VA WA Fg a b c x y z i j k μ
   obtain ⟨htr1, K', hL'K', hK'L', hCop'⟩ := hHaar
@@ -136,8 +139,8 @@ theorem hasMultiBlockHaarCointegral_of_fusionMultGauge {r s : ℕ} {D : Fin s �
       ext ⟨z₁, p₁⟩ ⟨z₂, q₂⟩; rw [Matrix.mul_apply, Fintype.sum_sigma]
       by_cases hz : z₁ = z₂
       · subst hz
-        rw [Finset.sum_eq_single z₁ (fun z _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [multiBlockExtL, Ne.symm hne]) (by simp)]
+        rw [Fintype.sum_eq_single z₁ (fun z hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [multiBlockExtL, Ne.symm hne])]
         simpa [multiBlockExtL, extT, Matrix.mul_apply] using
           congrFun (congrFun (hL'eq b c x z₁) p₁) q₂
       · rw [Finset.sum_eq_zero fun z _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
@@ -148,8 +151,8 @@ theorem hasMultiBlockHaarCointegral_of_fusionMultGauge {r s : ℕ} {D : Fin s �
       ext ⟨z₁, p₁⟩ ⟨z₂, q₂⟩; rw [Matrix.mul_apply, Fintype.sum_sigma]
       by_cases hz : z₁ = z₂
       · subst hz
-        rw [Finset.sum_eq_single z₁ (fun z _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [extT, Ne.symm hne]) (by simp)]
+        rw [Fintype.sum_eq_single z₁ (fun z hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [extT, Ne.symm hne])]
         simp [multiBlockExtK, extT, K, Matrix.mul_apply]
       · rw [Finset.sum_eq_zero fun z _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
           by_cases h1 : z₁ = z; · subst h1; simp [multiBlockExtK, hz]
@@ -307,10 +310,10 @@ private theorem fusionGramMatrix_unit_eq {r : ℕ} {χ : Fin r → ℕ}
     fusionGramMatrix WF e e e μ μ = star (WF e e e μ p q) * WF e e e μ p q := by
   have hsq : χ e * χ e = 1 := by rw [hχu]
   rw [fusionGramMatrix, show (χ e : ℂ) = 1 from by exact_mod_cast hχu, inv_one, one_mul,
-    Matrix.trace, Finset.sum_eq_single q
-      (fun q' _ hq ↦ absurd (Fin.ext (by omega : q'.val = q.val)) hq) (by simp),
-    Matrix.diag_apply, Matrix.mul_apply, Finset.sum_eq_single p
-      (fun p' _ hp ↦ absurd (Fin.ext (by omega : p'.val = p.val)) hp) (by simp),
+    Matrix.trace, Fintype.sum_eq_single q
+      (fun q' hq ↦ absurd (Fin.ext (by omega : q'.val = q.val)) hq),
+    Matrix.diag_apply, Matrix.mul_apply, Fintype.sum_eq_single p
+      (fun p' hp ↦ absurd (Fin.ext (by omega : p'.val = p.val)) hp),
     Matrix.conjTranspose_apply]
 
 /-- A synthesis map with one row and a left inverse has a nonzero entry. -/
@@ -318,8 +321,8 @@ private theorem entry_ne_zero_of_mul_eq_one {m n : ℕ} (hm : m = 1)
     {V : Matrix (Fin n) (Fin m) ℂ} {W : Matrix (Fin m) (Fin n) ℂ} (h : V * W = 1)
     (p : Fin m) (q : Fin n) : W p q ≠ 0 := by
   have hret := congrFun (congrFun h q) q
-  rw [Matrix.mul_apply, Matrix.one_apply_eq, Finset.sum_eq_single p
-    (fun p' _ hp ↦ absurd (Fin.ext (by omega : p'.val = p.val)) hp) (by simp)] at hret
+  rw [Matrix.mul_apply, Matrix.one_apply_eq, Fintype.sum_eq_single p
+    (fun p' hp ↦ absurd (Fin.ext (by omega : p'.val = p.val)) hp)] at hret
   exact right_ne_zero_of_mul_eq_one hret
 
 /-- If the unit fusion Grams of two one-dimensional unit bonds differ by `k²`, the unit entries
@@ -415,11 +418,11 @@ private theorem actionLMatrixGaugeEquiv_coboundaryScale {r s : ℕ} {χ : Fin r 
         ⟨⟨z, j⟩, ⟨y, i⟩⟩ * (kronId (WF a b c μ) (D x) * WA c x y k)))
     rw [kronId, kronId, Matrix.smul_kronecker, Matrix.submatrix_smul, Pi.smul_apply,
       Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, smul_eq_mul]; ring
-  rw [Finset.sum_eq_single i (fun i' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦
-      Finset.sum_eq_zero fun _ _ ↦ by simp [Gβ, Ne.symm hne]) (by simp),
-    Finset.sum_eq_single j (fun j' _ hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
-      simp [Gβ, Ne.symm hne]) (by simp),
-    Finset.sum_eq_single k (fun k' _ hne ↦ by simp [Gβ, hne]) (by simp)]
+  rw [Fintype.sum_eq_single i (fun i' hne ↦ Finset.sum_eq_zero fun _ _ ↦
+      Finset.sum_eq_zero fun _ _ ↦ by simp [Gβ, Ne.symm hne]),
+    Fintype.sum_eq_single j (fun j' hne ↦ Finset.sum_eq_zero fun _ _ ↦ by
+      simp [Gβ, Ne.symm hne]),
+    Fintype.sum_eq_single k (fun k' hne ↦ by simp [Gβ, hne])]
   simp only [Gβ, Units.val_mk, Units.inv_mk, Matrix.smul_apply, Matrix.one_apply_eq,
     smul_eq_mul, mul_one, hsc]
   field_simp [hβ a, hβ b, hβ c]
@@ -475,7 +478,7 @@ private theorem sum_actionLMatrix_fusionMultGauge_mul {r s : ℕ} {χ : Fin r �
     rw [← h1, Finset.sum_mul]
     exact Finset.sum_congr rfl fun μ _ ↦ by ring
   simp_rw [hterm]
-  rw [Finset.sum_eq_single ρ (fun ν _ hne ↦ by simp [hne]) (by simp)]; simp
+  rw [Fintype.sum_eq_single ρ (fun ν hne ↦ by simp [hne])]; simp
 
 private theorem exists_coboundaryScale_fusionGram_eq {r d₀ d₁ : ℕ} {χ₀ χ₁ : Fin r → ℕ}
     {Nf : Fin r → Fin r → Fin r → ℕ} {e : Fin r}

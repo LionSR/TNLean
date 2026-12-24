@@ -7,7 +7,9 @@ module
 
 public import TNLean.PEPS.AreaLaw.Scanner.Rounds.ActualScanMeasures
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.DesignatedDilution
-public import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
+import TNLean.PEPS.AreaLaw.Scanner.Statuses.SupportClassification
+import TNLean.PEPS.AreaLaw.Scanner.Histories.OffsetDilution
+import TNLean.PEPS.AreaLaw.Scanner.Rounds.SupportCompatibility
 
 /-!
 # Split terms of the actual fill and charge rounds

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingOBCProjectorKernel
+public import QICLean.Kraus.RectangularChain
 
 /-!
 # Open-chain boundary states lie in the parent kernel

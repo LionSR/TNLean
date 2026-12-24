@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolFinalReadout
-public import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
 public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+import TNLean.PEPS.Approximation.Protocol.DyadicProtocolInitialStep
+import TNLean.PEPS.Approximation.Frames.SheetStackRawInitial
 
 /-!
 # A dyadic protocol from a bounded trajectory of sheets

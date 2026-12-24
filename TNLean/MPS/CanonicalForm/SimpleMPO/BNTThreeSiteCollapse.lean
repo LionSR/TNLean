@@ -7,7 +7,7 @@ module
 
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
 public import TNLean.MPS.Operator.Defs
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Three-site contraction of a basis of normal tensors

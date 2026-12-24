@@ -5,9 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
 public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
-public import Mathlib.LinearAlgebra.Matrix.IsDiag
+public import TNLean.PEPS.Injectivity.Multiplicity.TorusBlockMultiplicityState
+import TNLean.PEPS.Injectivity.SemiRegular.RegularMinimalRepresentation
+import QICLean.Representation.Character.Twirl
+import Mathlib.LinearAlgebra.Matrix.IsDiag
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Actual matrix coordinates of the regular Fourier decomposition

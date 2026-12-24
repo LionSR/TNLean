@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Transport of supported canonical unitaries to the original physical region

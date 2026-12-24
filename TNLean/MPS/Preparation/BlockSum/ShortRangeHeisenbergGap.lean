@@ -8,7 +8,8 @@ module
 public import QICLean.ManyBody.Sites.OneMagnon
 public import QICLean.Analysis.Real.CycleLaplacianFourier
 public import TNLean.MPS.Preparation.BlockSum.ShortRangeHeisenbergTensor
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.CyclicWindowPermutation
 
 /-!
 # A gapless short-range parent Hamiltonian of three normal blocks

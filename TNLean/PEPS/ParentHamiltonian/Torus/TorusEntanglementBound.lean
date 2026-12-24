@@ -5,8 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
-public import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
+public import TNLean.PEPS.Graph.Torus.TorusRectangleRegion
+public import TNLean.PEPS.ParentHamiltonian.Regular.RegularRegionEntropyBound
+import TNLean.PEPS.ParentHamiltonian.Regular.RegionEntanglementBound
+import TNLean.PEPS.Graph.Torus.TorusRectangleBoundaryCard
 
 /-!
 # The rectangular PEPS area law on a native torus

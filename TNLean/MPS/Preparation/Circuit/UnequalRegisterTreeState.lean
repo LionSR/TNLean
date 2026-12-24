@@ -6,10 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
-public import QICLean.Circuit.Compile.ChainUniversality
-public import QICLean.Circuit.Model.Measurement
-public import QICLean.Circuit.Protocol.Teleportation.Hop
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
+import QICLean.Circuit.Compile.ChainUniversality
 
 /-!
 # Register implementation of coherent binary isometries

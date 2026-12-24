@@ -5,8 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
 public import TNLean.MPS.Tensor.DirectSum.SectorDecomposition
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SectorMatchPropagation
+import QICLean.Analysis.Topology.MatrixRankClosed
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.NoSectorMatch
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.SelfOverlapNonrep
+import Mathlib.Analysis.InnerProductSpace.l2Space
 
 /-!
 # Periodic overlap dichotomy: main statement

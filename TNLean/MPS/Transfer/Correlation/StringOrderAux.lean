@@ -5,20 +5,22 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.ComplexPhasePositivity
-public import QICLean.Algebra.Unitary.MatrixIsometryEntries
-public import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
-public import TNLean.MPS.Tensor.Gauge.TPGauge
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import QICLean.Kraus.Transfer
-public import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
-public import TNLean.MPS.Transfer.Scaling
 public import QICLean.Channel.Irreducible.Ergodicity
-public import QICLean.Channel.Irreducible.CollatzWielandt
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Channel.KrausMap.KrausGauge
+public import TNLean.MPS.Tensor.Defs
 public import QICLean.Channel.Irreducible.KrausGauge
-public import QICLean.Channel.Irreducible.SpectralRadius
+public import QICLean.Channel.KrausMap.KrausFreedom
+public import QICLean.Kraus.Transfer
+public import QICLean.Channel.Irreducible.AdjointFamily
+public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.KrausMap.KrausRepresentation
+import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.Transfer.Scaling
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
+import QICLean.Channel.Irreducible.CollatzWielandt
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs

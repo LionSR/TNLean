@@ -6,6 +6,9 @@ Authors: Sirui Lu
 module
 
 public import TNLean.MPS.Examples.KramersWannier.KramersWannierSource
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import QICLean.Algebra.Combinatorics.BinaryCharacterSum
+import QICLean.Algebra.Combinatorics.GeneralizeDecide
 
 /-!
 # Kramers–Wannier duality: the circuit of Seiberg–Shao

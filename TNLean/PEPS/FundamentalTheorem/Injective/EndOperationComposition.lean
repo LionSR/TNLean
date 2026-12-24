@@ -5,8 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Module.BigOperators
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.LinearIndependent.Defs
+import TNLean.PEPS.FundamentalTheorem.Injective.TwoBlockTensor
+import Mathlib.Algebra.Order.Algebra
+import Mathlib.Algebra.Module.BigOperators
 
 /-!
 # Composition of the end operations in Lemma 5

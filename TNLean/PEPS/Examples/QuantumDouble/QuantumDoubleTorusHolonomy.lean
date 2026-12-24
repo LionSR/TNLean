@@ -7,7 +7,9 @@ module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
 public import TNLean.PEPS.Injectivity.Closure.PairConjugacy
-public import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
+public import TNLean.PEPS.Graph.Holonomy.RegularTorusCompatibility
+public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
+import TNLean.PEPS.Injectivity.TorusSector.TorusFlatConnectionGauge
 
 /-!
 # Flat holonomy classes and gauge orbits of the torus quantum double

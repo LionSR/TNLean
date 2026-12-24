@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
-public import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
-public import QICLean.ManyBody.Sites.Placement.DependentRegionCoordinates
+public import TNLean.PEPS.ParentHamiltonian.Injective.VertexInverseRegionSlice
+import TNLean.PEPS.ParentHamiltonian.Region.RegionGroundSpaceNesting
+import TNLean.PEPS.ParentHamiltonian.Injective.VertexVirtualParentTransport
 
 /-!
 # Site-image conditions supplied by regional parent constraints
