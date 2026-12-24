@@ -38,8 +38,6 @@ Its public outputs are:
   normalization for an irreducible block decomposition.
 * `MPSTensor.exists_pgvwc07_unital_dualDiag_from_arbitrary` — the
   arbitrary-input positive-length form with the total bond-dimension bound.
-* `MPSTensor.exists_pgvwc07_positiveLengthWitness` — the same positive-length
-  theorem recorded as a single structured witness.
 * `MPSTensor.exists_tp_gauge_from_arbitrary` — the corresponding arbitrary-input
   trace-preserving gauge reduction.
 
@@ -80,58 +78,6 @@ open scoped Matrix BigOperators ComplexOrder MatrixOrder
 namespace MPSTensor
 
 variable {d D : ℕ}
-
-/-- Witness for the exact positive-length form of the PGVWC07
-translation-invariant canonical-form construction.
-
-Pérez-García, Verstraete, Wolf, and Cirac, Theorem Th:TIcanonical,
-lines 742--763, for nonempty rings and exact MPV equality.  The fields record
-the weighted nonzero-block direct sum, the unital block condition, the
-diagonal positive-definite dual fixed point, the scalar fixed-point conclusion,
-positive weights, positive block dimensions, and the total bond-dimension
-bound.
-
-This witness is the unnormalized positive-length form.  The source theorem also
-writes the weights with `1 ≥ λ_j > 0`, after the proof says that the spectral
-radius is normalized without loss of generality at lines 765--766.  That global
-normalization is supplied by the finite-family weight-normalization theorem.
-The positive-length convention is recorded in
-`docs/paper-gaps/pgvwc07_ti_canonical_form_scope.tex`. -/
-structure PGVWC07PositiveLengthWitness (A : MPSTensor d D) where
-  /-- Number of nonzero canonical blocks. -/
-  r : ℕ
-  /-- Bond dimension of each nonzero canonical block. -/
-  dim : Fin r → ℕ
-  /-- Positive block weights. -/
-  weights : Fin r → ℂ
-  /-- Nonzero canonical blocks in the unital orientation. -/
-  blocks : (k : Fin r) → MPSTensor d (dim k)
-  /-- Each block has a diagonal positive-definite fixed point for the adjoint
-  transfer map and satisfies the unital condition. -/
-  dual_fixed :
-    ∀ k,
-      ∃ Λ : Matrix (Fin (dim k)) (Fin (dim k)) ℂ,
-        Λ.PosDef ∧
-        Λ.IsDiag ∧
-        (∑ i : Fin d, blocks k i * (blocks k i)ᴴ = 1) ∧
-        Kraus.mapLM (ι := Fin d) (n := Fin (dim k)) (fun i => (blocks k i)ᴴ) Λ = Λ
-  /-- The fixed points of each block transfer map are exactly the scalar
-  multiples of the identity. -/
-  scalar_fixed :
-    ∀ k,
-      ∀ X : Matrix (Fin (dim k)) (Fin (dim k)) ℂ,
-        Kraus.mapLM (ι := Fin d) (n := Fin (dim k)) (blocks k) X = X →
-          ∃ c : ℂ, X = c • (1 : Matrix (Fin (dim k)) (Fin (dim k)) ℂ)
-  /-- Every block weight is a positive real number, embedded into `ℂ`. -/
-  weight_pos : ∀ k, ∃ a : ℝ, 0 < a ∧ weights k = (a : ℂ)
-  /-- Every nonzero block has positive bond dimension. -/
-  dim_pos : ∀ k, 0 < dim k
-  /-- On nonempty rings, the original tensor and the weighted block tensor have
-  the same MPV coefficients. -/
-  sameMPV_pos : SameMPV₂Pos A (toTensorFromBlocks (α := Fin d) (μ := weights) blocks)
-  /-- The total bond dimension of the nonzero canonical blocks is at most the
-  original bond dimension. -/
-  bondDim_le : ∑ k : Fin r, dim k ≤ D
 
 private theorem isIrreducibleAction_gaugeEquiv
     {D : ℕ} {A B : MPSTensor d D}
@@ -670,36 +616,6 @@ theorem exists_pgvwc07_unital_dualDiag_from_arbitrary
       hNonzero₀
   exact ⟨r, dim, μ, blocks, hΛ, hScalar, hμPos, hDim,
     hPos₀.trans hSame.toSameMPV₂Pos, hBound₀⟩
-
-/-- **Structured positive-length PGVWC07 canonical-form witness.**
-
-Pérez-García, Verstraete, Wolf, and Cirac, Theorem Th:TIcanonical,
-lines 742--763.  This theorem is the structured form of
-`exists_pgvwc07_unital_dualDiag_from_arbitrary`.
-
-This is the unnormalized positive-length witness.  The source theorem's
-normalization `1 ≥ λ_j > 0` is supplied later by the finite-family
-weight-normalization theorem, following the global spectral-radius
-normalization convention from lines 765--766.
-The positive-length convention is recorded in
-`docs/paper-gaps/pgvwc07_ti_canonical_form_scope.tex`. -/
-theorem exists_pgvwc07_positiveLengthWitness
-    (A : MPSTensor d D) :
-    Nonempty (PGVWC07PositiveLengthWitness (D := D) A) := by
-  classical
-  obtain ⟨r, dim, μ, blocks, hΛ, hScalar, hμPos, hDim, hSame, hBound⟩ :=
-    exists_pgvwc07_unital_dualDiag_from_arbitrary (D := D) A
-  exact ⟨
-    { r := r
-      dim := dim
-      weights := μ
-      blocks := blocks
-      dual_fixed := hΛ
-      scalar_fixed := hScalar
-      weight_pos := hμPos
-      dim_pos := hDim
-      sameMPV_pos := hSame
-      bondDim_le := hBound }⟩
 
 /-- **Arbitrary-input trace-preserving gauge reduction.**
 

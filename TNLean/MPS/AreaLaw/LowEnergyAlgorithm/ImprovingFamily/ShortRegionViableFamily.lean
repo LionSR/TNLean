@@ -25,6 +25,32 @@ These results support ALVV, arXiv:1602.08828v2,
 
 @[expose] public section
 
+/-- If the images of `S` and of the whole space under a family of operators each span the whole
+space, then so do the images of `S` under the products of every positive length. Auxiliary to
+ALVV, arXiv:1602.08828v2, the merge, lines 1662–1677. -/
+theorem Submodule.iSup_map_word_eq_top {E ι : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] (A : ι → E →L[ℂ] E) (S : Submodule ℂ E)
+    (hS : ⨆ j, S.map (A j : E →ₗ[ℂ] E) = ⊤)
+    (htop : ⨆ j, (⊤ : Submodule ℂ E).map (A j : E →ₗ[ℂ] E) = ⊤) :
+    ∀ k : ℕ, ⨆ w : Fin (k + 1) → ι,
+      S.map ((List.ofFn fun j ↦ A (w j)).prod : E →ₗ[ℂ] E) = ⊤ := by
+  intro k
+  induction k with
+  | zero =>
+    simp only [List.ofFn_succ, List.ofFn_zero, List.prod_cons, List.prod_nil, mul_one]
+    rw [(show Function.Surjective (fun w : Fin 1 → ι ↦ w 0) from
+      fun i ↦ ⟨fun _ ↦ i, rfl⟩).iSup_comp (fun i ↦ S.map (A i : E →ₗ[ℂ] E))]
+    exact hS
+  | succ k ih =>
+    have hcomp : ∀ f g : E →L[ℂ] E,
+        ((f * g : E →L[ℂ] E) : E →ₗ[ℂ] E) = (f : E →ₗ[ℂ] E) ∘ₗ (g : E →ₗ[ℂ] E) :=
+      fun _ _ ↦ rfl
+    rw [← (Fin.consEquiv fun _ : Fin (k + 2) ↦ ι).iSup_comp, iSup_prod]
+    simp only [Fin.consEquiv_apply, Fin.cons_zero, Fin.cons_succ, List.ofFn_succ (n := k + 1),
+      List.prod_cons, hcomp, Submodule.map_comp]
+    simp only [← Submodule.map_iSup, ih]
+    exact htop
+
 section ShortRegionViableFamily
 
 section
