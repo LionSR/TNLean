@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Word
-public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.Tensor.Physical.Blocking
+import QICLean.Kraus.Blocking
 
 /-!
 # Word evaluation under a reindexing of the bond

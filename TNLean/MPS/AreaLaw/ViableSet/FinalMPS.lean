@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.ViableSet.Span
-public import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+public import TNLean.MPS.AreaLaw.ViableSet.Basic
+import TNLean.MPS.AreaLaw.ViableSet.Span
+import TNLean.MPS.AreaLaw.ViableSet.Endpoints
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 
 /-!
 # A normalized matrix product state in the final viable span

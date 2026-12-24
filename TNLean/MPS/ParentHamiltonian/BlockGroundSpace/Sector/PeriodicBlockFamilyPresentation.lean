@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.PhysicalReindexProjection
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 
 /-!
 # Primitive presentations of finite periodic block families

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Analysis.Matrix.Order
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Positivity and normalization of local MPS expectations

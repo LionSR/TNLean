@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.Gluing
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.BoundaryNet
 
 /-!
 # Polynomial growth of the boundary net

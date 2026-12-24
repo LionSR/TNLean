@@ -5,7 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+public import QICLean.Analysis.Projection.CoordinateRangeProjector
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import Mathlib.Analysis.InnerProductSpace.Positive
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import QICLean.Analysis.Projection.MatrixStarProjection
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Embedded fixed-window condition C2

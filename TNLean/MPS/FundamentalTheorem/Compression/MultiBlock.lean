@@ -6,13 +6,13 @@ Authors: Sirui Lu
 module
 
 public import QICLean.Kraus.BlockTriangularWord
-public import QICLean.Algebra.Module.Subquotient
-public import TNLean.MPS.Tensor.Words.Basic
 public import TNLean.MPS.Tensor.Reduction.Reduction
-public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
-public import TNLean.MPS.Tensor.Words.TracePairing
-public import TNLean.MPS.Tensor.Words.ScaledNormality
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+public import TNLean.MPS.FundamentalTheorem.WordModule.FlagData
+import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.Tensor.Words.ScaledNormality
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # The multi-block asymmetric compression data
@@ -426,8 +426,8 @@ theorem FlagData.exists_blockCoordinates_of_equiv (F : FlagData M S C) (k : Fin 
       rw [Algebra.lsmul_apply, LinearMap.zero_apply]
       refine γ.injective ?_
       rw [map_smul, F.unmatched_smul k t hk i (γ x), map_zero]
-    rw [hzero]
-    simp [blockOf]
+    rw [hzero, LinearEquiv.map_zero, LinearEquiv.map_zero]
+    rfl
 
 /-- **Coordinates on the steps of a labelled invariant flag**, in which the one-letter actions
 become the prescribed diagonal blocks: the corresponding block on a matched step, the `1 × 1`
@@ -449,42 +449,14 @@ theorem FlagData.exists_blockCoordinates (F : FlagData M S C) (k : Fin F.r) :
     intro i x
     refine Submodule.Quotient.induction_on _ x fun v => ?_
     rfl
-  rcases hk : F.label k with s | t
-  · obtain ⟨ε⟩ := F.matched k s hk
-    refine ⟨β.trans ((ε.restrictScalars ℂ).trans (C s.val).wordRep.asModuleEquiv), fun i => ?_⟩
-    have hcomm : ∀ x : Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ),
-        (C s.val).wordRep.asModuleEquiv (ε (β (Submodule.subquotMap (F.cflag k.castSucc)
-            (F.cflag k.succ) (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-            (F.lsmul_mem_cflag i k.succ) x))) =
-          Matrix.toLin' (C s.val i) ((C s.val).wordRep.asModuleEquiv (ε (β x))) := by
-      intro x
-      rw [hβ i x, map_smul, MPSTensor.asModuleEquiv_ofWord_smul, Matrix.toLin'_apply',
-        Matrix.mulVecLin_apply]
-      simp [Kraus.evalWord]
-    have hmap : (β.trans ((ε.restrictScalars ℂ).trans (C s.val).wordRep.asModuleEquiv)).conj
-        (Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
-          (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-          (F.lsmul_mem_cflag i k.succ)) = Matrix.toLin' (C s.val i) := by
-      refine LinearMap.ext fun y => ?_
-      rw [LinearEquiv.conj_apply_apply]
-      simpa using hcomm ((β.trans ((ε.restrictScalars ℂ).trans
-        (C s.val).wordRep.asModuleEquiv)).symm y)
-    rw [hmap, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
-    rfl
-  · have hdim : Module.finrank ℂ (Submodule.subquot (F.cflag k.castSucc) (F.cflag k.succ)) =
-        Module.finrank ℂ (Fin (slotSize D (Sum.inr t : BlockIndex S F.z)) → ℂ) := by
-      rw [β.finrank_eq, F.unmatched_finrank k t hk, Module.finrank_fintype_fun_eq_card]
-      simp
-    refine ⟨LinearEquiv.ofFinrankEq _ _ hdim, fun i => ?_⟩
-    have hzero : Submodule.subquotMap (F.cflag k.castSucc) (F.cflag k.succ)
-        (Algebra.lsmul ℂ ℂ M (ofWord [i])) (F.lsmul_mem_cflag i k.castSucc)
-        (F.lsmul_mem_cflag i k.succ) = 0 := by
-      refine LinearMap.ext fun x => ?_
-      have hx := hβ i x
-      rw [F.unmatched_smul k t hk i (β x)] at hx
-      simpa using β.map_eq_zero_iff.1 hx
-    rw [hzero]
-    simp [blockOf]
+  have := β.finiteDimensional
+  obtain ⟨ψ, hψ⟩ := F.exists_blockCoordinates_of_equiv k (LinearEquiv.refl _ (F.step k))
+  refine ⟨β.trans ψ, fun i => ?_⟩
+  rw [← hψ i]
+  refine congrArg LinearMap.toMatrix' (LinearMap.ext fun y => ?_)
+  rw [LinearEquiv.conj_apply_apply, LinearEquiv.conj_apply_apply]
+  exact congrArg ψ ((hβ i _).trans
+    (congrArg (fun z => (ofWord [i] : WordAlgebra α) • z) (β.apply_symm_apply _)))
 
 end FlagCoordinates
 

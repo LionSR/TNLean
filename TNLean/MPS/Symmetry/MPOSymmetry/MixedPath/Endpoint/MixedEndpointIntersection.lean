@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.Endpoint.MixedEndpointExtendedBoundary
-public import TNLean.MPS.Tensor.Words.OneSidedInverse
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
+import TNLean.MPS.Tensor.Words.OneSidedInverse
 
 /-!
 # Intersection of the actual extended endpoint supports

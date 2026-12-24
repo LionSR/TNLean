@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.LocalAlgebra.LocalAlgebra
-public import Mathlib.Data.Int.Interval
 
 /-!
 # Consecutive interval coordinates for local observables

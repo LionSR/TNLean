@@ -5,15 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Operations
-public import Mathlib.Algebra.CharZero.Infinite
-public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.Polynomial.Eval.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+import Mathlib.Algebra.CharZero.Infinite
+import Mathlib.Algebra.Polynomial.Roots
+import Mathlib.Data.Nat.Totient
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Low-rank all-singular foundations and rank-three invertible-square lemma on `M_4(ℂ)`

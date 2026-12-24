@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
-public import QICLean.Channel.KrausMap.SingleKrausPositivity
 public import TNLean.MPS.MPDO.RFP.RFPViaTSGlobal
 public import TNLean.MPS.MPDO.RFP.StrongRFP
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Channel.KrausMap.SingleKrausPositivity
 
 /-!
 # Periodic rank growth of a strong renormalization fixed point

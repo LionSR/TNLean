@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
-public import QICLean.Analysis.Real.ComplexSqrt
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Kronecker.MaximallyEntangled
-public import QICLean.Algebra.PartialTrace
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Renyi.FlatDensityEntropy
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Algebra.Unitary.MatrixUnitaryBetween
 
 /-!
 # Reduced densities of a fixed boundary factor

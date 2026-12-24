@@ -7,19 +7,11 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.BoundaryState.GluingCoordinates
 public import TNLean.MPS.AreaLaw.ViableSet.LeftColumns
-public import QICLean.Analysis.Projection.MatrixStarProjection
-public import QICLean.Algebra.Matrix.MatrixRankBaseChange
-public import QICLean.Algebra.Hermitian.PositiveSemidefiniteNormalization
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Analysis.Isometry.IsometricDomainExtension
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormContraction
 public import QICLean.Channel.Gluing.BoundaryDensitySelection
-public import Mathlib.LinearAlgebra.Matrix.Bilinear
-public import QICLean.Channel.Schmidt.Rank
-public import QICLean.Analysis.Norm.MatrixL2Contraction
-public import QICLean.Analysis.TraceNorm.RectangularTraceNormAlgebra
-public import QICLean.Channel.Gluing.BoundaryGluing
-public import QICLean.Channel.Gluing.CompressedBoundary
+import QICLean.Algebra.Matrix.MatrixRankBaseChange
+import QICLean.Algebra.Hermitian.OrthogonalProjection
+import QICLean.Analysis.Isometry.IsometricDomainExtension
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # A finite family of minimizing boundary states

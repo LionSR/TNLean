@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Intervals
-public import TNLean.MPS.AreaLaw.LocalSolution.SupersiteFinalState
+public import QICLean.Algebra.Combinatorics.DyadicBlock
+public import QICLean.ManyBody.Sites.Support
+public import QICLean.Spectral.LowEnergy.HierarchyEnergy
 
 /-!
 # The edges of the binary hierarchy

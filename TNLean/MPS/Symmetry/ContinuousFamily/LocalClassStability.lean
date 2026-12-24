@@ -5,46 +5,19 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-public import Mathlib.Analysis.Normed.Operator.Banach
-public import Mathlib.Analysis.Normed.Ring.Units
-public import QICLean.Channel.FixedPoint.Stationary.StationaryStates
-public import QICLean.Channel.KrausMap.KrausMap
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Analysis.Isometry.SupportedIsometricCompression
-public import QICLean.Analysis.Projection.PosSemidefSupport
-public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import Mathlib.Topology.Instances.Matrix
-public import Mathlib.Topology.LocallyConstant.Basic
-public import QICLean.Analysis.FunctionalCalculus.ContinuousProjectionFrames
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
-public import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
-public import Mathlib.Analysis.Convex.Topology
-public import Mathlib.Analysis.Normed.Operator.LinearIsometry
-public import Mathlib.Analysis.Normed.Module.Convex
-public import Mathlib.Analysis.Normed.Module.RCLike.Real
-public import Mathlib.Tactic.Linarith
-public import QICLean.Algebra.Matrix.MatrixAux
-public import TNLean.MPS.Symmetry.OnSite.CompactSupportVirtualTransport
-public import TNLean.MPS.Symmetry.ContinuousFamily.NearbyInjectiveAdjointActions
-public import TNLean.MPS.Symmetry.Projective.ProjectiveRephasing
-public import Mathlib.LinearAlgebra.Matrix.Kronecker
-public import QICLean.Analysis.Cohomology.ProjectiveUnitary
-public import Mathlib.Algebra.Star.Module
-public import Mathlib.LinearAlgebra.Matrix.Vec
-public import QICLean.Analysis.Cohomology.ProjectiveRigidity
-public import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-public import TNLean.MPS.Symmetry.ContinuousFamily.GlobalVirtualGauge
-public import QICLean.Algebra.Cohomology.ProjectiveRepresentation
+public import QICLean.Algebra.Cohomology.CocycleCohomology
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Topology.Instances.Matrix
+import QICLean.Channel.FixedPoint.Stationary.StationaryStates
+import TNLean.MPS.Symmetry.ContinuousFamily.NearbyInjectiveAdjointActions
+import QICLean.Analysis.Cohomology.ProjectiveRigidity
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Norm.MatrixOperatorSpace
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Local constancy of the virtual class and continuous stationary densities
@@ -63,7 +36,6 @@ continuous tensor family is supplied. See
 
 @[expose] public section
 
-open MPTensor
 
 section LocalProjectiveClassStability
 

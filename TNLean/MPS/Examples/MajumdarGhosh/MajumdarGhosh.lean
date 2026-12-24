@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Tensor.Defs
-public import QICLean.Kraus.Transfer
+public import QICLean.Kraus.Injectivity
+public import TNLean.MPS.Tensor
+import QICLean.Kraus.Transfer
 
 /-!
 # Majumdar-Ghosh state as a Matrix Product State

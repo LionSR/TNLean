@@ -5,10 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.ConjugationCoefficient
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeGaugeCovariance
-public import TNLean.PEPS.FundamentalTheorem.Torus.TorusCoordinateSwap
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorAlgebra
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.ConjugationCoefficient
+import TNLean.PEPS.FundamentalTheorem.Torus.TorusCoordinateSwap
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorAlgebra
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
+import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
 
 /-!
 # The unscaled staircase coefficient transfer

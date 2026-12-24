@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Cut.RegionSplit
 public import QICLean.ManyBody.Sites.Product.ProductVector
 public import TNLean.PEPS.Approximation.Local.ShiftRecords
-public import TNLean.PEPS.Approximation.Local.TilePurification
-public import TNLean.PEPS.Approximation.Local.NestedMarginals
+import QICLean.ManyBody.Entropy.Cut.RegionSplit
 
 /-!
 # Assemble the physical tile branches

@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoarseGraining
 public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorOmegaPreparation
-public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementAction
+public import TNLean.MPS.Operator.DensityOperator.PhysicalClosure
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorClosureCoordinates
+import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorRefinementAction
 
 /-!
 # Action of the physical-sector coarse-graining maps

@@ -5,14 +5,27 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
-public import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
-public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
-public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.SparseGroupedOpenGap
+import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison
+import TNLean.MPS.ParentHamiltonian.Gap.Filtration.GroupedOpenGap
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.EmbeddedC2
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.MPS.Transfer.Primitivity.Definitions
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Prescribed gaps for long canonical open-chain interactions

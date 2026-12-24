@@ -6,11 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
-public import Mathlib.Algebra.Group.TypeTags.Basic
-public import Mathlib.Data.ZMod.Defs
 public import Mathlib.LinearAlgebra.Matrix.Permutation
-public import Mathlib.Tactic.Group
-public import TNLean.Algebra.GInjective
 public import TNLean.PEPS.Tensor.Torus.TorusOperatorString
 public import TNLean.PEPS.Graph.Holonomy.TorusParallelSection
 public import TNLean.PEPS.Tensor.Torus.TorusVirtualString

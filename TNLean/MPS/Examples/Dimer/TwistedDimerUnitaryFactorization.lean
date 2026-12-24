@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.FiniteKroneckerPowers
 public import TNLean.MPS.Examples.Dimer.TwistedDimerDensityOperator
 
 /-!

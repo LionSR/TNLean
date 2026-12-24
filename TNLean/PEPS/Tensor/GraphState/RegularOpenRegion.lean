@@ -5,10 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Regular-group boundary symmetry of an actual region contraction

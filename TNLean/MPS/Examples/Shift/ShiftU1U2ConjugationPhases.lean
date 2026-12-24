@@ -5,10 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
-public import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
 public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+public import TNLean.MPS.Examples.Shift.ShiftTilde
+import TNLean.MPS.Examples.Shift.ShiftConjugationPhases
+import TNLean.MPS.Examples.Shift.SwapSymmetryStabilization
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationDeterminantInvariant
+import TNLean.MPS.Examples.Shift.ShiftStandardForms
+import TNLean.MPS.Examples.Shift.SwapSymmetryTransport
+import TNLean.MPS.MPU.Symmetry.Phases.ConjugationStrictEquivalence
+import QICLean.Algebra.Kronecker.PiKronecker
 
 /-!
 # Conjugation phases of `U₁` and `U₂`

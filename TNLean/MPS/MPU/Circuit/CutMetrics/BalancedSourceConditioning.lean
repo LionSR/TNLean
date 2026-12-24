@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.CutGram.BalancedGramMetrics
-public import Mathlib.Analysis.Real.Sqrt
 
 /-!
 # The source transpose convention for balanced joining metrics

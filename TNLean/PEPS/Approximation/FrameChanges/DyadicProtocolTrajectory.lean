@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.FrameChanges.DyadicProtocolChanges
+public import TNLean.PEPS.Approximation.Frames.SheetStackEndpoints
+public import TNLean.PEPS.Approximation.Guides.DyadicProtocolParties
 
 /-!
 # Bounded changes along the schedule of the dyadic protocol

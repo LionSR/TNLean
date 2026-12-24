@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.QCA.SupportAlgebra.SiteChainGNVWIndex
+import QICLean.Algebra.Kronecker.SupportAlgebraCommutant
 
 /-!
 # Heterogeneous split-register QCA realizing arbitrary rational GNVW index

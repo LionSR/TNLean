@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.Finite
 public import TNLean.MPS.Operator.PreBialgebraDual.PreBialgebraDualAntipode
+public import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Böhm–Nill–Szlachányi weak-Hopf axioms by duality

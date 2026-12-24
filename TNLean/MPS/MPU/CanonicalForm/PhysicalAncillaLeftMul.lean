@@ -6,12 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.CanonicalForm.PhysicalAncilla
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import TNLean.MPS.Operator.Unitary.Basic
 public import TNLean.MPS.MPU.CanonicalForm.MPUCanonicalForm
-public import TNLean.MPS.Operator.Periodic.FirstSite
+public import TNLean.Tactic.MatrixReciprocalSmul
 public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Physical output actions with an identity ancilla

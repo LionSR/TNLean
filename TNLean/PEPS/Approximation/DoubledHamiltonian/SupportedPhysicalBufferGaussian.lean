@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Parameter.LocalizationParameters
 public import QICLean.ManyBody.Entropy.RegionalReset
-public import QICLean.Analysis.Norm.MatrixKroneckerContraction
-public import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
 public import QICLean.ManyBody.Hamiltonian.PlaneLocalization
-public import QICLean.Spectral.Perturbation.ResidualComparison
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
+import QICLean.Analysis.Parameter.LocalizationParameters
+import TNLean.PEPS.Approximation.DoubledHamiltonian.SwappedSquareHamiltonian
+import QICLean.Spectral.Perturbation.ResidualComparison
+import QICLean.Analysis.Norm.KroneckerOperatorNorm
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Spectral.Filter.Gaussian.Reindex
 
 /-!
 # A supported Gaussian buffer operator for the square Hamiltonian

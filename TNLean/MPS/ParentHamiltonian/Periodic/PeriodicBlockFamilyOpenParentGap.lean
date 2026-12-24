@@ -5,20 +5,26 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
-public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
-public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
 public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
-public import TNLean.MPS.ParentHamiltonian.Blocking.ResidueCoverGapCriterion
-public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
-public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
+import TNLean.MPS.ParentHamiltonian.Blocking.ResidueCoverGapCriterion
+import QICLean.Kraus.PrimitiveFixedPoint.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+import TNLean.MPS.Tensor.Physical.Blocking
 
 /-!
 # Uniform original-length gaps for periodic families

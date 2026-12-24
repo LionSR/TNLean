@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Isometric changes of the two physical bond coordinates

@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.FixedPointApproximation.ApproximationError
-public import TNLean.MPS.Preparation.Correlations.DecayingCorrelationBound
-public import TNLean.MPS.Preparation.Normal.DepthLowerBoundCore
-public import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
+public import QICLean.Circuit.Geometry.Ring
+public import QICLean.Circuit.Model.Unitary
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.Transfer.Correlation.Correlations
+import TNLean.MPS.Preparation.Correlations.DecayingCorrelationBound
+import TNLean.MPS.Preparation.Normal.DepthLowerBoundCore
+import TNLean.MPS.FundamentalTheorem.SectorBNT.NormalGauge
 
 /-!
 # No preparation of a normal matrix product state in depth `o(log N)`

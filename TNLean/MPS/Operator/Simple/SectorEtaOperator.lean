@@ -7,6 +7,7 @@ module
 
 public import QICLean.Algebra.Combinatorics.TupleEquiv
 public import TNLean.MPS.Operator.Simple.SectorEtaContraction
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Sector-chain coordinates for neighboring operators

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
-public import QICLean.ManyBody.Entropy.SupportedMarginalTails
+public import QICLean.Algebra.Kronecker.PiKronecker
+public import QICLean.ManyBody.Sites.Support
 
 /-!
 # Two-site operators as finite sums of product operators

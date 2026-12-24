@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
-public import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
+import QICLean.Analysis.Projection.MatrixStarProjection
 
 /-!
 # A symmetric gapped path for the direct-sum fixed points

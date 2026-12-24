@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.TraceFormDuality
-public import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
 public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
-public import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
-public import TNLean.MPS.Tensor.Words.TracePairing
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import QICLean.Algebra.Matrix.TraceFormDuality
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.Tensor.GroundSpace.UniqueGroundState
+import TNLean.MPS.Tensor.Words.TracePairing
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 
 /-!
 # Directness of the sum of local ground spaces
@@ -154,7 +156,7 @@ private theorem wordTupleSpanTop_of_forall_exists_mem (A : (k : Fin r) → MPTen
   refine eq_top_iff.2 fun M _ ↦ ?_
   choose N hN hNk hNj using h
   have hM : M = ∑ k, N k (M k) := funext fun j ↦ by
-    rw [Finset.sum_apply, Finset.sum_eq_single j (fun k _ hk ↦ hNj k (M k) j hk.symm) (by simp),
+    rw [Finset.sum_apply, Fintype.sum_eq_single j (fun k hk ↦ hNj k (M k) j hk.symm),
       hNk]
   exact hM ▸ Submodule.sum_mem _ fun k _ ↦ hN k (M k)
 

@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Real.ComplexSqrt
-public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
-public import QICLean.Channel.Schmidt.MaximalOverlap
-public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Mathlib.Tactic.Positivity
+public import QICLean.ManyBody.Sites.CutMatrix
+public import QICLean.ManyBody.Sites.Lattice.Chain
+import QICLean.Analysis.Real.ComplexSqrt
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # The qutrit family for entropy scaling

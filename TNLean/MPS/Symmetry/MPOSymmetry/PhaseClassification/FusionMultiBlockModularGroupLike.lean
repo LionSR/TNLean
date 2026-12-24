@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockCoalgebraAntipode
-public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockFrobeniusCointegral
+import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.FusionMultiBlockWeakHopfAntipodeAxioms
 
 /-!
 # Weak-Hopf Cointegrals, Fourier Transform, and Modular Group-Like Element
@@ -159,8 +160,8 @@ private theorem rightCoint_linear (hd : MultiBlockWeakHopfData Nf M e dual F L K
   rw [h1]
   refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun k₁ _ ↦
     Finset.sum_congr rfl fun k₂ _ ↦ ?_
-  rw [Finset.sum_eq_single (⟨c, ⟨u, t, k₁⟩, ⟨u, t, k₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-    (fun p _ hp ↦ by simp [mbWeakHopfUnit_apply, hp]) (by simp)]
+  rw [Fintype.sum_eq_single (⟨c, ⟨u, t, k₁⟩, ⟨u, t, k₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
+    (fun p hp ↦ by simp [mbWeakHopfUnit_apply, hp])]
   simp only [mbWeakHopfUnit_apply, ↓reduceIte, mbWeakHopfDual]; ring
 
 /-- Explicit trace formula for `leftCoint`:
@@ -237,8 +238,8 @@ private theorem leftCoint_linear (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   rw [h1]
   refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun k₁ _ ↦
     Finset.sum_congr rfl fun k₂ _ ↦ ?_
-  rw [Finset.sum_eq_single (⟨a, ⟨t, u, k₁⟩, ⟨t, u, k₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-    (fun p _ hp ↦ by simp [mbWeakHopfUnit_apply, hp]) (by simp)]
+  rw [Fintype.sum_eq_single (⟨a, ⟨t, u, k₁⟩, ⟨t, u, k₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
+    (fun p hp ↦ by simp [mbWeakHopfUnit_apply, hp])]
   simp only [mbWeakHopfUnit_apply, ↓reduceIte, mbWeakHopfDual]; ring
 
 /-- Right cointegral convolution property, directly from
@@ -267,8 +268,8 @@ theorem dualConv_rightCoint (hd : MultiBlockWeakHopfData Nf M e dual F L K)
         Finset.sum_comm.trans (Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm))).trans ?_
       refine Finset.sum_congr rfl fun c _ ↦ Finset.sum_congr rfl fun k₁ _ ↦
         Finset.sum_congr rfl fun k₂ _ ↦ ?_
-      rw [Finset.sum_eq_single (⟨c, ⟨u, t, k₁⟩, ⟨u, t, k₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-        (fun q _ hq ↦ by simp [mbWeakHopfUnit_apply, hq]) (by simp)]
+      rw [Fintype.sum_eq_single (⟨c, ⟨u, t, k₁⟩, ⟨u, t, k₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
+        (fun q hq ↦ by simp [mbWeakHopfUnit_apply, hq])]
       simp only [mbWeakHopfUnit_apply, ↓reduceIte, coprodCoeff]; ring
     rw [hLHS]
     simp only [Finset.sum_apply, Matrix.sum_apply, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul,
@@ -285,20 +286,20 @@ theorem dualConv_rightCoint (hd : MultiBlockWeakHopfData Nf M e dual F L K)
               U c u z₁ k₂ k₁ *
                 hd.coprod Y b c (⟨z₁, y₁, j₁⟩, ⟨u, z₁, k₁⟩) (⟨z₁, y₂, j₂⟩, ⟨u, z₁, k₂⟩) := by
           refine Finset.sum_congr rfl fun c _ ↦ ?_
-          rw [Finset.sum_eq_single u (fun x _ hx ↦ Finset.sum_eq_zero fun _ _ ↦
+          rw [Fintype.sum_eq_single u (fun x hx ↦ Finset.sum_eq_zero fun _ _ ↦
             Finset.sum_eq_zero fun _ _ ↦ by
-              rw [multiBlockExtCoprod_apply]; simp [Xu, hx]) (by simp)]
+              rw [multiBlockExtCoprod_apply]; simp [Xu, hx])]
           refine Finset.sum_congr rfl fun k₁ _ ↦ Finset.sum_congr rfl fun k₂ _ ↦ congrArg _ ?_
           rw [multiBlockExtCoprod_apply]; simp only [Xu, coprod, ↓reduceDIte]
         rw [← hsumU, hEq]
         by_cases hy : y₁ = y₂
         · subst hy; by_cases hj : j₁ = j₂
           · subst hj; simp only [↓reduceDIte, ↓reduceIte]
-            rw [Finset.sum_eq_single y₁ (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+            rw [Fintype.sum_eq_single y₁ (fun _ h ↦ by simp [Ne.symm h])]
             simp only [and_self, ↓reduceIte, mul_one, multiBlockMatBlockTrace, rightCoint]
             refine Finset.sum_congr rfl fun c _ ↦ ?_
-            rw [Finset.sum_eq_single u (fun x _ hx ↦ Finset.sum_eq_zero fun _ _ ↦
-              Finset.sum_eq_zero fun _ _ ↦ by simp [Xu, hx]) (by simp)]
+            rw [Fintype.sum_eq_single u (fun x hx ↦ Finset.sum_eq_zero fun _ _ ↦
+              Finset.sum_eq_zero fun _ _ ↦ by simp [Xu, hx])]
             simp only [Xu, ↓reduceDIte]
           · simp only [↓reduceDIte, hj, ↓reduceIte]
             exact (Finset.sum_eq_zero fun _ _ ↦ by simp [hj]).symm
@@ -380,9 +381,9 @@ theorem coprod_weakHopfIntegral (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   by_cases hz₁ : z₁ = z₁'
   · subst hz₁; by_cases hz₂ : z₂ = z₂'
     · subst hz₂; simp only [↓reduceDIte]
-      rw [Finset.sum_eq_single e (fun f _ hf ↦ Finset.sum_eq_zero fun _ _ ↦
+      rw [Fintype.sum_eq_single e (fun f hf ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [weakHopfIntegral, hf]) (by simp)]
+          simp [weakHopfIntegral, hf])]
       by_cases hb : b = dual a
       · subst hb; by_cases hx₁ : x₁ = y₁
         · subst hx₁; by_cases hx₂ : x₂ = y₂
@@ -390,14 +391,14 @@ theorem coprod_weakHopfIntegral (hd : MultiBlockWeakHopfData Nf M e dual F L K)
             have hN1 : Nf a (dual a) e = 1 := by rw [hd.hN.apply_unit]; simp
             have hM1 : M e x₁ x₁ = 1 := by rw [hd.hMe]; simp
             have hM2 : M e x₂ x₂ = 1 := by rw [hd.hMe]; simp
-            rw [Finset.sum_eq_single (⟨0, by omega⟩ : Fin (Nf a (dual a) e))
-              (fun μ _ hμ ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
-                absurd (Fin.ext (by have := μ.isLt; omega)) hμ) (by simp)]
-            rw [Finset.sum_eq_single (⟨0, by omega⟩ : Fin (M e x₁ x₁))
-              (fun l _ hl ↦ Finset.sum_eq_zero fun _ _ ↦
-                absurd (Fin.ext (by have := l.isLt; omega)) hl) (by simp)]
-            rw [Finset.sum_eq_single (⟨0, by omega⟩ : Fin (M e x₂ x₂))
-              (fun l _ hl ↦ absurd (Fin.ext (by have := l.isLt; omega)) hl) (by simp)]
+            rw [Fintype.sum_eq_single (⟨0, by omega⟩ : Fin (Nf a (dual a) e))
+              (fun μ hμ ↦ Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
+                absurd (Fin.ext (by have := μ.isLt; omega)) hμ)]
+            rw [Fintype.sum_eq_single (⟨0, by omega⟩ : Fin (M e x₁ x₁))
+              (fun l hl ↦ Finset.sum_eq_zero fun _ _ ↦
+                absurd (Fin.ext (by have := l.isLt; omega)) hl)]
+            rw [Fintype.sum_eq_single (⟨0, by omega⟩ : Fin (M e x₂ x₂))
+              (fun l hl ↦ absurd (Fin.ext (by have := l.isLt; omega)) hl)]
             simp only [weakHopfIntegral, ↓reduceIte, multiBlockPairC, multiBlockPairB]; ring
           · simp only [↓reduceDIte, hx₂]
             refine Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
@@ -419,30 +420,30 @@ theorem coprod_weakHopfIntegral (hd : MultiBlockWeakHopfData Nf M e dual F L K)
 theorem leftCoint_weakHopfIntegral (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     (w z : Fin s) : hd.leftCoint w z hd.weakHopfIntegral = if w = z then 1 else 0 := by
   rw [hd.leftCoint_eq_trace_pivotalMatInv]
-  rw [Finset.sum_eq_single e (fun a _ ha ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦
-    Finset.sum_eq_zero fun _ _ ↦ by simp [weakHopfIntegral, ha])) (by simp)]
+  rw [Fintype.sum_eq_single e (fun a ha ↦ mul_eq_zero_of_right _ (Finset.sum_eq_zero fun _ _ ↦
+    Finset.sum_eq_zero fun _ _ ↦ by simp [weakHopfIntegral, ha]))]
   by_cases hw : w = z
   · subst hw; simp only [↓reduceIte, hd.hN.dual_unit, hd.hγe, inv_one, one_mul]
     have hM : M e w w = 1 := by rw [hd.hMe]; simp
     let i0 : Fin (M e w w) := ⟨0, by omega⟩
     have hi0 : ∀ l : Fin (M e w w), l = i0 := fun l ↦ Fin.ext (by have := l.isLt; omega)
-    rw [Finset.sum_eq_single i0 (fun l _ hl ↦ Finset.sum_eq_zero fun _ _ ↦
-      absurd (hi0 l) hl) (by simp)]
-    rw [Finset.sum_eq_single i0 (fun l _ hl ↦ absurd (hi0 l) hl) (by simp)]
+    rw [Fintype.sum_eq_single i0 (fun l hl ↦ Finset.sum_eq_zero fun _ _ ↦
+      absurd (hi0 l) hl)]
+    rw [Fintype.sum_eq_single i0 (fun l hl ↦ absurd (hi0 l) hl)]
     simp only [weakHopfIntegral, ↓reduceIte, mul_inv_cancel₀ (hd.hlam w), mul_one]
     have hGe : hd.pivotalMat e w w i0 i0 = 1 := by
       have h1 := hd.sum_trace_pivotalMat e w
       rw [hd.hN.dual_unit, hd.hγe, inv_one] at h1
-      rw [Finset.sum_eq_single w (fun x _ hx ↦ by
+      rw [Fintype.sum_eq_single w (fun x hx ↦ by
         simp only [Matrix.trace, Matrix.diag]
         refine Finset.sum_eq_zero fun l _ ↦ ?_
         have h0 : M e x w = 0 := by rw [hd.hMe]; simp [hx]
-        exact absurd l.isLt (by omega)) (by simp)] at h1
+        exact absurd l.isLt (by omega))] at h1
       simp only [Matrix.trace, Matrix.diag] at h1
-      rw [Finset.sum_eq_single i0 (fun l _ hl ↦ absurd (hi0 l) hl) (by simp)] at h1
+      rw [Fintype.sum_eq_single i0 (fun l hl ↦ absurd (hi0 l) hl)] at h1
       exact h1
     have hmul := congrFun (congrFun (hd.pivotalMatInv_mul e w w) i0) i0
-    rw [Matrix.mul_apply, Finset.sum_eq_single i0 (fun l _ hl ↦ absurd (hi0 l) hl) (by simp)]
+    rw [Matrix.mul_apply, Fintype.sum_eq_single i0 (fun l hl ↦ absurd (hi0 l) hl)]
       at hmul
     simpa [hGe] using hmul
   · simp only [hw, ↓reduceIte]
@@ -466,24 +467,24 @@ private theorem thetaR_apply (hd : MultiBlockWeakHopfData Nf M e dual F L K)
             g (mbWeakHopfUnit ⟨dual a, ⟨y₁, z₁, j₁⟩, ⟨y₂, z₂, j₂⟩⟩) := by
   dsimp only [thetaR]
   rw [Fintype.sum_sigma]; simp only [Fintype.sum_prod_type]
-  rw [Finset.sum_eq_single (dual a) (fun b _ hb ↦ Finset.sum_eq_zero fun ⟨_, _, _⟩ _ ↦
+  rw [Fintype.sum_eq_single (dual a) (fun b hb ↦ Finset.sum_eq_zero fun ⟨_, _, _⟩ _ ↦
     Finset.sum_eq_zero fun ⟨_, _, _⟩ _ ↦ by
-      simp [coprodCoeff, hd.coprod_weakHopfIntegral, hb]) (by simp)]
+      simp [coprodCoeff, hd.coprod_weakHopfIntegral, hb])]
   simp only [Fintype.sum_sigma]
-  rw [Finset.sum_eq_single y₁ (fun x₁ _ hx₁ ↦ Finset.sum_eq_zero fun _ _ ↦
+  rw [Fintype.sum_eq_single y₁ (fun x₁ hx₁ ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-            simp [coprodCoeff, hd.coprod_weakHopfIntegral, hx₁]) (by simp),
-    Finset.sum_eq_single z₁ (fun z₁' _ hz₁ ↦ Finset.sum_eq_zero fun _ _ ↦
+            simp [coprodCoeff, hd.coprod_weakHopfIntegral, hx₁]),
+    Fintype.sum_eq_single z₁ (fun z₁' hz₁ ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
           Finset.sum_eq_zero fun _ _ ↦ by
-            simp [coprodCoeff, hd.coprod_weakHopfIntegral, Ne.symm hz₁]) (by simp)]
+            simp [coprodCoeff, hd.coprod_weakHopfIntegral, Ne.symm hz₁])]
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j₁ _ ↦ ?_
-  rw [Finset.sum_eq_single y₂ (fun x₂ _ hx₂ ↦ Finset.sum_eq_zero fun _ _ ↦
+  rw [Fintype.sum_eq_single y₂ (fun x₂ hx₂ ↦ Finset.sum_eq_zero fun _ _ ↦
         Finset.sum_eq_zero fun _ _ ↦ by
-          simp [coprodCoeff, hd.coprod_weakHopfIntegral, hx₂]) (by simp),
-    Finset.sum_eq_single z₂ (fun z₂' _ hz₂ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-          simp [coprodCoeff, hd.coprod_weakHopfIntegral, Ne.symm hz₂]) (by simp)]
+          simp [coprodCoeff, hd.coprod_weakHopfIntegral, hx₂]),
+    Fintype.sum_eq_single z₂ (fun z₂' hz₂ ↦ Finset.sum_eq_zero fun _ _ ↦ by
+          simp [coprodCoeff, hd.coprod_weakHopfIntegral, Ne.symm hz₂])]
   rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j₂ _ ↦ ?_
   simp only [coprodCoeff, hd.coprod_weakHopfIntegral, ↓reduceDIte]; ring
 
@@ -506,8 +507,8 @@ private theorem thetaRInv_linear (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     hd.thetaRInv X Y = ∑ p, mbWeakHopfDual p Y * hd.thetaRInv X (mbWeakHopfUnit p) := by
   dsimp only [thetaRInv]
   refine Finset.sum_congr rfl fun p _ ↦ ?_
-  rw [Finset.sum_eq_single p (fun q _ hq ↦ by
-    simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hq.symm]) (by simp)]
+  rw [Fintype.sum_eq_single p (fun q hq ↦ by
+    simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hq.symm])]
   simp only [mbWeakHopfDual, mbWeakHopfUnit_apply, ↓reduceIte]; ring
 
 /-- Surjectivity of `θ_R`: `θ_R(thetaRInv X) = X`. -/
@@ -520,8 +521,8 @@ theorem thetaR_thetaRInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
         hd.lam y₂ * (hd.lam y₁)⁻¹ * ∑ k₁ : Fin (M a z₁ y₁), ∑ k₂ : Fin (M a z₂ y₂),
           hd.Ci a y₁ z₁ j₁ k₁ * X a ⟨z₁, y₁, k₁⟩ ⟨z₂, y₂, k₂⟩ * hd.Bi a y₂ z₂ k₂ j₂ := by
     intro j₁ j₂; dsimp only [thetaRInv]
-    rw [Finset.sum_eq_single (⟨dual a, ⟨y₁, z₁, j₁⟩, ⟨y₂, z₂, j₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun p _ hp ↦ by simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hp.symm]) (by simp)]
+    rw [Fintype.sum_eq_single (⟨dual a, ⟨y₁, z₁, j₁⟩, ⟨y₂, z₂, j₂⟩⟩ : MultiBlockWeakHopfBasisIdx M)
+      (fun p hp ↦ by simp [mbWeakHopfDual, mbWeakHopfUnit_apply, hp.symm])]
     simp only [mbWeakHopfDual, mbWeakHopfUnit_apply, ↓reduceIte, mul_one]
     refine congrArg (hd.lam y₂ * (hd.lam y₁)⁻¹ * ·) ?_
     have haux : ∀ (a' : Fin r) (ha : a' = a)
@@ -586,9 +587,8 @@ theorem thetaR_thetaRInv (hd : MultiBlockWeakHopfData Nf M e dual F L K)
       if k₂ = i₂ then 1 else 0 := fun k₂ ↦ by
     simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun (hd.hBiB a y₂ z₂) k₂) i₂
   simp_rw [hCC, hBiB]
-  rw [Finset.sum_eq_single i₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h])
-        (by simp),
-    Finset.sum_eq_single i₂ (fun _ _ h ↦ by simp [h]) (by simp)]
+  rw [Fintype.sum_eq_single i₁ (fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [Ne.symm h]),
+    Fintype.sum_eq_single i₂ (fun _ h ↦ by simp [h])]
   simp
 
 /-- Intertwining of `θ_R` with dual convolution: `θ_R(f * g) = (id ⊗ f)(Δ_H(θ_R(g)))`. -/
@@ -635,15 +635,15 @@ theorem thetaR_leftCoint (hd : MultiBlockWeakHopfData Nf M e dual F L K) (z u : 
           (hd.γ a)⁻¹ * (hd.pivotalMatInv (dual a) z u)ᵀ
             (h.2.1 ▸ h.1 ▸ j₁) (h.2.2.2 ▸ h.2.2.1 ▸ j₂) else 0 := fun j₁ j₂ ↦ by
     rw [hd.leftCoint_eq_trace_pivotalMatInv]
-    rw [Finset.sum_eq_single (dual a) (fun b _ hb ↦ mul_eq_zero_of_right _
+    rw [Fintype.sum_eq_single (dual a) (fun b hb ↦ mul_eq_zero_of_right _
       (Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [mbWeakHopfUnit_apply, hb.symm])) (by simp)]
+        simp [mbWeakHopfUnit_apply, hb.symm]))]
     rw [hd.hN.dual_dual]
     by_cases h : z₁ = u ∧ y₁ = z ∧ z₂ = u ∧ y₂ = z
     · rcases h with ⟨h1, h2, h3, h4⟩; subst h1 h2 h3 h4; simp only [and_self, ↓reduceDIte]
-      rw [Finset.sum_eq_single j₁ (fun _ _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
-            simp [mbWeakHopfUnit_apply, Ne.symm h]) (by simp),
-        Finset.sum_eq_single j₂ (fun _ _ h ↦ by simp [mbWeakHopfUnit_apply, Ne.symm h]) (by simp)]
+      rw [Fintype.sum_eq_single j₁ (fun _ h ↦ Finset.sum_eq_zero fun _ _ ↦ by
+            simp [mbWeakHopfUnit_apply, Ne.symm h]),
+        Fintype.sum_eq_single j₂ (fun _ h ↦ by simp [mbWeakHopfUnit_apply, Ne.symm h])]
       simp [mbWeakHopfUnit_apply, Matrix.transpose_apply]
     · simp only [h, ↓reduceDIte]
       refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun k₁ _ ↦
@@ -719,7 +719,7 @@ theorem dualConv_leftCoint (hd : MultiBlockWeakHopfData Nf M e dual F L K)
       rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
     rw [h1, hd.leftCoint_dualConv hg z x hd.weakHopfIntegral]
     simp_rw [hd.leftCoint_weakHopfIntegral]
-    rw [Finset.sum_eq_single x (fun _ _ h ↦ by simp [h]) (by simp)]; simp
+    rw [Fintype.sum_eq_single x (fun _ h ↦ by simp [h])]; simp
   have hConv : hd.thetaR (hd.dualConv (hd.leftCoint z u) g) =
       ∑ x : Fin s, g (mbWeakHopfBlockProj M x z) • hd.modularBlock u x := by
     have hfn : hd.dualConv (hd.leftCoint z u) g =
@@ -755,20 +755,20 @@ theorem coprod_modularBlock (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   let f : MultiBlockWeakHopfAlg M → ℂ := mbWeakHopfDual ⟨a, p₁, p₂⟩
   let g : MultiBlockWeakHopfAlg M → ℂ := mbWeakHopfDual ⟨b, q₁, q₂⟩
   have hf : ∀ X, f X = ∑ p, mbWeakHopfDual p X * f (mbWeakHopfUnit p) := fun X ↦ by
-    rw [Finset.sum_eq_single (⟨a, p₁, p₂⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun p _ hp ↦ by simp [f, mbWeakHopfDual, mbWeakHopfUnit_apply, hp]) (by simp)]
+    rw [Fintype.sum_eq_single (⟨a, p₁, p₂⟩ : MultiBlockWeakHopfBasisIdx M)
+      (fun p hp ↦ by simp [f, mbWeakHopfDual, mbWeakHopfUnit_apply, hp])]
     simp [f, mbWeakHopfDual, mbWeakHopfUnit_apply]
   have hg : ∀ X, g X = ∑ q, mbWeakHopfDual q X * g (mbWeakHopfUnit q) := fun X ↦ by
-    rw [Finset.sum_eq_single (⟨b, q₁, q₂⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun q _ hq ↦ by simp [g, mbWeakHopfDual, mbWeakHopfUnit_apply, hq]) (by simp)]
+    rw [Fintype.sum_eq_single (⟨b, q₁, q₂⟩ : MultiBlockWeakHopfBasisIdx M)
+      (fun q hq ↦ by simp [g, mbWeakHopfDual, mbWeakHopfUnit_apply, hq])]
     simp [g, mbWeakHopfDual, mbWeakHopfUnit_apply]
   have hfg : ∀ X, hd.dualConv f g X = hd.coprod X a b (p₁, q₁) (p₂, q₂) := fun X ↦ by
     dsimp only [dualConv]
-    rw [Finset.sum_eq_single (⟨a, p₁, p₂⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun p _ hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
-        simp [f, mbWeakHopfDual, mbWeakHopfUnit_apply, hp]) (by simp),
-      Finset.sum_eq_single (⟨b, q₁, q₂⟩ : MultiBlockWeakHopfBasisIdx M)
-      (fun q _ hq ↦ by simp [g, mbWeakHopfDual, mbWeakHopfUnit_apply, hq]) (by simp)]
+    rw [Fintype.sum_eq_single (⟨a, p₁, p₂⟩ : MultiBlockWeakHopfBasisIdx M)
+      (fun p hp ↦ Finset.sum_eq_zero fun _ _ ↦ by
+        simp [f, mbWeakHopfDual, mbWeakHopfUnit_apply, hp]),
+      Fintype.sum_eq_single (⟨b, q₁, q₂⟩ : MultiBlockWeakHopfBasisIdx M)
+      (fun q hq ↦ by simp [g, mbWeakHopfDual, mbWeakHopfUnit_apply, hq])]
     simp [f, g, mbWeakHopfDual, mbWeakHopfUnit_apply, coprodCoeff]
   have hfg_lin : ∀ X, hd.dualConv f g X =
       ∑ p, mbWeakHopfDual p X * hd.dualConv f g (mbWeakHopfUnit p) := fun X ↦ by
@@ -778,7 +778,7 @@ theorem coprod_modularBlock (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   have hassoc := hd.dualConv_assoc f g (hd.leftCoint z u) hd.weakHopfIntegral
   rw [hd.dualConv_leftCoint hfg_lin z u hd.weakHopfIntegral] at hassoc
   simp_rw [hd.leftCoint_weakHopfIntegral] at hassoc
-  rw [Finset.sum_eq_single z (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)] at hassoc
+  rw [Fintype.sum_eq_single z (fun _ h ↦ by simp [Ne.symm h])] at hassoc
   simp only [↓reduceIte, mul_one, hfg] at hassoc
   have hRHS : hd.dualConv f (hd.dualConv g (hd.leftCoint z u)) hd.weakHopfIntegral =
       ∑ w : Fin s, hd.modularBlock w z a p₁ p₂ * hd.modularBlock u w b q₁ q₂ := by
@@ -798,7 +798,7 @@ theorem coprod_modularBlock (hd : MultiBlockWeakHopfData Nf M e dual F L K)
     rw [hsw]; refine Finset.sum_congr rfl fun w _ ↦ ?_
     rw [hd.dualConv_leftCoint hf z w hd.weakHopfIntegral]
     simp_rw [hd.leftCoint_weakHopfIntegral]
-    rw [Finset.sum_eq_single z (fun _ _ h ↦ by simp [Ne.symm h]) (by simp)]
+    rw [Fintype.sum_eq_single z (fun _ h ↦ by simp [Ne.symm h])]
     simp only [↓reduceIte, mul_one, f, g, mbWeakHopfDual]; ring
   rw [hassoc, hRHS]; simp [Matrix.sum_apply, mbWeakHopfKron]
 
@@ -825,7 +825,7 @@ theorem modularGroupLike_coprod (hd : MultiBlockWeakHopfData Nf M e dual F L K)
   rw [h]
   by_cases hw : w₁ = w₂
   · subst hw; simp only [↓reduceDIte]
-    rw [Finset.sum_eq_single w₁ (fun w _ hne ↦ by simp [Ne.symm hne]) (by simp)]
+    rw [Fintype.sum_eq_single w₁ (fun w hne ↦ by simp [Ne.symm hne])]
     simp
   · simp only [hw, ↓reduceDIte]
     exact Finset.sum_eq_zero fun w _ ↦ by

@@ -7,6 +7,7 @@ module
 
 public import TNLean.QCA.LocalAlgebra.IntervalCoordinates
 public import TNLean.QCA.QuasiLocal.QuasiLocal
+import Mathlib.Analysis.CStarAlgebra.Hom
 
 /-!
 # Consecutive interval observables in the quasi-local algebra

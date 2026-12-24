@@ -7,8 +7,6 @@ module
 
 public import TNLean.MPS.Operator.Fusion.BoundaryZipper
 public import TNLean.MPS.FundamentalTheorem.Zipper.CompleteZipperFusionBlocked
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Complete zipper families from arbitrary-boundary closedness

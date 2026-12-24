@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.CutSpace.GraphPhysicalPadding
-public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentDependentCut
-public import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
+public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+import TNLean.PEPS.ParentHamiltonian.Region.RegionParentDependentCut
+import TNLean.PEPS.Injectivity.CutSpace.DependentOpenCutIntersection
 
 /-!
 # No spurious physical vectors in a zero-padded graph parent

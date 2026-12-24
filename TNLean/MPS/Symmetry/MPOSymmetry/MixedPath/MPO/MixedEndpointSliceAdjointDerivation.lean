@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Symmetry.GappedPath.PolarDeformation
-public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointGaugeAdjoint
+public import TNLean.MPS.Operator.Boundary.BoundaryTransport
+public import TNLean.MPS.Operator.Product.PhysicalAdjoint
+import TNLean.MPS.Tensor.Physical.BlockedPolar
 
 /-!
 # Constructive multi-block and single-endpoint derivation of slice-adjoint matrices
@@ -177,9 +179,9 @@ private theorem blockSliceAdjoint_lhs_of_blockGramSum
                 (∑ j : Fin d, star (A x j r s') * A x j u v) :=
       Finset.sum_comm.trans <| Finset.sum_congr rfl fun _ _ ↦ (Finset.mul_sum ..).symm
     simp only [hpush, hGramSum, ↓reduceDIte, mul_ite, mul_zero]
-    rw [Finset.sum_eq_single u
-        (fun _ _ hru ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hru]) (by simp),
-      Finset.sum_eq_single v (fun _ _ hsv ↦ by simp [hsv]) (by simp)]
+    rw [Fintype.sum_eq_single u
+        (fun _ hru ↦ Finset.sum_eq_zero fun _ _ ↦ by simp [hru]),
+      Fintype.sum_eq_single v (fun _ hsv ↦ by simp [hsv])]
     simp [mul_comm]
   · intro z _ hzx
     rw [Finset.sum_comm]; refine Finset.sum_eq_zero fun _ _ ↦ ?_
@@ -297,9 +299,9 @@ theorem blockSliceAdjoint_mul_sum_eq_of_blockGramSum
             rw [Finset.sum_eq_single y]
             · refine Finset.sum_congr rfl fun _ _ ↦ ?_
               simp only [hGramSum, ↓reduceDIte, mul_ite, mul_zero]
-              rw [Finset.sum_eq_single k (fun _ _ hak ↦ Finset.sum_eq_zero fun _ _ ↦ by
-                simp [Ne.symm hak]) (by simp),
-                Finset.sum_eq_single l (fun _ _ hbl ↦ by simp [Ne.symm hbl]) (by simp)]
+              rw [Fintype.sum_eq_single k (fun _ hak ↦ Finset.sum_eq_zero fun _ _ ↦ by
+                simp [Ne.symm hak]),
+                Fintype.sum_eq_single l (fun _ hbl ↦ by simp [Ne.symm hbl])]
               simp; ring
             · intro w _ hwy
               refine Finset.sum_eq_zero fun _ _ ↦ Finset.sum_eq_zero fun _ _ ↦
@@ -383,7 +385,7 @@ theorem star_blockActionSynthesis_eq_blockSliceAdjointM_of_sum_eq
           from fun _ _ _ ↦ by rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]
         rw [sum_pull3]
         simp_rw [← Finset.mul_sum, block_biorthogonal_trace_star h y x, mul_ite, mul_zero]
-        rw [Finset.sum_eq_single μ₀ (fun _ _ hμ ↦ by simp [hμ]) (by simp)]
+        rw [Fintype.sum_eq_single μ₀ (fun _ hμ ↦ by simp [hμ])]
         simp only [↓reduceIte, mul_comm (D x : ℂ)⁻¹, mul_assoc,
           mul_inv_cancel₀ hDxne, mul_one]
     _ = c * ∑ ν : Fin (M' x y),
@@ -476,7 +478,7 @@ theorem star_blockActionAnalysis_eq_blockSliceAdjointN_of_gramSum
           from fun _ _ _ ↦ by rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring]
         rw [sum_pull3]
         simp_rw [← Finset.sum_mul, block_biorthogonal_trace_star h y x, ite_mul, zero_mul]
-        rw [Finset.sum_eq_single μ₀ (fun _ _ hμ ↦ by simp [Ne.symm hμ]) (by simp)]
+        rw [Fintype.sum_eq_single μ₀ (fun _ hμ ↦ by simp [Ne.symm hμ])]
         simp only [↓reduceIte, ← mul_assoc, inv_mul_cancel₀ hDxne, one_mul]
     _ = ∑ ν : Fin (M' x y),
           blockSliceAdjointN G V W' y x μ₀ ν *
@@ -643,7 +645,7 @@ theorem blockSliceAdjointM_transpose_mul_blockSliceAdjointN_of_sum_eq
         rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun β' _ ↦ ?_
         rw [Finset.sum_comm]
         simp_rw [← Finset.sum_mul, ← Finset.mul_sum, hHG_entry]
-        rw [Finset.sum_eq_single β' (fun _ _ hγ ↦ by simp [Ne.symm hγ]) (by simp)]; simp
+        rw [Fintype.sum_eq_single β' (fun _ hγ ↦ by simp [Ne.symm hγ])]; simp
       simp_rw [hv]; exact Finset.sum_comm
     simp_rw [h1]; exact block_biorthogonal_trace h' x y σ' τ'
   rw [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
@@ -704,7 +706,7 @@ theorem blockSliceAdjointM_transpose_mul_blockSliceAdjointN_of_sum_eq
         simp only [Idx, Fintype.sum_prod_type]
         rw [hcontract σ ν, hcontract ν τ]
     _ = _ := by
-        rw [Finset.sum_eq_single σ (fun _ _ hν ↦ by simp [Ne.symm hν]) (by simp)]
+        rw [Fintype.sum_eq_single σ (fun _ hν ↦ by simp [Ne.symm hν])]
         by_cases hστ : σ = τ
         · subst hστ; simp only [↓reduceIte, mul_one]; ring
         · simp [hστ]

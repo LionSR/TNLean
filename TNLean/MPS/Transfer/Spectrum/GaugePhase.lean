@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
 public import TNLean.MPS.Tensor.Overlap
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
-public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Topology.Algebra.GroupWithZero
+public import QICLean.Channel.Irreducible.InvariantProjection
+public import QICLean.Kraus.MixedMap.SpectralRadius
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import Mathlib.Topology.GDelta.MetrizableSpace
 
 /-!
 # Shared gauge-phase lemmas for MPS tensors

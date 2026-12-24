@@ -5,13 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalRootColumns
-public import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalCircuit
 public import TNLean.MPS.MPU.Circuit.Bounds.UniformCircuitResourceBounds
-public import TNLean.MPS.MPU.Circuit.SingleSiteCompleteCircuit
-public import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import TNLean.MPS.MPU.Circuit.FinalCircuitRegisters
+public import TNLean.MPS.Operator.Defs
+import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalLeafColumns
+import TNLean.MPS.MPU.Circuit.Interval.MinimalIntervalCircuit
+import TNLean.MPS.MPU.Circuit.SingleSiteCompleteCircuit
+import TNLean.MPS.Operator.Unitary.PeriodicOperatorCutRank
 
 /-!
 # Exact neighboring-pair circuits for bounded operator cut ranks

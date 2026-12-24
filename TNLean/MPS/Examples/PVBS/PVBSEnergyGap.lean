@@ -5,8 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
-public import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
+public import QICLean.ManyBody.Hamiltonian.GroundSpace
+public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
+import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Uniform periodic PVBS gap from particle number

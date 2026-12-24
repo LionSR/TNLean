@@ -5,8 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.Algebra.ComplexOfInt
-public import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
+import TNLean.Algebra.ComplexOfInt
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
 
 /-!
 # GHZ sectors: an upper-triangular tensor generating the GHZ state

@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
+import QICLean.Algebra.MatrixAlgebra.ScalarCommutant
+import TNLean.MPS.Operator.Defs
 
 /-!
 # The printed F-move

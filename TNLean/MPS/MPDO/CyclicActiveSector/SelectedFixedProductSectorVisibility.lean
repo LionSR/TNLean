@@ -5,10 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductEtaTensor
-public import TNLean.MPS.CanonicalForm.Definitions
-public import TNLean.MPS.Operator.PairAlphabet
+public import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveSectorRestriction
+import TNLean.MPS.MPDO.CyclicActiveSector.CyclicActiveRetainedCoordinates
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 
 /-!
 # Visibility of selected fixed-product sectors

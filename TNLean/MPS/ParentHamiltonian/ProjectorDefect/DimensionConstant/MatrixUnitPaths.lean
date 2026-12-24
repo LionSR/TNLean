@@ -5,11 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
-public import Mathlib.Data.Matrix.Basis
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import QICLean.Algebra.Matrix.MatrixSingleSpan
-public import QICLean.Channel.KrausMap.KrausMap
+public import TNLean.MPS.Tensor.GroundSpace.GroundSpace
+public import TNLean.MPS.Tensor.Overlap
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Algebra.Matrix.MatrixSingleSpan
+import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
 
 /-!
 # Physical path vectors for weighted matrix-unit tensors

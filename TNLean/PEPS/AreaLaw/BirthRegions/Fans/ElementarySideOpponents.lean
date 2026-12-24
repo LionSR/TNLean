@@ -5,14 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
-public import QICLean.ManyBody.Sites.Dyadic.LayerPartition
 public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivisionMask
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
-public import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
-public import QICLean.ManyBody.Sites.Dyadic.DyadicClosure
-public import Mathlib.Analysis.Convex.Topology
-public import Mathlib.Order.Interval.Set.Disjoint
+import TNLean.PEPS.AreaLaw.BirthRegions.Layers.LocalLayers
+import QICLean.ManyBody.Sites.Dyadic.LayerPartition
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.CellContacts
+import TNLean.PEPS.AreaLaw.BirthRegions.Fans.SideSubdivision
+import QICLean.ManyBody.Sites.Template.DistanceLayers
 
 /-!
 # Opposing regions along actual elementary sides

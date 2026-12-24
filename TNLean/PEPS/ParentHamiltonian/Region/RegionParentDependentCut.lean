@@ -5,10 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
 public import TNLean.PEPS.Tensor.GraphState.GraphDependentCutCoordinates
-public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionParentInteraction
+public import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCut
+import TNLean.PEPS.Graph.Region.RegionBonds
+import TNLean.PEPS.Injectivity.CutSpace.DependentLiftedCutIntersection
 
 /-!
 # Existing regional parent constraints give genuine dependent cut witnesses

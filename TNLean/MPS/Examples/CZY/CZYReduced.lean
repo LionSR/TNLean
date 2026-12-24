@@ -7,8 +7,11 @@ module
 
 public import QICLean.Analysis.Real.ComplexSqrt
 public import TNLean.MPS.Examples.CZY.CZYSquare
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.Operator.PairAlphabet
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.FundamentalTheorem.Compression.MultiBlockTrace
+import TNLean.MPS.FundamentalTheorem.Compression.Splitting
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # CZY: the reduced bond-three tensor `A_0`
@@ -269,11 +272,17 @@ theorem czyReduced_commutant_form (P : Matrix (Fin 3) (Fin 3) ℂ)
     (h₀ : P * czyReducedTensor (0, 0) = czyReducedTensor (0, 0) * P)
     (h₁ : P * czyReducedTensor (1, 1) = czyReducedTensor (1, 1) * P) :
     P = !![P 2 2, 0, P 0 2; 0, P 2 2, 0; 0, 0, P 2 2] := by
-  have h : ∀ i j, (P * czyReducedTensor (0, 0)) i j = (czyReducedTensor (0, 0) * P) i j ∧
-      (P * czyReducedTensor (1, 1)) i j = (czyReducedTensor (1, 1) * P) i j :=
-    fun i j => ⟨congrArg (fun M => M i j) h₀, congrArg (fun M => M i j) h₁⟩
-  norm_num [Fin.forall_fin_succ, czyReducedTensor, czyReducedIntTensor,
-    complexOfInt, Matrix.complexOfRing, Matrix.mul_apply, Fin.sum_univ_succ] at h
+  have e₀ : czyReducedTensor (0, 0) = !![0, -1, 1; 0, 1, -1; 0, 0, 0] := by
+    change complexOfInt !![0, -1, 1; 0, 1, -1; 0, 0, 0] = _
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  have e₁ : czyReducedTensor (1, 1) = !![0, 1, 1; 0, 1, 1; 0, 0, 0] := by
+    change complexOfInt !![0, 1, 1; 0, 1, 1; 0, 0, 0] = _
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp
+  rw [e₀, Matrix.eta_fin_three P] at h₀
+  rw [e₁, Matrix.eta_fin_three P] at h₁
+  simp at h₀ h₁
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> grind
 
@@ -339,7 +348,7 @@ theorem czyY00Int_fusion (i k : Fin 2) :
     czyY00Int * mulIntTensor czyReducedIntTensor czyReducedIntTensor (i, k) =
       czyReducedIntTensor (i, k) * czyY00Int := by
   revert i k
-  decide
+  decide +kernel
 
 /-- **The one-sided fusion identity** `Y_{0,0} (∑_j A_0^{ij} ⊗ A_0^{jk}) = A_0^{ik} Y_{0,0}`
 (arXiv:2509.03600, main.tex lines 249–253, with `Y_{0,0}` from lines 700–714). -/

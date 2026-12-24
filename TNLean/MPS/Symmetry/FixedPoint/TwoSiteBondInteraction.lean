@@ -5,13 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.BondRegrouping
-public import QICLean.Analysis.Projection.MatrixStarProjection
 public import TNLean.MPS.Symmetry.FixedPoint.BondProductPhysicalParentHamiltonian
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
-public import TNLean.MPS.Operator.Simple.PlaceAlongRingWindowMonomial
-public import Mathlib.Analysis.CStarAlgebra.Matrix
+import QICLean.Analysis.Projection.MatrixStarProjection
+import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 
 /-!
 # Two-site interaction of an independent virtual bond

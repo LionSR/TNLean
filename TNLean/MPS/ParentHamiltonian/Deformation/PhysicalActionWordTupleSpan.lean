@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.Physical.PhysicalRotation
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactBlockParentGap
 
 /-!
 # Simultaneous word spanning under physical transformations

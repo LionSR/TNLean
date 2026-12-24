@@ -6,9 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.ParentHamiltonian.Region.RegionReducedDensity
-public import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
-public import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
-public import TNLean.PEPS.Injectivity.Normal.NormalPairBlocking
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
+import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionEntropy
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveCutRange
+import TNLean.PEPS.Injectivity.GInjective.GInjectiveRangeEquivalence
 
 /-!
 # Physical support recovers regular G-injective region spaces

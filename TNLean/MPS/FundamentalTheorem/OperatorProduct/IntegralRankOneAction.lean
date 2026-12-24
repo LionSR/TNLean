@@ -5,7 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
+public import TNLean.MPS.FundamentalTheorem.WordModule.WordModule
 public import TNLean.MPS.FundamentalTheorem.OperatorProduct.MultiBlockFusion
+import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import Mathlib.LinearAlgebra.FreeModule.PID
 
 /-!
 # Length-independent actions are integral

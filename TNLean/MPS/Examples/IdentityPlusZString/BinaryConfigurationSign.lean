@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.SpinCover.Basic
-public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # The binary $Z$-string sign calculus

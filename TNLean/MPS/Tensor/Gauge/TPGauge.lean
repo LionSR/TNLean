@@ -7,6 +7,7 @@ module
 
 public import QICLean.Channel.KrausMap.KrausGauge
 public import TNLean.MPS.Tensor.Defs
+import QICLean.Analysis.FunctionalCalculus.MatrixSqrt
 
 /-!
 # MPS bridges for Kraus gauges

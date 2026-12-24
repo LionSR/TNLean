@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 public import TNLean.MPS.Operator.Simple.SectorEtaOperator
+public import TNLean.MPS.Operator.Simple.SectorFactorization
+import TNLean.MPS.Operator.Periodic.OperatorCyclicSum
 
 /-!
 # Positivity of the neighboring operators of a simple MPDO

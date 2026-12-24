@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.OpenChain
-public import TNLean.MPS.Transfer.Primitivity.Definitions
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWGeometricDefect
 
 /-!
 # The open-chain C3 threshold

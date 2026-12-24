@@ -5,12 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Gap.EigenvalueGap
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
-public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
-public import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
-public import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenGapContinuity
+import TNLean.MPS.ParentHamiltonian.Continuity.OpenParentInteractionGap
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockGroundSpaceContinuity
+import QICLean.Analysis.Topology.MatrixRankClosed
+import QICLean.ManyBody.Hamiltonian.KernelGap
 
 /-!
 # Compact uniform gaps for open multiblock parent Hamiltonians

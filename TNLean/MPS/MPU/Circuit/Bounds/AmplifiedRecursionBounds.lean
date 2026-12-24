@@ -5,10 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
 public import QICLean.Circuit.Gate.ExactAmplificationBudget
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Ring
+import TNLean.MPS.MPU.Circuit.Registers.BondRegisterBounds
 
 /-!
 # Explicit gate-count bounds for the balanced amplification recursion

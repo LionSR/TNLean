@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.Network.DependentBond.DependentDiagonalContraction
-public import TNLean.PEPS.Tensor.Region.RegionGroundSpace
+public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
 
 /-!
 # Actual graph tensors in dependent endpoint coordinates

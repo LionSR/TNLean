@@ -5,13 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
-public import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
-public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalOpenInteractionExpectation
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.PrimitiveQuasiLocalUniqueness
-public import TNLean.QCA.QuasiLocal.IntervalTranslation
+public import TNLean.MPS.Transfer.Irreducible.Periodic
+public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
+import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
+import TNLean.QCA.QuasiLocal.IntervalTranslation
+import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Diagonal periodic support of translation-invariant GVBS boundary states
@@ -297,15 +300,20 @@ private theorem inner_toEuclideanLin_conjTranspose_mul_left {α : Type*} [Fintyp
     inner ℂ (Matrix.toEuclideanLin (Aᴴ * B) x) x =
       inner ℂ (Matrix.toEuclideanLin B x) (Matrix.toEuclideanLin A x) := by
   have h1 : Matrix.toEuclideanLin (Aᴴ * B) x =
-      ContinuousLinearMap.adjoint (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ) A)
-        (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ) B x) := by
-    rw [← ContinuousLinearMap.star_eq_adjoint,
-      ← map_star (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ)), Matrix.star_eq_conjTranspose,
-      ← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def,
-      ← map_mul (Matrix.toEuclideanCLM (n := α) (𝕜 := ℂ))]
-    rfl
-  rw [h1, ContinuousLinearMap.adjoint_inner_left]
-  rfl
+      LinearMap.adjoint (Matrix.toEuclideanLin A) (Matrix.toEuclideanLin B x) := by
+    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
+    exact congrArg (WithLp.toLp 2) (Matrix.mulVec_mulVec _ _ _).symm
+  rw [h1, LinearMap.adjoint_inner_left]
+
+private theorem one_sub_groundSpaceProjectionMatrix_mulVec {D : ℕ} (A : MPSTensor d D) (R : ℕ)
+    {f : Cfg d R → ℂ} (hf : f ∈ groundSpace A R) :
+    (1 - groundSpaceProjectionMatrix A R) *ᵥ f = 0 := by
+  have h := Submodule.starProjection_eq_self_iff.mpr
+    ((mem_map_groundSpace_iff A R (WithLp.toLp 2 f)).mpr hf)
+  rw [← (Matrix.toEuclideanCLM (n := Cfg d R) (𝕜 := ℂ)).apply_symm_apply
+    (Submodule.starProjection _)] at h
+  have h' : groundSpaceProjectionMatrix A R *ᵥ f = f := congrArg WithLp.ofLp h
+  rw [Matrix.sub_mulVec, Matrix.one_mulVec, h', sub_self]
 
 private theorem block_window_le {q R : ℕ} (i : Fin q) : i.val * R + R ≤ q * R := by
   rw [← Nat.succ_mul]
@@ -554,11 +562,9 @@ private theorem posSemidef_smul_sub_compression_sum_of_kill {m q N : ℕ} (T : M
       conv_lhs => rw [show Q * (∑ i : Fin q, Pblk i) * Q =
         Qᴴ * ((∑ i : Fin q, Pblk i) * Q) by rw [hQHerm, Matrix.mul_assoc]]
       rw [inner_toEuclideanLin_conjTranspose_mul_left]
-      change inner ℂ (Matrix.toEuclideanCLM (n := Cfg d N) (𝕜 := ℂ)
-        ((∑ i : Fin q, Pblk i) * Q) x) v = _
-      rw [map_mul, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply]
-      rfl
-    rw [map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
+      exact congrArg (inner ℂ · v)
+        (congrArg (WithLp.toLp 2) (Matrix.mulVec_mulVec _ _ _).symm)
+    rw [map_sub, LinearEquiv.map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
       inner_sub_left, inner_smul_left, hinner1, hinner2]
     simp only [RCLike.re_to_complex, Complex.sub_re, Complex.mul_re, Complex.conj_natCast,
       Complex.natCast_re, Complex.natCast_im, zero_mul, sub_zero]
@@ -633,19 +639,8 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
     let h : Matrix (Cfg d R) (Cfg d R) ℂ := 1 - groundSpaceProjectionMatrix Ddiag R
     have hhProj : IsStarProjection h :=
       (isStarProjection_groundSpaceProjectionMatrix Ddiag R).one_sub
-    have hKer : ∀ f : Cfg d R → ℂ, f ∈ groundSpace Ddiag R → h *ᵥ f = 0 := by
-      intro f hf
-      have hfmap : WithLp.toLp 2 f ∈ ((groundSpace Ddiag R).map
-          (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
-        (mem_map_groundSpace_iff Ddiag R (WithLp.toLp 2 f)).mpr hf
-      have hv : Matrix.toEuclideanCLM (n := Cfg d R) (𝕜 := ℂ) h (WithLp.toLp 2 f) = 0 := by
-        rw [map_sub, map_one]
-        simp only [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply,
-          sub_apply, one_apply_eq_self,
-          Submodule.starProjection_eq_self_iff.mpr hfmap, sub_self]
-      have hvec : WithLp.toLp 2 (h *ᵥ f) = 0 := by
-        simpa [Matrix.coe_toEuclideanCLM_eq_toEuclideanLin, Matrix.toLpLin_apply] using hv
-      exact congrArg WithLp.ofLp hvec
+    have hKer : ∀ f : Cfg d R → ℂ, f ∈ groundSpace Ddiag R → h *ᵥ f = 0 :=
+      fun _ hf => one_sub_groundSpaceProjectionMatrix_mulVec Ddiag R hf
     have hKillDiag : ∀ u : Fin m, (∃ s, B u s ≠ 0) →
         ∀ f : Cfg d R → ℂ, f ∈ groundSpace (B u) R → h *ᵥ f = 0 := by
       intro u hnz f hf
@@ -742,15 +737,8 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
       simp only [List.ofFn_succ, Fin.isValue, List.ofFn_zero, Kraus.evalWord_cons,
         Kraus.evalWord_nil, mul_one, hZ0, mul_zero, Matrix.trace_zero, Pi.zero_apply]
     have hP0 : groundSpaceProjectionMatrix Ddiag 1 = 0 := by
-      have hmap : ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) = ⊥ := by
-        rw [hGS0, Submodule.map_bot]
-      apply (Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ)).injective
-      change Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ) (groundSpaceProjectionMatrix Ddiag 1) =
-        Matrix.toEuclideanCLM (n := Cfg d 1) (𝕜 := ℂ) 0
-      rw [groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, map_zero]
-      refine ContinuousLinearMap.ext fun x => ?_
-      exact (Submodule.mem_bot ℂ).mp (hmap ▸ Submodule.starProjection_apply_mem
-        ((groundSpace Ddiag 1).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) x)
+      simp only [groundSpaceProjectionMatrix, hGS0, Submodule.map_bot,
+        Submodule.starProjection_bot, map_zero]
     have h1 := hSuppDiag 0 1 Nat.one_pos
     rw [hP0, map_zero, map_zero ω] at h1
     exact zero_ne_one h1

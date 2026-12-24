@@ -6,9 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendants
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairStage
-public import Mathlib.Logic.Function.Iterate
+public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Metric invariants of the uniform repair induction

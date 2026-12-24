@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointTripleMaps
 public import TNLean.MPS.Symmetry.MPOSymmetry.MixedPath.MPO.MixedEndpointMPOFusionMaps
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
+import QICLean.Algebra.PartialTrace
 
 /-!
 # Source-oriented F symbols of the mixed endpoint fusion maps

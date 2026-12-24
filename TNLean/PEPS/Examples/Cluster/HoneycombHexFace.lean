@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 public import TNLean.PEPS.Tensor.Region.OpenRegionContraction
+public import TNLean.PEPS.Examples.Cluster.HoneycombCluster
+import TNLean.PEPS.Examples.Cluster.HoneycombPlaquette
 
 /-!
 # Graph-generic six-site hexagonal face of the graph-state PEPS

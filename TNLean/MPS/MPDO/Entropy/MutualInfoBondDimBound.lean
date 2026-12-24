@@ -6,8 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Algebra.OperatorSchmidt.Basic
-public import QICLean.Entropy.MutualInformation.OperatorSchmidt
 public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+import QICLean.Entropy.MutualInformation.OperatorSchmidt
 
 /-!
 # Finite-chain mutual-information bound for matrix product operators

@@ -7,7 +7,9 @@ module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRChoosePrecision
 public import TNLean.MPS.MPU.Circuit.ControlledTargetChoiWordCircuit
-public import TNLean.MPS.MPU.Circuit.ControlledTargetQRProduct
+import TNLean.MPS.MPU.Circuit.ControlledTargetContraction
+import QICLean.Analysis.Norm.L2OpNormReindex
+import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!
 # Approximation of controlled matrix product unitaries

@@ -5,9 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
-public import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
 public import TNLean.MPS.Examples.NonCartesianSectors.NeighboringTraceObstructionAmbientCounterexample
+import TNLean.MPS.MPDO.BNTSectors.BNTChannelComposition
+import TNLean.MPS.Examples.NonCartesianSectors.CPSVBlockingChannelEmbeddedCounterexample
 
 /-!
 # A simple-biCF counterexample to the CPSV16 blocking channels

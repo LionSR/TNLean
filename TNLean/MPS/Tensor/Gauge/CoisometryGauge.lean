@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Unitary.MatrixGramUnitary
 public import TNLean.MPS.Tensor.Defs
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+import QICLean.Algebra.Unitary.MatrixGramUnitary
 
 /-!
 # Gauges for coisometric reconstructions

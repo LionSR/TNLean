@@ -5,17 +5,16 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Entropy.StrongSubadditivity.TripartiteDecorrelation
-public import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
-public import Mathlib.Analysis.Matrix.Order
-public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
-public import QICLean.Algebra.Unitary.MatrixUnitaryBetween
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolar
-public import QICLean.Analysis.FunctionalCalculus.MatrixPolarUniqueness
 public import QICLean.Analysis.FunctionalCalculus.LeftPolar
-public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousBlocking
 public import TNLean.MPS.ParentHamiltonian.Deformation.PositivePhysicalDeformationGap
 public import TNLean.MPS.CanonicalForm.BlockSeparation.SimultaneousLeftInverse
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # The isometric deformation of a jointly injective block tensor

@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Approximation.SheetSplitting
+public import QICLean.ManyBody.Entropy.RegionEntropy
+public import QICLean.ManyBody.Sites.ThreeRegion.Birth
+public import TNLean.PEPS.Approximation.EncodedFrame
+import TNLean.PEPS.Approximation.SheetSplitting
 
 /-!
 # Homogeneous birth and death

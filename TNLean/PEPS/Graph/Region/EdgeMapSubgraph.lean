@@ -7,9 +7,9 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Maps
 public import QICLean.ManyBody.Sites.Lattice.Edge
-public import Mathlib.Basic.Complex.BigOperators
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Tactic.FinCases
+public import Mathlib.Basic.Complex.Basic
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
 
 /-!
 # Incident edges, and edges and subgraphs transported along a graph isomorphism

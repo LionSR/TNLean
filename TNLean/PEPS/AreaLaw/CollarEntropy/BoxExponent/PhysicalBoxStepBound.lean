@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.PhysicalBoxBootstrap
-public import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapIterateBound
+import TNLean.PEPS.AreaLaw.CollarEntropy.BoxExponent.BootstrapIterateBound
 
 /-!
 # A power bound for one physical bootstrap round

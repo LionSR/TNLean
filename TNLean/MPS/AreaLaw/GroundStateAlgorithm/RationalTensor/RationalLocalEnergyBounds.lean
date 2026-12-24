@@ -5,9 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
-public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalAccumulationBounds
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalLocalEnergyCost
+public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.CommonDenominator
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.WeightedTransferBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalAccumulationBounds
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.RationalTensor.RationalCodeHeights
 
 /-!
 # Denominators and norms in rational local-energy evaluation

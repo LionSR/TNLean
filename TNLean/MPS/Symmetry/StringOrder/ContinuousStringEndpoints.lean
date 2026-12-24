@@ -5,9 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
-public import QICLean.Channel.Irreducible.AdjointFamily
-public import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
+public import QICLean.Analysis.Exponential.HermitianUnitaryPath
+public import QICLean.Channel.Irreducible.Basic
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import TNLean.MPS.Symmetry.StringOrder.InfinitesimalPhysicalCovariance
+public import TNLean.MPS.Transfer.Correlation.StringOrderDefs
+import TNLean.MPS.Symmetry.StringOrder.PhysicalStringAsymptotics
+import QICLean.Channel.Irreducible.AdjointFamily
+import TNLean.MPS.Symmetry.StringOrder.ContinuousPhysicalCovariance
+import TNLean.MPS.Symmetry.StringOrder.PureTwistedSpectrum
+import Mathlib.Topology.Algebra.Module.PerfectSpace
+import Mathlib.Topology.GDelta.MetrizableSpace
+import QICLean.Kraus.Transfer
 
 /-!
 # Identity endpoints for continuous physical symmetries

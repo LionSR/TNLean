@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Graph.Region.RegionBonds
-public import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
-public import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+public import TNLean.PEPS.Graph.Holonomy.RegularInternalGaugeTransport
+public import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeGauge
+public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
+public import TNLean.PEPS.Tensor.GraphState.RegularTwistedRegion
+import TNLean.PEPS.Injectivity.Flux.RegularCyclePermutation
+import TNLean.PEPS.Injectivity.Flux.RegularTwoCycleGlobalFluxMove
+import TNLean.PEPS.Injectivity.Regular.RegularCoherentGlobalTransport
+import TNLean.PEPS.Injectivity.Regular.RegularRegionGaugeContraction
 
 /-!
 # Physical cycle operations with a common tree background

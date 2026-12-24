@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.MPU.Circuit.ControlledTargetQRExchange
+import QICLean.Circuit.Gate.Givens
 
 /-!
 # Pivoted column sweeps for rounded QR

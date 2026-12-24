@@ -5,12 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.GroupTheory.OrderOfElement
-public import TNLean.MPS.Tensor.GroundSpace.ChainGroundSpace
 public import TNLean.MPS.Tensor.GroundSpace.CyclicTranslation
-public import TNLean.MPS.Tensor.GroundSpace.SuffixWindow
-public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 public import TNLean.MPS.Tensor.GroundSpace.RestrictTransport
+public import Mathlib.GroupTheory.OrderOfElement
 
 /-!
 # Boundary matrices around a ring

@@ -8,6 +8,10 @@ module
 public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.Algebra.OrthogonalSectors
+public import QICLean.Kraus.Blocking
+public import QICLean.Kraus.BlockedConfiguration
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramConvergence
+import QICLean.Channel.FixedPoint.MeanErgodic.LimitingGramMetric
 
 /-!
 # The boundary map of a tensor with primitive sectors

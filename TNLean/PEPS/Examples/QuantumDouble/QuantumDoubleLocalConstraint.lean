@@ -5,7 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.Algebra.GInjective
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor
+import Mathlib.Algebra.Order.Algebra
 
 /-!
 # The clockwise quantum-double tensor and its local parent term

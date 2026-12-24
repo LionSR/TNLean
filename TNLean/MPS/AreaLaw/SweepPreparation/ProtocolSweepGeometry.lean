@@ -6,8 +6,6 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.SweepPreparation.ProtocolTerminalCoordinates
-public import Mathlib.Data.Fintype.Card
-public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # Lengths and physical dimensions in the chain sweep

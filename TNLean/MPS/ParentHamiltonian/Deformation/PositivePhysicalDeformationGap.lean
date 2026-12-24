@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Topology.UnitInterval
-public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
-public import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
+public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import TNLean.MPS.Tensor.Gauge.WordTupleGauge
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactParentInteractionGap
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # Uniform gaps along a positive affine physical deformation

@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Tensor.GraphState.RegularBoundaryState
-public import QICLean.Entropy.Renyi.FlatDensityEntropy
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.FieldTheory.IsAlgClosed.Spectrum
-public import Mathlib.LinearAlgebra.Matrix.Vec
-public import Mathlib.Algebra.Star.StarProjection
+public import QICLean.Entropy.VonNeumann.Entropy
+import QICLean.Entropy.Renyi.FlatDensityEntropy
+import QICLean.Channel.Schmidt.MaximalOverlap
 
 /-!
 # Physical realization of a regular boundary state

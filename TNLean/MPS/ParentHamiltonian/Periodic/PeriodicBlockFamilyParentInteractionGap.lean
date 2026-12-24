@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+public import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonian
+public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.JointGroundSpaceIntersection
 
 /-!
 # Canonical interactions for periodic families

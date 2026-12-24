@@ -7,7 +7,6 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Compression.MultiBlock
 public import TNLean.MPS.FundamentalTheorem.WordModule.GaugeWordModule
-public import QICLean.Spectral.Eigenvalue.WordAlgebra
 
 /-!
 # Multi-block compressions are labelled invariant flags

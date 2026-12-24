@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.LinearAlgebra.StdBasis
-public import Mathlib.Order.JordanHolder
-public import Mathlib.RingTheory.FiniteLength
 public import TNLean.MPS.FundamentalTheorem.WordModule.Flag
+public import TNLean.MPS.FundamentalTheorem.WordModule.SimpleSeparation
+import TNLean.MPS.Tensor.Words.TracePairing
+import Mathlib.RingTheory.FiniteLength
+import Mathlib.LinearAlgebra.FreeModule.PID
+import Mathlib.RingTheory.SimpleModule.Rank
 
 /-!
 # The positive-word character lemma

@@ -6,7 +6,11 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
-public import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Continuity.CompactOpenParentGap
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan
+import TNLean.MPS.Transfer.Irreducible.PeriodicRotation
 
 /-!
 # Uniform open-chain gaps along the isometric deformation

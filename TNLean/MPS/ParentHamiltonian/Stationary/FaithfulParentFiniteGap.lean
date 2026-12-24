@@ -5,13 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Tensor.Defs
-public import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
-public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
-public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 public import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalParentGroundStateFace
-public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
+public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.Stationary.FaithfulParentGroundStates
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
+import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParentGap
+import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
+import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 
 /-!
 # Infinite-volume gaps for faithful normalized generators

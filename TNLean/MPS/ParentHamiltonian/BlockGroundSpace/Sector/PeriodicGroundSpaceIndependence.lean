@@ -5,11 +5,17 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
-public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
+public import QICLean.Kraus.PrimitiveFixedPoint
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicPrimitiveGroundSpace
-public import QICLean.Analysis.Projection.OverlapMatrix
+public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.GaugePhaseRepresentatives
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SectorGram
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockedGroundSpaceTransport
+import QICLean.Analysis.Projection.OverlapMatrix
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
+import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 /-!
 # Independence of periodic tensor boundary spaces

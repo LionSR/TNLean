@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Colimit.DirectLimit
 public import QICLean.Analysis.Norm.CStarCompletion
 public import TNLean.QCA.LocalAlgebra.SiteLocalAlgebra
+public import QICLean.Algebra.Matrix.KroneckerEmbed
 
 /-!
 # Algebraic local and quasi-local C⋆-algebras for general spin systems

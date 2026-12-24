@@ -5,11 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Data.ZMod.Defs
-public import Mathlib.Tactic.Ring
-public import TNLean.Algebra.CyclicSuccessor
+import TNLean.Algebra.CyclicSuccessor
+import Mathlib.Algebra.Group.Fin.Basic
+import Mathlib.Tactic.Ring.RingNF
 
 /-!
 # Site operators commuting with nearest-neighbour product kernels

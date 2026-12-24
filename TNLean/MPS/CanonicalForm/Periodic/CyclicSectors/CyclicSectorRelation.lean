@@ -5,8 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
-public import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+public import QICLean.Algebra.Hermitian.CornerCompression
+public import QICLean.Channel.Peripheral.Spectrum.Spectrum
+public import QICLean.Kraus.Blocking
+public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
+public import QICLean.Channel.Irreducible.Basic
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
+import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
+import QICLean.Kraus.BlockingTransfer
+import QICLean.Channel.KrausMap.KrausMap
+import QICLean.Channel.Schwarz.Basic
 
 /-!
 # Cyclic-sector relations for blocked tensors

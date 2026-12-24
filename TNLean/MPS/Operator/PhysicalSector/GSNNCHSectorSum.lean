@@ -5,8 +5,11 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.Order.PosSemidefCommute
-public import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+public import TNLean.MPS.Operator.DensityOperator.AreaLaw
+public import TNLean.MPS.Operator.Simple.CommutingForm
+import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
+import QICLean.Algebra.Combinatorics.IndexInduction
+import QICLean.Analysis.Order.PosSemidefCommute
 
 /-!
 # Positivity and translation invariance of the GSNNCH sector sum

@@ -6,12 +6,16 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.CanonicalForm.BNT.PhaseClassSectorData
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
-public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
-public import TNLean.MPS.Transfer.Spectrum.GaugePhase
 public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
-public import TNLean.MPS.Tensor.DirectSum.BlockGauge
-public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
+public import QICLean.Kraus.Blocking
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CommonBlockedCyclicSectorConstruction
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
+import TNLean.MPS.Transfer.Spectrum.GaugePhase
+import QICLean.Kraus.BlockingTransfer
+import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.CanonicalForm.PhysicalReindex
 
 /-!
 # Bases of normal tensors from prepared blocks

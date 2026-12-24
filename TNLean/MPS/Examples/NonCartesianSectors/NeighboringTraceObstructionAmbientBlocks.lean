@@ -5,14 +5,20 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.CanonicalForm.BNT.Basic
 public import TNLean.MPS.CanonicalForm.BNTPresentation.Examples
-public import TNLean.MPS.MPDO.Coefficients.BNTAlgebraTensorClause
-public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
-public import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
-public import TNLean.MPS.MPDO.Purification.PureRFPSAL
-public import TNLean.MPS.Operator.PairAlphabet
-public import QICLean.Kraus.BlockingTransfer
+public import TNLean.MPS.CanonicalForm.BNTPresentation.LeftCanonical
+public import TNLean.MPS.CanonicalForm.SimpleMPO.BNTLayerOrthogonality
+public import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCandidate
+public import TNLean.MPS.Operator.DensityOperator.PureAreaLaw
+public import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorCoordinateTransport
+public import TNLean.MPS.Transfer.RenormalizationFixedPoint.Defs
+import TNLean.MPS.CanonicalForm.BNT.Basic
+import TNLean.MPS.Examples.NonCartesianSectors.NonCartesianActiveSectorCounterexample
+import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalIsometricEmbedding
+import TNLean.MPS.MPDO.Purification.PureRFPSAL
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorDichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 
 /-!
 # Ambient blocks for the rank-one neighboring-trace obstruction

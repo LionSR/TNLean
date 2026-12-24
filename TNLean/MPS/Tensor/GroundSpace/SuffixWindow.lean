@@ -6,8 +6,9 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
-public import Mathlib.Data.Fin.Tuple.Basic
-public import TNLean.MPS.Tensor.Words.Basic
+import TNLean.MPS.Tensor.Words.Basic
+import QICLean.Kraus.Blocking
+import QICLean.Kraus.NormalCommutant
 
 /-!
 # Suffix-window restrictions for parent-Hamiltonian ground spaces

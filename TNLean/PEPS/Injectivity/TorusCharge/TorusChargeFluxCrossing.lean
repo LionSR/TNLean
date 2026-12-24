@@ -7,8 +7,10 @@ module
 
 public import TNLean.PEPS.Injectivity.TorusCharge.TorusChargeStringDeformation
 public import TNLean.PEPS.Graph.Plaquette.ThreePlaquetteGeometry
-public import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
-public import QICLean.Algebra.Combinatorics.ZModIntCast
+public import TNLean.PEPS.Injectivity.Charge.RegularWeightedOpenContraction
+import TNLean.PEPS.Injectivity.Charge.RegularChargeFluxCoordinateTransport
+import QICLean.Algebra.Combinatorics.ZModIntCast
+import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
 
 /-!
 # An original-spin charge crossing beside an actual flux endpoint

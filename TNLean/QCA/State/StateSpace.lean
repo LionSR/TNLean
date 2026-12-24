@@ -7,7 +7,6 @@ module
 
 public import TNLean.QCA.QuasiLocal.QuasiLocal
 public import Mathlib.Analysis.Convex.Extreme
-public import Mathlib.Analysis.Convex.Combination
 
 /-!
 # States and pure states of the quasi-local observable algebra

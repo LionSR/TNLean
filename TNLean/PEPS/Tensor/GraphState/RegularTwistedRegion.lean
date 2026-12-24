@@ -8,8 +8,7 @@ module
 public import TNLean.PEPS.Tensor.GraphState.RegularOpenRegion
 public import TNLean.PEPS.Graph.Holonomy.RegularRegionConnectivity
 public import TNLean.PEPS.Graph.Holonomy.RegularWalkHolonomy
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
-public import Mathlib.Algebra.BigOperators.GroupWithZero.Finset
+import QICLean.Algebra.Combinatorics.FinSumPermutation
 
 /-!
 # Regular-bond operators in an actual open-region contraction

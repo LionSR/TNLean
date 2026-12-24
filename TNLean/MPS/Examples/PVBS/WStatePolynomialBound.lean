@@ -6,10 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockSeparation
-public import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-public import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
-public import TNLean.MPS.CanonicalForm.BNT.PhaseCover
-public import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
+public import TNLean.MPS.Examples.PVBS.WStatePeriodic
+import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
+import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.StateVectorDecomposition
+import TNLean.MPS.CanonicalForm.BNT.PhaseCover
+import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
+import Mathlib.RingTheory.PiTensorProduct
+import TNLean.Algebra.InstanceShortcuts
+import Mathlib.Analysis.Complex.Polynomial.Basic
 
 /-!
 # Unconditional all-length cubic bond-dimension lower bound for the W state

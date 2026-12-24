@@ -7,6 +7,7 @@ module
 
 public import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
 public import TNLean.PEPS.Graph.Walk.TorusWalkWinding
+public import Mathlib.GroupTheory.FreeGroup.Basic
 
 /-!
 # Complement cycle words from actual torus winding data

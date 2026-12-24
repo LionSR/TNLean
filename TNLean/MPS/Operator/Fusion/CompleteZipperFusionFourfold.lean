@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionInverse
+public import TNLean.MPS.Operator.Fusion.CompleteZipperFusionDefs
+import TNLean.MPS.Operator.Fusion.CompleteZipperFusionSupport
 
 /-!
 # Fourfold fusion trees for complete zipper data

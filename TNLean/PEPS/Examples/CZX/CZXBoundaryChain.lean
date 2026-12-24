@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.CZX.CZXOnSiteSymmetry
 public import TNLean.MPS.Examples.CZX.CZXReviewTensor
-public import TNLean.MPS.Examples.CZX.CZXUnitary
+import TNLean.MPS.Examples.CZX.CZXUnitary
 
 /-!
 # Constrained CZX boundary coordinates and boundary matrix product unitary

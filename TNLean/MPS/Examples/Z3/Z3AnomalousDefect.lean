@@ -5,8 +5,10 @@ Authors: Sirui Lu
 -/
 module
 
-public import TNLean.MPS.Examples.Z3.Z3AnomalousInverseFusion
-public import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
+public import TNLean.MPS.Examples.Z3.Z3AnomalousTensor
+import TNLean.MPS.Operator.Product.OperatorProductBlockDiagonal
+import TNLean.MPS.FundamentalTheorem.Compression.AssemblyLemmas
+import TNLean.MPS.Operator.PairAlphabet
 
 /-!
 # Anomalous `ℤ/3` example: the condensation defect `1 ⊕ U ⊕ U†` and its stacked square

@@ -7,14 +7,10 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Injective.OneVertexComparison
 public import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeFamily
-public import TNLean.PEPS.Tensor.Network.VirtualInsertion
-public import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
-public import TNLean.PEPS.Injectivity.Region.VertexComplementInjective
-public import TNLean.PEPS.Graph.Region.EdgeScalarSolve
-public import TNLean.PEPS.FundamentalTheorem.Injective.TensorFactorScalar
-public import Mathlib.LinearAlgebra.LinearIndependent.Basic
+public import TNLean.PEPS.FundamentalTheorem.Injective.InsertionAlgebra
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 
 /-!
 # Local gauge extraction for injective PEPS

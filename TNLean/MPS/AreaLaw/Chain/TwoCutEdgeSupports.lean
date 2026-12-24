@@ -5,7 +5,6 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Sites.Lattice.Chain
 public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.ManyBody.Sites.ThreeRegion.Cut
 

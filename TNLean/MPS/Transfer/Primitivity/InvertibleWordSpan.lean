@@ -5,11 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 public import QICLean.Kraus.Wielandt.QuantumWielandt
 public import TNLean.MPS.Transfer.Primitivity.Definitions
-public import Mathlib.LinearAlgebra.Dimension.Finrank
-public import TNLean.MPS.Tensor
+public import QICLean.Kraus.Wielandt.SpanGrowth.InvertibleWordSpan
 
 /-!
 # Invertible-element word span growth for MPS tensors

@@ -5,8 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Kraus.RectangularChain
 public import TNLean.MPS.ParentHamiltonian.OpenBoundary.VaryingPhysicalParentHamiltonian
+public import QICLean.Kraus.RectangularChain
 
 /-!
 # The unique ground-state line of an open parent Hamiltonian

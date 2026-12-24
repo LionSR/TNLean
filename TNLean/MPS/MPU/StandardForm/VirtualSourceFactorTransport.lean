@@ -5,12 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
-public import QICLean.Analysis.Isometry.UnitaryKronecker
 public import TNLean.MPS.Operator.Unitary.SourceUV
 public import TNLean.MPS.MPU.CanonicalForm.VirtualSandwich
-public import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
-public import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+public import TNLean.MPS.Operator.Unitary.Simple
+import QICLean.Analysis.FunctionalCalculus.CfcUnitaryConjugation
+import TNLean.MPS.MPU.Simple.SourceDecompositionUniqueness
+import TNLean.MPS.MPU.Simple.SourceVCompleteNetwork
 
 /-!
 # Source factors under a unitary virtual gauge

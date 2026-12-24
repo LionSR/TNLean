@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.LinearAlgebra.UnitaryGroup
-public import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
 public import TNLean.MPS.Tensor.Gauge.OnSiteSymmetry
-public import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
-public import TNLean.MPS.Tensor.Words.WordSpan
+public import Mathlib.LinearAlgebra.UnitaryGroup
+import QICLean.Algebra.Kronecker.FiniteKroneckerProduct
+import TNLean.MPS.Tensor.Gauge.FiniteLength
+import TNLean.MPS.Tensor.Gauge.GaugeUniqueness
+import TNLean.MPS.Tensor.Physical.Blocking
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # No normal spin-`1/2` MPS is invariant under on-site `SU(2)`

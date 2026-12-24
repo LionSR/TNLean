@@ -5,14 +5,18 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.PrintedBlockingGates
-public import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormCircuit
-public import QICLean.Algebra.Matrix.MatrixCyclicPathSum
 public import TNLean.MPS.MPU.Symmetry.TimeReversal.SequentialBlockingUnwinding
-public import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
 public import TNLean.MPS.MPU.StandardForm.StandardFormDoubling
-public import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalBlockingParity
+import QICLean.Algebra.Matrix.MatrixCyclicPathSum
+import TNLean.MPS.MPU.StandardForm.StandardFormCanonicalRepresentative
+import TNLean.MPS.MPU.StandardForm.FundamentalTheoremGatesBlocked
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import QICLean.Analysis.Isometry.UnitaryKronecker
+import TNLean.MPS.MPU.StandardForm.StandardFormInterpolation
+import TNLean.MPS.MPU.StandardForm.SuppliedFourSpinSourceComparison
+import TNLean.MPS.MPU.Symmetry.TimeReversal.TimeReversalLocalNecessity
 
 /-!
 # Rectangular printed blocking and unconditional time-reversal rank reduction

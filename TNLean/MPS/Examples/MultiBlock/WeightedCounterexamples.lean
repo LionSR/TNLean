@@ -7,6 +7,7 @@ module
 
 public import TNLean.MPS.FundamentalTheorem.Arbitrary.ClassWeights
 public import TNLean.MPS.Examples.MultiBlock.ArbitraryCounterexamples
+import TNLean.MPS.FundamentalTheorem.Arbitrary.Basic
 
 /-!
 # Sharpness of the theorems on dependent states

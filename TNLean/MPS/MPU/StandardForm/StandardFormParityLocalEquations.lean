@@ -8,6 +8,9 @@ module
 public import TNLean.MPS.MPU.CanonicalForm.StandardFormParityCounterexample
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardForm
 public import TNLean.MPS.Operator.Unitary.StaircaseGates
+public import TNLean.MPS.Operator.Unitary.StandardForm
+import TNLean.MPS.CanonicalForm.SimpleMPO.SimpleScaling
+import TNLean.MPS.MPU.CanonicalForm.TransferStabilizationConverse
 
 /-!
 # Local standard-form equations for the parity witness and the chiral witness

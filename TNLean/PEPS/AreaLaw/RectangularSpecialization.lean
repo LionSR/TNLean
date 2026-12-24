@@ -6,11 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.RectangleInteraction
-public import QICLean.ManyBody.Sites.Lattice.Rectangle
 public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
 public import TNLean.PEPS.AreaLaw.SquareAreaLawSpecialization
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
 
 /-!
 # Entropy area law on arbitrary native rectangles from the uniform area law

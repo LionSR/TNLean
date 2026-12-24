@@ -5,9 +5,14 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
-public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
-public import TNLean.MPS.Operator.Product.OperatorProduct
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import TNLean.MPS.MPU.Equivalence.Equivalence
+public import TNLean.MPS.MPU.StandardForm.StandardFormFromGates
+public import QICLean.Algebra.Kronecker.PiKronecker
+import TNLean.MPS.MPU.Symmetry.Phases.SameMPOSetReduction
+import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
+import QICLean.Analysis.Topology.OrthogonalGroupJoined
+import TNLean.MPS.Tensor.Words.CyclicTrace
 
 /-!
 # Case I even-rank sign-flip path under complex conjugation
@@ -71,7 +76,7 @@ theorem mpo_diagBondTensor [DecidableEq β] {D : ℕ} (idx : β → Fin D) (w : 
     MPSTensor.trace_evalWord_eq_sum_cyclic, Matrix.diagonal_apply]
   by_cases hστ : σ = τ
   · subst hστ
-    rw [ite_eq_left rfl, Finset.sum_eq_single (fun x ↦ idx (σ x)) (fun g _ hg ↦ ?_) (by simp)]
+    rw [ite_eq_left rfl, Fintype.sum_eq_single (fun x ↦ idx (σ x)) (fun g hg ↦ ?_)]
     · exact Finset.prod_congr rfl fun x _ ↦ by simp [diagBondTensor]
     · obtain ⟨x, hx⟩ := Function.ne_iff.mp hg
       exact Finset.prod_eq_zero (Finset.mem_univ x) (by simp [diagBondTensor, Ne.symm hx])
@@ -142,8 +147,8 @@ theorem mpo_twoSiteSandwich [Fintype α] [DecidableEq α] [Nonempty α] {ℓ r :
     Matrix.mul_assoc]; congr 1
   ext i j; simp only [Matrix.mul_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
     Equiv.refl_symm, Equiv.refl_apply, Matrix.one_apply]
-  rw [Finset.sum_eq_single (eN i) (fun k _ hk ↦ by
-    simp [show i ≠ eN.symm k from fun h ↦ hk (by simp [h])]) (by simp)]
+  rw [Fintype.sum_eq_single (eN i) (fun k hk ↦ by
+    simp [show i ≠ eN.symm k from fun h ↦ hk (by simp [h])])]
   simp only [Equiv.symm_apply_apply, ↓reduceIte, one_mul]; rw [← Equiv.sum_comp eN]; simp
 
 /-- When `u, v` are real unitaries and `Z` generates a real unitary MPO at every positive length,
@@ -417,9 +422,8 @@ theorem exists_caseISignFlipPath [NeZero ℓ] [NeZero r] (hr : Even r) :
     by_cases h1 : a' = π a <;> by_cases h2 : b = b' <;> simp [h1, h2]
   have hMu : M.IsUnitaryBetween := (Matrix.isUnitaryBetween_iff_mem_unitaryGroup _).mpr <| by
     rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose]; ext p q
-    rw [Matrix.mul_apply, Matrix.one_apply, Finset.sum_eq_single (σp p)
-      (fun x _ hx ↦ by simp [M, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])
-      (by simp)]
+    rw [Matrix.mul_apply, Matrix.one_apply, Fintype.sum_eq_single (σp p)
+      (fun x hx ↦ by simp [M, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Ne.symm hx])]
     simp [M, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Matrix.conjTranspose_apply, eq_comm]
   have hMr : M.map (starRingEnd ℂ) = M := by
     ext p q; simp only [M, Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]

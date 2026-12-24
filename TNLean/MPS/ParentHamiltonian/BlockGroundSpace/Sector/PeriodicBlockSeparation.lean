@@ -6,11 +6,13 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicCyclicWordSpan
-public import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
-public import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
-public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
-public import QICLean.Kraus.IrreducibleAction
-public import QICLean.Algebra.MatrixAlgebra.MatrixFamilyAction
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+import TNLean.MPS.CanonicalForm.Periodic.Overlap.Dichotomy
+import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
+import QICLean.Kraus.IrreducibleAction
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.Algebra.InstanceShortcuts
 
 /-!
 # Pairwise and multi-block periodic word-span separation without LCM blocking

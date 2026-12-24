@@ -5,28 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.ManyBody.Entropy.Template.BoundaryEntropyAssembly
-public import QICLean.ManyBody.Entropy.PlaneBoundaryEntropy
-public import QICLean.ManyBody.Sites.RegionState
-public import QICLean.ManyBody.Sites.Lattice.SupDistance
-public import QICLean.ManyBody.Sites.Dyadic.CellCounting
-public import TNLean.PEPS.AreaLaw.Collar.Scales.RadiusScales
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.InitialPrimaryErrorSum
-public import TNLean.PEPS.AreaLaw.BirthRegions.Layers.PrimaryRegions
 public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.RepairActualBirthTemplates
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthLatticePoint
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthRank
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDepth
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairRankZeroAncestry
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErrorSum
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
-public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTotalMarkPrefixCount
-public import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.TwoFamilyExplicitThresholds
+public import QICLean.ManyBody.Sites.Dyadic.DyadicOrigin
+public import TNLean.PEPS.AreaLaw.BirthRegions.BirthTemplates.BirthSeparationInitial
+public import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairNonprimaryRetainedCount
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairBirthLatticePoint
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairCurrentRegions
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalRegionTransport
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairFinalLatticePartition
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairRankZeroAncestry
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairRetainedNonprimaryErrorSum
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairTermination
+import TNLean.PEPS.AreaLaw.BirthRegions.RepairStages.RepairDescendantCounts
+import TNLean.PEPS.AreaLaw.BirthRegions.FinalRegions.RepairStabilization
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Two families with separated birth templates

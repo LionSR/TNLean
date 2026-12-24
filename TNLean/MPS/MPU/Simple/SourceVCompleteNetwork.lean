@@ -5,11 +5,12 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Combinatorics.FinSumPermutation
 public import TNLean.MPS.MPU.Simple.SourceVIsometry
-public import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
-public import Mathlib.Tactic.TFAE
-public import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
+import QICLean.Algebra.Combinatorics.FinSumPermutation
+import TNLean.MPS.MPU.Simple.SuppliedFixedWitnesses
+import TNLean.MPS.MPU.Simple.SourceUCompleteNetwork
+import TNLean.MPS.CanonicalForm.SimpleMPU.SimpleBlocking
 
 /-!
 # The complete network for the paper source gate v

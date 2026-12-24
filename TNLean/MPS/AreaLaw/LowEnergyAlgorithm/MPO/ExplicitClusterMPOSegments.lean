@@ -5,11 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
-public import TNLean.MPS.Tensor.VaryingBond.VaryingBondOBC
-public import QICLean.Analysis.ClusterExpansion.Path
-public import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
 public import QICLean.ManyBody.Sites.Placement.PlaceAlong
+public import QICLean.Analysis.ClusterExpansion.Factorization
+public import QICLean.ManyBody.Sites.Lattice.Chain
+public import TNLean.MPS.Operator.Defs
+public import QICLean.Algebra.Combinatorics.PathGraphConnected
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
+import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
+import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
 /-!
 # Connected-component segment factorization and local segment MPOs
@@ -577,7 +581,7 @@ theorem clusterPrefixSegmentSum_succ {N q r : ℕ}
   change ∑ F ∈ S (m + 1), term (m + 1) F = _
   rw [← Finset.sum_filter_add_sum_filter_not (S (m + 1))
     (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites)]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · have hfilt : (S (m + 1)).filter (fun F ↦ v₀ ∉ F.biUnion ClusterSegment.sites) = S m :=
       filter_site_empty_segmentFamilies hm
     rw [hfilt]

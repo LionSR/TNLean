@@ -5,9 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
 public import TNLean.MPS.MPDO.CommutingForm.FixedBondPositivePhysicalSectorConstructor
-public import TNLean.MPS.MPDO.CommutingForm.FixedBondProductTensor
 
 /-!
 # Fixed matrix-product tensors from neighboring operators

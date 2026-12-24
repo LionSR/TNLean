@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.ParentHamiltonian.Commuting.SectorGraph.BeigiLoopSchmidtSupport
+import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
 # Injectivity of the minimal Beigi loop tensor

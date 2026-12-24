@@ -6,11 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductState
-public import QICLean.Analysis.Norm.ApproximateProjector
-public import QICLean.Analysis.Norm.MatrixToEuclidean
-public import QICLean.ManyBody.Entropy.Filter.ChainEnergy
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Entropy.Filter.Stationarity
+import QICLean.ManyBody.Entropy.Filter.ChainEnergy
+import QICLean.Analysis.Norm.ApproximateProjector
+import QICLean.Analysis.Norm.MatrixToEuclidean
+import QICLean.Analysis.TraceNorm.TraceDistance
 
 /-!
 # Expectations in the product of the two marginals across a cut

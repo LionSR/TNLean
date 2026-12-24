@@ -5,7 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescentBundle
+public import TNLean.PEPS.FundamentalTheorem.Normal.CoarseThreeSite.InsertedCoefficientDescent
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 
 /-!
 # The single-crossing specialization of the whole-bundle inserted coefficient

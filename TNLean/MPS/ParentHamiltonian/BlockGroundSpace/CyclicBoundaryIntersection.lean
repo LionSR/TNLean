@@ -7,6 +7,9 @@ module
 
 public import TNLean.MPS.Tensor.GroundSpace.IntersectionProperty
 public import TNLean.MPS.CanonicalForm.Periodic.CyclicWordSpan
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+import Mathlib.Analysis.CStarAlgebra.Classes
+import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
 # Cyclic boundary matrices and the one-step intersection property

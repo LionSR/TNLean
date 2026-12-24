@@ -5,11 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Hermitian.OrthogonalProjection
-public import QICLean.Channel.Irreducible.Basic
-public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
-public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 public import TNLean.MPS.Operator.DensityOperator.ZCL
+public import TNLean.MPS.CanonicalForm.Definitions
+public import TNLean.MPS.MPDO.Fusion.BNTFusionCoisometries
+import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 
 /-!
 # The local projectors in the length-independent fusion form

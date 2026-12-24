@@ -7,7 +7,8 @@ module
 
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.Cost
 public import TNLean.MPS.AreaLaw.GroundStateAlgorithm.QueryProgram.SampledProgram
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.AreaLaw.GroundStateAlgorithm.ApproximateProjector.SampledCutDecomposition
+import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 
 /-!
 # The polynomial cost of the sampled ground-state program

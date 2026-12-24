@@ -186,8 +186,8 @@ theorem yangLeeLSymbols_mul_inv (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun v _ ↦ ?_
     by_cases hv : 0 < fibonacciFusionTable v x y ∧ 0 < fibonacciFusionTable a b v
     · simp only [hv.1, hv.2, and_self, ↓reduceIte, ylEval_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun k _ hk ↦ (hk (fib_sub k _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2⟩ (fun μ _ hμ ↦ (hμ (fib_sub μ _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun k hk ↦ (hk (fib_sub k _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2⟩ (fun μ hμ ↦ (hμ (fib_sub μ _)).elim)]
     · simp only [hv, ↓reduceIte]
       exact Finset.sum_eq_zero fun k _ ↦ Finset.sum_eq_zero fun μ _ ↦
         (hv ⟨Nat.pos_of_ne_zero (Fin.pos k).ne', Nat.pos_of_ne_zero (Fin.pos μ).ne'⟩).elim
@@ -224,8 +224,8 @@ theorem yangLeeLSymbolsInv_mul (a b x y : Fin 2) :
     refine Finset.sum_congr rfl fun z _ ↦ ?_
     by_cases hz : 0 < fibonacciFusionTable a z y ∧ 0 < fibonacciFusionTable b x z
     · simp only [hz.1, hz.2, and_self, ↓reduceIte, ylEval_mul]
-      rw [Finset.sum_eq_single ⟨0, hz.1⟩ (fun i _ hi ↦ (hi (fib_sub i _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hz.2⟩ (fun j _ hj ↦ (hj (fib_sub j _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hz.1⟩ (fun i hi ↦ (hi (fib_sub i _)).elim),
+        Fintype.sum_eq_single ⟨0, hz.2⟩ (fun j hj ↦ (hj (fib_sub j _)).elim)]
     · simp only [hz, ↓reduceIte]
       exact Finset.sum_eq_zero fun i _ ↦ Finset.sum_eq_zero fun j _ ↦
         (hz ⟨Nat.pos_of_ne_zero (Fin.pos i).ne', Nat.pos_of_ne_zero (Fin.pos j).ne'⟩).elim
@@ -278,9 +278,9 @@ theorem multiBlockCoupledPentagon_yangLeeLSymbols :
         0 < fibonacciFusionTable v c e
     · simp only [hv.1, hv.2.1, hv.2.2, and_self, ↓reduceIte, yangLeeLSymbols, yangLeeFSymbols,
         ylEval_mul]
-      rw [Finset.sum_eq_single ⟨0, hv.1⟩ (fun n _ hn ↦ (hn (fib_sub n _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.1⟩ (fun η _ hη ↦ (hη (fib_sub η _)).elim) (by simp),
-        Finset.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' _ hχ ↦ (hχ (fib_sub χ' _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hv.1⟩ (fun n hn ↦ (hn (fib_sub n _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2.1⟩ (fun η hη ↦ (hη (fib_sub η _)).elim),
+        Fintype.sum_eq_single ⟨0, hv.2.2⟩ (fun χ' hχ ↦ (hχ (fib_sub χ' _)).elim)]
     · simp only [hv, ↓reduceIte]
       refine Finset.sum_eq_zero fun n _ ↦ Finset.sum_eq_zero fun η _ ↦ Finset.sum_eq_zero fun χ' _ ↦
         (hv ⟨Nat.pos_of_ne_zero (Fin.pos n).ne', Nat.pos_of_ne_zero (Fin.pos η).ne',
@@ -293,7 +293,7 @@ theorem multiBlockCoupledPentagon_yangLeeLSymbols :
       else 0 := by
     by_cases hf : 0 < fibonacciFusionTable f x z
     · simp only [hf, ↓reduceIte, yangLeeLSymbols, ylEval_mul]
-      rw [Finset.sum_eq_single ⟨0, hf⟩ (fun l _ hl ↦ (hl (fib_sub l _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, hf⟩ (fun l hl ↦ (hl (fib_sub l _)).elim)]
     · simp only [hf, ↓reduceIte]
       exact Finset.sum_eq_zero fun l _ ↦ (hf (Nat.pos_of_ne_zero (Fin.pos l).ne')).elim
   rw [hLHS, hRHS, Fin.sum_univ_two, ylEval_ite, ylEval_ite, ← ylEval_add, ylEval_ite]
@@ -334,7 +334,7 @@ private theorem yl_coprod_probe_eval (w : Fin 2 → Fin 2 → Fin 2 → ℝ) :
       if c = 1 ∧ x = 1 then -(yangLeeGoldenRatio : ℂ) else 0 := fun c x ↦ by
     fin_cases c <;> fin_cases x
     · simp only [Fin.zero_eta, Fin.isValue, Fin.zero_ne_one, false_and, ↓reduceIte]
-      rw [Finset.sum_eq_single ⟨0, fib000_pos⟩ (fun k _ hk ↦ (hk (fib_sub k _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, fib000_pos⟩ (fun k hk ↦ (hk (fib_sub k _)).elim)]
       simp [multiBlockExtCoprod, Matrix.mul_apply, multiBlockExtFusDiag, ylProbeX,
         fibonacciFusionTable]
     · simp only [Fin.zero_eta, Fin.isValue, Fin.zero_ne_one, false_and, ↓reduceIte]
@@ -342,20 +342,20 @@ private theorem yl_coprod_probe_eval (w : Fin 2 → Fin 2 → Fin 2 → ℝ) :
     · simp only [Fin.zero_eta, Fin.isValue, Fin.zero_ne_one, and_false, ↓reduceIte]
       exact Finset.sum_eq_zero fun k _ ↦ (by have := k.isLt; simp [fibonacciFusionTable] at this)
     · simp only [Fin.mk_one, and_self, ↓reduceIte]
-      rw [Finset.sum_eq_single ⟨0, fib110_pos⟩ (fun k _ hk ↦ (hk (fib_sub k _)).elim) (by simp)]
+      rw [Fintype.sum_eq_single ⟨0, fib110_pos⟩ (fun k hk ↦ (hk (fib_sub k _)).elim)]
       simp only [multiBlockExtCoprod, Matrix.mul_apply, Fintype.sum_sigma, multiBlockExtL,
         multiBlockExtFusDiag, multiBlockExtK, ylProbeX]
-      rw [Finset.sum_eq_single (1 : Fin 2) (fun y _ hy ↦ by simp [hy]) (by simp)]
-      rw [Finset.sum_eq_single (1 : Fin 2) (fun e _ he ↦ by simp [he]) (by simp)]
-      rw [Finset.sum_eq_single (⟨⟨0, fib111_pos⟩, ⟨0, fib111_pos⟩⟩ :
+      rw [Fintype.sum_eq_single (1 : Fin 2) (fun y hy ↦ by simp [hy])]
+      rw [Fintype.sum_eq_single (1 : Fin 2) (fun e he ↦ by simp [he])]
+      rw [Fintype.sum_eq_single (⟨⟨0, fib111_pos⟩, ⟨0, fib111_pos⟩⟩ :
             Fin (fibonacciFusionTable 1 1 1) × Fin (fibonacciFusionTable 1 1 1))
-          (fun p _ hp ↦ (hp (Prod.ext (fib_sub p.1 _) (fib_sub p.2 _))).elim) (by simp)]
+          (fun p hp ↦ (hp (Prod.ext (fib_sub p.1 _) (fib_sub p.2 _))).elim)]
       simp only [↓reduceDIte]
-      rw [Finset.sum_eq_single (1 : Fin 2) (fun y _ hy ↦ by simp [hy.symm]) (by simp)]
-      rw [Finset.sum_eq_single (1 : Fin 2) (fun e _ he ↦ by simp [he]) (by simp)]
-      rw [Finset.sum_eq_single (⟨⟨0, fib111_pos⟩, ⟨0, fib111_pos⟩⟩ :
+      rw [Fintype.sum_eq_single (1 : Fin 2) (fun y hy ↦ by simp [hy.symm])]
+      rw [Fintype.sum_eq_single (1 : Fin 2) (fun e he ↦ by simp [he])]
+      rw [Fintype.sum_eq_single (⟨⟨0, fib111_pos⟩, ⟨0, fib111_pos⟩⟩ :
             Fin (fibonacciFusionTable 1 1 1) × Fin (fibonacciFusionTable 1 1 1))
-          (fun p _ hp ↦ (hp (Prod.ext (fib_sub p.1 _) (fib_sub p.2 _))).elim) (by simp)]
+          (fun p hp ↦ (hp (Prod.ext (fib_sub p.1 _) (fib_sub p.2 _))).elim)]
       simp [yangLeeLSymbols, yangLeeLSymbolsInv, ylCoeff, ylEval]
   simp_rw [hterm]
   rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
@@ -367,7 +367,7 @@ private theorem yl_trace_probe_eval (w : Fin 2 → Fin 2 → Fin 2 → ℝ) :
   rw [Fin.sum_univ_two, Fin.sum_univ_two, Fin.sum_univ_two]
   simp only [ylProbeX, Fin.zero_ne_one, false_and, and_false, ↓reduceIte, Finset.sum_const_zero,
     mul_zero, zero_add, and_self]
-  rw [Finset.sum_eq_single ⟨0, fib111_pos⟩ (fun l _ hl ↦ (hl (fib_sub l _)).elim) (by simp),
+  rw [Fintype.sum_eq_single ⟨0, fib111_pos⟩ (fun l hl ↦ (hl (fib_sub l _)).elim),
     mul_one]
 
 /-- **Sign obstruction for every strictly positive weight table:** `yangLeeLSymbols` cannot satisfy

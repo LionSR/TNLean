@@ -6,8 +6,10 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedTailParameters
-public import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
-public import QICLean.ManyBody.Hamiltonian.GroundSpace
+import TNLean.MPS.AreaLaw.ChebyshevAGSP.OptimizedRankBound
+import QICLean.ManyBody.Hamiltonian.Chain.GapUpperBound
+import QICLean.Spectral.Gap.PositiveGapUniqueness
+import QICLean.Spectral.LowEnergy.Coordinates
 
 /-!
 # Sharp physical per-cut approximation from AKLV windows

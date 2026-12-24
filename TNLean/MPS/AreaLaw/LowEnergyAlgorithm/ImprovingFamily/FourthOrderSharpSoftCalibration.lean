@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityParameters
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeCalibration
-public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
+public import QICLean.Analysis.Real.SoftTruncation
+public import QICLean.ManyBody.Hamiltonian.Models
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.EnergyEstimate.SoftParentEnergy
+import QICLean.Analysis.TraceInequality.TraceMulBound
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 
 /-!
 # Fourth-order sharp parameter calibration and unrestricted regional energy estimate (ALVV)
@@ -119,6 +122,26 @@ theorem fourthOrder_cluster_order_and_bond {q N : ℕ} {w etaMax : ℝ}
 
 /-! ## Unrestricted regional soft-truncation energy estimate within `1 / 2` -/
 
+/-- A matrix bounded below by `a` has every eigenvalue of a `ξ`-close matrix at least `a - ξ`. -/
+private theorem le_eigenvalue_add_of_norm_sub_le {n : Type*} [Fintype n] [DecidableEq n]
+    {A B : Matrix n n ℂ} {a b ξ : ℝ} {u : n → ℂ} (hA : (A - (a : ℂ) • 1).PosSemidef)
+    (hu : star u ⬝ᵥ u = 1) (hBu : B *ᵥ u = (b : ℂ) • u) (hAB : ‖A - B‖ ≤ ξ) : a ≤ b + ξ := by
+  have hlow : 0 ≤ (star u ⬝ᵥ ((A - (a : ℂ) • 1) *ᵥ u)).re := hA.re_dotProduct_nonneg u
+  have hdiff : ‖star u ⬝ᵥ ((A - B) *ᵥ u)‖ ≤ ‖A - B‖ := by
+    have hsum : ∑ i, ‖u i‖ ^ 2 = 1 := by
+      have h := Matrix.re_star_dotProduct_self_eq_norm_sq u
+      rw [hu, EuclideanSpace.norm_sq_eq] at h
+      exact h.symm
+    have h := Matrix.norm_star_dotProduct_mulVec_le (A - B) u
+    rwa [hsum, mul_one] at h
+  have hlin : star u ⬝ᵥ ((A - (a : ℂ) • 1) *ᵥ u) =
+      star u ⬝ᵥ ((A - B) *ᵥ u) + ((b : ℂ) - (a : ℂ)) := by
+    simp only [Matrix.sub_mulVec, hBu, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub,
+      dotProduct_smul, hu, smul_eq_mul, mul_one]
+    ring
+  rw [hlin, Complex.add_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_re] at hlow
+  linarith only [hlow, (Complex.re_le_norm _).trans (hdiff.trans hAB)]
+
 /-- **Unrestricted regional energy estimate `|eSoftHat - eP| < 1 / 2`:** under the fourth-order
 calibration (`m = 4`, `t = 3 ℓ`, `ℓ = fourthOrderEll q w etaMax`), for every middle interval
 `[l, r)` and inner soft region `[u, v)` with collar widths at most `2 ℓ`, the exact soft-truncated
@@ -199,55 +222,9 @@ theorem exists_fourthOrder_unrestricted_regional_energy_lt_half
     linarith only [hw4, hM34]
   refine ⟨eSoft, w0, hw0, hRw0, hRmin, hSoftLE, hShift_lt, ?_⟩
   intro Rhat eSoftHat wHat hnorm hwHat hRhatw hRhatmin
-  have hdiff_eval : ∀ (u : (Fin L → Fin q) → ℂ), star u ⬝ᵥ u = 1 →
-      |(star u ⬝ᵥ ((R - Rhat) *ᵥ u)).re| ≤ xi := by
-    intro u hu1
-    let uE : EuclideanSpace ℂ (Fin L → Fin q) := (WithLp.linearEquiv 2 ℂ _).symm u
-    have huE1 : ‖uE‖ = 1 := by
-      have hsq : ‖uE‖ ^ 2 = 1 := by
-        have hi : (inner ℂ uE uE).re = 1 := by
-          rw [EuclideanSpace.inner_eq_star_dotProduct]
-          have hdot : u ⬝ᵥ star u = star u ⬝ᵥ u := dotProduct_comm u (star u)
-          change (u ⬝ᵥ star u).re = 1
-          rw [hdot, hu1]; simp
-        rw [inner_self_eq_norm_sq_to_K] at hi
-        simpa [RCLike.ofReal_eq_complex_ofReal, ← Complex.ofReal_pow] using hi
-      exact (sq_eq_one_iff.mp hsq).resolve_right (by linarith only [norm_nonneg uE])
-    have hin : inner ℂ uE (Matrix.toEuclideanCLM (𝕜 := ℂ) (R - Rhat) uE) =
-        star u ⬝ᵥ ((R - Rhat) *ᵥ u) := by
-      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct_comm]
-      rfl
-    rw [← hin]
-    calc |(inner ℂ uE (Matrix.toEuclideanCLM (𝕜 := ℂ) (R - Rhat) uE)).re|
-        ≤ ‖inner ℂ uE (Matrix.toEuclideanCLM (𝕜 := ℂ) (R - Rhat) uE)‖ := Complex.abs_re_le_norm _
-      _ ≤ ‖uE‖ * ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (R - Rhat) uE‖ := norm_inner_le_norm _ _
-      _ ≤ ‖uE‖ * (‖Matrix.toEuclideanCLM (𝕜 := ℂ) (R - Rhat)‖ * ‖uE‖) :=
-          mul_le_mul_of_nonneg_left (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
-      _ = ‖R - Rhat‖ := by rw [huE1, one_mul, mul_one]; exact Matrix.l2_opNorm_def _
-      _ ≤ xi := hnorm
-  have hray : ∀ (A B : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (eA eB : ℝ)
-      (u : (Fin L → Fin q) → ℂ), (A - (eA : ℂ) • 1).PosSemidef →
-      star u ⬝ᵥ u = 1 → B *ᵥ u = (eB : ℂ) • u →
-      |(star u ⬝ᵥ ((A - B) *ᵥ u)).re| ≤ xi → eA ≤ eB + xi := by
-    intro A B eA eB u hAmin hu hBu hdiff
-    have hlow : 0 ≤ (star u ⬝ᵥ ((A - (eA : ℂ) • 1) *ᵥ u)).re :=
-      Matrix.PosSemidef.re_dotProduct_nonneg hAmin u
-    have hterm : star u ⬝ᵥ ((B - (eA : ℂ) • 1) *ᵥ u) = ((eB - eA : ℝ) : ℂ) := by
-      rw [Matrix.sub_mulVec, hBu, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub,
-        dotProduct_smul, dotProduct_smul, hu, smul_eq_mul, smul_eq_mul, mul_one, mul_one]
-      norm_cast
-    have hlin : star u ⬝ᵥ ((A - (eA : ℂ) • 1) *ᵥ u) =
-        star u ⬝ᵥ ((A - B) *ᵥ u) + ((eB - eA : ℝ) : ℂ) := by
-      rw [show A - (eA : ℂ) • 1 = (A - B) + (B - (eA : ℂ) • 1) by abel,
-        Matrix.add_mulVec, dotProduct_add, hterm]
-    rw [hlin, Complex.add_re, Complex.ofReal_re] at hlow
-    linarith only [hlow, (abs_le.mp hdiff).right]
-  have h1 : eSoft ≤ eSoftHat + xi := hray R Rhat eSoft eSoftHat wHat hRmin hwHat hRhatw
-    (hdiff_eval wHat hwHat)
-  have h2 : eSoftHat ≤ eSoft + xi := hray Rhat R eSoftHat eSoft w0 hRhatmin hw0 hRw0 <| by
-    have hneg : star w0 ⬝ᵥ ((Rhat - R) *ᵥ w0) = -(star w0 ⬝ᵥ ((R - Rhat) *ᵥ w0)) := by
-      rw [show Rhat - R = -(R - Rhat) by abel, Matrix.neg_mulVec, dotProduct_neg]
-    simpa only [hneg, Complex.neg_re, abs_neg] using hdiff_eval w0 hw0
+  have h1 : eSoft ≤ eSoftHat + xi := le_eigenvalue_add_of_norm_sub_le hRmin hwHat hRhatw hnorm
+  have h2 : eSoftHat ≤ eSoft + xi :=
+    le_eigenvalue_add_of_norm_sub_le hRhatmin hw0 hRw0 ((norm_sub_rev _ _).trans_le hnorm)
   rw [abs_lt]
   constructor <;> linarith only [h1, h2, hSoftLE, hShift_lt, hxi_lt]
 

@@ -6,20 +6,15 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Hamiltonian.Chain.CutCommutators
-public import QICLean.ManyBody.Sites.PlacedConfiguration
-public import QICLean.ManyBody.Sites.Product.ProductVector
-public import QICLean.ManyBody.Entropy.Filter.Optimizer
-public import QICLean.ManyBody.Sites.Twirl
-public import QICLean.Analysis.Real.ExplicitThresholds
-public import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
-public import QICLean.ManyBody.Hamiltonian.GaussianFilter
-public import QICLean.Spectral.Filter.Gaussian.MatrixIntegral
 public import QICLean.ManyBody.Hamiltonian.InteractionPicture
-public import QICLean.ManyBody.Dynamics.GraphLocalization
-public import QICLean.ManyBody.Hamiltonian.Models
-public import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
-public import QICLean.Analysis.TraceNorm.RectangularTraceNorm
-public import QICLean.ManyBody.Hamiltonian.Chain.ThreeWaySplitting
+import QICLean.Analysis.Real.ExplicitThresholds
+import QICLean.ManyBody.Hamiltonian.GaussianFilterLocality
+import QICLean.ManyBody.Dynamics.ProjectedRelativeEvolution
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import QICLean.Analysis.Exponential.MatrixFilter
+import QICLean.Analysis.TraceNorm.RectangularTraceNorm
+import QICLean.ManyBody.Dynamics.GraphLocalization
 
 /-!
 # The localized filtered parts of a chain Hamiltonian

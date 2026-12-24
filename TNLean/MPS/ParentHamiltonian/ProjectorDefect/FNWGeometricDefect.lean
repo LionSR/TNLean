@@ -5,7 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWProjectorDefect
+public import TNLean.MPS.ParentHamiltonian.BoundaryMap.SpectatorBoundaryGram
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWTransferDecay
+import TNLean.MPS.ParentHamiltonian.ProjectorDefect.FNWProjectorDefect
+import TNLean.MPS.Transfer.Primitivity.Definitions
 
 /-!
 # Geometric form of the FNW projector estimate

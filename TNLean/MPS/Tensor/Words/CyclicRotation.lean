@@ -5,9 +5,8 @@ Authors: TNLean contributors
 -/
 module
 
-public import Mathlib.Data.List.Rotate
-public import QICLean.Algebra.Combinatorics.IndexInduction
 public import TNLean.MPS.Tensor.Defs
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Cyclic invariance of matrix product vectors

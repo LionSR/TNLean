@@ -5,9 +5,10 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Operator.Unitary.StandardForm
 public import TNLean.MPS.MPU.StandardForm.TwoSiteStandardFormSourceCuts
 public import TNLean.MPS.MPU.Simple.StaircaseUnitarity
+public import TNLean.MPS.Operator.Unitary.StandardForm
+public import QICLean.Analysis.Isometry.UnitaryKronecker
 
 /-!
 # The literal two-block standard form

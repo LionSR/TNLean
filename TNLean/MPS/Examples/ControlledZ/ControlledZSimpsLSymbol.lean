@@ -5,13 +5,15 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
 public import TNLean.MPS.Examples.ControlledZ.ControlledZCombinedReductions
 public import TNLean.MPS.Examples.ControlledZ.ControlledZSimpsCharge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolBlocking
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
 public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.MPOPointwiseGroundPathClass
-public import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.MPS.Examples.AbelianPhases.AbelianGroupH2
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.LSymbolComputation
+import TNLean.MPS.Symmetry.MPOSymmetry.Anomaly.SingleBlockLSymbolGauge
+import TNLean.Algebra.InstanceShortcuts
+import TNLean.Tactic.MatrixReciprocalSmul
 
 /-!
 # General split-index MPS to MPO `L`-symbol bridge and gapped-path obstructions

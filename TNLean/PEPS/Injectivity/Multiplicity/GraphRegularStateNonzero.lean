@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Injectivity.Multiplicity.GraphAveragingBondState
+public import TNLean.PEPS.Injectivity.Regular.RegularTorusSite
 
 /-!
 # Nonvanishing of the actual regular averaging graph state

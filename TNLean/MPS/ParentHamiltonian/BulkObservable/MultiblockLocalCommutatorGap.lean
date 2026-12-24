@@ -5,9 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
-public import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
-public import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
+public import TNLean.MPS.CanonicalForm.BNT.Separation
+public import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableCommutator
+public import TNLean.Algebra.HasGapAboveKernel
+import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
+import TNLean.MPS.ParentHamiltonian.BulkObservable.LocalCommutatorLimit
+import QICLean.ManyBody.Hamiltonian.Martingale.GroundExpectationGap
+import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 
 /-!
 # Local commutator inequalities for primitive sectors of a multiblock tensor

@@ -5,11 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
-public import QICLean.Algebra.Word.OrderedProduct
 public import TNLean.MPS.Tensor.Reduction.ReductionResidualData
-public import TNLean.MPS.Tensor.Words.TracePairing
 public import TNLean.MPS.Tensor.Reduction.Reduction
+public import TNLean.MPS.Tensor.Defs
+import QICLean.Spectral.Eigenvalue.ShiftedZeroTraceNilpotent
+import QICLean.Algebra.Word.OrderedProduct
+import TNLean.MPS.Tensor.Words.TracePairing
+import QICLean.Algebra.Nilpotent.NilMatrixSubalgebra
 
 /-!
 # Residual words of a rectangular MPS reduction

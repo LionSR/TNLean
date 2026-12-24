@@ -5,9 +5,8 @@ Authors: Sirui Lu
 -/
 module
 
-public import Mathlib.Data.Finsupp.Basic
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.Algebra.Module.BigOperators
+import Mathlib.Algebra.Module.BigOperators
 
 /-!
 # Integer combinations of fusion labels

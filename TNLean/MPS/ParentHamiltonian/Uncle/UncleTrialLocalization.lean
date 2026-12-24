@@ -7,6 +7,8 @@ module
 
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleTwoWallTrial
 public import TNLean.MPS.Tensor.GroundSpace.CyclicWindow
+import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
+import TNLean.MPS.ParentHamiltonian.Uncle.UncleGroundSpaceInclusion
 
 /-!
 # Localization of the finite uncle trial's energy

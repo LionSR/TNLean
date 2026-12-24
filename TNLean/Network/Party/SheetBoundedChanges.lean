@@ -6,7 +6,8 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Circuit.Party.Sheet.BoundedChanges
-public import QICLean.ManyBody.Entropy.RegionPurificationSplitting
+public import QICLean.ManyBody.Entropy.RegionEntropy
+import QICLean.ManyBody.Entropy.RegionPurificationSplitting
 
 /-!
 # Births, deaths and exchanges of sheets as bounded changes

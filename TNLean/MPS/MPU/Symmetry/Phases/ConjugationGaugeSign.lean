@@ -5,10 +5,13 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationCaseInvariance
-public import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
-public import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
-public import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+public import TNLean.MPS.MPU.Symmetry.Phases.ConjugationEvenRankEquivalence
+import TNLean.MPS.MPU.Symmetry.Conjugation.ConjugationMPSClass
+import TNLean.MPS.MPU.StandardForm.ConjugationSourceFactors
+import TNLean.MPS.MPU.CanonicalForm.VirtualUnitaryGauge
+import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
+import TNLean.MPS.FundamentalTheorem.TimeReversalIndex
+import TNLean.MPS.MPU.Simple.CanonicalFormBlocking
 
 /-!
 # The conjugation gauge of a conjugation-invariant MPU and its sign

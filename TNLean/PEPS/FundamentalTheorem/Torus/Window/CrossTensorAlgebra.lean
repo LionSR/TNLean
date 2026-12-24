@@ -5,8 +5,9 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
-public import QICLean.Algebra.MatrixAlgebra.SkolemNoether
+public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorEndOperation
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorRealization
+import QICLean.Algebra.MatrixAlgebra.SkolemNoether
 
 /-!
 # The staircase cross-tensor algebra isomorphism

@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.Approximation.Guides.DyadicFootprintScaling
+import TNLean.PEPS.Approximation.Guides.DyadicSmallPatchCovers
 
 /-!
 # Footprint ratios of block guides
