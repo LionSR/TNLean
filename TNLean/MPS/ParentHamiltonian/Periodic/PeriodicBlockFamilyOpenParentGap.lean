@@ -12,15 +12,11 @@ public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Blocking.BlockedFiniteGapTransport
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicBlockFamilyPresentation
 public import TNLean.MPS.CanonicalForm.BNT.Separation
-public import QICLean.Analysis.Projection.ProjectionProductDefect
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowFullSectorSum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowLeftGroundSpace
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.Residual.ResidualWindowJointProjectionDecay
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 public import TNLean.MPS.ParentHamiltonian.Blocking.ResidueCoverGapCriterion
 public import QICLean.Kraus.PrimitiveFixedPoint.Blocking
 public import TNLean.MPS.Transfer.Irreducible.PhysicalReindexTransport
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.PeriodicGroundSpaceIndependence
-public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.Sector.ResidualBoundaryGram
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.CanonicalForm.NormalBlocks.Blocking
 
@@ -34,9 +30,8 @@ also at volumes shorter than the interaction range.
 
 Equivalent sectors are removed without changing any finite ground space.
 For a nonempty selected family, a common blocking length gives a literal
-primitive isometric resolution with exact orthogonal tail Gram matrices.
-The aligned gap and residual-cover limit then give a gap at every original
-length. The empty family is covered directly by the aligned theorem with
+primitive isometric resolution. The aligned gap and the decay of the projection
+defect then give a gap at every original length. The empty family is covered directly by the aligned theorem with
 blocking length one. Canonical support transport returns the bound to the
 original weighted family.
 
@@ -78,9 +73,8 @@ It also contains the following results.
 
 * `MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_periodic_family_of_dvd`: aligned
   finite-chain gaps for periodic block families.
-* `residual_cover_projection_defect_tendsto_zero_of_primitive_resolution`,
-  `exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution`
-  (in `MPSTensor`): physical residual covers from a primitive-sector resolution.
+* `MPSTensor.exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution`:
+  a gap at all volumes from an aligned gap and a primitive-sector resolution.
 * `MPSTensor.IsPeriodic.exists_powered_cyclic_primitive_sector_resolution`,
   `MPSTensor.exists_commonBlock_primitive_sector_resolution_of_isPeriodic`: primitive
   sector resolutions of periodic tensors at a common blocking length, from
@@ -110,8 +104,7 @@ Nachtergaele, arXiv:cond-mat/9410110, Section 6, lines 2649--2675.
 A finite family of pairwise inequivalent normalized periodic tensors admits
 an isometric primitive resolution at every positive common multiple of the
 periods. The isometries live in the original unit-weight direct sum and
-retain both letter intertwiners. The correlated-tail Gram matrices are
-embedded shifted cyclic projections, derived for every tail length.
+retain both letter intertwiners.
 
 Within each original tensor, separation is proved after powering its
 minimum-period primitive sectors. Between different original tensors,
@@ -153,8 +146,7 @@ private theorem powered_cyclic_cointertwine
 
 /-- A common positive multiple of the period retains the literal cyclic
 isometries and gives pairwise inequivalent primitive sectors with the same
-faithful stationary matrices. The correlated tail Gram projections are
-derived for every tail length. Source: arXiv:1708.00029, Lemma bdcf and
+faithful stationary matrices. Source: arXiv:1708.00029, Lemma bdcf and
 Lemma lem:blocking-arbitrary; Nachtergaele, arXiv:cond-mat/9410110,
 Lemma commutation (ii), lines 2442--2531, and Section 6. -/
 theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
@@ -173,9 +165,7 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
         (∀ j i, P (j + 1) * A i = A i * P j) ∧
         (∀ j, (V j)ᴴ * V j = 1) ∧ (∀ j, V j * (V j)ᴴ = P j) ∧
         (∀ j i, Kraus.block A L i * V j = V j * B j i) ∧
-        (∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) ∧
-        (∀ j r, (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ * P j *
-          Kraus.evalWord A (List.ofFn τ)) = P (j - r • (1 : Fin m))) := by
+        (∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ) := by
   classical
   obtain ⟨q, rfl⟩ := hdiv
   have hq : 0 < q := Nat.pos_of_mul_pos_left hL
@@ -201,9 +191,7 @@ theorem IsPeriodic.exists_powered_cyclic_primitive_sector_resolution
   have hSep : BlocksNotGaugePhaseEquiv C := hSepBlocked.reindexPhysical _
   exact ⟨dim, hdim, C, P, V, ρ, hC, hρ, hSep, hProj, hSum, hShift, hIso, hV,
     (fun j i => powered_cyclic_intertwine A (B j) (V j) (hInt j) q i),
-    (fun j i => powered_cyclic_cointertwine A (B j) (V j) (hCoInt j) q i),
-    (fun j r => sum_word_conjTranspose_inverseCyclic_projection_mul_word
-      A P hA.leftCanonical hShift j r)⟩
+    (fun j i => powered_cyclic_cointertwine A (B j) (V j) (hCoInt j) q i)⟩
 
 end MPSTensor
 
@@ -214,26 +202,6 @@ section
 open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
 variable {d D : ℕ}
-
-private theorem embedded_word_gram
-    {E : ℕ} (A : MPSTensor d D) (B : MPSTensor d E)
-    (J : Matrix (Fin D) (Fin E) ℂ) (P : Matrix (Fin E) (Fin E) ℂ)
-    (hCo : ∀ i, Jᴴ * A i = B i * Jᴴ) (r : ℕ) :
-    (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ *
-      (J * P * Jᴴ) * Kraus.evalWord A (List.ofFn τ)) =
-      J * (∑ τ : Cfg d r, (Kraus.evalWord B (List.ofFn τ))ᴴ * P *
-        Kraus.evalWord B (List.ofFn τ)) * Jᴴ := by
-  classical
-  rw [Matrix.mul_sum, Matrix.sum_mul]
-  refine Finset.sum_congr rfl (fun τ _ => ?_)
-  have hWord := (Kraus.evalWord_intertwine B A Jᴴ (fun i => (hCo i).symm)
-    (List.ofFn τ)).symm
-  have hAdj := congrArg Matrix.conjTranspose hWord
-  simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose] at hAdj
-  calc
-    _ = ((Kraus.evalWord A (List.ofFn τ))ᴴ * J) * P *
-        (Jᴴ * Kraus.evalWord A (List.ofFn τ)) := by simp only [Matrix.mul_assoc]
-    _ = _ := by rw [hAdj, hWord]; simp only [Matrix.mul_assoc]
 
 /-- The primitive sectors, at a common blocking length, of pairwise gauge-phase inequivalent
 periodic tensors are pairwise inequivalent as soon as the sectors of each tensor are.
@@ -264,8 +232,7 @@ theorem blocksNotGaugePhaseEquiv_primitive_sectors_of_isPeriodic
 /-- A finite pairwise gauge-phase inequivalent normalized periodic family
 has a literal primitive sector resolution at every common positive multiple
 of its periods. The global isometries resolve the unit-weight direct sum,
-retain both block intertwiners, and give orthogonal correlated-tail Gram
-matrices for every tail length. No separation assumption on the blocked
+and retain both block intertwiners. No separation assumption on the blocked
 corners is supplied. Source: arXiv:1708.00029, Lemma bdcf and equation
 Aoffdiag; Nachtergaele, arXiv:cond-mat/9410110, Lemma commutation (ii),
 lines 2442--2531, and Section 6, lines 2649--2675. -/
@@ -283,16 +250,11 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
         (BlocksNotGaugePhaseEquiv B) ∧
         (∀ s, (V s)ᴴ * V s = 1) ∧ (∑ s, V s * (V s)ᴴ) = 1 ∧
         (∀ s i, Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i * V s = V s * B s i) ∧
-        (∀ s i, (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i = B s i * (V s)ᴴ) ∧
-        ∃ Q : ((j : Fin r) × Fin (m j)) → ℕ → Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ,
-          (∀ s t, IsOrthogonalProjection (Q s t)) ∧
-          (∀ s t, (∑ τ : Cfg d t,
-            (Kraus.evalWord (toTensorFromBlocks (fun _ => 1) A) (List.ofFn τ))ᴴ *
-            (V s * (V s)ᴴ) *
-            Kraus.evalWord (toTensorFromBlocks (fun _ => 1) A) (List.ofFn τ)) = Q s t) := by
+        (∀ s i, (V s)ᴴ * Kraus.block (toTensorFromBlocks (fun _ => 1) A) L i =
+          B s i * (V s)ᴴ) := by
   classical
   let : ∀ j, NeZero (m j) := fun j => ⟨Nat.ne_of_gt (hPeriodic j).period_pos⟩
-  choose edim hedim C P W ρ hP hρ hSep hProj hSum hShift hIso hV hInt hCoInt hGram using
+  choose edim hedim C P W ρ hP hρ hSep hProj hSum hShift hIso hV hInt hCoInt using
     fun j => (hPeriodic j).exists_powered_cyclic_primitive_sector_resolution L hL (hdiv j)
   let : ∀ j k, NeZero (edim j k) := fun j k => ⟨Nat.ne_of_gt (hedim j k)⟩
   let sdim : (j : Fin r) × Fin (m j) → ℕ := fun s => edim s.1 s.2
@@ -331,33 +293,9 @@ theorem exists_commonBlock_primitive_sector_resolution_of_isPeriodic
     simp only [V, B, Matrix.conjTranspose_mul, block_toTensorFromBlocks_apply, one_pow]
     rw [Matrix.mul_assoc, blockInclusion_conjTranspose_mul_toTensorFromBlocks, one_smul,
       ← Matrix.mul_assoc, hCoInt, Matrix.mul_assoc]
-  let Q : ((j : Fin r) × Fin (m j)) → ℕ →
-      Matrix (Fin (∑ j, dim j)) (Fin (∑ j, dim j)) ℂ := fun s t =>
-    blockInclusion dim s.1 * P s.1 (s.2 - t • (1 : Fin (m s.1))) *
-      (blockInclusion dim s.1)ᴴ
-  have hQ (s) (t) : IsOrthogonalProjection (Q s t) := by
-    have hJ : (blockInclusion dim s.1)ᴴ * ((blockInclusion dim s.1)ᴴ)ᴴ = 1 := by
-      rw [Matrix.conjTranspose_conjTranspose, blockInclusion_conjTranspose_mul_self]
-    have hProj' := (hProj s.1 (s.2 - t • (1 : Fin (m s.1)))).isStarProjection
-    simpa only [Q, Matrix.conjTranspose_conjTranspose] using
-      (hProj'.conjTranspose_mul_mul_of_mul_conjTranspose_eq_one
-        ((blockInclusion dim s.1)ᴴ) hJ).isOrthogonalProjection
-  have hGlobalGram (s) (t) :
-      (∑ τ : Cfg d t,
-        (Kraus.evalWord (toTensorFromBlocks (fun _ => 1) A) (List.ofFn τ))ᴴ *
-        (V s * (V s)ᴴ) *
-        Kraus.evalWord (toTensorFromBlocks (fun _ => 1) A) (List.ofFn τ)) = Q s t := by
-    rw [hSupport]
-    have hCo : ∀ i, (blockInclusion dim s.1)ᴴ *
-        toTensorFromBlocks (fun _ => 1) A i = A s.1 i * (blockInclusion dim s.1)ᴴ := by
-      intro i
-      simpa only [one_smul] using
-        blockInclusion_conjTranspose_mul_toTensorFromBlocks (fun _ => 1) A s.1 i
-    rw [embedded_word_gram (toTensorFromBlocks (fun _ => 1) A) (A s.1)
-      (blockInclusion dim s.1) (P s.1 s.2) hCo t, hGram]
   exact ⟨sdim, (fun s => hedim s.1 s.2), B, V, (fun s => ρ s.1 s.2),
     (fun s => hP s.1 s.2), (fun s => hρ s.1 s.2), hBsep, hVIso, hVSum,
-    hGlobalInt, hGlobalCoInt, Q, hQ, hGlobalGram⟩
+    hGlobalInt, hGlobalCoInt⟩
 
 
 end MPSTensor
@@ -436,20 +374,13 @@ end PeriodicBlockFamilyGap
 section PhysicalResidualCoverLimit
 
 /-!
-## Physical residual covers from a primitive-sector resolution
+## From aligned volumes to all volumes
 
-A supplied isometric resolution of a blocked tensor identifies the joint
-right, left, and full residual windows with the original physical interval
-spaces. Primitive faithful inequivalent sectors, together with exact
-orthogonal tail Gram matrices, give vanishing projection defects in the
-original physical coordinates. The product order is reversed by taking
-adjoints, so no commutativity of the interval projections is assumed.
-
-The second result is an auxiliary finite-gap criterion. It retains exact
-canonical kernels and an eventual aligned gap as explicit hypotheses; the
-sector-resolution assumptions then extend the gap to all original volumes,
-above the actual kernel at each volume. No periodicity of the original
-tensor is required by either result.
+If the blocked tensor resolves isometrically into pairwise inequivalent
+primitive sectors, the projection defects of the original chain vanish as the
+overlap grows, for every length of the last interval. Exact canonical kernels
+and an aligned gap then give a gap at all original volumes, above the actual
+kernel at each volume. No periodicity of the original tensor is required.
 
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
 Lemma commutation (ii), lines 2442--2531, and equations (3.12)--(3.16).
@@ -459,56 +390,9 @@ open scoped Matrix BigOperators ComplexOrder
 namespace MPSTensor
 variable {d D L : ℕ}
 
-/-- A primitive, faithful, inequivalent isometric resolution of a blocked tensor,
-with exact orthogonal correlated-tail Gram matrices, gives vanishing original
-physical cover defects as the common overlap diverges. Both exterior lengths
-may vary arbitrarily. Source: Nachtergaele, arXiv:cond-mat/9410110,
-Lemma commutation (ii), lines 2442--2531. The sector and Gram assumptions
-are supplied explicitly; no periodicity of the original tensor is required. -/
-theorem residual_cover_projection_defect_tendsto_zero_of_primitive_resolution
-    [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
-    (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (dim j)))
-    (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
-    (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
-    (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
-    (hDistinct : BlocksNotGaugePhaseEquiv B)
-    (hV : ∀ j, (V j)ᴴ * V j = 1) (hSum : ∑ j, V j * (V j)ᴴ = 1)
-    (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
-    (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
-    (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
-    (hQ : ∀ j r, IsOrthogonalProjection (Q j r))
-    (hGram : ∀ j r, (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ *
-      (V j * (V j)ᴴ) * Kraus.evalWord A (List.ofFn τ) : Matrix (Fin D) (Fin D) ℂ) = Q j r)
-    {κ : Type*} {f : Filter κ} {K M r : κ → ℕ} (hM : Filter.Tendsto M f Filter.atTop) :
-    Filter.Tendsto (fun n =>
-      ‖((groundSpace A (K n * L + M n * L + r n)).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection -
-        (leftBoundaryMapES A (K n * L + M n * L) (r n)).range.starProjection.comp
-          (reassocTailBoundaryMapES A (K n * L) (M n * L) (r n)).range.starProjection‖)
-      f (nhds 0) := by
-  have hJoint := tendsto_norm_residualWindow_joint_projection_comp_sub_zero
-    A B V ρ hP hρ hDistinct Q hQ hGram (K := K) (r := r) hM
-  have hNorm (n : κ) :
-      ‖(⨆ j,
-          (residualWindowRightMapES A (B j) (V j) (K n) (M n) (r n)).range).starProjection.comp
-          (⨆ j, (residualWindowLeftMapES (B j) (K n) (M n) (r n)).range).starProjection -
-        (⨆ j, (residualWindowMapES A (B j) (V j) (K n) (M n) (r n)).range).starProjection‖ =
-      ‖((groundSpace A (K n * L + M n * L + r n)).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap).starProjection -
-        (leftBoundaryMapES A (K n * L + M n * L) (r n)).range.starProjection.comp
-          (reassocTailBoundaryMapES A (K n * L) (M n * L) (r n)).range.starProjection‖ := by
-    simp only [iSup_range_residualWindowRightMapES_eq_reindex_reassocTailBoundaryMapES
-      A B V hSum hCoInt,
-      iSup_range_residualWindowLeftMapES_eq_reindex_cover_leftBoundaryMapES
-        A B V hV hSum hInt,
-      iSup_range_residualWindowMapES_eq_reindex_map_groundSpace_cover A B V hSum hCoInt]
-    exact Submodule.norm_map_starProjection_comp_sub_eq _ _ _ _
-  simpa only [hNorm] using hJoint
-
 /-- Exact canonical kernels and an eventual aligned gap extend to all original
-volumes under the supplied primitive-sector resolution and correlated-tail
-Gram hypotheses. The gap is measured above the actual kernel, including
-short volumes. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
+volumes under the supplied primitive-sector resolution. The gap is measured
+above the actual kernel, including short volumes. Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6,
 Lemma commutation (ii). This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
@@ -520,11 +404,6 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_prim
     (hDistinct : BlocksNotGaugePhaseEquiv B)
     (hV : ∀ j, (V j)ᴴ * V j = 1) (hSum : ∑ j, V j * (V j)ᴴ = 1)
     (hInt : ∀ j i, Kraus.block A L i * V j = V j * B j i)
-    (hCoInt : ∀ j i, (V j)ᴴ * Kraus.block A L i = B j i * (V j)ᴴ)
-    (Q : ι → ℕ → Matrix (Fin D) (Fin D) ℂ)
-    (hQ : ∀ j r, IsOrthogonalProjection (Q j r))
-    (hGram : ∀ j r, (∑ τ : Cfg d r, (Kraus.evalWord A (List.ofFn τ))ᴴ *
-      (V j * (V j)ᴴ) * Kraus.evalWord A (List.ofFn τ) : Matrix (Fin D) (Fin D) ℂ) = Q j r)
     {R N₀ : ℕ} (hR : 0 < R) (hL : 0 < L)
     (hKernel : ∀ N, R ≤ N →
       LinearMap.ker (Matrix.toEuclideanLin (parentChainInteraction A R N).hamiltonian) =
@@ -540,7 +419,7 @@ theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_prim
   exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_residue_cover_limit
     A hR hL hKernel hγ hAligned (fun K r =>
       residual_cover_projection_defect_tendsto_zero_of_primitive_resolution
-        A B V ρ hP hρ hDistinct hV hSum hInt hCoInt Q hQ hGram
+        A B V ρ hP hρ hDistinct hV hSum hInt
         (K := K) (r := r) Filter.tendsto_id)
 
 end MPSTensor
@@ -635,15 +514,15 @@ private theorem exists_canonical_gap_of_periodic_family
   have hL : 0 < L := Finset.prod_pos fun j _ => (hPeriodic j).period_pos
   have hdiv : ∀ j, m j ∣ L := fun j =>
     Finset.dvd_prod_of_mem m (Finset.mem_univ j)
-  obtain ⟨sdim, hsdim, B, V, ρ, hP, hρ, hSep, hV, hSum, hInt, hCoInt,
-    Q, hQ, hGram⟩ := exists_commonBlock_primitive_sector_resolution_of_isPeriodic
+  obtain ⟨sdim, hsdim, B, V, ρ, hP, hρ, hSep, hV, hSum, hInt, -⟩ :=
+    exists_commonBlock_primitive_sector_resolution_of_isPeriodic
       A m hPeriodic hDistinct L hL hdiv
   let _ : ∀ s, NeZero (sdim s) := fun s => ⟨Nat.ne_of_gt (hsdim s)⟩
   obtain ⟨γ, hγ, hAligned⟩ := exists_aligned_canonical_gap_of_periodic_family
     A m hPeriodic hKernel L hL hdiv
   exact exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
     (N₀ := R) (toTensorFromBlocks (fun _ => 1) A) B V ρ hP hρ hSep
-    hV hSum hInt hCoInt Q hQ hGram hR hL hKernel hγ (fun n _ => hAligned n)
+    hV hSum hInt hR hL hKernel hγ (fun n _ => hAligned n)
 
 /-- A finite weighted family of normalized periodic tensors has exact canonical
 open kernels and a positive gap at every original volume, for every sufficiently

@@ -17,7 +17,7 @@ public import TNLean.MPS.Tensor.BondReindex
 public import TNLean.MPS.Transfer.Spectrum.GaugePhase
 public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
 public import QICLean.ManyBody.Hamiltonian.KernelGap

@@ -123,7 +123,7 @@ theorem exists_periodic_faithful_stationary_of_periodic_groundSpace_support [NeZ
   let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ j, NeZero (per₀ j) := fun j => ⟨Nat.ne_of_gt (hPer₀ j).period_pos⟩
   choose sdimB hsdimB Bblk Pblk Vblk ρblk hPblk hρblk hSepBlk hProjBlk hSumBlk hShiftBlk
-    hIsoBlk hVblk hIntBlk hCoIntBlk _hGram using fun j : Fin g₀ =>
+    hIsoBlk hVblk hIntBlk hCoIntBlk using fun j : Fin g₀ =>
       (hPer₀ j).exists_powered_cyclic_primitive_sector_resolution L hLpos (hdiv j)
   let : ∀ j u, NeZero (sdimB j u) := fun j u => ⟨Nat.ne_of_gt (hsdimB j u)⟩
   let SIdx := (j : Fin g₀) × Fin (per₀ j)

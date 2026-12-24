@@ -11,7 +11,7 @@ public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGa
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockDiagonalNormalization
 public import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockOpenGroundSpace
 public import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
-public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.BlockIntervalDefectDecay
+public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.PrimitiveSectorDefect
 public import TNLean.MPS.ParentHamiltonian.Gap.Filtration.WholeIncrementSpectatorTransport
 
 /-!
@@ -197,7 +197,7 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
           ((groundSpace B n).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) :=
     fun n hn ↦ ker_hamiltonian_parentChainInteraction_toTensorFromBlocks_eq_of_wordTupleSpanTop
       μ A hμ hS hSpan (by omega) hn
-  have hD : ∀ L, p ≤ L → ∀ K Q, 0 < Q →
+  have hD : ∀ L, p ≤ L → ∀ K Q,
       ‖((groundSpace B (K + L + Q)).map (WithLp.linearEquiv 2 ℂ
           _).symm.toLinearMap).starProjection -
         (leftBoundaryMapES B (K + L) Q).range.starProjection.comp
@@ -220,10 +220,10 @@ theorem eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_
     exact ManyBody.forall_hasEigenvalue_mono (by linarith)
       (hamiltonian_parentChainInteraction_gap_of_grouped_c3 B (M := N / p) hp0 hε.le hεlt
         (grouped_martingaleDifference_norm_le_of_projector_defect B hp0 hK hε.le
-          (fun K => hD p le_rfl K p hp0)))
+          (fun K => hD p le_rfl K p)))
   · exact ManyBody.forall_hasEigenvalue_mono hcoefsharp
       (hamiltonian_parentChainInteraction_gap_of_sparse_grouped_and_terminal B hp0 hM
-        (Nat.pos_of_ne_zero hqzero) hq hK hε.le hεlt hD)
+        (Nat.pos_of_ne_zero hqzero) hq hK hε.le hεlt fun L hL K Q _ => hD L hL K Q)
 
 /-- The same near-one bound holds for inequivalent normal blocks without a
 normalization hypothesis. Independent primitive normalization preserves every

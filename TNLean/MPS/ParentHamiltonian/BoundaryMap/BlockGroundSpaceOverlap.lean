@@ -51,18 +51,38 @@ variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
 variable [NeZero D₁] [NeZero D₂]
 
 omit [DecidableEq α] in
-/-- The ground spaces of two primitive tensors become uniformly orthogonal
-when the mixed transfer map has spectral radius less than one. This combines
-the boundary normalization and mixed-transfer estimates in Nachtergaele,
-arXiv:cond-mat/9410110, proof of Lemma `disjoint`, equations `C1C2` and `limP12`.
-The spectral-radius hypothesis is supplied separately by inequivalence of the
-normalized blocks. -/
-theorem eventually_norm_inner_map_groundSpace_le_of_mixed_gap
+/-- The mixed boundary Gram operator of two inequivalent normalized primitive tensors tends to
+zero: their mixed transfer map has spectral radius less than one. This is Nachtergaele,
+arXiv:cond-mat/9410110, proof of Lemma `disjoint`, equation `limP12`. Inequivalence is imposed
+only when the bond dimensions agree. -/
+theorem adjoint_groundSpaceMapES_comp_tendsto_zero_of_inequivalent
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
     {ρ : Matrix (Fin D₁) (Fin D₁) ℂ} {σ : Matrix (Fin D₂) (Fin D₂) ℂ}
     (hA : Kraus.HasComplementaryFixedPointGap A ρ) (hB : Kraus.HasComplementaryFixedPointGap B σ)
     (hρ : ρ.PosDef) (hσ : σ.PosDef)
-    (hgap : Kraus.mixedMapSpectralRadius B A < 1) {ε : ℝ} (hε : 0 < ε) :
+    (hDistinct : ∀ h : D₂ = D₁, ¬ MPTensor.GaugePhaseEquiv (h ▸ B) A) :
+    Filter.Tendsto (fun n ↦ (groundSpaceMapES A n).adjoint.comp (groundSpaceMapES B n))
+      Filter.atTop (nhds 0) := by
+  classical
+  exact adjoint_groundSpaceMapES_comp_tendsto_zero_of_spectralRadius_lt_one A B
+    (mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP B A
+      (hB.isIrreducibleFamily_of_posDef hσ) (hA.isIrreducibleFamily_of_posDef hρ)
+      hB.norm hA.norm hDistinct)
+
+omit [DecidableEq α] in
+/-- Distinct normalized primitive blocks have asymptotically orthogonal local
+ground spaces. This is Nachtergaele, arXiv:cond-mat/9410110, equation
+`limitepsilonm` (lines 1661--1675), in the trace-preserving tensor convention;
+the proof combines the boundary normalization and mixed-transfer estimates of
+Lemma `disjoint`, equations `C1C2` and `limP12`.
+Inequivalence is imposed only when the bond dimensions agree. -/
+theorem eventually_norm_inner_map_groundSpace_le_of_inequivalent
+    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    {ρ : Matrix (Fin D₁) (Fin D₁) ℂ} {σ : Matrix (Fin D₂) (Fin D₂) ℂ}
+    (hA : Kraus.HasComplementaryFixedPointGap A ρ) (hB : Kraus.HasComplementaryFixedPointGap B σ)
+    (hρ : ρ.PosDef) (hσ : σ.PosDef)
+    (hDistinct : ∀ h : D₂ = D₁, ¬ MPTensor.GaugePhaseEquiv (h ▸ B) A)
+    {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n in Filter.atTop, ∀ x ∈ ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ
         _).symm.toLinearMap), ∀ y ∈ ((groundSpace B n).map
             (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
@@ -76,8 +96,8 @@ theorem eventually_norm_inner_map_groundSpace_le_of_mixed_gap
       (hA.groundSpaceGram_ringInverse_tendsto hρ).norm
     have hright := (Real.continuous_sqrt.tendsto _).comp
       (hB.groundSpaceGram_ringInverse_tendsto hσ).norm
-    have hmiddle := (adjoint_groundSpaceMapES_comp_tendsto_zero_of_spectralRadius_lt_one
-      A B hgap).norm
+    have hmiddle :=
+      (hA.adjoint_groundSpaceMapES_comp_tendsto_zero_of_inequivalent hB hρ hσ hDistinct).norm
     simpa only [c, Function.comp_def, norm_zero, mul_zero, zero_mul] using
       (hleft.mul hmiddle).mul hright
   filter_upwards [(tendsto_order.1 hc).2 ε hε,
@@ -92,33 +112,5 @@ theorem eventually_norm_inner_map_groundSpace_le_of_mixed_gap
   change ‖⟪x, y⟫_ℂ‖ ≤ c n * ‖x‖ * ‖y‖ at h
   exact h.trans (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hn.le (norm_nonneg x)) (norm_nonneg y))
-
-omit [DecidableEq α] in
-/-- Distinct normalized primitive blocks have asymptotically orthogonal local
-ground spaces. This is Nachtergaele, arXiv:cond-mat/9410110, equation
-`limitepsilonm` (lines 1661--1675), in the trace-preserving tensor convention.
-Inequivalence is imposed only when the bond dimensions agree. -/
-theorem eventually_norm_inner_map_groundSpace_le_of_inequivalent
-    {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
-    {ρ : Matrix (Fin D₁) (Fin D₁) ℂ} {σ : Matrix (Fin D₂) (Fin D₂) ℂ}
-    (hA : Kraus.HasComplementaryFixedPointGap A ρ) (hB : Kraus.HasComplementaryFixedPointGap B σ)
-    (hρ : ρ.PosDef) (hσ : σ.PosDef)
-    (hDistinct : ∀ h : D₂ = D₁, ¬ MPTensor.GaugePhaseEquiv (h ▸ B) A)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ n in Filter.atTop, ∀ x ∈ ((groundSpace A n).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap), ∀ y ∈ ((groundSpace B n).map
-            (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap),
-      ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖ := by
-  classical
-  apply hA.eventually_norm_inner_map_groundSpace_le_of_mixed_gap hB hρ hσ _ hε
-  by_cases hD : D₂ = D₁
-  · subst D₂
-    exact Kraus.mixedMapSpectralRadius_lt_one_of_irreducible_TP B A
-      (hB.isIrreducibleMap_of_posDef hσ) (hA.isIrreducibleMap_of_posDef hρ)
-      hB.norm hA.norm
-      (fun h ↦ hDistinct rfl (gaugePhaseEquiv_of_krausGaugePhaseEquiv h))
-  · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP B A
-      (hB.isIrreducibleMap_of_posDef hσ) (hA.isIrreducibleMap_of_posDef hρ)
-      hB.norm hA.norm hD
 
 end Kraus.HasComplementaryFixedPointGap

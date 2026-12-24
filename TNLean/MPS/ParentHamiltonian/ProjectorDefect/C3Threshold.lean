@@ -28,8 +28,6 @@ interaction range.
 
 ## Main results
 
-* `Kraus.HasComplementaryFixedPointGap.eventually_wholeIncrement_groundProjection_defect_le`
-  bounds the defect by any prescribed positive number at all sufficiently large overlaps.
 * `Kraus.HasComplementaryFixedPointGap.eventually_openChain_groundProjection_defect_mul_sqrt_lt`
   retains every prescribed positive scaled-defect threshold at all sufficiently large lengths.
 * `Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold`
@@ -93,15 +91,6 @@ private theorem tendsto_fnw_coefficient_mul_sqrt
   rw [zero_mul] at h
   exact h.congr fun n ↦ by ring
 
-private theorem tendsto_fnw_coefficient
-    {c lam : ℝ} (hlam : 0 ≤ lam) (hlam_lt_one : lam < 1) :
-    Tendsto (fun n : ℕ => c * lam ^ n * (1 + c * lam ^ n) / (1 - c * lam ^ n))
-      atTop (𝓝 0) := by
-  have h := (tendsto_pow_atTop_nhds_zero_of_lt_one hlam hlam_lt_one).mul
-    (tendsto_fnw_quotient (c := c) hlam hlam_lt_one)
-  rw [zero_mul] at h
-  exact h.congr fun n ↦ by ring
-
 end MPSTensor
 
 namespace Kraus.HasComplementaryFixedPointGap
@@ -110,30 +99,6 @@ open MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
-
-omit [DecidableEq α] in
-/-- The individual-block error in Nachtergaele,
-arXiv:cond-mat/9410110, display `boundAm` (lines 2401--2412), tends to zero
-uniformly in the prefix length and in every positive suffix length. -/
-theorem eventually_wholeIncrement_groundProjection_defect_le
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
-    (hP : Kraus.HasComplementaryFixedPointGap A ρ) (hρ : ρ.PosDef) {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ L : ℕ in atTop, ∀ K Q : ℕ, 0 < Q →
-      ‖(reassocTailBoundaryMapES A K L Q).range.starProjection ∘L
-            (leftBoundaryMapES A (K + L) Q).range.starProjection -
-          ((groundSpace A (K + L + Q)).map (WithLp.linearEquiv 2 ℂ
-              _).symm.toLinearMap).starProjection‖ ≤ ε := by
-  classical
-  obtain ⟨c, lam, L₀, hc, hlam, hlam_one, hL₀, hInj, hDefect⟩ :=
-    hP.exists_wholeIncrement_groundProjection_defect_le_fnw_geometric hρ
-  have hsmall : Tendsto (fun n : ℕ ↦ c * lam ^ n) atTop (𝓝 0) := by
-    simpa using tendsto_const_nhds.mul
-      (tendsto_pow_atTop_nhds_zero_of_lt_one hlam.le hlam_one)
-  filter_upwards [eventually_ge_atTop L₀,
-    (tendsto_order.1 hsmall).2 1 zero_lt_one,
-    (tendsto_order.1 (tendsto_fnw_coefficient (c := c) hlam.le hlam_one)).2 ε hε]
-    with L hL hsmallL hcoef K Q hQ
-  exact (hDefect L hL hsmallL K Q hQ).trans hcoef.le
 
 omit [DecidableEq α] in
 /-- At every sufficiently large overlap length, the uniform open-chain

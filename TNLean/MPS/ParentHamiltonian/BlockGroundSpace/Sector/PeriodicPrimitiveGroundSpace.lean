@@ -33,7 +33,6 @@ and the support spaces of Section 3, lines 1504--1538.
 corrected compressed peripheral period \(m/\gcd(m,p)\) (which equals one under
 \(m\mid p\)); see `docs/paper-gaps/dccsp17_blocking_peripheral_roots.tex`.
 Applies to `IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition_of_dvd`,
-`IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition`,
 `IsPeriodic.exists_cyclic_primitive_sector_resolution`.
 
 ## Primitive sectors with their cyclic support projections
@@ -111,28 +110,6 @@ theorem IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition
   let : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
   choose ρ hP hρ using fun a => exists_hasComplementaryFixedPointGap_of_isPeriodic_one (hOne a)
   exact ⟨dim, hdim, B, ρ, htotal, hP, hρ, hGS⟩
-
-omit [DecidableEq α] in
-/-- Blocking by the period gives exactly that many primitive sectors,
-retaining the original blocked support spaces for all lengths, including zero.
-Source: DCCSP17, arXiv:1708.00029, Lemma lem:blocking-arbitrary,
-lines 434--451, specialized to the block length equal to the period. -/
-theorem IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition
-    {A : MPTensor α (Fin D)} (hA : IsPeriodic m A) :
-    ∃ (dim : Fin m → ℕ) (hdim : ∀ a, 0 < dim a),
-      let _ : ∀ a, NeZero (dim a) := fun a => ⟨Nat.ne_of_gt (hdim a)⟩
-      ∃ (B : (a : Fin m) → MPTensor (Fin m → α) (Fin (dim a)))
-        (ρ : (a : Fin m) → Matrix (Fin (dim a)) (Fin (dim a)) ℂ),
-      (∑ a, dim a) = D ∧
-      (∀ a, Kraus.HasComplementaryFixedPointGap (B a) (ρ a)) ∧ (∀ a, (ρ a).PosDef) ∧
-      (∀ N, ((groundSpace (Kraus.block A m) N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) := by
-  classical
-  have h := hA.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition_of_dvd
-    m hA.period_pos (dvd_refl m)
-  rw [Nat.gcd_self] at h
-  exact h
 
 end MPSTensor
 

@@ -454,24 +454,10 @@ private theorem mixedMapSpectralRadius_lt_one_of_blocksNotGaugePhaseEquiv_TP
     {C : ∀ x : Fin s, MPSTensor d (D x)}
     (hNorm : ∀ x, Kraus.IsNormal (C x)) (hTP : ∀ x, ∑ i, (C x i)ᴴ * C x i = 1)
     (hSep : BlocksNotGaugePhaseEquiv C) {y z : Fin s} (hyz : y ≠ z) :
-    Kraus.mixedMapSpectralRadius (C z) (C y) < 1 := by
-  by_cases hdim : D z = D y
-  · have haux : ∀ {Dz Dy : ℕ} (Cz : MPSTensor d Dz) (Cy : MPSTensor d Dy) (h : Dz = Dy),
-        Kraus.IsNormal Cz → Kraus.IsNormal Cy →
-        (∑ i, (Cz i)ᴴ * Cz i = 1) → (∑ i, (Cy i)ᴴ * Cy i = 1) →
-        ¬ GaugePhaseEquiv (cast (congrArg (MPSTensor d) h) Cz) Cy →
-        Kraus.mixedMapSpectralRadius Cz Cy < 1 := by
-      rintro Dz _ Cz Cy rfl hCz hCy hTPz hTPy hne
-      exact spectralRadius_mixedTransfer_lt_one_of_irreducible_TP Cz Cy
-        (isIrreducibleFamily_of_isNormal Cz hCz) (isIrreducibleFamily_of_isNormal Cy hCy)
-        hTPz hTPy (by simpa only [cast_eq] using hne)
-    exact haux (C z) (C y) hdim (hNorm z) (hNorm y) (hTP z) (hTP y) (hSep z y hyz.symm hdim)
-  · exact Kraus.mixedMapSpectralRadius_lt_one_of_dim_ne_of_irreducible_TP (C z) (C y)
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-        (isIrreducibleFamily_of_isNormal _ (hNorm z)))
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily _
-        (isIrreducibleFamily_of_isNormal _ (hNorm y)))
-      (hTP z) (hTP y) hdim
+    Kraus.mixedMapSpectralRadius (C z) (C y) < 1 :=
+  mixedMapSpectralRadius_lt_one_of_inequivalent_of_irreducible_TP (C z) (C y)
+    (isIrreducibleFamily_of_isNormal _ (hNorm z)) (isIrreducibleFamily_of_isNormal _ (hNorm y))
+    (hTP z) (hTP y) (hSep.forall_ne_transport y z hyz)
 
 private theorem tendsto_trace_mul_pow_zero_of_normedSpace {V : Type*} [NormedAddCommGroup V]
     [NormedSpace ℂ V] [FiniteDimensional ℂ V] (F T : V →ₗ[ℂ] V) (k : ℕ)

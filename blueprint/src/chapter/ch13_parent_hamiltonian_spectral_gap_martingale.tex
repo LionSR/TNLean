@@ -848,26 +848,6 @@ linear maps on the same ambient space to compare their orthogonal projectors.
     gives the two factorization identities.
 \end{proof}
 
-\begin{lemma}[Norm of a fiberwise boundary operator]%
-    \label{thm:boundary_fiberwise_map_norm}
-    \lean{MPSTensor.norm_boundaryFiberwiseMap_le}
-    \leanok
-    Let $S$ be a finite spectator index set, let $V$ be the Euclidean virtual
-    matrix space, and let $G:V\to V$ be linear.  If $G^{\oplus S}$ acts on a
-    boundary family $x=(x_s)_{s\in S}$ by
-    $(G^{\oplus S}x)_s=Gx_s$, then
-    \begin{align}
-        \lVert G^{\oplus S}\rVert\leq \lVert G\rVert .
-    \end{align}
-    This estimate also holds when $S$ is empty.
-\end{lemma}
-\begin{proof}
-    \leanok
-    Squaring both sides of the pointwise estimate
-    $\lVert Gx_s\rVert\leq\lVert G\rVert\lVert x_s\rVert$, summing over $s\in S$,
-    and applying the Euclidean direct-sum norm identity yield the bound.
-\end{proof}
-
 \subsection{Martingale gap consequences}\label{subsec:spectral_gap_martingale}
 
 \begin{lemma}[Moving-window double counting]
@@ -2047,48 +2027,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     establish the identity.
 \end{proof}
 
-\begin{lemma}[Fiberwise subtraction]
-    \label{thm:boundary_fiberwise_map_sub}
-    \lean{MPSTensor.boundaryFiberwiseMap_sub}
-    \leanok
-    Let $S$ be a finite set and let $G,H\colon V\to V$ be continuous linear
-    endomorphisms of the virtual Euclidean space.  Then
-    \begin{align}
-        (G-H)^{\oplus S} & =G^{\oplus S}-H^{\oplus S}.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Evaluating both sides on each fiber indexed by $s\in S$ gives the equality.
-\end{proof}
-
-\begin{lemma}[Uniform decay of the individual-block projector error]
-    \label{thm:primitive_whole_increment_defect_decay}
-    \lean{Kraus.HasComplementaryFixedPointGap.eventually_wholeIncrement_groundProjection_defect_le}
-    \leanok
-    \uses{def:primitive_mps,def:reassociated_tail_boundary_map,def:spectator_boundary_maps_es,def:ground_space_es}
-    Let $A$ be a normalized primitive tensor with nonzero bond dimension and a
-    positive-definite fixed point. As in the uniform decay of the
-    individual-block errors in \cite[Section~6]{Nachtergaele1996Spectral}, for
-    every $\varepsilon>0$, all sufficiently large $L$ and every $K\geq0$,
-    $Q>0$ satisfy
-    \begin{align}
-        \left\lVert P_{\mathcal H_K\otimes G_{L+Q}(A)}
-        P_{G_{K+L}(A)\otimes\mathcal H_Q}-P_{G_{K+L+Q}(A)}\right\rVert
-         & \leq\varepsilon
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:primitive_fnw_projector_defect_geometric}
-    The geometric FNW estimate bounds the norm by
-    $c\lambda^L(1+c\lambda^L)/(1-c\lambda^L)$ once $L$ exceeds the
-    injectivity length and $c\lambda^L<1$. Since $0<\lambda<1$, this coefficient
-    tends to zero. Neither the coefficient nor the lower bound on $L$ depends
-    on $K$ or $Q$.
-\end{proof}
-
 \begin{lemma}[Uniform open-chain projector-defect threshold]
     \label{thm:nachtergaele_c3_blocked_length}
     \lean{Kraus.HasComplementaryFixedPointGap.exists_openChain_groundProjection_defect_lt_c3_threshold}
@@ -2840,55 +2778,11 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     yields the inequality.
 \end{proof}
 
-\begin{lemma}[Uniform decay of block ground-space overlaps]
-    \label{thm:block_ground_space_overlap_decay}
-    \lean{Kraus.HasComplementaryFixedPointGap.eventually_norm_inner_map_groundSpace_le_of_mixed_gap}
-    \leanok
-    \uses{thm:mixed_boundary_gram_decay,thm:ground_space_overlap_mixed_gram,thm:primitive_ground_space_gram_eventual_inverse_bound,thm:primitive_ground_space_gram_inverse_tendsto,def:mixed_transfer_rect}
-    Let $A$ and $B$ be trace-preserving tensors with positive-definite
-    fixed matrices $\rho$ and $\sigma$. Suppose their complementary
-    transfer maps have spectral radius less than one, and that
-    $\rho_{\spec}(F_{BA}^{\mathrm{rect}})<1$.
-    As in the proof of the lemma \textup{disjoint} in
-    \cite{Nachtergaele1996Spectral}, for every $\varepsilon>0$ there is $n_0$
-    such that for every $n\geq n_0$, $x\in G_n(A)$, and $y\in G_n(B)$,
-    \begin{align}
-        |\langle x,y\rangle| & \leq\varepsilon\lVert x\rVert\lVert y\rVert.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:mixed_boundary_gram_decay,thm:ground_space_overlap_mixed_gram,thm:primitive_ground_space_gram_eventual_inverse_bound,thm:primitive_ground_space_gram_inverse_tendsto}
-    By Lemma~\ref{thm:primitive_ground_space_gram_inverse_tendsto}, the
-    self-Gram operators $\mathcal K_n(A)$ and $\mathcal K_n(B)$ converge to invertible limits
-    $\mathcal K_\infty(A)$ and $\mathcal K_\infty(B)$ determined by $\rho$ and $\sigma$, and
-    their inverses converge to $\mathcal K_\infty(A)^{-1}$ and $\mathcal K_\infty(B)^{-1}$.
-    By Lemma~\ref{thm:primitive_ground_space_gram_eventual_inverse_bound},
-    $\mathcal K_n(A)$ and $\mathcal K_n(B)$ are eventually invertible, and hence
-    $\Gamma_n^{\mathrm{ES}}(A)$ and $\Gamma_n^{\mathrm{ES}}(B)$ are injective, for all
-    sufficiently large $n$. By Lemma~\ref{thm:mixed_boundary_gram_decay},
-    the coefficient in Lemma~\ref{thm:ground_space_overlap_mixed_gram}
-    satisfies
-    \begin{align}
-        c(n)
-         & =\sqrt{\lVert \mathcal K_n(A)^{-1}\rVert}\,
-        \lVert\Gamma_n^{\mathrm{ES}}(A)^*\Gamma_n^{\mathrm{ES}}(B)\rVert\,
-        \sqrt{\lVert \mathcal K_n(B)^{-1}\rVert}
-        \longrightarrow
-        \sqrt{\lVert \mathcal K_\infty(A)^{-1}\rVert}\cdot0\cdot
-        \sqrt{\lVert \mathcal K_\infty(B)^{-1}\rVert}=0.
-    \end{align}
-    For $n_0$ chosen with $c(n)\leq\varepsilon$ for $n\geq n_0$,
-    Lemma~\ref{thm:ground_space_overlap_mixed_gram} gives the bound
-    uniformly in $x$ and $y$.
-\end{proof}
-
 \begin{lemma}[Asymptotic orthogonality of inequivalent blocks]
     \label{thm:inequivalent_block_ground_space_overlap_decay}
     \lean{Kraus.HasComplementaryFixedPointGap.eventually_norm_inner_map_groundSpace_le_of_inequivalent}
     \leanok
-    \uses{thm:block_ground_space_overlap_decay,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp,lem:irreducible_map_from_primitive}
+    \uses{def:ground_space_es,def:gauge_phase_equiv}
     Let $A$ and $B$ be trace-preserving tensors with positive-definite
     fixed matrices and complementary transfer spectral radii less than one.
     Suppose that, if their bond dimensions agree, they are not gauge-phase
@@ -2903,7 +2797,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{thm:block_ground_space_overlap_decay,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp,lem:irreducible_map_from_primitive}
+    \uses{thm:mixed_boundary_gram_decay,thm:ground_space_overlap_mixed_gram,thm:primitive_ground_space_gram_inverse_tendsto,thm:transfer_operator_gap_irr_tp,thm:transfer_operator_gap_rect_irr_tp,lem:irreducible_map_from_primitive}
     By Lemma~\ref{lem:irreducible_map_from_primitive}, the positive-definite
     fixed matrices and complementary gaps imply irreducibility.
     For equal bond dimensions, inequivalence and
@@ -2915,11 +2809,13 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \begin{align}
         \rho_{\spec}(F_{BA}^{\mathrm{rect}}) & <1,
     \end{align}
-    and Lemma~\ref{thm:block_ground_space_overlap_decay} then yields the
-    overlap decay.
+    so the mixed boundary Gram operators tend to zero by
+    Lemma~\ref{thm:mixed_boundary_gram_decay}. The inverses of the two ordinary
+    Gram operators converge, and
+    Lemma~\ref{thm:ground_space_overlap_mixed_gram} yields the overlap decay.
 \end{proof}
 
-\section{Overlap with a sum of subspaces}
+\section{Almost orthogonal families of subspaces}
 
 \begin{lemma}[Lower Gram estimate]
     \label{thm:subspace_overlap_lower_gram}
@@ -2949,98 +2845,6 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \end{align}
     Rearranging proves the assertion.
 \end{proof}
-
-\begin{lemma}[Overlap with a sum of subspaces]
-    \label{thm:subspace_overlap_sum}
-    \lean{Submodule.norm_inner_le_iSup_of_overlapMatrix}
-    \leanok
-    \uses{thm:subspace_overlap_lower_gram}
-    Let $U,V_1,\ldots,V_m$ be subspaces of a complex inner product space.
-    Let $a\in\R^m$ and $B\in M_m(\R)$, where $B$ has zero
-    diagonal and $\lVert B\rVert<1$. Suppose that
-    $|\langle u,v\rangle|\leq B_{ij}\lVert u\rVert\lVert v\rVert$
-    for $i\neq j$, $u\in V_i$, and $v\in V_j$. Suppose also that
-    $|\langle x,u\rangle|\leq a_i\lVert x\rVert\lVert u\rVert$
-    for every $i$, $x\in U$, and $u\in V_i$.
-    Following \cite[Lemma~9]{Nachtergaele1996Spectral}, every $x\in U$ and
-    $y\in V_1+\cdots+V_m$ satisfy the inner-product bound
-    \begin{align}
-        |\langle x,y\rangle|
-         & \leq\frac{\lVert a\rVert}{\sqrt{1-\lVert B\rVert}}
-        \lVert x\rVert\lVert y\rVert.
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:subspace_overlap_lower_gram}
-    For $y=\sum_i v_i$ with $v_i\in V_i$, the triangle inequality and
-    Cauchy--Schwarz give
-    \begin{align}
-        |\langle x,y\rangle|
-         & \leq\lVert x\rVert\sum_i a_i\lVert v_i\rVert
-        \leq\lVert x\rVert\lVert a\rVert
-        \left(\sum_i\lVert v_i\rVert^2\right)^{1/2},
-    \end{align}
-    and Lemma~\ref{thm:subspace_overlap_lower_gram} bounds the final factor.
-\end{proof}
-
-\begin{lemma}[Uniform overlap bound]
-    \label{thm:subspace_overlap_sum_uniform}
-    \lean{Submodule.iSup_overlap_bound_of_uniform}
-    \leanok
-    Let $U,V_1,\ldots,V_m$ be subspaces of a complex inner product space,
-    and let $\varepsilon\geq0$ satisfy $\varepsilon m\leq1$.
-    Suppose that every pair of vectors in distinct $V_i$ satisfies
-    $|\langle u,v\rangle|\leq\varepsilon\lVert u\rVert\lVert v\rVert$,
-    and that the same inequality holds for vectors in $U$ and $V_i$, for
-    every $i$. Set
-    \begin{align}
-        \eta & =\frac{\varepsilon\sqrt m}
-        {\sqrt{1-\varepsilon(m-1)}}.
-    \end{align}
-    As in the uniform bound of \cite[Lemma~9]{Nachtergaele1996Spectral},
-    $\eta\leq1$ and every $x\in U$ and $y\in V_1+\cdots+V_m$ satisfy
-    $|\langle x,y\rangle|\leq\eta\lVert x\rVert\lVert y\rVert$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:subspace_overlap_sum}
-    For $y=\sum_i v_i$, the off-diagonal terms satisfy
-    \begin{align}
-        \sum_{i\neq j}\varepsilon\lVert v_i\rVert\lVert v_j\rVert
-         & =\varepsilon\left[\left(\sum_i\lVert v_i\rVert\right)^2
-            -\sum_i\lVert v_i\rVert^2\right]
-        \leq\varepsilon(m-1)\sum_i\lVert v_i\rVert^2.
-    \end{align}
-    With $a_i=\varepsilon$ and $B_{ij}=\varepsilon(1-\delta_{ij})$, for
-    $w\in\R^m$ let $|w|$ denote the vector with entries $|w_i|$. Since $B$ is
-    symmetric with nonnegative entries, the same computation applied to $|w|$
-    gives
-    \begin{align}
-        |\langle w,Bw\rangle|
-         & \leq\langle|w|,B|w|\rangle
-        =\varepsilon\left[\left(\sum_i|w_i|\right)^2-\sum_i w_i^2\right]
-        \leq\varepsilon(m-1)\lVert w\rVert^2,
-    \end{align}
-    and hence
-    $\lVert B\rVert=\sup_{\lVert w\rVert=1}|\langle w,Bw\rangle|
-        \leq\varepsilon(m-1)\leq1-\varepsilon$, which is less
-    than one when $\varepsilon>0$ and vanishes when $\varepsilon=0$. With
-    $\lVert a\rVert=\varepsilon\sqrt m$,
-    Lemma~\ref{thm:subspace_overlap_sum} gives
-    \begin{align}
-        |\langle x,y\rangle|
-         & \leq\frac{\varepsilon\sqrt m}{\sqrt{1-\varepsilon(m-1)}}
-        \lVert x\rVert\lVert y\rVert.
-    \end{align}
-    Finally,
-    $\varepsilon^2m\leq1-\varepsilon(m-1)$ follows from
-    $\varepsilon m\leq1$, and gives $\eta\leq1$.
-\end{proof}
-
-\section{Comparison of sums of orthogonal projectors}
 
 \begin{lemma}[Off-diagonal pairing estimate]
     \label{thm:ph_off_diagonal_pairing}
@@ -3107,255 +2911,173 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     \end{align}
 \end{proof}
 
-\begin{lemma}[Off-diagonal products of projectors]
-    \label{thm:ph_off_diagonal_projectors}
-    \lean{Submodule.norm_sum_starProjection_comp_sub_sum_le}
+\section{The projection defect of overlapping intervals}
+\label{sec:overlapping_interval_defect}
+
+Cut a chain into consecutive intervals of lengths $K,M,Q$ and write
+$A^u,A^m,A^w$ for the words of $A$ on them. The coefficient of a vector in any
+of the three ground spaces of interest is $\tr(A^mC_{w,u})$, where the boundary
+matrix seen by the middle interval is
+\begin{align}
+    C_{w,u} & =Y_wA^u, & C_{w,u} & =A^wX_u, & C_{w,u} & =A^wZA^u
+    \label{eq:three_interval_boundary_matrices}
+\end{align}
+for the first $K+M$ sites, for the last $M+Q$ sites, and for the whole chain,
+respectively. Suppose that the middle boundary map is almost isometric for an
+inner product under which the first two families are \emph{exactly}
+perpendicular relative to the third. The projection defect is then at most the
+error of the middle boundary map. This single estimate covers one primitive
+tensor, direct sums of inequivalent primitive tensors, and periodic tensors at
+lengths that are not multiples of the period.
+
+\begin{lemma}[Projection defect of overlapping intervals]
+    \label{thm:overlapping_interval_projection_defect}
+    \lean{MPSTensor.norm_overlapping_groundProjection_defect_le}
     \leanok
-    Let $(U_i)$ and $(V_i)$ be finite families of subspaces of a
-    finite-dimensional complex inner product space. Let $B$ have zero
-    diagonal and $\beta=\lVert B\rVert<1$. Suppose that, for $i\ne j$,
-    $|\langle u,v\rangle|\leq B_{ij}\lVert u\rVert\lVert v\rVert$
-    whenever $(u,v)$ lies in $U_i\times U_j$, $V_i\times V_j$, or
-    $U_i\times V_j$.
-    Write $P_i,Q_i$ for their orthogonal projectors and put
-    $X_U=\sum_i P_i$, $X_V=\sum_i Q_i$, $\delta=\beta/(1-\beta)$.
-    Then
+    \uses{def:ground_space_es,def:spectator_boundary_maps_es,def:reassociated_tail_boundary_map}
+    Let $V_j$ be isometries into the bond space with mutually orthogonal ranges
+    that are preserved by the words on the first interval,
+    $A^uV_j=V_jB_j^u$, and let $\rho_j$ be positive definite. Put
     \begin{align}
-        \left\lVert X_U X_V-\sum_i P_iQ_i\right\rVert
-         & \leq\delta\lVert X_U\rVert\lVert X_V\rVert.
+        \langle X,Y\rangle_\rho
+         & =\sum_j\tr\bigl(V_j^\dagger YV_j\,\rho_j\,(V_j^\dagger XV_j)^\dagger\bigr).
+    \end{align}
+    Suppose that, for some $a\geq0$ and $c>0$ and for all $X,Y$, the
+    middle boundary map satisfies
+    \begin{align}
+        \bigl|\langle\Gamma_M(X),\Gamma_M(Y)\rangle-\langle X,Y\rangle_\rho\bigr|
+         & \leq a\lVert X\rVert_\rho\lVert Y\rVert_\rho, &
+        c\lVert X\rVert_\rho^2
+         & \leq\lVert\Gamma_M(X)\rVert^2.
+        \label{eq:middle_boundary_near_isometry}
+    \end{align}
+    Let $G_{\mathrm{first}}$, $G_{\mathrm{last}}$ and $G$ be the orthogonal
+    projections onto the ground spaces of the first $K+M$ sites, of the last
+    $M+Q$ sites, and of the whole chain. Then
+    \begin{align}
+        \lVert G_{\mathrm{last}}G_{\mathrm{first}}-G\rVert & \leq\frac ac.
     \end{align}
 \end{lemma}
+
 \begin{proof}
     \leanok
-    \uses{thm:ph_off_diagonal_pairing}
-    Pairing the operator on the left with unit vectors $z,x$ produces the
-    matrix coefficient $\sum_{i\ne j}\langle P_i z,Q_j x\rangle$.
-    Applying the off-diagonal pairing estimate and taking the supremum over
-    $z,x$ yields the bound.
+    \uses{thm:reassociated_tail_boundary_three_block,thm:left_boundary_map_append,thm:spectator_boundary_hilbert_factorization}
+    Let $x$ and $y$ lie in the first and in the last ground space, both
+    orthogonal to the ground space of the whole chain, with boundary families
+    $C=(Y_wA^u)$ and $C'=(A^wX_u)$. The ground space of the whole chain
+    consists of the vectors with boundary families $(A^wZA^u)$. Let $\Pi$ be
+    the orthogonal projection of $C$ onto these families for
+    $\sum_{w,u}\langle\cdot,\cdot\rangle_\rho$, and replace $Y_w$ by
+    $Y_w-A^wZ_0$, where $\Pi=(A^wZ_0A^u)$. Subtracting an element of the ground
+    space of the whole chain does not change $\langle x,y\rangle$, and it does
+    not increase the $\rho$-norm of the family. The new family is orthogonal to
+    every $(A^wZA^u)$. Put
+    \begin{align}
+        N_j & =\sum_wA^{w\dagger}V_jV_j^\dagger Y_wV_j.
+    \end{align}
+    Orthogonality for $Z=\sum_jN_jV_j^\dagger$ reads
+    $\sum_{u,j}\tr\bigl((N_jB_j^u)\rho_j(N_jB_j^u)^\dagger\bigr)=0$, so
+    $N_jB_j^u=0$ for all $j,u$. Since
+    \begin{align}
+        \sum_{w,u}\langle A^wX_u,Y_wA^u\rangle_\rho
+         & =\sum_{u,j}\tr\bigl(N_jB_j^u\rho_j(X_uV_j)^\dagger\bigr)=0,
+    \end{align}
+    the families of $x$ and $y$ are exactly orthogonal for the
+    $\rho$-inner product. By (\ref{eq:middle_boundary_near_isometry}) and the
+    Cauchy--Schwarz inequality,
+    $|\langle x,y\rangle|\leq a\lVert C\rVert_\rho\lVert C'\rVert_\rho
+        \leq(a/c)\lVert x\rVert\lVert y\rVert$. A bound of this form on the two
+    relative complements is the asserted bound on the projections.
 \end{proof}
 
-\begin{lemma}[Comparison of joint projectors]
-    \label{thm:ph_joint_projector_comparison}
-    \lean{Submodule.norm_iSup_starProjection_sub_comp_le_of_overlapMatrix}
+\begin{lemma}[The boundary map of primitive sectors]
+    \label{thm:primitive_sector_form}
+    \lean{MPSTensor.exists_sector_form,
+        MPSTensor.groundSpaceMap_eq_sum_sectors}
     \leanok
-    \uses{thm:ph_off_diagonal_projectors}
-    Under the hypotheses of Lemma~\ref{thm:ph_off_diagonal_projectors},
-    assume $\beta<1/2$. Let $W_i\subseteq U_i$, and let $R_i$ be the
-    orthogonal projector onto $W_i$.
-    Let $P,Q,R$ project onto $\sum_i U_i$, $\sum_i V_i$, and $\sum_i W_i$,
-    respectively. As in the abstract projector comparison used in
-    \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral},
+    \uses{def:primitive_mps,def:ground_space_map_es}
+    Let $(B_j)$ be a finite family of pairwise gauge-phase inequivalent
+    normalized primitive tensors with positive-definite fixed points $\rho_j$,
+    and put $\langle X,Y\rangle_\rho=\sum_j\tr(Y_j\rho_jX_j^\dagger)/\tr\rho_j$
+    for families of square matrices. This form is an inner product, and for
+    every $a>0$ and all sufficiently large $N$,
     \begin{align}
-        \lVert R-PQ\rVert & \leq\frac{4\delta}{(1-\delta)^2}
-        +\sum_i\lVert R_i-P_iQ_i\rVert.
+        \Bigl|\Bigl\langle\sum_j\Gamma_N^{B_j}(X_j),
+        \sum_j\Gamma_N^{B_j}(Y_j)\Bigr\rangle-\langle X,Y\rangle_\rho\Bigr|
+         & \leq a\lVert X\rVert_\rho\lVert Y\rVert_\rho.
     \end{align}
+    If moreover $\sum_jV_jV_j^\dagger=\Id$ and the words of a tensor $A$ on an
+    interval act on the sectors as words of length $N$ of the $B_j$, then the
+    boundary map of $A$ on that interval is
+    $X\mapsto\sum_j\Gamma_N^{B_j}(V_j^\dagger XV_j)$.
 \end{lemma}
+
 \begin{proof}
     \leanok
-    \uses{thm:ph_sum_block_projectors,thm:ph_off_diagonal_projectors}
-    With $X_W=\sum_i R_i$, $Z=\sum_i P_iQ_i$,
-    $a=\delta/(1-\delta)$, and $q=1/(1-\delta)$,
-    the triangle inequality applied through $X_W$, $Z$, and $X_U X_V$ gives
-    \begin{align}
-        \lVert R-PQ\rVert
-         & \leq a+\sum_i\lVert R_i-P_iQ_i\rVert+aq+(aq+a) \\
-         & \leq4aq+\sum_i\lVert R_i-P_iQ_i\rVert.
-    \end{align}
-    Here $\lVert X_U X_V-PQ\rVert\leq aq+a$ follows by expanding
-    $(X_U-P)X_V+P(X_V-Q)$, and $a\leq aq$ since $q\geq1$.
+    \uses{thm:primitive_ground_space_gram_tendsto_fixed_point,thm:fixed_point_gram_metric_exact,thm:mixed_boundary_gram_decay}
+    The Gram operator of the sum is the matrix of the mixed Gram operators
+    $(\Gamma_N^{B_i})^*\Gamma_N^{B_j}$. The diagonal ones converge to the
+    limiting Gram metric $X\mapsto X\rho_j/\tr\rho_j$. The others tend to zero,
+    because the mixed transfer maps of inequivalent primitive tensors have
+    spectral radius less than one. The form is positive definite on a
+    finite-dimensional space, so convergence in operator norm is convergence
+    with a relative error. The last assertion inserts
+    $\sum_jV_jV_j^\dagger=\Id$ into the trace.
 \end{proof}
 
-\section{Overlap bounds with spectator sites}
-
-Throughout this section, local ground spaces are subspaces of
-the Hilbert spaces of configurations, so $G_L(A)$ stands for
-$G_L^{\mathrm{ES}}(A)=\iota_L(G_L(A))$ of
-Definition~\ref{def:ground_space_es}.
-
-\begin{lemma}[Overlap from restrictions to a common interval]
-    \label{thm:ph_middle_interval_overlap}
-    \lean{MPSTensor.norm_inner_le_of_middle_map_groundSpace}
+\begin{lemma}[Decay of the projection defect for primitive sectors]
+    \label{thm:primitive_sector_projection_defect}
+    \lean{MPSTensor.eventually_groundProjection_defect_le_of_primitive_sectors}
     \leanok
-    Let $A,B$ be tensors with the same physical dimension and arbitrary bond
-    dimensions. Suppose $\varepsilon\geq0$ and
-    $|\langle a,b\rangle|\leq\varepsilon\lVert a\rVert\lVert b\rVert$
-    for every $a\in G_L(A)$ and $b\in G_L(B)$.
-    Let $x,y$ be vectors on three successive intervals of lengths $K,L,Q$,
-    with no positivity assumption on $K,L,Q$ required.
-    For each prefix configuration $u$ and suffix configuration $v$, define
-    $x_{u,v}(w)=x(u,w,v)$ and $y_{u,v}(w)=y(u,w,v)$.
-    As in the finite-sum estimate used to extend the overlap bounds in
-    \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}, if $x_{u,v}\in G_L(A)$ and
-    $y_{u,v}\in G_L(B)$ for all $u,v$, then
+    \uses{def:primitive_mps}
+    Let $(B_j)$ be a finite family of pairwise gauge-phase inequivalent
+    normalized primitive tensors with positive-definite fixed points, and let
+    $V_j$ be isometries with $\sum_jV_jV_j^\dagger=\Id$. For every
+    $\varepsilon>0$ and all sufficiently large $N$, the bound
     \begin{align}
-        |\langle x,y\rangle| & \leq\varepsilon\lVert x\rVert\lVert y\rVert.
+        \lVert G-G_{\mathrm{first}}G_{\mathrm{last}}\rVert & \leq\varepsilon
     \end{align}
+    holds for all lengths $K,M,Q$ such that the words on the middle interval
+    act on the sectors as the words of length $N$ of the $B_j$ and the words on
+    the first interval preserve the sectors. This is
+    \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
+
 \begin{proof}
     \leanok
-    Decomposing along the prefix and suffix configurations gives
-    \begin{align}
-        \langle x,y\rangle & =\sum_{u,v}\langle x_{u,v},y_{u,v}\rangle,
-        \notag                                                          \\
-        \lVert x\rVert^2   & =\sum_{u,v}\lVert x_{u,v}\rVert^2,
-        \qquad
-        \lVert y\rVert^2=\sum_{u,v}\lVert y_{u,v}\rVert^2.
-        \notag
-    \end{align}
-    The triangle inequality, the overlap bound, and Cauchy--Schwarz for the
-    sequences $(\lVert x_{u,v}\rVert)$ and $(\lVert y_{u,v}\rVert)$ give
-    \begin{align}
-        |\langle x,y\rangle|
-         & \leq\sum_{u,v}|\langle x_{u,v},y_{u,v}\rangle|                    \\
-         & \leq\varepsilon\sum_{u,v}\lVert x_{u,v}\rVert\lVert y_{u,v}\rVert
-        \leq\varepsilon\lVert x\rVert\lVert y\rVert.
-    \end{align}
+    \uses{thm:overlapping_interval_projection_defect,thm:primitive_sector_form}
+    By Lemma~\ref{thm:primitive_sector_form}, the middle boundary map satisfies
+    (\ref{eq:middle_boundary_near_isometry}) with
+    $a=\min(\tfrac12,\varepsilon/2)$ and $c=\tfrac12$ once $N$ is large.
+    Lemma~\ref{thm:overlapping_interval_projection_defect} bounds the defect by
+    $2a\leq\varepsilon$. Taking adjoints exchanges the two factors.
 \end{proof}
 
-\begin{lemma}[Overlap of extended boundary ranges]
-    \label{thm:ph_extended_boundary_overlap}
-    \lean{MPSTensor.norm_inner_leftBoundaryMapES_le}
-    \lean{MPSTensor.norm_inner_reassocTailBoundaryMapES_le}
-    \lean{MPSTensor.norm_inner_left_reassocTailBoundaryMapES_le}
+\begin{lemma}[Boundary matrices of comparable norm]
+    \label{thm:primitive_sector_boundary_lift}
+    \lean{MPSTensor.exists_eventually_boundary_lift_of_primitive_sectors}
     \leanok
-    \uses{def:spectator_boundary_maps_es,def:reassociated_tail_boundary_map}
-    Assume the ground-space overlap bound of
-    Lemma~\ref{thm:ph_middle_interval_overlap}.
-    Let $U_A$ be the range of $\Gamma^{\mathrm{left}}_{K+L,Q}(A)$
-    and $V_A$ the range of the reassociated tail boundary map
-    $\widetilde\Gamma^{\mathrm{tail}}_{K;L,Q}(A)$,
-    both in the physical space on $K+L+Q$ sites. Define $U_B,V_B$ in the same way.
-    Then $|\langle x,y\rangle|\leq\varepsilon\lVert x\rVert\lVert y\rVert$
-    for vectors in any of the pairs of ranges
-    $U_A\times U_B$, $V_A\times V_B$, and $U_A\times V_B$.
+    \uses{def:primitive_mps,def:ground_space_map_es}
+    Let $B_j$ and $V_j$ be as in Lemma~\ref{thm:primitive_sector_form}, and let
+    $r\geq0$. There is $C>0$ such that, for all sufficiently large $N$ and
+    every length $M$ for which the words of $A$ act on the sectors as the words
+    of length $N$ of the $B_j$, every $x\in G_{M+r}(A)$ is the image of a
+    boundary matrix $u$ with $\lVert u\rVert\leq C\lVert x\rVert$.
 \end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ph_middle_interval_overlap,def:reassociated_tail_boundary_map,thm:reassociated_tail_boundary_three_block,thm:left_boundary_map_append,lem:ground_space_in_tail_ground,lem:prefix_restrict_ground_space_map}
-    For a left boundary vector with boundary family $(Z_v)$, fixing $u,v$
-    leaves the middle vector $\Gamma_L(Z_vA^u)$.
-    For a right boundary vector with boundary family $(Y_u)$, the corresponding
-    middle vector is $\Gamma_L(A^vY_u)$.
-    Both belong to the appropriate length-$L$ ground space, so the
-    common-interval estimate applies to each of the three pairs.
-\end{proof}
 
-\begin{lemma}[Joint projectors on overlapping MPS intervals]
-    \label{thm:ph_block_interval_projectors}
-    \lean{MPSTensor.norm_iSup_map_groundSpace_sub_comp_le_of_overlapMatrix}
-    \leanok
-    Let $(A_i)$ be a finite family of tensors with the same physical dimension,
-    with bond dimensions allowed to depend on $i$. Let $B$ be a nonnegative
-    real matrix with zero diagonal and $\beta=\lVert B\rVert<1/2$.
-    Suppose that for $i\ne j$, $x\in G_L(A_i)$, and $y\in G_L(A_j)$,
-    $|\langle x,y\rangle|\leq B_{ij}\lVert x\rVert\lVert y\rVert$.
-    In the physical space on $K+L+Q$ sites, put
-    \begin{align}
-        U_i & =G_{K+L}(A_i)\otimes\mathcal H_Q,  &
-        V_i & =\mathcal H_K\otimes G_{L+Q}(A_i), &
-        W_i & =G_{K+L+Q}(A_i).
-    \end{align}
-    Let $P_i,Q_i,R_i$ be the orthogonal projectors onto these spaces, and let
-    $P,Q,R$ project onto their respective sums. As in the physical interval
-    comparison in the proof of \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}
-    before inserting the individual block error bounds, with
-    $\delta=\beta/(1-\beta)$,
-    \begin{align}
-        \lVert R-PQ\rVert & \leq\frac{4\delta}{(1-\delta)^2}
-        +\sum_i\lVert R_i-P_iQ_i\rVert.
-    \end{align}
-\end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ph_extended_boundary_overlap,thm:ph_joint_projector_comparison,thm:spectator_boundary_hilbert_factorization,thm:range_ground_space_map_es}
-    The boundary-map factorization gives $W_i\subseteq U_i$, and
-    the extended-boundary overlap estimate gives all three bounds for
-    $U_i\times U_j$, $V_i\times V_j$, and $U_i\times V_j$ with the same
-    matrix $B$, so the joint-projector comparison yields the inequality.
-\end{proof}
-
-\begin{lemma}[Uniform decay of the joint projector error]
-    \label{thm:ph_block_interval_defect_decay}
-    \lean{MPSTensor.eventually_iSup_map_groundSpace_projector_defect_le}
-    \leanok
-    \uses{thm:ph_block_interval_projectors}
-    Let $(A_i)_{i\in I}$ be a finite family of tensors, and use the interval
-    spaces and projectors of Lemma~\ref{thm:ph_block_interval_projectors}.
-    Suppose that, for each $\varepsilon>0$ and all sufficiently large $L$,
-    the following two bounds hold. For distinct $i,j$, $x\in G_L(A_i)$,
-    and $y\in G_L(A_j)$,
-    $|\langle x,y\rangle|\leq\varepsilon\lVert x\rVert\lVert y\rVert$.
-    For every $i$, $K\geq0$, and $Q>0$,
-    $\lVert Q_iP_i-R_i\rVert\leq\varepsilon$.
-    Then, for every $\eta>0$, all sufficiently large $L$, and every
-    $K\geq0$ and $Q>0$,
+    \uses{thm:primitive_sector_form}
+    Let $x=\Gamma_{M+r}(X)$. Fixing the word $w$ on the last $r$ sites leaves
+    the boundary vector of $A^wX$ on the first $M$ sites, so
+    Lemma~\ref{thm:primitive_sector_form} with $a=\tfrac12$ gives
     \begin{align}
-        \lVert R-PQ\rVert & \leq\eta.
+        \sum_w\lVert(V_j^\dagger A^wXV_j)_j\rVert_\rho^2 & \leq2\lVert x\rVert^2.
     \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ph_block_interval_projectors}
-    Let $r=|I|$ and let $C$ have zero diagonal and all off-diagonal entries
-    equal to one. As $\varepsilon\downarrow0$, the quantities
-    $\beta=\lVert\varepsilon C\rVert$, $\delta=\beta/(1-\beta)$, and
-    $4\delta/(1-\delta)^2$ tend to zero, so there is $\varepsilon>0$ with
-    $\beta<1/2$ and the last quantity less than $\eta/(r+1)$.
-    For all sufficiently large $L$, the overlap bound holds with
-    $B=\varepsilon C$, and every individual projector error is at most
-    $\eta/(r+1)$. Since $P_i$, $Q_i$, and $R_i$ are self-adjoint,
-    $(R_i-P_iQ_i)^*=R_i-Q_iP_i$, and hence
-    \begin{align}
-        \lVert R_i-P_iQ_i\rVert & =\lVert Q_iP_i-R_i\rVert.
-    \end{align}
-    The interval comparison therefore gives
-    \begin{align}
-        \lVert R-PQ\rVert
-         & \leq\frac{\eta}{r+1}+r\frac{\eta}{r+1}=\eta.
-    \end{align}
-\end{proof}
-
-\begin{lemma}[Uniform projector error decay for primitive blocks]
-    \label{thm:ph_primitive_block_interval_defect_decay}
-    \lean{MPSTensor.eventually_iSup_map_groundSpace_projector_defect_le_of_inequivalent}
-    \leanok
-    \uses{thm:ph_block_interval_projectors,def:primitive_mps}
-    Let $(A_i)_{i\in I}$ be a finite family of normalized primitive tensors
-    with positive bond dimensions and positive-definite fixed points.
-    Suppose that, if the bond dimensions of two distinct members agree, they
-    are not related by a gauge transformation and a phase. With the interval
-    projectors of Lemma~\ref{thm:ph_block_interval_projectors}, as in the
-    uniform decay consequence of
-    \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral} for a positive right outer
-    interval, for every $\eta>0$, all sufficiently large $L$, and every
-    $K\geq0$ and $Q>0$,
-    \begin{align}
-        \lVert R-PQ\rVert & \leq\eta.
-    \end{align}
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:ph_block_interval_defect_decay,thm:inequivalent_block_ground_space_overlap_decay,thm:primitive_whole_increment_defect_decay}
-    Inequivalence of distinct blocks gives, for every $\varepsilon>0$, a
-    length $L_1$ such that for all $L\ge L_1$, all distinct $i,j$, and all
-    $x\in G_L(A_i)$, $y\in G_L(A_j)$,
-    \begin{align}
-        |\langle x,y\rangle|
-         & \le\varepsilon\lVert x\rVert\lVert y\rVert.
-        \notag
-    \end{align}
-    Primitivity gives, for every $\varepsilon>0$, a length $L_2$ such that
-    for all $L\ge L_2$, every block $i$, and every $K\ge0$ and $Q>0$,
-    \begin{align}
-        \lVert Q_iP_i-R_i\rVert & \le\varepsilon.
-        \notag
-    \end{align}
-    Because the family is finite, both bounds hold at the common threshold
-    \begin{align}
-        L & \ge L_1\vee L_2,
-        \notag
-    \end{align}
-    so Lemma~\ref{thm:ph_block_interval_defect_decay} yields the decay.
+    The linear map $T\colon X\mapsto(V_j^\dagger A^wXV_j)_{w,j}$ does not
+    depend on $M$, and $x$ depends only on $T(X)$. A linear right inverse of
+    $T$ on its range therefore gives the boundary matrix, with a constant that
+    does not depend on $M$.
 \end{proof}
 
 \begin{lemma}[Interval spaces of a block-diagonal tensor]
@@ -3423,8 +3145,8 @@ Definition~\ref{def:ground_space_es}.
     tensors with positive bond dimensions and positive-definite fixed
     points. Write $P_I(B)$ for the orthogonal projector onto the ground
     space on the interval $I$, extended by the identity on the remaining
-    sites. For every $\eta>0$, all sufficiently large $L$, and every
-    $K\geq0$ and $Q>0$,
+    sites. For every $\eta>0$, all sufficiently large $L$, and all
+    $K,Q\geq0$,
     \begin{align}
         \bigl\lVert P_{[1,K+L+Q]}(B)
         -P_{[1,K+L]}(B)P_{[K+1,K+L+Q]}(B)\bigr\rVert
@@ -3433,30 +3155,13 @@ Definition~\ref{def:ground_space_es}.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:ph_primitive_block_interval_defect_decay,thm:ph_block_interval_projectors,thm:block_sum_local_ground_space,thm:ph_block_sum_interval_spaces}
-    For each block, define
-    \begin{align}
-        U_j & =G_{K+L}(A_j)\otimes\mathcal H_Q,                                &
-        V_j & =\mathscr A_{K,L,Q}\bigl(\mathcal H_K\otimes G_{L+Q}(A_j)\bigr), &
-        W_j & =G_{K+L+Q}(A_j),
-    \end{align}
-    and let $P,S,R$ be the orthogonal projectors onto $\sum_jU_j$,
-    $\sum_jV_j$, and $\sum_jW_j$. These are the projectors written $P,Q,R$
-    in Lemma~\ref{thm:ph_block_interval_projectors}; the middle one is
-    renamed here because $Q$ denotes a length. The local identity at
-    length $K+L+Q$, the first identity of
-    Lemma~\ref{thm:ph_block_sum_interval_spaces} at lengths $K+L$ and $Q$,
-    and its reassociated identity at lengths $K,L,Q$ give
-    \begin{align}
-        P_{[1,K+L+Q]}(B)   & =P_{G_{K+L+Q}(B)}
-        =P_{\sum_jW_j}=R,                                               \\
-        P_{[1,K+L]}(B)     & =P_{G_{K+L}(B)\otimes\mathcal H_Q}
-        =P_{\sum_jU_j}=P,                                               \\
-        P_{[K+1,K+L+Q]}(B) & =P_{\mathscr A_{K,L,Q}(\mathcal H_K\otimes
-                G_{L+Q}(B))}=P_{\sum_jV_j}=S.
-    \end{align}
-    Hence the left side of the asserted bound is $\lVert R-PS\rVert$, and
-    Lemma~\ref{thm:ph_primitive_block_interval_defect_decay} with the
-    prescribed $\eta$ bounds it by $\eta$ for all sufficiently large $L$,
-    every $K\geq0$, and every $Q>0$.
+    \uses{thm:primitive_sector_projection_defect,thm:block_inclusion_coordinate_resolution,thm:block_sum_local_ground_space,thm:ph_block_sum_interval_spaces}
+    The nonzero weights do not change any of the three spaces, by the local
+    identity $G_L(B)=\sum_jG_L(A_j)$ and
+    Lemma~\ref{thm:ph_block_sum_interval_spaces}, so take $\mu_j=1$. The
+    coordinate inclusions $V_j$ of the summands are isometries with
+    $\sum_jV_jV_j^\dagger=\Id$, and every word $w$ satisfies
+    $B^wV_j=V_jA_j^w$. Lemma~\ref{thm:primitive_sector_projection_defect}
+    applies with $N=M=L$ and all $K,Q$.
 \end{proof}
+
