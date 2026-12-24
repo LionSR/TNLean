@@ -391,7 +391,8 @@ variable {d D L : ℕ}
 /-- Exact canonical kernels and an eventual aligned gap extend to all original
 volumes under the supplied primitive-sector resolution. The gap is measured
 above the actual kernel, including short volumes.
-Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii). This is an auxiliary criterion with explicit
+Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii).
+This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
     [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]

@@ -210,12 +210,6 @@ noncomputable def ofCompression (hD : ∀ a, 0 < D a)
   fusionSynthesis a b := compressionSynthesis (P a b)
   fusionAnalysis a b := compressionAnalysis (P a b)
   analysis_mul_synthesis a b := compressionAnalysis_mul_compressionSynthesis (P a b)
-  pairLetter_mul_synthesis a b i k := by
-    rw [pairLetter_eq_compressionSynthesis_mul (P a b) (hP a b), Matrix.mul_assoc,
-      compressionAnalysis_mul_compressionSynthesis, Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [pairLetter_eq_compressionSynthesis_mul (P a b) (hP a b), ← Matrix.mul_assoc,
-      ← Matrix.mul_assoc, compressionAnalysis_mul_compressionSynthesis, Matrix.one_mul]
   pairLetter_eq_synthesis_mul_directSum_mul_analysis a b i k :=
     pairLetter_eq_compressionSynthesis_mul (P a b) (hP a b) i k
   blockLeftInverse := K

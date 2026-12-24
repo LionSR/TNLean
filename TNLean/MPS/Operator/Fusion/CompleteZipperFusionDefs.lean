@@ -120,23 +120,6 @@ structure CompleteZipperFusionFamily (Λ : Type u) [Fintype Λ] [DecidableEq Λ]
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, line 161. -/
   analysis_mul_synthesis : ∀ a b : Λ,
     fusionAnalysis a b * fusionSynthesis a b = 1
-  /-- The first zipper identity, $B_{ab}X=X(1_N\otimes B)$.
-
-  Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 193--196. -/
-  pairLetter_mul_synthesis : ∀ (a b : Λ) (i k : α),
-    (∑ j : α, tensor a (i, j) ⊗ₖ tensor b (j, k)) * fusionSynthesis a b =
-      fusionSynthesis a b * Matrix.blockDiagonal' (fun c =>
-        (1 : Matrix (Fin (fusionMultiplicity a b c))
-          (Fin (fusionMultiplicity a b c)) ℂ) ⊗ₖ tensor c (i, k))
-  /-- The second zipper identity, $X^+B_{ab}=(1_N\otimes B)X^+$.
-
-  Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 198--200. -/
-  analysis_mul_pairLetter : ∀ (a b : Λ) (i k : α),
-    fusionAnalysis a b * (∑ j : α, tensor a (i, j) ⊗ₖ tensor b (j, k)) =
-      Matrix.blockDiagonal' (fun c =>
-        (1 : Matrix (Fin (fusionMultiplicity a b c))
-          (Fin (fusionMultiplicity a b c)) ℂ) ⊗ₖ tensor c (i, k)) *
-        fusionAnalysis a b
   /-- Every product-MPO letter is reconstructed through the fusion support.
 
   Source: arXiv:1511.08090, `AnyonsPEPS.tex`, equation `inversegaugeone` at
@@ -169,6 +152,30 @@ namespace CompleteZipperFusionFamily
 variable {Λ : Type u} [Fintype Λ] [DecidableEq Λ]
 variable {α : Type v} [Fintype α] [DecidableEq α]
 variable (Fus : CompleteZipperFusionFamily Λ α)
+
+/-- The first zipper identity, $B_{ab}X=X(1_N\otimes B)$. It follows from the reconstruction
+of the letters and the biorthogonality of the fusion tensors.
+
+Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 193--196. -/
+theorem pairLetter_mul_synthesis (a b : Λ) (i k : α) :
+    (∑ j : α, Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) * Fus.fusionSynthesis a b =
+      Fus.fusionSynthesis a b * Matrix.blockDiagonal' (fun c =>
+        (1 : Matrix (Fin (Fus.fusionMultiplicity a b c))
+          (Fin (Fus.fusionMultiplicity a b c)) ℂ) ⊗ₖ Fus.tensor c (i, k)) := by
+  rw [Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis, Matrix.mul_assoc,
+    Fus.analysis_mul_synthesis, Matrix.mul_one]
+
+/-- The second zipper identity, $X^+B_{ab}=(1_N\otimes B)X^+$.
+
+Source: arXiv:1511.08090, `AnyonsPEPS.tex`, lines 198--200. -/
+theorem analysis_mul_pairLetter (a b : Λ) (i k : α) :
+    Fus.fusionAnalysis a b * (∑ j : α, Fus.tensor a (i, j) ⊗ₖ Fus.tensor b (j, k)) =
+      Matrix.blockDiagonal' (fun c =>
+        (1 : Matrix (Fin (Fus.fusionMultiplicity a b c))
+          (Fin (Fus.fusionMultiplicity a b c)) ℂ) ⊗ₖ Fus.tensor c (i, k)) *
+        Fus.fusionAnalysis a b := by
+  rw [Fus.pairLetter_eq_synthesis_mul_directSum_mul_analysis, ← Matrix.mul_assoc,
+    ← Matrix.mul_assoc, Fus.analysis_mul_synthesis, Matrix.one_mul]
 
 /-- The bond space of the left-associated triple product. -/
 abbrev TripleBond (a b c : Λ) : Type :=

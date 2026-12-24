@@ -114,11 +114,6 @@ def zmodTwoFusionFamily : CompleteZipperFusionFamily (Fin 2) (Fin 2) where
   fusionAnalysis _ _ := Matrix.of fun _ _ ↦ 1
   analysis_mul_synthesis := by exact zmodTwo_analysis_mul_synthesis
   pairLetter_eq_synthesis_mul_directSum_mul_analysis := by exact zmodTwo_pairLetter_eq
-  pairLetter_mul_synthesis a b i k := by
-    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, zmodTwo_analysis_mul_synthesis, Matrix.mul_one]
-  analysis_mul_pairLetter a b i k := by
-    rw [zmodTwo_pairLetter_eq, Matrix.mul_assoc, ← Matrix.mul_assoc,
-      zmodTwo_analysis_mul_synthesis, Matrix.one_mul]
   blockLeftInverse s ik := if ik = (0, s.1) then 1 else 0
   blockLeftInverse_apply c d x y x' y' := by
     fin_cases x; fin_cases y; fin_cases x'; fin_cases y'; fin_cases c <;> fin_cases d <;> simp

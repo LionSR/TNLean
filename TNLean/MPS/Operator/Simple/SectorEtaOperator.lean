@@ -96,6 +96,18 @@ theorem conjugatePhysical_eq_sum (K : MPOTensor d D)
   simp only [physicalSlice]
   ring
 
+/-- In the sector coordinates of the physical space, every physical slice $\kappa_{\beta,\alpha}$
+of `K` is the direct sum over the sectors of $l_{q,\beta}\otimes r_{q,\alpha}$.
+
+Source: arXiv:1606.00608, Appendix C.2, lines 1435--1448. -/
+abbrev IsSectorFactorization (K : MPOTensor d D) (hη : EtaStructure ρ)
+    (l : (q : Fin hη.m) → Fin D → Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
+    (r : (q : Fin hη.m) → Fin D → Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ) : Prop :=
+  ∀ β α, Matrix.reindex hη.decompB hη.decompB
+      ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
+        (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ) =
+    Matrix.blockDiagonal' fun q => Matrix.kroneckerMap (· * ·) (l q β) (r q α)
+
 /-- Within one sector, the basis-conjugated local MPO matrix is the product of
 the corresponding entries of the left and right sector tensors.
 
@@ -106,12 +118,7 @@ private theorem conjugatePhysical_sectorFactorization_apply
       Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
     (r : (q : Fin hη.m) → Fin D →
       Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ)
-    (hfactor : ∀ β α,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-        = Matrix.blockDiagonal' fun q =>
-            Matrix.kroneckerMap (· * ·) (l q β) (r q α))
+    (hfactor : IsSectorFactorization K hη l r)
     (q : Fin hη.m) (iL jL : Fin (hη.dL q))
     (iR jR : Fin (hη.dR q)) (β α : Fin D) :
     conjugatePhysical K hη.U_B
@@ -159,12 +166,7 @@ theorem mpo_submatrix_sector_eq_cyclicEtaTensorProduct
       Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
     (r : (q : Fin hη.m) → Fin D →
       Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ)
-    (hfactor : ∀ β α,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-        = Matrix.blockDiagonal' fun q =>
-            Matrix.kroneckerMap (· * ·) (l q β) (r q α))
+    (hfactor : IsSectorFactorization K hη l r)
     {N : ℕ} [NeZero N] (k : Fin N → Fin hη.m) :
     Matrix.submatrix (mpo (conjugatePhysical K hη.U_B) N)
         (fun x n => hη.decompB.symm ⟨k n, x n⟩)
@@ -208,12 +210,7 @@ private theorem trace_conjugatePhysical_sector_word_eq_zero_of_ne
       Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
     (r : (q : Fin hη.m) → Fin D →
       Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ)
-    (hfactor : ∀ β α,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-        = Matrix.blockDiagonal' fun q =>
-            Matrix.kroneckerMap (· * ·) (l q β) (r q α))
+    (hfactor : IsSectorFactorization K hη l r)
     {N : ℕ} [NeZero N] (k h : Fin N → Fin hη.m)
     (x : SectorFiber hη k) (y : SectorFiber hη h) (hne : k ≠ h) :
     Matrix.trace (Kraus.evalWord
@@ -252,12 +249,7 @@ theorem mpo_reindex_sectorChainEquiv_eq_blockDiagonal_cyclicEta
       Matrix (Fin (hη.dL q)) (Fin (hη.dL q)) ℂ)
     (r : (q : Fin hη.m) → Fin D →
       Matrix (Fin (hη.dR q)) (Fin (hη.dR q)) ℂ)
-    (hfactor : ∀ β α,
-      Matrix.reindex hη.decompB hη.decompB
-          ((hη.U_B : Matrix (Fin d) (Fin d) ℂ) * physicalSlice K β α *
-            (hη.U_B : Matrix (Fin d) (Fin d) ℂ)ᴴ)
-        = Matrix.blockDiagonal' fun q =>
-            Matrix.kroneckerMap (· * ·) (l q β) (r q α))
+    (hfactor : IsSectorFactorization K hη l r)
     {N : ℕ} [NeZero N] :
     Matrix.reindex (sectorChainEquiv hη N) (sectorChainEquiv hη N)
         (mpo (conjugatePhysical K hη.U_B) N) =

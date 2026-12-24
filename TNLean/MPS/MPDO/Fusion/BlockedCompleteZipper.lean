@@ -279,14 +279,6 @@ theorem exists_blocked_completeZipperFusionFamily
       fusionAnalysis := Fam.blockedFusionAnalysis
       analysis_mul_synthesis :=
         Fam.blockedFusionAnalysis_mul_blockedFusionSynthesis hCoisometry
-      pairLetter_mul_synthesis := fun α β I J ↦ by
-        obtain ⟨_, _, hRight, _⟩ := hFusion α β I J
-        simpa [blockedUnweightedDirectSumLetter] using
-          Fam.pairLetter_mul_blockedFusionSynthesis α β I J hRight
-      analysis_mul_pairLetter := fun α β I J ↦ by
-        obtain ⟨_, hLeft, _, _⟩ := hFusion α β I J
-        simpa [blockedUnweightedDirectSumLetter] using
-          Fam.blockedFusionAnalysis_mul_pairLetter α β I J hLeft
       pairLetter_eq_synthesis_mul_directSum_mul_analysis :=
         fun α β I J ↦ by
           obtain ⟨_, _, _, hRecon⟩ := hFusion α β I J
