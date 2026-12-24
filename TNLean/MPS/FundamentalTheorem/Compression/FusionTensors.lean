@@ -31,8 +31,8 @@ with the blocks `C_s^i` and `z` zeros.
   `MPSTensor.MultiBlockCompression.right_ofFusionTensors`: the compression pair of a slot is
   the given pair `W_s`, `V_s`.
 * `MPSTensor.MultiBlockCompression.remainder_ofFusionTensors`: the remainder vanishes.
-* `MPSTensor.MultiBlockCompression.mul_right_of_remainder_eq_zero`,
-  `MPSTensor.MultiBlockCompression.left_mul_of_remainder_eq_zero`: the compression pairs of a
+* `MPSTensor.MultiBlockCompression.mul_right_eq_right_mul`,
+  `MPSTensor.MultiBlockCompression.left_mul_eq_mul_left`: the compression pairs of a
   datum with vanishing remainder intertwine the letters site by site.
 -/
 
@@ -163,24 +163,36 @@ namespace MultiBlockCompression
 
 variable {B : MPTensor α (Fin DB)} {C : ∀ s, MPTensor α (Fin (D s))}
 
-/-- For a split compression the compressions into the bond space are sitewise right
-intertwiners: `B^i V_s = V_s C_s^i`. -/
-theorem mul_right_of_remainder_eq_zero (P : MultiBlockCompression B S C) {i : α}
-    (hP : P.remainder i = 0) (s : {s // s ∈ S}) : B i * P.right s = P.right s * C s.val i := by
-  rw [sub_eq_zero.mp hP, Matrix.sum_mul, Finset.sum_eq_single_of_mem s (Finset.mem_univ s)]
-  · rw [Matrix.mul_assoc, P.left_mul_right_self, Matrix.mul_one]
-  · intro t _ hts
-    rw [Matrix.mul_assoc, P.left_mul_right_of_ne hts, Matrix.mul_zero]
+/-- A compression with vanishing remainder reconstructs `B` from its blocks (P5 note,
+`eq:p5-main-reconstruction` with `R = 0`). -/
+theorem eq_sum_right_mul_mul_left (P : MultiBlockCompression B S C) (hP : P.remainder = 0)
+    (i : α) :
+    B i = ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s := by
+  have h : B i - ∑ s : {s // s ∈ S}, P.right s * C s.val i * P.left s = 0 := congrFun hP i
+  exact sub_eq_zero.mp h
 
-/-- For a split compression the compressions out of the bond space are sitewise left
-intertwiners: `W_s B^i = C_s^i W_s`. -/
-theorem left_mul_of_remainder_eq_zero (P : MultiBlockCompression B S C) {i : α}
-    (hP : P.remainder i = 0) (s : {s // s ∈ S}) : P.left s * B i = C s.val i * P.left s := by
-  rw [sub_eq_zero.mp hP, Matrix.mul_sum, Finset.sum_eq_single_of_mem s (Finset.mem_univ s)]
+/-- **The sitewise right intertwiner of a split compression**: `B^i V_s = V_s C_s^i`. -/
+theorem mul_right_eq_right_mul (P : MultiBlockCompression B S C) (hP : P.remainder = 0)
+    (i : α) (t : {s // s ∈ S}) :
+    B i * P.right t = P.right t * C t.val i := by
+  rw [P.eq_sum_right_mul_mul_left hP i, Matrix.sum_mul, Finset.sum_eq_single t]
+  · rw [Matrix.mul_assoc, P.left_mul_right_self, Matrix.mul_one]
+  · intro s _ hst
+    rw [Matrix.mul_assoc, P.left_mul_right_of_ne hst, Matrix.mul_zero]
+  · intro h
+    exact absurd (Finset.mem_univ t) h
+
+/-- **The sitewise left intertwiner of a split compression**: `W_s B^i = C_s^i W_s`. -/
+theorem left_mul_eq_mul_left (P : MultiBlockCompression B S C) (hP : P.remainder = 0)
+    (i : α) (t : {s // s ∈ S}) :
+    P.left t * B i = C t.val i * P.left t := by
+  rw [P.eq_sum_right_mul_mul_left hP i, Matrix.mul_sum, Finset.sum_eq_single t]
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_self, Matrix.one_mul]
-  · intro t _ hts
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_of_ne hts.symm, Matrix.zero_mul,
-      Matrix.zero_mul]
+  · intro s _ hst
+    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, P.left_mul_right_of_ne (Ne.symm hst),
+      Matrix.zero_mul, Matrix.zero_mul]
+  · intro h
+    exact absurd (Finset.mem_univ t) h
 
 section Complex
 

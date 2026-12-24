@@ -372,12 +372,12 @@ stacked tensor carries the fusion tensor of a block through to the same letter o
 theorem fibStack_mul_fusionRight (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots}) :
     fibStack i * fibonacci_compression.right s =
       fibonacci_compression.right s * fibTargets s.val i :=
-  fibonacci_compression.mul_right_of_remainder_eq_zero (fibonacci_remainder_eq_zero i) s
+  fibonacci_compression.mul_right_eq_right_mul (funext fibonacci_remainder_eq_zero) i s
 
 /-- **The compression maps are sitewise left intertwiners** (data file §3.3). -/
 theorem fusionLeft_mul_fibStack (i : Fin 2 × Fin 2) (s : {s // s ∈ fibSlots}) :
     fibonacci_compression.left s * fibStack i =
       fibTargets s.val i * fibonacci_compression.left s :=
-  fibonacci_compression.left_mul_of_remainder_eq_zero (fibonacci_remainder_eq_zero i) s
+  fibonacci_compression.left_mul_eq_mul_left (funext fibonacci_remainder_eq_zero) i s
 
 end FibonacciCompression

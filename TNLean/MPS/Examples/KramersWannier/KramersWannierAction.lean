@@ -152,8 +152,8 @@ theorem plus_dim_eq : (2 : ℕ) = ∑ s ∈ PlusS, PlusD s + 0 :=
 
 /-- **The residual of part (a) vanishes**: the extension splits (data file §2.1), and both
 compression pairs are sitewise intertwiners
-(`MPSTensor.MultiBlockCompression.mul_right_of_remainder_eq_zero`,
-`MPSTensor.MultiBlockCompression.left_mul_of_remainder_eq_zero`). -/
+(`MPSTensor.MultiBlockCompression.mul_right_eq_right_mul`,
+`MPSTensor.MultiBlockCompression.left_mul_eq_mul_left`). -/
 theorem plus_remainder_eq_zero (i : Fin 2) : plusCompression.remainder i = 0 :=
   MultiBlockCompression.remainder_ofFusionTensors i
 

@@ -243,14 +243,14 @@ and `B^{s's} V_2 = V_2 (2ηT)^{s's}`. -/
 theorem kwSquare_mul_right (a : Fin 2 × Fin 2) (s : Fin 2) :
     kwSquare a * kwSquareRight s = kwSquareRight s * kwSquareTargets s a := by
   rw [← kwSquare_right_eq]
-  exact kwSquare_compression.mul_right_of_remainder_eq_zero (kwSquare_remainder_eq_zero a) _
+  exact kwSquare_compression.mul_right_eq_right_mul (funext kwSquare_remainder_eq_zero) a _
 
 /-- **The left sitewise intertwiners** (construction note, §1.3): `W_1 B^{s's} = (2T)^{s's} W_1`
 and `W_2 B^{s's} = (2ηT)^{s's} W_2`. -/
 theorem left_mul_kwSquare (a : Fin 2 × Fin 2) (s : Fin 2) :
     kwSquareLeft s * kwSquare a = kwSquareTargets s a * kwSquareLeft s := by
   rw [← kwSquare_left_eq]
-  exact kwSquare_compression.left_mul_of_remainder_eq_zero (kwSquare_remainder_eq_zero a) _
+  exact kwSquare_compression.left_mul_eq_mul_left (funext kwSquare_remainder_eq_zero) a _
 
 /-- `W_1 V_1 = W_2 V_2 = 1`: the biorthogonal normalisation of the sitewise intertwiner pairs. -/
 theorem kwSquareLeft_mul_right (s : Fin 2) : kwSquareLeft s * kwSquareRight s = 1 := by

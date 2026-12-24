@@ -6,10 +6,7 @@ Authors: Sirui Lu
 module
 
 public import TNLean.Algebra.IsingCrossingCoefficients
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOnePsi
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraOneSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraPsiSigma
-public import TNLean.MPS.Examples.Ising.IsingFusionAlgebraSigma
+public import TNLean.MPS.Examples.Ising.IsingFusionRules
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
 
 /-!
@@ -23,7 +20,7 @@ algebra with structure constants `N_{ab}^c`.
 
 **Formalized here.** The nine products of the periodic operators of the blocks `isingOne`,
 `isingPsi` and the rescaled `(√2)⁻¹ • isingSigma`, proved in
-`TNLean/MPS/Examples/Ising/IsingFusionAlgebra*.lean`, assembled into one
+`TNLean/MPS/Examples/Ising/IsingFusionRules.lean`, assembled into one
 `MPOTensor.IsMPOFusionAlgebra` statement with the Ising structure constants, together with the
 consequence of `MPOTensor.not_isMPOSymmetric_of_forall_not_isFusionCharacter`: the Ising ring has
 no fusion character in `ℕ` (a character would give `m_σ² = 1 + m_ψ = 2`), so no single normal
