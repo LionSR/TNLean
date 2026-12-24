@@ -59,7 +59,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_global_vs_persector_unit_witness`](cpsv16_global_vs_persector_unit_witness.tex) (clarification, resolved): Global and Per-Sector Unit-Weight Witnesses in the CPSV16 BNT Argument
 - [`cpsv16_gsnnch_sector_decomposition`](cpsv16_gsnnch_sector_decomposition.tex) (local correction, resolved): The Sector Decomposition in the GSNNCH Definition of Cirac–Pérez-García–Schuch–Verstraete
 - [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (scope restriction, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
-- [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, open): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
+- [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, resolved): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_nonzero_proportionality_reading`](cpsv16_nonzero_proportionality_reading.tex) (clarification, resolved): Projective Reading of Proportional MPVs in CPSV16
 - [`cpsv16_parent_commuting_hamiltonian_scope`](cpsv16_parent_commuting_hamiltonian_scope.tex) (scope restriction, resolved): The parent commuting Hamiltonian condition in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_parent_hamiltonian_range_short_ring`](cpsv16_parent_hamiltonian_range_short_ring.tex) (local correction, resolved): Blocking and the Parent-Hamiltonian Range in CPSV16
@@ -68,12 +68,12 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_prop_c15_blocking_channel_false`](cpsv16_prop_c15_blocking_channel_false.tex) (false source, resolved): The SAL–ZCL Blocking-Channel Conclusion of CPSV16 Proposition C.15 Is False
 - [`cpsv16_proportional_length_scalar_gap`](cpsv16_proportional_length_scalar_gap.tex) (clarification, resolved): Length-Dependent Scalars Do Not Determine Copy Weights in the Proportional BNT Theorem
 - [`cpsv16_pure_zcl_adjacent_gap_cid_scope`](cpsv16_pure_zcl_adjacent_gap_cid_scope.tex) (false source, resolved): Adjacent regions obstruct the unrestricted CID forward implication in Cirac–Perez-Garcia–Schuch–Verstraete 2017
-- [`cpsv16_pure_zcl_local_orthogonality_scope`](cpsv16_pure_zcl_local_orthogonality_scope.tex) (scope restriction, open): Pure zero correlation length and local orthogonality in Cirac–Perez-Garcia–Schuch–Verstraete 2017
+- [`cpsv16_pure_zcl_local_orthogonality_scope`](cpsv16_pure_zcl_local_orthogonality_scope.tex) (scope restriction, resolved): Pure zero correlation length and local orthogonality in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_pure_zcl_raw_weight_counterexample`](cpsv16_pure_zcl_raw_weight_counterexample.tex) (false source, resolved): A raw-weight counterexample to the pure-state ZCL equivalence in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_purification_rfp_definition`](cpsv16_purification_rfp_definition.tex) (false source, resolved): Purification RFP in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_renormalization_flow_index_typo`](cpsv16_renormalization_flow_index_typo.tex) (local correction, resolved): The Index Typo in the Pure-State Renormalization-Flow Equation
 - [`cpsv16_rfp_gauge_pure_equivalence_false`](cpsv16_rfp_gauge_pure_equivalence_false.tex) (false source, resolved): The Pure-State Blocking-up-to-Gauge Equivalence Is False
-- [`cpsv16_rfp_isometry_scope`](cpsv16_rfp_isometry_scope.tex) (open gap, open): Per-block RFP Isometry Form and the Source Isometry Condition in CPSV16
+- [`cpsv16_rfp_isometry_scope`](cpsv16_rfp_isometry_scope.tex) (false source, resolved): Per-block RFP Isometry Form and the Source Isometry Condition in CPSV16
 - [`cpsv16_rfp_sal_data_processing`](cpsv16_rfp_sal_data_processing.tex) (clarification, resolved): Closure record for saturation of the area law from MPDO renormalization fixed points
 - [`cpsv16_simple_tensor_nilpotency`](cpsv16_simple_tensor_nilpotency.tex) (clarification, resolved): Nilpotent Basis Elements in the Simple-Tensor Definition of Cirac–Pérez-García–Schuch–Verstraete
 - [`cpsv16_ssa_equality_hayashi_markov`](cpsv16_ssa_equality_hayashi_markov.tex) (open gap, resolved): Closure Record for the Strong-Subadditivity Equality Characterization and Hayashi–Markov Decomposition

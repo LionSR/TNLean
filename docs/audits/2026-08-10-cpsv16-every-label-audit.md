@@ -196,14 +196,14 @@ the printed statement.
 | Proposition 2.7 | none since the nonzero-coefficient convention; anchor on `thm:cpsv_bnt_characterization` | `thm:cpsv_bnt_characterization` |
 | Theorem 2.10 | none since the nonzero-coefficient convention; anchor on `thm:cpgsv_multiblock_ft_source` | `thm:cpgsv_multiblock_ft_source` |
 | Corollary 2.11 | none since the nonzero-coefficient convention; anchor on `thm:cpgsv_equal_case_source` | `thm:cpgsv_equal_case_source` |
-| Theorem 3.8 | `thm:cpsv_theorem_zcl_pure_status` | positive-gap and multiplicity-one results in Chapter 26 |
-| Theorem 3.10 | `thm:cpsv_theorem_zcl_pure_status` (merged from the former `thm:cpsv_main_mps_status`, which was folded into the Theorem 3.8 node) | corrected representative-level implications in Chapters 26 and 13 |
-| Theorem 3.11 | `thm:cpsv_charact_mps_status` | one-copy and direct-sum structural results in Chapter 26 |
+| Theorem 3.8 | none; anchor on `thm:zcl_iff_rfp` | corrected equivalence for arbitrary weights and multiplicities, `thm:zcl_iff_rfp`; the printed notion of zero correlation length is characterized in `thm:cid_iff_bond_dimension_one` |
+| Theorem 3.10 | none; anchor on `thm:mps_rfp_zcl_nncph` | corrected three-way equivalence for arbitrary weights and multiplicities, `thm:mps_rfp_zcl_nncph` |
+| Theorem 3.11 | none; anchor on `lem:cpsv_rfp_repeated_virtual_copies` | corrected equivalences for virtual copies, `lem:cpsv_rfp_repeated_virtual_copies`, and for a physical summand per block, `thm:cpsv_rfp_physical_summand_blocks` |
 | Corollary 3.12 | none since the nonzero-coefficient convention; anchor on `thm:cpsv_phase_class_residual_isometries` | phase-class residual-isometry results in Chapter 26 |
-| Theorem 4.4 | `thm:cpsv_theorem44_printed_status` | the adopted one-site presentation gives the proved equivalence of clauses (i) and (ii); equivalence with clause (iii), the repeated-copy density formula, remains open, while the bare global-family equation is tracked as a distinct weaker reading in Chapter 21 |
-| Proposition 4.5 | `thm:cpsv_prop45_printed_status`; `thm:cpsv_prop45_limit_counterexample` | monotonicity and finite-chain bounds remain separate proved results; the unrestricted limit clause is formally refuted by the parity MPDO |
+| Theorem 4.4 | none; summarized in the remark `rem:cpsv_theorem44` | the adopted one-site presentation gives the proved equivalence of clauses (i) and (ii); clause (i) implies clause (iii), the repeated-copy density formula, whose converse is refuted by `lem:cpsv_prfp_product_state_counterexample`, while the bare global-family equation is tracked as a distinct weaker reading in Chapter 21 |
+| Proposition 4.5 | none; summarized in the remark `rem:cpsv_prop45`; `thm:cpsv_prop45_limit_counterexample` | monotonicity and finite-chain bounds remain separate proved results; the unrestricted limit clause is formally refuted by the parity MPDO |
 | Theorem 4.9 | `thm:cpsv_theorem49_printed_status`; `thm:mpdo_sal_zcl_bnt_sector_structure`; `thm:mpdo_theorem49_iv_to_v_counterexample` | completed implications; the ambient counterexample is in biCF and refutes the printed representativewise assertion in (ii)$\Rightarrow$(iv), while the exact repeated-copy capstone refutes literal (iv)$\Rightarrow$(v) |
-| Theorem 4.14 | `thm:cpsv_theorem414_printed_status` | algebra equivalence and corrected active-support fusion equivalence |
+| Theorem 4.14 | none; anchor on `thm:mpdo_cpsv_bnt_rfp_equivalence` | algebra equivalence and corrected active-support fusion equivalence |
 | Lemma A.5 | none since the nonzero-coefficient convention; anchor on `thm:bounded_power_sum_multiset` | `thm:bounded_power_sum_multiset` |
 | Corollary A.6 | none since the nonzero-coefficient convention; anchor on `cor:sector_bnt_proportional_unitary_sector_match` | unitary refinements in Chapter 11 |
 | Proposition C.14 | none since the printed-status stub `thm:cpsv_prop_c14_printed_status` was removed as redundant; anchor on `thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal` | `thm:mpdo_canonical_bnt_proportional_sectors_zcl_sal` |

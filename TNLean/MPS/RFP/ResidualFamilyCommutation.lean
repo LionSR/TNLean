@@ -533,8 +533,8 @@ Appendix B, lines 1305--1307.
 
 **Scope restriction (multiplicity-one distinct sectors):** the theorem treats
 the direct sum of the BNT basis tensors, with one copy of each distinct
-sector. Repeated copies and arbitrary raw sector weights remain outside this
-statement; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
+sector. The parent interaction of a tensor with repeated copies and arbitrary
+weights is the same; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`. -/
 theorem rfp_implies_nncph_basisDirectSum
     (hCF : IsLeftCanonicalBNTPresentation P)
     (hRFP : IsTransferIdempotent (directSumTensor P.basis))

@@ -25,8 +25,8 @@ basis sectors of a BNT canonical form.
 
 **Scope restriction (multiplicity-one distinct sectors):** the ground-space theorems treat
 the direct sum of the BNT basis tensors, with one copy of each distinct sector.
-Repeated copies and arbitrary raw sector weights remain outside these
-statements; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
+`IsBNTSectorPresentation.tfae_isTransferIdempotent_zcl_nncph` extends them to arbitrary
+weights and multiplicities; see `docs/paper-gaps/cpsv16_nncph_ground_state_scope.tex`.
 
 ### References
 
