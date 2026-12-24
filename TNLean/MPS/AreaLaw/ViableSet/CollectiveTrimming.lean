@@ -235,9 +235,12 @@ theorem isCloseTo_leftSupportSubmodule_chainTrimSubspace {b : ℕ} {ξ δ : ℝ}
         (chainTrimSubspace ξ (fun k ↦ (u k : LeftBlockVector L q i)) :
           Set (LeftBlockVector L q i))) T := by
   rw [isCloseTo_leftSupportSubmodule_iff] at hT ⊢
-  refine Entropy.isCloseTo_prodExt_trimSubspace (blockCut_mono L i) hξ u hT ?_
-  rintro _ ⟨t, ht, rfl⟩ j hj
-  exact (rank_cutEnvVector_blockSplit (by omega) t).trans_le (hb t ht (j + 1) j.succ_pos (by omega))
+  refine (Entropy.isCloseTo_prodExt_trimSubspace (b := b) (blockCut_mono L i) hξ u hT ?_).of_le ?_
+  · rintro _ ⟨t, ht, rfl⟩ j hj
+    exact (rank_cutEnvVector_blockSplit (by omega) t).trans_le
+      (hb t ht (j + 1) j.succ_pos (by omega))
+  · have := mul_nonneg hξ.le (Real.sqrt_nonneg (((i - 1 : ℕ) : ℝ) * b))
+    linarith
 
 /-- **Lemma `lem:trimming` on the chain, Schmidt ranks** (arXiv:1602.08828v2,
 `local_alg_arxiv_v2.tex`, lines 662–663 and 690–692). Each trimmed vector of an orthonormal basis

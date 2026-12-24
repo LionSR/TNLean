@@ -194,11 +194,11 @@ theorem isCloseTo_prodExt_intervalTrimSubspace_of_reference
   have hback := htrim.trans hUGmap (by positivity)
   have herror :
       2 * (2 * (delta + epsilon) +
-        2 * (xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ))) + epsilon) ≤
+        xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D ^ 2 : ℕ)) + epsilon) ≤
       4 * delta + 6 * epsilon +
         4 * xi * Real.sqrt (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2) := by
     push_cast
-    exact le_of_eq (by ring)
+    nlinarith [mul_nonneg hxi.le (Real.sqrt_nonneg (((r - p - 1 : ℕ) : ℝ) * (D : ℝ) ^ 2))]
   exact hback.of_le herror
 
 /-- The reference-space interval trimming bound in the actual tensor
