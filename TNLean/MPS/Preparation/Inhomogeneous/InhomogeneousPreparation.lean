@@ -39,11 +39,10 @@ depending only on `d` and `D`, and its error against `|φ_N⟩` is exactly `ε(�
 partial isometry and the block unitaries implement isometric extensions of it; that case, and
 the preparation under the approximation hypothesis, are in
 `TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation`. The source states a total depth
-`O(log(N/ε))`; the bound `C L` gives this depth when `L = O(log(N/ε))`. The choice of block
-lengths for a requested accuracy is not formalized.
-`TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence` proves depth `O(L_N)` with errors
-tending to zero for sequences with a positive logarithmic lower bound on block lengths, preparing
-the finitely many short rings exactly.
+`O(log(N/ε))`; the bound `C L` gives this depth when `L = O(log(N/ε))`. Sequences with
+`L_N = O(log N)` and errors tending to zero are treated in
+`TNLean.MPS.Preparation.Inhomogeneous.OptimalBlockThreshold`, and a requested accuracy under a
+uniform decay rate in `TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence`.
 
 The error is `ε(φ, ψ) = 1 - |⟨φ|ψ⟩|` of normalized vectors, as displayed in arXiv:2307.01696,
 paragraph "Preliminaries".

@@ -2762,8 +2762,8 @@ operators on the configurations. The scope of the local channel model relative t
   The sector count `b`, sector bond dimensions `Dj`, embeddings `ι`, complex
   weights `μ`, and density matrices `σ` may vary with `N` and across sites.
 - **Source:** Malz–Styliaris–Wei–Cirac, arXiv:2307.01696v2, concluding
-  inhomogeneous long-range remark after eq. (19) (intrinsic sufficient
-  specification of the unspecified inhomogeneous long-range class).
+  inhomogeneous long-range remark after eq. (19) (sufficient condition for
+  the coherent-pair approximation defining that class).
 - **Sanctioned bridges:**
   `MPSPreparation.chainState_ne_zero_of_isInhomogeneousLongRangeSectorMixing`
   (automatic nonvanishing for sufficiently large `N`),
@@ -2780,8 +2780,8 @@ operators on the configurations. The scope of the local channel model relative t
   places every member of `MPSPreparation.IsInhomogeneousLongRangeWindowClass`
   into this class.
 - **Caveat:** this predicate is a quantitative sufficient class, not an
-  equivalence with the source paper's unspecified inhomogeneous long-range
-  remark; no converse (necessity) is asserted, and the class does not cover
+  equivalence with the source paper's class, which is defined by coherent-pair
+  approximation; no converse (necessity) is asserted, and the class does not cover
   chains whose inter-sector mixed maps fail to decay exponentially. See
   `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
@@ -2818,7 +2818,7 @@ operators on the configurations. The scope of the local channel model relative t
   `MPSPreparation.IsInhomogeneousLongRangeSectorMixing` (it requires sitewise
   trace-preserving sectors and uniform fixed-window Choi minorization rather
   than asymptotic transfer convergence), and both are sufficient criteria rather
-  than characterizations of the source paper's unspecified inhomogeneous class.
+  than characterizations of the source paper's inhomogeneous class.
   See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## Efficient approximation of one-dimensional families

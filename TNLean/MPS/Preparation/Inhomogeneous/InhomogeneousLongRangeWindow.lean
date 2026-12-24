@@ -40,10 +40,9 @@ that `InhomogeneousRateObstruction` proves cannot be prepared by unitary circuit
 `O(log(N / ε))` belongs to this class and is therefore prepared with measurements in
 double-logarithmic depth `O(log(log(N / ε) + 1))`.
 
-**Scope restriction (local multi-sector window criterion):** these local fixed-window
-conditions are explicit quantitative sufficient hypotheses specifying a concrete subclass of
-inhomogeneous long-range correlated MPS, not consequences of the single concluding remark of
-arXiv:2307.01696. See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
+These conditions are sufficient for the coherent-pair approximation that defines the
+inhomogeneous long-range class of arXiv:2307.01696, and give it a rate; they are not necessary.
+See `docs/paper-gaps/mswc24_inhomogeneous_long_range.tex`.
 
 ## References
 

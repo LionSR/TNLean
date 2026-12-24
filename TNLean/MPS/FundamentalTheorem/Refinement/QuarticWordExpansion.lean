@@ -464,8 +464,7 @@ end Matrix
 namespace Kraus
 
 /-- The length-`n` word span of a Kraus family `K` equals the `n`-th submodule power of its
-one-step Kraus span `Kraus.wordSpan K 1`. Source context: arXiv:1708.00029, Theorem 4.1;
-`docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. -/
+one-step Kraus span `Kraus.wordSpan K 1`. Source context: arXiv:1708.00029, Theorem 4.1. -/
 theorem wordSpan_eq_pow_one {ι : Type*} {D : ℕ}
     (K : ι → Matrix (Fin D) (Fin D) ℂ) :
     ∀ n : ℕ, Kraus.wordSpan K n = (Kraus.wordSpan K 1) ^ n
