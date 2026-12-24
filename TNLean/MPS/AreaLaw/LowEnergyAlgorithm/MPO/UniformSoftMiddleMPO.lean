@@ -22,6 +22,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.RetainedCoreFamilies
 import TNLean.MPS.Operator.Periodic.TraceChainOperator
 import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # A common middle approximation before the estimated energy
@@ -522,13 +523,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
     let D := (q * k) ^ (18 * ell + 2 * (k / ell))
     let beta := fun _ : Fin L ↦ Fin q
     let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-    let T := U.trans Phi.symm
-    let Tm := T.trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N ≤ (m * k + 1) * D ^ 2 ∧
       (∀ i, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
@@ -539,18 +534,18 @@ theorem exists_common_physical_polynomial_closing_family_fin
         ManyBody.IsSupportedOn PR (interval L (b + 2 * ell) L) →
         let H := ∑ i, Sum.elim (Sum.elim WL WR) ![PL, Pmid z, PR] i
         ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-        ∃ M : Fin N → Matrix (ManyBody.ComplConfig beta J)
-            (ManyBody.ComplConfig beta J) ℂ,
+        ∃ M : Fin N → Matrix ({v // v ∉ J} → Fin q)
+            ({v // v ∉ J} → Fin q) ℂ,
           Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau ∧
           Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
               Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q) (Polynomial.aeval H Q) ∘L
               Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
             ∑ i, TensorProduct.mapL
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig beta J) (W i))
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W i))
               (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                (n := ManyBody.ComplConfig beta J) (M i)) := by
+                (n := {v // v ∉ J} → Fin q) (M i)) := by
   classical
-  intro Ksites eK Cpoly Pmid J eJ D beta tau U Phi T Tm
+  intro Ksites eK Cpoly Pmid J eJ D beta tau Tm
   have hnodes := exists_common_physical_closing_nodes_family_fin
     (L := L) (q := q) (ell := ell) (a := a) (b := b) (B := B) (k := k)
     WL WR hleft hright hab hb hell hq hk Acore
@@ -594,8 +589,7 @@ theorem exists_common_physical_polynomial_closing_family_fin
       (fun s : Fin (m * k + 1) ↦ (s.val : ℂ)) r))
   have hmatrix : Polynomial.aeval H Q = (∑ i, M i ⊗ₖ W i).submatrix tau tau :=
     hinterp'.trans hnode
-  exact ⟨M, hmatrix, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-    tau M W (Polynomial.aeval H Q) hmatrix⟩
+  exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hmatrix⟩
 
 end TNLean.MPS.AreaLaw
 

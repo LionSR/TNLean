@@ -341,9 +341,7 @@ theorem soft_ld_tree_good_of_word_families {L q : ℕ} {etaLD w beta : ℝ} {Dre
       hpk hkr hD2 hs hc1 hsc (G etaJ) (G (etaJ - 3 * w)) Thi Tlo
       (spectralSpanLE_ne_bot_nonneg hRaw (by linarith only [hbuffer, hw]))
       le_rfl hupper hlower hDelta htrade.le (F Jidx)
-      (fun pow Ssub delta hS hdelta ↦ by
-        rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
-        exact (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
+      (fun pow Ssub delta hS hdelta ↦ (himprove pow Ssub delta hS hdelta).2) S1 S2 hS1' hS2' hd1 hd2
     have hdimThi : Module.finrank ℂ (Thi.map RC.toLinearEquiv.toLinearMap) ≤ rG := by
       rw [LinearEquiv.finrank_map_eq]
       have hThi := hupper.finrank_le (by norm_num)

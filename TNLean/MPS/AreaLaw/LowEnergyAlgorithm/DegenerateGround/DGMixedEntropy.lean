@@ -52,31 +52,6 @@ private lemma ne_bot_of_trace_one_range_le {α : Type*} [Fintype α] [DecidableE
     rw [map_zero]; exact LinearMap.ext fun x ↦ (Submodule.mem_bot ℂ).mp (hbot ▸ hsupp ⟨x, rfl⟩))
   rw [hρ0, Matrix.trace_zero] at hρ1; exact zero_ne_one hρ1
 
-private noncomputable def actualRegionSplit
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)] (J : Finset V) :
-    EuclideanSpace ℂ ((v : V) → β v) ≃ₗᵢ[ℂ]
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β J) ⊗[ℂ]
-        EuclideanSpace ℂ (ManyBody.ComplConfig β J)) :=
-  ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-      ((ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _))).trans
-    ((EuclideanSpace.basisFun (ManyBody.ComplConfig β J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig β J) ℂ)).repr.symm).trans
-    (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ (ManyBody.ComplConfig β J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β J)))
-
-private theorem actualRegionSplit_symm_eq
-    {V : Type*} [Fintype V] [DecidableEq V]
-    (β : V → Type*) [∀ v, Fintype (β v)] [∀ v, DecidableEq (β v)]
-    (J : Finset V) (ψ : EuclideanSpace ℂ ((v : V) → β v)) :
-    (Submodule.euclideanTensorEquiv (ManyBody.RegionConfig β J) (ManyBody.ComplConfig β J)).symm
-      (actualRegionSplit β J ψ) =
-      LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ (ManyBody.cutEquiv β J) ψ := by
-  let σ := ManyBody.RegionConfig β J; let γ := ManyBody.ComplConfig β J
-  change (Submodule.euclideanTensorEquiv σ γ).symm (TensorProduct.commIsometry ℂ
-    (EuclideanSpace ℂ γ) (EuclideanSpace ℂ σ) (Submodule.euclideanTensorEquiv γ σ _)) = _
-  rw [Submodule.euclideanTensorEquiv_symm_comm]; ext ⟨a, b⟩; rfl
-
 private theorem maximallyMixed_mutualInformation_of_interval_bound {L q : ℕ}
     (G : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (hG : G ≠ ⊥) (M : ℝ)
     (hInt : ∀ (ρ : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) (hρ : ρ.PosSemidef), ρ.trace = 1 →
@@ -146,10 +121,9 @@ theorem exists_physical_dg_interval_mixed_entropy_bound :
   obtain ⟨C, hC, hbound⟩ := exists_physical_dg_interval_probability_entropy_bound
   refine ⟨C, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g J ρ hρ hρ1 hsupp
-  let beta := fun _ : Fin L ↦ Fin q
   obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-    (ManyBody.cutEquiv beta J) (actualRegionSplit beta J) (actualRegionSplit_symm_eq beta J)
-    G hρ hρ1 hsupp
+    (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
+    (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) G hρ hρ1 hsupp
   exact hentropy.trans_le (hbound L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma hmu hnu hmunu hgap
     _ hp hsum fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)
 
@@ -307,10 +281,9 @@ theorem exists_uniform_bandwidth_low_density_mixed_regional_entropy :
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · by_cases hveta : v ≤ etaLD
-    · let beta := fun _ : Fin L ↦ Fin q
-      obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
-        (ManyBody.cutEquiv beta J) (actualRegionSplit beta J) (actualRegionSplit_symm_eq beta J)
-        (G (etaLD - v)) hρ hρ1 hsupp
+    · obtain ⟨hp, hsum, hentropy, htailOfViable⟩ := Submodule.mixed_cut_spectral_probability
+        (ManyBody.cutEquiv (fun _ ↦ Fin q) J) (Entropy.regionTensorCoordinates q J)
+        (fun _ ↦ LinearIsometryEquiv.symm_apply_apply _ _) (G (etaLD - v)) hρ hρ1 hsupp
       exact hentropy.trans_le (hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
         (ne_bot_of_trace_one_range_le hρ1 hsupp) _ hp hsum
         fun delta S R _ hR hS ↦ (htailOfViable delta S R hR hS).2)

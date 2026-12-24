@@ -11,6 +11,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDen
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.SoftTruncation.SoftFamilyResiduals
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.UniformPhysicalSoftImprovingFamily
 import QICLean.Spectral.Perturbation.ResidualComparison
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # An efficient soft improving family for low-density spectra
@@ -349,12 +350,7 @@ theorem exists_efficient_soft_low_density_family
     let beta := fun _ : Fin (N + 1) ↦ Fin q
     let midConfig := ManyBody.RegionConfig beta J
     let extConfig := ManyBody.ComplConfig beta J
-    let split := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-    let Tm := ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split).trans
-      ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-        (EuclideanSpace.basisFun midConfig ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ extConfig)
-        (EuclideanSpace ℂ midConfig))
+    let Tm := Entropy.regionTensorCoordinates q J
     let heatWeight := t * (2 : ℝ) ^ (m + 1)
     let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
     let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
@@ -439,7 +435,7 @@ theorem exists_efficient_soft_low_density_family
   intro resultType
   unfold resultType
   intro Msoft D Sbulk cuts A crossings Y Ksites eK J eJ
-    beta midConfig extConfig split Tm heatWeight clusterBase order bond
+    beta midConfig extConfig Tm heatWeight clusterBase order bond
   with_reducible_and_instances
     obtain ⟨e, x, E, hx, hxe, he, hE0, hE4, hground, bH, aH, hEigH, Acore, C, hrest⟩ :=
       exists_soft_low_density_polynomial_core q ell m k t xi hq hell hm hk hscale hxi
@@ -479,9 +475,13 @@ theorem exists_efficient_soft_low_density_family
     dsimp only [c1]
     linarith only [hxi, hE4, hmuE, hw, h3w, hUt, hC0, hMs]
   refine ⟨Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le, hHi, hLo, ?_⟩
-  with_reducible_and_instances
-    exact soft_low_density_chebyshev_viability split Ghat hGhat W hpoly c0 c1 (Msoft + xi)
-      hsep hupper hNorm
+  obtain ⟨_, _, _, _, _, hview⟩ := exists_chebyshev_nested_viability_of_polynomial_family
+    (degree := k) Ghat hGhat hGhat.eigenvectorBasis hGhat.eigenvalues
+    hGhat.toEuclideanCLM_eigenvectorBasis W (Entropy.regionTensorCoordinates q J)
+    (fun Q hQ ↦ (hpoly Q hQ).imp fun M hM ↦
+      Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM)
+    c0 c1 (Msoft + xi) hsep hupper hNorm
+  exact hview
 
 end EfficientSoftLowDensityFamily
 

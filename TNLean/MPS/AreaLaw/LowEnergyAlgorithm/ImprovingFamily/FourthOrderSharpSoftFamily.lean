@@ -258,12 +258,7 @@ theorem fourthOrder_soft_family_core
         let beta := fun _ : Fin (N + 1) ↦ Fin q
         let midConfig := ManyBody.RegionConfig beta J
         let extConfig := ManyBody.ComplConfig beta J
-        let split := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-        let Tm := ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split).trans
-          ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-            (EuclideanSpace.basisFun midConfig ℂ)).repr.symm).trans
-          (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ extConfig)
-            (EuclideanSpace ℂ midConfig))
+        let Tm := Entropy.regionTensorCoordinates q J
         let heatWeight := t * (2 : ℝ) ^ (m + 1)
         let clusterBase := 2 * (Real.exp (1 / 3 : ℝ) - 1)
         let order := max 1 ⌈(Real.log (max 1 ((N : ℝ) ^ 2)) -
@@ -354,7 +349,7 @@ theorem fourthOrder_soft_family_core
   refine ⟨hell100, hxi_pos, hDexp, hMxi, ?_⟩
   intro N a b hab hb Φ h0 h1 resultType
   unfold resultType
-  intro Sbulk cuts A crossings Y Ksites eK J eJ beta midConfig extConfig split Tm
+  intro Sbulk cuts A crossings Y Ksites eK J eJ beta midConfig extConfig Tm
     heatWeight clusterBase order bond
   have hbond_bound := (fourthOrder_cluster_order_and_bond (N := N) hq hw hw1 hetaMax).2
   refine ⟨hbond_bound, ?_⟩

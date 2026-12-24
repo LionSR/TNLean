@@ -20,6 +20,7 @@ import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalPolynomialTensorFamily
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Bandwidth-uniform low-density improving families, dimension, and entropy
@@ -109,14 +110,7 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
       Real.log (D : ℝ) ≤
         22 * (6 + 2 * Real.log (A + 2)) * ((A + 1) * v ^ 3 / g + etaLD * v) ∧
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EM := EuclideanSpace ℂ (J → Fin q)
       let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
       ∃ F : Fin (D ^ 2) → EM →L[ℂ] EM,
@@ -152,7 +146,7 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
   have htrade := hparamsMi.2.2.2.2
   have hell1 : 1 ≤ ell := (by decide : 1 ≤ 21).trans hell
   refine ⟨hell, hlogD, ?_⟩
-  intro J beta tau U Phi Tm EM EE
+  intro J Tm EM EE
   have hnu : 0 ≤ nu := by dsimp only [nu]; positivity
   by_cases hshort : r - p ≤ 4 * ell
   · have hJ : J.card ≤ 4 * ell := (card_interval_le (L := L) p r).trans hshort
@@ -260,7 +254,7 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
     have hR : 0 < 7 * (ell : ℝ) - (E0 + eta - 2 * w) := by linarith only [hupper, hw]
     have hRup : 7 * (ell : ℝ) - (E0 + eta - 2 * w) ≤ 7 * (ell : ℝ) := by
       linarith only [hE0, hbuffer, hw]
-    have hwords := ALVV.soft_low_density_chebyshev_word_power_viability tau _ hClip W
+    have hwords := ALVV.soft_low_density_chebyshev_word_power_viability J _ hClip W
       (fun Q hQ ↦ (hdecomp Q hQ).imp fun _ hM ↦ hM.1)
       (E0 + eta - 2 * w) (E0 + eta - w) (7 * (ell : ℝ))
       (by linarith only [hw]) hupper hnorm
@@ -320,14 +314,7 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
       let hRaw : H.IsHermitian :=
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       let EM := EuclideanSpace ℂ (J → Fin q)
@@ -351,7 +338,7 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
   have hK : 0 < K := by dsimp only [K]; positivity
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw
-    J beta tau U Phi Tm G EM EE b g u
+    J Tm G EM EE b g u
   let : Nonempty (Fin L → Fin q) := config
   let m := q * ⌈Real.exp 100⌉₊
   obtain ⟨hqm, hm, hlogm, hlogmup⟩ := Real.regularized_filter_count_base_bounds q hq
@@ -501,14 +488,7 @@ theorem exists_uniform_bandwidth_low_density_minimum_dimension :
       let hRaw : H.IsHermitian :=
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun j _ ↦ h0 j)).isHermitian
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       let EM := EuclideanSpace ℂ (J → Fin q)
@@ -523,7 +503,7 @@ theorem exists_uniform_bandwidth_low_density_minimum_dimension :
   obtain ⟨Kc, hKc, hcapped⟩ := exists_uniform_bandwidth_low_density_minimum_dimension_capped
   refine ⟨1500 * Kc, by positivity, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw
-    J beta tau U Phi Tm G EM EE V
+    J Tm G EM EE V
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · by_cases hveta : v ≤ etaLD
@@ -801,14 +781,7 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
       let G := fun eta : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
       let V := 1 + Real.log (q : ℝ) + Real.log (1 + 1 / v) + Real.log (1 + etaLD)
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+      let Tm := Entropy.regionTensorCoordinates q J
       let EE := EuclideanSpace ℂ ({x // x ∉ J} → Fin q)
       G (etaLD - v) ≠ ⊥ →
       ∀ probability : Fin (Fintype.card (J → Fin q)) → ℝ,
@@ -832,7 +805,7 @@ theorem exists_uniform_bandwidth_low_density_probability_entropy :
   let Kcap : ℝ := 16 * Kc + 14872 * cA * (A + 1) * 102 ^ 3 + 54
   have hKcap : 0 < Kcap := by dsimp only [Kcap]; positivity
   refine ⟨1500 * Kcap, by positivity, ?_⟩
-  intro etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1 config H hRaw J G V beta tau U Phi Tm EE
+  intro etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1 config H hRaw J G V Tm EE
     hinner probability hp hsum htailOfViable
   let : Nonempty (Fin L → Fin q) := config
   let b := min v (etaLD / 2)
@@ -952,19 +925,10 @@ theorem exists_uniform_bandwidth_low_density_regional_entropy :
   let : Nonempty (Fin L → Fin q) := config
   by_cases hq2 : 2 ≤ q
   · by_cases hveta : v ≤ etaLD
-    · let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
+    · let Tm := Entropy.regionTensorCoordinates q J
       obtain ⟨hp, hsum, hentropy, htailOfViable⟩ :=
         Submodule.unit_cut_spectral_probability Tm (G (etaLD - v)) ψ hψG hψ
-      have hactual := (Submodule.actualRegionSplit_marginal_and_entropy
-        (n := fun _ : Fin L ↦ q) J ψ).2
-      rw [← hactual, hentropy]
+      rw [← Entropy.vonNeumannEntropy_regionTensorCoordinates J ψ, hentropy]
       exact hbound etaLD hLD L q p r v hq2 hpr hrL hv hveta Φ h0 h1
         ((Submodule.ne_bot_iff _).mpr ⟨ψ, hψG, fun hz ↦ by
           rw [hz, norm_zero] at hψ; norm_num at hψ⟩) _ hp hsum htailOfViable

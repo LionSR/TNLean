@@ -142,17 +142,9 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
       let hRaw : H.IsHermitian :=
         (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
       let G := fun c : ℝ ↦ Submodule.spectralSpanLE
         hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + c)
-      let e := Tm.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({x // x ∉ J} → Fin q)).symm
+      let e := Entropy.regionConfigurationSplit q J
       let b := min v (etaLD / 2)
       let g := min (b / 6) 1
       let u := 1 + Real.log (q : ℝ) + Real.log (1 / g) + Real.log (1 + etaLD)
@@ -175,7 +167,7 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
   have hK : 0 < K := by dsimp only [K]; positivity
   refine ⟨K, hK, ?_⟩
   intro etaLD hLD L q p r v hq hpr hrL hv Φ h0 h1 config H hRaw
-    J betaCoord tau U Phi Tm G eCoord b g u delta hdelta hdelta1 a ψ hψG hψ
+    J G e b g u delta hdelta hdelta1 a ψ hψG hψ
   let : Nonempty (Fin L → Fin q) := config
   have hb : 0 < b := lt_min hv (by positivity)
   have hbcap : b ≤ etaLD / 2 := min_le_right _ _
@@ -222,7 +214,7 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
     let D1 : ℕ := (q * ell ^ 2) ^ (22 * ell)
     have hvec : ∃ φ : EuclideanSpace ℂ (Fin L → Fin q), ‖φ‖ = 1 ∧
         1 - eps ≤ ‖⟪φ, ψ⟫_ℂ‖ ∧
-        Matrix.schmidtRank (WithLp.ofLp (eCoord φ)) ≤ Module.finrank ℂ W0 * D1 ^ 2 := by
+        Matrix.schmidtRank (WithLp.ofLp (e φ)) ≤ Module.finrank ℂ W0 * D1 ^ 2 := by
       by_cases hshort : r - p ≤ 4 * ell
       · have hJ : J.card ≤ 4 * ell := (card_interval_le (L := L) p r).trans hshort
         refine ⟨ψ, hψ, ?_, (Matrix.schmidtRank_le_left _).trans
@@ -281,17 +273,8 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         obtain ⟨hdim, hVinner⟩ := Submodule.viable_enlargement_of_close_nested_targets
           _ (G eta1) (G (etaLD - b)) (G (etaLD - v)) Tlo Thi W0 Aops eps _
           heps heps1 (hG (by linarith only [hbv])) hW0 hupperRaw hlowerRaw hDelta himprove
-        have hcomp : eCoord.trans (Submodule.euclideanTensorEquiv
-            (J → Fin q) ({x // x ∉ J} → Fin q)) = Tm := by
-          dsimp only [eCoord]
-          rw [← LinearIsometryEquiv.trans_assoc, LinearIsometryEquiv.symm_trans_self,
-            LinearIsometryEquiv.trans_refl]
-        have hVcoord : Submodule.IsViable (F := EE) (eps / 2) V
-            ((G (etaLD - v)).map (eCoord.trans (Submodule.euclideanTensorEquiv
-              (J → Fin q) ({x // x ∉ J} → Fin q))).toLinearEquiv.toLinearMap) := by
-          rw [hcomp]; exact hVinner
         obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
-          hVcoord.exists_unit_schmidtRank_le_of_equiv eCoord
+          Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv e hVinner
             (by linarith only [heps1]) hψG hψ
         refine ⟨φ, hφ, ?_, hrank.trans ?_⟩
         · have hx0 : 0 ≤ ‖⟪φ, ψ⟫_ℂ‖ := norm_nonneg _
@@ -317,8 +300,8 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
     have hcost : 0 ≤ K *
         (u ^ 3 / g + etaLD * u + (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) * u) *
           (1 + Real.log a) := by positivity
-    have hrank : Matrix.schmidtRank (WithLp.ofLp (eCoord ψ)) ≤ 1 := by
-      have h := Matrix.schmidtRank_le_left (WithLp.ofLp (eCoord ψ))
+    have hrank : Matrix.schmidtRank (WithLp.ofLp (e ψ)) ≤ 1 := by
+      have h := Matrix.schmidtRank_le_left (WithLp.ofLp (e ψ))
       simpa only [Fintype.card_fun, Fintype.card_fin, one_pow] using h
     refine ⟨ψ, hψ, ?_, ?_⟩
     · have hi : ‖⟪ψ, ψ⟫_ℂ‖ = 1 := by norm_num [inner_self_eq_norm_sq_to_K, hψ]

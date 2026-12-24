@@ -376,7 +376,6 @@ theorem valid_oracle_dg_tree_good {L q : ℕ} {γ beta : ℝ}
             (interval L a b)).toLinearEquiv.toLinearMap) := by
       intro Ssub delta hS hdelta
       rw [iSup_map_wordFamily]
-      rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
       have h1imp := (himprove 1 Ssub delta hS hdelta).2
       rw [pow_one] at h1imp
       exact h1imp

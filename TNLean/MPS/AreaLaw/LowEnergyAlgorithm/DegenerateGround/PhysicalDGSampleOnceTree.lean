@@ -444,12 +444,10 @@ private theorem physical_dg_sampleOnce_fixed_child_failure
   rw [show (200 * tau) / 200 = tau by ring] at hTG hGT
   obtain ⟨hTU, hUT⟩ := htargets T hGT hTG
   have hA := isCloseTo_prodExt_iSup_map_of_tensor_decomposition_sharp (interval L p endR) hDelta0
-    T F Rop Kphys hdec (by rw [Entropy.regionTensorCoordinates_eq_exteriorFirst]; rfl)
-    hKT hKTo hlow hhigh
+    T F Rop Kphys hdec rfl hKT hKTo hlow hhigh
   have hdimT' : Module.finrank ℂ T = rG := by with_reducible exact hdimT.trans hrGeq.symm
   refine ⟨T, N, F, hDEq ▸ hNraw, hdimT', hTG, hGT, hTU, hUT, ?_, ?_⟩
   · intro power S delta hS hdelta1
-    rw [Entropy.regionTensorCoordinates_eq_exteriorFirst] at hS ⊢
     exact hDEq ▸ hwords power S delta hS hdelta1
   intro xi hxi hxiMax mid hpm hmr S1 S2 hS1 hS2 hd1 hd2
   let split := Entropy.regionConfigurationSplit q (interval L p endR)

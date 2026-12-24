@@ -12,6 +12,7 @@ import TNLean.Algebra.InstanceShortcuts
 import TNLean.Algebra.IrreducibleIntertwiner
 import TNLean.Algebra.IsingCrossingCoefficients
 import TNLean.Algebra.OrthogonalSectors
+import TNLean.Algebra.RegionTensorCoordinates
 import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 import TNLean.MPS.AreaLaw.Approximation.StripApproximation
 import TNLean.MPS.AreaLaw.Chain.TwoCutEdgeSupports
@@ -3001,6 +3002,7 @@ import TNLean.PEPS.Graph.Region.EdgeMapSubgraph
 import TNLean.PEPS.Graph.Region.EdgeScalarSolve
 import TNLean.PEPS.Graph.Region.InjectiveRegion
 import TNLean.PEPS.Graph.Region.OnSiteOperator
+import TNLean.PEPS.Graph.Region.RegionBonds
 import TNLean.PEPS.Graph.Region.SquareLatticeConnectivity
 import TNLean.PEPS.Graph.Region.SquareLatticeEdgeCount
 import TNLean.PEPS.Graph.Torus.KitaevPeriodicTiling

@@ -73,12 +73,7 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
   let J := interval L p0 r0
   let midConfig := J → Fin q
   let extConfig := {v // v ∉ J} → Fin q
-  let split := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)
-  let Tm := ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split).trans
-    ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-      (EuclideanSpace.basisFun midConfig ℂ)).repr.symm).trans
-    (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ extConfig)
-      (EuclideanSpace ℂ midConfig))
+  let Tm := Entropy.regionTensorCoordinates q J
   let _ : Nonempty (Fin L → Fin q) :=
     ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
   let hRaw : Φ.hamiltonian.IsHermitian :=
@@ -252,12 +247,7 @@ theorem soft_ld_tree_window_closeness_and_viability
     let J := interval L p0 r0
     let midConfig := J → Fin q
     let extConfig := {v // v ∉ J} → Fin q
-    let split := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)
-    let Tm := ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ split).trans
-      ((EuclideanSpace.basisFun extConfig ℂ).tensorProduct
-        (EuclideanSpace.basisFun midConfig ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ extConfig)
-        (EuclideanSpace ℂ midConfig))
+    let Tm := Entropy.regionTensorCoordinates q J
     let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, lt_of_lt_of_le (by decide : 0 < 2) hq⟩⟩
     ∃ (Thi Tlo : Submodule ℂ (EuclideanSpace ℂ (Fin L → Fin q))) (Delta : ℝ),
       0 ≤ Delta ∧ Tlo ≤ Thi ∧
@@ -278,7 +268,7 @@ theorem soft_ld_tree_window_closeness_and_viability
           Submodule.IsViable (F := EuclideanSpace ℂ extConfig)
             (Delta ^ pow / (1 - delta) ^ 2) grow
             (Tlo.map Tm.toLinearEquiv.toLinearMap) := by
-  intro ell k Dc Dsingle J midConfig extConfig split Tm config
+  intro ell k Dc Dsingle J midConfig extConfig Tm config
   have : Nonempty (Fin L → Fin q) := config
   by_cases h3w : 3 * w ≤ eta
   · let g := min w 1
@@ -337,7 +327,7 @@ theorem soft_ld_tree_window_closeness_and_viability
         exact hLo_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hP0 hL1) two_pos.le).trans
           (by norm_num)),
       hstrict, ?_⟩
-    exact soft_low_density_chebyshev_word_power_viability split Ghat hGhat W hpoly c0 c1
+    exact soft_low_density_chebyshev_word_power_viability J Ghat hGhat W hpoly c0 c1
       (Msoft + xi) hsep hend hNorm
   · push Not at h3w
     exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w Tm W
@@ -428,7 +418,7 @@ theorem exists_long_interval_fourthOrder_soft_ld_word_family
       simpa only [max_eq_right (one_le_pow₀ (by omega : 1 ≤ bond + 2))] using hWbond_max
     refine ⟨n, W, hnD, hWbond, ?_⟩
     unfold IsSoftLDLongIntervalWordFamily
-    intro g' ell' m' t' k' Dc' Dsingle' Msoft' xi' J' midConfig' extConfig' split' Tm'
+    intro g' ell' m' t' k' Dc' Dsingle' Msoft' xi' J' midConfig' extConfig' Tm'
       config hRaw G
     have : Nonempty (Fin (N + 1) → Fin q) := config
     refine ⟨a, b, hab, hb, ?_⟩

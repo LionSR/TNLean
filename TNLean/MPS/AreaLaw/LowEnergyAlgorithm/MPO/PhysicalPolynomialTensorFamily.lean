@@ -13,6 +13,7 @@ import QICLean.ManyBody.Sites.Twirl
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.PhysicalIntervalTransport
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.RegionalFactors.RegionalMiddleFactors
 import QICLean.Spectral.LowEnergy.ChebyshevViability
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Tensor decompositions of a common physical polynomial family
@@ -68,38 +69,6 @@ private theorem intertwining_of_conjugation
   rw [Tm.symm_apply_apply] at hx
   exact hx
 
-/-- Passing from a reindexed Kronecker-sum identity to both middle-first
-intertwining and middle-first conjugation on opaque index types avoids
-unfolding concrete configuration spaces during elaboration. Supporting ALVV,
-arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
-private theorem toEuclideanCLM_middleFirst_intertwining_and_conjugation
-    {Z X Y ι : Type*} [Fintype Z] [Fintype X] [Fintype Y] [Fintype ι]
-    [DecidableEq Z] [DecidableEq X] [DecidableEq Y]
-    (e : Z ≃ X × Y) (A : ι → Matrix X X ℂ) (B : ι → Matrix Y Y ℂ)
-    (P : Matrix Z Z ℂ) (hP : P = (∑ i, A i ⊗ₖ B i).submatrix e e) :
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e
-    let Phi := ((EuclideanSpace.basisFun X ℂ).tensorProduct
-      (EuclideanSpace.basisFun Y ℂ)).repr
-    let T := U.trans Phi.symm
-    let Tm := T.trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ X) (EuclideanSpace ℂ Y))
-    (Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Z) P =
-      (∑ i, TensorProduct.mapL
-        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Y) (B i))
-        (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := X) (A i))) ∘L
-        Tm.toContinuousLinearEquiv.toContinuousLinearMap) ∧
-      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-          Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Z) P ∘L
-          Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
-        ∑ i, TensorProduct.mapL
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Y) (B i))
-          (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := X) (A i)) := by
-  intro U Phi T Tm
-  have hconj := Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-    (Z := Z) (X := X) (Y := Y) (ι := ι) e A B P hP
-  exact ⟨intertwining_of_conjugation Tm _ _ hconj, hconj⟩
-
 /-- The same common physical family gives a middle-first tensor decomposition
 of the conjugated polynomial filter. Its fixed coordinate isometry first
 separates exterior and middle, applies the inverse product orthonormal basis,
@@ -131,20 +100,7 @@ theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
     (show a + ell ≤ b + ell + 1 by omega)
     (show b + ell + 1 ≤ L by omega)
   let D := (q * k) ^ (18 * ell + 2 * (k / ell))
-  let β := fun _ : Fin L ↦ Fin q
-  let tau := (ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)
-  let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-  let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β J) ℂ).tensorProduct
-    (EuclideanSpace.basisFun (ManyBody.RegionConfig β J) ℂ)).repr
-  let T : EuclideanSpace ℂ (Fin L → Fin q) ≃ₗᵢ[ℂ]
-      (EuclideanSpace ℂ (ManyBody.ComplConfig β J) ⊗[ℂ]
-        EuclideanSpace ℂ (ManyBody.RegionConfig β J)) := U.trans Phi.symm
-  let Tm : EuclideanSpace ℂ (Fin L → Fin q) ≃ₗᵢ[ℂ]
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β J) ⊗[ℂ]
-        EuclideanSpace ℂ (ManyBody.ComplConfig β J)) :=
-    T.trans (TensorProduct.commIsometry ℂ
-    (EuclideanSpace ℂ (ManyBody.ComplConfig β J))
-    (EuclideanSpace ℂ (ManyBody.RegionConfig β J)))
+  let Tm := Entropy.regionTensorCoordinates q J
   ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
     N ≤ D ^ 2 ∧
       (∀ r, IsOpenMPS ((b + ell + 1) - (a + ell)) (q * q)
@@ -170,9 +126,9 @@ theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
                   (Polynomial.aeval (∑ a, F a) P) =
               (∑ r, TensorProduct.mapL
                 (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := ManyBody.RegionConfig β J) (W r))
+                  (n := J → Fin q) (W r))
                 (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := ManyBody.ComplConfig β J) (M r))) ∘L
+                  (n := {v // v ∉ J} → Fin q) (M r))) ∘L
                 Tm.toContinuousLinearEquiv.toContinuousLinearMap) ∧
             Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
                 Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
@@ -180,20 +136,18 @@ theorem exists_common_physical_aeval_mpo_middleFirst_family_fin
                 Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
               ∑ r, TensorProduct.mapL
                 (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := ManyBody.RegionConfig β J) (W r))
+                  (n := J → Fin q) (W r))
                 (Matrix.toEuclideanCLM (𝕜 := ℂ)
-                  (n := ManyBody.ComplConfig β J) (M r)) := by
-  intro Ksites eK Mphys Pmid J eJ D β tau U Phi T Tm
+                  (n := {v // v ∉ J} → Fin q) (M r)) := by
+  intro Ksites eK Mphys Pmid J eJ D Tm
   obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_family_fin
       WL WR hleft hright hab hb hell hq hk Mcore hMcore
   refine ⟨N, W, hN, hW, ?_⟩
   intro PL PR hPL hPR F P hP
   obtain ⟨M, hM⟩ := hdecomp PL PR hPL hPR P hP
-  exact ⟨M, hM, toEuclideanCLM_middleFirst_intertwining_and_conjugation
-    (Z := Fin L → Fin q) (X := ManyBody.ComplConfig β J)
-    (Y := ManyBody.RegionConfig β J) (ι := Fin N)
-    tau M W (Polynomial.aeval (∑ a, F a) P) hM⟩
+  have hconj := Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM
+  exact ⟨M, hM, intertwining_of_conjugation Tm _ _ hconj, hconj⟩
 
 end TNLean.MPS.AreaLaw
 
@@ -485,13 +439,7 @@ theorem exists_actual_regional_clipped_polynomial_family_fin
     let D0 := (q * degree) ^ (18 * ell + 2 * (degree / ell))
     let β := fun _ : Fin L ↦ Fin q
     let tau := (ManyBody.cutEquiv β Jtarget).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β Jtarget) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig β Jtarget) ℂ)).repr
-    let T := U.trans Phi.symm
-    let Tm := T.trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig β Jtarget))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β Jtarget)))
+    let Tm := Entropy.regionTensorCoordinates q Jtarget
     ∃ (N : ℕ) (W : Fin N → Matrix (Jtarget → Fin q) (Jtarget → Fin q) ℂ),
       N ≤ D0 ^ 2 * q ^ (2 * (J0 \ Jtarget).card + 2 * (Jtarget \ J0).card) ∧
       ∀ Q : Polynomial ℂ, Q.natDegree ≤ degree →
@@ -502,9 +450,9 @@ theorem exists_actual_regional_clipped_polynomial_family_fin
                 (Polynomial.aeval B Q) ∘L
               Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap =
             ∑ r, TensorProduct.mapL
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig β Jtarget) (W r))
-              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.ComplConfig β Jtarget) (M r)) := by
-  intro k A Cross Y K B J0 D0 β tau U Phi T Tm
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Jtarget → Fin q) (W r))
+              (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := {v // v ∉ Jtarget} → Fin q) (M r)) := by
+  intro k A Cross Y K B J0 D0 β tau Tm
   obtain ⟨N0, W0, hN0, hpoly⟩ :=
     exists_actual_clipped_polynomial_family_fin L q a b ell degree hell hq
       hdegree hab hb Φ e t
@@ -521,11 +469,7 @@ theorem exists_actual_regional_clipped_polynomial_family_fin
     obtain ⟨M, hM⟩ := htransport M0
     have hmatrix : Polynomial.aeval B Q = (∑ r, M r ⊗ₖ W r).submatrix tau tau :=
       hM0.trans hM
-    exact ⟨M, hmatrix, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-      (Z := Fin L → Fin q)
-      (X := ManyBody.ComplConfig β Jtarget)
-      (Y := ManyBody.RegionConfig β Jtarget) (ι := Fin N)
-      tau M W (Polynomial.aeval B Q) hmatrix⟩
+    exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL Jtarget M W hmatrix⟩
 end TNLean.MPS.AreaLaw
 end
 end
@@ -562,63 +506,6 @@ open scoped BigOperators Matrix Kronecker TensorProduct InnerProductSpace
 noncomputable section
 
 namespace TNLean.MPS.AreaLaw
-
-/-- Chebyshev viability of a reindexed Kronecker-sum polynomial family, for
-arbitrary index types. Supporting ALVV, arXiv:1602.08828v2, Proposition 5.7, lines 1311–1333. -/
-private theorem chebyshev_viability_of_kronecker_polynomial_family
-    {σ e m : Type*} [Fintype σ] [DecidableEq σ] [Fintype e]
-    [Fintype m] [DecidableEq m] {N k : ℕ}
-    (tau : σ ≃ e × m) (Hphys : Matrix σ σ ℂ) (W : Fin N → Matrix m m ℂ)
-    (hpoly : ∀ Q : Polynomial ℂ, Q.natDegree ≤ k →
-      ∃ M : Fin N → Matrix e e ℂ,
-        Polynomial.aeval Hphys Q = (∑ r, M r ⊗ₖ W r).submatrix tau tau)
-    (C : ℕ) (hN : N ≤ C) :
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun e ℂ).tensorProduct
-      (EuclideanSpace.basisFun m ℂ)).repr
-    let T : EuclideanSpace ℂ σ ≃ₗᵢ[ℂ]
-        (EuclideanSpace ℂ e ⊗[ℂ] EuclideanSpace ℂ m) := U.trans Phi.symm
-    let Tm : EuclideanSpace ℂ σ ≃ₗᵢ[ℂ]
-        (EuclideanSpace ℂ m ⊗[ℂ] EuclideanSpace ℂ e) :=
-      T.trans (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ e) (EuclideanSpace ℂ m))
-    let HM := EuclideanSpace ℂ m
-    let HE := EuclideanSpace ℂ e
-    let Hspace : Type _ := HM ⊗[ℂ] HE
-    let A : Fin N → HM →L[ℂ] HM := fun r ↦
-      Matrix.toEuclideanCLM (𝕜 := ℂ) (n := m) (W r)
-    let grow : Submodule ℂ HM → Submodule ℂ HM := fun S ↦
-      ⨆ r : Fin N, S.map (A r : HM →ₗ[ℂ] HM)
-    let Hm : Hspace →L[ℂ] Hspace :=
-      Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
-        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) Hphys ∘L
-        Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
-    ∀ hHm : (Hm : Hspace →ₗ[ℂ] Hspace).IsSymmetric,
-      let n : ℕ := Module.finrank ℂ Hspace
-      let hn : Module.finrank ℂ Hspace = n := rfl
-      let eig : Fin n → ℝ := hHm.eigenvalues hn
-      let eigBasis : OrthonormalBasis (Fin n) ℂ Hspace :=
-        hHm.eigenvectorBasis hn
-      ∀ η₀ η₁ u : ℝ, η₀ < η₁ → η₁ ≤ u →
-        (∀ j, eig j ≤ u) → (∀ j, eig j ≤ η₀ ∨ η₁ ≤ eig j) →
-        let G : Submodule ℂ Hspace := Submodule.span ℂ (eigBasis '' {j | eig j ≤ η₀})
-        let Δ : ℝ := (2 * Real.exp
-          (-2 * (k : ℝ) * Real.sqrt ((η₁ - η₀) / (u - η₀)))) ^ (2 : ℕ)
-        ∀ (S : Submodule ℂ HM) (δ : ℝ),
-          Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE) δ S G → δ < (1 : ℝ) →
-          let V : Submodule ℂ HM := grow S
-          Module.finrank ℂ V ≤ C * Module.finrank ℂ S ∧
-            Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE)
-              (Δ / ((1 : ℝ) - δ) ^ (2 : ℕ)) V G := by
-  classical
-  intro U Phi T Tm HM HE Hspace A grow Hm hHm n hn eig eigBasis η₀ η₁ u
-    hsep hupperEndpoint hupper hgap G Δ
-  convert Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le
-    (σ := σ) (m := m) (e := e) (N := N) (k := k) Hphys W Tm
-    (fun Q hQ ↦
-      let ⟨M, hM⟩ := hpoly Q hQ
-      ⟨M, Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-        tau M W (Polynomial.aeval Hphys Q) hM⟩)
-    C hN hHm n hn η₀ η₁ u hsep hupperEndpoint hupper hgap using 0
 
 /-- A single physical middle family improves viability for the actual
 Chebyshev polynomial filter under explicit symmetry, spectral-gap and
@@ -658,26 +545,13 @@ theorem exists_common_physical_chebyshev_viable_family_fin
       (show a + ell ≤ b + ell + 1 by omega)
       (show b + ell + 1 ≤ L by omega)
     let D : ℕ := (q * k) ^ (18 * ell + 2 * (k / ell))
-    let β := fun _ : Fin L ↦ Fin q
-    let tau := (ManyBody.cutEquiv β J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig β J) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (ManyBody.RegionConfig β J) ℂ)).repr
-    let T : EuclideanSpace ℂ (Fin L → Fin q) ≃ₗᵢ[ℂ]
-        (EuclideanSpace ℂ (ManyBody.ComplConfig β J) ⊗[ℂ]
-          EuclideanSpace ℂ (ManyBody.RegionConfig β J)) := U.trans Phi.symm
-    let Tm : EuclideanSpace ℂ (Fin L → Fin q) ≃ₗᵢ[ℂ]
-        (EuclideanSpace ℂ (ManyBody.RegionConfig β J) ⊗[ℂ]
-          EuclideanSpace ℂ (ManyBody.ComplConfig β J)) :=
-      T.trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ (ManyBody.ComplConfig β J))
-      (EuclideanSpace ℂ (ManyBody.RegionConfig β J)))
-    let HM := EuclideanSpace ℂ (ManyBody.RegionConfig β J)
-    let HE := EuclideanSpace ℂ (ManyBody.ComplConfig β J)
+    let Tm := Entropy.regionTensorCoordinates q J
+    let HM := EuclideanSpace ℂ (J → Fin q)
+    let HE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
     let Hspace : Type := HM ⊗[ℂ] HE
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       let A : Fin N → HM →L[ℂ] HM := fun r ↦
-        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := ManyBody.RegionConfig β J) (W r)
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W r)
       let grow : Submodule ℂ HM → Submodule ℂ HM := fun S ↦
         ⨆ r : Fin N, S.map (A r : HM →ₗ[ℂ] HM)
       N ≤ D ^ (2 : ℕ) ∧
@@ -713,18 +587,18 @@ theorem exists_common_physical_chebyshev_viable_family_fin
                 Module.finrank ℂ V ≤ D ^ (2 : ℕ) * Module.finrank ℂ S ∧
                   Submodule.IsViable (𝕜 := ℂ) (E := HM) (F := HE)
                     (Δ / ((1 : ℝ) - δ) ^ (2 : ℕ)) V G := by
-  intro Ksites eK Mphys Pmid J eJ D β tau U Phi T Tm HM HE Hspace
+  intro Ksites eK Mphys Pmid J eJ D Tm HM HE Hspace
   obtain ⟨N, W, hN, hW, hdecomp⟩ :=
     exists_common_physical_aeval_mpo_family_fin
       WL WR hleft hright hab hb hell hq hk Mcore hMcore
   refine ⟨N, W, ?_⟩
   intro A grow
   refine ⟨hN, hW, ?_⟩
-  intro PL PR hPL hPR F Hphys Hm
-  convert chebyshev_viability_of_kronecker_polynomial_family
-    (σ := Fin L → Fin q) (e := ManyBody.ComplConfig β J)
-    (m := ManyBody.RegionConfig β J) (N := N) (k := k)
-    tau Hphys W (hdecomp PL PR hPL hPR) (D ^ (2 : ℕ)) hN using 0
+  intro PL PR hPL hPR F Hphys Hm hHm n hn eig eigBasis η₀ η₁ u hsep hupperEndpoint hupper hgap
+  exact Matrix.chebyshev_viability_of_conjugated_polynomial_family_of_card_le Hphys W Tm
+    (fun Q hQ ↦ (hdecomp PL PR hPL hPR Q hQ).imp fun M hM ↦
+      Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M W hM)
+    (D ^ (2 : ℕ)) hN hHm n hn η₀ η₁ u hsep hupperEndpoint hupper hgap
 
 end TNLean.MPS.AreaLaw
 

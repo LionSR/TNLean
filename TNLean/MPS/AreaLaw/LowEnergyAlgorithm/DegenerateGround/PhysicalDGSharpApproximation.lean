@@ -96,14 +96,6 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
       let D0 : ℕ := (q * ell ^ 2) ^ (22 * ell)
       let cA : ℝ := 6 + 2 * Real.log (A + 1)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
       2 ≤ D0 ∧
       Real.log (D0 : ℝ) ≤ 22 * (A + 1) * cA / g * u ^ 3 ∧
       ∀ delta : ℝ, 0 < delta → delta ≤ 1 →
@@ -112,8 +104,7 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
       (ell1 : ℝ) ≤ 8 / (4 * g / 5) +
         (7 * C) ^ (1 / 4 : ℝ) * (1 / (4 * g / 5)) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) ∧
       let D1 : ℕ := (q * ell1 ^ 2) ^ (22 * ell1)
-      let e := Tm.trans
-        (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm
+      let e := Entropy.regionConfigurationSplit q J
       ∀ (ψ : EuclideanSpace ℂ (Fin L → Fin q)), ψ ∈ G → ‖ψ‖ = 1 →
       ∃ φ : EuclideanSpace ℂ (Fin L → Fin q), ‖φ‖ = 1 ∧
         1 - delta ≤ ‖⟪φ, ψ⟫_ℂ‖ ∧
@@ -124,7 +115,8 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
   obtain ⟨C, hC, hscalar⟩ := Real.exists_sharp_approximation_scalar_parameters
   refine ⟨A, C, hA, hC, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
-    G g u ell D0 cA J beta tau U Phi Tm
+    G g u ell D0 cA J
+  let Tm := Entropy.regionTensorCoordinates q J
   let EM := EuclideanSpace ℂ (J → Fin q)
   let EE := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)
   obtain ⟨hD0, hlogD0, W0, hWdim, hW0, _hcoarse⟩ :=
@@ -191,17 +183,9 @@ theorem exists_physical_dg_normalized_approximation_of_independent_scales :
     have hV : Submodule.IsViable (F := EE) (delta / 2) V
         (G.map Tm.toLinearEquiv.toLinearMap) :=
       (Submodule.IsCloseTo.trans hsmall hTGmap (by positivity)).of_le (by linarith only [hdelta])
-    have hcomp : e.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)) =
-        Tm := by
-      ext x
-      simp only [e, LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.apply_symm_apply]
-    have hV' : Submodule.IsViable (F := EE) (delta / 2) V
-        (G.map (e.trans (Submodule.euclideanTensorEquiv
-          (J → Fin q) ({v // v ∉ J} → Fin q))).toLinearEquiv.toLinearMap) := by
-      rw [hcomp]
-      exact hV
     obtain ⟨φ, hφ, _hφV, hoverlap, hrank⟩ :=
-      hV'.exists_unit_schmidtRank_le_of_equiv e (by linarith only [hdelta1]) hψG hψ
+      Submodule.IsViable.exists_unit_schmidtRank_le_of_equiv e hV
+        (by linarith only [hdelta1]) hψG hψ
     refine ⟨φ, hφ, ?_, hrank.trans ?_⟩
     · nlinarith only [norm_nonneg ⟪φ, ψ⟫_ℂ, hdelta, hoverlap]
     · calc
@@ -261,15 +245,7 @@ theorem exists_physical_dg_interval_normalized_approximation :
       let g := min gamma 1
       let u : ℝ := 1 + Real.log (q : ℝ) + Real.log (1 / g)
       let J := interval L p r
-      let beta := fun _ : Fin L ↦ Fin q
-      let tau := (ManyBody.cutEquiv beta J).trans (Equiv.prodComm _ _)
-      let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-      let Phi := ((EuclideanSpace.basisFun (ManyBody.ComplConfig beta J) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (ManyBody.RegionConfig beta J) ℂ)).repr
-      let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-        (EuclideanSpace ℂ (ManyBody.ComplConfig beta J))
-        (EuclideanSpace ℂ (ManyBody.RegionConfig beta J)))
-      let e := Tm.trans (Submodule.euclideanTensorEquiv (J → Fin q) ({v // v ∉ J} → Fin q)).symm
+      let e := Entropy.regionConfigurationSplit q J
       ∀ delta : ℝ, 0 < delta → delta ≤ 1 →
       let a := 16 + Real.log (1 / g) + Real.log (1 / delta)
       ∀ (ψ : EuclideanSpace ℂ (Fin L → Fin q)), ψ ∈ G → ‖ψ‖ = 1 →
@@ -294,7 +270,7 @@ theorem exists_physical_dg_interval_normalized_approximation :
   have hK : 0 < K := by dsimp only [K]; positivity
   refine ⟨K, hK, ?_⟩
   intro L q p r hpr hrL Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap
-    G g u J beta tau U Phi Tm e
+    G g u J e
   let ell0 : ℕ := ⌈A * u ^ 2 / g⌉₊
   let D0 : ℕ := (q * ell0 ^ 2) ^ (22 * ell0)
   obtain ⟨hD0, hlogD0, happrox⟩ :=

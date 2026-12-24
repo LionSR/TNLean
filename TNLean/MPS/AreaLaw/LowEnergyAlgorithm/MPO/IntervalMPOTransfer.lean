@@ -10,6 +10,7 @@ import TNLean.MPS.Tensor.OpenMPS.IntervalSlice
 import QICLean.Algebra.OperatorSchmidt.MatrixFactorExchange
 import Mathlib.Data.Matrix.Basis
 import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import TNLean.Algebra.RegionTensorCoordinates
 
 /-!
 # Matrix product bounds under a change of interval
@@ -647,11 +648,7 @@ theorem exists_common_collar_mpo_tensor_family
     let J := interval L p r
     let ep := intervalShiftOrderIso (hpc.trans (hcd.trans hdr)) hrL
     let tau := (ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) J).trans (Equiv.prodComm _ _)
-    let U := LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ tau
-    let Phi := ((EuclideanSpace.basisFun ({v // v ∉ J} → Fin q) ℂ).tensorProduct
-      (EuclideanSpace.basisFun (J → Fin q) ℂ)).repr
-    let Tm := (U.trans Phi.symm).trans (TensorProduct.commIsometry ℂ
-      (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) (EuclideanSpace ℂ (J → Fin q)))
+    let Tm := Entropy.regionTensorCoordinates q J
     ∃ (N : ℕ) (W : Fin N → Matrix (J → Fin q) (J → Fin q) ℂ),
       N = n * q ^ (2 * (J \ E).card) ∧
       (∀ j, IsOpenMPS (r - p) (q * q) (max 1 B) (fun x ↦ W j
@@ -671,7 +668,7 @@ theorem exists_common_collar_mpo_tensor_family
               (Matrix.toEuclideanCLM (n := J → Fin q) (𝕜 := ℂ) (W j))
               (Matrix.toEuclideanCLM (n := {v // v ∉ J} → Fin q) (𝕜 := ℂ) (M j)) := by
   classical
-  intro E J ep tau U Phi Tm
+  intro E J ep tau Tm
   let beta := fun _ : Fin L ↦ Fin q
   let I := Fin n × (ManyBody.RegionConfig beta (E \ J) ×
     ManyBody.RegionConfig beta (E \ J)) ×
@@ -699,9 +696,7 @@ theorem exists_common_collar_mpo_tensor_family
     have hmatrix : Z = (∑ j, M j ⊗ₖ Wall (number.symm j)).submatrix tau tau := by
       exact hM0.trans (hMall.trans (congrArg (fun P ↦ P.submatrix tau tau)
         (number.symm.sum_comp (fun j ↦ Mall j ⊗ₖ Wall j)).symm))
-    refine ⟨M, hmatrix, ?_⟩
-    convert Matrix.toEuclideanCLM_middleFirst_conjugation_of_kronecker_sum
-      tau M (fun j ↦ Wall (number.symm j)) Z hmatrix
+    exact ⟨M, hmatrix, Entropy.regionTensorCoordinates_conj_eq_sum_mapL J M _ hmatrix⟩
 
 end TNLean.MPS.AreaLaw
 end

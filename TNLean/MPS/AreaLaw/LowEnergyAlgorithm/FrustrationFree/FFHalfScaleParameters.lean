@@ -357,19 +357,6 @@ private theorem exists_supportProj_interaction {L q : ℕ}
   exact ((mul_le_mul_of_nonneg_right (min_le_left γ 1) (sq_nonneg _)).trans (hgapQ y hy)).trans
     hform
 
-/-- Identification of the exterior-first tensor isometry of `exists_long_frustrationFree_family`
-with `Entropy.regionTensorCoordinates`. -/
-private theorem exteriorFirst_eq_regionTensorCoordinates {L q : ℕ} (I : Finset (Fin L)) :
-    ((LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ
-        ((ManyBody.cutEquiv (fun _ : Fin L ↦ Fin q) I).trans
-          (Equiv.prodComm (I → Fin q) ({v // v ∉ I} → Fin q)))).trans
-      ((EuclideanSpace.basisFun ({v // v ∉ I} → Fin q) ℂ).tensorProduct
-        (EuclideanSpace.basisFun (I → Fin q) ℂ)).repr.symm).trans
-      (TensorProduct.commIsometry ℂ (EuclideanSpace ℂ ({v // v ∉ I} → Fin q))
-        (EuclideanSpace ℂ (I → Fin q))) =
-    Entropy.regionTensorCoordinates q I :=
-  (Entropy.regionTensorCoordinates_eq_exteriorFirst q I).symm
-
 /-- **The half-scale frustration-free improving family in region coordinates on long intervals.**
 Under the hypotheses of ALVV, arXiv:1602.08828v2, Theorem `t:unique`, lines 1829–1855, with local
 dimension `q ≥ 2` and universal constant `A ≥ 1`, let `g = min γ 1`, `d = max q 2`,
@@ -448,7 +435,6 @@ theorem exists_ff_half_scale_improving_family_regionTensorCoordinates :
       have : ℓ' ^ 2 ≤ ℓ ^ 2 := Nat.pow_le_pow_left hℓ'le 2
       omega
     exact (hrank' j c).trans hpow
-  · rw [exteriorFirst_eq_regionTensorCoordinates I] at himprove
-    exact himprove
+  · exact himprove
 
 end TNLean.MPS.AreaLaw.ALVV
