@@ -30,10 +30,10 @@ that identity gives the word-trace identity. The fusion tensors of the three
 rules give the four-block compression explicitly, with zero remainder and
 `40 = 4 + 4 + 3 + 3 + 26`.
 
-**Scope restriction (sitewise bond-object calculation):** these results concern
-`Θ₃ ⋆ (√2 Aσ)` of bond dimension forty, not the full round-45B boundary
-tensors of bond dimensions forty-eight and sixty-four. The distinction and
-the remaining full-tensor proof are recorded in
+These results concern the local product `Θ₃ ⋆ (√2 Aσ)` of bond dimension forty.
+The full boundary tensors, of bond dimensions forty-eight and sixty-four, are
+the subject of `TNLean/MPS/Examples/Ising/IsingBoundaryTensor.lean`; the
+distinction is explained in
 `docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`.
 
 ## References

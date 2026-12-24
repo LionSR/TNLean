@@ -382,4 +382,4 @@ notes, are in the QICLean repository and are published at
 - [`hjpw04_petz_factorization_maximally_mixed_scope`](hjpw04_petz_factorization_maximally_mixed_scope.tex) (scope restriction, resolved): Support scope of the HJPW product-reference Petz factorization
 - [`hjpw04_ssa_product_marginal_reference`](hjpw04_ssa_product_marginal_reference.tex) (clarification, resolved): The Product-Marginal Reference in the Relative-Entropy Form of Strong Subadditivity
 - [`tnlean_bnt_ft_theorem_surface`](tnlean_bnt_ft_theorem_surface.tex) (clarification, resolved): Formal Statements of the Fundamental Theorem for Canonical Forms
-- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, open): The Three-Object Ising Twist: Channels and Formal Scope
+- [`tnlean_ising_three_object_twist_scope`](tnlean_ising_three_object_twist_scope.tex) (scope restriction, resolved): The Three-Object Ising Twist: Channels and Formal Scope

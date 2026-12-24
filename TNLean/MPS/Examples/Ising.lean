@@ -30,8 +30,10 @@ length, the Ising analogue of the operator identities the source prints only for
 object `5 A_1 ⊕ 3 A_ψ`, or `5 A_1 ⊕ 3 A_ψ ⊕ 2 A_σ`, inserted before the `σ` strand, is a
 construction of this development motivated by the question after Theorem 4.14 of CPSV16
 (arXiv:1606.00608, line 995): it gives the length-dependent coefficient `5^L + 3^L`; the
-three-object statement concerns only the sitewise product of bond dimension forty
-(**Scope restriction**, `docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`).
+three-object statement concerns the sitewise product of bond dimension forty. The full boundary
+tensors with this bond object, of bond dimensions 48, 48 and 64, fuse with coefficients
+`∑_b λ_b^L N_{fbf'}^c`, and their weighted sum is a renormalization fixed point generating
+normalized density operators (`docs/paper-gaps/tnlean_ising_three_object_twist_scope.tex`).
 
 ## General theorems instantiated
 

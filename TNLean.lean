@@ -646,9 +646,11 @@ public import TNLean.MPS.Examples.IdentityPlusZString.Literal
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedRFP
 public import TNLean.MPS.Examples.IdentityPlusZString.NormalizedSummary
 public import TNLean.MPS.Examples.Ising
+public import TNLean.MPS.Examples.Ising.IsingBoundaryTensor
 public import TNLean.MPS.Examples.Ising.IsingDimension
 public import TNLean.MPS.Examples.Ising.IsingFusion
 public import TNLean.MPS.Examples.Ising.IsingFusionAlgebra
+public import TNLean.MPS.Examples.Ising.IsingFusionIsometries
 public import TNLean.MPS.Examples.Ising.IsingFusionRules
 public import TNLean.MPS.Examples.Ising.IsingGSymbol
 public import TNLean.MPS.Examples.Ising.IsingSectorAction
@@ -1069,7 +1071,9 @@ public import TNLean.MPS.MPDO.Fusion.BNTFusionTensorClause
 public import TNLean.MPS.MPDO.Fusion.BlockedBNTFusionIsometries
 public import TNLean.MPS.MPDO.Fusion.BlockedCompleteZipper
 public import TNLean.MPS.MPDO.Fusion.DualRepresentationFusion
+public import TNLean.MPS.MPDO.Fusion.FusionIsometryChannels
 public import TNLean.MPS.MPDO.Fusion.RFPCharacterization
+public import TNLean.MPS.MPDO.Fusion.RegisterBoundaryTensor
 public import TNLean.MPS.MPDO.Fusion.VerticalProductFusionDecomposition
 public import TNLean.MPS.MPDO.GaugeInvariantSubspace
 public import TNLean.MPS.MPDO.GaussProjectorCommutation
