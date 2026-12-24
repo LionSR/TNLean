@@ -75,3 +75,12 @@ suffix `_extend_physical` or `_extend_eq_zero_iff`, `adjacentLeft`, `adjacentRig
 `commonPhysicalSiteFamily`.
 
 Uses were checked in this repository only. The downstream repositories were not accessible.
+
+## The case `2 ≤ D` of the quadratic Wielandt bounds
+
+For `2 ≤ D` the bound `max 1 (D ^ 2 + 2 * D - 3)` equals `D ^ 2 + 2 * D - 3` by arithmetic. Each quadratic
+bound was nevertheless stated twice. The second statement is removed from `MPS/Transfer/Primitivity/ShitovBounds`:
+`isNBlkInjective_shitov_of_isNormal_of_two_le`, `iIndex_le_shitov_of_isNormal_of_two_le`,
+`qIndex_le_shitov_of_isNormal_of_two_le`, `qIndex_le_shitov_of_isPrimitive_of_two_le` and
+`normality_tfae_shitov_of_two_le`. None had a use. The blueprint keeps the remark that the maximum
+is attained by the quadratic term when `2 ≤ D`.
