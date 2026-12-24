@@ -724,9 +724,6 @@ public import TNLean.MPS.Examples.OddRing
 public import TNLean.MPS.Examples.OneLabelCandidate
 public import TNLean.MPS.Examples.PVBS
 public import TNLean.MPS.Examples.PVBS.PVBS
-public import TNLean.MPS.Examples.PVBS.PVBSComplexPhaseGap
-public import TNLean.MPS.Examples.PVBS.PVBSCriticalGap
-public import TNLean.MPS.Examples.PVBS.PVBSCriticalMagnon
 public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
@@ -747,6 +744,8 @@ public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesSingleSector
 public import TNLean.MPS.Examples.PVBS.PVBSMultiSpeciesZeroParameters
 public import TNLean.MPS.Examples.PVBS.PVBSOneParticleWindow
 public import TNLean.MPS.Examples.PVBS.PVBSOpenChainGap
+public import TNLean.MPS.Examples.PVBS.PVBSOpenOneParticle
+public import TNLean.MPS.Examples.PVBS.PVBSPeriodicDispersion
 public import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
