@@ -148,10 +148,12 @@ algebras (s); [525] MERA with disentanglers in every layer are defined; their ef
 (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572] Rényi index below 1 (s); [606,
 609] other approximation theorems; [612] degenerate infinite chains (s).
 
-**644–1069.** [817, 834] boundary states of operator-injective PEPS; [876] zero correlation length
-with the ground-space projector (s); [918] circuits and gapped paths, one direction (s); [1007]
-trees and MERA by unitaries (s); [1020] iterated quantum-double circuit (s); [1048] infinitely
-divisible channels, one direction.
+**644–1069.** [817, 834] boundary states of operator-injective PEPS; [918] circuits and gapped
+paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated quantum-double
+circuit (s); [1048] infinitely divisible channels, one direction. Proved after the table was made:
+[876] and, for models with commuting terms, [1020] zero correlation length with the ground-space
+projector, `ManyBody.Interaction.dotProduct_mul_mulVec_eq_of_commute` and
+`MPSTensor.IsCommutingParentHam.dotProduct_mul_mulVec_eq` ✓.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
 chain (s); [1147] the \(H^1\) factor; [1161] the 1024 phases: the cohomology groups are computed,
@@ -190,8 +192,8 @@ The three groups say what separates the Lean statement from the one of the sourc
 **The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
 entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
-**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 876, 1007,
-1020 (circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
+**A new argument is needed.** Short ones: [179, 236, 345, 400, 403, 475, 525, 572, 612, 1007, 1020
+(circuit), 1088, 1161, 1208, 1212, 1313, 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643,
 1652, 1666 (groups), 2042, 2190, 2256, 2287, 2609], [1964] for spatial symmetries, and [918] from a
 circuit to a path. Long ones: [240, 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348,
 1354, 1453, 1458, 1474, 1488, 1543, 1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a
