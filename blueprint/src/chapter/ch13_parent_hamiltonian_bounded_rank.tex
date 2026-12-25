@@ -12,8 +12,10 @@ construction of the matrices follows the theory of finitely correlated states
 \cite{Fannes1992Finitely}.
 
 \begin{tntensors}
-    \tndeclare{A}{mps, gray}
+    \tndeclare{A,\bar A}{mps, gray}
     \tndeclare{X}{gate, yellow}                       % an observable
+    \tndeclare{\mathbb E}{gate, blue, tall=2, left, right}  % a channel; its two lines on the left are the output on C^D
+    \tndeclare{\Lambda}{matrix, orange}
 \end{tntensors}
 
 \begin{lemma}[Compression to a finite-dimensional corner]
@@ -215,14 +217,21 @@ of $c$.
     after $\C^D$. There is exactly one state $\omega$ of the infinite chain with
     $\omega(X)=\operatorname{Tr}(\rho_nX)$ for all observables $X$ of all intervals of $n$ sites,
     where
-    \[ \rho_n=\operatorname{Tr}_A\mathbb E^n(\Lambda) \]
+    \begin{tnmath}
+        \[ \rho_n=\operatorname{Tr}_A\mathbb E^n(\Lambda)
+            =\tn{ ( & \mathbb E : up=1, down & \mathbb E : up=2, down & \cdots & \mathbb E : up=n, down & \Lambda) \\ & & & \cdots & & } \]
+    \end{tnmath}
     and $\operatorname{Tr}_A$ is the trace over $\C^D$ \cite[Section~II]{PerezGarcia2007Matrix}.
     This state is invariant under translations.
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:restriction_of_ancillas}
     Let $\mathbb E(X)=\sum_{k=1}^rK_kXK_k^\dagger$, and let $A_{(s,k)}$ be the $D\times D$ matrix
-    with entries $(K_k)_{(i,s),j}$. Then $\sum_{s,k}A_{(s,k)}^\dagger A_{(s,k)}=1$ because
+    with entries $(K_k)_{(i,s),j}$:
+    \begin{tnmath}
+        \[ \tn{ \mathbb E : up=s, down=t }=\tn{ A : up=s, down[green]=k \\ \bar A : up[green], down=t }\,. \]
+    \end{tnmath}
+    Then $\sum_{s,k}A_{(s,k)}^\dagger A_{(s,k)}=1$ because
     $\mathbb E$ preserves the trace, and
     $\sum_{s,k}A_{(s,k)}\Lambda A_{(s,k)}^\dagger=\operatorname{Tr}_B\mathbb E(\Lambda)=\Lambda$.
     Let $\varphi=\omega_{A,\Lambda}$ be the state of the chain with local dimension $dr$. By
@@ -250,9 +259,14 @@ of $c$.
     Let $\omega$ be pure, and let $\varphi$ and $A$ be as in the proof of
     Theorem~\ref{thm:finitely_correlated_state}. For $n$ sites choose $c$ and $q$ as in
     Lemma~\ref{lem:restriction_of_ancillas}. Then
-    \[ (\rho_n)_{\sigma\tau}=q^{-1}\operatorname{Tr}\bigl(A_{(\sigma,c)}\Lambda
-        A_{(\tau,c)}^\dagger\bigr), \]
-    which is a product of a $d^n\times D^2$ and a $D^2\times d^n$ matrix. So the rank of $\rho_n$ is
+    \begin{tnmath}
+        \[ (\rho_n)_{\sigma\tau}=q^{-1}\operatorname{Tr}\bigl(A_{(\sigma,c)}\Lambda A_{(\tau,c)}^\dagger\bigr)
+            =\frac1q\;\tn{ ( & A : up=\sigma_1, down[green]=c_1 & \cdots & A : up=\sigma_n, down[green]=c_n & \Lambda) \\
+                & & & & \\
+                & \bar A : up[green]=c_1, down=\tau_1 & \cdots & \bar A : up[green]=c_n, down=\tau_n & }\,. \]
+    \end{tnmath}
+    Only two bonds join the two rows, so this is a product of a $d^n\times D^2$ and a
+    $D^2\times d^n$ matrix. So the rank of $\rho_n$ is
     at most $D^2$ for every $n$, and Theorem~\ref{thm:bounded_rank_normal_generators} gives $B$ and
     $\sigma$. The converse is Theorem~\ref{thm:purity_iff_normal_generators}.
 \end{proof}
