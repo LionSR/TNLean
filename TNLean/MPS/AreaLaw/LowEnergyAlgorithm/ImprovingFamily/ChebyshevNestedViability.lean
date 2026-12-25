@@ -110,28 +110,22 @@ private theorem exists_chebyshev_nested_word_viability_aux
         Module.finrank ℂ grow ≤ N ^ a * Module.finrank ℂ S ∧
           Submodule.IsViable (F := R) (Delta ^ a / (1 - delta) ^ 2) grow lower := by
   intro lower higher Delta
-  have hdata :=
+  obtain ⟨hHm, -, hupper, hmap⟩ :=
     Matrix.exists_canonical_isometric_spectral_data B hB v lam hv eta0 eta0 upper rfl hnorm Tm
   let Hm : (M ⊗[ℂ] R) →L[ℂ] (M ⊗[ℂ] R) :=
     Tm.toContinuousLinearEquiv.toContinuousLinearMap ∘L
       Matrix.toEuclideanCLM (𝕜 := ℂ) (n := σ) B ∘L
       Tm.symm.toContinuousLinearEquiv.toContinuousLinearMap
-  have hHm : (Hm : (M ⊗[ℂ] R) →ₗ[ℂ] (M ⊗[ℂ] R)).IsSymmetric := hdata.1
-  have hupper := hdata.2.2.1
-  have hmap := hdata.2.2.2
   have hhigher : higher = Submodule.span ℂ
       (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta1}) :=
-    (hmap eta1).trans (spectralSpanLE_eigenvectorBasis_congr hdata.1 hHm rfl rfl eta1)
+    (hmap eta1).trans (spectralSpanLE_eigenvectorBasis_congr hHm hHm rfl rfl eta1)
   have hlower : lower = Submodule.span ℂ
       (hHm.eigenvectorBasis rfl '' {j | hHm.eigenvalues rfl j ≤ eta0}) :=
-    (hmap eta0).trans (spectralSpanLE_eigenvectorBasis_congr hdata.1 hHm rfl rfl eta0)
-  refine (Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper).elim
-    fun p hpSpec ↦ ?_
-  have hdegree := hpSpec.1
-  have hp0 := hpSpec.2.1
-  have hp := hpSpec.2.2
-  refine (hdecomp (p.map (algebraMap ℝ ℂ))
-    (Polynomial.natDegree_map_le.trans hdegree.le)).elim fun Bops hBops ↦ ?_
+    (hmap eta0).trans (spectralSpanLE_eigenvectorBasis_congr hHm hHm rfl rfl eta0)
+  obtain ⟨p, hdegree, hp0, hp⟩ :=
+    Submodule.exists_isSpectralProjector_chebyshev Hm hHm rfl degree hsep hend hupper
+  obtain ⟨Bops, hBops⟩ :=
+    hdecomp (p.map (algebraMap ℝ ℂ)) (Polynomial.natDegree_map_le.trans hdegree.le)
   have hfilter : Polynomial.aeval Hm (p.map (algebraMap ℝ ℂ)) =
       ∑ r, TensorProduct.mapL (A r) (Bops r) :=
     (aeval_toEuclideanCLM_conj B Tm _).trans hBops
@@ -345,21 +339,15 @@ theorem exists_sharp_regional_family_of_scalar_budgets
                   Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q))
                     (Delta / (1 - delta) ^ 2) grow (lower.map Tm.toLinearEquiv.toLinearMap) := by
   intro L q m a b hq hqm D nu hab hbL Jtarget hcollar Φ h0 h1 k A Cross Y K B
-  have htargetData :=
+  obtain ⟨e, E0, x, z, hO, hC, hd⟩ :=
     exists_five_region_independent_low_energy_targets_of_residual_budget_at_error
       L q a b ell t etaLD w nu ht0 hw (by dsimp only [nu]; positivity)
       ht hxi1 hsmall hq hell hab hbL Φ h0 h1
-  refine htargetData.elim fun e hd ↦ hd.elim fun E0 hd ↦ hd.elim fun x hd ↦
-    hd.elim fun z hd ↦ hd.elim fun hO hd ↦ hd.elim fun hC hd ↦
-      ⟨e, E0, x, z, hO, hC, replace_tail10 hd fun hE0 hE04 hnorm htargets ↦ ?_⟩
+  refine ⟨e, E0, x, z, hO, hC, replace_tail10 hd fun hE0 hE04 hnorm htargets ↦ ?_⟩
   intro J Tm
   have hdegree : 1 ≤ ell ^ 2 := hell.trans (Nat.le_self_pow (by decide) ell)
-  have hfam :=
-    exists_actual_regional_clipped_polynomial_family_fin
-      L q a b ell (ell ^ 2) hell hq hdegree hab hbL Φ e t J
-  refine hfam.elim fun N hd ↦ hd.elim fun W hd ↦ ?_
-  have hNraw := hd.1
-  have hdecomp := hd.2
+  obtain ⟨N, W, hNraw, hdecomp⟩ := exists_actual_regional_clipped_polynomial_family_fin
+    L q a b ell (ell ^ 2) hell hq hdegree hab hbL Φ e t J
   have hN : N ≤ D ^ 2 := by
     apply hNraw.trans
     simpa only [Nat.mul_add] using
@@ -370,10 +358,7 @@ theorem exists_sharp_regional_family_of_scalar_budgets
         hq hqm hell hcollar le_rfl
   refine ⟨N, W, hN, ?_⟩
   intro eta hbuffer hetaLD lower higher Delta
-  have htargetsEta := htargets eta hbuffer hetaLD
-  have hnest := htargetsEta.1
-  have hupperClose := htargetsEta.2.1
-  have hlowerClose := htargetsEta.2.2
+  obtain ⟨hnest, hupperClose, hlowerClose⟩ := htargets eta hbuffer hetaLD
   have hupper : E0 + eta - w ≤ 3 * t + 4 * (ell : ℝ) := by
     linarith only [hE04, ht, hetaLD, hw, ht0,
       (Nat.cast_nonneg ell : (0 : ℝ) ≤ ell)]
