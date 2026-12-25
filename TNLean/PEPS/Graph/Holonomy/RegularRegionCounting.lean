@@ -100,37 +100,6 @@ theorem sum_translated_boundaryRestriction_eq_card (p : ι → Prop) [DecidableP
     exact sum_boundaryRestriction_eq_card p ν
   · simp [hμ]
 
-open Classical in
-/-- Summing over the common translation counts each free internal assignment
-once for every translation relating the two fixed boundaries. -/
-theorem sum_boundaryRestriction_translations_eq_card (p : ι → Prop) [DecidablePred p]
-    (μ ν : {i // p i} → G) :
-    (∑ η : ι → G, ∑ θ : ι → G, ∑ g : G,
-      if (fun i : {i // p i} => η i.val) = μ ∧
-          (fun i : {i // p i} => θ i.val) = ν ∧ η = (fun i => g * θ i)
-      then (1 : ℂ) else 0) =
-      (Fintype.card G : ℂ) ^ Fintype.card {i // ¬ p i} *
-        ∑ g : G, if μ = (fun i => g * ν i) then 1 else 0 := by
-  classical
-  calc
-    _ = ∑ η : ι → G, ∑ g : G, ∑ θ : ι → G,
-        if (fun i : {i // p i} => η i.val) = μ ∧
-            (fun i : {i // p i} => θ i.val) = ν ∧ η = (fun i => g * θ i)
-        then (1 : ℂ) else 0 := by
-      apply Finset.sum_congr rfl
-      intro η _
-      rw [Finset.sum_comm]
-    _ = ∑ g : G, ∑ η : ι → G, ∑ θ : ι → G,
-        if (fun i : {i // p i} => η i.val) = μ ∧
-            (fun i : {i // p i} => θ i.val) = ν ∧ η = (fun i => g * θ i)
-        then (1 : ℂ) else 0 := Finset.sum_comm
-    _ = _ := by
-      simp only [sum_translated_boundaryRestriction_eq_card]
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro g _
-      split_ifs <;> simp
-
 end Restriction
 
 section Region
@@ -178,44 +147,6 @@ theorem regionBoundaryLabel_eq_iff (R : Finset V) {H : Type*}
   · intro h
     funext e
     exact congrFun h ⟨e.val.val, e.property⟩
-
-variable {G : Type*} [Group G] [Fintype G] [DecidableEq G]
-
-open Classical in
-/-- Source: SCP10, finite-region contraction, lines 1935–1957. For a common
-translation, the two fixed crossing configurations leave precisely one free
-group label per internal bond. -/
-theorem sum_regionBoundary_translations_eq_card (R : Finset V)
-    (μ ν : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
-    (∑ η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G,
-      ∑ θ : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G, ∑ g : G,
-      if (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-          η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = μ ∧
-        (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-          θ ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = ν ∧
-        η = (fun e => g * θ e)
-      then (1 : ℂ) else 0) =
-      (Fintype.card G : ℂ) ^ Fintype.card {e : Edge Γ // e.val.1 ∈ R ∧ e.val.2 ∈ R} *
-        ∑ g : G, if μ = (fun e => g * ν e) then 1 else 0 := by
-  classical
-  let p : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → Prop :=
-    fun e => ManyBody.IsRegionBoundaryEdge R e.val
-  have hrestrict (η : {e : Edge Γ // ManyBody.IsRegionIncidentEdge R e} → G)
-      (β : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} → G) :
-      ((fun e : {e // p e} => η e.val) = (fun e => β ⟨e.val.val, e.property⟩)) ↔
-        (fun e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e} =>
-          η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) = β := by
-    exact regionBoundaryLabel_eq_iff R
-      (fun e => η ⟨e.val, ManyBody.isRegionBoundaryEdge_touches R e.property⟩) β
-  have htranslation (g : G) :
-      ((fun e : {e // p e} => μ ⟨e.val.val, e.property⟩) =
-        (fun e => g * ν ⟨e.val.val, e.property⟩)) ↔ μ = (fun e => g * ν e) := by
-    exact regionBoundaryLabel_eq_iff R μ (fun e => g * ν e)
-  have h := sum_boundaryRestriction_translations_eq_card p
-    (fun e => μ ⟨e.val.val, e.property⟩) (fun e => ν ⟨e.val.val, e.property⟩)
-  simp only [hrestrict, htranslation] at h
-  rw [card_regionIncident_not_boundary] at h
-  exact h
 
 end Region
 

@@ -26,9 +26,8 @@ It also contains the following results.
 * `TNLean.PEPS.AreaLaw.Scan.CollarScan.badChargeRatio_le_radius_cube`,
   `TNLean.PEPS.AreaLaw.Scan.CollarScan.source_lengths_le`: the actual charge ratio at the rounded
   source capacity.
-* `TNLean.PEPS.AreaLaw.Scan.bad_history_probability_le_of_threshold_le`,
-  `TNLean.PEPS.AreaLaw.Scan.eventually_bad_history_probability_le`: inverse-power probability bounds
-  for actual scan histories.
+* `TNLean.PEPS.AreaLaw.Scan.bad_history_probability_le_of_threshold_le`: inverse-power probability
+  bounds for actual scan histories.
 -/
 
 @[expose] public section
@@ -213,6 +212,28 @@ namespace TNLean.PEPS.AreaLaw.Scan
 
 universe u
 
+/-- The scanner `S` has the source scales at size `n` and the geometry of the source target: the
+rounded powers with exponents `ell, kappa, mu`, the logarithmic radius with coefficient `Cr`, the
+padding constant `C1`, at most `Ct n²` target sites, the graph and depth of the plane domain, the
+clearance from the cut, the ambient row bound and the anchor multiplicity `b`
+(`08-scanner.tex`, lines 32–58, 212–219 and 309–329). -/
+structure CollarScan.HasSourceScales {I : Type*} [Fintype I] {Λ T : Finset (ℤ × ℤ)}
+    (S : CollarScan ↥Λ I) (hT : T.Nonempty) (ell kappa mu Cr C1 Ct : ℝ) (b n : ℕ) : Prop where
+  n_eq : S.n = n
+  m_eq : S.m = ⌊(n : ℝ) ^ mu⌋₊
+  K_eq : S.K = ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * S.m)
+  D_eq : S.D = ⌈(n : ℝ) ^ kappa⌉₊
+  r₀_eq : S.r₀ = roundedLogRadius Cr n
+  C₁_eq : S.C₁ = C1
+  card_le : (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2
+  graph_eq : S.graph = planeDomainGraph Λ
+  depth_eq : S.depth = fun x ↦ ambientDepth T hT x.val
+  clearance : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
+    ((2 * ⌊(n : ℝ) ^ (1 - ell)⌋₊ + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ)
+  rows_le : ∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - ell)⌋₊ →
+    (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n
+  multiplicity_le : ∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ b
+
 open Classical in
 /-- Lemma 9.1's bad-history estimate for actual finite physical histories, with
 an arbitrary decay exponent, at every `n` from the explicit threshold
@@ -226,17 +247,7 @@ theorem bad_history_probability_le_of_threshold_le
     (hthr : badHistoryThreshold kappa Cr C1 Ct multiplicity p ≤ n) :
     ∀ (I : Type u) [Fintype I] [LinearOrder I]
       (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ kappa⌉₊ → S.r₀ = roundedLogRadius Cr n →
-      S.M = ⌈C1 * n * S.D⌉₊ → (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - ell)⌋₊ + 10 * S.r₀ : ℕ) : ℤ) <
-          (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
+      S.HasSourceScales hT ell kappa mu Cr C1 Ct multiplicity n →
       (∑ h : History S.K S.m S.M (n * S.m),
         if ¬ S.IsGoodThrough h then historyWeight h else 0) ≤ (n : ℝ) ^ (-p) := by
   have hscalar := badHistory_bound_le_rpow_of_threshold_le hell hkappa hmu hCr hC1 hCt
@@ -244,7 +255,9 @@ theorem bad_history_probability_le_of_threshold_le
   have hn3 : 3 ≤ n := (three_le_badHistoryThreshold _ _ _ _ _ _).trans hthr
   have hr := one_le_roundedLogRadius_of_two_le hCr (show 2 ≤ n by omega)
   have hn : 1 ≤ n := by omega
-  intro I _ _ Λ T hT S hSn hm hK hD hR hM ht hgraph hdepth hclear hrows hmult
+  intro I _ _ Λ T hT S ⟨hSn, hm, hK, hD, hR, hC, ht, hgraph, hdepth, hclear, hrows, hmult⟩
+  have hM : S.M = ⌈C1 * n * S.D⌉₊ := by
+    simp only [CollarScan.M, chargeSlotCount, hC, hSn]
   have hnR : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hnpos : (0 : ℝ) < n := lt_of_lt_of_le zero_lt_one hnR
   have hnNat : 0 < S.n := by omega
@@ -267,34 +280,6 @@ theorem bad_history_probability_le_of_threshold_le
   exact (S.sum_historyWeight_bad_through_geometric_planeDomainGraph_le hT hgraph hdepth
     hnNat hmNat (by omega : 0 < S.r₀) hMpos hL hclear hrows hmult).trans
       (hscalar ↥Λ I S T.card hSn hm hK hD hR hM ht)
-
-open Classical in
-/-- Lemma 9.1's bad-history estimate for actual finite physical histories, with
-an arbitrary decay exponent. The threshold precedes the domain, target, labels,
-and scanner. Both sides and every old-charge prefix are covered by `IsGoodThrough`.
-The target and geometric assumptions are those of the source scanner. -/
-theorem eventually_bad_history_probability_le
-    {ell kappa mu Cr C1 Ct : ℝ} (hell : 0 < ell) (hkappa : 0 < kappa)
-    (hkappamu : kappa < mu) (hmu : mu < 1 - ell)
-    (hCr : 0 < Cr) (hC1 : 0 < C1) (hCt : 0 ≤ Ct)
-    (multiplicity : ℕ) (p : ℝ) :
-    ∀ᶠ n : ℕ in atTop, ∀ (I : Type u) [Fintype I] [LinearOrder I]
-      (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ kappa⌉₊ → S.r₀ = roundedLogRadius Cr n →
-      S.M = ⌈C1 * n * S.D⌉₊ → (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - ell)⌋₊ + 10 * S.r₀ : ℕ) : ℤ) <
-          (supDist t z : ℤ)) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ multiplicity) →
-      (∑ h : History S.K S.m S.M (n * S.m),
-        if ¬ S.IsGoodThrough h then historyWeight h else 0) ≤ (n : ℝ) ^ (-p) :=
-  eventually_atTop.2 ⟨_, fun _ => bad_history_probability_le_of_threshold_le hell hkappa hkappamu
-    hmu hCr hC1 hCt multiplicity p⟩
 
 end TNLean.PEPS.AreaLaw.Scan
 

@@ -201,20 +201,14 @@ theorem exists_uniform_bandwidth_regional_low_density_family :
           Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i) := by
         simpa only [ell, hvshift] using
           Real.uniform_bandwidth_dyadic_residual_le hA100 hv0 hg hg1 hLD i
-      have h1 := mul_le_mul_of_nonneg_left hexp
-        (by positivity : 0 ≤ 2 * (6 + etaLD) * (288 * Real.exp (11 / 8)))
-      have h2 := div_le_div_of_nonneg_right hsmall0 (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ (4 * i))
-      have h3 : 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8))
-          = (2 * (6 + etaLD) * (288 * Real.exp (11 / 8))) * Real.exp (-((ell : ℝ) - etaLD) / 8) :=
-        by ring
-      have h4 : (2 * (6 + etaLD) * (288 * Real.exp (11 / 8))) *
-          (Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8) / (2 : ℝ) ^ (4 * i)) =
-          (2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
-            Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8))) / (2 : ℝ) ^ (4 * i) :=
-        by simp only [div_eq_mul_inv]; ring
-      have h5 : ((1 / 200 : ℝ) * w ^ 2) / (2 : ℝ) ^ (4 * i) = nu * w ^ 2 := by
-        dsimp only [nu]; simp only [div_eq_mul_inv]; ring
-      linarith only [h1, h2, h3, h4, h5]
+      calc 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) * Real.exp (-((ell : ℝ) - etaLD) / 8))
+          ≤ 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
+              (Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8) / 2 ^ (4 * i))) := by
+            gcongr
+        _ = 2 * (6 + etaLD) * ((288 * Real.exp (11 / 8)) *
+              Real.exp (-((⌈A * v0 ^ 2 / g + etaLD⌉₊ : ℝ) - etaLD) / 8)) / 2 ^ (4 * i) := by ring
+        _ ≤ (1 / 200 * w ^ 2) / 2 ^ (4 * i) := by gcongr
+        _ = nu * w ^ 2 := by dsimp only [nu]; ring
     let a := max p ell - ell
     let b := min r (L - ell) - ell - 1
     obtain ⟨_ha, _hb, hab, hbL, _hpp, _hpq, _hqq, _hlen,
@@ -388,39 +382,31 @@ lemma exists_uniform_bandwidth_low_density_minimum_dimension_capped :
     Submodule.map_mono (hG (by rw [hhalf]; linarith only [hw j]))
   have htarget (j : ℕ) : Module.finrank ℂ (T j) ≤ rho :=
     (Submodule.finrank_map_le _ _).trans (Submodule.finrank_mono (hG (by linarith only [hw j])))
+  -- the counts grow without bound: `1 / w j ≤ ell j ≤ D j`
   have hcap : ∃ j, Module.finrank ℂ EM ≤ rho * D j ^ 3 := by
-    obtain ⟨j, _hell, hD0⟩ := Real.exists_dyadic_polynomial_filter_count_ge A b m
-      (Module.finrank ℂ EM) (by linarith only [hA100]) hb hm
-    have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
+    obtain ⟨j, hj⟩ := pow_unbounded_of_one_lt ((Module.finrank ℂ EM : ℝ) * b) one_lt_two
     have hlgj : 0 ≤ Real.log (1 / gj j) :=
       Real.log_nonneg ((one_le_div (hgj j)).mpr (min_le_right _ _))
-    have hellle : ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊ ≤ ell j := by
-      apply Nat.ceil_le_ceil
-      have hsq := pow_le_pow_left₀ (by linarith only [hlogm, hlgj])
-        (show 1 + Real.log (m : ℝ) + Real.log (1 / gj j) ≤ vj j by
-          dsimp only [vj]; linarith only [hlogeta]) 2
-      have hdiv := div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_left hsq (by linarith only [hA100] : 0 ≤ A)) (hgj j).le
-      linarith only [hdiv, hLD]
-    have hellpos : 1 ≤ ell j := by
-      have hvj1 : 1 ≤ vj j := by dsimp only [vj]; linarith only [hlogm, hlgj, hlogeta]
-      have hv2g : 1 ≤ vj j ^ 2 / gj j := (le_div_iff₀ (hgj j)).mpr
-        (by linarith only [one_le_pow₀ (n := 2) hvj1, min_le_right (w j) 1])
-      have h1 : (1 : ℝ) ≤ (ell j : ℝ) := by
-        have hceil : A * (vj j ^ 2 / gj j) + etaLD ≤ (ell j : ℝ) := by
-          rw [← mul_div_assoc]; exact Nat.le_ceil _
-        have hmul : A ≤ A * (vj j ^ 2 / gj j) := by
-          simpa only [mul_one] using
-            mul_le_mul_of_nonneg_left hv2g (by linarith only [hA100] : 0 ≤ A)
-        linarith only [hA100, hLD, hceil, hmul]
-      exact_mod_cast h1
-    have hDle : ((m * ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊ ^ 2) ^
-        (22 * ⌈A * (1 + Real.log (m : ℝ) + Real.log (1 / gj j)) ^ 2 / gj j⌉₊)) ≤ D j :=
-      (Nat.pow_le_pow_left (Nat.mul_le_mul_left m (Nat.pow_le_pow_left hellle 2)) _).trans
-        (Nat.pow_le_pow_right (Nat.mul_pos (by omega) (pow_pos hellpos 2))
-          (Nat.mul_le_mul_left 22 hellle))
-    refine ⟨j, (hD0.trans hDle).trans ((Nat.le_self_pow (by decide : 3 ≠ 0) (D j)).trans ?_)⟩
-    simpa only [one_mul] using Nat.mul_le_mul_right (D j ^ 3) hrho
+    have hv1 : 1 ≤ vj j := by
+      dsimp only [vj]
+      linarith only [hlogm, hlgj, Real.log_nonneg (by linarith only [hLD] : 1 ≤ 1 + etaLD)]
+    have hell : (Module.finrank ℂ EM : ℝ) ≤ ell j := by
+      calc (Module.finrank ℂ EM : ℝ) ≤ 1 / w j := by
+            rw [le_div_iff₀ (hw j)]; dsimp only [w]
+            rw [mul_div_assoc', div_le_one (by positivity)]
+            linarith only [hj, pow_pos (two_pos (α := ℝ)) j]
+        _ ≤ A * vj j ^ 2 / gj j := div_le_div₀ (by positivity)
+            (one_le_mul_of_one_le_of_one_le (by linarith only [hA100]) (one_le_pow₀ hv1))
+            (hgj j) (min_le_left _ _)
+        _ ≤ ell j := (le_add_of_nonneg_right hLD.le).trans (Nat.le_ceil _)
+    refine ⟨j, le_trans ?_ (Nat.mul_le_mul hrho (Nat.le_self_pow (by decide : 3 ≠ 0) (D j)))⟩
+    rw [one_mul]
+    rcases Nat.eq_zero_or_pos (ell j) with h0 | hpos
+    · rw [h0] at hell; exact (by exact_mod_cast hell : _ ≤ 0).trans (Nat.zero_le _)
+    · calc Module.finrank ℂ EM ≤ ell j := by exact_mod_cast hell
+        _ ≤ ell j ^ 2 := Nat.le_self_pow two_ne_zero _
+        _ ≤ m * ell j ^ 2 := Nat.le_mul_of_pos_left _ (by omega)
+        _ ≤ D j := Nat.le_self_pow (by omega) _
   have hrun : ∃ W : Submodule ℂ EM,
       Module.finrank ℂ W ≤ rho * D 0 ^ 3 ∧ Submodule.IsViable (F := EE) (3 / 200) W (T 0) := by
     apply Submodule.exists_isViable_finrank_le_of_dyadic_families T D rho
