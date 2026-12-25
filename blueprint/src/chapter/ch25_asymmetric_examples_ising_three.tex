@@ -1,10 +1,15 @@
 \subsection{The three-object weighted direct sum}
 
-Retaining all three hidden bond objects gives four fusion channels,
-since $\sigma\otimes\sigma=1\oplus\psi$. The following result concerns
-the local product of the weighted direct sum with the $\sigma$ strand.
-The full boundary tensors are treated in
+With all three summands there are four fusion channels,
+since $\sigma\otimes\sigma=1\oplus\psi$. The full boundary tensors are treated in
 Section~\ref{sec:asymex_ising_boundary}.
+
+\begin{tntensors}
+    \tndeclare{B_3,\Theta_3}{mpo, gray}
+    \tndeclare{\widehat A_\sigma,A_1,A_\psi,C}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+\end{tntensors}
 
 \begin{definition}[The three-object product tensor]%
     \label{def:asymex_ising_three_product}
@@ -13,8 +18,10 @@ Section~\ref{sec:asymex_ising_boundary}.
     \leanok
     \uses{def:asymex_ising_action,def:asymex_ising_tensors,def:mpdo_operator_product}
     Put $\widehat A_\sigma=\sqrt2A_\sigma$,
-    $\Theta_3=5A_1\oplus3A_\psi\oplus2A_\sigma$, and
-    $B_3=\Theta_3\star\widehat A_\sigma$, of auxiliary dimension forty.
+    $\Theta_3=5A_1\oplus3A_\psi\oplus2A_\sigma$, and let $B_3$, of auxiliary dimension forty, be
+    \begin{tnmath}
+        \[ \tn{ B_3 } = \tn{ \Theta_3 \\ \widehat A_\sigma }\,. \]
+    \end{tnmath}
     Its four weighted targets are
     $5\widehat A_\sigma$, $3\widehat A_\sigma$,
     $2\sqrt2A_1$, and $2\sqrt2A_\psi$, of dimensions $4,4,3,3$.
@@ -27,32 +34,22 @@ Section~\ref{sec:asymex_ising_boundary}.
     \leanok
     \uses{def:asymex_ising_three_product,thm:asymex_ising_sigma_fusion,thm:asymex_ising_sigma_square}
     At every positive length $L$,
-    \begin{align}
-        O_L(\Theta_3)O_L(\widehat A_\sigma)
-         & = (5^L+3^L)O_L(\widehat A_\sigma)
-        +(2\sqrt2)^L\bigl(O_L(A_1)+O_L(A_\psi)\bigr).
-        \label{eq:asymex_ising_three_product}
-    \end{align}
-    For every nonempty word $w$, the corresponding trace identity is
-    \begin{align}
-        \operatorname{tr}(B_3^w)
-         & = (5^{|w|}+3^{|w|})\operatorname{tr}(\widehat A_\sigma^w)
-        +(2\sqrt2)^{|w|}
-        \bigl(\operatorname{tr}(A_1^w)+\operatorname{tr}(A_\psi^w)\bigr).
-        \label{eq:asymex_ising_three_trace}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ \Theta_3 & \cdots & \Theta_3 \\ \widehat A_\sigma & \cdots & \widehat A_\sigma }
+            &= (5^L+3^L)\, \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma } \\
+            &\quad + (2\sqrt2)^L\Bigl(\tn[trace]{ A_1 & \cdots & A_1 } + \tn[trace]{ A_\psi & \cdots & A_\psi }\Bigr).
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_ising_sigma_fusion,thm:asymex_ising_sigma_square}
     The periodic operator of a direct sum is the sum of the periodic
-    operators of its summands. Applying the fusion rules
+    operators of its summands, to which the fusion rules
     $1\otimes\sigma=\sigma$, $\psi\otimes\sigma=\sigma$, and
-    $\sigma\otimes\sigma=1\oplus\psi$ to those summands yields
-    (\ref{eq:asymex_ising_three_product}). Every pair-alphabet word is
-    the word of a pair of physical configurations, so taking that matrix
-    element gives (\ref{eq:asymex_ising_three_trace}).
+    $\sigma\otimes\sigma=1\oplus\psi$ apply.
 \end{proof}
 
 \begin{lemma}[A split four-channel Ising compression]%
@@ -66,12 +63,11 @@ Section~\ref{sec:asymex_ising_boundary}.
     \leanok
     \uses{def:asymex_ising_three_product,thm:asym_multiblock}
     There is an explicit four-target compression of $B_3$ with zero remainder.
-    Its left and right maps $W_s,V_s$ satisfy, for every letter $a$ and each
+    Its left and right maps $W_s,V_s$ satisfy, for each
     of the four weighted targets $C_s$,
-    \begin{align*}
-        B_3^aV_s & = V_sC_s^a, \\
-        W_sB_3^a & = C_s^aW_s.
-    \end{align*}
+    \begin{tnmath}
+        \[ \tn{ B_3 & V_s } = \tn{ V_s & C_s }\,, \qquad\qquad \tn{ W_s & B_3 } = \tn{ C_s & W_s }\,. \]
+    \end{tnmath}
     In its auxiliary coordinates the letters are the direct sum of
     $5\widehat A_\sigma$, $3\widehat A_\sigma$,
     $2\sqrt2 A_1$, $2\sqrt2 A_\psi$, and twenty-six zero matrices of
