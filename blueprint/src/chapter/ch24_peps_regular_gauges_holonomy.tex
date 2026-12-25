@@ -1,6 +1,14 @@
 \section{Vertex gauges and holonomy}%
 \label{sec:peps_regular_gauges_holonomy}
 
+
+\begin{tntensors}
+    \tndeclare{a_v}{peps, gray}
+    \tndeclare{a_s,a_t}{node, gray}
+    \tndeclare{k_s,k_t^{-1},u_e,u_e'}{matrix, red}
+    \tndeclare{k_v}{matrix, red}
+\end{tntensors}
+
 Group elements inserted on the internal bonds of a region can be moved by
 gauge transformations at its vertices. Along a spanning tree they can be
 removed, and what remains is the holonomy of the inserted elements along
@@ -220,6 +228,11 @@ closed walks.
         \label{eq:peps_regular_closed_gauge}
     \end{align}
     leaves every closed physical PEPS coefficient unchanged (without requiring connectedness or isometry \cite[\S5.3]{Schuch2010PEPS}).
+    The same group element on all legs of a tensor can be removed, and what remains on a bond is
+    \begin{tnmath}
+        \[ \tn[lattice]{ a_v \\ k_v : red \around a_v } = \tn[lattice]{ a_v }\,, \qquad
+            \tn{ k_t^{-1} & u_e & k_s } = \tn{ u_e' }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

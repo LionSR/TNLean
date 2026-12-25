@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\footprint}{ \wire (2,3), (5,3) \\ \wire (-1,2), (5,2) \\ \wire (-1,1), (0,1) \\ \wire (3,1), (5,1) \\ \wire (4,0), (5,0) \\ \wire (0,-1), (2,-1) \\ \wire (0,-2), (2,-2) \\ \wire (-1,1), (-1,2) \\ \wire (0,0), (0,2) \\ \wire (1,-2), (1,2) \\ \wire (2,-2), (2,1) \\ \wire (2,2), (2,3) \\ \wire (3,0), (3,3) \\ \wire (4,2), (4,3) \\ \wire (5,0), (5,3) \\ : dot, gray \at (x,y) \for x=0..5, y=0..2 \\ : dot, gray \at (x,y) \for x=0..2, y=-2..-1 \\ : dot, gray \at (x,3) \for x=2..5 \\ : dot, gray \at (-1,y) \for y=1..2 }
+\end{tntensors}
+
 \begin{definition}[A native endpoint route beside the partner plaquette]
     \label{def:peps_torus_swept_physical_endpoint_route}
     \lean{TNLean.PEPS.sweptPhysicalBRouteCoordinate,
@@ -55,7 +59,11 @@
     All its vertices have offsets
     $-1\leq i\leq5$ and $-2\leq j\leq3$ from $v$.
     This seven-column, six-row envelope contains both plaquettes of every
-    successive elementary movement step.
+    successive elementary movement step. The dots are the sites of $F_v$; the walk $\rho_v$ (red) runs through the
+    lower left corners of the plaquettes, and those of $A_2,A_1,B_2$ are orange:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, orange \face (-1,1)..(0,2) \\ : face, orange \face (3,1)..(4,2) \\ : face, orange \face (1,-2)..(2,-1) \\ \footprint \\\wire (1,1)--(2,1)--(2,2)--(3,2)--(4,2)--(4,1)--(4,0)--(3,0)--(2,0)--(1,0)--(0,0)--(0,-1)--(0,-2) : red, heavy, -> \\ "$A_2$" \at (-.5,1.5) \\ "$A_1$" \at (3.5,1.5) \\ "$B_1$" \at (1.5,1.5) \\ "$B_2$" \at (1.5,-1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Thirty distinct sites contain the full route]

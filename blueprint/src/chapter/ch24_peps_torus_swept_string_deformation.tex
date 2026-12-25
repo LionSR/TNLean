@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[The translated swept-string patch]%
     \label{def:peps_torus_swept_string_patch}
     \lean{TNLean.PEPS.torusSweptStringPatch,
@@ -43,7 +47,15 @@
     Assign each native right or up edge the prescribed bond value if
     its forward direction agrees with the ordered orientation, and its
     inverse otherwise. Denote this ordered assignment by $u^{(0)}$,
-    and put $u^{(j)}=(u^{(0)})^{S_j,g}$ for $j=1,2$.
+    and put $u^{(j)}=(u^{(0)})^{S_j,g}$ for $j=1,2$. The string of $g$ is red, that of $h$ blue; the sites of $S_j$
+    are in the blue region, and above the red string the blue one carries $ghg^{-1}$ (violet):
+    \begin{tnmath}
+        \[ \tn[lattice]{ \sites{4}{4} \\ g : red, label=none \along (.4,3.5), (4.6,3.5) \\ h : blue, label=none \along (2.5,.4), (2.5,3.4) }
+            \;\longrightarrow\;
+            \tn[lattice]{ : region, blue, label=none \on (2,3)..(3,3) \\ \sites{4}{4} \\ g : red, label=none \along (.4,3.5), (1.5,3.5), (1.5,2.5), (3.5,2.5), (3.5,3.5), (4.6,3.5) \\ h : blue, label=none \along (2.5,.4), (2.5,2.5) \\ k : violet, label=none \along (2.5,2.5), (2.5,3.5) }
+            \;\longrightarrow\;
+            \tn[lattice]{ : region, blue, label=none \on (2,2)..(3,3) \\ \sites{4}{4} \\ g : red, label=none \along (.4,3.5), (1.5,3.5), (1.5,1.5), (3.5,1.5), (3.5,3.5), (4.6,3.5) \\ h : blue, label=none \along (2.5,.4), (2.5,1.5) \\ k : violet, label=none \along (2.5,1.5), (2.5,3.5) } \]
+    \end{tnmath}
     The second string continues below the displayed patch to retain
     its distant partner, and in this finite realization of the virtual figure in
     \cite[Section~6.6]{Schuch2010PEPS}, lines 2361--2386, a displayed

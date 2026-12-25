@@ -1,6 +1,11 @@
 \subsection{Local support and gauge invariance of inserted dependent bonds}
 \label{sec:peps_nonuniform_native_classification}
 
+
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3,A_4}{peps, gray}
+\end{tntensors}
+
 \begin{lemma}[Local support of inserted dependent bonds]%
     \label{thm:peps_nonuniform_inserted_region}
     \lean{TNLean.PEPS.graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one,
@@ -113,7 +118,12 @@ to be even.
     at each $v\in R_q$ and summing over $\xi$ defines the open plaquette
     contraction weight on $\prod_{v\in R_q}Y_v$ (involving four distinct sites
     and four internal bonds whenever $w,h\geq2$), whose span is the local
-    plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. When every $Y_v$
+    plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. For $w,h\geq2$ the weight of a boundary configuration
+    $\theta$ is
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2]{ A_1 : up, left=\theta_1, back=\theta_2 & A_2 : up, back=\theta_3, right=\theta_4 \\ A_3 : up, left=\theta_8, front=\theta_7 & A_4 : up, front=\theta_6, right=\theta_5 }\,. \]
+    \end{tnmath}
+    When every $Y_v$
     is finite, a local plaquette parent on $R_q$ is a positive semidefinite
     operator $P_q$ on $\mathbb C^{\prod_{v\in R_q}Y_v}$ with
     $\ker P_q=\mathcal S_{A,q}^{\mathrm{lab}}$, and $P^{\perp}_{A,q}$ denotes

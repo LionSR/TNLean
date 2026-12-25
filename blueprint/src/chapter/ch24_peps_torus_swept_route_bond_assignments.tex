@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\envelope}{ : dot, gray \at (x,y) \for x=-1..5, y=-2..3 }
+\end{tntensors}
+
 \begin{definition}[Successive bond assignments on the endpoint route]%
     \label{def:peps_torus_swept_route_bond_assignments}
     \lean{TNLean.PEPS.sweptPhysicalBRouteDirection,
@@ -35,6 +39,11 @@
         \end{cases}
         \label{eq:swept_route_moving_flux}
     \end{align}
+    Here the string of $g$ is red, that of $h$ blue, and the route is drawn from plaquette to plaquette, with the
+    value of $H_{\mathrm{mov}}$ on it:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, orange \face (-1,1)..(0,2) \\ : face, orange \face (3,1)..(4,2) \\ : face, orange \face (1,1)..(2,2) \\ : face, orange \face (1,-2)..(2,-1) \\ \wire (-.5,1.6), (3.5,1.6) : red, heavy \\ \wire (1.4,-1.5), (1.4,1.3) : blue, heavy \\ \wire (1.6,1.3), (2.5,1.3), (2.5,1.9) : green, heavy \\ \wire (2.5,1.9), (2.5,2.5), (4.5,2.5), (4.5,.5), (2,.5) : violet, heavy \\ \wire (2,.5), (.5,.5), (.5,-1.5) : orange, heavy, -> \\ \envelope \\ "$h$" : green \at (2.25,1.12) \\ "$ghg^{-1}$" : violet \at (5.7,1.5) \\ "$hghg^{-1}h^{-1}$" : orange \at (-.7,-.5) \\ "$g$" : red \at (.5,1.8) \\ "$h$" : blue \at (1.6,-.5) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{a_{v_-},a_{v_+}}{block, gray}
+    \tndeclare{D_{\chi,p}}{matrix, yellow}
+\end{tntensors}
+
 \begin{definition}[Diagonal charge on a shared bond]
     \label{def:peps_regular_edge_charge_contraction}
     \lean{TNLean.PEPS.regularEdgeRegion,TNLean.PEPS.regularEdgeTailLeg,
@@ -36,6 +41,10 @@
         a_{v_-}(\iota_-(k,\theta_-),\sigma(v_-))
         a_{v_+}(\iota_+(k,\theta_+),\sigma(v_+)).
     \end{align}
+    With $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$ this is
+    \begin{tnmath}
+        \[ \tn{ a_{v_-} : up=\sigma(v_-), left[heavy]=\theta_- & D_{\chi,p} & a_{v_+} : up=\sigma(v_+), right[heavy]=\theta_+ }\,. \]
+    \end{tnmath}
     Here $\iota_\pm$ inserts $k$ at the shared incident leg. No contraction
     comparison is assumed as a hypothesis. This is the two-site reduction
     in \cite[Detection of chargeons]{Schuch2010PEPS}, lines 2464--2486.

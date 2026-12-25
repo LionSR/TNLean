@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..2, y=0..1}
+\end{tntensors}
+
 \begin{lemma}[A uniform boundary-column action passes to the physical cut]%
     \label{thm:peps_physical_cut_column_action}
     \lean{TNLean.PEPS.mul_regularPhysicalCutMatrix_eq_smul_of_openRegion_eigen,
@@ -40,7 +44,14 @@
     bond label $(ab)^{-1}$ to the left vertical bond and $b^{-1}$ to the middle
     vertical bond. Every other bond label is the identity. Each ordered bond
     receives the specified element when its ordering agrees with the upward
-    direction, and its inverse otherwise. Thus this routed geometry for the joint flux measurement in
+    direction, and its inverse otherwise. On the left the outer walk, on the right the assignment with the three
+    holonomies of Lemma~\ref{thm:peps_torus_joint_flux_holonomy}:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ \wire (0,0), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \wire (1,1), (0,1) : red, heavy, > \\ \wire (0,1), (0,0) : red, heavy, > \\ \wire (1,0), (1,1) \\ \sixsites \\ "$v$" \at (-.15,-.2) }
+            \qquad\qquad
+            \graph[gap=2]{ \wire (0,0), (1,0) \\ \wire (1,0), (2,0) \\ \wire (2,0), (2,1) \\ \wire (2,1), (0,1) \\ (ab)^{-1} : left \wire (0,0), (0,1) : blue, heavy, > \\ b^{-1} : left \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites \\ "$a$" : red \at (.3,.5) \\ "$b$" : red \at (1.5,.5) } \]
+    \end{tnmath}
+    Thus this routed geometry for the joint flux measurement in
     \cite[braiding passage]{Schuch2010PEPS} also applies at the vertical seam.
 \end{definition}
 

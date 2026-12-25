@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{ 0 : dot, gray, label=below \at (0,0) \\ 1 : dot, gray, label=below \at (1,0) \\ 2 : dot, gray, label=below \at (2,0) \\ 3 : dot, gray, label=above \at (2,1) \\ 4 : dot, gray, label=above \at (1,1) \\ 5 : dot, gray, label=above \at (0,1) }
+\end{tntensors}
+
 \begin{definition}[Fixed two-plaquette graph and tree]
     \label{def:peps_two_plaquette_graph}
     \lean{TNLean.PEPS.twoPlaquetteGraph,
@@ -8,7 +12,10 @@
     $(0,0),(1,0),(2,0),(2,1),(1,1),(0,1)$.
     Let $T$ be the path joining consecutive numbered sites, and let
     $\Gamma$ add to $T$ the bonds $e_0=\{0,5\}$ and $e_1=\{1,4\}$.
-    These are respectively the leftmost and middle vertical bonds.
+    These are respectively the leftmost and middle vertical bonds. The path $T$ is drawn in thick lines:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ \wire (0,0), (2,0), (2,1), (0,1) : heavy \\ e_0 : right \wire (0,0), (0,1) : red, heavy \\ e_1 : right \wire (1,0), (1,1) : red, heavy \\ \sixsites } \]
+    \end{tnmath}
     This is the six-site geometry used in the construction of
     \cite[proof of moving fluxons]{Schuch2010PEPS}.
 \end{definition}

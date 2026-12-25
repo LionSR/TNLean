@@ -1,5 +1,12 @@
 % Auxiliary finite-leg form of the charge detection calculation in SCP10,
 % local source lines 2464--2486. Checked auxiliary statements.
+\begin{tntensors}
+    \tndeclare{P_I,P_J}{block, gray}
+    \tndeclare{a,b}{block, gray}
+    \tndeclare{D_{\chi,p}}{matrix, yellow}
+    \tndeclare{Q_\chi}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Shared-leg coordinates and charged columns]
     \label{def:peps_regular_two_site_charge_coordinates}
     Let $I,J$ be finite incident-leg sets, with distinguished shared legs $i_0,j_0$.
@@ -83,7 +90,11 @@
         a(\iota_I(k,\theta_I),s)b(\iota_J(k,\theta_J),t).
     \]
     This is the contraction of the two original physical tensors along the
-    character-weighted shared bond.
+    character-weighted shared bond. With $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$ on the shared bond,
+    \begin{tnmath}
+        \[ C_{\chi,p,\theta}= \tn{ P_I : up[heavy], left[heavy]=\theta_I & D_{\chi,p} & P_J : up[heavy], right[heavy]=\theta_J }\,,\qquad
+            F_{\chi,p,\theta}= \tn{ a : up, left[heavy]=\theta_I & D_{\chi,p} & b : up, right[heavy]=\theta_J }\,. \]
+    \end{tnmath}
     \lean{TNLean.PEPS.regularTwoSitePhysicalChargeColumn}
     \uses{def:peps_regular_two_site_charge_coordinates}
     \leanok
@@ -99,6 +110,9 @@
         Q_\chi T=T\widehat D_\chi,
         \qquad Q_\chi F_{\chi,p,\theta}=F_{\chi,p,\theta}.
     \]
+    \begin{tnmath}
+        \[ \tn{ Q_\chi : wide=3, up_{1,3}, up_2=none, down_2=none \\ a : up, left[heavy]=\theta_I & D_{\chi,p} & b : up, right[heavy]=\theta_J } = \tn{ a : up, left[heavy]=\theta_I & D_{\chi,p} & b : up, right[heavy]=\theta_J }\,. \]
+    \end{tnmath}
     For a selected irreducible unitary character $\chi$, the pair
     $(Q_\chi,I-Q_\chi)$ is a complete projective measurement. It has eigenvalue
     zero on every $F_{\psi,p,\theta}$ for an inequivalent irreducible character

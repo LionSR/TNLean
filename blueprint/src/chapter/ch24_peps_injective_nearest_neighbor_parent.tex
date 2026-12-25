@@ -1,6 +1,12 @@
 \section{Nearest-neighbor parents of injective PEPS}%
 \label{sec:peps_injective_nearest_neighbor_parent}
 
+
+\begin{tntensors}
+    \tndeclare{A_u,A_v}{block, gray}
+    \tndeclare{x}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Edge and isolated-site parent regions]%
     \label{def:peps_injective_nearest_neighbor_regions}
     \lean{TNLean.PEPS.edgePairRegion,TNLean.PEPS.edgeAndIsolatedRegion}
@@ -9,7 +15,12 @@
     $\mathcal R_{\mathrm{edge}}=\{R_e:e\in E\}$ with $R_e=\{u,v\}$ for
     $e=\{u,v\}$, and the augmented family
     $\mathcal R_{\mathrm{aug}}=\mathcal R_{\mathrm{edge}}\cup\{\{v\}:v\in V\text{ isolated}\}$,
-    each equipped with the open-boundary contraction range $\mathcal G_R(A)$.
+    each equipped with the open-boundary contraction range $\mathcal G_R(A)$. For an edge the range consists of the
+    vectors
+    \begin{tnmath}
+        \[ \tn{ A_u : up, down[heavy] & - & A_v : up, down[heavy] \\ x : wide=3 }\,, \]
+    \end{tnmath}
+    the heavy lines being the other bonds at $u$ and at $v$ and $x$ an arbitrary boundary vector.
     Isolated-site conditions are needed to exclude
     unused physical directions at vertices absent from every edge;
     see \cite{gap:cpgsv21_injective_parent_reconstruction}.

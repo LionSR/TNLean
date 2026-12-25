@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{T_R,T_{R^c}}{block, gray}
+\end{tntensors}
+
 \begin{definition}[Physical reduced density of a PEPS region]%
     \label{def:peps_region_reduced_density}
     \lean{TNLean.PEPS.regionReducedDensity,
@@ -21,7 +25,10 @@
     \uses{def:peps_open_region_contraction}
     For every finite PEPS graph, region $R$, and pair of physical
     configurations $\sigma,\tau$ on $R,R^c$, respectively,
-    $\psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau)$.
+    $\psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau)$. Hence
+    \begin{tnmath}
+        \[ \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
+    \end{tnmath}
     This identity includes zero-dimensional virtual spaces.
 \end{lemma}
 

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{W,W^2}{matrix, orange}
+    \tndeclare{U(q_h),U(q_t^{-1}),U(q_hq_t^{-1})}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Incidence contraction]%
     \label{def:peps_graph_bond_contraction}
     \lean{TNLean.PEPS.graphBondNetwork}
@@ -99,8 +104,10 @@
     Expanding the local convolution gives $WU(g^{-1})$ on tail legs and
     $U(g)W$ on head legs; expanding the site averages into one group label per
     vertex then regroups the half-edge product into its endpoint factors.
-    The remaining virtual summation factors by edges. Each edge contraction
-    gives $U(q_h)W^2U(q_t^{-1})=W^2U(q_hq_t^{-1})$.
+    The remaining virtual summation factors by edges. Each edge contraction gives
+    \begin{tnmath}
+        \[ \tn{ U(q_h) & W & W & U(q_t^{-1}) } = \tn{ W^2 & U(q_hq_t^{-1}) }\,. \]
+    \end{tnmath}
     For $W=\Theta$, commutation follows from the character-projector definition.
 \end{proof}
 

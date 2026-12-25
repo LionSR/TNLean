@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Exterior replacement with prescribed winding]%
     \label{thm:peps_torus_complement_path_replacement}
     \lean{TNLean.PEPS.exists_complementWalk_of_integerExteriorCollarGraph_connected,
@@ -9,7 +13,11 @@
     its exterior collar projects outside the torus region.
     Every route which enters through one crossing bond, follows an
     interior path, and leaves through another crossing bond has a
-    complementary replacement with the same two seam crossing numbers.
+    complementary replacement with the same two seam crossing numbers. In the picture the region is blue, the route
+    through it red, and a replacement orange:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{7}{5} \\ \wire (2,3)--(3,3)--(4,3)--(5,3)--(5,2)--(6,2) : red, heavy \\ \wire (2,3)--(2,4)--(2,5)--(3,5)--(4,5)--(5,5)--(6,5)--(6,4)--(6,3)--(6,2) : orange, heavy } \]
+    \end{tnmath}
 
     In the auxiliary geometric construction for
     \cite[proof of Theorem~6.9]{Schuch2010PEPS}, fix in particular rooted

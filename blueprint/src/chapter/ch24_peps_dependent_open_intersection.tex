@@ -1,6 +1,14 @@
 \subsection{Partial averaging and unrestricted exterior bonds}
 \label{sec:peps_dependent_open_support}
 
+
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_2}{block, gray}
+    \tndeclare{A_3}{sitemap, gray, wide=2}
+    \tndeclare{M}{block, yellow}
+\end{tntensors}
+
 Let $\mathcal V$ and $\mathcal E$ be finite sets of vertices and labelled
 oriented bonds, with tail and head maps $t,h:\mathcal E\to\mathcal V$.
 Each bond has its own finite virtual alphabet $X_e$, and each vertex its
@@ -440,7 +448,15 @@ outside $\Omega$ as part of one joint boundary.
         \prod_{v\in\Omega}A_v((R\beta)_v,\sigma_v)
         \label{eq:peps_lifted_cut}
     \end{align}
-    with range $\widehat{\mathcal S}_{A,\Omega,C}=\operatorname{im}\widehat\Gamma_{A,\Omega,C}$.
+    with range $\widehat{\mathcal S}_{A,\Omega,C}=\operatorname{im}\widehat\Gamma_{A,\Omega,C}$. On three vertices in
+    a ring, with $\Omega=\{1,2\}$ and $C$ the two bonds at the vertex $3$, the vectors $\mathcal C_{A,C}(M)$ and
+    $\widehat\Gamma_{A,\Omega,C}(M)$ are
+    \begin{tnmath}
+        \[ \tn{ A_1 : up, down & - & A_2 : up, down & A_3 \\ M : wide=5 }
+            \qquad\text{and}\qquad
+            \tn{ A_1 : up, down & - & A_2 : up, down & \bullet : down, up=none & \bullet : down, up=none & | : up \\ M : wide=6 }\,, \]
+    \end{tnmath}
+    where the points are the sums over the two endpoint labels at the vertex $3$, which no tensor reads.
 \end{definition}
 
 \begin{lemma}[Regional slices lie in local tensor ranges]%

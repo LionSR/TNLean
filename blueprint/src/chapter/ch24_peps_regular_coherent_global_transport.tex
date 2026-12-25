@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A_R,A_{R^c}}{block, gray}
+    \tndeclare{(B_i)_R}{block, blue}
+    \tndeclare{W}{block, yellow}
+\end{tntensors}
+
 \begin{lemma}[Coherent local operations through a cut]%
     \label{thm:peps_regular_coherent_global_transport}
     \lean{TNLean.PEPS.openRegionWeight_groupBondTensor_congr_on,
@@ -17,6 +23,9 @@
     \begin{align}
         \widehat W\Psi(A)=\sum_{i\in I}c_i\Psi(B_i),
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ W : up[heavy] & & | : heavy \\ A_R : up[heavy] & - : heavy & A_{R^c} : up[heavy] } = \sum_{i\in I} c_i\ \tn{ (B_i)_R : up[heavy] & - : heavy & A_{R^c} : up[heavy] } \]
+    \end{tnmath}
     where every vector is the finite tensor contraction.
     Equal site tensors on a region also give equal open-region vectors there.
     These are auxiliary consequences of the cut expansion in

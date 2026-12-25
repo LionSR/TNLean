@@ -1,6 +1,12 @@
 \section{The one-dimensional specialization}%
 \label{sec:peps_cycle_ground_space}
 
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{matrix, yellow}
+\end{tntensors}
+
 \begin{definition}[Physical and boundary coordinates of an arc]%
     \label{def:peps_cycle_arc_coordinates}
     \lean{TNLean.PEPS.cycleArcConfigEquiv,
@@ -66,6 +72,10 @@
         =\mathcal G_L(A).
         \label{eq:peps_cycle_ground_space}
     \end{align}
+    with $L$ tensors in the ring
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \dots & A & X }\,. \]
+    \end{tnmath}
     Equivalently, $\phi\in\mathcal G_R$ if and only if
     $E_R\phi\in\mathcal G_L(A)$.
     No injectivity assumption is needed. This identifies the

@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{W_{v,g}}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Ordered coefficient of a shared-side insertion]%
     \label{def:peps_torus_shared_flux_ordered_element}
     \lean{TNLean.PEPS.torusSharedFluxOrderedElement}
@@ -52,7 +57,13 @@
     chosen before all boundary and exterior data.
 
     The summands have adjacent flux pairs
-    $(zgz^{-1},zg^{-1}z^{-1})$. This is the normalized regular finite-torus
+    $(zgz^{-1},zg^{-1}z^{-1})$. A short string with $h=zgz^{-1}$ crosses the shared side and ends in the two
+    plaquettes (orange):
+    \begin{tnmath}
+        \[ W_{v,g}\ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} }
+            \;=\; \gamma_g\sum_{z\in G}\ \tn[lattice]{ : face, orange \face (2,2)..(3,3) \\ : face, orange \face (3,2)..(4,3) \\ h : red, label=none \along (2.5,2.5), (3.5,2.5) \\ \sites{5}{4} }\,. \]
+    \end{tnmath}
+    This is the normalized regular finite-torus
     creation operation of \cite[Theorem~6.17]{Schuch2010PEPS} for periods
     at least four and three. The restriction to finite tori is recorded in
     \cite{gap:rmp_peps_quantum_double_g_isometry}.

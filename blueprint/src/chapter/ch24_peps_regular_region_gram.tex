@@ -1,6 +1,11 @@
 \section{Gram operators of connected regular regions}%
 \label{sec:peps_regular_region_gram}
 
+
+\begin{tntensors}
+    \tndefine{\tree}{ \wire (1,1), (4,1) : heavy \\ \wire (x,1), (x,3) : heavy \for x=1..4 }
+\end{tntensors}
+
 This section computes the Gram operator of the open tensor of a connected
 region with regular bonds, and introduces coordinates on its bond labels
 adapted to a spanning tree of the region.
@@ -349,7 +354,13 @@ adapted to a spanning tree of the region.
     edge $e=(s,t)$. There is a unique vertex gauge $k$ with $k_o=1$
     and $k_tk_s^{-1}=u_e$ on $T$. The internal residual operators
     $\omega_e=k_t^{-1}u_ek_s$ therefore equal the identity on $T$;
-    their values on the remaining internal edges are unrestricted.
+    their values on the remaining internal edges are unrestricted. For a region of three rows of four sites, with the
+    tree in thick lines, the root as a red dot and the group operators as orange dots,
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.3]{ : site, dot, gray, label=none \for x=1..4, y=1..3 \\ : site, dot, red, label=none \at (1,1) \\ \tree \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..3, y=1..3 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..4, y=1..2 }
+            \quad\longrightarrow\quad
+            \tn[lattice, gap=1.3]{ : site, dot, gray, label=none \for x=1..4, y=1..3 \\ : site, dot, red, label=none \at (1,1) \\ \tree \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..3, y=2..3 } \]
+    \end{tnmath}
 
     Internal references and physical half-edge labels transform by the invertible
     shifts $\eta'_e=k_s^{-1}\eta_e$ and

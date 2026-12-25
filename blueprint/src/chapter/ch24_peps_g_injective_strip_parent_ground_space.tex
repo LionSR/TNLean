@@ -1,6 +1,12 @@
 \section{Ground spaces of heterogeneous open strips}%
 \label{sec:peps_g_injective_strip_parent_ground_space}
 
+
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_r,A_{r+1},A_n}{mps, gray}
+    \tndeclare{X,Y}{matrix, yellow}
+\end{tntensors}
+
 \begin{definition}[Adjacent-pair conditions on an open strip]%
     \label{def:peps_g_injective_strip_parent_space}
     \lean{TNLean.PEPS.StripBlock,
@@ -17,11 +23,10 @@
     $\mathcal V$. Each block has its own finite physical alphabet
     $I_r$, and a physical configuration is $(i_1,\ldots,i_n)$.
     Its full boundary map is
-    \[
-        \mathcal P(A_1\cdots A_n)X
-        =\bigl(\operatorname{tr}
-        [A_1^{i_1}\cdots A_n^{i_n}X]\bigr)_{i_1,\ldots,i_n}.
-    \]
+    \begin{tnmath}
+        \[ \mathcal P(A_1\cdots A_n)X = \tn[trace]{ A_1 & A_2 & \dots & A_n & X }\,, \qquad
+            \text{with entries } \operatorname{tr}[A_1^{i_1}\cdots A_n^{i_n}X]. \]
+    \end{tnmath}
     The common adjacent-pair space $\mathcal K_n$ consists of all
     physical vectors such that, after fixing every physical index
     outside a pair $r,r+1$, the remaining two-block vector belongs

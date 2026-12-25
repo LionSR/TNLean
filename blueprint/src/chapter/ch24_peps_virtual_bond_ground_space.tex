@@ -1,6 +1,11 @@
 \section{The virtual Bell-bond ground space}%
 \label{sec:peps_virtual_bond_ground_space}
 
+
+\begin{tntensors}
+    \tndeclare{x}{block, blue, wide=3}
+\end{tntensors}
+
 The virtual part of the injective-parent uniqueness argument in
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2017--2044,
 concerns a product of independent maximally entangled bonds.
@@ -24,7 +29,14 @@ We first establish this part without physical maps.
     \]
     The common virtual ground space consists of the vectors whose
     slice on each bond, for every fixed configuration of all
-    other bonds, belongs to $\operatorname{span}\{\omega_e\}$.
+    other bonds, belongs to $\operatorname{span}\{\omega_e\}$. The product vector is one bent wire for each bond, and
+    the slice condition at $e$, with the labels $\zeta'$ of the other bonds fixed, says that $x$ contains the bent
+    wire of $e$:
+    \begin{tnmath}
+        \[ \Omega=\tn{ \llcorner & \lrcorner }\ \tn{ \llcorner & \lrcorner }\ \cdots\ \tn{ \llcorner & \lrcorner }\,,
+            \qquad
+            \tn{ x : up_1=a_e, up_2=b_e, up_3[heavy]=\zeta' } = c(\zeta')\ \tn{ \llcorner : up=a_e & \lrcorner : up=b_e }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Independent virtual-bond uniqueness]%

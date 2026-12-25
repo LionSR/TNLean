@@ -1,6 +1,15 @@
 \subsection{Single-bond peeling and the window coefficient identity}
 \label{subsec:peps_torus_single_bond_peeling_window_witness}
 
+
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3,A_{\mathrm L},A_{\mathrm R}}{mps, gray, up[heavy]}
+    \tndeclare{C_1,C_2,C_{\mathrm L},C_{\mathrm R}}{mps, yellow, up[heavy]}
+    \tndeclare{X,Y}{matrix, red}
+    \tndeclare{O_1,O_3,P_1,P_3}{gate, green, up[heavy], down[heavy]}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Reference edge of the horizontal staircase]
     \label{def:peps_horizontal_staircase_reference_edge}
     \lean{TNLean.PEPS.horizontalStaircaseReferenceEdge}
@@ -8,7 +17,10 @@
     \uses{def:peps_horizontal_staircase_patch}
     In staircase coordinates $s=(a,b)$, the reference edge $e$ is the horizontal
     edge $\{(a+L-1,b+K-1),(a+L,b+K-1)\}$ joining $W_{\mathrm{left}}$ and
-    $W_{\mathrm{right}}$ (Definition~\ref{def:peps_horizontal_staircase_patch}).
+    $W_{\mathrm{right}}$ (Definition~\ref{def:peps_horizontal_staircase_patch}). For $L=2$ and $K=3$,
+    \begin{tnmath}
+        \[ \tn[lattice]{ W_{\mathrm{left}} : region, red, label=left \on (1,1)..(2,3) \\ W_{\mathrm{right}} : region, blue, label=right \on (3,3)..(4,5) \\ \sites{4}{5} \\ \wire (2,3), (3,3) : red, heavy \\ "$e$" : red \at (2.5,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The reference edge is the unique crossing of the two end windows]
@@ -187,6 +199,12 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
+    In pictures, with the bond index in $K$ on the line between the tensors,
+    \begin{tnmath}
+        \[ \tn{ C_1 : left=none & A_2 : right=none } = \tn{ A_1 : left=none & C_2 : right=none }
+            \quad\Longrightarrow\quad
+            \tn{ C_1 : left=none } = \tn{ A_1 : left=none & X }\,, \quad \tn{ C_2 : right=none } = \tn{ X & A_2 : right=none }\,. \]
+    \end{tnmath}
     Applying a dual basis of $\{A_{2,\mu}\}$ to~(\ref{eq:peps_open_contraction_id})
     yields~(\ref{eq:peps_c1_expansion}) for some $X$; substituting~(\ref{eq:peps_c1_expansion})
     into~(\ref{eq:peps_open_contraction_id}) and using linear independence of
@@ -209,6 +227,9 @@
         =\sum_{\nu\in K}X_{\mu\nu}A_{3,\nu}.
         \label{eq:peps_end_operations_realize}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ O_1 \\ A_1 : left=none } = \tn{ A_1 : left=none & X }\,, \qquad \tn{ O_3 \\ A_3 : right=none } = \tn{ X & A_3 : right=none } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Multiplication of the end operations in Lemma 5]
@@ -231,8 +252,11 @@
 \end{lemma}
 \begin{proof}\leanok
     Lemma~\ref{thm:peps_existsUnique_virtualOperation_of_endPair} gives
-    existence and uniqueness of $X$. Applying $O_1$ (or $P_3$) to the expansion~(\ref{eq:peps_end_operations_realize})
-    of $P_1$ (or $O_3$) and interchanging finite sums gives $XY$.
+    existence and uniqueness of $X$. The products are
+    \begin{tnmath}
+        \[ \tn{ O_1 \\ P_1 \\ A_1 : left=none } = \tn{ O_1 & \\ A_1 : left=none & Y } = \tn{ A_1 : left=none & X & Y }\,, \qquad
+            \tn{ P_3 \\ O_3 \\ A_3 : right=none } = \tn{ & P_3 \\ X & A_3 : right=none } = \tn{ X & Y & A_3 : right=none }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Normalized coupling of the highlighted end windows]
@@ -303,6 +327,11 @@
         C_{\mathrm R}(k,\eta_{\mathrm R}).
         \label{eq:peps_end_pair_single_bond_ext}
     \end{align}
+    With the labels $\eta_{\mathrm L},\eta_{\mathrm R}$ of the outer bonds on the heavy lines,
+    \begin{tnmath}
+        \[ \Ext(C_{\mathrm L}) = \Lambda_{\mathrm L}^{-1}\; \tn{ C_{\mathrm L} : left[heavy]=\eta_{\mathrm L} & A_{\mathrm R} : right[heavy]=\eta_{\mathrm R} }\,, \qquad
+            \Ext(C_{\mathrm R}) = \Lambda_{\mathrm R}^{-1}\; \tn{ A_{\mathrm L} : left[heavy]=\eta_{\mathrm L} & C_{\mathrm R} : right[heavy]=\eta_{\mathrm R} }\,. \]
+    \end{tnmath}
     For a translation-invariant tensor with positive bond dimensions,
     $\Ext(C_{\mathrm L})=\Ext(C_{\mathrm R})$ implies
     \begin{align}
@@ -341,6 +370,10 @@
          & =\sum_j X_{kj}A_{\mathrm R}(j,\eta_{\mathrm R}).
         \label{eq:peps_staircase_ref_edge_op}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ C_{\mathrm L} : left[heavy]=\eta_{\mathrm L}, right=k } = \tn{ A_{\mathrm L} : left[heavy]=\eta_{\mathrm L} & X : right=k }\,, \qquad
+            \tn{ C_{\mathrm R} : left=k, right[heavy]=\eta_{\mathrm R} } = \tn{ X : left=k & A_{\mathrm R} : right[heavy]=\eta_{\mathrm R} } \]
+    \end{tnmath}
     In particular, if $C_{\mathrm L}=O_1(A_{\mathrm L})$ and
     $C_{\mathrm R}=O_3(A_{\mathrm R})$, then $O_1$ and $O_3^{\mathsf T}$ realize
     the same unique $X$ (Definition~\ref{def:peps_end_operations_realizing_virtual_matrix}).
@@ -355,6 +388,12 @@
 
 \input{chapter/ch24_peps_ft_torus_window_independence}
 \input{chapter/ch24_peps_ft_torus_virtual_operation_family}
+
+\begin{tntensors}
+    \tndeclare{T_{A,W},T_{A,V\setminus W}}{block, gray, tall=2, up[heavy]}
+    \tndeclare{T_{B,W},T_{B,V\setminus W}}{block, blue, tall=2, up[heavy]}
+    \tndeclare{Z,M,\iota_e(M)}{matrix, red}
+\end{tntensors}
 
 \begin{definition}[Window-region coefficient-identity datum]
     \label{def:peps_window_edge_coeff_identity_witness}
@@ -376,6 +415,9 @@
         \qquad(\forall M,\sigma,\tau),
         \label{eq:peps_window_edge_coeff_id}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ T_{A,W} & M & T_{A,V\setminus W} \\ & - : heavy & } = \tn{ T_{B,W} & Z & \iota_e(M) & Z^{-1} & T_{B,V\setminus W} \\ & - : heavy & - : heavy & - : heavy & }\,, \]
+    \end{tnmath}
     these data form the coefficient-identity datum at $(W,e)$ with both gauge
     entries equal to $Z$.
 \end{definition}

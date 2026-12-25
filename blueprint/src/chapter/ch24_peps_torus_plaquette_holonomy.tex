@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\foursites}{: dot, gray \at (x,y) \for x=0..1, y=0..1}
+\end{tntensors}
+
 \begin{lemma}[Holonomy around an oriented native plaquette]%
     \label{thm:peps_torus_plaquette_holonomy}
     \lean{TNLean.PEPS.regularWalkHolonomy_torusPlaquetteWalk,
@@ -8,6 +12,9 @@
     elements to its directed native edges. At any plaquette, let $R_b,R_t$
     denote the rightward bond values on the bottom and top edges, and let
     $U_l,U_r$ denote the upward bond values on the left and right edges.
+    \begin{tnmath}
+        \[ \graph[gap=2]{ R_b : below \wire (0,0), (1,0) : -> \\ R_t \wire (0,1), (1,1) : -> \\ U_l : left \wire (0,0), (0,1) : -> \\ U_r : right \wire (1,0), (1,1) : -> \\ \foursites } \]
+    \end{tnmath}
     The counterclockwise and clockwise walks based at the lower left
     corner have holonomies
     \begin{align}

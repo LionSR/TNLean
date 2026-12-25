@@ -1,6 +1,12 @@
 \section{Physical changes of coordinates and regional ground spaces}%
 \label{sec:peps_region_physical_deformation}
 
+
+\begin{tntensors}
+    \tndeclare{F_1,F_2}{gate, yellow}
+    \tndeclare{A_1,A_2}{block, gray}
+\end{tntensors}
+
 \begin{definition}[Physical deformation]%
     \label{def:peps_physical_deformation}
     \lean{TNLean.PEPS.physicalDeform,TNLean.PEPS.regionPhysicalEquiv}
@@ -46,8 +52,12 @@
 
 \begin{proof}\leanok
     \uses{thm:peps_region_physical_maps}
-    Each physical map acts independently of every internal virtual
-    summation. Distributing the products over the finite physical sums
+    Each physical map acts independently of every internal virtual summation; for a region of two sites, with the
+    crossing bonds drawn at the sides,
+    \begin{tnmath}
+        \[ \tn{ F_1 & & F_2 \\ A_1 : up, left[heavy] & - & A_2 : up, right[heavy] }\,. \]
+    \end{tnmath}
+    Distributing the products over the finite physical sums
     gives $\Gamma_R^{A^F}=F_R\Gamma_R^A$ on each boundary basis vector,
     hence on every boundary vector by linearity. Taking images gives
     the regional-space identity. The composition rule for product maps

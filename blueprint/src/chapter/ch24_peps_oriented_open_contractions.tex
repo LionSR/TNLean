@@ -1,6 +1,12 @@
 \section{Open contractions with native edge orientations}
 \label{sec:peps_oriented_open_contractions}
 
+
+\begin{tntensors}
+    \tndeclare{W,W^2}{matrix, yellow}
+    \tndeclare{U_g,U_{g^{-1}},U_{q_h},U_{q_t^{-1}},U_{q_hq_t^{-1}}}{matrix, red}
+\end{tntensors}
+
 Let $\Gamma=(V,E)$ be a finite simple graph with ordered vertices.
 Write an ordered edge as $e=(t,h)$, with $t<h$, and let
 $o:E\to\{0,1\}$ specify its orientation: $o_e=0$ means $t\to h$
@@ -52,6 +58,12 @@ of a torus.
         \end{cases}
         \label{eq:peps_oriented_site}
     \end{align}
+    The factors on a leg at a native tail and at a native head are
+    \begin{tnmath}
+        \[ \tn{ W : left=\eta_e & U_{g^{-1}} : right=\sigma_e }
+            \qquad\text{and}\qquad
+            \tn{ U_g : left=\sigma_e & W : right=\eta_e }\,. \]
+    \end{tnmath}
     A bijection $e_v:X^{\operatorname{Inc}(v)}\to\{0,\ldots,p-1\}$
     numbers the physical indices. Its coefficient at $s$ is
     $A^{U,W,o}_v(\eta,e_v^{-1}(s))$. Fix any numbering of $X$ on the
@@ -148,10 +160,14 @@ of a torus.
         lem:peps_region_half_edge_label_endpoints}
     Expanding $|G|^{-1}\sum_{g\in G}$ in~(\ref{eq:peps_oriented_site}) at each
     $v\in R$ gives $|G|^{-|R|}\sum_{q:R\to G}$ and factors over
-    $\partial E_R\sqcup E_R$. Summing the internal virtual index on $e=(t,h)\in E_R$
-    yields $(U_{q_h}W)(WU_{q_t^{-1}})_{x_h,x_t}$ ($o_e=0$) or
-    $(U_{q_t}W)(WU_{q_h^{-1}})_{x_t,x_h}$ ($o_e=1$), which equals~(\ref{eq:peps_oriented_internal})
-    since $WU_g=U_gW$, while crossing edges retain $B_e(q;\theta_e,x_e)$,
+    $\partial E_R\sqcup E_R$. Summing the internal virtual index on $e=(t,h)\in E_R$ joins the factor at its native
+    head to the one at its native tail. Since $WU_g=U_gW$, for $o_e=0$ this gives
+    \begin{tnmath}
+        \[ \tn{ U_{q_h} : left=x_h & W & W & U_{q_t^{-1}} : right=x_t }
+            = \tn{ W^2 : left=x_h & U_{q_hq_t^{-1}} : right=x_t }\,, \]
+    \end{tnmath}
+    and for $o_e=1$ the same with $h$ and $t$ exchanged, which is~(\ref{eq:peps_oriented_internal}), while crossing
+    edges retain $B_e(q;\theta_e,x_e)$,
     proving~(\ref{eq:peps_oriented_open}) and~(\ref{eq:peps_oriented_regroup}).
     Spanning over $\theta\in X^{\partial E_R}$ gives~(\ref{eq:peps_oriented_range}).
 \end{proof}

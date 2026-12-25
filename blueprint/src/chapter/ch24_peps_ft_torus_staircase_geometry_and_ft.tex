@@ -1,6 +1,11 @@
 \subsection{Staircase patch geometry}
 \label{subsec:peps_torus_staircase_patch_geometry}
 
+
+\begin{tntensors}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Horizontal staircase patch and its corner]
     \label{def:peps_horizontal_staircase_patch}
     \lean{TNLean.PEPS.horizontalStaircasePatch}
@@ -34,6 +39,14 @@
         P          & =(I(a,a+2L)\times I(b+K-1,b+2K-1))\cup(I(a,a+L)\times I(b,b+2K-1)).
         \notag
     \end{align}
+    For $L=2$ and $K=3$, with the reference edge in red, the patch $P$ is the union of the three regions on the left,
+    and the right picture shows~$\widehat C$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ W_{\mathrm{left}} : region, red, label=left \on (1,1)..(2,3) \\ W_{\mathrm{right}} : region, blue, label=right \on (3,3)..(4,5) \\ C : region, orange, label=left \on (1,4)..(2,5) \\
+                \sites{4}{6} \\ \wire (2,3), (3,3) : red, heavy \\ "$a$" \at (1,0) \\ "$b$" \at (0,1) }
+            \qquad\qquad
+            \tn[lattice]{ S : region, gray, label=left \on (1,1)..(2,3), (3,3)..(4,5) \\ \widehat C : region, orange, label=left \on (1,4)..(2,6) \\ \sites{4}{6} \\ \wire (2,3), (3,3) : red, heavy \\ "$a$" \at (1,0) \\ "$b$" \at (0,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The staircase end windows are disjoint]

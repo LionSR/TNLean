@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Complementary bond insertions preserve a regional ground space]%
     \label{lem:peps_regular_complementary_twists_region_space}
     \lean{TNLean.PEPS.regionGroundSpace_regularTwistedSite_eq_of_trivial_on_incident}
@@ -44,8 +48,12 @@
     \uses{lem:peps_regular_complementary_twists_region_space,thm:peps_region_ground_space_slice}
     The closure $\Psi_{g,h}=\Psi(A^{u_{g,h}})$ inserts $g,h$ only on seam
     bonds, none of which is incident to the strict interior rectangle $R$.
-    Lemma~\ref{lem:peps_regular_complementary_twists_region_space} gives
-    $\mathcal G_R(A^{u_{g,h}})=\mathcal G_R(A)$, so
+    The seams are red and blue, and $R$ is the region in the middle:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, orange, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ g : red, label=none \along (.45,4.5), (5.55,4.5) \\ h : blue, label=none \along (5.5,.45), (5.5,4.55) } \]
+    \end{tnmath}
+    Lemma~\ref{lem:peps_regular_complementary_twists_region_space} gives $\mathcal G_R(A^{u_{g,h}})=\mathcal G_R(A)$,
+    so
     Lemma~\ref{thm:peps_region_ground_space_slice} places every slice
     $\Psi_{g,h}(\cdot,\tau)$ in $\mathcal G_R(A)$. By linearity,
     $\Psi(\cdot,\tau)\in\mathcal G_R(A)\subseteq\ker h_R$ for all $\tau$,

@@ -17,6 +17,14 @@ tensors in Chapter~\ref{ch:peps_quantum_double}.
 \section{Torus PEPS of a four-leg tensor}%
 \label{sec:peps_torus_site_tensor}
 
+
+\begin{tntensors}
+    \tndeclare{a,A}{peps, gray}
+    \tndefine{\copyfive}{: peps, dot, black, label=none}
+    \tndeclare{H}{matrix, green}
+    \tndeclare{X,V}{matrix, red}
+\end{tntensors}
+
 Two-dimensional PEPS on the discrete torus are defined by a four-leg tensor
 $A^i_{\alpha\beta\gamma\delta}$ placed at every site of a square lattice, with
 virtual indices ordered top, right, down, left
@@ -41,7 +49,10 @@ $(x-1,y)$ to $v$ (left).
     and left legs of $v$
     \cite[Appendix~A, ``Two dimensions: PEPS'']{Cirac2021Matrix}, where
     $\mathrm{right}(v)=\mathrm{left}(v+(1,0))$ and
-    $\mathrm{top}(v)=\mathrm{down}(v+(0,1))$.
+    $\mathrm{top}(v)=\mathrm{down}(v+(0,1))$. At one site, and on three by three sites,
+    \begin{tnmath}
+        \[ a^i_{\alpha\beta\gamma\delta} = \tn[lattice]{ a : up=i, back=\alpha, right=\beta, front=\gamma, left=\delta }\,, \qquad \Coeff(\sigma) = \tn[lattice, periodic=xy]{ a \for x=1..3, y=1..3 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Shift-invariant functions on the torus are constant]%
@@ -117,6 +128,13 @@ the labelled torus and brick-wall multigraphs
     inserted equals that with $S_{\mathrm{NE}}$ inserted
     \cite[Section~``MPO and PEPO'']{Cirac2021Matrix}.
 \end{lemma}
+The matrices $X$ are multiplied along the string in the direction of the arrow; for one site and for $m=3$, $n=2$,
+\begin{tnmath}
+    \[ \tn[lattice]{ a \\ X : red, label=none, > \along (.4,1.6), (1.6,1.6), (1.6,.4) } = \tn[lattice]{ a \\ X : red, label=none, > \along (.4,1.6), (.4,.4), (1.6,.4) }
+        \qquad\Longrightarrow\qquad
+        \tn[lattice]{ a : label=none \for x=1..3, y=1..2 \\ S_{\mathrm{NE}} : red, label=none, > \along (.4,2.6), (3.6,2.6), (3.6,.4) }
+        = \tn[lattice]{ a : label=none \for x=1..3, y=1..2 \\ S_{\mathrm{WS}} : red, label=none, > \along (.4,2.6), (.4,.4), (3.6,.4) } \]
+\end{tnmath}
 
 \begin{proof}\leanok
     Since $\mathrm{right}(i,j)=\mathrm{left}(i+1,j)$ and
@@ -141,7 +159,10 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
     \uses{def:peps_torus_site_tensor}
     The GHZ tensor has $D=d$ and
     $A^i_{\alpha\beta\gamma\delta}=\delta_{i=\alpha=\beta=\gamma=\delta}$
-    \cite[Appendix~A, ``The GHZ state'']{Cirac2021Matrix}.
+    \cite[Appendix~A, ``The GHZ state'']{Cirac2021Matrix}. It is drawn as a dot,
+    \begin{tnmath}
+        \[ A^i_{\alpha\beta\gamma\delta} = \tn[lattice]{ \copyfive : up=i, back=\alpha, right=\beta, front=\gamma, left=\delta }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The GHZ PEPS is the GHZ state]%
@@ -224,6 +245,12 @@ representation requires $w,h\ge 2$ \cite{gap:rmp_peps_examples_small_torus}.
     $A^s_{\alpha\beta\gamma\delta}=\tfrac12\delta_{s,\alpha}\delta_{s,\beta}(-1)^{s(\gamma+\delta)}$
     \cite[Appendix~A, ``The cluster state'']{Cirac2021Matrix}.
 \end{definition}
+With $H=\frac1{\sqrt2}\left(\begin{smallmatrix}1&1\\1&-1\end{smallmatrix}\right)$ and the dot of
+Definition~\ref{def:peps_ghz_tensor} for $d=2$, the cluster tensor and the state of the cluster PEPS are
+\begin{tnmath}
+    \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ H : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & H : front=\gamma }\,, \qquad
+        \Coeff = \tn[lattice, periodic=xy, gap=1.8]{ \copyfive \for x=1..3, y=1..3 \\ H \at (x+.5,y) \for x=1..3, y=1..3 \\ H \at (x,y+.5) \for x=1..3, y=1..3 } \]
+\end{tnmath}
 
 \begin{lemma}[The cluster PEPS]%
     \label{thm:peps_cluster_state}
@@ -530,6 +557,13 @@ The brick wall is the honeycomb on tori of even width and height
               $(2a+3)\times(2b+2)$ brick $\mathcal R(s;2a+3,2b+2)$ is
               blocked-region injective.
     \end{enumerate}
+    A brick wall with the faces $R(s)$ of the partition for $w=6$, $h=6$ on the left, and on the right the brick
+    $\mathcal R(s;5,4)$ as a union of overlapping faces:
+    \begin{tnmath}
+        \[ \graph[gap=.9, dot=.3]{ : region, orange \on (3*a,2*b+mod(a,2))..(3*a+2,2*b+mod(a,2)+1) \for a=0..1, b=0..2 \\ : dot, black \at (x,y) \for x=0..5, y=0..6 \\ \wire (-.5,y), (5.5,y) \for y=0..6 \\ \wire (x,y), (x,y+1) \for x=0..5, y=0..5 \where mod(x+y,2)=0 }
+            \qquad\qquad
+            \graph[gap=.9, dot=.3]{ : region, orange \on (x,y)..(x+2,y+1) \for x=0,2, y=0,2 \\ : dot, black \at (x,y) \for x=0..4, y=0..3 \\ \wire (-.5,y), (4.5,y) \for y=0..3 \\ \wire (x,y), (x,y+1) \for x=0..4, y=0..2 \where mod(x+y,2)=0 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -665,7 +699,14 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
     \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix}. The CZX PEPS places
     this tensor at every site with the down and left bond pairs reversed
     ($(a,b)\leftrightarrow(b,a)$) so that each bond matches the two corner
-    qubits of its shared side \cite{gap:rmp_peps_czx_bond_orientation}.
+    qubits of its shared side \cite{gap:rmp_peps_czx_bond_orientation}. Every corner qubit is a dot, a copy tensor
+    whose open index is written beside it; at one site, and on two by two sites, where each square of four dots is
+    $\ket{0000}+\ket{1111}$ around a plaquette,
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : region, gray, pad=.45 \on (0,0)..(1,1) \\ : dot, black \at (0,0), (0,1), (1,0), (1,1) \\ "$i$" \at (.25,.75) \\ "$j$" \at (.75,.75) \\ "$k$" \at (.75,.25) \\ "$l$" \at (.25,.25) \\ \wire (-1,1), (0,1), (0,2) \\ \wire (2,1), (1,1), (1,2) \\ \wire (2,0), (1,0), (1,-1) \\ \wire (-1,0), (0,0), (0,-1) }
+            \qquad\qquad
+            \graph[gap=.6, dot=.3]{ : region, gray, pad=.3 \on (3*x,3*y)..(3*x+1,3*y+1) \for x=0..1, y=0..1 \\ : dot, black \at (3*x+s,3*y+t) \for x=0..1, y=0..1, s=0..1, t=0..1 \\ \wire (1,1), (3,1), (3,3), (1,3), cycle \\ \wire (-1,0), (0,0), (0,-1) \\ \wire (4,-1), (4,0), (5,0) \\ \wire (-1,4), (0,4), (0,5) \\ \wire (5,4), (4,4), (4,5) \\ \wire (1,-1), (1,0), (3,0), (3,-1) \\ \wire (1,5), (1,4), (3,4), (3,5) \\ \wire (-1,1), (0,1), (0,3), (-1,3) \\ \wire (5,1), (4,1), (4,3), (5,3) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The CZX PEPS is a product of plaquette GHZ states]%
@@ -883,6 +924,9 @@ bond-dimension-four PEPS in \cite[Appendix~A, ``The CZX model'']{Cirac2021Matrix
          & =\sum_{t',r',b',l'}A^{s'}_{t'r'b'l'}\,V_{t't}V_{r'r}V_{b'b}V_{l'l}.
         \label{eq:peps_czx_pull_through}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice]{ A : up=s', back=t, right=r, front=b, left=l } = \tn[lattice]{ & V : back=t & \\ V : left=l & A : up=s' & V : right=r \\ & V : front=b & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -957,6 +1001,15 @@ the four spin-$\tfrac12$ at each site onto their symmetric subspace
 $s=(s_0,s_1,s_2,s_3)\in\{0,1\}^4$, write $|s|=\sum_{j=0}^3 s_j$ and let
 $P_{\pi}$ permute the four factors by $\pi\in S_4$.
 
+\begin{tntensors}
+    \tndeclare{A,P}{peps, gray}
+    \tndeclare{\Pi_{\mathrm{sym}}}{peps, gray, pad=.1}
+    \tndefine{\copyfive}{: peps, dot, black, label=none}
+    \tndeclare{M,Y}{matrix, green}
+    \tndeclare{U}{matrix, orange}
+    \tndeclare{V,\bar U,Z_{\mathrm{virt}}}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Symmetric projector on four spin-$\tfrac12$]%
     \label{def:peps_aklt_sym_projector}
     \lean{TNLean.PEPS.legKronecker, TNLean.PEPS.legPermMatrix,
@@ -1005,6 +1058,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     square lattice is $A=\Pi_{\mathrm{sym}}L$, with physical index
     $s\in\{0,1\}^4$ and virtual indices ordered top, right, down, left
     \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+    \begin{tnmath}
+        \[ A = \tn[lattice]{ Y & \Pi_{\mathrm{sym}} : up[heavy] \\ & Y } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Entries and physical span of the AKLT tensor]%
@@ -1045,6 +1101,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
         U^{\otimes 4}A=A\,(U\otimes U\otimes V\otimes V).
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ U^{\otimes 4}A = \tn[lattice]{ & U & \\ V & A : up[heavy] & U \\ & V & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1070,6 +1129,9 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     representing $\bigotimes_v\Pi_{\mathrm{sym}}$ applied to a singlet
     $\ket{01}-\ket{10}$ on every edge
     \cite[Appendix~A, ``The AKLT model'']{Cirac2021Matrix}.
+    \begin{tnmath}
+        \[ \Coeff = \tn[lattice, periodic=xy, gap=2]{ \Pi_{\mathrm{sym}} : up[heavy] \for x=1..3, y=1..3 \\ Y \at (x+.5,y) \for x=1..3, y=1..3 \\ Y \at (x,y+.5) \for x=1..3, y=1..3 } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1483,7 +1545,11 @@ $P_{\pi}$ permute the four factors by $\pi\in S_4$.
     factors unchanged, while replacing the connecting factor $Y_{a,b}$ by
     $Y_{b,a}=-Y_{a,b}$. Reindexing the sum over $\tau$ by this involution negates
     the sum, which therefore vanishes identically on every horizontal and
-    vertical bond and gives $H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=0$.
+    vertical bond and gives $H_{\mathrm{AKLT}}\ket{\Psi_{\mathrm{AKLT}}^{(2)}}=0$. With the three other half-edges of
+    each of the two sites as one thick line,
+    \begin{tnmath}
+        \[ \tn{ (V^\dagger\otimes V^\dagger)\Pi_{\mathrm{sym}}^{(8)} : gate, gray, wide=4, up_{2,3}=none, down_{1,4}[heavy], name=P & & & \\ \wire P.down_2, (2,0), (3,0), P.down_3 \\ Y \at (2.5,0) } = 0 \]
+    \end{tnmath}
 \end{proof}
 
 \section{The RVB state}%
@@ -1511,6 +1577,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     $Y=\left(\begin{smallmatrix}0&-1&0\\1&0&0\\0&0&1\end{smallmatrix}\right)$,
     virtual indices ordered top, right, down, left.
 \end{definition}
+\begin{tnmath}
+    \[ A = \tn[lattice]{ Y & P : up \\ & Y } \]
+\end{tnmath}
 
 \begin{lemma}[Local dimer constraint]%
     \label{lem:peps_rvb_local}
@@ -1607,6 +1676,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
         V(U)\otimes V(U)\otimes V(\bar U)\otimes V(\bar U)\bigr)
         \label{eq:peps_rvb_local_su2}
     \end{align}
+    \begin{tnmath}
+        \[ U A_{\mathrm{mat}} = \tn[lattice]{ & V(U) & \\ V(\bar U) & A : up & V(U) \\ & V(\bar U) & } \]
+    \end{tnmath}
     \cite[Appendix~A, ``The RVB state'']{Cirac2021Matrix}.
 \end{lemma}
 
@@ -1662,6 +1734,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
         \mathcal{P}(A)\circ Z_{\mathrm{virt}}^{\otimes 4} & = -\mathcal{P}(A).
         \label{eq:peps_rvb_odd_parity}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice]{ A : up \\ Z_{\mathrm{virt}} : red, label=none \around A } = -\; \tn[lattice]{ A : up } \]
+    \end{tnmath}
     Consequently every $+1$-eigenvector $x$ of $Z_{\mathrm{virt}}^{\otimes 4}$
     lies in $\ker\mathcal{P}(A)$, the site map
     $\mathcal{P}(A)\colon(\C^3)^{\otimes 4}\to\C^2$ is not injective, and on
@@ -1700,6 +1775,9 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     otherwise). The four topological $\Z_2$ flux sectors are
     $\ket{\Psi_{\mathrm{RVB}}^{(a,b)}}=\ket{\Psi^{(a,b)}_{-1,-1}}$ for
     $(a,b)\in\Z_2^2$ \cite[Section~``Two dimensions: $G$-injective PEPS'']{Schuch2010PEPS}.
+    \begin{tnmath}
+        \[ \ket{\Psi^{(a,b)}_{x_0,y_0}} = \tn[lattice, periodic=xy]{ A : label=none \for x=1..4, y=1..4 \\ Z_{\mathrm{virt}}^a : red \along (3.5,.4), (3.5,4.6) \\ Z_{\mathrm{virt}}^b : blue \along (.4,2.5), (4.6,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Closure and untwisted-sector identification for RVB flux sectors]%
@@ -1859,7 +1937,13 @@ $\ket{01}-\ket{10}+\ket{22}$; extending by $0$ would make $A=0$,
     and creates $Z_{\mathrm{virt}}^a$ at $x_0$; on vertical bonds within column
     $x_0+1$ it conjugates $Z_{\mathrm{virt}}^{b\delta_{y,y_0}}$ by
     $Z_{\mathrm{virt}}^a$, leaving it unchanged; and the $h$ sites of column
-    $x_0+1$ contribute $(-1)^{ah}$ by (\ref{eq:peps_rvb_odd_parity}). Diagonal
+    $x_0+1$ contribute $(-1)^{ah}$ by (\ref{eq:peps_rvb_odd_parity}). With $Z_{\mathrm{virt}}^a$ as a red dot, one
+    column of the step reads
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=y]{ A : label=none \for x=1..3, y=1..3 \\ : matrix, red, dot, label=none \at (2.5,y) \for y=1..3 }
+            = (-1)^{ah}\; \tn[lattice, periodic=y]{ A : label=none \for x=1..3, y=1..3 \\ : matrix, red, dot, label=none \at (1.5,y) \for y=1..3 }\;. \]
+    \end{tnmath}
+    Diagonal
     reflection gives the one-row shift sign $(-1)^{bw}$, and induction on $k$
     yields (\ref{eq:peps_rvb_seam_shift}).
 \end{proof}
@@ -1961,6 +2045,9 @@ Let $q\ge 1$, $h\colon\{0,\ldots,q-1\}^{2}\to\mathbb{R}$, and $\beta\in\mathbb{R
         \notag
     \end{align}
     \cite[Appendix~A, ``PEPS from classical models'']{Cirac2021Matrix}.
+    \begin{tnmath}
+        \[ A^s_{\alpha\beta\gamma\delta} = \tn[lattice]{ M : left=\delta & \copyfive : up=s, back=\alpha, right=\beta \\ & M : front=\gamma } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Coefficients of the classical-model PEPS]%

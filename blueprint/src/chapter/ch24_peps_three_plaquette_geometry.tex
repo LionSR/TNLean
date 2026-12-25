@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Ordered edges and pushforward subgraphs]%
     \label{thm:peps_edge_map_subgraph}
     \lean{ManyBody.Edge.comap_adj_map_iff}
@@ -36,6 +40,9 @@
     the six horizontal bonds and the rightmost vertical bond.
     Let $e_0,e_1,e_2$ be the remaining ordered vertical bonds from left to
     right. These are non-tree internal bonds of $R_v$.
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ \wire (0,0), (3,0), (3,1), (0,1) : heavy \\ e_0 : right \wire (0,0), (0,1) : red, heavy, > \\ e_1 : right \wire (1,0), (1,1) : red, heavy, > \\ e_2 : right \wire (2,0), (2,1) : red, heavy, > \\ 0 : dot, gray, label=below \at (0,0) \\ 1 : dot, gray, label=below \at (1,0) \\ 2 : dot, gray, label=below \at (2,0) \\ 3 : dot, gray, label=below \at (3,0) \\ 4 : dot, gray, label=above \at (3,1) \\ 5 : dot, gray, label=above \at (2,1) \\ 6 : dot, gray, label=above \at (1,1) \\ 7 : dot, gray, label=above \at (0,1) } \]
+    \end{tnmath}
     This eight-site geometry is auxiliary to the adjacent-flux construction
     in \cite[braiding passage]{Schuch2010PEPS}.
 \end{definition}

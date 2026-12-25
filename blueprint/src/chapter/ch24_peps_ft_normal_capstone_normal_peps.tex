@@ -7,6 +7,14 @@ modulo balanced edge scalars.
 Corollaries specialize the result to closed chains, translation-invariant matrix
 product states, and the square lattice.
 
+\begin{tntensors}
+    \tndeclare{A_v}{node, gray}
+    \tndeclare{B_v}{node, blue}
+    \tndeclare{U,U_g}{matrix, green}
+    \tndeclare{X,M}{matrix, red}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
 \begin{theorem}[Fundamental Theorem for normal PEPS]%
     \label{thm:fundamentalTheorem_normalPEPS}
     \notready
@@ -191,6 +199,10 @@ product states, and the square lattice.
     For a tensor $A$ on a finite simple graph with vertex set $V$ and a
     matrix $U\in\MN{d}$, define $B=U\cdot A$ by keeping all bond spaces
     and setting $B_v(\eta,\sigma)=\sum_\tau U_{\sigma\tau}A_v(\eta,\tau)$.
+    \begin{tnmath}
+        \[ \tn{ B_v : (0,1)=\sigma, (195:1.2)=\eta_1, (235:1.2)=\eta_2, (345:1.2)=\eta_n \\ "$\cdots$" \at (1.2,.1) }
+            = \tn{ A_v : (0,2.6)=\sigma, (195:1.2)=\eta_1, (235:1.2)=\eta_2, (345:1.2)=\eta_n \\ "$\cdots$" \at (1.2,.1) \\ U \at A_v.(0,2.6) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[State of a physical tensor action]%
@@ -310,7 +322,12 @@ product states, and the square lattice.
     two regions. If $U\in\MN{d}$ satisfies
     $U^{\otimes V}\Coeff_A=\Coeff_A$, then there is an invertible matrix
     $X_e$ on every edge such that $(U\cdot A)_v=\operatorname{Gauge}_X(A)_v$
-    at every vertex.
+    at every vertex. With $M_{v,e}$ the matrix by which the gauge $X_e$ acts at the endpoint~$v$ of~$e$,
+    \begin{tnmath}
+        \[ \tn{ A_v : (0,2.6)=\sigma, (195:1.2)=\eta_1, (235:1.2)=\eta_2, (345:1.2)=\eta_n \\ "$\cdots$" \at (1.2,.1) \\ U \at A_v.(0,2.6) }
+            = \tn{ A_v : (0,1)=\sigma, (190:3.2)=\eta_1, (235:3.2)=\eta_2, (350:3.2)=\eta_n \\ "$\cdots$" \at (1.4,-.2)
+            \\ M_{v,e_1} \at A_v.(190:3.2) \\ M_{v,e_2} \at A_v.(235:3.2) \\ M_{v,e_n} \at A_v.(350:3.2) } \]
+    \end{tnmath}
     This gives the virtual-gauge conclusion of the global-symmetry
     application in~\cite[lines~1696--1713]{Molnar2018NormalPEPS}.
     Connectivity is needed to absorb the component scalars, as recorded
@@ -383,17 +400,11 @@ product states, and the square lattice.
     the vertex tensors satisfy $(U\cdot A^X)_v=(U\cdot A)^X_v$.
 \end{lemma}
 \begin{proof}\leanok
-    Write $M_{v,e}=M_{v,e}(X)$ and let $\eta,\eta'$ range over the
-    virtual indices of the legs incident to $v$. Exchanging the sums gives
-    \begin{align}
-        (U\cdot A^X)_v(\eta,\sigma)
-         & =\sum_\tau U_{\sigma\tau}\sum_{\eta'}
-        \Bigl(\prod_{e\ni v}(M_{v,e})_{\eta_e\eta'_e}\Bigr)
-        A_v(\eta',\tau)\notag                                               \\
-         & =\sum_{\eta'}\Bigl(\prod_{e\ni v}(M_{v,e})_{\eta_e\eta'_e}\Bigr)
-        \sum_\tau U_{\sigma\tau}A_v(\eta',\tau)
-        =(U\cdot A)^X_v(\eta,\sigma).\notag
-    \end{align}
+    Write $M_{v,e}=M_{v,e}(X)$. The two actions are on different legs of $A_v$, so that both sides are
+    \begin{tnmath}
+        \[ \tn{ A_v : (0,2.6)=\sigma, (190:3.2)=\eta_1, (235:3.2)=\eta_2, (350:3.2)=\eta_n \\ "$\cdots$" \at (1.4,-.2) \\ U \at A_v.(0,2.6)
+            \\ M_{v,e_1} \at A_v.(190:3.2) \\ M_{v,e_2} \at A_v.(235:3.2) \\ M_{v,e_n} \at A_v.(350:3.2) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Projective bond representations of a normal symmetry group]%

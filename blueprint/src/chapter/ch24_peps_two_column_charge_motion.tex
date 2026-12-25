@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{\Psi_L,\Psi_S}{block, gray}
+    \tndeclare{D}{matrix, yellow}
+    \tndeclare{W_L,W_S}{gate, yellow}
+\end{tntensors}
+
 \begin{definition}[Joining labels of two open regions]
     \label{def:peps_open_region_joining_labels}
     \lean{TNLean.PEPS.RegionJoiningEdge,
@@ -21,6 +27,9 @@
         =\sum_\mu \Psi_L(\beta_L(\mu,\theta))
         \otimes\Psi_S(\beta_S(\mu,\theta)). \label{eq:open_region_gluing}
     \end{align}
+    \begin{tnmath}
+        \[ \Psi_{L\cup S}(\theta)= \tn{ \Psi_L : up[heavy], left[heavy]=\theta|_L & - : heavy & \Psi_S : up[heavy], right[heavy]=\theta|_S } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Partitioning $E(L\cup S)=E(L)\sqcup E(S)\sqcup E(L,S)$ factors $\prod_{v\in L\cup S}A_v$ across $L$ and $S$, and summing over internal labels on $E(L)$ and $E(S)$ yields (\ref{eq:open_region_gluing}).
@@ -86,7 +95,16 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    Applying Lemma~\ref{thm:peps_regular_boundary_register_transport} to the transposition $\tau=(e\;f)$ on both $\partial L$ and $\partial S$ gives unitaries $W_L,W_S$ that transpose $\mu_e\leftrightarrow\mu_f$ in (\ref{eq:boundary_charge_contraction}), and relabeling $\mu\mapsto\mu\circ\tau$ yields (\ref{eq:two_part_charge_motion}).
+    Applying Lemma~\ref{thm:peps_regular_boundary_register_transport} to the transposition $\tau=(e\;f)$ on both
+    $\partial L$ and $\partial S$ gives unitaries $W_L,W_S$ that transpose $\mu_e\leftrightarrow\mu_f$ in
+    (\ref{eq:boundary_charge_contraction}). Of the joining bonds only $e$ (above) and $f$ (below) are drawn, and
+    $D=\operatorname{diag}\chi(p\cdot)$:
+    \begin{tnmath}
+        \[ \tn{ W_L : wide=1 & & W_S \\ \Psi_L : tall=2, up & D & \Psi_S : tall=2, up \\ & - & }
+            = \tn{ \Psi_L : tall=2, up & \times : tall=2 & D & \times : tall=2 & \Psi_S : tall=2, up \\ & & - & & }
+            = \tn{ \Psi_L : tall=2, up & - & \Psi_S : tall=2, up \\ & D & }\,. \]
+    \end{tnmath}
+    Hence relabeling $\mu\mapsto\mu\circ\tau$ yields (\ref{eq:two_part_charge_motion}).
 \end{proof}
 
 \begin{definition}[The two-column torus square]

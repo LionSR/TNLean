@@ -1,6 +1,17 @@
 \section{Physical maps and closures of \texorpdfstring{$G$}{G}-injective tensors}%
 \label{sec:peps_closure_physical_maps}
 
+
+\begin{tntensors}
+    \tndeclare{A,A_0}{block, gray}
+    \tndeclare{F}{matrix, yellow}
+    \tndeclare{F^{\otimes R},F^{\otimes R^c}}{block, yellow, up[heavy], down[heavy]}
+    \tndeclare{\psi}{block, blue, up[heavy]}
+    \tndeclare{O^H_v,O^V_v}{matrix, blue}
+    \tndeclare{U_{q_{e(v)}},U_{q_v^{-1}},U_{q_v},U_{q_{n(v)}^{-1}}}{matrix, red}
+    \tndeclare{E,L,T}{matrix, paper}
+\end{tntensors}
+
 Linear maps applied on every site commute with the contraction of the torus.
 This section uses them, with the averaging projector, to show that closures in
 distinct pair-conjugacy classes give linearly independent vectors for regular
@@ -24,6 +35,9 @@ and semi-regular $G$-injective tensors.
     The transformed site tensor is
     $(FA)^q_{t,r,b,l}=\sum_s F_{q,s}A^s_{t,r,b,l}$.
     Input and output physical dimensions may differ.
+    \begin{tnmath}
+        \[ \tn{ FA : block, gray, up=q, down[heavy]={(t,r,b,l)} } = \tn{ F : up=q \\ A : down[heavy]={(t,r,b,l)} } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Physical maps commute with torus contraction]%
@@ -68,6 +82,9 @@ and semi-regular $G$-injective tensors.
         C_R(F^{\otimes\Lambda}\psi)
         =F^{\otimes R}C_R(\psi)(F^{\otimes R^c})^{\mathsf T}.
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ F^{\otimes R} : up[heavy], down[heavy] & F^{\otimes R^c} : up[heavy], down[heavy] \\ \psi : wide=2, up[heavy] } \]
+    \end{tnmath}
     Consequently its rank cannot increase. In the rank argument
     used in \cite[Corollary~6.10]{Schuch2010PEPS}, if physical product maps
     send $\psi$ to $\phi$ and $\phi$ back to $\psi$, their Schmidt
@@ -175,6 +192,9 @@ and semi-regular $G$-injective tensors.
         V_v(q)=U_{q_v}O^V_vU_{q_{n(v)}^{-1}}.
         \label{eq:peps_torus_projector_bond_operators}
     \end{align}
+    \begin{tnmath}
+        \[ H_v(q) = \tn{ U_{q_{e(v)}} & O^H_v & U_{q_v^{-1}} }\,, \qquad V_v(q) = \tn{ U_{q_v} & O^V_v & U_{q_{n(v)}^{-1}} }\,. \]
+    \end{tnmath}
     The torus contraction of the projector sites has coefficient
     \begin{align}
         \Psi_\Pi(s)=|G|^{-N}\sum_{q:\mathbb Z_w\times\mathbb Z_h\to G}

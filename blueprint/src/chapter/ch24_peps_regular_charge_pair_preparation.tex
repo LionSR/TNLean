@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{\chi}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Four-register charge-pair vector]
     \label{def:peps_regular_charge_four_register}
     \lean{TNLean.PEPS.normalizedRegularChargeFourRegister}
@@ -10,7 +14,12 @@
         =|G|^{-1}\mathbf1_{a=c}\mathbf1_{b=d}\chi(pb^{-1}a).
     \]
     The initial vector in the accessible creation diagram is
-    $\Omega=\Phi_{1,1}$: the two uniform diagonal pairs $a=c$ and $b=d$.
+    $\Omega=\Phi_{1,1}$: the two uniform diagonal pairs $a=c$ and $b=d$. With $\chi$ the function $\chi(pb^{-1}a)$ of
+    the two labels,
+    \begin{tnmath}
+        \[ \Phi_{\chi,p}=|G|^{-1}\ \tn{ \llcorner : up=a & \bullet & \lrcorner : up=c & \llcorner : up=b & \bullet & \lrcorner : up=d \\ & \chi : wide=4, up_{1,4}, up_{2,3}=none & & & & }\,,\qquad
+            \Omega=|G|^{-1}\ \tn{ \llcorner : up=a & \lrcorner : up=c & \llcorner : up=b & \lrcorner : up=d }\,. \]
+    \end{tnmath}
     These are the four registers of
     \cite[charge-pair creation]{Schuch2010PEPS}, lines 2534--2558.
     The original six-spin contraction is treated in

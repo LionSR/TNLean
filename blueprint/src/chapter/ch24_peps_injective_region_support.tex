@@ -1,6 +1,12 @@
 \section{Regional supports of ordinary injective tensors}%
 \label{sec:peps_injective_region_support}
 
+
+\begin{tntensors}
+    \tndeclare{T_R,S}{block, gray}
+    \tndeclare{S^{-1}}{block, yellow}
+\end{tntensors}
+
 \begin{lemma}[Exterior multiplicities and the open-region map]%
     \label{lem:peps_injective_region_actual_map}
     \lean{TNLean.PEPS.regionBlockedTensorMap_eq_exterior_smul_openRegionMap,
@@ -37,7 +43,11 @@
 \begin{proof}\leanok
     Write the physical coefficient matrix as $M=T_RS^\mathsf T$,
     where $S$ is the complementary open map after matching the crossing
-    labels. A left inverse of $S$ gives a right inverse of its transpose.
+    labels. A left inverse $S^{-1}$ of $S$ gives a right inverse of its transpose:
+    \begin{tnmath}
+        \[ \tn{ | : heavy & & S^{-1} : down[heavy], right[heavy] \\ T_R : up[heavy] & - : heavy & S : up[heavy] }
+            = \tn{ T_R : up[heavy], right[heavy] }\,. \]
+    \end{tnmath}
     Consequently $\operatorname{ran}M=\operatorname{ran}T_R$.
     The reduced density $MM^\dagger$ has the same range as $M$.
 \end{proof}

@@ -1,6 +1,10 @@
 % SCP10, source lines 1765--1880: physical support accessibility and bond separation.
 % The bundled graph is arbitrary, but geometric 2x2 fine-lattice blocking is separate.
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: dot, gray \at (x,y) \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Normalized adjoints on the physical support]%
     \label{thm:peps_g_isometric_support_coordinates}
     \lean{TNLean.PEPS.IsGIsometric.exists_accessibleCoordinates,
@@ -238,7 +242,14 @@
     \end{align}
     Neither $c_v$, $I$, nor the unit Bell product $\Omega_K$ depends on $h$,
     and no ambient surjectivity, uniformity, or graph-simplicity hypothesis is
-    required. This formalizes \cite[Observations~6.4--6.5]{Schuch2010PEPS} for
+    required. For one surplus element on every edge, two bonds between neighbours become one bond and a separate Bell
+    pair:
+    \begin{tnmath}
+        \[ \graph[gap=2.4]{ \wire (.55,y+.05), (3.45,y+.05) \for y=1..2 \\ \wire (.55,y-.05), (3.45,y-.05) \for y=1..2 \\ \wire (x+.05,.55), (x+.05,2.45) \for x=1..3 \\ \wire (x-.05,.55), (x-.05,2.45) \for x=1..3 \\ \sites{3}{2} }
+            \;\longrightarrow\;
+            \graph[gap=2.4]{ \wire (.55,y), (3.45,y) \for y=1..2 \\ \wire (x,.55), (x,2.45) \for x=1..3 \\ \sites{3}{2} \\ \wire (x+.3,y+.13), (x+.7,y+.13) : blue \for x=1..2, y=1..2 \\ : dot, blue \at (x+.3,y+.13) \for x=1..2, y=1..2 \\ : dot, blue \at (x+.7,y+.13) \for x=1..2, y=1..2 \\ \wire (x+.13,1.3), (x+.13,1.7) : blue \for x=1..3 \\ : dot, blue \at (x+.13,1.3) \for x=1..3 \\ : dot, blue \at (x+.13,1.7) \for x=1..3 } \]
+    \end{tnmath}
+    This formalizes \cite[Observations~6.4--6.5]{Schuch2010PEPS} for
     arbitrary finite directed multigraphs, edge-dependent surplus families, and
     simultaneous edge closures.
 \end{theorem}

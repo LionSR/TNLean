@@ -1,6 +1,16 @@
 \section{Nonregular representations and two-by-two renormalization}
 \label{sec:peps_nonregular_two_by_two_rg}
 
+
+\begin{tntensors}
+    \tndeclare{U_{\mathrm{loc}}}{block, yellow}
+    \tndeclare{A}{mpo, gray, down[heavy]}
+    \tndeclare{\iota}{block, blue}
+    \tndeclare{D}{block, paper}
+    \tndeclare{L_{w,h}^\dagger,L_{2w,2h}}{block, orange}
+    \tndeclare{M_{\mathrm{reg}}(U_{\mathrm{loc}})}{block, yellow}
+\end{tntensors}
+
 This section classifies all finite-dimensional virtual representations that
 act as exact two-by-two renormalization fixed points
 \cite[Observation~6.6]{Schuch2010PEPS} and establishes exact two-by-two
@@ -255,6 +265,11 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
          & = T_B^{(r)}.
         \label{eq:peps_mult_reg_local_unitary}
     \end{align}
+    With the four sites of the block as a closed row, thick lines for the two outer legs of each, and $D$ for the
+    change of coordinates to $\bigl((a_{i,1},k_{i,1}),(a_{i,1}^{-1}a_{i,2},k_{i,2})\bigr)_i$,
+    \begin{tnmath}
+        \[ \tn[trace]{ U_{\mathrm{loc}} : wide=4, up={,,,} \\ A & A & A & A } = \sqrt{|G| r^4 c^3}\ \tn[gap=1.4]{ A : block, up=\sigma_0, down[heavy] & \iota : up[heavy]={(\sigma_1,\sigma_2,\sigma_3)}, down[heavy] \\ D : wide=2, down[heavy] } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_mult_reg_four_leg}
@@ -603,7 +618,10 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
                   M_{\mathrm{reg}}(U_{\mathrm{loc}})\,L_{2w,2h}.
                   \label{eq:peps_semireg_three_layer_def}
               \end{align}
-              In addition, reindexing the rows and columns of any contractive
+        \begin{tnmath}
+            \[ M_{w,h} = \tn{ L_{w,h}^\dagger : up[heavy], down[heavy] & | : heavy \\ M_{\mathrm{reg}}(U_{\mathrm{loc}}) : wide=2 \\ L_{2w,2h} : wide=2, up[heavy], down[heavy] } \]
+        \end{tnmath}
+        In addition, reindexing the rows and columns of any contractive
               matrix by coordinate bijections preserves the contractive
               Euclidean bound.
         \item For any matrix $M$ between finite-dimensional Euclidean spaces

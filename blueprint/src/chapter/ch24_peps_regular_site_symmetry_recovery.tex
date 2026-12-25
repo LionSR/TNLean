@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{a}{peps, gray}
+    \tndeclare{e}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Equality of virtual images under a $G$-injective map]%
     \label{thm:peps_g_injective_image_equality}
     \lean{TNLean.PEPS.IsGInjective.averageMap_eq_iff_apply_eq}
@@ -52,7 +57,11 @@
     suppose that $I$ has at least two elements. A map $e:G\to G$
     satisfies $a(e\circ\eta)=a(\eta)$ for every configuration $\eta$
     if and only if there exists $g\in G$ with $e(h)=gh$ for every
-    $h\in G$. In particular, the simultaneous permutations of
+    $h\in G$. For four legs the condition reads
+    \begin{tnmath}
+        \[ \tn[lattice]{ & e & \\ e & a : up & e \\ & e & } = \tn[lattice]{ a }\,. \]
+    \end{tnmath}
+    In particular, the simultaneous permutations of
     group labels that preserve the site tensor are exactly the
     left translations.
 \end{lemma}

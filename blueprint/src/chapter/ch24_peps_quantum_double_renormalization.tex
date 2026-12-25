@@ -1,6 +1,11 @@
 % SCP10 paper_v3.tex:2886--2916; tc-lattice.pdf and tc-2x2-renorm.pdf inspected.
 % The unavailable renorm-as-diff-doubles figure supplies no geometric evidence.
 \paragraph{Physical renormalization of an elementary block.}
+
+\begin{tntensors}
+    \tndeclare{T}{site, gray}
+\end{tntensors}
+
 The following local construction starts from the elementary tensors of
 \cite[Section~7.D]{Schuch2010PEPS}. Boundary pairs are ordered N,E,S,W and
 physical spins NE,SE,SW,NW. The arrows of the original lattice give inverse
@@ -31,6 +36,9 @@ Definition~\ref{def:peps_quantum_double_k_tensor}.
         T(s_1,r;w_0,s;x_3)T(w_1,s;n_0,p;x_4).
         \label{eq:peps_qd_elementary_block}
     \end{align}
+    \begin{tnmath}
+        \[ B_\alpha(x) = \tn[lattice, gap=2.2]{ T : back=n_0, left=w_1, (-1,1)=x_4 & T : back=n_1, right=e_0, (1,1)=x_1 \\ T : left=w_0, front=s_1, (-1,-1)=x_3 & T : right=e_1, front=s_0, (1,-1)=x_2 \\ "$p$" \at (1.5,1.8) \\ "$r$" \at (1.5,1.2) \\ "$s$" \at (1.2,1.5) \\ "$q$" \at (1.8,1.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Evaluation of the elementary block]

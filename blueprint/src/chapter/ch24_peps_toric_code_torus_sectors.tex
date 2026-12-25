@@ -1,6 +1,11 @@
 \subsection{Four twisted sectors of the primal toric code}
 \label{sec:peps_toric_code_torus_sectors}
 
+
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+\end{tntensors}
+
 The local parity symmetry of the primal tensor gives four distinct states
 on a torus. The construction uses the tensor of
 \cite[Appendix A]{Cirac2021Matrix}, with its unnormalized entries zero and
@@ -23,7 +28,10 @@ Write the group additively as $G=\mathbb Z_2$.
     contraction of the primal tensor with $U_h$ on each horizontal bond
     crossing the seam from the last column to the first, and $U_g$ on
     each vertical bond crossing the seam from the last row to the first.
-    Horizontal edges point right and vertical edges point down.
+    Horizontal edges point right and vertical edges point down. With $Z^h$ in blue and $Z^g$ in red,
+    \begin{tnmath}
+        \[ \Psi_{g,h} = \tn[lattice, periodic=xy]{ A \for x=1..4, y=1..3 \\ Z^h : blue, label=none \along (4.55,.4), (4.55,3.6) \\ Z^g : red, label=none \along (.4,.45), (4.6,.45) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The parity action is semi-regular]

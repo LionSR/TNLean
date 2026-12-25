@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{T_R,T_{R^c}}{block, gray}
+    \tndeclare{x}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Ground space of a finite PEPS region]%
     \label{def:peps_region_ground_space}
     \lean{TNLean.PEPS.regionGroundSpace,
@@ -16,6 +21,10 @@
         =\operatorname{span}\{T_R(\mu;\cdot):\mu\}.
         \label{eq:peps_region_ground_space}
     \end{align}
+    Its vectors are
+    \begin{tnmath}
+        \[ \tn{ T_R : up[heavy] & - : heavy & x }\,. \]
+    \end{tnmath}
     Following \cite[Section~IV.C.1]{Cirac2021Matrix} (local source
     lines 2003--2008), this construction applies to arbitrary finite graphs
     and site-dependent tensors.
@@ -67,8 +76,11 @@
 \begin{proof}\leanok
     \uses{thm:peps_open_region_cut}
     If a global virtual configuration exists, Lemma~\ref{thm:peps_open_region_cut}
-    gives $\psi(\sigma,\tau)=\sum_\mu T_R(\mu;\sigma)T_{R^c}(\mu;\tau)\in\mathcal G_R$
-    by~(\ref{eq:peps_region_ground_space}); otherwise the defining sum for
+    gives
+    \begin{tnmath}
+        \[ \psi(\cdot,\tau)= \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : up[heavy]=\tau } \in\mathcal G_R \]
+    \end{tnmath}
+    by~(\ref{eq:peps_region_ground_space}), the right tensor at fixed $\tau$ being a boundary vector $x$; otherwise the defining sum for
     $\psi$ is empty and $\psi(\cdot,\tau)=0\in\mathcal G_R$. Thus
     $\mathcal G_R\subseteq\ker h_R$ implies $h_R\psi(\cdot,\tau)=0$.
 \end{proof}

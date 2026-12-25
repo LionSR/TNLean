@@ -1,6 +1,12 @@
 \section{G-injectivity under physical maps}%
 \label{sec:peps_g_injective_physical_map}
 
+
+\begin{tntensors}
+    \tndeclare{a,a^F}{block, gray}
+    \tndeclare{F}{matrix, yellow}
+\end{tntensors}
+
 \begin{lemma}[Physical maps preserving G-injectivity]%
     \label{thm:peps_g_injective_physical_map}
     \lean{TNLean.PEPS.comp_invariant_of_invariant,
@@ -92,6 +98,9 @@
     elements on an arbitrary incident-leg set, define
     $a^F(\eta,t)=\sum_sF_{ts}a(\eta,s)$.
     Its physical coefficient map is $T_{a^F}=FT_a$.
+    \begin{tnmath}
+        \[ \tn{ a^F : up=t, down[heavy]=\eta } = \tn{ F : up=t \\ a : up, down[heavy]=\eta } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Physical deformation of G-injective site families]%

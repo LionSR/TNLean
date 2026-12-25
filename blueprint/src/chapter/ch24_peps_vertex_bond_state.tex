@@ -1,6 +1,13 @@
 \section{The physical image of the Bell product}%
 \label{sec:peps_vertex_bond_state}
 
+
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_3}{sitemap, gray}
+    \tndeclare{A_2}{sitemap, gray, wide=2}
+\end{tntensors}
+
 The global virtual-pair construction of
 \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines 2017--2044,
 sends the independent Bell product through the site tensor maps.
@@ -33,7 +40,10 @@ include isolated vertices and zero-dimensional bonds.
         =\operatorname{span}\{\psi\}.
     \]
     Neither identity requires site injectivity or positive bond
-    dimensions.
+    dimensions. On a path of three vertices the first identity is
+    \begin{tnmath}
+        \[ \psi=\tn{ A_1 & A_2 & & A_3 \\ \llcorner & \lrcorner & \llcorner & \lrcorner }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

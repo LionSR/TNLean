@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{T_R,T_{R^c}}{block, gray}
+    \tndeclare{L}{block, yellow}
+    \tndeclare{P}{block, red}
+\end{tntensors}
+
 \begin{lemma}[Numbering preserves a regular region's physical range]%
     \label{thm:peps_regular_region_range}
     \lean{TNLean.PEPS.range_regularOpenRegionMatrix_eq_regionGroundSpace}
@@ -41,8 +47,11 @@
     matrix is $M_R=T_RT_{R^c}^{\mathsf T}$. A left inverse $L$ of
     $T_{R^c}$ on that invariant space satisfies
     $LT_{R^c}=P$, where $P$ is its averaging projector.
-    Since $P^{\mathsf T}=P$ and $T_RP=T_R$, one has
-    $M_RL^{\mathsf T}=T_R$.
+    Since $P^{\mathsf T}=P$ and $T_RP=T_R$, one has $M_RL^{\mathsf T}=T_R$:
+    \begin{tnmath}
+        \[ \tn{ | : heavy & & L : down[heavy], right[heavy] \\ T_R : up[heavy] & - : heavy & T_{R^c} : up[heavy] }
+            = \tn{ T_R : up[heavy] & P : left[heavy], right[heavy] } = \tn{ T_R : up[heavy], right[heavy] }\,. \]
+    \end{tnmath}
     Hence $\operatorname{ran}M_R=\operatorname{ran}T_R=\mathcal G_R$;
     the reduced density has this same range. In a connected ambient
     graph, the two nonempty induced regions have a crossing edge, so

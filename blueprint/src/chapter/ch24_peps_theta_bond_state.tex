@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{A_0}{peps, gray}
+    \tndeclare{\Theta,\Theta^2}{matrix, orange}
+    \tndeclare{U(q_{v+\mathrm{east}}),U(q_v^{-1}),U(q_{v+\mathrm{east}}q_v^{-1})}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Averaging sites with fourth-root weights]%
     \label{def:peps_theta_weighted_averaging_site}
     \lean{TNLean.PEPS.thetaMatrix, TNLean.PEPS.thetaWeightedAveragingSite}
@@ -8,7 +14,10 @@
     The weighted site is obtained from the canonical averaging site by placing
     $\Theta$ on each of its four virtual legs; for the multiplicity-one
     representation, this gives the tensor displayed in
-    \cite[Section~7]{Schuch2010PEPS}, divided by $|G|$.
+    \cite[Section~7]{Schuch2010PEPS}, divided by $|G|$. With $A_0$ the averaging site,
+    \begin{tnmath}
+        \[ \tn[lattice]{ & \Theta & \\ \Theta & A_0 : up & \Theta \\ & \Theta & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Fourth-root site weights combine on the bonds]%
@@ -43,7 +52,10 @@
     Expanding the average independently at each site to obtain a vertex label
     $q_v$ yields the horizontal bond matrix
     $U(q_{v+\mathrm{east}})\Theta^2U(q_v^{-1})$ and the vertical bond matrix
-    $U(q_v)\Theta^2U(q_{v+\mathrm{north}}^{-1})$.
+    $U(q_v)\Theta^2U(q_{v+\mathrm{north}}^{-1})$. On a horizontal bond,
+    \begin{tnmath}
+        \[ \tn{ U(q_{v+\mathrm{east}}) & \Theta & \Theta & U(q_v^{-1}) } = \tn{ \Theta^2 & U(q_{v+\mathrm{east}}q_v^{-1}) }\,. \]
+    \end{tnmath}
     Since $\Theta$ commutes with $U$, these become the displayed relative
     matrices, and reading their endpoint labels gives the stated product.
 \end{proof}

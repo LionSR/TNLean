@@ -6,6 +6,10 @@
 
 \subsection{Labelled bonds and the four cuts}
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Labelled torus bonds]%
     \label{def:peps_labelled_bonds}
     \lean{TNLean.PEPS.TorusLabelledBond,
@@ -107,6 +111,11 @@
         b_{x+1,y}a_{x,y+1} & =a_{x,y}b_{x,y}.
         \label{eq:peps_bond_flat}
     \end{align}
+    The two sides are the two ways around a plaquette from $(x,y+1)$ to $(x+1,y)$, a product being read from right to
+    left:
+    \begin{tnmath}
+        \[ \graph[gap=2.2]{ a_{x,y+1} : above, blue, > \wire (0,1), (1,1) \\ b_{x+1,y} : right, blue, > \wire (1,1), (1,0) \\ b_{x,y} : left, red, > \wire (0,1), (0,0) \\ a_{x,y} : below, red, > \wire (0,0), (1,0) \\ : dot, gray \at (x,y) \for x=0..1, y=0..1 } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Multiply (\ref{eq:peps_bond_flat}) on the left by $b_{x+1,y}^{-1}$ and on the right by $b_{x,y}^{-1}$, or conversely on the left by $b_{x+1,y}$ and on the right by $b_{x,y}$.
@@ -239,6 +248,12 @@
         q_{c,r}\cdot\kappa(g,h)            & =\kappa_{c,r}(g,h).
         \label{eq:peps_bond_move_seams}
     \end{align}
+    In the first line the gauge transformation is $h^{-1}$ on the orange columns $x<c$ and $1$ elsewhere:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, orange, label=none \on (1,1)..(2,4) \\ \sites{5}{4} \\ g : red, label=none \along (.45,2.5), (5.55,2.5) \\ h : blue, label=none \along (.5,.45), (.5,4.55) }
+            \ \longmapsto\
+            \tn[lattice, periodic=xy]{ \sites{5}{4} \\ g : red, label=none \along (.45,2.5), (5.55,2.5) \\ h : blue, label=none \along (2.5,.45), (2.5,4.55) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_torus_commuting_closure_seams,def:peps_bond_gauge}

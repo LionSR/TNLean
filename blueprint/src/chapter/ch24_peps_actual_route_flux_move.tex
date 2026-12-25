@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixvertices}{ v_0 : dot, gray, label=below \at (0,0) \\ v_1 : dot, gray, label=below \at (1,0) \\ v_2 : dot, gray, label=below \at (2,0) \\ v_3 : dot, gray, label=above \at (2,1) \\ v_4 : dot, gray, label=above \at (1,1) \\ v_5 : dot, gray, label=above \at (0,1) }
+\end{tntensors}
+
 \begin{lemma}[Cycle operations and their inverses]
     \label{thm:peps_actual_bidirectional_cycle_operation}
     \lean{TNLean.PEPS.regularActualCycleDirectionalPermutation,
@@ -32,7 +36,13 @@
         H(v_1v_2v_3v_4v_1)=1 & \implies D'_{14}=D_{45}^{-1}D_{05}D_{01}^{-1} \quad (+), \label{eq:two_chord_fwd} \\
         H(v_0v_1v_4v_5v_0)=1 & \implies D'_{14}=D_{34}D_{23}D_{12} \quad (-), \label{eq:two_chord_rev}
     \end{align}
-    with no prior gauge, residual, coefficient, or state-equality assumption.
+    with no prior gauge, residual, coefficient, or state-equality assumption. Of the two plaquettes the vacant one is
+    white. The new value on $v_1\to v_4$ is that of the red way around the other one:
+    \begin{tnmath}
+        \[ (+)\ \graph[gap=2]{ : face, orange \face (0,0)..(1,1) \\ \wire (1,0), (2,0), (2,1), (1,1), (1,0) \\ \wire (1,0), (0,0) : red, heavy, > \\ \wire (0,0), (0,1) : red, heavy, > \\ \wire (0,1), (1,1) : red, heavy, > \\ \sixvertices }
+            \qquad\qquad
+            (-)\ \graph[gap=2]{ : face, orange \face (1,0)..(2,1) \\ \wire (1,0), (0,0), (0,1), (1,1), (1,0) \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \sixvertices } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:peps_tree_gauge_transport}, vacancy fixes the target chord residual in terms of the tree gauge $k_u$.

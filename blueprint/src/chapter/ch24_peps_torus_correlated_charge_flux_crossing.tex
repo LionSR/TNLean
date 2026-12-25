@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\grid}{ \wire (-1,y), (3,y) \for y=-1..2 \\ \wire (x,-1), (x,2) \for x=-1..3 \\ : dot, gray \at (x,y) \for x=-1..3, y=-1..2 }
+\end{tntensors}
+
 \begin{definition}[The correlated charge state]
     \label{def:peps_regular_correlated_charge_state}
     \lean{TNLean.PEPS.regularCorrelatedChargeState}
@@ -135,6 +139,12 @@
         =U_{\mathrm{fwd}}^\dagger U_{\mathrm{cross}}U_{\mathrm{fwd}}U_{\mathrm{prep}}, \label{eq:torus_braid_op}
     \end{align}
     the chronological protocol acts on $\Psi_{\mathrm{init}}(k)$ without depending on $k$ (\cite{Schuch2010PEPS}, Section~6.6, lines 2560--2615).
+    In the picture $v=(0,0)$. The pair region $R_{\mathrm{pair}}$ is orange, the crossing strip $R_v$ blue, and the
+    flux string red; the charge starts on the bond $e_{\mathrm{bot}}$, goes along the path to $e_0$, is taken through
+    the string there, and comes back:
+    \begin{tnmath}
+        \[ \graph[gap=1.8]{ : region, orange, pad=0 \face (.7,-1.3)..(2.3,1.3) \\ : region, blue, pad=0 \face (-1.35,.75)..(2.35,2.25) \\ \grid \\ k : below, red \wire (-.5,1.5), (3.6,1.5) : red, heavy \\ \wire (1.5,-1), (-.5,-1), (-.5,1), (1.5,1) : violet, heavy, -> \\ e_{\mathrm{bot}} : dot, yellow, label=below \at (1.5,-1) \\ e_1 : dot, yellow, label=below \at (1.5,0) \\ e_0 : dot, yellow, label=below \at (1.5,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Closed-torus charge--flux braid experiment and normalized return probability]

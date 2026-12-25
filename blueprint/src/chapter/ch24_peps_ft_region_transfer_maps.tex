@@ -1,4 +1,10 @@
 
+\begin{tntensors}
+    \tndeclare{T_{A,R},T_{A,V\setminus R}}{block, gray, tall=2, up[heavy]}
+    \tndeclare{T_{B,R},T_{B,V\setminus R}}{block, blue, tall=2, up[heavy]}
+    \tndeclare{X,T_f(X),Z_f,\iota_f(X)}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Region insertion transfer]
     \label{def:peps_region_insertion_transfer}
     \lean{TNLean.PEPS.RegionInsertionTransfer}
@@ -15,6 +21,10 @@
         T_f(\Id) & =\Id.
         \notag
     \end{align}
+    The first identity is, with the bond $f$ on the upper line,
+    \begin{tnmath}
+        \[ \tn{ T_{A,R} & X & T_{A,V\setminus R} \\ & - : heavy & } = \tn{ T_{B,R} & T_f(X) & T_{B,V\setminus R} \\ & - : heavy & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Coefficient transfer map]
@@ -51,6 +61,9 @@
     \leanok
     \uses{def:peps_region_insertion_transfer_of_coeff_transfer}
     Under the hypotheses of Definition~\ref{def:peps_region_insertion_transfer_of_coeff_transfer}, if the blocked maps of $A$ on $R$ and $R^c$ are also injective, then there exists $Z_f\in\GL(D_B(f))$ such that $T_f(X)=Z_f\,\iota_f(X)\,Z_f^{-1}$ for all $X\in\MN{D_A(f)}$, where $\iota_f:\MN{D_A(f)}\simeq\MN{D_B(f)}$ is induced by $D_A(f)=D_B(f)$.
+    \begin{tnmath}
+        \[ \tn{ T_{A,R} & X & T_{A,V\setminus R} \\ & - : heavy & } = \tn{ T_{B,R} & Z_f & \iota_f(X) & Z_f^{-1} & T_{B,V\setminus R} \\ & - : heavy & - : heavy & - : heavy & } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     By Definition~\ref{def:peps_region_insertion_transfer_of_coeff_transfer}, $(T_f,S_f)$ is a region insertion transfer, inducing an algebra isomorphism $\MN{D_A(f)}\simeq\MN{D_B(f)}$; the Skolem--Noether theorem yields $Z_f\in\GL(D_B(f))$ with $T_f(X)=Z_f\,\iota_f(X)\,Z_f^{-1}$.

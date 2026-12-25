@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\loopleft}{ \wire (1,0), (1,1) : red, heavy, > \\ \wire (1,1), (0,1) : red, heavy, > \\ \wire (0,1), (0,0) : red, heavy, > \\ \wire (0,0), (1,0) : red, heavy, > \\ "$a$" : red \at (.5,.5) }
+    \tndefine{\loopright}{ \wire (5,0), (6,0) : blue, heavy, > \\ \wire (6,0), (6,1) : blue, heavy, > \\ \wire (6,1), (5,1) : blue, heavy, > \\ \wire (5,1), (5,0) : blue, heavy, > \\ "$b$" : blue \at (5.5,.5) }
+\end{tntensors}
+
 \begin{lemma}[Flux loops conjugated to a common base vertex]%
     \label{thm:peps_regular_connector_holonomy}
     \lean{TNLean.PEPS.regularWalkHolonomy_transportLoop,
@@ -16,6 +21,9 @@
                        & = \bigl(H(p)^{-1}H(a)H(p)\bigr)
         \bigl(H(q)^{-1}H(b)H(q)\bigr).
     \end{align}
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ p : below \wire (3,0), (1,0) : -> \\ q : below \wire (3,0), (5,0) : -> \\ \loopleft \\ \loopright \\ o : dot, gray, label=below \at (3,0) \\ v : dot, gray, label=below \at (1,0) \\ w : dot, gray, label=below \at (5,0) } \]
+    \end{tnmath}
     Here concatenation records traversal order, so the second factor
     traversed acts on the left. These auxiliary walk identities specify
     the comparison of fluxes along connecting paths used in the joint-flux

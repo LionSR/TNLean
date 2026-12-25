@@ -1,6 +1,12 @@
 \subsection{Microscopic parent constraints and native seam boundaries}
 \label{sec:peps_native_parent_seam_cuts}
 
+
+\begin{tntensors}
+    \tndefine{\inner}{ \wire (1,y), (3,y) \for y=1..2 \\ \wire (x,1), (x,2) \for x=1..3 }
+    \tndefine{\outer}{ \wire (0,y), (4,y) : red, heavy \for y=0,3 \\ \wire (x,0), (x,3) : red, heavy \for x=0,4 \\ \wire (0,y), (1,y) : red, heavy \for y=1..2 \\ \wire (3,y), (4,y) : red, heavy \for y=1..2 \\ \wire (x,0), (x,1) : red, heavy \for x=1..3 \\ \wire (x,2), (x,3) : red, heavy \for x=1..3 }
+\end{tntensors}
+
 The parent-Hamiltonian argument in \cite{Schuch2010PEPS} uses the regional
 intersection and closure statements of Theorems~5.4 and~5.5. The auxiliary
 results below pass directly from microscopic plaquette constraints to
@@ -23,7 +29,11 @@ boundary tensors on the original lattice.
     each $e\in E$ has tail $t(e)<h(e)$ and alphabet $X_e=\{0,\ldots,D_e-1\}$,
     and each site has tensor $A_v$ with physical codomain $\C^d$ (until
     Lemma~\ref{thm:peps_nonuniform_parent_padding}). For $R\subseteq V$,
-    define $C_R=\{e\in E:\{t(e),h(e)\}\not\subseteq R\}=E\setminus E_R$.
+    define $C_R=\{e\in E:\{t(e),h(e)\}\not\subseteq R\}=E\setminus E_R$. For the blue region $R$ of this graph the
+    edges of $C_R$ are red and those of $E_R$ black:
+    \begin{tnmath}
+        \[ \graph[gap=1.2]{ : region, blue, pad=0 \face (.6,.6)..(3.4,2.4) \\ \inner \\ \outer \\ : dot, gray \at (x,y) \for x=0..4, y=0..3 }\,. \]
+    \end{tnmath}
     Identifying each incident edge at $v$ with its endpoint label matches the
     original tensor coordinates with independent endpoint coordinates, so
     contracting identity bonds yields $\Psi(A)$ and diagonal endpoint

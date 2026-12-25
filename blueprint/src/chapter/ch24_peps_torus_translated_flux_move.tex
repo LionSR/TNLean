@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..2, y=0..1}
+\end{tntensors}
+
 \begin{definition}[Directed insertion at an arbitrary torus position]%
     \label{def:peps_torus_translated_flux_assignment}
     \lean{TNLean.PEPS.torusTranslatedFluxAssignment,
@@ -29,7 +33,13 @@
         (H_L(u_g^0),H_R(u_g^0)) & =(g^{-1},1),                                       &
         (H_L(u_g^1),H_R(u_g^1)) & =(1,g^{-1}), \label{eq:translated_flux_holonomies}
     \end{align}
-    moving the flux $g^{-1}$ from the left to the right plaquette as in \cite[Theorem~6.16]{Schuch2010PEPS}.
+    moving the flux $g^{-1}$ from the left to the right plaquette as in \cite[Theorem~6.16]{Schuch2010PEPS}. The
+    plaquette with the flux is orange:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : face, orange \face (0,0)..(1,1) \\ \wire (0,0), (2,0), (2,1), (0,1) \\ \wire (1,0), (1,1) \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ \sixsites \\ "$v$" \at (-.15,-.2) }
+            \quad\longrightarrow\quad
+            \graph[gap=2]{ : face, orange \face (1,0)..(2,1) \\ \wire (0,0), (2,0), (2,1), (0,1) \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ g : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites \\ "$v$" \at (-.15,-.2) } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

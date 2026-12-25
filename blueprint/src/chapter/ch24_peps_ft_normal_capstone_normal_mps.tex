@@ -1,6 +1,14 @@
 \section{Fundamental Theorem for normal matrix product states}%
 \label{sec:peps_normal_mps}
 
+
+\begin{tntensors}
+    \tndeclare{A,A_i}{mps, gray}
+    \tndeclare{B,B_i}{mps, blue}
+    \tndeclare{Z}{matrix, red}
+    \tndeclare{X,Y}{matrix, yellow}
+\end{tntensors}
+
 The closed chain is the one-dimensional PEPS: the cycle graph on $n$ vertices
 carrying one tensor of $D \times D$ matrices per site, so that a physical
 configuration $\sigma = (i_1, \ldots, i_n)$ receives the amplitude
@@ -49,6 +57,12 @@ $\lambda^n = 1$.
               $T_v=A(v+1,L)$ satisfy $T_v\subseteq S_v$, $S_v\setminus T_v=\{v\}$,
               and $\inj(S_v),\inj(T_v),\inj(S_v^c),\inj(T_v^c)$.
     \end{enumerate}
+    For $L=2$ and $n=7$, with the edge $e$ in red and the site $v$ in red,
+    \begin{tnmath}
+        \[ \tn[trace]{ R : region, red, below \on (1,1)..(2,1) \\ B : region, blue, below \on (3,1)..(4,1) \\ C : region, green, below \on (5,1)..(7,1) \\ A : dot, label=none \for x=1..7, y=1 \\ \wire (2,1), (3,1) : red, heavy }
+            \qquad
+            \tn[trace]{ S_v : region, blue, above \on (3,1)..(5,1) \\ T_v : region, orange, below \on (4,1)..(5,1) \\ A : dot, label=none \for x=1..7, y=1 \\ : mps, dot, red, label=none \at (3,1) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     Disjointness, covering, and $\partial(R,B)=\{e\}$ follow from cyclic-distance
@@ -86,6 +100,9 @@ $\lambda^n = 1$.
         \qquad (1\le i\le n),
         \label{eq:peps_normal_mps_cycle_gauge}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_i } = \tn{ Z_i^{-1} & A_i & Z_{i+1} }\,, \]
+    \end{tnmath}
     giving the first corollary of \cite[Section~4]{Molnar2018NormalPEPS}.
 \end{corollary}
 \begin{proof}\leanok
@@ -139,10 +156,9 @@ $\lambda^n = 1$.
     \uses{def:cycleTensorOfMPS,def:peps_stateCoeff,def:mpv}
     For $n \ge 3$ and $\sigma = (i_1, \ldots, i_n)$, the state coefficient of
     the cycle tensor of $A$ (Definition~\ref{def:cycleTensorOfMPS}) is
-    \begin{align}
-        \Coeff_A(\sigma) = V^{(n)}(A)_\sigma = \tr\!(A^{i_1} \cdots A^{i_n}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \Coeff_A(\sigma) = V^{(n)}(A)_\sigma = \tr\!(A^{i_1} \cdots A^{i_n}) = \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_n }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:trace_eval_word_eq_sum_cyclic}

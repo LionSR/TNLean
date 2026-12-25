@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[The crossing bonds of a native torus rectangle]%
     \label{lem:peps_torus_rectangle_boundary_card}
     \lean{TNLean.PEPS.card_horizontal_boundary_torusRectangle,
@@ -21,7 +25,11 @@
     In particular a bounded square of side length $L$ has $4L$
     crossing bonds. The coordinate intervals may start at zero or
     end at their torus periods; the formula includes the cyclic seam
-    bonds in these cases. These are the lattice bonds used in
+    bonds in these cases. For $w=3$ and $h=2$ the ten crossing bonds (red) are
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,3)--(x,4) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..3 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..3 } \]
+    \end{tnmath}
+    These are the lattice bonds used in
     the rectangular boundary construction of
     \cite[Theorem~6.9]{Schuch2010PEPS}.
     The period restriction comes from the finite simple-graph model; see

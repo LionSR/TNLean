@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[A constant vertex gauge on a swept patch]%
     \label{def:peps_regular_swept_patch}
     \lean{TNLean.PEPS.regularSweptPatchGauge,
@@ -18,6 +22,10 @@
         \end{cases}
         \label{eq:peps_swept_patch_cases}
     \end{align}
+    If every $u_e$ is the identity, the factors inside $R$ cancel, and $u^{R,g}$ is a closed string (red) around $R$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ g : red, label=none \along (1.5,1.5), (4.5,1.5), (4.5,3.5), (1.5,3.5), cycle } \]
+    \end{tnmath}
     This is an auxiliary formulation of the vertex-invariance calculation
     in \cite[Section~6.6]{Schuch2010PEPS}, the virtual string-deformation
     figure, local source lines 2361--2386.

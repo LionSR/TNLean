@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\eightsites}{: dot, gray \at (x,y) \for x=0..3, y=0..1}
+\end{tntensors}
+
 \begin{definition}[Directed bond values on the three selected vertical bonds]%
     \label{def:peps_torus_three_plaquette_flux_assignment}
     \lean{TNLean.PEPS.torusThreePlaquetteFluxAssignment,
@@ -50,6 +54,12 @@
     $t_0,t_1,t_2,1$. All horizontal bond values are the identity, and reversal
     inverts the directed bond value. Substitution in the reverse-ordered
     walk products gives the three plaquette formulas and the surrounding
-    value $t_1^{-1}$. The six vertices of the latter walk occupy labels
+    value $t_1^{-1}$.
+    \begin{tnmath}
+        \[ \graph[gap=2]{ \wire (0,0), (3,0), (3,1), (0,1) \\ t_0 : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ t_1 : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ t_2 : left, blue \wire (2,0), (2,1) : blue, heavy, > \\ \eightsites \\ "$a$" \at (.35,.5) \\ "$b$" \at (1.35,.5) \\ "$c$" \at (2.5,.5) }
+            \qquad\qquad
+            \graph[gap=2]{ \wire (0,0), (1,0) \\ \wire (0,1), (1,1) \\ \wire (0,0), (0,1) \\ \wire (2,0), (2,1) \\ \wire (1,1), (1,0) : red, heavy, > \\ \wire (1,0), (2,0) : red, heavy, > \\ \wire (2,0), (3,0) : red, heavy, > \\ \wire (3,0), (3,1) : red, heavy, > \\ \wire (3,1), (2,1) : red, heavy, > \\ \wire (2,1), (1,1) : red, heavy, > \\ \eightsites } \]
+    \end{tnmath}
+    On the left the assignment, on the right the outer walk. The six vertices of this walk occupy labels
     $1$ through $6$ of the eight-site numbering, proving containment.
 \end{proof}

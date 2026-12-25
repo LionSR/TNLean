@@ -1,5 +1,10 @@
 % SCP10, paper_v3.tex:2904--2923; periodic bond action and covariance.
 \paragraph{Coherent color changes on the periodic lattice.}
+
+\begin{tntensors}
+    \tndeclare{K}{site, gray}
+\end{tntensors}
+
 Let $V=(\mathbb Z/W\mathbb Z)\times(\mathbb Z/H\mathbb Z)$ with $W,H\geq3$
 \cite{gap:rmp_peps_examples_small_torus}, and let $E$ be the edges of its
 nearest-neighbor simple graph. Write $N_v,E_v,S_v,W_v$ for the north, east,
@@ -26,7 +31,14 @@ additions below are periodic, including across either seam.
         u_{W_v}d_vu_{N_v}^{-1}\bigr),
         \label{eq:qd_lattice_gauge}
     \end{align}
-    where $x_v=(a_v,b_v,c_v,d_v)$. For $e\in E$ and $s\in G$, set
+    where $x_v=(a_v,b_v,c_v,d_v)$. Before and after the change of the colors on the four bonds of $v$, the corners of
+    $v$ carry
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.6]{ K : label=none, back=N_v, right=E_v, front=S_v, left=W_v, (1,1)=a_v, (1,-1)=b_v, (-1,-1)=c_v, (-1,1)=d_v }
+            \;\longmapsto\;
+            \tn[lattice, gap=1.6]{ K : label=none, back, right, front, left, (1,1)=u_{N_v}a_vu_{E_v}^{-1}, (1,-1)=u_{E_v}b_vu_{S_v}^{-1}, (-1,-1)=u_{S_v}c_vu_{W_v}^{-1}, (-1,1)=u_{W_v}d_vu_{N_v}^{-1} } \]
+    \end{tnmath}
+    For $e\in E$ and $s\in G$, set
     $V_e(s)=\Gamma_{\delta_e(s)}$, where $\delta_e(s)$ equals $s$ at $e$ and
     $1$ elsewhere. This is the coherent bond action of
     \cite[Section~7.D]{Schuch2010PEPS}, with every physical spin retained.
@@ -104,7 +116,10 @@ additions below are periodic, including across either seam.
     \end{align}
     This is the ordered product $NW.b\,SW.a\,SE.d\,NE.c$ of
     Definition~\ref{def:peps_quantum_double_hole_projector} on the four
-    indicated blocks.
+    indicated blocks. The four spins stand around the hole:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=3]{ : region, orange, label=none \face (1.35,1.35)..(1.65,1.65) \\ v+(0,1) : site, gray, (.8,.8), (.8,-.8)=b, (-.8,-.8), (-.8,.8) \at (1,2) \\ v+(1,1) : site, gray, (.8,.8), (.8,-.8), (-.8,-.8)=c, (-.8,.8) \at (2,2) \\ v+(1,0) : site, gray, (.8,.8), (.8,-.8), (-.8,-.8), (-.8,.8)=d \at (2,1) \\ v : site, gray, (.8,.8)=a, (.8,-.8), (-.8,-.8), (-.8,.8) \at (1,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Covariance of local and hole holonomies]%

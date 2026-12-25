@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{X}{matrix, gray}
+    \tndeclare{Q,\bar Q,Q^\dagger}{matrix, yellow}
+\end{tntensors}
+
 \begin{lemma}[Isometric changes of the two bond coordinates]%
     \label{lem:peps_bond_coordinate_transport}
     \lean{TNLean.PEPS.bondCoordinateMatrix,
@@ -7,6 +12,9 @@
     Let $Q:\mathbb C^I\to\mathbb C^O$ be an isometry. On a physical
     bond, the matrix $Q\otimes\overline Q$ is an isometry and carries
     the vector of entries of $X$ to the vector of entries of $QXQ^\dagger$.
+    \begin{tnmath}
+        \[ \tn{ Q : gate & & \bar Q : gate \\ \llcorner & X & \lrcorner } = \tn{ \llcorner & Q & X & Q^\dagger & \lrcorner } \]
+    \end{tnmath}
     This is the change of coordinates needed to express the irreducible
     blocks of \cite[Section~7]{Schuch2010PEPS} in the original regular basis.
 \end{lemma}

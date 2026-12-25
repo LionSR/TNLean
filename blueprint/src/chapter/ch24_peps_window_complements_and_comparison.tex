@@ -1,6 +1,14 @@
 \subsection{Complements and staircase comparisons for positive windows}
 \label{subsec:peps_positive_window_comparison}
 
+
+\begin{tntensors}
+    \tndeclare{C}{mps, yellow, left=none, up[heavy], right[heavy]}
+    \tndeclare{\Phi}{mps, gray, up[heavy], left[heavy], right[heavy]}
+    \tndeclare{T}{mps, blue, up[heavy], left[heavy], right=none}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{lemma}[Complement of a horizontal consecutive-window union]%
     \label{thm:peps_positive_window_complements}
     \lean{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses.horizontalUnionComplement_injective}
@@ -16,9 +24,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_arc_rectangle_complement,thm:peps_arc_rectangle_injective,thm:peps_regionInjectivityUnionClosure_of_overlap}
-    The complement is the union of a full-height band with
-    $w-L-1\geq L$ columns and an $(L+1)$-column band with
-    $h-K\geq K$ rows. Each band is a union of cyclic $L\times K$
+    The complement is the union of a full-height band with $w-L-1\geq L$ columns and an $(L+1)$-column band with
+    $h-K\geq K$ rows, here for $L=2$, $K=3$, $w=5$ and $h=7$:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, orange \on (1,1)..(3,3) \\ : region, blue \on (4,1)..(5,7) \\ : region, green \on (1,4)..(3,7) \\ \sites{5}{7} } \]
+    \end{tnmath}
+    Each band is a union of cyclic $L\times K$
     windows, so each belongs to $\mathcal I$, and union closure places the
     complement in $\mathcal I$. For blocked-tensor injectivity, discharge union
     closure by
@@ -65,11 +76,17 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_positive_window_complements,thm:peps_corner_extension_state_preserves}
-    The union $U_j$ is a cyclic $(L+1)\times K$ rectangle, so its
-    complement is injective. Corner extension preserves the deformed
-    state, giving equal states for the two extended inserts on $U_j$.
-    Injectivity of $U_j^c$ makes contraction against the complement
-    injective and hence gives~(\ref{eq:peps_positive_union_comparison}).
+    The union $U_j$ is a cyclic $(L+1)\times K$ rectangle, so its complement is injective. Corner extension preserves
+    the deformed state, giving equal states for the two extended inserts on $U_j$. With $\Phi_{W,U}$ the block of
+    $U\setminus W$ between $\partial W$ and $\partial U$, and $T$ the blocked tensor of $U_j^c$,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ C_j & \Phi_{W_j,U_j} & T } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} & T }\,, \qquad\text{hence}\\
+            \tn{ C_j & \Phi_{W_j,U_j} } = \tn{ C_{j+1} & \Phi_{W_{j+1},U_j} }\,,
+        \end{gather*}
+    \end{tnmath}
+    since contraction against the injective complement is injective. This
+    is~(\ref{eq:peps_positive_union_comparison}).
 \end{proof}
 
 \begin{lemma}[Vertical consecutive staircase windows]%
@@ -82,8 +99,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_positive_vertical_window_complement,thm:peps_corner_extension_state_preserves}
-    Here $U_j$ is a cyclic $L\times(K+1)$ rectangle. Its complement
-    is injective, and the same contraction argument applies.
+    Here $U_j$ is a cyclic $L\times(K+1)$ rectangle. Its complement is injective, and the same contraction argument
+    applies. For $L=2$ and $K=3$ the two cases are
+    \begin{tnmath}
+        \[ \tn[lattice]{ W_{j+1} : region, red, label=left \on (1,1)..(2,3) \\ W_j : region, blue, label=right \on (2,1)..(3,3) \\ \sites{3}{3} } \quad (j<L), \qquad
+            \tn[lattice]{ W_{j+1} : region, red, label=left \on (1,1)..(2,3) \\ W_j : region, blue, label=right \on (1,2)..(2,4) \\ \sites{2}{4} } \quad (j\geq L). \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[One staircase comparison on the full patch]%

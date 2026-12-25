@@ -1,6 +1,11 @@
 % SCP10, source lines 1818--1915, figs4/renorm-fixedpoint.pdf.
 % Exact untwisted geometric blocking, including coarse periods one and two.
 
+\begin{tntensors}
+    \tndeclare{a_0,a_1,a_2,a_3}{peps, gray}
+    \tndefine{\blocks}[2]{: region, blue, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Four-site contraction with paired boundary legs]%
     \label{def:peps_two_by_two_tensor}
     \lean{TNLean.PEPS.twoByTwoBoundaryEquiv,
@@ -26,6 +31,9 @@
         B(\alpha,\sigma)=\sum_{x\in X^4}\prod_{i=0}^3
         a_i(\lambda_i(\alpha,x),\sigma_i).
     \end{align}
+    \begin{tnmath}
+        \[ B(\alpha,\sigma) = \tn[lattice, gap=2.3]{ a_3 : up=\sigma_3, back=t_0, left=l_0 & a_0 : up=\sigma_0, back=t_1, right=r_0 \\ a_2 : up=\sigma_2, front=b_0, left=l_1 & a_1 : up=\sigma_1, front=b_1, right=r_1 \\ "$x_0$" \at (1.5,1.82) \\ "$x_2$" \at (1.5,.82) \\ "$x_3$" \at (.8,1.5) \\ "$x_1$" \at (1.8,1.5) } \]
+    \end{tnmath}
     On a periodic coarse lattice, with horizontal and vertical paired bond
     assignments $h,v$, the four-site grouping of
     \cite[Observation~6.6]{Schuch2010PEPS} has boundary
@@ -40,7 +48,11 @@
     \uses{def:peps_two_by_two_tensor}
     Let $C=\mathbb Z_w\times\mathbb Z_h$ with $w,h>0$, and identify the fine
     torus $\mathbb Z_{2w}\times\mathbb Z_{2h}$ with $C\times\{0,1,2,3\}$
-    by its disjoint four-site tiling. The paired crossing bonds $h_z,v_z$
+    by its disjoint four-site tiling.
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \blocks{3}{2} \\ : site, dot, gray, label=none \for x=1..6, y=1..4 } \]
+    \end{tnmath}
+    The paired crossing bonds $h_z,v_z$
     and the four internal bonds $x_{z,i}$ give the fine outgoing bonds by
     \begin{align}
         H_z & =((h_z)_0,(h_z)_1,x_{z,2},x_{z,0}), \\

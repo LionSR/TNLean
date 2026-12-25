@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{F}{gate, yellow}
+    \tndeclare{Q,\bar Q}{gate, orange}
+\end{tntensors}
+
 \begin{definition}[The composed physical bond transformation]%
     \label{def:peps_torus_semiregular_bond_map}
     \lean{TNLean.PEPS.torusSemiRegularBondMap}
@@ -16,6 +21,10 @@
         \left(\bigotimes_{e\in\mathcal B}F\right).
         \label{eq:peps_torus_semiregular_map}
     \end{align}
+    On every bond this is
+    \begin{tnmath}
+        \[ \tn{ Q & \bar Q \\ F : wide=2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Supported overlaps under the composed bond transformation]%

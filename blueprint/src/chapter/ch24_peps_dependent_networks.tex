@@ -1,6 +1,13 @@
 \subsection{Contractions with independently sized bonds}
 \label{sec:peps_dependent_networks}
 
+
+\begin{tntensors}
+    \tndeclare{A_1,A_2}{mps, gray}
+    \tndeclare{B_e,B_f}{matrix, red}
+    \tndeclare{M}{block, yellow}
+\end{tntensors}
+
 Let $\mathcal V$ and $\mathcal E$ be finite sets of vertices and labelled
 oriented bonds, with tail and head maps $t,h:\mathcal E\to\mathcal V$.
 Each bond $e$ has its own finite alphabet $X_e$, and each vertex $v$ has its
@@ -77,7 +84,11 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
         w_B(R^{-1}\eta)\prod_v A_v(\eta_v,\sigma_v).\nonumber
     \end{align}
     Thus every matrix has its head index as row and tail index as column.
-    The second expression is the change of coordinates by $R$.
+    The second expression is the change of coordinates by $R$. For two vertices joined by two bonds $e$ and $f$ around
+    a ring, with $h(e)=t(f)=1$ and $t(e)=h(f)=2$,
+    \begin{tnmath}
+        \[ \mathcal N_A(B)=\tn[trace]{ A_1 & B_e & A_2 & B_f }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[The full cut range]%
@@ -105,6 +116,10 @@ linkwise matching in \cite[Definition~5.1]{Schuch2010PEPS}.
         \qquad M\in\C^{\mathcal X_{\partial C}}.
         \label{eq:peps_dependent_cut}
     \end{align}
+    On the same ring, with $C=\{f\}$, it is
+    \begin{tnmath}
+        \[ \mathcal C_{A,C}(M)=\tn{ A_1 : block, up, down & - & A_2 : block, up, down \\ M : wide=3 }\,. \]
+    \end{tnmath}
     Its range is $\mathcal S_{A,C}=\operatorname{im}\mathcal C_{A,C}$.
     Equivalently, $\psi\in\mathcal S_{A,C}$ if and only if one $M$ satisfies
     $\mathcal C_{A,C}(M)(\sigma)=\psi(\sigma)$ for every $\sigma$.

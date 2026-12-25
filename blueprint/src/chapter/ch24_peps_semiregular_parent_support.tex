@@ -1,6 +1,12 @@
 \section{Regional support of physical bond transformations}
 \label{sec:peps_semiregular_parent_support}
 
+
+\begin{tntensors}
+    \tndeclare{F}{gate, yellow, wide=2}
+    \tndeclare{C_f}{gate, yellow}
+\end{tntensors}
+
 The bond transformation of \cite[Section~7]{Schuch2010PEPS} acts on
 head--tail endpoint pairs; its regional blocks, including the
 one-ended factors on crossing edges, determine the product support of
@@ -397,6 +403,12 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
         \end{cases}
         \label{eq:peps_parent_support_crossing_matrix}
     \end{align}
+    In pictures, with the head leg of $F$ on the left, two of its four legs carry the fixed exterior labels:
+    \begin{tnmath}
+        \[ C_f=\tn{ F : up_1=\gamma_Y(f), up_2, down_1=\gamma_X(f), down_2 }\ \ (t(f)\in R),
+            \qquad
+            C_f=\tn{ F : up_1, up_2=\gamma_Y(f), down_1, down_2=\gamma_X(f) }\ \ (h(f)\in R). \]
+    \end{tnmath}
     Decode the exterior endpoint labels as $\tau_{h,f},\tau_{t,f}$
     and $\sigma_{h,f},\sigma_{t,f}$. Define the exterior scalar and,
     for the multiplicity map, its crossing-indicator factor by
@@ -427,9 +439,14 @@ $E_{R^c}$ for its exterior edges. An edge $f=(t,h)$ has $t<h$.
 \end{lemma}
 \begin{proof}\leanok
     Partitioning the product in~(\ref{eq:peps_parent_support_numbered_operator})
-    across $E=E_{R^c}\sqcup\partial E_R\sqcup E_R$ yields $c_{R,F}(\tau,\sigma)$ on
-    $E_{R^c}$, $C_f$ from~(\ref{eq:peps_parent_support_crossing_matrix}) on
-    $\partial E_R$, and $F$ on $E_R$, which matches~(\ref{eq:peps_parent_support_mixed_product})
+    across $E=E_{R^c}\sqcup\partial E_R\sqcup E_R$ yields $c_{R,F}(\tau,\sigma)$ on $E_{R^c}$, $C_f$
+    from~(\ref{eq:peps_parent_support_crossing_matrix}) on $\partial E_R$, and $F$ on $E_R$:
+    \begin{tnmath}
+        \[ \prod_{f\in E_{R^c}} \tn{ F : up_1=\tau_{h,f}, up_2=\tau_{t,f}, down_1=\sigma_{h,f}, down_2=\sigma_{t,f} }
+            \ \bigotimes_{f\in\partial E_R} \tn{ C_f }
+            \ \otimes\bigotimes_{f\in E_R} \tn{ F }\,. \]
+    \end{tnmath}
+    This matches~(\ref{eq:peps_parent_support_mixed_product})
     under the coordinate bijections~(\ref{eq:peps_parent_support_bond_coordinates}).
 \end{proof}
 

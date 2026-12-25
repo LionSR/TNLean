@@ -1,6 +1,17 @@
 \section{\texorpdfstring{$G$}{G}-injective matrix product tensors}%
 \label{sec:peps_mps_g_injective}
 
+
+\begin{tntensors}
+    \tndeclare{A,A^i}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, green}
+    \tndeclare{M,N}{mps, yellow}
+    \tndeclare{L_A,L_B,L_C}{mps, orange}
+    \tndeclare{U}{matrix, red}
+    \tndeclare{X,Y,\Delta,\sigma(N),\sigma(X)}{matrix, paper}
+\end{tntensors}
+
 A matrix product tensor is a family of operators $A^i$ on a bond space
 carrying the representation $U$. Its virtual system is the space of
 operators $X$ on the bond space, on which $G$ acts by conjugation
@@ -8,7 +19,11 @@ $X\mapsto U_gXU_g^{-1}$, and identifying the virtual vector
 $\sum x_{\alpha\beta}\ket{\alpha,\beta}$ with the operator
 $X=\sum x_{\alpha\beta}\ket{\beta}\bra{\alpha}$ gives
 $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
-\cite[Section~``MPS and PEPS'']{Schuch2010PEPS}.
+\cite[Section~``MPS and PEPS'']{Schuch2010PEPS}. A matrix that stands to the right of another one in a product is
+drawn to its right:
+\begin{tnmath}
+    \[ \mathcal{P}(A)X = \tn[trace]{ A & X }\,, \qquad \tr[A^iX] = \tn[trace]{ A : up=i & X }\,. \]
+\end{tnmath}
 
 \begin{definition}[$G$-injective matrix product tensor]%
     \label{def:peps_mps_g_injective}
@@ -31,7 +46,11 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
     \uses{def:peps_mps_g_injective}
     A matrix product tensor $A$ is $G$-injective if and only if
     \begin{enumerate}
-        \item $U_gA^iU_g^{-1}=A^i$ for all $i$ and $g$, and
+        \item $U_gA^iU_g^{-1}=A^i$ for all $i$ and $g$,
+        \begin{tnmath}
+            \[ \tn{ U_g & A & U_g^{-1} } = \tn{ A }\,, \]
+        \end{tnmath}
+        and
         \item $\mathcal{P}(A)$ has a left inverse on the commutant
               $\mathcal{S}=\{X\mid [X,U_g]=0\}$: there is a linear map $L$
               with $L\,\mathcal{P}(A)X=X$ for every $X\in\mathcal{S}$.
@@ -75,24 +94,24 @@ $\mathcal{P}(A)X=\sum_i\tr[A^iX]\ket{i}$
 \begin{proof}\leanok
     \uses{thm:peps_mps_g_injective_source_form, thm:peps_g_injective_left_inverse}
     Invariance of $C$ follows from
-    $U_gA^iB^jU_g^{-1}=(U_gA^iU_g^{-1})(U_gB^jU_g^{-1})$. For the left
-    inverse, first $\sum_i\tr[A^iY]\,L_A\ket{i}=\sigma(Y)$ for every $Y$.
-    Second, for every operator $M$,
-    \begin{align*}
-        \sum_j\big(L_B\ket{j}\big)\,M\,B^j
-        =\frac{1}{|G|}\sum_h\tr[U_{h^{-1}}M]\,U_h ;
-    \end{align*}
+    $U_gA^iB^jU_g^{-1}=(U_gA^iU_g^{-1})(U_gB^jU_g^{-1})$. For the left inverse, first
+    $\sum_i\tr[A^iY]\,L_A\ket{i}=\sigma(Y)$ for every $Y$. Second, for every operator $M$,
+    \begin{tnmath}
+        \[ \sum_j\big(L_B\ket{j}\big)\,M\,B^j = \tn{ L_B : up=@j & M : matrix, paper & B : up=@j }
+            = \frac{1}{|G|}\sum_h\; \tn[trace]{ U_{h^{-1}} & M : matrix, paper }\;\; \tn{ U_h }\;; \]
+    \end{tnmath}
     writing $M$ in a basis $\{b_k\}$ with coordinate functionals $b^*_k$,
     the left-hand side applied to $w$ is
     $\sum_k\sigma\big(\ket{w}\bra{b^*_k}\big)Mb_k$, which is the right-hand
     side applied to $w$. Taking $Y=B^jX$ in the first identity and
     $M=\Delta U_g$ in the second,
-    \begin{align*}
-        L_C\mathcal{P}(C)X
-        =|G|\sum_j\big(L_B\ket{j}\big)\,\Delta\,\sigma(B^jX)
-        =\sum_g\Big(\sum_j\big(L_B\ket{j}\big)\,\Delta U_g\,B^j\Big)XU_g^{-1}
-        =\frac{1}{|G|}\sum_gU_gXU_g^{-1},
-    \end{align*}
+    \begin{tnmath}
+        \begin{align*}
+            L_C\mathcal{P}(C)X &= |G|\sum_j\big(L_B\ket{j}\big)\,\Delta\,\sigma(B^jX)
+            = \sum_g\; \tn{ L_B : up=@j & \Delta & U_g & B : up=@j & X & U_g^{-1} } \\
+            &= \frac{1}{|G|}\sum_g\; \tn{ U_g & X & U_g^{-1} }\,,
+        \end{align*}
+    \end{tnmath}
     the last step by the expansion
     $\sum_h\tr[U_{h^{-1}}\Delta U_g]U_h=U_g$.
 \end{proof}
@@ -143,9 +162,11 @@ $M$, $N$, $U_g$ sit on a bond.
 
 \begin{proof}\leanok
     \uses{thm:peps_mps_g_injective_source_form}
-    Invariance of $C$ is invariance of the map $X\mapsto(\tr[C^iX])_i$ under
-    conjugation, and an invariant map does not see the average over the
-    group. For the second claim, $U_gYZU_g^{-1}=(U_gYU_g^{-1})Z$.
+    For every $g$ the matrices $U_g$ and $U_g^{-1}$ go around the ring to $C$, where they cancel:
+    \begin{tnmath}
+        \[ \tn[trace]{ C & U_g & X & U_g^{-1} } = \tn[trace]{ U_g^{-1} & C & U_g & X } = \tn[trace]{ C & X }\,. \]
+    \end{tnmath}
+    For the second claim, $U_gYZU_g^{-1}=(U_gYU_g^{-1})Z$.
 \end{proof}
 
 \begin{lemma}[The concatenated left inverse on traces]%
@@ -170,11 +191,15 @@ $M$, $N$, $U_g$ sit on a bond.
     \lean{TNLean.PEPS.IsGInjective.intersection_property}
     \leanok
     \uses{thm:peps_mps_g_injective_source_form,thm:peps_mps_g_injective_concatenation}
-    \begin{align*}
-        \Big\{\sum_{ijk}\tr[A^iB^jM^k]\ket{ijk}\ \Big|\ M\Big\}\cap
-        \Big\{\sum_{ijk}\tr[N^iB^jA^k]\ket{ijk}\ \Big|\ N\Big\}
-        =\Big\{\sum_{ijk}\tr[A^iB^jA^kX]\ket{ijk}\ \Big|\ X\Big\}
-    \end{align*}
+    \begin{tnmath}
+        \begin{align*}
+            & \Big\{\sum_{ijk}\tr[A^iB^jM^k]\ket{ijk}\ \Big|\ M\Big\}\cap
+            \Big\{\sum_{ijk}\tr[N^iB^jA^k]\ket{ijk}\ \Big|\ N\Big\}
+            =\Big\{\sum_{ijk}\tr[A^iB^jA^kX]\ket{ijk}\ \Big|\ X\Big\}\,, \\
+            & \Big\{\, \tn[trace]{ A & B & M }\ \Big|\ M\Big\}\cap\Big\{\, \tn[trace]{ N & B & A }\ \Big|\ N\Big\}
+            = \Big\{\, \tn[trace]{ A & B & A & X }\ \Big|\ X\Big\}
+        \end{align*}
+    \end{tnmath}
     \cite[Section~``Parent Hamiltonians'']{Schuch2010PEPS}.
 \end{lemma}
 
@@ -192,7 +217,9 @@ $M$, $N$, $U_g$ sit on a bond.
         \qquad X=|G|\sum_k(L_A\ket{k})\,\Delta\,\sigma(M^k),
     \end{align*}
     because $A^i$ commutes with every $U_g$. Since $C$ is invariant,
-    $\tr[N^iB^jA^k]=\tr[B^jA^k\sigma(N^i)]=\tr[A^iB^jA^kX]$.
+    \begin{tnmath}
+        \[ \tn[trace]{ N & B & A } = \tn[trace]{ \sigma(N) : mps, yellow & B & A } = \tn[trace]{ X & A & B & A }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Closure property for $G$-injective tensors]%
@@ -201,12 +228,15 @@ $M$, $N$, $U_g$ sit on a bond.
         TNLean.PEPS.IsGInjective.closure_property}
     \leanok
     \uses{thm:peps_mps_g_injective_source_form,thm:peps_mps_g_injective_concatenation,def:peps_delta_operator}
-    \begin{align*}
-        \Big\{\sum_{ij}\tr[B^iA^jM]\ket{ij}\ \Big|\ M\Big\}\cap
-        \Big\{\sum_{ij}\tr[B^iNA^j]\ket{ij}\ \Big|\ N\Big\}
-        =\Big\{\sum_g\lambda_g\sum_{ij}\tr[B^iA^jU_g]\ket{ij}\ \Big|\
-        \lambda_g\in\C\Big\}.
-    \end{align*}
+    \begin{tnmath}
+        \begin{align*}
+            & \Big\{\sum_{ij}\tr[B^iA^jM]\ket{ij}\, \Big|\, M\Big\}\cap
+            \Big\{\sum_{ij}\tr[B^iNA^j]\ket{ij}\, \Big|\, N\Big\}
+            =\Big\{\sum_g\lambda_g\sum_{ij}\tr[B^iA^jU_g]\ket{ij}\, \Big|\, \lambda_g\in\C\Big\}\,, \\
+            & \Big\{\, \tn[trace]{ B & A & M : matrix, yellow }\, \Big|\, M\Big\}\cap\Big\{\, \tn[trace]{ B & N : matrix, yellow & A }\, \Big|\, N\Big\}
+            = \Big\{\, \sum_g\lambda_g\; \tn[trace]{ B & A & U_g }\, \Big|\, \lambda_g\in\C\Big\}\,.
+        \end{align*}
+    \end{tnmath}
     A vector in the intersection, given by $M$ and $N$, has
     $\lambda_g=\tr[U_{g^{-1}}\sigma(N)\Delta]$
     \cite[Section~``Parent Hamiltonians'']{Schuch2010PEPS}.
@@ -237,7 +267,11 @@ tensor $A$ and a ring of $N$ sites, write $\mathcal G_{N,L}(A)$ for the space
 of Definition~\ref{def:chain_ground_space}, the common kernel of the parent
 interactions on all windows of $L$ consecutive sites of the ring, and write
 $\ket{\mathcal M(A|K)}=\sum_{\sigma}\tr[A^{\sigma_1}\cdots A^{\sigma_N}K]
-    \ket{\sigma}$ for the matrix product state with closure $K$. The source's
+    \ket{\sigma}$ for the matrix product state with closure $K$.
+\begin{tnmath}
+    \[ \ket{\mathcal M(A|K)} = \tn[trace]{ A & A & \cdots & A & K : matrix, paper } \]
+\end{tnmath}
+The source's
 two-site interaction is $L=2$. In the rest of this section $A$ is
 $G$-injective for the representation $U$.
 
@@ -289,9 +323,12 @@ $G$-injective for the representation $U$.
     every window of $\ket{\mathcal M(A|U_g)}$ lies in the local ground space.
     Conversely, by Lemma~\ref{lem:peps_mps_g_injective_open_chain} a vector
     of $\mathcal G_{N,L}(A)$ is $\tr[A^{\sigma_1}\cdots A^{\sigma_N}X]$, and
-    its translate by one site is $\tr[A^{\sigma_1}\cdots A^{\sigma_N}Y]$. Hence
-    $\tr[A^aB^wX]=\tr[A^aYB^w]$, where $B$ is the tensor of the last $N-1$
-    blocked sites. The closure property, applied to $A$ and $B$, writes the
+    its translate by one site is $\tr[A^{\sigma_1}\cdots A^{\sigma_N}Y]$. Hence, with the tensor $B$ of the last $N-1$
+    sites,
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up=a & B : up[heavy]=w & X } = \tn[trace]{ A : up=a & Y & B : up[heavy]=w }\,. \]
+    \end{tnmath}
+    The closure property, applied to $A$ and $B$, writes the
     vector as a combination of the states $\ket{\mathcal M(A|U_g)}$.
 \end{proof}
 

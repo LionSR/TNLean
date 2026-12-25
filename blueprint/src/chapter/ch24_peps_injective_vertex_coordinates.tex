@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tntype{sitemap}{up!, down}
+    \tndeclare{A_1,A_2}{sitemap, gray, wide=2}
+\end{tntensors}
+
 \begin{definition}[Independent virtual coordinates of a region]%
     \label{def:peps_injective_vertex_coordinates}
     \lean{TNLean.PEPS.RegionVertexVirtualConfig,
@@ -14,7 +19,11 @@
     Let $B_R$ denote the virtual region map that pairs the two endpoint
     labels of every internal edge and leaves the crossing labels open.
     Its coefficients are sums of basis vectors indexed by the
-    incident-edge assignments, with the boundary labels fixed.
+    incident-edge assignments, with the boundary labels fixed. For two sites joined by one edge, with crossing labels
+    $\theta_1$ and $\theta_2$, the site maps $F_R$ stand on the upper row and $B_R$ is the lower row:
+    \begin{tnmath}
+        \[ T_R(\theta)=\tn{ A_1 & & A_2 \\ | : down=\theta_1 & \llcorner & \lrcorner & | : down=\theta_2 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact virtual reconstruction of a region]%

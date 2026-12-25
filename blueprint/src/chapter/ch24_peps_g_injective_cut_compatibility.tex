@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{T,S,T',S'}{block, gray}
+    \tndeclare{L,M}{block, yellow}
+    \tndeclare{P_G,P_G^{\mathsf T}}{matrix, paper, bond[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Compatible comparisons across a regular cut]%
     \label{thm:peps_regular_ginjective_cut_comparison}
     \lean{TNLean.PEPS.range_right_eq_of_regularBoundaryCutMatrix_eq,
@@ -14,6 +20,9 @@
     \[
         TS^{\mathsf T}=T'(S')^{\mathsf T}.
     \]
+    \begin{tnmath}
+        \[ \tn{ T : up & - : heavy & S : up } = \tn{ T' : up & - : heavy & S' : up } \]
+    \end{tnmath}
     There are linear boundary maps $F,K$ such that
     \[
         T'F=T,\qquad S'K=S,\qquad FK^{\mathsf T}=P_G.
@@ -42,4 +51,7 @@
         =LT'(S')^{\mathsf T}M^{\mathsf T}
         =P_GP_G^{\mathsf T}=P_G.
     \]
+    \begin{tnmath}
+        \[ FK^{\mathsf T} = \tn{ L : up[heavy] & & M : up[heavy] \\ T : up & - : heavy & S : up } = \tn{ L : up[heavy] & & M : up[heavy] \\ T' : up & - : heavy & S' : up } = \tn{ P_G & P_G^{\mathsf T} } = \tn{ P_G } \]
+    \end{tnmath}
 \end{proof}

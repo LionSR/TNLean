@@ -1,6 +1,15 @@
 \subsection{Unscaled coefficients and the normal-window gauge}
 \label{subsec:peps_arc_window_transfer}
 
+
+\begin{tntensors}
+    \tndeclare{T_{A,W},T_{A,V\setminus W}}{block, gray, tall=2, up[heavy]}
+    \tndeclare{T_{B,W},T_{B,V\setminus W}}{block, blue, tall=2, up[heavy]}
+    \tndeclare{X,Y,Z}{matrix, red}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{B}{peps, blue}
+\end{tntensors}
+
 \begin{definition}[Injective cyclic windows]%
     \label{def:peps_normal_arc_windows}
     \lean{TNLean.PEPS.NormalTorusArcWindowInjectivityHypotheses}
@@ -64,10 +73,12 @@
     \leanok
     \uses{def:peps_staircase_cross_tensor_algebra_isomorphism,thm:matrixAlgEquiv_inner_of_fin,thm:peps_staircase_unscaled_coefficients}
     Applying Lemma~\ref{thm:matrixAlgEquiv_inner_of_fin} to
-    Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism} gives
-    $F_{AB}(X)=ZXZ^{-1}$; substituting into
-    (\ref{eq:peps_staircase_unscaled_coefficients}) yields
-    (\ref{eq:peps_staircase_unscaled_gauge}).
+    Definition~\ref{def:peps_staircase_cross_tensor_algebra_isomorphism} gives $F_{AB}(X)=ZXZ^{-1}$; substituting into
+    (\ref{eq:peps_staircase_unscaled_coefficients}) yields (\ref{eq:peps_staircase_unscaled_gauge}), with $e$ on the
+    upper line:
+    \begin{tnmath}
+        \[ \tn{ T_{A,W} & X & T_{A,V\setminus W} \\ & - : heavy & } = \tn{ T_{B,W} & Z & X & Z^{-1} & T_{B,V\setminus W} \\ & - : heavy & - : heavy & - : heavy & }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Horizontal reference data from equal normal states]%
@@ -132,6 +143,9 @@
         \label{eq:peps_normal_window_ft}                              \\
         \lambda^{nm} & =1,\notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice]{ A } = \lambda\; \tn[lattice]{ & Y & \\ X & B & X^{-1} \\ & Y^{-1} & } \]
+    \end{tnmath}
     where (\ref{eq:peps_normal_window_ft}) abbreviates the horizontal and
     vertical virtual-leg contractions (corresponding to a translation-covariant
     edge gauge family with seam-reversed edges carrying $M^{-\top}$).

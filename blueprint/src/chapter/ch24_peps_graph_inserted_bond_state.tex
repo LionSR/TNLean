@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A_h,A_t}{peps, node, gray}
+    \tndeclare{W}{matrix, orange}
+    \tndeclare{K_e}{matrix, blue}
+    \tndeclare{U(q_h),U(q_t^{-1})}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Closed contractions with inserted bond matrices]%
     \label{def:peps_graph_inserted_bond_state}
     \lean{TNLean.PEPS.graphInsertedBondNetwork}
@@ -15,7 +22,10 @@
     Here $\zeta|_v$ reads the head or tail label at the corresponding incidence,
     so each bond matrix has row at the head and column at the tail, extending
     the closed contraction calculation in \cite[Section~7]{Schuch2010PEPS} to
-    inserted bond matrices.
+    inserted bond matrices. On the edge $e$ the contraction reads, from its head to its tail,
+    \begin{tnmath}
+        \[ \tn{ A_{h(e)} : mps, gray, left & K_e & A_{t(e)} : mps, gray, right }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Identity and regular insertions in the closed contraction]%
@@ -78,6 +88,9 @@
     Expanding the independent local averages and regrouping the incidence products
     by edges, the two independent virtual endpoint sums multiply
     $U(q_h)W$, $K_e$, and $WU(q_t^{-1})$ in that order.
+    \begin{tnmath}
+        \[ \tn{ U(q_h) & W & K_e & W & U(q_t^{-1}) } \]
+    \end{tnmath}
     For representation insertions, commuting the weights and combining the
     representation factors yields $W^2U(q_hu_eq_t^{-1})$.
 \end{proof}

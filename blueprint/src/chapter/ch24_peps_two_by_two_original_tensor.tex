@@ -1,6 +1,18 @@
 % SCP10, Observation 6.6, source lines 1888--1909.
 % Original-tensor normalized corollary for untwisted coarse periods at least three.
 
+\begin{tntensors}
+    \tndeclare{A_v}{block, gray}
+    \tndeclare{\delta}{block, blue}
+    \tndeclare{U_{\mathrm{loc}},U_0}{block, yellow}
+    \tndeclare{b}{block, blue}
+    \tndeclare{\iota}{block, blue}
+    \tndeclare{D}{block, paper}
+    \tndeclare{a_0,a_1,a_2,a_3}{mpo, gray, down[heavy]}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\blocks}[2]{: region, blue, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Isometric equivalence with the canonical physical support]%
     \label{thm:peps_g_isometric_canonical_support}
     \lean{TNLean.PEPS.IsGIsometric.exists_canonicalSupportEquiv}
@@ -333,7 +345,13 @@ together with disordered-to-fixed-point ground-sector conjugation.
     $s^2(d/|G|)=\prod_{i=0}^3 c_i$, the matrices $T_B^{\mathrm{het}}(a)$ and
     $s\,T_C^{\mathrm{emb}}(b,\iota)$ have identical Gram matrices on $\C^{P^4}$,
     so polar-Gram unitary equivalence yields $U_{\mathrm{loc}}\in\mathrm{U}(P^4)$
-    satisfying (\ref{eq:peps_het_local_unitary}). Local $G$-isometry supplies
+    satisfying (\ref{eq:peps_het_local_unitary}). In the picture the four sites of the block form a closed row, the
+    two outer legs of a site are one thick line, and $D$ is the change of coordinates
+    $(\alpha_i)\mapsto\bigl((\alpha_i)_1,(\alpha_i)_1^{-1}(\alpha_i)_2\bigr)$:
+    \begin{tnmath}
+        \[ \tn[trace]{ U_{\mathrm{loc}} : wide=4, up={,,,} \\ a_3 & a_0 & a_1 & a_2 } = s\ \tn[gap=1.4]{ b : up=\sigma_0, down[heavy] & \iota : up[heavy]={(\sigma_1,\sigma_2,\sigma_3)}, down[heavy] \\ D : wide=2, down[heavy] } \]
+    \end{tnmath}
+    Local $G$-isometry supplies
     positive constants $c_i,d>0$ and the required Gram identities.
 \end{proof}
 

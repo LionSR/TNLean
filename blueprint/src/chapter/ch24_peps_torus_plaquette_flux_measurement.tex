@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[The native plaquette walk and its physical sites]%
     \label{def:peps_torus_plaquette_flux_geometry}
     \lean{TNLean.PEPS.torusPlaquetteWalk,
@@ -12,6 +16,9 @@
         R_v & =\{(x,y),(x+1,y),(x+1,y+1),(x,y+1)\}, & |R_v| & =4.
         \label{eq:peps_plaquette_flux_walk}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[lattice]{ \sites{5}{4} \\ \wire (3,2), (4,2) : red, heavy, > \\ \wire (4,2), (4,3) : red, heavy, > \\ \wire (4,3), (3,3) : red, heavy, > \\ \wire (3,3), (3,2) : red, heavy, > \\ "$v$" \at (2.75,1.7) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[A one-bond regular flux string]%
@@ -25,6 +32,10 @@
         \operatorname{Hol}_{u^{v,g}}(p_v) & =g.
         \label{eq:peps_plaquette_flux_holonomy}
     \end{align}
+    The string (red) crosses the lower side of the plaquette of $v$ (orange) and ends in the plaquette below it:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : face, orange \face (3,2)..(4,3) \\ : face, orange \face (3,1)..(4,2) \\ \sites{5}{4} \\ g : red, label=none \along (3.5,1.5), (3.5,2.5) \\ "$v$" \at (2.75,1.7) } \]
+    \end{tnmath}
 \end{definition}
 \begin{proof}\leanok
     Since $L_x,L_y\ge3$, the three remaining sides of $p_v$ contain vertices at height $y+1\neq y$, so their ordered edges are distinct from $(x,y)\to(x+1,y)$ and carry $1$; the reverse-ordered product along $p_v$ (Lemma~\ref{thm:peps_regular_walk_holonomy}) is $1\cdot1\cdot1\cdot g=g$.

@@ -1,6 +1,15 @@
 \section{Entropy of twisted closures}%
 \label{sec:peps_twisted_closure_entropy}
 
+
+\begin{tntensors}
+    \tndeclare{T_R}{block, gray, up[heavy]}
+    \tndeclare{T_R^\dagger}{block, gray}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{P}{matrix, paper, bond[heavy]}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 Group elements inserted on the regular bonds of a region twist its open
 tensor. This section computes the cross Gram matrices of twisted regions,
 shows that closures with complementary twists have a common reduced density,
@@ -214,6 +223,9 @@ torus.
     \begin{align}
         \rho_R=\frac{1}{c_R|G|^n}T_RPT_R^\dagger.
     \end{align}
+    \begin{tnmath}
+        \[ \rho_R = \frac{1}{c_R|G|^n}\; \tn{ T_R : up[heavy] & - : heavy & P & - : heavy & T_R^\dagger : up[heavy] } \]
+    \end{tnmath}
     In particular its rank is $|G|^n$, its nonzero spectrum is flat,
     and its entropy is $n\log|G|$.
     This is an auxiliary finite-cut statement with twists confined to the complement.
@@ -310,7 +322,12 @@ torus.
     superposition. It has rank $|G|^{b-1}$ and flat nonzero spectrum,
     and its von Neumann entropy is $(b-1)\log|G|$.
     This proves the strictly interior rectangular case of the entropy
-    calculation in \cite[Theorem~6.9]{Schuch2010PEPS}. The present case
+    calculation in \cite[Theorem~6.9]{Schuch2010PEPS}. The two seams run along the edge of the coordinate rectangle,
+    and $R$ (blue) touches neither:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, blue, label=none \on (3,2)..(5,4) \\ "$R$" : blue \at (4.5,3.5) \\ \sites{7}{5} \\ g : red, label=none \along (.4,.45), (7.6,.45) \\ h : orange, label=none \along (.45,.4), (.45,5.6) } \]
+    \end{tnmath}
+    The present case
     also permits noncommuting closure pairs. The source's statement concerns commuting
     sectors and all topologically trivial regions; see
     Lemma~\ref{thm:peps_torus_simply_connected_physical_density}.
@@ -402,7 +419,13 @@ torus.
                        & =\frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}.
     \end{align}
     This includes open pairs and arbitrary path winding, without
-    equating their global states with the vacuum.
+    equating their global states with the vacuum. In the proof the string through the region is replaced by one around
+    it,
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{8}{5} \\ g : red, label=none \along (1.5,3.5), (7.5,3.5) \\ "$a$" : red \at (1.2,3.5) \\ "$b$" : red \at (7.8,3.5) }
+            \;\longrightarrow\;
+            \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{8}{5} \\ g : red, label=none \along (1.5,3.5), (1.5,5.4), (6.5,5.4), (6.5,3.5), (7.5,3.5) \\ "$a$" : red \at (1.2,3.5) \\ "$b$" : red \at (7.8,3.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_physical_dual_identity_insertions,
@@ -797,7 +820,11 @@ torus.
     counterclockwise perimeter walk around the square $[0,3]\times[0,3]$ based
     at $(0,0)$, let $R\subseteq\mathbb Z_7\times\mathbb Z_7$ be the twelve
     physical sites visited by $w$, and let $p:(1,1)\to(5,1)$ be the four-step
-    eastward dual path from inside the unobserved hole to the exterior.
+    eastward dual path from inside the unobserved hole to the exterior. The sites of $R$ are blue, $w$ runs along the
+    blue line, and $p$ is red; $\mathbb Z_7\times\mathbb Z_7$ is drawn with $(0,0)$ at the lower left:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{7}{7} \\ \wire (1,1)--(2,1)--(3,1)--(4,1)--(4,2)--(4,3)--(4,4)--(3,4)--(2,4)--(1,4)--(1,3)--(1,2)--(1,1) : blue, heavy \\ : site, dot, blue, label=none \for x=1..4, y=1..4 \where x=1 or x=4 or y=1 or y=4 \\ g : red, label=none, > \along (2.5,2.5), (6.5,2.5) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[An endpoint-free annular observation detects native flux]%

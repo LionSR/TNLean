@@ -1,6 +1,11 @@
 \section{Boundary factors of torus cuts}%
 \label{sec:peps_torus_cut_boundary_factors}
 
+
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 For a region whose lift is simply connected, the torus vectors of all
 commuting closures factor across the boundary of the region through one
 common boundary factor, up to a single unitary acting on the complement.
@@ -38,7 +43,11 @@ common boundary factor, up to a single unitary acting on the complement.
     construct the closed walk $p_f$ by following its tree to
     $w_{f_0}$, crossing backwards to $v_{f_0}$, following the region tree
     to $v_f$, crossing to $w_f$, and following the complementary tree
-    back to its root. Its holonomy is
+    back to its root. With $R$ in blue and the root of its complement in red,
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{7}{5} \\ \wire (1,1)--(1,2)--(1,3)--(2,3)--(3,3)--(4,3)--(5,3)--(6,3)--(7,3)--(7,2)--(7,1)--(6,1)--(5,1)--(4,1)--(3,1)--(2,1)--(1,1) : red, heavy \\ : site, dot, red, label=none \at (1,1) \\ "$w_{f_0}$" \at (2,2.6) \\ "$v_{f_0}$" \at (3,2.6) \\ "$v_f$" \at (5,2.6) \\ "$w_f$" \at (6,2.6) } \]
+    \end{tnmath}
+    Its holonomy is
     \begin{align}
         H(u,p_f) & =m_fm_{f_0}^{-1}.
     \end{align}

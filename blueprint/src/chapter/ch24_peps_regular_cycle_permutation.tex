@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{A}{block, gray}
+    \tndeclare{M_R(u_\omega),M_R(u_{\phi\omega})}{block, blue}
+    \tndeclare{Q_\phi}{block, red}
+    \tndeclare{W_\phi}{block, yellow}
+\end{tntensors}
+
 \begin{definition}[Equivariant permutations of cycle coordinates]%
     \label{def:peps_regular_cycle_permutation}
     \lean{TNLean.PEPS.regularRegionCyclePermutation,
@@ -83,5 +90,10 @@
     $c>0$ and the genuine product projector $P$. The permutation matrix is
     unitary and commutes with $P$, so $A$ and $AQ_\phi$ have equal Gram
     matrices. Their physical unitary extension gives $W_\phi A=AQ_\phi$.
-    Apply this identity to each canonical column.
+    Apply this identity to each canonical column; every line below stands for all half-edges, or all spins, of $R$:
+    \begin{tnmath}
+        \[ \tn{ W_\phi : up[heavy] \\ A : up[heavy], down[heavy] \\ M_R(u_\omega) : up[heavy], down[heavy]=\theta }
+            = \tn{ A : up[heavy] \\ Q_\phi : up[heavy], down[heavy] \\ M_R(u_\omega) : up[heavy], down[heavy]=\theta }
+            = \tn{ A : up[heavy] \\ M_R(u_{\phi\omega}) : up[heavy], down[heavy]=\theta }\,. \]
+    \end{tnmath}
 \end{proof}

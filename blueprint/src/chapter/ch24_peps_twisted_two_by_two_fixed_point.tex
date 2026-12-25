@@ -1,6 +1,11 @@
 % SCP10, Definition 5.6, Theorem 5.9 and Observation 6.6.
 % All-period native periodic closures and coherent sums on the labelled torus multigraph.
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\blocks}[2]{: region, blue, label=none \on (2*x-1,2*y-1)..(2*x,2*y) \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{definition}[Permutation bonds under two-by-two grouping]%
     \label{def:peps_twisted_two_by_two_coordinates}
     \lean{TNLean.PEPS.twoByTwoHorizontalPerm,
@@ -44,6 +49,11 @@
     a doubled periodic coordinate $2x+b$, the outgoing bond crosses the seam
     iff $b=1$ and $x$ is the final coarse coordinate, so exactly the two
     crossing bonds receive each seam insertion.
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \blocks{3}{2} \\ \sites{6}{4} \\ s_h : red, label=none \along (6.55,.4), (6.55,4.6) \\ s_v : orange, label=none \along (.4,4.55), (6.6,4.55) }
+            \;=\;
+            \tn[lattice, periodic=xy, gap=1.6, bond[heavy]]{ : site, dot, blue, label=none \for x=1..3, y=1..2 \\ s_h : red, label=none \along (3.5,.4), (3.5,2.6) \\ s_v : orange, label=none \along (.4,2.5), (3.6,2.5) } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Nonvanishing of all four-leg regular native closures]%
@@ -299,7 +309,15 @@ Section~\ref{sec:peps_nonregular_two_by_two_rg}.
     $2w+2h$ open boundary legs), and the periodic-horizontal / open-vertical
     $w\times h$ cylinder ($2wh-w$ interior bonds with horizontal seam twist $g$,
     $2w$ open boundary legs) supplies the tiling, incidence, fine-bond, and
-    boundary-pairing bijections across all positive periods $w,h\ge1$.
+    boundary-pairing bijections across all positive periods $w,h\ge1$. The three geometries, the torus, the open
+    rectangle and the cylinder:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{4}{3} \\ h : red, label=none \along (4.55,.4), (4.55,3.6) \\ g : orange, label=none \along (.4,3.55), (4.6,3.55) }
+            \qquad
+            \tn[lattice]{ \sites{4}{3} }
+            \qquad
+            \tn[lattice, periodic=x]{ \sites{4}{3} \\ g : red, label=none \along (4.55,.6), (4.55,3.4) } \]
+    \end{tnmath}
 \end{definition}
 
 The ambient depth-$1$ unitary renormalization theorems across closed twisted

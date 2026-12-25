@@ -1,6 +1,13 @@
 \section{Entropy of a connected cut}%
 \label{sec:peps_connected_cut_entropy}
 
+
+\begin{tntensors}
+    \tndeclare{A,A^\dagger}{matrix, gray, bond[heavy]}
+    \tndeclare{B^{\mathsf T}}{matrix, blue, bond[heavy]}
+    \tndeclare{C,P}{matrix, paper, bond[heavy]}
+\end{tntensors}
+
 For a connected region with connected complement, the reduced state of a
 regular $G$-isometric network on the region has a flat spectrum, and its rank
 is fixed by the number of bonds that cross the cut.
@@ -53,7 +60,11 @@ is fixed by the number of bonds that cross the cut.
     $B:\mathbb C[G^b]\to\mathcal H_B$ satisfy $A^\dagger A=B^\dagger B=P$.
     Applying $A\otimes B$ to the normalized virtual boundary vector gives
     coefficient matrix $ACB^{\mathsf T}$ and reduced density
-    $\rho_A=APA^\dagger/r$. The matrix $Q=APA^\dagger$ is an orthogonal
+    $\rho_A=APA^\dagger/r$.
+    \begin{tnmath}
+        \[ \tn{ A & C & B^{\mathsf T} }\,, \qquad \rho_A = \frac1r\; \tn{ A & P & A^\dagger } \]
+    \end{tnmath}
+    The matrix $Q=APA^\dagger$ is an orthogonal
     projector of rank $r$. Thus $\rho_A$ is positive, has trace one and
     rank $r$, and $\rho_A^2=r^{-1}\rho_A$; its spectrum is contained in
     $\{0,r^{-1}\}$, and $S(\rho_A)=n\log|G|$.

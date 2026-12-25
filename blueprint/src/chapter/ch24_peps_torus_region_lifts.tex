@@ -1,6 +1,11 @@
 \section{Lifting torus regions to the plane}%
 \label{sec:peps_torus_region_lifts}
 
+
+\begin{tntensors}
+    \tndefine{\cells}{: gray \face (x-.5,y-.5)..(x+.5,y+.5) \for x=1..3, y=1..3 \where y=1 or x+y=5}
+\end{tntensors}
+
 This section lifts a region of the torus to a union of closed unit squares in
 the plane. For a simply connected region the lift has no holes, and walks in
 the complement can be chosen with prescribed crossing numbers of the two
@@ -279,7 +284,14 @@ seams.
     or vertical neighbors and one common occupied center $a\in A$
     satisfies both $\|q-a\|_\infty\leq1$ and $\|r-a\|_\infty\leq1$.
     The common-center requirement controls the whole segment, rather
-    than its endpoints alone.
+    than its endpoints alone. For five occupied cells (gray), two of which meet in a corner only, the collar $E_A$ is
+    blue and the graph is drawn in it:
+    \begin{tnmath}
+        \[ \graph[gap=1.3]{ : region, blue, sharp, pad=0, label=none \on (-.25,-.25)..(4.25,2.25), (1.75,.75)..(4.25,3.25), (.75,1.75)..(3.25,4.25)
+            \\ \cells
+            \\ \wire (0,0), (4,0), (4,3), (3,3), (3,4), (1,4), (1,2), (0,2), cycle \\ \wire (1,2), (2,2)
+            \\ : dot, blue \at (0,0), (1,0), (2,0), (3,0), (4,0), (4,1), (4,2), (4,3), (3,3), (3,4), (2,4), (1,4), (1,3), (1,2), (2,2), (0,2), (0,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Integer centers of the exterior collar]%

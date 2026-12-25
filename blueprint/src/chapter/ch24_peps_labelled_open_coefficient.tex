@@ -1,4 +1,10 @@
 % SCP10 arXiv1001.3807v3, Lemma 6.14: finite-coordinate identities only.
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndeclare{A_1,A_2,A_3,A_4}{peps, gray}
+    \tndeclare{O_1,O_2,O_3,O_4}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Open coefficients on labelled bonds]
     \label{def:peps_labelled_open_coefficient}
     \lean{TNLean.PEPS.DependentBondNetwork.RegionBoundaryEndpoint,
@@ -26,7 +32,10 @@
         \label{eq:peps_open_coefficient}
     \end{align}
     and pair $c(\theta)$ with any joint boundary tensor $B$ by
-    $\sum_\theta B(\theta)c(\theta)$.
+    $\sum_\theta B(\theta)c(\theta)$. For four sites, with $\theta$ on the outer legs,
+    \begin{tnmath}
+        \[ c(\theta) = \tn[lattice]{ A_3 : up & O_3 & A_4 : up \\ O_4 & & O_2 \\ A_1 : up & O_1 & A_2 : up }\,. \]
+    \end{tnmath}
 \end{definition}
 \begin{lemma}[Exact delta-exterior completion]
     \label{thm:peps_labelled_open_delta}
@@ -204,7 +213,13 @@
     then $c^{\rm nat}_p(\theta)=c^{\rm nat}_q(\theta)$ for every fixed
     physical configuration on $Y$ and arbitrary $(G,U)$, and equality
     persists after contraction with any joint boundary tensor $B(\theta)$
-    (without assuming factorization or $V\neq\emptyset$).
+    (without assuming factorization or $V\neq\emptyset$). The sites are those of $Y$, the blue ones those of $R$, and
+    the open legs carry $\theta$:
+    \begin{tnmath}
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ p : red, label=none \along (1.5,1.5), (4.5,1.5), (4.5,3.5) }
+            \;=\;
+            \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ q : red, label=none \along (1.5,1.5), (1.5,3.5), (4.5,3.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_supported_open_deformation,thm:peps_dual_rectangle,

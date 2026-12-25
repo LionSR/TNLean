@@ -1,6 +1,13 @@
 \subsection{Overlapping-window corner cancellation}
 \label{subsec:peps_torus_overlap_corner_cancellation}
 
+
+\begin{tntensors}
+    \tndeclare{C}{mps, yellow, left=none, up[heavy], right[heavy]}
+    \tndeclare{\Phi}{mps, gray, up[heavy], left[heavy], right[heavy]}
+    \tndefine{\sites}[2]{ : site, dot, gray, label=none \for x=1..#1, y=1..#2 }
+\end{tntensors}
+
 \begin{definition}[Corner extension of a region insert]
     \label{def:peps_corner_extension}
     \lean{TNLean.PEPS.nestedThreeBlockGeometry}
@@ -25,6 +32,10 @@
         \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma}.
         \label{eq:peps_norm_corner_extension}
     \end{align}
+    The insert is contracted with the added block along~$\partial R$:
+    \begin{tnmath}
+        \[ \overline{\Ext}_{R\subseteq S}(C)_{\nu,\sigma} = \tn{ C : up[heavy]=\sigma|_R & \Phi_{R,S} : up[heavy]=\sigma|_{S\setminus R}, right[heavy]=\nu } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[State preservation under corner extension]
@@ -100,8 +111,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand both kernels as sums over virtual configurations. The sum
-    over $\nu$ identifies the assignments at the common boundary.
+    The identity is
+    \begin{tnmath}
+        \[ \tn[gap=1.4]{ \Phi_{R,S} : left[heavy]=\mu, up[heavy]=\sigma|_{S\setminus R} & \Phi_{S,P} : up[heavy]=\sigma|_{P\setminus S}, right[heavy]=\omega }
+            = P_{V\setminus S}\; \tn{ \Phi_{R,P} : left[heavy]=\mu, up[heavy]=\sigma|_{P\setminus R}, right[heavy]=\omega }\,. \]
+    \end{tnmath}
+    Expand both kernels as sums over virtual configurations. The sum over $\nu$ identifies the assignments at the common boundary.
     Lemma~\ref{lem:peps_two_block_merge_collapse} merges them into a single
     configuration, with $P_{V\setminus S}$ preimages. The product of
     the two vertex factors contracts exactly the vertices in $P\setminus R$.
@@ -136,10 +151,11 @@
 \end{lemma}
 \begin{proof}\leanok
     Linearity follows from~(\ref{eq:peps_bare_corner_extension})--(\ref{eq:peps_norm_corner_extension});
-    substituting~(\ref{eq:peps_corner_kernel_comp}) of
-    Lemma~\ref{thm:peps_corner_extension_coefficient_composition} into~(\ref{eq:peps_bare_corner_extension})
-    gives~(\ref{eq:peps_bare_ext_trans}), and cancelling $P_{V\setminus S}>0$
-    gives~(\ref{eq:peps_norm_ext_trans}).
+    by~(\ref{eq:peps_corner_kernel_comp}) of Lemma~\ref{thm:peps_corner_extension_coefficient_composition},
+    \begin{tnmath}
+        \[ \tn{ C & \Phi_{R,S} & \Phi_{S,P} } = P_{V\setminus S}\; \tn{ C & \Phi_{R,P} }\,, \]
+    \end{tnmath}
+    which is~(\ref{eq:peps_bare_ext_trans}); cancelling $P_{V\setminus S}>0$ gives~(\ref{eq:peps_norm_ext_trans}).
 \end{proof}
 
 \begin{definition}[Combination of subregion physical configurations]
@@ -243,7 +259,9 @@
     $\Ext_{S\subseteq S\cup Q}(X)=\Ext_{S\subseteq S\cup Q}(Y)\implies X=Y$.
 \end{lemma}
 \begin{proof}\leanok
-    Since $2L\le W$ and $2K\le H$ imply $S\cap Q=\varnothing$, we have
-    $(S\cup Q)\setminus S=Q$, and
-    Lemma~\ref{thm:peps_extend_insert_cancel_added_injective} applies.
+    Since $2L\le W$ and $2K\le H$ imply $S\cap Q=\varnothing$, we have $(S\cup Q)\setminus S=Q$, for $L=2$ and $K=3$
+    \begin{tnmath}
+        \[ \tn[lattice]{ S : region, gray, label=left \on (1,1)..(2,3), (3,3)..(4,5) \\ Q : region, orange, label=left \on (1,4)..(2,6) \\ \sites{4}{6} }\,, \]
+    \end{tnmath}
+    and Lemma~\ref{thm:peps_extend_insert_cancel_added_injective} applies.
 \end{proof}

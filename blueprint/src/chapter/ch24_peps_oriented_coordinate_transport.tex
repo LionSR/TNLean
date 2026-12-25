@@ -1,6 +1,12 @@
 \section{Coordinate changes with native edge orientations}
 \label{sec:peps_oriented_coordinate_transport}
 
+
+\begin{tntensors}
+    \tndeclare{Q,\bar Q}{gate, red}
+    \tndeclare{M^T,(QMQ^\dagger)^T}{matrix, gray}
+\end{tntensors}
+
 Continue with the incidence and bond coordinates of
 Section~\ref{sec:peps_oriented_open_contractions}. The matrix on a reversed
 edge is the entrywise conjugate of the matrix on an unreversed edge.
@@ -27,8 +33,11 @@ it does not require real representation matrices.
     The coefficient of $T(Q)$ is $Q_{a,c}\overline{Q_{b,d}}$.
     Exchanging both endpoint pairs gives
     $\overline{Q_{a,c}}Q_{b,d}$, which is $T(\overline Q)_{(a,b),(c,d)}$.
-    Summing this coefficient against $M_{d,c}$ gives
-    $(QMQ^\dagger)_{b,a}$.
+    Summing this coefficient against $M_{d,c}$ gives $(QMQ^\dagger)_{b,a}$:
+    \begin{tnmath}
+        \[ \tn{ \bar Q : up=a & & Q : up=b \\ \llcorner & M^T & \lrcorner }
+            = \tn{ \llcorner : up=a & (QMQ^\dagger)^T & \lrcorner : up=b }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Oriented regional coordinate matrix]%

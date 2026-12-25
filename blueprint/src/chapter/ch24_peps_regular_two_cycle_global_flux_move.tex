@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{\Psi_{R^c}}{block, gray}
+    \tndeclare{\Psi_R(u_g),\Psi_R(u'_g)}{block, blue}
+    \tndeclare{W}{block, yellow}
+\end{tntensors}
+
 \begin{lemma}[Common exterior operators and native boundary action]%
     \label{lem:peps_regular_bond_extension_transport}
     \lean{TNLean.PEPS.regularTwistedSite_regularRegionBondExtension_eq_outside,
@@ -77,15 +83,13 @@
     it through the physical configuration partition. Kronecker products
     and reindexing preserve unitarity. For fixed complementary spins, its
     action is the regional matrix action.
-    The cut formula gives
-    \begin{align}
-        \Psi(\sigma,\tau)
-        =\sum_{\theta}\Psi_R(\sigma,\theta)
-        \Psi_{R^c}(\tau,\theta).
-    \end{align}
-    Applying the all-boundary-column identity to the first factor while
-    keeping the arbitrary common second factor gives the global equality upon
-    summing over $\theta$.
+    The cut formula writes $\Psi$ as $\Psi_R$ and $\Psi_{R^c}$ contracted over the crossing configuration $\theta$.
+    Applying the all-boundary-column identity to the first factor while keeping the arbitrary common second factor
+    gives the global equality:
+    \begin{tnmath}
+        \[ \tn{ W : up[heavy] & & | : heavy \\ \Psi_R(u_g) : up[heavy] & - : heavy & \Psi_{R^c} : up[heavy] }
+            = \tn{ \Psi_R(u'_g) : up[heavy] & - : heavy & \Psi_{R^c} : up[heavy] }\,. \]
+    \end{tnmath}
     For the bond-operator formulation, the identity vertex gauge moves
     each crossing operator into its label at the region endpoint. This
     boundary action is the same for the one- and two-insertion families;

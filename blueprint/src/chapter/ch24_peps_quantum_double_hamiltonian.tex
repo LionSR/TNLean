@@ -2,6 +2,11 @@
 % pairwise commutation, common kernel, topological degeneracy, and PEPS
 % parent-Hamiltonian equality.
 \paragraph{Full-lattice quantum-double Hamiltonian and topological sectors.}
+
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 Let $G$ be a finite group and let $W,H\geq3$ be the periods of the native
 torus $V=(\mathbb Z/W\mathbb Z)\times(\mathbb Z/H\mathbb Z)$ with edge set $E$
 \cite{gap:rmp_peps_examples_small_torus}. Placing all three blocked interaction
@@ -158,6 +163,10 @@ with every $G$-isometric PEPS parent Hamiltonian of the clockwise tensor $K$.
                          & H_{\rm vert}(x)                              & =\beta_{(0,H-1)}(x)\cdots\beta_{(0,0)}(x).
         \label{eq:qd_torus_holonomies}
     \end{align}
+    The two products run around the torus along the row $y=0$ (red) and along the column $x=0$ (blue):
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ \sites{6}{5} \\ \wire (.4,1), (6.6,1) : red, heavy, > \\ \wire (1,.4), (1,5.6) : blue, heavy, > } \]
+    \end{tnmath}
     For a flat configuration $x$, let $[x]\in\mathcal K_G$ be the simultaneous
     conjugacy class of $(H_{\rm vert}(x)^{-1},H_{\rm horiz}(x))$. For any
     commuting pair $(g,h)\in G^2$, set $h_v=h$ if $v_x+1=0$ (modulo $W$) and

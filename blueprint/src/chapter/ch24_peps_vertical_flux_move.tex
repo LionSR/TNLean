@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndefine{\sixsites}{: dot, gray \at (x,y) \for x=0..1, y=0..2}
+\end{tntensors}
+
 \begin{lemma}[Translated vertical six-site geometry]
     \label{thm:peps_vertical_two_plaquette_geometry}
     \lean{TNLean.PEPS.verticalTwoPlaquetteTree_isTree,
@@ -20,7 +24,11 @@
         (0,0),(0,1),(0,2),(1,2),(1,1),(1,0).
     \end{align}
     Its two remaining bonds are the distinct rightward steps at rows zero and
-    one. The assertions include both periodic seams. This is the rotated
+    one.
+    \begin{tnmath}
+        \[ \graph[gap=1.6]{ \wire (0,0), (0,2), (1,2), (1,0) : heavy \\ \wire (0,0), (1,0) : red, heavy, > \\ \wire (0,1), (1,1) : red, heavy, > \\ \sixsites } \]
+    \end{tnmath}
+    The assertions include both periodic seams. This is the rotated
     finite-torus geometry for \cite[Theorem~6.16]{Schuch2010PEPS}, with scope
     recorded in \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
@@ -50,6 +58,12 @@
     \begin{align}
         (g,1)\quad\longrightarrow\quad(1,g).
     \end{align}
+    The plaquette with the flux is orange:
+    \begin{tnmath}
+        \[ \graph[gap=1.7]{ : face, orange \face (0,0)..(1,1) \\ \wire (0,0), (0,2), (1,2), (1,0) \\ \wire (0,1), (1,1) \\ g : below, blue \wire (0,0), (1,0) : blue, heavy, > \\ \sixsites }
+            \quad\longrightarrow\quad
+            \graph[gap=1.7]{ : face, orange \face (0,1)..(1,2) \\ \wire (0,0), (0,2), (1,2), (1,0) \\ g : below, blue \wire (0,0), (1,0) : blue, heavy, > \\ g : below, blue \wire (0,1), (1,1) : blue, heavy, > \\ \sixsites } \]
+    \end{tnmath}
     There is one unitary $W$ on these six original spins, chosen before $g$,
     every boundary configuration $\theta$, and every common exterior and crossing
     assignment $u$, for which

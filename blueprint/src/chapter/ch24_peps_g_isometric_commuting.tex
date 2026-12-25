@@ -1,6 +1,16 @@
 \section{Commuting parent Hamiltonians of \texorpdfstring{$G$}{G}-isometric tensors}%
 \label{sec:peps_g_isometric_commuting}
 
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A^\dagger}{mps, gray}
+    \tndeclare{\mathcal L}{mps, orange}
+    \tndeclare{P_2,P_3}{gate, green}
+    \tndeclare{L_g}{matrix, red}
+    \tndeclare{M,N,X,Y}{matrix, paper}
+\end{tntensors}
+
 The source shows next that for a $G$-isometric tensor the virtual level,
 restricted to the invariant subspace, and the physical level are related by a
 unitary. Its standing convention is that the physical system of a site is the
@@ -60,7 +70,10 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
     adjoint of $\Gamma_{n}$ for the Hilbert--Schmidt inner product, and let
     $P_{n}=\Gamma_{n}\Gamma_{n}^{\dagger}$, the operator on $n$ sites with matrix
     entries $\operatorname{tr}[A^{\sigma}(A^{\tau})^{\dagger}]$. For $n=2$ this is
-    the operator of \cite[Lemma~6.11]{Schuch2010PEPS}.
+    the operator of \cite[Lemma~6.11]{Schuch2010PEPS}. For $n=3$,
+    \begin{tnmath}
+        \[ \bra{\sigma}P_3\ket{\tau} = \tn{ ( & A : up=\sigma_1 & A : up=\sigma_2 & A : up=\sigma_3 & ) \\ & \bar A : down=\tau_1 & \bar A : down=\tau_2 & \bar A : down=\tau_3 & }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[A multiple of the projector onto the local space]%
@@ -147,6 +160,9 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
             \mathcal{L}\ket{k}\bigr]\ket{ij}\bra{kl}
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ P' = \tn{ ( & A : up=i & A : up=j & ) \\ & \mathcal L : up=none, down=k & \mathcal L : up=none, down=l & }\,, \quad\text{the lower row being read from right to left,} \]
+    \end{tnmath}
     is idempotent with range $\mathcal{S}_{2}$. It is not self-adjoint in
     general: for $G=\{1,s\}$ the tensor $A^{0}=\mathbb{1}$,
     $A^{1}=\mathbb{1}+L_{s}$ is $G$-injective with $\mathcal{P}(A)$ surjective,
@@ -184,7 +200,11 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
     \uses{thm:peps_mps_g_isometric_local_terms,def:is_nncph,thm:local_term_two_three_ax_xb_lifts,thm:three_site_commutator_chain_transport,lem:nncph_from_adjacent_two_site_commutation}
     Let $A$ be a $G$-isometric matrix product tensor. On three sites, the
     products of $P_{2}$ acting on the first two sites with $P_{2}$ acting on the
-    last two, in either order, both equal $c\,P_{3}$ for some $c>0$. Hence on
+    last two, in either order, both equal $c\,P_{3}$ for some $c>0$.
+    \begin{tnmath}
+        \[ \tn{ P_2 : wide=2 & & | \\ | & P_2 : wide=2 & } = \tn{ | & P_2 : wide=2 & \\ P_2 : wide=2 & & | } = c\; \tn{ P_3 : wide=3 & & } \]
+    \end{tnmath}
+    Hence on
     every ring of $N\geq 3$ sites the two-site terms of the parent Hamiltonian
     commute. The source states this theorem for PEPS and writes its proof for
     matrix product states. The general finite-simple-graph PEPS result is
@@ -202,7 +222,11 @@ boundary matrices, where $A^{\sigma}=A^{\sigma_{1}}\cdots A^{\sigma_{n}}$.
     commuting with every $L_{g}$ this gives
     $\sum_{b}\operatorname{tr}[A^{b}N]\,(A^{b})^{\dagger}=c\,N$, hence
     $\sum_{b}\operatorname{tr}[M(A^{b})^{\dagger}]\operatorname{tr}[A^{b}N]
-        =c\operatorname{tr}[MN]$ for every $M$. The matrices $A^{i}$ commute with
+        =c\operatorname{tr}[MN]$ for every $M$.
+    \begin{tnmath}
+        \[ \tn{ M : left=@m & A^\dagger : up=none, down, right=@m & \\ & A : left=@n & N : right=@n } = c\; \tn[trace]{ M & N } \]
+    \end{tnmath}
+    The matrices $A^{i}$ commute with
     every $L_{g}$, and so do their adjoints since $L_{g}$ is unitary; so does
     every product of them. The matrix entry of the first product is
     \begin{align}
@@ -536,6 +560,9 @@ $v(e,0)=s(e)$ and $v(e,1)=t(e)$.
         \label{eq:peps_mps_trace_contraction}
     \end{align}
 \end{lemma}
+\begin{tnmath}
+    \[ \tn[trace]{ A^\dagger : up=@a & X & A : up=@a & Y } = \frac{c}{|G|}\sum_{g\in G}\; \tn[trace]{ X & L_g^{-1} }\;\; \tn[trace]{ Y & L_g } \]
+\end{tnmath}
 \begin{proof}\leanok
     For matrix units $E_{i,j}$ in the group basis, evaluating
     $\operatorname{tr}[XE_{q,p}\mathcal{P}(A^\dagger)\mathcal{P}(A)(YE_{p,q})]

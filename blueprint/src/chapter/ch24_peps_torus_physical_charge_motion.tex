@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndeclare{A}{peps, gray}
+    \tndeclare{D}{matrix, yellow}
+\end{tntensors}
+
 \begin{definition}[The two native bonds in the charge-motion square]
     \label{def:peps_torus_charge_motion_bonds}
     \lean{TNLean.PEPS.torusPlaquetteChargeMotionBond,
@@ -17,6 +22,10 @@
     \begin{align}
         W_v\Psi_{R_v}^{e_{\mathrm{up}},\chi,p}(\theta)=\Psi_{R_v}^{e_{\mathrm{low}},\chi,p}(\theta). \notag
     \end{align}
+    With $D=\operatorname{diag}\chi(p\cdot)$,
+    \begin{tnmath}
+        \[ W_v\ \tn[lattice]{ A : up & D & A : up \\ | & & | \\ A : up & - & A : up } \;=\; \tn[lattice]{ A : up & - & A : up \\ | & & | \\ A : up & D & A : up }\,. \]
+    \end{tnmath}
     This is the four-spin finite-torus specialization of \cite{Schuch2010PEPS}, lines 2489--2507 (without asserting the two-column factorization, parent-Hamiltonian energies, or the unrestricted lattice scope of \cite{gap:rmp_peps_quantum_double_g_isometry}).
 \end{lemma}
 \begin{proof}\leanok
