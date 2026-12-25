@@ -262,6 +262,15 @@ private theorem repairChild_side_model {α κ : Type*} {v : ℝ × ℝ} {d : ℝ
     have hboth := (mem_repairFanCone_inter_next_iff s _).mpr hray
     exact hs ((hval _ hboth.1).trans (hval _ hboth.2).symm)
 
+/-- Near a child of the removal square of half-side `d` about `v`, the distance to `v` is less
+than `3 d / 2`. Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
+theorem dist_lt_of_mem_ball_repairChild {v x : ℝ × ℝ} {d : ℝ} (hd : 0 < d) (e : Fin 3 × Fin 3)
+    (hx : x ∈ Metric.ball (v + d • repairChildOffset e) (d / 2)) : dist x v < 3 / 2 * d := by
+  have h : dist (v + d • repairChildOffset e) v ≤ d := by
+    rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hd.le]
+    exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
+  linarith [dist_triangle x (v + d • repairChildOffset e) v, Metric.mem_ball.mp hx]
+
 /-- **Isolated stars at the children of one repair.**
 Source: area-law Section 11, `geometry:repair-induction`, lines 497–514. -/
 theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {ξ : ι → Fin 2}
@@ -293,13 +302,8 @@ theorem isIsolatedStar_repairChild {κ : Type*} {R : ι → Set (ℝ × ℝ)} {�
   set c := v + d • repairChildOffset e with hc
   set N := Metric.ball c (d / 2) with hN_def
   set τ := repairChildAssignment ξ σ old fresh e with hτ_def
-  have hNv : ∀ x ∈ N, x ∈ Metric.ball v r := by
-    intro x hx
-    rw [Metric.mem_ball] at hx ⊢
-    have h1 : dist c v ≤ d := by
-      rw [hc, dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hd.le]
-      exact mul_le_of_le_one_right hd.le (norm_repairChildOffset_le e)
-    linarith [dist_triangle x c v]
+  have hNv : ∀ x ∈ N, x ∈ Metric.ball v r := fun _ hx ↦
+    (dist_lt_of_mem_ball_repairChild hd e hx).trans_le hr
   have hτold := repairChildAssignment_eq_old_iff (ξ := ξ) (σ := σ) hold hdisj e
   have hτfresh := repairChildAssignment_eq_fresh_iff (ξ := ξ) (σ := σ) hfresh hdisj e
   -- The old regions outside the removal square and the replacement runs inside it.
