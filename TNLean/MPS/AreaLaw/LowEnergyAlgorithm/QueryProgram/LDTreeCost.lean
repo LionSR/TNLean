@@ -12,6 +12,7 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.EnergyEstimateCostBounds
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
@@ -132,6 +133,41 @@ theorem exists_marginScale_exponent_le_log_pow {c : ℝ} (hc : 0 < c) :
       ≤ (m * LL ^ 2) ^ 3 * ((Real.log m + 2) * Real.log (LL + 2)) ^ 5 := by gcongr
     _ = m ^ 3 * (Real.log m + 2) ^ 5 * (LL ^ 6 * (Real.log (LL + 2)) ^ 5) := by ring
 
+/-- The cost of the merge tree from single sites with its energy estimates, and of the refinement,
+has the same quasipolynomial order as `ldAlgorithmCostBound` at the short-interval width `4 ℓ`.
+Supporting ALVV, arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`). -/
+private theorem exists_total_cost_le_exp {q : ℕ} (hq : 2 ≤ q) {C : ℝ} (hC : 0 < C) :
+    ∃ C' : ℝ, C ≤ C' ∧ ∀ (L rG power τ Bout : ℕ) (w etaLD Λ xi : ℝ), 2 ≤ L → 0 < w → 0 ≤ etaLD →
+      1 ≤ rG → Real.log ((L : ℝ) + 2) ≤ Λ →
+      let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
+      let D := softLDGenerateCount q w etaLD
+      let Bop := softLDGenerateMPOBond L q w etaLD
+      let s := Nat.ceil (4096 * (rG : ℝ) *
+        (1 + Real.log (rG : ℝ) + Real.log (D : ℝ) + Real.log (1 / (1 / (L : ℝ) ^ 2))))
+      let count := D ^ power * s
+      (ldAlgorithmCostBound L q (4 * softLDTreeEll q w etaLD) D Bop power s count τ xi Bout : ℝ) ≤
+        Real.exp (C * Q) →
+      ((max 1 L * energyEstimateCost L q D Bop count (ldTreeNodeBond q 1 count xi) +
+        ldAlgorithmCostBound L q 1 D Bop power s count τ xi Bout : ℕ) : ℝ) ≤
+          Real.exp (C' * Q) := by
+  obtain ⟨C', hCC', h⟩ := exists_energyEstimateCost_add_ldAlgorithmCostBound_le_exp q hC
+  refine ⟨C', hCC', ?_⟩
+  intro L rG power τ Bout w etaLD Λ xi hL hw heta hrG hΛ Q D Bop s count hT
+  have hell := (softLDTree_parameter_summary (L := L) hq hw heta).1
+  have hD : 2 ≤ D := (softLDTree_parameter_summary (L := L) hq hw heta).2.2.1
+  obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
+  have hs : 2 ≤ s := two_le_uniform_sample_size (by omega) hrG hbeta0 hbeta1.le
+  have hcount : 1 ≤ count := Nat.mul_pos (pow_pos (by omega) _) (by omega)
+  have hΛ1 : 1 ≤ Λ := (one_le_log_add_two hL).trans hΛ
+  have hΛQ : Λ ≤ Q := calc
+    Λ ≤ Λ ^ 3 := le_self_pow₀ hΛ1 (by decide)
+    _ ≤ Q := le_mul_of_one_le_right (by positivity)
+      (one_le_pow₀ (one_le_log_add_two_of_one_le hΛ1))
+  exact h L 1 D Bop power s count τ Bout xi Q (by omega) (by omega) (by omega)
+    (Nat.one_le_pow _ _ (Nat.succ_pos _)) hcount (hΛ1.trans hΛQ) (hΛ.trans hΛQ)
+    ((Nat.cast_le.mpr (ldAlgorithmCostBound_mono_width (by omega) (by omega) _ _ _ _ _ _ _ _
+      _)).trans hT)
+
 end ScheduleBounds
 
 section HeadlineTheorems
@@ -193,7 +229,8 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
   obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
     (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
     hK hq hLD hCr hCδ
-  refine ⟨C, hC, ?_⟩
+  obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
+  refine ⟨C', hC.trans_le hCC', ?_⟩
   intro L hL μ hμ hμLD Φ h0 h1 δ hδ hδ1 config hRaw G hrG hδ_hi Λ Q
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
@@ -258,19 +295,20 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
   let prog := fun U : IntervalSamplingChoices L q ↦
     ldAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop power s count xi
       (affineFilterScale L etaLD) τ Bout (Module.finrank ℂ (G c₀)) xiR U
-  refine ⟨Bout, prog, hBout_le, ?_⟩
-  have hmono := ldAlgorithmCostBound_mono_width (by omega : 1 ≤ q)
-    (show 1 ≤ 4 * softLDTreeEll q w etaLD by
-      have := (softLDTree_parameter_summary (L := L) hq hw hLD.le).1
-      omega)
+  have hQ0 : 0 ≤ Q := by
+    have hΛ0 : 0 ≤ Λ := (zero_le_one.trans (one_le_log_add_two hL)).trans hΛ
+    have := Real.log_nonneg (show (1 : ℝ) ≤ Λ + 2 by linarith only [hΛ0])
+    positivity
+  refine ⟨Bout, prog, hBout_le.trans (Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
+  have htot := htotal L rG power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ
+    (by with_reducible exact hCost_le)
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
   with_reducible refine ⟨hBond, hCount, fun U ↦ ?_, Good, hMeas, hComplLt, hGoodGt, hRealGt, hGood⟩
-  have h := ((Nat.cast_le (α := ℝ)).mpr ((hCost U).trans (hmono _ _ _ _ _ _ _ _ _))).trans
-    (by with_reducible exact hCost_le)
-  with_reducible exact h
+  with_reducible exact ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans htot
 
 /-- **Headline Theorem 6.3 (`t:alg2`) in the CSLib `FreeM` query model (source-buffer schedule).**
 At the source buffer `w = μ / (3 log L)` under `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`, polynomial
@@ -327,7 +365,8 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
     (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
     hK hq hLD hCr hCδ
-  refine ⟨C, hC, ?_⟩
+  obtain ⟨C', hCC', htotal⟩ := exists_total_cost_le_exp hq hC
+  refine ⟨C', hC.trans_le hCC', ?_⟩
   intro L hL μ hμ hμLD hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x hrG hδ_hi Λ Q
   set LL := Real.log ((L : ℝ) + 2)
   obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
@@ -388,18 +427,20 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   let prog := fun U : IntervalSamplingChoices L q ↦
     ldAlgorithmProgram hq Φ h0 w etaLD 1 le_rfl D Bop power s count xi
       (affineFilterScale L etaLD) τ Bout (Module.finrank ℂ (G x)) xiR U
-  refine ⟨Bout, prog, hBout_le, ?_⟩
-  have hmono := ldAlgorithmCostBound_mono_width (by omega : 1 ≤ q)
-    (show 1 ≤ 4 * softLDTreeEll q w etaLD by
-      have := (softLDTree_parameter_summary (L := L) hq hw hLD.le).1
-      omega)
+  have hQ0 : 0 ≤ Q := by
+    have hΛ0 : 0 ≤ Λ := (zero_le_one.trans (one_le_log_add_two hL)).trans hΛ
+    have := Real.log_nonneg (show (1 : ℝ) ≤ Λ + 2 by linarith only [hΛ0])
+    positivity
+  refine ⟨Bout, prog, hBout_le.trans (Real.exp_le_exp.mpr
+    (mul_le_mul_of_nonneg_right hCC' hQ0)), ?_⟩
+  have htot := htotal L rG power τ Bout w etaLD Λ xi hL hw hLD.le hrG1 hΛ
+    (by with_reducible exact hCost_le)
   intro o ho
   obtain ⟨hBond, hCount, hCost, Good, hMeas, hCompl, hGood⟩ := hall o ho
   obtain ⟨hComplLt, _, hGoodGt, hRealGt⟩ :=
     one_sub_inv_lt_probMeasure_of_inv_sq_compl_le (intervalSamplingMeasure L q) hL hMeas hCompl
   have hCostU := fun U ↦
-    ((Nat.cast_le (α := ℝ)).mpr ((hCost U).trans (hmono _ _ _ _ _ _ _ _ _))).trans
-      (by with_reducible exact hCost_le)
+    ((Nat.cast_le (α := ℝ)).mpr (hCost U)).trans htot
   with_reducible
     refine ⟨hBond, hCount, hCostU, Good, hMeas, hComplLt, hGoodGt, hRealGt, fun U hU ↦ ?_⟩
   obtain ⟨horth, hmps, henergy⟩ := hGood U hU
