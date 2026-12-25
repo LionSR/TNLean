@@ -314,29 +314,17 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   have hstrong := hclosure W hW hWupper (ManyBody.regionEntropy Ωt X) (Real.log (d : ℝ)) z Bsh
     (transportEntropyConst * ℓ ^ transportEntropyExponent) hwindow.2.2.1 hwindow.2.1 hSt hlogd
     le_rfl hG (roughEndpointRemainder d cR S.K (Ci + (2 * S.n * S.m : ℕ) * Cb)) hlimR
-    (fun k (s : Fin (S.n * S.m)) p ↦
-      S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p /
-        (S.K * S.n * S.D : ℝ))
-    (fun k s p ↦ ((S.actualChargeScanRound hm hM s.val dims energy a pre).meanEnergy k p - e) /
-      (g / 2) ≤ (e + C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
-        (Real.log S.n) ^ actualChargeEnergyExponent *
-          ((1 - p) * (S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p /
-            (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-1 : ℝ) + p) + rem k) /
-        (g / 2))
-    εp (2 * εp) <| by
-    filter_upwards [hpoints εp (2 * εp) hεp (by linarith only [hεp]) hεp2] with k hk
-    obtain ⟨s, p, hp, hQ, hcap, _⟩ := hk
-    refine ⟨s, p, hp, ?_, hcap⟩
-    have hKr : (0 : ℝ) < S.K := by exact_mod_cast hK
-    have hrate : transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent =
-        (transportEntropyConst * ℓ ^ transportEntropyExponent) * W * a ^ (1 / 4 : ℝ) := by
-      calc _ = (transportEntropyConst * ℓ ^ transportEntropyExponent) * (a * S.K) * a ^ (1 / 4 : ℝ)
-          := by ring
-        _ = _ := by rw [div_mul_cancel₀ W hKr.ne']
-    rw [hrate] at hQ
-    simpa only [hCeq, εp, a, show 2 * εp - εp = εp by ring, _root_.mul_assoc] using hQ
-  filter_upwards [hstrong, hsharp] with k hk hsharpK
-  obtain ⟨s, p, hp, hQ, hδcap⟩ := hk
+  have hrate : transportEntropyConst * a * S.K * a ^ (1 / 4 : ℝ) * ℓ ^ transportEntropyExponent =
+      (transportEntropyConst * ℓ ^ transportEntropyExponent) * W * a ^ (1 / 4 : ℝ) := by
+    calc _ = (transportEntropyConst * ℓ ^ transportEntropyExponent) * (a * S.K) * a ^ (1 / 4 : ℝ)
+        := by ring
+      _ = _ := by rw [div_mul_cancel₀ W (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hK))]
+  filter_upwards [hpoints εp (2 * εp) hεp (by linarith only [hεp]) hεp2, hstrong, hsharp]
+    with k hk hstrongK hsharpK
+  obtain ⟨s, p, hp, hQ', hδcap, _⟩ := hk
+  rw [hrate] at hQ'
+  have hQ := hQ'.trans (by
+    simpa only [hCeq, εp, a, show 2 * εp - εp = εp by ring, _root_.mul_assoc] using hstrongK)
   have hQ0 : 0 ≤ S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p /
       (S.K * S.n * S.D : ℝ) :=
     div_nonneg (S.actualChargeEntropyDefect_nonneg hm hM s.val dims energy

@@ -5,8 +5,8 @@
     \label{thm:arealaw-eight-nu-density-margins}
     \lean{TNLean.PEPS.AreaLaw.Scan.final_eightNuDensity_margins}
     \leanok
-    At the final source exponents, the exact slacks for density rate
-    $8\nu=1/125$, with interval exponent still equal to $\nu$, are
+    At the final scanner parameters, (\ref{eq:density_scale_margins}) holds
+    with $r=8\nu=1/125$; the differences of the two sides are
     \begin{align}
         -8\nu-(e-\mu+\nu) & =\frac{120499}{500000},\nonumber \\
         -8\nu-\left(\frac{\omega-(1-\ell-\mu)}4+\nu\right)
@@ -19,27 +19,38 @@
     displayed values.
 \end{proof}
 
-\begin{lemma}[Unchanged interval and stronger selected density]
+\begin{lemma}[The selected density at the final parameters]
     \label{thm:arealaw-selected-density-eight-nu}
     \lean{TNLean.PEPS.AreaLaw.Scan.final_selectedDensity_le_eightNu_of_finalSelectedDensityThreshold_le}
     \leanok
-    Under the same explicit target-mass, target-entropy, selected-dimension,
-    shell-entropy and logarithmic-cap hypotheses as the modular selected
-    density theorem, retain its initial selected bound and interval denominator
-    $\varepsilon=n^{-\nu}$.  With all fixed coefficients before the size
-    threshold, eventually in replica number the unchanged selected point
-    satisfies density at most $\eta=n^{-8\nu}$ and every proposition
-    already attached to that point.
+    Fix $q\geq1$, $C_e,C_t\geq0$, $C_1>0$ and $C_l\in\mathbb R$. There is an
+    integer $N\geq2$ such that, for every $n\geq N$, with $L,m,K$ and
+    $\varepsilon=n^{-\nu}$ as in (\ref{eq:density_scale_scales}) at the final
+    scanner parameters and $D=\lceil n^\kappa\rceil$, the following holds.
+    Let $1\leq W\leq n^\omega$ and $a=W/K$, let $z>0$, $d$, $S_t$ and
+    $B_{\rm sh}$ satisfy (\ref{eq:rough_budget_hyp}) with
+    $e=2\cdot10^{-6}$, let $G\leq C_t(\log n)^{C_l}$, and put
+    \begin{align}
+        B_{\rm rough}
+         & =2\log d-\log z+
+        W\left(\frac{B_{\rm sh}}z+1+3nD\log q\right).\notag
+    \end{align}
+    For every real sequence $R_k\to0$ and all sufficiently large $k$,
+    \begin{align}
+        \frac{2(C_1+1)}{Wnm\varepsilon}
+        \bigl(B_{\rm rough}+2nm\,GWa^{1/4}+R_k\bigr)
+         & \leq n^{-8\nu}.\notag
+    \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:arealaw-source-density-final,thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal}
-    Evaluating the preceding numerical bound at twice the required coefficient
-    bounds the principal term by $\eta/2$, while for each fixed physical
-    system and weight the scaled replica remainder is eventually at most
-    $\eta/2$; keeping the same selected point and attached propositions
-    without replacing the interval width by $\eta$ therefore bounds the total
-    density by $\eta=n^{-8\nu}$.
+    \uses{thm:arealaw-eight-nu-density-margins,thm:arealaw-source-density-final,thm:arealaw-source-rough-budget-power,thm:arealaw-selected-density-principal}
+    Lemmas~\ref{thm:arealaw-source-rough-budget-power}
+    and~\ref{thm:arealaw-selected-density-principal} bound the left side by a
+    principal term and a multiple of $R_k$.
+    Lemma~\ref{thm:arealaw-source-density-final} at $r=8\nu$ and twice the
+    coefficient bounds the principal term by $n^{-8\nu}/2$, and the multiple
+    of $R_k$ is eventually at most $n^{-8\nu}/2$.
 \end{proof}
 
 \begin{lemma}[Paper-rate charge energy and sharp comparison]
