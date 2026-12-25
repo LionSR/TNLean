@@ -1779,6 +1779,7 @@ public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramQuadratic
 public import TNLean.MPS.ParentHamiltonian.Uncle.UncleWallGramSlopePositive
 public import TNLean.MPS.ParentHamiltonian.UncleNormGrowth
 public import TNLean.MPS.ParentHamiltonian.WeightedCanonicalSectors
+public import TNLean.MPS.Preparation.BlockSum.BlockErrorEstimates
 public import TNLean.MPS.Preparation.BlockSum.BlockSumUnitary
 public import TNLean.MPS.Preparation.BlockSum.CanonicalFixedPoint
 public import TNLean.MPS.Preparation.BlockSum.CanonicalOneCopyState
