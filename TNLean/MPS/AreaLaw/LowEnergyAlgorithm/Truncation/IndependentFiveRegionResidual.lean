@@ -88,7 +88,7 @@ open Matrix
 The original regional minima, joint unit vector and centered original ground
 energy are constructed internally. The real clipping threshold is independent
 of the window length; the norm budget is `3*t + 4*ell`, and the residual
-decays exponentially in `t`.
+decays exponentially in `t`. Every partially clipped operator `B T` is positive semidefinite.
 Every bandwidth `eta ≥ 0` with `19 + eta ≤ t` is allowed, without a gap
 assumption. The same original cutoff is used for every current clipping subset.
 Auxiliary to ALVV, arXiv:1602.08828v2,
@@ -122,7 +122,7 @@ theorem exists_five_region_independent_truncation_residual
       B ∅ = Φ.hamiltonian - (S : ℂ) • 1 ∧
       star z ⬝ᵥ z = 1 ∧ B ∅ *ᵥ z = (E0 : ℂ) • z ∧
       (B ∅ - (E0 : ℂ) • 1).PosSemidef ∧ 0 ≤ E0 ∧ E0 ≤ 4 ∧
-      ‖B K‖ ≤ 3 * t + 4 * (ell : ℝ) ∧
+      ‖B K‖ ≤ 3 * t + 4 * (ell : ℝ) ∧ (∀ T, (B T).PosSemidef) ∧
       ∀ (T : Finset (Fin 5)) (eta : ℝ), 0 ≤ eta → 19 + eta ≤ t →
         ∀ (v : OrthonormalBasis (Fin L → Fin q) ℂ
           (EuclideanSpace ℂ (Fin L → Fin q))) (lam : (Fin L → Fin q) → ℝ),
@@ -143,7 +143,8 @@ theorem exists_five_region_independent_truncation_residual
     simpa [I, k] using ManyBody.card_internal_bonds_le L (b + 1) (b + 2 * ell)
   refine ⟨e, E0, x, z, hxunit, hx, hlo, hH ▸ hcenter t, hzunit, hz, hE0low, hE0ge, hE0le,
     (hground t ht0 {0, 2, 4}).2.1.trans (Real.five_region_final_clipping_budget_le
-      ell J.card (fun j ↦ (I j).card) t hell (by omega) (by omega) hJ), ?_⟩
+      ell J.card (fun j ↦ (I j).card) t hell (by omega) (by omega) hJ),
+    fun T ↦ (hground t ht0 T).1, ?_⟩
   · intro T eta heta0 hcut v lam hEigen
     refine (hres {0, 2, 4} T E0 eta t hE0le heta0 (by push_cast; linarith) v lam hEigen).trans ?_
     have hexp : Real.exp ((3 * (4 : ℕ) - 7) / 8) ≤ Real.exp (11 / 8) :=
@@ -239,7 +240,7 @@ theorem exists_five_region_independent_scaled_low_cluster
   intro H hH G hmu hgap k A J Y
   have : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, hq⟩⟩
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0ge, hE0le, hnorm, hres⟩ :=
+    hE0ge, hE0le, hnorm, hBpos', hres⟩ :=
     exists_five_region_independent_truncation_residual L q a b ell t hq hell
       (by linarith only [ht]) hab hbL
       Φ h0 h1
@@ -265,17 +266,7 @@ theorem exists_five_region_independent_scaled_low_cluster
       ι (Bcur ∅) (b0 j) = (a0 j : ℂ) • b0 j := by
     rw [hcenter']
     exact hOldEigen j
-  have hA (j : Fin 5) : (A j).IsHermitian := by
-    have hAj : 0 ≤ A j := Finset.sum_nonneg fun i _ ↦ h0 i
-    exact (IsSelfAdjoint.of_nonneg hAj).isHermitian
-  have he (j : Fin 5) : (e j : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j :=
-    Matrix.le_iff.mpr (hlo j)
-  obtain ⟨hXpos, _hXzero⟩ :=
-    Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
-      A e t K hA he x hx (by linarith only [ht])
-  have hYnonneg : 0 ≤ Y := Finset.sum_nonneg fun i _ ↦ h0 i
-  have hBpos : B.PosSemidef := hXpos.add (Matrix.nonneg_iff_posSemidef.mp hYnonneg)
+  have hBpos : B.PosSemidef := hBpos' K
   have hB : B.IsHermitian := hBpos.isHermitian
   let v := hB.eigenvectorBasis
   let lam := hB.eigenvalues

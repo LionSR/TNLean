@@ -10,6 +10,7 @@ public import QICLean.Analysis.Order.LowEnergyPerturbation
 import QICLean.Analysis.Parameter.SpectralWindowPrecision
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRegionResidual
 import QICLean.Spectral.Filter.EnergyTruncation
+import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Analysis.Parameter.PolynomialFilterParameters
 
 /-!
@@ -205,68 +206,41 @@ theorem exists_five_region_physical_low_energy_closeness
     exists_low_energy_residual_threshold eta w delta heta.le hw hdelta
   let xi := (288 * Real.exp (11 / 8)) * Real.exp (-(t - eta) / 8)
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
-    hE0, hE04, hnorm, hres⟩ :=
+    hE0, hE04, hnorm, hpos, hres⟩ :=
     exists_five_region_independent_truncation_residual L q a b ell t
       hq hell (by linarith only [ht]) hab hbL Φ h0 h1
-  have hA (j : Fin 5) : (A j).IsHermitian :=
-    (IsSelfAdjoint.of_nonneg (Finset.sum_nonneg fun i _ ↦ h0 i)).isHermitian
-  have he (j : Fin 5) : (e j : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ) ≤ A j :=
-    Matrix.le_iff.mpr (hlo j)
-  have hY : Y.PosSemidef := Matrix.nonneg_iff_posSemidef.mp
-    (Finset.sum_nonneg fun i _ ↦ h0 i)
-  have hpos (T : Finset (Fin 5)) : (B t e T).PosSemidef := by
-    obtain ⟨hX, _⟩ := Matrix.centered_partially_clipped_sum_posSemidef_and_mulVec_eq_zero
-      A e t T hA he x hx (by linarith only [ht])
-    exact hX.add hY
   let hO := (hpos ∅).isHermitian
   let hC := (hpos K).isHermitian
   refine ⟨t, e, E0, x, z, hO, hC, htformula, ht, hcut, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, ?_⟩
   let I := Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin L → Fin q)
   have hxi : 0 < xi := by dsimp only [xi]; positivity
-  have heigen (T : Finset (Fin 5)) (j : Fin L → Fin q) :
-      I (B t e T) ((hpos T).isHermitian.eigenvectorBasis j) =
-        ((hpos T).isHermitian.eigenvalues j : ℂ) •
-          (hpos T).isHermitian.eigenvectorBasis j := by
-    apply (WithLp.ofLp_injective 2)
-    simpa only [I, Matrix.ofLp_toEuclideanCLM, WithLp.ofLp_smul, Complex.coe_smul]
-      using (hpos T).isHermitian.mulVec_eigenvectorBasis j
+  have heigen (T : Finset (Fin 5)) :=
+    Matrix.IsHermitian.toEuclideanCLM_eigenvectorBasis (hpos T).isHermitian
   have hwindow := Real.spectral_window_budget_bound E0 eta xi w delta hE0 hE04 heta.le
     hxi hxi1 hw.le hdelta.le hsmall
   have hbudget :
       (⌈(E0 + eta - 0) / (2 * xi)⌉₊ : ℝ) * (xi + xi) ^ 2 ≤
         delta * (E0 + eta + w - (E0 + eta) + xi) ^ 2 := by
     simpa only [sub_zero, add_sub_cancel_left] using hwindow
-  have hres0 := hres ∅ eta heta.le hcut hO.eigenvectorBasis hO.eigenvalues (heigen ∅)
-  have hresC := hres K eta heta.le hcut hC.eigenvectorBasis hC.eigenvalues (heigen K)
-  have hpert0 (v : EuclideanSpace ℂ (Fin L → Fin q))
-      (hv : v ∈ Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta)) :
+  have hpert (T : Finset (Fin 5)) (v : EuclideanSpace ℂ (Fin L → Fin q))
+      (hv : v ∈ Submodule.spectralSpanLE (hpos T).isHermitian.eigenvectorBasis
+        (hpos T).isHermitian.eigenvalues (E0 + eta)) :
       ‖I (B t e ∅) v - I (B t e K) v‖ ≤ xi * ‖v‖ := by
-    have hvbound := ((I (B t e ∅ - B t e K)).domRestrict
-      (Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues (E0 + eta))).le_of_opNorm_le
-        hres0 ⟨v, hv⟩
-    rw [map_sub] at hvbound
-    change ‖I (B t e ∅) v - I (B t e K) v‖ ≤ xi * ‖v‖ at hvbound
-    exact hvbound
-  have hpertC (v : EuclideanSpace ℂ (Fin L → Fin q))
-      (hv : v ∈ Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues (E0 + eta)) :
-      ‖I (B t e K) v - I (B t e ∅) v‖ ≤ xi * ‖v‖ := by
-    have hvbound := ((I (B t e ∅ - B t e K)).domRestrict
-      (Submodule.spectralSpanLE hC.eigenvectorBasis hC.eigenvalues (E0 + eta))).le_of_opNorm_le
-        hresC ⟨v, hv⟩
-    rw [map_sub] at hvbound
-    change ‖I (B t e ∅) v - I (B t e K) v‖ ≤ xi * ‖v‖ at hvbound
-    rwa [norm_sub_rev]
+    simpa only [map_sub, ContinuousLinearMap.coe_domRestrict, Set.domRestrict_apply,
+      _root_.sub_apply, ← Submodule.norm_coe] using
+      ((I (B t e ∅ - B t e K)).domRestrict _).le_of_opNorm_le (hres T eta heta.le hcut
+        (hpos T).isHermitian.eigenvectorBasis (hpos T).isHermitian.eigenvalues (heigen T)) ⟨v, hv⟩
   constructor
   · exact Submodule.isCloseTo_spectralSpanLE_of_perturbation
       hO.eigenvectorBasis hC.eigenvectorBasis hO.eigenvalues hC.eigenvalues
-      (heigen ∅) (heigen K) hpert0 hxi
+      (heigen ∅) (heigen K) (hpert ∅) hxi
       (fun j _ ↦ (hpos ∅).eigenvalues_nonneg j) (by linarith only [hE0, heta])
       (by linarith only [hw]) hbudget
   · exact Submodule.isCloseTo_spectralSpanLE_of_perturbation
       hC.eigenvectorBasis hO.eigenvectorBasis hC.eigenvalues hO.eigenvalues
-      (heigen K) (heigen ∅) hpertC hxi
+      (heigen K) (heigen ∅)
+      (fun v hv ↦ (norm_sub_rev _ _).trans_le (hpert K v hv)) hxi
       (fun j _ ↦ (hpos K).eigenvalues_nonneg j) (by linarith only [hE0, heta])
       (by linarith only [hw]) hbudget
 

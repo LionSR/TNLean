@@ -231,14 +231,8 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
         have hspec := exists_sharp_regional_family_of_scalar_budgets ell t etaLD (b / 6) eps g
           hell hw heps hgw ht0 ht hxi1 hsmall hfilter
           L q q aCut cCut hq2 le_rfl hac hcL J hcost Φ h0 h1
-        refine hspec.elim fun energies hspec ↦ hspec.elim fun E0 hspec ↦
-          hspec.elim fun _x hspec ↦ hspec.elim fun z hspec ↦ hspec.elim fun hO hspec ↦
-          hspec.elim fun hC' hspec ↦ ?_
-        have hcenter := hspec.2.2.2.1
-        have hzunit := hspec.2.2.2.2.1
-        have hz := hspec.2.2.2.2.2.1
-        have hE0low := hspec.2.2.2.2.2.2.1
-        have hfamilies := hspec.2.2.2.2.2.2.2.2.2.2
+        obtain ⟨energies, E0, _x, z, hO, hC', -, -, -, hcenter, hzunit, hz, hE0low, -, -, -,
+          hfamilies⟩ := hspec
         obtain ⟨_hminimum, hidentity⟩ :=
           hRaw.spectralSpanLE_centered_ground_of_eq hO (∑ j, energies j) E0 z
             hcenter hzunit hz hE0low
@@ -251,15 +245,11 @@ lemma exists_uniform_bandwidth_low_density_fixed_cut_approximation :
           (E0 + eta1 - 2 * (b / 6))
         let Thi := Submodule.spectralSpanLE hC'.eigenvectorBasis hC'.eigenvalues
           (E0 + eta1 - b / 6)
-        have hupperRaw : Submodule.IsCloseTo (eps / 100) (G eta1) Thi :=
-          Eq.mp (congrArg (fun T ↦ Submodule.IsCloseTo (eps / 100) T Thi) (hidentity eta1)) hupper
-        have hleft : E0 + (etaLD - b) = E0 + eta1 - 3 * (b / 6) := by dsimp only [eta1]; ring
-        have hsource : Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues
-            (E0 + eta1 - 3 * (b / 6)) = G (etaLD - b) :=
-          (congrArg (fun c ↦ Submodule.spectralSpanLE hO.eigenvectorBasis hO.eigenvalues c)
-            hleft.symm).trans (hidentity (etaLD - b))
-        have hlowerRaw : Submodule.IsCloseTo (eps / 100) Tlo (G (etaLD - b)) :=
-          Eq.mp (congrArg (fun T ↦ Submodule.IsCloseTo (eps / 100) Tlo T) hsource) hlower
+        have hupperRaw : Submodule.IsCloseTo (eps / 100) (G eta1) Thi := by
+          simpa only [hidentity eta1] using hupper
+        have hlowerRaw : Submodule.IsCloseTo (eps / 100) Tlo (G (etaLD - b)) := by
+          rwa [show E0 + eta1 - 3 * (b / 6) = E0 + (etaLD - b) by dsimp only [eta1]; ring,
+            hidentity] at hlower
         let Aops : Fin N → EM →L[ℂ] EM := fun j ↦
           Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) (W j)
         let V : Submodule ℂ EM := ⨆ j : Fin N, W0.map (Aops j).toLinearMap
