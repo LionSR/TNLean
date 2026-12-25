@@ -1501,3 +1501,79 @@
     projection decay and the finite-volume commutator estimate in each sector.
     Evaluation on consecutive intervals is the insertion expectation.
 \end{proof}
+
+\begin{lemma}[Transposed matrices and reflected vectors]
+    \label{thm:mpv_transpose_reflection}
+    \lean{MPSTensor.mpv_transpose_apply, MPSTensor.isNormal_transpose,
+        MPSTensor.mpv_comp_rev_eq_of_transpose_eq}
+    \leanok
+    The tensor $(A^i)^{\mathsf T}$ is normal if $A$ is normal, and on every ring its vector is the
+    reflected vector of $A$. If $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ for all $i$, then the
+    reflected vector on $N$ sites is $\varepsilon^N$ times the vector of $A$.
+\end{lemma}
+\begin{proof}\leanok
+    A matrix and its transpose have the same trace, and
+    $(A^{i_1}\cdots A^{i_N})^{\mathsf T}=(A^{i_N})^{\mathsf T}\cdots(A^{i_1})^{\mathsf T}$.
+\end{proof}
+
+\begin{theorem}[Reflection-invariant pure states]
+    \label{thm:reflection_invariant_state}
+    \lean{MPSTensor.quasiLocalExpectation_reflection_iff,
+        MPSTensor.exists_transpose_eq_of_frequently_reflection}
+    \leanok
+    \uses{thm:mpv_transpose_reflection}
+    Let $A$ be a normal tensor with $\sum_iA^{i\dagger}A^i=\Id$, let $\rho$ be its positive definite
+    invariant matrix, and let $\omega$ be the state of the infinite chain given by $A$ and $\rho$.
+    Then $\omega$ is invariant under the reflection $x\mapsto-x$ of the chain if and only if there
+    are an invertible matrix $X$ and $\varepsilon\in\{1,-1\}$ with
+    \begin{align*}
+        (A^i)^{\mathsf T} & =\varepsilon X^{-1}A^iX\qquad\text{for all }i.
+    \end{align*}
+    For a normal tensor this also follows if on infinitely many rings the reflected vector is a
+    multiple of the vector of $A$. This corrects the criterion of
+    \cite[Section~5]{Nachtergaele1996Spectral}, which has a unitary matrix and no sign
+    \cite{gap:nachtergaele96_reflection_criterion}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:mpv_transpose_reflection,thm:local_mps_density_support,
+        thm:chain_ground_space_eq_mpv_normal,thm:normal_frequently_proportional_gauge_phase,
+        thm:index_path}
+    Let $\omega$ be invariant. The range of its density matrix on $k$ sites is the ground space
+    $\mathcal G_k(A)$, so $\mathcal G_k(A)$ is invariant under reflection and equals
+    $\mathcal G_k(A^{\mathsf T})$. The two tensors have the same parent Hamiltonian, and its ground
+    state on a long ring is unique, so the reflected vector is a multiple of the vector of $A$. Hence
+    $(A^i)^{\mathsf T}=\varepsilon X^{-1}A^iX$ with a scalar $\varepsilon$. Transposing and inserting
+    the relation shows that $\varepsilon^2A^i$ and $A^i$ are related by a gauge, so $\varepsilon^2=1$.
+
+    Conversely $X^{\mathsf T}=\pm X$ by Theorem~\ref{thm:index_path}. The relation and
+    $\sum_iA^{i\dagger}A^i=\Id$ show that $XX^\dagger$ is invariant, so $XX^\dagger=c\rho$ with
+    $c\ne0$. For words $s$ and $t$ of length $k$ and the reversed words $\bar s$ and $\bar t$ this
+    gives
+    \begin{align*}
+        c\operatorname{tr}(A^{\bar s}\rho A^{\bar t\dagger})
+         & =\operatorname{tr}\bigl(X(A^s)^{\mathsf T}\,\overline{A^t}X^\dagger\bigr)
+        =\operatorname{tr}\bigl((X^\dagger X)^{\mathsf T}A^{t\dagger}A^s\bigr)
+        =c\operatorname{tr}(A^s\rho A^{t\dagger}).\qedhere
+    \end{align*}
+\end{proof}
+
+\begin{theorem}[The matrix need not be unitary]
+    \label{thm:reflection_not_unitary}
+    \lean{MPSTensor.sum_mul_conjTranspose_eq_one_of_transpose_eq,
+        MPSTensor.exists_reflection_invariant_not_unitary_transpose}
+    \leanok
+    \uses{thm:mpv_transpose_reflection}
+    Let $\sum_aV_a^\dagger V_a=\Id$ and $V_a^{\mathsf T}=\pm U^\dagger V_aU$ with a unitary $U$. Then
+    $\sum_aV_aV_a^\dagger=\Id$. There is a normal tensor with $\sum_aV_a^\dagger V_a=\Id$ whose
+    vectors on all rings are invariant under reflection and for which no such $U$ exists.
+\end{theorem}
+\begin{proof}\leanok
+    The first claim follows from
+    $(\sum_aV_aV_a^\dagger)^{\mathsf T}=U^\dagger(\sum_aV_a^\dagger V_a)U$. For the second take
+    \begin{align*}
+        V_0 & =\begin{pmatrix}4/5&0\\0&0\end{pmatrix}, &
+        V_1 & =\begin{pmatrix}0&1\\3/5&0\end{pmatrix}, &
+        X   & =\begin{pmatrix}5&0\\0&3\end{pmatrix}.
+    \end{align*}
+    Then $V_a^{\mathsf T}=X^{-1}V_aX$ and $\sum_aV_aV_a^\dagger\ne\Id$.
+\end{proof}
