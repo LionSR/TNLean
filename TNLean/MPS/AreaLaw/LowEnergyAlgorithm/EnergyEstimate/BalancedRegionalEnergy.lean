@@ -496,9 +496,8 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
   let y0 := ((ManyBody.cutEquiv (fun _ ↦ Fin q) J) σ0).2
   let g : (J → Fin q) → (Fin L → Fin q) := fun x ↦
     (ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm (x, y0)
-  have hginj : Function.Injective g := by
-    intro x y heq
-    exact congrArg Prod.fst ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm.injective heq)
+  have hginj : Function.Injective g := fun x y heq ↦
+    congrArg Prod.fst ((ManyBody.cutEquiv (fun _ ↦ Fin q) J).symm.injective heq)
   let A := ManyBody.BondInteraction.threeRegionHamiltonians l r Φ 1
   let K := A.submatrix g g
   have hAs : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) A J := by
@@ -514,37 +513,23 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
   have hK : K.IsHermitian := hApos.isHermitian.submatrix g
   have hAK : A = ManyBody.place (X := fun _ ↦ Fin q) J K := by
     obtain ⟨K', hAK'⟩ := ManyBody.exists_eq_place_of_mem_supportedOperators hAs
-    have hKK' : K = K' := by
-      ext x y
-      change ManyBody.cutOperator J A (x, y0) (y, y0) = K' x y
-      rw [hAK', ManyBody.cutOperator_place]
-      simp
-    rw [hKK']
-    exact hAK'
+    convert hAK' using 2
+    ext x y
+    change A (g x) (g y) = _
+    rw [hAK']
+    exact ManyBody.place_apply_cutEquiv_symm K' x y y0
   with_reducible_and_instances
     obtain ⟨e0, x0, hx0, hAx0, hC, hCnorm, hground, hproject⟩ :=
       exists_regional_ground_energy_bound hq hlr hrL Φ h0 h1
   have hKlow : (K - (e0 : ℂ) • 1).PosSemidef := by
-    have hC' : (A - (e0 : ℂ) • 1).PosSemidef := hC
-    have hsub := hC'.submatrix g
-    change (A.submatrix g g - (e0 : ℂ) •
-      (1 : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ).submatrix g g).PosSemidef at hsub
-    rw [submatrix_one g hginj] at hsub
-    exact hsub
-  have hlift (s : ℝ) : ManyBody.place (X := fun _ ↦ Fin q) J
-      (K - (s : ℂ) • 1) = A - (s : ℂ) • 1 := by
-    have hsub : ManyBody.place (X := fun _ ↦ Fin q) J (K - (s : ℂ) • 1) =
-        ManyBody.place J K - ManyBody.place J ((s : ℂ) • 1) :=
-      ManyBody.place_sub _ _
-    rw [hsub, ManyBody.place_smul, ManyBody.place_one, ← hAK]
+    rw [← submatrix_one g hginj]
+    exact (show (A - (e0 : ℂ) • 1).PosSemidef from hC).submatrix g
   let e := minEigenvalue hK
   have hKmin : (K - (e : ℂ) • 1).PosSemidef := sub_minEigenvalue_smul_one_posSemidef hK
   have hAlow : (A - (e : ℂ) • 1).PosSemidef := by
-    rw [← hlift e]
-    exact (hKmin.kronecker (PosSemidef.one :
-      (1 : Matrix ({v : Fin L // v ∉ J} → Fin q)
-        ({v : Fin L // v ∉ J} → Fin q) ℂ).PosSemidef)).submatrix
-      (ManyBody.cutEquiv (fun _ ↦ Fin q) J)
+    rw [hAK, ← ManyBody.place_one (X := fun _ ↦ Fin q) (D := J), ← ManyBody.place_smul,
+      ← ManyBody.place_sub]
+    exact ManyBody.posSemidef_place hKmin
   have he0 : e0 = e :=
     minEigenvalue_eq_of_attained_lower_bounds A K hK e0 x0 hx0 hAx0 hKlow hAlow
   refine ⟨K, hK, hAK, ?_⟩
@@ -563,9 +548,7 @@ theorem exists_native_regional_compressed_energy_estimate {L q l r : ℕ}
     linarith only [hvenergy]
   obtain ⟨n, hn, hlower, hlam⟩ := Entropy.exists_compression_min_between_of_place_energy hK
     S e (e + 3) hKmin hv hvne (hAK ▸ hAv)
-  refine ⟨n, hn, hlower, hlam, ?_, ?_⟩
-  · exact sub_le_sub_right hlower 3
-  · exact (sub_le_iff_le_add).mpr hlam
+  exact ⟨n, hn, hlower, hlam, by linarith only [hlower], by linarith only [hlam]⟩
 
 end TNLean.MPS.AreaLaw
 

@@ -61,6 +61,8 @@ theorem eigenvalues_last_eq_leastCompressedEnergy (S : Submodule ℂ E) {A : E �
     simp only [_root_.smul_apply, one_apply_eq_self, inner_smul_left,
       Complex.conj_ofReal, Complex.re_ofReal_mul]
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ)]; rfl
+  have hAle (y : E) : (inner ℂ y (A y)).re ≤ ‖A‖ * ‖y‖ ^ 2 :=
+    (re_inner_le_norm (𝕜 := ℂ) y (A y)).trans (by nlinarith [A.le_opNorm y, norm_nonneg y])
   have hlow (x : S) : lam * ‖(x : E)‖ ^ 2 ≤ (inner ℂ (x : E) (A (x : E))).re := by
     by_cases hx : x = 0
     · simp [hx]
@@ -82,15 +84,10 @@ theorem eigenvalues_last_eq_leastCompressedEnergy (S : Submodule ℂ E) {A : E �
   have hlamA : lam ≤ ‖A‖ := by
     have : Nontrivial S := Module.nontrivial_of_finrank_pos (R := ℂ) (by omega)
     obtain ⟨x, hx⟩ := exists_ne (0 : S)
-    have h1 := hlow x
-    have h2 : (inner ℂ (x : E) (A (x : E))).re ≤ ‖A‖ * ‖(x : E)‖ ^ 2 := by
-      calc _ ≤ ‖(x : E)‖ * ‖A (x : E)‖ := (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
-        _ ≤ ‖(x : E)‖ * (‖A‖ * ‖(x : E)‖) := by gcongr; exact A.le_opNorm _
-        _ = _ := by ring
     have hx2 : 0 < ‖(x : E)‖ ^ 2 := by
       have : (x : E) ≠ 0 := by simpa using hx
       positivity
-    exact le_of_mul_le_mul_right (h1.trans h2) hx2
+    exact le_of_mul_le_mul_right ((hlow x).trans (hAle x)) hx2
   have hQsymm : (Q : E →ₗ[ℂ] E).IsSymmetric := by
     intro x y
     change inner ℂ (P (((‖A‖ : ℂ) • 1 - A) (P x))) y = inner ℂ x (P (((‖A‖ : ℂ) • 1 - A) (P y)))
@@ -109,10 +106,7 @@ theorem eigenvalues_last_eq_leastCompressedEnergy (S : Submodule ℂ E) {A : E �
       change |(inner ℂ (Q x) x).re| ≤ _
       have h1 := hlow ⟨P x, S.starProjection_apply_mem x⟩
       dsimp only at h1
-      have h2 : (inner ℂ (P x) (A (P x))).re ≤ ‖A‖ * ‖P x‖ ^ 2 := by
-        calc _ ≤ ‖P x‖ * ‖A (P x)‖ := (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
-          _ ≤ ‖P x‖ * (‖A‖ * ‖P x‖) := by gcongr; exact A.le_opNorm _
-          _ = _ := by ring
+      have h2 := hAle (P x)
       have h3 : ‖P x‖ ^ 2 ≤ ‖x‖ ^ 2 := by gcongr; exact S.norm_starProjection_apply_le x
       rw [hform, abs_of_nonneg (by linarith only [h2])]
       calc _ ≤ (‖A‖ - lam) * ‖P x‖ ^ 2 := by linarith only [h1]
@@ -130,9 +124,8 @@ theorem eigenvalues_last_eq_leastCompressedEnergy (S : Submodule ℂ E) {A : E �
         simp [hlam]
       have h := hform u
       rw [hPu, hlamu, hu] at h
-      have hle : (inner ℂ (Q u) (u : E)).re ≤ ‖Q‖ := by
-        calc _ ≤ ‖Q u‖ * ‖(u : E)‖ := (Complex.re_le_norm _).trans (norm_inner_le_norm _ _)
-          _ ≤ ‖Q‖ := by rw [hu, mul_one]; simpa [hu] using Q.le_opNorm (u : E)
+      have hle : (inner ℂ (Q u) (u : E)).re ≤ ‖Q‖ := (re_inner_le_norm (𝕜 := ℂ) _ _).trans
+        (by simpa [hu] using Q.le_opNorm (u : E))
       linarith only [h, hle]
   rw [leastCompressedEnergy, ← hQ, hnorm]
   ring
