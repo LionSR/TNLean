@@ -2778,6 +2778,7 @@ public import TNLean.PEPS.Examples.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondAverage
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleBondParent
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleCorrelations
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleGlobalRenormalization
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeGauge
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLatticeHamiltonian
@@ -2785,6 +2786,7 @@ public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalConstraint
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleLocalOrder
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleParentComparison
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePlaquetteConstraint
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleRenormalization
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleStability
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTensor

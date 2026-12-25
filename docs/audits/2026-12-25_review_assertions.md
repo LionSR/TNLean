@@ -18,8 +18,8 @@ the signature before starting work on one of them.
 | 1070–1424 | symmetries in one dimension | 46 | 14 | 26 | 6 | 12 |
 | 1425–1709 | symmetries in two dimensions | 24 | 22 | 37 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
-| 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 230 | 77 | 152 | 62 | 86 |
+| 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
+| | total | 231 | 76 | 152 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -145,7 +145,7 @@ every layer (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572]
 operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
 length with the ground-space projector (s); [901] limit of the block entropy (s); [918] circuits and
 gapped paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated
-quantum-double circuit (s) and its vanishing correlations (s); [1048] infinitely divisible channels,
+quantum-double circuit (s); [1048] infinitely divisible channels,
 one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
@@ -170,17 +170,15 @@ Hamiltonians; [1563, 1581, 1582] operators beyond groups; [1637] the toric-code 
 the table was made: [2196] Knabe's bound for an arbitrary projection,
 `ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓.
 
-**2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
-[2540] the correlation formula is a definition; [2609] the shift and time-dependent
+**2321–2630.** [2540] the correlation formula is a definition; [2609] the shift and time-dependent
 evolutions (s) ✓; [2615] string-net tensors with multiplicities.
 
 ### What each narrower statement needs
 
 The three groups say what separates the Lean statement from the one of the source.
 
-**The existing lemmas suffice; the statement has to be changed or assembled.** [1020] vanishing
-correlations of quantum doubles; [1637] the toric-code projectors; [2452] coefficients for general
-groups. The entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
+**The existing lemmas suffice; the statement has to be changed or assembled.** [1637] the
+toric-code projectors. The entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
 **A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
 612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1106, 1121, 1157, 1208, 1212, 1224, 1313,
