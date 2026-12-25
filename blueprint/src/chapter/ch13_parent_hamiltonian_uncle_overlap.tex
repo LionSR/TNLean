@@ -19,12 +19,12 @@
         MPSTensor.uncleTwoWallMixedTransfer}
     \leanok
     \uses{def:uncle_two_wall_trial}
- For a pure tensor $C$ on the same physical intervals, the mixed contraction
- of the five trial segments sends a rectangular matrix $X$ to
- \begin{tnmath}
-  \[ \tn{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] & X) \\
-   \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & } \]
- \end{tnmath}
+    For a pure tensor $C$ on the same physical intervals, the mixed contraction
+    of the five trial segments sends a rectangular matrix $X$ to
+    \begin{tnmath}
+        \[ \tn{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] & X) \\
+            \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact overlap trace]
@@ -35,19 +35,19 @@
         MPSTensor.inner_mpvState_uncleTwoWallTrialSource_eq_trace}
     \leanok
     \uses{def:uncle_trial_mixed_contraction}
- The inner product of the pure periodic state of $C$ with the
- five-segment trial $\varphi$ is the operator trace of this contraction,
- \begin{tnmath}
-  \[ \langle M(C),\varphi\rangle = \tn[trace]{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
-   \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] } \]
- \end{tnmath}
- The two exterior intervals join under the trace. For the source trial their
- joint length is $2N$ in $A$, while the separating $B$ interval has length $2N-1$.
+    The inner product of the pure periodic state of $C$ with the
+    five-segment trial $\varphi$ is the operator trace of this contraction,
+    \begin{tnmath}
+        \[ \langle M(C),\varphi\rangle = \tn[trace]{ A : down[heavy] & W_R : down[heavy] & B : down[heavy] & W_L : down[heavy] & A : down[heavy] \\
+            \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] & \bar C : up[heavy] } \]
+    \end{tnmath}
+    The two exterior intervals join under the trace. For the source trial their
+    joint length is $2N$ in $A$, while the separating $B$ interval has length $2N-1$.
 \end{lemma}
 \begin{proof}
     \leanok
- The operator trace closes both rows: it is the upper word trace times the
- conjugated word trace of $C$, summed over the five physical configurations.
+    The operator trace closes both rows: it is the upper word trace times the
+    conjugated word trace of $C$, summed over the five physical configurations.
 \end{proof}
 
 \begin{lemma}[Wall mixed-map bounds]
@@ -63,9 +63,9 @@
 \end{lemma}
 \begin{proof}
     \leanok
- Write $W_n$ for the mixed map of the right wall on $n$ sites and
- $E_{XC}$, $\mathcal R_C$ for the one-site maps of $X$ and $R$ against $C$.
- Splitting off the first site, respectively the last site, gives
+    Write $W_n$ for the mixed map of the right wall on $n$ sites and
+    $E_{XC}$, $\mathcal R_C$ for the one-site maps of $X$ and $R$ against $C$.
+    Splitting off the first site, respectively the last site, gives
     \begin{tnmath}
         \begin{align*}
             W_{n+1} & = E_{AC}\circ W_n+\mathcal R_C\circ E_{BC}^n
@@ -98,7 +98,7 @@
         \qquad |\langle M(B),\phi_N\rangle|\le C_Bz_B^N
         \qquad (N>0).
     \end{align}
- In particular, both overlaps tend to zero as $N\to\infty$.
+    In particular, both overlaps tend to zero as $N\to\infty$.
 \end{lemma}
 \begin{proof}
     \leanok

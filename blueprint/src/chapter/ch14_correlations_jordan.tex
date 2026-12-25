@@ -126,20 +126,20 @@ the following all-separation expansions restore.
 \begin{proof}
     \leanok
     \uses{lem:ldp_normal_gauge_reduction,thm:physical_correlator_gauge}
- Let $B$ be the trace-preserving gauge representative and put
- \begin{tnmath}
-  \[ \tn{ B } = \tn{ U & A & U^{-1} } \qquad\qquad
-   \tn{ (\rho^L \\ } = \tn{ ( & U \\ & \bar U } \qquad\qquad
-   \tn{ \rho^R) \\ } = \tn{ U^{-1} & \rho_B) \\ \bar U^{-1} & }. \]
- \end{tnmath}
- Congruence preserves positivity and trace cyclicity the normalization. For an
- operator $O$ on a finite block
- \begin{tnmath}
-  \[ \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }
-   = \tn{ ( & U & A : down[heavy] & U^{-1} & \rho_B) \\ & & O & & \\ & \bar U & \bar A : up[heavy] & \bar U^{-1} & }
-   = \tn{ ( & B : down[heavy] & \rho_B) \\ & O & \\ & \bar B : up[heavy] & }, \]
- \end{tnmath}
- and the same cancellation holds for two insertions.
+    Let $B$ be the trace-preserving gauge representative and put
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ U & A & U^{-1} } \qquad\qquad
+            \tn{ (\rho^L \\ } = \tn{ ( & U \\ & \bar U } \qquad\qquad
+            \tn{ \rho^R) \\ } = \tn{ U^{-1} & \rho_B) \\ \bar U^{-1} & }. \]
+    \end{tnmath}
+    Congruence preserves positivity and trace cyclicity the normalization. For an
+    operator $O$ on a finite block
+    \begin{tnmath}
+        \[ \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }
+            = \tn{ ( & U & A : down[heavy] & U^{-1} & \rho_B) \\ & & O & & \\ & \bar U & \bar A : up[heavy] & \bar U^{-1} & }
+            = \tn{ ( & B : down[heavy] & \rho_B) \\ & O & \\ & \bar B : up[heavy] & }, \]
+    \end{tnmath}
+    and the same cancellation holds for two insertions.
 \end{proof}
 
 \begin{lemma}[Jordan-aware physical spectral expansion for normal tensors]
@@ -160,7 +160,7 @@ the following all-separation expansions restore.
     eigenvalue of $A$ with $|\mu|<1$, and $t(n)=0$ for $n\ge D^2$.
     A single canonical representative $B$ gives all Jordan indices:
     $\deg p_\mu$ is strictly below the stabilization index of the generalized
- $\mu$-eigenspace of its complementary transfer map.
+    $\mu$-eigenspace of its complementary transfer map.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -190,7 +190,7 @@ remaining eigenvalues satisfy $|\mu|<1$. The fixed matrices may be singular.
     For $\ell,\rho\in\MD$, the left-right rank-one map
     $P_{\ell,\rho}\colon\MD\to\MD$ is defined by
     \begin{tnmath}
-  \[ P_{\ell,\rho} = \tn{ \rho) & (\ell \\ & }, \qquad\qquad P_{\ell,\rho}(Z) = \tr(\ell Z)\,\rho. \]
+        \[ P_{\ell,\rho} = \tn{ \rho) & (\ell \\ & }, \qquad\qquad P_{\ell,\rho}(Z) = \tr(\ell Z)\,\rho. \]
     \end{tnmath}
 \end{definition}
 
@@ -201,16 +201,16 @@ remaining eigenvalues satisfy $|\mu|<1$. The fixed matrices may be singular.
     \uses{def:transfer_map}
     Let $A$ be an MPS tensor whose transfer map $\E_A$ satisfies
     $\dim_{\C} G_1(\E_A)=1$. There exist matrices $\ell,\rho\in\MD$ such that
- \begin{tnmath}
-  \begin{align}
-   \tn{ (\ell & A \\ & \bar A } & = \tn{ (\ell \\ }, &
-   \tn{ A & \rho) \\ \bar A & } & = \tn{ \rho) \\ }, &
-   \tn{ (\ell & \rho) \\ & } & = 1,
-   \label{eq:corr_simple_fixed_pair}
-  \end{align}
- \end{tnmath}
- that is, $\E_A^*(\ell)=\ell$ for the trace-adjoint transfer map $\E_A^*$,
- $\E_A(\rho)=\rho$ and $\tr(\ell\rho)=1$.
+    \begin{tnmath}
+        \begin{align}
+            \tn{ (\ell & A \\ & \bar A } & = \tn{ (\ell \\ }, &
+            \tn{ A & \rho) \\ \bar A & } & = \tn{ \rho) \\ }, &
+            \tn{ (\ell & \rho) \\ & } & = 1,
+            \label{eq:corr_simple_fixed_pair}
+        \end{align}
+    \end{tnmath}
+    that is, $\E_A^*(\ell)=\ell$ for the trace-adjoint transfer map $\E_A^*$,
+    $\E_A(\rho)=\rho$ and $\tr(\ell\rho)=1$.
     Any other pair $(\ell',\rho')$ satisfying
     (\ref{eq:corr_simple_fixed_pair}) has the form
     $(\ell',\rho')=(c^{-1}\ell,c\rho)$ for a unique nonzero scalar $c\in\C$.
@@ -234,8 +234,8 @@ remaining eigenvalues satisfy $|\mu|<1$. The fixed matrices may be singular.
     In particular, $\tr(\ell\rho)=\pi(\rho)=1$. Because $Z-P(Z)\in W$ and
     $\E_A(W)\subseteq W$, we have $P(\E_A(Z))=P(P(Z)+\E_A(Z-P(Z)))=P(Z)$, so
     \begin{tnmath}
-  \[ \tr(\E_A^*(\ell)Z) = \tn{ (\ell & A & Z) \\ & \bar A & } = \pi(\E_A(Z)) = \pi(Z)
-   = \tn{ (\ell & Z) \\ & } \]
+        \[ \tr(\E_A^*(\ell)Z) = \tn{ (\ell & A & Z) \\ & \bar A & } = \pi(\E_A(Z)) = \pi(Z)
+            = \tn{ (\ell & Z) \\ & } \]
     \end{tnmath}
     for all $Z\in\MD$, whence $\E_A^*(\ell)=\ell$.
 
@@ -259,16 +259,16 @@ remaining eigenvalues satisfy $|\mu|<1$. The fixed matrices may be singular.
     Let $(\ell,\rho)$ satisfy (\ref{eq:corr_simple_fixed_pair}) and set
     $P=P_{\ell,\rho}$. For every pair of finite-support physical operators $X$
     and $Y$ and every separation $n\ge 0$,
- \begin{tnmath}
-  \begin{align}
-   C_{\ell,\rho}^A(X,Y;n)
-   & = \tn{ (\ell & A : down[heavy] \\ & X \\ & \bar A : up[heavy] }\;
-   \biggl(\ \tn{ A \\ \bar A } - \tn{ \rho) & (\ell \\ & }\ \biggr)^{\!n} \notag \\
-   & \qquad\cdot\biggl(\ \tn{ A : down[heavy] & \rho) \\ Y & \\ \bar A : up[heavy] & }
-    - \tn{ \rho) & (\ell & A : down[heavy] & \rho) \\ & & Y & \\ & & \bar A : up[heavy] & }\ \biggr).
-   \label{eq:corr_sub_proj_pow}
-  \end{align}
- \end{tnmath}
+    \begin{tnmath}
+        \begin{align}
+            C_{\ell,\rho}^A(X,Y;n)
+            & = \tn{ (\ell & A : down[heavy] \\ & X \\ & \bar A : up[heavy] }\;
+            \biggl(\ \tn{ A \\ \bar A } - \tn{ \rho) & (\ell \\ & }\ \biggr)^{\!n} \notag \\
+            & \qquad\cdot\biggl(\ \tn{ A : down[heavy] & \rho) \\ Y & \\ \bar A : up[heavy] & }
+                - \tn{ \rho) & (\ell & A : down[heavy] & \rho) \\ & & Y & \\ & & \bar A : up[heavy] & }\ \biggr).
+            \label{eq:corr_sub_proj_pow}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok

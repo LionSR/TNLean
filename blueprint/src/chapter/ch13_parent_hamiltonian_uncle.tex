@@ -69,26 +69,26 @@ one scalar need not be a similarity transformation.
     \leanok
     Let $A_i,B_i$ be square virtual blocks, and let $P_i,Q_i,R_i,L_i$ be
     arbitrary perturbation blocks of the matching sizes. Define
- \begin{align}
-  C_i(\varepsilon) & =
-  \begin{pmatrix}A_i+\varepsilon P_i & \varepsilon R_i     \\
-   \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
-  \label{eq:uncle_perturbation}
- \end{align}
- and let $U_{ij}$ have the blocks
- \begin{tnmath}
-  \begin{align}
-   (U_{ij})_{11} & = \tn{ A : up=i & A : up=j }, & (U_{ij})_{12} & = \tn{ A : up=i & R : up=j } + \tn{ R : up=i & B : up=j }, \notag \\
-   (U_{ij})_{21} & = \tn{ L : up=i & A : up=j } + \tn{ B : up=i & L : up=j }, & (U_{ij})_{22} & = \tn{ B : up=i & B : up=j }.
-   \label{eq:uncle_explicit_tensor}
-  \end{align}
- \end{tnmath}
- The regular interpolant $U(\varepsilon)$ has diagonal blocks
- $(A_i+\varepsilon P_i)(A_j+\varepsilon P_j)+\varepsilon^2R_iL_j$
- and $(B_i+\varepsilon Q_i)(B_j+\varepsilon Q_j)+\varepsilon^2L_iR_j$;
- its off-diagonal blocks are those of $U$ plus respectively
- $\varepsilon(P_iR_j+R_iQ_j)$ and
- $\varepsilon(L_iP_j+Q_iL_j)$. In particular $U(0)=U$.
+    \begin{align}
+        C_i(\varepsilon) & =
+        \begin{pmatrix}A_i+\varepsilon P_i & \varepsilon R_i     \\
+            \varepsilon L_i     & B_i+\varepsilon Q_i\end{pmatrix},
+        \label{eq:uncle_perturbation}
+    \end{align}
+    and let $U_{ij}$ have the blocks
+    \begin{tnmath}
+        \begin{align}
+            (U_{ij})_{11} & = \tn{ A : up=i & A : up=j }, & (U_{ij})_{12} & = \tn{ A : up=i & R : up=j } + \tn{ R : up=i & B : up=j }, \notag \\
+            (U_{ij})_{21} & = \tn{ L : up=i & A : up=j } + \tn{ B : up=i & L : up=j }, & (U_{ij})_{22} & = \tn{ B : up=i & B : up=j }.
+            \label{eq:uncle_explicit_tensor}
+        \end{align}
+    \end{tnmath}
+    The regular interpolant $U(\varepsilon)$ has diagonal blocks
+    $(A_i+\varepsilon P_i)(A_j+\varepsilon P_j)+\varepsilon^2R_iL_j$
+    and $(B_i+\varepsilon Q_i)(B_j+\varepsilon Q_j)+\varepsilon^2L_iR_j$;
+    its off-diagonal blocks are those of $U$ plus respectively
+    $\varepsilon(P_iR_j+R_iQ_j)$ and
+    $\varepsilon(L_iP_j+Q_iL_j)$. In particular $U(0)=U$.
 \end{definition}
 
 \begin{lemma}[Injective perturbations give injective uncle tensors]
@@ -215,14 +215,14 @@ for fixed $A,B,R,L$.
 \begin{proof}
     \leanok
     \uses{lem:parent_interaction_es_kernel,lem:mpv_mem_chain_ground_space}
- A boundary matrix supported on one diagonal block pairs with $U_{ij}$ as
- $\operatorname{tr}(A_iA_jX)$ or $\operatorname{tr}(B_iB_jX)$, so both parent
- spaces lie in $\ker h'_P$:
- \begin{tnmath}
-  \[ \tn{ h'_P & \\ A & A } = 0, \qquad\quad \tn{ h'_P & \\ B & B } = 0 \]
- \end{tnmath}
- Hence each $(h'_P)_{i,i+1}$ annihilates a vector satisfying the parent
- constraints of either sector, and so does their sum $H'_P$.
+    A boundary matrix supported on one diagonal block pairs with $U_{ij}$ as
+    $\operatorname{tr}(A_iA_jX)$ or $\operatorname{tr}(B_iB_jX)$, so both parent
+    spaces lie in $\ker h'_P$:
+    \begin{tnmath}
+        \[ \tn{ h'_P & \\ A & A } = 0, \qquad\quad \tn{ h'_P & \\ B & B } = 0 \]
+    \end{tnmath}
+    Hence each $(h'_P)_{i,i+1}$ annihilates a vector satisfying the parent
+    constraints of either sector, and so does their sum $H'_P$.
 \end{proof}
 
 \begin{lemma}[Local conditions for the uncle kernel]

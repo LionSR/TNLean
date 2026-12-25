@@ -46,18 +46,8 @@ order~\cite{PerezGarcia2008StringOrder,Schuch2011Phases,Cirac2021Matrix}.
     \end{tnmath}
 \end{definition}
 
-On a ring the virtual indices are closed by the trace, whereas on an open
+On a ring the virtual indices are closed by the trace; on an open
 chain the two end spins remain as boundary data.
-Lemma~\ref{thm:aklt_review_pauli_form} and
-Lemma~\ref{lem:aklt_review_gauge_bridge} relate this singlet-bond
-presentation to its Pauli form and to the normalized Clebsch--Gordan
-representative, while Lemma~\ref{thm:aklt_review_symmetries} and Theorem~\ref{thm:aklt_review_spt} establish its normality, on-site symmetry, and
-projective virtual action. For the normalized representative,
-Lemma~\ref{thm:aklt_correlation_length} evaluates the correlation length
-to $1/\log 3$. Finally, Lemma~\ref{thm:aklt_review_parent_hamiltonian}
-characterizes the unique periodic ground state of the two-site parent
-Hamiltonian, and Lemma~\ref{thm:aklt_open_ground_space} identifies its
-four-dimensional open-boundary ground space.
 
 \begin{lemma}[Matrices of the singlet-bond AKLT tensor]\label{lem:aklt_review_matrices}
     \lean{MPSTensor.akltTensorRMP_zero, MPSTensor.akltTensorRMP_one,
@@ -137,7 +127,7 @@ four-dimensional open-boundary ground space.
     (\ref{eq:aklt_review_basis}). The tensor (\ref{eq:aklt_review_tensor})
     expressed in this basis, that is, the tensor
     \begin{tnmath}
-        \[ B^{a} = \sum_{s}\overline{U_{sa}}\,A^{s} = \tn{ U^\dagger : gate, yellow, up=a \\ A } \]
+        \[ B^{a} = \tn{ U^\dagger : gate, yellow, up=a \\ A } \]
     \end{tnmath}
     obtained by rotating the physical index by $U^{\dagger}$, is
     \begin{align}
@@ -181,13 +171,8 @@ four-dimensional open-boundary ground space.
             & A^2                            & = -\frac{\sqrt{2}}{\sqrt{3}} \ketbra{1}{0}.
         \notag
     \end{align}
-    Here $\sigma_z = \ketbra{0}{0} - \ketbra{1}{1}$, so equivalently
-    $A^1 = \frac{1}{\sqrt{3}} \sigma_+$ and
-    $A^2 = -\frac{1}{\sqrt{3}} \sigma_-$ for
-    $\sigma_+ = \sqrt{2} \ketbra{0}{1}$ and
-    $\sigma_- = \sqrt{2} \ketbra{1}{0}$. By
-    Lemma~\ref{lem:aklt_review_gauge_bridge}, this normalized representative
-    is a rescaled virtual gauge of the singlet-bond tensor of
+    By Lemma~\ref{lem:aklt_review_gauge_bridge} it is a rescaled virtual gauge of
+    the singlet-bond tensor of
     Definition~\ref{def:aklt_tensor_review}; its matrices are the
     Clebsch--Gordan coefficients coupling spin-$1$ and spin-$\tfrac12$ to
     spin-$\tfrac12$.
@@ -458,16 +443,10 @@ four-dimensional open-boundary ground space.
     \lean{MPSTensor.akltBlockedZ2Z2Action}
     \leanok
     \uses{thm:aklt_z2z2_symmetric,def:blocked_tensor}
-    The length-$2$ blocked on-site action of $\Z_2 \times \Z_2$ on the
-    $9$-dimensional blocked physical space is the Kronecker square
-    $g \longmapsto P_g \otimes P_g$ of the single-site spin-$1$
-    $\pi$-rotation representation $P_g$ that implements the symmetry of
-    Lemma~\ref{thm:aklt_z2z2_symmetric}. Identifying the blocked physical
-    index with the pair of single-site indices, the entry of
-    $P_g \otimes P_g$ at $(i_1 i_2, j_1 j_2)$ is the product
-    $(P_g)_{i_1 j_1}(P_g)_{i_2 j_2}$ over the two grouped sites. This is the
-    on-site action that makes the blocked twist agree with blocking the
-    single-site twist.
+    The blocked on-site action of $\Z_2 \times \Z_2$ on the
+    $9$-dimensional blocked physical space is $g \longmapsto P_g \otimes P_g$,
+    with the single-site spin-$1$ $\pi$-rotation representation $P_g$ of
+    Lemma~\ref{thm:aklt_z2z2_symmetric}.
 \end{definition}
 
 \begin{lemma}[The blocked AKLT tensor is injective]\label{thm:aklt_blocked_injective}
@@ -488,26 +467,19 @@ four-dimensional open-boundary ground space.
     \lean{MPSTensor.aklt_blocked_isOnSiteSymmetric_Z2Z2}
     \leanok
     \uses{def:aklt_blocked,def:aklt_blocked_z2z2_action,def:on_site_symmetric,thm:aklt_z2z2_symmetric}
-    Under the blocked $\Z_2 \times \Z_2$ action of
-    Definition~\ref{def:aklt_blocked_z2z2_action}, where each group element
-    acts by the Kronecker square $P_g \otimes P_g$ of the single-site spin-$1$
-    $\pi$-rotation $P_g$, the length-$2$ blocked AKLT tensor is on-site
-    symmetric.
+    Under the action $P_g \otimes P_g$ of
+    Definition~\ref{def:aklt_blocked_z2z2_action} the length-$2$ blocked AKLT
+    tensor is on-site symmetric.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:aklt_z2z2_symmetric}
-    Writing $A$ for the single-site tensor and $A^{[2]}$ for its length-$2$
-    blocking, twisting the blocked tensor by $P_g \otimes P_g$ equals blocking
-    the twisted single-site tensor $A^{P_g}$,
+    Twisting the blocked tensor $A^{[2]}$ is blocking the twisted tensor $A^{P_g}$,
     \begin{tnmath}
         \[ \tn{ P_g\otimes P_g : gate, yellow, up[heavy], down[heavy] \\ A^{[2]} : up[heavy] } = \tn{ P_g & P_g \\ A & A }. \]
     \end{tnmath}
-    Since the single-site tensor is symmetric, $A^{P_g}$ has
-    the same matrix product vector family as $A$
-    (Lemma~\ref{thm:aklt_z2z2_symmetric}), and blocking preserves the matrix
-    product vector family, so $(A^{[2]})^{P_g \otimes P_g}$ has the same matrix
-    product vector family as $A^{[2]}$.
+    By Lemma~\ref{thm:aklt_z2z2_symmetric}, $A^{P_g}$ has the same matrix product
+    vector family as $A$, and blocking preserves equality of these families.
 \end{proof}
 
 \begin{lemma}[The single-site $\Z_2 \times \Z_2$ action is unitary]\label{thm:aklt_unitary_z2z2}
@@ -598,29 +570,13 @@ four-dimensional open-boundary ground space.
     (Lemma~\ref{thm:aklt_blocked_z2z2_symmetric}), and each group element acts
     by a real symmetric involutive matrix, hence unitarily. The maximally mixed
     state $\Lambda = \tfrac{1}{2}\Id$ is positive definite and has trace~$1$.
-    The single-site AKLT matrices satisfy
-    $\sum_i A^i(A^i)^\dagger = \Id$ and
-    $\sum_i (A^i)^\dagger A^i = \Id$. These identities propagate to the
-    length-$2$ blocked tensor $A^{[2]}$, whose matrices are the products
-    $A^{i_1}A^{i_2}$. In particular, the blocked transfer map is unital:
-    \begin{align}
-        \E_{A^{[2]}}(\Id)
-         & = \sum_{i_1,i_2}
-        A^{i_1}A^{i_2}(A^{i_2})^\dagger(A^{i_1})^\dagger
-        = \Id,
-        \label{eq:aklt_blocked_unital} \\
-        \E_{A^{[2]}}^\dagger(\Lambda)
-         & = \sum_{i_1,i_2}
-        (A^{i_2})^\dagger(A^{i_1})^\dagger
-        \Lambda A^{i_1}A^{i_2}
-        = \Lambda.
-        \label{eq:aklt_blocked_adjoint_fixed}
-    \end{align}
-    Identity~(\ref{eq:aklt_blocked_unital}) sums the right-canonical relation
-    $\sum_i A^i(A^i)^\dagger = \Id$ over the inner letter and then the outer;
-    (\ref{eq:aklt_blocked_adjoint_fixed}) sums the left-canonical relation
-    $\sum_i (A^i)^\dagger A^i = \Id$ over the outer letter and then the inner,
-    using $\Lambda = \tfrac{1}{2}\Id$. Applying
+    The single-site matrices are right- and left-canonical, so for the blocked
+    tensor
+    \begin{tnmath}
+        \[ \tn{ A & A & ) \\ \bar A & \bar A & } = \tn{ A & ) \\ \bar A & } = \tn{ ) \\ }, \qquad\qquad
+            \tn{ ( & A & A \\ & \bar A & \bar A } = \tn{ ( & A \\ & \bar A } = \tn{ ( \\ }: \]
+    \end{tnmath}
+    its transfer map is unital and its adjoint fixes $\Lambda=\tfrac12\Id$. Applying
     Theorem~\ref{thm:has_string_order_of_symmetric_injective} yields virtual-boundary
     nondecay for every $g$.
 \end{proof}
@@ -631,10 +587,9 @@ four-dimensional open-boundary ground space.
     \uses{def:mps_tensor}
     The Cartesian presentation of the AKLT tensor has $d = 3$, $D = 2$, and
     $A^x = \sigma_x$, $A^y = \sigma_y$, $A^z = \sigma_z$, the three Pauli
-    matrices. Used as the rotationally covariant presentation in
-    \cite{Cirac2021Matrix} (around line~1159), it expresses the AKLT tensor of
+    matrices, as in \cite{Cirac2021Matrix} (around line~1159). It is the tensor of
     Definition~\ref{def:aklt_tensor} in the Cartesian basis of the spin-$1$
-    site rather than the $\ket{m}$ basis.
+    site.
 \end{definition}
 
 \begin{lemma}[The spin-$\tfrac12$ cover is surjective onto $\mathrm{SO}(3)$]\label{thm:su2_so3_surjective}
@@ -833,15 +788,13 @@ four-dimensional open-boundary ground space.
     For every rotation $R_0 \in \mathrm{SO}(3)$ and every unitary matrix
     $V \in \mathrm{U}(2)$, the projective class $[V] \in \mathrm{PU}(2)$ equals
     $\rho_{\mathrm{AKLT}}(R_0)$ if and only if $V$ intertwines the defining
-    spin-$1$ action of $R_0$ on the Cartesian AKLT tensor for every
+    spin-$1$ action of $R_0$ on the Cartesian AKLT tensor $A^i=\sigma_i$, for every
     $i \in \{0,1,2\}$:
-    \begin{align}
-        \sum_{j=0}^2 (R_0)_{ij}\,\sigma_j & = V^\dagger \sigma_i V.
-        \label{eq:aklt_virtual_intertwine}
-    \end{align}
-    In a picture, with the tensor $A^i=\sigma_i$,
     \begin{tnmath}
-        \[ \tn{ R_0 : up=i \\ A } = \tn{ V^\dagger : matrix, red & A : up=i & V : matrix, red }. \]
+        \begin{align}
+            \tn{ R_0 : up=i \\ A } & = \tn{ V^\dagger : matrix, red & A : up=i & V : matrix, red }.
+            \label{eq:aklt_virtual_intertwine}
+        \end{align}
     \end{tnmath}
 \end{lemma}
 \begin{proof}
@@ -932,7 +885,7 @@ four-dimensional open-boundary ground space.
     For every $g\in\Z_2\times\Z_2$, the twist of the tensor $A$ of
     Definition~\ref{def:aklt_tensor_review} by $g$ satisfies
     \begin{tnmath}
-        \[ \sum_j (P_g)_{ij}A^{j}\,X_g = \tn{ P_g : up=i & \\ A & X_g } = \tn{ X_g & A : up=i } = X_g\,A^{i}, \]
+        \[ \tn{ P_g : up=i & \\ A & X_g } = \tn{ X_g & A : up=i }, \]
     \end{tnmath}
     where $X_g$ is the projective
     representation generated by $i\sigma_y$ and $\sigma_z$. By
@@ -1000,27 +953,22 @@ four-dimensional open-boundary ground space.
 \subsection{Correlation length}\label{subsec:aklt_correlation_length}
 %% ===================================================================
 
-The AKLT state is the canonical example of a finite correlation length,
-originally evaluated by Affleck, Kennedy, Lieb, and
-Tasaki~\cite{AKLT1987Rigorous,AKLT1988ValenceBond} and Fannes, Nachtergaele, and
-Werner~\cite{Fannes1992Finitely}. Its transfer map has leading eigenvalue $1$
-and a single subleading eigenvalue $-\tfrac13$ of multiplicity three; the three
-Pauli matrices are the subleading eigenvectors and the identity is the leading
-one. The subleading modulus $\tfrac13$ gives the correlation length
-$\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
+The transfer map of the AKLT state has leading eigenvalue $1$, with eigenvector
+$\Id$, and the eigenvalue $-\tfrac13$ on the three Pauli matrices. Hence its
+correlation length is $\xi = 1/\log 3$, first evaluated in
+\cite{AKLT1987Rigorous,AKLT1988ValenceBond} and~\cite{Fannes1992Finitely}.
 
 \begin{lemma}[Complex square of a real square root]
     \label{lem:complex_ofreal_sqrt_sq}
     \lean{Complex.ofReal_sqrt_sq}
     \leanok
-    If $x\geq 0$, then the complex coercion of its real square root satisfies
-    $((\sqrt{x}:\mathbb R):\mathbb C)^2=x$.
+    If $x\geq 0$, then its real square root, regarded as a complex number,
+    satisfies $(\sqrt{x})^2=x$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Commuting the real-to-complex embedding with squaring reduces the claim to
-    the real identity $(\sqrt{x})^2=x$.
+    The embedding of $\mathbb R$ into $\mathbb C$ commutes with squaring.
 \end{proof}
 
 \begin{lemma}[Pauli eigenvectors of the AKLT transfer map]\label{thm:aklt_pauli_eigenvectors}
@@ -1031,7 +979,7 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
     Each of the three Pauli matrices $\sigma_x$, $\sigma_y$, $\sigma_z$ is an
     eigenvector of the AKLT transfer map with eigenvalue $-\tfrac13$:
     \begin{tnmath}
-        \[ \E_A(\sigma_k) = \tn{ A & \sigma_k) \\ \bar A & } = -\tfrac13\; \tn{ - & \sigma_k) \\ - & } = -\tfrac13\,\sigma_k, \qquad k\in\{x,y,z\}. \]
+        \[ \tn{ A & \sigma_k) \\ \bar A & } = -\tfrac13\; \tn{ - & \sigma_k) \\ - & }, \qquad k\in\{x,y,z\}. \]
     \end{tnmath}
 \end{lemma}
 
@@ -1091,12 +1039,10 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
 \subsection{Commuting-projector recovery and open-box AKLT collar width}\label{subsec:aklt_open_recovery}
 %% ===================================================================
 
-For a commuting-projector parent Hamiltonian whose ground projector factors across
-a collar region $C$ separating $A$ and $D$, a support-completed Petz channel on
-$C$ reconstructs the global ground projector exactly and yields a fixed-marginal
-max-information area law. By contrast, stacking $b$ capped open AKLT chains in
-parallel produces a uniformly gapped, finite-range, bounded-degree family whose
-global recovery from a collar of bulk width $N$ still requires
+If the ground projector of a commuting-projector parent Hamiltonian factors across
+a collar region $C$ separating $A$ and $D$, a channel on $C$ reconstructs it
+exactly, which gives an area law for the max-information. For $b$ parallel capped
+open AKLT chains, by contrast, recovery from a collar of width $N$ needs
 $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one.
 
 \begin{tntensors}
@@ -1235,13 +1181,12 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     \leanok
     \uses{def:fixed_marginal_max_info,def:projector_petz_recovery}
     Let $A, C, D$ be finite index sets, and let $E \in M_{A \times C}(\C)$ and
-    $F \in M_{C \times D}(\C)$ satisfy $F \ge 0$, $F^2 = F$, and
-    $(E \otimes \Id_D)(\Id_A \otimes F) = (\Id_A \otimes F)(E \otimes \Id_D)$.
-    With one line for each of $A$, $C$ and $D$,
+    $F \in M_{C \times D}(\C)$ satisfy $F \ge 0$, $F^2 = F$, and, with one line for
+    each of $A$, $C$ and $D$,
     \begin{tnmath}
-        \[ P = \tn{ E & & | \\ | & F & } = \tn{ | & F & \\ E & & | }. \]
+        \[ P := \tn{ E & & | \\ | & F & } = \tn{ | & F & \\ E & & | }. \]
     \end{tnmath}
-    For $P = (E \otimes \Id_D)(\Id_A \otimes F)$, every
+    Then every
     $\sigma_0 \in M_{C \times D}(\C)$ satisfies
     \begin{align}
         (\id_A \otimes \mc{R}_{F,\sigma_0})(P_{AC})
@@ -1374,7 +1319,7 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     \uses{lem:aklt_cartesian_normalized_transfer}
     The matrices $A_i$ are Hermitian, so for all $M \in \MN{2}$
     \begin{tnmath}
-        \[ W^\dagger X(M) = \sum_iA_i^\dagger MA_i = \tn{ (M & A : down \\ & \bar A : up } = \E(M). \]
+        \[ W^\dagger X(M) = \tn{ (M & A : down \\ & \bar A : up } = \E(M). \]
     \end{tnmath}
     Setting $M = \Id$ and applying $\E(\Id) = \Id$ from
     Lemma~\ref{lem:aklt_cartesian_normalized_transfer} yields $W^\dagger W = \Id$,
@@ -1402,7 +1347,7 @@ $N = \Omega(\log_9 b)$ to keep the purified recovery error bounded away from one
     the reduced matrix on $A \times D$. For $N \in \N$, define the normalized
     capped open AKLT row vector $\psi_N \in \C^{2 \times (3^N \times 2)}$ by
     \begin{tnmath}
-        \[ \psi_N(a, \sigma, b) = \frac{1}{\sqrt{2}}\,(A_{\sigma_0} \cdots A_{\sigma_{N-1}})_{ab} = \frac1{\sqrt2}\; \tn[up={a,\sigma_0,\sigma_{N-1},b}]{ \llcorner & A & \cdots & A & \lrcorner }, \]
+        \[ \psi_N(a, \sigma, b) = \frac1{\sqrt2}\; \tn[up={a,\sigma_0,\sigma_{N-1},b}]{ \llcorner & A & \cdots & A & \lrcorner }, \]
     \end{tnmath}
     with boundary cap density matrix
     $\rho_{AD}^{(N)} = \rho_{AD}(\psi_N) \in M_{2 \times 2}(\C)$. Let

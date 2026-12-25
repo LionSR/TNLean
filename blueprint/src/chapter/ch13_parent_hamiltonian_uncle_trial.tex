@@ -14,8 +14,8 @@ needed for the asymptotic estimates.
     \tndeclare{B}{mps, blue, bond[blue]}
     \tndeclare{R}{mps, orange, right[blue]}                 % the walls between the two blocks
     \tndeclare{L}{mps, orange, left[blue]}
- \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
- \tndeclare{W_L}{mps, orange, left[blue]}
+    \tndeclare{W_R}{mps, orange, right[blue]}               % one wall somewhere in a word
+    \tndeclare{W_L}{mps, orange, left[blue]}
     \tndeclare{h'_P}{gate, green, wide=2}                   % the local uncle projector
 \end{tntensors}
 
@@ -25,12 +25,12 @@ needed for the asymptotic estimates.
         MPSTensor.uncleTwoWallTrial,MPSTensor.uncleTwoWallTrialSource}
     \leanok
     \uses{def:uncle_boundary_space}
- For five consecutive words $u,v,w,x,y$, define the coefficient
- \begin{tnmath}
-  \[ \tn[trace]{ A : up[heavy]=u & W_R : up[heavy]=v & B : up[heavy]=w & W_L : up[heavy]=x & A : up[heavy]=y } \]
- \end{tnmath}
- where $W_R(v)$ and $W_L(x)$ are the sums with one wall $R$, respectively $L$,
- at each position of their words. On a chain of
+    For five consecutive words $u,v,w,x,y$, define the coefficient
+    \begin{tnmath}
+        \[ \tn[trace]{ A : up[heavy]=u & W_R : up[heavy]=v & B : up[heavy]=w & W_L : up[heavy]=x & A : up[heavy]=y } \]
+    \end{tnmath}
+    where $W_R(v)$ and $W_L(x)$ are the sums with one wall $R$, respectively $L$,
+    at each position of their words. On a chain of
     length $6N+1$ with $N\ge1$, choose consecutive segment lengths
     $N,N+1,2N-1,N+1,N$. In coordinates numbered from zero, the first wall
     ranges from $N$ through $2N$, and the second from $4N$ through $5N$.

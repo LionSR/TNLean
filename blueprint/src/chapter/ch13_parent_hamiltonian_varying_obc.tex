@@ -26,10 +26,10 @@ over the first $m$ sites.
         Matrix.rectangularPairBoundary, Matrix.physicalPairParentTerm,
         Matrix.varyingPhysicalParentHamiltonian}
     \leanok
- For an adjacent pair $p,p+1$ let $G_p$ be the space of the vectors
- \begin{tnmath}
-  \[ \tn[trace]{ X & A^{[p]} & A^{[p+1]} }\,, \qquad X\in M_{D_{p+2},D_p}(\mathbb C). \]
- \end{tnmath}
+    For an adjacent pair $p,p+1$ let $G_p$ be the space of the vectors
+    \begin{tnmath}
+        \[ \tn[trace]{ X & A^{[p]} & A^{[p+1]} }\,, \qquad X\in M_{D_{p+2},D_p}(\mathbb C). \]
+    \end{tnmath}
     The local term $h_p$ is the orthogonal projection onto $G_p^\perp$, acting
     on the sites $p,p+1$ and as the identity on the other sites. The parent
     Hamiltonian is $H=\sum_{p=0}^{N-2}h_p$. There is no interaction across the
@@ -48,13 +48,13 @@ over the first $m$ sites.
     only if for every adjacent pair $p,p+1$ there are matrices
     $X_\sigma\in M_{D_{p+2},D_p}(\mathbb C)$ that do not depend on
     $\sigma_p,\sigma_{p+1}$ and satisfy
- \begin{tnmath}
-  \begin{align}
-   \psi(\sigma) & = \tn[trace]{ X_\sigma & A^{[p]} : up=\sigma_p & A^{[p+1]} : up=\sigma_{p+1} }
-   \label{eq:varying_obc_pair_boundary}
-  \end{align}
- \end{tnmath}
- for every $\sigma$.
+    \begin{tnmath}
+        \begin{align}
+            \psi(\sigma) & = \tn[trace]{ X_\sigma & A^{[p]} : up=\sigma_p & A^{[p+1]} : up=\sigma_{p+1} }
+            \label{eq:varying_obc_pair_boundary}
+        \end{align}
+    \end{tnmath}
+    for every $\sigma$.
 \end{lemma}
 \begin{proof}\leanok
     Each $h_p$ is a projection, hence positive, so $H\psi=0$ exactly when
@@ -73,9 +73,9 @@ over the first $m$ sites.
     $M_{D_k,D_{k+1}}(\mathbb C)$. If $\psi$ has the
     form~(\ref{eq:varying_obc_pair_boundary}) at every adjacent pair, then there
     is one matrix $Z\in M_{D_N,D_0}(\mathbb C)$ with
- \begin{tnmath}
-  \[ \psi(\sigma) = \tn[trace]{ Z & A^{[0]} : up=\sigma_0 & \cdots & A^{[N-1]} : up=\sigma_{N-1} } \]
- \end{tnmath}
+    \begin{tnmath}
+        \[ \psi(\sigma) = \tn[trace]{ Z & A^{[0]} : up=\sigma_0 & \cdots & A^{[N-1]} : up=\sigma_{N-1} } \]
+    \end{tnmath}
     for every $\sigma$.
 \end{lemma}
 \begin{proof}\leanok
