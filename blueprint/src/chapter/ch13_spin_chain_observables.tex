@@ -873,6 +873,78 @@ algebra.
 
 \section{Grouping sites into blocks}
 
+Relabelling the on-site alphabets, moving the sites, and collecting sites into
+cells are all given by a map between two sets of sites. For a finite region
+$\Lambda$ of a set of sites $V$ with finite nonempty alphabets
+$(X_v)_{v\in V}$, write $\mathcal A^X_\Lambda$ for the algebra of matrices
+indexed by $\prod_{v\in\Lambda}X_v$, with the inclusions
+$\iota_{\Lambda,\Gamma}(A)=A\otimes\mathbf 1_{\Gamma\setminus\Lambda}$, and
+$\mathcal A^X$ for the norm completion of their union.
+
+\begin{lemma}[Quasi-local algebras and compatible local isomorphisms]
+    \label{lem:qca_equiv_of_local}
+    \lean{SpinSystem.algebraicEquivOfLocal,
+        SpinSystem.quasiLocalEquivOfLocal,
+        SpinSystem.quasiLocalEquivOfLocal_quasiLocalObservable,
+        SpinSystem.quasiLocalEquivOfLocal_range}
+    \leanok
+    \uses{def:completion_star_alg_equiv}
+    Let $R$ be a monotone map from the finite regions of $V$ to those of $W$
+    such that every finite region of $W$ lies in some $R(\Lambda)$. Let
+    $e_\Lambda\colon\mathcal A^X_\Lambda\to\mathcal A^Y_{R(\Lambda)}$ be
+    star-algebra isomorphisms with
+    \begin{align}
+        e_\Gamma\,\iota_{\Lambda,\Gamma}
+         & =\iota_{R(\Lambda),R(\Gamma)}\,e_\Lambda,
+         & \Lambda                                   & \subseteq\Gamma.
+    \end{align}
+    Then there is a star-algebra isomorphism
+    $\Phi\colon\mathcal A^X\to\mathcal A^Y$ which restricts to $e_\Lambda$ on
+    the observables of every finite region $\Lambda$. It restricts to an
+    isomorphism of the algebras of local observables, and maps the observables
+    of $\Lambda$ onto those of $R(\Lambda)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{def:completion_star_alg_equiv}
+    By compatibility, the $e_\Lambda$ define a star homomorphism on the union
+    of the local algebras. It is isometric, since each $e_\Lambda$ is, and
+    surjective, since every finite region of $W$ lies in some $R(\Lambda)$ and
+    $e_\Lambda$ is onto. Both it and its inverse are continuous, so it extends
+    to the completions.
+\end{proof}
+
+\begin{lemma}[Sites as fibres of a map]
+    \label{lem:qca_equiv_of_fibers}
+    \lean{SpinSystem.fiberConfigEquiv,
+        SpinSystem.fiberLocalEquiv,
+        SpinSystem.fiberLocalEquiv_localInclusion,
+        SpinSystem.quasiLocalEquivOfFibers,
+        SpinSystem.quasiLocalEquivOfFibers_range}
+    \leanok
+    \uses{lem:qca_equiv_of_local}
+    Let $\pi\colon W\to V$ be a map with finite fibres, and let
+    $X_v\cong\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in V$. For every finite
+    region $\Lambda$ of $V$ the induced bijection of configurations gives a
+    star-algebra isomorphism
+    $\mathcal A^X_\Lambda\cong\mathcal A^Y_{\pi^{-1}(\Lambda)}$, and these
+    isomorphisms commute with the inclusions of finite regions. They extend to
+    a star-algebra isomorphism $\mathcal A^X\cong\mathcal A^Y$ which maps the
+    observables of $\Lambda$ onto those of $\pi^{-1}(\Lambda)$.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:qca_equiv_of_local}
+    A configuration on $\Lambda$ is a choice of an element of
+    $\prod_{w\in\pi^{-1}(v)}Y_w$ for every $v\in\Lambda$, that is, a
+    configuration on $\pi^{-1}(\Lambda)$. Two configurations on $\Gamma$ agree
+    outside $\Lambda$ exactly when the corresponding ones on
+    $\pi^{-1}(\Gamma)$ agree outside $\pi^{-1}(\Lambda)$, which gives the
+    compatibility with inclusions. Every finite region $\Delta$ of $W$ lies in
+    $\pi^{-1}(\pi(\Delta))$, so
+    Lemma~\ref{lem:qca_equiv_of_local} applies.
+\end{proof}
+
 \begin{definition}[Expansion of a blocked region]
     \label{def:qca_expanded_region}
     \lean{SpinChain.expandedRegion,SpinChain.blockSiteEquiv}
@@ -1075,19 +1147,11 @@ algebra.
 \end{definition}
 
 \begin{proof}\leanok
-    \uses{lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion,thm:qca_algebraic_local_algebra_universal,def:qca_algebraic_local_operator_norm}
-    For $\Lambda\subseteq\Gamma$, the finite commuting square gives
-    \begin{align}
-        \iota_{\widehat\Gamma_L}
-        \mathcal B_{L,\Gamma}(\iota_{\Lambda,\Gamma}(A))
-         & =\iota_{\widehat\Lambda_L}\mathcal B_{L,\Lambda}(A),
-    \end{align}
-    so the finite blocking maps form a compatible family, and the universal
-    property of the direct limit gives the star-algebra homomorphism
-    $\mathcal B_L$.  Every $\mathcal B_{L,\Lambda}$ is an isometry, hence so is
-    $\mathcal B_L$, and $\mathcal B_L$ is injective.  It is surjective because
-    every finite region $\Delta$ lies in the expansion of its block hull, where
-    the finite blocking map is invertible.
+    \uses{lem:qca_equiv_of_local,lem:qca_block_hull_properties,lem:qca_local_blocking_inclusion}
+    The finite blocking maps commute with the inclusions, and every finite
+    region $\Delta$ lies in the expansion of its block hull.
+    Lemma~\ref{lem:qca_equiv_of_local} with $R(\Lambda)=\widehat\Lambda_L$
+    gives $\mathcal B_L$.
 \end{proof}
 
 \begin{lemma}[Algebraic-local blocking formulas and norm]
