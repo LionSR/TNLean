@@ -35,8 +35,7 @@
 \begin{proof}
     \leanok
     \uses{thm:area_law_two_family_entropy,thm:area_law_entropy_dimension}
-    Two-family entropy cancellation gives
-    $S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\varepsilon_i$.
-    Applying the regional dimension bound to $D$ and substituting the two assumed
-    bounds with $\log q\ge0$ proves the claimed inequality.
+    By Theorem~\ref{thm:area_law_two_family_entropy},
+    $S_\Omega(A)\le S_\Omega(D)+\frac12\sum_i\varepsilon_i$, and
+    $S_\Omega(D)\le|D|\log q$ by Lemma~\ref{thm:area_law_entropy_dimension}. Insert the two assumed bounds, with $\log q\ge0$.
 \end{proof}

@@ -2,7 +2,7 @@
     \tndeclare{A,A_1,A_2}{mps, gray}
     \tndeclare{B,B_1,B_2}{mps, blue}
     \tndeclare{X,E_{pq}}{matrix, red}
-    \tndeclare{g}{matrix, green}
+    \tndeclare{g^\top}{matrix, green}
 \end{tntensors}
 \begin{lemma}[Many-leg scalar factorization]%
     \label{thm:peps_piProductFormsScalar}
@@ -29,17 +29,13 @@
     \lean{TNLean.PEPS.twoBlockReciprocalScalarProportional_of_pointwise_mul_eq}
     \leanok
     Let $A_1,A_2,B_1,B_2$ be tensors with nonempty external and shared-boundary
-    configuration spaces, with $A_1$ and $A_2$ injective. If
-    \begin{align}
-        A_1(\eta_1,\mu,\sigma_1)A_2(\eta_2,\nu,\sigma_2)
-         & =
-        B_1(\eta_1,\mu,\sigma_1)B_2(\eta_2,\nu,\sigma_2)
-        \qquad (\forall\,\eta_1,\eta_2,\mu,\nu,\sigma_1,\sigma_2),
-        \label{eq:peps_two_block_pointwise_prod}
-    \end{align}
+    configuration spaces, with $A_1$ and $A_2$ injective. If, for all values of the indices,
     \begin{tnmath}
-        \[ \tn{ A_1 : left=\eta_1, right[heavy]=\mu, up=\sigma_1 }\; \tn{ A_2 : left[heavy]=\nu, right=\eta_2, up=\sigma_2 }
-            = \tn{ B_1 : left=\eta_1, right[heavy]=\mu, up=\sigma_1 }\; \tn{ B_2 : left[heavy]=\nu, right=\eta_2, up=\sigma_2 } \]
+        \begin{equation}
+            \tn{ A_1 : left=\eta_1, right[heavy]=\mu, up=\sigma_1 }\; \tn{ A_2 : left[heavy]=\nu, right=\eta_2, up=\sigma_2 }
+            = \tn{ B_1 : left=\eta_1, right[heavy]=\mu, up=\sigma_1 }\; \tn{ B_2 : left[heavy]=\nu, right=\eta_2, up=\sigma_2 }
+            \label{eq:peps_two_block_pointwise_prod}
+        \end{equation}
     \end{tnmath}
     then there exists $\lambda\in\C^\times$ such that
     $A_1=\lambda B_1$ and $A_2=\lambda^{-1}B_2$.
@@ -66,6 +62,14 @@
     $(E_{ij})_{ab}=\delta_{ia}\delta_{jb}$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{A_1}{block, gray, tall=2, up, left*1, right*2, right_2[heavy]}
+    \tndeclare{B_1}{block, blue, tall=2, up, left*1, right*2, right_2[heavy]}
+    \tndeclare{A_2}{block, gray, tall=2, up, right*1, left*2, left_2[heavy]}
+    \tndeclare{B_2}{block, blue, tall=2, up, right*1, left*2, left_2[heavy]}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{g^\top}{block, green, tall=2, left*2, right*2, left_2[heavy], right_2[heavy]}
+\end{tntensors}
 \begin{lemma}[Generalized two-injective-tensor comparison]%
     \label{thm:peps_twoInjectiveTensorInsertionComparison}
     \lean{TNLean.PEPS.two_injective_tensor_insertion_comparison}
@@ -75,29 +79,13 @@
     \lean{TNLean.PEPS.TwoBlockReciprocalScalarProportional}
     \leanok
         Let $A_1,A_2,B_1,B_2$ be injective tensors sharing a nonempty set
-    $\mathcal B$ of virtual bonds, with nonempty external boundary spaces. For
-    $b\in\mathcal B$ and $X\in\MN{D_b}$, set
-    \begin{align*}
-        C_{A_1,A_2}(b,X;\eta_1,\eta_2,\sigma_1,\sigma_2)
-         & =
-        \sum_{\substack{\mu,\nu \\
-                \mu|_{\mathcal B\setminus\{b\}}
-                =\nu|_{\mathcal B\setminus\{b\}}}}
-        X_{\mu_b,\nu_b}
-        A_1(\eta_1,\mu,\sigma_1)A_2(\eta_2,\nu,\sigma_2),
-    \end{align*}
-    and assume that for all $b,X,\eta_1,\eta_2,\sigma_1,\sigma_2$,
-    \begin{align}
-        C_{A_1,A_2}(b,X;\eta_1,\eta_2,\sigma_1,\sigma_2)
-         & =
-        C_{B_1,B_2}(b,X;\eta_1,\eta_2,\sigma_1,\sigma_2).
-        \label{eq:peps_two_block_inserted_eq}
-    \end{align}
-    In the three-shared-bond case of \cite[Section~3]{Molnar2018NormalPEPS},
-    (\ref{eq:peps_two_block_inserted_eq}) reads, for $X$ on the first of them,
+    $\mathcal B$ of virtual bonds, with nonempty external boundary spaces. Contract each pair over $\mathcal B$ with a matrix
+    $X\in\MN{D_b}$ on one bond $b\in\mathcal B$, the thin line, and assume that for all $b$ and $X$
     \begin{tnmath}
-        \[ \tn{ A_1 : block, tall=3, left_2=\eta_1, left_{1,3}=none, up=\sigma_1 & X & A_2 : block, tall=3, right_2=\eta_2, right_{1,3}=none, up=\sigma_2 \\ & - & \\ & - & }
-            = \tn{ B_1 : block, tall=3, left_2=\eta_1, left_{1,3}=none, up=\sigma_1 & X & B_2 : block, tall=3, right_2=\eta_2, right_{1,3}=none, up=\sigma_2 \\ & - & \\ & - & } \]
+        \begin{equation}
+            \tn{ A_1 & X & A_2 \\ & - : heavy & } = \tn{ B_1 & X & B_2 \\ & - : heavy & }\,.
+            \label{eq:peps_two_block_inserted_eq}
+        \end{equation}
     \end{tnmath}
     Then there exists $\lambda\in\C^\times$ such that $A_1=\lambda B_1$ and
     $A_2=\lambda^{-1}B_2$ \cite[Section~3]{Molnar2018NormalPEPS}.
@@ -108,36 +96,27 @@
     bipartite Schmidt uniqueness \cite[Section~3]{Molnar2018NormalPEPS} to the
     linearly independent families $A_1,A_2,B_1,B_2$ gives an invertible matrix
     $g$ on shared-bond configurations with
-    \begin{align}
-        A_1(\eta_1,\mu,\sigma_1)
-                                                      & =
-        \sum_\nu g_{\mu,\nu}B_1(\eta_1,\nu,\sigma_1), &
-        B_2(\eta_2,\nu,\sigma_2)
-                                                      & =
-        \sum_\mu g_{\mu,\nu}A_2(\eta_2,\mu,\sigma_2).
-        \label{eq:peps_two_block_schmidt_gauge}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ A_1 : right[heavy] } = \tn[bond[heavy]]{ B_1 : left[thin] & g^\top }\,, \qquad
-            \tn{ B_2 : left[heavy] } = \tn[bond[heavy]]{ g^\top & A_2 : right[thin] } \]
+        \begin{equation}
+            \tn{ A_1 \\ } = \tn{ B_1 & g^\top \\ & }\,, \qquad
+            \tn{ B_2 \\ } = \tn{ g^\top & A_2 \\ & }\,.
+            \label{eq:peps_two_block_schmidt_gauge}
+        \end{equation}
     \end{tnmath}
-    Substituting (\ref{eq:peps_two_block_schmidt_gauge}) into
-    (\ref{eq:peps_two_block_inserted_eq}) with $X=E_{p,q}$ on bond $b$ and using
-    linear independence of $B_1$ and $A_2$ gives
-    \begin{align}
-        [\rho_b=q]\,g_{\rho^{b\to p},\nu}
-         & =
-        [\nu_b=p]\,g_{\rho,\nu^{b\to q}}
-        \qquad (\forall\,b,p,q,\nu,\rho),
-        \label{eq:peps_residual_equality}
-    \end{align}
-    where $\rho^{b\to p}$ replaces $\rho_b$ by $p$; that is, $g^\top$ commutes with every matrix on a single bond,
+    For every $X$ on the bond $b$,
     \begin{tnmath}
-        \[ \tn{ g^\top : tall=3 & E_{pq} \\ & - \\ & - } = \tn{ E_{pq} & g^\top : tall=3 \\ - & \\ - & } \]
+        \begin{tnproof}
+            \tn{ B_1 & g^\top & X & A_2 \\ & & - : heavy & }
+            \by{\eqref{eq:peps_two_block_schmidt_gauge}} \tn{ A_1 & X & A_2 \\ & - : heavy & }
+            \by{\eqref{eq:peps_two_block_inserted_eq}} \tn{ B_1 & X & B_2 \\ & - : heavy & }
+            \by{\eqref{eq:peps_two_block_schmidt_gauge}} \tn{ B_1 & X & g^\top & A_2 \\ & - : heavy & & }
+        \end{tnproof}
     \end{tnmath}
-    Evaluating
-    (\ref{eq:peps_residual_equality}) shows $g_{\rho,\nu}=0$ for $\rho\neq\nu$
-    and $g_{\rho^{b\to p},\rho^{b\to p}}=g_{\rho,\rho}$, so $g=\lambda\Id$ with
-    $\lambda\in\C^\times$, and (\ref{eq:peps_two_block_schmidt_gauge}) yields
+    and by linear independence of $B_1$ and $A_2$
+    \begin{tnmath}
+        \[ \tn{ g^\top & X \\ & - : heavy } = \tn{ X & g^\top \\ - : heavy & }\,. \]
+    \end{tnmath}
+    So $g^\top$ commutes with every matrix on a single bond, hence with all matrices on the shared bonds, and
+    $g=\lambda\Id$ with $\lambda\in\C^\times$. By (\ref{eq:peps_two_block_schmidt_gauge}),
     $A_1=\lambda B_1$ and $A_2=\lambda^{-1}B_2$.
-\end{proof}
+    \end{proof}
