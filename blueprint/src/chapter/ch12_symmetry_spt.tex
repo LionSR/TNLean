@@ -2106,6 +2106,45 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:involution_index_of_twice} applies.
 \end{proof}
 
+\begin{lemma}[Kramers pairs in the entanglement spectrum]
+    \label{thm:spt_entanglement_spectrum_kramers}
+    \lean{MPSTensor.two_le_finrank_eigenspace_of_timeReversal, MPSTensor.two_le_finrank_eigenspace_of_reflection}
+    \leanok
+    \uses{def:mps_tensor}
+    Let $\E_A$ be irreducible and let $\Lambda$ be a positive definite matrix
+    with $\E_A^\dagger(\Lambda)=\Lambda$. Every eigenvalue of $\Lambda$ has
+    multiplicity at least two in each of the following cases.
+    \begin{enumerate}
+        \item $P$ and $X$ are unitary, $X\bar X=-\Id$, and
+              $\sum_jP_{ij}\bar A^j=\zeta\,X^\dagger A^iX$ for all $i$, with
+              $|\zeta|=1$.
+        \item $\E_A(\Id)=\Id$ and $(A^i)^{T}=\zeta\,X^{-1}A^iX$ for all $i$, with
+              $X$ invertible and $X^{T}=-X$.
+    \end{enumerate}
+    Thus the entanglement spectrum of a state in a nontrivial phase protected by
+    time reversal or reflection consists of degenerate levels
+    \cite[Section~III.A]{Cirac2021Matrix}.
+\end{lemma}
+
+\begin{proof}\leanok
+    In both cases $X^{T}=-X$ and it suffices that $\Lambda X=X\Lambda^{T}$: if
+    $\Lambda\psi=\mu\psi$, then $X\bar\psi$ is an eigenvector for the same
+    eigenvalue, and it is orthogonal to $\psi$ because $X$ is antisymmetric
+    \cite{QICLean2026Blueprint}.
+
+    For time reversal, the tensor $B^i=\sum_jP_{ij}\bar A^j$ has the adjoint fixed
+    point $\bar\Lambda=\Lambda^{T}$, since $P$ is unitary. As
+    $B^i=\zeta X^\dagger A^iX$, the matrix $X\Lambda^{T}X^\dagger$ is a fixed
+    point of $\E_A^\dagger$ with the trace of $\Lambda$, hence equals $\Lambda$.
+
+    For reflection, transposing $\sum_iA^iA^{i\dagger}=\Id$ gives
+    $\sum_i\overline{A^i}(A^i)^{T}=\Id$. Substituting the symmetry, one obtains
+    $|\zeta|^2\,\E_A^\dagger(M)=M$ for $M=(XX^\dagger)^{-1}$. The adjoint of a
+    unital map preserves the trace, so $|\zeta|=1$ and $\Lambda=aM$ for a scalar
+    $a$. Since $X$ and $X^{-1}$ are antisymmetric, both $MX$ and $XM^{T}$ equal
+    $(X^{-1})^\dagger$.
+\end{proof}
+
 \begin{lemma}[Kramers obstruction]
     \label{thm:kramers_obstruction}
     \lean{MPSTensor.not_timeReversal_gauge_of_mul_map_star_eq_neg_one, MPSTensor.pauliY_mul_map_star, MPSTensor.not_wignerTimeReversal_gauge}

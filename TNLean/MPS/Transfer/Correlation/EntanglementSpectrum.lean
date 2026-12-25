@@ -63,6 +63,9 @@ every eigenspace is the degeneracy the source asserts.
   representation with non-trivial class leaves no one-dimensional eigenspace of `Λ`
 * `MPSTensor.even_finrank_eigenspace_of_anticommuting_gauges` : two anticommuting
   gauges force every eigenspace of `Λ` to have even dimension
+* `MPSTensor.two_le_finrank_eigenspace_of_timeReversal`,
+  `MPSTensor.two_le_finrank_eigenspace_of_reflection` : time reversal or reflection with an
+  antisymmetric virtual gauge makes every eigenvalue of `Λ` degenerate
 * `MPSTensor.twistedTensor_block_eq_gauge` : a virtual gauge of an on-site
   symmetry is also a virtual gauge of the blocked symmetry of the blocked tensor
 
@@ -279,6 +282,141 @@ theorem even_finrank_eigenspace_of_anticommuting_gauges
   Matrix.even_finrank_eigenspace_of_anticommute (Units.isUnit X) (Units.isUnit Y)
     (commute_boundaryState_of_symmetry hIrr hNorm hΛpos hΛfix hu hζ hX)
     (commute_boundaryState_of_symmetry hIrr hNorm hΛpos hΛfix hv hη hY) hXY μ
+
+/-- The entrywise conjugate of a fixed point of the adjoint transfer map is a fixed point
+of that of the entrywise conjugate tensor. -/
+private lemma mapLM_conjTranspose_map_star {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
+    {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ) :
+    Kraus.mapLM (fun i => ((A i).map (starRingEnd ℂ))ᴴ) (Λ.map (starRingEnd ℂ)) =
+      Λ.map (starRingEnd ℂ) := by
+  conv_rhs => rw [← hΛfix]
+  ext a b
+  simp [Matrix.sum_apply, Matrix.mul_apply]
+
+/-- **Kramers pairs in the entanglement spectrum, time reversal.**
+Source: arXiv:2011.12127, §III.A, paragraph "Entanglement spectrum and edge modes"
+(`Papers/2011.12127/TN-Review-main.tex` line 1171): if time reversal acts on the bond by an
+antisymmetric gauge, `ρ = X ρ̄ X†` and every eigenvalue of `ρ` is degenerate.
+
+Here `E` is irreducible, `Λ` is a positive definite fixed point of the adjoint transfer map,
+the on-site part `P` of time reversal is unitary, and `∑ⱼ Pᵢⱼ A*ʲ = ζ X† Aⁱ X` with `|ζ| = 1`
+and `X` unitary with index `X X* = -1`. -/
+theorem two_le_finrank_eigenspace_of_timeReversal
+    {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)}
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A))
+    {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    {P : Matrix α α ℂ} (hP : P * Pᴴ = 1) (X : Matrix.unitaryGroup (Fin D) ℂ)
+    (hX : (X : Matrix (Fin D) (Fin D) ℂ) * (X : Matrix (Fin D) (Fin D) ℂ).map (starRingEnd ℂ) = -1)
+    {ζ : ℂ} (hζ : ‖ζ‖ = 1)
+    (h : ∀ i, ∑ j : α, P i j • (A j).map (starRingEnd ℂ) =
+      ζ • ((X : Matrix (Fin D) (Fin D) ℂ)ᴴ * A i * X))
+    {μ : ℂ} (hμ : Module.End.HasEigenvalue (Matrix.toLin' Λ) μ) :
+    2 ≤ Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ) := by
+  set W : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ)
+  have hW : Wᴴ * W = 1 := Matrix.mem_unitaryGroup_iff'.mp X.property
+  have hΛT : Λ.map (starRingEnd ℂ) = Λᵀ := by
+    conv_rhs => rw [← hΛpos.isHermitian.eq]
+    rfl
+  have hinv : W * Λᵀ * Wᴴ = Λ := by
+    simpa using conjTranspose_mul_mul_eq_of_adjoint_fixedPoints
+      (B := fun i ↦ ∑ j, P i j • (A j).map (starRingEnd ℂ)) (Λ' := Λᵀ) (V := Wᴴ) hIrr hΛpos hΛfix
+      (by rw [mapLM_conjTranspose_unitary_mix _ hP, ← hΛT, mapLM_conjTranspose_map_star hΛfix])
+      (Matrix.trace_transpose Λ) (by simpa using hW) hζ (by simpa using h)
+  -- `X X* = -1` for a unitary `X` means that `X` is antisymmetric.
+  have hanti : Wᵀ = -W := by
+    have h1 : W.map (starRingEnd ℂ) = -Wᴴ := by
+      calc _ = Wᴴ * (W * W.map (starRingEnd ℂ)) := by rw [← Matrix.mul_assoc, hW, Matrix.one_mul]
+        _ = -Wᴴ := by rw [hX, Matrix.mul_neg, Matrix.mul_one]
+    have h2 := congrArg Matrix.conjTranspose h1
+    rw [Matrix.conjTranspose_neg, Matrix.conjTranspose_conjTranspose] at h2
+    rw [← h2]
+    ext; simp
+  refine hΛpos.isHermitian.two_le_finrank_eigenspace_of_antisymmetric_isUnit
+    (Unitary.toUnits X).isUnit ?_ hanti hμ
+  calc Λ * W = W * Λᵀ * (Wᴴ * W) := by rw [← Matrix.mul_assoc, hinv]
+    _ = W * Λᵀ := by rw [hW, Matrix.mul_one]
+
+/-- **Kramers pairs in the entanglement spectrum, reflection.**
+Source: arXiv:2011.12127, §III.A, paragraph "Entanglement spectrum and edge modes"
+(`Papers/2011.12127/TN-Review-main.tex` line 1171), for the reflection symmetry
+`(Aⁱ)ᵀ = ζ X⁻¹ Aⁱ X` with an antisymmetric gauge `X`.
+
+For an irreducible transfer map with `E(1) = 1`, transposing the normalization shows that
+`(X X†)⁻¹` is an eigenvector of the adjoint transfer map, hence a multiple of its positive
+definite fixed point `Λ`. As `X` is antisymmetric, `Λ X = X Λᵀ`, and Kramers' argument
+applies. -/
+theorem two_le_finrank_eigenspace_of_reflection
+    {α : Type*} [Fintype α] {A : MPTensor α (Fin D)}
+    (hIrr : IsIrreducibleMap (Kraus.mapLM A)) (hNorm : Kraus.mapLM A 1 = 1)
+    {Λ : Matrix (Fin D) (Fin D) ℂ} (hΛpos : Λ.PosDef)
+    (hΛfix : Kraus.mapLM (fun i => (A i)ᴴ) Λ = Λ)
+    (X : GL (Fin D) ℂ) (hX : (X : Matrix (Fin D) (Fin D) ℂ)ᵀ = -(X : Matrix (Fin D) (Fin D) ℂ))
+    {ζ : ℂ} (h : ∀ i, (A i)ᵀ =
+      ζ • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * A i * X))
+    {μ : ℂ} (hμ : Module.End.HasEigenvalue (Matrix.toLin' Λ) μ) :
+    2 ≤ Module.finrank ℂ (Module.End.eigenspace (Matrix.toLin' Λ) μ) := by
+  obtain rfl | hD := eq_or_ne D 0
+  · obtain ⟨v, -, hv⟩ := hμ.exists_hasEigenvector
+    exact absurd (Subsingleton.elim v 0) hv
+  have : NeZero D := ⟨hD⟩
+  set S : Matrix (Fin D) (Fin D) ℂ := (X : Matrix (Fin D) (Fin D) ℂ)
+  set T : Matrix (Fin D) (Fin D) ℂ := ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
+  have hST : S * T = 1 := by simp [S, T]
+  have hTS : T * S = 1 := by simp [S, T]
+  have hA1 : ∑ i, A i * (A i)ᴴ = 1 := by simpa [Kraus.transferMap_apply] using hNorm
+  -- The transposed normalization.
+  have hM : (star ζ * ζ) • Kraus.mapLM (fun i ↦ (A i)ᴴ) (Tᴴ * T) = Tᴴ * T := by
+    have h1 : ∑ i, ((A i)ᵀ)ᴴ * (A i)ᵀ = 1 := by
+      have h0 := congrArg Matrix.transpose hA1
+      simp only [Matrix.transpose_sum, Matrix.transpose_mul, Matrix.transpose_one] at h0
+      exact h0
+    have h2 i : ((A i)ᵀ)ᴴ * (A i)ᵀ = (star ζ * ζ) • (Sᴴ * ((A i)ᴴ * (Tᴴ * T) * A i) * S) := by
+      rw [h i]
+      simp only [Matrix.conjTranspose_smul, Matrix.conjTranspose_mul, Matrix.smul_mul,
+        Matrix.mul_smul, smul_smul, Matrix.mul_assoc, mul_comm ζ]
+    simp only [h2, ← Finset.smul_sum, ← Finset.sum_mul, ← Finset.mul_sum] at h1
+    have hTS' : Tᴴ * Sᴴ = 1 := by rw [← Matrix.conjTranspose_mul, hST, Matrix.conjTranspose_one]
+    calc _ = Tᴴ * ((star ζ * ζ) • (Sᴴ * (∑ i, (A i)ᴴ * (Tᴴ * T) * A i) * S)) * T := by
+          rw [Matrix.mul_smul, Matrix.smul_mul, Kraus.transferMap_apply]
+          simp only [Matrix.conjTranspose_conjTranspose]
+          congr 1
+          calc _ = Tᴴ * Sᴴ * (∑ i, (A i)ᴴ * (Tᴴ * T) * A i) * (S * T) := by
+                rw [hTS', hST, Matrix.one_mul, Matrix.mul_one]
+            _ = _ := by simp only [Matrix.mul_assoc]
+      _ = Tᴴ * T := by rw [h1, Matrix.mul_one]
+  have hMpos : (Tᴴ * T).PosDef := Matrix.PosDef.conjTranspose_mul_self T
+    (Matrix.mulVec_injective_of_isUnit (Units.isUnit X⁻¹))
+  -- The adjoint of a unital map preserves the trace, so `|ζ|² = 1`.
+  have hζ : star ζ * ζ = 1 := by
+    have htr : (Kraus.mapLM (fun i ↦ (A i)ᴴ) (Tᴴ * T)).trace = (Tᴴ * T).trace := by
+      rw [Kraus.transferMap_apply, Matrix.trace_sum]
+      calc _ = ∑ i, (Tᴴ * T * (A i * (A i)ᴴ)).trace := Finset.sum_congr rfl fun i _ ↦ by
+            rw [Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc, Matrix.trace_mul_comm,
+              Matrix.mul_assoc]
+        _ = _ := by rw [← Matrix.trace_sum, ← Finset.mul_sum, hA1, Matrix.mul_one]
+    have := congrArg Matrix.trace hM
+    rw [Matrix.trace_smul, htr, smul_eq_mul] at this
+    exact mul_right_cancel₀ hMpos.trace_pos.ne' (by rw [this, one_mul])
+  rw [hζ, one_smul] at hM
+  obtain ⟨a, ha⟩ := eigenvector_eq_smul_of_irreducible_positive (Kraus.mapLM fun i ↦ (A i)ᴴ)
+    (Kraus.isPositiveMap_mapLM _) (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrr) (r := 1)
+    zero_le_one hMpos (by simpa using hM) (by simpa using hΛfix)
+  -- With `X`, its inverse `T` is antisymmetric, so both `T† T X` and `X (T† T)ᵀ` equal `T†`.
+  have hTanti : Tᵀ = -T := by
+    calc Tᵀ = Tᵀ * (S * T) := by rw [hST, Matrix.mul_one]
+      _ = -(Tᵀ * Sᵀ) * T := by rw [hX, Matrix.mul_neg, neg_neg, Matrix.mul_assoc]
+      _ = -T := by rw [← Matrix.transpose_mul, hST, Matrix.transpose_one, Matrix.neg_mul,
+          Matrix.one_mul]
+  have hTH : (Tᴴ)ᵀ = -Tᴴ := by
+    change (Tᵀ)ᴴ = -Tᴴ
+    rw [hTanti, Matrix.conjTranspose_neg]
+  refine hΛpos.isHermitian.two_le_finrank_eigenspace_of_antisymmetric_isUnit
+    X.isUnit ?_ hX hμ
+  change Λ * S = S * Λᵀ
+  rw [ha, Matrix.transpose_smul, Matrix.transpose_mul, hTH, hTanti, Matrix.smul_mul,
+    Matrix.mul_smul, Matrix.mul_assoc, hTS, neg_mul_neg, ← Matrix.mul_assoc, hST,
+    Matrix.mul_one, Matrix.one_mul]
 
 /-- A virtual gauge of an on-site symmetry is also a virtual gauge of the
 Kronecker-power symmetry of the blocked tensor: if the `g`-twist of `A` is
