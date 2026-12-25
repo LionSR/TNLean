@@ -2358,9 +2358,6 @@ public import TNLean.MPS.Transfer.Primitivity.Bounds
 public import TNLean.MPS.Transfer.Primitivity.Definitions
 public import TNLean.MPS.Transfer.Primitivity.Equivalence
 public import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-public import TNLean.MPS.Transfer.Primitivity.InvertibleWordSpan
-public import TNLean.MPS.Transfer.Primitivity.Normal
-public import TNLean.MPS.Transfer.Primitivity.RectangularSpan
 public import TNLean.MPS.Transfer.Primitivity.ShitovBounds
 public import TNLean.MPS.Transfer.Primitivity.Stochastic
 public import TNLean.MPS.Transfer.ReductionExistence

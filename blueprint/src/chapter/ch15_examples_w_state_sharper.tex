@@ -89,36 +89,6 @@
     if $b\le1$, the latter term is zero.
 \end{proof}
 
-\begin{lemma}[Quadratic word-span bound from a nonzero eigenvalue]%
-    \label{lem:w_state_nonzero_eigenvalue_word_span}
-    \lean{Kraus.wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue}
-    \leanok
-    \uses{def:word_span}
-    In the word-span form of the nonzero-eigenvalue bound of
-    \cite[Theorem~6.9(3)]{Wolf2012Quantum}, if $B$ is a tensor of bond
-    dimension $D\ge1$ whose exact word spans equal $\MN{D}$ at all
-    sufficiently large lengths and $S_1(B)$ contains a matrix with a nonzero
-    eigenvalue, then $S_{D^2}(B)=\MN{D}$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Adjoin the matrix $X\in S_1(B)$ with nonzero eigenvalue to the family
-    of letters. This leaves every exact word span unchanged. If $X$ is
-    invertible, the invertible-letter Wielandt bound gives fullness by length
-    $D^2$, and multiplication by $X$ preserves fullness at later lengths.
-    Otherwise, for a nonzero eigenvector $\phi$ of $X$ at a nonzero
-    eigenvalue, all rank-one matrices $\phi\psi^{\mathsf T}$ lie in the
-    word span at length $D^2-D+1$. The vectors obtained from $\phi$ by
-    words of length $D-1$ span the bond space. Multiplying the rank-one
-    matrices on the left by these words gives the full matrix span at
-    length $D^2$:
-    \begin{tnmath}
-        \[ \spn_{\C}\Bigl\{\ \tn{ B : up[heavy]=w & |\phi\rangle & \langle\bar\psi| }\ :\ |w|=D-1,\ \psi\in\C^D\ \Bigr\} = \MN{D},
-            \qquad (D-1)+(D^2-D+1)=D^2. \]
-    \end{tnmath}
-\end{proof}
-
 \begin{lemma}[Cubic bound from a nonzero one-step eigenvalue]%
     \label{thm:w_state_nonzero_eigenvalue_bound}
     \lean{MPSTensor.PGVWC07CanonicalFormData.lt_of_mpv_eq_smul_wIndicator_of_nonzero_eigenvalue}
@@ -140,9 +110,9 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:w_state_asymmetric_bound,lem:w_state_nonzero_eigenvalue_word_span}
+    \uses{thm:w_state_asymmetric_bound,thm:wielandt_case3_one_step_span}
     Positive-length injectivity implies full word span at every larger length,
-    so Lemma~\ref{lem:w_state_nonzero_eigenvalue_word_span} gives injectivity
+    so Lemma~\ref{thm:wielandt_case3_one_step_span} gives injectivity
     at length $D_j^2$ in each block. Since $D_j\le D$, injectivity propagates
     to the common length $L$, and Lemma~\ref{thm:w_state_asymmetric_bound}
     with $b\le D$ yields the stated bound.

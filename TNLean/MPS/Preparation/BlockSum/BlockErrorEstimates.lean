@@ -61,22 +61,20 @@ theorem sum_add_le_mul_exp {κ : Type*} [Fintype κ] {C a : κ → ℝ} {K u η 
 
 /-- **The relative norm of a combination of block states.** In the setting of
 `exists_abs_sum_norm_sq_sum_mpv_sub_le`, a vector `φ = ∑ⱼ βⱼ |φ_N(A_j)⟩` with `β ≠ 0` satisfies
-`|(‖φ‖ / (∑ⱼ |βⱼ|²)^{1/2})² - 1| ≤ K e^{-γ N/ξ}`. -/
+`|(‖φ‖ / (∑ⱼ |βⱼ|²)^{1/2})² - 1| ≤ K |λ₂|ᴺ`. -/
 theorem exists_abs_norm_div_sqrt_sq_sub_one_le
     (hN : ∀ j, Kraus.IsNormal (Aj j)) (hA : ∀ j, IsLeftCanonical (Aj j))
     {σ : (j : Fin b) → Matrix (Fin (Dj j)) (Fin (Dj j)) ℂ} (hσ : ∀ j, (σ j).PosDef)
     (htr : ∀ j, (σ j).trace = 1) (hfix : ∀ j, Kraus.mapLM (Aj j) (σ j) = σ j)
-    {lam₂ : ℂ} (hl : ‖lam₂‖ < 1)
+    {lam₂ : ℂ}
     (hlam : ∀ j μ', Module.End.HasEigenvalue (Kraus.mapLM (Aj j)) μ' →
       μ' ≠ 1 → ‖μ'‖ ≤ ‖lam₂‖)
     (hmix : ∀ j j', j ≠ j' → ∀ μ', Module.End.HasEigenvalue (Kraus.mixedMapLM (Aj j) (Aj j')) μ' →
-      ‖μ'‖ ≤ ‖lam₂‖)
-    {γ : ℝ} (hγ0 : 0 < γ) (hγ : γ < 1) :
+      ‖μ'‖ ≤ ‖lam₂‖) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ β : Fin b → ℂ, β ≠ 0 → ∀ (N : ℕ) (φ : MPVSpace (Fin d) N),
       (∀ s, φ s = ∑ j, β j * mpv (Aj j) s) →
-      |(‖φ‖ / Real.sqrt (∑ j, ‖β j‖ ^ 2)) ^ 2 - 1| ≤
-        K * Real.exp (-γ / correlationLength lam₂) ^ N := by
-  obtain ⟨K, hK, h⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hl hlam hmix hγ0 hγ
+      |(‖φ‖ / Real.sqrt (∑ j, ‖β j‖ ^ 2)) ^ 2 - 1| ≤ K * ‖lam₂‖ ^ N := by
+  obtain ⟨K, hK, h⟩ := exists_abs_sum_norm_sq_sum_mpv_sub_le hN hA hσ htr hfix hlam hmix
   refine ⟨K, hK, fun β hβ N φ hφ => ?_⟩
   have hB : 0 < ∑ j, ‖β j‖ ^ 2 := sum_norm_sq_pos_of_ne_zero hβ
   have h := h _ β (norm_le_sqrt_sum_norm_sq β) N
