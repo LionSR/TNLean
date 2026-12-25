@@ -39,51 +39,14 @@
     The second bound is symmetric, with the roles of the two walls exchanged.
 \end{proof}
 
-\begin{definition}[Globally pinned endpoint trials]
-    \label{def:uncle_pinned_global_trials}
-    \lean{MPSTensor.uncleTrialPinnedGlobalState,
-        MPSTensor.uncleConfigSegment_add,
-        MPSTensor.uncleTwoWallTrial_cast_apply_segments,
-        MPSTensor.norm_uncleTwoWallTrial_cast,
-        MPSTensor.mem_uncleTrialEndpointBonds_iff,
-        MPSTensor.uncleConfigSegment_contiguous_end,
-        MPSTensor.uncleConfigSegment_contiguous_start}
-    \leanok
-    \uses{def:uncle_two_wall_trial,lem:uncle_trial_pinned_endpoint_residuals}
-    For $N>0$, pin the appropriate wall at each of the four endpoint
-    bonds $N-1,2N,4N-1,5N$ on the original chain of length $6N+1$.
-    The five segment lengths are respectively
-    \begin{align}
-        (N,1,3N-1,N+1,N),\quad(2N,1,2N-1,N+1,N),
-    \end{align}
-    \begin{align}
-        (N,N+1,2N-1,1,2N),\quad(N,N+1,3N-1,1,N).
-    \end{align}
-\end{definition}
-
-\begin{lemma}[Restrictions of the pinned endpoint trials]
-    \label{lem:uncle_pinned_global_trial_restrictions}
-    \lean{MPSTensor.withLpMap_cyclicRestrictₗ_pinnedGlobalState_eq}
-    \leanok
-    \uses{def:uncle_pinned_global_trials,lem:uncle_trial_pinned_endpoint_residuals}
-    At each of the four endpoint bonds, every cyclic two-site restriction
-    of the corresponding globally pinned trial is exactly the local pinned
-    endpoint vector, with all exterior words preserved.
-\end{lemma}
-\begin{proof}
-    \leanok
-    In each of the four cases the restriction fixes the configuration
-    outside the endpoint bond. The segment-addition identities identify
-    the remaining coordinates with the five segments of the pinned trial,
-    and the length cast preserves the coefficients.
-\end{proof}
-
 \begin{lemma}[Linear energy of the source trial]
     \label{lem:uncle_trial_linear_energy}
-    \lean{MPSTensor.norm_uncleTrialPinnedGlobalState_sq_le_mul,
+    \lean{MPSTensor.uncleTwoWallTrial_cast_apply_segments,
+        MPSTensor.norm_uncleTwoWallTrial_cast,
+        MPSTensor.norm_uncleTrialPinnedGlobalState_sq_le_mul,
         MPSTensor.re_inner_hamiltonian_uncleInteraction_trial_le_mul}
     \leanok
-    \uses{def:uncle_pinned_global_trials,lem:uncle_pinned_trial_linear_norm,lem:cyclic_restriction_norm_partition,lem:uncle_trial_pinned_endpoint_residuals,lem:uncle_pinned_global_trial_restrictions}
+    \uses{def:uncle_two_wall_trial,lem:uncle_pinned_trial_linear_norm,lem:cyclic_restriction_norm_partition,lem:uncle_trial_pinned_endpoint_residuals}
     Suppose both diagonal transfers are unital, both have faithful
     stationary dual densities, and both mixed transfer spectral radii are
     below one. For arbitrary rectangular walls there is $C>0$ such that
@@ -97,16 +60,15 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Let $\Phi_i$ be the four globally pinned states, $i\in E_N$, and let
-    $\eta_{i,\tau}$ be the local pinned endpoint vectors. Each $\Phi_i$ has
-    squared norm at most $K(N+1)$. By
-    Lemma~\ref{lem:uncle_trial_pinned_endpoint_residuals},
-    Lemma~\ref{lem:uncle_pinned_global_trial_restrictions} and the cyclic
-    restriction norm partition of
+    Let $\Phi_i$, $i\in E_N$, be the four pinned trials of
+    Lemma~\ref{lem:uncle_trial_pinned_endpoint_residuals}. By
+    Lemma~\ref{lem:uncle_pinned_trial_linear_norm} each has squared norm at most
+    $K(N+1)$. By Lemma~\ref{lem:uncle_trial_pinned_endpoint_residuals} and the
+    cyclic restriction norm partition of
     Lemma~\ref{lem:cyclic_restriction_norm_partition},
     \begin{align}
         \operatorname{Re}\langle H'_P\phi_N,\phi_N\rangle
-        \le d^{-2}\sum_{i\in E_N}\sum_\tau\|\eta_{i,\tau}\|^2
+        \le d^{-2}\sum_{i\in E_N}\sum_\tau\|R_{i,\tau}\Phi_i\|^2
         =\sum_{i\in E_N}\|\Phi_i\|^2
         \le4K(N+1)\le8KN.
         \label{eq:uncle_trial_linear_energy_chain}
