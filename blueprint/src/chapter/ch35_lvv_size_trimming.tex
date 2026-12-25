@@ -1353,7 +1353,7 @@ parameter and the input set, and not on the ground state.
 
 \begin{lemma}[Properties of the family of minimizing boundary states]
     \label{thm:lvv_finite_boundary_selection}
-    \lean{TNLean.MPS.AreaLaw.boundaryMinimizer_spec,
+    \lean{TNLean.MPS.AreaLaw.isBoundaryProgramSolution_boundaryMinimizer,
         TNLean.MPS.AreaLaw.card_boundaryMinimizerFamily_le,
         TNLean.MPS.AreaLaw.norm_le_one_of_mem_boundaryMinimizerFamily,
         TNLean.MPS.AreaLaw.boundaryMinimizerFamily_subset_span}
@@ -1395,12 +1395,10 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}
     \leanok
-    The chain Hilbert space and the left Hilbert space at every cut are both
-    one-dimensional.  A unit viable witness is therefore a scalar multiple
-    of the normalized chain vector.  Its support condition implies that
-    $S$ contains a nonzero vector, and any such vector spans the left Hilbert
-    space.  Taking this vector as the sole member of $T$ gives exact
-    viability.
+    The left Hilbert space at every cut is one-dimensional.  Since the unit
+    viable witness is not zero, $S$ contains a nonzero vector, and any such
+    vector spans the left Hilbert space.  Hence the normalized chain vector
+    itself is a witness for the family $T$ with this vector as its sole member.
 \end{proof}
 
 \begin{lemma}[Size trimming for the empty chain]
@@ -1415,9 +1413,8 @@ parameter and the input set, and not on the ground state.
 \end{lemma}
 \begin{proof}
     \leanok
-    The configuration space of the empty chain, and that of every left block
-    in it, consists of one point.  Hence the corresponding Hilbert spaces are
-    one-dimensional.  Viability supplies a nonzero member of
+    The configuration space of every left block of the empty chain consists of
+    one point.  Hence the left Hilbert space is one-dimensional.  Viability supplies a nonzero member of
     $\operatorname{Span}(S)$, so $S$ contains a nonzero vector.  Its singleton
     spans the left Hilbert space and is exactly viable.  This formulation
     avoids the quotients by the chain length used for nonempty chains.
@@ -1426,7 +1423,6 @@ parameter and the input set, and not on the ground state.
 \begin{definition}[Solutions of the convex program and admissible solvers]
     \label{def:lvv_boundary_program_solution}
     \lean{TNLean.MPS.AreaLaw.IsBoundaryProgramSolution,
-        TNLean.MPS.AreaLaw.isBoundaryProgramSolution_boundaryMinimizer,
         TNLean.MPS.AreaLaw.IsAdmissibleLeadingVector,
         TNLean.MPS.AreaLaw.isAdmissibleLeadingVector_boundaryLeadingVector,
         TNLean.MPS.AreaLaw.boundaryFamily,
@@ -2062,12 +2058,9 @@ parameter and the input set, and not on the ground state.
         TNLean.MPS.AreaLaw.RationalIndexedSpanEncodingDAGOfHeight.extend,
         TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily,
         TNLean.MPS.AreaLaw.exists_boundarySupportCoordinateRadius,
-        TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_mulVec,
-        TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily_of_mulVec_atError,
+        TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily_of_mulVec,
         TNLean.MPS.AreaLaw.exists_rational_spanColumnFamily_of_mulVec_atTarget,
-        TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_mulVec_atError,
         TNLean.MPS.AreaLaw.exists_rationalSpanViableMPSData_of_mulVec_atTarget,
-        TNLean.MPS.AreaLaw.exists_rationalCoordinateViableMPSData_of_mulVec_atError,
         TNLean.MPS.AreaLaw.exists_rationalCoordinateViableMPSData_of_mulVec_atTarget,
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight,
         TNLean.MPS.AreaLaw.RationalSpanViableMPSDataOfHeight.isViableMPS,
@@ -2184,6 +2177,7 @@ parameter and the input set, and not on the ground state.
         ManyBody.ChainInteraction.exists_finite_density_search_viable_vector,
         ManyBody.ChainInteraction.exists_coordinate_finite_density_search_viable_vector,
         ManyBody.ChainInteraction.exists_canonical_coordinate_finite_density_search_viable_vector,
+        ManyBody.ChainInteraction.compressed_certificate_error_le,
         ManyBody.ChainInteraction.exists_viable_vector_of_approx_sdp_error_budget_with_trace_slack,
         ManyBody.ChainInteraction.exists_viable_vector_of_rational_search_result,
         ManyBody.ChainInteraction.exists_viable_vector_of_canonical_rational_search,
@@ -2461,6 +2455,8 @@ parameter and the input set, and not on the ground state.
         ManyBody.ChainInteraction.nearby_glued_vector_bounds,
         ManyBody.ChainInteraction.nearby_glued_vector_viable_bounds,
         ManyBody.ChainInteraction.leading_bounds_of_approximate_boundary_solution,
+        TNLean.MPS.AreaLaw.two_mul_deficit_add_boundary_le,
+        ManyBody.ChainInteraction.exists_leading_coordinates_of_compressed_boundary_solution_with_slack,
         ManyBody.ChainInteraction.exists_leading_vector_of_approximate_compressed_boundary_solution,
         ManyBody.ChainInteraction.nearby_glued_vector_viable_of_density_and_vector_precision,
         ManyBody.ChainInteraction.nearby_glued_vector_viable_of_density_and_vector_residual,

@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Projection.CoordinateRangeProjector
-public import TNLean.MPS.MPDO.GaugeInvariantSubspace
+public import TNLean.MPS.MPU.Gauging.GaugeInvariantSubspace
 public import QICLean.Kraus.MixedMap.Basic
 import TNLean.MPS.Tensor.Words.CyclicTrace
 
@@ -14,11 +14,13 @@ import TNLean.MPS.Tensor.Words.CyclicTrace
 # Concrete FBC25 defect covariance and state-level gauging from locally orthogonal blocks
 
 This module supplies the source-to-abstraction bridge for state-level gauging in FBC25
-(arXiv:2502.20257, Section `sec:state_level`, `Papers/2502.20257/main.tex` lines 4215--4335),
-resolving the scope restriction recorded in
-`docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`.
+(arXiv:2502.20257, Section `sec:state_level`, `Papers/2502.20257/main.tex` lines 4215--4335).
 
-Starting from concrete finite-group gauging data:
+It starts from the following gauging data, which
+`MPOTensor.GroupFamily.IsRepresentation.exists_locallyOrthogonalDefectSystem` in
+`TNLean/MPS/MPU/Gauging/DefectTensor.lean` constructs from a representation by matrix product
+unitaries and locally orthogonal injective blocks permuted by it
+(`docs/paper-gaps/fbc25_state_level_gauging_covariance.tex`):
 
 * a finite family of MPS blocks `A_x` (`x : X`, bond dimension `dim x`) with a left `G`-action on
   `X`, satisfying exact local orthogonality `Kraus.mixedMapLM (A x) (A y) = 0` for `x ≠ y`
@@ -31,7 +33,8 @@ Starting from concrete finite-group gauging data:
   `λ^R_{g,h} v(g, h, x) = L^x_{g,h} v(e, gh, x)` (arXiv:2502.20257,
   Proposition `prop:unitarity_and_gauges`, lines 3268--3346);
 
-we derive all hypotheses of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean` rather than assuming them:
+we derive all hypotheses of `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean` rather than
+assuming them:
 
 1. **Sector orthogonality and modified fusion (`lemma:modif`, lines 4215--4326):** local
    orthogonality and unitarity of `λ^R_{a,b}` make the two-site defect sectors `K_{a,b,x}`
@@ -47,7 +50,8 @@ we derive all hypotheses of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean` rather
    environment matrix, proving both `HasDefectSupport` and `HasPrescribedDefectCovariance` without
    any extra assumptions.
 3. **Invariance under modified Gauss laws (lines 4327--4335):** specializing the universal-vector
-   theorems of `TNLean/MPS/MPDO/GaugeInvariantSubspace.lean`, every unitary completion `R ∈ ℭ(D)`
+   theorems of `TNLean/MPS/MPU/Gauging/GaugeInvariantSubspace.lean`, every unitary
+   completion `R ∈ ℭ(D)`
    fixes the gauged MPS under every placed modified Gauss operator and projector, placing the
    gauged MPS in `gaugeInvariantSubspace`. Projecting all gauge legs onto `|1⟩` recovers the
    original block-sum MPS `∑_x mpv (A x)`, so nonvanishing of the original MPS at length `N`

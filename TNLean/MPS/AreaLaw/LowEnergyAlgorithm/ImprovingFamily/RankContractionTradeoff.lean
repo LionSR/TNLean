@@ -8,6 +8,8 @@ module
 public import QICLean.Probability.Sampling.ViableSubspaceBootstrap
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import QICLean.Analysis.Subspace.FamilyImage
+import QICLean.Probability.Sampling.ViableSubspaceRandomSampling
 
 /-!
 # The trade-off between the rank and the contraction of an approximate projector
@@ -20,14 +22,16 @@ Vidick, arXiv:1602.08828v2, state the trade-off between them.
 
 * `Submodule.exists_isViable_finrank_lt_of_pow_mul_lt_half`: the existence of a small viable set
   needs only `D ^ c Δ < 1 / 2` for a constant `c`; here `c = 29`.
+* `Submodule.exists_isViable_finrank_sq_le`: a viable set of dimension `q` and error `δ` yields
+  one of dimension at most `√q` and error `δ / 2`, under an explicit trade-off.
 * `TNLean.MPS.AreaLaw.eventually_two_rpow_log_rpow_mul_contraction_lt_one`: the operator obtained by
   hard truncation and a Chebyshev polynomial satisfies `2 ^ ((log₂ D) ^ (3 / 2 - μ)) Δ < 1` for
   every `μ > 0`, once its width is large.
 
 ## References
 
-* Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, line 705 (footnote) and line 1891;
-  Corollary `c:goodagsphardtrunc`, lines 979–986, for the two parameters.
+* Arad, Landau, Vazirani and Vidick, arXiv:1602.08828v2, line 705 (footnote), line 732 and
+  line 1891; Corollary `c:goodagsphardtrunc`, lines 979–986, for the two parameters.
 -/
 
 @[expose] public section
@@ -61,6 +65,71 @@ theorem exists_isViable_finrank_lt_of_pow_mul_lt_half {M F : Type*}
   have := mul_le_mul hD' h.le (by norm_num) (by positivity)
   norm_num at this
   linarith
+
+/-- **Amplification to the square root of the dimension and half the error.** Let the `D ^ 2`
+operators `A i` turn every `δ'`-viable set for `T` into a `Δ / (1 - δ') ^ 2`-viable one. A
+`δ`-viable set of dimension `q` yields a `δ / 2`-viable set of dimension at most `√q` if some sample
+size `s ≥ 1` satisfies `(D ^ 2 s) ^ 2 ≤ q`, the trade-off `128 q ^ 2 Δ ≤ δ (1 - δ) ^ 2 s ^ 2` and
+`16 (2 dim T log (1 + 2 √(8 q / (1 - δ))) + log q) < s`.
+
+**Scope restriction (explicit conditions):** ALVV, arXiv:1602.08828v2, line 732, states this step in
+the overview, under a "slightly more stringent" trade-off between `D` and `Δ` that it does not
+specify. The trade-off here contains `q`: at `s ≈ √q / D ^ 2` it is
+`128 q D ^ 4 Δ ≤ δ (1 - δ) ^ 2`, so fixed operators cover only `q` up to about
+`δ (1 - δ) ^ 2 / (128 D ^ 4 Δ)`. See `docs/paper-gaps/alvv16_approximation_parameters.tex`. -/
+theorem exists_isViable_finrank_sq_le {M F : Type*}
+    [NormedAddCommGroup M] [InnerProductSpace ℂ M] [FiniteDimensional ℂ M]
+    [NormedAddCommGroup F] [InnerProductSpace ℂ F] [FiniteDimensional ℂ F]
+    {D s : ℕ} {δ Δ : ℝ} {T : Submodule ℂ (M ⊗[ℂ] F)} (A : Fin (D ^ 2) → M →L[ℂ] M)
+    (hA : ∀ δ' < 1, ∀ S : Submodule ℂ M, IsViable δ' S T →
+      IsViable (Δ / (1 - δ') ^ 2) (⨆ i, S.map (A i : M →ₗ[ℂ] M)) T)
+    {W : Submodule ℂ M} (hW : IsViable δ W T) (hδ1 : δ < 1) (hs : 1 ≤ s)
+    (hD : 1 ≤ D) (hdim : (D ^ 2 * s) ^ 2 ≤ Module.finrank ℂ W)
+    (htrade : 128 * (Module.finrank ℂ W : ℝ) ^ 2 * Δ ≤ δ * (1 - δ) ^ 2 * (s : ℝ) ^ 2)
+    (hsample : 16 * (2 * Module.finrank ℂ T *
+      Real.log (1 + 2 * √(8 * Module.finrank ℂ W / (1 - δ))) + Real.log (Module.finrank ℂ W)) < s) :
+    ∃ S : Submodule ℂ M, Module.finrank ℂ S ^ 2 ≤ Module.finrank ℂ W ∧ IsViable (δ / 2) S T := by
+  set q := Module.finrank ℂ W
+  have h1δ : 0 < 1 - δ := sub_pos.mpr hδ1
+  have hsq : s ≤ q := calc
+    s ≤ D ^ 2 * s := Nat.le_mul_of_pos_left _ (by positivity)
+    _ ≤ (D ^ 2 * s) ^ 2 := Nat.le_self_pow two_ne_zero _
+    _ ≤ q := hdim
+  have hsR : (1 : ℝ) ≤ s := by exact_mod_cast hs
+  have hqR : (0 : ℝ) < q := by exact_mod_cast hs.trans hsq
+  -- a random sample of dimension `s`
+  let Aset : Finset (Fin q) := Finset.univ.map (Fin.castLEEmb hsq)
+  have hcard : Aset.card = s := by simp [Aset]
+  set δ' : ℝ := (1 - δ) * s / (8 * q) with hδ'
+  have hδ'0 : 0 < δ' := by positivity
+  have hfail : (1 + 2 / √((1 - δ) * Aset.card / (8 * Fintype.card (Fin q)))) ^
+      (2 * Module.finrank ℂ T) * Fintype.card (Fin q) * Real.exp (-(Aset.card / 16)) < 1 := by
+    rw [hcard, Fintype.card_fin, ← hδ']
+    have hroot : 1 + 2 / √δ' ≤ 1 + 2 * √(8 * q / (1 - δ)) := by
+      rw [div_eq_mul_inv, ← Real.sqrt_inv, hδ', inv_div]
+      gcongr
+      exact le_mul_of_one_le_right h1δ.le hsR
+    calc (1 + 2 / √δ') ^ (2 * Module.finrank ℂ T) * q * Real.exp (-(s / 16))
+        ≤ (1 + 2 * √(8 * q / (1 - δ))) ^ (2 * Module.finrank ℂ T) * q * Real.exp (-(s / 16)) := by
+          gcongr
+      _ = Real.exp (2 * Module.finrank ℂ T * Real.log (1 + 2 * √(8 * q / (1 - δ))) + Real.log q +
+            -(s / 16)) := by
+          rw [Real.exp_add, Real.exp_add, Real.exp_log hqR,
+            show (2 : ℝ) * Module.finrank ℂ T = ((2 * Module.finrank ℂ T : ℕ) : ℝ) by
+              push_cast; rfl,
+            Real.exp_natCast_mul, Real.exp_log (by positivity)]
+      _ < 1 := (Real.exp_lt_one_iff).mpr (by linarith only [hsample])
+  obtain ⟨U, hU⟩ := exists_isViable_randomSubspace (stdOrthonormalBasis ℂ W) Aset hW hfail
+  rw [hcard, Fintype.card_fin, ← hδ'] at hU
+  have hS := hA (1 - δ') (by linarith only [hδ'0]) _ hU
+  rw [sub_sub_cancel] at hS
+  refine ⟨_, ?_, hS.of_le ?_⟩
+  · refine (Nat.pow_le_pow_left ?_ 2).trans hdim
+    have h := finrank_iSup_map_le_card_mul
+      (randomSubspace (stdOrthonormalBasis ℂ W) Aset U) fun i ↦ (A i).toLinearMap
+    rwa [Fintype.card_fin, finrank_randomSubspace, hcard] at h
+  · rw [div_le_iff₀ (by positivity), hδ', div_pow, mul_div_assoc', le_div_iff₀ (by positivity)]
+    linarith only [htrade]
 
 end Submodule
 
