@@ -1643,6 +1643,7 @@ public import TNLean.MPS.ParentHamiltonian.Gap.BlockParentGap
 public import TNLean.MPS.ParentHamiltonian.Gap.CanonicalParentGap
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.CyclicWindowOpenHamiltonian
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.FiniteRangeKnabeGap
+public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.ImprovedKnabeGap
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenFiniteRangeKnabeGap
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenKnabePadding
 public import TNLean.MPS.ParentHamiltonian.Gap.Comparison.OpenRangeComparison

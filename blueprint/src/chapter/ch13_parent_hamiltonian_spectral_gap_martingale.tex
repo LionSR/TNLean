@@ -2623,61 +2623,183 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
     (\ref{eq:cyclic_knabe_block_open_hamiltonian}).
 \end{proof}
 
+\begin{theorem}[The Knabe bound for translation-invariant projections]
+    \label{thm:translation_invariant_knabe_gap}
+    \lean{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_chainTranslates,
+        ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates,
+        ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor,
+        ManyBody.Interaction.re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates,
+        ManyBody.Interaction.isStarProjection_translationInvariant_term}
+    \leanok
+    \uses{thm:finite_range_cyclic_knabe}
+    Let $P$ be an orthogonal projection on $R\geq1$ consecutive sites of an
+    arbitrary finite-dimensional local space, let $H_N$ be the sum of its $N$
+    translates on the ring of $N$ sites, and let $H^{\mathrm{open}}_n$ be the sum
+    of its $n-R+1$ translates on the open chain of $n$ sites. Let $m\geq R$ and
+    suppose that every nonzero eigenvalue of $H^{\mathrm{open}}_{m+R-1}$ is at
+    least $\gamma$, where $(R-1)^2<m\gamma$.
+    \begin{enumerate}
+        \item For every $N\geq2m$, every nonzero eigenvalue of $H_N$ is at least
+              \begin{align}
+                  \delta & =\frac{m\gamma-(R-1)^2}{m-R+1}>0.
+                  \label{eq:translation_invariant_knabe_delta}
+              \end{align}
+        \item There is $\delta'>0$ such that, for every $N\geq1$, every nonzero
+              eigenvalue of $H_N$ is at least $\delta'$.
+        \item Let $R=2$ and let $H_N$ have a nonzero kernel for every $N\geq2$. If
+              for some $n>2$ every nonzero eigenvalue of $H^{\mathrm{open}}_n$ is at
+              least $\gamma$, where $\gamma>1/(n-1)$, then the Hamiltonians $H_N$
+              with $N\geq2$ have ground energy zero and a spectral gap bounded below
+              by one positive constant.
+    \end{enumerate}
+    The last statement is Knabe's criterion as quoted in
+    \cite[lines~2194--2197]{Cirac2021Matrix}. The kernel condition is the
+    frustration freeness assumed there; the first two statements do not use it.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{thm:finite_range_cyclic_knabe, thm:cyclic_active_block_local_conjugacy,
+        lem:quadratic_form_to_norm_bound, thm:parent_hamiltonian_eventual_gap}
+    For the first statement, let $h_s$ be the translate of $P$ whose window starts
+    at $s\in\mathbb Z/N\mathbb Z$, and let $A_s=\sum_{q=0}^{m-1}h_{s+q}$. The
+    windows of its terms occupy $m+R-1\leq N$ consecutive sites, so $A_s$ is
+    $H^{\mathrm{open}}_{m+R-1}$ tensored with the identity on the other sites.
+    This operator is positive and its nonzero eigenvalues are at least $\gamma$,
+    hence $A_s^2\geq\gamma A_s$. Terms whose starts are at cyclic distance at least
+    $R$ have disjoint supports and commute.
+    Lemma~\ref{thm:finite_range_cyclic_knabe} gives $H_N^2\geq\delta H_N$, so every
+    nonzero eigenvalue of the positive operator $H_N$ is at least $\delta$.
+
+    The second statement follows by
+    Lemma~\ref{thm:parent_hamiltonian_eventual_gap}. For $R=2$ put $m=n-1\geq2$: the open chain has
+    $m+R-1=n$ sites, and $(R-1)^2<m\gamma$ is $\gamma>1/(n-1)$. As $H_N$ is
+    positive with a nonzero kernel, its ground energy is zero.
+\end{proof}
+
+\begin{lemma}[Improved cyclic Knabe inequality]
+    \label{lem:improved_cyclic_knabe}
+    \lean{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_improved_knabe}
+    \leanok
+    Let $M\geq2$ and $N\geq2M$, and let $h_i$, $i\in\mathbb Z/N\mathbb Z$, be
+    orthogonal projections on a finite-dimensional Hilbert space such that $h_i$
+    and $h_j$ commute whenever $j\notin\{i-1,i,i+1\}$. Let $H=\sum_ih_i$ and
+    $A_s=\sum_{j=0}^{M-1}h_{s+j}$. If every nonzero eigenvalue of every $A_s$ is at
+    least $\gamma>0$, then
+    \begin{align}
+        H^2 & \geq\frac{5}{(M-1)(M+3)}
+        \left(\frac{(M+1)(M+2)}{6}\gamma-1\right)H.
+        \label{eq:improved_cyclic_knabe}
+    \end{align}
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    Let $c_j=(j+1)(M-j)$ for $0\leq j<M$, let $B_s=\sum_jc_jh_{s+j}$, and let
+    $q(x)=\sum_{j=0}^{M-1-x}c_jc_{j+x}$. Put $c=(M+1)(M+2)/6$. Then
+    \begin{align}
+        \sum_jc_j & =Mc,
+        \qquad q(0)-q(1)=Mc,
+        \qquad q(1)=\frac{(M-1)(M+3)}{5}\,Mc,
+        \notag
+    \end{align}
+    and $q(x+1)\leq q(x)$: with $L=M-1-x$, the difference $q(x)-q(x+1)$ equals
+    $(L+1)(L+2)\bigl(L+3+3x^2+x(2L+6)\bigr)/6$.
+
+    Let $v$ be a vector and $u$ its component orthogonal to $\ker A_s$. The
+    operator $B_s$ vanishes on $\ker A_s$, because a vector annihilated by a sum of
+    projections is annihilated by each of them. Hence
+    $\langle B_sv,u\rangle=\langle B_sv,v\rangle$, while
+    $\gamma\|u\|^2\leq\langle A_sv,v\rangle$. For $t=\gamma c$ the inequality
+    $\|B_sv-tu\|^2\geq0$ gives
+    \begin{align}
+        \|B_sv\|^2 & \geq2\gamma c\langle B_sv,v\rangle
+        -\gamma c^2\langle A_sv,v\rangle.
+        \notag
+    \end{align}
+    Since $\sum_sB_s=McH$ and $\sum_sA_s=MH$, summation over $s$ yields
+    $\sum_sB_s^2\geq\gamma Mc^2H$.
+
+    On the other hand, let $Q_e=\sum_i(h_ih_{i+e}+h_ih_{i-e})$. Then
+    $\sum_sB_s^2=q(0)H+\sum_{e=1}^{M-1}q(e)Q_e$, and $Q_e\geq0$ for
+    $2\leq e\leq M-1$, because the factors commute. As $q(e)\leq q(1)$ for $e\geq1$
+    and $H+\sum_{e=1}^{M-1}Q_e\leq H^2$ for $N\geq2M$,
+    \begin{align}
+        \gamma Mc^2H\leq\sum_sB_s^2
+         & \leq\bigl(q(0)-q(1)\bigr)H+q(1)H^2.
+        \notag
+    \end{align}
+    Division by $Mc$ gives~(\ref{eq:improved_cyclic_knabe}).
+\end{proof}
+
+\begin{theorem}[The improved Knabe bound]
+    \label{thm:improved_knabe_gap}
+    \lean{ManyBody.Interaction.hasGapAboveKernel_translationInvariant_of_gosset_mozgunov,
+        ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt}
+    \leanok
+    \uses{thm:translation_invariant_knabe_gap}
+    Let $P$ be an orthogonal projection on two neighbouring sites of an arbitrary
+    finite-dimensional local space, let $H_N$ be the sum of its translates on the
+    ring of $N$ sites, and let every nonzero eigenvalue of the sum
+    $H^{\mathrm{open}}_n$ of its translates on the open chain of $n>2$ sites be at
+    least $\gamma$.
+    \begin{enumerate}
+        \item For every $N\geq2(n-1)$, every nonzero eigenvalue of $H_N$ is at least
+              \begin{align}
+                  \frac56\,\frac{n^2+n}{n^2-4}
+                  \left(\gamma-\frac{6}{n(n+1)}\right).
+                  \label{eq:improved_knabe_gap}
+              \end{align}
+        \item If $\gamma>6/(n(n+1))$ and $H_N$ has a nonzero kernel for every
+              $N\geq2$, then the Hamiltonians $H_N$ with $N\geq2$ have ground energy
+              zero and a spectral gap bounded below by one positive constant.
+    \end{enumerate}
+    This is the bound of~\cite{Gosset2016Local}, stated there for $N>2n$, and the
+    improvement of Knabe's criterion quoted in
+    \cite[lines~2194--2197]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    \uses{lem:improved_cyclic_knabe, thm:translation_invariant_knabe_gap,
+        thm:parent_hamiltonian_eventual_gap}
+    If (\ref{eq:improved_knabe_gap}) is not positive, the first statement holds
+    because $H_N\geq0$. Otherwise $\gamma>0$. With $M=n-1$, the sum of $M$
+    consecutive translates is $H^{\mathrm{open}}_n$ tensored with the identity, as
+    in Theorem~\ref{thm:translation_invariant_knabe_gap}, and
+    Lemma~\ref{lem:improved_cyclic_knabe} applies. Its coefficient
+    is~(\ref{eq:improved_knabe_gap}), since $(M-1)(M+3)=n^2-4$ and
+    $(M+1)(M+2)=n^2+n$. The second statement follows by
+    Lemma~\ref{thm:parent_hamiltonian_eventual_gap}.
+\end{proof}
+
 \begin{lemma}[Periodic finite-range gap from one open active volume]
     \label{thm:parent_hamiltonian_gap_from_open_knabe_block}
     \lean{MPSTensor.hamiltonian_parentRingInteraction_gap_of_hamiltonian_parentChainInteraction_gap}
     \leanok
-    \uses{def:open_parent_hamiltonian_es, def:parent_hamiltonian, thm:cyclic_parent_local_sum,
-        thm:cyclic_parent_oriented_separation, thm:cyclic_knabe_block_open_parent_hamiltonian,
-        thm:finite_range_cyclic_knabe, lem:quadratic_form_to_norm_bound}
+    \uses{def:open_parent_hamiltonian_es, def:parent_hamiltonian,
+        thm:translation_invariant_knabe_gap}
     Let $1\leq R\leq m$, put $W=m+R-1$, and suppose that
     \begin{align}
         \text{every nonzero eigenvalue of }H^{\mathrm{open}}_{W,R}(A)
         \text{ is at least }\gamma.
         \label{eq:open_knabe_block_norm_gap}
     \end{align}
-    If $(R-1)^2<m\gamma$, define
-    \begin{align}
-        \delta
-         & =\frac{m\gamma-(R-1)^2}{m-R+1}.
-        \label{eq:parent_hamiltonian_finite_range_knabe_delta}
-    \end{align}
-    Then $\delta>0$, and for every $N\geq2m$,
-    \begin{align}
-        \text{every nonzero eigenvalue of }H_{N,R}^{\mathrm{ES}}(A)
-        \text{ is at least }\delta.
-        \label{eq:parent_hamiltonian_finite_range_knabe_gap}
-    \end{align}
+    If $(R-1)^2<m\gamma$, then for every $N\geq2m$ every nonzero eigenvalue of
+    $H_{N,R}^{\mathrm{ES}}(A)$ is at least the number $\delta>0$
+    of~(\ref{eq:translation_invariant_knabe_delta}).
     As documented in
     \path{docs/paper-gaps/knabe88_finite_range_coefficient.tex}, the
-    finite-range coefficient in
-    (\ref{eq:parent_hamiltonian_finite_range_knabe_delta}) is not a theorem of
+    finite-range coefficient is not a theorem of
     the MPS sources cited for the gap definition and the nearest-neighbor
     Knabe principle.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:cyclic_parent_local_sum, thm:cyclic_parent_oriented_separation,
-        thm:cyclic_knabe_block_open_parent_hamiltonian, thm:finite_range_cyclic_knabe,
-        lem:quadratic_form_to_norm_bound}
-    The gap (\ref{eq:open_knabe_block_norm_gap}) and positivity give
-    $(H^{\mathrm{open}}_{W,R})^2\geq\gamma H^{\mathrm{open}}_{W,R}$ as a
-    quadratic form.  Lemma~\cite[``Quadratic-form bound on fibers'']{QICLean2026Blueprint} gives
-    the same inequality after adjoining the $N-W$ complementary sites, and
-    Lemma~\ref{thm:cyclic_knabe_block_open_parent_hamiltonian} gives it for
-    every cyclic sum $A_s$.  The oriented-separation theorem verifies the
-    commutation hypothesis in
-    Lemma~\ref{thm:finite_range_cyclic_knabe}.  Together with the total-sum
-    identity (\ref{eq:cyclic_parent_local_sum}), that theorem gives
-    \begin{align}
-        \delta H_{N,R}^{\mathrm{ES}}(A)
-         & \leq\left(H_{N,R}^{\mathrm{ES}}(A)\right)^2
-    \end{align}
-    as a quadratic form.  The inequality
-    $(R-1)^2<m\gamma$ makes $\delta$ positive, and the finite-dimensional
-    spectral criterion yields
-    (\ref{eq:parent_hamiltonian_finite_range_knabe_gap}).
+    \uses{thm:translation_invariant_knabe_gap}
+    The parent interaction is the orthogonal projection onto
+    $\mathcal G_R(A)^\perp$. Apply Theorem~\ref{thm:translation_invariant_knabe_gap}.
 \end{proof}
 
 \section{Overlaps of distinct block ground spaces}
