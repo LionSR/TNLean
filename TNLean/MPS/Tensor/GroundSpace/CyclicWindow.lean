@@ -186,7 +186,7 @@ open-segment iteration used in PGVWC07, Theorem 12, before the periodic-chain
 conclusion. -/
 theorem contiguous_mem_of_restriction_intersection_submodules [Finite α]
     (S : (M : ℕ) → Submodule ℂ (NSiteSpace α M))
-    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N) [Nonempty α]
+    {L N : ℕ} (hL : 0 < L) (hLN : L ≤ N)
     (hstep : ∀ M : ℕ, L ≤ M →
       ((⨅ b : α, (S M).comap (restrictLastₗ b)) ⊓
         (⨅ a : α, (S M).comap (restrictFirstₗ a))) = S (M + 1))
@@ -196,6 +196,9 @@ theorem contiguous_mem_of_restriction_intersection_submodules [Finite α]
     ψ ∈ S N := by
   classical
   have : Fintype α := Fintype.ofFinite α
+  rcases isEmpty_or_nonempty α with _ | _
+  · have : IsEmpty (Fin N → α) := ⟨fun σ ↦ isEmptyElim (σ ⟨0, by omega⟩)⟩
+    simp [Subsingleton.elim ψ 0]
   suffices claim : ∀ (M : ℕ) (hLM : L ≤ M) (hMN : M ≤ N)
       (s : ℕ) (hs : s + M ≤ N) (τ : Fin N → α),
         contiguousRestrictₗ s M τ ψ ∈ S M by
