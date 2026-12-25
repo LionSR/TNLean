@@ -5,40 +5,60 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.Symmetry.FixedPoint.FixedPointGappedPath
-public import TNLean.MPS.Operator.Interaction.GappedInteractionPath
-public import TNLean.MPS.Symmetry.FixedPoint.BondProductSpectralGap
+public import QICLean.Analysis.Cohomology.ProjectiveUnitary
+public import TNLean.MPS.Symmetry.FixedPoint.TwoSiteBondInteraction
+import TNLean.MPS.Symmetry.FixedPoint.BondProductContinuity
+import QICLean.Analysis.Projection.MatrixStarProjection
+public import TNLean.MPS.Symmetry.FixedPoint.SPTFixedPoint
 import QICLean.Algebra.Unitary.IsometricFrameEmbedding
-import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
 import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.Symmetry.FixedPoint.BondProductHamiltonianSymmetry
 
 /-!
-# A symmetric gapped path between the direct-sum fixed points
+# The normalized bond interaction of two direct-sum fixed points
 
-The normalized interpolation of the two maximally entangled bond states
-defines a translation-invariant nearest-neighbor interaction on one common
-physical space. Its finite-chain Hamiltonians have a uniform gap of one
-and commute with a fixed on-site unitary representation. This is the
-fixed-point part of Schuch--Pérez-García--Cirac, arXiv:1010.3732,
-Section II.F.2, `eq:sym:omega-gamma`.
-
-This statement concerns the direct-sum fixed points. It does not identify
-arbitrary injective symmetric MPS with those endpoints.
-
-## Local symmetry of the normalized bond interpolation
-
-Every two-site term of the normalized direct-sum bond interpolation is
-invariant under the physical on-site symmetry.
-Source: arXiv:1010.3732, Section II.F.2, equation eq:1d-sym:jointsym.
+The normalized interpolation of the two maximally entangled bond states of arXiv:1010.3732,
+Section II.F.2, `eq:sym:omega-gamma`, gives a two-site interaction on the common physical space of
+the direct sum of the two virtual representations. It is an orthogonal projection, depends
+continuously on the parameter, and commutes with the on-site symmetry of the direct sum,
+`eq:1d-sym:jointsym`.
 -/
 
 @[expose] public section
 
-section
-
 open scoped Matrix Matrix.Norms.L2Operator
 
 namespace MPSTensor
+
+/-- The two-site parent interaction of the normalized direct-sum bond.
+Source: arXiv:1010.3732, Section II.F.2, `eq:sym:omega-gamma`. -/
+noncomputable def normalizedBondInteraction (D₀ D₁ : ℕ) (γ : ℝ) :
+    MPOTensor.ChainOperator ((D₀ + D₁) * (D₀ + D₁)) 2 :=
+  twoSiteBondInteraction (Matrix.reindex finProdFinEquiv.symm finProdFinEquiv.symm
+    (bondPenalty (normalizedBondInterpolationVector D₀ D₁ γ)))
+
+/-- The normalized bond interaction is an orthogonal projection, including
+both endpoints. Source: arXiv:1010.3732, Section II.F.2. -/
+theorem normalizedBondInteraction_isStarProjection {D₀ D₁ : ℕ}
+    (h₀ : 0 < D₀) (h₁ : 0 < D₁) (γ : ℝ) :
+    IsStarProjection (normalizedBondInteraction D₀ D₁ γ) := by
+  apply twoSiteBondInteraction_isStarProjection
+  have h := bondPenalty_isStarProjection _
+    (normalizedBondInterpolationVector_sum_normSq h₀ h₁ γ)
+  exact Matrix.isStarProjection_reindex finProdFinEquiv.symm _ h
+
+/-- The normalized two-site interaction depends continuously on the
+parameter. Source: arXiv:1010.3732, Section II.F.2, `eq:sym:omega-gamma`. -/
+theorem continuous_normalizedBondInteraction {D₀ D₁ : ℕ}
+    (h₀ : 0 < D₀) (h₁ : 0 < D₁) :
+    Continuous (normalizedBondInteraction D₀ D₁) := by
+  apply continuous_matrix
+  intro s t
+  simp only [normalizedBondInteraction, twoSiteBondInteraction_apply,
+    Matrix.reindex_apply, Matrix.submatrix_apply]
+  exact (continuous_const.mul ((continuous_apply _).comp
+    ((continuous_apply _).comp ((continuous_bondPenalty _).comp
+      (continuous_normalizedBondInterpolationVector h₀ h₁))))).mul continuous_const
 
 /-- For a pointwise unitary projective virtual action, the physical action
 `U(g) = W_gᵀ ⊗ W_g⁻¹` of the fixed-point tensor as a unitary representation.
@@ -53,64 +73,7 @@ noncomputable def sptFixedPointUnitaryAction
   (sptFixedPointAction ρ 1).codRestrict (Matrix.unitaryGroup (Fin (D * D)) ℂ)
     (sptFixedPointAction_mem_unitaryGroup ρ 1 hρ (fun _ => by simp))
 
-/-- The normalized interpolation is a symmetric gapped interaction path
-between its endpoint fixed-point interactions. Its local term has norm at
-most one, and the finite-chain gap is uniformly at least one.
-Source: arXiv:1010.3732, Section II.F.2, `eq:sym:omega-gamma`. -/
-noncomputable def normalizedBondFixedPointGappedPath
-    {G : Type} [Group G] {D₀ D₁ : ℕ}
-    {ω : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω)
-    (hD₀ : 0 < D₀) (hD₁ : 0 < D₁)
-    (h₀ : ∀ g, (ρ₀.X g : Matrix (Fin D₀) (Fin D₀) ℂ) ∈
-      Matrix.unitaryGroup (Fin D₀) ℂ)
-    (h₁ : ∀ g, (ρ₁.X g : Matrix (Fin D₁) (Fin D₁) ℂ) ∈
-      Matrix.unitaryGroup (Fin D₁) ℂ) :
-    SymmetricGappedInteractionPath
-      (sptFixedPointUnitaryAction (ρ₀.directSum ρ₁)
-        (fun g => ρ₀.directSum_mem_unitaryGroup ρ₁ g (h₀ g) (h₁ g)))
-      (normalizedBondInteraction D₀ D₁ 0)
-      (normalizedBondInteraction D₀ D₁ 1) where
-  interaction := normalizedBondInteraction D₀ D₁
-  interaction_zero := rfl
-  interaction_one := rfl
-  hermitian γ hγ := by
-    have h := normalizedBondInteraction_isStarProjection hD₀ hD₁ γ
-    simpa only [Matrix.IsHermitian, Matrix.star_eq_conjTranspose] using
-      h.isSelfAdjoint.star_eq
-  norm_le_one γ hγ :=
-    (normalizedBondInteraction_isStarProjection hD₀ hD₁ γ).norm_le _
-  continuous :=
-    (continuous_normalizedBondInteraction hD₀ hD₁).continuousOn
-  gap := by
-    refine ⟨1, by norm_num, fun γ _ N hN ↦ ⟨0, ?_⟩⟩
-    have hNZ : NeZero N := ⟨by omega⟩
-    unfold normalizedBondInteraction
-    rw [hamiltonian_translationInvariant_twoSiteBondPenalty hN]
-    exact isGapped_normalizedPhysicalBondInterpolation_parent hD₀ hD₁ γ (by omega)
-  symmetric γ hγ g N hN := by
-    have hNZ : NeZero N := ⟨by omega⟩
-    unfold normalizedBondInteraction
-    rw [hamiltonian_translationInvariant_twoSiteBondPenalty hN]
-    change Commute
-      (physicalBondProductParentHamiltonian
-        (normalizedBondInterpolationVector D₀ D₁ γ) (by omega))
-      (Matrix.piKronecker (fun _ : Fin N =>
-        sptFixedPointAction (ρ₀.directSum ρ₁) 1 g))
-    exact (normalizedPhysicalBondInterpolation_parent_commute_onSite
-      ρ₀ ρ₁ h₀ h₁ g γ (by omega)).symm
-
-end MPSTensor
-
-end
-
-section
-
-open scoped Matrix Kronecker
-
-namespace MPSTensor
-
+open scoped Kronecker in
 /-- Each local normalized bond interaction commutes with the two-site
 physical symmetry. Source: arXiv:1010.3732, Section II.F.2,
 equation eq:1d-sym:jointsym. -/
@@ -169,5 +132,3 @@ theorem normalizedBondInteraction_commute_onSite
   exact hlocal.symm
 
 end MPSTensor
-
-end

@@ -219,9 +219,6 @@ private theorem exists_unitaryConj_of_gaugeEquiv_of_smul_leftCanonical
     MPTensor.isInjective_of_gaugeEquiv hA ⟨X, hX⟩
   have hAc : Kraus.IsInjective (fun i ↦ c • A i) := hA.smul hc
   have hBc : Kraus.IsInjective (fun i ↦ c • B i) := hB.smul hc
-  have hAc_irr : Kraus.IsIrreducibleFamily (fun i ↦ c • A i) :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
-      (Kraus.injective_implies_irreducibleCP _ hAc)
   have hBc_irr : Kraus.IsIrreducibleFamily (fun i ↦ c • B i) :=
     Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM _
       (Kraus.injective_implies_irreducibleCP _ hBc)
@@ -231,9 +228,9 @@ private theorem exists_unitaryConj_of_gaugeEquiv_of_smul_leftCanonical
     intro i
     simpa only [one_smul, mul_smul_comm, smul_mul_assoc] using
       congrArg (c • ·) (hX i)
-  obtain ⟨U, _hOne, hU⟩ :=
+  obtain ⟨U, -, -, -, -, hU⟩ :=
     MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible
-      X 1 one_ne_zero hcGauge hAleft hBleft hAc_irr hBc_irr
+      X 1 one_ne_zero hcGauge hAleft hBleft hBc_irr
   refine ⟨U, fun i ↦ ?_⟩
   have hi : c • B i = c • ((U : Matrix (Fin D) (Fin D) ℂ) * A i *
       (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
