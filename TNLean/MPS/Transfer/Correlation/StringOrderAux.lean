@@ -21,7 +21,6 @@ import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import QICLean.Channel.Irreducible.CollatzWielandt
-import QICLean.Kraus.MixedMap.SpectralRadius
 
 /-!
 # String order: trace-preserving gauge reduction and auxiliary proofs

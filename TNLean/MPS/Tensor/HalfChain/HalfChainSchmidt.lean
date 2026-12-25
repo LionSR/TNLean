@@ -11,7 +11,6 @@ public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Choi.OperatorNormFrobenius
 import QICLean.Kraus.Transfer
 import QICLean.Algebra.Matrix.MatrixAux
-import QICLean.Spectral.Radius.PowerDecay
 import TNLean.Algebra.PowerConvergence
 
 /-!

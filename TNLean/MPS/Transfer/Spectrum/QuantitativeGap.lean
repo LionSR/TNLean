@@ -9,9 +9,7 @@ public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
 public import QICLean.Kraus.Injectivity
 public import TNLean.MPS.Tensor
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
-import QICLean.Kraus.PrimitiveFixedPoint.FromPeripheral
 import QICLean.Kraus.MixedMap.SpectralRadius
-import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Peripheral.Irreducible.IrreducibleChannel
 import QICLean.Kraus.Transfer

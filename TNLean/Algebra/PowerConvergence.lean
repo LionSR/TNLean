@@ -6,7 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Channel.FixedPoint.MeanErgodic.FixedPointProjection
-public import QICLean.Spectral.Radius.PowerDecay
+import QICLean.Spectral.Radius.PowerDecay
 
 /-!
 # Geometric convergence of powers to an idempotent

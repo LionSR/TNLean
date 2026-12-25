@@ -17,7 +17,6 @@ import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
 import QICLean.Channel.Irreducible.Ergodicity
-import QICLean.Kraus.Transfer
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import QICLean.Algebra.Combinatorics.ZModCyclicSums
 

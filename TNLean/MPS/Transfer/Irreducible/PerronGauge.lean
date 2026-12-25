@@ -10,7 +10,6 @@ public import TNLean.MPS.Tensor.Defs
 public import Mathlib.Analysis.Matrix.Order
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
-import QICLean.Kraus.Transfer
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.Irreducible.CollatzWielandt
 import QICLean.Channel.KrausMap.KrausMap
