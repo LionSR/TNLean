@@ -99,7 +99,6 @@
     \label{thm:rfp_nt_structural_full}
     \lean{MPSTensor.rfp_nt_structural_full}
     \leanok
-    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
     A normal left-canonical renormalization fixed-point tensor $A$ admits a
     decomposition $A^i=X\Lambda U^iX^{-1}$, where
     $\Lambda$ is diagonal positive, $\sum_i (U^i)^\dagger U^i=I$, and
@@ -112,58 +111,34 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    After the diagonal fixed-point reduction, write the conjugated tensor as
-    $B$ and its positive diagonal fixed point as $\rho$. The rank-one
-    classification gives
-    $\E_B(Y)=P_\rho(Y)=\frac{\tr(Y)}{\tr(\rho)}\rho$.
-    Setting
+    \uses{thm:isometry_canonical_form_of_rfp_nt}
+    Lemma~\ref{thm:isometry_canonical_form_of_rfp_nt} gives
+    $A^i=X\sqrt{\rho_0}\,V^iX^{-1}$ with $\rho_0=\diag(\lambda_\alpha)$ and a
+    unit pair-index isometry $V$. Set $\Lambda=\sqrt D\,\sqrt{\rho_0}$ and
+    $U^i=D^{-1/2}V^i$. Then $A^i=X\Lambda U^iX^{-1}$, the displayed relation
+    holds, and
     \begin{align}
-        \Lambda_\alpha
-         & =\sqrt{\frac{D\rho_{\alpha,\alpha}}{\tr(\rho)}},
-        \notag                                              \\
-        E_{\alpha,\beta}
-         & =D^{-1/2}e_{\alpha,\beta},
-        \notag                                              \\
-        K_{\alpha,\beta}
-         & =\Lambda E_{\alpha,\beta},
+        \sum_i\bigl((U^i)^\dagger U^i\bigr)_{\alpha,\beta}
+         & =\sum_{\gamma}\sum_i\overline{(U^i)_{\gamma,\alpha}}
+        (U^i)_{\gamma,\beta}
+        =D\cdot D^{-1}\delta_{\alpha,\beta}.
         \notag
     \end{align}
-    direct multiplication of matrix units yields
-    \begin{align}
-        \sum_{\alpha,\beta}K_{\alpha,\beta}Y
-        K_{\alpha,\beta}^{\dagger}
-         & =P_\rho(Y).
-        \notag
-    \end{align}
-    Kraus freedom therefore gives an isometry $V$ such that
-    $B^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}K_{\alpha,\beta}$.
-    With
-    $U^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}E_{\alpha,\beta}$,
-    one has $B^i=\Lambda U^i$ and
-    \begin{align}
-        U^i_{\alpha,\beta}
-         & =D^{-1/2}V_{i,(\alpha,\beta)},
-        \notag                                                  \\
-        \sum_i\overline{U^i_{\alpha,\beta}}U^i_{\alpha',\beta'}
-         & =D^{-1}\delta_{\alpha,\alpha'}\delta_{\beta,\beta'}.
-        \notag
-    \end{align}
-    Conjugating back gives $A^i=X\Lambda U^iX^{-1}$.
 \end{proof}
 
 \begin{lemma}[Diagonal Kraus form with square-sum normalization]%
     \label{thm:rfp_nt_structural_full_sq_sum}
     \lean{MPSTensor.rfp_nt_structural_full_sqSum}
     \leanok
-    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
+    \uses{thm:rfp_nt_structural_full}
     In the decomposition of Lemma~\ref{thm:rfp_nt_structural_full}, the
     diagonal weights satisfy $\sum_\alpha \Lambda_\alpha^2 = D$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective}
-    From $\Lambda_\alpha = \sqrt{D\,\rho_{\alpha,\alpha}/\tr\rho}$, squaring
-    and summing over $\alpha$ gives
-    $\sum_\alpha \Lambda_\alpha^2 = \frac{D}{\tr\rho}\sum_\alpha \rho_{\alpha,\alpha} = D$.
+    \uses{thm:isometry_canonical_form_of_rfp_nt,thm:rfp_nt_structural_full}
+    The weights in the proof of Lemma~\ref{thm:rfp_nt_structural_full} are
+    $\Lambda_\alpha=\sqrt{D\lambda_\alpha}$ with $\sum_\alpha\lambda_\alpha=1$,
+    so $\sum_\alpha\Lambda_\alpha^2=D\sum_\alpha\lambda_\alpha=D$.
 \end{proof}
 
 \begin{lemma}[Unit pair-index form for a normal fixed point]%
@@ -251,7 +226,7 @@
     \label{thm:isometry_canonical_form_of_rfp_nt}
     \lean{MPSTensor.isIsometryCanonicalForm_of_rfp_nt}
     \leanok
-    \uses{def:is_isometry_canonical_form,thm:rfp_nt_structural_full_sq_sum}
+    \uses{def:is_isometry_canonical_form}
     Every normal left-canonical renormalization fixed-point tensor has the
     square-root fixed-point form (Definition~\ref{def:is_isometry_canonical_form}),
     establishing the normal-tensor characterization of
@@ -266,23 +241,28 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:rfp_nt_structural_full_sq_sum}
-    By Lemma~\ref{thm:rfp_nt_structural_full_sq_sum}, $A$ admits a
-    decomposition $A^i = X\widetilde\Lambda U_0^i X^{-1}$ with
-    $\sum_\alpha \widetilde\Lambda_\alpha^2 = D$. Rescaling to the unit
-    pair-index convention via $U^i = \sqrt{D}\,U_0^i$ and setting
+    \uses{thm:rfp_nt_injective,thm:rfp_nt_cfii_diagonal_fixed_point,thm:transferMap_eq_fixedPointProj_of_isTransferIdempotent_injective,lem:isometry_canonical_form_gauge_invariant}
+    By Lemma~\ref{thm:rfp_nt_cfii_diagonal_fixed_point} there is a unitary $X$
+    such that $B^i=X^\dagger A^iX$ is left-canonical and $\E_B$ has a positive
+    diagonal fixed point $\rho$. By
+    Lemma~\ref{lem:isometry_canonical_form_gauge_invariant} it suffices to
+    treat $B$, which is injective by Lemma~\ref{thm:rfp_nt_injective}. The
+    rank-one classification gives $\E_B(Y)=\frac{\tr(Y)}{\tr(\rho)}\rho$.
+    With $\rho_0=\rho/\tr(\rho)$, which has trace one, and matrix units
+    $e_{\alpha,\beta}$,
     \begin{align}
-        \rho_0
-         & =\diag\left(\left(\frac{\widetilde\Lambda_\alpha}{\sqrt D}\right)^2\right),
+        \sum_{\alpha,\beta}\bigl(\sqrt{\rho_0}\,e_{\alpha,\beta}\bigr)Y
+        \bigl(\sqrt{\rho_0}\,e_{\alpha,\beta}\bigr)^\dagger
+         & =\sqrt{\rho_0}\,\tr(Y)\Id\,\sqrt{\rho_0}
+        =\E_B(Y).
         \notag
     \end{align}
-    one has
-    $\tr(\rho_0)
-        = D^{-1}\sum_\alpha \widetilde\Lambda_\alpha^2
-        = D^{-1}\cdot D = 1$, while
-    $\sqrt{(\rho_0)_{\alpha,\alpha}}
-        =\widetilde\Lambda_\alpha/\sqrt D$ recovers the decomposition
-    $A^i = X\sqrt{\rho_0}\,U^i X^{-1}$.
+    Injectivity gives $d\ge D^2$, so Kraus freedom provides an isometry $V$
+    with
+    $B^i=\sum_{\alpha,\beta}V_{i,(\alpha,\beta)}\sqrt{\rho_0}\,e_{\alpha,\beta}$.
+    Hence $B^i=\sqrt{\rho_0}\,U^i$ with
+    $(U^i)_{\alpha,\beta}=V_{i,(\alpha,\beta)}$, and $V^\dagger V=\Id$ is the
+    unit pair-index isometry condition.
 \end{proof}
 
 \begin{figure}[ht]

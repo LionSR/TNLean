@@ -102,40 +102,56 @@ theorem blockCorner_mem_closedBlock_sub_one {N : ℝ} (hN : 0 < N) (Q : ℤ × �
   push_cast
   refine ⟨?_, ?_, ?_, ?_⟩ <;> linarith
 
-/-- **The resize of a hole satisfies the plane conditions of Lemma 6.3.** Let `g` be the reading
-along `v` of a guide uniform on the `N`-blocks, `V` a finite set of true vertices of `g`
-containing every true vertex within `2 N` of the grid corner `c₀ = blockCorner N Q`, with
-`c₀ ∈ V`. Let the hole patches of the two frames be centered at their points, agree away from
-`c₀` and have radii at most `R`, and let the patches have radius `u`, with `4 R + 3 u < N`.
-Suppose the two-owner condition of `g` for footprints of radius `2 u` in the ball of radius `N`
-about `c₀`, outside the open inner holes at the true vertices within `2 N`, for the radii of each
-frame. Then there is a rewrite from the frame of `g` with holes at `V` to itself with the resized
-hole at `c₀`, with patches on a net over the two outer footprints at `c₀`, satisfying the plane
-conditions of Lemma 6.3. It has one affected hole in each frame, at most
+/-- **The two-owner condition near a grid corner, with holes of varying radii.** Among any three
+points of a footprint of radius `2 u` in the ball of radius `N` about `c₀`, outside the open inner
+holes at the true vertices within `2 N` of `c₀`, two carry the same label of `g`.
+
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 447–479. -/
+def HasTwoOwnersNear (g : ℝ × ℝ → κ) (c₀ : ℝ × ℝ) (N u : ℝ) (hole : ℝ × ℝ → SquarePatch pos q) :
+    Prop :=
+  ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
+    p ∈ (closedBall x (2 * u) ∩ closedBall c₀ N) \
+      ⋃ c ∈ {c | c ∈ closedBall c₀ (2 * N) ∧ IsTrueVertex g c}, ball c (hole c).scale) →
+    g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃
+
+/-- **The setting of the resize of a hole.** The function `g` is the reading along `v` of a guide
+uniform on the `N`-blocks, and `V` is a finite set of true vertices of `g` that contains every true
+vertex within `2 N` of the grid corner `c₀ = blockCorner N Q`, with `c₀ ∈ V`. The hole patches of
+the two frames are centered at their points, agree away from `c₀` and have radii at most `R`, and
+the patches have radius `u`, with `4 R + 3 u < N`. For the radii of each frame, `g` has the
+two-owner condition near `c₀`.
+
+Polynomial-PEPS manuscript, `06-geometry.tex`, lines 529–541. -/
+structure ResizeSetting (N R u : ℝ) (lab : ℤ × ℤ → κ) (Q : ℤ × ℤ) (v : ℝ × ℝ) (g : ℝ × ℝ → κ)
+    (V : Finset (ℝ × ℝ)) (holeOld holeNew patch : ℝ × ℝ → SquarePatch pos q) : Prop where
+  side_pos : 0 < N
+  bound_pos : 0 < R
+  radius_pos : 0 < u
+  separation : 4 * R + 3 * u < N
+  reading : IsDisplacedReading g (blockGuide N lab) v
+  isTrueVertex : ∀ c ∈ V, IsTrueVertex g c
+  corner_mem : blockCorner N Q ∈ V
+  mem_of_near : ∀ c ∈ closedBall (blockCorner N Q) (2 * N), IsTrueVertex g c → c ∈ V
+  center : ∀ z, (holeOld z).center = z ∧ (holeNew z).center = z
+  scale_le : ∀ z, (holeOld z).scale ≤ R ∧ (holeNew z).scale ≤ R
+  eq_of_ne : ∀ z, z ≠ blockCorner N Q → holeOld z = holeNew z
+  patch_eq : ∀ z, (patch z).center = z ∧ (patch z).scale = u
+  twoOwnersOld : HasTwoOwnersNear g (blockCorner N Q) N u holeOld
+  twoOwnersNew : HasTwoOwnersNear g (blockCorner N Q) N u holeNew
+
+/-- **The resize of a hole satisfies the plane conditions of Lemma 6.3.** In the setting
+`ResizeSetting` there is a rewrite from the frame of `g` with holes at `V` to itself with the
+resized hole at `c₀`, with patches on a net over the two outer footprints at `c₀`, satisfying the
+plane conditions of Lemma 6.3. It has one affected hole in each frame, at most
 `(2 (2 R + u) / u + 1)²` patches, and a nonempty list of at most `9` specified parties, each the
 party of the label of a block around `c₀`.
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 529–541; Lemma 6.3 `lem:small-rewrite`,
 `05-frames.tex`, lines 188–207. -/
-theorem exists_resize_planeConditions {N R u : ℝ} (hN : 0 < N) (hR : 0 < R) (hu : 0 < u)
-    (hsep : 4 * R + 3 * u < N) {lab : ℤ × ℤ → κ} {Q : ℤ × ℤ} {v : ℝ × ℝ} {g : ℝ × ℝ → κ}
-    (hg : IsDisplacedReading g (blockGuide N lab) v) (own : κ → Party) (ph : κ)
-    (rank : κ → ℕ) {V : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
-    (hc₀ : blockCorner N Q ∈ V)
-    (hVc : ∀ c ∈ closedBall (blockCorner N Q) (2 * N), IsTrueVertex g c → c ∈ V)
-    (holeOld holeNew patch : ℝ × ℝ → SquarePatch pos q)
-    (hcenter : ∀ z, (holeOld z).center = z ∧ (holeNew z).center = z)
-    (hscale : ∀ z, (holeOld z).scale ≤ R ∧ (holeNew z).scale ≤ R)
-    (hsame : ∀ z, z ≠ blockCorner N Q → holeOld z = holeNew z)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (htwoOld : ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-      p ∈ (closedBall x (2 * u) ∩ closedBall (blockCorner N Q) N) \
-        ⋃ c ∈ {c | c ∈ closedBall (blockCorner N Q) (2 * N) ∧ IsTrueVertex g c},
-          ball c (holeOld c).scale) → g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃)
-    (htwoNew : ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-      p ∈ (closedBall x (2 * u) ∩ closedBall (blockCorner N Q) N) \
-        ⋃ c ∈ {c | c ∈ closedBall (blockCorner N Q) (2 * N) ∧ IsTrueVertex g c},
-          ball c (holeNew c).scale) → g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃) :
+theorem exists_resize_planeConditions {N R u : ℝ} {lab : ℤ × ℤ → κ} {Q : ℤ × ℤ} {v : ℝ × ℝ}
+    {g : ℝ × ℝ → κ} {V : Finset (ℝ × ℝ)} {holeOld holeNew patch : ℝ × ℝ → SquarePatch pos q}
+    (hS : ResizeSetting N R u lab Q v g V holeOld holeNew patch) (own : κ → Party) (ph : κ)
+    (rank : κ → ℕ) :
     ∃ G : GuideFrameRewrite pos q κ Party, G.PlaneConditions ∧ G.old = g ∧ G.new = g ∧
       G.own = own ∧ G.ph = ph ∧ G.rank = rank ∧ G.holeOld = holeOld ∧ G.holeNew = holeNew ∧
       G.patch = patch ∧ G.untouched ∪ G.oldAffected = V ∧ G.untouched ∪ G.newAffected = V ∧
@@ -144,6 +160,8 @@ theorem exists_resize_planeConditions {N R u : ℝ} (hN : 0 < N) (hR : 0 < R) (h
       G.parties.Nonempty ∧ ∀ x ∈ G.parties, ∃ R ∈ blockWindow 1,
         x = own (lab (R + (Q.1 - 1, Q.2 - 1))) := by
   classical
+  obtain ⟨hN, hR, hu, hsep, hg, hV, hc₀, hVc, hcenter, hscale, hsame, hpatch, htwoOld, htwoNew⟩ :=
+      hS
   set c₀ := blockCorner N Q
   set S : ℤ × ℤ := (Q.1 - 1, Q.2 - 1)
   have hc₀S : c₀ ∈ closedBlock N S := blockCorner_mem_closedBlock_sub_one hN Q
@@ -197,10 +215,7 @@ theorem exists_resize_planeConditions {N R u : ℝ} (hN : 0 < N) (hR : 0 < R) (h
   have hU : ∀ c ∈ U, c ∈ V ∧ c ≠ c₀ := fun c hc =>
     ⟨Finset.mem_of_mem_erase hc, Finset.ne_of_mem_erase hc⟩
   have hlabels : ∀ hole : ℝ × ℝ → SquarePatch pos q, (∀ z, (hole z).center = z) →
-      (∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-        p ∈ (closedBall x (2 * u) ∩ closedBall c₀ N) \
-          ⋃ c ∈ {c | c ∈ closedBall c₀ (2 * N) ∧ IsTrueVertex g c},
-            ball c (hole c).scale) → g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃) →
+      HasTwoOwnersNear g c₀ N u hole →
       ∀ z ∈ G.centers, ∀ p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
         dist p (patch z).center ≤ 2 * (patch z).scale ∧
           ∀ c ∈ V, (hole c).scale ≤ dist p c) →
@@ -319,7 +334,7 @@ open EncodedFrame Matrix QuantumCircuit.Party
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {q : ℕ} {pos : ι → ℝ × ℝ} {κ Party : Type}
 
-/-- **The resize of a hole as one gate.** In the setting of `exists_resize_planeConditions`,
+/-- **The resize of a hole as one gate.** In the setting `ResizeSetting`,
 suppose moreover that every hole patch of the two frames and every patch has at most `C L^c`
 cylinder terms, that every patch and every old hole patch has error at most `L^{-60}` on `Ω`, with
 `‖Ω‖ ≤ 1`, and that `b` is at least `9` and the number
@@ -336,26 +351,10 @@ lines 143–147).
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 529–541 and 574–583; Lemma 6.3
 `lem:small-rewrite`, `05-frames.tex`, lines 188–218. -/
 theorem resize_step [NeZero q] [Fintype Party] [DecidableEq Party]
-    {N R u : ℝ} (hN : 0 < N) (hR : 0 < R)
-    (hu : 0 < u) (hsep : 4 * R + 3 * u < N) {lab : ℤ × ℤ → κ} {Q : ℤ × ℤ} {v : ℝ × ℝ}
-    {g : ℝ × ℝ → κ}
-    (hg : IsDisplacedReading g (blockGuide N lab) v) (own : κ → Party) (ph : κ)
-    (rank : κ → ℕ) {V : Finset (ℝ × ℝ)} (hV : ∀ c ∈ V, IsTrueVertex g c)
-    (hc₀ : blockCorner N Q ∈ V)
-    (hVc : ∀ c ∈ closedBall (blockCorner N Q) (2 * N), IsTrueVertex g c → c ∈ V)
-    (holeOld holeNew patch : ℝ × ℝ → SquarePatch pos q)
-    (hcenter : ∀ z, (holeOld z).center = z ∧ (holeNew z).center = z)
-    (hscale : ∀ z, (holeOld z).scale ≤ R ∧ (holeNew z).scale ≤ R)
-    (hsame : ∀ z, z ≠ blockCorner N Q → holeOld z = holeNew z)
-    (hpatch : ∀ z, (patch z).center = z ∧ (patch z).scale = u)
-    (htwoOld : ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-      p ∈ (closedBall x (2 * u) ∩ closedBall (blockCorner N Q) N) \
-        ⋃ c ∈ {c | c ∈ closedBall (blockCorner N Q) (2 * N) ∧ IsTrueVertex g c},
-          ball c (holeOld c).scale) → g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃)
-    (htwoNew : ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-      p ∈ (closedBall x (2 * u) ∩ closedBall (blockCorner N Q) N) \
-        ⋃ c ∈ {c | c ∈ closedBall (blockCorner N Q) (2 * N) ∧ IsTrueVertex g c},
-          ball c (holeNew c).scale) → g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃)
+    {N R u : ℝ} {lab : ℤ × ℤ → κ} {Q : ℤ × ℤ} {v : ℝ × ℝ} {g : ℝ × ℝ → κ} {V : Finset (ℝ × ℝ)}
+    {holeOld holeNew patch : ℝ × ℝ → SquarePatch pos q}
+    (hS : ResizeSetting N R u lab Q v g V holeOld holeNew patch) (own : κ → Party) (ph : κ)
+    (rank : κ → ℕ)
     (hpOld : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (holeOld z).outer (holeOld z').outer)
     (hpNew : (V : Set (ℝ × ℝ)).Pairwise fun z z' => Disjoint (holeNew z).outer (holeNew z').outer)
     {C c b L : ℕ} (hL : 1 ≤ L) (hcardOld : ∀ z, Fintype.card (holeOld z).Tag ≤ C * L ^ c)
@@ -371,8 +370,7 @@ theorem resize_step [NeZero q] [Fintype Party] [DecidableEq Party]
         (guideFrame pos q g own ph rank V holeNew hpNew) ↑P (2 * b)
         (rewriteGateBound C c b L) (2 * b) ((2 * b + 1) * ((L : ℝ) ^ 20)⁻¹) := by
   obtain ⟨G, hG, ho, hn', how, hph, hrk, hho, hhn, hpt, hUA, hUA', hA, hA', hN', hP, -,
-    hdesc⟩ := exists_resize_planeConditions (Party := Party) hN hR hu hsep hg own ph rank hV hc₀
-      hVc holeOld holeNew patch hcenter hscale hsame hpatch htwoOld htwoNew
+    hdesc⟩ := exists_resize_planeConditions (Party := Party) hS own ph rank
   subst ho how hph hrk hho hhn hpt
   have H := hG.hasFrameChange (C := C)
     (c := c) (b := b) hL
@@ -454,10 +452,7 @@ theorem resize_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
     · nlinarith [min_le_left (2 * n) t]
   have htwo : ∀ hole : ℝ × ℝ → SquarePatch pos q, (∀ z, (hole z).scale = holeRadius ε₀ n t ∨
       (hole z).scale = holeRadius ε₀ (2 * n) t) →
-      ∀ x p₁ p₂ p₃ : ℝ × ℝ, (∀ p ∈ ({p₁, p₂, p₃} : Set (ℝ × ℝ)),
-        p ∈ (closedBall x (2 * (ν * n)) ∩ closedBall (blockCorner (2 * n) Q) (2 * n)) \
-          ⋃ c ∈ {c | c ∈ closedBall (blockCorner (2 * n) Q) (2 * (2 * n)) ∧ IsTrueVertex g c},
-            ball c (hole c).scale) → g p₁ = g p₂ ∨ g p₁ = g p₃ ∨ g p₂ = g p₃ := by
+      HasTwoOwnersNear g (blockCorner (2 * n) Q) (2 * n) (ν * n) hole := by
     intro hole hs x p₁ p₂ p₃ hp
     refine resizing_footprintRatio_mixed_reading_of_le hε hνν' hn hnt lab Q g hg
       (fun c => (hole c).scale) hs x p₁ p₂ p₃ fun p hp' => ?_
@@ -470,11 +465,11 @@ theorem resize_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
       field_simp
       ring
     rwa [e]
-  exact resize_step (R := 2 * ε₀ * n) hn2 (by positivity) (by positivity)
-    (by nlinarith only [hε₀, hn, hνle]) hg own ph rank hV hc₀ hVc holeOld holeNew patch hcenter
-    (fun z => ⟨hRle _ (hscale z).1, hRle _ (hscale z).2⟩) hsame hpatch
-    (htwo holeOld fun z => (hscale z).1) (htwo holeNew fun z => (hscale z).2) hpOld hpNew hL
-    hcOld hcNew hcPatch hb' hb9 hΩ hεp hεh
+  exact resize_step (R := 2 * ε₀ * n)
+    ⟨hn2, by positivity, by positivity, by nlinarith only [hε₀, hn, hνle], hg, hV, hc₀, hVc,
+      hcenter, fun z => ⟨hRle _ (hscale z).1, hRle _ (hscale z).2⟩, hsame, hpatch,
+      htwo holeOld fun z => (hscale z).1, htwo holeNew fun z => (hscale z).2⟩
+    own ph rank hpOld hpNew hL hcOld hcNew hcPatch hb' hb9 hΩ hεp hεh
 
 end TNLean.PEPS.Approximation
 end

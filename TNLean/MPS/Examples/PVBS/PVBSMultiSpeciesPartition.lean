@@ -734,6 +734,25 @@ theorem pvbsPartitionFn_insert_ge_left {q : Fin n → ℂ} {L : ℕ} {B : Finset
     (pow_le_one₀ (norm_nonneg _) hqa.le) hB.le) (pvbsPartitionFn_nonneg q L B)).trans
       (pow_mul_pvbsPartitionFn_le_insert_of_le_one hqa.le ha (hB.trans_le hL))
 
+/-- Right-localized species: `Z_L(B) ≤ ‖q a‖^{2n} ‖q a‖^{-2L} Z_L(insert a B)`. -/
+theorem pvbsPartitionFn_le_mul_insert_right {q : Fin n → ℂ} {L : ℕ} {B : Finset (Fin n)}
+    {a : Fin n} (ha : a ∉ B) (hqa : 1 < ‖q a‖) (hL : n ≤ L) :
+    pvbsPartitionFn q L B ≤
+      ‖q a‖ ^ (2 * n) * ‖q a‖⁻¹ ^ (2 * L) * pvbsPartitionFn q L (insert a B) := by
+  have h0 : 0 < ‖q a‖ := zero_lt_one.trans hqa
+  rw [inv_pow, ← div_eq_mul_inv, div_mul_eq_mul_div, le_div_iff₀ (by positivity),
+    show 2 * L = 2 * (L - n) + 2 * n by omega, pow_add, pow_mul _ 2 (L - n), mul_comm, mul_assoc,
+    mul_left_comm]
+  exact mul_le_mul_of_nonneg_left (pvbsPartitionFn_insert_ge_right ha hqa hL) (by positivity)
+
+/-- Left-localized species: `Z_L(B) ≤ ‖q a‖^{-2n} Z_L(insert a B)`. -/
+theorem pvbsPartitionFn_le_mul_insert_left {q : Fin n → ℂ} {L : ℕ} {B : Finset (Fin n)}
+    {a : Fin n} (ha : a ∉ B) (hq0 : q a ≠ 0) (hqa : ‖q a‖ < 1) (hL : n ≤ L) :
+    pvbsPartitionFn q L B ≤ ‖q a‖⁻¹ ^ (2 * n) * pvbsPartitionFn q L (insert a B) := by
+  have h0 : 0 < ‖q a‖ := norm_pos_iff.mpr hq0
+  rw [inv_pow, inv_mul_eq_div, le_div_iff₀ (by positivity), mul_comm, pow_mul]
+  exact pvbsPartitionFn_insert_ge_left ha hqa hL
+
 /-- For disjoint species sets, `Z_L(A) Z_L(C) - Z_L(A ∪ C)` is nonnegative and at most the sum over
 `i ∈ A`, `j ∈ C` and sites `x` of the weights with both species at `x`. -/
 theorem pvbsPartitionFn_mul_sub_union_le (q : Fin n → ℂ) (L : ℕ) {A C : Finset (Fin n)}

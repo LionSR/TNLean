@@ -225,8 +225,9 @@ theorem sourceTarget_actual_mutualInformation_bound_explicit
   have hlogd : Real.log (d : ℝ) ≤ St + c := by linarith only [(abs_le.mp hselected.1).2]
   have hSent : Sent ≤ St + c := by linarith only [(abs_le.mp hselected.2).2]
   have hpreBounds := source_actualTerminal_preEntropy_bounds_of_truncationEntropyThreshold_le q hq g
-    (C_T + 1) hg hnT.2.2.2.1 (AdmissibleSupport Λ R) Λ T hT S rfl hgraph hdepth hnpos hKpos
-    (by omega) hDpos hDm L hKL hrows Ω Ωt hΩ htrgs.1 hcard htrace Ce (Exponents.boxError : ℝ)
+    (C_T + 1) hg hnT.2.2.2.1 (AdmissibleSupport Λ R) Λ T hT S rfl hKpos L
+    ⟨hgraph, hdepth, hnpos, by omega, hDpos, hDm, hKL, hrows⟩ Ω Ωt hΩ htrgs.1 hcard htrace Ce
+        (Exponents.boxError : ℝ)
     hprefix
   change 0 ≤ gmax ∧ gmax ≤ max 0 Bpre ∧
     ∀ tree : MeanTree (terminalFamily S.K S.m S.M (S.n * S.m)),
@@ -309,8 +310,9 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
     finalSharp_transport_smallness_of_threshold_le hq hCtr.le transportThreshold_pos hn
   intro Ce hCe
   have herror := fun n (hn : finalSharpErrorThreshold C₀ CB ≤ n) =>
-    finalSharp_source_error_le_of_finalSharpErrorThreshold_le q hq Ce C₀ CB g (C_T + 1) hCe hC₀
-      hCB.le hg hCvol hn
+    finalSharp_error_le_of_finalSharpErrorThreshold_le Ce C₀ CB (Real.sqrt (2 / g))
+      ((C_T + 1) * Real.log q) (Real.log q) hCe hC₀ hCB.le (Real.sqrt_nonneg _)
+      (mul_nonneg hCvol (Real.log_natCast_nonneg q)) (Real.log_natCast_nonneg q) hn
   intro Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale
     hCeq hsize hdepth hrows hmult hclear htargetEntropy hprefix hrD hDpos hDm L X
   dsimp only [finalSharpScannerExponents, ScannerExponents.m, ScannerExponents.D,
@@ -385,7 +387,8 @@ theorem sourceTarget_finalScale_mutualInformation_explicit
       (Nat.ceil ((S.n : ℝ) ^ (Exponents.scannerKappa : ℝ)) : ℝ) *
         Real.log (S.n : ℝ) ^ 12) := by simp only [B, hDScale, le_refl]
   have hscalar := hbound B St Bsh z t dlog hwindow.2.2.1 hwindow.2.2.2.1
-    hwindow.2.1 hSt le_rfl hbudget htrace hdlog
+    hwindow.2.1 hSt le_rfl hbudget
+    (finalSharp_traceDistance_power hg htrace) hdlog
   exact ⟨hMI.trans hscalar.1, hMI.trans hscalar.2⟩
 
 end TNLean.PEPS.AreaLaw.Scan.CollarScan
