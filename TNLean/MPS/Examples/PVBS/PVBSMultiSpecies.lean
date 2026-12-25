@@ -578,7 +578,10 @@ theorem inner_pvbsMultiOpenGroundState_eq_zero (q : Fin n → ℂ) (η : Fin n �
   simp only [PiLp.inner_apply, RCLike.inner_apply, pvbsMultiOpenGroundState]
   exact Finset.sum_eq_zero fun σ _ => by
     by_cases h1 : NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S₁ <;> simp [h1, hS]
-private theorem exists_cfg_of_speciesSet {N : ℕ} {S : Finset (Fin n)} (hS : S.card ≤ N) :
+
+/-- Every set of at most `N` species is carried by a configuration of `N` sites without repeated
+species. -/
+theorem exists_cfg_of_speciesSet {N : ℕ} {S : Finset (Fin n)} (hS : S.card ≤ N) :
     ∃ σ : Cfg (n + 1) N, NoDuplicateSpecies σ ∧ pvbsSpeciesSet σ = S := by
   refine ⟨fun x => if hx : x.val < S.card then (S.orderEmbOfFin rfl ⟨x.val, hx⟩).succ else 0,
     fun x y hx hxy => ?_, ?_⟩
