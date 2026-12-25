@@ -118,8 +118,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \end{proof}
 
 \begin{remark}[Two gauge conventions]\label{rem:gauge_conventions}\leanok
-    Let $\rho$ and $\sigma$ be positive definite fixed points of $\E_A$ and of its adjoint. The first gives a unital gauge,
-    used for the transfer-operator gap, the second a trace-preserving one, used in Chapter~\ref{ch:canonical}:
+    Let $\rho$ and $\sigma$ be positive definite fixed points of $\E_A$ and of its adjoint. The first gives a unital gauge, which is used for the transfer-operator gap, and the second gives a trace-preserving gauge, which is used in Chapter~\ref{ch:canonical}:
     \begin{tnmath}
         \begin{align*}
             \tn{ A' } & = \tn{ \rho^{-1/2} & A & \rho^{1/2} } & \tn{ A' & ) \\ \bar A' & } & = \tn{ ) } \\
@@ -139,7 +138,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 
 \begin{proof}\leanok
     \uses{thm:spectral_radius_le_one,thm:modulus_one_gauge}
-    By Lemma~\ref{thm:spectral_radius_le_one} and Theorem~\ref{thm:modulus_one_gauge}.
+    This follows from Lemma~\ref{thm:spectral_radius_le_one} and Theorem~\ref{thm:modulus_one_gauge}.
 \end{proof}
 
 \section{Transfer-operator gap --- rectangular case}
@@ -283,8 +282,7 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \begin{proof}
     \leanok
     \uses{thm:transfer_operator_gap,thm:rectangular_transfer_pow_zero}
-    By Lemma~\ref{thm:transfer_operator_gap} and the equal-bond-dimension case
-    of Lemma~\ref{thm:rectangular_transfer_pow_zero}.
+    This follows from Lemma~\ref{thm:transfer_operator_gap} and the equal-bond-dimension case of Lemma~\ref{thm:rectangular_transfer_pow_zero}.
 \end{proof}
 
 \begin{theorem}[Overlap decay]\label{thm:overlap_decay}
@@ -380,7 +378,7 @@ fixed point.
 
 \begin{proof}\leanok
     \uses{thm:spectral_radius_le_one,thm:modulus_one_gauge_irr_tp}
-    By Lemmas~\ref{thm:spectral_radius_le_one} and~\ref{thm:modulus_one_gauge_irr_tp}.
+    This follows from Lemmas~\ref{thm:spectral_radius_le_one} and~\ref{thm:modulus_one_gauge_irr_tp}.
 \end{proof}
 
 \begin{lemma}[Overlap decay (irreducible-TP)]%
@@ -490,5 +488,5 @@ fixed point.
 
 \begin{proof}\leanok
     \uses{lem:overlap_norm_one_implies_spectral_radius_ge_one,thm:modulus_one_gauge_irr_tp}
-    By Lemmas~\ref{lem:overlap_norm_one_implies_spectral_radius_ge_one} and~\ref{thm:modulus_one_gauge_irr_tp}.
+    This follows from Lemmas~\ref{lem:overlap_norm_one_implies_spectral_radius_ge_one} and~\ref{thm:modulus_one_gauge_irr_tp}.
 \end{proof}

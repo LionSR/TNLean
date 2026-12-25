@@ -201,7 +201,7 @@ construction in Section~\ref{sec:app_wielandt_blocking_support}.
 \begin{proof}
     \leanok
     \uses{def:l_blk_injective,thm:word_span_add_exact}
-    By induction on $m$, since
+    Induct on $m$, using that
     $S_{mN+N}(A)=S_{mN}(A)S_N(A)$ by Lemma~\ref{thm:word_span_add_exact}.
 \end{proof}
 
@@ -367,8 +367,7 @@ $D^2+2D-3$ stands for $\max(0,D^2+2D-3)$, which is $0$ for $D\le1$ and at least 
 \begin{proof}
     \leanok
     \uses{cor:shitov_quadratic_block_injectivity,lem:isNBlkInjective_iff_blockTensor_isInjective}
-    Corollary~\ref{cor:shitov_quadratic_block_injectivity}(1) for each
-    $A_x$ with $K=D_{\max}$. For finite~$X$, take
+    Apply Corollary~\ref{cor:shitov_quadratic_block_injectivity}(1) to each $A_x$ with $K=D_{\max}$. For finite~$X$, take
     $L=\max(1,D_{\max}^2+2D_{\max}-3)$ and apply
     Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}.
 \end{proof}
