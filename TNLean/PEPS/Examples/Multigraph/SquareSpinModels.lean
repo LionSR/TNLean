@@ -349,64 +349,13 @@ theorem stateCoeff_rvbPEPS_two_three_eq_zero (σ : TorusVertex 2 3 → Fin 2) :
     have h := hsite (0, y)
     rw [torusLeftEdge_eq_torusRightEdge_two, hhor (0, y), torusDownEdge] at h
     exact rvbSiteTensorInt_two_two_ne_iff _ _ _ h
-  have h0 := hstep 0
-  have h1 := hstep 1
-  have h2 := hstep 2
-  have s0 : (0 : ZMod 3) - 1 = 2 := by decide
-  have s1 : (1 : ZMod 3) - 1 = 0 := by decide
-  have s2 : (2 : ZMod 3) - 1 = 1 := by decide
-  rw [s0] at h0
-  rw [s1] at h1
-  rw [s2] at h2
-  generalize decide (η (torusUpEdge (0, 0)) ≠ 2) = b0 at h0 h1
-  generalize decide (η (torusUpEdge (0, 1)) ≠ 2) = b1 at h1 h2
-  generalize decide (η (torusUpEdge (0, 2)) ≠ 2) = b2 at h0 h2
-  cases b0 <;> cases b1 <;> cases b2 <;> simp_all
+  have hodd : ∀ b : ZMod 3 → Bool, ¬∀ y, b y ≠ b (y - 1) := by decide
+  exact hodd _ hstep
 
 private theorem rvbSingletY_antisymm (a b : Fin 2) :
     rvbSingletY a.castSucc b.castSucc = -rvbSingletY b.castSucc a.castSucc := by
   revert a b
   decide
-
-private theorem covering_two_three_has_horiz {c : TorusLabelledBond 2 3 → Bool}
-    (hc : IsLabelledTorusDimerCovering c) :
-    (c ((0, 0), false) || c ((1, 0), false)) = true ∨
-      (c ((0, 1), false) || c ((1, 1), false)) = true ∨
-      (c ((0, 2), false) || c ((1, 2), false)) = true := by
-  by_contra h
-  simp only [not_or, Bool.or_eq_true, Bool.not_eq_true] at h
-  obtain ⟨⟨h00, h10⟩, ⟨h01, h11⟩, ⟨h02, h12⟩⟩ := h
-  have hv : ∀ y : ZMod 3, c ((0, y), false) = false → c ((1, y), false) = false →
-      c ((0, y), true) ≠ c ((0, y - 1), true) := by
-    intro y hr hl
-    have hcount := hc (0, y)
-    have hsub : (0 : ZMod 2) - 1 = 1 := by decide
-    simp only [hsub, hr, hl] at hcount
-    generalize c ((0, y), true) = a at hcount ⊢
-    generalize c ((0, y - 1), true) = b at hcount ⊢
-    cases a <;> cases b <;> simp_all
-  have e0 := hv 0 h00 h10
-  have e1 := hv 1 h01 h11
-  have e2 := hv 2 h02 h12
-  have s0 : (0 : ZMod 3) - 1 = 2 := by decide
-  have s1 : (1 : ZMod 3) - 1 = 0 := by decide
-  have s2 : (2 : ZMod 3) - 1 = 1 := by decide
-  rw [s0] at e0
-  rw [s1] at e1
-  rw [s2] at e2
-  generalize c ((0, 0), true) = b0 at e0 e1
-  generalize c ((0, 1), true) = b1 at e1 e2
-  generalize c ((0, 2), true) = b2 at e0 e2
-  cases b0 <;> cases b1 <;> cases b2 <;> simp_all
-
-private def rvbTwoThreeFirstHorizRow (c : TorusLabelledBond 2 3 → Bool) : ZMod 3 :=
-  if c ((0, 0), false) || c ((1, 0), false) then 0
-  else if c ((0, 1), false) || c ((1, 1), false) then 1
-  else 2
-
-private def rvbTwoThreeSwapRow (y₀ : ZMod 3) (c : TorusLabelledBond 2 3 → Bool) :
-    TorusLabelledBond 2 3 → Bool :=
-  fun e => if !e.2 && e.1.2 = y₀ then c ((e.1.1 + 1, y₀), false) else c e
 
 theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
   revert x; decide
@@ -414,144 +363,84 @@ theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
 private theorem zmod2_sub_one (x : ZMod 2) : x - 1 = x + 1 := by
   revert x; decide
 
-private theorem zmod2_add_one_add_one (x : ZMod 2) : (x + 1) + 1 = x := by
-  revert x; decide
+/-- The exchange of the two parallel horizontal bonds of every row. -/
+private def rvbTwoThreeSwap : Equiv.Perm (TorusLabelledBond 2 3) :=
+  Function.Involutive.toPerm (fun e ↦ if e.2 then e else ((e.1.1 + 1, e.1.2), false)) <| by
+    rintro ⟨⟨x, y⟩, _ | _⟩
+    · exact congrArg (fun z ↦ ((z, y), false)) (by revert x; decide : x + 1 + 1 = x)
+    · rfl
 
-private theorem rvbTwoThreeSwapRow_covering {c : TorusLabelledBond 2 3 → Bool}
-    (hc : IsLabelledTorusDimerCovering c) (y₀ : ZMod 3) :
-    IsLabelledTorusDimerCovering (rvbTwoThreeSwapRow y₀ c) := by
+private theorem rvbTwoThreeSwap_covering {c : TorusLabelledBond 2 3 → Bool}
+    (hc : IsLabelledTorusDimerCovering c) : IsLabelledTorusDimerCovering (c ∘ rvbTwoThreeSwap) := by
   intro ⟨x, y⟩
-  have horig := hc (x, y)
-  by_cases hy : y = y₀
-  · subst hy
-    have hx := zmod2_sub_one x
-    have hx2 := zmod2_add_one_add_one x
-    simp only [rvbTwoThreeSwapRow, Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_and,
-      hx, hx2] at horig ⊢
-    generalize c ((x, y), true) = a at horig ⊢
-    generalize c ((x, y), false) = b at horig ⊢
-    generalize c ((x, y - 1), true) = d at horig ⊢
-    generalize c ((x + 1, y), false) = e at horig ⊢
-    cases a <;> cases b <;> cases d <;> cases e <;> simp_all
-  · simp only [rvbTwoThreeSwapRow, Bool.not_true, Bool.false_and, Bool.not_false, Bool.true_and,
-      hy]
-    exact horig
+  have h : [c ((x, y), true), c ((x, y), false), c ((x, y - 1), true),
+    c ((x - 1, y), false)].count true = 1 := hc (x, y)
+  change [c ((x, y), true), c ((x + 1, y), false), c ((x, y - 1), true),
+    c ((x - 1 + 1, y), false)].count true = 1
+  rw [sub_add_cancel, ← zmod2_sub_one, ← h]
+  simp only [List.count_cons, List.count_nil]
+  omega
 
-private theorem rvbTwoThreeFirstHorizRow_swap (y₀ : ZMod 3) (c : TorusLabelledBond 2 3 → Bool) :
-    rvbTwoThreeFirstHorizRow (rvbTwoThreeSwapRow y₀ c) = rvbTwoThreeFirstHorizRow c := by
-  have hrow : ∀ y : ZMod 3,
-      (rvbTwoThreeSwapRow y₀ c ((0, y), false) || rvbTwoThreeSwapRow y₀ c ((1, y), false)) =
-        (c ((0, y), false) || c ((1, y), false)) := by
-    intro y
-    by_cases hy : y = y₀
-    · subst hy
-      simp only [rvbTwoThreeSwapRow, Bool.not_false, Bool.true_and,
-        show (0 : ZMod 2) + 1 = 1 from rfl, show (1 : ZMod 2) + 1 = 0 from by decide]
-      exact Bool.or_comm _ _
-    · simp [rvbTwoThreeSwapRow, hy]
-  simp only [rvbTwoThreeFirstHorizRow, hrow]
-
-private theorem rvbTwoThreeSwapRow_invol (y₀ : ZMod 3) (c : TorusLabelledBond 2 3 → Bool) :
-    rvbTwoThreeSwapRow y₀ (rvbTwoThreeSwapRow y₀ c) = c := by
-  funext ⟨⟨x, y⟩, b⟩
-  cases b
-  · by_cases hy : y = y₀
-    · subst hy
-      simp [rvbTwoThreeSwapRow, zmod2_add_one_add_one x]
-    · simp [rvbTwoThreeSwapRow, hy]
-  · simp [rvbTwoThreeSwapRow]
+/-- A dimer covering of the `2 × 3` torus has an odd number of horizontal dimers: each covers one
+of the three sites of the first column, and a vertical dimer covers two or none of them. -/
+private theorem prod_horizontal_sign_two_three {c : TorusLabelledBond 2 3 → Bool}
+    (hc : IsLabelledTorusDimerCovering c) :
+    ∏ e, (if c e then (if e.2 then 1 else -1) else 1 : ℂ) = -1 := by
+  let t : Bool → ℂ := fun b ↦ if b then -1 else 1
+  have hsite (y : ZMod 3) : t (c ((0, y), true)) * t (c ((0, y - 1), true)) *
+      (t (c ((0, y), false)) * t (c ((1, y), false))) = -1 := by
+    have hsign : ∀ a b d e : Bool, [a, b, d, e].count true = 1 →
+        t a * t d * (t b * t e) = -1 := by
+      rintro (_ | _) (_ | _) (_ | _) (_ | _) h <;> simp_all [t]
+    exact hsign _ _ _ _ (hc (0, y))
+  have hvert : ∏ y : ZMod 3, t (c ((0, y - 1), true)) = ∏ y : ZMod 3, t (c ((0, y), true)) :=
+    Equiv.prod_comp (Equiv.subRight 1) fun y ↦ t (c ((0, y), true))
+  have hprod := Fintype.prod_congr _ _ hsite
+  have hsq : (∏ y : ZMod 3, t (c ((0, y), true))) * ∏ y : ZMod 3, t (c ((0, y), true)) = 1 := by
+    rw [← Finset.prod_mul_distrib]
+    exact Finset.prod_eq_one fun y _ ↦ by cases c ((0, y), true) <;> simp [t]
+  rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, hvert, hsq, one_mul] at hprod
+  have hall : (∏ e, (if c e then (if e.2 then 1 else -1) else 1 : ℂ)) =
+      ∏ y : ZMod 3, t (c ((0, y), false)) * t (c ((1, y), false)) := by
+    simp only [Fintype.prod_prod_type, Fintype.prod_bool, Bool.false_eq_true, ↓reduceIte, ite_self,
+      one_mul]
+    rw [Finset.prod_comm]
+    exact Finset.prod_congr rfl fun y _ ↦ Fin.prod_univ_two _
+  rw [hall, hprod]
+  norm_num
 
 /-- On `TorusLabelledBond 2 3`, even though horizontal dimer coverings exist, the
 translation-invariant orientation `rvbSiteTensor` gives opposite singlet orientations (`+Y` and
-`-Y`) to the two parallel horizontal bonds in every row. Swapping the two parallel horizontal
-bonds on the first horizontally covered row is a sign-reversing involution on dimer coverings,
-so the translation-invariant multigraph RVB state vanishes identically on `2 × 3`. -/
+`-Y`) to the two parallel horizontal bonds in every row. Exchanging the two parallel horizontal
+bonds of every row permutes the dimer coverings and changes the sign, because the number of
+horizontal dimers is odd, so the translation-invariant multigraph RVB state vanishes identically
+on `2 × 3`. -/
 theorem labelledTorusStateCoeff_rvb_two_three_eq_zero (σ : TorusVertex 2 3 → Fin 2) :
     labelledTorusStateCoeff rvbSiteTensor σ = 0 := by
   rw [labelledTorusStateCoeff_rvb]
-  let D := {c : TorusLabelledBond 2 3 → Bool // IsLabelledTorusDimerCovering c}
-  let swap : D ≃ D :=
-    { toFun := fun c => ⟨rvbTwoThreeSwapRow (rvbTwoThreeFirstHorizRow c.val) c.val,
-        rvbTwoThreeSwapRow_covering c.property _⟩
-      invFun := fun c => ⟨rvbTwoThreeSwapRow (rvbTwoThreeFirstHorizRow c.val) c.val,
-        rvbTwoThreeSwapRow_covering c.property _⟩
-      left_inv := fun c => Subtype.ext (by
-        simp [rvbTwoThreeFirstHorizRow_swap, rvbTwoThreeSwapRow_invol])
-      right_inv := fun c => Subtype.ext (by
-        simp [rvbTwoThreeFirstHorizRow_swap, rvbTwoThreeSwapRow_invol]) }
-  let w : D → ℂ := fun c =>
-    ∏ e : TorusLabelledBond 2 3, if c.val e then rvbLabelledBondSinglet σ e else 1
-  have hneg : ∀ c : D, w (swap c) = -w c := by
-    intro c
-    set y₀ := rvbTwoThreeFirstHorizRow c.val
-    have hactive : (c.val ((0, y₀), false) || c.val ((1, y₀), false)) = true := by
-      rcases covering_two_three_has_horiz c.property with h0 | h1 | h2
-      · simp [y₀, rvbTwoThreeFirstHorizRow, h0]
-      · by_cases h0 : (c.val ((0, 0), false) || c.val ((1, 0), false)) = true
-        · simp [y₀, rvbTwoThreeFirstHorizRow, h0]
-        · simp [y₀, rvbTwoThreeFirstHorizRow, h0, h1]
-      · by_cases h0 : (c.val ((0, 0), false) || c.val ((1, 0), false)) = true
-        · simp [y₀, rvbTwoThreeFirstHorizRow, h0]
-        · by_cases h1 : (c.val ((0, 1), false) || c.val ((1, 1), false)) = true
-          · simp [y₀, rvbTwoThreeFirstHorizRow, h0, h1]
-          · simp [y₀, rvbTwoThreeFirstHorizRow, h0, h1, h2]
-    have hnotboth : ¬(c.val ((0, y₀), false) = true ∧ c.val ((1, y₀), false) = true) := by
-      rintro ⟨h0, h1⟩
-      have hc0 := c.property (0, y₀)
-      have hsub : (0 : ZMod 2) - 1 = 1 := by decide
-      simp only [hsub, h0, h1] at hc0
-      generalize c.val ((0, y₀), true) = a at hc0
-      generalize c.val ((0, y₀ - 1), true) = b at hc0
-      cases a <;> cases b <;> simp at hc0
-    have hrowNeg :
-        (if (swap c).val ((0, y₀), false) then rvbLabelledBondSinglet σ ((0, y₀), false) else 1) *
-        (if (swap c).val ((1, y₀), false) then rvbLabelledBondSinglet σ ((1, y₀), false) else 1) =
-        -((if c.val ((0, y₀), false) then rvbLabelledBondSinglet σ ((0, y₀), false) else 1) *
-          (if c.val ((1, y₀), false) then rvbLabelledBondSinglet σ ((1, y₀), false) else 1)) := by
-      have hs0 : (swap c).val ((0, y₀), false) = c.val ((1, y₀), false) := by
-        simp [swap, rvbTwoThreeSwapRow, y₀, show (0 : ZMod 2) + 1 = 1 from rfl]
-      have hs1 : (swap c).val ((1, y₀), false) = c.val ((0, y₀), false) := by
-        simp [swap, rvbTwoThreeSwapRow, y₀, show (1 : ZMod 2) + 1 = 0 from by decide]
-      have hanti : rvbLabelledBondSinglet σ ((1, y₀), false) =
-          -rvbLabelledBondSinglet σ ((0, y₀), false) := by
-        simp only [rvbLabelledBondSinglet, torusLabelledBondTail, torusLabelledBondHead,
-          Bool.false_eq_true, ↓reduceIte, show (0 : ZMod 2) + 1 = 1 from rfl,
-          show (1 : ZMod 2) + 1 = 0 from by decide]
-        exact_mod_cast rvbSingletY_antisymm (σ (0, y₀)) (σ (1, y₀))
-      rw [hs0, hs1]
-      cases h0 : c.val ((0, y₀), false) <;> cases h1 : c.val ((1, y₀), false)
-      · simp [h0, h1] at hactive
-      · simp [hanti]
-      · simp [hanti]
-      · exact absurd ⟨h0, h1⟩ hnotboth
-    let S : Finset (TorusLabelledBond 2 3) := {((0, y₀), false), ((1, y₀), false)}
-    have hpair : (((0 : ZMod 2), y₀), false) ≠ (((1 : ZMod 2), y₀), false) := fun h =>
-      (by decide : (0 : ZMod 2) ≠ 1) (Prod.ext_iff.mp (Prod.ext_iff.mp h).1).1
-    have hother : ∀ e ∈ Sᶜ,
-        (if (swap c).val e then rvbLabelledBondSinglet σ e else 1) =
-          (if c.val e then rvbLabelledBondSinglet σ e else 1) := by
-      intro ⟨⟨x, y⟩, b⟩ he
-      have hmem : ((x, y), b) ∉ S := Finset.mem_compl.mp he
-      cases b
-      · have hy : y ≠ y₀ := by
-          intro hy
-          subst hy
-          apply hmem
-          rcases zmod2_eq_zero_or_one x with rfl | rfl <;> simp [S]
-        simp [swap, rvbTwoThreeSwapRow, y₀, hy]
-      · simp [swap, rvbTwoThreeSwapRow]
-    dsimp only [w]
-    rw [← Finset.prod_mul_prod_compl S, ← Finset.prod_mul_prod_compl S,
-      Finset.prod_congr rfl hother]
-    dsimp only [S]
-    rw [Finset.prod_pair hpair, Finset.prod_pair hpair, hrowNeg, neg_mul]
-  have hsum : ∑ c : D, w c = -∑ c : D, w c := by
-    calc ∑ c : D, w c = ∑ c : D, w (swap c) := (Fintype.sum_equiv swap _ _ fun _ => rfl).symm
-      _ = ∑ c : D, -w c := Finset.sum_congr rfl fun c _ => hneg c
-      _ = -∑ c : D, w c := by rw [Finset.sum_neg_distrib]
-  have h2 : (2 : ℂ) * ∑ c : D, w c = 0 := by
-    linear_combination hsum
-  exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+  have hs (e : TorusLabelledBond 2 3) : rvbLabelledBondSinglet σ (rvbTwoThreeSwap e) =
+      (if e.2 then 1 else -1) * rvbLabelledBondSinglet σ e := by
+    obtain ⟨⟨x, y⟩, _ | _⟩ := e
+    · change (rvbSingletY (σ (x + 1 + 1, y)).castSucc (σ (x + 1, y)).castSucc : ℂ) =
+        -1 * (rvbSingletY (σ (x + 1, y)).castSucc (σ (x, y)).castSucc : ℂ)
+      rw [show x + 1 + 1 = x by revert x; decide, rvbSingletY_antisymm]
+      push_cast
+      ring
+    · exact (one_mul _).symm
+  let swap : {c : TorusLabelledBond 2 3 → Bool // IsLabelledTorusDimerCovering c} ≃
+      {c : TorusLabelledBond 2 3 → Bool // IsLabelledTorusDimerCovering c} :=
+    Function.Involutive.toPerm (fun c ↦ ⟨c.val ∘ rvbTwoThreeSwap, rvbTwoThreeSwap_covering c.2⟩)
+      fun c ↦ Subtype.ext (funext fun e ↦ congrArg c.val (rvbTwoThreeSwap.symm_apply_apply e))
+  refine self_eq_neg.mp ((Equiv.sum_comp swap _).symm.trans ?_)
+  rw [← Finset.sum_neg_distrib]
+  refine Finset.sum_congr rfl fun c _ ↦ ?_
+  rw [neg_eq_neg_one_mul, ← prod_horizontal_sign_two_three c.2, ← Finset.prod_mul_distrib,
+    ← Equiv.prod_comp rvbTwoThreeSwap]
+  refine Finset.prod_congr rfl fun e _ ↦ ?_
+  have he : (swap c).val (rvbTwoThreeSwap e) = c.val e :=
+    congrArg c.val (rvbTwoThreeSwap.symm_apply_apply e)
+  rw [he, hs]
+  split_ifs <;> simp
 
 /-- Consistent left-to-right horizontal bond orientation on a width-2 torus: `+1` on
 `((0, y), false)` and `-1` on `((1, y), false)`, so both parallel horizontal links between
