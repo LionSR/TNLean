@@ -25,13 +25,10 @@ $A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$ formed from the decomposition
 \end{lemma}
 
 \begin{proof}\leanok
-    By induction on the number of terms, subtracting $w_1$ times the equality at
-    exponent $N$ from the equality at exponent $N+1$ gives
-    $\sum_{i=2}^{n} c_i(w_i-w_1)w_i^N=0$.
-    The induction hypothesis yields this equality at every exponent, so the
-    original sum $S_N=\sum_i c_iw_i^N$ satisfies $S_{N+1}=w_1S_N$ for every
-    $N$. Since $S_N$ eventually vanishes and $w_1\ne0$, it follows that
-    $S_0=0$ and hence $S_N=0$ for every $N$.
+    Suppose the equality holds for $N\ge M$, and let $b$ be a polynomial with
+    $b(w_i)=w_i^{-M}$ for all $i$. For every $k\ge0$,
+    $\sum_i c_iw_i^k=\sum_i c_iw_i^{k+M}b(w_i)=\sum_l b_l\sum_i c_iw_i^{k+M+l}=0$,
+    where $b_l$ are the coefficients of $b$.
 \end{proof}
 
 \begin{lemma}[Eventual power-sum equality holds at every exponent]
@@ -119,7 +116,7 @@ $A_{\mathrm{tot}}^i=\bigoplus_{j,q}\mu_{j,q}A_j^i$ formed from the decomposition
     \uses{def:sector_weight_data,lem:finite_geometric_sum_eventual_vanishing}
     For any sector decomposition $P$ and any sector $j$, the coefficient
     $c_{P,j}^{(N)}=\sum_q\mu_{j,q}^N$ is not eventually zero in $N$.  More
-    generally, for every positive integer $p$, the subsequence
+    generally, for every integer $p\ge0$, the subsequence
     $c_{P,j}^{(pN)}$ is not eventually zero.
 \end{lemma}
 

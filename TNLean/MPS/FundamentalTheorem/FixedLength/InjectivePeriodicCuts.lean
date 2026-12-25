@@ -259,15 +259,4 @@ theorem cutRank_mpv_eq_of_canonical [NeZero D] {A : MPSTensor d D}
     (isNBlkInjective_of_le_of_canonical hA hC1 hleft)
     (isNBlkInjective_of_le_of_canonical hA hC1 hright)
 
-/-- Every one of the endpoint-inclusive cuts of the reconstruction window
-has rank exactly the doubled virtual dimension, derived from the source
-size regime and C1. In particular the two endpoint ranks are not assumed.
-Source: PGVWC07, MPSarchive.tex lines 1002--1012 and 1139--1169. -/
-theorem quadraticWindow_cutRank_eq [NeZero D] {A : MPSTensor d D}
-    (hA : IsPGVWC07CanonicalForm A) {L : ℕ} (hC1 : Kraus.IsNBlkInjective A L)
-    (hN : 2 * L + D ^ 4 < N) (j : Fin (D ^ 4 + 1)) :
-    cutRank (interval N 0 (L + j.val)) (mpv A (N := N)) = D * D := by
-  have hj := j.isLt
-  exact cutRank_mpv_eq_of_canonical hA hC1 (by omega) (by omega) (by omega)
-
 end MPSTensor
