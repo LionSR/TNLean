@@ -11,6 +11,7 @@ public import TNLean.MPS.ParentHamiltonian.BoundaryMap.GroundSpaceGram
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.MixedBoundaryGram
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.GramInverseConvergence
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+import QICLean.Kraus.BlockingTransfer
 
 /-!
 # Decay of overlaps between block ground spaces
@@ -30,6 +31,26 @@ open scoped Matrix InnerProductSpace ComplexOrder
 namespace MPSTensor
 
 variable {α : Type*} [Fintype α] [DecidableEq α] {D₁ D₂ : ℕ}
+
+omit [DecidableEq α] in
+/-- The ground space of a left-canonical tensor is not contained in a ground space to which it is
+nearly orthogonal: a vector in both would be zero, while \(\sum_w (A^w)^\dagger A^w = 1\). -/
+theorem not_groundSpace_le_of_forall_norm_inner_le {N : ℕ}
+    [NeZero D₁] {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    (hA : ∑ i, (A i)ᴴ * A i = 1) {ε : ℝ} (hε : ε < 1)
+    (h : ∀ x ∈ (groundSpace A N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap,
+      ∀ y ∈ (groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap,
+        ‖⟪x, y⟫_ℂ‖ ≤ ε * ‖x‖ * ‖y‖) :
+    ¬ groundSpace A N ≤ groundSpace B N := fun hle ↦ by
+  have hzero (ψ) (hψ : ψ ∈ groundSpace A N) : ψ = 0 := by
+    have h := h (WithLp.toLp 2 ψ) ⟨ψ, hψ, rfl⟩ (WithLp.toLp 2 ψ) ⟨ψ, hle hψ, rfl⟩
+    rw [inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal, abs_norm] at h
+    have : ‖WithLp.toLp 2 ψ‖ ^ 2 = 0 := by nlinarith [sq_nonneg ‖WithLp.toLp 2 ψ‖]
+    simpa using this
+  have hword (σ : Fin N → α) : Kraus.evalWord A (List.ofFn σ) = 0 :=
+    Matrix.ext_iff_trace_mul_right.mpr fun Y ↦ by
+      simpa [groundSpaceMap_apply] using congrFun (hzero _ ⟨Y, rfl⟩) σ
+  simpa [hword] using Kraus.sum_evalWord_conjTranspose_mul_evalWord A hA N
 
 omit [DecidableEq α] in
 /-- A strict mixed-transfer spectral-radius bound gives operator-norm decay

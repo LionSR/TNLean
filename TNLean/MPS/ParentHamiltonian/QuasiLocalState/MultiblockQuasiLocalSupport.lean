@@ -15,8 +15,8 @@ import TNLean.MPS.ParentHamiltonian.BulkObservable.BoundaryObservableCompression
 import QICLean.Analysis.Projection.ProjectorSumConvergence
 import TNLean.MPS.ParentHamiltonian.BoundaryMap.BlockGroundSpaceOverlap
 import TNLean.MPS.ParentHamiltonian.BulkObservable.BulkObservableAlgebra
-import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
 import QICLean.Analysis.Topology.MatrixRankClosed
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # States supported in a finite sum of primitive MPS spaces
@@ -398,7 +398,7 @@ theorem quasiLocalExpectation_toTensorFromBlocks_groundSpaceProjection_eq_one
       (quasiLocalIntervalObservable α a N
         (groundSpaceProjectionMatrix (toTensorFromBlocks (μ := μ) A) N)) = 1 :=
   quasiLocalExpectation_groundSpaceProjection_eq_one_of_le (A j) _ hTP hρ hfix htr a N
-    (map_groundSpace_block_le_toTensorFromBlocks μ A hμ j N)
+    (groundSpace_block_le_toTensorFromBlocks μ A (hμ j) N)
 
 /-- A normalized positive state is supported in all nonempty joint MPS
 intervals exactly when it is a convex combination of the primitive sector
