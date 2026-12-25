@@ -410,6 +410,7 @@ The words used most, in the order of a chapter on matrix product states:
 | $\sum_j u_{ij}A^j$ | `\tn{ u \\ A }` with `\tndeclare{u}{gate, yellow}` |
 | a vector at the end of a chain | `\tn{ A & \|\varphi\rangle }` |
 
+* A `tntensors` begins anew: the declarations of an earlier one are not known in the formulas after it.
 * A name declared by `\tndeclare` keeps its look under indices, `\bar`, `\tilde` and `^\dagger`: declare `P`, not `P_k`.
 * A formula whose label the text cites stays as it is, and the picture stands beside it or in the proof. The labels
   within a `tnmath` are known only there; where nobody cites them, use `\[ \]`, `gather*` and `align*`.

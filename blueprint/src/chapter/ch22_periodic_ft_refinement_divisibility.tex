@@ -68,6 +68,15 @@
     $\E = (\E')^p$.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray} \tndeclare{B}{mps, blue}
+    \tndeclare{A^{[p]}}{mps, gray, up[heavy]}
+    \tndeclare{\bar A^{[p]}}{mps, gray, down[heavy]}
+    \tndeclare{C}{mps, green, bond[green], up[heavy]}
+    \tndeclare{\bar C}{mps, green, bond[green], down[heavy]}
+    \tndeclare{V}{matrix, taper-right, right[green]} \tndeclare{V^\dagger}{matrix, taper-left, left[green]}
+    \tndeclare{W}{gate, yellow, up[heavy]}                       % an isometry from one site to p sites
+\end{tntensors}
 \begin{definition}[$p$-refinable MPS tensor]
     \label{def:p_refinable}
     \lean{MPSTensor.IsPRefinable}
@@ -76,11 +85,12 @@
     Given a tensor $B$, the family $\mc V(B)$ can be \emph{$p$-refined} if
     there exist another tensor $A$ and an isometry
     $W : \C^d \to (\C^d)^{\otimes p}$ such that, for every $N$,
-    \begin{align}
-        \ket{V^{(pN)}(A)}
-         & = W^{\otimes N}\ket{V^{(N)}(B)}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ A^{[p]} } = \tn{ A & A & \cdots & A } \\
+        \tn[trace]{ A^{[p]} & A^{[p]} & \cdots & A^{[p]} } = \tn[trace]{ W & W & \cdots & W \\ B & B & \cdots & B }
+    \end{gather*}
+    \end{tnmath}
     Equivalently, after identifying a $p$-letter with an element of
     $\{0,\ldots,d^p-1\}$, the $p$-blocked tensor $A^{[p]}$ satisfies
     \begin{align}
@@ -135,11 +145,13 @@
     $D_\alpha$ with $\sum_\alpha D_\alpha=D$, isometries
     $V_\alpha:\C^{D_\alpha}\to\C^D$, and left-canonical tensors $C_\alpha$
     such that
-    \begin{align}
-        V_\alpha^\dagger V_\alpha & =\Id_{D_\alpha}, \notag                      \\
-        V_\alpha V_\alpha^\dagger & =Q_\alpha, \notag                            \\
-        C_\alpha^I                & =V_\alpha^\dagger(A^{[p]})^IV_\alpha. \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_\alpha^\dagger & V_\alpha } = \tn[bond[green]]{ - } \qquad\qquad
+            \tn{ V_\alpha & V_\alpha^\dagger } = \tn{ Q_\alpha } \\
+            \tn{ C_\alpha } = \tn{ V_\alpha^\dagger & A^{[p]} & V_\alpha }
+        \end{gather*}
+    \end{tnmath}
     The tensors $A^{[p]}$ and $\bigoplus_\alpha C_\alpha$ have the same MPV
     at every length, including zero. The adjoint transfer map satisfies
     $\E_{A^{[p]}}^\dagger(P_u)=P_{u+p}$, with indices taken modulo $m$.
@@ -149,13 +161,20 @@
     \uses{thm:commuting_projection_block_decomp_isometry}
     The step coordinates partition the original projections, so the $Q_\alpha$
     are mutually orthogonal nonzero projections summing to $\Id_D$.
-    Iterating $P_uA^i=A^iP_{u+1}$ over a word of length $p$ shifts the
-    projector index by $p$. Multiplying by the adjoint word and summing,
-    left canonicality gives $\E_{A^{[p]}}^\dagger(P_u)=P_{u+p}$.
-    Iterating the shift relation gives $P_u(A^{[p]})^I=(A^{[p]})^IP_{u+p}$.
-    Since $u\mapsto u+p$ permutes the orbit of $\alpha$, summing over that
-    orbit gives $Q_\alpha(A^{[p]})^I=(A^{[p]})^IQ_\alpha$.
-    Compress to the ranges of these projections. Their dimensions sum to $D$,
+    Each letter of a word of length $p$ moves the projection to the next sector. Hence $P_u$ passes the blocked tensor as
+    $P_{u+p}$, and $Q_\alpha$, the sum over an orbit of $u\mapsto u+p$, passes it unchanged:
+    \begin{tnmath}
+        \begin{gather*}
+        \tn{ P_u & A & A & \cdots & A } = \tn{ A & A & \cdots & A & P_{u+p} } \\
+        \tn{ Q_\alpha & A^{[p]} } = \tn{ A^{[p]} & Q_\alpha }
+    \end{gather*}
+    \end{tnmath}
+    Closing the first equation with the adjoint word, left canonicality gives $\E_{A^{[p]}}^\dagger(P_u)=P_{u+p}$:
+    \begin{tnmath}
+        \[ \tn{ (P_u & A^{[p]} \\ & \bar A^{[p]} } = \tn{ ( & A^{[p]} & P_{u+p} \\ & \bar A^{[p]} & }
+        = \tn{ (P_{u+p} \\ } \]
+    \end{tnmath}
+    Compress to the ranges of the $Q_\alpha$. Their dimensions sum to $D$,
     and the commuting projection resolution preserves both left canonicality
     and traces of every word. The empty-word trace gives the same dimension sum.
 \end{proof}
@@ -243,8 +262,11 @@
     has unit modulus if and only if its positive $p$th power does.
     A primitive $m$th root raised to the $p$th power has order $q$, giving
     (\ref{eq:periodic_blocking_roots}). For compression,
-    $(A^{[p]})^IV=VC^I$, so
-    $\E_{A^{[p]}}(VXV^\dagger)=V\E_C(X)V^\dagger$.
+    $(A^{[p]})^IV=VC^I$, so $\E_{A^{[p]}}(VXV^\dagger)=V\E_C(X)V^\dagger$:
+    \begin{tnmath}
+        \[ \tn{ A^{[p]} & V & X) \\ \bar A^{[p]} & \bar V & }
+            = \tn{ V & C & X) \\ \bar V & \bar C & } \]
+    \end{tnmath}
     The isometry makes $X\mapsto VXV^\dagger$ injective; hence every
     eigenvalue of $\E_C$ is an eigenvalue of $\E_{A^{[p]}}$.
 \end{proof}
@@ -439,8 +461,14 @@
 
 \begin{proof}\leanok
     \uses{def:periodic_sector_rephasing}
-    Orthogonality gives $P_u A'^i=c_uP_u A^i=c_uA^iP_{u+1}$.
-    Induction on the word length gives the first identity in
+    Orthogonality gives $P_u A'^i=c_uP_u A^i=c_uA^iP_{u+1}$, and each further letter gives the next factor:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ P_u & A' & A' & \cdots & A' } & = c_u\,\tn{ A & P_{u+1} & A' & \cdots & A' } = \cdots \\
+             & = c_uc_{u+1}\cdots c_{u+n-1}\,\tn{ P_u & A & A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
+    This is the first identity in
     (\ref{eq:periodic_sector_rephasing_words}); summing it over $u$ gives the second.
 \end{proof}
 
@@ -458,9 +486,10 @@
 
 \begin{proof}\leanok
     \uses{def:periodic_sector_rephasing}
-    Put $U=\sum_uc_uP_u$. Orthogonality gives
-    $U^\dagger U=\sum_u|c_u|^2P_u=\Id$. Since $A'^i=UA^i$,
-    $\sum_i(A'^i)^\dagger A'^i=\sum_i(A^i)^\dagger U^\dagger UA^i=\Id$.
+    Put $U=\sum_uc_uP_u$, so that $A'^i=UA^i$. Orthogonality gives $U^\dagger U=\sum_u|c_u|^2P_u=\Id$, hence
+    \begin{tnmath}
+        \[ \tn{ ( & A' \\ & \bar A' } = \tn{ ( & U & A \\ & \bar U & \bar A } = \tn{ ( & A \\ & \bar A } = \tn{ ( \\ & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A left-canonical tensor with prescribed orbit phases]
@@ -612,9 +641,11 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \begin{proof}\leanok
     The two tensors give Kraus representations of the same completely
     positive map, of respective sizes $d^p$ and $d$. Since $d\le d^p$,
-    isometric freedom of Kraus representations gives
-    $A^{[p],\alpha}=\sum_j W_{\alpha j}B^j$ with $W^*W=I$.
-    Expanding products and taking traces gives the refinement identity.
+    isometric freedom of Kraus representations gives an isometry $W$ with
+    \begin{tnmath}
+        \[ \tn{ A^{[p]} } = \tn{ W \\ B } \]
+    \end{tnmath}
+    Put this at every site of the ring.
 \end{proof}
 
 \begin{lemma}[Transfer-map $p$-divisibility implies $p$-refinability]%
@@ -1824,14 +1855,13 @@ a common linear family. The reason is a dimension count in the positive cone.
 
 \begin{proof}
     \leanok
-    Set $B^i=U^\dagger A^iU$. Then
-    $\sum_i(B^i)^\dagger B^i=U^\dagger\bigl(\sum_i(A^i)^\dagger A^i\bigr)U=\Id$, and
-    $UU^\dagger=\Id$ cancels the intermediate factors of every word:
-    \begin{align}
-        B^{i_1}\cdots B^{i_p} & =U^\dagger A^{i_1}UU^\dagger A^{i_2}U\cdots U^\dagger A^{i_p}U
-        =U^\dagger A^{i_1}\cdots A^{i_p}U. \notag
-    \end{align}
-    Hence $B^{[p]}=U^\dagger A^{[p]}U=C$.
+    Set $B^i=U^\dagger A^iU$, which is left-canonical. Between neighbouring letters $UU^\dagger=\Id$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B & B & \cdots & B } & = \tn{ U^\dagger & A & U & U^\dagger & A & U & \cdots & U^\dagger & A & U } \\
+             & = \tn{ U^\dagger & A & A & \cdots & A & U } = \tn{ C }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Refining a weighted block sum]
