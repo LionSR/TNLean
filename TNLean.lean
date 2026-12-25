@@ -789,6 +789,7 @@ public import TNLean.MPS.Examples.OddRing
 public import TNLean.MPS.Examples.OneLabelCandidate
 public import TNLean.MPS.Examples.PVBS
 public import TNLean.MPS.Examples.PVBS.PVBS
+public import TNLean.MPS.Examples.PVBS.PVBSAKLTPath
 public import TNLean.MPS.Examples.PVBS.PVBSEnergyGap
 public import TNLean.MPS.Examples.PVBS.PVBSGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSHamiltonian
@@ -1726,6 +1727,7 @@ public import TNLean.MPS.ParentHamiltonian.Gap.PrescribedOpenGap
 public import TNLean.MPS.ParentHamiltonian.Interaction.ArbitraryInteractionBlockDegeneracy
 public import TNLean.MPS.ParentHamiltonian.Interaction.BondOneFinitePrefixGroundStates
 public import TNLean.MPS.ParentHamiltonian.Interaction.FiniteVolumeConstraintPropagation
+public import TNLean.MPS.ParentHamiltonian.Interaction.IntersectionParentGap
 public import TNLean.MPS.ParentHamiltonian.Interaction.LocalEquivalenceBounds
 public import TNLean.MPS.ParentHamiltonian.Interaction.ParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Interaction.PeriodicInteractionSections

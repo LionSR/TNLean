@@ -1211,6 +1211,25 @@ Lemma~\ref{thm:nachtergaele_c1_c3_full_range_norm_gap}.
     The only start is $i=0$, its window is the whole chain, and there is nothing outside.
 \end{proof}
 
+\begin{lemma}[A local projection with the kernel of the parent interaction]
+    \label{lem:parent_projection_of_kernel}
+    \lean{LinearMap.IsSymmetricProjection.eq_of_ker_eq,
+        IsStarProjection.eq_of_mulVec_eq_zero_iff,
+        MPSTensor.eq_toMatrix'_parentInteraction_of_mulVec_eq_zero_iff}
+    \leanok
+    \uses{rem:euclidean_local_projector_ingredients,lem:parent_interaction_es_kernel}
+    Orthogonal projections with the same kernel are equal. In particular, an
+    orthogonal projection on $L$ sites with kernel $G_L^{\mathrm{ES}}(A)$ is
+    $P_L^{\mathrm{ES}}(A)$.
+\end{lemma}
+
+\begin{proof}
+    \leanok
+    \uses{lem:parent_interaction_es_kernel}
+    The range of an orthogonal projection is the orthogonal complement of its
+    kernel, and an orthogonal projection is determined by its range.
+\end{proof}
+
 \begin{lemma}[Unit gap at the full-window volume]
     \label{thm:open_parent_hamiltonian_full_window_unit_gap}
     \lean{MPSTensor.unit_gap_hamiltonian_parentChainInteraction_self}
