@@ -2770,22 +2770,22 @@ transposition exhaust all irreducible spaces.
 
 \begin{lemma}[Word expansion for irreducible subspaces of dimension at most four]
     \label{lem:periodic_quartic_word_expansion}
-    \lean{Matrix.hasWordExpansion_of_irreducible_fin_four,
-        Matrix.hasWordExpansion_of_irreducible_le_four}
+    \lean{Matrix.hasWordExpansion_of_irreducible_le_four}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
     Every irreducible subspace $S\subseteq M_d(\C)$ with $d\le 4$ is word-expanding.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_line_compression_word_expansion,thm:periodic_nondecreasing_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
-    For $d\le 3$ this is Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(1). Let
-    $d=4$. Irreducibility rules out nonzero common right and left kernels. By
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_line_compression_word_expansion,thm:periodic_nondecreasing_word_expansion,lem:periodic_low_dim_and_skew_word_expansion}
+    If $d\le 1$ then $\dim S\le 1$ and
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) applies. Let $2\le d\le 4$.
+    Irreducibility rules out nonzero common right and left kernels. By
     Lemma~\ref{thm:periodic_nondecreasing_word_expansion}, either $S$ is word-expanding, or there
-    are subspaces $V,W\subseteq\C^4$ with $MV\subseteq W$ for all $M\in S$ and
-    $1\le\dim W<\dim V\le 3$. If $\dim W=1$,
+    are subspaces $V,W\subseteq\C^d$ with $MV\subseteq W$ for all $M\in S$ and
+    $1\le\dim W<\dim V<d$. If $\dim W=1$, then $2\le\dim V$ and $d\le\dim V+2$, so
     Lemma~\ref{lem:periodic_line_compression_word_expansion} applies. Otherwise
-    $(\dim V,\dim W)=(3,2)$, and $S^T$ sends the annihilator of $W$, of dimension two, into the
+    $d=4$ and $(\dim V,\dim W)=(3,2)$, and $S^T$ sends the annihilator of $W$, of dimension two, into the
     annihilator of $V$, of dimension one. The same lemma applies to $S^T$, and
     Lemma~\ref{lem:periodic_word_expansion_criteria}(2) gives the claim for $S$.
 \end{proof}
@@ -3174,32 +3174,19 @@ transposition exhaust all irreducible spaces.
     Lemma~\ref{thm:periodic_nondecreasing_word_expansion} applies.
 \end{proof}
 
-\begin{lemma}[Word expansion for $d\le 3$ and arbitrary-dimension rank-at-most-two irreducible subspaces]
+\begin{lemma}[Word expansion for rank-at-most-two irreducible subspaces]
     \label{lem:periodic_qutrit_and_rank_two_word_expansion}
-    \lean{Matrix.hasWordExpansion_of_irreducible_le_three,
-        Matrix.hasWordExpansion_of_irreducible_rank_le_two}
+    \lean{Matrix.hasWordExpansion_of_irreducible_rank_le_two}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
-    Let $d\in\N$ and let $S\subseteq M_d(\C)$ be an irreducible complex linear subspace.
-    \begin{enumerate}
-        \item If $d\le 3$, then $S$ is word-expanding.
-        \item For arbitrary $d\in\N$, if every matrix in $S$ has rank at most $2$, then $S$
-              is word-expanding.
-    \end{enumerate}
+    Let $d\in\N$ and let $S\subseteq M_d(\C)$ be an irreducible complex linear subspace. If
+    every matrix in $S$ has rank at most $2$, then $S$ is word-expanding.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,lem:periodic_low_dim_and_skew_word_expansion,thm:periodic_nondecreasing_word_expansion}
-    For~(1), if $d\le 1$ then $\dim S\le 1$ and
-    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) applies. If $2\le d\le 3$,
-    irreducibility rules out nonzero common right or left kernels
-    (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)). By
-    Lemma~\ref{thm:periodic_nondecreasing_word_expansion}, either $S$ is word-expanding or it
-    sends a subspace of dimension $a<d$ into one of dimension $b$ with $1\le b<a$. The
-    latter requires $d=3$, $a=2$, $b=1$, and
-    Lemma~\ref{lem:periodic_word_expansion_criteria}(3) applies.
-
-    For~(2), if $d\le 3$ then part~(1) applies; if $d\ge 4$, irreducibility yields trivial
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_word_expansion}
+    If $d\le 3$, Lemma~\ref{lem:periodic_quartic_word_expansion} applies. If $d\ge 4$,
+    irreducibility yields trivial
     right and left kernels (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)),
     Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) provides $(d-1,1)$-compression,
     and Lemma~\ref{lem:periodic_word_expansion_criteria}(3) concludes.
@@ -3249,7 +3236,7 @@ transposition exhaust all irreducible spaces.
     $X\in\spn\{K_i\}^n$ with $XV=VY$, whence $Y=V^\dagger XV$ lies in the linear image
     $V^\dagger(\spn\{K_i\}^n)V$ of dimension at most $\dim(\spn\{K_i\}^n)$.
 
-    For~(3), Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(2) shows that the
+    For~(3), Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion} shows that the
     operator span of $K$ is word-expanding, and
     Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(1) concludes.
 \end{proof}
