@@ -28,7 +28,6 @@ channel, whose fixed space is multidimensional.
 \begin{lemma}[Irreducible twisted-transfer reduction]
     \label{lem:irreducible_twisted_transfer_reduction}
     \lean{MPSTensor.twistedTPGaugeSetup_of_irreducible,
-        MPSTensor.twistedTransfer_eigenvalue_norm_le_one_of_irreducible,
         MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible,
         MPSTensor.virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible,
         MPSTensor.boundaryState_invariant_of_virtualUnitary_of_irreducible}
@@ -36,9 +35,8 @@ channel, whose fixed space is multidimensional.
     \uses{def:twisted_transfer_map,def:local_symmetry}
     Let $A$ be unital and irreducible, and let $u$ be a physical unitary.
     Extending the earlier injective interfaces, a common positive gauge puts
-    $A$ and its unitary-mixed companion in trace-preserving form, so every
-    eigenvalue of $\E_u$ has modulus at most $1$.  Any modulus-one eigenvalue
-    induces a gauge-phase equivalence whose gauge matrix normalizes to a
+    $A$ and its unitary-mixed companion in trace-preserving form.  Any
+    modulus-one eigenvalue of $\E_u$ induces a gauge-phase equivalence whose gauge matrix normalizes to a
     unitary $V$ satisfying $V^\dagger\Lambda V=\Lambda$ for a faithful
     normalized stationary dual density $\Lambda$.
 \end{lemma}
@@ -46,9 +44,8 @@ channel, whose fixed space is multidimensional.
 \begin{proof}\leanok
     \uses{lem:unital_irreducible_unitary_gauge}
     The faithful stationary dual matrix yields a common positive similarity
-    putting both families in trace-preserving form. The mixed transfer bound
-    then gives the unit-disk estimate and its equality relations give the
-    virtual intertwiner. In the unital gauge
+    putting both families in trace-preserving form. The equality relations
+    of the mixed transfer bound give the virtual intertwiner. In the unital gauge
     Lemma~\ref{lem:unital_irreducible_unitary_gauge} makes the intertwiner
     unitary up to a scalar. Conjugation by it preserves the stationary
     dual density by uniqueness and trace normalization.
@@ -56,14 +53,14 @@ channel, whose fixed space is multidimensional.
 
 \begin{lemma}[Twisted spectral radius and covariance]
     \label{thm:irreducible_twisted_spectral_radius}
-    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one_of_irreducible,
+    \lean{MPSTensor.twistedTransfer_spectralRadius_le_one,
         MPSTensor.twistedTransfer_spectralRadius_eq_one_iff_intertwiner,
         MPSTensor.pureCanonical_spectralRadius_eq_one_iff_localSymmetry}
     \leanok
-    \uses{lem:irreducible_twisted_transfer_reduction,def:local_symmetry}
-    Under the preceding irreducible unital hypotheses, the spectral radius
-    (and not merely a single eigenpair) satisfies $\rho(\E_u)\leq1$, with
-    equality holding if and only if there exist a unitary $V$ and a phase
+    \uses{def:twisted_transfer_map,def:local_symmetry}
+    For a unital tensor $A$ and a physical unitary $u$, the spectral radius
+    satisfies $\rho(\E_u)\leq1$. If $A$ is moreover irreducible, equality
+    holds if and only if there exist a unitary $V$ and a phase
     $\mu$ with $|\mu|=1$ such that
     \begin{align}
         \sum_j u_{ij}A_j & =\mu V A_i V^\dagger,
@@ -74,7 +71,9 @@ channel, whose fixed space is multidimensional.
 \end{lemma}
 
 \begin{proof}\leanok
-    In finite dimensions the spectral radius is attained at an eigenvalue.
+    \uses{thm:twisted_transfer_spectral_radius_le_one,lem:irreducible_twisted_transfer_reduction}
+    In finite dimensions the spectral radius is attained at an eigenvalue,
+    and Lemma~\ref{thm:twisted_transfer_spectral_radius_le_one} bounds it.
     Apply Lemma~\ref{lem:irreducible_twisted_transfer_reduction} when its
     modulus is one. Conversely, substitute the covariance relation into
     the twisted transfer to obtain $\E_u(V)=\mu V$ using unitality.
