@@ -347,7 +347,7 @@ certificates are derived from the original nearest-neighbour terms.
 Supporting AKLV, arXiv:1301.1162v1, Lemma 4.2. -/
 theorem normalized_chain_polynomial_rank {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w)
     (x m y t : ℝ) (τ : Fin q) (k : ℕ) (hk : 1 ≤ k)
     (P : Polynomial ℂ) (hdeg : P.natDegree ≤ k) :
@@ -359,6 +359,7 @@ theorem normalized_chain_polynomial_rank {L q w : ℕ}
       (q * k) ^ (17 * (w + k / (2 * w))) := by
   intro Ht A
   classical
+  have hab : a.val < b.val := by omega
   let W : Fin (2 * w) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ :=
     fun r ↦ Φ.term ⟨a.val + r.val, by omega⟩
   have hW (r : Fin (2 * w)) : W r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
@@ -407,7 +408,7 @@ theorem normalized_chain_polynomial_rank {L q w : ℕ}
 entropy cut coordinates used by the Chebyshev construction. -/
 theorem normalized_chain_real_polynomial_rank {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w)
     (x m y t : ℝ) (τ : Fin q) (k : ℕ) (hk : 1 ≤ k)
     (p : Polynomial ℝ) (hdeg : p.natDegree ≤ k) :
@@ -423,7 +424,7 @@ theorem normalized_chain_real_polynomial_rank {L q w : ℕ}
       ext z
       simp only [RingHom.comp_apply, Algebra.algebraMap_eq_smul_one, smul_assoc, one_smul]) p Ht
   rw [hmap]
-  exact normalized_chain_polynomial_rank Φ a b hab hw hwindow x m y t τ k hk
+  exact normalized_chain_polynomial_rank Φ a b hw hwindow x m y t τ k hk
     (p.map (algebraMap ℝ ℂ)) (Polynomial.natDegree_map_le.trans hdeg)
 
 /-- The physical Chebyshev approximate ground-state projector of a
@@ -439,7 +440,7 @@ positivity of the unsquared filter is asserted. -/
 theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w) (x m y e g t : ℝ)
     (hX : (leftCutBlock Φ a x).PosSemidef)
     (hN : (middleCutBlock Φ a b m).PosSemidef)
@@ -471,6 +472,7 @@ theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
       Matrix.operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) A K) ≤ D ∧
       ∃ θ : ℝ, ‖Ω - Complex.exp (θ * Complex.I) • φ‖ ^ 2 ≤ Real.exp (-t / 16) := by
   intro H Ht u A D heig hgap
+  have hab : a.val < b.val := by omega
   obtain ⟨σ₀, _⟩ := Function.ne_iff.mp
     ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
   let τ : Fin q := σ₀ ⟨0, by omega⟩
@@ -495,7 +497,7 @@ theorem exists_normalized_chain_chebyshev_agsp {L q w : ℕ}
       (by positivity) hendpoint heig' hgap' hupper k
   exact ⟨e', φ, p, hφ, he'0, he'e, heig', hgap', hnorm, hdegree, hpe,
     hKHerm, hfix, hperp,
-    normalized_chain_real_polynomial_rank Φ a b hab hw hwindow x m y t τ k hk p hdegree.le,
+    normalized_chain_real_polynomial_rank Φ a b hw hwindow x m y t τ k hk p hdegree.le,
     hphase⟩
 
 /-- In a frustration-free chain the actual Chebyshev filter fixes the
@@ -505,7 +507,7 @@ The shrinking factor is for squared norms of unit perpendicular vectors. -/
 theorem exists_frustrationFree_chain_chebyshev_agsp {L q w : ℕ}
     (Φ : ManyBody.BondInteraction L q)
     (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
-    (a b : Fin (L - 1)) (hab : a.val < b.val) (hw : 1 ≤ w)
+    (a b : Fin (L - 1)) (hw : 1 ≤ w)
     (hwindow : b.val + 1 = a.val + 2 * w)
     (Ω : EuclideanSpace ℂ (Fin L → Fin q)) (hΩ : ‖Ω‖ = 1)
     (g t : ℝ) (hg : 0 < g) (hg1 : g ≤ 1) (ht : 32768 / g ≤ t)
@@ -532,6 +534,7 @@ theorem exists_frustrationFree_chain_chebyshev_agsp {L q w : ℕ}
           ‖Matrix.toEuclideanLin K ψ‖ ^ 2 ≤ δ) ∧
       Matrix.operatorSchmidtRank (ManyBody.cutOperator (X := fun _ ↦ Fin q) A K) ≤ D := by
   intro H Ht u A D heig hgap
+  have hab : a.val < b.val := by omega
   obtain ⟨σ₀, _⟩ := Function.ne_iff.mp
     ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
   let τ : Fin q := σ₀ ⟨0, by omega⟩
@@ -539,6 +542,6 @@ theorem exists_frustrationFree_chain_chebyshev_agsp {L q w : ℕ}
     exists_frustrationFree_chain_chebyshev_filter Φ h0 h1 a b hab Ω hΩ
       g t hg hg1 ht k heig hgap
   exact ⟨heig', hgap', hnorm, p, hdegree, hpe, hKHerm, hfix, hperp,
-    normalized_chain_real_polynomial_rank Φ a b hab hw hwindow 0 0 0 t τ k hk p hdegree.le⟩
+    normalized_chain_real_polynomial_rank Φ a b hw hwindow 0 0 0 t τ k hk p hdegree.le⟩
 
 end TNLean.MPS.AreaLaw.AKLV
