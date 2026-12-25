@@ -12,8 +12,7 @@ import QICLean.Algebra.OperatorSchmidt.Bounds
 # Full-chain ALVV16 embedding of the Ping-Pong MPO
 
 This module provides:
-* `operatorSchmidtRank_le_of_submatrix_prod` and `operatorSchmidtRank_sum_smul_le`:
-  product-submatrix monotonicity and linear-combination subadditivity of operator Schmidt rank.
+* `operatorSchmidtRank_sum_smul_le`: the operator Schmidt rank of a linear combination.
 * `alvvCounterexampleLen`, `alvvCounterexampleWL`, `alvvCounterexampleWR`,
   `alvvCounterexamplePmid`, `alvvCounterexampleHam`: embedding of the Ping-Pong core into the
   full-chain two-window geometry of ALVV Proposition 5.7.
@@ -40,21 +39,7 @@ noncomputable section
 
 namespace TNLean.MPS.AreaLaw
 
-/-! ## Submatrix and linear-combination operator Schmidt rank bounds -/
-
-/-- Restricting a bipartite matrix along product maps `(fL, fR)` on the two subsystems does not
-increase operator Schmidt rank. -/
-theorem operatorSchmidtRank_le_of_submatrix_prod
-    {α β α' β' : Type*} [Fintype α] [Finite β] [Fintype α'] [Finite β']
-    (M : Matrix (α × β) (α × β) ℂ) (M' : Matrix (α' × β') (α' × β') ℂ)
-    (fL : α' → α) (fR : β' → β)
-    (h : ∀ a₁ a₂ b₁ b₂,
-      M' (a₁, b₁) (a₂, b₂) = M (fL a₁, fR b₁) (fL a₂, fR b₂)) :
-    Matrix.operatorSchmidtRank M' ≤ Matrix.operatorSchmidtRank M := by
-  have hM' : M' = M.submatrix (Prod.map fL fR) (Prod.map fL fR) := by
-    ext ⟨a₁, b₁⟩ ⟨a₂, b₂⟩
-    exact h a₁ a₂ b₁ b₂
-  exact hM' ▸ Matrix.operatorSchmidtRank_submatrix_prod_le M fL fL fR fR
+/-! ## The operator Schmidt rank of a linear combination -/
 
 /-- Any `N`-term complex linear combination of bipartite matrices of operator Schmidt rank at
 most `D` has operator Schmidt rank at most `N * D`. -/

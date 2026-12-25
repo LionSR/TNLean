@@ -392,37 +392,11 @@ theorem exists_dgAlgorithmProgram_valid_oracle_spec :
   · refine ⟨Good, hGoodMeas, hGoodCompl, fun U hU ↦ ?_⟩
     let S₀ := (T U).1
     obtain ⟨_, _, _, hdim_le, hritz⟩ := hstep3 S₀ (hS0close U hU) (hS0dim U)
-    replace hdim_le : k ≤ Module.finrank ℂ (nativeFullIntervalSpace L q
-        (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
-      convert hdim_le using 0
-    replace hritz : ∀ ψ : Fin k → EuclideanSpace ℂ (Fin L → Fin q), Orthonormal ℂ ψ →
-        (∀ i, ψ i ∈ (nativeFullIntervalSpace L q
-          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)).ritzSubspace
-            (Matrix.isSymmetric_toEuclideanLin_iff.mpr hRaw) k) →
-        (∀ i, IsOpenMPS L q Bout (fun z ↦ ψ i z)) ∧
-        Submodule.IsCloseTo (δ / 2) G (Submodule.span ℂ (Set.range ψ)) ∧
-        Submodule.IsCloseTo (δ / 2) (Submodule.span ℂ (Set.range ψ)) G ∧
-        ∀ i, (inner ℂ (ψ i) (Matrix.toEuclideanLin Φ.hamiltonian (ψ i))).re ≤
-          minEigenvalue hRaw + δ := by
-      convert hritz using 0
-    have heval_tree : FreeM.eval o (dgMergeTreeProgram hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U
-        0 L (Nat.zero_le L) le_rfl) = T U :=
-      eval_dgMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U 0 L
-        (Nat.zero_le L) le_rfl
-    have heval_loop : FreeM.eval o (ldFilterTrimLoopProgram (affineFilterMatrix Φ A) (D * s)
-        (max (dgTreeNodeBond q 1 D s xi) Bout) xiR S₀ τ) =
-        fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ :=
-      eval_ldFilterTrimLoopProgram_of_valid ho (affineFilterMatrix Φ A) (D * s) _ xiR S₀ τ
-    have heval_alg : FreeM.eval o (prog U) =
-        o (ALVVQuery.ritzExtract (D * s) Bout k Φ.hamiltonian hRaw
-          (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ)) := by
-      dsimp only [prog, dgAlgorithmProgram]
-      rw [FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_bind, FreeM.eval_lift, heval_tree,
-        FreeM.eval_pure, heval_loop]
-    obtain ⟨horth, hmem⟩ := ho.ritzExtract (D * s) Bout k Φ.hamiltonian hRaw
-      (fullIntervalFilterTrimIterate L q (affineFilterCLM Φ A) xiR S₀ τ) hdim_le
-    rw [heval_alg]
-    exact ⟨horth, hritz _ horth hmem⟩
+    refine eval_treeFilterRitzProgram_of_valid ho Φ h0 (D * s) (dgTreeNodeBond q 1 D s xi) A τ Bout
+      _ xiR (S₀ := S₀) ?_ hdim_le hritz
+    rw [FreeM.eval_bind, eval_dgMergeTreeProgram_of_valid ho hq Φ h0 w etaLD 1 le_rfl D Bop c s xi U
+      0 L (Nat.zero_le L) le_rfl]
+    rfl
 
 end ValidOracleDGTreeAndSpec
 
