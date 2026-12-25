@@ -7,9 +7,6 @@ module
 
 public import TNLean.MPS.Operator.Fusion.MPOSymmetry
 public import TNLean.MPS.Symmetry.MPOSymmetry.Fusion.Character
-import TNLean.MPS.FundamentalTheorem.OperatorProduct.NIMRep
-import TNLean.MPS.FundamentalTheorem.Compression.IrreducibleTensor
-import TNLean.MPS.FundamentalTheorem.Arbitrary.BlockPartition
 
 /-!
 # The group action determined by a nonnegative integer representation
@@ -175,15 +172,15 @@ end IsNIMRep
 
 open MPSTensor
 
-/-- **A group of matrix product operators acts coherently on its symmetric normal blocks.**
+/-- **A group of matrix product operators acts coherently on its symmetric blocks.**
 
-Source: arXiv:2203.12563, line 683 and lines 1062–1064. A symmetric family of normal blocks
-with linearly independent periodic vectors at one positive length, on which the identity group
-element acts trivially, carries a single group action satisfying
+Source: arXiv:2203.12563, line 683 and lines 1062–1064. A symmetric family of irreducible blocks
+with a nonzero letter, pairwise not gauge related, on which the identity group element acts
+trivially, carries a single group action satisfying
 `M_{g,x}^y = δ_{y,g • x}` and `O_g ψ_{A_x} = ψ_{A_{g • x}}` at every positive length.
 The group action, including its identity and composition laws, is derived from the symmetry
-coefficients. The source's injective, asymptotically orthogonal blocks (line 317) imply the
-normality and linear independence hypotheses used here.
+coefficients. The source's injective, asymptotically orthogonal blocks (line 317) satisfy the
+hypotheses on the blocks.
 
 **Scope restriction (periodic boundary):** this uses the periodic symmetry condition of lines
 567–568; see `docs/paper-gaps/glm23_mpo_symmetric_mps_scope.tex`. -/
@@ -191,9 +188,8 @@ theorem exists_mulAction_mpo_mulVec_eq_of_isMPOSymmetricFamily
     {d : ℕ} {χ : G → ℕ} {D : X → ℕ} {O : ∀ g, MPOTensor d (χ g)}
     (hfus : IsMPOFusionAlgebra O fun g h k ↦ if k = g * h then 1 else 0)
     {A : ∀ x, MPSTensor d (D x)} {C : G → X → X → ℂ}
-    (hsym : IsMPOSymmetricFamily O A C) (hA : ∀ x, Kraus.IsNormal (A x))
-    (hD : ∀ x, 0 < D x) {L₀ : ℕ} (hL₀ : 0 < L₀)
-    (hli : LinearIndependent ℂ fun x ↦ fun σ : Fin L₀ → Fin d ↦ mpv (A x) σ)
+    (hsym : IsMPOSymmetricFamily O A C) (hA : ∀ x, IsAdmissible (A x))
+    (hne : Pairwise fun x y ↦ ¬ IsGaugeRelated (A x) (A y))
     (hunit : ∀ x, ∀ L : ℕ, 0 < L →
       mpo (O 1) L *ᵥ (fun τ : Fin L → Fin d ↦ mpv (A x) τ) =
         fun σ : Fin L → Fin d ↦ mpv (A x) σ) :
@@ -202,16 +198,7 @@ theorem exists_mulAction_mpo_mulVec_eq_of_isMPOSymmetricFamily
       ∀ g x, ∀ L : ℕ, 0 < L →
         mpo (O g) L *ᵥ (fun τ : Fin L → Fin d ↦ mpv (A x) τ) =
           fun σ : Fin L → Fin d ↦ mpv (A (g • x)) σ := by
-  obtain ⟨M, hCM, hM⟩ := exists_isNIMRep_of_isMPOSymmetricFamily hfus hsym
-    (fun x => .of_isNormal (hA x) (hD x))
-    (pairwise_not_isGaugeRelated_of_linearIndependent hli)
-  have he : ∀ x y, M 1 x y = if y = x then 1 else 0 := by
-    intro x y
-    have hcoeff := Fintype.linearIndependent_iffₛ.1 hli (C 1 x)
-      (fun z ↦ if z = x then (1 : ℂ) else 0)
-      (by rw [← hsym.mulVec_eq_sum 1 x hL₀]; simpa using hunit x L₀ hL₀) y
-    rw [hCM] at hcoeff
-    split_ifs at hcoeff ⊢ <;> exact_mod_cast hcoeff
+  obtain ⟨M, hCM, hM, he⟩ := exists_isNIMRep_unit_of_isMPOSymmetricFamily hfus hsym hA hne hunit
   let := hM.toMulAction he
   have hcoeff : ∀ g x y, C g x y = if y = g • x then 1 else 0 := by
     intro g x y

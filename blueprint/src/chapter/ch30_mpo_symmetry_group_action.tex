@@ -38,21 +38,20 @@
     \label{thm:mpo_symmetry_group_periodic_action}
     \lean{MPOTensor.exists_mulAction_mpo_mulVec_eq_of_isMPOSymmetricFamily}
     \leanok
-    \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetry_group_action}
+    \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetry_group_action,def:irreducible_action,def:asym_gauge_related}
     Let a finite group of periodic matrix product operators satisfy
     $O_g^{(N)}O_h^{(N)}=O_{gh}^{(N)}$ for every $N\geq1$.
-    Let $A_x$ be a finite family of normal tensors of positive bond
-    dimension whose periodic vectors are linearly independent at one
-    positive length. Suppose that, for coefficients independent of $N$,
+    Let $A_x$ be a finite family of irreducible tensors with a nonzero
+    letter, pairwise not gauge related. Suppose that, for coefficients independent of $N$,
     \begin{tnmath}
         \begin{equation}
             \tn[trace]{ T_g & \cdots & T_g \\ A_x & \cdots & A_x } = \sum_y M_{g,x}^y\, \tn[trace]{ A_y & \cdots & A_y }
             \label{eq:mpo_group_periodic_coefficients}
         \end{equation}
     \end{tnmath}
-    for every length $N\geq1$, and that $O_e^{(N)}$ fixes every block vector.
-    There is one group action on the block labels such that
-    $M_{g,x}^y=\delta_{y,g\cdot x}$ and, for every $g,x$ and $N\geq1$,
+    and that $O_e^{(N)}$ fixes every block vector. There is one group
+    action on the block labels such that $M_{g,x}^y=\delta_{y,g\cdot x}$
+    and, for every $g,x$ and $N\geq1$,
     \begin{tnmath}
         \begin{equation}
             \tn[trace]{ T_g & \cdots & T_g \\ A_x & \cdots & A_x } = \tn[trace]{ A_{g\cdot x} & \cdots & A_{g\cdot x} }.
@@ -65,11 +64,11 @@
 
 \begin{proof}
     \leanok
-    \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetry_group_action}
+    \uses{thm:mpo_symmetric_nimrep,thm:mpo_symmetry_group_action,thm:mpo_invertible_labels}
     The symmetry coefficients are nonnegative integers and satisfy the
     multiplication law by Theorem~\ref{thm:mpo_symmetric_nimrep}.
-    Comparing the coefficients of the linearly independent block vectors
-    under the identity operator gives $M_{e,x}^y=\delta_{y,x}$.
+    Since $O_e^{(N)}$ fixes every block vector, $M_{e,x}^y=\delta_{y,x}$ as
+    in Lemma~\ref{thm:mpo_invertible_labels}.
     Lemma~\ref{thm:mpo_symmetry_group_action} gives the group action, and its
     coefficients turn (\ref{eq:mpo_group_periodic_coefficients}) into
     (\ref{eq:mpo_group_periodic_action}).

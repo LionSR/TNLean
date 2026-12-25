@@ -9,6 +9,7 @@ public import TNLean.MPS.FundamentalTheorem.Zipper.BoundaryActionLMatrix
 public import TNLean.MPS.Operator.Fusion.BoundaryFusionFMatrix
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.BoundaryActionLMatrixGauge
 import TNLean.MPS.Symmetry.MPOSymmetry.Action.MixedPentagon
+import TNLean.MPS.CanonicalForm.BlockSeparation.DirectSum
 
 /-!
 # Normal matrix product states cannot be invariant under non-trivial MPOs
@@ -45,7 +46,7 @@ is vacuous for a single block.
 * `MPOTensor.actionLMatrix_mul_singleBlockLambda`: `L λ = 1`.
 * `MPOTensor.fusionFMatrix_eq_singleBlockLambda`: the source's formula for
   the F-symbols.
-* `MPOTensor.exists_fusionFMatrix_eq_one_of_singleBlock`: rescaled exact
+* `MPOTensor.fusionFMatrix_rescale_eq_one_of_singleBlock`: rescaled exact
   fusion maps have every F coefficient equal to one.
 
 ## References
@@ -232,20 +233,20 @@ fusion maps by the constants `λ`, analysis by `λ⁻¹` and synthesis by `λ`,
 gives exact fusion maps all of whose F coefficients equal one. Source:
 GLM23, lines 626--630: "the F-symbols of the MPO belong to the trivial
 class, i.e. they are gauge equivalent to 1". -/
-theorem exists_fusionFMatrix_eq_one_of_singleBlock
+theorem fusionFMatrix_rescale_eq_one_of_singleBlock
     (hNormalO : ∀ a, Kraus.IsNormal (O a)) (hχ : ∀ a, 0 < χ a)
     (hneO : MPSTensor.BlocksNotGaugePhaseEquiv O) :
-    ∃ (VF' : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ c)) (Fin (χ a * χ b)) ℂ)
-      (WF' : ∀ a b c, Fin (N a b c) → Matrix (Fin (χ a * χ b)) (Fin (χ c)) ℂ),
-      (∀ a b, MPSTensor.IsBiorthogonalDecomposition (mulTensor (O a) (O b))
-        (fun q : (c : Fin r) × Fin (N a b c) ↦ O q.1)
-        (fun q ↦ VF' a b q.1 q.2) (fun q ↦ WF' a b q.1 q.2)) ∧
-      ∀ a b c e p q, fusionFMatrix VF' WF' a b c e p q = 1 := by
+    let lam := singleBlockLambda VF VA WA hM
+    let VF' := fun a b c μ ↦ (lam a b c μ)⁻¹ • VF a b c μ
+    let WF' := fun a b c μ ↦ lam a b c μ • WF a b c μ
+    (∀ a b, MPSTensor.IsBiorthogonalDecomposition (mulTensor (O a) (O b))
+      (fun q : (c : Fin r) × Fin (N a b c) ↦ O q.1)
+      (fun q ↦ VF' a b q.1 q.2) (fun q ↦ WF' a b q.1 q.2)) ∧
+    ∀ a b c e p q, fusionFMatrix VF' WF' a b c e p q = 1 := by
   classical
-  let lam := singleBlockLambda VF VA WA hM
+  intro lam VF' WF'
   have ht := singleBlockLambda_ne_zero VF WF VA WA hF hA hNormalA hD hM
-  refine ⟨fun a b c μ ↦ (lam a b c μ)⁻¹ • VF a b c μ, fun a b c μ ↦ lam a b c μ • WF a b c μ,
-    fun a b ↦ (hF a b).inv_smul_smul (fun q ↦ lam a b q.1 q.2) (fun q ↦ ht a b q.1 q.2), ?_⟩
+  refine ⟨fun a b ↦ (hF a b).inv_smul_smul (fun q ↦ lam a b q.1 q.2) (fun q ↦ ht a b q.1 q.2), ?_⟩
   rintro a b c e ⟨d, η, χ'⟩ ⟨f, μ, ν⟩
   have hfin := subsingleton_fin_fusionMultiplicity_of_singleBlock VF WF VA WA hF hA hNormalA hD hM
   rw [fusionFMatrix_regauge (Y := fun a b c μ _ ↦ (lam a b c μ)⁻¹)
