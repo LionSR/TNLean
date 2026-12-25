@@ -16,6 +16,7 @@ import TNLean.MPS.Tensor.OpenMPS.OpenMPSCutRank
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.Analysis.Complex.ExponentialBounds
 import QICLean.Analysis.Projection.ProjectedPositiveEnergy
+import QICLean.Analysis.Order.QuadraticScalarShift
 
 /-!
 # Step 3 affine filter-and-trim refinement and subpolynomial reference bounds for gapped chains
@@ -432,26 +433,15 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     refine W.re_inner_apply_le_of_mem_ritzSubspace hSym V (minEigenvalue hRaw + eps_trial) ?_ hx'
     intro y hy
     have hh := hVenergy (y : EuclideanSpace ℂ (Fin L → Fin q)) hy
-    have hshift : Matrix.toEuclideanCLM (n := Fin L → Fin q) (𝕜 := ℂ)
-        (Φ.hamiltonian - minEigenvalue hRaw • 1) y =
-        Φ.hamiltonian.toEuclideanLin y -
-          minEigenvalue hRaw • (y : EuclideanSpace ℂ (Fin L → Fin q)) := by
-      apply WithLp.ofLp_injective 2
-      change (Φ.hamiltonian - minEigenvalue hRaw • 1) *ᵥ WithLp.ofLp (y : EuclideanSpace ℂ _) =
-        Φ.hamiltonian *ᵥ WithLp.ofLp (y : EuclideanSpace ℂ _) -
-          minEigenvalue hRaw • WithLp.ofLp (y : EuclideanSpace ℂ _)
-      rw [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec]
-    rw [hshift, inner_sub_left] at hh
-    simp only [inner_smul_left_eq_smul, map_sub, RCLike.smul_re, inner_self_eq_norm_sq] at hh
-    have hsym_eq : (inner ℂ (y : EuclideanSpace ℂ (Fin L → Fin q))
-        (Φ.hamiltonian.toEuclideanLin y)).re =
-        (inner ℂ (Φ.hamiltonian.toEuclideanLin y) (y : EuclideanSpace ℂ (Fin L → Fin q))).re := by
-      rw [← RCLike.re_to_complex, inner_re_symm, RCLike.re_to_complex]
-    rw [hsym_eq]
+    have hshift := Matrix.re_inner_toEuclideanCLM_sub_real_smul_one (𝕜 := ℂ) Φ.hamiltonian
+      (minEigenvalue hRaw) (y : EuclideanSpace ℂ (Fin L → Fin q))
+    rw [← RCLike.real_smul_eq_coe_smul] at hshift
+    rw [hshift] at hh
     change (inner ℂ (Φ.hamiltonian.toEuclideanLin (y : EuclideanSpace ℂ (Fin L → Fin q)))
       (y : EuclideanSpace ℂ (Fin L → Fin q))).re -
         minEigenvalue hRaw * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 ≤
         eps_trial * ‖(y : EuclideanSpace ℂ (Fin L → Fin q))‖ ^ 2 at hh
+    rw [← RCLike.re_to_complex, inner_re_symm, RCLike.re_to_complex]
     linarith only [hh]
   refine ⟨hRdim, hRclose, hRMPS, hdim_le, fun ψ hψ hψmem ↦ ?_⟩
   have hspan_le : Submodule.span ℂ (Set.range ψ) ≤ Ritz :=
