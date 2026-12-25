@@ -18,10 +18,12 @@ notes, are in the QICLean repository and are published at
 ## Pérez-García, Verstraete, Wolf, Cirac, *Matrix product state representations*, arXiv:quant-ph/0608197
 
 - [`pgvwc07_direct_sum_input`](pgvwc07_direct_sum_input.tex) (local correction, resolved): The Direct-Sum Input from the Older MPS Representation Paper
+- [`pgvwc07_ground_state_dichotomy`](pgvwc07_ground_state_dichotomy.tex) (false source, resolved): The Bond Dimension of Frustration-Free Ground States Without Uniqueness
 - [`pgvwc07_half_chain_spectrum_conventions`](pgvwc07_half_chain_spectrum_conventions.tex) (scope restriction, resolved): Half-Chain Spectrum: Canonical Orientation, Normalization, and Decay
 - [`pgvwc07_intertwiner_chain_off_by_one`](pgvwc07_intertwiner_chain_off_by_one.tex) (local correction, resolved): The Intertwiner Count in the Quadratic Reconstruction Argument
 - [`pgvwc07_open_parent_domain`](pgvwc07_open_parent_domain.tex) (local correction, resolved): The Domain of the Varying-Bond Open Parent Theorem
 - [`pgvwc07_periodic_decomposition_scope`](pgvwc07_periodic_decomposition_scope.tex) (scope restriction, resolved): Scope of the Formal Periodic Decomposition Relative to PGVWC07
+- [`pgvwc07_printed_statements`](pgvwc07_printed_statements.tex) (local correction, resolved): Four Printed Statements of the Matrix Product State Representations Paper
 - [`pgvwc07_quadratic_reconstruction_phase`](pgvwc07_quadratic_reconstruction_phase.tex) (false source, resolved): Global Phase Freedom in the PGVWC07 Quadratic Reconstruction System
 - [`pgvwc07_sequential_no_ancilla_two_sites`](pgvwc07_sequential_no_ancilla_two_sites.tex) (local correction, resolved): Sequential Generation Without an Ancilla Needs Two Sites
 - [`pgvwc07_sequential_with_ancilla_positive_length`](pgvwc07_sequential_with_ancilla_positive_length.tex) (local correction, resolved): Sequential Generation With an Ancilla: Nonempty Chains and Ancillas

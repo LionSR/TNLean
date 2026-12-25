@@ -1739,6 +1739,7 @@ public import TNLean.MPS.ParentHamiltonian.Interaction.PhysicalSectorProjectorTr
 public import TNLean.MPS.ParentHamiltonian.Interaction.PrimeLengthBondDimensionDichotomy
 public import TNLean.MPS.ParentHamiltonian.Interaction.PrimitiveFamilyIntersection
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalFaithfulSupport
+public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalMarginalOverlap
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableExpectation
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableInsertion
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState

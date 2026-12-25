@@ -33,6 +33,8 @@ lengths `D² - krausRank A + 1` and `D²` are
   if a combination of the letters is invertible.
 * `MPSTensor.iIndex_le_sq_of_mem_wordSpan_one_of_nonzero_eigenvalue`: `i(A) ≤ D²`
   if a combination of the letters has a nonzero eigenvalue.
+* `MPSTensor.iIndex_le_sq_of_isHermitian`: `i(A) ≤ D²` if a letter is Hermitian
+  and nonzero.
 * `MPSTensor.iIndex_le_general_of_isNormal`: `i(A) ≤ (D² - krausRank A + 1) D²`.
 -/
 
@@ -70,6 +72,22 @@ theorem iIndex_le_sq_of_mem_wordSpan_one_of_nonzero_eigenvalue [NeZero D]
     iIndex A ≤ D ^ 2 :=
   Nat.sInf_le ⟨pow_pos (NeZero.pos D) 2,
     Kraus.wordSpan_eq_top_of_mem_wordSpan_one_of_nonzero_eigenvalue A hN hX hμ hφ heig⟩
+
+/-- If `A` is normal and one of its letters is Hermitian and nonzero, then `iIndex A ≤ D ^ 2`:
+the letter has a nonzero eigenvalue.
+
+Source: arXiv:quant-ph/0608197, lines 2134--2143, where two sites are blocked first.
+
+**Local fix (no blocking):** the printed argument needs every letter to be Hermitian; see
+`docs/paper-gaps/pgvwc07_printed_statements.tex`. -/
+theorem iIndex_le_sq_of_isHermitian [NeZero D]
+    (A : MPTensor α (Fin D)) (hN : Kraus.IsNormal A) {a : α}
+    (hA : (A a).IsHermitian) (h0 : A a ≠ 0) : iIndex A ≤ D ^ 2 := by
+  obtain ⟨k, hk⟩ := Function.ne_iff.mp (mt hA.eigenvalues_eq_zero_iff.mp h0)
+  exact iIndex_le_sq_of_mem_wordSpan_one_of_nonzero_eigenvalue A hN
+    (Kraus.apply_mem_wordSpan_one A a)
+    (fun h ↦ hA.eigenvectorBasis.orthonormal.ne_zero k (WithLp.ofLp_injective 2 h))
+    (Complex.ofReal_ne_zero.mpr hk) (by simpa using hA.mulVec_eigenvectorBasis k)
 
 /-- **Quantum Wielandt inequality.** If `A` is normal, then
 `iIndex A ≤ (D ^ 2 - Kraus.krausRank A + 1) * D ^ 2`.
