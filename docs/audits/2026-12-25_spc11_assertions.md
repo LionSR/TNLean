@@ -16,8 +16,8 @@ bundle the parts of one argument.
 |---|---|---|---|---|---|
 | One dimension | 15 | 5 | 1 | 0 | 0 |
 | Two dimensions | 7 | 2 | 9 | 2 | 0 |
-| Discussion and examples | 14 | 3 | 4 | 0 | 1 |
-| total | 36 | 10 | 14 | 2 | 1 |
+| Discussion and examples | 15 | 3 | 3 | 0 | 1 |
+| total | 37 | 10 | 13 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -102,7 +102,7 @@ family of matrix product operators.
 | 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | narrower | `timeReversal_index_eq_of_continuous_path`, `reflection_index_eq_of_continuous_path`, `aklt_reflection_index_of_continuous_path`: paths of normal tensors of fixed bond dimension; gapped paths of Hamiltonians are missing |
 | 2064–2070 | six phases with symmetry \(\mathbb Z_2\times\mathbb Z_2\) | proved | `MPOSymmetry.natCard_abelianMPOPhase_klein_trivial`, as a count of pairs of a subgroup and a class |
 | 2085–2128 | the trivial state and the AKLT state are in different phases | proved | `aklt_not_isSameSymmetricGappedPhase_productTensor` |
-| 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
+| 2145–2240 | representatives of the four phases with symmetry breaking | proved | `not_isSameDegenerateGappedPhase_halfTurnGHZ`, `not_isSameDegenerateGappedPhase_halfTurnGHZ_four`, `toMatrix'_parentInteraction_productTensor` |
 | 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower | `MPSTensor.aklt_not_isSameSymmetricGappedPhase_productTensor_of_SO3`; that there are only two phases is not stated |
 | 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | proved | `MPSTensor.aklt_isSameSymmetricGappedPhase_productTensor_of_SU2` |
 | 2285–2300 | a continuous symmetry is not broken by matrix product states | proved | `MPSTensor.exists_unitary_rotatePhysical_of_continuous`: connected groups; that breaking a continuous symmetry closes the gap is quoted by the source and not proved |

@@ -689,6 +689,7 @@ public import TNLean.MPS.Examples.GHZ.GHZGInjective
 public import TNLean.MPS.Examples.GHZ.GHZIsingHamiltonian
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.GHZ.GHZQudit
+public import TNLean.MPS.Examples.GHZ.HalfTurnPhases
 public import TNLean.MPS.Examples.GHZ.IsingPhases
 public import TNLean.MPS.Examples.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
