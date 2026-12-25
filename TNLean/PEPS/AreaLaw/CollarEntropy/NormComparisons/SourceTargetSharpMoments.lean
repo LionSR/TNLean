@@ -131,7 +131,7 @@ theorem truncated_target_sharp_moments_explicit {q : ℕ} [NeZero q]
         (statusMarginalBudgetConstant q R Ctr) F ω
         (targetSharpMomentThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J) F ω) := by
   classical
-  have hwindow := truncated_target_typical_window_explicit R hΔ hC_T hCtrEq
+  have hwindow := truncated_target_typical_window_explicit R hJ hΔ hC_T hCtrEq
   have hCtr : 0 < Ctr := by
     rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   have htarget := hwindow q hq

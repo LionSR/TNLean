@@ -240,7 +240,7 @@ theorem sourceTarget_selected_actualCharge_density_energy_explicit
           multiplicity P) F := by
   classical
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
-  have htarget := truncated_target_typical_window_explicit R hΔ hC_T hCtrEq q hq
+  have htarget := truncated_target_typical_window_explicit R hJ hΔ hC_T hCtrEq q hq
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   intro F Λ T _ hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hn hr hmScale hDScale hKScale

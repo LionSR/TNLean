@@ -369,14 +369,14 @@ abbrev ForallSourceChargeScan (q R : ℕ) (J Δ C_T C₁ Ctr : ℝ) (multiplicit
 `Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)`, which depends only on `R, J, Δ, C_T`.
 Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
 theorem truncated_target_typical_window_explicit (R : ℕ)
-    {J Δ C_T : ℝ} (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T)
+    {J Δ C_T : ℝ} (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hC_T : 0 ≤ C_T)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ (q : ℕ) [NeZero q], 1 ≤ q →
       TargetTypicalWindowAt q R J Δ C_T Ctr (targetBudgetConstant q R Ctr)
         (targetTypicalWindowThreshold q R Ctr (Δ / positiveNormalization 1 (Δ / 2) J)) := by
   classical
   have hC : (0 : ℝ) ≤ C_T + 1 := by positivity
-  have htr := @truncated_regionState_moment_tail_bounds_explicit R J Δ (C_T + 1) hΔ hC
+  have htr := @truncated_regionState_moment_tail_bounds_explicit R J Δ (C_T + 1) hJ hΔ hC
   rw [← hCtrEq] at htr
   have hCtr : 0 < Ctr := by rw [hCtrEq]; exact latticeTruncationRadiusConstant_pos R hΔ hC
   intro q _ hq

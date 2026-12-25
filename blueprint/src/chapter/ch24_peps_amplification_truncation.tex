@@ -58,7 +58,8 @@ combines the two.
 \begin{lemma}[Labels anchored near a set]
     \label{thm:al_retained_anchor_count}
     \lean{ManyBody.graphBall_subset_graphNeighborhood_add,
-        ManyBody.card_filter_anchor_mem_graphNeighborhood_le}
+        ManyBody.card_filter_anchor_mem_graphNeighborhood_le,
+        ManyBody.card_anchor_graphNeighborhood_le}
     \leanok
     \uses{thm:al_lattice_counts}
     On a finite induced lattice domain $\Lambda$, if finitely many labels
@@ -94,9 +95,7 @@ combines the two.
 
 \begin{lemma}[Truncation of the retained product for general constraints]
     \label{thm:al_domain_product_truncation}
-    \lean{ManyBody.domainConstraintWord_truncation,
-        ManyBody.constraintWordTruncationPrefactor,
-        ManyBody.constraintWordTruncationPrefactor_nonneg}
+    \lean{ManyBody.exists_domainConstraintWord_truncation}
     \leanok
     For $C,\mu\ge0$, $c>0$, and $\alpha\in\R$, there exist $A\ge0$ and
     $\gamma>0$ (depending only on $C,c,\alpha,\mu$) with the following
@@ -128,8 +127,9 @@ combines the two.
 
 \begin{lemma}[Truncation of the retained constraint product]
     \label{thm:al_lattice_product_truncation}
+    \lean{ManyBody.exists_latticeConstraintWord_truncation}
     \leanok
-    \uses{thm:al_lattice_positive_replacement,thm:al_domain_product_truncation,thm:al_lattice_counts}
+    \uses{thm:al_lattice_positive_replacement}
     For integer $p\ge1$, range $R$, strength $J\ge0$, gap $\Delta>0$, and
     $\alpha=p/(p+1)$, there exist $C\ge0$ and $c>0$ (depending only on
     $p,R,J,\Delta$) such that for any range-$R$, strength-$J$ interaction

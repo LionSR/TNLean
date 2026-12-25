@@ -219,11 +219,12 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 
 \begin{lemma}[A ground gap from one orthogonal complement]
     \label{lem:aklv_codimension_one_gap}
-    \lean{ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower}
+    \lean{ContinuousLinearMap.re_inner_lower_of_unit_orthogonal_lower,ContinuousLinearMap.exists_ground_gap_of_orthogonal_lower}
     \leanok
     Let $K\ge0$ act on a finite-dimensional complex Hilbert space.
     Suppose $\|\Omega\|=1$, $e<a$, $\langle\Omega,K\Omega\rangle\le e$,
     and $\langle v,Kv\rangle\ge a\|v\|^2$ whenever $v\perp\Omega$.
+    It suffices to check this homogeneous lower bound on unit vectors.
     There are $e'\in[0,e]$ and a unit ground vector $\phi$ such that
     \begin{align}
         K\phi=e'\phi,\qquad
@@ -249,7 +250,8 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 
 \begin{lemma}[The constant-fraction gap after exterior clipping]
     \label{lem:aklv_clipped_gap}
-    \uses{lem:aklv_inverse_gap_comparison}
+    \lean{Matrix.orthogonal_clipped_energy_ge,
+        Matrix.exists_ground_gap_twoSidedEnergyTruncation}
     \leanok
     Under the assumptions of Lemma~\ref{lem:aklv_projected_energy}, suppose
     $H\Omega=e\Omega$, $\|\Omega\|=1$, $0\le e\le6$, $0<g\le1$, and
@@ -264,14 +266,20 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     In particular its spectral gap is at least $g/2$.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:aklv_inverse_gap_comparison}
-    Since $e\ge0$ and $0<g\le1$,
+    \uses{lem:aklv_projected_energy,lem:aklv_clipped_high_mass,lem:aklv_codimension_one_gap}
+    Suppose a unit $v\perp\Omega$ has clipped energy $E\le e+g/2$.
+    Write $q=\|Q_tv\|$. The mass estimate and cutoff condition imply
+    $q\le g/32$. Since
+    $\langle\Omega,P_tv\rangle=-\langle\Omega,Q_tv\rangle$, the original
+    gap and the projected-energy comparison give
     \begin{align}
-        t\ge\frac{1024(e+g)}{g^2}
-        =\frac{1024e}{g^2}+\frac8g+\frac{1016}g
-        \ge e+\frac8g+\frac{3g}2.
+        g & \le g/2+4q+(e+2g)q^2.
     \end{align}
-    Lemma~\ref{lem:aklv_inverse_gap_comparison} applies with this cutoff.
+    But $q^2\le g/1024$ and $e+2g\le8$, so the right side is at most
+    $81g/128<g$, a contradiction. Rescaling proves the homogeneous
+    lower bound. Since $K\le H$, the original ground vector has clipped
+    energy at most $e$. Apply Lemma~\ref{lem:aklv_codimension_one_gap} with
+    $a=e+g/2$.
 \end{proof}
 
 \begin{lemma}[Residual of the projected original ground vector]

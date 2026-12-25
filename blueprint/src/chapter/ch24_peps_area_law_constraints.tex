@@ -34,22 +34,11 @@ kernel $f(t)=O(e^{-c|t|^\alpha})$ gives
 
 \begin{theorem}[Positive replacement of the Hamiltonian]
     \label{thm:al_positive_replacement}
-    \uses{}
     \lean{ManyBody.commute_filterIntegral_of_forall_commute,
-        ManyBody.Interaction.positiveTerm_nonneg,
-        ManyBody.Interaction.positiveTerm_le_one,
-        ManyBody.Interaction.positiveTerm_mulVec_eq_zero,
-        ManyBody.Interaction.smul_sub_le_sum_positiveTerm,
-        ManyBody.Interaction.smul_one_sub_vecMulVec_le_sum_positiveTerm,
-        ManyBody.IsUniformlyLocal.norm_positiveTerm_sub_regionExpectation_graphBall_le,
-        SpectralFilter.positiveConstraintLocalityConst,
-        SpectralFilter.positiveConstraintLocalityRate,
-        ManyBody.Interaction.positiveTerm_mem_supportedOperators_component,
-        ManyBody.posSemidef_regionExpectation,
-        ManyBody.regionExpectation_mono,
-        ManyBody.regionExpectation_one,
+        ManyBody.positiveConstraint_mem_supportedOperators_component,
         ManyBody.localizationPrefactor,
-        ManyBody.localizationPrefactor_nonneg}
+        ManyBody.localizationPrefactor_nonneg,
+        ManyBody.exists_positiveQuasilocalConstraints}
     \leanok
     There are constants $C\ge0$ and $c>0$, depending only on
     $p,R,v_R,b_0,J,\Delta$ and the sphere-growth constants of $G$, such that the
@@ -156,10 +145,9 @@ at most $\mu$ labels share any anchor.
     \lean{Real.half_le_two_rpow,
         Real.exists_truncationConstant,
         ManyBody.truncatedConstraint_mem_Icc,
-        ManyBody.finiteSetTruncation,
-        ManyBody.finiteSetTruncationConstant,
-        ManyBody.finiteSetTruncationConstant_pos,
-        SpectralFilter.kernelExponent_one,
+        ManyBody.exists_finiteSetTruncation,
+        ManyBody.kernelExponent_one,
+        ManyBody.exists_finiteSetTruncation_of_gap,
         Matrix.PosSemidef.eq_inner_smul_of_gap}
     \leanok
     \uses{lem:al_truncation_error,thm:al_positive_replacement,thm:area_law_ground_eigenspace}
@@ -307,6 +295,7 @@ at most $\mu$ labels share any anchor.
 
 \begin{lemma}[The initial vector for the truncated Hamiltonian]
     \label{thm:al_truncation_schmidt_bell_prevector}
+    \lean{ManyBody.exists_finiteSetTruncation_schmidtBellPrevector_of_gap}
     \leanok
     \uses{thm:al_truncation,thm:al_global_schmidt_bell_prevector}
     Combining \cite[Sections~4 and~8]{OpenAI2026AreaLaw}, under the hypotheses
@@ -435,12 +424,7 @@ only on the parameters named below.
 
 \begin{theorem}[Positive replacement on an induced lattice domain]
     \label{thm:al_lattice_positive_replacement}
-    \lean{ManyBody.latticePositiveConstraints,
-        ManyBody.latticePositiveConstraintConst,
-        ManyBody.latticePositiveConstraintRate,
-        SpectralFilter.positiveNormalization_pos,
-        SpectralFilter.kernelExponent_pos,
-        SpectralFilter.kernelExponent_le_one}
+    \lean{ManyBody.exists_latticePositiveConstraints}
     \leanok
     \uses{thm:al_positive_replacement,lem:area_domain_graph_counts,def:area_law_ground_entropy}
     Fix $p\in\mathbb N_{\ge1}$, $\alpha=p/(p+1)$, $R,J\ge0$, and $\Delta>0$.
@@ -466,7 +450,7 @@ only on the parameters named below.
 
 \begin{lemma}[Square roots and local channels on an induced lattice domain]
     \label{thm:al_lattice_quasilocal_roots}
-    \lean{ManyBody.latticeQuasilocalRoots}
+    \lean{ManyBody.exists_latticeQuasilocalRoots}
     \leanok
     \uses{lem:al_quasilocal_roots,thm:al_lattice_positive_replacement,thm:al_root_channel_commutant}
     With $p,R,J,\Delta$ as in Theorem~\ref{thm:al_lattice_positive_replacement},
@@ -490,9 +474,8 @@ only on the parameters named below.
 
 \begin{lemma}[Truncation near a finite set on an induced lattice domain]
     \label{thm:al_lattice_truncation}
-    \lean{ManyBody.latticeFiniteSetTruncation,
-        ManyBody.latticeTruncationRadiusConstant,
-        ManyBody.latticeTruncationRadiusConstant_pos}
+    \lean{ManyBody.exists_latticeFiniteSetTruncation,
+        ManyBody.exists_latticeFiniteSetTruncation_eigenspace_eq_span}
     \leanok
     \uses{thm:al_truncation,thm:al_lattice_counts,lem:area_domain_graph_counts,def:area_law_ground_entropy,thm:area_law_ground_eigenspace}
     Take $p=1$ ($\alpha=1/2$) in
@@ -522,12 +505,8 @@ only on the parameters named below.
 
 \begin{lemma}[Crossing count and cut parameter on an induced lattice domain]
     \label{thm:al_lattice_crossing_budget}
-    \lean{ManyBody.latticeCrossingCount,
-        ManyBody.latticeCutCoefficient,
-        ManyBody.cutLogBudget_le_latticeCutCoefficient,
-        ManyBody.latticeCutBudget_le_log,
-        ManyBody.latticeCutBudgetConstant,
-        ManyBody.latticeCutBudgetConstant_nonneg}
+    \lean{ManyBody.exists_latticeCrossingBudget,
+        ManyBody.exists_latticeCutBudget_le_log}
     \leanok
     \uses{thm:al_crossing_budget,thm:al_lattice_counts}
     For $q\ge1$ there is $C\ge0$, depending only on $q,R$, such that for every

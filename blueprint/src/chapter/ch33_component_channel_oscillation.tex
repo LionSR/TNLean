@@ -20,8 +20,8 @@ graph, no ambient distance is substituted.
     \label{thm:qc_graph_ball_stabilization}
     \lean{ManyBody.graphBall_mono,
         ManyBody.notMem_graphBall_of_edist_eq_top,
-        ManyBody.mem_componentFinset,
-        ManyBody.graphBall_eq_componentFinset}
+        ManyBody.coe_graphBall_eq_reachable_of_sup_dist_le,
+        ManyBody.exists_graphBall_eq_reachable}
     \leanok
     The balls $N_l(a)$ increase with $l$. Every $n\ge R_a$ satisfies
     $N_n(a)=C(a)$. If $d_G(a,y)=\infty$, then $y\notin N_n(a)$ for
@@ -57,7 +57,10 @@ $\Delta_{l+1}=\mathcal E_{k,l+1}-\mathcal E_{k,l}$.
     \label{thm:qc_component_channel_stabilization}
     \uses{def:qc_site_expectation}
     \lean{ManyBody.regionExpectation_graphBall_eq_of_component_support,
-        ManyBody.localRootChannel_graphBall_eq_of_component_support}
+        ManyBody.norm_sub_regionExpectation_graphBall_eq_zero_of_component_support,
+        ManyBody.localRootChannel_graphBall_eq_of_component_support,
+        ManyBody.exists_localRootChannel_graphBall_eq_of_component_support,
+        ManyBody.localRootChannelShell_graphBall_succ_eq_zero_of_component_support}
     \leanok
     Every physical operator $A$ supported on $C(a)$ satisfies
     $E_{N_n(a)}(A)=A$ and $\|A-E_{N_n(a)}(A)\|=0$ for $n\ge R_a$.
@@ -83,7 +86,8 @@ Definition~\ref{def:qc_site_oscillation}.
 
 \begin{lemma}[Finite-shell bound for the full channel]
     \label{thm:qc_component_channel_increment}
-    \uses{def:qc_site_oscillation,thm:qc_component_channel_stabilization,thm:al_channel_finite_increment,thm:qc_graph_ball_stabilization}
+    \uses{def:qc_site_oscillation,thm:qc_component_channel_stabilization}
+    \lean{ManyBody.siteOscillation_spectatorRootChannel_le_of_component_support}
     \leanok
     As the finite-radius consequence of component support in
     \cite{OpenAI2026AreaLaw} before choosing a decaying error bound,
