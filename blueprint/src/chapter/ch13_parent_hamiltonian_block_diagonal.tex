@@ -137,8 +137,13 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 \begin{proof}
     \leanok
     \uses{thm:block_sum_local_ground_space}
-    By Lemma~\ref{thm:block_sum_local_ground_space} both local ground spaces are
-    the sum of the block spaces.
+    By Lemma~\ref{thm:block_sum_local_ground_space},
+    \begin{align}
+        G_L(A) & =\bigvee_jG_L(A^j)=\bigvee_jG_L(B^j)=G_L(B).
+        \notag
+    \end{align}
+    The parent interaction of range $L$ is the orthogonal projection onto the
+    complement of this space.
 \end{proof}
 
 \begin{lemma}[Periodic gaps for block sums]
