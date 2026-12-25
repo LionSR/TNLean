@@ -31,6 +31,7 @@ public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.SpinProjectiveRepresentation
 public import TNLean.Algebra.TracePowers
+public import TNLean.Algebra.TruncationSpectralComparison
 public import TNLean.Algebra.UniqueGroundState
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
@@ -318,6 +319,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRe
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationGap
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.CutProductExpectation
