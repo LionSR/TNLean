@@ -306,9 +306,7 @@ no holes, this is the normalization of $\Omega$.
     Definition~\ref{def:peps_dyadic_protocol} for the count constant $C_N$, the
     expansion constant $C_K$, the error constant $C_E$, and the constants
     $b=64\cdot189$, $k'$ and $r$, including the bound $r$ on the pair sources
-    of each monomial (\texttt{06-geometry.tex}, lines 12--53 and 572--681). This is not
-    Lemma~\ref{prop:peps_dyadic_protocol}: the frames along the schedule are
-    assumed here.
+    of each monomial (\texttt{06-geometry.tex}, lines 12--53 and 572--681).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -341,7 +339,7 @@ no holes, this is the normalization of $\Omega$.
         TNLean.PEPS.Approximation.levelFrame}
     \leanok
     \uses{def:peps_guide_frame,def:peps_dyadic_protocol_parties,def:peps_adaptive_patch_constraint,lem:peps_level_true_vertices,def:peps_dyadic_block_guide,thm:peps_dyadic_repainting_valid_labels,thm:peps_guide_frame_supplied_gates,def:peps_frame}
-    For a plane labelling $G$, its sampled guide at $p$ is $\lim_{\varepsilon\to0^+}G(p+\varepsilon(1,1))$ when eventually constant, and $G(p)$ otherwise. Given hierarchy depth $k$, level $0\le j\le k$, repainted blocks $\mathcal D$, a label rank, a reference repainting party map, an adaptive patch supply $P$ with parameters $(B_0,C,c,60,L)$, and a radius function $0<\rho(z)\le B_0\log L$, the level guide is the sampled level-$j$ block guide; its true vertices form a finite set of grid corners in $[0,2^k]^2$. The level frame is the guide frame (Definition~\ref{def:peps_guide_frame}) with supplied patches of radius $\rho(z)$ at those true vertices if their outer physical samples are pairwise disjoint, and the root-owned raw frame otherwise (\texttt{06-geometry.tex}, lines 69--125).
+    For a plane labelling $G$, its sampled guide at $p$ is $\lim_{\varepsilon\to0^+}G(p+\varepsilon(1,1))$ when eventually constant, and $G(p)$ otherwise. Given hierarchy depth $k$, level $0\le j\le k$, repainted blocks $\mathcal D$, a label rank, a reference repainting party map, an adaptive patch supply $P$ with parameters $(B_0,C,c,60,L)$, and a radius function $0<\rho(z)\le B_0\log L$, the level guide is the sampled level-$j$ block guide; its true vertices form a finite set of grid corners in $[0,2^k]^2$. The level frame is the guide frame (Definition~\ref{def:peps_guide_frame}) with the patches of $P$ of radius $\rho(z)$ at those true vertices if their outer physical samples are pairwise disjoint, and the root-owned raw frame otherwise (\texttt{06-geometry.tex}, lines 69--125).
 \end{definition}
 
 \begin{lemma}[Properties of the main frame between repaintings]
@@ -510,7 +508,7 @@ no holes, this is the normalization of $\Omega$.
     Fix $0<\epsilon_0\le1/16$ and let $\nu'=\min(\epsilon_0,1)/8$. For every
     $0<\nu\le\nu'$, every $k\in\N$, constants of the protocol with an
     admissible direct-repainting ratio, $q\ge1$, $L\ge2$ with $L\le2^k<2L$,
-    $\lVert\Omega\rVert=1$ and patches supplied by the adaptive patch constraint
+    $\lVert\Omega\rVert=1$ and patches given by the adaptive patch constraint
     with constants $B_0,C,c$ at accuracy $L^{-60}$, the following holds. Put
     $t=D\log L$ and let $b$ be the patch bound of
     Lemma~\ref{thm:peps_protocol_constants}. The protocol constants and $L\ge2$
@@ -537,9 +535,7 @@ no holes, this is the normalization of $\Omega$.
     Definition~\ref{def:peps_dyadic_protocol} for the count constant $C_N$, the
     expansion constant $C_K$, the error constant $C_E$, and the constants
     $64\cdot189$, $k'$ and $2b$, including the bound $2b$ on the pair sources
-    of each monomial. This is not
-    Lemma~\ref{prop:peps_dyadic_protocol}: the large-scale repaintings are
-    assumed here, together with the frozen-frame bounds
+    of each monomial.
     (\texttt{06-geometry.tex}, lines 82--241, 507--541 and 572--681).
 \end{lemma}
 
@@ -570,7 +566,7 @@ no holes, this is the normalization of $\Omega$.
     \uses{def:peps_adaptive_patch_constraint,def:peps_dyadic_block_guide,def:peps_dyadic_protocol_parties,def:peps_frame,def:peps_frame_square_patch,def:peps_guide_frame,def:peps_protocol_level_frame,def:polynomial_peps_model,lem:peps_adaptive_patch_supply,lem:peps_dyadic_floor,lem:peps_treated_true_vertices,thm:peps_guide_frame_supplied_gates,thm:peps_protocol_bounded_changes}
     Given level $j\in\N$, square index $S\in\Z^2$, $t\in\R$, a finite mark set $M$ of grid corners, homogenizing label $L_0$, and a local guide $g$, the treated guide places $g$ on the block $nS+[0,n]^2$ ($n=2^j$), homogenizes it to $L_0$ on $\bigcup_{Q\in M}B_\infty(nQ,t)$, and samples along $(1,1)$ as in Definition~\ref{def:peps_protocol_level_frame}. Its treated vertex set is the set of true vertices among the grid corners in $[0,N+1]^2$ ($N=2^{k-j}$) and the finite rim patterns of radius $t$ about $M$.
 
-    Given an adaptive patch supply $P$ for $\Omega$ with parameters $(B_0,C,c,60,L)$, a label rank, a repaintable square $R$ at level $j<k$, and $0<\epsilon_0t\le B_0\log L$, the treated frame $F_M^{L_0}(g)$ is the encoded guide frame (Definition~\ref{def:peps_guide_frame}) with supplied patches of radius $\epsilon_0t$ at the treated vertex set when their outer physical samples are pairwise disjoint, and the raw frame owned by $R$ otherwise.
+    Given an adaptive patch supply $P$ for $\Omega$ with parameters $(B_0,C,c,60,L)$, a label rank, a repaintable square $R$ at level $j<k$, and $0<\epsilon_0t\le B_0\log L$, the treated frame $F_M^{L_0}(g)$ is the encoded guide frame (Definition~\ref{def:peps_guide_frame}) with the patches of $P$ of radius $\epsilon_0t$ at the treated vertex set when their outer physical samples are pairwise disjoint, and the raw frame owned by $R$ otherwise.
 \end{definition}
 
 \begin{proof}\leanok
@@ -603,7 +599,7 @@ no holes, this is the normalization of $\Omega$.
     \lean{TNLean.PEPS.Approximation.treatedFrame_spec}
     \leanok
     \uses{def:peps_adaptive_patch_constraint,def:peps_dyadic_block_guide,def:peps_dyadic_protocol_parties,def:peps_dyadic_used_parties,def:peps_guide_frame,def:peps_protocol_treated_frame,def:polynomial_peps_model,lem:peps_adaptive_patch_supply,lem:peps_dyadic_birth_enlargement,lem:peps_dyadic_floor,lem:peps_dyadic_sampled_guides,lem:peps_dyadic_unmodified_vertices,thm:peps_dyadic_repainting_valid_labels,thm:peps_guide_frame_supplied_gates,thm:peps_protocol_bounded_changes,thm:peps_protocol_constants,thm:peps_treated_radius_bounds}
-    Under protocol constants with $L\ge2$, $t=D\log L$, a repaintable square $R$ at level $j<k$ of side $2^j>K_0t$, an adaptive patch supply $P$ with parameters $(B_0,C,c,60,L)$, and any unmodified guide $g$ of the repainting baseline of $R$, finite mark set $M$, and label $L_0$, the treated guide of Definition~\ref{def:peps_protocol_treated_frame} is a $(1,1)$-reading of the homogenized guide on $R$, its true vertices equal the treated vertex set, their supplied outer samples are pairwise disjoint, and $F_M^{L_0}(g)$ equals the encoded guide frame (\texttt{06-geometry.tex}, lines 69--80, 102--125 and 328--355).
+    Under protocol constants with $L\ge2$, $t=D\log L$, a repaintable square $R$ at level $j<k$ of side $2^j>K_0t$, an adaptive patch supply $P$ with parameters $(B_0,C,c,60,L)$, and any unmodified guide $g$ of the repainting baseline of $R$, finite mark set $M$, and label $L_0$, the treated guide of Definition~\ref{def:peps_protocol_treated_frame} is a $(1,1)$-reading of the homogenized guide on $R$, its true vertices equal the treated vertex set, their outer samples are pairwise disjoint, and $F_M^{L_0}(g)$ equals the encoded guide frame (\texttt{06-geometry.tex}, lines 69--80, 102--125 and 328--355).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -630,7 +626,7 @@ no holes, this is the normalization of $\Omega$.
     \uses{def:peps_adaptive_patch_constraint,def:peps_dyadic_block_guide,def:peps_dyadic_protocol_parties,def:peps_dyadic_used_parties,def:peps_frame_change,def:peps_protocol_treated_frame,def:polynomial_peps_model,lem:peps_adaptive_patch_supply,lem:peps_dyadic_direct_repainting,lem:peps_dyadic_unmodified_vertices,thm:peps_dyadic_block_ratio,thm:peps_dyadic_repainting_valid_labels,thm:peps_protocol_bounded_changes,thm:peps_protocol_constants,thm:peps_protocol_level_events,thm:peps_treated_radius_bounds}
     Fix $0<\epsilon_0\le1/16$ and let $\nu'=\min(\epsilon_0,1)/20000$. The following holds for
     every $0<\nu\le\nu'$. Choose protocol constants, natural
-    $L\ge2$ and $q\ge1$, a unit vector $\Omega$, an adaptive supplied-patch family $P$ for
+    $L\ge2$ and $q\ge1$, a unit vector $\Omega$, an adaptive patch supply $P$ for
     $\Omega$ with parameters $B_0,C,c$, test exponent $60$ and size $L$, and any label rank.
     Let $R$ be a repaintable square of a hierarchy of any natural depth $k$, at level $j<k$,
     with integer index $s$, side $n=2^j>K_0t$ and $t=D\log L$. Choose any set of already
@@ -650,7 +646,7 @@ no holes, this is the normalization of $\Omega$.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_chamber_sampling,lem:peps_treated_true_vertices,thm:peps_guide_frame_supplied_gates,thm:peps_protocol_bounded_changes,thm:peps_protocol_patch_bound_lower,thm:peps_treated_frame_spec,thm:peps_treated_radius_bounds}
-    The $(1,1)$-readings of the two homogenized guides agree outside $\overline B_\infty(Q_0,t)$ and their frames equal the encoded guide frames by Lemma~\ref{thm:peps_treated_frame_spec}. Rewriting the supplied radius-$\epsilon_0t$ patches via auxiliary patches of radius $u=\nu t/2\le B_0\log L$ (Lemma~\ref{thm:peps_guide_frame_supplied_gates}) uses a square net of size $\le((4+8\epsilon_0+2\nu)/\nu+1)^2\le b$ with $b\ge53$ (Lemma~\ref{thm:peps_protocol_patch_bound_lower}), yielding the bounds $(2b,K_{\mathrm{rw}},2b,(2b+1)L^{-20})$ and participants used by $R$ (Lemma~\ref{thm:peps_protocol_bounded_changes}).
+    The $(1,1)$-readings of the two homogenized guides agree outside $\overline B_\infty(Q_0,t)$ and their frames equal the encoded guide frames by Lemma~\ref{thm:peps_treated_frame_spec}. Rewriting the radius-$\epsilon_0t$ patches via auxiliary patches of radius $u=\nu t/2\le B_0\log L$ (Lemma~\ref{thm:peps_guide_frame_supplied_gates}) uses a square net of size $\le((4+8\epsilon_0+2\nu)/\nu+1)^2\le b$ with $b\ge53$ (Lemma~\ref{thm:peps_protocol_patch_bound_lower}), yielding the bounds $(2b,K_{\mathrm{rw}},2b,(2b+1)L^{-20})$ and participants used by $R$ (Lemma~\ref{thm:peps_protocol_bounded_changes}).
 \end{proof}
 
 \section{The changes of a large repainting}
@@ -1288,7 +1284,7 @@ further registers.
     \lean{TNLean.PEPS.Approximation.eventAuxIndices}
     \leanok
     \uses{def:peps_dyadic_hierarchy,def:peps_dyadic_protocol_schedule}
-    For a hierarchy depth $k\in\mathbb N$ and a Boolean predicate designating large dyadic squares, the auxiliary-index list of a repainting event $S$ consists of the four pairs $(S,\alpha_e)$ (where $\alpha_e$ denotes the auxiliary initialization of edge $e$) in edge order when $S$ is large, and is empty for small repaintings and junction resizes.
+    For a hierarchy depth $k\in\mathbb N$ and a set of dyadic squares called large, the auxiliary-index list of a repainting event $S$ consists of the four pairs $(S,\alpha_e)$ (where $\alpha_e$ denotes the auxiliary initialization of edge $e$) in edge order when $S$ is large, and is empty for small repaintings and junction resizes.
 \end{definition}
 
 \begin{lemma}[The auxiliary-index lists]
@@ -1383,7 +1379,7 @@ further registers.
 
 \begin{proof}\leanok
     \uses{def:peps_dyadic_block_guide,def:peps_dyadic_edge_band,def:peps_dyadic_protocol_parties,def:peps_dyadic_schedule,def:peps_frame,def:peps_protocol_frozen_frames,def:peps_protocol_repaint_baseline,def:peps_protocol_treated_frame,lem:peps_adaptive_patch_supply,lem:peps_dyadic_floor,lem:peps_dyadic_frozen_hole_count,lem:peps_dyadic_unmodified_vertices,thm:peps_bulk_steps_treated_frames,thm:peps_dyadic_temporary_holes,thm:peps_guide_frame_norm,thm:peps_protocol_auxiliary_index_facts,thm:peps_protocol_bounded_changes,thm:peps_protocol_from_large_repaintings,thm:peps_protocol_main_frame_schedule,thm:peps_treated_frame_spec}
-    Each hole uses a supplied patch of radius $\epsilon_0t\le B_0\log L$, giving $\|\Pi_h\Omega-\Omega\|\le L^{-60}$ (Lemma~\ref{lem:peps_adaptive_patch_supply}). By Lemma~\ref{thm:peps_bulk_steps_treated_frames} and Lemma~\ref{lem:peps_dyadic_frozen_hole_count}, the unmarked exchanged auxiliary guide of an edge $e$ has true vertices only at the translates of the two endpoints of $e$, hence at most $2$ holes.
+    Each hole uses a patch of radius $\epsilon_0t\le B_0\log L$, giving $\|\Pi_h\Omega-\Omega\|\le L^{-60}$ (Lemma~\ref{lem:peps_adaptive_patch_supply}). By Lemma~\ref{thm:peps_bulk_steps_treated_frames} and Lemma~\ref{lem:peps_dyadic_frozen_hole_count}, the unmarked exchanged auxiliary guide of an edge $e$ has true vertices only at the translates of the two endpoints of $e$, hence at most $2$ holes.
 \end{proof}
 
 \begin{lemma}[Enlarging an angular scale]
@@ -1395,8 +1391,7 @@ further registers.
     states, assume the angular-scale condition for the family with parameters
     $(q,a,A_0,m_0,p,D,L_0)$, $a\ge0$ and $D\le D'$.
     The angular-scale condition then holds with scale $D'$ and threshold
-    $\max(L_0,1)$, with all other parameters unchanged. No positivity of
-    $A_0$ or $D$ is an additional premise.
+    $\max(L_0,1)$ and the same other parameters.
 \end{lemma}
 
 \begin{proof}\leanok
