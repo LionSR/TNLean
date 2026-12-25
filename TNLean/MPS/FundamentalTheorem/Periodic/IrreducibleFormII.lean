@@ -256,10 +256,11 @@ theorem SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis
     (P : SectorDecomposition α) {period : Fin P.basisCount → ℕ}
     (hPer : ∀ j, IsPeriodic (period j) (P.basis j))
     (hNonRep : ∀ i j, i ≠ j → ¬ HetRepeatedBlocks (P.basis i) (P.basis j)) :
-    ∃ B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)),
+    ∃ (B : (j : Fin P.basisCount) → MPTensor α (Fin (P.basisDim j)))
+      (U : (j : Fin P.basisCount) → Matrix.unitaryGroup (Fin (P.basisDim j)) ℂ),
+      (∀ j i, B j i = (U j : Matrix _ _ ℂ)ᴴ * P.basis j i * (U j : Matrix _ _ ℂ)) ∧
       (P.replaceBasis B).IsIrreducibleFormII ∧
       (∀ j, IsPeriodic (period j) (B j)) ∧
-      (∀ j, GaugeEquiv (P.basis j) (B j)) ∧
       ∃ W : Matrix.unitaryGroup (Fin P.totalDim) ℂ,
         ∀ i, (P.replaceBasis B).toTensor i =
           (W : Matrix (Fin P.totalDim) (Fin P.totalDim) ℂ) * P.toTensor i *
@@ -267,8 +268,9 @@ theorem SectorDecomposition.exists_unitary_isIrreducibleFormII_replaceBasis
   choose U hFormII hPerB hGauge _ using fun j => (hPer j).exists_unitary_isIrreducibleFormIIBlock
   let B (j : Fin P.basisCount) : MPTensor α (Fin (P.basisDim j)) := fun i =>
     (U j : Matrix _ _ ℂ)ᴴ * P.basis j i * (U j : Matrix _ _ ℂ)
-  refine ⟨B, ⟨hFormII, fun i j hij h => hNonRep i j hij ((hGauge i).toHetRepeatedBlocks.trans
-    (h.trans (hGauge j).toHetRepeatedBlocks.symm))⟩, hPerB, hGauge, ?_⟩
+  refine ⟨B, U, fun _ _ => rfl, ⟨hFormII, fun i j hij h => hNonRep i j hij
+    ((hGauge i).toHetRepeatedBlocks.trans (h.trans (hGauge j).toHetRepeatedBlocks.symm))⟩,
+    hPerB, ?_⟩
   obtain ⟨Y, Y', hY, -, hYu, h⟩ := MPSTensor.exists_conj_toTensorFromBlocks_of_matched
     P.flatIndexEquiv.symm P.flatIndexEquiv.symm (Equiv.refl _) (fun x => P.weight x.1 x.2)
     (fun x => B x.1) (fun x => P.weight x.1 x.2) (fun x => P.basis x.1)
@@ -344,7 +346,7 @@ theorem exists_isIrreducibleFormII_sectorDecomposition {D : ℕ} (A : MPTensor �
       P.totalDim ≤ D ∧
       SameMPV₂Pos A P.toTensor := by
   obtain ⟨P, period, hPer, hNonRep, hDim, hSame⟩ := exists_periodic_sectorDecomposition A
-  obtain ⟨B, hFormII, -, -, W, hW⟩ :=
+  obtain ⟨B, -, -, hFormII, -, W, hW⟩ :=
     P.exists_unitary_isIrreducibleFormII_replaceBasis hPer hNonRep
   have hSameDiag : SameMPV₂Pos (P.replaceBasis B).toTensor P.toTensor :=
     sameMPV₂Pos_of_coisometry_reconstruction _ P.toTensor (W.val)ᴴ
