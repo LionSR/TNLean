@@ -15,9 +15,9 @@ bundle the parts of one argument.
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
 | One dimension | 11 | 7 | 3 | 0 | 0 |
-| Two dimensions | 5 | 2 | 11 | 2 | 0 |
-| Discussion and examples | 10 | 3 | 8 | 0 | 1 |
-| total | 26 | 12 | 22 | 2 | 1 |
+| Two dimensions | 6 | 2 | 10 | 2 | 0 |
+| Discussion and examples | 11 | 3 | 7 | 0 | 1 |
+| total | 28 | 12 | 20 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -70,7 +70,7 @@ finite family of matrix product operators.
 | 1464–1474 | injective PEPS near the isometric form are in the phase of the product state | missing | |
 | 1476–1486 | block-diagonal PEPS near the isometric form are in the GHZ phase | missing | |
 | 1488–1510 | multiplicities can be changed within commuting Hamiltonians | wrong | see below |
-| 1512–1532 | the two-qubit model | missing (s) | |
+| 1512–1532 | the two-qubit model | proved | `TNLean.PEPS.commute_parityTerm_weightTerm`, `TNLean.PEPS.parityTerm_weightTerm_mulVec_eq_zero_iff` |
 | 1534–1537 | all representations with every irreducible give one phase | missing | the printed argument fails, see below |
 | 1546–1552 | one phase implies equivalent doubles | missing | |
 | 1555–1570 | plaquette entanglement changes the kernel of the tensor | missing (s) | |
@@ -104,7 +104,7 @@ finite family of matrix product operators.
 | 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |
 | 2246–2284 | two phases with symmetry \(\mathrm{SO}(3)\) | narrower (s) | `akltVirtualSO3Rep_not_continuous_linearizable`; the consequence for phases is not stated |
 | 2302–2340 | with symmetry \(\mathrm{SU}(2)\) the AKLT state is in the trivial phase | missing (s) | an instance of the classification |
-| 2285–2300 | a continuous symmetry is not broken by matrix product states | missing (s) | |
+| 2285–2300 | a continuous symmetry is not broken by matrix product states | proved | `MPSTensor.exists_unitary_rotatePhysical_of_continuous`: connected groups |
 | 2410–2430 | hierarchy of cohomology groups with the dimension | not an assertion | |
 
 ## Wrong in the source
