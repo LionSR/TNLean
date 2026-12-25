@@ -15,7 +15,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFrom
 
 An `EdgeCoeffIdentityWitness` at a torus edge `e` consists of a region whose boundary contains `e`
 and of a conjugation-form coefficient identity at `e` realized by a gauge `Z_e`
-(arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+(arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`). When `X e` is the orientation-adapted absorbing gauge of
 `Z_e`, the identity becomes the bare-edge absorbed equality
 
@@ -33,7 +33,7 @@ order. This gives a translation-covariant gauge family which absorbs every edge
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1449--1572 of
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1449--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -62,7 +62,7 @@ The witness's conjugation-form coefficient identity (`EdgeCoeffIdentityWitness.h
 `edgeAbsorbed_of_conjIdentity`, which converts it to the absorbed region equality and cancels the
 shared positive interior multiplicity to the bare-edge identity.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1544 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem edgeAbsorbed_of_edgeCoeffIdentityWitness
     {A B : Tensor (torusGraph width height) d} {e : Edge (torusGraph width height)}
@@ -299,7 +299,7 @@ The statement assumes only the supplied witnesses, translation invariance, match
 bond dimensions, positive bonds of the first tensor, and torus side lengths greater
 than two. No rectangular shape is imposed on either witnessing region.
 
-This is the witness-propagation step of arXiv:1804.04964, Section 3, proof of
+This is the witness-propagation step of arXiv:1804.04964, Section 4, proof of
 Theorem 3, lines 1449--1544 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses
     {A B : Tensor (torusGraph width height) d}

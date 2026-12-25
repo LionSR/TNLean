@@ -41,6 +41,34 @@
 \subsection{Unitary gauges on normalized sectors}
 \label{subsec:ft_unitary_sector_gauges}
 
+\begin{lemma}[Gauges between unital irreducible tensors]
+    \label{lem:unital_irreducible_unitary_gauge}
+    \lean{MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible}
+    \leanok
+    \uses{def:irreducible_tensor}
+    Let $A$ and $B$ be tensors of common positive bond dimension with
+    $\E_A(\Id)=\E_B(\Id)=\Id$ and $\E_B$ irreducible. If $X$ is invertible,
+    $\zeta\ne0$, and $B^i=\zeta XA^iX^{-1}$ for every $i$, then $|\zeta|=1$ and
+    $X=cU$ with $c\ne0$ and $U$ unitary. Hence $B^i=\zeta UA^iU^\dagger$ for
+    every $i$.
+\end{lemma}
+
+\begin{proof}\leanok
+
+    From $B^iX=\zeta XA^i$ and $\E_A(\Id)=\Id$,
+    \begin{align}
+        \E_B(XX^\dagger)
+         & =\sum_iB^iX(B^iX)^\dagger
+        =|\zeta|^2X\E_A(\Id)X^\dagger
+        =|\zeta|^2XX^\dagger. \notag
+    \end{align}
+    An irreducible positive map has only one eigenvalue with a nonzero positive
+    semidefinite eigenvector, and that eigenvector is unique up to a scalar.
+    Since $\E_B(\Id)=\Id$, this gives $|\zeta|=1$ and $XX^\dagger=q\Id$ with
+    $q>0$. Take $c=q^{1/2}$ and $U=c^{-1}X$; then
+    $UA^iU^\dagger=XA^iX^{-1}$.
+\end{proof}
+
 \begin{lemma}[Phase normalization for an irreducible gauge]
     \label{lem:left_canonical_irreducible_phase_norm}
     \lean{MPSTensor.gaugePhase_scalar_norm_eq_one_of_leftCanonical_irreducible}
@@ -52,19 +80,20 @@
 \end{lemma}
 
 \begin{proof}\leanok
-
-    Let $\rho$ be a nonzero positive fixed point of $\E_A$ and set
-    $\sigma=X\rho X^\dagger$. Then $\sigma$ is nonzero and positive, and
-    $\E_B(\sigma)=|\zeta|^2\sigma$. The map $\E_B$ also has a nonzero positive
-    fixed point. Its irreducibility therefore forces $|\zeta|^2=1$.
+    \uses{lem:unital_irreducible_unitary_gauge}
+    Taking adjoints gives
+    $B^{i\dagger}=\overline\zeta\,(X^{-1})^\dagger A^{i\dagger}X^\dagger$. The
+    families $(A^{i\dagger})_i$ and $(B^{i\dagger})_i$ are unital because $A$
+    and $B$ are left-canonical, and the transfer map of the second is
+    irreducible because that of $B$ is.
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} gives $|\zeta|=1$.
 \end{proof}
 
 \begin{lemma}[Unitary replacement with the same phase]
     \label{lem:left_canonical_irreducible_same_phase_unitary_gauge}
     \lean{MPSTensor.exists_unitaryConj_of_gaugePhase_data_of_leftCanonical_irreducible}
     \leanok
-    \uses{def:left_canonical_tensor, def:irreducible_tensor,
-        lem:left_canonical_irreducible_phase_norm}
+    \uses{def:left_canonical_tensor, def:irreducible_tensor}
     Let $A$ and $B$ be left-canonical irreducible tensors of common positive
     bond dimension satisfying $B^i=\zeta XA^iX^{-1}$ for an invertible $X$ and
     a nonzero scalar $\zeta$. There is a unitary matrix $U$, with the same scalar
@@ -72,20 +101,12 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:left_canonical_irreducible_phase_norm}
-    Lemma~\ref{lem:left_canonical_irreducible_phase_norm} gives
-    $|\zeta|=1$. Substitution into the left-canonical identities gives
-    \begin{align}
-        \sum_i A^{i\dagger}(X^\dagger X)A^i & =X^\dagger X. \notag
-    \end{align}
-    Thus $X^\dagger X$ is a positive-semidefinite fixed point of the adjoint
-    transfer map of $A$. Irreducibility gives $X^\dagger X=c\Id$ for some
-    $c>0$, so $X^{-1}=c^{-1}X^\dagger$ and $U=c^{-1/2}X$ is unitary. In addition,
-    \begin{align}
-        UA^iU^\dagger
-         & =c^{-1}XA^iX^\dagger
-        =XA^iX^{-1}. \notag
-    \end{align}
+    \uses{lem:unital_irreducible_unitary_gauge}
+    As in Lemma~\ref{lem:left_canonical_irreducible_phase_norm},
+    Lemma~\ref{lem:unital_irreducible_unitary_gauge} applied to the
+    conjugate-transposed families gives $|\zeta|=1$ and a unitary $U$ with
+    $B^{i\dagger}=\overline\zeta\,UA^{i\dagger}U^\dagger$. Taking adjoints
+    again gives $B^i=\zeta UA^iU^\dagger$.
 \end{proof}
 
 \begin{lemma}[Unitary gauge for left-canonical irreducible tensors]

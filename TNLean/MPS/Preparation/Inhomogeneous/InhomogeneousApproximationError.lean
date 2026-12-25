@@ -15,6 +15,7 @@ import QICLean.Analysis.Norm.NormedRingTelescoping
 import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
+import TNLean.MPS.Preparation.Inhomogeneous.VaryingReferenceOverlap
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 
@@ -151,67 +152,37 @@ theorem exists_norm_trace_prod_polarPos_sub_one_le
   obtain ⟨Kp, hKp, hp⟩ := exists_norm_polarPos_sub_le_transferMatrix hσ
   let Ψ := LinearMap.toContinuousLinearMap
     (transferMatrixLM ∘ₗ mixedMapLMLeft (fixedPointTensor σ) ∘ₗ ofPhysicalMatrixLM)
-  let trL := LinearMap.toContinuousLinearMap (Matrix.traceLinearMap (Fin D × Fin D) ℂ ℂ)
   let T := transferMatrix (Kraus.mixedMapLM (fixedPointTensor σ) (fixedPointTensor σ))
-  let c := ‖(1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)‖ + ‖T‖
-  let K := c * (‖Ψ‖ * Kp)
-  have hc : 0 ≤ c := by positivity
-  have hK : 0 ≤ K := by positivity
-  let C := ‖trL‖ * c * K + K + 1
-  have hC : 0 < C := by dsimp [C]; positivity
+  have hT : IsIdempotentElem T := isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr
+  obtain ⟨C, hC, hbound⟩ := exists_norm_trace_prod_sub_trace_prod_le_of_reference_bounds D
+    (1 + ‖(1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)‖ + ‖T‖) (‖Ψ‖ * Kp)
+    (by linarith [norm_nonneg (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ), norm_nonneg T])
+    (by positivity)
   refine ⟨C, hC, fun {M} _ d _ A δ hδ hA => ?_⟩
-  let X : ℕ → Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ := fun j =>
-    if h : j < M then transferMatrix
-      (Kraus.mixedMapLM (polarPosTensor (A ⟨j, h⟩)) (fixedPointTensor σ)) else T
-  have hX : ∀ j, ‖X j - T‖ ≤ ‖Ψ‖ * Kp * δ := by
-    intro j
-    dsimp only [X]
-    split_ifs with hj
-    · have heq : transferMatrix
-          (Kraus.mixedMapLM (polarPosTensor (A ⟨j, hj⟩)) (fixedPointTensor σ)) - T =
-          Ψ (Matrix.polarPos (physicalMatrix (A ⟨j, hj⟩)) -
-            (CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
-        rw [map_sub]
-        congr 1
-        change T = transferMatrix (Kraus.mixedMapLM (ofPhysicalMatrix
-          (((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).submatrix
-            (virtualPairEquiv D) id)) (fixedPointTensor σ))
-        rw [ofPhysicalMatrix_sqrt_transpose_kronecker_one]
-      rw [heq, mul_assoc]
-      exact (Ψ.le_opNorm _).trans (mul_le_mul_of_nonneg_left
-        ((hp _).trans (mul_le_mul_of_nonneg_left (hA _) hKp)) (norm_nonneg _))
-    · rw [sub_self, norm_zero]; positivity
-  have htel := norm_prod_range_sub_pow_le_of_isIdempotentElem
-    (isIdempotentElem_transferMatrix_fixedPointTensor hσ.posSemidef htr)
-    (c := c) (le_add_of_nonneg_left (norm_nonneg _))
-    (le_add_of_nonneg_right (norm_nonneg _)) hX M
-  have htrace : Matrix.trace ((List.range M).map X).prod - 1 =
-      trL (((List.range M).map X).prod - T ^ M) := by
-    change _ = Matrix.trace _
-    rw [Matrix.trace_sub, trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap,
-      mpvOverlap_fixedPointTensor_self hσ.posSemidef htr]
-  have hgeom := one_add_pow_sub_one_le_mul_exp
-    (show 0 ≤ c * (‖Ψ‖ * Kp * δ) by positivity) M
-  have hprod : (List.ofFn fun j => transferMatrix
-        (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ))) =
-      (List.range M).map X := by
-    refine List.ext_getElem (by simp) fun j hj _ => ?_
-    have hjM : j < M := by simpa using hj
-    simp only [List.getElem_ofFn, List.getElem_map]
-    rw [List.getElem_range]
-    dsimp only [X]
-    rw [dite_eq_left hjM]
-  rw [hprod, htrace]
-  calc ‖trL (((List.range M).map X).prod - T ^ M)‖
-      ≤ ‖trL‖ * ‖((List.range M).map X).prod - T ^ M‖ := trL.le_opNorm _
-    _ ≤ ‖trL‖ * (c * ((1 + c * (‖Ψ‖ * Kp * δ)) ^ M - 1)) := by gcongr
-    _ ≤ ‖trL‖ * (c * (M * (c * (‖Ψ‖ * Kp * δ)) *
-        Real.exp (M * (c * (‖Ψ‖ * Kp * δ))))) := by gcongr
-    _ = ‖trL‖ * c * K * (M * δ) * Real.exp (K * (M * δ)) := by dsimp [K]; ring_nf
-    _ ≤ C * (M * δ) * Real.exp (C * (M * δ)) := by
-      have hKC : K ≤ C := by dsimp [C]; linarith [mul_nonneg (mul_nonneg (norm_nonneg trL) hc) hK]
-      have hKC' : ‖trL‖ * c * K ≤ C := by dsimp [C]; linarith
-      gcongr
+  have h := hbound
+    (fun j => transferMatrix (Kraus.mixedMapLM (polarPosTensor (A j)) (fixedPointTensor σ)))
+    (fun _ => T) hδ (fun _ n => ?_) (fun j => ?_)
+  · rwa [List.map_const', List.prod_replicate, List.length_range,
+      trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap,
+      mpvOverlap_fixedPointTensor_self hσ.posSemidef htr] at h
+  · rw [List.map_const', List.prod_replicate, List.length_range]
+    cases n with
+    | zero =>
+      rw [pow_zero]
+      linarith [norm_nonneg T]
+    | succ n =>
+      rw [hT.pow_succ_eq]
+      linarith [norm_nonneg (1 : Matrix (Fin D × Fin D) (Fin D × Fin D) ℂ)]
+  · have hTΨ : T = Ψ ((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)) := by
+      change T = transferMatrix (Kraus.mixedMapLM (ofPhysicalMatrix
+        (((CFC.sqrt σ)ᵀ ⊗ₖ (1 : Matrix (Fin D) (Fin D) ℂ)).submatrix
+          (virtualPairEquiv D) id)) (fixedPointTensor σ))
+      rw [ofPhysicalMatrix_sqrt_transpose_kronecker_one]
+    rw [hTΨ, mul_assoc]
+    change ‖Ψ (Matrix.polarPos (physicalMatrix (A j))) - Ψ _‖ ≤ _
+    rw [← map_sub]
+    exact (Ψ.le_opNorm _).trans (mul_le_mul_of_nonneg_left
+      ((hp _).trans (mul_le_mul_of_nonneg_left (hA _) hKp)) (norm_nonneg _))
 
 end MPSPreparation
 

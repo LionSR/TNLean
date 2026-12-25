@@ -544,31 +544,30 @@ trace illustrates this failure.
 \end{lemma}
 \begin{proof}
     \leanok
-    Write $r\in\{1,\ldots,m-1\}$ for the residue of $u-u_0$ modulo $m$, and put
-    $r'=m-r\in\{1,\ldots,m-1\}$, so that $u_0+r=u$ and $u+r'=u_0$ in $\Z/m\Z$.
-    Concatenating any words $w_1$ of length $r$, $w_2$ of length $km$ (flattening a
-    length-$k$ blocked word $\sigma$), and $w_3$ of length $r'$ produces a word
-    $w=w_1 w_2 w_3$ of length $(k+1)m$. Because $P_{u_0}A_{w_3}=A_{w_3}P_u$ and
-    $P_{u_0}=V_{u_0}V_{u_0}^\dagger$, the $(u,u)$ compression of $A_w$ factors as
+    Write $r\in\{1,\ldots,m-1\}$ for the residue of $u-u_0$ modulo $m$. By
+    Burnside's theorem the words $A_w$ of an irreducible tensor span $\MN{d}$.
+    Since $P_{v+|w|}A_w=A_wP_v$, the compression $V_{v'}^\dagger A_wV_v$
+    vanishes unless $v+|w|=v'$; hence the matrices $V_{v'}^\dagger A_wV_v$ with
+    $v+|w|=v'$ span all matrices from sector $v$ to sector $v'$.
+
+    Let $u_0+|w_1|=u$ and $u+|w_3|=u_0$, so that $|w_1|\equiv r$ and
+    $|w_3|\equiv m-r$ modulo $m$. Write $w_1=ac$ and $w_3=c'b$ with $|a|=r$ and
+    $|b|=m-r$. The words $c$ and $c'$ map sector $u_0$ to itself, so
     \begin{align}
-        V_u^\dagger A_{w_1 w_2 w_3} V_u
-         & = \bigl(V_u^\dagger A_{w_1} V_{u_0}\bigr)\,
-        B_{u_0,\sigma}\,
-        \bigl(V_{u_0}^\dagger A_{w_3} V_u\bigr).
+        \bigl(V_u^\dagger A_{w_1}V_{u_0}\bigr)
+        \bigl(V_{u_0}^\dagger A_{w_3}V_u\bigr)
+         & =\bigl(V_u^\dagger A_aV_{u_0}\bigr)\,M\,
+        \bigl(V_{u_0}^\dagger A_bV_u\bigr),
         \notag
     \end{align}
-    For each $t\in\{0,\ldots,m-1\}$, let $W_t$ be the span of
-    $A_w P_{u_0}\C^d$ over words $w$ of length $t$, so $W_t\subseteq\operatorname{im}P_{u_0+t}$
-    and $W_0=\operatorname{im}P_{u_0}\neq0$. Since $A^i W_{m-1}\subseteq\operatorname{im}P_{u_0}=W_0$,
-    the sum $\sum_{t=0}^{m-1}W_t$ is a nonzero $A$-invariant subspace and therefore
-    equals $\C^d$ by irreducibility. Projecting onto $\operatorname{im}P_u$ gives
-    $W_r=\operatorname{im}P_u$, so the vectors $(V_u^\dagger A_{w_1}V_{u_0})x$ span
-    $\C^{d_u}$. Applying the same argument to the irreducible adjoint family
-    $(A^i)^\dagger$ with projections $P_{-v}$ and length $r'$ shows that the vectors
-    $(V_{u_0}^\dagger A_{w_3}V_u)^\dagger z$ also span $\C^{d_u}$. Since the
-    length-$k$ word span of $B_{u_0}$ contains every rank-one matrix
-    $\ketbra{x}{z}$ on $\C^{d_{u_0}}$, the length-$(k+1)$ word span of $B_u$
-    contains every rank-one matrix on $\C^{d_u}$ and hence all of $\MN{d_u}$.
+    where $M=V_{u_0}^\dagger A_cV_{u_0}V_{u_0}^\dagger A_{c'}V_{u_0}$ is a
+    matrix on sector $u_0$. By hypothesis $M$ is a combination of words of
+    length $k$ of $B_{u_0}$, that is, of compressions of words of $A$ of length
+    $km$. The right-hand side is therefore a combination of compressions
+    $V_u^\dagger A_wV_u$ with $|w|=r+km+(m-r)=(k+1)m$, which are words of length
+    $k+1$ of $B_u$. By bilinearity every product of a matrix from sector $u_0$
+    to sector $u$ with a matrix from $u$ to $u_0$ lies in this word span, and
+    since $d_{u_0}>0$ such products span $\MN{d_u}$.
 \end{proof}
 
 \begin{lemma}[Cyclic word-span saturation for periodic blocks]

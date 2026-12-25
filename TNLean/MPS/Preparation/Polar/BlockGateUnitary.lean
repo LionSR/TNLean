@@ -83,22 +83,6 @@ theorem exists_unitary_apply_encode {r m : ℕ} {enc : Fin m → Cfg d r}
   obtain ⟨X, hX, hXV⟩ := exists_mem_unitaryGroup_apply_embedding_eq hV ⟨enc, henc⟩
   exact ⟨X, hX, fun u x => (hXV u x).trans (by simp [P, Matrix.mul_apply])⟩
 
-/-- Placing the configurations of the last `n'` sites of a chain of `n` sites, with the others
-taken from `inputCfg`, gives `inputCfg`. -/
-theorem extend_inputCfg (hd : 0 < d) {n' n : ℕ} (hn : n' ≤ n) (w u : Cfg d n') :
-    Function.extend (fun i : Fin n' => (⟨n - n' + i.val, by omega⟩ : Fin n)) u
-        (inputCfg hd n w) = inputCfg hd n u := by
-  have hinj : Function.Injective (fun i : Fin n' => (⟨n - n' + i.val, by omega⟩ : Fin n)) :=
-    fun i j h => Fin.ext (by simpa using congrArg Fin.val h)
-  funext p
-  by_cases hp : n - n' ≤ p.val
-  · have hp' : (⟨n - n' + (p.val - (n - n')), by omega⟩ : Fin n) = p := Fin.ext (by simp; omega)
-    conv_lhs => rw [← hp']
-    rw [hinj.extend_apply u (inputCfg hd n w) ⟨p.val - (n - n'), by omega⟩, inputCfg,
-      dite_eq_left hp]
-  · rw [Function.extend_apply' _ _ _ fun ⟨i, hi⟩ => hp (by rw [← hi]; simp), inputCfg,
-      inputCfg, dite_eq_right hp, dite_eq_right hp]
-
 /-! ### Sliding the left register by adjacent swaps -/
 
 /-- The cyclic permutation moving site `i` right by `s` steps to `i + s` and shifting

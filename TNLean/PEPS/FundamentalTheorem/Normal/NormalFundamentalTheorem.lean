@@ -7,25 +7,21 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 public import TNLean.PEPS.Tensor.Region.ConfigurationCalculus
+public import TNLean.PEPS.Tensor.Region.RegionConfigSplit
 
 /-!
 # Fundamental Theorem for normal PEPS
 
 This file assembles the region-level ingredients for the normal PEPS Fundamental
-Theorem (arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Theorem (arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`).
 
-The injective Fundamental Theorem (`TNLean.PEPS.fundamentalTheorem_PEPS`) compares
-a single vertex against its complement. The normal theorem replaces the single
-vertex by an arbitrary injective region: blocking the lattice into three injective
-regions around every edge, and comparing two one-site-different injective regions
-with injective complements. The region-level insertion machinery
-(`regionInsertedCoeff`, `regionTwoBlock`, `regionComplementTwoBlock`,
-`sameTwoBlockInsertions_of_regionInsertedCoeff_eq`) plays the role that the
-edge-centred insertion chain plays in the injective case.
+Blocking the lattice into three injective regions around every edge gives the edge gauges, and
+two one-site-different injective regions with injective complements give the vertex scalars. An
+injective PEPS is the case in which the regions are single vertices.
 
 This file supplies `regionInsertedCoeff_identity`, the identity-insertion formula
-at a boundary edge of a region, the region analogue of `edgeInsertedCoeff_identity`.
+at a boundary edge of a region.
 The map `assembleRegionσ`, which glues a physical configuration on a region to one
 on its complement, lives in `TNLean.PEPS.Tensor.Region.RegionConfigSplit`.
 
@@ -38,7 +34,7 @@ about the tensor and its regions, in `TNLean/PEPS/Tensor/Region/ConfigurationCal
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, theorem
+  pair states generating the same state*, arXiv:1804.04964, Section 4, theorem
   labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -130,52 +126,8 @@ theorem regionInsertedCoeff_identity_eq_doubleSum (A : Tensor G d) (R : Finset V
         (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => p.1 ie.val) (σ w)) *
           ∏ w : {w : V // w ∈ Finset.univ \ R},
             A.component w.val (fun ie => p.2 ie.val) (τ w) := by
-  classical
-  rw [regionInsertedCoeff_identity]
-  -- Expand each blocked-region weight as a filtered sum over global configurations.
-  simp only [regionBlockedWeight]
-  -- Distribute the products of filtered sums and identify the combined filter.
-  rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
-        (∑ ζ ∈ Finset.univ.filter
-            (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-          ∑ ξ ∈ Finset.univ.filter
-            (fun ξ : VirtualConfig A =>
-              regionBoundaryLabel (G := G) A (Finset.univ \ R) ξ =
-                regionComplementBoundaryConfig (G := G) A R μ),
-            ∏ w : {w : V // w ∈ Finset.univ \ R},
-              A.component w.val (fun ie => ξ ie.val) (τ w)) =
-      ∑ μ : RegionBoundaryConfig (G := G) A R,
-        ∑ ζ ∈ Finset.univ.filter
-            (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-          ∑ ξ ∈ Finset.univ.filter
-            (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = μ),
-            (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-              ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.val (fun ie => ξ ie.val) (τ w) from ?_]
-  · -- Reindex the triple sum (μ, ζ, ξ) onto the boundary-agreement pair sum.
-    simp only [Finset.sum_filter]
-    rw [Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun ζ _ => ?_)
-    rw [Finset.sum_eq_single (regionBoundaryLabel (G := G) A R ζ)]
-    · rw [ite_eq_left rfl]
-      refine Finset.sum_congr rfl (fun ξ _ => ?_)
-      by_cases heq : regionBoundaryLabel (G := G) A R ζ = regionBoundaryLabel (G := G) A R ξ
-      · rw [ite_eq_left heq.symm, ite_eq_left heq]
-      · rw [ite_eq_right (fun h => heq h.symm), ite_eq_right heq]
-    · intro μ _ hμ
-      rw [ite_eq_right (fun h => hμ h.symm)]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  · -- The complement filter matches the region filter after the boundary-edge identification,
-    -- and the product of sums is the doubled sum.
-    refine Finset.sum_congr rfl (fun μ _ => ?_)
-    rw [Finset.sum_mul_sum]
-    refine Finset.sum_congr rfl (fun ζ _ => ?_)
-    refine Finset.sum_congr ?_ (fun ξ _ => rfl)
-    ext ξ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact regionBoundaryLabel_compl_eq_iff (G := G) A R μ ξ
+  rw [regionInsertedCoeff_identity, sum_regionBlockedWeight_mul_complement,
+    stateCoeff_eq_regionComplement]
 
 open scoped Classical in
 /-- **Identity insertion reads the closed state coefficient.** Inserting the

@@ -47,7 +47,7 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_bnt_uniqueness_zero_coefficient`](cpsv16_bnt_uniqueness_zero_coefficient.tex) (clarification, resolved): The Nonzero-Coefficient Convention for CPSV16 Canonical Forms
 - [`cpsv16_canonical_form_renormalization_flow_phase_gap`](cpsv16_canonical_form_renormalization_flow_phase_gap.tex) (false source, resolved): A Phase Obstruction to Canonical-Form Renormalization-Flow Convergence
 - [`cpsv16_cf_normalization_and_proportional_comparison`](cpsv16_cf_normalization_and_proportional_comparison.tex) (unfaithful, resolved): Canonical-Form Weight Normalization and the Proportional MPV Comparison
-- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (scope restriction, open): The Commuting-Form-to-SAL Implication for Simple MPDOs
+- [`cpsv16_commuting_form_to_sal`](cpsv16_commuting_form_to_sal.tex) (local correction, resolved): The Commuting-Form-to-SAL Implication for Simple MPDOs
 - [`cpsv16_decorrelation_slice_expansion_fix`](cpsv16_decorrelation_slice_expansion_fix.tex) (clarification, resolved): The marginal-support expansion in CPSV16 Appendix D.2
 - [`cpsv16_equalMPS_gauge_phase_gap`](cpsv16_equalMPS_gauge_phase_gap.tex) (unfaithful, resolved): CPSV16 Lemma `equalMPS` Gauge-Phase Components and Resolution
 - [`cpsv16_exact_arithmetic_scope`](cpsv16_exact_arithmetic_scope.tex) (scope restriction, resolved): Exact arithmetic scope for CPSV16 Examples 4.10 and 4.11
@@ -58,8 +58,8 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_fixed_block_cancellation`](cpsv16_fixed_block_cancellation.tex) (local correction, resolved): The Fixed-Block Step in the Proof of the Proportional Fundamental Theorem
 - [`cpsv16_global_vs_persector_unit_witness`](cpsv16_global_vs_persector_unit_witness.tex) (clarification, resolved): Global and Per-Sector Unit-Weight Witnesses in the CPSV16 BNT Argument
 - [`cpsv16_gsnnch_sector_decomposition`](cpsv16_gsnnch_sector_decomposition.tex) (local correction, resolved): The Sector Decomposition in the GSNNCH Definition of Cirac–Pérez-García–Schuch–Verstraete
-- [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (scope restriction, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
-- [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, open): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
+- [`cpsv16_mpdo_zcl_correlation_length_boundary`](cpsv16_mpdo_zcl_correlation_length_boundary.tex) (false source, resolved): The Positive-Gap Boundary for Distance- and Length-Independent MPDO Correlations
+- [`cpsv16_nncph_ground_state_scope`](cpsv16_nncph_ground_state_scope.tex) (scope restriction, resolved): The NNCPH ground-state clause in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_nonzero_proportionality_reading`](cpsv16_nonzero_proportionality_reading.tex) (clarification, resolved): Projective Reading of Proportional MPVs in CPSV16
 - [`cpsv16_parent_commuting_hamiltonian_scope`](cpsv16_parent_commuting_hamiltonian_scope.tex) (scope restriction, resolved): The parent commuting Hamiltonian condition in Cirac–Perez-Garcia–Schuch–Verstraete 2016
 - [`cpsv16_parent_hamiltonian_range_short_ring`](cpsv16_parent_hamiltonian_range_short_ring.tex) (local correction, resolved): Blocking and the Parent-Hamiltonian Range in CPSV16
@@ -68,12 +68,12 @@ notes, are in the QICLean repository and are published at
 - [`cpsv16_prop_c15_blocking_channel_false`](cpsv16_prop_c15_blocking_channel_false.tex) (false source, resolved): The SAL–ZCL Blocking-Channel Conclusion of CPSV16 Proposition C.15 Is False
 - [`cpsv16_proportional_length_scalar_gap`](cpsv16_proportional_length_scalar_gap.tex) (clarification, resolved): Length-Dependent Scalars Do Not Determine Copy Weights in the Proportional BNT Theorem
 - [`cpsv16_pure_zcl_adjacent_gap_cid_scope`](cpsv16_pure_zcl_adjacent_gap_cid_scope.tex) (false source, resolved): Adjacent regions obstruct the unrestricted CID forward implication in Cirac–Perez-Garcia–Schuch–Verstraete 2017
-- [`cpsv16_pure_zcl_local_orthogonality_scope`](cpsv16_pure_zcl_local_orthogonality_scope.tex) (scope restriction, open): Pure zero correlation length and local orthogonality in Cirac–Perez-Garcia–Schuch–Verstraete 2017
+- [`cpsv16_pure_zcl_local_orthogonality_scope`](cpsv16_pure_zcl_local_orthogonality_scope.tex) (scope restriction, resolved): Pure zero correlation length and local orthogonality in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_pure_zcl_raw_weight_counterexample`](cpsv16_pure_zcl_raw_weight_counterexample.tex) (false source, resolved): A raw-weight counterexample to the pure-state ZCL equivalence in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_purification_rfp_definition`](cpsv16_purification_rfp_definition.tex) (false source, resolved): Purification RFP in Cirac–Perez-Garcia–Schuch–Verstraete 2017
 - [`cpsv16_renormalization_flow_index_typo`](cpsv16_renormalization_flow_index_typo.tex) (local correction, resolved): The Index Typo in the Pure-State Renormalization-Flow Equation
 - [`cpsv16_rfp_gauge_pure_equivalence_false`](cpsv16_rfp_gauge_pure_equivalence_false.tex) (false source, resolved): The Pure-State Blocking-up-to-Gauge Equivalence Is False
-- [`cpsv16_rfp_isometry_scope`](cpsv16_rfp_isometry_scope.tex) (open gap, open): Per-block RFP Isometry Form and the Source Isometry Condition in CPSV16
+- [`cpsv16_rfp_isometry_scope`](cpsv16_rfp_isometry_scope.tex) (false source, resolved): Per-block RFP Isometry Form and the Source Isometry Condition in CPSV16
 - [`cpsv16_rfp_sal_data_processing`](cpsv16_rfp_sal_data_processing.tex) (clarification, resolved): Closure record for saturation of the area law from MPDO renormalization fixed points
 - [`cpsv16_simple_tensor_nilpotency`](cpsv16_simple_tensor_nilpotency.tex) (clarification, resolved): Nilpotent Basis Elements in the Simple-Tensor Definition of Cirac–Pérez-García–Schuch–Verstraete
 - [`cpsv16_ssa_equality_hayashi_markov`](cpsv16_ssa_equality_hayashi_markov.tex) (open gap, resolved): Closure Record for the Strong-Subadditivity Equality Characterization and Hayashi–Markov Decomposition
@@ -111,7 +111,7 @@ notes, are in the QICLean repository and are published at
 - [`rmp_peps_czx_bond_orientation`](rmp_peps_czx_bond_orientation.tex) (false source, resolved): The CZX Tensor: Orientation of the Bond Labels
 - [`rmp_peps_czx_boundary_chain`](rmp_peps_czx_boundary_chain.tex) (scope restriction, resolved): The CZX PEPS: Arbitrary-Region Reduced Density, Boundary Symmetry, and Parent Completeness
 - [`rmp_peps_examples_small_torus`](rmp_peps_examples_small_torus.tex) (scope restriction, resolved): Two-Dimensional PEPS Examples: Tori of Width Two
-- [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, open): Quantum-Double PEPS: Normalization, Representations and Scope
+- [`rmp_peps_quantum_double_g_isometry`](rmp_peps_quantum_double_g_isometry.tex) (scope restriction, resolved): Quantum-Double PEPS: Normalization, Representations and Scope
 - [`rmp_peps_rvb_bond_vacuum`](rmp_peps_rvb_bond_vacuum.tex) (local correction, resolved): The RVB Tensor: the Singlet Matrix on the Vacuum
 - [`rmp_spt_fixed_point_onsite_scope`](rmp_spt_fixed_point_onsite_scope.tex) (scope restriction, resolved): SPT Fixed Points with Time Reversal and Reflection
 - [`rmp_spt_fixed_point_supplied_representation`](rmp_spt_fixed_point_supplied_representation.tex) (scope restriction, resolved): SPT Fixed Points from a Supplied Projective Representation
@@ -149,12 +149,12 @@ notes, are in the QICLean repository and are published at
 - [`scp10_g_isometric_commuting_parent_hamiltonian`](scp10_g_isometric_commuting_parent_hamiltonian.tex) (scope restriction, resolved): Commuting Parent Hamiltonians of $G$-Isometric Tensors: the Projector and the Scope
 - [`scp10_general_group_physical_blocking`](scp10_general_group_physical_blocking.tex) (scope restriction, resolved): Physical bond separation on directed multigraphs with edge-dependent surplus bundles
 - [`scp10_quantum_double_local_hamiltonian`](scp10_quantum_double_local_hamiltonian.tex) (local correction, resolved): Quantum-double Hamiltonian terms: normalization and full-torus formalization
-- [`scp10_twisted_two_by_two_regular_fixed_point`](scp10_twisted_two_by_two_regular_fixed_point.tex) (scope restriction, open): Uniform native-closure regular PEPS renormalization
-- [`scp10_two_by_two_regular_fixed_point`](scp10_two_by_two_regular_fixed_point.tex) (scope restriction, open): Two-by-two regular PEPS renormalization with the original tensor
+- [`scp10_twisted_two_by_two_regular_fixed_point`](scp10_twisted_two_by_two_regular_fixed_point.tex) (scope restriction, resolved): Uniform native-closure regular PEPS renormalization
+- [`scp10_two_by_two_regular_fixed_point`](scp10_two_by_two_regular_fixed_point.tex) (scope restriction, resolved): Two-by-two regular PEPS renormalization with the original tensor
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
-- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, open): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
+- [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
 - [`spc11_spt_interpolation_upper_range`](spc11_spt_interpolation_upper_range.tex) (local correction, resolved): Schuch–Pérez-García–Cirac SPT Interpolation: Upper-Range Correction

@@ -1514,6 +1514,7 @@ tensors.
     \label{def:periodic-fixed-interaction}
     \lean{ManyBody.Interaction.translationInvariant}
     \leanok
+    \uses{def:local_term_parent}
     Let $h$ be a matrix on the physical space of $R$ consecutive sites, and let $N\ge1$. For
     $R\leq N$, let $U_i$ be the unitary which places the cyclic interval
     of length $R$ starting at $i$ first and the remaining sites second.
@@ -1523,7 +1524,10 @@ tensors.
         H_N(h) & =\sum_{i=0}^{N-1}h_i.\notag
     \end{align}
     When $R>N$, set each translated interaction, and hence their sum, to
-    zero. This agrees with the convention for the canonical parent Hamiltonian.
+    zero. For the canonical parent projection $h_R=I-P_{G_R(A)}$ of a tensor
+    $A$, the terms $h_i$ are the translated local terms of
+    Definition~\ref{def:local_term_parent}, so $H_N(h_R)$ is the canonical
+    periodic parent Hamiltonian $H_{R,N}(A)$.
 \end{definition}
 
 \begin{lemma}[Order and positivity of periodic interaction sums]
@@ -1549,25 +1553,6 @@ tensors.
     these relations. Positivity is the comparison with zero.
 \end{proof}
 
-\begin{lemma}[Canonical parent projections give the canonical Hamiltonian]
-    \label{thm:periodic-fixed-interaction-canonical}
-    \leanok
-    \uses{def:periodic-fixed-interaction,def:local_term_parent}
-    For a tensor $A$ and a positive interaction range $R$, the periodic
-    sum of the canonical parent projection $h_R=I-P_{G_R(A)}$ is exactly the
-    canonical parent Hamiltonian, term by term and at every volume $N\ge1$:
-    \begin{align}
-        H_N(h_R)=H_{R,N}(A).\notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{def:periodic-fixed-interaction,thm:cyclic_active_block_local_conjugacy}
-    In cyclic active-interval coordinates, each translated canonical term
-    is the parent projection on the active interval extended by the
-    identity on the spectator sites. Conjugating back identifies the terms
-    individually. When $R>N$, both definitions give zero.
-\end{proof}
-
 \begin{lemma}[Uniform comparison of periodic parent Hamiltonians]
     \label{thm:positive-parent-interaction-periodic-comparison}
     \lean{MPSTensor.IsParentInteraction.exists_pos_periodic_comparison}
@@ -1581,7 +1566,7 @@ tensors.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:parent-interaction-comparison,thm:periodic-fixed-interaction-order,thm:periodic-fixed-interaction-canonical}
+    \uses{thm:parent-interaction-comparison,thm:periodic-fixed-interaction-order,def:periodic-fixed-interaction}
     Lemma~\ref{thm:parent-interaction-comparison} gives $\kappa,C>0$ with
     $\kappa h_R\leq h\leq Ch_R$. Each translated term $h_i$ is $h$ extended by
     the identity and conjugated by the unitary $U_i$, so these inequalities
@@ -1591,8 +1576,8 @@ tensors.
     \begin{align}
         \kappa H_N(h_R)\leq H_N(h)\leq CH_N(h_R).\notag
     \end{align}
-    Lemma~\ref{thm:periodic-fixed-interaction-canonical} identifies
-    $H_N(h_R)$ with $H_{R,N}(A)$.
+    Here $H_N(h_R)=H_{R,N}(A)$ by
+    Definition~\ref{def:periodic-fixed-interaction}.
 \end{proof}
 
 \begin{lemma}[Uniform gap for a fixed positive parent interaction]

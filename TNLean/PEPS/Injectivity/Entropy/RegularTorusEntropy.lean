@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.PEPS.Injectivity.Entropy.RegularTwistedCutEntropy
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 public import TNLean.PEPS.Graph.Torus.TorusRectangleConnectivity
 import TNLean.PEPS.Tensor.Torus.TorusIncidentCoordinates
