@@ -12,6 +12,7 @@ public import TNLean.MPS.Operator.Defs
 public import QICLean.Algebra.Combinatorics.PathGraphConnected
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.OperatorMPOFromCutRank
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.NearestNeighbor
+import QICLean.ManyBody.Sites.PlacedConfiguration
 import TNLean.MPS.Tensor.VaryingBond.OpenMPSRank
 import QICLean.ManyBody.Hamiltonian.ClusterExpansion.Factorization
 
@@ -436,73 +437,20 @@ theorem noncommProd_clusterSegmentOp_apply {N q r : ℕ}
       if ∀ v : Fin (N + 1), v ∉ F.biUnion ClusterSegment.sites → σ v = τ v then
         ∏ I ∈ F, clusterSegmentReducedOp h hs I β (σ ∘ I.window) (τ ∘ I.window)
       else 0 := by
-  classical
-  have hcomm := ManyBody.ClusterExpansion.commute_nearestNeighbor_of_not_adj
-    (⟨h, hs⟩ : ManyBody.Interaction (fun _ ↦ Fin q) (chainBond N))
-  induction F using Finset.induction_on generalizing τ with
-  | empty =>
-    simp only [Finset.noncommProd_empty, Matrix.one_apply, Finset.biUnion_empty,
-      Finset.notMem_empty, not_false_eq_true, forall_const, Finset.prod_empty]
-    exact if_congr ⟨fun h v ↦ congrFun h v, fun h ↦ funext h⟩ rfl rfl
-  | insert I F hI ih =>
-    have hF' : IsDisjointSegmentFamily F :=
-      hF.mono (Finset.coe_subset.mpr (Finset.subset_insert I F))
-    have hdisjSites : Disjoint I.sites (F.biUnion ClusterSegment.sites) :=
-      (Finset.disjoint_biUnion_right I.sites F ClusterSegment.sites).mpr fun J hJ ↦
-        hF (Finset.mem_insert_self I F) (Finset.mem_insert_of_mem hJ) (fun heq ↦ hI (heq ▸ hJ))
-    have hcommIY : Commute (clusterSegmentOp h I β)
-        (F.noncommProd (fun J ↦ clusterSegmentOp h J β)
-          (pairwise_commute_clusterSegmentOp h hs hF' β)) := by
-      rw [noncommProd_clusterSegmentOp_eq_clusterOp_biUnion h hs F hF' β, clusterSegmentOp]
-      have hlab : ∀ J ∈ F, Disjoint I.labels J.labels ∧
-          ∀ i ∈ I.labels, ∀ j ∈ J.labels, ¬ (pathGraph N).Adj i j := fun J hJ ↦
-        ClusterSegment.disjoint_labels_and_not_adj_of_disjoint_sites
-          (hF (Finset.mem_insert_self I F) (Finset.mem_insert_of_mem hJ)
-            (fun heq ↦ hI (heq ▸ hJ)))
-      refine commute_clusterOp h
-        ((Finset.disjoint_biUnion_right I.labels F ClusterSegment.labels).mpr
-          fun J hJ ↦ (hlab J hJ).1) ?_ β
-      intro i hi j hj
-      obtain ⟨J, hJ, hjJ⟩ := Finset.mem_biUnion.mp hj
-      exact hcomm i j ((hlab J hJ).2 i hi j hjJ)
-    rw [Finset.noncommProd_insert_of_notMem _ _ _ _ hI, hcommIY.eq,
-      ← placeAlong_clusterSegmentReducedOp h hs I β,
-      ManyBody.mul_placeAlong_apply I.window, Finset.biUnion_insert, Finset.prod_insert hI]
-    simp_rw [ih hF']
-    have hmemW : ∀ u : Fin I.width, I.window u ∉ F.biUnion ClusterSegment.sites := fun u ↦
-      Finset.disjoint_left.mp hdisjSites
-        (I.map_window ▸ Finset.mem_map_of_mem I.window (mem_univ u))
-    have hnotW : ∀ v : Fin (N + 1), v ∉ I.sites → ¬ ∃ u, I.window u = v := fun v hv ⟨u, hu⟩ ↦
-      hv (I.map_window ▸ Finset.mem_map.mpr ⟨u, mem_univ u, hu⟩)
-    by_cases hout : ∀ v : Fin (N + 1), v ∉ I.sites ∪ F.biUnion ClusterSegment.sites → σ v = τ v
-    · rw [ite_eq_left hout, Finset.sum_eq_single (σ ∘ I.window)]
-      · have hcond : ∀ v : Fin (N + 1), v ∉ F.biUnion ClusterSegment.sites →
-            σ v = Function.extend I.window (σ ∘ I.window) τ v := fun v hv ↦ by
-          by_cases hvI : v ∈ I.sites
-          · obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp (I.map_window.symm ▸ hvI)
-            rw [I.window.injective.extend_apply]; rfl
-          · rw [Function.extend_apply' _ _ _ (hnotW v hvI)]
-            exact hout v (fun hmem ↦ (Finset.mem_union.mp hmem).elim hvI hv)
-        rw [ite_eq_left hcond, mul_comm]
-        congr 1
-        refine Finset.prod_congr rfl fun J hJ ↦ congrArg (clusterSegmentReducedOp h hs J β _) ?_
-        funext u
-        have hJu : J.window u ∉ I.sites := Finset.disjoint_right.mp hdisjSites
-          (Finset.mem_biUnion.mpr ⟨J, hJ,
-            J.map_window ▸ Finset.mem_map_of_mem J.window (mem_univ u)⟩)
-        exact Function.extend_apply' _ _ _ (hnotW (J.window u) hJu)
-      · intro a _ ha
-        rw [ite_eq_right fun hcond ↦ ha (funext fun u ↦ by
-          have h1 := hcond (I.window u) (hmemW u)
-          rw [I.window.injective.extend_apply] at h1
-          exact h1.symm), zero_mul]
-      · exact fun h ↦ absurd (Finset.mem_univ _) h
-    · rw [ite_eq_right hout]
-      refine Finset.sum_eq_zero fun a _ ↦ ?_
-      rw [ite_eq_right fun hcond ↦ hout fun v hv ↦ by
-        have hvI : v ∉ I.sites := fun hm ↦ hv (Finset.mem_union_left _ hm)
-        have h1 := hcond v (fun hm ↦ hv (Finset.mem_union_right _ hm))
-        rwa [Function.extend_apply' _ _ _ (hnotW v hvI)] at h1, zero_mul]
+  have hwin (I : ClusterSegment N r) (v : Fin (N + 1)) : v ∈ Set.range I.window ↔ v ∈ I.sites := by
+    simp [← I.map_window]
+  have h1 := QuantumCircuit.noncommProd_placeAlong_apply (fun I : ClusterSegment N r ↦ I.window)
+    (fun I ↦ I.window.injective) (fun I ↦ clusterSegmentReducedOp h hs I β) F
+    (fun I hI J hJ hne ↦ Set.disjoint_left.mpr fun v hv hv' ↦
+      Finset.disjoint_left.mp (hF hI hJ hne) ((hwin I v).mp hv) ((hwin J v).mp hv'))
+    (fun I hI J hJ hne ↦ by
+      have := pairwise_commute_clusterSegmentOp h hs hF β hI hJ hne
+      simp only [Function.onFun, ← placeAlong_clusterSegmentReducedOp h hs] at this
+      exact this) σ τ
+  simp only [← placeAlong_clusterSegmentReducedOp h hs]
+  refine h1.trans ?_
+  congr 1
+  simp [← hwin]
 
 /-! ### Prefix segment sum and its recurrence -/
 

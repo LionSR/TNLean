@@ -185,12 +185,6 @@ private lemma sharp_comparison_massLoss_step {a b c d x y τ m : ℝ} (hτ : 0 <
   h.trans (_root_.add_le_add (_root_.add_le_add (_root_.add_le_add le_rfl
     (mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hx hτ.le) hm)) le_rfl) le_rfl)
 
-private lemma finalSharpScannerExponents_margin :
-    (Exponents.scannerOmega : ℝ) + (1 + finalSharpScannerExponents.kappa) / 2 <
-      1 - finalSharpScannerExponents.ell - finalSharpScannerExponents.mu := by
-  norm_num [finalSharpScannerExponents, Exponents.scannerOmega, Exponents.scannerKappa,
-    Exponents.scannerEll, Exponents.scannerMu]
-
 open Classical in
 /-- **Sharp selection at the final scales.** The selected charge has density at most `n^(-8 ν)`
 and normalized energy defect at most `n^(-1/2000)` plus its fixed-instance remainder, at the named

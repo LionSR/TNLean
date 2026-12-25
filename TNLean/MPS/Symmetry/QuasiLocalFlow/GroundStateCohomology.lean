@@ -60,21 +60,6 @@ def IsEdgeClass (𝒰 : Ultrafilter ι) (a b : ∀ n, Fin (N n)) (r : ι → ℕ
       (fun g k ↦ (ω (g, k) : ℂ)) L R ∧
     H2π _ (cocyclesOfIsMulCocycle₂ hω) = x
 
-/-- Cocycles that satisfy the coboundary relation have the same class. -/
-private theorem H2π_eq_of_mul_eq {ω ω' : ScalarCocycle G} (hω : IsMulCocycle₂ ω)
-    (hω' : IsMulCocycle₂ ω') (h : ∃ c : G → ℂ, (∀ g, c g ≠ 0) ∧
-      ∀ g k, c g * c k * (ω (g, k) : ℂ) = (ω' (g, k) : ℂ) * c (g * k)) :
-    H2π _ (cocyclesOfIsMulCocycle₂ hω) = H2π _ (cocyclesOfIsMulCocycle₂ hω') := by
-  obtain ⟨c, hc, h⟩ := h
-  refine (H2π_eq_iff_isMulCoboundary₂_div _ _).mpr ((isMulCoboundary₂_div_iff _ _).mpr
-    ⟨fun g ↦ (Units.mk0 (c g) (hc g))⁻¹, fun g k ↦ Units.val_injective ?_⟩)
-  have h1 := hc g
-  have h2 := hc k
-  have h3 := hc (g * k)
-  simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.val_mk0]
-  field_simp
-  linear_combination h g k
-
 namespace IsArcSequence
 
 variable [∀ n, NeZero (N n)] [NeZero d] {𝒰 : Ultrafilter ι} {J δ : ℝ} {a b : ∀ n, Fin (N n)}

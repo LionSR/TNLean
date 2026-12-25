@@ -210,7 +210,8 @@ private theorem repS3Irrep_wordTupleSpanTop : MPSTensor.WordTupleSpanTop repS3Ir
       exact Submodule.sum_mem _ fun g _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨g, rfl⟩)
   exact Submodule.mem_comap.mp (htop ▸ Submodule.mem_top)
 
-private theorem repS3MPO_isNormal (a : Fin 3) : Kraus.IsNormal (repS3MPO a) := by
+/-- Each `Rep(S₃)` operator tensor is normal: its letters span the full matrix algebra. -/
+theorem repS3MPO_isNormal (a : Fin 3) : Kraus.IsNormal (repS3MPO a) := by
   refine Kraus.IsInjective.isNormal (Submodule.eq_top_of_forall_single_mem _ fun i j ↦ ?_)
   have h := congrFun (repS3Irrep_schur a i j) a
   rw [Pi.single_eq_same] at h; rw [← h, Finset.sum_apply]

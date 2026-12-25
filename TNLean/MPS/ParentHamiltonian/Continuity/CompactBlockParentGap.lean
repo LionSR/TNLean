@@ -99,27 +99,26 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
     (hR : S + 1 ≤ R) {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   obtain ⟨δ₀, hδ₀, N₀, hlong⟩ :=
     exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_compact
       μ A hμ hA hS hSpan hR hK
   obtain ⟨δ, hδ, hgap⟩ := Nat.exists_pos_forall_of_eventually
-    (P := fun N δ => ∀ hN : R ≤ N, ∀ x ∈ K, haveI : NeZero N := ⟨by omega⟩;
+    (P := fun N δ => ∀ [NeZero N], R ≤ N → ∀ x ∈ K,
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ)
-    (fun N γ δ hle h hN x hx => ManyBody.forall_hasEigenvalue_mono hle (h hN x hx))
+    (fun N γ δ hle h _ hN x hx => ManyBody.forall_hasEigenvalue_mono hle (h hN x hx))
     (fun N => by
       by_cases hN : R ≤ N
-      · exact
+      · have : NeZero N := ⟨by omega⟩
+        exact
         (exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
           μ A hμ hA hS hSpan hK hR hN).imp fun δ h ↦ ⟨h.1, fun _ ↦ h.2⟩
       · exact ⟨1, one_pos, fun h => (hN h).elim⟩)
-    hδ₀ (fun N hN hN' x hx =>
-      haveI : NeZero N := ⟨by omega⟩
-      hlong x hx N hN)
-  exact ⟨δ, hδ, fun x hx N hN => hgap N hN x hx⟩
+    hδ₀ (fun N hN _ _ x hx => hlong x hx N hN)
+  exact ⟨δ, hδ, fun x hx N _ hN => hgap N hN x hx⟩
 
 omit [∀ j, NeZero (dim j)] in
 /-- A compact continuous family of pairwise inequivalent normal blocks has a
@@ -134,9 +133,7 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
     (hNormal : ∀ x j, IsNormalTensor (A x j))
     (hDistinct : ∀ x, BlocksNotGaugePhaseEquiv (A x)) {R : ℕ}
     (hR : 3 * (max (∑ j, dim j) 1) ^ 5 ≤ R) {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : R ≤ N),
-      haveI : NeZero N := NeZero.of_gt (lt_of_lt_of_le
-        (by positivity : 0 < 3 * (max (∑ j, dim j) 1) ^ 5) (hR.trans hN));
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], R ≤ N →
       HasGapAboveKernel
         (parentRingInteraction (toTensorFromBlocks (μ := μ x) (A x)) R N).hamiltonian δ := by
   classical

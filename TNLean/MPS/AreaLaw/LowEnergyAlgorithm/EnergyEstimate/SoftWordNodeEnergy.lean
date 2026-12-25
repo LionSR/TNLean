@@ -345,9 +345,6 @@ theorem exists_soft_word_node_energy_update_of_precision
     hxRight, hRight, hRightMin, hxParent, hParent, hParentMin,
     _hThreeLower, _hThreeUpper, hcenter⟩ :=
     exists_regional_central_energy_estimate hq hlu huv hvr hrL Φ h0 h1
-  have heP : eP = eParent := groundEnergy_eq_of_normalized_eigenvectors
-    (ManyBody.BondInteraction.threeRegionHamiltonians l r Φ 1) eP eParent xP xParent
-    hPxP hxP hParent hxParent hPmin hParentMin
   have heM : eM = eMiddle := groundEnergy_eq_of_normalized_eigenvectors
     (ManyBody.BondInteraction.threeRegionHamiltonians u v Φ 1) eM eMiddle xM xMiddle
     hMxM hxM hMiddle hxMiddle hMmin hMiddleMin
@@ -368,11 +365,9 @@ theorem exists_soft_word_node_energy_update_of_precision
   have he2 : e2 = eB := groundEnergy_eq_of_normalized_eigenvectors
     (ManyBody.BondInteraction.threeRegionHamiltonians k r Φ 1) e2 eB y2 x hBy2 hy2
       hBx hx hB2min hBmin
-  have hsumLower : eParent - 8 ≤ p1 + p2 := by
-    linarith only [hMergeUpper, heMerge, he1, he2, hp1l, hp2l]
-  have hsumUpper : p1 + p2 ≤ eParent := by
-    linarith only [hMergeLower, heMerge, he1, he2, hp1u, hp2u]
-  obtain ⟨hcenterLower, hcenterUpper⟩ := hcenter (p1 + p2) hsumLower hsumUpper
+  obtain ⟨hcenterLower, hcenterUpper⟩ := hcenter (p1 + p2)
+    (by linarith only [hMergeUpper, heMerge, he1, he2, hp1l, hp2l])
+    (by linarith only [hMergeLower, heMerge, he1, he2, hp1u, hp2u])
   rw [← heM] at hcenterLower hcenterUpper
   obtain ⟨hKraw, eSoft, w, _hLift, _hw, _hRw, _hKlower, _heSoft, _hshift, hcompressed⟩ :=
     hsoft (p1 + p2 - eLeft - eRight - 2) hcenterLower hcenterUpper
@@ -380,8 +375,7 @@ theorem exists_soft_word_node_energy_update_of_precision
     hplower, hpupper⟩ := hcompressed k hlk hkr S1 S2 hS1 hS2
   refine ⟨⟨eM, xM, hxM, hMxM, hMmin, hcenterLower, hcenterUpper⟩,
     energy (Fin.last n) - 3, ?_, ?_⟩
-  · refine ⟨eP, xP, hxP, hPxP, hPmin, ?_, hpupper⟩
-    linarith only [hplower, hrho]
+  · exact ⟨eP, xP, hxP, hPxP, hPmin, by linarith only [hplower, hrho], hpupper⟩
   · exact ⟨hKraw, n, b, energy, hdim, heigen, hanti, rfl⟩
 
 end TNLean.MPS.AreaLaw.ALVV

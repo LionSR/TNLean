@@ -93,8 +93,7 @@ theorem hamiltonian_uncleInteraction_apply_eq_zero_iff_boundary_windows
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
-    {N : ℕ} (hN : 2 ≤ N) (ψ : NSiteSpace α N) :
-    haveI : NeZero N := ⟨by omega⟩;
+    {N : ℕ} [NeZero N] (hN : 2 ≤ N) (ψ : NSiteSpace α N) :
     Matrix.toEuclideanLin (translationInvariant N (uncleInteraction A B R L)).hamiltonian
         ((WithLp.linearEquiv 2 ℂ (NSiteSpace α N)).symm ψ) = 0 ↔
       ∀ (i : Fin N) (τ : Fin N → α),

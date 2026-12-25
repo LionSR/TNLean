@@ -3008,7 +3008,7 @@ unless it is said to be a hypothesis.
 | `TNLean.MPS.AreaLaw.HasBufferedLowEnergyTargets a b ell t etaLD w delta M Φ` | The low-energy spaces of the clipped five-region Hamiltonian bracket those of the original, up to `delta` and buffers of width `w`, at all cutoffs from `3w` to `etaLD` | arXiv:1602.08828v2, `t:aisgapless`, lines 1027–1041 | `TNLean.MPS.AreaLaw.exists_five_region_independent_low_energy_targets_of_residual_budget_at_error`. The hard-truncation counterpart of `HasSoftWindows`; neither implies the other. |
 | `TNLean.MPS.AreaLaw.HasMeasurableParent parent` | The parent map of an interval tree gives a retained space whose projection is jointly measurable in a measurable candidate space and in the coordinate of the interval | arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817 | A hypothesis of the failure bounds for independent interval trees; `TNLean.MPS.AreaLaw.IntervalParent` is the type of the parent map. |
 | `TNLean.MPS.AreaLaw.FixedChildFailureLE` | If the two midpoint children determined by the other coordinates have the required property, the parent fails to have it on a set of its own coordinate of measure at most `β` | arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817 | The hypothesis of `TNLean.MPS.AreaLaw.measure_guarded_independentIntervalTree_update_le`. It is conditional on the children and does not bound the failure of the whole tree. |
-| `TNLean.MPS.AreaLaw.CanonicalNodeFailureLE` | For all `δ`-viable children of dimension at most `count`, the canonical parent of `[p, r)` with cut `j` fails to be `δ`-viable on a set of coordinates of measure at most `β` | arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878 | The node hypothesis of the canonical word-trimming tree. The factorization of the improving operators and the viability of the children remain separate obligations. |
+| `TNLean.MPS.AreaLaw.ALVV.CanonicalNodeFailureLE` | For all `δ`-viable children of dimension at most `count`, the canonical parent of `[p, r)` with cut `j` fails to be `δ`-viable on a set of coordinates of measure at most `β` | arXiv:1602.08828v2, Theorem `t:alg2`, lines 1869–1878 | The node hypothesis of the canonical word-trimming tree. The factorization of the improving operators and the viability of the children remain separate obligations. |
 
 ## Ground-state algorithm oracles
 
@@ -5106,9 +5106,9 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.PrefixGeometry S hT L` | The scanner lies on the plane domain with the ambient target depth; `n > 0`, `r₀ ≤ D`, `1 ≤ D`, `4D ≤ m`, `8Km ≤ L`; each ambient target layer up to depth `L` has at most `n` sites | `08-scanner.tex`, lines 32–58. Hypothesis of the terminal entropy and rough comparison bounds. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.SamplingGeometry S hT L μ` | The graph, depth, layer and scale conditions above with `2 ≤ n` and `2r₀ ≤ D`, together with `3μ ≤ C₁`, anchor multiplicity at most `μ` and clearance `2L + 10r₀` from the cut | `08-scanner.tex`, lines 32–58, 212–219 and 331–337. Its fields imply those of `PrefixGeometry`; no bridge lemma is stated. |
 | `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceScales S hT ell kappa mu Cr C1 Ct b n` | The scales of the scanner are the rounded powers of the source at size `n`, the target has at most `Ct n²` sites, and the layer, clearance and multiplicity conditions hold | `08-scanner.tex`, lines 32–58, 212–219 and 309–329. The inequalities of `SamplingGeometry` follow only for large `n`. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
-| `TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus S g r t σ` | The partition `σ` keeps the initial assignments of band `g` at offset `r`, its unassigned sites are not behind the fronts after `t` fills, and its assigned sites lead them by at most `D + r₀` | `08-scanner.tex`, lines 225–284. Proved for completed and pre-charge statuses by `CollarScan.isBandStatus_state` and `CollarScan.isBandStatus_oldChargeState`; not a characterization of them. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `TNLean.PEPS.AreaLaw.Scan.CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.IsBandStatus S g r t σ` | The partition `σ` keeps the initial assignments of band `g` at offset `r`, its unassigned sites are not behind the fronts after `t` fills, and its assigned sites lead them by at most `D + r₀` | `08-scanner.tex`, lines 225–284. Proved for completed and pre-charge statuses by `TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_state` and `TNLean.PEPS.AreaLaw.Scan.CollarScan.isBandStatus_oldChargeState`; not a characterization of them. |
 | `TNLean.PEPS.Approximation.HasTwoOwnersNearSet g B s u V hole` | Among any three points of a footprint of radius `2u`, each within `s` of a point of `B` and outside the inner holes at `V`, two have the same label; the hypothesis of `exists_local_planeConditions` | `06-geometry.tex`, lines 447–505. |
 | `TNLean.PEPS.Approximation.HasTwoOwnersNear g c₀ N u hole` | Among any three points of a footprint of radius `2u` in the ball of radius `N` about `c₀`, outside the inner holes, two have the same label | `06-geometry.tex`, lines 447–479. |
 | `TNLean.PEPS.Approximation.ResizeSetting` | The labels, true vertices, holes and patches at the resize of the holes at one grid corner | `06-geometry.tex`, lines 529–541. |
@@ -5119,7 +5119,7 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 
 | Declaration | Mathematical meaning | Source and status |
 |---|---|---|
-| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `HasOperatorNetwork.mono` enlarges the bound. |
+| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `TNLean.Network.HasOperatorNetwork.mono` enlarges the bound. |
 | `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |
 
 ## Growth estimates
@@ -5143,5 +5143,46 @@ and `06-geometry.tex` to the polynomial-PEPS manuscript.
 - **Caveat:** the bound holds at every index, not only eventually along a
   filter. Constants, sums, maxima and rounding up need $Q\ge1$; products,
   fixed powers and rounding down do not. The constant is not computed, so the
-  predicate cannot prove a statement that displays a numerical constant, such
-  as the cost bound for Theorem `t:alg1`.
+  predicate cannot prove a statement that displays the constant in the exponent,
+  such as the cost bound for Theorem `t:alg1`; use
+  `TNLean.IsPolyBigO` there.
+
+### `TNLean.IsPolyBigO`
+
+- **Declaration:** `TNLean.IsPolyBigO X a f`, for families
+  `X f : ι → ℝ` over any index type and a natural number `a`.
+- **Defined in:**
+  `TNLean/Algebra/PolyGrowth.lean`.
+- **Meaning:** Mathlib's `f =O[⊤] fun i ↦ X i ^ a`, that is, there is one
+  constant $C$ with $|f_i|\le C|X_i^a|$ for every index $i$; in short,
+  $f=O(X^a)$ uniformly in the index.
+- **Source:** the polynomial running time of arXiv:1602.08828v2, Theorem
+  `t:alg1`. The source does not name the predicate.
+- **Sanctioned bridge:**
+  `TNLean.IsPolyBigO.of_le` introduces the predicate from an
+  explicit bound and `TNLean.IsPolyBigO.exists_le` returns a
+  constant $C\ge1$. The tactic `poly_growth` computes a degree by the closure
+  rules and compares it with `a`.
+- **Caveat:** the bound holds at every index, not only eventually along a
+  filter. Sums, maxima, rounding up and logarithms need $X\ge1$. The exponent is
+  explicit, the constant is not computed.
+
+## Matrix product operator symmetries of the PEPS transfer operator
+
+### `TNLean.PEPS.IsPulledThrough`
+
+- **Declaration:** `TNLean.PEPS.IsPulledThrough A M w`, for a square-lattice tensor `A`, a matrix
+  product operator tensor `M` on its vertical bonds, and a matrix `w` on the physical space.
+- **Mathematical meaning:** there is an invertible $Z$ from the horizontal bond of `A` and the bond
+  of `M` to the same pair in the opposite order, with
+  $\sum_c M^{uc}\otimes A^s_{cb}=Z\bigl(\sum_{s'}w_{ss'}\sum_c A^{s'}_{uc}\otimes M^{cb}\bigr)Z^{-1}$
+  for all $u,b,s$. This is a condition on one site.
+- **Source:** arXiv:2011.12127, Section III.B, lines 1556--1560 (blueprint
+  `def:peps_pulled_through`).
+- **Consequences:** `TNLean.PEPS.IsPulledThrough.mpo_mul_rowOperator` pulls the operator through a
+  row of any circumference. For a unitary `w`,
+  `TNLean.PEPS.rowTransferOperator_mpo_mul_mul_conjTranspose` gives the covariance of the transfer
+  operator, and `TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose` its action on
+  fixed points.
+- **Caveats:** no converse is stated. The relations for rows are traces and do not give the matrix
+  `Z`, so do not replace the local condition by one of its consequences.

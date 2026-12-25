@@ -384,6 +384,35 @@
     square-root form implies transfer idempotence.
 \end{proof}
 
+\begin{theorem}[Normal fixed points are products of entangled pairs]%
+    \label{thm:normal_rfp_iff_pair_product}
+    \lean{MPTensor.IsNormalTensor.isTransferIdempotent_iff_exists_pairProductState}
+    \leanok
+    \uses{def:nt_cpsv,def:mps_transfer_idempotence,def:prep_pair_product_state}
+    Let $A$ be a normal tensor. Then $\E_A^2=\E_A$ if and only if there are a
+    positive definite $\sigma\in\MN{D}$ with $\tr\sigma=1$ and an isometry
+    $V\colon\C^D\otimes\C^D\to\C^d$ such that for every $N\ge1$ the vector
+    $V^{(N)}(A)$ is the image under $V^{\otimes N}$ of the product
+    \begin{align}
+        \bigotimes_{n=1}^N\ket{\varphi}_{(n-1)_r,n_\ell},\qquad
+        \ket\varphi=\sum_{a,b}(\sqrt\sigma)_{ab}\ket{a,b},\notag
+    \end{align}
+    of entangled pairs shared by neighbouring sites
+    \cite[Section~II.E]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:normal_rfp_iff_isometry_canonical_form,thm:prep_mpv_fixed_point_tensor,lem:rfp_parent_gauge_invariance}
+    By Lemma~\ref{thm:normal_rfp_iff_isometry_canonical_form}, idempotence gives
+    $A^i=X\sqrt\rho\,U^iX^{-1}$, where the matrix $V_{i,(l,r)}=U^i_{lr}$ is an
+    isometry. Hence $A$ is gauge equivalent to $V$ applied to the fixed-point
+    tensor of $\rho$, whose states are products of pairs by
+    Lemma~\ref{thm:prep_mpv_fixed_point_tensor}. Conversely, let $B$ be $V$
+    applied to the fixed-point tensor of $\sigma$. Its transfer map
+    $Y\mapsto\tr(Y)\sigma$ is idempotent. Since $A$ is normal and has the states
+    and the bond dimension of $B$, the two tensors are gauge equivalent, so
+    $\E_A$ is idempotent.
+\end{proof}
+
 Across all blocks, the repaired trace-normalized decomposition has the following
 representation.
 \begin{figure}[ht]

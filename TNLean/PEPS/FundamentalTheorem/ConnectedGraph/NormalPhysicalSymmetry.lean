@@ -9,6 +9,7 @@ public import TNLean.PEPS.FundamentalTheorem.Injective.GaugeAction
 public import TNLean.PEPS.FundamentalTheorem.Normal.NormalBondDimension
 public import TNLean.PEPS.Injectivity.Region.UnionInjectivity
 public import TNLean.PEPS.Injectivity.Region.DisjointUnion
+import TNLean.PEPS.FundamentalTheorem.Injective.EdgeInsertion
 import TNLean.PEPS.FundamentalTheorem.ConnectedGraph.NormalGeneralFundamentalTheorem
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.BlockRangeCoincidence
 import QICLean.Algebra.Kronecker.PiKroneckerRange
@@ -73,6 +74,15 @@ theorem stateCoeff_physicalTensorAction (A : Tensor G d)
   simp only [Matrix.piKronecker_mulVec_apply, stateCoeff]
   exact sum_prod_physical_mul (Site := V) (Config := VirtualConfig A) Finset.univ U
     (fun η v τ => A.component v (fun ie => η ie.val) τ) σ
+
+/-- **Covariant tensors give a symmetric state.** If the action of `U` on the physical index of
+every tensor equals the action of invertible matrices on the bonds, then `U ⊗ ⋯ ⊗ U` fixes the
+state. For a global symmetry group this is applied to each `U_g`; no injectivity is needed.
+Source: arXiv:2011.12127, line 258. -/
+theorem GaugeEquiv.piKronecker_mulVec_stateCoeff {A : Tensor G d}
+    {U : Matrix (Fin d) (Fin d) ℂ} (h : GaugeEquiv A (physicalTensorAction A U)) :
+    Matrix.piKronecker (fun _ : V => U) *ᵥ stateCoeff A = stateCoeff A :=
+  (stateCoeff_physicalTensorAction A U).symm.trans (funext h.sameState).symm
 
 end TNLean.PEPS
 

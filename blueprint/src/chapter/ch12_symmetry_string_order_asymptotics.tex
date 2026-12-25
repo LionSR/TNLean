@@ -128,6 +128,46 @@ theorem derives irreducibility directly.
     and $|\beta_x|$. It is positive exactly when both are nonzero.
 \end{proof}
 
+\begin{theorem}[Charges of the endpoints of a string]
+    \label{thm:string_order_charge_selection}
+    \lean{MPSTensor.HasPhysicalStringOrderWith.charge_eq,
+        MPSTensor.HasPhysicalStringOrderWith.charge_eq_commPhase,
+        MPSTensor.not_hasPhysicalStringOrderWith_of_charge_ne_one}
+    \leanok
+    \uses{thm:physical_string_fixed_endpoint_selection,def:comm_phase}
+    Let $G$ be an Abelian group acting on the tensor of the data above by
+    unitaries $U_g$, with unitary virtual actions $V_g$ satisfying
+    $V_gV_h=\omega(g,h)V_{gh}$. Let the endpoints transform as
+    $U_h^\dagger xU_h=\alpha(h)x$ and $U_h^\dagger yU_h=\beta(h)y$. If the string
+    of $U_g$ with these endpoints has string order, then for all $h\in G$
+    \begin{align}
+        \alpha(h) & =\frac{\omega(g,h)}{\omega(h,g)},
+                  & \beta(h)                          & =\frac{\omega(h,g)}{\omega(g,h)}.
+        \notag
+    \end{align}
+    In particular, if the virtual actions commute and $\alpha$ is not trivial, there
+    is no string order for any $g$
+    \cite[Section~III.A, ``String order parameters for SPT phases'']{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:physical_string_fixed_endpoint_selection}
+    Write $\E_x$ for the transfer map with $x$ inserted at the site. Pulling the
+    symmetry to the virtual level gives
+    \begin{align}
+        \E_{U_h^\dagger xU_h}(X) & =V_h\,\E_x(V_h^\dagger XV_h)\,V_h^\dagger.
+        \notag
+    \end{align}
+    The stationary functional $X\mapsto\tr(\Lambda X)$ is the limit of the powers of
+    the transfer map, which commute with conjugation by $V_h$, so it is invariant under
+    this conjugation. Hence
+    $\alpha(h)\tr(\Lambda\E_x(V_g))=\tr(\Lambda\E_x(V_h^\dagger V_gV_h))$, and
+    $V_h^\dagger V_gV_h$ is $V_g$ times $\omega(g,h)/\omega(h,g)$. The same computation
+    applies to $\tr(\Lambda V_g^\dagger\E_y(\Id))$. By
+    Lemma~\ref{thm:physical_string_fixed_endpoint_selection} neither endpoint coefficient
+    vanishes, so both can be cancelled.
+\end{proof}
+
 \begin{lemma}[Physical endpoint pairing and phase removal]
     \label{lem:physical_string_endpoint_pairing}
     \lean{MPSTensor.phaseShiftedPhysicalUnitary_mul_conjTranspose,

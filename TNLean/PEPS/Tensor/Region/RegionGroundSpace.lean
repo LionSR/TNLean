@@ -130,22 +130,4 @@ theorem localOperator_stateCoeff_slice_eq_zero (A : Tensor Γ d) (R : Finset V)
     h (fun σ => stateCoeff A (assembleRegionσ R σ τ)) = 0 :=
   hh (stateCoeff_slice_mem_regionGroundSpace A R τ)
 
-omit [Fintype V] [DecidableRel Γ.Adj] in
-/-- An edge at a vertex outside a region is not internal to the region. -/
-theorem outside_not_internal (R : Finset V) (v : {v : V // v ∉ R})
-    (e : IncidentEdge Γ v.val) : ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
-  rintro ⟨ht, hh⟩
-  rcases e.property with h | h
-  · exact v.property (h ▸ ht)
-  · exact v.property (h ▸ hh)
-
-omit [Fintype V] [DecidableRel Γ.Adj] in
-/-- A boundary edge of a region is not internal to the region. -/
-theorem boundary_not_internal (R : Finset V)
-    (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) :
-    ¬ (e.val.val.1 ∈ R ∧ e.val.val.2 ∈ R) := by
-  rcases e.property with h | h
-  · exact fun hh => h.2 hh.2
-  · exact fun hh => h.1 hh.1
-
 end TNLean.PEPS

@@ -600,6 +600,35 @@ second cohomology group $H^2(G,\C^{\times})$ of cocycles modulo coboundaries.
     $2$-cocycle $\omega$ is its image in this quotient.
 \end{definition}
 
+\begin{theorem}[Finitely many classes for a finite group]\label{thm:finite_cohomology_finite_group}
+    \lean{TNLean.isMulCoboundary₁_pow_card, TNLean.isMulCoboundary₂_pow_card,
+        TNLean.exists_torsion_isMulCocycle₁, TNLean.exists_torsion_isMulCocycle₂,
+        TNLean.finite_H1_of_finite_torsion, TNLean.finite_H2_of_finite_torsion,
+        TNLean.finite_H1_circle, TNLean.finite_H2_circle}
+    \leanok
+    \uses{def:h2_cx}
+    Let a finite group $G$ act on $U(1)$ by automorphisms. Then $H^1(G,U(1))$ and
+    $H^2(G,U(1))$ are finite. The action may be complex conjugation for some elements, as
+    for time reversal and reflection \cite[Section~III.A]{Cirac2021Matrix}. The same holds for a
+    commutative group $M$ in place of $U(1)$ if each element of $M$ has a root of order $|G|$
+    and only finitely many $m\in M$ satisfy $m^{|G|}=1$.
+\end{theorem}
+
+\begin{proof}\leanok
+    For a $2$-cocycle $\omega$ set $\varphi(g)=\prod_{k\in G}\omega(g,k)$. Taking the
+    product over $k$ of the cocycle equation
+    $\omega(gh,k)\,\omega(g,h)={}^g\omega(h,k)\,\omega(g,hk)$ gives
+    \begin{align}
+        \omega(g,h)^{|G|} & ={}^g\varphi(h)\,\varphi(gh)^{-1}\varphi(g).
+        \notag
+    \end{align}
+    Choose $\psi$ with $\psi(g)^{|G|}=\varphi(g)$. Dividing $\omega$ by the coboundary of
+    $\psi$ gives a cocycle in the same class whose values satisfy $m^{|G|}=1$. There are finitely
+    many functions from $G\times G$ to this finite set, hence finitely many classes. For a
+    $1$-cocycle $f$ the same argument applies, since $f^{|G|}$ is the coboundary of
+    $\prod_k f(k)^{-1}$.
+\end{proof}
+
 \subsection{Non-triviality via the commutator phase}
 
 For an abelian symmetry group, the antisymmetric commutator phase is invariant
@@ -616,6 +645,20 @@ establishes non-triviality of the class.
     This is~\cite[``Commutator phase'']{QICLean2026Blueprint}.
 \end{definition}
 
+\begin{lemma}[The commutator phase as a trace]\label{lem:comm_phase_trace}
+    \lean{ProjectiveRepresentation.trace_commutator}
+    \leanok
+    \uses{def:comm_phase,def:projective_rep}
+    Let $X$ be a projective representation of dimension $D$ with factor system
+    $\omega$, and let $gh=hg$. Then
+    $\tr(X_gX_hX_g^{-1}X_h^{-1})=D\,\beta_\omega(g,h)$
+    \cite[Section~III.A]{Cirac2021Matrix}.
+\end{lemma}
+\begin{proof}\leanok
+    Both $\omega(g,h)^{-1}X_gX_h$ and $\omega(h,g)^{-1}X_hX_g$ equal $X_{gh}$, so
+    $X_gX_h=\beta_\omega(g,h)X_hX_g$.
+\end{proof}
+
 \begin{definition}[Non-trivial cohomology class]\label{def:nontrivial_class}
     \mathlibok % Mathlib: groupCohomology.H2π applied to the cocycle is nonzero.
     \uses{def:cohomologous_to,def:h2_cx}
@@ -623,3 +666,60 @@ establishes non-triviality of the class.
         class} when $[\omega]\neq 0$ in $H^2(G,\C^{\times})$.
 \end{definition}
 
+
+\subsection{The gauge field tensor}
+
+\begin{definition}[Gauge field tensor]\label{def:gauge_field_tensor}
+    \lean{MPSTensor.gaugeFieldTensor, MPSTensor.gaugeFieldTensor_apply,
+        MPSTensor.gaugedTensor}
+    \leanok
+    \uses{def:mps_tensor,def:twisted_tensor}
+    Let $G$ be a finite group. The gauge field tensor has physical and bond indices in $G$ and the
+    matrices
+    \begin{align}
+        E^{h} & =\sum_{a\in G}\ketbra{a}{ah}=\sum_{a^{-1}b=h}\ketbra{a}{b}
+        \notag
+    \end{align}
+    \cite[Section~III.A, ``Gauge symmetries'']{Cirac2021Matrix}. Let $U$ be a representation of $G$ on
+    the physical space of a tensor $A$. The coupled tensor has physical index $(i,h)$ and the matrices
+    \begin{align}
+        K^{(i,h)} & =\sum_{a\in G}\Bigl(\sum_jU_{a^{-1}}^{ij}A^j\Bigr)\otimes\ketbra{a}{ah}.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Lifting a global symmetry to a local one]\label{thm:gauge_field_tensor}
+    \lean{MPSTensor.gaugeFieldTensor_one, MPSTensor.gaugeFieldTensor_mul,
+        MPSTensor.coeff_gaugeFieldTensor, MPSTensor.mpv_gaugeFieldTensor_eq_sum_addChar,
+        MPSTensor.gaugedTensor_mul_right, MPSTensor.sum_smul_gaugedTensor,
+        MPSTensor.sum_mul_coeff_gaugedTensor, MPSTensor.IsOnSiteSymmetric.mpv_gaugedTensor_one}
+    \leanok
+    \uses{def:gauge_field_tensor,def:on_site_symmetric}
+    \begin{enumerate}
+        \item $E^{gh}=E^gE^h$ and $E^1=\Id$. Hence the left and right translations of the physical
+              index are right translations of the left and right bond index.
+        \item On a ring the coefficient of $(h_1,\dots,h_N)$ is $|G|$ if $h_1\cdots h_N=1$ and
+              $0$ otherwise. If $G$ is Abelian, the coefficient is
+              $\sum_\chi\prod_{n}\chi(h_n)$, with the sum over the characters of $G$: this is the
+              GHZ state in the basis of characters.
+        \item The coupled state is invariant under the action of $U_g$ on the matter of any site after
+              the first, together with $h\mapsto g^{-1}h$ on the gauge field after this site and
+              $h\mapsto hg$ on the gauge field before it. No symmetry of $A$ is required.
+        \item If the state of $A$ is invariant under $U_g^{\otimes N}$ for all $g$, the coupled state
+              with all $h_n=1$ is $|G|$ times the state of $A$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    The first item is $(ag)h=a(gh)$. It gives $E^{h_1}\cdots E^{h_N}=E^{h_1\cdots h_N}$, whose trace
+    is the number of $a$ with $a=ah_1\cdots h_N$; the Abelian formula is the orthogonality of
+    characters. For the third item,
+    \begin{align}
+        K^{(i,hg)}                       & =K^{(i,h)}(\Id\otimes E^g),       &
+        \sum_{j'}U_g^{jj'}K^{(j',g^{-1}k)} & =(\Id\otimes E^{g^{-1}})K^{(j,k)},
+        \notag
+    \end{align}
+    because $U_gU_{a^{-1}}=U_{(ag^{-1})^{-1}}$. The two factors on the common bond cancel. For $h=1$
+    the matrices of the coupled tensor are block diagonal with blocks $\sum_jU_{a^{-1}}^{ij}A^j$, and
+    the state of each block is the state of $A$.
+\end{proof}

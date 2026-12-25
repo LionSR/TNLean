@@ -26,6 +26,17 @@ arguments written out in several files.
   left-canonical, nonzero and reproduce the blocked vectors follows from the predicate by lemmas.
 - **Nearly orthogonal ground spaces.** `not_groundSpace_le_of_forall_norm_inner_le` replaces the same
   argument in `PeriodicBlockSeparation.lean` and `GVBSMinimalGenerators.lean`.
+- **Equal open-boundary spaces.** About thirty statements and steps of proofs in `MPS/ParentHamiltonian/`
+  compared two ground spaces after mapping both to the Euclidean space of configurations. They now
+  compare the ground spaces themselves, which is equivalent because the map is injective. Two theorems
+  then coincide with existing ones and are removed. `groundSpace_block_congr` states that equality of
+  ground spaces passes to blocked tensors.
+- **Copy independence of sector weights.** In `SimpleTensor.lean` the idempotent and the
+  scale-invariant statement had the same proof, which is now one lemma on a scalar multiple of a matrix.
+- **Rings of positive length.** About sixty statements on rings of `N` sites in `MPS/ParentHamiltonian/`
+  constructed the instance `NeZero N` inside the statement from `L ≤ N` and `0 < L`, and again in the
+  proof. They now take `[NeZero N]`. Statements used outside this directory without that instance
+  in scope keep their form.
 - **Perron eigenvectors and gauges.** The unital, left-canonical and diagonal gauges are the general
   spectral gauge of QICLean, applied to the tensor or to its adjoint family.
 - **Cyclic path sum.** `trace_evalWord_eq_sum_cyclic` is `Matrix.trace_ofFn_prod_eq_sum_cyclic`.
@@ -43,9 +54,27 @@ take `[NeZero m]`, which periodicity implies.
 the commutation and trace relations, which it did not need. Neither assumes any longer that the
 sectors are nonzero, and the second no longer assumes that they are left-canonical.
 
+The statements on equal open-boundary spaces are written with `groundSpace A N = groundSpace B N`, or
+`≤`, or a supremum of ground spaces. These names lose the prefix `map_`:
+`groundSpace_le_of_isometric_cointertwiner`,
+`groundSpace_blockTensor_toTensorFromBlocks_eq_iSup`,
+`toMatrix'_parentInteraction_eq_of_groundSpace_eq` and
+`hamiltonian_parentChainInteraction_eq_of_groundSpace_eq`.
+
+Theorems whose rings have a quantified length also take the instance: `∀ (N : ℕ) [NeZero N], R ≤ N →`
+instead of `∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := …`. The old form remains where the theorem is
+applied in directories edited elsewhere.
+
+`MPSTensor.SectorDecomposition.gaugedTensor` names the tensor
+\(i\mapsto X\bigl(\bigoplus_{j,q}\mu_{j,q}A_j^i\bigr)X^{-1}\), whose formula with its change of bond
+index was written out in every statement of `SimpleTensor.lean`. The spectral radius of a transfer map
+is written `spectralRadius ℂ (Module.End.toContinuousLinearMap _ (Kraus.mapLM A))`; the matrix space
+is determined by the map.
+
 ## Removed declarations
 
-The existence theorem and `cyclicNextOfPos` are superseded by the statements above. The others had no
+The existence theorem, `cyclicNextOfPos` and the two theorems beginning with `map_groundSpace` are
+superseded by their replacements. The others had no
 reference in Lean, the blueprint, the documentation or the scripts.
 
 | Removed | Replacement |
@@ -58,6 +87,11 @@ reference in Lean, the blueprint, the documentation or the scripts.
 | `MPSTensor.exists_cyclic_sector_decomp_with_letter_after_blocking_of_isPeriodic` | `exists_cyclic_sector_decomp_with_letter_and_isometry_after_blocking_of_isPeriodic`, which contains it |
 | `MPSTensor.cyclicNextOfPos` | `k + 1` in `Fin m` |
 | `MPSTensor.conjTranspose_kraus_setup` | none; `Kraus.isIrreducibleMap_mapLM_conjTranspose` and `Kraus.isUnital_conjTranspose` |
+| `MPSTensor.map_groundSpace_eq_iSup_of_isometric_sector_resolution` | `groundSpace_eq_iSup_of_isometric_sector_resolution` |
+| `MPSTensor.map_groundSpace_block_le_toTensorFromBlocks` | `groundSpace_block_le_toTensorFromBlocks` |
+| `MPSTensor.exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry` | `commutes_letters_of_adjoint_fixed_projection` with `exists_blockDecomp_of_commuting_projections_with_letter_and_isometry` |
+| `MPSTensor.exists_eventually_fixed_mps_of_prime_length_bound` | `exists_normal_eventual_ground_data_of_prime_length_bound`, which also gives normality and the kernel inclusion |
+| `MPSTensor.quasiLocalCommutator_limit_gap_of_blocking` | `exists_tendsto_quasiLocalCommutator_ge`, the limit statement for any functional and any lower bound on the local energy, applied to `quasiLocalCommutator_gap_of_blocking` |
 
 ## Read and left as it is
 

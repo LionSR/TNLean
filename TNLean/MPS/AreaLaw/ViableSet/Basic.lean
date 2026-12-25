@@ -512,6 +512,18 @@ def IsViableMPS (Γ : EuclideanSpace ℂ (Fin L → Fin q)) (s b : ℕ) (δ : �
     (S : Finset (LeftBlockVector L q i)) : Prop :=
   S.card ≤ s ∧ (∀ v ∈ S, IsLeftOpenMPS b v) ∧ IsViable Γ δ (S : Set (LeftBlockVector L q i))
 
+/-- A viable family stays viable when the permitted overlap error increases. -/
+theorem IsViable.mono {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {δ δ' : ℝ} {i : ℕ}
+    {S : Set (LeftBlockVector L q i)} (h : IsViable Γ δ S) (hδ : δ ≤ δ') : IsViable Γ δ' S :=
+  let ⟨φ, hφ, hoverlap, hsupport⟩ := h
+  ⟨φ, hφ, by linarith, hsupport⟩
+
+/-- A viable family stays viable when its size, bond and error bounds increase. -/
+theorem IsViableMPS.mono {Γ : EuclideanSpace ℂ (Fin L → Fin q)} {s s' b b' : ℕ} {δ δ' : ℝ}
+    {i : ℕ} {S : Finset (LeftBlockVector L q i)} (h : IsViableMPS Γ s b δ S)
+    (hs : s ≤ s') (hb : b ≤ b') (hδ : δ ≤ δ') : IsViableMPS Γ s' b' δ' S :=
+  ⟨h.1.trans hs, fun v hv ↦ IsOpenMPS.mono (h.2.1 v hv) (max_le_max_left 1 hb), h.2.2.mono hδ⟩
+
 /-- A viable family together with explicit open-boundary tensor data for each retained
 vector.  This is the data-bearing invariant needed by an executable LVV construction; its
 mathematical content is still `IsViableMPS`. -/

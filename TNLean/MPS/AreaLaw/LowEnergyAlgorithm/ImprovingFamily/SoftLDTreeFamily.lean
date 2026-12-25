@@ -20,6 +20,7 @@ import QICLean.Analysis.Projection.CoordinateRangeProjector
 import QICLean.Analysis.Subspace.FamilyImage
 import QICLean.Spectral.Eigenvalue.MatrixSpectralDecomp
 import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.Algebra.MinEigenvalueOrder
 
 /-!
 # Long-interval fourth-order soft-truncated `Generate` MPO word family for the low-density tree
@@ -142,16 +143,6 @@ def IsSoftLDLongIntervalWordFamily {L q : ℕ} (hq : 2 ≤ q) (w etaMax : ℝ)
 
 /-! ## Per-cutoff window bracketing and word-power viability -/
 
-/-- Below the least eigenvalue the low-energy space is zero. -/
-theorem spectralSpanLE_eq_bot_of_lt_minEigenvalue {ι : Type*} [Fintype ι] [DecidableEq ι]
-    [Nonempty ι] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {c : ℝ}
-    (hc : c < minEigenvalue hH) :
-    Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues c = ⊥ := by
-  unfold Submodule.spectralSpanLE
-  rw [Submodule.span_eq_bot]
-  rintro x ⟨v, hv, rfl⟩
-  exact absurd (hv.trans_lt hc) (not_lt.mpr (minEigenvalue_le hH v))
-
 private lemma trivial_word_window_of_lt_three_w
     {ι mid ext : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] [Fintype mid] [DecidableEq mid]
     [Fintype ext] {H : Matrix ι ι ℂ} (hH : H.IsHermitian) {eta w : ℝ} {Dsingle n : ℕ}
@@ -161,7 +152,7 @@ private lemma trivial_word_window_of_lt_three_w
     HasLowEnergyWindow hH eta w Dsingle Tm W := by
   have hbot : Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues
       (minEigenvalue hH + (eta - 3 * w)) = ⊥ :=
-    spectralSpanLE_eq_bot_of_lt_minEigenvalue hH (by linarith only [h3w])
+    hH.spectralSpanLE_eq_bot_of_lt_minEigenvalue (by linarith only [h3w])
   refine ⟨Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + eta),
     ⊥, 0, le_rfl, bot_le, ?_, ?_, by norm_num, ?_⟩
   · rw [Submodule.isCloseTo_iff]
@@ -248,39 +239,16 @@ theorem soft_ld_tree_window_closeness_and_viability
         hL2_nn, hL1, hL2, hP1, hP0, hsep, hend, hstrict⟩ :=
         softLDTree_window_scalar_bounds hq hw hetaMax hE4 hmu30 hmuE hcc0 hcc4
           heta0 hetaMax_le h3w hGnorm
-    let Bres := g ^ 2 / (100000000 * (8 * etaMax + 24))
-    let T := 2 * (etaMax + 44) + 8 * Real.log (192 / Bres)
-    let hwin := g ^ 2 / (50000 * (8 * eta + 24))
-    let eta1 := eta - 3 * w
-    let eta2 := eta - w / 2
-    let rhoH1 := 3 * ((8 * cc) * Real.exp (-(T - eta1 - 3 * cc - 12) / 8) +
-      (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ))
-    let rho1 := 3 * ((8 * cc) * Real.exp (-(T - 2 * (eta1 + 30 + 3 * cc + 2)) / 8) +
-      (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ))
-    let rho2 := 3 * ((8 * cc) * Real.exp (-(T - 2 * (eta2 + 30 + 3 * cc + 2)) / 8) +
-      (t / ((4 : ℕ) : ℝ)) * (T / t) ^ (4 : ℕ))
-    let L1 := (⌈(eta1 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rhoH1 + hwin) ^ 2 / (w / 2 + hwin) ^ 2
-    let L2 := (⌈(eta2 + hwin) / (2 * hwin)⌉₊ : ℝ) * (rho2 + hwin) ^ 2 / (w / 2 + hwin) ^ 2
-    let c1 := mu0 + eta - w
-    let c0 := mu0 + eta - 2 * w + rho1
     with_reducible_and_instances
-      obtain ⟨-, -, hR1, -⟩ := hwindows eta1 T hwin (w / 2) heta1_nn hhwin (by positivity)
+      obtain ⟨-, -, hR1, -⟩ := hwindows _ _ _ (w / 2) heta1_nn hhwin (by positivity)
         hU1t hU1T hT1
     with_reducible_and_instances
-      obtain ⟨-, -, -, hR2⟩ := hwindows eta2 T hwin (w / 2) heta2_nn hhwin (by positivity)
+      obtain ⟨-, -, -, hR2⟩ := hwindows _ _ _ (w / 2) heta2_nn hhwin (by positivity)
         hU2t hU2T hT2
     with_reducible_and_instances
       obtain ⟨hHi_raw, hLo_raw⟩ := soft_low_density_window_closeness hG hGhat bH aH E mu0 eta w
-        rho1 xi L1 L2 hxi_pos hw hL2_nn hError hR1 hR2
-    change L1 ≤ 1 / 50000 at hL1
-    change L2 ≤ 1 / 50000 at hL2
-    change softWindowPerturbationLoss ‖Gsoft‖ xi w (mu0 + eta - w) ≤ 1 / 50000 at hP1
-    change softWindowPerturbationLoss ‖Gsoft‖ xi w (mu0 + eta - 2 * w + rho1 - w / 2) ≤
-      1 / 50000 at hP0
-    refine ⟨Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues c1,
-      Submodule.spectralSpanLE hGhat.eigenvectorBasis hGhat.eigenvalues c0,
-      (2 * Real.exp (-2 * (k : ℝ) * Real.sqrt ((c1 - c0) / (Msoft + xi - c0)))) ^ 2,
-      sq_nonneg _, Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le,
+        _ xi _ _ hxi_pos hw hL2_nn hError hR1 hR2
+    refine ⟨_, _, _, sq_nonneg _, Submodule.spectralSpanLE_mono_cutoff _ _ hsep.le,
       by
         beta_reduce
         rw [← hraw_eq eta]
@@ -292,8 +260,8 @@ theorem soft_ld_tree_window_closeness_and_viability
         exact hLo_raw.of_le ((mul_le_mul_of_nonneg_left (add_le_add hP0 hL1) two_pos.le).trans
           (by norm_num)),
       hstrict, ?_⟩
-    exact soft_low_density_chebyshev_word_power_viability J Ghat hGhat W hpoly c0 c1
-      (Msoft + xi) hsep hend hNorm
+    exact soft_low_density_chebyshev_word_power_viability J Ghat hGhat W hpoly _ _
+      _ hsep hend hNorm
   · push Not at h3w
     exact trivial_word_window_of_lt_three_w (Dsingle := Dsingle) hRaw h3w _ W
 

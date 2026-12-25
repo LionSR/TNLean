@@ -22,21 +22,17 @@ import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 
 /-!
-# String order: trace-preserving gauge reduction and auxiliary proofs
+# String order: peripheral rigidity of the twisted transfer map
 
-The trace-preserving gauge setup and auxiliary proofs in this module
+The auxiliary proofs in this module
 support the main string-order equivalence theorems:
-reduction of the twisted transfer map to a similarity transform and
+the eigenvalue bound and peripheral rigidity of the twisted transfer map, and
 normalization of gauge-phase intertwiners to unitary form.
 
 ## Contents
 
-* `TwistedTPGaugeSetup` — bundled TP-gauge data for the spectral radius bound
 * `twistedTransfer_eigenvalue_norm_le_one` — the twisted eigenvalue bound
 * `twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible` — peripheral rigidity
-* `Kraus.mapLM_tpGauge_eq_similarityMap` — similarity transform of the transfer map
-* `Kraus.isPrimitive_mapLM_tpGauge_iff` — invariance of primitivity under the
-  Perron gauge
 * `virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible` — normalization of a gauge-phase
   intertwiner to a unitary
 
@@ -47,218 +43,13 @@ normalization of gauge-phase intertwiners to unitary form.
 
 @[expose] public section
 
-open MPTensor
+open MPTensor Matrix
 
 open scoped Matrix BigOperators ComplexOrder MatrixOrder TNOperatorSpace
 
 namespace MPSTensor
 
 variable {d D : ℕ}
-
-/-- Bundled TP-gauge data for a twisted MPS tensor, used to reduce the spectral radius
-bound to the TP-normalized setting in the string-order proofs. -/
-structure TwistedTPGaugeSetup [NeZero D]
-    (A : MPSTensor d D) (u : Matrix (Fin d) (Fin d) ℂ) where
-  B : MPSTensor d D
-  hB_def : B = twistedMixedCompanion A u
-  hB_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B X = Kraus.mapLM A X
-  σ : Matrix (Fin D) (Fin D) ℂ
-  hσ_pd : σ.PosDef
-  hσ_fixB : Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ = σ
-  S : Matrix (Fin D) (Fin D) ℂ
-  hS_def : S = CFC.sqrt σ
-  hS_herm : Sᴴ = S
-  hS_mul_inv : S * S⁻¹ = 1
-  hS_inv_mul : S⁻¹ * S = 1
-  hS_hMul_inv : Sᴴ * (Sᴴ)⁻¹ = 1
-  hS_inv_herm : (S⁻¹)ᴴ = S⁻¹
-  A' : MPSTensor d D
-  hA'_def : A' = Kraus.tpGauge (ι := Fin d) (D := D) A σ
-  B' : MPSTensor d D
-  hB'_def : B' = Kraus.tpGauge (ι := Fin d) (D := D) B σ
-  hA'TP : ∑ i : Fin d, (A' i)ᴴ * A' i = 1
-  hB'TP : ∑ i : Fin d, (B' i)ᴴ * B' i = 1
-  hIrrA' : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A'
-  hIrrB' : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) B'
-
-/-- Constructs a `TwistedTPGaugeSetup` from an irreducible, normalized MPS tensor and
-a unitary twist matrix `u`. This is the Perron gauge reduction used for
-arXiv:0802.0447, Lemma 1. -/
-noncomputable def twistedTPGaugeSetup_of_irreducible [NeZero D]
-    (A : MPSTensor d D)
-    (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (hNorm : Kraus.mapLM A 1 = 1) :
-    TwistedTPGaugeSetup (d := d) (D := D) A u := by
-  classical
-  let B : MPSTensor d D := twistedMixedCompanion A u
-  have hB_eq : ∀ X : Matrix (Fin D) (Fin D) ℂ,
-      Kraus.mapLM B X = Kraus.mapLM A X := by
-    intro X
-    simpa [B] using transferMap_twistedMixedCompanion_eq (A := A) (u := u) hu X
-  have hEqBA : Kraus.mapLM B = Kraus.mapLM A := LinearMap.ext hB_eq
-  have hIrrB : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) B) := by
-    simpa [hEqBA] using hIrrA
-  have hIrrTensor : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A :=
-    Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM A hIrrA
-  have hIrrAdj : IsIrreducibleMap (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
-    Kraus.isIrreducibleMap_mapLM_conjTranspose A
-      (Kraus.isIrreducibleMap_mapLM_of_isIrreducibleFamily A hIrrTensor)
-  have hAadjNorm : ∑ i : Fin d, (((fun i => (A i)ᴴ) i)ᴴ) * ((fun i => (A i)ᴴ) i) = 1 := by
-    simpa using
-      kraus_sum_mul_conjTranspose_of_unital A (Kraus.mapLM A)
-        (fun X => by simp) hNorm
-  have hChAdj : IsChannel (Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ) :=
-    Kraus.isChannel_mapLM (fun i => (A i)ᴴ) hAadjNorm
-  let hσ_exists :=
-    IsPositiveMap.exists_unique_density_fixedPoint_of_irreducible
-      (E := Kraus.mapLM (ι := Fin d) (n := Fin D) fun i => (A i)ᴴ)
-      hChAdj.pos hChAdj.tp hIrrAdj
-  let σ := Classical.choose hσ_exists
-  have hσ_spec := Classical.choose_spec hσ_exists
-  have hσ_pd : σ.PosDef := hσ_spec.2.1
-  have hσ_fixA : Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (A i)ᴴ) σ = σ :=
-    hσ_spec.2.2.1
-  have hσ_fixB : Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ = σ := by
-    calc
-      Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (B i)ᴴ) σ
-          = Kraus.mapLM (ι := Fin d) (n := Fin D) (fun i => (A i)ᴴ) σ := by
-              simpa [B, Kraus.transferMap_apply, Matrix.mul_assoc] using
-                kraus_dual_eq_of_map_eq B A
-                  (fun X => by simpa [Kraus.transferMap_apply] using hB_eq X) σ
-      _ = σ := hσ_fixA
-  let S : Matrix (Fin D) (Fin D) ℂ := CFC.sqrt σ
-  have hS_herm : Sᴴ = S := by
-    simpa [S] using Matrix.conjTranspose_cfc_sqrt σ
-  have hS_det : IsUnit (Matrix.det S) := by
-    simpa [S] using Matrix.PosDef.isUnit_det_cfc_sqrt hσ_pd
-  have hS_mul_inv : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hS_det
-  have hS_inv_mul : S⁻¹ * S = 1 := Matrix.nonsing_inv_mul S hS_det
-  have hS_detT : IsUnit (Matrix.det Sᴴ) := by
-    simpa [Matrix.det_conjTranspose] using IsUnit.star hS_det
-  have hS_hMul_inv : Sᴴ * (Sᴴ)⁻¹ = 1 := Matrix.mul_nonsing_inv Sᴴ hS_detT
-  have hS_inv_herm : (S⁻¹)ᴴ = S⁻¹ := by
-    simpa [hS_herm] using Matrix.conjTranspose_nonsing_inv S
-  let A' := Kraus.tpGauge (ι := Fin d) (D := D) A σ
-  let B' := Kraus.tpGauge (ι := Fin d) (D := D) B σ
-  have hA'TP : ∑ i : Fin d, (A' i)ᴴ * A' i = 1 := by
-    simpa [A', Kraus.IsTP] using
-      Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint (K := A) (ρ := σ) hσ_pd hσ_fixA
-  have hB'TP : ∑ i : Fin d, (B' i)ᴴ * B' i = 1 := by
-    simpa [B', Kraus.IsTP] using
-      Kraus.tpGauge_isTP_of_map_conjTranspose_fixedPoint (K := B) (ρ := σ) hσ_pd hσ_fixB
-  have hIrrA' : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) A' := by
-    simpa [A'] using Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap
-      (K := A) (σ := σ) hσ_pd hIrrA
-  have hIrrB' : Kraus.IsIrreducibleFamily (ι := Fin d) (n := Fin D) B' := by
-    simpa [B'] using Kraus.isIrreducibleFamily_tpGauge_of_isIrreducibleMap
-      (K := B) (σ := σ) hσ_pd hIrrB
-  exact
-    { B := B
-      hB_def := rfl
-      hB_eq := hB_eq
-      σ := σ
-      hσ_pd := hσ_pd
-      hσ_fixB := hσ_fixB
-      S := S
-      hS_def := rfl
-      hS_herm := hS_herm
-      hS_mul_inv := hS_mul_inv
-      hS_inv_mul := hS_inv_mul
-      hS_hMul_inv := hS_hMul_inv
-      hS_inv_herm := hS_inv_herm
-      A' := A'
-      hA'_def := rfl
-      B' := B'
-      hB'_def := rfl
-      hA'TP := hA'TP
-      hB'TP := hB'TP
-      hIrrA' := hIrrA'
-      hIrrB' := hIrrB' }
-
-/-- An eigenvalue of the twisted transfer map is also an eigenvalue of the mixed
-transfer map in the TP-gauge picture. -/
-theorem twistedTPGaugeSetup_hasEigenvalue [NeZero D]
-    (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (setup : TwistedTPGaugeSetup (d := d) (D := D) A u)
-    (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
-    (hV : V ≠ 0)
-    (hEig : twistedTransferMap A u V = ev • V) :
-    Module.End.HasEigenvalue (Kraus.mixedMapLM setup.A' setup.B') ev := by
-  have hEigMixed : Kraus.mixedMapLM A setup.B V = ev • V := by
-    simpa [setup.hB_def, twistedTransferMap_eq_mixedTransfer] using hEig
-  have hEigGauge :
-      Kraus.mixedMapLM setup.A' setup.B' (setup.S * V * setup.Sᴴ) =
-        ev • (setup.S * V * setup.Sᴴ) := by
-    have hTerm :
-        ∀ i : Fin d,
-          setup.A' i * (setup.S * V * setup.Sᴴ) * (setup.B' i)ᴴ =
-            setup.S * (A i * V * (setup.B i)ᴴ) * setup.Sᴴ := by
-      intro i
-      have hAeq : setup.A' i = setup.S * A i * setup.S⁻¹ := by
-        rw [setup.hA'_def, Kraus.tpGauge, setup.hS_def]
-      have hBstar : (setup.B' i)ᴴ = setup.S⁻¹ * (setup.B i)ᴴ * setup.S := by
-        have hB'eq : setup.B' i = setup.S * setup.B i * setup.S⁻¹ := by
-          rw [setup.hB'_def, Kraus.tpGauge, setup.hS_def]
-        calc (setup.B' i)ᴴ
-            = (setup.S⁻¹)ᴴ * (setup.B i)ᴴ * setup.Sᴴ := by
-                  rw [hB'eq]; simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
-          _ = setup.S⁻¹ * (setup.B i)ᴴ * setup.S := by
-                rw [setup.hS_inv_herm, setup.hS_herm]
-      -- Extract the two inner cancellations as auxiliary lemmas.
-      have hSV : setup.S⁻¹ * (setup.S * V * setup.S) = V * setup.S :=
-        calc setup.S⁻¹ * (setup.S * V * setup.S)
-            = (setup.S⁻¹ * setup.S) * V * setup.S := by simp [Matrix.mul_assoc]
-          _ = V * setup.S := by rw [setup.hS_inv_mul, Matrix.one_mul]
-      have hVSB : (V * setup.S) * (setup.S⁻¹ * (setup.B i)ᴴ * setup.S) =
-                  V * (setup.B i)ᴴ * setup.S :=
-        calc V * setup.S * (setup.S⁻¹ * (setup.B i)ᴴ * setup.S)
-            = V * (setup.S * setup.S⁻¹) * (setup.B i)ᴴ * setup.S := by simp [Matrix.mul_assoc]
-          _ = V * (setup.B i)ᴴ * setup.S := by rw [setup.hS_mul_inv, Matrix.mul_one]
-      calc setup.A' i * (setup.S * V * setup.Sᴴ) * (setup.B' i)ᴴ
-          = (setup.S * A i * setup.S⁻¹) * (setup.S * V * setup.S) *
-              (setup.S⁻¹ * (setup.B i)ᴴ * setup.S) := by rw [hAeq, hBstar, setup.hS_herm]
-        _ = setup.S * A i * (setup.S⁻¹ * (setup.S * V * setup.S)) *
-              (setup.S⁻¹ * (setup.B i)ᴴ * setup.S) := by simp [Matrix.mul_assoc]
-        _ = setup.S * A i * (V * setup.S) *
-              (setup.S⁻¹ * (setup.B i)ᴴ * setup.S) := by rw [hSV]
-        _ = setup.S * A i * ((V * setup.S) *
-              (setup.S⁻¹ * (setup.B i)ᴴ * setup.S)) := by simp [Matrix.mul_assoc]
-        _ = setup.S * A i * (V * (setup.B i)ᴴ * setup.S) := by rw [hVSB]
-        _ = setup.S * (A i * V * (setup.B i)ᴴ) * setup.Sᴴ := by
-              simp [Matrix.mul_assoc, setup.hS_herm]
-    calc
-      Kraus.mixedMapLM setup.A' setup.B' (setup.S * V * setup.Sᴴ)
-          = ∑ i : Fin d,
-              setup.A' i * (setup.S * V * setup.Sᴴ) * (setup.B' i)ᴴ := by
-                  simp only [Kraus.mixedMapLM_apply]
-      _ = ∑ i : Fin d, setup.S * (A i * V * (setup.B i)ᴴ) * setup.Sᴴ := by
-            simp only [hTerm]
-      _ = setup.S * (∑ i : Fin d, A i * V * (setup.B i)ᴴ) * setup.Sᴴ := by
-            simp only [← Matrix.sum_mul, ← Matrix.mul_sum]
-      _ = ev • (setup.S * V * setup.Sᴴ) := by
-            simpa [Kraus.mixedMapLM_apply, Matrix.mul_assoc] using
-              congrArg (fun M => setup.S * M * setup.Sᴴ) hEigMixed
-  have hGauge_ne : setup.S * V * setup.Sᴴ ≠ 0 := by
-    intro hZero
-    apply hV
-    have h : setup.S⁻¹ * (setup.S * V * setup.Sᴴ) * (setup.Sᴴ)⁻¹ = 0 := by
-      simp [hZero]
-    have h1 : setup.S⁻¹ * (setup.S * V) = 0 := by
-      simpa [Matrix.mul_assoc, setup.hS_hMul_inv] using h
-    rw [← Matrix.mul_assoc, setup.hS_inv_mul, Matrix.one_mul] at h1
-    exact h1
-  rw [Module.End.hasEigenvalue_iff]
-  intro hBot
-  have hMem :
-      setup.S * V * setup.Sᴴ ∈ Module.End.eigenspace
-        (Kraus.mixedMapLM setup.A' setup.B') ev :=
-    Module.End.mem_eigenspace_iff.mpr hEigGauge
-  have : setup.S * V * setup.Sᴴ ∈ (⊥ : Submodule ℂ (Matrix (Fin D) (Fin D) ℂ)) := by
-    simpa [hBot] using hMem
-  exact hGauge_ne (Submodule.mem_bot ℂ |>.mp this)
 
 /-- Unitary physical mixing can be inverted by conjugating its coefficients. -/
 lemma unitary_mix_inverse
@@ -390,11 +181,11 @@ theorem twistedTransfer_eigenvalue_norm_le_one
     (isTP_conjTranspose hNorm) ev
     (Module.End.hasEigenvalue_of_hasEigenvector ⟨Module.End.mem_eigenspace_iff.2 hY, hY0⟩)
 
-open scoped Kraus in
 /-- For a unital irreducible tensor, a modulus-one twisted-transfer eigenvalue
 forces the twisted companion tensor to be gauge-phase equivalent to the original
-tensor (arXiv:0802.0447, Lemma 1). The proof passes to a common trace-preserving
-gauge and applies irreducible mixed-transfer rigidity. -/
+tensor (arXiv:0802.0447, Lemma 1). The adjoint families of the two tensors are irreducible and
+trace-preserving, and their mixed transfer map is the transpose of the twisted one, so it has the
+same eigenvalue; mixed-transfer rigidity applies to them. -/
 theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
     (A : MPSTensor d D)
     (hIrrA : IsIrreducibleMap (Kraus.mapLM A))
@@ -406,42 +197,24 @@ theorem twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible
     (hEig : twistedTransferMap A u V = ev • V)
     (hev : ‖ev‖ = 1) :
     GaugePhaseEquiv A (twistedMixedCompanion A u) := by
-  have hDpos : 0 < D := by
-    by_contra hD
-    have hD0 : D = 0 := Nat.eq_zero_of_not_pos hD
-    subst hD0
-    apply hV
-    ext i j
-    exact Fin.elim0 i
-  have : NeZero D := ⟨Nat.ne_of_gt hDpos⟩
-  let setup := twistedTPGaugeSetup_of_irreducible (A := A) hIrrA u hu hNorm
-  have hHas : Module.End.HasEigenvalue (Kraus.mixedMapLM setup.A' setup.B') ev :=
-    twistedTPGaugeSetup_hasEigenvalue
-      (A := A) (u := u) (setup := setup) ev V hV hEig
-  let Φ : (Matrix (Fin D) (Fin D) ℂ →ₗ[ℂ] Matrix (Fin D) (Fin D) ℂ) ≃ₐ[ℂ]
-      (Matrix (Fin D) (Fin D) ℂ →L[ℂ] Matrix (Fin D) (Fin D) ℂ) :=
-    Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
-  have hspec : ev ∈ spectrum ℂ (Φ (Kraus.mixedMapLM setup.A' setup.B')) := by
-    rw [AlgEquiv.spectrum_eq Φ]
-    exact hHas.mem_spectrum
-  have hRadGe : Kraus.mixedMapSpectralRadius setup.A' setup.B' ≥ 1 := by
-    have hnorm_ev_nn : (1 : NNReal) = ‖ev‖₊ := by
-      apply NNReal.eq
-      simpa using hev.symm
-    have hnorm_ev : (1 : ENNReal) = ‖ev‖₊ := by
-      exact congrArg (fun r : NNReal => (r : ENNReal)) hnorm_ev_nn
-    dsimp only [Kraus.mixedMapSpectralRadius]
-    rw [ge_iff_le, hnorm_ev, spectralRadius_eq_of_unital]
-    exact @le_iSup₂ ENNReal ℂ (· ∈ spectrum ℂ (Φ (Kraus.mixedMapLM setup.A' setup.B'))) _
-      (fun k _ => (‖k‖₊ : ENNReal)) ev hspec
-  have hGauge' : GaugePhaseEquiv setup.A' setup.B' :=
-    modulus_one_eigenvalue_implies_gauge_of_irreducible_TP
-      setup.A' setup.B' setup.hIrrA' setup.hIrrB' setup.hA'TP setup.hB'TP hRadGe
-  have hB : GaugePhaseEquiv setup.B' setup.B := by
-    simpa [setup.hB'_def] using
-      (gaugeEquiv_tpGauge (A := setup.B) (ρ := setup.σ) setup.hσ_pd).symm.toGaugePhaseEquiv
-  simpa [setup.hA'_def, setup.hB_def] using
-    (gaugeEquiv_tpGauge (A := A) (ρ := setup.σ) setup.hσ_pd).toGaugePhaseEquiv.trans
-      ((by simpa [setup.hA'_def] using hGauge' : GaugePhaseEquiv _ _).trans hB)
+  obtain rfl | hD := eq_or_ne D 0
+  · exact absurd (Subsingleton.elim V 0) hV
+  have : NeZero D := ⟨hD⟩
+  let B := twistedMixedCompanion A u
+  have hB : Kraus.mapLM B = Kraus.mapLM A :=
+    LinearMap.ext (transferMap_twistedMixedCompanion_eq A u hu)
+  obtain ⟨Y, hY0, hY⟩ := exists_conjTranspose_eigenvector_of_twistedTransfer A u ev V hV hEig
+  obtain ⟨Z, Zinv, μ, h1, h2, hμ, hZ⟩ :=
+    Kraus.modulus_one_mixedMapLM_eigenvector_implies_gauge_of_irreducible_TP _ _ Y ev
+      (Kraus.isIrreducibleMap_mapLM_conjTranspose B (hB ▸ hIrrA))
+      (Kraus.isIrreducibleMap_mapLM_conjTranspose A hIrrA)
+      (isTP_conjTranspose (hB ▸ hNorm)) (isTP_conjTranspose hNorm) hY hev hY0
+  have hμ1 : μ * star μ = 1 := by rw [← starRingEnd_apply, Complex.mul_conj', hμ]; simp
+  refine gaugePhaseEquiv_of_krausGaugePhaseEquiv ⟨Zᴴ, Zinvᴴ, μ, ?_, ?_, hμ, fun i ↦ ?_⟩
+  · rw [← conjTranspose_mul, h2, conjTranspose_one]
+  · rw [← conjTranspose_mul, h1, conjTranspose_one]
+  · have := congrArg conjTranspose (hZ i)
+    simp only [conjTranspose_mul, conjTranspose_smul, conjTranspose_conjTranspose] at this
+    rw [smul_mul, this, Matrix.mul_smul, smul_smul, hμ1, one_smul]
 
 end MPSTensor

@@ -9,6 +9,8 @@ public import TNLean.MPS.AreaLaw.ViableSet.CollectiveTrimming
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTrimming.IntervalCollectiveTrimming
 public import QICLean.Analysis.Order.LowEnergyPerturbation
 public import QICLean.ManyBody.Hamiltonian.Models
+public import Mathlib.Analysis.CStarAlgebra.Matrix
+import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.SharpApproximationParameters
 import TNLean.Algebra.SpectralGapWindow
@@ -82,6 +84,23 @@ open ManyBody (cutMatrix)
 open scoped BigOperators InnerProductSpace ComplexOrder MatrixOrder
 
 namespace TNLean.MPS.AreaLaw
+
+open scoped Matrix.Norms.L2Operator in
+/-- A nearest-neighbour Hamiltonian with terms `0 ≤ hᵢ ≤ 1` has nonnegative spectrum, and
+`‖H‖ - μ ≤ L + 1` for every `μ` in it. -/
+theorem nonneg_and_norm_hamiltonian_sub_le_of_mem_spectrum {L q : ℕ}
+    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+    {mu : ℝ} (hmu : mu ∈ spectrum ℝ Φ.hamiltonian) :
+    0 ≤ mu ∧ ‖Φ.hamiltonian‖ - mu ≤ (L : ℝ) + 1 := by
+  have hmu0 : 0 ≤ mu := spectrum_nonneg_of_nonneg
+    (show 0 ≤ Φ.hamiltonian from Finset.sum_nonneg fun i _ ↦ h0 i) hmu
+  have hnorm : ‖Φ.hamiltonian‖ ≤ ((L - 1 : ℕ) : ℝ) := by
+    simpa only [ManyBody.LocalInteraction.hamiltonian, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, mul_one] using
+      norm_sum_le_of_le (Finset.univ : Finset (Fin (L - 1)))
+        (fun i _ ↦ (CStarAlgebra.norm_le_one_iff_of_nonneg (Φ.term i) (h0 i)).mpr (h1 i))
+  have hlen : ((L - 1 : ℕ) : ℝ) ≤ (L : ℝ) + 1 := by exact_mod_cast (show L - 1 ≤ L + 1 by omega)
+  exact ⟨hmu0, by linarith only [hnorm, hmu0, hlen]⟩
 
 /-- A reference for the original full ground space with the usual logarithmic
 matrix product bond bound. The flat-spectrum case is included, without requiring

@@ -9,8 +9,8 @@ public import TNLean.QCA.State.StateSpace
 public import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalObservableQuasiLocalState
 public import TNLean.MPS.ParentHamiltonian.ParentInteraction.PhysicalDeformation
 import TNLean.MPS.ParentHamiltonian.LocalExpectation.LocalParentExpectation
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.Algebra.InstanceShortcuts
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Zero-energy states for positive parent interactions
@@ -133,7 +133,7 @@ theorem quasiLocalExpectation_mem_parentGroundStateFace_toTensorFromBlocks
   apply quasiLocalExpectation_mem_parentGroundStateFace_of_map_groundSpace_le_ker
     (A j) hTP hρ hfix htr h
   rw [hParent.ker_eq]
-  exact map_groundSpace_block_le_toTensorFromBlocks μ A hμ j R
+  exact Submodule.map_mono (groundSpace_block_le_toTensorFromBlocks μ A (hμ j) R)
 
 end MPSTensor
 

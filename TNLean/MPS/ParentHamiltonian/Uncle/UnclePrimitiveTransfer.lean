@@ -101,7 +101,7 @@ theorem uncleTransfer_complement_spectralRadius_lt_one
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hU : Kraus.mapLM A 1 = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ = 1)
     (hfix : Kraus.adjointMap A ρ = ρ) :
-    spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
+    spectralRadius ℂ (Module.End.toContinuousLinearMap _
       (Kraus.mapLM A - uncleDensityProjection ρ)) < 1 := by
   classical
   have : NeZero D := Matrix.neZero_of_trace_eq_one htr
@@ -115,8 +115,7 @@ theorem uncleTransfer_complement_spectralRadius_lt_one
   have hPos : IsPositiveMap E := Kraus.isPositiveMap_mapLM A
   have hIrr : IsIrreducibleMap E := Kraus.injective_implies_irreducibleCP A hA
   have hPrim := uncleTransfer_isPrimitive_of_injective_unital A hA hU
-  change spectralRadius ℂ ((Module.End.toContinuousLinearMap
-    (Matrix (Fin D) (Fin D) ℂ)) (E - P)) < 1
+  change spectralRadius ℂ (Module.End.toContinuousLinearMap _ (E - P)) < 1
   apply spectralRadius_lt_one_of_eigenvalues_lt_one
   intro ν hν
   obtain ⟨X, hX⟩ := hν.exists_hasEigenvector
