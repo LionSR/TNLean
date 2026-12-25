@@ -186,7 +186,10 @@
     tensors gives the coefficient $\prod_{n=0}^{k-1} Q_{i_n,r_n}$ for each
     intermediate physical configuration $(r_0,\ldots,r_{k-1})$, which is
     the corresponding entry of $Q^{\otimes k}$. Summing over these
-    configurations gives (\ref{eq:mpu_left_action_blocking}).
+    configurations gives (\ref{eq:mpu_left_action_blocking}):
+    \begin{tnmath}
+        \[ \tn{ Q\mathcal U & Q\mathcal U & \cdots & Q\mathcal U } = \tn{ Q & Q & \cdots & Q \\ \mathcal U & \mathcal U & \cdots & \mathcal U }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Symmetry-preserving paths after positive blocking]

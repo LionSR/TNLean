@@ -6,6 +6,19 @@ star-automorphism of the homogeneous chain. Put $\ell=n(0)>0$ and
 $r=n(1)>0$, so that $\ell r=d^2$. Write $E_0=\{0,1\}$,
 $L_0=\{-1,0\}$ and $P_0=\{1,2\}$. The order of the shifted intermediate
 factors is odd then even, namely $\mathbb C^r\otimes\mathbb C^\ell$.
+In the pictures the lines of dimension $\ell$ are orange and those of dimension $r$ blue, outputs stand above and inputs below,
+and the first factor of a product is the upper one.
+
+\begin{tntensors}
+    \tndeclare{U}{gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndeclare{U^*}{gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{V}{gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndeclare{V^*}{gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+    \tndeclare{A}{gate, wide=2, gray}
+    \tndeclare{K}{gate, wide=2, red, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+\end{tntensors}
 
 \begin{lemma}[Faithful image and equality coordinates]
     \label{lem:qca_support_coordinate_equivalences}
@@ -114,6 +127,12 @@ factors is odd then even, namely $\mathbb C^r\otimes\mathbb C^\ell$.
         \omega\bigl(\tau_t(\iota_{E_0}(A))\bigr)
          & =\tau_t\bigl(H_V(UAU^*)\bigr).
     \end{align}
+    On the four sites $-1,0,1,2$ these are
+    \begin{tnmath}
+        \[ H_V(K) = \tn{ V & & V & \\ \liner & K & & \linel \\ V^* & & V^* & }, \qquad
+            \omega\bigl(\iota_{E_0}(A)\bigr) = \tn{ V & & V & \\ \liner & U & & \linel \\ \liner & A & & \linel \\
+                \liner & U^* & & \linel \\ V^* & & V^* & }. \]
+    \end{tnmath}
     The physical-pair inclusions in these formulas use the ordered
     two-site coordinates. The matrices $U,V$ are fixed; their translates
     use the same intermediate bases. This is the one-dimensional

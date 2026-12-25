@@ -1,5 +1,27 @@
 \section{Supports and commutants of local observables}
 
+In the pictures of this chapter an operator has its row index above and its column index below, the first factor of a product
+stands above the second, and tensor factors stand side by side.
+
+\begin{tntensors}
+    % operators on two factors, on one factor
+    \tndeclare{X,M}{gate, wide=2, gray}
+    \tndeclare{Y}{gate, wide=2, blue}
+    \tndeclare{A,B,C,S,T}{gate, red}
+    \tndeclare{W_{a,b},W_{a,b}^\dagger}{gate, green}
+    \tndeclare{e_{tr},e_{st},e_{ki},e_{jk}}{gate, green}
+    % matrix product operators
+    \tndeclare{U,U^\sharp}{mpo, gray}
+    \tndefine{\word}[1]{#1 : mpo, gray, physical[heavy]}
+    % the gates of a standard form: lines of dimension l orange, lines of dimension r blue
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gateudag}{u^\dagger : gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevdag}{v^\dagger : gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+\end{tntensors}
+
 \begin{lemma}[Disjoint finite-region observables commute]
     \label{thm:qca_disjoint_local_inclusion_commute}
     \lean{SpinSystem.localInclusion_commute_of_disjoint}
@@ -23,16 +45,15 @@
     For configurations $x,y$ on $\Lambda\cup\Gamma$, split each intermediate
     configuration $z$ into $(z|_\Lambda,z|_\Gamma)$.  The matrix entry of the
     left-hand side is
-    \begin{align}
-        \sum_{z_\Lambda,z_\Gamma}
-        A(x|_\Lambda,z_\Lambda)
-        \delta_{x|_\Gamma,z_\Gamma}
-        B(z_\Gamma,y|_\Gamma)
-        \delta_{z_\Lambda,y|_\Lambda}
-         & =A(x|_\Lambda,y|_\Lambda)
-        B(x|_\Gamma,y|_\Gamma).
-    \end{align}
-    Reversing the two factors gives the same scalar product.
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A : up=x|_\Lambda & | : up=x|_\Gamma \\ | : down=y|_\Lambda & B : down=y|_\Gamma }
+                & = \sum_{z_\Lambda,z_\Gamma} A(x|_\Lambda,z_\Lambda)\,\delta_{x|_\Gamma,z_\Gamma}\,B(z_\Gamma,y|_\Gamma)\,\delta_{z_\Lambda,y|_\Lambda} \\
+                & = A(x|_\Lambda,y|_\Lambda)\,B(x|_\Gamma,y|_\Gamma)
+                  = \tn{ | : up=x|_\Lambda & B : up=x|_\Gamma \\ A : down=y|_\Lambda & | : down=y|_\Gamma }.
+        \end{align*}
+    \end{tnmath}
+    The last picture is the entry of the product with the two factors reversed.
 \end{proof}
 
 \begin{lemma}[Finite relative commutant]
@@ -66,11 +87,9 @@
     $\Gamma\setminus\Lambda$ and is therefore scalar. Thus the matrix is
     $C\otimes\mathbf 1$ for some $C\in\mathcal A_\Lambda$. The converse follows
     from
-    \begin{align}
-        (C\otimes\mathbf 1)(\mathbf 1\otimes B)
-         & =C\otimes B
-        =(\mathbf 1\otimes B)(C\otimes\mathbf 1).
-    \end{align}
+    \begin{tnmath}
+        \[ (C\otimes\mathbf 1)(\mathbf 1\otimes B) = \tn{ C & | \\ | & B } = \tn{ C & B } = \tn{ | & B \\ C & | } = (\mathbf 1\otimes B)(C\otimes\mathbf 1). \]
+    \end{tnmath}
 \end{proof}
 
 \subsection{Bipartite support algebras}
@@ -78,10 +97,10 @@
 Let $I$ and $J$ be finite sets.  For
 $X\in M_{I\times J}(\mathbb C)$, the existing left coefficient slice and
 right operator block are the matrices
-\begin{align}
-    X^{\mathrm L}_{rs}(i,j) & =X((i,r),(j,s)), &
-    X^{\mathrm R}_{ij}(r,s) & =X((i,r),(j,s)).
-\end{align}
+\begin{tnmath}
+    \[ X^{\mathrm L}_{rs}(i,j) = X^{\mathrm R}_{ij}(r,s) = X((i,r),(j,s)) = \tn{ X : up={i,r}, down={j,s} & }, \qquad
+        X^{\mathrm L}_{rs} = \tn{ X : up_2=r, down_2=s & }, \qquad X^{\mathrm R}_{ij} = \tn{ X : up_1=i, down_1=j & }. \]
+\end{tnmath}
 For a star-subalgebra $\mathcal D\subseteq M_K(\mathbb C)$, write
 $\mathcal D'=\{Y\in M_K(\mathbb C)\mid [Y,Z]=0\text{ for every }Z\in\mathcal D\}$
 for its commutant.  The construction below is the full complex matrix-algebra
@@ -282,10 +301,10 @@ suffice.
 \begin{proof}\leanok
     \uses{def:qca_kronecker_submodule}
     For $A\in S$ and $B\in T$, direct evaluation gives
-    \begin{align}
-        (A\otimes B)^{\mathrm L}_{rs} & =B_{rs}A, &
-        (A\otimes B)^{\mathrm R}_{ij} & =A_{ij}B.
-    \end{align}
+    \begin{tnmath}
+        \[ (A\otimes B)^{\mathrm L}_{rs} = \tn{ A & B : up=r, down=s } = B_{rs}A, \qquad
+            (A\otimes B)^{\mathrm R}_{ij} = \tn{ A : up=i, down=j & B } = A_{ij}B. \]
+    \end{tnmath}
     Thus the forward implication extends by linearity.
     Conversely, expand the right blocks in a basis of $T$.  Applying the dual
     coordinate functionals to those blocks produces matrices in $S$ from the
@@ -339,14 +358,10 @@ suffice.
 
 \begin{proof}\leanok
     For $i,j\in I$ and $r,s\in J$, the two product entries are
-    \begin{align}
-        [(B\otimes\mathbf 1_J)X]_{(i,r),(j,s)}
-         & =\sum_{k\in I}B_{ik}X_{(k,r),(j,s)}
-        =(BX^{\mathrm L}_{rs})_{ij},           \\
-        [X(B\otimes\mathbf 1_J)]_{(i,r),(j,s)}
-         & =\sum_{k\in I}X_{(i,r),(k,s)}B_{kj}
-        =(X^{\mathrm L}_{rs}B)_{ij}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B : up=i & | : up=r \\ X : down={j,s} & } = \sum_{k\in I}B_{ik}X_{(k,r),(j,s)} = (BX^{\mathrm L}_{rs})_{ij}, \qquad
+            \tn{ X : up={i,r} & \\ B : down=j & | : down=s } = \sum_{k\in I}X_{(i,r),(k,s)}B_{kj} = (X^{\mathrm L}_{rs}B)_{ij}. \]
+    \end{tnmath}
     Equality of the two products is therefore equivalent to
     $[B,X^{\mathrm L}_{rs}]=0$ for every $r,s\in J$.
 \end{proof}
@@ -366,14 +381,10 @@ suffice.
 
 \begin{proof}\leanok
     For $i,j\in I$ and $r,s\in J$, the two product entries are
-    \begin{align}
-        [(\mathbf 1_I\otimes C)X]_{(i,r),(j,s)}
-         & =\sum_{t\in J}C_{rt}X_{(i,t),(j,s)}
-        =(CX^{\mathrm R}_{ij})_{rs},           \\
-        [X(\mathbf 1_I\otimes C)]_{(i,r),(j,s)}
-         & =\sum_{t\in J}X_{(i,r),(j,t)}C_{ts}
-        =(X^{\mathrm R}_{ij}C)_{rs}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | : up=i & C : up=r \\ X : down={j,s} & } = \sum_{t\in J}C_{rt}X_{(i,t),(j,s)} = (CX^{\mathrm R}_{ij})_{rs}, \qquad
+            \tn{ X : up={i,r} & \\ | : down=j & C : down=s } = \sum_{t\in J}X_{(i,r),(j,t)}C_{ts} = (X^{\mathrm R}_{ij}C)_{rs}. \]
+    \end{tnmath}
     Equality of the two products is therefore equivalent to
     $[C,X^{\mathrm R}_{ij}]=0$ for every $i,j\in I$.
 \end{proof}
@@ -454,6 +465,10 @@ suffice.
          & =(\mathbf 1_I\otimes Y)(X\otimes\mathbf 1_K).
         \label{eq:qca_overlapping_support_lifts}
     \end{align}
+    In a picture, with the factors $I,J,K$ from left to right,
+    \begin{tnmath}
+        \[ \tn{ X & & | \\ | & Y & } = \tn{ | & Y & \\ X & & | }. \]
+    \end{tnmath}
     Then the two support algebras on the common factor commute:
     \begin{align}
         RL & =LR
@@ -483,11 +498,10 @@ suffice.
     $k,k'\in K$, applying
     Theorem~\cite[``Middle-factor coefficients of commuting overlapping operators'']{QICLean2026Blueprint} to
     (\ref{eq:qca_overlapping_support_lifts}) gives
-    \begin{align}
-        X^{\mathrm R}_{ii'}Y^{\mathrm L}_{kk'}
-         & =Y^{\mathrm L}_{kk'}X^{\mathrm R}_{ii'}.
-        \label{eq:qca_overlapping_support_coefficients}
-    \end{align}
+    \begin{tnmath}
+        \[ X^{\mathrm R}_{ii'}Y^{\mathrm L}_{kk'} = \tn{ X : up_1=i, down_1=i' & & \\ & Y : up_2=k, down_2=k' & }
+            = \tn{ & Y : up_2=k, down_2=k' & \\ X : up_1=i, down_1=i' & & } = Y^{\mathrm L}_{kk'}X^{\mathrm R}_{ii'}. \]
+    \end{tnmath}
     Applying the same identity to $Y^\dagger\in\mathcal A_2$, with $k$ and
     $k'$ exchanged, also gives commutation with
     $(Y^{\mathrm L}_{kk'})^\dagger$.  Hence every generator of
@@ -590,10 +604,9 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     If $I$ or $J$ is empty, the ambient matrix space is zero, so both
     subspaces in the claimed equality are zero.  Assume that both sets are
     nonempty.  The two canonical factors commute, and their products satisfy
-    \begin{align}
-        (S\otimes\mathbf 1_J)(\mathbf 1_I\otimes T)
-         & =S\otimes T.
-    \end{align}
+    \begin{tnmath}
+        \[ (S\otimes\mathbf 1_J)(\mathbf 1_I\otimes T) = \tn{ S & | \\ | & T } = \tn{ S & T } = S\otimes T. \]
+    \end{tnmath}
     Equation~(\ref{eq:qca_commuting_factor_product_span}) therefore becomes
     exactly
     (\ref{eq:qca_commuting_factor_kronecker_coordinates}).
@@ -682,12 +695,12 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     configurations with residual prefix words $i^-,j^-$, blocked middle
     words $\sigma,\tau$, and residual suffix words $i^+,j^+$, the entry
     of the finite-chain matrix is
-    \begin{align}
-        (U_a^{(N)})_{i^-\widehat\sigma i^+,\,
-                j^-\widehat\tau j^+}
-         & =\operatorname{tr}\!\left(
-        U^{i^-,j^-}(U^{[L]})^{\sigma,\tau}U^{i^+,j^+}\right).
-    \end{align}
+    \begin{tnmath}
+        \[ (U_a^{(N)})_{i^-\widehat\sigma i^+,\,j^-\widehat\tau j^+}
+            = \tn[trace]{ \word{U}, up=i^-, down=j^- & \word{U^{[L]}}, up=\sigma, down=\tau & \word{U}, up=i^+, down=j^+ }
+            = \operatorname{tr}\!\left(U^{i^-,j^-}(U^{[L]})^{\sigma,\tau}U^{i^+,j^+}\right). \]
+    \end{tnmath}
+    A tensor with heavy legs is the product of the matrices of the letters of its two words.
     This holds at every integer anchor and for arbitrary $L,p,m,s$,
     including an empty middle word. Neither unitarity nor divisibility
     of $N$ by $L$ is assumed.
@@ -709,10 +722,10 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     \uses{def:mpu,def:mpu_finite_chain_realization}
     If $\mathcal U$ is an MPU and $N>1$, then $U_a^{(N)}$ is unitary and
     defines the star-algebra automorphism
-    \begin{align}
-        \operatorname{Ad}_{U_a^{(N)}}(B)
-         & =U_a^{(N)}B\,U_a^{(N)\dagger}.
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{Ad}_{U_a^{(N)}}(B) = U_a^{(N)}B\,U_a^{(N)\dagger}
+            = \tn[trace]{ U & U & \cdots & U \\ B : wide=4 & & & \\ U^\sharp & U^\sharp & \cdots & U^\sharp }, \qquad (U^\sharp)^{ij} = \overline{U^{ji}}. \]
+    \end{tnmath}
     In \cite[lines~2300--2306]{Cirac2017MPU}, this conjugation uses the same factor
     order.
 \end{definition}
@@ -734,10 +747,10 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     for $\Lambda\subseteq I_{a,N}$. Write $\widehat x$ for the anchored
     configuration represented by a triple $x=(x^-,x^0,x^+)$ of residual
     prefix, complete-block, and residual suffix words, and put
-    \begin{align}
-        T(x,y) & =\operatorname{tr}\!\left(
-        U^{x^-,y^-}(U^{[L]})^{x^0,y^0}U^{x^+,y^+}\right).
-    \end{align}
+    \begin{tnmath}
+        \[ T(x,y) = \tn[trace]{ \word{U}, up=x^-, down=y^- & \word{U^{[L]}}, up=x^0, down=y^0 & \word{U}, up=x^+, down=y^+ }
+            = \operatorname{tr}\!\left(U^{x^-,y^-}(U^{[L]})^{x^0,y^0}U^{x^+,y^+}\right). \]
+    \end{tnmath}
     For all such triples $x,y$, the matrix coefficient of finite-chain
     conjugation is
     \begin{align}
@@ -802,7 +815,12 @@ that $ab=ba$ for every $a\in\mathcal A$ and $b\in\mathcal B$.
     Suppose the two-site blocking of $U$ at length $k$ is equipped with
     standard-form factors $u,v$. For every observable $A$ on the central
     input block, let $B(A)$ be the corresponding observable on the two
-    neighboring output links. Then
+    neighboring output links,
+    \begin{tnmath}
+        \[ B(A) = (v\otimes v)(\mathbf 1_r\otimes uAu^\dagger\otimes\mathbf 1_\ell)(v\otimes v)^\dagger
+            = \tn{ \gatev & & \gatev & \\ \liner & \gateu & & \linel \\ \liner & A : wide=2 & & \linel \\ \liner & \gateudag & & \linel \\ \gatevdag & & \gatevdag & }, \]
+    \end{tnmath}
+    where the lines of dimension $\ell$ are orange and those of dimension $r$ blue. Then
     \begin{align}
         M_{a;p,k,s}(I_{E_{\mathrm{in}}}\otimes A)
          & =(I_{E_{\mathrm{out}}}\otimes B(A))M_{a;p,k,s}.
@@ -1161,12 +1179,10 @@ exact local support via the Weyl twirl.
     $e\colon C\simeq\mathbb Z/n\mathbb Z$ and a primitive $n$-th root of unity
     $\zeta$.  If $W_{a,b}$ is the corresponding reindexed Weyl operator on
     $\mathbb C^C$, define
-    \begin{align}
-        \mathcal E_C(M)
-         & = \frac{1}{n^2}\sum_{a,b\in\mathbb Z/n\mathbb Z}
-        (\mathbf 1_S\otimes W_{a,b})M
-        (\mathbf 1_S\otimes W_{a,b})^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal E_C(M) = \frac{1}{n^2}\sum_{a,b\in\mathbb Z/n\mathbb Z}(\mathbf 1_S\otimes W_{a,b})M(\mathbf 1_S\otimes W_{a,b})^\dagger
+            = \frac{1}{n^2}\sum_{a,b\in\mathbb Z/n\mathbb Z}\tn{ | & W_{a,b} \\ M & \\ | & W_{a,b}^\dagger }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Complementary-factor Weyl average]
@@ -1176,11 +1192,10 @@ exact local support via the Weyl twirl.
     \leanok
     \uses{def:qca_complementary_weyl_twirl}
     For every $M\in\operatorname{Mat}_{S\times C}(\mathbb C)$,
-    \begin{align}
-        \mathcal E_C(M)
-         & = \operatorname{tr}_C(M)\otimes\frac{\mathbf 1_C}{n}                \\
-         & = \left(\frac{1}{n}\operatorname{tr}_C(M)\right)\otimes\mathbf 1_C.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal E_C(M) = \frac1n\,\tn{ | & : wires={down-right} & : wires={left-down} & | \\ M & & | & | \\ | & : wires={up-right} & : wires={left-up} & | }
+            = \operatorname{tr}_C(M)\otimes\frac{\mathbf 1_C}{n} = \left(\frac{1}{n}\operatorname{tr}_C(M)\right)\otimes\mathbf 1_C. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2112,12 +2127,10 @@ adjacent-pair ordering convention.
     \leanok
     \uses{def:qca_bipartite_local_algebra_coordinates,def:qca_local_inclusion}
     For $A\in\mathcal A_\Gamma$ and $B\in\mathcal A_\Delta$,
-    \begin{align}
-        \beta_{\Gamma,\Delta}(\iota_{\Gamma,\Gamma\cup\Delta}(A))
-         & =A\otimes\mathbf 1,  \\
-        \beta_{\Gamma,\Delta}(\iota_{\Delta,\Gamma\cup\Delta}(B))
-         & =\mathbf 1\otimes B.
-    \end{align}
+    \begin{tnmath}
+        \[ \beta_{\Gamma,\Delta}(\iota_{\Gamma,\Gamma\cup\Delta}(A)) = \tn{ A & | } = A\otimes\mathbf 1, \qquad
+            \beta_{\Gamma,\Delta}(\iota_{\Delta,\Gamma\cup\Delta}(B)) = \tn{ | & B } = \mathbf 1\otimes B. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2147,12 +2160,12 @@ adjacent-pair ordering convention.
     For $A\in\mathcal A_{\Lambda\cup\Gamma}$ and
     $B\in\mathcal A_{\Gamma\cup\Delta}$, up to the associativity of the
     product of configuration spaces,
-    \begin{align}
-        \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Lambda\cup\Gamma,\Theta}(A))
-         & =\beta_{\Lambda,\Gamma}(A)\otimes\mathbf 1_\Delta, \\
-        \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Gamma\cup\Delta,\Theta}(B))
-         & =\mathbf 1_\Lambda\otimes\beta_{\Gamma,\Delta}(B).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Lambda\cup\Gamma,\Theta}(A)) & = \tn{ A : wide=2 & & | } = \beta_{\Lambda,\Gamma}(A)\otimes\mathbf 1_\Delta, \\
+            \beta_{\Lambda,\Gamma,\Delta}(\iota_{\Gamma\cup\Delta,\Theta}(B)) & = \tn{ | & B : wide=2 & } = \mathbf 1_\Lambda\otimes\beta_{\Gamma,\Delta}(B).
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2609,10 +2622,10 @@ adjacent-pair ordering convention.
     quasi-local observables commute.  Multiplicativity of $\omega$ preserves
     this equality.  Embed the two finite images into $\mathcal A_{T_x}$ and
     use the tripartite coordinates above to obtain
-    \begin{align}
-        (X\otimes\mathbf 1)(\mathbf 1\otimes Y)
-         & =(\mathbf 1\otimes Y)(X\otimes\mathbf 1).
-    \end{align}
+    \begin{tnmath}
+        \[ (X\otimes\mathbf 1)(\mathbf 1\otimes Y) = \tn{ X & & | \\ | & Y & } = \tn{ | & Y & \\ X & & | } = (\mathbf 1\otimes Y)(X\otimes\mathbf 1), \]
+    \end{tnmath}
+    where the three lines are the pairs $L_x$, $P_x$ and $P_{x+1}$.
     The overlapping-support theorem, in the order
     $\operatorname{Spp}_{\mathrm R}(S_x)$ followed by
     $\operatorname{Spp}_{\mathrm L}(S_{x+1})$, gives the claim.
@@ -2745,6 +2758,11 @@ adjacent-pair ordering convention.
     otherwise.  On the right, the summand indexed by $t$ contributes
     $X((i,r),(j,s))$ exactly when both second coordinates equal $t$, so the
     sum over $t$ reproduces the same entry.  Exchanging the roles of the two factors yields~(\ref{eq:qca_right_coefficient_compression}).
+    In pictures,
+    \begin{tnmath}
+        \[ \sum_{t\in J}\tn{ | & e_{tr} \\ X & \\ | & e_{st} } = \tn{ X : up_2=r, down_2=s & & | }, \qquad
+            \sum_{k\in I}\tn{ e_{ki} & | \\ X & \\ e_{jk} & | } = \tn{ | & X : up_1=i, down_1=j & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Quasi-local form of the coefficient compressions]
@@ -3890,6 +3908,23 @@ completion from compatible forward and inverse finite-local actions.
 
 \input{chapter/ch28_qca_margolus_gates}
 
+In the pictures below outputs stand above and inputs below; lines of dimension $\ell$ are orange, lines of dimension $r$ blue.
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tndeclare{W}{mpo, gray, wide=2, up*2, down*2}
+    \tndeclare{X_1,X_1',Y_1}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_2,X_2',Y_2}{outputleft, orange, down[orange, heavy]}
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gateuprime}{u' : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevprime}{v' : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gateV}{V : gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{x,x^\dagger}{gate, green, up[orange, heavy], down[orange, heavy]}
+    \tndeclare{y,y^\dagger}{gate, green, up[blue, heavy], down[blue, heavy]}
+\end{tntensors}
+
 \begin{definition}[A two-site tensor constructed from two unitary gates]
     \label{def:mpu_tensor_from_two_gates}
     \lean{MPOTensor.standardFormTensorOfGates,
@@ -3907,14 +3942,20 @@ completion from compatible forward and inverse finite-local actions.
     $\beta=(x,s)\in\{1,\ldots,d\}\times\{1,\ldots,r\}$. Define
     \begin{align}
         (X_1)_{(i,\beta),s'} & =\delta_{\beta,(i,s')},           &
-        (X_2)_{(\beta,i),t}  & =v_{(x,i),(s,t)},                   \\
-        W_{(i_1,i_2),(j_1,j_2);\alpha,\gamma}
-                             & =\sum_{t,s}(X_2)_{(\alpha,i_1),t}
-        u_{(t,s),(j_1,j_2)}(X_1)_{(i_2,\gamma),s}.
+        (X_2)_{(\beta,i),t}  & =v_{(x,i),(s,t)},
     \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            W_{(i_1,i_2),(j_1,j_2);\alpha,\gamma}
+                & = \tn{ X_2 : up=i_1, left=\alpha & X_1 : up=i_2, right=\gamma \\ \gateu : down={j_1,j_2} & } \\
+                & = \sum_{t,s}(X_2)_{(\alpha,i_1),t}\,u_{(t,s),(j_1,j_2)}(X_1)_{(i_2,\gamma),s}.
+        \end{align*}
+    \end{tnmath}
     The half factors satisfy
-    $v_{(i_1,i_2),(s,t)}=\sum_\beta
-        (X_1)_{(i_1,\beta),s}(X_2)_{(\beta,i_2),t}$.
+    \begin{tnmath}
+        \[ \tn{ \gatev : up={i_1,i_2}, down={s,t} & } = \sum_\beta (X_1)_{(i_1,\beta),s}(X_2)_{(\beta,i_2),t}
+            = \tn{ X_1 : up=i_1, down=s & X_2 : up=i_2, down=t }. \]
+    \end{tnmath}
     Thus $W$ has the supplied standard form of
     \cite[equation~\textup{StandardForm}, lines~603--622]{Cirac2017MPU}.
     The physical site of $W$ is an ordered pair of the original sites.
@@ -3928,9 +3969,14 @@ completion from compatible forward and inverse finite-local actions.
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit}
     At every positive ring length $N$, the periodic operator of the
     constructed tensor is, in ordered pair coordinates,
-    \begin{align}
-        U_W^{(N)}=V_{\rm shifted}^{(N)}U_{\rm unshifted}^{(N)}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            U_W^{(N)} & = \tn[trace]{ X_2 & X_1 & X_2 & X_1 & X_2 & X_1 \\ \gateu & & \gateu & & \gateu & } \\
+                & = \tn[trace]{ X_2 & \gatev & & \gatev & & X_1 \\ \gateu & & \gateu & & \gateu & }
+                  = V_{\rm shifted}^{(N)}U_{\rm unshifted}^{(N)},
+        \end{align*}
+    \end{tnmath}
+    drawn for $N=3$.
     Consequently $W$ is a matrix product unitary. This includes $N=1$;
     periodic unitarity is derived from the two gates.
 \end{lemma}
@@ -3965,9 +4011,10 @@ completion from compatible forward and inverse finite-local actions.
     with the vectors $x_{i,t}=((X_2)_{(k,i),t})_k$ spanning $\mathbb C^K$ and the
     vectors $y_{i,s}=((X_1)_{(i,k),s})_k$ spanning its dual, which is possible at
     the rank $K$. The tensor contracted through $u$ has letters
-    \begin{align}
-        W^{(i_1,i_2),j}=\sum_{t,s}u_{(t,s),j}\,x_{i_1,t}y_{i_2,s}^{\mathsf T}.
-    \end{align}
+    \begin{tnmath}
+        \[ W^{(i_1,i_2),j} = \sum_{t,s}u_{(t,s),j}\,x_{i_1,t}y_{i_2,s}^{\mathsf T}
+            = \sum_{t,s}u_{(t,s),j}\;\tn{ X_2 : up=i_1, down=t & X_1 : up=i_2, down=s }. \]
+    \end{tnmath}
     Pairing with the conjugate rows of the unitary $u$ isolates every outer
     product $x_{i_1,t}y_{i_2,s}^{\mathsf T}$, so the letters span all
     $K\times K$ matrices. An invariant projection $P$ would satisfy
@@ -4025,9 +4072,9 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     \uses{def:mpu_tensor_from_two_gates}
     If $x\in U(\ell)$ and $y\in U(r)$, replace the supplied gates by
-    \begin{align}
-        u'=(x\otimes y)u,\qquad v'=v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ u'=(x\otimes y)u = \tn{ x & y \\ \gateu & }, \qquad v'=v(y^\dagger\otimes x^\dagger) = \tn{ \gatev & \\ y^\dagger & x^\dagger }. \]
+    \end{tnmath}
     The tensors constructed from $(u,v)$ and $(u',v')$ generate identical
     periodic operators at every positive length. These are the cancelling
     intermediate basis changes in the generalized Margolus construction.
@@ -4036,7 +4083,10 @@ completion from compatible forward and inverse finite-local actions.
     \leanok
     Apply the gate sufficiency direction of the fundamental theorem to
     the two constructed supplied standard forms. Each intermediate basis
-    change cancels its adjoint in the adjacent circuit layer.
+    change cancels its adjoint in the adjacent circuit layer:
+    \begin{tnmath}
+        \[ \tn{ \gatevprime & \\ y & x } = \tn{ \gatev & \\ y^\dagger & x^\dagger \\ y & x } = \tn{ \gatev & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Paths of tensors constructed from unitary gates]
@@ -4073,7 +4123,10 @@ completion from compatible forward and inverse finite-local actions.
     $U:(\mathbb C^d)^{\otimes2}\to\mathbb C^\ell\otimes\mathbb C^r$ and
     $V:\mathbb C^\ell\otimes\mathbb C^r\to(\mathbb C^d)^{\otimes2}$.
     Set $u=U$ and $v=V\circ\operatorname{swap}_{r,\ell}$, explicitly
-    $v_{(i_1,i_2),(s,t)}=V_{(i_1,i_2),(t,s)}$.
+    \begin{tnmath}
+        \[ \tn{ \gatev : up={i_1,i_2}, down={s,t} & } = \tn{ \gateV : up={i_1,i_2} & \\ \times : down={s,t} & },
+            \qquad v_{(i_1,i_2),(s,t)}=V_{(i_1,i_2),(t,s)}. \]
+    \end{tnmath}
     There is a positive bond dimension and a tensor on the two-site
     physical alphabet with the supplied standard form for $u,v$; its
     periodic operator is the alternating circuit at every positive length.
@@ -4134,9 +4187,9 @@ completion from compatible forward and inverse finite-local actions.
     and let $W(c,s)$ be the contraction of $Y_2$, $u$ and $Y_1$ of
     equation StandardForm in \cite[lines~603--617]{Cirac2017MPU}. If
     $c^2+s^2=1$, the half factors contract to
-    \begin{align}
-        c^2v+s^2v & =v,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Y_1 & Y_2 } = c^2\,\tn{ X_1 & X_2 } + s^2\,\tn{ X_1' & X_2' } = c^2v+s^2v = v, \]
+    \end{tnmath}
     so $W(c,s)$ is again in supplied standard form with gates $u$ and $v$.
 \end{definition}
 

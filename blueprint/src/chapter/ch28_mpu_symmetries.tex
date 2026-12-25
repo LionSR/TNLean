@@ -2,6 +2,59 @@
 
 \subsection{Local characterization of symmetries}
 
+In the pictures outputs stand above and inputs below, and the first factor of a product is the upper one. The gate $u$ of a
+standard form maps two spins to $\mathbb C^\ell\otimes\mathbb C^r$ and the gate $v$ maps $\mathbb C^r\otimes\mathbb C^\ell$ to two
+spins; lines of dimension $\ell$ are orange, lines of dimension $r$ are blue. For square gates, with $r=\ell=d$, all lines are
+black.
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tntype{pairmpo}{left, right, up, down}
+    % square gates on two spins
+    \tndeclare{u,v,v^\dagger,v^T,u_t}{gate, wide=2, violet}
+    \tndefine{\on}[1]{#1 : gate, green}
+    \tndefine{\onpair}[1]{#1 : gate, wide=2, green}
+    % gates A, B on two pairs of spins: a heavy line is a pair
+    \tndeclare{A,A^\dagger,A^T,B,B^\dagger,B^T,\widetilde A,\widetilde B^\dagger,\widetilde B^T}{gate, wide=2, violet, physical[heavy]}
+    \tndeclare{X,X^\dagger,Y,Y^\dagger,\overline X,\overline Y,z,z^\dagger,z^T}{gate, green, physical[heavy]}
+    % the gates with their coloured lines
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gateubar}{\overline u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevbar}{\overline v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\guT}{u_T : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gvT}{v_T : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\onl}[1]{#1 : gate, green, up[orange, heavy], down[orange, heavy]}
+    \tndefine{\onr}[1]{#1 : gate, green, up[blue, heavy], down[blue, heavy]}
+    \tndefine{\xld}{x : gate, wide=2, green, up_1[orange, heavy], down_1[orange, heavy]}
+    \tndefine{\xlddag}{x^\dagger : gate, wide=2, green, up_1[orange, heavy], down_1[orange, heavy]}
+    \tndefine{\ydr}{y : gate, wide=2, green, up_2[blue, heavy], down_2[blue, heavy]}
+    \tndefine{\ydrdag}{y^\dagger : gate, wide=2, green, up_2[blue, heavy], down_2[blue, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+    % the factors of the two source cuts
+    \tndeclare{X_1,X_1'}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_2,X_2'}{outputleft, orange, down[orange, heavy]}
+    \tndeclare{Y_1,Y_1'}{outputleft, blue, up[blue, heavy]}
+    \tndeclare{Y_1^\dagger}{outputleft, blue, down[blue, heavy]}
+    \tndeclare{Y_2,Y_2'}{outputright, orange, up[orange, heavy]}
+    \tndeclare{Y_2^\dagger}{outputright, orange, down[orange, heavy]}
+    \tndefine{\halfA}[1]{#1 : outputleft, wide=1, orange, up[thin], down[orange, heavy]}
+    \tndefine{\halfB}[1]{#1 : outputright, wide=1, blue, up[thin], down[blue, heavy]}
+    \tndeclare{\rho}{matrix, red}
+    \tndefine{\onq}[1]{#1 : gate, green, wide=1, physical[heavy]}
+    \tndefine{\bond}[1]{#1 : matrix, green}
+    % diagonal and commutator tensors on the pairs of lines
+    \tndefine{\onring}[1]{#1 : pairmpo, wide=2, gray, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\onlr}[1]{#1 : gate, wide=2, green, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndefine{\onrl}[1]{#1 : gate, wide=2, green, up_1[blue, heavy], up_2[orange, heavy], down_1[blue, heavy], down_2[orange, heavy]}
+    \tndeclare{T}{mpo, gray, physical[heavy]}
+    \tndeclare{\gamma_M,\gamma_M^\dagger}{gate, green, physical[heavy]}
+    \tndeclare{U,\mathcal U,\overline{\mathcal U},\mathcal W,\overline{\mathcal W}}{mpo, gray}
+    \tndeclare{V}{mpo, blue}
+\end{tntensors}
+
 \begin{lemma}[Conjugation symmetry]
     \label{prop1conj}
     \lean{MPOTensor.IsMPUCanonicalFormII.standardForm_conjugation_iff}
@@ -11,10 +64,10 @@
     An MPU in standard form is invariant under complex conjugation if and only
     if there are unitaries $x$ and $y$ such that either
     $x=x^T$ and $y=y^T$, or $x=-x^T$ and $y=-y^T$, and
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gateubar & } = \tn{ \onl{x} & \onr{y} \\ \gateu & }, \qquad
+            \tn{ \gatevbar & } = \tn{ \gatev & \\ \onr{y^\dagger} & \onl{x^\dagger} }. \]
+    \end{tnmath}
     Here the standard form is that of the two-site block $\mathcal V_2$ of a
     simple tensor $\mathcal V$ in canonical form II, and the invariance is
     $U^{(N)}=\overline{U^{(N)}}$ at every length $N\ge1$ of the two-spin chain,
@@ -42,10 +95,10 @@
     \uses{lem:mpu_local_conjugation_contract}
     Let $u,v$ be the gates of a standard form of the two-site block
     $\mathcal V_2$ of a tensor $\mathcal V$. If there are unitaries $x,y$ with
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger),
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gateubar & } = \tn{ \onl{x} & \onr{y} \\ \gateu & }, \qquad
+            \tn{ \gatevbar & } = \tn{ \gatev & \\ \onr{y^\dagger} & \onl{x^\dagger} }, \]
+    \end{tnmath}
     then the MPU generated by the standard form satisfies
     $U^{(N)}=\overline{U^{(N)}}$ at every length $N\ge1$ of the two-spin chain.
     This is the sufficiency direction of
@@ -103,10 +156,10 @@
     source-rank coordinate spaces. If
     $U^{(N)}=\overline{U^{(N)}}$ at every length $N>1$, there are unitaries
     $x,y$ such that either both are symmetric or both are skew-symmetric, and
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gateubar & } = \tn{ \onl{x} & \onr{y} \\ \gateu & }, \qquad
+            \tn{ \gatevbar & } = \tn{ \gatev & \\ \onr{y^\dagger} & \onl{x^\dagger} }. \]
+    \end{tnmath}
     The gates $u,v$ are the supplied gates. This is the forward argument of
     \cite[Proposition~V.1, lines~1030--1038]{Cirac2017MPU} for a reduced
     canonical presentation, with the full-support restriction recorded in
@@ -122,19 +175,22 @@
     comparison gives two unitary changes $W_1,W_2$ of source-rank
     coordinates. With the bond unitary $z$, the source factors $X_i',Y_i'$
     of $\overline{\mathcal U}$ satisfy
-    \begin{align}
-        X_1' & =(\Id\otimes\overline z)X_1W_1,         &
-        Y_1' & =W_1^\dagger Y_1(z^T\otimes\Id),          \\
-        X_2' & =(z\otimes\Id)X_2W_2,                   &
-        Y_2' & =W_2^\dagger Y_2(\Id\otimes z^\dagger).
-    \end{align}
-    The gate $u$ is contracted from $Y_1,Y_2$ and the gate $v$ from
-    $X_1,X_2$. In both contractions $z^T$ meets $\overline z$ and $z$ meets
-    $z^\dagger$ on the internal bond, so
-    \begin{align}
-        \overline u & =(W_2^\dagger\otimes W_1^\dagger)u, &
-        \overline v & =v(W_1\otimes W_2).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ X_1' } & = \tn{ X_1 & \bond{z^\dagger} \\ \onr{W_1} & }, & \tn{ Y_1' } & = \tn{ & \onr{W_1^\dagger} \\ \bond{z} & Y_1 }, \\
+            \tn{ X_2' } & = \tn{ \bond{z} & X_2 \\ & \onl{W_2} }, & \tn{ Y_2' } & = \tn{ \onl{W_2^\dagger} & \\ Y_2 & \bond{z^\dagger} }.
+        \end{align*}
+    \end{tnmath}
+    The gate $u$ is contracted from $Y_2,Y_1$ and the gate $v$ from
+    $X_1,X_2$. In both contractions the internal bond carries $z^\dagger z=\Id$, so
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ \gateubar & } & = \tn{ \onl{W_2^\dagger} & & & \onr{W_1^\dagger} \\ Y_2 & \bond{z^\dagger} & \bond{z} & Y_1 }
+                = \tn{ \onl{W_2^\dagger} & \onr{W_1^\dagger} \\ \gateu & }, \\
+            \tn{ \gatevbar & } & = \tn{ X_1 & \bond{z^\dagger} & \bond{z} & X_2 \\ \onr{W_1} & & & \onl{W_2} }
+                = \tn{ \gatev & \\ \onr{W_1} & \onl{W_2} }.
+        \end{align*}
+    \end{tnmath}
     Thus $x=W_2^\dagger$ and $y=W_1^\dagger$, after transport back through
     the canonical rank identifications. The unshifted equation gives the
     common transpose sign.
@@ -155,10 +211,10 @@
     form II, with supplied source factors whose gate $u$ is unitary. If
     $U^{(N)}=\overline{U^{(N)}}$ at every even $N>1$, there are unitaries $x,y$
     with
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gateubar & } = \tn{ \onl{x} & \onr{y} \\ \gateu & }, \qquad
+            \tn{ \gatevbar & } = \tn{ \gatev & \\ \onr{y^\dagger} & \onl{x^\dagger} }. \]
+    \end{tnmath}
     This is the forward argument of \cite[Proposition~V.1, lines~1030--1038]{Cirac2017MPU}
     on the two-spin chain of \cite{gap:mpu_standard_form_canonical_convention}.
 \end{lemma}
@@ -192,9 +248,12 @@
 
 \begin{proof}
     \leanok
-    Conjugating the gate equation gives
-    $u=(\overline x\otimes\overline y)(x\otimes y)u$.
-    Multiplication by $u^\dagger$ cancels $uu^\dagger=\Id$ and yields the
+    Conjugating the gate equation and inserting it gives
+    \begin{tnmath}
+        \[ \tn{ \gateu & } = \tn{ \onl{\overline x} & \onr{\overline y} \\ \gateubar & }
+            = \tn{ \onl{\overline x} & \onr{\overline y} \\ \onl{x} & \onr{y} \\ \gateu & }. \]
+    \end{tnmath}
+    Multiplication by $u^\dagger$ on the right cancels $uu^\dagger=\Id$ and yields the
     Kronecker identity. Its two factors have one common transpose sign.
 \end{proof}
 
@@ -205,10 +264,10 @@
     \uses{def:mpu_supplied_two_site_standard_form}
     Let $W$ have a supplied two-site standard form with unitary gates $u,v$,
     and let $x,y$ be unitaries satisfying
-    \begin{align}
-        \overline u & =(x\otimes y)u,                 &
-        \overline v & =v(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gateubar & } = \tn{ \onl{x} & \onr{y} \\ \gateu & }, \qquad
+            \tn{ \gatevbar & } = \tn{ \gatev & \\ \onr{y^\dagger} & \onl{x^\dagger} }. \]
+    \end{tnmath}
     Conjugation of all coefficients gives a standard form of $\overline W$
     with gates $\overline u,\overline v$, and
     $\overline{W^{(N)}}=W^{(N)}$ at every positive blocked length $N$.
@@ -226,14 +285,14 @@
     The two local equations give $C_{\overline u,N}=\Gamma_NC_{u,N}$ and,
     regrouping the same legs along the shifted pairs,
     $C_{\overline v,N}=C_{v,N}\Gamma_N^\dagger$. Hence
-    \begin{align}
-        \overline{U^{(N)}(W)}
-         & =C_{\overline v,N}C_{\overline u,N}
-        =C_{v,N}\Gamma_N^\dagger\Gamma_NC_{u,N}
-        =C_{v,N}C_{u,N}
-        =U^{(N)}(W).
-        \label{eq:mpu_local_conjugation_contract_circuit}
-    \end{align}
+    $\overline{U^{(N)}(W)}=C_{\overline v,N}C_{\overline u,N}
+        =C_{v,N}\Gamma_N^\dagger\Gamma_NC_{u,N}=C_{v,N}C_{u,N}=U^{(N)}(W)$; on a stretch of the ring,
+    \begin{tnmath}
+        \[ \tn{ \cdots & \gatevbar & & \gatevbar & & \cdots \\ \gateubar & & \gateubar & & \gateubar & }
+            = \tn{ \cdots & \gatev & & \gatev & & \cdots \\ \onl{x^\dagger} & \onr{y^\dagger} & \onl{x^\dagger} & \onr{y^\dagger} & \onl{x^\dagger} & \onr{y^\dagger}
+                \\ \onl{x} & \onr{y} & \onl{x} & \onr{y} & \onl{x} & \onr{y} \\ \gateu & & \gateu & & \gateu & }
+            = \tn{ \cdots & \gatev & & \gatev & & \cdots \\ \gateu & & \gateu & & \gateu & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Odd-dimensional skew-symmetric determinant]
@@ -305,7 +364,11 @@
         X_2a^\dagger,\ aY_2,\ Z_2a^\dagger
     \end{align}
     are again source factors of $\mathcal U$ at the weight $\rho$, and their
-    gates are $(a\otimes b)u$ and $v(b^\dagger\otimes a^\dagger)$. This is the
+    gates are
+    \begin{tnmath}
+        \[ (a\otimes b)u = \tn{ \onl{a} & \onr{b} \\ \gateu & }, \qquad v(b^\dagger\otimes a^\dagger) = \tn{ \gatev & \\ \onr{b^\dagger} & \onl{a^\dagger} }. \]
+    \end{tnmath}
+    This is the
     change of standard form $u'=(U\otimes V)u$,
     $v'=v(V^\dagger\otimes U^\dagger)$ in the proof of
     \cite[Proposition~V.2]{Cirac2017MPU}.
@@ -332,10 +395,10 @@
     $u'',v''$ are orthogonal and generate the same MPU, then
     $u''=(O_\ell\otimes O_r)u'$ and $v''=v'(O_r^T\otimes O_\ell^T)$ with
     $O_\ell,O_r$ orthogonal. In Case II, if $x=-x^T$ and $y=-y^T$, then
-    \begin{align}
-        \overline{u'} & =(\Sigma_\ell\otimes\Sigma_r)u', &
-        \overline{v'} & =v'(\Sigma_r\otimes\Sigma_\ell),
-    \end{align}
+    \begin{tnmath}
+        \[ \overline{u'} = \tn{ \onl{\Sigma_\ell} & \onr{\Sigma_r} \\ u' : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy] & }, \qquad
+            \overline{v'} = \tn{ v' : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy] & \\ \onr{\Sigma_r} & \onl{\Sigma_\ell} }, \]
+    \end{tnmath}
     where
     \begin{align}
         \Sigma_x & =\Id_{x/2}\otimes Y,                    &
@@ -393,11 +456,9 @@
     \cite{gap:mpu_standard_form_canonical_convention}. The MPU satisfies
     $U^{(N)}=U^{(N)\dagger}$ for every even $N$ if and only if there is a
     unitary $x$ such that
-    \begin{align}
-        (\Id_1\otimes v_{23}\otimes\Id_4)(u_{12}\otimes u_{34})
-         & =\pm(x_{12}\otimes x_{34}^\dagger)
-        (\Id_1\otimes v_{23}^\dagger\otimes\Id_4).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = \pm\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v^\dagger & & | }. \]
+    \end{tnmath}
     % Source lines: paper_v2.tex 1201--1252.
 \end{lemma}
 
@@ -427,9 +488,9 @@
     Applying the two gauge equations of the fundamental theorem to the standard
     forms of $\mathcal U_2$ and $\mathcal U_2^\sharp$ and substituting the second
     equation into the first gives
-    \begin{align}
-        x_{12}y_{12}\otimes y_{34}x_{34} & =\Id.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \onpair{x} & & \onpair{y} & \\ \onpair{y} & & \onpair{x} & } = \tn{ | & | & | & | }. \]
+    \end{tnmath}
     Therefore $y=\pm x^\dagger$, which yields the displayed local relation.
     Conversely, contract that relation and its adjoint alternately around an
     even periodic chain.
@@ -447,20 +508,25 @@
     The two source cuts of $W$ itself admit factors through
     $\mathbb C^d\otimes\mathbb C^r$ and
     $\mathbb C^\ell\otimes\mathbb C^d$, respectively, given by
-    \begin{align}
-        \widehat X_1((i_1,i_2),\gamma;a,s)
-         & =\delta_{i_1,a}X_1(i_2,\gamma;s), \\
-        \widehat Y_1(a,s;\alpha,j)
-         & =\sum_t X_2(\alpha,a;t)u(t,s;j),  \\
-        \widehat X_2(\alpha,(i_1,i_2);t,b)
-         & =X_2(\alpha,i_1;t)\delta_{i_2,b}, \\
-        \widehat Y_2(t,b;j,\gamma)
-         & =\sum_s u(t,s;j)X_1(b,\gamma;s).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widehat X_1((i_1,i_2),\gamma;a,s)
+             & = \tn{ | : up=i_1, down=a & X_1 : up=i_2, right=\gamma, down=s }, &
+            \widehat Y_1(a,s;\alpha,j) & = \tn{ X_2 : up=a, left=\alpha & \liner : up=s \\ \gateu : down*2={j} & }, \\
+            \widehat X_2(\alpha,(i_1,i_2);t,b)
+             & = \tn{ X_2 : up=i_1, left=\alpha, down=t & | : up=i_2, down=b }, &
+            \widehat Y_2(t,b;j,\gamma) & = \tn{ \linel : up=t & X_1 : up=b, right=\gamma \\ \gateu : down*2={j} & }.
+        \end{align*}
+    \end{tnmath}
     Thus $\mathcal M_a(W)=\widehat X_a\widehat Y_a$ for $a=1,2$.
     Contracting $\widehat Y_2$ with $\widehat Y_1$ gives
     $v_{23}(u_{12}\otimes u_{34})$; contracting $\widehat X_1$ with
-    $\widehat X_2$ gives $v_{23}$. These are the four-original-spin
+    $\widehat X_2$ gives $v_{23}$:
+    \begin{tnmath}
+        \[ \tn{ \linel & X_1 & X_2 & \liner \\ \gateu & & \gateu & } = \tn{ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad
+            \tn{ | & X_1 & X_2 & | } = \tn{ | & \gatev & & | }. \]
+    \end{tnmath}
+    These are the four-original-spin
     matrices in \cite[lines~1237--1252]{Cirac2017MPU}, without first
     blocking $W$ again. When this standard form is constructed from a simple
     canonical tensor with boundary $\rho$, its coarse left factors satisfy
@@ -529,10 +595,10 @@
     Let $X_1z=0$, fix an intermediate coordinate $t_0$, and put
     $w(s,t)=z(s)\delta_{t,t_0}$. By
     \eqref{eq:mpu_supplied_half_factor_minimality_v},
-    \begin{align}
-        (vw)(i,j) & =\sum_\beta X_2(\beta,j;t_0)
-        \sum_sX_1(i,\beta;s)z(s)=0.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \gatev : up={i,j} & \\ z : green, up[blue, heavy], down=none & t_0 : white, up[orange, heavy], down=none }
+            = \tn{ X_1 : up=i & X_2 : up=j \\ z : green, up[blue, heavy], down=none & t_0 : white, up[orange, heavy], down=none } = 0. \]
+    \end{tnmath}
     Since $v^\dagger v=\Id$, this gives $w=v^\dagger vw=0$, hence $z=0$:
     $X_1$ is injective. Exchanging the two physical and intermediate legs
     of \eqref{eq:mpu_supplied_half_factor_minimality_v} proves the same
@@ -573,10 +639,10 @@
     Then there are unitaries $x,y$ on the actual left and right source
     spaces such that, under the canonical finite-dimensional coordinate
     identifications of Lemma~\ref{lem:mpu_supplied_half_factor_minimality},
-    \begin{align}
-        \widetilde u & =(x\otimes y)A,                 &
-        \widetilde v & =B(y^\dagger\otimes x^\dagger).
-    \end{align}
+    \begin{tnmath}
+        \[ \widetilde u = (x\otimes y)A = \tn{ \xld & & \ydr & \\ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad
+            \widetilde v = B(y^\dagger\otimes x^\dagger) = \tn{ | & \gatev & & | \\ \ydrdag & & \xlddag & }. \]
+    \end{tnmath}
     In particular, when $W$ is explicitly given in reduced canonical
     form II, it is simple and its selected normalized source factors
     satisfy these equations. No normalization of the supplied half factors
@@ -635,9 +701,9 @@
     Then the intermediate dimensions satisfy $r=\ell=d$.
     Under these derived coordinate identifications there exist a unitary
     $x$ on $\mathbb C^d\otimes\mathbb C^d$ and $\sigma\in\{1,-1\}$ such that
-    \begin{align}
-        v_{23}(u\otimes u) & =\sigma(x\otimes x^\dagger)v_{23}^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = \sigma\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v^\dagger & & | }. \]
+    \end{tnmath}
     Conversely, these derived-rank and local-equation conditions imply
     $W^{(N)}=W^{(N)\dagger}$ at every even $N>1$; this direction needs no
     canonical form (Lemma~\ref{lem:mpu_local_time_reversal_certificate}).
@@ -658,8 +724,12 @@
     $\widetilde B=B(Y^\dagger\otimes X^\dagger)$.
     The normalized source certificate gives
     $\widetilde A=\sigma(z\otimes z^\dagger)\widetilde B^\dagger$.
-    Multiply by $X^\dagger\otimes Y^\dagger$ to obtain the displayed equation
-    with $x=X^\dagger zY$. All coordinate changes are the actual source-rank
+    With a heavy line for a pair of spins,
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ X^\dagger & Y^\dagger \\ \widetilde A & } = \sigma\,\tn{ X^\dagger & Y^\dagger \\ z & z^\dagger \\ \widetilde B^\dagger & }
+            = \sigma\,\tn{ X^\dagger & Y^\dagger \\ z & z^\dagger \\ Y & X \\ B^\dagger & }, \]
+    \end{tnmath}
+    which is the displayed equation with $x=X^\dagger zY$. All coordinate changes are the actual source-rank
     and physical-pair identifications, and no further blocking is used.
     For the converse, the two-site block of $W$ has the doubled standard
     form with gates $A$ and $B$, so the displayed equation is the local
@@ -684,16 +754,16 @@
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit}
     Let $V$ be a tensor whose two-site block has a standard form with gates
     $A,B$ of equal intermediate dimensions $q$, and suppose
-    \begin{align}
-        A & =\sigma(x\otimes x^\dagger)B^\dagger
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & } = \sigma\,\tn{ \onq{x} & \onq{x^\dagger} \\ B^\dagger & } \]
+    \end{tnmath}
     for a unitary $x$ and $\sigma\in\{1,-1\}$. Then the operators of the
     two-site block of $V$ are self-adjoint on every ring, so the operators of
     $V$ are self-adjoint on every ring of an even number of sites. No canonical
     form of $V$ is assumed. In particular, if square unitary gates $u,v$ satisfy
-    \begin{align}
-        v_{23}(u\otimes u) & =\sigma(x\otimes x^\dagger)v_{23}^\dagger,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = \sigma\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v^\dagger & & | }, \]
+    \end{tnmath}
     then the tensor in standard form built from $u$ and $v$ generates
     self-adjoint operators on every ring of an even number of standard-form
     sites.
@@ -707,7 +777,14 @@
     $B$. Its adjoint is the circuit $C(B^\dagger,A^\dagger)$ read on the chain
     translated by one site of $V$. The local equation gives unitaries $X,Y$ with
     $B^\dagger=(X\otimes Y)A$ and $A^\dagger=B(Y^\dagger\otimes X^\dagger)$, a
-    gauge of the gates, so $C(B^\dagger,A^\dagger)=C(A,B)$. The operator of a
+    gauge of the gates, so $C(B^\dagger,A^\dagger)=C(A,B)$: on a stretch of the ring,
+    \begin{tnmath}
+        \[ \tn{ \cdots & A^\dagger & & A^\dagger & & \cdots \\ B^\dagger & & B^\dagger & & B^\dagger & }
+            = \tn{ \cdots & B & & B & & \cdots \\ X^\dagger & Y^\dagger & X^\dagger & Y^\dagger & X^\dagger & Y^\dagger \\
+                X & Y & X & Y & X & Y \\ A & & A & & A & }
+            = \tn{ \cdots & B & & B & & \cdots \\ A & & A & & A & }. \]
+    \end{tnmath}
+    The operator of a
     two-site block is the operator of $V$ on $2N$ sites, which is invariant under
     the translation by one site, and hence $C(A,B)^\dagger=C(A,B)$. For gates
     $u,v$, the two-site block of the tensor in standard form has the doubled
@@ -723,10 +800,10 @@
     diagonal boundary $\rho$. Bijective physical relabeling preserves this
     presentation and boundary. Physical adjunction preserves simplicity.
     For every normalized source factorization at this same boundary,
-    \begin{align}
-        Y_1Y_1^\dagger                   & =(d/r)\Id,    &
-        Y_2(\Id_d\otimes\rho)Y_2^\dagger & =(d/\ell)\Id.
-    \end{align}
+    \begin{tnmath}
+        \[ Y_1Y_1^\dagger = \tn{ ( & Y_1 \\ & Y_1^\dagger } = \frac dr\,\tn{ \liner }, \qquad
+            Y_2(\Id_d\otimes\rho)Y_2^\dagger = \tn{ Y_2 & \rho) \\ Y_2^\dagger & } = \frac d\ell\,\tn{ \linel }. \]
+    \end{tnmath}
     Its unshifted gate is unitary. If $r=\ell=d$, source factors for the
     physical adjoint at the same boundary are
     \begin{align}
@@ -787,7 +864,10 @@
     Let $U,V$ be reduced canonical-form-II MPU tensors with equal periodic
     operators at every even length greater than one. Their bond dimensions
     agree, and there are a virtual unitary $z$ and a sign $\eta\in\{1,-1\}$
-    such that $V^{ij}=\eta zU^{ij}z^\dagger$ for every physical pair $i,j$.
+    such that $V^{ij}=\eta zU^{ij}z^\dagger$ for every physical pair $i,j$,
+    \begin{tnmath}
+        \[ \tn{ V } = \eta\,\tn{ \bond{z} & U & \bond{z^\dagger} }. \]
+    \end{tnmath}
     No equality at odd lengths is inferred. This is the virtual comparison
     needed in the even-length setting of
     \cite[lines~1209--1252]{Cirac2017MPU}. The presentation restriction is recorded
@@ -864,10 +944,10 @@
     of both rank spaces with $\mathbb C^d$, write these same gates as $u_0,v_0$.
     There exist a unitary $x$ on $\mathbb C^d\otimes\mathbb C^d$ and
     $\sigma\in\{1,-1\}$ such that
-    \begin{align}
-        (v_0)_{23}(u_0\otimes u_0)
-         & =\sigma(x\otimes x^\dagger)(v_0)_{23}^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v_0 : gate, wide=2, violet & & | \\ u_0 : gate, wide=2, violet & & u_0 : gate, wide=2, violet & }
+            = \sigma\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v_0^\dagger : gate, wide=2, violet & & | }. \]
+    \end{tnmath}
     This gives the four-original-spin equation of
     \cite[lines~1237--1252]{Cirac2017MPU} for the standard form constructed
     from the chosen reduced canonical source. Its length hypothesis is exactly
@@ -894,7 +974,10 @@
     gauges $X,Y$ satisfy $B^\dagger=(X\otimes Y)A$ and
     $A^\dagger=B(Y^\dagger\otimes X^\dagger)$. Taking the adjoint of the
     second equation and substituting the first gives
-    $A=(YX\otimes XY)A$. Cancel $A$ to obtain $YX\otimes XY=\Id$.
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ Y & X \\ B^\dagger & } = \tn{ Y & X \\ X & Y \\ A & }. \]
+    \end{tnmath}
+    Cancel $A$ to obtain $YX\otimes XY=\Id$.
     Thus $YX=c\Id$ and $XY=c^{-1}\Id$. Unitarity gives $Y=cX^\dagger$,
     whence also $XY=c\Id$ and $c=c^{-1}$. Therefore $c=\pm1$.
     The explicit physical-pair and rank identifications transport this
@@ -930,10 +1013,9 @@
     at every even length $N>1$ if and only if $r(U)=\ell(U)=d$ and, in
     these canonical rank identifications, there are a unitary $x$ on
     $\mathbb C^d\otimes\mathbb C^d$ and a sign $\sigma$ satisfying
-    \begin{align}
-        v_{23}(u\otimes u)
-         & =\sigma(x\otimes x^\dagger)v_{23}^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = \sigma\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v^\dagger & & | }. \]
+    \end{tnmath}
     More generally, a normalized supplied source record of a simple reduced
     canonical tensor, with both source ranks equal to its physical dimension,
     gives self-adjoint periodic operators on even rings whenever its two
@@ -1009,9 +1091,9 @@
     $W^{(N)}=(W^{(N)})^T$ at every even length $N>1$, then $r(U)=\ell(U)=d$.
     In the corresponding canonical rank identifications there are a unitary
     $x$ on $\mathbb C^d\otimes\mathbb C^d$ and a phase $c$, $|c|=1$, such that
-    \begin{align}
-        v_{23}(u\otimes u) & =c(x\otimes x^T)v_{23}^T.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = c\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \]
+    \end{tnmath}
     The scalar can equivalently be written as $c=e^{i\phi}$ with real $\phi$.
     More generally, even-chain transpose symmetry of a simple reduced canonical
     tensor gives the corresponding phase equation for any normalized source
@@ -1029,7 +1111,11 @@
     The actual transpose factors have gates $B^T,A^T$. Their two gauge
     equations are $B^T=(X\otimes Y)A$ and
     $A^T=B(Y^\dagger\otimes X^\dagger)$. Transpose the second and substitute
-    the first, then cancel $A$, to obtain
+    the first,
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ \overline Y & \overline X \\ B^T & } = \tn{ \overline Y & \overline X \\ X & Y \\ A & }, \]
+    \end{tnmath}
+    then cancel $A$, to obtain
     $(\overline YX)\otimes(\overline XY)=\Id$.
     Therefore $\overline YX=c\Id$. Unitarity forces $|c|=1$ and
     $\overline Y=cX^\dagger$. Substitution gives
@@ -1048,9 +1134,9 @@
     even length $N>1$ if and only if $r(U)=\ell(U)=d$ and, in the canonical
     rank identifications, there are a unitary $x$ on
     $\mathbb C^d\otimes\mathbb C^d$ and a phase $c$, $|c|=1$, satisfying
-    \begin{align}
-        v_{23}(u\otimes u) & =c(x\otimes x^T)v_{23}^T.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = c\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \]
+    \end{tnmath}
     A phase is equivalently $e^{i\phi}$ with real $\phi$. More generally,
     the corresponding local phase equation for any normalized source
     factorization of a simple reduced canonical tensor, with square source
@@ -1090,9 +1176,9 @@
     intermediate dimensions satisfy $r=\ell=d$ and, under these coordinate
     identifications, there are a unitary $x$ on
     $\mathbb C^d\otimes\mathbb C^d$ and $|c|=1$ such that
-    \[
-        v_{23}(u\otimes u)=c(x\otimes x^T)v_{23}^T.
-    \]
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = c\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \]
+    \end{tnmath}
     The phase can be written $c=e^{i\phi}$ with a pointwise chosen real
     $\phi$. The local equation is preserved under any common coordinate
     relabeling of the pair spaces. No normalization of the supplied half
@@ -1112,7 +1198,11 @@
     compare their gates with $A=v_{23}(u\otimes u)$ and $B=v_{23}$:
     $\widetilde A=(X\otimes Y)A$ and
     $\widetilde B=B(Y^\dagger\otimes X^\dagger)$.
-    The normalized transpose certificate with unitary $z$ transports to
+    The normalized transpose certificate with unitary $z$ gives
+    \begin{tnmath}
+        \[ \tn{ A & } = \tn{ X^\dagger & Y^\dagger \\ \widetilde A & } = c\,\tn{ X^\dagger & Y^\dagger \\ z & z^T \\ \widetilde B^T & }
+            = c\,\tn{ X^\dagger & Y^\dagger \\ z & z^T \\ \overline Y & \overline X \\ B^T & }, \]
+    \end{tnmath}
     the displayed equation with $x=X^\dagger z\overline Y$, and the
     argument of the resulting unit complex phase gives its displayed
     exponential form. Conversely, the two-site block of $W$ has the doubled
@@ -1135,17 +1225,17 @@
     \uses{def:mpu_tensor_from_two_gates,thm:mpu_supplied_two_site_periodic_circuit,lem:mpu_local_time_reversal_certificate}
     Let $V$ be a tensor whose two-site block has a standard form with gates
     $A,B$ of equal intermediate dimensions $q$, and suppose
-    \begin{align}
-        A & =c(x\otimes x^T)B^T
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ A & } = c\,\tn{ \onq{x} & \onq{x^T} \\ B^T & } \]
+    \end{tnmath}
     for a unitary $x$ and $|c|=1$. Then the operators of the two-site block of
     $V$ equal their transposes on every ring, so the operators of $V$ equal
     their transposes on every ring of an even number of sites. No canonical
     form of $V$ is assumed. In particular, if square unitary gates $u,v$
     satisfy
-    \begin{align}
-        v_{23}(u\otimes u) & =c(x\otimes x^T)v_{23}^T,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = c\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }, \]
+    \end{tnmath}
     then the tensor in standard form built from $u$ and $v$ generates
     transpose-invariant operators on every ring of an even number of
     standard-form sites.
@@ -1184,10 +1274,9 @@
     At every chain length where $W^{(N)}$ is transpose invariant, so is
     $W_t^{(N)}$. If the square gates satisfy
     $v_{23}(u\otimes u)=e^{i\phi}(x\otimes x^T)v_{23}^T$, then
-    \begin{align}
-        v_{23}(u_t\otimes u_t)
-         & =e^{i(1-t)\phi}(x\otimes x^T)v_{23}^T.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u_t & & u_t & } = e^{i(1-t)\phi}\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \]
+    \end{tnmath}
     In particular the endpoint $t=1$ has local phase one, with the same
     shifted gate and virtual unitary. This is the explicit deformation in
     \cite[lines~1285--1288]{Cirac2017MPU}, without a continuous choice of
@@ -1218,11 +1307,9 @@
     counts sites of the two-spin standard-form chain. The MPU satisfies
     $U^{(N)}=U^{(N)T}$ for every even $N$ if and only if there are a unitary
     $x$ and a phase $e^{i\phi}$ such that
-    \begin{align}
-        (\Id_1\otimes v_{23}\otimes\Id_4)(u_{12}\otimes u_{34})
-         & =e^{i\phi}(x_{12}\otimes x_{34}^T)
-        (\Id_1\otimes v_{23}^T\otimes\Id_4).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = e^{i\phi}\,\tn{ \onpair{x} & & \onpair{x^T} & \\ | & v^T & & | }. \]
+    \end{tnmath}
     % Source lines: paper_v2.tex 1257--1288.
 \end{lemma}
 
@@ -2167,10 +2254,10 @@
     \leanok
     Since one rank is odd, a gauge makes both standard forms real
     (Lemma~\ref{corconj}). The two-site block has the standard form
-    \begin{align}
-        u^{(2)}_{11',22'} & =v_{1'2}u_{11'}u_{22'},
-                          & v^{(2)}_{11',22'}       & =v_{1'2},
-    \end{align}
+    \begin{tnmath}
+        \[ u^{(2)} = \tn{ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad v^{(2)} = \tn{ | & \gatev & & | }, \]
+    \end{tnmath}
+    where $v$ acts on the second spin of the first pair and the first spin of the second one,
     with ranks $\ell d$ and $dr$. Through fixed identifications of the
     coordinate spaces, $\det u^{(2)}=(\det v)^{r\ell}(\det u)^{2r\ell}$ and
     $\det v^{(2)}=c(\det v)^{d^2}$, where the sign $c$ depends only on the
@@ -2550,7 +2637,10 @@
     $T_{\iota,w}$ collapses the bond sum onto
     $g_x=\iota(\sigma_x)$, giving (\ref{eq:mpu_diag_bond_eval}).
     Composing the standard-form evaluation for $(e_*,v)$ with reindexing and
-    right physical multiplication yields (\ref{eq:mpu_two_site_sandwich_eval}),
+    right physical multiplication yields (\ref{eq:mpu_two_site_sandwich_eval}), on a stretch of the ring
+    \begin{tnmath}
+        \[ \tn{ \cdots & \gatev & & \gatev & & \cdots \\ \onring{Z} & & \onring{Z} & & \onring{Z} & \\ \gateu & & \gateu & & \gateu & }, \]
+    \end{tnmath}
     from which unitarity and entrywise reality follow by closure under
     products. Permutation conjugation and layer factor extraction hold
     entrywise. Finally, $\overline U=U P_\pi$ transforms
@@ -2616,7 +2706,14 @@
     $\det(M)=(\operatorname{sgn}\pi)^r=1$, so
     Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint} gives a continuous path
     $\gamma_M:[0,1]\to SO(\ell r)$ from $\Id$ to $M$. Set
-    $X(t)=(T\cdot\gamma_M(t))(T\cdot\gamma_M(t)^\dagger)$. By
+    $X(t)=(T\cdot\gamma_M(t))(T\cdot\gamma_M(t)^\dagger)$. With a heavy line for a pair in $I_\ell\times I_r$, its operators and
+    the operator to be reached at $t=1$ are
+    \begin{tnmath}
+        \[ U^{(N)}(X(t)) = \tn[trace]{ T & T & \cdots & T \\ \gamma_M & \gamma_M & \cdots & \gamma_M \\ T & T & \cdots & T \\
+                \gamma_M^\dagger & \gamma_M^\dagger & \cdots & \gamma_M^\dagger }, \qquad
+            U^{(N)}(X(1)) = \tn{ \cdots & \onrl{D_V} & & \onrl{D_V} & & \cdots \\ \onlr{D_U} & & \onlr{D_U} & & \onlr{D_U} & }. \]
+    \end{tnmath}
+    By
     Lemma~\ref{lem:mpu_sandwich_and_commutator_toolkit}, $X(t)$ is continuous,
     real, and unitary with $U^{(N)}(X(0))=U^{(N)}(T)^2=\Id$, and at $t=1$ the
     mod-$2$ wraparound identity
@@ -2707,7 +2804,11 @@
     $U^{(N)}(W_0)$ is real and unitary. Diagonalizing both factors of the
     left-hand side of (\ref{eq:mpu_case_ii_w0_factorization}) by
     $U_{\mathrm{site}}^{\otimes N}$ and shifting the single-qubit $U_y$
-    factors by one site matches $U^{(N)}(W_0)$.
+    factors by one site matches $U^{(N)}(W_0)$,
+    \begin{tnmath}
+        \[ \tn{ \cdots & \onrl{R_{r,\ell}} & & \onrl{R_{r,\ell}} & & \cdots \\ \onlr{R_{\ell,r}} & & \onlr{R_{\ell,r}} & & \onlr{R_{\ell,r}} & }
+            = \tn{ \onring{W_0} & & \onring{W_0} & & \onring{W_0} & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Case~II bond-$16$ real commutator sign-flip path]
@@ -2782,7 +2883,14 @@
     component of the orthogonal group by
     Lemma~\cite[``Paths of orthogonal matrices'']{QICLean2026Blueprint}; third insert $C(t)$ on
     the left of $S_U^{\otimes N}U^{(N)}(W_0)$ to commute $S_U^{\otimes N}$
-    past $W_0$, yielding
+    past $W_0$. On a stretch of the ring the three paths are
+    \begin{tnmath}
+        \[ \tn{ \cdots & \gvT & & \cdots \\ \onring{W_0} & & \onring{W_0} & \\ \guT & & \guT & }
+            \rightsquigarrow \tn{ \cdots & \gvT & & \cdots \\ \linel & \onrl{D_V} & & \liner \\ \onlr{D_U} & & \onlr{D_U} & \\ \onring{W_0} & & \onring{W_0} & \\ \guT & & \guT & }
+            \rightsquigarrow \tn{ \cdots & \gvT & & \cdots \\ \linel & \onrl{S_V} & & \liner \\ \onlr{S_U} & & \onlr{S_U} & \\ \onring{W_0} & & \onring{W_0} & \\ \guT & & \guT & }
+            \rightsquigarrow \tn{ \cdots & \gvT & & \cdots \\ \linel & \onrl{S_V} & & \liner \\ \onring{W_0} & & \onring{W_0} & \\ \onlr{S_U} & & \onlr{S_U} & \\ \guT & & \guT & }, \]
+    \end{tnmath}
+    yielding
     $V_{\mathrm{shift}}(v_T S_V)U^{(N)}(W_0)U_{\mathrm{unshift}}(S_U u_T)
         =V_{\mathrm{shift}}(v S_V)U_{\mathrm{unshift}}(S_U u)$ since $S_U$ and
     $S_V$ commute with $R_{\ell,r}$ and $R_{r,\ell}$ by
@@ -2985,19 +3093,23 @@
     \leanok
     Gauge both standard forms into the normal form of their case. The
     two-site block has the standard form
-    \begin{align}
-        u^{(2)}_{11',22'} & =v_{1'2}u_{11'}u_{22'},
-                          & v^{(2)}_{11',22'}       & =v_{1'2},
-    \end{align}
+    \begin{tnmath}
+        \[ u^{(2)} = \tn{ \linel & \gatev & & \liner \\ \gateu & & \gateu & }, \qquad v^{(2)} = \tn{ | & \gatev & & | }, \]
+    \end{tnmath}
     of ranks $\ell d$ and $dr$, which are even since $r\ell=d^2$ forces $d$
     to be even. In Case I the gates $u^{(2)},v^{(2)}$ are real. In Case II,
     using $\Sigma_\ell^2=-\Id$ and $\Sigma_r^2=-\Id$,
-    \begin{align}
-        \overline{u^{(2)}} & =\bigl((\Sigma_\ell\otimes\Id_d)\otimes
-        (\Id_d\otimes\Sigma_r)\bigr)u^{(2)},
-                           & \overline{v^{(2)}}                      & =v^{(2)}\bigl((\Id_d\otimes\Sigma_r)\otimes
-        (\Sigma_\ell\otimes\Id_d)\bigr),
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \overline{u^{(2)}} & = \tn{ \linel & \gatevbar & & \liner \\ \gateubar & & \gateubar & }
+                = \tn{ \linel & \gatev & & \liner \\ \linel & \onr{\Sigma_r} & \onl{\Sigma_\ell} & \liner \\
+                    \onl{\Sigma_\ell} & \onr{\Sigma_r} & \onl{\Sigma_\ell} & \onr{\Sigma_r} \\ \gateu & & \gateu & }
+                = \tn{ \onl{\Sigma_\ell} & | & | & \onr{\Sigma_r} \\ \linel & \gatev & & \liner \\ \gateu & & \gateu & } \\
+             & = \bigl((\Sigma_\ell\otimes\Id_d)\otimes(\Id_d\otimes\Sigma_r)\bigr)u^{(2)}, \\
+            \overline{v^{(2)}} & = \tn{ | & \gatevbar & & | } = \tn{ | & \gatev & & | \\ | & \onr{\Sigma_r} & \onl{\Sigma_\ell} & | }
+                = v^{(2)}\bigl((\Id_d\otimes\Sigma_r)\otimes(\Sigma_\ell\otimes\Id_d)\bigr),
+        \end{align*}
+    \end{tnmath}
     and a relabelling of the coordinates of $\mathbb C^{\ell d}$ and
     $\mathbb C^{dr}$ turns $\Sigma_\ell\otimes\Id_d$ and $\Id_d\otimes\Sigma_r$
     into $\Sigma_{\ell d}$ and $\Sigma_{dr}$. In both cases
@@ -3017,10 +3129,10 @@
     \uses{PropChiral}
     For a time-reversal-invariant MPU in standard form, the sign $\sigma$ of
     Lemma~\ref{PropChiral} is
-    \begin{align}
-        \sigma & =\frac1{d^2}\tr\!\left[\mathbb S_{12,34}
-            v_{23}u_{12}u_{34}v_{23}\right],
-    \end{align}
+    \begin{tnmath}
+        \[ \sigma = \frac1{d^2}\tr\!\left[\mathbb S_{12,34}v_{23}u_{12}u_{34}v_{23}\right]
+            = \frac1{d^2}\,\tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | }, \]
+    \end{tnmath}
     where $\mathbb S_{12,34}$ exchanges the pairs of sites $12$ and $34$.
     % Source lines: paper_v2.tex 1588--1611.
 \end{lemma}
@@ -3061,7 +3173,12 @@
     Cancellation of $y_2^\dagger y_2$ and $x_3^\dagger x_3$ gives
     $v'_{23}u'_{12}u'_{34}v'_{23}
         =x_1y_4v_{23}u_{12}u_{34}v_{23}y_2^\dagger x_3^\dagger$,
-    since the outer-leg operators commute with $v_{23}$. The identity
+    since the outer-leg operators commute with $v_{23}$:
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ | & \on{y^\dagger} & \on{x^\dagger} & | \\ \on{x} & \on{y} & \on{x} & \on{y} \\ u & & u & \\ | & v & & | \\ | & \on{y^\dagger} & \on{x^\dagger} & | }
+            = \tn{ \on{x} & | & | & \on{y} \\ | & v & & | \\ u & & u & \\ | & v & & | \\ | & \on{y^\dagger} & \on{x^\dagger} & | }. \]
+    \end{tnmath}
+ The identity
     $\mathbb S_{12,34}x_1y_4=x_3y_2\mathbb S_{12,34}$ then gives
     \begin{align}
         \tr\!\left[\mathbb S_{12,34}v'_{23}u'_{12}u'_{34}v'_{23}\right]
@@ -3127,10 +3244,9 @@
     gates $u,v$ on $\mathbb C^d\otimes\mathbb C^d$. Define
     $s(u,v)=d^{-2}\tr[\mathbb S_{12,34}v_{23}(u_{12}\otimes u_{34})v_{23}]$.
     If a unitary $x$ and a scalar $\sigma$ satisfy
-    \begin{align}
-        v_{23}(u_{12}\otimes u_{34})
-         & =\sigma(x\otimes x^\dagger)v_{23}^\dagger,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ | & v & & | \\ u & & u & } = \sigma\,\tn{ \onpair{x} & & \onpair{x^\dagger} & \\ | & v^\dagger & & | }, \]
+    \end{tnmath}
     then $s(u,v)=\sigma$. This is the local-equation extraction in
     \cite[lines~1595--1610]{Cirac2017MPU} for the supplied standard form.
 \end{lemma}
@@ -3138,7 +3254,11 @@
 \begin{proof}\leanok
     Multiply the local equation by $v_{23}$ and cancel
     $v_{23}^\dagger v_{23}=\Id$. Exchange of the two physical pairs gives
-    $\tr[\mathbb S(x\otimes x^\dagger)]=\tr[xx^\dagger]=d^2$.
+    $\tr[\mathbb S(x\otimes x^\dagger)]=\tr[xx^\dagger]=d^2$:
+    \begin{tnmath}
+        \[ \tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | } = \sigma\,\tn[trace=y]{ : perm={3,4,1,2} & & & \\ \onpair{x} & & \onpair{x^\dagger} & }
+            = \sigma\,\tn[trace=y]{ \onpair{x} & \\ \onpair{x^\dagger} & } = \sigma d^2. \]
+    \end{tnmath}
     Division by the nonzero scalar $d^2$ gives the result.
 \end{proof}
 
@@ -3163,11 +3283,11 @@
     The shifted layer on two blocks is $P v_{23}P v_{23}$, so
     $U_W^{(2)}=P v_{23}P v_{23}(u\otimes u)$. Since $P^2=\Id$,
     cyclicity gives
-    \begin{align}
-        \tr[P U_W^{(2)}]
-         & =\tr[v_{23}P v_{23}(u\otimes u)]  \\
-         & =\tr[P v_{23}(u\otimes u)v_{23}].
-    \end{align}
+    \begin{tnmath}
+        \[ \tr[P U_W^{(2)}] = \tn[trace=y]{ : perm={3,4,1,2} & & & \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & }
+            = \tn[trace=y]{ | & v & & | \\ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & }
+            = \tn[trace=y]{ : perm={3,4,1,2} & & & \\ | & v & & | \\ u & & u & \\ | & v & & | }. \]
+    \end{tnmath}
     Division by $d^2$ gives the identity and independence.
 \end{proof}
 
@@ -3315,14 +3435,22 @@
 
 \begin{proof}
     \leanok
-    Since $u$ is unitary, contracting with $\overline u$ strips the gate:
+    The two expressions of $\overline{\mathcal W}$ are
+    \begin{tnmath}
+        \[ \tn{ \halfA{\overline A} & \halfB{\overline B} \\ \onl{x} & \onr{y} \\ \gateu & }
+            = \zeta\,\tn{ \bond{G^\dagger} & \halfA{A} & \halfB{B} & \bond{G} \\ & \gateu & & }. \]
+    \end{tnmath}
+    Since $u$ is unitary, multiplying by $u^\dagger$ on the input strips the gate:
     $\overline A x\otimes y^T\overline B=G^\dagger A\otimes\zeta BG$ as tensor
     products. Both factors are nonzero because the shifted gate $v=BA$ is
-    unitary, so $\overline Ax=cG^\dagger A$ for a nonzero scalar $c$.
+    unitary, so $\overline Ax=cG^\dagger A$ for a nonzero scalar $c$,
+    \begin{tnmath}
+        \[ \tn{ \halfA{\overline A} \\ \onl{x} } = c\,\tn{ \bond{G^\dagger} & \halfA{A} }. \]
+    \end{tnmath}
     Conjugating once more gives
-    \begin{align}
-        A & =|c|^2\,(G^TG^\dagger)\,A\,(x^\dagger x^T)=|c|^2ss'\,A,
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \halfA{A} } = |c|^2\,\tn{ \bond{G^T} & \bond{G^\dagger} & \halfA{A} \\ & & \onl{x^\dagger} \\ & & \onl{x^T} } = |c|^2ss'\,\tn{ \halfA{A} }, \]
+    \end{tnmath}
     using $G^T=s'G$ and $x^T=sx$. Since $A\neq0$, $|c|^2ss'=1$, hence $s=s'$.
 \end{proof}
 
@@ -3384,7 +3512,13 @@
 \begin{proof}
     \leanok
     Summing the second simplicity identity over the diagonal letters gives
-    $\mathbb E^2=\mathbb E|\rho)(\Id|\mathbb E$. Since $\rho$ is a fixed point,
+    $\mathbb E^2=\mathbb E|\rho)(\Id|\mathbb E$:
+    \begin{tnmath}
+        \[ \frac1{d^2}\,\tn[trace=y]{ \overline{\mathcal U} & \overline{\mathcal U} \\ \mathcal U & \mathcal U }
+            = \frac1{d^2}\,\tn[trace=y]{ \overline{\mathcal U} & \rho) & ( & \overline{\mathcal U} \\ \mathcal U & & & \mathcal U }
+            = \tn{ \rho) & ( \\ & }. \]
+    \end{tnmath}
+ Since $\rho$ is a fixed point,
     $\mathbb E|\rho)(\Id|=|\rho)(\Id|$, and since $\mathbb E$ commutes with
     its stabilized power $|\rho)(\Id|$, also $|\rho)(\Id|\mathbb E=|\rho)(\Id|$.
 \end{proof}
@@ -3404,8 +3538,12 @@
 \begin{proof}
     \leanok
     The entries of the double layer give
-    $\sum_{a,b}\overline{\mathcal W^{ab}_{pq}}\mathcal W^{ab}_{\beta\alpha}
-        =d\,\rho_{\beta p}\delta_{\alpha q}$; expanding the trace and summing
+    \begin{tnmath}
+        \[ \sum_{a,b}\overline{\mathcal W^{ab}_{pq}}\,\mathcal W^{ab}_{\beta\alpha}
+            = \tn[trace=y]{ \overline{\mathcal W} : left=p, right=q \\ \mathcal W : left=\beta, right=\alpha }
+            = d\,\tn[left={p,\beta}, right={q,\alpha}]{ \rho) & ( \\ & } = d\,\rho_{\beta p}\delta_{\alpha q}; \]
+    \end{tnmath}
+    expanding the trace and summing
     gives the identity.
 \end{proof}
 

@@ -7,6 +7,20 @@ The following identities put the four physical output coordinates of
 in the ordered pair coordinates of
 \cite[equations~\textup{locMarg}, \textup{bruleU}, \textup{bruleV},
     lines~980--1008]{SchumacherWerner2004QCA}.
+The lines of dimension $\ell$ are orange and those of dimension $r$ blue; outputs stand above and inputs below.
+
+\begin{tntensors}
+    \tndeclare{u}{gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndeclare{u^\dagger}{gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{v}{gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndeclare{v^\dagger}{gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+    \tndeclare{A}{gate, wide=2, gray}
+    \tndeclare{K}{gate, wide=2, red, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{E_{i_1j_1}}{gate, red, physical[orange, heavy]}
+    \tndeclare{E_{i_2j_2}}{gate, red, physical[blue, heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+\end{tntensors}
 
 \begin{lemma}[Products in disjoint bipartite coordinates]
     \label{lem:qca_bipartite_kronecker_product}
@@ -46,12 +60,13 @@ in the ordered pair coordinates of
     \uses{def:mpu_two_site_open_three_block}
     Put $K=uAu^\dagger$, with its indices ordered as $(\ell,r)$.
     The four-site output matrix of the supplied standard form is
-    \begin{align}
-        \sum_{i,j}K_{ij}
-        \bigl[v(1_r\otimes E_{i_1j_1})v^\dagger\bigr]
-        \otimes
-        \bigl[v(E_{i_2j_2}\otimes 1_\ell)v^\dagger\bigr].
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ v & & v & \\ \liner & K & & \linel \\ v^\dagger & & v^\dagger & }
+             & = \sum_{i,j}K_{ij}\,\tn{ v & & v & \\ \liner & E_{i_1j_1} & E_{i_2j_2} & \linel \\ v^\dagger & & v^\dagger & } \\
+             & = \sum_{i,j}K_{ij} \bigl[v(1_r\otimes E_{i_1j_1})v^\dagger\bigr] \otimes \bigl[v(E_{i_2j_2}\otimes 1_\ell)v^\dagger\bigr].
+        \end{align*}
+    \end{tnmath}
     Both shifted gates have intermediate order $(r,\ell)$. This identity
     uses no unitarity hypothesis.
 \end{lemma}
@@ -92,7 +107,12 @@ in the ordered pair coordinates of
         =\tau_t\bigl(\iota_{\{-1,0\},\{1,2\}}
         (\mathcal O_{u,v}(A))\bigr),
     \end{align}
-    where $\mathcal O_{u,v}(A)$ is the four-site matrix above and $\iota$
+    where
+    \begin{tnmath}
+        \[ \mathcal O_{u,v}(A) = \tn{ v & & v & \\ \liner & u & & \linel \\ \liner & A & & \linel \\ \liner & u^\dagger & & \linel \\
+            v^\dagger & & v^\dagger & } \]
+    \end{tnmath}
+    is the four-site matrix above and $\iota$
     uses the increasing physical coordinates of each pair. Identification
     with the completed action on the twice-blocked chain is a further step.
 \end{lemma}

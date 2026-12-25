@@ -83,9 +83,28 @@ Theorem~\ref{thm:mpu_bounded_simple_blocking}.
 
 \section{The matrix product unitary condition}
 
+\begin{tntensors}
+    \tndeclare{\mathcal U,\mathcal U^\sharp}{mpo, gray}
+    \tndeclare{\mathcal V,\mathcal V^\sharp}{mpo, blue}
+    \tndeclare{\mathcal W}{mpo, gray}                       % the double layer has bond[double]
+    \tndeclare{E,R}{matrix, gray}
+    \tndeclare{X,X_0,X_1,X_{N-1},\sigma_\alpha}{gate, yellow}
+    \tndeclare{S_\alpha}{matrix, orange}
+    \tndeclare{\rho,\rho^{\mathsf T},\Phi,a,b}{matrix, red}  % vectors of the doubled bond, at a bend
+\end{tntensors}
 Let $\mathcal U=\{U^{ij}\}_{i,j=0}^{d-1}$ be a matrix product operator tensor of
 bond dimension $D$, and write $U^{(N)}$ for the periodic operator obtained by
-closing a chain of $N$ copies of $\mathcal U$.
+closing a chain of $N$ copies of $\mathcal U$:
+\begin{tnmath}
+    \[ U^{(N)}_{\sigma,\tau} = \tr\bigl(\mathcal U^{\sigma_1\tau_1}\cdots\mathcal U^{\sigma_N\tau_N}\bigr)
+        = \tn[trace]{ \mathcal U : up=\sigma_1, down=\tau_1 & \mathcal U : up=\sigma_2, down=\tau_2 & \cdots & \mathcal U : up=\sigma_N, down=\tau_N }. \]
+\end{tnmath}
+The upper leg of $\mathcal U$ is the output index~$i$, the lower leg the input index~$j$, and in a product of operators the
+first factor stands above. The physical adjoint $(\mathcal U^\sharp)^{ij}=\overline{\mathcal U^{ji}}$ of
+Definition~\ref{def:mpdo_physical_adjoint} is the tensor of the adjoint operators:
+$(\mathcal U^\sharp)^{(N)}=(U^{(N)})^\dagger$ (Lemma~\ref{thm:mpu_physical_adjoint_identities}). A vector of a doubled bond
+space stands at the bend that joins the two bonds. A matrix~$\rho$ at a bend on the right has its row index on the upper
+bond, and a bare bend is the identity.
 
 \begin{lemma}[Unitarity under simultaneous reindexing]
     \label{thm:mpu_reindex_unitary}
@@ -113,7 +132,12 @@ closing a chain of $N$ copies of $\mathcal U$.
     \leanok
     \uses{def:mpo_family}
     The tensor $\mathcal U$ generates matrix product unitaries if $U^{(N)}$ is
-    unitary for every integer $N>1$.  In \cite[Section~III, equation~(10)]{Cirac2017MPU}, this property defines the matrix product unitary
+    unitary for every integer $N>1$:
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = \tn{ | & | & \cdots & | } \qquad\text{for all } N>1. \]
+    \end{tnmath}
+    In \cite[Section~III, equation~(10)]{Cirac2017MPU}, this property defines the matrix product unitary
     condition.
 \end{definition}
 
@@ -166,36 +190,17 @@ closing a chain of $N$ copies of $\mathcal U$.
     % Source: the chapter's Example 4.9 (not in arXiv:1703.09188).
 \end{example}
 
-\begin{center}
-    % Formula: U^{(N)}_{\sigma,\tau}=\tr(\mathcal U^{\sigma_1\tau_1}\cdots
-    % \mathcal U^{\sigma_N\tau_N}), the periodic operator whose unitarity for
-    % every N>1 is the condition of this definition
-    % (\cite[Section~III, equation~(10)]{Cirac2017MPU}).
-    % Ink-to-index map: one row of N copies of the tensor; the upper legs carry
-    % the output indices \sigma_1,\ldots,\sigma_N and the lower legs the input
-    % indices \tau_1,\ldots,\tau_N.
-    % Contraction set: every horizontal virtual bond, including the return bond
-    % closing the ring.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | physical-up=N |
-    % physical-down=N); the dots cell abbreviates the omitted sites.
-    \tenkzkernel
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{\mathcal U} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{\mathcal U} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{\mathcal U}
-    \end{tenkz}
-\end{center}
-
 \begin{lemma}[First matrix product unitarity equation]
     \label{lem:mpu_mul_adjoint}
     \lean{MPOTensor.IsMPU.mpo_mul_conjTranspose_mpo}
     \leanok
     \uses{def:mpu}
     If $\mathcal U$ generates matrix product unitaries and $N>1$, then
-    \begin{align}
-        U^{(N)}\bigl(U^{(N)}\bigr)^\dagger & = \Id.
-    \end{align}
+    \begin{tnmath}
+        \[ U^{(N)}\bigl(U^{(N)}\bigr)^\dagger
+            = \tn[trace]{ \mathcal U & \mathcal U & \cdots & \mathcal U \\ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp }
+            = \tn{ | & | & \cdots & | } = \Id. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -209,9 +214,11 @@ closing a chain of $N$ copies of $\mathcal U$.
     \leanok
     \uses{def:mpu}
     If $\mathcal U$ generates matrix product unitaries and $N>1$, then
-    \begin{align}
-        \bigl(U^{(N)}\bigr)^\dagger U^{(N)} & = \Id.
-    \end{align}
+    \begin{tnmath}
+        \[ \bigl(U^{(N)}\bigr)^\dagger U^{(N)}
+            = \tn[trace]{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = \tn{ | & | & \cdots & | } = \Id. \]
+    \end{tnmath}
     In \cite[Section~III, equation~(12)]{Cirac2017MPU}, this identity is the displayed unitarity
     equation.
 \end{lemma}
@@ -229,38 +236,16 @@ closing a chain of $N$ copies of $\mathcal U$.
     Let $\mathcal U$ and $\mathcal V$ be matrix product unitary tensors with the
     same physical dimension.  Contracting the output index of $\mathcal U$
     with the input index of $\mathcal V$ gives a matrix product unitary tensor
-    whose periodic operator is $U^{(N)}V^{(N)}$, in that order.  In the proof of \cite[Theorem~IV.6(ii)]{Cirac2017MPU}, this is the
+    whose periodic operator is $U^{(N)}V^{(N)}$, in that order:
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal U : up=\sigma_1 & \mathcal U : up=\sigma_2 & \cdots & \mathcal U : up=\sigma_N \\
+                \mathcal V : down=\tau_1 & \mathcal V : down=\tau_2 & \cdots & \mathcal V : down=\tau_N }
+            = \bigl(U^{(N)}V^{(N)}\bigr)_{\sigma,\tau}. \]
+    \end{tnmath}
+    In the proof of \cite[Theorem~IV.6(ii)]{Cirac2017MPU}, this is the
     concatenation tensor
     $\mathcal W$.
 \end{lemma}
-
-\begin{center}
-    % Formula: the closed chain of the concatenation tensor,
-    % \sum_{\rho}U^{(N)}_{\sigma,\rho}V^{(N)}_{\rho,\tau}
-    % =\bigl(U^{(N)}V^{(N)}\bigr)_{\sigma,\tau}.
-    % Ink-to-index map: the upper row is \mathcal U with output legs \sigma_x,
-    % the lower row is \mathcal V with input legs \tau_x; each vertical leg
-    % contracts the input index of \mathcal U with the output index of
-    % \mathcal V at one site.
-    % Contraction set: the vertical legs and both periodic rows of virtual bonds.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | physical-up=N |
-    % physical-down=N); the right-hand side is mathematics.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic, bonds=none]
-        \tn[at=(1,1), name=a1, skin=mpo, ports={90:physical:$\sigma_1$, 270:physical, 180:virtual, 0:virtual}]{\mathcal U}
-        \tn[at=(1,2), name=a2, skin=mpo, ports={90:physical:$\sigma_2$, 270:physical, 180:virtual, 0:virtual}]{\mathcal U}
-        \tn[at=(1,3), name=a3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), name=a4, skin=mpo, ports={90:physical:$\sigma_N$, 270:physical, 180:virtual, 0:virtual}]{\mathcal U}
-        \tn[at=(2,1), name=b1, skin=mpo, ports={90:physical, 270:physical:$\tau_1$, 180:virtual, 0:virtual}]{\mathcal V}
-        \tn[at=(2,2), name=b2, skin=mpo, ports={90:physical, 270:physical:$\tau_2$, 180:virtual, 0:virtual}]{\mathcal V}
-        \tn[at=(2,3), name=b3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,4), name=b4, skin=mpo, ports={90:physical, 270:physical:$\tau_N$, 180:virtual, 0:virtual}]{\mathcal V}
-        \tnwire{a1.0}{a2.180} \tnwire{a2.0}{a3.180} \tnwire{a3.0}{a4.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{b3.180} \tnwire{b3.0}{b4.180}
-        \tnwire{a1.270}{b1.90} \tnwire{a2.270}{b2.90} \tnwire{a4.270}{b4.90}
-    \end{tenkz}
-    \quad $=\bigl(U^{(N)}V^{(N)}\bigr)_{\sigma,\tau}$
-\end{center}
 
 \begin{proof}\leanok
     \uses{def:mpu,thm:mpdo_operator_product_mpo}
@@ -276,8 +261,12 @@ closing a chain of $N$ copies of $\mathcal U$.
     \leanok
     \uses{def:mpu}
     Suppose that $\mathcal U$ generates matrix product unitaries.  For every
-    positive integer $L$, the tensor $\mathcal U^{[L]}$ obtained by blocking
-    $L$ adjacent sites also generates matrix product unitaries.  In \cite[Definition~II.5 and equation~(9)]{Cirac2017MPU}, this is the
+    positive integer $L$, the tensor obtained by blocking $L$ adjacent sites,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ \mathcal U^{[L]} }
+            = \tn{ \mathcal U & \mathcal U & \cdots & \mathcal U }\ , \]
+    \end{tnmath}
+    also generates matrix product unitaries.  In \cite[Definition~II.5 and equation~(9)]{Cirac2017MPU}, this is the
     blocking operation, and
     the proof of \cite[Proposition~III.3]{Cirac2017MPU} uses the preservation of the MPU property under
     blocking.
@@ -302,10 +291,10 @@ closing a chain of $N$ copies of $\mathcal U$.
     For an MPO tensor $\mathcal U$, let $\mathcal W$ be the double-layer
     tensor obtained by placing the physical adjoint above $\mathcal U$ and
     contracting the adjacent physical legs:
-    \begin{align}
-        \mathcal W^{ik}
-         & =\sum_j (\mathcal U^\sharp)^{ij}\otimes\mathcal U^{jk}.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal W^{ik} = \sum_j (\mathcal U^\sharp)^{ij}\otimes\mathcal U^{jk}
+            = \tn{ \mathcal U^\sharp : up=i \\ \mathcal U : down=k } = \tn[bond[double]]{ \mathcal W : up=i, down=k }. \]
+    \end{tnmath}
     The bond space of $\mathcal W$ is the product of the two original bond
     spaces.  The physical adjoint exchanges and conjugates the physical
     indices without reversing the order of the virtual chain, exactly as in
@@ -313,75 +302,18 @@ closing a chain of $N$ copies of $\mathcal U$.
     \texttt{II\_Simple2.png}).
 \end{definition}
 
-\begin{center}
-    % Formula: \mathcal W^{ik}=\sum_j(\mathcal U^\sharp)^{ij}\otimes\mathcal U^{jk},
-    % the displayed equation of this definition; compare the barred upper layer
-    % of Figures II_Simple1 and II_Simple2 of \cite{Cirac2017MPU}.
-    % Ink-to-index map: the upper box is \mathcal U^\sharp with open upper leg i,
-    % the lower box is \mathcal U with open lower leg k; the vertical leg between
-    % them is the summed index j.  On the right, the two west and the two east
-    % virtual legs of \mathcal W are the two factors of the doubled bond space.
-    % Contraction set: the vertical leg j only.
-    % Boundary signature: (virtual-west=2 | virtual-east=2 | physical-up=1 |
-    % physical-down=1) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=1, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i$, 270:physical}]{\mathcal U^\sharp} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$k$}]{\mathcal U}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[cols=1, west=open, east=open]
-        \tn[skin=mpo, wires=2,
-            ports={90:physical:$i$, 270:physical:$k$, 180@1:virtual, 180@2:virtual, 0@1:virtual, 0@2:virtual}]{\mathcal W}
-    \end{tenkz}
-\end{center}
-
 \begin{lemma}[Closed double layer]
     \label{thm:mpu_closed_double_layer}
     \lean{MPOTensor.mpo_doubleLayerTensor}
     \leanok
     \uses{def:mpu_double_layer}
     For every chain length $N$, closing the double layer gives
-    \begin{align}
-        W^{(N)} & =\bigl(U^{(N)}\bigr)^\dagger U^{(N)}.
-    \end{align}
+    \begin{tnmath}
+        \[ W^{(N)} = \tn[trace, bond[double]]{ \mathcal W & \mathcal W & \cdots & \mathcal W }
+            = \tn[trace]{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = \bigl(U^{(N)}\bigr)^\dagger U^{(N)}. \]
+    \end{tnmath}
 \end{lemma}
-
-\begin{center}
-    % Formula: W^{(N)}=\bigl(U^{(N)}\bigr)^\dagger U^{(N)}, drawn as the closed
-    % double layer; the upper row closes to (\mathcal U^\sharp)^{(N)}, which is
-    % \bigl(U^{(N)}\bigr)^\dagger by the physical-adjoint identities below.
-    % Ink-to-index map: the upper row is \mathcal U^\sharp with open upper legs
-    % \sigma_x, the lower row is \mathcal U with open lower legs \tau_x; each
-    % vertical leg is the summed middle physical index of the operator product.
-    % On the right, each \mathcal W carries the doubled bond.
-    % Contraction set: the vertical legs, the horizontal bonds of both rows and
-    % their return bonds on the left; the doubled horizontal bonds and one
-    % return bond on the right.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | physical-up=N |
-    % physical-down=N) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic, bonds=none]
-        \tn[at=(1,1), name=a1, skin=mpo, ports={90:physical:$\sigma_1$, 270:physical, 180:virtual, 0:virtual}]{\mathcal U^\sharp}
-        \tn[at=(1,2), name=a2, skin=mpo, ports={90:physical:$\sigma_2$, 270:physical, 180:virtual, 0:virtual}]{\mathcal U^\sharp}
-        \tn[at=(1,3), name=a3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(1,4), name=a4, skin=mpo, ports={90:physical:$\sigma_N$, 270:physical, 180:virtual, 0:virtual}]{\mathcal U^\sharp}
-        \tn[at=(2,1), name=b1, skin=mpo, ports={90:physical, 270:physical:$\tau_1$, 180:virtual, 0:virtual}]{\mathcal U}
-        \tn[at=(2,2), name=b2, skin=mpo, ports={90:physical, 270:physical:$\tau_2$, 180:virtual, 0:virtual}]{\mathcal U}
-        \tn[at=(2,3), name=b3, skin=dots, ports={180:virtual, 0:virtual}]{}
-        \tn[at=(2,4), name=b4, skin=mpo, ports={90:physical, 270:physical:$\tau_N$, 180:virtual, 0:virtual}]{\mathcal U}
-        \tnwire{a1.0}{a2.180} \tnwire{a2.0}{a3.180} \tnwire{a3.0}{a4.180}
-        \tnwire{b1.0}{b2.180} \tnwire{b2.0}{b3.180} \tnwire{b3.0}{b4.180}
-        \tnwire{a1.270}{b1.90} \tnwire{a2.270}{b2.90} \tnwire{a4.270}{b4.90}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{\mathcal W} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{\mathcal W} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{\mathcal W}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}\leanok
     \uses{def:mpdo_physical_adjoint,thm:mpdo_operator_product_mpo}
@@ -409,9 +341,14 @@ closing a chain of $N$ copies of $\mathcal U$.
 \begin{proof}\leanok
     \uses{def:mpu,def:mpdo_physical_adjoint,lem:mpu_mul_adjoint}
     Applying the physical adjoint twice conjugates every entry twice and
-    exchanges the physical indices twice. Closing a physical-adjoint tensor
-    exchanges the two physical configurations and conjugates the resulting
-    scalar. Hence its periodic operator is the conjugate transpose. The first
+    exchanges the physical indices twice. Closing a chain gives
+    \begin{tnmath}
+        \[ (\mathcal U^\sharp)^{(N)}_{\sigma,\tau}
+            = \tn[trace]{ \mathcal U^\sharp : up=\sigma_1, down=\tau_1 & \cdots & \mathcal U^\sharp : up=\sigma_N, down=\tau_N }
+            = \overline{\tn[trace]{ \mathcal U : up=\tau_1, down=\sigma_1 & \cdots & \mathcal U : up=\tau_N, down=\sigma_N }}
+            = \overline{\mathcal U^{(N)}_{\tau,\sigma}}, \]
+    \end{tnmath}
+    so the periodic operator is the conjugate transpose. The first
     MPU unitarity equation for $U^{(N)}$ is therefore the second unitarity
     equation for $(U^\sharp)^{(N)}$.
 \end{proof}
@@ -424,12 +361,11 @@ closing a chain of $N$ copies of $\mathcal U$.
     Order the left doubled bond as $(\alpha,\gamma)$ and the right doubled
     bond as $(\beta,\delta)$. Then the double layer whose lower tensor is
     $\mathcal U^\sharp$ has entries
-    \begin{align}
-        \mathcal W(\mathcal U^\sharp)^{ik}_{(\alpha,\gamma),(\beta,\delta)}
-         & =\sum_j
-        \mathcal U^{ij}_{\alpha,\beta}\,
-        \overline{\mathcal U^{kj}_{\gamma,\delta}}.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal W(\mathcal U^\sharp)^{ik}_{(\alpha,\gamma),(\beta,\delta)}
+            = \tn{ \mathcal U : up=i, left=\alpha, right=\beta \\ \mathcal U^\sharp : down=k, left=\gamma, right=\delta }
+            = \sum_j \mathcal U^{ij}_{\alpha,\beta}\, \overline{\mathcal U^{kj}_{\gamma,\delta}}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -458,57 +394,17 @@ closing a chain of $N$ copies of $\mathcal U$.
                      & =W^{ij}|b)(a|W^{k\ell}.
         \tag{simple2}\label{eq:mpu_simple2}
     \end{align}
+    With $a$ and $b$ at the bends which join the two bonds,
+    \begin{tnmath}
+        \[ \tn{ (a & \mathcal U^\sharp : up=i & b) \\ & \mathcal U : down=j & } = \tn{ | : up=i, down=j }, \qquad
+            \tn{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & \mathcal U : down=\ell }
+            = \tn{ \mathcal U^\sharp : up=i & b) & (a & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & & & \mathcal U : down=\ell }. \]
+    \end{tnmath}
     Thus (\ref{eq:mpu_simple1}) closes one double-layer letter to the
     physical identity, while (\ref{eq:mpu_simple2}) inserts the rank-one
     operator $|b)(a|$ between adjacent letters.  In \cite[Definition~III.2]{Cirac2017MPU}, these relations correspond to the two
     defining diagrams.
 \end{definition}
-
-\begin{center}
-    % Formula: first row (simple1), (a|W^{ij}|b)=\delta_{ij}; second row
-    % (simple2), W^{ij}W^{k\ell}=W^{ij}|b)(a|W^{k\ell}.  These are the two
-    % diagrams of \cite[Definition~III.2]{Cirac2017MPU}.
-    % Ink-to-index map: each column is one double-layer letter W, the upper box
-    % \mathcal U^\sharp with upper leg i or k and the lower box \mathcal U with
-    % lower leg j or \ell.  The labelled west cup is the vector a and the
-    % labelled east cup is the vector b of the doubled bond space.
-    % Contraction set: in simple1, the vertical middle leg and both cups; the
-    % right-hand side is the bare physical wire \delta_{ij}.  In simple2, the
-    % vertical legs and, on the left, the doubled bond between the two letters;
-    % on the right that bond is replaced by the rank-one insertion |b)(a|.
-    % Boundary signature: simple1 (virtual=0 | physical-up=1 | physical-down=1);
-    % simple2 (virtual-west=2 | virtual-east=2 | physical-up=2 |
-    % physical-down=2) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=1, bonds=none, west={cup=$a$}, east={cup=$b$}]
-        \tn[at=(1,1), name=us, skin=mpo,
-            ports={180:virtual, 0:virtual, 90:physical:$i$, 270:physical}]{\mathcal U^\sharp}
-        \tn[at=(2,1), name=u, skin=mpo,
-            ports={180:virtual, 0:virtual, 90:physical, 270:physical:$j$}]{\mathcal U}
-        \tnwire{us.270}{u.90}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-        \tn[skin=none, ports={90:physical:$i$, 270:physical:$j$}]{}
-    \end{tenkz}
-    \\[2ex]
-    \begin{tenkz}[rows={op,op}, cols=2, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i$, 270:physical}]{\mathcal U^\sharp} &
-        \tn[skin=mpo, ports={90:physical:$k$, 270:physical}]{\mathcal U^\sharp} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j$}]{\mathcal U} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$\ell$}]{\mathcal U}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op,op}, cols=1, west=open, east={cup=$b$}]
-        \tn[skin=mpo, ports={90:physical:$i$, 270:physical}]{\mathcal U^\sharp} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j$}]{\mathcal U}
-    \end{tenkz}
-    \;
-    \begin{tenkz}[rows={op,op}, cols=1, west={cup=$a$}, east=open]
-        \tn[skin=mpo, ports={90:physical:$k$, 270:physical}]{\mathcal U^\sharp} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$\ell$}]{\mathcal U}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Sequential contraction of a simple double layer]
     \label{thm:mpu_simple_closed_identity}
@@ -516,46 +412,22 @@ closing a chain of $N$ copies of $\mathcal U$.
     \leanok
     \uses{def:mpu_simple}
     If $\mathcal U$ is simple and $N>1$, then
-    \begin{align}
-        W^{(N)} & =\Id.
-    \end{align}
+    \begin{tnmath}
+        \[ W^{(N)} = \tn[trace]{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = \tn{ | & | & \cdots & | } = \Id. \]
+    \end{tnmath}
 \end{lemma}
-
-\begin{center}
-    % Formula: W^{(N)}=\Id, the closed double layer equals the identity on N
-    % sites.
-    % Ink-to-index map: each \mathcal W is one double-layer letter with output
-    % leg \sigma_x and input leg \tau_x; its horizontal bond is the doubled bond.
-    % On the right, the x-th straight wire is the Kronecker delta
-    % \delta_{\sigma_x,\tau_x}.
-    % Contraction set: the doubled horizontal bonds and the return bond on the
-    % left; nothing on the right.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | physical-up=N |
-    % physical-down=N) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{\mathcal W} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{\mathcal W} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{\mathcal W}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=4, bonds=none]
-        \tn[skin=none, ports={90:physical:$\sigma_1$, 270:physical:$\tau_1$}]{} &
-        \tn[skin=none, ports={90:physical:$\sigma_2$, 270:physical:$\tau_2$}]{} &
-        \tn[skin=dots]{} &
-        \tn[skin=none, ports={90:physical:$\sigma_N$, 270:physical:$\tau_N$}]{}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}\leanok
     \uses{def:mpu_simple}
-    Applying (\ref{eq:mpu_simple2}) sequentially between neighboring letters inserts rank-one operators at each internal bond.
-    The inserted rank-one operators split the periodic contraction into the
-    product of the one-letter contractions $(a|W^{\sigma_x\tau_x}|b)$.
-    Identity~(\ref{eq:mpu_simple1}) turns this product into
-    $\prod_x\delta_{\sigma_x,\tau_x}$, which is the matrix element of the
-    physical identity.
+    By~(\ref{eq:mpu_simple2}) the operator $|b)(a|$ may be inserted on every bond of the ring, one bond after another. The ring
+    is then a product of the one-letter contractions $(a|W^{\sigma_x\tau_x}|b)=\delta_{\sigma_x,\tau_x}$
+    of~(\ref{eq:mpu_simple1}):
+    \begin{tnmath}
+        \[ \tn[trace]{ \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \cdots & \mathcal U }
+            = \tn{ (a & \mathcal U^\sharp & b) & \cdots & (a & \mathcal U^\sharp & b) \\ & \mathcal U & & \cdots & & \mathcal U & }
+            = \tn{ | & \cdots & | }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[A simple tensor generates matrix product unitaries]
@@ -598,8 +470,13 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{proof}\leanok
     Identity~(\ref{eq:mpu_physical_adj_block}) holds entrywise since physical adjunction
-    conjugates each matrix entry without reversing the virtual word; (\ref{eq:mpu_double_layer_block})
-    follows because physical blocking commutes with the local operator product.
+    conjugates each matrix entry without reversing the virtual word, and (\ref{eq:mpu_double_layer_block})
+    is the equality of two groupings of one picture:
+    \begin{tnmath}
+        \[ \mathcal W(\mathcal U^{[L]}) = \tn[physical[heavy]]{ (\mathcal U^{[L]})^\sharp : mpo, gray \\ \mathcal U^{[L]} }
+            = \tn{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = \mathcal W(\mathcal U)^{[L]}. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Blocked double-layer diagonal is a transfer power]
@@ -628,11 +505,15 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{proof}\leanok
     \uses{thm:mpu_double_layer_blocking,thm:mpu_normalized_transfer_stabilization,thm:mpu_normalized_transfer_fin_one}
-    On one site, expanding the diagonal double-layer contraction gives the
-    transfer matrix after the stated product reindexing.  The factor
-    $d^{-1}$ is the square of the local factor $d^{-1/2}$.  Summing blocked
-    diagonal letters over words and distributing the ordered product shows
-    that normalized diagonals turn blocking into powers.  Simultaneous
+    On one site, the normalized diagonal of the double layer is the
+    transfer matrix after the stated product reindexing, where the factor
+    $d^{-1}$ is the square of the local factor $d^{-1/2}$.  On a block the closed physical legs are summed over words, and
+    \begin{tnmath}
+        \[ \tn[bond[double]]{ E } = \frac1d\,\tn[trace=y]{ \mathcal U^\sharp \\ \mathcal U }, \qquad
+            \frac1{d^L}\,\tn[trace=y]{ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp \\ \mathcal U & \mathcal U & \cdots & \mathcal U }
+            = \tn[bond[double]]{ E & E & \cdots & E }. \]
+    \end{tnmath}
+    Simultaneous
     reindexing preserves multiplication, giving the displayed formula.
     Stabilization of the transfer matrix gives the final rank-one specialization.
 \end{proof}
@@ -650,11 +531,10 @@ closing a chain of $N$ copies of $\mathcal U$.
     be its normalized physical diagonal.  Here and in the two diagonal-tail
     identities below, scalar inverses are the totalized complex-field inverses,
     so $0^{-1}=0$.  For every $K\geq0$,
-    \begin{align}
-        R^K
-         & =d^{-K}\sum_{\tau\in\{0,\ldots,d-1\}^K}
-        W^{\tau_0\tau_0}\cdots W^{\tau_{K-1}\tau_{K-1}}.
-    \end{align}
+    \begin{tnmath}
+        \[ R^K = d^{-K}\sum_{\tau\in\{0,\ldots,d-1\}^K} W^{\tau_0\tau_0}\cdots W^{\tau_{K-1}\tau_{K-1}}
+            = d^{-K}\,\tn[trace=y]{ \mathcal W & \mathcal W & \cdots & \mathcal W }. \]
+    \end{tnmath}
     At $K=0$, the word product is the identity matrix.  In \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU}, this identity provides the algebraic
     diagonal-tail expansion for the source-factor
     networks.
@@ -690,20 +570,19 @@ closing a chain of $N$ copies of $\mathcal U$.
     $\{\sigma_0,\sigma_\alpha\}$ of the physical matrix algebra and virtual
     matrices $E,S_\alpha$ such that $\sigma_0=\Id$ and, for every nonzero
     index $\alpha$, $\tr(\sigma_\alpha)=0$, while
-    \begin{align}
-        \mathcal W & =E\otimes\Id+
-        \sum_{\alpha\ne0}S_\alpha\otimes\sigma_\alpha.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[bond[double]]{ \mathcal W } = \tn[bond[double]]{ E }\otimes\tn{ | }
+            + \sum_{\alpha\ne0}\,\tn[bond[double]]{ S_\alpha }\otimes\tn{ \sigma_\alpha }, \qquad
+            \mathcal W = E\otimes\Id+\sum_{\alpha\ne0}S_\alpha\otimes\sigma_\alpha. \]
+    \end{tnmath}
     Here $E$ is the normalized physical diagonal.  Equivalently, contraction
     against a physical matrix $X$ separates as
-    \begin{align}
-        \operatorname{contr}_{\rm phys}(\mathcal W,X)
-         & =\tr(X)E+R_{\mathcal W}(X),      \\
-        R_{\mathcal W}(X)
-         & =\operatorname{contr}_{\rm phys}
-        \left(\mathcal W,
-        X-\frac{\tr(X)}d\Id\right),
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \operatorname{contr}_{\rm phys}(\mathcal W,X) &= \tn[trace=y, bond[double]]{ \mathcal W \\ X } = \tr(X)E+R_{\mathcal W}(X), \\
+            R_{\mathcal W}(X) &= \operatorname{contr}_{\rm phys}\left(\mathcal W, X-\frac{\tr(X)}d\Id\right),
+        \end{align*}
+    \end{tnmath}
     where the second physical argument is traceless.  In \cite[Proposition~III.3(ii)]{Cirac2017MPU} (equation~\texttt{WIsom}), this is the isometric
     decomposition.
 \end{lemma}
@@ -727,19 +606,19 @@ closing a chain of $N$ copies of $\mathcal U$.
     \uses{def:mpu,def:mpu_double_layer}
     Suppose a length-$N$ closed tensor equals the physical identity.  For
     arbitrary physical matrices $X_0,\ldots,X_{N-1}$,
-    \begin{align}
-        \tr\!\left(\prod_{k=0}^{N-1}
-        \operatorname{contr}_{\rm phys}(\mathcal W,X_k)\right)
-         & =\prod_{k=0}^{N-1}\tr(X_k).
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left(\prod_{k=0}^{N-1}\operatorname{contr}_{\rm phys}(\mathcal W,X_k)\right)
+            = \tn[trace=xy]{ \mathcal W & \mathcal W & \cdots & \mathcal W \\ X_0 & X_1 & \cdots & X_{N-1} } = \prod_{k=0}^{N-1}\tr(X_k). \]
+    \end{tnmath}
     In particular this applies to the double layer of an MPU whenever $N>1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding each contraction and distributing the ordered product shows that the closed
-    tensor coefficient is a Kronecker delta between the two physical words,
-    so only equal words survive.  The remaining independent diagonal sums
-    factor into the product of the physical traces.
+    The ring of $N$ tensors $\mathcal W$ is the physical identity, so each $X_k$ is closed by itself:
+    \begin{tnmath}
+        \[ \tn[trace=xy]{ \mathcal W & \mathcal W & \cdots & \mathcal W \\ X_0 & X_1 & \cdots & X_{N-1} }
+            = \tn[trace=y]{ | & | & \cdots & | \\ X_0 & X_1 & \cdots & X_{N-1} }. \]
+    \end{tnmath}
 \end{proof}
 
 % Resolved local correction: docs/paper-gaps/mpu_one_letter_mixed_residual_trace.tex
@@ -1114,10 +993,11 @@ closing a chain of $N$ copies of $\mathcal U$.
     Let $\mathcal U$ be an MPU of positive physical and bond dimensions, and
     let $\mathcal A$ be its double-layer algebra.  The normalized diagonal $E$
     has trace one.  Every nonempty word satisfies
-    \begin{align}
-        \tr\bigl(W^{i_1j_1}\cdots W^{i_Nj_N}\bigr)
-         & =\prod_{q=1}^{N}\delta_{i_qj_q}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\bigl(W^{i_1j_1}\cdots W^{i_Nj_N}\bigr)
+            = \tn[trace]{ \mathcal U^\sharp : up=i_1 & \cdots & \mathcal U^\sharp : up=i_N \\ \mathcal U : down=j_1 & \cdots & \mathcal U : down=j_N }
+            = \prod_{q=1}^{N}\delta_{i_qj_q}. \]
+    \end{tnmath}
     Consequently $\tr(ab)=\tr(a)\tr(b)$ for all $a,b\in\mathcal A$.
 \end{lemma}
 
@@ -1180,9 +1060,12 @@ closing a chain of $N$ copies of $\mathcal U$.
     letter of length $D^2$ as $\delta_{IJ}p+t_{IJ}$ with $t_{IJ}$ in the
     three-form subspace of $p$ and $\mathcal N$.  The three-form contraction
     identity $t\,t'=t\,p\,t'$ and $p^2=p$ give
-    \begin{align}
-        W^{IJ}W^{KL} & =W^{IJ}\,|\rho)(\Phi|\,W^{KL}.
-    \end{align}
+    \begin{tnmath}
+        \[ W^{IJ}W^{KL}
+            = \tn[physical[heavy]]{ \mathcal U^\sharp : up=I & \mathcal U^\sharp : up=K \\ \mathcal U : down=J & \mathcal U : down=L }
+            = \tn[physical[heavy]]{ \mathcal U^\sharp : up=I & \rho) & (\Phi & \mathcal U^\sharp : up=K \\ \mathcal U : down=J & & & \mathcal U : down=L }
+            = W^{IJ}\,|\rho)(\Phi|\,W^{KL}. \]
+    \end{tnmath}
     MPU unitarity then gives the one-letter contraction with the same
     boundary vectors, and simplicity persists at every later blocking.
 \end{proof}
@@ -1246,12 +1129,14 @@ closing a chain of $N$ copies of $\mathcal U$.
     Let $d>0$, let $\mathcal U$ be an MPU, and let $K\geq0$.  For
     $p,q\in\Fin d\times\Fin d$, separate the first two input sites from a
     common input tail $\tau\in\Fin K\to\Fin d$.  Then
-    \begin{align}
-        d^{-K}\sum_{\tau}\sum_{\eta}
-        \overline{U^{(K+2)}_{\eta,(p,\tau)}}
-        U^{(K+2)}_{\eta,(q,\tau)}
-         & =\delta_{p,q}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            d^{-K}\sum_{\tau}\sum_{\eta} \overline{U^{(K+2)}_{\eta,(p,\tau)}}\, U^{(K+2)}_{\eta,(q,\tau)}
+             & = d^{-K}\,\tn[trace]{ \mathcal U^\sharp : up=p_1 & \mathcal U^\sharp : up=p_2 & \mathcal U^\sharp : up=@x & \cdots & \mathcal U^\sharp : up=@y \\
+                \mathcal U : down=q_1 & \mathcal U : down=q_2 & \mathcal U : down=@x & \cdots & \mathcal U : down=@y } \\
+             & = \delta_{p,q}.
+        \end{align*}
+    \end{tnmath}
     The global contraction is the input-first unitarity
     $(U^{(K+2)})^\dagger U^{(K+2)}=\Id$.  In \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU}, this identity provides the input-oriented tail
     contraction supporting the network
@@ -1293,16 +1178,16 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{proof}\leanok
     \uses{lem:mpu_blocking,lem:mpu_adjoint_mul,thm:mpu_closed_double_layer,thm:mpu_double_layer_blocking}
-    First suppose vectors $a,b$ satisfy the rank-one insertion identity
-    \begin{align}
-        W^{ij}W^{k\ell} & =W^{ij}|b)(a|W^{k\ell}.
-    \end{align}
-    With $x_{ij}=(a|W^{ij}|b)$, applying this identity around the constant
-    two-site and three-site words, and then using MPU unitarity, gives
-    \begin{align}
-        x_{ij}^2 & =\delta_{ij}, \\
-        x_{ij}^3 & =\delta_{ij}.
-    \end{align}
+    First suppose vectors $a,b$ satisfy the rank-one insertion identity $W^{ij}W^{k\ell}=W^{ij}|b)(a|W^{k\ell}$. With
+    $x_{ij}=(a|W^{ij}|b)$, the insertion on every bond of the constant rings of two and of three sites, and MPU unitarity, give
+    \begin{tnmath}
+        \begin{align*}
+            x_{ij}^2 &= \tn{ (a & \mathcal U^\sharp : up=i & b) & (a & \mathcal U^\sharp : up=i & b) \\ & \mathcal U : down=j & & & \mathcal U : down=j & }
+            = \tn[trace]{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=i \\ \mathcal U : down=j & \mathcal U : down=j } = \delta_{ij}, \\
+            x_{ij}^3 &= \tn[trace]{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=i \\ \mathcal U : down=j & \mathcal U : down=j & \mathcal U : down=j }
+            = \delta_{ij}.
+        \end{align*}
+    \end{tnmath}
     Hence $x_{ii}=1$, while $x_{ij}=0$ for $i\ne j$, so the same vectors obey
     the one-letter contraction $(a|W^{ij}|b)=\delta_{ij}$.
 
@@ -1311,11 +1196,16 @@ closing a chain of $N$ copies of $\mathcal U$.
     for $W^{K,L}$.  Applying the length-$k$ rank-one insertion identity to the suffixes
     $I_+=(i_1,\ldots,i_k)$, $J_+=(j_1,\ldots,j_k)$ and the prefixes
     $K_-=(k_0,\ldots,k_{k-1})$, $L_-=(\ell_0,\ldots,\ell_{k-1})$ gives
-    \begin{align}
-        W^{I,J}W^{K,L}
-         & =W^{i_0j_0}\bigl(W^{I_+,J_+}W^{K_-,L_-}\bigr)W^{k_k\ell_k} \\
-         & =W^{I,J}|b)(a|W^{K,L}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            W^{I,J}W^{K,L}
+             & = \tn{ \mathcal U^\sharp : up=i_0 & \mathcal U^\sharp : up[heavy]=I_+ & \mathcal U^\sharp : up[heavy]=K_- & \mathcal U^\sharp : up=k_k \\
+                \mathcal U : down=j_0 & \mathcal U : down[heavy]=J_+ & \mathcal U : down[heavy]=L_- & \mathcal U : down=\ell_k } \\
+             & = \tn{ \mathcal U^\sharp : up=i_0 & \mathcal U^\sharp : up[heavy]=I_+ & b) & (a & \mathcal U^\sharp : up[heavy]=K_- & \mathcal U^\sharp : up=k_k \\
+                \mathcal U : down=j_0 & \mathcal U : down[heavy]=J_+ & & & \mathcal U : down[heavy]=L_- & \mathcal U : down=\ell_k }
+            = W^{I,J}|b)(a|W^{K,L}.
+        \end{align*}
+    \end{tnmath}
     Thus the length-$(k+1)$ block has the same insertion vectors, and the
     two- and three-site argument gives their one-letter contraction.  Induction
     on $k'-k$ proves the claim.
@@ -1366,15 +1256,19 @@ closing a chain of $N$ copies of $\mathcal U$.
 
 \begin{proof}\leanok
     \uses{def:mpu_simple}
-    For the boundary vectors $a,b$ from simplicity and $R=|b)(a|$, expanding
-    the normalized diagonal as the average of the diagonal letters, the two
-    defining simple contractions give
-    \begin{align}
-        W^{ij} E W^{k\ell} & =W^{ij}W^{k\ell}.
-    \end{align}
-    Indeed, insert $R$ on both sides of each diagonal letter; its middle
-    sandwich is $R W^{qq}R=R$ by the first contraction, and the normalized sum
-    contains $d$ equal terms.  The same identity makes
+    Let $a,b$ be the boundary vectors from simplicity. By~(\ref{eq:mpu_simple2}) the operator $|b)(a|$ may be inserted on both
+    sides of a diagonal letter, and by~(\ref{eq:mpu_simple1}) the letter then leaves a closed physical line, which is $d$:
+    \begin{tnmath}
+        \begin{align*}
+            W^{ij}EW^{k\ell}
+             & = \frac1d\,\tn{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=@x & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & \mathcal U : down=@x & \mathcal U : down=\ell }
+            = \frac1d\,\tn{ \mathcal U^\sharp : up=i & b) & (a & \mathcal U^\sharp : up=@x & b) & (a & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & & & \mathcal U : down=@x & & & \mathcal U : down=\ell } \\
+             & = \tn{ \mathcal U^\sharp : up=i & b) & (a & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & & & \mathcal U : down=\ell }
+            = \tn{ \mathcal U^\sharp : up=i & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & \mathcal U : down=\ell }
+            = W^{ij}W^{k\ell}.
+        \end{align*}
+    \end{tnmath}
+    The same identity makes
     $W^{ij}E^N=W^{ij}E$ for every $N>0$.  Hence
     \begin{align}
         W^{ij}E^J W^{k\ell} & =W^{ij}W^{k\ell}.
@@ -1421,12 +1315,14 @@ closing a chain of $N$ copies of $\mathcal U$.
         R^J & =\lvert\rho)(\Phi\rvert,
     \end{align}
     then, for all physical indices $i,j,k,\ell$,
-    \begin{align}
-        W^{ij}\lvert\rho)(\Phi\rvert W^{k\ell}
-        =d^{-J}\sum_{\tau\in\{0,\ldots,d-1\}^J}
-        W^{ij}W^{\tau_0\tau_0}\cdots
-        W^{\tau_{J-1}\tau_{J-1}}W^{k\ell}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            W^{ij}\lvert\rho)(\Phi\rvert W^{k\ell}
+             & = \tn{ \mathcal U^\sharp : up=i & \rho) & (\Phi & \mathcal U^\sharp : up=k \\ \mathcal U : down=j & & & \mathcal U : down=\ell }
+            = d^{-J}\,\tn[bond[double]]{ \mathcal W : up=i, down=j & \mathcal W : trace & \cdots & \mathcal W : trace & \mathcal W : up=k, down=\ell } \\
+             & = d^{-J}\sum_{\tau\in\{0,\ldots,d-1\}^J} W^{ij}W^{\tau_0\tau_0}\cdots W^{\tau_{J-1}\tau_{J-1}}W^{k\ell}.
+        \end{align*}
+    \end{tnmath}
     In \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU}, this expression is the exact diagonal-word tail between the two retained
     letters.
 \end{lemma}
@@ -1451,12 +1347,11 @@ closing a chain of $N$ copies of $\mathcal U$.
          & =W^{ij}\lvert\rho)(\Phi\rvert W^{k\ell}
     \end{align}
     for all physical indices.  Then
-    \begin{align}
-        W^{ij}W^{k\ell}
-        =d^{-J}\sum_{\tau\in\{0,\ldots,d-1\}^J}
-        W^{ij}W^{\tau_0\tau_0}\cdots
-        W^{\tau_{J-1}\tau_{J-1}}W^{k\ell}.
-    \end{align}
+    \begin{tnmath}
+        \[ W^{ij}W^{k\ell}
+            = d^{-J}\,\tn[bond[double]]{ \mathcal W : up=i, down=j & \mathcal W : trace & \cdots & \mathcal W : trace & \mathcal W : up=k, down=\ell }
+            = d^{-J}\sum_{\tau\in\{0,\ldots,d-1\}^J} W^{ij}W^{\tau_0\tau_0}\cdots W^{\tau_{J-1}\tau_{J-1}}W^{k\ell}. \]
+    \end{tnmath}
     Thus the rank-one insertion and its stabilized transfer power occur in
     one aligned network, as required in \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU} for the two-letter
     contraction.
@@ -1477,9 +1372,9 @@ closing a chain of $N$ copies of $\mathcal U$.
     For every MPU of positive physical and bond dimensions there are normalized
     left and right fixed vectors $\Phi$ and $\rho$ of the transfer matrix such
     that the unblocked double layer satisfies
-    \begin{align}
-        (\Phi|W^{ij}|\rho) & =\delta_{ij}.
-    \end{align}
+    \begin{tnmath}
+        \[ (\Phi|W^{ij}|\rho) = \tn{ (\Phi & \mathcal U^\sharp : up=i & \rho) \\ & \mathcal U : down=j & } = \delta_{ij}. \]
+    \end{tnmath}
     The unblocked tensor need not satisfy the rank-one insertion identity.
 \end{lemma}
 
@@ -1814,6 +1709,32 @@ Singular-value decompositions of a matrix product unitary tensor in
 Section~III of \cite{Cirac2017MPU} rely on two cut matrices. Write
 $\mathcal U^i_{j,\alpha,\beta}$ for the entries of the tensor, where $i,j$ are
 physical indices and $\alpha,\beta$ are auxiliary indices.
+In the pictures below everything that belongs to the first matrix is blue and everything that belongs to the second one is
+orange; the coloured lines carry the new indices, of ranges $r$ and~$\ell$, and the straight side of a triangle is that of its
+two old indices.
+
+\begin{tntensors}
+    \tntype{outputright}{up, right, down}[tri-right]
+    \tntype{outputleft}{up, left, down}[tri-left]
+    \tndeclare{\mathcal U,\mathcal U^\sharp}{mpo, gray}
+    \tndeclare{\mathcal V,\mathcal V^\sharp}{mpo, blue}
+    \tndeclare{E}{matrix, gray}
+    % first matrix: X_1 (output, right bond), Y_1 (left bond, input)
+    \tndeclare{X_1,V_1^\dagger}{outputright, blue, down[blue, heavy]}
+    \tndeclare{X_1^\dagger,V_1}{outputright, blue, up[blue, heavy]}
+    \tndeclare{Y_1}{outputleft, blue, up[blue, heavy]}
+    \tndeclare{Y_1^\dagger,Z_1}{outputleft, blue, down[blue, heavy]}
+    % second matrix: X_2 (left bond, output), Y_2 (input, right bond)
+    \tndeclare{X_2}{outputleft, orange, down[orange, heavy]}
+    \tndeclare{X_2^\dagger}{outputleft, orange, up[orange, heavy]}
+    \tndeclare{Y_2}{outputright, orange, up[orange, heavy]}
+    \tndeclare{Y_2^\dagger,Z_2}{outputright, orange, down[orange, heavy]}
+    \tndeclare{\rho,\rho^{\mathsf T},\Phi,a,b,a',b'}{matrix, red}
+    % the gates; the two upper or lower legs of one gate differ, so they are words
+    \tndefine{\gateu}{u : gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndefine{\gatev}{v : gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndefine{\gatevdag}{v^\dagger : gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+\end{tntensors}
 
 \begin{definition}[First matrix associated to a Matrix Product Unitary tensor]
     \label{def:mpu_source_matrix_one}
@@ -1827,10 +1748,11 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     The matrix $M_1$ is obtained by combining the upper physical index with the
     right auxiliary index, and the left auxiliary index with the lower physical
     index. Thus
-    \begin{align}
-        (M_1)_{(i,\beta),(\alpha,j)}
-         & = \mathcal U^i_{j,\alpha,\beta}.
-    \end{align}
+    \begin{tnmath}
+        \[ (M_1)_{(i,\beta),(\alpha,j)} = \mathcal U^i_{j,\alpha,\beta}
+            = \tn{ \mathcal U : up=i, down=j, left=\alpha, right=\beta \\ : cut, blue \on (.7,1.3)..(1.3,.7) }, \]
+    \end{tnmath}
+    where the dashed line separates the row index from the column index.
     Reindexing the row and column indices along the standard product
     enumerations gives a matrix $\widetilde M_1$ indexed by
     $\{0,\ldots,dD-1\}\times\{0,\ldots,Dd-1\}$. Its entries are obtained by
@@ -1852,10 +1774,10 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     The matrix $M_2$ is obtained by combining the left auxiliary index with the
     upper physical index, and the lower physical index with the right auxiliary
     index. Thus
-    \begin{align}
-        (M_2)_{(\alpha,i),(j,\beta)}
-         & = \mathcal U^i_{j,\alpha,\beta}.
-    \end{align}
+    \begin{tnmath}
+        \[ (M_2)_{(\alpha,i),(j,\beta)} = \mathcal U^i_{j,\alpha,\beta}
+            = \tn{ \mathcal U : up=i, down=j, left=\alpha, right=\beta \\ : cut, orange \on (.7,.7)..(1.3,1.3) }. \]
+    \end{tnmath}
     Reindexing the row and column indices along the standard product
     enumerations gives a matrix $\widetilde M_2$ indexed by
     $\{0,\ldots,Dd-1\}\times\{0,\ldots,dD-1\}$. Its entries are obtained by
@@ -1905,10 +1827,14 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{proof}\leanok
     \uses{def:mpdo_physical_adjoint,def:mpu_source_matrix_one,def:mpu_source_matrix_two}
-    Physical adjunction exchanges the upper and lower physical indices and
-    complex conjugates every entry. Under the source-cut regroupings, it also
-    exchanges rows and columns. Hence the first cut becomes the conjugate
-    transpose of the second, and conversely.
+    Physical adjunction exchanges the upper and lower physical indices and complex conjugates every entry, so
+    \begin{tnmath}
+        \[ M_1(\mathcal U^\sharp)_{(i,\beta),(\alpha,j)}
+            = \tn{ \mathcal U^\sharp : up=i, down=j, left=\alpha, right=\beta \\ : cut, blue \on (.7,1.3)..(1.3,.7) }
+            = \overline{\tn{ \mathcal U : up=j, down=i, left=\alpha, right=\beta \\ : cut, orange \on (.7,.7)..(1.3,1.3) }}
+            = \overline{M_2(\mathcal U)_{(\alpha,j),(i,\beta)}}. \]
+    \end{tnmath}
+    The same exchange of the two lines gives the second identity.
 \end{proof}
 
 \begin{definition}[Physical-pair swap]
@@ -2391,10 +2317,11 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     auxiliary dimensions $D,E$, respectively. Their independent tensor
     product $\mathcal U\boxtimes\mathcal V$ has dimensions $de$ and $DE$ and
     entries
-    \begin{align}
-        (\mathcal U\boxtimes\mathcal V)^{(i,k),(j,l)}_{(\alpha,\gamma),(\beta,\delta)}
-         & =\mathcal U^{i,j}_{\alpha,\beta}\mathcal V^{k,l}_{\gamma,\delta}.
-    \end{align}
+    \begin{tnmath}
+        \[ (\mathcal U\boxtimes\mathcal V)^{(i,k),(j,l)}_{(\alpha,\gamma),(\beta,\delta)}
+            = \mathcal U^{i,j}_{\alpha,\beta}\mathcal V^{k,l}_{\gamma,\delta}
+            = \tn{ \mathcal U : up=i, down=j, left=\alpha, right=\beta }\;\tn{ \mathcal V : up=k, down=l, left=\gamma, right=\delta }. \]
+    \end{tnmath}
     A product-valued physical configuration splits sitewise into one
     configuration for $\mathcal U$ and one for $\mathcal V$.
 \end{definition}
@@ -2439,10 +2366,10 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \uses{def:mpu_independent_tensor_product,def:mpo_family}
     For every system size $N$, the sitewise configuration bijection identifies
     the finite-size operator with
-    \begin{align}
-        (\mathcal U\boxtimes\mathcal V)^{(N)}
-         & \cong \mathcal U^{(N)}\otimes\mathcal V^{(N)}.
-    \end{align}
+    \begin{tnmath}
+        \[ (\mathcal U\boxtimes\mathcal V)^{(N)} \cong \mathcal U^{(N)}\otimes\mathcal V^{(N)}
+            = \tn[trace]{ \mathcal U & \mathcal U & \cdots & \mathcal U }\otimes\tn[trace]{ \mathcal V & \mathcal V & \cdots & \mathcal V }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2595,10 +2522,10 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     double-layer bond spaces by
     $((\alpha,\gamma),(\alpha',\gamma'))\mapsto((\alpha,\alpha'),(\gamma,\gamma'))$.
     Under this identification,
-    \begin{align}
-        W_{\mathcal U\boxtimes\mathcal V}^{(i,k)(j,\ell)}
-         & =W_{\mathcal U}^{ij}\otimes W_{\mathcal V}^{k\ell}.
-    \end{align}
+    \begin{tnmath}
+        \[ W_{\mathcal U\boxtimes\mathcal V}^{(i,k)(j,\ell)} = W_{\mathcal U}^{ij}\otimes W_{\mathcal V}^{k\ell}
+            = \tn{ \mathcal U^\sharp : up=i \\ \mathcal U : down=j }\otimes\tn{ \mathcal V^\sharp : up=k \\ \mathcal V : down=\ell }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -2627,12 +2554,11 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \uses{lem:mpu_double_layer_tensor_product,def:mpu_simple}
     By Lemma~\ref{lem:mpu_double_layer_tensor_product}, and since
     $|b\otimes b')(a\otimes a'|=|b)(a|\otimes|b')(a'|$,
-    \begin{align}
-        (a\otimes a'|W_{\mathcal U}^{ij}\otimes W_{\mathcal V}^{k\ell}
-        |b\otimes b')
-         & =(a|W_{\mathcal U}^{ij}|b)\,(a'|W_{\mathcal V}^{k\ell}|b')
-        =\delta_{ij}\delta_{k\ell}.
-    \end{align}
+    \begin{tnmath}
+        \[ (a\otimes a'|W_{\mathcal U}^{ij}\otimes W_{\mathcal V}^{k\ell}|b\otimes b')
+            = \tn{ (a & \mathcal U^\sharp : up=i & b) \\ & \mathcal U : down=j & }\;\tn{ (a' & \mathcal V^\sharp : up=k & b') \\ & \mathcal V : down=\ell & }
+            = \delta_{ij}\delta_{k\ell}. \]
+    \end{tnmath}
     The rule $(A\otimes B)(C\otimes D)=AC\otimes BD$ reduces
     (\ref{eq:mpu_simple2}) for the product to the same identity for each
     factor.
@@ -2657,25 +2583,20 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{proof}\leanok
     \uses{def:mpu_source_svd_data}
-    For the first cut, choose a compact factorization of the source matrix of
-    $\mathcal U^{[L]}$ through a space of dimension $r_L$, and split each physical
-    word of length $L+1$ into its first letter and its remaining word of length
-    $L$. For suitable rectangular matrices $A_{1,L}$ and $B_{1,L}$, the
-    successor source matrix factors as
-    \begin{align}
-        M_{1,L+1} & =A_{1,L}B_{1,L}.
-    \end{align}
+    Choose factorizations $X_1Y_1$ and $X_2Y_2$ of the two source matrices of $\mathcal U^{[L]}$ through spaces of dimension
+    $r_L$ and~$\ell_L$, and split each physical word of length $L+1$ into its first letter and its remaining word of length~$L$:
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ \mathcal U^{[L+1]} } = \tn{ \mathcal U & \mathcal U^{[L]} : up[heavy], down[heavy] }
+            = \tn{ | & X_1 : up[heavy] \\ \mathcal U & Y_1 : down[heavy] }
+            = \tn{ \mathcal U & X_2 : up[heavy] \\ | & Y_2 : down[heavy] }. \]
+    \end{tnmath}
+    The rows of the first two-row picture are the factors of $M_{1,L+1}=A_{1,L}B_{1,L}$.
     The intermediate space is $\mathbb C^d\otimes\mathbb C^{r_L}$, and hence
     \begin{align}
         \operatorname{rank}(M_{1,L+1})
          & \leq \dim\bigl(\mathbb C^d\otimes\mathbb C^{r_L}\bigr)=d r_L.
     \end{align}
-    Interchanging the upper and lower physical indices gives matrices
-    $A_{2,L}$ and $B_{2,L}$ with
-    \begin{align}
-        M_{2,L+1} & =A_{2,L}B_{2,L}.
-    \end{align}
-    This factorization passes through
+    The rows of the second one are the factors of $M_{2,L+1}=A_{2,L}B_{2,L}$. This factorization passes through
     $\mathbb C^d\otimes\mathbb C^{\ell_L}$, so
     \begin{align}
         \operatorname{rank}(M_{2,L+1})
@@ -2805,9 +2726,9 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \end{align}
     with intermediate dimensions $r$ and $\ell$, respectively. For
     $\rho\in\MN{D}$, define the compressed positive metric
-    \begin{align}
-        A & =V_1W_\rho V_1^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \[ A = V_1W_\rho V_1^\dagger = \tn{ V_1 & \rho) \\ V_1^\dagger & }. \]
+    \end{tnmath}
     The inverse square root $A^{-1/2}$, rather than $A$ itself, is the
     normalization factor used in the first weighted source factor, following the
     construction in \cite[Section~III]{Cirac2017MPU} of the weighted source factors.
@@ -2933,49 +2854,15 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_weighted_source_factors}
     The two factorizations are
-    \begin{align}
-        M_1 & =X_1Y_1, & M_2 & =X_2Y_2.
-    \end{align}
+    \begin{tnmath}
+        \[ M_1 = X_1Y_1, \quad M_2 = X_2Y_2: \qquad
+            \tn{ \mathcal U : up=i, down=j, left=\alpha, right=\beta }
+            = \tn{ X_1 : up=i, right=\beta \\ Y_1 : left=\alpha, down=j }
+            = \tn{ X_2 : up=i, left=\alpha \\ Y_2 : right=\beta, down=j }. \]
+    \end{tnmath}
     In \cite[Section~III]{Cirac2017MPU}, these identities are the two source
     decompositions.
 \end{lemma}
-
-\begin{center}
-    % Formula: M_1=X_1Y_1 and M_2=X_2Y_2, read entrywise as
-    % \mathcal U^i_{j,\alpha,\beta}=\sum_r(X_1)_{(i,\beta),r}(Y_1)_{r,(\alpha,j)}
-    % =\sum_l(X_2)_{(\alpha,i),l}(Y_2)_{l,(j,\beta)}; compare the source figure
-    % SVDforms2 of \cite[Section~III]{Cirac2017MPU}.
-    % Ink-to-index map: \mathcal U has upper leg i, lower leg j, left bond
-    % \alpha, right bond \beta.  The first cut groups (i,\beta) into X_1 and
-    % (\alpha,j) into Y_1, joined by the diagonal index of range r; the second
-    % groups (\alpha,i) into X_2 and (j,\beta) into Y_2, joined by the diagonal
-    % index of range \ell.
-    % Contraction set: the diagonal index in each factorization.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 | physical-up=1 |
-    % physical-down=1) in all three panels.
-    \tenkzkernel
-    \begin{tenkz}[cols=1, bonds=none]
-        \tn[skin=mpo, ports={90:physical:$i$, 270:physical:$j$, 180:virtual:$\alpha$, 0:virtual:$\beta$}]{\mathcal U}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire,wire}, cols=2, bonds=none]
-        \tn[at=(1,2), name=x, skin=box, label pos=w,
-            ports={90:physical:$i$, 0:virtual:$\beta$, 225:virtual}]{X_1}
-        \tn[at=(2,1), name=y, skin=box, label pos=e,
-            ports={180:virtual:$\alpha$, 270:physical:$j$, 45:virtual}]{Y_1}
-        \tnwire[name=wr]{y.45}{x.225}
-        \tnmark[form=label, label pos=nw]{midway x and y}{$r$}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire,wire}, cols=2, bonds=none]
-        \tn[at=(1,1), name=x, skin=box, label pos=e,
-            ports={90:physical:$i$, 180:virtual:$\alpha$, 315:virtual}]{X_2}
-        \tn[at=(2,2), name=y, skin=box, label pos=w,
-            ports={0:virtual:$\beta$, 270:physical:$j$, 135:virtual}]{Y_2}
-        \tnwire[name=wl]{x.315}{y.135}
-        \tnmark[form=label, label pos=ne]{midway x and y}{$l$}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}
     \leanok
@@ -3019,14 +2906,14 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_weighted_source_factors,def:mpu_source_weight}
     The left factors satisfy
-    \begin{align}
-        X_1^\dagger W_\rho X_1 & =\Id_r,
-                               & X_2^\dagger X_2 & =\Id_\ell, \\
-        \sum_{x,y}\overline{(X_1)_{x,r}}(W_\rho)_{x,y}(X_1)_{y,r'}
-                               & =\delta_{r,r'},              \\
-        \sum_{\beta,i}\overline{(X_2)_{(\beta,i),l}}(X_2)_{(\beta,i),l'}
-                               & =\delta_{l,l'}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            X_1^\dagger W_\rho X_1 &= \Id_r, & \tn{ X_1^\dagger : up=r & \rho) \\ X_1 : down=r' & }
+             & = \sum_{x,y}\overline{(X_1)_{x,r}}(W_\rho)_{x,y}(X_1)_{y,r'} = \delta_{r,r'}, \\
+            X_2^\dagger X_2 &= \Id_\ell, & \tn{ ( & X_2^\dagger : up=l \\ & X_2 : down=l' }
+             & = \sum_{\beta,i}\overline{(X_2)_{(\beta,i),l}}(X_2)_{(\beta,i),l'} = \delta_{l,l'}.
+        \end{align*}
+    \end{tnmath}
     In \cite[Section~III]{Cirac2017MPU}, these identities are the source-factor normalization conditions.
 \end{lemma}
 
@@ -3048,12 +2935,12 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \uses{def:mpu_weighted_source_factors}
     For every tensor $\mathcal U$, physical indices $p,q$, and auxiliary
     indices $a,b$,
-    \begin{align}
-        \sum_{\beta,z}
-        \overline{\mathcal U^z_{p,\beta,a}}\,
-        \mathcal U^z_{q,\beta,b}
-         & =\sum_l \overline{(Y_2)_{l,(p,a)}}(Y_2)_{l,(q,b)}.
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_{\beta,z}\overline{\mathcal U^z_{p,\beta,a}}\,\mathcal U^z_{q,\beta,b}
+            = \tn{ ( & \mathcal U^\sharp : up=p, right=a \\ & \mathcal U : down=q, right=b }
+            = \tn{ Y_2^\dagger : up=p, right=a \\ Y_2 : down=q, right=b }
+            = \sum_l \overline{(Y_2)_{l,(p,a)}}(Y_2)_{l,(q,b)}. \]
+    \end{tnmath}
     Thus the factor indexed by $(p,a)$ is starred and the factor indexed by
     $(q,b)$ is unstarred. In \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU}, this identity is the second-cut
     rotation.
@@ -3064,10 +2951,10 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 \begin{proof}
     \leanok
     \uses{def:mpu_weighted_source_factors,thm:mpu_source_factorization_entries,thm:mpu_source_factor_normalizations}
-    Substituting the entry factorization $M_2=X_2Y_2$ into the left-hand side
-    and reordering the finite sums contracts the two $X_2$ factors to
-    $X_2^\dagger X_2=\Id_\ell$, so the two source indices coincide and the
-    remaining sum is the displayed Gram matrix of $Y_2$.
+    By $M_2=X_2Y_2$ and $X_2^\dagger X_2=\Id_\ell$,
+    \begin{tnmath}
+        \[ \tn{ ( & \mathcal U^\sharp \\ & \mathcal U } = \tn{ & Y_2^\dagger \\ ( & X_2^\dagger \\ & X_2 \\ & Y_2 } = \tn{ Y_2^\dagger \\ Y_2 }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Recovery of the right source factors]
@@ -3077,20 +2964,22 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_source_weight,def:mpu_weighted_source_factors,def:mpu_source_matrix_one,def:mpu_source_matrix_two}
     The right source factors are recovered from the two source matrices by
-    \begin{align}
-        Y_1 & =X_1^\dagger W_\rho M_1,
-            & Y_2                      & =X_2^\dagger M_2.
-    \end{align}
+    \begin{tnmath}
+        \[ Y_1 = X_1^\dagger W_\rho M_1 = \tn{ X_1^\dagger & \rho) \\ \mathcal U & }, \qquad
+            Y_2 = X_2^\dagger M_2 = \tn{ ( & X_2^\dagger \\ & \mathcal U }. \]
+    \end{tnmath}
     Here $W_\rho=I_d\otimes\rho$ in the product-index order
     $(\text{upper physical},\text{right auxiliary})$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations}
-    Left multiplication of $M_1=X_1Y_1$ by $X_1^\dagger W_\rho$ and the normalization
-    $X_1^\dagger W_\rho X_1=I_r$ give the first equation; left multiplication of
-    $M_2=X_2Y_2$ by $X_2^\dagger$ together with
-    $X_2^\dagger X_2=I_\ell$ gives the second.
+    Factor $\mathcal U$ by $M_1=X_1Y_1$ and by $M_2=X_2Y_2$, and use the normalizations
+    $X_1^\dagger W_\rho X_1=I_r$ and $X_2^\dagger X_2=I_\ell$:
+    \begin{tnmath}
+        \[ \tn{ X_1^\dagger & \rho) \\ \mathcal U & } = \tn{ X_1^\dagger & \rho) \\ X_1 & \\ Y_1 & } = \tn{ Y_1 }, \qquad
+            \tn{ ( & X_2^\dagger \\ & \mathcal U } = \tn{ ( & X_2^\dagger \\ & X_2 \\ & Y_2 } = \tn{ Y_2 }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Right inverses of the source factors]
@@ -3100,9 +2989,10 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_weighted_source_factors}
     The right factors satisfy
-    \begin{align}
-        Y_1Z_1 & =\Id_r, & Y_2Z_2 & =\Id_\ell.
-    \end{align}
+    \begin{tnmath}
+        \[ Y_1Z_1 = \tn{ ( & Y_1 \\ & Z_1 } = \tn[physical[blue, heavy]]{ | } = \Id_r, \qquad
+            Y_2Z_2 = \tn{ Y_2 & ) \\ Z_2 & } = \tn[physical[orange, heavy]]{ | } = \Id_\ell. \]
+    \end{tnmath}
     In \cite[Section~III]{Cirac2017MPU}, these relations express the right-invertibility of the source factors $Y_1$ and $Y_2$.
 \end{lemma}
 
@@ -3134,56 +3024,19 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \uses{def:mpu_weighted_source_factors}
     % Leg-order audit: docs/paper-gaps/mpu_source_cut_orientation.tex.
     Given source-cut decompositions $M_1=X_1Y_1$ and $M_2=X_2Y_2$, define
-    \begin{align}
-        u_{(l,r),(i_1,i_2)}
-         & =\sum_\beta (Y_2)_{l,(i_1,\beta)}(Y_1)_{r,(\beta,i_2)},    \\
-        v_{(j_1,j_2),(r,l)}
-         & =\sum_\alpha (X_1)_{(j_1,\alpha),r}(X_2)_{(\alpha,j_2),l}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            u_{(l,r),(i_1,i_2)} &= \tn{ \gateu : up={l,r}, down={i_1,i_2} & } = \tn{ Y_2 : up=l, down=i_1 & Y_1 : up=r, down=i_2 }
+            = \sum_\beta (Y_2)_{l,(i_1,\beta)}(Y_1)_{r,(\beta,i_2)}, \\
+            v_{(j_1,j_2),(r,l)} &= \tn{ \gatev : up={j_1,j_2}, down={r,l} & } = \tn{ X_1 : up=j_1, down=r & X_2 : up=j_2, down=l }
+            = \sum_\alpha (X_1)_{(j_1,\alpha),r}(X_2)_{(\alpha,j_2),l}.
+        \end{align*}
+    \end{tnmath}
     Thus $u:\C^{d^2}\to\C^{\ell r}$ has source order $\ell\times r$,
     while $v:\C^{r\ell}\to\C^{d^2}$ has source order $r\times\ell$.
     In \cite[Section~III, equations~\texttt{uuvv}--\texttt{vdagger}]{Cirac2017MPU}, these operators are the triangle
     contractions.
 \end{definition}
-
-\begin{center}
-    % Formula: u_{(l,r),(i_1,i_2)}=\sum_\beta(Y_2)_{l,(i_1,\beta)}
-    % (Y_1)_{r,(\beta,i_2)} (left pair) and
-    % v_{(j_1,j_2),(r,l)}=\sum_\alpha(X_1)_{(j_1,\alpha),r}(X_2)_{(\alpha,j_2),l}
-    % (right pair), the two displayed equations of this definition.
-    % Ink-to-index map: in u, the upper legs are the source indices l and r
-    % and the lower legs are the physical inputs i_1,i_2; in v, the upper legs
-    % are the physical outputs j_1,j_2 and the lower legs are the source indices
-    % r and l.  The horizontal bond is the summed auxiliary index \beta in u
-    % and \alpha in v.
-    % Contraction set: the one horizontal bond in each right-hand panel.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 | up=2 | down=2) on
-    % both sides of each equation.
-    \tenkzkernel
-    \begin{tenkz}[cols=2, bonds=none]
-        \tn[at=(1,1), skin=mpo, wide=2, size=l,
-            ports={90@1:virtual:$l$, 90@2:virtual:$r$, 270@1:physical:$i_1$, 270@2:physical:$i_2$}]{u}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[cols=2, bonds=none]
-        \tn[at=(1,1), name=y2, ports={90:virtual:$l$, 270:physical:$i_1$, 0:virtual}]{Y_2}
-        \tn[at=(1,2), name=y1, ports={180:virtual, 90:virtual:$r$, 270:physical:$i_2$}]{Y_1}
-        \tnwire[name=wb]{y2.0}{y1.180}
-        \tnmark[form=label, label pos=n]{on wb 0.5}{$\beta$}
-    \end{tenkz}
-    \qquad\qquad
-    \begin{tenkz}[cols=2, bonds=none]
-        \tn[at=(1,1), skin=mpo, wide=2, size=l,
-            ports={90@1:physical:$j_1$, 90@2:physical:$j_2$, 270@1:virtual:$r$, 270@2:virtual:$l$}]{v}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[cols=2, bonds=none]
-        \tn[at=(1,1), name=x1, ports={90:physical:$j_1$, 270:virtual:$r$, 0:virtual}]{X_1}
-        \tn[at=(1,2), name=x2, ports={180:virtual, 90:physical:$j_2$, 270:virtual:$l$}]{X_2}
-        \tnwire[name=wa]{x1.0}{x2.180}
-        \tnmark[form=label, label pos=n]{on wa 0.5}{$\alpha$}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Paper-gate two-site factorization]
     \label{thm:mpu_source_gates_two_site_factorization}
@@ -3207,11 +3060,13 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_factorization_entries}
-    Expanding the periodic trace through $M_1=X_1Y_1$ and $M_2=X_2Y_2$ and
-    reordering the four scalar finite sums gives
-    \begin{align}
-        \sum_{l,r}v_{(i_1,i_2),(r,l)}\,u_{(l,r),(j_2,j_1)}.
-    \end{align}
+    Factor the first tensor by $M_1=X_1Y_1$ and the second one by $M_2=X_2Y_2$. The bond between the two sites then joins
+    $X_1$ with $X_2$, and the bond that closes the ring joins $Y_2$ with $Y_1$:
+    \begin{tnmath}
+        \[ U^{(2)}_{(i_1,i_2),(j_1,j_2)} = \tn[trace]{ \mathcal U : up=i_1, down=j_1 & \mathcal U : up=i_2, down=j_2 }
+            = \tn[trace]{ X_1 : up=i_1 & X_2 : up=i_2 \\ Y_1 : down=j_1 & Y_2 : down=j_2 }
+            = \sum_{l,r}v_{(i_1,i_2),(r,l)}\,u_{(l,r),(j_2,j_1)}. \]
+    \end{tnmath}
     Reindexing both physical configuration spaces and swapping $(l,r)$ to
     $(r,l)$ gives the matrix identity.
 \end{proof}
@@ -3225,26 +3080,28 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_source_uv,def:mpdo_two_site_blocking,thm:mpu_source_factorization_entries}
     For $q=(q_1,q_2)$ and $j=(j_1,j_2)$, the untraced two-site product is
-    \begin{align}
-        (\mathcal U^{q_1j_1}\mathcal U^{q_2j_2})_{\alpha,\gamma}
-         & =\sum_{r,l}v_{q,(r,l)}(Y_1)_{r,(\alpha,j_1)}
-        (Y_2)_{l,(j_2,\gamma)}.
-    \end{align}
+    \begin{tnmath}
+        \[ (\mathcal U^{q_1j_1}\mathcal U^{q_2j_2})_{\alpha,\gamma}
+            = \tn{ \gatev : up={q_1,q_2} & \\ Y_1 : left=\alpha, down=j_1 & Y_2 : right=\gamma, down=j_2 }
+            = \sum_{r,l}v_{q,(r,l)}(Y_1)_{r,(\alpha,j_1)}(Y_2)_{l,(j_2,\gamma)}. \]
+    \end{tnmath}
     The intermediate contraction is
-    \begin{align}
-        \sum_r v_{(q_1,q_2),(r,l)}(Y_1)_{r,(\alpha,j_1)}
-         & =\sum_\beta \mathcal U^{q_1}_{j_1,\alpha,\beta}
-        (X_2)_{(\beta,q_2),l}.
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_r v_{(q_1,q_2),(r,l)}(Y_1)_{r,(\alpha,j_1)}
+            = \tn{ \gatev : up={q_1,q_2} & \\ Y_1 : left=\alpha, down=j_1 & | : up[orange, heavy], down[orange, heavy]=l }
+            = \tn{ \mathcal U : up=q_1, left=\alpha, down=j_1 & X_2 : up=q_2, down=l }
+            = \sum_\beta \mathcal U^{q_1}_{j_1,\alpha,\beta}(X_2)_{(\beta,q_2),l}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_source_uv,thm:mpu_source_factorization_entries}
-    Unfolding $v$ as the contraction of $X_1$ with $X_2$ and contracting $X_1$
-    with $Y_1$ gives the first tensor letter, while contracting $X_2$ with
-    $Y_2$ gives the second. Reordering the finite sums proves the open product
-    identity. The concrete blocked formula follows by encoding both physical
-    pairs through $\Fin d\times\Fin d\simeq\Fin(d^2)$.
+    By the definition of $v$ and the two factorizations,
+    \begin{tnmath}
+        \[ \tn{ \gatev & \\ Y_1 & Y_2 } = \tn{ X_1 & X_2 \\ Y_1 & Y_2 } = \tn{ \mathcal U & X_2 \\ & Y_2 } = \tn{ \mathcal U & \mathcal U }. \]
+    \end{tnmath}
+    The concrete blocked formula follows by encoding both physical
+    pairs through $\Fin d\times\Fin d\simeq\Fin{d^2}$.
 \end{proof}
 
 \begin{lemma}[Open two-site factorization through $u$]
@@ -3255,21 +3112,22 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_source_uv,def:mpdo_two_site_blocking,thm:mpu_source_factorization_entries}
     The same untraced two-site product also satisfies
-    \begin{align}
-        (\mathcal U^{i_1j_1}\mathcal U^{i_2j_2})_{\alpha,\gamma}
-         & =\sum_{l,r}(X_2)_{(\alpha,i_1),l}
-        u_{(l,r),(j_1,j_2)}(X_1)_{(i_2,\gamma),r}.
-    \end{align}
+    \begin{tnmath}
+        \[ (\mathcal U^{i_1j_1}\mathcal U^{i_2j_2})_{\alpha,\gamma}
+            = \tn{ X_2 : up=i_1, left=\alpha & X_1 : up=i_2, right=\gamma \\ \gateu : down={j_1,j_2} & }
+            = \sum_{l,r}(X_2)_{(\alpha,i_1),l}u_{(l,r),(j_1,j_2)}(X_1)_{(i_2,\gamma),r}. \]
+    \end{tnmath}
     The product indices of $u$ are $(l,r)$ on the source side and
     $(j_1,j_2)$ on the physical side.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_source_uv,thm:mpu_source_factorization_entries}
-    Expanding the first tensor letter through $M_2=X_2Y_2$ and the second through
-    $M_1=X_1Y_1$ contracts $Y_2$ with $Y_1$ along the common auxiliary index to
-    give $u$. Summing the two remaining source indices gives the formula. The
-    concrete blocked identity follows by decoding its physical indices into
+    Factor the first tensor by $M_2=X_2Y_2$ and the second one by $M_1=X_1Y_1$:
+    \begin{tnmath}
+        \[ \tn{ \mathcal U & \mathcal U } = \tn{ X_2 & X_1 \\ Y_2 & Y_1 } = \tn{ X_2 & X_1 \\ \gateu & }. \]
+    \end{tnmath}
+    The concrete blocked identity follows by decoding its physical indices into
     ordered pairs.
 \end{proof}
 
@@ -3281,12 +3139,15 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     Assume $d>0$. For any MPO tensor $\mathcal U$, tail length $K$, and
     $p,q\in\Fin d\times\Fin d$, let $W$ be its double layer and let
     $E=d^{-1}\sum_i W^{ii}$ be the normalized physical diagonal. Then
-    \begin{align}
-        d^{-K}\sum_{\tau,\eta}
-        \overline{U^{(K+2)}_{\eta,(p,\tau)}}
-        U^{(K+2)}_{\eta,(q,\tau)}
-        =\tr\!\left[W^{p_1q_1}W^{p_2q_2}E^K\right].
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            d^{-K}\sum_{\tau,\eta}\overline{U^{(K+2)}_{\eta,(p,\tau)}}\,U^{(K+2)}_{\eta,(q,\tau)}
+             & = d^{-K}\,\tn[trace]{ \mathcal U^\sharp : up=p_1 & \mathcal U^\sharp : up=p_2 & \mathcal U^\sharp : up=@x & \cdots & \mathcal U^\sharp : up=@y \\
+                \mathcal U : down=q_1 & \mathcal U : down=q_2 & \mathcal U : down=@x & \cdots & \mathcal U : down=@y } \\
+             & = \tn[trace]{ \mathcal U^\sharp : up=p_1 & \mathcal U^\sharp : up=p_2 & E^K : block, gray, tall=2, left, right \\ \mathcal U : down=q_1 & \mathcal U : down=q_2 & }
+            = \tr\!\left[W^{p_1q_1}W^{p_2q_2}E^K\right].
+        \end{align*}
+    \end{tnmath}
     Thus $p$ labels the starred input and $q$ the unstarred input. On the right-hand side of \cite[equation~\texttt{uUnitary} and lines~550--556]{Cirac2017MPU}, this trace is
     the closed input-tail
     expression.
@@ -3340,11 +3201,12 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
         R\bigl((a,i),(j,b)\bigr)
          & =\bigl((i,j),\operatorname{flat}(a,b)\bigr),
     \end{align}
-    where $\operatorname{flat}:\Fin D\times\Fin D\simeq\Fin(D^2)$ is the
+    where $\operatorname{flat}:\Fin D\times\Fin D\simeq\Fin{D^2}$ is the
     canonical product enumeration. The dressed source-$v$ Gram equation is
-    \begin{align}
-        Y^\dagger(v^\dagger v)Y & =Y^\dagger Y.
-    \end{align}
+    \begin{tnmath}
+        \[ Y^\dagger(v^\dagger v)Y=Y^\dagger Y: \qquad
+            \tn{ Y_1^\dagger & Y_2^\dagger \\ \gatevdag & \\ \gatev & \\ Y_1 & Y_2 } = \tn{ Y_1^\dagger & Y_2^\dagger \\ Y_1 & Y_2 }. \]
+    \end{tnmath}
     In \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU}, these matrices are the tensorized factors surrounding
     $v^\dagger v$.
 \end{definition}
@@ -3360,53 +3222,62 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     Let $p=(p_1,p_2)$ be the starred physical pair,
     $q=(q_1,q_2)$ the unstarred pair, and let $a=(a_1,a_2)$ and
     $b=(b_1,b_2)$ be virtual paths. The weighted first-cut contraction is
-    \begin{align}
-        \sum_r \overline{(Y_1)_{r,(a_1,p_1)}}(Y_1)_{r,(b_1,q_1)}
-         & =\sum_{i_1,\beta,\beta'}
-        \overline{U^{i_1p_1}_{a_1\beta}}
-        \rho_{\beta\beta'}U^{i_1q_1}_{b_1\beta'}.
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_r \overline{(Y_1)_{r,(a_1,p_1)}}(Y_1)_{r,(b_1,q_1)}
+            = \tn{ Y_1^\dagger : up=p_1, left=a_1 \\ Y_1 : down=q_1, left=b_1 }
+            = \tn{ \mathcal U^\sharp : up=p_1, left=a_1 & \rho) \\ \mathcal U : down=q_1, left=b_1 & }
+            = \sum_{i_1,\beta,\beta'}\overline{U^{i_1p_1}_{a_1\beta}}\rho_{\beta\beta'}U^{i_1q_1}_{b_1\beta'}. \]
+    \end{tnmath}
     The entry of two ordinary double-layer letters from row $(a_1,b_1)$ to
     column $(a_2,b_2)$ is
-    \begin{align}
-        \sum_{\alpha,\beta,j_1,j_2}
-        \overline{U^{j_1p_1}_{a_1\alpha}}
-        U^{j_1q_1}_{b_1\beta}
-        \overline{U^{j_2p_2}_{\alpha a_2}}
-        U^{j_2q_2}_{\beta b_2}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \mathcal U^\sharp : up=p_1, left=a_1 & \mathcal U^\sharp : up=p_2, right=a_2 \\ \mathcal U : down=q_1, left=b_1 & \mathcal U : down=q_2, right=b_2 }
+            = \sum_{\alpha,\beta,j_1,j_2}
+            \overline{U^{j_1p_1}_{a_1\alpha}}
+            U^{j_1q_1}_{b_1\beta}
+            \overline{U^{j_2p_2}_{\alpha a_2}}
+            U^{j_2q_2}_{\beta b_2}. \]
+    \end{tnmath}
     Set
     \begin{align}
         \rho'_x & =\operatorname{vec}(\rho)_{\operatorname{flat}^{-1}(x)},  &
         \Phi'_x & =\operatorname{vec}(\Id_D)_{\operatorname{flat}^{-1}(x)}.
     \end{align}
     Inserting $\ket{\rho'}\!\bra{\Phi'}$ between the two letters gives
-    \begin{align}
-         & \bigl(W^{p_1q_1}\ket{\rho'}\!\bra{\Phi'}W^{p_2q_2}\bigr)
-        _{(a_1,b_1),(a_2,b_2)}                                      \\
-         & \quad=\sum_{\alpha,\alpha',\beta,j_1,j_2}
-        \overline{U^{j_1p_1}_{a_1\alpha}}
-        U^{j_1q_1}_{b_1\alpha'}\rho_{\alpha'\alpha}
-        \overline{U^{j_2p_2}_{\beta a_2}}U^{j_2q_2}_{\beta b_2}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+             & \bigl(W^{p_1q_1}\ket{\rho'}\!\bra{\Phi'}W^{p_2q_2}\bigr)_{(a_1,b_1),(a_2,b_2)}
+            = \tn{ \mathcal U^\sharp : up=p_1, left=a_1 & \rho^{\mathsf T}) & ( & \mathcal U^\sharp : up=p_2, right=a_2 \\ \mathcal U : down=q_1, left=b_1 & & & \mathcal U : down=q_2, right=b_2 } \\
+             & \qquad =\sum_{\alpha,\alpha',\beta,j_1,j_2}
+            \overline{U^{j_1p_1}_{a_1\alpha}}
+            U^{j_1q_1}_{b_1\alpha'}\rho_{\alpha'\alpha}
+            \overline{U^{j_2p_2}_{\beta a_2}}U^{j_2q_2}_{\beta b_2}.
+        \end{align*}
+    \end{tnmath}
     Finally, the Gram entry of $Y_1\otimes Y_2$ expands as
-    \begin{align}
-        \sum_{i_1,\beta,\beta',\delta,i_2}
-        \overline{U^{i_1p_1}_{a_1\beta}}
-        \rho_{\beta\beta'}U^{i_1q_1}_{b_1\beta'}
-        \overline{U^{i_2p_2}_{\delta a_2}}
-        U^{i_2q_2}_{\delta b_2}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+             & \tn{ Y_1^\dagger : up=p_1, left=a_1 & Y_2^\dagger : up=p_2, right=a_2 \\ Y_1 : down=q_1, left=b_1 & Y_2 : down=q_2, right=b_2 }
+            = \tn{ \mathcal U^\sharp : up=p_1, left=a_1 & \rho) & ( & \mathcal U^\sharp : up=p_2, right=a_2 \\ \mathcal U : down=q_1, left=b_1 & & & \mathcal U : down=q_2, right=b_2 } \\
+             & \qquad =\sum_{i_1,\beta,\beta',\delta,i_2}
+            \overline{U^{i_1p_1}_{a_1\beta}}
+            \rho_{\beta\beta'}U^{i_1q_1}_{b_1\beta'}
+            \overline{U^{i_2p_2}_{\delta a_2}}
+            U^{i_2q_2}_{\delta b_2}.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{def:mpu_source_v_dressing,def:mpu_double_layer,thm:mpu_source_factorizations,thm:mpu_source_factor_normalizations,thm:mpu_source_y_two_rotated_gram}
-    Entrywise expansion of the ordinary and rank-one-inserted matrix products reduces both sides.
-    For the tensorized Gram entry, the normalizations
-    $X_1^\dagger(\Id_d\otimes\rho)X_1=\Id_r$ on the first cut and
-    $X_2^\dagger X_2=\Id_\ell$ on the second cut, then reorder the finite
-    sums. No ambient identity $X_2X_2^\dagger=\Id$ is used.
+    The entries of the ordinary and of the rank-one-inserted matrix product are their expansions. For the Gram entries, factor
+    $\mathcal U$ and use $X_1^\dagger(\Id_d\otimes\rho)X_1=\Id_r$ and $X_2^\dagger X_2=\Id_\ell$:
+    \begin{tnmath}
+        \[ \tn{ \mathcal U^\sharp & \rho) \\ \mathcal U & } = \tn{ Y_1^\dagger & \\ X_1^\dagger & \rho) \\ X_1 & \\ Y_1 & } = \tn{ Y_1^\dagger \\ Y_1 }, \qquad
+            \tn{ ( & \mathcal U^\sharp \\ & \mathcal U } = \tn{ Y_2^\dagger \\ Y_2 }. \]
+    \end{tnmath}
+    The second identity is Lemma~\ref{thm:mpu_source_y_two_rotated_gram}. No ambient identity $X_2X_2^\dagger=\Id$ is used.
 \end{proof}
 
 % This theorem supplies the closed factor of the complete source-$v$ network
@@ -3418,18 +3289,19 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \uses{def:mpu_source_v_dressing,def:mpu_source_uv,thm:mpu_source_factorization_entries}
     Let $\rho>0$. For $z=(z_1,z_2)$, $p=(p_1,p_2)$, and
     $a=(a_1,a_2)$,
-    \begin{align}
-        \bigl(v(Y_1\otimes Y_2)\bigr)_{z,((a_1,p_1),(p_2,a_2))}
-        =\sum_\gamma U^{z_1p_1}_{a_1\gamma}U^{z_2p_2}_{\gamma a_2}.
-    \end{align}
+    \begin{tnmath}
+        \[ \bigl(v(Y_1\otimes Y_2)\bigr)_{z,((a_1,p_1),(p_2,a_2))}
+            = \tn{ \gatev : up={z_1,z_2} & \\ Y_1 : left=a_1, down=p_1 & Y_2 : right=a_2, down=p_2 }
+            = \tn{ \mathcal U : up=z_1, left=a_1, down=p_1 & \mathcal U : up=z_2, right=a_2, down=p_2 }
+            = \sum_\gamma U^{z_1p_1}_{a_1\gamma}U^{z_2p_2}_{\gamma a_2}. \]
+    \end{tnmath}
     This is the local open-leg identity for the gate
     $v=X_1\mathbin{-}X_2$.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:mpu_source_v_dressing,def:mpu_source_uv,thm:mpu_source_factorization_entries}
-    Expanding the matrix product and tensor product, reordering the finite sums, and
-    contracting $X_1Y_1$ and $X_2Y_2$ by the two source-cut factorizations gives the entry formula.
+    Insert the definition of $v$ and contract $X_1Y_1$ and $X_2Y_2$ by the two source-cut factorizations.
 \end{proof}
 
 % Formalization scope: the input-tail, diagonal-tail, and one-sided source-$v$
@@ -3482,28 +3354,22 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{proof}\leanok
     \uses{thm:mpu_source_v_mul_source_y_tensor_entry,thm:mpu_source_v_four_u_expansions}
-    Regrouping gives
-    $(Y_1\otimes Y_2)^\dagger v^\dagger v(Y_1\otimes Y_2)
-        =\bigl(v(Y_1\otimes Y_2)\bigr)^\dagger v(Y_1\otimes Y_2)$, and
-    Lemma~\ref{thm:mpu_source_v_mul_source_y_tensor_entry} closes each
-    factor by the two source-cut factorizations:
-    \begin{align}
-        \bigl(v(Y_1\otimes Y_2)\bigr)_{z,x}
-         & =\sum_\gamma U^{z_1p_1}_{a_1\gamma}U^{z_2p_2}_{\gamma a_2}.
-    \end{align}
-    Summing the conjugate of this expression against the corresponding
-    expression for $y$ over $z$ and reordering the finite sums gives the
-    ordinary two-letter entry of
-    Lemma~\ref{thm:mpu_source_v_four_u_expansions}, which
-    proves~(\ref{eq:mpu_source_v_dressed_two_letter}). For
-    (\ref{eq:mpu_source_v_undressed_inserted}), the same theorem expands the
-    Gram entry of $Y_1\otimes Y_2$ with the weight $\rho_{\beta\beta'}$
-    attached to the starred index $\beta$, and expands the inserted entry with
-    $(\rho^{\mathsf T})_{\alpha'\alpha}=\rho_{\alpha\alpha'}$ attached to the
-    starred index $\alpha$; the two finite sums agree after reordering. Both
+    Lemma~\ref{thm:mpu_source_v_mul_source_y_tensor_entry}, applied to $v(Y_1\otimes Y_2)$ and to its adjoint,
+    proves~(\ref{eq:mpu_source_v_dressed_two_letter}):
+    \begin{tnmath}
+        \[ \tn{ Y_1^\dagger : up=p_1, left=a_1 & Y_2^\dagger : up=p_2, right=a_2 \\ \gatevdag & \\ \gatev & \\ Y_1 : down=q_1, left=b_1 & Y_2 : down=q_2, right=b_2 }
+            = \tn{ \mathcal U^\sharp : up=p_1, left=a_1 & \mathcal U^\sharp : up=p_2, right=a_2 \\ \mathcal U : down=q_1, left=b_1 & \mathcal U : down=q_2, right=b_2 }. \]
+    \end{tnmath}
+    Without the gate, Lemma~\ref{thm:mpu_source_v_four_u_expansions} gives
+    \begin{tnmath}
+        \[ \tn{ Y_1^\dagger : up=p_1, left=a_1 & Y_2^\dagger : up=p_2, right=a_2 \\ Y_1 : down=q_1, left=b_1 & Y_2 : down=q_2, right=b_2 }
+            = \tn{ \mathcal U^\sharp : up=p_1, left=a_1 & \rho) & ( & \mathcal U^\sharp : up=p_2, right=a_2 \\ \mathcal U : down=q_1, left=b_1 & & & \mathcal U : down=q_2, right=b_2 }. \]
+    \end{tnmath}
+    Here the weight $\rho_{\beta\beta'}$ has the starred index~$\beta$ first, and the inserted entry of
+    $\lvert\rho^{\mathsf T})$ has the weight $(\rho^{\mathsf T})_{\alpha'\alpha}=\rho_{\alpha\alpha'}$ with the starred
+    index~$\alpha$, so this is~(\ref{eq:mpu_source_v_undressed_inserted}). Both
     directions of the equivalence compare the two entry identities at every
-    $x$ and $y$. The network is kept combined, and neither source cut is
-    contracted separately.
+    $x$ and $y$. Neither source cut is contracted separately.
 \end{proof}
 
 \begin{lemma}[Tensorized source right inverse]
@@ -3540,7 +3406,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
         \sum_z\overline{v_{z,s}}v_{z,t}\right)Y_{t,y}
          & =\sum_t\overline{Y_{t,x}}Y_{t,y}.
     \end{align}
-    Here $p,q\in\Fin d\times\Fin d$, $a,b\in\Fin(D^2)$, the indices $s,t$
+    Here $p,q\in\Fin d\times\Fin d$, $a,b\in\Fin{D^2}$, the indices $s,t$
     range over $\Fin r\times\Fin\ell$, and $z$ ranges over
     $\Fin d\times\Fin d$.
 \end{lemma}
@@ -3635,6 +3501,21 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \section{Full-support canonical representatives}
 
+Below, a tensor with one physical leg is the matrix product tensor of the text; a layer with a bar is its complex conjugate, and
+$\sum_iA^iX(A^i)^\dagger$ is a column of $A$ over $\bar A$ with $X$ at the bend. The bonds of one block are blue, and the
+inclusion of its bond space is a trapezium with the small side at the block.
+
+\begin{tntensors}
+    \tndeclare{A,A_0,B}{mps, gray}
+    \tndeclare{A_k,B_k}{mps, blue, bond[blue]}
+    \tndeclare{J_k,V_k}{matrix, taper-right, right[blue], gray}
+    \tndeclare{J_k^\dagger,V_k^\dagger}{matrix, taper-left, left[blue], gray}
+    \tndeclare{X,X_k,\Lambda_k,\rho,\Phi}{matrix, red}
+    \tndeclare{\mathcal U,\mathcal U^\sharp}{mpo, gray}
+    \tndeclare{\mathcal V}{mpo, blue}
+    \tndeclare{E}{matrix, gray}
+\end{tntensors}
+
 \begin{lemma}[Reduced canonical representative of the normalized tensor]
     \label{thm:mpu_reduced_normalized_flattening_cfii}
     \lean{MPOTensor.IsMPU.exists_reduced_normalizedFlattening_cfii}
@@ -3691,12 +3572,14 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \end{align}
     Let $J_k:\mathbb C^{D_k}\to\mathbb C^{D_0}$ be the inclusion of the
     $k$th block. Then
-    \begin{align}
-        J_k^\dagger J_k & =\Id,
-                        & A_0^iJ_k                    & =J_kB_k^i, \\
-        \E_{A_0}(J_kXJ_k^\dagger)
-                        & =J_k\E_{B_k}(X)J_k^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            J_k^\dagger J_k = \tn{ J_k^\dagger & J_k } = \tn[bond[blue]]{ - } = \Id, \qquad
+            A_0^iJ_k = \tn{ A_0 : up=i & J_k } = \tn{ J_k & B_k : up=i } = J_kB_k^i, \\
+            \E_{A_0}(J_kXJ_k^\dagger) = \tn{ A_0 & J_k & X) \\ \bar A_0 & \bar J_k & } = \tn{ J_k & B_k & X) \\ \bar J_k & \bar B_k & }
+            = J_k\E_{B_k}(X)J_k^\dagger.
+        \end{gather*}
+    \end{tnmath}
     Thus every nonzero transfer eigenvalue of $B_k$ is a nonzero eigenvalue of
     $E_{A_0}$ and hence equals one by
     (\ref{eq:mpu_reduced_trace}). Perron--Frobenius theory gives
@@ -3923,11 +3806,11 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     Let $A$ and $B$ be matrix product tensors with the same positive bond
     dimension, and let $F_{A,B}(X)=\sum_i A^iX(B^i)^\dagger$ be their mixed
     transfer map.  Then
-    \begin{align}
-        \tr\!\left(\widehat{F_{A,B}}^{\,N}\right)
-         & =\sum_\sigma V^{(N)}(A)_\sigma
-        \overline{V^{(N)}(B)_\sigma}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left(\widehat{F_{A,B}}^{\,N}\right)
+            = \tn[trace]{ A & A & \cdots & A \\ \bar B : blue & \bar B : blue & \cdots & \bar B : blue }
+            = \sum_\sigma V^{(N)}(A)_\sigma \overline{V^{(N)}(B)_\sigma}. \]
+    \end{tnmath}
     In particular, taking $B=A$ identifies the trace of the $N$th power of
     the ordinary transfer matrix with the length-$N$ self-overlap.
 \end{lemma}
@@ -4170,9 +4053,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \uses{def:mpu_normalized_flattening,def:mpdo_operator_product}
     Let $\mathcal U$ and $\mathcal V$ be MPO tensors with the same positive
     physical dimension $d$, and let
-    \begin{align}
-        W^{ik} & =\sum_{j=0}^{d-1}U^{ij}\otimes V^{jk}
-    \end{align}
+    \begin{tnmath}
+        \[ W^{ik} = \sum_{j=0}^{d-1}U^{ij}\otimes V^{jk} = \tn{ \mathcal U : up=i \\ \mathcal V : down=k } \]
+    \end{tnmath}
     be their composition tensor. Under the standard identification of its
     auxiliary space with $\C^{D_U}\otimes\C^{D_V}$, the normalized
     flattenings satisfy
@@ -4258,9 +4141,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{def:blocked_tensor,def:left_canonical_tensor,thm:left_canonical_blocking,thm:cpsv_physical_reindexing}
-    Expanding~(\ref{eq:mpu_left_canonical_blocking}) as a sum over
-    length-$L$ words and summing one letter at a time by repeated application of the
-    one-site left-canonical identity collapses the sum to $\Id_D$. For $L=0$, the unique empty word
+    The blocked letters are the words of length~$L$, and one letter after another is summed, from the left:
+    \begin{tnmath}
+        \[ \tn{ ( & \bar A & \bar A & \cdots & \bar A \\ & A & A & \cdots & A }
+            = \tn{ ( & \bar A & \cdots & \bar A \\ & A & \cdots & A } = \cdots = \tn{ ( & \\ & }. \]
+    \end{tnmath}
+    This is~(\ref{eq:mpu_left_canonical_blocking}). For $L=0$, the unique empty word
     evaluates to the identity. The equivalence
     (\ref{eq:mpu_left_canonical_reindexing}) follows by reindexing the finite
     sum along $e$.
@@ -4305,7 +4191,11 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
         \label{eq:mpu_cfii_trans_fixed}
     \end{align}
     where~(\ref{eq:mpu_cfii_trans_fixed}) follows by iterating
-    $\E_{A_k}(\Lambda_k)=\Lambda_k$. Thus the same positive definite diagonal
+    $\E_{A_k}(\Lambda_k)=\Lambda_k$:
+    \begin{tnmath}
+        \[ \tn{ A_k & \cdots & A_k & \Lambda_k) \\ \bar A_k & \cdots & \bar A_k & } = \tn[bond[blue]]{ \Lambda_k) \\ }. \]
+    \end{tnmath}
+    Thus the same positive definite diagonal
     matrix is fixed after blocking. A physical bijection leaves the transfer
     map unchanged. The
     final construction applies these two operations to
@@ -4405,7 +4295,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
          & =d^{-N}d^N                                          \notag                                \\
          & =1.                                                 \notag
     \end{align}
-    Here~(\ref{eq:mpu_overlap_unitarity_eval}) uses $N>1$, so that the MPU equation applies.
+    Here~(\ref{eq:mpu_overlap_unitarity_eval}) uses $N>1$, so that the MPU equation applies:
+    \begin{tnmath}
+        \[ d^{-N}\tr\!\left(U^{(N)}(U^{(N)})^\dagger\right)
+            = d^{-N}\,\tn[trace=xy]{ \mathcal U & \mathcal U & \cdots & \mathcal U \\ \mathcal U^\sharp & \mathcal U^\sharp & \cdots & \mathcal U^\sharp }
+            = d^{-N}\,\tn[trace=y]{ | & | & \cdots & | } = d^{-N}d^N. \]
+    \end{tnmath}
 \end{proof}
 
 \section{Block transfer multiplicity}
@@ -4447,9 +4342,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \end{align}
     If $B^i=\bigoplus_k\mu_k A_k^i$ is a weighted block-diagonal tensor,
     then
-    \begin{align}
-        B^iJ_k & =J_k(\mu_kA_k^i).
-    \end{align}
+    \begin{tnmath}
+        \[ B^iJ_k = \tn{ B : up=i & J_k } = \mu_k\,\tn{ J_k & A_k : up=i } = J_k(\mu_kA_k^i). \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -4479,10 +4374,10 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     \leanok
     \uses{def:cpsv_canonical_form,def:mpu_ambient_block_inclusion}
     For every retained block and physical index $i$,
-    \begin{align}
-        V_k^\dagger V_k & =\Id,              \\
-        A^iV_k          & =V_k(\mu_k A_k^i).
-    \end{align}
+    \begin{tnmath}
+        \[ V_k^\dagger V_k = \tn{ V_k^\dagger & V_k } = \tn[bond[blue]]{ - } = \Id, \qquad
+            A^iV_k = \tn{ A : up=i & V_k } = \mu_k\,\tn{ V_k & A_k : up=i } = V_k(\mu_kA_k^i). \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -4529,11 +4424,11 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 \begin{proof}\leanok
     \uses{thm:mpu_ambient_block_isometry_intertwining,thm:mpu_shifted_trace_power_spectrum,thm:mpu_transfer_matrix_eigenvalues}
     For a nonzero fixed matrix $X_k$ of the unweighted normal block, setting
-    $Y_k=V_kX_kV_k^\dagger$ and using the isometry and intertwining identities gives
-    \begin{align}
-        Y_k & \ne0,
-            & E(Y_k) & =q_kY_k.
-    \end{align}
+    $Y_k=V_kX_kV_k^\dagger$ and using the isometry and intertwining identities gives $Y_k\ne0$ and
+    \begin{tnmath}
+        \[ E(Y_k) = \tn{ A & V_k & X_k) \\ \bar A & \bar V_k & } = \mu_k\overline{\mu_k}\,\tn{ V_k & A_k & X_k) \\ \bar V_k & \bar A_k & }
+            = q_k\,\tn{ V_k & X_k) \\ \bar V_k & } = q_kY_k. \]
+    \end{tnmath}
     Thus $q_k$ lies in the ambient transfer spectrum; it is nonzero because
     $\mu_k\ne0$. The shifted trace-power spectrum is $\{0,1\}$, hence
     $q_k=1$.
@@ -4706,9 +4601,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
                        & (\Phi\mid E & =(\Phi\mid,
     \end{align}
     such that
-    \begin{align}
-        E^J & =\lvert\rho)(\Phi\rvert.
-    \end{align}
+    \begin{tnmath}
+        \[ E^J = \tn[bond[double]]{ E & E & \cdots & E } = \tn{ \rho) & (\Phi \\ & } = \lvert\rho)(\Phi\rvert. \]
+    \end{tnmath}
     For every integer $k\geq J$,
     \begin{align}
         E^k & =E^J.
@@ -4926,15 +4821,21 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     % Theorem thm:mpu_reduced_cfii_representative.
 \end{definition}
 
+\begin{tntensors}
+    \tndeclare{\mathcal U,\mathcal W,\mathcal W^\sharp}{mpo, gray}
+    \tndeclare{\mathcal B}{mpo, blue}
+    \tndeclare{A,B,L,R,T,T^{-1},\rho,\sigma}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[Virtual sandwich]
     \label{def:mpu_virtual_sandwich}
     \lean{MPOTensor.virtualSandwich,MPOTensor.virtualSandwich_apply}
     \leanok
     For an MPO tensor $\mathcal U=(U^{ij})_{0\leq i,j<d}$ of bond dimension $D$
     and matrices $A,B\in\mathbb C^{D\times D}$, define
-    \begin{align}
-        \widehat{\mathcal U}^{ij} & =A U^{ij}B.
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat{\mathcal U}^{ij} = A U^{ij}B = \tn{ A & \mathcal U : up=i, down=j & B }. \]
+    \end{tnmath}
     % Source lines: paper_v2.tex 786--804.
 \end{definition}
 
@@ -4986,6 +4887,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
         (\widehat W_{\mathrm{ff}}^{ij})_{ab}
          & =\sum_{c,e=0}^{D-1}E(\mathcal W)_{q(b,e),q(a,c)}W^{ij}_{ce}.
     \end{align}
+    The first entry of a pair belongs to the bond of $\mathcal W^\sharp$, so
+    \begin{tnmath}
+        \[ (\widehat W_{\mathrm{ff}}^{ij})_{ab}
+            = \tn{ E(\mathcal W) : block, gray, tall=2, left_1=b, right_1=a, left_2=@x & \\ & \mathcal W : up=i, down=j, right=@x }
+            = \frac1d\,\tn{ \mathcal W^\sharp : up=@p, left=b, right=a & \\ \mathcal W : down=@p, left=@x & \mathcal W : up=i, down=j, right=@x }. \]
+    \end{tnmath}
     In \cite[Proposition~IV.5]{Cirac2017MPU} (Figure~\texttt{IV\_index4.png}), this expression is the displayed
     contraction.
     % Source lines: paper_v2.tex 807--812.
@@ -5025,7 +4932,9 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     $\mathcal W\mapsto\widehat{\mathcal W}_{\mathrm{ff}}$ are continuous.
     If $d>0$ and the normalized transfer map satisfies
     $\mathcal E_{\mathcal W}(X)=\tr(LX)R$ for every $X$, then
-    $\widehat W_{\mathrm{ff}}^{ij}=LW^{ij}R$.
+    \begin{tnmath}
+        \[ \widehat W_{\mathrm{ff}}^{ij} = LW^{ij}R = \tn{ L & \mathcal W : up=i, down=j & R }. \]
+    \end{tnmath}
     Consequently, for a continuous family $\mathcal W(x)$ with pointwise
     trace factors $L(x),R(x)$, the tensors $L(x)W^{ij}(x)R(x)$ are continuous,
     whether or not the factors themselves are chosen continuously.
@@ -5085,17 +4994,17 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
 
 \begin{proof}\leanok
     \uses{def:mpu_virtual_sandwich,def:mpu_source_matrix_one,def:mpu_source_matrix_two}
-    Expanding an entry of each right-hand side shows that the identity factors collapse the
-    two physical sums. For the first cut, the entries of $B^{\mathsf T}$ and
-    $A^{\mathsf T}$ put $B_{\delta\beta}$ on the left and
-    $A_{\alpha\gamma}$ on the right; commutativity of scalar multiplication
-    gives
-    \begin{align}
-        \sum_{\gamma,\delta}
-        A_{\alpha\gamma}U^{ij}_{\gamma\delta}B_{\delta\beta}
-         & =(A U^{ij}B)_{\alpha\beta}.
-    \end{align}
-    The second cut gives the same entry directly.
+    An entry of each right-hand side is
+    $\sum_{\gamma,\delta}A_{\alpha\gamma}U^{ij}_{\gamma\delta}B_{\delta\beta}=(A U^{ij}B)_{\alpha\beta}$, and the two cuts are
+    \begin{tnmath}
+        \[ M_1(\widehat{\mathcal U})_{(i,\beta),(\alpha,j)}
+            = \tn{ A : left=\alpha & \mathcal U : up=i, down=j & B : right=\beta \\ : cut, blue \on (1.7,1.3)..(2.3,.7) }, \qquad
+            M_2(\widehat{\mathcal U})_{(\alpha,i),(j,\beta)}
+            = \tn{ A : left=\alpha & \mathcal U : up=i, down=j & B : right=\beta \\ : cut, orange \on (1.7,.7)..(2.3,1.3) }. \]
+    \end{tnmath}
+    For the first cut $B$ is on the side of the rows and $A$ on that of the columns. There $B_{\delta\beta}$ is an entry of
+    $B^{\mathsf T}$ on the left and $A_{\alpha\gamma}$ one of $A^{\mathsf T}$ on the right. For the second cut $A$ is on the side of the
+    rows and $B$ on that of the columns.
 \end{proof}
 
 \begin{lemma}[Source ranks of a virtual sandwich]
@@ -5168,17 +5077,12 @@ coefficient of its length-$N$ periodic vector at the configuration $\sigma$.
     fixed-point equation. The resulting normal, left-canonical tensor
     has a one-block canonical-form-II presentation with weight one and
     no omitted bond coordinates. Finally, put $T=S^{-1}V$, so that
-    $\mathcal B^{ij}=T^{-1}\mathcal U^{ij}T$. The interior factors
-    $TT^{-1}$ cancel, and cyclicity of the trace removes the outer pair:
-    \begin{align}
-        \tr\left(\mathcal B^{i_1j_1}\cdots\mathcal B^{i_Nj_N}\right)
-         & =\tr\left(T^{-1}\mathcal U^{i_1j_1}\cdots
-        \mathcal U^{i_Nj_N}T\right)
-        =\tr\left(\mathcal U^{i_1j_1}\cdots\mathcal U^{i_Nj_N}\right).
-        \notag
-    \end{align}
-    Since these traces are the coefficients of the periodic operators,
-    $O_N(\mathcal B)=O_N(\mathcal U)$ for every $N$.
+    $\mathcal B^{ij}=T^{-1}\mathcal U^{ij}T$. On every bond of the ring $TT^{-1}$ cancels:
+    \begin{tnmath}
+        \[ O_N(\mathcal B) = \tn[trace]{ T^{-1} & \mathcal U & T & \cdots & T^{-1} & \mathcal U & T }
+            = \tn[trace]{ \mathcal U & \cdots & \mathcal U } = O_N(\mathcal U) \]
+    \end{tnmath}
+    for every $N$.
     Since $S$, $S^{-1}$, $V$, and $V^\dagger$ are invertible,
     Lemma~\ref{thm:mpu_virtual_sandwich_source_ranks} applied to the two
     successive bond transformations proves equality of both source ranks.

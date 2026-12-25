@@ -1,6 +1,23 @@
 \subsection{Actual finite Heisenberg action on complete blocks}
 \label{sec:mpu_finite_heisenberg}
 
+The spins stand from left to right, outputs above and inputs below, and the first factor of a product is the upper one. Lines of
+dimension $\ell$ are orange, lines of dimension $r$ blue.
+
+\begin{tntensors}
+    \tndeclare{u}{gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndeclare{u^\dagger}{gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{v}{gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndeclare{v^\dagger}{gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+    \tndeclare{A}{gate, wide=2, red}
+    \tndeclare{B_{u,v}(A)}{gate, wide=4, red}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+    % words of original sites
+    \tndeclare{U,U^\sharp}{mpo, gray, physical[heavy]}
+    \tndeclare{I_k(A),O_k(A)}{gate, red, physical[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Finite conjugation with arbitrary complete-block tail]
     \label{thm:mpu_finite_heisenberg_complete_block}
     \lean{MPOTensor.twoSiteHeisenbergInputEquiv,
@@ -22,6 +39,12 @@
         M_n(I\otimes A)M_n^\dagger & =I\otimes B_{u,v}(A).
         \label{eq:mpu_finite_heisenberg_complete_block}
     \end{align}
+    On the three blocks around $A$ this is
+    \begin{tnmath}
+        \[ \tn{ \cdots & v & & v & & \cdots \\ u & & u & & u & \\ | & | & A & & | & | \\ u^\dagger & & u^\dagger & & u^\dagger & \\ \cdots & v^\dagger & & v^\dagger & & \cdots }
+            = \tn{ | & v & & v & & | \\ | & \liner & u & & \linel & | \\ | & \liner & A & & \linel & | \\ | & \liner & u^\dagger & & \linel & | \\ | & v^\dagger & & v^\dagger & & | }
+            = \tn{ | & B_{u,v}(A) & & & & | }. \]
+    \end{tnmath}
     The exterior identity includes the whole arbitrary tail. The local
     output is therefore independent of its length. This is a finite
     complete-block consequence of
@@ -88,12 +111,14 @@
     Under the preceding hypotheses, let $I_k(A)$ and $O_k(A)$ be the
     input and output matrices on the fixed window of $6k$ original
     sites. For every $p,s\ge0$ with $p+6k+s>1$,
-    \[
-        U^{(p+6k+s)}
-        (I_p\otimes I_k(A)\otimes I_s)
-        U^{(p+6k+s)\dagger}
-        = I_p\otimes O_k(A)\otimes I_s .
-    \]
+    \begin{tnmath}
+        \begin{align*}
+            U^{(p+6k+s)}(I_p\otimes I_k(A)\otimes I_s)U^{(p+6k+s)\dagger}
+                & = \tn[trace]{ U & U & U \\ | & I_k(A) & | \\ U^\sharp & U^\sharp & U^\sharp } \\
+                & = \tn{ | & O_k(A) & | } = I_p\otimes O_k(A)\otimes I_s.
+        \end{align*}
+    \end{tnmath}
+    Here the three heavy lines are the words of $p$, $6k$ and $s$ sites.
     Both window matrices are independent of $p$ and $s$. Tensor factors
     are written in the original order of the sites. This is the finite buffering
     identity underlying \cite[lines~2300--2306]{Cirac2017MPU}.
@@ -120,9 +145,9 @@
     Let $k>0$. For arbitrary matrices $u,v,A$ of the standard-form gate
     dimensions, write $B_{u,v}(A)$ for the actual four-half-block output.
     The six-half-block output window is exactly
-    \[
-        O_k(A)=I_k\otimes B_{u,v}(A)\otimes I_k,
-    \]
+    \begin{tnmath}
+        \[ O_k(A) = I_k\otimes B_{u,v}(A)\otimes I_k = \tn{ | & B_{u,v}(A) & & & & | }, \]
+    \end{tnmath}
     where the middle four half blocks are decoded to their $4k$
     original sites in their given order. Thus $O_k(A)$ is the actual
     placement of that decoded matrix on the interval $[k,5k)$ of the

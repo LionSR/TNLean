@@ -105,17 +105,14 @@ to integer dimension profiles and heterogeneous examples.
 \begin{proof}\leanok
     For $A\in M_I(\mathbb C)$, $B\in M_J(\mathbb C)$, $i,j\in I$ and
     $r,s\in J$, the coefficients are
-    \begin{align}
-        (A\otimes I_J)^{\mathrm L}_{rs}
-         & =\delta_{rs}A,    &
-        (A\otimes I_J)^{\mathrm R}_{ij}
-         & =A_{ij}I_J,\notag   \\
-        (I_I\otimes B)^{\mathrm L}_{rs}
-         & =B_{rs}I_I,       &
-        (I_I\otimes B)^{\mathrm R}_{ij}
-         & =\delta_{ij}B.
-        \label{eq:qca_kronecker_embedding_coefficients}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (A\otimes I_J)^{\mathrm L}_{rs} & = \tn{ A & | : up=r, down=s } = \delta_{rs}A, &
+            (A\otimes I_J)^{\mathrm R}_{ij} & = \tn{ A : up=i, down=j & | } = A_{ij}I_J, \\
+            (I_I\otimes B)^{\mathrm L}_{rs} & = \tn{ | & B : up=r, down=s } = B_{rs}I_I, &
+            (I_I\otimes B)^{\mathrm R}_{ij} & = \tn{ | : up=i, down=j & B } = \delta_{ij}B.
+        \end{align*}
+    \end{tnmath}
     Taking $r=s$, which needs $J\neq\emptyset$, recovers every $A$ as a
     left coefficient; taking $i=j$, which needs $I\neq\emptyset$, recovers
     every $B$ as a right coefficient. The remaining coefficients are scalar

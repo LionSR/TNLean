@@ -5,6 +5,23 @@ for unitaries with bounded consecutive operator Schmidt ranks. The
 rank-two arguments are followed by a general construction using positive
 metrics in the real affine spaces of prefix Gram matrices. The latter
 removes the spectral conditioning hypothesis at every fixed bond bound.
+In a circuit time runs from left to right, so its first gate is the last factor of the product; an open control acts on the
+value $0$ and a full one on the value $1$. In a network of operators outputs stand above and inputs below.
+
+\begin{tntensors}
+    \tndeclare[circuit]{X_0,X_1,A_0,A_1,B,B_+,B_-,B_+^\dagger,C,R,U,V}{op, violet}
+    \tndeclare[circuit]{\mathcal E,\mathcal H,p,p^{-1}}{op, gray}
+    \tndeclare[circuit]{V_1,V_2,V_1^\dagger,V_2^\dagger,n_0\cdot\sigma}{op, violet}
+    \tndeclare[circuit]{S_1,S_2}{op, orange}
+    \tntype{first}{up, down, right}
+    \tntype{leftend}{right}
+    \tntype{rightend}{left}
+    \tndeclare{\sigma}{first, gray}
+    \tndeclare{O_1,O_2,O_n}{mpo, blue}
+    \tndeclare{A}{mpo, gray}
+    \tndeclare{l}{leftend, red}
+    \tndeclare{r,n_0}{rightend, red}
+\end{tntensors}
 
 \begin{lemma}[Contraction does not increase a cut rank]
     \label{thm:mpu_schmidt_span_contraction}
@@ -76,6 +93,11 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
         \mathcal E(I\otimes P)Q_0
         =\begin{pmatrix}X_0\otimes P+X_1\otimes(I-P)&0\\0&0\end{pmatrix}.
     \end{align}
+    In a circuit, with the factor of $X_s$ above, the record in the middle and the factor of $P$ below, this is
+    \begin{tnmath}
+        \[ \circuit{ & & X_0 & X_1 & & \\ |0\rangle & \mathcal E : tall=2 & \circ : link=-1 & \bullet : link=-1 & \mathcal E : tall=2 & |0\rangle \\ & & & & & }
+            = X_0\otimes P+X_1\otimes(I-P). \]
+    \end{tnmath}
     Thus every input with its record qubit zero has its record zero
     at the end.
 \end{lemma}
@@ -99,6 +121,11 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
         \operatorname{diag}(B,B)\mathcal E((I+B^\dagger C)/2)
         =\mathcal H\operatorname{diag}(B,C)\mathcal H.
     \end{align}
+    With the record above, the two identities are
+    \begin{tnmath}
+        \[ \circuit{ & \mathcal H & \bullet & \mathcal H & \\ & & R & & } = \circuit{ & \mathcal E(\frac{I+R}2) : tall=2, gray & \\ & & }, \qquad
+            \circuit{ & \mathcal E(\frac{I+B^\dagger C}2) : tall=2, gray & & \\ & & B & } = \circuit{ & \mathcal H & \circ & \bullet & \mathcal H & \\ & & B & C & & }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The first identity follows by multiplying the Hadamard blocks.
@@ -202,7 +229,14 @@ removes the spectral conditioning hypothesis at every fixed bond bound.
     on the record before the record is erased and $B_+$ acts.
     Since $R=B_+^\dagger B_-$ and $R=R^\dagger$, the erasure and the
     final $B_+$ combine into two controlled child calls. Recording
-    takes two calls, and the $A_s$ take two more, for six in total.
+    takes two calls, and the $A_s$ take two more, for six in total:
+    \begin{tnmath}
+        \begin{gather*}
+            U = \circuit{ & & & & A_0 & A_1 & & & & & \\ |0\rangle & \mathcal H & \bullet & \mathcal H & \circ : link=-1 & \bullet : link=-1 & \mathcal H & \circ & \bullet & \mathcal H & |0\rangle \\
+            & & R & & & & & B_+ & B_- & & }, \\
+            \circuit{ & \bullet & \\ & R & } = \circuit{ & \bullet & \bullet & \\ & B_- & B_+^\dagger & }.
+        \end{gather*}
+    \end{tnmath}
     An external control is retained by computing its conjunction with
     the record into two reusable clean qubits.
 
@@ -341,7 +375,10 @@ recursive proof and is not a lower bound on circuit complexity.
     Each control tensor acts on the three Pauli coefficients by
     $O_i^{x_i}$ on a diagonal physical letter and vanishes on an
     off-diagonal letter. Absorb the right boundary vector $n_0$
-    into the last control tensor. This gives the bond bound.
+    into the last control tensor. This gives the bond bound. On the control word $x$ the contraction is
+    \begin{tnmath}
+        \[ n(x)\cdot\sigma = \tn{ \sigma & O_1^{x_1} : matrix, blue & O_2^{x_2} : matrix, blue & \cdots & O_n^{x_n} : matrix, blue & n_0 }. \]
+    \end{tnmath}
     With $s_i=\det O_i$ and $R_i=s_iO_i\in SO(3)$,
     a rotation through angle $\theta$ about unit axis $u$ lifts to
     $V_i=\cos(\theta/2)I-i\sin(\theta/2)(u\cdot\sigma)$.
@@ -351,7 +388,11 @@ recursive proof and is not a lower bound on circuit complexity.
     $n(x)\cdot\sigma=(\prod_i s_i^{x_i})
         W(x)(n_0\cdot\sigma)W(x)^\dagger$.
     Applying the two controlled products and the central target gate implements this conjugation, where
-    each $s_i=-1$ contributes a $Z$ on its control.
+    each $s_i=-1$ contributes a $Z$ on its control. For $n=2$, with the target above and $S_i=\operatorname{diag}(1,s_i)$, the circuit is
+    \begin{tnmath}
+        \[ U = \circuit{ & V_1^\dagger & V_2^\dagger & n_0\cdot\sigma & V_2 & V_1 & \\ & \bullet : link=-1 & & & & \bullet : link=-1 & S_1 & \\
+            & & \bullet : link=-2 & & \bullet : link=-2 & & S_2 & }. \]
+    \end{tnmath}
     On a line, moving the target past the controls during the first
     product and returning it during the second uses two sweeps of
     adjacent swaps and restores every logical position. This uses at
@@ -1600,7 +1641,11 @@ recursive proof and is not a lower bound on circuit complexity.
     and scratch label $(c,z)$. Compute $z\mapsto p_c(z)$, apply the
     controlled target operator and reverse the computation. On inputs
     with scratch state $z_0$, the target operator is $V(c,p_c(z_0))$
-    and the scratch state returns exactly to $z_0$.
+    and the scratch state returns exactly to $z_0$:
+    \begin{tnmath}
+        \[ \circuit{ |c\rangle & \bullet & \bullet : link=2 & \bullet & |c\rangle \\ |z_0\rangle & p & \bullet & p^{-1} & |z_0\rangle \\ & & V & & }
+            = \circuit{ |c\rangle & & |c\rangle \\ |z_0\rangle & & |z_0\rangle \\ & V(c,p_c(z_0)) : violet & }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1985,10 +2030,10 @@ gives another derivation of the quasipolynomial estimate.
     \leanok
     Fix a physical dimension $d\geq2$, a finite-dimensional bond space,
     matrices $A^{ij}$ and boundary vectors $l,r$. Suppose
-    \begin{align}
-        (U_N)_{\mathbf i,\mathbf j}
-        =lA^{i_1j_1}\cdots A^{i_Nj_N}r
-    \end{align}
+    \begin{tnmath}
+        \[ (U_N)_{\mathbf i,\mathbf j} = \tn{ l & A : up=i_1, down=j_1 & A : up=i_2, down=j_2 & \cdots & A : up=i_N, down=j_N & r }
+            = lA^{i_1j_1}\cdots A^{i_Nj_N}r \]
+    \end{tnmath}
     is unitary for every $N\geq1$. Then $U_N$ has an exact circuit
     of polynomial size and depth, with $O(N)$ auxiliary qudits which
     begin and end in zero. The gates may be restricted to adjacent
@@ -2028,6 +2073,22 @@ use the enlarged bond space of matrices, with each letter acting by
 left multiplication, right vector $b$ and left functional the trace.
 
 \section{Polynomial exact circuits at arbitrary fixed cut rank}
+
+In the pictures of this section a heavy line is the word of an interval of sites, the letter of an output stands above and that of an
+input below. In a Gram matrix the conjugate tensors stand above, so that their upper legs are inputs. The row index of a prefix
+Gram matrix is on them, that of a suffix Gram matrix on the tensors below. The closing of a vertical line is a trace.
+
+\begin{tntensors}
+    \tntype{prefix}{up, down, right}
+    \tntype{suffix}{up, down, left}
+    \tndeclare{A,T}{mpo, gray, physical[heavy]}
+    \tndeclare{B}{mpo, blue, physical[heavy]}
+    \tndeclare{F,f}{prefix, orange, physical[heavy]}
+    \tndeclare{G}{suffix, orange, physical[heavy]}
+    \tndeclare{\rho,\tau}{gate, red, physical[heavy]}
+    \tndeclare{P,Q,L,R,\bar L,\bar R,\sqrt P,\sqrt Q,L^\dagger L,RR^\dagger}{matrix, green}
+    \tndeclare{S,C}{matrix, green}
+\end{tntensors}
 
 \begin{lemma}[Real affine identities of cap Grams]
     \label{thm:mpu_real_affine_gram_identities}
@@ -2200,11 +2261,12 @@ left multiplication, right vector $b$ and left functional the trace.
     \lean{MPUCircuit.intervalGramTransfer, MPUCircuit.prefixInputGram, MPUCircuit.intervalGramTransferLinearMap, MPUCircuit.intervalInputGram}
     \leanok
     For interval matrices $A_{ab}:\mathbb C^s\to\mathbb C^r$, put
-    \begin{align}
-        \mathcal T_\rho(P)=\sum_{a,b,c}\rho_{cb}A_{ab}^\dagger PA_{ac},
-        \qquad
-        K(P,Q)_{bc}=\sum_a\operatorname{Tr}(A_{ab}^\dagger PA_{ac}Q).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \mathcal T_\rho(P) & = \sum_{a,b,c}\rho_{cb}A_{ab}^\dagger PA_{ac} = \tn[trace=y]{ (P & \bar A \\ & A \\ & \rho }, \\
+            K(P,Q)_{bc} & = \sum_a\operatorname{Tr}(A_{ab}^\dagger PA_{ac}Q) = \tn{ (P & \bar A : up=b & Q) \\ & A : down=c & }.
+        \end{align*}
+    \end{tnmath}
     The first map is linear in $P$. For prefix rows $F_{ab}$, their
     density-weighted Gram is $P_F(\rho)=\mathcal T_\rho(I)$, where
     the left virtual space is one dimensional.
@@ -2223,7 +2285,11 @@ left multiplication, right vector $b$ and left functional the trace.
 \end{lemma}
 \begin{proof}\leanok
     Expanding the finite sums, using $(AB)^\dagger=B^\dagger A^\dagger$,
-    and permuting the independent physical indices gives the identity.
+    and permuting the independent physical indices gives the identity. Both sides are the network
+    \begin{tnmath}
+        \[ \tn[trace=y]{ (P & \bar A & \bar B \\ & A & B \\ & \rho & \sigma : gate, red, physical[heavy] }, \]
+    \end{tnmath}
+    read as one transfer on the concatenated interval or from left to right.
 \end{proof}
 
 \begin{lemma}[Density matrices determine the entire interval Gram]
@@ -2240,7 +2306,11 @@ left multiplication, right vector $b$ and left functional the trace.
 \end{lemma}
 \begin{proof}\leanok
     Trace cyclicity and permutation of the finite sums give the
-    pairing identity. For every nonzero vector $v$, test against
+    pairing identity
+    \begin{tnmath}
+        \[ \operatorname{Tr}(Q\mathcal T_\rho(P)) = \tn[trace=y]{ (P & \bar A & Q) \\ & A & \\ & \rho & } = \operatorname{Tr}(\rho K(P,Q)). \]
+    \end{tnmath}
+    For every nonzero vector $v$, test against
     $|v\rangle\langle v|/\langle v,v\rangle$ to obtain
     $\langle v,(K-I)v\rangle=0$. Complex polarization gives $K=I$,
     including all off-diagonal entries.
@@ -2300,7 +2370,9 @@ left multiplication, right vector $b$ and left functional the trace.
     \leanok
     For square bond weights $L,R$, define an interval map whose
     amplitudes, including the two virtual output indices $u,v$, are
-    $(LA_{ab}R)_{uv}$.
+    \begin{tnmath}
+        \[ (LA_{ab}R)_{uv} = \tn{ L : left=u & A : up=a, down=b & R : right=v }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The full isometry identity from density tests]
@@ -2317,7 +2389,11 @@ left multiplication, right vector $b$ and left functional the trace.
     \uses{thm:mpu_density_gram_separation}
     The inner product of two vectorized matrices is their
     Hilbert--Schmidt trace pairing; summing this identity over the
-    physical output index and applying density separation gives the equivalence.
+    physical output index gives
+    \begin{tnmath}
+        \[ V^\dagger V = \tn{ ( & \bar L & \bar A & \bar R & ) \\ & L & A & R & } = \tn{ (L^\dagger L & \bar A & RR^\dagger) \\ & A & } = K(L^\dagger L,RR^\dagger), \]
+    \end{tnmath}
+    and applying density separation gives the equivalence.
 \end{proof}
 
 \begin{lemma}[Interval isometries from affine Gram normalization]
@@ -2328,7 +2404,10 @@ left multiplication, right vector $b$ and left functional the trace.
     Suppose $P\in\mathcal C_F$ and $P,Q\succeq0$, with
     $\operatorname{Tr}(XQ)=1$ for every $X\in\mathcal C_{FA}$.
     The interval map with amplitudes $\sqrt P A_{ab}\sqrt Q$ is
-    an isometry.
+    an isometry:
+    \begin{tnmath}
+        \[ \tn{ (P & \bar A & Q) \\ & A & } = \tn{ | : up[heavy], down[heavy] }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:mpu_prefix_affine_hull_transfer,thm:mpu_vectorized_density_isometry}
@@ -2365,11 +2444,13 @@ left multiplication, right vector $b$ and left functional the trace.
     \leanok
     Let $F_a:\mathbb C^r\to\mathbb C^B$ and
     $G_c:\mathbb C^E\to\mathbb C^r$. Define
-    $U_{(a,c),(b,e)}=(F_aG_c)_{be}$ and
-    \begin{align}
-        P_F(\rho)=\sum_aF_a^\dagger\rho^T F_a,\qquad
-        Q_G(\tau)=\sum_cG_c\tau G_c^\dagger.
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            U_{(a,c),(b,e)} = (F_aG_c)_{be} = \tn{ F : up=a, down=b & G : up=c, down=e }, \\
+            P_F(\rho) = \sum_aF_a^\dagger\rho^T F_a = \tn[trace=y]{ \bar F \\ F \\ \rho }, \qquad
+            Q_G(\tau) = \sum_cG_c\tau G_c^\dagger = \tn[trace=y]{ \bar G \\ G \\ \tau }.
+        \end{gather*}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Global unitarity normalizes the cap Gram matrices]
@@ -2378,10 +2459,9 @@ left multiplication, right vector $b$ and left functional the trace.
     \leanok
     \uses{def:mpu_finite_cut_cap_grams,def:mpu_density_interval_grams}
     For arbitrary matrices $\rho,\tau$, one has
-    \begin{align}
-        \operatorname{Tr}(P_F(\rho)Q_G(\tau))
-        =\operatorname{Tr}(U^\dagger U(\rho\otimes\tau)).
-    \end{align}
+    \begin{tnmath}
+        \[ \operatorname{Tr}(P_F(\rho)Q_G(\tau)) = \tn[trace=y]{ \bar F & \bar G \\ F & G \\ \rho & \tau } = \operatorname{Tr}(U^\dagger U(\rho\otimes\tau)). \]
+    \end{tnmath}
     Both cap Grams are positive semidefinite for positive semidefinite
     inputs. If $U^\dagger U=I$, their pairing equals
     $\operatorname{Tr}\rho\operatorname{Tr}\tau$.
@@ -2428,7 +2508,10 @@ left multiplication, right vector $b$ and left functional the trace.
     For a prefix $F$, middle interval $A$, and suffix $G$, define
     the longer prefix $FA$ and longer suffix $AG$ by ordinary
     contraction of their shared virtual indices. The resulting
-    physical operator has coefficients $F_{ab}A_{cd}G_{ef}$.
+    physical operator has coefficients
+    \begin{tnmath}
+        \[ F_{ab}A_{cd}G_{ef} = \tn{ F : up=a, down=b & A : up=c, down=d & G : up=e, down=f }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reassociation of the physical indices]
@@ -2614,9 +2697,12 @@ left multiplication, right vector $b$ and left functional the trace.
     The joining contraction $C$ has squared Hilbert--Schmidt norm one.
     For arbitrary outside weights $L,R$ and adjacent coefficients
     $A_{ab},B_{cd}$,
-    \begin{align}
-        (LA_{ab}T)C(SB_{cd}R)=r^{-1}LA_{ab}B_{cd}R.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (LA_{ab}T)C(SB_{cd}R) & = \tn{ L & A : up=a, down=b & T : matrix, green & C & S & B : up=c, down=d & R } \\
+                & = r^{-1}\,\tn{ L & A : up=a, down=b & B : up=c, down=d & R } = r^{-1}LA_{ab}B_{cd}R.
+        \end{align*}
+    \end{tnmath}
     Thus contraction gives $r^{-1}$ times the parent interval map.
     If that parent map is an isometry, the contracted map has input
     Gram $r^{-2}I$. The success probability is therefore the same
@@ -4067,9 +4153,9 @@ remain separate assertions.
     prefix Gram spaces. If a complete circuit $C$ implements that
     logical operator with the common scratch pool returned to zero
     on every logical input, then
-    \begin{align}
-        CJ=JU,
-    \end{align}
+    \begin{tnmath}
+        \[ CJ = \circuit{ & C : tall=2, gray, left=/, right=/ & \\ |0\rangle & & |0\rangle } = \circuit{ & U : violet, left=/, right=/ & \\ |0\rangle : right=/ & & |0\rangle } = JU, \]
+    \end{tnmath}
     where $J$ initializes every logical auxiliary and scratch qudit.
     The physical output and the scalar phase follow from the given
     unitary; they are not additional assumptions.
@@ -4527,12 +4613,10 @@ remain separate assertions.
     $r_j\leq D$ and $r_0=r_N=1$, let $f_{\mathbf a,\mathbf b}$ be
     its prefix rows at cut $j$. For each prefix density matrix $\rho$,
     define
-    \begin{align}
-        P_j(\rho)=\sum_{\mathbf a,\mathbf b,\mathbf b'}
-        \rho_{\mathbf b',\mathbf b}
-        f_{\mathbf a,\mathbf b}^\dagger
-        f_{\mathbf a,\mathbf b'}.
-    \end{align}
+    \begin{tnmath}
+        \[ P_j(\rho) = \sum_{\mathbf a,\mathbf b,\mathbf b'}\rho_{\mathbf b',\mathbf b}\,f_{\mathbf a,\mathbf b}^\dagger f_{\mathbf a,\mathbf b'}
+            = \tn[trace=y]{ \bar f \\ f \\ \rho }. \]
+    \end{tnmath}
     These are positive semidefinite. The maximally mixed prefix Gram
     is positive definite by minimality, as is the maximally mixed
     suffix Gram $\overline Q_j$. Global unitarity gives
@@ -4546,15 +4630,14 @@ remain separate assertions.
     For an interval from cut $j$ to cut $k$, write its tensor product
     as $T_{\mathbf a,\mathbf b}$. Any interval density matrix $\sigma$
     defines the positive transfer
-    \begin{align}
-        \mathcal T_\sigma(P)=
-        \sum_{\mathbf a,\mathbf b,\mathbf b'}
-        \sigma_{\mathbf b',\mathbf b}
-        T_{\mathbf a,\mathbf b}^\dagger
-        P T_{\mathbf a,\mathbf b'}.
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T_\sigma(P) = \sum_{\mathbf a,\mathbf b,\mathbf b'}\sigma_{\mathbf b',\mathbf b}\,T_{\mathbf a,\mathbf b}^\dagger PT_{\mathbf a,\mathbf b'}
+            = \tn[trace=y]{ (P & \bar T \\ & T \\ & \sigma : gate, red, physical[heavy] }. \]
+    \end{tnmath}
     The identity
-    $\mathcal T_\sigma(P_j(\rho))=P_k(\rho\otimes\sigma)$
+    \begin{tnmath}
+        \[ \mathcal T_\sigma(P_j(\rho)) = \tn[trace=y]{ \bar f & \bar T \\ f & T \\ \rho & \sigma : gate, red, physical[heavy] } = P_k(\rho\otimes\sigma) \]
+    \end{tnmath}
     gives $\mathcal T_\sigma(\mathcal C_j)\subseteq\mathcal C_k$.
     Hence $\operatorname{Tr}(Q_k^*\mathcal T_\sigma(P_j^*))=1$
     for every density matrix $\sigma$. This proves the complete

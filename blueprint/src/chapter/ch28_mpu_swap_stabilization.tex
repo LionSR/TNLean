@@ -36,10 +36,10 @@
     The matrix assertions follow from Kronecker multiplication and
     reindexing by the product-basis permutation. For the tensor assertion,
     the coefficient at output $(i,a)$ and input $(j,b)$ is
-    \begin{align}
-        \sum_{h,c}Q_{i,h}\delta_{a,c}\mathcal U_{h,j}\delta_{c,b}
-         & =\left(\sum_hQ_{i,h}\mathcal U_{h,j}\right)\delta_{a,b},
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q : up=i & | : up=a \\ \mathcal U : down=j & + : down=b } = \sum_{h,c}Q_{i,h}\delta_{a,c}\,\mathcal U_{h,j}\delta_{c,b}
+            = \Bigl(\sum_hQ_{i,h}\mathcal U_{h,j}\Bigr)\delta_{a,b} = \tn{ Q\mathcal U : up=i, down=j & + : up=a, down=b }, \]
+    \end{tnmath}
     which proves~(\ref{eq:mpu_ancilla_output_action}).
 \end{proof}
 
@@ -168,7 +168,10 @@
     \leanok
     \uses{def:mpu_physical_identity_matrix,threeMPU2,lem:mpu_ancilla_output_action,def:mpdo_physical_adjoint}
     Let $P=\lvert0\rangle\langle0\rvert$ on $\mathbb C^2$. Then
-    $S_2(P\otimes I_2)S_2=I_2\otimes P$ is not of the form
+    \begin{tnmath}
+        \[ S_2(P\otimes I_2)S_2 = \tn{ \times & \\ P & | \\ \times & } = \tn{ | & P } = I_2\otimes P \]
+    \end{tnmath}
+    is not of the form
     $Y\otimes I_2$ for any two-dimensional matrix $Y$. Consequently no
     map on two-dimensional matrices can intertwine the identity-ancilla
     embedding with either $X\mapsto S_2X^\dagger S_2$ or
@@ -237,10 +240,13 @@
     $S_m$ for the standard flattened swap on
     $\mathbb C^m\otimes\mathbb C^m$. The identity-ancilla embedding
     $\iota_4(X)=X\otimes I_4$, in product coordinates, satisfies
-    \begin{align}
-        \iota_4(S_2PS_2) & =P\otimes I_4, \\
-        S_4\iota_4(P)S_4 & =I_4\otimes P.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \iota_4(S_2PS_2) & = \tn{ \times & & | & | \\ P : wide=2 & & | & | \\ \times & & | & | } = \tn{ P : wide=2 & & | & | } = P\otimes I_4, \\
+            S_4\iota_4(P)S_4 & = \tn{ : perm={3,4,1,2} & & & \\ P : wide=2 & & | & | \\ : perm={3,4,1,2} & & & } = \tn{ | & | & P : wide=2 & } = I_4\otimes P.
+        \end{align*}
+    \end{tnmath}
+    Here $\mathbb C^4=\mathbb C^2\otimes\mathbb C^2$, and each line is a factor $\mathbb C^2$.
     These matrices are unequal. Therefore neither swap-combined
     adjunction nor swap-combined transposition, with the canonical
     flattened swap chosen separately at dimensions four and sixteen,
@@ -558,11 +564,11 @@
     Adjoining an identity ancilla preserves both canonical form II and
     simplicity: the double-layer tensor of $\mathcal U^{(p)}$ satisfies the
     diagonal ancilla-sector identity
-    \begin{align}
-        \bigl(\operatorname{DL}(\mathcal U^{(p)})\bigr)_{(i,a),(k,b)}
-         & = \delta_{ab}\,\bigl(\operatorname{DL}(\mathcal U)\bigr)_{i,k},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \bigl(\operatorname{DL}(\mathcal U^{(p)})\bigr)_{(i,a),(k,b)}
+            = \tn{ \mathcal U^\sharp : up=i & + : up=a \\ \mathcal U : down=k & + : down=b }
+            = \delta_{ab}\,\tn{ \mathcal U^\sharp : up=i \\ \mathcal U : down=k } = \delta_{ab}\,\bigl(\operatorname{DL}(\mathcal U)\bigr)_{i,k}, \]
+    \end{tnmath}
     so the ancilla sum collapses to a single copy of the original
     double-layer contraction. Given a balanced-ancilla strict equivalence on blocks of length
     $k$ between $\mathcal U_1^{(p_a)}$ and $\mathcal U_2^{(p_b)}$, the forward

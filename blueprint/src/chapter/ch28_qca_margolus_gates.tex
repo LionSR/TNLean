@@ -12,6 +12,21 @@ in \cite[equations~bruleU and bruleV, lines~980--1001]{SchumacherWerner2004QCA},
 using the adjacent-generation equalities of
 \cite[lines~1276--1318]{Gross2012IndexTheory}.
 
+In the pictures the sites stand from left to right, outputs above and inputs below, and the first factor of a product is the
+upper one. The lines of the even intermediate factors are orange, those of the odd ones blue.
+
+\begin{tntensors}
+    \tndeclare{U,U_x,U_{x+1}}{gate, wide=2, violet, up_1[orange, heavy], up_2[blue, heavy]}
+    \tndeclare{U^*,U_x^*,U_{x+1}^*}{gate, wide=2, violet, down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{V,V_x,V_{x+1}}{gate, wide=2, violet, down_1[blue, heavy], down_2[orange, heavy]}
+    \tndeclare{V^*,V_x^*,V_{x+1}^*}{gate, wide=2, violet, up_1[blue, heavy], up_2[orange, heavy]}
+    \tndeclare{A,B}{gate, gray, physical[heavy]}
+    \tndeclare{K}{gate, wide=2, red, up_1[orange, heavy], up_2[blue, heavy], down_1[orange, heavy], down_2[blue, heavy]}
+    \tndeclare{P,P^*,Q,Q^*}{gate, green, physical[heavy]}
+    \tndefine{\liner}{| : up[blue, heavy], down[blue, heavy]}
+    \tndefine{\linel}{| : up[orange, heavy], down[orange, heavy]}
+\end{tntensors}
+
 \begin{lemma}[Prescribed coordinates of commuting products]
     \label{lem:qca_commuting_product_coordinates}
     \lean{StarSubalgebra.commutingMulEquivSup,
@@ -93,7 +108,11 @@ using the adjacent-generation equalities of
         V_x & : \mathbb C^{n(2x+1)}\otimes\mathbb C^{n(2x+2)}
         \longrightarrow\mathbb C^{d^2}
     \end{align}
-    such that $F_x(A)=U_xAU_x^*$ and $G_x(B)=V_xBV_x^*$.
+    such that $F_x(A)=U_xAU_x^*$ and $G_x(B)=V_xBV_x^*$,
+    \begin{tnmath}
+        \[ F_x(A) = \tn{ U_x & \\ A : wide=2, physical[thin] & \\ U_x^* & }, \qquad
+            G_x(B) = \tn{ V_x & \\ B : wide=2, down_1[blue], down_2[orange], up_1[blue], up_2[orange] & \\ V_x^* & }. \]
+    \end{tnmath}
     Consequently the two preceding local identities hold with
     $F_x^{-1}(B)=U_x^*BU_x$ and $G_x(B)=V_xBV_x^*$.
 \end{lemma}
@@ -129,7 +148,11 @@ using the adjacent-generation equalities of
     \leanok
     Kronecker products preserve both unitary identities. Substitution of
     the changed gates gives $K^*K=I$ on both sides of the intermediate
-    observable; cancellation proves the two identities.
+    observable, and cancellation proves the two identities:
+    \begin{tnmath}
+        \[ \tn{ U^* & \\ P^* & Q^* \\ P & Q \\ A & B \\ P^* & Q^* \\ P & Q \\ U & } = \tn{ U^* & \\ A & B \\ U & }, \qquad
+            \tn{ V & \\ P^* & Q^* \\ P & Q \\ A & B \\ P^* & Q^* \\ P & Q \\ V^* & } = \tn{ V & \\ A & B \\ V^* & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Actual alternating output for every pair matrix]
@@ -152,6 +175,12 @@ using the adjacent-generation equalities of
         \omega\bigl(\iota_{E_{x+1}}(F_{x+1}^{-1}(K))\bigr) & =H_x(K),\notag    \\
         \omega\bigl(\iota_{E_{x+1}}(A)\bigr)               & =H_x(F_{x+1}(A)).
     \end{align}
+    On the four sites of $P_x$ and $P_{x+1}$ these are
+    \begin{tnmath}
+        \[ H_x(K) = \tn{ V_x & & V_{x+1} & \\ \liner & K & & \linel \\ V_x^* & & V_{x+1}^* & }, \qquad
+            \omega\bigl(\iota_{E_{x+1}}(A)\bigr) = \tn{ V_x & & V_{x+1} & \\ \liner & U_{x+1} & & \linel \\
+                \liner & A : wide=2, physical[thin] & & \linel \\ \liner & U_{x+1}^* & & \linel \\ V_x^* & & V_{x+1}^* & }. \]
+    \end{tnmath}
     Thus the input gate is followed by the two neighbouring shifted
     output gates, in their odd--even factor order. No local-action
     equality is assumed.
