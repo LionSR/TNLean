@@ -79,6 +79,24 @@ open scoped TensorProduct
 
 namespace TNLean.MPS.AreaLaw
 
+/-- If `(dim E)² ≤ N`, there are `N` fixed operators on `E`, the matrix units of a basis and
+zeros, whose images of every nonzero subspace span `E`. Auxiliary to ALVV,
+arXiv:1602.08828v2, `t:ais`, lines 1010–1024. -/
+theorem exists_matrixUnit_spanning_family {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
+    [InnerProductSpace ℂ E] [FiniteDimensional ℂ E] (b : Module.Basis ι ℂ E) {N : ℕ}
+    (hN : Fintype.card ι ^ 2 ≤ N) :
+    ∃ A : Fin N → E →L[ℂ] E, ∀ S : Submodule ℂ E, S ≠ ⊥ →
+      ⨆ j, S.map (A j : E →ₗ[ℂ] E) = ⊤ := by
+  classical
+  let W : ι × ι → E →L[ℂ] E := fun r ↦
+    ((b.coord r.2).smulRight (b r.1)).toContinuousLinearMap
+  obtain ⟨_, A, -, -, hgrow⟩ :=
+    Submodule.exists_clm_family_extension_of_card_le
+      (by rwa [Fintype.card_prod, ← sq] : Fintype.card (ι × ι) ≤ N) W
+  refine ⟨A, fun S hS ↦ (hgrow S).trans ?_⟩
+  rw [iSup_prod]
+  exact Submodule.iSup_map_basis_matrixUnits_eq_top b S hS
+
 /-- A short actual region admits a fixed family of configuration matrix units,
 extended by zero to the joint squared budget. Its images of a viable
 subspace span the whole regional Hilbert space whenever the error is below
@@ -99,28 +117,15 @@ theorem exists_short_actual_region_spanning_family
         Submodule.IsViable δ S T → δ < 1 → T ≠ ⊥ →
           (⨆ j, S.map (A j : E →ₗ[ℂ] E)) = ⊤ ∧
           Submodule.IsViable 0 (⨆ j, S.map (A j : E →ₗ[ℂ] E)) T := by
-  classical
   intro E D
-  let b : Module.Basis (J → Fin q) ℂ E :=
-    (EuclideanSpace.basisFun (J → Fin q) ℂ).toBasis
-  let W : ((J → Fin q) × (J → Fin q)) → E →L[ℂ] E := fun r ↦
-    ((b.coord r.2).smulRight (b r.1)).toContinuousLinearMap
-  have hcard : Fintype.card ((J → Fin q) × (J → Fin q)) ≤ D ^ 2 := by
-    simpa only [Fintype.card_prod, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
-      ← pow_add] using Nat.pow_le_polynomial_count_sq (by omega : 1 ≤ q) le_rfl hell
-        (by omega : J.card + J.card ≤ 44 * ell)
-  obtain ⟨_f, A, _hA, _hzero, hgrow⟩ :=
-    Submodule.exists_clm_family_extension_of_card_le hcard W
-  refine ⟨A, ?_⟩
-  intro δ S T hviable hδ hT
-  have hS : S ≠ ⊥ := Submodule.isViable_ne_bot_of_target_ne_bot hviable hδ hT
-  have hWtop : (⨆ r, S.map (W r : E →ₗ[ℂ] E)) = ⊤ := by
-    rw [iSup_prod]
-    exact Submodule.iSup_map_basis_matrixUnits_eq_top b S hS
-  have htop : (⨆ j, S.map (A j : E →ₗ[ℂ] E)) = ⊤ := (hgrow S).trans hWtop
-  refine ⟨htop, ?_⟩
-  rw [htop]
-  exact Submodule.isViable_top 0 le_rfl T
+  obtain ⟨A, hA⟩ := exists_matrixUnit_spanning_family
+    (EuclideanSpace.basisFun (J → Fin q) ℂ).toBasis (N := D ^ 2) <| by
+      rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_coe, ← pow_mul]
+      exact Nat.pow_le_polynomial_count_sq (by omega) le_rfl hell (by omega)
+  refine ⟨A, fun δ S T hviable hδ hT ↦ ?_⟩
+  have htop := hA S (Submodule.isViable_ne_bot_of_target_ne_bot hviable hδ hT)
+  exact ⟨htop, htop ▸ Submodule.isViable_top 0 le_rfl T⟩
+
 end TNLean.MPS.AreaLaw
 end
 
