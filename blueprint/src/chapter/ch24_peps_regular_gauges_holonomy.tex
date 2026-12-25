@@ -191,8 +191,8 @@ closed walks.
     $|G|^{b-1}$. The Gram statement allows an empty boundary and derives the block Gram
     identity from the local sites. It is the removable-operator case of
     the boundary-isometry argument in \cite[Theorem~6.9]{Schuch2010PEPS},
-    not the unrestricted disk theorem
-    \cite{gap:rmp_peps_quantum_double_g_isometry}.
+    not that theorem itself, which is
+    Theorem~\ref{thm:peps_torus_topological_entropy}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -283,8 +283,7 @@ closed walks.
         TNLean.PEPS.torusDirectedWinding_symm,
         TNLean.PEPS.torusWalkWinding_append,
         TNLean.PEPS.torusWalkWinding_reverse,
-        TNLean.PEPS.regularWalkHolonomy_torusClosureEdgeAssignment,
-        TNLean.PEPS.regularWalkHolonomy_torusClosure_eq_of_winding_eq}
+        TNLean.PEPS.regularWalkHolonomy_torusClosureEdgeAssignment}
     \leanok
     \uses{thm:peps_regular_walk_holonomy,thm:peps_regular_torus_closure_cut_identification}
     Consider the native torus graph with both periods at least three.
@@ -301,8 +300,6 @@ closed walks.
         H(u(g,h),p)=h^{n(p)}(g^{-1})^{m(p)}.
         \label{eq:peps_winding_holonomy}
     \end{align}
-    Consequently any two walks with equal seam crossing numbers have
-    equal closure holonomies, even when their endpoints differ.
     This is the walk identity used in the seam deformation and
     complement construction of
     \cite[\S5.3 and proof of Theorem~6.9]{Schuch2010PEPS}.

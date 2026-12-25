@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.AbsorbedEquality
+public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
 import TNLean.PEPS.FundamentalTheorem.Injective.TwoInjectiveComparison
 
 /-!
@@ -74,9 +75,7 @@ complements, against the modified tensor `B'` (written with a tilde over `B` in
 the source). At line 1544 the source applies its `lem:inj_equal_tensors_2` to
 conclude `A_R ∝ B'_R` and `A_S ∝ B'_S`.
 
-This is the region analogue of the one-vertex-versus-complement comparison
-`one_vertex_complement_comparison` used in the injective case. The single vertex is
-replaced by an arbitrary injective region `R`, and the vertex complement by the set
+In the injective case `R` is a single vertex. Here it is an arbitrary injective region, with set
 complement `univ \ R`. The two blocks are wrapped as `regionTwoBlock A R` and
 `regionComplementTwoBlock A R`, both two-block injective for a vertex-injective PEPS
 with positive bonds (`regionBlockedTensorInjective_of_isVertexInjective`). The
@@ -118,7 +117,7 @@ all two-block injective, if `A` and `B'` have matched bond dimensions and equal
 region-inserted coefficients on every boundary edge of `R`, then the region blocks
 are scalar proportional: there is a nonzero `c` with `A_R = c · B'_R`.
 
-This is the region analogue of `one_vertex_complement_comparison`. The matched
+The matched
 region-inserted coefficients are turned into equal one-bond two-block insertions by
 `sameTwoBlockInsertions_of_regionInsertedCoeff_eq`, and the scalar follows from
 `two_injective_tensor_insertion_comparison`.

@@ -427,16 +427,17 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/2$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_fixed_cut,lem:regional_overlap_to_missing_mass,lem:designated_sequential_mass}
+    \uses{lem:ld_unif_fixed_cut,lem:sharp_log_rank_rate,lem:mps_of_prefix_log_rank}
     With $K_0$ from Lemma~\ref{lem:ld_unif_fixed_cut}, set
     $B_s=\lceil\exp(K_0F_\eta(a))\rceil$ and
-    $B_g=\lceil\exp(K_0F_\eta(b))\rceil$. Since $1\le F_\eta(a)\le F_\eta(b)$,
-    one has $1\le B_s\le B_g$ and $\log B_s\le(K_0+1)F_\eta(a)$,
-    $\log B_g\le(K_0+1)F_\eta(b)$. Applying Lemma~\ref{lem:ld_unif_fixed_cut}
-    at accuracy $\delta/64$ on $[0,k_0)$ and at accuracy $\delta/(64(L+1))$ on
-    every other internal prefix, Lemma~\ref{lem:regional_overlap_to_missing_mass}
-    gives the missing marginal mass hypotheses of
-    Lemma~\ref{lem:designated_sequential_mass}, which constructs $\Phi$.
+    $B_g=\lceil\exp(K_0F_\eta(b))\rceil$. Since $1\le a\le b$,
+    Lemma~\ref{lem:sharp_log_rank_rate} gives $1\le B_s\le B_g$ and
+    $\log B_s\le(4K_0+1)F_\eta(a)$, $\log B_g\le(4K_0+1)F_\eta(b)$.
+    Lemma~\ref{lem:ld_unif_fixed_cut} supplies the hypothesis of
+    Lemma~\ref{lem:mps_of_prefix_log_rank} with
+    $E(\epsilon)=K_0F_\eta\bigl(16+\log(1/g)+\log(2/\epsilon)+\log(1+\eta)\bigr)$,
+    whose values at $\delta/64$ and $\delta/(64(L+1))$ are $K_0F_\eta(a)$ and
+    $K_0F_\eta(b)$. That lemma constructs $\Phi$.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform global open-boundary MPS approximation]
@@ -454,15 +455,14 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/4$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:ld_unif_single_vector}
+    \uses{thm:ld_unif_single_vector,lem:sharp_log_rank_rate}
     Apply Theorem~\ref{thm:ld_unif_single_vector} at accuracy $\delta/2$ and
     take $B=B_g$. The approximants satisfy
     $|\langle\Phi,\psi\rangle|>1-\delta/2$ and
     $\|\Phi-\psi\|^2\le\delta/4$, and $\log B\le K_1F_\eta(b')$ with
     $b'=16+\log(1/g)+\log(256(L+1)/\delta)+\log(1+\eta)=b+\log4$. Since
-    $b\ge16$, one has $b'\le2b$, so $b'^{3/4}\le2b^{3/4}$ and
-    $1+\log b'\le2(1+\log b)$. Hence $F_\eta(b')\le4F_\eta(b)$, and
-    $K=4K_1$ suffices.
+    $b\ge16$, one has $b'\le2b$, so Lemma~\ref{lem:sharp_log_rank_rate}
+    gives $F_\eta(b')\le4F_\eta(b)$, and $K=4K_1$ suffices.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform approximate orthonormal MPS basis]
@@ -486,15 +486,14 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     bond dimension at most $nrB$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{thm:ld_unif_single_vector,lem:mps_indexed_family_span}
+    \uses{thm:ld_unif_single_vector,lem:mps_basis_of_vector_approximations}
     Apply Theorem~\ref{thm:ld_unif_single_vector} at accuracy
     $\epsilon=\delta/(8(n+1))$ so that
     $128(L+1)/\epsilon=1024(L+1)(n+1)/\delta$, yielding one bond factor $B$
-    and approximants $\phi_i$ with
-    $\sum_{i=1}^n\|\phi_i-b_i\|^2\le n\epsilon/2\le\delta/16<1$. Parseval and
-    Cauchy--Schwarz give injectivity, $\dim V=n$, and bilateral
-    $(\delta/16)$-closeness (hence $\delta$-closeness) between $V$ and
-    $G(\eta-v)$, while $G(\eta-v)\subseteq G(\eta)$ yields $\delta$-closeness
-    of $G(\eta)$ to $V$. Lemma~\ref{lem:mps_indexed_family_span} bounds the
-    bond dimension of every vector in $V$ by $nrB$.
+    and MPS approximations of bond dimension at most $rB$ with squared error
+    at most $\epsilon/2$ for all unit vectors of $G(\eta-v)$.
+    Lemma~\ref{lem:mps_basis_of_vector_approximations} gives the $\phi_i$,
+    the properties of $F$ and $V$, and the bond dimension $nrB$, while
+    $G(\eta-v)\subseteq G(\eta)$ yields $n\le r$ and the $\delta$-closeness
+    of $G(\eta)$ to $V$.
 \end{proof}

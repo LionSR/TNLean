@@ -797,7 +797,7 @@ out.
   `IsNormalTorusRectanglePEPS`) and
   `torusGauge_unique_scalar_of_normalArcWindows` (the second tensor through
   `IsNormalTorusArcWindowPEPS`). Internal steps that see a tensor only through
-  region data, such as `torusAbsorbedGauge_unique_scalar_of_region`, keep
+  region data, such as `absorbedGauge_unique_scalar_of_region`, keep
   explicit positivity, because injectivity of regions does not force nonzero
   bonds; the source-facing theorems supply it.
 
@@ -1270,13 +1270,95 @@ out.
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_isSimplyConnected` (a lift
   exists when the closed-cell realization of `R` is simply connected),
   `TNLean.PEPS.exists_isTorusRegionIntegerLift_of_continuousLift`,
-  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge and
-  coordinate theorems `TNLean.PEPS.torusRegionLiftGauge_gradient` and
-  `TNLean.PEPS.regularProjectorTwistedRegionMatrix_coordinates_of_torusRegionIntegerLift`.
+  `TNLean.PEPS.IsTorusRegionIntegerLift.injective`, and the gauge theorem
+  `TNLean.PEPS.torusRegionLiftGauge_gradient`.
 - **Caveat:** the predicate does not assert that `R` is a disk or simply
   connected; it is weaker, and only the first bridge derives it from simple
   connectedness. The lift statements are stated on tori with both periods at
   least three.
+
+#### `TNLean.PEPS.IsSingleBondPair`
+
+- **Declaration:** `TNLean.PEPS.IsSingleBondPair (R T S : Finset V) (e : Edge G) : Prop`.
+- **Defined in:** `TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SingleBondPair.lean`.
+- **Meaning:** the regions `R` and `T` are disjoint with union `S`, and `e` is
+  the only edge between them.
+- **Source:** no source predicate. It states the position of the red and blue
+  regions around an edge in arXiv:1804.04964, Section 4, Theorem `thm:normal`.
+- **Sanctioned bridges:** `TNLean.PEPS.NormalEdgeBlockingData.isSingleBondPair`
+  (from one-edge blocking data whose only crossing edge is `e`),
+  `TNLean.PEPS.isSingleBondPair_horizontalStaircaseEndWindows` (the end windows
+  of a staircase on the torus), and the main consequence
+  `TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation`.
+- **Caveat:** the predicate concerns the graph only. Injectivity of the regions
+  and nonzero bonds are separate hypotheses of its consequences. The source does
+  not state that `e` is the only edge between the regions; without it the
+  theorem fails, by
+  `TNLean.PEPS.ParallelBond.exists_connected_normalPEPS_sameState_not_gaugeEquiv`.
+
+#### `TNLean.PEPS.IsTwistedBondConfig`
+
+- **Declaration:** `TNLean.PEPS.IsTwistedBondConfig (u : E → G) (β : Endpoint E → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** on every labelled bond `e`, the label at the head is `u e` times
+  the label at the tail.
+- **Source:** no source predicate. It writes out the closures by group elements
+  in the proof of arXiv:1001.3807, Theorem 6.9,
+  `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** `TNLean.PEPS.twistedCutMatrix` sums over these
+  configurations; its reduced density is given by
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** bonds are labelled, so parallel bonds and loops are allowed and
+  each carries its own twist.
+
+#### `TNLean.PEPS.IsCrossingBond`
+
+- **Declaration:** `TNLean.PEPS.IsCrossingBond (tail head : E → V) (D : Finset V) (e : E) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** exactly one end of the labelled bond `e` lies in `D`.
+- **Source:** the bonds cut by the boundary of a region in arXiv:1001.3807,
+  Section 6, `Papers/1001.3807/paper_v3.tex:1931-2076`.
+- **Sanctioned bridges:** `TNLean.PEPS.card_torusCrossingBond` (for periods at
+  least three their number is that of the boundary edges of the simple torus
+  graph).
+- **Caveat:** parallel bonds are counted separately. The predicate differs from
+  `TNLean.PEPS.IsCrossingEdge`, which concerns an edge of a simple graph between
+  two given regions.
+
+#### `TNLean.PEPS.IsOuterIntertwiner`
+
+- **Declaration:**
+  `TNLean.PEPS.IsOuterIntertwiner (tail head : E → V) (D : Finset V) (u u' : E → G) (k : V → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** `u e * k (tail e) = k (head e) * u' e` for every labelled bond
+  `e` with both ends outside `D`.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** it enters the hypotheses of
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** crossing bonds impose no condition, and the values of `k` inside
+  `D` are unrestricted. The predicate does not say that `k` extends to an
+  intertwiner on all bonds.
+
+#### `TNLean.PEPS.ClosureIntertwinersExtend`
+
+- **Declaration:**
+  `TNLean.PEPS.ClosureIntertwinersExtend (G : Type*) [Group G] (R : Finset (ZMod width × ZMod height)) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/TorusStripDensity.lean`.
+- **Meaning:** for any two pairs of commuting group elements, an intertwiner of
+  the two torus closures on the bonds outside `R` agrees outside `R` with an
+  intertwiner on all bonds.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:**
+  `TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected` (regions with
+  simply connected realization), `TNLean.PEPS.closureIntertwinersExtend_of_column`
+  and `TNLean.PEPS.closureIntertwinersExtend_of_row` (sets of sites in one column
+  or one row which miss a site of it), and the consequence
+  `TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend`.
+- **Caveat:** the predicate quantifies over commuting closures only. It says
+  nothing about closures by noncommuting elements, and no converse to the
+  bridges is stated.
 
 #### `TNLean.PEPS.IsIntegerCellNear`
 
@@ -1379,10 +1461,8 @@ out.
   ground space is independent of the chosen terms, but spectral gaps and other
   spectral data are not.
 
-`TNLean.PEPS.VertexComplementTensorInjective`,
-`TNLean.PEPS.RegionBlockedTensorInjective`, and the edge-middle predicates are
-geometry-specific formulations used by the PEPS proof. They are not aliases for
-`IsVertexInjective`. New carrier-specific injectivity predicates should normally
+`TNLean.PEPS.RegionBlockedTensorInjective` is a statement about one region and not
+an alias for `IsVertexInjective`. New carrier-specific injectivity predicates should normally
 be namespace-overloaded rather than adding another carrier name to the middle of
 the identifier.
 

@@ -48,6 +48,12 @@ and every finite group `G`:
 Parent ground spaces (`w, h ≥ 2`), open rectangles, and twisted cylinders (`w, h ≥ 1`) are
 obtained from these results in `MultiplicityRegularTwoByTwoGeometries`.
 
+**Relation to site-dependent tensors.** `RegularTwoByTwoInhomogeneousUnitary` treats tensors that
+vary with the site, for `r = 1` only, by conjugating the translation-invariant theorem of this
+module with one-site unitaries. Its block unitaries depend on the site, whereas for one repeated
+tensor the block unitary here is the same at every site. Neither statement contains the other; the
+common generalization to site-dependent tensors with `r > 1` is not formalized.
+
 Source: Schuch, Cirac, and Pérez-García (SCP10), arXiv:1001.3807, Observations 6.5–6.6,
 Definition 5.6, Theorem 5.9 (`Papers/1001.3807/paper_v3.tex`, lines 1515–1621, 1818–1915). See
 `docs/paper-gaps/scp10_two_by_two_regular_fixed_point.tex` and

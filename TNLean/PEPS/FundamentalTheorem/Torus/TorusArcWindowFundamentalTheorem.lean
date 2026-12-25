@@ -7,12 +7,12 @@ module
 
 public import TNLean.PEPS.FundamentalTheorem.Torus.TorusAbsorbedCovariance
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.WindowComplement
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusEdgeWitnessFamilies
-import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
-import TNLean.PEPS.FundamentalTheorem.Torus.TorusGaugeUniqueness
 import TNLean.PEPS.FundamentalTheorem.Torus.TorusFundamentalTheorem
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
+import TNLean.PEPS.FundamentalTheorem.Torus.Window.CrossTensorTransfer
 import TNLean.PEPS.Graph.Torus.TorusEdgeCoordinates
+import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 
 /-!
 # The Fundamental Theorem and gauge uniqueness from normal arc windows
@@ -217,9 +217,12 @@ theorem torusGauge_unique_scalar_of_normalArcWindows
       (c : ℂ) • (X e : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) := by
   obtain ⟨R, hf, hR, hCR⟩ :=
     exists_injective_region_boundary_of_normalArcWindows B hB hBTI hL hK hw hh e
-  exact torusAbsorbedGauge_unique_scalar_of_region hbond R ⟨e, hf⟩ hR hCR hB.bondDim_pos X X'
-    (edgeAbsorbed_of_perVertex hbond X hPV hlam e)
-    (edgeAbsorbed_of_perVertex hbond X' hPV' hlam' e)
+  have hprod {a : ℂ} (ha : a ^ (width * height) = 1) :
+      ∏ _v : TorusVertex width height, a = 1 := by
+    rw [Finset.prod_const, Finset.card_univ, card_torusVertex, ha]
+  exact absorbedGauge_unique_scalar_of_region A B hbond R ⟨e, hf⟩ hR hCR hB.bondDim_pos X X'
+    (edgeAbsorbed_of_perVertex A B hbond X _ (hprod hlam) hPV e)
+    (edgeAbsorbed_of_perVertex A B hbond X' _ (hprod hlam') hPV' e)
 
 end TNLean.PEPS
 

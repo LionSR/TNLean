@@ -50,8 +50,8 @@
     \lean{MPSTensor.BeigiSectorGraphData.loopProductState}
     \leanok
     \uses{def:beigi_sector_graph}
-    For a positive loop $a\to a$ and a nonzero vector
-    $\varphi_a\in\ran P_{a,a}$, the matrix product tensor in sector coordinates
+    For each positive loop $a\to a$ fix a nonzero vector
+    $\varphi_a\in\ran P_{a,a}$. The matrix product tensor in sector coordinates
     is defined by $(C_a^{(r,l)})_{x,y}=\delta_{x,l}\varphi_a(r,y)$ inside
     sector~$a$ and zero outside sector~$a$. The physical loop tensor is the
     image of $C_a$ under the one-site unitary of the spatial decomposition.
@@ -72,7 +72,7 @@
     \leanok
     \uses{def:beigi_loop_product_state}
     For $\Phi_a=(\varphi_a(r,l))_{r,l}$ of rank
-    $r_a=\rank\Phi_a$ with rank factorization
+    $r_a=\rank\Phi_a$ with a fixed rank factorization
     \begin{align}
         \Phi_a & = X_aY_a, \notag                        \\
         X_a    & \in M_{D_a^{\mathrm R},r_a}(\C), \notag \\
@@ -418,8 +418,8 @@
     \lean{MPSTensor.nncph_implies_rfp}
     \leanok
     \uses{def:mps_transfer_idempotence,def:bnt_cpsv,def:has_nncph_ground_spaces,def:normal,thm:beigi_loop_product_states_span_ground_space,thm:beigi_normalized_minimal_loop_tensor_rfp}
-    Let $B$ be normal and in left-canonical form. Suppose that the matrix
-    product vectors $V^{(N)}(A_j)$ of a finite family $(A_j)_{j=1}^g$ are
+    Let $B$ be normal, of positive bond dimension, and in left-canonical
+    form. Suppose that the matrix product vectors $V^{(N)}(A_j)$ of a finite family $(A_j)_{j=1}^g$ are
     linearly independent for all sufficiently large $N$ (as for a basis of
     normal tensors of $B$, Definition~\ref{def:bnt_cpsv}), and that the
     nearest-neighbor parent Hamiltonian
