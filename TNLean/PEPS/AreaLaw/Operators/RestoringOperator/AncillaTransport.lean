@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import QICLean.Analysis.Isometry.RestoringVectors
+import QICLean.ManyBody.Hamiltonian.KroneckerSum
 
 /-!
 # Physical coordinates for the two ancillary copies of the target
@@ -205,16 +206,6 @@ theorem ancillaTransport_conj_kronecker {U : Matrix X X ℂ} (rs : P ≃ (X × Y
   rw [hK, ancillaRotation, kronecker_conj, kronecker_conj, kronecker_submatrix_ancillaSwap]
   simp
 
-/-- A Kronecker product acting on a product vector. -/
-private theorem kronecker_mulVec_prod {m n m' n' : Type*} [Fintype m'] [Fintype n']
-    (A : Matrix m m' ℂ) (B : Matrix n n' ℂ) (a : m' → ℂ) (b : n' → ℂ) :
-    (A ⊗ₖ B) *ᵥ (fun p : m' × n' => a p.1 * b p.2) =
-      fun p : m × n => (A *ᵥ a) p.1 * (B *ᵥ b) p.2 := by
-  ext ⟨i, j⟩
-  simp only [mulVec, dotProduct, Fintype.sum_prod_type, kroneckerMap_apply,
-    Finset.sum_mul_sum]
-  exact Finset.sum_congr rfl fun i' _ => Finset.sum_congr rfl fun j' _ => by ring
-
 /-- Writing a vector in the restoring coordinates through the reordering. -/
 private theorem ancillaTransport_mulVec (U : Matrix X X ℂ) (rs : P ≃ (X × Y) × Z)
     (v : ((X × X) × (X × Y)) × Z → ℂ) :
@@ -255,7 +246,7 @@ theorem ancillaTransport_mulVec_restored {U : Matrix X X ℂ} (hU : U * Uᴴ = 1
           fun i => Ω (rs.symm i)) h.2 := by
     ext ⟨⟨s, e⟩, ⟨x, y⟩, z⟩
     rfl
-  rw [hv, ancillaRotation, kronecker_mulVec_prod ((1 : Matrix X X ℂ) ⊗ₖ U)
+  rw [hv, ancillaRotation, Matrix.kronecker_mulVec_mul ((1 : Matrix X X ℂ) ⊗ₖ U)
     ((U ⊗ₖ (1 : Matrix Y Y ℂ)) ⊗ₖ (1 : Matrix Z Z ℂ))
     (fun a : X × X => if a.1 = a.2 then (Real.sqrt (p a.1) : ℂ) else 0),
     rotation_mulVec_rotated hU]
@@ -281,8 +272,8 @@ theorem ancillaTransport_mulVec_initial {U : Matrix X X ℂ} (hU : U * Uᴴ = 1)
     rfl
   have hblank : ((1 : Matrix X X ℂ) ⊗ₖ U) *ᵥ (fun a : X × X => sBlank a.1 * eBlank a.2) =
       fun a => sBlank a.1 * (U *ᵥ eBlank) a.2 := by
-    rw [kronecker_mulVec_prod, one_mulVec]
-  rw [hv, ancillaRotation, kronecker_mulVec_prod ((1 : Matrix X X ℂ) ⊗ₖ U)
+    rw [Matrix.kronecker_mulVec_mul, one_mulVec]
+  rw [hv, ancillaRotation, Matrix.kronecker_mulVec_mul ((1 : Matrix X X ℂ) ⊗ₖ U)
     ((U ⊗ₖ (1 : Matrix Y Y ℂ)) ⊗ₖ (1 : Matrix Z Z ℂ)) (fun a : X × X => sBlank a.1 * eBlank a.2),
     rotation_mulVec_rotated hU, hblank]
   ext ⟨c, a⟩
