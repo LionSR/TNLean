@@ -63,7 +63,7 @@ open scoped BigOperators Matrix ComplexOrder
 
 namespace MPSTensor.MPOSymmetry
 
-/-! ### Multi-block pointwise-normal ground paths and uniform transfer bound -/
+/-! ### Multi-block pointwise-normal ground paths -/
 
 section GroundPathDef
 
@@ -90,25 +90,6 @@ structure MultiBlockFusionPointwiseNormalMPSGroundPath {r d : ℕ} (s : ℕ) {χ
         (∀ a x, IsBiorthogonalDecomposition (actTensor (O a) (A x))
           (fun q : (y : Fin s) × Fin (M a x y) ↦ A q.1)
           (fun q ↦ VA a x q.1 q.2) (fun q ↦ WA a x q.1 q.2))
-
-/-- Uniform non-unit transfer spectral bound `q ∈ (0, 1)` across all parameters `γ ∈ [0, 1]` and
-all unital normal pairwise gauge-phase-inequivalent multi-block families generating the ground
-spaces of a `MultiBlockFusionPointwiseNormalMPSGroundPath`.
-Source: Hastings–Koma, `arXiv:math-ph/0507008`, §3; SPC11, §II.F (lines 929–953). -/
-theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_uniform_unital_transfer_bound
-    {r d s : ℕ} {χ : Fin r → ℕ} {O : ∀ a : Fin r, MPOTensor d (χ a)}
-    {h₀ h₁ : MPOTensor.ChainOperator d 2} {P : MPOSymmetricGappedPath O h₀ h₁}
-    (_Q : MultiBlockFusionPointwiseNormalMPSGroundPath s P) :
-    ∃ q : ℝ, 0 < q ∧ q < 1 ∧
-      ∀ γ ∈ Set.Icc (0 : ℝ) 1, ∀ (D : Fin s → ℕ), (∀ x, 0 < D x) →
-        ∀ (B : ∀ x : Fin s, MPSTensor d (D x)),
-          (∀ x, Kraus.IsNormal (B x)) → (∀ x, Kraus.IsUnital (B x)) →
-          BlocksNotGaugePhaseEquiv B → IsMultiBlockGroundSpace (P.interaction γ) B →
-          ∀ (x : Fin s), ∀ z ∈ spectrum ℂ (Kraus.mapLM (B x)), z ≠ 1 → ‖z‖ ≤ q := by
-  obtain ⟨q, hq0, hq1, hBnd⟩ := exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path
-    P.interaction P.hermitian P.norm_le_one P.gap
-  exact ⟨q, hq0, hq1, fun γ hγ D hD B hN hU hSep hGS x z hz hne ↦
-    hBnd γ hγ s D hD B hN hU hSep hGS x z hz hne⟩
 
 end GroundPathDef
 
@@ -221,7 +202,9 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
           Tendsto (fun n ↦ hM n ▸ regaugeMultiBlockLSymbols (G n) (L (x (ρ n))))
             atTop (𝓝 (permuteMultiBlockLSymbols σ (L t₀)))) := by
   classical
-  obtain ⟨q, hq0, hq1, hTransfer⟩ := Q.exists_uniform_unital_transfer_bound
+  obtain ⟨q, hq0, hq1, hTransfer⟩ :=
+    exists_uniform_unital_transfer_bound_of_multiBlock_gapped_path
+      P.interaction P.hermitian P.norm_le_one P.gap
   obtain ⟨Δ, hΔ, hGap⟩ := P.gap
   choose D hD hBound A M VA WA hNorm hU hSep hGS hAct using fun t : unitInterval ↦
     Q.normal_ground_space t t.property
@@ -309,7 +292,7 @@ theorem MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged
         (fun n ↦ hBN (ψ n)) (fun n ↦ hBU (ψ n)) (fun n ↦ hBSep (ψ n)) (fun n ↦ hBGS (ψ n))
         (fun n ↦ hBAct (ψ n)) (fun n ↦ hσFix (ψ n)) (fun n ↦ hσTr (ψ n))
         hbLim hτLim (fun u ↦ (hτMem u).1) hK hSupport (fun _ _ ↦ rfl) hq0.le hq1
-        (fun n ↦ hTransfer _ (x (φ (ψ n))).property k hkPos (B (ψ n)) (hBN (ψ n)) (hBU (ψ n))
+        (fun n ↦ hTransfer _ (x (φ (ψ n))).property s k hkPos (B (ψ n)) (hBN (ψ n)) (hBU (ψ n))
           (hBSep (ψ n)) (hBGS (ψ n)))
     let ρ : ℕ → ℕ := φ ∘ ψ
     have hMρ : ∀ n, M (x (ρ n)) = permuteMultiplicity σ (M t₀) := fun n ↦ (hM_eq (ψ n)).trans hM'

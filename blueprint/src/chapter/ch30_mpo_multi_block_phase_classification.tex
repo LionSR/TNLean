@@ -126,25 +126,17 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     decompositions $(V^A(\gamma),W^A(\gamma))$ on $A(\gamma)$.
 \end{definition}
 
-\begin{lemma}[Uniform transfer bound, permuted-regauged subsequence extraction, and clopenness on ${[0,1]}$]
+\begin{lemma}[Permuted-regauged subsequence extraction and clopenness on ${[0,1]}$]
     \label{lem:mpo_mb_pointwise_subseq_and_clopenness}
-    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_uniform_unital_transfer_bound,
-        MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto,
+    \lean{MPSTensor.MPOSymmetry.MultiBlockFusionPointwiseNormalMPSGroundPath.exists_subseq_perm_regauged_tendsto,
         MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_localRigidity_and_orbitClosed,
         MPSTensor.MPOSymmetry.multiBlockLSymbolPermGaugeEquiv_endpoints_of_permuted_regauged_subsequence_path}
     \leanok
     \uses{def:mpo_mb_pointwise_ground_path,def:mpo_cap_multi_block_coupled_pentagon,def:mpo_cap_multi_block_haar_cointegral,def:mpo_mb_block_permutation}
     \begin{enumerate}
-        \item Along any pointwise-normal $s$-block MPS ground-state realization
-              of $P$, there exists a uniform contraction rate $q\in(0,1)$ such
-              that for every $\gamma\in[0,1]$ and every unital normal pairwise
-              gauge-phase-inequivalent positive-bond $s$-block family generating
-              the multi-block periodic ground space of $h(\gamma)$, every
-              non-unit transfer eigenvalue of every block has modulus at most
-              $q$.
         \item Suppose $O$ carries exact fusion data $(V^F,W^F)$ with bond
-              dimensions $\chi_a>0$. Then the pointwise realization yields a
-              family of multiplicity tables $M(\gamma)$ and action $L$-symbols
+              dimensions $\chi_a>0$. Then the pointwise realization of $P$
+              yields a family of multiplicity tables $M(\gamma)$ and action $L$-symbols
               $L(\gamma)\in\mathcal L(N,M(\gamma))$ ($\gamma\in[0,1]$) such
               that: (i)~whenever $W^F$ satisfies the fusion $F$-move for $F$,
               $L(\gamma)\in\mathcal P(F,M(\gamma))$ for all $\gamma\in[0,1]$;
@@ -177,10 +169,7 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{thm:mpo_mb_uniform_transfer_bound,thm:mpo_mb_pointwise_sequence_stability,lem:mpo_mb_same_ground_space_invariance,thm:mpo_cap_multi_block_realization,lem:mpo_mb_block_permutation_props,lem:mpo_cap_multi_block_gauge_invariance,thm:mpo_cap_multi_block_local_ocneanu_rigidity}
-    Claim~(1) applies Theorem~\ref{thm:mpo_mb_uniform_transfer_bound} directly
-    to the pointwise unital normal blocks along $[0,1]$.
-
-    For~(2), choose a witness family at each $\gamma\in[0,1]$ and define
+    For~(1), choose a witness family at each $\gamma\in[0,1]$ and define
     $M(\gamma)$ and $L(\gamma)=L(W^F,V^A(\gamma),W^A(\gamma))$. Part~(i)
     follows from Theorem~\ref{thm:normal_blocks_simultaneous_span} and
     Theorem~\ref{thm:mpo_cap_multi_block_realization}, and part~(ii) follows
@@ -194,13 +183,14 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     unital tensors and density matrices extracts a further strictly increasing
     subsequence $\psi$ along which $B_{\psi(n)}\to b$ and $\sigma_{\psi(n)}\to\tau$
     with stationary limit $\mathcal E_{b_u}^*(\tau_u)=\tau_u$. Using the
-    uniform contraction bound of~(1) and continuity of $h$,
+    uniform contraction bound of
+    Theorem~\ref{thm:mpo_mb_uniform_transfer_bound} and continuity of $h$,
     Theorem~\ref{thm:mpo_mb_pointwise_sequence_stability} applied directly to
     $\rho=\varphi\circ\psi$ produces a block permutation $\sigma\in S_s$ with
     $M(x_{\rho(n)})=\sigma^*M(t_0)$ and invertible gauges $G_n$
     satisfying~(\ref{eq:mpo_mb_subseq_tendsto}).
 
-    For~(3), consider $C=\{t\in[0,1]\mid L(t)\sim_{S_s,\GL}L(0)\}$. To see
+    For~(2), consider $C=\{t\in[0,1]\mid L(t)\sim_{S_s,\GL}L(0)\}$. To see
     that $C$ is open under the local-rigidity and orbit-closedness hypotheses,
     take $t_0\in C$ and a sequence $x_n\to t_0$. Extracting $(\rho,\sigma,G_n)$
     with $G_n\cdot L(x_{\rho(n)})\to\sigma^*L(t_0)$, we have
@@ -246,13 +236,13 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
 \begin{proof}
     \leanok
     \uses{lem:mpo_mb_pointwise_subseq_and_clopenness,lem:mpo_mb_same_ground_space_invariance,lem:mpo_mb_block_permutation_props,thm:mpo_cap_multi_block_realization,thm:mpo_cap_multi_block_haar_cointegral}
-    For~(1), apply Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) to
+    For~(1), apply Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(1) to
     extract $(M(\gamma),L(\gamma))$ on $[0,1]$. By ground-space matching at
     $\gamma=0,1$, $L(0)\sim_{S_s,\GL}L(W^F,V^{A_0},W^{A_0})$ and
     $L(1)\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$, so $L(0)$ inherits the
     multi-block Haar cointegral via
     Lemma~\ref{lem:mpo_mb_block_permutation_props}. Applying
-    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) yields
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) yields
     $L(1)\sim_{S_s,\GL}L(0)$, and transitivity gives the endpoint equivalence.
 
     For~(2), Theorem~\ref{thm:normal_blocks_simultaneous_span} and
@@ -278,7 +268,7 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
         \item (\emph{Varying multiplicities}) Along
               any family $L(\gamma)\in\mathcal P(F,M(\gamma))$ ($\gamma\in[0,1]$)
               satisfying the permuted regauged-subsequence convergence property
-              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) with
+              of Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) with
               $M(0)_{e,x}^y=\delta_{x,y}$, one has $L(1)\sim_{S_s,\GL}L(0)$.
         \item (\emph{Varying bond dimensions, fixed $F$})
               Under the hypotheses of
@@ -300,9 +290,9 @@ proved in Section~\ref{sec:mpo_crossing_metric}.
     Theorem~\ref{thm:mpo_cap_multi_block_canonical_ocneanu_rigidity}(2)
     supplies closedness of $\mathcal O_{\GL}(\tau^* L(0))$ inside
     $\mathcal P(F,\tau^* M(0))$ for every $\tau\in S_s$. The criterion of
-    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(3) yields
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2) yields
     $L(1)\sim_{S_s,\GL}L(0)$. For~(2), extract $(M(\gamma),L(\gamma))$ via
-    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(2). Ground-space
+    Lemma~\ref{lem:mpo_mb_pointwise_subseq_and_clopenness}(1). Ground-space
     matching at $\gamma=0,1$ gives
     $L(0)\sim_{S_s,\GL}L(W^F,V^{A_0},W^{A_0})$ and
     $L(1)\sim_{S_s,\GL}L(W^F,V^{A_1},W^{A_1})$; in particular the unit condition
