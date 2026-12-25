@@ -11,13 +11,14 @@ import TNLean.MPS.Symmetry.ContinuousFamily.SupportPeriodicDecomposition
 import Mathlib.LinearAlgebra.FreeModule.PID
 import QICLean.Analysis.Isometry.SupportedIsometricCompression
 import QICLean.Channel.Peripheral.Projection.JordanBlocks
+import QICLean.ManyBody.Hamiltonian.GroundSpaceLimit
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
+import TNLean.MPS.ParentHamiltonian.Continuity.PeriodicShortGapContinuity
 import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import TNLean.Algebra.InstanceShortcuts
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorGauge
 import TNLean.MPS.CanonicalForm.NormalBlocks.NormalTensorTPGauge
 import TNLean.MPS.CanonicalForm.Periodic.Overlap.PeriodicRayUnitOverlap
-import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 import TNLean.MPS.Tensor.Gauge.TPGauge
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Primitivity.ImpliesStronglyIrreducible
@@ -96,7 +97,7 @@ conjugates every trace-one adjoint stationary matrix of `C₂` to that of `C₁`
 Source: CPSV16, `arXiv:1606.00608`, Theorem `Th:FT` & Lemma `Lem:uni`. -/
 theorem exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital {d D : ℕ} [NeZero D]
     {C₁ C₂ : MPSTensor d D} (hN₁ : Kraus.IsNormal C₁) (hU₁ : Kraus.IsUnital C₁)
-    (_hN₂ : Kraus.IsNormal C₂) (hU₂ : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) :
+    (hU₂ : Kraus.IsUnital C₂) (hGP : GaugePhaseEquiv C₁ C₂) :
     ∃ (ω : ℂ) (U : Matrix.unitaryGroup (Fin D) ℂ), ‖ω‖ = 1 ∧
       (∀ i, C₁ i = ω • (U : Matrix _ _ ℂ) * C₂ i * (U : Matrix _ _ ℂ)ᴴ) ∧
       (∀ τ₁ τ₂ : Matrix (Fin D) (Fin D) ℂ,
@@ -229,22 +230,10 @@ theorem mpvOverlap_tendsto_zero_of_not_gaugePhase_unital {d D₁ D₂ : ℕ}
   simp only [mpvOverlap, PiLp.inner_apply, mpvState_apply, RCLike.inner_apply]
   exact Finset.sum_congr rfl fun σ _ ↦ by rw [Complex.star_def, mul_comm]
 
-private theorem tendsto_mpvState_of_tendsto_tensor {d k : ℕ}
-    {B : ℕ → MPSTensor d k} {b : MPSTensor d k} (hB : Tendsto B atTop (𝓝 b)) (N : ℕ) :
-    Tendsto (fun n ↦ mpvState (B n) N) atTop (𝓝 (mpvState b N)) := by
-  have hcont : Continuous (fun T : MPSTensor d k ↦ mpvState T N) := by
-    refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun σ ↦ ?_)
-    have heval : ∀ l : List (Fin d), Continuous (fun T : MPSTensor d k ↦ Kraus.evalWord T l) := by
-      intro l; induction l with
-      | nil => simpa only [Kraus.evalWord_nil] using continuous_const
-      | cons a tl ih =>
-        have hmul : Continuous (fun T : MPSTensor d k ↦ T a * Kraus.evalWord T tl) :=
-          Continuous.mul (continuous_apply a) ih
-        simpa only [Kraus.evalWord_cons] using hmul
-    exact (continuous_id.matrix_trace).comp (heval (List.ofFn σ))
-  exact hcont.continuousAt.tendsto.comp hB
-
-private theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k : Fin s → ℕ}
+/-- **Limits of ground tensors.** Let `h_n → h₀` be Hermitian two-site interactions whose ground
+spaces on every ring of `N ≥ 2` sites are spanned by the periodic states of `B_n` and of `A₀`. If a
+block of `B_n` converges to `b`, the periodic states of `b` are ground states of `h₀`. -/
+theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k : Fin s → ℕ}
     {h : ℕ → MPOTensor.ChainOperator d 2} {h₀ : MPOTensor.ChainOperator d 2}
     (hHerm : ∀ n, (h n).IsHermitian) (hHerm₀ : h₀.IsHermitian)
     (hLim : Tendsto h atTop (𝓝 h₀))
@@ -256,24 +245,21 @@ private theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k :
   have : NeZero N := ⟨by omega⟩
   obtain ⟨E₀, hE₀Spec, hE₀Min, hE₀Range⟩ := hA₀GS N hN
   choose En _ hEnMin hEnRange using fun n ↦ hBGS n N hN
-  have hker := TNLean.MPS.HermitianGroundLineLimit.mem_groundSpace_of_tendsto_isHermitian
+  rw [← hE₀Range]
+  refine ManyBody.mem_groundSpace_of_tendsto
     ((Interaction.continuous_hamiltonian_translationInvariant 2 N).continuousAt.tendsto.comp hLim)
     (fun n ↦ Interaction.isHermitian_hamiltonian
       (Interaction.isHermitian_translationInvariant_term (hHerm n)))
     (Interaction.isHermitian_hamiltonian
       (Interaction.isHermitian_translationInvariant_term hHerm₀))
-    hEnMin hE₀Spec hE₀Min (tendsto_mpvState_of_tendsto_tensor (hbLim x) N) fun n ↦ by
-      have hmem : mpvState (B n x) N ∈ ManyBody.groundSpace
-          (Interaction.translationInvariant N (h n)).hamiltonian (En n) := by
-        rw [hEnRange n]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-        ext σ; simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
-      rw [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-        Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero]
-      exact ManyBody.mem_groundSpace_iff.mp hmem
-  rw [← hE₀Range, ManyBody.mem_groundSpace_iff]
-  rw [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply, LinearMap.smul_apply,
-    Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero] at hker
-  exact hker
+    hEnMin hE₀Spec hE₀Min (((continuous_mpvState continuous_id N).tendsto _).comp (hbLim x))
+    fun n ↦ ?_
+  change mpvState (B n x) N ∈
+    ManyBody.groundSpace (Interaction.translationInvariant N (h n)).hamiltonian (En n)
+  rw [hEnRange n]
+  refine ⟨EuclideanSpace.single x 1, ?_⟩
+  ext σ
+  simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
 
 private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     {B : ℕ → MPSTensor d k} (hBNorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))
@@ -509,7 +495,7 @@ theorem exists_limit_block_match_of_groundSpace {d s : ℕ} {D₀ k E : Fin s �
         (Kraus.IsUnital T → Kraus.IsUnital (cast (congrArg (MPSTensor d) h) T)) := by
       rintro n₁ _ rfl T; exact ⟨id, id⟩
     obtain ⟨ω, U, hω, hU, _⟩ := exists_unitary_unitPhase_of_gaugePhaseEquiv_isNormal_unital
-      ((hCast hdim (C x)).1 hCN) ((hCast hdim (C x)).2 hCU) (hA₀Norm y) (hA₀U y) hGP
+      ((hCast hdim (C x)).1 hCN) ((hCast hdim (C x)).2 hCU) (hA₀U y) hGP
     exact ⟨y, hdim, ω, U, hω, hU⟩
   choose σ hdim ω U hω hU using hMatch
   exact ⟨σ, hdim, ω, U, hω, hU⟩

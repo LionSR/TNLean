@@ -60,15 +60,20 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     equivalences along the internal direct-sum decompositions produces a
     $G$-equivariant isomorphism $\rho_1\xrightarrow{\sim}\rho_2$.
     For (2), any intertwiner $A$ from (1) satisfies
-    $U_1(g)(A^\dagger A)=(A^\dagger A)U_1(g)$ because $U_1,U_2$ are unitary;
-    taking the positive inverse square root $P^{-1}=(A^\dagger A)^{-1/2}$ via
-    spectral calculus yields a unitary polar factor $W=A P^{-1}$ satisfying
+    $U_1(g)(A^\dagger A)=(A^\dagger A)U_1(g)$ because $U_1,U_2$ are unitary.
+    So $U_1(g)$ also commutes with $(A^\dagger A)^{-1/2}$, and the polar
+    factor $W=A(A^\dagger A)^{-1/2}$ satisfies
     $W^\dagger W=I_X$, $W W^\dagger=I_Y$, and $W U_1(g) W^\dagger=U_2(g)$.
-    For (3), averaging $S=\sum_{h\in G} M(h)^\dagger M(h)$ in a basis gives a
-    positive-definite $G$-invariant Gram matrix; conjugating by $S^{1/2}$
-    produces a unitary matrix $U$ with $\tr(U)=\dim_{\C} V$, so
-    $\tr((I-U)^\dagger(I-U))=2\dim_{\C} V-\overline{\tr(U)}-\tr(U)=0$ forces
-    $U=I$ and hence $\rho(g)=\Id_V$.
+    For (3), let $M(h)$ be the matrix of $\rho(h)$ in a basis. The matrix
+    $S=\sum_{h\in G} M(h)^\dagger M(h)$ is positive definite and satisfies
+    $M(g)^\dagger S M(g)=S$. If $\tr M(g)=\dim_{\C} V$, then
+    \begin{align}
+        \tr\bigl(S^{-1}(I-M(g))^\dagger S(I-M(g))\bigr)
+         & =2\dim_{\C} V-\overline{\tr M(g)}-\tr M(g)=0.
+        \notag
+    \end{align}
+    Since $S^{-1}$ is positive definite, the positive semidefinite matrix
+    $(I-M(g))^\dagger S(I-M(g))$ vanishes, so $M(g)=I$ and $\rho(g)=\Id_V$.
 \end{proof}
 
 \begin{definition}[Multiplicity-$r$ and inflated regular representations]%
@@ -582,7 +587,6 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
         TNLean.PEPS.isGIsometric_regularAveragingFourLegSite,
         TNLean.PEPS.isGInjective_thetaWeightedAveragingSite,
         TNLean.PEPS.semiRegularTwoByTwoRenormMatrix,
-        TNLean.PEPS.norm_reindex_mulVec,
         TNLean.PEPS.twoSided_projector_conj_of_mutual_isometry}
     \leanok
     \uses{def:peps_semireg_bond_lift,def:peps_open_four_valent_network}
@@ -603,9 +607,6 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
                   M_{\mathrm{reg}}(U_{\mathrm{loc}})\,L_{2w,2h}.
                   \label{eq:peps_semireg_three_layer_def}
               \end{align}
-              In addition, reindexing the rows and columns of any contractive
-              matrix by coordinate bijections preserves the contractive
-              Euclidean bound.
         \item For any matrix $M$ between finite-dimensional Euclidean spaces
               and subspaces $K,L$ such that $MK\subseteq L$, $M^\dagger L\subseteq K$,
               $M^\dagger M|_K=\Id_K$, and $MM^\dagger|_L=\Id_L$, the orthogonal
@@ -618,9 +619,8 @@ Corollary~\ref{cor:peps_nonabelian_min_semireg_dichotomy}.
     \uses{thm:peps_averaging_site_isometry,thm:peps_torus_weighted_site_g_injective}
     Part (1) follows from Lemma~\ref{thm:peps_averaging_site_isometry} under
     reindexing and from Lemma~\ref{thm:peps_torus_weighted_site_g_injective}
-    since $\Theta$ is invertible and commutes with $U(k)$. In (2), coordinate
-    bijections induce Euclidean isometries, preserving contractive bounds. For
-    (3), splitting any $z$ into $P_L z+(z-P_L z)\in L\oplus L^\perp$ shows
+    since $\Theta$ is invertible and commutes with $U(k)$. Part (2) is a
+    definition. For (3), splitting any $z$ into $P_L z+(z-P_L z)\in L\oplus L^\perp$ shows
     $M^\dagger(z-P_L z)\in K^\perp$ because $MK\subseteq L$, hence
     $M P_K M^\dagger z = M(M^\dagger P_L z + 0) = P_L z$; interchanging
     $(M,K,L)$ with $(M^\dagger,L,K)$ gives $M^\dagger P_L M = P_K$.

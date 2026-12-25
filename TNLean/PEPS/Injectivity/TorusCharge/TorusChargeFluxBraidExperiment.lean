@@ -460,7 +460,7 @@ private theorem pl_unitary {d : ℕ} {R : Finset TV} {W : TorusRegionOp d R}
     ← ManyBody.place_mul, ← Matrix.star_eq_conjTranspose, Matrix.mem_unitaryGroup_iff.mp hW,
     ManyBody.place_one]
 
-private theorem zmod_add_ne_add {n : ℕ} [NeZero n] (x : ZMod n) (a b : ℤ)
+private theorem zmod_add_ne_add {n : ℕ} (x : ZMod n) (a b : ℤ)
     (hab : (b - a).natAbs < n) (hne : a ≠ b) : x + a ≠ x + b :=
   fun h => hne ((ZMod.intCast_eq_intCast_iff_of_natAbs_sub_lt a b hab).mp (add_left_cancel h))
 
@@ -479,7 +479,7 @@ private theorem sweptInit_eq_one_of_snd_ne {G : Type*} [Group G] (v : TV) (k : G
       · exact h1 (by rw [he, ht, hup])
     simp [torusSweptStringInitialUp, hp]
 
-omit [NeZero width] [Fact (4 < width)] in
+omit [NeZero width] [NeZero height] [Fact (4 < width)] in
 private theorem snd_ne_add_two (v : TV) {y : ZMod height}
     (hy : y = v.2 - 1 ∨ y = v.2 ∨ y = v.2 + 1) : y ≠ v.2 + 2 := by
   have hh := Fact.out (p := 3 < height); rcases hy with rfl | rfl | rfl
@@ -498,7 +498,7 @@ private theorem pairRegion_snd_ne_top (v : TV) :
      exact Or.inr (Or.inr (by norm_num; ring)); exact Or.inr (Or.inr (by norm_num; ring));
      exact Or.inr (Or.inl (by simp)); exact Or.inl (by simp)]
 
-omit [NeZero width] [Fact (4 < width)] in
+omit [NeZero width] [NeZero height] [Fact (4 < width)] in
 private theorem horizontalRegion_snd_ne_top (v : TV) (upper : Bool) :
     ∀ w ∈ torusChargeBraidHorizontalRegion v upper, w.2 ≠ v.2 + 2 := fun w hw => by
   apply snd_ne_add_two v

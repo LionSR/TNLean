@@ -381,7 +381,7 @@ private theorem onSiteUnitary_weightedProd {G I : Type*} [Fintype I]
   simp_rw [hW, Finset.prod_mul_distrib]; ring
 
 /-- Heterogeneous depth-1 renormalization step from on-site equalization and homogeneous step. -/
-theorem depthOne_het_step {G : Type*} [Group G] [Fintype G] (tile : V × Fin 4 ≃ FV)
+theorem depthOne_het_step {G : Type*} [Fintype G] (tile : V × Fin 4 ≃ FV)
     {c : FV → ℝ} (hc : ∀ p, 0 < c p) {d : V → ℝ} (hd : ∀ v, 0 < d v)
     {c₀ : ℝ} (hc₀ : 0 < c₀) (Wa : FV → UGP) (Wb : V → UGP) (Uhom : UG4) (m k : ℕ)
     (hVE : Fintype.card V + m = k) {ψf ψf0 : EuclideanSpace ℂ (FV → P)}

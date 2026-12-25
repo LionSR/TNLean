@@ -54,12 +54,10 @@ source's common blocking.
 Source: arXiv:1606.00608, Appendix C.2, equation `CFK`, lines 1660--1665. -/
 theorem commonWeightAbsorbedBasis_isInjective
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     (hSpan : MPSTensor.WordTupleSpanTop S.basis 1)
     (s : Fin S.basisCount) :
-    Kraus.IsInjective (S.commonWeightAbsorbedBasis hWeight s) := by
-  exact (hSpan.isInjective_one s).smul (S.commonWeight_ne_zero hWeight s)
+    Kraus.IsInjective (S.commonWeightAbsorbedBasis s) := by
+  exact (hSpan.isInjective_one s).smul (S.commonWeight_ne_zero s)
 
 /-- Every physical slice of a common-weight-absorbed BNT representative is absorbed on both sides by
 the matching physical-sector projector.
@@ -74,8 +72,6 @@ Source: arXiv:1606.00608, Appendix C.2, equations `PjKiPj` and `CFK`, lines 1660
 1680--1691. -/
 theorem bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis
     (S : MPSTensor.SectorDecomposition (Fin d × Fin d))
-    (hWeight : ∀ (j : Fin S.basisCount) (q q' : Fin (S.copies j)),
-      S.weight j q = S.weight j q')
     {R : (s : Fin S.basisCount) →
       Matrix (Fin (S.basisDim s)) (Fin (S.basisDim s)) ℂ}
     {ρ : Matrix (Fin d × Fin d × Fin d) (Fin d × Fin d × Fin d) ℂ}
@@ -86,22 +82,22 @@ theorem bntSectorProjection_twoSided_physicalSlice_commonWeightAbsorbedBasis
     (hη : EtaStructure ρ) (hR : ∀ s : Fin S.basisCount, R s ≠ 0)
     (s : Fin S.basisCount) (β α : Fin (S.basisDim s)) :
     bntSectorProjection hC hρ hη hR s *
-          physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α =
-        physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α ∧
-      physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α *
+          physicalSlice (S.commonWeightAbsorbedBasis s) β α =
+        physicalSlice (S.commonWeightAbsorbedBasis s) β α ∧
+      physicalSlice (S.commonWeightAbsorbedBasis s) β α *
           bntSectorProjection hC hρ hη hR s =
-        physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α := by
+        physicalSlice (S.commonWeightAbsorbedBasis s) β α := by
   have hP := bntSectorProjection_isOrthogonal hC hρ hη hR s
   have hK : changePhysicalBasis (bntSectorProjection hC hρ hη hR s)
-      (S.commonWeightAbsorbedBasis hWeight s) = S.commonWeightAbsorbedBasis hWeight s := by
-    change changePhysicalBasis _ (S.commonWeight hWeight s • S.basis s) =
-      S.commonWeight hWeight s • S.basis s
+      (S.commonWeightAbsorbedBasis s) = S.commonWeightAbsorbedBasis s := by
+    change changePhysicalBasis _ (S.commonWeight s • S.basis s) =
+      S.commonWeight s • S.basis s
     rw [changePhysicalBasis_smul]
     exact congrArg _ (by simpa using changePhysicalBasis_bntSectorProjection_basis hC hρ hη hR s s)
   have h : bntSectorProjection hC hρ hη hR s *
-        physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α *
+        physicalSlice (S.commonWeightAbsorbedBasis s) β α *
           bntSectorProjection hC hρ hη hR s =
-      physicalSlice (S.commonWeightAbsorbedBasis hWeight s) β α := by
+      physicalSlice (S.commonWeightAbsorbedBasis s) β α := by
     conv_lhs => rw [← hP.1.eq, hP.1.eq]
     nth_rewrite 2 [← hP.1.eq]
     exact congrArg (fun L : MPOTensor d (S.basisDim s) ↦ physicalSlice L β α) hK

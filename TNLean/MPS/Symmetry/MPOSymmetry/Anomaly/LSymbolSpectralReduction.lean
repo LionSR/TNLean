@@ -669,7 +669,7 @@ density `ρ`, there exists `ActionData F A` whose right caps `W g` are fixed poi
 `Kraus.mixedMapLM (actTensor (F.tensor g) A) A` and whose weighted left caps `ρ * V g` are fixed
 points of `mixedAdjMapLM (actTensor (F.tensor g) A) A`. -/
 theorem exists_spectral_actionData
-    {G : Type} [Group G] {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
+    {G : Type} {α : Type*} [Fintype α] {D : ℕ} [NeZero D]
     {F : GroupFamily G α} {A : MPTensor α (Fin D)}
     (hA : Kraus.IsNormal A) (hAU : Kraus.IsUnital A)
     (hSimple : (Kraus.mapLM A).charpoly.rootMultiplicity 1 = 1)

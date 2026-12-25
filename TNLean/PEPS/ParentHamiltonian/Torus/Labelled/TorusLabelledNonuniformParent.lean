@@ -901,7 +901,7 @@ theorem isTorusLabelledCheckerboardColoring_parity {width height : ℕ}
   · have hx := zmod_val_add_one_mod_two hw x; omega
   · have hy := zmod_val_add_one_mod_two hh y; omega
 
-private theorem even_of_zmod_alternating {n : ℕ} [NeZero n] (f : ZMod n → Bool)
+private theorem even_of_zmod_alternating {n : ℕ} (f : ZMod n → Bool)
     (hf : ∀ x, f (x + 1) ≠ f x) : Even n := by
   have hiter : ∀ k : ℕ, f (k : ZMod n) = if Even k then f 0 else !f 0 := fun k ↦ by
     induction k with

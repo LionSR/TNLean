@@ -377,18 +377,6 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     Immediate from Definition~\ref{def:compression_operator_alphabets} since $|J_k|=k$.
 \end{proof}
 
-\begin{lemma}[Uniform virtual dimension bound]
-    \label{thm:compression_operator_alphabet_bound}
-    \lean{TNLean.Network.DistributedOperatorContraction.card_alphabet_le}
-    \leanok
-    If $|\Lambda_g|\le M$ for all $g\in G$, then $|D_\ell|\le\max\{M,k\}$ for all $\ell\in\mathcal L$.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:compression_operator_alphabet_card}
-    Immediate from Lemma~\ref{thm:compression_operator_alphabet_card}.
-\end{proof}
-
 \begin{definition}[Density-branch coefficient]
     \label{def:compression_operator_density_coefficient}
     \lean{TNLean.Network.DistributedOperatorContraction.densityPairCoefficient}

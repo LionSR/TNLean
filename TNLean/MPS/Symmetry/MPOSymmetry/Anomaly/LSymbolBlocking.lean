@@ -157,7 +157,7 @@ theorem isNormal_tensorBlockFin {d D : ℕ} {A : MPSTensor d D}
   exact hinj.block_reindexPhysical _
 
 /-- `FixesMPV` transfers to `groupFamilyBlockFin` and `tensorBlockFin`. -/
-theorem fixesMPV_blockFin {G : Type} [Group G] {d D : ℕ}
+theorem fixesMPV_blockFin {G : Type} {d D : ℕ}
     {F : GroupFamily G (Fin d)} {A : MPSTensor d D} {g : G}
     (hfix : FixesMPV (F.tensor g) A) {L : ℕ} (hL : 0 < L) :
     FixesMPV ((groupFamilyBlockFin F L).tensor g) (tensorBlockFin A L) := by

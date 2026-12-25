@@ -30,7 +30,7 @@ at `openai/math@adc7f124`.
 
 @[expose] public section
 
-open Filter TensorPower.ReplicaTransport
+open TensorPower.ReplicaTransport
 
 namespace TNLean.PEPS.AreaLaw.Scan
 
@@ -134,18 +134,6 @@ theorem transport_coefficients_log_bound {q : ℕ} {Cr : ℝ}
     hbound Cen een (le_add_of_nonneg_left (abs_nonneg _))
       ((le_max_right _ _).trans (le_max_right _ _))⟩
 
-/-- Two fixed transport coefficients admit one logarithmic-power bound,
-chosen before the system size and every physical subsystem. The coefficients
-and exponents may have either sign. The physical dimension and radius
-coefficient remain fixed, as in `08-scanner.tex`, lines 49 and 358–359. -/
-theorem exists_transport_coefficients_log_bound {q : ℕ} {Cr : ℝ}
-    (hq : 1 ≤ q) (hCr : 0 ≤ Cr) (Cent eent Cen een : ℝ) :
-    ∃ C Cl : ℝ, 1 ≤ C ∧ 0 ≤ Cl ∧ ∀ n : ℕ, 1 ≤ Real.log n →
-      ∀ ℓ : ℝ, 1 ≤ ℓ → ℓ ≤ transportLogDimBound q (roundedLogRadius Cr n) →
-        Cent * ℓ ^ eent ≤ C * (Real.log n) ^ Cl ∧
-          Cen * ℓ ^ een ≤ C * (Real.log n) ^ Cl :=
-  ⟨_, _, transport_coefficients_log_bound hq hCr Cent eent Cen een⟩
-
 /-- The physical logarithmic dimension is at most a fixed multiple of the
 squared radius, provided the radius is positive. This is the conversion used
 between `08-scanner.tex`, lines 358–359, and `06-transport.tex`, lines 331–350. -/
@@ -177,16 +165,5 @@ theorem mul_transportLogDimBound_le_of_radius_small {q r : ℕ} {a c₀ : ℝ}
       mul_le_mul_of_nonneg_left (transportLogDimBound_le_radius_sq hq hr) ha
     _ = (a * (r : ℝ) ^ 2) * (1 + 9 * Real.log q) := by ring
     _ ≤ c₀ := (le_div_iff₀ hfactor).mp hsmall
-
-/-- A positive transport threshold gives a positive radius-smallness threshold
-chosen before the radius, rate, system size, or scanner. -/
-theorem exists_pos_radius_smallness_threshold {q : ℕ} {c₀ : ℝ}
-    (hq : 1 ≤ q) (hc₀ : 0 < c₀) :
-    ∃ c : ℝ, 0 < c ∧ ∀ r : ℕ, 1 ≤ r → ∀ a : ℝ, 0 ≤ a →
-      a * (r : ℝ) ^ 2 ≤ c → a * transportLogDimBound q r ≤ c₀ := by
-  have hqlog : 0 ≤ Real.log q := Real.log_nonneg (by exact_mod_cast hq)
-  refine ⟨c₀ / (1 + 9 * Real.log q), div_pos hc₀ (by positivity), ?_⟩
-  intro r hr a ha hsmall
-  exact mul_transportLogDimBound_le_of_radius_small hq hr ha hsmall
 
 end TNLean.PEPS.AreaLaw.Scan
