@@ -10,7 +10,6 @@ public import QICLean.ManyBody.Hamiltonian.GroundSpace
 public import QICLean.Spectral.Gap.FiniteRangeKnabe
 public import TNLean.Algebra.HasGapAboveKernel
 import QICLean.Algebra.Combinatorics.ZModCyclicSums
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.Analysis.Projection.Geometry
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Hamiltonian.KernelGap
@@ -357,7 +356,7 @@ theorem hasGapAboveKernel_translationInvariant_of_gosset_mozgunov
     (by omega) T hProj (fun e heR heN s y ↦ by
       have h := congrArg (fun M ↦ Matrix.toEuclideanLin M y)
         (commute_translationInvariant_term_finEquiv_symm_add_of_le P P heR heN s).eq
-      simpa only [T, Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h) hγ hWindowGap x
+      simpa only [T, Matrix.toLpLin_mul_same, LinearMap.comp_apply] using h) hγ hWindowGap x
   rwa [sum_toEuclideanLin_translationInvariant_term_finEquiv_symm] at hx
 
 /-- **The improved Knabe criterion.** Let `P` be an orthogonal projection on two neighbouring sites

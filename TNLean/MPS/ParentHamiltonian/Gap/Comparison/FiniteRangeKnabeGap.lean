@@ -15,7 +15,6 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.Martingale.AbstractCriterion
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
-import QICLean.Algebra.Hermitian.ProjectionMatrixRange
 import QICLean.Analysis.Projection.MatrixStarProjection
 import QICLean.ManyBody.Hamiltonian.KernelGap
 import QICLean.Spectral.Gap.EigenvalueGap
@@ -154,7 +153,7 @@ theorem hasGapAboveKernel_translationInvariant_of_chainTranslates
     (fun e heR heN s y ↦ by
       have h := congrArg (fun M ↦ Matrix.toEuclideanLin M y)
         (commute_translationInvariant_term_finEquiv_symm_add_of_le P P heR heN s).eq
-      simpa only [T, Matrix.toEuclideanLin_mul, LinearMap.comp_apply] using h)
+      simpa only [T, Matrix.toLpLin_mul_same, LinearMap.comp_apply] using h)
     (γ := γ) rfl (fun s y ↦
       re_inner_cyclicWindowSum_translationInvariant_ge_of_chainTranslates hPos hR hγ.le hOpenGap
         (by omega) s y) x
