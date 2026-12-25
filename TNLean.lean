@@ -623,6 +623,7 @@ public import TNLean.MPS.Examples.CorrelatedFlip.Entropy
 public import TNLean.MPS.Examples.CorrelatedFlip.FlipWeights
 public import TNLean.MPS.Examples.CorrelatedFlip.Operator
 public import TNLean.MPS.Examples.CorrelatedFlip.Spectrum
+public import TNLean.MPS.Examples.DiagonalRepresentations
 public import TNLean.MPS.Examples.Dimer
 public import TNLean.MPS.Examples.Dimer.BellBond
 public import TNLean.MPS.Examples.Dimer.RescalingStableChiAttachment
@@ -803,6 +804,7 @@ public import TNLean.MPS.Examples.PVBS.PVBSPeriodicGroundSpace
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowHamiltonian
 public import TNLean.MPS.Examples.PVBS.PVBSPureWindowMatchingVolume
 public import TNLean.MPS.Examples.PVBS.WState
+public import TNLean.MPS.Examples.PVBS.WStateBondTwo
 public import TNLean.MPS.Examples.PVBS.WStateCanonicalBound
 public import TNLean.MPS.Examples.PVBS.WStatePeriodic
 public import TNLean.MPS.Examples.PVBS.WStatePolynomialBound
@@ -2300,6 +2302,7 @@ public import TNLean.MPS.Tensor.Reduction.ReductionUniqueness
 public import TNLean.MPS.Tensor.Tactic
 public import TNLean.MPS.Tensor.TangentSpace
 public import TNLean.MPS.Tensor.VarianceOfAverages
+public import TNLean.MPS.Tensor.VariationalEvolution
 public import TNLean.MPS.Tensor.VaryingBond.BlockUnitary
 public import TNLean.MPS.Tensor.VaryingBond.CutRank
 public import TNLean.MPS.Tensor.VaryingBond.IsometricChain
@@ -3210,6 +3213,7 @@ public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusProjector
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorBasis
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectorCount
 public import TNLean.PEPS.Injectivity.TorusSector.GInjectiveTorusSectors
+public import TNLean.PEPS.Injectivity.TorusSector.IsometricTorusSectorOrthogonality
 public import TNLean.PEPS.Injectivity.TorusSector.RegularGInjectiveTorus
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusGram
