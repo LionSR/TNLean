@@ -561,7 +561,7 @@ structure IsOrderTwoBaseBlock (Nf : Fin r → Fin r → Fin r → ℕ) (M : Fin 
   generator : IsPermutingLabel Nf M x₀ g τ
   involutive : Function.Involutive τ
   map_unit : τ u = g
-  unit_lt : u < g
+  unit_ne : u ≠ g
   le_one : ∀ b y, M b x₀ y ≤ 1
   reach : ∀ y, ∃ c, 0 < M c x₀ y
   orbit : ∀ b b' y, 0 < M b x₀ y → 0 < M b' x₀ y → b' = b ∨ b' = τ b
@@ -617,7 +617,7 @@ theorem permutingEntry_fixed_eq_neg {L : MultiBlockLSymbols Nf M}
   refine (mul_self_eq_mul_self_iff.1 hsq).resolve_left fun he ↦ ?_
   obtain ⟨d, hd⟩ := h.dual_fixed
   refine not_forall_permutingEntry_eq h.unit h.generator h.le_one hL
-    (by rw [h.map_unit]; exact h.unit_lt.ne) hτ hd
+    (by rw [h.map_unit]; exact h.unit_ne) hτ hd
     (permutingEntry_ne_zero h.generator h.le_one hL.1 b₀ y₁) fun y hy ↦ ?_
   rcases (h.reach_fixed y).1 hy with rfl | rfl
   exacts [rfl, he]
@@ -694,18 +694,25 @@ theorem gaugeEquiv {L L' : MultiBlockLSymbols Nf M}
   have hσ2 : σ * σ = R g x₀ * ρ := by
     have := hR b₀ y₁ r1
     rwa [hτb₀] at this
-  let η : Fin r → Fin s → ℂˣ := fun b y ↦ if b ≤ τ b then ρ else ρ * σ / R (τ b) y
-  have hηu : η u x₀ = ρ := ite_eq_left (by rw [h.map_unit]; exact h.unit_lt.le)
+  -- An injective numbering of the labels that starts at the unit picks one label in each orbit.
+  let κ : Fin r → ℕ := fun b ↦ if b = u then 0 else b.val + 1
+  have hκ : Function.Injective κ := by
+    intro b b' hbb'
+    by_cases hb : b = u <;> by_cases hb' : b' = u <;> simp_all [κ, Fin.ext_iff]
+  have hκu : κ u = 0 := ite_eq_left rfl
+  have hκg : ¬κ g ≤ κ u := by simp [κ, h.unit_ne.symm]
+  let η : Fin r → Fin s → ℂˣ := fun b y ↦ if κ b ≤ κ (τ b) then ρ else ρ * σ / R (τ b) y
+  have hηu : η u x₀ = ρ := ite_eq_left (by rw [hκu]; exact Nat.zero_le _)
   have hτg : τ g = u := by rw [← h.map_unit, h.involutive]
   have hηg : η g x₀ = σ := by
-    refine (ite_eq_right (by rw [hτg]; exact h.unit_lt.not_ge)).trans ?_
+    refine (ite_eq_right (by rw [hτg]; exact hκg)).trans ?_
     rw [hτg, hRu, mul_div_cancel_left]
   have hη : ∀ b y, 0 < M b x₀ y → R b y * η (τ b) y = η b y * σ := by
     intro b y hb
-    rcases lt_trichotomy b (τ b) with hlt | heq | hgt
+    rcases lt_trichotomy (κ b) (κ (τ b)) with hlt | heq | hgt
     · simp only [η, h.involutive b, ite_eq_left hlt.le, ite_eq_right hlt.not_ge]
       exact mul_div_cancel _ _
-    · obtain rfl := (h.fixed_iff b).1 heq.symm
+    · obtain rfl := (h.fixed_iff b).1 (hκ heq).symm
       rw [hτb₀, hσ y hb, mul_comm]
     · simp only [η, h.involutive b, ite_eq_left hgt.le, ite_eq_right hgt.not_ge]
       have aux : ∀ a d ρ σ : ℂˣ, σ * σ = a * d → a * ρ = ρ * σ / d * σ := fun a d ρ σ h ↦ by

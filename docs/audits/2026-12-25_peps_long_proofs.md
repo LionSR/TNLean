@@ -30,4 +30,31 @@ estimates or from genuinely different cases; cutting them into private lemmas wo
   `FinalSharpErrorBudget`, `GoodRealization`, `ActualRoundTransport`, `ActualSharpUpper`,
   `ActualSharpLowerPrevector`.
 
-The estimates in `PEPS/AreaLaw/CollarEntropy/` were not audited beyond the last two files.
+A second reading covered long proofs in the two directories, including `PEPS/AreaLaw/CollarEntropy/`.
+No shorter argument was found for the following, for the reason given.
+
+Assembly of estimates proved elsewhere, each used once; the length is in matching constants and
+thresholds:
+
+- `exists_snakeGridMPS_of_uniformAreaLaw`, `sourceTarget_selected_actualCharge_sharp_energy_explicit`,
+  `sourceTarget_finalScale_mutualInformation_explicit`, `scannerStatement`,
+  `bootstrap_principal_energy_bound_of_threshold_le`, `restoringTransport_estimates`,
+  `regionEntropy_rectRegion_le_of_children`, `finalSharpError_le_powerEnvelope`;
+- `exists_isDistributionProtocol_of_frames`, `largeSizeDyadicProtocol_of_angularScale`,
+  `exists_isDistributionProtocol_of_largeRepaintings_of_le`,
+  `coarse_mutualInformation_le_of_sublinearCollarBoundAt`,
+  `cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt`.
+
+Geometry with different cases, where no two cases share an argument:
+
+- `exists_mem_repairReplacementOpenRegion_of_mem_repairSquare`,
+  `isTwoFamilyDecompositionConstant_twoFamilyConstant`,
+  `exists_unique_initialRegion_sector_assignment`, `RepairMetricHypotheses.contact_subset_marks`,
+  `repairStage_birth_templates_of_le`, `beltNormalize_symm_mem_beltCellMarks`;
+- `cell_twoFamily_partition`, `regional_physicalBuffer_filter_twoSheet`,
+  `edgeExchange_hasPairChange_of`, `resize_hasSourceBoundedChange_of_le`,
+  `hasTwoOwnerFootprints_reading_pointTreated`,
+  `exists_squarePatch_of_mem_iSup_dependentRegionCylinder`.
+
+The bound of the truncated target entropy, `S(X) ≤ C n^(1+e) + n^(-247)`, is derived three times in
+these files. Each derivation takes two or three lines, so a common lemma would not shorten them.

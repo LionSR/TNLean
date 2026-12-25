@@ -257,9 +257,7 @@ theorem mem_range_blockPeriodicMpvMapES_of_tendsto {d s : ℕ} {D₀ k : Fin s �
   change mpvState (B n x) N ∈
     ManyBody.groundSpace (Interaction.translationInvariant N (h n)).hamiltonian (En n)
   rw [hEnRange n]
-  refine ⟨EuclideanSpace.single x 1, ?_⟩
-  ext σ
-  simp [blockPeriodicMpvMapES_apply, EuclideanSpace.single, PiLp.single_apply]
+  exact mpvState_mem_range_blockPeriodicMpvMapES (B n) x N
 
 private theorem limit_block_compression_props {d k E : ℕ} [NeZero k]
     {B : ℕ → MPSTensor d k} (hBNorm : ∀ n, Kraus.IsNormal (B n)) (hBU : ∀ n, Kraus.IsUnital (B n))

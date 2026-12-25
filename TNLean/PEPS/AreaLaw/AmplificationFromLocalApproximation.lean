@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.Algebra.KroneckerDifference
 public import TNLean.PEPS.AreaLaw.BoundaryTheorem
 public import TNLean.PEPS.AreaLaw.Operators.RestoringOperator.TypicalProjectors
 import TNLean.PEPS.AreaLaw.AmplificationCutClearance
@@ -53,12 +54,6 @@ theorem filter_mem_subset_collarPart {Λ : Finset (ℤ × ℤ)} (A : Finset ↥�
   intro x hx
   simp only [Finset.mem_filter] at hx ⊢
   refine ⟨hx.1, mem_ambientDilation_iff.mpr ⟨x.val, hx.2, ?_, ?_, ?_, ?_⟩⟩ <;> omega
-
-/-- The Kronecker product is linear in its first factor: the case of a difference. -/
-theorem _root_.Matrix.sub_kronecker {l m n p : Type*} (A B : Matrix l m ℂ) (C : Matrix n p ℂ) :
-    (A - B) ⊗ₖ C = A ⊗ₖ C - B ⊗ₖ C := by
-  ext i j
-  simp only [kroneckerMap_apply, Matrix.sub_apply, sub_mul]
 
 /-- **Amplification from a local approximation of the ground projection.** Let `Ω` be a gapped
 ground vector satisfying the collar estimate at the scale `n`, with `X = A ∩ T` and

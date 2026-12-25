@@ -35,6 +35,26 @@ account for most of the shortening.
 |---|---|
 | `MPOTensor.RescalingStableLengthDependentRFP.prod_smul_vecMulVec_ofFn` and `dotProduct_A_col_step` | Steps of an induction on the chain length. The trace of a cyclic product of rank-one matrices is now computed for every length at once. |
 
+## Third pass: two-by-two renormalization modules
+
+The scope of this pass is `TNLean/PEPS/ParentHamiltonian/Reblocking/`.
+
+- Four proofs, for open rectangles and for cylinders, with one tensor and with site-dependent
+  tensors, drew the same consequences from a renormalization step. They are now instances of
+  `TNLean.PEPS.physicalStateProduct_factorization_of_step`, which holds for arbitrary families of
+  vectors whose pairs of labels all occur.
+- The conjugation of an orthogonal projector by a unitary is stated for an arbitrary image subspace
+  and used in the four modules that had proved it separately.
+- The two obstructions to an operator identity between plaquette Hamiltonians no longer transport
+  eigenspaces or estimate products of norms.
+
+| Removed | Replacement |
+|---|---|
+| `TNLean.PEPS.multRegOpenNet_subspace_map` | `TNLean.PEPS.multRegOpenNet_factorization`, which contains it, and `TNLean.PEPS.physicalStateProduct_factorization_of_step`, which does not refer to a group. |
+
+About fifteen private lemmas in the examples and in `TNLean/PEPS/` that repeated statements of
+Mathlib or QICLean were deleted.
+
 ## Long proofs read and kept
 
 These proofs exceed sixty lines. No shorter argument was found; their length is the number of cases

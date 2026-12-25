@@ -520,13 +520,6 @@ private theorem ancillaTransposePath_one (d : ℕ) :
   simp only [ancillaTransposePath, ancillaDaggerPath, Matrix.swapPath_one, ← hs,
     ancillaLocalPath_one_conjTranspose_eq_transpose]
 
-private theorem transpose_mem_unitaryGroup {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ) : Uᵀ ∈ Matrix.unitaryGroup ι ℂ := by
-  have h1 := Matrix.mem_unitaryGroup_iff.mp hU; rw [Matrix.star_eq_conjTranspose] at h1
-  rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
-  calc (Uᵀ)ᴴ * Uᵀ = (U * Uᴴ)ᵀ := (Matrix.transpose_mul U Uᴴ).symm
-    _ = 1 := by rw [h1, Matrix.transpose_one]
-
 private theorem ancillaDaggerPath_mem (d : ℕ) (x : ℝ) :
     IsMPU (ancillaDaggerPath d x) ∧
       IsInvariantUnderSymmetry (daggerSymmetry (Fin (d * d * d))) (ancillaDaggerPath d x) := by
@@ -581,7 +574,7 @@ private theorem ancillaTransposePath_mem (d : ℕ) (x : ℝ) :
     rw [hmpo N]
     exact mul_mem (mul_mem hU (Matrix.piKronecker_mem_unitaryGroup fun _ : Fin N ↦
       physicalIdMatrix_mem_unitaryGroup _ d (shiftPhysicalSwap_mem_unitaryGroup d)))
-      (transpose_mem_unitaryGroup hU)
+      (Matrix.transpose_mem_unitaryGroup_iff.mpr hU)
   · have : NeZero N := ⟨Nat.pos_iff_ne_zero.mp hN⟩
     change (mpo (ancillaTransposePath d x) N)ᵀ = mpo (ancillaTransposePath d x) N
     rw [hmpo N]
