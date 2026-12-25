@@ -463,14 +463,15 @@
         \qquad
         |\zeta|=1. \notag
     \end{align}
-    Then the global gauge
-    $U=\sum_uP_uU_{u+q}Q_{u+q}$ is unitary and satisfies
+    Then there is a unitary $U$ with
     $A^i=\zeta UB^iU^\dagger$ for every $i$, so $A$ and $B$ are repeated
     blocks.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:cyclic_sector_decomp,lem:periodic_global_gauge_eq_sum}
+    Take the global gauge $U=\sum_uP_uU_{u+q}Q_{u+q}$ of
+    Definition~\ref{def:periodic_global_gauge}.
     The corner relation $U_v=P_{v-q}U_vQ_v$ gives
     $P_uU_{u+q}Q_{u+q}=U_{u+q}$, so $U=\sum_vU_v$ after reindexing. Distinct
     projections are orthogonal, $Q_vQ_w=0$ and $P_{v-q}P_{w-q}=0$ for

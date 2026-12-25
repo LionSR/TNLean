@@ -236,8 +236,7 @@
     \uses{def:mpu,def:mpu_simple,def:mpu_source_uv}
     Let $\mathcal U$ be an MPU tensor, let $\rho>0$, and let $v$ be its
     source operator built from $\rho$. If $v^\dagger v=\Id_{r\ell}$, then
-    $\mathcal U$ is simple, with boundary vectors $(\Phi\rvert$ and
-    $\lvert\rho^{\mathsf T})$. In \cite[proof of Theorem~III.8]{Cirac2017MPU}, this step proves the implication
+    $\mathcal U$ is simple. In \cite[proof of Theorem~III.8]{Cirac2017MPU}, this step proves the implication
     $4\to1$.
     % Source lines: paper_v2.tex 596--600.
 \end{lemma}
@@ -251,7 +250,8 @@
     The boundary-vector implication in
     Lemma~\ref{thm:mpu_all_later_simple_blockings} gives
     $(\Phi\rvert W^{ij}\lvert\rho^{\mathsf T})=\delta_{ij}$ from unitarity,
-    so both simple contractions hold.
+    so both simple contractions hold with the boundary vectors
+    $(\Phi\rvert$ and $\lvert\rho^{\mathsf T})$.
 \end{proof}
 
 \begin{lemma}[The source operator $u$ is an isometry]
@@ -1230,8 +1230,7 @@
     \begin{align}
         u' & =(x\otimes y)u, & v' & =v(y^\dagger\otimes x^\dagger).
     \end{align}
-    Equality on the rings of two and of three blocks already suffices; on a
-    ring of two blocks alone the gate pairs $(u,v)$ and $(u,-v)$ agree. No
+    Equality on the rings of two and of three blocks already suffices. No
     canonical form or simplicity is assumed. This is the gate part of
     \cite[Theorem~\textup{FundamentalMPU}]{Cirac2017MPU} for any two
     standard forms, with lengths counted in two-site blocks as in
@@ -1256,7 +1255,8 @@
     $v'_{pq}{}^N=w_{pq}{}^N$ for $N=2,3$, hence $v'_{pq}=w_{pq}$ for an
     entry with $w_{pq}\neq0$, and the ring of two blocks at mixed
     configurations then gives $v'=w$. The converse is
-    Lemma~\ref{thm:mpu_fundamental_gates_sufficiency}.
+    Lemma~\ref{thm:mpu_fundamental_gates_sufficiency}. The ring of two blocks
+    alone does not suffice, since $(u,v)$ and $(u,-v)$ agree there.
 \end{proof}
 
 \begin{lemma}[Fundamental theorem of MPU, half factors]

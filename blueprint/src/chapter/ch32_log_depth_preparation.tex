@@ -238,20 +238,25 @@ remaining eigenvalues have modulus strictly less than $1$.
         \label{eq:ldp_unitary_preparation}
     \end{align}
     where $c$ runs over the configurations $c_k=(l_k,r_k)$ and $\Omega$ is the
-    pair product state~(\ref{eq:prep_pair_product}). The source takes $D=d$,
-    so that $L$ and $R$ below are single sites and the remaining central sites
-    carry $\ket{0}$; the padding of the legs for general $D$ is this chapter's
-    extension. For $d\ge2$,
-    $r=\lceil\log_dD\rceil$, $q\ge2r$, and $(\C^d)^{\otimes q}=L\otimes C\otimes R$,
-    where $L$ and $R$ are the first and last $r$ sites of the block and
-    $C$ denotes the remaining $q-2r$ sites, embed $\C^D$ into $L$ and $R$
-    as the span of the first $D$ computational basis vectors, and set
-    $\iota(\gamma,\delta)=\ket{\gamma}_L\ket{0}_C\ket{\delta}_R$ with
-    $\ket{0}_C=\ket{0}^{\otimes(q-2r)}$. The right-hand side
-    of~(\ref{eq:ldp_unitary_preparation}) then evaluates to
-    $\bigl(\bigotimes_kU_k\bigr)\bigotimes_k\bigl(\ket{\omega}_{R_kL_{k+1}}\ket{0}_{C_k}\bigr)$
+    pair product state~(\ref{eq:prep_pair_product}).
+    This is the unitary step in
     \cite[eqs.~(10) and~(11)]{Malz2024Preparation}.
 \end{lemma}
+
+In Lemma~\ref{thm:ldp_unitary_implementing_isometry}, the source takes $D=d$,
+so that $L$ and $R$ below are single sites and the remaining central sites
+carry $\ket{0}$; the padding of the legs for general $D$ is this chapter's
+extension. For $d\ge2$,
+$r=\lceil\log_dD\rceil$, $q\ge2r$, and $(\C^d)^{\otimes q}=L\otimes C\otimes R$,
+where $L$ and $R$ are the first and last $r$ sites of the block and
+$C$ denotes the remaining $q-2r$ sites, embed $\C^D$ into $L$ and $R$
+as the span of the first $D$ computational basis vectors, and set
+$\iota(\gamma,\delta)=\ket{\gamma}_L\ket{0}_C\ket{\delta}_R$ with
+$\ket{0}_C=\ket{0}^{\otimes(q-2r)}$. The right-hand side
+of~(\ref{eq:ldp_unitary_preparation}) then evaluates to
+$\bigl(\bigotimes_kU_k\bigr)\bigotimes_k\bigl(\ket{\omega}_{R_kL_{k+1}}\ket{0}_{C_k}\bigr)$
+\cite[eqs.~(10) and~(11)]{Malz2024Preparation}.
+Lemma~\ref{thm:ldp_approximating_state_depth} uses this embedding.
 
 \begin{center}
     % Formula: |phi~_N> = (U_1 (x) ... (x) U_M) (x)_k (|omega>_{R_k

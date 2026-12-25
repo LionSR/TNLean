@@ -1147,8 +1147,7 @@ closing a chain of $N$ copies of $\mathcal U$.
     \uses{thm:mpu_double_layer_trace_character,thm:mpu_nil_matrices,thm:mpu_ordered_second_block_expansion,thm:mpu_three_form_contractions,thm:mpu_all_later_simple_blockings}
     Every MPU of positive physical and bond dimensions becomes simple after
     blocking exactly $D^2$ sites, and hence after blocking any $k\geq D^2$
-    sites.  The boundary vectors at length $D^2$ are the normalized fixed vectors
-    $\Phi$ and $\rho$ of the transfer matrix.  Simplicity is preserved under
+    sites.  Simplicity is preserved under
     every further iterated blocking by a positive factor and under a
     bijective relabeling of the physical basis.
 
@@ -2615,9 +2614,7 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
     \leanok
     \uses{def:mpu_simple,def:mpu_independent_tensor_product}
     If $\mathcal U$ and $\mathcal V$ are simple, then
-    $\mathcal U\boxtimes\mathcal V$ is simple. If $a,b$ are boundary vectors for
-    $\mathcal U$ and $a',b'$ are boundary vectors for $\mathcal V$, then
-    $a\otimes a'$ and $b\otimes b'$ are boundary vectors for the product. In the proof of \cite[Theorem~IV.6(ii)]{Cirac2017MPU}, this is
+    $\mathcal U\boxtimes\mathcal V$ is simple. In the proof of \cite[Theorem~IV.6(ii)]{Cirac2017MPU}, this is
     the step behind the sentence ``The case of tensoring is
     trivial''.
     % Source lines: paper_v2.tex 363--374 and 837.
@@ -2625,6 +2622,9 @@ physical indices and $\alpha,\beta$ are auxiliary indices.
 
 \begin{proof}\leanok
     \uses{lem:mpu_double_layer_tensor_product,def:mpu_simple}
+    Let $a,b$ be boundary vectors for $\mathcal U$ and $a',b'$ boundary vectors
+    for $\mathcal V$. We show that $a\otimes a'$ and $b\otimes b'$ are boundary
+    vectors for the product.
     By Lemma~\ref{lem:mpu_double_layer_tensor_product}, and since
     $|b\otimes b')(a\otimes a'|=|b)(a|\otimes|b')(a'|$,
     \begin{align}

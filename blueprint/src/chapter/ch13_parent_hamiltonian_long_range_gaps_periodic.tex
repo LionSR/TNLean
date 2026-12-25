@@ -1073,9 +1073,9 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \leq\varphi\bigl(X^*[H,X]\bigr).
         \notag
     \end{align}
-    The original commutator energy is also the limit of the finite-volume
-    commutator energy as both boundary distances tend to infinity, along any
-    filter. In particular, a positive grouped gap yields a positive original gap.
+    The finite-volume commutator energies also converge as both boundary
+    distances tend to infinity, along any filter, and their limit satisfies
+    the same bound. In particular, a positive grouped gap yields a positive original gap.
     This is a conditional transfer statement; it does not assert the existence
     of a gap for an arbitrary interaction. The argument is the site-grouping
     reduction used in \cite[Section~6]{Nachtergaele1996Spectral}.
@@ -1160,7 +1160,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     large $n$. Then $h$ has a commutator gap $\gamma>0$. The common blocking length, primitive
     tensors, faithful invariant matrices, and sector inequivalence are
     derived from periodicity. Competing states are not assumed translation
-    invariant. For an empty tensor family the zero-energy state face is empty.
+    invariant.
     This is \cite[Theorem~1.2]{Nachtergaele1996Spectral} for a given
     periodic tensor family.
 \end{lemma}
@@ -1587,8 +1587,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         \notag
     \end{align}
     If the aligned prefix gaps have a common bound $\gamma>0$, the full open
-    Hamiltonians have a common bound $\min(\gamma,\eta)/16>0$, where $\eta$
-    is a derived minimum over the terminal residues. Consequently all
+    Hamiltonians have a common bound $\delta>0$. Consequently all
     $N\ge(K_0+M)m$ have a common positive gap.
     It is the finite-Hamiltonian consequence of the three-interval estimate in
     \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
@@ -1596,8 +1595,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
 \begin{proof}\leanok
     \uses{thm:open_cover_energy_kernel,thm:finite_open_residue_gaps,thm:open_interval_gap_transport,thm:open_parent_overlapping_interval_gap}
     Adjoining free sites preserves each interval gap. Their energies sum to at
-    most twice the full energy, so the two-projection comparison gives the stated
-    bound. The terminal gaps require only finite dimensionality. Writing
+    most twice the full energy, so the two-projection comparison gives the
+    bound $\delta=\min(\gamma,\eta)/16$, where $\eta>0$ is the minimum of the
+    terminal gaps over the residues. The terminal gaps require only finite
+    dimensionality. Writing
     $N=Km+Mm+r$ by division with remainder covers all $N\ge(K_0+M)m$.
 \end{proof}
 
