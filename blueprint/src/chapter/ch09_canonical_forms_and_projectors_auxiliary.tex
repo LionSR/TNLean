@@ -1,5 +1,13 @@
 \section{Normal tensors and canonical forms}\label{sec:cpsv_canonical_defs}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{A_k,B_k}{mps, blue, bond[blue]}
+    \tndeclare{V_k,V_l}{matrix, taper-right, right[blue]}              % isometries, from D_k to D
+    \tndeclare{V_k^\dagger}{matrix, taper-left, left[blue]}
+\end{tntensors}
+
 Following~\cite{Cirac2016MPDO_arXiv}, the definitions of \emph{normal tensor}
 and \emph{canonical form} use the peripheral spectrum of a transfer map $\E$:
 for spectral radius $r(\E)$, write
@@ -9,7 +17,10 @@ for spectral radius $r(\E)$, write
     \{\lambda\in\sigma(\E):|\lambda|=r(\E)\}
     \label{eq:canonical_peripheral_spectrum}
 \end{align}
-for its peripheral spectrum. The weight moduli are ordered non-increasingly,
+for its peripheral spectrum, the eigenvalues of largest modulus in
+\begin{tnmath}
+    \[ \tn{ A & X) \\ \bar A & } = \lambda\,\tn{ X) \\ } \]
+\end{tnmath} The weight moduli are ordered non-increasingly,
 $|\mu_1|\ge|\mu_2|\ge\cdots\ge|\mu_r|>0$, while in Chapter~\ref{ch:bnt}
 equal-modulus and repeated sectors are retained and compared by the sector
 coefficients.
@@ -144,13 +155,11 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:irreducible_tensor}
-    Suppose $P$ is a nontrivial invariant orthogonal projection for
-    $\overline A$, so $(\Id-P)\,\overline{A^i}\,P=0$ for every~$i$.
-    Conjugating entrywise gives
-    $(\Id-\overline P)A^i\overline P=0$, and $\overline P$ is again a
-    Hermitian idempotent distinct from $0$ and $\Id$. Hence $\overline P$ is
-    a nontrivial invariant orthogonal projection for $A$, contradicting the
-    irreducibility of~$A$.
+    \begin{tnmath}
+        \[ \tn{ P^\perp & \bar A & P } = 0 \qquad\Longleftrightarrow\qquad \tn{ \bar P^\perp & A & \bar P } = 0 \]
+    \end{tnmath}
+    If $P$ is a nontrivial invariant orthogonal projection for $\overline A$, then so is $\overline P$ for $A$, which
+    contradicts the irreducibility of~$A$.
 \end{proof}
 
 \begin{definition}[CPSV canonical form]
@@ -175,8 +184,12 @@ coefficients.
          & =U^\dagger\!\left(\bigoplus_{k=1}^r\mu_kA_k^i\right)U.
         \tag{CF}\label{eq:cpsv_canonical_form}
     \end{align}
-    Thus the complement of the retained direct sum consists of zero
-    bond-space coordinates. In particular, $r=0$ is possible only when $A=0$.
+    Let $V_k$ be the isometry of the $k$-th block, so that $U^\dagger=(V_1,\ldots,V_r)$. In pictures,
+    \begin{tnmath}
+        \[ \tn{ V_k^\dagger & V_l } = \delta_{kl}\,\tn[bond[blue]]{ - } \qquad\qquad
+            \tn{ A } = \sum_{k=1}^{r} \mu_k\,\tn{ V_k & A_k & V_k^\dagger } \]
+    \end{tnmath}
+    On the complement of the ranges of the $V_k$ every $A^i$ vanishes. In particular, $r=0$ is possible only when $A=0$.
 
     The convention in line~246 of \cite{Cirac2016MPDO_arXiv} is a separate
     normalization of these data, not part of canonical-form membership:
@@ -246,12 +259,12 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:nt_cpsv,def:cpsv_canonical_form}
-    A bijection of the physical alphabet only permutes the summands in
-    $\E_A(X)=\sum_iA^iX(A^i)^\dagger$. Hence the transfer map, its spectral
-    radius, its peripheral spectrum, and its invariant orthogonal projections
-    are unchanged. Replacing $i$ with $e(j)$ in
-    Formula~(\ref{eq:cpsv_canonical_form}) gives
-    Formula~(\ref{eq:cpsv_physical_reindexing_cf}).
+    A bijection of the physical alphabet permutes the terms of a sum over the physical index,
+    \begin{tnmath}
+        \[ \tn{ A \\ e : matrix \\ e^\dagger : matrix \\ \bar A } = \tn{ A \\ \bar A } \]
+    \end{tnmath}
+    so $\E_A$, its spectral radius, its peripheral spectrum, and its invariant orthogonal projections are unchanged. Replacing
+    $i$ with $e(j)$ in Formula~(\ref{eq:cpsv_canonical_form}) gives Formula~(\ref{eq:cpsv_physical_reindexing_cf}).
 \end{proof}
 
 \begin{lemma}[Transfer maps under a bond-space gauge]
@@ -269,7 +282,11 @@ coefficients.
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding both transfer maps with $C=X^{-1}$ yields the identity.
+    With $C=X^{-1}$,
+    \begin{tnmath}
+        \[ \E_B(Y) = \tn{ B & Y) \\ \bar B & } = \tn{ X & A & X^{-1} & Y) \\ \bar X & \bar A & \bar X^{-1} & }
+            = C^{-1}\,\E_A(CYC^\dagger)\,(C^\dagger)^{-1} \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gauge invariance of transfer quasi-idempotence]
@@ -397,17 +414,18 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{thm:cpsv_normal_tp_gauge,thm:tp_primitive_irreducible_extra_blocking,thm:cpsv_normal_tensor_gauge_transport,thm:is_normal_tensor_of_is_normal_left_canonical}
-    In a trace-preserving gauge $B^i=XA^iX^{-1}$, positive blocking gives
+    In a trace-preserving gauge $B^i=XA^iX^{-1}$,
     \begin{align}
         (B^{[L]})^I
-         & =X(A^{[L]})^IX^{-1}.
+         & =X(A^{[L]})^IX^{-1},
         \label{eq:cpsv_blocking_gauge}
     \end{align}
-    Positive blocking preserves the trace-preserving primitive and irreducible
-    structure of $B$, so Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical}
-    makes $B^{[L]}$ CPSV normal. Gauge invariance
-    (Lemma~\ref{thm:cpsv_normal_tensor_gauge_transport}) then gives CPSV
-    normality of $A^{[L]}$.
+    \begin{tnmath}
+        \[ \tn{ B & B & \cdots & B } = \tn{ X & A & A & \cdots & A & X^{-1} } \]
+    \end{tnmath}
+    Blocking preserves the trace-preserving, primitive and irreducible structure of $B$, so
+    Lemma~\ref{thm:is_normal_tensor_of_is_normal_left_canonical} makes $B^{[L]}$ CPSV normal, and gauge invariance
+    (Lemma~\ref{thm:cpsv_normal_tensor_gauge_transport}) gives CPSV normality of $A^{[L]}$.
 \end{proof}
 
 \begin{lemma}[CPSV canonical form is preserved by positive blocking]
@@ -439,23 +457,15 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,def:blocked_tensor,thm:cpsv_normal_tensor_positive_blocking}
-    Since $L\geq1$, each physical word $I=(i_1,\ldots,i_L)$ is nonempty.
-    Repeatedly inserting $UU^\dagger=\Id$ into
-    $A^{i_1}\cdots A^{i_L}$ gives
-    \begin{align}
-        A^{i_1}\cdots A^{i_L}
-         & =
-        U^\dagger\!\left(\bigoplus_{k=1}^r
-        \mu_k^L A_k^{i_1}\cdots A_k^{i_L}\right)U
-        \notag \\
-         & =
-        U^\dagger\!\left(\bigoplus_{k=1}^r
-        \mu_k^L(A_k^{[L]})^I\right)U.
-        \notag
-    \end{align}
-    The preceding theorem gives CPSV normality of every blocked block
-    $A_k^{[L]}$, and the displayed identity is the retained direct-sum
-    reconstruction.
+    Since $V_k^\dagger V_l=\delta_{kl}\Id$, only one block survives in a product of $L\ge1$ letters:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A & A & \cdots & A }
+             & = \sum_k \mu_k^L\,\tn{ V_k & A_k & V_k^\dagger & V_k & A_k & V_k^\dagger & \cdots & V_k & A_k & V_k^\dagger } \\
+             & = \sum_k \mu_k^L\,\tn{ V_k & A_k & A_k & \cdots & A_k & V_k^\dagger }
+        \end{align*}
+    \end{tnmath}
+    The blocks $A_k^{[L]}$ are CPSV normal by Lemma~\ref{thm:cpsv_normal_tensor_positive_blocking}.
 \end{proof}
 
 \begin{lemma}[CPSV canonical-form representative after blocking]
@@ -527,29 +537,18 @@ coefficients.
 
 \begin{proof}\leanok
     \uses{def:cpsv_canonical_form,thm:mpv_decomposition}
-    Induction on a nonempty physical word~$w$ of length~$N$, using
-    (\ref{eq:cpsv_canonical_form}) at each letter and
-    $UU^\dagger=\Id_S$ between adjacent letters, gives
+    As in the proof of Lemma~\ref{thm:cpsv_literal_canonical_form_positive_blocking}, a nonempty word~$w$ of length~$N$ gives
     \begin{align}
         A^w
          & =U^\dagger
         \left(\bigoplus_{k=1}^{r}\mu_k^N A_k^w\right)U.
         \label{eq:cpsv_canonical_form_word_reconstruction}
     \end{align}
-    Applying cyclicity of the trace and $UU^\dagger=\Id_S$ to
-    (\ref{eq:cpsv_canonical_form_word_reconstruction}) gives
-    \begin{align}
-        \tr(A^w)
-         & =\tr\!\left(
-        \left(\bigoplus_{k=1}^{r}\mu_k^N A_k^w\right)UU^\dagger
-        \right)
-        =\tr\!\left(\bigoplus_{k=1}^{r}\mu_k^N A_k^w\right).
-        \label{eq:cpsv_canonical_form_trace_reconstruction}
-    \end{align}
-    Applying Theorem~\ref{thm:mpv_decomposition} to the right-hand side of
-    (\ref{eq:cpsv_canonical_form_trace_reconstruction}) yields
-    $\tr(A^w)=\sum_{k=1}^{r}\mu_k^N\tr(A_k^w)$, which is
-    (\ref{eq:cpsv_canonical_form_mpv_expansion}).
+    On a ring the last two isometries cancel as well:
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A } = \sum_k\mu_k^N\,\tn[trace]{ V_k & A_k & \cdots & A_k & V_k^\dagger }
+            = \sum_k\mu_k^N\,\tn[trace]{ A_k & \cdots & A_k } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[BNT characterization for CPSV canonical form]
@@ -630,11 +629,11 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     \lean{MPSTensor.HasInvariantProjectorClosure}
     \leanok
     \uses{def:mps_tensor}
-    As in the projector hypothesis in the sufficient condition for canonical
-    form of~\cite[Section~2]{Cirac2016MPDO_arXiv}, an MPS tensor $A$ has
-    \emph{invariant-projector closure} if every orthogonal projection $P$
-    satisfying $PA^i=PA^iP$ for all~$i$ also satisfies $A^iP=PA^iP$ for
-    all~$i$.
+    As in the projector hypothesis in the sufficient condition for canonical form of~\cite[Section~2]{Cirac2016MPDO_arXiv},
+    an MPS tensor $A$ has \emph{invariant-projector closure} if for every orthogonal projection $P$
+    \begin{tnmath}
+        \[ \tn{ P & A & P^\perp } = 0 \qquad\Longrightarrow\qquad \tn{ P^\perp & A & P } = 0. \]
+    \end{tnmath}
 \end{definition}
 
 
@@ -673,11 +672,14 @@ yields Definition~\ref{def:cpsv_canonical_form}.
     \lean{MPSTensor.exists_irreducible_blockDecomp_with_isometry_of_hasInvariantProjectorClosure}
     \leanok
     \uses{def:invariant_projector_closure,def:irreducible_tensor,def:same_mpv,def:block_diagonal_tensor}
-    Suppose $A$ has invariant-projector closure. Then there are isometries
-    $V_1,\ldots,V_r$ with $V_k^\dagger V_k=\Id$, pairwise orthogonal ranges,
-    and $\sum_kV_kV_k^\dagger=\Id$, such that $A^iV_k=V_kA_k^i$ for the
-    corner tensors $A_k^i=V_k^\dagger A^iV_k$, every corner tensor $A_k$ is
-    irreducible, and $\mc{V}(A)=\mc{V}(\bigoplus_{k=1}^rA_k)$.
+    Suppose $A$ has invariant-projector closure. Then there are isometries $V_1,\ldots,V_r$ and irreducible tensors
+    $A_1,\ldots,A_r$ with
+    \begin{tnmath}
+        \[ \tn{ V_k^\dagger & V_l } = \delta_{kl}\,\tn[bond[blue]]{ - } \qquad
+            \sum_k\tn{ V_k & V_k^\dagger } = \tn{ - } \qquad
+            \tn{ A & V_k } = \tn{ V_k & A_k } \]
+    \end{tnmath}
+    so that $A_k^i=V_k^\dagger A^iV_k$, and $\mc{V}(A)=\mc{V}(\bigoplus_{k=1}^rA_k)$.
 \end{lemma}
 
 \begin{proof}
@@ -759,30 +761,19 @@ yields Definition~\ref{def:cpsv_canonical_form}.
 \begin{proof}
     \leanok
     \uses{thm:projector_closure_irreducible_corners,lem:irreducible_transfer_perron_pair,lem:irreducible_block_spectral_normalization}
-    Lemma~\ref{thm:projector_closure_irreducible_corners} decomposes $A$
-    into irreducible corners $B_k$ along isometries $V_k$ so that every matrix
-    product vector coefficient of $A$ is the sum of those of the corners. A
-    corner whose matrices all vanish contributes nothing at positive length
-    and is dropped. By Lemma~\ref{lem:irreducible_transfer_perron_pair}, every
-    remaining corner has a Perron eigenpair $\E_{B_k}(\rho_k)=r_k\rho_k$. The
-    absence of $p$-periodic vectors, applied to the corner $B_k$, gives that
-    every eigenvalue of $\E_{B_k}$ of modulus~$r_k$ equals~$r_k$, so by
-    Lemma~\ref{lem:irreducible_block_spectral_normalization} the rescaled
-    block $A_k:=r_k^{-1/2}B_k$ is normal. Setting $\mu_k:=r_k^{1/2}$ gives
-    $\mu_kA_k=B_k$ at the level of matrices, so for every word $w$ of positive
-    length~$N$ the weight cancels:
-    \begin{align}
-        \mu_k^N\tr(A_k^w)
-         & =
-        (r_k^{1/2})^N(r_k^{-1/2})^N\tr(B_k^w)
-        =
-        \tr(B_k^w).
-        \notag
-    \end{align}
-    Summing over $k$ gives (\ref{eq:canonical_projector_decomp}), while the
-    corner reconstruction gives (\ref{eq:canonical_projector_isometries}).
-    The retained dimensions satisfy
-    $\sum_kD_k\le\sum_k\tr(V_kV_k^\dagger)=\tr(\Id)=D$.
+    Lemma~\ref{thm:projector_closure_irreducible_corners} decomposes $A$ into irreducible corners $B_k$ along isometries
+    $V_k$. A corner whose matrices all vanish contributes nothing at positive length and is dropped. By
+    Lemma~\ref{lem:irreducible_transfer_perron_pair}, every other corner has a Perron eigenpair,
+    \begin{tnmath}
+        \[ \tn{ B_k & \rho_k) \\ \bar B_k & } = r_k\,\tn[bond[blue]]{ \rho_k) \\ } \qquad \rho_k>0, \]
+    \end{tnmath}
+    and since $A$ has no $p$-periodic vectors, every eigenvalue of $\E_{B_k}$ of modulus~$r_k$ equals~$r_k$. By
+    Lemma~\ref{lem:irreducible_block_spectral_normalization}, $A_k:=r_k^{-1/2}B_k$ is normal. With $\mu_k:=r_k^{1/2}$,
+    \begin{tnmath}
+        \[ \tn{ A } = \sum_k \tn{ V_k & B_k & V_k^\dagger } = \sum_k \mu_k\,\tn{ V_k & A_k & V_k^\dagger }, \]
+    \end{tnmath}
+    which is (\ref{eq:canonical_projector_isometries}). On a ring it gives (\ref{eq:canonical_projector_decomp}). The
+    dimensions satisfy $\sum_kD_k\le\sum_k\tr(V_kV_k^\dagger)\le D$.
 \end{proof}
 
 \begin{lemma}[Non-scalar fixed point gives a further split]%

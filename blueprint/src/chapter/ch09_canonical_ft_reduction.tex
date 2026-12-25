@@ -1,60 +1,78 @@
 \section{Invariant-subspace decomposition and irreducible blocks}
 
-The block decomposition rests on one principle: a positive semidefinite fixed
-point of $\E_A$ that is not full rank has a proper invariant support, which
-block-diagonalizes the Kraus operators without changing the MPV family. Iterating
-the resulting splitting decomposes any tensor into irreducible blocks.
+The block decomposition rests on one principle: the support $P$ of a positive semidefinite fixed point of $\E_A$ is
+invariant. If it is a proper subspace, the matrices are block triangular, and the blocks off the diagonal do not change
+the MPV family. Repeating this decomposes any tensor into irreducible blocks. Below, $P^\perp=\Id-P$, and $\iota_1$ and
+$\iota_2$ are the isometric inclusions of the ranges of $P$ and $P^\perp$:
+\begin{tntensors}
+    \tndeclare{A,C}{mps, gray}
+    \tndeclare{A_1,B}{mps, blue}
+    \tndeclare{A_2}{mps, red}
+    \tndeclare{\iota_1}{matrix, taper-right, right[blue]}
+    \tndeclare{\iota_1^\dagger}{matrix, taper-left, left[blue]}
+    \tndeclare{\iota_2}{matrix, taper-right, right[red]}
+    \tndeclare{\iota_2^\dagger}{matrix, taper-left, left[red]}
+\end{tntensors}
+\begin{tnmath}
+    \begin{gather*}
+        \tn{ \iota_1^\dagger & \iota_1 } = \tn[bond[blue]]{ - } \qquad
+        \tn{ \iota_1 & \iota_1^\dagger } = \tn{ P } \qquad
+        \tn{ \iota_2 & \iota_2^\dagger } = \tn{ P^\perp } \\
+        \tn{ - } = \tn{ P } + \tn{ P^\perp }
+    \end{gather*}
+\end{tnmath}
 
 \begin{lemma}[Invariant projection gives a two-block decomposition]\label{thm:lowerzero_two_block}
     \lean{MPSTensor.exists_twoBlock_decomp_of_lowerZero}
     \leanok
     \uses{def:same_mpv}
-    Suppose $P$ is an orthogonal projection satisfying
-    $(\Id-P)A^iP=0$ for every physical index~$i$.
-    Then there exist $n,m$ with $n+m=D$ and MPS tensors $A_1,A_2$ of bond
-    dimensions $n$ and $m$ such that, in the sense of
-    Definition~\ref{def:same_mpv}, $A$ and the two-block tensor
+    Suppose that the range of the orthogonal projection $P$ is invariant, $(\Id-P)A^iP=0$ for every physical index~$i$:
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0 \]
+    \end{tnmath}
+    Then there exist $n,m$ with $n+m=D$ and MPS tensors $A_1,A_2$ of bond dimensions $n$ and $m$ such that $A$ and
     $A_1\oplus A_2$ generate the same MPV family.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:samempv_unitary}
-    A unitary $U$ diagonalizes $P$; since $P^2=P$, the diagonal form of $P$
-    has only $0$- and $1$-eigenvalues, splitting the basis as $n+m=D$.
-    By Lemma~\ref{thm:samempv_unitary}, conjugating $A$ by $U$ preserves the
-    MPV family, and in this basis the relation $(\Id-P)A^iP=0$ puts each
-    conjugated letter in the upper block-triangular form
+    The two blocks are the restrictions of $A$ to the two ranges:
+    \begin{tnmath}
+        \[ \tn[bond[blue]]{ A_1 } = \tn{ \iota_1^\dagger & A & \iota_1 } \qquad\qquad
+            \tn[bond[red]]{ A_2 } = \tn{ \iota_2^\dagger & A & \iota_2 } \]
+    \end{tnmath}
+    In a basis that diagonalizes $P$ the $A^i$ are upper block triangular, and so are their products:
     \begin{align}
-        B^i
+        U^\dagger A^iU
          & =
         \begin{pmatrix}
             A_1^i & *     \\
             0     & A_2^i
-        \end{pmatrix}.
-        \notag
-    \end{align}
-    Since $B^{i_1}\cdots B^{i_N}$ is again upper block triangular, its trace
-    satisfies
-    \begin{align}
-        \tr(B^{i_1}\cdots B^{i_N})
+        \end{pmatrix},
+        \notag                                    \\
+        \tr(A^{i_1}\cdots A^{i_N})
          & =
         \tr(A_1^{i_1}\cdots A_1^{i_N})
         +\tr(A_2^{i_1}\cdots A_2^{i_N}).
         \label{eq:canonical_two_block_trace}
     \end{align}
-    Hence the block-diagonal tensor $A_1\oplus A_2$ has the same MPV
-    coefficients as the conjugated tensor.
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \tn[trace, bond[blue]]{ A_1 & A_1 & \cdots & A_1 }
+            + \tn[trace, bond[red]]{ A_2 & A_2 & \cdots & A_2 } \]
+    \end{tnmath}
+    The unitary $U$ does not change the MPV family (Lemma~\ref{thm:samempv_unitary}).
 \end{proof}
 
 \begin{definition}[Invariant projection condition]\label{def:has_inv_proj}
     \lean{Kraus.HasInvariantProj}
     \leanok
     \uses{def:mps_tensor}
-    An MPS tensor $A$ \emph{has an invariant projection} if there exists an
-    orthogonal projection $P$ with $P\neq0$, $P\neq\Id$, and
-    $(\Id-P)A^iP=0$ for all~$i$. A tensor is \emph{irreducible} if it has
-    no nontrivial invariant projection (Definition~\ref{def:irreducible_tensor}).
+    An MPS tensor $A$ \emph{has an invariant projection} if there is an orthogonal projection $P$ with $P\neq0$, $P\neq\Id$
+    and
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & P } = 0. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[PSD fixed point gives invariant projection]\label{thm:fp_inv_proj}
@@ -64,25 +82,25 @@ the resulting splitting decomposes any tensor into irreducible blocks.
     % Source: the support-projection step in the proof of Theorem 4
     % (PerezGarcia2007Matrix): the support of a singular positive fixed point is
     % invariant, A_i P_R = P_R A_i P_R, by positivity.
-    Let $\rho\ge0$ be a fixed point of $\E_A$, and let $P$ be its support
-    projection. Then $(\Id-P)A^iP=0$ for all~$i$: the range of $P$ is
-    invariant under every $A^i$.
+    % Source: the support-projection step in the proof of Theorem 4
+    % (PerezGarcia2007Matrix): the support of a singular positive fixed point is
+    % invariant, A_i P_R = P_R A_i P_R, by positivity.
+    Let $\rho\ge0$ be a fixed point of $\E_A$, and let $P$ be its support projection. Then the range of $P$ is invariant:
+    \begin{tnmath}
+        \[ \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ } \qquad\Longrightarrow\qquad \tn{ P^\perp & A & P } = 0 \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    From $\E_A(\rho)=\rho$ and positivity of each summand
-    $A^i\rho(A^i)^\dagger$, one gets
-    $(\Id-P)A^i\rho(A^i)^\dagger(\Id-P)=0$ for each~$i$.
-    Since $\rho$ is supported on the range of $P$, this forces
-    $(\Id-P)A^iP=0$.
-
-    As in the finite-dimensional case of
-    \cite[Proposition~6.10]{Wolf2012Quantum}, the support projection of any
-    stationary state is sub-harmonic; by
-    \cite[Theorem~6.2]{Wolf2012Quantum} and~\cite[Section~IV.A.1]{Cirac2021Matrix},
-    irreducibility is equivalent to the absence of nontrivial invariant
-    projections.
+    The support projection of $\rho$ satisfies $P^\perp\rho=0$, so
+    \begin{tnmath}
+        \[ \tn{ P^\perp & A & \rho) \\ \bar P^\perp & \bar A & } = \tn{ P^\perp & \rho) \\ \bar P^\perp & } = 0. \]
+    \end{tnmath}
+    The left side is a sum over $i$ of positive matrices, so each of them vanishes, $P^\perp A^i\rho(A^i)^\dagger P^\perp=0$.
+    Hence $P^\perp A^i\rho^{1/2}=0$, and $P^\perp A^iP=0$. This is the finite-dimensional case of
+    \cite[Proposition~6.10]{Wolf2012Quantum}; see also \cite[Theorem~6.2]{Wolf2012Quantum}
+    and~\cite[Section~IV.A.1]{Cirac2021Matrix}.
 \end{proof}
 
 \begin{lemma}[Two-block decomposition]\label{thm:two_block_decomp}
@@ -99,14 +117,9 @@ the resulting splitting decomposes any tensor into irreducible blocks.
 \begin{proof}
     \leanok
     \uses{thm:fp_inv_proj,thm:samempv_unitary}
-    The support projection $P$ of $\rho$ is neither $0$ nor $\Id$, since
-    $\rho\neq0$ and $\rho$ is not positive definite.
-    Lemma~\ref{thm:fp_inv_proj} gives $(\Id-P)A^iP=0$, so a unitary
-    change of basis diagonalizing $P$ puts $A^i$ in upper-triangular block
-    form with diagonal blocks $B_{11}^i,B_{22}^i$.
-    Lemma~\ref{thm:samempv_unitary} preserves the MPV under the conjugation,
-    and the trace identity (\ref{eq:canonical_two_block_trace}) shows that
-    deleting the off-diagonal blocks preserves all MPV coefficients.
+    The support projection $P$ of $\rho$ is neither $0$ nor $\Id$, since $\rho\neq0$ and $\rho$ is not positive definite. Its
+    range is invariant by Lemma~\ref{thm:fp_inv_proj}, and Lemma~\ref{thm:lowerzero_two_block} splits $A$ into the two
+    blocks, whose dimensions are the ranks of $P$ and $\Id-P$.
 \end{proof}
 
 \subsection{Iterated reduction to irreducible blocks}
@@ -126,24 +139,19 @@ of strictly smaller bond dimensions.
     \lean{MPSTensor.exists_irreducible_blockDecomp}
     \leanok
     \uses{def:irreducible_tensor}
-    Every MPS tensor $A$ admits a block-diagonal tensor
-    $\bigoplus_{k=1}^r A_k$ with each $A_k$ irreducible,
-    $\mc{V}(A)=\mc{V}(\bigoplus_k A_k)$, and
-    $\sum_{k=1}^rD_k=D$.
+    Every MPS tensor $A$ admits a block-diagonal tensor $\bigoplus_{k=1}^rA_k$ with each $A_k$ irreducible,
+    $\sum_{k=1}^rD_k=D$ and, for every $N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & A & \cdots & A } = \sum_{k=1}^{r} \tn[trace]{ A_k & A_k & \cdots & A_k } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:two_block_decomp}
-    By strong induction on $D$, if $A$ is irreducible, $r=1$ suffices. Otherwise a
-    nontrivial invariant projection $P$ gives the upper-triangular splitting of
-    Lemma~\ref{thm:two_block_decomp}; deleting the off-diagonal part preserves
-    the MPV family and yields two blocks of strictly smaller bond dimension, to
-    which the induction hypothesis applies.
-
-    Both~\cite[Theorem~4]{PerezGarcia2007Matrix}
-    and~\cite[Section~IV.A.1]{Cirac2021Matrix} obtain the block decomposition by
-    the same invariant-projection splitting.
+    By strong induction on $D$. If $A$ is irreducible, $r=1$ suffices. Otherwise Lemma~\ref{thm:lowerzero_two_block} gives
+    two blocks of strictly smaller bond dimension, to which the induction hypothesis applies. This is the splitting
+    of~\cite[Theorem~4]{PerezGarcia2007Matrix} and~\cite[Section~IV.A.1]{Cirac2021Matrix}.
 \end{proof}
 
 \section{Nonzero blocks and the trace-preserving gauge}%
@@ -161,11 +169,9 @@ trace-preserving gauge.
     \lean{MPSTensor.exists_tp_gauge_blockwise}
     \leanok
     \uses{def:irreducible_tensor}
-    Suppose $A$ generates the same MPV family as
-    $\bigoplus_{k=1}^rB_k$, where each $B_k$ is irreducible with at least one
-    nonzero Kraus operator. Then there are positive real weights
-    $(\mu_k)_{k=1}^r$ and blocks $(C_k)_{k=1}^r$ such that, for every $N$ and
-    every $\sigma$,
+    Suppose $A$ generates the same MPV family as $\bigoplus_{k=1}^rB_k$, where each $B_k$ is irreducible with at least one
+    nonzero matrix. Then there are positive real weights $(\mu_k)_{k=1}^r$ and blocks $(C_k)_{k=1}^r$ such that, for every
+    $N$ and every $\sigma$,
     \begin{align}
         V^{(N)}(A)_\sigma
          & =
@@ -174,15 +180,19 @@ trace-preserving gauge.
         \sum_{k=1}^r\mu_k^{\,N}V^{(N)}(C_k)_\sigma,
         \label{eq:canonical_blockwise_tp}
     \end{align}
-    each $C_k$ is irreducible and left-canonical,
-    $\sum_i(C_k^i)^\dagger C_k^i=\Id$, with positive bond dimension.
+    and each $C_k$ is irreducible, has positive bond dimension and is left-canonical, $\sum_i(C_k^i)^\dagger C_k^i=\Id$:
+    \begin{tnmath}
+        \[ \tn{ ( & C_k \\ & \bar C_k } = \tn{ ( } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    The Perron--Frobenius TP-gauge construction is applied to each irreducible
-    block using the gauge (\ref{eq:qpf_irred_tp_gauge}). Gauge equivalence
-    preserves irreducibility and the MPV family, and the positive scaling
-    factors are absorbed into the weights $\mu_k$.
+    Each irreducible block is gauge equivalent, up to a positive factor $\mu_k$, to a left-canonical one
+    (\ref{eq:qpf_irred_tp_gauge}):
+    \begin{tnmath}
+        \[ \tn{ B_k } = \mu_k\,\tn{ X_k & C_k & X_k^{-1} } \]
+    \end{tnmath}
+    A gauge transformation preserves irreducibility and the MPV family.
 \end{proof}
 
 \subsection{Trace-preserving gauge for arbitrary tensors}%
@@ -209,21 +219,13 @@ trace-preserving gauge.
 
 \begin{proof}\leanok
     \uses{thm:nonzero_irreducible_block_decomposition,thm:tp_data_irreducible}
-    Lemma~\ref{thm:nonzero_irreducible_block_decomposition} gives the
-    nonzero irreducible blocks $(C_k)_{k=1}^r$, with
-    $V^{(N)}(A)_\sigma
-        =V^{(N)}(\bigoplus_{k=1}^rC_k)_\sigma$ for every $N\ge1$ and every
-    $\sigma$. Applying the Perron--Frobenius TP gauge
-    (\ref{eq:qpf_irred_tp_gauge}) to each $C_k$ gives a left-canonical block
-    $B_k$ with weight $\mu_k$, and
-    \begin{align}
-        V^{(N)}\!\left(\bigoplus_{k=1}^rC_k\right)_\sigma
-         & =
-        V^{(N)}\!\left(\bigoplus_{k=1}^r\mu_kB_k\right)_\sigma.
-        \notag
-    \end{align}
-    The gauge preserves every block dimension, so the structural bound
-    $\sum_kD_k\le D$ is unchanged.
+    Lemma~\ref{thm:nonzero_irreducible_block_decomposition} gives nonzero irreducible blocks $(C_k)_{k=1}^r$ with
+    $V^{(N)}(A)_\sigma=V^{(N)}(\bigoplus_{k=1}^rC_k)_\sigma$ for every $N\ge1$ and every $\sigma$, and $\sum_kD_k\le D$. The
+    Perron--Frobenius gauge (\ref{eq:qpf_irred_tp_gauge}) makes each $C_k$ a left-canonical block $B_k$ of the same dimension
+    with a weight $\mu_k$,
+    \begin{tnmath}
+        \[ \tn[trace]{ C_k & C_k & \cdots & C_k } = \mu_k^N\,\tn[trace]{ B_k & B_k & \cdots & B_k } \]
+    \end{tnmath}
 \end{proof}
 
 \section{Blocking, period removal, and primitive blocks}%
@@ -275,23 +277,29 @@ does the peripheral set $\{1\}$ imply primitivity of the sector maps.
               $\varphi_k(XY)=\varphi_k(X)\varphi_k(Y)$ and
               $\varphi_k(X^\dagger)=\varphi_k(X)^\dagger$.
     \end{enumerate}
-    In the period-removal step of~\cite[Section~2.3]{Cirac2016MPDO_arXiv}
-    and \cite[Theorem~6.6]{Wolf2012Quantum}, this decomposition extracts the
-    cyclic-sector projections $P_k$ from the peripheral spectrum of the
-    adjoint transfer map.
+    In pictures, items 3 to 5 are
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ (P_{k+1} & A \\ & \bar A } = \tn{ (P_k \\ } \\
+            \tn{ P_k & A^{[m]} } = \tn{ A^{[m]} & P_k } \qquad\qquad
+            \tn[trace]{ C_k & \cdots & C_k } = \tn[trace]{ P_k & A^{[m]} & \cdots & A^{[m]} }
+        \end{gather*}
+    \end{tnmath}
+    This is the period-removal step of~\cite[Section~2.3]{Cirac2016MPDO_arXiv}, with the cyclic projections
+    of~\cite[Theorem~6.6]{Wolf2012Quantum}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:adjoint_fixed_projection_block_decomp_isometry}
-    The peripheral cyclic-structure theorem identifies the period and its
-    primitive root. The cyclic decomposition of the adjoint transfer map gives
-    projections $(P_k)$ with $\E_{A^\dagger}(P_{k+1})=P_k$. Iterating the cyclic relation
-    $m$ times gives $(\E_{A^\dagger})^m(P_k)=P_k$, and the blocked-transfer
-    identity
-    $\E_{(A^{[m]})^\dagger}=(\E_{A^\dagger})^m$
-    identifies these with the adjoint transfer map of $A^{[m]}$.
-    The block decomposition from adjoint-fixed projections then yields the
-    stated sector tensors and compression maps.
+    The peripheral spectrum of an irreducible map is a cyclic group, which gives the period and projections $P_k$ with
+    $\E_{A^\dagger}(P_{k+1})=P_k$. Applying this relation $m$ times takes $P_k$ to itself, so $P_k$ is a fixed point of the adjoint transfer
+    map of $A^{[m]}$:
+    \begin{tnmath}
+        \[ \tn{ (P_k & A & A & \cdots & A \\ & \bar A & \bar A & \cdots & \bar A } = \tn{ (P_{k-1} & A & \cdots & A \\ & \bar A & \cdots & \bar A }
+            = \cdots = \tn{ (P_k \\ } \]
+    \end{tnmath}
+    Projections that are fixed by the adjoint transfer map split a tensor into blocks, which are the $C_k$ with their
+    compression maps.
 \end{proof}
 
 \begin{lemma}[Unconditional primitive blocked sectors]%
