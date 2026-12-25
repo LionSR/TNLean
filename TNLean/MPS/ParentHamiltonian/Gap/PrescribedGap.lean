@@ -138,7 +138,7 @@ orthogonal projectors with coefficient one, and the blocks need no normalization
 gap is at least \(1-\eta/2\), and a sufficiently long comparison window loses at most
 \(\eta/2\). -/
 theorem eventually_toTensorFromBlocks_hamiltonian_parentRingInteraction_gap_ge_one_sub_of_isNormal
-    {r : ℕ} {dim : Fin r → ℕ} [Nonempty α] [∀ j, NeZero (dim j)]
+    {r : ℕ} {dim : Fin r → ℕ} [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) (hNormal : ∀ j, Kraus.IsNormal (A j))
     (hDistinct : BlocksNotGaugePhaseEquiv A)

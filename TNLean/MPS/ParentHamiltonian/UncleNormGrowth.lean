@@ -130,7 +130,7 @@ omit [DecidableEq α] in
 quadratic upper and lower bounds on the squared norm of the source
 trial. The following generic theorem derives this positivity without
 assuming it. Source: arXiv:1210.6613, Lemma lowenergystates, first assertion. -/
-theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
+theorem uncleTwoWallTrialSource_eventual_norm_bounds
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)

@@ -6,12 +6,13 @@
         TNLean.MPS.AreaLaw.aklvSequenceFilterRank_two_le,
         TNLean.MPS.AreaLaw.aklvSequenceFilterRank_log_le_initial_rank}
     \leanok
-    \uses{def:aklv_sequence_parameters,thm:aklv_initial_log_rank_scale}
+    \uses{def:aklv_sequence_parameters,def:aklv_sequence_rank_product,thm:aklv_initial_log_rank_scale}
     Let $q\ge2$, $0<g\le1$, $s\ge1$, $1/g\le s$, and
-    $T(g)\le1040s$. For the actual selected degrees and filter ranks,
+    $T(g)\le1040s$. For the actual selected degrees and filter ranks $D_j$, with $R_0$ the initial rank
+    of Definition~\ref{def:aklv_sequence_rank_product},
     \begin{align*}
-        1\le\ell_j & \le240s(j+1),             & F_j & \ge2,\notag \\
-        \log F_j   & \le200000(j+1)^2\log D_0.
+        1\le\ell_j & \le240s(j+1),             & D_j & \ge2,\notag \\
+        \log D_j   & \le200000(j+1)^2\log R_0.
     \end{align*}
     These estimates are used in the entropy summation of
     \cite[Section~6]{Arad2013AreaLaw}.
@@ -21,11 +22,11 @@
     Put $W_j=2t_j+s$. The selected thresholds satisfy
     $W_j\le2113s(j+1)$, whence
     $\sqrt{W_j/g}\le46s(j+1)$ and the ceiling gives the degree bound.
-    The exponent in $F_j$ is at most $96\ell_j\le23040s(j+1)$.
+    The exponent in $D_j$ is at most $96\ell_j\le23040s(j+1)$.
     Writing $b=q(s^2+1)$, one has
     $q(\ell_j+1)\le241(j+1)b$ and
     $\log(q(\ell_j+1))\le485(j+1)\log b$.
-    Compare with $\log D_0=32(2s+1)\log b$.
+    Compare with $\log R_0=32(2s+1)\log b$.
 \end{proof}
 
 \begin{lemma}[Growth of the actual rank products]
@@ -40,7 +41,7 @@
 \begin{proof}
     \leanok
     The initial rank is at least two, and each successive multiplier
-    $F_{i+1}$ is at least two. Induction gives both conclusions.
+    $D_{i+1}$ is at least two. Induction gives both conclusions.
 \end{proof}
 
 \begin{lemma}[Finite entropy summation at the actual ranks]
@@ -63,7 +64,7 @@
         \log2\left(1+\sum_{i<N}\frac{2^{-i}}{16}\right)+
         \sum_{i<N}\frac{2^{-i}}{16}\log\frac{R_{i+1}}{R_i}.
     \end{align*}
-    The logarithmic increment is exactly $\log F_{i+1}$.
+    The logarithmic increment is exactly $\log D_{i+1}$.
     Finite quadratic dyadic moments give
     $\sum_{i<N}2^{-i}\le2$ and
     $\sum_{i<N}2^{-i}(i+2)^2\le22$.

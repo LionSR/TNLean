@@ -180,8 +180,6 @@ theorem _root_.MPTensor.CanonicalFormData.groundSpace_eq_toTensorFromBlocks_repr
       (groundSpace_toTensorFromBlocks_eq_iSup (fun _ ↦ 1)
         (fun j ↦ data.blocks (data.representativeIndex j)) (by simp) L).symm
 
-variable [Nonempty α]
-
 /-- The original canonical tensor, including all repeated block copies, has
 the periodic ground space of its distinct normal representatives. The
 supplied simultaneous injectivity length is retained. Source: CPGSV21,

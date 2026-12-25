@@ -353,12 +353,12 @@ theorem sourceBootstrap_entropy_improvement_explicit
   have hnpos : (0 : ℝ) < S.n := by exact_mod_cast (show 0 < S.n by omega)
   have hadm := F.rounded_admissibility_of_threshold_le hCtr.le hnA
   simp only [← hmScale, ← hDScale, ← hKScale, ← hr] at hadm
-  obtain ⟨hrD, hDpos, hDm, _, _⟩ := hadm
-  obtain ⟨hm, hM, hK, _, hcard, hX, eigen, Ωt, htrgs, _, he, htrace, _, _,
-    hwindow, hd, ell, _, _, hweights⟩ :=
+  obtain ⟨hrD, hDpos, hDm, hK, _⟩ := hadm
+  obtain ⟨hm, hM, _, hcard, hX, eigen, Ωt, htrgs, _, he, htrace, _, _,
+    hwindow, hd, ell, _, _, _, hweights⟩ :=
     hsource Λ T hT h hh hhJ S E₀ Ω hΩ hgap hspan hgraph hanchor hnS
       hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult hclear
-      Ce η hprefix hrD hDpos hDm
+      Ce η hprefix hrD hDpos hDm hK
   let L := F.L S.n
   let X := S.A.filter fun x ↦ x.val ∈ T
   let w := (S.n : ℝ) ^ (3 / 5 : ℝ)

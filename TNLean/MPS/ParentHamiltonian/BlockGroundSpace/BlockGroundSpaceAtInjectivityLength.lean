@@ -216,7 +216,7 @@ Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2126--2129. The interacti
 \(S+1\) sites is that of the normal-tensor theorem at lines 2087--2094; the closure argument
 at lines 2078--2079 allows larger interactions. -/
 theorem chainGroundSpace_toTensorFromBlocks_eq_of_wordTupleSpanTop [Finite α]
-    [Nonempty α] (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
+    (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S L N : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
     (hSL : S + 1 ≤ L) (hLN : L ≤ N) :
@@ -257,7 +257,7 @@ open scoped BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
 
 /-- The canonical periodic parent Hamiltonian has precisely the component
 MPS span as its kernel, including at the minimal ring length \(S+1\).

@@ -117,7 +117,7 @@ theorem IsParentInteraction.exists_uniform_gap_of_canonical_gap
 uniform gap on rings. Source: arXiv:1606.00608, lines 317--345, and arXiv:2011.12127,
 Section IV.C, lines 2170--2187. -/
 theorem _root_.MPTensor.IsCanonicalForm.exists_parentInteraction_gap_of_three_bondDim_pow_five_le
-    {D : ℕ} [Nonempty α] [NeZero D] {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
+    {D : ℕ} [NeZero D] {A : MPTensor α (Fin D)} (hA : IsCanonicalForm A) {R : ℕ}
     (hR : 3 * D ^ 5 ≤ R) {h : Matrix (Fin R → α) (Fin R → α) ℂ}
     (hh : IsParentInteraction A R (Matrix.toEuclideanLin h)) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (N : ℕ) [NeZero N], HasGapAboveKernel
@@ -196,7 +196,7 @@ open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ} [Nonempty α]
+variable {α : Type*} [Fintype α] [DecidableEq α] {b : ℕ} {D : Fin b → ℕ}
     [∀ j, NeZero (D j)]
 
 /-- For a sum of normal blocks, no two of them related by a gauge and a scalar, the eventual
