@@ -149,19 +149,14 @@ theorem chargeTransportData_logDim_support_le_planeDomainGraph {Λ : Finset (ℤ
     (hsplit : ((S.chargeTransportData histTree choiceTree).splitLeaves E i).Nonempty) :
     logDim n (E.support i) ≤ transportLogDimBound q S.r₀ := by
   classical
-  obtain ⟨⟨h, c⟩, hj⟩ := hsplit
+  obtain ⟨j, hj⟩ := hsplit
   obtain ⟨g, hg⟩ := (Finset.mem_filter.mp hj).2
+  obtain ⟨_, σ, hσ, hleaf⟩ := S.chargeTransportData_leaf_status histTree choiceTree j
   rw [hsupport] at hg ⊢
+  rw [hleaf] at hg
   rw [logDim_physical_eq _ n q hphysical]
-  cases c with
-  | none =>
-    exact S.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-      hgraph h g i hq hL fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
-  | some c =>
-    simp only [TransportData.leafPart, chargeTransportData_new] at hg
-    exact S.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-      hgraph (extendHistory h c) g i hq hL
-        fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
+  exact (hσ g).log_designatedSupport_dimension_le hgraph hq hL
+    fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
 
 /-- Nonempty actual fill split-leaf sets satisfy the same designated-support cap. -/
 theorem fillTransportData_logDim_support_le_planeDomainGraph {Λ : Finset (ℤ × ℤ)}
@@ -175,18 +170,14 @@ theorem fillTransportData_logDim_support_le_planeDomainGraph {Λ : Finset (ℤ �
     (hsplit : ((S.fillTransportData histTree).splitLeaves E i).Nonempty) :
     logDim n (E.support i) ≤ transportLogDimBound q S.r₀ := by
   classical
-  obtain ⟨⟨h, c⟩, hj⟩ := hsplit
+  obtain ⟨j, hj⟩ := hsplit
   obtain ⟨g, hg⟩ := (Finset.mem_filter.mp hj).2
+  obtain ⟨_, _, _, σ, hσ, hleaf⟩ := S.fillTransportData_leaf_status histTree j
   rw [hsupport] at hg ⊢
+  rw [hleaf] at hg
   rw [logDim_physical_eq _ n q hphysical]
-  cases c with
-  | none =>
-    exact S.log_designatedSupport_dimension_le_of_state_not_constant_planeDomainGraph
-      hgraph h g i hq hL fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
-  | some c =>
-    simp only [TransportData.leafPart, fillTransportData_new] at hg
-    exact S.log_designatedSupport_dimension_le_of_old_not_constant_planeDomainGraph
-      hgraph h g i hq hL fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
+  exact (hσ g).log_designatedSupport_dimension_le hgraph hq hL
+    fun hc ↦ hg (augmentedPartition_contains_of_constant _ _ hc)
 
 end CollarScan
 end TNLean.PEPS.AreaLaw.Scan

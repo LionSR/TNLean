@@ -12,7 +12,7 @@ public import QICLean.Representation.Bell.ReplicaPrevector
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedReplicaPrevectorProperties
 import TNLean.PEPS.AreaLaw.Scanner.Rounds.AugmentedRootCompression
 import QICLean.ManyBody.Replica.LowDefect.RegionalRoughLowerNorm
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BandNesting
+import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 import QICLean.Analysis.Parameter.RoughLowerCoefficient
 import QICLean.Representation.Permutation.TrivialLabel
 
@@ -85,15 +85,10 @@ theorem terminalPartition_geometry
     exact Finset.disjoint_filter.mpr fun _ _ hx hy => by
       have hfalse : (some false : Option Bool) = none := hx.symm.trans hy
       cases hfalse
-  · exact fun
-      | Sum.inl ⟨_, hist⟩, Sum.inl ⟨_, hist'⟩, g, g', hgg' =>
-        S.state_near_middle_subset_later_near hist hist' g g' hgg'
-      | Sum.inl ⟨_, hist⟩, Sum.inr ⟨_, hist'⟩, g, g', hgg' =>
-        S.state_near_middle_subset_later_old_near hist hist' g g' hgg'
-      | Sum.inr ⟨_, hist⟩, Sum.inl ⟨_, hist'⟩, g, g', hgg' =>
-        S.old_near_middle_subset_later_state_near hist hist' g g' hgg'
-      | Sum.inr ⟨_, hist⟩, Sum.inr ⟨_, hist'⟩, g, g', hgg' =>
-        S.oldChargeState_near_middle_subset_later_near hist hist' g g' hgg'
+  · intro j j' g g' hgg'
+    obtain ⟨_, _, _, hj⟩ := terminalPartition_status S Horizon j
+    obtain ⟨_, _, _, hj'⟩ := terminalPartition_status S Horizon j'
+    exact (hj g).near_middle_subset_later_near (hj' g') hgg'
   · ext x
     cases hx : σ j g x with
     | none => simp [Q, Y, receiving, middle, hx]

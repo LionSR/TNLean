@@ -239,14 +239,14 @@ theorem actualRounds_transport_planeDomainGraph :
     refine S.actualRoundData_induction hm hM j
       (fun _ _ _ D => D.SupportCompatible E) ?_ ?_
     · intro _
-      exact S.chargeTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
+      exact S.chargeTransportData_supportCompatible_planeDomainGraph (hT := hT)
+          ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
           (historyMeanTree S.K S.m S.M hm hM (j.val / 2))
-          (fun _ => chargeChoiceTree S.K S.M hM)
-          hn hs hr hDpos hD hL hrows hclear n E (fun _ => rfl)
+          (fun _ => chargeChoiceTree S.K S.M hM) hs hclear n E (fun _ => rfl)
     · intro _
-      exact S.fillTransportData_supportCompatible_planeDomainGraph hT hgraph hdepth
-          (historyMeanTree S.K S.m S.M hm hM (j.val / 2))
-          hn hs hr hDpos hD hL hrows hclear n E (fun _ => rfl)
+      exact S.fillTransportData_supportCompatible_planeDomainGraph (hT := hT)
+          ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩
+          (historyMeanTree S.K S.m S.M hm hM (j.val / 2)) hs hclear n E (fun _ => rfl)
   have ht : 0 ≤ a / 2 := (half_pos ha).le
   have hcomm : ∀ j k, (D j).CrossBandCommute n (a / 2) k := by
     intro j k
