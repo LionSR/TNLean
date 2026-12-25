@@ -31,6 +31,8 @@ uses the exact transfer map of the blocked chain, not a power of any one site ma
 
 * `MPSChainTensor.traceNorm_transferMap_eval_sub_le_of_choi_domination`: a uniform
   `n`-step trace-distance contraction derived from actual Choi domination.
+* `Matrix.smul_kronecker_one_le_of_le`: a Choi lower bound of strength `η` is one of every
+  smaller strength.
 
 ## References
 
@@ -82,6 +84,24 @@ are not a replacement for this hypothesis.
 -/
 
 @[expose] public section
+
+section
+
+open scoped ComplexOrder MatrixOrder Kronecker
+
+/-- A Choi lower bound `(η / n) (τ ⊗ 1)` of strength `η` implies the one of every smaller
+strength `η'`. Used to halve the minorization strength in the Doeblin rates. -/
+theorem Matrix.smul_kronecker_one_le_of_le {a n : ℕ} {τ : Matrix (Fin a) (Fin a) ℂ}
+    (hτ : τ.PosSemidef) {η' η : ℝ} (h : η' ≤ η) :
+    ((η' : ℂ) / n) • (τ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ)) ≤
+      ((η : ℂ) / n) • (τ ⊗ₖ (1 : Matrix (Fin n) (Fin n) ℂ)) := by
+  apply Matrix.le_iff.mpr
+  rw [← sub_smul]
+  apply (hτ.kronecker Matrix.PosSemidef.one).smul
+  rw [show (η : ℂ) / n - (η' : ℂ) / n = (((η - η') / n : ℝ) : ℂ) by push_cast; ring]
+  exact Complex.zero_le_real.mpr (div_nonneg (sub_nonneg.2 h) n.cast_nonneg)
+
+end
 
 section
 

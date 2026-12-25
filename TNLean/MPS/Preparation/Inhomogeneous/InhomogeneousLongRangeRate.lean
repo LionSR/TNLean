@@ -13,6 +13,7 @@ import TNLean.MPS.Preparation.Inhomogeneous.InhomogeneousSequence
 import TNLean.MPS.Preparation.Inhomogeneous.MergedBlocks
 import TNLean.MPS.Preparation.Circuit.ShortChainPreparation
 import TNLean.MPS.Preparation.Circuit.BlockStatePreparation
+import TNLean.MPS.Preparation.Circuit.StateApproximationError
 
 /-!
 # Preparation of inhomogeneous long-range correlated states
@@ -175,26 +176,17 @@ theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ)
         1 - ‖⟪(‖chainState A‖ : ℂ)⁻¹ • chainState A,
           (‖chainState A‖ : ℂ)⁻¹ • chainState A⟫_ℂ‖ ≤ δ := by
       obtain ⟨hne, ω, hω, α, hα, herr⟩ := hA
-      have hu : ‖(‖chainState A‖ : ℂ)⁻¹ • chainState A‖ = 1 := by
-        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-          inv_mul_cancel₀ (norm_ne_zero_iff.mpr hne)]
-      have hpos : ‖(‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN‖ = 1 := by
-        rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-          inv_mul_cancel₀]
-        rw [← norm_chainState_eq A hN]
-        exact norm_ne_zero_iff.mpr hne
+      have hu : ‖(‖chainState A‖ : ℂ)⁻¹ • chainState A‖ = 1 := norm_smul_inv_norm hne
+      have hpos : ‖(‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN‖ = 1 :=
+        norm_smul_inv_norm (norm_ne_zero_iff.mp ((norm_chainState_eq A hN) ▸
+          norm_ne_zero_iff.mpr hne))
       have hδ : 0 ≤ δ := by
         have h := norm_inner_le_norm (𝕜 := ℂ) (∑ j, α j • pairFamilyVector (ω j))
           ((‖chainPosState A hN‖ : ℂ)⁻¹ • chainPosState A hN)
         rw [norm_sum_pairFamilyVector ω hω α hα, hpos, mul_one] at h
         linarith
-      refine ⟨hu, exists_isOneRoundConversion_of_isPreparedInDepth hprep fun hz => ?_, ?_⟩
-      · have hz' : (‖chainState A‖ : ℂ)⁻¹ • chainState A = 0 := by
-          ext s
-          exact congrFun hz s
-        simp [hz'] at hu
-      · rw [inner_self_eq_norm_sq_to_K, hu]
-        simpa using hδ
+      exact ⟨hu, exists_isOneRoundConversion_of_isPreparedInDepth hprep
+        (coe_ne_zero_of_norm_eq_one hu), one_sub_norm_inner_self_le hδ hu⟩
     rcases Nat.lt_or_ge d 2 with hd | hd
     · refine ⟨0, fun b M _ ℓ N _ hN A L δ _ hA => ?_⟩
       obtain ⟨h₁, h₂, h₃⟩ := exact hA (isPreparedInDepth_zero_of_le_one (by omega) _)
@@ -217,9 +209,8 @@ theorem exists_isOneRoundConversion_inhomogeneousLongRange_sequence (d D : ℕ)
     hC (b n) (ℓ n) (hN n) (A n) (L n) (δ n) (hupper n) (happrox n)
   refine ⟨ψ, T, fun n => ⟨hψ n, hprep n, herr n⟩, ?_, ?_⟩
   · refine squeeze_zero (fun n => ?_) herr hδ
-    have hu : ‖(‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)‖ = 1 := by
-      rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_norm,
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr (happrox n).1)]
+    have hu : ‖(‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n)‖ = 1 :=
+      norm_smul_inv_norm (happrox n).1
     have h := norm_inner_le_norm (𝕜 := ℂ) (ψ n)
       ((‖chainState (A n)‖ : ℂ)⁻¹ • chainState (A n))
     rw [hψ n, hu, mul_one] at h
