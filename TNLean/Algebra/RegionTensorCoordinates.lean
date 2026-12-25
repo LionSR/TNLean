@@ -6,7 +6,9 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Entropy.Cut.RegionalViability
+public import QICLean.Spectral.Eigenvalue.RitzCompression
 import QICLean.Analysis.TensorProduct.MatrixTensorCoordinates
+import QICLean.Spectral.Eigenvalue.CompressionEnergyBounds
 
 /-!
 # Operators and states in the tensor coordinates of a region
@@ -66,5 +68,52 @@ theorem vonNeumannEntropy_regionTensorCoordinates {V : Type*} [Fintype V] [Decid
     simpa only [regionTensorCoordinates, LinearIsometryEquiv.trans_apply,
       LinearIsometryEquiv.symm_apply_apply] using
         schmidtCoeffMatrix_regionConfigurationSplit_mul_conjTranspose J ψ) _ _
+
+/-- A subspace `S` of a region `J` that is viable for the image of `G` in the tensor coordinates
+of `J` makes the vectors with `J`-part in `S` close to `G`. -/
+theorem isCloseTo_comap_regionTensorCoordinates_of_isViable {V : Type*} [Fintype V]
+    [DecidableEq V] {q : ℕ} {J : Finset V} {δ : ℝ}
+    {S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))}
+    {G : Submodule ℂ (EuclideanSpace ℂ (V → Fin q))}
+    (hS : Submodule.IsViable (F := EuclideanSpace ℂ ({v // v ∉ J} → Fin q)) δ S
+      (G.map (regionTensorCoordinates q J).toLinearEquiv.toLinearMap)) :
+    Submodule.IsCloseTo δ
+      ((S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({v // v ∉ J} → Fin q)))).comap
+        (regionTensorCoordinates q J).toLinearEquiv.toLinearMap) G := by
+  apply (Submodule.isCloseTo_map_iff (regionTensorCoordinates q J)).mp
+  rw [Submodule.map_comap_eq_of_surjective (regionTensorCoordinates q J).surjective]
+  exact hS
+
+/-- **Energy of a placed operator bounds the compressed minimum.** Let `K` act on the region `J`
+with `K ≥ lo`. A nonzero vector `v` whose `J`-part lies in `S` and whose energy for `K` placed on
+`J` is at most `hi ‖v‖²` puts the least eigenvalue of the compression of `K` to `S` in
+`[lo, hi]`. -/
+theorem exists_compression_min_between_of_place_energy {V : Type*} [Fintype V] [DecidableEq V]
+    {q : ℕ} {J : Finset V} {K : Matrix (J → Fin q) (J → Fin q) ℂ} (hK : K.IsHermitian)
+    (S : Submodule ℂ (EuclideanSpace ℂ (J → Fin q))) (lo hi : ℝ)
+    (hlow : (K - (lo : ℂ) • 1).PosSemidef) {v : EuclideanSpace ℂ (V → Fin q)}
+    (hv : v ∈ (S.tensorProd (⊤ : Submodule ℂ (EuclideanSpace ℂ ({x // x ∉ J} → Fin q)))).comap
+      (regionTensorCoordinates q J).toLinearEquiv.toLinearMap) (hv0 : v ≠ 0)
+    (henergy : (inner ℂ (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
+      (ManyBody.place (X := fun _ ↦ Fin q) J K) v) v).re ≤ hi * ‖v‖ ^ 2) :
+    ∃ (n : ℕ) (hn : Module.finrank ℂ S = n + 1),
+      lo ≤ (S.orthogonalCompression_isSymmetric
+        (Matrix.isSymmetric_toEuclideanLin_iff.mpr hK)).eigenvalues hn (Fin.last n) ∧
+      (S.orthogonalCompression_isSymmetric
+        (Matrix.isSymmetric_toEuclideanLin_iff.mpr hK)).eigenvalues hn (Fin.last n) ≤ hi := by
+  set Tm := regionTensorCoordinates q J
+  have hTm : Tm (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
+      (ManyBody.place (X := fun _ ↦ Fin q) J K) v) =
+      TensorProduct.mapL (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := J → Fin q) K)
+        (1 : EuclideanSpace ℂ ({x // x ∉ J} → Fin q) →L[ℂ]
+          EuclideanSpace ℂ ({x // x ∉ J} → Fin q)) (Tm v) := by
+    have hh := congrArg (fun f ↦ f (Tm v)) (regionTensorCoordinates_conjugation_localLift q J K)
+    change Tm (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := V → Fin q)
+      (ManyBody.place (X := fun _ ↦ Fin q) J K) (Tm.symm (Tm v))) = _ at hh
+    rwa [Tm.symm_apply_apply] at hh
+  refine hK.exists_compression_min_between_of_tensor_energy S lo hi hlow (w := Tm v) hv
+    (fun h ↦ hv0 (Tm.injective (h.trans Tm.map_zero.symm))) ?_
+  rw [← hTm, Tm.inner_map_map, Tm.norm_map]
+  exact henergy
 
 end Entropy
