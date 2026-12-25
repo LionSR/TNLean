@@ -157,7 +157,7 @@ Lemma~\ref{thm:peps_large_size_network_from_protocol}~\cite{gap:polypeps_routing
 \end{lemma}
 
 \begin{proof}\leanok
-    By Lemma~\ref{lem:peps_dyadic_padded_side}, $N<2L$, so every padded coordinate is at most $N\le 2L-2$. By Lemma~\ref{lem:peps_dyadic_fold}, $(f,f)$ maps adjacent padded vertices to adjacent vertices of $\{0,\ldots,L-1\}^2$, and each horizontal or vertical edge of $\{0,\ldots,L-1\}^2$ has at most $2\times 2=4$ padded unit-edge preimages; summing the bound $2(2c+1)B\Delta$ of Lemma~\ref{thm:peps_dyadic_padded_congestion} over these $4$ preimages gives $8(2c+1)B\Delta$.
+    By Lemma~\ref{lem:peps_dyadic_padded_side}, $N<2L$, so every padded coordinate is at most $N-1\le 2L-2$. By Lemma~\ref{lem:peps_dyadic_fold}, $(f,f)$ maps adjacent padded vertices to adjacent vertices of $\{0,\ldots,L-1\}^2$, and each horizontal or vertical edge of $\{0,\ldots,L-1\}^2$ has at most $2\times 2=4$ padded unit-edge preimages; summing the bound $2(2c+1)B\Delta$ of Lemma~\ref{thm:peps_dyadic_padded_congestion} over these $4$ preimages gives $8(2c+1)B\Delta$.
 \end{proof}
 
 \begin{lemma}[Dyadic routing yields a square-lattice PEPS]

@@ -38,8 +38,7 @@ periodic state of a tensor $A$.
     \tndeclare{A}{mps, gray}
     \tndeclare{u(g)}{gate, yellow}
     \tndeclare{L_g,L_h,L_{gh},R_g}{gate, green}
-    \tndeclare{U_I}{gate, yellow, wide=4}                                 % unitaries inside and outside the arc I
-    \tndeclare{U_{I^c}}{gate, yellow, wide=2}
+    \tndeclare{U_0}{gate, yellow, wide=8}                                 % the unitary on the arc I and its complement
     \tndeclare{K_1,K_2}{gate, green, wide=2}                              % unitaries at the ends of I
 \end{tntensors}
 A tensor $A$ is \emph{symmetric with virtual
@@ -114,7 +113,6 @@ A tensor $A$ is \emph{symmetric with virtual
     Let $A$ be normal with $D\geq1$. There are $C>0$ and $0<q<1$ such that,
     for all $N$ and $k$, all $\ell\geq1$, all sites $a,b$ whose balls of radius
     $k$ have at least $\ell$ sites between them on both sides, and all
-    operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$,
     operators $P$ on $B_k(a)$ and $Q$ on $B_k(b)$, the expectations in $\varphi_N(A)$ satisfy
     \begin{align*}
         \bigl|\langle PQ\rangle-\langle P\rangle\langle Q\rangle\bigr|
@@ -208,7 +206,7 @@ A tensor $A$ is \emph{symmetric with virtual
     these data and a phase $\theta$ satisfying
     \begin{tnmath}
         \begin{equation}
-            \Biggl\|\ \tn{ U_{I^c} & & U_I & & & & U_{I^c} & \\ | & K_1 & & | & | & K_2 & & | \\
+            \Biggl\|\ \tn{ U_0 & & & & & & & \\ | & K_1 & & | & | & K_2 & & | \\
                 \varphi_N(A) : state, gray, wide=8 & & & & & & & } - \theta\,
             \tn{ \varphi_N(B) : state, gray, wide=8 & & & & & & & }\ \Biggr\| \leq\varepsilon.
             \label{eq:spt_quasilocal_transform}
