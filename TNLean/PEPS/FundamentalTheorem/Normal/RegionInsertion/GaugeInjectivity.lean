@@ -761,98 +761,44 @@ theorem regionBlockedWeight_applyGauge_eq_globalSum (B : Tensor G d)
         (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
           regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.val)) *
           ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) := by
-  have hLHS : regionBlockedWeight (G := G) (applyGauge B X) R bdry τ =
-      ∑ ζ ∈ Finset.univ.filter
-          (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
-        ∏ w : {w : V // w ∈ R}, gaugeVertex B X w.val (fun ie => ζ ie.val) (τ w) := rfl
   classical
-  rw [hLHS]
+  let T : RegionLocalConfig (G := G) B R → ℂ := fun ξ =>
+    (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
+      regionBoundaryGauge (G := G) B X R f (bdry f) (regionLocalBoundary (G := G) B R ξ f)) *
+      ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w)
   calc
-    (∑ ζ ∈ Finset.univ.filter
-        (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
-      ∏ w : {w : V // w ∈ R}, gaugeVertex B X w.val (fun ie => ζ ie.val) (τ w))
-      -- Expand each gauged vertex over region-local inner configurations and regroup the
-      -- gauge factors edge by edge.
+    -- Expand each gauged vertex over region-local inner configurations and regroup the
+    -- gauge factors edge by edge.
+    regionBlockedWeight (G := G) (applyGauge B X) R bdry τ
       = ∑ ζ ∈ Finset.univ.filter
             (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
           ∑ ξ : RegionLocalConfig (G := G) B R,
             (∏ e : Edge G, regionGaugeFactor (G := G) B X R ξ e (ζ e)) *
               ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
-        refine Finset.sum_congr rfl fun ζ _ => ?_
-        rw [prod_gaugeVertex_region_eq_sum_local (G := G) B X R ζ τ]
-        refine Finset.sum_congr rfl fun ξ _ => ?_
+        refine Finset.sum_congr rfl fun ζ _ =>
+          (prod_gaugeVertex_region_eq_sum_local (G := G) B X R ζ τ).trans
+            (Finset.sum_congr rfl fun ξ _ => ?_)
         rw [Finset.prod_mul_distrib, prod_region_edgeGauge_eq_prod_factor (G := G) B X R ζ ξ]
-    -- Exchange the sums and pull the tensor part out of the outer sum.
-    _ = ∑ ξ : RegionLocalConfig (G := G) B R,
-          (∑ ζ ∈ Finset.univ.filter
-            (fun ζ : VirtualConfig B => regionBoundaryLabel (G := G) B R ζ = bdry),
-            ∏ e : Edge G, regionGaugeFactor (G := G) B X R ξ e (ζ e)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
+    -- Carry out the pinned outer sum edge by edge; the interior edges force consistency.
+    _ = ∑ ξ : RegionLocalConfig (G := G) B R, (if IsRegionConsistent (G := G) B R ξ
+          then (regionNonincidentBondProd (G := G) B R : ℂ) else 0) * T ξ := by
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun ξ _ => ?_
-        rw [Finset.sum_mul]
-    -- Carry out the pinned outer sum edge by edge.
-    _ = ∑ ξ : RegionLocalConfig (G := G) B R,
-          ((∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f)
-              (regionLocalBoundary (G := G) B R ξ f)) *
-            ∏ e : {e : Edge G // ¬ ManyBody.IsRegionBoundaryEdge (G := G) R e},
-              regionEdgeContraction (G := G) B R ξ e.val) *
-            ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
-        refine Finset.sum_congr rfl fun ξ _ => ?_
-        congr 1
-        rw [sum_boundaryFiber_prod_edge (G := G) B R bdry (regionGaugeFactor (G := G) B X R ξ)]
-        congr 1
-        · exact Finset.prod_congr rfl fun f _ =>
-            regionGaugeFactor_boundary (G := G) B X R ξ f (bdry f)
-        · exact Finset.prod_congr rfl fun e _ =>
-            sum_regionGaugeFactor_nonboundary (G := G) B X R ξ e
-    -- Collapse the interior deltas to consistency.
-    _ = ∑ ξ : RegionLocalConfig (G := G) B R,
-          (if IsRegionConsistent (G := G) B R ξ
-            then (regionNonincidentBondProd (G := G) B R : ℂ) else 0) *
-            ((∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-              regionBoundaryGauge (G := G) B X R f (bdry f)
-                (regionLocalBoundary (G := G) B R ξ f)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w)) := by
-        refine Finset.sum_congr rfl fun ξ _ => ?_
-        rw [← prod_regionEdgeContraction (G := G) B R ξ]
+        rw [← Finset.sum_mul,
+          sum_boundaryFiber_prod_edge (G := G) B R bdry (regionGaugeFactor (G := G) B X R ξ),
+          Finset.prod_congr rfl fun f _ => regionGaugeFactor_boundary (G := G) B X R ξ f (bdry f),
+          Finset.prod_congr rfl fun e _ => sum_regionGaugeFactor_nonboundary (G := G) B X R ξ e,
+          prod_regionEdgeContraction (G := G) B R ξ]
+        simp only [T]
         ring
-    -- Restrict to consistent configurations with the non-incident multiplicity.
-    _ = (regionNonincidentBondProd (G := G) B R : ℂ) *
-          ∑ ξ ∈ Finset.univ.filter (fun ξ : RegionLocalConfig (G := G) B R =>
-              IsRegionConsistent (G := G) B R ξ),
-            (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-              regionBoundaryGauge (G := G) B X R f (bdry f)
-                (regionLocalBoundary (G := G) B R ξ f)) *
-              ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w) := by
-        rw [Finset.mul_sum, Finset.sum_filter]
-        refine Finset.sum_congr rfl fun ξ _ => ?_
-        by_cases hcons : IsRegionConsistent (G := G) B R ξ
-        · rw [ite_eq_left hcons, ite_eq_left hcons]
-        · rw [ite_eq_right hcons, ite_eq_right hcons, zero_mul]
     -- Reassemble the consistent configurations into global configurations.
-    _ = ∑ ζ : VirtualConfig B,
-          (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f)
-              (regionLocalBoundary (G := G) B R (regionLocalOfGlobal (G := G) B R ζ) f)) *
-            ∏ w : {w : V // w ∈ R},
-              B.component w.val (regionLocalOfGlobal (G := G) B R ζ w) (τ w) := by
-        refine Eq.symm ((sum_regionLocalOfGlobal_fiber_collapse (G := G) B R
-          (fun ξ => (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f)
-              (regionLocalBoundary (G := G) B R ξ f)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.val (ξ w) (τ w))).trans ?_)
-        exact nsmul_eq_mul _ _
+    _ = ∑ ζ : VirtualConfig B, T (regionLocalOfGlobal (G := G) B R ζ) := by
+        rw [sum_regionLocalOfGlobal_fiber_collapse (G := G) B R T, nsmul_eq_mul, Finset.mul_sum,
+          Finset.sum_filter]
+        exact Finset.sum_congr rfl fun ξ _ => by rw [ite_mul, zero_mul]
     -- Read the boundary labels off the global configurations.
-    _ = ∑ ζ : VirtualConfig B,
-          (∏ f : {f : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R f},
-            regionBoundaryGauge (G := G) B X R f (bdry f) (ζ f.val)) *
-            ∏ w : {w : V // w ∈ R}, B.component w.val (fun ie => ζ ie.val) (τ w) := by
-        refine Finset.sum_congr rfl fun ζ _ => ?_
-        congr 1
-        exact Finset.prod_congr rfl fun f _ => by
-          rw [regionLocalBoundary_ofGlobal (G := G) B R ζ f]
+    _ = _ := Finset.sum_congr rfl fun ζ _ => congrArg (· * _) (Finset.prod_congr rfl fun f _ => by
+        rw [regionLocalBoundary_ofGlobal (G := G) B R ζ f])
 
 end PEPS
 end TNLean

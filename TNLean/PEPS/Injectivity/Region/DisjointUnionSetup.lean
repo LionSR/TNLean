@@ -386,106 +386,23 @@ theorem ThreeBlockGeometry.threeBlockDoubleSum_eq_smul_single
             ∏ w : {w : V // w ∈ g.blue},
               A.component w.val (fun ie => ζ ie.val) (σblue w) := by
   classical
-  -- Read each agreeing summand through the merged configuration.
-  rw [show (∑ p ∈ Finset.univ.filter
-        (fun p : VirtualConfig A × VirtualConfig A =>
-          regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-            regionBoundaryLabel (G := G) A g.complement p.1 =
-              regionBoundaryLabel (G := G) A g.complement p.2),
-      (∏ w : {w : V // w ∈ g.complement},
-          A.component w.val (fun ie => p.1 ie.val) (σcompl w)) *
-        ∏ w : {w : V // w ∈ g.blue},
-          A.component w.val (fun ie => p.2 ie.val) (σblue w)) =
-      ∑ p ∈ Finset.univ.filter
-        (fun p : VirtualConfig A × VirtualConfig A =>
-          regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-            regionBoundaryLabel (G := G) A g.complement p.1 =
-              regionBoundaryLabel (G := G) A g.complement p.2),
-        (∏ w : {w : V // w ∈ g.complement},
-            A.component w.val (fun ie => regionMerge (G := G) A g.complement p ie.val) (σcompl w)) *
-          ∏ w : {w : V // w ∈ g.blue},
-            A.component w.val
-              (fun ie => regionMerge (G := G) A g.complement p ie.val) (σblue w) from ?_]
-  · -- Group the agreeing pairs by their merged configuration.
-    rw [← Finset.sum_fiberwise (Finset.univ.filter
-        (fun p : VirtualConfig A × VirtualConfig A =>
-          regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-            regionBoundaryLabel (G := G) A g.complement p.1 =
-              regionBoundaryLabel (G := G) A g.complement p.2))
-      (fun p => regionMerge (G := G) A g.complement p)
-      (fun p =>
-        (∏ w : {w : V // w ∈ g.complement},
-            A.component w.val (fun ie => regionMerge (G := G) A g.complement p ie.val) (σcompl w)) *
-          ∏ w : {w : V // w ∈ g.blue},
-            A.component w.val
-              (fun ie => regionMerge (G := G) A g.complement p ie.val) (σblue w))]
-    -- Compare the η-indexed sums on both sides.
-    rw [show (regionInteriorBondProd (G := G) A g.complement •
-          ∑ ζ ∈ Finset.univ.filter
-              (fun ζ : VirtualConfig A =>
-                regionBoundaryLabel (G := G) A (Finset.univ \ g.red) ζ = bdry),
-            (∏ w : {w : V // w ∈ g.complement},
-                A.component w.val (fun ie => ζ ie.val) (σcompl w)) *
-              ∏ w : {w : V // w ∈ g.blue},
-                A.component w.val (fun ie => ζ ie.val) (σblue w)) =
-        ∑ η : VirtualConfig A,
-          regionInteriorBondProd (G := G) A g.complement •
-            (if regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry then
-              (∏ w : {w : V // w ∈ g.complement},
-                  A.component w.val (fun ie => η ie.val) (σcompl w)) *
-                ∏ w : {w : V // w ∈ g.blue},
-                  A.component w.val (fun ie => η ie.val) (σblue w)
-              else 0) from ?_]
-    · refine Finset.sum_congr rfl (fun η _ => ?_)
-      rw [Finset.filter_filter,
-        Finset.sum_congr rfl (g := fun _ =>
-            (∏ w : {w : V // w ∈ g.complement},
-                A.component w.val (fun ie => η ie.val) (σcompl w)) *
-              ∏ w : {w : V // w ∈ g.blue},
-                A.component w.val (fun ie => η ie.val) (σblue w))
-          (fun p hp => by rw [Finset.mem_filter] at hp; rw [hp.2.2]),
-        Finset.sum_const]
-      -- The fiber count is the conditional complement interior bond product.
-      rw [show (Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>
-            (regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-                regionBoundaryLabel (G := G) A g.complement p.1 =
-                  regionBoundaryLabel (G := G) A g.complement p.2) ∧
-              regionMerge (G := G) A g.complement p = η)) =
-          Finset.univ.filter (fun p : VirtualConfig A × VirtualConfig A =>
-            regionBoundaryLabel (G := G) A (Finset.univ \ g.red) p.2 = bdry ∧
-              (regionBoundaryLabel (G := G) A g.complement p.1 =
-                  regionBoundaryLabel (G := G) A g.complement p.2 ∧
-                regionMerge (G := G) A g.complement p = η)) from by
-          refine Finset.filter_congr (fun p _ => ?_); tauto,
-        g.threeBlockFiber_card bdry η]
-      by_cases hcompat : regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry
-      · rw [ite_eq_left hcompat, ite_eq_left hcompat]
-      · rw [ite_eq_right hcompat, ite_eq_right hcompat, zero_smul, smul_zero]
-    · rw [Finset.smul_sum, ← Finset.sum_filter_add_sum_filter_not Finset.univ
-          (fun η : VirtualConfig A =>
-            regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry)]
-      rw [show (∑ η ∈ Finset.univ.filter
-            (fun η : VirtualConfig A =>
-              ¬ regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry),
-          regionInteriorBondProd (G := G) A g.complement •
-            (if regionBoundaryLabel (G := G) A (Finset.univ \ g.red) η = bdry then
-              (∏ w : {w : V // w ∈ g.complement},
-                  A.component w.val (fun ie => η ie.val) (σcompl w)) *
-                ∏ w : {w : V // w ∈ g.blue},
-                  A.component w.val (fun ie => η ie.val) (σblue w)
-              else 0)) = 0 from ?_,
-        add_zero]
-      · refine Finset.sum_congr rfl (fun η hη => ?_)
-        rw [Finset.mem_filter] at hη
-        rw [ite_eq_left hη.2]
-      · refine Finset.sum_eq_zero (fun η hη => ?_)
-        rw [Finset.mem_filter] at hη
-        rw [ite_eq_right hη.2, smul_zero]
-  · -- Each agreeing summand is the merged summand at the merged configuration.
-    refine Finset.sum_congr rfl (fun p hp => ?_)
-    rw [Finset.mem_filter] at hp
+  let F : VirtualConfig A → ℂ := fun ζ =>
+    (∏ w : {w : V // w ∈ g.complement}, A.component w.val (fun ie => ζ ie.val) (σcompl w)) *
+      ∏ w : {w : V // w ∈ g.blue}, A.component w.val (fun ie => ζ ie.val) (σblue w)
+  -- Each agreeing summand is `F` at the merged configuration; group by that configuration.
+  refine (Finset.sum_congr rfl (g := fun p => F (regionMerge (G := G) A g.complement p))
+    fun p hp => ?_).trans ?_
+  · simp only [F]
     rw [regionProd_eq_merge (G := G) A g.complement σcompl p,
-      g.blueProd_eq_regionMerge_complement σblue p hp.2.2]
+      g.blueProd_eq_regionMerge_complement σblue p (Finset.mem_filter.mp hp).2.2]
+  rw [← Finset.sum_fiberwise _ (regionMerge (G := G) A g.complement), Finset.sum_filter,
+    Finset.smul_sum]
+  refine Finset.sum_congr rfl fun η _ => ?_
+  rw [Finset.sum_congr rfl (g := fun _ => F η) fun p hp => by rw [(Finset.mem_filter.mp hp).2],
+    Finset.sum_const, Finset.filter_filter]
+  simp only [and_assoc]
+  rw [g.threeBlockFiber_card bdry η, ite_smul, zero_smul, smul_ite, smul_zero]
+
 open scoped Classical in
 /-- **The blue coupling coefficient.** The blue vertex product summed over all global
 configurations whose host label is `bdry` and whose complement boundary label is the

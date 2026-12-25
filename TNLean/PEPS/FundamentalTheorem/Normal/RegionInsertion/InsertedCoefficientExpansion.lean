@@ -152,119 +152,40 @@ theorem regionInsertedCoeff_eq_doubleSum (A : Tensor G d) (R : Finset V)
             ∏ w : {w : V // w ∈ Finset.univ \ R},
               A.component w.val (fun ie => p.2 ie.val) (τ w) := by
   classical
-  rw [regionInsertedCoeff_eq]
-  -- Expand each blocked-region weight as a filtered sum over global configurations.
-  simp only [regionBlockedWeight]
-  -- Pull each inner pair of weight sums into the (μ, ν) double sum.
-  rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
-        ∑ ν : RegionBoundaryConfig (G := G) A R,
-          (if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0) *
-            (∑ ζ ∈ Finset.univ.filter
-                (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-              ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-            ∑ ξ ∈ Finset.univ.filter
-              (fun ξ : VirtualConfig A =>
-                regionBoundaryLabel (G := G) A (Finset.univ \ R) ξ =
-                  regionComplementBoundaryConfig (G := G) A R ν),
-              ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.val (fun ie => ξ ie.val) (τ w)) =
-      ∑ μ : RegionBoundaryConfig (G := G) A R,
-        ∑ ν : RegionBoundaryConfig (G := G) A R,
-          ∑ ζ ∈ Finset.univ.filter
-              (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-            ∑ ξ ∈ Finset.univ.filter
-              (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = ν),
-              (if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0) *
-                (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-                  ∏ w : {w : V // w ∈ Finset.univ \ R},
-                    A.component w.val (fun ie => ξ ie.val) (τ w) from ?_]
-  · -- Reindex the quadruple sum (μ, ν, ζ, ξ) onto the agreeing-off-`f` pair sum.
-    -- Collapse the μ-filter (forcing μ = label ζ) and the ν-filter (forcing ν = label ξ),
-    -- leaving a plain (ζ, ξ) double sum with the coupling read at the boundary labels.
-    rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
-          ∑ ν : RegionBoundaryConfig (G := G) A R,
-            ∑ ζ ∈ Finset.univ.filter
-                (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-              ∑ ξ ∈ Finset.univ.filter
-                (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = ν),
-                (if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0) *
-                  (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-                    ∏ w : {w : V // w ∈ Finset.univ \ R},
-                      A.component w.val (fun ie => ξ ie.val) (τ w)) =
-        ∑ ζ : VirtualConfig A, ∑ ξ : VirtualConfig A,
-          (if SameAwayFromBond f (regionBoundaryLabel (G := G) A R ζ)
-              (regionBoundaryLabel (G := G) A R ξ) then
-            M (regionBoundaryLabel (G := G) A R ζ f) (regionBoundaryLabel (G := G) A R ξ f)
-            else 0) *
-            (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-              ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.val (fun ie => ξ ie.val) (τ w) from ?_]
-    · -- Now `(ζ, ξ)` against the agreeing-off-`f` filter; the predicate matches.
-      -- Convert the right-hand filtered pair sum into the `(ζ, ξ)` double sum.
-      rw [Finset.sum_filter, Fintype.sum_prod_type]
-      simp only [regionBoundaryLabel_apply]
-      refine Finset.sum_congr rfl (fun ζ _ => ?_)
-      refine Finset.sum_congr rfl (fun ξ _ => ?_)
-      by_cases hsame : SameAwayFromBond f (regionBoundaryLabel (G := G) A R ζ)
-          (regionBoundaryLabel (G := G) A R ξ)
-      · rw [ite_eq_left hsame]
-        exact (ite_eq_left (show ∀ c : {c : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R c},
-          c ≠ f → ζ c.val = ξ c.val from hsame)).symm
-      · rw [ite_eq_right hsame, zero_mul, zero_mul]
-        exact (ite_eq_right (show ¬∀ c : {c : Edge G // ManyBody.IsRegionBoundaryEdge (G := G) R c},
-          c ≠ f → ζ c.val = ξ c.val from hsame)).symm
-    · -- Carry out the (μ, ν) collapse using the boundary-fiber lemma twice. First swap
-      -- the `ν`-sum inside the `ζ`-filtered sum so that `(μ, ζ)` are adjacent.
-      rw [show (∑ μ : RegionBoundaryConfig (G := G) A R,
-            ∑ ν : RegionBoundaryConfig (G := G) A R,
-              ∑ ζ ∈ Finset.univ.filter
-                  (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-                ∑ ξ ∈ Finset.univ.filter
-                  (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = ν),
-                  (if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0) *
-                    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-                      ∏ w : {w : V // w ∈ Finset.univ \ R},
-                        A.component w.val (fun ie => ξ ie.val) (τ w)) =
-          ∑ μ : RegionBoundaryConfig (G := G) A R,
-            ∑ ζ ∈ Finset.univ.filter
-                (fun ζ : VirtualConfig A => regionBoundaryLabel (G := G) A R ζ = μ),
-              ∑ ν : RegionBoundaryConfig (G := G) A R,
-                ∑ ξ ∈ Finset.univ.filter
-                  (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = ν),
-                  (if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0) *
-                    (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-                      ∏ w : {w : V // w ∈ Finset.univ \ R},
-                        A.component w.val (fun ie => ξ ie.val) (τ w) from
-        Finset.sum_congr rfl (fun μ _ => (Finset.sum_comm).symm)]
-      -- Collapse the `(μ, ζ)` fiber, then the `(ν, ξ)` fiber.
-      rw [sum_regionBoundary_fiber A R
-        (fun μ ζ => ∑ ν : RegionBoundaryConfig (G := G) A R,
-          ∑ ξ ∈ Finset.univ.filter
-            (fun ξ : VirtualConfig A => regionBoundaryLabel (G := G) A R ξ = ν),
-            (if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0) *
-              (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-                ∏ w : {w : V // w ∈ Finset.univ \ R},
-                  A.component w.val (fun ie => ξ ie.val) (τ w))]
-      refine Finset.sum_congr rfl (fun ζ _ => ?_)
-      rw [sum_regionBoundary_fiber A R
-        (fun ν ξ =>
-          (if SameAwayFromBond f (regionBoundaryLabel (G := G) A R ζ) ν then
-            M (regionBoundaryLabel (G := G) A R ζ f) (ν f) else 0) *
-            (∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)) *
-              ∏ w : {w : V // w ∈ Finset.univ \ R},
-                A.component w.val (fun ie => ξ ie.val) (τ w))]
-  · -- Distribute each `(μ, ν)` weight factor into the two inner filtered sums.
-    refine Finset.sum_congr rfl (fun μ _ => ?_)
-    refine Finset.sum_congr rfl (fun ν _ => ?_)
-    -- Reassociate the coupling out, distribute the product of sums, then push it back in.
-    rw [mul_assoc, Finset.sum_mul_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun ζ _ => ?_)
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr ?_ (fun ξ _ => ?_)
-    · ext ξ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact regionBoundaryLabel_compl_eq_iff (G := G) A R ν ξ
-    · ring
+  let P : VirtualConfig A → ℂ := fun ζ =>
+    ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w)
+  let Q : VirtualConfig A → ℂ := fun ξ =>
+    ∏ w : {w : V // w ∈ Finset.univ \ R}, A.component w.val (fun ie => ξ ie.val) (τ w)
+  let C : RegionBoundaryConfig (G := G) A R → RegionBoundaryConfig (G := G) A R → ℂ :=
+    fun μ ν => if SameAwayFromBond f μ ν then M (μ f) (ν f) else 0
+  have hQ : ∀ ν, regionBlockedWeight (G := G) A (Finset.univ \ R)
+      (regionComplementBoundaryConfig (G := G) A R ν) τ =
+        ∑ ξ ∈ Finset.univ.filter fun ξ => regionBoundaryLabel (G := G) A R ξ = ν, Q ξ := fun ν =>
+    Finset.sum_congr (Finset.filter_congr fun ξ _ => regionBoundaryLabel_compl_eq_iff A R ν ξ)
+      fun _ _ => rfl
+  -- Sum over the boundary labels of the two configurations, one after the other.
+  calc regionInsertedCoeff (G := G) A R f M σ τ
+      = ∑ μ, ∑ ζ ∈ Finset.univ.filter fun ζ => regionBoundaryLabel (G := G) A R ζ = μ,
+          P ζ * ∑ ν, ∑ ξ ∈ Finset.univ.filter fun ξ => regionBoundaryLabel (G := G) A R ξ = ν,
+            C μ ν * Q ξ := by
+        rw [regionInsertedCoeff_eq]
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [← Finset.sum_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun ν _ => ?_
+        rw [hQ, ← Finset.mul_sum, ← mul_assoc]
+        exact congrArg (· * _) (mul_comm _ _)
+    _ = ∑ ζ, ∑ ξ, P ζ * (C (regionBoundaryLabel (G := G) A R ζ)
+          (regionBoundaryLabel (G := G) A R ξ) * Q ξ) := by
+        rw [sum_regionBoundary_fiber A R fun μ ζ => P ζ * ∑ ν, ∑ ξ ∈ Finset.univ.filter
+          fun ξ => regionBoundaryLabel (G := G) A R ξ = ν, C μ ν * Q ξ]
+        refine Finset.sum_congr rfl fun ζ _ => ?_
+        rw [sum_regionBoundary_fiber A R fun ν ξ => C (regionBoundaryLabel (G := G) A R ζ) ν * Q ξ,
+          Finset.mul_sum]
+    _ = _ := by
+        rw [Finset.sum_filter, Fintype.sum_prod_type]
+        refine Finset.sum_congr rfl fun ζ _ => Finset.sum_congr rfl fun ξ _ => ?_
+        rw [← mul_assoc, mul_comm (P ζ), mul_assoc, ite_mul, zero_mul, ← mul_assoc]
+        exact if_congr Iff.rfl rfl rfl
 
 /-! ### Global-product form of the gauged region weight
 
