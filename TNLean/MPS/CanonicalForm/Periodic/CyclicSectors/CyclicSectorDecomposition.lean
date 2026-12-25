@@ -17,7 +17,6 @@ import QICLean.Channel.Peripheral.Irreducible.SectorPrimitivity
 import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Irreducible.AbstractEigenvectors
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
-import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import Mathlib.RingTheory.RootsOfUnity.Complex
 import QICLean.Channel.Irreducible.AdjointFamily
 import QICLean.Channel.KrausMap.KrausMap
@@ -271,30 +270,13 @@ theorem primitive_and_irreducible_sectorBlocks_of_cyclic_decomp_after_blocking
       (B := Kraus.block A m) (C := blocks u) (P := P u) (T := T ^ m) (φ := φ u)
       hTpow (hPproj u) (hIntertwine u) (hMul u) (hStar u) hInv hCornerPrim
       (isIrreducibleOnCorner_of_cyclic_decomp_mps hIrrAdjA hTP P hPproj hPsum hcyclic u)
-  have hM : (1 : Matrix (Fin (dim u)) (Fin (dim u)) ℂ).PosDef := by
-    classical
-    simpa only using (Matrix.PosDef.one (n := Fin (dim u)) (R := ℂ))
-  let : NormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
-      hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin (dim u)) (Fin (dim u)) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (Fin (dim u)) (n := Fin (dim u)) (𝕜 := ℂ) 1
-      hM.posSemidef
-  have hAdj :
-      Kraus.mapLM (ι := (Fin m → α)) (n := Fin (dim u)) (fun i => (blocks u i)ᴴ) =
-        (Kraus.mapLM (blocks u)).adjoint := by
-    simpa only using
-      (Kraus.mapLM_conjTranspose_eq_adjoint (K := blocks u))
-  have hPrimAdj' :
-      _root_.IsPrimitive
-        ((Kraus.mapLM (blocks u)).adjoint) := by
-    simpa only [hAdj] using hPrimAdj
-  refine ⟨(IsPrimitive.adjoint_iff
-    (E := Kraus.mapLM (blocks u))).1 hPrimAdj', ?_⟩
-  exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (blocks u)
-    ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff (blocks u)).mp hIrrAdj)
+  refine ⟨?_, ?_⟩
+  · have hspec := Kraus.peripheralEigenvalues_mapLM_conjTranspose (fun i => (blocks u i)ᴴ)
+    simp only [Matrix.conjTranspose_conjTranspose] at hspec
+    rw [_root_.isPrimitive_iff] at hPrimAdj ⊢
+    simp [hspec, hPrimAdj]
+  · exact Kraus.isIrreducibleFamily_of_isIrreducibleMap_mapLM (blocks u)
+      ((Kraus.isIrreducibleMap_mapLM_conjTranspose_iff (blocks u)).mp hIrrAdj)
 
 /-- The peripheral spectrum of the adjoint transfer map of an irreducible trace-preserving
 tensor is the set of powers of a primitive root of unity. -/

@@ -7,17 +7,16 @@ module
 
 public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import QICLean.Algebra.Hermitian.CornerCompression
+import QICLean.Kraus.BlockingTransfer
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorDecomposition
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.CyclicSectorRelation
 import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Irreducible.DiagonalFixedPoint
 import QICLean.Channel.FixedPoint.MeanErgodic.Cesaro
-import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.FixedAdjoint
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
 import QICLean.Channel.KrausMap.KrausMap
-import QICLean.Spectral.Eigenvalue.EigenspaceMap
 import QICLean.Kraus.Transfer
 
 /-!
@@ -258,59 +257,16 @@ private lemma peripheralEigenvalues_adjoint_eq_range_of_isPeriodic
     (hP : IsPeriodic m A) {ω : ℂ} (hωprim : IsPrimitiveRoot ω m) :
     peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
       Set.range (fun j : Fin m => ω ^ (j : ℕ)) := by
-  have hM : (1 : Matrix (Fin D) (Fin D) ℂ).PosDef := Matrix.PosDef.one
-  let : NormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixNormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM
-  let : SeminormedAddCommGroup (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixSeminormedAddCommGroup (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
-  let : InnerProductSpace ℂ (Matrix (Fin D) (Fin D) ℂ) :=
-    Matrix.toMatrixInnerProductSpace (n := Fin D) (𝕜 := ℂ) (Fin D) 1 hM.posSemidef
-  have hAdj :
-      Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ) =
-        (Kraus.mapLM (ι := α) (n := Fin D) A).adjoint := by
-    simpa using Kraus.mapLM_conjTranspose_eq_adjoint (K := A)
-  have hperiph_roots :
-      peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) (fun i => (A i)ᴴ)) =
-        {μ : ℂ | μ ^ m = 1} := by
-    ext μ
-    constructor
-    · rintro ⟨hEigAdj, hNorm⟩
-      have hEigAdj' :
-          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
-        simpa [hAdj] using hEigAdj
-      have hEig :
-          Module.End.HasEigenvalue (Kraus.mapLM (ι := α) (n := Fin D) A) (star μ) :=
-        (Module.End.hasEigenvalue_adjoint_iff
-          (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).mpr <| by
-            simpa [star_star] using hEigAdj'
-      have hStarMem :
-          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) :=
-        ⟨hEig, by simpa [norm_star] using hNorm⟩
-      have hpowStar : (star μ) ^ m = 1 := by
-        simpa [hP.peripheral_eq] using hStarMem
-      simpa using congrArg star hpowStar
-    · intro hμ
-      have hpowStar : (star μ) ^ m = 1 := by
-        simpa using congrArg star hμ
-      have hStarMem :
-          star μ ∈ peripheralEigenvalues (Kraus.mapLM (ι := α) (n := Fin D) A) := by
-        simpa [hP.peripheral_eq] using hpowStar
-      obtain ⟨hStarEig, hStarNorm⟩ := hStarMem
-      have hEigAdj :
-          Module.End.HasEigenvalue ((Kraus.mapLM (ι := α) (n := Fin D) A).adjoint) μ := by
-        simpa [star_star] using
-          (Module.End.hasEigenvalue_adjoint_iff
-            (E := Kraus.mapLM (ι := α) (n := Fin D) A) (μ := star μ)).mp hStarEig
-      exact ⟨by simpa [hAdj] using hEigAdj, by simpa [norm_star] using hStarNorm⟩
+  rw [Kraus.peripheralEigenvalues_mapLM_conjTranspose, hP.peripheral_eq]
   ext μ
+  rw [star_involutive.image_eq_preimage_symm, Set.mem_preimage, Set.mem_ofPred_eq, ← star_pow,
+    star_eq_iff_star_eq, star_one, eq_comm]
   constructor
   · intro hμ
-    obtain ⟨i, hi, hωi⟩ := hωprim.eq_pow_of_pow_eq_one (by simpa [hperiph_roots] using hμ)
-    exact ⟨⟨i, hi⟩, by simpa using hωi⟩
+    obtain ⟨i, hi, h⟩ := hωprim.eq_pow_of_pow_eq_one hμ
+    exact ⟨⟨i, hi⟩, h⟩
   · rintro ⟨j, rfl⟩
-    have hpow : (ω ^ (j : ℕ)) ^ m = 1 := by
-      rw [← pow_mul, Nat.mul_comm, pow_mul, hωprim.pow_eq_one, one_pow]
-    simpa [hperiph_roots] using hpow
+    rw [← pow_mul, Nat.mul_comm, pow_mul, hωprim.pow_eq_one, one_pow]
 
 /-- A periodic tensor of period `m`, after blocking by `m`, admits a cyclic-sector
 decomposition with support isometries, whose compression maps send each sector
