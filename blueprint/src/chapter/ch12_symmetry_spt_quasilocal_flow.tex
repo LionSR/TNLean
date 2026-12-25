@@ -40,6 +40,13 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     \label{eq:spt_flow_covariance}
 \end{align}
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{u(g)}{gate, yellow}
+    \tndeclare{L_g,L_h,L_{gh},R_g}{gate, green}
+\end{tntensors}
+
 \begin{lemma}[Edge operators of a symmetric normal tensor]
     \label{lem:spt_edge_operators}
     \lean{MPSTensor.exists_isLeftEdgeOp, MPSTensor.exists_isRightEdgeOp,
@@ -54,7 +61,12 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     $V_hV_g=\omega(g,h)V_{gh}$. There are operators $L_g$ and $R_g$ on $S$
     consecutive sites, independent of $N$, with
     $\sum_\tau(L_g)_{\sigma\tau}A^\tau=V_gA^\sigma$ and
-    $\sum_\tau(R_g)_{\sigma\tau}A^\tau=A^\sigma V_g^{-1}$. For an arc
+    $\sum_\tau(R_g)_{\sigma\tau}A^\tau=A^\sigma V_g^{-1}$,
+    \begin{tnmath}
+        \[ \tn{ L_g : wide=3 & & \\ A & \cdots & A } = \tn{ V_g & A & \cdots & A } \qquad
+            \tn{ R_g : wide=3 & & \\ A & \cdots & A } = \tn{ A & \cdots & A & V_g^{-1} } \]
+    \end{tnmath}
+    For an arc
     $I=\{a,\ldots,b\}$ of at least $2S$ sites, with $L_g$ acting on the first
     $S$ sites of $I$ and $R_g$ on the last $S$ sites,
     \begin{align}
@@ -72,14 +84,29 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     same size indexed by the words $\sigma$ is
     $\sum_\tau M_{\sigma\tau}A^\tau$ for some matrix $M$. This gives $L_g$ and
     $R_g$. Applying $u_I(g)$ replaces the letters at the sites of $I$ by
-    $\chi(g)V_gA^iV_g^{-1}$, and the matrices cancel on every bond inside $I$.
-    The product of the first $S$ letters becomes $V_gA^\sigma$ and that of the
-    last $S$ letters becomes $A^\sigma V_g^{-1}$, which is
-    (\ref{eq:spt_edge_action}). For (\ref{eq:spt_edge_law}),
+    $\chi(g)V_gA^iV_g^{-1}$, and the matrices cancel on every bond inside $I$. The two that remain
+    are produced by $L_g$ on the first and $R_g$ on the last $S$ sites, which is
+    (\ref{eq:spt_edge_action}):
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ u(g) & \cdots & u(g) \\ A & \cdots & A } & = \chi(g)^{|I|}\,\tn{ V_g & A & \cdots & A & V_g^{-1} } \\
+             & = \chi(g)^{|I|}\,\tn{ L_g : wide=2 & & & R_g : wide=2 & \\ A & A & \cdots & A & A }
+        \end{align*}
+    \end{tnmath}
+    For (\ref{eq:spt_edge_law}),
     $u_I(g)L_hu_I(g)^\dagger$ is the operator
-    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger$ on the first $S$ sites. In
-    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger L_g$ the product $A^\sigma$
-    becomes $V_hV_gA^\sigma=\omega(g,h)V_{gh}A^\sigma$.
+    $u(g)^{\otimes S}L_h(u(g)^{\otimes S})^\dagger$ on the first $S$ sites. After $L_g$ has put $V_g$ on
+    the left, $u(g)^\dagger$ moves it through the $S$ sites to the right, $L_h$ puts $V_h$ on the left, and
+    $u(g)$ brings $V_g$ back:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ u(g) & \cdots & u(g) \\ L_h : wide=3 & & \\ u(g)^\dagger & \cdots & u(g)^\dagger \\ L_g : wide=3 & & \\ A & \cdots & A }
+             & = \chi(g)^{-S}\,\tn{ u(g) & \cdots & u(g) & \\ L_h : wide=3 & & & \\ A & \cdots & A & V_g } \\
+             & = \chi(g)^{-S}\,\tn{ & u(g) & \cdots & u(g) & \\ V_h & A & \cdots & A & V_g } \\
+             & = \tn{ V_h & V_g & A & \cdots & A } = \omega(g,h)\,\tn{ V_{gh} & A & \cdots & A } \\
+             & = \omega(g,h)\,\tn{ L_{gh} : wide=3 & & \\ A & \cdots & A }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Clustering between two balls]
@@ -236,7 +263,7 @@ representation $\rho$ and character $\chi$} when, for all $g$ and $i$,
     range at most $Tr$.
 \end{definition}
 
-\begin{lemma}[Cutting a symmetric circuit]
+\begin{lemma}[A symmetric circuit at the ends of an arc]
     \label{lem:spt_circuit_cut}
     \lean{MPSTensor.IsSymmetricCircuit.exists_isSymmetricCutFactorization,
         MPSTensor.isSymmetricQuasiLocalTransform_of_isSymmetricCircuit,
@@ -489,14 +516,14 @@ differentiable.
 
 \begin{proof}\leanok
     \uses{lem:spt_smooth_parent_interaction,lem:spt_differentiable_concatenation,thm:spt_normalized_bond_interpolation}
-    The path of~\cite[Section~II.F.2]{Schuch2011Phases} has five pieces. The
+    The path of~\cite[Section~II.F.2]{Schuch2011Phases} has five parts. The
     two polar paths are parent interactions of tensors that are affine in the
     parameter and injective, so Lemma~\ref{lem:spt_smooth_parent_interaction}
     applies. The two comparisons of parent interactions are affine in the
     parameter. The interpolation of the bonds is a polynomial in the entries of
     the unit vector of Lemma~\ref{thm:spt_normalized_bond_interpolation} and
     their conjugates; these are infinitely differentiable because
-    $D_0(1-\gamma)^2+D_1\gamma^2>0$. Join the five pieces by
+    $D_0(1-\gamma)^2+D_1\gamma^2>0$. Join the five parts by
     Lemma~\ref{lem:spt_differentiable_concatenation}.
 \end{proof}
 

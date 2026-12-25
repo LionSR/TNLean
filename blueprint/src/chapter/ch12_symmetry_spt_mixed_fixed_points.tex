@@ -125,8 +125,15 @@ transform with $\alpha=t+r$.
 \begin{proof}\leanok
     The coefficient of $E_{xy}$ in $X_g^\dagger E_{ab}X_g$ is
     $\overline{(X_g)_{ax}}(X_g)_{by}$. Swapping the two column indices of
-    $U(g)$ compensates for transposition of the tensor letter. This proves
-    the local symmetry directly. The matrix-unit letters are linearly
+    $U(g)$ compensates for transposition of the tensor letter: for $r(g)=1$ the lower
+    crossing is the transposed letter, the upper one is $P$, and
+    \begin{tnmath}
+        \[ S_g(A) = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \times & \\ \times & \\ \lrcorner & \llcorner }
+            = \frac{\phi(g)}{\sqrt D}\,\tn{ \bar X_g : gate & X_g : gate \\ \lrcorner & \llcorner }
+            = \frac{\phi(g)}{\sqrt D}\,\tn{ X_g^\dagger & \lrcorner & \llcorner & X_g } \]
+    \end{tnmath}
+    For $r(g)=0$ both crossings are absent; the letters are real, so $C_{t(g)}$ does not change them.
+    This proves the local symmetry directly. The matrix-unit letters are linearly
     independent, so composing local symmetries proves the physical group law:
     the virtual factor $\omega(g,h)$ cancels with its conjugate.
     Unitarity follows from the tensor product and permutation factors.

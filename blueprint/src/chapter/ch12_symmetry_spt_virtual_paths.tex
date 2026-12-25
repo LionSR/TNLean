@@ -186,7 +186,7 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     interval. Choose a finite subdivision subordinate to this cover.
     At each junction, injectivity implies that the two invertible
     gauges differ by a nonzero scalar. Rescale the next gauge by that
-    constant and glue the continuous pieces. The same scalar matching
+    constant and join the continuous families. The same scalar matching
     gives the prescribed initial gauge.
 \end{proof}
 
@@ -464,6 +464,14 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     itself as the pointwise injective representative.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,A_\gamma,A_\gamma^{w}}{mps, gray, bond[blue]}
+    \tndeclare{B_\gamma,B_\gamma^{w}}{mps, blue}
+    \tndeclare{T}{mps, orange}
+    \tndeclare{V}{matrix, taper-right, right[blue]}                       % an isometry into the larger bond space
+    \tndeclare{V^\dagger}{matrix, taper-left, left[blue]}
+\end{tntensors}
+
 \begin{definition}[Supported isometric bond lifts]
     \label{def:spt_supported_bond_lift}
     \lean{MPSTensor.isometricBondEmbedding, MPSTensor.supportedBondLift}
@@ -474,9 +482,12 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
     with prescribed initial tensor $T$ has letters
     \begin{align}
         B_\gamma^i & =VA_\gamma^iV^\dagger
-        +T^i-VA_0^iV^\dagger.
+        +T^i-VA_0^iV^\dagger,
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_\gamma } = \tn{ V & A_\gamma & V^\dagger } + \tn{ T } - \tn{ V & A_0 & V^\dagger } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Supported bond lifts preserve the exact ground realization]
@@ -503,9 +514,14 @@ continuous virtual path \cite[Section~II.F.2]{Schuch2011Phases}.
 \begin{proof}\leanok
     The correction annihilates $V$ on its right and is supported on
     the range of $V$ on its left. Thus $B_\gamma^iV=VA_\gamma^i$
-    and $VV^\dagger B_\gamma^i=B_\gamma^i$. Multiplying along any
-    nonempty word and taking the trace gives the original periodic
-    vector. The correction is constant in the parameter, so continuity
+    and $VV^\dagger B_\gamma^i=B_\gamma^i$. For every nonempty word $w$ this gives the original
+    periodic vector:
+    \begin{tnmath}
+        \[ \tn[trace]{ B_\gamma^{w} } = \tn[trace]{ V & V^\dagger & B_\gamma^{w} }
+            = \tn[trace]{ V^\dagger & B_\gamma^{w} & V } = \tn[trace]{ V^\dagger & V & A_\gamma^{w} }
+            = \tn[trace]{ A_\gamma^{w} } \]
+    \end{tnmath}
+    The correction is constant in the parameter, so continuity
     is preserved. All ground-line conditions concern these same vectors.
 \end{proof}
 

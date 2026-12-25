@@ -9,6 +9,16 @@ Their source context is the varying-support discussion of
 \cite[Appendix~C, lines~2653--2717]{Schuch2011Phases}; no continuous
 canonical realization is inferred from a physical spectral gap here.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{C}{mps, orange}
+    \tndeclare{U,U(g)}{gate, yellow}
+    \tndeclare{x}{state, green}
+    \tndeclare{K}{matrix, taper-right, right[red]}                        % an isometry onto the support of a density
+    \tndeclare{K^\dagger}{matrix, taper-left, left[red]}
+\end{tntensors}
+
 \begin{definition}[Adjoint action in Hilbert--Schmidt coordinates]
     \label{def:spc_aux_adjoint_coordinates}
     \lean{Matrix.conjugationEuclideanCLM}
@@ -138,12 +148,10 @@ canonical realization is inferred from a physical spectral gap here.
 
 \begin{proof}\leanok
     \uses{thm:spc_aux_coefficient_evaluation,thm:spc_aux_adjoint_evaluation}
-    For $x\in\C^d$, expand the two sums to obtain
-    \begin{align}
-        \sum_j (U^{\mathsf T}x)_j C^j
-         & =\sum_i x_i\sum_j U_{ij}C^j
-        =V\Bigl(\sum_i x_iC^i\Bigr)V^\dagger.\notag
-    \end{align}
+    For $x\in\C^d$, contract the physical index of the covariance with $x$:
+    \begin{tnmath}
+        \[ \sum_j (U^{T}x)_j C^j = \tn{ x \\ U \\ C } = \tn{ & x & \\ V & C & V^\dagger } \]
+    \end{tnmath}
     Apply vectorization.
 \end{proof}
 
@@ -778,10 +786,12 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
 
 \begin{proof}\leanok
     \uses{def:transfer_map}
-    Stationarity makes the support invariant under every adjoint letter.
-    Thus the adjoint transfer of $KZK^\dagger$ remains supported there.
-    Compression gives $\mathcal E_A^*(Z)$, and expansion along the
-    isometry recovers the original supported matrix.
+    Stationarity makes the support invariant under every adjoint letter, so
+    $K^\dagger B^i=K^\dagger B^iKK^\dagger=A^iK^\dagger$, and $K^\dagger$ passes the letters in both rows:
+    \begin{tnmath}
+        \[ \mathcal E_B^*(KZK^\dagger) = \tn{ (Z & K^\dagger & B \\ & \bar K^\dagger & \bar B }
+            = \tn{ (Z & A : bond[red] & K^\dagger \\ & \bar A : bond[red] & \bar K^\dagger } = K\mathcal E_A^*(Z)K^\dagger \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Preparation on the full stationary support]
@@ -807,12 +817,11 @@ Theorem~\ref{thm:spt_physical_gap_unital_transfer_bound}.
     \uses{thm:spt_stationary_density_compression,thm:spc_aux_supported_compression_irreducible}
     Write $P=KK^\dagger$. Stationarity gives
     $(I-P)(B^i)^\dagger P=0$, hence $PB^i(I-P)=0$.
-    Thus $K^\dagger B^iP=K^\dagger B^i$, and
-    \begin{align}
-        \sum_i A^i(A^i)^\dagger
-         & =K^\dagger\Bigl(\sum_i B^iP(B^i)^\dagger\Bigr)K
-        =K^\dagger\Bigl(\sum_i B^i(B^i)^\dagger\Bigr)K=I.\notag
-    \end{align}
+    Thus $K^\dagger B^iP=K^\dagger B^i$, and $\sum_i A^i(A^i)^\dagger=I$:
+    \begin{tnmath}
+        \[ \tn{ A : bond[red] & ) \\ \bar A : bond[red] & } = \tn{ K^\dagger & B & K & ) \\ \bar K^\dagger & \bar B & \bar K & }
+            = \tn{ K^\dagger & B & ) \\ \bar K^\dagger & \bar B & } = \tn{ K^\dagger & ) \\ \bar K^\dagger & } = \tn{ ) } \]
+    \end{tnmath}
     Compression to the full support makes $\rho$ positive definite;
     stationary support compression gives its trace and fixed-point equation.
     The irreducibility criterion for a uniquely stationary support compression
@@ -1297,7 +1306,12 @@ gives ordinary exponential clustering.
     For the gauge, derive the faithful adjoint fixed point $\Lambda$ of
     the unital transfer map and set
     $B^i=\Lambda^{1/2}A^i\Lambda^{-1/2}$.
-    The adjoint fixed-point identity gives trace preservation. Invertible
+    The adjoint fixed-point identity gives trace preservation:
+    \begin{tnmath}
+        \[ \tn{ ( & B \\ & \bar B } = \tn{ (\Lambda & A & \Lambda^{-1/2} \\ & \bar A & \bar\Lambda^{-1/2} }
+            = \tn{ (\Lambda & \Lambda^{-1/2} \\ & \bar\Lambda^{-1/2} } = \tn{ ( } \]
+    \end{tnmath}
+    Invertible
     bond conjugation preserves injectivity, the periodic vectors, and
     the transfer spectrum.
 \end{proof}
@@ -1714,8 +1728,10 @@ gives ordinary exponential clustering.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:twisted_tensor_block_gauge}
-    Twisting commutes with blocking. Word evaluation of the virtual gauge
-    telescopes, leaving $V(g^{-1})A^wV(g^{-1})^{-1}$.
+    Twisting commutes with blocking. With $V=V(g^{-1})$ the gauges cancel on every bond inside a word:
+    \begin{tnmath}
+        \[ \tn{ U(g) & U(g) & \cdots & U(g) \\ A & A & \cdots & A } = \tn{ V & A & A & \cdots & A & V^{-1} } \]
+    \end{tnmath}
     Unitarity replaces the last inverse by the adjoint. The representation
     itself has not changed, so neither has its factor.
 \end{proof}

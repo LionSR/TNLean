@@ -21,6 +21,10 @@ on the virtual matrix space, whereas $\tr$ is the trace of a virtual matrix.
          & =\frac{\operatorname{Tr}(\E_u^L)}{\operatorname{Tr}(\E_A^L)}.
         \label{eq:periodic_string_trace_ratio}
     \end{align}
+    \begin{tnmath}
+        \[ \langle u^{\otimes L}\rangle_L = \Biggl(\,\tn[trace]{ A & A & \cdots & A \\ u & u & \cdots & u \\ \bar A & \bar A & \cdots & \bar A }\,\Biggr)
+            \Bigg/ \Biggl(\,\tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A }\,\Biggr) \]
+    \end{tnmath}
     Both sides use the zero convention at a vanishing periodic vector.
 \end{lemma}
 \begin{proof}
@@ -53,7 +57,10 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
 \begin{proof}
     \leanok
     \uses{lem:canonical_transfer_stationary_trace_limit,lem:ldp_observable_transfer_products}
-    The transfer powers converge pointwise to $P(X)=\tr(\Lambda X)\Id$.
+    The transfer powers converge pointwise to $P(X)=\tr(\Lambda X)\Id$:
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \longrightarrow \tn{ ) & (\Lambda \\ & } = P \]
+    \end{tnmath}
     Finite dimensionality gives convergence of their traces, and the trace
     of the rank-one map $P$ is $\tr\Lambda=1$. Thus
     $Z_L=\operatorname{Tr}(\E_A^L)\to1$.
@@ -68,11 +75,11 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
     \uses{def:physical_string_order_param,def:physical_observable_transfer}
     Under the same canonical purity assumptions, fix a support length $k$
     and a physical operator $O$ on those $k$ sites. Then
-    \begin{align}
-        \lim_{n\to\infty}\langle O\otimes\Id^{\otimes n}\rangle_{k+n}
-         & =\tr\!\left[\Lambda\E_O(\Id)\right].
-        \label{eq:periodic_string_fixed_support}
-    \end{align}
+    $\lim_{n\to\infty}\langle O\otimes\Id^{\otimes n}\rangle_{k+n}=\tr[\Lambda\E_O(\Id)]$:
+    \begin{tnmath}
+        \[ \lim_{n\to\infty}\frac{1}{Z_{k+n}}\,\tn[trace]{ A^{[k]} & A & \cdots & A \\ O & | & & | \\ \bar A^{[k]} & \bar A & \cdots & \bar A }
+            = \tn{ (\Lambda : tall=3 & A^{[k]} & ) : tall=3 \\ & O & \\ & \bar A^{[k]} & } \]
+    \end{tnmath}
     In particular, as in display SOPMP of
     \cite[lines~176--181]{PerezGarcia2008StringOrder} for $p=q=1$, fixed
     endpoint blocks $x,y$ of lengths $p,q$ and a fixed middle length $N$
@@ -115,9 +122,12 @@ condition retained rather than only uniqueness of the eigenvalue as a set.
     \leanok
     \uses{thm:periodic_string_trace_ratio,thm:physical_string_phase_retaining_asymptotics}
     The exact iterate identity is
-    $\E_u^L=\mu^L L_V\E_A^L L_{V^\dagger}$, where $L_V(X)=VX$.
-    Since $L_{V^\dagger}L_V=\Id$, cyclicity of the endomorphism trace
-    gives the numerator identity. A nonzero periodic vector has $Z_L\ne0$,
+    $\E_u^L=\mu^L L_V\E_A^L L_{V^\dagger}$, where $L_V(X)=VX$:
+    \begin{tnmath}
+        \[ \tn{ A & A & \cdots & A \\ u & u & \cdots & u \\ \bar A & \bar A & \cdots & \bar A }
+            = \mu^L\,\tn{ V & A & A & \cdots & A & V^\dagger \\ - & \bar A & \bar A & \cdots & \bar A & - } \]
+    \end{tnmath}
+    When the rows are closed, $V^\dagger V=\Id$ gives the numerator identity. A nonzero periodic vector has $Z_L\ne0$,
     so (\ref{eq:periodic_string_trace_ratio}) gives
     (\ref{eq:periodic_string_exact_phase}).
 \end{proof}

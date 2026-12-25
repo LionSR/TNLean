@@ -8,6 +8,10 @@ For an observable $O$ on $q$ physical sites, write
      & A^\sigma                                  & :=A_{\sigma_0}\cdots A_{\sigma_{q-1}}.
     \label{eq:physical_block_transfer}
 \end{align}
+\begin{tnmath}
+    \[ \E_O^{[q]}(Z) = \tn{ A^{[q]} & Z) : tall=3 \\ O & \\ \bar A^{[q]} & }
+        = \tn{ A & A & \cdots & A & Z) : tall=3 \\ O : wide=4 & & & & \\ \bar A & \bar A & \cdots & \bar A & } \]
+\end{tnmath}
 The middle twist below still acts on individual sites. In particular its
 length is an arbitrary $N\in\N$, not a multiple of the endpoint support.
 
@@ -72,37 +76,15 @@ length is an arbitrary $N\in\N$, not a multiple of the endpoint support.
         =\tr\!\left[\Lambda X\E_u^N(Y)\right].
         \label{eq:physical_block_endpoints_exact}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ (\Lambda : tall=3 & A^{[q]} & A & \cdots & A & A^{[q]} & ) : tall=3 \\ & x & u & \cdots & u & y & \\
+                & \bar A^{[q]} & \bar A & \cdots & \bar A & \bar A^{[q]} & \\ "$N$ sites" : brace, below \on (3,3)..(5,3) }
+            = \tn{ (\Lambda : tall=3 & X & A & \cdots & A & Y) : tall=3 \\ & & u & \cdots & u & \\ & - & \bar A & \cdots & \bar A & \\
+                "$N$ sites" : brace, below \on (3,3)..(5,3) } \]
+    \end{tnmath}
     Neither endpoint nor its support depends on $u$ or $N$.
 
-    % Formula/source: arXiv:0802.0447, SOPMP, lines 176--181, with
-    % the two endpoint blocks of lines 278--291; q = D^2.
-    % Ink-to-index map: the endpoint A^[q] nodes carry grouped physical
-    % words sigma,tau; x_(tau,sigma) and y_(tau,sigma) contract their rungs.
-    % Each middle ket--u--bra rung is one ordinary physical site.
-    % Contraction set: every physical rung, both horizontal virtual rows,
-    % the west Lambda cup, and the east identity cup are contracted.
-    % Boundary signature: virtual-west=0 | virtual-east=0 |
-    % physical-up=0 | physical-down=0. The result is a scalar.
-    % TENKZ-STRING-BLOCK-ENDPOINTS-BEGIN
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={ket,bra}, cols=5, west={cup=$\Lambda$}, east=cup]
-            \tn[label pos=n]{A^{[q]}} & \tn[label pos=n]{A} &
-            \tn[skin=dots]{} & \tn[label pos=n]{A} & \tn[label pos=n]{A^{[q]}} \\
-            \tn[label pos=s, conjugate]{\overline{A^{[q]}}} &
-            \tn[label pos=s, conjugate]{\overline{A}} & \tn[skin=dots]{} &
-            \tn[label pos=s, conjugate]{\overline{A}} &
-            \tn[label pos=s, conjugate]{\overline{A^{[q]}}}
-            \tn[species=operator, label pos=e, at=on bond-1-1-2-1 0.5]{x}
-            \tn[species=operator, label pos=e, at=on bond-1-2-2-2 0.5]{u}
-            \tn[species=operator, label pos=e, at=on bond-1-4-2-4 0.5]{u}
-            \tn[species=operator, label pos=e, at=on bond-1-5-2-5 0.5]{y}
-            \tnmark[form=label]{2 s of (2,1)}{$q\text{ sites}$}
-            \tnmark[form=label]{2 s of (2,3)}{$N\text{ sites}$}
-            \tnmark[form=label]{2 s of (2,5)}{$q\text{ sites}$}
-        \end{tenkz}
-    \end{center}
-    % TENKZ-STRING-BLOCK-ENDPOINTS-END
+
 \end{lemma}
 \begin{proof}
     \leanok
@@ -111,7 +93,11 @@ length is an arbitrary $N\in\N$, not a multiple of the endpoint support.
     $\E_y^{[q]}(\Id)=Y$, and applied to the adjoint letters at the stationary
     matrix $\Lambda$ represents $\Lambda X$. Reversing both physical
     words and using trace cyclicity gives
-    $\tr[\Lambda\E_x^{[q]}(Z)]=\tr(\Lambda XZ)$ for every $Z$.
+    $\tr[\Lambda\E_x^{[q]}(Z)]=\tr(\Lambda XZ)$ for every $Z$:
+    \begin{tnmath}
+        \[ \tn{ A^{[q]} & ) : tall=3 \\ y & \\ \bar A^{[q]} & } = \tn{ Y) \\ } \qquad\qquad
+            \tn{ (\Lambda : tall=3 & A^{[q]} \\ & x \\ & \bar A^{[q]} } = \tn{ (\Lambda & X \\ & - } \]
+    \end{tnmath}
     These identities prove (\ref{eq:physical_block_endpoints_exact}) for
     every $N$ without blocking the middle string.
 \end{proof}

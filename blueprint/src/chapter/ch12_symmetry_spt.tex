@@ -7,6 +7,13 @@ topological (SPT) phases are classified by the second cohomology group
 $H^2(G,\mathrm{U}(1))$ of the symmetry group, appearing as the cohomology class
 of the virtual projective representation.
 
+\begin{tntensors}
+    \tndeclare{A,A^{w}}{mps, gray}
+    \tndeclare{B,B^{w}}{mps, blue}
+    \tndeclare{U,U(g),V,V_g,W_g^{T}}{gate, yellow}
+    \tndeclare{E}{gate, green}                                            % a map between physical spaces
+\end{tntensors}
+
 \begin{definition}[Equality of virtual cocycle labels]
     \label{def:is_same_spt_phase}
     \lean{MPSTensor.IsSameSPTPhase}
@@ -64,8 +71,11 @@ of the virtual projective representation.
     \uses{def:ldpolar_physical_matrix}
     If the letters transform by $A^i\mapsto XA^iY$, their physical
     matrix transforms by $M\mapsto M(X^T\otimes Y)$. Thus physical
-    covariance $\sum_j U_{ij}A^j=XA^iY$ gives
-    $UM=M(X^T\otimes Y)$. For unitary $X$ and $Y=X^\dagger$ this is
+    covariance $\sum_j U_{ij}A^j=XA^iY$,
+    \begin{tnmath}
+        \[ \tn{ U \\ A } = \tn{ X & A & Y } \]
+    \end{tnmath}
+    gives $UM=M(X^T\otimes Y)$. For unitary $X$ and $Y=X^\dagger$ this is
     the bond action $X^T\otimes X^{-1}$. The physical matrix $U$ need
     not be unitary for this algebraic implication.
 \end{lemma}
@@ -218,8 +228,10 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     \uses{def:rotate_physical,lem:physical_rotation_mul,thm:mpdo_isometric_physical_embedding}
     Physical rotation is a finite sum of fixed scalar multiples of the
     tensor letters, hence is continuous. Composition of physical rotations
-    and $VE=EU$ give $V(EA)=E(UA)$. Summing the covariance of $A$
-    gives $E(UA)^i=\sum_jE_{ij}XA^jX^{-1}=X(EA)^iX^{-1}$.
+    and $VE=EU$ give $V(EA)=E(UA)$, and the covariance of $A$ passes through $E$:
+    \begin{tnmath}
+        \[ \tn{ V \\ E \\ A } = \tn{ E \\ U \\ A } = \tn{ & E & \\ X & A & X^{-1} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Canonical injective paths in a common physical representation]
@@ -783,12 +795,11 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     \uses{lem:trace_mul_transfer_map_adjoint, thm:virtual_gauge_fixes_boundary_state,
         lem:gauge_equiv_twisted}
     Perron--Frobenius theory gives $\Lambda>0$ and $r>0$ with
-    $\E_A^\dagger(\Lambda)=r\Lambda$. Trace duality and unitality give
-    \begin{align}
-        \tr\Lambda & =\tr\bigl(\Lambda\E_A(I)\bigr)
-        =\tr\bigl(\E_A^\dagger(\Lambda)\bigr)=r\tr\Lambda.
-        \notag
-    \end{align}
+    $\E_A^\dagger(\Lambda)=r\Lambda$. The closed double layer, read from the right by
+    $\E_A(I)=I$ and from the left by the eigenvalue equation, is
+    \begin{tnmath}
+        \[ \tr\Lambda = \tn{ (\Lambda & ) \\ & } = \tn{ (\Lambda & A & ) \\ & \bar A & } = r\,\tn{ (\Lambda & ) \\ & } = r\tr\Lambda. \]
+    \end{tnmath}
     Since $\tr\Lambda>0$, $r=1$. The boundary-state theorem makes any
     virtual gauge $X$ a nonzero scalar multiple $cW$ of a unitary $W$.
     The scalar cancels in conjugation. On-site symmetry gives a gauge
@@ -846,9 +857,15 @@ parent interaction along the path commutes with $U^{\otimes L}$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Conjugation preserves the projective multiplication law and commutes
-    with physical twisting. Scalar rescaling also commutes with twisting,
-    and gauge independence on $B$ compares the conjugated representation
+    Conjugation preserves the projective multiplication law. It commutes
+    with physical twisting, as does scalar rescaling: with $R=\rho(g^{-1})$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ U(g) \\ B } & = c\,\tn{ & U(g) & \\ Y & A & Y^{-1} } = c\,\tn{ Y & R & A & R^{-1} & Y^{-1} } \\
+             & = \tn{ YRY^{-1} & B & (YRY^{-1})^{-1} }
+        \end{align*}
+    \end{tnmath}
+    Gauge independence on $B$ compares the conjugated representation
     with any other choice.
 \end{proof}
 
@@ -956,9 +973,12 @@ parent interaction along the path commutes with $U^{\otimes L}$.
     $\rho(g^{-1}) \in \GL_{D}(\C)$ satisfying
     $\sum_j U(g)_{ij}\,A^j
         = \rho(g^{-1})\,A^i\,\rho(g^{-1})^{-1}$.
-    A direct computation using $\E_A(\Id)=\Id$ shows that
-    $\E_{U(g)}(\rho(g^{-1}))=\rho(g^{-1})$, so
-    $\rho(g^{-1})$ is a nonzero eigenvector with eigenvalue~$1$.
+    With $R=\rho(g^{-1})$ and $\E_A(\Id)=\Id$,
+    \begin{tnmath}
+        \[ \E_{U(g)}(R) = \tn{ A & R) : tall=3 \\ U(g) & \\ \bar A & } = \tn{ R & A & R^{-1} & R) \\ - & \bar A & - & }
+            = \tn{ R & A & ) \\ - & \bar A & } = \tn{ R) \\ } \]
+    \end{tnmath}
+    so $\rho(g^{-1})$ is a nonzero eigenvector with eigenvalue~$1$.
     Lemma~\ref{thm:twisted_transfer_modulus_one_gauge_phase} gives
     gauge-phase equivalence with the companion tensor, and
     Lemma~\ref{thm:virtual_unitary_of_twisted_gauge_phase} extracts a virtual
@@ -1037,7 +1057,12 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
     $\omega$, let $\phi$ be a character of $G$, and put $W_g=\rho(g^{-1})$.  The
     SPT fixed-point tensor has physical space $\C^D\otimes\C^D$ and letters
     $A^{(a,b)}=D^{-1/2}\ket{a}\bra{b}$, and $G$ acts on the physical space by
-    $U(g)=\phi(g)\,W_g^{T}\otimes W_g^{-1}$.  The projective representation
+    $U(g)=\phi(g)\,W_g^{T}\otimes W_g^{-1}$:
+    \begin{tnmath}
+        \[ \tn{ A : up=(a,b) } = \frac{1}{\sqrt D}\,\tn{ \lrcorner : up=a & \llcorner : up=b } \qquad\qquad
+            \tn{ U(g) } = \phi(g)\,\tn{ W_g^{T} & W_g^{-1} : gate, yellow } \]
+    \end{tnmath}
+    The projective representation
     need not be unitary; when it is, $W_g^{-1}=W_g^{\dagger}$, so with
     $X_g=W_g^{\dagger}$ the conjugation $W_gA^iW_g^{-1}$ is the source's
     $X_g^{\dagger}A^iX_g$.
@@ -1055,8 +1080,12 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
 \end{lemma}
 
 \begin{proof}\leanok
-    $\sum_{a,b}\ket{a}\bra{b}X\ket{b}\bra{a}=\tr(X)\,\Id$; the letters are nonzero
-    multiples of the matrix units.
+    The bent wires of $\sum_{a,b}\ket{a}\bra{b}X\ket{b}\bra{a}=\tr(X)\,\Id$ join to
+    \begin{tnmath}
+        \[ \E_A(X) = \tn{ A & X) \\ \bar A & } = \frac1D\,\tn{ \urcorner & \ulcorner & X) \\ \lrcorner & \llcorner & }
+            = \frac1D\,\tn{ ) }\;\,\tn[trace]{ X } \]
+    \end{tnmath}
+    The letters are nonzero multiples of the matrix units.
 \end{proof}
 
 \begin{lemma}[The SPT fixed point realizes the character and cocycle class]%
@@ -1088,8 +1117,12 @@ virtual factor system \cite{gap:rmp_spt_fixed_point_onsite_scope}.
     \uses{thm:cocycle_gauge_independence,thm:spt_fixed_point_transfer,def:on_site_symmetric_character}
     Since $W_{gh}$ is a nonzero multiple of $W_hW_g$, its scalar factor
     cancels in $W\mapsto W^{T}\otimes W^{-1}$. The character law then gives
-    $U(g)U(h)=U(gh)$. The symmetry identity follows by multiplying the
-    matrix units by $W_g$ and $W_g^{-1}$.
+    $U(g)U(h)=U(gh)$. In the symmetry identity the two factors of $U(g)$ slide along the
+    bent wires onto the bonds:
+    \begin{tnmath}
+        \[ \tn{ U(g) \\ A } = \frac{\phi(g)}{\sqrt D}\,\tn{ W_g^{T} & W_g^{-1} : gate, yellow \\ \lrcorner & \llcorner }
+            = \frac{\phi(g)}{\sqrt D}\,\tn{ W_g & \lrcorner & \llcorner & W_g^{-1} } \]
+    \end{tnmath}
 
     The prescribed projective representation $\rho$ itself realizes
     (\ref{eq:spt_character_twist}). For any other realization, cancel
@@ -1486,7 +1519,10 @@ and the regrouping of physical registers into bonds.
         \notag
     \end{align}
     These are the coefficient-matrix identities expressing invariance of
-    the bond vector under $V_g\otimes\overline{V_g}$
+    the bond vector under $V_g\otimes\overline{V_g}$,
+    \begin{tnmath}
+        \[ \tn{ V_g & & \bar V_g \\ \llcorner & W(\gamma) & \lrcorner } = \tn{ \llcorner & W(\gamma) & \lrcorner } \]
+    \end{tnmath}
     \cite[Section~II.F.2]{Schuch2011Phases}.
 \end{lemma}
 
@@ -1836,9 +1872,14 @@ and the regrouping of physical registers into bonds.
         \operatorname{tr}\!\left(\prod_{i=1}^N
         A_\gamma^{(L_i,R_i)}\right)
          & =\prod_{i=1}^N
-        \widehat W(\gamma)_{R_{i-1},L_i}.
+        \widehat W(\gamma)_{R_{i-1},L_i},
         \notag
     \end{align}
+    that is, with $\widehat W=\widehat W(\gamma)$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_\gamma & A_\gamma & \cdots & A_\gamma }
+            = \tn[trace]{ \widehat W & \lrcorner & \llcorner & \widehat W & \lrcorner & \llcorner & \cdots & \widehat W & \lrcorner & \llcorner } \]
+    \end{tnmath}
     At $\gamma=0,1$ this identifies the positive-length physical states
     with the embedded endpoint bond-product states, with every nonzero
     incoming bond coefficient equal to $D_p^{-1/2}$ in endpoint block $p$.
@@ -1886,7 +1927,10 @@ and the regrouping of physical registers into bonds.
 \begin{proof}\leanok
     Multiplication of two letters gives
     $A^{(a,b)}A^{(c,d)}=D^{-1}\delta_{bc}|a\rangle\langle d|$.
-    Taking the trace against $X$ gives the coefficient formula.
+    Taking the trace against $X$ gives the coefficient formula:
+    \begin{tnmath}
+        \[ \Psi_X = \tn[trace]{ A & A & X } = \frac1D\,\tn[trace]{ \lrcorner & \llcorner & \lrcorner & \llcorner & X } \]
+    \end{tnmath}
     The middle-register vector is $\sum_b|b,b\rangle=\sqrt D\,\eta$,
     which lies in the kernel of $I-|\eta\rangle\langle\eta|$.
     Conversely, for an arbitrary two-site vector $f$, set
@@ -1908,8 +1952,11 @@ and the regrouping of physical registers into bonds.
     $f$, and exterior indices $a,d$, one has
     \begin{align}
         [(I\otimes K\otimes I)f]_{abcd}
-         & =\sum_{x,y}K_{bc,xy}f_{axyd}.\notag
+         & =\sum_{x,y}K_{bc,xy}f_{axyd},\notag
     \end{align}
+    \begin{tnmath}
+        \[ (I\otimes K\otimes I)f = \tn{ | & K : gate, wide=2 & & | \\ f : state, wide=4 & & & } \]
+    \end{tnmath}
     In particular, if $f_{abcd}=\eta_{bc}F_{ad}$, then its image has
     coefficients $(K\eta)_{bc}F_{ad}$. For a unit vector $\eta$,
     $K=I-|\eta\rangle\langle\eta|$ annihilates every such $f$
@@ -2057,6 +2104,14 @@ and the regrouping of physical registers into bonds.
     of the embedded letters, which therefore span the full matrix algebra.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A,A^{w}}{mps, gray}
+    \tndeclare{B,B^{w}}{mps, blue, bond[blue]}
+    \tndeclare{U}{gate, yellow}
+    \tndeclare{V}{matrix, taper-right, right[blue]}                       % an isometry into the bond space of A
+    \tndeclare{V^\dagger}{matrix, taper-left, left[blue]}
+\end{tntensors}
+
 \begin{lemma}[Isometric restriction of boundary vectors and covariance]
     \label{thm:spt_isometric_bond_restriction}
     \lean{MPSTensor.groundSpaceMap_eq_of_isometric_bond_intertwiner,
@@ -2066,7 +2121,11 @@ and the regrouping of physical registers into bonds.
         MPSTensor.rotatePhysical_gauge_covariance_of_isometric_bond_intertwiner}
     \leanok
     Let $A,B$ have the same physical alphabet and suppose
-    $V^\dagger V=I$ and $A^iV=VB^i$ for every letter. Then
+    $V^\dagger V=I$ and $A^iV=VB^i$ for every letter,
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & V } = \tn{ - : blue } \qquad\qquad \tn{ A & V } = \tn{ V & B } \]
+    \end{tnmath}
+    Then
     $\Gamma_L^A(VXV^\dagger)=\Gamma_L^B(X)$ for every $L$, and
     $G_L(B)\subseteq G_L(A)$.
     If also $VV^\dagger A^i=A^i$, their periodic vectors agree at every
@@ -2077,14 +2136,22 @@ and the regrouping of physical registers into bonds.
 \end{lemma}
 
 \begin{proof}\leanok
-    Word evaluation preserves the intertwining relation. Cyclicity of
-    the trace and $V^\dagger V=I$ give the boundary identity. For a
+    Word evaluation preserves the intertwining relation, so $V$ passes every word:
+    \begin{tnmath}
+        \[ \tn[trace]{ A^{w} & V & X & V^\dagger } = \tn[trace]{ V & B^{w} & X & V^\dagger } = \tn[trace]{ B^{w} & X } \]
+    \end{tnmath}
+    This is the boundary identity. For a
     nonempty word $w$, row support gives $VV^\dagger A^w=A^w$, hence
     $\tr(A^w)=\tr(V^\dagger A^wV)=\tr(B^w)$.
     The empty word is excluded because its trace is the bond dimension.
-    For covariance, use $X^{-1}V=VY^{-1}$, multiply the large-tensor
-    identity by $V$ on the right, and cancel the inclusion using
-    $V^\dagger$ on the left.
+    For covariance, use $XV=VY$ and $X^{-1}V=VY^{-1}$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ U \\ B } & = \tn{ & U & \\ V^\dagger & A & V } = \tn{ V^\dagger & X & A & X^{-1} & V } \\
+             & = \tn{ V^\dagger & X & A & V & Y^{-1} } = \tn{ V^\dagger & X & V & B & Y^{-1} } \\
+             & = \tn{ Y & B & Y^{-1} }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Smaller fixed points in the common physical space]
@@ -2208,6 +2275,12 @@ canonical form is $\E_A(\Id)=\Id$ and the fixed point is that of the adjoint
 map $\E_A^\dagger$; the reflected normalization, in which the fixed point of
 $\E_A$ itself is used, describes the same spectrum.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{P,Q}{gate, yellow}
+\end{tntensors}
+
 \begin{lemma}[Virtual gauges fix the boundary state]
     \label{thm:virtual_gauge_fixes_boundary_state}
     \lean{MPSTensor.exists_unitary_gauge_of_symmetry, MPSTensor.commute_boundaryState_of_symmetry}
@@ -2225,18 +2298,16 @@ $\E_A$ itself is used, describes the same spectrum.
     \uses{def:injective}
     Put $B^i=\sum_ju_{ij}A^j$, so that $B^iX=\zeta\,XA^i$. Since $u$ is
     unitary, $\E_B=\E_A$ and $\E_B^\dagger=\E_A^\dagger$. Hence
-    \begin{align}
-        \E_A(XX^\dagger)
-         & =\sum_iB^iX(B^iX)^\dagger
-        =|\zeta|^2X\E_A(\Id)X^\dagger
-        =|\zeta|^2XX^\dagger,
-        \notag \\
-        |\zeta|^2\E_A^\dagger(X^\dagger\Lambda X)
-         & =\sum_i(B^iX)^\dagger\Lambda B^iX
-        =X^\dagger\E_A^\dagger(\Lambda)X
-        =X^\dagger\Lambda X.
-        \notag
-    \end{align}
+    $\E_A(XX^\dagger)=|\zeta|^2XX^\dagger$ and
+    $|\zeta|^2\E_A^\dagger(X^\dagger\Lambda X)=X^\dagger\Lambda X$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ A & X & ) \\ \bar A & \bar X & } = \tn{ B & X & ) \\ \bar B & \bar X & }
+             & = |\zeta|^2\,\tn{ X & A & ) \\ \bar X & \bar A & } = |\zeta|^2\,\tn{ X & ) \\ \bar X & } \\
+            |\zeta|^2\,\tn{ (\Lambda & X & A \\ & \bar X & \bar A } = \tn{ (\Lambda & B & X \\ & \bar B & \bar X }
+             & = \tn{ (\Lambda & A & X \\ & \bar A & \bar X } = \tn{ (\Lambda & X \\ & \bar X }
+        \end{align*}
+    \end{tnmath}
     The transfer map of an injective tensor is irreducible, and so is its
     adjoint. An irreducible positive map has only one eigenvalue with a nonzero
     positive semidefinite eigenvector, and this eigenvector is unique up to a
@@ -2325,16 +2396,24 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     \lean{MPSTensor.mul_map_star_eq_one_or_neg_one_of_timeReversal_gauge, MPSTensor.mul_map_star_eq_of_timeReversal_gauges}
     \leanok
     Let $A$ be normal with $D\ge1$, let $P$ satisfy $P\bar P=\Id$, and let $X$ be
-    unitary with $\sum_jP_{ij}\bar A^j=\zeta\,X^\dagger A^iX$ for all $i$.  Then
+    unitary with $\sum_jP_{ij}\bar A^j=\zeta\,X^\dagger A^iX$ for all $i$, in pictures, with the
+    second index of $P$ below,
+    \begin{tnmath}
+        \[ \tn{ P \\ \bar A } = \zeta\,\tn{ X^\dagger & A & X } \]
+    \end{tnmath}
+    Then
     $X\bar X=\pm\Id$, and the sign is the same for every unitary $X$ with this
     property \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:involution_index_of_twice}
-    Conjugating the relation and substituting it into itself gives
-    $A^i=|\zeta|^2(X\bar X)^\dagger A^i(X\bar X)$, because the doubled on-site
-    action is $P\bar P=\Id$; since $A$ has a nonzero letter, $\zeta$ is
+    Conjugate the relation, multiply by $P$ with $P\bar P=\Id$, and substitute the relation itself:
+    \begin{tnmath}
+        \[ \tn{ A } = \bar\zeta\,\tn{ & P & \\ X^{T} & \bar A & \bar X }
+            = |\zeta|^2\,\tn{ X^{T} & X^\dagger & A & X & \bar X } \]
+    \end{tnmath}
+    This is $A^i=|\zeta|^2(X\bar X)^\dagger A^i(X\bar X)$; since $A$ has a nonzero letter, $\zeta$ is
     nonzero and Lemma~\ref{lem:involution_index_of_twice} yields the sign
     invariance.
 \end{proof}
@@ -2371,8 +2450,12 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
 
 \begin{proof}\leanok
     \uses{lem:gauge_phase_unique_normal}
-    Applying the relation twice gives
-    $-A^i=|\zeta|^2(X\bar X)^{-1}A^i(X\bar X)$.  By
+    Applying the relation twice, now with $P\bar P=-\Id$, gives
+    \begin{tnmath}
+        \[ -\,\tn{ A } = \bar\zeta\,\tn{ & P & \\ \bar X^{-1} & \bar A & \bar X }
+            = |\zeta|^2\,\tn{ \bar X^{-1} & X^{-1} & A & X & \bar X } \]
+    \end{tnmath}
+    that is $-A^i=|\zeta|^2(X\bar X)^{-1}A^i(X\bar X)$.  By
     Lemma~\ref{lem:gauge_phase_unique_normal}, $-|\zeta|^2=1$, which is impossible.
 \end{proof}
 
@@ -2405,9 +2488,14 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
 
 \begin{proof}\leanok
     \uses{lem:gauge_phase_unique_normal}
-    Composing the two twists in both orders gives
-    $\eta\zeta\,(YX)A^i(YX)^{-1}=-\zeta\eta\,(XY)A^i(XY)^{-1}$, so
-    Lemma~\ref{lem:gauge_phase_unique_normal} would give $-1=1$.
+    Composing the two twists in both orders gives, by $PQ=-QP$,
+    \begin{tnmath}
+        \begin{align*}
+            \zeta\eta\,\tn{ Y & X & A & X^{-1} & Y^{-1} } & = \tn{ P \\ Q \\ A } \\
+             & = -\,\tn{ Q \\ P \\ A } = -\,\zeta\eta\,\tn{ X & Y & A & Y^{-1} & X^{-1} }
+        \end{align*}
+    \end{tnmath}
+    so Lemma~\ref{lem:gauge_phase_unique_normal} would give $-1=1$.
 \end{proof}
 
 \begin{lemma}[No normal spin-$\tfrac12$ tensor is $\mathrm{SU}(2)$ symmetric]

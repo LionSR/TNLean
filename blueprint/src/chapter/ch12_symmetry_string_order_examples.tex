@@ -35,7 +35,10 @@ theorems.
     $x=y=S_z=\operatorname{diag}(0,1,-1)$ and
     $u=e^{i\pi S_z}=\operatorname{diag}(1,-1,-1)$,
     the rephasing leaves these physical operators unchanged, and the virtual
-    gauge $V=\sigma_z$ implements $u$ on the printed letters.
+    gauge $V=\sigma_z$ implements $u$ on the printed letters:
+    \begin{tnmath}
+        \[ \tn{ u \\ B } = \tn{ \sigma_z & B & \sigma_z } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The AKLT physical string-order value]
@@ -67,12 +70,13 @@ theorems.
 \begin{proof}\leanok
     Diagonal insertions are invariant under the physical rephasing. Direct
     calculation gives
-    \begin{align}
-        \mathcal E_{S_z}(\Id)      & =\frac23\sigma_z, &
-        \mathcal E_u(\sigma_z)     & =\sigma_z,        &
-        \mathcal E_{S_z}(\sigma_z) & =-\frac23\Id.
-        \notag
-    \end{align}
+    $\mathcal E_{S_z}(\Id)=\frac23\sigma_z$, $\mathcal E_u(\sigma_z)=\sigma_z$ and
+    $\mathcal E_{S_z}(\sigma_z)=-\frac23\Id$:
+    \begin{tnmath}
+        \[ \tn{ B & ) : tall=3 \\ S_z & \\ \bar B & } = \frac23\,\tn{ \sigma_z) \\ } \qquad\qquad
+            \tn{ B & \sigma_z) : tall=3 \\ u & \\ \bar B & } = \tn{ \sigma_z) \\ } \qquad\qquad
+            \tn{ B & \sigma_z) : tall=3 \\ S_z & \\ \bar B & } = -\frac23\,\tn{ ) } \]
+    \end{tnmath}
     Iteration and the normalized trace give $-4/9$. The positive limit is
     constant, so no asymptotic approximation is needed. The twist has
     distinct diagonal entries and is therefore nonscalar.
@@ -125,6 +129,10 @@ theorems.
     this exclusion does not quantify over other possible twists.
 \end{lemma}
 \begin{proof}\leanok
+    The local symmetry is
+    \begin{tnmath}
+        \[ \tn{ -\sigma_x : gate, yellow \\ A } = \tn{ \sigma_y & A & \sigma_y } \]
+    \end{tnmath}
     Every $\mathcal E_y(\Id)$ is diagonal. The twist sends $\Id$ to zero,
     $\sigma_z$ to $-\sigma_x$, and $\sigma_x$ to zero. Thus two iterations
     kill the right-endpoint image, and every later correlator vanishes.
@@ -176,7 +184,13 @@ theorems.
     The explicit endpoint maps satisfy
     $\mathcal E_y^{(2)}(\Id)=-\sigma_y$ and
     $\mathcal E_x^{(2)}(\sigma_y)=-\Id$, while
-    $\mathcal E_{-\sigma_x}(\sigma_y)=\sigma_y$. Both minus signs cancel,
+    $\mathcal E_{-\sigma_x}(\sigma_y)=\sigma_y$:
+    \begin{tnmath}
+        \[ \tn{ A & A & ) : tall=3 \\ \sigma_y : gate, green & \sigma_z : gate, green & \\ \bar A & \bar A & } = -\,\tn{ \sigma_y) \\ } \qquad\quad
+            \tn{ A & \sigma_y) : tall=3 \\ -\sigma_x : gate, yellow & \\ \bar A & } = \tn{ \sigma_y) \\ } \qquad\quad
+            \tn{ A & A & \sigma_y) : tall=3 \\ \sigma_z : gate, green & \sigma_y : gate, green & \\ \bar A & \bar A & } = -\,\tn{ ) } \]
+    \end{tnmath}
+    Both minus signs cancel,
     and the normalized trace is one. The same fixed-point calculation applies
     to the blocked twist, whose nonzero off-diagonal entry makes it
     nonscalar.

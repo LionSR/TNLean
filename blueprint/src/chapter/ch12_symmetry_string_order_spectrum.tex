@@ -64,10 +64,10 @@ channel, whose fixed space is multidimensional.
     (and not merely a single eigenpair) satisfies $\rho(\E_u)\leq1$, with
     equality holding if and only if there exist a unitary $V$ and a phase
     $\mu$ with $|\mu|=1$ such that
-    \begin{align}
-        \sum_j u_{ij}A_j & =\mu V A_i V^\dagger,
-        \notag
-    \end{align}
+    $\sum_j u_{ij}A_j=\mu V A_i V^\dagger$,
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \]
+    \end{tnmath}
     which for the canonical dual density coincides with virtual local
     covariance including boundary invariance.
 \end{lemma}
@@ -85,16 +85,14 @@ channel, whose fixed space is multidimensional.
     \leanok
     \uses{def:twisted_transfer_map}
     Retaining the peripheral phase $\mu$, the local intertwining equation gives,
-    for every matrix $X$,
-    \begin{align}
-        \E_u(X) & =\mu V\E_A(V^\dagger X).
-        \notag
-    \end{align}
+    for every matrix $X$, $\E_u(X)=\mu V\E_A(V^\dagger X)$:
+    \begin{tnmath}
+        \[ \tn{ A & X) : tall=3 \\ u & \\ \bar A & } = \mu\,\tn{ V & A & V^\dagger & X) \\ - & \bar A & - & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Substitute the covariance relation in the left letter of each term
-    of the twisted transfer sum and collect $\mu V$ on the left.
+    Substitute the covariance relation for $u$ on the tensor $A$ of the upper row.
 \end{proof}
 
 \begin{lemma}[Uniqueness of the twisted peripheral eigendirection]
@@ -132,11 +130,10 @@ channel, whose fixed space is multidimensional.
     $Wu=\operatorname{diag}(\zeta_j)W$, and set
     $\widetilde A_j=\sum_k W_{jk}A_k$.
     The basis-independent covariance equation is equivalent to
-    \begin{align}
-        V^\dagger\widetilde A_j
-         & =\frac{\mu}{\zeta_j}\widetilde A_jV^\dagger.
-        \notag
-    \end{align}
+    $V^\dagger\widetilde A_j=\frac{\mu}{\zeta_j}\widetilde A_jV^\dagger$ for every $j$:
+    \begin{tnmath}
+        \[ \tn{ V^\dagger & \tilde A : up=j } = \frac{\mu}{\zeta_j}\,\tn{ \tilde A : up=j & V^\dagger } \]
+    \end{tnmath}
     Writing $\mu=e^{i\theta}$ and $\zeta_j=e^{i\theta_j}$ produces the source
     factor $e^{i(\theta-\theta_j)}$ with a unique representative
     $0\leq\theta<2\pi$, while the phases themselves determine the identity
@@ -146,6 +143,8 @@ channel, whose fixed space is multidimensional.
 \begin{proof}\leanok
     Multiply the physical-index covariance equation by $W$ and use
     $Wu=\operatorname{diag}(\zeta_j)W$. Its $j$th row reads
-    $\zeta_j\widetilde A_j=\mu V\widetilde A_jV^\dagger$, giving the
-    displayed equation. Invertibility of $W$ reverses the calculation.
+    \begin{tnmath}
+        \[ \zeta_j\,\tn{ \tilde A : up=j } = \tn{ W : up=j \\ u \\ A } = \mu\,\tn{ & W : up=j & \\ V & A & V^\dagger } = \mu\,\tn{ V & \tilde A : up=j & V^\dagger } \]
+    \end{tnmath}
+    giving the displayed equation. Invertibility of $W$ reverses the calculation.
 \end{proof}

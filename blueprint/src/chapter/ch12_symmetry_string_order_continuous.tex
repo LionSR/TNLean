@@ -3,7 +3,10 @@
 
 The infinitesimal condition in
 \cite[lines~331--359]{PerezGarcia2008StringOrder} is
-$M(H)=[E,H\otimes\Id-\Id\otimes\overline H]=0$ for Hermitian $H$.
+$M(H)=[E,H\otimes\Id-\Id\otimes\overline H]=0$ for Hermitian $H$:
+\begin{tnmath}
+    \[ \tn{ H & A \\ - & \bar A } - \tn{ - & A \\ \bar H & \bar A } = \tn{ A & H \\ \bar A & - } - \tn{ A & - \\ \bar A & \bar H } \]
+\end{tnmath}
 Every scalar Hermitian matrix belongs to this kernel. Here an effective
 generator means $H\notin\C\Id$; as suggested by
 \cite[lines~291--296]{PerezGarcia2008StringOrder},
@@ -46,6 +49,10 @@ virtual unitaries are not all scalar yields an effective generator
         G_{(a,b),(c,e)} & =E_{(a,c),(b,e)}.
         \label{eq:symmetry_gram_realignment}
     \end{align}
+    Both are one contraction, read from above to below or from left to right:
+    \begin{tnmath}
+        \[ G_{(a,b),(c,e)} = \tn{ A : left=a, right=b \\ \bar A : left=c, right=e } = E_{(a,c),(b,e)} \]
+    \end{tnmath}
     If $H=H^\dagger$, their commutators satisfy
     \begin{align}
         [L_H,G]_{(a,b),(c,e)} & =[L_H,E]_{(a,c),(b,e)}.
@@ -93,7 +100,10 @@ virtual unitaries are not all scalar yields an effective generator
     If $H=H^\dagger$, then $L_H=L_H^\dagger$ and
     $(L_HF)_{(a,b),i}=(HA^i-A^iH)_{ab}$.
     Hence $FK_0=L_HF$ implies
-    $\sum_j(K_0^{\top})_{ij}A^j=HA^i-A^iH$ for every $i$.
+    $\sum_j(K_0^{\top})_{ij}A^j=HA^i-A^iH$ for every $i$:
+    \begin{tnmath}
+        \[ \tn{ K_0^\top \\ A } = \tn{ H & A } - \tn{ A & H } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The first identity in (\ref{eq:symmetry_row_actions}) is matrix
@@ -119,33 +129,13 @@ virtual unitaries are not all scalar yields an effective generator
         \label{eq:symmetry_continuous_covariance}
     \end{align}
     where $u(t)=e^{itK}$ and $V(t)=e^{itH}$. Both paths are continuous
-    unitary representations of $(\R,+)$.
+    unitary representations of $(\R,+)$:
+    \begin{tnmath}
+        \[ \tn{ K : gate, yellow \\ A } = \tn{ H & A } - \tn{ A & H } \qquad\qquad \tn{ u(t) \\ A } = \tn{ V(t) & A & V(t)^\dagger } \]
+    \end{tnmath}
     The construction allows arbitrary linear dependence among the $A^i$.
 
-    The physical operation $u(t)$ on the open physical leg equals the two
-    virtual operations $V(t)$ and $V(t)^\dagger$:
-    % Formula/source: (eq:symmetry_continuous_covariance), the exponential
-    % specialization of C1 in Papers/0802.0447/StringOrder-v10.tex,
-    % lines 331--359: sum_j u(t)_{ij} A^j = V(t) A^i V(t)^dagger.
-    % Ink-to-index map: i is open above u(t) on the left and above A on
-    % the right. The physical bond u(t)--A sums j. The west/east outer
-    % legs carry the free matrix indices a,b on each side.
-    % Contracted legs: one physical bond on the left; the two virtual
-    % gauge bonds on the right. Both sides are rank-three local tensors.
-    % Boundary signature: virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0 on both sides.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={op,ket}, cols=1]
-            \tn[species=operator, label pos=w, ports={90:physical:$i$}]{u(t)} \\
-            \tn[label pos=s, ports={180:virtual, 0:virtual}]{A}
-        \end{tenkz}
-        =
-        \begin{tenkz}[boundary=open]
-            \tn[skin=ring]{V(t)} & \tn[ports={90:physical:$i$}]{A} &
-            \tn[skin=ring]{V(t)^\dagger}
-        \end{tenkz}.
-    \end{tenkzequation}
+
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:row_transfer_gram_realignment,thm:row_physical_virtual_actions}
@@ -193,12 +183,10 @@ virtual unitaries are not all scalar yields an effective generator
     Neither $H$ nor $\Lambda$ needs to be Hermitian for this assertion.
 \end{lemma}
 \begin{proof}\leanok
-    Multiplying each commutator by $(A^i)^\dagger$ and summing gives
-    \begin{align}
-        H-\E_A(H)
-         & =\sum_i(HA^i-A^iH)(A^i)^\dagger=c\Id.
-        \notag
-    \end{align}
+    Multiplying each commutator by $(A^i)^\dagger$ and summing gives $H-\E_A(H)=c\Id$:
+    \begin{tnmath}
+        \[ H-\E_A(H) = \tn{ H & A & ) \\ - & \bar A & } - \tn{ A & H) \\ \bar A & } = c\,\tn{ A & ) \\ \bar A & } = c\,\tn{ ) } \]
+    \end{tnmath}
     Stationarity implies $\tr(\Lambda\E_A(H))=\tr(\Lambda H)$.
     Taking the $\Lambda$-weighted trace therefore gives $0=c\tr\Lambda=c$.
     Hence $H$ is fixed by $\E_A$ and is scalar by hypothesis.
@@ -225,6 +213,14 @@ virtual unitaries are not all scalar yields an effective generator
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:physical_string_phase_retaining_asymptotics}
+    In $S_N=S_N(\Id,\Id,u)$ only the two virtual unitaries at the ends of the string remain:
+    \begin{tnmath}
+        \begin{align*}
+            S_N & = \tn{ (\Lambda : tall=3 & A & A & \cdots & A & A & ) : tall=3 \\ & | & u & \cdots & u & | & \\ & \bar A & \bar A & \cdots & \bar A & \bar A & } \\
+             & = \tn{ (\Lambda & A & V & A & \cdots & A & V^\dagger & A & ) \\ & \bar A & - & \bar A & \cdots & \bar A & - & \bar A & }
+                \longrightarrow \tn[trace]{ \Lambda & V }\;\tn[trace]{ \Lambda & V^\dagger }
+        \end{align*}
+    \end{tnmath}
     Applying Lemma~\ref{thm:physical_string_phase_retaining_asymptotics}
     with $x=y=\Id$ and phase $\mu=1$ gives the asymptotics. Since $\E_1=\E_A$,
     unitality and stationarity give
@@ -310,7 +306,11 @@ virtual unitaries are not all scalar yields an effective generator
     \uses{def:row_kraus_generator}
     If $u$ and $V$ are unitary, $|\mu|=1$, and
     $\sum_ju_{ij}A^j=\mu VA^iV^\dagger$ for every $i$, then
-    $[V\otimes\overline V,E]=0$.
+    $[V\otimes\overline V,E]=0$:
+    \begin{tnmath}
+        \[ \tn{ u \\ A } = \mu\,\tn{ V & A & V^\dagger } \qquad\Longrightarrow\qquad
+            \tn{ V & A \\ \bar V & \bar A } = \tn{ A & V \\ \bar A & \bar V } \]
+    \end{tnmath}
     Let $V_n\to\Id$ be nonscalar unitary matrices with
     $[V_n\otimes\overline{V_n},E]=0$. Then there is a Hermitian
     $H\notin\C\Id$ with $[L_H,E]=0$.
