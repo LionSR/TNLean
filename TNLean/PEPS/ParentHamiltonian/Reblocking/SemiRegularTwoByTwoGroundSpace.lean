@@ -234,28 +234,25 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
   have hKL : ∀ x ∈ Gf, Matrix.toEuclideanLin M x ∈ L ∧
       Matrix.toEuclideanLin Mᴴ (Matrix.toEuclideanLin M x) = x := by
     intro x hx; rw [show Gf = _ from hGf] at hx
-    refine Submodule.span_induction ?_ ⟨by simp, by simp⟩
-      (fun u v _ _ hu hv ↦ ⟨by rw [map_add]; exact L.add_mem hu.1 hv.1,
-        by rw [map_add, map_add, hu.2, hv.2]⟩)
-      (fun c u _ hu ↦ ⟨by rw [map_smul]; exact L.smul_mem c hu.1,
-        by rw [map_smul, map_smul, hu.2]⟩) hx
-    rintro _ ⟨p, rfl⟩
-    refine ⟨?_, ?_⟩
-    · rw [(hcl_e p.val.1 p.val.2).1]
+    refine ⟨(Submodule.span_le.mpr ?_ : _ ≤ L.comap (Matrix.toEuclideanLin M)) hx,
+      LinearMap.eqOn_span' (f := Matrix.toEuclideanLin Mᴴ ∘ₗ Matrix.toEuclideanLin M)
+        (g := LinearMap.id) ?_ hx⟩ <;>
+      rintro _ ⟨p, rfl⟩
+    · change Matrix.toEuclideanLin M _ ∈ L
+      rw [(hcl_e p.val.1 p.val.2).1]
       exact L.smul_mem _
         ⟨_, by rw [show Gc = _ from hGc]; exact Submodule.subset_span ⟨p, rfl⟩, rfl⟩
-    · rw [(hcl_e p.val.1 p.val.2).1, map_smul, (hcl_e p.val.1 p.val.2).2, smul_smul,
-        mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]
+    · change Matrix.toEuclideanLin Mᴴ (Matrix.toEuclideanLin M _) = _
+      rw [(hcl_e p.val.1 p.val.2).1, map_smul, (hcl_e p.val.1 p.val.2).2, smul_smul,
+        mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hRpos.ne'), one_smul]; rfl
   have hLK : ∀ y ∈ L, Matrix.toEuclideanLin Mᴴ y ∈ Gf ∧
       Matrix.toEuclideanLin M (Matrix.toEuclideanLin Mᴴ y) = y := by
     rintro _ ⟨y, hy, rfl⟩; rw [show Gc = _ from hGc] at hy
-    refine Submodule.span_induction ?_ ⟨by simp, by simp⟩
-      (fun u v _ _ hu hv ↦ ⟨by rw [map_add, map_add]; exact Gf.add_mem hu.1 hv.1,
-        by rw [map_add, map_add, map_add, hu.2, hv.2]⟩)
-      (fun c u _ hu ↦ ⟨by rw [map_smul, map_smul]; exact Gf.smul_mem c hu.1,
-        by rw [map_smul, map_smul, map_smul, hu.2]⟩) hy
-    rintro _ ⟨p, rfl⟩
-    refine ⟨?_, ?_⟩
+    refine ⟨(Submodule.span_le.mpr ?_ :
+        _ ≤ Gf.comap (Matrix.toEuclideanLin Mᴴ ∘ₗ physicalStateProductRight Ω)) hy,
+      LinearMap.eqOn_span' (f := Matrix.toEuclideanLin M ∘ₗ Matrix.toEuclideanLin Mᴴ ∘ₗ
+        physicalStateProductRight Ω) (g := physicalStateProductRight Ω) ?_ hy⟩ <;>
+      rintro _ ⟨p, rfl⟩
     · change Matrix.toEuclideanLin Mᴴ (physicalStateProduct _ Ω) ∈ Gf
       rw [(hcl_e p.val.1 p.val.2).2]
       exact Gf.smul_mem _ (by rw [show Gf = _ from hGf]; exact Submodule.subset_span ⟨p, rfl⟩)

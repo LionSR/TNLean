@@ -1844,8 +1844,7 @@ In the pictures of this section $e$ is the vector $\ket{e(x)}$ of $r$ sites with
     \end{align}
     where $e(x)$ occupies the last $r$ sites. If $r\ge2$, there are $K_0,K_1$,
     depending only on $d$ and $r$, such that $U$ is a product of at most
-    $K_0+(n-r)K_1$ gates on two neighbouring sites; one may take
-    $K_0=K_1=12\,(d^{r+1})^5$.
+    $K_0+(n-r)K_1$ gates on two neighbouring sites.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -1875,7 +1874,8 @@ In the pictures of this section $e$ is the vector $\ket{e(x)}$ of $r$ sites with
     chain. A unitary $Z$ on the last $r$ sites acts inside the window of
     the new unitary, so their product is one gate; if $n=r$, the whole
     product acts on the $r+1$ sites of the chain and is one gate. The count
-    of two-site gates follows from Theorem~\cite[``Gates on windows through neighbouring gates'']{QICLean2026Blueprint}.
+    of two-site gates follows from Theorem~\cite[``Gates on windows through neighbouring gates'']{QICLean2026Blueprint},
+    with $K_0=K_1=12\,(d^{r+1})^5$.
 \end{proof}
 
 \begin{lemma}[Exact preparation by gates on $k+1$ consecutive sites]

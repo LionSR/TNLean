@@ -254,62 +254,6 @@ at most $\mu$ labels share any anchor.
     which transports these four identities to~(\ref{eq:al_schmidt_bell_energy})--(\ref{eq:al_schmidt_bell_invariance}).
 \end{proof}
 
-\begin{lemma}[One physical label sequence for the rough lower comparison]
-    \label{thm:al_global_schmidt_bell_rough_lower}
-    \lean{ManyBody.exists_global_schmidtBellPrevector_rough_lower}
-    \leanok
-    \uses{thm:al_global_schmidt_bell_prevector}
-    In the setting of Lemma~\ref{thm:al_global_schmidt_bell_prevector},
-    suppose $H-EI\ge\gamma(I-|\Omega\rangle\langle\Omega|)$ with $\gamma>0$, and
-    let $\lambda_k,\xi_k$ be given by
-    Lemma~\ref{thm:al_global_schmidt_bell_prevector}. With $S'=S(\rho)$ and
-    $\varepsilon_k=-2(\log\dim\lambda_k-kS')$, we have
-    $2kS'-\varepsilon_k=2\log\dim\lambda_k$ and $\varepsilon_k/k\to0$.
-
-    Fix $K\ge8$, $a=4/K$, and $t=2/K$. There are constants $c,C_f\ge0$ such that
-    for any isometry $Z$ with $Z^*Z=I$ and $ZZ^*=P_{\mathrm{sym}}$, any regions
-    $Q_{jg},Y_{jg}\subseteq V$ ($0\le g<K$) satisfying
-    $Q_{jg}\cap Y_{jg}=\varnothing$ and $Q_{jg}\cup Y_{jg}\subseteq Q_{j'h}$ for
-    $g<h$, with $L_{jg}=Q_{jg}\cup\{C\}$,
-    $F_{jg}=(V\setminus(Q_{jg}\cup Y_{jg}))\cup\{R\}$, replica metric $W$ at
-    parameter $t$, and any iterated weighted geometric mean $T$, setting
-    \begin{align}
-        A_{jg}    & =(W_{L_{jg}}^{-1}W_{F_{jg}}^{-1}W_{Y_{jg}})^2,
-        \qquad B_{jg}=Z^*A_{jg}Z,
-        \notag                                                              \\
-        M_k       & =\prod_{g=0}^{K-1}T(B_{\cdot g}),
-        \qquad w_k=M_k^{-1/4}Z^*\xi_k,
-        \label{eq:al_rough_lower_ops}                                       \\
-        \varphi_k & =\frac{w_k}{\|w_k\|},\qquad v_k=Z\varphi_k,
-        \qquad\delta_k
-        =\frac{\langle v_k,(\overline H_k\otimes I)v_k\rangle-E}{\gamma},
-        \notag                                                              \\
-        r_k       & =\log(k+1)+c\log(k+2)+a\varepsilon_k,
-        \notag                                                              \\
-        R_k       & =\frac K{2k}\bigl(2|r_k|+C_f\log(k+2)+2\log2+\log(3/2)\bigr),
-        \label{eq:al_rough_lower_remainder}
-    \end{align}
-    gives $R_k\to0$ (independently of $Z,Q_{jg},Y_{jg},T$), and for every $k>0$
-    and $0<\tau\le1/2$, $w_k\ne0$, $\|v_k\|=1$, $\delta_k\ge0$, and
-    \begin{align}
-        4S'-6\left(\tau\log d+\frac{h(\tau)}a\right)
-        -3\frac{\delta_k}{\tau}\max(0,2S')-R_k
-        \le-\frac{\log\|w_k\|^2}{k}
-        \label{eq:al_rough_lower_bound}
-    \end{align}
-    \cite[Section~8]{OpenAI2026AreaLaw}. Choosing a scan point and identifying
-    its regions and geometric mean remain separate assertions.
-\end{lemma}
-\begin{proof}\leanok
-    Take $\lambda_k$ and $\xi_k$ from
-    Lemma~\ref{thm:al_global_schmidt_bell_prevector}. Since $z>0$, $d>0$. The
-    identities~(\ref{eq:al_schmidt_bell_invariance}) verify the rough lower
-    comparison hypotheses at $t=2/K$ and exponent $1/4$, and the coefficient-$3$
-    estimate applied to $v_k$ and $\delta_k$ gives~(\ref{eq:al_rough_lower_bound}).
-    Finally, $\varepsilon_k/k\to0$ by~(\ref{eq:al_schmidt_bell_asymptotics}), so
-    $R_k\to0$ by~(\ref{eq:al_rough_lower_remainder}).
-\end{proof}
-
 For $X\subseteq S_0$, let $b_X$ be the number of edges crossing $X$, let
 $\mathcal C_X=\{i:\widetilde X_i\cap X\ne\varnothing\text{ and }\widetilde X_i\cap X^c\ne\varnothing\}$,
 and set $d_i=q^{|\widetilde X_i|}$ and
