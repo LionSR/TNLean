@@ -2117,6 +2117,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.RepS3SingleBlo
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClassification
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.OnSite.GInjective
+public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist

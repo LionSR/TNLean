@@ -666,3 +666,60 @@ establishes non-triviality of the class.
         class} when $[\omega]\neq 0$ in $H^2(G,\C^{\times})$.
 \end{definition}
 
+
+\subsection{The gauge field tensor}
+
+\begin{definition}[Gauge field tensor]\label{def:gauge_field_tensor}
+    \lean{MPSTensor.gaugeFieldTensor, MPSTensor.gaugeFieldTensor_apply,
+        MPSTensor.gaugedTensor}
+    \leanok
+    \uses{def:mps_tensor,def:twisted_tensor}
+    Let $G$ be a finite group. The gauge field tensor has physical and bond indices in $G$ and the
+    matrices
+    \begin{align}
+        E^{h} & =\sum_{a\in G}\ketbra{a}{ah}=\sum_{a^{-1}b=h}\ketbra{a}{b}
+        \notag
+    \end{align}
+    \cite[Section~III.A, ``Gauge symmetries'']{Cirac2021Matrix}. Let $U$ be a representation of $G$ on
+    the physical space of a tensor $A$. The coupled tensor has physical index $(i,h)$ and the matrices
+    \begin{align}
+        K^{(i,h)} & =\sum_{a\in G}\Bigl(\sum_jU_{a^{-1}}^{ij}A^j\Bigr)\otimes\ketbra{a}{ah}.
+        \notag
+    \end{align}
+\end{definition}
+
+\begin{theorem}[Lifting a global symmetry to a local one]\label{thm:gauge_field_tensor}
+    \lean{MPSTensor.gaugeFieldTensor_one, MPSTensor.gaugeFieldTensor_mul,
+        MPSTensor.coeff_gaugeFieldTensor, MPSTensor.mpv_gaugeFieldTensor_eq_sum_addChar,
+        MPSTensor.gaugedTensor_mul_right, MPSTensor.sum_smul_gaugedTensor,
+        MPSTensor.sum_mul_coeff_gaugedTensor, MPSTensor.IsOnSiteSymmetric.mpv_gaugedTensor_one}
+    \leanok
+    \uses{def:gauge_field_tensor,def:on_site_symmetric}
+    \begin{enumerate}
+        \item $E^{gh}=E^gE^h$ and $E^1=\Id$. Hence the left and right translations of the physical
+              index are right translations of the left and right bond index.
+        \item On a ring the coefficient of $(h_1,\dots,h_N)$ is $|G|$ if $h_1\cdots h_N=1$ and
+              $0$ otherwise. If $G$ is Abelian, the coefficient is
+              $\sum_\chi\prod_{n}\chi(h_n)$, with the sum over the characters of $G$: this is the
+              GHZ state in the basis of characters.
+        \item The coupled state is invariant under the action of $U_g$ on the matter of any site after
+              the first, together with $h\mapsto g^{-1}h$ on the gauge field after this site and
+              $h\mapsto hg$ on the gauge field before it. No symmetry of $A$ is required.
+        \item If the state of $A$ is invariant under $U_g^{\otimes N}$ for all $g$, the coupled state
+              with all $h_n=1$ is $|G|$ times the state of $A$.
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof}\leanok
+    The first item is $(ag)h=a(gh)$. It gives $E^{h_1}\cdots E^{h_N}=E^{h_1\cdots h_N}$, whose trace
+    is the number of $a$ with $a=ah_1\cdots h_N$; the Abelian formula is the orthogonality of
+    characters. For the third item,
+    \begin{align}
+        K^{(i,hg)}                       & =K^{(i,h)}(\Id\otimes E^g),       &
+        \sum_{j'}U_g^{jj'}K^{(j',g^{-1}k)} & =(\Id\otimes E^{g^{-1}})K^{(j,k)},
+        \notag
+    \end{align}
+    because $U_gU_{a^{-1}}=U_{(ag^{-1})^{-1}}$. The two factors on the common bond cancel. For $h=1$
+    the matrices of the coupled tensor are block diagonal with blocks $\sum_jU_{a^{-1}}^{ij}A^j$, and
+    the state of each block is the state of $A$.
+\end{proof}
