@@ -423,23 +423,14 @@ private theorem commute_truncZ_of_subset_or_disjoint [NeZero N] {I B : Finset (F
     (hBI : B ⊆ I ∨ Disjoint B I) :
     Commute A (truncZOp N I) := by
   rcases hBI with hsub | hdisj
-  · have hfac : mpo (combinedFamily.tensor zmod2SqGenZ) N = truncZOp N I * truncZOp N Iᶜ := by
-      rw [← truncZOp_univ, truncZOp, truncZOp, truncZOp, Matrix.diagonal_mul_diagonal]
-      congr 1; funext σ; exact (Finset.prod_mul_prod_compl I _).symm
-    have hAc : Commute A (truncZOp N Iᶜ) :=
-      commute_of_mem_supportedOperators_of_disjoint hA (truncZOp_mem_supportedOperators Iᶜ)
-        (Disjoint.mono_left hsub disjoint_compl_right)
-    have hmul : A * (truncZOp N I * truncZOp N Iᶜ) = (truncZOp N I * truncZOp N Iᶜ) * A := by
-      rw [← hfac]; exact hZ.eq
-    calc A * truncZOp N I
-        = A * truncZOp N I * (truncZOp N Iᶜ * truncZOp N Iᶜ) := by
-            rw [truncZOp_mul_self, Matrix.mul_one]
-      _ = A * (truncZOp N I * truncZOp N Iᶜ) * truncZOp N Iᶜ := by simp only [Matrix.mul_assoc]
-      _ = (truncZOp N I * truncZOp N Iᶜ) * A * truncZOp N Iᶜ := by rw [hmul]
-      _ = truncZOp N I * (truncZOp N Iᶜ * A) * truncZOp N Iᶜ := by simp only [Matrix.mul_assoc]
-      _ = truncZOp N I * (A * truncZOp N Iᶜ) * truncZOp N Iᶜ := by rw [hAc.eq]
-      _ = truncZOp N I * A * (truncZOp N Iᶜ * truncZOp N Iᶜ) := by simp only [Matrix.mul_assoc]
-      _ = truncZOp N I * A := by rw [truncZOp_mul_self, Matrix.mul_one]
+  · have hfac : truncZOp N I = mpo (combinedFamily.tensor zmod2SqGenZ) N * truncZOp N Iᶜ := by
+      have h : truncZOp N Finset.univ = truncZOp N I * truncZOp N Iᶜ := by
+        rw [truncZOp, truncZOp, truncZOp, Matrix.diagonal_mul_diagonal]
+        congr 1; funext σ; exact (Finset.prod_mul_prod_compl I _).symm
+      rw [← truncZOp_univ, h, Matrix.mul_assoc, truncZOp_mul_self, Matrix.mul_one]
+    rw [hfac]
+    exact hZ.mul_right (commute_of_mem_supportedOperators_of_disjoint hA
+      (truncZOp_mem_supportedOperators Iᶜ) (Disjoint.mono_left hsub disjoint_compl_right))
   · exact commute_of_mem_supportedOperators_of_disjoint hA
       (truncZOp_mem_supportedOperators I) hdisj
 
@@ -482,6 +473,21 @@ theorem graphNeighborhood_singleton_subset_ringArc [NeZero N] {x W : ℕ}
     rw [hmd, fin_add_neg_natCast_val (x := ⟨x, by omega⟩) (by simpa using by omega)]
     simp; omega
 
+theorem ringArc_subset_graphNeighborhood_singleton [NeZero N] {x w L R : ℕ} (hx : x < N)
+    (hL : x ≤ L + w) (hR : R ≤ x + w) :
+    ringArc N L R ⊆ graphNeighborhood (cycleGraph N) {⟨x, hx⟩} w := by
+  intro k hk
+  have hk' := (Finset.mem_filter.mp hk).2
+  rcases le_total x k.val with h | h
+  · refine mem_graphNeighborhood_cycleGraph.mpr ⟨⟨x, hx⟩, Finset.mem_singleton_self _,
+      ((k.val - x : ℕ) : ℤ), abs_le.mpr ⟨by omega, by omega⟩, Fin.ext ?_⟩
+    rw [fin_add_natCast_val (x := ⟨x, hx⟩) (by simp; omega)]; simp; omega
+  · refine mem_graphNeighborhood_cycleGraph.mpr ⟨⟨x, hx⟩, Finset.mem_singleton_self _,
+      -((x - k.val : ℕ) : ℤ), abs_le.mpr ⟨by omega, by omega⟩, Fin.ext ?_⟩
+    rw [fin_add_neg_natCast_val (x := ⟨x, hx⟩) (by simp)]; simp; omega
+
+/-- A cell that straddles an end of the arc lies near that end: it has a point within `r` of the
+end, and all its points are within `r` of that one. -/
 private theorem straddling_cell_subset_endpoints [NeZero N] {L R r : ℕ} (hLR : L ≤ R)
     (hL : r ≤ L) (hR : R + r < N) {B : Finset (Fin N)}
     (hdiam : ∀ x ∈ B, ∀ y ∈ B, (cycleGraph N).edist x y ≤ r)
@@ -489,59 +495,38 @@ private theorem straddling_cell_subset_endpoints [NeZero N] {L R r : ℕ} (hLR :
     B ⊆ graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} (2 * r) ∨
       B ⊆ graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} (2 * r) := by
   obtain ⟨x, hx⟩ := hinter
-  rw [Finset.mem_inter] at hx
-  obtain ⟨y, hyB, hyNot⟩ := Finset.not_subset.mp hnsub
-  have hyN : y ∈ graphNeighborhood (cycleGraph N) {x} r :=
-    mem_graphNeighborhood.mpr ⟨x, Finset.mem_singleton_self x, hdiam x hx.1 y hyB⟩
-  obtain ⟨x', hx', m, hm, hyeq⟩ := mem_graphNeighborhood_cycleGraph.mp hyN
-  rw [Finset.mem_singleton.mp hx'] at hyeq
-  have hxI := (Finset.mem_filter.mp hx.2).2
-  have hyI : ¬ (L ≤ y.val ∧ y.val ≤ R) := fun h ↦
-    hyNot (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
-  have hm_bounds := abs_le.mp hm
-  have hxy_end : (cycleGraph N).edist ⟨L, by omega⟩ x ≤ r ∨
-      (cycleGraph N).edist ⟨R, by omega⟩ x ≤ r := by
-    by_cases hm0 : 0 ≤ m
-    · lift m to ℕ using hm0
-      have hxv : y.val = x.val + m := by
-        rw [hyeq, fin_add_natCast_val (by omega)]
-      right
-      have hmem : x ∈ graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} r := by
-        refine mem_graphNeighborhood_cycleGraph.mpr
-          ⟨⟨R, by omega⟩, Finset.mem_singleton_self _, -((R - x.val : ℕ) : ℤ),
-            abs_le.mpr ⟨by omega, by omega⟩, ?_⟩
-        apply Fin.ext
-        rw [fin_add_neg_natCast_val (x := ⟨R, by omega⟩) (by simp)]; simp; omega
-      obtain ⟨z, hz, hle⟩ := mem_graphNeighborhood.mp hmem
-      rwa [Finset.mem_singleton.mp hz] at hle
-    · set k : ℕ := (-m).toNat
-      have hmk : m = -(k : ℤ) := by omega
-      have hxv : y.val = x.val - k := by
-        rw [hyeq, hmk, fin_add_neg_natCast_val (by omega)]
-      left
-      have hmem : x ∈ graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} r := by
-        refine mem_graphNeighborhood_cycleGraph.mpr
-          ⟨⟨L, by omega⟩, Finset.mem_singleton_self _, ((x.val - L : ℕ) : ℤ),
-            abs_le.mpr ⟨by omega, by omega⟩, ?_⟩
-        apply Fin.ext
-        rw [fin_add_natCast_val (x := ⟨L, by omega⟩) (by simp; omega)]; simp; omega
-      obtain ⟨z, hz, hle⟩ := mem_graphNeighborhood.mp hmem
-      rwa [Finset.mem_singleton.mp hz] at hle
-  rcases hxy_end with hLx | hRx
-  · left; intro z hzB
-    refine mem_graphNeighborhood.mpr ⟨⟨L, by omega⟩, Finset.mem_singleton_self _, ?_⟩
-    calc (cycleGraph N).edist ⟨L, by omega⟩ z
-        ≤ (cycleGraph N).edist ⟨L, by omega⟩ x + (cycleGraph N).edist x z :=
-          SimpleGraph.edist_triangle
-      _ ≤ (r : ℕ∞) + (r : ℕ∞) := add_le_add hLx (hdiam x hx.1 z hzB)
-      _ = ((2 * r : ℕ) : ℕ∞) := by push_cast; ring
-  · right; intro z hzB
-    refine mem_graphNeighborhood.mpr ⟨⟨R, by omega⟩, Finset.mem_singleton_self _, ?_⟩
-    calc (cycleGraph N).edist ⟨R, by omega⟩ z
-        ≤ (cycleGraph N).edist ⟨R, by omega⟩ x + (cycleGraph N).edist x z :=
-          SimpleGraph.edist_triangle
-      _ ≤ (r : ℕ∞) + (r : ℕ∞) := add_le_add hRx (hdiam x hx.1 z hzB)
-      _ = ((2 * r : ℕ) : ℕ∞) := by push_cast; ring
+  obtain ⟨hxB, hxI⟩ := Finset.mem_inter.mp hx
+  obtain ⟨y, hyB, hyI⟩ := Finset.not_subset.mp hnsub
+  simp only [ringArc, Finset.mem_filter, Finset.mem_univ, true_and] at hxI hyI
+  have hy := (Finset.mem_filter.mp (graphNeighborhood_singleton_subset_ringArc (x := x.val)
+    (by omega) (by omega)
+    (mem_graphNeighborhood.mpr ⟨x, Finset.mem_singleton_self x, hdiam x hxB y hyB⟩))).2
+  have hend {e : ℕ} (he : e < N) (h : e ≤ x.val + r ∧ x.val ≤ e + r) :
+      B ⊆ graphNeighborhood (cycleGraph N) {⟨e, he⟩} (2 * r) := fun z hz ↦ by
+    rw [two_mul]
+    exact graphNeighborhood_graphNeighborhood_subset (mem_graphNeighborhood.mpr
+      ⟨x, ringArc_subset_graphNeighborhood_singleton he h.1 h.2
+        (Finset.mem_filter.mpr ⟨Finset.mem_univ x, le_rfl, le_rfl⟩), hdiam x hxB z hz⟩)
+  rcases Nat.lt_or_ge y.val L with h | h
+  · exact .inl (hend _ (by omega))
+  · exact .inr (hend _ (by omega))
+
+/-- Conjugation by a circuit of depth at most `T` enlarges the radius of a ball by `T * r`. -/
+theorem IsBoundedRangeGeometry.mul_mul_conjTranspose_mem_supportedOperators [NeZero N]
+    {Γ : Geometry (Fin N)} [Finite Γ.Cell] {r T m n : ℕ} (hΓ : IsBoundedRangeGeometry Γ r)
+    (c : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) (hcT : c.depth ≤ T) (hmn : m + T * r ≤ n)
+    {x : Fin N} {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+    (hA : A ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
+      (graphNeighborhood (cycleGraph N) {x} m)) :
+    c.op * A * c.opᴴ ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
+      (graphNeighborhood (cycleGraph N) {x} n) := by
+  let _ : Fintype Γ.Cell := Fintype.ofFinite Γ.Cell
+  have h := c.adjoint.conjTranspose_mul_mul_mem_supportedOperators hΓ.cost_pos
+    (c.depth_adjoint.trans_le hcT) hA
+  rw [c.op_adjoint, Matrix.conjTranspose_conjTranspose] at h
+  exact supportedOperators_mono (((hΓ.iterate_neighbourhood_subset _ T).trans
+    graphNeighborhood_graphNeighborhood_subset).trans
+      (graphNeighborhood_mono (cycleGraph N) {x} hmn)) h
 
 private theorem truncZ_conj_mem_supportedOperators (I D : Finset (Fin N))
     {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
@@ -557,30 +542,62 @@ private theorem truncZ_conj_mem_supportedOperators (I D : Finset (Fin N))
   have hcomm : Commute A (truncZOp N (I \ D)) :=
     commute_of_mem_supportedOperators_of_disjoint hA (truncZOp_mem_supportedOperators _)
       Finset.disjoint_sdiff
-  have hd : Commute (truncZOp N (I \ D)) (truncZOp N (I ∩ D)) :=
-    commute_of_mem_supportedOperators_of_disjoint
-      (truncZOp_mem_supportedOperators _) (truncZOp_mem_supportedOperators _) hd_is.symm
   have heq : truncZOp N I * A * truncZOp N I = truncZOp N (I ∩ D) * A * truncZOp N (I ∩ D) := by
-    rw [hsplit]
-    calc truncZOp N (I ∩ D) * truncZOp N (I \ D) * A *
-            (truncZOp N (I ∩ D) * truncZOp N (I \ D))
-        = truncZOp N (I ∩ D) * (truncZOp N (I \ D) * A) *
-            truncZOp N (I ∩ D) * truncZOp N (I \ D) := by simp only [Matrix.mul_assoc]
-      _ = truncZOp N (I ∩ D) * (A * truncZOp N (I \ D)) *
-            truncZOp N (I ∩ D) * truncZOp N (I \ D) := by rw [hcomm.symm.eq]
-      _ = truncZOp N (I ∩ D) * A * (truncZOp N (I \ D) * truncZOp N (I ∩ D)) *
-            truncZOp N (I \ D) := by simp only [Matrix.mul_assoc]
-      _ = truncZOp N (I ∩ D) * A * (truncZOp N (I ∩ D) * truncZOp N (I \ D)) *
-            truncZOp N (I \ D) := by rw [hd.eq]
-      _ = truncZOp N (I ∩ D) * A * truncZOp N (I ∩ D) *
-            (truncZOp N (I \ D) * truncZOp N (I \ D)) := by simp only [Matrix.mul_assoc]
-      _ = truncZOp N (I ∩ D) * A * truncZOp N (I ∩ D) := by
-          rw [truncZOp_mul_self, Matrix.mul_one]
+    have hd : Commute (truncZOp N (I ∩ D)) (truncZOp N (I \ D)) :=
+      commute_of_mem_supportedOperators_of_disjoint
+        (truncZOp_mem_supportedOperators _) (truncZOp_mem_supportedOperators _) hd_is
+    have hA' : truncZOp N (I \ D) * A * truncZOp N (I \ D) = A := by
+      rw [← hcomm.eq, Matrix.mul_assoc, truncZOp_mul_self, Matrix.mul_one]
+    calc truncZOp N I * A * truncZOp N I
+        = truncZOp N (I ∩ D) * (truncZOp N (I \ D) * A * truncZOp N (I \ D)) *
+            truncZOp N (I ∩ D) := by
+          nth_rw 2 [hsplit]
+          rw [hd.eq, hsplit]
+          simp only [Matrix.mul_assoc]
+      _ = _ := by rw [hA']
   rw [heq]
   have hID : truncZOp N (I ∩ D) ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) D :=
     supportedOperators_mono Finset.inter_subset_right (truncZOp_mem_supportedOperators _)
   exact (supportedOperators _ D).mul_mem ((supportedOperators _ D).mul_mem hID hA) hID
 
+/-- The unitaries supported on `D` that commute with the combined symmetry operators. -/
+private def symmetricOps [NeZero N] (D : Finset (Fin N)) :
+    Submonoid (Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ) where
+  carrier := {K | K ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
+    K ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) D ∧
+      ∀ g, Commute K (mpo (combinedFamily.tensor g) N)}
+  one_mem' := ⟨one_mem _, one_mem _, fun _ ↦ Commute.one_left _⟩
+  mul_mem' h h' := ⟨mul_mem h.1 h'.1, mul_mem h.2.1 h'.2.1, fun g ↦ (h.2.2 g).mul_left (h'.2.2 g)⟩
+
+private theorem symmetricOps_mono [NeZero N] {D D' : Finset (Fin N)} (h : D ⊆ D') :
+    symmetricOps D ≤ symmetricOps D' :=
+  fun _ hK ↦ ⟨hK.1, supportedOperators_mono h hK.2.1, hK.2.2⟩
+
+private theorem commute_of_mem_symmetricOps [NeZero N] {D D' : Finset (Fin N)} (h : Disjoint D D')
+    {A B : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} (hA : A ∈ symmetricOps D)
+    (hB : B ∈ symmetricOps D') : Commute A B :=
+  commute_of_mem_supportedOperators_of_disjoint hA.2.1 hB.2.1 h
+
+private theorem conjTranspose_mem_symmetricOps [NeZero N] {D : Finset (Fin N)}
+    {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} (hA : A ∈ symmetricOps D) :
+    Aᴴ ∈ symmetricOps D :=
+  ⟨conjTranspose_mem_unitaryGroup hA.1, star_mem hA.2.1, fun g ↦
+    commute_conjTranspose_of_selfAdj (hA.2.2 g) (mpo_combinedFamily_conjTranspose g)⟩
+
+/-- The group commutator of the string with a symmetric unitary stays in the same region. -/
+private theorem truncZ_commutator_mem_symmetricOps [NeZero N] (I : Finset (Fin N))
+    {D : Finset (Fin N)} {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+    (hA : A ∈ symmetricOps D) :
+    truncZOp N I * A * truncZOp N I * Aᴴ ∈ symmetricOps D := by
+  have hZ : truncZOp N I ∈ unitaryGroup (Fin N → Fin 2) ℂ := by
+    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, truncZOp_conjTranspose]
+    exact truncZOp_mul_self I
+  exact mul_mem ⟨mul_mem (mul_mem hZ hA.1) hZ, truncZ_conj_mem_supportedOperators I D hA.2.1,
+    fun g ↦ ((truncZOp_commute_mpo_combinedFamily I g).mul_left (hA.2.2 g)).mul_left
+      (truncZOp_commute_mpo_combinedFamily I g)⟩ (conjTranspose_mem_symmetricOps hA)
+
+/-- Moving the string through one layer produces one symmetric unitary near each end: only the gates
+that straddle an end fail to commute with the string. -/
 private theorem layer_truncZ_commutator_factor [NeZero N] {Γ : Geometry (Fin N)}
     {r L R : ℕ} (hΓ : IsBoundedRangeGeometry Γ r) (hLR : L ≤ R)
     (hL : r ≤ L) (hR : R + r < N)
@@ -590,18 +607,10 @@ private theorem layer_truncZ_commutator_factor [NeZero N] {Γ : Geometry (Fin N)
     (hU : lay.Forall KrausGate.ev KrausFamily.IsUnitary)
     (hsym : IsLocallySymmetricLayer (fun g ↦ mpo (combinedFamily.tensor g) N) lay)
     (i : lay.Index) :
-    ∃ K_L K_R : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ,
-      K_L ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
-      K_R ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
-      K_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-        (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} (2 * r)) ∧
-      K_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-        (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} (2 * r)) ∧
-      (∀ g, Commute K_L (mpo (combinedFamily.tensor g) N)) ∧
-      (∀ g, Commute K_R (mpo (combinedFamily.tensor g) N)) ∧
-      (lay.kraus KrausGate.ev i)ᴴ * truncZOp N (ringArc N L R) *
-          lay.kraus KrausGate.ev i =
-        K_L * K_R * truncZOp N (ringArc N L R) := by
+    ∃ K_L ∈ symmetricOps (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} (2 * r)),
+      ∃ K_R ∈ symmetricOps (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} (2 * r)),
+        truncZOp N (ringArc N L R) * lay.kraus KrausGate.ev i =
+          K_L * K_R * lay.kraus KrausGate.ev i * truncZOp N (ringArc N L R) := by
   classical
   set I := ringArc N L R
   set D_L := graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} (2 * r)
@@ -612,26 +621,27 @@ private theorem layer_truncZ_commutator_factor [NeZero N] {Γ : Geometry (Fin N)
     (lay.region β ∩ I).Nonempty ∧ ¬ lay.region β ⊆ I ∧ ¬ lay.region β ⊆ D_L
   let s_C : Finset lay.Block := Finset.univ.filter fun β ↦
     lay.region β ⊆ I ∨ Disjoint (lay.region β) I
-  have hpart : Finset.univ = s_C ∪ (s_L ∪ s_R) := by
+  have hpart : Finset.univ = s_L ∪ (s_R ∪ s_C) := by
     ext β
     simp only [Finset.mem_univ, Finset.mem_union, Finset.mem_filter, true_and, true_iff, s_C, s_L,
       s_R]
     by_cases h1 : (lay.region β ∩ I).Nonempty
     · by_cases h2 : lay.region β ⊆ I
-      · exact Or.inl (Or.inl h2)
+      · exact Or.inr (Or.inr (Or.inl h2))
       · by_cases h3 : lay.region β ⊆ D_L
+        · exact Or.inl ⟨h1, h2, h3⟩
         · exact Or.inr (Or.inl ⟨h1, h2, h3⟩)
-        · exact Or.inr (Or.inr ⟨h1, h2, h3⟩)
     · rw [Finset.not_nonempty_iff_eq_empty, ← Finset.disjoint_iff_inter_eq_empty] at h1
-      exact Or.inl (Or.inr h1)
-  have hd_LR : Disjoint s_L s_R := Finset.disjoint_left.mpr fun β h1 h2 ↦
-    (Finset.mem_filter.mp h2).2.2.2 (Finset.mem_filter.mp h1).2.2.2
-  have hd_C : Disjoint s_C (s_L ∪ s_R) := Finset.disjoint_left.mpr fun β hC hLR' ↦ by
-    rcases (Finset.mem_filter.mp hC).2 with hsub | hdisj
-    · rcases Finset.mem_union.mp hLR' with h | h <;> exact (Finset.mem_filter.mp h).2.2.1 hsub
-    · rcases Finset.mem_union.mp hLR' with h | h <;>
-        exact (Finset.disjoint_iff_inter_eq_empty.mp hdisj ▸
-          (Finset.mem_filter.mp h).2.1).ne_empty rfl
+      exact Or.inr (Or.inr (Or.inr h1))
+  have hdC : ∀ β ∈ s_C, β ∉ s_L ∧ β ∉ s_R := fun β hC ↦ by
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, s_C, s_L, s_R,
+      Finset.disjoint_iff_inter_eq_empty] at hC ⊢
+    rcases hC with h | h <;> simp [h]
+  have hd_L : Disjoint s_L (s_R ∪ s_C) := Finset.disjoint_left.mpr fun β h1 h2 ↦
+    (Finset.mem_union.mp h2).elim
+      (fun h2 ↦ (Finset.mem_filter.mp h2).2.2.2 (Finset.mem_filter.mp h1).2.2.2)
+      fun h2 ↦ (hdC β h2).1 h1
+  have hd_R : Disjoint s_R s_C := Finset.disjoint_right.mpr fun β h ↦ (hdC β h).2
   have hsR_sub : s_R.biUnion lay.region ⊆ D_R := by
     intro v hv
     obtain ⟨β, hβ, hvβ⟩ := Finset.mem_biUnion.mp hv
@@ -649,74 +659,38 @@ private theorem layer_truncZ_commutator_factor [NeZero N] {Γ : Geometry (Fin N)
   have hsL_sub : s_L.biUnion lay.region ⊆ D_L := fun v hv ↦ by
     obtain ⟨β, hβ, hvβ⟩ := Finset.mem_biUnion.mp hv
     exact (Finset.mem_filter.mp hβ).2.2.2 hvβ
-  set U_C := layerBlockProd lay i s_C
   set U_L := layerBlockProd lay i s_L
   set U_R := layerBlockProd lay i s_R
-  have hL_eq : lay.kraus KrausGate.ev i = U_C * (U_L * U_R) := by
-    rw [← layerBlockProd_univ, hpart, layerBlockProd_union _ _ hd_C,
-      layerBlockProd_union _ _ hd_LR]
-  have hUC_u := layerBlockProd_mem_unitaryGroup hU i s_C
-  have hUL_u := layerBlockProd_mem_unitaryGroup hU i s_L
-  have hUR_u := layerBlockProd_mem_unitaryGroup hU i s_R
-  have hUL_supp : U_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) D_L :=
-    supportedOperators_mono hsL_sub (layerBlockProd_mem_supportedOperators lay i s_L)
-  have hUR_supp : U_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2) D_R :=
-    supportedOperators_mono hsR_sub (layerBlockProd_mem_supportedOperators lay i s_R)
-  have hUC_comm_Z : Commute U_C (truncZOp N I) :=
+  set U_C := layerBlockProd lay i s_C
+  have hmem (s : Finset lay.Block) {D : Finset (Fin N)} (hs : s.biUnion lay.region ⊆ D) :
+      layerBlockProd lay i s ∈ symmetricOps D :=
+    ⟨layerBlockProd_mem_unitaryGroup hU i s,
+      supportedOperators_mono hs (layerBlockProd_mem_supportedOperators lay i s),
+      fun g ↦ layerBlockProd_commute i s fun β _ ↦ hsym β (lay.indexEquiv i β) g⟩
+  have hUL : U_L ∈ symmetricOps D_L := hmem s_L hsL_sub
+  have hUR : U_R ∈ symmetricOps D_R := hmem s_R hsR_sub
+  have hUC : Commute U_C (truncZOp N I) :=
     layerBlockProd_commute i s_C fun β hβ ↦
       commute_truncZ_of_subset_or_disjoint (place_mem_supportedOperators _)
         (hsym β (lay.indexEquiv i β) zmod2SqGenZ) (Finset.mem_filter.mp hβ).2
-  have hcomm_LR : Commute U_L U_R :=
-    commute_of_mem_supportedOperators_of_disjoint hUL_supp hUR_supp hsep
-  have hZ_u : truncZOp N I ∈ unitaryGroup (Fin N → Fin 2) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, truncZOp_conjTranspose]
-    exact truncZOp_mul_self I
-  let K_L := U_Lᴴ * (truncZOp N I * U_L * truncZOp N I)
-  let K_R := U_Rᴴ * (truncZOp N I * U_R * truncZOp N I)
-  have hK_sym (s : Finset lay.Block) (g : Multiplicative (ZMod 2 × ZMod 2)) :
-      Commute ((layerBlockProd lay i s)ᴴ * (truncZOp N I * layerBlockProd lay i s * truncZOp N I))
-        (mpo (combinedFamily.tensor g) N) := by
-    have hs : Commute (layerBlockProd lay i s) (mpo (combinedFamily.tensor g) N) :=
-      layerBlockProd_commute i s fun β _ ↦ hsym β (lay.indexEquiv i β) g
-    exact (commute_conjTranspose_of_selfAdj hs (mpo_combinedFamily_conjTranspose g)).mul_left
-      (((truncZOp_commute_mpo_combinedFamily I g).mul_left hs).mul_left
-        (truncZOp_commute_mpo_combinedFamily I g))
-  have hUR_comm_ZULZ : Commute U_Rᴴ (truncZOp N I * U_L * truncZOp N I) :=
-    commute_of_mem_supportedOperators_of_disjoint (star_mem hUR_supp)
-      (truncZ_conj_mem_supportedOperators I D_L hUL_supp) hsep.symm
-  refine ⟨K_L, K_R,
-    (unitaryGroup _ ℂ).mul_mem (conjTranspose_mem_unitaryGroup hUL_u)
-      ((unitaryGroup _ ℂ).mul_mem ((unitaryGroup _ ℂ).mul_mem hZ_u hUL_u) hZ_u),
-    (unitaryGroup _ ℂ).mul_mem (conjTranspose_mem_unitaryGroup hUR_u)
-      ((unitaryGroup _ ℂ).mul_mem ((unitaryGroup _ ℂ).mul_mem hZ_u hUR_u) hZ_u),
-    mul_mem (star_mem hUL_supp)
-      (truncZ_conj_mem_supportedOperators I D_L hUL_supp),
-    mul_mem (star_mem hUR_supp)
-      (truncZ_conj_mem_supportedOperators I D_R hUR_supp),
-    hK_sym s_L, hK_sym s_R, ?_⟩
-  rw [hL_eq, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul]
-  have hUC_mul : U_Cᴴ * U_C = 1 := Matrix.mem_unitaryGroup_iff'.mp hUC_u
-  have hLR' : U_Rᴴ * U_Lᴴ = U_Lᴴ * U_Rᴴ := by
-    have := congrArg Matrix.conjTranspose hcomm_LR.eq
-    simpa only [Matrix.conjTranspose_mul] using this
-  calc (U_Rᴴ * U_Lᴴ) * U_Cᴴ * truncZOp N I * (U_C * (U_L * U_R))
-      = U_Rᴴ * U_Lᴴ * (U_Cᴴ * (truncZOp N I * U_C)) * (U_L * U_R) := by
-          simp only [Matrix.mul_assoc]
-    _ = U_Rᴴ * U_Lᴴ * (U_Cᴴ * (U_C * truncZOp N I)) * (U_L * U_R) := by
-          rw [hUC_comm_Z.symm.eq]
-    _ = U_Rᴴ * U_Lᴴ * ((U_Cᴴ * U_C) * truncZOp N I) * (U_L * U_R) := by
-          simp only [Matrix.mul_assoc]
-    _ = U_Rᴴ * U_Lᴴ * truncZOp N I * U_L * U_R := by
-          rw [hUC_mul, Matrix.one_mul]; simp only [Matrix.mul_assoc]
-    _ = (U_Lᴴ * U_Rᴴ) * truncZOp N I * U_L * (truncZOp N I * truncZOp N I) * U_R := by
-          rw [hLR', truncZOp_mul_self, Matrix.mul_one]
-    _ = U_Lᴴ * (U_Rᴴ * (truncZOp N I * U_L * truncZOp N I)) * (truncZOp N I * U_R) := by
-          simp only [Matrix.mul_assoc]
-    _ = U_Lᴴ * ((truncZOp N I * U_L * truncZOp N I) * U_Rᴴ) * (truncZOp N I * U_R) := by
-          rw [hUR_comm_ZULZ.eq]
-    _ = K_L * (U_Rᴴ * truncZOp N I * U_R) * (truncZOp N I * truncZOp N I) := by
-          rw [truncZOp_mul_self, Matrix.mul_one]; simp only [K_L, Matrix.mul_assoc]
-    _ = K_L * K_R * truncZOp N I := by simp only [K_R, Matrix.mul_assoc]
+  have hKR := truncZ_commutator_mem_symmetricOps I hUR
+  refine ⟨_, truncZ_commutator_mem_symmetricOps I hUL, _, hKR, ?_⟩
+  rw [← layerBlockProd_univ, hpart, layerBlockProd_union _ _ hd_L, layerBlockProd_union _ _ hd_R]
+  change truncZOp N I * (U_L * (U_R * U_C)) = _ * (U_L * (U_R * U_C)) * _
+  have hL1 : U_Lᴴ * U_L = 1 := Matrix.mem_unitaryGroup_iff'.mp hUL.1
+  have hR1 : U_Rᴴ * U_R = 1 := Matrix.mem_unitaryGroup_iff'.mp hUR.1
+  have hZ1 : truncZOp N I * truncZOp N I = 1 := truncZOp_mul_self I
+  have hLK := commute_of_mem_symmetricOps hsep hUL hKR
+  generalize truncZOp N I = Z at *
+  calc Z * (U_L * (U_R * U_C))
+      = Z * U_L * (Z * Z) * U_R * U_C * (Z * Z) := by
+        rw [hZ1]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+    _ = Z * U_L * Z * (Z * U_R) * (U_C * Z) * Z := by simp only [Matrix.mul_assoc]
+    _ = Z * U_L * Z * (U_Lᴴ * U_L) * (Z * U_R * Z * (U_Rᴴ * U_R)) * U_C * Z := by
+        rw [hUC.eq, hL1, hR1]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+    _ = Z * U_L * Z * U_Lᴴ * (U_L * (Z * U_R * Z * U_Rᴴ)) * U_R * U_C * Z := by
+        simp only [Matrix.mul_assoc]
+    _ = _ := by rw [hLK.eq]; simp only [Matrix.mul_assoc]
 
 /-- **Circuit commutator factorization for locally symmetric bounded-range circuits.**
 For any locally `combinedFamily`-symmetric unitary circuit `c` of depth at most `T` on a
@@ -743,170 +717,76 @@ theorem exists_boundaryOperators_truncZ_mul_op [NeZero N] {Γ : Geometry (Fin N)
       truncZOp N (ringArc N L R) * c.op = M_L * M_R * c.op * truncZOp N (ringArc N L R) := by
   let _ : Fintype Γ.Cell := Fintype.ofFinite Γ.Cell
   set I := ringArc N L R
-  have hball_step (u : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)) {k m n : ℕ}
-      (hu : u.depth ≤ k) (hmn : m + k * r ≤ n) (x : Fin N)
-      {A : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
-      (hA : A ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-        (graphNeighborhood (cycleGraph N) {x} m)) :
-      u.opᴴ * A * u.op ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-        (graphNeighborhood (cycleGraph N) {x} n) :=
-    supportedOperators_mono
-      (((hΓ.iterate_neighbourhood_subset _ k).trans
-        graphNeighborhood_graphNeighborhood_subset).trans
-        (graphNeighborhood_mono (cycleGraph N) {x} hmn))
-      (u.conjTranspose_mul_mul_mem_supportedOperators hΓ.cost_pos hu hA)
-  have hback : ∀ (Ls : List (Layer Γ KrausGate (fun _ : Fin N ↦ Fin 2) (fun _ ↦ Fin 2)))
+  -- The boundary operators of the later layers multiply those of the first layer, conjugated by
+  -- the later layers.
+  have key (Ls : List (Layer Γ KrausGate (fun _ : Fin N ↦ Fin 2) (fun _ ↦ Fin 2)))
       (hLs : ∀ lay ∈ Ls, lay.Forall KrausGate.ev KrausFamily.IsUnitary)
-      (hsymL : ∀ lay ∈ Ls,
-        IsLocallySymmetricLayer (fun g ↦ mpo (combinedFamily.tensor g) N) lay)
-      (hd : (Ls.map Layer.depth).sum ≤ T),
-      let c' : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2) := ⟨Ls, hLs, 1, by simp⟩
-      ∃ K_L K_R : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ,
-        K_L ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
-        K_R ∈ unitaryGroup (Fin N → Fin 2) ℂ ∧
-        K_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-          (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩}
-            (((Ls.map Layer.depth).sum + 2) * r)) ∧
-        K_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-          (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩}
-            (((Ls.map Layer.depth).sum + 2) * r)) ∧
-        (∀ g, Commute K_L (mpo (combinedFamily.tensor g) N)) ∧
-        (∀ g, Commute K_R (mpo (combinedFamily.tensor g) N)) ∧
-        c'.opᴴ * truncZOp N I * c'.op = K_L * K_R * truncZOp N I := by
-    intro Ls
+      (hsymL : ∀ lay ∈ Ls, IsLocallySymmetricLayer (fun g ↦ mpo (combinedFamily.tensor g) N) lay)
+      (hd : (Ls.map Layer.depth).sum ≤ T) :
+      ∃ K_L ∈ symmetricOps (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} ((2 * T + 2) * r)),
+      ∃ K_R ∈ symmetricOps (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} ((2 * T + 2) * r)),
+        truncZOp N I * (⟨Ls, hLs, 1, by simp⟩ : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)).op =
+          K_L * K_R * (⟨Ls, hLs, 1, by simp⟩ : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2)).op *
+            truncZOp N I := by
     induction Ls with
     | nil =>
-      intro _ _ _
-      refine ⟨1, 1, (unitaryGroup _ ℂ).one_mem, (unitaryGroup _ ℂ).one_mem,
-        (supportedOperators _ _).one_mem, (supportedOperators _ _).one_mem,
-        fun _ ↦ Commute.one_left _, fun _ ↦ Commute.one_left _, ?_⟩
-      change (UnitaryCircuit.id Γ (fun _ : Fin N ↦ Fin 2)).opᴴ * truncZOp N I *
-        (UnitaryCircuit.id Γ (fun _ : Fin N ↦ Fin 2)).op = _
+      refine ⟨1, one_mem _, 1, one_mem _, ?_⟩
+      change truncZOp N I * (UnitaryCircuit.id Γ (fun _ : Fin N ↦ Fin 2)).op =
+        1 * 1 * (UnitaryCircuit.id Γ (fun _ : Fin N ↦ Fin 2)).op * truncZOp N I
       simp
     | cons lay Ls ih =>
-      intro hLs hsymL hd
       have hlay_u := hLs lay List.mem_cons_self
       have hLs_u : ∀ l ∈ Ls, l.Forall KrausGate.ev KrausFamily.IsUnitary :=
         fun l hl ↦ hLs l (List.mem_cons_of_mem lay hl)
-      have hlay_sym := hsymL lay List.mem_cons_self
-      have hd_tail : (Ls.map Layer.depth).sum ≤ T := by
-        simp only [List.map_cons, List.sum_cons] at hd; omega
-      obtain ⟨K2_L, K2_R, hK2L_u, hK2R_u, hK2L_s, hK2R_s, hK2L_sym, hK2R_sym, hK2_eq⟩ :=
-        ih hLs_u (fun l hl ↦ hsymL l (List.mem_cons_of_mem lay hl)) hd_tail
+      have hsymT := fun l hl ↦ hsymL l (List.mem_cons_of_mem lay hl)
+      rw [List.map_cons, List.sum_cons] at hd
+      obtain ⟨M_L, hML, M_R, hMR, hM⟩ := ih hLs_u hsymT (by omega)
       set c1 : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2) := UnitaryCircuit.ofLayer lay hlay_u
       set c2 : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2) := ⟨Ls, hLs_u, 1, by simp⟩
-      have hsep0 : Disjoint (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} (2 * r))
-          (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} (2 * r)) :=
-        hsep.mono (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
-          (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
       obtain ⟨i₀⟩ :=
         (Layer.nonempty_unique_index_of_forall_isUnitary hlay_u).map fun u ↦ u.default
-      obtain ⟨K1_L, K1_R, hK1L_u, hK1R_u, hK1L_s, hK1R_s, hK1L_sym, hK1R_sym, hK1_eq⟩ :=
-        layer_truncZ_commutator_factor hΓ hLR hL hR hsep0 lay hlay_u hlay_sym i₀
-      have hc1_op : c1.op = lay.kraus KrausGate.ev i₀ := UnitaryCircuit.op_ofLayer lay hlay_u i₀
-      have hc1_sym (g : Multiplicative (ZMod 2 × ZMod 2)) :
-          Commute c1.op (mpo (combinedFamily.tensor g) N) := by
-        rw [hc1_op, ← layerBlockProd_univ]
-        exact layerBlockProd_commute i₀ Finset.univ fun β _ ↦
-          hlay_sym β (lay.indexEquiv i₀ β) g
-      let A_L := c1.opᴴ * K2_L * c1.op
-      let A_R := c1.opᴴ * K2_R * c1.op
-      have hrad : ((Ls.map Layer.depth).sum + 2) * r + lay.depth * r ≤
-          (((lay :: Ls).map Layer.depth).sum + 2) * r := by
-        rw [← Nat.add_mul, List.map_cons, List.sum_cons]
-        exact Nat.mul_le_mul_right r (by omega)
-      have h2r : 2 * r ≤ (((lay :: Ls).map Layer.depth).sum + 2) * r :=
-        Nat.mul_le_mul_right r (Nat.le_add_left 2 _)
-      have hAL_s := hball_step c1 (UnitaryCircuit.depth_ofLayer lay hlay_u).le hrad _ hK2L_s
-      have hAR_s := hball_step c1 (UnitaryCircuit.depth_ofLayer lay hlay_u).le hrad _ hK2R_s
-      have hK1L_s' := supportedOperators_mono (graphNeighborhood_mono _ _ h2r) hK1L_s
-      have hK1R_s' := supportedOperators_mono (graphNeighborhood_mono _ _ h2r) hK1R_s
-      have hsep_cur : Disjoint
-          (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩}
-            ((((lay :: Ls).map Layer.depth).sum + 2) * r))
-          (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩}
-            ((((lay :: Ls).map Layer.depth).sum + 2) * r)) :=
-        hsep.mono (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
-          (graphNeighborhood_mono _ _ (Nat.mul_le_mul_right r (by omega)))
-      have hcomm_AR_K1L : Commute A_R K1_L :=
-        commute_of_mem_supportedOperators_of_disjoint hAR_s hK1L_s' hsep_cur.symm
-      have hc1_u := c1.op_mem_unitaryGroup
-      have hc1H_u := conjTranspose_mem_unitaryGroup hc1_u
-      have hsym_conj {K : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
-          (hK : ∀ g, Commute K (mpo (combinedFamily.tensor g) N))
-          (g : Multiplicative (ZMod 2 × ZMod 2)) :
-          Commute (c1.opᴴ * K * c1.op) (mpo (combinedFamily.tensor g) N) :=
-        ((commute_conjTranspose_of_selfAdj (hc1_sym g)
-          (mpo_combinedFamily_conjTranspose g)).mul_left (hK g)).mul_left (hc1_sym g)
-      refine ⟨A_L * K1_L, A_R * K1_R,
-        (unitaryGroup _ ℂ).mul_mem
-          ((unitaryGroup _ ℂ).mul_mem ((unitaryGroup _ ℂ).mul_mem hc1H_u hK2L_u) hc1_u) hK1L_u,
-        (unitaryGroup _ ℂ).mul_mem
-          ((unitaryGroup _ ℂ).mul_mem ((unitaryGroup _ ℂ).mul_mem hc1H_u hK2R_u) hc1_u) hK1R_u,
-        (supportedOperators _ _).mul_mem hAL_s hK1L_s',
-        (supportedOperators _ _).mul_mem hAR_s hK1R_s',
-        fun g ↦ (hsym_conj hK2L_sym g).mul_left (hK1L_sym g),
-        fun g ↦ (hsym_conj hK2R_sym g).mul_left (hK1R_sym g), ?_⟩
+      have hrad : 2 * r ≤ (2 * T + 2) * r := Nat.mul_le_mul_right r (by omega)
+      obtain ⟨K_L, hKL, K_R, hKR, hK⟩ :=
+        layer_truncZ_commutator_factor hΓ hLR hL hR
+          (hsep.mono (graphNeighborhood_mono _ _ hrad) (graphNeighborhood_mono _ _ hrad))
+          lay hlay_u (hsymL lay List.mem_cons_self) i₀
+      rw [← UnitaryCircuit.op_ofLayer lay hlay_u i₀] at hK
+      change truncZOp N I * c1.op = K_L * K_R * c1.op * truncZOp N I at hK
+      have hconj {x : Fin N} {K : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ}
+          (hK : K ∈ symmetricOps (graphNeighborhood (cycleGraph N) {x} (2 * r))) :
+          c2.op * K * c2.opᴴ ∈
+            symmetricOps (graphNeighborhood (cycleGraph N) {x} ((2 * T + 2) * r)) := by
+        refine ⟨mul_mem (mul_mem c2.op_mem_unitaryGroup hK.1)
+          (conjTranspose_mem_unitaryGroup c2.op_mem_unitaryGroup), ?_, fun g ↦ ?_⟩
+        · have hdep : c2.depth ≤ T := by
+            rw [c2.depth_eq_sum]; exact (Nat.le_add_left _ _).trans hd
+          exact hΓ.mul_mul_conjTranspose_mem_supportedOperators c2 hdep
+            (by rw [← Nat.add_mul]; exact Nat.mul_le_mul_right r (by omega)) hK.2.1
+        · have hc : IsLocallySymmetricCircuit (fun g ↦ mpo (combinedFamily.tensor g) N) c2 := hsymT
+          exact ((hc.commute_op g).mul_left (hK.2.2 g)).mul_left
+            (commute_conjTranspose_of_selfAdj (hc.commute_op g)
+              (mpo_combinedFamily_conjTranspose g))
+      refine ⟨_, mul_mem hML (hconj hKL), _, mul_mem hMR (hconj hKR), ?_⟩
       have hop : (⟨lay :: Ls, hLs, 1, by simp⟩ : UnitaryCircuit Γ _).op = c2.op * c1.op := by
         simpa [c1, c2, UnitaryCircuit.comp, UnitaryCircuit.ofLayer] using
           UnitaryCircuit.op_comp c1 c2
-      rw [hop, Matrix.conjTranspose_mul]
-      have hc1_mul : c1.op * c1.opᴴ = 1 := c1.op_mul_conjTranspose_op
-      calc (c1.opᴴ * c2.opᴴ) * truncZOp N I * (c2.op * c1.op)
-          = c1.opᴴ * (c2.opᴴ * truncZOp N I * c2.op) * c1.op := by simp only [Matrix.mul_assoc]
-        _ = c1.opᴴ * (K2_L * K2_R * truncZOp N I) * c1.op := by rw [hK2_eq]
-        _ = c1.opᴴ * K2_L * (c1.op * c1.opᴴ) * K2_R * (c1.op * c1.opᴴ) *
-              truncZOp N I * c1.op := by
-            rw [hc1_mul, Matrix.mul_one, Matrix.mul_one]; simp only [Matrix.mul_assoc]
-        _ = A_L * A_R * (c1.opᴴ * truncZOp N I * c1.op) := by
-            simp only [A_L, A_R, Matrix.mul_assoc]
-        _ = A_L * A_R * (K1_L * K1_R * truncZOp N I) := by rw [hc1_op, hK1_eq]
-        _ = A_L * (A_R * K1_L) * K1_R * truncZOp N I := by simp only [Matrix.mul_assoc]
-        _ = A_L * (K1_L * A_R) * K1_R * truncZOp N I := by rw [hcomm_AR_K1L.eq]
-        _ = (A_L * K1_L) * (A_R * K1_R) * truncZOp N I := by simp only [Matrix.mul_assoc]
-  have hd_sum : (c.layers.map Layer.depth).sum ≤ T := by rwa [← c.depth_eq_sum]
-  obtain ⟨K_L, K_R, hKL_u, hKR_u, hKL_s, hKR_s, hKL_sym, hKR_sym, hK_eq⟩ :=
-    hback c.layers c.isUnitary hsym hd_sum
-  set c0 : UnitaryCircuit Γ (fun _ : Fin N ↦ Fin 2) := ⟨c.layers, c.isUnitary, 1, by simp⟩
-  have hc_conj_eq : c.opᴴ * truncZOp N I * c.op = K_L * K_R * truncZOp N I := by
-    have hop : c.op = c.phase • c0.op := by simp only [UnitaryCircuit.op, c0, one_smul]; rfl
-    rw [hop, Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul,
-      smul_smul, mul_comm (star c.phase), Complex.mul_star_self_of_norm_eq_one c.norm_phase,
-      one_smul]
-    exact hK_eq
-  have hrad : ((c.layers.map Layer.depth).sum + 2) * r + T * r ≤ (2 * T + 2) * r := by
-    rw [← Nat.add_mul]
-    exact Nat.mul_le_mul_right r (by omega)
-  let M_L := c.op * K_L * c.opᴴ
-  let M_R := c.op * K_R * c.opᴴ
-  have hc_u := c.op_mem_unitaryGroup
-  have hcH_u := conjTranspose_mem_unitaryGroup hc_u
-  have hML_s : M_L ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-      (graphNeighborhood (cycleGraph N) {⟨L, by omega⟩} ((2 * T + 2) * r)) := by
-    have h1 := hball_step c.adjoint (n := (2 * T + 2) * r)
-      (c.depth_adjoint.trans_le hcT) hrad _ hKL_s
-    rwa [c.op_adjoint, Matrix.conjTranspose_conjTranspose] at h1
-  have hMR_s : M_R ∈ supportedOperators (fun _ : Fin N ↦ Fin 2)
-      (graphNeighborhood (cycleGraph N) {⟨R, by omega⟩} ((2 * T + 2) * r)) := by
-    have h1 := hball_step c.adjoint (n := (2 * T + 2) * r)
-      (c.depth_adjoint.trans_le hcT) hrad _ hKR_s
-    rwa [c.op_adjoint, Matrix.conjTranspose_conjTranspose] at h1
-  have hc_sym := hsym.commute_op
-  refine ⟨M_L, M_R,
-    (unitaryGroup _ ℂ).mul_mem ((unitaryGroup _ ℂ).mul_mem hc_u hKL_u) hcH_u,
-    (unitaryGroup _ ℂ).mul_mem ((unitaryGroup _ ℂ).mul_mem hc_u hKR_u) hcH_u,
-    hML_s, hMR_s,
-    fun g ↦ ((hc_sym g).mul_left (hKL_sym g)).mul_left
-      (commute_conjTranspose_of_selfAdj (hc_sym g) (mpo_combinedFamily_conjTranspose g)),
-    fun g ↦ ((hc_sym g).mul_left (hKR_sym g)).mul_left
-      (commute_conjTranspose_of_selfAdj (hc_sym g) (mpo_combinedFamily_conjTranspose g)), ?_⟩
-  calc truncZOp N I * c.op
-      = (c.op * c.opᴴ) * truncZOp N I * c.op := by rw [c.op_mul_conjTranspose_op, Matrix.one_mul]
-    _ = c.op * (c.opᴴ * truncZOp N I * c.op) := by simp only [Matrix.mul_assoc]
-    _ = c.op * (K_L * K_R * truncZOp N I) := by rw [hc_conj_eq]
-    _ = c.op * K_L * (c.opᴴ * c.op) * K_R * (c.opᴴ * c.op) * truncZOp N I := by
-        rw [c.conjTranspose_op_mul_op, Matrix.mul_one, Matrix.mul_one]
-        simp only [Matrix.mul_assoc]
-    _ = M_L * M_R * c.op * truncZOp N I := by simp only [M_L, M_R, Matrix.mul_assoc]
+      have hcomm := commute_of_mem_symmetricOps hsep.symm hMR (hconj hKL)
+      have h2 : c2.opᴴ * c2.op = 1 := c2.conjTranspose_op_mul_op
+      rw [hop]
+      calc truncZOp N I * (c2.op * c1.op)
+          = M_L * M_R * c2.op * (truncZOp N I * c1.op) := by
+            rw [← Matrix.mul_assoc, hM]; simp only [Matrix.mul_assoc]
+        _ = M_L * M_R * c2.op * K_L * (c2.opᴴ * c2.op) * K_R * (c2.opᴴ * c2.op) * c1.op *
+              truncZOp N I := by
+            rw [hK, h2]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+        _ = M_L * (M_R * (c2.op * K_L * c2.opᴴ)) * (c2.op * K_R * c2.opᴴ) * (c2.op * c1.op) *
+              truncZOp N I := by simp only [Matrix.mul_assoc]
+        _ = _ := by rw [hcomm.eq]; simp only [Matrix.mul_assoc]
+  obtain ⟨M_L, hML, M_R, hMR, hM⟩ :=
+    key c.layers c.isUnitary hsym (by rwa [← c.depth_eq_sum])
+  refine ⟨M_L, M_R, hML.1, hMR.1, hML.2.1, hMR.2.1, hML.2.2, hMR.2.2, ?_⟩
+  have hop : c.op = c.phase • (⟨c.layers, c.isUnitary, 1, by simp⟩ : UnitaryCircuit Γ _).op := by
+    simp only [UnitaryCircuit.op, one_smul]; rfl
+  rw [hop, Matrix.mul_smul, hM, Matrix.mul_smul, Matrix.smul_mul]
 
 end ControlledZGauging

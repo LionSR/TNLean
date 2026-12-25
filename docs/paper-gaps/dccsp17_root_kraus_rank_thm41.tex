@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-12-24}
+\date{2026-04-30; revised 2026-12-25}
 
 \begin{document}
 \maketitle
@@ -390,10 +390,46 @@ $\dim S\le\dim S^p$. The relative form is what passes from irreducible blocks to
 direct sums, by induction on the number of blocks
 (\leanid{Matrix.finrank_le_wordExpand_pi}); the absolute inequality does not. If
 $S^q$ contains an invertible matrix, only the finitely many powers $p\le q$ have
-to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). What depends
-on the dimension is the list of spaces of singular matrices, for which an
-invertible matrix must be found in $S^2$ or $S^3$. That list is what grows from
-$D=3$ to $D=5$.
+to be examined (\leanid{Matrix.hasWordExpansion_of_unit_mem_pow}). A space that
+decreases the dimension of no subspace of $\C^D$ is word-expanding
+(Section~\ref{sec:dccsp17_shrunk}). What depends on the dimension is the list of
+pairs $(\dim U,\dim SU)=(a,b)$ with $1\le b<a<D$. If $b=1$, $a\ge2$ and $a\ge D-2$, then
+an irreducible $S$ is word-expanding in every dimension $D$
+(\leanid{Matrix.hasWordExpansion_of_compressed_line}); transposition exchanges $(a,b)$ and
+$(D-b,D-a)$. For $D\le2$ the list is empty, for $D=3$ it is $(2,1)$, and for $D=4$ it is
+$(2,1)$, $(3,1)$ and $(3,2)$, the last being the transpose of the first
+(\leanid{Matrix.nondecreasing_or_exists_compression},
+\leanid{Matrix.hasWordExpansion_of_irreducible_fin_four}). No classification of
+the spaces of singular matrices is needed for $D\le4$.
+
+The condition $a\ge D-2$ cannot be dropped. Let $\C^D=U\oplus X\oplus Y$ with
+$\dim X=1$ and $\dim Y=r-1$, where $r=D-a$, and let
+\begin{align*}
+    S=\operatorname{Hom}(U,X)\oplus\operatorname{Hom}(X,Y)\oplus\operatorname{Hom}(Y,U).
+\end{align*}
+Then $S$ is irreducible and $SU=X$. For $K=\operatorname{Hom}(Y,U)$,
+\begin{align*}
+    \dim K&=a(r-1),\\
+    W_2(S,K)&=SK+KS=\operatorname{Hom}(Y,X)\oplus\operatorname{Hom}(X,U),\\
+    \dim W_2(S,K)&=a+r-1.
+\end{align*}
+Hence $S$ is not word-expanding when $(a-1)(r-2)\ge2$, that is, for $a\ge3$, $r\ge3$ and
+for $a=2$, $r\ge4$. The smallest examples have $D=6$. For $a\ge2$ the only pair left
+undecided is $(a,D)=(2,5)$. This is a statement about word expansion. It does not show that
+the inequality $\dim S\le\dim S^p$ fails for these spaces.
+
+In dimension five the pairs $(2,1)$ and $(4,3)$, exchanged by transposition, and the
+self-dual pair $(3,2)$ are open. For $S$ spanned by matrix units along a strongly connected
+directed graph on five vertices and $K$ spanned by some of these units, a computer
+enumeration of all $18{,}082{,}560$ graphs found
+$\dim K\le\dim(S^nK+KS^n)$ for $1\le n\le12$. This is not a proof for general $S$ or $K$.
+If every irreducible $S\subseteq M_5(\C)$ is word-expanding, the inequality
+$\dim S\le\dim S^p$ holds for direct sums of irreducible blocks of dimension at most
+five. Blocks of dimension six do not all satisfy it, by the example with sector dimensions
+$(2,2,1,1)$ below. The dimension count used for $b=1$, $a\ge D-2$ does not extend directly.
+When $S^{n-1}\ell\subseteq U$, where $\C\ell=SU$, both $S^nK$ and $KS^n$ can lose
+dimension on the part of $K$ vanishing on $U+\C\ell$. Excluding this requires the restrictions
+that $K\subseteq S$ imposes on the powers of $S$, and not dimensions alone.
 
 For item 6 the mechanism is a lower bound in arbitrary bond dimension:
 \begin{align}
@@ -424,6 +460,59 @@ faithfulness it already fails for $D=3$
 (\leanid{MPSTensor.nonFaithful_qutrit_supplied_root_obstruction}). In all these
 examples another root of small rank exists. The general theorem, if true,
 must choose the root.
+
+\section{Subspaces whose dimension decreases}
+\label{sec:dccsp17_shrunk}
+
+The invertibility criterion has a weaker form. Let $S$ be the Kraus span of
+$\mathcal F$, and suppose that no subspace is shrunk, that is
+\begin{align}
+    \dim U\le\dim SU\qquad\text{for every subspace }U\subseteq\C^D.
+    \label{eq:dccsp17_no_shrunk_subspace}
+\end{align}
+Then $\dim K\le\dim SK$ for every $K\subseteq M_D(\C)$, by induction on the number
+of columns: the part of $K$ supported on the first column and the projection of
+$K$ to the remaining ones are treated separately. Hence $S$ is word-expanding in
+the sense of Section~\ref{sec:dccsp17_mechanism}, and
+$\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$ for
+all $p>0$ (\leanid{Matrix.hasWordExpansion_of_nondecreasing} and
+\leanid{Channel.choiRank_le_pow_of_nondecreasing} in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NondecreasingExpansion}).
+Condition (\ref{eq:dccsp17_no_shrunk_subspace}) holds if $S$ contains an invertible
+matrix, and also for the space of skew-symmetric $d\times d$ matrices with $d\ge3$,
+all of which are singular if $d$ is odd
+(\leanid{Matrix.hasWordExpansion_of_equiv_skew}). An invertible matrix in a power of $S$ does not suffice for
+(\ref{eq:dccsp17_no_shrunk_subspace}), as the primitive example above shows.
+
+If $\dim SU=b<a=\dim U$, then $\mathcal F$ maps the matrices supported on $U$ into
+those supported on $SU$, and $\dim\ker\mathcal F\ge a^2-b^2\ge2a-1$. Hence
+\begin{align*}
+    \dim U\le\tfrac12(\dim\ker\mathcal F+1)
+\end{align*}
+for every subspace $U$ whose dimension decreases
+(\leanid{Channel.two_mul_finrank_le_finrank_ker_add_one}). Trace preservation
+gives $b\ge1$, so $a\ge2$ and the kernel has dimension at least three. A channel root with
+$\dim\ker\mathcal F\le2$ therefore satisfies the rank bound
+(\leanid{Channel.choiRank_le_pow_of_finrank_ker_le_two},
+\leanid{MPSTensor.isPRefinable_of_channel_root_finrank_ker_le_two}). In every
+counterexample to bounded-root selection, each root has a subspace $U$ with
+$1\le\dim SU<\dim U$ and $\dim\ker\mathcal F\ge(\dim U)^2-(\dim SU)^2\ge3$.
+
+\medskip
+\emph{Schur multipliers give no counterexample.} Let $\mathcal E(X)=C\circ X$ with
+$C\ge0$ and unit diagonal, so that the Kraus rank is $\operatorname{rank}C$; these
+are the direct sums of blocks of bond dimension one. Every channel root
+$\mathcal F$ of $\mathcal E$ is unital, and the second item of the list of proved
+cases applies in the form \leanid{MPSTensor.isPRefinable_of_unital_channel_root},
+which does not need irreducibility. The following argument is on paper only. The
+fixed space $\mathcal A$ of the unital channel $\mathcal E$ is a $*$-algebra
+containing all diagonal matrices, so its minimal projections have rank one. The
+root commutes with $\mathcal E$ and restricts to a positive map of $\mathcal A$
+with positive inverse $\mathcal F^{p-1}$. Such a map has the form
+$X\mapsto T^{1/2}J(X)T^{1/2}$ with $T=\mathcal F(I)$ and $J$ a Jordan
+automorphism. Since $J$ permutes the minimal projections, it preserves the
+trace; so does $\mathcal F$, hence $\operatorname{tr}(J(X)T)=\operatorname{tr}J(X)$
+for all $X\in\mathcal A$ and $T=I$.
 
 \section{Selection at the level of operator spaces}
 
@@ -669,6 +758,8 @@ has to satisfy all of the following.
   \item The target is singular as a linear map and, if irreducible, not unital.
   \item Every root $\mathcal F$ has $\dim S>\dim S^p$. In particular
     $S^{p-1}$ contains no invertible matrix, and $S$ is not word-expanding.
+    By Section~\ref{sec:dccsp17_shrunk}, $\dim SU<\dim U$ for some subspace
+    $U\subseteq\C^D$, and $\dim\ker\mathcal F\ge3$.
   \item At a root of minimal rank $r>d$ the linearized equation has at least
     $r^2-d^2$ independent solutions, but no nonzero solution is tangent to a
     line of roots: along such a line the rank would drop at the boundary of the

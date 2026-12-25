@@ -101,8 +101,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     outside $I$, fixes $P_A(J)$. Consequently, every positive normalized
     quasi-local state $\varphi$ with $\varphi(P_A(J))=1$ satisfies
     $\varphi(P_A(I))=1$. Neither injectivity nor translation invariance
-    is required. This is the restriction direction of
-    \cite[Section~3, equation~(3.12)]{Nachtergaele1996Spectral}.
+    is required. This is the inclusion direction of
+    \cite[Section~3, equation~(3.10)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     Every restriction of an open-boundary MPS vector belongs to the MPS
@@ -1259,7 +1259,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     the length-$n$ word span equals
     $\{Z:\ P_uZ=ZP_{u+n}\text{ for every }u\}$.
     This is an algebraic criterion for
-    \cite[equations (3.10)--(3.11) and Lemma existenceinteraction]
+    \cite[equations (3.10)--(3.11) and Lemma~5.1]
     {Nachtergaele1996Spectral}; eventual spanning for a periodic tensor
     is a separate step.
 \end{lemma}
@@ -1486,7 +1486,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     projection onto \(G_R(A)^\perp\). This matrix is positive semidefinite
     and represents the same projection on the Euclidean realization of
     the physical configuration space. It is the canonical choice in
-    \cite[Lemma existenceinteraction]{Nachtergaele1996Spectral}.
+    \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
 \end{definition}
 \begin{proof}\leanok
     Identify matrices with bounded operators in the configuration basis.
@@ -1590,7 +1590,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     is a derived minimum over the terminal residues. Consequently all
     $N\ge(K_0+M)m$ have a common positive gap.
     It is the finite-Hamiltonian consequence of the three-interval estimate in
-    \cite[Section~6, Lemma commutation(ii)]{Nachtergaele1996Spectral}.
+    \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:open_cover_energy_kernel,thm:finite_open_residue_gaps,thm:open_interval_gap_transport,thm:open_parent_overlapping_interval_gap}
@@ -2151,7 +2151,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     a virtual boundary $u$ with $\Gamma^A_n(u)=x$ and
     $\|u\|\leq C\|x\|$. The bound includes every residue length.
     This is the boundary normalization step in the mixed-transfer argument
-    of \cite[Lemma disjoint]{Nachtergaele1996Spectral}, applied to
+    of \cite[Section~4, lemma on distinct local support
+        spaces]{Nachtergaele1996Spectral}, applied to
     periodic generating tensors using
     \cite[Lemma~6]{DeLasCuevas2017Irreducible}.
 \end{lemma}
@@ -2272,7 +2273,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     The canonical matrix represents the orthogonal projection onto the
     local boundary-space complement. Equality of that space therefore gives
     equality of the matrices and of every sum of their local translates,
-    as in \cite[Lemma \texttt{existenceinteraction}]{Nachtergaele1996Spectral}.
+    as in \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
 \end{proof}
 
 \begin{lemma}[Boundary-space inclusion under an isometric intertwiner]
@@ -2374,7 +2375,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     The canonical interaction annihilates $G_A(R)$. The finite insertion
     expectation of every translate of that interaction is consequently zero,
     so the generated state is a zero-energy state, as in
-    \cite[Lemma existenceinteraction]{Nachtergaele1996Spectral}.
+    \cite[Lemma~5.1]{Nachtergaele1996Spectral}.
 \end{proof}
 
 \begin{lemma}[Canonical interaction for a periodic family]
@@ -2389,8 +2390,8 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \end{align}
     No inequivalence or independence of the given sectors is assumed.
     The finite family may be empty. This is the finite periodic-tensor
-    presentation of the interaction construction in Section~4 of
-    \cite{Nachtergaele1996Spectral}.
+    presentation of the interaction construction in
+    \cite[Section~5]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:gauge_phase_representatives_exact_support,thm:periodic_ground_space_eventual_independence,thm:periodic_family_interaction_independence_criterion,lem:canonical_interaction_support_transport}
@@ -2678,7 +2679,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         (A_i)_{ab} & =V_{(i,a),b}.
     \end{align}
     This is the coordinate convention for the given representation in
-    \cite[equation~(3.6)]{Nachtergaele1996Spectral}.
+    \cite[equation~(3.5)]{Nachtergaele1996Spectral}.
 \end{definition}
 
 \begin{lemma}[Normalization and one-site Heisenberg insertion]
@@ -2698,7 +2699,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     The insertion identity holds for any given $V$, without an isometry
     assumption. No dimension, stationarity, or faithfulness assumption is
     needed. This identifies the one-site coordinates of
-    \cite[equation~(3.6)]{Nachtergaele1996Spectral}.
+    \cite[equation~(3.5)]{Nachtergaele1996Spectral}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:supplied_physical_isometry_tensor}
@@ -2923,7 +2924,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         =O_{\mathrm{rev}}(X_2,\ldots,X_n)\otimes X_1$.
     This records the physical order required by trace duality of the
     source-written Heisenberg composition in
-    \cite[equations~(3.5)--(3.6)]{Nachtergaele1996Spectral}.
+    \cite[equations~(3.4)--(3.5)]{Nachtergaele1996Spectral}.
 \end{definition}
 
 \begin{lemma}[Source-ordered Heisenberg expectation and physical reversal]
@@ -2944,7 +2945,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     whose slices satisfy $\sum_iA_i^*A_i=I$; neither normalization,
     positivity, nor stationarity is needed for the trace identity itself.
     This is the explicit order relation for the given representation in
-    \cite[equations~(3.5)--(3.6)]{Nachtergaele1996Spectral}, and makes no
+    \cite[equations~(3.4)--(3.5)]{Nachtergaele1996Spectral}, and makes no
     assertion that arbitrary GVBS boundary data have this representation.
 \end{lemma}
 \begin{proof}\leanok
