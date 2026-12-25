@@ -9,22 +9,18 @@
 \label{sec:finite_length_mpv}
 %% ---------------------------------------------------------
 
-The single-block theorem can be strengthened by weakening its hypothesis from
-all-length to finite-length MPV agreement: for an injective tensor,
-agreement from any threshold $N_0$ onward already implies full agreement.
+For an injective tensor, agreement of the matrix product vectors from any threshold
+$N_0$ onward already implies agreement at all lengths.
 
 \begin{definition}[Finite-length MPV agreement]\label{def:same_mpv_from}
     \lean{MPSTensor.SameMPVFrom}
     \leanok
     \uses{def:same_mpv}
     Two tensors $A$ and $B$ of the same bond dimension satisfy
-    \emph{finite-length MPV agreement from $N_0$ onward} if they generate
-    the same MPV family for all system sizes $N \ge N_0$, meaning that
-    $V^{(N)}(A)_\sigma = V^{(N)}(B)_\sigma$ for every $N \ge N_0$ and
-    $\sigma \in [d]^N$:
+    \emph{finite-length MPV agreement from $N_0$ onward} if, for every $\sigma \in [d]^N$,
     \begin{tnmath}
         \[ \tn[trace]{ A : up=\sigma_1 & A : up=\sigma_2 & \cdots & A : up=\sigma_N }
-            = \tn[trace]{ B : up=\sigma_1 & B : up=\sigma_2 & \cdots & B : up=\sigma_N } \qquad\text{for all } N\ge N_0 \]
+            = \tn[trace]{ B : up=\sigma_1 & B : up=\sigma_2 & \cdots & B : up=\sigma_N } \qquad\text{for all } N\ge N_0. \]
     \end{tnmath}
 \end{definition}
 
@@ -78,11 +74,9 @@ $k$-th coordinate, as in Definition~\cite[``Block ideal'']{QICLean2026Blueprint}
 
 \begin{proof}
     \leanok
-    Under the order isomorphism between two-sided ideals of
-    $\prod_{j=0}^{r-1} R_j$
-    and products of two-sided ideal lattices, $I_k$ corresponds to the tuple with
-    $\top$ in the $k$-th coordinate and $\bot$ elsewhere. This tuple is an atom,
-    hence so is $I_k$.
+    Two-sided ideals of $\prod_{j=0}^{r-1} R_j$ are products of two-sided ideals, and
+    $I_k$ is the tuple with
+    $\top$ in the $k$-th coordinate and $\bot$ elsewhere, which is an atom.
 \end{proof}
 
 \begin{lemma}[Ring isomorphisms match block ideals]\label{thm:ring_perm}
@@ -100,11 +94,8 @@ $k$-th coordinate, as in Definition~\cite[``Block ideal'']{QICLean2026Blueprint}
 \begin{proof}
     \leanok
     \uses{thm:block_ideal_atom}
-    By Lemma~\ref{thm:block_ideal_atom}, the atoms in each two-sided ideal
-    lattice are exactly its block ideals. The induced order isomorphism
-    therefore assigns a unique target block ideal to every source block
-    ideal. Applying its inverse shows that this assignment is bijective and
-    gives~$\sigma$.
+    By Lemma~\ref{thm:block_ideal_atom} the block ideals are the atoms of the two
+    lattices of two-sided ideals, and $T$ and $T^{-1}$ induce order isomorphisms.
 \end{proof}
 
 \begin{lemma}[Decomposition of automorphisms of $\prod \MN{D_k}$]\label{thm:pi_auto_decomp}
@@ -124,29 +115,22 @@ $k$-th coordinate, as in Definition~\cite[``Block ideal'']{QICLean2026Blueprint}
 \begin{proof}
     \leanok
     \uses{thm:ring_perm}
-    As a standard decomposition for semisimple algebras (used in~\cite[Section~IV.A]{Cirac2021Matrix} in the MPS context),
+    This is the standard decomposition for semisimple algebras (used
+    in~\cite[Section~IV.A]{Cirac2021Matrix} for MPS).
     Lemma~\ref{thm:ring_perm} gives the permutation $\pi$, and
-    Theorem~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint} identifies the matrix sizes
+    Theorem~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint} the matrix sizes
     $D_{\pi(k)} = D_k$.
-    For each $k$, Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} gives a bijective
-    multiplicative map from $\MN{D_k}$ to $\MN{D_{\pi(k)}}$ extracted from the
-    elements supported on one factor of~$T$; after reindexing by the dimension equality,
-    this is a $\C$-algebra automorphism of $\MN{D_k}$.
-    Skolem--Noether (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}) makes each such
-    automorphism inner.
+    By Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} the
+    elements supported on one factor give an algebra automorphism of $\MN{D_k}$, which is
+    inner by Skolem--Noether (Theorem~\cite[``Skolem--Noether'']{QICLean2026Blueprint}).
 \end{proof}
 
 \begin{remark}[Ring level versus algebra level]\label{rem:ring_vs_alg}
-    Lemma~\ref{thm:ring_perm} is a ring-level statement: it only uses the
-    ideal structure of $\prod_k R_k$.
-    Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} stays at this ring level: once the
-    block ideals are permuted, one can extract the corresponding single-block
-    maps without using scalar multiplication.
+    Lemma~\ref{thm:ring_perm} and
+    Theorem~\cite[``Paired component maps are bijections'']{QICLean2026Blueprint} use only
+    the ideals of $\prod_k R_k$.
     Theorems~\cite[``Summand matching and dimension preservation'']{QICLean2026Blueprint}
-    and~\ref{thm:pi_auto_decomp} require an upgrade to $\C$-algebra
-    automorphisms. The reason is threefold: dimension preservation compares
-    the blocks as $\C$-vector spaces; Skolem--Noether applies to the resulting
-    central simple $\C$-algebras; and the final per-block maps must commute
-    with scalar multiplication. Thus the argument separates the ring-level
-    permutation step from the later algebra-level decomposition.
+    and~\ref{thm:pi_auto_decomp} need $\C$-algebra
+    automorphisms: they compare dimensions over $\C$, and Skolem--Noether is about
+    central simple $\C$-algebras.
 \end{remark}
