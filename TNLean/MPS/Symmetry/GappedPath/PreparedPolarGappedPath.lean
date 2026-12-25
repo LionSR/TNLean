@@ -95,7 +95,7 @@ theorem exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital
     ∃ X : G → Matrix.unitaryGroup (Fin D) ℂ, ∀ g,
       rotatePhysical (U g) A = fun i => (X g : Matrix (Fin D) (Fin D) ℂ) * A i *
         (X g : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
-  have hGauge := gaugeEquiv_twistedTensor_of_injective A hA _ hSym
+  have hGauge := gaugeEquiv_twistedTensor_of_isNormal hA.isNormal hSym
   choose X hX using fun g => exists_unitary_covariance_of_isInjective_unital
     hA hNorm (U g) (SetLike.coe_mem _) (hGauge g)
   exact ⟨X, hX⟩

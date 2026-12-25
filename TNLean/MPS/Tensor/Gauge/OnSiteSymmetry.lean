@@ -17,9 +17,9 @@ import TNLean.MPS.Tensor.Physical.Blocking
 This module defines the symmetry-twisted tensor construction and proves its
 functoriality, establishing the algebraic foundations for on-site symmetric MPS.
 
-For an injective MPS tensor, on-site symmetry under a group representation
+For a normal MPS tensor, on-site symmetry under a group representation
 implies that each twisted tensor has the same matrix-product-vector family as
-the original.  The single-block Fundamental Theorem then converts equality of
+the original.  The Fundamental Theorem then converts equality of
 MPV families into a virtual gauge.
 
 ## Main definitions
@@ -39,8 +39,6 @@ MPV families into a virtual gauge.
 * `MPSTensor.twistedTensor_mul` : twisting is functorial (composition law)
 * `MPSTensor.twistedTensor_gaugeEquiv` : physical twisting commutes with virtual conjugation
 * `MPSTensor.gauge_product_intertwines` : the chosen product `X(h) * X(g)` implements `g*h`
-* `MPSTensor.gaugeEquiv_twistedTensor_of_injective` :
-  injective symmetric tensors have gauge-equivalent twists
 * `MPSTensor.twistedTensor_block_comm` : twisting by `blockKronAction`
   commutes with physical blocking
 * `MPSTensor.isOnSiteSymmetric_block` : on-site symmetry transfers to the
@@ -155,20 +153,6 @@ lemma gauge_product_intertwines
   simp only
   rw [hX g i]
   simp only [Matrix.GeneralLinearGroup.coe_mul, mul_inv_rev, Matrix.mul_assoc]
-
-/-- If `A` is injective and on-site symmetric under `U`, then each twisted tensor is
-gauge equivalent to `A`.
-
-On-site symmetry supplies `SameMPV A (twistedTensor A U g)`, and
-`sameMPV_iff_gaugeEquiv_of_injective` converts equal MPV families into
-gauge equivalence for injective tensors. -/
-theorem gaugeEquiv_twistedTensor_of_injective
-    (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A)
-    (U : G →* Matrix α α ℂ)
-    (hSymm : IsOnSiteSymmetric A U) :
-    ∀ g : G, GaugeEquiv A (twistedTensor A U g) := by
-  intro g
-  exact (sameMPV_iff_gaugeEquiv_of_injective hA).1 (hSymm g)
 
 /-! ### The Kronecker-power physical action through blocking
 

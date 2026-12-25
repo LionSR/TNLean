@@ -183,7 +183,7 @@ Here `A` is injective with `E(1) = 1`, `Λ` is a positive definite fixed point o
 adjoint transfer map, `U` is a unitary on-site representation, and `ρ` is a virtual
 projective representation of the symmetry up to nonzero phases,
 `∑ⱼ U(g)ᵢⱼ Aʲ = ζ(g) ρ(g⁻¹) Aⁱ ρ(g⁻¹)⁻¹` (the source's `e^{iφ(g)}`; `ζ = 1` is the
-relation produced by `virtual_rep_of_symmetric_injective`).  If the factor system of
+relation produced by `exists_projectiveRepresentation_of_isOnSiteSymmetric`).  If the factor system of
 `ρ` has a non-trivial class, no eigenspace of `Λ` is one-dimensional. -/
 theorem finrank_eigenspace_ne_one_of_isNontrivialClass {G : Type} [Group G]
     {α : Type*} [Fintype α] [DecidableEq α] {A : MPTensor α (Fin D)} (hA : Kraus.IsInjective A)

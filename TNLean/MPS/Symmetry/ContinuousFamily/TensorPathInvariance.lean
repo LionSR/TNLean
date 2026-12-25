@@ -96,7 +96,7 @@ theorem cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath
     have hB : Continuous fun t ↦ twistedTensor (A t) U g :=
       continuous_pi fun i ↦ continuous_finsetSum _ fun j _ ↦
         (continuous_const (y := U g i j)).smul ((continuous_apply j).comp hA)
-    choose Y hY using fun t ↦ gaugeEquiv_twistedTensor_of_injective (A t) (hInj t) U (hSym t) g
+    choose Y hY using fun t ↦ gaugeEquiv_twistedTensor_of_isNormal (hInj t).isNormal (hSym t) g
     have hα (t : unitInterval) (M : Matrix (Fin D) (Fin D) ℂ) :
         ∑ i, (∑ p, M p.1 p.2 * C t p i) • twistedTensor (A t) U g i =
           Y t * M * ((Y t)⁻¹ : GL (Fin D) ℂ) := by
@@ -111,11 +111,11 @@ theorem cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath
     rw [← hXi t (A t i), hα, ← hY t i]
   choose X hXc hXd hXi using hX
   choose ω ρ hρ hCov using fun t ↦ exists_projectiveRepresentation_of_virtual_covariance (A t)
-    (hInj t) U (fun g ↦ Matrix.GeneralLinearGroup.mkOfDetNeZero (X g t) (hXd g t)) fun g i ↦
+    (hInj t).isNormal U (fun g ↦ Matrix.GeneralLinearGroup.mkOfDetNeZero (X g t) (hXd g t)) fun g i ↦
       (Units.eq_mul_inv_iff_mul_eq _).mpr (hXi g t i)
   have hpath := cohomologousTo_of_continuous_projectivePath hD ρ fun g ↦ by
     simpa only [hρ, Matrix.GeneralLinearGroup.val_mkOfDetNeZero] using hXc g⁻¹
-  exact (cohomologousTo_of_isInjective (A 1) (hInj 1) U hD (hCov 1) hρ₁).trans
-    (hpath.trans (cohomologousTo_of_isInjective (A 0) (hInj 0) U hD hρ₀ (hCov 0)))
+  exact (cohomologousTo_of_isNormal (A 1) (hInj 1).isNormal U hD (hCov 1) hρ₁).trans
+    (hpath.trans (cohomologousTo_of_isNormal (A 0) (hInj 0).isNormal U hD hρ₀ (hCov 0)))
 
 end MPSTensor

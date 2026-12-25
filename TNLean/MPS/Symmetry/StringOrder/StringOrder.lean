@@ -464,7 +464,7 @@ theorem hasStringOrder_of_symmetric_injective
     (hNorm : Kraus.mapLM A 1 = 1) :
     HasStringOrder A (U g) Λ := by
   -- Step 1: Get virtual representation
-  obtain ⟨ω, ρ, hρ⟩ := virtual_rep_of_symmetric_injective A hA U hSymm
+  obtain ⟨ω, ρ, hρ⟩ := exists_projectiveRepresentation_of_isOnSiteSymmetric hA.isNormal hSymm
   -- Step 2: Virtual rep gauge matrix is eigenvector with eigenvalue 1
   set V : Matrix (Fin D) (Fin D) ℂ :=
     ((ρ.X (g⁻¹) : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)

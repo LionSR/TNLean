@@ -2165,20 +2165,22 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:gauge_phase_unique_normal}, $-|\zeta|^2=1$, which is impossible.
 \end{proof}
 
-\begin{lemma}[Kramers obstruction for injective tensors]
+\begin{lemma}[Kramers obstruction for matrix product vectors]
     \label{thm:kramers_obstruction_phase}
-    \lean{MPSTensor.not_forall_mpv_wignerTimeReversal_eq_smul_of_isInjective}
+    \lean{MPSTensor.not_forall_mpv_timeReversal_eq_smul_of_isNormal}
     \leanok
-    \uses{thm:kramers_obstruction,thm:ft_single_phase}
-    No injective spin-$\tfrac12$ tensor with $D\ge1$ is invariant up to a phase
-    under the Wigner time reversal: it is not the case that for every $N\ge1$ the
-    matrix product vector of $\tilde A^i=\sum_j(\sigma_y)_{ij}\bar A^j$ is
-    $c_N\ket{\psi_N(A)}$ with $|c_N|=1$ \cite[Section~III.A]{Cirac2021Matrix}.
+    \uses{def:normal}
+    Let $P$ satisfy $P\bar P=-\Id$, as $\sigma_y$ does.  No normal tensor with $D\ge1$
+    is invariant up to a phase under the time reversal
+    $A^i\mapsto\tilde A^i=\sum_jP_{ij}\bar A^j$: it is not the case that for every
+    $N\ge1$ the matrix product vector of $\tilde A$ is a nonzero multiple of
+    $\ket{\psi_N(A)}$ \cite[Section~III.A]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
+    \uses{thm:kramers_obstruction,thm:ft_single_phase}
     By Theorem~\ref{thm:ft_single_phase}, $\tilde A^i=\lambda\,XA^iX^{-1}$ for an
-    invertible $X$ and a phase $\lambda$, which Lemma~\ref{thm:kramers_obstruction}
+    invertible $X$ and a scalar $\lambda$, which Lemma~\ref{thm:kramers_obstruction}
     excludes.
 \end{proof}
 
@@ -2199,35 +2201,26 @@ forces to be a scalar \cite[Section~III.A]{Cirac2021Matrix}.
     Lemma~\ref{lem:gauge_phase_unique_normal} would give $-1=1$.
 \end{proof}
 
-\begin{lemma}[No normal spin-$\tfrac12$ tensor is $\mathrm{SU}(2)$ symmetric]
+\begin{lemma}[No normal tensor of half-integer spin is $\mathrm{SU}(2)$ symmetric]
     \label{thm:spin_half_su2_obstruction}
-    \lean{MPSTensor.not_forall_mpv_twistedTensor_eq_smul_specialUnitaryGroup_of_isNormal, MPSTensor.not_isOnSiteSymmetric_specialUnitaryGroup_of_isNormal, MPSTensor.mpv_twistedTensor, MPSTensor.mpv_twistedTensor_eq_of_mul_eq}
+    \lean{MPSTensor.not_isOnSiteSymmetricUpToPhase_of_map_neg_one, MPSTensor.not_isOnSiteSymmetricUpToPhase_specialUnitaryGroup, MPSTensor.specialUnitaryNegOne}
     \leanok
-    \uses{def:on_site_symmetric}
-    No normal tensor $A$ on a spin-$\tfrac12$ site with $D\ge1$ is invariant up to
-    phases under the defining representation of $\mathrm{SU}(2)$: it is not the
-    case that for every $g$ and every $N$ the vector $U(g)^{\otimes N}\ket{\psi_N(A)}$
-    is a multiple of $\ket{\psi_N(A)}$ \cite[Section~III.A]{Cirac2021Matrix}.  In
-    particular $A$ has no MPV-family invariance under $\mathrm{SU}(2)$.
+    \uses{def:twisted_tensor,def:normal}
+    Let $U$ be a half-integer representation of $\mathrm{SU}(2)$ on the site, that
+    is, $U(-\Id)=-\Id$; it need not be irreducible.  No normal tensor $A$ with $D\ge1$ is
+    invariant under $U$ up to phases: it is not the case that for every $g$ and every
+    $N$ the vector $U(g)^{\otimes N}\ket{\psi_N(A)}$ is a multiple of $\ket{\psi_N(A)}$.
+    In particular this holds for spin $\tfrac12$ \cite[Section~III.A]{Cirac2021Matrix}.
+    This is the form that the Lieb--Schultz--Mattis theorem takes for matrix product
+    states \cite[Section~III.C]{Cirac2021Matrix}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:on_site_symmetric_block_tensor,lem:gauge_equiv_twisted,thm:anticommuting_physical_obstruction}
-    Fix a length $N$.  If $\ket{\psi_N(A)}=0$, every twist leaves it
-    unchanged.  Otherwise write
-    $U(g)^{\otimes N}\ket{\psi_N(A)}=c_N(g)\ket{\psi_N(A)}$; then
-    $c_N(gh)=c_N(g)c_N(h)$, so $c_N$ is trivial on commutators.  Thus at every
-    length $N$ each commutator leaves $\ket{\psi_N(A)}$ unchanged.  Both $i\sigma_x$ and
-    $i\sigma_z$ are commutators in $\mathrm{SU}(2)$:
-    $i\sigma_x=(i\sigma_z)b_1(i\sigma_z)^{-1}b_1^{-1}$ and
-    $i\sigma_z=(i\sigma_x)b_2(i\sigma_x)^{-1}b_2^{-1}$ with
-    $b_1=\tfrac12\begin{pmatrix}1-i&1-i\\-1-i&1+i\end{pmatrix}$ and
-    $b_2=\tfrac12\begin{pmatrix}1-i&1+i\\-1+i&1+i\end{pmatrix}$.  So the
-    tensor has MPV-family invariance under these two elements.
-    Block to an odd length $L$ at which the tensor is injective.  The blocked tensor
-    is symmetric under the $L$-fold Kronecker powers, and the powers of
-    $i\sigma_x$ and $i\sigma_z$ anticommute because $L$ is odd.  The fundamental
-    theorem gives virtual gauges for both, which
+    \uses{thm:virtual_symmetry_eq,thm:anticommuting_physical_obstruction}
+    In $\mathrm{SU}(2)$ one has
+    $(i\sigma_x)(i\sigma_z)=(-\Id)(i\sigma_z)(i\sigma_x)$, so $U(i\sigma_x)$ and
+    $U(i\sigma_z)$ anticommute.  If $A$ were invariant up to phases,
+    Lemma~\ref{thm:virtual_symmetry_eq} would give virtual gauges for both, which
     Lemma~\ref{thm:anticommuting_physical_obstruction} rules out.  The source
     argues instead through the alternation of integer and half-integer virtual
     spins.
