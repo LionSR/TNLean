@@ -1,7 +1,7 @@
 # Matrix product state preparation: long proofs
 
 The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except those in
-`Inhomogeneous/` and in `Circuit/RingUnblock.lean`.
+`Inhomogeneous/`.
 
 ## Shortened
 
@@ -17,6 +17,9 @@ The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except t
 | the polar trees in `Tree/PolarMerge.lean` and `Tree/SupportedPolarTree.lean` | instances of `IsometryTree.exists_matrix_eq` |
 | `exists_isMeasurementConversion_blockIsometryState` | the case of one label and full support of `exists_isMeasurementConversion_sum_blockIsometryState`; it moves to `Measurement/CoherentBlockTreePreparation.lean` |
 | `exists_relative_diagonal_deficit_le` (`BlockSum/RelativePolarCompression.lean`) | nonnegative complex numbers handled by the Mathlib lemmas |
+| the unblocking of one layer (`Circuit/RingUnblock.lean`) | the gates and the on-site operations of a layer act on pairwise disjoint arcs that cover the ring, so their product is one parallel circuit whose matrix elements are those of the layer; no product of two matrices is expanded. The depth constant of `exists_unblockRing_depth_factor` becomes `K₂ + 2K₁`, and the statement asserts only that a constant exists |
+| `exists_isQCccBlock_reset_basis` (`Measurement/MPSQCccClassification.lean`) | QICLean's one round of measurement and correction, `exists_isQCccBlock_measure_correct`, on all sites; after each outcome the vector lies on `x₀`, the coefficient comes from trace preservation, and the channel is fixed by its values on positive semidefinite matrices. Five private lemmas go |
+| `exists_blockIsometryState_eq_smul` (`Measurement/SupportedBlockApproximation.lean`) | the state is normalized before the pair vector is built, so the norm of that vector is not computed again |
 
 ## Removed declarations
 
@@ -27,9 +30,8 @@ The proofs of at least 80 lines in `TNLean/MPS/Preparation/` were read, except t
 
 ## Read and left
 
-- `SectorEncoder/SectorEncoderRates.lean` and `Measurement/MPSQCccClassification.lean`: the two families in the rate estimates share their parameters, and a statement for one
-  family would repeat them; the classification with measurements computes the Kraus operators of an
-  explicit circuit.
+- `SectorEncoder/SectorEncoderRates.lean`: the two families in the rate estimates share their
+  parameters, and a statement for one family would repeat them.
 - `Normal/DepthLogBound.lean` and the prescribed-accuracy theorem at every length: different statements,
   with depth `min(N, q)` and with a prescribed state.
 - `Circuit/UnequalRegisterTreeState.lean`: hypothesis lists are repeated, proofs are not.
