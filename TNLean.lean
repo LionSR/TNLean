@@ -266,6 +266,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthL
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensity
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityApproximation
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.UniformBandwidthLowDensityParameters
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ClusterApproximationCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
@@ -322,6 +323,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentFiveRe
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalLowEnergyCloseness
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.PhysicalScaledSoftTruncationResidual
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationEnergyCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.SoftTruncationGap
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.AreaLaw
 public import TNLean.MPS.AreaLaw.ProjectorFactorization.ChainLocalizedParts
