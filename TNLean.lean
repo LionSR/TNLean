@@ -55,6 +55,7 @@ public import TNLean.MPS.AreaLaw.Entropy.AreaLaw
 public import TNLean.MPS.AreaLaw.Entropy.BufferDiscount
 public import TNLean.MPS.AreaLaw.Entropy.LogarithmicAreaLaw
 public import TNLean.MPS.AreaLaw.Entropy.StripBufferDiscount
+public import TNLean.MPS.AreaLaw.Entropy.UniformShellDiscount
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyErrorAmplification
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyProduct
 public import TNLean.MPS.AreaLaw.EntropyScaling.CopyRegionEntropy

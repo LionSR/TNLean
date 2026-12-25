@@ -120,7 +120,7 @@ prefix Gram. Transposition preserves positivity.
 
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "A minimal open-boundary representation". -/
-theorem prefixGram_posSemidef [Finite R]
+theorem prefixGram_posSemidef
     (F : A → Matrix B R ℂ) {ρ : Matrix B B ℂ} (hρ : ρ.PosSemidef) :
     (prefixGram F ρ).PosSemidef := by
   exact posSemidef_sum Finset.univ fun a _ ↦ hρ.transpose.conjTranspose_mul_mul_same (F a)
@@ -131,7 +131,7 @@ suffix Gram.
 
 Source: `docs/audits/2026-10-02_mpu_rank_two_circuits.tex`, Section 5,
 "A minimal open-boundary representation". -/
-theorem suffixGram_posSemidef [Finite R]
+theorem suffixGram_posSemidef
     (G : C → Matrix R E ℂ) {τ : Matrix E E ℂ} (hτ : τ.PosSemidef) :
     (suffixGram G τ).PosSemidef := by
   exact posSemidef_sum Finset.univ fun c _ ↦ hτ.mul_mul_conjTranspose_same (G c)

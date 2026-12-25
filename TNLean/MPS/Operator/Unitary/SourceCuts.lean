@@ -284,7 +284,7 @@ omit [Fintype α] in
 /-- Bijective physical reindexing preserves the right source rank.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem rightRank_reindexPhysical {α' : Type*} [Finite α'] (e : α' ≃ α) :
+theorem rightRank_reindexPhysical {α' : Type*} (e : α' ≃ α) :
     r[reindexPhysical e U] = r[U] := by
   rw [rightRank, sourceCutM₁_reindexPhysical, Matrix.rank_reindex]
   rfl
@@ -293,7 +293,7 @@ omit [Fintype α] in
 /-- Bijective physical reindexing preserves the left source rank.
 
 Source: arXiv:1703.09188, proof of Theorem `IndexTh` (ii), lines 824--847. -/
-theorem leftRank_reindexPhysical {α' : Type*} [Finite α'] (e : α' ≃ α) :
+theorem leftRank_reindexPhysical {α' : Type*} (e : α' ≃ α) :
     ℓ[reindexPhysical e U] = ℓ[U] := by
   rw [leftRank, sourceCutM₂_reindexPhysical, Matrix.rank_reindex]
   rfl

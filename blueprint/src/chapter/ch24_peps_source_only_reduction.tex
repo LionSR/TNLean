@@ -85,16 +85,16 @@ All registers are retained until the final partial trace, on arbitrary finite-di
 
 \begin{lemma}[Preservation of participating parties]
     \label{thm:peps_replacement_participants}
+        \lean{QuantumCircuit.Party.EffectCircuit.replacementLocationsEquiv}
+    \lean{QuantumCircuit.Party.EffectCircuit.participants_replacementLocationsEquiv}
     \lean{QuantumCircuit.Party.OriginalCircuit.card_participants_ne_one}
     \leanok
     \uses{def:peps_original_circuit}
-    The nonprivate gates of the original circuit correspond bijectively to the expanded gates of the replacement circuit, preserving each gate's participating party set.
+    The nonprivate gates of the original circuit correspond bijectively to the expanded gates of the replacement circuit, preserving each gate's participating party set. No nonprivate gate has exactly one participating party.
 \end{lemma}
 
 \begin{proof}\leanok
-    \lean{QuantumCircuit.Party.EffectCircuit.participants_replacementLocationsEquiv}
-    \lean{QuantumCircuit.Party.EffectCircuit.replacementLocationsEquiv}
-    \lean{QuantumCircuit.Party.SourceCircuit.numGates_ofLocalWord}
+        \lean{QuantumCircuit.Party.SourceCircuit.numGates_ofLocalWord}
     \lean{QuantumCircuit.Party.PartyCircuit.frameLocationsEquiv}
     \lean{QuantumCircuit.Party.PartyCircuit.participants_frameLocationsEquiv}
     By structural induction on the circuit, each nonprivate gate maps to a single replacement gate with identical participating parties, while private gates, auxiliary preparations, permutations, and spectator framings add no expanded gates.
