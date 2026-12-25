@@ -32,7 +32,7 @@ since the printed fixed-point tensor is not normal.
 * `MPSTensor.chainGroundSpace_eq_mpvSubmodule_normal` (unique ground state of the parent
   Hamiltonian of a normal tensor): the common `+1` eigenspace of the translated stabilizers is
   the line of the cluster state; arXiv:2011.12127, Section IV.C, lines 2078–2090.
-* `MPSTensor.hasStringOrder_of_symmetric_injective` (string order of symmetric injective
+* `MPSTensor.hasStringOrder_of_symmetric_normal` (string order of symmetric normal
   tensors): virtual-boundary nondecay for every `Z₂ × Z₂` twist of the blocked tensor and of the
   blocked review tensor.
 * `MPSTensor.IsTransferIdempotent.isVirtualCID`: the blocked cluster tensor

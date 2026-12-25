@@ -96,8 +96,8 @@ theorem exists_unitary_virtual_covariance_of_isOnSiteSymmetric_unital
       rotatePhysical (U g) A = fun i => (X g : Matrix (Fin D) (Fin D) ℂ) * A i *
         (X g : Matrix (Fin D) (Fin D) ℂ)ᴴ := by
   have hGauge := gaugeEquiv_twistedTensor_of_isNormal hA.isNormal hSym
-  choose X hX using fun g => exists_unitary_covariance_of_isInjective_unital
-    hA hNorm (U g) (SetLike.coe_mem _) (hGauge g)
+  choose X hX using fun g => exists_unitary_covariance_of_isIrreducibleMap_unital
+    (Kraus.injective_implies_irreducibleCP A hA) hNorm (U g) (SetLike.coe_mem _) (hGauge g)
   exact ⟨X, hX⟩
 
 /-- The canonical parent of any on-site symmetric injective tensor is joined

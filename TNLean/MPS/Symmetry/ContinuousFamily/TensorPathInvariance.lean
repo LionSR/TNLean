@@ -111,7 +111,8 @@ theorem cohomologousTo_of_continuous_isOnSiteSymmetric_tensorPath
     rw [← hXi t (A t i), hα, ← hY t i]
   choose X hXc hXd hXi using hX
   choose ω ρ hρ hCov using fun t ↦ exists_projectiveRepresentation_of_virtual_covariance (A t)
-    (hInj t).isNormal U (fun g ↦ Matrix.GeneralLinearGroup.mkOfDetNeZero (X g t) (hXd g t)) fun g i ↦
+    (hInj t).isNormal U (fun g ↦ Matrix.GeneralLinearGroup.mkOfDetNeZero (X g t) (hXd g t))
+    fun g i ↦
       (Units.eq_mul_inv_iff_mul_eq _).mpr (hXi g t i)
   have hpath := cohomologousTo_of_continuous_projectivePath hD ρ fun g ↦ by
     simpa only [hρ, Matrix.GeneralLinearGroup.val_mkOfDetNeZero] using hXc g⁻¹
