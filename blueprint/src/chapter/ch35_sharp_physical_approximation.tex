@@ -125,11 +125,10 @@
          & \le\log r+K\bigl(u^3/g+g^{-1/4}a^{3/4}u\bigr)(1+\log a).
         \label{eq:physical_sharp_log_rank}
     \end{align}
-    Taking $J$ to be a prefix gives the fixed-cut conclusion of
+    With $J$ a prefix this is the fixed-cut conclusion of
     \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$,
-    with explicit logarithmic factors.
-    For larger supplied gaps, this assertion uses $g=1$.
-    The normalization and the independent parameter choice are recorded in
+    with explicit logarithmic factors; for larger gaps it uses $g=1$. For the
+    normalization and the parameters see
     \cite{gap:alvv16_approximation_parameters}.
 \end{lemma}
 \begin{proof}
@@ -212,9 +211,8 @@
     such that $|\langle\Phi,\psi\rangle|>1-\delta$,
     $\|\Phi-\psi\|^2\le\delta/2$, and
     $\tfrac12\|\ketbra{\Phi}{\Phi}-\ketbra{\psi}{\psi}\|_1\le\delta$.
-    This supplies the simultaneous fixed-cut and global matrix product
-    witness reading of \cite[Theorem~4.9]{Arad2016RigorousRG} for
-    $0<\gamma\le1$; the capped gap for larger supplied gaps is recorded in
+    This is \cite[Theorem~4.9]{Arad2016RigorousRG} for
+    $0<\gamma\le1$, at a fixed cut and globally with one state; for larger gaps see
     \cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}
@@ -257,10 +255,10 @@
     $\Phi$ of bond dimension at most $rB$ such that
     $|\langle\Phi,\psi\rangle|\ge1-\delta$ and
     $\|\Phi-\psi\|^2\le\delta/2$.
-    This gives the global approximation conclusion of
+    This is the global approximation of
     \cite[Theorem~4.9]{Arad2016RigorousRG} for $0<\gamma\le1$, with
-    explicit logarithmic factors. The capped gap for larger supplied gaps
-    is as described in \cite{gap:alvv16_approximation_parameters}.
+    explicit logarithmic factors; for larger gaps see
+    \cite{gap:alvv16_approximation_parameters}.
 \end{theorem}
 \begin{proof}
     \leanok
@@ -278,10 +276,10 @@
 \subsection{Gaps above one}
 \label{sec:physical_dg_large_gap}
 
-The estimates above use the capped gap $g=\min(\gamma,1)$. The local
-normalization $0\le h_i\le\Id$ does not force $\gamma\le1$, but it bounds
+The estimates above use $g=\min(\gamma,1)$. The normalization $0\le h_i\le\Id$ allows
+$\gamma>1$, but it bounds
 the gap by the logarithm of the ground-space dimension. This compares the
-capped estimates with the uncapped exponent printed in
+estimates with the exponent printed in
 \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \cite{gap:alvv16_approximation_parameters}.
 
@@ -323,12 +321,17 @@ capped estimates with the uncapped exponent printed in
 \begin{proof}
     \leanok
     \uses{lem:physical_dg_quadratic_window}
-    For $m\le L$, split the chain into its first $L-m$ and last $m$ sites.
-    The terms supported on the first part act as $M\otimes\Id$, and the at
-    most $m$ remaining terms form $N$ with $0\le N\le m$. Let $a$ be the least
-    eigenvalue of $M$, with eigenvector $\varphi$. Since
-    $a\Id\le M\otimes\Id\le H$, one has $a\le\mu$. The products
-    $\varphi\otimes\chi$ therefore form a space of dimension $q^m$ on which
+    For $m\le L$, let $M\otimes\Id$ be the sum of the terms on the first $L-m$ sites
+    and $N$ that of the at most $m$ others, so $0\le N\le m$. Let $\varphi$ be an
+    eigenvector of $M$ at its least eigenvalue $a$, and $\chi$ any vector on the last $m$ sites.
+    For $L=8$ and $m=3$,
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ : point, gray \at (x,1) \for x=1..8 \\
+            \varphi : region, blue, label=below \on (1,1)..(5,1) \\ \chi : region, orange, label=below \on (6,1)..(8,1) \\
+            M : span, label=above \on (1,2)..(5,2) \\ N : span, label=above \on (5,3)..(8,3) } . \]
+    \end{tnmath}
+    Since $a\Id\le M\otimes\Id\le H$, one has $a\le\mu$. The products
+    $\varphi\otimes\chi$ form a space of dimension $q^m$ on which
     $\langle v,Hv\rangle\le(a+m)\|v\|^2\le(\mu+m)\|v\|^2$, and $m<\gamma$, so
     Lemma~\ref{lem:physical_dg_quadratic_window} gives $q^m\le r$.
     Applied with $m=L$ this contradicts $r<q^L$, which holds because an
@@ -404,9 +407,9 @@ capped estimates with the uncapped exponent printed in
 \subsection{Frustration-free chains}
 \label{sec:physical_dg_frustration_free}
 
-For frustration-free nearest-neighbour chains with local contractions
-$0\le h_i\le\Id$, the gap satisfies a sharp, rank-independent upper bound
-$\gamma\le2$. This removes the factor $\max\{\gamma,1\}$ from the uncapped
+For frustration-free chains with
+$0\le h_i\le\Id$ one has
+$\gamma\le2$, whatever the rank. This removes the factor $\max\{\gamma,1\}$ from the
 estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \cite{gap:alvv16_approximation_parameters}.
 
@@ -545,13 +548,10 @@ estimates of \cite[Theorem~4.9]{Arad2016RigorousRG}; see
 \subsection{Mixed-state regional entropy and mutual information}
 \label{sec:physical_dg_mixed_entropy}
 
-A density matrix supported on a target subspace $G$ diagonalizes into a
+A density matrix supported on $G$ is a
 convex combination of pure states in $G$, so every viable regional subspace
-for $G$ controls the reduced-state spectral tails via Ky Fan's principle.
-This lifts both the gapped degenerate-ground-space and bandwidth-uniform
-low-density regional entropy area laws from pure vectors to arbitrary
-mixed states, and gives sharp mutual-information area laws for maximally
-mixed spectral projectors.
+for $G$ controls the spectral tails of its reduced states by Ky Fan's principle.
+The entropy bounds therefore pass from vectors to mixed states.
 
 \begin{lemma}[Mixed-state viable-subspace spectral tails]
     \label{lem:mixed_cut_spectral_probability}
@@ -673,7 +673,7 @@ mixed spectral projectors.
 \begin{proof}
     \leanok
     \uses{lem:mixed_cut_spectral_probability,lem:physical_dg_probability_entropy,thm:physical_dg_ff_gap_le_two}
-    By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the actual
+    By Lemma~\ref{lem:mixed_cut_spectral_probability}, applied to the
     regional cut isometry, the eigenvalues of $\rho_J$ in decreasing order have
     tail mass at most $\delta$ beyond the dimension of every subspace which is
     $\delta$-viable for $G$. Lemma~\ref{lem:physical_dg_probability_entropy}
@@ -788,11 +788,9 @@ mixed spectral projectors.
 \subsection{A single orthonormal matrix product basis for the ground space}
 \label{sec:physical_dg_mps_basis}
 
-Applying the global matrix product state approximation to the standard
-orthonormal basis of $G$ produces a single $r$-dimensional subspace $V$ of
-open-boundary matrix product states approximating $G$ in both directions,
-yielding an orthonormal matrix product basis completely independent of any
-target ground vector.
+The global approximation, applied to the standard
+orthonormal basis of $G$, gives one $r$-dimensional space $V$ of
+open-boundary matrix product states close to $G$ in both directions.
 
 \begin{theorem}[Single orthonormal matrix product basis for a degenerate ground space]
     \label{thm:physical_dg_orthonormal_mps_basis}

@@ -1,6 +1,12 @@
 \subsection{Dependent finite spectator coordinates}
 \label{subsec:mpo_dependent_spectator_gap}
 
+\begin{tntensors}
+    \tndeclare{G_q}{gate, green}
+    \tndeclare{v_q}{state, up*2, blue, wide=2}                  % the component of v at q
+    \tndeclare{\bar v_q}{state, down*2, blue, wide=2}
+    \tndeclare{G_{x,y}}{gate, green, wide=5, up_{1,5}[orange], down_{1,5}[orange], up_4=none, down_4=none}
+\end{tntensors}
 \begin{definition}[Operators with dependent spectator coordinates]
     \label{def:mpo_dependent_spectator_operator}
     \lean{ContinuousLinearMap.dependentRightFiber, ContinuousLinearMap.dependentRightFiberwiseMap,
@@ -12,13 +18,15 @@
     $\mathcal H_S=\C^{\coprod_{q\in Q}(I_q\times S_q)}$, with their Euclidean
     inner products.  For $v\in\mathcal H_S$, $q\in Q$, and $s\in S_q$, define
     $v_{q,s}\in\mathcal H_q$ by $v_{q,s}(i)=v(q,i,s)$.
-    Given complex linear operators $G_q:\mathcal H_q\to\mathcal H_q$, define
-    $H_S:\mathcal H_S\to\mathcal H_S$ by
-    \begin{align}
-        (H_Sv)(q,i,s) & =(G_qv_{q,s})(i).
-        \label{eq:mpo_dependent_spectator_action}
-    \end{align}
-    No set in this definition is required to be nonempty.
+    Given complex linear operators $G_q:\mathcal H_q\to\mathcal H_q$, let
+    $H_S:\mathcal H_S\to\mathcal H_S$ act by $G_q$ on the line of $I_q$ and
+    leave the line of the spectator $S_q$ alone:
+    \begin{tnmath}
+        \begin{equation}
+            (H_Sv)(q,i,s) = (G_qv_{q,s})(i) = \tn{ G_q : up=i & | : up=s \\ v_q & }.
+            \label{eq:mpo_dependent_spectator_action}
+        \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Kernel decomposition]
@@ -29,11 +37,11 @@
     For the finite sets and operators in
     Definition~\ref{def:mpo_dependent_spectator_operator}, every
     $v\in\mathcal H_S$ satisfies
-    \begin{align}
+    \begin{align*}
         v\in\ker H_S
          & \quad\Longleftrightarrow\quad
         \forall q\in Q\;\forall s\in S_q,\quad v_{q,s}\in\ker G_q.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -49,11 +57,11 @@
     For the finite sets and operators in
     Definition~\ref{def:mpo_dependent_spectator_operator}, every
     $v\in\mathcal H_S$ satisfies
-    \begin{align}
+    \begin{align*}
         v\in(\ker H_S)^\perp
          & \quad\Longleftrightarrow\quad
         \forall q\in Q\;\forall s\in S_q,\quad v_{q,s}\in(\ker G_q)^\perp.
-    \end{align}
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -80,8 +88,10 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    Expanding $\|v\|^2=\sum_{q,i,s}|v(q,i,s)|^2$ and exchanging the
-    finite sums over $i\in I_q$ and $s\in S_q$ gives the identity.
+    Summing $|v(q,i,s)|^2$ over $i\in I_q$ and $s\in S_q$ first,
+    \begin{tnmath}
+        \[ \|v\|^2 = \sum_{q\in Q}\, \tn{ \bar v_q & \\ v_q & }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Equivalence of common norm gaps]
@@ -91,26 +101,25 @@
     \uses{def:mpo_dependent_spectator_operator}
     Let $Q$ and each $I_q$ be finite, let each $S_q$ be finite and nonempty,
     let each $G_q$ be complex linear, and let $\delta\geq0$.  Then
-    \begin{align}
+    \begin{align*}
          & \bigl[\forall v\in(\ker H_S)^\perp,\quad
-        \delta\|v\|\leq\|H_Sv\|\bigr]\notag         \\
+        \delta\|v\|\leq\|H_Sv\|\bigr]         \\
          & \qquad\Longleftrightarrow\quad
         \bigl[\forall q\in Q\;\forall u\in(\ker G_q)^\perp,\quad
             \delta\|u\|\leq\|G_qu\|\bigr].
-    \end{align}
-    The label set $Q$ may be empty; no positivity or symmetry is assumed.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:mpo_dependent_spectator_orthogonal,thm:mpo_dependent_spectator_norm}
     For the reverse implication, let $v\in(\ker H_S)^\perp$.  The hypothesis
     on the operators $G_q$ and (\ref{eq:mpo_dependent_spectator_norm}) give
-    \begin{align}
+    \begin{align*}
         \delta^2\|v\|^2
          & =\sum_{q\in Q}\sum_{s\in S_q}\delta^2\|v_{q,s}\|^2
         \leq\sum_{q\in Q}\sum_{s\in S_q}\|G_qv_{q,s}\|^2
         =\|H_Sv\|^2,
-    \end{align}
+    \end{align*}
     and taking nonnegative square roots gives $\delta\|v\|\leq\|H_Sv\|$;
     this direction does not use that the sets $S_q$ are nonempty.
     For the forward implication, fixing $q\in Q$ and
@@ -128,15 +137,13 @@
     nonempty for every $q\in Q$, let each $G_q$ be complex linear, and let
     $\delta\geq0$.  Form $H_S$ and $H_T$ from this same family $(G_q)_{q\in Q}$.
     Then
-    \begin{align}
+    \begin{align*}
          & \bigl[\forall v\in(\ker H_S)^\perp,\quad
-        \delta\|v\|\leq\|H_Sv\|\bigr]\notag         \\
+        \delta\|v\|\leq\|H_Sv\|\bigr]         \\
          & \qquad\Longleftrightarrow\quad
         \bigl[\forall w\in(\ker H_T)^\perp,\quad
             \delta\|w\|\leq\|H_Tw\|\bigr].
-    \end{align}
-    There is no restriction on the relative cardinalities of $S_q$ and $T_q$,
-    and no positivity, symmetry, or nonemptiness of $Q$ is assumed.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -153,24 +160,29 @@
     \uses{def:mpo_dependent_spectator_operator}
     Let $r,d_0,N\in\N$, and let $D_x^0,D_x^1\in\N$ for $0\leq x<r$,
     with $D_x^0>0$.  For every ordered pair $(x,y)$, put
-    \begin{align}
+    \begin{align*}
         I_{x,y} & =\{0,\ldots,D_x^0-1\}\times\{0,\ldots,d_0-1\}^{\{0,\ldots,N-1\}}
         \times\{0,\ldots,D_y^0-1\},                                                \\
         S_{x,y} & =\{0,\ldots,D_x^0-1\}\times\{0,\ldots,D_y^0-1\},                 \\
         T_{x,y} & =\{0,\ldots,D_x^0+D_x^1-1\}\times\{0,\ldots,D_y^0+D_y^1-1\}.
-    \end{align}
+    \end{align*}
+    An operator $G_{x,y}$ on $\C^{I_{x,y}}$ acts on two boundary lines, drawn in
+    orange, of dimensions $D_x^0$ and $D_y^0$, and on $N$ sites of dimension
+    $d_0$. The spectators are the two outer lines, of dimensions
+    $D_x^0,D_y^0$ for $S$ and $D_x^0+D_x^1,D_y^0+D_y^1$ for $T$:
+    \begin{tnmath}
+        \[ \tn{ | : orange & | : orange & | & | & \cdots & | : orange & | : orange \\ | : orange & G_{x,y} & & & & & | : orange \\ | : orange & | : orange & | & | & \cdots & | : orange & | : orange } \]
+    \end{tnmath}
     For any family of complex linear operators $G_{x,y}:\C^{I_{x,y}}\to\C^{I_{x,y}}$
     and any $\delta\geq0$, the operators $H_S$ and $H_T$ defined by this same
     family satisfy
-    \begin{align}
+    \begin{align*}
          & \bigl[\forall v\in(\ker H_S)^\perp,\quad
-        \delta\|v\|\leq\|H_Sv\|\bigr]\notag         \\
+        \delta\|v\|\leq\|H_Sv\|\bigr]         \\
          & \qquad\Longleftrightarrow\quad
         \bigl[\forall w\in(\ker H_T)^\perp,\quad
             \delta\|w\|\leq\|H_Tw\|\bigr].
-    \end{align}
-    Every ordered pair is retained, including $x\ne y$.  The case $r=0$ is
-    allowed, and no positivity of $D_x^1$ or of $G_{x,y}$ is required.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok

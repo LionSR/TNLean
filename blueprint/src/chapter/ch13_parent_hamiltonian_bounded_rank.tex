@@ -11,6 +11,11 @@ pure translation-invariant states with local densities of bounded rank. The
 construction of the matrices follows the theory of finitely correlated states
 \cite{Fannes1992Finitely}.
 
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{X}{gate, yellow}                       % an observable
+\end{tntensors}
+
 \begin{lemma}[Compression to a finite-dimensional corner]
     \label{lem:bounded_rank_matrix_corner}
     \lean{TNLean.MPS.ParentHamiltonian.exists_matrix_corner_of_irreducible}
@@ -44,9 +49,9 @@ construction of the matrices follows the theory of finitely correlated states
     the products $F(X)j'(x)$, and that $j(I)F(X)j'(x)j(I)$ belongs to the range
     of $j$ for all $X$ and $x$. Then there are matrices
     $A_1,\dots,A_d\in M_k(\mathbb C)$ with $\sum_sA_s^\dagger A_s=I$ and
-    \[
-        j(I)\,F(|s\rangle\langle t|)\,j'(x)\,j(I)=j(A_s^\dagger xA_t).
-    \]
+    \begin{tnmath}
+        \[ j(I)\,F(|s\rangle\langle t|)\,j'(x)\,j(I) = j(A_s^\dagger xA_t) = j\Bigl(\,\tn{ (x & A : up=t, down=none \\ & \bar A : down=s, up=none }\,\Bigr). \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     The map $X\otimes x\mapsto F(X)j'(x)$ is an injective $*$-homomorphism of
@@ -69,10 +74,13 @@ construction of the matrices follows the theory of finitely correlated states
     infinitely many $n$ the density matrix of $\omega$ on $n$ consecutive sites
     has rank at most $C$. Then there are $D\ge1$, matrices
     $A_1,\dots,A_d\in M_D(\mathbb C)$ and a density matrix $\rho$ with
-    \[
-        \sum_sA_s^\dagger A_s=I,\qquad \sum_sA_s\rho A_s^\dagger=\rho,
-        \qquad \omega=\omega_{A,\rho}.
-    \]
+    \begin{tnmath}
+        \[ \tn{ ( & A \\ & \bar A } = \tn{ ( \\ }, \qquad \tn{ A & \rho) \\ \bar A & } = \tn{ \rho) \\ }, \]
+    \end{tnmath}
+    and $\omega=\omega_{A,\rho}$: for every observable $X$ of consecutive sites
+    \begin{tnmath}
+        \[ \omega(X) = \tn{ ( : tall=3 & A & \cdots & A & \rho) : tall=3 \\ & X : wide=3 & & & \\ & \bar A & \cdots & \bar A & }. \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{lem:bounded_rank_matrix_corner,lem:bounded_rank_letters,def:mps_quasi_local_expectation,def:qca_quasi_local_translation}
@@ -93,10 +101,10 @@ construction of the matrices follows the theory of finitely correlated states
     $p\mathcal Bp=j(M_D(\mathbb C))$. Apply
     Lemma~\ref{lem:bounded_rank_letters} to the observables $F$ of the site
     $-1$ and to $j'(x)=Uj(x)U^\dagger$. By induction on $n$,
-    \[
-        p\,|\sigma\rangle\langle\tau|\,p
-        =j\bigl(A_\sigma^\dagger A_\tau\bigr)
-    \]
+    \begin{tnmath}
+        \[ p\,|\sigma\rangle\langle\tau|\,p = j\bigl(A_\sigma^\dagger A_\tau\bigr)
+            = j\Bigl(\,\tn{ ( & A : up[heavy]=\tau, down=none \\ & \bar A : down[heavy]=\sigma, up=none }\,\Bigr) \]
+    \end{tnmath}
     for the matrix units of $[-n,0)$, where $A_\sigma$ is the product of the
     letters along $\sigma$. The functional
     $x\mapsto\langle\Omega,j(x)\Omega\rangle$ is given by a density matrix
@@ -122,8 +130,10 @@ construction of the matrices follows the theory of finitely correlated states
     data with minimal auxiliary dimension and $\rho>0$. Since $\omega$ is pure,
     Theorem~\ref{thm:purity_iff_primitive_of_minimal_dim} shows that $(A,\rho)$
     is primitive, so $A$ is normal. For large $n$ the map
-    $X\mapsto\sum_\sigma\operatorname{tr}(A_\sigma X)|\sigma\rangle$ is
-    injective on $M_D(\mathbb C)$, and by
+    \begin{tnmath}
+        \[ X \mapsto \tn[trace]{ A & A & \cdots & A & X : matrix } \]
+    \end{tnmath}
+    is injective on $M_D(\mathbb C)$, and by
     Lemma~\ref{thm:faithful_quasi_local_state_density_support} its range is the
     range of the density matrix on $n$ sites. Hence that density matrix has
     rank $D^2$ for all large $n$, and $D^2\le C$.

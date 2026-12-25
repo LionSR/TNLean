@@ -1,6 +1,10 @@
 \section{Exact operator contraction for distributed PEPS compression}
 \label{sec:peps_distributed_operator}
-This is the finite operator representation used in
+\begin{tntensors}
+    \tntype{op}{up, down}
+    \tndeclare{A_{q},A_{r_g},A_{q'}}{op, block, gray}
+\end{tntensors}
+The operator representation of
 \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS}, September 24, 2026,
 \texttt{04-compression.tex}, lines 565--579.
 Let $P$ be a finite party set, $G$ a finite set of gate occurrences,
@@ -20,9 +24,13 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.Link}
     \leanok
     The tagged link family is the disjoint union
-    \begin{align}
-        \mathcal L := \bigsqcup_{g\in G}\Bigl(\{(g,\mathrm{star},q):q\in P_g\setminus\{r_g\}\}\sqcup\{(g,\mathrm{sample},\{p,q\}):\{p,q\}\subseteq P_g,\ p\ne q\}\Bigr). \notag
-    \end{align}
+    \begin{align*}
+        \mathcal L := \bigsqcup_{g\in G}\Bigl(\{(g,\mathrm{star},q):q\in P_g\setminus\{r_g\}\}\sqcup\{(g,\mathrm{sample},\{p,q\}):\{p,q\}\subseteq P_g,\ p\ne q\}\Bigr).
+    \end{align*}
+    For $P_g=\{r_g,q,q'\}$, with heavy star links and thin sample links,
+    \begin{tnmath}
+        \[ \graph[gap=2.6]{ r_g : dot \at (0,0) \\ q : dot \at (2,0) \\ q' : dot \at (1,1.5) \\ \wire r_g, q : heavy \\ \wire r_g, q' : heavy \\ \wire r_g, q : bend=30, gray \\ \wire r_g, q' : bend=30, gray \\ \wire q, q' : gray } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Gate occurrences at a party]
@@ -38,10 +46,10 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.SampleAt}
     \leanok
     The pair-sample position set and its party restrictions are
-    \begin{align}
+    \begin{align*}
         S   & := \bigsqcup_{g\in G}\{\{p,q\}\subseteq P_g:p\ne q\}, &
-        S_p & := \{s=(g,\{q,q'\})\in S:p\in\{q,q'\}\}. \notag
-    \end{align}
+        S_p & := \{s=(g,\{q,q'\})\in S:p\in\{q,q'\}\}.
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Star and sample edges]
@@ -111,10 +119,10 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.sharedLinkLabels}
     \leanok
     For $\kappa\in\prod_{g\in G}\Lambda_g$ and $j\in J_k^S$, define $\eta(\kappa,j)\in\prod_{\ell\in\mathcal L}D_\ell$ by
-    \begin{align}
+    \begin{align*}
         \eta(\kappa,j)_{(g,\mathrm{star},q)}   & := \kappa_g,   &
-        \eta(\kappa,j)_{(g,\mathrm{sample},s)} & := j_s. \notag
-    \end{align}
+        \eta(\kappa,j)_{(g,\mathrm{sample},s)} & := j_s.
+    \end{align*}
 \end{definition}
 
 \begin{definition}[Local star consistency]
@@ -257,7 +265,13 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \label{def:compression_operator_operator}
     \lean{TNLean.Network.DistributedOperatorContraction.contractedOperator}
     \leanok
-    Contracting the endpoint tensors of Definition~\ref{def:compression_operator_endpoint_tensor} with identity bond matrices $I_{D_\ell}$ on all $\ell\in\mathcal L$ defines the operator $\sigma:\prod_{p\in P}Y_p\to\prod_{p\in P}X_p$.
+    Contracting the endpoint tensors of Definition~\ref{def:compression_operator_endpoint_tensor} with identity bond matrices $I_{D_\ell}$ on all $\ell\in\mathcal L$ defines the operator $\sigma:\prod_{p\in P}Y_p\to\prod_{p\in P}X_p$. For one gate with
+    $P_g=\{r_g,q,q'\}$, with the star links heavy,
+    \begin{tnmath}
+    \[ \sigma = \tn[gap=2.4]{ A_{q} & A_{r_g} & A_{q'} \\
+        \wire A_{q}, A_{r_g} : heavy, bend=18 \\ \wire A_{q}, A_{r_g} : bend=-18 \\ \wire A_{r_g}, A_{q'} : heavy, bend=18 \\ \wire A_{r_g}, A_{q'} : bend=-18 \\
+        \wire A_{q}, A_{q'} : bend=-45 }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Reduction to one label per link]
@@ -389,13 +403,12 @@ and $Y_p,X_p$ the physical input and output alphabets at $p\in P$.
     \lean{TNLean.Network.DistributedOperatorContraction.contractedOperator_densityPair_eq}
     \leanok
     With $\Lambda_g=K_g\times B_g$ and $c_g$ from Definition~\ref{def:compression_operator_density_coefficient},
-    \begin{align}
+    \begin{align*}
         \sigma
          & =\sum_{(\xi,\zeta)\in\prod_g(K_g\times B_g)}
         \left(\prod_g w_g a_g(\xi_g)\overline{b_g(\zeta_g)}\right)
         \sum_{j\in J_k^S}\bigotimes_p T_p((\xi,\zeta)_p,j_p).
-        \label{eq:compression_operator_density_pair}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

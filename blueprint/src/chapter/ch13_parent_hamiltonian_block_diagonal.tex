@@ -1,11 +1,25 @@
 \section{Block-diagonal boundary conditions for periodic ground spaces}
 \label{sec:block_diagonal_boundary_closing}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}                          % the direct sum
+    \tndeclare{A}{mps, blue, bond[blue]}              % one block of it
+    \tndeclare{X,X_i,X_i^{-1}}{matrix, bond[blue]}
+    \tndeclare{X_B}{matrix}
+    \tndeclare{C}{mps, orange, bond[blue]}            % families of boundary matrices, with a letter
+    \tndeclare{D}{mps, violet, bond[blue]}
+    \tndeclare{R}{mps, green, bond[blue]}
+\end{tntensors}
+
 For a block-diagonal tensor $B=\bigoplus_{j=1}^g\mu_jA_j$ with $\mu_j\ne0$,
-Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity} shows that
-simultaneous injectivity at length $S>0$ gives the periodic ground-space
-identity at every $S+1\leq L\leq N$, including the minimal ring $N=S+1$.
+simultaneous injectivity at length $S>0$ gives the periodic ground space at
+every $S+1\leq L\leq N$, including the minimal ring $N=S+1$
+(Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity}).
 This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
+A boundary matrix $X_B$ of $B$ counts only with its diagonal blocks $X_j$:
+\begin{tnmath}
+    \[ \Gamma_L^B(X_B) = \tn[trace]{ B & B & \cdots & B & X_B } = \sum_{j=1}^g\mu_j^L\;\tn[trace]{ A_j & A_j & \cdots & A_j & X_j } \]
+\end{tnmath}
 
 \begin{lemma}[One block lies in the local parent space of the direct-sum tensor]
     \label{lem:local_ground_space_block_le_assembled}
@@ -18,18 +32,14 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 
 \begin{proof}
     \leanok
-    Every vector in $G_L(A_j)$ has the form $\Gamma_L^{A_j}(X)$. If $\iota_j(Z)$
-    denotes the boundary matrix for $B$ with $Z$ in the $j$-th diagonal block
-    and zero in every other block, then, since the words of $B$ are block diagonal,
-    \begin{align}
-        \Gamma_L^B\!\left(\iota_j(\mu_j^{-L}X)\right)
-         & =
-        \sum_{k=1}^g
-        \Gamma_L^{A_k}
-        \!\left(\mu_k^L(\iota_j(\mu_j^{-L}X))_{kk}\right) =\Gamma_L^{A_j}(X).
-        \notag
-    \end{align}
-    Hence $\Gamma_L^{A_j}(X)\in G_L(B)$.
+    Let $\iota_j(Z)$ be the boundary matrix for $B$ with $Z$ in the $j$-th
+    diagonal block and zero elsewhere. Every vector $\Gamma_L^{A_j}(X)$ of
+    $G_L(A_j)$ lies in $G_L(B)$: the words of $B$ are block diagonal, so with
+    $X_B=\iota_j(\mu_j^{-L}X)$
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B & X_B } = \mu_j^{L}\;\tn[trace]{ A_j & \cdots & A_j & \mu_j^{-L}X : matrix }
+            = \tn[trace]{ A_j & \cdots & A_j & X } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Local ground space of a block-diagonal tensor]
@@ -40,13 +50,12 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     \uses{def:ground_space_parent,def:ground_space_es,lem:local_ground_space_block_le_assembled}
     Let $B=\bigoplus_{j=1}^g\mu_jA_j$, where $\mu_j\ne0$ for
     $1\le j\le g$. Then, for every length $L$,
-    \begin{align}
-        G_L(B)               & =\bigvee_{j=1}^gG_L(A_j), \notag        \\
-        G_L^{\mathrm{ES}}(B) & =\bigvee_{j=1}^gG_L^{\mathrm{ES}}(A_j).
-        \notag
-    \end{align}
-    The second identity is the image of the first under the Euclidean
-    identification $\iota_L$, using $G_L^{\mathrm{ES}}(A)=\iota_L(G_L(A))$.
+    \[
+        G_L(B)=\bigvee_{j=1}^gG_L(A_j), \qquad
+        G_L^{\mathrm{ES}}(B)=\bigvee_{j=1}^gG_L^{\mathrm{ES}}(A_j),
+    \]
+    where $G_L^{\mathrm{ES}}(A)=\iota_L(G_L(A))$ for the Euclidean
+    identification $\iota_L$.
 \end{lemma}
 
 \begin{proof}
@@ -57,8 +66,7 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     This proves $G_L(B)\subseteq\bigvee_jG_L(A_j)$, while
     Lemma~\ref{lem:local_ground_space_block_le_assembled} for each block $j$
     gives the reverse inclusion.
-    Applying $\iota_L$, which preserves finite sums of subspaces, gives
-    $G_L^{\mathrm{ES}}(B)=\bigvee_jG_L^{\mathrm{ES}}(A_j)$.
+    The map $\iota_L$ preserves finite sums of subspaces.
 \end{proof}
 
 \begin{lemma}[Open-chain ground space of a block sum]
@@ -117,11 +125,12 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     \uses{thm:normalized_primitive_gauge}
     Lemma~\ref{thm:normalized_primitive_gauge} normalizes each block
     independently via a nonzero rescaling and virtual gauge that leave its local
-    ground spaces unchanged. Thus $B^{i,a}=\zeta_iX_iA^{i,a}X_i^{-1}$ for every
-    physical index $a$, with $\zeta_i\ne0$ and $X_i$ invertible. For $i\ne j$,
-    a relation $B^{i,a}=\zeta YB^{j,a}Y^{-1}$ with $\zeta\ne0$ and $Y$
-    invertible would give a relation of the same kind between $A^i$ and $A^j$,
-    which gives the last claim.
+    ground spaces unchanged:
+    \begin{tnmath}
+        \[ \tn{ B^i : mps, green, bond[blue] } = \zeta_i\, \tn{ X_i & A^i & X_i^{-1} } \]
+    \end{tnmath}
+    with $\zeta_i\ne0$. For $i\ne j$, a relation of this kind between $B^i$ and
+    $B^j$ would give one between $A^i$ and $A^j$, which proves the last claim.
 \end{proof}
 
 \begin{lemma}[Block sums with equal block ground spaces]
@@ -138,12 +147,8 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     \leanok
     \uses{thm:block_sum_local_ground_space}
     By Lemma~\ref{thm:block_sum_local_ground_space},
-    \begin{align}
-        G_L(A) & =\bigvee_jG_L(A^j)=\bigvee_jG_L(B^j)=G_L(B).
-        \notag
-    \end{align}
-    The parent interaction of range $L$ is the orthogonal projection onto the
-    complement of this space.
+    $G_L(A)=\bigvee_jG_L(A^j)=\bigvee_jG_L(B^j)=G_L(B)$, and the parent
+    interaction of range $L$ projects onto the complement of this space.
 \end{proof}
 
 \begin{lemma}[Periodic gaps for block sums]
@@ -203,21 +208,20 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 \begin{proof}
     \leanok
     \uses{lem:block_boundary_intertwiner_from_global_cut,thm:cyclic-boundary-intertwining,thm:ground_space_map_mpv_of_long_word_commutes,lem:bnt_span_eq_sum_mpv_submodules}
-    For the boundary matrices $X_i^j$ at each cyclic cut $i$, comparing
-    adjacent cuts against all complementary words of length $N-1$
-    gives $X_i^j A^{j,a}=A^{j,a}X_{i-1}^j$.
-    Iterating this identity once around the ring yields
-    \begin{align}
-        X_i^j A^{j,a_1}\cdots A^{j,a_N}
-        =A^{j,a_1}\cdots A^{j,a_N}X_i^j.
-        \notag
-    \end{align}
+    Comparing adjacent cuts against all complementary words of length $N-1$
+    gives the first equation, and iterating it once around the ring the second:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ X_i^j & A^j } = \tn{ A^j & X_{i-1}^j }, \\
+            \tn{ X_i^j & A^j & \cdots & A^j } = \tn{ A^j & X_{i-1}^j & \cdots & A^j } = \cdots
+            = \tn{ A^j & \cdots & A^j & X_i^j }
+        \end{gather*}
+    \end{tnmath}
     Because each block is injective at length $N-1$ and hence at length $N$,
     its boundary matrix commutes with the full matrix algebra
     and is scalar. By Lemma~\ref{lem:bnt_span_eq_sum_mpv_submodules}, the
     representation at cut zero is therefore a
-    linear combination of the periodic block vectors, that is, an element of
-    the sum of their lines.
+    linear combination of the periodic block vectors.
 \end{proof}
 
 \begin{lemma}[One-step block intersection]
@@ -232,8 +236,7 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
          & =\mathcal S_{n+2}. \notag
     \end{align}
     This is the intersection step in the proof of
-    \cite[Theorem~12]{PerezGarcia2007Matrix}, without a normalization of the
-    blocks.
+    \cite[Theorem~12]{PerezGarcia2007Matrix}; the blocks need no normalization.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:joint_ground_space_intersection_middle_independence,lem:product_span_block_image_direct_sum,thm:block_injective_of_word_tuple_span}
@@ -241,19 +244,27 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     Lemma~\ref{lem:product_span_block_image_direct_sum}. By
     Lemma~\ref{thm:joint_ground_space_intersection_middle_independence} it suffices to
     treat one block $A=A^j$, whose words of length $n$ span the full matrix algebra. A
-    vector $\psi$ in the intersection for this block is
-    \begin{align}
-        \psi(a\,w\,b) & =\tr(A^wA^bC_a)
-        =\tr(A^wD_bA^a) \notag
-    \end{align}
-    for letters $a,b$, words $w$ of length $n$ and matrices $C_a,D_b$, so
-    $A^bC_a=D_bA^a$. There are matrices $R_b$ with $\sum_bR_bA^b=\Id$. Put
-    $X=\sum_bR_bD_b$. Then $C_a=\sum_bR_bA^bC_a=XA^a$, and
-    $\psi(a\,w\,b)=\tr(A^aA^wA^bX)$ lies in $G_{n+2}(A)$. The other inclusion is
-    immediate.
-
-    The proof of \cite[Theorem~12]{PerezGarcia2007Matrix} compares the boundary matrices of
-    all blocks at once; here the blocks are separated first.
+    vector $\psi$ in the intersection for this block has, for matrices $C_a$ and $D_b$, the two forms
+    \begin{tnmath}
+        \[ \psi(a\,w\,b) = \tn[trace]{ C : up=a & A : up[heavy]=w & A : up=b }
+            = \tn[trace]{ A : up=a & A : up[heavy]=w & D : up=b } \]
+    \end{tnmath}
+    for letters $a,b$ and words $w$ of length $n$, which gives the first equation
+    below. The second has a solution $R$ by injectivity:
+    \begin{tnmath}
+        \[ \tn{ A & C } = \tn{ D & A } \qquad\qquad \tn{ \cap & \\ R & A } = \tn[bond[blue]]{ \\ - } \]
+    \end{tnmath}
+    With $X=\sum_bR_bD_b$,
+    \begin{tnmath}
+        \[ \tn{ C } = \tn{ \cap & & \\ R & A & C } = \tn{ \cap & & \\ R & D & A } = \tn{ X & A } \]
+    \end{tnmath}
+    and
+    \begin{tnmath}
+        \[ \psi = \tn[trace]{ C & A & \cdots & A } = \tn[trace]{ A & A & \cdots & A & X } \]
+    \end{tnmath}
+    lies in $G_{n+2}(A)$. The other inclusion is immediate.
+    The proof of \cite[Theorem~12]{PerezGarcia2007Matrix} compares the
+    boundary matrices of all blocks at once.
 \end{proof}
 
 \begin{lemma}[Periodic ground space at simultaneous block injectivity]
@@ -263,23 +274,16 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     Let $A^0,\ldots,A^{r-1}$ have a common physical dimension.
     Suppose their length-$S$ word tuples span the full product matrix algebra, where $S>0$, and let
     $B=\bigoplus_j\mu_j A^j$ with all $\mu_j\ne0$.
-    For every interaction range and chain length satisfying
-    \begin{align}
-        S+1\leq L\leq N,
-        \notag
-    \end{align}
-    the periodic local constraints have ground space
-    \begin{align}
+    If $S+1\leq L\leq N$, the periodic local constraints have ground space
+    \[
         G_L^{(N)}(B)
         =\operatorname{span}\{V^{(N)}(A^j):0\leq j<r\}.
-        \notag
-    \end{align}
-    This is the kernel of the canonical parent Hamiltonian. It is also the
-    kernel of the sum of any positive terms whose cyclic local kernels agree
-    with those of the canonical parent terms.
-    The result includes the minimal ring $N=S+1$ and gives the
+    \]
+    This is the kernel of the canonical parent Hamiltonian, and of the sum of
+    any positive terms whose cyclic local kernels agree with those of the
+    canonical parent terms. The minimal ring $N=S+1$ is included. This is the
     block-injective closure statement of \cite[Section~IV.C]{Cirac2021Matrix}
-    at the interaction range specified by the preceding intersection argument.
+    at the interaction range of the preceding intersection argument.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ph_tp_block_open_ground_space,thm:block_word_span_propagation,thm:ph_block_cyclic_boundary_closure,thm:parent_hamiltonian_kernel_eq_chain_ground_space,lem:local_term_es_average,thm:weighted_sum_kernel,thm:parent_ring_ground_space_kernel}
@@ -288,13 +292,8 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     for the whole chain, and Lemma~\ref{thm:ph_block_cyclic_boundary_closure},
     applied at length $N-1\geq S$, compares the cuts. The reverse inclusion is
     immediate.
-    Because positive operators $H_i$ satisfy
-    \begin{align}
-        \ker\Bigl(\sum_i H_i\Bigr) & =\bigcap_i\ker H_i,
-        \notag
-    \end{align}
-    replacing the local projectors by positive terms with the same local
-    kernels preserves the ground space.
+    Positive operators satisfy $\ker\bigl(\sum_i H_i\bigr)=\bigcap_i\ker H_i$,
+    so only the kernels of the local terms matter.
 \end{proof}
 
 \begin{lemma}[A bounded range including the minimal periodic ring]
@@ -346,11 +345,10 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
     \leanok
     \uses{lem:coisometric_reconstruction_local_space,thm:block_sum_local_ground_space,thm:local_ground_space_gauge_invariance,thm:local_ground_space_rescaling}
     The coisometric reconstruction preserves the local space on every
-    positive-length interval. The local space of the resulting direct sum
+    positive-length interval, and the local space of the resulting direct sum
     is the sum of its block spaces. Each repeated copy differs from its
-    representative by a virtual similarity and a nonzero scalar, both of
-    which preserve the local space. Taking the sum once over each distinct
-    representative therefore gives the same space.
+    representative by a virtual similarity and a nonzero scalar, which
+    preserve the local space.
 \end{proof}
 
 \begin{lemma}[Canonical ground spaces at a simultaneous injectivity length]
@@ -376,15 +374,11 @@ This is the interaction bound of \cite[Theorem~IV.16]{Cirac2021Matrix}.
 \begin{proof}
     \leanok
     \uses{thm:ph_canonical_representative_local_spaces,thm:ph_block_ground_space_at_simultaneous_injectivity,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:block_sum_local_ground_space,lem:local_term_es_average,thm:weighted_sum_kernel,thm:parent_ring_ground_space_kernel}
-    Replacing the original canonical tensor by the direct sum containing
+    Replacing the canonical tensor by the direct sum of
     one copy of each normal representative preserves the local spaces and hence
-    the periodic local constraints, so the simultaneous
-    block-injectivity closure theorem applies at the given length $S$.
-    Because positive operators $H_i$ satisfy
-    \begin{align}
-        \ker\Bigl(\sum_i H_i\Bigr) & =\bigcap_i\ker H_i,
-        \notag
-    \end{align}
-    replacing each orthogonal projection by any positive interaction with
-    the same kernel leaves the periodic ground space unchanged.
+    the periodic local constraints, so
+    Lemma~\ref{thm:ph_block_ground_space_at_simultaneous_injectivity} applies
+    at the given length $S$. Positive interactions with the same local kernels
+    have the same periodic ground space, since
+    $\ker\bigl(\sum_i H_i\bigr)=\bigcap_i\ker H_i$.
 \end{proof}

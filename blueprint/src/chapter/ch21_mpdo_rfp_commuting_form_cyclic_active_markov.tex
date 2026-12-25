@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{\eta}{gate, wide=2, yellow}
+    \tndeclare{B_-,B_+}{gate, gray}
+\end{tntensors}
 \begin{lemma}[Marginal stability under source zero correlation length]
     \label{lem:mpdo_source_zcl_marginal_stability}
     \lean{MPOTensor.%
@@ -18,10 +25,13 @@
     $E^2=\lambda E$. For physical configurations $u,v$ of length $N$, the
     two marginal matrix elements are
     $\tr(M^{u,v}E^2)/\tr(E^{N+2})$ and
-    $\tr(M^{u,v}E)/\tr(E^{N+1})$.
-    The numerator and denominator on the left are respectively $\lambda$
-    times those on the right, and source zero correlation length makes the
-    denominator on the right nonzero.
+    $\tr(M^{u,v}E)/\tr(E^{N+1})$, where
+    \begin{tnmath}
+        \[ \tr(M^{u,v}E^2) = \tn[trace]{ M & \cdots & M & M : trace & M : trace }
+            = \lambda\;\tn[trace]{ M & \cdots & M & M : trace } = \lambda\tr(M^{u,v}E). \]
+    \end{tnmath}
+    Likewise $\tr(E^{N+2})=\lambda\tr(E^{N+1})$, and source zero correlation
+length makes $\tr(E^{N+1})$ nonzero.
 \end{proof}
 
 \begin{remark}[Inactive sectors]
@@ -51,18 +61,13 @@
     $\eta_{k,h}$, retain a sector $k$ when there is a sector $h$ such that
     $\eta_{k,h}\ne0$ and $h\leadsto k$, where $\leadsto$ denotes reachability
     by nonzero neighboring operators.
-    The first edge $k\to h$ is explicit, so the resulting closed walk has
-    positive length even when the return path is empty. The set $C$ of
-    retained sectors is therefore exactly the set of vertices occurring in
-    positive-length directed cycles, in the sense of
-    \cite[Section~III]{Beigi2012Classification}. Define, for $k,h\in C$,
-    \begin{align}
-        T_{k,h} & =\re\tr(\eta_{k,h}).
-        \notag
-    \end{align}
-    For positive semidefinite neighboring operators the trace is real, so
-    $T_{k,h}=\tr(\eta_{k,h})$, and $T_{k,h}>0$ is equivalent to
-    $\eta_{k,h}\ne0$.
+The set $C$ of retained sectors is the set of vertices on
+directed cycles of positive length, in the sense of
+\cite[Section~III]{Beigi2012Classification}. Define
+$T_{k,h}=\re\tr(\eta_{k,h})$ for $k,h\in C$.
+For positive semidefinite neighboring operators
+$T_{k,h}=\tr(\eta_{k,h})$, and $T_{k,h}>0$ if and only if
+$\eta_{k,h}\ne0$.
 \end{definition}
 
 % **Local fix (cyclic-active restriction):** this is a restricted replacement for
@@ -90,11 +95,9 @@
     The virtual matrices of all physical sectors span the full matrix
     algebra. If $A=A_k^{xy}$ is nonzero, nondegeneracy of the trace pairing
     gives a virtual matrix $B=A_q^{uv}$ such that $\tr(AB)\ne0$.
-    Cyclicity gives $\tr(BA)=\tr(AB)\ne0$, and therefore
-    $\eta_{k,q}\ne0$ and $\eta_{q,k}\ne0$.
-    Thus a sector containing a nonzero virtual matrix lies on a directed
-    two-cycle. Hence every virtual matrix outside $C$ vanishes, and the
-    virtual matrices belonging to $C$ still span the full algebra.
+    Hence $\eta_{k,q}\ne0$ and $\eta_{q,k}\ne0$, and $k$ lies on a directed
+two-cycle. So every virtual matrix outside $C$ vanishes, and those of $C$
+span the full algebra.
 
     The same pairing closes every edge $k\to h$ between retained sectors
     through a third retained sector. These are the hypotheses of
@@ -163,12 +166,13 @@
     $E=\sum_{q\in C}u_qv_q^{\mathsf T}$, while
     $v_q^{\mathsf T}u_h=\tr(\eta_{q,h})=T_{q,h}$. Hence, with
     $\lambda,a,b$ from Lemma~\ref{thm:mpdo_cyclic_active_zcl_rank_one},
-    \begin{align}
-        E^3=\sum_{q,h\in C}u_q\,(T^2)_{q,h}\,v_h^{\mathsf T}
-           =\lambda^2\Bigl(\sum_{q}a_qu_q\Bigr)
-            \Bigl(\sum_{h}b_hv_h\Bigr)^{\mathsf T}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            E^3 & = \sum_{q,k,h\in C}\;\tn[gap=1.4]{ l_q : trace & r_q : trace & l_k : trace & r_k : trace & l_h : trace & r_h : trace } \\
+                & = \sum_{q,h\in C}u_q\,(T^2)_{q,h}\,v_h^{\mathsf T}
+                  = \lambda^2\Bigl(\sum_{q}a_qu_q\Bigr)\Bigl(\sum_{h}b_hv_h\Bigr)^{\mathsf T}.
+        \end{align*}
+    \end{tnmath}
     Zero correlation length makes $E$ a positive multiple of $E^3$. In sector
     coordinates write a site as $s=(k;l,r)$. A matrix of $\mathcal K$ between
     different sectors vanishes, and within a sector it is a column vector
@@ -187,7 +191,12 @@
     of the neighboring operators, and
     $B_-=\bigoplus_k\sum_hb_h\tr_{\mathrm L}\eta_{h,k}$ and
     $B_+=\bigoplus_k\sum_qa_q\tr_{\mathrm R}\eta_{k,q}$. All three are
-    positive semidefinite.
+    positive semidefinite. With the two halves of every site side by side, the
+    marginal is
+    \begin{tnmath}
+        \[ c\bigoplus_{k_0,\ldots,k_n}\;
+            \tn[gap=1.5]{ B_-^{k_0} & \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{n-1},k_n} & & B_+^{k_n} }. \]
+    \end{tnmath}
 
     An edge depends only on
     the right coordinate of its first site and the left coordinate of its
@@ -300,10 +309,9 @@
          & =c_N\prod_{i=0}^{N-1}B_{i,i+1}.
         \notag
     \end{align}
-    Establishing the proposition of
-    \cite[Appendix~C.2, lines~1597--1619]{Cirac2016MPDO_arXiv}, if the
-    physical-trace transfer of $\mathcal K$ has zero correlation length, then
-    $\mathcal K$ saturates the area law.
+    If the physical-trace transfer of $\mathcal K$ has zero correlation length,
+then $\mathcal K$ saturates the area law
+\cite[Appendix~C.2, lines~1597--1619]{Cirac2016MPDO_arXiv}.
 
     % **Local fix (cyclic-active two-step coefficient):** Source lines
     % 1613--1616 use an invalid one-step rank-one inference. The proof instead
@@ -330,10 +338,7 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    At each chain length, the commuting bond is positive, its first two
-    translates commute, and the operator is a positive multiple of their
-    product; Lemma~\ref{thm:mpdo_commuting_form_data_has_gsnnch_form} gives the
-    explicit one-sector GSNNCH decomposition.
+    Lemma~\ref{thm:mpdo_commuting_form_data_has_gsnnch_form} at each chain length.
 \end{proof}
 
 \begin{theorem}[SAL is equivalent to the commuting form]
@@ -380,40 +385,34 @@
     Suppose that $K$ satisfies $\mathrm{SAL}(K)$ and admits a physical-sector
     factorization whose neighboring operators $\eta_{k,h}$ are simultaneously
     positive semidefinite. The associated two-site bond is
-    \begin{align}
-        B & =\sum_{k,h}
-        \Id_{H_L^{(k)}}\otimes
-        \eta_{k,h}\otimes
-        \Id_{H_R^{(h)}},
-        \label{eq:mpdo_eta_bond_assembly} \\
-        B & \geq0,
-        \notag
-    \end{align}
-    and, for every $N\geq2$,
-    \begin{align}
-        \sigma^{(N)}(K)
-                              & =c_N\prod_{n=1}^{N}B_{n,n+1},
-        \label{eq:mpdo_eta_product_form}                      \\
-        c_N                   & >0,
-        \notag                                                \\
-        [B_{i,i+1},B_{j,j+1}] & =0.
-        \notag
-    \end{align}
-    Under this hypothesis,
-    Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
-    gives the commuting form and proves
-    (\ref{eq:mpdo_eta_bond_assembly})--(\ref{eq:mpdo_eta_product_form}) with
-    $c_N=1$, which is the commuting-form conclusion. Adjacent translates commute on every
-    periodic chain of length at least three by
-    Lemma~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}, and the
-    crossed two-site case is
-    Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}. Disjoint
-    translates commute by
-    Lemma~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}. These cases
-    give pairwise commutativity at every length $N\geq2$ by
-    Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm}. Given the
-    physical-sector factorization, the all-length product identity is
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
-    The doubled-index transfer condition enters only in the subsequent
-    renormalization fixed point and single-bond branch conclusions.
+\begin{tnmath}
+\begin{equation}
+B = \sum_{k,h}
+\Id_{H_L^{(k)}}\otimes
+\eta_{k,h}\otimes
+\Id_{H_R^{(h)}}
+= \sum_{k,h}\;\tn{ | & r_k & l_h & | } \geq0,
+\label{eq:mpdo_eta_bond_assembly}
+\end{equation}
+\end{tnmath}
+and, for every $N\geq2$, with some $c_N>0$ and
+$[B_{i,i+1},B_{j,j+1}]=0$,
+\begin{equation}
+\sigma^{(N)}(K)
+=c_N\prod_{n=1}^{N}B_{n,n+1}.
+\label{eq:mpdo_eta_product_form}
+\end{equation}
+Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
+proves
+(\ref{eq:mpdo_eta_bond_assembly})--(\ref{eq:mpdo_eta_product_form}) with
+$c_N=1$. Adjacent translates commute on every
+periodic chain of length at least three by
+Lemma~\ref{thm:mpdo_periodic_adjacent_physical_bonds_comm}, in the
+crossed two-site case by
+Lemma~\ref{thm:mpdo_physical_two_site_crossed_bonds_comm}, and disjoint
+translates by
+Lemma~\ref{thm:mpdo_periodic_disjoint_physical_bonds_comm}; together this is
+Lemma~\ref{thm:mpdo_periodic_pairwise_physical_bonds_comm}. The product
+identity is
+Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product}.
 \end{remark}

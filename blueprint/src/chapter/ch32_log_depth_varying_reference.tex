@@ -1,14 +1,18 @@
 \section{Varying density-matrix references}
 \label{sec:ldp_varying_reference}
 
+\begin{tntensors}
+    \tndeclare{F}{mps, orange}
+    \tndeclare{\sqrt{\sigma_0},\sqrt{\sigma_1},\sqrt{\sigma_m}}{matrix, orange}
+\end{tntensors}
 The reference state can vary with the ring and the site and can be singular.
-We keep a fixed square bond space of dimension $D$. All reference matrices
+The bond space has fixed dimension $D$; for rectangular bonds see
+Section~\ref{sec:ldp_rectangular}. All reference matrices
 $\sigma$ are positive semidefinite with trace one, and
 $R_\sigma(X)=\operatorname{Tr}(X)\sigma$.
-The ordered exponential estimates below are sufficient hypotheses; the
-qualitative convergence definition in the inhomogeneous paragraph
+The exponential estimates below are sufficient hypotheses; the
+qualitative convergence in the inhomogeneous paragraph
 of~\cite{Malz2024Preparation} does not yield them.
-The rectangular extension is given in Section~\ref{sec:ldp_rectangular}.
 
 \begin{lemma}[The reference on an outgoing pair]
     \label{thm:ldp_varying_reference_pairs}
@@ -16,61 +20,22 @@ The rectangular extension is given in Section~\ref{sec:ldp_rectangular}.
         MPSPreparation.sum_mpvFamily_mul_star_mpvFamily}
     \leanok
     For $F_j^{l,r}=\sqrt{\sigma_j}\,|l\rangle\langle r|$ and a periodic
-    family of $M\ge1$ such tensors,
-    \begin{align}
-        \operatorname{Tr}(F_0^{l_0,r_0}\cdots F_{M-1}^{l_{M-1},r_{M-1}})
-        =\prod_{j=0}^{M-1}(\sqrt{\sigma_{j+1}})_{r_j,l_{j+1}},
-    \end{align}
-    with cyclic subscripts. In particular the pair leaving block $j$
+    family of $M=m+1\ge1$ such tensors,
+    \begin{tnmath}
+        \[ \tn[trace]{ F_0 : up*2={l_0,r_0} & F_1 : up*2={l_1,r_1} & \cdots & F_m : up*2={l_m,r_m} }
+            = \tn[trace, up={l_0,r_0,l_1,r_1,l_m,r_m}]{ \sqrt{\sigma_0} & \lrcorner & \llcorner & \sqrt{\sigma_1} & \lrcorner & \llcorner & \cdots & \sqrt{\sigma_m} & \lrcorner & \llcorner }. \]
+    \end{tnmath}
+    In particular the pair leaving block $j$
     uses the reference of block $j+1$. The overlap of two periodic tensor
     families is the trace of their ordered mixed-transfer product.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the cyclic virtual contraction in matrix units fixes the
-    incoming virtual index of the next tensor at each right index, and
-    expanding both layers in the same way proves the mixed-transfer identity.
+    The tensor $F_j$ is $\sqrt{\sigma_j}$ next to a cut of the bond. The two layers of
+    an overlap, read column by column, are the mixed-transfer product.
 \end{proof}
 
-The following two-block equality displays all four physical indices.
-The lower path on the left closes only the virtual ring. On the right
-there is no contraction between the two pair matrices: their coefficients
-multiply. The matrix marked $\sqrt{\sigma_1}$ has row $r_0$ and column $l_1$;
-the other has row $r_1$ and column $l_0$. Each pair has squared norm
+Each pair has squared norm
 $\operatorname{Tr}(\sigma_j)=1$, even when $\sigma_j$ is singular.
-% TENKZ-ORDERED-MIXING-VARYING-BEGIN
-% Formula: Tr(F0^(l0,r0) F1^(l1,r1)) = sqrt(sigma1)_(r0,l1) sqrt(sigma0)_(r1,l0).
-% Boundary: l0,r0,l1,r1, each a physical index of dimension D.
-\begin{center}
-    \tenkzkernel
-    \begin{tenkzequation}
-        \begin{tenkz}[rows={wire,wire}, cols=6, bonds=none]
-            \tn[at=(1,2), name=vpzero, skin=box, wide=2,
-                ports={180:virtual, 0:virtual,
-                        90@1:physical:$l_0$, 90@2:physical:$r_0$}]{F_0}
-            \tn[at=(1,4), name=vpone, skin=box, wide=2,
-                ports={180:virtual, 0:virtual,
-                        90@1:physical:$l_1$, 90@2:physical:$r_1$}]{F_1}
-            \tn[at=(1,1), name=vleft, skin=none, ports={0:virtual, 270:virtual}]{}
-            \tn[at=(2,1), name=vleftbottom, skin=none, ports={90:virtual, 0:virtual}]{}
-            \tn[at=(2,6), name=vrightbottom, skin=none, ports={180:virtual, 90:virtual}]{}
-            \tn[at=(1,6), name=vright, skin=none, ports={180:virtual, 270:virtual}]{}
-            \tnwire{vpzero.0}{vpone.180}
-            \tnwire{vpzero.180}{vleft.0}
-            \tnwire{vleft.270}{vleftbottom.90}
-            \tnwire{vleftbottom.0}{vrightbottom.180}
-            \tnwire{vrightbottom.90}{vright.270}
-            \tnwire{vright.180}{vpone.0}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=4, bonds=none]
-            \tn[at=(1,1), name=vpairone, skin=box, wide=2,
-                ports={90@1:physical:$r_0$, 90@2:physical:$l_1$}]{\sqrt{\sigma_1}}
-            \tn[at=(1,3), name=vpairzero, skin=box, wide=2,
-                ports={90@1:physical:$r_1$, 90@2:physical:$l_0$}]{\sqrt{\sigma_0}}
-        \end{tenkz}
-    \end{tenkzequation}
-\end{center}
-% TENKZ-ORDERED-MIXING-VARYING-END
 
 \begin{lemma}[Uniform error with singular varying references]
     \label{thm:ldp_varying_reference_error}
@@ -122,19 +87,6 @@ $\operatorname{Tr}(\sigma_j)=1$, even when $\sigma_j$ is singular.
     bond spaces all have dimension $D$, for which the padding is trivial.
 \end{proof}
 
-\paragraph{Discussion and outlook.}
-The constants now remain controlled for a family whose reference spectra
-approach zero as the ring grows. Exact reset tensors, including different
-rank-one references on neighboring blocks, satisfy the product hypothesis
-with zero transfer error. This separates the dimension required by the
-physical circuit from the rank of a reference density matrix. Faithfulness
-is useful for the sharper linear square-root perturbation estimate, but
-is not required for logarithmic preparation under the stated product bound.
-
-The factor two lost in the exponential rate is a consequence of using a
-global H\"older estimate, not a lower bound on preparation complexity.
-A sharper estimate on supported sectors could improve it. Section~\ref{sec:ldp_rectangular}
-extends the argument to rectangular bonds with compatible corner-supported
-reset maps and the corresponding pairs. Deriving the uniform ordered
-rate from a more intrinsic physical condition remains distinct from these
-norm and normalization estimates.
+The constants hold also for references whose spectra approach zero as the ring grows,
+and for rank-one references that differ from block to block. The factor two lost in the
+exponential rate comes from the global H\"older estimate.

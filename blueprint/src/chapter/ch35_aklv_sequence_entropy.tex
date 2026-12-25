@@ -1,4 +1,4 @@
-\section{Entropy from the actual changing-target sequence}
+\section{Entropy from the changing-target sequence}
 
 \begin{lemma}[Degrees and logarithmic filter costs]
     \label{thm:aklv_sequence_entropy_cost}
@@ -8,7 +8,7 @@
     \leanok
     \uses{def:aklv_sequence_parameters,def:aklv_sequence_rank_product,thm:aklv_initial_log_rank_scale}
     Let $q\ge2$, $0<g\le1$, $s\ge1$, $1/g\le s$, and
-    $T(g)\le1040s$. For the actual selected degrees and filter ranks $D_j$, with $R_0$ the initial rank
+    $T(g)\le1040s$. For the selected degrees and filter ranks $D_j$, with $R_0$ the initial rank
     of Definition~\ref{def:aklv_sequence_rank_product},
     \begin{align*}
         1\le\ell_j & \le240s(j+1),             & D_j & \ge2,\notag \\
@@ -29,12 +29,12 @@
     Compare with $\log R_0=32(2s+1)\log b$.
 \end{proof}
 
-\begin{lemma}[Growth of the actual rank products]
+\begin{lemma}[Growth of the rank products]
     \label{thm:aklv_sequence_rank_growth}
     \lean{TNLean.MPS.AreaLaw.aklvSequenceRankBound_growth}
     \leanok
     \uses{def:aklv_sequence_rank_product,thm:aklv_sequence_entropy_cost}
-    For $q\ge2$, the actual product ranks satisfy
+    For $q\ge2$, the product ranks satisfy
     $R_i\le R_{i+1}$ and $R_i\ge2^{i+1}$.
     Thus $R_N\ge N$ for every finite marginal dimension $N$.
 \end{lemma}
@@ -44,7 +44,7 @@
     $D_{i+1}$ is at least two. Induction gives both conclusions.
 \end{proof}
 
-\begin{lemma}[Finite entropy summation at the actual ranks]
+\begin{lemma}[Finite entropy summation at the ranks]
     \label{thm:aklv_sequence_finite_entropy}
     \lean{TNLean.MPS.AreaLaw.probabilityEntropy_le_aklvSequenceRankBound}
     \leanok
@@ -88,19 +88,17 @@
         S_k(\Omega)\le\frac{C}{g}
         (1+\log q+\log(1/g))^3.
     \end{align*}
-    No fitting-window, local-dimension or upper-gap premise is required.
-    The actual first excited energy and the displayed logarithmic gap
-    dependence are retained explicitly. The gap logarithm cannot be removed
+    The gap logarithm, absent from the printed rate, cannot be removed
     within this route, by
-    Lemma~\ref{thm:aklv_certificate_log_rank_lower_bound}; the printed rate
-    without it is not asserted~\cite{gap:aklv13_entropy_inverse_gap_logarithm}.
+    Lemma~\ref{thm:aklv_certificate_log_rank_lower_bound}
+    \cite{gap:aklv13_entropy_inverse_gap_logarithm}.
 \end{theorem}
 \begin{proof}
     \leanok
     Derive $q\ge2$ and $g\le1$ from the original physical data. Choose
     the universal initial width $s=\lceil Au^2/g\rceil$, where
     $u=1+\log q+\log(1/g)$.
-    If its centered window fits, use the actual coherent sequence
+    If its centered window fits, use the coherent sequence
     $\psi_i$. Its squared error $2^{-i}/16$ and rank $R_i$ give the
     required marginal tails. Finite entropy summation and
     $\log R_0\le C_0(A)u^3/g$ prove the bound.

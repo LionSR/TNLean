@@ -3,7 +3,16 @@
 
 Let $A=(A^i)_{i=0}^{d-1}$ be an MPS tensor, $u$ a physical matrix, and
 $\Lambda\in\MN{D}$ a stationary boundary matrix. The twisted transfer map
-$\E_u$ (Definition~\ref{def:twisted_transfer_map}) acts on virtual-boundary
+$\E_u$ (Definition~\ref{def:twisted_transfer_map}),
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B,B_u,A',B'}{mps, blue}
+    \tndeclare{u,u^\dagger}{gate, yellow}
+\end{tntensors}
+\begin{tnmath}
+    \[ \E_u(X) = \tn{ A & X) : tall=3 \\ u & \\ \bar A & } \]
+\end{tnmath}
+acts on virtual-boundary
 functionals, complementing the physical endpoint correlators of
 Definition~\ref{def:physical_string_order_param}.
 
@@ -13,11 +22,9 @@ Definition~\ref{def:physical_string_order_param}.
     \uses{def:mps_tensor}
     For an MPS tensor $A$ and a physical-index matrix $u$, define the
     companion tensor $B_u$ by
-    \begin{align}
-        B_u^n
-         & := \sum_{n'=0}^{d-1} \overline{u_{n'n}}\, A^{n'}.
-        \label{eq:symmetry_companion_tensor}
-    \end{align}
+    \begin{tnmath}
+        \[ B_u^n := \sum_{n'=0}^{d-1} \overline{u_{n'n}}\, A^{n'} \qquad\qquad \tn{ B_u } = \tn{ u^\dagger \\ A } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Twisted transfer as a mixed transfer operator]%
@@ -36,7 +43,10 @@ Definition~\ref{def:physical_string_order_param}.
 \begin{proof}
     \leanok
     Expanding both definitions and rearranging the double sum equate the two
-    operators term by term.
+    operators term by term: $\overline{B_u^n}=\sum_{n'}u_{n'n}\overline{A^{n'}}$ is $\bar A$ with the operator $u$ on its leg,
+    \begin{tnmath}
+        \[ \E_u = \tn{ A \\ u \\ \bar A } = \tn{ A \\ \bar B_u } = F_{A,B_u} \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The companion tensor has the same transfer map]
@@ -45,11 +55,10 @@ Definition~\ref{def:physical_string_order_param}.
     \leanok
     \uses{def:twisted_mixed_companion,def:transfer_map}
     If $uu^\dagger=\Id_d$, then for every $X\in\MN{D}$ the companion family
-    $B_u$ satisfies
-    \begin{align}
-        \E_{B_u}(X) & =\E_A(X).
-        \notag
-    \end{align}
+    $B_u$ satisfies $\E_{B_u}(X)=\E_A(X)$:
+    \begin{tnmath}
+        \[ \tn{ B_u & X) \\ \bar B_u & } = \tn{ A & X) \\ \bar A & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -62,7 +71,10 @@ Definition~\ref{def:physical_string_order_param}.
          & =(uu^\dagger)_{kj}=\delta_{kj},
         \notag
     \end{align}
-    so all off-diagonal terms vanish and the diagonal terms sum to $\E_A(X)$.
+    so all off-diagonal terms vanish and the diagonal terms sum to $\E_A(X)$:
+    \begin{tnmath}
+        \[ \tn{ B_u & X) \\ \bar B_u & } = \tn{ A & X) : tall=4 \\ u^\dagger & \\ u & \\ \bar A & } = \tn{ A & X) \\ \bar A & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Virtual-boundary twist functional]%
@@ -72,11 +84,11 @@ Definition~\ref{def:physical_string_order_param}.
     \uses{def:twisted_transfer_map,def:string_order_param}
     For a boundary state $\Lambda$ and boundary matrices $X,Y \in \MN{D}$, the
     \emph{virtual-boundary twist functional} is
-    \begin{align}
-        R_L(u;X,Y)
-         & := \tr\!(\Lambda X \E_u^L(Y)).
-        \label{eq:symmetry_boundary_string}
-    \end{align}
+    \begin{tnmath}
+        \[ R_L(u;X,Y) := \tr\bigl(\Lambda X\E_u^L(Y)\bigr)
+            = \tn{ (\Lambda : tall=3 & X & A & A & \cdots & A & Y) : tall=3 \\ & & u & u & \cdots & u & \\ & - & \bar A & \bar A & \cdots & \bar A & } \]
+    \end{tnmath}
+    with $L$ sites.
     The special case $X=Y=\Id$ is the stationary-boundary block-twist
     functional of Definition~\ref{def:string_order_param}. The matrices $X,Y$
     act on the virtual level. In the physical string correlator
@@ -114,15 +126,11 @@ Definition~\ref{def:physical_string_order_param}.
     \lean{MPSTensor.unitary_kraus_mixing}
     \leanok
     If $u$ is unitary, then replacing Kraus operators $\{A_i\}$ by
-    their unitary mixtures $\{\sum_j u_{ij} A_j\}$ preserves the
-    channel:
-    \begin{align}
-        \sum_i \left(\sum_j u_{ij} A_j\right)\, Y
-        \left(\sum_j u_{ij} A_j\right)^\dagger
-         & =
-        \sum_i A_i\, Y\, A_i^\dagger.
-        \label{eq:symmetry_unitary_kraus_mixing}
-    \end{align}
+    their unitary mixtures $C_i=\sum_j u_{ij} A_j$ preserves the
+    channel, $\sum_iC_i\,Y\,C_i^\dagger=\sum_iA_i\,Y\,A_i^\dagger$ for every $Y$:
+    \begin{tnmath}
+        \[ \tn{ A & Y) : tall=4 \\ u & \\ u^\dagger & \\ \bar A & } = \tn{ A & Y) \\ \bar A & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -148,5 +156,10 @@ Definition~\ref{def:physical_string_order_param}.
     \leanok
     In finite dimension, $\rho(\E_u) < 1$ implies $\E_u^L \to 0$ in operator
     norm. Composing with the fixed trace pairing
-    $Z \mapsto \tr(\Lambda X Z)$ gives the stated scalar convergence.
+    $Z \mapsto \tr(\Lambda X Z)$ gives the stated scalar convergence:
+    \begin{tnmath}
+        \[ \tn{ A & \cdots & A & Y) : tall=3 \\ u & \cdots & u & \\ \bar A & \cdots & \bar A & } \longrightarrow 0
+            \qquad\Longrightarrow\qquad
+            \tn{ (\Lambda : tall=3 & X & A & \cdots & A & Y) : tall=3 \\ & & u & \cdots & u & \\ & - & \bar A & \cdots & \bar A & } \longrightarrow 0 \]
+    \end{tnmath}
 \end{proof}

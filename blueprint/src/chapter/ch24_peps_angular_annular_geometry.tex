@@ -3,7 +3,7 @@
 
 The plane carries the maximum metric. Let $X,E\subseteq\mathbb R^2$,
 let $\mathcal V$ be a finite set of marked points, and fix $0<t\le n$.
-The construction below is the geometric part of
+This is the geometric part of
 \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/02-information.tex\#L662-L744}{Proposition 3.4}
 in the September 24, 2026 polynomial-PEPS manuscript.
 
@@ -15,7 +15,7 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         TNLean.PEPS.Approximation.two_mul_dyadicScale_succ}
     \leanok
     For a real number $n$ and an integer $j\ge0$, set $s_j=n/2^j$.
-    Then $s_0=n$ and $s_{j+1}=s_j/2$, equivalently $2s_{j+1}=s_j$.
+    Then $s_0=n$ and $s_{j+1}=s_j/2$.
 \end{definition}
 
 \begin{lemma}[Dyadic scale bounds]
@@ -33,9 +33,7 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{def:peps_dyadic_scales}
-    Since $2^j>0$, $s_j=n/2^j>0$ when $n>0$. For $n\ge0$, the identity
-    $s_{j+1}=s_j/2\le s_j$ gives $0\le s_j\le s_i\le s_0=n$ for $0\le i\le j$ by
-    induction, and $2s_{k+1}=s_k\le n$.
+    Here $2^j>0$ and $s_{j+1}=s_j/2\le s_j$ when $n\ge0$; induct, and use $2s_{k+1}=s_k\le n$.
 \end{proof}
 
 \begin{definition}[Capped marked-point distance]
@@ -73,12 +71,9 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{def:peps_capped_mark_distance}
-    By Definition~\ref{def:peps_capped_mark_distance}, $\delta(x)$ is the minimum
-    of $\{n\}\cup\{\operatorname{dist}_{\infty}(x,v):v\in\mathcal V\}$, which
-    gives the lower-bound equivalence, the upper bounds $\delta(x)\le n$ and
-    $\delta(x)\le\operatorname{dist}_{\infty}(x,v)$, and $\delta(x)\ge0$ when
-    $n\ge0$. Taking contrapositives when $r\le n$ yields
-    (\ref{eq:peps_capped_distance_witness}).
+    A number is at most a minimum if and only if it is at most every member of
+    $\{n\}\cup\{\operatorname{dist}_{\infty}(x,v):v\in\mathcal V\}$. Negate this for
+    $r\le n$ to get (\ref{eq:peps_capped_distance_witness}).
 \end{proof}
 
 \begin{lemma}[Dyadic stopping scale]
@@ -96,9 +91,8 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{def:peps_dyadic_scales,thm:peps_dyadic_scale_bounds}
-    Choosing $m\ge0$ with $2^m\le n/t<2^{m+1}$ gives $t\le s_m<2t$, and
-    Lemma~\ref{thm:peps_dyadic_scale_bounds} gives $s_j\ge s_m\ge t$ for
-    $0\le j\le m$.
+    Take $m\ge0$ with $2^m\le n/t<2^{m+1}$. Then
+    $s_j\ge s_m\ge t$ for $0\le j\le m$ by Lemma~\ref{thm:peps_dyadic_scale_bounds}.
 \end{proof}
 
 \begin{definition}[Farthest-first layers]
@@ -120,6 +114,13 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         \label{eq:peps_annular_layers}
     \end{align}
     Put $B_j=\varnothing$ for $j>m$ and $A_j=\bigcup_{i\le j}B_i\subseteq X$.
+    Near a single marked point $v$, with $X=\mathbb R^2$ and $m=3$, the layers are
+    \begin{tnmath}
+        \[ \graph[gap=.3]{ : face, blue \face (-8,-8)..(8,8) \\ : face, white \face (-4,-4)..(4,4) \\ : face, orange \face (-2,-2)..(2,2) \\
+            \wire (-2,-2)..(2,2) \\ \wire (-4,-4)..(4,4) \\ \wire (-8,-8)..(8,8) \\ : point, red \at (0,0) \\
+            B_0 : text \at (0,9.6) \\ B_1 : text \at (0,6) \\ B_2 : text \at (0,3) \\ B_3 : text \at (0,1.1) \\ v : text \at (.9,-.8) \\
+            s_0 : arrow, <->, right \on (9,0)..(9,8) \\ s_1 : arrow, <->, right \on (12,0)..(12,4) \\ s_2 : arrow, <->, right \on (15,0)..(15,2) } \]
+    \end{tnmath}
     For $m>0$, $B_0=\{x\in X:\forall v\in\mathcal V,\ \operatorname{dist}_{\infty}(x,v)\ge n\}$.
 \end{definition}
 
@@ -131,22 +132,21 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     \leanok
     \uses{def:peps_annular_layers}
     For $m>0$ and $0<j<m$,
-    \begin{align}
+    \begin{align*}
         B_j & =\{x\in X:(\forall v\in\mathcal V,\ s_j\le\operatorname{dist}_{\infty}(x,v))
-        \ \text{and}\ (\exists v\in\mathcal V,\ \operatorname{dist}_{\infty}(x,v)<2s_j)\}, \notag \\
-        B_m & =\{x\in X:\exists v\in\mathcal V,\ \operatorname{dist}_{\infty}(x,v)<2s_m\}. \notag
-    \end{align}
+        \ \text{and}\ (\exists v\in\mathcal V,\ \operatorname{dist}_{\infty}(x,v)<2s_j)\}, \\
+        B_m & =\{x\in X:\exists v\in\mathcal V,\ \operatorname{dist}_{\infty}(x,v)<2s_m\}.
+    \end{align*}
     In particular, whenever $j>0$ and $x\in B_j$, there exists
     $v\in\mathcal V$ with $\operatorname{dist}_{\infty}(x,v)<2s_j$.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:peps_annular_layers,thm:peps_dyadic_scale_bounds,thm:peps_capped_distance_bounds}
-    Since $s_j\le 2s_j\le n$ for $j>0$ by Lemma~\ref{thm:peps_dyadic_scale_bounds},
-    rewriting the thresholds $s_j\le\delta(x)$ and $\delta(x)<2s_j$ in
-    (\ref{eq:peps_annular_layers}) via Lemma~\ref{thm:peps_capped_distance_bounds}
-    and (\ref{eq:peps_capped_distance_witness}) gives both identities and the
-    witness $v\in\mathcal V$.
+    Since $s_j\le 2s_j\le n$ for $j>0$ (Lemma~\ref{thm:peps_dyadic_scale_bounds}), rewrite
+    $s_j\le\delta(x)$ and $\delta(x)<2s_j$ in
+    (\ref{eq:peps_annular_layers}) by Lemma~\ref{thm:peps_capped_distance_bounds}
+    and (\ref{eq:peps_capped_distance_witness}).
 \end{proof}
 
 \begin{lemma}[Cumulative layer identities]
@@ -169,13 +169,12 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{def:peps_annular_layers,thm:peps_dyadic_scale_bounds,def:peps_dyadic_scales}
-    The definition $A_j=\bigcup_{i\le j}B_i$ immediately gives $A_0=B_0$,
-    $B_j\subseteq A_j\subseteq X$, monotonicity, and $A_{j+1}=A_j\cup B_{j+1}$.
+    All but (\ref{eq:peps_cumulative_threshold}) is the definition of $A_j$.
     If $x\in B_i$ with $i\le j\le m$, then either $i=j=m$ or
     $\delta(x)\ge s_i\ge s_j$ by Lemma~\ref{thm:peps_dyadic_scale_bounds}.
-    Conversely, induction on $j$ using $s_j=2s_{j+1}$ and
+    Conversely, induction on $j$ with $s_j=2s_{j+1}$ and
     (\ref{eq:peps_annular_layers}) shows that every $x\in X$ with $j=m$ or
-    $s_j\le\delta(x)$ lies in $A_j$, proving (\ref{eq:peps_cumulative_threshold}).
+    $s_j\le\delta(x)$ lies in $A_j$.
 \end{proof}
 
 \begin{definition}[Angular separation]
@@ -254,10 +253,9 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{def:peps_angular_grid}
-    Multiplying $\iota(x)_k\le(x_k-o_k)/q<\iota(x)_k+1$ by $q>0$ gives
-    $x\in Q_{\iota(x)}$ and shows that $x\in Q_i$ forces $i_k=\iota(x)_k$.
-    For $x,y\in Q_i$, $|x_k-y_k|\le q$ for $k=1,2$, so
-    $\operatorname{dist}_{\infty}(x,y)\le q$.
+    Multiply $\iota(x)_k\le(x_k-o_k)/q<\iota(x)_k+1$ by $q>0$; the integer $i_k$ with
+    $i_k\le(x_k-o_k)/q<i_k+1$ is unique.
+    For $x,y\in Q_i$, $|x_k-y_k|\le q$ for $k=1,2$.
 \end{proof}
 
 \begin{definition}[Finite index squares]
@@ -291,9 +289,8 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     \leanok
     \uses{def:peps_grid_index_squares,thm:peps_grid_ownership}
     Each coordinate interval in (\ref{eq:peps_grid_index_squares}) has $2N+3$
-    integers, giving $|H_N(j)|=(2N+3)^2$ and $|\mathcal C_N(F)|\le|F|(2N+3)^2$.
-    With $j=\iota(c)$ so $c\in Q_j$, combining $x\in Q_i$ and
-    $|x_k-c_k|\le u\le Nq$ yields $(j_k-N-1)q<i_kq<(j_k+N+1)q$, so
+    integers. For $j=\iota(c)$, $x\in Q_i$ and
+    $|x_k-c_k|\le u\le Nq$ give $(j_k-N-1)q<i_kq<(j_k+N+1)q$, so
     $j_k-N-1\le i_k\le j_k+N+1$ for $k=1,2$.
 \end{proof}
 
@@ -323,9 +320,8 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     $\operatorname{dist}_{\infty}(x,c)\le R$, so
     $\operatorname{dist}_{\infty}(y,c)\le R+r\le Nq$.
     Lemma~\ref{thm:peps_grid_index_bounds} gives
-    $i\in H_N(\iota(c))\subseteq\mathcal C_N(F)$ and
-    $|I_{q,r}(A)|\le|\mathcal C_N(F)|\le|F|(2N+3)^2$. In the scaled case,
-    $Rs+rs=(R+r)s\le Nds=Nq$, giving (\ref{eq:peps_scaled_grid_count}).
+    $i\in H_N(\iota(c))\subseteq\mathcal C_N(F)$ and the count. In the scaled case,
+    $Rs+rs=(R+r)s\le Nds=Nq$.
 \end{proof}
 
 \begin{lemma}[Enlargement and cell selection]
@@ -344,17 +340,21 @@ in the September 24, 2026 polynomial-PEPS manuscript.
         A^{+r}\subseteq U_{q,r}(A)\subseteq A^{+(r+q)}.
         \label{eq:peps_grid_enlargement}
     \end{align}
+    With the cells of $U_{q,r}(A)$ in green,
+    \begin{tnmath}
+        \[ \graph[gap=2]{ : face, green \face (0,0)..(3,3) \\ \wire (x,-1), (x,4) : gray \for x=-1..4 \\ \wire (-1,y), (4,y) : gray \for y=-1..4 \\
+                : face, orange \face (.8,.9)..(2.7,2.3) \\ : face, blue \face (1.3,1.4)..(2.2,1.8) \\ \wire (.8,.9)..(2.7,2.3) : orange \\ \wire (-.2,-.1)..(3.7,3.3) : dashed \\
+                A : text \at (1.75,1.6) \\ A^{+r} : note, right \on (2.6,2.1) \\ A^{+(r+q)} : note, right \on (3.7,.6) \\ q : arrow, <->, below \on (-1,-1.2)..(0,-1.2) }\,. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:peps_angular_grid,thm:peps_grid_ownership}
-    The union and monotonicity laws follow directly from
-    Definition~\ref{def:peps_angular_grid}. By Lemma~\ref{thm:peps_grid_ownership},
-    each $x\in A^{+r}$ lies in $Q_{\iota(x)}\subseteq U_{q,r}(A)$, and if
+    The union and monotonicity laws are immediate. By Lemma~\ref{thm:peps_grid_ownership},
+    each $x\in A^{+r}$ lies in $Q_{\iota(x)}\subseteq U_{q,r}(A)$. If
     $x\in Q_i\subseteq U_{q,r}(A)$ with $y\in Q_i$, $z\in A$, and
     $\operatorname{dist}_{\infty}(y,z)\le r$, then
-    $\operatorname{dist}_{\infty}(x,z)\le q+r$, proving
-    (\ref{eq:peps_grid_enlargement}).
+    $\operatorname{dist}_{\infty}(x,z)\le q+r$.
 \end{proof}
 
 \begin{lemma}[Counting newly selected cells]
@@ -371,10 +371,9 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{def:peps_angular_grid,thm:peps_scaled_grid_count}
-    Since $(A\cup B)^{+r}=A^{+r}\cup B^{+r}$, any cell meeting $(A\cup B)^{+r}$
+    A cell meeting $(A\cup B)^{+r}=A^{+r}\cup B^{+r}$
     but not $A^{+r}$ meets $B^{+r}$, so
-    $I_{ds,rs}(A\cup B)\setminus I_{ds,rs}(A)\subseteq I_{ds,rs}(B)$ and
-    (\ref{eq:peps_scaled_grid_count}) bounds its cardinality.
+    (\ref{eq:peps_scaled_grid_count}) for $B$ bounds the number.
 \end{proof}
 
 \begin{lemma}[Bounded covers and newly selected cells]
@@ -400,10 +399,10 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     For $j=0$, either $X=\varnothing$ or $B_0\subseteq X\subseteq\overline B_\infty(x_0,A_0s_0)$
     for any $x_0\in X$. For $j>0$, Lemma~\ref{thm:peps_annular_mark_witness}
     gives $B_j\subseteq\bigcup_{v\in\mathcal V}\overline B_\infty(v,2s_j)$.
-    Applying Lemma~\ref{thm:peps_scaled_grid_count} at scale $s=s_j$ yields
-    (\ref{eq:peps_annular_cell_count}), and applying
-    Lemma~\ref{thm:peps_new_cell_count} to $A_j=A_{j-1}\cup B_j$ gives the
-    bound for $I_{ds_j,rs_j}(A_j)\setminus I_{ds_j,rs_j}(A_{j-1})$.
+    Apply Lemma~\ref{thm:peps_scaled_grid_count} at scale $s=s_j$ for
+    (\ref{eq:peps_annular_cell_count}), and
+    Lemma~\ref{thm:peps_new_cell_count} to $A_j=A_{j-1}\cup B_j$ for the
+    new cells.
 \end{proof}
 
 \begin{lemma}[Clearance under enlargement]
@@ -427,8 +426,8 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     By (\ref{eq:peps_grid_enlargement}), there exist $z\in A$ and $w\in E$ with
     $\operatorname{dist}_{\infty}(x,z)\le r+q$ and
     $\operatorname{dist}_{\infty}(y,w)\le\rho$, so
-    $b\le\operatorname{dist}_{\infty}(z,w)\le r+q+\operatorname{dist}_{\infty}(x,y)+\rho$,
-    giving (\ref{eq:peps_enlargement_clearance}). If $x\in A^{+r}$ with $z\in A$
+    $b\le\operatorname{dist}_{\infty}(z,w)\le r+q+\operatorname{dist}_{\infty}(x,y)+\rho$.
+    If $x\in A^{+r}$ with $z\in A$
     and $\operatorname{dist}_{\infty}(x,z)\le r$, then
     $\operatorname{dist}_{\infty}(x,y)\le\rho-r$ would give
     $\operatorname{dist}_{\infty}(y,z)\le\rho$, contradicting $y\notin A^{+\rho}$.
@@ -448,9 +447,9 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{thm:peps_enlargement_clearance}
-    Substituting $b=as/2$, $q=ds$, and $r=\rho=3a's/2$ into
-    (\ref{eq:peps_enlargement_clearance}) yields the distance bound, and for
-    $a>100a'$ and $d<a'/4$ we have $a/2-3a'-d>(50-3-1/4)a'>0$.
+    This is (\ref{eq:peps_enlargement_clearance}) at $b=as/2$, $q=ds$, and
+    $r=\rho=3a's/2$; for
+    $a>100a'$ and $d<a'/4$, $a/2-3a'-d>(50-3-1/4)a'>0$.
 \end{proof}
 
 \begin{lemma}[Old-group containment and physical buffers]
@@ -487,12 +486,11 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     \uses{thm:peps_annular_separation,thm:peps_grid_enlargement,thm:peps_enlargement_clearance,thm:peps_scaled_cell_clearance}
     By (\ref{eq:peps_grid_enlargement}) and $d<a'/4$,
     $U_{ds,3a's/2}(A_{j-1})\subseteq A_{j-1}^{+(3a'/2+d)s}\subseteq A_{j-1}^{+2a's}$.
-    Combining Lemma~\ref{thm:peps_annular_separation} with
-    Lemma~\ref{thm:peps_scaled_cell_clearance} gives
-    (\ref{eq:peps_annular_clearance}) and $R_\Lambda\cap C_\Lambda=\varnothing$.
-    Finally, (\ref{eq:peps_grid_enlargement}) and the second clause of
-    Lemma~\ref{thm:peps_enlargement_clearance} with $r=a's$ and $\rho=3a's/2$
-    yield the core inclusions and the buffer clearance $\rho-r=a's/2$.
+    Lemmas~\ref{thm:peps_annular_separation} and~\ref{thm:peps_scaled_cell_clearance} give
+    (\ref{eq:peps_annular_clearance}), hence $R_\Lambda\cap C_\Lambda=\varnothing$.
+    The core inclusions are (\ref{eq:peps_grid_enlargement}), and the buffer clearance
+    $\rho-r=a's/2$ is the second clause of
+    Lemma~\ref{thm:peps_enlargement_clearance} with $r=a's$ and $\rho=3a's/2$.
 \end{proof}
 
 \begin{lemma}[Clearance of the closed ambient cell]
@@ -523,9 +521,8 @@ in the September 24, 2026 polynomial-PEPS manuscript.
 \begin{proof}
     \leanok
     \uses{thm:peps_grid_ownership,def:peps_angular_grid}
-    By Lemma~\ref{thm:peps_grid_ownership}, $x\in Q_{\iota(x)}$ and $x\in Q_i$
-    implies $i=\iota(x)$, so $x\in\bigcup_{i\in I_{s,r}(A)}Q_i$ if and only if
-    $\iota(x)\in I_{s,r}(A)$.
+    By Lemma~\ref{thm:peps_grid_ownership}, $x\in Q_i$ if and only if
+    $i=\iota(x)$.
 \end{proof}
 
 \begin{lemma}[Physical and integer sup distances]
@@ -535,11 +532,7 @@ in the September 24, 2026 polynomial-PEPS manuscript.
     \uses{def:peps_angular_information_bound}
     For $L\in\mathbb N$ and $x,y\in\{0,\ldots,L-1\}^2$, their physical positions
     $x+(1,1)$ and $y+(1,1)$ in \cite[Lemma~3.3]{OpenAI2026PolynomialPEPS} satisfy
-    \begin{align}
-        \operatorname{dist}_\infty(x+(1,1),y+(1,1))
-         & =\max\{|x_1-y_1|,|x_2-y_2|\}.
-        \notag
-    \end{align}
+    \[ \operatorname{dist}_\infty(x+(1,1),y+(1,1)) =\max\{|x_1-y_1|,|x_2-y_2|\}. \]
 \end{lemma}
 \begin{proof}
     \leanok

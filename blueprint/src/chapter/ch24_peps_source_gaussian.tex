@@ -2,6 +2,12 @@
 
 With the notation of Definition~\ref{def:peps_source_substitution}, write $\mathcal E$ for the original source positions of a chronological composition, $\Xi_g$ for the branch labels of gate $g$, and $\nu_{e,\alpha}\in\C^{u_e}\otimes\C^{v_e}$ for the normalized source vector at position $e=(g,j)$ in local branch $\alpha\in\Xi_g$. All choices below depend only on $(e,\alpha)$ prior to any choice of affected parties or partial branch (\cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, \texttt{04-compression.tex}, lines 279--434).
 
+\begin{tntensors}
+    \tndeclare{E_{e,\alpha},F_{e,\alpha},E_{e,\beta}^\dagger,F_{e,\beta}^\dagger}{gate, yellow}
+    \tndeclare{U_s,V_s}{gate, red}
+    \tndeclare{\sqrt{\lambda_{e,\alpha}},\sqrt{\lambda_{e,\beta}}}{gate, green}
+    \tndeclare{\delta_{e,\alpha\beta},\Delta_{e,\alpha\beta}}{gate, orange, wide=2}
+\end{tntensors}
 \begin{definition}[Coordinates of an original source]
     \label{def:peps_source_coordinates}
     \lean{QuantumCircuit.Party.SourceCircuit.sourceVectorAt}
@@ -19,7 +25,7 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     For every $e=(g,j)\in\mathcal E$ and $\alpha\in\Xi_g$, $\|z_{e,\alpha}\|=1$, and there exist weights $\lambda_{e,\alpha,t}\geq0$ with $\sum_{t=1}^{r_e}\lambda_{e,\alpha,t}=1$ and matrices $E_{e,\alpha}:\C^{r_e}\to\C^{u_e}$, $F_{e,\alpha}:\C^{r_e}\to\C^{v_e}$ such that
     \begin{align}
         E_{e,\alpha}^{\dagger}E_{e,\alpha}
-         & =F_{e,\alpha}^{\dagger}F_{e,\alpha}=I,         \\
+         & =F_{e,\alpha}^{\dagger}F_{e,\alpha}=I, \notag         \\
         z_{e,\alpha}
          & =\sum_{t=1}^{r_e}\sqrt{\lambda_{e,\alpha,t}}\,
         E_{e,\alpha}|t\rangle\otimes F_{e,\alpha}|t\rangle.
@@ -60,16 +66,13 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     \lean{QuantumCircuit.Party.SourceCircuit.sourceGaussianCorrection}
     \leanok
     \uses{thm:peps_local_schmidt_sources,def:peps_source_gaussian_law}
-    For $k>0$, let $U_s$ and $V_s$ be the quarter-power weighted Gaussian and conjugate-Gaussian matrices of \cite[Equation~(5.6)]{OpenAI2026PolynomialPEPS} formed from $(\omega_{e,\alpha,\beta,s,p,q})_{p,q}$ and $(\overline{\omega_{e,\alpha,\beta,s,p,q}})_{p,q}$, and define
-    \begin{align}
-        \widehat X_{e,\alpha\beta}
-         & =\frac1k\sum_{s=0}^{k-1}
-        (E_{e,\alpha}U_sE_{e,\beta}^{\dagger})
-        \otimes(F_{e,\alpha}V_sF_{e,\beta}^{\dagger}), \\
-        X_{e,\alpha\beta}
-         & =z_{e,\alpha}z_{e,\beta}^{\dagger},\qquad
-        \Delta_{e,\alpha\beta}=\widehat X_{e,\alpha\beta}-X_{e,\alpha\beta}.
-    \end{align}
+    For $k>0$, let $U_s$ and $V_s$ be the quarter-power weighted Gaussian and conjugate-Gaussian matrices of \cite[Equation~(5.6)]{OpenAI2026PolynomialPEPS} formed from $(\omega_{e,\alpha,\beta,s,p,q})_{p,q}$ and $(\overline{\omega_{e,\alpha,\beta,s,p,q}})_{p,q}$, and define, with the diagonal matrices $\lambda_{e,\alpha}=\operatorname{diag}(\lambda_{e,\alpha,t})_t$ and the two endpoints side by side,
+    \begin{tnmath}
+        \[ \widehat X_{e,\alpha\beta} = \frac1k\sum_{s=0}^{k-1}\; \tn{ E_{e,\alpha} & F_{e,\alpha} \\ U_s & V_s \\ E_{e,\beta}^\dagger & F_{e,\beta}^\dagger }\,,\qquad
+            X_{e,\alpha\beta} =z_{e,\alpha}z_{e,\beta}^{\dagger}= \tn{ E_{e,\alpha} & F_{e,\alpha} \\ \sqrt{\lambda_{e,\alpha}} & | \\ \cup & \\ \cap & \\ \sqrt{\lambda_{e,\beta}} & | \\ E_{e,\beta}^\dagger & F_{e,\beta}^\dagger }\,. \]
+    \end{tnmath}
+    Put $\Delta_{e,\alpha\beta}=\widehat X_{e,\alpha\beta}-X_{e,\alpha\beta}$. In
+    $\widehat X_{e,\alpha\beta}$ the endpoints are joined by the index $s$ only.
 \end{definition}
 
 \begin{lemma}[Unbiasedness of the original-source construction]
@@ -82,11 +85,14 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     \leanok
     \uses{thm:peps_local_schmidt_sources,thm:peps_source_gaussian_selection,def:peps_sampled_source_matrix}
     For every $k>0$ and any weights $\lambda_{e,\alpha,t}\ge 0$ and frames $E_{e,\alpha},F_{e,\alpha}$ satisfying (\ref{eq:peps_local_schmidt_source}) (chosen as in Lemma~\ref{thm:peps_local_schmidt_sources} prior to all $S$ and partial branches), each $\widehat X_{e,\alpha\beta}$ is integrable,
-    \begin{align}
+    \begin{align*}
         \mathbb E_k\widehat X_{e,\alpha\beta}=X_{e,\alpha\beta},
         \qquad \mathbb E_k\Delta_{e,\alpha\beta}=0,
-    \end{align}
-    and $\Delta_{e,\alpha\beta}=(E_{e,\alpha}\otimes F_{e,\alpha})\delta_{e,\alpha\beta}(E_{e,\beta}\otimes F_{e,\beta})^{\dagger}$, where $\delta_{e,\alpha\beta}$ is the centered correction in Schmidt coordinates.
+    \end{align*}
+    and, with the centered correction $\delta_{e,\alpha\beta}$ in Schmidt coordinates,
+    \begin{tnmath}
+        \[ \tn{ \Delta_{e,\alpha\beta} & } = \tn{ E_{e,\alpha} & F_{e,\alpha} \\ \delta_{e,\alpha\beta} & \\ E_{e,\beta}^\dagger & F_{e,\beta}^\dagger }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -102,11 +108,11 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     \leanok
     \uses{thm:peps_source_gaussian_selection}
     Fix $k>0$, $S\subseteq\mathcal E$, deterministic labels $\alpha_e,\beta_e\in\Xi_g$, and weights $\lambda_{e,\alpha,t}\ge 0$. Let $\delta_e=\delta_{e,\alpha_e\beta_e}$ be the centered Schmidt-coordinate source matrix, and for $u,v\in\prod_{e\in S}\{1,\ldots,r_e\}^2$ set
-    \begin{align}
+    \begin{align*}
         Z_{u,v}(\omega) & =\prod_{e\in S}(\delta_e(\omega))_{u_e,v_e}, \\
         p_{\alpha}(u)   & =\prod_{e\in S}
         \lambda_{e,\alpha_e,(u_e)_1}\lambda_{e,\alpha_e,(u_e)_2}.
-    \end{align}
+    \end{align*}
     Then $Z_{u,v}\overline{Z_{u',v'}}$ is integrable for all $u,v,u',v'$,
     \begin{align}
         \mathbb E_k[Z_{u,v}\overline{Z_{u',v'}}]
@@ -127,12 +133,12 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     \leanok
     \uses{thm:peps_prepared_source_contraction}
     Let $V,V'$ be words acting after a common ordered pair-source layout with finite orthonormal bases on the input/output memories and source halfspaces. Fix source vectors $\eta_i,\zeta_i$ and a subset $S$ of slots. For $i\in S$, let $M_i\in\operatorname{Mat}_{K_i^2\times(K'_i)^2}(\C)$ be mapped by endpoint families $u_i,v_i$ on the ket side and $u'_i,v'_i$ on the bra side. Contracting these mapped matrices against the prepared density coefficient of $(V,V')$ on $S$, with $|\eta_i\rangle\langle\zeta_i|$ outside $S$, yields
-    \begin{align}
+    \begin{align*}
         \sum_{a\in\prod_{i\in S}K_i^2}
         \sum_{b\in\prod_{i\in S}(K'_i)^2}
         \Bigl(\prod_{i\in S}(M_i)_{a_i,b_i}\Bigr)
         K_V(\eta^{a})\rho K_{V'}(\zeta^{b})^{\dagger},
-    \end{align}
+    \end{align*}
     where $\eta_i^a=u_i((a_i)_1)\otimes v_i((a_i)_2)$ for $i\in S$ and $\eta_i^a=\eta_i$ for $i\notin S$ (and similarly for $\zeta^b$ using $u'_i,v'_i,\zeta_i$), and $K_V(\eta^a)$ is the matrix of $V$ after preparing $\eta^a$.
 \end{lemma}
 
@@ -179,14 +185,14 @@ With the notation of Definition~\ref{def:peps_source_substitution}, write $\math
     \leanok
     \uses{def:peps_sampled_source_matrix,thm:peps_physical_corrected_subsets}
     Suppose the final memory is the ordered tensor product of physical and discarded registers with finite orthonormal bases on the input and both output factors. Let $\widehat\rho_{\rm phys}(\omega)$ be the physical operator obtained by substituting $\widehat X_{e,\alpha\beta}(\omega)$ for $X_{e,\alpha\beta}$ and tracing out the discarded registers. For every sample $\omega$ and input matrix $\rho$,
-    \begin{align}
+    \begin{align*}
         \widehat\rho_{\rm phys}(\omega)-\rho_{\rm phys}
          & =\sum_{\varnothing\ne S\subseteq\mathcal E}
         \operatorname{tr}_{\rm disc}F_S(\Delta(\omega)),  \\
         \|\widehat\rho_{\rm phys}(\omega)-\rho_{\rm phys}\|_1
          & \leq\sum_{\varnothing\ne S\subseteq\mathcal E}
         \|\operatorname{tr}_{\rm disc}F_S(\Delta(\omega))\|_1.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

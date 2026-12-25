@@ -1,11 +1,9 @@
 \section{Uniform numerical budgets for the three soft bulks}
 
-In the natural five-region decomposition, only regions $0,2,4$ are
-softened. The following numerical bounds remove the unknown soft ground
-energy and the actual spectral-window counts from the hypotheses of the
-cluster comparison. They are auxiliaries to
-\cite[lines 1373--1420]{Arad2016RigorousRG}; the corrected residual and
-norm-stability estimates are recorded in
+In the five-region decomposition, only regions $0,2,4$ are
+softened. Numerical bounds then replace the unknown soft ground
+energy and the spectral-window counts in the hypotheses of the
+cluster comparison \cite[lines 1373--1420]{Arad2016RigorousRG},
 \cite{gap:alvv16_soft_regional_residuals,gap:alvv16_cluster_approximation}.
 
 \begin{lemma}[Uniform residual budgets]
@@ -36,10 +34,10 @@ norm-stability estimates are recorded in
 \begin{proof}\leanok
     The assumptions give $U\le156+2g$ and $3C+12\le24$.
     Monotonicity of the exponential and $8C\le32$ compare the two
-    actual residuals with their prescribed upper bounds.
+    residuals with their prescribed upper bounds.
 \end{proof}
 
-\begin{lemma}[Uniform precision for the two actual windows]
+\begin{lemma}[Uniform precision for the two windows]
     \label{lem:alvv_soft_actual_window_losses}
     \lean{TNLean.MPS.AreaLaw.ALVV.soft_cluster_actual_window_losses}
     \leanok
@@ -81,7 +79,7 @@ norm-stability estimates are recorded in
     $0\le k_1\le k_2\le k_3\le k_4\le L$.
     Suppose $k_2-k_1,k_4-k_3\le2\ell$. Let $A_j$ be the five
     internal regional Hamiltonians and $Y$ the crossing terms.
-    Their actual number $C$ is at most four. One can choose the regional
+    Their number $C$ is at most four. One can choose the regional
     minima $e_j$, a common normalized minimizing vector $x$, and
     $0\le E\le C$ before every following choice. Thus
     $A_jx=e_jx$ and $A_j-e_jI\ge0$ for every $j$.
@@ -117,16 +115,14 @@ norm-stability estimates are recorded in
     \]
     Its dimension equals that of the full original ground space
     $G_0=E_{H_0}(\mu_0)$, and $\widehat T,G_0$ are mutually
-    $3\tau/200$-close. Neither a gap nor a target comparison for $G$
-    or $\widehat G$ is a hypothesis. The scalar residual conditions
-    remain hypotheses; no parameter rate or adaptive algorithm is asserted.
+    $3\tau/200$-close.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:five_region_soft_and_hermitian_clusters,lem:alvv_five_soft_norm,lem:alvv_soft_scalar_residual_budgets,lem:alvv_soft_actual_window_losses}
     Retain the regional minima and centered ground data from the single
     physical residual construction. Apply the three-bulk norm bound to
     these same minima. Its soft ground energy is at least $-30$, so
-    the coarse residual hypotheses imply the two actual residual budgets.
+    the coarse residual hypotheses imply the two residual budgets.
     The physical cluster comparison therefore applies.
 
     The uniform precision lemma gives $\delta_-,\delta_+\le\tau/400<1$

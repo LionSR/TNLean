@@ -93,6 +93,9 @@ The two narrower entries of the row 958–1106, [1060] and [1068], and the missi
      `MPSPreparation.exists_inhomogeneousLongRange_depth_le_log_log_of_uniform_rate_varying_labels`,
      and under the sector-mixing and window classes. It is not stated for the source's
      qualitative class. This counts only if [913] is read as covering the measurement tree.
+   - **Proved for the qualitative class:**
+     `MPSPreparation.exists_isMeasurementConversion_inhomogeneousLongRange_sequence_le_log_log`,
+     error δ_N and depth O(log log N), assuming only δ_N → 0.
    - Note: `mswc24_inhomogeneous_long_range.tex`, scope-restriction, resolved.
 3. **[1060]** Proof of Lemma 1′(i): |c_N − 1| = O(e^{−N/ξ}). The pass found only
    `MPSTensor.exists_abs_norm_mpvState_sq_sub_one_le`, with rate e^{−γN/ξ} for γ < 1. No note.
@@ -419,6 +422,12 @@ is open.
 | 226–232 | the shift on the finite ring: in QC_2 with ancillas, not in QC_ℓ for ℓ < N/2 | s–m |
 
 The index of the shift exists only for infinite chains (`TNLean/QCA/SupportAlgebra/GNVWShift.lean`).
+**The shift row is now proved**, in the source's range and without an index:
+`QuantumCircuit.isUnitaryCircuit_ringShift_kronecker` (T ⊗ T† = S′S in depth 2, with the
+ancillas between the system sites on the ring of 2N sites) and
+`QuantumCircuit.not_isUnitaryCircuit_ringShift` (no circuit of depth ℓ with 2ℓ < N, for N ≥ 2
+and local dimension at least 2; on one site the shift is the identity). The lower bound lifts
+the circuit to two copies of the ring cut at one bond and counts supports.
 
 ### Source errors
 

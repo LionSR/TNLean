@@ -1,5 +1,9 @@
 
 
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+\end{tntensors}
+
 \begin{lemma}[Vacuum reduced density of a closed flux string]%
     \label{lem:peps_closed_flux_vacuum_density}
     \lean{TNLean.PEPS.IsGIsometric.torusClosedFlux_normalized_density_eq_vacuum}
@@ -15,22 +19,25 @@
         =\frac{M_0M_0^\dagger}{\operatorname{tr}(M_0M_0^\dagger)}.
         \label{eq:peps_closed_flux_density}
     \end{align}
-    The path may wind around the torus.
+    The path may wind around the torus, so the blue region has the same reduced density without a string and with either of
+    these:
+    \begin{tnmath}
+        \[ \tn[lattice, periodic=xy]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{5} \\ g : red, label=none, > \along (1.5,1.5), (3.5,1.5), (3.5,4.5), (1.5,4.5), cycle }
+            \qquad \tn[lattice, periodic=xy]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{5} \\ g : red, label=none, > \along (.4,2.5), (6.6,2.5) } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_dual_flux_endpoints,thm:peps_bond_flat_classification,
         thm:peps_dual_flux_gauge_absorption,lem:peps_torus_labelled_regular_nonzero,
         thm:peps_torus_closure_common_density}
-    Lemma~\ref{thm:peps_dual_flux_endpoints} gives identity holonomy on every
-    plaquette. The inserted bond assignment is therefore flat. By
-    Lemma~\ref{thm:peps_bond_flat_classification} it is gauge equivalent to
-    commuting seam labels $(u,v)$. Gauge absorption gives the matrix identity
-    \begin{align}
+    By Lemma~\ref{thm:peps_dual_flux_endpoints} the holonomy of every plaquette is the identity. The inserted bond assignment is
+    flat, so by Lemma~\ref{thm:peps_bond_flat_classification} it is gauge equivalent to
+    commuting seam labels $(u,v)$. Gauge absorption gives
+    \begin{align*}
         M_p(\sigma,\tau)
         =\Psi_{u,v}\bigl(\operatorname{assemble}_R(\sigma,\tau)\bigr)
         =M_{u,v}(\sigma,\tau),
-        \label{eq:peps_closed_flux_closure_cut}
-    \end{align}
+    \end{align*}
     where $\Psi_{u,v}$ is the commuting-seam closure state and $M_{u,v}$
     its cut across $R$. The cut is nonzero by
     Lemma~\ref{lem:peps_torus_labelled_regular_nonzero}. Lemma~\ref{thm:peps_torus_closure_common_density} thus gives

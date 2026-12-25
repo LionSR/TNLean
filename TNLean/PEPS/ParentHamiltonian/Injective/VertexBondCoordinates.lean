@@ -181,6 +181,26 @@ private theorem virtualBondProduct_eq_sum_diagonal {E : Type*} [Fintype E] [Deci
       exact (congrArg Prod.fst hp).trans (congrArg Prod.snd hp).symm
     simp [hProduct, hNe]
 
+/-- **Definition by fiducial states.** The coefficient of the state is the contraction of the
+product of the fiducial states `φ_v = ∑ A_v(α, s) |α⟩ ⊗ |s⟩` of the vertices with the product of
+the entangled pairs on the edges, `⟨Φ| (⨂ v, φ_v)`. Every edge has an independent label at each of
+its two end points. Source: CPGSV21, lines 299–309. -/
+theorem stateCoeff_eq_sum_fiducial (A : Tensor Γ d) (σ : V → Fin d) :
+    stateCoeff A σ = ∑ α : VertexVirtualConfig A,
+      virtualBondProduct A.bondDim (vertexVirtualConfigEquivEdgePair A α) *
+        ∏ v, A.component v (α v) (σ v) := by
+  classical
+  have h (α : VertexVirtualConfig A) :
+      virtualBondProduct A.bondDim (vertexVirtualConfigEquivEdgePair A α) =
+        ∑ η : VirtualConfig A, if α = vertexVirtualConfigOfBonds A η then 1 else 0 := by
+    rw [virtualBondProduct_eq_sum_diagonal]
+    refine Finset.sum_congr rfl fun η _ => ?_
+    simp only [← vertexVirtualConfigEquivEdgePair_ofBonds, EmbeddingLike.apply_eq_iff_eq]
+  simp only [h, Finset.sum_mul, ite_mul, one_mul, zero_mul]
+  rw [Finset.sum_comm]
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rfl
+
 /-- The actual full-region virtual contraction is the product Bell vector
 in endpoint-pair coordinates. No injectivity or positivity assumption is
 used. Source: the independent virtual-bond product in CPGSV21,

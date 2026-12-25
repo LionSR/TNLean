@@ -1,3 +1,8 @@
+\begin{tntensors}
+    \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
+    \tndefine{\weights}{ : matrix, dot, orange, label=none \at (x+a/3,y) \for x=1..3, y=1..2, a=1..2 \\ : matrix, dot, orange, label=none \at (x,y+a/3) \for x=1..3, y=1..2, a=1..2 }
+\end{tntensors}
+
 \begin{lemma}[The explicit fourth-root block construction on the torus]%
     \label{thm:peps_torus_block_multiplicity_state}
     \lean{TNLean.PEPS.blockMatrixRepresentation,
@@ -10,30 +15,32 @@
     \uses{thm:peps_torus_weighted_blocks_state,def:peps_multiplicity_restored_representation,thm:peps_torus_multiplicity_bond_state,lem:peps_matching_sector_bond_inclusion,thm:peps_full_multiplicity_bond_map,thm:peps_multiplicity_bond_product_overlap}
     Let $D_i:G\to M_{d_i}(\mathbb C)$ be chosen matrix representations of a
     finite group, with $d_i>0$. Define the representation and weight
-    \begin{align}
+    \begin{align*}
         U(g) & =\bigoplus_iD_i(g),            &
         W    & =\bigoplus_i d_i^{1/4}I_{d_i}.
-    \end{align}
+    \end{align*}
     The weight commutes with every $U(g)$, and
-    \begin{align}
+    \begin{align*}
         W^2U(g)=\bigoplus_i\sqrt{d_i}\,D_i(g).
-    \end{align}
+    \end{align*}
     Let $H$ be the torus state obtained by dressing the normalized
     averaging site of $U$ with $W$ on each virtual leg. Put
     $L(g)=\bigoplus_iD_i(g)\otimes I_{d_i}$, and let $K_L$ be its
     normalized averaging-site torus state. If $\mathcal B$ groups the original
     physical legs into their oriented bonds, $E$ includes matching-sector
     bond labels, and $T$ restores multiplicities, then
-    \begin{align}
+    \begin{align*}
         \mathcal B H               & \in\operatorname{range}(E^{\otimes 2N}), &
         T^{\otimes 2N}\mathcal B H & =\mathcal B K_L.
-    \end{align}
+    \end{align*}
+    With the averaging sites of $U$ in gray, those of $L$ in blue and $W$ in orange,
+    \begin{tnmath}
+        \[ H=\tn[lattice, periodic=xy, gap=1.9]{ \sites{3}{2} \\ \weights }\,,\qquad K_L=\tn[lattice, periodic=xy, gap=1.9]{ : site, dot, blue, label=none \for x=1..3, y=1..2 }\,. \]
+    \end{tnmath}
     Here $N$ is the number of vertices, and the torus circumferences are positive.
     The two states also have equal squared norms,
     $\langle H,H\rangle=\langle K_L,K_L\rangle$.
-    Thus the support and transformation of the contractions follow
-    from the explicit block construction in \cite[Section~7]{Schuch2010PEPS}.
-    This algebraic assertion does not assume that the chosen blocks enumerate all
+    See \cite[Section~7]{Schuch2010PEPS}. The chosen blocks need not enumerate all
     irreducibles. The complete enumeration for a semi-regular representation is used in
     Theorem~\ref{thm:peps_semiregular_graph_bond_transport}.
 \end{lemma}

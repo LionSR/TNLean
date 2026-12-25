@@ -1,27 +1,15 @@
 \section{Multi-block uniform transfer bounds, domain-wall non-collision, and pointwise $L$-matrix stability}
 \label{sec:mpo_cap_multi_block_pointwise_stability}
 
-This section supplies the analytic and spectral foundations required to extend
-varying-bond pointwise-normal phase invariance from single-block injective
-ground lines (Section~\ref{sec:mpo_cap_general_ocneanu_rigidity}) to
-degenerate multi-block normal matrix product state ground spaces with $s\ge 1$
-blocks~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F and Appendix~C]{Schuch2011Phases}.
-Theorem~\ref{thm:mpo_mb_uniform_transfer_bound} generalizes the Gaussian
-negative-frequency Hastings--Koma correlation bound to arbitrary degenerate
-gapped ground spaces, shows that the ground-space projector commutator term
-vanishes asymptotically on pairwise gauge-phase-inequivalent normal blocks, and
-deduces a single uniform non-unit transfer-spectrum contraction rate $q\in(0,1)$
-across the entire path and all blocks.
-Theorem~\ref{thm:mpo_mb_domain_wall_noncollision} rules out collisions among
-distinct limit blocks along any uniformly gapped sequence via an
-anti-translation-invariant domain-wall contradiction, upgrading the limit block
-matching to a permutation $\sigma\in S_s$.
-Finally, Theorem~\ref{thm:mpo_mb_pointwise_sequence_stability} combines
-zero-cast block-permutation invariance, ground-space multiplicity and phase
-locking, multi-block action-basis convergence, and linear-system extraction to
-prove that along any uniformly gapped multi-block sequence, the regauged action
-$L$-matrices converge entrywise to the $\sigma$-permuted limit action
-$L$-matrices.
+Along a uniformly gapped sequence of ground spaces with $s$
+blocks~\cite[Section~5]{GarreRubio2023MPOSym}~\cite[Section~II.F and Appendix~C]{Schuch2011Phases}
+the action $L$-matrices converge, after a change of gauge, to those of the limit
+with its blocks permuted
+(Theorem~\ref{thm:mpo_mb_pointwise_sequence_stability}). The gap bounds the
+transfer spectrum of all blocks uniformly away from $1$
+(Theorem~\ref{thm:mpo_mb_uniform_transfer_bound}). Two blocks cannot have the
+same limit, since a domain wall between them would cost no energy
+(Theorem~\ref{thm:mpo_mb_domain_wall_noncollision}).
 
 Whenever a sequence $(h_n,B_n)$ with limit $(h_0,b)$ is considered below, the
 interactions $h_n$ and $h_0$ are Hermitian, the bond dimensions of the operator
@@ -49,7 +37,7 @@ $\E_{B_{n,x}}^*$.
     \begin{align}
         \ker\bigl(H_N(h)-E_0\Id\bigr)
          & = \spn_{\C}\bigl\{\ket{V^{(N)}(A_x)} : x\in\Fin{s}\bigr\}.
-        \label{eq:mpo_mb_ground_space}
+        \notag
     \end{align}
 \end{definition}
 
@@ -109,15 +97,14 @@ $\E_{B_{n,x}}^*$.
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_ground_space}
-    Claim~(1) follows immediately because nonzero scalar multiples of a
-    generating family span the same subspace at every length $N\ge 2$.
+    Claim~(1) is immediate.
 
     For~(2), decompose the eigenbasis of $H$ into ground indices
     ($\lambda_j=E_0$) and excited indices ($\lambda_j\ge E_0+\Delta$). Applying
     the Gaussian negative-frequency filter to $O_A$ and $O_B$ separates the
-    spectral sum of $\bra{\psi}O_A f_{q,\Delta}(H-E_0) O_B\ket{\psi}$ into its
-    ground-sector piece $c_0\bra{\psi}O_A P_0 O_B\ket{\psi}$, its excited
-    piece $\bra{\psi}O_A(\Id-P_0)O_B\ket{\psi}$, and a Gaussian spectral tail
+    spectral sum of $\bra{\psi}O_A f_{q,\Delta}(H-E_0) O_B\ket{\psi}$ into the
+    ground-sector term $c_0\bra{\psi}O_A P_0 O_B\ket{\psi}$, the excited
+    term $\bra{\psi}O_A(\Id-P_0)O_B\ket{\psi}$, and a Gaussian spectral tail
     controlled by $e^{-q/2}$. The corresponding commutator identity
     with the reverse ordering $O_B O_A$ isolates
     $c_0\bra{\psi}(O_A P_0 O_B-O_B P_0 O_A)\ket{\psi}$, while the ring
@@ -200,7 +187,7 @@ $\E_{B_{n,x}}^*$.
     $P_\sigma:\MN{k}\to\MN{k}$ defined by
     \begin{align}
         P_\sigma(Z) & = \tr(\sigma Z)\,\Id_k.
-        \label{eq:mpo_mb_stat_proj}
+        \notag
     \end{align}
 \end{definition}
 
@@ -308,7 +295,7 @@ $\E_{B_{n,x}}^*$.
     \leanok
     \uses{lem:mpo_mb_spectral_continuity,thm:spc_aux_stationary_support_preparation}
     For~(1), if $B^i=c\,G A^i G^{-1}$, unitality of $A$ and $B$ yields
-    $\E_A(G^\dagger G)=|c|^{-2} G^\dagger G$. Comparing spectral radii forces
+    $\E_A((G^\dagger G)^{-1})=|c|^{-2} (G^\dagger G)^{-1}$. Comparing spectral radii forces
     $|c|=1$, and simplicity of eigenvalue $1$ of $\E_A$ forces
     $G^\dagger G=\lambda\Id_D$ with $\lambda>0$, so $U=\lambda^{-1/2}G^\dagger$
     is unitary and satisfies~(\ref{eq:mpo_mb_unitary_upgrade}). Uniqueness of
@@ -346,6 +333,12 @@ $\E_{B_{n,x}}^*$.
     to~(\ref{eq:mpo_mb_limit_match}).
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,B_1,B_2,b_1,b_2,C_1,C_2}{mps, gray}
+    \tndeclare{M,X,Y,Z,X_1,X_2,Y_1,Y_2,U}{matrix, red}
+    \tndeclare{h}{gate, green}
+    \tndeclare{K_1^\dagger,K_2^\dagger}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{definition}[Domain-wall states, bond transfer operators, and half-ring energies]
     \label{def:mpo_mb_domain_wall_ops}
     \lean{MPSTensor.MPOSymmetry.conjLM,
@@ -364,22 +357,15 @@ $\E_{B_{n,x}}^*$.
               by $\operatorname{Conj}_{L,R}(Z)=L Z R^\dagger$.
         \item For $M\in M_{k_1\times k_2}(\C)$, the \emph{bond transfer
                   operator} $W_{B_1,B_2,M,h}:\MN{k_2}\to\MN{k_1}$ is
-              \begin{align}
-                  W_{B_1,B_2,M,h}(Z)
-                   & = \sum_{s,t\in\Fin{d}^2} h_{s,t}\,
-                  (B_1^{t_0} M B_2^{t_1})\,Z\,(B_1^{s_0} M B_2^{s_1})^\dagger.
-                  \label{eq:mpo_mb_bond_transfer}
-              \end{align}
-        \item On a ring of length $N=2m$, the \emph{domain-wall state}
-              $\ket{\Phi_{2m}(B_1,B_2,X,Y)}\in(\C^d)^{\otimes 2m}$ has
-              amplitudes
-              \begin{align}
-                  \Phi_{2m}(B_1,B_2,X,Y)_{(w_1,w_2)}
-                   & = \tr\bigl(B_1^{w_1}\,X\,B_2^{w_2}\,Y\bigr),
-                  \label{eq:mpo_mb_dw_state}
-              \end{align}
-              where $w_1,w_2\in\Fin{d}^m$ denote the first and second halves of
-              the ring.
+              \begin{tnmath}
+                  \[ W_{B_1,B_2,M,h}(Z) = \tn{ B_1 & M & B_2 & Z) \\ h : wide=3, up_2=none, down_2=none & & & \\ \bar B_1 & \bar M & \bar B_2 & }. \]
+              \end{tnmath}
+        \item On a ring of length $N=2m$, the \emph{domain-wall state} in
+              $(\C^d)^{\otimes 2m}$ is
+              \begin{tnmath}
+                  \[ \ket{\Phi_{2m}(B_1,B_2,X,Y)} = \tn[trace]{ B_1 & \cdots & B_1 & X & B_2 & \cdots & B_2 & Y
+                          \\ "$m$" : brace, below \on (1,1)..(3,1) \\ "$m$" : brace, below \on (5,1)..(7,1) }\,. \]
+              \end{tnmath}
         \item For $m\ge 2$, the \emph{half-ring energy} $E^{\mathrm{half}}_{2m}(B_1,B_2,X,Y,h)$
               is the sum of the expectation values of the cut bond $(m-1,m)$
               and the $m-1$ bulk bonds $(j,j+1)$ ($0\le j\le m-2$) of
@@ -402,12 +388,15 @@ $\E_{B_{n,x}}^*$.
     and let $T_{2m}$ denote the one-site cyclic shift on $(\C^d)^{\otimes 2m}$.
     \begin{enumerate}
         \item For any two domain-wall states on $2m$ sites,
-              \begin{align}
-                  \braket{\Phi_{2m}(A_1,A_2,X_1,Y_1)}{\Phi_{2m}(B_1,B_2,X_2,Y_2)}
-                   & = \Tr\bigl(\E_{B_1,A_1}^m\circ\operatorname{Conj}_{X_2,X_1}\circ
-                  \E_{B_2,A_2}^m\circ\operatorname{Conj}_{Y_2,Y_1}\bigr).
-                  \label{eq:mpo_mb_dw_inner}
-              \end{align}
+              \begin{tnmath}
+                  \begin{align*}
+                       & \braket{\Phi_{2m}(A_1,A_2,X_1,Y_1)}{\Phi_{2m}(B_1,B_2,X_2,Y_2)}
+                      = \tn[trace]{ B_1 & \cdots & B_1 & X_2 & B_2 & \cdots & B_2 & Y_2 \\
+                          \bar A_1 & \cdots & \bar A_1 & \bar X_1 & \bar A_2 & \cdots & \bar A_2 & \bar Y_1 } \\
+                       & \qquad = \Tr\bigl(\E_{B_1,A_1}^m\circ\operatorname{Conj}_{X_2,X_1}\circ
+                      \E_{B_2,A_2}^m\circ\operatorname{Conj}_{Y_2,Y_1}\bigr).
+                  \end{align*}
+              \end{tnmath}
         \item The half-ring shift swaps the two halves:
               $T_{2m}^m\ket{\Phi_{2m}(B_1,B_2,X,Y)}=\ket{\Phi_{2m}(B_2,B_1,Y,X)}$,
               whereas every periodic matrix product vector satisfies
@@ -424,32 +413,32 @@ $\E_{B_{n,x}}^*$.
                   \label{eq:mpo_mb_dw_gap_bound}
               \end{align}
         \item For every $m\ge 2$, the cut-bond and bulk-bond expectation
-              values in $\ket{\Phi_{2m}}=\ket{\Phi_{2m}(B_1,B_2,X,Y)}$ evaluate
-              exactly as
-              \begin{align}
-                  \bra{\Phi_{2m}}h_{m-1,m}\ket{\Phi_{2m}}
-                   & = \Tr\bigl(\E_{B_1}^{m-1}\circ W_{B_1,B_2,X,h}\circ
-                  \E_{B_2}^{m-1}\circ\operatorname{Conj}_{Y,Y}\bigr),
-                  \label{eq:mpo_mb_cut_term}                             \\
-                  \bra{\Phi_{2m}}h_{j,j+1}\ket{\Phi_{2m}}
-                   & = \Tr\bigl(\E_{B_1}^j\circ W_{B_1,B_1,\Id,h}\circ
-                  \E_{B_1}^{m-2-j}\circ\operatorname{Conj}_{X,X}\circ
-                  \E_{B_2}^m\circ\operatorname{Conj}_{Y,Y}\bigr)
-                  \label{eq:mpo_mb_bulk_term}
-              \end{align}
-              for $0\le j\le m-2$, and the full expectation splits by half-ring
-              translation symmetry as
+              values in $\ket{\Phi_{2m}}=\ket{\Phi_{2m}(B_1,B_2,X,Y)}$ are
+              \begin{tnmath}
+                  \begin{align}
+                      \bra{\Phi_{2m}}h_{m-1,m}\ket{\Phi_{2m}} & =
+                      \tn[trace]{ B_1 & \cdots & B_1 & X & B_2 & \cdots & B_2 & Y \\
+                          | & & h : wide=3, up_2=none, down_2=none & & & & | & \\
+                          \bar B_1 & \cdots & \bar B_1 & \bar X & \bar B_2 & \cdots & \bar B_2 & \bar Y
+                          \\ "$m-1$" : brace, below \on (1,1)..(2,1) \\ "$m-1$" : brace, below \on (6,1)..(7,1) }\,,
+                      \label{eq:mpo_mb_cut_term} \\
+                      \bra{\Phi_{2m}}h_{j,j+1}\ket{\Phi_{2m}} & =
+                      \tn[trace]{ B_1 & \cdots & B_1 & B_1 & \cdots & B_1 & X & B_2 & \cdots & B_2 & Y \\
+                          | & & h : wide=2 & & & | & & | & & | & \\
+                          \bar B_1 & \cdots & \bar B_1 & \bar B_1 & \cdots & \bar B_1 & \bar X & \bar B_2 & \cdots & \bar B_2 & \bar Y
+                          \\ "$j$" : brace, below \on (1,1)..(2,1) \\ "$m-2-j$" : brace, below \on (5,1)..(6,1)
+                          \\ "$m$" : brace, below \on (8,1)..(10,1) }
+                      \label{eq:mpo_mb_bulk_term}
+                  \end{align}
+              \end{tnmath}
+              for $0\le j\le m-2$, and the full expectation is
               $\bra{\Phi_{2m}}H_{2m}(h)\ket{\Phi_{2m}}=E^{\mathrm{half}}_{2m}(B_1,B_2,X,Y,h)+E^{\mathrm{half}}_{2m}(B_2,B_1,Y,X,h)$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_domain_wall_ops}
-    For~(1), expanding the traces in~(\ref{eq:mpo_mb_dw_state}) and
-    summing independently over the first $m$ and last $m$ physical letters
-    contracts into $\E_{B_1,A_1}^m$ and $\E_{B_2,A_2}^m$ separated by
-    $\operatorname{Conj}_{X_2,X_1}$ and $\operatorname{Conj}_{Y_2,Y_1}$, giving
-    (\ref{eq:mpo_mb_dw_inner}).
+    Claim~(1) reads the picture column by column.
 
     For~(2), cyclicity of the matrix trace gives both
     $T_{2m}^m\ket{\Phi_{2m}(B_1,B_2,X,Y)}=\ket{\Phi_{2m}(B_2,B_1,Y,X)}$ and
@@ -463,10 +452,9 @@ $\E_{B_{n,x}}^*$.
     $T_{2m}^m(H_{2m}(h)-E_0\Id)^{1/2}\ket{\Phi_{2m}}$ gives the factor $4$ in
     (\ref{eq:mpo_mb_dw_gap_bound}).
 
-    For~(3), evaluating the single-bond contractions on the cut bond $(m-1,m)$
-    and bulk bonds $(j,j+1)$ produces (\ref{eq:mpo_mb_cut_term}) and
-    (\ref{eq:mpo_mb_bulk_term}); conjugating the second-half bonds by the
-    unitary half-ring shift $T_{2m}^m$ identifies their sum with
+    For~(3), the interaction acts across $X$ on the cut bond and on two
+    neighbouring tensors $B_1$ on a bulk bond. The shift $T_{2m}^m$ takes the
+    bonds of the second half to those of the first, whose terms add up to
     $E^{\mathrm{half}}_{2m}(B_2,B_1,Y,X,h)$.
 \end{proof}
 
@@ -544,12 +532,17 @@ $\E_{B_{n,x}}^*$.
     while the double-remainder and $R_{2,m}$ error sums are bounded by
     $O(m r^m)\to 0$.
 
-    For~(3), inserting $\tau_1=P_1\tau_1 P_1$ and using the upper-triangular
-    relations $P_j b_j^i P_j=P_j b_j^i$ and $K_j^\dagger K_j=\Id_E$ rewrites
-    each summand $P_1(b_1^{t_0} X b_2^{t_1})(b_1^{s_0} X b_2^{s_1})^\dagger P_1$
-    as $|\omega|^2 K_1 C_1^{t_0} C_1^{t_1}(C_1^{s_1})^\dagger(C_1^{s_0})^\dagger K_1^\dagger
-        =P_1(b_1^{t_0} b_1^{t_1})(b_1^{s_0} b_1^{s_1})^\dagger P_1$, yielding
-    (\ref{eq:mpo_mb_cut_eq_bulk}).
+    For~(3), $\tau_1=P_1\tau_1 P_1$ puts $K_1^\dagger$ in front of the first
+    tensor. From $P_j b_j^i P_j=P_j b_j^i$ and $X=K_1UK_2^\dagger$,
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ K_1^\dagger & b_1 & X & b_2 } & = \tn{ C_1 & U & C_2 & K_2^\dagger } = \bar\omega\; \tn{ C_1 & C_1 & U & K_2^\dagger }, \\
+            \tn{ K_1^\dagger & b_1 & b_1 } & = \tn{ C_1 & C_1 & K_1^\dagger }.
+        \end{align*}
+    \end{tnmath}
+    With $|\omega|=1$ and $UK_2^\dagger K_2U^\dagger=\Id=K_1^\dagger K_1$, the
+    ends cancel against those of the conjugate layer, and both sides of
+    (\ref{eq:mpo_mb_cut_eq_bulk}) are the same.
 
     For~(4), the uniform operator-norm bound $\|g_n\|\le G$ and $\|M_n\|\le M$
     for large $n$ dominate every term by $G C M r^a$, which is summable since
@@ -648,6 +641,11 @@ $\E_{B_{n,x}}^*$.
 \subsection{Block-permutation algebra and ground-space multiplicity and phase locking}
 \label{subsec:mpo_mb_perm_locking}
 
+\begin{tntensors}
+    \tndeclare{V^C_{a,x,y,\mu},V^A_{0,a,\sigma(x),\sigma(y),\mu}}{split, violet, right_1[orange]}
+    \tndeclare{W^C_{a,x,y,\mu},W^A_{0,a,\sigma(x),\sigma(y),\mu}}{fuse, violet, left_1[orange]}
+    \tndeclare{U_x,U_y,U_x^\dagger,U_y^\dagger}{matrix, red}
+\end{tntensors}
 \begin{definition}[Block-permuted multiplicities, $L$-symbols, and permutation-gauge equivalence]
     \label{def:mpo_mb_block_permutation}
     \lean{MPSTensor.MPOSymmetry.permuteMultiplicity,
@@ -666,7 +664,6 @@ $\E_{B_{n,x}}^*$.
               $(\sigma^* M)_{a,x}^y=M_{a,\sigma(x)}^{\sigma(y)}$.
         \item For $L\in\mathcal L(N,M)$, the \emph{permuted multi-block
                   $L$-symbol family} $\sigma^* L\in\mathcal L(N,\sigma^* M)$ is
-              defined without index casts by
               \begin{align}
                   (\sigma^* L)^{ab}_{xy,(z,i,j),(c,k,\mu)}
                    & = L^{ab}_{\sigma(x)\sigma(y),(\sigma(z),i,j),(c,k,\mu)}.
@@ -723,7 +720,7 @@ $\E_{B_{n,x}}^*$.
 \begin{proof}
     \leanok
     \uses{def:mpo_mb_block_permutation,lem:mpo_cap_multi_block_gauge_invariance,def:mpo_cap_multi_block_haar_cointegral}
-    Claim~(1) holds directly by expanding (\ref{eq:mpo_mb_perm_l}) and
+    Claim~(1) is (\ref{eq:mpo_mb_perm_l}) and
     (\ref{eq:mpo_cap_mb_regauge}). Claim~(2) follows from the group laws in
     $S_s$, $\GL$, and $U$ together with $\sigma^*(G\cdot L)=(\sigma^* G)\cdot(\sigma^* L)$
     and Lemma~\ref{lem:mpo_cap_multi_block_gauge_invariance}(1).
@@ -791,7 +788,7 @@ $\E_{B_{n,x}}^*$.
               action $L$-matrix satisfies
               \begin{align}
                   L(W^F,V^C,W^C) & = \sigma^* L(W^F,V^A_0,W^A_0).
-                  \label{eq:mpo_mb_transported_l}
+                  \notag
               \end{align}
     \end{enumerate}
 \end{lemma}
@@ -842,13 +839,18 @@ $\E_{B_{n,x}}^*$.
     comparing consecutive indices $N$ and $N+1$ whenever
     $M_{0,a,\sigma(x)}^{\sigma(u)}>0$ gives $\omega_x=\omega_u$.
 
-    For~(4), set $V^C_{a,x,y,\mu}=U_y V^A_{0,a,\sigma(x),\sigma(y),\mu}(\Id_{\chi_a}\otimes U_x^\dagger)$
-    and $W^C_{a,x,y,\mu}=(\Id_{\chi_a}\otimes U_x)W^A_{0,a,\sigma(x),\sigma(y),\mu} U_y^\dagger$.
-    When $M_{0,a,\sigma(x)}^{\sigma(y)}>0$, phase locking $\omega_x=\omega_y$
-    cancels the scalar phases on both sides of the letter-action identity, so
+    For~(4), set
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ V^C_{a,x,y,\mu} \\ & } & = \tn{ U_y : mid & V^A_{0,a,\sigma(x),\sigma(y),\mu} & - : orange \\ & & U_x^\dagger }\,, \\
+            \tn{ W^C_{a,x,y,\mu} \\ & } & = \tn{ - : orange & W^A_{0,a,\sigma(x),\sigma(y),\mu} & U_y^\dagger : mid \\ U_x & & }\,.
+        \end{align*}
+    \end{tnmath}
+    When $M_{0,a,\sigma(x)}^{\sigma(y)}>0$, the phases $\omega_x=\omega_y$
+    cancel, so
     $(V^C,W^C)$ is an exact biorthogonal decomposition of $O$ on $\{C_x\}$.
-    Cancelling adjacent $U_z^\dagger U_z=\Id$ and $U_y^\dagger U_y=\Id$ inside
-    the sequential and fusion contractions shows that $L(W^F,V^C,W^C)$ equals
+    The $U^\dagger U=\Id$ between neighbouring maps cancel in the trace that
+    defines $L$, so $L(W^F,V^C,W^C)$ equals
     $L(W^F,\sigma^* V^A_0,\sigma^* W^A_0)=\sigma^* L(W^F,V^A_0,W^A_0)$ by
     Lemma~\ref{lem:mpo_mb_block_permutation_props}(1).
 \end{proof}
@@ -856,6 +858,14 @@ $\E_{B_{n,x}}^*$.
 \subsection{Multi-block action-basis convergence and regauged $L$-matrix stability}
 \label{subsec:mpo_mb_sequence_stability}
 
+\begin{tntensors}
+    \tndeclare{B_{n,x},B_{n,y},C_x,C_{z_0}}{mps, gray}
+    \tndeclare{O_a}{mpo, orange, bond[orange]}
+    \tndeclare{W^A_{n,a,x,y,\mu}}{fuse, violet}
+    \tndeclare{w_{0,a,x,z,\mu}}{fuse, violet, left_1[orange]}
+    \tndeclare{V^C_{a,x,z_0,\nu}}{split, violet, right_1[orange]}
+    \tndeclare{K_x^\dagger,K_{z_0}^\dagger}{matrix, taper-left, violet}
+\end{tntensors}
 \begin{lemma}[Multi-block fixed-point characterization, periodic-state convergence, and regauged action-basis convergence]
     \label{lem:mpo_mb_action_basis_convergence}
     \lean{MPSTensor.MPOSymmetry.fixedPoint_of_exact_multiBlock_action,
@@ -885,7 +895,7 @@ $\E_{B_{n,x}}^*$.
               \begin{align}
                   \lim_{N\to\infty} \bigl\|\ket{V^{(N)}(b_x)}-\ket{V^{(N)}(C_x)}\bigr\|
                    & = 0.
-                  \label{eq:mpo_mb_mpv_compress}
+                  \notag
               \end{align}
         \item There exist invertible multiplicity gauges
               $G_n\in\prod_{a,x,y}\GL_{M'_{a,x,y}}(\C)$ and limit synthesis
@@ -893,19 +903,22 @@ $\E_{B_{n,x}}^*$.
               that the regauged synthesis maps converge,
               $\widehat W^A_{n,a,x,y,\mu}\to w_{0,a,x,y,\mu}$, and for every
               nonempty word $w\in\Fin{d}^+$,
-              \begin{align}
-                  V^C_{a,x,z_0,\nu}\,(O_a\cdot C_x)^w\,(\Id_{\chi_a}\otimes K_x^\dagger)\,
-                  w_{0,a,x,z,\mu}
-                   & = \delta_{z_0,z}\,\delta_{\nu,\mu}\,C_{z_0}^w K_{z_0}^\dagger.
-                  \label{eq:mpo_mb_action_basis_limit}
-              \end{align}
+              \begin{tnmath}
+                  \begin{equation}
+                      \tn{ V^C_{a,x,z_0,\nu} & O_a : up[heavy]=w & - : orange & w_{0,a,x,z,\mu} \\ & C_x & K_x^\dagger & }
+                      = \delta_{z_0,z}\,\delta_{\nu,\mu}\; \tn{ C_{z_0} : up[heavy]=w & K_{z_0}^\dagger }\,.
+                      \label{eq:mpo_mb_action_basis_limit}
+                  \end{equation}
+              \end{tnmath}
     \end{enumerate}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{lem:mpo_cap_fusion_semisimple_fixed_basis,lem:mpo_mb_multiplicity_phase_locking,lem:mpo_mb_limit_block_matching}
-    Claim~(1) follows directly from the exact biorthogonal intertwining
-    identity $(O_a\cdot B_{n,x})^i W^A_{n,a,x,y,\mu}=W^A_{n,a,x,y,\mu} B_{n,y}^i$
+    Claim~(1) follows from the intertwining identity
+    \begin{tnmath}
+        \[ \tn{ O_a : up=i & W^A_{n,a,x,y,\mu} \\ B_{n,x} & } = \tn{ W^A_{n,a,x,y,\mu} : left_1[orange] & B_{n,y} : mid, up=i \\ & } \]
+    \end{tnmath}
     together with unitality $\sum_i B_{n,y}^i(B_{n,y}^i)^\dagger=\Id$. The
     maps $W^A_{n,a,x,y,\mu}$ are linearly independent by biorthogonality, and
     they span the fixed space: the exact decomposition of $O_a\cdot B_{n,x}$
@@ -981,8 +994,8 @@ $\E_{B_{n,x}}^*$.
 \begin{proof}
     \leanok
     \uses{lem:mpo_mb_multiplicity_phase_locking,lem:mpo_mb_action_basis_convergence,thm:mpo_mb_domain_wall_noncollision}
-    Claim~(1) is an entrywise application of the action-regauging formula for
-    $L$-matrices.
+    Claim~(1) holds because the trace that defines $L$ is linear in each action
+    map.
 
     For~(2), take the transported exact action $(V^C,W^C)$ of
     Lemma~\ref{lem:mpo_mb_multiplicity_phase_locking}(4) (so

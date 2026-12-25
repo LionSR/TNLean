@@ -6,7 +6,6 @@ Authors: TNLean contributors
 module
 
 public import QICLean.ManyBody.Sites.Lattice.SnakeOrder
-import QICLean.Analysis.Norm.UnitNormalizationDistance
 public import TNLean.PEPS.AreaLaw.Polygons.SafeRectangles.TailParameter
 public import TNLean.PEPS.AreaLaw.RegionalStates.Regions.TheoremStatements
 public import TNLean.MPS.Tensor.VaryingBond.OpenMPS
@@ -242,16 +241,6 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
       _ ≤ ((L * L : ℕ) : ℝ) * (ε / (2 * ((L * L : ℕ) : ℝ))) :=
         mul_le_mul_of_nonneg_right (by linarith only) (by positivity)
       _ = ε / 2 := by field_simp
-  have hpos : 0 < ‖Ψ‖ := by
-    have ht := norm_sub_norm_le ψ Ψ
-    rw [hψ] at ht
-    linarith only [hε1, hsum, ht]
-  let χ := (‖Ψ‖ : ℂ)⁻¹ • Ψ
-  have hχ : ‖χ‖ = 1 := norm_smul_inv_norm (𝕜 := ℂ) (norm_pos_iff.mp hpos)
-  have hχerr : ‖χ - ψ‖ ≤ ε := by
-    have h := norm_inv_norm_smul_sub_le_two_mul hψ (norm_pos_iff.mp hpos)
-    rw [norm_sub_rev Ψ ψ] at h
-    linarith only [hsum, h]
   let D : ℕ := ⌊Real.exp (C₀ * ((L : ℝ) + 1) + w)⌋₊
   have hmps : IsOpenMPS (L * L) q D (fun x ↦ Ψ x) := by
     apply isOpenMPS_of_internal_cutMatrix_rank_le
@@ -266,7 +255,7 @@ theorem exists_snakeGridMPS_of_uniformAreaLaw (harea : PEPS.AreaLaw.UniformAreaL
     rw [Matrix.rank_submatrix]
     exact ((ManyBody.regionState_posSemidef (A k) Ω).rank_spectralProjectionGE_exp_le
       htrace (S k) w).trans (Real.exp_le_exp.mpr (by linarith only [hS k, hS]))
-  have hmpsχ : IsOpenMPS (L * L) q D (fun x ↦ χ x) := hmps.smul _
+  obtain ⟨χ, hχ, hmpsχ, hχerr⟩ := hmps.exists_norm_eq_one hψ hε1 hsum
   have hDbound : (D : ℝ) ≤ Real.exp (C * L) := by
     refine (Nat.floor_le (Real.exp_pos _).le).trans (Real.exp_le_exp.mpr ?_)
     have hy' : y = 2 * (L : ℝ) ^ 3 * b := by

@@ -4,15 +4,22 @@
 Let $G$ be a group and write $\C^\times$ for the multiplicative group of
 nonzero complex numbers. The fusion tensors have the scalar gauge freedom
 \begin{align}
-    F^>_{g,h} & \longmapsto \beta_{g,h}F^>_{g,h},      \\
+    F^>_{g,h} & \longmapsto \beta_{g,h}F^>_{g,h}, \notag \\
     F^<_{g,h} & \longmapsto \beta_{g,h}^{-1}F^<_{g,h}.
     \label{eq:mpug_fusion_gauge}
 \end{align}
 % Source anchor: arXiv:2502.20257, eq:scalar_fus_ten.
-This specifies the fusion-tensor gauge freedom of \cite{FrancoRubio2025MPUGauging}
+This is the gauge freedom of \cite{FrancoRubio2025MPUGauging}
 for the scalar functions $\beta$, $\omega$, $\gamma$, $L$, $\sigma$, and $\Xi$,
 with representation-level data as in
 Definition~\ref{def:mpug_group_representation}.
+
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{\mathcal U,\mathcal U^\dagger}{mpo, gray}
+    \tndeclare{s}{mpo, red}
+\end{tntensors}
 
 \begin{lemma}[Cross-product rigidity]
     \label{thm:mpug_cross_product_rigidity}
@@ -21,17 +28,16 @@ Definition~\ref{def:mpug_group_representation}.
     \leanok
     \uses{def:injective,def:normal}
     Let $A_i$ and $B_i$ be two families of square matrices of the same size,
-    indexed by the same finite alphabet, and suppose that, for every $i,j$,
-    \begin{align}
-        B_iA_j & =A_iB_j.
-        \label{eq:mpug_cross_product_rigidity}
-    \end{align}
+    indexed by the same finite alphabet, and suppose that, for every pair of
+    letters,
+    \begin{tnmath}
+        \begin{equation} \tn{ B & A } = \tn{ A & B }. \label{eq:mpug_cross_product_rigidity} \end{equation}
+    \end{tnmath}
     If $A$ is injective, or more generally normal, then there is a scalar
-    $c\in\C$ with $B_i=cA_i$ for every $i$;
+    $c\in\C$ with $B_i=cA_i$ for every $i$:
     % Source anchor: arXiv:2502.20257, prop:MPUsplus, lines 1255--1325.
-    in~\cite[lines~1255--1325]{FrancoRubio2025MPUGauging}, this
-    commuting-tensor step shows that the tensor commuting with a normal
-    matrix product unitary tensor is a multiple of it.
+    a tensor commuting with a normal matrix product unitary tensor is a multiple
+    of it~\cite[lines~1255--1325]{FrancoRubio2025MPUGauging}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -40,11 +46,11 @@ Definition~\ref{def:mpug_group_representation}.
     span the full matrix algebra, and decompose the identity as
     $\mathbf 1=\sum_\sigma c_\sigma A^{\sigma_1}\cdots A^{\sigma_N}$. The
     cross relation moves the marked letter successively through the word,
-    \begin{align}
-        B_iA^{\sigma_1}\cdots A^{\sigma_N}
-         & =A_iA^{\sigma_1}\cdots A^{\sigma_{N-1}}B^{\sigma_N}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B : up=i & A : up=\sigma_1 & \cdots & A : up=\sigma_N }
+            = \tn{ A : up=i & B : up=\sigma_1 & \cdots & A : up=\sigma_N }
+            = \cdots = \tn{ A : up=i & A : up=\sigma_1 & \cdots & B : up=\sigma_N }. \]
+    \end{tnmath}
     When $N=1$, the middle word on the right is absent. Thus $B_i=A_iC$ with
     $C=\sum_\sigma c_\sigma
         A^{\sigma_1}\cdots A^{\sigma_{N-1}}B^{\sigma_N}$.
@@ -83,12 +89,12 @@ Definition~\ref{def:mpug_group_representation}.
     canonical blocks without changing their dimensions. Writing
     $\mathcal E_{\mathcal U}$ for the transfer map of $\mathcal U$, the
     conjugated fixed-point equation is
-    \begin{align}
+    \begin{align*}
         \mathcal E_{\mathcal U^\dagger}(\rho)
          & =\overline{\mathcal E_{\mathcal U}(\overline\rho)}
         =\overline{\mathcal E_{\mathcal U}(\rho)}
         =\overline\rho=\rho,
-    \end{align}
+    \end{align*}
     using $\overline\rho=\rho$ and $\mathcal E_{\mathcal U}(\rho)=\rho$. The transfer map is invariant under the physical-index permutation, so the
     conjugated data share the same fixed matrix.
 \end{proof}
@@ -106,14 +112,19 @@ Definition~\ref{def:mpug_group_representation}.
     $|\rho)_{(a,b)}=\rho_{ba}$. For all physical indices $i,j,k,l$, the
     boundary removals used in the six-tensor argument of
     \cite[lines~1164--1254]{FrancoRubio2025MPUGauging} hold:
-    \begin{align}
-        W^{ij}W^{kl}       & =W^{ij}|\rho)(\Phi|W^{kl},
-        \label{eq:mpug_simple_canonical_split}          \\
-        (\Phi|W^{ij}W^{kl} & =\delta_{ij}(\Phi|W^{kl},
-        \label{eq:mpug_simple_canonical_bdry_left}      \\
-        W^{ij}W^{kl}|\rho) & =\delta_{kl}W^{ij}|\rho).
-        \label{eq:mpug_simple_canonical_bdry_right}
-    \end{align}
+    \begin{tnmath}
+        \begin{align}
+            \tn{ \mathcal U^\dagger & \mathcal U^\dagger \\ \mathcal U & \mathcal U }
+            &= \tn{ \mathcal U^\dagger & \rho) & ( & \mathcal U^\dagger \\ \mathcal U & & & \mathcal U },
+            \label{eq:mpug_simple_canonical_split} \\
+            \tn{ ( & \mathcal U^\dagger : up=i & \mathcal U^\dagger : up=k \\ & \mathcal U : down=j & \mathcal U : down=l }
+            &= \delta_{ij}\, \tn{ ( & \mathcal U^\dagger : up=k \\ & \mathcal U : down=l },
+            \label{eq:mpug_simple_canonical_bdry_left} \\
+            \tn{ \mathcal U^\dagger : up=i & \mathcal U^\dagger : up=k & \rho) \\ \mathcal U : down=j & \mathcal U : down=l & }
+            &= \delta_{kl}\, \tn{ \mathcal U^\dagger : up=i & \rho) \\ \mathcal U : down=j & }.
+            \label{eq:mpug_simple_canonical_bdry_right}
+        \end{align}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -134,12 +145,12 @@ Definition~\ref{def:mpug_group_representation}.
     simple. Let $W_\dagger$ be the unnormalized double layer of
     $\mathcal U^\dagger$, put $(\Phi|_{(a,b)}=\delta_{a,b}$ and
     $|\rho)_{(a,b)}=\rho_{ba}$. For all physical indices $i,j,k,l$,
-    \begin{align}
-        (\Phi|W_\dagger^{ij}W_\dagger^{kl}
-         & =\delta_{ij}(\Phi|W_\dagger^{kl}, \\
-        W_\dagger^{ij}W_\dagger^{kl}|\rho)
-         & =\delta_{kl}W_\dagger^{ij}|\rho).
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ ( & \mathcal U : up=i & \mathcal U : up=k \\ & \mathcal U^\dagger : down=j & \mathcal U^\dagger : down=l }
+            = \delta_{ij}\, \tn{ ( & \mathcal U : up=k \\ & \mathcal U^\dagger : down=l }, \qquad
+            \tn{ \mathcal U : up=i & \mathcal U : up=k & \rho) \\ \mathcal U^\dagger : down=j & \mathcal U^\dagger : down=l & }
+            = \delta_{kl}\, \tn{ \mathcal U : up=i & \rho) \\ \mathcal U^\dagger : down=j & }. \]
+    \end{tnmath}
     The simplicity assumption is precisely the additional hypothesis used
     for the reflected reduction in
     \cite[lines~1221--1254]{FrancoRubio2025MPUGauging}.
@@ -147,11 +158,10 @@ Definition~\ref{def:mpug_group_representation}.
 
 \begin{proof}\leanok
     \uses{def:mpug_adjoint_canonical_boundaries,thm:mpug_simple_canonical_boundary_contractions}
-    Passing the canonical presentation to $\mathcal U^\dagger$ with
-    the same $\rho$ and applying
-    Lemma~\ref{thm:mpug_simple_canonical_boundary_contractions}
-    to the simple tensor $\mathcal U^\dagger$ yields both boundary
-    contractions.
+    Apply Lemma~\ref{thm:mpug_simple_canonical_boundary_contractions} to the
+    simple tensor $\mathcal U^\dagger$ with the canonical presentation of
+    Definition~\ref{def:mpug_adjoint_canonical_boundaries}, which has the same
+    $\rho$.
 \end{proof}
 
 \begin{definition}[The three-tensor contraction $s$]
@@ -161,19 +171,15 @@ Definition~\ref{def:mpug_group_representation}.
     Let $\mathcal U$ be an MPO tensor of physical dimension $d$ and bond
     dimension $D$, and let $\rho$ be a complex $D\times D$ matrix.
     Define an MPO tensor $s$ of the same dimensions by
-    \begin{align}
-        s^{ij}_{ab}
-         & =\sum_{p,q=0}^{d-1}\sum_{x,r,t=0}^{D-1}
-        \mathcal U^{ip}_{xb}\,
-        \overline{\mathcal U^{qp}_{xr}}\,
-        \mathcal U^{qj}_{at}\,\rho_{tr}.
-        \label{eq:mpug_adjoint_simple_contraction}
-    \end{align}
-    For the tensor marked $s$ in
-    \cite[lines~1190--1218]{FrancoRubio2025MPUGauging}, the left open bond
-    is on the bottom tensor, the right open bond is on the top tensor,
-    only $t=r$ contributes when $\rho$ is diagonal, and no factor $1/d$
-    occurs because the letters in this contraction are unnormalized.
+    \begin{tnmath}
+        \begin{equation} \tn{ s : up=i, down=j, left=a, right=b }
+            = \tn{ ( & \mathcal U : up=i, right=b & \\ & \mathcal U^\dagger & \rho^{\mathsf T}) \\ & \mathcal U : left=a, down=j & }.
+            \label{eq:mpug_adjoint_simple_contraction} \end{equation}
+    \end{tnmath}
+    This is the tensor marked $s$ in
+    \cite[lines~1190--1218]{FrancoRubio2025MPUGauging}, where $\rho$ is diagonal, so
+    that $\rho^{\mathsf T}=\rho$; no factor $1/d$ occurs because the letters are
+    unnormalized.
 \end{definition}
 
 \begin{lemma}[The two reductions of the six-tensor network]
@@ -186,32 +192,30 @@ Definition~\ref{def:mpug_group_representation}.
     fixed matrix $\rho$, and assume that both $\mathcal U$ and
     $\mathcal U^\dagger$ are simple. Construct $s$ from this same $\rho$
     by (\ref{eq:mpug_adjoint_simple_contraction}). For all physical
-    indices $i,j,k,l$, the two reductions in
+    indices, the two reductions in
     \cite[lines~1164--1254]{FrancoRubio2025MPUGauging} give
-    \begin{align}
-        s^{ij}\mathcal U^{kl} & =\mathcal U^{ij}s^{kl}.
-        \label{eq:mpug_adjoint_simple_cross_product}
-    \end{align}
+    \begin{tnmath}
+        \begin{equation} \tn{ s & \mathcal U } = \tn{ \mathcal U & s }. \label{eq:mpug_adjoint_simple_cross_product} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpug_simple_canonical_boundary_contractions,thm:mpug_adjoint_canonical_boundary_contractions}
-    For fixed open indices $i,j,k,l,a,b$, the six-tensor network expands as
-    \begin{align}
-        \mathcal N^{ij,kl}_{ab}
-         & =\sum_{p,q,v,w}\sum_{x,m,n,z,r,t}
-        \mathcal U^{ip}_{xm}\mathcal U^{kq}_{mb}
-        \overline{\mathcal U^{vp}_{xn}}
-        \overline{\mathcal U^{wq}_{nr}}
-        \mathcal U^{vj}_{az}\mathcal U^{wl}_{zt}\rho_{tr}.
-    \end{align}
-    The first sum ranges over physical indices and the second over virtual
-    indices. Applying the right-boundary contraction to the lower two
-    layers gives $\mathcal N^{ij,kl}_{ab}=(s^{ij}\mathcal U^{kl})_{ab}$.
-    Regrouping the same finite sum and applying the left-boundary
-    contraction for the physical adjoint to the upper two layers gives
-    $\mathcal N^{ij,kl}_{ab}=(\mathcal U^{ij}s^{kl})_{ab}$.
-    Both expressions are therefore equal.
+    The right-boundary contraction for $\mathcal U$, applied to the lower two
+    layers of the six-tensor network, identifies the two physical legs of its last
+    lower column,
+    \begin{tnmath}
+        \[ \tn{ ( & \mathcal U : up=i & \mathcal U : up=k & \\ & \mathcal U^\dagger & \mathcal U^\dagger & \rho) \\ & \mathcal U : down=j & \mathcal U : down=l & }
+            = \tn{ ( & \mathcal U : up=i & - & \mathcal U : up=k \\ & \mathcal U^\dagger & \rho) & | \\ & \mathcal U : down=j & & | : down=l }
+            = \tn{ s : up=i, down=j & \mathcal U : up=k, down=l }, \]
+    \end{tnmath}
+    and the left-boundary contraction for the physical adjoint, applied to the
+    upper two layers of the same network, gives
+    \begin{tnmath}
+        \[ \tn{ ( & \mathcal U : up=i & \mathcal U : up=k & \\ & \mathcal U^\dagger & \mathcal U^\dagger & \rho) \\ & \mathcal U : down=j & \mathcal U : down=l & }
+            = \tn{ | : up=i & ( & \mathcal U : up=k & \\ | & & \mathcal U^\dagger & \rho) \\ \mathcal U : down=j & - & \mathcal U : down=l & }
+            = \tn{ \mathcal U : up=i, down=j & s : up=k, down=l }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The contraction $s$ is a scalar multiple of the MPU tensor]
@@ -225,9 +229,7 @@ Definition~\ref{def:mpug_group_representation}.
     $\mathcal U^\dagger$ are simple. Then, as in the proportionality
     conclusion of \cite[lines~1255--1325]{FrancoRubio2025MPUGauging}, the
     tensor $s$ constructed from this $\rho$ satisfies
-    \begin{align}
-        s^{ij} & =\delta\mathcal U^{ij}
-    \end{align}
+    $s^{ij}=\delta\,\mathcal U^{ij}$
     for a single scalar $\delta\in\C$ and every physical pair $i,j$.
     % This theorem proves only proportionality. Normalization requires
     % the separate source-factor and trace arguments below; the raw
@@ -259,12 +261,11 @@ Definition~\ref{def:mpug_group_representation}.
     is a function $\beta\colon G^2\to\C^\times$. A scalar $3$-cochain is a
     function $\omega\colon G^3\to\C^\times$. Following the paper's later
     standing convention, it is normalized when, for all $g,h,k\in G$,
-    \begin{align}
+    \begin{align*}
         \omega(e,h,k) & = 1, \\
         \omega(g,e,k) & = 1, \\
         \omega(g,h,e) & = 1.
-        \label{eq:mpug_three_normalized}
-    \end{align}
+    \end{align*}
     The standing convention of~\cite{FrancoRubio2025MPUGauging} makes every
     fusion tensor involving the identity trivial, which is what forces all
     three identity axes. As recorded in
@@ -346,14 +347,14 @@ Definition~\ref{def:mpug_group_representation}.
     This is~\cite[``Products, inverses, and coboundaries preserve
         three-cocycles'']{QICLean2026Blueprint}.
     Expanding the two sides gives the same product after cancellation:
-    \begin{align}
+    \begin{align*}
          & (d\beta)(gh,k,l)(d\beta)(g,h,kl) \\
          & \quad =
         \frac{\beta(k,l)\beta(h,kl)\beta(g,hkl)}
         {\beta(ghk,l)\beta(gh,k)\beta(g,h)} \\
          & \quad =
         (d\beta)(g,h,k)(d\beta)(g,hk,l)(d\beta)(h,k,l).
-    \end{align}
+    \end{align*}
 \end{proof}
 
 \begin{definition}[Cohomologous scalar three-cochains]
@@ -405,10 +406,9 @@ Definition~\ref{def:mpug_group_representation}.
     complex of the inhomogeneous cochain complex, identifying tuple
     $3$-cocycles with inhomogeneous $3$-cocycles. The class of a scalar
     $3$-cocycle $\omega$ is its image under the projection $\pi_3$,
-    \begin{align}
+    \begin{align*}
         [\omega] & \in H^3\bigl(G,\C^\times_{\mathrm{triv}}\bigr),
-        \label{eq:mpug_h3_class}
-    \end{align}
+    \end{align*}
     in the degree-three cohomology of the inhomogeneous cochain complex.
     This is~\cite[``Third group cohomology with a coefficient
         action'']{QICLean2026Blueprint}.
@@ -480,11 +480,10 @@ Definition~\ref{def:mpug_group_representation}.
     \uses{def:mpug_scalar_cochains}
     For a scalar $3$-cochain $\omega$, an element $g\in G$, and a natural
     number $n$, set
-    \begin{align}
+    \begin{align*}
         I_{g,n}(\omega)
          & =\prod_{k=0}^{n-1}\omega(g,g^k,g).
-        \label{eq:mpug_cyclic_invariant}
-    \end{align}
+    \end{align*}
     This is~\cite[``Cyclic invariant of a
         three-cochain'']{QICLean2026Blueprint}.
 \end{definition}
@@ -516,7 +515,27 @@ are the products of those of $M$ and $N$, and write $\mathsf a$ for the
 bond associator of Definition~\ref{def:mpdo_operator_product_associator},
 the permutation from $\C^{D_1}\otimes(\C^{D_2}\otimes\C^{D_3})$, the bond
 space of $M(NP)$, to $(\C^{D_1}\otimes\C^{D_2})\otimes\C^{D_3}$, the bond
-space of $(MN)P$.
+space of $(MN)P$. In pictures $MN$ is $M$ above $N$, the associator only
+regroups three bonds and is not drawn, and a tensor with thick physical legs is
+the product of its letters along the word written above it.
+
+\begin{tntensors}
+    \tndeclare{X}{mpo, gray}
+    \tndeclare{P}{mpo, blue}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{A}{mps, orange, bond[orange]}
+    \tndeclare{V}{matrix, taper-left, green, left[orange]}
+    \tndeclare{W}{matrix, taper-right, green, right[orange]}
+
+    \tndeclare{O_g,\mathcal U_g}{mpo, gray}
+    \tndeclare{O_h,\mathcal U_h}{mpo, blue}
+    \tndeclare{O_k}{mpo, green}
+    \tndeclare{\mathcal U_x,\mathcal U_{x^{-1}}^\dagger}{mpo, gray}
+    \tndeclare{T_{x^{-1}}}{matrix, red}
+    \tndeclare{F^<_{g,h},F^<_{h,k},F^<_{gh,k},F^<_{g,hk},\widetilde F^<_{g,h},(F^<_{h^{-1},g^{-1}})^\dagger}{split}
+    \tndeclare{F^>_{g,h},F^>_{h,k},F^>_{gh,k},F^>_{g,hk},\widetilde F^>_{g,h},(F^>_{h^{-1},g^{-1}})^\dagger}{fuse}
+    \tndeclare{T_{(gh)^{-1}},T_{g^{-1}},T_{h^{-1}},T^\dagger_{(gh)^{-1}},T^\dagger_{g^{-1}},T^\dagger_{h^{-1}}}{matrix, red}
+\end{tntensors}
 
 \begin{lemma}[Composition of reductions]
     \label{thm:mpug_reduction_composition}
@@ -541,15 +560,12 @@ space of $(MN)P$.
     The first claim is immediate from the intertwining equations. For the
     second, Lemma~\ref{lem:mpdo_operator_product_eval_word} expands a word of
     $XP$ along a configuration pair $(\sigma,\tau)$ as a sum over the
-    contracted middle configurations $\rho$, and $V\otimes\mathbf 1$ and
+    contracted middle configurations, and $V\otimes\mathbf 1$ and
     $W\otimes\mathbf 1$ act on the first factor only:
-    \begin{align}
-        (V\otimes\mathbf 1)\,(XP)^{\sigma\tau}\,(W\otimes\mathbf 1)
-         & =\sum_\rho VX^{\sigma\rho}W\otimes P^{\rho\tau}
-        =\sum_\rho A^{\sigma\rho}\otimes P^{\rho\tau}
-        =(AP)^{\sigma\tau}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ V & X & \cdots & X & W \\ - & P & \cdots & P & - }
+            = \tn{ A : mpo & \cdots & A : mpo \\ P & \cdots & P }. \]
+    \end{tnmath}
     The case $PX$ is the same with the factors exchanged. For the third, the
     letters satisfy
     $((MN)P)^{i}\,\mathsf a=\mathsf a\,(M(NP))^{i}$, so the words do too.
@@ -576,9 +592,15 @@ space of $(MN)P$.
     Existence is Lemma~\ref{thm:mps_reduction_boundary_dressed_uniqueness}.
     Uniqueness holds because $VB^{\mathbf w}W=A^{\mathbf w}$ and a normal
     tensor has nonzero words of every multiple of its injectivity length.
-    For the last claim, once both exterior parts of a long word
+    For the last claim, let both exterior parts of a long word
     $\mathbf w=\mathbf p\mathbf c\mathbf q$ exceed the residual nilpotency
-    length, $VB^{\mathbf w}=A^{\mathbf p\mathbf c}VB^{\mathbf q}$.
+    length. Then $VB^{\mathbf w}=A^{\mathbf p\mathbf c}VB^{\mathbf q}$, and
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ X : matrix, red & V & B \\ "$\mathbf w$" : above \on (3,1) }
+            = \tn[physical[heavy]]{ X : matrix, red & A & V & B \\ "$\mathbf p\mathbf c$" : above \on (2,1) \\ "$\mathbf q$" : above \on (4,1) }
+            = z\, \tn[physical[heavy]]{ Y : red & A & V & B \\ "$\mathbf p\mathbf c$" : above \on (2,1) \\ "$\mathbf q$" : above \on (4,1) }
+            = z\, \tn[physical[heavy]]{ Y : red & V & B \\ "$\mathbf w$" : above \on (3,1) }. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[The anomaly three-cochain]
@@ -598,83 +620,33 @@ space of $(MN)P$.
     $(F^<_{g,h},F^>_{g,h})$ of $O_gO_h$ onto $O_{gh}$. The triple product
     $T=(O_gO_h)O_k$ reduces onto $O_{ghk}$ along the two fusion trees with
     left boundaries
-    \begin{align}
+    \begin{align*}
         V^{L} & =F^<_{gh,k}\,(F^<_{g,h}\otimes\mathbf 1),                  &
         V^{R} & =F^<_{g,hk}\,(\mathbf 1\otimes F^<_{h,k})\,\mathsf a^{-1},
-    \end{align}
+    \end{align*}
     where the target bond space of $F^<_{g,hk}$, that of $O_{g(hk)}$, is
     identified with that of $O_{(gh)k}$ through the equality
     $g(hk)=(gh)k$ in $G$; the same identification enters the right
     boundaries $W^L=(F^>_{g,h}\otimes\mathbf 1)F^>_{gh,k}$ and
     $W^R=\mathsf a(\mathbf 1\otimes F^>_{h,k})F^>_{g,hk}$.
-    The anomaly three-cochain value $\omega(g,h,k)\in\C^\times$ is the scalar with
-    $V^LT^{\mathbf w}=\omega(g,h,k)\,V^RT^{\mathbf w}$ for all long words
-    $\mathbf w$. Equivalently $T^{\mathbf w}W^R=\omega(g,h,k)\,T^{\mathbf w}W^L$
-    for the right boundaries, which is the defining display of
+    The anomaly three-cochain value $\omega(g,h,k)\in\C^\times$ is the scalar such
+    that $V^LT^{\mathbf w}=\omega(g,h,k)\,V^RT^{\mathbf w}$ for all long words
+    $\mathbf w$,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ F^<_{gh,k} : tall=3 & F^<_{g,h} & O_g \\ & & O_h \\ & - & O_k \\ "$\mathbf w$" : above \on (3,3) }
+            = \omega(g,h,k)\,
+            \tn[physical[heavy]]{ F^<_{g,hk} : tall=3 & - & O_g \\ & F^<_{h,k} & O_h \\ & & O_k \\ "$\mathbf w$" : above \on (3,3) }. \]
+    \end{tnmath}
+    Equivalently, $T^{\mathbf w}W^R=\omega(g,h,k)\,T^{\mathbf w}W^L$ on the right,
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ O_g & - & F^>_{g,hk} : tall=3 \\ O_h & F^>_{h,k} & \\ O_k & & \\ "$\mathbf w$" : above \on (1,3) }
+            = \omega(g,h,k)\,
+            \tn[physical[heavy]]{ O_g & F^>_{g,h} & F^>_{gh,k} : tall=3 \\ O_h & & \\ O_k & - & \\ "$\mathbf w$" : above \on (1,3) }, \]
+    \end{tnmath}
+    which is the defining display of
     \cite{FrancoRubio2025MPUGauging} before its three-cocycle equation.
     No normalization of $\omega$ is imposed.
 \end{definition}
-
-\begin{center}
-    % Formula: V^LT^{\mathbf w}=\omega(g,h,k)\,V^RT^{\mathbf w} with
-    % V^L=F^<_{gh,k}(F^<_{g,h}\otimes\mathbf 1) and
-    % V^R=F^<_{g,hk}(\mathbf 1\otimes F^<_{h,k})\mathsf a^{-1}; source:
-    % arXiv:2502.20257, the display before eq:3-cocycle, lines 1505--1535
-    % (drawn there with right boundaries).
-    % Ink-to-index map: the bracketed three-row column stands for the word
-    % \mathbf w of T=(O_gO_h)O_k, rows O_g, O_h, O_k from top to bottom;
-    % each pill has its single side west.  The inner pill fuses two rows,
-    % and the outer pill fuses its output with the remaining row.  The
-    % associator \mathsf a only regroups the Kronecker factors of the triple
-    % bond and is not drawn.
-    % Contraction set: the middle physical indices, the bonds between the
-    % pills, and the bonds from the pills into the word; the three east
-    % virtual legs, the single west leg, and the outer physical legs remain
-    % open.
-    % Boundary signature: (virtual-west=1 | virtual-east=3 |
-    % physical-up=1 | physical-down=1) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op,op}, cols=3, bonds=none]
-        \tnfuse[at=(1,1), name=Fo, skin=pill, wires=3]{F^<_{gh,k}}
-        \tnfuse[at=(1,2), name=Fi, skin=pill]{F^<_{g,h}}
-        \tn[at=(3,2), void=sealed]{}
-        \tn[at=(1,3), name=Tg, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_g}
-        \tn[at=(2,3), name=Th, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_h}
-        \tn[at=(3,3), name=Tk, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_k}
-        \tnwire{Tg.270}{Th.90}
-        \tnwire{Th.270}{Tk.90}
-        \tnwire{open w}{Fo.180}
-        \tnwire{Fo.0@1}{Fi.180}
-        \tnwire{Fo.0@3}{Tk.180}
-        \tnwire{Fi.0@1}{Tg.180}
-        \tnwire{Fi.0@2}{Th.180}
-        \tnwire{Tg.0}{open e}
-        \tnwire{Th.0}{open e}
-        \tnwire{Tk.0}{open e}
-        \tnmark[form=bracket, label pos=90]{Tg}{\mathbf w}
-    \end{tenkz}
-    \quad $=\omega(g,h,k)$ \quad
-    \begin{tenkz}[rows={op,op,op}, cols=3, bonds=none]
-        \tnfuse[at=(1,1), name=Fo, skin=pill, wires=3]{F^<_{g,hk}}
-        \tnfuse[at=(2,2), name=Fi, skin=pill]{F^<_{h,k}}
-        \tn[at=(1,2), void=sealed]{}
-        \tn[at=(1,3), name=Tg, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_g}
-        \tn[at=(2,3), name=Th, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_h}
-        \tn[at=(3,3), name=Tk, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_k}
-        \tnwire{Tg.270}{Th.90}
-        \tnwire{Th.270}{Tk.90}
-        \tnwire{open w}{Fo.180}
-        \tnwire{Fo.0@1}{Tg.180}
-        \tnwire{Fo.0@2}{Fi.180}
-        \tnwire{Fi.0@1}{Th.180}
-        \tnwire{Fi.0@2}{Tk.180}
-        \tnwire{Tg.0}{open e}
-        \tnwire{Th.0}{open e}
-        \tnwire{Tk.0}{open e}
-        \tnmark[form=bracket, label pos=90]{Tg}{\mathbf w}
-    \end{tenkz}
-\end{center}
-
 \begin{lemma}[The two fusion trees are reductions]
     \label{thm:mpug_fusion_trees_reductions}
     \lean{MPOTensor.GroupFamily.FusionData.isReduction_left,
@@ -735,28 +707,20 @@ space of $(MN)P$.
     bracketing are related against long words by one value of $\omega$:
     either directly, through Lemma~\ref{thm:mpug_reduction_composition}
     with an identity factor, or after pulling back along a fusion tensor
-    by Lemma~\ref{thm:mpug_dressed_proportionality}. Write
-    $\mathsf a_{p,q,r}$ for $\mathsf a$ on $\C^p\otimes\C^q\otimes\C^r$.
-    Identifying the boundaries uses the naturality of $\mathsf a$, for
-    $X\colon\C^n\to\C^m$,
-    \begin{align}
-        \mathsf a^{-1}_{m,q,r}\,(X\otimes\mathbf 1_q\otimes\mathbf 1_r)
-         & =(X\otimes\mathbf 1_{qr})\,\mathsf a^{-1}_{n,q,r},
-        \notag                                                                  \\
-        \mathsf a^{-1}_{p,m,r}\,(\mathbf 1_p\otimes X\otimes\mathbf 1_r)
-         & =(\mathbf 1_p\otimes(X\otimes\mathbf 1_r))\,\mathsf a^{-1}_{p,n,r},
-        \notag                                                                  \\
-        \mathsf a^{-1}_{p,q,m}\,(\mathbf 1_{pq}\otimes X)
-         & =(\mathbf 1_p\otimes(\mathbf 1_q\otimes X))\,\mathsf a^{-1}_{p,q,n},
-        \notag
-    \end{align}
-    and the pentagon identity for the reassociation permutations,
-    \begin{align}
-        (\mathbf 1_p\otimes\mathsf a^{-1}_{q,r,s})\,\mathsf a^{-1}_{p,qr,s}\,
-        (\mathsf a^{-1}_{p,q,r}\otimes\mathbf 1_s)
-         & =\mathsf a^{-1}_{p,q,rs}\,\mathsf a^{-1}_{pq,r,s}.
-        \notag
-    \end{align}
+    by Lemma~\ref{thm:mpug_dressed_proportionality}. The boundaries are
+    identified by the naturality of $\mathsf a$ and by the pentagon identity
+    for the reassociation permutations.
+    An arrow with the scalar $z$ from a tree with left boundary $V$ to a tree with
+    left boundary $V'$ says that $V=zV'$ against long words:
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (((g h) k) l) } & \tree{ ((g h) (k l)) } & \tree{ (g (h (k l))) } \\
+                \tree{ ((g (h k)) l) } & & \tree{ (g ((h k) l)) } \\
+                \omega(gh,k,l) \wire (1,2), (2,2) \\
+                \omega(g,h,kl) \wire (2,2), (3,2) \\
+                \omega(g,h,k) \wire (1,2), (1,1) : left \\
+                \omega(g,hk,l) \wire (1,1), (3,1) : below \\
+                \omega(h,k,l) \wire (3,1), (3,2) : right } \]
+    \end{tnmath}
     The two paths around the pentagon
     compare the same pair of trees, and uniqueness of the scalar on a
     nonvanishing word gives (\ref{eq:mpug_anomaly_three_cocycle}).
@@ -774,11 +738,11 @@ space of $(MN)P$.
     let $\beta_{g,h}\in\C^\times$ be the scalar with
     $F^<_{g,h}B^{\mathbf w}=\beta_{g,h}F'^<_{g,h}B^{\mathbf w}$ for all long
     words of $B=O_gO_h$. Then
-    \begin{align}
+    \begin{align*}
         \omega'(g,h,k)
          & =\frac{\beta_{g,hk}\,\beta_{h,k}}{\beta_{g,h}\,\beta_{gh,k}}
         \,\omega(g,h,k),
-    \end{align}
+    \end{align*}
     so the cohomology class of $\omega$ does not depend on the fusion
     tensors, as in (\ref{eq:mpug_fusion_gauge}).
 \end{lemma}
@@ -870,13 +834,12 @@ space of $(MN)P$.
     tensors in canonical form, with dagger-inverse gauges $T_g$ and a choice
     of fusion tensors $(F^<_{g,h},F^>_{g,h})$. For $g,h\in G$ the daggered
     fusion tensors are
-    \begin{align}
-        \widetilde F^<_{g,h}                                      & =T_{(gh)^{-1}}\,
-        \bigl(F^<_{h^{-1},g^{-1}}\bigr)^\dagger
-        \bigl(T^\dagger_{g^{-1}}\otimes T^\dagger_{h^{-1}}\bigr), &
-        \widetilde F^>_{g,h}                                      & =\bigl(T_{g^{-1}}\otimes T_{h^{-1}}\bigr)
-        \bigl(F^>_{h^{-1},g^{-1}}\bigr)^\dagger T^\dagger_{(gh)^{-1}},
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ \widetilde F^<_{g,h} \\ } = \tn{ T_{(gh)^{-1}} : mid & (F^<_{h^{-1},g^{-1}})^\dagger & T^\dagger_{g^{-1}} \\ & & T^\dagger_{h^{-1}} }, \\
+            \tn{ \widetilde F^>_{g,h} \\ } = \tn{ T_{g^{-1}} & (F^>_{h^{-1},g^{-1}})^\dagger & T^\dagger_{(gh)^{-1}} : mid \\ T_{h^{-1}} & & },
+        \end{gather*}
+    \end{tnmath}
     where the dagger conjugates every entry and exchanges the two bond legs
     on the same side, and the bond spaces of $\mathcal U_x$ and
     $\mathcal U_{x^{-1}}$, which have equal dimension, are identified by the
@@ -897,11 +860,11 @@ space of $(MN)P$.
         MPOTensor.GroupFamily.IsRepresentation.daggerTargetGauge_mul_inv}
     \leanok
     \uses{def:mpug_dagger_fusion_tensors,thm:mpug_dagger_inverse_gauge}
-    For every $x\in G$ and every physical pair $i,j$,
-    $\mathcal U_x^{ij}\,T_{x^{-1}}=T_{x^{-1}}\,(\mathcal U^\dagger_{x^{-1}})^{ij}$,
-    and similarly
-    $\mathcal U_{gh}\,T_{(gh)^{-1}}=T_{(gh)^{-1}}\,\mathcal U^\dagger_{(gh)^{-1}}$
-    letterwise; all four gauges are unitary.
+    For every $x\in G$ and every physical pair,
+    \begin{tnmath}
+        \[ \tn{ \mathcal U_x & T_{x^{-1}} } = \tn{ T_{x^{-1}} & \mathcal U_{x^{-1}}^\dagger }, \]
+    \end{tnmath}
+    in particular for $x=gh$; all four gauges are unitary.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -942,14 +905,15 @@ space of $(MN)P$.
     \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dressed_proportionality}
     For every $g,h\in G$ there is a scalar $\zeta_{g,h}\in\C^\times$ such that,
     for all sufficiently long words $\mathbf w$ of $B=\mathcal U_g\mathcal U_h$,
-    \begin{align}
-        \widetilde F^<_{g,h}B^{\mathbf w} & =\zeta_{g,h}\,F^<_{g,h}B^{\mathbf w},      &
-        B^{\mathbf w}\widetilde F^>_{g,h} & =\zeta_{g,h}^{-1}\,B^{\mathbf w}F^>_{g,h}.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ \widetilde F^<_{g,h} & \mathcal U_g \\ & \mathcal U_h \\ "$\mathbf w$" : above \on (2,2) }
+            = \zeta_{g,h}\, \tn[physical[heavy]]{ F^<_{g,h} & \mathcal U_g \\ & \mathcal U_h \\ "$\mathbf w$" : above \on (2,2) }, \qquad
+            \tn[physical[heavy]]{ \mathcal U_g & \widetilde F^>_{g,h} \\ \mathcal U_h & \\ "$\mathbf w$" : above \on (1,2) }
+            = \zeta_{g,h}^{-1}\, \tn[physical[heavy]]{ \mathcal U_g & F^>_{g,h} \\ \mathcal U_h & \\ "$\mathbf w$" : above \on (1,2) }. \]
+    \end{tnmath}
     This is the defining equation of the scalars $\zeta_{g,h}$ in
     \cite[lines~1570--1637]{FrancoRubio2025MPUGauging}, in boundary-dressed
-    form. The relation of $\zeta_{g,h}\overline{\zeta_{h^{-1},g^{-1}}}$ to the
-    dagger-inverse signs is Lemma~\ref{thm:mpug_dagger_zeta_relation}.
+    form.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -975,10 +939,10 @@ space of $(MN)P$.
     \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dressed_proportionality}
     For a left boundary $X$ of $B'=\mathcal U_{h^{-1}}\mathcal U_{g^{-1}}$ with
     values in the bond space of $\mathcal U_{h^{-1}g^{-1}}$, write
-    \begin{align}
+    \begin{align*}
         \widetilde X & =T_{(gh)^{-1}}\,X^\dagger
         \bigl(T^\dagger_{g^{-1}}\otimes T^\dagger_{h^{-1}}\bigr),
-    \end{align}
+    \end{align*}
     a left boundary of $B=\mathcal U_g\mathcal U_h$, where the dagger
     conjugates every entry and exchanges the two bond legs on the same side;
     in particular $\widetilde F^<_{g,h}$ is obtained from $F^<_{h^{-1},g^{-1}}$.
@@ -1024,11 +988,11 @@ space of $(MN)P$.
     \uses{thm:mpug_dagger_dressed_transport,thm:mpug_dagger_inverse_scalar}
     Applying the operation of Lemma~\ref{thm:mpug_dagger_dressed_transport}
     to $\widetilde F^<_{h^{-1},g^{-1}}$ gives
-    \begin{align}
+    \begin{align*}
         \widetilde{\widetilde F^<_{h^{-1},g^{-1}}}
          & =\sigma_{h^{-1}g^{-1}}\,\overline{\sigma_{g^{-1}}}\,
         \overline{\sigma_{h^{-1}}}\,F^<_{g,h}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1050,10 +1014,10 @@ space of $(MN)P$.
     \leanok
     \uses{thm:mpug_dagger_zeta,thm:mpug_dagger_dressed_transport,thm:mpug_double_dagger_fusion,thm:mpug_dagger_inverse_scalar,thm:mpug_dressed_proportionality}
     For all $g,h\in G$,
-    \begin{align}
+    \begin{align*}
         \zeta_{g,h}\,\overline{\zeta_{h^{-1},g^{-1}}}
          & =\frac{\sigma_g\sigma_h}{\sigma_{gh}}.
-    \end{align}
+    \end{align*}
     This is the first identity of the proposition on the scalars $\zeta$ in
     \cite[lines~1570--1678]{FrancoRubio2025MPUGauging}.
 \end{lemma}
@@ -1083,15 +1047,14 @@ space of $(MN)P$.
     \uses{thm:mpug_dagger_fusion_reduction,thm:mpug_dagger_zeta,thm:mpug_anomaly_three_cocycle_gauge}
     The daggered fusion tensors are a choice of fusion tensors, and if
     $\widetilde\omega$ denotes their three-cocycle, then
-    \begin{align}
+    \begin{align*}
         \omega(g,h,k) & =\frac{\zeta_{g,hk}\zeta_{h,k}}{\zeta_{g,h}\zeta_{gh,k}}\,
         \widetilde\omega(g,h,k).
-    \end{align}
+    \end{align*}
     The second identity of the proposition on the scalars $\zeta$ in
     \cite[lines~1570--1678]{FrancoRubio2025MPUGauging} follows once
-    $\widetilde\omega(g,h,k)\,\overline{\omega(k^{-1},h^{-1},g^{-1})}=1$, which
-    is obtained by taking the dagger of the two fusion trees and is not part of
-    this statement.
+    $\widetilde\omega(g,h,k)\,\overline{\omega(k^{-1},h^{-1},g^{-1})}=1$, the
+    dagger of the two fusion trees.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -1103,6 +1066,16 @@ space of $(MN)P$.
 
 \subsection{Reductions through action tensors}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{A}{mps, orange, bond[orange]}
+    \tndeclare{T,X,X'}{mpo, gray}
+    \tndeclare{T\cdot B}{mps}
+    \tndeclare{V,V'}{matrix, taper-left, green, left[orange]}
+    \tndeclare{W}{matrix, taper-right, green, right[orange]}
+    \tndeclare{P}{matrix, red}
+\end{tntensors}
+
 \begin{definition}[The action tensor]
     \label{def:mpug_action_tensor}
     \lean{MPOTensor.actTensor}
@@ -1111,11 +1084,9 @@ space of $(MN)P$.
     For a matrix product operator tensor $T$ of bond dimension $D_1$ and a
     matrix product state tensor $B$ of bond dimension $D_2$, the action
     tensor $T\cdot B$ has bond dimension $D_1D_2$ and letters
-    \begin{align}
-        (T\cdot B)^i
-         & =\sum_jT^{ij}\otimes B^j.
-        \label{eq:mpug_action_tensor}
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ T\cdot B : up=i } = \tn{ T : up=i \\ B }. \]
+    \end{tnmath}
     It is the tensor whose local decomposition onto an image block gives the
     action tensors of the periodic-boundary case of
     \cite[``Periodic boundary condition case'']{GarreRubio2023MPOSym}.
@@ -1128,55 +1099,22 @@ space of $(MN)P$.
     \leanok
     \uses{def:mpug_action_tensor,def:mpo_family,def:mpv_state}
     For every word $\sigma$ of length $N$,
-    \begin{align}
-        (T\cdot B)^{\sigma}
-         & =\sum_{\tau}T^{\sigma\tau}\otimes B^{\tau},
-        \label{eq:mpug_action_tensor_word}
-    \end{align}
-    the sum running over words $\tau$ of length $N$. Consequently
-    $\ket{V^{(N)}(T\cdot B)}=\rho^{(N)}(T)\ket{V^{(N)}(B)}$ for every $N$.
+    \begin{tnmath}
+        \begin{equation} \tn[physical[heavy]]{ T\cdot B : up=\sigma } = \tn[physical[heavy]]{ T : up=\sigma \\ B }.
+            \label{eq:mpug_action_tensor_word} \end{equation}
+    \end{tnmath}
+    Consequently $T\cdot B$ generates the acted state
+    $\rho^{(N)}(T)\ket{V^{(N)}(B)}$ for every $N$:
+    \begin{tnmath}
+        \[ \tn[trace]{ T\cdot B : up=\sigma_1 & T\cdot B : up=\sigma_2 & \cdots & T\cdot B : up=\sigma_N }
+            = \tn[trace]{ T : up=\sigma_1 & T : up=\sigma_2 & \cdots & T : up=\sigma_N \\ B & B & \cdots & B }. \]
+    \end{tnmath}
 \end{lemma}
-
-\begin{center}
-    % Formula: \ket{V^{(N)}(T\cdot B)}=\rho^{(N)}(T)\ket{V^{(N)}(B)}, the
-    % consequence of (\ref{eq:mpug_action_tensor_word}).
-    % Ink-to-index map: the left ring is the periodic vector of the action
-    % tensor T\cdot B; on the right the upper row is T and the lower row B,
-    % and the vertical leg at each site is the summed index j of
-    % (\ref{eq:mpug_action_tensor}).
-    % Contraction set: the periodic virtual bonds of each ring and the
-    % summed indices j; the physical legs \sigma_n remain open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={ket}, cols=4, boundary=periodic]
-        \tn[ports={90:physical:$\sigma_1$}]{T\cdot B} &
-        \tn[ports={90:physical:$\sigma_2$}]{T\cdot B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[ports={90:physical:$\sigma_N$}]{T\cdot B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op,ket}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$\sigma_1$}]{T} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_2$}]{T} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$\sigma_N$}]{T} \\
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{B} &
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{B}
-    \end{tenkz}
-\end{center}
-
 \begin{proof}\leanok
     Induction on $N$: the empty word gives $\mathbf 1\otimes\mathbf 1$, and
-    one more letter multiplies both sides by $(T\cdot B)^i$, since
-    $(T^{\sigma\tau}\otimes B^{\tau})(T^{ij}\otimes B^j)
-        =T^{\sigma\tau}T^{ij}\otimes B^{\tau}B^j$. Taking traces and using
-    $\tr(X\otimes Y)=\tr X\,\tr Y$ gives
-    $V^{(N)}(T\cdot B)_\sigma
-        =\sum_\tau\tr(T^{\sigma\tau})\tr(B^\tau)
-        =(\rho^{(N)}(T)V^{(N)}(B))_\sigma$.
+    one more letter multiplies both sides by $(T\cdot B)^i$, since the two rows of
+    tensors multiply separately. The state follows from
+    $\tr(X\otimes Y)=\tr X\,\tr Y$.
 \end{proof}
 
 \begin{lemma}[Reductions through action tensors]
@@ -1216,45 +1154,28 @@ space of $(MN)P$.
 
 \begin{proof}\leanok
     \uses{thm:mpug_action_tensor_periodic,thm:mpug_reduction_composition}
-    By Lemma~\ref{thm:mpug_action_tensor_periodic}, every word of
-    $T\cdot B$ is the sum~(\ref{eq:mpug_action_tensor_word}) of Kronecker
-    products of a word of $T$ and a word of $B$ of the same length. A
-    boundary of the form $\mathbf 1\otimes V$ passes through the first
-    factor of each summand:
-    \begin{align}
-        (\mathbf 1\otimes V)\,(T\cdot B)^{\sigma}\,(\mathbf 1\otimes W)
-         & =\sum_\tau T^{\sigma\tau}\otimes VB^{\tau}W
-        =\sum_\tau T^{\sigma\tau}\otimes A^{\tau}
-        =(T\cdot A)^{\sigma},
-        \notag
-    \end{align}
-    which is the reduction of the state. For the operator, the word
-    $X^{\sigma\tau}$ is the word of the doubled-index tensor of $X$ on the
-    pair configuration $(\sigma,\tau)$, so
-    $(V\otimes\mathbf 1)(X\cdot B)^\sigma(W\otimes\mathbf 1)
-        =\sum_\tau VX^{\sigma\tau}W\otimes B^\tau
-        =(Y\cdot B)^\sigma$. For a dressed proportionality, if
+    By (\ref{eq:mpug_action_tensor_word}) a word of $T\cdot B$ is a word of $T$
+    above a word of $B$, so a boundary $\mathbf 1\otimes V$ meets only the second
+    row:
+    \begin{tnmath}
+        \[ \tn{ - & T & \cdots & T & - \\ V & B & \cdots & B & W }
+            = \tn{ T & \cdots & T \\ A & \cdots & A }, \]
+    \end{tnmath}
+    which is the reduction of the state. The same picture with $X$ in the first
+    row, whose words $X^{\sigma\tau}$ are those of the doubled-index tensor on the
+    pair $(\sigma,\tau)$, is the reduction of the operator. For a dressed
+    proportionality, if
     $VB^{\tau}=z\,V'B^{\tau}$ for all words $\tau$ of length at least $N_0$,
     then for every word $\sigma$ of such a length
-    \begin{align}
-        (\mathbf 1\otimes V)\,(T\cdot B)^{\sigma}
-         & =\sum_\tau T^{\sigma\tau}\otimes VB^{\tau}
-        =z\sum_\tau T^{\sigma\tau}\otimes V'B^{\tau}
-        =z\,(\mathbf 1\otimes V')\,(T\cdot B)^{\sigma},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ - & T & \cdots & T \\ V & B & \cdots & B }
+            = z\, \tn{ - & T & \cdots & T \\ V' & B & \cdots & B }, \]
+    \end{tnmath}
     because every $\tau$ in the sum has the length of $\sigma$; the same
     substitution on the pair words of $X$ gives the lift through
-    $V\otimes\mathbf 1$. For the intertwiner,
-    $(X'^{ij}\otimes B^j)(P\otimes\mathbf 1)=X'^{ij}P\otimes B^j
-        =PX^{ij}\otimes B^j=(P\otimes\mathbf 1)(X^{ij}\otimes B^j)$.
-    The letter identity is the reassociation of Kronecker products:
-    \begin{align}
-        ((MN)\cdot A)^i
-         & =\sum_{j,k}(M^{ij}\otimes N^{jk})\otimes A^k
-        =\mathsf a\,\Bigl(\sum_{j,k}M^{ij}\otimes(N^{jk}\otimes A^k)\Bigr)
-        \,\mathsf a^{-1}
-        =\mathsf a\,(M\cdot(N\cdot A))^i\,\mathsf a^{-1}.
-        \notag
-    \end{align}
+    $V\otimes\mathbf 1$. The intertwiner acts on the first factor only,
+    \begin{tnmath}
+        \[ \tn{ X' & P \\ B & - } = \tn{ P & X \\ - & B }. \]
+    \end{tnmath}
+    The letter identity is the reassociation of Kronecker products.
 \end{proof}

@@ -8,6 +8,11 @@ away from the two windows. At such a cut every term of the Hamiltonian
 except one bulk operator lies on one side, so the Hamiltonian is a rank-one
 operator on each side plus the bulk operator.
 
+\begin{tntensors}
+    \tndeclare{A',C'}{gate, blue}
+    \tndeclare{F_{\beta_0}}{gate, orange, wide=2}
+\end{tntensors}
+
 \begin{lemma}[Rank at a cut inside one bulk region]
     \label{thm:alvv_bulk_cut_polynomial_rank}
     \lean{TNLean.MPS.AreaLaw.operatorSchmidtRank_aeval_sum_le_pow_of_bulk}
@@ -28,7 +33,10 @@ operator on each side plus the bulk operator.
     Collect the terms acting on $S$ into $A$ and those acting on $S^c$ into
     $C$. In the coordinates of $S$ and $S^c$, $A=A'\otimes1$ and
     $C=1\otimes C'$, so each has operator Schmidt rank at most one, and
-    subadditivity gives rank at most $B+2$ for $H=A+F_{\beta_0}+C$.
+    subadditivity gives rank at most $B+2$ for
+    \begin{tnmath}
+        \[ H = \tn[up={S,S^c}]{ A' & | } + \tn[up={S,S^c}]{ F_{\beta_0} & } + \tn[up={S,S^c}]{ | & C' }. \]
+    \end{tnmath}
     Submultiplicativity gives rank at most $(B+2)^j$ for $H^j$, including
     $H^0=1$. Since $P(H)$ is a combination of $H^j$ with $j\le k$,
     \begin{align}
@@ -49,7 +57,16 @@ operator on each side plus the bulk operator.
     $F_{x_r}$ and $F_{y_r}$ supported on $[a+r,a+r+2)$ and $[b+r,b+r+2)$
     for $0\le r<2\ell$, and the bulk operators $F_\lambda,F_\mu,F_\rho$
     supported on $J_L=[0,a+1)$, $J_M=[a+2\ell,b+1)$ and
-    $J_R=[b+2\ell,L)$. Put $H=\sum_\alpha F_\alpha$, let $P$ have degree at
+    $J_R=[b+2\ell,L)$, for $\ell=1$ with a cut inside $J_M$
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..13 \\
+                F_\lambda : region, blue, label=below \on (1,1)..(3,1) \\ F_\mu : region, orange, label=below \on (5,1)..(9,1) \\
+                F_\rho : region, blue, label=below \on (11,1)..(13,1) \\
+                F_{x_0} : span, label=above \on (3,1)..(4,1) \\ F_{x_1} : span, label=above \on (4,2)..(5,2) \\
+                F_{y_0} : span, label=above \on (9,1)..(10,1) \\ F_{y_1} : span, label=above \on (10,2)..(11,2) \\
+                c : cut \on (7.5,.4)..(7.5,1.6) } \]
+    \end{tnmath}
+    Put $H=\sum_\alpha F_\alpha$, let $P$ have degree at
     most $k$, and consider the cut between the sites $c-1$ and $c$, that is,
     the bipartition $[0,c)\mid[c,L)$. Suppose that one of the following holds:
     \begin{enumerate}
@@ -93,7 +110,7 @@ operator on each side plus the bulk operator.
 
 The spectral properties of the Chebyshev filter hold for every self-adjoint
 operator, and the rank estimates hold for every polynomial of bounded degree
-in a two-window family. Applied to one and the same polynomial of the actual
+in a two-window family. Applied to one and the same polynomial of the
 two-window Hamiltonian, they give the four items of Theorem~4.2
 of~\cite{Arad2016RigorousRG}.
 
@@ -149,9 +166,7 @@ of~\cite{Arad2016RigorousRG}.
     valid on the whole range $\lambda\le\eta_1$
     \cite{gap:alvv16_chebyshev_near_ground_slope}; and the count in
     (\ref{eq:alvv_two_window_chebyshev_rank}) retains the additional ordered-gap
-    term of \cite{gap:aklv13_interpolation_and_word_count}. The bond dimensions
-    of a matrix-product-operator representation of $K$ and the cost of
-    computing it are separate assertions.
+    term of \cite{gap:aklv13_interpolation_and_word_count}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:chain_two_window_polynomial_rank,thm:alvv_two_window_interior_cut_rank}
@@ -211,8 +226,18 @@ of~\cite{Arad2016RigorousRG}.
     Let $\ell\ge1$ and $0\le a$, $a+2\ell<b\le L$. Let $M$ be the sum of the
     nearest-neighbour terms $h_i$, on the sites $i,i+1$, with
     $a-\ell\le i<a+\ell$ or $b-1-\ell\le i<b-1+\ell$, and of three operators
+    $K_0$, $K_1$, $K_2$
     supported on the sites in $[0,a+1-\ell)$, $[a+\ell,b-\ell)$ and
-    $[b+\ell-1,L)$. If $P$ is a polynomial of degree at most $k$, $k\ge1$, then
+    $[b+\ell-1,L)$, for $\ell=1$
+    \begin{tnmath}
+        \[ \tn[gap=1.05]{ : point, gray \at (x,1) \for x=1..13 \\
+                K_0 : region, blue, label=below \on (1,1)..(4,1) \\ K_1 : region, orange, label=below \on (6,1)..(8,1) \\
+                K_2 : region, blue, label=below \on (10,1)..(13,1) \\
+                h_{a-1} : span, label=above \on (4,2)..(5,2) \\ h_a : span, label=above \on (5,1)..(6,1) \\
+                h_{b-2} : span, label=above \on (8,1)..(9,1) \\ h_{b-1} : span, label=above \on (9,2)..(10,2) \\
+                a : cut \on (4.5,.4)..(4.5,1.1) \\ b : cut \on (9.5,.4)..(9.5,1.1) } \]
+    \end{tnmath}
+    If $P$ is a polynomial of degree at most $k$, $k\ge1$, then
     $P(M)$ has operator Schmidt rank at most
     $(qk)^{17(\ell+\lfloor k/(2\ell)\rfloor)}$ between $[a,b)$ and its complement.
     The interval may be arbitrarily close to the ends of the chain.

@@ -3,11 +3,8 @@
 
 Following \emph{A two-dimensional area law from a global spectral gap}
 (\texttt{08-scanner.tex}, lines 353--357, 399--533 and 839--941, at revision
-\texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}), the same-source physical
-information inequality and the final numerical absorption now compose. The
-resulting bound is conditional on the complete physical scanner hypotheses and
-the original target and positive-prefix entropy inputs; it neither constructs
-those inputs nor claims the full area law.
+\texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}), the information bound of Lemma~\ref{thm:source-actual-information} is
+evaluated at the final scales.
 
 \begin{lemma}[The target dimension]
     \label{thm:physical-information-dimension}
@@ -23,9 +20,7 @@ those inputs nor claims the full area law.
 
 \begin{proof}
     \leanok
-    Because the configuration dimension is $q^{|X|}$, taking its logarithm and
-    using $\log q\geq0$ together with the cardinality estimate yields the bound
-    without any dependence on the dimension of the far region.
+    $\dim\mathcal H_X=q^{|X|}$ and $\log q\geq0$.
 \end{proof}
 
 \begin{lemma}[Information across the collar at the final scales]

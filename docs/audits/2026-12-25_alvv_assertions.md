@@ -163,7 +163,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 1262 | MPO for H̃ of bond poly(t′2^{t′}n/ξ) | proved |  | `TNLean.MPS.AreaLaw.ALVV.exists_softTruncatedHamiltonian_mpo_scaleFree` |
 | 1264 | constructed in time polynomial in its size | missing | declared cost |  |
 | 1273 | e^{−βH} = Σ_w f(w) | proved |  | `ClusterExpansion.hasSum_words_clusterPart` |
-| 1284 | error of the truncated cluster expansion | false, corrected | needs a lower bound of H and 2(e^β−1) in place of e^β−1 (`alvv16_cluster_approximation`) | `TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error`, `TNLean.MPS.AreaLaw.exists_mpo_cluster_approximation` |
+| 1284 | error of the truncated cluster expansion | false, corrected | needs a lower bound of H, 2(e^β−1) in place of e^β−1, and r−1 in the exponent, since r sites carry r−1 terms; the later use is not affected: with r+1 for r and the corrected constant the bond dimension stays polynomial (`alvv16_cluster_approximation`) | `TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error`, `TNLean.MPS.AreaLaw.exists_mpo_cluster_approximation` |
 | 1298 | M_r(H) has bond ≤ r²d^r | proved | support means the union of the edges; for the set of sites on which h_w acts nontrivially it is false | `TNLean.MPS.AreaLaw.operatorSchmidtRank_cluster_truncation_all_cuts_le`, `TNLean.MPS.AreaLaw.not_exists_mpo_physicalSupportTruncatedExp_le` |
 | 1301 | computed in time nd^{O(r)} | missing | the tensor is explicit, its cost is not counted | `TNLean.MPS.AreaLaw.explicitClusterMPOTensor` |
 | 1316 | D² ≤ (dk)^{O(ℓ+k/ℓ)} operators A_i | proved |  | `TNLean.MPS.AreaLaw.exists_common_physical_aeval_mpo_family_fin` |

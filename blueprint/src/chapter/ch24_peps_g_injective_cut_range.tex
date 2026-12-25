@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{T}{mps, up=none, gray, right[heavy]}
+    \tndeclare{S}{mps, up=none, blue, left[heavy]}
+    \tndeclare{C}{mps, up=none, orange, right}
+    \tndeclare{L,L^{\mathsf T}}{mps, up=none, blue, hollow, right[heavy]}
+    \tndeclare{P_G}{mps, up=none, red, left[heavy], right[heavy]}
+\end{tntensors}
+
 \begin{lemma}[Physical range recovered from a regular cut]%
     \label{thm:peps_regular_ginjective_cut_range}
     \lean{TNLean.PEPS.regularBoundaryCutMatrix,
@@ -9,15 +17,18 @@
     Let $G$ be a finite group and let $T$ and $S$ be $G$-injective
     maps from the regular virtual boundary with $b\geq1$ legs to
     the two physical spaces of a cut. The coefficient matrix
-    $C=TS^{\mathsf T}$ satisfies
+    of the state
+    \begin{tnmath}
+        \[ \tn{ C : left=p, right=q } = \tn{ T : left=p & S^{\mathsf T} : right=q \\ b : above \wire T, S^{\mathsf T} } \]
+    \end{tnmath}
+    satisfies
     \[
         \operatorname{im}C=\operatorname{im}T,
         \qquad \operatorname{rank}C=|G|^{b-1}.
     \]
     Consequently, two such factorizations of the same coefficient
     matrix have the same first physical range, even when their
-    virtual groups or numbers of boundary legs differ. This is a
-    consequence of the regular boundary construction in
+    virtual groups or numbers of boundary legs differ
     \cite[Definition~5.1 and proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 
@@ -27,33 +38,12 @@
     There is a linear map $L$ with $LS=P_G$. Since
     $P_G^{\mathsf T}=P_G$
     (Lemma~\ref{thm:peps_regular_boundary_density}) and $TP_G=T$,
-    one has $CL^{\mathsf T}=T$. The two contractions are
-    \input{figures/peps_regular_ginjective_cut_range_a}
-    % Formula: sum_q C_{p,q} L_{x,q}=T_{p,x}.
-    % Source: regular boundary cut in the proof of Theorem 6.9,
-    % Papers/1001.3807/paper_v3.tex:1927--1984; this is the matrix
-    % factorization used here, not a claim to reproduce the lattice geometry.
-    % Ink-to-index: C has physical indices p and q. L converts q back to virtual x.
-    % Boundary signature: (V,P)=(1,1).
-    % T and S share a virtual basis without conjugation: the factor is S^T.
-    \begin{tenkzequation}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=2, bonds=none]
-            \tn[name=cutCoefficient, skin=box,
-                ports={180:physical, 0:physical}]{C}
-            \tn[at=(1,2), name=cutInverse, skin=box,
-                ports={180:physical, 0:virtual}]{L}
-            \tnwire{cutCoefficient.0}{cutInverse.180}
-        \end{tenkz}
-        $=$
-        \begin{tenkz}[rows={wire}, cols=1, bonds=none]
-            \tn[ports={180:physical, 0:virtual}]{T}
-        \end{tenkz}
-    \end{tenkzequation}
+    \begin{tnmath}
+        \[ \tn{ C & L^{\mathsf T} } = \tn{ T & S^{\mathsf T} & L^{\mathsf T} } = \tn{ T & P_G } = \tn{ T }\,. \]
+    \end{tnmath}
     Thus $\operatorname{im}T\subseteq\operatorname{im}C$,
     while $C=TS^{\mathsf T}$ gives the reverse
     inclusion. The rank follows from the dimension $|G|^{b-1}$ of the
     invariant boundary space
-    (Lemma~\ref{thm:peps_regular_boundary_invariants}). Applying the
-    range identity to each factorization proves the comparison assertion.
+    (Lemma~\ref{thm:peps_regular_boundary_invariants}).
 \end{proof}

@@ -1,6 +1,13 @@
 \subsection{Local support and gauge invariance of inserted dependent bonds}
 \label{sec:peps_nonuniform_native_classification}
 
+\begin{tntensors}
+    \tndeclare{A_1,A_2,A_3,A_4}{peps, gray}
+    \tndeclare{A_v,A_u}{mps, gray}
+    \tndeclare{A'_u}{mps, red}
+    \tndeclare{B_e}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Local support of inserted dependent bonds]%
     \label{thm:peps_nonuniform_inserted_region}
     \lean{TNLean.PEPS.graphDependentNetwork_slice_mem_regionGroundSpace_of_internal_eq_one,
@@ -21,8 +28,11 @@
     \uses{lem:peps_dependent_endpoint_matrix}
     An edge that is not internal to $R$ has an endpoint outside $R$. By
     Lemma~\ref{lem:peps_dependent_endpoint_matrix}, $B_e$ may be contracted into
-    the tensor at that endpoint, so $\mathcal N_A(B)=\mathcal N_{A'}(1)$ with
-    $A'_v=A_v$ for $v\in R$. Slices of $\mathcal N_{A'}(1)$ lie in
+    the tensor at that endpoint $u$,
+    \begin{tnmath}
+        \[ \tn{ A_v : left*2 & B_e & A_u : right*2 } = \tn{ A_v : left*2 & A'_u : right*2 }, \qquad u\notin R, \]
+    \end{tnmath}
+    so $\mathcal N_A(B)=\mathcal N_{A'}(1)$ with $A'_v=A_v$ for $v\in R$. Slices of $\mathcal N_{A'}(1)$ lie in
     $\mathcal S_{A',R}=\mathcal S_{A,R}$. For the second claim, $T_vP_v=T_v$ absorbs $q_v$ at each vertex to give
     (\ref{eq:peps_nonuniform_native_gauge}).
 \end{proof}
@@ -31,14 +41,10 @@
 \label{sec:peps_labelled_nonuniform_parent}
 
 On the labelled-bond torus $\Lambda=\mathbb Z_w\times\mathbb Z_h$ with
-labelled edge set $E_{\mathrm{lab}}=\Lambda\times\{0,1\}$ (handling parallel
-wraparound bonds at period~$2$ without simple-graph collapse), the nonuniform
-classification of \cite[Theorems~5.5, 5.7, and~5.9]{Schuch2010PEPS} holds
-directly on the dependent product space $\mathbb C^{\prod_{v\in\Lambda}Y_v}$
-for all $w,h\geq2$, with no zero-padding, no unitarity, and no $G$-isometry.
-In addition, the bipartiteness criterion explains why the checkerboard Kitaev
-toric-code tiling of \cite[Section~7.1]{Schuch2010PEPS} requires both periods
-to be even.
+labelled edge set $E_{\mathrm{lab}}=\Lambda\times\{0,1\}$, in which the parallel
+wraparound bonds at period~$2$ stay distinct, we prove the nonuniform
+classification of \cite[Theorems~5.5, 5.7, and~5.9]{Schuch2010PEPS} for all $w,h\geq2$, and that the checkerboard Kitaev
+toric-code tiling of \cite[Section~7.1]{Schuch2010PEPS} requires both periods to be even.
 % Scope: labelled-bond torus with periods w, h >= 2 for the parent
 % classification, w, h >= 1 for closures and checkerboard bipartiteness.
 % Source: Papers/1001.3807/paper_v3.tex:1424--1621, 2718--2827.
@@ -116,7 +122,12 @@ to be even.
     at each $v\in R_q$ and summing over $\xi$ defines the open plaquette
     contraction weight on $\prod_{v\in R_q}Y_v$ (involving four distinct sites
     and four internal bonds whenever $w,h\geq2$), whose span is the local
-    plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. When every $Y_v$
+    plaquette ground space $\mathcal S_{A,q}^{\mathrm{lab}}$. For $w,h\geq2$ the weight of a boundary configuration
+    $\theta$ is
+    \begin{tnmath}
+        \[ \tn[lattice, gap=2]{ A_1 : up, left=\theta_1, back=\theta_2 & A_2 : up, back=\theta_3, right=\theta_4 \\ A_3 : up, left=\theta_8, front=\theta_7 & A_4 : up, front=\theta_6, right=\theta_5 } \]
+    \end{tnmath}
+    When every $Y_v$
     is finite, a local plaquette parent on $R_q$ is a positive semidefinite
     operator $P_q$ on $\mathbb C^{\prod_{v\in R_q}Y_v}$ with
     $\ker P_q=\mathcal S_{A,q}^{\mathrm{lab}}$, and $P^{\perp}_{A,q}$ denotes
@@ -254,7 +265,12 @@ to be even.
     On every doubled-period torus $(2w)\times(2h)$, pulling the canonical
     parity coloring back along the periodic checkerboard tiling bijection
     identifies it with the Kitaev sublattice partition into corners $\{0,2\}$
-    versus $\{1,3\}$ of \cite[Section~7.1]{Schuch2010PEPS}.
+    versus $\{1,3\}$ of \cite[Section~7.1]{Schuch2010PEPS}:
+    \begin{tnmath}
+        \[ \tn[lattice, gap=1.1]{ : region, gray \on (x,y)..(x+1,y+1) \for x=1,3, y=1,3 \\
+            2 : site, blue \at (x,y) \for x=1,3, y=1,3 \\ 0 : site, blue \at (x,y) \for x=2,4, y=2,4 \\
+            1 : site, orange \at (x,y) \for x=2,4, y=1,3 \\ 3 : site, orange \at (x,y) \for x=1,3, y=2,4 } \]
+    \end{tnmath}
 \end{theorem}
 \begin{proof}\leanok
     \uses{thm:peps_kitaev_periodic_tiling}

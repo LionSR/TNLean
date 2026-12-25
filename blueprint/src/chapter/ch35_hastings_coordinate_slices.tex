@@ -1,13 +1,10 @@
 \section{Coordinate slices in arbitrary dimension}
 \label{sec:hastings05_coordinate_slices}
 
-Hastings proposes treating a higher-dimensional system as a chain by grouping
-sites according to one coordinate \cite[lines 745--756]{Hastings2006Solving}.
-The construction below carries this out for finite coordinate boxes. It
-constructs the pair operators from the physical local terms and gives an
-explicit projection length polynomial in the logarithm of the physical number
-of sites. Its coordinate setting and the corrected closing window are recorded
-in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
+Grouping the sites by one coordinate turns a higher-dimensional system into a chain
+\cite[lines 745--756]{Hastings2006Solving}, with a projection length polynomial in the
+logarithm of the number of sites
+\cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
 
 \begin{definition}[The operators assigned to coarse edges]
     \label{def:hastings05_edge_partition}
@@ -64,12 +61,19 @@ in \cite{gap:hastings05_coordinate_slices,gap:hastings05_hierarchical_energy}.
     assume $M_i$ acts only where $|z(v)-z(i)|\le\ell$, with $\ell\ge1$.
     Put $b(v)=\lfloor z(v)/(2\ell)\rfloor$ and
     $b_i=\lfloor\max\{0,z(i)-\ell\}/(2\ell)\rfloor$.
-    The support of $M_i$ meets only slices $b_i$ and $b_i+1$.
+    The support of $M_i$ meets only slices $b_i$ and $b_i+1$, for $\ell=1$ in the box
+    $\{0,\ldots,7\}\times\{0,1,2\}$ with $z(v)$ the first coordinate and $z(i)=3$ the slices $1$ and $2$ (the centre $i$ red, the
+    other sites of the support orange),
+    \begin{tnmath}
+        \[ \tn[gap=.95]{ 0 : region, blue, label=below \on (1,1)..(2,3) \\ 1 : region, blue, label=below \on (3,1)..(4,3) \\
+                2 : region, blue, label=below \on (5,1)..(6,3) \\ 3 : region, blue, label=below \on (7,1)..(8,3) \\
+                : point, gray \at (x,y) \for x={1,2,6,7,8}, y=1..3 \\ : point, orange \at (x,y) \for x=3..5, y=1..3 \\ : point, red \at (4,2) }. \]
+    \end{tnmath}
     For $B$ coarse slices, assign $M_i$ to edge $b_i+1$ when $b_i+1<B$,
     and to edge zero otherwise. Every internal $A_j$ then acts only on
     slices $j-1,j$. If $z(v)<2\ell B$ for all sites, edge zero acts only
     on the last and first slices. The sum and estimates of the preceding
-    definition hold for these actual edge operators.
+    definition hold for these edge operators.
 
     On a finite coordinate box with the coordinate maximum metric,
     metric-ball locality implies the required coordinate-strip locality.

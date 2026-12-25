@@ -1,13 +1,11 @@
-% tnleanfigures.sty -- load the TNLean blueprint's shared diagrams in any
-% LaTeX document.  The blueprint keeps every reusable picture in
-% blueprint/src/figures/<name>.tex; a chapter writes the literal
-% \input{figures/<name>} and an external note writes \tnfigure{<name>}.
+% tnleanfigures.sty -- load TNLean's shared diagrams in any LaTeX document.
+% They are the files blueprint/src/figures/<name>.tex, and a document writes
+% \tnfigure{<name>}.  The blueprint itself draws with tenkz 2.
 % This package supplies exactly what a figure file may assume, and nothing
 % that a host document is likely to define differently:
 %   * the tenkz picture language, tikz-tensor-networks.sty (the pinned
 %     companion checkout when TEXINPUTS reaches it, else the installed copy);
-%   * macros/diagrams.tex (tikz-cd and its channel style), the same file the
-%     print preamble and the standalone web picture units read;
+%   * macros/diagrams.tex (tikz-cd and its channel style);
 %   * the presentational row environment tenkzequation (centered display);
 %   * the few blueprint label macros a figure body uses, declared with
 %     \providecommand so a host's own definitions win.
