@@ -6,17 +6,17 @@ QICLean. Numbers in brackets are source lines. Hypotheses were compared, not nam
 
 **How far this was checked.** One reading of the source and of the signatures. "Missing" means that a
 search by name and by statement found no counterpart. The two errors marked "new" were also checked
-numerically on explicit tensors. The ten assertions of the section "Proved after this reading" were
+numerically on explicit tensors. The fifteen assertions of the section "Proved after this reading" were
 narrower or missing at that reading and are proved now; the table counts them as proved.
 
 | Lines | Subject | Proved | Narrower | Missing | Wrong or imprecise |
 |---|---|---|---|---|---|
-| 100–360 | irreducible form | 16 | 0 | 2 | 3 |
-| 361–460 | blocking | 8 | 1 | 0 | 3 |
-| 461–700 | the fundamental theorems | 13 | 1 | 0 | 0 |
+| 100–360 | irreducible form | 18 | 0 | 0 | 3 |
+| 361–460 | blocking | 9 | 0 | 0 | 3 |
+| 461–700 | the fundamental theorems | 14 | 0 | 0 | 0 |
 | 701–850 | refinement, symmetries | 4 | 1 | 0 | 2 |
-| 851–1118 | appendix | 6 | 0 | 1 | 2 |
-| | total | 47 | 3 | 3 | 10 |
+| 851–1118 | appendix | 7 | 0 | 0 | 2 |
+| | total | 52 | 1 | 0 | 10 |
 
 ## The numbered statements
 
@@ -27,7 +27,8 @@ narrower or missing at that reading and are proved now; the table counts them as
   below.
 - [446] The decomposition \(u=[\alpha+pk]_m\): proved, `Fin.stepOrbitEquiv`.
 - [474, 487] The theorems for canonical forms, and [496] equal or orthogonal: proved.
-- [512] Almost orthonormal vectors: narrower. [522, 537] Power sums: proved.
+- [512] Almost orthonormal vectors: proved,
+  `exists_pos_forall_linearIndependent_of_norm_inner_le`. [522, 537] Power sums: proved.
 - [589] Dichotomy for periodic tensors: proved, `MPSTensor.periodicOverlapDichotomy`.
 - [613] Proportional vectors: proved,
   `MPSTensor.fundamentalTheorem_periodic_proportional_irreducibleForm`. Proportionality is needed
@@ -60,6 +61,17 @@ block of spectral radius one, as in the source, and replace the trace-preserving
   `MPSTensor.IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block`.
 - [594] \(\langle V_N(A)|V_N(A)\rangle\to m_a\): `MPSTensor.IsSpectrallyPeriodic.tendsto_mpvOverlap_self`.
 - [597] The dichotomy: `MPSTensor.periodicOverlapDichotomy`.
+- [176] The state \(|0101\ldots\rangle+|1010\ldots\rangle\) has no tensor in canonical form, with the bond
+  dimension left free: `MPSTensor.not_isCanonicalForm_of_sameMPV₂Pos_neelTensor`, a case of
+  `MPSTensor.IsSpectrallyPeriodic.not_sameMPV₂Pos_of_isCanonicalForm`.
+- [183] After blocking two sites it is a ferromagnet: `MPSTensor.mpv_block_neelTensor_two`.
+- [426] Blocking \(\operatorname{lcm}\{m_j\}\) sites gives a tensor in canonical form, up to a similarity,
+  for arbitrary nonzero weights: `MPSTensor.exists_gaugeEquiv_isCanonicalFormII_block`.
+- [512] One \(\epsilon\) for all families of \(g\) vectors: every \(\epsilon<1/g\) serves,
+  `linearIndependent_of_norm_inner_le`.
+- [917–950] Blocks of two tensors of different periods are not repeated after blocking, for every
+  blocking length: `MPSTensor.IsSpectrallyPeriodic.not_gaugePhaseEquiv_of_sameMPV_block_of_period_ne`.
+  The source treats \(m_a=1\) and calls the general case analogous.
 
 Replaced declarations of `MPSTensor`, all with a stronger normalization hypothesis or used only in the
 former proofs:
@@ -73,23 +85,9 @@ former proofs:
 
 ## Narrower
 
-1. [426] Blocking \(\operatorname{lcm}\{m_j\}\) sites gives a tensor in canonical form. Library:
-   `MPSTensor.CommonBlockedCyclicSectorFamily`, which gives equal vectors from normal blocks, and a
-   similarity of the matrices only for weights one.
-2. [512] One \(\epsilon\) for all families of \(g\) vectors. Library:
-   `Matrix.eventually_linearIndependent_of_gram_tendsto_id`, the limit form.
-3. [812] A \(p\)-divisible \(\mathcal E_B\) gives a \(p\)-refinement. Library: under conditions on
-   \(\mathcal E_B\), the block dimensions or the physical dimension, listed in
-   `dccsp17_root_kraus_rank_thm41.tex`. The general statement is open.
-
-## Missing
-
-1. [176] The state \(|0101\ldots\rangle+|1010\ldots\rangle\) has no tensor in canonical form. The
-   library has the tensor, `MPSTensor.neelTensor`, and its period two.
-2. [183] After blocking two sites it is a ferromagnet, a sum of two product states.
-3. [917–950] Sectors of two blocks of different periods are not repeated after blocking a common
-   multiple of the periods. The source treats \(m_a=1\) and calls the general case analogous. The
-   conclusion drawn from it, that the overlap tends to zero, is proved by another argument.
+- [812] A \(p\)-divisible \(\mathcal E_B\) gives a \(p\)-refinement. Library: under conditions on
+  \(\mathcal E_B\), the block dimensions or the physical dimension, listed in
+  `dccsp17_root_kraus_rank_thm41.tex`. The general statement is open.
 
 ## Wrong or imprecise in the source
 
