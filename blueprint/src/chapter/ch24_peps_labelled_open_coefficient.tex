@@ -32,7 +32,7 @@
         \label{eq:peps_open_coefficient}
     \end{align}
     and pair $c(\theta)$ with any joint boundary tensor $B$ by
-    $\sum_\theta B(\theta)c(\theta)$. For four sites, with $\theta$ on the outer legs,
+    $\sum_\theta B(\theta)c(\theta)$. For four sites, with the values of $\theta$ on the outer legs,
     \begin{tnmath}
         \[ c(\theta) = \tn[lattice]{ A_3 : up & O_3 & A_4 : up \\ O_4 & & O_2 \\ A_1 : up & O_1 & A_2 : up }\,. \]
     \end{tnmath}
@@ -66,13 +66,12 @@
 \begin{proof}\leanok
     For $\beta^\delta=(\eta,\xi^\delta)$, the exterior deltas in
     (\ref{eq:peps_delta_completed_data}) collapse the $\xi$-sum to
-    \begin{align}
+    \begin{align*}
         \sum_{\eta,\xi}\prod_e(O^{\rm int}_e)_{\beta_{h(e)},\beta_{t(e)}}
         \prod_v\Delta_v(\beta_v)
          & =\sum_\eta\prod_e(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}
         \prod_{v\in R}A_v(\eta_v).
-        \notag
-    \end{align}
+    \end{align*}
     Each factor $(O^{\rm int}_e)_{\beta^\delta_{h(e)},\beta^\delta_{t(e)}}$
     equals $f_e(\eta,\theta)$ of (\ref{eq:peps_open_bond_factor}) (giving
     $I_{\theta_{t(e)},\eta_{t(e)}}=[\eta_{t(e)}=\theta_{t(e)}]$ or
@@ -128,10 +127,9 @@
     gives injectivity on $Y$. For $\kappa(i+1,j+1)\in R$ ($0\leq i<W$,
     $0\leq j<H$), its four neighbors $\kappa(i+1\pm1,j+1)$ and
     $\kappa(i+1,j+1\pm1)$ satisfy
-    \begin{align}
+    \begin{align*}
         0 & \leq i\leq i+2\leq W+1, & 0 & \leq j\leq j+2\leq H+1,
-        \notag
-    \end{align}
+    \end{align*}
     so every bond incident to $R$ is internal to $Y$. If $V=\emptyset$, any
     vertex in a nonempty region has an incidence with no label, making the
     sum (\ref{eq:peps_open_coefficient}) empty.
@@ -148,8 +146,7 @@
     Let $R,Y\subseteq X$ on a labelled torus of positive periods, and
     suppose that every bond incident to $R$ has both endpoints in $Y$.
     Let $p\sim_R q$ be a generated homotopy of dual paths, and let the
-    site tensors be virtually $G$-invariant on $R$. No rectangularity or
-    connectedness is required of $Y$. For the inserted matrices $O^p,O^q$
+    site tensors be virtually $G$-invariant on $R$. For the inserted matrices $O^p,O^q$
     and any physical configuration on $Y$, the open coefficients satisfy
     $c_q(\theta)=c_p(\theta)$ for every boundary assignment $\theta$.
     For every joint boundary tensor $B$,
@@ -170,20 +167,18 @@
     If the virtual alphabet is nonempty, choose a label $v_0$ and apply
     delta completion. At every vertex with $k(v)\ne1$, the internal-star
     hypothesis gives $v\in Y$, so
-    \begin{align}
+    \begin{align*}
         \Delta^{\rm nat}_v(\cdot)=A_v(\cdot)(\sigma_v).
-        \label{eq:peps_supported_open_completed_tensor}
-    \end{align}
+    \end{align*}
     This tensor is $k(v)$-invariant by
     Lemma~\ref{thm:peps_torus_operator_string_deformation}.
     Gauge absorption therefore gives
-    \begin{align}
+    \begin{align*}
         c_q(\theta)
         =\Psi(\Delta^{\rm nat},O^{q,\rm int})
         =\Psi(\Delta^{\rm nat},O^{p,\rm int})
         =c_p(\theta).
-        \label{eq:peps_supported_open_delta}
-    \end{align}
+    \end{align*}
     If the virtual alphabet is empty, all bond matrices are equal as
     functions on the empty set, so the two open sums are identical,
     including for an empty region. Summing the coefficient equality
@@ -212,13 +207,12 @@
     on every bond $e$. If the site tensors are virtually invariant on $R$,
     then $c^{\rm nat}_p(\theta)=c^{\rm nat}_q(\theta)$ for every fixed
     physical configuration on $Y$ and arbitrary $(G,U)$, and equality
-    persists after contraction with any joint boundary tensor $B(\theta)$
-    (without assuming factorization or $V\neq\emptyset$). The sites are those of $Y$, the blue ones those of $R$, and
-    the open legs carry $\theta$:
+    persists after contraction with any joint boundary tensor $B(\theta)$,
+    also for $V=\emptyset$. On the sites of $Y$, with $\theta$ on the open legs:
     \begin{tnmath}
-        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ p : red, label=none \along (1.5,1.5), (4.5,1.5), (4.5,3.5) }
+        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ p : red, label=none \along (1.5,1.5), (4.5,1.5), (4.5,3.5) \\ "$R$" : blue \at (2.5,2.5) \\ "$p$" : red \at (3.5,1.3) }
             \;=\;
-            \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ q : red, label=none \along (1.5,1.5), (1.5,3.5), (4.5,3.5) } \]
+            \tn[lattice]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{5}{4} \\ q : red, label=none \along (1.5,1.5), (1.5,3.5), (4.5,3.5) \\ "$R$" : blue \at (2.5,2.5) \\ "$q$" : red \at (2.5,3.7) } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok

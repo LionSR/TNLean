@@ -6,7 +6,7 @@
     \tndeclare{B_1,B_2}{matrix, green}
     \tndefine{\ket}[1]{ |#1\rangle : up, left=none, right=none }
 \end{tntensors}
-We establish \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS},
+The main result is \cite[Lemma~8.1]{OpenAI2026PolynomialPEPS},
 September 24, 2026, \texttt{07-assembly.tex}, lines 67--94 (statement
 lines 67--78, proof lines 79--94). Throughout, $\Omega$ is a unit vector in a
 finite-dimensional space with a distinguished orthonormal basis
@@ -18,9 +18,9 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
     \leanok
     For every operator $E$ on a finite-dimensional space with orthonormal
     basis $\{\ket z\}$,
-    \begin{align}
+    \begin{align*}
         \sum_z \lVert E\ket z\rVert^2 & \le \lVert E\rVert_1^2 .
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -66,9 +66,9 @@ $\{\ket z\}$, and $\sigma$ is an operator on that space.
     $\lVert\Omega\rVert=1$ and
     $\lVert\sigma-\ket\Omega\langle\Omega|\rVert_1\le\eta<1$, then some basis
     column $v=\sigma\ket z\ne0$ and some $\theta\in\R$ satisfy
-    \begin{align}
+    \begin{align*}
         \Big\lVert\frac{v}{\lVert v\rVert}-e^{i\theta}\Omega\Big\rVert & \le2\eta .
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -117,10 +117,10 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
     \lean{Matrix.norm_trajectory_le}
     \leanok
     For $n\in\N$, seminormed spaces $E_t$, linear maps $S_t\colon E_t\to E_{t+1}$ satisfying $\lVert S_tv\rVert\leq\lVert v\rVert$ for all $t<n$ and $v\in E_t$, and vectors $x_t\in E_t$ with $x_{t+1}=S_tx_t$ ($t<n$), one has $\lVert x_n\rVert\leq\lVert x_0\rVert$. For any reference sequence $r_t\in E_t$ with $x_0=r_0$,
-    \begin{align}
+    \begin{align*}
         \lVert x_n-r_n\rVert & \leq\sum_{t<n}\lVert S_tr_t-r_{t+1}\rVert, &
         \lVert x_n\rVert     & \leq\lVert r_0\rVert.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -134,9 +134,9 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
     \lean{Matrix.traceNorm_compressed_density_sub_le}
     \leanok
     Let $n,L\in\N$ with $L\geq1$, and let $C_{\rm ch},C_{\rm step},C_{\rm hole}\in\R$ with $C_{\rm step},C_{\rm hole}\geq0$. Suppose that in Lemma~\ref{lem:peps_protocol_telescoping} the spaces $E_t$ are complex, $n\leq C_{\rm ch}L^3$, $\lVert S_tr_t-r_{t+1}\rVert\leq C_{\rm step}L^{-20}$ ($t<n$), and a linear isometry $K\colon E_n\to\mathcal H_{\rm phys}\otimes\mathcal H_{\rm private}$ maps $r_n$ to $\Omega\otimes\Xi$ with $\lVert\Omega\rVert=1$. Then $\Psi=K(x_n)$ satisfies
-    \begin{align}
-        \lVert\Psi-\Omega\otimes\Xi\rVert & \leq C_{\rm ch}C_{\rm step}L^{-17}, \label{eq:peps_protocol_vec_err}
-    \end{align}
+    \begin{align*}
+        \lVert\Psi-\Omega\otimes\Xi\rVert & \leq C_{\rm ch}C_{\rm step}L^{-17},
+    \end{align*}
     independently of $C_{\rm hole}$, $\lVert r_0\rVert$, and $\lVert\Xi\rVert$. If in addition $\lVert r_0\rVert\leq1$ and $1-C_{\rm hole}L^{-57}\leq\lVert\Xi\rVert\leq1$, then $\lVert\Psi\rVert\leq1$ and
     \begin{align}
         \big\lVert\Tr_{\rm private}|\Psi\rangle\langle\Psi|
@@ -144,10 +144,10 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
          & \leq(2C_{\rm ch}C_{\rm step}+2C_{\rm hole})L^{-10}. \label{eq:peps_protocol_dens_err}
     \end{align}
     Under the same additional hypotheses, for any $C_{\rm comp}\in\R$ and any operator $\sigma$ on $\mathcal H_{\rm phys}$ with $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\leq C_{\rm comp}L^{-5}$,
-    \begin{align}
+    \begin{align*}
         \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
          & \leq(C_{\rm comp}+2C_{\rm ch}C_{\rm step}+2C_{\rm hole})L^{-5}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -162,16 +162,16 @@ The following estimates formalize \cite[Section~8.1]{OpenAI2026PolynomialPEPS}.
     \lean{Matrix.traceNorm_sub_pure_le_of_product_reference}
     \leanok
     In \cite[Section~8.1]{OpenAI2026PolynomialPEPS}, let $\Omega$ be a unit vector, and let $\Psi,\Xi$ satisfy
-    \begin{align}
+    \begin{align*}
         \lVert\Psi\rVert                  & \leq1,           &
         1-\delta\leq\lVert\Xi\rVert       & \leq1,           &
         \lVert\Psi-\Omega\otimes\Xi\rVert & \leq\varepsilon.
-    \end{align}
+    \end{align*}
     If an operator $\sigma$ satisfies $\lVert\sigma-\Tr_{\rm private}|\Psi\rangle\langle\Psi|\rVert_1\leq\kappa$, then
-    \begin{align}
+    \begin{align*}
         \lVert\sigma-|\Omega\rangle\langle\Omega|\rVert_1
          & \leq\kappa+2\varepsilon+2\delta.
-    \end{align}
+    \end{align*}
     See~\cite{gap:polypeps_product_reference_column}.
 \end{lemma}
 
