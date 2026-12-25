@@ -4,7 +4,7 @@
 % Source: Cirac2016MPDO_arXiv Appendix MPV proof, line 1182.
 As in \cite[Appendix~A]{Cirac2016MPDO_arXiv}, proportional total matrix product
 vectors force every basis sector of one canonical form to have a partner in the
-other. The argument compares the coefficients of linearly independent vectors.
+other.
 \begin{tntensors}
     \tndeclare{U}{matrix, taper-left, right[blue]} \tndeclare{U^\dagger}{matrix, taper-right, left[blue]}
     \tndeclare{P}{mps, gray}                                      % the tensors of two sector decompositions
@@ -31,17 +31,17 @@ other. The argument compares the coefficients of linearly independent vectors.
 
 \begin{proof}\leanok
     \uses{lem:paper_decomp_formula,lem:sector_decomposition_coeff_not_eventually_zero}
-    Let $T$ be the set of the sectors related to no element of $K$. In
+    Let $T$ be the set of the sectors related to no element of $K$, and compare
     \begin{tnmath}
         \[ \tn[trace]{ P_{\mathrm{tot}} & \cdots & P_{\mathrm{tot}} }
             = \sum_{j\in T}c_N^{(j)}\,\tn[trace]{ P_j & \cdots & P_j }
             + \sum_{j\notin T}c_N^{(j)}\,\tn[trace]{ P_j & \cdots & P_j } \]
     \end{tnmath}
-    every term
-    with $j\notin T$ is a multiple of some $v_{N,k}$. Comparing with the expansion
-    of the total vector in the $v_{N,k}$ gives $c_N^{(j)}=0$ for every $j\in T$ and
+    with the expansion
+    of the total vector in the $v_{N,k}$. Every term
+    with $j\notin T$ is a multiple of some $v_{N,k}$, so $c_N^{(j)}=0$ for every $j\in T$ and
     every large multiple $N$ of $p$. This contradicts
-    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero}, so $T$ is
+    Lemma~\ref{lem:sector_decomposition_coeff_not_eventually_zero} unless $T$ is
     empty.
 \end{proof}
 
@@ -102,11 +102,11 @@ powers of the phase of the pair
          & = \sum_k \zeta_k^N\,c_N^{(k)}(Q)\,\tn[trace]{ P_{\beta(k)} & \cdots & P_{\beta(k)} }.
     \end{align*}
 \end{tnmath}
-These
-coefficients are power sums of the copy weights, which determine the weights.
+The
+coefficients are power sums of the copy weights and determine them.
 For proportional total vectors a scalar depending on the length remains in
-every coefficient identity, and the weights need not agree; see
-Remark~\ref{rem:proportional_length_scalar_gap}.
+every coefficient identity, and the weights need not agree
+(Remark~\ref{rem:proportional_length_scalar_gap}).
 
 \begin{lemma}[Copies and weights of a matched sector]%
     \label{lem:sector_bnt_matched_sector_weight_equiv}
