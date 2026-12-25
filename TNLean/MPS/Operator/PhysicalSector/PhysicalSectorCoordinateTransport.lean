@@ -62,38 +62,22 @@ noncomputable def physicalCoordinateMatrix
 
 theorem physicalIsometry_mul_conjTranspose
     (F : PhysicalSectorFactorization K) :
-    F.physicalIsometry * F.physicalIsometryᴴ = 1 := by
-  have hmem : F.physicalIsometry ∈ Matrix.unitaryGroup (Fin d) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
-    exact F.physicalIsometry_isometry
-  simpa only [Matrix.star_eq_conjTranspose] using
-    (Matrix.mem_unitaryGroup_iff.mp hmem)
+    F.physicalIsometry * F.physicalIsometryᴴ = 1 :=
+  mul_eq_one_comm.mp F.physicalIsometry_isometry
 
 theorem physicalCoordinateMatrix_isometry
     (F : PhysicalSectorFactorization K) :
     F.physicalCoordinateMatrixᴴ * F.physicalCoordinateMatrix = 1 := by
-  ext i j
-  simp only [physicalCoordinateMatrix, Matrix.mul_apply,
-    Matrix.conjTranspose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-    Equiv.refl_symm, Equiv.refl_apply]
-  rw [← F.physicalFinEquiv.sum_comp (fun x ↦
-    star (F.physicalIsometry (F.physicalFinEquiv.symm x) i) *
-      F.physicalIsometry (F.physicalFinEquiv.symm x) j)]
-  simpa only [Equiv.symm_apply_apply, Matrix.one_apply] using
-    Matrix.sum_star_mul_eq_ite_of_conjTranspose_mul_eq_one
-      F.physicalIsometry F.physicalIsometry_isometry i j
+  rw [physicalCoordinateMatrix, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, F.physicalIsometry_isometry]
+  exact Matrix.submatrix_one_equiv _
 
 theorem physicalCoordinateMatrix_coisometry
     (F : PhysicalSectorFactorization K) :
     F.physicalCoordinateMatrix * F.physicalCoordinateMatrixᴴ = 1 := by
-  ext i j
-  simpa only [physicalCoordinateMatrix, Matrix.mul_apply,
-    Matrix.conjTranspose_apply, Matrix.reindex_apply, Matrix.submatrix_apply,
-    Equiv.refl_symm, Equiv.refl_apply, Matrix.one_apply,
-    Equiv.apply_eq_iff_eq] using
-    Matrix.sum_mul_star_eq_ite_of_mul_conjTranspose_eq_one
-      F.physicalIsometry F.physicalIsometry_mul_conjTranspose
-      (F.physicalFinEquiv.symm i) (F.physicalFinEquiv.symm j)
+  rw [physicalCoordinateMatrix, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, F.physicalIsometry_mul_conjTranspose]
+  exact Matrix.submatrix_one_equiv _
 
 /-- Change the physical coordinates of an MPO tensor by a rectangular matrix. -/
 noncomputable def changePhysicalBasis {α β : Type*} [Fintype α]
@@ -119,14 +103,9 @@ theorem changePhysicalBasis_smul
     {α β : Type*} [Fintype α] (V : Matrix β α ℂ) (c : ℂ) (M : MPTensor (α × α) (Fin D)) :
     changePhysicalBasis V (c • M) = c • changePhysicalBasis V M := by
   ext ⟨i, j⟩ beta alpha
-  simp only [changePhysicalBasis, physicalSlice, Pi.smul_apply,
-    Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply,
-    Matrix.conjTranspose_apply]
-  simp_rw [Finset.mul_sum, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro x _
-  simpa only [mul_comm, mul_left_comm, mul_assoc] using
-    (Fintype.sum_mul_mul_eq_mul_sum_mul (R := ℂ) _ _ _)
+  change (V * (c • physicalSlice M beta alpha) * Vᴴ) i j = _
+  rw [Matrix.mul_smul, Matrix.smul_mul]
+  rfl
 
 /-- Regard a physical-sector factorization in square changed physical
 coordinates as a factorization of the original tensor.
@@ -416,33 +395,11 @@ theorem physicalCoordinateMatrixTwo_physClose2
     Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_mul']
   simp_rw [Finset.mul_sum, Finset.sum_mul]
-  let e : ((Fin d × Fin d) × (Fin d × Fin d)) ≃
-      ((Fin d × Fin d) × (Fin d × Fin d)) := {
-    toFun := fun p : ((Fin d × Fin d) × (Fin d × Fin d)) ↦
-      ((p.2.2, p.1.2), (p.2.1, p.1.1))
-    invFun := fun p : ((Fin d × Fin d) × (Fin d × Fin d)) ↦
-      ((p.2.2, p.1.2), (p.2.1, p.1.1))
-    left_inv _ := rfl
-    right_inv _ := rfl }
-  have h := Fintype.sum_equiv e
-      (fun p ↦
-        F.physicalCoordinateMatrix i₁ p.2.1 *
-          F.physicalCoordinateMatrix i₂ p.2.2 *
-          Matrix.trace (K (p.2.1, p.1.1) * K (p.2.2, p.1.2) * X) *
-          (star (F.physicalCoordinateMatrix j₁ p.1.1) *
-            star (F.physicalCoordinateMatrix j₂ p.1.2)))
-      (fun p ↦
-        F.physicalCoordinateMatrix i₂ p.1.1 *
-          star (F.physicalCoordinateMatrix j₂ p.1.2) *
-          (F.physicalCoordinateMatrix i₁ p.2.1 *
-            star (F.physicalCoordinateMatrix j₁ p.2.2) *
-            Matrix.trace (K (p.2.1, p.2.2) * K (p.1.1, p.1.2) * X)))
-      (fun _ ↦ by dsimp [e]; ring)
-  rw [Fintype.sum_prod_type] at h
-  conv at h =>
-    rhs
-    rw [Fintype.sum_prod_type]
-  exact h
+  simp only [← Fintype.sum_prod_type']
+  exact Fintype.sum_equiv
+    ⟨fun p ↦ ((p.2.2, p.1.2), (p.2.1, p.1.1)), fun p ↦ ((p.2.2, p.1.2), (p.2.1, p.1.1)),
+      fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _
+    fun _ ↦ by dsimp; ring
 
 /-- The four-site closure transforms by the four-site physical coordinate
 matrix. -/
@@ -459,52 +416,11 @@ theorem physicalCoordinateMatrixFour_physClose4
     Matrix.sum_mul, Matrix.mul_sum, Matrix.smul_mul, Matrix.mul_smul,
     Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul, star_mul']
   simp_rw [Finset.mul_sum, Finset.sum_mul]
-  let e :
-      ((Fin d × (Fin d × (Fin d × Fin d))) ×
-        (Fin d × (Fin d × (Fin d × Fin d)))) ≃
-      ((((Fin d × Fin d) × (Fin d × Fin d)) × (Fin d × Fin d)) ×
-        (Fin d × Fin d)) := {
-    toFun := fun p ↦
-      ((((p.2.2.2.2, p.1.2.2.2), (p.2.2.2.1, p.1.2.2.1)),
-        (p.2.2.1, p.1.2.1)), (p.2.1, p.1.1))
-    invFun := fun p ↦
-      ((p.2.2, (p.1.2.2, (p.1.1.2.2, p.1.1.1.2))),
-        (p.2.1, (p.1.2.1, (p.1.1.2.1, p.1.1.1.1))))
-    left_inv _ := rfl
-    right_inv _ := rfl }
-  have h := Fintype.sum_equiv e
-      (fun p ↦
-        F.physicalCoordinateMatrix i₁ p.2.1 *
-          (F.physicalCoordinateMatrix i₂ p.2.2.1 *
-            (F.physicalCoordinateMatrix i₃ p.2.2.2.1 *
-              F.physicalCoordinateMatrix i₄ p.2.2.2.2)) *
-          Matrix.trace
-            (K (p.2.1, p.1.1) * K (p.2.2.1, p.1.2.1) *
-              K (p.2.2.2.1, p.1.2.2.1) * K (p.2.2.2.2, p.1.2.2.2) * X) *
-          (star (F.physicalCoordinateMatrix j₁ p.1.1) *
-            (star (F.physicalCoordinateMatrix j₂ p.1.2.1) *
-              (star (F.physicalCoordinateMatrix j₃ p.1.2.2.1) *
-                star (F.physicalCoordinateMatrix j₄ p.1.2.2.2)))))
-      (fun p ↦
-        F.physicalCoordinateMatrix i₄ p.1.1.1.1 *
-          star (F.physicalCoordinateMatrix j₄ p.1.1.1.2) *
-          (F.physicalCoordinateMatrix i₃ p.1.1.2.1 *
-            star (F.physicalCoordinateMatrix j₃ p.1.1.2.2) *
-            (F.physicalCoordinateMatrix i₂ p.1.2.1 *
-              star (F.physicalCoordinateMatrix j₂ p.1.2.2) *
-              (F.physicalCoordinateMatrix i₁ p.2.1 *
-                star (F.physicalCoordinateMatrix j₁ p.2.2) *
-                Matrix.trace
-                  (K (p.2.1, p.2.2) * K (p.1.2.1, p.1.2.2) *
-                    K (p.1.1.2.1, p.1.1.2.2) * K (p.1.1.1.1, p.1.1.1.2) * X)))))
-      (fun _ ↦ by dsimp [e]; ring)
-  rw [Fintype.sum_prod_type] at h
-  conv at h =>
-    rhs
-    rw [Fintype.sum_prod_type]
-    rw [Fintype.sum_prod_type]
-    rw [Fintype.sum_prod_type]
-  exact h
+  simp only [← Fintype.sum_prod_type']
+  exact Fintype.sum_equiv
+    ⟨fun p ↦ ((p.2.2.2.2, p.1.2.2.2), (p.2.2.2.1, p.1.2.2.1), (p.2.2.1, p.1.2.1), (p.2.1, p.1.1)),
+      fun p ↦ ((p.2.2.2.2, p.2.2.1.2, p.2.1.2, p.1.2), (p.2.2.2.1, p.2.2.1.1, p.2.1.1, p.1.1)),
+      fun _ ↦ rfl, fun _ ↦ rfl⟩ _ _ fun _ ↦ by dsimp; ring
 
 theorem physicalCoordinateMatrixTwo_conjTranspose_physClose2
     (F : PhysicalSectorFactorization K) (X : Matrix (Fin D) (Fin D) ℂ) :

@@ -62,16 +62,8 @@ theorem placeAlong_ringWindow_commute_blockKron {d N : ℕ}
   let e := MPOTensor.windowComplementEquiv (d := d) L N hLN i
   apply (commute_iff_eq _ _).2
   apply (Matrix.reindex e e).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      (placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K *
-        (Matrix.piKronecker fun _ : Fin N ↦ U)) =
-    (Matrix.reindexLinearEquiv ℂ ℂ e e)
-      ((Matrix.piKronecker fun _ : Fin N ↦ U) *
-        placeAlong (X := fun _ ↦ Fin d) (ringWindow hLN i) K)
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e,
-    ← Matrix.reindexLinearEquiv_mul ℂ ℂ e e e]
-  simp only [Matrix.coe_reindexLinearEquiv, e]
-  rw [MPOTensor.reindex_placeAlong_ringWindow_windowComplement,
+  rw [Matrix.reindex_mul, Matrix.reindex_mul,
+    MPOTensor.reindex_placeAlong_ringWindow_windowComplement,
     MPOTensor.reindex_piKronecker_windowComplement]
   rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
   simpa only [Matrix.one_mul, Matrix.mul_one] using congrArg

@@ -65,6 +65,26 @@ for general results that already contain the argument, and for arguments written
   multiplied two reindexed block-diagonal matrices with inverse blocks. They now use
   `Matrix.submatrix_blockDiagonal'_mul_eq_one`. The pentagon cancels the synthesis map by its analysis
   map as matrices, and its inverse form is the uniqueness of the inverse.
+- **Two-site operators in a window of three sites.** `placeAlong_placeAlong` places the two-site
+  terms of a longer ring into the window `(i, i + 1, i + 2)`. `LocalSupportTransport.lean` had
+  compared configurations site by site for each of the two terms. The commutator on a longer ring is
+  then the placement of the commutator on three sites.
+- **Lifts of a pair operator to three sites.** In `KroneckerTransport.lean` the physical matrix, its
+  adjoint and the pair lifts are Kronecker products, so their products follow from
+  `Matrix.mul_kronecker_mul`. The statements for the right pair follow from those for the left pair by
+  taking adjoints.
+- **Conjugation by a unitary matrix.** Three files on physical sectors proved again that conjugation
+  by an isometry preserves products and commutes with reindexing and Kronecker products. They now use
+  `Matrix.singleKrausMap_mul_of_isometry`, `Matrix.reindex_singleKrausMap` and
+  `Matrix.singleKrausMap_kronecker` of QICLean, and `Matrix.reindex_mul` for products.
+- **Closures in new physical coordinates.** The two-, four- and `N`-site closures compared nested
+  sums through an intermediate form of each side. One bijection of the index set suffices.
+- **Direct sums of scalar tensors.** All matrices in `GaugeBlockingCounterexample.lean` are diagonal,
+  so the gauge identity is an identity of diagonal entries and no enumeration is needed.
+- **Products of reindexed matrices.** Direct sums, tensor products, boundary closures and window
+  operators restated each reindexed product through a linear equivalence before multiplying. The
+  square case is `Matrix.reindex_mul`, the rectangular one `Matrix.submatrix_mul_equiv`. Sums over
+  pairs of Kronecker products are `Matrix.sum_kronecker_sum`.
 
 ## Changed statements
 
@@ -107,6 +127,7 @@ reference in Lean, the blueprint, the documentation or the scripts.
 
 | Removed | Replacement |
 |---------|-------------|
+| `MPSTensor.reindex_three_mul` | `Matrix.reindex_mul` of QICLean |
 | `MPOTensor.mul_firstSiteMatrix_apply` | none; `firstSiteMatrix_mul_apply` is the form in use |
 | `MPOTensor.sum_mul_trace_eq_trace_sum_smul` | none; linearity of the trace |
 | `MPSTensor.pos_of_wordTupleSpanTop_one` | none |
@@ -167,3 +188,13 @@ reference in Lean, the blueprint, the documentation or the scripts.
   `QuasiLocalEventualKernelGap.lean`, `EntanglementSpectrum.lean`, `DomainWallStringExchange.lean`,
   `QuadraticReconstructionConverse.lean`, `BoundaryZipperUniqueness.lean` and
   `UniquenessAllReductions.lean`: the later theorem already follows from the earlier one.
+- `ProjectorDefect/OverlappingWindows.lean`, `VaryingBond/Staircase.lean` and
+  `NilpotentDeletionObstruction.lean`: induction or estimates in which each step occurs once.
+- `periodic_pairwise_trace_vanish` and `printedFMatrix_mixed_pentagon`: assemble named results.
+- `CommutingBondEtaCyclicCore.lean`, `BlockIsometryState.lean`, `FrameOperator.lean` and
+  `MutualInfoMonotone.lean`: the reindexings are of different index sets.
+- `Operator/Product/BlockOp.lean`: the four channel identities differ in the order of the factors, and
+  a common statement would be longer than the proofs.
+- `PhysicalSectorProjectorTransport.lean`, `RecurrentSectorRephasing.lean` and
+  `PhysicalSectorSupportRecurrence.lean`: the splitting of a vector over two alphabets, the phases
+  along a closed walk, and the return path are each proved once.

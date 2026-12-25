@@ -97,43 +97,19 @@ omit [DecidableEq α] [Fintype α] in
 def leftPairLift (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     NSiteSpace α 3 →ₗ[ℂ] NSiteSpace α 3 where
   toFun ψ σ := Q (fun ω => ψ (replaceAXCfg σ ω)) (axPairCfg σ)
-  map_add' ψ φ := by
-    funext σ
-    change Q ((fun ω => ψ (replaceAXCfg σ ω)) +
-        (fun ω => φ (replaceAXCfg σ ω))) (axPairCfg σ) =
-      (Q (fun ω => ψ (replaceAXCfg σ ω)) +
-        Q (fun ω => φ (replaceAXCfg σ ω))) (axPairCfg σ)
-    exact congr_fun
-      (Q.map_add (fun ω => ψ (replaceAXCfg σ ω)) (fun ω => φ (replaceAXCfg σ ω)))
-      (axPairCfg σ)
-  map_smul' c ψ := by
-    funext σ
-    change Q (c • (fun ω => ψ (replaceAXCfg σ ω))) (axPairCfg σ) =
-      (c • Q (fun ω => ψ (replaceAXCfg σ ω))) (axPairCfg σ)
-    exact congr_fun
-      (Q.map_smul c (fun ω => ψ (replaceAXCfg σ ω)))
-      (axPairCfg σ)
+  map_add' ψ φ := funext fun σ => congr_fun
+    (Q.map_add (fun ω => ψ (replaceAXCfg σ ω)) fun ω => φ (replaceAXCfg σ ω)) (axPairCfg σ)
+  map_smul' c ψ := funext fun σ => congr_fun
+    (Q.map_smul c fun ω => ψ (replaceAXCfg σ ω)) (axPairCfg σ)
 
 /-- Embed a two-site operator as acting on the \(XB\) face of \(A,X,B\). -/
 def rightPairLift (Q : NSiteSpace α 2 →ₗ[ℂ] NSiteSpace α 2) :
     NSiteSpace α 3 →ₗ[ℂ] NSiteSpace α 3 where
   toFun ψ σ := Q (fun β => ψ (replaceXBCfg σ β)) (xbPairCfg σ)
-  map_add' ψ φ := by
-    funext σ
-    change Q ((fun β => ψ (replaceXBCfg σ β)) +
-        (fun β => φ (replaceXBCfg σ β))) (xbPairCfg σ) =
-      (Q (fun β => ψ (replaceXBCfg σ β)) +
-        Q (fun β => φ (replaceXBCfg σ β))) (xbPairCfg σ)
-    exact congr_fun
-      (Q.map_add (fun β => ψ (replaceXBCfg σ β)) (fun β => φ (replaceXBCfg σ β)))
-      (xbPairCfg σ)
-  map_smul' c ψ := by
-    funext σ
-    change Q (c • (fun β => ψ (replaceXBCfg σ β))) (xbPairCfg σ) =
-      (c • Q (fun β => ψ (replaceXBCfg σ β))) (xbPairCfg σ)
-    exact congr_fun
-      (Q.map_smul c (fun β => ψ (replaceXBCfg σ β)))
-      (xbPairCfg σ)
+  map_add' ψ φ := funext fun σ => congr_fun
+    (Q.map_add (fun β => ψ (replaceXBCfg σ β)) fun β => φ (replaceXBCfg σ β)) (xbPairCfg σ)
+  map_smul' c ψ := funext fun σ => congr_fun
+    (Q.map_smul c fun β => ψ (replaceXBCfg σ β)) (xbPairCfg σ)
 
 omit [DecidableEq α] [Fintype α] in
 @[simp] theorem leftPairLift_apply
@@ -209,22 +185,12 @@ theorem term_two_three_zero_eq_leftPairLift_parentInteraction
   have hExtract : extractWindow 2 (0 : Fin 3) σ = axPairCfg σ := by
     funext j
     fin_cases j <;> rfl
-  have hPi :
-      (fun τ : (Fin 2 → α) =>
-          (Pi.single ω (1 : ℂ) : NSiteSpace α 3)
-            (replaceWindow 2 (0 : Fin 3) σ τ)) =
-        (fun γ : (Fin 2 → α) =>
-          ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceAXCfg σ γ))) := by
-    funext τ
-    have hWindow :
-        replaceWindow 2 (0 : Fin 3) σ τ =
-          replaceAXCfg σ τ := by
-      funext k
-      fin_cases k <;> rfl
-    simp [hWindow]
+  have hWindow (τ : Fin 2 → α) : replaceWindow 2 (0 : Fin 3) σ τ = replaceAXCfg σ τ := by
+    funext k
+    fin_cases k <;> rfl
   rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by decide) (0 : Fin 3)]
-  simp [leftPairLift, hExtract, hPi]
+  simp [leftPairLift, hExtract, hWindow]
 
 /-- On a three-site window, the translated length-two parent interaction at
 the second site is the \(XB\) lift of the two-site parent interaction. -/
@@ -236,22 +202,12 @@ theorem term_two_three_one_eq_rightPairLift_parentInteraction
   have hExtract : extractWindow 2 (1 : Fin 3) σ = xbPairCfg σ := by
     funext j
     fin_cases j <;> rfl
-  have hPi :
-      (fun τ : (Fin 2 → α) =>
-          (Pi.single ω (1 : ℂ) : NSiteSpace α 3)
-            (replaceWindow 2 (1 : Fin 3) σ τ)) =
-        (fun β : (Fin 2 → α) =>
-          ((Pi.single ω (1 : ℂ) : NSiteSpace α 3) (replaceXBCfg σ β))) := by
-    funext τ
-    have hWindow :
-        replaceWindow 2 (1 : Fin 3) σ τ =
-          replaceXBCfg σ τ := by
-      funext k
-      fin_cases k <;> rfl
-    simp [hWindow]
+  have hWindow (τ : Fin 2 → α) : replaceWindow 2 (1 : Fin 3) σ τ = replaceXBCfg σ τ := by
+    funext k
+    fin_cases k <;> rfl
   rw [LinearMap.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
     parentRingInteraction_term_mulVec_apply_of_le A 2 3 (by decide) (1 : Fin 3)]
-  simp [rightPairLift, hExtract, hPi]
+  simp [rightPairLift, hExtract, hWindow]
 
 /-- The algebraic part of the source nearest-neighbor parent-commuting condition
 on one tripartite window.

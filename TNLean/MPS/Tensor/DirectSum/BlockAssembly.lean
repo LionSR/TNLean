@@ -11,6 +11,7 @@ import TNLean.MPS.Tensor.Words.Basic
 import TNLean.MPS.Tensor.Tactic
 import QICLean.Algebra.Matrix.MatrixReindex
 import QICLean.Algebra.Unitary.MatrixUnitaryBetween
+import QICLean.Algebra.Combinatorics.FinSum
 
 /-!
 # Direct sums of matrix product tensors
@@ -75,32 +76,17 @@ theorem blockInclusion_apply {r : ℕ} (dim : Fin r → ℕ) (k : Fin r)
 /-- A flattened dependent-block coordinate inclusion is an isometry. -/
 theorem blockInclusion_conjTranspose_mul_self {r : ℕ} (dim : Fin r → ℕ) (k : Fin r) :
     (blockInclusion dim k)ᴴ * blockInclusion dim k = 1 := by
-  let dim' := fun j : Fin r => Fin (dim j)
-  let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion dim' k
-  change (Matrix.reindex e (Equiv.refl _) E)ᴴ *
-      Matrix.reindex e (Equiv.refl _) E = 1
-  rw [Matrix.conjTranspose_reindex]
-  change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e Eᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) E = 1
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) e (Equiv.refl _),
-    Matrix.sigmaBlockInclusion_isometry, Matrix.reindexLinearEquiv_one]
+  simp only [blockInclusion, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv, Matrix.sigmaBlockInclusion_isometry, Matrix.submatrix_one_equiv]
 
 /-- Coordinate inclusions of distinct dependent blocks have orthogonal ranges. -/
 theorem blockInclusion_conjTranspose_mul_eq_zero {r : ℕ} (dim : Fin r → ℕ)
     {k l : Fin r} (hkl : k ≠ l) :
     (blockInclusion dim k)ᴴ * blockInclusion dim l = 0 := by
-  let dim' := fun j : Fin r => Fin (dim j)
-  let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
-  let E := fun j => Matrix.sigmaBlockInclusion dim' j
-  change (Matrix.reindex e (Equiv.refl _) (E k))ᴴ *
-      Matrix.reindex e (Equiv.refl _) (E l) = 0
-  rw [Matrix.conjTranspose_reindex]
-  change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e (E k)ᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) (E l) = 0
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) e (Equiv.refl _),
-    Matrix.sigmaBlockInclusion_conjTranspose_mul_of_ne dim' hkl,
-    map_zero]
+  simp only [blockInclusion, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv,
+    Matrix.sigmaBlockInclusion_conjTranspose_mul_of_ne (fun j ↦ Fin (dim j)) hkl,
+    Matrix.submatrix_zero, Pi.zero_apply]
 
 /-- A flattened dependent-block inclusion intertwines the assembled tensor with its
 weighted block. This is the coordinate form of arXiv:1606.00608, eq. `II_CF1`,
@@ -110,20 +96,9 @@ theorem toTensorFromBlocks_mul_blockInclusion {α : Type*} {r : ℕ} {dim : Fin 
     (k : Fin r) (i : α) :
     toTensorFromBlocks (α := α) μ A i * blockInclusion dim k =
       blockInclusion dim k * (μ k • A k i) := by
-  let dim' := fun j : Fin r => Fin (dim j)
-  let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion dim' k
-  let B := fun j : Fin r => μ j • A j i
-  change Matrix.reindex e e (Matrix.blockDiagonal' B) *
-      Matrix.reindex e (Equiv.refl _) E =
-        Matrix.reindex e (Equiv.refl _) E * B k
-  change Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B) *
-      Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) E =
-        Matrix.reindexLinearEquiv ℂ ℂ e (Equiv.refl _) E *
-          Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _) (B k)
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ e e (Equiv.refl _),
-    Matrix.reindexLinearEquiv_mul ℂ ℂ e (Equiv.refl _) (Equiv.refl _),
-    Matrix.blockDiagonal'_mul_sigmaBlockInclusion]
+  rw [toTensorFromBlocks, blockInclusion, Matrix.reindex_apply, Matrix.reindex_apply,
+    Matrix.submatrix_mul_equiv, Matrix.blockDiagonal'_mul_sigmaBlockInclusion]
+  exact (Matrix.submatrix_mul_equiv _ (μ k • A k i) _ (Equiv.refl _) _).symm
 
 /-- Word evaluation of `toTensorFromBlocks` is the reindexed block diagonal of
 the component word evaluations, with the scalar weight `μ k` contributing the
@@ -302,23 +277,14 @@ variable {d r : ℕ}
 Source: arXiv:1606.00608, equation `II_CF1`, lines 214--225. -/
 theorem sum_blockInclusion_mul_conjTranspose (dim : Fin r → ℕ) :
     ∑ j, blockInclusion dim j * (blockInclusion dim j)ᴴ = 1 := by
-  let dim' := fun j : Fin r => Fin (dim j)
-  let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
-  let E := fun j => Matrix.sigmaBlockInclusion dim' j
-  have hDiag : Matrix.blockDiagonal' (fun j =>
-      (1 : Matrix (dim' j) (dim' j) ℂ)) = 1 := Matrix.blockDiagonal'_one
-  have hRaw : ∑ j, E j * (E j)ᴴ = 1 := by
-    simpa only [Matrix.mul_one, hDiag, E] using
-      (Matrix.blockDiagonal'_eq_sum_sigmaBlockInclusion
-      (fun j => (1 : Matrix (dim' j) (dim' j) ℂ))).symm
-  have hTerm (j : Fin r) :
-      blockInclusion dim j * (blockInclusion dim j)ᴴ =
-        Matrix.reindexLinearEquiv ℂ ℂ e e (E j * (E j)ᴴ) := by
-    change Matrix.reindex e (Equiv.refl _) (E j) *
-      (Matrix.reindex e (Equiv.refl _) (E j))ᴴ = _
-    rw [Matrix.conjTranspose_reindex]
-    exact Matrix.reindexLinearEquiv_mul ℂ ℂ e (Equiv.refl _) e (E j) (E j)ᴴ
-  simp only [hTerm, ← map_sum, hRaw, Matrix.reindexLinearEquiv_one]
+  simp only [blockInclusion, Matrix.reindex_apply, Matrix.conjTranspose_submatrix,
+    Matrix.submatrix_mul_equiv]
+  have h := Matrix.blockDiagonal'_eq_sum_sigmaBlockInclusion
+    fun j ↦ (1 : Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
+  simp only [Matrix.mul_one] at h
+  rw [← Matrix.submatrix_sum, ← h]
+  exact (congrArg (Matrix.reindex _ _) Matrix.blockDiagonal'_one).trans
+    (Matrix.submatrix_one_equiv _)
 
 /-- The inclusion of the only block of a direct sum of one block is a coisometry. -/
 theorem blockInclusion_one_mul_conjTranspose (D : ℕ) :
@@ -342,21 +308,10 @@ theorem blockInclusion_conjTranspose_mul_toTensorFromBlocks {α : Type*}
     (k : Fin r) (i : α) :
     (blockInclusion dim k)ᴴ * toTensorFromBlocks (α := α) μ A i =
       (μ k • A k i) * (blockInclusion dim k)ᴴ := by
-  let dim' := fun j : Fin r => Fin (dim j)
-  let e : ((j : Fin r) × dim' j) ≃ Fin (∑ j, dim j) := finSigmaFinEquiv
-  let E := Matrix.sigmaBlockInclusion dim' k
-  let B := fun j : Fin r => μ j • A j i
-  change (Matrix.reindex e (Equiv.refl _) E)ᴴ *
-      Matrix.reindex e e (Matrix.blockDiagonal' B) =
-        B k * (Matrix.reindex e (Equiv.refl _) E)ᴴ
-  rw [Matrix.conjTranspose_reindex]
-  change Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e Eᴴ *
-      Matrix.reindexLinearEquiv ℂ ℂ e e (Matrix.blockDiagonal' B) =
-        Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) (Equiv.refl _) (B k) *
-          Matrix.reindexLinearEquiv ℂ ℂ (Equiv.refl _) e Eᴴ
-  rw [Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) e e,
-    Matrix.reindexLinearEquiv_mul ℂ ℂ (Equiv.refl _) (Equiv.refl _) e,
+  rw [toTensorFromBlocks, blockInclusion, Matrix.conjTranspose_reindex, Matrix.reindex_apply,
+    Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
     Matrix.sigmaBlockInclusion_conjTranspose_mul_blockDiagonal']
+  exact (Matrix.submatrix_mul_equiv (μ k • A k i) _ _ (Equiv.refl _) _).symm
 
 /-- A unit-weight direct sum of trace-preserving tensors is trace preserving.
 Source: arXiv:1708.00029, irreducible form II, lines 313--332. -/

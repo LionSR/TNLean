@@ -345,10 +345,6 @@ theorem isometricBondProduct_left_supported
       openBondProjectionProduct_eq_sitewise (V * Vᴴ) hP hN
   simpa [A, hR] using hRprod
 
-
-
-
-
 /-- The isometric image of one restricted bond placed on a window of two sites is its ambient lift
 multiplied by the range projection on the complete chain.
 
@@ -366,43 +362,13 @@ theorem singleKrausMap_placeAlong_ringWindow_eq_range_mul_lift
   let ed := windowComplementEquiv (d := d) 2 N hN i
   let ee := windowComplementEquiv (d := e) 2 N hN i
   apply (Matrix.reindex ed ed).injective
-  change (Matrix.reindexLinearEquiv ℂ ℂ ed ed)
-      (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V)
-        (ManyBody.placeAlong (X := fun _ ↦ Fin e) (ManyBody.ringWindow hN i) B)) =
-    (Matrix.reindexLinearEquiv ℂ ℂ ed ed)
-      (singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ V) 1 *
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-          (singleKrausMap (Matrix.piKronecker fun _ : Fin 2 ↦ V) B))
-  rw [← Matrix.reindexLinearEquiv_mul ℂ ℂ ed ed ed]
-  simp only [Matrix.coe_reindexLinearEquiv]
-  rw [Matrix.reindex_singleKrausMap ee ed,
-    reindex_piKronecker_windowComplement,
-    reindex_placeAlong_ringWindow_windowComplement]
-  change singleKrausMap
-      ((Matrix.piKronecker fun _ : Fin 2 ↦ V) ⊗ₖ (Matrix.piKronecker fun _ : Fin (N - 2) ↦ V))
-        (B ⊗ₖ (1 : Matrix (Fin (N - 2) → Fin e)
-          (Fin (N - 2) → Fin e) ℂ)) = _
-  rw [Matrix.singleKrausMap_kronecker]
-  have hone : Matrix.reindex ee ee
-      (1 : Matrix (Fin N → Fin e) (Fin N → Fin e) ℂ) = 1 := by
-    ext x y
-    by_cases hxy : x = y
-    · subst y
-      simp [Matrix.reindex_apply]
-    · have hne : ee.symm x ≠ ee.symm y := fun h ↦ hxy (ee.symm.injective h)
-      simp [Matrix.reindex_apply, hxy, hne]
-  rw [Matrix.reindex_singleKrausMap ee ed,
-    reindex_piKronecker_windowComplement,
-    reindex_placeAlong_ringWindow_windowComplement, hone]
-  simp only [singleKrausMap_apply, Matrix.mul_one,
-    Matrix.conjTranspose_kronecker]
-  rw [← Matrix.mul_kronecker_mul, ← Matrix.mul_kronecker_mul]
-  have htwo := Matrix.piKronecker_const_isometry V hV 2
-  simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc
-      (Matrix.piKronecker fun _ : Fin 2 ↦ V)ᴴ (Matrix.piKronecker fun _ : Fin 2 ↦ V),
-    htwo, Matrix.one_mul]
-  simp
+  rw [Matrix.reindex_mul, Matrix.reindex_singleKrausMap ee ed, Matrix.reindex_singleKrausMap ee ed,
+    reindex_piKronecker_windowComplement, reindex_placeAlong_ringWindow_windowComplement,
+    reindex_placeAlong_ringWindow_windowComplement,
+    show Matrix.reindex ee ee 1 = 1 from Matrix.submatrix_one_equiv _, ← Matrix.one_kronecker_one,
+    Matrix.singleKrausMap_kronecker, Matrix.singleKrausMap_kronecker, ← Matrix.mul_kronecker_mul,
+    ← Matrix.singleKrausMap_mul_of_isometry _ (Matrix.piKronecker_const_isometry V hV 2),
+    Matrix.one_mul, Matrix.mul_one]
 
 /-- Conjugation by a one-site unitary tensor power carries a complete periodic
 bond product to the product of the conjugated two-site bonds.
