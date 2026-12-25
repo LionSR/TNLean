@@ -275,10 +275,11 @@ original tensor.
     Here the complement reads the same crossing edge under its native
     boundary identification. Write $P_R=\bigotimes_{v\in R}P_v$ and
     $T_R=\bigotimes_{v\in R}A_v$ for the original local projector and
-    physical maps. The physical coefficient matrix $M_u$ satisfies
+    physical maps. Then $P_R C_u=C_u$ and $C_uP_{R^c}^{\mathsf T}=C_u$. If the
+    local maps are regular $G$-injective, the physical coefficient matrix $M_u$
+    satisfies
     \begin{align}
-        P_R C_u & =C_u,                        & C_uP_{R^c}^{\mathsf T} & =C_u, &
-        M_u     & =T_R C_uT_{R^c}^{\mathsf T}.
+        M_u & =T_R C_uT_{R^c}^{\mathsf T}.
     \end{align}
     If the local maps are regular $G$-isometric, choose their derived
     positive product Gram factors $c_R,c_{R^c}$. For every finite coherent
@@ -319,11 +320,11 @@ original tensor.
     \leanok
     \uses{thm:peps_regular_physical_cut_transfer}
     Let $\rho\geq0$ have trace one, and suppose a rectangular physical map
-    $T$ and a positive scalar $c$ satisfy $T^\dagger T\rho=c\rho$.
+    $T$ and a positive scalar $c$ satisfy $T^\dagger T\rho=c\rho$. Suppose
+    also that $\rho$ has flat spectrum, $\rho^2=r^{-1}\rho$.
     Define $\widehat\rho=c^{-1}T\rho T^\dagger$. Then
     $\widehat\rho\geq0$, $\operatorname{tr}\widehat\rho=1$, and
-    $\operatorname{rank}\widehat\rho=\operatorname{rank}\rho$.
-    If $\rho^2=r^{-1}\rho$, then
+    $\operatorname{rank}\widehat\rho=\operatorname{rank}\rho$. Moreover,
     \begin{align}
         \widehat\rho^2  & =r^{-1}\widehat\rho, &
         S(\widehat\rho) & =\log r.

@@ -1188,9 +1188,8 @@
     \uses{def:mpdo,def:injective,def:is_sal,def:mpo_physical_trace_transfer,def:nt_cpsv}
     Let ${\cal K}$ be an injective MPO tensor satisfying saturation of the area law.
     Suppose that its physical-trace transfer is idempotent and that
-    its underlying tensor is normal. Then one can choose a single coherently
-    rephased, zero-weight-reparameterized inverse-map factorization with
-    nonnegative weights $(p_k)_k$ satisfying $\sum_kp_k=1$, positive
+    its underlying tensor is normal. Then there is a physical-sector
+    factorization with nonnegative weights $(p_k)_k$ satisfying $\sum_kp_k=1$, positive
     semidefinite neighboring operators $\eta_{k,h}$, and real functions
     $a,b$ on $I_*=\{k:p_k\ne0\}$. For all $k,h\in I_*$,
     \begin{align}
@@ -1207,8 +1206,7 @@
         p_k=0\ \text{or}\ p_h=0 & \implies \eta_{k,h}=0.
         \notag
     \end{align}
-    The incident-vanishing clause belongs to this chosen reparameterized and
-    rephased factorization, not to the unmodified inverse-map factors. This is the
+    This is the
     normal Case-I construction from
     \cite[Appendix~C.2, Case~I, Lemmas~C.4--C.5,
         lines~1374--1505]{Cirac2016MPDO_arXiv}; the incident-vanishing clause is the
@@ -1224,7 +1222,8 @@
     coherently rephased zero-weight-reparameterized inverse-map factorization,
     the active trace matrix admits the normalized rank-one factorization, and
     Lemma~\ref{thm:mpdo_rephased_zero_weight_incident_vanish} gives the final
-    incident-vanishing clause for the same factorization.
+    incident-vanishing clause for the same factorization; it need not hold for
+    the unmodified inverse-map factors.
 \end{proof}
 
 \begin{theorem}[All-sector normalized Case-I rank-one coefficients]
@@ -1280,7 +1279,7 @@
     \uses{thm:mpdo_active_trace_matrix_pow_two_eq}
     Under the hypotheses of
     Lemma~\ref{thm:mpdo_active_trace_matrix_pow_two_eq}, define the
-    rectangular trace-pairing matrices
+    rectangular trace-pairing matrices, for $k,h\in I_*$,
     \begin{align}
         L_{\beta,h} & =\tr\!\left((l_h)_\beta\right),
                     & Q_{k,\alpha}                    & =\tr\!\left((r_k)_\alpha\right).
