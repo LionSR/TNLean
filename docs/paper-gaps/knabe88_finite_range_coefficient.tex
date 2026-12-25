@@ -120,6 +120,24 @@ $\sum_s A_s=mH$ gives
 The coefficient is positive if $(R-1)^2<m\gamma$. For $R=2$ it is
 (\ref{eq:knabe88_finite_range_coefficient_nearest_neighbor_coefficient}).
 
+\section{Translation-invariant projections}
+
+The review states the criterion for an arbitrary translation-invariant,
+frustration-free nearest-neighbor projection Hamiltonian, not only for parent
+Hamiltonians \cite[lines~2194--2197]{Cirac2021Matrix}. Let $P$ be an orthogonal
+projection on $R$ consecutive sites of an arbitrary finite-dimensional local
+space. The window operators $A_s$ of its translates on the ring are the open
+Hamiltonian on $m+R-1$ sites tensored with the identity, so
+(\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) applies whenever
+the nonzero eigenvalues of that open Hamiltonian are at least $\gamma$. If
+$(R-1)^2<m\gamma$, all rings with $N\geq2m$ sites have the gap
+$(m\gamma-(R-1)^2)/(m-R+1)$ above the kernel, and all rings have one common
+positive gap. For $R=2$ and an open chain of $n=m+1>2$ sites the condition is
+$\gamma>1/(n-1)$, as printed. Frustration freeness is used only to identify the
+kernel with the ground space. The statements for parent Hamiltonians are the
+case in which $P$ is the projection onto the complement of the local ground
+space.
+
 \section{Open chains by zero padding}
 
 Let $R\geq1$, $m\geq R$, and $N\geq R$. On the Hilbert space of the
@@ -217,7 +235,12 @@ The threshold (\ref{eq:knabe88_finite_range_coefficient_knabe_threshold}) is due
 to Ref.~\cite{Knabe1988Energy}. The finite-range coefficient
 (\ref{eq:knabe88_finite_range_coefficient_finite_range_bound}) is derived here
 and proved in
-\leanid{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe}. It
+\leanid{ProjectionGeometry.quadraticForm_sum_projections_of_cyclic_knabe}. The
+gap for translation-invariant projections is
+\leanid{ManyBody.Interaction.exists_hasGapAboveKernel_translationInvariant_of_chainTranslates},
+and Knabe's criterion as printed in the review is
+\leanid{ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor}.
+The coefficient
 should not be attributed to Knabe, to the martingale argument of
 Ref.~\cite{Nachtergaele1996Spectral}, or to
 Refs.~\cite{PerezGarcia2007Matrix,Cirac2021Matrix}. The open-chain bound
