@@ -272,6 +272,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ClusterApproximationCoun
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.CommonMiddleMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExplicitClusterMPOSegments
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.ExteriorFactorMPO
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.IntervalMPOTransfer
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondCounterexample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.MPO.MiddleBondOne
