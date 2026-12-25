@@ -1363,3 +1363,44 @@ Lemma~\ref{thm:aklt_chain_ground_space_two} is necessary.
     the preceding theorem identifies their images with the ground sectors
     of the physical polynomial Hamiltonian.
 \end{proof}
+
+\begin{theorem}[Correlations between the ends of an open chain]
+    \label{thm:edge_correlation}
+    \lean{MPSTensor.boundaryExpectation,
+        MPSTensor.exists_tendsto_edgeCorrelation,
+        MPSTensor.ne_vecMulVec_of_forall_mul_eq_smul,
+        MPSTensor.aklt_exists_tendsto_edgeCorrelation_singlet}
+    \leanok
+    \uses{def:ground_space_map}
+    Let the words of length $L\ge1$ of $A$ span $\MN{D}$, and let $C\in\MN{D}$ be a boundary matrix
+    that is not of the form $uv^{\mathsf T}$.
+    \begin{enumerate}
+        \item There are Hermitian observables $O_1,O_2$ on $L$ sites such that their connected
+              correlation at the two ends of an open chain with state $\Gamma_N(C)$ converges to a
+              nonzero number as $N\to\infty$.
+        \item If matrices $X_g$ have no common invariant subspace except $0$ and $\C^D$, if $D\ge2$,
+              and if $X_gC=\chi_g\,CX_g$ with $C\neq0$, then $C$ is not of the form $uv^{\mathsf T}$.
+    \end{enumerate}
+    An open ground state that is invariant under a symmetry with an irreducible virtual
+    representation of dimension at least two therefore has correlations between its ends at every
+    distance. The singlet of the AKLT chain is the case $C=\Id$
+    \cite[Section~III.A]{Cirac2021Matrix}. The source calls this long-range entanglement between the
+    edges and gives no definition; statement~(1) is the precise form used here.
+\end{theorem}
+
+\begin{proof}\leanok
+    A change of gauge and scale of $A$ conjugates $C$ and does not change expectation values. Assume
+    therefore that $\mathbb E$ is trace preserving with a unique fixed point $\rho>0$, so that
+    $\mathbb E^n(X)\to\frac{\operatorname{tr}X}{\operatorname{tr}\rho}\rho$. With $R=C\rho C^\dagger$
+    the expectation of $O_2$ at the left end and $O_1$ at the right end converges to
+    $\operatorname{tr}\bigl(\mathbb E_{O_1}(C\,\mathbb E_{O_2}(\rho)\,C^\dagger)\bigr)/
+        \operatorname{tr}R$. Every linear map of $\MN{D}$ is of the form $\mathbb E_O$ with $O$ on
+    $L$ sites. Choose $\mathbb E_{O_2}(\rho)=Y$ and $\mathbb E_{O_1}(X)=M^\dagger X$, where
+    $M=\operatorname{tr}(R)\,CYC^\dagger-\operatorname{tr}(CYC^\dagger)\,R$. The connected
+    correlation is then $\operatorname{tr}(M^\dagger M)/(\operatorname{tr}R)^2$. If $M=0$ for every
+    $Y$, then all $CYC^\dagger$ are multiples of $R$, and $C$ has rank at most one. The connected
+    correlation is linear in each observable, so it is nonzero for some Hermitian pair.
+
+    For~(2), if $C=uv^{\mathsf T}\neq0$, then $X_gu$ is a multiple of $u$ for every $g$, so $\C u$ is
+    invariant, which contradicts $D\ge2$.
+\end{proof}

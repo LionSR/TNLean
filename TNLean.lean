@@ -29,6 +29,7 @@ public import TNLean.Algebra.ReducedProjectionSumGap
 public import TNLean.Algebra.RegionTensorCoordinates
 public import TNLean.Algebra.SpectralGapWindow
 public import TNLean.Algebra.TracePowers
+public import TNLean.Algebra.UniqueGroundState
 public import TNLean.MPS.AreaLaw.Approximation.GibbsStateMPO
 public import TNLean.MPS.AreaLaw.Approximation.MPSApproximation
 public import TNLean.MPS.AreaLaw.Approximation.StripApproximation
@@ -661,6 +662,7 @@ public import TNLean.MPS.Examples.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterAction
 public import TNLean.MPS.Examples.GHZCluster.GHZClusterLSymbol
+public import TNLean.MPS.Examples.GroupProjectorMPO
 public import TNLean.MPS.Examples.HardTruncationCutoff
 public import TNLean.MPS.Examples.IdentityPlusZString
 public import TNLean.MPS.Examples.IdentityPlusZString.BinaryConfigurationSign
@@ -1897,6 +1899,7 @@ public import TNLean.MPS.RFP.BellPairCIDObstruction
 public import TNLean.MPS.RFP.BoundaryClosure
 public import TNLean.MPS.RFP.CPSVCIDNotRFPExample
 public import TNLean.MPS.RFP.CPSVCanonicalForm
+public import TNLean.MPS.RFP.EdgeCorrelation
 public import TNLean.MPS.RFP.FlowLimit
 public import TNLean.MPS.RFP.GaugeBlockingCounterexample
 public import TNLean.MPS.RFP.MainTheorem
@@ -2119,6 +2122,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClass
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
+public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
 public import TNLean.MPS.Symmetry.OnSite.OnSiteSymmetry
 public import TNLean.MPS.Symmetry.OnSite.PhysicalCharacterTwist
@@ -2321,6 +2325,7 @@ public import TNLean.MPS.Transfer.Spectrum.PrimitiveOverlap
 public import TNLean.MPS.Transfer.Spectrum.QuantitativeGap
 public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapInjective
 public import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
+public import TNLean.Network.DependentBond.CommutingHamiltonianNetwork
 public import TNLean.Network.DependentBond.DependentBondCut
 public import TNLean.Network.DependentBond.DependentBondNetwork
 public import TNLean.Network.DependentBond.DependentDiagonalContraction
@@ -3274,6 +3279,7 @@ public import TNLean.PEPS.ParentHamiltonian.Torus.TorusFluxVacuumDensity
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusInsertedGraphNetwork
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeFluxHolonomy
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusNativeGInjectiveSupport
+public import TNLean.PEPS.ParentHamiltonian.Torus.TorusParentBlockSize
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusRegularRegionSupport
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorLocalGroundSpace
 public import TNLean.PEPS.ParentHamiltonian.Torus.TorusSectorSupport
