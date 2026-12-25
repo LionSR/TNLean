@@ -12,7 +12,6 @@ public import TNLean.MPS.CanonicalForm.Definitions
 public import TNLean.MPS.ParentHamiltonian.Commuting.AppendixBStructuralData
 public import TNLean.MPS.ParentHamiltonian.Commuting.Defs
 public import TNLean.MPS.ParentHamiltonian.Commuting.LocalSupport
-import TNLean.MPS.RFP.AppendixBChainCommutation
 import TNLean.MPS.RFP.VirtualBondProjector
 import QICLean.Kraus.BlockingTransfer
 import TNLean.Algebra.InstanceShortcuts

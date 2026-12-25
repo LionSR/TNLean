@@ -175,13 +175,11 @@
 \begin{lemma}[Commuting terms on periodic chains]
     \label{thm:appendixB_adjacent_chain_commutation}
     \lean{MPSTensor.isNNCPH_of_hasOverlappingTwoSiteCommutation}
-    \lean{MPSTensor.AppendixBStructuralData.isNNCPH}
     \leanok
-    \uses{def:overlapping_two_site_supports,def:is_nncph,thm:appendixB_overlapping_two_site_commutation}
+    \uses{def:overlapping_two_site_supports,def:is_nncph}
     If the two placements of $q_2(A)$ on three sites commute, then the translated
     two-site parent interactions of $A$ commute pairwise on every periodic chain
-    of length $N>2$. In particular, this holds for every tensor in structural
-    form.
+    of length $N>2$.
 \end{lemma}
 
 \begin{proof}
@@ -192,25 +190,7 @@
     Lemma~\ref{thm:three_site_commutator_chain_transport} carries it to every
     adjacent pair on the chain. By
     Lemma~\ref{lem:nncph_from_adjacent_two_site_commutation}, commutation of
-    adjacent terms implies pairwise commutation. For a tensor in structural form,
-    apply Lemma~\ref{thm:appendixB_overlapping_two_site_commutation}.
-\end{proof}
-
-\begin{lemma}[Left-canonical RFP commutation]
-    \label{thm:left_canonical_rfp_chain_commutation}
-    \lean{MPSTensor.rfp_implies_nncph_of_leftCanonical}
-    \leanok
-    \uses{thm:appendixB_adjacent_chain_commutation}
-    A normal left-canonical renormalization fixed-point tensor of nonzero
-    virtual dimension has pairwise
-    commuting length-two parent interactions on every periodic chain of length
-    $N>2$. Lemma~\ref{thm:rfp_implies_nncph} removes the left-canonical hypothesis.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Such a tensor has a structural form, so
-    Lemma~\ref{thm:appendixB_adjacent_chain_commutation} applies.
+    adjacent terms implies pairwise commutation.
 \end{proof}
 
 \begin{definition}[Three-site ground-space projector and tripartite parent interaction]

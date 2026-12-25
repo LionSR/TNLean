@@ -41,13 +41,10 @@
     \label{lem:rfp_parent_gauge_invariance}
     \lean{MPTensor.GaugeEquiv.isTransferIdempotent_iff}
     \lean{MPTensor.GaugeEquiv.parentInteraction_eq}
-    \lean{MPTensor.GaugeEquiv.parentRingInteraction_eq}
-    \lean{MPTensor.GaugeEquiv.isNNCPH}
     \leanok
     \uses{def:gauge_equiv,def:mps_transfer_idempotence,def:parent_interaction}
     A virtual similarity preserves transfer idempotence. It also preserves
-    every local MPS space, so the canonical parent interaction and all its
-    translated local terms are unchanged.
+    every local MPS space, so the canonical parent interaction is unchanged.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -58,66 +55,7 @@
     then conjugation by $X$ gives the same relation for $B$. Hence transfer
     idempotence is invariant under the similarity. At every length $L$, the
     two tensors have the same local MPS space, so $G_L(A)=G_L(B)$ and
-    $h_i^{(N)}(A)=h_i^{(N)}(B)$. The parent-interaction identities and the
-    commutation equations follow.
-\end{proof}
-
-\begin{lemma}[Renormalization fixed points have commuting nearest-neighbor local terms]\label{thm:rfp_implies_nncph}
-    \lean{MPSTensor.rfp_implies_nncph}
-    \leanok
-    \uses{def:mps_transfer_idempotence,def:is_nncph,def:nt_cpsv}
-    If $A$ has nonzero virtual dimension, is a normal tensor in the sense of
-    \cite{Cirac2016MPDO_arXiv}, and is a renormalization fixed point, then for
-    every chain length $N>2$ the two-site local terms commute. This theorem
-    records the commutation part of the nearest-neighbor source condition, not
-    the ground-space spanning part.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpsv_normal_tp_gauge,lem:rfp_parent_gauge_invariance,thm:left_canonical_rfp_chain_commutation,thm:gauge_invariance_normal}
-    Because the normal-tensor normalization fixes the transfer spectral radius
-    at one, passing to the trace-preserving gauge of $A$ is a pure similarity.
-    Similarity preserves the physical blocking relation and the local MPS
-    spaces, hence also the canonical parent interactions. In the
-    trace-preserving gauge, the Appendix~B virtual-bond projectors give
-    $h_0^{(3)}h_1^{(3)} =h_1^{(3)}h_0^{(3)}$.
-    Cyclic translation gives, for every $N>2$ and every site $i$,
-    $h_i^{(N)}h_{i+1}^{(N)} =h_{i+1}^{(N)}h_i^{(N)}$.
-    For every pair $i,j$ whose two-site supports are disjoint, locality gives
-    $h_i^{(N)}h_j^{(N)} =h_j^{(N)}h_i^{(N)}$.
-    These cases exhaust all pairs of two-site terms on the periodic chain.
-    Conjugating the parent interactions back proves the claim.
-\end{proof}
-
-\begin{lemma}[Nearest-neighbor parent ground spaces for a single normal RFP tensor]%
-    \label{thm:rfp_single_normal_nncph_ground_spaces}
-    \lean{MPSTensor.rfp_hasParentHamiltonianGroundSpaceSpanning_single}
-    \lean{MPSTensor.rfp_implies_hasNNCPHGroundSpaces_single}
-    \leanok
-    \uses{def:mps_transfer_idempotence,def:nt_cpsv,def:parent_hamiltonian_ground_space_spanning,def:has_nncph_ground_spaces}
-    Let $A$ have positive bond dimension and be a normal renormalization
-    fixed-point tensor in the sense of \cite{Cirac2016MPDO_arXiv}. If the
-    canonical-form tensor consists of the single normal sector $A$, then for
-    every $N>2$,
-    $\ker H_2^{(N)}(A) =\spn\bigl\{V^{(N)}(A)\bigr\}$.
-    Its translated two-site interactions also commute and annihilate
-    $V^{(N)}(A)$. Hence the singleton family satisfies the all-chain
-    nearest-neighbor commuting parent-Hamiltonian ground-space condition.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:cpsv_normal_eventually_injective,thm:rfp_nt_injective,thm:parent_hamiltonian_kernel_eq_chain_ground_space,thm:chain_ground_space_eq_mpv_blk,lem:bnt_span_eq_sum_mpv_submodules,thm:rfp_implies_nncph}
-    Spectral normality gives eventual block injectivity. The fixed-point
-    equation then implies that the one-site matrices already span the full
-    matrix algebra. Thus $A$ is injective. For $N>2$, the finite-volume kernel
-    identity and injective periodic-chain theorem give
-    \begin{align}
-        \ker H_2^{(N)}(A)
-         & =\mathcal G_{N,2}(A) =\spn\bigl\{V^{(N)}(A)\bigr\}. \notag
-    \end{align}
-    The span of the matrix product vectors of the singleton family is the last
-    space in this equality. Lemma~\ref{thm:rfp_implies_nncph}
-    gives commutation on every chain of length greater than two.
+    the projectors onto the orthogonal complements agree.
 \end{proof}
 
 \begin{lemma}[Commuting nearest-neighbor terms for distinct multiplicity-one RFP sectors]%
