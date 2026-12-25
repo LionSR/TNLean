@@ -14,14 +14,10 @@
     Let $R$ be a region of a finite graph with regular virtual bonds,
     and number its $n+1$ boundary edges. Write $T_R$ for the
     open-region contraction and $U$ for the normalized invariant-boundary
-    embedding. Define
-    \[
-        H_R=-\log\bigl((T_RU)^\dagger T_RU\bigr).
-    \]
-    In the picture the complement of the blue region $R$ is not connected; the boundary edges are red. With the $n+1$ regular bonds on the thick lines at $T_R$ and their
-    $n$ relative labels on the thin ones, maps being composed from right to left,
+    embedding. With the $n+1$ regular bonds on the thick lines and their
+    $n$ relative labels on the thin ones, define $H_R$ by
     \begin{tnmath}
-        \[ \tn[lattice, closed, gap=1.3]{ : region, blue, label=none \on (2,2)..(4,2), (2,2)..(2,4), (4,2)..(4,4), (2,4)..(4,4) \\ \sites{5}{5} \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,4)--(x,5) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..4 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..4 \\ \wire (3,2)--(3,3)--(3,4) : red, heavy \\ \wire (2,3)--(3,3)--(4,3) : red, heavy }
+        \[ \tn[lattice, closed, gap=1.3]{ R : region, blue, label=left \on (2,2)..(4,2), (2,2)..(2,4), (4,2)..(4,4), (2,4)..(4,4) \\ \sites{5}{5} \\ \wire (x,1)--(x,2) : red, heavy \for x=2..4 \\ \wire (x,4)--(x,5) : red, heavy \for x=2..4 \\ \wire (1,y)--(2,y) : red, heavy \for y=2..4 \\ \wire (4,y)--(5,y) : red, heavy \for y=2..4 \\ \wire (3,2)--(3,3)--(3,4) : red, heavy \\ \wire (2,3)--(3,3)--(4,3) : red, heavy }
             \qquad\quad e^{-H_R}=\tn{ U^\dagger & T_R^\dagger & T_R & U } \]
     \end{tnmath}
 \end{definition}
@@ -35,14 +31,12 @@
     Suppose the induced graph on $R$ is connected and each site tensor is
     regular $G$-injective. If $R$ has at least one boundary edge, then
     $H_R$ is Hermitian and
-    \[
-        T_R^\dagger T_R=Ue^{-H_R}U^\dagger.
-    \]
-    The complement need not be connected. This gives a finite supported
-    Gibbs representation; spatial decay of the interactions in $H_R$
-    remains a separate condition in the boundary-Hamiltonian conjecture
-    of \cite{Cirac2019OpenProblems}.
-    The regular virtual-space restriction and the broader source scope are recorded in
+    \begin{tnmath}
+        \[ \tn{ T_R^\dagger & T_R } = \tn{ U & e^{-H_R} & U^\dagger }\,. \]
+    \end{tnmath}
+    The complement need not be connected. The spatial decay of the
+    interactions in $H_R$ is a further condition in the conjecture
+    of \cite{Cirac2019OpenProblems}. On the scope see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 

@@ -9,10 +9,7 @@
     \lean{TNLean.PEPS.regularTwoCycleConjugation}
     \leanok
     For distinct indices $e_0,e_1$ in a family of group labels $z$, let
-    $\Phi$ retain every label except $z_{e_1}$ and replace that label by
-    $z_{e_0}z_{e_1}z_{e_0}^{-1}$. Its inverse replaces $z_{e_1}$ by
-    $z_{e_0}^{-1}z_{e_1}z_{e_0}$.
-    On these two labels,
+    $\Phi$ retain every label except $z_{e_1}$, and
     \begin{tnmath}
         \[ \Phi=\circuit{ |z_{e_0}\rangle & \bullet & |z_{e_0}\rangle \\ |z_{e_1}\rangle & z_{e_0}\,\cdot\,z_{e_0}^{-1} : op, yellow & |z_{e_0}z_{e_1}z_{e_0}^{-1}\rangle }\,,\qquad
             \Phi^{-1}=\circuit{ |z_{e_0}\rangle & \bullet & |z_{e_0}\rangle \\ |z_{e_1}\rangle & z_{e_0}^{-1}\,\cdot\,z_{e_0} : op, yellow & |z_{e_0}^{-1}z_{e_1}z_{e_0}\rangle }\,. \]
@@ -58,12 +55,10 @@
         \[ W\ \graph[gap=2.7]{ \spanning \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ h : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites }
             \;=\; \graph[gap=2.7]{ \spanning \\ g : left, blue \wire (0,0), (0,1) : blue, heavy, > \\ ghg^{-1} : left, blue \wire (1,0), (1,1) : blue, heavy, > \\ \sixsites }\,. \]
     \end{tnmath}
-    All other cycle operators and all boundary data are retained. These are
-    original-spin contractions. The braid of two fluxes on the torus is
+    The braid of two fluxes on the torus is
     Lemma~\ref{thm:peps_torus_swept_physical_route_measurement}.
 \end{lemma}
 \begin{proof}\leanok
-    Controlled conjugation is equivariant under the common root conjugation.
-    The general physical cycle-permutation theorem therefore applies to the
-    same $\Phi$ for every residual assignment and boundary column.
+    Controlled conjugation is equivariant under the common root conjugation;
+    apply Lemma~\ref{thm:peps_regular_cycle_permutation_physical}.
 \end{proof}

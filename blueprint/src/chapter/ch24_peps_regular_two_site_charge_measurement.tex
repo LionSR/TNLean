@@ -15,13 +15,13 @@
     \[
         G^I\times G^J\simeq(G\times G)\times(G^{I_0}\times G^{J_0}).
     \]
-    If $\iota_I(k,\theta_I)$ inserts $k$ at the shared leg, the canonical
-    charged column is
-    \[
-        C_{\chi,p,\theta}(\alpha,\beta)=\sum_{k\in G}\chi(pk)
-        P_I(\alpha,\iota_I(k,\theta_I))P_J(\beta,\iota_J(k,\theta_J)).
-    \]
-    Here $P_I,P_J$ are the local regular averaging projectors.
+    With $P_I,P_J$ the local regular averaging projectors and
+    $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$ on the shared bond, the
+    canonical charged column is
+    \begin{tnmath}
+        \[ C_{\chi,p,\theta}(\alpha,\beta)= \tn{ P_I : up[heavy]=\alpha, left[heavy]=\theta_I & D_{\chi,p} & P_J : up[heavy]=\beta, right[heavy]=\theta_J }\,. \]
+    \end{tnmath}
+    Write $\iota_I(k,\theta_I)$ for the labels with $k$ inserted at the shared leg.
     \lean{TNLean.PEPS.regularSharedLegEquiv,TNLean.PEPS.regularTwoSiteChargeColumn}
     \uses{def:peps_regular_site_gram}
     \leanok
@@ -85,15 +85,8 @@
 \begin{definition}[Original physical charged column]
     \label{def:peps_regular_two_site_physical_charge_column}
     For local tensors $a:G^I\to\mathcal H_A$ and $b:G^J\to\mathcal H_B$, define
-    \[
-        F_{\chi,p,\theta}(s,t)=\sum_{k\in G}\chi(pk)
-        a(\iota_I(k,\theta_I),s)b(\iota_J(k,\theta_J),t).
-    \]
-    This is the contraction of the two original physical tensors along the
-    character-weighted shared bond. With $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$ on the shared bond,
     \begin{tnmath}
-        \[ C_{\chi,p,\theta}= \tn{ P_I : up[heavy], left[heavy]=\theta_I & D_{\chi,p} & P_J : up[heavy], right[heavy]=\theta_J }\,,\qquad
-            F_{\chi,p,\theta}= \tn{ a : up, left[heavy]=\theta_I & D_{\chi,p} & b : up, right[heavy]=\theta_J }\,. \]
+        \[ F_{\chi,p,\theta}(s,t)= \tn{ a : up=s, left[heavy]=\theta_I & D_{\chi,p} & b : up=t, right[heavy]=\theta_J }\,. \]
     \end{tnmath}
     \lean{TNLean.PEPS.regularTwoSitePhysicalChargeColumn}
     \uses{def:peps_regular_two_site_charge_coordinates}
@@ -105,19 +98,14 @@
     Assume the two original site maps are regular $G$-isometric, with their positive
     local isometry factors. Their product $T$ satisfies
     $F_{\chi,p,\theta}=T C_{\chi,p,\theta}$. There is a positive Hermitian projection
-    $Q_\chi$ on $\mathcal H_A\otimes\mathcal H_B$, chosen before all $p,\theta$, such that
-    \[
-        Q_\chi T=T\widehat D_\chi,
-        \qquad Q_\chi F_{\chi,p,\theta}=F_{\chi,p,\theta}.
-    \]
+    $Q_\chi$ on $\mathcal H_A\otimes\mathcal H_B$, chosen before all $p,\theta$, such that $Q_\chi T=T\widehat D_\chi$ and
     \begin{tnmath}
         \[ \tn{ Q_\chi : wide=3, up_{1,3}, up_2=none, down_2=none \\ a : up, left[heavy]=\theta_I & D_{\chi,p} & b : up, right[heavy]=\theta_J } = \tn{ a : up, left[heavy]=\theta_I & D_{\chi,p} & b : up, right[heavy]=\theta_J }\,. \]
     \end{tnmath}
     For a selected irreducible unitary character $\chi$, the pair
     $(Q_\chi,I-Q_\chi)$ is a complete projective measurement. It has eigenvalue
     zero on every $F_{\psi,p,\theta}$ for an inequivalent irreducible character
-    $\psi$. Positivity, completeness, and the physical coefficient identities are
-    derived from the original local isometry assumptions.
+    $\psi$.
     \lean{TNLean.PEPS.exists_physicalProjectionFamily,TNLean.PEPS.regularTwoSitePhysicalChargeColumn_eq_image,TNLean.PEPS.exists_regularTwoSitePhysicalChargeProjector,TNLean.PEPS.exists_regularTwoSitePhysicalChargeMeasurement}
     \uses{thm:peps_regular_two_site_charge_detector,def:peps_regular_two_site_physical_charge_column}
     \leanok
@@ -129,11 +117,9 @@
     physical directions.
 \end{proof}
 
-These are auxiliary finite-leg identities for the charge detection argument in
-SCP10, lines 2464--2486. No nonvanishing assertion is made when a site has no
-remaining boundary leg. The detector on every edge of a torus is
+Compare the charge detection argument in
+SCP10, lines 2464--2486. The detector on every edge of a torus is
 Lemma~\ref{thm:peps_torus_edge_physical_charge_measurement}.
-
 
 \begin{lemma}[Nonzero original two-site charge columns]
     \label{thm:peps_regular_two_site_charge_nonzero}
@@ -145,9 +131,7 @@ Lemma~\ref{thm:peps_torus_edge_physical_charge_measurement}.
     Thus $\chi(1)\ne0$ implies that every canonical charged column is nonzero.
     For regular $G$-injective original physical site maps, the physical
     charged columns are also nonzero for every internal and boundary label.
-    For every regular irreducible charge label, the condition
-    $\chi(1)\ne0$ follows from the positive dimension of its irreducible
-    representative and need not be assumed separately.
+    For an irreducible character, $\chi(1)>0$ is the dimension.
     \lean{TNLean.PEPS.regularTwoSiteChargeColumn_diagonal,TNLean.PEPS.regularTwoSiteChargeColumn_ne_zero,TNLean.PEPS.regularTwoSitePhysicalChargeColumn_ne_zero,
         TNLean.PEPS.regularTwoSitePhysicalChargeColumn_ne_zero_of_mem_regularChargeLabels}
     \uses{thm:peps_regular_two_site_charge_expansion,def:peps_regular_two_site_physical_charge_column,thm:peps_regular_charge_labels}
