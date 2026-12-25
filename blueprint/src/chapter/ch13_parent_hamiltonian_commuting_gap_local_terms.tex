@@ -164,6 +164,29 @@
     \end{align*}
 \end{proof}
 
+\begin{theorem}[Ground states as projected product states]
+    \label{thm:commuting_terms_projected_product_states}
+    \lean{ManyBody.Interaction.regionGroundProjection_univ_eq_noncommProd,
+        ManyBody.Interaction.span_range_regionGroundProjection_mulVec_productVector,
+        ManyBody.Interaction.exists_regionGroundProjection_mulVec_productVector_eq_smul}
+    \leanok
+    \cite[Section~II.E]{Cirac2021Matrix}. Let $H=\sum_ih_i$ be a Hamiltonian on finitely many sites
+    whose terms are commuting projections. The projection onto $\ker H$ is the product of the local
+    projections,
+    \begin{align*}
+        P=\prod_i(1-h_i).
+    \end{align*}
+    The vectors $P\bigl(\bigotimes_v\ket{\varphi_v}\bigr)$ span $\ker H$. If $\ker H$ is spanned by one
+    vector $\psi\ne0$, there are $\ket{\varphi_v}$ and $c\ne0$ with
+    $P\bigl(\bigotimes_v\ket{\varphi_v}\bigr)=c\psi$.
+\end{theorem}
+\begin{proof}\leanok
+    Let $Q=\prod_i(1-h_i)$. Since $h_iP=0$ and $P$ is Hermitian, $P(1-h_i)=P$ and $PQ=P$. The factors
+    commute, so $h_iQ=0$ for every $i$; the range of $Q$ lies in $\ker H$ and $PQ=Q$. The product
+    vectors contain a basis, so their images under $P$ span the range of $P$. If this space has
+    dimension one, one of the images is not zero.
+\end{proof}
+
 \begin{lemma}[Overlap reduction for commuting local terms]
     \label{lem:commuting_parent_ham_overlap_reduction}
     \lean{MPSTensor.isCommutingParentHam_of_cyclicWindowsOverlap_commute}
