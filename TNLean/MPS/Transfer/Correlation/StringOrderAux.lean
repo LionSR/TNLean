@@ -33,9 +33,6 @@ normalization of gauge-phase intertwiners to unitary form.
 
 * `twistedTransfer_eigenvalue_norm_le_one` — the twisted eigenvalue bound
 * `twistedTransfer_modulus_one_implies_gaugePhase_of_irreducible` — peripheral rigidity
-* `Kraus.mapLM_tpGauge_eq_similarityMap` — similarity transform of the transfer map
-* `Kraus.isPrimitive_mapLM_tpGauge_iff` — invariance of primitivity under the
-  Perron gauge
 * `virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible` — normalization of a gauge-phase
   intertwiner to a unitary
 
