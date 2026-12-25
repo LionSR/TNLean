@@ -30,12 +30,8 @@
     word is $D_m^{\dagger}\cdots D_0^{\dagger}F_m\cdots F_0$. If operators
     $A_0,\ldots,A_{n-1}$, vectors $v_0,\ldots,v_n$ and scalars
     $c_0,\ldots,c_{n-1}$ satisfy $A_rv_r=c_rv_{r+1}$ for $0\le r<n$, then
-    \begin{align}
-        A_{n-1}\cdots A_0v_0
-         & =\left(\prod_{r=0}^{n-1}c_r\right)v_n.
-        \label{eq:mpug_detector_conditional_transport}
-    \end{align}
-    Applied to a detector word, the product contains the scalars of the undo
+    $A_{n-1}\cdots A_0v_0=\bigl(\prod_{r=0}^{n-1}c_r\bigr)v_n$.
+    For a detector word, the product contains the scalars of the undo
     steps as well as those of the forward steps.
 \end{lemma}
 
@@ -69,12 +65,10 @@
 
 \begin{proof}\leanok
     \uses{lem:mpug_detector_endpoint_circuit,lem:mpug_detector_clock_tensor}
-    Every indicated interval has a single entry boundary, including the
-    intervals starting at cell zero, since an exterior cell remains before
-    the periodic wraparound. The retained circuit therefore equals its
-    explicitly dressed tensor interval. Substituting these identities in
-    the complete word gives (\ref{eq:mpug_detector_clock_tensor}).
-    Taking its inner product with a normalized state gives $-1$.
+    Every indicated interval has a single entry boundary, also those starting at cell zero, since an exterior cell remains before
+    the periodic wraparound. By Lemma~\ref{lem:mpug_detector_endpoint_circuit} the retained circuit is the
+    dressed tensor interval, so the
+    word is (\ref{eq:mpug_detector_clock_tensor}), with expectation $-1$ in every normalized state.
 \end{proof}
 
 \begin{lemma}[The even cyclic clock and shift obstruction]
@@ -100,24 +94,21 @@
     Choose the shift convention $w^{-1}uw=\zeta u$.
     On a chain of $N>2m+2$ even--odd cells, use intervals
     $T(a,b)=w_{(a,\mathrm{even})}\prod_{s\in[a,b]\times\{\mathrm{even},\mathrm{odd}\}}u_s$.
-    The complete chronological tensor word of
+    The chronological tensor word of
     (\ref{eq:mpug_detector_spatial_word}) is
     \begin{align}
         D_m & =\zeta^{\binom m2}\mathbf 1=-\mathbf 1.
         \label{eq:mpug_detector_clock_tensor}
     \end{align}
-    Every site of the finite chain is included in this operator identity.
 \end{lemma}
 
 \begin{proof}\leanok
-    Clock phases are periodic modulo $m$, and direct conjugation gives
-    $w^{-1}uw=\zeta u$. At each odd site the dressing is the identity, so
+    At each odd site the dressing is the identity, so
     the local interval word cancels. At an even site $1\leq r\leq m$,
     (\ref{eq:mpug_detector_spatial_factors}) gives the scalar
-    $\zeta^{r-1}$; every other factor is the identity.
-    Multiplicativity of tensor products therefore gives
-    $D_m=\zeta^{\binom m2}\mathbf 1$.
-    Since $\zeta^m=1$ and $\zeta^j=-1$, the even-order reduction gives
+    $\zeta^{r-1}$; every other factor is the identity. Hence
+    $D_m=\zeta^{\binom m2}\mathbf 1$, and
+    since $\zeta^m=1$ and $\zeta^j=-1$, this is
     (\ref{eq:mpug_detector_clock_tensor}).
 \end{proof}
 
@@ -149,25 +140,21 @@
     nominal pair lies in a chosen set $S$ of cells. If $a\in S$ is the unique entry boundary,
     meaning that the predecessor of $k\in S$ is in $S$ exactly when $k\ne a$,
     the retained circuit is
-    \begin{align}
-        T(S) & =w_{(a,\mathrm{even})}\prod_{s\in S\times\{\mathrm{even},\mathrm{odd}\}}u_s.
-        \label{eq:mpug_endpoint_circuit_interval}
-    \end{align}
-    For three consecutive cells, the even site of a cell drawn first, this is
+    $T(S)=w_{(a,\mathrm{even})}\prod_{s\in S\times\{\mathrm{even},\mathrm{odd}\}}u_s$;
+    for three consecutive cells, the even site of a cell drawn first,
     \begin{tnmath}
         \[ \tn{ | & \mathbf 1\otimes w^\dagger & & \mathbf 1\otimes w^\dagger & & | \\ wu\otimes u & & wu\otimes u & & wu\otimes u & }
-            = \tn{ wu & u & u & u & u & u }, \]
+            = \tn{ wu & u & u & u & u & u }. \]
     \end{tnmath}
     A nonwrapping interval $[a,b]$ of cells has this entry-boundary
     property whenever $0<a$ or $b+1<N$, so that an exterior cell remains.
 \end{lemma}
 
 \begin{proof}\leanok
-    The two matchings partition the sites, so gates in each layer have
-    disjoint nominal pairs. Multiplication of their one-site factors gives
+    The two matchings partition the sites, and the one-site factors multiply to
     $w^{\dagger}wu=u$ on every even site and $u$ on every odd site.
-    After deletion, this cancellation occurs on the even sites whose
-    predecessors remain in $S$. The sole uncanceled factor is $w$ at $a$.
+    After deletion, this cancellation remains on the even sites whose
+    predecessors are in $S$; the only factor left over is $w$ at $a$.
 \end{proof}
 
 \begin{lemma}[Spatial factors of the chronological detector]
@@ -194,8 +181,6 @@
         \label{eq:mpug_detector_spatial_factors}
     \end{align}
     If $m=2j$ and $c^{2j}=1$, the last product is $c^j$.
-    This is an identity for the specified interval word; it imposes no
-    hypothesis on a reference state or on the value of the full detector.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -264,7 +249,6 @@
     six-factor order-two word of the finite-group detector in
     \cite[Section~V]{GarreRubioSchuch2024DomainWall}, with the truncations
     applied in increasing index order and the cut order printed there.
-    The identity concerns the explicitly defined interval operators.
     On one site from each of the six cuts, in the order
     $a_0,a_2,a_1,b_0,b_2,b_1$, it is
     \begin{tnmath}
@@ -280,12 +264,11 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_onsite_truncation_commutator,thm:mpug_truncation_detector_endpoint_dependence}
-    Multiply the six tensor products site by site. At $a_1$, the local
-    product is $XX(ZX)^{\dagger}X(ZX)X=-\mathbf 1$.
-    At $a_0$ it is $(ZX)^{\dagger}(ZX)=\mathbf 1$, and at $a_2$ it is
+    Multiply site by site. At $a_1$ the
+    product is $XX(ZX)^{\dagger}X(ZX)X=-\mathbf 1$,
+    at $a_0$ it is $(ZX)^{\dagger}(ZX)=\mathbf 1$, and at $a_2$ it is
     $X(ZX)^{\dagger}(ZX)X=\mathbf 1$. Elsewhere the factors are powers of
-    $X$, and the forward and backward interval coverage multiplicities agree.
-    Consequently every other factor is the identity, proving
+    $X$, with as many forward as backward intervals. This proves
     (\ref{eq:mpug_finite_detector_sign}).
 \end{proof}
 
@@ -332,8 +315,8 @@
 
 \begin{proof}\leanok
     \uses{thm:mpug_permuted_block_l_symbol_spec,thm:mpug_domain_wall_pentagon}
-    The reduction property of the action tensors pulls fusion tensors across
-    sufficiently long pure buffers of $A_{gx}$ and $A_x$, replacing each
+    By the reduction property the fusion tensors pass
+    sufficiently long pure buffers of $A_{gx}$ and $A_x$, which replaces each
     composition $\mathcal A_{g_1}\circ\mathcal A_{g_2}$ on a buffered window
     separating $A_y$ and $A_z$ by $(L(y;g_1,g_2)/L(z;g_1,g_2))\,\mathcal A_{g_1g_2}$.
     Since $U_1=\mathbf 1$ and $F$ is normal, $F_1$ has bond dimension one and
@@ -440,8 +423,7 @@
     and its expectation in $\psi_{A_x}$ equals
     $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\|\psi_{A_x}\|^2$. In particular,
     taking $m=2$ ($g^2=1$) gives an unconditional six-operator $\mathbb Z_2$
-    anomaly detector. No endpoint-calibration, separating-left-inverse, or
-    domain-wall-family hypothesis is required
+    anomaly detector. See
     \cite{gap:gs24_truncation_detector_endpoint_dependence}.
 \end{theorem}
 
@@ -494,8 +476,7 @@
     acts on $\psi_{A_x}$ by $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}$
     (with expectation $(\prod_{r=0}^{m-1}\omega(g,g^r,g))^{-1}\|\psi_{A_x}\|^2$,
     and a six-operator $\mathbb Z_2$ specialization at $m=2$) once $K\ge K_0$
-    and $b\ge B_0+mK$, with no additional endpoint-identification or unitarity
-    hypotheses.
+    and $b\ge B_0+mK$.
 \end{corollary}
 
 \begin{proof}\leanok
@@ -504,8 +485,7 @@
     dimensions of $F_g$ with the physical dimension $d$, so the source
     triangles $Y_2,Y_1$ define one-site string endpoints whose string operator
     coincides entrywise with the placed truncated-symmetry interval.
-    Lemma~\ref{thm:mpug_truncated_symmetry_unitary} implies that every placed
-    truncated-symmetry interval is unitary on the periodic chain. Applying
-    Theorem~\ref{thm:mpug_detector_line2108_unconditional} then yields the
-    eigenvalue, expectation, and $m=2$ $\mathbb Z_2$ identities directly.
+    By Lemma~\ref{thm:mpug_truncated_symmetry_unitary} every placed
+    truncated-symmetry interval is unitary on the periodic chain. Apply
+    Theorem~\ref{thm:mpug_detector_line2108_unconditional}.
 \end{proof}
