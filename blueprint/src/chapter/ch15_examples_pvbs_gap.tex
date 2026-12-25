@@ -944,6 +944,12 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \begin{proof}
     \leanok
     \uses{lem:pvbs_multi_local_and_conservation}
+    Dividing a zero-energy vector by the weight $w_{\vec q,\eta}$ turns the
+    condition at each bond into invariance under exchanging the two neighbouring
+    labels. The ground space therefore consists of the functions constant on
+    orbits of site permutations, except that an orbit with a repeated species
+    carries only the value zero.
+
     For any configuration $\sigma$ and adjacent bond $(k,k+1)$ with
     $\sigma_k\ne\sigma_{k+1}$, let $\tau=\tau_{k,k+1}$. Transposing sites $k$
     and $k+1$ changes the geometric factor by $\tilde q_{\sigma_{k+1}}/\tilde q_{\sigma_k}$
@@ -1085,6 +1091,11 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \begin{proof}
     \leanok
     \uses{lem:pvbs_multi_local_and_conservation,lem:pvbs_cyclic_geometry}
+    Two adjacent particles of different species, in the symmetric combination,
+    have zero energy on the bond between them. The pair thus pays only for its two
+    outer bonds, which cost $1$ in total. This is less than twice the bound for
+    one particle when $|c|$ is far from $1$.
+
     Write $s_{12}=\ket{1,2,0,\ldots,0}$, $s_{21}=\ket{2,1,0,\ldots,0}$, and
     $u=s_{12}+s_{21}$, so $\varphi_{n,N}=u/\sqrt2$. Since $s_{12}\ne s_{21}$
     are orthonormal basis vectors each carrying two particles,
@@ -1348,10 +1359,11 @@ dichotomy.
     bounds the first three by the sums over $x<L$, $i\in A$, and $j\in C$ of
     $|q_iq_j|^{2x}$ times
     \begin{align}
-        Z_L(A\setminus\{i\})Z_L(C\setminus\{j\})
+         & Z_L(A\setminus\{i\})Z_L(C\setminus\{j\})
         +s_L(A\setminus\{i\})Z_L(C\setminus\{j\})
         +Z_L(A\setminus\{i\})s_L(C\setminus\{j\})
-         & \le Z_{L+1}(A\setminus\{i\})Z_{L+1}(C\setminus\{j\}).
+        \notag \\
+         & \qquad\le Z_{L+1}(A\setminus\{i\})Z_{L+1}(C\setminus\{j\}).
         \notag
     \end{align}
 \end{proof}
@@ -1544,6 +1556,13 @@ dichotomy.
 \begin{proof}
     \leanok
     \uses{thm:pvbs_multi_open_ground_space,thm:pvbs_multi_partition_identities,thm:pvbs_multi_decoupling,def:pvbs_multi_active_subspaces,lem:pvbs_multi_suffix_norm}
+    All operators involved preserve the number of particles of each species, so
+    the overlap is estimated in each such sector. A species is localized at the
+    right or the left end according to $|q_a|>1$ or $|q_a|<1$, and any
+    configuration placing it at the wrong side of the overlap region costs a factor
+    $r(\vec q)^{2\ell}$. What remains factorizes, and the orthogonality to
+    $\Psi_{K+\ell+1}(S)$ cancels it.
+
     By Theorem~\ref{thm:pvbs_multi_open_ground_space}, $\mathcal U_{K+\ell}$ is
     orthogonally spanned by $\Psi_{K+\ell}(S)\otimes\ket{0}$ and
     $\Psi_{K+\ell}(S)\otimes\ket{a}$ ($S\subseteq\{1,\ldots,n\}$,
@@ -1714,6 +1733,11 @@ dichotomy.
 \begin{proof}
     \leanok
     \uses{lem:pvbs_multi_local_and_conservation,thm:pvbs_multi_dispersions_and_critical,thm:pvbs_multi_sector_martingale,def:pvbs_multi_filtration,lem:pvbs_projection_support_energy,thm:nachtergaele_c1_c3_full_range_norm_gap}
+    For nonzero parameters the gap follows from the martingale criterion, whose
+    overlap condition is Theorem~\ref{thm:pvbs_multi_sector_martingale}. Species
+    with $q_i=0$ do not move, so they either cost energy at least one or drop out,
+    which leaves a chain with nonzero parameters only.
+
     Part~(1) follows immediately from evaluating every nearest-neighbour term
     on $\ket{0\cdots0}$ via (\ref{eq:pvbs_multi_local_step}), and part~(2) is a
     direct substitution of $q_b=0$ or $q_a=0$ into
@@ -1946,6 +1970,13 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{lemma}
 \begin{proof}
     \leanok
+    The closing bond projects onto the failure of the exchange relation between
+    the two ends. On a configuration whose first label has $|\tilde q|$ smaller
+    than that of the last label by at least the factor $r(\vec q)$, this failure is
+    at least a fixed fraction of the weight. We bound it from below pointwise on
+    such configurations, and then
+    show that they carry a fixed fraction of $Z_N(S)$.
+
     Set $C_0(\vec q):=2+D(\vec q)$ and
     $\delta:=(32C_0(\vec q))^{-1}\in(0,1]$. Because $r(\vec q)<1$, choose
     $N_0\ge\max(2,n+1)$ so that for all
@@ -2039,6 +2070,11 @@ resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{theorem}
 \begin{proof}
     \leanok
+    The ring Hamiltonian is the open chain plus the closing bond. A vector
+    orthogonal to the ground space of the ring is either far from the open-chain
+    ground space, and pays the open-chain gap, or close to it, and then pays at the
+    closing bond by Lemma~\ref{lem:pvbs_multi_closing_bond_bound}.
+
     For part~(1), let $\gamma_{\mathrm{open}}>0$ be the open-chain uniform gap
     of Theorem~\ref{thm:pvbs_multi_open_uniform_gap}(3) and let
     $\delta\in(0,1]$ and $N_0\ge\max(2,n+1)$ be supplied by
@@ -2377,6 +2413,13 @@ approaches~$1$.
 \begin{proof}
     \leanok
     \uses{lem:pvbs_multi_open_dup_orth_and_reversal,lem:pvbs_multi_local_and_conservation}
+    Fill the first $n+1$ sites with the $n$ species, one of them twice. Because
+    every site is occupied, the bonds act as exchanges, and the positions of the
+    repeated species obey a free hopping equation with reflecting ends. The state
+    $\Psi^{\mathrm{sw}}$ is an antisymmetric mode of this equation, with energy
+    $1-\cos(\pi/(n+1))$. On longer chains only the bond to the first empty site
+    adds to the energy, and its contribution is small for small $r$.
+
     Every $\sigma\in\mathcal S_{n,N}$ carries species~$1$ twice and therefore
     has no nonzero overlap with $\ker H^{\mathrm{open}}_{\vec q,\eta,N}$ by
     Lemma~\ref{lem:pvbs_multi_open_dup_orth_and_reversal}(1). Placing species~$1$
@@ -2548,6 +2591,12 @@ $n\ge3$, completely resolving~\cite{gap:bn12_pvbs_periodic_gap}.
 \end{lemma}
 \begin{proof}
     \leanok
+    On a configuration with both vacant and occupied sites, the ring has at least
+    one bond where the parameter drops from one group of labels to the other, and
+    parts~(1) and~(2) bound the energy of those bonds. A configuration without
+    vacant sites instead contains, in every block of $n+1$ sites, a repeated
+    species, and so pays the open-chain gap on each block.
+
     For (\ref{eq:pvbs_multi_pair_cs}), set $r=|z|\le\lambda$. When $\lambda=0$,
     $z=0$ and both sides equal $|x|^2$. When $\lambda>0$, put
     $A=(1-\lambda)/(1+\lambda^2)$, $B=\lambda A$,

@@ -163,15 +163,7 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
     {q : ℕ} [NeZero q] {I : Type} [Fintype I] [LinearOrder I]
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
     (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hm : 0 < S.m) (hM : 0 < S.M)
-    (a : ℝ) (ha : 0 < a)
-    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D)
-    (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ j : ℕ, 1 ≤ j → j ≤ L →
-      (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n)
+    (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ) (ha : 0 < a) (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1)
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
       (S.A.filter fun x ↦ x.val ∈ T)))
@@ -200,6 +192,7 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
         (0 < Nfill ∧ -Real.log Nfill / (k : ℝ) ≤ B) ∧
         (0 < Ncharge ∧ -Real.log Ncharge / (k : ℝ) ≤ B) := by
   classical
+  obtain ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ := hS
   intro X z hz d n pre hmass
   let β := fun _ : ↥Λ ↦ Fin q
   obtain ⟨hdepthX, hUYeq, hnest, hUY, hXY, hregions⟩ :=
@@ -306,6 +299,35 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
   exact ⟨⟨hfpos, hfle.trans_eq hB⟩, ⟨hcpos, hcle.trans_eq hB⟩⟩
 
 open Classical in
+/-- The normalized logarithmic loss from the initial to the final fill, for the supplied labelled
+prevectors of `Ωt` with typical set `E`, is at most the rough comparison budget with prefix entropy
+`Bsh`, up to a remainder which tends to zero in the replica count
+(`08-scanner.tex`, lines 457–490). -/
+def HasRoughEndpointBudget {q : ℕ} [NeZero q] {I : Type} [Fintype I] [LinearOrder I]
+    {Λ T : Finset (ℤ × ℤ)} (S : CollarScan ↥Λ I) (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ)
+    (Ωt : EuclideanSpace ℂ (↥Λ → Fin q))
+    (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
+      (S.A.filter fun x ↦ x.val ∈ T)))
+    (ell : (k : ℕ) → IrrepLabel (Equiv.Perm (Fin k))) (Bsh : ℝ) : Prop :=
+  let z := (ManyBody.regionState_isHermitian (S.A.filter fun x ↦ x.val ∈ T)
+    Ωt).spectralRestrictionMass E
+  let d := E.card
+  let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
+  let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
+    replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
+  ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
+    Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
+    ∀ᶠ k : ℕ in atTop,
+      let Ninitial := Transport.filteredNormSq
+        ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) (pre k)
+      let Nfinal := Transport.filteredNormSq
+        ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) (pre k)
+      0 < Nfinal ∧ (Real.log Ninitial - Real.log Nfinal) / (k : ℝ) ≤
+        2 * Real.log (d : ℝ) - Real.log z + a * (S.K : ℝ) *
+          (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ))) +
+            roughEndpointRemainder d c S.K Ci k
+
+open Classical in
 /-- The normalized initial-to-final log-norm loss is bounded by the physical
 rough-comparison budget for the same supplied sequence. The endpoint at the
 final fill is identified with the last charge at parameter one, rather than
@@ -316,15 +338,7 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
     {q : ℕ} [NeZero q] {I : Type} [Fintype I] [LinearOrder I]
     {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
     (S : CollarScan ↥Λ I)
-    (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val)
-    (hm : 0 < S.m) (hM : 0 < S.M)
-    (a : ℝ) (ha : 0 < a)
-    (hn : 0 < S.n) (hr : S.r₀ ≤ S.D)
-    (hDpos : 1 ≤ S.D) (hD : 4 * S.D ≤ S.m)
-    (L : ℕ) (hL : 8 * S.K * S.m ≤ L)
-    (hrows : ∀ j : ℕ, 1 ≤ j → j ≤ L →
-      (ambientDilation T j \ ambientDilation T (j - 1)).card ≤ S.n)
+    (hm : 0 < S.m) (hM : 0 < S.M) (a : ℝ) (ha : 0 < a) (L : ℕ) (hS : S.PrefixGeometry hT L)
     (Ωt : EuclideanSpace ℂ (↥Λ → Fin q)) (hΩt : ‖Ωt‖ = 1)
     (E : Finset (ManyBody.RegionConfig (fun _ : ↥Λ ↦ Fin q)
       (S.A.filter fun x ↦ x.val ∈ T)))
@@ -337,26 +351,16 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
     let z := (ManyBody.regionState_isHermitian X Ωt).spectralRestrictionMass E
     0 < z →
     let d := E.card
-    let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
-    let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
-      replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
     (∀ k : ℕ, 0 < k →
       ‖WithLp.toLp 2 (replicaPrevector Ωt d k (ell k) ∘
         globalReplicaCopiesEquiv β (Fin d) (Fin d) k)‖ ≤ 1) →
     HasTypicalLabelMass Ωt X E ell →
-    ∃ c Ci : ℝ, 0 ≤ c ∧ 0 ≤ Ci ∧
-      Tendsto (roughEndpointRemainder d c S.K Ci) atTop (𝓝 0) ∧
-      ∀ᶠ k : ℕ in atTop,
-        let Ninitial := Transport.filteredNormSq
-          ((S.actualFillData hm hM 0).rootPath n (a / 2) k 0) (pre k)
-        let Nfinal := Transport.filteredNormSq
-          ((S.actualFillData hm hM (S.n * S.m)).rootPath n (a / 2) k 0) (pre k)
-        0 < Nfinal ∧ (Real.log Ninitial - Real.log Nfinal) / (k : ℝ) ≤
-          2 * Real.log (d : ℝ) - Real.log z + a * (S.K : ℝ) *
-            (Bsh / z + (1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ))) +
-              roughEndpointRemainder d c S.K Ci k := by
+    S.HasRoughEndpointBudget hm hM a Ωt E ell Bsh := by
   classical
-  intro X β z hz d n pre hpre hmass
+  intro X β z hz d hpre hmass
+  let n := augmentedDimensions (V := ↥Λ) q (fun _ ↦ d)
+  let pre : (k : ℕ) → Config k (fun v ↦ Fin (n v)) → ℂ := fun k ↦
+    replicaPrevector Ωt d k (ell k) ∘ augmentedSumReplicaCopiesEquiv q d k
   have hzQ :
       0 < (ManyBody.regionState_posSemidef X Ωt).isHermitian.spectralRestrictionMass E :=
     hz
@@ -365,15 +369,15 @@ theorem eventually_actualScan_suppliedPrevector_endpoint_budget
       simp [hE, Matrix.IsHermitian.spectralRestrictionMass] at hzQ)
   let : NeZero d := ⟨Nat.ne_of_gt hd⟩
   obtain ⟨c, hc, _, hupper⟩ :=
-    eventually_actualScan_suppliedPrevector_rough_upper hT S hgraph hdepth hm hM a ha
-      hn hr hDpos hD L hL hrows Ωt hΩt E ell Bsh hsh hz hmass
+    eventually_actualScan_suppliedPrevector_rough_upper hT S hm hM a ha L hS Ωt hΩt E ell Bsh hsh
+        hz hmass
   obtain ⟨Ci, hCi, hinitial⟩ :=
     S.exists_actualFillData_initial_log_filteredNormSq_bound hm hM n ha
   refine ⟨c, Ci, hc, hCi, tendsto_roughEndpointRemainder d c S.K Ci, ?_⟩
   filter_upwards [hupper, eventually_gt_atTop 0] with k hupperK hk
   intro Ninitial Nfinal
   have hlast : S.n * S.m - 1 + 1 = S.n * S.m := by
-    have hnm := Nat.mul_pos hn hm
+    have hnm := Nat.mul_pos hS.n_pos hm
     omega
   have hendpoint :
       (S.actualChargeData hm hM (S.n * S.m - 1)).rootPath n (a / 2) k 1 =

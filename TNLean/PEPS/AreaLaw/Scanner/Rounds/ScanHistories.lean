@@ -14,7 +14,7 @@ import TNLean.PEPS.AreaLaw.Scanner.Histories.BadOldHistoryDecay
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.StatusCutBounds
 import TNLean.PEPS.AreaLaw.Scanner.Histories.AssignedLead
 import TNLean.PEPS.AreaLaw.Collar.FillCoverage
-import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BadHistoryAsymptotics
 import TNLean.PEPS.AreaLaw.Scanner.Histories.SplitIntervals
 import TNLean.PEPS.AreaLaw.Scanner.Statuses.PrefixCardinality
 
@@ -330,8 +330,9 @@ theorem historyProperties_of_scales {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempt
           hDpos hCpos hL hrows hclear hq0 hq1
       bad_history := hbad
       good_sampling := fun h g side i hk hgood hs ↦
-        S.good_designated_split_sampling_planeDomainGraph hT hgraph hdepth h g side i hn hm hk hr
-          hD hDpos hL hC hrows hmult hclear hgood hs }
+        S.good_designated_split_sampling_planeDomainGraph hT
+          ⟨hgraph, hdepth, hn, hr, hD, hDpos, hL, hC, hrows, hmult, hclear⟩ h g side i hk hgood
+          hs }
   · intro k h g side i hs
     have heq := S.designatedSupport_eq_ball_of_state_split h g side i hL hs
     refine ⟨heq, ball_subset_of_middle hT S hgraph hdepth hclear _
@@ -364,29 +365,18 @@ theorem eventually_historyProperties {ell kappa mu Cr C1 Ct : ℝ} (hell : 0 < e
     (hC1 : 0 < C1) (hCt : 0 ≤ Ct) (b : ℕ) (hb : 3 * (b : ℝ) ≤ C1) (p : ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ (I : Type u) [Fintype I] [LinearOrder I]
       (Λ T : Finset (ℤ × ℤ)) (hT : T.Nonempty) (S : CollarScan ↥Λ I),
-      S.n = n → S.m = ⌊(n : ℝ) ^ mu⌋₊ →
-      S.K = ⌊(n : ℝ) ^ (1 - ell)⌋₊ / (8 * S.m) →
-      S.D = ⌈(n : ℝ) ^ kappa⌉₊ → S.r₀ = roundedLogRadius Cr n → S.C₁ = C1 →
-      (T.card : ℝ) ≤ Ct * (n : ℝ) ^ 2 →
-      S.graph = planeDomainGraph Λ → S.depth = (fun x ↦ ambientDepth T hT x.val) →
-      (∀ d : ℕ, 1 ≤ d → d ≤ ⌊(n : ℝ) ^ (1 - ell)⌋₊ →
-        (ambientDilation T d \ ambientDilation T (d - 1)).card ≤ S.n) →
-      (∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
-        ((2 * ⌊(n : ℝ) ^ (1 - ell)⌋₊ + 10 * S.r₀ : ℕ) : ℤ) <
-          (supDist t z : ℤ)) →
-      (∀ y, (Finset.univ.filter fun i ↦ S.anchor i = y).card ≤ b) →
+      S.HasSourceScales hT ell kappa mu Cr C1 Ct b n →
       S.HistoryProperties ⌊(n : ℝ) ^ (1 - ell)⌋₊ b p := by
-  filter_upwards [eventually_bad_history_probability_le.{u} hell hkappa hkappamu hmu hCr
-      hC1 hCt b p,
+  filter_upwards [eventually_ge_atTop (badHistoryThreshold kappa Cr C1 Ct b p),
     eventually_split_counting_scale_separation (ell := ell) hCr.le hkappa hkappamu,
     eventually_const_mul_roundedLogRadius_le_rpow hCr.le hkappa 2]
     with n hbad hscale hr2
-  intro I _ _ Λ T hT S hSn hm hK hD hR hC ht hgraph hdepth hrows hclear hmult
+  intro I _ _ Λ T hT S hS
   dsimp only at hscale
   obtain ⟨hn, -, hDpos, hmargin, -⟩ := hscale
-  have hM : S.M = ⌈C1 * n * S.D⌉₊ := by
-    simp only [CollarScan.M, chargeSlotCount, hC, hSn]
-  have hbad' := hbad I Λ T hT S hSn hm hK hD hR hM ht hgraph hdepth hclear hrows hmult
+  have hbad' := bad_history_probability_le_of_threshold_le hell hkappa hkappamu hmu hCr hC1 hCt
+    b p hbad I Λ T hT S hS
+  obtain ⟨hSn, hm, hK, hD, hR, hC, -, hgraph, hdepth, hclear, hrows, hmult⟩ := hS
   subst hSn
   have hr : 2 * S.r₀ ≤ S.D := by
     have hceil : (S.n : ℝ) ^ kappa ≤ (⌈(S.n : ℝ) ^ kappa⌉₊ : ℝ) := Nat.le_ceil _

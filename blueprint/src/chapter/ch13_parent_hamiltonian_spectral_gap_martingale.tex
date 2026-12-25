@@ -2395,6 +2395,11 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 \begin{proof}
     \leanok
     \uses{thm:cyclic_knabe_double_counting,thm:cyclic_knabe_cross_estimates}
+    Average the gap inequality over all windows of the ring. Each product
+    $h_ih_{i+q}$ appears in $m-q$ windows; the pairs at distance less than $R$ may
+    contribute negatively, and their excess weight is paid for by a multiple of
+    $\langle Hv,v\rangle$.
+
     With $c=m-R+1$, summing the window gaps and applying
     Lemma~\ref{thm:cyclic_knabe_double_counting} gives
     \begin{align}
@@ -3021,7 +3026,8 @@ lengths that are not multiples of the period.
         \lVert G-G_{\mathrm{first}}G_{\mathrm{last}}\rVert & \leq\varepsilon
     \end{align}
     holds for all lengths $K,M,Q$ such that the words on the middle interval
-    act on the sectors as the words of length $N$ of the $B_j$ and the words on
+    act on the sectors, through one bijection of words common to all sectors,
+    as the words of length $N$ of the $B_j$ and the words on
     the first interval preserve the sectors. This is a qualitative consequence of
     the bound in \cite[Lemma~6.1(ii)]{Nachtergaele1996Spectral}, whose explicit
     constant is not asserted.

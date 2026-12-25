@@ -63,8 +63,12 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
 \begin{proof}
     \leanok
     The blocked tensors have letters $X^{i_1}\cdots X^{i_q}$, so
-    $\E_{X_qY_q}(Z)=\sum_{i_1,\dots,i_q}X^{i_1}\cdots X^{i_q}Z
-        (Y^{i_1}\cdots Y^{i_q})^\dagger=\E_{XY}^{\,q}(Z)$, and the entry formula is
+    \begin{align*}
+        \E_{X_qY_q}(Z)
+         & =\sum_{i_1,\dots,i_q}X^{i_1}\cdots X^{i_q}Z
+        (Y^{i_1}\cdots Y^{i_q})^\dagger=\E_{XY}^{\,q}(Z),
+    \end{align*}
+    and the entry formula is
     $\sum_i\overline{X^i_{ab}}\,Y^i_{a'b'}=\E_{YX}(\ket{b'}\bra b)_{a'a}$. Every point of
     the spectrum of $\E_{XY}$ is an eigenvalue, of modulus at most
     $\lvert\lambda_2\rvert<r$ by Lemma~\ref{thm:ldp_positive_part_rate}, so the

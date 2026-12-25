@@ -33,10 +33,10 @@ Similarity invariance and strict dimension decrease justify the induction used i
 \begin{proof}
     \leanok
     \uses{thm:lowerzero_two_block}
-    Lemma~\ref{thm:lowerzero_two_block} provides the two-block decomposition
-    in the diagonal basis of $P$, where the $1$-eigenspace is nonempty because
-    $P\neq0$ and the $0$-eigenspace is nonempty because $P\neq\Id$. Both block
-    sizes are therefore positive, and $n+m=D$ then implies $n<D$ and $m<D$.
+    In the proof of Lemma~\ref{thm:lowerzero_two_block}, $n=\tr P$ and
+    $m=\tr(\Id-P)$. Both $P$ and $\Id-P$ are nonzero and positive
+    semidefinite, so $n$ and $m$ are positive, and $n+m=D$ gives $n<D$ and
+    $m<D$.
 \end{proof}
 
 \begin{lemma}[Nonzero irreducible block decomposition]%
@@ -387,28 +387,32 @@ gauge transformations of irreducible blocks.
 
 \begin{lemma}[Irreducibility under rescaled conjugation]
     \label{thm:irreducible_tensor_smul_conj}
-    \lean{MPSTensor.isIrreducibleFamily_smul_conj}
+    \lean{MPSTensor.isIrreducibleFamily_smul_conj,
+        MPSTensor.isIrreducibleFamily_of_linearEquiv}
     \leanok
-    \uses{def:irreducible_tensor,lem:support_proj_range_factorization}
+    \uses{def:irreducible_tensor}
     Let $B$ be an irreducible tensor, let $X$ be invertible, and let
     $c\ne0$. Then the rescaled conjugated tensor with letters
     $cX^{-1}B^vX$ is irreducible. In particular, the rescaled unital-gauge
     % Source anchor: Cirac2016MPDO_arXiv, lines 224--225.
     normalization of \cite[Section~2.3]{Cirac2016MPDO_arXiv} applied to an
     irreducible corner preserves irreducibility.
+
+    More generally, let $A$ and $B$ be tensors, let $T$ be a linear
+    isomorphism between their bond spaces, and let $c\ne0$. If
+    $TA^v=cB^vT$ for every $v$ and $B$ is irreducible, then $A$ is
+    irreducible.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{lem:support_proj_range_factorization}
-    An invariant orthogonal projection $P\notin\{0,\Id\}$ of the
-    conjugated tensor makes the columns of $Y=XP$ span a subspace invariant
-    under every letter of $B$: $B^vY=YG_v$, where
-    $G_v=X^{-1}B^vXP$. The support projection of $YY^\dagger$ is then a
-    nontrivial invariant orthogonal projection of $B$ by
-    Lemma~\ref{lem:support_proj_range_factorization}: it is nonzero
-    because $Y\ne0$, and it is not the identity because any nonzero
-    vector in the kernel of $P$ maps through $(X^\dagger)^{-1}$ to
-    the kernel of $YY^\dagger$. This contradicts irreducibility of $B$.
+    A tensor is irreducible if and only if its letters leave no subspace
+    invariant other than zero and the whole bond space: the orthogonal
+    projection onto an invariant subspace is an invariant projection, and
+    the range of an invariant projection is an invariant subspace.
+    If $S$ is invariant under every $A^v$, then $TS$ is invariant under every
+    $B^v$, because $B^vTS=c^{-1}TA^vS\subseteq TS$. Hence $TS$, and with it
+    $S$, is zero or the whole space. The conjugated tensor
+    $A^v=cX^{-1}B^vX$ is the case $T=X$.
 \end{proof}
 

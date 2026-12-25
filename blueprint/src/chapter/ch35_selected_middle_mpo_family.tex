@@ -78,6 +78,11 @@ see~\cite{gap:alvv16_chebyshev_middle_bond}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:selected_coefficient_prescribed_middle,thm:selected_middle_fixed_physical_data,lem:operator_mpo_open_bond_and_operations,def:two_marker_middle_index,thm:two_marker_prescribed_span}
+    The middle words are products of at most $k$ sums, in which only the operator
+    $M$ acts across cuts of the core. Fixing the configurations on the two collars
+    removes all other correlations, so each resulting block has small operator
+    Schmidt rank at every cut. Counting the blocks gives the size of the family.
+
     The prescribed-middle coefficient decomposition first gives one ordered
     middle word $\Psi_w$ for every index $w\in\mathcal W_{k,i,j}$, before the
     exterior pair or the scalars $c_h$ are chosen. Its ordinary factor has the

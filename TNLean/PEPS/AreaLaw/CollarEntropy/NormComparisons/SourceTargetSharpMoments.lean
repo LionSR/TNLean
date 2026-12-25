@@ -98,19 +98,7 @@ abbrev TargetSharpMomentsAt (q R : ℕ) [NeZero q] (J Δ C_T Ctr Ctarget CB : �
     1 ≤ B ∧ 0 < C₀ ∧ 0 < c₀ ∧
     HasFullTruncatedTargetWindow h J Δ C_T Ctarget S Ω T L fun _ Ωt ↦
       TargetTypicalWindowBounds Ωt X w δ ∧
-      (∀ (s : ℕ) (hist : History S.K S.m S.M s) (band : Fin S.K),
-        (s ≤ S.n * S.m →
-          ∀ Q ∈ statusMarginalRegions S.depth (S.state hist band),
-            ∀ u : ℝ, |u| ≤ c₀ / Real.sqrt B →
-              Real.log (Entropy.surprisalMoment
-                (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-                u * ManyBody.regionEntropy Ωt Q + (C₀ * B) * u ^ 2) ∧
-        (s + 1 ≤ S.n * S.m →
-          ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist band),
-            ∀ u : ℝ, |u| ≤ c₀ / Real.sqrt B →
-              Real.log (Entropy.surprisalMoment
-                (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-                u * ManyBody.regionEntropy Ωt Q + (C₀ * B) * u ^ 2)) ∧
+      S.HasStatusMoments Ωt (C₀ * B) (c₀ / Real.sqrt B) ∧
       ∀ W : ℝ, 0 < W → W ≤ (S.n : ℝ) ^ ω →
         let a := W / (S.K : ℝ)
         0 < a ∧ 10 * a ≤ c₀ / Real.sqrt B ∧ 10 * a ≤ 1 ∧
