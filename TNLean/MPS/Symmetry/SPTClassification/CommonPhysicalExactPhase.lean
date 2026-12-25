@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import TNLean.MPS.Symmetry.GappedPath.CommonPhysicalSpace
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalCanonicalGroundPath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalInjectivePath
 public import TNLean.MPS.Symmetry.SPTClassification.CommonPhysicalPolarGroundPath
@@ -351,44 +352,5 @@ theorem commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay
     rw [hone]
     exact commonPhysicalRightPolarExactMPSGroundPath_samePositiveMpvRay_one
       ρ₀ ρ₁ h₀ h₁ U₀ U₁ A₁ hA₁ hCov₁
-
-/-- One-site injective tensors with actual virtual implementations in the
-same cohomology class belong to the same independent exact MPS gapped phase.
-The virtual implementations need not be unitary: preparation, interpolation,
-and gauge invariance supply the phase witnesses for the original tensors.
-Source: arXiv:1010.3732, Sections II.C and II.F.2. -/
-theorem isSameExactMPSGappedPhase_of_isInjective_cohomologous
-    {G : Type} [Group G] {d₀ d₁ D₀ D₁ : ℕ} [NeZero D₀] [NeZero D₁]
-    {ω₀ ω₁ : ScalarCocycle G}
-    (ρ₀ : ProjectiveRepresentation (D := D₀) ω₀)
-    (ρ₁ : ProjectiveRepresentation (D := D₁) ω₁)
-    (U₀ : G →* Matrix.unitaryGroup (Fin d₀) ℂ)
-    (U₁ : G →* Matrix.unitaryGroup (Fin d₁) ℂ)
-    (A₀ : MPSTensor d₀ D₀) (hA₀ : Kraus.IsInjective A₀)
-    (A₁ : MPSTensor d₁ D₁) (hA₁ : Kraus.IsInjective A₁)
-    (hρ₀ : ∀ g i, twistedTensor A₀
-      ((Matrix.unitaryGroup (Fin d₀) ℂ).subtype.comp U₀) g i =
-      (ρ₀.X (g⁻¹) : Matrix (Fin D₀) (Fin D₀) ℂ) * A₀ i *
-        (((ρ₀.X (g⁻¹))⁻¹ : GL (Fin D₀) ℂ) : Matrix (Fin D₀) (Fin D₀) ℂ))
-    (hρ₁ : ∀ g i, twistedTensor A₁
-      ((Matrix.unitaryGroup (Fin d₁) ℂ).subtype.comp U₁) g i =
-      (ρ₁.X (g⁻¹) : Matrix (Fin D₁) (Fin D₁) ℂ) * A₁ i *
-        (((ρ₁.X (g⁻¹))⁻¹ : GL (Fin D₁) ℂ) : Matrix (Fin D₁) (Fin D₁) ℂ))
-    (hCoh : groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₁ (NeZero.pos D₁))) =
-      groupCohomology.H2π _ (groupCohomology.cocyclesOfIsMulCocycle₂
-        (ScalarCocycle.isMulCocycle₂_of_projRep ρ₀ (NeZero.pos D₀)))) :
-    IsSameExactMPSGappedPhase A₀ A₁ U₀ U₁ :=
-  relatedInCommonPhysicalSpace_of_isInjective_cohomologous U₀ U₁
-    (fun _ _ _ _ _ _ _ _ hc₀ hc₁ hB₀ hB₁ h ↦ by
-      rw [parentInteraction_matrix_eq_of_smul_gaugeEquiv hc₀ hB₀,
-        parentInteraction_matrix_eq_of_smul_gaugeEquiv hc₁ hB₁]
-      obtain ⟨P, Q, hQ₀, hQ₁⟩ := h
-      exact ⟨P, Q, hQ₀.trans (samePositiveMpvRay_of_smul_gaugeEquiv _ hc₀ hB₀).symm,
-        hQ₁.trans (samePositiveMpvRay_of_smul_gaugeEquiv _ hc₁ hB₁).symm⟩)
-    (fun ρ₀ ρ₁ h₀ h₁ B₀ hB₀ B₁ hB₁ hCov₀ hCov₁ ↦ ⟨_, _,
-      commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay
-        ρ₀ ρ₁ h₀ h₁ U₀ U₁ B₀ hB₀ B₁ hB₁ hCov₀ hCov₁⟩)
-    ρ₀ ρ₁ A₀ hA₀ A₁ hA₁ hρ₀ hρ₁ hCoh
 
 end MPSTensor
