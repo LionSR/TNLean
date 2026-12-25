@@ -2,8 +2,8 @@
 \label{sec:peps_common_source_spaces}
 
 \begin{tntensors}
-    \tndeclare{\eta_\xi,\widehat\eta_\xi,\eta^0_\xi}{state, green, wide=2}
-    \tndeclare{\pi_\xi,\rho_\xi,j_\xi,k_\xi}{gate, yellow}
+    \tndeclare{\eta,\eta_e,\eta_\xi,\widehat\eta_\xi,\eta^0_\xi}{state, green, wide=2}
+    \tndeclare{\pi_\xi,\rho_\xi,j_\xi,k_\xi,A,B,f_e,g_e}{gate, yellow}
     \tndeclare{B_{\xi,p},B_{\xi,q}}{gate, blue, wide=2}
 \end{tntensors}
 \begin{definition}[Sources in prescribed pair slots]
@@ -78,23 +78,18 @@
     Each $j_\xi$ is an isometry with $\|\pi_\xi\|\le1$ and
     $\pi_\xi j_\xi=\Id_{U_\xi}$. For a second family $V_\xi$ with inclusions
     $k_\xi:V_\xi\to\widehat V$ and projections $\rho_\xi:\widehat V\to V_\xi$,
-    setting $\widehat\eta_\xi=(j_\xi\otimes k_\xi)\eta_\xi$ for
-    $\eta_\xi\in U_\xi\otimes V_\xi$ gives
-    \begin{align}
-        \|\widehat\eta_\xi\|                     & =\|\eta_\xi\|, &
-        (\pi_\xi\otimes\rho_\xi)\widehat\eta_\xi & =\eta_\xi.
-        \label{eq:peps_common_pair_recovery}
-    \end{align}
+    setting, for $\eta_\xi\in U_\xi\otimes V_\xi$,
+    \begin{tnmath}
+    \begin{equation} \tn{ \widehat\eta_\xi & } = \tn{ j_\xi & k_\xi \\ \eta_\xi & }
+        \qquad\text{gives}\qquad \|\widehat\eta_\xi\| = \|\eta_\xi\|, \qquad
+        \tn{ \pi_\xi & \rho_\xi \\ \widehat\eta_\xi & } = \tn{ \eta_\xi & }\,. \label{eq:peps_common_pair_recovery} \end{equation}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    From $\|j_\xi u\|=\|u\|$, $\|\pi_\xi u\|^2\le\sum_{\zeta}\|u_\zeta\|^2=\|u\|^2$,
-    $\pi_\xi j_\xi=\Id_{U_\xi}$, and $\rho_\xi k_\xi=\Id_{V_\xi}$, the tensor
-    map $j_\xi\otimes k_\xi$ is isometric and
-    $(\pi_\xi\otimes\rho_\xi)(j_\xi\otimes k_\xi)=\Id_{U_\xi\otimes V_\xi}$, so
-    \begin{tnmath}
-        \[ \tn{ \pi_\xi & \rho_\xi \\ \widehat\eta_\xi & } = \tn{ \pi_\xi & \rho_\xi \\ j_\xi & k_\xi \\ \eta_\xi & } = \tn{ \eta_\xi & }\,. \]
-    \end{tnmath}
+    Coordinatewise, $\|j_\xi u\|=\|u\|$, $\|\pi_\xi u\|^2\le\sum_{\zeta}\|u_\zeta\|^2=\|u\|^2$,
+    $\pi_\xi j_\xi=\Id_{U_\xi}$ and $\rho_\xi k_\xi=\Id_{V_\xi}$, so $j_\xi\otimes k_\xi$ is isometric and
+    $\pi_\xi\otimes\rho_\xi$ undoes it.
 \end{proof}
 
 \begin{lemma}[Local maps on a prepared pair]
@@ -107,20 +102,16 @@
     \uses{def:peps_party_layout,def:peps_source_inventory}
     For continuous linear maps $A:U\to U'$ and $B:V\to V'$ at the endpoints of
     a pair source $\eta\in U\otimes V$ and any spectator memory $\mathcal H$,
-    applying $A$ and $B$ locally sends $u\otimes(v\otimes x)\mapsto Au\otimes(Bv\otimes x)$
-    and satisfies
-    \begin{align}
-        (A\otimes B\otimes\Id)P_{\eta,\mathcal H}
-         & =P_{(A\otimes B)\eta,\mathcal H},
-        \label{eq:peps_map_source_pair}
-    \end{align}
-    forming an allowed source-free composition when $\|A\|,\|B\|\le 1$.
+    applying $A$ and $B$ locally satisfies
+    \begin{tnmath}
+    \begin{equation} (A\otimes B\otimes\Id)P_{\eta,\mathcal H}
+        = \tn[down=\mathcal H]{ A & B & | \\ \eta & & | } = P_{(A\otimes B)\eta,\mathcal H}, \label{eq:peps_map_source_pair} \end{equation}
+    \end{tnmath}
+    an allowed source-free composition when $\|A\|,\|B\|\le 1$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Verify (\ref{eq:peps_map_source_pair}) on elementary tensors
-    $\eta=u\otimes v$ and extend by linearity; $\|A\|,\|B\|\le 1$ gives
-    allowedness.
+    On $\eta=u\otimes v$ it sends $u\otimes(v\otimes x)$ to $Au\otimes(Bv\otimes x)$; extend by linearity.
 \end{proof}
 
 \begin{lemma}[Local contractions with a prepared tail]
@@ -155,7 +146,7 @@
     of a finite source list with vectors $\eta_e\in U_e\otimes V_e$. For every
     spectator memory $\mathcal H$ there is an allowed source-free composition $D$
     with $DQ_{\eta,\mathcal H}=Q_{\eta',\mathcal H}$, where
-    $\eta'_e=(f_e\otimes g_e)\eta_e$.
+    $\eta'_e=\tninline{ \tn{ f_e & g_e \\ \eta_e & } }$\,.
 \end{lemma}
 
 \begin{proof}\leanok

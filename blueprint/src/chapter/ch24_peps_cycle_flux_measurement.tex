@@ -1,8 +1,9 @@
 \begin{tntensors}
     \tndefine{\sites}[2]{: site, dot, gray, label=none \for x=1..#1, y=1..#2}
 
-    \tndeclare{Q_C}{block, yellow}
-    \tndeclare{\psi_u}{block, gray}
+    \tndeclare{Q_C}{gate, yellow, physical[heavy]}
+    \tndeclare{D_C,P}{gate, paper, physical[heavy]}
+    \tndeclare{A,A^\dagger,\psi_u}{gate, gray, physical[heavy]}
 \end{tntensors}
 
 \begin{definition}[A cycle conjugacy-class detector]%
@@ -13,8 +14,7 @@
     Let $G$ be a finite group and let $R$ be a finite region of an ordered
     graph. Fix a rooted spanning tree $T$ of the induced graph on $R$
     and a non-tree internal edge $e$. Write the exposed coordinates of a
-    physical half-edge configuration $\alpha$ as $(y,a,r,z)$. In a block of eight sites, with the tree in thick lines
-    and $e$ in red, $e$ closes one cycle:
+    physical half-edge configuration $\alpha$ as $(y,a,r,z)$. In a block of eight sites, with the tree in thick lines, $e$ closes one cycle:
     \begin{tnmath}
         \[ \tn[lattice]{ \sites{4}{2} \\ \wire (4,2)--(3,2)--(2,2)--(1,2)--(1,1)--(2,1)--(3,1)--(4,1) : heavy \\ \wire (3,1)--(3,2) : red, heavy \\ "$e$" : red \at (3.25,1.5) } \]
     \end{tnmath}
@@ -49,20 +49,15 @@
     be the cycle residual obtained from the rooted spanning-tree gauge.
     Denote the twisted open-block column with crossing labels
     $\theta$ by $\psi_{u,\theta}$. Then
-    \begin{align}
-        Q_C\psi_{u,\theta}
-                               & =\mathbf1_{\{[\omega_e(u)]=C\}}\psi_{u,\theta}, &
-        Q_\perp\psi_{u,\theta} & =0.
-        \label{eq:peps_cycle_class_certainty}
-    \end{align}
     \begin{tnmath}
-        \[ \tn{ Q_C : up[heavy] \\ \psi_u : up[heavy], down[heavy]=\theta } = \mathbf1_{\{[\omega_e(u)]=C\}}\ \tn{ \psi_u : up[heavy], down[heavy]=\theta } \]
+    \begin{equation} \tn{ Q_C \\ \psi_u : down=\theta } = \mathbf1_{\{[\omega_e(u)]=C\}}\ \tn{ \psi_u : down=\theta }\,, \qquad
+        Q_\perp\psi_{u,\theta} = 0, \label{eq:peps_cycle_class_certainty} \end{equation}
     \end{tnmath}
-    Thus every nonzero such column yields the conjugacy class of its
-    cycle residual with certainty. This establishes the conjugacy
+    so every nonzero such column yields the conjugacy class of its
+    cycle residual with certainty. This is the conjugacy
     calculation $ab^{-1}=xgx^{-1}$ in
     \cite[proof of Theorem~6.15]{Schuch2010PEPS} for a connected block
-    with a chosen spanning-tree cycle. Its geometric scope and the native plaquette specialization are recorded in
+    with a chosen spanning-tree cycle; for its geometric scope and the plaquettes see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 \begin{proof}\leanok
@@ -72,13 +67,12 @@
     $D_CD_D=\delta_{CD}D_C$ and $\sum_C D_C=\mathbb 1$.
     Let $A$ be the product of the original local physical maps.
     Local $G$-isometry gives $A^\dagger A=cP$ with $c>0$, while
-    invariance gives $AP=A$. Set
-    \begin{align}
-        Q_C     & =c^{-1}AD_CA^\dagger,  &
-        Q_\perp & =\mathbb 1-\sum_C Q_C, &
-        Q_CA    & =AD_C.
-        \label{eq:peps_cycle_class_transport}
-    \end{align}
+    invariance gives $AP=A$. Set $Q_\perp=\mathbb 1-\sum_C Q_C$ and
+    \begin{tnmath}
+    \begin{gather} Q_C = c^{-1}AD_CA^\dagger, \label{eq:peps_cycle_class_transport} \\
+        \tn{ Q_C \\ A } = \frac1c\; \tn{ A \\ D_C \\ A^\dagger \\ A } \by{$A^\dagger A=cP$} \tn{ A \\ D_C \\ P } \by{$D_CP=PD_C$} \tn{ A \\ P \\ D_C }
+        \by{$AP=A$} \tn{ A \\ D_C }\,. \notag \end{gather}
+    \end{tnmath}
     These identities imply (\ref{eq:peps_cycle_class_measurement});
     Hermitian idempotence implies positivity. The extra projection
     annihilates $A$. Every nonzero canonical twisted coefficient has
@@ -106,8 +100,7 @@
     $\psi_{u,\theta}$ has outcome $[\operatorname{Hol}_u(p)]$ with
     certainty. The operators are Hermitian and positive semidefinite,
     satisfy $Q_iQ_j=\delta_{ij}Q_i$, and sum to the identity on the whole
-    physical space. This is an auxiliary closed-walk form of the
-    conjugacy calculation in \cite[proof of Theorem~6.15]{Schuch2010PEPS}.
+    physical space (compare \cite[proof of Theorem~6.15]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     Choose a rooted spanning tree. The walk gives a group word

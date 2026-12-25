@@ -11,7 +11,7 @@
     \tndefine{\ket}[1]{ |#1\rangle : up, left=none, right=none }
 \end{tntensors}
 
-The proof of Theorem~5.2 in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS} expands each partial output through local input isometries.
+The proof of \cite[Theorem~5.2]{OpenAI2026PolynomialPEPS} expands each partial output through local input isometries.
 % Source: 04-compression.tex, lines 409--434, at
 % adc7f1241b42e322a6451854ab7e4b4c146bf78a.
 
@@ -179,11 +179,10 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     For every partial branch $\xi$, $\|\beta_\xi\|=1$, and there exist a finite index set
     $J$, probabilities $\tau_j\geq0$ with $\sum_{j\in J}\tau_j=1$, and linear
     isometries $L\colon\ell^2(J)\to\mathcal H_{T_A}$ and
-    $R\colon\ell^2(J)\to\mathcal H_{T_E}$ such that
-    \begin{align}
-        \beta_\xi & = \sum_{j\in J}\sqrt{\tau_j}\,Le_j\otimes Re_j.
-        \label{eq:peps_frames_crossing_schmidt}
-    \end{align}
+    $R\colon\ell^2(J)\to\mathcal H_{T_E}$ such that, with the diagonal matrix $\sqrt\tau$ of the $\sqrt{\tau_j}$ on $\ell^2(J)$,
+    \begin{tnmath}
+    \begin{equation} \tn{ \beta_\xi & } = \tn{ L & R \\ \sqrt\tau & | \\ \cup & }\,. \label{eq:peps_frames_crossing_schmidt} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -198,19 +197,17 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     For each partial branch $\xi$ and orthonormal-column endpoint matrices,
     there are probabilities $\tau_j$ ($j\in J$) and linear isometries
     $A\colon\ell^2(I\times J)\to\mathcal H_{(C+T)_A}$ and $B\colon\ell^2(J)\to\mathcal H_{(C+T)_E}$, chosen before $i\in I$, such that for all $i\in I$,
-    \begin{align}
-        \Pi_{C+T}\alpha_{C,T}^{-1}(Q_\xi e_i\otimes\Pi_T^{-1}\beta_\xi)
-         & = \sum_{j\in J}\sqrt{\tau_j}\,Ae_{(i,j)}\otimes Be_j.
-        \label{eq:peps_frames_input_schmidt}
-    \end{align}
+    \begin{tnmath}
+    \begin{equation} \Pi_{C+T}\alpha_{C,T}^{-1}(Q_\xi e_i\otimes\Pi_T^{-1}\beta_\xi)
+        = \tn{ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \label{eq:peps_frames_input_schmidt} \end{equation}
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:peps_corrected_crossing_masks,thm:peps_crossing_schmidt,def:peps_source_input_isometries}
-    Using $(C+T)_A=C+T_A$ and $(C+T)_E=T_E$ from Lemma~\ref{thm:peps_corrected_crossing_masks}, define $Ae_{(i,j)}=\alpha_{C,T_A}^{-1}(Q_\xi e_i\otimes Le_j)$ and $Be_j=Re_j$ from~(\ref{eq:peps_frames_crossing_schmidt}) of Lemma~\ref{thm:peps_crossing_schmidt}; linearity across the tensor product gives~(\ref{eq:peps_frames_input_schmidt}).
-    Let $\sqrt\tau$ be the diagonal matrix of the $\sqrt{\tau_j}$ on $\ell^2(J)$. With the registers named above, the vector is
+    By Lemma~\ref{thm:peps_corrected_crossing_masks}, $(C+T)_A=C+T_A$ and $(C+T)_E=T_E$. Take $L,R$ from Lemma~\ref{thm:peps_crossing_schmidt}, $Ae_{(i,j)}=\alpha_{C,T_A}^{-1}(Q_\xi e_i\otimes Le_j)$ and $B=R$:
     \begin{tnmath}
-        \[ \tn[up={C,T_A,T_E}]{ Q_\xi & \beta_\xi & \\ \ket{e_i} & & } = \tn[up={C,T_A,T_E}]{ Q_\xi & L & R \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & } = \tn[up={C,T_A,T_E}]{ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \]
+    \[ \tn[up={C,T_A,T_E}]{ Q_\xi & \beta_\xi & \\ \ket{e_i} & & } \by{\eqref{eq:peps_frames_crossing_schmidt}} \tn[up={C,T_A,T_E}]{ Q_\xi & L & R \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & } = \tn[up={C,T_A,T_E}]{ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \]
     \end{tnmath}
 \end{proof}
 
@@ -222,10 +219,9 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
     local-word Schmidt representation if there exist allowed source-free
     words $D_A,D_E$ with $\|D_A\|,\|D_E\|\le1$, probabilities
     $\tau_j$, and linear input isometries $A,B$ (all chosen before $i$) such that
-    \begin{align}
-        z_i & = \sum_j\sqrt{\tau_j}\,(D_AAe_{(i,j)})\otimes(D_EBe_j).
-        \label{eq:peps_frames_output_schmidt}
-    \end{align}
+    \begin{tnmath}
+    \begin{equation} z_i = \tn{ D_A & & D_E \\ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \label{eq:peps_frames_output_schmidt} \end{equation}
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Applying the two local factors]
@@ -240,11 +236,7 @@ Relabelling parties changes neither the order nor the Hilbert spaces.
 \begin{proof}
     \leanok
     \uses{thm:peps_actual_schmidt_input_frames,def:peps_schmidt_local_output}
-    Applying $D_A\otimes D_E$ linearly to~(\ref{eq:peps_frames_input_schmidt}) yields~(\ref{eq:peps_frames_output_schmidt}), with $\|D_A\|,\|D_E\|\le1$ by allowedness:
-    \begin{tnmath}
-        \[ z_i = \tn{ D_A & & D_E \\ A & & B \\ \ket{e_i} & \sqrt\tau & | \\ & \cup & }\,. \]
-    \end{tnmath}
-    Only the lowest left vector depends on $i$.
+    Apply $D_A\otimes D_E$ to~(\ref{eq:peps_frames_input_schmidt}); $\|D_A\|,\|D_E\|\le1$ by allowedness.
 \end{proof}
 
 \begin{lemma}[Substitution of the corrected endpoint columns]

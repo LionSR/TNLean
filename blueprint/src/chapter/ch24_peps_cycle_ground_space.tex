@@ -1,7 +1,6 @@
 \section{The one-dimensional specialization}%
 \label{sec:peps_cycle_ground_space}
 
-
 \begin{tntensors}
     \tndeclare{A}{mps, gray}
     \tndeclare{X}{matrix, yellow}
@@ -35,12 +34,10 @@
     let $\Gamma_R$ be its open contraction on $R$. Let $m$ be the
     number of assignments to the cycle bonds wholly outside $R$.
     Then
-    \begin{align}
-        m\,E_R\Gamma_R(x)(\sigma)
-         & =D^{n-L-1}\operatorname{tr}
-        (A^{i_1}\cdots A^{i_L}X).
-        \label{eq:peps_cycle_arc_boundary_matrix}
-    \end{align}
+    \begin{tnmath}
+    \begin{equation} m\,E_R\Gamma_R(x)(\sigma)
+        = D^{n-L-1}\; \tn[trace]{ A : up=i_1 & A : up=i_2 & \cdots & A : up=i_L & X }\,. \label{eq:peps_cycle_arc_boundary_matrix} \end{equation}
+    \end{tnmath}
     If $D>0$, both scalar factors are nonzero, so the regional
     boundary map differs from the MPS boundary map only by an
     invertible scalar change of boundary coordinates.
@@ -64,20 +61,13 @@
     \leanok
     \uses{def:peps_region_ground_space,def:ground_space_parent,def:peps_cycle_arc_coordinates}
     For a matrix product tensor $A$ on a cycle of $n\geq3$ sites,
-    and every arc $R$ of length $0<L<n$,
-    \begin{align*}
-        E_R\mathcal G_R
-         & =\{\sigma\mapsto
-        \operatorname{tr}(A^{i_1}\cdots A^{i_L}X):X\}
-        =\mathcal G_L(A).
-    \end{align*}
-    with $L$ tensors in the ring
+    and every arc $R$ of length $0<L<n$, with $L$ tensors in the ring,
     \begin{tnmath}
-        \[ \tn[trace]{ A & A & \dots & A & X }\,. \]
+    \[ E_R\mathcal G_R = \Bigl\{\; \tn[trace]{ A & A & \cdots & A & X } \;:\; X \Bigr\} = \mathcal G_L(A). \]
     \end{tnmath}
     Equivalently, $\phi\in\mathcal G_R$ if and only if
     $E_R\phi\in\mathcal G_L(A)$.
-    No injectivity assumption is needed. This identifies the
+    This identifies the
     one-dimensional and graph definitions in
     \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines
     1987--2011.
@@ -144,7 +134,7 @@
     \begin{align*}
         \mathcal G(T_A) & =\mathcal G_{n,L}(A).
     \end{align*}
-    No injectivity or positive physical or bond dimension is required.
+    
 \end{lemma}
 
 \begin{proof}\leanok
@@ -196,9 +186,7 @@
         \Lambda^{\otimes n}\mathcal G_{n,L}(A)
          & =\mathcal G_{n,L}(\Lambda A).
     \end{align*}
-    This is the identity of
-    Lemma~\ref{thm:chain_ground_space_physical_rotation}, which holds
-    for all $n$ and $L$; here it is derived from the graph theorem.
+    (Lemma~\ref{thm:chain_ground_space_physical_rotation} has it for all $n$ and $L$.)
 \end{lemma}
 
 \begin{proof}\leanok

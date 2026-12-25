@@ -1,7 +1,6 @@
 \section{Physical maps and closures of \texorpdfstring{$G$}{G}-injective tensors}%
 \label{sec:peps_closure_physical_maps}
 
-
 \begin{tntensors}
     \tndeclare{A}{block, gray}
     \tndeclare{F}{matrix, yellow}
@@ -12,9 +11,8 @@
 \end{tntensors}
 
 Linear maps applied on every site commute with the contraction of the torus.
-This section uses them, with the averaging projector, to show that closures in
-distinct pair-conjugacy classes give linearly independent vectors for regular
-and semi-regular $G$-injective tensors.
+With the averaging projector this shows that closures in distinct pair-conjugacy
+classes of regular and semi-regular $G$-injective tensors are linearly independent.
 
 \begin{definition}[Products of physical linear maps]%
     \label{def:peps_physical_product_map}
@@ -32,8 +30,6 @@ and semi-regular $G$-injective tensors.
         =\prod_{v\in\Lambda}F_{\tau(v),\sigma(v)}.
     \end{align*}
     The transformed site tensor is
-    $(FA)^q_{t,r,b,l}=\sum_s F_{q,s}A^s_{t,r,b,l}$.
-    Input and output physical dimensions may differ.
     \begin{tnmath}
         \[ \tn{ FA : block, gray, up=q, down[heavy]={(t,r,b,l)} } = \tn{ F : up=q \\ A : down[heavy]={(t,r,b,l)} } \]
     \end{tnmath}
@@ -47,21 +43,17 @@ and semi-regular $G$-injective tensors.
     \leanok
     \uses{def:peps_physical_product_map,def:peps_torus_g_closure}
     Applying $F$ at every physical site composes the local site map
-    with $F$ and preserves every virtual bond operator. In particular,
+    with $F$ and preserves every virtual bond operator. For arbitrary torus bond operators,
+    in particular,
     \begin{align*}
         F^{\otimes\Lambda}\ket{\mathcal M(A\mid g,h)}
-        =\ket{\mathcal M(FA\mid g,h)}.
+        =\ket{\mathcal M(FA\mid g,h)}
     \end{align*}
-    As the physical inverse
-    operation used in \cite[Theorem~5.9]{Schuch2010PEPS}, the identity holds for arbitrary torus bond operators, with no
-    invariance or injectivity hypothesis.
+    (the physical inverse operation of \cite[Theorem~5.9]{Schuch2010PEPS}).
 \end{lemma}
 
 \begin{proof}\leanok
-    Expanding the physical product map and the virtual contraction,
-    interchanging the finite sums, and factoring the physical sum over sites
-    replaces each site coefficient by $\sum_s F_{q,s}A^s$ while leaving
-    the virtual bond coefficients unchanged.
+    The sum over the physical index of a site involves only $F$ and $A$ at this site, and gives $FA$.
 \end{proof}
 
 \begin{lemma}[Physical product maps and Schmidt rank]%
@@ -77,12 +69,8 @@ and semi-regular $G$-injective tensors.
     For a partition $\Lambda=R\sqcup R^c$, let $C_R(\psi)$ be the
     coefficient matrix of a physical vector in the two sets of
     configuration coordinates. Then
-    \begin{align*}
-        C_R(F^{\otimes\Lambda}\psi)
-        =F^{\otimes R}C_R(\psi)(F^{\otimes R^c})^{\mathsf T}.
-    \end{align*}
     \begin{tnmath}
-        \[ \tn{ F^{\otimes R} : up[heavy], down[heavy] & F^{\otimes R^c} : up[heavy], down[heavy] \\ \psi : wide=2, up[heavy] } \]
+    \[ F^{\otimes R}C_R(\psi)(F^{\otimes R^c})^{\mathsf T} = \tn{ F^{\otimes R} : up[heavy], down[heavy] & F^{\otimes R^c} : up[heavy], down[heavy] \\ \psi : wide=2, up[heavy] } = C_R(F^{\otimes\Lambda}\psi). \]
     \end{tnmath}
     Consequently its rank cannot increase. In the rank argument
     used in \cite[Corollary~6.10]{Schuch2010PEPS}, if physical product maps
@@ -92,11 +80,8 @@ and semi-regular $G$-injective tensors.
 \end{lemma}
 
 \begin{proof}\leanok
-    Splitting a physical configuration into its restrictions to $R$ and
-    $R^c$ factors the product coefficient over these restrictions,
-    so the resulting two physical sums give the two matrix products.
-    Since matrix multiplication cannot increase rank, applying this inequality
-    to the forward and reverse actions proves equality.
+    The product $F^{\otimes\Lambda}$ factors over $R$ and $R^c$. Matrix multiplication cannot
+    increase the rank; apply this in both directions.
 \end{proof}
 
 \begin{lemma}[Recovering site coefficients from physical composition]%
@@ -151,8 +136,7 @@ and semi-regular $G$-injective tensors.
         \mathcal P(A_0) & =\Pi=\frac1{|G|}\sum_{q\in G}R_q.
     \end{align*}
     Then $\Pi R_q=\Pi$ and $\Pi$ is the identity on invariant vectors,
-    so $A_0$ is $G$-injective. Unitarity is not required for these
-    statements \cite[Definition~5.1]{Schuch2010PEPS}.
+    so $A_0$ is $G$-injective \cite[Definition~5.1]{Schuch2010PEPS}.
 \end{definition}
 
 \begin{lemma}[Isometry of the regular projector site]%
@@ -185,13 +169,8 @@ and semi-regular $G$-injective tensors.
     neighbours east and north of $v$, and let $s_v=(t_v,r_v,b_v,l_v)$ denote the
     physical basis label of the projector site. For arbitrary bond operators
     $O^H_v,O^V_v$, set
-    \begin{align}
-        H_v(q)=U_{q_{e(v)}}O^H_vU_{q_v^{-1}},\qquad
-        V_v(q)=U_{q_v}O^V_vU_{q_{n(v)}^{-1}}.
-        \label{eq:peps_torus_projector_bond_operators}
-    \end{align}
     \begin{tnmath}
-        \[ H_v(q) = \tn{ U_{q_{e(v)}} & O^H_v & U_{q_v^{-1}} }\,, \qquad V_v(q) = \tn{ U_{q_v} & O^V_v & U_{q_{n(v)}^{-1}} }\,. \]
+    \begin{equation} H_v(q) = \tn{ U_{q_{e(v)}} & O^H_v & U_{q_v^{-1}} }\,, \qquad V_v(q) = \tn{ U_{q_v} & O^V_v & U_{q_{n(v)}^{-1}} }\,. \label{eq:peps_torus_projector_bond_operators} \end{equation}
     \end{tnmath}
     The torus contraction of the projector sites has coefficient
     \begin{align*}
@@ -199,8 +178,7 @@ and semi-regular $G$-injective tensors.
         \prod_v H_v(q)_{l_{e(v)},r_v}\,V_v(q)_{t_v,b_{n(v)}},
         \qquad N=wh.
     \end{align*}
-    As in the expansion of the projector contraction in
-    \cite[Theorem~5.9]{Schuch2010PEPS}, no semi-regularity or unitarity assumption is required for this identity.
+    (\cite[Theorem~5.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:peps_torus_bond_network_gauge}
@@ -250,14 +228,13 @@ and semi-regular $G$-injective tensors.
         U_{xhx^{-1}}\otimes U_{xgx^{-1}}.
         \label{eq:peps_projector_extraction}
     \end{align}
-    Here the tensor product is written in the product basis, with the
-    horizontal factor first. The coefficient $|G|^{-|\Lambda|}$ is
-    strictly positive. This is an explicit contraction realizing the
-    independence argument of \cite[Theorem~5.9]{Schuch2010PEPS}.
+    The horizontal factor is written first
+    (\cite[Theorem~5.9]{Schuch2010PEPS}).
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_torus_projector_expansion, thm:peps_torus_nonseam_connectivity}
+    The map $E$ contracts every bond with a functional that forces all vertex labels to agree.
     Put $\delta_p(M)=\tr(U_{p^{-1}}M\Delta)$ and
     $\phi=\sum_p\delta_p$. Trace duality gives
     $\delta_p(U_z)=\delta_{p,z}$ and $\phi(U_z)=1$.
@@ -306,10 +283,8 @@ and semi-regular $G$-injective tensors.
         T^{\otimes\Lambda}\ket{\mathcal M(A_0\mid g,h)}
          & =\ket{\mathcal M(A\mid g,h)}.
     \end{align*}
-    The reverse identity requires only virtual invariance of $A$.
-    These are contraction identities for the inverse argument
-    of \cite[Theorem~5.9]{Schuch2010PEPS}; no unitarity or local
-    isometry hypothesis is needed.
+    The second identity requires only virtual invariance of $A$
+    (\cite[Theorem~5.9]{Schuch2010PEPS}).
 \end{lemma}
 
 \begin{proof}\leanok
@@ -318,8 +293,7 @@ and semi-regular $G$-injective tensors.
     $T\Pi=T$. By Lemma~\ref{thm:peps_site_coefficients_composition},
     these are coefficient identities, and applying
     Lemma~\ref{thm:peps_torus_physical_map_contraction} at every
-    physical site in both directions completes the proof. No inverse on the entire
-    physical space is required.
+    physical site in both directions completes the proof.
 \end{proof}
 
 \begin{lemma}[Independent closures of semi-regular $G$-injective tensors]%
@@ -337,11 +311,7 @@ and semi-regular $G$-injective tensors.
     vector is therefore nonzero. In particular, the family indexed
     by commuting pair classes is independent.
 
-    The commuting-family assertion proves the independence component
-    of \cite[Theorem~5.9]{Schuch2010PEPS}, without a local isometry
-    assumption. Independence for noncommuting classes and size-one
-    tori are auxiliary extensions. No identification with the
-    parent-Hamiltonian ground space is asserted
+    For commuting classes this is the independence in \cite[Theorem~5.9]{Schuch2010PEPS}; for the ground space see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
@@ -378,12 +348,7 @@ and semi-regular $G$-injective tensors.
     \begin{align*}
         \|\psi_{g,h}\|^2=c^N|G|^N|Z_G(g)\cap Z_G(h)|>0.
     \end{align*}
-    Restricting to commuting classes proves the independence assertion
-    underlying \cite[Theorem~5.9]{Schuch2010PEPS} in the regular
-    $G$-isometric case. The all-class assertion is an auxiliary extension:
-    no ground-state claim is made for noncommuting closures. Semi-regular $G$-injective
-    independence is proved in
-    Lemma~\ref{thm:peps_semiregular_g_injective_closure_independence}; the ground space
+    For commuting classes this is the independence in \cite[Theorem~5.9]{Schuch2010PEPS}; the ground space
     is identified in Lemma~\ref{thm:peps_native_uniform_semiregular_parent_spanning}.
 \end{lemma}
 
@@ -392,10 +357,7 @@ and semi-regular $G$-injective tensors.
     A simultaneous intertwiner exists exactly when the two closure pairs
     are simultaneously conjugate. Thus the overlap between distinct
     classes vanishes. For a self-overlap the intertwiners form
-    $Z_G(g)\cap Z_G(h)$, which contains the identity. Taking the inner
-    product of a finite linear relation with each nonzero class vector
-    proves independence. Independence is inherited by the commuting
-    subfamily.
+    $Z_G(g)\cap Z_G(h)$, which contains the identity. Nonzero orthogonal vectors are independent.
 \end{proof}
 
 \begin{lemma}[Independent closures of regular $G$-injective tensors]%
@@ -409,19 +371,14 @@ and semi-regular $G$-injective tensors.
     every closure vector is nonzero and the vectors indexed by
     distinct pair-conjugacy classes are linearly independent. In
     particular the family indexed by commuting classes is independent.
-    The latter is the regular-representation independence component of
-    \cite[Theorem~5.9]{Schuch2010PEPS}, with no isometry hypothesis.
-    Independence for all pair classes is an auxiliary extension and
-    makes no ground-space assertion. The semi-regular representation result appears in
-    Lemma~\ref{thm:peps_semiregular_g_injective_closure_independence}; the ground space
+    The latter is the independence in \cite[Theorem~5.9]{Schuch2010PEPS} for the regular representation; the ground space
     is identified in Lemma~\ref{thm:peps_native_uniform_semiregular_parent_spanning}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{def:peps_torus_regular_coordinates,thm:peps_semiregular_g_injective_closure_independence}
-    The native regular representation is semi-regular by its group-basis
-    equivalence with the group-algebra regular representation, so
-    Lemma~\ref{thm:peps_semiregular_g_injective_closure_independence} applies directly.
+    The regular representation is semi-regular, so
+    Lemma~\ref{thm:peps_semiregular_g_injective_closure_independence} applies.
 \end{proof}
 
 \begin{lemma}[Schmidt ranks of regular $G$-injective closure superpositions]%
@@ -435,9 +392,8 @@ and semi-regular $G$-injective tensors.
         \sum_s\lambda_s\ket{\mathcal M(A_0\mid g_s,h_s)}
         \label{eq:peps_closure_superposition_pair}
     \end{align}
-    have the same Schmidt rank across $R$. This is the local
-    deformation step of \cite[Corollary~6.10]{Schuch2010PEPS}; no
-    particular boundary-rank formula is asserted here.
+    have the same Schmidt rank across $R$ (the local
+    deformation step of \cite[Corollary~6.10]{Schuch2010PEPS}).
 \end{lemma}
 
 \begin{proof}\leanok

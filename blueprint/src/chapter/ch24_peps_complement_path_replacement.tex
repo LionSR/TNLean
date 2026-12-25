@@ -12,13 +12,11 @@
     its exterior collar projects outside the torus region.
     Every route which enters through one crossing bond, follows an
     interior path, and leaves through another crossing bond has a
-    complementary replacement with the same two seam crossing numbers. In the picture the region is blue, the route
-    through it red, and a replacement orange:
+    complementary replacement with the same two seam crossing numbers, as here $q$ for the route $p$ through the region $R$:
     \begin{tnmath}
-        \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{7}{5} \\ \wire (2,3)--(3,3)--(4,3)--(5,3)--(5,2)--(6,2) : red, heavy \\ \wire (2,3)--(2,4)--(2,5)--(3,5)--(4,5)--(5,5)--(6,5)--(6,4)--(6,3)--(6,2) : orange, heavy } \]
+        \[ \tn[lattice]{ : region, blue, label=none \on (3,2)..(5,4) \\ \sites{7}{5} \\ R : text \at (3.5,2.5) \\ p : text, red \at (4.5,3.35) \\ q : text, orange \at (4.5,4.65) \\ \wire (2,3)--(3,3)--(4,3)--(5,3)--(5,2)--(6,2) : red, heavy \\ \wire (2,3)--(2,4)--(2,5)--(3,5)--(4,5)--(5,5)--(6,5)--(6,4)--(6,3)--(6,2) : orange, heavy } \]
     \end{tnmath}
-    This is a step of the geometric argument in
-    \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
+    (\cite[proof of Theorem~6.9]{Schuch2010PEPS}).
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_integer_exterior_collar_paths,thm:peps_torus_region_boundary_lift,thm:peps_torus_exterior_path_approximation}
@@ -110,11 +108,10 @@
 \begin{proof}\leanok
     \uses{lem:peps_simply_connected_dual_avoidance,
         def:peps_physical_forbidden_dual_plaquettes}
-    Apply the native detour lemma to the computed forbidden plaquettes.
+    Apply the preceding detour lemma to $B(R)$.
     All four physical corners of every visited plaquette lie outside $R$.
     Each step crosses a bond between two corners of one of its endpoint
-    plaquettes. Its contribution to every incident bond count therefore
-    vanishes, and addition of the step counts proves the claim.
+    plaquettes, hence no bond incident to $R$.
 \end{proof}
 
 \begin{lemma}[Identity insertions on incident physical bonds]%
