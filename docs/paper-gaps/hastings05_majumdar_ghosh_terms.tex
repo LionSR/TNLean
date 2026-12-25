@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input{command}
+\title{The Symmetric Local Terms of the Majumdar--Ghosh Chain}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{local-correction}{resolved}
+
+\section{Source statement}
+
+Hastings, \emph{Solving gapped Hamiltonians locally} \cite{Hastings2006Solving},
+arXiv:cond-mat/0508554v3, source \path{proj3new.tex}, lines 401--445, writes the
+Majumdar--Ghosh Hamiltonian as $\sum_iH_i$ with
+$H_i=J[S_i\cdot S_{i+1}+\tfrac12S_i\cdot S_{i+2}]$. It states that the two singlet
+coverings $\Psi_{\mathrm{even}}$ and $\Psi_{\mathrm{odd}}$ are exact eigenstates of the terms
+\begin{align*}
+    \tfrac J2\bigl[S_i\cdot S_{i+1}+S_i\cdot S_{i-1}+\tfrac12S_{i-1}\cdot S_{i+1}\bigr].
+\end{align*}
+
+\section{The deviation}
+
+The last coefficient has to be $1$. With $\tfrac12$ the terms sum to
+$J\sum_i[S_i\cdot S_{i+1}+\tfrac14S_i\cdot S_{i+2}]$, which is not the Majumdar--Ghosh
+Hamiltonian, and the coverings are not eigenvectors: let $P$ be the exchange of two sites, so
+that $S_a\cdot S_b=\tfrac12P_{ab}-\tfrac14$. On three neighbouring sites $a,b,c$ a covering
+$\Psi$ satisfies $(P_{ab}+P_{bc}+P_{ac})\Psi=0$. An eigenvector of the printed term would be an
+eigenvector of $P_{ac}$, whose eigenvalues are $\pm1$. But if $a$ and $b$ form a singlet, the
+expectation value of $P_{ac}$ is $\tfrac12$.
+
+In line 415 the alternating expectation value is that of $H_i$ in $\Psi_{\mathrm{even}}$, and
+not a matrix element between the two coverings.
+
+\section{What is proved}
+
+The ring has an even number $N\ge4$ of sites and $J=1$. The coverings are eigenvectors of
+$\tfrac12[S_{i-1}\cdot S_i+S_i\cdot S_{i+1}+S_{i-1}\cdot S_{i+1}]$ with eigenvalue $-\tfrac38$, and
+the even covering is not an eigenvector of the printed term whose first two sites form a singlet.
+The expectation value of $H_i$ in each covering alternates between $-\tfrac34$ and $0$. For
+$\Psi_{S,A}=\Psi_{\mathrm{even}}\pm\Psi_{\mathrm{odd}}$ one has
+$\langle\Psi_S,H_i\Psi_A\rangle=\mp\tfrac34\|\Psi_{\mathrm{even}}\|^2\ne0$, and
+$\langle\Psi_S,(H_i+H_{i+1})\Psi_A\rangle=0$ exactly, without an error from the overlap of the two
+coverings.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/Examples/MajumdarGhosh/MajumdarGhoshLocalTerms}:
+    \leanid{MPSTensor.majumdarGhosh_symmetric_term_apply},
+    \leanid{MPSTensor.majumdarGhosh_printed_symmetric_term_ne_smul},
+    \leanid{MPSTensor.majumdarGhosh_siteTerm_expectation} and
+    \leanid{MPSTensor.majumdarGhosh_siteTerm_translation_eigenvectors}.}
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}
