@@ -54,6 +54,9 @@ lines or more in these and the remaining directories. No existing statement was 
   arrangement had a theorem each; `aklv_normalization_le_regions` contains both.
 - `ProjectorFactorization/LemmaOneConstant.lean`. The passage to a Hamiltonian of gap one is one private
   lemma, used by Lemma 1 and by its positive form.
+- `ProjectorFactorization/SchmidtTail/`. The bootstrap bounds for the von Neumann and the Rényi entropy
+  from a factorization at one cut assumed local dimension at least two, and each of their four
+  applications treated dimension one again. They now hold for every positive local dimension.
 - `ProjectorFactorization/IntervalMutualInformation.lean`. The position of the two intervals beside a cut
   is one private lemma.
 - `LocalSolution/HierarchyApproximation.lean`. The count of states by the physical gap was proved with and
