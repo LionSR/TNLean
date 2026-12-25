@@ -372,14 +372,14 @@ theorem isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing
     (hunit₁ : ∀ x y, M₁ e x y = if x = y then 1 else 0) :
     IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF F A₀ A₁ O₀ O₁ WF₀ WF₁ ↔
       ActionLMatrixPermGaugeEquiv WF₀ VA₀ WA₀ WF₁ VA₁ WA₁ := by
-  have hM₀ : MPOTensor.IsNIMRep Nf M₀ := MPOTensor.isNIMRep_of_periodic_expansions_of_isInjective
+  have hM₀ : MPOTensor.IsNIMRep Nf M₀ := MPOTensor.isNIMRep_of_periodic_expansions_of_isNormal
     (MPOTensor.isMPOFusionAlgebra_of_biorthogonalDecompositions VF₀ WF₀ hF₀)
     (MPOTensor.isMPOSymmetricFamily_of_biorthogonalDecompositions VA₀ WA₀ hA₀)
-    hspan₀.isInjective_one hD₀ (hspan₀.blocksNotGaugePhaseEquiv hD₀)
-  have hM₁ : MPOTensor.IsNIMRep Nf M₁ := MPOTensor.isNIMRep_of_periodic_expansions_of_isInjective
+    (fun x ↦ (hspan₀.isInjective_one x).isNormal) hD₀ (hspan₀.blocksNotGaugePhaseEquiv hD₀)
+  have hM₁ : MPOTensor.IsNIMRep Nf M₁ := MPOTensor.isNIMRep_of_periodic_expansions_of_isNormal
     (MPOTensor.isMPOFusionAlgebra_of_biorthogonalDecompositions VF₁ WF₁ hF₁)
     (MPOTensor.isMPOSymmetricFamily_of_biorthogonalDecompositions VA₁ WA₁ hA₁)
-    hspan₁.isInjective_one hD₁ (hspan₁.blocksNotGaugePhaseEquiv hD₁)
+    (fun x ↦ (hspan₁.isInjective_one x).isNormal) hD₁ (hspan₁.blocksNotGaugePhaseEquiv hD₁)
   have h₀ := actsWithAdjoint_of_isFusionRing hN hM₀ hunit₀ hdual₀ hnormal₀ hχ₀ hspan₀ hD₀ hA₀
   have h₁ := actsWithAdjoint_of_isFusionRing hN hM₁ hunit₁ hdual₁ hnormal₁ hχ₁ hspan₁ hD₁ hA₁
   refine ⟨fun h ↦ h.actionLMatrixPermGaugeEquiv_of_isFusionRing hs hD₀ hD₁ hspan₀ hspan₁ hA₀ hA₁
