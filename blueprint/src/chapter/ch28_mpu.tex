@@ -1019,7 +1019,7 @@ bond, and a bare bend is the identity.
     the bond dimensions.
 \end{proof}
 
-\begin{lemma}[Projector simple2 contraction]
+\begin{lemma}[Rank-one insertion with the transfer projector]
     \label{thm:mpu_supplied_projector_simple2}
     \lean{MPOTensor.IsMPUSimple.simple2_of_normalizedDiagonal_pow_eq_vecMulVec}
     \leanok
@@ -1107,7 +1107,7 @@ bond, and a bare bend is the identity.
     Insert $\lvert\rho)(\Phi\rvert$ and apply Lemma~\ref{thm:mpu_rank_one_insertion_diagonal_tail}.
 \end{proof}
 
-\begin{lemma}[The fixed-point simple1 contraction]
+\begin{lemma}[One-letter contraction with the fixed points]
     \label{thm:mpu_simple1}
     \lean{MPOTensor.IsMPU.exists_normalized_fixed_points_simple1,
         MPOTensor.IsMPU.simple1}
@@ -2448,6 +2448,7 @@ new index, of range $\ell$, are orange; the straight side of a triangle is that 
         \[ Y^\dagger(v^\dagger v)Y=Y^\dagger Y: \qquad
             \tn{ Y_1^\dagger & Y_2^\dagger \\ \gatevdag & \\ \gatev & \\ Y_1 & Y_2 } = \tn{ Y_1^\dagger & Y_2^\dagger \\ Y_1 & Y_2 }. \]
     \end{tnmath}
+    These are the factors around $v^\dagger v$ in
     \cite[Theorem~III.8, Section~III.B, equations~(31)--(32)]{Cirac2017MPU}.
 \end{definition}
 
