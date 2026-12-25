@@ -127,8 +127,12 @@ $D_x$, while the right contracted leg is $b\in\Fin{D_x^0}$.
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_full_frame_support}
-    The supported-parent projection result applies directly to the
-    derived inclusion $S\subseteq\operatorname{ran}U$.
+    By Lemma~\ref{thm:mpo_joint_full_frame_support},
+    $S\subseteq\operatorname{ran}U$. Hence $QP_S=P_S=P_SQ$, so $Q$ commutes
+    with $h=I-P_S$ and $h-(I-Q)=Q-P_S$ is an orthogonal projection, which
+    gives $I-Q\le h$. On $(\operatorname{ran}U)^\perp\subseteq S^\perp$ the
+    projection $P_S$ vanishes and $h$ is the identity. The last inequality is
+    $I-Q\le h$ evaluated on $v$, since $I-Q$ is a projection.
 \end{proof}
 
 \begin{lemma}[The compressed interaction and its kernel]
