@@ -13,6 +13,10 @@ tensors. Different interaction terms may act on different regions.
     A parent interaction on a region $R$ is a positive semidefinite
     operator $h_R$ on its physical space satisfying
     $\ker h_R=\mathcal G_R$. It need not be an orthogonal projector.
+    In particular, for the tensor $T_R$ of the region and every boundary condition $x$,
+    \begin{tnmath}
+        \[ \tn{ h_R : gate, orange, up[heavy], down[heavy] & & \\ T_R : up[heavy] & - : heavy & x } = 0. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Canonical regional parent interaction]%
@@ -61,6 +65,12 @@ tensors. Different interaction terms may act on different regions.
         \text{ and every complementary configuration }\tau\}.
         \label{eq:peps_parent_common_kernel}
     \end{align}
+    Three regions of a lattice, which may overlap:
+    \begin{tnmath}
+        \[ \code[gap=1.2]{ R_1 : region, blue, label=above, pad=.42 \on (1,2)..(3,4) \\ R_2 : region, orange, label=right, pad=.36 \on (3,1)..(6,2) \\
+                R_3 : region, green, label=above, pad=.36 \on (5,3)..(6,4) \\
+                \wire (1,y), (6,y) \for y=1..4 \\ \wire (x,1), (x,4) \for x=1..6 \\ : point \at (x,y) \for x=1..6, y=1..4 } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Positivity and the common kernel]%

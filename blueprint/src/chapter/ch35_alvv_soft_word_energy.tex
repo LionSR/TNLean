@@ -53,6 +53,11 @@ It supports the separate energy-estimation image in
     $3/200$-viable for the original $G$ on their respective intervals.
     Let $W$ be their actual tensor merge in $[l,r)$ coordinates and
     let $V=\sum_iF_iW$. Then $\dim V\le D^2\dim W$ and $V\ne\{0\}$.
+    \begin{tnmath}
+        \[ \code[gap=.85]{ P : region, blue, label=right, pad=.6 \on (3,1)..(14,1) \\ M : region, orange, label=below, pad=.35 \on (6,1)..(11,1) \\
+                \wire (1,1), (16,1) : gray \\ : point \at (x,1) \for x=1..16 \\ S_1 : span, label=above \on (3,2)..(7,2) \\ S_2 : span, label=above \on (8,2)..(14,2) \\
+                k : cut \on (7.5,.4)..(7.5,1.6) }, \qquad\qquad V=\sum_i\;\tn{ F_i : gate, yellow, wide=2 & \\ S_1 : state, gray & S_2 : state, gray }\,. \]
+    \end{tnmath}
     The actual orthogonal compression of $K_{\rm raw}$ to $V$ has a
     constructed orthonormal eigenbasis, with eigenvalues in decreasing
     order. Its last eigenvalue $\lambda_V$ satisfies

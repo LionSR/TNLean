@@ -365,12 +365,46 @@ web set the same formulas (`.deps/tenkz/v2/blueprint/README.md`).
 
 ### Draw it instead of describing it
 
-Where a picture can say it, the blueprint draws a picture and does not repeat it in words: a definition is the picture
-of the tensor, a proof is a chain of pictures with a reason beside each step. What remains in words is what no picture
-shows, such as a hypothesis, a choice, or the theorem that a step cites. The first section of the chapter on the
-Fundamental Theorem for arbitrary tensors (`chapter/ch25_asymmetric_ft_pictures.tex`) is the model.
+The blueprint is read by people. Where a tensor network or a circuit can be drawn, the picture is the statement, and
+nothing repeats it. The rules are those of Edward Tufte.
 
-Such proofs are written in the language of tenkz 2, whose pictures are symbols in formulas:
+1. **The picture replaces the formula.** A sum over indices, a product of traces or a list of gates that a picture shows is
+   deleted, and its label moves to the picture. `\label{eq:...}` within a `tnmath` is an equation of the text like any other.
+   Only `ch02_mps.tex` keeps both, where the pictures are explained.
+2. **Names stand in the picture**, at the tensor, leg, wire or region that has them. No sentence tells what is red.
+3. **A picture as small as a word stands in the sentence**: "the tensor `\tninline{\tn{ A }}` is normal". So do a row, a gate,
+   a product. Where a letter says as much, the letter stays.
+4. **What is compared stands side by side**, drawn alike, and colour marks only what changes. A proof is a chain of such
+   pictures with its reason over the equality sign.
+5. **Every sentence earns its place.** Left are the hypotheses, the choices, the estimates, the theorem that a step cites,
+   and one line that says why the result is true. What goes: the formula in words, the plan of a proof that the proof then
+   repeats, "note that", "in other words", "is a conclusion rather than an assumption", three adjectives where a number would do.
+6. **No picture is decoration.** Each says exactly one formula or one geometry.
+
+The statement keeps every hypothesis, `\label`, `\lean`, `\leanok`, `\uses`, source citation and paper-gap note.
+
+Before:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map $\E_A:\MN{D}\to\MN{D}$ defined by
+\begin{align} \E_A(X) = \sum_{i=0}^{d-1} A^i X (A^i)^\dagger. \label{eq:mps_transfer_map} \end{align}
+In pictures, the two copies of $A$ are joined by their physical legs, and $X$ closes the bonds on the right:
+\begin{tnmath} \[ \E_A(X) = \tn{ A & X) \\ \bar A & } \] \end{tnmath}
+```
+
+After:
+
+```tex
+The \emph{transfer map} of $A$ is the linear map on $\MN{D}$
+\begin{tnmath}
+    \begin{equation} \E_A(X) = \tn{ A & X) \\ \bar A & } \label{eq:mps_transfer_map} \end{equation}
+\end{tnmath}
+```
+
+The first section of the chapter on the Fundamental Theorem for arbitrary tensors (`chapter/ch25_asymmetric_ft_pictures.tex`)
+is the model of a proof in pictures.
+
+Pictures are symbols in formulas, in the language of tenkz 2:
 
 ```tex
 \begin{tntensors}                       % the tensors of the formulas that follow; equations are counted anew
@@ -384,10 +418,10 @@ Such proofs are written in the language of tenkz 2, whose pictures are symbols i
 \end{tnmath}
 ```
 
-A `tnmath` stands on its own line and holds displays only; formulas within a sentence have no pictures. The formulas of
-one `tntensors` may cite each other's equations. They are lettered (a), (b), and so on, apart from the numbers of the
-blueprint. Print and web set the same source with LuaLaTeX, and the web build fails if a step does not follow from
-the equations it cites. Check a chapter before committing it:
+A `tnmath` stands on its own line and holds displays; `\tninline{ \tn{ A } }` is a formula within a sentence. A label `eq:...`
+in either is an equation of the blueprint, with its number, and both the text and the pictures cite it. Any other label is a
+letter, (a), for the steps of a proof, known up to the next `tntensors`. Print and web set the same source with LuaLaTeX,
+and the web build fails if a step does not follow from the equations it cites. Check a chapter before committing it:
 
 ```bash
 texlua .deps/tenkz/v2/tex/tn.lua check --strict blueprint/src/chapter/ch25_asymmetric_ft_pictures.tex
@@ -411,11 +445,9 @@ The words used most, in the order of a chapter on matrix product states:
 
 * A `tntensors` begins anew: the declarations of an earlier one are not known in the formulas after it.
 * A name declared by `\tndeclare` keeps its look under indices, `\bar`, `\tilde` and `^\dagger`: declare `P`, not `P_k`.
-* A formula whose label the text cites stays as it is, and the picture stands beside it or in the proof. The labels
-  within a `tnmath` are known only there; where nobody cites them, use `\[ \]`, `gather*` and `align*`.
+* Where nobody cites a formula, use `\[ \]`, `gather*` and `align*`, which have no number.
 * A formula wider than the text is an error: leave out a tensor of a long row, or take two lines.
 * A proof that is a computation is a chain of pictures. A proof that chooses, counts or estimates stays in words.
-* The statement keeps every hypothesis, `\label`, `\lean`, `\leanok` and `\uses`.
 
 Two scripts of tenkz help:
 

@@ -84,6 +84,10 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
         = A + B(D + \omega)^{-1} B^\dagger.
         \label{eq:gfp_schur_complex}
     \end{align}
+    The outer legs are the physical modes, the inner lines the virtual ones:
+    \begin{tnmath}
+        \[ G_{\mathrm{out}} = \tn{ A : matrix, gray } + \tn{ B : matrix, blue, right[red] & (D+\omega)^{-1} : matrix, yellow, left[red], right[red] & B^\dagger : matrix, blue, left[red] }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Purity preservation under Gaussian Schur-complement contraction]%
@@ -169,6 +173,14 @@ there (Theorem~\ref{thm:gfp_non_differentiability}).
 We specialize to the two-dimensional chiral Gaussian fermionic PEPS with two
 physical Majorana modes and four virtual Majorana modes per site ($\chi = 1$),
 parametrized by a real constant $\lambda$ \cite[Appendix~A]{Cirac2021Matrix}.
+In the picture each red point is a virtual mode, each line a pair with the bond covariance $\omega$, and each blue region
+a site, whose virtual modes and two physical ones have the fiducial covariance $\Gamma(\lambda)$:
+\begin{tnmath}
+    \[ \code[gap=.8]{ : region, blue, pad=.3 \on (3*x-.7,3*y-.7)..(3*x+.7,3*y+.7) \for x=0..3, y=0..1 \\
+            \wire (3*x-2.3,3*y), (3*x-.7,3*y) : red \for x=0..4, y=0..1 \\ \wire (3*x,3*y-2.3), (3*x,3*y-.7) : red \for x=0..3, y=0..2 \\
+            : point, red, size=.35 \at (3*x+.7,3*y), (3*x-.7,3*y), (3*x,3*y+.7), (3*x,3*y-.7) \for x=0..3, y=0..1 \\
+            : dot, gray, size=.3 \at (3*x-.13,3*y), (3*x+.13,3*y) \for x=0..3, y=0..1 } \]
+\end{tnmath}
 
 \begin{definition}[Fiducial covariance matrix of the chiral Gaussian PEPS]%
     \label{def:gfp_chiral_fiducial}
@@ -509,6 +521,11 @@ vector of \cite{Wahl2014Symmetries}
         d_z(\lambda, 0, \pi)\, d_z(\lambda, \pi, \pi) = -1.
         \notag
     \end{align}
+    The signs of $d_z$ in the quarter $[0,\pi]^2$ of the Brillouin zone:
+    \begin{tnmath}
+        \[ \graph[gap=2]{ \wire (0,0), (1,0), (1,1), (0,1), (0,0) : gray \\ - : node, blue \at (0,0), (1,0), (0,1) \\ + : node, red \at (1,1) \\
+                "$(0,0)$" : text \at (-.7,0) \\ "$(\pi,0)$" : text \at (1.7,0) \\ "$(0,\pi)$" : text \at (-.7,1) \\ "$(\pi,\pi)$" : text \at (1.7,1) } \]
+    \end{tnmath}
 \end{corollary}
 
 \begin{proof}\leanok

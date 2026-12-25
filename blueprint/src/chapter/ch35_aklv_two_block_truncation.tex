@@ -14,6 +14,13 @@
         \label{eq:aklv_two_block_regions}
     \end{align}
     Thus $\sum_i h_i=A_0+A_1+A_2+Y$ and $|J|\le2$.
+    The bonds of $Y$ are red:
+    \begin{tnmath}
+        \[ \code[gap=.85]{ A_0 : region, blue, label=below \on (1,1)..(5,1) \\ A_1 : region, orange, label=below \on (6,1)..(9,1) \\
+                A_2 : region, blue, label=below \on (10,1)..(14,1) \\
+                \wire (1,1), (14,1) : gray \\ \wire (5,1), (6,1) : red, heavy \\ \wire (9,1), (10,1) : red, heavy \\ : point \at (x,1) \for x=1..14 \\
+                l : cut \on (5.5,.4)..(5.5,1.6) \\ r : cut \on (9.5,.4)..(9.5,1.6) } \]
+    \end{tnmath}
     Choose real lower bounds $e_j\Id\le A_j$.
     For $T\subseteq\{0,1\}$ define $O_T=\{2j:j\in T\}$ and
     \begin{align}

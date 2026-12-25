@@ -39,6 +39,12 @@
     The squared filter has coupling $a$. After summing the common virtual
     sign $x$, the boundary weight is $W=\sum_{x=\pm1}\exp(E+axu)$.
     Write $L_a=\log\cosh(au)$.
+    Each edge is a coupling $a$ between two signs in the exponent:
+    \begin{tnmath}
+        \[ \graph[gap=1.5]{ l : node, gray \at (0,0) \\ z_1 : node, blue \at (1,.8) \\ z_2 : node, blue \at (1,-.8) \\ x : node, orange \at (2,0) \\
+                z_3 : node, blue \at (3,.8) \\ z_4 : node, blue \at (3,-.8) \\ r : node, gray \at (4,0) \\
+                \wire l, z_1 \\ \wire l, z_2 \\ \wire r, z_3 \\ \wire r, z_4 \\ \wire x, z_1 : orange \\ \wire x, z_2 : orange \\ \wire x, z_3 : orange \\ \wire x, z_4 : orange }\,. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{theorem}[Four-spin coefficient of the boundary logarithm]

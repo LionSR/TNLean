@@ -65,7 +65,11 @@ $\omega$, since every source has both endpoints in $P\not\ni *$.
         =\bigotimes_{i=0}^{n-1}(A_i u_i\otimes B_i v_i),
         \label{eq:peps_source_register_operator_evaluation}
     \end{align}
-    with empty tensor products equal to $1\in\C$ when $n=0$.
+    with empty tensor products equal to $1\in\C$ when $n=0$. By linearity, for $\eta_i\in U_i\otimes V_i$,
+    \begin{tnmath}
+        \[ Z_R\Bigl(\bigotimes_i\eta_i\Bigr) = \tn{ A_0 : gate, blue & B_0 : gate, orange & \cdots & A_{n-1} : gate, blue & B_{n-1} : gate, orange \\
+                \eta_0 : state, gray, wide=2 & & \cdots & \eta_{n-1} : state, gray, wide=2 & }\,. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
