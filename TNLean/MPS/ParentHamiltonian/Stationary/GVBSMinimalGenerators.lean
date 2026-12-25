@@ -148,7 +148,7 @@ private lemma exists_unitary_isometry_of_gaugePhaseEquiv_eq {D₁ D₂ : ℕ}
     [NeZero D₁] [NeZero D₂] (A : MPSTensor d D)
     {B₁ : MPSTensor d D₁} {B₂ : MPSTensor d D₂}
     (hB₁_left : IsLeftCanonical B₁) (hB₂_left : IsLeftCanonical B₂)
-    (hB₁_irr : Kraus.IsIrreducibleFamily B₁) (hB₂_irr : Kraus.IsIrreducibleFamily B₂)
+    (hB₂_irr : Kraus.IsIrreducibleFamily B₂)
     (V : Matrix (Fin D) (Fin D₂) ℂ) (hViso : Vᴴ * V = 1)
     (hVint : ∀ s, A s * V = V * B₂ s)
     (e : D₁ = D₂) (hG : GaugePhaseEquiv (e ▸ B₁) B₂) :
@@ -157,7 +157,7 @@ private lemma exists_unitary_isometry_of_gaugePhaseEquiv_eq {D₁ D₂ : ℕ}
       ∀ s : Fin d, A s * W = ζ • (W * B₁ s) := by
   subst e
   obtain ⟨U, ζ, hζ, hConj⟩ := exists_unitaryConj_gaugePhase_of_leftCanonical_irreducible
-    hG hB₁_left hB₂_left hB₁_irr hB₂_irr
+    hG hB₁_left hB₂_left hB₂_irr
   let Um : Matrix (Fin D₁) (Fin D₁) ℂ := U
   have hUiso : Umᴴ * Um = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
   have hUcoiso : Um * Umᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp U.property
@@ -541,7 +541,7 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       have hk : k = j₀ := Fin.ext (by omega)
       subst hk
       exact exists_unitary_isometry_of_gaugePhaseEquiv_eq A hB₀per1.leftCanonical
-        (hPerB j).leftCanonical hB₀per1.irreducible (hPerB j).irreducible
+        (hPerB j).leftCanonical (hPerB j).irreducible
         (V j) (hIso j) (hInt j) e hG
     choose W ζ hWiso hWproj hζ hWint using hEquivAll
     have hV0sum : V s₀ * (V s₀)ᴴ = 1 :=
