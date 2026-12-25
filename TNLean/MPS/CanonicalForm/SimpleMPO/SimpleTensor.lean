@@ -183,6 +183,7 @@ def IsSimpleCanonicalForm [DecidableEq α] (M : MPTensor (α × α) (Fin D)) : P
                       GL (Fin S.totalDim) ℂ) :
                     Matrix (Fin S.totalDim) (Fin S.totalDim) ℂ))
 
+omit [Fintype α] in
 /-- A tensor equal to a sector decomposition up to a block-diagonal gauge generates the same
 matrix product vectors.
 
