@@ -625,16 +625,8 @@ theorem termOp_eq_smul_prod {r : Fin n ⊕ Fin n → ℕ}
           rw [hK x h₂]
           simp [ha₀, (hW x).mpr h₁]
     simp only [Fintype.prod_sum_type, groupsOf, hBB, hKK, Finset.prod_mul_distrib, smul_eq_mul]
-    by_cases hg : Good st c' c
-    · rw [ite_eq_left hg, ite_eq_left (hgood.mp hg).1, ite_eq_left (hgood.mp hg).2]
-      ring
-    · rw [ite_eq_right hg]
-      by_cases h₁ : (∀ x, (¬∃ j, IsOpen st (.inr j) x) → c' x = a₀ x) ∧
-          (∀ x, (∃ j, IsOpen st (.inr j) x) → a₀ x = 0)
-      · rw [ite_eq_left h₁, ite_eq_right fun h₂ => hg (hgood.mpr ⟨h₁, h₂⟩)]
-        ring
-      · rw [ite_eq_right h₁]
-        ring
+    rw [ite_congr (propext hgood) (fun _ => rfl) fun _ => rfl, ite_and]
+    split_ifs <;> ring
   · rw [prod_zeroBlocks_apply hWn]
     split_ifs with h
     · refine absurd (funext fun x => ?_) ha

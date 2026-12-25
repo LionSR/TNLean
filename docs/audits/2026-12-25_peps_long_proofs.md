@@ -91,3 +91,39 @@ Read and left alone:
 - `fineLayer_elementary_contact_match`, `beltCellFanRuns_interface_colors_ne`,
   `exists_elementarySide_opponent`, `initialRegion_isIsolatedStar`, `isIsolatedStar_repairChild` and
   `RepairMetricHypotheses.isIsolatedStar_succ` treat different geometric cases or conditions.
+
+## Approximation: proofs of seventy lines or more
+
+Every proof of this length in `TNLean/PEPS/Approximation/` has now been read. No public declaration
+was removed or restated.
+
+Shortened: `isChamberSquare_child`, `exists_swapped_doubled_planeInteraction`,
+`exists_pointTreatment_planeConditions`, `exchange_ofFrames_bounded`,
+`exists_closedSquare_cylinders_of_marginal_closeness`, `termOp_eq_smul_prod`,
+`treatedFrame_birth_and_death`, `centralBirth_hasFrameChange_of`,
+`exists_partyNetwork_of_contractedOperator` and
+`dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt`. The last two share the proof that the error
+constant of a protocol is nonnegative.
+
+Read and left alone:
+
+- `mutualInformation_le_of_annular_reset`, `markedSum_sparse_geometric`, `isStepChain_lensExchange`
+  and `exists_termChain` combine estimates or steps proved elsewhere, each used once.
+- `mutualInformation_selectedRegion_le_of_cell_bound` and
+  `cell_conditionalMutualInformation_le_square_of_rectangle` identify the sampled regions of two
+  descriptions of one grid. The identifications differ: the first is by cells and their owners, the
+  second by a translation.
+- `exists_directRepainting_planeConditions` and `exists_resize_planeConditions` are uses of
+  `exists_local_planeConditions`; what remains is the verification of its different hypotheses.
+- `adaptivePatchSupply_of_closedSquare_cylinders` transports a family of subspaces along an equality of
+  regions; rewriting without naming the predicate fails, because the subspaces depend on the regions.
+- `exists_largeRepainting_segment` compares the two ends of one segment with the states of the
+  schedule, and more than half of `edgeExchange_step_guideFrame` is its statement.
+- `lensExchange_clearance` and `mem_rimPattern_of_curve` treat different geometric cases.
+
+## Two braid experiments on the torus
+
+`exists_semiRegular_torusChargeFluxBraidExperiment` is not a second proof of
+`IsGIsometric.exists_torusChargeFluxBraidExperiment`: it applies the latter to the regular
+representation and adds the transport of the bonds, the local support of the return effect, and the
+binary measurement on the original state.
