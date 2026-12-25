@@ -78,7 +78,7 @@ in~\cite{Malz2024Preparation}.
     of the identity matrix are orthonormal.
 \end{proof}
 
-\begin{lemma}[A genuine unitary implements the whole block encoder]
+\begin{lemma}[A unitary implements the whole block encoder]
     \label{thm:ldp_whole_block_encoder}
     \lean{MPSPreparation.exists_isUnitaryCircuit_registerEncoder,
         MPSPreparation.mul_registerEncoder_eq_blockIsometryEncoder}
@@ -91,7 +91,7 @@ in~\cite{Malz2024Preparation}.
     supported on $S$ at every site and every positive length. For any
     positive ring partition with $3r\le\ell_k\le L$, suppose every
     blocked tensor is injective on the coordinate subspace spanned by
-    $S$. Then a single genuine local unitary $U$ has depth at most $CL$
+    $S$. Then a single local unitary $U$ has depth at most $CL$
     and satisfies $UJ=W$ and $W^\dagger W=I_b$.
     The constant precedes $A$, the pair vectors, and the partition.
 \end{lemma}
@@ -149,7 +149,7 @@ in~\cite{Malz2024Preparation}.
     \lean{QuantumCircuit.IsUnitaryCircuit.norm_encoder_conversion_le}
     \leanok
     \uses{def:qc_local_circuit}
-    Let $U_A,U_B$ be genuine local unitaries of depths $T_A,T_B$ on the
+    Let $U_A,U_B$ be local unitaries of depths $T_A,T_B$ on the
     same positive ring with $d\ge1$. For arbitrary column matrices
     $F_A,F_B,J$ of compatible sizes, $U=U_BU_A^\dagger$ has depth
     $T_A+T_B$ and
@@ -178,7 +178,7 @@ in~\cite{Malz2024Preparation}.
     Let $A_j,B_j$ be equally labelled tensor families at one positive
     length $N$, and suppose the periodic columns of each family are
     independent. Let $J:\C^b\to\mathcal H_N$ be an isometry and
-    $U_A,U_B$ genuine local unitaries of depths $T_A,T_B$. For $X=A,B$,
+    $U_A,U_B$ local unitaries of depths $T_A,T_B$. For $X=A,B$,
     assume
     \begin{align}
         \|V_{X,N}^\dagger V_{X,N}-I_b\| & \le\eta_X,  &

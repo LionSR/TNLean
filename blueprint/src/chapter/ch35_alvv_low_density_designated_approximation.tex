@@ -3,9 +3,8 @@
 
 The fixed-cut and global bounds in
 \cite[Theorem~thm:al-ld, lines 1096--1105]{Arad2016RigorousRG}
-refer to one approximation vector. To retain both, use a distinct
-truncation rank at the designated cut. The error assigned to that cut
-is a constant fraction of the requested error; the other cuts share a
+refer to one approximation vector. The designated cut gets its own
+truncation rank and a constant fraction of the requested error; the other cuts share a
 budget inversely proportional to the chain length.
 
 \begin{tntensors}
@@ -32,7 +31,7 @@ budget inversely proportional to the chain length.
     \leanok
     Let $\psi$ be a unit chain vector, let $D_k$ be a natural rank
     assigned to each prefix, and let $0<\delta\le1$.
-    Write $P_k$ for the actual projection onto the leading $D_k$
+    Write $P_k$ for the projection onto the leading $D_k$
     eigenvectors of its original prefix marginal $\rho_k$.
     If
     \[
@@ -52,7 +51,7 @@ budget inversely proportional to the chain length.
 \begin{proof}\leanok
     \uses{lem:cut_matrix_scalar}
     The existing sequential projection estimate bounds
-    $\|\Phi_0-\psi\|^2$ by the actual missing marginal masses,
+    $\|\Phi_0-\psi\|^2$ by the missing marginal masses,
     hence by $\delta/8$. The product has cut rank at most
     $\operatorname{rank}P_k\le D_k$ at each internal cut.
     Its distance from the unit vector is less than one, so it is nonzero.
@@ -80,7 +79,7 @@ budget inversely proportional to the chain length.
 \begin{proof}\leanok
     \uses{lem:variable_normalized_sequential}
     Set $D_k=D_s$ at $k_0$ and $D_k=D_g$ elsewhere. The sum of the
-    actual missing masses is at most
+    missing masses is at most
     $\delta/32+(L+1)\delta/[32(L+1)]=\delta/16\le\delta/8$.
     Apply the variable-rank normalized construction.
     Every internal cut has rank at most $D_g$, so the exact cut-rank

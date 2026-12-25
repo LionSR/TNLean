@@ -2,9 +2,8 @@
 
 The Chebyshev construction of \cite[Section~4]{Arad2013AreaLaw}
 gives an approximate ground-state projector for a separately truncated
-chain. The rank estimate below follows from the two-window polynomial
-bound by adding sites with zero interactions and then fixing their
-configurations. The spectral argument takes place on the original chain.
+chain. Its rank follows from the two-window polynomial
+bound: add sites with zero interactions and then fix their configurations.
 
 \begin{tntensors}
     \tndeclare{K}{gate, yellow, wide=3}
@@ -156,7 +155,7 @@ configurations. The spectral argument takes place on the original chain.
 \begin{proof}\leanok
     \uses{thm:aklv_inverse_gap_robustness,lem:aklv_chebyshev_ground_filter,lem:aklv_single_window_polynomial_rank,lem:aklv_clipped_chain_norm}
     Theorem~\ref{thm:aklv_inverse_gap_robustness} gives the unit ground vector
-    and the gap $g/2$ for the actual exterior clipping at this cutoff.
+    and the gap $g/2$ for the exterior clipping at this cutoff.
     The preceding norm bound gives its spectral ceiling.
     Apply Lemma~\ref{lem:aklv_chebyshev_ground_filter} to the resulting
     ground vector and gap, and then apply the single-window rank bound

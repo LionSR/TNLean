@@ -1,33 +1,18 @@
 \chapter{Entropy and matrix product approximation from AKLV filters}
 \label{ch:aklv_entropy_approximation}
 
-Starting from the original positive nearest-neighbour interactions, this
-chapter constructs the normalized AKLV filters and a coherent sequence of
-approximating vectors. Theorem~\ref{thm:aklv_physical_sequence_entropy}
-bounds the entropy at every cut, and
-Theorem~\ref{thm:aklv_sharp_sequential_mps} gives the accuracy-dependent
-matrix product approximation. Both use the actual first excitation gap;
-the displayed logarithmic dependence on its inverse is retained. The
+Polynomial filters of a gapped nearest-neighbour Hamiltonian bound the entropy of its
+ground vector at every cut (Theorem~\ref{thm:aklv_physical_sequence_entropy};
+Theorem~\ref{thm:aklv_frustration_free_entropy} and
+Lemma~\ref{lem:aklv_frustration_free_entropy_lower_gap} without frustration), and
+give a matrix product approximation (Theorem~\ref{thm:aklv_sharp_sequential_mps};
+Theorem~\ref{thm:aklv_frustration_free_mps} without frustration). All bounds retain
+the logarithm of the inverse gap. The
 support and regional-normalization corrections are recorded in
-\cite{gap:aklv13_two_block_robustness}.
-For a frustration-free vector, Theorem~\ref{thm:aklv_frustration_free_entropy}
-gives a uniform entropy bound in terms of the actual gap, and
-Lemma~\ref{lem:aklv_frustration_free_entropy_lower_gap} the same bound from
-a projector lower bound on the gap, both with the inverse-gap logarithm
-retained.
-Theorem~\ref{thm:aklv_frustration_free_mps} gives its matrix product
-approximation with the cube-root accuracy dependence of the frustration-free
-argument.
-
-Theorem~\ref{thm:alvv_sample_once_unified_output} also follows the
-actual jointly successful canonical sampled root through literal final
-refinement and compressed Ritz extraction. At fixed local dimension and
-gap, one polynomial controls every vector in its output space, uniformly
-before length, multiplicity, accuracy and random seeds. The corrected
-hard-clipped construction and capped-gap qualifications are stated there;
-no running time is asserted. Corollary~\ref{cor:alvv_sample_once_unified_high_prob}
-retains a single regional energy function on each of these same successful
-original trees, together with the unchanged final Ritz output.
+\cite{gap:aklv13_two_block_robustness}. For the sampled low-energy spaces,
+Theorem~\ref{thm:alvv_sample_once_unified_output} and
+Corollary~\ref{cor:alvv_sample_once_unified_high_prob} bound the bond dimension of
+every vector in the output space by one polynomial.
 
 \begin{lemma}[Gap normalization for positive nearest-neighbour interactions]
     \label{thm:chain_positive_nearest_neighbor_gap_upper}

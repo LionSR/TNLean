@@ -87,7 +87,7 @@
         TNLean.MPS.AreaLaw.aklv_centered_window_or_exact_rank}
     \leanok
     \uses{thm:aklv_centered_window_geometry}
-    For any chain vector $\Omega$ and $k\le L$, its actual coefficient
+    For any chain vector $\Omega$ and $k\le L$, its coefficient
     rank satisfies $\operatorname{SR}_k(\Omega)\le q^{\min\{k,L-k\}}$.
     If $q\ge1$, either the prescribed width $s$ fits at $k$ or
     $\Omega$ itself is an exact approximant of rank at most
@@ -131,27 +131,27 @@
     terms, turns products into sums, and turns natural powers into multiples.
 \end{proof}
 
-\begin{definition}[An actual accuracy-dependent filter image]
+\begin{definition}[An accuracy-dependent filter image]
     \label{def:aklv_accuracy_filter_image}
     \lean{TNLean.MPS.AreaLaw.IsAKLVAccuracyFilteredOutput}
     \leanok
     \uses{def:aklv_accuracy_parameters,def:aklv_sequence_initialization}
     An accuracy-dependent filter image at cut $k$ consists of a fitting
     enlarged window and an initial favorable window at that same cut,
-    an actual initialized unit vector $x$ with $\|x-\Omega\|^2\le1/16$,
-    and the actual enlarged-window clipped Hamiltonian $B_t$.
+    an initialized unit vector $x$ with $\|x-\Omega\|^2\le1/16$,
+    and the enlarged-window clipped Hamiltonian $B_t$.
     Its unit ground vector $\phi$ satisfies projector gap at least $9g/10$
     and $\|\phi-\Omega\|^2\le\rho/12800$.
     The real polynomial $p$ has degree $\ell$, fixes $\phi$, and is normalized
     by $p(E)=1$ at its ground energy. With $K=p(B_t)$ and $Kx\ne0$, the
     image is $y=cKx/\|Kx\|$ for $|c|=1$.
-    Both Hamiltonians are formed from their actual regional energies;
+    Both Hamiltonians are formed from their regional energies;
     these energies may differ between the two widths.
 \end{definition}
 
 % The source's uniform fourth-root logarithmic comparison and final global
 % MPS assembly are not asserted by this exact-budget per-cut theorem.
-\begin{lemma}[Actual accuracy-dependent approximants at every cut]
+\begin{lemma}[Accuracy-dependent approximants at every cut]
     \label{thm:aklv_physical_accuracy_window}
     \lean{TNLean.MPS.AreaLaw.exists_aklv_physical_accuracy_window}
     \leanok
@@ -159,13 +159,13 @@
     There is a universal $A\ge21$ with the following property.
     Let $q\ge2$, let the original nearest-neighbour interactions be supported
     positive contractions, and let $\Omega$ be their unit ground vector at
-    energy $\mu$, with positive projector gap $g$ and actual excited
+    energy $\mu$, with positive projector gap $g$ and excited
     spectral value $\mu+g$.
     For any cut $k\le L$ and $0<\rho\le1$, choose
     $u=1+\log q+\log(1/g)$, $s_0=\lceil Au^2/g\rceil$, and the parameters
     and rank budget above. There is a unit vector $y$ with
     $\|y-\Omega\|^2\le\rho$ and $\operatorname{SR}_k(y)\le B$.
-    It is either $\Omega$ exactly or an actual accuracy-dependent filter
+    It is either $\Omega$ exactly or an accuracy-dependent filter
     image at the same cut.
 \end{lemma}
 \begin{proof}
@@ -173,10 +173,10 @@
     If the enlarged window fails to fit, use
     Lemma~\ref{thm:aklv_exact_boundary_rank} with $y=\Omega$.
     Otherwise its initial window fits at the same cut. The coherent
-    construction gives its actual initial vector $x$, of rank at most $D_0$.
+    construction gives its initial vector $x$, of rank at most $D_0$.
     This physical construction also derives $g\le1$.
     Apply the enlarged-window physical refinement to this $x$, at the
-    selected $t,\ell$. Its actual normalized output has squared error
+    selected $t,\ell$. Its normalized output has squared error
     at most $16\delta+e^{-t/16}/50\le\rho$ and rank at most
-    $D_0[q(\ell+1)]^E\le B$. Retain its actual polynomial, target and phase.
+    $D_0[q(\ell+1)]^E\le B$. Retain its polynomial, target and phase.
 \end{proof}

@@ -4,17 +4,11 @@
 Theorem~6.3 of~\cite{Arad2016RigorousRG} asserts that under Assumption~(LD)
 the low-density algorithm returns, with probability at least $1-1/n$, an
 orthonormal set of low-energy matrix product states in time
-$2^{\mathrm{polylog}(n)}$. This section lifts the query-computation,
-valid-oracle, and bond-certified declared-cost framework into the low-density
-algorithm, replaces the untrimmed raw Chebyshev root filter of
-Theorem~\ref{thm:soft_ld_printed_node_tree} by the iterated exact two-local
-affine filter-and-trim loop of~\cite[Figure~\texttt{fig:algo1}]{Arad2016RigorousRG},
-and proves simultaneous high-probability ($>1-1/L$) orthonormal open matrix
-product Ritz accuracy, unconditional matrix product state and matrix product
-operator bond certification at every query, and an unconditional
-quasipolynomial declared query cost for every valid oracle. The declared
-polynomial query costs, exact arithmetic, and valid-oracle scope are recorded
-in~\cite{gap:alvv16_cost_model}.
+$2^{\mathrm{polylog}(n)}$. Here the cost is counted in queries to an oracle for
+operations on tensor networks, each with a declared polynomial cost and exact
+arithmetic~\cite{gap:alvv16_cost_model}. At the root, the affine filter-and-trim loop
+of~\cite[Figure~\texttt{fig:algo1}]{Arad2016RigorousRG} replaces the Chebyshev filter of
+Theorem~\ref{thm:soft_ld_printed_node_tree}.
 
 \begin{tntensors}
     \tndeclare{M_0,M_1,M_2,M_3}{mpo, yellow}
@@ -914,11 +908,8 @@ in~\cite{gap:alvv16_cost_model}.
     there is a constant $K>0$ such that $\mu\ge a/\log(L+2)$ implies
     $Q\le K\log^6(L+2)\,(\log(\log(L+2)+2))^5$; so both bounds are
     $2^{\mathrm{polylog}(L)}$ for the margins $\mu=\Omega(1/\log n)$ of the
-    source. This formalizes the
-    high-probability accuracy and $2^{\mathrm{polylog}(L)}$ query-complexity
-    bound of~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
-    declared query-cost model~\cite{gap:alvv16_cost_model},
-    retaining the documented scope restrictions
+    source. This is~\cite[Theorem~6.3 (\texttt{t:alg2})]{Arad2016RigorousRG} in the
+    declared query-cost model~\cite{gap:alvv16_cost_model}, with the scope
     of~\cite{gap:alvv16_low_energy_family_scope,gap:alvv16_efficient_low_density_agsp}.
 \end{theorem}
 \begin{proof}\leanok

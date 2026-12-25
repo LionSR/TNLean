@@ -1,20 +1,18 @@
 \chapter{Entropy and counting on lattice domains}
 \label{ch:area_graph_foundations}
 
-This chapter collects the counting estimates and entropy identities on finite
-lattice domains used throughout the proof of the two-dimensional area law
-\cite[Section~2]{OpenAI2026AreaLaw}: counts of the interactions near a set of
-sites, and the dimension and continuity bounds for the entropy of a region.
-Propagation in the graph distance is treated in
-Chapter~\ref{ch:lattice_propagation}.
+These are the counts of interactions near a set of sites, and the dimension and
+continuity bounds for the entropy of a region, that the proof of the two-dimensional
+area law uses \cite[Section~2]{OpenAI2026AreaLaw}. Propagation in the graph distance
+is treated in Chapter~\ref{ch:lattice_propagation}.
 
 % Independent auxiliary results for the 2026 area-law paper.
 % Exact counting and target coefficients are added below.
 
-To establish the combinatorial counting bounds of
+For the counting bounds of
 \cite[Sections~2 and~4]{OpenAI2026AreaLaw}, let $G$ be a graph on a site
 set $V$, with graph distance $d_G$ taking the value $\infty$ between
-distinct connected components. All walks below remain in $G$ and need
+distinct connected components. Walks in $G$ need
 not stay inside a single interaction support.
 
 \section{Walks through overlapping supports}
@@ -42,11 +40,9 @@ not stay inside a single interaction support.
 \end{lemma}
 \begin{proof}
     \leanok
-    We proceed by induction on $m$. When $m=0$, the range condition on
-    $X_0$ provides the desired walk directly. For the inductive step, any
-    site $z\in X_0\cap X_1$ joins to $x$ by a walk of length at most
-    $r(X_0)$, whose concatenation with the inductively constructed walk
-    from $z$ to $y$ has length at most $\sum_{j=0}^m r(X_j)$.
+    Induction on $m$: for $m=0$ this is the range condition on $X_0$, and a site
+    $z\in X_0\cap X_1$ is joined to $x$ by a walk of length at most
+    $r(X_0)$ and to $y$ by one of length at most $\sum_{j=1}^m r(X_j)$.
 \end{proof}
 
 \begin{lemma}[Distance and component restrictions]
@@ -67,9 +63,7 @@ not stay inside a single interaction support.
 \begin{proof}
     \leanok
     \uses{thm:area_chain_walk}
-    The constructed walk proves reachability, equality of components, and
-    the upper bound on distance. Each exclusion contradicts one of these
-    conclusions, and the bound counts the initial support even when $m=0$.
+    The walk of Lemma~\ref{thm:area_chain_walk} joins $x$ to $y$ in at most $(m+1)R$ steps.
 \end{proof}
 
 \section{Ambient lattice counting}
@@ -108,9 +102,6 @@ not stay inside a single interaction support.
     from $a$ to $b$ yields $\ell(\iota(a),\iota(b))\le R$.
 \end{proof}
 
-The exact ambient cardinality and its graph-ball consequences are given in
-Lemma~\ref{thm:area_diamond_count}.
-
 \section{Original-support weights}
 
 \begin{lemma}[Supports containing a specified site]
@@ -147,9 +138,7 @@ Lemma~\ref{thm:area_diamond_count}.
 \begin{proof}
     \leanok
     Every support meeting $S$ appears at least once on the right-hand
-    side, and all additional occurrences have nonnegative weight.
-    Interchanging the two finite sums and bounding each inner sum by $b$
-    yields the $|S|b$ estimate.
+    side, and the weights are nonnegative.
 \end{proof}
 
 \begin{definition}[Interaction-chain weight]

@@ -302,7 +302,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         \|(K-eI)P_t\Omega\|
         \le\delta\|\Omega\|+2\|Q_u\Omega\|+2\|Q_t\Omega\|.
     \end{align}
-    For a normalized chain ground vector with $0\le e\le6$, the actual
+    For a normalized chain ground vector with $0\le e\le6$, the
     separate clipping and every $t\ge0$ satisfy
     \begin{align}
         \|(K-eI)P_t\Omega\|\le10e^{-(t-40)/16}.
@@ -392,7 +392,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     \begin{align}
         H-eI\ge g(I-|\Omega\rangle\langle\Omega|).
     \end{align}
-    For every $t\ge32768(e+g)/g^2$, the actual separately clipped operator
+    For every $t\ge32768(e+g)/g^2$, the separately clipped operator
     $K=\min(L,tI)+N+A+\min(R,tI)$ has a unit ground vector $\phi$ and
     ground energy $e'\in[0,e]$ with
     \begin{align}
@@ -485,7 +485,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         TNLean.MPS.AreaLaw.AKLV.normalizationCoreBonds_sum}
     \leanok
     \uses{def:aklv_original_normalization_cores,lem:aklv_disjoint_regional_ground}
-    For original positive bonds, the actual regional minima $z_j$ make
+    For original positive bonds, the regional minima $z_j$ make
     $C_j-z_jI\ge0$, and those three matrices have a common unit zero vector.
     Moreover $|J|\le6$ and
     \begin{align}
@@ -549,7 +549,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     For cut bonds $a+2<b$, let $z_0,z_1,z_2$ be the minima of the regional core
     Hamiltonians, as in Lemma~\ref{lem:aklv_constructed_regional_shifts}, attained at
     one common unit vector. Write $e=E-z_0-z_1-z_2$ and form the
-    actual exterior clipping
+    exterior clipping
     $K=\min(L,tI)+N+h_a+h_b+\min(R,tI)$.
     If $t\ge32768(6+g)/g^2$, then $0\le e\le6$ and there are a unit
     ground vector $\phi$, an energy $e'\in[0,e]$, and $\theta\in\mathbb R$
@@ -558,8 +558,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
         K-e'I                        & \ge\frac g2(I-|\phi\rangle\langle\phi|), &
         \|\Omega-e^{i\theta}\phi\|^2 & \le e^{-t/16}.
     \end{align}
-    The positivity of $L,N,R$ and the bound on $e$ are conclusions of
-    normalization, rather than extra assumptions. The middle-core
+    The middle-core
     subtraction uses the bond-count correction recorded in
     \cite{gap:aklv13_robustness_constants}.
 \end{theorem}
@@ -582,7 +581,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
     $H=\sum_i h_i$. Let $\Omega$ be a unit vector satisfying $H\Omega=0$
     and $H\ge g(I-|\Omega\rangle\langle\Omega|)$, where $0<g\le1$.
     With zero scalar shifts in Definition~\ref{def:aklv_normalized_cut_blocks},
-    the actual exterior clipping at every $t\ge1024/g$ satisfies
+    the exterior clipping at every $t\ge1024/g$ satisfies
     \begin{align}
         0\le K & \le H,                                       & K\Omega & =0, &
         K      & \ge\frac g2(I-|\Omega\rangle\langle\Omega|).
@@ -621,8 +620,7 @@ In this section $P_t=\mathbf1_{(-\infty,t)}(B)$ and $Q_t=I-P_t$.
 \section{An inverse-gap cutoff}
 
 The high-energy diagonal in the variational comparison sharpens the cutoff
-in \cite[Theorem~6.1]{Arad2013AreaLaw} without changing the exterior
-truncation or the normalization.
+in \cite[Theorem~6.1]{Arad2013AreaLaw}.
 
 \begin{theorem}[Ground-vector robustness at an inverse-gap cutoff]
     \label{thm:aklv_inverse_gap_robustness}

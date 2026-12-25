@@ -20,10 +20,8 @@ sites of the chain closed into a ring \cite{Malz2024Preparation}, or more
 generally on disjoint bonds of a geometry such as the edges of a lattice
 \cite{Piroli2021LOCC}. The theory of such circuits, with or without
 measurements, of circuits of local channels, and of Lieb--Robinson bounds is
-developed in the companion volume~\cite{QICLean2026Blueprint}. This chapter
-states the notions that the following chapters use, and recalls the results
-that they rest on. Chapter~\ref{ch:log_depth_preparation} applies them to the
-preparation of matrix product states.
+developed in the companion volume~\cite{QICLean2026Blueprint}; here are the notions and
+results that Chapter~\ref{ch:log_depth_preparation} and the following chapters use.
 
 \begin{tntensors}
     \tndeclare{B}{gate, gray}
@@ -116,13 +114,8 @@ recorded in \cite{gap:psc21_local_channel_phase_scope,gap:psc21_physical_port_si
 The model of preparation with measurements is that of \cite{Piroli2021LOCC}:
 a local circuit, measurements, and local unitaries depending on the outcomes
 of all the measurements, which are communicated to every site at no cost.
-Only the layers of the circuit are counted. In this model GHZ-type states are
-prepared in constant depth, although their connected correlations do not
-decay with distance, while by Theorem~\cite[``No connected correlations beyond the light cone'']{QICLean2026Blueprint} those
-of a state prepared by a local circuit of depth $T$ vanish beyond distance
-$2T$. Rounds of measurements are composed, and a vector prepared with
-measurements may be followed by a local circuit that does not depend on the
-outcomes.
+Only the layers of the circuit are counted. In this model GHZ-type states, whose
+connected correlations do not decay with distance, are prepared in constant depth.
 
 \begin{definition}[Preparation with measurements]
     \label{def:qc_measurement_preparation}
@@ -178,9 +171,9 @@ From here on the local labels are $\mathbb Z_d=\{0,\dots,d-1\}$ with $d\ge1$.
     \label{def:qc_ghz_state}
     \lean{QuantumCircuit.ghzState, QuantumCircuit.ghzState_apply}
     \leanok
-    For $b,M\geq0$ and $\alpha\in\mathbb C^b$, the \emph{GHZ-type state} on $M$ sites is $\ket{\chi_M}=\sum_{i=0}^{b-1}\alpha_i\ket{i}^{\otimes M}$ (for $M\ge1$, $\chi_M(s)=\alpha_{s_0}$ if $s_0=\cdots=s_{M-1}$ and $0$ otherwise).
+    For $b,M\geq0$ and $\alpha\in\mathbb C^b$, the \emph{GHZ-type state} on $M$ sites is $\ket{\chi_M}=\sum_{i=0}^{b-1}\alpha_i\ket{i}^{\otimes M}$.
     With a dot for the tensor whose entry is $1$ if its indices agree and $0$
-    otherwise,
+    otherwise, for $M\ge1$,
     \begin{tnmath}
         \[ \ket{\chi_M} = \tn{ \alpha & \bullet : up=1, down=none & \bullet : up=2, down=none & \cdots & \bullet : up=M, right=none, down=none } \]
     \end{tnmath}
@@ -240,7 +233,7 @@ the two sites between $a$ and $a+3$ return to $\ket0$:
     \label{def:qc_site_expectation}
     \lean{ManyBody.regionExpectation, ManyBody.regionExpectationLM}\leanok
     For $K\subseteq I$, the normalized partial-trace expectation on
-    $(\C^q)^{\otimes I}$ is $E_K(B)=q^{-|I\setminus K|}\operatorname{Tr}_{I\setminus K}(B)\otimes\mathbb 1_{I\setminus K}$:
+    $(\C^q)^{\otimes I}$ is
     \begin{tnmath}
         \[ E_K(B) = \frac1{q^{|I\setminus K|}}\;\tn[up={K,I\setminus K}, down={K,I\setminus K}]{ | & \ulcorner & \urcorner & | \\
                 B : wide=2 & & | & | \\ | & \llcorner & \lrcorner & | } \]
