@@ -19,15 +19,15 @@ import TNLean.MPS.FundamentalTheorem.Refinement.RectRankTwoCompression
 Proves the Dieudonné / Atkinson--Lloyd classification of all-singular subspaces of `M_3(ℂ)`
 (`Matrix.allSingular_classification_fin_three`), delegating the rank-`≤ 1` dichotomy and rank-`2`
 normal form to `RectRankTwoCompression`, and derives full `HasWordExpansion` for all irreducible
-subspaces of dimension `d ≤ 3` (`Matrix.hasWordExpansion_of_irreducible_le_three`, combining
-`hasWordExpansion_of_nondecreasing` and `hasWordExpansion_of_compressed_pred_one`; the
+subspaces of dimension `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`, combining
+`hasWordExpansion_of_nondecreasing` and `hasWordExpansion_of_compressed_line`; the
 classification is not used) and all arbitrary-dimension irreducible matrix-rank-`≤ 2` subspaces
 (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`). Channel and Theorem 4.1 consequences for
 `D ≤ 4` (including all `D = 3` irreducible and multi-block targets) live in `QuarticRootRank`.
 
-**Scope restriction (qutrit classification and `d ≤ 3` / rank-`≤ 2` word expansion):**
+**Scope restriction (qutrit classification and `d ≤ 4` / rank-`≤ 2` word expansion):**
 Resolves all-singular subspaces of `M_3(ℂ)` and establishes `HasWordExpansion` for irreducible
-subspaces of dimension `d ≤ 3` and arbitrary-dimension irreducible rank-`≤ 2` subspaces for
+subspaces of dimension `d ≤ 4` and arbitrary-dimension irreducible rank-`≤ 2` subspaces for
 arXiv:1708.00029, Theorem 4.1, lines 715--818; see
 `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`.
 -/
@@ -405,25 +405,36 @@ theorem allSingular_classification_fin_three
 
 /-! ## Word expansion for `d ≤ 3` and arbitrary-dimension rank-`≤ 2` irreducible subspaces -/
 
-/-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 3`.**
-Such a subspace either decreases the dimension of no subspace
-(`hasWordExpansion_of_nondecreasing`) or is `(2, 1)`-compressed with `d = 3`
-(`hasWordExpansion_of_compressed_pred_one`). Source context: arXiv:1708.00029, Theorem 4.1,
+/-- **Word expansion for all irreducible matrix subspaces of dimension `d ≤ 4`.**
+For `d ≥ 2`, such a subspace decreases the dimension of no subspace
+(`hasWordExpansion_of_nondecreasing`), or it sends a subspace `V` into a smaller one `W`. Then
+either `W` is a line, so `hasWordExpansion_of_compressed_line` applies, or `(dim V, dim W) = (3, 2)`
+with `d = 4`, and the transpose sends a plane into a line. Source: arXiv:1708.00029, Theorem 4.1,
 lines 715--818. -/
-theorem hasWordExpansion_of_irreducible_le_three {d : ℕ} (hd : d ≤ 3)
-    (S₀ : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
-    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ),
-      (∀ M ∈ S₀, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
-    HasWordExpansion S₀ := by
+theorem hasWordExpansion_of_irreducible_le_four {d : ℕ} (hd : d ≤ 4)
+    (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ))
+    (hIrr : ∀ W : Submodule ℂ (Fin d → ℂ), (∀ M ∈ S, ∀ v ∈ W, M *ᵥ v ∈ W) → W = ⊥ ∨ W = ⊤) :
+    HasWordExpansion S := by
   rcases (by omega : d ≤ 1 ∨ 2 ≤ d) with hd1 | hd2
-  · exact hasWordExpansion_of_irreducible_finrank_le_four S₀ hIrr
-      (S₀.finrank_le.trans (by
+  · exact hasWordExpansion_of_irreducible_finrank_le_four S hIrr
+      (S.finrank_le.trans (by
         rw [Module.finrank_matrix, Module.finrank_self, Fintype.card_fin]; nlinarith))
-  rcases nondecreasing_or_exists_compression S₀ (no_right_ker_of_irreducible hd2 hIrr)
-    (no_left_ker_of_irreducible hd2 hIrr) with h | ⟨V, W, hW, hWV, hV, hComp⟩
-  · exact hasWordExpansion_of_nondecreasing S₀ h
-  · exact hasWordExpansion_of_compressed_pred_one (by omega) S₀ hIrr V W (by omega) (by omega)
-      hComp
+  rcases nondecreasing_or_exists_compression S (no_right_ker_of_irreducible hd2 hIrr)
+    (no_left_ker_of_irreducible hd2 hIrr) with h | ⟨V, W, hW1, hWV, hV, hComp⟩
+  · exact hasWordExpansion_of_nondecreasing S h
+  by_cases hW' : finrank ℂ W = 1
+  · exact hasWordExpansion_of_compressed_line S hIrr V W (by omega) hV (by omega) hW' hComp
+  -- The transpose sends the annihilator of `W` into the annihilator of `V`.
+  obtain ⟨V', hV', hV'd⟩ := exists_dotProduct_annihilator V
+  obtain ⟨W', hW'', hW'd⟩ := exists_dotProduct_annihilator W
+  refine (hasWordExpansion_iff_transpose S).mpr
+    (hasWordExpansion_of_compressed_line _ ((isIrreducible_iff_transpose S).mp hIrr)
+      W' V' (by omega) (by omega) (by omega) (by omega) ?_)
+  rintro _ ⟨M, hMS, rfl⟩ w hw
+  refine (hV' _).mpr fun v hv ↦ ?_
+  change v ⬝ᵥ (Mᵀ *ᵥ w) = 0
+  rw [mulVec_transpose, dotProduct_comm, ← dotProduct_mulVec, dotProduct_comm]
+  exact (hW'' w).mp hw _ (hComp M hMS v hv)
 
 /-- **Arbitrary-dimension word expansion for irreducible rank-`≤ 2` subspaces.** Every irreducible
 complex subspace `S ≤ M_d(ℂ)` (`d ∈ ℕ`) whose elements all have rank at most `2` satisfies
@@ -435,7 +446,7 @@ theorem hasWordExpansion_of_irreducible_rank_le_two {d : ℕ}
     (hRank : ∀ M ∈ S, finrank ℂ (range M.mulVecLin) ≤ 2) :
     HasWordExpansion S := by
   by_cases hd : d ≤ 3
-  · exact hasWordExpansion_of_irreducible_le_three hd S hIrr
+  · exact hasWordExpansion_of_irreducible_le_four (by omega) S hIrr
   · obtain ⟨V, W, hV, hW, hComp⟩ := allSingular_rank_le_two_compressed_pred_one (by omega) S
       (no_right_ker_of_irreducible (by omega) hIrr)
       (no_left_ker_of_irreducible (by omega) hIrr) hRank

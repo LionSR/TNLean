@@ -322,7 +322,7 @@ theorem observableGeneratedAlgebra_eq_top_of_hasComplementaryFixedPointGap [NeZe
 /-- Joint blocked primitive-sector resolution of a direct sum of pairwise
 gauge-phase inequivalent left-canonical periodic tensors at the product period
 $L = \prod_j \operatorname{per}_j$. -/
-theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic [NeZero d]
+theorem exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic
     {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
@@ -497,7 +497,7 @@ triple $(D, A, \rho)$ with nonzero positive-semidefinite fixed point reduces to
 minimal faithful left-canonical stationary generating data $(D', A', \rho')$
 with $0 < D' \le D$, `IsMinimalAuxiliaryDim A'`, and exact equality of the
 generated quasi-local state. -/
-theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d] [NeZero D]
+theorem exists_minimal_faithful_stationary_generators_of_leftCanonical [NeZero d]
     (A : MPSTensor d D) (hTP : ∑ s, (A s)ᴴ * A s = 1)
     {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosSemidef)
     (hFix : Kraus.mapLM A ρ = ρ) (hTr : Matrix.trace ρ ≠ 0) :

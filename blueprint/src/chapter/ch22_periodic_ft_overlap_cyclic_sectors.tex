@@ -293,9 +293,9 @@
 \begin{lemma}[Sector-block normality for periodic tensors]\label{lem:sector_blocked_normal_periodic}
     \lean{MPSTensor.sectorBlocked_isNormal_of_isPeriodic}
     \leanok
-    \uses{def:periodic_tensor,def:cyclic_sector_decomp}
+    \uses{def:periodic_tensor,def:cyclic_sector_decomp,lem:cyclic_sector_decomp_sectors}
     For a periodic tensor equipped with a cyclic sector decomposition,
-    each nonzero blocked sector tensor is normal.
+    each blocked sector tensor is normal.
 \end{lemma}
 
 \begin{proof}
@@ -310,23 +310,12 @@
     \label{thm:periodic_overlap_zero_no_sector_match}
     \lean{MPSTensor.periodicOverlap_tendsto_zero_of_no_sector_match}
     \leanok
-    \uses{def:periodic_tensor,lem:sector_blocked_normal_periodic}
+    \uses{def:periodic_tensor,lem:sector_blocked_normal_periodic,lem:cyclic_sector_decomp_sectors}
     Suppose $A$ and $B$ have the same total bond dimension and the same
-    period $m$. Let $A_u$ and $B_v$ be period-blocked sector tensors of virtual
-    dimensions $d_u$ and $e_v$, indexed by $u,v\in\Z_m$, such that
-    \begin{align}
-        \bar A & \sim\bigoplus_{u\in\Z_m}A_u, \notag \\
-        \bar B & \sim\bigoplus_{v\in\Z_m}B_v, \notag
-    \end{align}
-    with unit weights, and the two decompositions are cyclic sector
-    decompositions. Assume each sector is left-canonical:
-    \begin{align}
-        \sum_{\alpha}(A_u^\alpha)^\dagger A_u^\alpha & =I_{d_u}, \notag \\
-        \sum_{\alpha}(B_v^\alpha)^\dagger B_v^\alpha & =I_{e_v}. \notag
-    \end{align}
-    Assume $d_u\ne0$ for every $u$ and $e_v\ne0$ for every $v$, and
-    whenever $d_u=e_v$, the corresponding sector tensors are not gauge-phase
-    equivalent after identifying their virtual spaces:
+    period $m$. Let $(A_u)_{u\in\Z_m}$ and $(B_v)_{v\in\Z_m}$, of virtual
+    dimensions $d_u$ and $e_v$, be cyclic sector decompositions of $\bar A$ and
+    $\bar B$. Assume that whenever $d_u=e_v$, the corresponding sector tensors are not
+    gauge-phase equivalent after identifying their virtual spaces:
     \begin{align}
         d_u=e_v\quad\Longrightarrow\quad
         A_u\not\sim_{\mathrm{gp}}B_v. \notag
@@ -373,12 +362,12 @@
 \begin{lemma}[Sector-match propagation under translation]\label{lem:sector_match_propagation}
     \lean{MPSTensor.sectorMatch_propagation}
     \leanok
-    \uses{def:periodic_tensor,def:cyclic_sector_decomp,lem:sector_overlap_succ_eq_cyclic_sector_decomp}
+    \uses{def:periodic_tensor,def:cyclic_sector_decomp,lem:sector_overlap_succ_eq_cyclic_sector_decomp,
+        lem:cyclic_sector_decomp_sectors}
     Let $A$ and $B$ be periodic tensors with the same period $m$ and the
     same total bond dimension, and let
-    $\bar A\sim\bigoplus_uA_u$ and $\bar B\sim\bigoplus_vB_v$ be unit-weight
-    cyclic sector decompositions whose sectors are left-canonical. Suppose
-    $d_{u_0}=e_{v_0}$, $d_{u_0}\ne0$, and, after identifying the virtual spaces,
+    $(A_u)_u$ and $(B_v)_v$ be cyclic sector decompositions of $\bar A$ and
+    $\bar B$. Suppose $d_{u_0}=e_{v_0}$ and, after identifying the virtual spaces,
     $A_{u_0}\sim_{\mathrm{gp}}B_{v_0}$. Then for every $l\in\Z_m$ there
     is an equality $d_{u_0+l}=e_{v_0+l}$ and, after this identification,
     $A_{u_0+l}\sim_{\mathrm{gp}}B_{v_0+l}$.

@@ -121,7 +121,7 @@ theorem openIntervalGroundProjectionES_comp_martingaleDifference_at_endpoint
 open-chain representative: this is the spectator extension of a grouped
 martingale product at increment one. -/
 theorem norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openChain
-    {A : MPTensor α (Fin D)} [NeZero D] {K l r : ℕ}
+    {A : MPTensor α (Fin D)} {K l r : ℕ}
     (hInj : Kraus.IsNBlkInjective A l) (hl : 0 < l) (hK : 0 < K) :
     ‖LinearMap.toContinuousLinearMap
         ((openIntervalGroundProjectionES A (l + 1) l
@@ -148,7 +148,7 @@ theorem norm_openIntervalGroundProjectionES_comp_martingaleDifference_le_openCha
 exactly the same bound at every index of every fixed final volume. The
 products at the early indices vanish. -/
 theorem fixedAmbient_martingaleDifference_norm_le_of_openChain
-    [NeZero D] {A : MPTensor α (Fin D)} {l : ℕ} (hl : 1 < l)
+    {A : MPTensor α (Fin D)} {l : ℕ} (hl : 1 < l)
     (hInj : Kraus.IsNBlkInjective A l) {ε : ℝ} (hε : 0 ≤ ε)
     (hOpen : ∀ K : ℕ, 0 < K →
       ‖openChainTailGroundProjectionES A K (l + 1) ∘L

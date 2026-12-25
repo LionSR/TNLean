@@ -342,7 +342,7 @@ open scoped Matrix MatrixOrder ComplexOrder InnerProductSpace BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d r R : ℕ} [NeZero d] {dim : Fin r → ℕ}
+variable {d r R : ℕ} {dim : Fin r → ℕ}
 
 /-- Any positive common multiple of the sector periods gives a uniform gap
 on all aligned volumes, under positivity and the eventual original kernel
@@ -400,7 +400,7 @@ Source: Nachtergaele, arXiv:cond-mat/9410110, Section 6, Lemma commutation (ii).
 This is an auxiliary criterion with explicit
 algebraic, kernel, and aligned-gap assumptions. -/
 theorem exists_pos_hamiltonian_parentChainInteraction_gap_of_aligned_gap_of_primitive_resolution
-    [NeZero D] {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
+    {ι : Type*} [Fintype ι] {dim : ι → ℕ} [∀ j, NeZero (dim j)]
     (A : MPSTensor d D) (B : ∀ j, MPTensor (Fin L → Fin d) (Fin (dim j)))
     (V : ∀ j, Matrix (Fin D) (Fin (dim j)) ℂ)
     (ρ : ∀ j, Matrix (Fin (dim j)) (Fin (dim j)) ℂ)
@@ -435,7 +435,7 @@ open scoped Matrix MatrixOrder ComplexOrder BigOperators InnerProductSpace Topol
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {d b R : ℕ} {D : Fin b → ℕ}
 
 private theorem exists_aligned_canonical_gap_of_periodic_family
     (A : ∀ j, MPSTensor d (D j)) (m : Fin b → ℕ)
@@ -562,7 +562,7 @@ infinite-volume commutator gap for every pure zero-energy state. No sector
 separation, invariant matrix, interaction, or kernel identity is supplied.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Theorems 1.1--1.2,
 Lemma existenceinteraction, and Section 6, Lemma commutation (ii). -/
-theorem exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family
+theorem exists_positive_parent_interaction_finite_quasiLocal_gap_of_periodic_family [NeZero d]
     (μ : Fin b → ℂ) (A : ∀ j, MPSTensor d (D j)) (hμ : ∀ j, μ j ≠ 0)
     (m : Fin b → ℕ) (hPeriodic : ∀ j, IsPeriodic (m j) (A j)) :
     ∃ R : ℕ, 0 < R ∧ ∃ h : Matrix (Cfg d R) (Cfg d R) ℂ,
@@ -599,7 +599,7 @@ open scoped Matrix MatrixOrder ComplexOrder BigOperators Topology
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b R : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {d b R : ℕ} {D : Fin b → ℕ}
 
 /-- Every positive finite-range interaction with eventual joint open kernels
 for a finite periodic family has a uniform gap at every original volume,

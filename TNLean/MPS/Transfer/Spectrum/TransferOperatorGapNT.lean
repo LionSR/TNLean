@@ -223,7 +223,7 @@ theorem tendsto_mpvOverlap_uncast_left
 /-- If the left tensor is cast along a dimension equality, then the irreducible / TP
 overlap-decay theorem still yields decay for the original uncasted overlap. -/
 theorem mpvOverlap_tendsto_zero_of_not_gaugePhaseEquiv_cast_left_of_irreducible_TP
-    {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₁] [NeZero D₂] (hdim : D₁ = D₂)
+    {α : Type*} [Fintype α] {D₁ D₂ : ℕ} [NeZero D₂] (hdim : D₁ = D₂)
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hA_irr : Kraus.IsIrreducibleFamily A) (hB_irr : Kraus.IsIrreducibleFamily B)
     (hA_norm : ∑ i : α, (A i)ᴴ * (A i) = 1)

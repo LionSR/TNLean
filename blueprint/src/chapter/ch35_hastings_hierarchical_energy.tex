@@ -171,8 +171,11 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     $\|\psi-R\psi\|\le D_{h+1}$.
 \end{lemma}
 \begin{proof}\leanok
-    Apply Lemma~\ref{thm:hastings05_level_against_ground_state} to the pair of
-    commuting projections $(P_0^h,1)$ with deficiency $D_h$.
+    The projections $P_0^h$ and $1$ commute, their product is $P_0^h$, and
+    $\|\psi-P_0^h\psi\|\le D_h$ by
+    Theorem~\ref{thm:hastings05_hierarchy_levels}. Hence
+    Lemma~\ref{thm:hastings05_level_against_ground_state} applies to this pair
+    and $M=W$, and its bound is at most $D_{h+1}^2$ by the recursion for $D_m$.
 \end{proof}
 
 \begin{lemma}[Eq.~(hchy) for the periodic chain]

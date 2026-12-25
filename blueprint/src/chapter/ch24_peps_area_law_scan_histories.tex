@@ -1659,9 +1659,7 @@ $d_\Lambda$ the induced nearest-neighbor graph metric on $\Lambda$, following
         TNLean.PEPS.AreaLaw.Scan.CollarScan.source_target_geometry,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowBounds,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.target_typicalSet_bounds,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasFullTruncatedTargetWindow,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.TargetTypicalWindowAt,
-        TNLean.PEPS.AreaLaw.Scan.CollarScan.HasTruncatedTargetWitness,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallSourceChargeScan,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.targetTypicalWindowThreshold,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.truncated_target_typical_window_explicit}
@@ -1958,7 +1956,7 @@ The finite-leaf estimates below follow the charge-energy argument in
 
 \begin{lemma}[Common moments for a prescribed truncated ground state]
     \label{thm:al_scan_supplied_status_moments}
-    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_suppliedTarget_statusMarginal_moment_bounds}
+    \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.suppliedTarget_statusMarginal_moment_bounds}
     \leanok
     \uses{thm:al_scan_common_status_budget}
     Under the hypotheses of Lemma~\ref{thm:al_scan_common_status_budget}, for
@@ -1988,19 +1986,6 @@ The finite-leaf estimates below follow the charge-energy argument in
 \begin{proof}\leanok
     For large $n$, $C_r(\log n)^2\le n^\kappa\le D$, $4D\le 8n^\kappa\le m$,
     and $8Km\le L$.
-\end{proof}
-
-\begin{lemma}[Quadratic volume of the compact collar]
-    \label{thm:al_scan_compact_quadratic_volume}
-    \lean{ManyBody.card_filter_ambientDepth_le_quadratic}
-    \leanok
-    \uses{thm:al_scan_ambient_rows}
-    If $T\ne\varnothing$, $L\le n$, $|T|\le Cn^2$, and
-    $|T_d\setminus T_{d-1}|\le n$ ($1\le d\le L$), then
-    $|A\cap T_L|\le(C+1)n^2$.
-\end{lemma}
-\begin{proof}\leanok
-    Summing layers gives $|A\cap T_L|\le|T_L|\le|T|+nL\le(C+1)n^2$.
 \end{proof}
 
 \begin{lemma}[Positive rounded band count]

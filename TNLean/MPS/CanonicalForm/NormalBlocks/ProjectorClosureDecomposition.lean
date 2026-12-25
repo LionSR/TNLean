@@ -216,7 +216,7 @@ private lemma conjTranspose_mul_mul_eq_of_intertwines {n p : ℕ} {M : Matrix (F
 /-- Combine two orthogonal irreducible isometry decompositions of complementary
 reducing corners `V₁`, `V₂` (with `V₁ * V₁ᴴ = P` and `V₂ * V₂ᴴ = 1 - P`) into
 a single `Fin (r₁ + r₂)`-indexed family on the ambient bond space. -/
-private theorem combine_irreducible_isometry_families [Finite α]
+private theorem combine_irreducible_isometry_families
     {D n m r₁ r₂ : ℕ} (A : MPTensor α (Fin D))
     (P : Matrix (Fin D) (Fin D) ℂ)
     (V₁ : Matrix (Fin D) (Fin n) ℂ) (V₂ : Matrix (Fin D) (Fin m) ℂ)

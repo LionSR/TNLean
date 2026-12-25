@@ -181,6 +181,29 @@ section BlockLiftingRootRank
 
 namespace Matrix
 
+/-- Isometries `V k` whose range projections sum to the identity have pairwise orthogonal
+ranges. Sandwiching `∑ k, V k * (V k)ᴴ = 1` between `(V l)ᴴ` and `V l` gives
+`∑ k, Mₖᴴ * Mₖ = 1` with `Mₖ = (V k)ᴴ * V l` and `M_l = 1`, so the positive terms with
+`k ≠ l` have trace zero. -/
+theorem conjTranspose_mul_eq_zero_of_isometry_of_sum_eq_one {D r : ℕ} {dim : Fin r → ℕ}
+    {V : (k : Fin r) → Matrix (Fin D) (Fin (dim k)) ℂ} (hiso : ∀ k, (V k)ᴴ * V k = 1)
+    (hsum : ∑ k, V k * (V k)ᴴ = 1) {k l : Fin r} (hkl : k ≠ l) : (V k)ᴴ * V l = 0 := by
+  let M (j : Fin r) := (V j)ᴴ * V l
+  have hsq : ∑ j, (M j)ᴴ * M j = 1 := by
+    calc ∑ j, (M j)ᴴ * M j = (V l)ᴴ * (∑ j, V j * (V j)ᴴ) * V l := by
+          simp only [M, Matrix.mul_sum, Matrix.sum_mul, Matrix.conjTranspose_mul,
+            Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+      _ = 1 := by rw [hsum, Matrix.mul_one, hiso]
+  have hrest : ∑ j ∈ Finset.univ.erase l, ((M j)ᴴ * M j).trace = 0 := by
+    have h := congrArg Matrix.trace hsq
+    rw [Matrix.trace_sum, ← Finset.add_sum_erase _ _ (Finset.mem_univ l),
+      show M l = 1 from hiso l, Matrix.conjTranspose_one, Matrix.one_mul] at h
+    exact add_eq_left.mp h
+  have hk := (Finset.sum_eq_zero_iff_of_nonneg (fun j _ ↦
+    (Matrix.posSemidef_conjTranspose_mul_self (M j)).trace_nonneg)).mp hrest k
+    (Finset.mem_erase.mpr ⟨hkl, Finset.mem_univ k⟩)
+  exact Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp hk
+
 private theorem finrank_le_pow_of_unit_mem_pow_alg {R : Type*} [Ring R] [Algebra ℂ R]
     [FiniteDimensional ℂ R] {S : Submodule ℂ R} {k m : ℕ} (hm : m ≠ 0) {X : R} (hX : X ∈ S ^ k)
     (hUnit : IsUnit X) :

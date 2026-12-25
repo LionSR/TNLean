@@ -39,7 +39,7 @@ open scoped Matrix BigOperators ComplexOrder Topology
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
     [∀ j, NeZero (dim j)]
 
 /-- The supplied affine positive physical deformation has one canonical

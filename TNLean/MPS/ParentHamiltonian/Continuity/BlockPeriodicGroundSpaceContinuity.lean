@@ -157,7 +157,6 @@ theorem continuous_blockPeriodicMpvMapES_family
 interaction on the ring is the range of the component-vector map, including at the shortest ring
 containing the interaction. Source: arXiv:2011.12127, Section IV.C, lines 2114--2129. -/
 theorem ker_hamiltonian_parentRingInteraction_toTensorFromBlocks_eq_range_blockPeriodicMpvMapES
-    [Nonempty α] [∀ j, NeZero (dim j)]
     (μ : Fin r → ℂ) (A : (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ j, μ j ≠ 0) {S R N : ℕ}
     (hS : 0 < S) (hSpan : WordTupleSpanTop A S)
@@ -177,7 +176,7 @@ continuous for a family with one common positive simultaneous injectivity length
 weights may vary arbitrarily, since they leave the periodic component span unchanged.
 Source: arXiv:1010.3732, Appendix A, lines 2575--2578. -/
 theorem continuous_hamiltonian_parentRingInteraction_toTensorFromBlocks_kernelProjection_family
-    {X : Type*} [TopologicalSpace X] [Nonempty α] [∀ j, NeZero (dim j)]
+    {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
@@ -205,7 +204,7 @@ kernel of the Hamiltonian of the parent interaction on the ring: every eigenvalu
 least the gap. Nonzero weights need no continuity assumption. Source: arXiv:1010.3732,
 Appendix A, lines 2575--2578. -/
 theorem exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_of_wordTupleSpanTop
-    {X : Type*} [TopologicalSpace X] [Nonempty α] [∀ j, NeZero (dim j)]
+    {X : Type*} [TopologicalSpace X] [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x => A x j)
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)

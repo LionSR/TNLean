@@ -94,7 +94,8 @@ theorem cell_conditionalMutualInformation_le_closed
             Ω G E B ≤ cellInformationConstantClosed q R J Δ c *
               (1 + Real.log s) ^ cellInformationExponentClosed q R J Δ c :=
   cell_conditionalMutualInformation_le_of_sublinearCollarBoundAt
-    (sublinearCollarBoundAt_closed (R := R) (D₀ := 2 * (R : ℝ) + 11) hq hJ hΔ (by linarith))
+    (AreaLaw.sublinearCollarBound_real_explicit (D₀ := 2 * (R : ℝ) + 11) q R hq hJ hΔ (by linarith)
+      le_rfl)
     (amplificationBoundAt_collarAmplification hΔ _) hc
 
 /-- **The cell bound of Lemma 3.2 at range `R` for the range-`R` family,** with the closed-form

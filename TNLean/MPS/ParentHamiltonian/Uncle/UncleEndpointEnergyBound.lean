@@ -49,12 +49,12 @@ theorem norm_uncleTrialPinnedGlobalState_sq_le_mul
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
     (hfixA : Kraus.adjointMap A ρA = ρA) (hfixB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ) (hN : 0 < N) (i : Fin (6 * N + 1)),
       i ∈ uncleTrialEndpointBonds N hN →
         ‖uncleTrialPinnedGlobalState A B R L N hN i‖ ^ 2 ≤ C * ((N + 1 : ℕ) : ℝ) := by
   classical
+  have hBA := (mixedMapSpectralRadius_comm B A).trans_lt hAB
   obtain ⟨CR, hCR, hR⟩ := norm_uncleTwoWallTrial_one_wall_sq_le_mul
     A B R L hA hB ρB hρB hfixB hBA
   obtain ⟨CL, hCL, hL⟩ := norm_uncleTwoWallTrial_second_wall_sq_le_mul
@@ -109,8 +109,7 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
     (ρA : Matrix (Fin a) (Fin a) ℂ) (hρA : ρA.PosDef)
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef)
     (hfixA : Kraus.adjointMap A ρA = ρA) (hfixB : Kraus.adjointMap B ρB = ρB)
-    (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1) :
+    (hAB : Kraus.mixedMapSpectralRadius A B < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (N : ℕ), 0 < N →
       let φ := (WithLp.linearEquiv 2 ℂ (NSiteSpace α (6 * N + 1))).symm
         (uncleTwoWallTrialSource A B R L N)
@@ -118,7 +117,7 @@ theorem re_inner_hamiltonian_uncleInteraction_trial_le_mul
           (translationInvariant (6 * N + 1) (uncleInteraction A B R L)).hamiltonian φ, φ⟫_ℂ).re ≤ C
             * N := by
   obtain ⟨C, hC, hPinned⟩ := norm_uncleTrialPinnedGlobalState_sq_le_mul A B R L hA hB
-    ρA hρA ρB hρB hfixA hfixB hAB hBA
+    ρA hρA ρB hρB hfixA hfixB hAB
   refine ⟨8 * C, by positivity, fun N hN ↦ ?_⟩
   dsimp only
   by_cases hd : Fintype.card α = 0

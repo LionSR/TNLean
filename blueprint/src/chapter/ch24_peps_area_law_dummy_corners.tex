@@ -7,7 +7,6 @@ the coarse cells forming $N_{k_0}$. The results below apply to each coarse
 cell individually; see \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, lines 160--191, 200--207 and 299--310.
-% Constancy of the opposing dummy region and its label remains separate.
 
 \begin{lemma}[Dummy-cell corner on a full fine-cell side]
     \label{thm:area_law_dummy_corner_side}
@@ -46,8 +45,7 @@ cell individually; see \cite[Section~11]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:area_law_dummy_corner_side,thm:area_law_elementary_side_geometry}
-    Since $[u,v]$ lies on a full side $[a,b]$ of $\overline{Q_{k,z}}$, the
-    preceding theorem gives $x=a$ or $x=b$. Whether the side is unsplit
+    Since $[u,v]$ lies on a full side $[a,b]$ of $\overline{Q_{k,z}}$, Lemma~\ref{thm:area_law_dummy_corner_side} gives $x=a$ or $x=b$. Whether the side is unsplit
     ($[u,v]=[a,b]$) or split at $(a+b)/2$, the only endpoints of $[a,b]$
     contained in $[u,v]$ are endpoints of $[u,v]$, so $x=u$ or $x=v$.
 \end{proof}

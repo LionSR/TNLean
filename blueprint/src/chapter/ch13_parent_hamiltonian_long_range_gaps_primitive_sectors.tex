@@ -270,7 +270,7 @@
     \label{def:fixed_local_commutator_observable}
     \lean{MPSTensor.localCommutatorObservable}
     \leanok
-    Let $R,k\geq1$, put $t=R-1$ and $w=2t+k$, and let $X$ be supported
+    Let $R\geq1$, put $t=R-1$ and $w=2t+k$, and let $X$ be supported
     on $k$ sites. On $w$ sites set $B=I_t\otimes X\otimes I_t$ and
     \begin{align}
         Y_h(X) & =B^\dagger\bigl(H_w(h)B-BH_w(h)\bigr).
@@ -287,7 +287,8 @@
         MPSTensor.placeAlong_chainWindow_adjoint_mul_hamiltonian_chainTranslates_commutator,
         MPSTensor.bulkObservable_adjoint_mul_hamiltonian_chainTranslates_commutator}
     \leanok
-    Let $R,k\geq1$ and $X_N=I_\ell\otimes X\otimes I_r$, where
+    Let $R\geq1$, let $X$ act on $k$ sites, and put
+    $X_N=I_\ell\otimes X\otimes I_r$, where
     $\ell,r\geq t=R-1$ and $N=\ell+k+r$. Then
     \begin{align}
         [H_N(h),X_N]
@@ -313,7 +314,7 @@
     \lean{Kraus.HasComplementaryFixedPointGap.localCommutatorObservable_expectation_tendsto}
     \leanok
     Let $A$ be a normalized primitive tensor with positive-definite invariant
-    matrix $\rho$, let $h$ act on $R>0$ sites, and let $X$ act on $k>0$
+    matrix $\rho$, let $h$ act on $R>0$ sites, and let $X$ act on $k$
     sites. Put $t=R-1$, $w=2t+k$, $B=I_t\otimes X\otimes I_t$, and
     $Y=B^*[H_w(h),B]$. On chains of length $N_n=2n+w$, place $X$ at
     start $n+t$. For any eventually unit vectors $\psi_n$ in the
@@ -557,7 +558,7 @@
     \lean{MPSTensor.placeAlong_chainWindow_groundSpaceProjection_comp_groundSpaceProjection}
     \leanok
     \uses{def:ground_space_es}
-    Let $A$ be an MPS tensor, let $1\leq L\leq N$, and denote its open
+    Let $A$ be an MPS tensor, let $L\leq N$, and denote its open
     ground projection on $n$ sites by $P_A(n)$. If $Q_A(L,N)$ is $P_A(L)$
     placed on the first $L$ sites and extended by the identity, then
     \begin{align}
@@ -578,7 +579,7 @@
     \lean{MPSTensor.norm_map_groundSpace_bulkObservable_cross_compression_le}
     \leanok
     Let $A,B$ be arbitrary MPS tensors with the same physical dimension.
-    Let $X$ act on $k\geq1$ sites, and let $\ell\geq1$ and $r\geq0$.
+    Let $X$ act on $k$ sites, and let $\ell,r\geq0$.
     Write $N=\ell+k+r$ and let $X_{\ell,r}$ be the placement of $X$ after
     the first $\ell$ sites. Then
     \begin{align}
@@ -609,7 +610,7 @@
         \|P_A(n)P_B(n)\|\longrightarrow0\qquad(n\longrightarrow\infty).
         \notag
     \end{align}
-    For any fixed observable $X$ on $k\geq1$ sites, any filter along which
+    For any fixed observable $X$ on $k$ sites, any filter along which
     $\ell\longrightarrow\infty$, and any choice of $r\geq0$, one also has
     \begin{align}
         \|P_A(\ell+k+r)X_{\ell,r}P_B(\ell+k+r)\|
@@ -677,7 +678,7 @@
     Let $A_j$ be finitely many normalized primitive tensors with positive
     bond dimensions $D_j$, positive-definite invariant matrices $\rho_j$,
     and pairwise gauge-and-phase inequivalence whenever their bond dimensions
-    agree. Fix a sector $\alpha$ and an observable $X$ on $k>0$ sites
+    agree. Fix a sector $\alpha$ and an observable $X$ on $k$ sites
     with $\eta_{A_\alpha}(X)=0$. Along an arbitrary filter let
     $\ell_n,r_n\to\infty$ and $N_n=\ell_n+k+r_n$.
     If $P_n$ projects onto $\sum_jG_{N_n}(A_j)$ and $P_{\alpha,n}$
@@ -733,7 +734,7 @@
     trace-preserving primitive tensors with positive bond dimensions and
     positive-definite invariant matrices. Write
     $G(N)=\sum_jG_{A_j}(N)$ and let $P(N)$ be its orthogonal projection.
-    Fix a sector $\alpha$, an observable $X$ on $k\geq1$ sites with
+    Fix a sector $\alpha$, an observable $X$ on $k$ sites with
     $\eta_\alpha(X)=0$, and free lengths $\ell,r\longrightarrow\infty$.
     For any varying boundary vectors $\psi\in G_{A_\alpha}(\ell+k+r)$
     with eventually $\|\psi\|\leq1$,
@@ -759,8 +760,8 @@
     with $\ell_n,r_n\longrightarrow\infty$, and eventually
     \begin{align}
         \ker H_n=G(N_n),\qquad
-        \lambda\in\operatorname{spec}H_n\setminus\{0\}\implies\lambda\geq\gamma,
-        \qquad \gamma\geq0.
+        \lambda\in\operatorname{spec}H_n\setminus\{0\}\implies\lambda\geq\gamma
+        \qquad (\gamma\in\mathbb R).
         \notag
     \end{align}
     Let $\psi_n\in G_{A_\alpha}(N_n)$ be eventually unit vectors, and
@@ -793,8 +794,8 @@
     interaction on $R\geq1$ sites. Put $t=R-1$,
     $N_n=(n+t+k)+(t+n)$, and let $H_n$ be its open interaction sum.
     Suppose that these operators eventually have kernel $G(N_n)$ and
-    all their nonzero eigenvalues at least $\gamma\geq0$. For eventually unit
-    $\psi_n\in G_{A_\alpha}(N_n)$ and every $k\geq1$ observable $X$
+    all their nonzero eigenvalues at least $\gamma\in\mathbb R$. For eventually unit
+    $\psi_n\in G_{A_\alpha}(N_n)$ and every $k$-site observable $X$
     with $\eta_\alpha(X)=0$,
     \begin{align}
         \gamma\operatorname{Re}\eta_\alpha(X^*X)
@@ -903,7 +904,7 @@
         j_{a-\ell,\ell+k+r}(I_\ell\otimes X\otimes I_r)=j_{a,k}(X).
         \notag
     \end{align}
-    For $k>0$, the nonwrapping inclusion of $X$ at position $b$ in a chain of
+    The nonwrapping inclusion of $X$ at position $b$ in a chain of
     length $N$, where $b+k\leq N$, has quasi-local image $j_{a+b,k}(X)$ when the
     chain begins at $a$.
 \end{lemma}
@@ -919,7 +920,8 @@
     \label{thm:quasi_local_commutator_locality}
     \lean{SpinChain.quasiLocalIntervalObservable_bulkObservable_commutator, SpinChain.quasiLocalIntervalObservable_commutator_locality}
     \leanok
-    Let $R,k>0$, $t=R-1$, $w=k+2t$, and let $h$ be an arbitrary $R$-site matrix.
+    Let $R>0$, $t=R-1$, $w=k+2t$, let $h$ be an arbitrary $R$-site matrix, and
+    let $X$ be a $k$-site matrix.
     Write $H_N$ for its open-chain sum and $X_N=I_\ell\otimes X\otimes I_r$, with
     $\ell,r\geq t$ and $N=\ell+k+r$. Let
     \begin{align}
@@ -1130,7 +1132,7 @@
     Let $(A_j)_{j\in J}$ be a finite family of trace-preserving primitive
     tensors of positive bond dimensions, with faithful invariant matrices
     $\rho_j$. Suppose distinct tensors are inequivalent up to virtual gauge
-    and phase. Fix a sector $\alpha$, an observable $X$ on $k>0$ sites,
+    and phase. Fix a sector $\alpha$, an observable $X$ on $k$ sites,
     and margins $\ell_n,r_n\to\infty$ along any filter. Put
     $N_n=\ell_n+k+r_n$, let $P_j(n)=P_{G_{N_n}(A_j)}$, let $P(n)$ project
     onto $\sum_jG_{N_n}(A_j)$, and put
@@ -1298,7 +1300,7 @@
     \lean{MPSTensor.%
         eventually_quasiLocalState_symmetric_groundSpaceProjection_eq_one_of_eventual_kernel}
     \leanok
-    Let $h\geq0$ have positive finite interaction range. Suppose that
+    Let $h\geq0$ have finite interaction range $R$. Suppose that
     $\ker H_N(h)=G_N(A)$ for every sufficiently large $N$.
     If a normalized positive quasi-local state $\varphi$ has
     $\varphi(j_{a,R}(h))=0$ for every $a\in\mathbb Z$, then, for every sufficiently large $n$,

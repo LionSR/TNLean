@@ -10,6 +10,7 @@ public import QICLean.Kraus.Injectivity
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import QICLean.Channel.Peripheral.Spectrum.Spectrum
 public import TNLean.MPS.Tensor
+import QICLean.Analysis.Norm.UnitNormalizationDistance
 import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.Wielandt.Primitivity.EasyDirections
 import QICLean.Kraus.Wielandt.Primitivity.VectorSpreadToPrimitive
@@ -95,13 +96,14 @@ omit [DecidableEq α] in
 /-- Subtracting the canonical rank-one contraction from a source
 injective unital transfer leaves spectral radius strictly below one.
 Source: arXiv:1210.6613, Lemma exptransferoperator, lines 1165–1175. -/
-theorem uncleTransfer_complement_spectralRadius_lt_one [NeZero D]
+theorem uncleTransfer_complement_spectralRadius_lt_one
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hU : Kraus.mapLM A 1 = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ = 1)
     (hfix : Kraus.adjointMap A ρ = ρ) :
     spectralRadius ℂ ((Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ))
       (Kraus.mapLM A - uncleDensityProjection ρ)) < 1 := by
   classical
+  have : NeZero D := Matrix.neZero_of_trace_eq_one htr
   let E := Kraus.mapLM A
   let f := uncleDensityFunctional ρ
   let P := uncleDensityProjection ρ
@@ -186,7 +188,7 @@ omit [DecidableEq α] in
 canonical weighted trace contraction. The strict complementary gap and
 peripheral primitivity are derived from block injectivity and unitality,
 not assumed. Source: arXiv:1210.6613, Lemma exptransferoperator. -/
-theorem uncleTransfer_pow_sub_projection_bound [NeZero D]
+theorem uncleTransfer_pow_sub_projection_bound
     (A : MPTensor α (Fin D)) (hA : Kraus.IsInjective A) (hU : Kraus.mapLM A 1 = 1)
     (ρ : Matrix (Fin D) (Fin D) ℂ) (htr : Matrix.trace ρ = 1)
     (hfix : Kraus.adjointMap A ρ = ρ) :

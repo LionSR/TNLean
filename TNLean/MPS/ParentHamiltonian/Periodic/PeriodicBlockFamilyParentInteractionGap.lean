@@ -44,7 +44,7 @@ open scoped Matrix MatrixOrder ComplexOrder Topology BigOperators
 open ManyBody.Interaction (chainTranslates)
 
 namespace MPSTensor
-variable {d b : ℕ} [NeZero d] {D : Fin b → ℕ}
+variable {d b : ℕ} {D : Fin b → ℕ}
 
 /-- A finite weighted family of normalized periodic tensors has, for every sufficiently large
 interaction range and every volume at least that range, the joint boundary space as the kernel

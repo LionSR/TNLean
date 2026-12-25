@@ -7,18 +7,13 @@ owner identification for the affected and exterior systems in
 \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}
 (\texttt{04-compression.tex}, lines 383--427).
 
-% The two-side result below assumes the explicit internal-source condition.
-% The chronological construction that frees corrected and crossing registers
-% and retains untouched aggregate gates must still establish that condition.
-% Neither that construction nor the full compression theorem is claimed here.
-
 \begin{definition}[Changing register owners]
     \label{def:peps_owner_layout}
     \lean{ManyBody.blockSystem}
     \leanok
     \uses{def:peps_party_registers}
-    For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ (with no
-    injectivity or finiteness assumption on $f,P,Q$), put
+    For a register list $\ell=((p_1,H_1),\ldots,(p_n,H_n))$ and a map $f:P\to Q$, not
+    necessarily injective, put
     $\ell^f=((f(p_1),H_1),\ldots,(f(p_n),H_n))$, preserving empty lists and
     concatenation. The owner-relabelling isometry
     $R_{f,\ell}:\mathcal H_\ell\to\mathcal H_{\ell^f}$ acts as $\Id_{\C}$ on the

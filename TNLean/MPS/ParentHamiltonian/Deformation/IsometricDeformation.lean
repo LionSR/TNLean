@@ -150,9 +150,9 @@ noncomputable def isometricDeformationInteraction
   positiveDeformedParentInteraction (leftPolarPhysicalFactor A)
     (toTensorFromBlocks (fun _ => 1) (leftPolarBlocks A)) γ
 
-variable [Nonempty α] [∀ j, NeZero (dim j)]
+variable [∀ j, NeZero (dim j)]
 
-omit [Nonempty α] [∀ j, NeZero (dim j)] in
+omit [∀ j, NeZero (dim j)] in
 /-- The positive interactions of the constructed isometric deformation
 vary continuously.
 Source: arXiv:1010.3732, lines 610--628. -/
@@ -162,7 +162,7 @@ theorem continuous_isometricDeformationInteraction
   exact continuous_deformedInteraction_positivePhysicalDeformation
     (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A) 2 _
 
-omit [Nonempty α] [∀ j, NeZero (dim j)] in
+omit [∀ j, NeZero (dim j)] in
 /-- The constructed interaction is positive and its kernel is exactly the
 two-site ground space along the constructed path.
 Source: arXiv:1010.3732, lines 623--625. -/
@@ -208,7 +208,7 @@ theorem exists_uniform_isometricDeformation_interaction_gap
     (leftPolarBlocks A) ((wordTupleSpanTop_leftPolarBlocks_iff A 1).2 hSpan)
     (fun _ => 1) (by simp) (leftPolarPhysicalFactor A) (leftPolarPhysicalFactor_posDef A)
 
-omit [DecidableEq α] [Nonempty α] in
+omit [DecidableEq α] in
 omit [Fintype α] in
 /-- Pairwise inequivalent normal blocks become simultaneously injective after blocking \(L>0\)
 sites, with \(L+1\leq3\max(\sum_jD_j,1)^5\).

@@ -121,7 +121,6 @@ at most $\mu$ labels share any anchor.
     \label{lem:al_truncation_error}
     \lean{Real.exists_one_add_pow_mul_exp_neg_rpow_le,
         Real.shellSeriesConstant, Real.sum_shell_le, ManyBody.setEdist,
-        ManyBody.exists_mem_edist_eq_setEdist,
         ManyBody.truncationRadius, ManyBody.truncatedConstraint,
         ManyBody.card_label_shell_le,
         ManyBody.norm_sum_truncatedConstraint_sub_le}
@@ -283,7 +282,6 @@ $\mathcal B_X=1+\sum_{i\in\mathcal C_X}\log^2(ed_i)$.
 \end{proof}
 
 % Exact-budget identities preserve the original finite label family.
-% These identities do not assert the lattice-specialized budget producer.
 \begin{lemma}[Cut parameter and complementary cuts]
     \label{thm:al_exact_cut_budget}
     \lean{Entropy.supportDim_const,

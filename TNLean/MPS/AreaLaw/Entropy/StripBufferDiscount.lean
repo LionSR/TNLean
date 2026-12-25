@@ -7,7 +7,7 @@ module
 
 public import QICLean.ManyBody.Entropy.Filter.BufferedRectangleEntropy
 import QICLean.Entropy.Surprisal.TailRadiusWeights
-import QICLean.ManyBody.Entropy.Filter.BufferDiscount
+import TNLean.MPS.AreaLaw.Entropy.UniformShellDiscount
 import QICLean.ManyBody.Entropy.RegionEntropyInequalities
 
 /-!
@@ -38,16 +38,6 @@ namespace TNLean.MPS.AreaLaw
 noncomputable def stripShellCount (q R w : ℕ) (J Δ : ℝ) : ℕ :=
   ⌈4 + 64 * Real.exp 1 * (J / Δ) * (ManyBody.stripBudgetConst q R * w) +
     128 * Real.sqrt ((1 + J / Δ) * (ManyBody.stripBudgetConst q R * w))⌉₊
-
-/-- Uniform shells are the actual column enlargements, without repeated terminal shells. -/
-def stripShell (L w R a b j : ℕ) : Finset ↥(rectangularDomain L w) :=
-  ManyBody.stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R) \ ManyBody.stripInterval L w a b
-
-/-- Adding a shell gives the enlarged column interval. -/
-theorem union_stripShell (L w R a b j : ℕ) :
-    ManyBody.stripInterval L w a b ∪ stripShell L w R a b j =
-      ManyBody.stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R) :=
-  Finset.union_sdiff_of_subset (ManyBody.stripInterval_mono (Nat.sub_le _ _) (Nat.le_add_right _ _))
 
 /-- The buffered discount with energy derived from the original interactions. -/
 theorem two_mul_condEntropy_stripInterval_le {L w q R : ℕ} {J Δ : ℝ}
@@ -84,102 +74,36 @@ theorem two_mul_condEntropy_stripInterval_le {L w q R : ℕ} {J Δ : ℝ}
   have hmT : 128 * Real.sqrt ((1 + J / Δ) * B) ≤ m := by
     have : 0 ≤ 64 * Real.exp 1 * (J / Δ) * B := by positivity
     linarith
-  let X := ManyBody.stripInterval L w a b
-  let T := stripShell L w R a b
-  let S := fun Y : AdmissibleSupport (rectangularDomain L w) R ↦ Y.val
-  let weights : ℕ → ℝ := fun _ ↦ 2 / m
-  have hweights : ∀ j, 0 < weights j := fun _ ↦ by dsimp [weights]; positivity
-  have hhalf : ∀ j, weights j ≤ 1 / 2 := fun _ ↦ by
-    simpa only [weights, mul_one] using Entropy.harmonic_weight_le_half hm4 (le_refl (1 : ℝ))
-  have hmass : ∑ j ∈ Finset.range m, weights j = 2 := by
-    simp only [weights, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    field_simp
-  have hbudget : ∀ j, Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
-      (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ S) ≤ B := by
-    intro j
-    rw [show X ∪ T j = _ from union_stripShell L w R a b j]
-    exact ManyBody.cutLogBudget_stripInterval_le_mul hq hw L R _ _
-  have hsingle : ∀ Y j j', ((∃ v ∈ S Y, v ∈ X ∪ T j) ∧ ∃ v ∈ S Y, v ∉ X ∪ T j) →
-      ((∃ v ∈ S Y, v ∈ X ∪ T j') ∧ ∃ v ∈ S Y, v ∉ X ∪ T j') → j = j' := by
-    intro Y j j' hj hj'
-    rw [show X ∪ T j = _ from union_stripShell L w R a b j] at hj
-    rw [show X ∪ T j' = _ from union_stripShell L w R a b j'] at hj'
-    exact ManyBody.strip_single_splitting Y hj hj'
-  have henergy : ∑ j ∈ Finset.range m, 8 * Real.exp 1 * weights j ^ 2 *
-      ∑ Y ∈ ManyBody.crossingTerms S (X ∪ T j),
-        Real.log (Real.exp 1 * Entropy.supportDim
-          (fun _ : ↥(rectangularDomain L w) ↦ q) (S Y)) ^ 2 * J ≤ Δ / 2 := by
-    have hsum (j : ℕ) : ∑ Y ∈ ManyBody.crossingTerms S (X ∪ T j),
-        Real.log (Real.exp 1 * Entropy.supportDim
-          (fun _ : ↥(rectangularDomain L w) ↦ q) (S Y)) ^ 2 * J ≤ B * J := by
-      rw [← Finset.sum_mul]
-      have hb := hbudget j
-      unfold Entropy.cutLogBudget at hb
-      simp only [Function.comp_apply] at hb
-      exact mul_le_mul_of_nonneg_right (by linarith) hJ
-    have hterm : ∀ j ∈ Finset.range m, 8 * Real.exp 1 * weights j ^ 2 *
-        ∑ Y ∈ ManyBody.crossingTerms S (X ∪ T j),
-          Real.log (Real.exp 1 * Entropy.supportDim
-            (fun _ : ↥(rectangularDomain L w) ↦ q) (S Y)) ^ 2 * J ≤
-        32 * Real.exp 1 * (B * J) / (m : ℝ) ^ 2 := by
-      intro j _
-      calc _ ≤ 8 * Real.exp 1 * weights j ^ 2 * (B * J) :=
-          mul_le_mul_of_nonneg_left (hsum j) (by positivity)
-        _ = _ := by dsimp [weights]; ring
-    refine (Finset.sum_le_sum hterm).trans ?_
-    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    rw [show (m : ℝ) * (32 * Real.exp 1 * (B * J) / (m : ℝ) ^ 2) =
-      32 * Real.exp 1 * (B * J) / m by field_simp]
+  have hD : Monotone fun j ↦ ManyBody.stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R) :=
+    fun i j hij ↦ by
+      have hd : (i + 1) * R ≤ (j + 1) * R := Nat.mul_le_mul_right R (Nat.succ_le_succ hij)
+      exact ManyBody.stripInterval_mono (by omega) (by omega)
+  have hbudget (j : ℕ) := ManyBody.cutLogBudget_stripInterval_le_mul hq hw L R
+    (a - (j + 1) * R) (b + (j + 1) * R)
+  have henergy (j : ℕ) : ∑ Y ∈ ManyBody.crossingTerms (fun Y : AdmissibleSupport _ R ↦ Y.val)
+      (ManyBody.stripInterval L w (a - (j + 1) * R) (b + (j + 1) * R)),
+      Real.log (Real.exp 1 * Entropy.supportDim (fun _ ↦ q) Y.val) ^ 2 * J ≤ B * J := by
+    rw [← Finset.sum_mul]
+    have hb := hbudget j
+    simp only [ManyBody.cutLogBudget, Entropy.cutLogBudget, Function.comp_apply] at hb
+    exact mul_le_mul_of_nonneg_right (by linarith only [hb]) hJ
+  have hhalf : 32 * Real.exp 1 * (B * J) / m ≤ Δ / 2 := by
     rw [div_le_iff₀ hmpos]
-    have hE' : 64 * Real.exp 1 * J * B ≤ m * Δ := by
-      apply (div_le_iff₀ hΔ).mp
-      convert hmE using 1
-      ring
-    nlinarith only [hE']
-  have hu : ∀ j < m, weights j / (1 - weights j) ≤
-      Entropy.tailRadius (J / Δ) (Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
-        (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ S)) := by
-    intro j _
-    have h₁ := Entropy.harmonic_weight_ratio_le hm4 (le_refl (1 : ℝ))
-    have h₂ := Entropy.le_tailRadius_of_le (c := 1) hmT hmpos le_rfl hθ
-      (Entropy.one_le_cutLogBudget _ _) (by simpa using hbudget j)
-    simpa only [weights, mul_one] using h₁.trans h₂
-  have hmono : ∀ i j, i ≤ j → T i ⊆ T j := by
-    intro i j hij
-    have hd : (i + 1) * R ≤ (j + 1) * R :=
-      Nat.mul_le_mul_right R (Nat.succ_le_succ hij)
-    exact Finset.sdiff_subset_sdiff (ManyBody.stripInterval_mono (by omega) (by omega)) le_rfl
-  have hbuf : ∀ j < m, T j ⊆ Tbuf := by
-    intro j hj
-    have hd : (j + 1) * R ≤ m * R := Nat.mul_le_mul_right R hj
-    exact Finset.sdiff_subset_sdiff (ManyBody.stripInterval_mono (by omega) (by omega)) le_rfl
-  have heig : toEuclideanLin (∑ Y, h.term Y) Ω = (E₀ : ℂ) • Ω :=
-    ManyBody.mem_groundSpace_iff.mp (hspan ▸ Submodule.mem_span_singleton_self Ω)
-  have hgap := hgap.posSemidef_sub_smul_one
-      (ManyBody.Interaction.isHermitian_hamiltonian hh) hΩ hspan
-  have key := Entropy.two_mul_condEntropy_le_logarithmic
-    (n := fun _ : ↥(rectangularDomain L w) ↦ q) X T hmono
-    (fun _ ↦ Finset.disjoint_sdiff) weights hweights hhalf hΩ h.term S
-    (fun Y ↦ (h.mem Y))
-    hh hJ hhJ hsingle hΔ heig hgap (E := Δ / 2)
-    (by linarith) henergy hu hmass Finset.disjoint_sdiff hbuf
-  have herr : ∑ j ∈ Finset.range m, 1024 * Real.exp 1 * (J / Δ) *
-      Entropy.cutLogBudget (ManyBody.crossingTerms S (X ∪ T j))
-        (Entropy.supportDim (fun _ : ↥(rectangularDomain L w) ↦ q) ∘ S) * weights j ^ 2 ≤
-      4096 * Real.exp 1 * (J / Δ) * B / m := by
-    calc _ ≤ ∑ j ∈ Finset.range m,
-        1024 * Real.exp 1 * (J / Δ) * B * weights j ^ 2 := by
-          gcongr with j
-          exact hbudget j
-      _ = _ := by
-        simp only [weights, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        field_simp
-        ring
-  have hlog : (m : ℝ) * Real.log (1 - Δ / 2 / Δ) = -(m * Real.log 2) := by
-    have hhalf : 1 - Δ / 2 / Δ = (2 : ℝ)⁻¹ := by field_simp; norm_num
-    rw [hhalf, Real.log_inv, mul_neg]
-  rw [hlog] at key
-  linarith only [key, herr]
+    have hE' : 64 * Real.exp 1 * J * B ≤ m * Δ :=
+      (div_le_iff₀ hΔ).mp (le_of_eq_of_le (by ring) hmE)
+    linarith only [hE']
+  have key := two_mul_condEntropy_le_of_uniform_shells_half (n := fun _ ↦ q)
+    (X := ManyBody.stripInterval L w a b)
+    (Z := ManyBody.stripInterval L w (a - m * R) (b + m * R)) hD
+    (fun _ ↦ ManyBody.stripInterval_mono (Nat.sub_le _ _) (Nat.le_add_right _ _))
+    (fun j hj ↦ by
+      have hd : (j + 1) * R ≤ m * R := Nat.mul_le_mul_right R hj
+      exact ManyBody.stripInterval_mono (by omega) (by omega))
+    (by exact_mod_cast hm4) hΩ h.mem hh hhJ hJ hΔ hgap hspan (fun j _ ↦ hbudget j) hmT hhalf
+    (prefixEnergyLE_uniform_logarithmic hD (by exact_mod_cast hmpos) hΩ h.mem hh hhJ hJ hΔ
+      (fun Y _ _ ↦ ManyBody.strip_single_splitting Y) hspan (fun j _ ↦ hbudget j) hmT
+      fun j _ ↦ henergy j)
+  linarith only [key]
 
 /-- A coefficient for the shell count, depending only on local dimension and range. -/
 noncomputable def stripShellConst (q R : ℕ) : ℝ :=

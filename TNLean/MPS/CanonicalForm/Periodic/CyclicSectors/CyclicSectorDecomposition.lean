@@ -102,7 +102,7 @@ The proof uses `hMul` / `hStar` to lift orthogonal projections on
 conjugation `cornerRestriction P T = φ.conj (Kraus.mapLM Cᴴ)`.
 -/
 theorem compressedTensor_adjointTransferMap_cornerBridge
-    {β : Type*} [Fintype β] {D n : ℕ} [NeZero n]
+    {β : Type*} [Fintype β] {D n : ℕ}
     (B : MPTensor β (Fin D)) (C : MPTensor β (Fin n)) (P : MatrixAlg D)
     (T : MatrixEnd D)
     (φ : Matrix (Fin n) (Fin n) ℂ ≃ₗ[ℂ] cornerSubmodule P)

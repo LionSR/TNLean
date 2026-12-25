@@ -1,13 +1,10 @@
-\section{Original-state scanner entropy from safe boxes}
+\section{Entropy of a template and its collar from safe boxes}
 \label{sec:template-source-entropy}
 
-Following \emph{A two-dimensional area law from a global spectral gap}
-(\texttt{08-scanner.tex}, lines 353--357, 574--590, 641--667, and 828--844,
-at revision \texttt{adc7f1241b42e322a6451854ab7e4b4c146bf78a}), the entropy
-coverings of Lemma 9.4 now give the scanner's original-state
-target and prefix inputs for a separated template.  The safe-box
-estimate is needed only at the single exponent in use, without yet deriving
-the improved exponent of Proposition 9.5.
+The dyadic coverings of \cite[Lemma~9.4]{OpenAI2026AreaLaw} turn an entropy
+bound for safe rectangles at one exponent into the entropy bounds for a
+separated template and for the positive prefixes of its collar that the scanner
+requires (Section~9, lines~353--357, 574--590, 641--667 and~828--844).
 
 \begin{lemma}[One uniform coefficient for template entropy inputs]
     \label{thm:template-source-entropy}
@@ -15,9 +12,8 @@ the improved exponent of Proposition 9.5.
         TNLean.PEPS.AreaLaw.Scan.template_source_entropy_bounds}
     \leanok
     Fix $q\geq1$, an exponent $e>0$ and a safe-box coefficient $C_{\rm box}\geq0$.
-    There is $C_e\geq0$, chosen before every finite domain, unit vector,
-    cut, safety parameter, template and collar scale, with the following
-    property.  Let $T$ be a template with $C_{\rm tpl}\geq24$,
+    There is $C_e\geq0$, depending only on $q$, $e$ and $C_{\rm box}$, with the
+    following property. Let $\Omega$ be a unit vector on a finite domain, let $T$ be a template with $C_{\rm tpl}\geq24$,
     separated from the cut at safety parameter $D_0\geq1$, and suppose
     \[
         S_\Omega(A\cap Q)\leq C_{\rm box}|Q|_{\rm side}^{1+e}
@@ -28,8 +24,9 @@ the improved exponent of Proposition 9.5.
         S_\Omega(Q_j)\leq C_e(nL^e+n)
         \quad(0\leq j\leq L\leq s_0,\ L\geq1).
     \]
-    The same shell bound holds after replacing a complete prefix by all
-    preceding depth rows and an arbitrary subset of the final row.
+    Here $Q_j=A\cap(T_j\setminus T)$. The second bound also holds for
+    $A\cap((T_{j-1}\setminus T)\cup Y)$ with $1\leq j\leq L$ and any
+    $Y\subseteq T_j\setminus T_{j-1}$.
 \end{lemma}
 
 \begin{proof}
@@ -40,15 +37,13 @@ the improved exponent of Proposition 9.5.
         C_{\rm core}=C_{\rm box}(18+4/(2^e-1)),\qquad
         C_{\rm shell}=C_{\rm box}(2+14/(2^e-1)).
     \]
-    With $C_e=\max(0,C_{\rm core},C_{\rm shell},\log q)$ fixed before any
-    instance and the vector held fixed throughout, the core bound
-    $C_{\rm core}ns_0^e$ is at most $C_e n^{1+e}$, the shell estimate
-    applies to the exact scanner region because the ambient-depth positive
-    prefix equals $A\cap(T_j\setminus T)$ (including $j=0$), and a partial
-    last row contributes at most $n\log q\leq C_en$.
+    Take $C_e=\max(0,C_{\rm core},C_{\rm shell},\log q)$. The bound
+    $C_{\rm core}ns_0^e$ for the core is at most $C_en^{1+e}$, the bound for
+    $Q_j$ is that of the shell, and a partial last row contributes at most
+    $n\log q\leq C_en$.
 \end{proof}
 
-\begin{lemma}[Physical entropy inputs conditional on the improved safe-box bound]
+\begin{lemma}[Entropy of a template from the safe-box function]
     \label{thm:template-final-source-entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.template_final_source_entropy_bounds_of_boxEntropy}
     \leanok
@@ -56,23 +51,19 @@ the improved exponent of Proposition 9.5.
     uniform safe-box function at fixed $q,R,J,\Delta,D_0$ satisfies
     $F_{\rm box}(r)\leq C_{\rm box}r^{1+e_*}$ for all $r\geq1$,
     where $e_*=2\cdot10^{-6}$.
-    One coefficient $C_e\geq0$, chosen before the finite physical system,
-    gives the two displayed entropy inputs for every original gapped
-    ground vector and every separated template target of a scanner whose
-    depth is the ambient target distance.  In particular one may
-    use $L=\lfloor n^{1-10^{-5}}\rfloor$ whenever $1\leq L\leq s_0$.
+    With the coefficient $C_e$ of Lemma~\ref{thm:template-source-entropy} at
+    $e=e_*$, every gapped unit ground vector $\Omega$, every cut $A$ and every
+    template $T$ with $C_{\rm tpl}\geq24$, parameters $(n,s_0)$ and separation at
+    $D_0$ satisfy, for $1\leq L\leq s_0$ and $0\leq j\leq L$,
+    \[
+        S_\Omega(A\cap T)\leq C_en^{1+e_*},\qquad
+        S_\Omega(A\cap(T_j\setminus T))\leq C_e(nL^{e_*}+n).
+    \]
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:template-source-entropy}
-    Without introducing a new ground vector, truncated-vector entropy, or
-    replica or interpolation parameter, each safe-rectangle entropy is bounded
-    by the supremum defining $F_{\rm box}$ at its maximal side length, so the
-    preceding theorem at $e=e_*$ and the exact depth identification yield both
-    displayed entropy bounds.
+    The entropy of a safe rectangle is at most $F_{\rm box}$ at its larger side,
+    so Lemma~\ref{thm:template-source-entropy} applies with $e=e_*$.
 \end{proof}
-
-The improved safe-box bound remains an input.  Its physical one-step
-bootstrap, the numerical scanner and geometric prerequisites not stated
-here, and the full Proposition 9.6 remain separate obligations.

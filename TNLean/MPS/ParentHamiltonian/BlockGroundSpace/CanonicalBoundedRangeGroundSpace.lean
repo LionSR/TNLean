@@ -75,8 +75,6 @@ theorem
     (fun j ↦ (hBNT.blocks_normal j).isNormal) (fun j ↦ data.dim_pos _)
     hBNT.blocks_not_gaugePhaseEquiv (NeZero.pos D) data.sum_representative_dim_le
 
-variable [Nonempty α]
-
 /-- Every canonical parent interaction of range \(L\geq 3D^5\) has
 precisely the periodic BNT span as its kernel on every ring \(N\geq L\).
 This includes \(N=L=3D^5\). Source: arXiv:1606.00608, lines 317--345,
@@ -105,7 +103,6 @@ private theorem sq_lt_pow_three_mul_pow_five
   exact hBinary.trans_le ((Nat.pow_le_pow_left (by omega) (2 * K)).trans
     (Nat.pow_le_pow_right (by omega) (by omega)))
 
-omit [Nonempty α] in
 /-- **CPSV16 original-lattice parent-Hamiltonian range bound.**
 
 For a tensor in literal CPSV canonical form over a nontrivial physical
@@ -136,7 +133,6 @@ theorem _root_.MPTensor.IsCanonicalForm.exists_bnt_hasParentHamiltonianGroundSpa
         IsBasisOfNormalTensors A (fun j => ⟨dim j, B j⟩) ∧
         0 < L ∧ D ^ 2 < Fintype.card α ^ L ∧ L ≤ 3 * D ^ 5 ∧
         HasParentHamiltonianGroundSpaceSpanning A L B := by
-  have : Nonempty α := Fintype.card_pos_iff.mp (by omega)
   let data := Classical.choice hA
   exact ⟨_, _, fun j ↦ data.blocks (data.representativeIndex j), 3 * D ^ 5,
     data.isBasisOfNormalTensors_representatives,
