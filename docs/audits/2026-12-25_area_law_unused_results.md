@@ -47,3 +47,4 @@ The constant `twoFamilyDecompositionConstant` no longer takes the separation con
 | Removed | Theorem that remains |
 |---------|----------------------|
 | `TNLean.PEPS.Approximation.sublinearCollarBoundAt_closed` | `TNLean.PEPS.AreaLaw.sublinearCollarBound_real_explicit`, of which it is the case of template constant 24 |
+| `TNLean.PEPS.AreaLaw.Geometry.exists_nat_eq_repairHalfSide` | `TNLean.PEPS.AreaLaw.Geometry.exists_natPow_repairHalfSide`, now under the weaker hypothesis `1 ≤ repairHalfSide S` |
