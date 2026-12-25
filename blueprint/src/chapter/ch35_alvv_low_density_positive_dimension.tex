@@ -144,15 +144,17 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $\xi\le\tau g^2/10^6\le1$ and $2B\xi\le\frac{\delta}{100}g^2$. The
     independent filter-scale choice produces $\ell\ge1$ with
     $\ell\le8/g+(7ta^2/g)^{1/4}$ and $a\le\ell^2\sqrt{g/R}$ for all
-    $R\in(0,3t+4\ell]$, which yields the Chebyshev bound $\delta/8$. Using
-    $(x+y)^{1/4}\le x^{1/4}+y^{1/4}$, $7^{1/4}\le2$, and
+    $R\in(0,3t+4\ell]$, which yields the Chebyshev bound $\delta/8$. Put
+    $x=g^{-1/4}a^{3/4}$ and $s=\eta+x+g^{-1}$, so that $x^4=a^3/g$. If
+    $a\le\eta$, then $\eta a^2/g\le\eta^3g^{-1}\le s^4$; if $\eta\le a$, then
+    $\eta a^2/g\le a^3/g=x^4\le s^4$. Hence
     \begin{align}
-        \eta^{1/4}g^{-1/4}a^{1/2}
-        =\eta^{1/4}\bigl(g^{-1/4}a^{3/4}\bigr)^{2/3}\bigl(g^{-1}\bigr)^{1/12}
-        \le\max\{\eta,g^{-1/4}a^{3/4},g^{-1}\}
-        \le\eta+g^{-1/4}a^{3/4}+g^{-1}
+        \frac{7ta^2}{g}=7Cx^4+\frac{7\eta a^2}{g}
+        \le\bigl((7C)^{1/4}x\bigr)^4+(2s)^4
+        \le\bigl((7C)^{1/4}x+2s\bigr)^4,
         \label{eq:ld_unif_quarter_absorb}
     \end{align}
+    and taking fourth roots
     gives (\ref{eq:ld_unif_sharp_ell}).
 \end{proof}
 
@@ -243,8 +245,8 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     nested targets $T_j=G(\eta-6w_j)$, Theorem~\ref{thm:ld_unif_regional_family}
     at $i=0$ supplies the improving families, while
     Lemma~\ref{lem:ld_unif_half_step} verifies $\log D_j\ge100$ and
-    $\log D_{j+1}\le\frac{13}{6}\log D_j$. Since the additive-bandwidth
-    ceiling dominates the unshifted ceiling, $D_j$ eventually exceeds
+    $\log D_{j+1}\le\frac{13}{6}\log D_j$. Moreover
+    $D_j\ge\ell_j\ge1/w_j$, so $D_j$ eventually exceeds
     $\dim\mathcal H_J$. The dyadic minimum-dimension bootstrap produces
     $W$ with $\dim W\le r_\eta D_0^3$ that is $\frac{3}{200}$-viable for
     $G(\eta-b)\supseteq G(\eta-v)$. Bounding
@@ -452,16 +454,15 @@ $r_\eta=\dim G(\eta)$ for $\eta>0$.
     $|\langle\Phi,\psi\rangle|>1-\delta$ and $\|\Phi-\psi\|^2\le\delta/4$.
 \end{theorem}
 \begin{proof}\leanok
-    \uses{lem:ld_unif_fixed_cut,lem:regional_overlap_to_missing_mass,lem:normalized_sequential_prefix_mass}
-    With $K_0$ from Lemma~\ref{lem:ld_unif_fixed_cut}, set
-    $B=\lceil\exp(K_0F_\eta(b))\rceil$, so $\log B\le(K_0+1)F_\eta(b)$. At
-    each internal prefix $[0,k)$, applying Lemma~\ref{lem:ld_unif_fixed_cut}
-    at accuracy $\delta/(32(L+1))$ (whose logarithm argument is
-    $64(L+1)/\delta$) and Lemma~\ref{lem:regional_overlap_to_missing_mass}
-    bounds the missing leading mass by $(\delta/2)/(8(L+1))$. Applying
-    Lemma~\ref{lem:normalized_sequential_prefix_mass} at accuracy $\delta/2$
-    yields $\Phi$ with $|\langle\Phi,\psi\rangle|\ge1-\delta/2>1-\delta$ and
-    $\|\Phi-\psi\|^2\le\delta/4$.
+    \uses{thm:ld_unif_single_vector}
+    Apply Theorem~\ref{thm:ld_unif_single_vector} at accuracy $\delta/2$ and
+    take $B=B_g$. The approximants satisfy
+    $|\langle\Phi,\psi\rangle|>1-\delta/2$ and
+    $\|\Phi-\psi\|^2\le\delta/4$, and $\log B\le K_1F_\eta(b')$ with
+    $b'=16+\log(1/g)+\log(256(L+1)/\delta)+\log(1+\eta)=b+\log4$. Since
+    $b\ge16$, one has $b'\le2b$, so $b'^{3/4}\le2b^{3/4}$ and
+    $1+\log b'\le2(1+\log b)$. Hence $F_\eta(b')\le4F_\eta(b)$, and
+    $K=4K_1$ suffices.
 \end{proof}
 
 \begin{theorem}[Bandwidth-uniform approximate orthonormal MPS basis]

@@ -23,6 +23,24 @@
     for some $m_k\ge1$.
 \end{proof}
 
+\begin{lemma}[Injectivity length of a period-one tensor]
+    \label{lem:period_one_injectivity_length}
+    \lean{MPSTensor.IsPeriodic.isNBlkInjective_of_period_one}
+    \leanok
+    \uses{def:periodic_tensor,def:l_blk_injective}
+    A tensor of period one whose bond dimension is at most $D$ is injective
+    after $(D^2+1)^2$ blocked sites.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:wielandt_general}
+    Let $n\le D$ be the bond dimension. A tensor of period one is
+    trace-preserving, irreducible and primitive, so
+    Theorem~\ref{thm:wielandt_general} makes it injective at every length from
+    $(n^2-r+1)n^2$ on, where $r$ is the dimension of the span of its matrices,
+    and $(n^2-r+1)n^2\le(D^2+1)D^2\le(D^2+1)^2$.
+\end{proof}
+
 \begin{lemma}[Primitive sectors at a fixed chain length]
     \label{lem:finite_length_primitive_blocks}
     \lean{MPSTensor.exists_primitive_blocks_at_gcd_factorial}
@@ -45,7 +63,7 @@
     \uses{thm:periodic_positive_decomposition, thm:periodic_period_le_bondDim,
         thm:pgvwc07_normalized_periodic_state_vector_decomposition,
         lem:periodic_family_blocking, thm:periodic_weighted_block_refinement,
-        thm:wielandt_general}
+        lem:period_one_injectivity_length}
     Write $V^{(N)}(A)=\sum_k\mu_k^NV^{(N)}(A_k)$ with
     $\sum_kD_k\le D$ using Lemma~\ref{thm:periodic_positive_decomposition}.
     If the period $m_k$ does not divide $N$, the $k$th vector vanishes by
@@ -56,7 +74,7 @@
     dimensions sum to $D_k$. Collect these sectors using
     Lemma~\ref{thm:periodic_weighted_block_refinement}. Their coefficients
     are $(\mu_k^p)^M\ne0$. Their total dimension is at most $D$, and
-    Theorem~\ref{thm:wielandt_general} gives the common injectivity length.
+    Lemma~\ref{lem:period_one_injectivity_length} gives the common injectivity length.
 \end{proof}
 
 \begin{definition}[$p$-divisible CP map]
@@ -1007,9 +1025,15 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    \uses{lem:periodic_rank_one_dichotomy,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    If all ranks are at most one, the rank-one dichotomy gives a common
+    kernel. Otherwise normalize a rank-two element to $\diag(1,1,0)$. The
+    vanishing of the determinant along the line through it constrains the last
+    row and column of every element, and the dimension of the range of the last
+    column separates the remaining cases.
+
     If every $M\in S$ has rank at most one,
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) yields either a
+    Lemma~\ref{lem:periodic_rank_one_dichotomy} yields either a
     nonzero $a\in\C^3$ with $\range B\subseteq\C a$ for all $B\in S$ (whence
     any nonzero $y\in\C^3$ orthogonal to $a$ under the bilinear pairing
     satisfies $B^{\mathsf T}y=0$ for all $B\in S$), or a two-dimensional
@@ -1017,7 +1041,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     common right kernel vector $x\in V$).
 
     Otherwise choose $A\in S$ of rank two;
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) gives invertible
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) gives invertible
     $P,Q\in M_3(\C)$ with $PAQ=E=\diag(1,1,0)$, and we pass to $S'=PSQ$. For
     every $B\in S'$, expanding $\det(tE+B)=0$ at $t=0,\pm 1$ gives $B_{22}=0$,
     $v(B)^{\mathsf T}u(B)=0$, and
@@ -1172,23 +1196,25 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $S$ into $S^p$.
 \end{proof}
 
-\begin{lemma}[Single-block subspace-product expansion for $(d-1,1)$-compressed irreducible subspaces]
+\begin{lemma}[Invertible squares of $(d-1,1)$-compressed irreducible subspaces]
     \label{lem:periodic_single_block_subspace_product_expansion}
-    \lean{Matrix.exists_isUnit_mem_sq_of_compressed_pred_one,
-        Matrix.finrank_le_finrank_mul_add_mul_of_compressed_pred_one}
+    \lean{Matrix.exists_isUnit_mem_sq_of_compressed_pred_one}
     \leanok
     Let $d\ge 3$ and let $S_0\subseteq M_d(\C)$ be an irreducible
     $(d-1,1)$-compressed complex matrix subspace, meaning there exist
     subspaces $V,W\subseteq\C^d$ with $\dim V=d-1$, $\dim W=1$, and
     $MV\subseteq W$ for all $M\in S_0$. Then $S_0^2$ contains an invertible
-    matrix, and every linear subspace $K\subseteq S_0$ satisfies
-    \begin{align}
-        \dim K \le \dim(S_0 K + K S_0). \notag
-    \end{align}
+    matrix.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_word_expansion_invariances}
+    In a basis adapted to the compression, every element of $S_0$ has a
+    vanishing upper-left block, so a product of two elements has a rank-one
+    upper-left block, and these rank-one matrices span as much as
+    irreducibility allows. This gives the invertible element and the dimension
+    bound.
+
     Write $d=m+1$ with $m\ge 2$. Irreducibility forces $V\cap W=\{0\}$
     (otherwise $W\subseteq V$ makes $V$ a proper nonzero $S_0$-invariant
     subspace), so choosing a basis of $V$ followed by a nonzero vector in $W$
@@ -1227,31 +1253,6 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     $(B_0,A_0)$, $(B_0,A_1)$, and $(B_1,A_1)$ using $m\ge 2$ yields
     $1+p(B_0)q(A_0)=0$, $p(B_0)q(A_1)=0$, and $1+p(B_1)q(A_1)=0$, a
     contradiction.
-
-    For the expansion bound, set $U_K=u(K)$, $V_K=v(K)$,
-    $r_u=\dim U_K$, $r_v=\dim V_K$, and $K_{00}=K\cap\ker u\cap\ker v$. The
-    bottom-right entry injects $K_{00}$ into $\C$, so $r_c=\dim K_{00}\le 1$,
-    and two applications of rank-nullity
-    (Lemma~\ref{lem:periodic_word_expansion_invariances}(1)) yield
-    $\dim K\le r_u+r_v+r_c$. Let $\pi_{\mathrm{TL}}\colon M_{m+1}(\C)\to M_m(\C)$
-    extract the upper-left $m\times m$ block, and let $P$ (resp.\ $Q$) be the
-    space of $m\times m$ matrices whose columns lie in $U_K$ (resp.\ rows lie
-    in $V_K$). Because $u(S_0)=v(S_0)=\C^m$ and the upper-left block of $XY$
-    is $u(X)v(Y)^T$, both $P$ and $Q$ lie in $\pi_{\mathrm{TL}}(S_0 K + K S_0)$.
-    Moreover $\dim P=m r_u$, $\dim Q=m r_v$, and expanding each column of
-    $M\in P\cap Q$ in a basis of $U_K$ gives an injection into $V_K^{r_u}$, so
-    $\dim(P\cap Q)\le r_u r_v$. Since $m\ge 2$ and $r_u,r_v\le m$, we obtain
-    \begin{align}
-        \dim\pi_{\mathrm{TL}}(S_0 K + K S_0)
-        \ge \dim(P+Q)
-        \ge m(r_u+r_v) - r_u r_v
-        \ge r_u + r_v. \notag
-    \end{align}
-    If $r_c=0$ this already gives $\dim K\le\dim(S_0 K + K S_0)$. If $r_c=1$,
-    pick a nonzero $E\in K_{00}$ and $X\in S_0$ with $u(X)=e_0$; then
-    $XE\in(S_0 K + K S_0)\cap\ker\pi_{\mathrm{TL}}$ has $(0,m)$-entry equal to
-    $c(E)\neq 0$, contributing at least one additional dimension to
-    $\ker(\pi_{\mathrm{TL}}|_{S_0 K + K S_0})$ and completing the proof.
 \end{proof}
 
 \begin{lemma}[Refinement from a unital channel root]
@@ -2252,10 +2253,12 @@ to ask for more: every subspace $K\subseteq S$, not only $S$, should have at lea
 as many dimensions after being multiplied by $p-1$ further factors of $S$ in all
 positions. This relative property passes to direct sums by induction on the number
 of blocks (Lemma~\ref{lem:periodic_multiblock_word_expansion_lifting}). For one
-irreducible block it follows once some power $S^q$ contains an invertible matrix
-and the finitely many powers $p\le q$ have been checked
-(Lemma~\ref{lem:periodic_word_expansion_criteria}). The dimension enters only
-through the lists of spaces of singular matrices for which an invertible matrix must be found in $S^2$ or $S^3$.
+irreducible block it holds whenever $S$ decreases the dimension of no subspace of $\C^D$
+(Lemma~\ref{thm:periodic_nondecreasing_word_expansion}). The remaining spaces send some
+subspace into a smaller one; if the smaller one is a line and the larger one has
+dimension at least two and codimension at most two, the property holds as well
+(Lemma~\ref{lem:periodic_line_compression_word_expansion}). For $D\le4$ these two cases and
+transposition exhaust all irreducible spaces.
 
 \begin{definition}[Linearized word expansion and word-expanding subspaces]
     \label{def:periodic_word_expand_and_has_word_expansion}
@@ -2328,10 +2331,9 @@ through the lists of spaces of singular matrices for which an invertible matrix 
         Matrix.eq_zero_or_eq_zero_of_quad_mul_quad,
         Matrix.mul_three_lin_force_third, Matrix.det_fin_four_row3,
         Matrix.det_add_diag1110_identities,
-        Matrix.exists_units_mul_eq_diag1100, Matrix.exists_units_mul_eq_diag1110,
+        Matrix.exists_units_mul_eq_diag1110,
         Matrix.cross3, Matrix.blockDiag31One, Matrix.blockDiag31One_mul,
-        Matrix.blockDiag31One_one, Matrix.blockDiag31One_conj_diag1110,
-        Matrix.finrank_range_ge_three_of_submatrix_det_ne_zero}
+        Matrix.blockDiag31One_one, Matrix.blockDiag31One_conj_diag1110}
     \leanok
     \begin{enumerate}
         \item \emph{Complex polynomial nonvanishing and cancellation:} Finitely many nonzero
@@ -2350,10 +2352,8 @@ through the lists of spaces of singular matrices for which an invertible matrix 
               $T\mapsto\operatorname{diag}(T,1)$ embeds $M_3(\C)$ multiplicatively and unitally
               into $M_4(\C)$ while conjugating $\operatorname{diag}(1,1,1,0)$ to itself, and
               the cross product $(a,b)\mapsto a\times b$ is defined on $\C^3$.
-        \item \emph{Normal forms and minor criterion:} Every rank-$2$ (resp.\ rank-$3$) matrix in $M_4(\C)$ is left-right
-              equivalent to $\operatorname{diag}(1,1,0,0)$ (resp.\
-              $\operatorname{diag}(1,1,1,0)$). Having a nonzero $3\times 3$ minor forces
-              $\operatorname{rank} M\ge 3$.
+        \item \emph{Normal form:} Every rank-$3$ matrix in $M_4(\C)$ is left-right
+              equivalent to $\operatorname{diag}(1,1,1,0)$.
     \end{enumerate}
 \end{lemma}
 
@@ -2361,9 +2361,68 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     Part~(1) uses infinitude of $\C$ applied to products of univariate polynomials and restricts
     to affine lines $x+ty$. Part~(2) evaluates the row-$3$ Laplace expansion of
     $\det(t\operatorname{diag}(1,1,1,0)+B)$ at $t\in\{-1,0,1,2\}$ and checks block
-    multiplication entrywise. Part~(3) builds left-right normal forms from
-    complementary bases of kernel and range and restricts to an invertible
-    $3\times 3$ submatrix.
+    multiplication entrywise. Part~(3) builds the normal form from
+    complementary bases of kernel and range.
+\end{proof}
+
+\begin{lemma}[Word expansion of spaces sending a large subspace into a line]
+    \label{lem:periodic_line_compression_word_expansion}
+    \lean{Matrix.hasWordExpansion_of_compressed_line}
+    \leanok
+    \uses{def:periodic_word_expand_and_has_word_expansion}
+    Let $S\subseteq M_d(\C)$ be an irreducible linear subspace, and let
+    $U\subsetneq\C^d$ be a subspace with $\dim U\ge 2$ and $\dim U\ge d-2$. If
+    $SU\subseteq L$ for a one-dimensional subspace $L$, then $S$ is word-expanding.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_word_expansion_invariances}
+    Since $W_1(S,K)=K$, only the powers $p=n+1\ge 2$ matter. Let $L=\C\ell$, let
+    $K\subseteq S$, let $n\ge 1$, and put $T=S^n$, $Y=S^{n-1}\ell$, and
+    $Q=TK+KT$. It suffices to show $\dim K\le\dim Q$, since $Q\subseteq W_{n+1}(S,K)$. Write
+    $a=\dim U$.
+
+    By irreducibility $U$ is not invariant, so $\ell\notin U$; no nonzero vector is
+    annihilated by $T$; and $T$ does not send $\C^d$ into a proper subspace. The restrictions
+    of the elements of $S$ to $U$ are the maps $\phi\otimes\ell\colon u\mapsto\phi(u)\ell$, and
+    every functional $\phi$ on $U$ occurs, since otherwise $S$ would annihilate a nonzero
+    vector of $U$. Hence $TU\subseteq Y$, and for all $y\in Y$ and $\phi$ some element of $T$
+    restricts to $\phi\otimes y$.
+
+    For a vector $y\notin U$ and a space $P$ of matrices let $r(P)$ be the dimension of the
+    restriction of $P$ to $U$, let $P_0\subseteq P$ consist of the elements vanishing on $U$, let
+    $x(P)=\dim P_0y$, and let $x_1(P)$ be the dimension of the space of those elements of $P_0$
+    that annihilate $y$. Then $\dim P=r(P)+x(P)+x_1(P)$. The following hold.
+    \begin{enumerate}
+        \item $r(K)\le a$ and $r(K)\le r(Q)$: the elements of $K$ restrict to maps
+              $\phi\otimes\ell$, and some $N\in T$ has $N\ell\ne 0$.
+        \item If $x(K)>0$ then $x(Q)>0$, and if $x_1(K)>0$ then $x_1(Q)>0$, by
+              multiplication on the left by an element of $T$.
+        \item If $y_1,y_2\in Y$, then $r(Q)\ge a\dim(Ky_1+Ky_2)$, because $KT$ restricts to
+              all maps $\phi\otimes My_i$ with $M\in K$.
+        \item If $Y\subseteq U+\C y$, then $x_1(K)\le x(Q)$ or $x_1(K)\le x_1(Q)$, and the
+              second holds if $T$ preserves $Z=U+\C y$. The space $Z$ has codimension at
+              most one and contains $TU$. If $Ny\notin Z$ for some $N\in T$, then $M\mapsto
+              MNy$ is injective on the elements $M$ of $K$ vanishing on $Z$, and $MN$
+              vanishes on $U$. Otherwise $T$ preserves $Z$; if $Z\ne\C^d$, choose $N\in T$
+              and $v$ with $Nv\notin Z$, and $M\mapsto MN$ is injective on these elements with
+              image vanishing on $Z$.
+    \end{enumerate}
+
+    Suppose first that $Y\subseteq U$, and take $y=\ell$. Then $n\ge 2$ and
+    $T\ell=SY\subseteq\C\ell$, so $T$ preserves $U$ and $U+\C\ell$. For $N\in T$ with
+    $N\ell=c\ell$, $c\ne 0$, multiplication by $N$ on the right gives $x(K)\le x(Q)$. With~(1)
+    and~(4), $\dim K\le\dim Q$.
+
+    Suppose next that $y\in Y\setminus U$ and $Y\subseteq U+\C y$. If $x(K)=0$, use~(1)
+    and~(4). If $x=x(K)\ge 1$, then (2) and~(4) give
+    $x(Q)+x_1(Q)\ge x_1(K)+1$, and~(3) gives $r(Q)\ge ax\ge a+x-1$.
+
+    Suppose finally that $y,z\in Y$ with $y\notin U$ and $z\notin U+\C y$. Then
+    $U+\C y+\C z=\C^d$. Put $m=\dim(Ky+Kz)$. Both $x(K)$ and $x_1(K)$ are at most $m$, and
+    $r(Q)\ge am$ by~(3). If $m=0$, use~(1). If $m\ge1$ and both $x(K)$ and $x_1(K)$ are
+    positive, then $\dim Q\ge am+2\ge a+2m\ge\dim K$ since $a\ge2$. If only one of them is
+    positive, then $\dim Q\ge am+1\ge a+m\ge\dim K$. If both vanish, use~(1).
 \end{proof}
 
 \begin{lemma}[Finite-period, transpose, and $(d-1,1)$-compressed word-expansion criteria]
@@ -2386,40 +2445,129 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_single_block_subspace_product_expansion}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_line_compression_word_expansion}
     For~(1), write any $p>0$ as $p=kq+m$ with $1\le m\le q$. Left multiplication by the
     invertible element $G^k\in S^{kq}$ injects $W_m(S,K)$ into
     $S^{kq}W_m(S,K)\subseteq W_p(S,K)$, giving $\dim K\le\dim W_m(S,K)\le\dim W_p(S,K)$.
     Part~(2) holds because transposition is a linear anti-automorphism sending
     $S^a K S^b$ to $(S^T)^b K^T (S^T)^a$, hence $W_p(S,K)^T=W_p(S^T,K^T)$.
 
-    For~(3), for an irreducible $(d-1,1)$-compressed subspace at $d\ge 3$ (a class
-    invariant under transposition),
-    Lemma~\ref{lem:periodic_single_block_subspace_product_expansion} supplies both an
-    invertible element of $S^2$ and $\dim K\le\dim(SK+KS)=\dim W_2(S,K)$, so part~(1)
-    at $q=2$ applies.
+    Part~(3) is Lemma~\ref{lem:periodic_line_compression_word_expansion} for a subspace of
+    dimension $d-1$.
+\end{proof}
+
+\begin{lemma}[Spaces of maps of rank at most one]
+    \label{lem:periodic_rank_one_dichotomy}
+    \lean{Matrix.rank_le_one_dichotomy_linearMap,
+        Matrix.rank_le_one_dichotomy_rect}
+    \leanok
+    Let $U,W$ be finite-dimensional complex vector
+    spaces, and let $S\subseteq\operatorname{Hom}_{\C}(U,W)$ be a linear subspace
+    whose elements all have rank at most $1$. Then either there exists a nonzero
+    vector $a\in W$ such that $\operatorname{im} f\subseteq\C a$ for all $f\in S$,
+    or there exists a subspace $V\subseteq U$ of dimension $\max(\dim U-1,0)$
+    (taking $V=\{0\}$ when $\dim U=0$) such that $f(v)=0$ for all $f\in S$ and
+    $v\in V$. In particular, the same dichotomy
+    holds for any subspace $S\subseteq M_{p\times q}(\C)$ ($p,q\in\N$) of
+    rank-$\le 1$ matrices.
+\end{lemma}
+
+\begin{proof}\leanok
+    If $S=\{0\}$ choose any hyperplane of $U$ (or $\{0\}$ when $\dim U=0$).
+    Otherwise choose $A\in S$ and $w\in U$ with $a=Aw\neq 0$. If not every $B\in S$ maps
+    into $\C a$, pick $B_0\in S$ with $\operatorname{im} B_0\not\subseteq\C a$. Whenever
+    $B\in S$ satisfies $\operatorname{im} B\not\subseteq\C a$ and $x\in\ker A$, comparing
+    the rank-$\le 1$ images of $B$ and $A+B$ on $x$ and $w$ forces $Bx=0$, so
+    $\ker A\subseteq\ker B$; for any $C\in S$ with $\operatorname{im} C\subseteq\C a$,
+    applying this to $B_0$ and $B_0+C$ gives $\ker A\subseteq\ker C$ as well, yielding
+    $V=\ker A$ of dimension $\dim U-1$. The matrix form follows via the identification
+    $M_{p\times q}(\C)\cong\operatorname{Hom}_{\C}(\C^q,\C^p)$.
+\end{proof}
+
+\begin{lemma}[Spaces of bounded rank sending a large subspace into a line]
+    \label{lem:periodic_bounded_rank_line_compression}
+    \lean{Matrix.finrank_map_ker_add_finrank_sup_le,
+        Matrix.exists_line_of_finrank_map_ker_le_one,
+        Matrix.exists_line_of_le_finrank_range_sup,
+        Matrix.exists_range_le_or_line_of_finrank_range_le_two,
+        Matrix.exists_compressed_of_hyperplane}
+    \leanok
+    Let $E,F$ be finite-dimensional complex vector spaces and $r\in\N$ with
+    $\dim E\ge r+2$. Let $S\subseteq\operatorname{Hom}(E,F)$ be a linear subspace whose
+    elements have rank at most $r$ and have no common nonzero kernel vector.
+    \begin{enumerate}
+        \item If $X\in S$ has rank $r$ and $M\in S$, then
+              $\dim M(\ker X)+\dim(\operatorname{im}X+\operatorname{im}M)\le 2r$.
+        \item Suppose that $S$ contains an element of rank $r$ and that $\dim M(\ker X)\le 1$
+              for all $X,M\in S$ with $\operatorname{rank}X=r$. Then there are a subspace
+              $V\subseteq E$ of codimension $r-1$ and a line $L\subseteq F$ with
+              $MV\subseteq L$ for all $M\in S$.
+        \item The conclusion of~(2) also holds if there are $X_0,M_0\in S$ with
+              $\operatorname{rank}X_0=r$ and
+              $\dim(\operatorname{im}X_0+\operatorname{im}M_0)\ge 2r-1$.
+        \item Let $r=2$. Then the ranges of all elements of $S$ lie in one subspace of
+              dimension at most two, or $S$ maps a hyperplane into a line.
+        \item Let $r=3$, and let $S$ map a hyperplane $H\subseteq E$ into a subspace
+              $I\subseteq F$ that does not contain the range of some $M_0\in S$. Then $S$
+              maps $H$ into a subspace of dimension at most two, or a subspace of codimension
+              two into a line.
+    \end{enumerate}
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{lem:periodic_rank_one_dichotomy}
+    The rank of $A+tB$ is at least the rank of $A$ for all but finitely many $t$. Hence if
+    $z\in\operatorname{im}(X+tM)$ for all $t\ne0$, then $z\in\operatorname{im}X$: otherwise
+    $\operatorname{im}(X+tM)+\C z=\operatorname{im}(X+tM)$ would have dimension at least $r+1$
+    for some $t\neq0$.
+
+    For~(1), let $n\in\ker X$. Then $(X+tM)n=tMn$, so $Mn\in\operatorname{im}X$. If
+    $Mn=Xw$, then $(X+tM)(tw-n)=t^2Mw$, so $Mw\in\operatorname{im}X$. Thus $M$ maps
+    $W=X^{-1}(M(\ker X))$ into $\operatorname{im}X$. As
+    $\dim W=\dim M(\ker X)+\dim E-r$, the space
+    $\operatorname{im}X+\operatorname{im}M$ has dimension at most
+    $r+(r-\dim M(\ker X))$.
+
+    For~(2), let $X\in S$ have rank $r$. The restrictions of $S$ to $\ker X$ have rank at most
+    one and no common kernel vector, and $\dim\ker X\ge2$. By
+    Lemma~\ref{lem:periodic_rank_one_dichotomy}, $S$ maps $\ker X$ into a line
+    $L_X$. Let $X'\in S$ also have rank $r$. Since $X'$ has rank at most one on $\ker X$, there
+    is a nonzero $v\in\ker X\cap\ker X'$. Some $M\in S$ has $Mv\ne0$, and
+    $Mv\in L_X\cap L_{X'}$, so $L_X=L_{X'}$. Call this line $L$ and let $V$ be the space of all
+    $v$ with $Sv\subseteq L$. It contains $\ker X$. If $V=\ker X$, then for every $M\in S$ and
+    all but finitely many $t$ the element $X+tM$ has rank $r$ and kernel contained in $V$, hence
+    equal to $\ker X$. Then $M$ vanishes on $\ker X$ for every $M\in S$, a contradiction. So
+    $\dim V\ge\dim E-r+1$.
+
+    For~(3), let $X\in S$. For all but finitely many $t$, $Z=X_0+tX$ has rank $r$ and
+    $\dim(\operatorname{im}Z+\operatorname{im}M_0)\ge2r-1$. For $M\in S$ and all but finitely
+    many $s$, the element $N=M_0+sM$ satisfies
+    $\dim(\operatorname{im}Z+\operatorname{im}N)\ge2r-1$ and
+    $\dim N(\ker Z)\ge\dim M(\ker Z)$. By~(1), $\dim M(\ker Z)\le1$. The argument for~(2) uses
+    only elements $Z$ of this kind.
+
+    For~(4), if all elements have rank at most one, Lemma~\ref{lem:periodic_rank_one_dichotomy}
+    gives a common line containing all ranges, since a common kernel of codimension one is
+    excluded. Otherwise let $A\in S$ have rank $2$. Either all ranges lie in
+    $\operatorname{im}A$, or some $B\in S$ has
+    $\dim(\operatorname{im}A+\operatorname{im}B)\ge3$ and~(3) applies.
+
+    For~(5), let $M\in S$. For all $t$ except at most one, $N=M_0+tM$ has range not contained in
+    $I$, so $N(H)\subseteq I\cap\operatorname{im}N$ has dimension at most two. Since the rank of
+    $(M_0+tM)|_H$ is at least that of $M|_H$ for all but finitely many $t$, every element of $S$
+    has rank at most two on $H$. The restrictions to $H$ have no common kernel vector and
+    $\dim H\ge4$, so~(4) applies to them.
 \end{proof}
 
 \begin{lemma}[Rectangular rank-at-most-two compression]
     \label{lem:periodic_rect_rank_two_compression}
-    \lean{Matrix.rank_le_one_dichotomy_linearMap,
-        Matrix.rank_le_one_dichotomy_rect,
-        Matrix.exists_units_mul_eq_diag_rect,
+    \lean{Matrix.exists_units_mul_eq_diag_rect,
         Matrix.exists_units_mul_eq_diag11_rect,
         Matrix.submatrix_three_det_eq_zero_of_rank_le_two_rect,
         Matrix.rank_le_two_compressed_pred_one_rect,
         Matrix.allSingular_rank_le_two_compressed_pred_one}
     \leanok
     \begin{enumerate}
-        \item \emph{Rank-$\le 1$ dichotomy:} Let $U,W$ be finite-dimensional complex vector
-              spaces, and let $S\subseteq\operatorname{Hom}_{\C}(U,W)$ be a linear subspace
-              whose elements all have rank at most $1$. Then either there exists a nonzero
-              vector $a\in W$ such that $\operatorname{im} f\subseteq\C a$ for all $f\in S$,
-              or there exists a subspace $V\subseteq U$ of dimension $\max(\dim U-1,0)$
-              (taking $V=\{0\}$ when $\dim U=0$) such that $f(v)=0$ for all $f\in S$ and
-              $v\in V$. In particular, the same dichotomy
-              holds for any subspace $S\subseteq M_{p\times q}(\C)$ ($p,q\in\N$) of
-              rank-$\le 1$ matrices.
         \item \emph{Left-right normal form and $3\times 3$ minors:} Every matrix
               $A\in M_{m\times n}(\C)$ of rank $r$ satisfies
               $PAQ=\operatorname{diag}(I_r,0)$ for invertible matrices $P\in M_m(\C)$ and
@@ -2438,54 +2586,16 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_quartic_algebraic_preliminaries}
-    For~(1), if $S=\{0\}$ choose any hyperplane of $U$ (or $\{0\}$ when $\dim U=0$).
-    Otherwise choose $A\in S$ and $w\in U$ with $a=Aw\neq 0$. If not every $B\in S$ maps
-    into $\C a$, pick $B_0\in S$ with $\operatorname{im} B_0\not\subseteq\C a$. Whenever
-    $B\in S$ satisfies $\operatorname{im} B\not\subseteq\C a$ and $x\in\ker A$, comparing
-    the rank-$\le 1$ images of $B$ and $A+B$ on $x$ and $w$ forces $Bx=0$, so
-    $\ker A\subseteq\ker B$; for any $C\in S$ with $\operatorname{im} C\subseteq\C a$,
-    applying this to $B_0$ and $B_0+C$ gives $\ker A\subseteq\ker C$ as well, yielding
-    $V=\ker A$ of dimension $\dim U-1$. The matrix form follows via the identification
-    $M_{p\times q}(\C)\cong\operatorname{Hom}_{\C}(\C^q,\C^p)$.
-
-    For~(2), choosing complementary bases for $\ker A$ in $\C^n$ and for
+    \uses{lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances}
+    For~(1), choosing complementary bases for $\ker A$ in $\C^n$ and for
     $\operatorname{im} A$ in $\C^m$ produces invertible $P,Q$ with
     $PAQ=\operatorname{diag}(I_r,0)$, and a nonzero $3\times 3$ minor of $M$ would yield
     three linearly independent columns in $\operatorname{im} M$, contradicting
     $\operatorname{rank} M\le 2$.
 
-    For~(3), part~(1) and kernel-freeness force $S$ to contain a rank-$2$ matrix $A$.
-    Applying part~(2) replaces $S$ by a left-right equivalent subspace $S'$ containing
-    $E_2=\operatorname{diag}(1,1,0,\ldots)$ while preserving rank bounds and trivial
-    kernels. Partitioning each $B\in S'$ after the first two rows and columns as
-    \begin{align}
-        B = \begin{pmatrix} X(B) & U(B) \\ V(B) & Y(B) \end{pmatrix}, \notag
-    \end{align}
-    evaluating the $3\times 3$ minor on rows $(0,1,a)$ and columns $(0,1,b)$ ($a,b\ge 2$)
-    at $B$, $E_2+B$, and $-E_2+B$ yields $Y(B)=0$ and $V(B)U(B)=0$. Trivial left and right
-    kernels then imply that row~$0$ of $V$ is not identically zero and that $U(S')$ has
-    trivial common right kernel in $\C^{n-2}$. For any columns $j_1,j_2$ of $U$ and any
-    nonzero entry $(0,c)$ of $V$, the $3\times 3$ minor on rows $(0,1,2)$ and columns
-    $(c,2+j_1,2+j_2)$ factors as $V_{0,c}(B)\det U(B)_{\{0,1\},\{j_1,j_2\}}=0$, so
-    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) forces
-    $\operatorname{rank} U(B)\le 1$ for every $B\in S'$. Part~(1) applied to
-    $U(S')\subseteq M_{2\times(n-2)}(\C)$ with $n-2\ge 2$ and trivial right kernel yields
-    nonzero $a\in\C^2$ and $s\in\C^2$ with $s^T a=1$ such that $U(B)=a\,p(B)^T$ where
-    $p(B)=U(B)^T s$. Since $p_0\not\equiv 0$, $V(B)U(B)=0$ gives $V(B)a=0$, hence
-    $V(B)=q(B)(-a_1,a_0)$ where $q(B)=V(B)(-s_1,s_0)^T$ and $q_0\not\equiv 0$.
-    Applying the left-right equivalence
-    $M(B)=\operatorname{diag}(T_2,I_{m-2})\,B\,\operatorname{diag}(T_2^{-1},I_{n-2})$
-    with the invertible matrix
-    $T_2=\begin{pmatrix} s_0 & s_1 \\ -a_1 & a_0 \end{pmatrix}$ sends the $U$-block into
-    row~$0$ (with $M(B)_{0,2+j}=p_j(B)$) and the $V$-block into column~$1$ (with
-    $M(B)_{2+i,1}=q_i(B)$), while zeroing all other entries outside the top-left
-    $2\times 2$ block. The $3\times 3$ minor of $M(B)$ on rows $(0,1,2)$ and columns
-    $(0,1,2)$ then reduces to $p_0(B)q_0(B)M(B)_{1,0}=0$, so
-    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) forces $M(B)_{1,0}=0$ for
-    all $B\in S'$.
-    Consequently the hyperplane $\{v\in\C^n : v_1=0\}$ maps into $\C e_0$, and pulling
-    back through the left-right equivalences gives the desired $(n-1,1)$-compression.
+    For~(2), Lemma~\ref{lem:periodic_bounded_rank_line_compression}(4) applies. The ranges of
+    the elements of $S$ do not lie in a subspace of dimension two, since $m\ge3$ and $S$ has no
+    common left kernel vector.
 \end{proof}
 
 \begin{lemma}[Codimension-two compressed normal form, outer-product bound, and step-two expansion]
@@ -2536,15 +2646,19 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     $Q_1\otimes\C^q$ and $C\otimes V$ have trivial intersection inside $U$ and dimensions
     $q\dim Q_1$ and $(\dim Q_2-\dim Q_1)\dim V$.
 
-    For~(3), if $\dim q(S')=1$, shearing along column~$m+1$ sets $a\equiv 0$ and $c\equiv 0$,
-    and rank-nullity on $(v,f)$ versus the left $(m+2)\times m$ block projection $\pi_L$
-    (using $M_1 M_2$'s left block $q(M_1)v(M_2)^T$ and right multiplication on
-    $K\cap\ker v\cap\ker f$) yields $\dim K\le\dim(S'K+KS')$. If $\dim q(S')\ge 2$,
-    applying part~(2) to $q(K)\subseteq q(S')$ and $v(K)\subseteq\C^m$ inside
-    $\pi_L(S'K+KS')$ together with right multiplication by an element with $f=1$ on
-    $K\cap\ker v\cap\ker q$ gives $\dim K\le\dim(S'K+KS')$. Similarity invariance
-    (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)) pulls this back to arbitrary
-    irreducible $(m,1)$-compressed subspaces.
+    For~(3), the left $(m+2)\times m$ block of $M_1M_2$ is the outer product
+    $q(M_1)v(M_2)^T$, so~(2) bounds the dimension of the left block of
+    $S'K+KS'$ from below. The elements of $K$ not seen by this block are
+    controlled by right multiplication. In detail, let $\pi_L$ be the projection
+    to the left block. If $\dim q(S')\ge 2$, apply~(2) to
+    $q(K)\subseteq q(S')$ and $v(K)\subseteq\C^m$ inside $\pi_L(S'K+KS')$, and
+    multiply $K\cap\ker v\cap\ker q$ on the right by an element with $f=1$. If
+    $\dim q(S')=1$, a shear along column~$m+1$ makes $a\equiv 0$ and
+    $c\equiv 0$, and the same argument applies with $(v,f)$ and
+    $K\cap\ker v\cap\ker f$. In both cases rank-nullity gives
+    $\dim K\le\dim(S'K+KS')$. Similarity
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)) transfers the bound to
+    arbitrary irreducible $(m,1)$-compressed subspaces.
 \end{proof}
 
 \begin{definition}[Row-bordered skew-symmetric and Koszul subspaces of $M_4(\C)$]
@@ -2625,38 +2739,24 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     via conjugation by $\operatorname{diag}(T,1)$ and transpose symmetry.
 \end{proof}
 
-\begin{lemma}[Classification of all-singular subspaces of $M_4(\C)$ and rank-three square invertibility]
+\begin{lemma}[Classification of all-singular subspaces of $M_4(\C)$]
     \label{lem:periodic_quartic_all_singular_classification}
-    \lean{Matrix.exists_isUnit_mem_sq_of_rank_three_mul,
-        Matrix.allSingular_classification_fin_four}
+    \lean{Matrix.allSingular_classification_fin_four}
     \leanok
     \uses{def:periodic_quartic_bordered_skew_and_koszul}
-    Let $S\subseteq M_4(\C)$ be a linear subspace.
-    \begin{enumerate}
-        \item Suppose $A,X,B,Y\in S$ satisfy $\operatorname{rank}(AX)=3$, $y^T(AX)=0$,
-              $(AX)x=0$, and $y^T(BY)x\neq 0$ for vectors $x,y\in\C^4$. Then $S^2$
-              contains an invertible matrix.
-        \item If every matrix in $S$ is singular, then at least one of the following
-              holds: $S$ has a nonzero common right kernel; $S$ has a nonzero common left
-              kernel; $S$ is $(3,1)$-compressed; $S$ or $S^T$ is $(2,1)$-compressed; $S$
-              or $S^T$ is a surjective row-bordered $\mathrm{Skew}_3(\C)$ subspace; or
-              $S$ or $S^T$ is a four-dimensional Koszul subspace.
-    \end{enumerate}
+    Let $S\subseteq M_4(\C)$ be a linear subspace all of whose elements are singular. Then
+    at least one of the following holds: $S$ has a nonzero common right kernel; $S$ has a
+    nonzero common left kernel; $S$ is $(3,1)$-compressed; $S$ or $S^T$ is
+    $(2,1)$-compressed; $S$ or $S^T$ is a surjective row-bordered $\mathrm{Skew}_3(\C)$
+    subspace; or $S$ or $S^T$ is a four-dimensional Koszul subspace.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression}
-    For~(1), put $M_0=AX$ and $N_0=BY$, so $M_0,N_0\in S^2$. Choose invertible $P,Q$
-    with $PM_0Q=\operatorname{diag}(1,1,1,0)$. Then $x$ is a nonzero multiple of $Qe_3$
-    and $y$ is a nonzero multiple of $P^T e_3$, so $(PN_0Q)_{3,3}\neq 0$. If every
-    $tM_0+N_0\in S^2$ were singular, then $\det(t\operatorname{diag}(1,1,1,0)+PN_0Q)=0$
-    for all $t\in\C$, forcing $(PN_0Q)_{3,3}=0$ by
-    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(2), a contradiction.
-
-    For~(2), assume $S$ has no nonzero common right or left kernel. If $S$ contains no
+    Assume $S$ has no nonzero common right or left kernel. If $S$ contains no
     rank-$3$ element, Lemma~\ref{lem:periodic_quartic_all_singular_branches}(2) forces every
     matrix in $S$ to have rank at most $2$, and
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) at $d=4$ yields $(3,1)$-compression.
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) at $d=4$ yields $(3,1)$-compression.
     Otherwise normalize a rank-$3$ element $E\in S$ to
     $\operatorname{diag}(1,1,1,0)$, and write each $M\in S$ in block form with top-left
     $3\times 3$ block $X$, border column $u\in\C^3$, border row $v^T$, and $(3,3)$-entry
@@ -2678,101 +2778,26 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     subspace and whose nonvanishing gives a four-dimensional Koszul subspace.
 \end{proof}
 
-\begin{lemma}[Normalized $(2,1)$-compressed subspaces of $M_4(\C)$]
-    \label{lem:periodic_quartic_branch_word_expansion}
-    \lean{Matrix.rank_three_iff_of_compressed_two_one_std,
-        Matrix.exists_isUnit_mem_sq_of_compressed_dim_ahat_ge_two_std,
-        Matrix.exists_isUnit_mem_sq_of_compressed_cf_fg_two_std,
-        Matrix.exists_isUnit_mem_cube_of_compressed_sq_one_std,
-        Matrix.finrank_le_wordExpand_three_of_compressed_sq_one_std,
-        Matrix.hasWordExpansion_of_compressed_sq_one_std}
-    \leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion}
-    Let $S\subseteq M_4(\C)$ be a linear subspace. Write
-    $v(M)=(M_{2,0},M_{2,1})\in\C^2$, $f(M)=M_{3,2}\in\C$, and
-    $q(M)=(M_{0,2},M_{1,2},M_{2,2},M_{3,2})\in\C^4$. If every $M\in S$ has
-    columns $0,1$ zero outside row~$2$, then $M$ has rank~$3$ if and only if
-    $v(M)\neq 0$ and $(M_{0,2},M_{1,2},M_{3,2})\times(M_{0,3},M_{1,3},M_{3,3})\neq 0$.
-    When $v(S)=\C^2$ and $f(S)=\C$, $S^2$ contains an invertible matrix whenever
-    either $S$ has trivial common left kernel, a rank-$3$ element, and
-    $\dim\{(M_{0,2},M_{1,2},M_{3,2}):M\in S\}\ge 2$, or $M_{0,2}=M_{1,2}=0$
-    identically with $(M_{0,3},M_{1,3})$, $(M_{2,2},M_{3,2})$, and
-    $(M_{3,2},M_{3,3})$ all spanning $\C^2$. In the $s_q=\dim q(S)=1$ normal form
-    (where additionally $M_{0,2}=M_{1,2}=M_{2,2}=0$ identically, $(M_{0,3},M_{1,3})$
-    surjects onto $\C^2$, and $S$ has trivial common right kernel), $S^3$ contains
-    an invertible matrix and every $K\subseteq S$ satisfies
-    $\dim K\le\dim W_3(S,K)$, so $S$ is word-expanding.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_codim_two_step_two,lem:periodic_quartic_all_singular_classification}
-    Characterize rank~$3$ via $3\times 3$ minors and use
-    Lemma~\ref{lem:periodic_quartic_all_singular_classification}(1) when
-    $\dim\{(M_{0,2},M_{1,2},M_{3,2})\}\ge 2$ and block-$2\times 2$ determinants when
-    $(M_{2,2},M_{3,2})$ and $(M_{3,2},M_{3,3})$ surject onto $\C^2$, and in the $s_q=1$
-    normal form construct a left triangular gauge making $L(M_1 M_2 M_3)$ block upper
-    triangular for an invertible element in $S^3$, bound $\dim W_3(S,K)$ via
-    Lemma~\ref{lem:periodic_codim_two_step_two}(2), and combine step-$2$ expansion
-    (Lemma~\ref{lem:periodic_codim_two_step_two}(3)) with
-    Lemma~\ref{lem:periodic_word_expansion_criteria}(1) at $q=3$.
-\end{proof}
-
 \begin{lemma}[Word expansion for irreducible subspaces of dimension at most four]
     \label{lem:periodic_quartic_word_expansion}
-    \lean{Matrix.hasWordExpansion_of_compressed_two_one_fin_four,
-        Matrix.hasWordExpansion_of_irreducible_fin_four,
+    \lean{Matrix.hasWordExpansion_of_irreducible_fin_four,
         Matrix.hasWordExpansion_of_irreducible_le_four}
     \leanok
     \uses{def:periodic_word_expand_and_has_word_expansion}
-    \begin{enumerate}
-        \item \emph{$(2,1)$-compressed subspaces:} Every irreducible $(2,1)$-compressed
-              subspace $S\subseteq M_4(\C)$ containing a rank-$3$ matrix is word-expanding.
-        \item \emph{Dimension four and at most four:} Every irreducible subspace
-              $S\subseteq M_4(\C)$ is word-expanding. Consequently, every irreducible
-              subspace $S\subseteq M_d(\C)$ with $d\le 4$ is word-expanding.
-    \end{enumerate}
+    Every irreducible subspace $S\subseteq M_d(\C)$ with $d\le 4$ is word-expanding.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,lem:periodic_codim_two_step_two,lem:periodic_quartic_branch_word_expansion,thm:periodic_nondecreasing_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
-    For~(1), $S$ reduces via similarity invariance
-    (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)) to
-    Lemma~\ref{lem:periodic_quartic_branch_word_expansion} and
-    Lemma~\ref{lem:periodic_codim_two_step_two}.
-    Irreducibility
-    forces $V\cap W=\{0\}$ for the compression pair $(\dim V=2,\dim W=1)$;
-    choosing a basis adapted to $V\oplus W\oplus C=\C^4$ puts $S$ into the form
-    where columns $0$ and $1$ vanish outside row~$2$, row~$2$'s first two entries
-    $v(M)=(M_{2,0},M_{2,1})$ surject onto $\C^2$, and $M_{3,2}$ is not identically
-    zero. Step-$2$ expansion $\dim K\le\dim(SK+KS)$ holds unconditionally by
-    Lemma~\ref{lem:periodic_codim_two_step_two}(3). Put
-    $q(M)=(M_{0,2},M_{1,2},M_{2,2},M_{3,2})$ and $s_q=\dim q(S)$. Either $S^2$
-    contains an invertible matrix (giving $q=2$ via
-    Lemma~\ref{lem:periodic_word_expansion_criteria}(1)), namely when
-    $\dim\{(M_{0,2},M_{1,2},M_{3,2}):M\in S\}\ge 2$ or, after shearing to
-    $M_{0,2}=M_{1,2}=0$ (where absence of a nonzero common left kernel forces
-    $(M_{0,3},M_{1,3})$ to surject onto $\C^2$), when both $(M_{2,2},M_{3,2})$ and
-    $(M_{3,2},M_{3,3})$ have $2$-dimensional range; or else, possibly after transposing and swapping
-    coordinates $2\leftrightarrow 3$, a shear reduces $S$ to the $s_q=1$ normal
-    form where column~$2$ is $1$-dimensional with $M_{0,2}=M_{1,2}=M_{2,2}=0$
-    (leaving $M_{3,2}$ as its sole nonzero entry), while $v(M)=(M_{2,0},M_{2,1})$
-    and $(M_{0,3},M_{1,3})$ both surject onto $\C^2$. In this normal form,
-    Lemma~\ref{lem:periodic_quartic_branch_word_expansion} exhibits an
-    invertible element in $S^3$ and establishes $\dim K\le\dim W_3(S,K)$, giving
-    $q=3$.
-
-    For~(2), let $S\subseteq M_4(\C)$ be irreducible, so that it has no nonzero common right
-    or left kernel. By Lemma~\ref{thm:periodic_nondecreasing_word_expansion}, either $S$ is
-    word-expanding, or there are subspaces $V,W\subseteq\C^4$ with $MV\subseteq W$ for all
-    $M\in S$ and $1\le\dim W<\dim V\le 3$. If $S$ contains an invertible matrix,
-    Lemma~\ref{lem:periodic_word_expansion_invariances}(2) applies, and if it is
-    $(3,1)$-compressed, Lemma~\ref{lem:periodic_word_expansion_criteria}(3) applies. In the
-    remaining case Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) gives a rank-$3$
-    matrix in $S$. If $(\dim V,\dim W)=(2,1)$, part~(1) applies to $S$. If
-    $(\dim V,\dim W)=(3,2)$, then $S^T$ sends the annihilator of $W$, of dimension two, into
-    the annihilator of $V$, of dimension one; part~(1) applies to $S^T$, and
-    Lemma~\ref{lem:periodic_word_expansion_criteria}(2) gives the claim for $S$. Combining
-    $d=4$ with Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(1) gives $d\le 4$.
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_line_compression_word_expansion,thm:periodic_nondecreasing_word_expansion,lem:periodic_qutrit_and_rank_two_word_expansion}
+    For $d\le 3$ this is Lemma~\ref{lem:periodic_qutrit_and_rank_two_word_expansion}(1). Let
+    $d=4$. Irreducibility rules out nonzero common right and left kernels. By
+    Lemma~\ref{thm:periodic_nondecreasing_word_expansion}, either $S$ is word-expanding, or there
+    are subspaces $V,W\subseteq\C^4$ with $MV\subseteq W$ for all $M\in S$ and
+    $1\le\dim W<\dim V\le 3$. If $\dim W=1$,
+    Lemma~\ref{lem:periodic_line_compression_word_expansion} applies. Otherwise
+    $(\dim V,\dim W)=(3,2)$, and $S^T$ sends the annihilator of $W$, of dimension two, into the
+    annihilator of $V$, of dimension one. The same lemma applies to $S^T$, and
+    Lemma~\ref{lem:periodic_word_expansion_criteria}(2) gives the claim for $S$.
 \end{proof}
 
 \begin{lemma}[Unrestricted multi-four-block word-expansion lifting]
@@ -2822,7 +2847,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     For~(2), Lemma~\ref{lem:periodic_quartic_word_expansion} shows that every $S_j$ is
     word-expanding, and applying~(1) at $K=S$ yields
     $\dim S\le\dim W_p(S,S)=\dim S^p$. The single-block $D\le 4$ bound follows directly
-    from Lemma~\ref{lem:periodic_quartic_word_expansion}(2) at $K=S$.
+    from Lemma~\ref{lem:periodic_quartic_word_expansion} at $K=S$.
 \end{proof}
 
 \begin{lemma}[Projection invariance, power fixed points, and unitary irreducibility]
@@ -2900,6 +2925,12 @@ through the lists of spaces of singular matrices for which an invertible matrix 
         lem:periodic_quartic_word_expansion, lem:periodic_multiblock_word_expansion_lifting,
         lem:periodic_faithful_complete_reducibility, thm:periodic_irreducible_root_constraints,
         lem:periodic_root_channel_invariance}
+    The Choi rank of $\E_K^p$ is the dimension of the $p$-th power of the span
+    of the Kraus operators, so each assertion says that this dimension does not
+    drop below that of the span itself. This is word expansion with $K=S$, which
+    is available for irreducible blocks of dimension at most four; the
+    remaining work is to decompose the channel into such blocks.
+
     For~(1), irreducibility of a Kraus family implies irreducibility of its linear span
     $S=\spn_{\C}\{K_i\}$, and word expansion of $S$ together with
     Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint} and
@@ -2908,7 +2939,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     For $\mathcal F=\E_K$ on $\MD$ ($D\le 4$), if $\mathcal F^p$ is irreducible then
     $\mathcal F$ is irreducible by Lemma~\ref{thm:periodic_irreducible_root_constraints}, so
     $S$ is irreducible and hence word-expanding by
-    Lemma~\ref{lem:periodic_quartic_word_expansion}(2).
+    Lemma~\ref{lem:periodic_quartic_word_expansion}.
 
     For~(2), let $V_k$ be orthogonal isometries intertwining $K_i V_k=V_k B_k^i$ on
     blocks $B_k$ of dimensions $d_k$ whose operator spans are word-expanding, and let
@@ -2920,7 +2951,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     $S$ together with Lemma~\cite[``Choi rank and the Kraus span'']{QICLean2026Blueprint} and
     Lemma~\ref{lem:periodic_word_expansion_invariances}(5) yields
     $\operatorname{rank}C_{\E_K}=\dim S\le\dim S^p=\operatorname{rank}C_{\E_K^p}$.
-    Specializing via Lemma~\ref{lem:periodic_quartic_word_expansion}(2) covers irreducible
+    Specializing via Lemma~\ref{lem:periodic_quartic_word_expansion} covers irreducible
     blocks of dimensions $d_k\le 4$.
 
     For~(3), pick a minimal left-canonical Kraus family $K$ for $\mathcal F$. By
@@ -3080,58 +3111,66 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,thm:periodic_nondecreasing_word_expansion}
-    For~(1), in $W_{p+1}(S,K)=\sum_{i+j=p} S^i K S^j$
-    (Definition~\ref{def:periodic_word_expand_and_has_word_expansion}), splitting the left
-    exponent $i\in\{0,\ldots,p\}$ into $i=0$ (where
-    $KS^p=(KS^{p-1})S\subseteq W_p(S,K)\,S$) and $i=a+1$ with $0\le a\le p-1$ (where
-    $S^{a+1}KS^{p-1-a}=S(S^a K S^{p-1-a})\subseteq S\,W_p(S,K)$) gives
-    $W_{p+1}(S,K)\subseteq S\,W_p(S,K)+W_p(S,K)\,S$, and the reverse inclusion is immediate
-    from shifting $i$ or $j$ by $+1$. Non-annihilation
-    follows by induction on $n$ from trivial right and left kernels
+    \uses{lem:periodic_rank_one_dichotomy,def:periodic_word_expand_and_has_word_expansion,lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_rect_rank_two_compression,thm:periodic_nondecreasing_word_expansion}
+    An irreducible subspace annihilates no nonzero matrix. If the dimension of a
+    space of words dropped too far when one more factor is appended,
+    rank-nullity would produce such an annihilated matrix. Parts~(2) and~(3)
+    are successive refinements of this argument; part~(4) shows that
+    a space of skew-symmetric matrices decreases the dimension of no subspace.
+
+    For~(1), in $W_{p+1}(S,K)=\sum_{i+j=p}S^iKS^j$, a term with $i\ge 1$ lies in
+    $S\,W_p(S,K)$ and the term with $i=0$ lies in $W_p(S,K)\,S$; the reverse
+    inclusion is immediate. Non-annihilation follows by induction on $n$ from the
+    trivial right and left kernels of $S$
     (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)).
 
-    For~(2), set $T=SM+MS$. If $\dim M\ge 2$ and $\dim T<2$, part~(1) forces $T=\C C$ for
-    some nonzero $C$, and picking $X_2\in S$ with $CX_2\neq 0$ produces a nonzero
-    $Y_0\in M$ with $Y_0 X_2=0$ by rank-nullity; choosing $X_1\in S$ with $X_1 Y_0\neq 0$
-    gives $X_1 Y_0=cC$ ($c\neq 0$), contradicting $cCX_2=X_1(Y_0 X_2)=0$. If
-    $\dim M\ge 3$ and $\dim T=2$, for every $X\in S$ the map $Y\mapsto YX$ from $M$ to $T$
-    has a nonzero kernel element $Y$, and picking $Z\in S$ with $ZY\neq 0$ places
-    $ZY\in T$ in the kernel of right multiplication by $X$ on $T$, so right multiplication
-    by $X$ on $T$ has rank at most $1$. Applying
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) (ruling out a common kernel via
-    part~(1)) yields nonzero $D_R\in M_d(\C)$ with $TS\subseteq\C D_R$, and symmetrically
-    nonzero $D_L\in M_d(\C)$ with $ST\subseteq\C D_L$. Picking $X_2\in S$ with
-    $D_L X_2\neq 0$, rank-nullity on $C\mapsto CX_2\in\C D_R$ yields nonzero $C_0\in T$
-    with $C_0 X_2=0$; choosing $X_1\in S$ with $X_1 C_0=c D_L\neq 0$ contradicts
-    $c D_L X_2=X_1(C_0 X_2)=0$. Induction on $p$ via part~(1) gives the $W_p(S,K)$ bounds.
+    For~(2), set $T=SM+MS$. Suppose first that $\dim M\ge 2$ and $\dim T<2$.
+    By part~(1), $T=\C C$ for some nonzero $C$. Pick $X_2\in S$ with
+    $CX_2\neq 0$. Since $MX_2\subseteq\C C$, there is a nonzero $Y_0\in M$ with
+    $Y_0X_2=0$. Choose $X_1\in S$ with $X_1Y_0\neq 0$; then $X_1Y_0=cC$ with
+    $c\neq 0$, contradicting $cCX_2=X_1(Y_0X_2)=0$.
 
-    For~(3), $\dim S\ge 4$ forces $d\ge 2$. Suppose by contradiction that $\dim S^p<4$ for
-    some $p>0$, and choose the minimal such $p_0\ge 2$; write $q=p_0-1$, $M=S^q$
-    ($n=\dim M\ge 4$), and $T=S^{q+1}$ ($\dim T=3$ by part~(2)). Expressing left
-    multiplication $Y\mapsto XY$ from $M$ to $T$ in bases yields a linear family
-    $\Phi(S)\subseteq M_{3\times n}(\C)$ with trivial right kernel (by part~(1)) and
-    trivial left kernel (since $SM=T$). No $\Phi(X)$ can have rank $3$, for surjectivity
-    $XM=T$ with $n\ge 4$ produces a nonzero $Y_0\in M$ with $XY_0=0$; picking $W\in S$ with
-    $Y_0 W\neq 0$ puts $Y_0 W\in T\cap\ker(Z\mapsto XZ)$, while
-    $S^{q+2}=TS=(XM)S=X(MS)=XT$ then has dimension at most $2$ by
-    Lemma~\ref{lem:periodic_word_expansion_invariances}(1), contradicting part~(2).
-    Hence every matrix in $\Phi(S)$ has rank at most $2$, so
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields a hyperplane
-    $V\subseteq M$ ($\dim V=n-1\ge 3$) and a nonzero $C\in T$ with $SV\subseteq\C C$.
-    Choosing a linear functional $\eta$ with $\eta(C)=1$, the evaluation map
-    $X\mapsto(\eta(X b_i))_{i=0}^{n-2}$ on a basis $\{b_i\}$ of $V$ is surjective by
-    part~(1), giving dual elements $X_a\in S$ with $X_a b_i=\delta_{ai}C$. Picking
-    $X_\star\in S$ with $CX_\star\neq 0$, right multiplication $Y\mapsto YX_\star$ from
-    $V$ to $T$ is injective (since $YX_\star=0$ forces
-    $0=X_a(YX_\star)=c_a CX_\star$ for every coordinate $c_a$ of $Y$) and hence surjective
-    because $\dim V\ge 3=\dim T$. Therefore $S^{q+2}=ST=S(VX_\star)\subseteq\C(CX_\star)$
-    has dimension at most $1$, contradicting part~(2). Finally, for an irreducible subspace
-    $S$ with $\dim S\le 4$, if $d=0$ the claim is trivial and if $d=1$ any nonzero element
-    is invertible (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)); if $d\ge 2$,
-    every $K\subseteq S$ has $\dim K\in\{0,1,2,3,4\}$, handled respectively trivially, by
-    part~(1), by part~(2), and at $\dim K=\dim S=4$ by $W_p(S,S)=S^p$ and the dimension-$4$
-    power bound.
+    Suppose next that $\dim M\ge 3$ and $\dim T=2$. For every $X\in S$ the map
+    $Y\mapsto YX$ from $M$ to $T$ has a nonzero kernel element $Y$. Picking
+    $Z\in S$ with $ZY\neq 0$ gives a nonzero $ZY\in T$ with $(ZY)X=0$, so right
+    multiplication by $X$ has rank at most $1$ on $T$.
+    Lemma~\ref{lem:periodic_rank_one_dichotomy}, where part~(1) excludes
+    a common kernel, gives a nonzero $D_R$ with $TS\subseteq\C D_R$; symmetrically
+    there is a nonzero $D_L$ with $ST\subseteq\C D_L$. Now argue as before: pick
+    $X_2\in S$ with $D_LX_2\neq 0$, a nonzero $C_0\in T$ with $C_0X_2=0$, and
+    $X_1\in S$ with $X_1C_0=cD_L\neq 0$, contradicting
+    $cD_LX_2=X_1(C_0X_2)=0$. Induction on $p$ via part~(1) gives the bounds for
+    $W_p(S,K)$.
+
+    For~(3), $\dim S\ge 4$ forces $d\ge 2$. Suppose that the power bound fails,
+    and let $q+1\ge 2$ be the least exponent with $\dim S^{q+1}<4$. Put $M=S^q$
+    and $T=S^{q+1}$, so that $\dim M\ge 4$ and, by part~(2), $\dim T=3$. Left
+    multiplication by the elements of $S$ is a linear family of maps $M\to T$;
+    it has no common right kernel by part~(1), and no common left kernel because
+    $SM=T$.
+
+    No map in this family is surjective. Indeed, suppose $XM=T$. Since
+    $\dim M>\dim T$, there are a nonzero $Y_0\in M$ with $XY_0=0$ and a
+    $W\in S$ with $Y_0W\neq 0$. Then $Y_0W$ is a nonzero element of $T$
+    annihilated by $X$, so $S^{q+2}=TS=XMS=XT$ has dimension at most $2$,
+    contradicting part~(2).
+
+    All maps therefore have rank at most $2$, and
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) gives a hyperplane
+    $V\subseteq M$ and a nonzero $C\in T$ with $SV\subseteq\C C$. Pick
+    $X_\star\in S$ with $CX_\star\neq 0$. Right multiplication by $X_\star$ is
+    injective on $V$: if $YX_\star=0$ and $ZY=cC$ with $Z\in S$, then
+    $cCX_\star=0$, so $c=0$; thus $SY=0$ and $Y=0$. Since $\dim V\ge 3=\dim T$,
+    it follows that $VX_\star=T$, and
+    $S^{q+2}=ST=SVX_\star\subseteq\C(CX_\star)$ has dimension at most $1$,
+    contradicting part~(2).
+
+    Finally, let $S$ be irreducible with $\dim S\le 4$. The case $d=0$ is trivial,
+    and for $d=1$ any nonzero element is invertible
+    (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)). For $d\ge 2$, a
+    subspace $K\subseteq S$ of dimension at most three is covered by parts~(1)
+    and~(2); if $\dim K=4$, then $K=S$, $W_p(S,S)=S^p$, and the power bound
+    applies.
 
     For~(4), put $S=P^{-1}\mathrm{Skew}_d(\C)Q^{-1}$ and let $U\subseteq\C^d$ with
     $\dim SU<\dim U$. Some $y\ne0$ annihilates $SU$. With $z=P^{-T}y\ne0$, every
@@ -3169,7 +3208,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 
     For~(2), if $d\le 3$ then part~(1) applies; if $d\ge 4$, irreducibility yields trivial
     right and left kernels (Lemma~\ref{lem:periodic_word_expansion_invariances}(3)),
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) provides $(d-1,1)$-compression,
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) provides $(d-1,1)$-compression,
     and Lemma~\ref{lem:periodic_word_expansion_criteria}(3) concludes.
 \end{proof}
 
@@ -3232,7 +3271,6 @@ through the lists of spaces of singular matrices for which an invertible matrix 
         Matrix.blockDiag3Id_conj_lt_ge,
         Matrix.blockDiag3Id_conj_ge_lt,
         Matrix.exists_unit_fin_three_map_zero,
-        Matrix.exists_unit_fin_three_fix_zero_col1,
         Matrix.isRectCompressed_of_map_lrMap,
         Matrix.map_lrMap_kernel_rank_finrank,
         Matrix.rank_le_three_compressed_rect,
@@ -3270,7 +3308,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_quartic_algebraic_preliminaries}
+    \uses{lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_bounded_rank_line_compression}
     For~(1), a nonzero $4\times 4$ minor would produce four linearly independent columns in
     $\operatorname{im} M$, contradicting $\operatorname{rank} M\le 3$. For~(2), taking the
     bilinear dot-product annihilators $W^\perp\subseteq\C^m$ and $V^\perp\subseteq\C^n$
@@ -3281,39 +3319,17 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     transport of kernels, ranges, and $(a,b)$-compression subspaces along $P$ and $Q$.
 
     For~(3), if every element of $S$ has rank at most $2$, then
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression and
-    hence $(n-2,1)$-compression by passing to a codimension-$1$ subspace of $V$. Otherwise
-    normalize a rank-$3$ element of $S$ to $E_3=\operatorname{diag}(I_3,0)$ via
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) and block-partition each
-    $B\in S'$ after the first three rows and columns as
-    \begin{align}
-        B = \begin{pmatrix} X(B) & U(B) \\ V(B) & Y(B) \end{pmatrix}. \notag
-    \end{align}
-    Expanding the $4\times 4$ minors of $tE_3+B$ in $t$ yields $Y(B)=0$, $V(B)U(B)=0$, and
-    $V(B)X(B)U(B)=0$ identically on $S'$. Because $m-3\ge 2$ and $n-3\ge 2$, the $4\times 4$
-    minors of $B$ supported on two top and two bottom rows and columns factor as products of
-    $2\times 2$ minors of $U(B)$ and $V(B)$; polynomial cancellation
-    (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) forces either
-    $\operatorname{rank} U(B)\le 1$ for all $B\in S'$ or $\operatorname{rank} V(B)\le 1$
-    for all $B\in S'$. By part~(2) it suffices to treat $\operatorname{rank} U\le 1$.
-    Applying Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) to $U(S')$ with trivial
-    right kernel places the columns of $U$ inside a common line $\C a\subseteq\C^3$.
-    Conjugating the top-left $3\times 3$ block puts $a=e_0$, so $U(B)=e_0 p(B)^T$ with
-    $p_0\not\equiv 0$, and $V(B)U(B)=0$ together with $V(B)X(B)U(B)=0$ force
-    $V(B)_{\cdot,0}=0$ and $V(B)X(B)e_0=0$. The $4\times 4$ minor on rows
-    $(0,r,3+i_1,3+i_2)$ ($r\in\{1,2\}$) and columns $(0,1,2,3)$ factors as
-    $-p_0(B)X(B)_{r,0}\det V(B)_{\{i_1,i_2\},\{1,2\}}=0$. If some $2\times 2$ minor of
-    $V_{\cdot,\{1,2\}}$ does not vanish identically, then $X_{1,0}\equiv X_{2,0}\equiv 0$,
-    giving $(n-2,1)$-compression on $\{v : v_1=v_2=0\}\to\C e_0$. Otherwise
-    $\operatorname{rank} V_{\cdot,\{1,2\}}\le 1$ on $S'$; trivial left kernel and
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) yield a common right kernel vector
-    in $\spn_{\C}\{e_1,e_2\}$, which a $2\times 2$ conjugation places at $e_1$, so
-    $V_{\cdot,1}\equiv 0$ and $V_{i_0,2}\not\equiv 0$ for some $i_0$. Then
-    $V(B)X(B)e_0=0$ gives $X_{2,0}\equiv 0$, and the $4\times 4$ minor on rows
-    $(0,1,2,3+i_0)$ and columns $(0,1,2,3)$ reduces to
-    $-p_0(B)V_{i_0,2}(B)X_{1,0}(B)X_{2,1}(B)=0$, yielding either $X_{1,0}\equiv 0$
-    ($(n-2,1)$-compression) or $X_{2,1}\equiv 0$ ($(n-1,2)$-compression on
-    $\{v : v_2=0\}\to\spn_{\C}\{e_0,e_1\}$).
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) yields $(n-1,1)$-compression and
+    hence $(n-2,1)$-compression by passing to a codimension-$1$ subspace of $V$. Now let $S$
+    contain an element of rank $3$. If $\dim M(\ker X)\le1$ for all $X\in S$ of rank $3$ and
+    all $M\in S$, then
+    Lemma~\ref{lem:periodic_bounded_rank_line_compression}(2) with $r=3$ gives
+    $(n-2,1)$-compression. Otherwise choose $X,M\in S$ with $\operatorname{rank}X=3$ and
+    $\dim M(\ker X)\ge 2$. Then $\dim(\ker X\cap\ker M)\le n-5$. The space
+    $\operatorname{im}X^T+\operatorname{im}M^T$ is the annihilator of
+    $\ker X\cap\ker M$, so its dimension is at least $5$. Since $m\ge 5$,
+    Lemma~\ref{lem:periodic_bounded_rank_line_compression}(3) with $r=3$ shows that $S^T$ is
+    $(m-2,1)$-compressed, and part~(2) gives $(n-1,2)$-compression of $S$.
 
     For~(4), apply part~(3) with $m=n=d$ and convert $(d-1,2)$-compression of $S$ to
     $(d-2,1)$-compression of $S^T$ via part~(2).
@@ -3344,7 +3360,12 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_rect_rank_two_compression,lem:periodic_codim_two_step_two,lem:periodic_single_block_subspace_product_expansion}
+    \uses{lem:periodic_rank_one_dichotomy,lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_codim_two_step_two,lem:periodic_single_block_subspace_product_expansion}
+    By Lemma~\ref{lem:periodic_word_expansion_criteria}(1), word expansion
+    follows once a power $S'^q$ contains an invertible matrix and the dimension
+    bound holds for words of length at most $q$. The invertible matrix occurs at
+    $q=2$ when $\hat a$ has large range, and at $q=3$ when its range is a line.
+
     For~(1), when $\dim\hat a(S')=m$, a shear and a similarity inside $\C^m$ (preserving
     irreducibility and word expansion by
     Lemma~\ref{lem:periodic_word_expansion_invariances}(2)--(3)) normalize $a_0\equiv 0$,
@@ -3379,7 +3400,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     left elimination operator $L$ clearing the bottom rows of $Y_1$ reduces $S'^3$
     invertibility via Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1) to finding
     a nonsingular $2\times 2$ bottom-right block, achieved using $m\ge 3$ and
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1).
+    Lemma~\ref{lem:periodic_rank_one_dichotomy}.
     Lemma~\ref{lem:periodic_codim_two_step_two}(3), step-three expansion, similarity
     invariance (Lemma~\ref{lem:periodic_word_expansion_invariances}(2)), and
     Lemma~\ref{lem:periodic_word_expansion_criteria}(1) at $q=3$ conclude.
@@ -3426,6 +3447,11 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 
 \begin{proof}\leanok
     \uses{lem:periodic_word_expansion_invariances,lem:periodic_word_expansion_criteria,lem:periodic_quartic_word_expansion,lem:periodic_qutrit_all_singular_classification,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_compression,lem:periodic_codim_two_step_two,lem:periodic_codim_two_compressed_expansion,lem:periodic_quartic_algebraic_preliminaries}
+    Part~(1) treats the one range dimension of $\hat a$ left open by
+    Lemma~\ref{lem:periodic_codim_two_compressed_expansion}, again by finding an
+    invertible matrix in $S^3$ and bounding words of length at most three.
+    Parts~(2) and~(3) then reduce to the classified normal forms.
+
     For~(1), if $\dim S\le 4$ then
     Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3) already establishes word
     expansion, so assume $\dim S\ge 5$. Conjugating within $\C^3$ and shearing $e_3,e_4$
@@ -3471,7 +3497,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     $(3,1)$-compressed or has $(3,1)$-compressed transpose by
     Lemma~\ref{lem:periodic_rect_rank_three_compression}(4), so part~(2) and transpose
     duality conclude; dimensions $d\le 4$ are unconditional by
-    Lemma~\ref{lem:periodic_quartic_word_expansion}(2). The unified $M_5(\C)$ frontier
+    Lemma~\ref{lem:periodic_quartic_word_expansion}. The unified $M_5(\C)$ frontier
     collects Lemma~\ref{lem:periodic_word_expansion_invariances}(2),
     Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3)--(4),
     Lemma~\ref{lem:periodic_word_expansion_criteria}(3), part~(2), and the rank-$\le 3$
@@ -3538,7 +3564,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(5) concludes.
 
     For~(3), every block of dimension at most $4$ is word-expanding by
-    Lemma~\ref{lem:periodic_quartic_word_expansion}(2) and every rank-$\le 3$ block of
+    Lemma~\ref{lem:periodic_quartic_word_expansion} and every rank-$\le 3$ block of
     dimension $5$ is word-expanding by
     Lemma~\ref{lem:periodic_quintic_compressed_and_rank_three_word_expansion}(3);
     Lemma~\ref{lem:periodic_quartic_and_reducible_quintic_root_rank}(2) lifts blockwise word
@@ -3575,9 +3601,6 @@ through the lists of spaces of singular matrices for which an invertible matrix 
         Matrix.skew_three_colSpan_eq_top_of_finrank_ge_two,
         Matrix.diag3_block_identities_four_rect,
         Matrix.skew_intertwine_pair_eq_smul_one,
-        Matrix.finrank_range_le_one_of_two_minor,
-        Matrix.rank_le_three_four_by_ge_five_dim_v_one_of_u02_zero,
-        Matrix.rank_le_three_four_by_ge_five_dim_v_one,
         Matrix.rank_le_three_four_by_ge_five_dim_v_two,
         Matrix.rank_le_three_four_by_ge_five_dim_v_three_false,
         Matrix.rank_le_three_four_by_ge_five_classification}
@@ -3606,7 +3629,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
+    \uses{lem:periodic_bounded_rank_line_compression,lem:periodic_word_expansion_invariances,lem:periodic_quartic_algebraic_preliminaries,lem:periodic_quartic_all_singular_branches,lem:periodic_rect_rank_two_compression,lem:periodic_rect_rank_three_compression}
     For~(1), left-right invariance follows by composing $(P,Q)$ with $(P_0,Q_0)$. For
     two-plane column surjectivity, any nonzero linear functional
     $\alpha=(\alpha_0,\alpha_1,\alpha_2)^T$ annihilating all three column vectors for every
@@ -3622,32 +3645,36 @@ through the lists of spaces of singular matrices for which an invertible matrix 
     then forces $K_1 w=K_2 w=0$, whence $w\in\C a(K_1)\cap\C a(K_2)=\{0\}$ and
     $X=\lambda I_3$.
 
-    For~(3), if every element of $L$ has rank at most $2$, then
-    Lemma~\ref{lem:periodic_rect_rank_two_compression}(3) yields $(n-1,1)$-compression.
-    Otherwise pick $A\in L$ of rank $3$ and reduce $A$ by an invertible left-right
-    equivalence (Lemma~\ref{lem:periodic_rect_rank_two_compression}(2)) to
+    For~(3), normalize an element of rank~$3$ to $\operatorname{diag}(1,1,1,0)$.
+    The rank bound then constrains the last row $v$ and the columns beyond the
+    third, and the four alternatives appear according to the dimension of the
+    range of~$v$.
+
+    If every element of $L$ has rank at most $2$,
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(2) yields
+    $(n-1,1)$-compression. Otherwise
+    Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) lets us assume that
     $E_3=\mathrm{diag}(1,1,1,0)\in L$. Write $X(B)=(B_{i,j})_{0\le i,j\le 2}$,
     $v(B)=(B_{3,0},B_{3,1},B_{3,2})$, and $u_b(B)=(B_{0,b},B_{1,b},B_{2,b})^T$ for
-    $b\ge 3$. Since every $4\times 4$ minor of $tE_3+B$ vanishes by
-    Lemma~\ref{lem:periodic_rect_rank_three_compression}(1), expanding $\det(tE_3+B)=0$ on
-    columns $\{0,1,2,b\}$ ($b\ge 3$) via
-    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(2) gives $B_{3,b}=0$,
-    $v(B)\cdot u_b(B)=0$, and $v(B)X(B)u_b(B)=0$. Trivial left kernel forces
-    $1\le\dim v(L)\le 3$.
+    $b\ge 3$. The $4\times 4$ minor of $tE_3+B$ on columns $\{0,1,2,b\}$ vanishes for
+    every $t$ (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)), and
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(2) gives
+    \begin{align}
+        B_{3,b}         & =0, \notag \\
+        v(B)u_b(B)      & =0, \notag \\
+        v(B)X(B)u_b(B)  & =0. \label{eq:periodic_rect_rank_three_border}
+    \end{align}
+    Below, polynomial cancellation means
+    Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1): if a product of
+    polynomial functions vanishes on $L$, one of the factors does. The trivial
+    left kernel forces $1\le\dim v(L)\le 3$.
     \begin{itemize}
-        \item \emph{Case $\dim v(L)=1$:} Conjugating the top-left $3\times 3$ block sets
-              $v(B)=(B_{3,0},0,0)$, forcing $B_{0,b}=0$ for all $b\ge 3$. If the
-              $2\times(n-3)$ block $(B_{i,b})_{i\in\{1,2\},\,b\ge 3}$ attains rank $2$,
-              vanishing $4\times 4$ minors
-              (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)) and polynomial
-              cancellation (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1))
-              force $B_{0,1}=B_{0,2}=0$, giving $(n-1,2)$-compression. Otherwise every such
-              block has vanishing $2\times 2$ minors, hence rank at most $1$; by
-              Lemma~\ref{lem:periodic_rect_rank_two_compression}(1) and trivial right kernel
-              it has a common $1$-dimensional image, which a $3\times 3$ similarity fixing
-              $e_0$ aligns to $e_1$. Then $B_{0,b}=B_{2,b}=0$ ($b\ge 3$), the cubic
-              identity forces $B_{0,1}=0$, and the $\{0,1,2,3\}$ minor gives
-              $B_{0,2}B_{2,1}=0$, yielding either $(n-1,2)$- or $(n-2,1)$-compression.
+        \item \emph{Case $\dim v(L)=1$:} Since $B_{3,b}=0$ for $b\ge 3$, the last rows of
+              all $B\in L$ are multiples of the last row $\psi\ne0$ of one element $M_0$.
+              So $L$ maps the hyperplane $\ker\psi$ into $\{y : y_3=0\}$, which does not
+              contain the range of $M_0$.
+              Lemma~\ref{lem:periodic_bounded_rank_line_compression}(5) gives
+              $(n-1,2)$- or $(n-2,1)$-compression.
         \item \emph{Case $\dim v(L)=2$:} Choosing a $3\times 3$ similarity via the
               dot-product annihilator
               (Lemma~\ref{lem:periodic_word_expansion_invariances}(4)) sets
@@ -3656,18 +3683,16 @@ through the lists of spaces of singular matrices for which an invertible matrix 
               $(u_{1,b},u_{2,b})=\lambda_b(v_2,-v_1)$; column operations on columns $b\ge 3$
               kill $\lambda_b=0$ for all $b\ge 4$. Since $n\ge 5$, column $4$ has
               $B_{0,4}\not\equiv 0$ by trivial right kernel; because $v_0=0$ and
-              $B_{1,4}=B_{2,4}=0$, the cubic identity $v(B)X(B)u_4(B)=0$ on column $4$
-              reduces to $B_{0,4}(v_1 X_{1,0}+v_2 X_{2,0})=0$, so polynomial cancellation
-              (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) yields
+              $B_{1,4}=B_{2,4}=0$, the relation
+              (\ref{eq:periodic_rect_rank_three_border}) for $b=4$ reduces to
+              $B_{0,4}(v_1 X_{1,0}+v_2 X_{2,0})=0$, so polynomial cancellation yields
               $(X_{1,0},X_{2,0})=\mu(v_2,-v_1)$ for some $\mu\in\C$. If $\lambda_3=\mu=0$,
               rows $\{1,2,3\}$ vanish outside columns $\{1,2\}$, giving $(n-2,1)$-compression.
               Otherwise choose column $c_k=0$ if $\mu\neq 0$ (with $\gamma=\mu$) or $c_k=3$
               if $\mu=0$ (with $\gamma=\lambda_3\neq 0$). Expanding the vanishing
-              $4\times 4$ minor on columns $\{c_k,1,2,4\}$
-              (Lemma~\ref{lem:periodic_rect_rank_three_compression}(1)) along row $3$ yields
+              $4\times 4$ minor on columns $\{c_k,1,2,4\}$ along row $3$ yields
               $B_{0,4}\gamma\bigl(v_2^2 X_{2,1}+(X_{1,1}-X_{2,2})v_2 v_1-v_1^2 X_{1,2}\bigr)=0$,
-              so polynomial cancellation
-              (Lemma~\ref{lem:periodic_quartic_algebraic_preliminaries}(1)) gives
+              so polynomial cancellation gives
               $v_2^2 X_{2,1}+(X_{1,1}-X_{2,2})v_2 v_1-v_1^2 X_{1,2}=0$. The cubic skew
               syzygy (Lemma~\ref{lem:periodic_quartic_all_singular_branches}(2)) then
               parametrizes the $2\times 2$ block as $X_{1,2}=p_2 v_2$, $X_{2,1}=q_1 v_1$,
@@ -3681,8 +3706,8 @@ through the lists of spaces of singular matrices for which an invertible matrix 
         \item \emph{Case $\dim v(L)=3$:} Polarizing $v\cdot u_b=0$ yields skew-symmetric
               matrices $K_b\in\mathrm{Skew}_3(\C)$ with $u_b(B)=K_b v(B)^T$ for all
               $b\ge 3$. Since $n\ge 5$ and $L$ has trivial right kernel, $K_3$ and $K_4$
-              are linearly independent. For every $Z\in\ker v$, subtracting the cubic
-              identities for $M+Z$ and $M$ shows $w^T X(Z) K_b w=0$ for all $w\in\C^3$, so
+              are linearly independent. For every $Z\in\ker v$, subtracting the relations
+              (\ref{eq:periodic_rect_rank_three_border}) for $M+Z$ and $M$ shows $w^T X(Z) K_b w=0$ for all $w\in\C^3$, so
               $X(Z) K_b=K_b X(Z)^T$ for $b\in\{3,4\}$. Part~(2) gives $X(Z)=\lambda I_3$
               and hence $Z=\lambda E_3$, so $\dim L=3+\dim\ker v\le 4$, contradicting
               $\dim L\ge 5$. \qedhere
@@ -3714,34 +3739,44 @@ through the lists of spaces of singular matrices for which an invertible matrix 
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{def:periodic_row_bordered_skew_three_rect,lem:periodic_word_expansion_invariances,lem:periodic_rect_rank_two_compression,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_four_by_ge_five_classification}
+    \uses{lem:periodic_rank_one_dichotomy,def:periodic_row_bordered_skew_three_rect,lem:periodic_word_expansion_invariances,lem:periodic_low_dim_and_skew_word_expansion,lem:periodic_rect_rank_three_four_by_ge_five_classification}
     For~(1), the identity $(S^T)^k=(S^k)^T$ follows by induction on $k$ from
     $(AB)^T=B^T A^T$.
 
-    For~(2), suppose for contradiction that $\dim(S^p)<5$ for some $p>0$, and let $p_0\ge 2$
-    be minimal with $\dim(S^{p_0})<5$. Put $q=p_0-1\ge 1$, $M=S^q$ ($n=\dim M\ge 5$), and
-    $T=S^{q+1}$. By Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3),
-    $\dim(S^k)\ge 4$ for every $k>0$, so $\dim T=4$ and $\dim(S^{q+2})\ge 4$. Representing
-    left multiplication $\Phi:S\to M_{4\times n}(\C)$ from $M$ to $T$ in bases of $M$ and
-    $T$, non-annihilation by powers of an irreducible subspace
-    (Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(1)) ensures that $\Phi$ is
-    injective (so $\dim\Phi(S)=\dim S\ge 5$) and that $\Phi(S)$ has trivial right kernel,
-    while $SM=T$ gives trivial left kernel; every matrix in $\Phi(S)$ also has rank at most
-    $3$ (since surjectivity of $Y\mapsto XY$ from $M$ to $T$ together with a nonzero kernel
-    element $Y_0\in M$ would yield $S^{q+2}\subseteq X\cdot T$ with a nonzero kernel
-    element $Y_0 W\in T$, giving $4\le\dim(S^{q+2})\le 3$). By
-    Lemma~\ref{lem:periodic_word_expansion_invariances}(3) and part~(1), the transposed
-    subspace $S^T$ satisfies the same hypotheses (so right multiplication $Y\mapsto YX$ from
-    $M$ to $T$ also has rank at most $3$).
+    For~(2), look at the first power whose dimension drops below five. Left
+    multiplication by $S$ maps the preceding power, of dimension at least five,
+    into a space of dimension four, and none of these maps is surjective. The
+    classification of such families leaves four cases. Each places a large
+    product space inside a small one, contradicting irreducibility or the bound
+    $\dim(S^k)\ge 4$ of
+    Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(3).
 
-    Applying Lemma~\ref{lem:periodic_rect_rank_three_four_by_ge_five_classification}(3) to
-    $\Phi(S)$ splits into four branches:
+    \emph{Setting.} Let $q+1\ge 2$ be the least exponent with $\dim(S^{q+1})<5$,
+    and put $M=S^q$, $n=\dim M\ge 5$, and $T=S^{q+1}$. Then $\dim T=4$ and
+    $\dim(S^{q+2})\ge 4$. In bases of $M$ and $T$, left multiplication gives a
+    linear map $\Phi_S:S\to M_{4\times n}(\C)$. Since powers of an irreducible
+    subspace annihilate no nonzero matrix
+    (Lemma~\ref{lem:periodic_low_dim_and_skew_word_expansion}(1)), $\Phi_S$ is
+    injective and $\Phi_S(S)$ has trivial right kernel; it has trivial left kernel
+    because $SM=T$.
+
+    Every matrix in $\Phi_S(S)$ has rank at most $3$. Otherwise $XM=T$ for some
+    $X\in S$. Since $n>4$, there are a nonzero $Y_0\in M$ with $XY_0=0$ and a
+    $W\in S$ with $Y_0W\neq 0$, so $X$ annihilates the nonzero element $Y_0W$ of
+    $T$, and $S^{q+2}=TS=XMS=XT$ has dimension at most $3$, a contradiction.
+
+    By Lemma~\ref{lem:periodic_word_expansion_invariances}(3) and part~(1), $S^T$
+    satisfies the same hypotheses. Hence right multiplication $Y\mapsto YX$ from
+    $M$ to $T$ also has rank at most $3$, and whatever is proved for left
+    multiplication holds for right multiplication.
+    Lemma~\ref{lem:periodic_rect_rank_three_four_by_ge_five_classification}(3)
+    applies to $\Phi_S(S)$, with the following cases.
     \begin{itemize}
         \item \emph{$(n-1,1)$- and $(n-2,1)$-compression ($S\cdot V\subseteq\C C$ with
-                  $V\subseteq M$, $\dim V\ge 3$, $C\neq 0$):} For any $X\in S$ with
-              $CX\neq 0$, right multiplication $Y\mapsto YX$ is injective on $V$ (if
-              $YX=0$ then $ZY\in\C C$ forces $ZY=0$ for all $Z\in S$, hence $Y=0$).
-              Choose $X_0\in S$ with $CX_0\neq 0$. If $\dim V\ge 4$, then $VX_0=T$, whence
+                  $V\subseteq M$, $\dim V\ge 3$, $C\neq 0$):} If $X\in S$ and
+              $CX\neq 0$, then right multiplication by $X$ is injective on $V$: from
+              $YX=0$ and $ZY\in\C C$ one gets $ZY=0$ for all $Z\in S$, hence $Y=0$.
+              Fix $X_0\in S$ with $CX_0\neq 0$. If $\dim V\ge 4$, then $VX_0=T$, whence
               $S^{q+2}=ST=(SV)X_0\subseteq\C(CX_0)$ and $4\le 1$, contradiction. If
               $\dim V=3$, put $U=VS\subseteq T$, so $\dim U\in\{3,4\}$. If $\dim U=4$ then
               $U=T$, while $\dim S\ge 5>3=\dim V$ yields $X_1\in S\setminus\{0\}$ with
@@ -3756,7 +3791,7 @@ through the lists of spaces of singular matrices for which an invertible matrix 
               injective (else $VX=T$ and $S^{q+2}=ST=(SV)X\subseteq WX$, contradicting
               $4\le 2$), so there exists $Y_0\in V\setminus\{0\}$ with $Y_0 X=0$; choosing
               $Z\in S$ with $ZY_0\neq 0$ gives $ZY_0\in W\cap\ker(\cdot X)$ and hence
-              $\dim(WX)\le 1$. By Lemma~\ref{lem:periodic_rect_rank_two_compression}(1)
+              $\dim(WX)\le 1$. By Lemma~\ref{lem:periodic_rank_one_dichotomy}
               and irreducibility, $WS\subseteq\C D$ for some $D\neq 0$. Thus
               $S_0=\{X\in S : WX=0\}$ has $\dim S_0\ge\dim S-2\ge 3$ and obeys
               $V S_0=0$. If $S^{q-1}S_0\subseteq V$, picking $Y_1\in M\setminus V$ makes

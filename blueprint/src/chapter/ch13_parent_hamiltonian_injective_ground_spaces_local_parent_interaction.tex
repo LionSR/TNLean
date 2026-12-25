@@ -465,11 +465,7 @@ used in the convention identities below.
     \end{align}
     Then $E_{\mathrm{FNW},A}=\E_A^\sharp$. Here $\sharp$ denotes the adjoint
     for $(X,Y)\mapsto\tr(XY)$, so the theorem is phrased as a bilinear
-    trace-adjoint identity. For the unweighted Frobenius inner product, the
-    same map also agrees with the Hilbert-space adjoint of $\E_A$. This
-    Frobenius adjoint is generally different from the adjoint for the
-    $\rho$-weighted inner product in
-    \cite[Equation~(5.6)]{Fannes1992Finitely}.
+    trace-adjoint identity.
 \end{lemma}
 
 \begin{proof}
@@ -483,6 +479,11 @@ used in the convention identities below.
     \end{align}
     The final sum is $\tr(XE_{\mathrm{FNW},A}(Y))$.
 \end{proof}
+
+For the unweighted Frobenius inner product, $E_{\mathrm{FNW},A}$ is also the
+Hilbert-space adjoint of $\E_A$. This Frobenius adjoint is generally different
+from the adjoint for the $\rho$-weighted inner product in
+\cite[Equation~(5.6)]{Fannes1992Finitely}.
 
 \begin{lemma}[Unitality of the FNW transfer map]
     \label{thm:fnw_transfer_map_one}
@@ -564,11 +565,7 @@ conventions.
         \label{eq:fnw_fixed_point_projection}
     \end{align}
     Then $E_\infty^\rho=P_\rho^\sharp$, where $\sharp$ denotes the adjoint for
-    the bilinear trace pairing. For the trace-one Hermitian density matrix used
-    by FNW, the same map also agrees with the Hilbert-space adjoint for the
-    unweighted Frobenius inner product. This Frobenius adjoint is generally
-    different from the adjoint for the $\rho$-weighted inner product of
-    \cite[Equation~(5.6)]{Fannes1992Finitely}.
+    the bilinear trace pairing.
 \end{lemma}
 
 \begin{proof}
@@ -582,6 +579,12 @@ conventions.
     \end{align}
     Nondegeneracy of the trace pairing proves the equality of maps.
 \end{proof}
+
+For the trace-one Hermitian density matrix used
+in \cite{Fannes1992Finitely}, $E_\infty^\rho$ is also the Hilbert-space adjoint
+of $P_\rho$ for the unweighted Frobenius inner product. This Frobenius adjoint
+is generally different from the adjoint for the $\rho$-weighted inner product
+of \cite[Equation~(5.6)]{Fannes1992Finitely}.
 
 \begin{lemma}[Pointwise idempotence of the limiting map]
     \label{thm:fnw_limit_map_idempotent}
@@ -884,10 +887,10 @@ product.
     of squared entry norms of $R(\mathcal L)$ equals that of the rectangular
     Choi matrix:
     \begin{align}
-        \sum_{p:(\Fin{D}\times\Fin{D})\times(\Fin{D}\times\Fin{D})}
+        \sum_{p_1,p_2\in\Fin{D}\times\Fin{D}}
         \bigl\|R(\mathcal L)_{p_1,p_2}\bigr\|^2
          & =
-        \sum_{p:(\Fin{D}\times\Fin{D})\times(\Fin{D}\times\Fin{D})}
+        \sum_{p_1,p_2\in\Fin{D}\times\Fin{D}}
         \bigl\|J(\mathcal L)_{p_1,p_2}\bigr\|^2.
         \label{eq:gram_reshuffle_matrix_norm_sq}
     \end{align}
@@ -1278,9 +1281,10 @@ $A^\mu=v(\mu)^\dagger$.
     Expanding both boundary coefficients via
     (\ref{eq:fnw_boundary_clm_apply}), interchanging the finite sums, and
     writing the two traces as sums of diagonal entries reduces the inner
-    product to the matrix-unit sum. Multiplication by the matrix unit $E_{ik}$
-    gives respectively (\ref{eq:fnw_boundary_inner_choi}) and
-    (\ref{eq:fnw_boundary_inner_source}).
+    product to the matrix-unit sum (\ref{eq:fnw_boundary_inner_source}). This sum
+    is the trace of the composition of $X\mapsto B^\dagger XC$ with
+    $E_{\mathrm{FNW},A}^N$, and (\ref{eq:fnw_boundary_inner_choi}) is the trace of the
+    composition in the other order.
 \end{proof}
 
 \begin{lemma}[Exact weighted boundary defect]

@@ -2,8 +2,9 @@
 
 The area-law development stated the data and the conclusions of several constructions of
 arXiv:1602.08828v2 once per use, with near-copies of the same proof. Each now has one statement.
-This note lists the public declarations that were removed and what replaces them. In every case
-the removed conclusion is an instance of, or a part of, the replacement; no hypothesis was added.
+This note lists the public declarations that were removed and what replaces them. Except for
+the proof steps listed in the last section, the removed conclusion is an instance of, or a part of,
+the replacement; no hypothesis was added.
 
 ## Two-window supports, cut ranks and hard truncation (#11470)
 
@@ -57,3 +58,38 @@ its spectral data.
 |---------|-------------|
 | `exists_uniform_physical_soft_filter_family` | `exists_uniform_physical_soft_improving_family`, whose conclusion contains it |
 | `exists_five_region_low_energy_targets_of_residual_budget` | `exists_five_region_low_energy_targets_of_residual_budget_at_error` at `delta = 1 / 200` |
+
+## The balanced interval tree
+
+`FixedChildFailureLE` and `CanonicalNodeFailureLE` state the hypothesis on a parent and its two
+children, and the bounds hold for one global target per interval. The canonical sampled tree is an
+interval operation with independent coordinates, so the general statements apply to it.
+
+| Removed | Replacement |
+|---------|-------------|
+| `root_failure_subset_iUnion_guardedIntervalFailure` | `exists_guardedIntervalFailure_of_root_failure`, the same statement for one choice |
+| `pi_guardedIntervalFailure_union_le`, `intervalSamplingMeasure_guarded_failure_union_le` | `pi_iUnion_balancedIntervalMergeList_le`, for arbitrary listed events |
+| `pi_balancedIntervalSpace_root_failure_le`, `intervalSamplingMeasure_root_failure_le` | `pi_balancedIntervalSpace_joint_failure_le`, whose event contains root failure |
+| `balancedIntervalMergeCoordinate` | `LongIntervalIndex.coordinate` |
+| `ALVV.measurableSet_guardedIntervalFailure_independentIntervalTree_of_targets` | `measurableSet_guardedIntervalFailure_independentIntervalTree`, now for one target per interval |
+| `ALVV.measure_guarded_independentIntervalTree_update_le_of_targets` | `measure_guarded_independentIntervalTree_update_le`, now for an arbitrary property |
+| `measurable_projectionMatrix_canonicalIntervalSamplingTree`, `dependsOn_canonicalIntervalSamplingTree` | `measurable_projectionMatrix_and_dependsOn_independentIntervalTree` for `canonicalIntervalSamplingParent` |
+| `canonicalIntervalSamplingTree_update_of_length_lt`, `canonicalIntervalSamplingTree_update_parent` | `independentIntervalTree_update_of_length_lt`, `independentIntervalTree_update_parent` |
+| `measurableSet_isViable_canonicalIntervalSamplingTree`, `measurableSet_guardedIntervalFailure_canonicalSamplingTree` | `measurableSet_isViable_independentIntervalTree`, `measurableSet_guardedIntervalFailure_independentIntervalTree` |
+| `rankUnitaryHaar_guarded_canonicalIntervalSamplingTree_update_le` | `measure_guarded_independentIntervalTree_update_le` for `canonicalIntervalSamplingParent` |
+| `ALVV.finrank_balancedIntervalSpace_canonicalWordTrimOperation_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGoodOfTargets_compl_le`, `ALVV.intervalSamplingMeasure_canonicalWordTrimTreeGood_compl_le` | the statements with suffix `_of_bound`, at `B = D ^ 2` |
+
+## The Ping-Pong counterexample
+
+These declarations were steps of a word-by-word expansion of the powers of the core Hamiltonian,
+which counted interleavings of its three summands. The proof now follows the action of the core
+Hamiltonian on product vectors, and the steps no longer occur in it. The statements they served,
+`operatorSchmidtRank_cutOperator_aeval_pingPongCoreHam_ge` and
+`operatorSchmidtRank_cutOperator_pingPongCoreMPO_eq`, are unchanged.
+
+| Removed | Replacement |
+|---------|-------------|
+| `pinGapProduct`, `parityWord`, `pinGapProduct_parityWord_eq_zero`, `pinGapProduct_parityWord_indicator` | the recursion `transfer_eq` in `PingPongCoreLowerBound` |
+| `splitGaps`, `gapLeftCount`, `gapRightCount`, `sum_gap_counts_eq_length`, `card_interleaving_words` | the same recursion; no words in the three summands occur |
+| `pingPongCoreTerm`, `pingPongWordSiteMat`, `prod_pingPongCoreTerm_eq_sum` | the action `pingPongCoreHam_mulVec` in `PingPongCoreLowerBound` |
+| `card_le_operatorSchmidtRank_of_bilinear_injective`, `prod_interval_eq_prod_fin` | `card_le_operatorSchmidtRank_cutOperator_of_pairing` in `PingPongCoreLowerBound`, for product vectors |
