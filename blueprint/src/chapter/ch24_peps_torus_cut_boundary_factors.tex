@@ -12,12 +12,12 @@
     \leanok
     \uses{thm:peps_regular_walk_holonomy,thm:peps_regular_region_cycle_holonomy,thm:peps_regular_region_tree_gauge}
     Choose a rooted spanning tree in a region $R$ and let $k$ be its normalized gauge for the bond operators $u$. The walk $p$ from $v$ to $w$ along the tree, regarded as a walk of the ambient graph, has holonomy
-    \begin{align}
+    \begin{align*}
         H(u,p) & =k_wk_v^{-1}.
-    \end{align}
-    With $R$ in blue, its tree in heavy lines, the root in red and the walk $p$ in orange,
+    \end{align*}
+    With the tree in heavy lines, the root red and $p$ orange,
     \begin{tnmath}
-        \[ \tn[lattice]{ : region, blue, label=none \on (2,2)..(5,4) \\ \sites{6}{5} \\ \wire (2,4), (2,3), (2,2), (3,2) : black, heavy \\ \wire (4,2), (4,3), (4,4) : black, heavy \\ \wire (5,3), (5,4) : black, heavy \\
+        \[ \tn[lattice]{ R : region, blue, right \on (2,2)..(5,4) \\ \sites{6}{5} \\ \wire (2,4), (2,3), (2,2), (3,2) : black, heavy \\ \wire (4,2), (4,3), (4,4) : black, heavy \\ \wire (5,3), (5,4) : black, heavy \\
             \wire (3,4), (3,3), (3,2), (4,2), (5,2), (5,3) : orange, heavy \\ : site, dot, red, label=none \at (2,2) \\ "$v$" \at (2.65,4.35) \\ "$w$" \at (5.35,3.35) } \]
     \end{tnmath}
     The inclusion of any walk of the induced graph of $R$ in the ambient graph preserves its holonomy.
@@ -45,10 +45,10 @@
         \right).
         \label{eq:peps_region_deck_winding}
     \end{align}
-    As auxiliary interior-walk identities for the path argument
-    in \cite[proof of Theorem~6.9]{Schuch2010PEPS}, if the closed-cell realization of $R$ is simply connected,
+    If the closed-cell realization of $R$ is simply connected,
     any two induced-region walks with the same endpoints have equal
-    seam crossing numbers; no integer lift is assumed in this case.
+    seam crossing numbers; no integer lift is assumed in this case. See
+    \cite[proof of Theorem~6.9]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok

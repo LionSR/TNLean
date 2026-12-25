@@ -28,16 +28,13 @@ with marginals taken in the final normalized vector of
     \uses{def:peps_regularized_patch_objective}
     Fix $0\le j<m$ and a unitary $U$ on $\mathcal H_{X_j}$.
     Define $x^{j,U}$ by $(x^{j,U})_j=Ux_jU^*$ and $(x^{j,U})_k=x_k$ for $k\ne j$, and set
-    \begin{align}
+    \begin{align*}
         P_j^+           & =L_{m-1}\cdots L_{j+1},            &
-        P_j^-           & =L_{j-1}\cdots L_0,\notag            \\
-        \mathcal I_j(K) & =P_j^+\widehat K_{X_j}P_j^-\Omega,
-        \label{eq:peps_coordinate_insertion}
-    \end{align}
-    with empty products equal to $I$. With the upper line $\mathcal H_{X_j}$ and the lower
-    line $\mathcal H_{V\setminus X_j}$, read from right to left,
+        P_j^-              & =L_{j-1}\cdots L_0,
+    \end{align*}
+    with empty products equal to $I$, and
     \begin{tnmath}
-        \[ \mathcal I_j(K) = \tn[left={X_j,V\setminus X_j}]{ P_j^+ & K & P_j^- & \Omega \\ & - & & }\,, \]
+        \begin{equation} \mathcal I_j(K) = \tn[left={X_j,V\setminus X_j}]{ P_j^+ & K & P_j^- & \Omega \\ & - & & }\,, \label{eq:peps_coordinate_insertion} \end{equation}
     \end{tnmath}
     where $P_j^\pm$ need not be supported on $X_j$. Then $\mathcal I_j$ is $\C$-linear,
     $\mathcal I_j(K_j)=\Psi(x)$, and $U(t)=e^{tB}$ is unitary for $B^*=-B$ and $t\in\R$.
@@ -76,21 +73,16 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{def:peps_patch_coordinate_insertion}
     Let $x\in\mathcal D$, $b>0$, $a_j\in\R$, and $B^*=-B$ on $\mathcal H_{X_j}$. Then
-    \begin{align}
-        \left.\frac{d}{dt}\Psi(x^{j,e^{tB}})\right|_{t=0}
-         & =\mathcal I_j(BK_j-K_jB).
-        \label{eq:peps_coordinate_derivative}
-    \end{align}
-    If $F(x)\le F(y)$ for all $y\in\mathcal D$, then
-    \begin{align}
-        \operatorname{Re}\langle\Psi(x),\mathcal I_j(BK_j-K_jB)\rangle=0.
-        \label{eq:peps_coordinate_first_variation}
-    \end{align}
-
-    In pictures, the derivative is
     \begin{tnmath}
-        \[ \mathcal I_j(BK_j-K_jB) = \tn{ P_j^+ & B & K_j & P_j^- & \Omega \\ & - & - & & } - \tn{ P_j^+ & K_j & B & P_j^- & \Omega \\ & - & - & & }\,. \]
+        \begin{align} \left.\frac{d}{dt}\Psi(x^{j,e^{tB}})\right|_{t=0}
+            &=\mathcal I_j(BK_j-K_jB) \label{eq:peps_coordinate_derivative} \\
+            &= \tn{ P_j^+ & B & K_j & P_j^- & \Omega \\ & - & - & & } - \tn{ P_j^+ & K_j & B & P_j^- & \Omega \\ & - & - & & }\,. \notag \end{align}
     \end{tnmath}
+    If $F(x)\le F(y)$ for all $y\in\mathcal D$, then
+    \begin{align*}
+        \operatorname{Re}\langle\Psi(x),\mathcal I_j(BK_j-K_jB)\rangle=0.
+    \end{align*}
+
 \end{lemma}
 \begin{proof}
     \leanok
@@ -141,15 +133,11 @@ with marginals taken in the final normalized vector of
     \lean{ManyBody.normalizedRegularizedPatchMarginal}
     \leanok
     \uses{def:peps_regularized_patch_minimum}
-    For $\phi=\widehat\Psi(x)$ from Definition~\ref{def:peps_regularized_patch_minimum} and $X\subseteq V$, define
-    \begin{align}
-        \rho_X=\operatorname{Tr}_{V\setminus X}
-        \ketbra{\phi}{\phi}.
-        \label{eq:peps_canonical_marginal}
-    \end{align}
-    With the first leg of $\phi$ in $\mathcal H_X$ and the second in $\mathcal H_{V\setminus X}$,
+    For $\phi=\widehat\Psi(x)$ from Definition~\ref{def:peps_regularized_patch_minimum} and $X\subseteq V$, define,
+    with the first leg of $\phi$ in $\mathcal H_X$ and the second in $\mathcal H_{V\setminus X}$,
     \begin{tnmath}
-        \[ \rho_X = \tn[trace=y_2]{ \phi & \\ \bar\phi : down & }\,. \]
+        \begin{equation} \rho_X=\operatorname{Tr}_{V\setminus X}
+            \ketbra{\phi}{\phi} = \tn[trace=y_2]{ \phi & \\ \bar\phi : down & }\,. \label{eq:peps_canonical_marginal} \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -191,10 +179,10 @@ with marginals taken in the final normalized vector of
     \leanok
     \uses{def:peps_ordered_patch_factor_list,def:peps_patch_canonical_marginal,def:peps_regularized_patch_objective}
     For $b\in\R$, $\Omega\in\mathcal H_V$, and $K_j=(x_j+bI)^{-a_j/2}$ with identity extensions $\widehat K_j$, write $P_b(\mathcal L)$ for the ordered product of the extended filters of a factor list $\mathcal L$. Then
-    \begin{align}
+    \begin{align*}
         \widehat K_{m-1}\cdots\widehat K_0\Omega
-         & =P_b(\mathcal L(x))\Omega,\notag
-    \end{align}
+         & =P_b(\mathcal L(x))\Omega,
+    \end{align*}
     and the objective is $F(x)=\|P_b(\mathcal L(x))\Omega\|$, identifying the two descriptions of the ordered output in the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L68-L99}{regularized patch problem}.
 \end{lemma}
@@ -273,9 +261,9 @@ with marginals taken in the final normalized vector of
 \begin{proof}
     \leanok
     \uses{thm:peps_regularized_patch_minimum}
-    In the splitting of configurations into those on $X$ and on $V\setminus X$, $\widehat K_X$ is $K\otimes I_{V\setminus X}$, so both sides of (\ref{eq:peps_complex_expectation}) are the contraction
+    Both sides of (\ref{eq:peps_complex_expectation}) are the contraction
     \begin{tnmath}
-        \[ \langle\xi,\widehat K_X\xi\rangle = \tn{ \bar\xi & \\ K : gate & | \\ \xi & } = \tr\left(\operatorname{Tr}_{V\setminus X}\ketbra{\xi}{\xi}\,K\right). \]
+        \[ \langle\xi,\widehat K_X\xi\rangle = \tn{ \bar\xi & \\ K : gate & | \\ \xi & } \,. \]
     \end{tnmath}
     Partial trace preserves positivity and trace, and $\|\phi\|=1$ by Lemma~\ref{thm:peps_regularized_patch_minimum}.
 \end{proof}
@@ -359,11 +347,10 @@ with marginals taken in the final normalized vector of
     $\Psi_x(r)=\widehat{(x_{m-1}+e^{-r}I)^{-a_{m-1}/2}}\cdots\widehat{(x_0+e^{-r}I)^{-a_0/2}}\Omega$
     and $F_x(r)=\|\Psi_x(r)\|$.
     Then for every $T\ge0$, $x\in\mathcal D$, and $R\in[0,T]$,
-    \begin{align}
+    \begin{align*}
         \left|\frac{d}{dr}\log F_x(r)\bigg|_{r=R}\right|
          & \leq \frac{\kappa}{2}\,2^{\kappa/2}e^{\kappa T/2}.
-        \label{eq:peps_patch_uniform_log_radius_derivative}
-    \end{align}
+    \end{align*}
     Source: the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L433-L451}{uniform local Lipschitz estimate for regularized patches}.
 \end{lemma}
@@ -374,13 +361,13 @@ with marginals taken in the final normalized vector of
     $\|K_j\|\le b^{-a_j/2}$, $\|D_j\|\le\frac{a_j}{2}b^{-a_j/2}$, and $F_x(R)\ge(1+b)^{-c}$.
     Summing over $j$ in (\ref{eq:peps_patch_radius_derivative}) yields $\|\Psi_x'(R)\|\le c b^{-c}$.
     By Cauchy--Schwarz and $0\le R\le T$,
-    \begin{align}
+    \begin{align*}
         |(\log F_x)'(R)|
          & \leq\frac{\|\Psi_x'(R)\|}{F_x(R)}
         \leq c\frac{b^{-c}}{(1+b)^{-c}}
         =c(1+e^R)^c
-        \le c(2e^T)^c.\notag
-    \end{align}
+        \le c(2e^T)^c.
+    \end{align*}
 \end{proof}
 
 \begin{lemma}[Clipped spectra at a regularized patch minimum]

@@ -1,6 +1,7 @@
 \begin{tntensors}
-    \tndeclare{T_R,T_{R^c}}{block, gray}
-    \tndeclare{x}{block, yellow}
+    \tndeclare{T_R}{block, gray, right[heavy]}
+    \tndeclare{T_{R^c}}{block, gray}
+    \tndeclare{x}{block, yellow, left[heavy]}
 \end{tntensors}
 
 \begin{definition}[Ground space of a finite PEPS region]%
@@ -14,20 +15,12 @@
     Let $R$ be a region of a finite graph carrying PEPS site tensors.
     Write $T_R(\mu;\sigma)$ for the contraction over the internal bonds,
     with crossing-bond configuration $\mu$ and physical configuration
-    $\sigma$ on $R$. The local ground space is
-    \begin{align}
-        \mathcal G_R
-         & =\left\{\sum_{\mu}x(\mu)T_R(\mu;\cdot):x\right\}
-        =\operatorname{span}\{T_R(\mu;\cdot):\mu\}.
-        \label{eq:peps_region_ground_space}
-    \end{align}
-    Its vectors are
+    $\sigma$ on $R$. The local ground space
+    \cite[Section~IV.C.1]{Cirac2021Matrix} (local source lines 2003--2008) is
     \begin{tnmath}
-        \[ \tn{ T_R : up[heavy] & - : heavy & x }\,. \]
+        \begin{equation} \mathcal G_R=\Bigl\{\, \tn{ T_R : up[heavy]=\sigma & x \\ \mu : above \wire T_R, x : heavy } \;:\; x \Bigr\}
+            =\operatorname{span}\{T_R(\mu;\cdot):\mu\}. \label{eq:peps_region_ground_space} \end{equation}
     \end{tnmath}
-    Following \cite[Section~IV.C.1]{Cirac2021Matrix} (local source
-    lines 2003--2008), this construction applies to arbitrary finite graphs
-    and site-dependent tensors.
 \end{definition}
 
 \begin{lemma}[Subspace property of the regional contraction]%
@@ -55,7 +48,7 @@
 
 \begin{proof}\leanok
     By~(\ref{eq:peps_region_ground_space}), $\mathcal G_R$ is the range of the
-    linear contraction map $x\mapsto\sum_\mu x(\mu)T_R(\mu;\cdot)$ on a
+    linear map $x\mapsto\sum_\mu x(\mu)T_R(\mu;\cdot)$ on a
     boundary space of dimension $\prod_{e\in\partial R}D_e$.
 \end{proof}
 
@@ -81,6 +74,5 @@
         \[ \psi(\cdot,\tau)= \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : up[heavy]=\tau } \in\mathcal G_R \]
     \end{tnmath}
     by~(\ref{eq:peps_region_ground_space}), the right tensor at fixed $\tau$ being a boundary vector $x$; otherwise the defining sum for
-    $\psi$ is empty and $\psi(\cdot,\tau)=0\in\mathcal G_R$. Thus
-    $\mathcal G_R\subseteq\ker h_R$ implies $h_R\psi(\cdot,\tau)=0$.
+    $\psi$ is empty and $\psi(\cdot,\tau)=0\in\mathcal G_R$.
 \end{proof}

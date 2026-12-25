@@ -66,13 +66,13 @@ $\rho$ is an arbitrary input matrix.
     $\eta_{e,\alpha}=\nu_{e,\alpha}$ and exterior participants, so it evaluates
     to its original aggregate operator. For $W=W''W'$ with intermediate
     identification $J_c$,
-    \begin{align}
+    \begin{align*}
         J_bW''(\eta)W'(\eta)
          & =\sum_{\zeta}c_{\mathcal A,\zeta}W''_{\mathcal A,\zeta}(\eta)
         J_cW'(\eta)
         =\sum_{\zeta,\zeta'}c_{\mathcal A,\zeta}c_{\mathcal A,\zeta'}
-        W''_{\mathcal A,\zeta}(\eta)W'_{\mathcal A,\zeta'}(\eta)J_a,\notag
-    \end{align}
+        W''_{\mathcal A,\zeta}(\eta)W'_{\mathcal A,\zeta'}(\eta)J_a,
+    \end{align*}
     giving (\ref{eq:peps_substitution_partial}); Lemma~\ref{thm:peps_source_circuit_incidence}
     gives the specialization to $\nu[S\leftarrow\eta]$.
 \end{proof}
@@ -105,12 +105,11 @@ $\rho$ is an arbitrary input matrix.
     The composition $V$ is source-free, allowed when the original word is
     allowed, and satisfies $VP_\eta=W$ for its ordered source inventory $\eta$.
     In particular, for allowed partial branches,
-    \begin{align}
+    \begin{align*}
         V_{\mathcal A,\xi}P_{\nu_\xi}
          & =W_{\mathcal A,\xi},
          & (\nu_\xi)_i          & =\nu_{e_i,\xi_{g_i}}.
-        \label{eq:peps_canonical_recovery}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}
@@ -185,13 +184,12 @@ $\rho$ is an arbitrary input matrix.
     $a_e$-th basis tensor if $e\in S$ and $\gamma=\alpha_e$, $0$ if $e\in S$ and
     $\gamma\neq\alpha_e$, and $\nu_{e,\gamma}$ if $e\notin S$. For source
     matrices $E_{e,\alpha,\beta}$, define
-    \begin{align}
+    \begin{align*}
         F_S(E;\rho)
          & :=\sum_{u=(\alpha,a),\,v=(\beta,b)}
         \left(\prod_{e\in S}E_{e,\alpha_e,\beta_e}(a_e,b_e)\right)
         M_{S,u}\rho M_{S,v}^{\dagger}.
-        \label{eq:peps_original_corrected_term}
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[The empty corrected set]
@@ -301,7 +299,7 @@ matrices $K_V(a)$, set $H_{V,V'}(a,b)=K_V(a)\rho K_{V'}(b)^\dagger$ and define
      & :=\sum_{a,b}\left(\prod_iY_i(a_i,b_i)\right)H(a,b).
     \label{eq:peps_source_contraction}
 \end{align}
-For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
+For $H=H_{V,V'}$ and three source positions this is
 \begin{tnmath}
     \[ \mathcal C_{H_{V,V'}}(Y) = \tn{ V & & & \\ Y_1 & Y_2 & Y_3 & \rho \\ V'^\dagger & & & }\,. \]
 \end{tnmath}
@@ -382,7 +380,7 @@ For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
         K_{V'}(\zeta[S\leftarrow b])^\dagger,
         \label{eq:peps_selected_contraction}
     \end{align}
-    summed over endpoint-coordinate assignments $a,b$ on $S$. For three positions and $S=\{2\}$ the left-hand side is
+    summed over endpoint-coordinate assignments $a,b$ on $S$. For three positions and $S=\{2\}$ this is
     \begin{tnmath}
         \[ \tn{ V & & & \\ X_1 & E_2 & X_3 & \rho \\ V'^\dagger & & & }\,. \]
     \end{tnmath}
@@ -399,14 +397,13 @@ For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
     \leanok
     \uses{def:peps_original_corrected_term,def:peps_selected_retained_positions}
     If every $e\in S$ has an endpoint in $\mathcal A$, setting
-    \begin{align}
+    \begin{align*}
         Y_{\xi,\zeta,i}
          & :=\begin{cases}
                  E_{e_i,\xi_{g_i},\zeta_{g_i}},                       & e_i\in S,   \\
                  \ketbra{\nu_{e_i,\xi_{g_i}}}{\nu_{e_i,\zeta_{g_i}}}, & e_i\notin S
              \end{cases}
-        \label{eq:peps_partial_corrected_sources}
-    \end{align}
+    \end{align*}
     gives
     \begin{align}
         F_S(E;\rho)
@@ -491,12 +488,11 @@ For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
     \uses{def:peps_global_source_replacement,def:peps_original_corrected_term}
     In a product orthonormal basis of the physical and discarded output
     memories, define
-    \begin{align}
+    \begin{align*}
         \rho_{\mathrm{phys}}            & :=\operatorname{Tr}_{\mathrm{disc}}(M\rho M^\dagger), &
         \widehat\rho_{\mathrm{phys}}(Y) & :=\operatorname{Tr}_{\mathrm{disc}}\widehat\rho(Y),   &
         F_S^{\mathrm{phys}}(E;\rho)     & :=\operatorname{Tr}_{\mathrm{disc}}F_S(E;\rho).
-        \label{eq:peps_physical_source_replacement}
-    \end{align}
+    \end{align*}
 \end{definition}
 \begin{lemma}[The physical corrected-subset identity]
     \label{thm:peps_physical_corrected_subsets}
@@ -505,14 +501,13 @@ For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
     \leanok
     \uses{def:peps_physical_source_replacement,thm:peps_physical_first_exact_sources}
     We have $\widehat\rho_{\mathrm{phys}}(X)=\rho_{\mathrm{phys}}$ and
-    \begin{align}
+    \begin{align*}
         \widehat\rho_{\mathrm{phys}}(X+E)-\rho_{\mathrm{phys}}
-         & =\sum_{\varnothing\ne S\subseteq\mathcal E}F_S^{\mathrm{phys}}(E;\rho),
-        \label{eq:peps_physical_corrected_subsets}                                 \\
+         & =\sum_{\varnothing\ne S\subseteq\mathcal E}F_S^{\mathrm{phys}}(E;\rho),                                 \\
         \bigl\|\widehat\rho_{\mathrm{phys}}(X+E)-\rho_{\mathrm{phys}}\bigr\|_1
          & \leq\sum_{\varnothing\ne S\subseteq\mathcal E}
-        \bigl\|F_S^{\mathrm{phys}}(E;\rho)\bigr\|_1.\notag
-    \end{align}
+        \bigl\|F_S^{\mathrm{phys}}(E;\rho)\bigr\|_1.
+    \end{align*}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -549,11 +544,10 @@ For $H=H_{V,V'}$ and three source positions this is, read from below upwards,
     \uses{def:peps_actual_private_preparation}
     Under the append and owner identifications, every $y\in\mathcal H_S$
     satisfies
-    \begin{align}
-        P_\psi(y\otimes1) & =y\otimes\psi,
-        \label{eq:peps_actual_private_preparation}      \\
-        T_\xi(y\otimes1)  & =V_\xi(y\otimes\psi).\notag
-    \end{align}
+    \begin{align*}
+        P_\psi(y\otimes1) & =y\otimes\psi,      \\
+        T_\xi(y\otimes1)  & =V_\xi(y\otimes\psi).
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

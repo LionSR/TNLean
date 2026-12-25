@@ -15,24 +15,14 @@
     Let $V_i$ and $M_i$, indexed by a finite set, be finite-dimensional
     coordinate spaces, with
     $m_i=\dim M_i>0$. On the direct sum of matrix spaces, define
-    \begin{align}
-        J((X_i)_i) & =\bigl(m_i^{-1/2}X_i\otimes I_{M_i}\bigr)_i.
-    \end{align}
-    On each matrix unit this reads
-    \begin{align}
-        \ket{k}\bra{\ell}\longmapsto
-        \frac{1}{\sqrt{m_i}}\sum_{a=0}^{m_i-1}
-        \ket{k,a}\bra{\ell,a}.
-    \end{align}
-    For an irreducible representation of dimension $d_i$, the regular
-    representation has multiplicity $m_i=d_i$. Thus $J$ is precisely the
-    bond transformation used in the semi-regular bond-dimension reduction
-    of \cite[Section~7]{Schuch2010PEPS}.
-    In a fixed block $i$, the four open indices give
-    $J(X_i)_{(k,a),(\ell,b)}=m_i^{-1/2}(X_i)_{k,\ell}\delta_{a,b}$, with $V_i$ on the upper line and $M_i$ on the lower one:
+    $J((X_i)_i)=(m_i^{-1/2}X_i\otimes I_{M_i})_i$, in every block
     \begin{tnmath}
-        \[ \tn{ J(X_i) : left={k,a}, right={\ell,b} \\ } = \frac1{\sqrt{m_i}}\; \tn[left={k,a}, right={\ell,b}]{ X_i \\ - } \]
+        \[ \tn{ J(X_i) : left={k,a}, right={\ell,b} \\ } = \frac1{\sqrt{m_i}}\; \tn[left={k,a}, right={\ell,b}]{ X_i \\ - }\,. \]
     \end{tnmath}
+    For an irreducible representation of dimension $d_i$, the regular
+    representation has multiplicity $m_i=d_i$, and $J$ is the
+    bond transformation in the semi-regular bond-dimension reduction
+    of \cite[Section~7]{Schuch2010PEPS}.
 \end{definition}
 
 \begin{lemma}[The multiplicity-restoring bond isometry]%
@@ -44,10 +34,10 @@
     \leanok
     \uses{def:peps_multiplicity_bond_map}
     The map $J$ preserves the Hilbert--Schmidt inner product:
-    \begin{align}
+    \begin{align*}
         \sum_i\tr[J(X)_i^\dagger J(Y)_i]
         =\sum_i\tr[X_i^\dagger Y_i].
-    \end{align}
+    \end{align*}
     In particular, it is injective.
 \end{lemma}
 
@@ -68,14 +58,12 @@
     \leanok
     \uses{def:peps_multiplicity_bond_map}
     For any matrices $D_i$, one has
-    \begin{align}
+    \begin{align*}
         J\bigl((\sqrt{m_i}D_i)_i\bigr)
         =\bigl(D_i\otimes I_{M_i}\bigr)_i.
-    \end{align}
+    \end{align*}
     Taking $m_i=d_i$ and $D_i=D^i(gh^{-1})$ gives the two bond vectors
-    compared in \cite[Section~7]{Schuch2010PEPS}. This establishes the
-    isometry on the bond matrix spaces; the equality of complete PEPS
-    contractions after its application on all bonds is a further statement.
+    compared in \cite[Section~7]{Schuch2010PEPS}.
 \end{lemma}
 
 \begin{proof}\leanok

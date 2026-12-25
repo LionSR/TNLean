@@ -16,13 +16,11 @@
     Write $P_\rho=|G|^{-1}\sum_g\rho(g)$. There is a positive number $c$ such
     that the explicit map $J=c^{-1/2}T^*$ satisfies $JT=\sqrt c\,P_\rho$ and,
     for every $x,y\in\operatorname{ran}T$,
-    \begin{align}
+    \begin{align*}
         \langle Jx,Jy\rangle=\langle x,y\rangle.
-    \end{align}
+    \end{align*}
     Thus $J$ restricts to the support-restricted Hilbert-space isometry of
-    \cite[Observation~6.4]{Schuch2010PEPS} on the physical range, retaining the
-    positive local normalization factor without requiring surjectivity onto the
-    ambient physical space.
+    \cite[Observation~6.4]{Schuch2010PEPS} on the physical range.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -80,13 +78,12 @@
     Hilbert-space map $U:\mathcal H_{\mathrm{phys}}\to\mathcal H_0\otimes
         \mathcal H_{\mathrm{res}}$. On $\mathcal H_{\mathrm{res}}$, define the
     unnormalized and normalized surplus Bell states by
-    \begin{align}
+    \begin{align*}
         B_K(\tau)
          & =\prod_{e\in\mathcal E}\delta_{\tau_{e,+},\tau_{e,-}},
          & \Omega_K(\tau)
          & =\left(\prod_{e\in\mathcal E}|G|^{-|K(e)|/2}\right)B_K(\tau).
-        \notag
-    \end{align}
+    \end{align*}
     Here $\tau_{e,+}$ and $\tau_{e,-}$ denote the head and tail coordinates of
     $\tau$ on edge $e$, which remain distinct even when $t(e)=h(e)$.
 \end{definition}
@@ -114,15 +111,14 @@
     $\langle B_K,B_K\rangle=\prod_{e\in\mathcal E}|G|^{|K(e)|}$ and
     $\langle\Omega_K,\Omega_K\rangle=\|\Omega_K\|^2=1$, and factors over all
     individual surplus bonds $(e,k)$ ($e\in\mathcal E$, $k\in K(e)$) as
-    \begin{align}
+    \begin{align*}
         B_K(\tau)
          & =\prod_{e\in\mathcal E}\prod_{k\in K(e)}
         \delta_{\tau_{e,+,k},\tau_{e,-,k}},
          & \Omega_K(\tau)
          & =\prod_{e\in\mathcal E}\prod_{k\in K(e)}
         \Omega_{|G|}\bigl(\tau_{e,+,k},\tau_{e,-,k}\bigr).
-        \notag
-    \end{align}
+    \end{align*}
     For any edge-dependent closure family $h:\mathcal E\to G$, let
     $\Psi_{K,h}$ be the canonical averaging network with simultaneous regular
     edge insertions $M^{(e)}_{h_e}$ and let $\Psi_{0,h}$ be the
@@ -201,13 +197,12 @@
     arbitrary vertex-dependent finite physical alphabets $P_v$ and positive
     constants $c_v>0$, define the local normalized adjoints and global physical
     disentangler by
-    \begin{align}
+    \begin{align*}
         (J_v)_{\alpha,s}
          & =c_v^{-1/2}\overline{A_v(\alpha,s)},
          & \mathcal D
          & =U\left(\bigotimes_{v\in\mathcal V}J_v\right).
-        \notag
-    \end{align}
+    \end{align*}
 \end{definition}
 
 \begin{theorem}[Physical Bell separation on directed multigraphs with edge closures]%
@@ -240,18 +235,14 @@
         \Psi_{0,h}\otimes\Omega_K.
         \label{eq:peps_multigraph_physical_sep}
     \end{align}
-    Neither $c_v$, $I$, nor the unit Bell product $\Omega_K$ depends on $h$,
-    and no ambient surjectivity, uniformity, or graph-simplicity hypothesis is
-    required. For one surplus element on every edge, two bonds between neighbours become one bond and a separate Bell
-    pair:
+    Neither $c_v$, $I$, nor the unit Bell product $\Omega_K$ depends on $h$.
+    For one surplus element on every edge,
     \begin{tnmath}
         \[ \graph[gap=2.4]{ \wire (.55,y+.05), (3.45,y+.05) \for y=1..2 \\ \wire (.55,y-.05), (3.45,y-.05) \for y=1..2 \\ \wire (x+.05,.55), (x+.05,2.45) \for x=1..3 \\ \wire (x-.05,.55), (x-.05,2.45) \for x=1..3 \\ \sites{3}{2} }
             \;\longrightarrow\;
             \graph[gap=2.4]{ \wire (.55,y), (3.45,y) \for y=1..2 \\ \wire (x,.55), (x,2.45) \for x=1..3 \\ \sites{3}{2} \\ \wire (x+.3,y+.13), (x+.7,y+.13) : blue \for x=1..2, y=1..2 \\ : dot, blue \at (x+.3,y+.13) \for x=1..2, y=1..2 \\ : dot, blue \at (x+.7,y+.13) \for x=1..2, y=1..2 \\ \wire (x+.13,1.3), (x+.13,1.7) : blue \for x=1..3 \\ : dot, blue \at (x+.13,1.3) \for x=1..3 \\ : dot, blue \at (x+.13,1.7) \for x=1..3 } \]
     \end{tnmath}
-    This formalizes \cite[Observations~6.4--6.5]{Schuch2010PEPS} for
-    arbitrary finite directed multigraphs, edge-dependent surplus families, and
-    simultaneous edge closures.
+    See \cite[Observations~6.4--6.5]{Schuch2010PEPS}.
 \end{theorem}
 
 \begin{proof}\leanok
@@ -294,11 +285,10 @@
     $y=\sum_i z_i\Psi_{0,h^{(i)}}$ satisfy $Ix=R\,y\otimes\Omega_K$ and
     $x\neq0\iff y\neq0$; whenever $x\neq0$ (equivalently $y\neq0$), the
     normalized vectors also satisfy
-    \begin{align}
+    \begin{align*}
         I\left(\frac{x}{\|x\|}\right)
         =\frac{y}{\|y\|}\otimes\Omega_K.
-        \notag
-    \end{align}
+    \end{align*}
 \end{corollary}
 
 \begin{proof}\leanok
@@ -311,11 +301,7 @@
     Theorem~\ref{thm:peps_regular_multigraph_physical_blocking}.
 \end{proof}
 
-Theorem~\ref{thm:peps_regular_multigraph_physical_blocking} and
-Corollary~\ref{cor:peps_regular_multigraph_coherent} lift the uniform-surplus,
-simple-graph, and untwisted restrictions of the regular physical bond-separation
-step in \cite[Observations~6.4--6.5]{Schuch2010PEPS}, resolving the scope
-restrictions recorded in \cite{gap:scp10_general_group_physical_blocking}. The
-separate geometric $2\times2$ lattice reblocking and identification with the
+On the scope of these statements see \cite{gap:scp10_general_group_physical_blocking}. The
+geometric $2\times2$ lattice reblocking and the
 original coarse tensor of \cite[Observation~6.6]{Schuch2010PEPS} are treated in
 the sections that follow.

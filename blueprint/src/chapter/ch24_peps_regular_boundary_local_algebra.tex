@@ -6,11 +6,9 @@
     \tndeclare{A}{gate, blue, up[heavy], down[heavy]}
 \end{tntensors}
 
-The invariant boundary of \cite[Theorem~6.9]{Schuch2010PEPS},
-local source lines 2043--2076, imposes a constraint on which
-operators on the original boundary legs can act on its support.
-The following auxiliary classification concerns that constraint.
-It gives no estimate on the spatial decay of a boundary Hamiltonian.
+Which operators on the original boundary legs act on the invariant
+boundary of \cite[Theorem~6.9]{Schuch2010PEPS},
+local source lines 2043--2076?
 
 \begin{lemma}[The local algebra compatible with invariant support]%
     \label{thm:peps_regular_boundary_local_algebra}
@@ -29,14 +27,10 @@ It gives no estimate on the spatial decay of a boundary Hamiltonian.
     \begin{enumerate}
         \item $A\otimes I$ preserves the invariant subspace of
               $L_I\otimes L_J$;
-        \item $A L_I(g)=L_I(g)A$ for every $g\in G$;
+        \item \tninline{\tn{ A \\ L_I(g) } = \tn{ L_I(g) \\ A }} for every $g\in G$;
         \item $A(ga,gc)=A(a,c)$ for every $g\in G$ and $a,c\in G^I$.
     \end{enumerate}
-    Self-adjointness of $A$ is not required. The second condition is
-    \begin{tnmath}
-        \[ \tn{ A \\ L_I(g) } = \tn{ L_I(g) \\ A }\qquad(g\in G). \]
-    \end{tnmath}
-    These local algebras concern the regular invariant boundary; see
+    The boundary is regular; see
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 

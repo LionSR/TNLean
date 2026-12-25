@@ -15,15 +15,13 @@
     operators leaves every exterior site tensor unchanged. If the original
     sites are invariant under simultaneous regular translation, every
     tree-cycle assignment $\omega$ satisfies
-    \begin{align}
+    \begin{align*}
         A_R(\omega;u;\theta)
         =A_R(\omega;1;\mathcal B_u\theta),
-    \end{align}
+    \end{align*}
     where $\mathcal B_u$ is the native boundary action for the identity
     vertex gauge. It depends on $u$ but not on $\omega$. Here a graph on $R$
-    specifies which internal bonds carry the cycle assignment; a spanning-tree
-    hypothesis is unnecessary for these identities. These are the shared
-    contraction facts in the operations of
+    specifies which internal bonds carry the cycle assignment. See
     \cite[Theorems~6.16--6.17]{Schuch2010PEPS}.
 \end{lemma}
 
@@ -52,9 +50,9 @@
     $e_0,e_1$ and identity on every other internal bond.
     There is one physical unitary $W$ on $R$ whose extension
     $\widehat W=W\otimes I_{R^c}$ is unitary on the whole system and satisfies
-    \begin{align}
+    \begin{align*}
         \widehat W\Psi(u_g,b)=\Psi(u'_g,b)
-    \end{align}
+    \end{align*}
     for every $g\in G$ and every common family $b$ of complementary site
     coefficients. Here both vectors are the finite graph contractions,
     using the inserted original sites in $R$ and $b$ outside $R$.
@@ -64,28 +62,21 @@
     exterior and crossing bonds, retain $u$ on those bonds and prescribe
     $u_g$, respectively $u'_g$, on internal bonds. Denote the resulting
     assignments by $\widetilde u_g$ and $\widetilde u'_g$. Then
-    \begin{align}
+    \begin{align*}
         \widehat W\Psi(\widetilde u_g)
         =\Psi(\widetilde u'_g)
         \qquad (g\in G).
-    \end{align}
-    The unitary is chosen before both $g$ and the common exterior data.
-    Crossing operators need not be trivial, and no contraction or Gram
-    identity is a hypothesis. Linearity therefore permits coherent
-    superpositions of flux labels.
-    This is the global contraction consequence of the auxiliary two-cycle
-    operation for \cite[Theorem~6.16]{Schuch2010PEPS}. Its six-vertex torus instance is
+    \end{align*}
+    The unitary is chosen before both $g$ and the common exterior data, so
+    it also acts on coherent superpositions of flux labels. See
+    \cite[Theorem~6.16]{Schuch2010PEPS}. Its six-vertex torus instance is
     Theorem~\ref{thm:peps_torus_translated_global_flux_move}.
 \end{lemma}
 
 \begin{proof}\leanok
-    We extend the regional unitary by the complementary identity and pass
-    it through the physical configuration partition. Kronecker products
-    and reindexing preserve unitarity. For fixed complementary spins, its
-    action is the regional matrix action.
-    The cut formula writes $\Psi$ as $\Psi_R$ and $\Psi_{R^c}$ contracted over the crossing configuration $\theta$.
-    Applying the all-boundary-column identity to the first factor while keeping the arbitrary common second factor
-    gives the global equality:
+    Cut $\Psi$ into $\Psi_R$ and $\Psi_{R^c}$. For the unitary $W$ of
+    Lemma~\ref{thm:peps_regular_two_cycle_physical_flux_move}, which acts on every
+    boundary column,
     \begin{tnmath}
         \[ \tn{ W : up[heavy] & & | : heavy \\ \Psi_R(u_g) : up[heavy] & - : heavy & \Psi_{R^c} : up[heavy] }
             = \tn{ \Psi_R(u'_g) : up[heavy] & - : heavy & \Psi_{R^c} : up[heavy] }\,. \]

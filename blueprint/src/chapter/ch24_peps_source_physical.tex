@@ -56,15 +56,9 @@ traces are used.
     \leanok
     For words $V:H\to K$ and $W:H'\to K$ with output identification $J$ and
     finite orthonormal bases $(e_i)$ of $H$ and $(e'_j)$ of $H'$, define
-    $O:H\to H'$ and its matrix by
-    \begin{align}
-        \langle t,Os\rangle & =\langle C_{y,W}t,C_{x,V}s\rangle,      &
-        O_{ji}              & =\langle C_{y,W}e'_j,C_{x,V}e_i\rangle,
-        \label{eq:peps_physical_gram}
-    \end{align}
-    that is, with the line of $D$ on the left and the output identification $J$ included in $V$ and $W$,
+    $O:H\to H'$, with matrix $O_{ji}=\langle C_{y,W}e'_j,C_{x,V}e_i\rangle$, by, with the line of $D$ on the left and $J$ included in $V$ and $W$,
     \begin{tnmath}
-        \[ O = C_{y,W}^\dagger C_{x,V} = \tn[up=H',down=H]{ W^\dagger : up=none, up_1 & \\ | & |y\rangle : up, left=none, right=none \\ | & \langle x| : down, left=none, right=none \\ V : down=none, down_1 & }\,. \]
+        \begin{equation} O = C_{y,W}^\dagger C_{x,V} = \tn[up=H',down=H]{ W^\dagger : up=none, up_1 & \\ | & |y\rangle : up, left=none, right=none \\ | & \langle x| : down, left=none, right=none \\ V : down=none, down_1 & }\,. \label{eq:peps_physical_gram} \end{equation}
     \end{tnmath}
 \end{definition}
 
@@ -137,10 +131,9 @@ traces are used.
     \uses{def:peps_physical_frames,thm:peps_physical_component_contraction,thm:peps_exterior_contraction}
     For allowed $V,W$, the matrices in (\ref{eq:peps_physical_frames}) satisfy
     $\|A_{x,V,F}\|,\|O\|,\|K_{V,F}\|\le 1$, and for any rectangular $Z$,
-    \begin{align}
+    \begin{align*}
         \|\operatorname{tr}_{D}(K_{V,F}ZK_{W,F'}^\dagger)\|_1\leq\|Z\|_1.
-        \label{eq:peps_physical_frame_contraction}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -174,10 +167,9 @@ traces are used.
     For any $z_{il}\in\C$, tracing out $D$ in
     $\sum_{i,l}z_{il}|\psi_i\rangle\langle\phi_l|$ yields the matrix
     $W:T\leftarrow U$ with entries
-    \begin{align}
+    \begin{align*}
         W_{tu}=\sqrt{\tau_t}\sqrt{\tau'_u}\sum_{i,l}z_{il}O_{(l,u),(i,t)}
-        \label{eq:peps_weighted_physical_source_identity}
-    \end{align}
+    \end{align*}
     (equal to $\sqrt{\tau_t\tau'_u}\sum_{i,l}z_{il}O_{(l,u),(i,t)}$ when
     $\tau_t,\tau'_u\ge 0$).
 \end{lemma}
@@ -197,15 +189,13 @@ traces are used.
     \uses{def:peps_schmidt_physical_vector}
     For an exterior word $V':H_E\to K_E$, output identification
     $J':K_E\simeq\C^Y\otimes D'$, and isometry $G:\C^T\to H_E$, define
-    \begin{align}
-        \Psi_i & =\sum_t\sqrt{\tau_t}\,(JVF|i,t\rangle)\otimes(J'V'G|t\rangle), &
-        M(z)   & =\operatorname{tr}_{D\otimes D'}
-        \sum_{i,l}z_{il}|\Psi_i\rangle\langle\Phi_l|,
-        \label{eq:peps_separated_physical_density}
-    \end{align}
-    that is, with the output identifications and the frames included in the words and the sums over $t$ and $u$ on the bent lines,
+    \begin{align*}
+        \Psi_i & =\sum_t\sqrt{\tau_t}\,(JVF|i,t\rangle)\otimes(J'V'G|t\rangle),
+    \end{align*}
+    and, with the output identifications and the frames included in the words and the sums over $t$ and $u$ on the bent lines,
     \begin{tnmath}
-        \[ M(z) = \tn[trace=y_{1,4}, up={X,Y},down={X,Y}]{ V & & V' : down_2=none & \\ | & \sqrt\tau & | & \\ z & \cup & & \\ | & \cap & & \\ | & \sqrt{\tau'} & | & \\ W^\dagger & & W'^\dagger : up_2=none & }\,, \]
+        \begin{equation} M(z) =\operatorname{tr}_{D\otimes D'}
+            \sum_{i,l}z_{il}|\Psi_i\rangle\langle\Phi_l| = \tn[trace=y_{1,4}, up={X,Y},down={X,Y}]{ V & & V' : down_2=none & \\ | & \sqrt\tau & | & \\ z & \cup & & \\ | & \cap & & \\ | & \sqrt{\tau'} & | & \\ W^\dagger & & W'^\dagger : up_2=none & }\,, \label{eq:peps_separated_physical_density} \end{equation}
     \end{tnmath}
     where $\Phi_l$ is defined analogously from a bra word $W'$, frame $G'$, and
     weights $\tau'_u$, and physical coordinates $X\times Y$ precede discard
@@ -250,10 +240,9 @@ traces are used.
         \label{eq:peps_diagonal_covariance}
     \end{align}
     then for all $x,y\in X$,
-    \begin{align}
+    \begin{align*}
         \mathbb E\|M(z)_{xy}\|_1\leq\sqrt\kappa.
-        \label{eq:peps_weighted_physical_source_bound}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -307,12 +296,11 @@ traces are used.
     \leanok
     For prepared words with linear maps $T,T'$ and matrices $K_T,K_{T'}$ in
     finite orthonormal bases, and any input vectors $\psi,\phi$,
-    \begin{align}
+    \begin{align*}
         K_T[\psi] & =[T\psi],                      &
         K_T|\psi\rangle\langle\phi|K_{T'}^\dagger
                   & =|T\psi\rangle\langle T'\phi|.
-        \label{eq:peps_prepared_vector_density}
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
@@ -403,10 +391,9 @@ traces are used.
     For $k>0$, nonnegative representing source weights and frames, any linear map
     $L$ between finite matrix spaces, and any $\rho$, if $\mathcal A$ meets $S$,
     then
-    \begin{align}
+    \begin{align*}
         \omega\longmapsto\|L(F_S(\Delta(\omega))(\rho))\|_1
-        \label{eq:peps_actual_physical_integrability}
-    \end{align}
+    \end{align*}
     is integrable; in particular,
     $\|\operatorname{tr}_{\mathrm{disc}}F_S(\Delta(\omega))(\rho)\|_1$ is
     integrable.

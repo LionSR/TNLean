@@ -2,8 +2,7 @@
 \label{sec:area_law_template_cut_boundary}
 
 Let $\Lambda\subset\mathbb Z^2$ be any finite induced domain, $A\subseteq\Lambda$,
-and $Z$ the endpoints of its unordered crossing edges. No connectedness
-assumption is imposed on $\Lambda$ or $A$.
+and $Z$ the endpoints of its unordered crossing edges.
 
 \begin{lemma}[Comparison with the ambient boundary]
     \label{thm:area_law_physical_ambient_boundary}
@@ -60,11 +59,11 @@ assumption is imposed on $\Lambda$ or $A$.
     \uses{thm:area_law_physical_ambient_boundary,thm:area_law_template_dilation_separation,lem:area_law_template_ambient_boundary}
     Let $T$ be a template separated from the cut, with $C_{\rm tpl}\ge24$
     and $D_0\ge1$. For every $0\le j\le s_0$,
-    \begin{align}
+    \begin{align*}
         |\partial_\Lambda(A\cap T_j)|             & \le4n, \\
         |\partial_\Lambda(A\cap T)|               & \le4n, \\
         |\partial_\Lambda(A\cap(T_j\setminus T))| & \le8n.
-    \end{align}
+    \end{align*}
     These are the physical edge estimates in
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
@@ -73,10 +72,10 @@ assumption is imposed on $\Lambda$ or $A$.
     The preceding separation estimate excludes cut endpoints from $T_j$
     and its shell. By Lemma~\ref{thm:area_law_physical_ambient_boundary}
     and Lemma~\ref{lem:area_law_template_ambient_boundary},
-    \begin{align}
+    \begin{align*}
         |\partial_\Lambda(A\cap T_j)|             & \le|\partial T_j|\le4n,             \\
         |\partial_\Lambda(A\cap(T_j\setminus T))| & \le|\partial(T_j\setminus T)|\le8n.
-    \end{align}
+    \end{align*}
     The core is the case $j=0$.
     The manuscript fixes $D_0>2R+10$, which implies $D_0\ge1$ for $R\ge0$.
 \end{proof}
@@ -94,17 +93,17 @@ assumption is imposed on $\Lambda$ or $A$.
     \uses{def:area_law_template,def:area_law_lattice_dyadic_square,def:area_law_cell_counts}
     Suppose $\operatorname{dist}_\infty(T,Z)>4D_0s_0$.
     For every $j\ge0$, $p\in T_j$, and $z\in Z$,
-    \begin{align}
+    \begin{align*}
         \|p-z\|_\infty>4D_0s_0-j.
-    \end{align}
+    \end{align*}
     If $D_0\ge1$, $j\le s_0$, and $u\le s_0$, this distance exceeds $D_0u$.
     In particular, if $C_{k,c}\subseteq T_j$ and $2^k\le s_0$, every site
     of $C_{k,c}$ has distance greater than $D_0 2^k$ from every endpoint
     of a physical crossing edge. The square is exactly the product of
     integer intervals
-    \begin{align}
+    \begin{align*}
         [2^kc_1,2^kc_1+2^k-1]\times[2^kc_2,2^kc_2+2^k-1],
-    \end{align}
+    \end{align*}
     each of which has $2^k$ sites. This is the strict-clearance step in
     \cite[Lemma~9.4]{OpenAI2026AreaLaw}.
 \end{lemma}
@@ -129,19 +128,17 @@ assumption is imposed on $\Lambda$ or $A$.
     $T_L=T+[-L,L]^2_{\mathbb Z}$. Suppose
     $\|t-z\|_\infty>L+R$ for every $t\in T$ and every endpoint
     $z$ of a physical crossing edge of $A$. Then
-    \begin{align}
+    \begin{align*}
         N_R^\Lambda(A\cap T_L)\subseteq A\cap T_{L+R}.
-    \end{align}
+    \end{align*}
     Each site is a unit square. For a rectangle $T$ (red) of $3\times2$ sites, $L=1$ and $R=2$, the set $T_L$ is red and blue, the sites added by
     $N_R^\Lambda$ are orange, $T_{L+R}$ is the large rectangle, and the heavy line is the cut:
     \begin{tnmath}
         \[ \graph[gap=.9]{ : face, orange \face (x,y)..(x+1,y+1) \for x=-3..5, y=-3..4 \where max(-1-x,0,x-3)+max(-1-y,0,y-2)<3 and max(-1-x,0,x-3)+max(-1-y,0,y-2)>0 \\ : face, blue \face (x,y)..(x+1,y+1) \for x=-1..3, y=-1..2 \where x<0 or x>2 or y<0 or y>1 \\ : face, red \face (x,y)..(x+1,y+1) \for x=0..2, y=0..1 \\
             \wire (-3,-3)..(6,5) \\ \wire (7,-3.5), (7,5.5) : heavy \\ A : note, left \on (-3.2,1) \\ "$\Lambda\setminus A$" : note, right \on (7.4,1) \\ L+R : span, below, pad=0 \on (3,-3)..(6,-3) \\ L : span, above, pad=0 \on (-1,5)..(0,5) \\ R : span, above, pad=0 \on (4,5)..(6,5) } \]
     \end{tnmath}
-    The statement includes empty targets and disconnected domains. This is
-    the cut-exclusion step in the proof of
-    \cite[Theorem~1.1]{OpenAI2026AreaLaw}; separation from the earlier
-    members of a family is a further geometric condition.
+    This is the cut-exclusion step in the proof of
+    \cite[Theorem~1.1]{OpenAI2026AreaLaw}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:al_scan_ambient_rows}

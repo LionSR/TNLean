@@ -1,14 +1,10 @@
 \section{Gram operators of connected regular regions}%
 \label{sec:peps_regular_region_gram}
 
-
 \begin{tntensors}
+    \tndeclare{a_{v},a_{v'}}{mps, gray}
     \tndefine{\tree}{ \wire (1,1), (4,1) : heavy \\ \wire (x,1), (x,3) : heavy \for x=1..4 }
 \end{tntensors}
-
-This section computes the Gram operator of the open tensor of a connected
-region with regular bonds, and introduces coordinates on its bond labels
-adapted to a spanning tree of the region.
 
 \begin{lemma}[Expansion of the Gram matrix of a region]%
     \label{thm:peps_open_region_gram_expansion}
@@ -21,16 +17,17 @@ adapted to a spanning tree of the region.
     For any finite region $R$, the entry $(\mu,\nu)$ of
     $T_R^\dagger T_R$ is the sum over pairs of incident-edge assignments
     with crossing labels $\mu,\nu$ of
-    \begin{align}
+    \begin{align*}
         \prod_{v\in R}\sum_s
         \overline{a_v(\eta|_{E_v};s)}a_v(\theta|_{E_v};s).
-    \end{align}
-    This identity requires no isometry assumption.
+    \end{align*}
 \end{lemma}
 \begin{proof}\leanok
-    Expanding both copies of the region tensor, interchanging the finite
-    sums, and distributing the independent physical sums over the
-    vertices turns each factor into the corresponding site Gram kernel.
+    Only the physical leg joins the two copies of a site; for a region of
+    two sites,
+    \begin{tnmath}
+        \[ (T_R^\dagger T_R)(\mu,\nu)=\tn{ \bar a_{v} : left[heavy]=\mu & \bar a_{v'} : right[heavy]=\mu \\ a_{v} : left[heavy]=\nu & a_{v'} : right[heavy]=\nu }\,. \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Synchronization of vertex labels in a connected region]%
@@ -78,11 +75,11 @@ adapted to a spanning tree of the region.
     and $I_R$ internal edges. Suppose the local Gram kernels are
     $A_v^\dagger A_v=c_vP_v$. For unnormalized regular bonds and
     no inserted bond operators, the open-region tensor satisfies
-    \begin{align}
+    \begin{align*}
         T_R^\dagger T_R=\kappa_R P_{\partial R},\qquad
         \kappa_R=\left(\prod_{v\in R}c_v\right)
         \frac{|G|^{I_R+1}}{|G|^{V_R}}.
-    \end{align}
+    \end{align*}
     The boundary may be empty. In particular, positive local Gram
     factors give an isometry on the invariant boundary space after
     dividing by $\sqrt{\kappa_R}$, also when the region contains cycles.
@@ -112,10 +109,10 @@ adapted to a spanning tree of the region.
     \leanok
     \uses{thm:peps_connected_regular_region_gram}
     In a nonempty connected region, $V_R\leq I_R+1$. Thus
-    \begin{align}
+    \begin{align*}
         \frac{|G|^{I_R+1}}{|G|^{V_R}}
         =|G|^{I_R+1-V_R}.
-    \end{align}
+    \end{align*}
     The exponent is the cycle rank. For a tree it vanishes, so that
     the region Gram factor is just the product of the local factors.
 \end{lemma}
@@ -140,12 +137,10 @@ adapted to a spanning tree of the region.
     isometry alone. If a unitary $U$ on the canonical half-edge coordinate space
     satisfies $UP=PU$, then there is a unitary $W$ on the original
     physical region satisfying
-    \begin{align}
+    \begin{align*}
         WT & =TU.
-    \end{align}
-    No surjectivity of the site maps is required. This auxiliary
-    form of physical accessibility extends the operation to any unused
-    physical directions; compare \cite[Lemma~6.3 and \S6.2]{Schuch2010PEPS}.
+    \end{align*}
+    Compare \cite[Lemma~6.3 and \S6.2]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_site_gram}
@@ -153,9 +148,9 @@ adapted to a spanning tree of the region.
     Products and adjoints of the product physical maps are computed
     site by site, so $T^\dagger T=cP$, where $c=\prod_{v\in R}c_v$.
     Hence
-    \begin{align}
+    \begin{align*}
         (TU)^\dagger(TU) & =cU^\dagger PU=cP=T^\dagger T.
-    \end{align}
+    \end{align*}
     Equal Gram matrices define an isometry between the two ranges,
     which extends to a unitary on the finite-dimensional physical space.
 \end{proof}
@@ -241,7 +236,7 @@ adapted to a spanning tree of the region.
         \mathbf 1_{\{z=1\}}.
         \label{eq:peps_region_projector_coordinates}
     \end{align}
-    No nonempty-boundary assumption is required. This is the coefficient form of the regular
+    The boundary may be empty. This is the regular
     blocking construction of \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
@@ -271,10 +266,10 @@ adapted to a spanning tree of the region.
     connected graph. The open-region map $T_R$ is $G$-isometric for
     simultaneous regular translation on the crossing bonds. Its derived
     positive factor is
-    \begin{align}
+    \begin{align*}
         c_R=\left(\prod_{v\in R}c_v\right)
         |G|^{I_R+1-|R|},
-    \end{align}
+    \end{align*}
     where $I_R$ is the number of internal edges. This includes blocks with
     internal cycles and blocks with no crossing bonds. It is the
     finite-region form of the stability and blocking argument in
@@ -300,10 +295,8 @@ adapted to a spanning tree of the region.
     are $G$-injective for the simultaneous regular action on their
     incident legs. Then the open tensor of $R$ is $G$-injective
     for the simultaneous regular action on its crossing legs.
-    Internal cycles and an empty boundary are allowed.
-    This is the regular-representation connected-region consequence of
-    \cite[Lemma~5.2 and the following observation]{Schuch2010PEPS};
-    the argument does not assume local isometry.
+    Internal cycles and an empty boundary are allowed. See
+    \cite[Lemma~5.2 and the following observation]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:peps_regular_region_projector_coordinates,thm:peps_regular_open_region_accessibility}
@@ -343,8 +336,8 @@ adapted to a spanning tree of the region.
     edge $e=(s,t)$. There is a unique vertex gauge $k$ with $k_o=1$
     and $k_tk_s^{-1}=u_e$ on $T$. The internal residual operators
     $\omega_e=k_t^{-1}u_ek_s$ therefore equal the identity on $T$;
-    their values on the remaining internal edges are unrestricted. For a region of three rows of four sites, with the
-    tree in thick lines, the root as a red dot and the group operators as orange dots,
+    their values on the remaining internal edges are unrestricted. With the
+    tree in thick lines, the root red, and $u_e$ before and $\omega_e$ after on the points,
     \begin{tnmath}
         \[ \tn[lattice, gap=1.3]{ : site, dot, gray, label=none \for x=1..4, y=1..3 \\ : site, dot, red, label=none \at (1,1) \\ \tree \\ : matrix, dot, orange, label=none \at (x+.5,y) \for x=1..3, y=1..3 \\ : matrix, dot, orange, label=none \at (x,y+.5) \for x=1..4, y=1..2 }
             \quad\longrightarrow\quad
@@ -372,8 +365,7 @@ adapted to a spanning tree of the region.
     tail label unchanged, then
     $D_{\widetilde u}(\widetilde\eta)_{v,e}
         =K_v^{-1}D_u(\eta)_{v,e}$.
-    These are group-coordinate identities associated with the reversible
-    regular blocking operations in \cite[\S6.2--6.3]{Schuch2010PEPS}.
+    See \cite[\S6.2--6.3]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_regular_region_coordinates,def:peps_regular_twisted_region}

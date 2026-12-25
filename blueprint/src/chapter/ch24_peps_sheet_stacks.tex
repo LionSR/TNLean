@@ -6,10 +6,7 @@ and the copies of $\Omega$ not yet in use. Every copy of $\Omega$, including the
 main copy at the root, is initialized privately at its future owner, and the
 reference vector at every stage is the tensor product of the reference vectors
 of the encoded frames of the sheets, every factor of norm at most one
-(\texttt{06-geometry.tex}, lines 653--681). This section collects the
-bookkeeping of this memory: the initial private maps, the reorderings of the
-sheets, the changes that leave a frame unchanged, and the norm of the reference
-vector. The initialization assumes that the product of the reference vectors of the
+(\texttt{06-geometry.tex}, lines 653--681). The initialization assumes that the product of the reference vectors of the
 frames of each party has norm one; for the raw frames of the initial memory, which have
 no holes, this is the normalization of $\Omega$.
 
@@ -30,10 +27,10 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_sheet_stack}
     For any permutation $\mathcal F'_1,\dots,\mathcal F'_m$ of $\mathcal F_1,\dots,\mathcal F_m$, a word of tensor-factor exchanges (with $0$ nonprivate gates as an original circuit) maps the sheet memory of $\mathcal F_1,\dots,\mathcal F_m,\ell$ to that of $\mathcal F'_1,\dots,\mathcal F'_m,\ell$ and sends
-    \begin{align}
+    \begin{align*}
         \Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi
-         & \mapsto \Omega_{\mathcal F'_1}\otimes\cdots\otimes\Omega_{\mathcal F'_m}\otimes\xi \quad (\forall \xi). \notag
-    \end{align}
+         & \mapsto \Omega_{\mathcal F'_1}\otimes\cdots\otimes\Omega_{\mathcal F'_m}\otimes\xi \quad (\forall \xi).
+    \end{align*}
     In particular, an auxiliary sheet can be moved adjacent to the main sheet before a lens exchange.
 \end{lemma}
 
@@ -78,9 +75,7 @@ no holes, this is the normalization of $\Omega$.
 \end{lemma}
 
 \begin{proof}\leanok
-    No site lies in $\varnothing$, so no owner changes. The empty circuit acts as the
-    identity on the registers of the frame, so it takes $\Omega_{\mathcal F}$ to itself
-    without any gate.
+    No site lies in $\varnothing$, so no owner changes.
 \end{proof}
 
 \begin{lemma}[The norm of the reference vector of several sheets]
@@ -90,11 +85,11 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_sheet_stack,thm:peps_frame_norm}
     If $\lVert\Omega\rVert=1$ and the $r$ total holes across $\mathcal F_1,\dots,\mathcal F_m$ each satisfy $\lVert(\id-P)\Omega\rVert\le\varepsilon$, then
-    \begin{align}
+    \begin{align*}
         (1-r\varepsilon)\lVert\xi\rVert
          & \le\lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes
-        \Omega_{\mathcal F_m}\otimes\xi\rVert\le\lVert\xi\rVert. \notag
-    \end{align}
+        \Omega_{\mathcal F_m}\otimes\xi\rVert\le\lVert\xi\rVert.
+    \end{align*}
     In particular, for $\varepsilon=L^{-60}$, $r\le CL^3$, and $\lVert\xi\rVert=1$, the norm lies in $[1-CL^{-57},1]$. Here $r\le CL^3$ is assumed as a hypothesis (in the source it bounds the frozen auxiliary holes; \texttt{06-geometry.tex}, lines 653--656 and 674--678).
 \end{lemma}
 
@@ -130,9 +125,9 @@ no holes, this is the normalization of $\Omega$.
     \leanok
     \uses{def:peps_final_regrouping,def:peps_dyadic_protocol}
     The final regrouping (Definition~\ref{def:peps_final_regrouping}) has $0$ nonprivate gates. If $\mathcal M$ has injective raw owner and empty physical outer sample at every hole, and the physical dimension is $q$ at site parties and $1$ elsewhere, then for any $\Omega$ and idle vector $\xi$ the regrouped reference vector $\Omega_{\mathcal M}\otimes\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi$ has physical-private coordinates $\Omega\otimes\Xi$ with
-    \begin{align}
-        \lVert\Xi\rVert & = \lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi\rVert. \notag
-    \end{align}
+    \begin{align*}
+        \lVert\Xi\rVert & = \lVert\Omega_{\mathcal F_1}\otimes\cdots\otimes\Omega_{\mathcal F_m}\otimes\xi\rVert.
+    \end{align*}
     If $\lVert\Omega\rVert=\lVert\xi\rVert=1$ and the $r\le CL^3$ holes of $\mathcal F_1,\dots,\mathcal F_m$ satisfy $\lVert(\id-P)\Omega\rVert\le L^{-60}$, then $1-CL^{-57}\le\lVert\Xi\rVert\le1$ and the protocol readout (Definition~\ref{def:peps_dyadic_protocol}) is $\Omega\otimes\Xi$ (\texttt{06-geometry.tex}, lines 43--51 and 669--681).
 \end{lemma}
 
@@ -397,7 +392,7 @@ no holes, this is the normalization of $\Omega$.
         TNLean.PEPS.Approximation.resize_hasSourceBoundedChange_of_le}
     \leanok
     \uses{def:peps_protocol_level_frame,thm:peps_protocol_constants,def:peps_dyadic_protocol_parties,thm:peps_protocol_event_segments,def:peps_dyadic_hierarchy,def:peps_adaptive_patch_constraint,thm:peps_dyadic_direct_repainting_constants,def:peps_circuit_source_bound,def:peps_sheet_stack}
-    Let $2\le L\le 2^k$, $q\ge1$, $\lVert\Omega\rVert=1$, protocol constants $(K_0,\epsilon_0,\nu,a,D,B_0)$ as in Lemma~\ref{thm:peps_protocol_constants} with patch bound $b$, and let $P$ be an adaptive patch supply for $\Omega$ with parameters $(B_0,C,c,60,L)$. Fix a label rank, reference party map, spectator frames, and integers $C'\ge\max(C,1)$, $c'\ge c$. Then $t=D\log L$ and $h_n=\epsilon_0\min(n,t)$ satisfy $0<h_n\le B_0\log L$ for all $n>0$, and with
+    Let $2\le L\le 2^k$, $q\ge1$, $\lVert\Omega\rVert=1$, protocol constants $(K_0,\epsilon_0,\nu,a,D,B_0)$ as in Lemma~\ref{thm:peps_protocol_constants} with patch bound $b$, and let $P$ be an adaptive patch supply for $\Omega$ with parameters $(B_0,C,c,60,L)$. Fix a label rank, reference party map, spectator frames, and integers $C'\ge\max(C,1)$, $c'\ge c$. Then $t=D\log L$ and $h_n=\epsilon_0\min(n,t)$ satisfy $0<h_n\le B_0\log L$ for all $n>0$. Put
     \begin{align}
         K_{\mathrm{rw}} & =(C'+1)^{3b}
         \bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}
@@ -422,8 +417,7 @@ no holes, this is the normalization of $\Omega$.
     end of the pass to level $2^j$, give the holes radius $h_n$ at points of $A$ and
     radius $h_{2n}$ elsewhere. Replace $A$ by $A\cup\{z_J\}$, where $z_J$ is the corner
     of $J$. This change has the stated bounds with the same spectators and uses only
-    participants used by the resize. No direct-repainting ratio condition is required
-    for this resize assertion. If the two radii agree, or the corner is not a true
+    participants used by the resize. If the two radii agree, or the corner is not a true
     vertex, the frame is unchanged. The root-level guide has no true vertex.
     If $Q_J$ is the junction index, its chosen offset $\delta_J$ belongs
     to $\{-1,0,1\}^2$, and $\delta_J+Q_J-(1,1)$ indexes a block inside the root
@@ -522,11 +516,10 @@ no holes, this is the normalization of $\Omega$.
     Lemma~\ref{thm:peps_protocol_constants}. The protocol constants and $L\ge2$
     give $t>0$ and $\epsilon_0t\le B_0\log L$. Let $C',c',k'\in\N$ with
     $C\le C'$, $1\le C'$ and $c\le c'$, and set
-    \begin{align}
+    \begin{align*}
         K & =(C'+1)^{3b}\bigl(16b^2(C'+1)^{6b}+1\bigr)^{2b}
         L^{3bc'+4b(3bc'+30)}.
-        \label{eq:peps_protocol_rewrite_bound}
-    \end{align}
+    \end{align*}
     Let the memory before each event be the main frame followed by one frame for
     each auxiliary sheet of the schedule, frozen if its repainting is done and
     an idle raw copy held by its future owner otherwise. Each auxiliary index
@@ -1037,10 +1030,10 @@ stated.
     \lean{TNLean.PEPS.Approximation.IsStepChain}
     \leanok
     For a binary relation $\mathcal R$ on $X$ and $n\in\mathbb N$, a chain of $n$ steps from $a\in X$ to $b\in X$ is the existence of $s\colon\mathbb N\to X$ with
-    \begin{align}
+    \begin{align*}
         s_0 & = a,\qquad s_n=b,\qquad
-        \forall j<n,\quad \mathcal R(s_j,s_{j+1}). \notag
-    \end{align}
+        \forall j<n,\quad \mathcal R(s_j,s_{j+1}).
+    \end{align*}
 \end{definition}
 
 \begin{lemma}[Chains of changes]
@@ -1064,7 +1057,10 @@ stated.
 
 \begin{proof}\leanok
     \uses{def:peps_protocol_step_chain,thm:peps_protocol_level_frame_facts,def:peps_frame_change,def:peps_protocol_pair_change}
-    Induction along the mark list gives $m$-step treatment and untreatment chains, which concatenate with the middle step to length $m+1+m=2m+1$; the memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
+    \begin{tnmath}
+        \[ \diagram{ T(M_*) & T'(M_*) \\ T(\varnothing) & T'(\varnothing) \\ 1 \wire (1,2), (2,2) \\ m : label=left \wire (1,1), (1,2) \\ m : label=right \wire (2,2), (2,1) } \]
+    \end{tnmath}
+    The memory lifts follow from Lemma~\ref{thm:peps_protocol_level_frame_facts}.
 \end{proof}
 
 \begin{lemma}[Enlarging the bounds of frame changes]
@@ -1093,10 +1089,10 @@ stated.
     \leanok
     \uses{def:peps_dyadic_edge_band,lem:peps_dyadic_direct_repainting,thm:peps_bulk_steps_treated_frames}
     For a block index $S\in\mathbb Z^2$, its ordered corner list is $[S,S+(1,0),S+(0,1),S+(1,1)]$, and its bottom, right, top, and left edge endpoint lists are respectively
-    \begin{align}
+    \begin{align*}
          & [S,S+(1,0)],\quad [S+(1,0),S+(1,1)],\quad
-        [S+(0,1),S+(1,1)],\quad [S,S+(0,1)], \notag
-    \end{align}
+        [S+(0,1),S+(1,1)],\quad [S,S+(0,1)],
+    \end{align*}
     whose underlying finite sets are the $4$-corner set of $S$ and the $2$-endpoint sets of each edge.
     The numbers at the corners give their order, and an arrow goes from the first to the second endpoint of each edge:
     \begin{tnmath}
@@ -1176,11 +1172,10 @@ Section~\ref{sec:peps_large_repainting} that $b\ge2$ and $K\ge1$ are integers, a
 repainting has bounded point treatments
 (Definition~\ref{def:peps_protocol_local_point_treatments}) with participants the parties
 $S_R$ used by the repainting of $R$ and bounds
-\begin{align}
+\begin{align*}
     (r,K,r_s,\varepsilon)
      & =\bigl(2b,K,2b,(2b+1)L^{-20}\bigr).
-    \label{eq:peps_large_repainting_change_bounds}
-\end{align}
+\end{align*}
 Every step of the chains below has participants in $S_R$ and these bounds. The memory consists
 of the main frame followed by frames $\mathcal A(y)$, for $y$ in a duplicate-free list, with no
 further registers.

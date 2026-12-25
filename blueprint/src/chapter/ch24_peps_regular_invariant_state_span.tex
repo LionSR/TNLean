@@ -1,5 +1,5 @@
 \begin{tntensors}
-    \tndeclare{P,A}{block, gray}
+    \tndeclare{P}{block, gray}
     \tndeclare{A}{block, blue}
     \tndeclare{u_e}{matrix, red}
 \end{tntensors}
@@ -114,19 +114,16 @@
     \uses{def:peps_regular_half_edge_closed,thm:peps_regular_twisted_region_accessibility}
     Let the site maps $A_v$ be regular $G$-injective. For each physical
     configuration $\sigma$, the inserted physical PEPS coefficient is
-    \begin{align}
+    \begin{align*}
         \sum_\alpha\left(\prod_v A_{v,\sigma_v}(\alpha_v)\right)C_u(\alpha)
         =\sum_{\eta\in G^E}\prod_v
         A_{v,\sigma_v}\bigl(\alpha(u,\eta)_v\bigr).
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:peps_regular_open_region_accessibility}
-    Expand (\ref{eq:peps_half_edge_closed}), exchange the two finite sums,
-    and factor the sum over independent half-edge labels into one sum
-    per vertex. At each vertex use $A_vP_v=A_v$. The remaining sum
-    over the shared labels $\eta$ is the inserted contraction.
+    Expand (\ref{eq:peps_half_edge_closed}) and use $A_vP_v=A_v$ at each vertex:
     \begin{tnmath}
         \[ \tn{ A_{t(e)} : up=\sigma_{t(e)}, down[heavy] & & A_{s(e)} : up=\sigma_{s(e)}, down[heavy] \\ P_{t(e)} : left[heavy] & u_e & P_{s(e)} : right[heavy] }
             = \tn{ A_{t(e)} : up=\sigma_{t(e)}, left[heavy] & u_e & A_{s(e)} : up=\sigma_{s(e)}, right[heavy] } \]

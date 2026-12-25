@@ -9,18 +9,14 @@
     \lean{TNLean.PEPS.card_squareLatticeEdges_le}
     \leanok
     \uses{def:peps_squareLatticeCoordinateRegions}
-    For any integer $L\ge0$, the elementary counting bound for the
-    doubled-Hamiltonian boundary estimate of \cite{OpenAI2026PolynomialPEPS}
-    shows that the nearest-neighbor graph on $\{0,\ldots,L-1\}^2$, with open
-    boundary, has at most $2L^2$ edges. For $L=4$ there are $24\leq32$, at most one to the right (blue) and one upward (red)
-    for each vertex:
+    For any integer $L\ge0$, as in the
+    doubled-Hamiltonian boundary estimate of \cite{OpenAI2026PolynomialPEPS},
+    the nearest-neighbor graph on $\{0,\ldots,L-1\}^2$, with open
+    boundary, has at most $2L^2$ edges. For $L=4$ there are $24\leq32$:
     \begin{tnmath}
         \[ \graph[gap=1.6]{ \wire (x,y), (x+1,y) : blue, heavy, > \for x=1..3, y=1..4 \\ \wire (x,y), (x,y+1) : red, heavy, > \for x=1..4, y=1..3 \\ \corners{4} } \]
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
-    Orienting every horizontal edge to the right and every vertical edge upward
-    determines each edge by its initial vertex and its orientation.
-    With $L^2$ vertices and two orientations, the edge set injects
-    into a set of cardinality $2L^2$.
+    At most one edge leaves each of the $L^2$ vertices to the right, and one upward.
 \end{proof}

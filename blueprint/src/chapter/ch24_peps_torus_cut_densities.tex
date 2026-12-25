@@ -5,17 +5,14 @@
     \tndeclare{L}{gate, red}
 \end{tntensors}
 
-This section defines the R\'enyi entropies of a density operator and describes the local
-invariant projector of a region in spanning-tree coordinates.
-
 \begin{definition}[Finite-order R\'enyi entropy]%
     \label{def:peps_renyi_entropy}
     \lean{renyiEntropy}\leanok
     For a positive density $\rho$ and $\alpha>0$, $\alpha\ne1$, define
-    \begin{align}
+    \begin{align*}
         S_\alpha(\rho)=(1-\alpha)^{-1}
         \log\operatorname{tr}(\rho^\alpha),
-    \end{align}
+    \end{align*}
     where the real power is defined spectrally. Set $S_1(\rho)=S(\rho)$
     and $S_0(\rho)=\log\operatorname{rank}\rho$.
 \end{definition}
@@ -42,11 +39,10 @@ invariant projector of a region in spanning-tree coordinates.
     Reconstructing these coordinates gives precisely the original
     half-edge labels multiplied on the left by $\lambda_v$ at vertex $v$.
     The average of these translations is the product local invariant projector
-    \begin{align}
+    \begin{align*}
         P & =\bigotimes_{v\in R}P_v
         =|G|^{-|R|}\sum_{\lambda\in G^R}L_\lambda.
-        \label{eq:peps_controlled_local_projector}
-    \end{align}
+    \end{align*}
     At a vertex with four incident bonds, on its four half-edge labels,
     \begin{tnmath}
         \[ P_v=\frac1{|G|}\sum_{\lambda_v\in G}\ \tn{ L_{\lambda_v} & L_{\lambda_v} & L_{\lambda_v} & L_{\lambda_v} }\,. \]

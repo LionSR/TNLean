@@ -9,13 +9,12 @@
     \lean{TNLean.PEPS.multiplicityRestoredRepresentation}
     \leanok
     Given matrix representations $D_i:G\to M_{d_i}(\mathbb C)$, define
-    \begin{align}
+    \begin{align*}
         L(g)=\bigoplus_iD_i(g)\otimes I_{d_i}.
-    \end{align}
+    \end{align*}
     This is a representation. If the $D_i$ are precisely the inequivalent
     irreducible representations, these are the dimension multiplicities
     in the regular representation used in \cite[Section~7]{Schuch2010PEPS}.
-    The definition itself does not assert that every irreducible occurs.
 \end{definition}
 
 \begin{lemma}[Weighted block identities and the torus state]%
@@ -25,19 +24,17 @@
     \uses{thm:peps_coherent_multiplicity_transport,def:peps_multiplicity_restored_representation,thm:peps_torus_regrouped_averaging_bonds,lem:peps_matching_sector_bond_inclusion,thm:peps_full_multiplicity_bond_map}
     Let $d_i>0$, let $U$ and $D_i$ be matrix representations of a finite group,
     and let $W$ commute with every $U(g)$. Suppose that the single-bond matrices satisfy
-    \begin{align}
+    \begin{align*}
         W^2U(g)=\bigoplus_i\sqrt{d_i}D_i(g) \qquad(g\in G).
-    \end{align}
+    \end{align*}
     The dressed averaging-site torus state $H$ then satisfies
-    \begin{align}
+    \begin{align*}
         \mathcal B H               & \in\operatorname{range}(E^{\otimes 2N}), &
         F^{\otimes 2N}\mathcal B H & =\mathcal B K_L.
-    \end{align}
+    \end{align*}
     Here $\mathcal B$ regroups physical legs into bonds, $E$ includes matching sectors,
     $F$ restores the dimension multiplicities, and $K_L$ is the averaging-site
     state of $L(g)=\bigoplus_iD_i(g)\otimes I_{d_i}$.
-    This auxiliary assertion assumes a matrix identity, rather than an equality
-    of tensor-network states; it applies to both constructions below.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -73,30 +70,28 @@
     $L$. Write $\mathcal B$ for physical bond regrouping, $E$ for matching-sector
     inclusion, and $T$ for the full endpoint multiplicity-restoring map.
     On a torus with positive circumferences and $N$ vertices,
-    \begin{align}
+    \begin{align*}
         \mathcal B H_c               & \in\operatorname{range}(E^{\otimes 2N}), &
         T^{\otimes 2N}\mathcal B H_c & =\mathcal B K_L.
-    \end{align}
-    The support and equality are conclusions about the contractions.
-    This auxiliary assertion uses a given decomposition. The decomposition of a
-    semi-regular representation is used in
+    \end{align*}
+    The decomposition of a semi-regular representation is used in
     Theorem~\ref{thm:peps_semiregular_graph_bond_transport}.
 
     For the oriented torus bond set $B=V_{\rm tor}\times\{0,1\}$, write
-    \begin{align}
+    \begin{align*}
         r_{(v,0)}(q) & =q_{v+\mathrm{east}}q_v^{-1},  &
         r_{(v,1)}(q) & =q_vq_{v+\mathrm{north}}^{-1}.
-    \end{align}
+    \end{align*}
     The regrouped averaging-site state has the coherent expression
     $|G|^{-N}\sum_q\bigotimes_{e\in B}U(r_e(q))$.
     A commuting dressing $W$ replaces each bond factor by $W^2U(r_e(q))$.
 
     More generally, for a finite bond set $B$, any rectangular physical matrix
     $F$ acts on arbitrary coherent sums by
-    \begin{align}
+    \begin{align*}
         F^{\otimes B}\left(\sum_q w_q\bigotimes_{e\in B}x_{e,q}\right)
         =\sum_q w_q\bigotimes_{e\in B}Fx_{e,q}.
-    \end{align}
+    \end{align*}
 \end{lemma}
 
 \begin{proof}\leanok

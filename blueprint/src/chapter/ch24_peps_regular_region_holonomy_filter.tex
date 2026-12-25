@@ -16,7 +16,7 @@
     is a physical linear operator $Q$ on $R$ which fixes the
     original regional ground space. On a regional ground vector
     with inserted bonds $u$, it acts as the identity if the
-    holonomy around $p$ is the identity, and as zero otherwise. For nine sites, with $u$ in orange and $p$ in red,
+    holonomy around $p$ is the identity, and as zero otherwise. For nine sites, with $u$ on the points and $p$ in red,
     \begin{tnmath}
         \[ Q\ \graph[gap=2.1]{ \wire (1,0), (1,1) \\ \wire (0,1), (1,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (2,2) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 \\ \walk \\ \ninesites \\ \inserted }
             \;=\;\mathbf1_{\operatorname{hol}_u(p)=1}\ \graph[gap=2.1]{ \wire (1,0), (1,1) \\ \wire (0,1), (1,1) \\ \wire (1,2), (2,2) \\ \wire (2,1), (2,2) \\ \wire (x,2), (x,2.5) \for x=0..2 \\ \wire (x,0), (x,-.5) \for x=0..2 \\ \wire (2,y), (2.5,y) \for y=0..2 \\ \wire (0,y), (-.5,y) \for y=0..2 \\ \walk \\ \ninesites \\ \inserted }\,. \]
@@ -25,12 +25,8 @@
     Extended by the identity outside $R$, the same operator fixes
     every global vector satisfying the original regional parent
     condition and has the corresponding scalar action on every
-    inserted closed PEPS. No $G$-isometry is assumed.
-    This is a linear operator; Hermiticity and positivity are
-    not asserted. It is an auxiliary consequence of the closure
-    and accessible-coordinate calculations in
-    \cite[Theorem~5.5]{Schuch2010PEPS}.
-    These auxiliary regular filters do not establish global closure spanning; see
+    inserted closed PEPS. See
+    \cite[Theorem~5.5]{Schuch2010PEPS} and, on the scope,
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 

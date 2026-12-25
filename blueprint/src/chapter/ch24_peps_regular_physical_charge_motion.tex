@@ -40,8 +40,6 @@
     \]
     where $\Psi_R$ is the weighted open contraction with weight
     $\chi(p\eta_e)$, and $p'$ is the derived tree-gauge parameter above.
-    The character is retained when $\chi$ is an irreducible character.
-    No coefficient identity or Gram matrix is assumed.
 \end{lemma}
 \begin{proof}\leanok
     On surviving canonical terms the charge label is
@@ -66,10 +64,8 @@
     2432--2453.
 \end{lemma}
 \begin{proof}\leanok
-    The identity bond shares one group label at both endpoints. The product
-    of the site factors differs from the original product by precisely the
-    one factor $\chi(p\eta_e)$ at its tail. Summing over the incident
-    edge labels gives the claimed identity, with the same boundary constraint.
+    The identity bond has one group label $\eta_e$ at both ends, and the
+    insertion contributes the one factor $\chi(p\eta_e)$ at its tail.
 \end{proof}
 
 \begin{lemma}[Untwisted motion without fixed tree choices]
@@ -81,15 +77,12 @@
     If the group operators are the identity, the rooted gauge is
     the identity. For any connected finite block and two internal bonds,
     one original-spin unitary therefore moves the diagonal insertion
-    from $e$ to $f$ in the ordinary open tensor contraction, retaining $\chi,p$ and every boundary configuration. For nine
-    sites, with the insertion $\operatorname{diag}\chi(p\,\cdot)$ in yellow and the tree in thick lines,
+    from $e$ to $f$ in the ordinary open tensor contraction, retaining $\chi,p$ and every boundary configuration:
     \begin{tnmath}
-        \[ W_{e,f}\ \graph[gap=1.7]{ \nine \\ e : dot, yellow, label=above \at (.5,2) }
-            \;=\; \graph[gap=1.7]{ \nine \\ f : dot, yellow, label=right \at (2,.5) }\,. \]
+        \[ W_{e,f}\ \graph[gap=1.7]{ \nine \\ \chi(p\,\cdot) : dot, yellow, label=above \at (.5,2) \\ e : text \at (.5,1.72) }
+            \;=\; \graph[gap=1.7]{ \nine \\ \chi(p\,\cdot) : dot, yellow, label=right \at (2,.5) \\ f : text \at (1.8,.5) }\,. \]
     \end{tnmath}
-    The tree and root
-    are chosen in the proof. This is a finite-block charge-motion consequence
-    of \cite{Schuch2010PEPS}, lines 2489--2507.
+    See \cite{Schuch2010PEPS}, lines 2489--2507.
 \end{lemma}
 \begin{proof}\leanok
     Choose a spanning tree from the induced connectivity. Its identity

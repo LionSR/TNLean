@@ -18,15 +18,11 @@
     \lean{TNLean.PEPS.IsGIsometric.exists_unitary_torusPhysicalChargeMotion}
     \leanok
     \uses{def:peps_torus_charge_motion_bonds,thm:peps_regular_untwisted_physical_charge_motion}
-    For a regular $G$-isometric four-leg tensor on a torus with $L_x,L_y\ge 3$, at every position $v$ there exists a four-spin unitary $W_v$ on $R_v$ (chosen before the character $\chi$, parameter $p\in G$, and boundary configuration $\theta$, with spanning-tree and root choices derived internally) that moves the diagonal charge weight $\operatorname{diag}\chi(p\cdot)$ from $e_{\mathrm{up}}$ to $e_{\mathrm{low}}$:
-    \begin{align}
-        W_v\Psi_{R_v}^{e_{\mathrm{up}},\chi,p}(\theta)=\Psi_{R_v}^{e_{\mathrm{low}},\chi,p}(\theta). \notag
-    \end{align}
-    With $D=\operatorname{diag}\chi(p\cdot)$,
+    For a regular $G$-isometric four-leg tensor on a torus with $L_x,L_y\ge 3$, at every position $v$ there exists a four-spin unitary $W_v$ on $R_v$ (chosen before the character $\chi$, parameter $p\in G$, and boundary configuration $\theta$, with spanning-tree and root choices derived internally) that moves the diagonal charge weight $\operatorname{diag}\chi(p\cdot)$ from $e_{\mathrm{up}}$ to $e_{\mathrm{low}}$, $W_v\Psi_{R_v}^{e_{\mathrm{up}},\chi,p}(\theta)=\Psi_{R_v}^{e_{\mathrm{low}},\chi,p}(\theta)$: with $D=\operatorname{diag}\chi(p\cdot)$,
     \begin{tnmath}
         \[ W_v\ \tn[lattice]{ A : up & D & A : up \\ | & & | \\ A : up & - & A : up } \;=\; \tn[lattice]{ A : up & - & A : up \\ | & & | \\ A : up & D & A : up }\,. \]
     \end{tnmath}
-    This is the four-spin finite-torus specialization of \cite{Schuch2010PEPS}, lines 2489--2507 (without asserting the two-column factorization or parent-Hamiltonian energies).
+    See \cite{Schuch2010PEPS}, lines 2489--2507.
 \end{lemma}
 \begin{proof}\leanok
     The plaquette walk of Definition~\ref{def:peps_torus_plaquette_flux_geometry} connects $R_v$ and contains $e_{\mathrm{up}}\neq e_{\mathrm{low}}$ of Definition~\ref{def:peps_torus_charge_motion_bonds} (with seam sorting preserving the shared bond label).

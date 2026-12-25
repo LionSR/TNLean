@@ -9,11 +9,11 @@
     \leanok
     Let $G$ be a finite group and $C_G(g)$ the centralizer of $g$.
     Write $\kappa=|G|$ and $c_g=|C_G(g)|$. Define
-    \begin{align}
+    \begin{align*}
         \alpha_g(t)  & =\sum_{z\in G}\mathbf 1_{t=zgz^{-1}},
                      & \widehat\alpha_g                      & =(\kappa c_g)^{-1/2}\alpha_g, \\
         \beta_g(a,b) & =\alpha_g(ab^{-1}).
-    \end{align}
+    \end{align*}
     These amplitudes retain the multiplicities in the accessible-register sum
     of \cite[Theorem 6.17]{Schuch2010PEPS}.
 \end{definition}
@@ -55,18 +55,12 @@
     \uses{def:peps_regular_flux_creation_matrix, thm:peps_regular_flux_creation_norm}
     Both $U_g$ and $V_g$ are unitary. The operator $U_g$ commutes with every
     conjugation permutation and sends $\delta_1$ to $\widehat\alpha_g$.
-    Consequently
-    \begin{align}
-        V_g\Bigl(\sum_r|r,r\rangle\Bigr)
-        =(\kappa c_g)^{-1/2}\sum_{s,z}|zgz^{-1}s,s\rangle.
-    \end{align}
-    With $L_h|s\rangle=|hs\rangle$,
+    Consequently, with $L_h|s\rangle=|hs\rangle$,
     \begin{tnmath}
         \[ \tn{ V_g : up={a,b} & \\ \llcorner & \lrcorner } = (\kappa c_g)^{-1/2}\sum_{z\in G}\ \tn[up={a,b}]{ L_{zgz^{-1}} & | \\ \llcorner & \lrcorner }\,. \]
     \end{tnmath}
     This is the normalized accessible-register operation in
-    \cite[Theorem 6.17]{Schuch2010PEPS}; its action on a contracted PEPS
-    region is a separate assertion.
+    \cite[Theorem 6.17]{Schuch2010PEPS}.
 \end{lemma}
 \begin{proof}\leanok
     For $g\ne1$, reflect in the difference of the two orthogonal unit vectors.

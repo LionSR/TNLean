@@ -20,16 +20,10 @@
     $F^\dagger F=EE^\dagger$. Write
     $\mathcal F=\bigotimes_{e\in\mathcal B}F$ and
     $\mathcal E=\bigotimes_{e\in\mathcal B}E$.
-    For every $\psi$ and every $\phi\in\operatorname{ran}\mathcal E$,
-    \begin{align}
-        \langle\mathcal F\psi,\mathcal F\phi\rangle
-        =\langle\psi,\phi\rangle.
-        \label{eq:peps_product_supported_overlap}
-    \end{align}
-    For three bonds and $\phi=\mathcal E\chi$ this is
+    For every $\psi$ and every $\phi=\mathcal E\chi\in\operatorname{ran}\mathcal E$,
     \begin{tnmath}
-        \[ \tn{ \bar\psi & & \\ F^\dagger & F^\dagger & F^\dagger \\ F & F & F \\ E & E & E \\ \chi & & }
-            = \tn{ \bar\psi & & \\ E & E & E \\ \chi & & }\,. \]
+        \begin{equation} \langle\mathcal F\psi,\mathcal F\phi\rangle=\tn{ \bar\psi & & \\ F^\dagger & \cdots & F^\dagger \\ F & \cdots & F \\ E & \cdots & E \\ \chi & & }
+            = \tn{ \bar\psi & & \\ E & \cdots & E \\ \chi & & }=\langle\psi,\phi\rangle\,. \label{eq:peps_product_supported_overlap} \end{equation}
     \end{tnmath}
     Products compose bond by bond: $(\bigotimes_e A)(\bigotimes_e B)
         =\bigotimes_e(AB)$. In particular, the product of any physical isometry is an isometry
@@ -59,12 +53,12 @@
     For a finite set of bonds $\mathcal B$, every physical vector
     $\psi$, and every
     $\phi\in\operatorname{ran}\bigotimes_{e\in\mathcal B}E_V$,
-    \begin{align}
+    \begin{align*}
         \left\langle
         \left(\bigotimes_{e\in\mathcal B}F\right)\psi,
         \left(\bigotimes_{e\in\mathcal B}F\right)\phi
         \right\rangle=\langle\psi,\phi\rangle.
-    \end{align}
+    \end{align*}
     Consequently, the supported product isometry of
     \cite[Section~7]{Schuch2010PEPS} preserves all overlaps of arbitrary
     coherent superpositions supported on the product matching-sector subspace.

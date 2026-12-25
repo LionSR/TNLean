@@ -15,21 +15,16 @@
     closure vectors, where $g_i h_i=h_i g_i$ for every $i$.
     Let $R$ be a positive coordinate rectangle whose starting
     coordinates are positive and whose ending coordinates are
-    strictly below the torus periods, so that no seam meets $R$ (blue):
-    \begin{tnmath}
-        \[ \Psi=\sum_i\mu_i\ \tn[lattice, periodic=xy]{ : region, blue, label=none \on (2,2)..(4,3) \\ \sites{6}{4} \\ g_i : red, label=none \along (.4,.5), (6.6,.5) \\ h_i : orange, label=none \along (.5,.4), (.5,4.6) \\ "$g_i$" : red \at (7,.5) \\ "$h_i$" : orange \at (.5,5) } \]
+    strictly below the torus periods, so that no seam meets $R$:
+ \begin{tnmath}
+     \[ \Psi=\sum_i\mu_i\ \tn[lattice, periodic=xy]{ R : region, blue, inside \on (2,2)..(4,3) \\ \sites{6}{4} \\ g_i : red, label=none \along (.4,.5), (6.6,.5) \\ h_i : orange, label=none \along (.5,.4), (.5,4.6) \\ "$g_i$" : red \at (7,.5) \\ "$h_i$" : orange \at (.5,5) } \]
     \end{tnmath}
     Then the physical coefficient
     matrix across $R$ has range exactly the original regional
-    ground space $\mathcal G_R$. Equivalently, the reduced
-    density of $\Psi$ satisfies
-    \[
-        \operatorname{ran}\rho_R=\mathcal G_R.
-    \]
-    This is an interior support consequence of
-    \cite[Theorem~5.5 and Corollary~6.10]{Schuch2010PEPS}; it does
-    not classify the full torus parent-Hamiltonian ground space.
-    That classification is Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}.
+ ground space $\mathcal G_R$; equivalently,
+ $\operatorname{ran}\rho_R=\mathcal G_R$
+ \cite[Theorem~5.5 and Corollary~6.10]{Schuch2010PEPS}. The full torus parent-Hamiltonian ground space is
+ the subject of Theorem~\ref{thm:peps_torus_labelled_parent_ground_space}.
 \end{lemma}
 
 \begin{proof}\leanok

@@ -20,8 +20,6 @@
     put $\widehat v_{\chi,p}=|G|^{-1}v_{\chi,p}$.
     This is the accessible operator of
     \cite[charge-pair creation]{Schuch2010PEPS}, lines 2505--2535.
-    The identities below concern the two registers; an original-spin
-    creation operation requires a separate physical contraction comparison.
 \end{definition}
 
 \begin{lemma}[Simultaneous-translation invariance of the charge pair]
@@ -31,28 +29,16 @@
         TNLean.PEPS.regularChargePairOperator_conjugation}
     \leanok
     \uses{def:peps_regular_charge_pair}
-    For every $x,g,h\in G$ and every coefficient function $\chi$,
-    \[
-        v_{\chi,p}(xg,xh)=v_{\chi,p}(g,h).
-    \]
-    If $U_x$ is the left-regular permutation matrix, then
-    \[
-        [U_x\otimes U_x,\Pi(\chi,p)]=0,
-        \qquad
-        (U_x\otimes U_x)\Pi(\chi,p)(U_x\otimes U_x)^*
-        =\Pi(\chi,p).
-    \]
-    On the two registers,
+    For every $x\in G$, with left-regular permutation matrix $U_x$, and every coefficient function $\chi$,
     \begin{tnmath}
         \[ \tn{ U_x & U_x \\ v_{\chi,p} & } = \tn{ v_{\chi,p} & }\,,\qquad
             \tn{ U_x & U_x \\ \Pi(\chi,p) & \\ U_x^* & U_x^* } = \tn{ \Pi(\chi,p) & }\,. \]
     \end{tnmath}
-    No invariance premise on $\chi$ is needed.
 \end{lemma}
 \begin{proof}\leanok
-    The relative coordinate satisfies $(xh)^{-1}(xg)=h^{-1}g$.
-    Thus the diagonal entries are unchanged by the simultaneous permutation.
-    The permutation matrix is unitary, giving the conjugation identity.
+    The relative coordinate satisfies $(xh)^{-1}(xg)=h^{-1}g$, so
+    $v_{\chi,p}(xg,xh)=v_{\chi,p}(g,h)$ and the diagonal entries are
+    unchanged.
 \end{proof}
 
 \begin{lemma}[Normalization and the nontrivial-charge orthogonality]
@@ -69,8 +55,7 @@
     \]
     If this irreducible character is nontrivial, the normalized vector is
     orthogonal to the normalized uniform vector
-    $\Omega(g,h)=|G|^{-1}$. This latter orthogonality needs only
-    irreducibility and nontriviality, without unitarity of the representation.
+    $\Omega(g,h)=|G|^{-1}$; this needs no unitarity of the representation.
 \end{lemma}
 \begin{proof}\leanok
     For each fixed $h$, translated character orthogonality gives squared

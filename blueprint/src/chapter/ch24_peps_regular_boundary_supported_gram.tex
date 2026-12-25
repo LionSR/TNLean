@@ -16,14 +16,9 @@
         TNLean.PEPS.regularBoundaryGramHamiltonian}
     \leanok
     For $b=n+1$ regular boundary legs, let $r\in G^n$ denote
-    relative coordinates. Define the boundary embedding
-    \[
-        U|r\rangle=|G|^{-1/2}
-        \sum_{g\in G}|g,gr_1,\ldots,gr_n\rangle.
-    \]
-    For three relative labels, with $L_g$ the left translation by $g$,
+    relative coordinates. With $L_g$ the left translation by $g$, define the boundary embedding
     \begin{tnmath}
-        \[ U|r_1,r_2,r_3\rangle=\frac1{\sqrt{|G|}}\sum_{g\in G}\ \tn[down={1,r_1,r_2,r_3}]{ L_g & L_g & L_g & L_g }\,. \]
+        \[ U|r_1,\ldots,r_n\rangle=\frac1{\sqrt{|G|}}\sum_{g\in G}\ \tn{ L_g : down=1 & L_g : down=r_1 & \cdots & L_g : down=r_n }\,. \]
     \end{tnmath}
     For an open map $T$, write $C=TU$ and
     $Q=C^\dagger C$. Its supported boundary Hamiltonian is
@@ -31,8 +26,6 @@
     and the value at a zero eigenvalue set to zero. For
     $G$-injective $T$, the operator $Q$ is positive definite
     and this is the usual spectral logarithm.
-    The logarithm gives the inverse relation below when $T$ is
-    $G$-injective.
 \end{definition}
 
 \begin{lemma}[The invariant boundary support]%
@@ -42,11 +35,8 @@
         TNLean.PEPS.regularBoundarySupportEmbedding_mul_conjTranspose}
     \leanok
     \uses{def:peps_regular_boundary_support_embedding}
-    The embedding $U$ is an isometry onto the invariant boundary:
-    \[
-        U^\dagger U=I,\qquad UU^\dagger=P_G.
-    \]
-    With the relative labels on the thin line and the boundary legs on the thick one,
+    The embedding $U$ is an isometry onto the invariant boundary, with
+    the relative labels on the thin line and the boundary legs on the thick one:
     \begin{tnmath}
         \[ \tn{ U^\dagger & U } = \tn{ - }\,,\qquad \tn{ U & U^\dagger } = \tn{ P_G }\,. \]
     \end{tnmath}
@@ -76,15 +66,9 @@
     If $T$ is regular $G$-injective, then $C=TU$ is injective,
     $Q=C^\dagger C$ is positive definite, and the supported
     boundary Hamiltonian is Hermitian with
-    \[
-        Q=e^{-H},\qquad T^\dagger T=Ue^{-H}U^\dagger.
-    \]
     \begin{tnmath}
-        \[ \tn{ T^\dagger & T } = \tn{ U & e^{-H} & U^\dagger } \]
+        \[ Q=e^{-H},\qquad \tn{ T^\dagger & T } = \tn{ U & e^{-H} & U^\dagger } \]
     \end{tnmath}
-    This establishes a finite Gibbs representation on the invariant
-    support. It does not assert short-range interactions among
-    the original virtual legs.
 \end{lemma}
 
 \begin{proof}\leanok

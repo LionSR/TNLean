@@ -17,13 +17,13 @@
     $\sigma\mapsto(\sigma(v_-),\sigma(v_+))$.
     For a site family $a$, a function $\chi:G\to\mathbb C$, and $p\in G$, insert
     $\chi(pk)$ on the shared group label by replacing only the tail tensor:
-    \begin{align}
+    \begin{align*}
         a^{\chi,p}_v(\alpha,s)
         =\begin{cases}
              \chi(p\alpha_e)a_v(\alpha,s), & v=v_-,    \\
              a_v(\alpha,s),                & v\ne v_-.
          \end{cases}
-    \end{align}
+    \end{align*}
     This is the diagonal insertion in
     \cite[Definition of chargeons]{Schuch2010PEPS}, local source lines 2432--2453.
 \end{definition}
@@ -35,24 +35,14 @@
     \uses{def:peps_regular_edge_charge_contraction,thm:peps_graph_open_region_contraction,def:peps_regular_two_site_physical_charge_column}
     For every original physical configuration $\sigma$ and native boundary label
     $\theta$, the open-region coefficient is
-    \begin{align}
-        \Psi^{\chi,p}_{R_e,\theta}(\sigma)
-        =\sum_{k\in G}\chi(pk)
-        a_{v_-}(\iota_-(k,\theta_-),\sigma(v_-))
-        a_{v_+}(\iota_+(k,\theta_+),\sigma(v_+)).
-    \end{align}
-    With $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$ this is
     \begin{tnmath}
-        \[ \tn{ a_{v_-} : up=\sigma(v_-), left[heavy]=\theta_- & D_{\chi,p} & a_{v_+} : up=\sigma(v_+), right[heavy]=\theta_+ }\,. \]
+        \[ \Psi^{\chi,p}_{R_e,\theta}(\sigma)=\tn{ a_{v_-} : up=\sigma(v_-), left[heavy]=\theta_- & D_{\chi,p} & a_{v_+} : up=\sigma(v_+), right[heavy]=\theta_+ }\,. \]
     \end{tnmath}
-    Here $\iota_\pm$ inserts $k$ at the shared incident leg. No contraction
-    comparison is assumed as a hypothesis. This is the two-site reduction
+    Here $D_{\chi,p}=\operatorname{diag}(k\mapsto\chi(pk))$. This is the two-site reduction
     in \cite[Detection of chargeons]{Schuch2010PEPS}, lines 2464--2486.
 \end{lemma}
 \begin{proof}\leanok
     The simple graph on the two endpoints has exactly one internal edge, namely
     $e$. The internal label configuration is therefore determined by its value
-    $k$ on $e$. Splitting each endpoint's incident labels at the shared leg gives
-    $\iota_-(k,\theta_-)$ and $\iota_+(k,\theta_+)$. The native open contraction
-    then gives the stated sum.
+    $k$ on $e$, which carries the weight $\chi(pk)$.
 \end{proof}

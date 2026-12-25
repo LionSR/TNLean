@@ -17,22 +17,19 @@
     \end{tnmath}
     The counterclockwise and clockwise walks based at the lower left
     corner have holonomies
-    \begin{align}
+    \begin{align*}
         H_+ & = U_l^{-1}R_t^{-1}U_rR_b,          \\
         H_- & = R_b^{-1}U_r^{-1}R_tU_l=H_+^{-1}.
-    \end{align}
+    \end{align*}
     The formulas hold at every translation, including plaquettes crossing
-    either periodic seam. They are the auxiliary holonomy identities
-    underlying flux detection and the string diagrams in
-    \cite[Theorem 6.15 and \S6.6]{Schuch2010PEPS}; they assert no physical
-    movement or measurement operation.
-    The native-torus period restriction is recorded in
+    either periodic seam. See
+    \cite[Theorem 6.15 and \S6.6]{Schuch2010PEPS} and, on the
+    restriction of the periods,
     \cite{gap:rmp_peps_quantum_double_g_isometry}.
 \end{lemma}
 
 \begin{proof}\leanok
     The counterclockwise walk traverses the bottom, right, top and left
-    edges in that order. The last two steps reverse the directed edge
-    orientations, and the first traversed edge acts first. This gives the
-    first product. Reversing the entire walk gives the second product.
+    edges in that order, the last two against their directions, and the
+    first traversed edge acts first. The reversed walk gives $H_-$.
 \end{proof}
