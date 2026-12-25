@@ -383,29 +383,13 @@ private theorem piKronecker_mul_torusLabelledPlaquetteProjectorHet_mul_conjTrans
           WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet t q θ)) := by
       rw [plaquetteGroundSpaceHetES, torusLabelledPlaquetteGroundSpaceHet, Submodule.map_span,
         ← Set.range_comp]; rfl
-    have hU : Uq.toLinearMap ∘ (fun θ ↦ WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet a q θ)) =
-        (fun x ↦ (r : ℂ) • x) ∘
-          fun θ ↦ WithLp.toLp 2 (torusLabelledPlaquetteOpenWeightHet (fun _ ↦ a₀) q θ) :=
-      funext fun θ ↦ WithLp.ofLp_injective 2 (hweight θ)
-    rw [hspan a, hspan (fun _ ↦ a₀), Submodule.map_span, ← Set.range_comp, hU, Set.range_comp,
-      Set.image_smul, Submodule.span_smul_eq_of_isUnit _ _
-        (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hr_pos.ne'))]
+    rw [hspan a, hspan (fun _ ↦ a₀)]
+    exact map_span_range_eq_of_smul Uq.toLinearMap (Complex.ofReal_ne_zero.mpr hr_pos.ne')
+      fun θ ↦ WithLp.ofLp_injective 2 (hweight θ)
   have hsub_orth : Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ =
       (plaquetteGroundSpaceHetES (fun _ ↦ a₀) q)ᗮ := by
     rw [← hsub]; exact Submodule.map_orthogonal_equiv _ Uq
-  apply Matrix.toEuclideanLin.injective
-  change Matrix.toEuclideanLin (Wq * torusLabelledPlaquetteProjectorHet a q * Wqᴴ) =
-    Matrix.toEuclideanLin (torusLabelledPlaquetteProjectorHet (fun _ ↦ a₀) q)
-  ext1 y
-  simp only [Matrix.toLpLin_mul_same, LinearMap.comp_apply, torusLabelledPlaquetteProjectorHet,
-    Submodule.toEuclideanLin_starProjectionMatrix]
-  have hmapP :=
-    Uq.toLinearIsometry.map_starProjection (plaquetteGroundSpaceHetES a q)ᗮ (Uq.symm y)
-  refine hmapP.trans ?_
-  change (Submodule.map Uq.toLinearMap (plaquetteGroundSpaceHetES a q)ᗮ).starProjection
-    (Uq (Uq.symm y)) = _
-  rw [Uq.apply_symm_apply]
-  exact congrArg (fun K : Submodule ℂ _ ↦ K.starProjection y) hsub_orth
+  exact unitary_conjugate_starProjectionMatrix Uq Wq (LinearMap.ext fun _ ↦ rfl) _ _ hsub_orth
 
 /-- **Exact depth-0 disorder removal on literal `2 × 2` plaquette parents (`width, height ≥ 2`):**
 there is a product of on-site unitaries `W_f = ⨂_v W_a(v)` conjugating the heterogeneous canonical
@@ -511,16 +495,8 @@ theorem exists_onSiteUnitary_conj_torusLabelledPlaquetteHamiltonianHet
         torusCommutingClosureSubspaceHet (fun _ ↦ a₀) := by
       let R : ℝ := ∏ v : TV, Real.sqrt (c v / c₀)
       have hR : 0 < R := Finset.prod_pos fun v _ ↦ Real.sqrt_pos.mpr (div_pos (hc v) hc₀)
-      have hU : Uf.toLinearMap ∘ (fun p : {p : G × G // Commute p.1 p.2} ↦
-            torusGClosureHet a p.val.1 p.val.2) =
-          (fun x ↦ (R : ℂ) • x) ∘ fun p : {p : G × G // Commute p.1 p.2} ↦
-            torusGClosureHet (fun _ : TV ↦ a₀) p.val.1 p.val.2 :=
-        funext fun p ↦ onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa
-          p.val.1 p.val.2
-      unfold torusCommutingClosureSubspaceHet
-      rw [Submodule.map_span, ← Set.range_comp, hU, Set.range_comp, Set.image_smul,
-        Submodule.span_smul_eq_of_isUnit _ _
-          (isUnit_iff_ne_zero.mpr (Complex.ofReal_ne_zero.mpr hR.ne'))]
+      exact map_span_range_eq_of_smul Uf.toLinearMap (Complex.ofReal_ne_zero.mpr hR.ne') fun p ↦
+        onSiteUnitary_torusGClosureHet a a₀ Wa (fun v ↦ Real.sqrt (c v / c₀)) hWa p.val.1 p.val.2
     rw [hker_comap, hker0, ← hmap_cl, Submodule.comap_map_eq_of_injective Uf.injective]
   have hff : (torusLabelledPlaquetteInteractionHet a).IsFrustrationFree := by
     refine ManyBody.Interaction.isFrustrationFree_of_zeroSpace_ne_bot (hterm_psd a) ?_
