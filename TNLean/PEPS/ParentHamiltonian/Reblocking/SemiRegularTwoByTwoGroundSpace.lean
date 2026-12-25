@@ -8,6 +8,8 @@ module
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.SemiRegularTwoByTwoRenormalization
 public import TNLean.PEPS.ParentHamiltonian.Reblocking.MultiplicityRegularTwoByTwoGeometries
 import TNLean.PEPS.ParentHamiltonian.Torus.Labelled.TorusLabelledParentGroundSpace
+import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Analysis.Norm.L2OpNormReindex
 
 /-!
 # Parent ground-space conjugation and non-abelian dichotomy for semi-regular `2 × 2` RG
@@ -105,14 +107,6 @@ variable {w h : ℕ} [NeZero w] [NeZero h] [Fact (1 < w)] [Fact (1 < h)]
 local instance : Fact (1 < w * 2) := ⟨by have := Fact.out (p := 1 < w); omega⟩
 local instance : Fact (1 < h * 2) := ⟨by have := Fact.out (p := 1 < h); omega⟩
 
-private theorem l2_opNorm_le_one_of_mulVec_bound {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] (A : Matrix β α ℂ)
-    (hA : ∀ v : EuclideanSpace ℂ α, ‖WithLp.toLp 2 (A *ᵥ v.ofLp)‖ ≤ ‖v‖) :
-    ‖A‖ ≤ 1 := by
-  classical
-  rw [Matrix.l2_opNorm_def]; refine ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ ?_
-  rw [one_mul]; exact hA v
-
 private theorem reindex_prod_cl {α₁ α₂ α₁' α₂' γ : Type*} [Fintype α₁] [Fintype α₂]
     [Fintype α₁'] [Fintype α₂'] [Fintype γ]
     (e₁ : α₁ ≃ α₁') (e₂ : α₂ ≃ α₂') (M0 : Matrix (α₁ × γ) α₂ ℂ)
@@ -204,7 +198,7 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
   let Hc := (ManyBody.Interaction.ofPlace (X := fun _ : TorusVertex w h ↦ Fin dX)
     torusLabelledPlaquetteRegion Pc).hamiltonian
   let Gf := (Matrix.toEuclideanLin Hf).ker; let Gc := (Matrix.toEuclideanLin Hc).ker
-  obtain ⟨B, ι, Uloc, hMn, hMhn, hω, hcl, _, _⟩ :=
+  obtain ⟨B, ι, Uloc, hMn, _, hω, hcl, _, _⟩ :=
     exists_semiRegularTwoByTwoRenormalization_torus (w := w) (h := h) U hU hSemi
   let ef := Equiv.piCongrRight fun _ : TorusVertex (w * 2) (h * 2) ↦ eX
   let ec := Equiv.piCongrRight fun _ : TorusVertex w h ↦ eX
@@ -285,11 +279,9 @@ theorem exists_semiRegularTwoByTwoRenormalization_parentGroundSpace
   have hJ : LinearMap.range J.toLinearMap = L := by
     ext z; exact ⟨fun ⟨⟨y, hy⟩, hz⟩ ↦ ⟨y, hy, hz⟩, fun ⟨y, hy, hz⟩ ↦ ⟨⟨y, hy⟩, hz⟩⟩
   let Φ : Gf ≃ₗᵢ[ℂ] Gc := (eGL.trans (LinearIsometryEquiv.ofEq _ _ hJ.symm)).trans J.equivRange.symm
-  have hnormM : ‖M‖ ≤ 1 :=
-    l2_opNorm_le_one_of_mulVec_bound M (norm_reindex_mulVec _ _ M0 hMn)
-  have hnormMh : ‖Mᴴ‖ ≤ 1 :=
-    l2_opNorm_le_one_of_mulVec_bound Mᴴ (by
-      simpa only [M, Matrix.conjTranspose_reindex] using norm_reindex_mulVec _ _ M0ᴴ hMhn)
+  have hnormM : ‖M‖ ≤ 1 := (Matrix.l2_opNorm_reindex_le _ _ _).trans <|
+    Matrix.l2_opNorm_le_of_forall zero_le_one fun v ↦ (hMn (WithLp.toLp 2 v)).trans (one_mul _).ge
+  have hnormMh : ‖Mᴴ‖ ≤ 1 := (Matrix.l2_opNorm_conjTranspose M).trans_le hnormM
   refine ⟨B, ι, Uloc, hnormM, hnormMh, hω, hmapF, hmapB, hprojF, hprojB, hdimf.trans hdimc.symm,
     hdimf, Φ, fun x ↦ ?_, fun y ↦ ?_⟩
   · exact (congrArg Subtype.val (LinearIsometryEquiv.apply_symm_apply J.equivRange

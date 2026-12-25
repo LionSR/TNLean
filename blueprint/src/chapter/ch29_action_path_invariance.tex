@@ -349,21 +349,22 @@ open~\cite{gap:fbc25_controlled_z_split_index_class_scope}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:mpug_mpo_pointwise_ground_path,def:spt_pad_zero_tensor,lem:hermitian_ground_line_limit,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
+    \uses{def:mpug_mpo_pointwise_ground_path,def:spt_pad_zero_tensor,cor:spt_physical_window_clustering,lem:mpug_spectral_action_reduction,lem:mpug_l_symbol_sequence_stability}
     Zero-padding the pointwise normal representatives into bond dimension $M$
     (Definition~\ref{def:spt_pad_zero_tensor}) builds a symmetry-free gapped
     ground-line path whose uniform window clustering
     (Lemma~\ref{cor:spt_physical_window_clustering}) supplies the uniform
-    sub-unit transfer bound $r<1$. At each fixed ring length $N\ge 2$,
-    Lemma~\ref{lem:hermitian_ground_line_limit}(3) forces the eigenvalue of
-    $O_g^{(N)}$ on the unique ground line to be constant along $[0,1]$, hence
-    equal to $1$ from $A_0$; Lemma~\ref{lem:mpug_spectral_action_reduction}
+    sub-unit transfer bound $r<1$. At each fixed ring length $N\ge 2$, the
+    eigenvalue of $O_g^{(N)}$ on the unique ground line is constant along $[0,1]$
+    \cite[``A symmetry on a connected family of ground
+        lines'']{QICLean2026Blueprint},
+    hence equal to $1$ from $A_0$; Lemma~\ref{lem:mpug_spectral_action_reduction}
     promotes $N\ge 2$ invariance to all positive lengths $N\ge 1$. Along any
     convergent sequence $t_n\to t_0$, pigeonhole fixes a bond dimension
     $k\le M$, compactness yields a convergent subsequence of unital normal
-    tensors and stationary densities $(C_{n_j},\sigma_{n_j})\to(b,\tau)$,
-    Lemma~\ref{lem:hermitian_ground_line_limit}(2) identifies the periodic
-    ground lines of $b$ and $B_{t_0}$ for all large $N$, and
+    tensors and stationary densities $(C_{n_j},\sigma_{n_j})\to(b,\tau)$. The
+    periodic ground lines of $b$ and $B_{t_0}$ agree for all large $N$
+    \cite[``Limits of ground vectors'']{QICLean2026Blueprint}, and
     Lemma~\ref{lem:mpug_l_symbol_sequence_stability} proves local constancy of
     the relative $L$-symbol cohomology class across changes of minimal bond
     dimension. Connectedness of $[0,1]$ identifies the endpoint classes.
