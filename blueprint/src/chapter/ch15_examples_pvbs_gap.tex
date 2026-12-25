@@ -1195,7 +1195,9 @@ dichotomy.
         MPSTensor.sum_wtSq_at_site_le,
         MPSTensor.pvbsPartitionFn_insert_le,
         MPSTensor.pvbsPartitionFn_insert_ge_right,
-        MPSTensor.pvbsPartitionFn_insert_ge_left}
+        MPSTensor.pvbsPartitionFn_insert_ge_left,
+        MPSTensor.pvbsPartitionFn_le_mul_insert_right,
+        MPSTensor.pvbsPartitionFn_le_mul_insert_left}
     \leanok
     For every $K,L\in\mathbb N$ and $S\subseteq\{1,\ldots,n\}$:
     \begin{enumerate}
@@ -1246,6 +1248,9 @@ dichotomy.
                    & \le Z_L(S\cup\{a\})\qquad(|q_a|<1).
                   \label{eq:pvbs_multi_insert_ge_left}
               \end{align}
+              For $q_a\ne0$ these read
+              $Z_L(S)\le|q_a|^{2n-2L}Z_L(S\cup\{a\})$ and
+              $Z_L(S)\le|q_a|^{-2n}Z_L(S\cup\{a\})$.
     \end{enumerate}
 \end{theorem}
 \begin{proof}
@@ -1388,9 +1393,10 @@ dichotomy.
         \le B(\vec q)^2\,|q_i|^{-4k}\,Z_{2k}(A)Z_{2k}(C).
         \notag
     \end{align}
-    Since $|q_i|>1>|q_j|$, bounding $|q_i|^{2x}$ by $|q_i|^{2k}$ for $x<k$ and
-    $|q_j|^{2x}$ by $|q_j|^{2k}$ for $x\ge k$ and summing the geometric series
-    gives
+    Since $|q_i|>1>|q_j|$, every term satisfies
+    $|q_iq_j|^{2x}\le|q_i|^{2k}|q_j|^{2x}+|q_j|^{2k}|q_i|^{2x}$: use the first
+    summand for $x\le k$ and the second for $x\ge k$. Summing the geometric
+    series gives
     \begin{align}
         |q_i|^{-4k}\sum_{x=0}^{2k-1}|q_iq_j|^{2x}
          & \le\frac{|q_i|^{-2k}}{1-|q_j|^2}+\frac{|q_j|^{2k}}{|q_i|^2-1}
