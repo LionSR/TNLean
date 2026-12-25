@@ -116,8 +116,9 @@
     \leanok
     \uses{def:mps_tensor,def:blocked_tensor}
     Given a tensor $B$, the family $\mc V(B)$ can be \emph{$p$-refined} if
-    there exist another tensor $A$ and an isometry
-    $W : \C^d \to (\C^d)^{\otimes p}$ such that, for every $N$,
+    there exist another tensor $A$, of any bond dimension, and an isometry
+    $W : \C^d \to (\C^d)^{\otimes p}$ such that, for every chain length
+    $N\ge1$,
     \begin{align}
         \ket{V^{(pN)}(A)}
          & = W^{\otimes N}\ket{V^{(N)}(B)}.
@@ -133,8 +134,12 @@
         V^{(N)}(B)_\sigma,
         \notag
     \end{align}
-    for every $N \in \N$ and every
-    $\tau \in \{0,\ldots,d^p-1\}^N$.
+    for every $N\ge1$ and every
+    $\tau \in \{0,\ldots,d^p-1\}^N$. The length $N=0$ is excluded: both
+    sides are then the traces of identity matrices, and including it would
+    force $A$ to have the bond dimension of $B$. Adjoining to $A$ a block with
+    strictly upper triangular letters changes no vector of positive length,
+    so refinements of larger bond dimension always exist when one exists.
 \end{definition}
 
 \begin{lemma}[The one-site boundary of refinement and divisibility]
@@ -665,9 +670,10 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \leanok
     \uses{def:irreducible_form,def:p_refinable,def:p_divisible_channel}
     Let $B$ be an MPS tensor in irreducible form~II and let $p \ge 1$.
-    Assume the reverse transfer-map root hypothesis: there is a tensor $A$ with
-    $\E_B = \E_{A^{[p]}}$ whenever $\E_B$ is
-    $p$-divisible. Then $p$-divisibility of $\E_B$ implies
+    Assume the reverse transfer-map root hypothesis for the dimensions of
+    $B$: every tensor $C$ in irreducible form~II with the physical and bond
+    dimensions of $B$ whose transfer map $\E_C$ is $p$-divisible admits a
+    tensor $A$ with the same dimensions and $\E_C = \E_{A^{[p]}}$. Then $p$-divisibility of $\E_B$ implies
     $p$-refinability of $B$.
 \end{lemma}
 
@@ -737,8 +743,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     times the normalized identity in sector $i+1$, with indices modulo five.
     Both $\mathcal F$ and $\mathcal F^2$ are irreducible channels.
     Their Kraus ranks are ten and nine, respectively. A minimal nine-letter tensor
-    $B$ for $\mathcal F^2$ is trace preserving and periodic, and is
-    a one-block irreducible form with weight one. Thus $\mathcal E_B$
+    $B$ for $\mathcal F^2$ is trace preserving and periodic, and
+    admits an irreducible form. Thus $\mathcal E_B$
     is $2$-divisible, but the root $\mathcal F$ has no Kraus
     representation on $B$'s nine-letter physical alphabet.
 \end{lemma}
@@ -878,7 +884,7 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     and $\mathcal E_B=(\mathcal E_A)^p$. If the span of products of
     $p-1$ letters of $A$ contains an invertible matrix, then
     $\operatorname{rank}_{\mathrm{Choi}}\mathcal E_A\le
-        \operatorname{rank}_{\mathrm{Choi}}\mathcal E_B\le d$,
+        \operatorname{rank}_{\mathrm{Choi}}\mathcal E_B$,
     and $B$ is $p$-refinable.
 \end{lemma}
 
@@ -1123,8 +1129,8 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     \uses{def:block_diagonal_tensor,def:mpu_dependent_block_inclusion}
     Let $\mathcal F$ be a positive linear endomorphism of $\MD$, let $p>0$, and
     suppose $\mathcal F^p(\rho)=\rho$ for some positive definite matrix $\rho$.
-    Then $\sigma=\sum_{k=0}^{p-1}\mathcal F^k(\rho)$ is positive definite and
-    satisfies $\mathcal F(\sigma)=\sigma$.
+    Then some positive definite matrix $\sigma$ satisfies
+    $\mathcal F(\sigma)=\sigma$.
 
     Consequently, if a left-canonical tensor $A$ on $\C^D$ satisfies either
     $\E_A(\rho)=\rho$ or $\E_A^p(\rho)=\rho$ ($p>0$) for a positive definite
@@ -1537,7 +1543,7 @@ a common linear family. The reason is a dimension count in the positive cone.
         \mathcal F(X) & =KXK^\dagger.
         \notag
     \end{align}
-    Then $B$ admits a two-block irreducible form with unit weights and has
+    Then $B$ admits an irreducible form and has
     identity transfer channel $\E_B=\id_{\MN{2}}$, while $\mathcal F$ is a
     completely positive map satisfying $K^2=I_2$ and $\mathcal F^2=\E_B$ that
     fails trace preservation: $\tr\mathcal F(E_{00})=1/4\neq 1$.
@@ -1656,10 +1662,10 @@ a common linear family. The reason is a dimension count in the positive cone.
               $\mathcal F^2$ are primitive channels, with
               $\rank C_{\mathcal F}=18$ and $\rank C_{\mathcal F^2}=16$.
         \item There is a $16$-letter period-one tensor $B$ on $\C^9$, admitting
-              a one-block irreducible form, with $\E_B=\mathcal F^2$, so that
+              an irreducible form, with $\E_B=\mathcal F^2$, so that
               $\mathcal F$ is a primitive channel square root of $\E_B$ admitting
               no Kraus representation with at most $16$ operators.
-        \item There is an alternative channel $\mathcal G=\mathcal F_{R(a,p,M)}$
+        \item There is an alternative channel $\mathcal G$
               satisfying $\E_B=\mathcal G^2$ and $\rank C_{\mathcal G}\le 14$,
               and consequently $B$ is $2$-refinable.
     \end{enumerate}
@@ -1775,11 +1781,9 @@ a common linear family. The reason is a dimension count in the positive cone.
     same four matrices on letters $4,\ldots,7$. Then:
     \begin{enumerate}
         \item Both $B_A$ and $B_B$ are period-two irreducible-form-II blocks of
-              bond dimension three, and $B$ admits a two-block irreducible form
-              with unit weights.
+              bond dimension three, and $B$ admits an irreducible form.
         \item $\mathcal F$ is a faithful channel (both $\mathcal F$ and
-              $\E_B=\mathcal F^2$ fix the positive definite state
-              $\operatorname{diag}(\tfrac{1}{8},\tfrac{1}{8},\tfrac{1}{4},\tfrac{1}{8},\tfrac{1}{8},\tfrac{1}{4})$)
+              $\E_B=\mathcal F^2$ fix a positive definite state)
               satisfying $\operatorname{rank}C_{\mathcal F}=9>8=\operatorname{rank}C_{\E_B}$,
               so $\mathcal F$ admits no Kraus representation with at most eight
               operators.
@@ -1800,6 +1804,8 @@ a common linear family. The reason is a dimension count in the positive cone.
     $\{\mu\in\C:\mu^2=1\}$. Since $B_A$ and $B_B$ act on disjoint letters,
     $\E_B=\E_{B_A}\oplus\E_{B_B}$ coincides with $\mathcal F_{R^2}=\mathcal F^2$,
     and $B$ is a unit-weight two-block irreducible form of dimension six.
+    Both $\mathcal F$ and $\E_B$ fix the positive definite state
+    $\operatorname{diag}(\tfrac{1}{8},\tfrac{1}{8},\tfrac{1}{4},\tfrac{1}{8},\tfrac{1}{8},\tfrac{1}{4})$.
     Counting nonzero entries of $R$ ($2\cdot 2+1\cdot 2+1\cdot 1+2\cdot 1=9$)
     and $R^2$ ($1\cdot 2+1\cdot 2+2\cdot 1+2\cdot 1=8$) via
     Lemma~\ref{lem:periodic_diag_channel_map_properties} gives
@@ -2222,13 +2228,36 @@ a common linear family. The reason is a dimension count in the positive cone.
     Each $C_k$ is left-canonical periodic with the period of $B_k$, since
     $\E_{C_k}=\E_{B_k}$, and $\sum_iW^{\tau,i}B^i=\bigoplus_k\mu_kC_k^\tau$.
     The refinement identity says that $A^{[p]}$ and $\bigoplus_k\mu_kC_k$
-    generate the same vectors, so
+    generate the same vectors at every positive length, whatever the bond
+    dimension of $A$, so
     Lemma~\ref{thm:periodic_trace_preserving_root} gives a left-canonical
     $R$ with $R^{[p]}=\bigoplus_k\mu_kC_k$. Hence
     $\E_B=\E_{\bigoplus_k\mu_kC_k}=\E_{R^{[p]}}=\E_R^p$, and $\E_R$ is a
     channel. The single-block statement embeds $B$ as a one-block unit-weight
     direct sum and conjugates the resulting root back by the unitary block
     inclusion.
+\end{proof}
+
+\begin{corollary}[Refinement by a tensor of the same bond dimension]
+    \label{cor:thm_4_1_refinement_same_bond}
+    \lean{MPSTensor.isPRefinable_toTensorFromBlocks_iff_exists_isLeftCanonical}
+    \leanok
+    \uses{thm:thm_4_1_p_refinement_forward_unit_weights,thm:periodic_refinement_from_blocked_transfer}
+    Let $B=\bigoplus_k\mu_kB_k$ on $\C^D$, where the $B_k$ are left-canonical
+    periodic tensors and $|\mu_k|=1$, and let $p>0$. Then $B$ is
+    $p$-refinable if and only if $\E_B=\E_R^p$ for a left-canonical tensor $R$
+    on $\C^D$. In that case $R$ itself refines $B$. Hence a refinement by a
+    tensor of any bond dimension can be replaced by one of bond dimension $D$.
+\end{corollary}
+
+\begin{proof}
+    \leanok
+    \uses{thm:thm_4_1_p_refinement_forward_unit_weights,thm:periodic_refinement_from_blocked_transfer}
+    The forward direction is the root $R$ constructed in
+    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}. Conversely,
+    $\E_R^p=\E_{R^{[p]}}$, so
+    Lemma~\ref{thm:periodic_refinement_from_blocked_transfer} shows that $R$
+    refines $B$.
 \end{proof}
 
 \begin{lemma}[Positive-definite fixed point of periodic tensors and unit-weight periodic block sums]

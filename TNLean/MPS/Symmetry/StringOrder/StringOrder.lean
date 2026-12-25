@@ -37,7 +37,6 @@ string-order universality theorems that use them.
 
 ## Main results
 
-* `MPSTensor.twistedTransfer_eigenvalue_norm_le_one_of_irreducible` — eigenvalue bound
 * `MPSTensor.twistedTransfer_modulus_one_implies_gaugePhase` — modulus-one
   rigidity bridge
 * `MPSTensor.stringOrder_iff_localSymmetry` — fixed-twist virtual-boundary
@@ -72,23 +71,6 @@ variable {d D : ℕ}
 /-! ### Main equivalence theorems -/
 
 section MainTheorems
-
-/-- Every eigenvalue of an injective normalized tensor's twisted transfer map has
-modulus at most one. This is the injective specialization of the irreducible
-eigenvalue bound; its conclusion bounds an eigenvalue, not the spectral radius.
-Source: arXiv:0802.0447, Lemma 1, lines 189–239. -/
-theorem twistedTransfer_spectralRadius_le_one
-    (A : MPSTensor d D)
-    (hA : Kraus.IsInjective A)
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (hNorm : Kraus.mapLM A 1 = 1)
-    (ev : ℂ) (V : Matrix (Fin D) (Fin D) ℂ)
-    (hV : V ≠ 0)
-    (hEig : twistedTransferMap A u V = ev • V) :
-    ‖ev‖ ≤ 1 :=
-  twistedTransfer_eigenvalue_norm_le_one_of_irreducible
-    A (Kraus.injective_implies_irreducibleCP A hA) u hu hNorm ev V hV hEig
 
 /-- For an injective normalized tensor, a modulus-one twisted-transfer eigenvalue
 forces gauge-phase equivalence with the twisted companion.
@@ -172,7 +154,7 @@ theorem gaugePhaseEquiv_twisted_of_hasStringOrder
   have hFX : twistedTransferMap A u X = μ • X :=
     Module.End.mem_eigenspace_iff.mp hX_mem
   have hμ_le : ‖μ‖ ≤ 1 :=
-    twistedTransfer_spectralRadius_le_one A hA u hu hNorm μ X hX_ne hFX
+    twistedTransfer_eigenvalue_norm_le_one A u hu hNorm μ X hX_ne hFX
   have hμ_ge : (1 : ENNReal) ≤ ‖μ‖₊ := by
     rw [hμ_rad]
     exact hsr_ge
@@ -268,7 +250,7 @@ private theorem localSymmetry_of_twistedTransfer_eigen
 state, `u` is a local symmetry if and only if the twisted transfer
 map `ℰ_u` has a unitary eigenvector with unit-modulus eigenvalue.
 
-Combined with `twistedTransfer_spectralRadius_le_one` (all eigenvalues
+Combined with `twistedTransfer_eigenvalue_norm_le_one` (all eigenvalues
 satisfy `|λ| ≤ 1`), the existence of an eigenvalue with `|μ| = 1` is
 equivalent to `spectralRadius(ℰ_u) = 1`.
 

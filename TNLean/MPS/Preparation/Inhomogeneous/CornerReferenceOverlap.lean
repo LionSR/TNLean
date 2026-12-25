@@ -220,7 +220,7 @@ theorem prod_range_transferMatrix_cornerReferenceMap {D : ℕ}
       (by simpa only [Nat.add_assoc] using hsupp (a + (n + 1))) (htr _)
 
 /-- The matrix trace of a corner reset is the corner trace of its density. -/
-theorem trace_transferMatrix_cornerReferenceMap {D : ℕ} [NeZero D]
+theorem trace_transferMatrix_cornerReferenceMap {D : ℕ}
     (σ : Matrix (Fin D) (Fin D) ℂ) (b : ℕ) :
     Matrix.trace (transferMatrix (cornerReferenceMap σ b)) =
       (cornerProjection D b * σ).trace := by

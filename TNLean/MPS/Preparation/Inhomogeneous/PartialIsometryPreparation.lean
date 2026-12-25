@@ -392,7 +392,7 @@ product vector prepared in depth `0`.
 arXiv:2307.01696, paragraph "Inhomogeneous short-range correlated MPS": bond dimension `D = 1`
 yields `2 ⌈log_d 1⌉ = 0` and requires no entangling gates. -/
 theorem exists_isPreparedInDepth_blockMatVector_of_bondDim_one (hd : 0 < d)
-    {M : ℕ} [NeZero M] (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
+    {M : ℕ} (ℓ : Fin M → ℕ) {N : ℕ} [NeZero N] (hN : ∑ k, ℓ k = N)
     (A : MPSChainTensor (Fin d) (Fin 1) N) (ω : Fin M → Fin 1 × Fin 1 → ℂ) :
     ∃ W : ∀ k, Matrix (Fin (ℓ k) → Fin d) (Fin (1 * 1)) ℂ,
       (∀ k, (W k).IsIsometry) ∧

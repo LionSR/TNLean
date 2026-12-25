@@ -160,7 +160,7 @@ before writing down the tensors.
     and local action of tensors over $\Z[\sqrt2]$.
     If the one-site matrices of a tensor over $\Z[\sqrt2]$ include a
     nonzero $\Z[\sqrt2]$-multiple of every matrix unit, its complex
-    embedding is injective at one site.
+    embedding is normal.
 \end{lemma}
 
 \begin{proof}
@@ -172,7 +172,7 @@ before writing down the tensors.
     sums and tensor products proves compatibility with local products
     and actions. Finally, dividing each designated one-site matrix by
     its nonzero scalar factor exhibits every matrix unit in the complex
-    span, as in Lemma~\ref{thm:asymex_normal_units}.
+    span of the one-site matrices, as in Lemma~\ref{thm:asymex_normal_units}.
 \end{proof}
 
 \begin{definition}[The three tensors \texorpdfstring{$A_1$, $A_\psi$, $A_\sigma$}{A1, Apsi, Asigma}]%
@@ -701,30 +701,29 @@ include the fusion channels in the auxiliary space of the product tensor.
 The embedding of $\Z[\sqrt2]$ into $\C$ from
 Lemma~\ref{thm:asymex_zsqrt2_ring} preserves the matrix-unit spanning
 criterion of Lemma~\ref{thm:asymex_normal_units}.
-Here that criterion establishes one-site injectivity, not the
+Here that criterion establishes one-site injectivity, and hence normality
+in the sense of Definition~\ref{def:normal}, not the
 spectral-radius-one normalization required of a normal tensor (NT)
 in the CPSV convention.
 
-\begin{lemma}[One-site injectivity of the three tensors]%
+\begin{lemma}[Normality of the three tensors]%
     \label{thm:asymex_ising_normal}
     \lean{IsingTwist.isingOne_isNormal, IsingTwist.isingPsi_isNormal,
         IsingTwist.isingSigma_isNormal}
     \leanok
     \uses{def:asymex_ising_tensors,def:normal}
-    Each of the three tensors is injective at one site: the ten nonzero
-    local matrices of $A_1$ span $\MN{3}$, those of $A_\psi$ span
-    $\MN{3}$, and the sixteen nonzero local matrices of $\sqrt2A_\sigma$
-    span $\MN{4}$.
+    Each of the three tensors is normal.
 \end{lemma}
 
 \begin{proof}
     \leanok
     \uses{thm:asymex_zsqrt2_ring}
     Every matrix unit of the relevant auxiliary matrix algebra occurs,
-    up to a nonzero factor in $\Z[\sqrt2]$, among the local matrices.
+    up to a nonzero factor in $\Z[\sqrt2]$, among the local matrices: the
+    ten nonzero ones of $A_1$ and of $A_\psi$ span $\MN{3}$, and the sixteen
+    nonzero ones of $\sqrt2A_\sigma$ span $\MN{4}$.
     This follows directly from the tables.
-    Lemma~\ref{thm:asymex_zsqrt2_ring} gives the spanning statement
-    over $\C$.
+    Lemma~\ref{thm:asymex_zsqrt2_ring} gives normality over $\C$.
 \end{proof}
 
 \subsection{The weighted direct sum and its local product}%

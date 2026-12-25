@@ -129,8 +129,9 @@ theorem areaLawBound_le {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁) (
     unfold maxEntropyBound at hmax ⊢
     linarith
 
-/-- **Hastings' area law on the chain, from Lemma 1.** Let `Ω` be a gapped ground vector of a
-finite-range Hamiltonian `h` on the chain of `L` sites with local dimension `q`. Suppose
+/-- **Hastings' area law on the chain, from Lemma 1.** Let `Ω` be a unit vector on the chain of
+`L` sites with local dimension `q`; in the source it is a gapped ground vector, which is needed
+only for Lemma 1. Suppose
 Lemma 1 holds around `Ω` with constants `ξ' > 0` and `C₁ ≥ 1`: at every cut `c` and length
 `l` with `c + l ≤ L` there are commuting orthogonal projections `O_L`, `O_R` supported before
 and after the cut and an operator `O_B` of norm at most one supported on `[c − l, c + l)`, with
@@ -140,10 +141,8 @@ lines 148–232 and 478–503, with the quantitative changes recorded in the mod
 
 The assumption `C₁ ≥ 1` loses nothing, since enlarging `C₁` only weakens Lemma 1. The value
 of `S_max` carries the local fix of the module docstring. -/
-theorem regionEntropy_prefix_le_of_factorization (h : ChainInteraction L q R)
-    {E₀ Δ : ℝ} {Ω : EuclideanSpace ℂ (Fin L → Fin q)}
-    (hΩ : ‖Ω‖ = 1) (hgap : IsGapped h.hamiltonian E₀ Δ)
-    (hspan : groundSpace h.hamiltonian E₀ = Submodule.span ℂ {Ω})
+theorem regionEntropy_prefix_le_of_factorization
+    {Ω : EuclideanSpace ℂ (Fin L → Fin q)} (hΩ : ‖Ω‖ = 1)
     {ξ' C₁ : ℝ} (hξ' : 0 < ξ') (hC₁ : 1 ≤ C₁)
     (hfact : ∀ c l : ℕ, c + l ≤ L → ∃ OB OL OR : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ,
       IsFactorizationAt Ω c l (C₁ * Real.exp (-(l / ξ'))) OB OL OR)
@@ -179,9 +178,6 @@ theorem regionEntropy_prefix_le_of_factorization (h : ChainInteraction L q R)
     nlinarith only [hlog, hb', hl']
   refine regionEntropy_prefix_le_of_windowClaim_of_le (by omega) hΩ hξ' hC₁' hC l₀
     (le_max_left _ _) (fun i l ↦ windowEntropy Ω i l₀ l)
-    (fun i k hik _ ↦ by
-      have := cutEntropy_sub_le (q := q) hΩ hik
-      rwa [Nat.cast_sub hik])
     (fun i l _ _ ↦ windowEntropy_nonneg hΩ i l₀ l)
     (fun i l _ _ ↦ windowEntropy_le hΩ i l₀ l) ?_ i
   intro i hfit hcut
@@ -269,7 +265,7 @@ theorem exists_regionEntropy_prefix_le (R : ℕ) :
   have hξ0 : 0 < 6 * lemmaOneEndpointLength R J ΔE := by
     rw [lemmaOneEndpointLength_eq]
     exact mul_pos (by norm_num) (mul_pos (by norm_num) (lemmaOneLength_pos R _ 1))
-  refine regionEntropy_prefix_le_of_factorization h hΩ hgap hspan hξ0 (le_max_right _ _)
+  refine regionEntropy_prefix_le_of_factorization hΩ hξ0 (le_max_right _ _)
     (fun c l _ ↦ ?_) i
   obtain ⟨OB, OL, OR, hf⟩ := hF hJ hΔ h hh hhJ hΩ hgap hspan c l
   exact ⟨OB, OL, OR, hf.mono

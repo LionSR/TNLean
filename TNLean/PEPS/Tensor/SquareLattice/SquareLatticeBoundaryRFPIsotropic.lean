@@ -49,12 +49,12 @@ arXiv:1606.00608, Section 4.2, lines 709--729 (`PEPSTransfer`, `FigureDavid0`,
 
 **Scope restriction (isotropy and phase-idempotence dichotomy):** For an isotropic
 (`IsAxisSwapInvariantPEPS` or `IsUnitaryAxisSwapPEPS`, which requires equal bond dimensions
-`Dₕ = Dᵥ`) solution of `IsPEPSBoundaryRFP A U V B` whose boundary MPOs at `N = 2, 3` are nonzero,
-`localBoundaryMPOTensor A` yields an exact row-transfer fixed point for all `N ≥ 1`
-(arXiv:1606.00608, lines 709--724) if and only if `B = ζ P` for a unit phase `ζ` and
+`Dₕ = Dᵥ`) solution `A ≠ 0` of `IsPEPSBoundaryRFP A U V B`, `localBoundaryMPOTensor A`
+yields an exact row-transfer fixed point for all `N ≥ 1` (arXiv:1606.00608, lines 709--724)
+if and only if `B = ζ P` for a unit phase `ζ` and
 a rank-one orthogonal projection `P`. Unitary-intertwined axis-swap isotropy is a sufficient
 structural hypothesis enabling the derivation of radial blocking, while phase-idempotence is
-necessary and sufficient given isotropy and nonvanishing boundary MPOs at `N = 2, 3`.
+necessary and sufficient given isotropy and `A ≠ 0`.
 Documented in `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
 
 ## References
@@ -498,48 +498,43 @@ theorem IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_of_isIdempotent
     ⟨1, norm_one, B, hB_idem, (one_smul _ _).symm⟩
 
 /-- **Exact isotropic dichotomy (unitary-intertwined form).** Under
-`IsUnitaryAxisSwapPEPS A Q` and `IsPEPSBoundaryRFP A U V B`, assuming the boundary
-MPOs at `N = 2, 3` are nonzero, the boundary MPO is an exact row-transfer fixed
-point for every `N > 0` iff `B = ζ • P` for a unit phase `ζ` and a rank-one
+`IsUnitaryAxisSwapPEPS A Q` and `IsPEPSBoundaryRFP A U V B`, if `A ≠ 0`, the boundary MPO is an
+exact row-transfer fixed point for every `N > 0` iff `B = ζ • P` for a unit phase `ζ` and a rank-one
 orthogonal projection `P`.
 
 Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem IsUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent
-    (hswap : IsUnitaryAxisSwapPEPS A Q) (hRFP : IsPEPSBoundaryRFP A U V B)
-    (h2 : MPOTensor.mpo (localBoundaryMPOTensor A) 2 ≠ 0)
-    (h3 : MPOTensor.mpo (localBoundaryMPOTensor A) 3 ≠ 0) :
+    (hswap : IsUnitaryAxisSwapPEPS A Q) (hRFP : IsPEPSBoundaryRFP A U V B) (hA : A ≠ 0) :
     (∀ N : ℕ, 0 < N →
       IsRowTransferFixedPoint A N (MPOTensor.mpo (localBoundaryMPOTensor A) N)) ↔
       (∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ∃ P : Matrix (Fin D) (Fin D) ℂ,
         Pᴴ = P ∧ P * P = P ∧ P.trace = 1 ∧ B = ζ • P) := by
   refine ⟨fun hfix ↦ ?_, fun ⟨ζ, hζ, P, _, hPidem, _, hB⟩ ↦
     (hswap.isRowTransferFixedPoint_of_phase_idempotent hRFP ⟨ζ, hζ, P, hPidem, hB⟩).1⟩
-  have hns (N : ℕ) (hN : 0 < N) (hne : MPOTensor.mpo (localBoundaryMPOTensor A) N ≠ 0) :
+  have hns (N : ℕ) (hN : 0 < N) :
       Complex.normSq ((B ^ N).trace) = 1 := by
     have heq : ((Complex.normSq ((B ^ N).trace) : ℂ) - 1) •
         MPOTensor.mpo (localBoundaryMPOTensor A) N = 0 := by
       rw [sub_smul, one_smul,
         ← hswap.rowTransferOperator_mpo_localBoundaryMPOTensor_eq_smul hRFP N, hfix N hN, sub_self]
-    exact_mod_cast sub_eq_zero.mp ((smul_eq_zero.mp heq).resolve_right hne)
+    exact_mod_cast sub_eq_zero.mp ((smul_eq_zero.mp heq).resolve_right
+      (hRFP.mpo_localBoundaryMPOTensor_ne_zero hA hN))
   exact exists_phase_rankOne_orthogonalProjection_of_normSq_trace_pow_eq_one B hRFP.trace_insert
-    (hns 2 (by norm_num) h2) (hns 3 (by norm_num) h3)
+    (hns 2 two_pos) (hns 3 three_pos)
 
 /-- **Exact isotropic dichotomy (axis-swap invariant form).** Under
-`IsAxisSwapInvariantPEPS A` and `IsPEPSBoundaryRFP A U V B`, assuming the boundary
-MPOs at `N = 2, 3` are nonzero, the boundary MPO is an exact row-transfer fixed
-point for every `N > 0` iff `B = ζ • P` for a unit phase `ζ` and a rank-one
+`IsAxisSwapInvariantPEPS A` and `IsPEPSBoundaryRFP A U V B`, if `A ≠ 0`, the boundary MPO is an
+exact row-transfer fixed point for every `N > 0` iff `B = ζ • P` for a unit phase `ζ` and a rank-one
 orthogonal projection `P`.
 
 Source: `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`. -/
 theorem IsAxisSwapInvariantPEPS.isRowTransferFixedPoint_iff_phase_idempotent
-    (hswap : IsAxisSwapInvariantPEPS A) (hRFP : IsPEPSBoundaryRFP A U V B)
-    (h2 : MPOTensor.mpo (localBoundaryMPOTensor A) 2 ≠ 0)
-    (h3 : MPOTensor.mpo (localBoundaryMPOTensor A) 3 ≠ 0) :
+    (hswap : IsAxisSwapInvariantPEPS A) (hRFP : IsPEPSBoundaryRFP A U V B) (hA : A ≠ 0) :
     (∀ N : ℕ, 0 < N →
       IsRowTransferFixedPoint A N (MPOTensor.mpo (localBoundaryMPOTensor A) N)) ↔
       (∃ ζ : ℂ, ‖ζ‖ = 1 ∧ ∃ P : Matrix (Fin D) (Fin D) ℂ,
         Pᴴ = P ∧ P * P = P ∧ P.trace = 1 ∧ B = ζ • P) :=
-  hswap.isUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent hRFP h2 h3
+  hswap.isUnitaryAxisSwapPEPS.isRowTransferFixedPoint_iff_phase_idempotent hRFP hA
 
 end IsotropicFixedPoint
 

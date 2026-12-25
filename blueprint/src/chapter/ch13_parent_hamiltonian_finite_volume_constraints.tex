@@ -54,9 +54,11 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:local_weighted_boundary_annihilation}
-    Positivity separates the finite Hamiltonian equation into local equations.
-    Use the translate at site zero and
-    Lemma~\ref{lem:local_weighted_boundary_annihilation}, then cancel $c_j$.
+    Put $\psi=\sum_jc_jV^{(N)}(A_j)$. Every translate satisfies $h_i\ge0$, so
+    $\sum_i\langle\psi,h_i\psi\rangle=0$ forces $h_i\psi=0$ for every $i$.
+    Lemma~\ref{lem:local_weighted_boundary_annihilation} at $i=0$ gives
+    $c_jh\Gamma_L^{A_j}(X)=0$, and $c_j\ne0$. As $X$ varies, the vectors
+    $\Gamma_L^{A_j}(X)$ fill $G_L(A_j)$.
 \end{proof}
 
 \begin{lemma}[A fixed local kernel annihilates every permitted periodic volume]
@@ -103,7 +105,8 @@ ring to all sufficiently long rings. The interaction is fixed throughout.
 \end{lemma}
 \begin{proof}\leanok
     \uses{lem:finite_volume_local_kernel_inclusion,lem:local_mps_kernel_all_volumes}
-    Apply Lemma~\ref{lem:finite_volume_local_kernel_inclusion} to the one-block
-    family with coefficient one. Then apply
-    Lemma~\ref{lem:local_mps_kernel_all_volumes}.
+    Lemma~\ref{lem:finite_volume_local_kernel_inclusion}, for the single tensor
+    $A$ with coefficient one, gives $G_L(A)\subseteq\ker h$. This inclusion does
+    not involve the volume, and by Lemma~\ref{lem:local_mps_kernel_all_volumes}
+    it implies $H_MV^{(M)}(A)=0$ for every $M\ge L$.
 \end{proof}

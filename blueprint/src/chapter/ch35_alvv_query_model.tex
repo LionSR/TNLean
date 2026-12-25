@@ -385,10 +385,14 @@ in~\cite{gap:alvv16_cost_model}.
     An operation is \emph{bond-bounded} when every input subspace obeys its
     declared dimension and interval open-MPS bond bound and every input
     operator family or full-chain filter obeys its declared cardinality and
-    interval open-MPO bond bound. An oracle is \emph{valid} when it answers
-    the six deterministic operations exactly, answers every
-    \textsc{Generate} query on two or more sites within the budgets
-    $D_{\max}$, $B_{\rm op}$ and $B_E$, and, if the least energy
+    interval open-MPO bond bound; in addition, a leaf has at most its declared
+    width and a trimming radius is positive. An oracle is \emph{valid} when it
+    answers the six deterministic operations exactly, answers every
+    \textsc{Generate} query on one or more sites (when $w>0$,
+    $\eta_{\rm LD}\ge0$, $h_i\le I$, and $D_{\max}$, $B_{\rm op}$ and $B_E$ are
+    at least the cardinality and open-MPO bond bounds of the canonical soft
+    \textsc{Generate} family and the bond bound of the energy operator) within the
+    budgets $D_{\max}$, $B_{\rm op}$ and $B_E$, and, if the least energy
     $\varepsilon$ of the interval satisfies $|\varepsilon-e|\le10$, with a
     word family that improves viability as in
     Lemma~\ref{lem:soft_ld_interval_word_family} and with an operator $Z$ that
@@ -745,7 +749,7 @@ in~\cite{gap:alvv16_cost_model}.
     independent of $(L,r_G,\mu,w,c_0,c_1,\delta,\Lambda)$, such that for every
     $L\ge 2$, $0<\mu\le\eta_{\rm LD}$,
     $\Lambda\ge\max(\lambda,\lambda/\mu)$,
-    $1\le r_G\le C_r(L+1)^{p_r}$, buffer
+    $1\le r_G\le C_r(L+1)^{p_r}$, leaf width $w_{\rm leaf}=4\ell$, buffer
     $\mu/(12\lambda)\le w\le\mu/(3\log L)$, cutoffs
     $0\le c_0<c_1<\eta_{\rm LD}$ with $\mu/(8\lambda)\le c_1-c_0$ and
     $\mu/2\le\eta_{\rm LD}-c_1$, precision $0<\delta<1$ with

@@ -150,8 +150,11 @@ periodic chain \cite{gap:hastings05_hierarchical_energy}.
     \cite[lines 722--730]{Hastings2006Solving}.
 \end{theorem}
 \begin{proof}\leanok
-    Combine (\ref{eq:hastings05_hchy_every_state}) with
-    Lemma~\ref{thm:hastings_final_state_count}.
+    By (\ref{eq:hastings05_hchy_every_state}) with $m=h$ and $k=0$, every unit
+    vector $\phi$ kept by $P_0^h$ has
+    $\operatorname{Re}\langle\phi,H\phi\rangle\le E_0+\Delta E/2$. By the gap,
+    each member of the family has weight at least $1/2$ in the range of $P$;
+    sum these weights as in Lemma~\ref{thm:hastings_final_state_count}.
 \end{proof}
 
 For the periodic chain of supersites, one additional spectral window controls
@@ -210,8 +213,10 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \cite[lines 722--730]{Hastings2006Solving}.
 \end{lemma}
 \begin{proof}\leanok
-    Combine (\ref{eq:hastings05_hchy_periodic}) with
-    Lemma~\ref{thm:hastings_final_state_count}.
+    By (\ref{eq:hastings05_hchy_periodic}) every unit vector $\phi$ kept by $R$
+    has $\operatorname{Re}\langle\phi,H\phi\rangle\le E_0+\Delta E/2$, and
+    Lemma~\ref{thm:hastings_final_state_count} bounds the number of such
+    orthonormal vectors.
 \end{proof}
 
 \begin{lemma}[The final states on supersites]
@@ -253,7 +258,7 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     Given Hermitian operators $M_k^m$, real centres $c_k^m$ and radii $x_m$,
     set $P_k^0=1$. Define $P_k^{m+1}$ as the spectral window of
     $M_k^m$ at $c_k^m$ and radius $x_m$, inside the range of
-    $P_{2k}^mP_{2k+1}^m$. For a closing operator $W$, let $R$ be its
+    $P_{2k}^mP_{2k+1}^m$. For a Hermitian closing operator $W$, let $R$ be its
     window at $c_W$ and radius $x_h$ inside the range of $P_0^h$.
 \end{definition}
 
@@ -299,7 +304,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
         TNLean.MPS.AreaLaw.LocalSolution.isRetainedHierarchy_of_hierarchyClosingProjection}
     \leanok
     \uses{def:hastings05_retained_tree,def:hastings05_constructed_hierarchy,thm:hastings05_supersite_hierarchy}
-    For the constructed hierarchy, a vector kept by a block projection is
+    Suppose that each $M_k^m$ of the constructed hierarchy acts on its block of
+    $2^{m+1}$ supersites. Then a vector kept by a block projection is
     retained throughout that block. Every vector kept by the additional
     closing window is retained throughout the original tree.
     Thus the periodic correction changes the retained space at the root
@@ -441,7 +447,8 @@ the closing link $(N,1)$ \cite{gap:hastings05_hierarchical_energy}.
     \uses{def:hastings05_periodic_projection,thm:hastings05_constructed_deficiency,thm:hastings05_physical_gap_count,thm:hastings05_supersite_final_states,thm:hastings05_explicit_projection_length}
     Let $h\ge2$, $J,\Delta,K>0$, and
     $r\ge512h^2(1+\max\{0,\log(J/\Delta)\})$.
-    Suppose the positive-index Hermitian edges satisfy the two-supersite support condition,
+    Suppose the edges $a_j$ are Hermitian, those with $j>0$ satisfy the two-supersite
+    support condition,
     $\psi$ is a unit vector, and, with
     $c_j=\operatorname{Re}\langle\psi,a_j\psi\rangle$,
     $\|(a_j-c_j)\psi\|\le K e^{-r}$ and $\|a_j-c_j\|\le K$.
