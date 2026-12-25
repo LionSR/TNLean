@@ -96,8 +96,8 @@ private theorem sub_softTruncation_le_sq {t x : ℝ} {m : ℕ} (ht : 0 < t) (hm 
 to `c`, for every `c ≤ w`. -/
 theorem finrank_spectralSpanLE_softTruncation_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     {X R Y : Matrix ι ι ℂ} (hX : X.PosSemidef) (hR : R.PosSemidef) (hXR : Commute X R)
-    (hY : Y.PosSemidef) {β t c w : ℝ} {m : ℕ} (hYβ : ‖Y‖ ≤ β) (hm : 2 ≤ m) (hw : 0 ≤ w) (hcw : c ≤ w)
-    (ht : 0 < t) (htw : 4 * (w + β) ≤ t)
+    (hY : Y.PosSemidef) {β t c w : ℝ} {m : ℕ} (hYβ : ‖Y‖ ≤ β) (hm : 2 ≤ m) (hw : 0 ≤ w)
+    (hcw : c ≤ w) (ht : 0 < t) (htw : 4 * (w + β) ≤ t)
     (hH : (X + R + Y).IsHermitian) (hS : (cfc (Real.softTruncation t m) X + R + Y).IsHermitian) :
     Module.finrank ℂ (Submodule.spectralSpanLE hS.eigenvectorBasis hS.eigenvalues c) ≤
       Module.finrank ℂ (Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues
@@ -396,8 +396,8 @@ and `1`, with least eigenvalue `μ` of any multiplicity and next eigenvalue `μ 
 `A` of the terms inside an interval by its soft truncation of order at least two above an `ε'`
 within ten below the ground energy of `A`. There is a universal constant `C` such that for
 `t ≥ C (γ + 1 / γ)` the resulting operator has as many eigenvalues in `[μ - γ / 4, μ]`, with
-multiplicity, as `H` has at `μ`; its other eigenvalues are at least `μ + 3 γ / 4`, and one of them is
-at most `μ + γ`.
+multiplicity, as `H` has at `μ`; its other eigenvalues are at least `μ + 3 γ / 4`, and one of them
+is at most `μ + γ`.
 
 For `γ ≤ 1` the hypothesis is `t = Ω(1 / γ)`, as in ALVV, arXiv:1602.08828v2, `lem:exp-approx`,
 line 1201. A gap above one needs a ground energy of multiplicity at least `q`. -/
@@ -456,7 +456,8 @@ theorem exists_softHamiltonian_cluster_gap : ∃ C : ℝ, 0 < C ∧
 between `0` and `1`, with a unique ground state of energy `μ` and spectral gap `γ`. There is a
 universal constant `C` such that, for truncation order at least two and scale `t ≥ C / γ`, the
 soft-truncated Hamiltonian has a unique ground state and a spectral gap between `γ / 2` and `2 γ`.
-Here `γ ≤ 1`, by the logarithmic bound on the gap. ALVV, arXiv:1602.08828v2, `lem:exp-approx`, line 1201. -/
+Here `γ ≤ 1`, by the logarithmic bound on the gap. ALVV, arXiv:1602.08828v2, `lem:exp-approx`,
+line 1201. -/
 theorem exists_softHamiltonian_spectral_gap : ∃ C : ℝ, 0 < C ∧
     ∀ {L q p r : ℕ} [NeZero q], p ≤ r → r ≤ L → ∀ Φ : ManyBody.BondInteraction L q,
     (∀ i, 0 ≤ Φ.term i) → (∀ i, Φ.term i ≤ 1) → ∀ (hH : Φ.hamiltonian.IsHermitian)
@@ -475,7 +476,8 @@ theorem exists_softHamiltonian_spectral_gap : ∃ C : ℝ, 0 < C ∧
       Module.finrank ℂ (Submodule.spectralSpanLE hS.eigenvectorBasis hS.eigenvalues μ') = 1 := by
   obtain ⟨C, hC, h⟩ := exists_softHamiltonian_cluster_gap
   refine ⟨2 * C, by positivity, ?_⟩
-  intro L q p r _ hpr hrL Φ h0 h1 hH A Hs hAdef hA ε' t μ γ m hlo hhi hm hγ hCt hμ hμγ hgap huniq hHs
+  intro L q p r _ hpr hrL Φ h0 h1 hH A Hs hAdef hA ε' t μ γ m hlo hhi hm hγ hCt hμ hμγ hgap
+    huniq hHs
   have hγ1 : γ ≤ 1 := by
     have h := Φ.gap_le_one_add_log_div_log L q h0 h1 μ (μ + γ) γ hμ hμγ (by linarith) hgap
     simpa only [huniq, Nat.cast_one, Real.log_one, zero_div, add_zero] using h
