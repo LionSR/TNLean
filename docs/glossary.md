@@ -3138,7 +3138,7 @@ chosen honest construction. The cost model is recorded in
 - **Meaning:** the periodic state `ψ` of `A t` satisfies $i\psi'(t)=P(t)H\psi(t)$, where $P(t)$ is the
   orthogonal projection onto the tangent space `MPSTensor.tangentSpace (A t) N`.
 - **Source:** arXiv:2011.12127, line 677 (the time-dependent variational principle).
-- **Bridge:** `IsVariationalEvolution.isSolution` gives `ProjectedSchrodinger.IsSolution`.
+- **Bridge:** `MPSTensor.IsVariationalEvolution.isSolution` gives `ProjectedSchrodinger.IsSolution`.
 
 ## Worked examples
 
