@@ -322,3 +322,43 @@ written $B_u(s)$.
     then $\Delta(l)\geq\varepsilon$ for every $1\leq l\leq M$ with
     $2(R+l)+1<N$. This applies to $l=M$ and contradicts $\Delta(l)\to0$.
 \end{proof}
+
+\begin{theorem}[Response of a local observable]
+    \label{thm:local_tqo_response}
+    \lean{ManyBody.Interaction.norm_expectation_mul_sub_le,
+        ManyBody.Interaction.exists_hasDerivAt_expectation_of_hasLocalTQO}
+    \leanok
+    Let $\psi$ be a unit vector annihilated by all terms of a Hamiltonian with positive terms on a
+    finite graph. Suppose that for $r\leq M$, $1\leq l\leq M$, every operator $O$ on a ball $B_u(r)$
+    and the projection $P=P_{B_u(r+l)}$
+    \begin{align}
+        \Bigl\|POP-\frac{\Tr(PO)}{\Tr P}P\Bigr\| & \leq\|O\|\Delta(l). \notag
+    \end{align}
+    If $O$ acts on $B_u(r)$ and $Z$ outside $B_u(r+l)$, the expectation values in $\psi$ satisfy
+    \begin{align}
+        |\langle OZ\rangle-\langle O\rangle\langle Z\rangle| & \leq2\Delta(l)\|O\|\|Z\|. \notag
+    \end{align}
+    Let $\psi(\epsilon)=\bigotimes_vR_v(\epsilon)\psi$ with $R_v(0)=\Id$ and $\|R_v'(0)\|\leq g$, for
+    instance a PEPS whose tensors are perturbed at the physical index. Let $0\le m_v\leq M$, with $v$
+    outside $B_u(r+m_v)$ if $m_v\ne0$. Then the expectation value of $O$ in
+    $\psi(\epsilon)/\|\psi(\epsilon)\|$ has a derivative at $\epsilon=0$ of absolute value at most
+    \begin{align}
+        4g\|O\|\sum_v\delta_v,\qquad \delta_v=
+        \begin{cases}1,&m_v=0,\\\Delta(m_v),&m_v\ne0.\end{cases} \notag
+    \end{align}
+    This is the first derivative at zero in \cite[Section~``Robustness against
+    perturbations'']{Cirac2013Robustness}. The restriction relative to
+    \cite[Section~IV.C]{Cirac2021Matrix} is recorded in
+    \cite{gap:cpgsv21_local_order_response_scope}.
+\end{theorem}
+\begin{proof}\leanok
+    We have $P\psi=\psi$, and $Z$ commutes with $P$. Write $POP=cP+E$ with $\|E\|\leq\|O\|\Delta(l)$.
+    Then $\langle O\rangle=c+\langle E\rangle$ and
+    $\langle OZ\rangle=\langle POPZ\rangle=c\langle Z\rangle+\langle EZ\rangle$, so the correlation is
+    $\langle EZ\rangle-\langle E\rangle\langle Z\rangle$. With $Z_v=R_v'(0)$ the derivative is
+    \begin{align}
+        \sum_v\bigl(\langle OZ_v\rangle-\langle O\rangle\langle Z_v\rangle
+        +\langle Z_v^*O\rangle-\langle O\rangle\langle Z_v^*\rangle\bigr). \notag
+    \end{align}
+    Each term is at most $4g\|O\|$, and at most $4g\|O\|\Delta(m_v)$ if $m_v\ne0$.
+\end{proof}

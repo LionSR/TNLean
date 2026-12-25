@@ -1,0 +1,60 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\input{./command}
+
+\title{Local Topological Order and Deformations of a PEPS: the First Derivative}
+\author{}
+\date{2026-12-25}
+\begin{document}
+\maketitle
+\gapnote{scope-restriction}{open}
+
+\section{Source statement}
+
+Let the tensors of a PEPS be perturbed as $A^i\to\sum_j\Lambda(\epsilon)_{ij}A^j$ with
+$\Lambda(\epsilon)\to1$ smoothly. The review says that under local topological quantum order (LTQO)
+``the derivative of any observable $O_a(\epsilon)$ changes smoothly in around $\epsilon=0$ as well''
+\cite[line~2243]{Cirac2021Matrix}. On a finite system the expectation values are smooth in any case.
+The content is a bound that does not depend on the number of sites. The work cited there proves
+three such statements \cite[Section ``Robustness against perturbations'']{Cirac2013Robustness}: the
+expectation value is continuous at $\epsilon=0$, uniformly in the system size; its first derivative at
+$\epsilon=0$ stays finite as the system grows; and so do the higher derivatives at $\epsilon=0$, if
+LTQO also holds for single sites.
+
+\section{What is proved}
+
+Let $\psi$ be a unit vector that is annihilated by all terms of a Hamiltonian which satisfies LTQO with
+error $\Delta(l)$ up to the scale $M$. Let $\psi(\epsilon)=\bigotimes_vR_v(\epsilon)\psi$ with
+$R_v(0)=1$ and $\|R_v'(0)\|\le g$; the matrices may depend on the site, and they need only be
+differentiable at $0$. For $O$ on the ball of radius $r$ about $u$ and
+$O(\epsilon)=\langle\psi(\epsilon),O\psi(\epsilon)\rangle/\|\psi(\epsilon)\|^2$,
+\begin{align*}
+    |O'(0)|\le4g\|O\|\sum_v\delta_v,
+\end{align*}
+where $\delta_v=\Delta(m_v)$ if $v$ is outside the ball of radius $r+m_v$ with $1\le m_v\le M$, and
+$\delta_v=1$ if $m_v=0$. If $\Delta$ decays faster than the balls grow, and $M$ grows with the system,
+the bound does not depend on the system size.\footnote{Formal declarations in
+    \doclink{TNLean/MPS/ParentHamiltonian/Deformation/LocalOrderResponse}:
+    \leanid{ManyBody.Interaction.norm_expectation_mul_sub_le} and
+    \leanid{ManyBody.Interaction.exists_hasDerivAt_expectation_of_hasLocalTQO}.}
+
+\section{The restriction}
+
+Only the first derivative at the point $\epsilon=0$ is bounded. Not proved are the uniform continuity at
+$0$, the bounds on the higher derivatives, and any statement at $\epsilon\ne0$. The last would need LTQO
+for the deformed state.
+
+\section{How to remove it}
+
+For the continuity, let $B$ be the ball of radius $r+l$ about $u$ and apply the matrices outside $B$
+first. They commute with the ground projection of $B$, so the expectation value of $O$ changes by at
+most $2\Delta(l)\|O\|$. The matrices inside $B$ change it by an amount that tends to zero with $\epsilon$
+for fixed $l$. For the higher derivatives one needs the decay of connected correlations of several
+operators.
+
+\bibliographystyle{alpha}
+\bibliography{references}
+\end{document}

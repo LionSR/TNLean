@@ -185,8 +185,12 @@ Hamiltonians; [1563, 1581, 1582, 1591] operators beyond groups; [1695] stability
 the \(N\) fixed points away from the fixed point of the quantum double.
 
 **1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
-(s); [2190] clustering on general graphs (s); [2287] uncle Hamiltonians, all lengths (s). Proved
-after the table was made: [2196] Knabe's bound for an arbitrary projection,
+(s); [2190] clustering on general graphs (s); [2287] uncle Hamiltonians, all lengths (s); [2243]
+response of observables to perturbations of the tensors: only a bound on the derivative at
+\(\epsilon=0\) that is uniform in the system size,
+`ManyBody.Interaction.exists_hasDerivAt_expectation_of_hasLocalTQO`,
+`cpgsv21_local_order_response_scope.tex`. Proved after the table was made: [2196] Knabe's bound for
+an arbitrary projection,
 `ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓; [2100] injective
 images of a general unique ground state, `TNLean.PEPS.ker_hamiltonian_ofPlace_eq_span_piKronecker`
 ✓, with semi-injective PEPS as a case,
@@ -254,12 +258,11 @@ groups (for abelian groups `TNLean.PEPS.AbelianAnyon.restrict_eq_iff` and the re
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and
 operator intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS,
 kagome; [2182] converse of the martingale criterion (s in one dimension); [2190] critical Ising
-PEPS; [2196] Knabe's bound in two
-dimensions and the \(n^{-3/2}\) bound for open chains; [2243] smoothness of expectation values, gap
-part (s); [2287] uncle Hamiltonian of the toric code. Proved after the table was made: [2132]
-GHZ-type PEPS, whose parent Hamiltonian on pairs of neighbours has the ground space spanned by the
-blocks, `TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span`, if all blocks together
-are injective (each block alone is not enough,
+PEPS; [2196] Knabe's bound in two dimensions and the \(n^{-3/2}\) bound for open chains; [2287]
+uncle Hamiltonian of the toric code. Proved after the table was made: [2132] GHZ-type PEPS, whose
+parent Hamiltonian on pairs of neighbours has the ground space spanned by the blocks,
+`TNLean.PEPS.ker_hamiltonian_ofPlace_edgePairs_coherentSum_eq_span`, if all blocks together are
+injective (each block alone is not enough,
 `docs/paper-gaps/cpgsv21_ghz_type_peps_injectivity.tex`); [2196] the improved threshold
 \(6/(n(n+1))\), `ManyBody.Interaction.exists_isGapped_translationInvariant_of_six_div_lt` ✓.
 

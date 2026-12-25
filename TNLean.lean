@@ -1711,6 +1711,7 @@ public import TNLean.MPS.ParentHamiltonian.Deformation.ContinuousSymmetryUnbroke
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformation
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationCovariance
 public import TNLean.MPS.ParentHamiltonian.Deformation.IsometricDeformationSymmetry
+public import TNLean.MPS.ParentHamiltonian.Deformation.LocalOrderResponse
 public import TNLean.MPS.ParentHamiltonian.Deformation.OpenIsometricDeformationGap
 public import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 public import TNLean.MPS.ParentHamiltonian.Deformation.PhysicalActionWordTupleSpan

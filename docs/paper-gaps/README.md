@@ -101,6 +101,7 @@ notes, are in the QICLean repository and are published at
 - [`cpgsv21_correlator_diagonalizable_expansion`](cpgsv21_correlator_diagonalizable_expansion.tex) (false source, resolved): Pure-Exponential Correlator Expansion and Jordan Blocks in CPGSV21
 - [`cpgsv21_ghz_type_peps_injectivity`](cpgsv21_ghz_type_peps_injectivity.tex) (local correction, resolved): Injectivity of the Blocks of a GHZ-Type PEPS
 - [`cpgsv21_injective_parent_reconstruction`](cpgsv21_injective_parent_reconstruction.tex) (local correction, resolved): Injective PEPS Parent Interactions: the Physical Reconstruction Condition
+- [`cpgsv21_local_order_response_scope`](cpgsv21_local_order_response_scope.tex) (scope restriction, open): Local Topological Order and Deformations of a PEPS: the First Derivative
 - [`cpgsv21_martingale_overlap`](cpgsv21_martingale_overlap.tex) (false source, resolved): The Martingale Principal-Angle Estimate for MPS Parent Hamiltonians
 - [`cpgsv21_matsui_pure_ground_state`](cpgsv21_matsui_pure_ground_state.tex) (local correction, resolved): Matsui's Theorem on Frustration-Free Ground States: Purity of the State
 - [`cpgsv21_minimally_entangled_states`](cpgsv21_minimally_entangled_states.tex) (scope restriction, open): Topological Sectors and Ground States with Minimal Entanglement
