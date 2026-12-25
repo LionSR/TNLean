@@ -50,7 +50,7 @@ Combining these gives
 The same region cut also produces a nonvanishing closed state coefficient
 (`exists_stateCoeff_ne_zero_of_regionInjective`), and the file closes with the
 region-injective form of the per-vertex scalar condition of the Fundamental
-Theorem (arXiv:1804.04964, Section 3, Theorem 3, the passage after
+Theorem (arXiv:1804.04964, Section 4, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`),
 which is that existence lemma fed into the scalar-product argument stated once as
 `prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
@@ -501,7 +501,7 @@ The nonvanishing state coefficient comes from injectivity of `R` and its set com
 (`exists_stateCoeff_ne_zero_of_regionInjective`). The remaining argument is
 run once in `prod_perVertexScalar_eq_one_of_exists_stateCoeff_ne_zero`.
 
-Source: arXiv:1804.04964, Section 3, Theorem 3, the passage after
+Source: arXiv:1804.04964, Section 4, Theorem 3, the passage after
 `eq:inj_equal_edge`, lines 1453--1471 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem prod_perVertexScalar_eq_one_of_regionInjective (A B : Tensor G d)
     (R : Finset V)

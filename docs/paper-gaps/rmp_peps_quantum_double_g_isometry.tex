@@ -274,7 +274,7 @@ Corollary~6.8 and Theorem~6.7 of \cite{Schuch2010PEPS}.\footnote{Results:
     \leanid{TNLean.PEPS.IsGIsometric.torusGroundState_local_equivalence} and
     \leanid{TNLean.PEPS.IsGIsometric.torusGroundState_stripes_local_equivalence}.}
 
-The proof distinguishes the periods. A simply connected union of cells contains
+The proof has the following steps. A simply connected union of cells contains
 no complete row and no complete column, since a lift to the plane would increase
 one coordinate by the period along such a ring.\footnote{Results:
     \leanid{TNLean.PEPS.exists_notMem_row_of_isSimplyConnected},
@@ -283,26 +283,28 @@ one coordinate by the period along such a ring.\footnote{Results:
 \begin{enumerate}
     \item If a period is one, every site is a complete row or column, and there is
     no such region.
-    \item If a period is two, say the width, two horizontal neighbours form a
-    complete row. A contiguous region therefore lies in one column and misses a
-    site $(c,r)$ of it. The other column and the row $r$ lie outside $D$ and are
-    connected without crossing the seams. Hence an assignment $k$ of group elements
-    to the sites outside $D$ that satisfies $u_e k_{s(e)}=k_{t(e)}u'_e$ on the bonds
-    outside $D$, for the twists $u,u'$ of two closures, is constant and extends to
-    all bonds. The Gram matrix of the tensors outside $D$ is the sum over these $k$,
+    \item Let $u,u'$ be the twists of two commuting closures. An assignment $k$ of
+    group elements to the sites outside $D$ that satisfies
+    $u_e k_{s(e)}=k_{t(e)}u'_e$ on the bonds outside $D$ is constant and extends to
+    all bonds. If both periods are at least three, every walk between sites outside
+    $D$ can be replaced by one outside $D$ with the same winding numbers, since the
+    realization of $D$ is simply connected. Walks that cross no seam then show that
+    $k$ is constant, and closed walks around the two directions show that the
+    constant intertwines the closure elements. If a period is two, say the width,
+    two horizontal neighbours form a complete row. A contiguous region therefore
+    lies in one column and misses a site $(c,r)$ of it. The other column and the row
+    $r$ lie outside $D$ and are connected without crossing the seams, which gives
+    the same conclusion.\footnote{Results:
+        \leanid{TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected},
+        \leanid{TNLean.PEPS.closureIntertwinersExtend_of_column} and
+        \leanid{TNLean.PEPS.closureIntertwinersExtend_of_row}.}
+    \item The Gram matrix of the tensors outside $D$ is the sum over these $k$,
     and the change of labels by $k$ on all bond ends does not affect the
-    $G$-invariant tensors in $D$. Since the twists can also be removed inside $D$,
-    every mixed reduced matrix of two closures is a multiple of $T_DT_D^\dagger$,
-    with $T_D$ the open contraction of $D$. This argument holds for a segment of
-    a row or column on any torus with periods at least two, and also for
-    noncommuting closure pairs.\footnote{Results:
+    $G$-invariant tensors in $D$. A lift of $D$ to the plane removes the twists
+    inside $D$. Hence every mixed reduced matrix of two closures is a multiple of
+    $T_DT_D^\dagger$, with $T_D$ the open contraction of $D$.\footnote{Results:
         \leanid{TNLean.PEPS.exists_twistedCutMatrix_common_density} and
-        \leanid{TNLean.PEPS.IsGIsometric.exists_common_density_of_column}.}
-    \item If both periods are at least three, the unitary on the complement that
-    removes the dependence on the closure is constructed from loops outside $D$ with
-    the winding numbers of the boundary routes; the simply connected realization
-    supplies these loops.\footnote{Result:
-        \leanid{TNLean.PEPS.IsGIsometric.exists_torusPhysicalCut_common_density_of_isSimplyConnected}.}
+        \leanid{TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend}.}
 \end{enumerate}
 
 Two variants have other hypotheses. On a coordinate rectangle that avoids the

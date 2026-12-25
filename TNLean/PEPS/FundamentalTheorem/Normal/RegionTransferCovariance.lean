@@ -32,7 +32,7 @@ translated edge therefore agrees with the reference transfer map carried across 
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines
   1407--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -139,7 +139,7 @@ the original, so `regionInsertedCoeff_transport` carries the reference coefficie
 translated edge with no change of tensor.  The inserted matrix is carried between the translated
 and reference bonds, which have the same dimension (`bondDim_boundaryEdgeMap_translate`).
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, line 1498 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, line 1498 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionInsertedCoeff_translate_coeffIdentity
     {A B : Tensor (torusGraph width height) d}

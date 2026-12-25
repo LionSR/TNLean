@@ -19,7 +19,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.EdgeGaugeUniqueness
 # The Fundamental Theorem for normal PEPS
 
 This file assembles the general normal PEPS Fundamental Theorem
-(arXiv:1804.04964, Section 3, theorem labelled `normal`, lines 1576--1583 of
+(arXiv:1804.04964, Section 4, theorem labelled `normal`, lines 1576--1583 of
 `Papers/1804.04964/paper_normal.tex`): two normal PEPS on a connected finite
 simple graph generating the same state, blocked into three partite injective
 chains around every edge and admitting one-site-different injective regions
@@ -103,7 +103,7 @@ edge gauges.
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected
   entangled pair states generating the same state*, arXiv:1804.04964,
-  Section 3, theorem labelled `normal`, lines 1576--1583 of
+  Section 4, theorem labelled `normal`, lines 1576--1583 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -164,7 +164,7 @@ theorem fundamentalTheorem_normalPEPS_with_vertex_scalars
 /-! ### Existence of the local gauge -/
 
 /-- **Fundamental Theorem for normal PEPS on a connected graph**
-(arXiv:1804.04964, Section 3, theorem labelled `normal`).
+(arXiv:1804.04964, Section 4, theorem labelled `normal`).
 
 Two normal PEPS tensors on a connected finite simple graph
 (`NormalPEPSPairHypotheses`: every edge carries a three-region injective
@@ -204,7 +204,7 @@ regions realize it (arXiv:1804.04964, lines 981--1009 and 1475--1498 of
 counterexample-backed faithfulness fix of the injective Fundamental Theorem
 (`docs/paper-gaps/peps_gaugeConsistency_connectivity_gap.tex`).
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalPEPS
     (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)
@@ -277,7 +277,7 @@ theorem fundamentalTheorem_normalPEPS_with_vertex_scalars_gauge_unique
 
 open scoped Classical in
 /-- **Uniqueness clause of the Fundamental Theorem for normal PEPS**
-(arXiv:1804.04964, Section 3, theorem labelled `normal`: the gauges are unique
+(arXiv:1804.04964, Section 4, theorem labelled `normal`: the gauges are unique
 up to a multiplicative constant).
 
 Two gauge families `X`, `X'` each realizing the scalar-free gauge relation of
@@ -290,7 +290,7 @@ the red block of `e`'s frame (`absorbedGauge_unique_scalar_of_region`), whose
 block and host injectivity for the first tensor come from the blocking
 hypotheses and union closure.
 
-Source: arXiv:1804.04964, Section 3, theorem labelled `normal`, lines
+Source: arXiv:1804.04964, Section 4, theorem labelled `normal`, lines
 1576--1583 of `Papers/1804.04964/paper_normal.tex`. -/
 theorem fundamentalTheorem_normalPEPS_gauge_unique
     (A B : Tensor G d) (h : NormalPEPSPairHypotheses A B)

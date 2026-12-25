@@ -12,7 +12,7 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.InsertedCoefficient
 # A gauge preserves blocked-region linear independence
 
 This file completes the gauge-absorbed blocked-region injectivity needed by the final
-comparison of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 3, proof of
+comparison of the normal PEPS Fundamental Theorem (arXiv:1804.04964, Section 4, proof of
 Theorem 3, lines 1519--1571 of `Papers/1804.04964/paper_normal.tex`).
 
 From the global-configuration form of the gauged blocked-region weight
@@ -27,7 +27,7 @@ independence.
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571
+  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571
   of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
@@ -51,7 +51,7 @@ open scoped Classical in
 product, over the boundary edges of `R`, of the surviving boundary gauge entries pairing the
 outer boundary configuration with the inner one.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_applyGauge (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -109,7 +109,7 @@ open scoped Classical in
 product of the per-edge inverse gauges over a shared boundary configuration gives the
 Kronecker delta of boundary configurations.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem sum_regionBoundaryCoupling_mul_inv (B : Tensor G d)
     (X : (e : Edge G) → GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
@@ -163,7 +163,7 @@ and on every boundary edge it acts as an invertible matrix on the open boundary 
 blocked tensor family of `applyGauge B X` is that of `B` mixed by the invertible boundary
 coupling.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1519--1571 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1571 of
 `Papers/1804.04964/paper_normal.tex`: the blocked tensors of the gauge-absorbed second PEPS
 $\widetilde B$ over the comparison regions are injective there because the blocked tensors of
 `B` are. -/

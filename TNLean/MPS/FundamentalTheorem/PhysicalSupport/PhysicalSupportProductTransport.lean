@@ -5,22 +5,21 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondCommutativity
+public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 public import TNLean.MPS.Operator.PhysicalSector.CommutingBondEtaCyclicCore
 public import TNLean.MPS.Operator.PhysicalSector.SitewisePhysicalMatrix
 import QICLean.Channel.KrausMap.SingleKrausPositivity
 import TNLean.MPS.Tensor.CyclicWindowIndex
 import QICLean.Algebra.Kronecker.PiKroneckerProducts
 import QICLean.Channel.KrausMap.SingleKrausMap
-import TNLean.MPS.CanonicalForm.SimpleMPO.PhysicalSupportSALTransport
 import TNLean.MPS.Operator.PhysicalSector.InverseMapActiveSectorRecurrence
 import TNLean.MPS.Operator.PhysicalSector.PhysicalSectorProductTransport
 
 /-!
 # Finite-chain products on an isometric physical support
 
-This file transports the complete periodic product of a restricted two-site
-bond through its physical-support isometry.  All statements concern chains of
+This file transports the complete periodic product of a two-site bond through a
+one-site isometry.  All statements concern chains of
 length at least two.  In particular, multiplicativity is needed only for a
 nonempty bond list; the single-Kraus map of a rectangular isometry is not
 incorrectly treated as unital.
@@ -527,133 +526,6 @@ theorem singleKrausMap_bondProduct_of_isometry
     _ = (List.ofFn A).prod := by
       rw [hQrange]
       exact isometricBondProduct_left_supported V hV B hN hcomm
-
-
-namespace PhysicalSupportRestrictionData
-
-variable {P : Matrix (Fin d) (Fin d) ℂ} {K : MPOTensor d D}
-
-/-- Isometric conjugation carries the complete restricted periodic bond
-product to the complete product of the lifted ambient bond, for every chain
-length at least two.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 and equation
-`generateMPDO`, lines 1571--1593 and 1733--1770. -/
-theorem singleKrausMap_bondProduct_eq_liftedBondProduct
-    (F : PhysicalSupportRestrictionData P K)
-    (data : CommutingBond F.supportDim)
-    {N : ℕ} (hN : 2 ≤ N) :
-    singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-        (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin F.supportDim) (ManyBody.ringWindow hN i)
-            data.bond).prod =
-      (List.ofFn fun i : Fin N ↦
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-          (F.liftedBond data.bond)).prod := by
-  exact singleKrausMap_bondProduct_of_isometry F.inclusion F.inclusion_isometry
-    data.bond data.bond_pos.isHermitian hN
-    (fun i j => (F.liftedCommutingBond data).bond_comm hN i j)
-
-/-- A commuting form on the restricted physical space extends through the
-support isometry to a commuting form of the ambient tensor.  The same
-positive normalization scalar is retained at every chain length.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 and equation
-`generateMPDO`, lines 1571--1593 and 1733--1770. -/
-noncomputable def liftedCommutingForm
-    (F : PhysicalSupportRestrictionData P K)
-    (data : CommutingForm
-      (PhysicalSectorFactorization.changePhysicalBasis F.inclusionᴴ K)) :
-    CommutingForm K where
-  toCommutingBond := F.liftedCommutingBond data.toCommutingBond
-  realizes_mpo := by
-    intro N hN
-    obtain ⟨c, hc, hreal⟩ := data.realizes_mpo N hN
-    refine ⟨c, hc, ?_⟩
-    change mpo K N = (c : ℂ) •
-      (List.ofFn fun i : Fin N ↦
-        ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-          (F.liftedBond data.bond)).prod
-    have hmpo : mpo K N =
-        singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-          (mpo (PhysicalSectorFactorization.changePhysicalBasis
-            F.inclusionᴴ K) N) := by
-      rw [singleKrausMap_piKronecker_mpo, F.reembed]
-    change mpo (PhysicalSectorFactorization.changePhysicalBasis
-      F.inclusionᴴ K) N = (c : ℂ) •
-        (List.ofFn fun i : Fin N ↦
-          ManyBody.placeAlong (X := fun _ ↦ Fin F.supportDim) (ManyBody.ringWindow hN i)
-            data.bond).prod at hreal
-    rw [hmpo, hreal]
-    rw [(singleKrausMap
-      (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)).map_smul]
-    rw [F.singleKrausMap_bondProduct_eq_liftedBondProduct data.toCommutingBond hN]
-
-
-/-- A positive physical-sector factorization on the restricted physical space
-gives a positive commuting bond for the ambient tensor supported on the tensor
-square of the prescribed one-site projection. Its periodic product is exactly
-the ambient MPO at every length at least two.
-
-Source: arXiv:1606.00608, Appendix C.2, equations `AppUkU=rl`, `Appetakhetc`,
-`PjKiPj`, and `generateMPDO`, lines 1383--1450 and 1680--1770. -/
-theorem exists_commutingForm_lifted_supported_of_physicalSectorFactorization
-    (F : PhysicalSupportRestrictionData P K)
-    (G : PhysicalSectorFactorization
-      (PhysicalSectorFactorization.changePhysicalBasis F.inclusionᴴ K))
-    (hη : ∀ k h, (G.neighboringOperator k h).PosSemidef) :
-    ∃ data : CommutingForm K,
-      twoSiteSectorProjection P * data.bond *
-          twoSiteSectorProjection P = data.bond ∧
-      ∀ N (hN : 2 ≤ N),
-        mpo K N = data.product hN := by
-  let restrictedData := G.commutingForm hη
-  let data := F.liftedCommutingForm restrictedData
-  refine ⟨data, F.liftedBond_supported restrictedData.bond, ?_⟩
-  intro N hN
-  change mpo K N =
-    (F.liftedCommutingBond restrictedData.toCommutingBond).product hN
-  have hmpo : mpo K N =
-      singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-        (mpo (PhysicalSectorFactorization.changePhysicalBasis
-          F.inclusionᴴ K) N) := by
-    rw [singleKrausMap_piKronecker_mpo, F.reembed]
-  rw [hmpo]
-  change singleKrausMap (Matrix.piKronecker fun _ : Fin N ↦ F.inclusion)
-      (mpo (PhysicalSectorFactorization.changePhysicalBasis
-        F.inclusionᴴ K) N) =
-    (List.ofFn fun i : Fin N ↦
-      ManyBody.placeAlong (X := fun _ ↦ Fin d) (ManyBody.ringWindow hN i)
-        (F.liftedBond restrictedData.bond)).prod
-  rw [show mpo (PhysicalSectorFactorization.changePhysicalBasis
-      F.inclusionᴴ K) N =
-      (List.ofFn fun i : Fin N ↦
-        ManyBody.placeAlong (X := fun _ ↦ Fin F.supportDim) (ManyBody.ringWindow hN i)
-          restrictedData.bond).prod by
-    exact G.mpo_eq_product_physicalBond hN]
-  exact F.singleKrausMap_bondProduct_eq_liftedBondProduct
-    restrictedData.toCommutingBond hN
-
-/-- Proposition C.8 on the injective physical support gives a commuting form,
-a commuting-product realization of the ambient tensor whose bond remains in the
-prescribed two-site sector.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8 (`3to4`) and
-equations `PjKiPj` and `generateMPDO`, lines 1571--1593 and 1733--1770. -/
-theorem exists_commutingForm_lifted_supported
-    (F : PhysicalSupportRestrictionData P K) (hSAL : IsSAL K) :
-    ∃ data : CommutingForm K,
-      twoSiteSectorProjection P * data.bond *
-          twoSiteSectorProjection P = data.bond ∧
-      ∀ N (hN : 2 ≤ N),
-        mpo K N = data.product hN := by
-  obtain ⟨G, hG⟩ := exists_positive_physicalSectorFactorization_of_isSAL
-    (PhysicalSectorFactorization.changePhysicalBasis F.inclusionᴴ K)
-    F.restricted_injective (F.restricted_isSAL hSAL)
-  exact F.exists_commutingForm_lifted_supported_of_physicalSectorFactorization
-    G hG
-
-end PhysicalSupportRestrictionData
 
 end MPOTensor
 
