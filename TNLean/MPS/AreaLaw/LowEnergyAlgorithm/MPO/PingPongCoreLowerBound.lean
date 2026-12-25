@@ -155,11 +155,9 @@ private theorem pinWindowOp_mulVec {q : ℕ} (hq : 2 ≤ q) (p : Fin 2) :
   ext i
   have hp := p.isLt
   by_cases h0 : i.val = 0
-  · simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h0]
-    fin_cases p <;> simp
+  · fin_cases p <;> simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h0]
   · by_cases h1 : i.val = 1
-    · simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h1]
-      fin_cases p <;> simp
+    · fin_cases p <;> simp [pinWindowOp, padMat2, pinKet, Pi.single_apply, Fin.ext_iff, h1]
     · simp [pinWindowOp, padMat2, pinKet, Fin.ext_iff, h0, h1]
       omega
 
