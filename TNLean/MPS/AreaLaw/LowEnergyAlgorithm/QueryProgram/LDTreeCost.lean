@@ -37,7 +37,8 @@ statements of ALVV in the CSLib `FreeM` query-program framework:
 - `exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost`: `ldAlgorithm` at the
   source-buffer schedule (`w = μ / (3 * log L)`, `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`,
   `β = 1 / L²`, `L ≥ 2`), with the same simultaneous `> 1 - 1 / L` orthonormal open-MPS Ritz
-  accuracy, MPS/MPO bond certification, and quasipolynomial declared query cost for every valid oracle `o`.
+  accuracy, MPS/MPO bond certification, and quasipolynomial declared query cost for every valid
+  oracle `o`.
 - `exists_marginScale_exponent_le_log_pow`: for `μ ≥ c / log(L + 2)` the exponent of both bounds is
   at most `O(log⁶(L + 2) (log(log(L + 2) + 2))⁵)`.
 
