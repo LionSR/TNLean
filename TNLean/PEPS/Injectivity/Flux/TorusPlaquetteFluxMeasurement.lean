@@ -11,7 +11,7 @@ public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 public import TNLean.PEPS.Injectivity.TorusSector.RegularTorusCut
 import TNLean.PEPS.Injectivity.Flux.RegularCycleFluxMeasurement
 import TNLean.PEPS.Injectivity.Entropy.RegularTorusEntropy
-import TNLean.PEPS.Graph.Holonomy.RegularBoundaryRoute
+import TNLean.PEPS.Graph.Holonomy.RegularRegionTreeWalk
 
 /-!
 # Detecting a flux class on four original torus spins

@@ -10,7 +10,7 @@ public import TNLean.PEPS.Graph.Holonomy.RegularRegionCycleHolonomy
 public import TNLean.PEPS.Injectivity.Regular.RegularProjectorTwistedRegion
 import TNLean.PEPS.Injectivity.GInjective.PhysicalProjectionFamily
 import TNLean.PEPS.Injectivity.Regular.RegularTwistedRegionProjectorCoordinates
-import TNLean.PEPS.Injectivity.Regular.RegularCycleControlledSupport
+import TNLean.PEPS.Injectivity.Regular.RegularRegionCoordinateTranslation
 import QICLean.Algebra.MonoidAux
 import TNLean.PEPS.Injectivity.Regular.RegularPhysicalUnitaryTransport
 
