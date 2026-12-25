@@ -49,7 +49,7 @@ namespace MPSTensor
 section PiSingleOne
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {R : ι → Type*} [∀ i, Ring (R i)] [∀ i, IsSimpleRing (R i)]
+variable {R : ι → Type*} [∀ i, Ring (R i)]
 
 /-- A ring automorphism maps `Pi.single i 1` to `Pi.single (σ i) 1`. -/
 theorem ringEquiv_single_one_eq
@@ -118,6 +118,7 @@ theorem componentMap_map_mul
     componentMap T σ i (M * N) = componentMap T σ i M * componentMap T σ i N := by
   simp only [componentMap, blockComponentMap, Pi.single_mul, map_mul, Pi.mul_apply]
 
+omit [∀ i, NeZero (D i)] in
 theorem componentMap_map_one
     {T : (∀ j, Matrix (Fin (D j)) (Fin (D j)) ℂ) ≃+* _} {σ : ι ≃ ι}
     (hσ : ∀ i, T.mapTwoSidedIdeal
@@ -143,7 +144,7 @@ end ComponentMap
 section DimPreservation
 
 variable {ι : Type*} [Finite ι] [DecidableEq ι]
-variable {D : ι → ℕ} [∀ i, NeZero (D i)]
+variable {D : ι → ℕ}
 
 /-- The permutation preserves block dimensions. -/
 theorem dim_preserved
