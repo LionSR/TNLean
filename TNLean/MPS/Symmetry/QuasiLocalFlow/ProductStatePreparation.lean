@@ -15,7 +15,7 @@ import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 /-!
 # States of nontrivial class cannot be prepared by symmetric circuits from product states
 
-Let `B` be an injective tensor, symmetric under an on-site unitary representation, whose class in
+Let `B` be a normal tensor, symmetric under an on-site unitary representation, whose class in
 `H²(G, ℂˣ)` is not zero. Then circuits of symmetric gates of fixed range do not carry any
 translation-invariant product state close to the periodic state of `B` on long rings.
 
@@ -165,11 +165,11 @@ theorem toEuclideanCLM_piKronecker_normalizedMPVState {B : MPSTensor d D}
   rw [toEuclideanCLM_normalizedMPVState_eq_smul h, map_one, one_apply_eq_self]
 
 /-- **A product state close to a symmetric state is symmetric.** Let the one-site unitary `u g` act
-on the injective tensor `B` as `χ V B V⁻¹`. If on arbitrarily long rings unitaries that commute with
+on the normal tensor `B` as `χ V B V⁻¹`. If on arbitrarily long rings unitaries that commute with
 the product of `u g` over the ring carry the product state of a unit vector `v` to within `1 / 8` of
 the periodic state of `B`, up to a phase, then `v` is an eigenvector of `u g`. -/
 theorem toEuclideanCLM_eq_inner_smul_of_commute [NeZero D] {B : MPSTensor d D}
-    (hB : Kraus.IsInjective B) {w : Matrix (Fin d) (Fin d) ℂ} (hwu : w ∈ unitaryGroup (Fin d) ℂ)
+    (hB : Kraus.IsNormal B) {w : Matrix (Fin d) (Fin d) ℂ} (hwu : w ∈ unitaryGroup (Fin d) ℂ)
     {χ : ℂ} {V : GL (Fin D) ℂ}
     (hw : rotatePhysical w B = fun i ↦ χ • ((V : Matrix (Fin D) (Fin D) ℂ) * B i * invMat V))
     {v : EuclideanSpace ℂ (Fin d)} (hv : ‖v‖ = 1)
@@ -240,8 +240,39 @@ theorem toEuclideanCLM_eq_inner_smul_of_commute [NeZero D] {B : MPSTensor d D}
 
 /-! ### No preparation from product states -/
 
+/-- The trivial representation on a bond space of dimension one. -/
+def trivialProjectiveRepresentation (G : Type) [Group G] :
+    ProjectiveRepresentation (D := 1) (1 : ScalarCocycle G) where
+  X _ := 1
+  map_mul' g k := by simp
+
+/-- A representation multiplies a common eigenvector by a character. -/
+theorem exists_character_of_forall_exists_mulVec_eq_smul {G : Type*} [Monoid G]
+    {u : G →* Matrix (Fin d) (Fin d) ℂ} {v : Fin d → ℂ} (hv : v ≠ 0)
+    (h : ∀ g, ∃ c : ℂ, u g *ᵥ v = c • v) : ∃ χ : G →* ℂ, ∀ g, u g *ᵥ v = χ g • v := by
+  choose c hc using h
+  refine ⟨{ toFun := c, map_one' := ?_, map_mul' := fun g k ↦ ?_ }, hc⟩
+  · exact smul_left_injective ℂ hv (by simp [← hc])
+  · refine smul_left_injective ℂ hv ?_
+    change c (g * k) • v = (c g * c k) • v
+    rw [← hc, map_mul, ← mulVec_mulVec, hc k, mulVec_smul, hc g, smul_smul, mul_comm]
+
+/-- If the vector `v` is multiplied by the character `χ` under the on-site symmetry, then so is the
+tensor of the product state of `v`, with the trivial action on the bonds. -/
+theorem twistedTensor_productTensor {G : Type} [Group G] {u : G →* Matrix (Fin d) (Fin d) ℂ}
+    {χ : G →* ℂ} {v : EuclideanSpace ℂ (Fin d)} (hv : ∀ g, u g *ᵥ v.ofLp = χ g • v.ofLp) (g : G)
+    (i : Fin d) :
+    twistedTensor (productTensor v) u g i =
+      χ g • (((trivialProjectiveRepresentation G).X g⁻¹ : Matrix (Fin 1) (Fin 1) ℂ) *
+        productTensor v i *
+        ((((trivialProjectiveRepresentation G).X g⁻¹)⁻¹ : GL (Fin 1) ℂ) :
+          Matrix (Fin 1) (Fin 1) ℂ)) := by
+  have h1 : ∑ j, u g i j * v j = χ g * v i := congrFun (hv g) i
+  simp only [trivialProjectiveRepresentation, inv_one, Units.val_one, Matrix.one_mul,
+    Matrix.mul_one, twistedTensor, productTensor, smul_smul, ← Finset.sum_smul, h1]
+
 open groupCohomology ScalarCohomology in
-/-- **States of nontrivial class cannot be prepared by symmetric circuits.** Let `B` be an injective
+/-- **States of nontrivial class cannot be prepared by symmetric circuits.** Let `B` be a normal
 tensor, symmetric under the on-site unitary representation `u` up to a character, with virtual
 projective representation `ρ` whose factor system has nonzero class in `H²(G, ℂˣ)`. For every unit
 vector `v` at one site and every range `s` there are `ε > 0` and `N₀` such that on every ring of
@@ -250,7 +281,7 @@ distance more than `ε` from the periodic state of `B`, for every choice of the 
 depth `T` with gates of diameter at most `r` has range `T r`. Compare Chen, Gu and Wen,
 arXiv:1008.3745. -/
 theorem exists_lt_norm_sub_of_isSymmetricCircuit {G : Type} [Group G] {B : MPSTensor d D}
-    (hB : Kraus.IsInjective B) (hD : 0 < D) {u : G →* Matrix (Fin d) (Fin d) ℂ}
+    (hB : Kraus.IsNormal B) (hD : 0 < D) {u : G →* Matrix (Fin d) (Fin d) ℂ}
     (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ) {χ : G →* ℂ} {ω : ScalarCocycle G}
     {ρ : ProjectiveRepresentation (D := D) ω}
     (hρ : ∀ g i, twistedTensor B u g i =
@@ -269,27 +300,12 @@ theorem exists_lt_norm_sub_of_isSymmetricCircuit {G : Type} [Group G] {B : MPSTe
     refine toEuclideanCLM_eq_inner_smul_of_commute hB (huu g) (funext (hρ g)) hv fun N₀ ↦ ?_
     obtain ⟨N, hN, M, θ, hM, hθ, h⟩ := hcon (1 / 8) (by norm_num) N₀
     exact ⟨N, hN, M, θ, hM.mem_unitaryGroup, hM.commute g, hθ, h⟩
-  have hvv : ⟪v, v⟫_ℂ = 1 := by rw [inner_self_eq_norm_sq_to_K, hv]; simp
-  -- the character of the product state
-  let κ : G →* ℂ :=
-    { toFun := fun g ↦ ⟪v, toEuclideanCLM (n := Fin d) (𝕜 := ℂ) (u g) v⟫_ℂ
-      map_one' := by rw [map_one, map_one, one_apply_eq_self, hvv]
-      map_mul' := fun g k ↦ by
-        rw [map_mul, map_mul, mul_apply_eq_comp]
-        nth_rewrite 1 [heig k]
-        rw [map_smul, inner_smul_right, mul_comm] }
-  let ρ₁ : ProjectiveRepresentation (D := 1) (1 : ScalarCocycle G) :=
-    { X := fun _ ↦ 1, map_mul' := fun g k ↦ by simp }
-  have hρ₁ : ∀ g i, twistedTensor (productTensor v) u g i =
-      κ g • ((ρ₁.X g⁻¹ : Matrix (Fin 1) (Fin 1) ℂ) * productTensor v i *
-        (((ρ₁.X g⁻¹)⁻¹ : GL (Fin 1) ℂ) : Matrix (Fin 1) (Fin 1) ℂ)) := fun g i ↦ by
-    have h1 : ∑ j, u g i j * v j = κ g * v i :=
-      congrArg (fun x : EuclideanSpace ℂ (Fin d) ↦ x i) (heig g)
-    simp only [ρ₁, inv_one, Units.val_one, Matrix.one_mul, Matrix.mul_one, twistedTensor,
-      productTensor, smul_smul, ← Finset.sum_smul, h1]
   have hv0 : v ≠ 0 := norm_ne_zero_iff.mp (by rw [hv]; exact one_ne_zero)
-  have h := cohomologousTo_of_isSymmetricCircuit (isInjective_productTensor hv0) hB one_pos hD huu
-    hρ₁ hρ s fun ε hε N₀ ↦ by
+  obtain ⟨κ, hκ⟩ := exists_character_of_forall_exists_mulVec_eq_smul (u := u)
+    ((WithLp.ofLp_eq_zero 2).not.mpr hv0) fun g ↦ ⟨_, congrArg WithLp.ofLp (heig g)⟩
+  have hρ₁ := twistedTensor_productTensor hκ
+  have h := cohomologousTo_of_isSymmetricCircuit (isInjective_productTensor hv0).isNormal hB
+    one_pos hD huu hρ₁ hρ s fun ε hε N₀ ↦ by
       obtain ⟨N, hN, M, θ, hM, hθ, h⟩ := hcon ε hε N₀
       exact ⟨N, hN, M, θ, hM, hθ, by rwa [normalizedMPVState_productTensor hv]⟩
   rw [← h] at hω
@@ -302,7 +318,7 @@ most `T` on geometries of the ring whose cells have positive cost and diameter a
 whose gates and one-site unitaries commute with the symmetry. The bounds `ε` and `N₀` do not depend
 on the circuit or on the geometry. -/
 theorem exists_lt_norm_sub_of_unitaryCircuit {G : Type} [Group G] {B : MPSTensor d D}
-    (hB : Kraus.IsInjective B) (hD : 0 < D) {u : G →* Matrix (Fin d) (Fin d) ℂ}
+    (hB : Kraus.IsNormal B) (hD : 0 < D) {u : G →* Matrix (Fin d) (Fin d) ℂ}
     (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ) {χ : G →* ℂ} {ω : ScalarCocycle G}
     {ρ : ProjectiveRepresentation (D := D) ω}
     (hρ : ∀ g i, twistedTensor B u g i =
