@@ -526,6 +526,8 @@ public import TNLean.MPS.CanonicalForm.VerticalForm.VerticalCF
 public import TNLean.MPS.Examples.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLT
 public import TNLean.MPS.Examples.AKLT.AKLTCorrelation
+public import TNLean.MPS.Examples.AKLT.AKLTHelical
+public import TNLean.MPS.Examples.AKLT.AKLTHelicalGroundStates
 public import TNLean.MPS.Examples.AKLT.AKLTIndivisible
 public import TNLean.MPS.Examples.AKLT.AKLTLargeD
 public import TNLean.MPS.Examples.AKLT.AKLTOpenBoundary
