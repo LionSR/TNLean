@@ -16,8 +16,8 @@ bundle the parts of one argument.
 |---|---|---|---|---|---|
 | One dimension | 11 | 7 | 3 | 0 | 0 |
 | Two dimensions | 5 | 1 | 12 | 2 | 0 |
-| Discussion and examples | 6 | 4 | 11 | 0 | 1 |
-| total | 22 | 12 | 26 | 2 | 1 |
+| Discussion and examples | 6 | 5 | 10 | 0 | 1 |
+| total | 22 | 13 | 25 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -98,7 +98,7 @@ finite family of matrix product operators.
 | 1953–1956 | the \(d\)-th power of a \(d\)-dimensional projective representation is linear | narrower (s) | `TNLean.isMulCoboundary₂_pow_card`: power \(\lvert G\rvert\), finite groups |
 | 1981–2002 | several copies of any two states are in one phase | missing (s) | |
 | 2013–2045 | reflection: \(V\bar V=\pm1\) | proved | `mul_map_star_eq_one_or_neg_one_of_reflection_gauge` |
-| 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | missing | the index of the AKLT state is `aklt_reflection_index_eq_neg_one` |
+| 2046–2055 | the sign separates phases; time reversal and reflection protect the AKLT state | narrower | `timeReversal_index_eq_of_continuous_path`, `reflection_index_eq_of_continuous_path`, `aklt_reflection_index_of_continuous_path`: paths of normal tensors of fixed bond dimension; gapped paths of Hamiltonians are missing |
 | 2064–2070 | six phases with symmetry \(\mathbb Z_2\times\mathbb Z_2\) | proved | `MPOSymmetry.natCard_abelianMPOPhase_klein_trivial`, as a count of pairs of a subgroup and a class |
 | 2085–2128 | the trivial state and the AKLT state are in different phases | proved | `aklt_not_isSameSymmetricGappedPhase_productTensor` |
 | 2145–2240 | representatives of the four phases with symmetry breaking | missing (s) | |

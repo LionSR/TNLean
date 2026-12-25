@@ -19,17 +19,17 @@ questions and expectations are not counted.
 
 | Lines | Subject | Proved | Narrower | Missing | False, corrected | Imprecise |
 |---|---|---|---|---|---|---|
-| 150–412 | introduction | 3 | 0 | 3 | 0 | 3 |
+| 150–412 | introduction | 4 | 0 | 2 | 0 | 3 |
 | 425–697 | viable sets and their operations | 12 | 0 | 1 | 3 | 0 |
-| 700–771 | overview | 2 | 1 | 1 | 0 | 0 |
+| 700–771 | overview | 3 | 1 | 0 | 0 | 0 |
 | 776–1008 | Chebyshev operator and hard truncation | 14 | 1 | 0 | 2 | 0 |
 | 1010–1128 | existence of good operators, area laws | 4 | 4 | 0 | 2 | 0 |
 | 1137–1334 | soft truncation, cluster expansion, Chebyshev as MPO | 8 | 0 | 4 | 5 | 0 |
-| 1340–1609 | efficient operators | 6 | 2 | 3 | 4 | 1 |
+| 1340–1609 | efficient operators | 7 | 1 | 3 | 4 | 1 |
 | 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
-| 1883–1902 | discussion | 1 | 1 | 1 | 0 | 0 |
+| 1883–1902 | discussion | 2 | 1 | 0 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 61 | 14 | 15 | 19 | 7 |
+| | total | 65 | 13 | 12 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -60,7 +60,7 @@ the declaration is the corrected statement or the refutation.
    `alvv16_cost_model` and, for frustration-free chains, `alvv16_unique_ground_state_tree`. The
    second also covers the exponent n^{1+o(1)}M(n), the accuracy beyond polynomial and the start of
    the tree from blocks instead of single sites.
-3. **Not covered by a note:** [732], [982], [1457] and the footnote at [1779].
+3. **Not covered by a note:** [732], [982] and the footnote at [1779].
 
 ## Refutations proved only on paper
 
@@ -78,7 +78,7 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 | 288 | matrix product states for a basis of a good approximation, under (DG) and under (LD) | proved |  | `TNLean.MPS.AreaLaw.exists_physical_dg_orthonormal_mps_basis`, `TNLean.MPS.AreaLaw.exists_uniform_bandwidth_low_density_orthonormal_mps_basis` |
 | 288 | bond polynomial in r and n and exponential in 1/γ under (DG) | proved |  | `TNLean.MPS.AreaLaw.exists_physical_dg_designated_isOpenMPS_approximation` |
 | 288 | the same with 1/η under (LD) | imprecise | Theorem al-ld has the margin μ, not η, and its Õ hides powers of log log n, so the bond is n^{polyloglog n} |  |
-| 293 | gapped frustration-free chains whose ground space grows linearly in n | missing | (s) no example in the library; the term \|10⟩⟨10\| on every bond has n+1 ground states and gap 1 (by hand) |  |
+| 293 | gapped frustration-free chains whose ground space grows linearly in n | proved | the term \|10⟩⟨10\| on every bond: n+1 ground states and gap 1 | `TNLean.MPS.AreaLaw.sortedWordChain_properties` |
 | 339 | sampling keeps the ratio of dimension and overlap to first order | proved |  | `Submodule.exists_isViable_randomSubspace` |
 | 351 | MERGE without trimming gives n^{O(log n)} | missing | for (LD) the tree is proved at trimming radius 0; no such bound is stated for (DG) |  |
 | 397 | time 2^{O(1/γ²)}n^{1+o(1)}M(n), explicit in the gap | missing | the constants depend on γ without a stated rate |  |
@@ -108,7 +108,7 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 
 | Lines | Assertion | Verdict | Remark | Declaration |
 |---|---|---|---|---|
-| 705 | a trade-off D^cΔ < 1/2 with c large suffices | missing | (s) proved with D^{12}Δ ≤ 10⁻⁵, which follows for D ≥ 2 and c = 29 |  |
+| 705 | a trade-off D^cΔ < 1/2 with c large suffices | proved | c = 29 | `Submodule.exists_isViable_finrank_lt_of_pow_mul_lt_half` |
 | 722 | amplification: smaller dimension at the same viability | proved |  | `Submodule.exists_isViable_finrank_le_half` |
 | 724 | hence a viable set of dimension q₀, and approximation of every vector of T with Schmidt rank ≤ q₀ | proved |  | `Submodule.exists_isViable_finrank_lt_of_bootstrap`, `Submodule.IsViable.exists_unit_mem_prodExt_schmidtRank_le` |
 | 732 | amplification from (q, δ) to (√q, δ/2) | narrower | (s) proved with fixed numbers inside the merge step, not as this statement |  |
@@ -183,7 +183,7 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 | 1429 | (LD): bounded operator H̃_M with energy within 1/2 | false, corrected | same centring | `TNLean.MPS.AreaLaw.ALVV.exists_efficient_low_density_agsp` |
 | 1431 | (LD): time e^{Õ(log³ n)} | missing | declared cost |  |
 | 1447 | n^{O(k)} = e^{Õ(log² n)} | imprecise | k = ℓ² is of order log² n, so the exponent is log³ n, as in the theorem |  |
-| 1457 | the terms may be replaced by the projections on their ranges | narrower | (s) used inside proofs, not stated | `TNLean.MPS.AreaLaw.norm_sq_physicalDetectability_supportProj_le` |
+| 1457 | the terms may be replaced by the projections on their ranges | proved |  | `TNLean.MPS.AreaLaw.isGapped_hamiltonian_supportProj` |
 | 1508 | detectability lemma | proved | products over a sequence, any labelling | `ContinuousLinearMap.norm_sq_complementProd_le` |
 | 1528 | its converse | proved | with 3 in place of 4 | `TNLean.MPS.AreaLaw.one_sub_three_mul_le_norm_sq_physicalDetectability` |
 | 1546 | H̃ is frustration free with the ground space of H | proved |  | `TNLean.MPS.AreaLaw.ALVV.threeRegion_apply_eq_zero_iff` |
@@ -220,7 +220,7 @@ Theorem `thm:cluster-approx` [1284] (`alvv16_cluster_approximation`). (s)
 
 | Lines | Assertion | Verdict | Remark | Declaration |
 |---|---|---|---|---|
-| 1891 | trade-off 2^{log^{3/2−μ}D}Δ < 1 for every μ > 0 | missing | (s) follows from D ≤ (dℓ)^{68ℓ} and −log Δ of order ℓ^{3/2}; not stated |  |
+| 1891 | trade-off 2^{log^{3/2−μ}D}Δ < 1 for every μ > 0 | proved | for the parameters of `c:goodagsphardtrunc` at large width | `TNLean.MPS.AreaLaw.eventually_two_rpow_log_rpow_mul_contraction_lt_one` |
 | 1892 | D ≈ exp(log³ d/γ) | narrower | gap | `TNLean.MPS.AreaLaw.ALVV.exists_efficient_gapped_agsp` |
 | 1893 | soft truncation gives polynomial bond at all cuts | proved |  | `TNLean.MPS.AreaLaw.ALVV.exists_efficient_gapped_agsp` |
 
