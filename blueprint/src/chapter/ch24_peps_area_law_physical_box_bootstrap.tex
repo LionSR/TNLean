@@ -1,24 +1,28 @@
 \section{The physical rough safe-box bootstrap}
 \label{sec:arealaw-physical-box-bootstrap}
 
-The following construction uses the fixed bootstrap scales of the
-September 24 manuscript.  Its input is a uniform safe-box estimate at the
-current exponent, and its conclusion is an improved exponent in the
-original state.  The finite-dimensional replica limit is taken before
-changing the physical size.  No sharp marginal-moment estimate is used.
+This section improves the exponent in a uniform safe-box estimate, at the
+fixed scales of Definition~\ref{def:area_law_bootstrap_parameters}.
+The replica limit is taken at a fixed physical size, before the size varies.
 
-\begin{lemma}[The same selected charge energy]
+\begin{lemma}[Energy defect from the energy cap]
     \label{thm:arealaw-generic-selected-energy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.actualCharge_defect_le_of_density_energy_bound_at_exponent}
     \leanok
-    For positive physical and auxiliary dimensions, $\Delta>0$, and $W\geq0$,
-    the round-energy inequality and the coefficient cap $\mathrm{cap}$ of
-    (\ref{eq:al_scan_actual_charge_energy_coefficients}) at any selected charge point imply
+    Let $q,d\geq1$, $\Delta>0$, $W\geq0$, $a=W/K$, and let $g>0$ be the normalized
+    amplified gap. At a charge round $s$ and a charge probability $p$, let $\mu$ be the mean
+    energy, $\mathcal E$ the energy error, and
+    $E_{\rm def}=(\mu-e)/(g/2)$, where $e,r\in\mathbb R$. If
     \begin{align}
-        E_{\rm def} & \leq \frac{e+\mathrm{cap}+r_k}{g/2},
+        E_{\rm def} & \leq\frac{e+C_{\rm en}a^2\ell_q^{e_{\rm en}}\mathcal E+r}{g/2},
+                    & |C_{\rm en}|a^2\ell_q^{e_{\rm en}}\mathcal E & \leq\mathrm{cap},\notag
+    \end{align}
+    where $\mathrm{cap}$ is the right-hand side of
+    (\ref{eq:al_scan_actual_charge_energy_coefficients}), then
+    \begin{align}
+        E_{\rm def} & \leq \frac{e+\mathrm{cap}+r}{g/2}.
         \label{eq:arealaw-generic-selected-energy}
     \end{align}
-    with the truncated eigenvalue $e$, physical prevector, selected point, and mean energy unchanged.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -28,21 +32,30 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 \end{proof}
 
 
-\begin{lemma}[One physical rough comparison source]
+\begin{lemma}[Rough norm comparisons at one selected charge]
     \label{thm:arealaw-source-rough-comparison}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.SourceRoughComparisonAt,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceTarget_selected_actualCharge_rough_comparison_explicit,
         TNLean.PEPS.AreaLaw.Scan.ScannerExponents.sourceRoughSelectionThreshold}
     \leanok
-    Fix $q\geq1$, range $R$, $J\geq0$, $\Delta>0$, target-volume and charge constants,
-    anchor multiplicity, and tail exponent $P$; choose truncation and round-energy constants
-    before the scanner tuple, and physical energy coefficients and size threshold $N$ before
-    any finite instance and entropy input. Under the graph, depth, rounded-scale, row, anchor,
-    weak-clearance, and positive-prefix entropy bound $C_e(nL^\eta+n)$ hypotheses, for
-    $W=4$, $K\geq8$, and small round step, a single truncated vector, typical spectral window,
-    and global Schmidt--Bell label sequence produce in every $[p_0,p_1]\subset(0,1)$ (for all large $k$)
-    a selected point satisfying the endpoint density bound, the energy cap (\ref{eq:arealaw-generic-selected-energy}),
-    and both rough norm comparisons, with remainders vanishing as $k\to\infty$.
+    \uses{thm:arealaw-source-charge-selection}
+    Take the constants, the finite system, the scales (\ref{eq:arealaw-scanner-scales}) and
+    all hypotheses of Lemma~\ref{thm:arealaw-source-charge-selection}, with $W=4$ and
+    $K\geq8$, and let $\widetilde\Omega,E,z,d,S',\lambda_k,\mathrm{pre}_k$ be the data
+    obtained there. Suppose $a\ell_{\dim}\leq c_t$ with $a=4/K$. Then there are
+    $c_L,C_f\geq0$, chosen before $[p_0,p_1]$ together with the constants of that lemma,
+    such that for every $0<p_0<p_1<1$ and all sufficiently large $k$ the selected charge
+    round $s_k$ and $p_k\in[p_0,p_1]$ satisfy (\ref{eq:arealaw-charge-selection}), the
+    defect $E_{{\rm def},k}=(\mu_k-e_t)/(g/2)$ is nonnegative, and for every
+    $0<\tau\leq\frac12$,
+    \begin{align}
+        -\frac{\log N_k^2}{k}
+         & \geq4S'-6\left(\tau\log d+\frac{h(\tau)}a\right)
+        -\frac{3E_{{\rm def},k}}{\tau}\max\{0,2S'\}-R_k^{(4/K)}.
+        \label{eq:arealaw-source-rough-lower}
+    \end{align}
+    Here $R_k^{(4/K)}\to0$ is the remainder
+    (\ref{eq:actual_rough_weight_label_remainder}) with constants $c_L,C_f$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -95,11 +108,17 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     \label{thm:arealaw-bootstrap-selected-energy}
     \lean{TNLean.PEPS.AreaLaw.Scan.bootstrap_selected_energy_bound_of_threshold_le}
     \leanok
-    Fix $0<e_0<1$, cap and density coefficients $\ge0$, logarithmic exponents, and $\gamma>0$.
-    There is a uniform threshold for all $e\leq e_0$ above which, at bootstrap scales,
-    $0\leq\rho\leq\delta$, $p\in[\epsilon,2\epsilon]$ with $p\leq1$, and truncated eigenvalue
-    $e_{\rm tr}\le n^{-1000}$ imply that the normalized selected energy cap is at most
-    $(1+\gamma^{-1})n^{-\nu/2}$.
+    Fix $0<e_0<1$, $C,C_\delta\ge0$, $C_l,C_l'\in\mathbb R$ and $\gamma>0$. There is $N$
+    such that for all $n\geq N$ and $e\leq e_0$ the following holds, with $L_n,m_n,K_n,D_n,a_n$
+    as in (\ref{eq:al_principal_energy_scales}), $\epsilon=n^{-\nu}$ and
+    $\delta=C_\delta\epsilon^{-1}\bigl(n^{e-\mu}+a_n^{1/4}(\log n)^{C_l'}\bigr)$.
+    If $0\leq\rho\leq\delta$, $\epsilon\leq p\leq\min\{2\epsilon,1\}$ and
+    $e_{\rm tr}\le n^{-1000}$, then
+    \begin{align}
+        \frac1\gamma\Bigl(e_{\rm tr}+16C n^{\ell}D_n^2(\log n)^{C_l}
+        \bigl((1-p)\rho^{1/8}+(1-p)n^{-100}+p\bigr)\Bigr)
+         & \leq(1+\gamma^{-1})n^{-\nu/2}.\notag
+    \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -116,10 +135,17 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     \label{thm:arealaw-bootstrap-restored-budget}
     \lean{TNLean.PEPS.AreaLaw.Scan.bootstrap_restored_entropy_budget_of_threshold_le}
     \leanok
-    For $e_*<e_0<1$, $q\geq1$, and $C_e\geq0$, there exist $C>0$ and a threshold uniform in
-    $e\in(e_*,e_0]$ such that for $z\ge1-n^{-100}>0$ and $0\leq\tau\leq1$, the sum of the
-    typical-mass ($7(w-\log z)-\log z$), whole-prefix, mismatch, binary-entropy, and
-    $n^{-247}$ continuity errors is at most $C n^{1+(1-\ell)e}$.
+    Fix $e_*<e_0<1$, $q\geq1$ and $C_e\geq0$, and put
+    $C=(8C_e+12\log q+30)\bigl(5+\tfrac14\log2\bigr)$. There is $N$ such that, for all
+    $n\geq N$, $e_*<e\leq e_0$, $0\leq\tau\leq1$ and $z>0$ with $z\geq1-n^{-100}$, with
+    $L_n,K_n,D_n,a_n$ as in (\ref{eq:al_principal_energy_scales}),
+    \begin{align}
+         & 7(n^{3/5}-\log z)-\log z
+        +\frac4z\bigl(C_e(nL_n^e+n)+n^{-247}\bigr)
+        +4(1+3nD_n\log q)\notag                                      \\
+         & \qquad+\frac{6h(\tau)}{a_n}+n^{-247}
+        \leq Cn^{1+(1-\ell)e}.\notag
+    \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -131,18 +157,26 @@ changing the physical size.  No sharp marginal-moment estimate is used.
 \end{proof}
 
 
-\begin{lemma}[Original-state scanner entropy improvement]
+\begin{lemma}[One entropy improvement for a scanned region]
     \label{thm:arealaw-source-bootstrap-entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrapEntropyThreshold,
         TNLean.PEPS.AreaLaw.Scan.CollarScan.sourceBootstrap_entropy_improvement_explicit}
     \leanok
-    Fix $e_*<e_0<1$, $C_e\geq0$, and the constants of Lemma~\ref{thm:arealaw-source-rough-comparison}.
-    There exist $C_r,C_{\rm out}>0$ and $N\geq2$ uniform in $e\in(e_*,e_0]$ and the finite system
-    such that, at bootstrap exponents and rounded scales under the graph, target, depth, anchor,
-    row, and clearance hypotheses, if $S_\Omega(X)\le C_e n^{1+e}$ and every positive-depth
-    prefix $P$ satisfies $S_\Omega(P)\le C_e(nL^e+n)$, then
+    \uses{thm:arealaw-source-charge-selection}
+    Fix $R\in\mathbb N$, $J\geq0$, $\Delta>0$, $C_T\geq0$, $q\geq1$, $C_1>0$,
+    $m_*\in\mathbb N$ with $3m_*\leq C_1$, $e_*<e_0<1$ and $C_e\geq0$, and let $C_{\rm out}$ be
+    the constant $C$ of Lemma~\ref{thm:arealaw-bootstrap-restored-budget}. There is $N$
+    such that the following holds for every $e_*<e\leq e_0$.
+    Let $\Lambda$, $T$, $A$, $H$, $\Omega$ and $n\geq N$ be as in
+    Lemma~\ref{thm:arealaw-source-charge-selection}, with the scales
+    (\ref{eq:arealaw-scanner-scales}) at the exponents $(\ell,\mu,\kappa,\nu)$ of
+    Definition~\ref{def:area_law_bootstrap_parameters}. Assume, as there,
+    $|T|\leq C_Tn^2$, at most $n$ sites in each dilation layer of depth $1\leq j\leq L$,
+    anchor multiplicity at most $m_*$, and sup-norm distance greater than $2L+10r_0$ from
+    $T$ to every endpoint of an edge crossing $A$. If $S_\Omega(A\cap T)\le C_e n^{1+e}$ and
+    $S_\Omega(\{x\in A:0<d(x)\leq j\})\leq C_e(nL^e+n)$ for $0\leq j\leq L$, then
     \begin{align}
-        S_\Omega(X) & \leq C_{\rm out}n^{1+(1-\ell(e_0))e}.
+        S_\Omega(A\cap T) & \leq C_{\rm out}n^{1+(1-\ell)e}.
         \label{eq:arealaw-source-bootstrap-improvement}
     \end{align}
 \end{lemma}
@@ -160,18 +194,21 @@ changing the physical size.  No sharp marginal-moment estimate is used.
     Lemma~\ref{thm:arealaw-bootstrap-restored-budget} yields (\ref{eq:arealaw-source-bootstrap-improvement}).
 \end{proof}
 
-\begin{lemma}[Weak-rectangle source entropy]
+\begin{lemma}[Entropy of a safe rectangle and its shells]
     \label{thm:arealaw-weak-rectangle-source-entropy}
     \lean{TNLean.PEPS.AreaLaw.Scan.weakRectangleSourceEntropyCoefficient,
         TNLean.PEPS.AreaLaw.Scan.weakRectangle_source_entropy_bounds,
         TNLean.PEPS.AreaLaw.Scan.weakRectangleSourceEntropyCoefficient_nonneg}
     \leanok
     Fix $b>0$ and $C_{\rm box}\geq0$, and set $C_e=C_{\rm box}(25+64/(2^b-1))$.
-    For every integer $D_0\geq0$, finite state, weakly safe rectangle of size $s$,
-    row scale $n\geq s$, collar $1\leq L\leq s$ with $(D_0+1)L\leq D_0s$, and $e\geq b$,
-    if the state obeys the pointwise safe-box bound with constant $C_{\rm box}$ at exponent $e$,
-    then its target and positive-depth prefixes obey the hypotheses of
-    Lemma~\ref{thm:arealaw-source-bootstrap-entropy} with constant $C_e$.
+    Let $\Omega$ be a unit vector on a finite domain, $A$ a region, $D_0\geq0$ an integer,
+    $Q$ a safe rectangle of size $s$, $n\geq s$, $1\leq L\leq s$ with
+    $(D_0+1)L\leq D_0s$, and $e\geq b$. If every safe rectangle $Q'$ satisfies
+    $S_\Omega(A\cap Q')\leq C_{\rm box}\operatorname{size}(Q')^{1+e}$, then
+    \begin{align}
+        S_\Omega(A\cap Q)                  & \leq C_en^{1+e},                         \notag \\
+        S_\Omega\bigl(A\cap(Q^{+j}\setminus Q)\bigr) & \leq C_e(nL^e+n)\qquad(0\leq j\leq L).\notag
+    \end{align}
 \end{lemma}
 \begin{proof}
     \leanok
