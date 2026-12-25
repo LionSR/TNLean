@@ -19,7 +19,7 @@ questions and expectations are not counted.
 
 | Lines | Subject | Proved | Narrower | Missing | False, corrected | Imprecise |
 |---|---|---|---|---|---|---|
-| 150–412 | introduction | 4 | 0 | 2 | 0 | 3 |
+| 150–412 | introduction | 4 | 1 | 1 | 0 | 3 |
 | 425–697 | viable sets and their operations | 12 | 0 | 1 | 3 | 0 |
 | 700–771 | overview | 3 | 1 | 0 | 0 | 0 |
 | 776–1008 | Chebyshev operator and hard truncation | 15 | 0 | 0 | 2 | 0 |
@@ -29,7 +29,7 @@ questions and expectations are not counted.
 | 1612–1881 | algorithms | 6 | 5 | 2 | 2 | 3 |
 | 1883–1902 | discussion | 2 | 1 | 0 | 0 | 0 |
 | 1918–2118 | appendix | 5 | 0 | 0 | 1 | 0 |
-| | total | 67 | 12 | 11 | 19 | 7 |
+| | total | 67 | 13 | 10 | 19 | 7 |
 
 "False, corrected" means that the printed form fails; the remark names the paper-gap note, and
 the declaration is the corrected statement or the refutation.
@@ -80,7 +80,7 @@ counting labels does not repair it for terms without a sign (`alvv16_cluster_app
 | 288 | the same with 1/η under (LD) | imprecise | Theorem al-ld has the margin μ, not η, and its Õ hides powers of log log n, so the bond is n^{polyloglog n} |  |
 | 293 | gapped frustration-free chains whose ground space grows linearly in n | proved | the term \|10⟩⟨10\| on every bond: n+1 ground states and gap 1 | `TNLean.MPS.AreaLaw.sortedWordChain_properties` |
 | 339 | sampling keeps the ratio of dimension and overlap to first order | proved |  | `Submodule.exists_isViable_randomSubspace` |
-| 351 | MERGE without trimming gives n^{O(log n)} | missing | for (LD) the tree is proved at trimming radius 0; no such bound is stated for (DG) |  |
+| 351 | MERGE without trimming gives n^{O(log n)} | narrower | the bond dimension, when the factor lost at one merge is polynomial in n; the running time is not counted | `TNLean.MPS.AreaLaw.ALVV.isOpenMPS_balancedIntervalSpace_untrimmed` |
 | 397 | time 2^{O(1/γ²)}n^{1+o(1)}M(n), explicit in the gap | missing | the constants depend on γ without a stated rate |  |
 
 ## Viable sets and their operations [425–697]

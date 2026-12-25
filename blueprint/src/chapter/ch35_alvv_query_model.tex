@@ -313,6 +313,34 @@ in~\cite{gap:alvv16_cost_model}.
     Lemma~\ref{lem:full_interval_viability}).
 \end{proof}
 
+\begin{theorem}[Bond dimension of the merge tree without trimming]
+    \label{thm:alvv_untrimmed_merge_bond}
+    \lean{TNLean.MPS.AreaLaw.ALVV.isIntervalOpenMPS_balancedIntervalSpace_untrimmed,
+        TNLean.MPS.AreaLaw.ALVV.isOpenMPS_balancedIntervalSpace_untrimmed}
+    \leanok
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:trim_radius_zero,lem:canonical_word_trim_tree_failure}
+    Let $q,w,B_{\rm op}\ge1$. Run the balanced tree of
+    Lemma~\ref{lem:canonical_word_trim_tree_failure} on $L$ sites with trimming radius zero and
+    full leaves of at most $w$ sites. At every node let the products of $c$ operators from a
+    family of at most $D$ operators, each open-MPO bounded by $B_{\rm op}$, act on a sample of
+    dimension $s$. Suppose $q^w\le M$ and $D^cs\le M$. Then for every choice of the random
+    coordinates the space on $[p,r)$ is open-MPS bounded by
+    \begin{align}
+        q^w\bigl(M^3B_{\rm op}^c\bigr)^{\lceil\log_2(r-p)\rceil}. \notag
+    \end{align}
+    If $M^3B_{\rm op}^c\le L^a$, the vectors at the root are open-boundary matrix product states
+    of bond dimension at most $L^{a(\lceil\log_2L\rceil+1)}$. This is the bound $n^{O(\log n)}$
+    stated in \cite[lines~347--352]{Arad2016RigorousRG} as the reason for trimming.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:alvv_interval_mps_mpo_bounds,lem:trim_radius_zero}
+    If both halves of $[p,r)$ have dimension at most $M$ and are open-MPS bounded by $b\ge1$,
+    then by Lemma~\ref{lem:alvv_interval_mps_mpo_bounds} their merge and its sample are bounded by
+    $M^2b$, and the image of the sample under the products of $c$ operators by
+    $M(B_{\rm op}^cM^2b)$. Both halves have at most $\lceil(r-p)/2\rceil$ sites, so the number of
+    levels below $[p,r)$ is one more than the number below its halves.
+\end{proof}
+
 \begin{definition}[The ALVV tensor-network operations, valid oracles, and declared costs]
     \label{def:alvv_query_model}
     \lean{TNLean.MPS.AreaLaw.ALVV.softLDGenerateCount,
