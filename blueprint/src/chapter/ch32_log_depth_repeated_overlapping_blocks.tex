@@ -360,7 +360,7 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     Lemma~\ref{lem:ldp_relative_overlaps}(3) and
     Lemma~\ref{lem:ldp_repeated_overlapping_overlaps}, the unnormalized overlap is
     $B^{-1/2}\sum_j\overline{\beta_j}z_j$, while the approximating vector has norm
-    at most one. Since $\lvert\beta_j\beta_{j'}\rvert\leq B$,
+    at most one. By Lemma~\ref{lem:ldp_shared_overlap_estimates}(8),
     \begin{align*}
         \left|\frac{\sum_j\overline{\beta_j}z_j}{B}-1\right|
         \leq\sum_{j,j'}\lvert w_{jj'}-\delta_{jj'}\rvert.
@@ -374,8 +374,8 @@ $L_j$ of Lemma~\ref{thm:ldp_repeated_block_polar}.
     $t\geq0$, then $1-\lvert S\rvert/t\leq\delta+\eta$: this is trivial when
     $\delta+\eta\geq1$, and otherwise $t>0$, $\lvert S\rvert\geq1-\delta$ and
     $t\leq(1+t^2)/2\leq1+\eta/2$. This combines the two
-    relative errors, and the trivial bound $\varepsilon\leq1$ handles short block lengths,
-    $e^{-\gamma'/\xi}\geq1$ and $C_2y\geq1$. Taking $C=\max(C_1,C_2)$ yields
+    relative errors, and Lemma~\ref{lem:ldp_shared_overlap_estimates}(9) removes the
+    conditions on $q$, $\xi$ and $C_2y$. Taking $C=\max(C_1,C_2)$ yields
     $\varepsilon\leq Cy\,e^{Cy}$ for every $M\geq1$,
     and the trivial bound $\varepsilon\leq1$ removes the exponential factor after increasing the
     constant to $C'=Ce^C+1$.

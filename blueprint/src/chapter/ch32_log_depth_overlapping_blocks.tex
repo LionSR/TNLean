@@ -90,7 +90,11 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
         MPSTensor.exists_abs_sum_norm_sq_sum_mpv_sub_le,
         MPSTensor.sum_star_piKronecker_polarIso_mulVec_mul_mpv,
         MPSTensor.inv_mul_norm_le_norm_of_sum_norm_sq_le_one,
-        norm_prod_range_sub_pow_le_of_forall_norm_pow_le}
+        norm_prod_range_sub_pow_le_of_forall_norm_pow_le,
+        MPSTensor.norm_le_sqrt_sum_norm_sq,
+        MPSTensor.norm_sum_star_mul_sum_div_sub_one_le,
+        MPSTensor.one_sub_norm_inner_normalized_le,
+        MPSTensor.exists_le_mul_exp_of_long_blocks}
     \leanok
     \uses{lem:ldp_mixed_transfer_decay,thm:ldp_positive_part_rate,thm:ldp_approximation_error_normal,lem:ldp_positive_part_overlap}
     Let $A_1,\dots,A_b$ be tensors with $d$ physical indices and bond dimensions $D_j$,
@@ -134,6 +138,18 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
         \item In a normed ring, if $\lVert E^k\rVert\leq c$ for every $k\geq0$ and
               $\lVert X_k-E\rVert\leq\delta$ for every $k$, then
               $\lVert X_1\cdots X_M-E^M\rVert\leq c((1+c\delta)^M-1)$.
+        \item For $\beta\in\C^b\setminus\{0\}$, $w=\sum_j\lvert\beta_j\rvert^2$ and any
+              numbers $z_{jj'}$, one has $\lvert\beta_j\rvert\leq\sqrt w$ and
+              $\bigl\lvert w^{-1}\sum_{j,j'}\overline{\beta_j}\beta_{j'}z_{jj'}-1\bigr\rvert
+                  \leq\sum_{j,j'}\lvert z_{jj'}-\delta_{jj'}\rvert$. If $s>0$,
+              $\lvert\braket\Omega v/s-1\rvert\leq\delta$ and
+              $\bigl\lvert\lVert v\rVert^2/s^2-1\bigr\rvert\leq\eta$, then
+              $1-\lvert\braket\Omega v\rvert/\lVert v\rVert\leq\delta+\eta$, the quotient
+              read as zero when $v=0$.
+        \item For $r>0$, $C_0\geq0$ and $Q\in\N$ there is $C>0$ such that
+              $\varepsilon\leq Cu\,e^{Cu}$ whenever $\varepsilon\leq1$, $r^q\leq u$ and,
+              in the case $r<1$, $q\geq\max(Q,1)$, $C_0u<1$, also
+              $\varepsilon\leq C_0u\,e^{C_0u}$.
     \end{enumerate}
 \end{lemma}
 \begin{proof}
@@ -159,7 +175,13 @@ preparation of Section~\ref{sec:ldp_overlapping_measurements}.
     projector onto the range of $P$, so part~(2) gives the inner product; the second
     statement is $\lVert v\rVert^{-1}\geq1$. Part~(7) is the
     induction in the proof of Lemma~\ref{lem:ldp_positive_part_overlap}, which only uses
-    the bound on the powers of $E$.
+    the bound on the powers of $E$. For part~(8),
+    $w=\sum_{j,j'}\overline{\beta_j}\beta_{j'}\delta_{jj'}$ and
+    $\lvert\beta_j\beta_{j'}\rvert\leq w$; the second statement is trivial when
+    $\delta+\eta\geq1$, and otherwise $t=\lVert v\rVert/s>0$,
+    $\lvert\braket\Omega v\rvert/s\geq1-\delta$ and $t\leq(1+t^2)/2\leq1+\eta/2$.
+    For part~(9) take $C=C_0+1+r^{-(Q+1)}$. If $Cu\geq1$, then $\varepsilon\leq1$ suffices;
+    otherwise $r^q\leq u<r^{Q+1}$ and $u<1$, so $r<1$, $q>Q+1$ and $C_0u<1$.
 \end{proof}
 
 \begin{lemma}[Positive part for overlapping blocks]
