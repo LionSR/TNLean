@@ -1104,6 +1104,73 @@ from independent bonds \cite[Sections~II.D.2 and~II.F.2]{Schuch2011Phases}.
     $\ket{0\cdots0}$ and $\ket{1\cdots1}$.
 \end{proof}
 
+\begin{definition}[Unitary equivalence up to a phase]
+    \label{def:unitary_phase_equivalence}
+    \lean{MPSTensor.UnitaryPhaseEquiv}
+    \leanok
+    Two tensors $A$ and $B$, possibly with different bond spaces, are \emph{unitarily
+    equivalent up to a phase} if there are a unitary $X$ between the bond spaces and a scalar
+    $\chi$ of modulus one with $A^i=\chi\,XB^iX^\dagger$ for all $i$.
+\end{definition}
+
+\begin{theorem}[A symmetry permutes the ground states]
+    \label{thm:symmetry_permutes_ground_states}
+    \lean{MPSTensor.exists_permHom_twistedTensor}
+    \leanok
+    \uses{def:unitary_phase_equivalence,def:normal}
+    Let $(A_k)_k$ be a finite family of normal tensors of positive bond dimensions with
+    $\sum_iA_k^{i\dagger}A_k^i=\Id$, no two of them related by a gauge transformation and a
+    scalar. Let $U$ be a unitary representation of a group $G$ on one site. Suppose that for
+    all $g$ and $k$ and infinitely many $N$ the vector $U_g^{\otimes N}\ket{\psi_N(A_k)}$ lies
+    in the span of the vectors $\ket{\psi_N(A_l)}$. Then there is an action $\pi$ of $G$ on the
+    labels such that $\sum_jU(g)_{ij}A_k^j$ is unitarily equivalent to $A_{\pi_g(k)}$ up to a
+    phase \cite[Appendix~D]{Schuch2011Phases}.
+
+    The hypothesis holds in particular when $U_g^{\otimes N}$ commutes with a Hamiltonian
+    whose ground space on the ring of $N$ sites is that span.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{lem:left_canonical_irreducible_same_phase_unitary_gauge,thm:cpsv_normal_separated_eventually_li}
+    The tensor $\sum_jU(g)_{ij}A_k^j$ is again normal and has the same normalization. If it
+    were related to no $A_l$, the vectors of all these tensors would be linearly independent at
+    every large length, against the hypothesis. So it is related to some $A_l$, and by the
+    normalization the gauge can be taken unitary. The label $l=\pi_g(k)$ is unique, since no
+    two tensors of the family are related. Uniqueness also gives $\pi_1=\mathrm{id}$ and
+    $\pi_{gh}=\pi_g\pi_h$.
+\end{proof}
+
+\begin{theorem}[Induced representation on an orbit of ground states]
+    \label{thm:symmetry_breaking_induced_representation}
+    \lean{MPSTensor.exists_induced_virtual_action,
+        MPSTensor.exists_unitary_projectiveRepresentation_of_unitaryPhaseEquiv}
+    \leanok
+    \uses{def:unitary_phase_equivalence,def:projective_rep}
+    Let $\pi$ be an action of $G$ on the labels such that $\sum_jU(g)_{ij}A_k^j$ is unitarily
+    equivalent to $A_{\pi_g(k)}$ up to a phase for all $g$ and $k$. Fix a label $k_0$ with
+    $A_{k_0}$ normal of positive bond dimension, and let $H$ be its stabilizer. There are a
+    character $\chi$ of $H$ of modulus one and a projective unitary representation $V$ of $H$
+    on the bond space of $k_0$ with the following property. For each label $k$ in the orbit of
+    $k_0$ choose $s_k\in G$ with $\pi_{s_k}(k_0)=k$, and put
+    $B_k^i=\sum_jU(s_k)_{ij}A_{k_0}^j$. Then $B_k$ is unitarily equivalent to $A_k$ up to a
+    phase, and for every $g\in G$ and every $k$ in the orbit
+    \begin{align}
+        \sum_jU(g)_{ij}B_k^j=\chi(h)\,V_{h^{-1}}\,B_{\pi_g(k)}^i\,V_{h^{-1}}^{-1},
+        \qquad gs_k=s_{\pi_g(k)}h,\quad h\in H.
+        \notag
+    \end{align}
+    This is the induced representation of
+    \cite[Section~II.G.1 and Appendix~D]{Schuch2011Phases}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:virtual_rep_injective,lem:projective_rep_from_virtual_covariance}
+    For $h\in H$ the tensor $\sum_jU(h)_{ij}A_{k_0}^j$ is a unitary conjugate of $A_{k_0}^i$
+    times a phase. The phase and, up to a scalar, the unitary are unique because $A_{k_0}$ is
+    normal. Hence the phases form a character and the unitaries, indexed by $h^{-1}$, a
+    projective representation. The element $h=s_{\pi_g(k)}^{-1}gs_k$ fixes $k_0$. Since
+    $U(g)U(s_k)=U(s_{\pi_g(k)})U(h)$ and the physical action commutes with conjugation on the
+    bond space, the formula follows from the action of $U(h)$ on $A_{k_0}$.
+\end{proof}
+
 \begin{definition}[Unitary on-site action after blocking]
     \label{def:spc_aux_block_unitary_action}
     \lean{MPSTensor.blockUnitaryPhysicalAction}

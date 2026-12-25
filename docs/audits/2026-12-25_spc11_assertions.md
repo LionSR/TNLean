@@ -14,10 +14,10 @@ bundle the parts of one argument.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| One dimension | 14 | 6 | 1 | 0 | 0 |
+| One dimension | 15 | 5 | 1 | 0 | 0 |
 | Two dimensions | 7 | 2 | 9 | 2 | 0 |
 | Discussion and examples | 14 | 3 | 4 | 0 | 1 |
-| total | 35 | 11 | 14 | 2 | 1 |
+| total | 36 | 10 | 14 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -50,7 +50,7 @@ family of matrix product operators.
 | 923–946, 957–1072, 2653–2728 | different classes give different phases | proved | `IsSameSymmetricGappedPhase.cohomologousTo` |
 | 946–949 | the gap closes already on a finite chain | narrower | the theorem uses the gap on all rings of at least two sites |
 | 949–956 | the class labels phases beyond matrix product states | proved | `SymmetricGappedInteractionPath.cohomologousTo`; a conjecture in the source |
-| 1098–1187, 2730–2920 | several ground states: the action is an induced representation | narrower (s) | `exists_perm_unitary_rotatePhysical_of_isOnSiteSymmetricUpToPhase`: permutation and unitaries for each \(g\) |
+| 1098–1187, 2730–2920 | several ground states: the action is an induced representation | proved | `exists_permHom_twistedTensor` and `exists_induced_virtual_action`; the invariance of the Hamiltonian enters through the invariance of the span of the ground states |
 | 1189–1206 | phases with symmetry breaking: the permutation action and the classes of the stabilizers | narrower (s) | `MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`: finite groups, through action associators |
 | 1207–1212 | the two Ising Hamiltonians are in different phases | proved | `MPSTensor.not_isSameDegenerateGappedPhase_ising`, for the ferromagnetic signs |
 | 1215–1249 | equality of phases with symmetry breaking | narrower (s) | as [1189] |

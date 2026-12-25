@@ -121,6 +121,28 @@ theorem exists_projectiveRepresentation_of_virtual_covariance
   intro g i
   simpa [ρ] using hX g i
 
+/-- Virtual covariance of a normal tensor up to a character `φ` determines a projective
+representation after inversion of the group index. The chosen virtual matrices are retained. -/
+theorem exists_projectiveRepresentation_of_virtual_covariance_smul
+    {A : MPSTensor d D} (hA : Kraus.IsNormal A) {U : G →* Matrix (Fin d) (Fin d) ℂ}
+    (φ : G →* ℂ) (X : G → GL (Fin D) ℂ)
+    (hX : ∀ g i, twistedTensor A U g i =
+      φ g • ((X g : Matrix (Fin D) (Fin D) ℂ) * A i * invMat (X g))) :
+    ∃ ω : ScalarCocycle G, ∃ ρ : ProjectiveRepresentation (D := D) ω, ∀ g, ρ.X g = X g⁻¹ := by
+  have hne (g : G) : φ g ≠ 0 := ((Group.isUnit g).map φ).ne_zero
+  -- The representation `φ⁻¹ U` is implemented by the same matrices without a phase.
+  let U' : G →* Matrix (Fin d) (Fin d) ℂ :=
+    { toFun := fun g ↦ (φ g)⁻¹ • U g
+      map_one' := by simp
+      map_mul' := fun g h ↦ by
+        rw [map_mul, map_mul, mul_inv, Matrix.smul_mul, Matrix.mul_smul, smul_smul] }
+  have hU' (g : G) (i : Fin d) : twistedTensor A U' g i = (φ g)⁻¹ • twistedTensor A U g i := by
+    simp only [twistedTensor, U', MonoidHom.coe_mk, OneHom.coe_mk, Matrix.smul_apply,
+      Finset.smul_sum, smul_assoc]
+  obtain ⟨ω, ρ, hρ, -⟩ := exists_projectiveRepresentation_of_virtual_covariance A hA U' X
+    fun g i ↦ by rw [hU', hX g i, inv_smul_smul₀ (hne g)]
+  exact ⟨ω, ρ, hρ⟩
+
 /-- **Virtual representation theorem.** If the periodic vectors of a normal tensor `A` are
 invariant under the on-site action of a group `G` up to a phase at each group element and each
 length, then there are a character `φ`, a factor system `ω` and a projective representation `ρ`
@@ -134,21 +156,11 @@ theorem exists_projectiveRepresentation_of_isOnSiteSymmetricUpToPhase [NeZero D]
         ((ρ.X (g⁻¹) : Matrix (Fin D) (Fin D) ℂ) * A i * invMat (ρ.X (g⁻¹))) := by
   obtain ⟨φ, hφ⟩ := hSym.exists_isOnSiteSymmetricUpToCharacter hA
   choose X hX using hφ
-  have hne (g : G) : φ g ≠ 0 := ((Group.isUnit g).map φ).ne_zero
-  -- The representation `φ⁻¹ U` leaves the periodic vectors exactly invariant.
-  let U' : G →* Matrix (Fin d) (Fin d) ℂ :=
-    { toFun := fun g ↦ (φ g)⁻¹ • U g
-      map_one' := by simp
-      map_mul' := fun g h ↦ by
-        rw [map_mul, map_mul, mul_inv, Matrix.smul_mul, Matrix.mul_smul, smul_smul] }
-  have hU' (g : G) (i : Fin d) : twistedTensor A U' g i = (φ g)⁻¹ • twistedTensor A U g i := by
-    simp only [twistedTensor, U', MonoidHom.coe_mk, OneHom.coe_mk, Matrix.smul_apply,
-      Finset.smul_sum, smul_assoc]
-  obtain ⟨ω, ρ, -, hρ⟩ := exists_projectiveRepresentation_of_virtual_covariance A hA U' X
-    fun g i ↦ by
-      rw [hU', hX g i, Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul,
-        inv_smul_smul₀ (hne g)]
-  exact ⟨φ, ω, ρ, fun g i ↦ by rw [← hρ g i, hU', smul_inv_smul₀ (hne g)]⟩
+  have hX' (g : G) (i : Fin d) : twistedTensor A U g i =
+      φ g • ((X g : Matrix (Fin D) (Fin D) ℂ) * A i * invMat (X g)) := by
+    rw [hX g i, Pi.smul_apply, Matrix.mul_smul, Matrix.smul_mul]
+  obtain ⟨ω, ρ, hρ⟩ := exists_projectiveRepresentation_of_virtual_covariance_smul hA φ X hX'
+  exact ⟨φ, ω, ρ, fun g i ↦ by rw [hρ, inv_inv, hX' g i]⟩
 
 /-- **Virtual representation theorem for exact on-site symmetry.** If a normal tensor `A` is
 symmetric under the on-site action of a group `G`, then there are a factor system `ω` and a
