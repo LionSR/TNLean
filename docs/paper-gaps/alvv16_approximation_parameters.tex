@@ -590,9 +590,9 @@ on the fixed physical parameters and universal reference constants.
 
 The consolidated formal statement (with explicit universal constants on both
 the polynomial degree and logarithmic prefactor) is
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants}.
-Its proof extracts the actual operation, balanced root, final literal
-iterates and compressed Ritz space from the explicit parent theorem.
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy},
+about the actual operation, balanced root, final literal
+iterates and compressed Ritz space.
 It does not replace that output by an independent MPS approximation.
 The same space has dimension $r$, mutual error parameter $\eta/2$ and
 one MPS bound for its entire span. This is a polynomial bound on the
@@ -1026,15 +1026,13 @@ $\Delta / (3/4)^2 \le [100(D_{\mathrm{inner}} + 1)]^{-1}$, so every successful
 product-Haar choice simultaneously carries a single recursive regional lower
 energy assignment of width $49/16$ at $[0, L)$ with exact attained minima on
 short leaves and literal raw soft-compression updates from the same physical
-families $F_J$ on every listed long node.\footnote{Unified output, compact
-polynomial bound, and high-probability specialization:
+families $F_J$ on every listed long node.\footnote{Scalar bounds, energy
+assignment, and unified output with its high-probability case:
 \leanid{Real.exists_interleaved_single_base_output_polynomial_bound_with_constants},
 \leanid{TNLean.MPS.AreaLaw.sampleOnce_soft_regional_filter_precision_bounds},
 \leanid{TNLean.MPS.AreaLaw.exists_sampleOnce_root_energy_of_calibrated_words},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy},
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_sampleOnce_ritz_polynomial_bound_with_constants},
 and
-\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy_high_prob}.}
+\leanid{TNLean.MPS.AreaLaw.exists_physical_dg_canonical_sampleOnce_ritz_polynomial_with_energy}.}
 
 Third, for any target closeness $\delta \in (0, 1/2]$, the literal printed
 final-refinement step count
