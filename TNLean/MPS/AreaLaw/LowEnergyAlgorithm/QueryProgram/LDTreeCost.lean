@@ -12,6 +12,7 @@ public import QICLean.ManyBody.Hamiltonian.Models
 public import QICLean.Spectral.Eigenvalue.HermitianExtremalEigenvalues
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeProgramSpec
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeCostBounds
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.QueryProgram.LDTreeBasisEnvelopes
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDTreeAsymptotics
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LowDensity.LowDensityOutputParameters
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.IntervalTree.IndependentIntervalProbability
@@ -27,14 +28,17 @@ statements of ALVV in the CSLib `FreeM` query-program framework:
 - `exists_ldAlgorithmProgram_success_quasipoly_cost`: exact-margin schedule
   (`0 < μ ≤ etaLD`, `w = μ / (3 * (⌈log₂ L⌉ + 1))`, `β = 1 / L²`, `L ≥ 2`), returning
   `dim G(etaLD - μ)` orthonormal open-MPS Ritz vectors of energy `≤ E₀ + (etaLD - μ) + δ` and
-  certified bond `Bout ≤ exp(C * LL³ * (log(LL + 2))⁵)` on a Borel event of probability strictly
-  greater than `1 - 1 / L`, together with unconditional MPS/MPO bond certification
-  `ForallQueries o ALVVQuery.IsBondBounded` and unconditional quasipolynomial declared query cost
-  `countQueries ≤ cost ≤ exp(C * LL³ * (log(LL + 2))⁵)` for **every valid oracle `o`**.
+  certified bond `Bout ≤ exp(C * Λ³ * (log(Λ + 2))⁵)`, `Λ = log(L + 2) * max 1 (1 / μ)`, on a
+  Borel event of probability strictly greater than `1 - 1 / L`, together with unconditional MPS/MPO
+  bond certification `ForallQueries o ALVVQuery.IsBondBounded` and unconditional quasipolynomial
+  declared query cost `countQueries ≤ cost ≤ exp(C * Λ³ * (log(Λ + 2))⁵)` for
+  **every valid oracle `o`**.
 - `exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost`: source-buffer schedule
   (`w = μ / (3 * log L)`, `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`, `β = 1 / L²`, `L ≥ 2`), with the
   same simultaneous `> 1 - 1 / L` orthonormal open-MPS Ritz accuracy, MPS/MPO bond certification,
   and quasipolynomial declared query cost for every valid oracle `o`.
+- `exists_marginScale_exponent_le_log_pow`: for `μ ≥ c / log(L + 2)` the exponent of both bounds is
+  at most `O(log⁶(L + 2) (log(log(L + 2) + 2))⁵)`.
 
 **Scope restriction (cost model):** the bounds are on the declared oracle cost
 `FreeM.cost o ALVVQuery.queryCost`, not on a proved bit-level running time of an implementation:
@@ -42,10 +46,8 @@ each query is charged an explicit textbook polynomial cost in its declared dimen
 bond budgets, arithmetic is exact, and the implementation behind each oracle answer is left
 abstract; see `docs/paper-gaps/alvv16_cost_model.tex`.
 
-**Scope restriction (fixed margin):** the constant `C` is chosen after `μ` and before `L`, whereas
-Theorem `t:alg2` (line 1869) allows `μ = Ω(1 / log n)` to decrease with the length. The accuracy and
-probability statements of `SoftLDPrintedNodeTreeOutput` hold for every `μ`; the cost bound for `μ`
-depending on `L` is not proved. See `docs/paper-gaps/alvv16_cost_model.tex`.
+The constant `C` is independent of `L` and of `μ`, so `μ` may depend on the length as in Theorem
+`t:alg2` (line 1869); at `μ ≥ c / log(L + 2)` both bounds are `2^{polylog(L)}`.
 
 **Local fix (state count, sampling, and lower-estimate convention):** exact-margin Ritz extraction
 yields `dim G(etaLD - μ)` states rather than the false-source full-window count `dim G(etaLD)`;
@@ -85,20 +87,66 @@ private lemma inv_sq_bounds {L : ℕ} (hL : 2 ≤ L) :
     exact_mod_cast (show 1 < L ^ 2 by nlinarith)
   exact ⟨by positivity, (div_lt_one (by positivity)).mpr hL2⟩
 
+private lemma log_add_two_le_marginScale {L : ℕ} (hL : 2 ≤ L) (μ : ℝ) :
+    Real.log ((L : ℝ) + 2) ≤ Real.log ((L : ℝ) + 2) * max 1 (1 / μ) ∧
+      Real.log ((L : ℝ) + 2) / μ ≤ Real.log ((L : ℝ) + 2) * max 1 (1 / μ) := by
+  have hlog : 0 ≤ Real.log ((L : ℝ) + 2) := zero_le_one.trans (one_le_log_add_two hL)
+  refine ⟨le_mul_of_one_le_right hlog (le_max_left _ _), ?_⟩
+  rw [div_eq_mul_one_div]
+  exact mul_le_mul_of_nonneg_left (le_max_right _ _) hlog
+
+/-- **The cost exponent at a margin of order `1 / log L`.** If `μ ≥ c / log (L + 2)`, the exponent
+`Λ³ (log (Λ + 2))⁵` at `Λ = log (L + 2) * max 1 (1 / μ)` is at most a constant times
+`log⁶ (L + 2) (log (log (L + 2) + 2))⁵`. This covers the margins `μ = Ω(1 / log n)` of ALVV,
+arXiv:1602.08828v2, Theorem 6.3 (`t:alg2`, line 1869), whose running time is `2^{polylog(n)}`. -/
+theorem exists_marginScale_exponent_le_log_pow {c : ℝ} (hc : 0 < c) :
+    ∃ K : ℝ, 0 < K ∧ ∀ (L : ℕ) (μ : ℝ), 2 ≤ L → c / Real.log ((L : ℝ) + 2) ≤ μ →
+      let LL := Real.log ((L : ℝ) + 2)
+      let Λ := LL * max 1 (1 / μ)
+      Λ ^ 3 * (Real.log (Λ + 2)) ^ 5 ≤ K * (LL ^ 6 * (Real.log (LL + 2)) ^ 5) := by
+  set m : ℝ := max 1 (1 / c)
+  have hm1 : 1 ≤ m := le_max_left _ _
+  have hlogm : 0 ≤ Real.log m := Real.log_nonneg hm1
+  refine ⟨m ^ 3 * (Real.log m + 2) ^ 5, by positivity, ?_⟩
+  intro L μ hL hμc LL Λ
+  have hLL1 : 1 ≤ LL := one_le_log_add_two hL
+  have hLLL1 : 1 ≤ Real.log (LL + 2) := one_le_log_add_two_of_one_le hLL1
+  have hinv : 1 / μ ≤ m * LL := by
+    have h1 : 1 / μ ≤ 1 / c * LL :=
+      (one_div_le_one_div_of_le (by positivity) hμc).trans_eq (by
+        rw [one_div_div]; ring)
+    exact h1.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith only [hLL1]))
+  have hΛ : Λ ≤ m * LL ^ 2 := by
+    have h1 : max 1 (1 / μ) ≤ m * LL := max_le (one_le_mul_of_one_le_of_one_le hm1 hLL1) hinv
+    calc Λ ≤ LL * (m * LL) := mul_le_mul_of_nonneg_left h1 (by linarith only [hLL1])
+      _ = m * LL ^ 2 := by ring
+  have hΛ1 : 1 ≤ Λ := one_le_mul_of_one_le_of_one_le hLL1 (le_max_left _ _)
+  have hlogΛ : Real.log (Λ + 2) ≤ (Real.log m + 2) * Real.log (LL + 2) := by
+    have h1 : Λ + 2 ≤ m * (LL + 2) ^ 2 := by nlinarith only [hΛ, hm1, hLL1]
+    have h2 := Real.log_le_log (by linarith only [hΛ1]) h1
+    rw [Real.log_mul (by positivity) (by positivity), Real.log_pow] at h2
+    push_cast at h2
+    nlinarith only [h2, mul_le_mul_of_nonneg_left hLLL1 hlogm]
+  have hlogΛ0 : 0 ≤ Real.log (Λ + 2) := Real.log_nonneg (by linarith only [hΛ1])
+  calc Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
+      ≤ (m * LL ^ 2) ^ 3 * ((Real.log m + 2) * Real.log (LL + 2)) ^ 5 := by gcongr
+    _ = m ^ 3 * (Real.log m + 2) ^ 5 * (LL ^ 6 * (Real.log (LL + 2)) ^ 5) := by ring
+
 end ScheduleBounds
 
 section HeadlineTheorems
 
 /-- **Headline Theorem 6.3 (`t:alg2`) in the CSLib `FreeM` query model (exact-margin schedule).**
-At fixed `q ≥ 2`, `0 < μ ≤ etaLD`, polynomial low density `dim G(etaLD) ≤ C_r (L + 1)^{p_r}`, and
+At fixed `q ≥ 2` and `etaLD > 0`, polynomial low density `dim G(etaLD) ≤ C_r (L + 1)^{p_r}`, and
 polynomial inverse precision `1 / δ ≤ C_δ (L + 1)^{p_δ}`, a single constant `C > 0` independent of
-`(L, Φ, δ, o)` supplies, for every chain length `L ≥ 2`, a deterministic oracle-independent query
-program family `prog` and sample-independent output MPS bond `Bout ≤ exp(C * LL³ * (log(LL + 2))⁵)`
-(`LL = log(L + 2)`) such that for **every valid oracle `o`**:
+`(L, μ, Φ, δ, o)` supplies, for every chain length `L ≥ 2` and margin `0 < μ ≤ etaLD`, a
+deterministic oracle-independent query program family `prog` and sample-independent output MPS bond
+`Bout ≤ exp(C * Λ³ * (log(Λ + 2))⁵)`, `Λ = log(L + 2) * max 1 (1 / μ)`, such that for
+**every valid oracle `o`**:
 1. `ForallQueries o ALVVQuery.IsBondBounded (prog U)` certifies both MPS vector bonds and MPO
    operator bonds (`Generate` families and Step 3 affine filter) at every query for every `U`;
 2. `FreeM.countQueries o (prog U) ≤ FreeM.cost o ALVVQuery.queryCost (prog U)` and
-   `FreeM.cost o ALVVQuery.queryCost (prog U) ≤ exp(C * LL³ * (log(LL + 2))⁵)` for every `U`; and
+   `FreeM.cost o ALVVQuery.queryCost (prog U) ≤ exp(C * Λ³ * (log(Λ + 2))⁵)` for every `U`; and
 3. on a Borel event `Good` of probability strictly greater than `1 - 1 / L`, `FreeM.eval o (prog U)`
    returns `dim G(etaLD - μ)` orthonormal open-MPS Ritz vectors of bond `≤ Bout` and energy at most
    `E₀ + (etaLD - μ) + δ`.
@@ -106,11 +154,11 @@ program family `prog` and sample-independent output MPS bond `Bout ≤ exp(C * L
 ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`, and Theorem 6.3
 (`t:alg2`, lines 1869–1878). -/
 theorem exists_ldAlgorithmProgram_success_quasipoly_cost
-    (q p_r p_δ : ℕ) (etaLD μ C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L)
-        (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
+      ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ → μ ≤ etaLD →
+        ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
         (δ : ℝ), 0 < δ → δ < 1 →
         let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
         let hRaw : Φ.hamiltonian.IsHermitian :=
@@ -119,8 +167,8 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
           hRaw.eigenvectorBasis hRaw.eigenvalues (minEigenvalue hRaw + eta)
         (Module.finrank ℂ (G etaLD) : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
         1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
+        let Λ := Real.log ((L : ℝ) + 2) * max 1 (1 / μ)
+        let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
         ∃ (Bout : ℕ)
           (prog : IntervalSamplingChoices L q →
             ALVVProgram L q (Fin (Module.finrank ℂ (G (etaLD - μ))) →
@@ -143,12 +191,13 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
                   minEigenvalue hRaw + (etaLD - μ) + δ := by
   obtain ⟨K, hK, hspec⟩ := exists_ldAlgorithmProgram_valid_oracle_spec
   obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
-    (μ := μ) (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
-    hK hq hμ hμLD hCr hCδ
+    (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
+    hK hq hLD hCr hCδ
   refine ⟨C, hC, ?_⟩
-  intro L hL Φ h0 h1 δ hδ hδ1 config hRaw G hrG hδ_hi LL Q
+  intro L hL μ hμ hμLD Φ h0 h1 δ hδ hδ1 config hRaw G hrG hδ_hi Λ Q
+  set LL := Real.log ((L : ℝ) + 2)
+  obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
   let : Nonempty (Fin L → Fin q) := config
-  have hLD : 0 < etaLD := lt_of_lt_of_le hμ hμLD
   have hrG1 : 1 ≤ Module.finrank ℂ (G etaLD) :=
     Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   have hclog1 : 1 ≤ Nat.clog 2 L := by
@@ -191,8 +240,8 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 c₀ hc₀_nn
     hc₀₁ (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) w c₀ c₁ δ hL hrG1 hrG
-    hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ1 hδ_hi
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) μ w c₀ c₁ δ Λ hL hμ
+    hμLD hΛ hΛμ hrG1 hrG hw hw_lo hw_hi hc₀_nn hc₀₁ hc₁_lt hsep htop hδ hδ1 hδ_hi
   let rG := Module.finrank ℂ (G etaLD)
   let D := softLDGenerateCount q w etaLD
   let Bop := softLDGenerateMPOBond L q w etaLD
@@ -226,9 +275,10 @@ theorem exists_ldAlgorithmProgram_success_quasipoly_cost
 /-- **Headline Theorem 6.3 (`t:alg2`) in the CSLib `FreeM` query model (source-buffer schedule).**
 At the source buffer `w = μ / (3 log L)` under `μ * (⌈log₂ L⌉ + 1) ≤ etaLD * log L`, polynomial
 low density `dim G(etaLD) ≤ C_r (L + 1)^{p_r}`, and polynomial inverse precision
-`1 / δ ≤ C_δ (L + 1)^{p_δ}`, a single constant `C > 0` independent of `(L, Φ, δ, o)` yields a
+`1 / δ ≤ C_δ (L + 1)^{p_δ}`, a single constant `C > 0` independent of `(L, μ, Φ, δ, o)` yields a
 deterministic oracle-independent query program family `prog` and certified bond
-`Bout ≤ exp(C * LL³ * (log(LL + 2))⁵)` with unconditional MPS/MPO bond certification,
+`Bout ≤ exp(C * Λ³ * (log(Λ + 2))⁵)`, `Λ = log(L + 2) * max 1 (1 / μ)`, with unconditional
+MPS/MPO bond certification,
 unconditional quasipolynomial declared query cost, and `> 1 - 1 / L` orthonormal open-MPS Ritz
 output of state count `dim G(x)` (`x = etaLD - 3 * (μ / (3 log L)) * (⌈log₂ L⌉ + 1) ≤ etaLD - μ`)
 and energy `≤ E₀ + (etaLD - μ) + δ` for **every valid oracle `o`**.
@@ -236,10 +286,10 @@ and energy `≤ E₀ + (etaLD - μ) + δ` for **every valid oracle `o`**.
 ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, Theorem `t:aisgaplessefficient`, and Theorem 6.3
 (`t:alg2`, lines 1869–1878). -/
 theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
-    (q p_r p_δ : ℕ) (etaLD μ C_r C_δ : ℝ)
-    (hq : 2 ≤ q) (hμ : 0 < μ) (hμLD : μ ≤ etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
+    (q p_r p_δ : ℕ) (etaLD C_r C_δ : ℝ)
+    (hq : 2 ≤ q) (hLD : 0 < etaLD) (hCr : 1 ≤ C_r) (hCδ : 1 ≤ C_δ) :
     ∃ C : ℝ, 0 < C ∧
-      ∀ (L : ℕ) (hL : 2 ≤ L),
+      ∀ (L : ℕ) (hL : 2 ≤ L) (μ : ℝ), 0 < μ → μ ≤ etaLD →
         μ * ((Nat.clog 2 L : ℝ) + 1) ≤ etaLD * Real.log (L : ℝ) →
         ∀ (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i) (h1 : ∀ i, Φ.term i ≤ 1)
           (δ : ℝ), 0 < δ → δ < 1 →
@@ -251,8 +301,8 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
         let x := etaLD - 3 * (μ / (3 * Real.log (L : ℝ))) * ((Nat.clog 2 L : ℝ) + 1)
         (Module.finrank ℂ (G etaLD) : ℝ) ≤ C_r * ((L : ℝ) + 1) ^ p_r →
         1 / δ ≤ C_δ * ((L : ℝ) + 1) ^ p_δ →
-        let LL := Real.log ((L : ℝ) + 2)
-        let Q := LL ^ 3 * (Real.log (LL + 2)) ^ 5
+        let Λ := Real.log ((L : ℝ) + 2) * max 1 (1 / μ)
+        let Q := Λ ^ 3 * (Real.log (Λ + 2)) ^ 5
         ∃ (Bout : ℕ)
           (prog : IntervalSamplingChoices L q →
             ALVVProgram L q (Fin (Module.finrank ℂ (G x)) →
@@ -275,12 +325,13 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
                   minEigenvalue hRaw + (etaLD - μ) + δ := by
   obtain ⟨K, hK, hspec⟩ := exists_ldAlgorithmProgram_valid_oracle_spec
   obtain ⟨C, hC, hcostBound⟩ := ldAlgorithmCostBound_le_quasipoly (K' := K) (etaLD := etaLD)
-    (μ := μ) (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
-    hK hq hμ hμLD hCr hCδ
+    (C_r := C_r) (C_δ := C_δ) (q := q) (p_r := p_r) (p_δ := p_δ)
+    hK hq hLD hCr hCδ
   refine ⟨C, hC, ?_⟩
-  intro L hL hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x hrG hδ_hi LL Q
+  intro L hL μ hμ hμLD hbuf Φ h0 h1 δ hδ hδ1 config hRaw G x hrG hδ_hi Λ Q
+  set LL := Real.log ((L : ℝ) + 2)
+  obtain ⟨hΛ, hΛμ⟩ : LL ≤ Λ ∧ LL / μ ≤ Λ := log_add_two_le_marginScale hL μ
   let : Nonempty (Fin L → Fin q) := config
-  have hLD : 0 < etaLD := lt_of_lt_of_le hμ hμLD
   have hrG1 : 1 ≤ Module.finrank ℂ (G etaLD) :=
     Submodule.one_le_finrank_iff.mpr (spectralSpanLE_ne_bot_nonneg hRaw hLD.le)
   have hlogL : 0 < Real.log (L : ℝ) := Real.log_pos (by exact_mod_cast (by omega : 1 < L))
@@ -319,8 +370,8 @@ theorem exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost
   obtain ⟨hbeta0, hbeta1⟩ := inv_sq_bounds hL
   obtain ⟨_, hall⟩ := hspec K le_rfl etaLD hLD L q w hL hq hw hdepth Φ h0 h1 x hx_nn
     hx_lt (1 / (L : ℝ) ^ 2) δ hbeta0 hbeta1 hδ hδ1
-  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) w x c₁ δ hL hrG1 hrG
-    hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ1 hδ_hi
+  obtain ⟨hBout_le, hCost_le⟩ := hcostBound L (Module.finrank ℂ (G etaLD)) μ w x c₁ δ Λ hL hμ
+    hμLD hΛ hΛμ hrG1 hrG hw hw_lo le_rfl hx_nn hx_lt hc₁_lt hsep htop hδ hδ1 hδ_hi
   let rG := Module.finrank ℂ (G etaLD)
   let D := softLDGenerateCount q w etaLD
   let Bop := softLDGenerateMPOBond L q w etaLD

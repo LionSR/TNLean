@@ -217,65 +217,6 @@ private theorem blockCfg_evalWord_prod {R q : ℕ} (T : MPSTensor d k)
       List.prod_append, List.prod_singleton]
     rfl
 
-/-- Rescaling by a nonzero scalar and gauging preserves open-boundary ground
-spaces at every length. -/
-theorem groundSpace_eq_of_gaugeEquiv_smul {D : ℕ} {A B : MPSTensor d D}
-    {ζ : ℂ} (hζ : ζ ≠ 0) (hG : GaugeEquiv (fun s => ζ • A s) B) (N : ℕ) :
-    groundSpace A N = groundSpace B N := by
-  obtain ⟨X, hX⟩ := hG
-  have hinv : ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) *
-      (X : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.inv_mul X
-  have hinvR : (X : Matrix (Fin D) (Fin D) ℂ) *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) = 1 := Units.mul_inv X
-  have hEval (w : List (Fin d)) :
-      Kraus.evalWord B w = ζ ^ w.length •
-        ((X : Matrix (Fin D) (Fin D) ℂ) * Kraus.evalWord A w *
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-    induction w with
-    | nil =>
-      simp only [List.length_nil, pow_zero, one_smul, Kraus.evalWord_nil, Matrix.mul_one, hinvR]
-    | cons s ws ih =>
-      simp only [Kraus.evalWord_cons, List.length_cons, pow_succ', ih, hX s,
-        smul_mul_assoc, mul_smul_comm, smul_smul, Matrix.mul_assoc]
-      rw [mul_comm (ζ ^ ws.length) ζ]
-      congr 2
-      rw [← Matrix.mul_assoc ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ),
-        hinv, Matrix.one_mul]
-  ext f
-  constructor
-  · rintro ⟨Z, rfl⟩
-    refine ⟨(ζ ^ N)⁻¹ • ((X : Matrix (Fin D) (Fin D) ℂ) * Z *
-      ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)), ?_⟩
-    funext σ
-    simp only [groundSpaceMap_apply, hEval, List.length_ofFn, smul_mul_assoc, mul_smul_comm,
-      Matrix.trace_smul, smul_eq_mul]
-    have htr : Matrix.trace (((X : Matrix (Fin D) (Fin D) ℂ) *
-        Kraus.evalWord A (List.ofFn σ) *
-        ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) *
-        ((X : Matrix (Fin D) (Fin D) ℂ) * Z *
-          ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ))) =
-        Matrix.trace (Kraus.evalWord A (List.ofFn σ) * Z) := by
-      calc
-        _ = Matrix.trace (((X : Matrix (Fin D) (Fin D) ℂ) *
-              (Kraus.evalWord A (List.ofFn σ) * Z)) *
-              ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)) := by
-            simp only [Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc ((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-              (X : Matrix (Fin D) (Fin D) ℂ), hinv, Matrix.one_mul]
-        _ = Matrix.trace (Kraus.evalWord A (List.ofFn σ) * Z) := by
-            rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hinv, Matrix.one_mul]
-    rw [htr, ← mul_assoc, inv_mul_cancel₀ (pow_ne_zero N hζ), one_mul]
-  · rintro ⟨Z, rfl⟩
-    refine ⟨ζ ^ N • (((X⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ) * Z *
-      (X : Matrix (Fin D) (Fin D) ℂ)), ?_⟩
-    funext σ
-    simp only [groundSpaceMap_apply, hEval, List.length_ofFn, smul_mul_assoc, mul_smul_comm,
-      Matrix.trace_smul, smul_eq_mul]
-    congr 1
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc,
-      Matrix.trace_mul_comm _ (X : Matrix (Fin D) (Fin D) ℂ)]
-    simp only [Matrix.mul_assoc]
-
 private theorem evalWord_zero_eq_zero {D : ℕ} (B : MPSTensor d D) (hB : ∀ s, B s = 0)
     (w : List (Fin d)) (hw : w ≠ []) :
     Kraus.evalWord B w = 0 := by
@@ -628,7 +569,8 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
     exists_leftCanonical_periodic_scale_of_irreducible (D := bdim j) (hirr (e j).val) (e j).property
   let Ddiag := toTensorFromBlocks (μ := fun _ => 1) C
   have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).val) R ≤ groundSpace Ddiag R := by
-    rw [groundSpace_eq_of_gaugeEquiv_smul (hζ j) (hGauge j) R]
+    rw [← groundSpace_smul_eq _ _ (hζ j) R, show groundSpace (ζ j • B (e j).val) R = _ from
+      (hGauge j).groundSpace_eq R]
     intro f hf
     have hmap := map_groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C
       (fun _ => one_ne_zero) j R ((mem_map_groundSpace_iff (C j) R (WithLp.toLp 2 f)).mpr hf)
