@@ -117,6 +117,18 @@ theorem aklt_transferMap_one :
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num
 
+/-- The single-site AKLT tensor is left-canonical: `∑ Aᵢ† Aᵢ = 1`.  Together with
+right-canonicity this makes the channel both trace preserving and unital. -/
+theorem aklt_sum_conjTranspose_mul :
+    ∑ i : Fin 3, (akltTensor i)ᴴ * akltTensor i = 1 := by
+  have h2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := by simpa using Complex.ofReal_sqrt_sq 2 (by norm_num)
+  have h3 : ((Real.sqrt 3 : ℝ) : ℂ)⁻¹ ^ 2 = 1 / 3 := by
+    rw [inv_pow]; simpa using congrArg (·⁻¹) (Complex.ofReal_sqrt_sq 3 (by norm_num))
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Fin.sum_univ_three, akltTensor, Matrix.mul_apply, Fin.sum_univ_two, div_eq_mul_inv] <;>
+    grind
+
 /-! ### Normality (2-block injectivity) -/
 
 private lemma product_in_wordSpan (i j : Fin 3) :

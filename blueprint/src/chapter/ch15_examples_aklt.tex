@@ -1054,6 +1054,32 @@ $\xi = 1/\log 3$, and connected correlations decay as $(\tfrac13)^n$.
     implies $\xi > 0$.
 \end{proof}
 
+\begin{theorem}[The AKLT chain cannot be fine-grained]\label{thm:aklt_indivisible}
+    \lean{MPSTensor.channelDet_aklt, MPSTensor.aklt_transferMap_ne_pow,
+        MPSTensor.not_isPDivisibleChannel_aklt, MPSTensor.not_isPRefinable_aklt,
+        MPSTensor.aklt_sum_conjTranspose_mul}
+    \leanok
+    \uses{def:aklt_tensor,def:p_refinable,def:p_divisible_channel}
+    The AKLT tensor is left-canonical, and its transfer channel $\E$ has
+    determinant $-1/27$. For even $p$ there is no quantum channel $R$ with
+    $R^p=\E$, and no Hermiticity-preserving linear map with this property. For
+    even $p>0$ the AKLT tensor is not $p$-refinable: there are no tensor $A$ with
+    $d=3$, of any bond dimension, and no isometry $W$ such that
+    $\ket{V^{(pN)}(A)}=W^{\otimes N}\ket{V^{(N)}(A_{\mathrm{AKLT}})}$ for all
+    $N\ge1$. Channels without a square root are the obstruction to
+    fine-graining named in \cite[Section~II.E]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:thm_4_1_p_refinement_forward_unit_weights}
+    The channel fixes the identity and multiplies the three Pauli matrices by
+    $-1/3$, so its determinant is $(-1/3)^3$. The determinant of a
+    Hermiticity-preserving map $F$ is real, hence $\det F^{2k}=(\det F)^{2k}\ge0$.
+    The tensor is normal and left-canonical, so if it were $p$-refinable, its
+    transfer channel would be the $p$th power of a channel by
+    Theorem~\ref{thm:thm_4_1_p_refinement_forward_unit_weights}.
+\end{proof}
+
 %% ===================================================================
 
 \subsection{Commuting-projector recovery and open-box AKLT collar width}\label{subsec:aklt_open_recovery}

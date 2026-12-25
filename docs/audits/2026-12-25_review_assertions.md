@@ -14,12 +14,12 @@ the signature before starting work on one of them.
 | Lines | Subject | Proved | Narrower | Missing | Imprecise | Not mathematics |
 |---|---|---|---|---|---|---|
 | 90–643 | networks, area laws, approximation | 41 | 18 | 41 | 14 | 18 |
-| 644–1069 | tangent space, boundary theory, fixed points | 31 | 11 | 23 | 9 | 27 |
+| 644–1069 | tangent space, boundary theory, fixed points | 32 | 11 | 22 | 9 | 27 |
 | 1070–1424 | symmetries in one dimension | 46 | 14 | 26 | 6 | 12 |
-| 1425–1709 | symmetries in two dimensions | 23 | 23 | 37 | 12 | 19 |
+| 1425–1709 | symmetries in two dimensions | 27 | 22 | 34 | 12 | 19 |
 | 1710–2320 | formal results | 52 | 9 | 18 | 8 | 6 |
-| 2321–2630 | examples | 35 | 4 | 7 | 13 | 4 |
-| | total | 229 | 78 | 152 | 62 | 86 |
+| 2321–2630 | examples | 36 | 3 | 7 | 13 | 4 |
+| | total | 235 | 76 | 148 | 62 | 86 |
 
 "Not mathematics" counts only passages that look like assertions. "(s)" marks work estimated at a
 few hundred lines or fewer; the estimates are untested.
@@ -145,7 +145,7 @@ every layer (s); [561, 603] dependence of the Gibbs operator on \(\beta\); [572]
 operator-injective PEPS; [819] boundary symmetries of PEPS regions (s); [876] zero correlation
 length with the ground-space projector (s); [901] limit of the block entropy (s); [918] circuits and
 gapped paths, one direction (s); [1007] trees and MERA by unitaries (s); [1020] iterated
-quantum-double circuit (s) and its vanishing correlations (s); [1048] infinitely divisible channels,
+quantum-double circuit (s); [1048] infinitely divisible channels,
 one direction.
 
 **1070–1424.** [1088] uniform tensor of the same bond dimension for a translation-invariant normal
@@ -161,8 +161,7 @@ proved); [1462, 1502] pulling through for operators beyond groups (s); [1474] op
 PEPS; [1486, 1643, 1652, 1666] dyons and their braiding, groups (s); [1488] kagome lattice; [1490]
 half-integer spins force a virtual \(\mathbb Z_2\) (s); [1533, 1534] flat-band Hamiltonian, several
 copies, antiperiodic boundary (s); [1543] fermionic approximation; [1558, 1569] entanglement
-Hamiltonians; [1563, 1581, 1582] operators beyond groups; [1637] characters of the centralizer in
-place of its classes (s) and the toric-code projectors (s); [1695] stability of string nets.
+Hamiltonians; [1563, 1581, 1582, 1591] operators beyond groups; [1695] stability of string nets.
 
 **1710–2320.** Besides the numbered statements: [1964] spatial symmetries of normal PEPS on a torus
 (s); [2100] deformations of a general unique ground state (s); [2190] clustering on general graphs
@@ -170,25 +169,22 @@ place of its classes (s) and the toric-code projectors (s); [1695] stability of 
 the table was made: [2196] Knabe's bound for an arbitrary projection,
 `ManyBody.Interaction.exists_isGapped_translationInvariant_of_nearestNeighbor` ✓.
 
-**2321–2630.** [2452] coefficients of the primal quantum-double network for general groups (s);
-[2540] the correlation formula is a definition; [2609] the shift and time-dependent
+**2321–2630.** [2540] the correlation formula is a definition; [2609] the shift and time-dependent
 evolutions (s) ✓; [2615] string-net tensors with multiplicities.
 
 ### What each narrower statement needs
 
 The three groups say what separates the Lean statement from the one of the source.
 
-**The existing lemmas suffice; the statement has to be changed or assembled.** [1020] vanishing
-correlations of quantum doubles; [1637] irreducible representations of the centralizer (the count)
-and the toric-code projectors; [2452] coefficients for general groups. The entries on Section IV.C.2
-with a gap criterion or stability are treated in #11583.
+**The existing lemmas suffice; the statement has to be changed or assembled.** None are left. The
+entries on Section IV.C.2 with a gap criterion or stability are treated in #11583.
 
 **A new argument is needed.** Short ones: [179, 234, 236, 345, 400, 403, 430, 442, 475, 525, 572,
 612, 700, 761, 819, 876, 901, 1007, 1020 (circuit), 1088, 1106, 1121, 1157, 1208, 1212, 1224, 1313,
 1388, 1462, 1486, 1490, 1502, 1533, 1534, 1581, 1643, 1652, 1666 (groups), 2042, 2100, 2190, 2256,
 2287, 2609], [1964] for spatial symmetries, and [918] from a circuit to a path. Long ones: [240,
 561, 603, 606, 609, 817, 834, 1048, 1147, 1257, 1322, 1348, 1354, 1453, 1458, 1474, 1488, 1543,
-1558, 1563, 1569, 1582, 1695, 2615], and [918] from a path to a circuit. The gap in [1458] is an
+1558, 1563, 1569, 1582, 1591, 1695, 2615], and [918] from a path to a circuit. The gap in [1458] is an
 open problem, `docs/open_problems.md`.
 
 **A convention of the library.** [300] In the definition by fiducial states the pairing of the bonds
@@ -213,7 +209,7 @@ canonical gauges and the tangent projector; [677] conservation laws (s) and symp
 excitation ansatz; [720] entropy of MERA in one dimension (s); [723, 731] higher and hyperbolic
 MERA; [815, 893] boundary Hamiltonians and gaps; [855] edge Hamiltonian and projector (s); [945]
 fast mixing; [1003] entropy (s) and correlations of trees; [1005] higher MERA; [1020] string nets,
-and projected product states (s); [1048] a channel without square root (s); [1050] continuum limit.
+and projected product states (s); [1050] continuum limit.
 
 **1070–1424.** [1095] Clebsch–Gordan form; [1100] alternation of the bond spins (s); [1109, 1128]
 finiteness of the cohomology groups (s); [1140] paths without blocking; [1147] \(H^1\) under
@@ -224,14 +220,14 @@ Mermin–Wagner; [1236, 1247] domain walls and spinons (s); [1256, 1269] fermion
 categories, tube algebra; [1361] the group projector as an operator (s); [1393] the XY model (s) and
 criticality; [1419] MERA.
 
-**1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] the symmetry \(Y^{\otimes
-N}\) of the honeycomb cluster state (s) and universality; [1470] PEPS of a 3-cocycle (s); [1508, 1511,
-1523, 1526] bimodule, graded and Majorana tensors, order parameters; [1534, 1540, 1541] decay, edge
-modes and obstructions for chiral states; [1556, 1558, 1560] symmetries and fixed points of the
-transfer matrix (s); [1591, 1597, 1613, 1626, 1638] the tube algebra of a group (s); [1659, 1664]
-topological spin and the fermion (s); [1666, 1689] fusion of anyons, equivalences of models (partly s);
-[1695, 1699] fixed points and confinement (s); [1701, 1703] condensation (the global symmetry of a
-quotient s).
+**1425–1709.** [1443] Clebsch–Gordan form, classes under blocking (s); [1451] the symmetry
+\(Y^{\otimes N}\) of the honeycomb cluster state (s) and universality; [1470] PEPS of a 3-cocycle
+(s); [1508, 1511, 1523, 1526] bimodule, graded and Majorana tensors, order parameters; [1534, 1540,
+1541] decay, edge modes and obstructions for chiral states; [1556, 1558, 1560] symmetries and fixed
+points of the transfer matrix (s); [1597, 1638] the states of the central idempotents of a group and
+their entanglement (s), idempotents from generic central elements (s); [1659, 1664] topological spin
+and the fermion (s); [1666, 1689] fusion of anyons, equivalences of models (partly s); [1695, 1699]
+fixed points and confinement (s); [1701, 1703] condensation (the global symmetry of a quotient s).
 
 **1710–2320.** [1939] quantum Wielandt bound in two dimensions; [1966] semi-injective PEPS and operator
 intertwiners; [1968] undecidability; [2101, 2134] operator-injective and twisted PEPS, kagome; [2132]
