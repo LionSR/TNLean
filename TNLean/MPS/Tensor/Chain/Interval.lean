@@ -24,7 +24,10 @@ arXiv:2307.01696.
 
 @[expose] public section
 
-/-- An ordered interval depends only on the maps at its own sites. -/
+/-- An ordered interval depends only on the maps at its own sites.
+
+This is a statement about QICLean's `Matrix.channelInterval` alone; it moves to QICLean
+(`QICLean/Channel/KrausMap/OrderedRectangular.lean`) at the next dependency update. -/
 theorem Matrix.channelInterval_congr {D : ℕ → ℕ}
     {E F : ∀ i, Matrix (Fin (D (i + 1))) (Fin (D (i + 1))) ℂ →ₗ[ℂ]
       Matrix (Fin (D i)) (Fin (D i)) ℂ} {a b : ℕ} (hab : a ≤ b)
