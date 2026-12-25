@@ -240,6 +240,24 @@ product states, and the square lattice.
     $\prod_vU_{\sigma_v\tau_v}$, giving the stated product action.
 \end{proof}
 
+\begin{lemma}[Covariant tensors give a symmetric state]
+    \label{lem:peps_covariant_tensor_symmetric_state}
+    \lean{TNLean.PEPS.GaugeEquiv.piKronecker_mulVec_stateCoeff}
+    \leanok
+    Suppose that the action of a matrix $U$ on the physical index of every tensor
+    of a projected entangled pair state on a finite graph equals the action of
+    invertible matrices on the bonds. Then $U^{\otimes V}$ fixes the state. If
+    this holds for every $U_g$ of a representation $g\mapsto U_g$, the state is
+    invariant under the group \cite[Section~II.B]{Cirac2021Matrix}. The tensors
+    are arbitrary; for normal tensors
+    Lemma~\ref{thm:peps_normal_onsite_symmetry_gauge} is the converse.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_state_physical_tensor_action,thm:GaugeEquiv_sameState}
+    By Lemma~\ref{thm:peps_state_physical_tensor_action}, the state $U^{\otimes V}\ket\psi$ is that of the
+    transformed tensors, and the matrices on the bonds cancel in the contraction.
+\end{proof}
+
 \begin{lemma}[Regional injectivity from the state and bond dimensions]%
     \label{thm:peps_regional_injectivity_from_state}
     \lean{TNLean.PEPS.regionBlockedTensorInjective_of_sameState_of_bondDim_eq}

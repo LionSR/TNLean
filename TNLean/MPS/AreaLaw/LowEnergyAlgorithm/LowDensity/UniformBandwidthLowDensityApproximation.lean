@@ -21,6 +21,7 @@ import QICLean.Spectral.LowEnergy.ShiftedLowEnergyCoordinates
 import QICLean.Probability.Sampling.ViableSubspaceMinimum
 import QICLean.Analysis.Subspace.ViableSubspaceErrorReduction
 import QICLean.Spectral.LowEnergy.Coordinates
+import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.LogScale
 
 /-!
 # Bandwidth-uniform sharp low-density fixed-cut and MPS approximation
@@ -82,10 +83,7 @@ private theorem uniform_fixed_cut_log_rank_le {Kc b0 etaLD b g g' u u' a : ℝ}
           (1 + Real.log a) := by
   have hg : 0 < g := hgdef ▸ lt_min (by positivity) zero_lt_one
   have hg1 : g ≤ 1 := hgdef ▸ min_le_right _ _
-  have hlogg : 0 ≤ Real.log (1 / g) := Real.log_nonneg ((one_le_div hg).mpr hg1)
-  have hlogeta : 0 ≤ Real.log (1 + etaLD) := Real.log_nonneg (by linarith only [hLD])
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  have hu1 : 1 ≤ u := by rw [hu]; linarith only [hlogq, hlogg, hlogeta]
+  have hu1 : 1 ≤ u := hu ▸ Real.one_le_log_scale (by exact_mod_cast hq) hg hg1 hLD.le
   have hP : 1 ≤ 1 + Real.log a := by linarith only [Real.log_nonneg ha1]
   have hlogb0 : 0 ≤ Real.log (12 + b0) := Real.log_nonneg (by linarith only [hb0])
   set X : ℝ := u ^ 3 / g + etaLD * u with hX

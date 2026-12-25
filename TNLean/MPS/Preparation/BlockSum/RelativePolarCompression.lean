@@ -560,8 +560,6 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
   let α := (Kraus.mixedMapLM (ofPhysicalMatrixLM H) F (σ j)).trace
   have hα0 : 0 ≤ α := relative_diagonal_nonneg hι hdisj μ q j hσ
   obtain ⟨ha, hdeficit⟩ := hdef μ q hq δ hrow
-  change ‖α‖ ≤ 1 at ha
-  change ‖1 - α‖ ≤ Ca * δ ^ 2 at hdeficit
   have hcoef : α = (α.re : ℂ) := Complex.eq_re_of_ofReal_le (r := 0) (by simpa using hα0)
   have hre : α.re ≤ 1 := (Complex.re_le_norm α).trans ha
   have hαsq : 1 - α.re ≤ (t * δ) ^ 2 := by
@@ -574,18 +572,15 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
   have hcomp : R * Ψ H * R = (α.re : ℂ) • R := by
     rw [← hcoef]
     exact transferMatrix_fixedPointTensor_mul_mul hσ (ofPhysicalMatrixLM H) F
-  have hHd : ‖H - Pinf‖ ≤ δ := by
-    have h := hrow j
-    rw [relativeRowLimit_self hι hdisj] at h
-    exact h
+  have hHd : ‖H - Pinf‖ ≤ δ := by simpa only [relativeRowLimit_self hι hdisj] using hrow j
   have hδ0 : 0 ≤ δ := (norm_nonneg _).trans hHd
   have hT : ‖Ψ H - R‖ ≤ t * δ := by
     rw [← hPsiInf, ← map_sub]
     exact ((LinearMap.toContinuousLinearMap Ψ).le_opNorm _).trans
       ((mul_le_mul_of_nonneg_left hHd (norm_nonneg _)).trans
         (mul_le_mul_of_nonneg_right htKt hδ0))
+  have hcoeff : C0 * t ^ 2 ≤ C := le_add_of_nonneg_right zero_le_one
   have hsmall' : C0 * (M * (t * δ) ^ 2) < 1 := by
-    have hcoeff : C0 * t ^ 2 ≤ C := le_add_of_nonneg_right zero_le_one
     calc
       _ = (C0 * t ^ 2) * (M * δ ^ 2) := by ring
       _ ≤ C * (M * δ ^ 2) := mul_le_mul_of_nonneg_right hcoeff (by positivity)
@@ -596,7 +591,6 @@ private theorem exists_norm_diagonal_relative_overlap_sub_one_le_sq
     trace_transferMatrix_mixedMapLM_pow_eq_mpvOverlap _ _ M
   rw [hover] at h
   refine h.trans ?_
-  have hcoeff : C0 * t ^ 2 ≤ C := le_add_of_nonneg_right zero_le_one
   calc
     _ = (C0 * t ^ 2) * (M * δ ^ 2) *
         Real.exp ((C0 * t ^ 2) * (M * δ ^ 2)) := by
@@ -641,13 +635,11 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
   have hT : ‖Ψ G‖ ≤ Kt * δ := ((LinearMap.toContinuousLinearMap Ψ).le_opNorm G).trans
     (mul_le_mul_of_nonneg_left hG hKt)
   have hbase0 : 0 ≤ Kt * δ := mul_nonneg hKt hδ0
+  have hMδ : C * δ ^ 2 ≤ C * (M * δ ^ 2) :=
+    mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (sq_nonneg δ) hM1) hC0.le
   have hbase1 : Kt * δ ≤ 1 := by
-    have hsq : (Kt * δ) ^ 2 ≤ C * (M * δ ^ 2) := by
-      calc
-        _ = Kt ^ 2 * δ ^ 2 := mul_pow _ _ _
-        _ ≤ C * δ ^ 2 := mul_le_mul_of_nonneg_right hCkt (sq_nonneg δ)
-        _ ≤ C * (M * δ ^ 2) :=
-          mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (sq_nonneg δ) hM1) hC0.le
+    have hsq : (Kt * δ) ^ 2 ≤ C * (M * δ ^ 2) :=
+      (mul_pow Kt δ 2).trans_le ((mul_le_mul_of_nonneg_right hCkt (sq_nonneg δ)).trans hMδ)
     nlinarith only [hsmall, hsq]
   have hpower : ‖(Ψ G) ^ M‖ ≤ Kt ^ 2 * δ ^ 2 := by
     calc
@@ -664,14 +656,10 @@ private theorem exists_norm_zero_row_overlap_le_sq {D₁ D₂ : ℕ} [NeZero D�
   calc
     _ ≤ Kr * ‖(Ψ G) ^ M‖ := (LinearMap.toContinuousLinearMap tr).le_opNorm _
     _ ≤ Kr * (Kt ^ 2 * δ ^ 2) := mul_le_mul_of_nonneg_left hpower hKr
-    _ ≤ C * (M * δ ^ 2) := by
-      calc
-        _ = (Kr * Kt ^ 2) * δ ^ 2 := by ring
-        _ ≤ C * δ ^ 2 := mul_le_mul_of_nonneg_right hCkr (sq_nonneg δ)
-        _ ≤ C * (M * δ ^ 2) :=
-          mul_le_mul_of_nonneg_left (le_mul_of_one_le_left (sq_nonneg δ) hM1) hC0.le
-    _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) := by
-      exact le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
+    _ = (Kr * Kt ^ 2) * δ ^ 2 := by ring
+    _ ≤ C * (M * δ ^ 2) := (mul_le_mul_of_nonneg_right hCkr (sq_nonneg δ)).trans hMδ
+    _ ≤ C * (M * δ ^ 2) * Real.exp (C * (M * δ ^ 2)) :=
+      le_mul_of_one_le_right (by positivity) (Real.one_le_exp (by positivity))
 
 /-- All actual relative-row overlaps are quadratic for at least two blocks, with a constant
 chosen before the arbitrary nonzero copy weights.

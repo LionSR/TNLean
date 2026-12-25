@@ -201,152 +201,41 @@ private theorem isSupportedOn_of_threeCut_middle
         Matrix.one_apply_eq, one_mul]
     simpa only [hblock] using hsupp
 
-/-- Each left crossing `r ≠ p` factors through the outer region `T` or through the middle region
-`M`, with no middle factor for `r ≤ p` and the middle factor supported in the left collar. -/
-private theorem exists_threeCut_left_crossing_factors {L q ℓ a b : ℕ}
-    (F : Fin (2 * ℓ) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hleft : ∀ r, F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (a + r.val) (a + r.val + 2) : Finset (Fin L)))
-    (hab : a + 2 * ℓ ≤ b) (p s : Fin (2 * ℓ)) :
-    let T := interval L 0 ((a + p.val) + 1)
-    let E := interval L ((a + p.val) + 1) ((b + s.val) + 1)
-    let M := (T ∪ E) \ T
-    let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q)
-      (Finset.subset_union_left : T ⊆ T ∪ E)
-    let CL : Finset M := Finset.univ.filter
-      (fun x : M ↦ x.val.val < a + 2 * ℓ + 1)
-    ∀ r : Fin (2 * ℓ),
-      ∃ (B : Matrix (T → Fin q) (T → Fin q) ℂ)
-        (W : Matrix (M → Fin q) (M → Fin q) ℂ),
-        (r ≠ p → (F r).submatrix g.symm g.symm =
-          (B ⊗ₖ (1 : Matrix (M → Fin q) (M → Fin q) ℂ)) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ W) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ)) ∧
-        (r ≤ p → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CL := by
-  intro T E M g CL
-  have hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
+/-- An operator on the sites `[x, y)`, all on one side of each of the cuts after `u` and `v`, is a
+regional operator for the regions `T = [0, u]`, `E = [u + 1, v]` and the rest of the chain, and
+its middle factor acts on the sites of `[x, y)`. For an interval that meets a cut the three
+operators are zero. Supporting ALVV, arXiv:1602.08828v2, `eq:H-mid-cut`, lines 810–821. -/
+private theorem exists_regionalSum_of_interval {L q u v x y : ℕ}
+    {X : Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ}
+    (hX : X ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) (interval L x y : Finset (Fin L))) :
+    let T := interval L 0 (u + 1)
+    let E := interval L (u + 1) (v + 1)
+    let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q) (Finset.subset_union_left : T ⊆ T ∪ E)
+    ∃ B C D, (y ≤ u + 1 ∨ u + 1 ≤ x ∧ y ≤ v + 1 ∨ u ≤ v ∧ v + 1 ≤ x →
+        X.submatrix g.symm g.symm = regionalSum T E B C D) ∧
+      (C = 0 ∨ u + 1 ≤ x ∧ y ≤ v + 1) ∧ (B = 0 ∨ y ≤ u + 1) ∧ (D = 0 ∨ v + 1 ≤ x) ∧
+      ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) C
+        (Finset.univ.filter fun e : ↥((T ∪ E) \ T) ↦ e.val ∈ interval L x y) := by
+  intro T E g
   have hAB : T ⊆ T ∪ E := Finset.subset_union_left
-  have hME : M = E := Finset.union_sdiff_cancel_left hTE
-  have hp := p.isLt
-  have hs := s.isLt
-  have hzeroL : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
-      (0 : Matrix (M → Fin q) (M → Fin q) ℂ) CL := by
-    change _ ∈ ManyBody.supportedOperators _ _
-    exact zero_mem (ManyBody.supportedOperators (fun _ : M ↦ Fin q) CL)
-  intro r
-  by_cases hrp : r = p
-  · subst r
-    exact ⟨0, 0, by simp, fun _ ↦ rfl, hzeroL⟩
-  · by_cases hlt : r < p
-    · have hrT : F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) T :=
-        ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) (hleft r)
-      obtain ⟨B, hB⟩ :=
-        ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_kronecker_one hAB
-          (Finset.Subset.refl T) hrT
-      refine ⟨B, 0, ?_, fun _ ↦ rfl, hzeroL⟩
-      intro _
-      simpa using hB
-    · have hpr : p.val < r.val := by
-        have hne : r.val ≠ p.val := fun h ↦ hrp (Fin.ext h)
-        have hnr : ¬r.val < p.val := hlt
-        omega
-      have hr := r.isLt
-      have hrE : F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) E :=
-        ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) (hleft r)
-      obtain ⟨W, hW⟩ :=
-        ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker_kronecker_one hAB hME.ge hrE
-      have hWsupp := isSupportedOn_of_threeCut_middle hAB
-        (interval L (a + r.val) (a + r.val + 2))
-        (F r)
-        (hleft r) W hW
-      have hcollar : (Finset.univ.filter
-          (fun x : M ↦ x.val ∈ interval L (a + r.val) (a + r.val + 2))) ⊆ CL := by
-        intro x hx
-        have hxD := mem_interval.mp (Finset.mem_filter.mp hx).2
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        omega
-      refine ⟨0, W, ?_, ?_, hWsupp.mono hcollar⟩
-      · intro _
-        simpa using hW
-      · intro hle
-        have hle' : r.val ≤ p.val := hle
-        omega
-
-/-- Each right crossing `r ≠ s` factors through the outer region or through the middle region `M`,
-with no middle factor for `s ≤ r` and the middle factor supported in the right collar. -/
-private theorem exists_threeCut_right_crossing_factors {L q ℓ a b : ℕ}
-    (F : Fin (2 * ℓ) → Matrix (Fin L → Fin q) (Fin L → Fin q) ℂ)
-    (hright : ∀ r, F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
-      (interval L (b + r.val) (b + r.val + 2) : Finset (Fin L)))
-    (hab : a + 2 * ℓ ≤ b) (p s : Fin (2 * ℓ)) :
-    let T := interval L 0 ((a + p.val) + 1)
-    let E := interval L ((a + p.val) + 1) ((b + s.val) + 1)
-    let M := (T ∪ E) \ T
-    let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q)
-      (Finset.subset_union_left : T ⊆ T ∪ E)
-    let CR : Finset M := Finset.univ.filter
-      (fun x : M ↦ b ≤ x.val.val)
-    ∀ r : Fin (2 * ℓ),
-      ∃ (W : Matrix (M → Fin q) (M → Fin q) ℂ)
-        (B : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ),
-        (r ≠ s → (F r).submatrix g.symm g.symm =
-          ((1 : Matrix (T → Fin q) (T → Fin q) ℂ) ⊗ₖ W) ⊗ₖ
-              (1 : Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ) +
-            (1 : Matrix ((T → Fin q) × (M → Fin q))
-              ((T → Fin q) × (M → Fin q)) ℂ) ⊗ₖ B) ∧
-        (s ≤ r → W = 0) ∧ ManyBody.IsSupportedOn (X := fun _ ↦ Fin q) W CR := by
-  intro T E M g CR
-  have hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
-  have hAB : T ⊆ T ∪ E := Finset.subset_union_left
-  have hME : M = E := Finset.union_sdiff_cancel_left hTE
-  have hp := p.isLt
-  have hs := s.isLt
-  have hzeroR : ManyBody.IsSupportedOn (X := fun _ ↦ Fin q)
-      (0 : Matrix (M → Fin q) (M → Fin q) ℂ) CR := by
-    change _ ∈ ManyBody.supportedOperators _ _
-    exact zero_mem (ManyBody.supportedOperators (fun _ : M ↦ Fin q) CR)
-  intro r
-  by_cases hrs : r = s
-  · subst r
-    exact ⟨0, 0, by simp, fun _ ↦ rfl, hzeroR⟩
-  · by_cases hgt : s < r
-    · have hrR : F r ∈
-          ManyBody.supportedOperators (fun _ ↦ Fin q) ((T ∪ E)ᶜ : Finset (Fin L)) := by
-        apply ManyBody.supportedOperators_mono ?_ (hright r)
-        intro x hx
-        have hx' := mem_interval.mp hx
-        simp only [Finset.mem_compl, Finset.mem_union, T, E, mem_interval]
-        omega
-      obtain ⟨B, hB⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker hAB
-        (Finset.Subset.refl _) hrR
-      refine ⟨0, B, ?_, fun _ ↦ rfl, hzeroR⟩
-      intro _
-      simpa using hB
-    · have hrs' : r.val < s.val := by
-        have hne : r.val ≠ s.val := fun h ↦ hrs (Fin.ext h)
-        have hng : ¬s.val < r.val := hgt
-        omega
-      have hrE : F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) E :=
-        ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) (hright r)
-      obtain ⟨W, hW⟩ :=
-        ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker_kronecker_one hAB hME.ge hrE
-      have hWsupp := isSupportedOn_of_threeCut_middle hAB
-        (interval L (b + r.val) (b + r.val + 2))
-        (F r)
-        (hright r) W hW
-      have hcollar : (Finset.univ.filter
-          (fun x : M ↦ x.val ∈ interval L (b + r.val) (b + r.val + 2))) ⊆ CR := by
-        intro x hx
-        have hxD := mem_interval.mp (Finset.mem_filter.mp hx).2
-        refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-        omega
-      refine ⟨W, 0, ?_, ?_, hWsupp.mono hcollar⟩
-      · intro _
-        simpa using hW
-      · intro hle
-        have hle' : s.val ≤ r.val := hle
-        omega
+  have hM : (T ∪ E) \ T = E :=
+    Finset.union_sdiff_cancel_left (disjoint_interval_interval (L := L) 0 _ _)
+  have h0 := zero_mem (ManyBody.supportedOperators (fun _ ↦ Fin q)
+    (Finset.univ.filter fun e : ↥((T ∪ E) \ T) ↦ e.val ∈ interval L x y))
+  by_cases h1 : y ≤ u + 1
+  · obtain ⟨B, hB⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_kronecker_one hAB
+      (interval_mono (Nat.zero_le x) h1) hX
+    exact ⟨B, 0, 0, fun _ ↦ by simpa [regionalSum] using hB, .inl rfl, .inr h1, .inl rfl, h0⟩
+  by_cases h2 : u + 1 ≤ x ∧ y ≤ v + 1
+  · obtain ⟨C, hC⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker_kronecker_one hAB
+      ((interval_mono h2.1 h2.2).trans hM.ge) hX
+    exact ⟨0, C, 0, fun _ ↦ by simpa [regionalSum] using hC, .inr h2, .inl rfl, .inl rfl,
+      isSupportedOn_of_threeCut_middle hAB _ X hX C hC⟩
+  by_cases h3 : u ≤ v ∧ v + 1 ≤ x
+  · obtain ⟨D, hD⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker hAB (fun i hi ↦ by
+      simp only [Finset.mem_compl, Finset.mem_union, T, E, mem_interval] at hi ⊢; omega) hX
+    exact ⟨0, 0, D, fun _ ↦ by simpa [regionalSum] using hD, .inl rfl, .inl rfl, .inr h3.2, h0⟩
+  · exact ⟨0, 0, 0, fun h ↦ by tauto, .inl rfl, .inl rfl, .inl rfl, h0⟩
 
 /-- Simultaneous regional forms for the two-window family of ALVV,
 arXiv:1602.08828v2, `eq:H-mid-cut`, lines 810–821, in the three-region
@@ -388,65 +277,43 @@ theorem exists_threeCut_two_window_factors_with_collars
         (HM (Sum.inl (Sum.inr r))) CR) := by
   classical
   intro T E M CL CR
-  let g := ManyBody.threeCutEquiv (fun _ : Fin L ↦ Fin q) (Finset.subset_union_left : T ⊆ T ∪ E)
-  have hTE : Disjoint T E := disjoint_interval_interval (L := L) 0 _ _
-  have hAB : T ⊆ T ∪ E := Finset.subset_union_left
-  have hME : M = E := Finset.union_sdiff_cancel_left hTE
   have hp := p.isLt
   have hs := s.isLt
   obtain ⟨UL, VR, hform⟩ := exists_isThreeCutForm_of_crossing_bonds (u := a + p.val)
     (v := b + s.val) (by omega) (by omega) (hF.left p) (hF.right s)
-  have hLeft := exists_threeCut_left_crossing_factors (fun r ↦ F (Sum.inl (Sum.inl r))) hF.left
-    hab p s
-  have hRight := exists_threeCut_right_crossing_factors (fun r ↦ F (Sum.inl (Sum.inr r))) hF.right
-    hab p s
-  choose LL LM hLeftData using hLeft
-  choose RM RR hRightData using hRight
-  have hbulkL : F (Sum.inr 0) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) T :=
-    ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) hF.leftBulk
-  have hbulkM : F (Sum.inr 1) ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) E :=
-    ManyBody.supportedOperators_mono (interval_mono (by omega) (by omega)) hF.middleBulk
-  have hbulkR : F (Sum.inr 2) ∈
-      ManyBody.supportedOperators (fun _ ↦ Fin q) ((T ∪ E)ᶜ : Finset (Fin L)) := by
-    apply ManyBody.supportedOperators_mono ?_ hF.rightBulk
-    intro x hx
-    have hx' := mem_interval.mp hx
-    simp only [Finset.mem_compl, Finset.mem_union, T, E, mem_interval]
-    omega
-  obtain ⟨BL, hBL⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_kronecker_one_kronecker_one hAB
-    (Finset.Subset.refl T) hbulkL
-  obtain ⟨BM, hBM⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker_kronecker_one hAB
-    hME.ge hbulkM
-  obtain ⟨BR, hBR⟩ := ManyBody.exists_reindex_threeCutEquiv_eq_one_kronecker hAB
-    (Finset.Subset.refl _) hbulkR
-  let HL : TwoWindowLabel ℓ →
-      Matrix (T → Fin q) (T → Fin q) ℂ :=
-    Sum.elim (Sum.elim LL (fun _ ↦ 0)) (fun j ↦ if j = 0 then BL else 0)
-  let HM : TwoWindowLabel ℓ →
-      Matrix (M → Fin q) (M → Fin q) ℂ :=
-    Sum.elim (Sum.elim LM RM) (fun j ↦ if j = 1 then BM else 0)
-  let HR : TwoWindowLabel ℓ →
-      Matrix ({v // v ∉ T ∪ E} → Fin q) ({v // v ∉ T ∪ E} → Fin q) ℂ :=
-    Sum.elim (Sum.elim (fun _ ↦ 0) RR) (fun j ↦ if j = 2 then BR else 0)
-  refine ⟨HL, HM, HR, UL, VR, hform HL HM HR ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro r hru hrv
-    rcases r with (r | r) | j
-    · simpa [regionalSum, HL, HM, HR] using (hLeftData r).1 fun h ↦ hru (h ▸ rfl)
-    · simpa [regionalSum, HL, HM, HR] using (hRightData r).1 fun h ↦ hrv (h ▸ rfl)
+  -- The interval on which each term acts.
+  let lo : TwoWindowLabel ℓ → ℕ :=
+    Sum.elim (Sum.elim (fun r ↦ a + r) (fun r ↦ b + r)) ![0, a + 2 * ℓ, b + 2 * ℓ]
+  let hi : TwoWindowLabel ℓ → ℕ :=
+    Sum.elim (Sum.elim (fun r ↦ a + r + 2) (fun r ↦ b + r + 2)) ![a + 1, b + 1, L]
+  have hsupp : ∀ r, F r ∈ ManyBody.supportedOperators (fun _ ↦ Fin q)
+      (interval L (lo r) (hi r) : Finset (Fin L)) := by
+    rintro ((r | r) | j)
+    · exact hF.left r
+    · exact hF.right r
     · fin_cases j
-      · simpa [regionalSum, HL, HM, HR] using hBL
-      · simpa [regionalSum, HL, HM, HR] using hBM
-      · simpa [regionalSum, HL, HM, HR] using hBR
-  · simp [HM]
-  · simp [HM]
-  · simp [HL]
-  · simp [HR]
-  · intro r hr
-    simpa [HM] using (hLeftData r).2.1 hr
-  · intro r hr
-    simpa [HM] using (hRightData r).2.1 hr
-  · exact fun r ↦ (hLeftData r).2.2
-  · exact fun r ↦ (hRightData r).2.2
+      exacts [hF.leftBulk, hF.middleBulk, hF.rightBulk]
+  choose HL HM HR hreg hC hB hD hCsupp using fun r ↦
+    exists_regionalSum_of_interval (u := a + p.val) (v := b + s.val) (hsupp r)
+  refine ⟨HL, HM, HR, UL, VR, hform HL HM HR fun r hru hrv ↦ hreg r ?_,
+    (hC _).resolve_right ?_, (hC _).resolve_right ?_, (hB _).resolve_right ?_,
+    (hD _).resolve_right ?_, fun r hr ↦ (hC _).resolve_right ?_, fun r hr ↦ (hC _).resolve_right ?_,
+    fun r ↦ (hCsupp _).mono fun x hx ↦ ?_, fun r ↦ (hCsupp _).mono fun x hx ↦ ?_⟩
+  · rcases r with (r | r) | j
+    · have : r.val ≠ p.val := fun h ↦ hru (by rw [Fin.ext h])
+      simp only [lo, hi, Sum.elim_inl]
+      omega
+    · have : r.val ≠ s.val := fun h ↦ hrv (by rw [Fin.ext h])
+      simp only [lo, hi, Sum.elim_inl, Sum.elim_inr]
+      omega
+    · fin_cases j <;> simp [lo, hi]; omega
+  any_goals
+    have h := mem_interval.mp (Finset.mem_filter.mp hx).2
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    simp only [lo, hi, Sum.elim_inl, Sum.elim_inr] at h
+    omega
+  all_goals simp [lo, hi]
+  all_goals omega
 
 /-- The left partial blocks of the actual right crossing inherit the original
 support in the middle region `B \ A` of the three-region coordinates of
@@ -620,63 +487,22 @@ theorem exists_weighted_ordinary_middle_eq_central_add_supported
   classical
   let := Fintype.ofFinite E
   intro O
-  let KL : Matrix (E → Fin q) (E → Fin q) ℂ :=
-    ∑ r ∈ (Finset.univ : Finset (Fin (2 * ℓ))).filter (fun r ↦ p < r),
-      z (Sum.inl (Sum.inl r)) • HM (Sum.inl (Sum.inl r))
-  let KR : Matrix (E → Fin q) (E → Fin q) ℂ :=
-    ∑ r ∈ (Finset.univ : Finset (Fin (2 * ℓ))).filter (fun r ↦ r < s),
-      z (Sum.inl (Sum.inr r)) • HM (Sum.inl (Sum.inr r))
-  have hp0 : z (Sum.inl (Sum.inl p)) • HM (Sum.inl (Sum.inl p)) = 0 := by
-    rw [hleft0 p le_rfl, smul_zero]
-  have hs0 : z (Sum.inl (Sum.inr s)) • HM (Sum.inl (Sum.inr s)) = 0 := by
-    rw [hright0 s le_rfl, smul_zero]
-  have hOrd : (∑ i ∈ O, z i • HM i) = ∑ i, z i • HM i := by
-    change (∑ i ∈ (Finset.univ.erase (Sum.inl (Sum.inl p))).erase
-      (Sum.inl (Sum.inr s)), z i • HM i) = _
-    rw [Finset.sum_erase (Finset.univ.erase (Sum.inl (Sum.inl p)))
-      (f := fun i ↦ z i • HM i) hs0,
-      Finset.sum_erase Finset.univ (f := fun i ↦ z i • HM i) hp0]
-  have hKL : (∑ r : Fin (2 * ℓ),
-      z (Sum.inl (Sum.inl r)) • HM (Sum.inl (Sum.inl r))) = KL := by
-    symm
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro r _ hr
-    have hnot : ¬p < r := by
-      intro hpr
-      exact hr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hpr⟩)
-    rw [hleft0 r (le_of_not_gt hnot), smul_zero]
-  have hKR : (∑ r : Fin (2 * ℓ),
-      z (Sum.inl (Sum.inr r)) • HM (Sum.inl (Sum.inr r))) = KR := by
-    symm
-    apply Finset.sum_subset (Finset.filter_subset _ _)
-    intro r _ hr
-    have hnot : ¬r < s := by
-      intro hrs
-      exact hr (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hrs⟩)
-    rw [hright0 r (le_of_not_gt hnot), smul_zero]
-  have hKLmem : KL ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) CL := by
-    change (∑ r ∈ (Finset.univ : Finset (Fin (2 * ℓ))).filter (fun r ↦ p < r),
-      z (Sum.inl (Sum.inl r)) • HM (Sum.inl (Sum.inl r))) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin q) CL
-    refine sum_mem fun r hr ↦ ?_
-    exact SMulMemClass.smul_mem _
-      (hleftC r (Finset.mem_filter.mp hr).2)
-  have hKRmem : KR ∈ ManyBody.supportedOperators (fun _ ↦ Fin q) CR := by
-    change (∑ r ∈ (Finset.univ : Finset (Fin (2 * ℓ))).filter (fun r ↦ r < s),
-      z (Sum.inl (Sum.inr r)) • HM (Sum.inl (Sum.inr r))) ∈
-        ManyBody.supportedOperators (fun _ ↦ Fin q) CR
-    refine sum_mem fun r hr ↦ ?_
-    exact SMulMemClass.smul_mem _
-      (hrightC r (Finset.mem_filter.mp hr).2)
-  refine ⟨KL, KR, ?_, hKLmem, hKRmem⟩
-  calc
-    (∑ i ∈ O, z i • HM i) = ∑ i, z i • HM i := hOrd
-    _ = (KL + KR) + z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) := by
-      rw [Fintype.sum_sum_type, Fintype.sum_sum_type, hKL, hKR]
-      rw [Fin.sum_univ_three]
-      simp only [hL0, hR0, smul_zero, add_zero, zero_add]
-    _ = z (Sum.inr (1 : Fin 3)) • HM (Sum.inr (1 : Fin 3)) + KL + KR := by
-      abel
+  refine ⟨∑ r, z (Sum.inl (Sum.inl r)) • HM (Sum.inl (Sum.inl r)),
+    ∑ r, z (Sum.inl (Sum.inr r)) • HM (Sum.inl (Sum.inr r)), ?_,
+    sum_mem (S := ManyBody.supportedOperators (fun _ ↦ Fin q) CL) fun r _ ↦ ?_,
+    sum_mem (S := ManyBody.supportedOperators (fun _ ↦ Fin q) CR) fun r _ ↦ ?_⟩
+  · rw [Finset.sum_erase _ (by rw [hright0 s le_rfl, smul_zero]),
+      Finset.sum_erase _ (by rw [hleft0 p le_rfl, smul_zero]), Fintype.sum_sum_type,
+      Fintype.sum_sum_type, Fin.sum_univ_three, hL0, hR0, smul_zero, smul_zero, zero_add, add_zero]
+    abel
+  · rcases le_or_gt r p with h | h
+    · rw [hleft0 r h, smul_zero]
+      exact zero_mem _
+    · exact SMulMemClass.smul_mem _ (hleftC r h)
+  · rcases le_or_gt s r with h | h
+    · rw [hright0 r h, smul_zero]
+      exact zero_mem _
+    · exact SMulMemClass.smul_mem _ (hrightC r h)
 
 end TNLean.MPS.AreaLaw
 

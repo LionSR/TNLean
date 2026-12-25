@@ -59,16 +59,64 @@ For the filter-and-trim output, see `docs/audits/2026-12-25_inhomogeneous_shorte
   `exists_uniform_bandwidth_low_density_minimum_dimension_capped`,
   `exists_uniform_bandwidth_regional_low_density_family`: bespoke bootstrap and dyadic bookkeeping.
 
+## Second pass
+
+| Change | Effect |
+|---|---|
+| `spectralSpanLE_ne_bot_nonneg` and `spectralSpanLE_eq_bot_of_lt_minEigenvalue` (namespace `TNLean.MPS.AreaLaw.ALVV`) are now `Matrix.IsHermitian.spectralSpanLE_minEigenvalue_add_ne_bot` and `Matrix.IsHermitian.spectralSpanLE_eq_bot_of_lt_minEigenvalue` in `TNLean/Algebra/MinEigenvalueOrder.lean` | same statements; five inline copies go (`UniformBandwidthLowDensity` twice, `DGMixedEntropy`, `RegionalEnergyRecursion`, `SoftParentEnergy`) |
+| `exists_consecutive_regional_truncation_residual` and `exists_five_region_independent_truncation_residual` also conclude `B t T ≤ B t ∅`, which their proofs had | `exists_single_region_hard_truncation_residuals` and `exists_three_bulk_hard_truncation_good_projector` take it instead of re-deriving it |
+| `Real.one_le_log_scale` | replaces the `1 ≤ u` derivations in four parameter lemmas of `LowDensity` |
+
+The other `1 ≤ u` derivations use a scale of another shape (two or three logarithms), or keep the
+logarithm bounds for later steps, so the citation saves nothing there.
+
+`TNLean/Algebra/MinEigenvalueOrder.lean` speaks only of Hermitian matrices, so the whole file
+belongs to QICLean; it moves there at the next QICLean update.
+
+## `ImprovingFamily`
+
+| Proof | Change |
+|---|---|
+| `fourthOrder_residual_le_of_scale` | three `calc` blocks become `linarith only` over the products they bound |
+| `fourthOrder_cluster_order_and_bond_of_scale` | `x / (1 + x) ≤ log (1 + x)` is Mathlib's `Real.le_log_one_add_of_nonneg` |
+| `softLDTree_window_scalar_bounds` | one nonnegativity lemma for the three residual terms; the eight closing bullets become one `linarith only` |
+| `soft_ld_tree_window_closeness_and_viability` | the `let` block and `change` lines that restate unified terms are gone |
+| `exists_uniform_soft_parameters` | the bond-dimension bounds are `Nat.mul_le_mul` and `Nat.pow_le_pow_left` terms |
+| `exists_chebyshev_nested_word_viability_aux`, `exists_sharp_regional_family_of_scalar_budgets` | `obtain` instead of projection and `.elim` chains |
+
+Read and not shortened: `fourthOrder_scalar_calibration_of_scale` and the rest of
+`fourthOrder_cluster_order_and_bond_of_scale` (explicit-constant chains, for the polynomial-growth
+tactic once it lands), `exists_long_interval_fourthOrder_soft_ld_word_family`,
+`exists_regional_improving_mpo_family`, `exists_efficient_gapped_agsp` and
+`hasSoftApproximants_of_minima` (instantiation glue), and
+`exists_five_region_independent_low_energy_targets_of_residual_budget_at_error` (already factored;
+its two perturbation calls take different arguments).
+
+## `EnergyEstimate`
+
+The cost files are left to the rewrite of the cost estimates. No statement and no conclusion
+changes; the counterexample files keep their statements.
+
+| Proof | Change |
+|---|---|
+| `exists_soft_parent_structure` | the unit-vector norm is QICLean `EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct`; the eigenvector equation is `congrArg (WithLp.toLp 2)`; the final product bound is `gcongr` |
+| `exists_native_soft_parent_energy_bound` | one private `mulVec_eq_add_smul_of_sub_smul_one` for two identical shifts; one membership term for the support chain |
+| `exists_native_soft_word_compressed_energy_estimate_of_precision` | transports become `▸` and `rwa` |
+| `exists_native_regional_compressed_energy_estimate` | the placed lower bound is QICLean `ManyBody.posSemidef_place` and `ManyBody.place_apply_cutEquiv_symm` |
+| `eigenvalues_last_eq_leastCompressedEnergy`, `regionalEnergyChain_norm_gt` | `re ⟪y, A y⟫ ≤ ‖A‖ ‖y‖²` is QICLean `ContinuousLinearMap.re_inner_apply_le_mul_norm_sq` |
+| `exists_soft_word_node_energy_update_of_precision` | an unused hypothesis and two inlined steps |
+| `restrictedEnergyCounterexample_soft_gt_half`, `_spectral_properties`, `_approx_gt_half` | the diagonal operator norm is Mathlib's `Matrix.l2_opNorm_diagonal`; shorter `calc` and diagonal rewriting |
+| `IsRegionalEnergyOperator.exists_compressed_energy` | `norm_sub_le` and one closing term |
+
+Read and not shortened: `middle_soft_parent_cap` (compact), the `change` steps of
+`exists_soft_parent_structure` (the unfolded forms do not unify), the explicit constants such as
+`768 (1 + log 12) + 4 ell + 14 ≤ D` (for the polynomial-growth tactic),
+`regionalEnergyChain_spectral_properties` (case analysis), the recursion proofs in
+`BalancedRegionalEnergy` and the wrapper `exists_native_soft_word_compressed_energy_estimate`. The
+same unit-vector step recurs in `SoftTruncation/SoftFamilyResiduals.lean`, outside this pass.
+
 ## Left for later
 
-- `spectralSpanLE_ne_bot_nonneg` and `spectralSpanLE_eq_bot_of_lt_minEigenvalue` would replace
-  about five inline proofs in `UniformBandwidthLowDensity*`. Both lemmas have to move upstream
-  first, since they sit above the files that would use them. About 15 lines.
-- `∀ t T, B t T ≤ B t ∅` as a conclusion of `exists_consecutive_regional_truncation_residual` would
-  shorten `exists_single_region_hard_truncation_residuals` and
-  `exists_three_bulk_hard_truncation_good_projector`. About 10 lines.
-- `Real.one_le_log_scale` would replace the `1 ≤ u` derivations in about six parameter lemmas, at
-  1 to 3 lines each.
 - `affine_diagonal_spectral_properties` would follow from QICLean
   `Submodule.commute_starProjection_spectralSpanLE` once that lemma takes an arbitrary eigenvalue
   function. That is a QICLean change.

@@ -162,7 +162,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInject
     {X : Type*} [TopologicalSpace X] {D : ℕ} [NeZero D]
     (A : X → MPTensor α (Fin D)) (hA : Continuous A)
     (hInj : ∀ x, Kraus.IsInjective (A x)) {K : Set X} (hK : IsCompact K) :
-    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) (hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
+    ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ K, ∀ (N : ℕ) [NeZero N], 2 ≤ N →
       ManyBody.IsGapped (parentRingInteraction (A x) 2 N).hamiltonian 0 δ := by
   rcases isEmpty_or_nonempty α with hα | hα
   · refine ⟨1, one_pos, fun x _ ↦ absurd (hInj x).span_eq_top ?_⟩
@@ -173,8 +173,7 @@ theorem exists_uniform_hamiltonian_parentRingInteraction_gap_of_compact_isInject
       (fun _ _ ↦ 1) (fun x (_ : Fin 1) ↦ A x) (fun _ _ ↦ one_ne_zero) (fun _ ↦ hA) one_pos
       (fun x ↦ wordTupleSpanTop_const_of_isNBlkInjective
         (Kraus.isNBlkInjective_one_of_isInjective (hInj x))) le_rfl hK
-  refine ⟨δ, hδ, fun x hx N hN ↦ ?_⟩
-  have : NeZero N := ⟨by omega⟩
+  refine ⟨δ, hδ, fun x hx N _ hN ↦ ?_⟩
   have hGS : groundSpace (toTensorFromBlocks (fun _ : Fin 1 ↦ (1 : ℂ)) fun _ ↦ A x) 2 =
       groundSpace (A x) 2 := by
     rw [groundSpace_toTensorFromBlocks_eq_iSup _ _ fun _ ↦ one_ne_zero, iSup_unique]

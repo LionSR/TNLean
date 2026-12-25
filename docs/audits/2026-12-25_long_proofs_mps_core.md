@@ -35,8 +35,15 @@ arguments written out in several files.
   scale-invariant statement had the same proof, which is now one lemma on a scalar multiple of a matrix.
 - **Rings of positive length.** About sixty statements on rings of `N` sites in `MPS/ParentHamiltonian/`
   constructed the instance `NeZero N` inside the statement from `L ≤ N` and `0 < L`, and again in the
-  proof. They now take `[NeZero N]`. Statements used outside this directory without that instance
-  in scope keep their form.
+  proof. They now take `[NeZero N]`. Only the definitions `MPSTensor.IsCommutingParentHam` and
+  `MPSTensor.IsNNCPH`, which are used at every length including zero, keep the old form.
+- **Decomposition under projector closure.** An irreducible corner is an isometry whose range
+  projection commutes with the tensor and whose corner tensor is irreducible. Corners of corners are
+  corners, so the induction only adds range projections. The orthogonality of the ranges and the
+  intertwining relations follow at the end, instead of being carried as seven conjuncts.
+- **Limit of finite-ring correlators.** `tendsto_mpvConnectedCorrelator_limitCorrelator` follows from
+  the bound \(Cr^h\) of `exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le`; it had repeated
+  the expansion in powers of the complementary transfer map.
 - **Perron eigenvectors and gauges.** The unital, left-canonical and diagonal gauges are the general
   spectral gauge of QICLean, applied to the tensor or to its adjoint family.
 - **Cyclic path sum.** `trace_evalWord_eq_sum_cyclic` is `Matrix.trace_ofFn_prod_eq_sum_cyclic`.
@@ -62,8 +69,11 @@ The statements on equal open-boundary spaces are written with `groundSpace A N =
 `hamiltonian_parentChainInteraction_eq_of_groundSpace_eq`.
 
 Theorems whose rings have a quantified length also take the instance: `∀ (N : ℕ) [NeZero N], R ≤ N →`
-instead of `∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := …`. The old form remains where the theorem is
-applied in directories edited elsewhere.
+instead of `∀ (N : ℕ) (hN : R ≤ N), haveI : NeZero N := …`. The theorems of
+`KernelChainGroundSpace.lean` and `toLp_mem_zeroSpace_parentRingInteraction_of_mem_chainGroundSpace` no
+longer assume `0 < N` next to it. In
+`isometricDeformation_hamiltonian_translationInvariant_commute_of_isOnSiteSymmetricUpToPhase` the
+hypothesis `2 ≤ N` was not used and becomes `[NeZero N]`.
 
 `MPSTensor.SectorDecomposition.gaugedTensor` names the tensor
 \(i\mapsto X\bigl(\bigoplus_{j,q}\mu_{j,q}A_j^i\bigr)X^{-1}\), whose formula with its change of bond
@@ -105,5 +115,16 @@ reference in Lean, the blueprint, the documentation or the scripts.
   if it were public.
 - `exists_isIsometryOn_mul` and `exists_coeff_eq_of_cutRank_le`: constructions whose steps are
   specific to the result.
+- `exists_norm_mpvConnectedCorrelator_sub_limitCorrelator_le`: the length is the bookkeeping of
+  constants that do not depend on the windows.
+- `exists_normal_blocks_of_no_small_divisor`: assembles the canonical form, the periodic
+  representatives and the phase classes, each through its own theorem.
+- `BoundedRank/`: `exists_leftCanonical_generators_of_isPure`, `exists_matrix_corner_of_irreducible`,
+  `eq_zero_of_forall_orbit_eq_zero_of_mem_extremePoints`, `exists_letters_of_matrix_corner` and
+  `exists_letters_of_halfChain` are the successive steps of one theorem, without a common argument.
+- `GVBSMinimalGenerators.lean`: `single_block_proj_eq_one_of_common_isometries` represents the
+  observable algebra on one copy, and the characterization of pure states assembles named results.
+- `finrank_le_of_line` in `Refinement/LineCompression.lean`: one dimension estimate that already covers
+  all bond dimensions.
 - `IsOpenMPS.extend_interval_by_configuration` and a common form of the gauge data in
   `StringOrderAux.lean` can be shortened further. Another open pull request edits these files.

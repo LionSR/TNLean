@@ -54,10 +54,11 @@ internal to the intervals `[k j, k (j + 1))`, let `Y` be the sum of a set `J` of
 terms, and let `B t T` be `Y` plus the sum of the `F j - e j`, where `F j = min (A j, e j + t)` for
 `j ∈ T` and `F j = A j` otherwise; `B t ∅` is the sum of the bond terms shifted by the sum of the
 `e j`. The minima `e j` of the `A j` are attained by one unit vector;
-every `B t T` is positive with an attained minimum in `[0, C]`, and `B t T` is bounded in norm by
-the sum of the thresholds and of the numbers of bonds. If `E ≤ C` and `η + 3 C + 1 ≤ t`, then
-`B t ∅ - B t K` has norm at most `16 C |K| exp ((3 C - 7) / 8) exp (-(t - η) / 8)` on the spectral
-space of every `B t T` at energies at most `E + η`.
+every `B t T` is positive with an attained minimum in `[0, C]`, is at most `B t ∅`, and is bounded
+in norm by the sum of the thresholds and of the numbers of bonds. If `E ≤ C` and
+`η + 3 C + 1 ≤ t`, then `B t ∅ - B t K` has norm at most
+`16 C |K| exp ((3 C - 7) / 8) exp (-(t - η) / 8)` on the spectral space of every `B t T` at
+energies at most `E + η`.
 ALVV, arXiv:1602.08828v2, `def:hard-trunc`, lines 873–886, and Proposition 4.4(1),
 lines 909–921. -/
 theorem exists_consecutive_regional_truncation_residual {L q n : ℕ} (hq : 0 < q)
@@ -74,7 +75,7 @@ theorem exists_consecutive_regional_truncation_residual {L q n : ℕ} (hq : 0 < 
           (e j : ℂ) • 1)) + Y
       star x ⬝ᵥ x = 1 ∧ (∀ j, A j *ᵥ x = (e j : ℂ) • x) ∧
       (∀ j, (A j - (e j : ℂ) • 1).PosSemidef) ∧
-      (∀ t, B t ∅ = (∑ j, A j) + Y - (((∑ j, e j) : ℝ) : ℂ) • 1) ∧
+      (∀ t, B t ∅ = (∑ j, A j) + Y - (((∑ j, e j) : ℝ) : ℂ) • 1) ∧ (∀ t T, B t T ≤ B t ∅) ∧
       (∀ t : ℝ, 0 ≤ t → ∀ T, (B t T).PosSemidef ∧
         ‖B t T‖ ≤ (∑ j, if j ∈ T then t else ((I j).card : ℝ)) + (J.card : ℝ) ∧
         ∃ (E : ℝ) (z : (Fin L → Fin q) → ℂ), star z ⬝ᵥ z = 1 ∧ B t T *ᵥ z = (E : ℂ) • z ∧
@@ -104,11 +105,16 @@ theorem exists_consecutive_regional_truncation_residual {L q n : ℕ} (hq : 0 < 
       hsupp
       (fun j ↦ (hcap (I j)).1) (fun j ↦ (hcap (I j)).2) Y J.card (hcap J).1 (hcap J).2
   have hJ' : (J.card : ℝ) ≤ C := by exact_mod_cast hJ
-  refine ⟨e, x, hxunit, hx, hlo, fun t ↦ ?_, fun t ht T ↦ ?_,
+  refine ⟨e, x, hxunit, hx, hlo, fun t ↦ ?_, fun t T ↦ ?_, fun t ht T ↦ ?_,
     fun K T E η t hE hη ht v lam hEigen ↦ ?_⟩
   · simp only [Finset.notMem_empty, ite_false, Finset.sum_sub_distrib, ← Finset.sum_smul]
     push_cast
     abel
+  · refine add_le_add_left (Finset.sum_le_sum fun j _ ↦ sub_le_sub_right ?_ _) Y
+    rw [ite_eq_right (Finset.notMem_empty j)]
+    split_ifs
+    · exact (hcap (I j)).1.isHermitian.energyTruncation_le _
+    · exact le_rfl
   · obtain ⟨hX, -, -, -, -, hnorm, E, z, hz, hEz, hlow, hE0, hEJ⟩ := hclip t ht T
     exact ⟨hX.add (hcap J).1, hnorm, E, z, hz, hEz, hlow, hE0, hEJ.trans hJ'⟩
   · have hsum := Matrix.norm_centered_clipping_discrepancy_domRestrict_le_sum

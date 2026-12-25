@@ -127,6 +127,105 @@ the labelled torus and brick-wall multigraphs
     summand.
 \end{proof}
 
+\section{Matrix product operator symmetries of the transfer operator}%
+\label{sec:peps_transfer_symmetry}
+
+\begin{definition}[Rows and operators that can be pulled through]
+    \label{def:peps_pulled_through}
+    \lean{TNLean.PEPS.horizontalMatrix, TNLean.PEPS.rowOperator,
+        TNLean.PEPS.IsPulledThrough}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $A$ be a square-lattice tensor, and let $A^s_{ub}$ be its matrix on the horizontal bond at
+    vertical indices $u,b$ and physical index $s$. The row of circumference $N$ with physical
+    configuration $s$ is the operator
+    \begin{align}
+        (R_s)_{u,b} & =\tr\bigl(A^{s_1}_{u_1b_1}\cdots A^{s_N}_{u_Nb_N}\bigr)
+        \notag
+    \end{align}
+    on the vertical bonds. A matrix product operator with matrices $M^{uc}$ can be \emph{pulled
+        through} $A$, up to a matrix $w$ on the physical space, if there is an invertible $Z$
+    with
+    \begin{align}
+        \sum_cM^{uc}\otimes A^s_{cb} & =Z\Bigl(\sum_{s'}w_{ss'}\sum_cA^{s'}_{uc}\otimes M^{cb}\Bigr)Z^{-1}
+        \notag
+    \end{align}
+    for all $u,b,s$ \cite[Section~III.B, ``Entanglement Hamiltonians'']{Cirac2021Matrix}.
+\end{definition}
+
+\begin{theorem}[Symmetries of the transfer operator]
+    \label{thm:peps_transfer_symmetry}
+    \lean{TNLean.PEPS.rowTransferOperator_eq_sum_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mul_mul_conjTranspose,
+        TNLean.PEPS.IsPulledThrough.mpo_mul_rowOperator,
+        TNLean.PEPS.rowTransferOperator_mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose,
+        TNLean.PEPS.IsRowTransferFixedPoint.mpo_mul_mul_conjTranspose_eq_self}
+    \leanok
+    \uses{def:peps_pulled_through}
+    The transfer operator of circumference $N$ is $\mathbb E(\rho)=\sum_sR_s\rho R_s^\dagger$.
+    Let $O$ and $O'$ be matrix product operators that can be pulled through $A$ up to the same
+    unitary $w$. Then
+    \begin{align}
+        \mathbb E(O\rho O'^\dagger) & =O\,\mathbb E(\rho)\,O'^\dagger
+        \notag
+    \end{align}
+    for every $\rho$. In particular $O\rho O'^\dagger$ is a fixed point whenever $\rho$ is. If $O$ is
+    unitary, $\tr\rho\ne0$, and every fixed point is a multiple of $\rho$, then
+    $O\rho O^\dagger=\rho$ \cite[Section~III.B]{Cirac2021Matrix}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Exchanging the trace of a product of sums with the sum over the physical configurations gives
+    the first formula. Multiplying the relation of Definition~\ref{def:peps_pulled_through}
+    around the ring, the matrices $Z$ cancel and
+    $OR_s=\sum_{s'}(w^{\otimes N})_{ss'}R_{s'}O$, and the same for $O'$. Hence
+    \begin{align}
+        O\,\mathbb E(\rho)\,O'^\dagger
+         & =\sum_{s',s''}\Bigl(\sum_s(w^{\otimes N})_{ss'}\overline{(w^{\otimes N})_{ss''}}\Bigr)
+        R_{s'}O\rho O'^\dagger R_{s''}^\dagger=\mathbb E(O\rho O'^\dagger).
+        \notag
+    \end{align}
+    If the fixed point is unique, $O\rho O^\dagger=c\rho$, and comparing traces gives $c=1$.
+\end{proof}
+
+\begin{theorem}[Fixed points of the group-isometric tensor]
+    \label{thm:peps_group_isometric_fixed_points}
+    \lean{TNLean.PEPS.groupIsometricTensor,
+        TNLean.PEPS.rowTransferOperator_groupIsometricTensor,
+        TNLean.PEPS.linearIndependent_piKronecker_of_trace_eq_zero,
+        TNLean.PEPS.isRowTransferFixedPoint_groupIsometricTensor_iff,
+        TNLean.PEPS.finrank_fixedPoints_rowTransferOperator_groupIsometricTensor,
+        TNLean.PEPS.piKronecker_mul_mul_conjTranspose}
+    \leanok
+    \uses{def:peps_transfer_fixed_point}
+    Let $G$ be a finite group and $U$ a unitary representation on $\C^D$, $D\ge1$, with $\tr U_g=0$ for
+    $g\ne1$. Let the square-lattice tensor be $\sqrt{|G|}/D$ times the projection of the four
+    virtual legs onto the invariants of $U\otimes\bar U\otimes U\otimes\bar U$. Its transfer
+    operator on a ring of $N\ge1$ sites is
+    \begin{align}
+        \mathbb E(\rho) & =\sum_{g\in G}D^{-N}\tr\bigl(U_g^{\otimes N\,\dagger}\rho\bigr)\,U_g^{\otimes N}.
+        \notag
+    \end{align}
+    Its fixed points are the linear combinations of the operators $U_g^{\otimes N}$, and they form a
+    space of dimension $|G|$. The operator
+    $U_a^{\otimes N}U_h^{\otimes N}U_b^{\otimes N\,\dagger}=U_{ahb^{-1}}^{\otimes N}$ is a fixed point
+    for each of the $|G|^2$ pairs $(a,b)$, but these are only $|G|$ operators
+    \cite[Section~III.B]{Cirac2021Matrix}. The source states the count for a whole topological
+    phase; here it is proved at the renormalization fixed point
+    \cite{gap:rmp_peps_transfer_fixed_points_scope}.
+\end{theorem}
+
+\begin{proof}\leanok
+    Summing over the physical index gives the local transfer matrix
+    $\sum_gD^{-1}(U_g)_{uu'}\overline{(U_g)_{bb'}}\,Q_g$, where $Q_g$ is the projection onto the vector
+    $D^{-1/2}U_g$ of the doubled horizontal bond. Since $\tr U_g^\dagger U_h=D\,\delta_{gh}$, these are
+    orthogonal projections of rank one. In the product around the ring only the terms with the
+    same $g$ at every site remain, which gives the formula. The operators $U_g^{\otimes N}$ are
+    orthogonal with $\tr U_g^{\otimes N\,\dagger}U_h^{\otimes N}=D^N\delta_{gh}$, so $\mathbb E$ fixes each of
+    them, and they are linearly independent.
+\end{proof}
+
 \section{The GHZ state}%
 \label{sec:peps_ghz}
 
@@ -465,6 +564,42 @@ The brick wall is the honeycomb on tori of even width and height
     column, so the vertical bond of every site is shared with exactly one
     neighbour; for $w\geq3$ the horizontal neighbours $(x+1,y)$ and
     $(x-1,y)$ differ. The origin has the two neighbours $(1,0)$ and $(0,1)$.
+\end{proof}
+
+\begin{theorem}[The symmetry $Y^{\otimes N}$ of the honeycomb cluster state]
+    \label{thm:peps_honeycomb_cluster_y_symmetry}
+    \lean{TNLean.PEPS.piKronecker_pauliY_mulVec,
+        TNLean.PEPS.piKronecker_pauliY_mulVec_graphCircuitSign,
+        TNLean.PEPS.foldr_graphStabilizer_eq_piKronecker_pauliY,
+        TNLean.PEPS.piKronecker_pauliY_mulVec_honeycombClusterPEPS,
+        TNLean.PEPS.honeycombPairTensor,
+        TNLean.PEPS.honeycombPairTensor_pauliY}
+    \leanok
+    \uses{def:peps_honeycomb_cluster,def:peps_graph_stabilizers}
+    Let every vertex of a finite graph have three neighbours. The product of all
+    stabilizers $K_v=X_v\prod_{w\sim v}Z_w$, in any order, is $Y^{\otimes V}$, and the
+    cluster state of the graph satisfies $Y^{\otimes V}\ket\psi=\ket\psi$. This holds for the
+    honeycomb cluster state on a $w\times h$ torus with $h$ even and $w\ge3$
+    \cite[Section~III.B]{Cirac2021Matrix}. For the block of two neighbouring sites,
+    \begin{align}
+        B^{st}_{abcd} & =\delta_{as}\delta_{bs}H_{st}H_{tc}H_{td},
+        \notag
+    \end{align}
+    with $H$ the Hadamard matrix, the action of $Y\otimes Y$ on $s,t$ equals the action of $Y$ on
+    each of the four legs $a,b,c,d$.
+\end{theorem}
+
+\begin{proof}\leanok
+    \uses{thm:peps_graph_stabilizer_line,thm:peps_honeycomb_cluster_state}
+    Let $g(s)=\prod_{\{u,v\}\in E}(-1)^{s_us_v}$ be the coefficients of the cluster state up to a
+    constant, and let $\bar s$ be $s$ with all bits flipped. Then
+    $(Y^{\otimes V}g)(s)=\prod_v\bigl(-i(-1)^{s_v}\bigr)\,g(\bar s)$. Since
+    $-i(-1)^{s}=\bigl(i(-1)^{s}\bigr)^3$, the factor of a vertex is a product of
+    $i(-1)^{s_v}$ over its three edges, so an edge $\{u,v\}$ contributes
+    $-(-1)^{s_u+s_v}(-1)^{(1-s_u)(1-s_v)}=(-1)^{s_us_v}$. Hence $Y^{\otimes V}g=g$. The product
+    of all stabilizers flips every bit and multiplies by a sign that does not depend on the state. It
+    also fixes $g$, and $g$ has no zero coefficient, so its sign is the phase of $Y^{\otimes V}$.
+    The identity for the block is a finite computation.
 \end{proof}
 
 \begin{lemma}[General hexagonal-plaquette partition and brick injectivity]

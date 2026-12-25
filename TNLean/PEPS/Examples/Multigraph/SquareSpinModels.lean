@@ -7,7 +7,7 @@ module
 
 public import TNLean.PEPS.Examples.AKLT
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
-public import TNLean.PEPS.Examples.QuantumDouble.QuantumDouble
+public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.RVB
 
 /-!
@@ -587,6 +587,46 @@ theorem labelledTorusStateCoeff_quantumDoubleDual_eq_stateCoeff {G : Type*} [Gro
   rw [labelledTorusStateCoeff_quantumDoubleDual, stateCoeff_quantumDoubleDualPEPS]
 
 end QuantumDoubleDual
+
+/-! ### Primal quantum-double state on the labelled torus multigraph -/
+
+section QuantumDoublePrimal
+
+variable {G : Type*} [Group G] [DecidableEq G] [Fintype G]
+
+open Classical in
+/-- **The primal network is the equal-weight superposition of the Gauss-law configurations**, for
+every finite group and all positive periods. Source: arXiv:2011.12127, Appendix A,
+`Papers/2011.12127/TN-Review-main.tex` lines 2451–2457. -/
+theorem labelledTorusStateCoeff_quantumDoublePrimal
+    (s : TorusVertex width height → G × G × G × G) :
+    labelledTorusStateCoeff (quantumDoublePrimalTensor G) s =
+      if IsQuantumDoublePrimalGaussLaw s then 1 else 0 := by
+  rw [labelledTorusStateCoeff_eq_torusBondNetwork, torusBondNetwork_quantumDoublePrimalTensor,
+    isQuantumDoublePrimalGaussLaw_iff]
+  simp only [Pi.one_apply, Matrix.one_apply, ite_zero_mul_ite_zero, mul_one, Finset.prod_ite_zero,
+    Finset.prod_const_one, Finset.mem_univ, true_imp_iff,
+    eq_comm (a := (quantumDoublePrimalLabels G (s _)).1)]
+  congr
+
+open Classical in
+/-- For `width, height ≥ 3`, the coefficients of `quantumDoublePrimalPEPS` are `1` on the
+configurations that satisfy Gauss' law at every vertex and `0` elsewhere. -/
+theorem stateCoeff_quantumDoublePrimalPEPS [Fact (1 < width)] [Fact (1 < height)]
+    [Fact (2 < width)] [Fact (2 < height)] (s : TorusVertex width height → G × G × G × G) :
+    stateCoeff (quantumDoublePrimalPEPS G width height)
+        (fun v => Fintype.equivFin (G × G × G × G) (s v)) =
+      if IsQuantumDoublePrimalGaussLaw s then 1 else 0 := by
+  rw [← labelledTorusStateCoeff_quantumDoublePrimal, labelledTorusStateCoeff_eq_sum,
+    quantumDoublePrimalPEPS, stateCoeff_torusSiteTensor]
+  let e : (TorusVertex width height → G) ≃ (TorusVertex width height → Fin (Fintype.card G)) :=
+    Equiv.arrowCongr (Equiv.refl _) (Fintype.equivFin G)
+  rw [← Equiv.sum_comp e]
+  refine Fintype.sum_congr _ _ fun hb => ?_
+  rw [← Equiv.sum_comp e]
+  simp [e, quantumDoublePrimalSiteTensor]
+
+end QuantumDoublePrimal
 
 end PEPS
 end TNLean
