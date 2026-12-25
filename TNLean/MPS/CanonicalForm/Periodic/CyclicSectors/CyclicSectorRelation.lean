@@ -17,6 +17,7 @@ import QICLean.Channel.Peripheral.Spectrum.AdjointSpectrum
 import QICLean.Kraus.BlockingTransfer
 import QICLean.Channel.KrausMap.KrausMap
 import QICLean.Channel.Schwarz.Basic
+import QICLean.Algebra.Combinatorics.IndexInduction
 
 /-!
 # Cyclic-sector relations for blocked tensors
@@ -78,6 +79,22 @@ private lemma cyclicShift_succ_left {m : ℕ} [NeZero m] (k : Fin m) (n : ℕ) :
   ext
   change (↑k + m) % m = ↑k
   rw [Nat.add_mod_right, Nat.mod_eq_of_lt k.is_lt]
+
+/-- If cyclic projections sum to `1`, then none of the summands can vanish. -/
+theorem cyclic_projection_ne_zero_of_sum_one
+    {m D : ℕ} [NeZero m] [NeZero D]
+    {T : MatrixEnd D} {P : Fin m → MatrixAlg D}
+    (hPsum : ∑ k : Fin m, P k = 1)
+    (hCyclic : ∀ k, T (P (k + 1)) = P k) :
+    ∀ k, P k ≠ 0 := by
+  intro k₀ hk₀
+  have hback : ∀ l : Fin m, P (k₀ - l) = 0 := fun l =>
+    Fin.cyclic_induction (P := fun l => P (k₀ - l) = 0) (by simpa using hk₀)
+      (fun l hl => by
+        rw [← hCyclic, show k₀ - (l + 1) + 1 = k₀ - l by abel, hl, map_zero]) l
+  refine one_ne_zero (α := MatrixAlg D) ?_
+  rw [← hPsum]
+  exact Finset.sum_eq_zero fun k _ => by simpa using hback (k₀ - k)
 
 /-- Iterating the cyclic relation `E†(P(k+1)) = P_k` exactly `m` times gives
 `(E†)^m (P_k) = P_k`. -/
@@ -258,40 +275,8 @@ theorem exists_cyclic_sector_decomp_after_blocking_with_letter_and_isometry
       (Kraus.block A m) hTP_blocked (hP := hPproj k) (hFix := hFix k) i
   -- Step 7: Nondegeneracy — all projections are nonzero, hence all sector dimensions > 0
   have hNondeg : ∀ k, dim k ≠ 0 := by
-    -- First: all projections are nonzero (cyclic propagation from hcyclic + hPsum)
-    have hPne : ∀ k, P k ≠ 0 := by
-      by_contra! h
-      obtain ⟨k₀, hk₀⟩ := h
-      -- If P(j+1) = 0 then P(j) = E†(P(j+1)) = E†(0) = 0
-      have hback : ∀ j : Fin m, P (j + 1) = 0 → P j = 0 := fun j hj => by
-        simpa [hj] using (hcyclic j).symm
-      -- Every j is zero: induct on backward distance (k₀ - j).val
-      have hall : ∀ j : Fin m, P j = 0 := by
-        suffices hs : ∀ n : ℕ, n < m → ∀ j : Fin m,
-            (k₀ - j).val = n → P j = 0 by
-          intro j; exact hs _ (k₀ - j).isLt j rfl
-        intro n
-        induction n with
-        | zero =>
-          intro _ j hj
-          have : k₀ - j = 0 := by
-            ext; simp only [Fin.coe_ofNat_eq_mod, Nat.zero_mod,
-              Fin.val_eq_zero_iff] at hj ⊢; exact hj
-          have : k₀ = j := sub_eq_zero.mp this
-          subst this; exact hk₀
-        | succ n ih =>
-          intro hd j hj
-          apply hback j
-          apply ih (by omega) (j + 1)
-          have h_eq : k₀ - (j + 1) = (k₀ - j) - 1 := by abel
-          rw [h_eq, Fin.val_sub_one_of_ne_zero (by intro h; simp [h] at hj)]
-          omega
-      -- Contradiction: ∑ P_k = 0 ≠ 1
-      have hsum_zero : ∑ k, P k = 0 := Finset.sum_eq_zero fun k _ => hall k
-      exact absurd hsum_zero (by rw [hPsum]; exact one_ne_zero)
-    -- Second: dim k ≠ 0 follows from P k ≠ 0 via the trace relation
     intro k hk
-    apply hPne k
+    apply cyclic_projection_ne_zero_of_sum_one hPsum hcyclic k
     have h0 := hTrace k 0 Fin.elim0
     simp only [mpv, coeff, List.ofFn_zero, Kraus.evalWord_nil, Matrix.mul_one] at h0
     have htrace_zero : (P k).trace = 0 := by

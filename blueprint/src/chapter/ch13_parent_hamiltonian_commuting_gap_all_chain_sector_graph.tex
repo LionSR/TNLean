@@ -18,7 +18,7 @@
     \lean{MPSTensor.AppendixBStructuralData.twoSiteAmplitude_eq_mpv}
     \lean{MPSTensor.AppendixBStructuralData.twoSiteAmplitude_eq_coreTensor_mpv}
     \leanok
-    \uses{thm:trace_eval_word_eq_sum_cyclic,lem:appendixB_basis_change_parent_interaction,def:appendixB_two_site_basic_space,thm:local_term_two_three_ax_xb_lifts,thm:appendixB_overlapping_two_site_commutation,lem:nncph_from_adjacent_two_site_commutation}
+    \uses{thm:trace_eval_word_eq_sum_cyclic,thm:local_term_two_three_ax_xb_lifts,thm:appendixB_overlapping_two_site_commutation,lem:nncph_from_adjacent_two_site_commutation}
     The Appendix~B structural form gives $A^i=X\Lambda U^iX^{-1}$.
     In the source unit pair-index convention, the residual tensor satisfies
     \begin{align}
@@ -72,8 +72,6 @@
     periodic MPS coefficients: $G_L(A)=G_L(\Lambda U)$.
     It therefore also leaves the canonical parent interaction unchanged:
     $q_L(A)=q_L(\Lambda U)$.
-    At length two, the Appendix~B two-site basic support is
-    $G_2(\Lambda U)$.
     Consequently, for every chain length $L\geq1$, the original tensor has
     the same cyclic coefficient formula:
     $V^{(L)}(A)_\sigma=C_L(\sigma)$.
@@ -90,9 +88,8 @@
     on-site physical isometry.
     On a three-site chain, the two adjacent length-two local terms are the
     $AX$ and $XB$ actions of the canonical two-site parent interaction.
-    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} constructs the
-    adjacent physical support projectors from the basic-vector expression and
-    proves the overlapping relation
+    Lemma~\ref{thm:appendixB_overlapping_two_site_commutation} gives the
+    overlapping relation
     \begin{align}
         q_2(A)_{AX}\,q_2(A)_{XB}
          & =

@@ -65,7 +65,7 @@ spectral results, and channel-generic Kraus/Wielandt APIs. See
 | `Network/` | Contractions of tensors whose links carry their own virtual alphabets: on multigraphs (`DependentBond/`) and on parties (`Party/`), the distributed operator contraction (`DistributedContraction/`), the factor at one party from its incident labels (`IncidentFactor/`), and its sampled approximation (`SampledApproximation/`) |
 | `MPS/Tensor/`, `MPS/Transfer/`, `MPS/Operator/` | MPS tensors, words, gauges and blocking; transfer maps, primitivity, Wielandt bounds, spectra, overlaps; matrix product operators |
 | `MPS/CanonicalForm/`, `MPS/FundamentalTheorem/`, `MPS/ParentHamiltonian/` | Canonical forms, bases of normal tensors, periodic tensors; the fundamental theorems; parent Hamiltonians, ground spaces and gaps |
-| `MPS/Symmetry/`, `MPS/MPDO/`, `MPS/MPU/`, `MPS/Preparation/`, `MPS/AreaLaw/`, `MPS/RFP/` | Independent of one another: symmetries, density operators, matrix product unitaries, preparation circuits, the one-dimensional area law and its polynomial approximation, renormalization fixed points |
+| `MPS/Symmetry/`, `MPS/MPDO/`, `MPS/MPU/`, `MPS/Preparation/`, `MPS/AreaLaw/`, `MPS/RFP/` | Independent of one another, except that `MPS/Symmetry/` stands above `MPS/AreaLaw/`: symmetries, density operators, matrix product unitaries, preparation circuits, the one-dimensional area law and its polynomial approximation, renormalization fixed points |
 | `PEPS/Graph/`, `PEPS/Tensor/`, `PEPS/Injectivity/`, `PEPS/FundamentalTheorem/`, `PEPS/ParentHamiltonian/`, `PEPS/AreaLaw/`, `PEPS/Approximation/` | The two-dimensional theory, in this order, above `MPS/ParentHamiltonian/` |
 | `MPS/Examples/`, `PEPS/Examples/` | Named models |
 

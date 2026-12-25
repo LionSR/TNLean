@@ -6,6 +6,7 @@ Authors: TNLean contributors
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import QICLean.Analysis.Real.LogRankRounding
 import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.Truncation.IndependentTruncationParameters
 
 /-!
@@ -21,8 +22,13 @@ nonuniform prescription; see `docs/paper-gaps/alvv16_approximation_parameters.te
 
 It also contains the following results.
 
+* `Real.log_polynomial_family_count`, `Real.log_polynomial_family_count_le_of_window`: the
+  logarithm of the count `(q ell²)^{22 ell}` and its bound from a bound on the window.
 * `Real.sharp_polynomial_family_log_count`, `Real.sharp_approximation_log_rank_budget`: logarithmic
   counts at the independent approximation scales.
+* `Real.sharp_rate_mono`, `Real.sharp_rate_le_four_mul`, `Real.log_ceil_exp_sharp_rate_le`:
+  monotonicity and doubling of the rate `K (X + c x^{3/4} u) (1 + log x)`, and the logarithm of the
+  integer rank factor obtained from it by rounding.
 -/
 
 @[expose] public section
@@ -137,6 +143,49 @@ ALVV, arXiv:1602.08828v2, Theorem 4.9, proof line 1080.
 
 namespace Real
 
+/-- The logarithm of the polynomial-family count `(m n²)^{22 n}`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem `t:ais`, lines 1010–1024. -/
+theorem log_polynomial_family_count {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) :
+    log (((m * n ^ 2) ^ (22 * n) : ℕ) : ℝ) =
+      22 * (n : ℝ) * (log (m : ℝ) + 2 * log (n : ℝ)) := by
+  have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (by omega : m ≠ 0)
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+  push_cast
+  rw [log_pow, log_mul hm0 (pow_ne_zero 2 hn0), log_pow]
+  push_cast
+  ring
+
+/-- If the window satisfies `ell ≤ K s a` with `K, s, a ≥ 1`, then its polynomial-family count has
+logarithm at most `44 (1 + log K) W (1 + log q + log s) (1 + log a)` for every `W ≥ ell`: the
+accuracy variable `a` enters only through `W` and one factor `1 + log a`. Auxiliary to ALVV,
+arXiv:1602.08828v2, Theorem 4.9, proof line 1080. -/
+theorem log_polynomial_family_count_le_of_window {q ell : ℕ} {K s a W : ℝ}
+    (hq : 1 ≤ q) (hell : 1 ≤ ell) (hK : 1 ≤ K) (hs : 1 ≤ s) (ha : 1 ≤ a)
+    (hcoarse : (ell : ℝ) ≤ K * s * a) (hW : (ell : ℝ) ≤ W) :
+    log (((q * ell ^ 2) ^ (22 * ell) : ℕ) : ℝ) ≤
+      44 * (1 + log K) * W * (1 + log (q : ℝ) + log s) * (1 + log a) := by
+  have hell0 : (0 : ℝ) < ell := by exact_mod_cast hell
+  have hlogell : log (ell : ℝ) ≤ log K + log s + log a := by
+    have h := log_le_log hell0 hcoarse
+    rwa [log_mul (by positivity) (by positivity), log_mul (by positivity) (by positivity)] at h
+  have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
+  have hlogK : 0 ≤ log K := log_nonneg hK
+  have hlogs : 0 ≤ log s := log_nonneg hs
+  have hloga : 0 ≤ log a := log_nonneg ha
+  have hbase : log (q : ℝ) + 2 * log (ell : ℝ) ≤
+      2 * (1 + log K) * (1 + log (q : ℝ) + log s) * (1 + log a) := by
+    have h1 : 0 ≤ (log (q : ℝ) + log s) * log a := by positivity
+    have h2 : 0 ≤ log K * (log (q : ℝ) + log s + log a + (log (q : ℝ) + log s) * log a) := by
+      positivity
+    linarith only [hlogell, hlogq, h1, h2]
+  rw [log_polynomial_family_count hq hell]
+  calc
+    _ ≤ 22 * W * (2 * (1 + log K) * (1 + log (q : ℝ) + log s) * (1 + log a)) :=
+      mul_le_mul (by linarith only [hW]) hbase
+        (add_nonneg hlogq (mul_nonneg zero_le_two (log_nonneg (by exact_mod_cast hell))))
+        (by linarith only [hell0, hW])
+    _ = _ := by ring
+
 /-- The logarithm of the actual polynomial-family count retains the
 quarter-power gap and three-quarter-power accuracy terms of its window.
 The additional factor is logarithmic in the logarithmic accuracy variable.
@@ -150,12 +199,9 @@ theorem sharp_polynomial_family_log_count
       44 * (1 + log (11 + b)) *
         (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)) *
         u * (1 + log a) := by
-  intro u
-  have hqpos : (0 : ℝ) < (q : ℝ) := by exact_mod_cast (by omega : 0 < q)
-  have hellpos : (0 : ℝ) < (ell : ℝ) := by exact_mod_cast (by omega : 0 < ell)
-  have hapos : 0 < a := zero_lt_one.trans_le ha
   have hinv : 1 ≤ 1 / g := (one_le_div hg).2 hg1
   have hinvpos : 0 < 1 / g := one_div_pos.mpr hg
+  have hapos : 0 < a := zero_lt_one.trans_le ha
   have hrootg : (1 / g) ^ (1 / 4 : ℝ) ≤ 1 / g := by
     simpa only [rpow_one] using
       rpow_le_rpow_of_exponent_le hinv (by norm_num : (1 / 4 : ℝ) ≤ 1)
@@ -175,44 +221,8 @@ theorem sharp_polynomial_family_log_count
       _ ≤ (11 + b) * (1 / g) * a := by
         have hten := mul_le_mul_of_nonneg_left ha (show 0 ≤ 10 * (1 / g) by positivity)
         nlinarith only [hten, mul_nonneg hinvpos.le hapos.le]
-  have hKpos : 0 < 11 + b := by linarith only [hb]
-  have hlogK : 0 ≤ log (11 + b) := log_nonneg (by linarith only [hb])
-  have hlogell : log (ell : ℝ) ≤ log (11 + b) + log (1 / g) + log a := by
-    have h := log_le_log hellpos hcoarse
-    rw [log_mul (mul_pos hKpos hinvpos).ne' hapos.ne', log_mul hKpos.ne' hinvpos.ne'] at h
-    exact h
-  have hlogq : 0 ≤ log (q : ℝ) := log_nonneg (by exact_mod_cast hq)
-  have hlogg : 0 ≤ log (1 / g) := log_nonneg hinv
-  have hloga : 0 ≤ log a := log_nonneg ha
-  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogq, hlogg]
-  have hlogbase : log (q : ℝ) + 2 * log (ell : ℝ) ≤
-      2 * (1 + log (11 + b)) * u * (1 + log a) := by
-    have huEq : u = 1 + log (q : ℝ) + log (1 / g) := rfl
-    have hfirst : log (q : ℝ) + 2 * log (ell : ℝ) ≤
-        2 * (1 + log (11 + b)) * (u + log a) := by
-      nlinarith only [hlogell, huEq, hlogq,
-        mul_nonneg hlogK (sub_nonneg.mpr hu), mul_nonneg hlogK hloga]
-    have hlast : u + log a ≤ u * (1 + log a) := by
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hu) hloga]
-    calc
-      _ ≤ 2 * (1 + log (11 + b)) * (u + log a) := hfirst
-      _ ≤ 2 * (1 + log (11 + b)) * (u * (1 + log a)) :=
-        mul_le_mul_of_nonneg_left hlast (by positivity)
-      _ = _ := by ring
-  have hidentity : log (((q * ell ^ 2) ^ (22 * ell) : ℕ) : ℝ) =
-      22 * (ell : ℝ) * (log (q : ℝ) + 2 * log (ell : ℝ)) := by
-    simp only [Nat.cast_pow, Nat.cast_mul, Nat.cast_ofNat, log_pow]
-    rw [log_mul hqpos.ne' (pow_pos hellpos 2).ne', log_pow]
-    norm_num only [Nat.cast_ofNat]
-  rw [hidentity]
-  calc
-    _ ≤ 22 * (ell : ℝ) * (2 * (1 + log (11 + b)) * u * (1 + log a)) :=
-      mul_le_mul_of_nonneg_left hlogbase (by positivity)
-    _ = (44 * (1 + log (11 + b)) * u * (1 + log a)) * (ell : ℝ) := by ring
-    _ ≤ (44 * (1 + log (11 + b)) * u * (1 + log a)) *
-        (10 / g + b * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ)) :=
-      mul_le_mul_of_nonneg_left hwindow (by positivity)
-    _ = _ := by ring
+  exact log_polynomial_family_count_le_of_window hq hell (by linarith only [hb]) hinv ha
+    hcoarse hwindow
 
 /-- A bootstrap count and the independent polynomial count give a logarithmic
 rank budget with coefficient one on the logarithm of the target dimension.
@@ -295,6 +305,58 @@ theorem sharp_approximation_log_rank_budget
         2 * kappa * (11 + b) * (X + Y) * P := by
       linarith only [hbasegrow, hcountgrow]
     _ = _ := by dsimp only [X, Y, P, kappa]; ring
+
+/-- Monotonicity of the logarithmic rank rate `x ↦ K (X + c x^{3/4} u) (1 + log x)` on `[1, ∞)`.
+Auxiliary to ALVV, arXiv:1602.08828v2, Theorem 4.9, proof line 1080. -/
+theorem sharp_rate_mono {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 0 ≤ X) (hc : 0 ≤ c) (hu : 0 ≤ u)
+    (hx : 1 ≤ x) (hxy : x ≤ y) :
+    K * (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x) ≤
+      K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y) := by
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  have hy0 : 0 < y := hx0.trans_le hxy
+  have hlogx : 0 ≤ log x := log_nonneg hx
+  gcongr
+
+/-- At most doubling the argument of the logarithmic rank rate at most quadruples it. Auxiliary to
+ALVV, arXiv:1602.08828v2, Theorem 4.9, proof line 1080. -/
+theorem sharp_rate_le_four_mul {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 0 ≤ X) (hc : 0 ≤ c)
+    (hu : 0 ≤ u) (hx : 1 ≤ x) (hy : 1 ≤ y) (hyx : y ≤ 2 * x) :
+    K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y) ≤
+      4 * (K * (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x)) := by
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  have hlogx : 0 ≤ log x := log_nonneg hx
+  have hlogy : 0 ≤ log y := log_nonneg hy
+  have hpow : y ^ (3 / 4 : ℝ) ≤ 2 * x ^ (3 / 4 : ℝ) := by
+    refine (rpow_le_rpow (by linarith only [hy]) hyx (by norm_num)).trans ?_
+    rw [mul_rpow (by norm_num) hx0.le]
+    gcongr
+    exact rpow_le_self_of_one_le (by norm_num) (by norm_num)
+  have hlog : 1 + log y ≤ 2 * (1 + log x) := by
+    have h := log_le_log (by linarith only [hy]) hyx
+    rw [log_mul (by norm_num) hx0.ne'] at h
+    linarith only [h, hlogx, log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+  calc _ ≤ K * (2 * X + c * (2 * x ^ (3 / 4 : ℝ)) * u) * (2 * (1 + log x)) := by
+        gcongr
+        linarith only [hX]
+    _ = _ := by ring
+
+/-- Rounding the exponential of the logarithmic rank rate at `y ≤ 2 x` up to an integer costs at
+most the constant `4 K + 1` in the rate at `x`. Auxiliary to ALVV, arXiv:1602.08828v2,
+Theorem 4.9, proof lines 1080–1086. -/
+theorem log_ceil_exp_sharp_rate_le {K X c u x y : ℝ} (hK : 0 ≤ K) (hX : 1 ≤ X) (hc : 0 ≤ c)
+    (hu : 0 ≤ u) (hx : 1 ≤ x) (hy : 1 ≤ y) (hyx : y ≤ 2 * x) :
+    1 ≤ ⌈exp (K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y))⌉₊ ∧
+      log (⌈exp (K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y))⌉₊ : ℝ) ≤
+        (4 * K + 1) * (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x) := by
+  have hX0 : 0 ≤ X := zero_le_one.trans hX
+  have hlogy : 0 ≤ log y := log_nonneg hy
+  obtain ⟨hB, hlog⟩ := log_ceil_exp_le_add_one
+    (K * (X + c * y ^ (3 / 4 : ℝ) * u) * (1 + log y)) (by positivity)
+  have hprod : 1 ≤ (X + c * x ^ (3 / 4 : ℝ) * u) * (1 + log x) :=
+    one_le_mul_of_one_le_of_one_le
+      (hX.trans (le_add_of_nonneg_right (by positivity)))
+      (le_add_of_nonneg_right (log_nonneg hx))
+  exact ⟨hB, by linarith only [hlog, hprod, sharp_rate_le_four_mul hK hX0 hc hu hx hy hyx]⟩
 
 end Real
 

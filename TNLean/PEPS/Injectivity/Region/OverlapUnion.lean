@@ -11,7 +11,7 @@ public import TNLean.PEPS.Injectivity.Region.OverlapUnionBridgeRow
 # The overlapping union lemma: the bridge row, the overlap re-insertion, and the closure
 
 This file closes the source's overlapping union-of-injective-regions lemma of the normal PEPS
-Fundamental Theorem (arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Fundamental Theorem (arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`). The preceding modules establish the surviving proof chain.
 `UnionInjectivityOverlapSetup` defines the left and right three-block geometries, proves the first
 inverse application `overlap_firstStrip` and the right-geometry blue-side rebuild, and identifies
@@ -66,7 +66,7 @@ injective and all bond dimensions positive, the union `R₁ ∪ R₂` is blocked
 ## References
 
 - [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, Lemma
+  pair states generating the same state*, arXiv:1804.04964, Section 4, Lemma
   `injective_union`, lines 1324--1400 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -355,7 +355,7 @@ the host blocked weights, `R₁` blocked-tensor injective, a reference `P₀`-ou
 `R₁` boundary label `β₁`, the `δ`-fiber-restricted left-indicator combination of the `R₂ \ R₁`
 blocked weights is zero.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapLeft_firstStrip_fiber_weightCombination_eq_zero {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -453,7 +453,7 @@ coupling combination vanish for every difference physical leg and overlap bounda
 This is the exact hypothesis the rebuild step
 `overlapRight_bondProd_smul_hostWeight_combination_eq_zero` consumes.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapFiber_bridge_rightCoupling_eq_zero {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -543,7 +543,7 @@ annihilating the host blocked weights, positive bond dimensions, and a reference
 `δ`, the `δ`-fiber bridge row `overlapBridgeRow (cFiber c δ)` is identically zero on the `R₂`
 boundary configurations.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem overlapFiber_bridgeRow_eq_zero {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)
@@ -649,7 +649,7 @@ open scoped Classical in
 boundary configuration is the union boundary label of some global virtual configuration: read the
 prescribed configuration on the boundary edges and an arbitrary index elsewhere.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem exists_regionBoundaryLabel_union_eq {R₁ R₂ : Finset V}
     (bdry : RegionBoundaryConfig (G := G) A (R₁ ∪ R₂))
@@ -677,7 +677,7 @@ realizing configuration selects, by the partition of the union boundary into `R�
 and `P₀`-outer edges, the single host term, forcing `c` to vanish at every realizable host label.
 Union host-boundary surjectivity covers every label.
 
-Source: arXiv:1804.04964, Section 3, Lemma `injective_union`, lines 1324--1400 of
+Source: arXiv:1804.04964, Section 4, Lemma `injective_union`, lines 1324--1400 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_union_overlap {R₁ R₂ : Finset V}
     (hR₁ : RegionBlockedTensorInjective (G := G) A R₁)

@@ -34,7 +34,7 @@ a datum for the *same* tensor at the translated edge
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled
-  pair states generating the same state*, arXiv:1804.04964, Section 3, proof of
+  pair states generating the same state*, arXiv:1804.04964, Section 4, proof of
   Theorem 3, lines 1407--1572 of
   `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
@@ -195,7 +195,7 @@ boundary and physical configurations, equals the blocked-region weight of `A` ov
 The open boundary legs reindex by the edge action, the contracted virtual configurations by
 `vcEquiv`, and the vertex product by `φ`.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedWeight_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V)
     (bdry : RegionBoundaryConfig (G := G) A R)
@@ -256,7 +256,7 @@ injective for `A.transport φ`.  The blocked weight family transports by reindex
 configurations and the physical legs, and linear independence is invariant under such
 relabelling.
 
-Source: arXiv:1804.04964, Section 3, proof of Theorem 3, lines 1407--1572 of
+Source: arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
 `Papers/1804.04964/paper_normal.tex`. -/
 theorem regionBlockedTensorInjective_transport (A : Tensor G d) (φ : G ≃g G') (R : Finset V) :
     RegionBlockedTensorInjective (G := G') (A.transport φ) (Region.map φ R) ↔

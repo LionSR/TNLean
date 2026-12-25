@@ -1,0 +1,159 @@
+\subsection{Entropy of ground states on every torus}
+
+On a torus with a period equal to two, neighbouring sites are joined by two bonds. The entropy and local-equivalence results of \cite[Section~6.4]{Schuch2010PEPS} hold there as well, when the bonds crossing the boundary of a region are counted with their multiplicity.
+
+\begin{definition}[Bonds crossing the boundary]%
+    \label{def:peps_labelled_crossing_bonds}
+    \lean{TNLean.PEPS.IsCrossingBond,
+        TNLean.PEPS.TorusCrossingBond,
+        TNLean.PEPS.card_torusCrossingBond}
+    \leanok
+    \uses{def:peps_labelled_bonds}
+    For a set $R$ of sites of a finite graph whose bonds $e$ have a tail $s(e)$ and a head $t(e)$, let $\partial R$ be the set of bonds with exactly one end in $R$. On the torus of Definition~\ref{def:peps_labelled_bonds} parallel bonds are counted separately. If both periods are at least three, $|\partial R|$ is the number of boundary edges of $R$ in the simple torus graph.
+\end{definition}
+
+\begin{lemma}[Reduced density of twisted networks with parallel bonds]%
+    \label{thm:peps_labelled_twisted_density}
+    \lean{TNLean.PEPS.IsTwistedBondConfig,
+        TNLean.PEPS.siteBondLabels,
+        TNLean.PEPS.regionSiteWeight,
+        TNLean.PEPS.twistedCutMatrix,
+        TNLean.PEPS.untwistedRegionMatrix,
+        TNLean.PEPS.IsOuterIntertwiner,
+        TNLean.PEPS.exists_twistedCutMatrix_common_density}
+    \leanok
+    \uses{def:peps_labelled_crossing_bonds,def:peps_renyi_entropy}
+    Let $V$ be a finite set of sites and $E$ a finite set of bonds with ends $s(e),t(e)\in V$, where parallel bonds and loops are allowed. Every site $v$ carries a tensor $a_v(\eta)$ with one label in $G$ for each bond end at $v$, such that $a_v(x\eta)=a_v(\eta)$ for $x\in G$ and
+    \begin{align}
+        \langle a_v(\eta'),a_v(\eta)\rangle & =c_v\,\bigl|\{x\in G:\eta=x\eta'\}\bigr|,
+                                            & c_v                                      & >0.
+        \label{eq:peps_labelled_site_gram}
+    \end{align}
+    For $u\in G^E$ let $\psi_u$ be the contraction in which the labels at the two ends of each bond satisfy $\beta_{t(e)}=u_e\beta_{s(e)}$. Let $D\subseteq V$ be nonempty and connected by the bonds inside $D$, with $|\partial D|\geq1$, and let $U\subseteq G^E$ satisfy the following two conditions.
+    \begin{enumerate}
+        \item For $u\in U$ there is $\kappa\in G^V$ with $u_e\kappa_{s(e)}=\kappa_{t(e)}$ on all bonds inside $D$.
+        \item For $u,u'\in U$, every $k\in G^{V\setminus D}$ with $u_ek_{s(e)}=k_{t(e)}u'_e$ on all bonds outside $D$ extends to $K\in G^V$ with $u_eK_{s(e)}=K_{t(e)}u'_e$ on all bonds.
+    \end{enumerate}
+    Then all nonzero superpositions of the $\psi_u$ with $u\in U$ have the same normalized reduced density $\rho_D$, and
+    \begin{align}
+        \operatorname{rank}\rho_D & =|G|^{|\partial D|-1},                   &
+        \rho_D^2                  & =|G|^{-(|\partial D|-1)}\rho_D,          &
+        S_\alpha(\rho_D)          & =(|\partial D|-1)\log|G|\quad(\alpha\geq0).
+        \label{eq:peps_labelled_twisted_density}
+    \end{align}
+\end{lemma}
+\begin{proof}\leanok
+    Let $M_u$ be the coefficient matrix of $\psi_u$ across $D\mid V\setminus D$ and $A_D(\beta)$ the product of the tensors in $D$. By (\ref{eq:peps_labelled_site_gram}) the sum over the physical labels outside $D$ in $M_uM_{u'}^\dagger$ gives $\prod_{v\notin D}c_v$ times the number of $k\in G^{V\setminus D}$ for which the labels $\beta,\beta'$ of the two factors satisfy $\beta=k\beta'$ at the bond ends outside $D$. Such a $k$ satisfies $u_ek_{s(e)}=k_{t(e)}u'_e$ on the bonds outside $D$. Extend it to $K$ by the second condition and replace $\beta$ by $K\beta$. This turns the constraint of $u$ into that of $u'$ and does not change $A_D(\beta)$. Hence
+    \begin{align}
+        M_uM_{u'}^\dagger & \propto\sum_{\beta,\beta'}A_D(\beta)A_D(\beta')^\dagger,
+        \label{eq:peps_labelled_pair_kernel}
+    \end{align}
+    where $\beta,\beta'$ both satisfy the constraint of $u'$ and agree at the bond ends outside $D$. By the first condition a left multiplication of the labels at each bond end removes $u'$ from this sum. For trivial twist, the sum is a positive multiple of $T_DT_D^\dagger$, where $T_D$ is the open contraction of $D$ as a map from the labels of $\partial D$. Since $D$ is connected, $T_D^\dagger T_D$ is a positive multiple of the projector onto the vectors invariant under simultaneous left multiplication of the $|\partial D|$ labels, whose rank is $|G|^{|\partial D|-1}$. Therefore $MM^\dagger$ is a multiple of $T_DT_D^\dagger$ for every superposition with coefficient matrix $M$, and (\ref{eq:peps_labelled_twisted_density}) follows.
+\end{proof}
+
+\begin{lemma}[Simply connected regions contain no complete row or column]%
+    \label{thm:peps_simply_connected_no_full_ring}
+    \lean{TNLean.PEPS.exists_notMem_row_of_isSimplyConnected,
+        TNLean.PEPS.exists_notMem_column_of_isSimplyConnected,
+        TNLean.PEPS.one_lt_periods_of_isSimplyConnected,
+        TNLean.PEPS.exists_column_of_isSimplyConnected_of_width_eq_two,
+        TNLean.PEPS.exists_row_of_isSimplyConnected_of_height_eq_two}
+    \leanok
+    Let $R$ be a nonempty set of sites of a torus with positive periods $w,\ell$ such that the union of the closed cells of $R$ is simply connected. Then $R$ contains no complete row and no complete column. In particular $w,\ell\geq2$. If $w=2$ and $R$ is connected by nearest-neighbour bonds, then $R$ lies in one column and misses a site of it; if $\ell=2$, the same holds with rows.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_torus_region_realization}
+    A lift $L:R\to\mathbb Z^2$ satisfies $L(x+1,y)=L(x,y)+(1,0)$ whenever both sites lie in $R$. If $R$ contained the row $y$, summing the first coordinates over $x\in\mathbb Z_w$ would give $w=0$. The argument for columns is the same. If a period is one, every site is a complete row or a complete column. If $w=2$, two horizontal neighbours form a complete row, so all steps between neighbouring sites of $R$ are vertical.
+\end{proof}
+
+\begin{lemma}[Intertwiners of two closures outside a region]%
+    \label{thm:peps_torus_closure_intertwiners}
+    \lean{TNLean.PEPS.ClosureIntertwinersExtend,
+        TNLean.PEPS.closureIntertwinersExtend_of_column,
+        TNLean.PEPS.closureIntertwinersExtend_of_row,
+        TNLean.PEPS.closureIntertwinersExtend_of_isSimplyConnected}
+    \leanok
+    \uses{def:peps_labelled_bonds,def:peps_labelled_closure,def:peps_torus_g_closure}
+    Let $w,\ell\geq2$, and let $R$ be a set of sites that is connected by nearest-neighbour bonds and whose closed cells have a simply connected union. Let $u,u'$ be the bond twists of two commuting closures. Every assignment $k$ of group elements to the sites outside $R$ with $u_ek_{s(e)}=k_{t(e)}u'_e$ on all bonds outside $R$ extends to all sites such that the relation holds on all bonds.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_simply_connected_no_full_ring,lem:peps_simply_connected_walk_avoidance,thm:peps_torus_walk_winding}
+    Let $u,u'$ belong to the closures $(g,h),(g',h')$. It suffices to show that $k$ is equal to a constant $y$ with $hy=yh'$ and $gy=yg'$.
+
+    Suppose first that $w,\ell\geq3$. Along a walk outside $R$ from $v$ to $v'$ with crossing numbers $(n,m)$ the relation gives
+    \begin{align}
+        h^ng^{-m}k_v & =k_{v'}h'^ng'^{-m}.
+        \label{eq:peps_closure_intertwiner_walk}
+    \end{align}
+    Every walk of the torus between two sites outside $R$ may be replaced by one outside $R$ with the same crossing numbers. Two sites are joined by a walk that crosses no seam, and there are closed walks with crossing numbers $(1,0)$ and $(0,1)$. Hence $k$ is constant and has the two properties.
+
+    If $w=2$, then $R$ lies in one column and misses a site $(c,r)$ of it by Lemma~\ref{thm:peps_simply_connected_no_full_ring}. The row $r$ and the other column lie outside $R$, and every site outside $R$ is joined to them by a bond that does not cross a seam. Hence $k$ is constant, and the seam bonds of the row and of the column give the two properties. The case $\ell=2$ is the same with rows.
+\end{proof}
+
+\begin{lemma}[Reduced density of superpositions of closures]%
+    \label{thm:peps_torus_closure_common_density}
+    \lean{TNLean.PEPS.torusClosureSumCut,
+        TNLean.PEPS.torusClosureSumCut_ne_zero,
+        TNLean.PEPS.IsGIsometric.exists_common_density_of_closureIntertwinersExtend,
+        TNLean.PEPS.IsGIsometric.exists_torusRegion_common_density}
+    \leanok
+    \uses{def:peps_labelled_crossing_bonds,def:peps_labelled_closure,def:peps_torus_g_closure,def:peps_renyi_entropy}
+    Let $w,\ell\geq2$, let $A$ be $G$-isometric for the regular representation, and let $R$ be as in Lemma~\ref{thm:peps_torus_closure_intertwiners}. All nonzero superpositions of the closures $\lvert A;(g,h)\rangle$ with $gh=hg$ have the same normalized reduced density on $R$, and it satisfies (\ref{eq:peps_labelled_twisted_density}) with $D=R$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:peps_labelled_twisted_density,thm:peps_torus_closure_intertwiners,thm:peps_torus_region_realization,thm:peps_torus_region_integer_lift_gauge}
+    Apply Lemma~\ref{thm:peps_labelled_twisted_density}. A lift of $R$ to $\mathbb Z^2$ gives group elements at the sites of $R$ that remove the twists of a commuting closure inside $R$, which is the first condition. The second is Lemma~\ref{thm:peps_torus_closure_intertwiners}.
+\end{proof}
+
+\begin{theorem}[Topological entropy of $G$-isometric states]%
+    \label{thm:peps_torus_topological_entropy}
+    \lean{TNLean.PEPS.regionCoefficients,
+        TNLean.PEPS.IsGIsometric.exists_torusGroundState_common_density}
+    \leanok
+    \uses{def:peps_labelled_crossing_bonds,def:peps_torus_labelled_network_plaquette,def:peps_renyi_entropy}
+    Let $A$ be $G$-isometric for the regular representation, on a torus with periods $w,\ell\geq2$, and let $D$ be a set of sites that is connected by nearest-neighbour bonds and whose closed cells have a simply connected union. All ground states of the plaquette parent Hamiltonian have the same normalized reduced density $\rho_D$. It satisfies
+    \begin{align}
+        \operatorname{rank}\rho_D  & =|G|^{|\partial D|-1},          &
+        \rho_D^2                   & =|G|^{-(|\partial D|-1)}\rho_D, &
+        S(\rho_D)=S_\alpha(\rho_D) & =|\partial D|\log|G|-\log|G|
+        \label{eq:peps_torus_topological_entropy}
+    \end{align}
+    for every finite $\alpha\geq0$ \cite[Theorem~6.9]{Schuch2010PEPS}. By Lemma~\ref{thm:peps_simply_connected_no_full_ring} there is no such region if a period is one.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_torus_labelled_parent_ground_space,thm:peps_torus_closure_common_density}
+    By Theorem~\ref{thm:peps_torus_labelled_parent_ground_space} every ground state is a superposition of commuting closures, and Lemma~\ref{thm:peps_torus_closure_common_density} applies.
+\end{proof}
+
+\begin{theorem}[Local equivalence and local indistinguishability of ground states]%
+    \label{thm:peps_torus_ground_state_local_equivalence}
+    \lean{TNLean.PEPS.IsGIsometric.torusRegion_local_equivalence,
+        TNLean.PEPS.IsGIsometric.torusStripes_local_equivalence,
+        TNLean.PEPS.IsGIsometric.torusGroundState_local_equivalence,
+        TNLean.PEPS.IsGIsometric.torusGroundState_stripes_local_equivalence}
+    \leanok
+    \uses{def:peps_torus_labelled_network_plaquette,def:peps_normalized_pure_cut_matrix}
+    Under the hypotheses of Theorem~\ref{thm:peps_torus_topological_entropy}, any two normalized ground states have the same expectation of every operator on $D$, and a unitary on the sites outside $D$ maps one to the other. In particular a unitary on the two stripes $\{(x,y):x=0\text{ or }y=0\}$ of width one maps any normalized ground state to any other \cite[Theorem~6.7 and Corollary~6.8]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_torus_topological_entropy,thm:peps_torus_rectangle_realization,thm:peps_torus_rectangle_cut_connectivity}
+    Two normalized vectors with the same reduced density on $D$ differ by a unitary on the complement, so the first claim follows from Theorem~\ref{thm:peps_torus_topological_entropy}. The complement of the two stripes is a rectangle with side lengths $w-1$ and $\ell-1$, which satisfies the hypotheses on $D$.
+\end{proof}
+
+\begin{theorem}[Topological R\'enyi entropy of $G$-injective states]%
+    \label{thm:peps_torus_ginjective_zero_entropy}
+    \lean{TNLean.PEPS.IsGInjective.torusRegion_rank_zeroEntropy,
+        TNLean.PEPS.IsGInjective.torusGroundState_rank_zeroEntropy}
+    \leanok
+    \uses{def:peps_labelled_crossing_bonds,def:peps_torus_labelled_network_plaquette,def:peps_renyi_entropy}
+    Let $A$ be $G$-injective for the regular representation, and let $w,\ell$ and $D$ be as in Theorem~\ref{thm:peps_torus_topological_entropy}. The reduced density $\rho_D$ of every ground state has rank $|G|^{|\partial D|-1}$, and
+    \begin{align}
+        S_0(\rho_D) & =|\partial D|\log|G|-\log|G|
+        \label{eq:peps_torus_zero_entropy}
+    \end{align}
+    \cite[Corollary~6.10]{Schuch2010PEPS}.
+\end{theorem}
+\begin{proof}\leanok
+    \uses{thm:peps_torus_closure_common_density,thm:peps_torus_labelled_parent_ground_space,thm:peps_regular_g_injective_closure_rank_transport}
+    A ground state is a superposition of commuting closures. Linear maps on the sites take it to the superposition with the same coefficients for a $G$-isometric tensor, and back. Hence the two coefficient matrices across the boundary of $D$ have the same rank, which is given by Lemma~\ref{thm:peps_torus_closure_common_density}.
+\end{proof}

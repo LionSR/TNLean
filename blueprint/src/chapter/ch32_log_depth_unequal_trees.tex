@@ -194,6 +194,7 @@ configurations of the $n$ sites.
         MPSTensor.unpair_apply,
         MPSPreparation.treeInput, MPSPreparation.treeInput_injective,
         MPSPreparation.nodeCfg, MPSPreparation.segCfg,
+        MPSPreparation.segCfg_leaf,
         MPSPreparation.leafRegWindow, MPSPreparation.leafRegWindow_val,
         MPSPreparation.leafRegWindow_injective₂, MPSPreparation.leafInput,
         MPSPreparation.leafInput_injective, MPSPreparation.treeNodeGate,
@@ -203,8 +204,7 @@ configurations of the $n$ sites.
         MPSPreparation.nodeLen_two_mul_add, MPSPreparation.two_mul_le_nodeLen,
         MPSPreparation.placeCfg_coarseOutput_eq_nodeCfg,
         MPSPreparation.nodeCfg_comp_leafWindow,
-        MPSPreparation.treeLeafOp_apply_nodeCfg,
-        MPSPreparation.treeLevelsOp_apply_nodeCfg,
+        MPSPreparation.treeBlockOp_apply_of_forall_nodeLen,
         MPSPreparation.treeBlockOp_apply}
     \leanok
     \uses{def:ldp_tree_layout,thm:ldp_unitary_implementing_isometry}
@@ -227,6 +227,8 @@ configurations of the $n$ sites.
     \end{align*}
     for every configuration $\tau$ of the block, with $\iota_0(x)$ the input
     $x$ on the two registers of the root and $\ket0$ elsewhere.
+    It suffices that the hypotheses on $V_m$ and $W_{l,r}$ hold for a set of
+    lengths containing every $\ell_{j,p}$.
 \end{lemma}
 \begin{proof}
     \leanok

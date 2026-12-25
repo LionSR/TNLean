@@ -469,24 +469,12 @@ private theorem pgCanon_weakUnit_comul_left_letter (i₁ k₁ i₂ k₂ i₃ k�
           LinearMap.mulRight_apply, pgCanon_counit_diag_mul, pgCanon_counit_diag_mul,
           pgCanon_counit_diag_mul₃]
         split_ifs <;> simp_all
-      · rw [pgCanon_letter_eq_zero i₃ k₃ h3, mul_zero, map_zero]
-        have hR : Coalgebra.counit (R := ℂ) ∘ₗ
-            LinearMap.mulRight ℂ
-              (0 : Fus.BoundaryPreBialgebra
-                (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
-                (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
-          LinearMap.ext fun _ ↦ by simp
-        rw [hR, TensorProduct.map_zero_right]; simp
+      · rw [pgCanon_letter_eq_zero i₃ k₃ h3, LinearMap.mulRight_zero_eq_zero, LinearMap.comp_zero,
+          TensorProduct.map_zero_right, mul_zero, map_zero, LinearMap.zero_apply, map_zero]
     · rw [pgCanon_letter_eq_zero i₂ k₂ h2, map_zero, map_zero, map_zero, mul_zero, zero_mul,
         map_zero]
-  · rw [pgCanon_letter_eq_zero i₁ k₁ h1, zero_mul, zero_mul, map_zero]
-    have hL : Coalgebra.counit (R := ℂ) ∘ₗ
-        LinearMap.mulLeft ℂ
-          (0 : Fus.BoundaryPreBialgebra
-            (pairGroupoidCounit 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))
-            (pairGroupoidCounit_letter 1 1 (Matrix.one_mul 1) (Matrix.one_mul 1))) = 0 :=
-      LinearMap.ext fun _ ↦ by simp
-    rw [hL, TensorProduct.map_zero_left]; simp
+  · rw [pgCanon_letter_eq_zero i₁ k₁ h1, LinearMap.mulLeft_zero_eq_zero, LinearMap.comp_zero,
+      TensorProduct.map_zero_left, zero_mul, zero_mul, map_zero, LinearMap.zero_apply, map_zero]
 
 /-- Positive C\*-weak-Hopf model (`U = V = 1`): genuine non-Hopf weak-Hopf algebra satisfying all
 Böhm--Nill--Szlachányi axioms (weak comultiplicativity of `1_H` in both forms, weak
@@ -623,47 +611,31 @@ theorem pairGroupoid_canonical_weakHopf_and_haar :
         simp),
     (Fus.dualAntipode_involutive_iff σ).2 hComm, (Fus.dualAntipode_star_iff σ).2 hComm,
     mul'_map_right_eq_targetCounit_of_letter Fus σ fun i k ↦ by
-      rw [BoundaryPreBialgebra.comul_letter, map_sum, map_sum, pgCanon_targetCounit]
+      rw [pgCanon_targetCounit]
+      refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+      fin_cases c
       by_cases hik : i = k
-      · subst hik; rw [Finset.sum_eq_single i]
-        · refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
-          fin_cases c
-          simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
-            Pi.mul_apply, BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
-            boundaryAntipodeLike_apply, hσ, AlgEquiv.apply_symm_apply, ↓reduceIte, letter,
-            Fus, pgCanon_tensor]
-          exact unit_mul_conjTranspose i
-        · intro j _ hji
-          rw [pgCanon_letter_eq_zero i j hji.symm, TensorProduct.zero_tmul, map_zero, map_zero]
-        · intro h; exact absurd (Finset.mem_univ i) h
-      · rw [Finset.sum_eq_zero]
-        · exact BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ by
-            fin_cases c; simp [hik]
-        · intro j _; by_cases hij : i = j
-          · subst hij
-            rw [pgCanon_letter_eq_zero i k hik, TensorProduct.tmul_zero, map_zero, map_zero]
-          · rw [pgCanon_letter_eq_zero i j hij, TensorProduct.zero_tmul, map_zero, map_zero],
+      · subst hik
+        rw [pgCanon_comul_diag]
+        simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
+          Pi.mul_apply, BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+          boundaryAntipodeLike_apply, hσ, AlgEquiv.apply_symm_apply, ↓reduceIte, letter,
+          Fus, pgCanon_tensor]
+        exact unit_mul_conjTranspose i
+      · rw [pgCanon_letter_eq_zero i k hik]; simp [hik],
     mul'_map_left_eq_sourceCounit_of_letter Fus σ fun i k ↦ by
-      rw [BoundaryPreBialgebra.comul_letter, map_sum, map_sum, pgCanon_sourceCounit]
+      rw [pgCanon_sourceCounit]
+      refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
+      fin_cases c
       by_cases hik : i = k
-      · subst hik; rw [Finset.sum_eq_single i]
-        · refine BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ ?_
-          fin_cases c
-          simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
-            Pi.mul_apply, BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
-            boundaryAntipodeLike_apply, hσ, AlgEquiv.apply_symm_apply, ↓reduceIte, letter,
-            Fus, pgCanon_tensor]
-          exact unit_conjTranspose_mul i
-        · intro j _ hji
-          rw [pgCanon_letter_eq_zero i j hji.symm, TensorProduct.zero_tmul, map_zero, map_zero]
-        · intro h; exact absurd (Finset.mem_univ i) h
-      · rw [Finset.sum_eq_zero]
-        · exact BoundaryPreBialgebra.toBoundarySpaceAlgEquiv.injective <| funext fun c ↦ by
-            fin_cases c; simp [hik]
-        · intro j _; by_cases hij : i = j
-          · subst hij
-            rw [pgCanon_letter_eq_zero i k hik, TensorProduct.tmul_zero, map_zero, map_zero]
-          · rw [pgCanon_letter_eq_zero i j hij, TensorProduct.zero_tmul, map_zero, map_zero],
+      · subst hik
+        rw [pgCanon_comul_diag]
+        simp only [TensorProduct.map_tmul, LinearMap.id_apply, LinearMap.mul'_apply, map_mul,
+          Pi.mul_apply, BoundaryPreBialgebra.toBoundarySpaceAlgEquiv_letter,
+          boundaryAntipodeLike_apply, hσ, AlgEquiv.apply_symm_apply, ↓reduceIte, letter,
+          Fus, pgCanon_tensor]
+        exact unit_conjTranspose_mul i
+      · rw [pgCanon_letter_eq_zero i k hik]; simp [hik],
     hThird, hWeakUnitL, hWeakUnitR,
     PreBialgebraDual.weakCounit_mul_left_of_weakUnit_comul σ hOrthIdem.1,
     PreBialgebraDual.weakCounit_mul_right_of_weakUnit_comul σ hOrthIdem.2,
