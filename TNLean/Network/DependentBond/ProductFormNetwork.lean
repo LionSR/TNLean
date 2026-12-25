@@ -45,6 +45,8 @@ the native operator-network conversion here goes beyond the printed statement.
   `near i j`.
 * `TNLean.Network.productFormTensor` and `TNLean.Network.operatorNetworkMatrix_productForm` —
   explicit local tensors whose `operatorNetworkMatrix` contraction with identity bonds equals `ρ`.
+* `TNLean.Network.HasOperatorNetwork` — an operator is contracted by a network on the directed
+  `l`-range graph with prescribed bond bounds.
 * `TNLean.Network.exists_operatorNetworkMatrix_of_productForm`,
   `TNLean.Network.exists_operatorNetworkMatrix_truncatedExp_pow`, and
   `TNLean.Network.exists_operatorNetworkMatrix_truncatedExp_pow_of_polynomial_growth` —
@@ -332,6 +334,27 @@ variable {V κ : Type*} [Fintype V] [DecidableEq V] [PseudoMetricSpace V] [Nonem
   [Fintype κ] [DecidableEq κ]
 variable {X : V → Type u} [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)]
 
+open Classical in
+/-- The operator `ρ` is the contraction, with identity bond matrices, of an edge-dependent operator
+network on the directed `l`-range graph whose bond at each edge `e` has dimension at most
+`bound (nearTail e)`. -/
+def HasOperatorNetwork (ρ : Matrix (ManyBody.Config X) (ManyBody.Config X) ℂ) (l : ℝ)
+    (bound : V → ℕ) : Prop :=
+  let near : V → V → Prop := fun i j ↦ dist i j ≤ l
+  ∃ (D : NearEdge near → Type u) (_ : ∀ e, Fintype (D e))
+    (A : (v : V) → LocalConfig nearTail nearHead D v → X v × X v → ℂ),
+    operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1) = ρ ∧
+    ∀ e : NearEdge near,
+      dist (nearHead e) (nearTail e) ≤ l ∧ Fintype.card (D e) ≤ bound (nearTail e)
+
+omit [Nonempty V] [∀ v, Fintype (X v)] [∀ v, DecidableEq (X v)] [∀ v, Nonempty (X v)] in
+/-- The bond bound of an operator network may be enlarged. -/
+theorem HasOperatorNetwork.mono {ρ : Matrix (ManyBody.Config X) (ManyBody.Config X) ℂ} {l : ℝ}
+    {bound bound' : V → ℕ} (h : HasOperatorNetwork ρ l bound) (hb : ∀ v, bound v ≤ bound' v) :
+    HasOperatorNetwork ρ l bound' :=
+  let ⟨D, hD, A, hA, hcard⟩ := h
+  ⟨D, hD, A, hA, fun e ↦ ⟨(hcard e).1, (hcard e).2.trans (hb _)⟩⟩
+
 /-- **Native operator network for an even power of the diameter-truncated thermal operator.**
 Every directed edge `e` satisfies `dist (nearHead e) (nearTail e) ≤ l` and carries bond
 dimension at most `((2 ^ M_e + 1) * |X (nearTail e)|²) ^ m`, where `M_e` counts interaction
@@ -344,27 +367,29 @@ theorem exists_operatorNetworkMatrix_truncatedExp_pow
     (hR : ∀ k j, j ∈ T k → dist (c k) j ≤ R) (hl : 0 ≤ l)
     (Φ : ManyBody.Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (β : ℝ) {m : ℕ} (hm : Even m) :
-    open Classical in
-    let near : V → V → Prop := fun i j ↦ dist i j ≤ l
-    ∃ (D : NearEdge near → Type u) (_ : ∀ e, Fintype (D e))
-      (A : (v : V) → LocalConfig nearTail nearHead D v → X v × X v → ℂ),
-      operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1) =
-        _root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
-          (_root_.ClusterExpansion.IsLargeDiam T l) Φ.term β ^ m ∧
-      (operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1)).PosSemidef ∧
-      ∀ e : NearEdge near,
-        dist (nearHead e) (nearTail e) ≤ l ∧
-        Fintype.card (D e) ≤
-          ((2 ^ (Finset.univ.filter fun k ↦ dist (nearTail e) (c k) ≤ l + R).card + 1) *
-            (Fintype.card (X (nearTail e)) * Fintype.card (X (nearTail e)))) ^ m := by
+    (_root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
+      (_root_.ClusterExpansion.IsLargeDiam T l) Φ.term β ^ m).PosSemidef ∧
+    HasOperatorNetwork (_root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
+      (_root_.ClusterExpansion.IsLargeDiam T l) Φ.term β ^ m) l fun v ↦
+        ((2 ^ (Finset.univ.filter fun k ↦ dist v (c k) ≤ l + R).card + 1) *
+          (Fintype.card (X v) * Fintype.card (X v))) ^ m := by
   classical
   obtain ⟨P, hpsd, hcard⟩ :=
     ManyBody.ClusterExpansion.exists_productForm_truncatedExp_pow_card_index
       T c R l hR hl Φ hHerm β hm
-  refine ⟨fun e ↦ P.Index (nearTail e), fun e ↦ P.fintype (nearTail e), productFormTensor P,
-    operatorNetworkMatrix_productForm P, ?_, fun e ↦ ⟨near_nearHead_nearTail e, hcard (nearTail e)⟩⟩
-  rw [operatorNetworkMatrix_productForm P]
-  exact hpsd
+  exact ⟨hpsd, fun e ↦ P.Index (nearTail e), fun e ↦ P.fintype (nearTail e), productFormTensor P,
+    operatorNetworkMatrix_productForm P, fun e ↦ ⟨near_nearHead_nearTail e, hcard (nearTail e)⟩⟩
+
+omit [Fintype V] [DecidableEq V] [PseudoMetricSpace V] [Nonempty V] [∀ v, DecidableEq (X v)]
+  [∀ v, Nonempty (X v)] in
+/-- The local bond bound with `M` interaction centres near `v` is at most the uniform one when
+`M ≤ B`. -/
+theorem bondBound_le_of_polynomial_growth (v : V) {M B : ℕ} (h : M ≤ B) (m : ℕ) :
+    ((2 ^ M + 1) * (Fintype.card (X v) * Fintype.card (X v))) ^ m ≤
+      ((Fintype.card (X v) * Fintype.card (X v)) * (1 + 2 ^ B)) ^ m := by
+  refine Nat.pow_le_pow_left ?_ m
+  rw [mul_comm, add_comm (2 ^ _)]
+  exact Nat.mul_le_mul_left _ (Nat.add_le_add_left (Nat.pow_le_pow_right (by omega) h) 1)
 
 /-- **Polynomial-growth bond bound for the truncated thermal operator network.**
 Under polynomial growth of interaction-centre balls `|B(i, l + R)| ≤ C (⌈l + R⌉₊ + 1)^D`,
@@ -382,27 +407,14 @@ theorem exists_operatorNetworkMatrix_truncatedExp_pow_of_polynomial_growth
       C * (⌈l + R⌉₊ + 1) ^ Ddim)
     (Φ : ManyBody.Interaction X T) (hHerm : ∀ k, (Φ.term k).IsHermitian)
     (β : ℝ) {m : ℕ} (hm : Even m) :
-    open Classical in
-    let near : V → V → Prop := fun i j ↦ dist i j ≤ l
-    ∃ (D : NearEdge near → Type u) (_ : ∀ e, Fintype (D e))
-      (A : (v : V) → LocalConfig nearTail nearHead D v → X v × X v → ℂ),
-      operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1) =
-        _root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
-          (_root_.ClusterExpansion.IsLargeDiam T l) Φ.term β ^ m ∧
-      (operatorNetworkMatrix nearTail nearHead D A (fun _ ↦ 1)).PosSemidef ∧
-      ∀ e : NearEdge near,
-        dist (nearHead e) (nearTail e) ≤ l ∧
-        Fintype.card (D e) ≤
-          ((Fintype.card (X (nearTail e)) * Fintype.card (X (nearTail e))) *
-            (1 + 2 ^ (C * (⌈l + R⌉₊ + 1) ^ Ddim))) ^ m := by
-  classical
-  obtain ⟨P, hpsd, hcard⟩ :=
-    ManyBody.ClusterExpansion.exists_productForm_truncatedExp_pow_card_index_of_polynomial_growth
-      T c R l hR hl C Ddim hvolume Φ hHerm β hm
-  refine ⟨fun e ↦ P.Index (nearTail e), fun e ↦ P.fintype (nearTail e), productFormTensor P,
-    operatorNetworkMatrix_productForm P, ?_, fun e ↦ ⟨near_nearHead_nearTail e, hcard (nearTail e)⟩⟩
-  rw [operatorNetworkMatrix_productForm P]
-  exact hpsd
+    (_root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
+      (_root_.ClusterExpansion.IsLargeDiam T l) Φ.term β ^ m).PosSemidef ∧
+    HasOperatorNetwork (_root_.ClusterExpansion.truncatedExp (SimpleGraph.overlapGraph T)
+      (_root_.ClusterExpansion.IsLargeDiam T l) Φ.term β ^ m) l fun v ↦
+        ((Fintype.card (X v) * Fintype.card (X v)) *
+          (1 + 2 ^ (C * (⌈l + R⌉₊ + 1) ^ Ddim))) ^ m := by
+  obtain ⟨hpsd, hnet⟩ := exists_operatorNetworkMatrix_truncatedExp_pow T c R l hR hl Φ hHerm β hm
+  exact ⟨hpsd, hnet.mono fun v ↦ bondBound_le_of_polynomial_growth v (hvolume v) m⟩
 
 end TruncatedThermalSpecializations
 

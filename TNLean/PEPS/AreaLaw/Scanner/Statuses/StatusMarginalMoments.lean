@@ -180,23 +180,11 @@ theorem exists_suppliedTarget_statusMarginal_moment_bounds
               let C₀ := 512 * Real.exp 1 * (2 / g)
               let c₀ := 1 / (32 * Real.sqrt (1 + 2 / g))
               0 < C₀ ∧ 0 < c₀ ∧
-                ∀ (s : ℕ) (hist : History S.K S.m S.M s) (band : Fin S.K),
-                  (s ≤ S.n * S.m →
-                    ∀ Q ∈ statusMarginalRegions S.depth (S.state hist band),
-                      ∀ u : ℝ, |u| ≤ c₀ / Real.sqrt B →
-                        Real.log (Entropy.surprisalMoment
-                          (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-                          u * ManyBody.regionEntropy Ωt Q + (C₀ * B) * u ^ 2) ∧
-                  (s + 1 ≤ S.n * S.m →
-                    ∀ Q ∈ statusMarginalRegions S.depth (S.oldChargeState hist band),
-                      ∀ u : ℝ, |u| ≤ c₀ / Real.sqrt B →
-                        Real.log (Entropy.surprisalMoment
-                          (ManyBody.regionState_isHermitian Q Ωt).eigenvalues u) ≤
-                          u * ManyBody.regionEntropy Ωt Q + (C₀ * B) * u ^ 2) := by
-  obtain ⟨CB, hCB, hbudget⟩ := exists_statusMarginal_cutLogBudget_le_log hq R hCr
-  refine ⟨CB, hCB, ?_⟩
+                S.HasStatusMoments Ωt (C₀ * B) (c₀ / Real.sqrt B) := by
+  refine ⟨_, statusMarginalBudgetConstant_pos q R hCr, ?_⟩
   intro Λ T _ hT S hgraph hdepth hanchor L hn hradius hr hDpos hD hL hrows hclear
-  obtain ⟨hB, hcut⟩ := hbudget Λ T hT S hgraph hdepth hanchor L hn hradius
+  obtain ⟨hB, hcut⟩ := statusMarginal_cutLogBudget_le_log hq R hCr Λ T hT S hgraph hdepth hanchor L
+      hn hradius
     hr hDpos hD hL hrows hclear
   refine ⟨hB, ?_⟩
   intro J Δ h hh hhJ Ω hΔ hΩ e Ωt hΩt hgapt hspant

@@ -24,8 +24,8 @@ import TNLean.PEPS.Examples.QuantumDouble.QuantumDoubleTorusKernel
 Let `G` be a finite group, not necessarily abelian, and let `H₀` be the blocked quantum double
 Hamiltonian of `G` on a torus. Its ground space has a basis indexed by the conjugacy classes of
 commuting pairs of elements of `G`. Under a perturbation by a sum of small operators on boxes whose
-norms decay with the radius like a stretched exponential, exactly as many eigenvalues remain within
-`ε L` of some energy `e`, where `ε L ≤ C e^{-c L^β}`, all other eigenvalues are at least
+norms decay with the radius faster than every power, exactly as many eigenvalues remain within `ε L`
+of some energy `e`, where `ε` decays faster than every power, all other eigenvalues are at least
 `e + 1 / 2`, and the whole spectrum moves by a small relative amount. The threshold on the strength
 of the perturbation does not depend on the size of the torus.
 
@@ -52,7 +52,7 @@ topological quantum order, `TNLean.PEPS.exists_compression_quantumDoubleKInterac
 public section
 
 open Matrix
-open ManyBody (HasStretchedDecay HasStretchedRate torusBox torusBoxGraph supportedOperators)
+open ManyBody (HasRapidDecay HasStretchedRate torusBox torusBoxGraph supportedOperators)
 open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder
 
 namespace TNLean.PEPS
@@ -91,22 +91,23 @@ private theorem trace_regionGroundProjection_quantumDoubleK (width height : ℕ)
     exact congrArg (· *ᵥ φ) hP.isIdempotentElem.eq
   · exact fun h => ⟨ψ, h⟩
 
-/-- **Stability of the quantum double models.** Let `f ≥ 0` decay like a stretched exponential, and
-let `κ` bound the ratio of the periods to a length `L`. There are a threshold `J₀ > 0`, a constant
-`c₁`, a function `ε` with `ε L ≤ C e^{-c L^β}` for any chosen `β < α`, and a length `L₀` such that
-the following holds for the quantum double of `G` on every torus with periods between `L` and `κ L`,
-for every `L ≥ L₀`. Let `V_{x,r}` be Hermitian operators on the boxes of radius `r` about the sites
-`x`, with `‖V_{x,r}‖ ≤ J f r` and `J ≤ J₀`. Then there are an orthogonal projection `P` that
-commutes with `H = H₀ + ∑_{x,r} V_{x,r}`, whose rank is the number of conjugacy classes of commuting
-pairs of elements of `G`, and an energy `e` such that `H` is within `ε L` of `e` on the range of
-`P`, and `H ≥ e + 1 / 2` on its orthogonal complement. Moreover, for the eigenvalues in decreasing
-order, `λᵢ(H)` differs from `e + λᵢ(H₀)` by at most `J c₁ λᵢ(H₀) + ε L`. Bravyi, Hastings and
-Michalakis, arXiv:1001.0344, Theorem `thm:main`, for the quantum double models. None of the
-constants depends on `G`. -/
-theorem exists_quantumDoubleK_stability (κ : ℕ) {f : ℕ → ℝ} {Cf cf α β : ℝ} (hcf : 0 < cf)
-    (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α)
-    (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ L₀ : ℕ,
+/-- **Stability of the quantum double models.** Let `f ≥ 0` decay faster than every power, and let
+`κ` bound the ratio of the periods to a length `L`. There are a threshold `J₀ > 0`, a constant `c₁`,
+a function `ε` that decays faster than every power, and a length `L₀` such that the following holds
+for the quantum double of `G` on every torus with periods between `L` and `κ L`, for every `L ≥ L₀`.
+Let `V_{x,r}` be Hermitian operators on the boxes of radius `r` about the sites `x`, with `‖V_{x,r}‖
+≤ J f r` and `J ≤ J₀`. Then there are an orthogonal projection `P` that commutes with `H = H₀ +
+∑_{x,r} V_{x,r}`, whose rank is the number of conjugacy classes of commuting pairs of elements of
+`G`, and an energy `e` such that `H` is within `ε L` of `e` on the range of `P`, and `H ≥ e + 1 / 2`
+on its orthogonal complement. Moreover, for the eigenvalues in decreasing order, `λᵢ(H)` differs
+from `e + λᵢ(H₀)` by at most `J c₁ λᵢ(H₀) + ε L`. If `f` decays like a stretched exponential with
+the exponent `α`, then `ε L ≤ C e^{-c L^β}` for any chosen `β < α`. Bravyi, Hastings and Michalakis,
+arXiv:1001.0344, Theorem `thm:main`, for the quantum double models. None of the constants depends on
+`G`. -/
+theorem exists_quantumDoubleK_stability (κ : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (hf0 : ∀ r, 0 ≤ f r) {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ L₀ : ℕ,
       ∀ {G : Type u} [Group G] [Fintype G] [DecidableEq G] (L width height : ℕ) [NeZero width]
         [NeZero height] [Fact (2 < width)] [Fact (2 < height)],
         L₀ ≤ L → L ≤ width → L ≤ height → width ≤ κ * L → height ≤ κ * L → ∀ (N : ℕ)
@@ -129,26 +130,23 @@ theorem exists_quantumDoubleK_stability (κ : ℕ) {f : ℕ → ℝ} {Cf cf α �
                 (e + (isHermitian_quantumDoubleKHamiltonian width height).eigenvalues₀ i)| ≤
               J * c₁ * (isHermitian_quantumDoubleKHamiltonian width height).eigenvalues₀ i +
                 ε L := by
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, M₀, h⟩ :=
-    ManyBody.exists_band_stability_of_commute.{0, u, 0} 1 9 2 36 (49 * (κ : ℝ) ^ 2 + 4) 2 hcf hβ hβα
-      hα1 hf hf0
-  -- the linear size is the largest `M` with `2 M + 6 ≤ L`
-  refine ⟨J₀, hJ₀, c₁, hc₁, fun L => ε ((L - 6) / 2), ?_, 2 * M₀ + 6, ?_⟩
-  · have hβ1 := hβα.le.trans hα1
-    have hpred {δ : ℕ → ℝ} (hδ : HasStretchedRate δ β) :
-        HasStretchedRate (fun L => δ (L - 1)) β :=
-      hδ.comp_of_le hβ hβ1 (φ := (· - 1)) fun r => by omega
-    exact hpred <| hpred <| hpred <| hpred <| hpred <| hpred <|
-      hε.comp_of_le hβ hβ1 (φ := (· / 2)) fun r => by omega
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεs, M₀, h⟩ :=
+    ManyBody.exists_band_stability_of_commute.{0, u, 0} 1 9 2 36 (16 * (κ : ℝ) ^ 2 + 4) 2 hf hf0 hβ
+      hβα hα1
+  -- the linear size is `L / 4`
+  have hhalf (r : ℕ) : r ≤ 2 * (r / 2) + 1 := by omega
+  refine ⟨J₀, hJ₀, c₁, hc₁, fun L => ε (L / 2 / 2), (hε.comp_of_le hhalf).comp_of_le hhalf,
+    fun hs => ((hεs hs).comp_of_le hβ (hβα.le.trans hα1) hhalf).comp_of_le hβ (hβα.le.trans hα1)
+      hhalf, 4 * M₀ + 12, ?_⟩
   intro G _ _ _ L width height _ _ _ _ hL hw hh hw' hh' N V J hJ hJ1 hV hVh hVn
-  set M := (L - 6) / 2 with hM
+  set M := L / 2 / 2 with hM
   have hcard : (Fintype.card (TorusVertex width height) : ℝ) ≤
-      (49 * (κ : ℝ) ^ 2 + 4) * ((M : ℝ) + 1) ^ 2 := by
-    have h1 : L ≤ 7 * (M + 1) := by omega
-    have h2 : width * height ≤ κ * (7 * (M + 1)) * (κ * (7 * (M + 1))) :=
+      (16 * (κ : ℝ) ^ 2 + 4) * ((M : ℝ) + 1) ^ 2 := by
+    have h1 : L ≤ 4 * (M + 1) := by omega
+    have h2 : width * height ≤ κ * (4 * (M + 1)) * (κ * (4 * (M + 1))) :=
       Nat.mul_le_mul (hw'.trans (Nat.mul_le_mul_left κ h1)) (hh'.trans (Nat.mul_le_mul_left κ h1))
     rw [Fintype.card_prod, ZMod.card, ZMod.card]
-    have h3 : ((width * height : ℕ) : ℝ) ≤ κ * (7 * ((M : ℝ) + 1)) * (κ * (7 * (M + 1))) := by
+    have h3 : ((width * height : ℕ) : ℝ) ≤ κ * (4 * ((M : ℝ) + 1)) * (κ * (4 * (M + 1))) := by
       exact_mod_cast h2
     nlinarith [sq_nonneg ((M : ℝ) + 1)]
   have hp := quantumDoubleKInteraction_isStarProjection (width := width) (height := height) (G := G)
@@ -182,10 +180,10 @@ number of conjugacy classes of commuting pairs of elements of `G`, and all other
 least `e + 1 / 2`; the `i`-th eigenvalue differs from `e + λᵢ(H₀)` by at most
 `J c₁ λᵢ(H₀) + ε L`. Bravyi, Hastings and Michalakis, arXiv:1001.0344, Theorem `thm:main`, for the
 quantum double models. -/
-theorem exists_quantumDoubleK_stability_eigenvalues (κ : ℕ) {f : ℕ → ℝ} {Cf cf α β : ℝ}
-    (hcf : 0 < cf) (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) (hf : HasStretchedDecay f Cf cf α)
-    (hf0 : ∀ r, 0 ≤ f r) :
-    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasStretchedRate ε β ∧ ∃ L₀ : ℕ,
+theorem exists_quantumDoubleK_stability_eigenvalues (κ : ℕ) {f : ℕ → ℝ} (hf : HasRapidDecay f)
+    (hf0 : ∀ r, 0 ≤ f r) {α β : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α ≤ 1) :
+    ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ c₁ : ℝ, 0 ≤ c₁ ∧ ∃ ε : ℕ → ℝ, HasRapidDecay ε ∧
+      (HasStretchedRate f α → HasStretchedRate ε β) ∧ ∃ L₀ : ℕ,
       ∀ {G : Type u} [Group G] [Fintype G] [DecidableEq G] (L width height : ℕ) [NeZero width]
         [NeZero height] [Fact (2 < width)] [Fact (2 < height)],
         L₀ ≤ L → L ≤ width → L ≤ height → width ≤ κ * L → height ≤ κ * L → ∀ (N : ℕ)
@@ -204,11 +202,11 @@ theorem exists_quantumDoubleK_stability_eigenvalues (κ : ℕ) {f : ℕ → ℝ}
                 (e + (isHermitian_quantumDoubleKHamiltonian width height).eigenvalues₀ i)| ≤
               J * c₁ * (isHermitian_quantumDoubleKHamiltonian width height).eigenvalues₀ i +
                 ε L := by
-  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, L₀, h⟩ :=
-    exists_quantumDoubleK_stability.{u} κ hcf hβ hβα hα1 hf hf0
+  obtain ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεs, L₀, h⟩ :=
+    exists_quantumDoubleK_stability.{u} κ hf hf0 hβ hβα hα1
   obtain ⟨L₁, hL₁⟩ := Filter.eventually_atTop.mp
-    ((hε.hasRapidDecay hβ).tendsto_zero.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2))
-  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, max L₀ L₁, ?_⟩
+    (hε.tendsto_zero.eventually_lt_const (by norm_num : (0 : ℝ) < 1 / 2))
+  refine ⟨J₀, hJ₀, c₁, hc₁, ε, hε, hεs, max L₀ L₁, ?_⟩
   intro G _ _ _ L width height _ _ _ _ hL hw hh hw' hh' N V J hJ hJ1 hV hVh hVn
   obtain ⟨P, e, hP, htr, hc, h1, h2, h3⟩ := h L width height ((le_max_left _ _).trans hL) hw hh hw'
     hh' N V J hJ hJ1 hV hVh hVn

@@ -250,23 +250,22 @@ regional coordinates, lines 1765–1920, and Section 7, lines 2977–3019. -/
       α ⟨e.val.val.2, e.property.2⟩ (edgeRightIncident e.val) := rfl
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
+private theorem regionHalfEdgeLabelEquiv_apply_boundary (R : Finset V)
+    (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G) (e : RegionBoundaryEdge Γ R)
+    {v : {v : V // v ∈ R}} (hv : boundaryVertex R e = v)
+    (he : e.val.val.1 = v.val ∨ e.val.val.2 = v.val) :
+    (regionHalfEdgeLabelEquiv R α).1 e = α v ⟨e.val, he⟩ := by
+  subst hv; rfl
+
+omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 /-- A crossing bond leaving the region reads its tail physical register.
 Source: SCP10, regional coordinates, lines 1765–1920, and Section 7, lines 2977–3019. -/
 @[simp] theorem regionHalfEdgeLabelEquiv_apply_boundary_tail (R : Finset V)
     (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G)
     (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) (ht : e.val.val.1 ∈ R) :
     (regionHalfEdgeLabelEquiv R α).1 e =
-      α ⟨e.val.val.1, ht⟩ (edgeLeftIncident e.val) := by
-  change Sigma.uncurry α (boundaryHalfEdge R e) =
-    Sigma.uncurry α ⟨⟨e.val.val.1, ht⟩, edgeLeftIncident e.val⟩
-  apply congrArg (Sigma.uncurry α)
-  have hv : boundaryVertex R e = ⟨e.val.val.1, ht⟩ := by
-    unfold boundaryVertex
-    rw [dite_eq_left ht]
-  apply Sigma.ext hv
-  exact (Subtype.heq_iff_coe_eq (fun f => by
-    change (f.val.1 = (boundaryVertex R e).val ∨ f.val.2 = (boundaryVertex R e).val) ↔ _
-    rw [hv])).mpr rfl
+      α ⟨e.val.val.1, ht⟩ (edgeLeftIncident e.val) :=
+  regionHalfEdgeLabelEquiv_apply_boundary R α e (dite_eq_left ht) _
 
 omit [Fintype V] [DecidableRel Γ.Adj] [Group G] [Fintype G] in
 /-- A crossing bond entering the region reads its head physical register.
@@ -275,21 +274,9 @@ Source: SCP10, regional coordinates, lines 1765–1920, and Section 7, lines 297
     (α : (v : {v : V // v ∈ R}) → IncidentEdge Γ v.val → G)
     (e : {e : Edge Γ // ManyBody.IsRegionBoundaryEdge R e}) (hh : e.val.val.2 ∈ R) :
     (regionHalfEdgeLabelEquiv R α).1 e =
-      α ⟨e.val.val.2, hh⟩ (edgeRightIncident e.val) := by
-  have ht : e.val.val.1 ∉ R := by
-    rcases e.property with h | h
-    · exact False.elim (h.2 hh)
-    · exact h.1
-  change Sigma.uncurry α (boundaryHalfEdge R e) =
-    Sigma.uncurry α ⟨⟨e.val.val.2, hh⟩, edgeRightIncident e.val⟩
-  apply congrArg (Sigma.uncurry α)
-  have hv : boundaryVertex R e = ⟨e.val.val.2, hh⟩ := by
-    unfold boundaryVertex
-    rw [dite_eq_right ht]
-  apply Sigma.ext hv
-  exact (Subtype.heq_iff_coe_eq (fun f => by
-    change (f.val.1 = (boundaryVertex R e).val ∨ f.val.2 = (boundaryVertex R e).val) ↔ _
-    rw [hv])).mpr rfl
+      α ⟨e.val.val.2, hh⟩ (edgeRightIncident e.val) :=
+  regionHalfEdgeLabelEquiv_apply_boundary R α e
+    (dite_eq_right (e.property.elim (fun h => absurd hh h.2) And.left)) _
 
 /-- The bonds of a tree in a region are the internal bonds that belong to the tree. -/
 def regionTreeEdgeEquiv (R : Finset V) (T : SimpleGraph {v : V // v ∈ R})
@@ -453,10 +440,11 @@ omit [Group G] [Fintype G] [Fintype V] [DecidableRel Γ.Adj] in
 private theorem regionHalfEdgeLabelEquiv_symm_boundary (R : Finset V)
     (β : (RegionBoundaryEdge Γ R → G) ×
       (RegionInternalEdge Γ R → G) × (RegionInternalEdge Γ R → G))
-    (e : RegionBoundaryEdge Γ R) :
-    (regionHalfEdgeLabelEquiv R).symm β (boundaryHalfEdge R e).1 (boundaryHalfEdge R e).2 =
-      β.1 e :=
-  congrArg (fun γ => γ.1 e) ((regionHalfEdgeLabelEquiv R).apply_symm_apply β)
+    (e : RegionBoundaryEdge Γ R) {v : {v : V // v ∈ R}} (hv : boundaryVertex R e = v)
+    (he : e.val.val.1 = v.val ∨ e.val.val.2 = v.val) :
+    (regionHalfEdgeLabelEquiv R).symm β v ⟨e.val, he⟩ = β.1 e :=
+  (regionHalfEdgeLabelEquiv_apply_boundary R _ e hv he).symm.trans
+    (congrArg (fun γ => γ.1 e) ((regionHalfEdgeLabelEquiv R).apply_symm_apply β))
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Reconstruction at the smaller endpoint of an internal edge. -/
@@ -496,23 +484,9 @@ theorem regularRegionCoordinatesEquiv_symm_boundary_tail (R : Finset V)
     (regularRegionCoordinatesEquiv R T hT htree o).symm c
         ⟨e.val.1, ht⟩ ⟨e, Or.inl rfl⟩ =
       c.2.2.1.val ⟨e.val.1, ht⟩ * c.1 ⟨e, Or.inl ⟨ht, hh⟩⟩ := by
-  have h := regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c)
-    ⟨e, Or.inl ⟨ht, hh⟩⟩
-  have hv : boundaryVertex R ⟨e, Or.inl ⟨ht, hh⟩⟩ = ⟨e.val.1, ht⟩ := by
-    unfold boundaryVertex
-    exact dite_eq_left ht
-  have hs : boundaryHalfEdge R ⟨e, Or.inl ⟨ht, hh⟩⟩ =
-      ⟨⟨e.val.1, ht⟩, ⟨e, Or.inl rfl⟩⟩ := by
-    apply Sigma.ext hv
-    exact (Subtype.heq_iff_coe_eq (fun f => by
-      simp only [boundaryHalfEdge]
-      rw [hv])).mpr rfl
-  have hval := congrArg (fun s => (regionHalfEdgeLabelEquiv R).symm
-    (encodeCoordinates R T o c) s.1 s.2) hs
-  calc
-    _ = _ := hval.symm
-    _ = _ := h
-    _ = _ := by change c.2.2.1.val (boundaryVertex R _) * _ = _; rw [hv]
+  have hv : boundaryVertex R ⟨e, Or.inl ⟨ht, hh⟩⟩ = ⟨e.val.1, ht⟩ := dite_eq_left ht
+  exact (regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c) _ hv _).trans
+    (congrArg (c.2.2.1.val · * _) hv)
 
 omit [Fintype V] [DecidableRel Γ.Adj] in
 /-- Reconstruction on a boundary edge whose larger endpoint lies in the region. -/
@@ -524,23 +498,9 @@ theorem regularRegionCoordinatesEquiv_symm_boundary_head (R : Finset V)
     (regularRegionCoordinatesEquiv R T hT htree o).symm c
         ⟨e.val.2, hh⟩ ⟨e, Or.inr rfl⟩ =
       c.2.2.1.val ⟨e.val.2, hh⟩ * c.1 ⟨e, Or.inr ⟨ht, hh⟩⟩ := by
-  have h := regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c)
-    ⟨e, Or.inr ⟨ht, hh⟩⟩
-  have hv : boundaryVertex R ⟨e, Or.inr ⟨ht, hh⟩⟩ = ⟨e.val.2, hh⟩ := by
-    unfold boundaryVertex
-    exact dite_eq_right ht
-  have hs : boundaryHalfEdge R ⟨e, Or.inr ⟨ht, hh⟩⟩ =
-      ⟨⟨e.val.2, hh⟩, ⟨e, Or.inr rfl⟩⟩ := by
-    apply Sigma.ext hv
-    exact (Subtype.heq_iff_coe_eq (fun f => by
-      simp only [boundaryHalfEdge]
-      rw [hv])).mpr rfl
-  have hval := congrArg (fun s => (regionHalfEdgeLabelEquiv R).symm
-    (encodeCoordinates R T o c) s.1 s.2) hs
-  calc
-    _ = _ := hval.symm
-    _ = _ := h
-    _ = _ := by change c.2.2.1.val (boundaryVertex R _) * _ = _; rw [hv]
+  have hv : boundaryVertex R ⟨e, Or.inr ⟨ht, hh⟩⟩ = ⟨e.val.2, hh⟩ := dite_eq_right ht
+  exact (regionHalfEdgeLabelEquiv_symm_boundary R (encodeCoordinates R T o c) _ hv _).trans
+    (congrArg (c.2.2.1.val · * _) hv)
 
 end Region
 

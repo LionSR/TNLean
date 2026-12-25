@@ -827,7 +827,7 @@ out.
   `IsNormalTorusRectanglePEPS`) and
   `torusGauge_unique_scalar_of_normalArcWindows` (the second tensor through
   `IsNormalTorusArcWindowPEPS`). Internal steps that see a tensor only through
-  region data, such as `torusAbsorbedGauge_unique_scalar_of_region`, keep
+  region data, such as `absorbedGauge_unique_scalar_of_region`, keep
   explicit positivity, because injectivity of regions does not force nonzero
   bonds; the source-facing theorems supply it.
 
@@ -1308,6 +1308,69 @@ out.
   connectedness. The lift statements are stated on tori with both periods at
   least three.
 
+#### `TNLean.PEPS.IsSingleBondPair`
+
+- **Declaration:** `TNLean.PEPS.IsSingleBondPair (R T S : Finset V) (e : Edge G) : Prop`.
+- **Defined in:** `TNLean/PEPS/FundamentalTheorem/Normal/RegionInsertion/SingleBondPair.lean`.
+- **Meaning:** the regions `R` and `T` are disjoint with union `S`, and `e` is
+  the only edge between them.
+- **Source:** no source predicate. It states the position of the red and blue
+  regions around an edge in arXiv:1804.04964, Section 4, Theorem `thm:normal`.
+- **Sanctioned bridges:** `TNLean.PEPS.NormalEdgeBlockingData.isSingleBondPair`
+  (from one-edge blocking data whose only crossing edge is `e`),
+  `TNLean.PEPS.isSingleBondPair_horizontalStaircaseEndWindows` (the end windows
+  of a staircase on the torus), and the main consequence
+  `TNLean.PEPS.IsSingleBondPair.existsUnique_virtualOperation`.
+- **Caveat:** the predicate concerns the graph only. Injectivity of the regions
+  and nonzero bonds are separate hypotheses of its consequences. The source does
+  not state that `e` is the only edge between the regions; without it the
+  theorem fails, by
+  `TNLean.PEPS.ParallelBond.exists_connected_normalPEPS_sameState_not_gaugeEquiv`.
+
+#### `TNLean.PEPS.IsTwistedBondConfig`
+
+- **Declaration:** `TNLean.PEPS.IsTwistedBondConfig (u : E → G) (β : Endpoint E → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** on every labelled bond `e`, the label at the head is `u e` times
+  the label at the tail.
+- **Source:** no source predicate. It writes out the closures by group elements
+  in the proof of arXiv:1001.3807, Theorem 6.9,
+  `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** `TNLean.PEPS.twistedCutMatrix` sums over these
+  configurations; its reduced density is given by
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** bonds are labelled, so parallel bonds and loops are allowed and
+  each carries its own twist.
+
+#### `TNLean.PEPS.IsCrossingBond`
+
+- **Declaration:** `TNLean.PEPS.IsCrossingBond (tail head : E → V) (D : Finset V) (e : E) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** exactly one end of the labelled bond `e` lies in `D`.
+- **Source:** the bonds cut by the boundary of a region in arXiv:1001.3807,
+  Section 6, `Papers/1001.3807/paper_v3.tex:1931-2076`.
+- **Sanctioned bridges:** `TNLean.PEPS.card_torusCrossingBond` (for periods at
+  least three their number is that of the boundary edges of the simple torus
+  graph).
+- **Caveat:** parallel bonds are counted separately. The predicate differs from
+  `TNLean.PEPS.IsCrossingEdge`, which concerns an edge of a simple graph between
+  two given regions.
+
+#### `TNLean.PEPS.IsOuterIntertwiner`
+
+- **Declaration:**
+  `TNLean.PEPS.IsOuterIntertwiner (tail head : E → V) (D : Finset V) (u u' : E → G) (k : V → G) : Prop`.
+- **Defined in:** `TNLean/PEPS/Injectivity/Entropy/LabelledBondCutDensity.lean`.
+- **Meaning:** `u e * k (tail e) = k (head e) * u' e` for every labelled bond
+  `e` with both ends outside `D`.
+- **Source:** no source predicate. It is a device for the proof of
+  arXiv:1001.3807, Theorem 6.9, `Papers/1001.3807/paper_v3.tex:1931-1990`.
+- **Sanctioned bridges:** it enters the hypotheses of
+  `TNLean.PEPS.exists_twistedCutMatrix_common_density`.
+- **Caveat:** crossing bonds impose no condition, and the values of `k` inside
+  `D` are unrestricted. The predicate does not say that `k` extends to an
+  intertwiner on all bonds.
+
 #### `TNLean.PEPS.IsIntegerCellNear`
 
 - **Declaration:** `TNLean.PEPS.IsIntegerCellNear (q a : ℤ × ℤ) : Prop`.
@@ -1409,10 +1472,8 @@ out.
   ground space is independent of the chosen terms, but spectral gaps and other
   spectral data are not.
 
-`TNLean.PEPS.VertexComplementTensorInjective`,
-`TNLean.PEPS.RegionBlockedTensorInjective`, and the edge-middle predicates are
-geometry-specific formulations used by the PEPS proof. They are not aliases for
-`IsVertexInjective`. New carrier-specific injectivity predicates should normally
+`TNLean.PEPS.RegionBlockedTensorInjective` is a statement about one region and not
+an alias for `IsVertexInjective`. New carrier-specific injectivity predicates should normally
 be namespace-overloaded rather than adding another carrier name to the middle of
 the identifier.
 
@@ -1617,17 +1678,18 @@ The following notions use different transfer objects and are not interchangeable
 
 ### `TNLean.PEPS.IsRowTransferFixedPoint` and `TNLean.PEPS.IsPEPSBoundaryRFP`
 
-- **Declarations:** `TNLean.PEPS.IsRowTransferFixedPoint A N ρ : Prop` and
+- **Declarations:** `TNLean.PEPS.IsRowTransferFixedPoint A N ρ : Prop`,
+  `TNLean.PEPS.IsPEPSHorizontalBlocking A U V B : Prop` and
   `TNLean.PEPS.IsPEPSBoundaryRFP A U V B : Prop`.
 - **Defined in:** `TNLean/PEPS/Tensor/SquareLattice/SquareLatticeBoundaryRFP.lean`.
 - **Meaning:**
   - `IsRowTransferFixedPoint A N ρ` asserts that `ρ` is a fixed point of the
     periodic length-`N` row-to-row transfer operator `rowTransferOperator A N`
     on `Matrix (Fin N → Fin Dv) (Fin N → Fin Dv) ℂ`.
-  - `IsPEPSBoundaryRFP A U V B` packages a unitary `U` on two virtual legs, a
-    physical isometry `V`, a trace-one normalized virtual insert `B`
-    (`(B * Bᴴ).trace = 1`), and the two-site horizontal PEPS blocking identity
-    connecting `A` to `(V · A) ⊗ B`.
+  - `IsPEPSHorizontalBlocking A U V B` packages a unitary `U` on two virtual legs,
+    a physical isometry `V`, and the two-site horizontal PEPS blocking identity
+    connecting `A` to `(V · A) ⊗ B` for an arbitrary virtual insert `B`.
+  - `IsPEPSBoundaryRFP A U V B` adds the normalization `(B * Bᴴ).trace = 1`.
 - **Source:** CPSV16, arXiv:1606.00608, lines 709--720 (`PEPSTransfer`,
   `FigureDavid0`); resolved specification in
   `docs/paper-gaps/cpsv16_peps_boundary_rfp_specification.tex`.
@@ -3610,7 +3672,7 @@ involve no boundary.
 - **Meaning:** after blocking a common number of sites to injective tensors,
   and in a common physical space containing the two on-site representations,
   up to characters, as orthogonal subrepresentations, the two-site parent
-  interactions are joined by a continuously differentiable path of symmetric
+  interactions are joined by a continuous path of symmetric
   interactions with a uniform gap on the rings of at least two sites. Nothing
   is assumed of the ground states inside the path.
 - **Source:** arXiv:1010.3732, Section II.A, lines 326–355, and Section II.C,
@@ -3624,9 +3686,14 @@ involve no boundary.
   `TNLean/MPS/Symmetry/QuasiLocalFlow/GappedPath.lean`: they ask for the gap and
   for the endpoint ground states (`MPSTensor.IsEventuallyUniqueGroundLine`) on
   long rings only.
-- **Caveat:** the source asks for a continuous path. The restriction to
-  differentiable paths is recorded in
-  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+- **Ground states that are not matrix product states:**
+  `MPSTensor.IsArcSequence.existsUnique_isEdgeClass` gives the unique ground
+  states of a gapped symmetric interaction a class, and
+  `MPSTensor.IsArcSequence.isEdgeClass_eq_of_continuousOn` shows that it is
+  constant along continuous gapped symmetric paths
+  (`TNLean/MPS/Symmetry/QuasiLocalFlow/GroundStateCohomology.lean`). This class
+  is defined along a sequence of rings and an ultrafilter; its independence of
+  them is proved only for normal tensors.
 
 ### Independent symmetric phases within exact MPS families
 
@@ -3695,18 +3762,18 @@ involve no boundary.
 ### Symmetric gapped phases
 
 - **Declarations:** `MPSTensor.IsSameSymmetricGappedPhase`,
-  `MPSTensor.JoinedByDifferentiableGappedPath` and
+  `MPSTensor.SymmetricGappedInteractionPath` and
   `MPSTensor.RelatedInCommonPhysicalSpace`.
 - **Defined in:**
   `TNLean/MPS/Symmetry/SPTClassification/GappedPhaseClassification.lean`,
-  `TNLean/MPS/Symmetry/GappedPath/DifferentiablePath.lean` and
+  `TNLean/MPS/Operator/Interaction/GappedInteractionPath.lean` and
   `TNLean/MPS/Symmetry/GappedPath/CommonPhysicalSpace.lean`.
 - **Meaning:** `RelatedInCommonPhysicalSpace R` blocks a common number of sites,
   includes the two physical representations, up to characters of modulus one,
   as orthogonal subrepresentations of one representation, and asks for the
   relation `R` between the two included tensors. For the symmetric gapped
   phase, `R` says that the two-site parent interactions are joined by a
-  continuously differentiable path of symmetric interactions with a gap on the
+  continuous path of symmetric interactions with a gap on the
   rings of `N ≥ 2` sites bounded below uniformly.
 - **Source:** arXiv:1010.3732, Section II.C, lines 407–466.
 - **Sanctioned bridges:**
@@ -3715,9 +3782,7 @@ involve no boundary.
   `MPSTensor.IsSameExactMPSGappedPhase` and
   `MPSTensor.IsSamePointwiseExactMPSGappedPhase` are the same construction with
   other relations `R`.
-- **Caveat:** nothing is asked of the ground states inside the path. The path
-  is continuously differentiable, where the source asks for continuity; see
-  `docs/paper-gaps/spc11_gapped_path_differentiable.tex`.
+- **Caveat:** nothing is asked of the ground states inside the path.
 
 ### MPO-symmetric gapped ground paths and action-`L` gauge equivalence
 
@@ -5040,7 +5105,7 @@ lines 1869--1880), defined in
 | `TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO hpr hrL B M` | An interval operator `M : Matrix (interval L p r → Fin q) (interval L p r → Fin q) ℂ` admits an open-boundary MPO representation on `r - p` sites of bond dimension at most `B` (`IsOpenMPS (r - p) (q * q) B`) | ALVV, Theorem `t:aisgaplessefficient` and Figure `fig:algo1`. Defined in `QueryProgram/IntervalMPSBounds.lean`; closed under identity (`isIntervalOpenMPO_one`), operator multiplication (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.mul`), and action on open-MPS vectors (`TNLean.MPS.AreaLaw.ALVV.IsIntervalOpenMPO.apply_openMPS`). |
 | `TNLean.MPS.AreaLaw.ALVV.IsFFHalfScaleLongIntervalWordFamily γ p r Φ h0 W` | A finite interval-operator family `W` on `[p, r)` satisfies the half-scale frustration-free length-`k` viability improvement tradeoff `(ffHalfScaleCount q γ)⁶ * Δ ≤ 10⁻⁵` with `IsViable (Δ^k / (1 - δ)²) (image of wordFamily W k) (G₀)` in region-first coordinates | ALVV, Theorem `t:aisff` and Theorem 6.2 (`t:unique`, lines 1580--1609, 1829--1855); `docs/paper-gaps/alvv16_unique_ground_state_tree.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed constructively by `honestGenerateFFMPOFamily` via `exists_ff_half_scale_improving_family_regionTensorCoordinates` and `isIntervalOpenMPO_of_ff_operatorSchmidtRank_le`. |
 | `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsBondBounded op` | Every input subspace passed to an `ALVVQuery L q` operation `op` satisfies its declared dimension bound and `IsIntervalOpenMPS` bond budget, and every operator family or full-chain filter passed to `applyWordFamily` or `applyAffineFilter` satisfies its declared cardinality and `IsIntervalOpenMPO` bond budget | ALVV, Figure `fig:algo1` and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; certified unconditionally across full executions under every valid oracle by `forallQueries_isBondBounded_ldAlgorithmProgram_of_valid` (`LDTreeProgram.lean`), `forallQueries_isBondBounded_dgAlgorithmProgram_of_valid` (`DGTreeProgram.lean`), and `forallQueries_isBondBounded_ffAlgorithmProgram_of_valid` (`FFTreeProgram.lean`). |
-| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns on every interval a viability-improving `Generate` MPO family (`IsSoftLDIntervalWordFamily`, and `IsSoftLDLongIntervalWordFamily` beyond `4 ℓ` sites) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
+| `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.IsValidOracle o` | An oracle for `ALVVQuery L q` that answers deterministic primitives (`leafSpace`, `mergeSubspaces`, `sampleSubspace`, `applyWordFamily`, `collectiveTrim`, `applyAffineFilter`) exactly, returns on every interval a viability-improving `Generate` MPO family (`IsSoftLDIntervalWordFamily`) and half-scale frustration-free `Generate` MPO families (`IsFFHalfScaleLongIntervalWordFamily`) obeying their cardinality and `IsIntervalOpenMPO` budgets, and returns an orthonormal basis of the compressed Ritz subspace for `ritzExtract` | ALVV, Figure `fig:algo1`, Theorems `t:aisgaplessefficient`, `t:aisff`, and Theorems 6.1--6.3 (`t:alg1`, `t:unique`, `t:alg2`); `docs/paper-gaps/alvv16_cost_model.tex`. Defined in `QueryProgram/ALVVQuery.lean`; witnessed by `TNLean.MPS.AreaLaw.ALVV.ALVVQuery.isValidOracle_honestOracle`; drives `exists_ldAlgorithmProgram_success_quasipoly_cost` (`LDTreeCost.lean`), `exists_dgAlgorithmProgram_success_poly_cost` (`DGTreeCost.lean`), and `exists_ffAlgorithmProgram_success_poly_cost` (`FFTreeCost.lean`). |
 
 ## Rank-two matrix product unitary circuits
 
@@ -5111,3 +5176,31 @@ channel roots (`arXiv:1708.00029`, Theorem 4.1, lines 715--818), defined in
 | `Matrix.QuinticDimTwoStd S` | Normalized `(3, 1)`-compressed normal-form predicate on `S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ)` for the quintic `dim â(S) = 2` branch: combines `CodimTwoStd (m := 3) S`, `M 1 3 = 0` and `M 2 3 = 0` for all `M ∈ S` (`a_1 ≡ a_2 ≡ 0`), canonical witnesses `Mf ∈ S` (`(a_0, c, f) = (0, 0, 1)`) and `Ma ∈ S` (`(a_0, f) = (1, 0)`), and surjectivity of `(b_1, b_2) = (M 1 4, M 2 4)` onto `ℂ²` | `arXiv:1708.00029`, Thm. 4.1, lines 715--818; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Defined in `QuinticDimTwoStepThree.lean`. Sanctioned bridge: `Matrix.exists_conj_quintic_dim_ahat_two_std` conjugates any `CodimTwoStd (m := 3)` subspace `S ≤ M_5(ℂ)` with `dim â(S) = 2` into `QuinticDimTwoStd`. **Caveat:** `QuinticDimTwoStd S` encodes only the normal form and coordinate surjectivity, **not** irreducibility of `S` (and `Matrix.exists_isUnit_mem_cube_of_quinticDimTwoStd` requires `5 ≤ finrank ℂ S` separately); downstream word-expansion theorems (`Matrix.hasWordExpansion_of_codimTwoStd_dim_ahat_two_fin_five`, `Matrix.hasWordExpansion_of_compressed_three_one`, `Matrix.hasWordExpansion_of_compressed_four_two`) assume irreducibility separately (discharging `finrank ℂ S ≤ 4` via `Matrix.hasWordExpansion_of_irreducible_finrank_le_four`). |
 | `Matrix.wordExpand S K p` | For `S, K ≤ R` in a `ℂ`-algebra `R` and `p : ℕ`, the length-`p` word-insertion subspace `⨆ a : Fin p, S ^ a.1 * K * S ^ (p - 1 - a.1)` (equal to `S ^ p` when `K = S` and `0 < p`) | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Inductive multi-block lifting operator (`Matrix.finrank_le_wordExpand_pi`). |
 | `Matrix.HasWordExpansion S₀` | For a subspace `S₀ ≤ M_d(ℂ)`, every `p > 0` and every `K ≤ S₀` satisfy `finrank ℂ K ≤ finrank ℂ (wordExpand S₀ K p)` | `arXiv:1708.00029`, Thm. 4.1; `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.tex`. Established unconditionally for all irreducible `S₀ ≤ M_d(ℂ)` with `d ≤ 4` (`Matrix.hasWordExpansion_of_irreducible_le_four`), yielding unconditional `D ≤ 4` Theorem 4.1 equivalence, arbitrary-`D` multi-4-block lifting, and reducible faithful `D = 5` root bounds (`QuarticRootRank.lean`); for arbitrary matrix dimension `d` across irreducible matrix-rank-`≤ 2` subspaces (`Matrix.hasWordExpansion_of_irreducible_rank_le_two`, `QutritRootRank.lean`), irreducible subspaces of dimension `≤ 4` (`Matrix.hasWordExpansion_of_irreducible_finrank_le_four`, `LowDimWordExpansion.lean`), full left-right skew-symmetric subspaces `P⁻¹ * Skew_d(ℂ) * Q⁻¹` with `d ≥ 3` (`Matrix.hasWordExpansion_of_equiv_skew`, `LowDimWordExpansion.lean`), and irreducible `(m, 1)`-compressed `CodimTwoStd` subspaces (`m ≥ 3`) with `dim â(S₀) ∈ {1, m, m + 1}` (`CodimTwoCompressedHighAhat.lean`, `CodimTwoDimOneExpansion.lean`), yielding arbitrary-`D` low-rank root-channel bounds (`LowRankRootRank.lean`) and unconditional qubit/qutrit/ququart (`d ≤ 4`) Theorem 4.1 equivalence across all bond dimensions `D ∈ ℕ` (`QuquartRootRank.lean`); and at `d = 5` for all irreducible matrix-rank-`≤ 3`, `(3, 1)`-compressed, and `(4, 2)`-compressed subspaces (`QuinticCompressedExpansion.lean`, `QuinticRankThreeRootRank.lean`). |
+
+## Settings of the two-dimensional area law and PEPS approximation
+
+These structures and predicates name hypothesis lists and conclusions used by several statements.
+None of them is asserted to hold unconditionally. The first six rows are in
+`TNLean/PEPS/AreaLaw/`, the last four in `TNLean/PEPS/Approximation/FrameChanges/`. The files
+`08-scanner.tex`, `07-comparators.tex` and `09-amplification.tex` belong to the area-law manuscript,
+and `06-geometry.tex` to the polynomial-PEPS manuscript.
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.PrefixGeometry S hT L` | The scanner lies on the plane domain with the ambient target depth; `n > 0`, `r₀ ≤ D`, `1 ≤ D`, `4D ≤ m`, `8Km ≤ L`; each ambient target layer up to depth `L` has at most `n` sites | `08-scanner.tex`, lines 32–58. Hypothesis of the terminal entropy and rough comparison bounds. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.SamplingGeometry S hT L μ` | The graph, depth, layer and scale conditions above with `2 ≤ n` and `2r₀ ≤ D`, together with `3μ ≤ C₁`, anchor multiplicity at most `μ` and clearance `2L + 10r₀` from the cut | `08-scanner.tex`, lines 32–58, 212–219 and 331–337. Its fields imply those of `PrefixGeometry`; no bridge lemma is stated. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasSourceScales S hT ell kappa mu Cr C1 Ct b n` | The scales of the scanner are the rounded powers of the source at size `n`, the target has at most `Ct n²` sites, and the layer, clearance and multiplicity conditions hold | `08-scanner.tex`, lines 32–58, 212–219 and 309–329. The inequalities of `SamplingGeometry` follow only for large `n`. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.ForallStatusMarginal S P` and `HasStatusMoments S Ωt K r` | A property of all marginal regions of the completed and pre-charge statuses; the quadratic bound with coefficient `K` for the surprisal moments on them, for `\|u\| ≤ r` | `08-scanner.tex`, lines 400–414; `07-comparators.tex`, lines 70–85. `ForallStatusMarginal.terminalPartition` passes to the terminal partitions. |
+| `TNLean.PEPS.AreaLaw.Scan.CollarScan.HasRoughEndpointBudget S hm hM a Ωt E ell Bsh` | The normalized logarithmic loss between the initial and final fill is at most the rough budget with prefix entropy `Bsh`, up to a remainder vanishing in the replica count | `08-scanner.tex`, lines 457–490. Proved by `CollarScan.eventually_actualScan_suppliedPrevector_endpoint_budget` under its mass and normalization hypotheses. |
+| `TNLean.PEPS.AreaLaw.AmplificationTail R J Δ C₃ c₃` | The filter-locality tail of the positive constraints at the amplification power | `09-amplification.tex`, lines 42–72. Hypothesis of `amplificationBound_of_locality`. |
+| `TNLean.PEPS.Approximation.HasTwoOwnersNear g c₀ N u hole` | Among any three points of a footprint of radius `2u` in the ball of radius `N` about `c₀`, outside the inner holes, two have the same label | `06-geometry.tex`, lines 447–479. |
+| `TNLean.PEPS.Approximation.ResizeSetting` | The labels, true vertices, holes and patches at the resize of the holes at one grid corner | `06-geometry.tex`, lines 529–541. |
+| `TNLean.PEPS.Approximation.DirectRepaintingSetting` | The same data for the direct repainting of one block | `06-geometry.tex`, lines 507–527. |
+| `TNLean.PEPS.Approximation.PointTreatmentSetting` | The same data for the treatment of one point, with the two-owner condition in a region about that point | `06-geometry.tex`, lines 328–339 and 481–505. |
+
+## Tensor networks for thermal states
+
+| Declaration | Mathematical meaning | Source and status |
+|---|---|---|
+| `TNLean.Network.HasOperatorNetwork ρ l bound` | `ρ` is the exact contraction, with identity bond matrices, of an operator network on the directed `l`-range graph, whose bond at an edge with tail `v` has dimension at most `bound v` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1320; the network goes beyond the printed product form. `HasOperatorNetwork.mono` enlarges the bound. |
+| `TNLean.Network.IsThermalApproximation Φ β ε σ` | `σ` is positive semidefinite with nonzero trace, its trace approximates `Z = Tr e^{-βH}` within `ε Z`, and its normalization approximates the Gibbs state in trace norm within `2ε` | arXiv:cond-mat/0508554v3, Section IV, lines 1256–1347. Obtained in `TNLean.Network.exists_thermalOperatorNetwork_traceNorm_le` when the cluster expansion converges and its error is less than one. |

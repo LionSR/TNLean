@@ -19,11 +19,11 @@ import TNLean.MPS.ParentHamiltonian.ParentInteraction.KernelChainGroundSpace
 
 The parent Hamiltonian of an injective matrix product state on a ring keeps a nondegenerate ground
 state and a gap independent of the length of the ring under every sufficiently weak quasi-local
-perturbation of stretched-exponential decay. The perturbation need not be frustration-free or
+perturbation that decays faster than every power. The perturbation need not be frustration-free or
 translation-invariant, and its ground state need not be a matrix product state.
 
 **Scope restriction (decay of the perturbation):** the norms of the terms on balls of radius `r` are
-assumed to decay like a stretched exponential in `r`. The corollary of arXiv:1306.4003 is stated for
+assumed to decay faster than every power of `r`. The corollary of arXiv:1306.4003 is stated for
 arbitrary quasi-local perturbations, and arXiv:1109.1588 remarks that a sufficiently fast power law
 is enough; power laws are not covered. See
 https://sirui-lu.com/QICLean/paper-gaps/mz11_perturbation_decay_rate.pdf.
@@ -49,15 +49,14 @@ namespace MPSTensor
 variable {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
 
 /-- **Stability of the gap of the parent Hamiltonian.** Let the words of length `S ≥ 1` of `A` span
-the full matrix algebra, let `R ≥ S + 1`, and let `f ≥ 0` decay like a stretched exponential. There
+the full matrix algebra, let `R ≥ S + 1`, and let `f ≥ 0` decay faster than every power. There
 are `J₀ > 0` and `δ > 0` such that on every ring of `N ≥ R` sites, for every sum of Hermitian terms
 on the balls of radius `r` about the sites `u`, of norm at most `J f r` with `J ≤ J₀`, the perturbed
 parent Hamiltonian of range `R` has a nondegenerate ground state and a gap at least `δ`.
 arXiv:1306.4003, the corollary of Theorem `thm:MPS-LTQO`. -/
 theorem exists_parentRingInteraction_gap_stability [NeZero D] {A : MPTensor α (Fin D)} {S R : ℕ}
-    (hS : 0 < S) (hA : Kraus.IsNBlkInjective A S) (hR : S + 1 ≤ R) {f : ℕ → ℝ} {Cf cf a : ℝ}
-    (hcf : 0 < cf) (ha : 0 < a) (ha1 : a ≤ 1) (hf : HasStretchedDecay f Cf cf a)
-    (hf0 : ∀ r, 0 ≤ f r) :
+    (hS : 0 < S) (hA : Kraus.IsNBlkInjective A S) (hR : S + 1 ≤ R) {f : ℕ → ℝ}
+    (hf : HasRapidDecay f) (hf0 : ∀ r, 0 ≤ f r) :
     ∃ J₀ : ℝ, 0 < J₀ ∧ ∃ δ : ℝ, 0 < δ ∧ ∀ (N : ℕ) [NeZero N], R ≤ N →
       ∀ (K : ℕ) (Ψ : Interaction (fun _ : Fin N ↦ α)
         (fun k : Fin N × Fin K ↦ graphBall (SimpleGraph.cycleGraph N) k.1 (k.2 : ℕ))) (J : ℝ),
@@ -68,7 +67,7 @@ theorem exists_parentRingInteraction_gap_stability [NeZero D] {A : MPTensor α (
   obtain ⟨C, lam, g₀, -, -, -, hg₀, hdecay, h⟩ :=
     exists_parentRingInteraction_stability_hypotheses hS hA hR
   obtain ⟨J₀, hJ₀, hstab⟩ := exists_gap_stability_of_unique R R R 2 1 0 hg₀ hg₀
-    (Δ := fun l ↦ C * lam ^ l) hdecay hcf ha ha1 hf hf0
+    (Δ := fun l ↦ C * lam ^ l) hdecay hf hf0
   refine ⟨J₀, hJ₀, g₀ / 4, by linarith, fun N _ hRN K Ψ J hJ hJ1 hΨh hΨ ↦ ?_⟩
   obtain ⟨⟨h1, h2, h3, h4, h5⟩, hpos, hzero, hgap, hcard, hloc⟩ := h N hRN
   refine hstab (SimpleGraph.cycleGraph N) (parentRingInteraction A R N) ⟨h1, h2, h3, h4, h5⟩ hpos

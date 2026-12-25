@@ -17,8 +17,8 @@ public import QICLean.Channel.Irreducible.AdjointFamily
 public import QICLean.Channel.KrausMap.KrausMap
 public import QICLean.Channel.KrausMap.KrausRepresentation
 import TNLean.MPS.Tensor.Gauge.TPGauge
+import TNLean.MPS.Transfer.Irreducible.UnitaryGauge
 import TNLean.MPS.Transfer.Spectrum.TransferOperatorGapNT
-import TNLean.MPS.Transfer.Scaling
 import QICLean.Algebra.Unitary.MatrixIsometryEntries
 import QICLean.Channel.Irreducible.CollatzWielandt
 
@@ -311,56 +311,6 @@ lemma unitary_mix_inverse
           rw [hcoeff j]
     _ = A k := by simp
 
-/-- Inverting a unitary physical action transports a virtual symmetry relation
-for the twisted companion back to the original tensor. -/
-private theorem inverse_physical_action_of_twisted_companion
-    (A : MPSTensor d D)
-    (u : Matrix (Fin d) (Fin d) ℂ)
-    (hu : u * uᴴ = 1)
-    (U : Matrix (Fin D) (Fin D) ℂ)
-    (hU : Uᴴ * U = 1)
-    (ζ : ℂ)
-    (hζ : ζ ≠ 0)
-    (hBi : ∀ j : Fin d,
-      twistedMixedCompanion A u j = ζ • (U * A j * Uᴴ))
-    (i : Fin d) :
-    ∑ j : Fin d, u i j • A j = ζ⁻¹ • (Uᴴ * A i * Uᴴᴴ) := by
-  let B : MPSTensor d D := twistedMixedCompanion A u
-  have hsum :
-      ∑ j : Fin d, u i j • B j = A i := by
-    simpa only [B, twistedMixedCompanion, Matrix.conjTranspose_apply,
-      starRingEnd_apply, star_star] using
-      unitary_mix_inverse A uᴴ (by simpa using hu) i
-  have hsum_virtual : A i = ζ • (U * (∑ j : Fin d, u i j • A j) * Uᴴ) := by
-    calc
-      A i = ∑ j : Fin d, u i j • B j := hsum.symm
-      _ = ∑ j : Fin d, u i j • (ζ • (U * A j * Uᴴ)) := by
-            simp [B, hBi]
-      _ = ζ • (U * (∑ j : Fin d, u i j • A j) * Uᴴ) := by
-            simp [Finset.smul_sum, Finset.mul_sum, Finset.sum_mul, mul_comm,
-              smul_smul, Matrix.mul_assoc]
-  have hconj := congrArg (fun M => Uᴴ * M * U) hsum_virtual
-  have htransport : Uᴴ * A i * U = ζ • (∑ j : Fin d, u i j • A j) := by
-    calc
-      Uᴴ * A i * U = Uᴴ * (ζ • (U * (∑ j : Fin d, u i j • A j) * Uᴴ)) * U := by
-            simpa [Matrix.mul_assoc] using hconj
-      _ = ζ • (∑ j : Fin d, u i j • A j) := by
-            calc
-              Uᴴ * (ζ • (U * (∑ j : Fin d, u i j • A j) * Uᴴ)) * U
-                  = ζ • (Uᴴ * ((U * (∑ j : Fin d, u i j • A j) * Uᴴ) * U)) := by
-                      simp [Matrix.mul_assoc]
-              _ = ζ • ((Uᴴ * U) * (∑ j : Fin d, u i j • A j) * (Uᴴ * U)) := by
-                      simp [Matrix.mul_assoc]
-              _ = ζ • (∑ j : Fin d, u i j • A j) := by
-                      simp [hU]
-  calc
-    ∑ j : Fin d, u i j • A j = ζ⁻¹ • (ζ • (∑ j : Fin d, u i j • A j)) := by
-          simp [hζ, smul_smul]
-    _ = ζ⁻¹ • (Uᴴ * A i * U) := by
-          rw [htransport]
-    _ = ζ⁻¹ • (Uᴴ * A i * Uᴴᴴ) := by
-          simp
-
 /-- If the twisted companion family is gauge-phase equivalent to a tensor with
 irreducible transfer map, its gauge can be normalized to a unitary. This gives
 the phased virtual symmetry relation of arXiv:0802.0447, Lemma 1. -/
@@ -375,171 +325,29 @@ theorem virtualUnitary_of_gaugePhaseEquiv_twisted_of_irreducible
       V * Vᴴ = 1 ∧ Vᴴ * V = 1 ∧ ‖μ‖ = 1 ∧
       ∀ i : Fin d,
         ∑ j : Fin d, u i j • A j = μ • (V * A i * Vᴴ) := by
-  classical
-  rcases eq_or_ne D 0 with hD | hD
-  · subst hD
-    refine ⟨1, 1, by simp, by simp, by simp, ?_⟩
-    intro i
-    ext a
-    exact Fin.elim0 a
+  obtain rfl | hD := eq_or_ne D 0
+  · exact ⟨1, 1, by simp, by simp, by simp, fun _ ↦ Subsingleton.elim _ _⟩
   have : NeZero D := ⟨hD⟩
-  let B : MPSTensor d D := twistedMixedCompanion A u
-  obtain ⟨Xgl, ζ, hζ, hX⟩ := hGauge
-  let X : Matrix (Fin D) (Fin D) ℂ := (Xgl : Matrix (Fin D) (Fin D) ℂ)
-  let Xin : Matrix (Fin D) (Fin D) ℂ := ((Xgl⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)
-  have hX_mul_inv : X * Xin = 1 := by
-    simp [X, Xin]
-  have hX_inv_mul : Xin * X = 1 := by
-    simp [X, Xin]
-  have hB_eq : ∀ Y : Matrix (Fin D) (Fin D) ℂ, Kraus.mapLM B Y = Kraus.mapLM A Y := by
-    intro Y
-    simpa [B] using transferMap_twistedMixedCompanion_eq (A := A) (u := u) hu Y
-  let Q : Matrix (Fin D) (Fin D) ℂ := X * Xᴴ
-  have hQ_psd : Q.PosSemidef := by
-    simpa [Q] using Matrix.posSemidef_self_mul_conjTranspose X
-  let C : MPSTensor d D := fun i => X * A i * Xin
-  have hB_C : B = fun i => ζ • C i := by
-    funext i
-    simpa [B, C, X, Xin] using hX i
-  have hXinQ : Xin * Q * Xinᴴ = 1 := by
-    have hXhXinh : Xᴴ * Xinᴴ = 1 :=
-      calc Xᴴ * Xinᴴ = (Xin * X)ᴴ := (Matrix.conjTranspose_mul Xin X).symm
-        _ = 1 := by rw [hX_inv_mul, Matrix.conjTranspose_one]
-    calc Xin * Q * Xinᴴ
-        = Xin * X * (Xᴴ * Xinᴴ) := by simp [Q, Matrix.mul_assoc]
-      _ = 1 := by rw [hX_inv_mul, Matrix.one_mul, hXhXinh]
-  have hQ_eigC : Kraus.mapLM C Q = Q := by
-    calc
-      Kraus.mapLM C Q = X * Kraus.mapLM A (Xin * Q * Xinᴴ) * Xᴴ := by
-        simpa only [C, X, Xin, Matrix.GeneralLinearGroup.coe_inv] using
-          Kraus.transferMap_gauge_conj A Xgl Q
-      _ = X * Kraus.mapLM A 1 * Xᴴ := by rw [hXinQ]
-      _ = Q := by rw [hNorm, Matrix.mul_one]
-  have hQ_eigB : Kraus.mapLM B Q = (Complex.normSq ζ : ℂ) • Q := by
-    rw [hB_C, transferMap_smul, hQ_eigC]
-    congr 1
-    simpa [Complex.normSq_eq_conj_mul_self] using mul_comm ζ (starRingEnd ℂ ζ)
-  have hQ_eigA : Kraus.mapLM A Q = (Complex.normSq ζ : ℂ) • Q := by
-    rw [← hB_eq Q]
-    exact hQ_eigB
-  have hQ_ne : Q ≠ 0 := by
-    intro hQ0
-    have hXh_inv_mul : Xᴴ * Xinᴴ = 1 := by
-      rw [← Matrix.conjTranspose_mul, hX_inv_mul, Matrix.conjTranspose_one]
-    have hX_zero : X = 0 := by
-      have hQXin : (X * Xᴴ) * Xinᴴ = 0 := by simp [Q, hQ0]
-      calc X = X * (Xᴴ * Xinᴴ) := by rw [hXh_inv_mul, Matrix.mul_one]
-           _ = (X * Xᴴ) * Xinᴴ := (Matrix.mul_assoc X Xᴴ Xinᴴ).symm
-           _ = 0 := hQXin
-    simp [X, Xin, hX_zero] at hX_mul_inv
-  have hCPA : IsCPMap (Kraus.mapLM (ι := Fin d) (n := Fin D) A) :=
-    Kraus.isCPMap_mapLM A
-  have hζ_sq_eq_one : Complex.normSq ζ = 1 := by
-    have hone_eig : Kraus.mapLM A 1 = ((1 : ℝ) : ℂ) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-      simpa using hNorm
-    exact positive_eigenvalue_eq_perron_of_irreducible_positive
-      (Kraus.mapLM (ι := Fin d) (n := Fin D) A) hCPA.isPositiveMap hIrrA
-      one_pos Matrix.PosDef.one hone_eig (Complex.normSq_pos.2 hζ) hQ_psd hQ_ne hQ_eigA
-  have hQ_fix : Kraus.mapLM A Q = Q := by
-    simpa [hζ_sq_eq_one] using hQ_eigA
-  rcases eigenvector_eq_smul_of_irreducible_positive
-      (Kraus.mapLM (ι := Fin d) (n := Fin D) A) hCPA.isPositiveMap hIrrA
-      (r := 1) zero_le_one Matrix.PosDef.one
-      (by simpa using hNorm) (by simpa using hQ_fix) with
-    ⟨c, hQ_scalar⟩
-  have hc_ne0 : c ≠ 0 := by
-    intro hc0
-    apply hQ_ne
-    simp [hQ_scalar, hc0]
-  have hc_nonneg : 0 ≤ c := by
-    have hscalar_psd : (c • (1 : Matrix (Fin D) (Fin D) ℂ)).PosSemidef := by
-      simpa [hQ_scalar] using hQ_psd
-    have hdiag_psd : (Matrix.diagonal (fun _ : Fin D => c)).PosSemidef := by
-      simpa [Matrix.smul_one_eq_diagonal] using hscalar_psd
-    have hdiag_nonneg := (Matrix.posSemidef_diagonal_iff).1 hdiag_psd
-    exact hdiag_nonneg ⟨0, NeZero.pos D⟩
-  have hc_eq_real : c = (c.re : ℂ) :=
-    Complex.ext rfl (RCLike.nonneg_iff.mp hc_nonneg).2
-  have hcre_nonneg : 0 ≤ c.re := (RCLike.nonneg_iff.mp hc_nonneg).1
-  have hcre_ne0 : c.re ≠ 0 := by
-    intro h0
-    apply hc_ne0
-    calc
-      c = (c.re : ℂ) := hc_eq_real
-      _ = 0 := by simp [h0]
-  have hcre_pos : 0 < c.re := lt_of_le_of_ne hcre_nonneg (Ne.symm hcre_ne0)
-  set a : ℂ := (Real.sqrt c.re : ℂ)
-  have ha_ne0 : a ≠ 0 :=
-    Complex.ofReal_ne_zero.2 (Real.sqrt_ne_zero'.mpr hcre_pos)
-  have hc_eq_sq : c = a * a := by
-    calc
-      c = (c.re : ℂ) := hc_eq_real
-      _ = (((Real.sqrt c.re) ^ 2 : ℝ) : ℂ) := by
-            simp [Real.sq_sqrt hcre_nonneg]
-      _ = a * a := by
-            rw [pow_two]
-            simp [a]
-  have hstar_a : star a = a := by
-    simp [a]
-  have hstar_a_inv : star a⁻¹ = a⁻¹ := by
-    simp [a]
-  let U : Matrix (Fin D) (Fin D) ℂ := a⁻¹ • X
-  have hU_unitary_left : U * Uᴴ = 1 := by
-    calc
-      U * Uᴴ = (star a⁻¹ * a⁻¹) • (X * Xᴴ) := by
-            simp [U, Matrix.conjTranspose_smul, smul_smul]
-      _ = (a⁻¹ * a⁻¹) • Q := by
-            rw [hstar_a_inv]
-      _ = ((a⁻¹ * a⁻¹) * c) • (1 : Matrix (Fin D) (Fin D) ℂ) := by
-            rw [hQ_scalar]
-            simp [smul_smul, mul_comm]
-      _ = 1 := by
-            have hscalar : ((a⁻¹ * a⁻¹) * c : ℂ) = 1 := by
-              calc
-                (a⁻¹ * a⁻¹) * c = (a⁻¹ * a⁻¹) * (a * a) := by rw [hc_eq_sq]
-                _ = 1 := by field_simp [ha_ne0]
-            simp [hscalar]
-  have hU_unitary_right : Uᴴ * U = 1 := mul_eq_one_comm.mp hU_unitary_left
-  have hX_eq : X = a • U := by
-    simp [U, ha_ne0]
-  have hXinv_eq : Xin = a⁻¹ • Uᴴ := by
-    have hXin' : X⁻¹ = a⁻¹ • Uᴴ := by
-      apply Matrix.inv_eq_right_inv
-      calc
-        X * (a⁻¹ • Uᴴ) = (a • U) * (a⁻¹ • Uᴴ) := by rw [hX_eq]
-        _ = (a * a⁻¹) • (U * Uᴴ) := by
-              simpa only [Algebra.mul_smul_comm, Algebra.smul_mul_assoc, mul_comm] using
-                smul_mul_smul_comm a U a⁻¹ Uᴴ
-        _ = 1 := by simp [ha_ne0, hU_unitary_left]
-    simpa [X, Xin] using hXin'
-  refine ⟨Uᴴ, ζ⁻¹, ?_, ?_, ?_, ?_⟩
-  · simpa using hU_unitary_right
-  · simpa using hU_unitary_left
-  · have hζ_norm : ‖ζ‖ = 1 := by
-      have hs : ‖ζ‖ ^ 2 = 1 :=
-        (Complex.normSq_eq_norm_sq ζ).symm.trans hζ_sq_eq_one
-      rcases sq_eq_one_iff.mp hs with h | h
-      · exact h
-      · have hn := norm_nonneg ζ
-        rw [h] at hn
-        norm_num at hn
-    simp [norm_inv, hζ_norm]
-  · intro i
-    have hBi : ∀ j : Fin d, B j = ζ • (U * A j * Uᴴ) := by
-      intro j
-      calc
-        B j = ζ • (X * A j * Xin) := hX j
-        _ = ζ • ((a • U) * A j * (a⁻¹ • Uᴴ)) := by rw [hX_eq, hXinv_eq]
-        _ = ζ • (U * A j * Uᴴ) := by
-              apply congrArg (ζ • ·)
-              calc
-                (a • U) * A j * (a⁻¹ • Uᴴ)
-                    = (a • (U * A j)) * (a⁻¹ • Uᴴ) := by rw [smul_mul_assoc]
-                _ = (a * a⁻¹) • ((U * A j) * Uᴴ) :=
-                      smul_mul_smul_comm a (U * A j) a⁻¹ Uᴴ
-                _ = U * A j * Uᴴ := by rw [mul_inv_cancel₀ ha_ne0, one_smul]
-    exact inverse_physical_action_of_twisted_companion A u hu U hU_unitary_right ζ hζ
-      (fun j => by simpa [B] using hBi j) i
+  obtain ⟨X, ζ, hζ, hX⟩ := hGauge
+  have hB : Kraus.mapLM (twistedMixedCompanion A u) = Kraus.mapLM A :=
+    LinearMap.ext (transferMap_twistedMixedCompanion_eq A u hu)
+  obtain ⟨U, -, -, -, hζ1, hU⟩ := exists_unitaryConj_of_gaugePhase_data_of_unital_irreducible
+    X ζ hζ hX hNorm (hB ▸ hNorm) (hB ▸ hIrrA)
+  have hUU : (U : Matrix (Fin D) (Fin D) ℂ)ᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp U.property
+  refine ⟨(U : Matrix (Fin D) (Fin D) ℂ)ᴴ, ζ⁻¹, by simpa using hUU,
+    by simpa using mul_eq_one_comm.mp hUU, by simp [hζ1], fun i ↦ ?_⟩
+  -- Undo the unitary physical action, then the virtual conjugation.
+  have hA : A i = ζ • ((U : Matrix (Fin D) (Fin D) ℂ) * (∑ j, u i j • A j) *
+      (U : Matrix (Fin D) (Fin D) ℂ)ᴴ) := by
+    rw [← unitary_mix_inverse A uᴴ (by simpa using hu) i]
+    simp only [Matrix.conjTranspose_apply, starRingEnd_apply, star_star]
+    change ∑ j, u i j • twistedMixedCompanion A u j = _
+    simp [hU, Finset.smul_sum, Finset.mul_sum, Finset.sum_mul, smul_comm ζ]
+  rw [hA]
+  simp only [Matrix.conjTranspose_conjTranspose, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+    inv_mul_cancel₀ hζ, one_smul]
+  rw [Matrix.mul_assoc, Matrix.mul_assoc, Matrix.mul_assoc, hUU, Matrix.mul_one,
+    ← Matrix.mul_assoc, hUU, Matrix.one_mul]
 
 /-- An injective tensor admits a unitary representative of a twisted gauge-phase
 equivalence.

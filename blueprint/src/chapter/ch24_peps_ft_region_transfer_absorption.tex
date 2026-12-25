@@ -83,7 +83,7 @@
     \label{thm:peps_regionInsertedCoeff_applyGauge}
     \lean{TNLean.PEPS.regionInsertedCoeff_applyGauge}
     \leanok
-    \uses{thm:peps_regionInsertedCoeff_eq_smul_edgeInsertedCoeff,thm:peps_edge_gauge_absorption,def:applyGauge}
+    \uses{thm:peps_regionInsertedCoeff_eq_smul_edgeInsertedCoeff,def:applyGauge}
     For an edge-gauge family $X$, gauged tensor $B^X$, and boundary edge $f\in\partial R$ with orientation map $\mathcal O_{R,f}$,
     \begin{align}
         C_{B^X}(R,f,M;\sigma,\tau)
@@ -96,7 +96,7 @@
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
-    With $p_B(R)=\prod_{g\notin\partial R}D_B(g)$ and $N=\mathcal O_{R,f}(M)$, Lemma~\ref{thm:peps_regionInsertedCoeff_eq_smul_edgeInsertedCoeff} and Lemma~\ref{thm:peps_edge_gauge_absorption} give
+    With $p_B(R)=\prod_{g\notin\partial R}D_B(g)$ and $N=\mathcal O_{R,f}(M)$, Lemma~\ref{thm:peps_regionInsertedCoeff_eq_smul_edgeInsertedCoeff} and the cancellation of the gauges on every edge other than $f$ (Definition~\ref{def:applyGauge}) give
     \begin{align}
         C_{B^X}(R,f,M;\sigma,\tau)
          & =p_B(R)\,E_{B^X}(f,\omega_{R,\sigma,\tau},N)
@@ -110,7 +110,14 @@
 \label{subsec:peps_absorbed_equality}
 
 % Companion to docs/paper-gaps/peps_normal_ft_section3_route.tex.
-At $f\in\partial R$, the per-edge gauge identity takes the conjugation form $C_A(R,f,M;\sigma,\tau)=C_B(R,f,Z\,\phi_{h_f}(M)\,Z^{-1};\sigma,\tau)$, which the region comparison of \cite[Section~3]{Molnar2018NormalPEPS} converts into the absorbed form $C_A(R,f,M;\sigma,\tau)=C_{B^X}(R,f,\phi_{h_f}(M);\sigma,\tau)$.
+At $f\in\partial R$, the per-edge gauge identity takes the conjugation form
+\begin{align*}
+    C_A(R,f,M;\sigma,\tau) & =C_B(R,f,Z\,\phi_{h_f}(M)\,Z^{-1};\sigma,\tau),
+\end{align*}
+which the region comparison of \cite[Section~3]{Molnar2018NormalPEPS} converts into the absorbed form
+\begin{align*}
+    C_A(R,f,M;\sigma,\tau) & =C_{B^X}(R,f,\phi_{h_f}(M);\sigma,\tau).
+\end{align*}
 
 \begin{definition}[Orientation-adapted absorbing gauge]%
     \label{def:peps_absorbedBoundaryGauge}
@@ -158,7 +165,6 @@ At $f\in\partial R$, the per-edge gauge identity takes the conjugation form $C_A
         C_{B^X}(R,f,\phi_{h_f}(M);\sigma,\tau)
         \label{eq:peps_region_absorbed_equality}
     \end{align}
-    (the region analog of Lemma~\ref{thm:peps_postAbsorptionEdgeInsertionEquality}).
 \end{lemma}
 \begin{proof}\leanok
     Combine (\ref{eq:peps_region_inserted_coeff_apply_gauge}) at $\phi_{h_f}(M)$ with (\ref{eq:peps_region_edge_orient_absorbed}) and the conjugation hypothesis.

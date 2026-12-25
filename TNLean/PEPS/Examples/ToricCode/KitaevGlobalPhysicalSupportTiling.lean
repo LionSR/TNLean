@@ -27,7 +27,7 @@ physical RG footnote lines 2772–2776) and Theorems 5.7, 5.9 (lines 1526–1621
    exact orthogonal projector conjugation.
 
 **Scope restriction (binary even-period checkerboard):** Parts 1–3 hold for `w, h ≥ 1`; Part 4
-for `w, h ≥ 2`. Odd periods and non-binary `G` remain in
+for `w, h ≥ 2`. Odd periods admit no proper two-colouring of the squares; see
 `docs/paper-gaps/rmp_peps_quantum_double_g_isometry.tex`.
 -/
 
