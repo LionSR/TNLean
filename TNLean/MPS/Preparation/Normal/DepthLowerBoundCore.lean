@@ -11,7 +11,7 @@ public import QICLean.Circuit.Model.Unitary
 import QICLean.Analysis.Norm.ExpectationOverlap
 import TNLean.MPS.Preparation.Correlations.BlockVariance
 import QICLean.Circuit.Model.UnitaryRing
-import TNLean.MPS.Preparation.Correlations.WindowClustering
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
 import QICLean.Analysis.Norm.MatrixToEuclidean
 
 /-!

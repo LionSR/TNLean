@@ -9,14 +9,15 @@ public import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeOperators
 public import QICLean.ManyBody.Sites.GraphBall
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.ApproximateEdgeFamily
 public import TNLean.MPS.Tensor.Overlap
+import TNLean.MPS.ParentHamiltonian.LocalIndistinguishability.RingRegions
 import TNLean.MPS.Tensor.GroundSpace.ParentHamiltonianBasic
 import TNLean.MPS.Symmetry.QuasiLocalFlow.RingClustering
 
 /-!
-# The edge operators of a symmetric injective tensor form an edge family
+# The edge operators of a symmetric normal tensor form an edge family
 
-The one-site operators that insert the virtual matrices of a symmetric injective tensor at the two
-ends of an arc are edge operators, in the sense of `IsApproxEdgeFamily`, for the normalized
+The operators that insert the virtual matrices of a symmetric normal tensor at the two ends of an
+arc are edge operators, in the sense of `IsApproxEdgeFamily`, for the normalized
 periodic states along every sequence of rings and arcs. Their factor system is that of the virtual
 projective representation.
 
@@ -28,7 +29,7 @@ projective representation.
 ## Main results
 
 * `MPSTensor.norm_eq_one_of_rotatePhysical_eq_smul`: the character of an on-site unitary symmetry
-  of an injective tensor has modulus one.
+  of a normal tensor has modulus one.
 * `MPSTensor.isClusteringFamily_normalizedMPVState`: the periodic states cluster between the
   balls about the ends of the arcs when the distance of the balls tends to infinity.
 * `MPSTensor.exists_isApproxEdgeFamily`: the edge family of the tensor.
@@ -95,14 +96,23 @@ theorem toEuclideanCLM_normalizedMPVState_eq_smul {A : MPSTensor d D}
   rw [toEuclideanCLM_normalizedMPVState, toEuclideanCLM_normalizedMPVState, h, smul_comm c]
   rfl
 
-theorem placeAt_mem_supportedOperators_graphBall (x : Fin N) {r : ℕ}
-    (M : Matrix (Fin d) (Fin d) ℂ) :
-    placeAt (X := fun _ : Fin N ↦ Fin d) x M ∈ supportedOperators (fun _ : Fin N ↦ Fin d)
-      (graphBall (SimpleGraph.cycleGraph N) x r) := by
-  have h : {x} ⊆ graphBall (SimpleGraph.cycleGraph N) x r :=
-    Finset.singleton_subset_iff.mpr (mem_graphBall.mpr (by simp))
-  exact supportedOperators_mono (X := fun _ : Fin N ↦ Fin d) h
-    (placeAt_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d) x M)
+/-- An operator placed on a window of consecutive sites at distance at most `r` from the site `a` is
+supported on the ball of radius `r` about `a`. -/
+theorem placeAlong_chainWindow_mem_supportedOperators_graphBall {a : Fin N} {r c S : ℕ}
+    (h : c + S ≤ N) (hl : a.val ≤ c + r) (hr : c + S ≤ a.val + r + 1)
+    (M : Matrix (Fin S → Fin d) (Fin S → Fin d) ℂ) :
+    placeAlong (X := fun _ : Fin N ↦ Fin d) (chainWindow c h) M ∈
+      supportedOperators (fun _ : Fin N ↦ Fin d) (graphBall (SimpleGraph.cycleGraph N) a r) := by
+  open Fin.CommRing in
+  refine supportedOperators_mono (X := fun _ : Fin N ↦ Fin d) (fun v hv ↦ ?_)
+    (placeAlong_mem_supportedOperators (X := fun _ : Fin N ↦ Fin d) _ M)
+  have : NeZero N := ⟨fun h0 ↦ by have := a.isLt; omega⟩
+  obtain ⟨k, -, rfl⟩ := Finset.mem_map.mp hv
+  have hk := val_chainWindow c h k
+  refine mem_graphBall_cycleGraph.mpr ⟨((chainWindow c h k).val : ℤ) - a.val,
+    abs_le.mpr ⟨by omega, by omega⟩, ?_⟩
+  rw [Int.cast_sub, Int.cast_natCast, Int.cast_natCast, Fin.cast_val_eq_self, Fin.cast_val_eq_self]
+  ring
 
 /-- Operators supported on balls about the two ends of an arc commute when the balls are
 disjoint. -/
@@ -158,30 +168,30 @@ theorem commute_regionOp_of_commute {u : Matrix (Fin d) (Fin d) ℂ}
 
 /-! ### The character has modulus one -/
 
-/-- If a one-site unitary acts on an injective tensor as `χ V A V⁻¹`, then `|χ| = 1`. -/
+/-- If a one-site unitary acts on a normal tensor as `χ V A V⁻¹`, then `|χ| = 1`. -/
 theorem norm_eq_one_of_rotatePhysical_eq_smul [NeZero D] {A : MPSTensor d D}
-    (hA : Kraus.IsInjective A) {u : Matrix (Fin d) (Fin d) ℂ} (huu : u ∈ unitaryGroup (Fin d) ℂ)
+    (hA : Kraus.IsNormal A) {u : Matrix (Fin d) (Fin d) ℂ} (huu : u ∈ unitaryGroup (Fin d) ℂ)
     {χ : ℂ} {V : GL (Fin D) ℂ}
     (hu : rotatePhysical u A = fun i ↦ χ • ((V : Matrix (Fin D) (Fin D) ℂ) * A i * invMat V)) :
     ‖χ‖ = 1 := by
-  have h0 : mpvState A 2 ≠ 0 :=
-    mpvState_ne_zero_of_isNBlkInjective (Kraus.isNBlkInjective_one_of_isInjective hA) one_pos
-      (by norm_num)
-  have h1 : (piKronecker fun _ : Fin 2 ↦ u) *ᵥ mpv A = χ ^ 2 • mpv A := by
+  obtain ⟨S, hS, hA⟩ := hA
+  obtain ⟨n, hn⟩ : ∃ n, n = S + 1 := ⟨_, rfl⟩
+  have h0 : mpvState A n ≠ 0 := mpvState_ne_zero_of_isNBlkInjective hA hS hn.ge
+  have h1 : (piKronecker fun _ : Fin n ↦ u) *ᵥ mpv A = χ ^ n • mpv A := by
     rw [← siteMpv_const, piKronecker_mulVec_siteMpv]
     simp only [hu]
     rw [siteMpv_smul (fun _ ↦ χ) fun _ i ↦ (V : Matrix (Fin D) (Fin D) ℂ) * A i * invMat V,
       siteMpv_gauge (fun _ ↦ V) rfl (fun _ ↦ A), Finset.prod_const, Finset.card_univ,
       Fintype.card_fin]
-  have h2 : toEuclideanCLM (n := Fin 2 → Fin d) (𝕜 := ℂ) (piKronecker fun _ : Fin 2 ↦ u)
-      (mpvState A 2) = χ ^ 2 • mpvState A 2 :=
+  have h2 : toEuclideanCLM (n := Fin n → Fin d) (𝕜 := ℂ) (piKronecker fun _ : Fin n ↦ u)
+      (mpvState A n) = χ ^ n • mpvState A n :=
     congrArg (WithLp.toLp 2) h1
   have h3 := ContinuousLinearMap.norm_map_of_mem_unitary
-    (toEuclideanCLM_mem_unitary (piKronecker_mem_unitaryGroup fun _ : Fin 2 ↦ huu))
-    (mpvState A 2)
+    (toEuclideanCLM_mem_unitary (piKronecker_mem_unitaryGroup fun _ : Fin n ↦ huu))
+    (mpvState A n)
   rw [h2, norm_smul, norm_pow] at h3
   have h4 := mul_right_cancel₀ (norm_ne_zero_iff.mpr h0) (h3.trans (one_mul _).symm)
-  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).mp h4
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by omega)).mp h4
 
 /-! ### Clustering and edge operators along a sequence of rings -/
 
@@ -189,18 +199,19 @@ section Sequence
 
 variable {ι : Type*} {l : Filter ι} {N : ι → ℕ} {a b : ∀ n, Fin (N n)} {r ℓ : ι → ℕ}
 
-/-- The normalized periodic states of an injective tensor cluster between the balls of radius
-`r n` about the sites `a n` and `b n` when the distance of the balls tends to infinity. -/
-theorem isClusteringFamily_normalizedMPVState [NeZero D] {A : MPSTensor d D}
-    (hA : Kraus.IsInjective A) (hℓ : Tendsto ℓ l atTop) (hℓ1 : ∀ n, 1 ≤ ℓ n)
+/-- The normalized periodic states of a normal tensor cluster between the balls of radius
+`r n` about the sites `a n` and `b n` when the distance of the balls tends to infinity. The states
+are nonzero on rings of more than `S` sites, where `S` is a length at which the tensor is
+block-injective. -/
+theorem isClusteringFamily_normalizedMPVState [NeZero D] {A : MPSTensor d D} {S : ℕ} (hS : 0 < S)
+    (hA : Kraus.IsNBlkInjective A S) (hN : ∀ n, S < N n) (hℓ : Tendsto ℓ l atTop)
+    (hℓ1 : ∀ n, 1 ≤ ℓ n)
     (hab : ∀ n, (a n).val + 1 + 2 * r n + ℓ n ≤ (b n).val)
     (hba : ∀ n, (b n).val + 1 + 2 * r n + ℓ n ≤ (a n).val + N n) :
     IsClusteringFamily l (fun n ↦ normalizedMPVState A (N n))
       (fun n ↦ ballAlgebra d (a n) (r n)) (fun n ↦ ballAlgebra d (b n) (r n)) := by
-  obtain ⟨C, q, hC, hq0, hq1, h⟩ := exists_norm_mpvExpectation_mul_sub_mul_le_graphBall hA
-  refine ⟨fun n ↦ norm_normalizedMPVState (mpvState_ne_zero_of_isNBlkInjective
-    (Kraus.isNBlkInjective_one_of_isInjective hA) one_pos
-      (by have := hab n; have := (b n).isLt; omega)),
+  obtain ⟨C, q, hC, hq0, hq1, h⟩ := exists_norm_mpvExpectation_mul_sub_mul_le_graphBall ⟨S, hS, hA⟩
+  refine ⟨fun n ↦ norm_normalizedMPVState (mpvState_ne_zero_of_isNBlkInjective hA hS (hN n)),
     fun n S hS T hT ↦ commute_of_mem_ballAlgebra (by have := hab n; omega)
       (by have := hba n; omega) hS hT,
     fun n ↦ C * q ^ ℓ n, ?_, fun n ↦ by positivity, ?_⟩
@@ -216,49 +227,64 @@ theorem isClusteringFamily_normalizedMPVState [NeZero D] {A : MPSTensor d D}
 
 variable {G : Type*} [Group G]
 
-/-- **The edge family of a symmetric injective tensor.** Let the tensor rotated by `u g` be
+/-- **The edge family of a symmetric normal tensor.** Let the tensor rotated by `u g` be
 `χ g V_g A V_g⁻¹` with `V_h V_g = ω g h V_{g h}`. Along every sequence of rings and arcs
 `[a n, b n]` the products of `u g` over the arcs act on the normalized periodic states by edge
-operators at the sites `a n` and `b n`, with factor system `ω`. -/
-theorem exists_isApproxEdgeFamily [NeZero D] {A : MPSTensor d D} (hA : Kraus.IsInjective A)
+operators on the first and on the last `S` sites of the arcs, with factor system `ω`. Here `S` is a
+length at which the tensor is block-injective, the arcs have at least `2 S` sites, and the balls
+about their ends contain these sites. -/
+theorem exists_isApproxEdgeFamily [NeZero D] {A : MPSTensor d D} {S : ℕ} (hS : 0 < S)
+    (hA : Kraus.IsNBlkInjective A S)
     {u : G →* Matrix (Fin d) (Fin d) ℂ} (huu : ∀ g, u g ∈ unitaryGroup (Fin d) ℂ)
     {χ : G →* ℂ} {V : G → GL (Fin D) ℂ} {ω : G → G → ℂ}
     (hu : ∀ g, rotatePhysical (u g) A = fun i ↦
       χ g • ((V g : Matrix (Fin D) (Fin D) ℂ) * A i * invMat (V g)))
     (hV : ∀ g h, (V h : Matrix (Fin D) (Fin D) ℂ) * (V g : Matrix (Fin D) (Fin D) ℂ) =
       ω g h • (V (g * h) : Matrix (Fin D) (Fin D) ℂ))
-    (hab : ∀ n, a n < b n) :
+    (hr : ∀ n, S ≤ r n + 1) (hab : ∀ n, (a n).val + 2 * S ≤ (b n).val + 1) :
     ∃ L R, IsApproxEdgeFamily l (fun n ↦ normalizedMPVState A (N n))
       (fun n ↦ ballAlgebra d (a n) (r n)) (fun n ↦ ballAlgebra d (b n) (r n))
       (fun g n ↦ toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ)
         (regionOp (u g) (Finset.Icc (a n) (b n)))) ω L R := by
-  choose L hL using fun g ↦ exists_isLeftEdgeOp hA (V g : Matrix (Fin D) (Fin D) ℂ)
-  choose R hR using fun g ↦ exists_isRightEdgeOp hA (invMat (V g))
-  have hχ : ∀ g, ‖χ g‖ = 1 := fun g ↦ norm_eq_one_of_rotatePhysical_eq_smul hA (huu g) (hu g)
+  have hinj : Kraus.IsInjective (Kraus.block A S) :=
+    (Kraus.isNBlkInjective_iff_isInjective_block A S).mp hA
+  choose L hL using fun g ↦ exists_isLeftEdgeOp hinj (V g : Matrix (Fin D) (Fin D) ℂ)
+  choose R hR using fun g ↦ exists_isRightEdgeOp hinj (invMat (V g))
+  have hχ : ∀ g, ‖χ g‖ = 1 := fun g ↦
+    norm_eq_one_of_rotatePhysical_eq_smul ⟨S, hS, hA⟩ (huu g) (hu g)
+  have ha : ∀ n, (a n).val + S ≤ N n := fun n ↦ by have := hab n; have := (b n).isLt; omega
+  have hb : ∀ n, (b n).val + 1 - S + S ≤ N n := fun n ↦ by
+    have := hab n; have := (b n).isLt; omega
   refine ⟨fun g n ↦ toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ)
-      (χ g ^ (Finset.Icc (a n) (b n)).card • placeAt (X := fun _ ↦ Fin d) (a n) (L g)),
+      (χ g ^ (Finset.Icc (a n) (b n)).card •
+        placeAlong (X := fun _ ↦ Fin d) (chainWindow (a n).val (ha n)) (L g)),
     fun g n ↦ toEuclideanCLM (n := Fin (N n) → Fin d) (𝕜 := ℂ)
-      (placeAt (X := fun _ ↦ Fin d) (b n) (R g)),
+      (placeAlong (X := fun _ ↦ Fin d) (chainWindow ((b n).val + 1 - S) (hb n)) (R g)),
+    fun g n ↦ toEuclideanCLM_mem_ballAlgebra (SMulMemClass.smul_mem _
+      (placeAlong_chainWindow_mem_supportedOperators_graphBall _ (by omega)
+        (by have := hr n; omega) _)),
     fun g n ↦ toEuclideanCLM_mem_ballAlgebra
-      (SMulMemClass.smul_mem _ (placeAt_mem_supportedOperators_graphBall _ _)),
-    fun g n ↦ toEuclideanCLM_mem_ballAlgebra (placeAt_mem_supportedOperators_graphBall _ _),
+      (placeAlong_chainWindow_mem_supportedOperators_graphBall _ (by have := hr n; omega)
+        (by have := hab n; omega) _),
     fun g ↦ ⟨‖L g‖, fun n ↦ ?_⟩, fun g ↦ ⟨‖R g‖, fun n ↦ ?_⟩, fun g ↦ ?_, fun g h ↦ ?_⟩
   · rw [norm_toEuclideanCLM, norm_smul, norm_pow, hχ, one_pow, one_mul]
-    exact norm_placeAt_le (X := fun _ ↦ Fin d) _ _
+    exact norm_placeAlong_le (X := fun _ ↦ Fin d) _ _
   · rw [norm_toEuclideanCLM]
-    exact norm_placeAt_le (X := fun _ ↦ Fin d) _ _
+    exact norm_placeAlong_le (X := fun _ ↦ Fin d) _ _
   · refine ApproxEq.of_eq fun n ↦ ?_
     rw [← mul_apply_eq_comp, ← map_mul]
     refine (toEuclideanCLM_normalizedMPVState_eq_smul (c := 1) ?_).trans (one_smul _ _)
-    rw [regionOp_Icc_mulVec_mpv (hu g) (hL g) (hR g) (hab n), smul_mul_assoc, Matrix.smul_mulVec,
+    rw [regionOp_Icc_mulVec_mpv hS (hu g) (hL g) (hR g) (c := (b n).val + 1 - S)
+      (by have := hab n; omega) (by have := hab n; omega), smul_mul_assoc, Matrix.smul_mulVec,
       one_smul]
   · refine ApproxEq.of_eq fun n ↦ ?_
     rw [← map_star, ← map_mul, ← map_mul, ← mul_apply_eq_comp, ← map_mul]
     refine toEuclideanCLM_normalizedMPVState_eq_smul ?_
     rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.smul_mul, Matrix.smul_mul, smul_smul,
       Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.star_eq_conjTranspose,
-      regionOp_conj_placeAt_mul_mulVec_mpv (huu g) (hu g) (hL g) (hL h) (hL (g * h)) (hV g h)
-        (Finset.left_mem_Icc.mpr (hab n).le), smul_comm (ω g h), map_mul χ, mul_pow,
+      regionOp_conj_placeAlong_mul_mulVec_mpv (huu g) (hu g) (hL g) (hL h) (hL (g * h)) (hV g h)
+        (ha n) (fun k ↦ Finset.mem_Icc.mpr ⟨Fin.le_def.mpr (by simp),
+          Fin.le_def.mpr (by have := hab n; simp; omega)⟩), smul_comm (ω g h), map_mul χ, mul_pow,
       mul_comm (χ g ^ _)]
 
 end Sequence

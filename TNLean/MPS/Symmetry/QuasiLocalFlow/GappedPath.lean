@@ -19,10 +19,11 @@ import TNLean.MPS.Symmetry.QuasiLocalFlow.ArcEdgeFamily
 # The cohomology class along a gapped symmetric path of interactions
 
 Let `h(γ)`, `0 ≤ γ ≤ 1`, be a continuously differentiable path of two-site interactions whose
-Hamiltonians on the rings of `N ≥ 2` sites have a gap above the ground energy bounded below
-uniformly in `γ` and `N`, and commute with an on-site symmetry. If the ground spaces at the two ends
-of the path are spanned by the periodic states of two injective matrix product tensors, then the
-virtual projective representations of the two tensors have the same class in `H²(G, ℂˣ)`.
+Hamiltonians commute with an on-site symmetry and, on the rings of `N ≥ N₀` sites, have a gap above
+the ground energy bounded below uniformly in `γ` and `N`. If the ground spaces at the two ends of
+the path are, on sufficiently long rings, spanned by the periodic states of two normal matrix
+product tensors, then the virtual projective representations of the two tensors have the same class
+in `H²(G, ℂˣ)`.
 
 Nothing is assumed about the ground states between the two ends: they need not be matrix product
 states, and the ground spaces may have any dimension. The theorem of
@@ -41,9 +42,9 @@ of the path, so the theorems here assume a continuously differentiable path. See
 
 ## Main results
 
-* `MPSTensor.SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform`: the ground states at
-  the two ends are related by symmetric quasi-local unitaries.
-* `MPSTensor.SymmetricGappedInteractionPath.cohomologousTo`: the two classes in `H²(G, ℂˣ)` agree.
+* `MPSTensor.isSymmetricQuasiLocalTransform_of_gappedPath`: the ground states at the two ends are
+  related by symmetric quasi-local unitaries.
+* `MPSTensor.cohomologousTo_of_gappedPath`: the two classes in `H²(G, ℂˣ)` agree.
 
 ## References
 
@@ -94,46 +95,84 @@ variable {d D D' : ℕ}
 
 /-- A linear function times a stretched exponential becomes arbitrarily small. -/
 private theorem exists_linear_mul_stretchedExp_le (C : ℝ) {c α ε : ℝ} (hc : 0 < c) (hα : 0 < α)
-    (hε : 0 < ε) :
-    ∃ l : ℕ, (2 * (l : ℝ) + 1) * (C * Real.exp (-(c * (l : ℝ) ^ α))) ≤ ε := by
+    (hε : 0 < ε) (ℓ : ℕ) :
+    ∃ l : ℕ, ℓ ≤ l ∧ (2 * (l : ℝ) + 1) * (C * Real.exp (-(c * (l : ℝ) ^ α))) ≤ ε := by
   have hx : Filter.Tendsto (fun l : ℕ ↦ (l : ℝ) ^ α) Filter.atTop Filter.atTop :=
     (tendsto_rpow_atTop hα).comp tendsto_natCast_atTop_atTop
   have h1 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (1 / α) c hc).comp hx
   have h2 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 0 c hc).comp hx
   have h3 := ((h1.const_mul (2 * C)).add (h2.const_mul C))
   rw [mul_zero, mul_zero, add_zero] at h3
-  obtain ⟨l, hl⟩ := (h3.eventually_le_const hε).exists
-  refine ⟨l, le_trans (le_of_eq ?_) hl⟩
+  obtain ⟨l, hl, hℓ⟩ :=
+    ((h3.eventually_le_const hε).and (Filter.eventually_ge_atTop ℓ)).exists
+  refine ⟨l, hℓ, le_trans (le_of_eq ?_) hl⟩
   have h4 : ((l : ℝ) ^ α) ^ (1 / α) = l := by
     rw [← Real.rpow_mul (Nat.cast_nonneg l), mul_one_div_cancel hα.ne', Real.rpow_one]
   simp only [Function.comp_apply, h4, Real.rpow_zero, neg_mul]
   ring
 
-/-- The ground space of a gapped Hamiltonian whose lowest eigenspace is spanned by a matrix product
-state. -/
-theorem IsUniqueGroundLine.groundSpace_eq {h : MPOTensor.ChainOperator d 2} {A : MPSTensor d D}
-    (hA : IsUniqueGroundLine h A) {N : ℕ} [NeZero N] (hN : 2 ≤ N) {E δ : ℝ} (hδ : 0 ≤ δ)
-    (hg : IsGapped (Interaction.translationInvariant N h).hamiltonian E δ) :
-    ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E =
-      Submodule.span ℂ {mpvState A N} := by
-  obtain ⟨E', hE', hmin, hline⟩ := hA N hN
-  obtain ⟨ψ, hψ, hψ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hg.1
-  have h1 : E' ≤ E := by
-    have h2 : (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian := by
-      rw [← hasEigenvalue_toEuclideanLin_iff_mem_spectrum]
-      exact Module.End.hasEigenvalue_of_hasEigenvector
-        (Module.End.hasEigenvector_iff.mpr ⟨hψ, hψ0⟩)
-    simpa using hmin _ h2
-  have h3 : E' = E := by
-    rcases hg.2 _ (hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mpr hE') with h4 | h4
-    · exact_mod_cast h4
-    · have h5 : E + δ ≤ E' := by exact_mod_cast h4
-      linarith
-  subst h3
-  refine Eq.trans ?_ hline
+/-- The periodic states of `A` span the lowest eigenspace of the translation-invariant Hamiltonian
+with two-site term `h` on all sufficiently long rings. On short rings nothing is assumed: the
+Hamiltonian of the AKLT chain has four ground states on the ring of two sites. -/
+def IsEventuallyUniqueGroundLine (h : MPOTensor.ChainOperator d 2) (A : MPSTensor d D) : Prop :=
+  ∀ᶠ N : ℕ in Filter.atTop, ∀ _ : NeZero N, mpvState A N ≠ 0 ∧ ∃ E : ℝ,
+    (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian, E ≤ z.re) ∧
+      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian E =
+        Submodule.span ℂ {mpvState A N}
+
+theorem IsUniqueGroundLine.isEventuallyUniqueGroundLine {h : MPOTensor.ChainOperator d 2}
+    {A : MPSTensor d D} (hA : IsUniqueGroundLine h A) : IsEventuallyUniqueGroundLine h A := by
+  filter_upwards [Filter.eventually_ge_atTop 2] with N hN _
+  obtain ⟨E, -, hmin, hline⟩ := hA N hN
+  refine ⟨fun h0 ↦ IsUniqueGroundLine.mpv_ne_zero hN hA (congrArg WithLp.ofLp h0), E, hmin,
+    Eq.trans ?_ hline⟩
   ext φ
   rw [mem_groundSpace_iff_mulVec, LinearMap.mem_ker, ← (WithLp.ofLp_injective 2).eq_iff]
   simp [smul_mulVec, sub_eq_zero]
+
+open scoped ComplexOrder in
+/-- On the rings of `N ≥ N₀` sites let the Hamiltonian be bounded below by `e N`, and let the
+vectors of energy `e N` be the multiples of the nonzero periodic state of `A`. Then the periodic
+states of `A` span the lowest eigenspaces on long rings. -/
+theorem IsEventuallyUniqueGroundLine.of_posSemidef_sub {h : MPOTensor.ChainOperator d 2}
+    {A : MPSTensor d D} {e : ℕ → ℝ} {N₀ : ℕ}
+    (hA : ∀ (N : ℕ) [NeZero N], N₀ ≤ N → mpvState A N ≠ 0)
+    (hpos : ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
+      ((Interaction.translationInvariant N h).hamiltonian - (e N : ℂ) • 1).PosSemidef)
+    (hline : ∀ (N : ℕ) [NeZero N], N₀ ≤ N →
+      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (e N) =
+        Submodule.span ℂ {mpvState A N}) : IsEventuallyUniqueGroundLine h A := by
+  filter_upwards [Filter.eventually_ge_atTop N₀] with N hN _
+  refine ⟨hA N hN, e N, fun z hz ↦ ?_, hline N hN⟩
+  have h0 := (posSemidef_iff_isHermitian_and_spectrum_nonneg.mp (hpos N hN)).2
+  have h1 : z - e N ∈ spectrum ℂ
+      ((Interaction.translationInvariant N h).hamiltonian - (e N : ℂ) • 1) := by
+    rw [← Algebra.algebraMap_eq_smul_one, ← spectrum.sub_singleton_eq]
+    exact Set.sub_mem_sub hz rfl
+  have h2 := (Complex.le_def.mp (h0 h1)).1
+  simpa using h2
+
+/-- The ground space of a gapped Hamiltonian whose lowest eigenspace is spanned by one vector. -/
+private theorem groundSpace_eq_span_of_isGapped {n : Type*} [Fintype n] [DecidableEq n]
+    {H : Matrix n n ℂ} {ψ : EuclideanSpace ℂ n} (hψ : ψ ≠ 0) {E₀ E δ : ℝ}
+    (hmin : ∀ z ∈ spectrum ℂ H, E₀ ≤ z.re)
+    (hline : ManyBody.groundSpace H E₀ = Submodule.span ℂ {ψ}) (hδ : 0 ≤ δ)
+    (hg : IsGapped H E δ) : ManyBody.groundSpace H E = Submodule.span ℂ {ψ} := by
+  have hmem : ∀ {x : ℝ}, ManyBody.groundSpace H x ≠ ⊥ →
+      Module.End.HasEigenvalue (toEuclideanLin H) (x : ℂ) := fun hx ↦ by
+    obtain ⟨φ, hφ, hφ0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hx
+    exact Module.End.hasEigenvalue_of_hasEigenvector
+      (Module.End.hasEigenvector_iff.mpr ⟨hφ, hφ0⟩)
+  have h1 : E₀ ≤ E := by
+    simpa using hmin _ (hasEigenvalue_toEuclideanLin_iff_mem_spectrum.mp (hmem hg.1))
+  have h2 : E₀ = E := by
+    have h3 : ManyBody.groundSpace H E₀ ≠ ⊥ := by
+      rw [hline]; exact Submodule.span_singleton_eq_bot.not.mpr hψ
+    rcases hg.2 _ (hmem h3) with h4 | h4
+    · exact_mod_cast h4
+    · have h5 : E + δ ≤ E₀ := by exact_mod_cast h4
+      linarith
+  rw [← h2, hline]
 
 /-- A unitary that carries the projection onto one ground line to the projection onto another
 carries one normalized state to the other, up to a phase. -/
@@ -157,19 +196,24 @@ private theorem exists_phase_of_projection_conj {n : Type*} [Fintype n] [Decidab
   exact h3
 
 /-- **The ground states at the ends of a gapped symmetric path are related by symmetric quasi-local
-unitaries.** The path is continuously differentiable, its Hamiltonians on the rings of at least two
-sites are uniformly gapped and commute with the on-site symmetry, and the ground spaces at its ends
-are spanned by the periodic states of `A` and `B`. -/
-theorem SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform {G : Type} [Group G]
-    {u : G →* unitaryGroup (Fin d) ℂ} {h₀ h₁ : MPOTensor.ChainOperator d 2}
-    (P : SymmetricGappedInteractionPath u h₀ h₁)
-    (hP : ContDiffOn ℝ 1 P.interaction (Icc 0 1)) {A : MPSTensor d D} {B : MPSTensor d D'}
-    (hA : IsUniqueGroundLine h₀ A) (hB : IsUniqueGroundLine h₁ B) :
+unitaries.** The path of two-site interactions is continuously differentiable, its Hamiltonians
+commute with the on-site symmetry, those on the rings of at least `N₀` sites have a gap at least
+`δ`, and the ground spaces at its ends, on sufficiently long rings, are spanned by the periodic
+states of `A` and `B`. -/
+theorem isSymmetricQuasiLocalTransform_of_gappedPath {G : Type*} [Group G]
+    {u : G →* unitaryGroup (Fin d) ℂ} {h : ℝ → MPOTensor.ChainOperator d 2}
+    (hP : ContDiffOn ℝ 1 h (Icc 0 1)) (hherm : ∀ s ∈ Icc (0 : ℝ) 1, (h s).IsHermitian)
+    (hu : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (g : G) (n : ℕ) [NeZero n], 2 ≤ n →
+      Commute (Interaction.translationInvariant n (h s)).hamiltonian
+        (piKronecker fun _ : Fin n ↦ (u g : Matrix (Fin d) (Fin d) ℂ)))
+    {δ : ℝ} (hδ : 0 < δ) {N₀ : ℕ} (hgap : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (n : ℕ) [NeZero n], N₀ ≤ n →
+      ∃ E : ℝ, IsGapped (Interaction.translationInvariant n (h s)).hamiltonian E δ)
+    {A : MPSTensor d D} {B : MPSTensor d D'} (hA : IsEventuallyUniqueGroundLine (h 0) A)
+    (hB : IsEventuallyUniqueGroundLine (h 1) B) :
     IsSymmetricQuasiLocalTransform (fun g ↦ (u g : Matrix (Fin d) (Fin d) ℂ)) A B := by
-  obtain ⟨δ, hδ, hgap⟩ := P.gap
   -- a path of symmetric local operators with the same Hamiltonians
   obtain ⟨S, hS⟩ := Interaction.exists_symmetric_representative 2 (Fin d)
-  set f : ℝ → MPOTensor.ChainOperator d 2 := fun s ↦ S (P.interaction s) with hfdef
+  set f : ℝ → MPOTensor.ChainOperator d 2 := fun s ↦ S (h s) with hfdef
   have hf : ContDiffOn ℝ 1 f (Icc 0 1) :=
     ((LinearMap.toContinuousLinearMap S).restrictScalars ℝ).contDiff.comp_contDiffOn hP
   set f' : ℝ → MPOTensor.ChainOperator d 2 := derivWithin f (Icc 0 1) with hf'def
@@ -183,9 +227,10 @@ theorem SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform {G : Type}
   obtain ⟨C, c, α, hC, hc, hα, -, hflow⟩ :=
     exists_cut_spectralFlow_cycleGraph.{0, 0} hδ 2 2 (2 * c₀) (2 * c₁)
   intro ε hε ℓ
-  obtain ⟨l, hl⟩ := exists_linear_mul_stretchedExp_le C hc hα hε
+  obtain ⟨l, hℓ, hl⟩ := exists_linear_mul_stretchedExp_le C hc hα hε ℓ
   -- the ring and the ends of the arc
-  obtain ⟨M, hM⟩ : ∃ M, M = 1 + 2 * (2 * l) + ℓ := ⟨_, rfl⟩
+  obtain ⟨N₁, hN₁⟩ := Filter.eventually_atTop.mp (hA.and hB)
+  obtain ⟨M, hM⟩ : ∃ M, M = 1 + 2 * (2 * l) + ℓ + N₀ + N₁ := ⟨_, rfl⟩
   obtain ⟨N, hNM⟩ : ∃ N, N = 2 * M := ⟨_, rfl⟩
   have hN : 2 ≤ N := by omega
   have : NeZero N := ⟨by omega⟩
@@ -196,12 +241,12 @@ theorem SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform {G : Type}
   set Φ := fun s ↦ Interaction.translationInvariant N (f s)
   set Φ' := fun s ↦ Interaction.translationInvariant N (f' s)
   have hHam (s : ℝ) : (Φ s).hamiltonian =
-      (Interaction.translationInvariant N (P.interaction s)).hamiltonian := (hS _).1 N
+      (Interaction.translationInvariant N (h s)).hamiltonian := (hS _).1 N
   have hHerm (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (i) : ((Φ s).term i).IsHermitian :=
-    Interaction.isHermitian_translationInvariant_term ((hS _).2.1 (P.hermitian s hs)) i
+    Interaction.isHermitian_translationInvariant_term ((hS _).2.1 (hherm s hs)) i
   have hHermH (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : (Φ s).hamiltonian.IsHermitian :=
     Interaction.isHermitian_hamiltonian (hHerm s hs)
-  choose! E hE using fun s hs ↦ hgap s hs N hN
+  choose! E hE using fun s hs ↦ hgap s hs N (by omega)
   have hE' (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) : IsGapped (Φ s).hamiltonian (E s) δ := by
     rw [hHam]; exact hE s hs
   have hterm (i : Fin N) (g : ℝ → MPOTensor.ChainOperator d 2) (hg : ContinuousOn g (Icc 0 1)) :
@@ -230,24 +275,18 @@ theorem SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform {G : Type}
     (by omega) (by omega)
   obtain ⟨⟨hUIu, hUCu, hK₁u, hK₂u⟩, ⟨hUIs, hUCs, hK₁s, hK₂s⟩, herr, hconj⟩ := hfac 1 h1
   -- the ground states at the ends
-  have hspanA := IsUniqueGroundLine.groundSpace_eq hA hN hδ.le (P.interaction_zero ▸ hE 0 h0)
-  have hspanB := IsUniqueGroundLine.groundSpace_eq hB hN hδ.le (P.interaction_one ▸ hE 1 h1)
-  have hAne : mpvState A N ≠ 0 := by
-    intro h0'
-    rw [h0', Submodule.span_zero_singleton] at hspanA
-    exact (P.interaction_zero ▸ hE 0 h0).1 hspanA
-  have hBne : mpvState B N ≠ 0 := by
-    intro h0'
-    rw [h0', Submodule.span_zero_singleton] at hspanB
-    exact (P.interaction_one ▸ hE 1 h1).1 hspanB
+  obtain ⟨⟨hAne, EA, hEA, hlineA⟩, hBne, EB, hEB, hlineB⟩ :=
+    (hN₁ N (by omega)).imp (fun h ↦ h ‹_›) fun h ↦ h ‹_›
+  have hspanA := groundSpace_eq_span_of_isGapped hAne hEA hlineA hδ.le (hE 0 h0)
+  have hspanB := groundSpace_eq_span_of_isGapped hBne hEB hlineB hδ.le (hE 1 h1)
   obtain ⟨θ, hθ, hUθ⟩ := exists_phase_of_projection_conj (hU 1 h1).1 (hU 1 h1).2.1
     (norm_normalizedMPVState hAne) (norm_normalizedMPVState hBne)
     ((groundProjection_mulVec_eq_self_iff (hHermH 0 h0)).mpr (by
-      rw [hHam, P.interaction_zero, hspanA]
+      rw [hHam, hspanA]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)))
     (fun v hv ↦ by
       have h2 := (groundProjection_mulVec_eq_self_iff (hHermH 1 h1)).mp hv
-      rw [hHam, P.interaction_one, hspanB] at h2
+      rw [hHam, hspanB] at h2
       obtain ⟨z, hz⟩ := Submodule.mem_span_singleton.mp h2
       refine Submodule.mem_span_singleton.mpr ⟨z * ‖mpvState B N‖, ?_⟩
       rw [normalizedMPVState, smul_smul, mul_assoc, mul_inv_cancel₀, mul_one, hz]
@@ -275,16 +314,16 @@ theorem SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform {G : Type}
       exact mul_le_mul_of_nonneg_right (hball x) (by positivity)
   -- the symmetry of the terms
   have hsymmH (s : ℝ) (hs : s ∈ Icc (0 : ℝ) 1) (g : G) (n : ℕ) [NeZero n] :
-      Commute (Interaction.translationInvariant n (P.interaction s)).hamiltonian
+      Commute (Interaction.translationInvariant n (h s)).hamiltonian
         (piKronecker fun _ : Fin n ↦ (u g : Matrix (Fin d) (Fin d) ℂ)) := by
     by_cases hn : 2 ≤ n
-    · exact P.symmetric s hs g n hn
+    · exact hu s hs g n hn
     · rw [Interaction.hamiltonian_translationInvariant_of_not_le _ hn]
       exact Commute.zero_left _
   have hcomm (g : G) := hsymm (fun _ ↦ (u g : Matrix (Fin d) (Fin d) ℂ)) (fun _ ↦ (u g).property)
     (fun s hs i ↦ Interaction.piKronecker_mul_translationInvariant_term
       ((hS _).2.2 _ (u g).property fun n _ ↦ hsymmH s hs g n).symm.eq i) 1 h1
-  refine ⟨N, a, b, l, 2 * l, UI 1, UC 1, K₁ 1, K₂ 1, θ, hab, hba, by omega,
+  refine ⟨N, a, b, l, 2 * l, UI 1, UC 1, K₁ 1, K₂ 1, θ, hab, hba, hℓ, by omega,
     ⟨hUIs, hUCs, hK₁s, hK₂s, hUIu, hUCu, hK₁u, hK₂u, fun g ↦ (hcomm g).1.symm,
       fun g ↦ (hcomm g).2.1.symm, hquasi a, hquasi b⟩, hθ, ?_⟩
   rw [← hUθ, ← LinearMap.sub_apply, ← map_sub]
@@ -293,22 +332,27 @@ theorem SymmetricGappedInteractionPath.isSymmetricQuasiLocalTransform {G : Type}
   exact herr.trans hsmall
 
 open groupCohomology ScalarCohomology in
-/-- **The class in `H²(G, ℂˣ)` is constant along a gapped symmetric path.** Let `P` be a
-continuously differentiable path of two-site interactions whose Hamiltonians on the rings of at
-least two sites are uniformly gapped and commute with the on-site symmetry `u`. Let the ground
-spaces at its two ends be spanned by the periodic states of injective tensors `A` and `B`, on which
-the symmetry acts up to characters through the projective representations `ρ` and `ρ'`. Then the
-factor systems of `ρ` and `ρ'` have the same class.
+/-- **The class in `H²(G, ℂˣ)` is constant along a gapped symmetric path.** Let `h` be a
+continuously differentiable path of two-site interactions whose Hamiltonians commute with the
+on-site symmetry `u` and, on the rings of at least `N₀` sites, have a gap at least `δ > 0`. Let the
+ground spaces at its two ends, on sufficiently long rings, be spanned by the periodic states of
+normal tensors `A` and `B`, on which the symmetry acts up to characters through the projective
+representations `ρ` and `ρ'`. Then the factor systems of `ρ` and `ρ'` have the same class.
 
-There is no assumption on the ground states inside the path. This is the invariance of
-arXiv:1010.3732, Section II.F, for paths of interactions in the sense of Section II.C, without the
-matrix product form of the ground states along the path. -/
-theorem SymmetricGappedInteractionPath.cohomologousTo {G : Type} [Group G]
-    {u : G →* unitaryGroup (Fin d) ℂ} {h₀ h₁ : MPOTensor.ChainOperator d 2}
-    (P : SymmetricGappedInteractionPath u h₀ h₁)
-    (hP : ContDiffOn ℝ 1 P.interaction (Icc 0 1)) {A : MPSTensor d D} {B : MPSTensor d D'}
-    (hA : IsUniqueGroundLine h₀ A) (hB : IsUniqueGroundLine h₁ B)
-    (hAinj : Kraus.IsInjective A) (hBinj : Kraus.IsInjective B) (hD : 0 < D) (hD' : 0 < D')
+There is no assumption on the ground states inside the path, and none on the Hamiltonians on short
+rings. This is the invariance of arXiv:1010.3732, Section II.F, for paths of interactions in the
+sense of Section II.C, without the matrix product form of the ground states along the path. -/
+theorem cohomologousTo_of_gappedPath {G : Type} [Group G]
+    {u : G →* unitaryGroup (Fin d) ℂ} {h : ℝ → MPOTensor.ChainOperator d 2}
+    (hP : ContDiffOn ℝ 1 h (Icc 0 1)) (hherm : ∀ s ∈ Icc (0 : ℝ) 1, (h s).IsHermitian)
+    (hu : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (g : G) (n : ℕ) [NeZero n], 2 ≤ n →
+      Commute (Interaction.translationInvariant n (h s)).hamiltonian
+        (piKronecker fun _ : Fin n ↦ (u g : Matrix (Fin d) (Fin d) ℂ)))
+    {δ : ℝ} (hδ : 0 < δ) {N₀ : ℕ} (hgap : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (n : ℕ) [NeZero n], N₀ ≤ n →
+      ∃ E : ℝ, IsGapped (Interaction.translationInvariant n (h s)).hamiltonian E δ)
+    {A : MPSTensor d D} {B : MPSTensor d D'} (hA : IsEventuallyUniqueGroundLine (h 0) A)
+    (hB : IsEventuallyUniqueGroundLine (h 1) B)
+    (hAn : Kraus.IsNormal A) (hBn : Kraus.IsNormal B) (hD : 0 < D) (hD' : 0 < D')
     {χ χ' : G →* ℂ} {ω ω' : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)
     (ρ' : ProjectiveRepresentation (D := D') ω')
     (hρ : ∀ g i, twistedTensor A ((unitaryGroup (Fin d) ℂ).subtype.comp u) g i =
@@ -319,8 +363,32 @@ theorem SymmetricGappedInteractionPath.cohomologousTo {G : Type} [Group G]
         (((ρ'.X g⁻¹)⁻¹ : GL (Fin D') ℂ) : Matrix (Fin D') (Fin D') ℂ))) :
     H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) =
       H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ' hD')) :=
-  IsSymmetricQuasiLocalTransform.cohomologousTo hAinj hBinj hD hD'
+  IsSymmetricQuasiLocalTransform.cohomologousTo hAn hBn hD hD'
     (u := (unitaryGroup (Fin d) ℂ).subtype.comp u) (fun g ↦ (u g).property) hρ hρ'
-    (P.isSymmetricQuasiLocalTransform hP hA hB)
+    (isSymmetricQuasiLocalTransform_of_gappedPath hP hherm hu hδ hgap hA hB)
+
+open groupCohomology ScalarCohomology in
+/-- The class in `H²(G, ℂˣ)` is constant along a differentiable symmetric gapped path in the sense
+of arXiv:1010.3732, Section II.C, with a uniform gap on the rings of at least two sites. -/
+theorem SymmetricGappedInteractionPath.cohomologousTo {G : Type} [Group G]
+    {u : G →* unitaryGroup (Fin d) ℂ} {h₀ h₁ : MPOTensor.ChainOperator d 2}
+    (P : SymmetricGappedInteractionPath u h₀ h₁)
+    (hP : ContDiffOn ℝ 1 P.interaction (Icc 0 1)) {A : MPSTensor d D} {B : MPSTensor d D'}
+    (hA : IsEventuallyUniqueGroundLine h₀ A) (hB : IsEventuallyUniqueGroundLine h₁ B)
+    (hAn : Kraus.IsNormal A) (hBn : Kraus.IsNormal B) (hD : 0 < D) (hD' : 0 < D')
+    {χ χ' : G →* ℂ} {ω ω' : ScalarCocycle G} (ρ : ProjectiveRepresentation (D := D) ω)
+    (ρ' : ProjectiveRepresentation (D := D') ω')
+    (hρ : ∀ g i, twistedTensor A ((unitaryGroup (Fin d) ℂ).subtype.comp u) g i =
+      χ g • ((ρ.X g⁻¹ : Matrix (Fin D) (Fin D) ℂ) * A i *
+        (((ρ.X g⁻¹)⁻¹ : GL (Fin D) ℂ) : Matrix (Fin D) (Fin D) ℂ)))
+    (hρ' : ∀ g i, twistedTensor B ((unitaryGroup (Fin d) ℂ).subtype.comp u) g i =
+      χ' g • ((ρ'.X g⁻¹ : Matrix (Fin D') (Fin D') ℂ) * B i *
+        (((ρ'.X g⁻¹)⁻¹ : GL (Fin D') ℂ) : Matrix (Fin D') (Fin D') ℂ))) :
+    H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ hD)) =
+      H2π _ (cocyclesOfIsMulCocycle₂ (ScalarCocycle.isMulCocycle₂_of_projRep ρ' hD')) :=
+  cohomologousTo_of_gappedPath hP P.hermitian
+    (fun s hs g n _ hn ↦ P.symmetric s hs g n hn) P.gap.choose_spec.1
+    (fun s hs n _ hn ↦ P.gap.choose_spec.2 s hs n hn) (P.interaction_zero.symm ▸ hA)
+    (P.interaction_one.symm ▸ hB) hAn hBn hD hD' ρ ρ' hρ hρ'
 
 end MPSTensor
