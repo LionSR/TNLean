@@ -9,9 +9,7 @@
     \tndeclare{F_R,F_{V\setminus R}}{matrix, blue}
     \tndeclare{\xi}{matrix, yellow}
 \end{tntensors}
-This subsection collects the finite-dimensional linear-algebra and tensor-product
-lemmas used to lift local orthogonal projectors and transport commutation relations
-through rectangular product site maps onto a finite site set $V$ with local
+Let $V$ be a finite site set with local
 coordinate spaces $\C^{X_v}$ and regular invariant projectors $E_v$ on
 $\C^{G^{\operatorname{Inc}(v)}}$.
 
@@ -75,20 +73,14 @@ $\C^{G^{\operatorname{Inc}(v)}}$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:peps_coordinate_projector,thm:peps_projection_range_unique}
-    Self-adjointness $\Pi_S^*=\Pi_S$ and idempotence $\Pi_S^2=\Pi_S$ follow
-    from Definition~\ref{def:peps_coordinate_projector}, as do the
-    identification with the orthogonal projection on $\ell^2(I)$ and its
-    coordinate conjugate on $\C^I$. Any vector orthogonal to $S$ lies in the
-    kernel of the $\ell^2(I)$ orthogonal projection, so $\Pi_S\xi=0$; for
-    $S_1\perp S_2$ and every $\xi\in\C^I$, we have
-    $\Pi_{S_2}\xi\in\operatorname{ran}\Pi_{S_2}=S_2\subseteq S_1^\perp$, hence
-    $\Pi_{S_1}(\Pi_{S_2}\xi)=0$ and therefore $\Pi_{S_1}\Pi_{S_2}=0$. Matrix
-    idempotence passes directly to the linear endomorphism on $\C^I$, while
-    orthogonal decomposition on $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$.
-    Finally, an endomorphism of $\C^I$ whose $\ell^2(I)$ conjugate is a
+    The first two identities and the identification with the orthogonal projection on $\ell^2(I)$ are part of
+    Definition~\ref{def:peps_coordinate_projector}. A vector orthogonal to $S$ lies in the
+    kernel of this projection; for $S_1\perp S_2$ the range $S_2$ of $\Pi_{S_2}$ lies in $S_1^\perp$, hence
+    $\Pi_{S_1}\Pi_{S_2}=0$. The
+    orthogonal decomposition of $\ell^2(I)$ gives $\Pi_S=\Id-P_{S^\perp}$.
+    An endomorphism whose $\ell^2(I)$ conjugate is a
     symmetric projection has a self-adjoint idempotent coordinate matrix; if
-    its range is $S$, then Lemma~\ref{thm:peps_projection_range_unique}
-    identifies that matrix with $\Pi_S$.
+    its range is $S$, this is $\Pi_S$ by Lemma~\ref{thm:peps_projection_range_unique}.
 \end{proof}
 
 \begin{definition}[Extension of regional operators]%
@@ -100,17 +92,13 @@ $\C^{G^{\operatorname{Inc}(v)}}$.
     For finite coordinate sets $X_v$, put $X_R=\prod_{v\in R}X_v$,
     $\mathcal H_R=\C^{X_R}$, and write $(\alpha,\tau)\in X_R\times X_{V\setminus R}$.
     For $K\in\End(\mathcal H_R)$, define $\widehat K_R=K\otimes I_{V\setminus R}$ by
-    $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$,
-    and for $R\subseteq U$, its extension inside $U$ by $K\otimes I_{U\setminus R}$. With the region on the upper
-    line and its complement on the lower one,
     \begin{tnmath}
-        \[ \widehat K_R((\alpha,\tau),(\beta,\rho)) = \tn{ K : left=\alpha, right=\beta \\ I : matrix, gray, left=\tau, right=\rho }\,. \]
+        \[ \widehat K_R((\alpha,\tau),(\beta,\rho)) = \tn{ K : left=\alpha, right=\beta \\ - : left=\tau, right=\rho }\,, \]
     \end{tnmath}
+    and for $R\subseteq U$, its extension inside $U$ by $K\otimes I_{U\setminus R}$.
 \end{definition}
 
-In the following statement and proof, $X$ denotes the region $R$ of
-Definition~\ref{def:peps_regional_operator_extension}, matching the patch
-notation below.
+In the next lemma the region is $X$, as in the patch notation below.
 
 % Supporting coordinate identities for the identity-extension and
 % partial-trace conventions of 03-patches.tex, lines 80--99, commit
@@ -133,46 +121,27 @@ notation below.
     relabelling, so $E_X\ket{(y_v)_{v\in X}}=
         \ket{(e_v(y_v))_{v\in X}}$.
     For every complex matrix $K$ on $\mathcal H_X$ and every
-    $\xi\in\mathcal H_V$,
-    \begin{align}
-        E_V\widehat K_XE_V^*
-         & =\widehat{E_XKE_X^*}_X,
-        \label{eq:peps_lift_basis_relabelling} \\
-        E_X\operatorname{Tr}_{V\setminus X}
-        \ketbra{\xi}{\xi}E_X^*
-         & =\operatorname{Tr}_{V\setminus X}
-        \ketbra{E_V\xi}{E_V\xi}.
-        \label{eq:peps_marginal_basis_relabelling}
-    \end{align}
-    The extension on the right of~(\ref{eq:peps_lift_basis_relabelling})
-    uses the relabelled bases; equivalently,
-    \[
-        E_V(\widehat K_X\xi)=\widehat{E_XKE_X^*}_XE_V\xi.
-    \]
-    No Hermiticity or normalization is required; the identities include
-    empty regions, empty alphabets, and empty site sets.
-
-    Put $C=V\setminus X$ and $K'=E_XKE_X^*$, and write $I'_C$ for the identity
-    in the relabelled complementary basis. In product coordinates
-    $E_V=E_X\otimes E_C$, and (\ref{eq:peps_lift_basis_relabelling}) is the
-    following equality.
+    $\xi\in\mathcal H_V$, with $C=V\setminus X$ and $K'=E_XKE_X^*$,
     \begin{tnmath}
-        \[ \tn{ E_X : left=i & K & E_X^* : right=j \\ E_C : left=\alpha & I_C & E_C^* : right=\beta }
-            = \tn{ K' : left=i, right=j \\ I'_C : left=\alpha, right=\beta } \]
+        \begin{gather}
+            E_V\widehat K_XE_V^* = \tn{ E_X : left=X & K & E_X^* \\ E_C : left=C & - & E_C^* }
+            = \tn{ K' : left=X \\ - : left=C } = \widehat{K'}_X, \label{eq:peps_lift_basis_relabelling} \\
+            E_X\operatorname{Tr}_{C}\ketbra{\xi}{\xi}E_X^*
+            =\operatorname{Tr}_{C}\ketbra{E_V\xi}{E_V\xi}. \label{eq:peps_marginal_basis_relabelling}
+        \end{gather}
     \end{tnmath}
-    The upper and lower lines carry the region and its complement; both sides
-    represent the same operator after a change of coordinate labels.
+    The extension on the right of~(\ref{eq:peps_lift_basis_relabelling})
+    uses the relabelled bases; equivalently, $E_V(\widehat K_X\xi)=\widehat{K'}_XE_V\xi$.
+    Regions, alphabets and site sets may be empty.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:peps_regional_operator_extension}
-    Since $E_V=E_X\otimes E_C$,
-    $(E_X\otimes E_C)(K\otimes I_C)(E_X^*\otimes E_C^*)=(E_XKE_X^*)\otimes I'_C$,
-    giving (\ref{eq:peps_lift_basis_relabelling}). In the partial trace,
-    $E_C$ permutes the summed index on $C$ while $E_X$ relabels the retained
-    indices on $X$: with $\xi$ written as a matrix whose rows belong to $X$ and columns to~$C$,
+    $E_V=E_X\otimes E_C$ and $E_CE_C^*=\Id$ give (\ref{eq:peps_lift_basis_relabelling}). In the partial trace,
+    $E_C$ permutes the summed index on $C$: with $\xi$ written as a matrix from $C$ to $X$,
     \begin{tnmath}
-        \[ \tn{ E_X & \xi & E_C^{\mathsf T} & \overline{E_C} & \xi^* & E_X^* } = \tn{ E_X & \xi & \xi^* & E_X^* }\,, \]
+        \[ \tn[gap=1]{ E_X : left=X & \xi & E_C^{\mathsf T} & \overline{E_C} & \xi^* & E_X^* : right=X \\ C : above \wire E_C^{\mathsf T}, \overline{E_C} }
+            = \tn[gap=1]{ E_X : left=X & \xi & \xi^* & E_X^* : right=X \\ C : above \wire \xi, \xi^* }\,, \]
     \end{tnmath}
     giving (\ref{eq:peps_marginal_basis_relabelling}) for the same vector $\xi$ under the
     \href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/Polynomial-PEPS-approximation-of-gapped-square-grid-ground-states-September-24-2026/build/sections/03-patches.tex\#L80-L99}{identity-extension and partial-trace conventions}
@@ -204,8 +173,7 @@ notation below.
     $\widehat L_S$ are extensions from $R\cup S$.
 \end{lemma}
 \begin{proof}\leanok
-    In Definition~\ref{def:peps_regional_operator_extension}, summing
-    $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$
+    In $\widehat K_R((\alpha,\tau),(\beta,\rho))=K(\alpha,\beta)\delta_{\tau,\rho}$ the sum
     over intermediate coordinates leaves a single $\tau$-slice, and for
     $R\subseteq U$ we have $\delta_{\tau|_{U\setminus R},\rho|_{U\setminus R}}
         \delta_{\tau|_{V\setminus U},\rho|_{V\setminus U}}=\delta_{\tau,\rho}$.
@@ -234,8 +202,7 @@ notation below.
         =\|K\|^2\|\xi\|^2.
         \notag
     \end{align}
-    Taking square roots gives $\|\widehat K_R\xi\|\le\|K\|\,\|\xi\|$, and
-    linearity of $K\mapsto\widehat K_R$ in finite dimensions gives continuity.
+    Linearity of $K\mapsto\widehat K_R$ in finite dimensions gives continuity.
 \end{proof}
 
 \begin{lemma}[Product maps and complementary cancellation]%
@@ -253,10 +220,10 @@ notation below.
         \widehat K_RF_V & =(KF_R)\otimes F_{V\setminus R}.
         \label{eq:peps_product_split}
     \end{align}
-    Thus $HF_R=F_RK\Longrightarrow\widehat H_RF_V=F_V\widehat K_R$:
+    Thus $HF_R=F_RK$ implies $\widehat H_RF_V=F_V\widehat K_R$:
     \begin{tnmath}
         \[ \tn{ H & F_R } = \tn{ F_R & K } \quad\Longrightarrow\quad
-            \tn{ H & F_R \\ - & F_{V\setminus R} } = \tn{ F_R & K \\ F_{V\setminus R} & - } \]
+            \tn{ H & F_R \\ - & F_{V\setminus R} } = \tn{ F_R & K \\ F_{V\setminus R} & - }\,. \]
     \end{tnmath}
     If $L\ne0$, then $M\otimes L=0\iff M=0$; hence if $F_{V\setminus R}\ne0$,
     $\widehat K_RF_V=0\iff KF_R=0$ (so $\widehat K_RF_V=0$ and $KF_R=K$ imply
