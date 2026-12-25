@@ -6,12 +6,14 @@ Authors: TNLean contributors
 module
 
 public import TNLean.MPS.Examples.AKLT.AKLTPolynomialHamiltonian
-public import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
 public import TNLean.MPS.Symmetry.QuasiLocalFlow.GappedPath
+public import TNLean.MPS.Symmetry.QuasiLocalFlow.ProductStatePreparation
 import QICLean.ManyBody.Hamiltonian.LocalTermTranslates
 import QICLean.ManyBody.Hamiltonian.SymmetricRepresentative
 import TNLean.MPS.Examples.AKLT.AKLTParentHamiltonian
+import TNLean.MPS.Examples.AKLT.AKLTSymmetricPhase
 import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
+import TNLean.MPS.ParentHamiltonian.ParentInteraction.Transport
 
 /-!
 # The gap closes between the AKLT chain and the large-`D` chain
@@ -19,9 +21,9 @@ import TNLean.MPS.ParentHamiltonian.Deformation.ParentHamiltonianSymmetry
 The Hamiltonian `∑ᵢ (Sᶻᵢ)²` of a ring of spins one has a unique ground state, the product state in
 which every spin has `Sᶻ = 0`, with a gap `1`. The AKLT Hamiltonian has a unique ground state and a
 gap as well. Both are invariant under the `π`-rotations of the spins about two orthogonal axes, but
-the classes of their ground states in `H²(ℤ₂ × ℤ₂, ℂˣ)` differ. Hence no continuously differentiable
-path of two-site interactions whose Hamiltonians commute with the two rotations joins them with a
-gap that is bounded below uniformly on long rings. In particular the gap closes along
+the classes of their ground states in `H²(ℤ₂ × ℤ₂, ℂˣ)` differ. Hence no continuous path of
+two-site interactions whose Hamiltonians commute with the two rotations joins them with a gap that
+is bounded below uniformly on long rings. In particular the gap closes along
 `H_s = s ∑ᵢ (𝐒ᵢ·𝐒ᵢ₊₁ + (𝐒ᵢ·𝐒ᵢ₊₁)² / 3) + (1 - s) ∑ᵢ (Sᶻᵢ)²`, `0 ≤ s ≤ 1`.
 
 The existence of a phase transition along `H_s` is due to Tasaki, arXiv:1804.04337, who works with
@@ -51,8 +53,8 @@ namespace MPSTensor
 
 /-! ### The gap closes on every symmetric path to a product state -/
 
-/-- **The gap closes between the AKLT state and a product state.** Let `h` be a continuously
-differentiable path of Hermitian two-site interactions of spins one whose Hamiltonians on the rings
+/-- **The gap closes between the AKLT state and a product state.** Let `h` be a continuous
+path of Hermitian two-site interactions of spins one whose Hamiltonians on the rings
 commute with the `π`-rotations about two orthogonal axes. Let the ground spaces on long rings be
 spanned by the AKLT state at one end, and at the other end by the product state of a vector `v`
 that is an eigenvector of the rotations. Then for every `δ > 0` and every `N₀` there are a point of
@@ -60,7 +62,7 @@ the path and a ring of at least `N₀` sites on which the Hamiltonian has no gap
 eigenvalue: no gap is uniform in the point of the path and the length. The point may depend on
 `N₀`. -/
 theorem aklt_exists_not_isGapped_of_path {h : ℝ → MPOTensor.ChainOperator 3 2}
-    (hh : ContDiffOn ℝ 1 h (Icc 0 1)) (hherm : ∀ s ∈ Icc (0 : ℝ) 1, (h s).IsHermitian)
+    (hh : ContinuousOn h (Icc 0 1)) (hherm : ∀ s ∈ Icc (0 : ℝ) 1, (h s).IsHermitian)
     (hsymm : ∀ s ∈ Icc (0 : ℝ) 1, ∀ (g : Multiplicative (ZMod 2 × ZMod 2)) (N : ℕ) [NeZero N],
       2 ≤ N → Commute (Interaction.translationInvariant N (h s)).hamiltonian
         (piKronecker fun _ : Fin N ↦ akltZ2Z2Action g))
@@ -294,9 +296,7 @@ theorem exists_not_isGapped_akltLargeDHamiltonian {δ : ℝ} (hδ : 0 < δ) (N�
       (funext fun i ↦ by by_cases hi : i = 0 <;> simp [hi]))
   obtain ⟨s, hs, N, _, hN, h⟩ := aklt_exists_not_isGapped_of_path (h := akltLargeDInteraction)
     (v := EuclideanSpace.single 0 1)
-    (((Complex.ofRealCLM.contDiff.smul contDiff_const).add
-      ((Complex.ofRealCLM.contDiff.comp (contDiff_const.sub contDiff_id)).smul
-        contDiff_const)).contDiffOn)
+    (by unfold akltLargeDInteraction; fun_prop)
     (fun s _ ↦ (hAKLT.smul (Complex.conj_ofReal s)).add (hD.smul (Complex.conj_ofReal _)))
     (fun s _ g N _ _ ↦ hamiltonian_translationInvariant_commute_blockKron (akltZ2Z2Action g) _
       (((commute_akltBondTerm g).smul_left _).add_left ((commute_largeDInteraction g).smul_left _)))

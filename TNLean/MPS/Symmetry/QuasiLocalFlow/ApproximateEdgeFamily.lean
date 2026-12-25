@@ -37,6 +37,7 @@ systems with errors is this library's own.
 
 * `IsClusteringFamily.exists_approxEq_smul`: approximate edge operators at one end are unique up
   to a nonzero scalar.
+* `IsApproxEdgeFamily.factor_mul_eq`: the factor system is a 2-cocycle.
 * `IsApproxEdgeFamily.exists_factor_eq`: two families have cohomologous factor systems.
 
 ## References
@@ -266,6 +267,59 @@ theorem mono {l' : Filter ι} (hl : l' ≤ l) (h : IsApproxEdgeFamily l φ S₁ 
   apply_approxEq g := (h.apply_approxEq g).mono hl
   mul_approxEq g g' := (h.mul_approxEq g g').mono hl
 
+/-- Conjugation by the symmetry of an operator `T` of the first algebra, applied to `L g R g φ`. -/
+private theorem apply_conj_approxEq (hφ : IsClusteringFamily l φ S₁ S₂)
+    (hu : ∀ g n, u g n ∈ unitary (H n →L[ℂ] H n))
+    (huS : ∀ g n, ∀ P ∈ S₁ n, u g n * P * star (u g n) ∈ S₁ n)
+    (h : IsApproxEdgeFamily l φ S₁ S₂ u ω L R) {T : ∀ n, H n →L[ℂ] H n} (hT : ∀ n, T n ∈ S₁ n)
+    {C : ℝ} (nT : ∀ n, ‖T n‖ ≤ C) (g : G) :
+    ApproxEq l (fun n ↦ u g n (T n (φ n)))
+      fun n ↦ R g n ((u g n * T n * star (u g n)) (L g n (φ n))) := by
+  have hnu : ∀ {v : ∀ n, H n →L[ℂ] H n}, (∀ n, v n ∈ unitary (H n →L[ℂ] H n)) → ∀ n, ‖v n‖ ≤ 1 :=
+    fun hv n ↦ ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun x ↦ by
+      rw [ContinuousLinearMap.norm_map_of_mem_unitary (hv n), one_mul]
+  have nconj : ∀ n, ‖u g n * T n * star (u g n)‖ ≤ C := fun n ↦ by
+    have hC : 0 ≤ C := (norm_nonneg _).trans (nT n)
+    calc _ ≤ ‖u g n‖ * ‖T n‖ * ‖star (u g n)‖ :=
+          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
+      _ ≤ 1 * C * 1 := mul_le_mul (mul_le_mul (hnu (hu g) n) (nT n) (norm_nonneg _) zero_le_one)
+          (hnu (fun n ↦ Unitary.star_mem (hu g n)) n) (norm_nonneg _) (by linarith)
+      _ = C := by ring
+  refine ((ApproxEq.of_eq fun n ↦ ?_).trans ((h.apply_approxEq g).map nconj)).trans
+    (ApproxEq.of_eq fun n ↦ ?_)
+  · have := congrArg (fun S : H n →L[ℂ] H n ↦ u g n (T n (S (φ n))))
+      (Unitary.mem_iff.mp (hu g n)).1
+    simpa using this.symm
+  · have := hφ.commute n _ (mul_mem (huS g n _ (hT n)) (h.left_mem g n)) _ (h.right_mem g n)
+    simpa only [mul_apply_eq_comp] using congrArg (· (φ n)) this.eq
+
+/-- The vectors `R g L k φ` do not tend to zero. -/
+private theorem eq_of_smul_approxEq [l.NeBot] (hφ : IsClusteringFamily l φ S₁ S₂)
+    (hu : ∀ g n, u g n ∈ unitary (H n →L[ℂ] H n)) (h : IsApproxEdgeFamily l φ S₁ S₂ u ω L R)
+    (g k : G) {x y : ℂ} (hxy : ApproxEq l (fun n ↦ x • R g n (L k n (φ n)))
+      fun n ↦ y • R g n (L k n (φ n))) : x = y := by
+  have bound : ∀ g, ∃ C : ℝ, 0 < C ∧ (∀ n, ‖L g n‖ ≤ C) ∧ ∀ n, ‖R g n‖ ≤ C := fun g ↦ by
+    obtain ⟨C, hC⟩ := h.norm_left_le g
+    obtain ⟨C', hC'⟩ := h.norm_right_le g
+    refine ⟨max 1 (max C C'), lt_max_of_lt_left one_pos, fun n ↦ (hC n).trans ?_,
+      fun n ↦ (hC' n).trans ?_⟩ <;> simp
+  have hw : ∀ g n, ‖u g n (φ n)‖ = 1 := fun g n ↦
+    (ContinuousLinearMap.norm_map_of_mem_unitary (hu g n) _).trans (hφ.norm_eq_one n)
+  obtain ⟨C, hC, hL, hR⟩ := bound g
+  obtain ⟨C', hC', hL', hR'⟩ := bound k
+  obtain ⟨m, hm, -, hmR⟩ := hφ.exists_eventually_lt_norm (hw g) (h.left_mem g) (h.right_mem g)
+    hC hL hR (h.apply_approxEq g)
+  obtain ⟨m', hm', hmL, -⟩ := hφ.exists_eventually_lt_norm (hw k) (h.left_mem k) (h.right_mem k)
+    hC' hL' hR' (h.apply_approxEq k)
+  obtain ⟨m'', hm'', hlow⟩ := hφ.exists_eventually_lt_norm_mul (h.left_mem k)
+    (h.right_mem g) (C := max C' C) (fun n ↦ (hL' n).trans (le_max_left _ _))
+    (fun n ↦ (hR n).trans (le_max_right _ _)) hm' hm hmL hmR
+  by_contra hne
+  have hpos : 0 < ‖x - y‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
+  obtain ⟨n, h1, h2⟩ := (hlow.and (hxy.eventually (gt_mem_nhds (mul_pos hpos hm'')))).exists
+  rw [← sub_smul, norm_smul] at h2
+  exact absurd h2 (not_lt.mpr (mul_le_mul_of_nonneg_left h1.le (norm_nonneg _)))
+
 /-- **The factor system of approximate edge operators is unique up to a coboundary.** -/
 theorem exists_factor_eq [l.NeBot] (hφ : IsClusteringFamily l φ S₁ S₂)
     (hu : ∀ g n, u g n ∈ unitary (H n →L[ℂ] H n))
@@ -282,86 +336,82 @@ theorem exists_factor_eq [l.NeBot] (hφ : IsClusteringFamily l φ S₁ S₂)
   choose CR hCR using h.norm_right_le
   choose CL' hCL' using h'.norm_left_le
   choose CR' hCR' using h'.norm_right_le
-  have hstar : ∀ g n, star (u g n) * u g n = 1 := fun g n ↦ (Unitary.mem_iff.mp (hu g n)).1
   have hiso : ∀ g n (v : H n), ‖u g n v‖ = ‖v‖ := fun g n v ↦
     ContinuousLinearMap.norm_map_of_mem_unitary (hu g n) v
   have hnu : ∀ g n, ‖u g n‖ ≤ 1 := fun g n ↦
     ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by rw [hiso, one_mul]
-  have hnu' : ∀ g n, ‖star (u g n)‖ ≤ 1 := fun g n ↦ by
-    rw [ContinuousLinearMap.star_eq_adjoint, LinearIsometryEquiv.norm_map]; exact hnu g n
-  -- a common bound for the operators of each element of the group
-  obtain ⟨C, hC1, hL, hR, hL', hR'⟩ : ∃ C : G → ℝ, (∀ g, 1 ≤ C g) ∧ (∀ g n, ‖L g n‖ ≤ C g) ∧
-      (∀ g n, ‖R g n‖ ≤ C g) ∧ (∀ g n, ‖L' g n‖ ≤ C g) ∧ ∀ g n, ‖R' g n‖ ≤ C g := by
-    refine ⟨fun g ↦ 1 + |CL g| + |CR g| + |CL' g| + |CR' g|, fun g ↦ ?_, fun g n ↦ ?_,
-      fun g n ↦ ?_, fun g n ↦ ?_, fun g n ↦ ?_⟩
-    · have := abs_nonneg (CL g); have := abs_nonneg (CR g)
-      have := abs_nonneg (CL' g); have := abs_nonneg (CR' g)
-      linarith
-    · linarith [hCL g n, le_abs_self (CL g), abs_nonneg (CR g), abs_nonneg (CL' g),
-        abs_nonneg (CR' g)]
-    · linarith [hCR g n, le_abs_self (CR g), abs_nonneg (CL g), abs_nonneg (CL' g),
-        abs_nonneg (CR' g)]
-    · linarith [hCL' g n, le_abs_self (CL' g), abs_nonneg (CR g), abs_nonneg (CL g),
-        abs_nonneg (CR' g)]
-    · linarith [hCR' g n, le_abs_self (CR' g), abs_nonneg (CR g), abs_nonneg (CL' g),
-        abs_nonneg (CL g)]
   have hw : ∀ g n, ‖u g n (φ n)‖ = 1 := fun g n ↦ (hiso g n _).trans (hφ.norm_eq_one n)
+  -- the edge operators of the two families are proportional on `φ`
   choose c hc0 hc using fun g ↦ hφ.exists_approxEq_smul (hw g) (h.left_mem g) (h.right_mem g)
-    (h'.left_mem g) (h'.right_mem g) (hC1 g) (hL g) (hR g) (hL' g) (hR' g) (h.apply_approxEq g)
-    (h'.apply_approxEq g)
-  refine ⟨c, hc0, fun g k ↦ ?_⟩
-  -- the conjugates of the edge operators of `k` by the symmetry `g`
-  have nconj : ∀ {T : G → ∀ n, H n →L[ℂ] H n}, (∀ g n, ‖T g n‖ ≤ C g) →
-      ∀ n, ‖u g n * T k n * star (u g n)‖ ≤ C k := fun {T} hT n ↦ by
-    have hCk : 0 ≤ C k := zero_le_one.trans (hC1 k)
-    calc _ ≤ ‖u g n‖ * ‖T k n‖ * ‖star (u g n)‖ :=
-          (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _))
-      _ ≤ 1 * C k * 1 := mul_le_mul (mul_le_mul (hnu g n) (hT k n) (norm_nonneg _) zero_le_one)
-          (hnu' g n) (norm_nonneg _) (by linarith)
-      _ = C k := by ring
-  have conj_apply : ∀ (T : G → ∀ n, H n →L[ℂ] H n) n (v : H n),
-      (u g n * T k n * star (u g n)) (u g n v) = u g n (T k n v) := fun T n v ↦ by
-    have := congrArg (fun S : H n →L[ℂ] H n ↦ u g n (T k n (S v))) (hstar g n)
-    simpa using this
-  have comm : ∀ (T : G → ∀ n, H n →L[ℂ] H n), (∀ n, T k n ∈ S₁ n) → ∀ n,
-      (u g n * T k n * star (u g n)) (L g n (R g n (φ n))) =
-        R g n ((u g n * T k n * star (u g n)) (L g n (φ n))) := fun T hT n ↦ by
-    have := hφ.commute n _ (mul_mem (huS g n _ (hT n)) (h.left_mem g n)) _ (h.right_mem g n)
-    simpa only [mul_apply_eq_comp] using congrArg (· (φ n)) this.eq
-  -- the vectors `P' L R φ` and `c k • P L R φ`
-  have s1 : ApproxEq (𝒰 : Filter ι)
-      (fun n ↦ R g n ((u g n * L' k n * star (u g n)) (L g n (φ n))))
-      (fun n ↦ c k • R g n ((u g n * L k n * star (u g n)) (L g n (φ n)))) := by
-    have a1 := (h.apply_approxEq g).map (nconj hL')
-    have a2 := (h.apply_approxEq g).map (nconj hL)
-    have a3 := (hc k).map (hnu g)
-    simp only [conj_apply, map_smul, comm L' (h'.left_mem k), comm L (h.left_mem k)] at a1 a2 a3
-    exact a1.symm.trans (a3.trans (a2.smul (c k)))
-  have s2 := ((h.mul_approxEq g k).map (hR g)).smul (c g * c k)
-  have s3 : ApproxEq (𝒰 : Filter ι)
-      (fun n ↦ c g • R g n ((u g n * L' k n * star (u g n)) (L g n (φ n))))
-      (fun n ↦ (ω' g k * c (g * k)) • R g n (L (g * k) n (φ n))) := by
-    have b1 := ((hc g).map (nconj hL')).symm.trans
-      ((h'.mul_approxEq g k).trans ((hc (g * k)).smul (ω' g k)))
-    simpa only [map_smul, smul_smul] using b1.map (hR g)
-  have s4 : ApproxEq (𝒰 : Filter ι)
-      (fun n ↦ (c g * c k * ω g k) • R g n (L (g * k) n (φ n)))
-      (fun n ↦ (ω' g k * c (g * k)) • R g n (L (g * k) n (φ n))) := by
-    refine ApproxEq.trans ?_ s3
-    have s1' := s1.smul (c g)
-    simp only [map_smul, smul_smul] at s1' s2 ⊢
-    exact (s1'.trans s2).symm
-  obtain ⟨m, hm, -, hmR⟩ := hφ.exists_eventually_lt_norm (hw g) (h.left_mem g) (h.right_mem g)
-    (one_pos.trans_le (hC1 g)) (hL g) (hR g) (h.apply_approxEq g)
-  obtain ⟨m', hm', hmL, -⟩ := hφ.exists_eventually_lt_norm (hw (g * k)) (h.left_mem _)
-    (h.right_mem _) (one_pos.trans_le (hC1 _)) (hL _) (hR _) (h.apply_approxEq (g * k))
-  obtain ⟨m'', hm'', hlow⟩ := hφ.exists_eventually_lt_norm_mul (h.left_mem (g * k))
-    (h.right_mem g) (C := max (C (g * k)) (C g)) (fun n ↦ (hL _ n).trans (le_max_left _ _))
-    (fun n ↦ (hR _ n).trans (le_max_right _ _)) hm' hm hmL hmR
-  by_contra hne
-  have hpos : 0 < ‖c g * c k * ω g k - ω' g k * c (g * k)‖ := norm_pos_iff.mpr (sub_ne_zero.mpr hne)
-  obtain ⟨n, h1, h2⟩ := (hlow.and (s4.eventually (gt_mem_nhds (mul_pos hpos hm'')))).exists
-  rw [← sub_smul, norm_smul] at h2
-  exact absurd h2 (not_lt.mpr (mul_le_mul_of_nonneg_left h1.le (norm_nonneg _)))
+    (h'.left_mem g) (h'.right_mem g)
+    (C := max 1 (max (max (CL g) (CR g)) (max (CL' g) (CR' g)))) (le_max_left _ _)
+    (fun n ↦ (hCL g n).trans (by simp)) (fun n ↦ (hCR g n).trans (by simp))
+    (fun n ↦ (hCL' g n).trans (by simp)) (fun n ↦ (hCR' g n).trans (by simp))
+    (h.apply_approxEq g) (h'.apply_approxEq g)
+  refine ⟨c, hc0, fun g k ↦ h.eq_of_smul_approxEq hφ hu g (g * k) ?_⟩
+  -- the vectors `P' L R φ` and `c k • P L R φ`, for the conjugates `P`, `P'` by the symmetry `g`
+  have s1 := (h.apply_conj_approxEq hφ hu huS (h'.left_mem k) (hCL' k) g).symm.trans
+    ((hc k).map (hnu g))
+  have s2 := (h.apply_conj_approxEq hφ hu huS (h.left_mem k) (hCL k) g).trans
+    ((h.mul_approxEq g k).map (hCR g))
+  have nconj : ∀ n, ‖u g n * L' k n * star (u g n)‖ ≤ CL' k := fun n ↦ by
+    rw [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hu g n)),
+      CStarRing.norm_mem_unitary_mul _ (hu g n)]
+    exact hCL' k n
+  have s3 := (((hc g).map nconj).symm.trans
+    ((h'.mul_approxEq g k).trans ((hc (g * k)).smul (ω' g k)))).map (hCR g)
+  simp only [map_smul, smul_smul] at s1 s2 s3
+  refine ApproxEq.trans ?_ s3
+  have s4 := (s1.trans (s2.smul (c k))).smul (c g)
+  simp only [smul_smul, ← mul_assoc] at s4
+  exact s4.symm
 
 end IsApproxEdgeFamily
+
+/-- **The factor system of approximate edge operators is a 2-cocycle.** -/
+theorem IsApproxEdgeFamily.factor_mul_eq [Semigroup G] {l : Filter ι} [l.NeBot] {φ : ∀ n, H n}
+    {S₁ S₂ : ∀ n, StarSubalgebra ℂ (H n →L[ℂ] H n)} {u : G → ∀ n, H n →L[ℂ] H n} {ω : G → G → ℂ}
+    {L R : G → ∀ n, H n →L[ℂ] H n} (hφ : IsClusteringFamily l φ S₁ S₂)
+    (hu : ∀ g n, u g n ∈ unitary (H n →L[ℂ] H n)) (hmul : ∀ g h n, u (g * h) n = u g n * u h n)
+    (huS : ∀ g n, ∀ P ∈ S₁ n, u g n * P * star (u g n) ∈ S₁ n)
+    (h : IsApproxEdgeFamily l φ S₁ S₂ u ω L R) (g k j : G) :
+    ω (g * k) j * ω g k = ω k j * ω g (k * j) := by
+  obtain ⟨Cg, hCg⟩ := h.norm_right_le g
+  obtain ⟨Ck, hCk⟩ := h.norm_left_le k
+  obtain ⟨Cj, hCj⟩ := h.norm_left_le j
+  obtain ⟨Ckj, hCkj⟩ := h.norm_left_le (k * j)
+  have hnu : ∀ g n, ‖u g n‖ ≤ 1 := fun g n ↦
+    ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun v ↦ by
+      rw [ContinuousLinearMap.norm_map_of_mem_unitary (hu g n), one_mul]
+  have nconj : ∀ i n, ‖u i n * L j n * star (u i n)‖ ≤ Cj := fun i n ↦ by
+    rw [CStarRing.norm_mul_mem_unitary _ (Unitary.star_mem (hu i n)),
+      CStarRing.norm_mem_unitary_mul _ (hu i n)]
+    exact hCj n
+  -- the operator `T = (u k) L j (u k)⁻¹ L k` acts on `φ` as `ω k j L (k j)`
+  set T : ∀ n, H n →L[ℂ] H n := fun n ↦ u k n * L j n * star (u k n) * L k n
+  have hT : ∀ n, T n ∈ S₁ n := fun n ↦ mul_mem (huS k n _ (h.left_mem j n)) (h.left_mem k n)
+  have nT : ∀ n, ‖T n‖ ≤ Cj * Ck := fun n ↦ (norm_mul_le _ _).trans
+    (mul_le_mul (nconj k n) (hCk n) (norm_nonneg _) ((norm_nonneg _).trans (nconj k n)))
+  refine h.eq_of_smul_approxEq hφ hu g (g * k * j) ?_
+  have s1 := (h.apply_conj_approxEq hφ hu huS hT nT g).symm.trans ((h.mul_approxEq k j).map (hnu g))
+  have s2 := (h.apply_conj_approxEq hφ hu huS (h.left_mem (k * j)) hCkj g).trans
+    ((h.mul_approxEq g (k * j)).map (hCg))
+  have s3 := (((h.mul_approxEq g k).map (nconj (g * k))).trans
+    (by simpa only [map_smul] using (h.mul_approxEq (g * k) j).smul (ω g k))).map hCg
+  have e : ∀ n, (u g n * T n * star (u g n)) (L g n (φ n)) =
+      (u (g * k) n * L j n * star (u (g * k) n))
+        ((u g n * L k n * star (u g n)) (L g n (φ n))) := fun n ↦ by
+    have e1 : u g n * T n * star (u g n) = u (g * k) n * L j n * star (u (g * k) n) *
+        (u g n * L k n * star (u g n)) := by
+      have := (Unitary.mem_iff.mp (hu g n)).1
+      calc _ = u g n * u k n * L j n * star (u k n) * 1 * L k n * star (u g n) := by
+            simp only [T]; noncomm_ring
+        _ = _ := by rw [← this, hmul, star_mul]; noncomm_ring
+    rw [e1]
+    rfl
+  simp only [map_smul, smul_smul, e] at s1 s2 s3
+  rw [mul_assoc g k j] at s3 ⊢
+  have s4 := s1.trans (s2.smul (ω k j))
+  simp only [smul_smul] at s4
+  rw [mul_comm (ω (g * k) j)]
+  exact s3.symm.trans s4
