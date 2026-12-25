@@ -9,6 +9,7 @@ public import QICLean.Circuit.Compile.QCccAdaptiveEquiv
 public import QICLean.Circuit.Compile.QCccAdaptiveTeleport
 public import TNLean.MPS.Preparation.Sequential.Sequential
 import QICLean.Algebra.Matrix.MatrixAux
+import QICLean.Circuit.Gate.ExactSubspaceAmplification
 
 /-!
 # Sequentially generated states by teleportation along a ring of Bell pairs
@@ -77,7 +78,10 @@ open scoped BigOperators Kronecker
 
 namespace MPSPreparation.SequentialTeleportation
 
-/-! ### Single-site operators and basis inclusions -/
+/-! ### Single-site operators and basis inclusions
+
+The lemmas of this section, together with `vecMulVec_smul_star` and `sum_star_bellMeas_mul`
+below, do not involve tensor networks; they are candidates for QICLean. -/
 
 section General
 
@@ -128,11 +132,8 @@ theorem conjTranspose_basisInclusion_mulVec_apply {κ ι : Type*} [Fintype ι] [
 theorem conjTranspose_mul_self_one_sub {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     [DecidableEq n] {E : Matrix m n ℂ} (hE : Eᴴ * E = 1) :
     (1 - E * Eᴴ)ᴴ * (1 - E * Eᴴ) = 1 - E * Eᴴ := by
-  have : E * Eᴴ * (E * Eᴴ) = E * Eᴴ := by rw [Matrix.mul_assoc, ← Matrix.mul_assoc Eᴴ, hE,
-    Matrix.one_mul]
-  simp only [conjTranspose_sub, conjTranspose_one, conjTranspose_mul, conjTranspose_conjTranspose,
-    Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, this]
-  abel
+  have h := (isStarProjection_mul_conjTranspose_of_isometry E hE).one_sub
+  rw [← star_eq_conjTranspose, h.isSelfAdjoint.star_eq, h.isIdempotentElem.eq]
 
 end General
 
