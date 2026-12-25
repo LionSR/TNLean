@@ -28,9 +28,9 @@ Write these four kinds of physical letters as $(00,i)$, $(01,x,a,b)$,
 $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
 
 \begin{tntensors}
-    \tndeclare{C_x,A_x(\gamma),B_x,B_xW_x}{mps, gray}
+    \tndeclare{C_x,A_x(\gamma),B_x}{mps, gray}
     \tndeclare{W_x,W_x(\gamma)}{matrix, yellow}
-    \tndeclare{X_x,W_xX_x}{matrix, red}
+    \tndeclare{X_x}{matrix, red}
     \tndeclare{V_{x,0}}{matrix, taper-right, violet}
     \tndeclare{V_{x,0}^*}{matrix, taper-left, violet}
 \end{tntensors}
@@ -60,14 +60,13 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     \end{align}
     Cross letters bearing a label different from $x$ give the zero
     matrix in block $x$. For $\gamma\in\R$, set
-    \begin{align}
-        W_x(\gamma) & =(1-\gamma)I_{D_x^0}\oplus\gamma I_{D_x^1},
-                    & A_x^\mu(\gamma)                             & =C_x^\mu W_x(\gamma).
-        \label{eq:mpo_joint_mixed_weight}
-    \end{align}
-        \begin{tnmath}
-            \[ \tn{ A_x(\gamma) : up=\mu } = \tn{ C_x : up=\mu & W_x(\gamma) }. \]
-        \end{tnmath}
+    \begin{tnmath}
+        \begin{equation}
+            W_x(\gamma) =(1-\gamma)I_{D_x^0}\oplus\gamma I_{D_x^1}, \qquad
+            \tn{ A_x(\gamma) : up=\mu } = \tn{ C_x : up=\mu & W_x(\gamma) }.
+            \label{eq:mpo_joint_mixed_weight}
+        \end{equation}
+    \end{tnmath}
     The full tensor is $A^\mu(\gamma)=\bigoplus_xA_x^\mu(\gamma)$.
     Its physical dimension is $d=d_0+d_1+2\sum_xD_x^0D_x^1$.
     Let $B_x^\mu=(A_x^0)^i$ when $\mu=(00,i)$, and
@@ -122,19 +121,14 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
 \begin{proof}
     \leanok
     \uses{def:mpo_joint_mixed_family,thm:mpo_joint_one_site_span,thm:spt_normalized_bond_interpolation,thm:mpo_mixed_interior}
-    Decomposing an arbitrary tuple $Z=(Z_x)_x$ into its four virtual
-    corners, (\ref{eq:mpo_joint_mixed_endpoint_span}) gives common
-    coefficients $c_i^p$ with
-    $Z_x^{pp}=\sum_i c_i^p(A_x^p)^i$ for every $x$.
-    The letters $(01,x,a,b)$ and $(10,x,a,b)$ give the entries of
-    $Z_x^{01}$ and $Z_x^{10}$ independently for every $x$.
-    Thus the same coefficient vector over $\mathcal I$ gives
-    $Z_x=\sum_\mu c_\mu C_x^\mu$ simultaneously in all blocks.
-    For $0<\gamma<1$, every $W_x(\gamma)$ is invertible. Applying
-    (\ref{eq:mpo_joint_mixed_span}) to
-    $(Z_xW_x(\gamma)^{-1})_x$ proves the span of $(A_x(\gamma))_x$.
-    Formula~(\ref{eq:mpo_joint_mixed_weight}) is affine in $\gamma$,
-    proving continuity.
+    Take the four virtual corners of a tuple $(Z_x)_x$. By
+    (\ref{eq:mpo_joint_mixed_endpoint_span}) there are coefficients $c_i^p$,
+    common to all $x$, with $Z_x^{pp}=\sum_i c_i^p(A_x^p)^i$, and the letters
+    $(01,x,a,b)$ and $(10,x,a,b)$ give the entries of $Z_x^{01}$ and
+    $Z_x^{10}$ independently for every $x$.
+    For $0<\gamma<1$, every $W_x(\gamma)$ is invertible; apply
+    (\ref{eq:mpo_joint_mixed_span}) to $(Z_xW_x(\gamma)^{-1})_x$.
+    The letters~(\ref{eq:mpo_joint_mixed_weight}) are affine in $\gamma$.
 \end{proof}
 
 \begin{lemma}[Recovery of the first endpoint family]
@@ -146,7 +140,7 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     For every $x$ and every physical letter $\mu$, the first virtual
     compression is
         \begin{tnmath}
-            \[ V_{x,0}^*C_x^\mu V_{x,0}=B_x^\mu, \qquad \tn{ V_{x,0}^* & C_x : up=\mu & V_{x,0} } = \tn{ B_x : up=\mu }. \]
+            \[ \tn{ V_{x,0}^* & C_x : up=\mu & V_{x,0} } = \tn{ B_x : up=\mu }. \]
         \end{tnmath}
     Under~(\ref{eq:mpo_joint_mixed_endpoint_span}), the extended first
     family $(B_x)_x$ has simultaneous one-site span
@@ -166,19 +160,15 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     \label{def:mpo_joint_mixed_support}
     \leanok
     \uses{def:mpo_joint_mixed_family,def:mpo_joint_inserted_boundary}
-    For $N\geq1$, let the joint extended boundary map be
-    \begin{align}
-        \Gamma'_{\gamma,N}((X_x)_x)_{\mu_1\cdots\mu_N}
-                               & =\sum_x\tr\bigl(
-        C_x^{\mu_1}W_x(\gamma)C_x^{\mu_2}
-        \cdots W_x(\gamma)C_x^{\mu_N}X_x\bigr),
-        \label{eq:mpo_joint_mixed_boundary}                               \\
-        \mathcal S'_{\gamma,N} & =\operatorname{range}\Gamma'_{\gamma,N}.
-    \end{align}
+    For $N\geq1$, let the joint extended boundary map on $\prod_x\MN{D_x}$ be
     \begin{tnmath}
-        \[ \Gamma'_{\gamma,N}((X_x)_x) = \sum_x\, \tn[trace]{ C_x & W_x(\gamma) & C_x & W_x(\gamma) & \cdots & C_x & X_x }. \]
+        \begin{equation}
+            \Gamma'_{\gamma,N}((X_x)_x)_{\mu_1\cdots\mu_N}
+            = \sum_x\, \tn[trace]{ C_x : up=\mu_1 & W_x(\gamma) & C_x : up=\mu_2 & \cdots & W_x(\gamma) & C_x : up=\mu_N & X_x },
+            \label{eq:mpo_joint_mixed_boundary}
+        \end{equation}
     \end{tnmath}
-    The domain is $\prod_x\MN{D_x}$. Set
+    and $\mathcal S'_{\gamma,N}=\operatorname{range}\Gamma'_{\gamma,N}$. Set
     $h'_\gamma=I-\Pi_{\mathcal S'_{\gamma,2}}$ and
     $H'^{\mathrm{open}}_{\gamma,N}=\sum_{i=0}^{N-2}h'_{\gamma,i,i+1}$.
 \end{definition}
@@ -194,35 +184,31 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
     Let $(B_x)_x$ be any block family and $W_x$ any square insertion
     matrices of the matching sizes. At every length $N\geq1$,
     \begin{tnmath}
-        \begin{align*}
-            (B_x^{i_1}W_xB_x^{i_2}\cdots W_xB_x^{i_N})W_x & =(B_x^{i_1}W_x)\cdots(B_x^{i_N}W_x), \\
-            \tn[trace]{ B_x & W_x & \cdots & W_x & B_x & W_xX_x } & = \tn[trace]{ B_xW_x & \cdots & B_xW_x & X_x }.
-        \end{align*}
+        \begin{equation}
+            \Gamma^{\oplus}_{BW,N}((X_x)_x)
+            = \sum_x\, \tn[trace]{ B_x & W_x & \cdots & B_x & W_x & X_x
+                \\ "$B_xW_x$" : brace, below \on (1,1)..(2,1) \\ "$B_xW_x$" : brace, below \on (4,1)..(5,1)
+                \\ "$W_xX_x$" : brace, above \on (5,1)..(6,1) }
+            = \Gamma'_{B,W,N}((W_xX_x)_x).
+            \label{eq:mpo_joint_mixed_boundary_change}
+        \end{equation}
     \end{tnmath}
-    \begin{align}
-        \Gamma^{\oplus}_{BW,N}((X_x)_x)
-         & =\Gamma'_{B,W,N}((W_xX_x)_x).
-        \label{eq:mpo_joint_mixed_boundary_change}
-    \end{align}
     If every $W_x$ is invertible, the two boundary maps have the same
     range. In particular, for $0<\gamma<1$,
     \begin{align}
         \mathcal S'_{\gamma,N} & =\sum_xG_N(A_x(\gamma)).
         \label{eq:mpo_joint_mixed_interior_support}
     \end{align}
-    These assertions require no simultaneous span assumption.
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{def:mpo_joint_inserted_boundary,def:block_ground_space_map,def:mpo_joint_mixed_family,thm:mpo_mixed_interior}
-    Associativity regroups the alternating product
-    and gives~(\ref{eq:mpo_joint_mixed_boundary_change}) after taking
-    traces and summing over $x$. Invertibility makes
-    $(X_x)_x\mapsto(W_xX_x)_x$ a bijection, with inverse
-    $(Y_x)_x\mapsto(W_x^{-1}Y_x)_x$, proving equality of ranges.
-    For the mixed family, $W_x(\gamma)$ is invertible in the open
-    interval, and by Definition~\ref{def:block_ground_space_map} the
-    joint canonical boundary range is $\sum_xG_N(A_x(\gamma))$.
+    The two sides of~(\ref{eq:mpo_joint_mixed_boundary_change}) are two
+    readings of one network. If every $W_x$ is invertible, then
+    $(X_x)_x\mapsto(W_xX_x)_x$ is a bijection, so the ranges agree.
+    For $0<\gamma<1$ the matrix $W_x(\gamma)$ is invertible, and by
+    Definition~\ref{def:block_ground_space_map} the joint canonical boundary
+    range is $\sum_xG_N(A_x(\gamma))$.
 \end{proof}
 
 \begin{lemma}[Exact finite-volume support of the mixed family]
@@ -261,15 +247,13 @@ $(10,x,a,b)$ and $(11,j)$. Only the two cross sectors carry a block label.
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_mixed_span,thm:mpo_joint_inserted_injective,thm:mpo_joint_inserted_open_kernel,thm:spt_normalized_bond_interpolation}
-    Lemma~\ref{thm:mpo_joint_mixed_span} gives simultaneous spanning
-    of $(C_x)_x$. Since $D_x^0,D_x^1>0$, the matrix $W_x(\gamma)$
-    could vanish only if both $1-\gamma=0$ and $\gamma=0$, which is
-    impossible. Lemma~\ref{thm:mpo_joint_inserted_injective} therefore
-    applies to~(\ref{eq:mpo_joint_mixed_boundary}) at every real parameter.
+    By Lemma~\ref{thm:mpo_joint_mixed_span}, $(C_x)_x$ spans simultaneously.
+    Since $D_x^0,D_x^1>0$ and $1-\gamma$, $\gamma$ are not both zero,
+    $W_x(\gamma)\neq0$. So Lemma~\ref{thm:mpo_joint_inserted_injective}
+    applies to~(\ref{eq:mpo_joint_mixed_boundary}) at every real $\gamma$, and
     Lemma~\ref{thm:mpo_joint_inserted_open_kernel} gives
     (\ref{eq:mpo_joint_mixed_kernel}), its dimension, and continuity of
-    the kernel projector. The tensor family $C_x$ is constant and
-    $W_x(\gamma)$ is continuous, so the boundary maps are continuous.
-    Injectivity and the inverse-Gram formula give continuity of their
-    orthogonal range projectors at every positive fixed length.
+    the kernel projector. The boundary maps are continuous since
+    $W_x(\gamma)$ is. By injectivity and the inverse-Gram formula so are their
+    orthogonal range projectors.
 \end{proof}

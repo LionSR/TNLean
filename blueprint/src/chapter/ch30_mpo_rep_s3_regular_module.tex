@@ -10,8 +10,8 @@ representation has no inverse and maps blocks of one bond dimension to blocks
 of another.
 
 \begin{tntensors}
-    \tndeclare{O_a,O_1}{mpo, orange, bond[orange]}
-    \tndeclare{A_x,A_y,A_0,A_1,A_2}{mps, gray}
+    \tndeclare{O_a}{mpo, orange, bond[orange]}
+    \tndeclare{A_x,A_y}{mps, gray}
     \tndeclare{W}{fuse, violet, left_1[orange]}
     \tndeclare{V}{split, violet, right_1[orange]}
 \end{tntensors}
@@ -66,12 +66,7 @@ of another.
     \begin{tnmath}
         \[ \tn{ O_a : up=i \\ A_x } = \sum_{y:\,N_{a,x}^y=1}\; \tn{ W_{a,x}^y & A_y : mid, up=i & V_{a,x}^y \\ & & }, \]
     \end{tnmath}
-    for instance, with bond dimension $1$, $2$ and $1$ between the isometries of the three terms,
-    \begin{tnmath}
-        \[ \tn{ O_1 \\ A_1 } = \tn{ W_{1,1}^0 & A_0 : mid & V_{1,1}^0 \\ & & } + \tn{ W_{1,1}^1 & A_1 : mid & V_{1,1}^1 \\ & & }
-            + \tn{ W_{1,1}^2 & A_2 : mid & V_{1,1}^2 \\ & & }. \]
-    \end{tnmath}
-    Every periodic operator is
+    with the three terms $y=0,1,2$ for $a=x=1$. Every periodic operator is
     self-adjoint. The isometries satisfy the $F$-move for the $F$-symbols that
     they define.
 \end{lemma}

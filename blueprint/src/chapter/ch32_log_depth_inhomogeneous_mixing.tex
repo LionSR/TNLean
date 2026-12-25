@@ -17,10 +17,9 @@ $X\mapsto\operatorname{Tr}(X)\sigma$:
     \[ T_\sigma = \tn{ P_\infty \\ \bar P_\infty } = \tn{ \sigma) & ( \\ & } \]
 \end{tnmath}
 Every matrix norm in this section
-is the $L^2$ operator norm. A quantitative bound on ordered
-transfer products is an additional sufficient condition for the
-inhomogeneous preparation of~\cite{Malz2024Preparation}; separate
-sitewise spectral gaps do not imply that bound.
+is the $L^2$ operator norm. A bound on ordered
+transfer products, which spectral gaps of the sites do not imply, suffices for the
+inhomogeneous preparation of~\cite{Malz2024Preparation}.
 
 For a two-site interval with blocked tensor $B$ and polar decomposition $B=VP$,
 where the index between $V$ and $P$ has dimension $D^2$,
@@ -46,11 +45,7 @@ where the index between $V$ and $P$ has dimension $D^2$,
         \|T_A-T_\rho\|
          & \le K_D\|B^\dagger B-\rho^\mathsf T\otimes I\|.
     \end{align}
-    For paired indices $a=(a_1,a_2)$ and $b=(b_1,b_2)$, the reset Gram
-    matrix has entry $(\rho^\mathsf T\otimes I)_{a,b}
-        =\delta_{a_2,b_2}\rho_{b_1,a_1}$.
-    Both norms are $L^2$ operator norms. No trace-one, stationarity, or
-    faithfulness assumption is required of $\rho$. The first inequality
+    The first inequality
     is the Gram rearrangement of~\cite{Piroli2021LOCC}, Supplemental Material,
     (19) and (21), expressed in operator norm.
 \end{lemma}
@@ -64,9 +59,7 @@ where the index between $V$ and $P$ has dimension $D^2$,
     \end{tnmath}
     are those of $T_A$ and $T_\rho$, so
     $B^\dagger B-\rho^\mathsf T\otimes I=\mathcal R(T_A-T_\rho)$.
-    Taking $K_D=1+\|\mathcal R\|$ proves both inequalities.
-    This reset-map identity is algebraic; positivity identifies the
-    reset map with the transfer map of the fixed-point tensor.
+    Take $K_D=1+\|\mathcal R\|$.
 \end{proof}
 
 \begin{lemma}[Uniform ordered mixed-transfer overlap]
@@ -80,7 +73,7 @@ where the index between $V$ and $P$ has dimension $D^2$,
     $\|T_{B_j}-T_\sigma\|\le\delta$ for every $j$, where $\delta\ge0$.
     For $M\ge1$, set
     \begin{tnmath}
-        \[ \tau_j=T_{P_j,P_\infty}=\sum_u\overline{P_\infty^u}\otimes P_j^u = \tn{ P_j \\ \bar P_\infty } \]
+        \[ \tau_j = \tn{ P_j \\ \bar P_\infty }. \]
     \end{tnmath}
     Then
     \begin{align}
@@ -106,10 +99,8 @@ For three blocks this trace is the overlap
 \begin{tnmath}
     \[ z_3=\langle\Omega,\phi_{\mathrm{pos}}\rangle
         = \tn[trace]{ P_0 & P_1 & P_2 \\ \bar P_\infty & \bar P_\infty & \bar P_\infty }
-        = \operatorname{Tr}(\tau_0\tau_1\tau_2), \]
+        = \operatorname{Tr}(\tau_0\tau_1\tau_2). \]
 \end{tnmath}
-where, in column-stacking order, a doubled bond is indexed by
-$(\hbox{lower bond},\hbox{upper bond})$.
 
 
 \begin{lemma}[Uniform normalized pair approximation]
@@ -130,8 +121,7 @@ $(\hbox{lower bond},\hbox{upper bond})$.
         c_N^{-1}\phi_{\mathrm{pos}}\right\rangle\right|
         \le C_1M\delta.
     \end{align}
-    The algebraic convention is $0^{-1}=0$; a normalized quantum state
-    requires $c_N>0$.
+    Here $0^{-1}=0$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_inhomogeneous_mixed_overlap,thm:ldp_normalization_triangle,thm:ldp_chain_block_iso_inner,lem:ldp_block_isometry_state_overlap}
@@ -151,15 +141,11 @@ prepared unit vector is $\psi=(\bigotimes_j W_j)\Omega$, for three blocks
     \[ \psi_{I_0I_1I_2} = \tn[trace]{ W_0 : up=I_0 & W_1 : up=I_1 & W_2 : up=I_2 \\ P_\infty & P_\infty & P_\infty } \]
 \end{tnmath}
 Here $W_j$ is an
-isometric extension of the polar factor, with $W_jP_j=B_j$;
+isometric extension of the polar factor, with $W_jP_j=B_j$,
 $P_\infty$ generates the normalized pairs
-$(\omega_\sigma)_{r,l}=(\sqrt\sigma)_{r,l}$.
-The open index $I_j$ is the physical word of block $j$.
-Replacing each $P_\infty$ by $P_j$ gives the unnormalized target, so
-normalization divides that target by $c_N$, not the pair product.
-This block length provides space for the isometric extensions
-even when the Gram matrices are rank deficient. Smaller rings use exact
-preparation, and $d\le1$ is prepared directly in depth zero.
+$(\omega_\sigma)_{r,l}=(\sqrt\sigma)_{r,l}$, and
+$I_j$ is the physical word of block $j$.
+With $P_j$ for $P_\infty$ this is the unnormalized target.
 
 
 \begin{lemma}[Logarithmic preparation from ordered mixing]
@@ -170,9 +156,8 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     family of inhomogeneous chains with nonzero periodic states. Suppose
     every positive contiguous interval $I$ in the ordering $0,\ldots,N-1$ satisfies
     \begin{tnmath}
-        \[ \left\|T_{E_{A_i}\circ\cdots\circ E_{A_{i+|I|-1}}}
-            -T_\sigma\right\|
-            = \Bigl\|\;\tn{ A_i & A_{i+1} & \cdots & A_{i+|I|-1} \\ \bar A_i & \bar A_{i+1} & \cdots & \bar A_{i+|I|-1} }
+        \[ \Bigl\|
+\;\tn{ A_i & A_{i+1} & \cdots & A_{i+|I|-1} \\ \bar A_i & \bar A_{i+1} & \cdots & \bar A_{i+|I|-1} }
             - \tn{ \sigma) & ( \\ & }\;\Bigr\|\le K e^{-r|I|}. \]
     \end{tnmath}
     There is $C$ such that for every $N\ge1$ and $0<\varepsilon\le1$
@@ -187,9 +172,7 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     that both the block and whole-ring transfer errors are at most
     $\delta=Ke^{-rq}$. The preceding theorem gives pair error at most
     $C_1KM e^{-rq}\le C_1KN e^{-rq}$, so the uniform-rate preparation
-    theorem applies. When the accuracy-dependent choice of $q$ exceeds $N$,
-    exact linear-depth preparation applies instead. Nonvanishing is required
-    for these short rings as well as for the asymptotic family.
+    theorem applies.
 \end{proof}
 
 
@@ -212,8 +195,7 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     partition yields a state of error $KN^ke^{-rq}$ in depth $O(q)$ by
     Lemma~\ref{thm:ldp_inhomogeneous}, and the target itself is prepared in
     depth $O(N)$ by Lemma~\ref{thm:ldp_inhomogeneous_exact}. One site needs
-    depth zero. The rate is used only at the current ring length, so restricting
-    it to $N\ge N_0$ changes no physical state.
+    depth zero. The rate is used only at the current ring length.
 \end{proof}
 
 \begin{lemma}[Eventual preparation from ordered mixing]
@@ -230,9 +212,7 @@ preparation, and $d\le1$ is prepared directly in depth zero.
 \begin{proof}\leanok
     \uses{thm:ldp_varying_reference_preparation}
     This is Lemma~\ref{thm:ldp_varying_reference_preparation} with
-    $\sigma_{N,i}=\sigma$ at every site. The cutoff and the constant are chosen
-    before $N$ and $\varepsilon$, and no member of the physical family is
-    replaced on short rings.
+    $\sigma_{N,i}=\sigma$ at every site.
 \end{proof}
 
 \begin{lemma}[Physical preparation from uniform Choi domination]
@@ -260,9 +240,7 @@ preparation, and $d\le1$ is prepared directly in depth zero.
     entries, and Lemma~\ref{thm:ldp_chain_positive_part_rate} applied to the
     individual sites, regarded as blocks of length one, gives
     $\|T_{B_I}-T_\sigma\|\le K(1-\eta)^{|I|}$, uniformly in every
-    interval. Weakening domination to $\eta/2$ and setting
-    $r=-\log(1-\eta/2)>0$ keeps a finite positive logarithmic decay parameter
-    even at $\eta=1$, so the preceding theorem applies.
-    The transfer bound itself includes both $\eta=0$ and $\eta=1$;
-    preparation with exponential accuracy requires $\eta>0$.
+    interval. Domination also holds with $\eta/2$, and then
+    Lemma~\ref{thm:ldp_inhomogeneous_ordered_mixing_preparation} applies with
+    $r=-\log(1-\eta/2)>0$, finite even for $\eta=1$.
 \end{proof}

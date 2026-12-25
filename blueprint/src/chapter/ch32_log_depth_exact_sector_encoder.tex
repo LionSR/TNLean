@@ -19,8 +19,7 @@
     $E_j|a\rangle=|\iota_j(a)\rangle$ and $K_j=E_j\otimes E_j$.
     The weighted direct sum has letters
     \begin{tnmath}
-        \[ B^i=\sum_j\mu_jE_jA_j^iE_j^\dagger, \qquad\qquad
-            \tn{ B : up=i } = \sum_j\mu_j\;\tn{ E_j & A_j : up=i & E_j^\dagger } \]
+        \[ \tn{ B : up=i } = \sum_j\mu_j\;\tn{ E_j & A_j : up=i & E_j^\dagger }. \]
     \end{tnmath}
     Its sector-pair set is
     $S=\{(\iota_j(a),\iota_j(c)):j,a,c\}$.
@@ -48,8 +47,7 @@
     with the analogous isometry and orthogonality identities.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the matrix entries gives the single-coordinate identities,
-    and taking Kronecker products yields the pair identities.
+    Expand the matrix entries; the pair identities are Kronecker products.
 \end{proof}
 
 \begin{lemma}[Nonempty words of an embedded direct sum]
@@ -60,23 +58,22 @@
     \uses{def:ldp_embedded_sectors}
     Assume the coordinate maps are injective with disjoint ranges.
     For every nonempty word $w$,
-    $B^w=\sum_j\mu_j^{|w|}E_jA_j^wE_j^\dagger$:
     \begin{tnmath}
-        \[ \tn{ B & B & \cdots & B } = \sum_j\mu_j^{|w|}\;\tn{ E_j & A_j & A_j & \cdots & A_j & E_j^\dagger } \]
+        \[ \tn{ B : up=w_1 & \cdots & B : up=w_{|w|} } = \sum_j\mu_j^{|w|}\;\tn{ E_j & A_j : up=w_1 & \cdots & A_j : up=w_{|w|} & E_j^\dagger }. \]
     \end{tnmath}
     Thus, for $N\ge1$, $|\phi_N(B)\rangle=\sum_j\mu_j^N|\phi_N(A_j)\rangle$.
     If $C_N(B)$ and $C_N(A_j)$ denote their blocked physical matrices,
     then $C_N(B)=\sum_j\mu_j^NC_N(A_j)K_j^\dagger$.
-    No orthogonality of physical sector states is assumed.
+    The physical sector states need not be orthogonal.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_sector_coordinate_identities}
-    Induction on a nonempty word eliminates the cross terms using
+    Between neighbouring letters the cross terms vanish,
     \begin{tnmath}
-        \[ \tn{ E_i^\dagger & E_j } = \delta_{ij}\;\tn[bond[blue]]{ - } \]
+        \[ \tn{ E_i^\dagger & E_j } = \delta_{ij}\;\tn[bond[blue]]{ - }. \]
     \end{tnmath}
-    Taking the trace gives the periodic identity;
-    reading the bond-pair entries gives the physical-matrix identity.
+    The trace gives the periodic identity, the bond-pair entries the
+    physical-matrix identity.
 \end{proof}
 
 \begin{definition}[Fixed-width virtual coefficient matrix]
@@ -90,11 +87,10 @@
     For the unweighted sum $B=\bigoplus_jA_j$, write $C_N=C_N(B)$,
     $P_N=(C_N^\dagger C_N)^{1/2}$ and let $S_N$ be the polar partial
     isometry of $C_N$. Define
-    \begin{align}
+    \begin{align*}
         T_{p,j} & =\sum_{a=1}^{D_j}(K_j)_{p,(a,a)}, &
         R_N     & =P_NT.
-        \label{eq:ldp_virtual_sector_coefficients}
-    \end{align}
+    \end{align*}
     Both $T$ and $R_N$ map $\C^b$ to the same virtual space $\C^{D^2}$,
     whose dimension is independent of $N$. Let $Q_N$ be the polar
     partial isometry of $R_N$.
@@ -114,15 +110,12 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:ldp_embedded_sector_words,thm:ldp_sector_coordinate_identities}
-    Multiplying the blocked direct sum by $K_j$ extracts the blocked
-    matrix of $A_j$. Summing its diagonal virtual entries takes its
-    trace, giving the $j$th periodic column:
+    The $j$th column is
     \begin{tnmath}
         \[ C_NTe_j = \tn[trace]{ E_j^\dagger & B & B & \cdots & B & E_j }
-            = \tn[trace]{ A_j & A_j & \cdots & A_j } = |\phi_N(A_j)\rangle \]
+            = \tn[trace]{ A_j & A_j & \cdots & A_j } = |\phi_N(A_j)\rangle. \]
     \end{tnmath}
-    The remaining identities
-    follow directly from the coordinate indicators.
+    The other identities are read off the coordinate indicators.
 \end{proof}
 
 \begin{lemma}[Supported injectivity implies independent periodic sectors]
@@ -148,14 +141,12 @@
     \leanok
     \uses{def:ldp_exact_sector_coefficients,def:ldp_sector_encoder}
     For injective coordinate maps with disjoint ranges and $N\ge1$,
-    the complete canonical encoder satisfies
-    \begin{align}
-        F_{A,N}=S_NQ_N.
-        \label{eq:ldp_exact_encoder_factorization}
-    \end{align}
-    with the pair space $\C^{D^2}$ between the two factors:
+    the complete canonical encoder factors through the pair space $\C^{D^2}$,
     \begin{tnmath}
-        \[ \tn{ F_{A,N} : up=\mathcal H_N, down=\C^b } = \tn{ S_N : up=\mathcal H_N \\ Q_N : down=\C^b } \]
+        \begin{equation}
+            \tn{ F_{A,N} : up=\mathcal H_N, down=\C^b } = \tn{ S_N : up=\mathcal H_N \\ Q_N : down=\C^b }.
+            \label{eq:ldp_exact_encoder_factorization}
+        \end{equation}
     \end{tnmath}
 \end{lemma}
 \begin{proof}\leanok
@@ -225,8 +216,7 @@
     \uses{thm:ldp_supported_sector_independence,thm:ldp_exact_encoder_factorization,thm:ldp_exact_virtual_encoder,thm:ldp_one_block_encoder_orientation,thm:ldp_coherent_sector_circuit}
     Define $\omega_j(l,r)=(Q_N)_{(r,l),j}$. These pair vectors are
     orthonormal, and their cyclic products are supported on the
-    single block. The simultaneous pair unitary followed by the genuine
-    sequential blocked-polar circuit produces $S_NQ_Ne_j=F_{A,N}e_j$
-    for every $j$, with depth at most $CN$. All normalization is performed
-    in the fixed space $\C^{D^2}$; no arbitrary full-chain synthesis is used.
+    single block. By Lemma~\ref{thm:ldp_coherent_sector_circuit} a local
+    unitary of depth at most $CN$ produces $S_NQ_Ne_j=F_{A,N}e_j$
+    for every $j$.
 \end{proof}

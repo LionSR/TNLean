@@ -6,13 +6,11 @@
     \tndeclare{X)}{matrix}
 \end{tntensors}
 
-A quantitative condition on the transfer maps of contiguous blocks
-provides a uniform positive-part rate. The condition below is Choi domination,
-which gives the quantum Doeblin contraction of~\cite[Theorem~8.17]{Wolf2012Quantum}.
-It is an additional structural hypothesis; it is not inferred from the
-inhomogeneous finite-correlation definition of~\cite{Malz2024Preparation}.
-In particular, separate spectral gaps of the microscopic site maps do not
-control ordered products of different maps.
+Choi domination of the transfer maps of contiguous blocks, which gives the
+quantum Doeblin contraction of~\cite[Theorem~8.17]{Wolf2012Quantum}, provides a
+uniform rate for the positive parts. It is a hypothesis beyond the
+inhomogeneous finite-correlation definition of~\cite{Malz2024Preparation}:
+spectral gaps of the site maps do not control ordered products of different maps.
 
 \begin{lemma}[Transfer map of an inhomogeneous block]
     \label{thm:ldp_chain_transfer_product}
@@ -24,24 +22,13 @@ control ordered products of different maps.
     For a chain $A_0,\dots,A_{n-1}$ with common bond dimension $D$, let $B$
     be its blocked tensor. Then
     \begin{tnmath}
-        \begin{align*}
-            E_B(X)
-             & =\sum_{i_0,\dots,i_{n-1}}
-            A_0^{i_0}\cdots A_{n-1}^{i_{n-1}}X
-            (A_0^{i_0}\cdots A_{n-1}^{i_{n-1}})^\dagger \\
-             & = \tn{ A_0 & A_1 & \cdots & A_{n-1} & X) \\ \bar A_0 & \bar A_1 & \cdots & \bar A_{n-1} & }
-            =(E_{A_0}\circ\cdots\circ E_{A_{n-1}})(X).
-        \end{align*}
+        \[ E_B(X) = \tn{ A_0 & A_1 & \cdots & A_{n-1} & X) \\ \bar A_0 & \bar A_1 & \cdots & \bar A_{n-1} & }
+            =(E_{A_0}\circ\cdots\circ E_{A_{n-1}})(X). \]
     \end{tnmath}
-    The first site's map is outermost. If every site map preserves trace,
-    so does $E_B$.
+    If every site map preserves trace, so does $E_B$.
 \end{lemma}
 \begin{proof}\leanok
-    Expanding the Kraus sum, splitting off the first physical index, and
-    proceeding by induction on $n$ shows that the two adjacent matrix products
-    have the same order as the composition, while the adjoints appear in the
-    reverse order. Trace preservation follows by applying it to the outermost
-    map at each step.
+    Contract the columns from the right, one map at a time.
 \end{proof}
 
 \begin{lemma}[Uniform Doeblin contraction along a chain]
@@ -57,13 +44,11 @@ control ordered products of different maps.
         \lVert E_B(\rho_1)-E_B(\rho_2)\rVert_1
          & \le(1-\eta)^n\lVert\rho_1-\rho_2\rVert_1.
     \end{align}
-    The sites may themselves be contiguous blocks, provided the hypothesis
-    is imposed on their transfer maps.
+    The sites may themselves be contiguous blocks.
 \end{lemma}
 \begin{proof}\leanok
-    Applying the Choi-dominated quantum Doeblin theorem to the first map and
-    the two density matrices produced by the remaining maps, and inducting on
-    $n$, gives one factor $1-\eta$ for each map in the ordered product.
+    By the Choi-dominated quantum Doeblin theorem each map of the ordered
+    product contributes a factor $1-\eta$; induct on $n$.
 \end{proof}
 
 \begin{lemma}[Uniform Gram and positive-part bounds]
@@ -86,9 +71,6 @@ control ordered products of different maps.
         \lVert P_B-(\sqrt\sigma)^\mathsf{T}\otimes I\rVert
          & \le K(1-\eta)^{\lfloor N/s\rfloor}.
     \end{align}
-    The constants are independent of the site tensors, the physical
-    dimension, the chain length, and the partition. For fixed $s$ and
-    $0<\eta<1$, these are uniform exponential bounds in physical length.
 \end{lemma}
 \begin{proof}\leanok
     With $P_\sigma(X)=\operatorname{Tr}(X)\sigma$ and
@@ -112,11 +94,8 @@ control ordered products of different maps.
     $K=2DL_\sigma$.
 \end{proof}
 
-These results do not by themselves prove the uniform pair-approximation
-hypothesis for general inhomogeneous chains. A common faithful fixed state
-and quantitative domination on contiguous blocks are assumed here.
-Varying rectangular bond spaces and varying fixed states require additional
-arguments. Section~\ref{sec:ldp_inhomogeneous_mixing} proves the overlap and
-normalization bounds under a uniform ordered-transfer mixing hypothesis; as
-recorded in \cite{gap:mswc24_inhomogeneous_scope}, qualitative finite
-correlation alone still does not yield that hypothesis.
+The blocks here have a common faithful fixed state.
+Section~\ref{sec:ldp_inhomogeneous_mixing} proves the overlap and
+normalization bounds under uniform mixing of the ordered transfer products,
+which qualitative finite correlation alone does not
+yield~\cite{gap:mswc24_inhomogeneous_scope}.

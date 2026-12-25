@@ -11,6 +11,8 @@
     \tndeclare{T,T_p}{mpo, orange, bond[orange]}
     \tndeclare{V_{0,\nu},V_{1,\mu},V_p}{split, violet}
     \tndeclare{W_{0,\mu},W_{1,\nu},W_p}{fuse, violet}
+    \tntype{cross}{up, down, left|right}[violet, bond[orange]]                 % W or V with the state legs up and down
+    \tndeclare{c}{matrix, blue, left=none, bond[orange]}
     \tndeclare{X}{matrix, red}
     \tndeclare{C}{matrix, box, orange, bond[orange]}
     \tndeclare{E_{au},E_{vb},E_{ab}}{matrix, red, bond[orange]}
@@ -25,16 +27,16 @@ Let $T$ be the mixed operator of
 Definition~\ref{def:mpo_mixed_action_tensor}, on $K=K_0\oplus K_1$.
 Its diagonal letters are the embedded letters of $T_0,T_1$; in a
 crossed physical sector $p\ne q$ its coefficients are
-\begin{align}
-    T^{(r,s),(k,l)}_{\alpha\beta}
-     & =\sum_{\mu=0}^{m-1}
-    (W_{p,\mu})_{(\alpha,k),r}(V_{q,\mu})_{s,(\beta,l)}.
-    \label{eq:mpo_mix_normal_cross}
-\end{align}
+\begin{tnmath}
+    \begin{equation}
+        \tn{ T : block, wide=2, left[orange]=\alpha, right[orange]=\beta, up*2={r,s}, down*2={k,l} & }
+        = \sum_{\mu=0}^{m-1}\, \tn{ W_{p,\mu} : cross, left=\alpha, up=r, down=k & V_{q,\mu} : cross, right=\beta, up=s, down=l }
+        = \sum_{\mu=0}^{m-1}(W_{p,\mu})_{(\alpha,k),r}(V_{q,\mu})_{s,(\beta,l)}.
+        \label{eq:mpo_mix_normal_cross}
+    \end{equation}
+\end{tnmath}
 All unmatched sectors vanish. Write $\mathcal S_L$ for the complex
-span of products of exactly $L$ letters of $T$. Thus
-$\mathcal S_{L+M}=\mathcal S_L\mathcal S_M$, where the product on the
-right denotes the span of all matrix products.
+span of products of exactly $L$ letters of $T$.
 
 \begin{lemma}[Three-site injectivity]
     \label{thm:mpo_mixed_normality}
@@ -49,18 +51,11 @@ right denotes the span of all matrix products.
 \begin{proof}
     \leanok
     For $X:E_1\to E_0$ and any $0\leq\nu<m$, biorthogonality gives
-    \begin{align}
-        V_{0,\nu}\left(\sum_{\mu=0}^{m-1}W_{0,\mu}XV_{1,\mu}\right)W_{1,\nu}
-         & =\sum_{\mu=0}^{m-1}
-        (V_{0,\nu}W_{0,\mu})X(V_{1,\mu}W_{1,\nu})=X.
-        \label{eq:mpo_mix_normal_recovery}
-    \end{align}
         \begin{tnmath}
             \[ \sum_{\mu=0}^{m-1}\, \tn{ V_{0,\nu} & W_{0,\mu} : left_1[orange] & X : mid & V_{1,\mu} & W_{1,\nu} : left_1[orange] \\ & & & & } = \tn{ X }. \]
         \end{tnmath}
-    For a nonzero matrix unit $X=|r\rangle\langle s|$,
-    the matrix inside parentheses in
-    (\ref{eq:mpo_mix_normal_recovery}) is nonzero, so
+    So $\sum_\mu W_{0,\mu}XV_{1,\mu}\neq0$ for a matrix unit
+    $X=|r\rangle\langle s|$, and
     (\ref{eq:mpo_mix_normal_cross}) gives a crossed letter $C$ of $T$
     with a nonzero coefficient $C_{uv}$.
     Exchanging $0$ and $1$ gives a nonzero letter in the other
@@ -70,13 +65,8 @@ right denotes the span of all matrix products.
     $K_p\times K_p$ in $\mathcal S_1$. For a crossed letter with
     $u\in K_p$, $v\in K_q$, $p\ne q$, and $C_{uv}\ne0$, every
     $a\in K_p$, $b\in K_q$ satisfies
-    \begin{align}
-        E_{au}CE_{vb} & =C_{uv}E_{ab},
-                      & E_{ab}         & =C_{uv}^{-1}E_{au}CE_{vb}\in\mathcal S_3.
-        \label{eq:mpo_mix_normal_sandwich}
-    \end{align}
         \begin{tnmath}
-            \[ \tn{ E_{au} & C & E_{vb} } = C_{uv}\, \tn{ E_{ab} }. \]
+            \[ \tn{ E_{ab} } = C_{uv}^{-1}\, \tn{ E_{au} & C & E_{vb} }, \qquad\text{hence } E_{ab}\in\mathcal S_3. \]
         \end{tnmath}
     For $a,b$ in the same sector,
     $E_{ab}=E_{ab}E_{bb}E_{bb}\in\mathcal S_3$.
@@ -100,11 +90,9 @@ right denotes the span of all matrix products.
 \begin{proof}
     \leanok
     The $D^2$ matrices $A^y$ span the $D^2$-dimensional space
-    $\End(\C^D)$, so they are linearly independent. If $m=0$, the
-    action equation gives $\sum_y T^{xy}_{\alpha\beta}A^y=0$ for
-    every $x,\alpha,\beta$. Linear independence makes every
-    coefficient $T^{xy}_{\alpha\beta}$ zero. Its letters then span
-    only zero, contradicting injectivity since $\chi>0$.
+    $\End(\C^D)$, so they are linearly independent. If $m=0$, then
+    $\sum_y T^{xy}_{\alpha\beta}A^y=0$ for
+    every $x,\alpha,\beta$, so $T=0$, which is not injective since $\chi>0$.
 \end{proof}
 
 \begin{lemma}[Three-site injectivity from exact actions]
@@ -125,9 +113,7 @@ right denotes the span of all matrix products.
     \leanok
     \uses{thm:mpo_mixed_positive_multiplicity,thm:mpo_mixed_normality}
     Lemma~\ref{thm:mpo_mixed_positive_multiplicity} applied at $p=0$
-    gives $m>0$. The biorthogonality hypotheses and the injectivity
-    of $T_0,T_1$ now give the conclusion by
-    Lemma~\ref{thm:mpo_mixed_normality}.
+    gives $m>0$; apply Lemma~\ref{thm:mpo_mixed_normality}.
 \end{proof}
 
 \begin{lemma}[One-site injectivity at action multiplicity one]
@@ -159,17 +145,15 @@ right denotes the span of all matrix products.
     injectivity of $T_0$ and $T_1$. Write $w^{(p)}_{k,r}\in K_p$ and
     $v^{(p)}_{s,l}\in K_p$ for the vectors
     $\alpha\mapsto(W_p)_{(\alpha,k),r}$ and
-    $\beta\mapsto(V_p)_{s,(\beta,l)}$. If $c\in K_p^*$ satisfies
-    $\sum_\alpha c_\alpha(w^{(p)}_{k,r})_\alpha=0$ for all $k,r$, then
-    contracting the exact action identity with $c$ gives
-    $\sum_y\bigl(\sum_\alpha c_\alpha(T_p)^{xy}_{\alpha\beta}\bigr)A_p^y=0$
-    for every $x,\beta$; linear independence of $A_p$ forces
-    $\sum_\alpha c_\alpha(T_p)^{xy}_{\alpha\beta}=0$. For each
-    $\alpha_0\in K_p$, the linear functional
-    $M\mapsto\sum_\alpha c_\alpha M_{\alpha\alpha_0}$ therefore vanishes
-    on all letters of $T_p$, hence on $\End(K_p)$ by injectivity of
-    $T_p$; evaluating at $E_{\alpha_0\alpha_0}$ gives $c_{\alpha_0}=0$.
-    Hence $\spn\{w^{(p)}_{k,r}\}=K_p$, and the dual contraction on
+    $\beta\mapsto(V_p)_{s,(\beta,l)}$. If $c\in K_p^*$ vanishes on
+    all $w^{(p)}_{k,r}$, then
+    \begin{tnmath}
+        \[ \tn{ c & T_p \\ & A_p } = \tn{ c & W_p : left_1[orange] & A_p : mid & V_p : right_1[orange] \\ & & & } = 0,
+            \qquad\text{so}\quad \tn{ c & T_p } = 0, \]
+    \end{tnmath}
+    since the letters of $A_p$ are linearly independent. The letters of $T_p$
+    span $\End(K_p)$, so $c=0$. Hence
+$\spn\{w^{(p)}_{k,r}\}=K_p$, and the dual contraction on
     $\beta$ gives $\spn\{v^{(p)}_{s,l}\}=K_p$. For $p\ne q$, the
     crossed letters (\ref{eq:mpo_mix_normal_cross}) at $m=1$ are the
     outer products $w^{(p)}_{k,r}(v^{(q)}_{s,l})^{\mathsf T}$, so their
@@ -179,15 +163,8 @@ right denotes the span of all matrix products.
     $\mathcal S_1$.
 \end{proof}
 
-The source asserts one-site injectivity of the mixed operator
-\cite[Section~5]{GarreRubio2023MPOSym}:
-\begin{quote}
-    ``Let us first show that $T_a$ is injective. Since we $T_a^0$ and
-    $T_a^1$ are injective we only need to show that
-    $T_a^{0,1} \oplus T_a^{1,0}$ are injective or equivalently, that there
-    is a left inverse acting on the physical level.''
-\end{quote}
-This assertion is false
+The source asserts one-site injectivity of the mixed operator for every
+multiplicity \cite[Section~5]{GarreRubio2023MPOSym}. This is false
 \cite{gap:glm23_mixed_operator_one_site_injectivity}. Let
 $\mathcal C=\operatorname{Rep}(A_4)$, let $\rho$ be its
 three-dimensional irreducible representation, and take the label sets
@@ -207,9 +184,6 @@ the matrix coefficient $q\mapsto\sum_jM_{q(j),j}$ of $\rho$, with $M$ the
 integer matrix of rows $(0,0,1,-1)$, $(1,-1,0,0)$, $(-1,1,0,0)$,
 $(0,0,-1,1)$, vanishes on the ten elements of $S_0^{-1}S_1$ and not
 identically. The letters of the mixed operator for $\rho$ span a subspace
-of dimension $34$ of $\End(\C^6)$. Lemmas \ref{thm:mpo_mixed_normality}
-and \ref{thm:mpo_mixed_normality_exact_action} give injectivity after
-blocking three sites instead; the first uses only the two injective
-operator tensors and biorthogonality with positive multiplicity, and the
-second derives that positivity from exact action on a square-physical
-injective tensor.
+of dimension $34$ of $\End(\C^6)$. By
+Lemmas~\ref{thm:mpo_mixed_normality}
+and~\ref{thm:mpo_mixed_normality_exact_action} three sites suffice.

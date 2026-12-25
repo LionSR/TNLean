@@ -23,14 +23,11 @@
     transfer map $\E_{A_j}$. With $\ket{\omega_j}$ the pair state of $A_j$ and
     $\alpha^{(N)}_j=\beta_j/(\sum_l\lvert\beta_l\rvert^2)^{1/2}$, the
     \emph{fixed-point state} is
-    \begin{align}
-        \ket{\Omega'}
-         & =\sum_{j=1}^b\alpha^{(N)}_j\bigotimes_{k=1}^{M}\ket{\omega_j}_{R_kL_{k+1}}.
-        \label{eq:ldp_non_normal_fixed_point}
-    \end{align}
-    Around the ring this is
     \begin{tnmath}
-        \[ \ket{\Omega'} = \sum_{j=1}^b\alpha^{(N)}_j\;\tn[trace]{ \omega_j & \lrcorner & \llcorner & \omega_j & \lrcorner & \llcorner & \cdots & \omega_j & \lrcorner & \llcorner }. \]
+        \begin{equation}
+            \ket{\Omega'} = \sum_{j=1}^b\alpha^{(N)}_j\;\tn[trace]{ \omega_j & \lrcorner : up=L_1 & \llcorner : up=R_1 & \omega_j & \lrcorner : up=L_2 & \llcorner : up=R_2 & \cdots & \omega_j & \lrcorner : up=L_M & \llcorner : up=R_M }.
+            \label{eq:ldp_non_normal_fixed_point}
+        \end{equation}
     \end{tnmath}
     With $V$ from Lemma~\ref{thm:ldpolar_tensor_decomposition} for the blocked map of
     $A$, the \emph{approximating state} is
@@ -38,37 +35,36 @@
         \ket{\widetilde\phi_N}=\frac{V^{\otimes M}\ket{\Omega'}}
             {\lVert V^{\otimes M}\ket{\Omega'}\rVert},
     \end{align*}
-    whenever the denominator is nonzero. The approximating state is defined to be zero when the
-    denominator vanishes.
-    With the canonical form of \cite{Cirac2017MPDO_AnnPhys}, this reproduces the
+    and zero when the denominator vanishes.
+    With the canonical form of \cite{Cirac2017MPDO_AnnPhys}, these are the
     fixed-point and approximating states of \cite[eqs.~(19) and~(S7)]{Malz2024Preparation}.
-
-    When some block has multiplicity $m_j\geq2$, the source's construction
-    fails: no product of pairs carrying the weights $\beta_j$ gives, after
-    $V^{\otimes M}$, an approximation of $\ket{\phi_N}$. As recorded in
-    \cite{gap:mswc24_multiplicity_fixed_point}, for
-    $A^0=\operatorname{diag}(1,1,0)$ and $A^1=\operatorname{diag}(0,0,1)$ the
-    overlap with $\ket{\phi_N}\propto2\ket{0\cdots0}+\ket{1\cdots1}$ tends to
-    $1/\sqrt5$ as $M\to\infty$ for every $q$. The failure lies in the
-    coefficients $\beta_j$: as shown in Lemma~\ref{lem:ldp_one_copy_state},
-    Lemma~\ref{thm:ldp_approximation_error_one_copy}, and
-    \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_multiplicity_fixed_point},
-    placing the pairs of each block on one of its copies
-    $k_j$ and replacing $\beta_j$ with the coefficients $\beta'_j=\beta_j(c_j/\mu_{j,k_j}^q)^M$ of
-    Definition~\ref{def:ldp_one_copy_weight}, where $c_j$ are the copy norms of
-    Definition~\ref{def:ldp_repeated_block_sum}, restores
-    convergence for all nonzero complex weights, even when the
-    $q$-site states of distinct blocks overlap, at a rate that includes the
-    correlation lengths of the mixed transfer maps.
-
-    When a weight is not a nonnegative real number, the coefficients
-    $\beta_j=\mu_j^N$ count its phase twice, since $V$ already carries it. For
-    $A^0=\operatorname{diag}(1,0)$ and $A^1=\operatorname{diag}(0,-1)$ and odd $N$
-    the approximating state is orthogonal to $\ket{\phi_N}$; as shown in
-    Section~\ref{sec:ldp_complex_weights} and
-    \cite{gap:mswc24_block_form_mixed_overlap}, for multiplicity one the
-    coefficients $\beta_j=\lvert\mu_j\rvert^N$ repair the construction.
 \end{definition}
+
+The source's construction fails in two cases.
+\begin{itemize}
+    \item If some block has multiplicity $m_j\geq2$, no product of pairs with the
+          weights $\beta_j$ approximates $\ket{\phi_N}$ after $V^{\otimes M}$: for
+          $A^0=\operatorname{diag}(1,1,0)$ and $A^1=\operatorname{diag}(0,0,1)$ the
+          overlap with $\ket{\phi_N}\propto2\ket{0\cdots0}+\ket{1\cdots1}$ tends to
+          $1/\sqrt5$ as $M\to\infty$ for every
+          $q$~\cite{gap:mswc24_multiplicity_fixed_point}. Convergence is restored,
+          for all nonzero complex weights, by placing the pairs of each block on
+          one of its copies $k_j$ and replacing $\beta_j$ with the coefficients
+          $\beta'_j=\beta_j(c_j/\mu_{j,k_j}^q)^M$ of
+          Definition~\ref{def:ldp_one_copy_weight}, where $c_j$ are the copy norms of
+          Definition~\ref{def:ldp_repeated_block_sum}
+          (Lemmas~\ref{lem:ldp_one_copy_state}
+          and~\ref{thm:ldp_approximation_error_one_copy};
+          \cite{gap:mswc24_repeated_block_corrected_state,gap:mswc24_multiplicity_fixed_point}).
+          The rate includes the correlation lengths of the mixed transfer maps.
+    \item If a weight is not a nonnegative real number, the coefficients
+          $\beta_j=\mu_j^N$ count its phase twice, since $V$ already carries it: for
+          $A^0=\operatorname{diag}(1,0)$ and $A^1=\operatorname{diag}(0,-1)$ and odd $N$
+          the approximating state is orthogonal to $\ket{\phi_N}$. For multiplicity
+          one the coefficients $\beta_j=\lvert\mu_j\rvert^N$ repair the
+          construction (Section~\ref{sec:ldp_complex_weights};
+          \cite{gap:mswc24_block_form_mixed_overlap}).
+\end{itemize}
 
 \begin{definition}[Fixed-point state of a sector decomposition]
     \label{def:ldp_sector_fixed_point_state}
@@ -83,16 +79,14 @@
     whose flattened direct sum $\bigoplus_{(j,k)}\mu_{j,k}A_j$ is the tensor of
     Definition~\ref{def:ldp_non_normal_fixed_point} up to the order of the
     bond coordinates, so the bond space of $A$ is $\C^D$ with
-    $D=\sum_jm_jD_j$. The blocks carry no normality, basis-of-normal-tensors
-    or gauge condition. For each $j$ let $\sigma_j$ be any matrix on
+    $D=\sum_jm_jD_j$. The blocks are arbitrary. For each $j$ let $\sigma_j$ be any matrix on
     $\C^{D_j}$ and choose a copy $k_j\in\{1,\dots,m_j\}$. The pair of block
     $j$ is $\sum_{r,l}(\sqrt{\sigma_j})_{rl}\ket{r}\ket{l}$ placed, on both
     legs, on the bond coordinates of copy $k_j$, which gives
     $\ket{\omega_j}\in\C^D\otimes\C^D$. With $\beta_j$ and $\alpha^{(N)}_j$ as
     in Definition~\ref{def:ldp_non_normal_fixed_point}, the fixed-point state
     $\ket{\Omega'}$ is formed from these pairs by
-    (\ref{eq:ldp_non_normal_fixed_point}). Here each $\sigma_j$ is an arbitrary
-    matrix on $\C^{D_j}$, and the copy $k_j$ is specified explicitly.
+    (\ref{eq:ldp_non_normal_fixed_point}).
 \end{definition}
 
 \begin{definition}[Fixed-point state of a family of pairs]
@@ -118,8 +112,8 @@
     $(X^{\otimes M})_{p,s}=\prod_{k=1}^M X_{p_k,s_k}$ as in
     Definition~\ref{def:finite_kronecker_product}, and put
     $\ket{\chi_M}=\sum_j\alpha_j\ket{j}^{\otimes M}\in(\mathbb C^b)^{\otimes M}$.
-    For $\omega_j$ given by the embedded pair state of each normal block $A_j$,
-    $\alpha=\alpha^{(N)}$, and $N=qM$, this specializes to
+    The embedded pair states of the normal blocks $A_j$,
+    $\alpha=\alpha^{(N)}$ and $N=qM$ give
     Definition~\ref{def:ldp_non_normal_fixed_point}.
 \end{definition}
 
@@ -144,23 +138,7 @@
     $\C^{D_j}\otimes\C^{D_j}$ of block $j$ alone, the tensor
     $\bigoplus_k\mu_{j,k}^qP_{j,\infty}$ generates on $M$ sites the state
     $\bigl(\sum_k\mu_{j,k}^{qM}\bigr)\ket{\Omega_j}=\beta_j\ket{\Omega_j}$ with
-    $N=qM$ and $\ket{\Omega_j}$ formed from the unembedded pair. The
-    orthogonality is asserted after \cite[eq.~(S7)]{Malz2024Preparation},
-    where the reason given is that the blocks form a basis of normal tensors;
-    here it follows from the placement of the pairs alone. For the actual
-    stationary matrices of left-canonical normal blocks, this orthogonality
-    is proved in Lemma~\ref{thm:ldp_canonical_block_pair_isometry}, and the
-    corrected one-copy GHZ state is treated in
-    Lemma~\ref{thm:ldp_corrected_canonical_ghz}. As recorded in
-    \cite{gap:mswc24_ghz_form_local_orthogonality,gap:mswc24_block_form_mixed_overlap},
-    the finite positive part of the combined blocked tensor need not be
-    block diagonal even when every multiplicity is one. For example, the
-    normal blocks $A_1=(1,0)$ and $A_2=(3/5,4/5)$ have active Gram matrix
-    $G_q=\begin{pmatrix}1&s_q\\s_q&1\end{pmatrix}$ with
-    $s_q=(3/5)^q>0$ at every finite blocking length $q\geq1$.
-    The limiting positive part and the corrected coefficients must be
-    distinguished from the finite block form and the coefficients printed
-    in (S7).
+    $N=qM$ and $\ket{\Omega_j}$ formed from the unembedded pair.
 \end{lemma}
 
 \begin{proof}
@@ -175,6 +153,17 @@
     generates the sum of the states of its blocks with the $M$-th powers of the
     weights, and $P_{j,\infty}$ generates $\ket{\Omega_j}$.
 \end{proof}
+
+The orthogonality is asserted after \cite[eq.~(S7)]{Malz2024Preparation}
+because the blocks form a basis of normal tensors; it follows from the placement
+of the pairs alone. Lemma~\ref{thm:ldp_canonical_block_pair_isometry} proves it for
+the stationary matrices of left-canonical normal blocks, and
+Lemma~\ref{thm:ldp_corrected_canonical_ghz} treats the corrected one-copy GHZ
+state. The positive part of the combined blocked tensor need not be block diagonal
+at finite $q$, even when every multiplicity is one: the
+normal blocks $A_1=(1,0)$ and $A_2=(3/5,4/5)$ have the active Gram matrix
+$G_q=\bigl(\begin{smallmatrix}1&s_q\\s_q&1\end{smallmatrix}\bigr)$ with
+$s_q=(3/5)^q>0$~\cite{gap:mswc24_ghz_form_local_orthogonality,gap:mswc24_block_form_mixed_overlap}.
 
 \begin{lemma}[GHZ form of the fixed-point state]
     \label{thm:ldp_ghz_form}
@@ -192,9 +181,10 @@
     Definition~\ref{def:ldp_sector_fixed_point_state}, where each $\sigma_j$ is
     positive semidefinite of unit trace, $W$ and $W^{\otimes M}$ are isometries
     and $\ket{\Omega'}=W^{\otimes M}\ket{\chi_M}$, up to the regrouping of the
-    legs $R_kL_{k+1}$. If $M\geq1$ and $(\beta_1,\dots,\beta_b)\neq0$,
-    then $\braket{\Omega'}{\Omega'}=1$, matching the preparation of
-    \cite[eq.~(19)]{Malz2024Preparation}. The same holds for the state of
+    legs $R_kL_{k+1}$, as in \cite[eq.~(19)]{Malz2024Preparation}.
+    If $M\geq1$ and $(\beta_1,\dots,\beta_b)\neq0$,
+    then $\braket{\Omega'}{\Omega'}=1$. The same holds
+for the state of
     Definition~\ref{def:ldp_pair_family_fixed_point} with $\alpha=\alpha^{(N)}$
     for any orthonormal pairs $\omega_j$; the identity
     $\ket{\Omega'}=W^{\otimes M}\ket{\chi_M}$ holds for any pairs.
@@ -204,16 +194,10 @@
     \leanok
     \uses{thm:prep_pair_product_norm,thm:ldp_local_orthogonality}
     The pairs of Definition~\ref{def:ldp_sector_fixed_point_state} are
-    orthonormal by Lemma~\ref{thm:ldp_local_orthogonality}. The $(j,j')$ entry of $W^\dagger W$ is $\braket{\omega_j}{\omega_{j'}}$, and the
-    entries of $(W^{\otimes M})^\dagger W^{\otimes M}$ factor over the sites,
-    \begin{align*}
-        \bigl((W^{\otimes M})^\dagger W^{\otimes M}\bigr)_{s,t}
-        =\prod_{k=1}^M(W^\dagger W)_{s_k,t_k}=\delta_{st}.
-    \end{align*}
-    Expanding
-    $\ket{j}^{\otimes M}$ in the product basis gives
-    $W^{\otimes M}\ket{j}^{\otimes M}=\bigotimes_k\ket{\omega_j}$, and summing with the
-    weights $\alpha=\alpha^{(N)}$ gives $\ket{\Omega'}$; for three bonds
+    orthonormal by Lemma~\ref{thm:ldp_local_orthogonality}, so
+    $(W^\dagger W)_{jj'}=\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$, and
+    $W^{\otimes M}$ is an isometry too. It takes
+    $\ket{j}^{\otimes M}$ to $\bigotimes_k\ket{\omega_j}$; for three bonds
     \begin{tnmath}
         \[ \ket{\Omega'}
             = \tn{ & & W : up={R_1,L_2} & & W : up={R_2,L_3} & & W : up={R_3,L_1} & \\
@@ -235,20 +219,13 @@
     $\omega,\omega'\in\C^D\otimes\C^D$ satisfy $\omega_{(a,c)}=0$ for $a\notin S$
     and $\omega'_{(a,c)}=0$ for $a\notin S'$. Then
     $\braket{\omega}{\omega'}=0$. The embedded pairs of distinct blocks in
-    Definition~\ref{def:ldp_sector_fixed_point_state} are supported in this way, so
-    this gives the off-diagonal half of the orthogonality
-    $\braket{\omega_j}{\omega_{j'}}=\delta_{jj'}$, which
-    Lemma~\ref{thm:ldp_local_orthogonality} completes.
+    Definition~\ref{def:ldp_sector_fixed_point_state} are of this kind.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Every term of the sum vanishes: if $a\in S$ then $a\notin S'$ and
-    $\omega'_{(a,c)}=0$, and otherwise $\omega_{(a,c)}=0$, so
-    \begin{align*}
-        \braket{\omega}{\omega'}
-        =\sum_{(a,c)}\overline{\omega_{(a,c)}}\,\omega'_{(a,c)}=0.
-    \end{align*}
+    In every term $\overline{\omega_{(a,c)}}\,\omega'_{(a,c)}$ one factor
+    vanishes, since $a\notin S$ or $a\notin S'$.
 \end{proof}
 
 \paragraph{The approximation error of the source.}
@@ -261,15 +238,14 @@ blocks $A_j$. For $0<\gamma<1/2$ and $q=o(N)$,
      & =O\!\left(\frac Nq\,e^{-\gamma q/\xi_{\mathrm{diag}}}\right).
     \label{eq:ldp_approximation_error_general}
 \end{align}
-This is not a theorem. Its proof uses a block form of the positive part that
+This bound is false in general. Its proof uses a block form of the positive part that
 requires every multiplicity to be one and the $q$-site states of distinct
-blocks to be orthogonal, and the bound fails when either condition is dropped:
+blocks to be orthogonal, and it fails when either condition is dropped:
 \begin{itemize}
     \item for a block of multiplicity two, by
           Lemma~\ref{thm:ldp_approximation_error_repeated_block}, where the pair
-          of that block sits on one of its copies. The source does not say where
-          the pair sits; the same computation, recorded
-          in~\cite{gap:mswc24_multiplicity_fixed_point} but not formalized,
+          of that block sits on one of its copies; the computation
+          in~\cite{gap:mswc24_multiplicity_fixed_point}, not formalized,
           gives the failure for every placement;
     \item for two blocks of multiplicity one whose $q$-site states overlap, by
           Lemma~\ref{thm:ldp_approximation_error_overlapping_blocks};
@@ -326,9 +302,9 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     eigenvalues. For every such $\lambda_2$, every $\gamma>0$ and every constant
     $C$ there is $M\geq1$ such that, with $q=M$, $N=M^2$ and
     $y=(N/q)e^{-\gamma q/\xi_{\mathrm{diag}}}$,
-    $\varepsilon(\widetilde\phi_N,\phi_N)>Cy\,e^{Cy}$. Because the sequence $q=M$
-    satisfies $q=o(N)$, this tensor refutes the bound (\ref{eq:ldp_approximation_error_general}),
-    as recorded in \cite{gap:mswc24_multiplicity_fixed_point}.
+    $\varepsilon(\widetilde\phi_N,\phi_N)>Cy\,e^{Cy}$. Since $q=M=o(N)$,
+    this tensor refutes the bound
+    (\ref{eq:ldp_approximation_error_general})~\cite{gap:mswc24_multiplicity_fixed_point}.
 \end{lemma}
 
 \begin{proof}
@@ -337,8 +313,7 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     Each block is one-dimensional with $\sum_i\lvert a_i\rvert^2=1$, so its
     transfer map is the identity. It is therefore irreducible and normal, and
     left-canonical with the diagonal positive-definite fixed point $1$, which is
-    the canonical-form~II condition; the pairs below are built from this same
-    fixed point. Its self-overlap is one. The
+    the canonical-form~II condition. Its self-overlap is one. The
     states $\ket{0\cdots0}$ and $\ket{1\cdots1}$ of the blocks are linearly
     independent for $N\geq1$, and the blocks are not related by a gauge
     transformation and a phase, since $A_1^1=0\neq A_2^1$. With the bond
@@ -414,11 +389,10 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     subleading eigenvalues. If $r=e^{-\gamma/\xi_{\mathrm{diag}}}<9/25$, then for every
     constant $C$ there is $q\geq3$ such that, with $M=q$, $N=q^2$ and
     $y=(N/q)e^{-\gamma q/\xi_{\mathrm{diag}}}$,
-    $\varepsilon(\widetilde\phi_N,\phi_N)>Cy\,e^{Cy}$. Because the sequence $q=M$ satisfies
-    $q=o(N)$, the bound (\ref{eq:ldp_approximation_error_general}) fails even
-    when every multiplicity is one, as recorded in \cite{gap:mswc24_block_form_mixed_overlap}. What
-    fails is the rate: for $M\geq3$ the error lies between $(9/25)^q/16$ and
-    $M(9/25)^q$, where $9/25=\tau^2$ is the square of the eigenvalue $\tau=3/5$ of
+    $\varepsilon(\widetilde\phi_N,\phi_N)>Cy\,e^{Cy}$. Since $q=M=o(N)$,
+    the bound (\ref{eq:ldp_approximation_error_general}) fails even
+    when every multiplicity is one~\cite{gap:mswc24_block_form_mixed_overlap}: the
+    rate is set by $9/25=\tau^2$, the square of the eigenvalue $\tau=3/5$ of
     the mixed transfer map of the two blocks.
 \end{lemma}
 
@@ -472,10 +446,9 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
         \qquad \lVert P_q-JJ^\dagger\rVert\ge s/2.
     \]
     For every $C\ge0$ and every threshold $q_0$, there is $q\ge\max(1,q_0)$
-    such that $\lVert P_q-JJ^\dagger\rVert>Cs^2$. Thus this matrix difference
-    is not $O((3/5)^{2q})$. The quadratic normalized-state error of
-    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping}
-    concerns a different quantity.
+    such that $\lVert P_q-JJ^\dagger\rVert>Cs^2$: the matrices differ to first
+    order in $s$, the normalized states of
+    Lemma~\ref{thm:ldp_approximation_error_repeated_overlapping} to second.
 \end{lemma}
 \begin{proof}\leanok
     With $\sqrt{G_q}=\bigl(\begin{smallmatrix}u&v\\v&u\end{smallmatrix}\bigr)$
@@ -483,8 +456,8 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     $u\le1$ and $v\ge s/2$. Each operator norm is at least the
     absolute value of this off-diagonal entry. The Gram matrix is positive
     definite since its positive square root is invertible for $q\ge1$.
-    Finally, $(3/5)^q\to0$, so beyond any threshold one may choose $q$ with
-    $C(3/5)^q<1/2$, giving $Cs^2<s/2$.
+    Beyond any threshold there is $q$ with
+    $C(3/5)^q<1/2$, and then $Cs^2<s/2$.
 \end{proof}
 
 \begin{lemma}[Polar decomposition of an orthogonal sum]
@@ -501,12 +474,10 @@ $\xi_{\mathrm{off\text{-}diag}}$ drops out.
     \begin{align*}
         V=\sum_jV_jK_j^\dagger,\qquad P=\sum_jc_jK_jP_jK_j^\dagger.
     \end{align*}
-    Relative to \cite[eq.~(S5)]{Malz2024Preparation} (``Since $V$ is an isometry, $P$
-    inherits the block structure of $A$'') and
-    \cite{gap:mswc24_block_form_mixed_overlap}, this establishes the block form
-    of the positive part for blocks of multiplicity one under the orthogonality
-    of their states, an additional hypothesis without which the block form
-    fails.
+    So \cite[eq.~(S5)]{Malz2024Preparation} (``Since $V$ is an isometry, $P$
+    inherits the block structure of $A$'') holds for blocks of multiplicity one
+    with orthogonal states, and fails without
+    orthogonality~\cite{gap:mswc24_block_form_mixed_overlap}.
 \end{lemma}
 \begin{proof}
     \leanok

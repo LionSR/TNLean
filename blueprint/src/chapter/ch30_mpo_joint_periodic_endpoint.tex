@@ -8,8 +8,7 @@ Use the common physical alphabet $\mathcal I$, mixed letters $C_x^\mu$,
 and embedded first family $B_x$ of
 Definition~\ref{def:mpo_joint_mixed_family}. Put $P_x=W_x(0)$ and let
 $\Gamma'_2$ be the joint extended map in
-(\ref{eq:mpo_joint_mixed_boundary}). All sums over $x$ retain the physical
-overlaps of the original endpoint blocks.
+(\ref{eq:mpo_joint_mixed_boundary}) at $\gamma=0$.
 
 \begin{tntensors}
     \tndeclare{C_x,B_x}{mps, gray}
@@ -52,11 +51,15 @@ overlaps of the original endpoint blocks.
         MPSTensor.MPOSymmetry.jointMixedRowSector_one_blockInsertedBoundaryMap}
     \leanok
     \uses{def:mpo_joint_phase_projections}
-    Left and right virtual projection give
-    $P_xC_x^\mu=r(\mu)C_x^\mu$ and
-    $C_x^\mu P_x=c(\mu)C_x^\mu$.
+    The projection $P_x$ reads off the phases of a letter:
+    \begin{tnmath}
+        \[ \tn{ P_x & C_x : up=\mu } = r(\mu)\, \tn{ C_x : up=\mu }, \qquad
+            \tn{ C_x : up=\mu & P_x } = c(\mu)\, \tn{ C_x : up=\mu }. \]
+    \end{tnmath}
     For arbitrary insertions $W_x$ and virtual boundaries $X_x$, write
-    $\Gamma'_{2,W}(X)_{\mu\nu}=\sum_x\tr(C_x^\mu W_xC_x^\nu X_x)$.
+    \begin{tnmath}
+        \[ \Gamma'_{2,W}(X)_{\mu\nu} = \sum_x\, \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & X_x }. \]
+    \end{tnmath}
     The outer phase actions are
     \begin{align}
         R_0\Gamma'_{2,W}(X) & =\Gamma'_{2,W}((X_xP_x)_x),
@@ -69,18 +72,15 @@ overlaps of the original endpoint blocks.
 \begin{proof}
     \leanok
     \uses{def:mpo_joint_mixed_family}
-    Each mixed letter occupies its indicated virtual corner. Multiplication
-    by $P_x$ therefore selects its row or column phase. Cyclicity of the
-    trace moves the first row projection to the right of $X_x$, and
-    the last column projection multiplies $X_x$ on the left:
+    Each mixed letter occupies one virtual corner, so $P_x$ selects its row or
+    column phase. In the trace the projection reaches $X_x$:
     \begin{tnmath}
         \begin{align*}
             r(\mu)\, \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & X_x } & = \tn[trace]{ P_x & C_x : up=\mu & W_x & C_x : up=\nu & X_x }, \\
             c(\nu)\, \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & X_x } & = \tn[trace]{ C_x : up=\mu & W_x & C_x : up=\nu & P_x & X_x }.
         \end{align*}
     \end{tnmath}
-    The internal
-    insertion $P_x$ already fixes the first column and last row phases.
+    At $W_x=P_x$ the insertion fixes the two inner phases.
 \end{proof}
 
 \begin{lemma}[Reducing phase subspaces]
@@ -105,12 +105,10 @@ overlaps of the original endpoint blocks.
 \begin{proof}
     \leanok
     \uses{thm:mpo_joint_phase_boundary}
-    The diagonal coefficients are real and idempotent. The two boundary
-    actions in (\ref{eq:mpo_joint_phase_boundary}) preserve the range, and
-    the two inner actions fix it. For a self-adjoint map $T$ preserving a
-    subspace $S$, the identity
-    $\langle Tu,w\rangle=\langle u,Tw\rangle$ also makes $S^\perp$
-    invariant. Thus $T\Pi_S=\Pi_ST$.
+    They are diagonal with entries $0$ and $1$. The outer actions
+    (\ref{eq:mpo_joint_phase_boundary}) preserve $S$, and the inner ones fix it.
+    A self-adjoint map $T$ that preserves $S$ preserves $S^\perp$ too, so
+    $T\Pi_S=\Pi_ST$.
 \end{proof}
 
 \begin{lemma}[The common canonical corner]
@@ -139,8 +137,8 @@ overlaps of the original endpoint blocks.
     \end{tnmath}
     The outer selectors replace $X_x$ by $P_xX_xP_x$
     $=V_x(V_x^*X_xV_x)V_x^*$, and every tuple $Y_x$ occurs this way.
-    Hence their image is precisely $G$. The commuting product
-    $R_0C_1\Pi_S$ is the orthogonal projection onto that image.
+    Hence $R_0C_1S=G$, and the commuting product $R_0C_1\Pi_S$ is the
+    orthogonal projection onto it.
 \end{proof}
 
 \begin{lemma}[Local endpoint inequalities]
@@ -186,8 +184,8 @@ overlaps of the original endpoint blocks.
     $E_N=\sum_{i\in\Fin{N}}((I-R_i)+(I-C_i))$.
     For a configuration $\sigma$, let $n(\sigma)$ count the failed row
     and column phase conditions. Let $Q_N$ be the diagonal projection
-    onto configurations for which every letter has phase $00$.
-    Thus $(Q_Nv)_\sigma=v_\sigma$ if $n(\sigma)=0$, and zero otherwise.
+    onto the configurations with $n(\sigma)=0$, those with all letters of
+    phase $00$.
 \end{definition}
 
 \begin{lemma}[Cyclic counting and the inactive penalty]
@@ -223,12 +221,10 @@ overlaps of the original endpoint blocks.
     \leanok
     \uses{thm:mpo_joint_local_comparison}
     Each diagonal summand contributes one precisely when its condition
-    fails. An inactive configuration has $n(\sigma)\ge1$, proving
-    $I-Q_N\le E_N$. In (\ref{eq:mpo_joint_inner_penalties}), the cyclic
-    shift permutes $\Fin{N}$, so summing the first-column and second-row
-    inequalities counts each column and each row exactly once and yields
-    $E_N\le2H'_N$. At $N=2$ the two directed translates
-    remain distinct summands in $H'_N$.
+    fails, so $n(\sigma)\ge1$ off the range of $Q_N$, and $I-Q_N\le E_N$.
+    Sum the two inequalities (\ref{eq:mpo_joint_inner_penalties}) over the ring:
+    each column and each row is counted once, so $E_N\le2H'_N$. At $N=2$ the
+    two directed translates are distinct summands of $H'_N$.
 \end{proof}
 
 \begin{lemma}[Exact active Hamiltonian and periodic kernel]
@@ -289,8 +285,8 @@ overlaps of the original endpoint blocks.
         \lambda & \ge\min(\delta,1/2).
         \label{eq:mpo_joint_periodic_gap}
     \end{align}
-    Here $\delta$ is one lower bound for the nonzero eigenvalues of the
-    full joint canonical parent $K_N$. The kernel may be zero.
+    Here $\delta$ is a lower bound for the nonzero eigenvalues of the
+    full joint canonical parent $K_N$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -310,9 +306,6 @@ overlaps of the original endpoint blocks.
         \ge\delta\|x\|^2+\tfrac12\|y\|^2
         \ge\min(\delta,1/2)\|v\|^2.
     \end{align}
-    Since $H'_N\ge0$, this quadratic bound on $(\ker H'_N)^\perp$ gives
-    (\ref{eq:mpo_joint_periodic_gap}). If the common
-    physical alphabet is empty, the positive-length chain space is zero,
-    and both conclusions hold directly. Empty block families require no
-    separate nonemptiness assumption.
+    Since $H'_N\ge0$, this bound on $(\ker H'_N)^\perp$ gives
+    (\ref{eq:mpo_joint_periodic_gap}).
 \end{proof}
