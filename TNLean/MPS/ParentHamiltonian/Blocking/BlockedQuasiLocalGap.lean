@@ -405,10 +405,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : BlocksNotGaugePhaseEquiv B)
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-      ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap))
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := μ) B) N)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hR : 0 < R) (hh : h.PosSemidef)
     (hker : ∀ᶠ N : ℕ in atTop,
       LinearMap.ker (Matrix.toEuclideanLin (chainTranslates R N h).hamiltonian) =
@@ -426,7 +423,7 @@ theorem exists_pos_quasiLocalCommutator_limit_gap_of_blocked_primitive_family
     filter_upwards
       [eventually_ker_hamiltonian_chainTranslates_blockedInteractionMatrix_eq_map_groundSpace
         A h hh hcover hker] with N hN
-    exact hN.trans (hJoint N)
+    exact hN.trans (congrArg (Submodule.map _) (hJoint N))
   obtain ⟨γ, hγ, _hFinite, hGap⟩ :=
     exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel
       μ B hμ ρ hP hρ hDistinct hK (blockedInteractionMatrix h L K)

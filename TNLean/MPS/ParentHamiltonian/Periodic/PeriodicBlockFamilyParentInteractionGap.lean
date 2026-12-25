@@ -69,7 +69,7 @@ theorem exists_ker_hamiltonian_parentChainInteraction_of_periodic_family
       (fun _ => 1) B (fun _ => one_ne_zero) (fun j => m (sel j)) hP
       (hIndep.mono fun n hn => (groundSpace_iSupIndep_iff_map_groundSpace_iSupIndep B n).mpr hn)
   refine ⟨R₀, hR₀, fun R N hR hRN => ?_⟩
-  rw [hamiltonian_parentChainInteraction_eq_of_map_groundSpace_eq (hJoint R) N, hJoint N]
+  rw [hamiltonian_parentChainInteraction_eq_of_groundSpace_eq (hJoint R) N, hJoint N]
   exact hKernel R N hR hRN
 
 end MPSTensor

@@ -121,10 +121,8 @@ theorem exists_parentGroundStateFace_classification_of_periodic_family
           (ρ : ∀ j, Matrix (Fin (bdim j)) (Fin (bdim j)) ℂ)
           (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)),
           (∀ j, (ρ j).PosDef) ∧ BlocksNotGaugePhaseEquiv B ∧
-          (∀ N, ((groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N).map
-              (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-            ((groundSpace (toTensorFromBlocks (fun _ => 1) B) N).map (WithLp.linearEquiv 2 ℂ
-                _).symm.toLinearMap)) ∧
+          (∀ N, groundSpace (Kraus.block (toTensorFromBlocks μ A) L) N =
+            groundSpace (toTensorFromBlocks (fun _ => 1) B) N) ∧
           let ω := fun j => quasiLocalBlockingFunctional α L
             (quasiLocalExpectation (B j) (hP j).norm (hP j).fixedPoint_psd
               (hP j).fixedPoint_is_fixed (hP j).trace_ne_zero)

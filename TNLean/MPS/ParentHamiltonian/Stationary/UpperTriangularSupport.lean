@@ -10,11 +10,11 @@ public import TNLean.MPS.Transfer.Irreducible.Periodic
 public import TNLean.QCA.QuasiLocal.QuasiLocalTranslation
 import TNLean.MPS.ParentHamiltonian.Stationary.UpperTriangularDecomp
 import TNLean.MPS.CanonicalForm.Periodic.SectorNormalization
-import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumIntervalSpaces
 import TNLean.MPS.ParentHamiltonian.ParentInteraction.OpenHamiltonian
 import TNLean.QCA.QuasiLocal.IntervalTranslation
 import TNLean.MPS.ParentHamiltonian.QuasiLocalState.QuasiLocalCommutatorLocality
 import QICLean.Analysis.Order.PosSemidefCommute
+import TNLean.MPS.ParentHamiltonian.BlockGroundSpace.BlockSumGroundSpace
 
 /-!
 # Diagonal periodic support of translation-invariant GVBS boundary states
@@ -412,10 +412,7 @@ theorem exists_periodic_diagonal_support_of_translationInvariant_groundSpace_sup
   have hGS_le (j : Fin r) (R : ℕ) : groundSpace (B (e j).val) R ≤ groundSpace Ddiag R := by
     rw [← groundSpace_smul_eq _ _ (hζ j) R, show groundSpace (ζ j • B (e j).val) R = _ from
       (hGauge j).groundSpace_eq R]
-    intro f hf
-    have hmap := map_groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C
-      (fun _ => one_ne_zero) j R ((mem_map_groundSpace_iff (C j) R (WithLp.toLp 2 f)).mpr hf)
-    exact (mem_map_groundSpace_iff Ddiag R (WithLp.toLp 2 f)).mp hmap
+    exact groundSpace_block_le_toTensorFromBlocks (fun _ => 1) C one_ne_zero R
   have hSuppDiag : ∀ (a : ℤ) (R : ℕ), 0 < R →
       ω (quasiLocalIntervalObservable (Fin d) a R (groundSpaceProjectionMatrix Ddiag R)) = 1 := by
     intro a R hR

@@ -657,21 +657,18 @@ theorem map_groundSpace_toTensorFromBlocks_invariant_of_isOnSiteSymmetricUpToPha
   have hUg : U g = c • (star c • U g) := (smul_star_smul_of_norm_eq_one hc _).symm
   have hc0 : c ^ L ≠ 0 := pow_ne_zero _ (by rintro rfl; simp at hc)
   rw [hUg, Matrix.piKronecker_smul, Fintype.card_fin, map_smul, Submodule.map_smul _ _ _ hc0]
-  have hblock : ∀ k, ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map
-      (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-      ((groundSpace (A k) L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) := by
+  have hblock : ∀ k, groundSpace (rotatePhysical (star c • U g) (A (σ k))) L =
+      groundSpace (A k) L := by
     intro k
     have hre := reindex_finCongr_transport (hdim k)
-      (fun _ C => ((groundSpace C L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) =
-        ((groundSpace (rotatePhysical (star c • U g) (A (σ k))) L).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap)) rfl
+      (fun _ C => groundSpace C L = groundSpace (rotatePhysical (star c • U g) (A (σ k))) L) rfl
     rw [← hre]
     rw [GaugeEquiv.groundSpace_eq (A := A k) ⟨X k, hX k⟩ L]
   rw [← map_groundSpace_rotatePhysical, rotatePhysical_toTensorFromBlocks,
     map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ => one_ne_zero),
     map_groundSpace_toTensorFromBlocks_eq_iSup _ _ (fun _ => one_ne_zero),
     ← σ.iSup_comp]
-  exact iSup_congr hblock
+  simp only [hblock]
 
 end JointVirtualAction
 

@@ -96,10 +96,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
     (ρ : ∀ j, Matrix (Fin (E j)) (Fin (E j)) ℂ)
     (hP : ∀ j, Kraus.HasComplementaryFixedPointGap (B j) (ρ j)) (hρ : ∀ j, (ρ j).PosDef)
     (hDistinct : BlocksNotGaugePhaseEquiv B)
-    (hJoint : ∀ N, ((groundSpace (Kraus.block A L) N).map (WithLp.linearEquiv 2 ℂ
-        _).symm.toLinearMap) =
-      ((groundSpace (toTensorFromBlocks (μ := μ) B) N).map (WithLp.linearEquiv 2 ℂ
-          _).symm.toLinearMap))
+    (hJoint : ∀ N, groundSpace (Kraus.block A L) N = groundSpace (toTensorFromBlocks (μ := μ) B) N)
     (h : Matrix (Fin R → α) (Fin R → α) ℂ) (hh : h.PosSemidef)
     (hcover : R + L ≤ K * L + 1)
     (hker : ∀ᶠ n in Filter.atTop,
@@ -114,7 +111,7 @@ theorem exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_fami
     μ B hμ (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
     hDistinct (blockedInteractionMatrix h L K)
     (blockedInteractionMatrix_posSemidef h hh L K)
-    (hker'.mono fun N hN => hN.trans (hJoint N))
+    (hker'.mono fun N hN => hN.trans (congrArg (Submodule.map _) (hJoint N)))
   have hM : 0 < ((K * L + 1 - R : ℕ) : ℝ) := by
     have hL := NeZero.pos L
     exact_mod_cast (show 0 < K * L + 1 - R by omega)
