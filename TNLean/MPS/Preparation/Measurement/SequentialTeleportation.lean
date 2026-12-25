@@ -660,7 +660,12 @@ theorem bellRingVec_eq_sum [NeZero N] (hφI : star φI ⬝ᵥ φI = 1) :
     congr 1; have := NeZero.pos N; omega
   · rw [mul_zero]
 
-/-- **The steps at all sites send the ring of Bell pairs to the encoded state `ψ`.** -/
+/-- **The steps at all sites send the ring of Bell pairs to the encoded state `ψ`.** Every branch
+of the measurements ends in a multiple of `ψ`, and the branches together leave exactly `|ψ⟩⟨ψ|`,
+with probability one.
+
+Source: arXiv:2103.13367, main text (states generated sequentially) and Supplemental Material,
+the teleportation chain of the W state, here for any deterministically generated state. -/
 theorem control_bellRingVec [NeZero N] {ψ : (Fin N → Fin d) → ℂ}
     (hψ : ∀ τ, jointState U φI τ = ψ τ • φF) (hφI : star φI ⬝ᵥ φI = 1)
     (hφF : star φF ⬝ᵥ φF = 1) :
