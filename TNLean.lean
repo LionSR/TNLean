@@ -198,6 +198,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.Frustration
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.IndependentPhysicalDGPower
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.InterleavedFilterParameters
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LargeGapComparison
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.LinearDegeneracyExample
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGFilterTrimming
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSampleOnceTree
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.DegenerateGround.PhysicalDGSharpApproximation
@@ -223,6 +224,7 @@ public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.FrustrationFree.TruncationRa
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ChebyshevNestedViability
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.EfficientSoftLowDensityFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.IndependentLowDensityBufferedTargets
+public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.RankContractionTradeoff
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.RegionalImprovingMPOFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.ShortRegionViableFamily
 public import TNLean.MPS.AreaLaw.LowEnergyAlgorithm.ImprovingFamily.SoftLDIntervalFamily
@@ -847,6 +849,7 @@ public import TNLean.MPS.Examples.Spin.SpinOne
 public import TNLean.MPS.Examples.Spin.SpinOperator
 public import TNLean.MPS.Examples.StringOrderScalarPhase
 public import TNLean.MPS.Examples.SymmetricQubitCutRank
+public import TNLean.MPS.Examples.TunableCorrelation
 public import TNLean.MPS.Examples.WeakHopf
 public import TNLean.MPS.Examples.WeakHopf.BellPairWeakHopf
 public import TNLean.MPS.Examples.WeakHopf.FiniteSetWeakHopf

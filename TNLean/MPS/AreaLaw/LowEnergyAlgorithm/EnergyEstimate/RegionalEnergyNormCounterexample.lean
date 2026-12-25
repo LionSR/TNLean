@@ -63,7 +63,7 @@ every other bond of a chain of `n` qubits. -/
 noncomputable def regionalEnergyChain (n : ℕ) : ManyBody.BondInteraction n 2 where
   term i := Matrix.diagonal fun σ ↦ (regionalEnergyDiag i σ : ℂ)
   mem i := by
-    refine isSupportedOn_diagonal_of_depends_only fun σ τ h ↦ ?_
+    refine ManyBody.diagonal_mem_supportedOperators fun σ τ h ↦ ?_
     have h1 : σ ⟨i.val + 1, by omega⟩ = τ ⟨i.val + 1, by omega⟩ :=
       h _ (mem_interval.mpr ⟨by simp, by simp⟩)
     have h0 : σ ⟨i.val, by omega⟩ = τ ⟨i.val, by omega⟩ :=
