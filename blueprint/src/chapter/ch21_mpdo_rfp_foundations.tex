@@ -663,10 +663,12 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     density operators.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:prfp_is_lpdo,thm:lpdo_is_mpdo}
-    Applying Lemma~\ref{thm:lpdo_is_mpdo} to the local purification given by
-    Lemma~\ref{thm:prfp_is_lpdo} yields the claim.
+    By Lemma~\ref{thm:prfp_is_lpdo} such a tensor $M$ has a local purification.
+    By Lemma~\ref{thm:lpdo_is_mpdo} each $\rho^{(N)}(M)$ is then a sum of
+    operators $\ketbra{\psi_\kappa}{\psi_\kappa}\geq0$.
 \end{proof}
 
 \begin{lemma}[Purification RFP does not imply doubled-index idempotence]
@@ -841,43 +843,34 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 \begin{proof}
     \leanok
     \uses{thm:prfp_iff_lpdo_physical_trace_idempotent}
-    Combining Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent} with
-    the nonzero clause in Definition~\ref{def:is_nondegenerate_prfp} gives the
-    equivalence.
+    By Definition~\ref{def:is_nondegenerate_prfp}, $M$ is a nondegenerate
+    purification renormalization fixed point exactly when it is a purification
+    renormalization fixed point and $\mathcal T_M\ne0$. By
+    Lemma~\ref{thm:prfp_iff_lpdo_physical_trace_idempotent} the first condition
+    says that $M$ is a local purification density operator and
+    $\mathcal T_M^2=\mathcal T_M$.
 \end{proof}
 
 \begin{lemma}[A nonzero purification RFP satisfies the up-to-scalar relation]
     \label{thm:source_zcl_of_prfp}
-    \lean{MPOTensor.isSourceZCL_of_isPRFP}
+    \lean{MPOTensor.isSourceZCL_of_isPRFP,
+        MPOTensor.IsNondegeneratePRFP.isSourceZCL}
     \leanok
-    \uses{def:mpdo_is_prfp,def:mpo_source_zcl}
+    \uses{def:mpdo_is_prfp,def:is_nondegenerate_prfp,def:mpo_source_zcl}
     If $M$ is a purification renormalization fixed point and
     $\mathcal T_M\ne0$, then $M$ satisfies the nonzero up-to-scalar
-    physical-trace relation.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:prfp_physical_trace_idempotent,thm:mpo_source_zcl_of_physical_trace_idempotent}
-    Theorem~\ref{thm:prfp_physical_trace_idempotent} gives physical-trace
-    idempotence, and the nonzero hypothesis gives the scalar-one case of
-    Definition~\ref{def:mpo_source_zcl}.
-\end{proof}
-
-\begin{lemma}[A nondegenerate purification RFP satisfies the nonzero
-        physical-trace relation]
-    \label{thm:nondegenerate_prfp_source_zcl}
-    \lean{MPOTensor.IsNondegeneratePRFP.isSourceZCL}
-    \leanok
-    \uses{def:is_nondegenerate_prfp,def:mpo_source_zcl}
-    Every nondegenerate purification renormalization fixed point satisfies the
-    nonzero up-to-scalar physical-trace relation.
+    physical-trace relation. In particular, every nondegenerate purification
+    renormalization fixed point satisfies this relation.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:source_zcl_of_prfp}
-    Applying Lemma~\ref{thm:source_zcl_of_prfp} to the two clauses of
-    Definition~\ref{def:is_nondegenerate_prfp} yields the relation.
+    \uses{thm:prfp_physical_trace_idempotent,thm:mpo_source_zcl_of_physical_trace_idempotent}
+    Theorem~\ref{thm:prfp_physical_trace_idempotent} gives
+    $\mathcal T_M^2=\mathcal T_M$. Since $\mathcal T_M\ne0$, this is
+    Definition~\ref{def:mpo_source_zcl} with scalar $\lambda=1$. A nondegenerate
+    purification renormalization fixed point satisfies $\mathcal T_M\ne0$ by
+    Definition~\ref{def:is_nondegenerate_prfp}.
 \end{proof}
 
 \begin{lemma}[The tensor purification identity yields the global purification equation]

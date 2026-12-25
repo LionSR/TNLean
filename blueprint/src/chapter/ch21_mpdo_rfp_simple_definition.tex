@@ -166,11 +166,17 @@
     \end{align}
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{def:mpo_family,lem:mpdo_eval_word_scalar_scaling}
-    Applying Lemma~\ref{lem:mpdo_eval_word_scalar_scaling} to the two length-$N$
-    physical words, unfolding the closed MPO family, and using linearity of the
-    virtual trace gives $\rho^{(N)}(cM)=c^N\rho^{(N)}(M)$.
+    By Lemma~\ref{lem:mpdo_eval_word_scalar_scaling},
+    \begin{align}
+        \rho^{(N)}(cM)_{\sigma,\tau}
+         & =\tr\bigl((cM)^{\sigma_1\tau_1}\cdots(cM)^{\sigma_N\tau_N}\bigr)
+        =c^N\tr\bigl(M^{\sigma_1\tau_1}\cdots M^{\sigma_N\tau_N}\bigr)
+        =c^N\rho^{(N)}(M)_{\sigma,\tau}.
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{lemma}[Normalization is invariant under nonzero rescaling]
@@ -240,10 +246,12 @@
     and only if $M$ does.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:mpdo_nonnegative_rescaling}
-    Applying Lemma~\ref{thm:mpdo_nonnegative_rescaling} first with $r$ and
-    then with $r^{-1}$ proves both directions.
+    If $M$ has the property, then so does $rM$ by
+    Lemma~\ref{thm:mpdo_nonnegative_rescaling}. Conversely, apply the same lemma
+    to $rM$ with the factor $r^{-1}>0$ and use $r^{-1}(rM)=M$.
 \end{proof}
 
 \begin{lemma}[Positive rescaling preserves simplicity]

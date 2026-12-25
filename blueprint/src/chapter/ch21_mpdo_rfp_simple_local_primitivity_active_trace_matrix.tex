@@ -424,10 +424,14 @@
     then ${\cal K}$ has source zero correlation length.
 \end{lemma}
 
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:mpdo_sal_phys_trace_transfer_nonzero,thm:mpo_source_zcl_of_physical_trace_idempotent}
-    The preceding lemma gives $\mathcal T_{\cal K}\ne0$, so
-    Lemma~\ref{thm:mpo_source_zcl_of_physical_trace_idempotent} applies.
+    Lemma~\ref{lem:mpdo_sal_phys_trace_transfer_nonzero} gives
+    $\mathcal T_{\cal K}\ne0$. Together with
+    $\mathcal T_{\cal K}^2=\mathcal T_{\cal K}$ this is
+    Definition~\ref{def:mpo_source_zcl} with $\lambda=1$, as in
+    Lemma~\ref{thm:mpo_source_zcl_of_physical_trace_idempotent}.
 \end{proof}
 
 % Project derivation preparing the Lemma C.5 route of the eta-local

@@ -40,8 +40,20 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_sector_t_closure_identity}
-    Rewriting the sector-coordinate identity through the inverse three-site
-    coordinate identification yields the equation.
+    By Definition~\ref{def:mpdo_physical_t_map},
+    $\widehat{\mathcal T}=\mathfrak R_3^{-1}\circ\mathcal T\circ\mathfrak R_2$
+    for the coordinate reindexings of
+    Definition~\ref{def:mpdo_physical_sector_closure_coordinates}. In the
+    physical-sector coordinates, (\ref{eq:rfp_t_closure}) is an identity
+    between the closures of $\widehat{\mathcal K}$. Applying
+    $\mathfrak R_3^{-1}$ to it gives
+    \begin{align}
+        \widehat{\mathcal T}(\widehat{\mathcal K}_2(X))
+         & =\mathfrak R_3^{-1}\bigl(\mathcal T
+        (\mathfrak R_2(\widehat{\mathcal K}_2(X)))\bigr)
+        =\widehat{\mathcal K}_3(X).
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{definition}[Physical coarse-graining]
@@ -81,8 +93,20 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_sector_s_closure_identity}
-    Rewriting the sector-coordinate identity through the inverse two-site
-    coordinate identification yields the equation.
+    By Definition~\ref{def:mpdo_physical_s_map},
+    $\widehat{\mathcal S}=\mathfrak R_2^{-1}\circ\mathcal S\circ\mathfrak R_3$
+    for the coordinate reindexings of
+    Definition~\ref{def:mpdo_physical_sector_closure_coordinates}. In the
+    physical-sector coordinates, (\ref{eq:rfp_s_closure}) is an identity
+    between the closures of $\widehat{\mathcal K}$. Applying
+    $\mathfrak R_2^{-1}$ to it gives
+    \begin{align}
+        \widehat{\mathcal S}(\widehat{\mathcal K}_3(X))
+         & =\mathfrak R_2^{-1}\bigl(\mathcal S
+        (\mathfrak R_3(\widehat{\mathcal K}_3(X)))\bigr)
+        =\widehat{\mathcal K}_2(X).
+        \notag
+    \end{align}
 \end{proof}
 
 \begin{definition}[Localized physical refinement]

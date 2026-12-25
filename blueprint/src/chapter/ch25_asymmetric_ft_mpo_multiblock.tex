@@ -73,8 +73,13 @@ and $T\cdot A$ for the action tensor, $(T\cdot A)^i=\sum_jT^{ij}\otimes A^j$.
 \begin{proof}
     \leanok
     \uses{thm:asym_block_distribution}
-    As for Theorem~\ref{thm:asym_mpo_mul_multiblock}, with
-    $\ket{V^{(N)}(C_s\cdot C'_t)}=O_N(C_s)\ket{V^{(N)}(C'_t)}$.
+    The matrix product vector of $C_s\cdot C'_t$ is
+    $O_N(C_s)\ket{V^{(N)}(C'_t)}$. Expanding $T$ and $A$ over their blocks, and $A'$
+    over the $E_u$, the equation says that
+    $\sum_{s,t}\tr((C_s\cdot C'_t)^w)=\sum_u\tr(E_u^w)$ for every nonempty word
+    $w$. By Lemma~\ref{thm:asym_block_distribution} this holds if and only if there
+    is a map $u\mapsto(s,t)$ such that each $C_s\cdot C'_t$ has a reduction onto the
+    blocks assigned to it.
 \end{proof}
 
 The reductions in these theorems are the fusion tensors and the action tensors.

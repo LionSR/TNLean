@@ -489,7 +489,13 @@ combinations of nonempty words.
 \begin{proof}
     \leanok
     \uses{prop:asym_uniq_dictionary,thm:asym_uniq_same_flag}
-    Lemma~\ref{prop:asym_uniq_dictionary} and Lemma~\ref{thm:asym_uniq_same_flag}.
+    By the converse part of Lemma~\ref{prop:asym_uniq_dictionary}, every labelled
+    invariant flag is the flag of a compression, whose order is the order of the
+    labels. By Lemma~\ref{thm:asym_uniq_same_flag}, two compressions
+    $(\sigma,G)$ and $(\sigma,\widetilde G)$ have the same labelled flag exactly
+    when $\widetilde G=hG$ with $h$ block upper triangular and with nonzero scalar
+    diagonal blocks. Hence sending a compression to its labelled flag is
+    surjective, and each of its fibres is one orbit of the group of these $h$.
 \end{proof}
 
 \begin{theorem}[The set of all reductions]

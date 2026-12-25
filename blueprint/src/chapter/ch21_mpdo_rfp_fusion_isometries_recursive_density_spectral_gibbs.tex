@@ -321,10 +321,23 @@ spectral indices $s=(\gamma,k)$ with first entry $\gamma$.
     the Gibbs form of
     \cite[Theorem~4.15, lines~999--1016]{Cirac2016MPDO_arXiv}.
 \end{theorem}
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{lem:mpdo_rfp_active_fusion,thm:mpdo_fusion_clause_topological_density_decomposition,cor:mpdo_fusion_clause_topological_density_factor_commutator,thm:mpdo_fusion_clause_terminal_spectral_projector_refinement,thm:mpdo_fusion_clause_topological_gibbs_at_least_two,thm:mpdo_fusion_clause_physical_coordinate_gibbs_at_least_two}
-    Lemma~\ref{lem:mpdo_rfp_active_fusion} gives the fusion decomposition, to
-    which the preceding lemmas apply.
+    By Lemma~\ref{lem:mpdo_rfp_active_fusion}, $M$ has a vertical canonical
+    decomposition with active-sector fusion. For this decomposition
+    Lemma~\ref{thm:mpdo_fusion_clause_topological_density_decomposition} gives the
+    two identities exchanging $\rho^{(N)}(M)$ and $R_N$, and
+    Lemma~\ref{cor:mpdo_fusion_clause_topological_density_factor_commutator} gives
+    $R_N=A_NT_N=T_NA_N$.
+
+    If the structure coefficients do not depend on $L$, then
+    Lemma~\ref{thm:mpdo_fusion_clause_terminal_spectral_projector_refinement}
+    writes $T_N=\sum_s\lambda_sP_s^{(N)}$ with $\lambda_s\geq0$ and pairwise
+    orthogonal projections $P_s^{(N)}$ commuting with $A_N$. The Gibbs
+    decompositions of $R_N$ and of $\rho^{(N)}(M)$ for $N\geq2$ are
+    Lemmas~\ref{thm:mpdo_fusion_clause_topological_gibbs_at_least_two}
+    and~\ref{thm:mpdo_fusion_clause_physical_coordinate_gibbs_at_least_two}.
 \end{proof}
 
 \begin{remark}[Length-one boundary of the two-site construction]%

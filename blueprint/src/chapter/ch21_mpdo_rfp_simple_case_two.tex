@@ -73,10 +73,15 @@
     index.
 \end{corollary}
 
-\begin{proof}\leanok
-    Applying Theorem~\ref{thm:mpdo_simple_weight_copy_independent} to the
-    sector decomposition given by the simple canonical-form condition yields
-    the claim.
+\begin{proof}
+    \leanok
+    \uses{thm:mpdo_simple_weight_copy_independent}
+    By Definition~\ref{def:mpdo_simple_cf_tensor} the tensor is gauge equivalent,
+    through block-diagonal copy gauges, to a sector decomposition whose basis
+    elements have non-nilpotent physical-trace transfer. Together with
+    $\mathcal T_M^2=\mathcal T_M$ these are the hypotheses of
+    Theorem~\ref{thm:mpdo_simple_weight_copy_independent}, which gives
+    $\mu_{j,q}=\mu_j$.
 \end{proof}
 
 \begin{lemma}[Scale-invariant blockwise zero-correlation-length equation]
@@ -137,10 +142,14 @@
     copy index.
 \end{corollary}
 
-\begin{proof}\leanok
-    Applying Lemma~\ref{thm:mpdo_scale_invariant_weight_copy_independent} to the
-    sector decomposition given by the simple canonical-form condition yields the
-    claim.
+\begin{proof}
+    \leanok
+    \uses{thm:mpdo_scale_invariant_weight_copy_independent}
+    The sector decomposition of Definition~\ref{def:mpdo_simple_cf_tensor} has
+    basis elements with non-nilpotent physical-trace transfer, and by assumption
+    $\mathcal T_M\ne0$ and $\mathcal T_M^2=\lambda\mathcal T_M$ with $\lambda>0$.
+    Lemma~\ref{thm:mpdo_scale_invariant_weight_copy_independent} therefore gives
+    $\mu_{j,q}=\mu_{j,q'}$ for all copies $q,q'$.
 \end{proof}
 
 \begin{definition}[Common sector weight and absorbed representative]

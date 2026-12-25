@@ -116,8 +116,11 @@
 \begin{proof}
     \leanok
     \uses{thm:ldp_compatible_seed_conversion}
-    Applying Lemma~\ref{thm:ldp_compatible_seed_conversion} and summing the
-    three depth bounds yields the conversion circuit.
+    Take the seeds and circuits for the given $\varepsilon$ and $N$, and put
+    $U=U_BRU_A^\dagger$. By (\ref{eq:ldp_seed_error}) its error is at most
+    $2(\varepsilon/4+\varepsilon/4)=\varepsilon$, and by
+    (\ref{eq:ldp_seed_composition}) its depth is at most
+    $T_A+T_R+T_B\leq(c_A+c_R+c_B)\log(N/\varepsilon)$.
 \end{proof}
 
 The explicit compatibility condition is sufficient for the chosen-vector

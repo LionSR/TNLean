@@ -453,25 +453,6 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     the two factors are the ordinary and crossed bonds.
 \end{proof}
 
-\begin{lemma}[Unit scalar in the physical-sector product]
-    \label{thm:mpdo_physical_sector_bond_product_unit_scalar}
-    \lean{MPOTensor.PhysicalSectorFactorization.exists_positive_scalar_mpo_eq_product_physicalBond}
-    \leanok
-    \uses{thm:mpdo_exact_physical_sector_bond_product}
-    Under the physical-sector factorization $F$ of the preceding theorem,
-    for every $N\geq2$ there is a real number $c>0$ such that
-    $\rho_N=c\,B_0B_1\cdots B_{N-1}$.
-    Here the bonds are the canonical bonds determined by $F$, and one may
-    take $c=1$. No positivity hypothesis on the neighboring operators
-    $\eta_{k,h}$ is required.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    Setting $c=1$ in
-    Lemma~\ref{thm:mpdo_exact_physical_sector_bond_product} gives the claim.
-\end{proof}
-
 \begin{lemma}[The physical bond is a commuting bond]
     \label{thm:mpdo_positive_translation_invariant_bond_data}
     \lean{MPOTensor.PhysicalSectorFactorization.commutingBond}

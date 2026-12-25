@@ -106,10 +106,15 @@ a uniform sharp rate for the unspecified long-range sequence class.
     $W\colon\C^{D^2}\to\C^{D^4}$ satisfying
     $(X\otimes Y)WP_{AB}=F_{AB}$.
 \end{lemma}
-\begin{proof}\leanok
-    The preceding lemma establishes that $F_{AB}$ lies in the range of
-    $X\otimes Y$. Complete its polar factor within that range by
-    Lemma~\ref{lem:ldp_isometric_polar_merge}.
+\begin{proof}
+    \leanok
+    \uses{lem:ldp_chain_pair_append_factorization,lem:ldp_isometric_polar_merge}
+    By Lemma~\ref{lem:ldp_chain_pair_append_factorization},
+    $F_{AB}=(X\otimes Y)C$ for the contraction $C$ of $P_A$ and $P_B$. Hence
+    $J=X\otimes Y$ is an isometry with $JJ^\dagger F_{AB}=F_{AB}$. Since
+    $D^2\le D^4$, Lemma~\ref{lem:ldp_isometric_polar_merge} gives an isometry $W$
+    with $JW(F_{AB}^\dagger F_{AB})^{1/2}=F_{AB}$, and
+    $(F_{AB}^\dagger F_{AB})^{1/2}=P_{AB}$.
 \end{proof}
 
 \begin{lemma}[Agreement on the polar support]
@@ -297,10 +302,16 @@ a uniform sharp rate for the unspecified long-range sequence class.
     at most $C(h+1)$ coherently implementing block unitaries that evaluate to
     $X_k$ on every encoded root input.
 \end{lemma}
-\begin{proof}\leanok
-    Apply Lemma~\ref{lem:ldp_inhomogeneous_layout_polar_tree} independently on
-    each block and compile the resulting position-dependent unitary gates by
-    Lemma~\ref{lem:ldp_interval_tree_measurement_rounds}.
+\begin{proof}
+    \leanok
+    \uses{lem:ldp_inhomogeneous_layout_polar_tree,lem:ldp_interval_tree_measurement_rounds}
+    On the block $k$, Lemma~\ref{lem:ldp_inhomogeneous_layout_polar_tree} gives leaf
+    and vertex isometries whose placed unitary product evaluates to a root
+    isometry $X_k$ on every encoded root input, with $X_k\Pi_k=V_k$. The blocks are
+    disjoint, their trees have height $h$, and their leaves have at most $c$ sites.
+    Lemma~\ref{lem:ldp_interval_tree_measurement_rounds} therefore implements all
+    these products together in depth at most $C(h+1)$. There $C$ does not depend on
+    the gates, so it depends only on $d$, $s$ and $c$.
 \end{proof}
 
 \begin{lemma}[Fixed-height tree preparation from coherent inhomogeneous pairs]

@@ -1993,9 +1993,13 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     Therefore its entropy is $L\log 2$, the mutual information is independent
     of $L$, and $M$ satisfies saturation of the area law.
 \end{lemma}
-\begin{proof}\leanok
-    \uses{lem:identity_plus_z_string_marginals}
-    This is Lemma~\ref{lem:identity_plus_z_string_marginals} with
+\begin{proof}
+    \leanok
+    \uses{thm:cpsv_example412_literal_formula,lem:identity_plus_z_string_marginals}
+    By Lemma~\ref{thm:cpsv_example412_literal_formula}, $M$ generates an MPDO and
+    $\rho^{(N)}(M)=I^{\otimes N}+\sigma_z^{\otimes N}$ for $N>0$. For $N=0$ both
+    sides are the scalar $2$, because $D=2$. Thus
+    Lemma~\ref{lem:identity_plus_z_string_marginals} applies at every length with
     $a_N=b_N=1$.
 \end{proof}
 

@@ -250,9 +250,13 @@ reconstruction from full-support isometries.
     all $L$ and $p$, as in
     \cite[Proposition~4.13, lines~1890--1891]{Cirac2016MPDO_arXiv}.
 \end{lemma}
-\begin{proof}\leanok
+\begin{proof}
+    \leanok
     \uses{thm:mpdo_operator_product_mpo}
-    Induction on $p$ by Lemma~\ref{thm:mpdo_operator_product_mpo}.
+    Induct on $p$. The $0$-fold stack generates $\Id=O_L(M)^0$. The
+    $(p+1)$-fold stack is the product of $M$ and the $p$-fold stack, so by
+    Lemma~\ref{thm:mpdo_operator_product_mpo} it generates
+    $O_L(M)\,O_L(M)^p=O_L(M)^{p+1}$.
 \end{proof}
 
 \begin{lemma}[Word products of isometrically conjugated letters]%

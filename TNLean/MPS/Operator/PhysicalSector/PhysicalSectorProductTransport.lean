@@ -38,12 +38,12 @@ the commuting form `MPOTensor.CommutingForm`.
   Appendix C.2, Proposition C.8, lines 1571--1593
 
 **Scope restriction (given physical-sector factorization):** Applies to
-`mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`,
-`exists_positive_scalar_mpo_eq_product_physicalBond`, and `commutingForm`. Proposition `3to4`
+`mpo_eq_product_physicalBond_of_three_le`, `mpo_eq_product_physicalBond`, and
+`commutingForm`. Proposition `3to4`
 assumes SAL (arXiv:1606.00608, Appendix C.2, Proposition C.8, lines 1571--1593), with
 positivity of the neighboring operators obtained in the preceding Lemma `propSN`, lines
-1441--1450. Here the first three declarations take `PhysicalSectorFactorization K` as a
-hypothesis (recording only the conditional product or scalar identity, without a positivity
+1441--1450. Here the first two declarations take `PhysicalSectorFactorization K` as a
+hypothesis (recording only the conditional product identity, without a positivity
 hypothesis), while `commutingForm` takes both `PhysicalSectorFactorization K` and positivity of
 the neighboring operators as hypotheses. The source-faithful implication is
 `MPOTensor.nonempty_commutingForm_of_isSAL`; see
@@ -414,22 +414,6 @@ theorem mpo_eq_product_physicalBond
     exact F.mpo_two_eq_product_physicalBond
   · let : NeZero N := ⟨by omega⟩
     exact F.mpo_eq_product_physicalBond_of_three_le (by omega)
-
-/-- The positive scalar in the physical-sector product realization may be
-chosen to be exactly one.
-
-Source: arXiv:1606.00608, Appendix C.2, Proposition C.8, lines
-1581--1593.
--/
-theorem exists_positive_scalar_mpo_eq_product_physicalBond
-    (F : PhysicalSectorFactorization K) {N : ℕ} (hN : 2 ≤ N) :
-    ∃ c : ℝ, 0 < c ∧
-      mpo K N = (c : ℂ) •
-        (List.ofFn fun i : Fin N ↦
-          placeAlong (X := fun _ ↦ Fin d) (ringWindow hN i) F.physicalBond).prod := by
-  refine ⟨1, by norm_num, ?_⟩
-  rw [F.mpo_eq_product_physicalBond hN]
-  norm_num
 
 end MPOTensor.PhysicalSectorFactorization
 
