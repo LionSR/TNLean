@@ -23,6 +23,7 @@ public import TNLean.Algebra.GenericCentralElement
 public import TNLean.Algebra.GroupTubeAlgebra
 public import TNLean.Algebra.HasGapAboveKernel
 public import TNLean.Algebra.InstanceShortcuts
+public import TNLean.Algebra.IntertwiningMatrices
 public import TNLean.Algebra.IrreducibleIntertwiner
 public import TNLean.Algebra.IsingCrossingCoefficients
 public import TNLean.Algebra.KroneckerDifference
@@ -691,6 +692,7 @@ public import TNLean.MPS.Examples.GHZ.GHZGInjective
 public import TNLean.MPS.Examples.GHZ.GHZIsingHamiltonian
 public import TNLean.MPS.Examples.GHZ.GHZParentHamiltonian
 public import TNLean.MPS.Examples.GHZ.GHZQudit
+public import TNLean.MPS.Examples.GHZ.HalfTurnPhases
 public import TNLean.MPS.Examples.GHZ.IsingPhases
 public import TNLean.MPS.Examples.GHZCluster
 public import TNLean.MPS.Examples.GHZCluster.GHZCluster
@@ -1778,6 +1780,7 @@ public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyOpenParen
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicBlockFamilyParentInteractionGap
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicFamilyInteractionCriterion
 public import TNLean.MPS.ParentHamiltonian.Periodic.PeriodicSectorExpectations
+public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingGInjective
 public import TNLean.MPS.ParentHamiltonian.Periodic.VaryingRingUniqueness
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.C3Threshold
 public import TNLean.MPS.ParentHamiltonian.ProjectorDefect.DimensionConstant.Counterexample
@@ -2198,6 +2201,7 @@ public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SU24PhaseClass
 public import TNLean.MPS.Symmetry.MPOSymmetry.PhaseClassification.SingleBlockCoupledPentagon
 public import TNLean.MPS.Symmetry.OnSite.GInjective
 public import TNLean.MPS.Symmetry.OnSite.GaugeFieldTensor
+public import TNLean.MPS.Symmetry.OnSite.InducedRepresentation
 public import TNLean.MPS.Symmetry.OnSite.IntegerFilling
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetry
 public import TNLean.MPS.Symmetry.OnSite.MixedSymmetryBlocking

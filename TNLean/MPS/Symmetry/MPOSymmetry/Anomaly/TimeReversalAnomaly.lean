@@ -224,35 +224,41 @@ theorem mpo_timeReversal (v : Matrix (Fin d) (Fin d) ℂ) (T : MPOTensor d D) (N
     Matrix.conjTranspose_piKronecker]
   rfl
 
+/-- The letters of a physical twist are linear combinations of the letters of the original
+tensor, with the coefficients `u_{ik} v_{jl}` of `u ⊗ v` on the pair alphabet. -/
+theorem pairTwist_eq_sum_smul (u v : Matrix (Fin d) (Fin d) ℂ) (M : MPOTensor d D) :
+    pairTwist u v M = fun p ↦ ∑ q : Fin d × Fin d, (u p.1 q.1 * v p.2 q.2) • M q := by
+  funext ⟨i, j⟩
+  rw [Fintype.sum_prod_type]
+  simp only [pairTwist, Finset.smul_sum, smul_smul]
+
 /-- The letters of the time-reversed tensor are linear combinations of the conjugated letters,
 with the coefficients `v_{ik} (v_{jl})^*` of `v ⊗ v^*` on the pair alphabet. -/
 theorem timeReversal_eq_sum_smul (v : Matrix (Fin d) (Fin d) ℂ) (T : MPOTensor d D) :
     timeReversal v T = fun p ↦ ∑ q : Fin d × Fin d,
       (v p.1 q.1 * starRingEnd ℂ (v p.2 q.2)) • (T q).map (starRingEnd ℂ) := by
-  funext ⟨i, j⟩
-  rw [Fintype.sum_prod_type]
-  simp only [timeReversal, pairTwist, Matrix.map_apply, Finset.smul_sum, smul_smul]
+  exact pairTwist_eq_sum_smul _ _ _
 
-/-- **Time reversal commutes with stacking.** For a unitary `v`, the time-reversed tensor of
-the stacked product of two tensors is the stacked product of their time-reversed tensors:
-`𝒯(O_1 O_2)𝒯⁻¹ = (𝒯 O_1 𝒯⁻¹)(𝒯 O_2 𝒯⁻¹)` at the level of tensors. -/
-theorem mulTensor_timeReversal {v : Matrix (Fin d) (Fin d) ℂ} (hv : star v * v = 1)
+/-- **A unitary change of physical basis commutes with stacking**: for a unitary `u`, the
+stacked product of `u M u^†` and `u N u^†` is `u (M N) u^†`, at the level of tensors. -/
+theorem mulTensor_pairTwist_map_star {u : Matrix (Fin d) (Fin d) ℂ} (hu : star u * u = 1)
     (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
-    mulTensor (timeReversal v M) (timeReversal v N) = timeReversal v (mulTensor M N) := by
-  have hδ : ∀ b c, ∑ k, starRingEnd ℂ (v k b) * v k c = if b = c then 1 else 0 := by
+    mulTensor (pairTwist u (u.map (starRingEnd ℂ)) M) (pairTwist u (u.map (starRingEnd ℂ)) N) =
+      pairTwist u (u.map (starRingEnd ℂ)) (mulTensor M N) := by
+  have hδ : ∀ b c, ∑ k, starRingEnd ℂ (u k b) * u k c = if b = c then 1 else 0 := by
     intro b c
-    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hv b) c
+    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hu b) c
   funext ⟨i, j⟩
   ext r s
-  simp only [timeReversal, pairTwist, mulTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
+  simp only [pairTwist, mulTensor_apply, Matrix.submatrix_apply, Matrix.sum_apply,
     Matrix.smul_apply, Matrix.map_apply, Matrix.kroneckerMap_apply, smul_eq_mul,
-    Finset.mul_sum, Finset.sum_mul, map_sum, map_mul]
+    Finset.mul_sum, Finset.sum_mul]
   have key : ∀ (a b c e : Fin d) (X Y : ℂ),
-      ∑ k, v i a * (starRingEnd ℂ (v k b) * X) * (v k c * (starRingEnd ℂ (v j e) * Y)) =
-        if c = b then v i a * (starRingEnd ℂ (v j e) * (X * Y)) else 0 := by
+      ∑ k, u i a * (starRingEnd ℂ (u k b) * X) * (u k c * (starRingEnd ℂ (u j e) * Y)) =
+        if c = b then u i a * (starRingEnd ℂ (u j e) * (X * Y)) else 0 := by
     intro a b c e X Y
-    calc _ = (∑ k, starRingEnd ℂ (v k b) * v k c) *
-          (v i a * (starRingEnd ℂ (v j e) * (X * Y))) := by
+    calc _ = (∑ k, starRingEnd ℂ (u k b) * u k c) *
+          (u i a * (starRingEnd ℂ (u j e) * (X * Y))) := by
           rw [Finset.sum_mul]; exact Finset.sum_congr rfl fun k _ ↦ by ring
       _ = _ := by rw [hδ]; split_ifs with h₁ h₂ h₂ <;> simp_all
   conv_lhs =>
@@ -265,6 +271,17 @@ theorem mulTensor_timeReversal {v : Matrix (Fin d) (Fin d) ℂ} (hv : star v * v
     rw [Finset.sum_comm]
   simp only [key, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   exact Fintype.sum_reverse_three _
+
+/-- **Time reversal commutes with stacking.** For a unitary `v`, the time-reversed tensor of
+the stacked product of two tensors is the stacked product of their time-reversed tensors:
+`𝒯(O_1 O_2)𝒯⁻¹ = (𝒯 O_1 𝒯⁻¹)(𝒯 O_2 𝒯⁻¹)` at the level of tensors. -/
+theorem mulTensor_timeReversal {v : Matrix (Fin d) (Fin d) ℂ} (hv : star v * v = 1)
+    (M : MPOTensor d D₁) (N : MPOTensor d D₂) :
+    mulTensor (timeReversal v M) (timeReversal v N) = timeReversal v (mulTensor M N) := by
+  refine (mulTensor_pairTwist_map_star hv _ _).trans (congrArg (pairTwist v _) ?_)
+  funext ⟨i, j⟩
+  ext r s
+  simp [mulTensor_apply, Matrix.sum_apply]
 
 end MPOTensor
 

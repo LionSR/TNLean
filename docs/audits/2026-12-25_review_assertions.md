@@ -99,7 +99,7 @@ square lattice on a torus and is counted as proved in that form.
 - [1399–1417] A normal tensor can have a matrix product operator symmetry with nontrivial \(F\) even
   if all \(N_{ab}^c\le1\): for \(\mathrm{Rep}(S_3)\), \(O_\alpha|e\cdots e\rangle=d_\alpha|e\cdots
   e\rangle\) (`repS3MPO_isMPOSymmetric_repS3UnitState`, `exists_fusionFMatrix_ne_one_repS3MPO`). The
-  proof needs action multiplicity one; that form is `exists_fusionFMatrix_eq_one_of_singleBlock`.
+  proof needs action multiplicity one; that form is `fusionFMatrix_rescale_eq_one_of_singleBlock`.
   The consequence for Hamiltonians fails with it (`glm23_mpo_symmetric_mps_scope.tex`).
 - [1468] The entries of the operators are the cocycle only for the canonical representative.
 - [1561] "Exactly \(N\) fixed points" holds in the deconfined phase only, as [1564] itself implies.
