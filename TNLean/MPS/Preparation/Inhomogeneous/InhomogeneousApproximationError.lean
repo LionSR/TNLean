@@ -16,6 +16,7 @@ import QICLean.Analysis.Norm.UnitNormalizationDistance
 import TNLean.MPS.CanonicalForm.FixedPointApproximation.PositivePartRate
 import TNLean.MPS.Preparation.Inhomogeneous.PartialIsometryPreparation
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
+import QICLean.Analysis.FunctionalCalculus.SqrtLipschitz
 
 /-!
 # Normalized pair approximation from ordered transfer mixing

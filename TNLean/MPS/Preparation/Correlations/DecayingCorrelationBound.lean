@@ -9,7 +9,8 @@ public import TNLean.MPS.CanonicalForm.Correlation.DecayingCorrelations
 public import TNLean.MPS.CanonicalForm.Correlation.WindowCorrelator
 import QICLean.Analysis.Real.UnitModulusPowerSum
 import TNLean.MPS.CanonicalForm.Correlation.CorrelatorFiniteSize
-import TNLean.MPS.Preparation.Correlations.WindowClustering
+import TNLean.MPS.CanonicalForm.Correlation.WindowClustering
+import QICLean.Channel.KrausMap.KrausMap
 
 /-!
 # Exponentially decaying correlations of a normal matrix product state
