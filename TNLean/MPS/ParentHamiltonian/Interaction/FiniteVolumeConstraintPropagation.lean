@@ -97,11 +97,9 @@ theorem toEuclideanLin_translationInvariant_term_mpvState_eq_zero_of_map_groundS
     (A : MPTensor α (Fin D)) (h : Matrix (Fin L → α) (Fin L → α) ℂ)
     (hker : ((groundSpace A L).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap) ≤ LinearMap.ker
         (Matrix.toEuclideanLin h))
-    {M : ℕ} (hLM : L ≤ M) (i : Fin M) :
-    haveI : NeZero M := NeZero.of_pos i.pos;
+    {M : ℕ} [NeZero M] (hLM : L ≤ M) (i : Fin M) :
     Matrix.toEuclideanLin ((ManyBody.Interaction.translationInvariant M h).term i)
       (mpvState A M) = 0 := by
-  have : NeZero M := NeZero.of_pos i.pos
   let U := cyclicActiveBlockConfigLinearIsometryEquiv (α := α) L hLM i
   apply U.injective
   rw [map_zero, cyclicActiveBlock_toEuclideanLin_translationInvariant_term_apply]
