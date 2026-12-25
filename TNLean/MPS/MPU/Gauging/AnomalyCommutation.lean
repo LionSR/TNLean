@@ -22,6 +22,11 @@ removes a trivial anomaly altogether; such a choice is a `GroupFamily.FusionGaug
 three-defect associator of the fusion operators is the anomaly cocycle
 (`GroupFamily.FusionGauge.hasThreeDefectAssociator`), which is the input of Seifnashri's
 commutation argument.
+
+**Local fix (`N ≥ 3`):** the source states the proposition for every chain length. On a ring of two
+sites the projectors can commute although the anomaly is nontrivial, so
+the commutation theorem assumes `3 ≤ N`; see
+`docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
 
 @[expose] public section

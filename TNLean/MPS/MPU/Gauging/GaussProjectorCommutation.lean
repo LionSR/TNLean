@@ -33,7 +33,11 @@ every converse fails at `N = 2`, so `N ≥ 3` is sharp).
 
 The statements concern an abstract family `R` with an associator `F`. For the fusion operators of a
 matrix product unitary representation, `F` is the anomaly cocycle; see
-`TNLean/MPS/MPU/Gauging/AnomalyCommutation.lean` and
+`TNLean/MPS/MPU/Gauging/AnomalyCommutation.lean`.
+
+**Local fix (`N ≥ 3`):** the source states the proposition for every chain length. On a ring of two
+sites the projectors can commute although the anomaly is nontrivial, so
+the commutation criteria assume `3 ≤ N`; see
 `docs/paper-gaps/fbc25_gauss_law_commuting_projector_source_audit.tex`.
 -/
 
