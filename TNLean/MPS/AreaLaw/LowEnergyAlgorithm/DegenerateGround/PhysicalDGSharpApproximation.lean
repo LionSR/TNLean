@@ -244,74 +244,65 @@ theorem exists_physical_dg_designated_isOpenMPS_approximation :
           (Matrix.vecMulVec (WithLp.ofLp Φ) (star (WithLp.ofLp Φ)))
           (Matrix.vecMulVec (WithLp.ofLp ψ) (star (WithLp.ofLp ψ))) ≤ delta := by
   classical
-  obtain ⟨K, hK, hfixed⟩ := exists_physical_dg_interval_normalized_approximation
-  refine ⟨4 * K + 1, by linarith only [hK], ?_⟩
-  intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g u
+  obtain ⟨K, hK, hld⟩ := exists_uniform_bandwidth_low_density_single_vector_approximation
+  refine ⟨32956 * K, by positivity, ?_⟩
+  intro L q Φ h0 h1 mu nu gamma hgamma H hH hmu hnu hmunu hgap G g u delta hdelta hdelta1 a b
   have hq : 2 ≤ q :=
     hH.two_le_local_dimension_of_two_spectral_values hmu hnu (ne_of_lt hmunu)
   have hg : 0 < g := lt_min hgamma (by norm_num)
   have hg1 : g ≤ 1 := min_le_right gamma 1
-  have hrG : 1 ≤ Module.finrank ℂ G := Submodule.one_le_finrank_iff.mpr
-    (hH.spectralSpanLE_ne_bot_of_mem_spectrum hmu le_rfl)
-  have hlogg : 0 ≤ Real.log (1 / g) := log_one_div_min_one_nonneg hgamma
-  have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ q))
-  have hu : 1 ≤ u := by dsimp only [u]; linarith only [hlogg, hlogq]
-  have hu0 : 0 ≤ u := zero_le_one.trans hu
-  have hX : 1 ≤ u ^ 3 / g :=
-    (le_div_iff₀ hg).2 (by linarith only [one_le_pow₀ (n := 3) hu, hg1])
-  have hc : 0 ≤ (1 / g) ^ (1 / 4 : ℝ) := by positivity
-  intro delta hdelta hdelta1 a b
-  let d2 := delta ^ 2
-  have hd2 : 0 < d2 := by dsimp only [d2]; positivity
-  have hd2le : d2 ≤ delta := by dsimp only [d2]; nlinarith only [hdelta, hdelta1]
-  have hd21 : d2 ≤ 1 := hd2le.trans hdelta1
-  have hL : (1 : ℝ) ≤ (L : ℝ) + 1 := le_add_of_nonneg_left (Nat.cast_nonneg L)
-  -- squaring the accuracy at most doubles the logarithmic accuracy variable
-  have harg {N : ℝ} (hN : 1 ≤ N) :
-      16 ≤ 16 + Real.log (1 / g) + Real.log (N / delta) ∧
-      16 ≤ 16 + Real.log (1 / g) + Real.log (N / d2) ∧
-      16 + Real.log (1 / g) + Real.log (N / d2) ≤
-        2 * (16 + Real.log (1 / g) + Real.log (N / delta)) := by
-    have hlogN : 0 ≤ Real.log N := Real.log_nonneg hN
-    have hlogdelta : Real.log delta ≤ 0 := Real.log_nonpos hdelta.le hdelta1
-    have hN0 : N ≠ 0 := by linarith only [hN]
-    rw [Real.log_div hN0 hdelta.ne', Real.log_div hN0 hd2.ne', Real.log_pow]
-    push_cast
-    exact ⟨by linarith only [hlogg, hlogN, hlogdelta], by linarith only [hlogg, hlogN, hlogdelta],
-      by linarith only [hlogg, hlogN]⟩
-  let E : ℝ → ℝ := fun eps ↦
-    let x := 16 + Real.log (1 / g) + Real.log (1 / eps)
-    K * (u ^ 3 / g + (1 / g) ^ (1 / 4 : ℝ) * x ^ (3 / 4 : ℝ) * u) * (1 + Real.log x)
-  have hround {N : ℝ} (hN : 1 ≤ N) := Real.log_ceil_exp_sharp_rate_le hK.le hX hc hu0
-    (by linarith only [(harg hN).1]) (by linarith only [(harg hN).2.1]) (harg hN).2.2
-  have hNg : 1 ≤ 64 * ((L : ℝ) + 1) := by linarith only [hL]
-  have hEa : 1 / (d2 / 64) = 64 / d2 := by field_simp
-  have hEb : 1 / (d2 / (64 * ((L : ℝ) + 1))) = 64 * ((L : ℝ) + 1) / d2 := by field_simp
-  have hEab : E (d2 / 64) ≤ E (d2 / (64 * ((L : ℝ) + 1))) := by
-    dsimp only [E]
-    rw [hEa, hEb]
-    refine Real.sharp_rate_mono hK.le (zero_le_one.trans hX) hc hu0
-      (by linarith only [(harg (by norm_num : (1 : ℝ) ≤ 64)).2.1]) ?_
-    gcongr
-    linarith only [hL]
-  refine ⟨⌈Real.exp (E (d2 / 64))⌉₊, ⌈Real.exp (E (d2 / (64 * ((L : ℝ) + 1))))⌉₊,
-    ?_, Nat.ceil_mono (Real.exp_le_exp.mpr hEab), ?_, ?_, fun k0 ψ hψG hψ ↦ ?_⟩
-  · dsimp only [E]; rw [hEa]; exact (hround (by norm_num)).1
-  · dsimp only [E]; rw [hEa]; exact (hround (by norm_num)).2
-  · dsimp only [E]; rw [hEb]; exact (hround hNg).2
-  obtain ⟨Φout, hΦ, hmps, hrank, hoverlap, hdist⟩ :=
-    exists_unit_mps_of_prefix_log_rank ψ hψ hrG E (fun k hkL eps heps heps1 ↦ by
-      obtain ⟨φ, hφ, hoverlap, hlogrank⟩ :=
-        hfixed L q 0 k (Nat.zero_le k) hkL Φ h0 h1 mu nu gamma hgamma
-          hmu hnu hmunu hgap eps heps heps1 ψ (by convert hψG using 0) hψ
-      exact ⟨φ, hφ, hoverlap, by convert hlogrank using 0⟩) k0 d2 hd2 hd21 hEab
-  have hnormle : ‖Φout - ψ‖ ≤ delta := by
-    have hsq : ‖Φout - ψ‖ ^ 2 ≤ delta ^ 2 := by
-      dsimp only [d2] at hdist
-      linarith only [hdist, sq_nonneg delta]
-    exact (sq_le_sq₀ (norm_nonneg _) hdelta.le).mp hsq
-  refine ⟨Φout, hΦ, hmps, hrank, by linarith only [hoverlap, hd2le],
-    by linarith only [hdist, hd2le], ?_⟩
+  let _ : Nonempty (Fin L → Fin q) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+  have hwin (c : ℝ) (hc0 : 0 ≤ c) (hc : c ≤ g / 2) :
+      Submodule.spectralSpanLE hH.eigenvectorBasis hH.eigenvalues (minEigenvalue hH + c) = G :=
+    Submodule.spectralSpanLE_minEigenvalue_add_eq_of_gap hH hmu hgamma hc0
+      (by linarith only [hc, hg, min_le_left gamma 1]) hgap
+  have hGe := hwin (g / 2) (by positivity) le_rfl
+  have hd2 : 0 < delta ^ 2 := by positivity
+  have hd2le : delta ^ 2 ≤ delta := by nlinarith only [hdelta, hdelta1]
+  obtain ⟨Bs, Bg, hBs, hBsg, hlogBs, hlogBg, hvec⟩ := hld (g / 2) (by positivity) L q (g / 2)
+    (by omega) (by positivity) Φ h0 h1 (delta ^ 2) hd2 (hd2le.trans hdelta1)
+  -- squaring the accuracy at most doubles the logarithmic accuracy variables
+  obtain ⟨-, hinv, hinvL, h24, h24'⟩ := Real.log_one_div_low_density_gap_param hg hg1
+  have hld0 : Real.log delta ≤ 0 := Real.log_nonpos hdelta.le hdelta1
+  have hl2 : Real.log 2 ≤ 1 := (Real.log_le_sub_one_of_pos (by norm_num)).trans (by norm_num)
+  have hl20 : 0 ≤ Real.log (2 : ℝ) := Real.log_nonneg (by norm_num)
+  have h128 : Real.log 128 = 7 * Real.log 2 := by
+    rw [show (128 : ℝ) = 2 ^ 7 by norm_num, Real.log_pow]; push_cast; ring
+  have h64 : Real.log 64 = 6 * Real.log 2 := by
+    rw [show (64 : ℝ) = 2 ^ 6 by norm_num, Real.log_pow]; push_cast; ring
+  have he0 : 0 ≤ Real.log (1 + g / 2) := Real.log_nonneg (by linarith only [hg])
+  have he1 : Real.log (1 + g / 2) ≤ 1 :=
+    (Real.log_le_sub_one_of_pos (by positivity)).trans (by linarith only [hg1])
+  have hLl : 0 ≤ Real.log ((L : ℝ) + 1) := Real.log_nonneg (by linarith only [L.cast_nonneg (α := ℝ)])
+  have hdiv (c e : ℝ) (hc : 0 < c) (he : 0 < e) : Real.log (c / e) = Real.log c - Real.log e :=
+    Real.log_div hc.ne' he.ne'
+  have hsq : Real.log (delta ^ 2) = 2 * Real.log delta := by rw [Real.log_pow]; push_cast; ring
+  have hmul : Real.log (128 * ((L : ℝ) + 1)) = Real.log 128 + Real.log ((L : ℝ) + 1) :=
+    Real.log_mul (by norm_num) (by positivity)
+  have hmul' : Real.log (64 * ((L : ℝ) + 1)) = Real.log 64 + Real.log ((L : ℝ) + 1) :=
+    Real.log_mul (by norm_num) (by positivity)
+  have ha := hdiv 64 delta (by norm_num) hdelta
+  have hb := hdiv (64 * ((L : ℝ) + 1)) delta (by positivity) hdelta
+  have haL := hdiv 128 (delta ^ 2) (by norm_num) hd2
+  have hbL := hdiv (128 * ((L : ℝ) + 1)) (delta ^ 2) (by positivity) hd2
+  refine ⟨Bs, Bg, hBs, hBsg,
+    hlogBs.trans (Real.low_density_sharp_rate_le_of_gap (by omega) hg hg1 hK.le
+      (by dsimp only [a]; rw [ha, h64]; linarith only [hinv, hld0, hl20])
+      (by rw [hinvL, haL, hsq, h128]; linarith only [hinv, h24, hld0, hl20, he0])
+      (by dsimp only [a]; rw [hinvL, haL, hsq, h128, ha, h64]
+          linarith only [hinv, h24', hld0, hl2, hl20, he1])),
+    hlogBg.trans (Real.low_density_sharp_rate_le_of_gap (by omega) hg hg1 hK.le
+      (by dsimp only [b]; rw [hb, hmul', h64]; linarith only [hinv, hld0, hl20, hLl])
+      (by rw [hinvL, hbL, hsq, hmul, h128]; linarith only [hinv, h24, hld0, hl20, he0, hLl])
+      (by dsimp only [b]; rw [hinvL, hbL, hsq, hmul, h128, hb, hmul', h64]
+          linarith only [hinv, h24', hld0, hl2, hl20, he1, hLl])), fun k0 ψ hψG hψ ↦ ?_⟩
+  obtain ⟨Φout, hΦ, hmps, hrank, hoverlap, hdist⟩ := hvec k0 ψ
+    (by beta_reduce; rw [hwin _ (by rw [sub_self]) (by linarith only [hg])]; exact hψG) hψ
+  have hdist' : ‖Φout - ψ‖ ^ 2 ≤ delta ^ 2 / 2 := hdist
+  have hnormle : ‖Φout - ψ‖ ≤ delta :=
+    (sq_le_sq₀ (norm_nonneg _) hdelta.le).mp (by linarith only [hdist', sq_nonneg delta])
+  refine ⟨Φout, hΦ, hGe ▸ hmps, hGe ▸ hrank, by linarith only [hoverlap, hd2le],
+    by linarith only [hdist', hd2le], ?_⟩
   exact (Matrix.traceDistance_vecMulVec_le_norm_sub hΦ hψ).trans hnormle
 
 end TNLean.MPS.AreaLaw
