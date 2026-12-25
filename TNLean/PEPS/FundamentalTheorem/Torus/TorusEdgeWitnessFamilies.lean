@@ -13,18 +13,17 @@ import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.ProportionalityFrom
 /-!
 # Translation-covariant absorbing gauge families on the torus
 
-An `EdgeCoeffIdentityWitness` at a torus edge `e` consists of a region whose boundary contains `e`
-and of a conjugation-form coefficient identity at `e` realized by a gauge `Z_e`
-(arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1519--1544 of
-`Papers/1804.04964/paper_normal.tex`). For a translation-invariant pair this identity is transported
-along the translations. If `X e` is the orientation-adapted absorbing gauge of the transported
-gauge, the identity becomes the bare-edge absorbed equality
+`HasConjugateEdgeInsertion A B e` states the conjugation-form coefficient identity at `e` for a
+gauge `Z_e` and a region whose boundary contains `e` (arXiv:1804.04964, Section 4, proof of Theorem
+3, lines 1519--1544 of `Papers/1804.04964/paper_normal.tex`). For a translation-invariant pair this
+identity is transported along the translations. If `X e` is the orientation-adapted absorbing gauge
+of the transported gauge, the identity becomes the bare-edge absorbed equality
 
 > `edgeInsertedCoeff A e σ N = edgeInsertedCoeff (applyGauge B X) e σ (reindex N)`.
 
-Every edge is the translate, by exactly one translation, of one horizontal or one vertical reference
-edge. Hence one witness of each kind gives a translation-covariant gauge family which absorbs every
-edge (`exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses`); see
+Every edge is the translate, by exactly one translation, of one horizontal or one vertical
+reference edge. Hence one coefficient identity of each kind gives a translation-covariant gauge
+family which absorbs every edge (`exists_torusCovariantAbsorbedGaugeFamily_of_referenceEdges`); see
 `docs/paper-gaps/peps_normal_ft_section3_route.tex`, section "Closure on the torus".
 
 ## References
@@ -78,8 +77,8 @@ private theorem bijective_translate_referenceEdges (hw : 2 < width) (hh : 2 < he
       simp [← translateEdge_eq_map, translateEdge_torusUpEdge]
 
 /-- If every edge is the translate, by exactly one translation, of exactly one of the reference
-edges `r i`, then coefficient witnesses at the reference edges determine a translation-covariant
-absorbed gauge family: the absorbing gauges of the translated references. -/
+edges `r i`, then the coefficient identities at the reference edges determine a
+translation-covariant absorbed gauge family: the absorbing gauges of the translated references. -/
 private theorem exists_torusCovariantAbsorbedGaugeFamily_of_bijective
     {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
@@ -88,21 +87,19 @@ private theorem exists_torusCovariantAbsorbedGaugeFamily_of_bijective
     {I : Type*} (r : I → Edge (torusGraph width height))
     (hr : Function.Bijective fun x : I × ZMod width × ZMod height =>
       ManyBody.Edge.map (translate x.2.1 x.2.2) (r x.1))
-    (Z Zref : (i : I) → GL (Fin (B.bondDim (r i))) ℂ)
-    (w : (i : I) → EdgeCoeffIdentityWitness A B (r i) (Z i) (Zref i) (congr_fun hbd _))
-    (hmem : ∀ i, (r i).val.1 ∈ (w i).region) :
+    (h : ∀ i, HasConjugateEdgeInsertion A B (r i)) :
     ∃ X : (e : Edge (torusGraph width height)) → GL (Fin (B.bondDim e)) ℂ,
       IsTranslationCovariantGaugeFamily B X ∧
       ∀ (e : Edge (torusGraph width height)) (σ : TorusVertex width height → Fin d)
         (N : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ),
         edgeInsertedCoeff A e σ N = edgeInsertedCoeff (applyGauge B X) e σ
           (Matrix.reindexAlgEquiv ℂ ℂ (finCongr (congr_fun hbd e)) N) := by
+  choose hE Z R hR hmem hid using h
   let X := Equiv.piCongrLeft (fun e => GL (Fin (B.bondDim e)) ℂ) (Equiv.ofBijective _ hr)
-    fun x => transportedAbsorbedGauge B hB (w x.1).region ⟨r x.1, (w x.1).isBoundary⟩ (Z x.1)
-      x.2.1 x.2.2
+    fun x => transportedAbsorbedGauge B hB (R x.1) ⟨r x.1, hR x.1⟩ (Z x.1) x.2.1 x.2.2
   have hX (i : I) (a : ZMod width) (b : ZMod height) :
       X (ManyBody.Edge.map (translate a b) (r i)) =
-        transportedAbsorbedGauge B hB (w i).region ⟨r i, (w i).isBoundary⟩ (Z i) a b :=
+        transportedAbsorbedGauge B hB (R i) ⟨r i, hR i⟩ (Z i) a b :=
     Equiv.piCongrLeft_apply_apply _ (Equiv.ofBijective _ hr) _ (i, a, b)
   refine ⟨X, fun a b e => ?_, fun e σ N => ?_⟩
   · obtain ⟨⟨i, a₀, b₀⟩, rfl⟩ := hr.2 e
@@ -110,39 +107,31 @@ private theorem exists_torusCovariantAbsorbedGaugeFamily_of_bijective
     rw [translateEdge_translateEdge]
     intro h
     rw [hX, hX]
-    exact transportedAbsorbedGauge_translate_pair B hB (w i).region ⟨r i, (w i).isBoundary⟩ (Z i)
-      (hmem i) a₀ (a₀ + a) a b₀ (b₀ + b) b (by apply Prod.ext <;> simp <;> ring)
+    exact transportedAbsorbedGauge_translate_pair B hB (R i) ⟨r i, hR i⟩ (Z i) (hmem i) a₀ (a₀ + a) a b₀ (b₀ + b) b (by apply Prod.ext <;> simp <;> ring)
       (by apply Prod.ext <;> simp <;> ring) h
   · obtain ⟨⟨i, a, b⟩, rfl⟩ := hr.2 e
     refine edgeAbsorbed_of_conjIdentity A B _
-      (boundaryEdgeMap (translate a b) (w i).region ⟨r i, (w i).isBoundary⟩) hbd _ X (hX i a b)
+      (boundaryEdgeMap (translate a b) (R i) ⟨r i, hR i⟩) hbd _ X (hX i a b)
       hposA (fun M σ' τ' => ?_) σ N
     obtain ⟨σ, τ, rfl, rfl⟩ :=
-      exists_regionPhysicalConfig_translate_preimage (d := d) a b (w i).region σ' τ'
-    exact regionInsertedCoeff_translate_coeffIdentity_conj hA hB a b (w i).region
-      ⟨r i, (w i).isBoundary⟩ (congr_fun hbd _) (Z i) (w i).hidZ _ _ rfl M σ τ
+      exists_regionPhysicalConfig_translate_preimage (d := d) a b (R i) σ' τ'
+    exact regionInsertedCoeff_translate_coeffIdentity_conj hA hB a b (R i) ⟨r i, hR i⟩ (hE i) (Z i)
+      (hid i) _ _ rfl M σ τ
 
-/-- Two distinguished-edge coefficient witnesses determine a translation-covariant
-absorbed gauge family. One distinguished edge is horizontal and the other vertical;
-the first stored endpoint of each edge belongs to its witnessing region.
+/-- The conjugation coefficient identities at one horizontal and one vertical edge determine a
+translation-covariant absorbed gauge family. No shape is imposed on the regions of the two
+identities.
 
-The statement assumes only the supplied witnesses, translation invariance, matched
-bond dimensions, positive bonds of the first tensor, and torus side lengths greater
-than two. No rectangular shape is imposed on either witnessing region.
-
-This is the witness-propagation step of arXiv:1804.04964, Section 4, proof of
+This is the propagation step of arXiv:1804.04964, Section 4, proof of
 Theorem 3, lines 1449--1544 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses
+theorem exists_torusCovariantAbsorbedGaugeFamily_of_referenceEdges
     {A B : Tensor (torusGraph width height) d}
     (hA : IsTorusTranslationInvariant A) (hB : IsTorusTranslationInvariant B)
     (hw : 2 < width) (hh : 2 < height) (hbd : A.bondDim = B.bondDim)
     (hposA : ∀ e : Edge (torusGraph width height), 0 < A.bondDim e)
     (eh ev : Edge (torusGraph width height))
     (heh : IsHorizontalTorusEdge eh) (hev : IsVerticalTorusEdge ev)
-    (Zh Zhref : GL (Fin (B.bondDim eh)) ℂ) (Zv Zvref : GL (Fin (B.bondDim ev)) ℂ)
-    (wh : EdgeCoeffIdentityWitness A B eh Zh Zhref (congr_fun hbd eh))
-    (wv : EdgeCoeffIdentityWitness A B ev Zv Zvref (congr_fun hbd ev))
-    (hmemh : eh.val.1 ∈ wh.region) (hmemv : ev.val.1 ∈ wv.region) :
+    (hAh : HasConjugateEdgeInsertion A B eh) (hAv : HasConjugateEdgeInsertion A B ev) :
     ∃ X : (e : Edge (torusGraph width height)) → GL (Fin (B.bondDim e)) ℂ,
       IsTranslationCovariantGaugeFamily B X ∧
       ∀ (e : Edge (torusGraph width height)) (σ : TorusVertex width height → Fin d)
@@ -154,8 +143,7 @@ theorem exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses
   exact exists_torusCovariantAbsorbedGaugeFamily_of_bijective hA hB hbd hposA
     (fun i : Bool => if i then torusRightEdge ph else torusUpEdge pv)
     (bijective_translate_referenceEdges hw hh ph pv)
-    (fun | true => Zh | false => Zv) (fun | true => Zhref | false => Zvref)
-    (fun | true => wh | false => wv) (fun | true => hmemh | false => hmemv)
+    (fun | true => hAh | false => hAv)
 
 end TNLean.PEPS
 

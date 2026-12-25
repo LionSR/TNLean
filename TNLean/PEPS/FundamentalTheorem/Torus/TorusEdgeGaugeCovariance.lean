@@ -7,7 +7,6 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import TNLean.PEPS.FundamentalTheorem.Normal.RegionInsertion.Insertion
-public import TNLean.PEPS.Graph.Torus.TorusLatticeGraph
 public import TNLean.PEPS.Tensor.Network.IsoTransport
 import TNLean.PEPS.FundamentalTheorem.Normal.RegionTransportInsertion
 import TNLean.PEPS.FundamentalTheorem.Injective.EdgeGaugeMatrix
@@ -30,109 +29,25 @@ These two facts turn the geometric translation covariance of the coefficient ide
 (`regionInsertedCoeff_translate_coeffIdentity`) into the conjugation form used by the
 witness transport of the translation-covariant absorbed family.
 
-It also contains the following results.
-
-* `TNLean.PEPS.exists_edgeCoeffIdentityWitness_of_transport`: pullback of a torus
-  coefficient-identity witness.
+The torus assembly uses the coefficient identity at one horizontal and one vertical reference edge
+(`HasConjugateEdgeInsertion`). `HasConjugateEdgeInsertion.of_transport` carries it from the image of
+a tensor pair under a graph isomorphism back to the pair.
 
 ## References
 
 * [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
   generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines
   1407--1572 of `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
-
-## The per-edge coefficient-identity witness on the torus
-
-This file bundles, per torus edge, the data realizing a region-insertion coefficient identity
-of `A` through `B` by conjugation: a region whose single boundary edge is the given edge, the
-second tensor's region and complement blocked-tensor injectivity, and two coefficient
-identities, one realized by the per-edge gauge and one by a reference gauge
-(`EdgeCoeffIdentityWitness`).
-
-The witnesses at one horizontal and one vertical reference edge are the input of the torus assembly
-(`exists_torusCovariantAbsorbedGaugeFamily_of_edgeReferenceWitnesses`).
-
-### References
-
-* [Molnár, Garre-Rubio, Pérez-García, Schuch, Cirac, *Normal projected entangled pair states
-  generating the same state*, arXiv:1804.04964, Section 4, proof of Theorem 3, lines 1407--1572 of
-  `Papers/1804.04964/paper_normal.tex`](https://arxiv.org/abs/1804.04964)
 -/
 
 @[expose] public section
 
-section TorusEdgeGaugeCovariance
-
-section
-
-open ManyBody (Edge)
-
-open scoped BigOperators Matrix
-
-namespace TNLean
-namespace PEPS
-
-variable {width height d : ℕ} [NeZero width] [NeZero height]
-  [Fact (1 < width)] [Fact (1 < height)]
-
-/-- The data realizing the conjugation covariance at one edge: a region whose single boundary edge
-is `e`, the second tensor's region/complement injectivity, and a pair of coefficient identities
-realized by the per-edge gauge and the reference gauge respectively.
-
-Bundling these per edge isolates the geometric obligation (producing the identities) from the
-algebraic determinacy that turns them into the conjugation covariance.
-
-Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 377--457 of
-`Papers/1804.04964/paper_normal.tex`. -/
-structure EdgeCoeffIdentityWitness (A B : Tensor (torusGraph width height) d)
-    (e : Edge (torusGraph width height))
-    (Z Zref : GL (Fin (B.bondDim e)) ℂ) (hE : A.bondDim e = B.bondDim e) where
-  /-- The region whose single boundary edge is `e`. -/
-  region : Finset (TorusVertex width height)
-  /-- `e` is a boundary edge of the region. -/
-  isBoundary : ManyBody.IsRegionBoundaryEdge (G := torusGraph width height) region e
-  /-- The second tensor's region block is blocked-tensor injective. -/
-  hRB : RegionBlockedTensorInjective (G := torusGraph width height) B region
-  /-- The second tensor's host block is blocked-tensor injective. -/
-  hCB : RegionBlockedTensorInjective (G := torusGraph width height) B
-    (Finset.univ \ region)
-  /-- The second tensor has positive bond dimensions. -/
-  hposB : ∀ g : Edge (torusGraph width height), 0 < B.bondDim g
-  /-- The per-edge gauge `Z` realizes the region-insertion coefficient identity by conjugation. -/
-  hidZ : ∀ (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-    (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) region)
-    (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ region)),
-    regionInsertedCoeff (G := torusGraph width height) A region ⟨e, isBoundary⟩ M σ τ =
-      regionInsertedCoeff (G := torusGraph width height) B region ⟨e, isBoundary⟩
-        ((Z : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) *
-            Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-          (↑Z⁻¹ : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ)) σ τ
-  /-- The reference gauge `Zref` realizes the same coefficient identity by conjugation. -/
-  hidZref : ∀ (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
-    (σ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) region)
-    (τ : RegionPhysicalConfig (V := TorusVertex width height) (d := d) (Finset.univ \ region)),
-    regionInsertedCoeff (G := torusGraph width height) A region ⟨e, isBoundary⟩ M σ τ =
-      regionInsertedCoeff (G := torusGraph width height) B region ⟨e, isBoundary⟩
-        ((Zref : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) *
-            Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
-          (↑Zref⁻¹ : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ)) σ τ
-
-end PEPS
-end TNLean
-
-end
-
-end TorusEdgeGaugeCovariance
-
-section TorusWitnessIsoTransport
-
 /-!
-## Pullback of a torus coefficient-identity witness
+## The conjugation coefficient identity at an edge
 
 A graph isomorphism carries blocked regions, physical configurations and inserted matrices
 by reindexing. Hence a coefficient identity for the transported tensor pair determines a
-coefficient identity for the original pair. The region and its complement remain injective,
-and positive bond dimensions are preserved. The first stored endpoint belongs to the pulled
+coefficient identity for the original pair. The first stored endpoint belongs to the pulled
 back region whenever it is carried to the first stored endpoint of the image edge.
 
 Source: arXiv:1804.04964, the exchange of horizontal and vertical directions at lines
@@ -146,6 +61,24 @@ namespace TNLean.PEPS
 variable {V W : Type*} [Fintype V] [LinearOrder V] [Fintype W] [LinearOrder W]
 variable {G : SimpleGraph V} {G' : SimpleGraph W}
 variable [DecidableRel G.Adj] [DecidableRel G'.Adj] {d : ℕ}
+
+/-- Inserting a matrix on the edge `e` of `A` is inserting a conjugate of it on the edge `e` of `B`:
+the bond dimensions at `e` agree and there are an invertible matrix `Z` and a region `R`, which
+contains the first stored endpoint of `e` and not the second, such that inserting `M` into `A` and
+`Z M Z⁻¹` into `B` gives the same coefficients on `R` and its complement.
+
+Source: arXiv:1804.04964, Section 3, Lemma `inj_isomorph`, lines 377--457 of
+`Papers/1804.04964/paper_normal.tex`. -/
+def HasConjugateEdgeInsertion (A B : Tensor G d) (e : Edge G) : Prop :=
+  ∃ (hE : A.bondDim e = B.bondDim e) (Z : GL (Fin (B.bondDim e)) ℂ) (R : Finset V)
+    (hR : ManyBody.IsRegionBoundaryEdge R e), e.val.1 ∈ R ∧
+    ∀ (M : Matrix (Fin (A.bondDim e)) (Fin (A.bondDim e)) ℂ)
+      (σ : RegionPhysicalConfig (V := V) (d := d) R)
+      (τ : RegionPhysicalConfig (V := V) (d := d) (Finset.univ \ R)),
+      regionInsertedCoeff A R ⟨e, hR⟩ M σ τ = regionInsertedCoeff B R ⟨e, hR⟩
+        ((Z : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ) *
+          Matrix.reindexAlgEquiv ℂ ℂ (finCongr hE) M *
+          (↑Z⁻¹ : Matrix (Fin (B.bondDim e)) (Fin (B.bondDim e)) ℂ)) σ τ
 
 private theorem regionInsertedCoeff_transport_pullback_conj
     {A B : Tensor G d} (φ : G ≃g G') (R : Finset V)
@@ -190,97 +123,28 @@ private theorem regionInsertedCoeff_transport_pullback_conj
       glReindex_coe]
     congr 1
 
-end TNLean.PEPS
-
-namespace TNLean.PEPS
-variable {width height width' height' d : ℕ}
-variable [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)]
-variable [NeZero width'] [NeZero height'] [Fact (1 < width')] [Fact (1 < height')]
-
-private noncomputable def edgeCoeffIdentityWitness_transport_pullback
-    {A B : Tensor (torusGraph width height) d}
-    (φ : torusGraph width height ≃g torusGraph width' height')
-    (R : Finset (TorusVertex width height))
-    (f : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e})
-    (hE : A.bondDim f.val = B.bondDim f.val)
-    (hE' : (A.transport φ).bondDim (boundaryEdgeMap φ R f).val =
-      (B.transport φ).bondDim (boundaryEdgeMap φ R f).val)
-    (Z Zref : GL (Fin ((B.transport φ).bondDim (boundaryEdgeMap φ R f).val)) ℂ)
-    (w : EdgeCoeffIdentityWitness (A.transport φ) (B.transport φ)
-      (boundaryEdgeMap φ R f).val Z Zref hE')
-    (hR : w.region = Region.map φ R) :
-    EdgeCoeffIdentityWitness A B f.val
-      (glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Z)
-      (glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Zref) hE where
-  region := R
-  isBoundary := f.property
-  hRB := by
-    apply (regionBlockedTensorInjective_transport B φ R).mp
-    rw [← hR]
-    exact w.hRB
-  hCB := by
-    apply (regionBlockedTensorInjective_transport B φ (Finset.univ \ R)).mp
-    rw [Region_map_compl, ← hR]
-    exact w.hCB
-  hposB := by
-    intro e
-    have h := w.hposB (ManyBody.Edge.map φ e)
-    simpa only [Tensor.transport_bondDim, ManyBody.Edge.map_symm_map] using h
-  hidZ := by
-    apply regionInsertedCoeff_transport_pullback_conj φ R f hE hE' Z
-    rcases w with ⟨Rw, hb, hrb, hcb, hp, hid, hidref⟩
-    dsimp only at hR
-    subst Rw
-    exact hid
-  hidZref := by
-    apply regionInsertedCoeff_transport_pullback_conj φ R f hE hE' Zref
-    rcases w with ⟨Rw, hb, hrb, hcb, hp, hid, hidref⟩
-    dsimp only at hR
-    subst Rw
-    exact hidref
-
-/-- Pull a coefficient-identity witness back through a torus graph isomorphism.
-The gauge is reindexed to the original bond, and the witnessing region is the inverse image.
-If the isomorphism preserves the first stored endpoint of this edge, membership of that endpoint
-in the witnessing region is preserved. No shape condition on the region is required.
+/-- The conjugation coefficient identity is pulled back along a graph isomorphism that carries the
+first stored endpoint of the edge to the first stored endpoint of its image. The region is the
+inverse image and the matrix is reindexed to the original bond.
 
 Source: arXiv:1804.04964, the exchange of the two directions in the two-dimensional argument,
 lines 2368--2444 of `Papers/1804.04964/paper_normal.tex`. -/
-theorem exists_edgeCoeffIdentityWitness_of_transport
-    {A B : Tensor (torusGraph width height) d}
-    (φ : torusGraph width height ≃g torusGraph width' height')
-    (e : Edge (torusGraph width height))
-    (hE' : (A.transport φ).bondDim (ManyBody.Edge.map φ e) =
-        (B.transport φ).bondDim (ManyBody.Edge.map φ e))
-    (Z : GL (Fin ((B.transport φ).bondDim (ManyBody.Edge.map φ e))) ℂ)
-    (w : EdgeCoeffIdentityWitness (A.transport φ) (B.transport φ) (ManyBody.Edge.map φ e) Z Z hE')
-    (hfirst : φ e.val.1 = (ManyBody.Edge.map φ e).val.1)
-    (hmem : (ManyBody.Edge.map φ e).val.1 ∈ w.region) :
-    ∃ (hE : A.bondDim e = B.bondDim e) (Z₀ : GL (Fin (B.bondDim e)) ℂ)
-      (w₀ : EdgeCoeffIdentityWitness A B e Z₀ Z₀ hE),
-      e.val.1 ∈ w₀.region ∧ w₀.region = Region.map φ.symm w.region := by
-  classical
-  let R := Region.map φ.symm w.region
-  have hR : Region.map φ R = w.region := by
+theorem HasConjugateEdgeInsertion.of_transport {A B : Tensor G d} (φ : G ≃g G') {e : Edge G}
+    (h : HasConjugateEdgeInsertion (A.transport φ) (B.transport φ) (ManyBody.Edge.map φ e))
+    (hfirst : φ e.val.1 = (ManyBody.Edge.map φ e).val.1) :
+    HasConjugateEdgeInsertion A B e := by
+  obtain ⟨hE', Z, R', hR', hmem, hid⟩ := h
+  obtain ⟨R, rfl⟩ : ∃ R, Region.map φ R = R' := by
+    refine ⟨Region.map φ.symm R', ?_⟩
     ext v
-    simp only [R, mem_Region_map]
-    change φ (φ.symm v) ∈ w.region ↔ v ∈ w.region
-    rw [φ.apply_symm_apply]
-  have hBoundary : ManyBody.IsRegionBoundaryEdge R e := by
-    apply (isRegionBoundaryEdge_map φ R e).mp
-    rw [hR]
-    exact w.isBoundary
-  let f : {e : Edge (torusGraph width height) // ManyBody.IsRegionBoundaryEdge R e} :=
-    ⟨e, hBoundary⟩
+    rw [mem_Region_map, mem_Region_map]
+    exact iff_of_eq (congrArg (· ∈ R') (φ.apply_symm_apply v))
+  have hR : ManyBody.IsRegionBoundaryEdge R e := (isRegionBoundaryEdge_map φ R e).mp hR'
   have hE : A.bondDim e = B.bondDim e := by
     simpa only [Tensor.transport_bondDim, ManyBody.Edge.map_symm_map] using hE'
-  let w₀ := edgeCoeffIdentityWitness_transport_pullback φ R f hE hE' Z Z w hR.symm
-  refine ⟨hE, glReindex (transport_bondDim_boundaryEdgeMap B φ R f) Z, w₀, ?_, rfl⟩
-  change e.val.1 ∈ Region.map φ.symm w.region
-  rw [mem_Region_map]
-  change φ e.val.1 ∈ w.region
-  rw [hfirst]
-  exact hmem
-end TNLean.PEPS
+  refine ⟨hE, glReindex (transport_bondDim_boundaryEdgeMap B φ R ⟨e, hR⟩) Z, R, hR, ?_,
+    regionInsertedCoeff_transport_pullback_conj φ R ⟨e, hR⟩ hE hE' Z hid⟩
+  rw [← hfirst, mem_Region_map] at hmem
+  rwa [← φ.symm_apply_apply e.val.1]
 
-end TorusWitnessIsoTransport
+end TNLean.PEPS

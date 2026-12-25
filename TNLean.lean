@@ -2883,7 +2883,6 @@ public import TNLean.PEPS.FundamentalTheorem.Torus.TorusWitnessTranslate
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondInsertedRegion
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.BondUniform
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.Chain
-public import TNLean.PEPS.FundamentalTheorem.Torus.Window.ConjugationCoefficient
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionAdditivity
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerExtensionTransitivity
 public import TNLean.PEPS.FundamentalTheorem.Torus.Window.CornerRegion
