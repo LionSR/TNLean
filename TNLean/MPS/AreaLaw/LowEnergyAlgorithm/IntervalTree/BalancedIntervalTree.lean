@@ -87,6 +87,13 @@ ALVV, arXiv:1602.08828v2, merge geometry, lines 1662–1677. -/
 abbrev LongIntervalIndex (L width : ℕ) :=
   {J : ℕ × ℕ // J.1 ≤ J.2 ∧ J.2 ≤ L ∧ width < J.2 - J.1}
 
+/-- A finite family of operators on every long interval. Supporting ALVV,
+arXiv:1602.08828v2, merge algorithm, lines 1662–1677. -/
+abbrev IntervalOperatorFamily (L q width : ℕ) (N : LongIntervalIndex L width → ℕ) :=
+  ∀ J : LongIntervalIndex L width,
+    Fin (N J) → EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q) →L[ℂ]
+      EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)
+
 /-- A retained-space operation on actual adjacent interval coordinates.
 Supporting ALVV, arXiv:1602.08828v2, merge algorithm, lines 1662–1677. -/
 abbrev IntervalMergeOperation (L q : ℕ) :=
@@ -326,16 +333,22 @@ def LongIntervalIndex.coordinate {L width : ℕ} (J : LongIntervalIndex L width)
   (⟨J.val.1, Nat.lt_succ_of_le (J.property.1.trans J.property.2.1)⟩,
     ⟨J.val.2, Nat.lt_succ_of_le J.property.2.1⟩)
 
+/-- A parent map at every long interval: a candidate space and the interval's own
+coordinate determine the retained space. Supporting ALVV, arXiv:1602.08828v2,
+Figure `fig:algo1`, lines 1777–1817. -/
+abbrev IntervalParent (L q width : ℕ) (Ω : Fin (L + 1) × Fin (L + 1) → Type*) :=
+  ∀ J : LongIntervalIndex L width,
+    Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)) →
+    Ω (LongIntervalIndex.coordinate J) →
+    Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))
+
 /-- Apply the prescribed parent map to its actual adjacent child merge
 and its own interval coordinate. Short and out-of-range parents are set
 to the full space and are unused inside a valid balanced root.
 Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817. -/
 noncomputable def independentIntervalOperation {L q width : ℕ}
     {Ω : Fin (L + 1) × Fin (L + 1) → Type*}
-    (parent : ∀ J : LongIntervalIndex L width,
-      Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)) →
-      Ω (LongIntervalIndex.coordinate J) →
-      Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
+    (parent : IntervalParent L q width Ω)
     (U : ∀ J, Ω J) : IntervalMergeOperation L q :=
   fun p k r hpk hkr S1 S2 ↦
     if hrL : r ≤ L then
@@ -360,6 +373,19 @@ open scoped Matrix.Norms.L2Operator
 
 namespace TNLean.MPS.AreaLaw
 
+/-- Composing the parent map with a candidate whose projection is measurable gives a
+retained space whose projection is jointly measurable in the candidate and the interval's
+own coordinate. Supporting ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817. -/
+abbrev HasMeasurableParent {L q width : ℕ} {Ω : Fin (L + 1) × Fin (L + 1) → Type*}
+    [∀ J, MeasurableSpace (Ω J)] (parent : IntervalParent L q width Ω) : Prop :=
+  ∀ (J : LongIntervalIndex L width)
+    (W : (∀ I, Ω I) → Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))),
+    Measurable (fun U ↦ (Matrix.toEuclideanCLM
+      (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm (W U).starProjection) →
+    Measurable (fun x : (∀ I, Ω I) × Ω (LongIntervalIndex.coordinate J) ↦
+      (Matrix.toEuclideanCLM (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm
+        (parent J (W x.1) x.2).starProjection)
+
 /-- Joint parent measurability gives the actual balanced tree's Borel
 projection and dependence only on no longer interval coordinates.
 The parent hypothesis concerns its actual composition with a measurable
@@ -368,18 +394,8 @@ ALVV, arXiv:1602.08828v2, Figure `fig:algo1`, lines 1777–1817. -/
 theorem measurable_projectionMatrix_and_dependsOn_independentIntervalTree
     {L q width : ℕ} {Ω : Fin (L + 1) × Fin (L + 1) → Type*}
     [∀ J, MeasurableSpace (Ω J)]
-    (parent : ∀ J : LongIntervalIndex L width,
-      Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)) →
-      Ω (LongIntervalIndex.coordinate J) →
-      Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
-    (hparent : ∀ (J : LongIntervalIndex L width)
-      (W : (∀ I, Ω I) →
-        Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q))),
-      Measurable (fun U ↦ (Matrix.toEuclideanCLM
-        (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm (W U).starProjection) →
-      Measurable (fun x : (∀ I, Ω I) × Ω (LongIntervalIndex.coordinate J) ↦
-        (Matrix.toEuclideanCLM (n := interval L J.val.1 J.val.2 → Fin q) (𝕜 := ℂ)).symm
-          (parent J (W x.1) x.2).starProjection))
+    (parent : IntervalParent L q width Ω)
+    (hparent : HasMeasurableParent parent)
     (hwidth : 1 ≤ width) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     let S := fun U ↦ balancedIntervalSpace
       (independentIntervalOperation parent U) width hwidth p r
