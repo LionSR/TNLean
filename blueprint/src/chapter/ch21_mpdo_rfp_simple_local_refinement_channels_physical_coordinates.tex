@@ -33,8 +33,6 @@
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_sector_t_map_cptp}
     The coordinate identifications are unitary permutation channels.
-    Composing them with a trace-preserving completely positive map preserves
-    both properties.
 \end{proof}
 
 % **Local fix (zero-weight quotient):** this identity uses the completed
@@ -52,8 +50,8 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_sector_t_closure_identity}
-    Rewriting the sector-coordinate identity through the inverse three-site
-    coordinate identification yields the equation.
+    This is Lemma~\ref{thm:mpdo_physical_sector_t_closure_identity} in the other
+    coordinates.
 \end{proof}
 
 \begin{definition}[Physical coarse-graining]
@@ -77,8 +75,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_sector_s_map_cptp}
-    This follows by composition with the two coordinate-permutation
-    channels.
+    The coordinate permutations are channels.
 \end{proof}
 
 \begin{lemma}[Coarse-graining identity in ordinary physical coordinates]
@@ -93,8 +90,8 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_sector_s_closure_identity}
-    Rewriting the sector-coordinate identity through the inverse two-site
-    coordinate identification yields the equation.
+    This is Lemma~\ref{thm:mpdo_physical_sector_s_closure_identity} in the other
+    coordinates.
 \end{proof}
 
 \begin{definition}[Localized physical refinement]
@@ -121,8 +118,8 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_map_cptp}
-    Tensoring a channel with the identity preserves complete positivity and
-    trace, as do the two associativity permutations.
+    Tensoring with the identity and the two associativity permutations preserve
+    both properties.
 \end{proof}
 
 % **Local fix (zero-weight quotient):** this identity uses the completed
@@ -142,13 +139,12 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_closure_identity}
-    Fixing the last ket and bra indices turns the three-site closure into a
-    two-site closure with the last tensor matrix absorbed into $X$,
+    For fixed last ket and bra indices, the last tensor is absorbed into $X$:
     \begin{tnmath}
         \[ \tn[trace]{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} : up=i, down=j & X }
-            = \widehat{\mathcal K}_2\bigl(\widehat{\mathcal K}^{ij}X\bigr), \]
+            = \widehat{\mathcal K}_2\bigl(\widehat{\mathcal K}^{ij}X\bigr) \]
     \end{tnmath}
-    to which the two-to-three-site refinement identity applies.
+    Apply Lemma~\ref{thm:mpdo_physical_t_closure_identity}.
 \end{proof}
 
 \begin{definition}[Localized physical coarse-graining]
@@ -175,9 +171,8 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_s_map_cptp}
-    Tensoring the physical coarse-graining channel with the identity and
-    composing with the two associativity permutations preserves both
-    properties.
+    Tensoring with the identity and the two associativity permutations preserve
+    both properties.
 \end{proof}
 
 \begin{lemma}[Localized coarse-graining of physical closures]
@@ -193,13 +188,12 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_s_closure_identity}
-    Fixing the last ket and bra indices identifies the four-site closure with
-    a three-site closure having the last tensor matrix absorbed into $X$,
+    For fixed last ket and bra indices, the last tensor is absorbed into $X$:
     \begin{tnmath}
         \[ \tn[trace]{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} : up=i, down=j & X }
-            = \widehat{\mathcal K}_3\bigl(\widehat{\mathcal K}^{ij}X\bigr), \]
+            = \widehat{\mathcal K}_3\bigl(\widehat{\mathcal K}^{ij}X\bigr) \]
     \end{tnmath}
-    to which the three-to-two-site coarse-graining identity applies.
+    Apply Lemma~\ref{thm:mpdo_physical_s_closure_identity}.
 \end{proof}
 
 % **Local fix (cyclic implication labels):** the concluding proof at source
@@ -215,17 +209,9 @@
     Let $F$ be a physical-sector factorization whose neighboring operators
     satisfy Definition~\ref{def:mpdo_neighboring_trace_factorization}, and let
     $\widehat{\mathcal K}$ be its sector-coordinate tensor. Define
-    \begin{align}
-        \widehat{\mathcal T}^2
-         & =\widehat{\mathcal T}_{(12)3}\circ\widehat{\mathcal T},
-        \notag                                                     \\
-        \widehat{\mathcal T}^2
-         & :\MN{q^2}\longrightarrow\MN{q^4}.
-        \notag
-    \end{align}
-    Here the second application acts on the first two sites and leaves the
-    third site unchanged. Thus the superscript denotes two successive
-    overlapping applications, as in
+    $\widehat{\mathcal T}^2=\widehat{\mathcal T}_{(12)3}\circ\widehat{\mathcal T}:
+        \MN{q^2}\longrightarrow\MN{q^4}$. The superscript denotes two overlapping
+    applications, as in
     \cite[Appendix~C.2, lines~1821--1825]{Cirac2016MPDO_arXiv}.
 \end{definition}
 
@@ -240,8 +226,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_map_cptp,thm:mpdo_localized_physical_t_map_cptp}
-    It is the composition of the physical refinement channel and its
-    localization on the first two sites.
+    Both factors are channels.
 \end{proof}
 
 % **Local fix (zero-weight quotient):** this identity uses the completed
@@ -259,8 +244,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_closure_identity,thm:mpdo_localized_physical_t_closure_identity}
-    The first refinement gives $\widehat{\mathcal K}_3(X)$; applying the
-    localized refinement to its first two sites gives
+    The two refinements give $\widehat{\mathcal K}_3(X)$ and then
     $\widehat{\mathcal K}_4(X)$.
 \end{proof}
 
@@ -270,17 +254,8 @@
     \leanok
     \uses{def:mpdo_physical_s_map,def:mpdo_localized_physical_s_map}
     Define
-    \begin{align}
-        \widehat{\mathcal S}^2
-         & =\widehat{\mathcal S}\circ\widehat{\mathcal S}_{(123)4},
-        \notag                                                      \\
-        \widehat{\mathcal S}^2
-         & :\MN{q^4}\longrightarrow\MN{q^2}.
-        \notag
-    \end{align}
-    Here the first application acts on the first three sites and leaves the
-    fourth site unchanged. The superscript again denotes successive
-    overlapping applications.
+    $\widehat{\mathcal S}^2=\widehat{\mathcal S}\circ\widehat{\mathcal S}_{(123)4}:
+        \MN{q^4}\longrightarrow\MN{q^2}$.
 \end{definition}
 
 \begin{lemma}[The two-step physical coarse-graining is a channel]
@@ -294,8 +269,7 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_s_map_cptp,thm:mpdo_localized_physical_s_map_cptp}
-    It is the composition of the localized coarse-graining channel and the
-    physical coarse-graining channel.
+    Both factors are channels.
 \end{proof}
 
 \begin{lemma}[Two-step coarse-graining of the sector-coordinate tensor]
@@ -310,16 +284,13 @@
 
 \begin{proof}\leanok
     \uses{thm:mpdo_localized_physical_s_closure_identity,thm:mpdo_physical_s_closure_identity}
-    The localized coarse-graining first gives
-    $\widehat{\mathcal K}_3(X)$; the second coarse-graining gives
+    The two steps give $\widehat{\mathcal K}_3(X)$ and then
     $\widehat{\mathcal K}_2(X)$.
 \end{proof}
 
-In the channel construction of
-\cite[Appendix~C.2, lines~1821--1825]{Cirac2016MPDO_arXiv}, the superscripts in
-$\widehat{\mathcal T}^2$ and $\widehat{\mathcal S}^2$ denote successive
-overlapping applications, and the two-site and four-site endpoints are one and
-two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
+Two and four sites are one and two sites of the blocked tensor
+$\widehat{\mathcal K}^{[2]}$
+\cite[Appendix~C.2, lines~1821--1825]{Cirac2016MPDO_arXiv}:
 \begin{tnmath}
     \begin{align*}
         \widehat{\mathcal T}^2 & : \quad \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (1,1)..(2,1) }
@@ -353,21 +324,21 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     $\widehat{\mathcal K}^{[2]}$ be the tensor obtained by blocking two
     adjacent sites of its sector-coordinate tensor $\widehat{\mathcal K}$.
     Then $\widehat{\mathcal K}^{[2]}$ is a renormalization fixed point in the
-    sense of Definition~\ref{def:is_rfp_via_ts}. More precisely, after the
-    canonical identifications of one blocked site with two original sites and
-    two blocked sites with four original sites, the required channels are
-    $\widehat{\mathcal S}^2$ and $\widehat{\mathcal T}^2$.
+    sense of Definition~\ref{def:is_rfp_via_ts}, with the channels
+    $\widehat{\mathcal S}^2$ and $\widehat{\mathcal T}^2$ after the canonical
+    identifications of one blocked site with two original sites and of two blocked
+    sites with four.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_squared_map_cptp,thm:mpdo_physical_t_squared_closure_identity,thm:mpdo_physical_s_squared_map_cptp,thm:mpdo_physical_s_squared_closure_identity,thm:mpdo_one_site_closure_two_site_blocking,thm:mpdo_two_site_closure_two_site_blocking}
-    Decoding one blocked index as a pair of physical indices and two blocked
-    indices as four physical indices turns the one-site and two-site closures of
-    $\widehat{\mathcal K}^{[2]}$ into
-    $\widehat{\mathcal K}_2(X)$ and $\widehat{\mathcal K}_4(X)$.
-    Conjugating the two channels by these permutation identifications
-    preserves complete positivity and trace, and the two closure identities
-    give the required equations in Definition~\ref{def:is_rfp_via_ts}.
+    In these identifications the one-site and two-site closures of
+    $\widehat{\mathcal K}^{[2]}$ are
+    $\widehat{\mathcal K}_2(X)$ and $\widehat{\mathcal K}_4(X)$, and conjugation by a
+    permutation preserves complete positivity and trace. The equations of
+    Definition~\ref{def:is_rfp_via_ts} are
+    Lemmas~\ref{thm:mpdo_physical_t_squared_closure_identity}
+    and~\ref{thm:mpdo_physical_s_squared_closure_identity}.
 \end{proof}
 
 % **Local fix (zero-weight quotient):** this theorem uses the completed
@@ -397,30 +368,23 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     $\tr(\eta_{k,h})=a_kb_h$ and $\sum_k a_kb_k=1$. Let $\mathcal K^{[2]}$ be
     the tensor obtained by blocking two adjacent sites of $\mathcal K$. Then
     $\mathcal K^{[2]}$ is a renormalization fixed point in the sense of
-    Definition~\ref{def:is_rfp_via_ts}. This is the conditional channel
-    construction of \cite[Proposition~C.7]{Cirac2016MPDO_arXiv} for one
-    given factorization. It does not extend to the printed all-BNT
-    implication \cite[Theorem~4.9, (iv)$\Rightarrow$(v)]
-    {Cirac2016MPDO_arXiv}: condition~(iv) constrains each BNT representative
-    but not its unabsorbed repeated-copy weights, and that implication is refuted by
-    Theorem~\ref{thm:mpdo_theorem49_iv_to_v_counterexample}. After condition
-    (ii) has forced equal copy weights and their common values have been
-    absorbed, these one-factorization channels can be inputs to the
-    projector-controlled channel construction when one factorization is given
-    for each representative. The printed route obtains those factorizations
-    from the false Proposition~C.12, so this conditional theorem does not prove
-    the bare implication (ii)$\Rightarrow$(v). It also does not exclude
-    different channel maps; see \cite{gap:cpgsv17_pf_rank_one}.
+    Definition~\ref{def:is_rfp_via_ts}. This is
+    \cite[Proposition~C.7]{Cirac2016MPDO_arXiv} for one given factorization. The
+    printed all-BNT implication \cite[Theorem~4.9, (iv)$\Rightarrow$(v)]
+    {Cirac2016MPDO_arXiv} leaves the unabsorbed repeated-copy weights free and is
+    refuted by Theorem~\ref{thm:mpdo_theorem49_iv_to_v_counterexample}. When
+    condition (ii) has forced equal copy weights, these channels are inputs to the
+    projector-controlled construction if a factorization is given for each
+    representative; the printed route obtains those from the false
+    Proposition~C.12 \cite{gap:cpgsv17_pf_rank_one}.
 \end{lemma}
 
 \begin{proof}\leanok
     \uses{thm:mpdo_blocked_sector_coordinate_tensor_is_rfp_via_ts}
-    Conjugating the refinement and coarse-graining channels for
-    $\widehat{\mathcal K}^{[2]}$ by the two-site and four-site tensor
-    powers of the physical isometry, as in
-    (\ref{eq:mpdo_physical_isometry_transport}), preserves complete positivity
-    and trace, while the corresponding closure identities carry the two
-    fixed-point equations back to $\mathcal K^{[2]}$.
+    Conjugate the two channels for $\widehat{\mathcal K}^{[2]}$ by the two-site and
+    four-site tensor powers of the physical isometry, as in
+    (\ref{eq:mpdo_physical_isometry_transport}). This preserves complete positivity
+    and trace and carries the two fixed-point equations back to $\mathcal K^{[2]}$.
 \end{proof}
 
 % **False source result; proof-path drift:** Positivity, SAL, and literal ZCL
@@ -445,22 +409,16 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     the arbitrary-boundary form of the block calculation used in
     \cite[lines~186--195 and Appendix~C.2, lines~1646--1665 and 1810--1825]
     {Cirac2016MPDO_arXiv}, for an arbitrary virtual boundary $X$ and an
-    arbitrary word $w$, its closure is the sum of the component closures with
-    boundaries given by the diagonal blocks of $G^{-1}XG$:
-    \begin{align}
-        \tr\bigl(B^wX\bigr)
-         & =\sum_s \mu_s^{|w|}\tr\bigl(A_s^w(G^{-1}XG)_{ss}\bigr),
-        \notag
-    \end{align}
-    where the conjugated boundary $G^{-1}XG$ is independent of the word length.
+    arbitrary word $w$, with $X_s=(G^{-1}XG)_{ss}$, which does not depend on the
+    word length,
+    \begin{tnmath}
+        \[ \tn[trace]{ B : up[heavy]=w & X } = \sum_s\mu_s^{|w|}\;\tn[trace]{ A_s : up[heavy]=w & X_s }. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok
-    Write $X_s=(G^{-1}XG)_{ss}$. The gauge matrices between two letters
-    cancel, and those at the ends of the word move to the boundary by
-    cyclicity of the trace. The matrix $G^{-1}XG$ does not depend on the word
-    length. A word of the block sum is block diagonal with blocks
-    $\mu_s^{|w|}A_s^w$, so that only the diagonal blocks $X_s$ contribute:
+    The gauge matrices between two letters cancel, those at the ends move to the
+    boundary, and the block sum is block diagonal:
     \begin{tnmath}
         \begin{align*}
             \tn[trace]{ B & \cdots & B & X }
@@ -493,29 +451,23 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     the physical closure of the complete tensor is the sum of the
     absorbed-representative closures, with the boundary of a representative
     given by the sum of the diagonal copy blocks of $G^{-1}XG$ lying over it:
-    \begin{align}
+    \[
         B_N(X)
-         & =
+        =
         \sum_{j=1}^g (\mathcal K_j)_N\Bigl(\sum_{q=1}^{r_j}
-            (G^{-1}XG)_{(j,q),(j,q)}\Bigr).
-        \notag
-    \end{align}
-    Neither the conjugation $X\mapsto G^{-1}XG$ nor the subsequent sum of
-    diagonal copy blocks depends on $N$. In particular, the same
-    representative boundary map applies at the two lengths entering the two
+        (G^{-1}XG)_{(j,q),(j,q)}\Bigr).
+    \]
+    The conjugation $X\mapsto G^{-1}XG$ and the sum of diagonal copy blocks do not
+    depend on $N$, so the same boundary map applies at the two lengths in the
     channel equations of Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying Lemma~\ref{thm:mpdo_canonical_block_sum_arbitrary_boundary} to
-    the block sum indexed by the individual copies and reindexing this finite
-    sum by a representative $j$ and a copy label $q$ isolates each basis block.
-    For fixed $j$, all copy weights are equal, so their common $N$-th power may
-    be absorbed into the length-$N$ word of the representative tensor. The
-    remaining dependence on $q$ is linear in the diagonal boundary block.
-    Summing over $q$ therefore replaces these blocks by their sum, which is the
-    stated representative boundary. Neither the conjugation $X\mapsto G^{-1}XG$
-    nor the subsequent sum of diagonal copy blocks depends on $N$.
+    Apply Lemma~\ref{thm:mpdo_canonical_block_sum_arbitrary_boundary} to
+    the block sum indexed by the individual copies $(j,q)$. For fixed $j$ all copy
+    weights are equal, and their $N$-th power is absorbed into the word of
+    $\mathcal K_j$. The closure is linear in the boundary, so the sum over $q$ acts
+    on the diagonal blocks.
 \end{proof}
 
 \begin{lemma}[Channels on orthogonal sectors]
@@ -527,20 +479,16 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     positive maps from the operators on $H$ to those on a nonzero
     finite-dimensional space $H'$. There is a trace-preserving completely positive
     map $E$ such that
-    \begin{align}
+    \[
         E\Bigl(\sum_sc_s\Bigr)=\sum_sF_s(c_s)
         \qquad\text{whenever}\qquad
         p_sc_s=c_s=c_sp_s\quad\text{for all }s.
-        \notag
-    \end{align}
+    \]
 \end{lemma}
 
 \begin{proof}\leanok
     Let $p_0=\Id-\sum_sp_s$, let $\rho$ be a density matrix on $H'$, and put
-    \begin{align}
-        E(Z)=\tr(p_0Zp_0)\,\rho+\sum_sF_s(p_sZp_s).
-        \notag
-    \end{align}
+    \[ E(Z)=\tr(p_0Zp_0)\,\rho+\sum_sF_s(p_sZp_s). \]
     The projections $p_0$ and $p_s$ resolve the identity, so $E$ is
     trace-preserving and completely positive. For $Z=\sum_tc_t$ orthogonality
     gives $p_sZ=p_sc_s=c_s$, hence $p_0Z=0$ and $p_sZp_s=c_s$.
@@ -555,8 +503,7 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     \uses{def:is_rfp_via_ts,def:phys_close}
     Let $M$ and $(K_s)_s$ be matrix product operator tensors on the same physical
     space, let $(P_s)_s$ be pairwise orthogonal projections on that space, and
-    suppose that $P_sK_s[\beta,\alpha]=K_s[\beta,\alpha]=K_s[\beta,\alpha]P_s$
-    for all $s$, $\beta$, $\alpha$:
+    suppose that for all $s$
     \begin{tnmath}
         \[ \tn{ P_s \\ K_s } = \tn{ K_s } = \tn{ K_s \\ P_s }. \]
     \end{tnmath}
@@ -594,18 +541,16 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     $(\mathcal K_s)_s$. Let $(P_s)_s$ be pairwise orthogonal projections on the
     one-site physical space such that, for every $s$ and every pair of virtual
     indices $\beta,\alpha$,
-    \begin{align}
+    \[
         P_s\mathcal K_s[\beta,\alpha]
-         & =\mathcal K_s[\beta,\alpha]
+        =\mathcal K_s[\beta,\alpha]
         =\mathcal K_s[\beta,\alpha]P_s .
-        \notag
-    \end{align}
+    \]
     If every blocked representative $\mathcal K_s^{[2]}$ is a
     renormalization fixed point via trace-preserving completely positive maps,
     then $K^{[2]}$ is also such a renormalization fixed point. This is the
-    conditional composition underlying \cite[Appendix~C.2, lines~1646--1665 and
-        1810--1825]{Cirac2016MPDO_arXiv}; it is not the printed implication
-    (iv)$\Rightarrow$(v) of Theorem~4.9.
+    composition underlying \cite[Appendix~C.2, lines~1646--1665 and
+        1810--1825]{Cirac2016MPDO_arXiv}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -642,25 +587,16 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     orthogonality identities. If every $\mathcal K_s$ carries a
     physical-sector factorization with positive semidefinite neighboring
     operators $\eta^s_{k,h}$ and real families $(a^s_k)_k,(b^s_k)_k$ with
-    \begin{align}
-        \tr(\eta^s_{k,h}) & =a^s_kb^s_h,
-                          &
-        \sum_ka^s_kb^s_k  & =1,
-        \notag
-    \end{align}
+    \[ \tr(\eta^s_{k,h})=a^s_kb^s_h, \qquad \sum_ka^s_kb^s_k=1, \]
     then $M^{[2]}$ is a renormalization fixed point via trace-preserving
-    completely positive maps. In particular, this conclusion holds whenever
+    completely positive maps. In particular, this holds whenever
     every representative carries a single-sector factorization whose sole
-    neighboring operator is positive semidefinite of unit trace, since the
-    coefficient families may then be taken identically one. The
-    factorizations are assumed here. They cannot in general be derived from
-    saturation of the area law and zero correlation length:
-    Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure} refutes that
-    representativewise assertion under the complete standing hypotheses; see
-    \cite{gap:cpgsv17_pf_rank_one}. Thus this conditional result neither proves
-    Lemma~\ref{thm:mpdo_sal_zcl_blocking_channels} nor itself excludes a
-    different construction of its two channel maps. The independent
-    trace-norm argument in that theorem refutes the source conclusion.
+    neighboring operator is positive semidefinite of unit trace. The
+    factorizations are assumed here: saturation of the area law and zero correlation
+    length do not supply them in general, by
+    Lemma~\ref{thm:mpdo_sal_zcl_bnt_sector_structure}
+    \cite{gap:cpgsv17_pf_rank_one}, and the source conclusion is refuted in
+    Lemma~\ref{thm:mpdo_sal_zcl_blocking_channels}.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -669,16 +605,11 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     representative generate positive semidefinite periodic operators, and
     one-site spanning makes it injective. With the unstarred layer
     identities, Corollary~\ref{cor:mpdo_common_weight_bnt_layer_supports}
-    gives pairwise orthogonal two-sided outer physical supports, realizing
-    the projection onto each local subspace in the closing proof of the
-    source. Each given trace factorization yields a blocked channel pair
-    for its representative by
-    Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts}. The
-    projector-controlled combination of these pairs across the outer
-    supports, completed trace-preservingly outside their sum, is
-    Lemma~\ref{thm:mpdo_absorbed_bnt_channel_support_completion}. In the
-    single-sector case the sole trace condition $\tr(\eta^s)=1$ realizes the
-    required rank-one normalization with unit coefficient families.
+    gives pairwise orthogonal two-sided physical supports.
+    Lemma~\ref{thm:mpdo_blocked_original_tensor_is_rfp_via_ts} gives a channel pair
+    for each blocked representative, and
+    Lemma~\ref{thm:mpdo_absorbed_bnt_channel_support_completion} combines them. In
+    the single-sector case take $a^s=b^s=1$.
 \end{proof}
 
 \begin{definition}[Sitewise support completion of an adjoint map]
@@ -714,25 +645,16 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     \end{align}
     In particular, if $\widetilde A$ is obtained from an MPO tensor $A$ by the
     one-site physical isometry $V$, then
-    \begin{align}
-        \mathcal R_N\bigl(\mathcal K_N^{\widetilde A}(X)\bigr)
-         & =\mathcal K_N^A(X)
-        \notag
-    \end{align}
-    for every virtual boundary $X$. This is a general conditional recovery
-    construction: it applies after an isometric physical embedding has been
-    given. It neither constructs nor implies the refinement channel asserted
-    in Proposition~C.15.
+    $\mathcal R_N\bigl(\mathcal K_N^{\widetilde A}(X)\bigr)=\mathcal K_N^A(X)$
+    for every virtual boundary $X$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Since $W_N^\dagger W_N=I$, the first term of
-    (\ref{eq:mpdo_sitewise_physical_recovery}) has trace
-    $\tr(P_NY)$. The second is completely positive and has trace
-    $\tr((I-P_N)Y)$. Their sum is therefore a channel. On matrices supported by
-    $P_N$, the second term vanishes and conjugation by $W_N^\dagger$ proves
-    (\ref{eq:mpdo_sitewise_physical_recovery_inverse}). The closure identity
-    follows because a sitewise physical change sends every $N$-site closure to
+    The first term of (\ref{eq:mpdo_sitewise_physical_recovery}) has trace
+    $\tr(P_NY)$, and the second is completely positive with trace
+    $\tr((I-P_N)Y)$. For $Y=W_NZW_N^\dagger$ the second term vanishes, and
+    $W_N^\dagger W_N=I$ gives (\ref{eq:mpdo_sitewise_physical_recovery_inverse}).
+    A sitewise physical change sends every $N$-site closure to
     \begin{tnmath}
         \[ \tn[trace]{ \widetilde A & \cdots & \widetilde A & X }
             = \tn[trace]{ V & \cdots & V & \\ A & \cdots & A & X \\ V^\dagger & \cdots & V^\dagger & }
@@ -758,14 +680,11 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     Its two normal representatives occur once with coefficients $\mu$ and $1$,
     where $0<|\mu|<1$, so the paper's global normalization convention holds.
     The tensor saturates the area law and has unscaled zero correlation length,
-    \begin{align}
-        \mathcal T_K^2 & =\mathcal T_K.
-        \notag
-    \end{align}
+    $\mathcal T_K^2=\mathcal T_K$.
     Nevertheless, no trace-preserving completely positive map sends every
     two-site closure of $K$ to the corresponding three-site closure with the
-    same virtual boundary. Nor does such a map exist from two sites to four
-    sites. Consequently the two-site blocking $K^{[2]}$ is not a
+    same virtual boundary, nor every two-site closure to the four-site one.
+    Consequently the two-site blocking $K^{[2]}$ is not a
     renormalization fixed point in the sense of Definition~4.1. Thus
     Proposition~C.15 and its twice-applied contribution to the condition-(ii)
     route to Theorem~4.9(v) are false as printed
@@ -777,18 +696,16 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
     Let $A$ be the four-letter rank-one tensor underlying the ambient
     construction, and choose the virtual boundary $X$ displayed in the
     paper-gap note \cite{gap:cpsv16_prop_c15_blocking_channel_false}. The
-    resulting physical closures are real diagonal Hermitian matrices, and
-    direct finite summation gives
-    \begin{align}
-        \lVert\mathcal K_2^A(X)\rVert_1
-         & =\frac{337}{250},
-         & \lVert\mathcal K_3^A(X)\rVert_1
-         & =\lVert\mathcal K_4^A(X)\rVert_1=\frac{27}{20}.
-        \notag
-    \end{align}
+    physical closures are real diagonal matrices, and direct finite summation gives
+    \[
+        \lVert\mathcal K_2^A(X)\rVert_1=\frac{337}{250},
+        \qquad
+        \lVert\mathcal K_3^A(X)\rVert_1
+        =\lVert\mathcal K_4^A(X)\rVert_1=\frac{27}{20}.
+    \]
     A trace-preserving positive map contracts the trace norm on Hermitian
     matrices, but the latter value exceeds the former by $1/500$. Hence the
-    two-to-three and two-to-four refinement maps do not exist for this tensor.
+    two-to-three and two-to-four refinement maps do not exist for $A$.
 
     Let $V$ embed its four physical letters into the first four letters of the
     ambient tensor, let $\widetilde A$ be the resulting embedded tensor, and let
@@ -803,12 +720,12 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
          & =V^{\otimes N}\mathcal K_N^A(X)(V^{\otimes N})^\dagger.
         \label{eq:mpdo_counterexample_embedded_physical}
     \end{align}
-    Lemma~\ref{lem:mpdo_sitewise_physical_recovery} gives a
-    trace-preserving completely positive left inverse to (\ref{eq:mpdo_counterexample_embedded_physical}).
-    Therefore a refinement map for the ambient tensor would descend to one of
-    the two forbidden maps above. Finally, the refinement map of an RFP
-    structure for $K^{[2]}$, rewritten from blocked coordinates, would give
-    the forbidden two-to-four map for $K$.
+    By Lemma~\ref{lem:mpdo_sitewise_physical_recovery},
+    (\ref{eq:mpdo_counterexample_embedded_physical}) has a trace-preserving
+    completely positive left inverse, so a refinement map for the ambient tensor
+    would descend to one of the two forbidden maps. The refinement map of a
+    renormalization fixed point $K^{[2]}$ would be the forbidden two-to-four map
+    for $K$.
 \end{proof}
 
 % Correct equation, not a figure: the cited source draws the two-to-three
@@ -825,7 +742,6 @@ two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
      & =\mathcal S.
     \notag
 \end{align}
-Combining Proposition~C.7 with
-\cite[Appendix~C.2, lines~1510--1563 and 1821--1825]{Cirac2016MPDO_arXiv},
-conjugation by $U^{\otimes n}$ and $(U^\dagger)^{\otimes n}$ carries the
-sector-coordinate channels to the ordinary-coordinate channels.
+Conjugation by $U^{\otimes n}$ and $(U^\dagger)^{\otimes n}$ carries the
+sector-coordinate channels of Proposition~C.7 to the ordinary-coordinate channels
+\cite[Appendix~C.2, lines~1510--1563 and 1821--1825]{Cirac2016MPDO_arXiv}.
