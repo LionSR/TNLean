@@ -61,7 +61,7 @@ arXiv:1010.3732, Appendix A,
 lines 2575--2578. -/
 theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume
     {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R N : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)
@@ -91,7 +91,7 @@ eigenvalue is `0` or at least the smaller gap there. Source: arXiv:1010.3732, Ap
 lines 2575--2578, by a finite intersection of neighborhoods. -/
 theorem eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_bounded_volumes
     {X : Type*} [TopologicalSpace X] {r : ℕ} {dim : Fin r → ℕ}
-    [Nonempty α] [∀ j, NeZero (dim j)]
+    [∀ j, NeZero (dim j)]
     (μ : X → Fin r → ℂ) (A : X → (j : Fin r) → MPTensor α (Fin (dim j)))
     (hμ : ∀ x j, μ x j ≠ 0) (hA : ∀ j, Continuous fun x ↦ A x j)
     {S R : ℕ} (hS : 0 < S) (hSpan : ∀ x, WordTupleSpanTop (A x) S)

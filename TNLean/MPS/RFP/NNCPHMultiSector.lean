@@ -57,28 +57,18 @@ theorem rfp_hasParentHamiltonianGroundSpaceSpanning_basisDirectSum
     (hRFP : IsTransferIdempotent (directSumTensor P.basis)) :
     HasParentHamiltonianGroundSpaceSpanning
       (directSumTensor P.basis) 2 P.basis := by
-  by_cases hd : d = 0
-  · subst d
-    intro N hN
-    ext ψ
-    have hψ : ψ = 0 := by
-      funext σ
-      exact Fin.elim0 (σ ⟨0, by omega⟩)
-    subst ψ
-    simp
-  · let : NeZero d := ⟨hd⟩
-    let : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) :=
-      fun j ↦ ⟨(hCF.basis_dim_pos j).ne'⟩
-    have hnormal : ∀ j : Fin P.basisCount, Kraus.IsNormal (P.basis j) :=
-      hCF.basis_isNormal
-    have hOne : WordTupleSpanTop P.basis 1 :=
-      wordTupleSpanTop_one_of_isTransferIdempotent_directSum P.basis
-        hnormal hCF.basis_irreducible hCF.basis_left_canonical
-          hCF.basis_distinct hRFP
-    rw [← toTensorFromBlocks_one_eq_directSumTensor P.basis]
-    exact
-      hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop
-        (fun _ ↦ 1) P.basis (by simp) one_pos hOne le_rfl
+  have : ∀ j : Fin P.basisCount, NeZero (P.basisDim j) :=
+    fun j ↦ ⟨(hCF.basis_dim_pos j).ne'⟩
+  have hnormal : ∀ j : Fin P.basisCount, Kraus.IsNormal (P.basis j) :=
+    hCF.basis_isNormal
+  have hOne : WordTupleSpanTop P.basis 1 :=
+    wordTupleSpanTop_one_of_isTransferIdempotent_directSum P.basis
+      hnormal hCF.basis_irreducible hCF.basis_left_canonical
+        hCF.basis_distinct hRFP
+  rw [← toTensorFromBlocks_one_eq_directSumTensor P.basis]
+  exact
+    hasParentHamiltonianGroundSpaceSpanning_toTensorFromBlocks_of_wordTupleSpanTop
+      (fun _ ↦ 1) P.basis (by simp) one_pos hOne le_rfl
 
 end MPSTensor.IsLeftCanonicalBNTPresentation
 

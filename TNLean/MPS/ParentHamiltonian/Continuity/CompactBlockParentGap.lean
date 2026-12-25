@@ -58,7 +58,7 @@ open scoped Topology ComplexOrder
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ} [Nonempty α]
+variable {α : Type*} [Fintype α] [DecidableEq α] {r : ℕ} {dim : Fin r → ℕ}
     [∀ j, NeZero (dim j)]
 
 /-- A compact continuous family of simultaneously injective block tensors has
@@ -158,7 +158,6 @@ theorem exists_uniform_block_hamiltonian_parentRingInteraction_gap_of_compact_is
   exact exists_uniform_hamiltonian_parentRingInteraction_toTensorFromBlocks_gap_all_lengths
     μ A hμ hA hS hSpan (by dsimp only [S]; omega) hK
 
-omit [Nonempty α] in
 /-- A compact continuous family of one-site injective tensors has one positive gap valid on every
 ring of at least two sites: the Hamiltonian of the two-site parent interaction is gapped above its
 zero ground energy. Source: arXiv:1010.3732, Appendix A. -/

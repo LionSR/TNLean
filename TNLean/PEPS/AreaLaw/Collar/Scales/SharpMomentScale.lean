@@ -196,25 +196,6 @@ theorem ScannerExponents.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le
         (A * W * Real.sqrt B) / (X.K n : ℝ) := by ring
     _ ≤ c := (div_le_iff₀ hKpos).2 hweight
 
-/-- Every fixed multiple of the per-band weight lies in the moment interval at every `n` from
-the explicit threshold `X.momentRadiusThreshold ω CB A c` on, uniformly in positive admissible
-budgets. Source: `07-comparators.tex`, lines 70–85 and 171–173, and `08-scanner.tex`,
-lines 859–865. -/
-theorem ScannerExponents.a_le_moment_radius_of_momentRadiusThreshold_le (X : ScannerExponents)
-    {ω CB A c : ℝ} (hmargin : ω + (1 + X.kappa) / 2 < 1 - X.ell - X.mu)
-    (hCB : 0 ≤ CB) (hA : 0 ≤ A) (hc : 0 < c) {n : ℕ}
-    (hthr : X.momentRadiusThreshold ω CB A c ≤ n) :
-    1 ≤ X.K n ∧
-      ∀ W B : ℝ, 0 ≤ W → W ≤ (n : ℝ) ^ ω → 1 ≤ B →
-        B ≤ CB * (n : ℝ) * (X.D n : ℝ) * Real.log (n : ℝ) ^ 12 →
-        A * X.a W n ≤ c / Real.sqrt B := by
-  obtain ⟨_, hK, hsmall⟩ :=
-    X.mul_a_sqrt_budget_le_of_momentRadiusThreshold_le hmargin hCB hA hc hthr
-  refine ⟨hK, ?_⟩
-  intro W B hW hWle hB hBupper
-  exact (le_div_iff₀ (Real.sqrt_pos.2 (zero_lt_one.trans_le hB))).2
-    (hsmall W B hW hWle hBupper)
-
 /-- The final scanner exponents `ℓ = 1/100000`, `κ = 1/1000000`, `μ = 1/4`, `ν = 1/1000`
 and `e = 2/1000000`, as a `ScannerExponents` structure. Source: `scanner:final-parameters`,
 `08-scanner.tex`, lines 839--849. -/
