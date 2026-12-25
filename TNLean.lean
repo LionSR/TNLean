@@ -985,6 +985,7 @@ public import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.LowRankRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.MultiThreeBlockRootRank
 public import TNLean.MPS.FundamentalTheorem.Refinement.NilpotentDeletionObstruction
+public import TNLean.MPS.FundamentalTheorem.Refinement.NondecreasingExpansion
 public import TNLean.MPS.FundamentalTheorem.Refinement.PhysicalSymmetry
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingular
 public import TNLean.MPS.FundamentalTheorem.Refinement.QuarticAllSingularBalanced

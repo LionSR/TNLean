@@ -854,6 +854,65 @@ see \cite{gap:dccsp17_root_kraus_rank_thm41}.
     Lemma~\ref{thm:periodic_refinement_from_bounded_root} applies.
 \end{proof}
 
+\begin{lemma}[Matrix spaces that decrease no dimension]
+    \label{thm:periodic_nondecreasing_word_expansion}
+    \lean{Matrix.finrank_le_mul_of_nondecreasing,
+        Matrix.hasWordExpansion_of_nondecreasing,
+        Channel.choiRank_le_pow_of_nondecreasing}
+    \leanok
+    Let $S\subseteq M_D(\C)$ be a subspace with $\dim U\le\dim SU$ for every
+    subspace $U\subseteq\C^D$. Then $\dim K\le\dim SK$ for every subspace
+    $K\subseteq M_D(\C)$. Hence $\dim K\le\dim S^{p-1}K$ for every $p>0$. If
+    $S$ is the span of the Kraus operators of a completely positive map
+    $\mathcal F$, then
+    \begin{align}
+        \operatorname{rank}_{\mathrm{Choi}}\mathcal F
+        \le\operatorname{rank}_{\mathrm{Choi}}\mathcal F^p.
+        \notag
+    \end{align}
+\end{lemma}
+
+\begin{proof}\leanok
+    Regard $K$ as a subspace of $(\C^D)^D$, one copy of $\C^D$ for each column,
+    and show $\dim K\le\dim SK$ for subspaces of $(\C^D)^n$ by induction on $n$.
+    Let $K_1$ be the part of $K$ supported on the first copy, and $K_2$ the
+    projection of $K$ to the other $n-1$ copies, so that
+    $\dim K=\dim K_1+\dim K_2$. The part of $SK$ supported on the first copy
+    contains $SK_1$, and the projection of $SK$ is $SK_2$. Therefore
+    $\dim SK\ge\dim SK_1+\dim SK_2\ge\dim K_1+\dim K_2$. The second assertion
+    follows by iteration, and the last one is the case $K=S$.
+\end{proof}
+
+\begin{lemma}[Refinement from a root with small kernel]
+    \label{thm:periodic_refinement_small_kernel_root}
+    \lean{Channel.sq_finrank_le_add_finrank_ker,
+        Channel.choiRank_le_pow_of_finrank_ker_le_two,
+        MPSTensor.isPRefinable_of_channel_root_finrank_ker_le_two}
+    \leanok
+    \uses{def:p_refinable}
+    Let $\mathcal F$ be a completely positive map on $M_D(\C)$ whose Kraus
+    operators send a subspace $U$ into a subspace $W$. Then
+    $(\dim U)^2\le(\dim W)^2+\dim\ker\mathcal F$. Consequently, if
+    $\mathcal F$ preserves the trace and $\dim\ker\mathcal F\le2$, then
+    $\operatorname{rank}_{\mathrm{Choi}}\mathcal F
+        \le\operatorname{rank}_{\mathrm{Choi}}\mathcal F^p$ for every $p>0$, and
+    every tensor with transfer map $\mathcal F^p$ is $p$-refinable.
+\end{lemma}
+
+\begin{proof}\leanok
+    \uses{thm:periodic_nondecreasing_word_expansion, thm:periodic_refinement_from_bounded_root}
+    The map $\mathcal F$ sends the matrices supported on $U$, a space of
+    dimension $(\dim U)^2$, into the matrices supported on $W$; this gives the
+    inequality. Suppose that $\mathcal F$ preserves the trace and that
+    $b=\dim SU<\dim U=a$ for the Kraus span $S$. If $b=0$, every Kraus operator
+    vanishes on $U$, and $\sum_iK_i^\dagger K_i=I$ gives $U=0$. If $b\ge1$, then
+    $\dim\ker\mathcal F\ge a^2-b^2\ge2b+1\ge3$. So $\dim\ker\mathcal F\le2$
+    excludes such a $U$, and
+    Lemma~\ref{thm:periodic_nondecreasing_word_expansion} gives the rank
+    inequality. Lemma~\ref{thm:periodic_refinement_from_bounded_root} gives the
+    refinement.
+\end{proof}
+
 \begin{lemma}[Dimension of an all-singular qubit matrix space]
     \label{lem:periodic_qubit_singular_span_dimension}
     \lean{Matrix.finrank_le_two_of_forall_det_eq_zero_fin_two}

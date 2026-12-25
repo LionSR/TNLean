@@ -9,7 +9,7 @@
 
 \title{The Root-Channel Kraus-Rank Step in Theorem 4.1}
 \author{}
-\date{2026-04-30; revised 2026-12-24}
+\date{2026-04-30; revised 2026-12-25}
 
 \begin{document}
 \maketitle
@@ -425,6 +425,53 @@ faithfulness it already fails for $D=3$
 examples another root of small rank exists. The general theorem, if true,
 must choose the root.
 
+\section{Subspaces whose dimension decreases}
+\label{sec:dccsp17_shrunk}
+
+The invertibility criterion has a weaker form. Let $S$ be the Kraus span of
+$\mathcal F$, and suppose that no subspace is shrunk, that is
+\begin{align}
+    \dim U\le\dim SU\qquad\text{for every subspace }U\subseteq\C^D.
+    \label{eq:dccsp17_no_shrunk_subspace}
+\end{align}
+Then $\dim K\le\dim SK$ for every $K\subseteq M_D(\C)$, by induction on the number
+of columns: the part of $K$ supported on the first column and the projection of
+$K$ to the remaining ones are treated separately. Hence $S$ is word-expanding in
+the sense of Section~\ref{sec:dccsp17_mechanism}, and
+$\operatorname{rank}C_{\mathcal F}\le\operatorname{rank}C_{\mathcal F^p}$ for
+all $p>0$ (\leanid{Matrix.hasWordExpansion_of_nondecreasing} and
+\leanid{Channel.choiRank_le_pow_of_nondecreasing} in
+\doclink{TNLean/MPS/FundamentalTheorem/Refinement/NondecreasingExpansion}).
+Condition (\ref{eq:dccsp17_no_shrunk_subspace}) holds if $S$ contains an invertible
+matrix, and also for the space of skew-symmetric $3\times3$ matrices, all of which
+are singular. An invertible matrix in a power of $S$ does not suffice for
+(\ref{eq:dccsp17_no_shrunk_subspace}), as the primitive example above shows.
+
+If $\dim SU=b<a=\dim U$, then $\mathcal F$ maps the matrices supported on $U$ into
+those supported on $SU$, and $\dim\ker\mathcal F\ge a^2-b^2$. Trace preservation
+gives $b\ge1$, so the kernel has dimension at least three. A channel root with
+$\dim\ker\mathcal F\le2$ therefore satisfies the rank bound
+(\leanid{Channel.choiRank_le_pow_of_finrank_ker_le_two},
+\leanid{MPSTensor.isPRefinable_of_channel_root_finrank_ker_le_two}). In every
+counterexample to bounded-root selection, each root has a subspace $U$ with
+$\dim SU<\dim U$ and a kernel of dimension at least three.
+
+\medskip
+\emph{Schur multipliers give no counterexample.} Let $\mathcal E(X)=C\circ X$ with
+$C\ge0$ and unit diagonal, so that the Kraus rank is $\operatorname{rank}C$; these
+are the direct sums of blocks of bond dimension one. Every channel root
+$\mathcal F$ of $\mathcal E$ is unital, and the second item of the list of proved
+cases applies in the form \leanid{MPSTensor.isPRefinable_of_unital_channel_root},
+which does not need irreducibility. The following argument is on paper only. The
+fixed space $\mathcal A$ of the unital channel $\mathcal E$ is a $*$-algebra
+containing all diagonal matrices, so its minimal projections have rank one. The
+root commutes with $\mathcal E$ and restricts to a positive map of $\mathcal A$
+with positive inverse $\mathcal F^{p-1}$. Such a map has the form
+$X\mapsto T^{1/2}J(X)T^{1/2}$ with $T=\mathcal F(I)$ and $J$ a Jordan
+automorphism. Since $J$ permutes the minimal projections, it preserves the
+trace; so does $\mathcal F$, hence $\operatorname{tr}(J(X)T)=\operatorname{tr}J(X)$
+for all $X\in\mathcal A$ and $T=I$.
+
 \section{Selection at the level of operator spaces}
 
 For $p=2$ the choice can always be made if one asks only for the Kraus span and
@@ -669,6 +716,8 @@ has to satisfy all of the following.
   \item The target is singular as a linear map and, if irreducible, not unital.
   \item Every root $\mathcal F$ has $\dim S>\dim S^p$. In particular
     $S^{p-1}$ contains no invertible matrix, and $S$ is not word-expanding.
+    By Section~\ref{sec:dccsp17_shrunk}, $\dim SU<\dim U$ for some subspace
+    $U\subseteq\C^D$, and $\dim\ker\mathcal F\ge3$.
   \item At a root of minimal rank $r>d$ the linearized equation has at least
     $r^2-d^2$ independent solutions, but no nonzero solution is tangent to a
     line of roots: along such a line the rank would drop at the boundary of the
