@@ -512,6 +512,7 @@ public import TNLean.MPS.CanonicalForm.SimpleMPU.ThreeFormSpan
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMatrix
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferMultiplicity
 public import TNLean.MPS.CanonicalForm.SimpleMPU.TransferStabilization
+public import TNLean.MPS.CanonicalForm.SymmetricRealMatrices
 public import TNLean.MPS.CanonicalForm.TraceQuotient.FiniteRingTraceAlgebra
 public import TNLean.MPS.CanonicalForm.TranslationInvariant
 public import TNLean.MPS.CanonicalForm.VerticalForm.FirstSiteSlice

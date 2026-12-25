@@ -317,6 +317,30 @@ open chains with varying bonds.
     Lemma~\ref{thm:chain_cyclic_block_average} are equal to $c_A(\sigma)$.
 \end{proof}
 
+\begin{theorem}[Symmetric and real matrices]
+    \label{thm:symmetric_real_matrices}
+    \lean{MPSTensor.exists_transpose_eq_of_reflection, MPSTensor.exists_real_of_im_eq_zero}
+    \leanok
+    \uses{def:mpv}
+    Let $\psi=\sum_\sigma\tr(A^{\sigma_1}\cdots A^{\sigma_N})\ket\sigma$ with $N\geq1$ and matrices of
+    size $D$. If $\psi$ does not change under the reflection $\sigma_j\mapsto\sigma_{N+1-j}$ of the
+    chain, then it has such a representation with symmetric matrices of size $2D$. If $\psi$ has real
+    amplitudes, then it has one with real matrices of size $2D$ \cite[Section~3.2]{PerezGarcia2007Matrix}.
+\end{theorem}
+
+\begin{proof}
+    \leanok
+    Let $\tilde A^i=(A^i)^{\mathsf T}$ in the first case and $\tilde A^i=\overline{A^i}$ in the second.
+    By hypothesis $\tilde A$ also represents $\psi$, so $c\,(A^i\oplus\tilde A^i)$ represents $\psi$ if
+    $2c^N=1$. In the basis given by the unitary
+    $\frac1{\sqrt2}\begin{pmatrix}1&i\\1&-i\end{pmatrix}$ the matrix $A^i\oplus\tilde A^i$ becomes
+    \begin{align}
+        \frac12\begin{pmatrix}A^i+\tilde A^i&i(A^i-\tilde A^i)\\-i(A^i-\tilde A^i)&A^i+\tilde A^i\end{pmatrix},
+        \notag
+    \end{align}
+    which is symmetric in the first case and real in the second, where $c$ is taken real.
+\end{proof}
+
 \begin{lemma}[Cyclic gauge equivalence is an equivalence relation]
     \label{lem:chain_gauge_equiv_equivalence}
     \lean{MPSChainTensor.GaugeEquiv.refl}
