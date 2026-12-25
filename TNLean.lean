@@ -1934,7 +1934,6 @@ public import TNLean.MPS.Symmetry.GappedPath.PreparedPolarGappedPath
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathGaussianFilter
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathTransferClass
 public import TNLean.MPS.Symmetry.GroundPath.ExactGroundPathWindowClustering
-public import TNLean.MPS.Symmetry.GroundPath.HermitianGroundLineLimit
 public import TNLean.MPS.Symmetry.GroundPath.InjectiveTracePreservingGauge
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.AdjointAction
 public import TNLean.MPS.Symmetry.MPOSymmetry.Action.BlockBoundaryCompatibility
