@@ -176,6 +176,18 @@
 
 \subsection{An anomaly obstructs invariant normal states}
 
+In the pictures a tensor with thick physical legs is the product of its letters along
+the word written above it. The associator $\mathsf a$ of the bonds
+(Definition~\ref{def:mpdo_operator_product_associator}), which only moves
+parentheses in $D_g\otimes D_h\otimes D$, is not drawn.
+\begin{tntensors}
+    \tndeclare{O_g}{mpo, gray}
+    \tndeclare{O_h}{mpo, blue}
+    \tndeclare{A}{mps, orange}
+    \tndeclare{V}{split, green}
+    \tndeclare{F^<_{g,h}}{split}
+\end{tntensors}
+
 \begin{definition}[L-symbol of an invariant normal state]
     \label{def:mpug_single_block_l_symbol}
     \lean{MPOTensor.GroupFamily.FixesMPV,
@@ -199,67 +211,12 @@
     and the $L$-symbol of a single invariant block in
     \cite{FrancoRubio2025MPUGauging} is a nonzero scalar $L_{g,h}=z$ with
     $\alpha_{g,h}B^{\mathbf w}=z\,\varphi_{g,h}B^{\mathbf w}$ for all long
-    words $\mathbf w$ of $B=(O_gO_h)\cdot A$, or $1$ if there is none.
+    words $\mathbf w$ of $B=(O_gO_h)\cdot A$, or $1$ if there is none:
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V_g : tall=3 & - & O_g : up=\mathbf w \\ & V_h & O_h \\ & & A }
+            = L_{g,h}\, \tn[physical[heavy]]{ V_{gh} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & O_h \\ & - & A }. \]
+    \end{tnmath}
 \end{definition}
-
-\begin{center}
-    % Formula: \alpha_{g,h}B^{\mathbf w}=L_{g,h}\,\varphi_{g,h}B^{\mathbf w}
-    % with \alpha_{g,h}=V_g(\mathbf 1\otimes V_h)\mathsf a^{-1},
-    % \varphi_{g,h}=V_{gh}(F^<_{g,h}\otimes\mathbf 1), and
-    % B=(O_gO_h)\cdot A; source: arXiv:2502.20257, eq:defL, lines 1875--1914
-    % (drawn there with right boundaries).
-    % Ink-to-index map: the bracketed column stands for the word \mathbf w
-    % of B, with rows O_g, O_h and the state tensor A from top to bottom;
-    % each pill has its single side west.  On the left, V_h reduces
-    % O_h\cdot A and V_g then reduces O_g\cdot A; on the right, F^<_{g,h}
-    % fuses O_gO_h and V_{gh} reduces O_{gh}\cdot A.  The associator is
-    % not drawn.
-    % Contraction set: the physical indices between the rows, the bonds
-    % between the pills, and the bonds into the word; the three east virtual
-    % legs, the west leg, and the upper physical leg remain open.
-    % Boundary signature: (virtual-west=1 | virtual-east=3 |
-    % physical-up=1 | physical-down=0) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op,ket}, cols=3, bonds=none]
-        \tnfuse[at=(1,1), name=Fo, skin=pill, wires=3]{V_g}
-        \tnfuse[at=(2,2), name=Fi, skin=pill]{V_h}
-        \tn[at=(1,2), void=sealed]{}
-        \tn[at=(1,3), name=Tg, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_g}
-        \tn[at=(2,3), name=Th, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_h}
-        \tn[at=(3,3), name=A, label pos=s, ports={90:physical, 180:virtual, 0:virtual}]{A}
-        \tnwire{Tg.270}{Th.90}
-        \tnwire{Th.270}{A.90}
-        \tnwire{open w}{Fo.180}
-        \tnwire{Fo.0@1}{Tg.180}
-        \tnwire{Fo.0@2}{Fi.180}
-        \tnwire{Fi.0@1}{Th.180}
-        \tnwire{Fi.0@2}{A.180}
-        \tnwire{Tg.0}{open e}
-        \tnwire{Th.0}{open e}
-        \tnwire{A.0}{open e}
-        \tnmark[form=bracket, label pos=90]{Tg}{\mathbf w}
-    \end{tenkz}
-    \quad $=L_{g,h}$ \quad
-    \begin{tenkz}[rows={op,op,ket}, cols=3, bonds=none]
-        \tnfuse[at=(1,1), name=Fo, skin=pill, wires=3]{V_{gh}}
-        \tnfuse[at=(1,2), name=Fi, skin=pill]{F^<_{g,h}}
-        \tn[at=(3,2), void=sealed]{}
-        \tn[at=(1,3), name=Tg, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_g}
-        \tn[at=(2,3), name=Th, skin=mpo, ports={90:physical, 270:physical, 180:virtual, 0:virtual}]{O_h}
-        \tn[at=(3,3), name=A, label pos=s, ports={90:physical, 180:virtual, 0:virtual}]{A}
-        \tnwire{Tg.270}{Th.90}
-        \tnwire{Th.270}{A.90}
-        \tnwire{open w}{Fo.180}
-        \tnwire{Fo.0@1}{Fi.180}
-        \tnwire{Fo.0@3}{A.180}
-        \tnwire{Fi.0@1}{Tg.180}
-        \tnwire{Fi.0@2}{Th.180}
-        \tnwire{Tg.0}{open e}
-        \tnwire{Th.0}{open e}
-        \tnwire{A.0}{open e}
-        \tnmark[form=bracket, label pos=90]{Tg}{\mathbf w}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Characterization of the single-block L-symbol]
     \label{thm:mpug_single_block_l_symbol_spec}
@@ -328,24 +285,26 @@
          & =V_{ghk}(V^R\otimes\mathbf 1).
         \notag
     \end{align}
-    Starting from $\alpha_{g,h}(\mathbf 1\otimes V_k)\mathsf a^{-1}B^{\mathbf w}$,
-    replacing $\alpha_{g,h}$ by $L_{g,h}\varphi_{g,h}$, $\alpha_{gh,k}$ by
-    $L_{gh,k}\varphi_{gh,k}$, and $V^L$ by $\omega(g,h,k)V^R$ along one
-    path, or applying (\ref{eq:mpug_l_compat_first_boundary}) and replacing
-    $\alpha_{h,k}$ by $L_{h,k}\varphi_{h,k}$ inside the action of $g$ and
-    $\alpha_{g,hk}$ by $L_{g,hk}\varphi_{g,hk}$ along the other, uses only
-    replacements that hold against long words by
+    By them, each of the following fusion trees of the three operators and $A$ is a
+    left boundary, up to the associators. An arrow with the scalar $z$ from a tree with left
+    boundary $V$ to one with left boundary $V'$ says that
+    $VB^{\mathbf w}=z\,V'B^{\mathbf w}$ for all long words:
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (g (h (k A))) } & \tree{ ((g h) (k A)) } & \tree{ (((g h) k) A) } \\
+                \tree{ (g ((h k) A)) } & & \tree{ ((g (h k)) A) } \\
+                L_{g,h} \wire (1,2), (2,2) \\
+                L_{gh,k} \wire (2,2), (3,2) \\
+                \omega(g,h,k) \wire (3,2), (3,1) : right \\
+                L_{h,k} \wire (1,2), (1,1) : left \\
+                L_{g,hk} \wire (1,1), (3,1) : below } \]
+    \end{tnmath}
+    These replacements hold against long words by
     Lemma~\ref{thm:mpug_single_block_l_symbol_spec}, lifted through the
     action tensors by Lemma~\ref{thm:mpug_action_tensor_reductions} and
     pulled back along the reductions by
-    Lemma~\ref{thm:mpug_dressed_proportionality}. For all long words,
-    \begin{align}
-        \alpha_{g,h}(\mathbf 1\otimes V_k)\,\mathsf a^{-1}B^{\mathbf w}
-         & =L_{g,h}L_{gh,k}\,\omega(g,h,k)\,V_{ghk}(V^R\otimes\mathbf 1)
-        B^{\mathbf w}
-        =L_{h,k}L_{g,hk}\,V_{ghk}(V^R\otimes\mathbf 1)B^{\mathbf w}.
-        \notag
-    \end{align}
+    Lemma~\ref{thm:mpug_dressed_proportionality}; the arrow $L_{h,k}$ begins with
+    (\ref{eq:mpug_l_compat_first_boundary}). The two paths give the scalars
+    $L_{g,h}L_{gh,k}\,\omega(g,h,k)$ and $L_{h,k}L_{g,hk}$ for the same last boundary.
     The boundary $V_{ghk}(V^R\otimes\mathbf 1)$ belongs to a reduction onto
     the normal tensor $A$, so it is nonzero against arbitrarily long words,
     and the two scalars agree.
@@ -407,7 +366,11 @@ $N\geq1$.
     \end{align}
     and $L^x_{g,h}$ is a nonzero scalar relating them against all long
     words of $B$, or $1$ if there is none, as in
-    Definition~\ref{def:mpug_single_block_l_symbol}.
+    Definition~\ref{def:mpug_single_block_l_symbol}:
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ V_{g,hx} : tall=3 & - & O_g : up=\mathbf w \\ & V_{h,x} & O_h \\ & & A_x }
+            = L^x_{g,h}\, \tn[physical[heavy]]{ V_{gh,x} : tall=3 & F^<_{g,h} & O_g : up=\mathbf w \\ & & O_h \\ & - & A_x }. \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Characterization of the L-symbols of permuted blocks]
@@ -501,19 +464,19 @@ $N\geq1$.
         \notag
     \end{align}
     The first factor $\alpha^{kx}_{g,h}$ acts on the block $kx$ reached by
-    $O_k$, which is why $L^{kx}_{g,h}$ appears. Replacing, as in the proof of
-    Lemma~\ref{thm:mpug_single_block_l_compatibility}, $\alpha^{kx}_{g,h}$,
-    $\alpha^x_{gh,k}$ and $V^L$ along one route, and
-    (\ref{eq:mpug_permuted_l_compat_first_boundary}), $\alpha^x_{h,k}$ and
-    $\alpha^x_{g,hk}$ along the other, gives for all long words
-    \begin{align}
-        \alpha^{kx}_{g,h}(\mathbf 1\otimes V_{k,x})\,\mathsf a^{-1}B^{\mathbf w}
-         & =L^{kx}_{g,h}L^x_{gh,k}\,\omega(g,h,k)\,
-        V_{ghk,x}(V^R\otimes\mathbf 1)B^{\mathbf w}
-        \notag                                                                \\
-         & =L^x_{h,k}L^x_{g,hk}\,V_{ghk,x}(V^R\otimes\mathbf 1)B^{\mathbf w}.
-        \notag
-    \end{align}
+    $O_k$, which is why $L^{kx}_{g,h}$ appears. As in the proof of
+    Lemma~\ref{thm:mpug_single_block_l_compatibility}, for all long words
+    \begin{tnmath}
+        \[ \diagram{ \tree{ (g (h (k A_x))) } & \tree{ ((g h) (k A_x)) } & \tree{ (((g h) k) A_x) } \\
+                \tree{ (g ((h k) A_x)) } & & \tree{ ((g (h k)) A_x) } \\
+                L^{kx}_{g,h} \wire (1,2), (2,2) \\
+                L^x_{gh,k} \wire (2,2), (3,2) \\
+                \omega(g,h,k) \wire (3,2), (3,1) : right \\
+                L^x_{h,k} \wire (1,2), (1,1) : left \\
+                L^x_{g,hk} \wire (1,1), (3,1) : below } \]
+    \end{tnmath}
+    where the arrow $L^x_{h,k}$ begins with
+    (\ref{eq:mpug_permuted_l_compat_first_boundary}).
     The boundary $V_{ghk,x}(V^R\otimes\mathbf 1)$ belongs to a reduction onto
     the normal tensor $A_{(ghk)x}$, so it is nonzero against arbitrarily long
     words, and the two scalars agree. The second statement is
@@ -624,7 +587,25 @@ Keep the setting of the previous subsection. A domain wall between the
 blocks $x$ and $y$ is a family $e=(e^i)_{i}$ of $D_x\times D_y$ matrices,
 placed between a region of $A_x$ and a region of $A_y$
 \cite[Section~III.B]{GarreRubioSchuch2024DomainWall}. For an operator tensor
-$T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
+$T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$, that is, $T$ above $e$.
+
+\begin{tntensors}
+    \tndeclare{O_g,O_{gh},T}{mpo, gray}
+    \tndeclare{O_h}{mpo, violet}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{A_x,A_{gx},A_{hx},A_{ghx}}{mps, gray}
+    \tndeclare{B}{mps, blue}
+    \tndeclare{A_y,A_{gy},A_{hy},A_{ghy}}{mps, blue}
+    \tndeclare{A_z,A_{gz}}{mps, green}
+    \tndeclare{\hat A}{mps, down, gray}
+    \tndeclare{e,f}{mps, red}
+    \tndeclare{V}{split, green}
+    \tndeclare{W}{fuse, green}
+    \tndeclare{F^<_{g,h}}{split}
+    \tndeclare{F^>_{g,h}}{fuse}
+    \tndeclare{E}{mpo, orange, left=none}
+    \tndeclare{E'}{mpo, orange, right=none}
+\end{tntensors}
 
 \begin{definition}[Local action on domain walls]
     \label{def:mpug_domain_wall_action}
@@ -637,12 +618,10 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     Let $e$ be a domain wall between $x$ and $y$, and $e'$ a domain wall
     between $gx$ and $gy$. The element $g$ carries $e$ to $e'$ with phase $c$
     if $e\neq0$, $e'\neq0$, $c\neq0$, and there is $N$ such that
-    \begin{align}
-        V_{g,x}\,(O_g\cdot A_x)^{\mathbf u}\,(O_g\cdot e)^i\,
-        (O_g\cdot A_y)^{\mathbf v}\,W_{g,y}
-         & =c\,A_{gx}^{\mathbf u}\,{e'}^{i}\,A_{gy}^{\mathbf v}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ V_{g,x} & O_g : physical[heavy], up=\mathbf u & O_g : up=i & O_g : physical[heavy], up=\mathbf v & W_{g,y} \\ & A_x : physical[heavy] & e & A_y : physical[heavy] & }
+            = c\, \tn{ A_{gx} : physical[heavy], up=\mathbf u & e' : up=i & A_{gy} : physical[heavy], up=\mathbf v } \]
+    \end{tnmath}
     for every letter $i$ and all words $\mathbf u,\mathbf v$ of length at
     least $N$. This is the local relation of
     \cite[Section~III.B]{GarreRubioSchuch2024DomainWall}, drawn there at the
@@ -685,21 +664,38 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     $V_{h,x}$, $W_{h,y}$ through as $\mathbf 1\otimes V_{h,x}$ and
     $\mathbf 1\otimes W_{h,y}$, while the action of $O_g$ on the action of
     $O_h$ is the action of $O_gO_h$ up to the bond associator. The local
-    relation of $g$ then gives
-    \begin{align}
-        V_{g,hx}(\mathbf 1\otimes V_{h,x})\,\mathsf a^{-1}\,
-        (O_gO_h\cdot\mathsf C)\,\mathsf a\,(\mathbf 1\otimes W_{h,y})\,W_{g,hy}
-         & =B^g_{hx,hy}B^h_{x,y}\,\mathsf C_3
-        \notag
-    \end{align}
-    for the chain $\mathsf C=A_x^{\mathbf u}e_1^iA_y^{\mathbf v}$ and the chain
-    $\mathsf C_3$ with $e_3$. Against long words the left boundary equals
+    relation of $g$ then gives, for the chain
+    $\mathsf C=A_x^{\mathbf u}e_1^iA_y^{\mathbf v}$ with long words,
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_{g,hx} : tall=3 & - & O_g : physical[heavy] & O_g & O_g : physical[heavy] & - & W_{g,hy} : tall=3 \\
+                & V_{h,x} & O_h : physical[heavy] & O_h & O_h : physical[heavy] & W_{h,y} & \\
+                & & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & & } \\
+            = B^h_{x,y}\,
+            \tn{ V_{g,hx} & O_g : physical[heavy] & O_g & O_g : physical[heavy] & W_{g,hy} \\
+                & A_{hx} : physical[heavy] & e_2 & A_{hy} : physical[heavy] & }
+            = B^g_{hx,hy}B^h_{x,y}\,
+            \tn{ A_{ghx} : physical[heavy] & e_3 & A_{ghy} : physical[heavy] }.
+        \end{gather*}
+    \end{tnmath}
+    Against long words the left boundary equals
     $L^x_{g,h}$ times the left boundary through the fusion tensor
     $F^<_{g,h}$; by the two-sided comparison of reductions onto a normal
     tensor, the right boundary equals $(L^y_{g,h})^{-1}$ times the right
     boundary through $F^>_{g,h}$. The fusion tensors reduce
-    $O_gO_h\cdot\mathsf C$ to $O_{gh}\cdot\mathsf C$, which gives the local
-    action of $gh$ with the stated phase. Since $A_{ghx}$ and $A_{ghy}$ are
+    $O_gO_h\cdot\mathsf C$ to $O_{gh}\cdot\mathsf C$, so the first picture is also
+    \begin{tnmath}
+        \begin{gather*}
+            \frac{L^x_{g,h}}{L^y_{g,h}}\,
+            \tn{ V_{gh,x} : tall=3 & F^<_{g,h} & O_g : physical[heavy] & O_g & O_g : physical[heavy] & F^>_{g,h} & W_{gh,y} : tall=3 \\
+                & & O_h : physical[heavy] & O_h & O_h : physical[heavy] & & \\
+                & - & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & - & } \\
+            = \frac{L^x_{g,h}}{L^y_{g,h}}\,
+            \tn{ V_{gh,x} & O_{gh} : physical[heavy] & O_{gh} & O_{gh} : physical[heavy] & W_{gh,y} \\
+                & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & }.
+        \end{gather*}
+    \end{tnmath}
+    This is the local action of $gh$ with the stated phase. Since $A_{ghx}$ and $A_{ghy}$ are
     normal and $e_3\neq0$, some chain $\mathsf C_3$ with long regions is
     nonzero, so the phase of a local action is unique, and the two phases of
     $gh$ agree.
@@ -717,11 +713,11 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     region, a domain wall $e$ between $x$ and $y$, an $A_y$ region, a domain
     wall $f$ between $y$ and $x$, and a second $A_x$ region. If $g$ carries
     $e$ to $e'$ with phase $c$ and $f$ to $f'$ with phase $c'$, then
-    \begin{align}
-        O_g\ket{\psi(x\text{-}y\text{-}x)}
-         & =c\,c'\,\ket{\psi(gx\text{-}gy\text{-}gx)}
-        \notag
-    \end{align}
+    $O_g\ket{\psi(x\text{-}y\text{-}x)}=c\,c'\,\ket{\psi(gx\text{-}gy\text{-}gx)}$,
+    \begin{tnmath}
+        \[ \tn[trace]{ O_g : physical[heavy] & O_g & O_g : physical[heavy] & O_g & O_g : physical[heavy] \\ A_x : physical[heavy] & e & A_y : physical[heavy] & f & A_x : physical[heavy] }
+            = c\,c'\, \tn[trace]{ A_{gx} : physical[heavy] & e' & A_{gy} : physical[heavy] & f' & A_{gx} : physical[heavy] }, \]
+    \end{tnmath}
     whenever the first $A_x$ region and the $A_y$ region are long enough.
     For $\Z_2$, as in \cite[Section~III.B]{GarreRubioSchuch2024DomainWall},
     this reduces to $U\ket{\psi(A\text{-}B\text{-}A)}
@@ -733,7 +729,12 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     The coefficient of $O_g\ket{\psi}$ is the trace of the acted chain.
     Inserting the reduced block $W_{g,z}A_{gz}^{\mathbf c}V_{g,z}$ into each
     of the two acted regions leaves long words unchanged by the residual
-    nilpotency of a reduction \cite{Molnar2018SemiInjective}. By cyclicity
+    nilpotency of a reduction \cite{Molnar2018SemiInjective},
+    \begin{tnmath}
+        \[ \tn[physical[heavy]]{ O_g : up=\mathbf p & O_g : up=\mathbf c & O_g : up=\mathbf q \\ A_z & A_z & A_z }
+            = \tn[physical[heavy]]{ O_g : up=\mathbf p & W_{g,z} & A_{gz} : mid, up=\mathbf c & V_{g,z} & O_g : up=\mathbf q \\ A_z & & & & A_z }. \]
+    \end{tnmath}
+    By cyclicity
     of the trace the chain splits into the two local relations, with phases
     $c$ and $c'$, and the remaining trace is the coefficient of
     $\ket{\psi(gx\text{-}gy\text{-}gx)}$.
@@ -748,14 +749,13 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     $c$, and the domain wall $f$ between $y$ and $z$ to $f'$ with phase $c'$,
     then for all words $\mathbf u,\mathbf v,\mathbf w$ longer than a fixed
     buffer
-    \begin{align}
-        V_{g,x}\,(O_g\cdot A_x)^{\mathbf u}(O_g\cdot e)^i
-        (O_g\cdot A_y)^{\mathbf v}(O_g\cdot f)^j(O_g\cdot A_z)^{\mathbf w}\,
-        W_{g,z}
-         & =c\,c'\,A_{gx}^{\mathbf u}{e'}^{i}A_{gy}^{\mathbf v}{f'}^{j}
-        A_{gz}^{\mathbf w}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_{g,x} & O_g : physical[heavy], up=\mathbf u & O_g : up=i & O_g : physical[heavy], up=\mathbf v & O_g : up=j & O_g : physical[heavy], up=\mathbf w & W_{g,z} \\
+                & A_x : physical[heavy] & e & A_y : physical[heavy] & f & A_z : physical[heavy] & } \\
+            = c\,c'\, \tn{ A_{gx} : physical[heavy], up=\mathbf u & e' : up=i & A_{gy} : physical[heavy], up=\mathbf v & f' : up=j & A_{gz} : physical[heavy], up=\mathbf w }.
+        \end{gather*}
+    \end{tnmath}
     In the comparison of two overlapping strings in
     \cite[Section~III.F]{GarreRubioSchuch2024DomainWall}, this is the
     tensor-level phase acquired by a symmetry string passing over a pair of
@@ -795,14 +795,11 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     $W_A=W_{g,y}$ on $B$, and let $e_{AB}$ and $e_{BA}$ be domain walls. Let
     $\hat A$ and $\hat B$ be left inverses of $A$ and $B$ with separated
     supports,
-    \begin{align}
-        \sum_\sigma \hat A^\sigma_{\alpha\beta}A^\sigma_{\gamma\delta}
-         & =\delta_{\alpha\gamma}\delta_{\beta\delta},
-         &
-        \sum_\sigma \hat A^\sigma_{\alpha\beta}B^\sigma_{\gamma\delta}
-         & =0,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ \hat A : left=\alpha, right=\beta \\ A : left=\gamma, right=\delta }
+            = \tn{ ) : left_1=\alpha, left_2=\gamma & ( : right_1=\beta, right_2=\delta \\ & }, \qquad
+            \tn{ \hat A : left=\alpha, right=\beta \\ B : left=\gamma, right=\delta } = 0, \]
+    \end{tnmath}
     and likewise for $\hat B$. The left endpoint tensor is
     $V_Be_{AB}\hat A+V_Ae_{BA}\hat B$: its input leg is mapped by the left
     inverse to a pair of virtual indices, which are closed by the domain wall
@@ -846,10 +843,22 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
 \begin{proof}\leanok
     On a state given by the trace of a chain, the string operator acts by
     its endpoint tensors on the letters of the two endpoint sites and by the
-    physical action of $O_g$ on the chain between them. On $A$ the left
+    physical action of $O_g$ on the chain between them. Write $E$ and $E'$ for the
+    two endpoint tensors. On $A$ the left
     inverse $\hat A$ turns the left endpoint into $e_{AB}V_B$ and the right
-    endpoint into $W_Be_{BA}$, while the terms with $\hat B$ vanish; the
-    action tensors reduce the string of $O_g\cdot A$ between them to $B$.
+    endpoint into $W_Be_{BA}$, while the terms with $\hat B$ vanish,
+    \begin{tnmath}
+        \[ \tn{ E \\ A } = \tn{ e_{AB} : mid & V_B \\ & }, \qquad
+            \tn{ E' \\ A } = \tn{ W_B & e_{BA} : mid \\ & }; \]
+    \end{tnmath}
+    the action tensors reduce the string of $O_g\cdot A$ between them to $B$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ | & E & O_g & \cdots & O_g & E' & | \\ A & A & A & \cdots & A & A & A } \\
+            = \tn[trace]{ A : mid & e_{AB} : mid & V_B & O_g & \cdots & O_g & W_B & e_{BA} : mid & A : mid \\ & & & A & \cdots & A & & & } \\
+            = \tn[trace]{ A & e_{AB} & B & \cdots & B & e_{BA} & A }.
+        \end{gather*}
+    \end{tnmath}
     On $B$ the terms with $\hat B$ act in the same way.
 \end{proof}
 
@@ -884,10 +893,25 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     Both sides are multiples of the state with the domain walls $e_{AB}$,
     $e_{BA}$, $e_{AB}$, $e_{BA}$ at $i_2,i_1,j_1,j_2$. If the inner string
     acts first, the outer string passes over its two domain walls, and
-    Lemma~\ref{thm:mpug_domain_wall_pair} gives the phase $c_{AB}c_{BA}$.
+    Lemma~\ref{thm:mpug_domain_wall_pair} gives the phase $c_{AB}c_{BA}$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ | : physical[heavy] & E & O_g : physical[heavy] & O_g & O_g : physical[heavy] & O_g & O_g : physical[heavy] & E' & | : physical[heavy] \\
+                A : physical[heavy] & A & A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] & A & A : physical[heavy] } \\
+            = c_{AB}c_{BA}\,
+            \tn[trace]{ A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] }.
+        \end{gather*}
+    \end{tnmath}
     If the outer string acts first, the inner string acts on the $B$ region
     it created, and Lemma~\ref{thm:mpug_domain_wall_string_creation} gives
-    no phase.
+    no phase:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ | : physical[heavy] & | & | : physical[heavy] & E & O_g : physical[heavy] & E' & | : physical[heavy] & | & | : physical[heavy] \\
+                A : physical[heavy] & e_{AB} & B : physical[heavy] & B & B : physical[heavy] & B & B : physical[heavy] & e_{BA} & A : physical[heavy] } \\
+            = \tn[trace]{ A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] & e_{AB} & B : physical[heavy] & e_{BA} & A : physical[heavy] }.
+        \end{gather*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The square of the exchange phase]
@@ -1043,18 +1067,28 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
         \item For all words $c,q$ with $D_g D_x\le|q|+1$,
               \begin{align}
                   V_{g,x}(O_g\cdot A_x)^{cq}
-                   & =A_y^c\,V_{g,x}(O_g\cdot A_x)^q.
+                   & =A_y^c\,V_{g,x}(O_g\cdot A_x)^q,
                   \label{eq:mpug_right_buffer_absorption}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn[physical[heavy]]{ V_{g,x} & O_g : up=c & O_g : up=q \\ & A_x & A_x }
+                      = \tn[physical[heavy]]{ A_y : mid, up=c & V_{g,x} & O_g : up=q \\ & & A_x }. \]
+              \end{tnmath}
         \item If a left endpoint $E$ satisfies $E\cdot A_x=e_1 V_{g,x}$ and a
               half-chain of length $L=k+1+r_1+r_2$ has $D_g D_x\le r_2+1$, then
               on $(p,a,\nu_1\nu_2)$,
               \begin{align}
                   \bigl(O^{[k]}_b\ket{\psi_{A_x}}_{\alpha,\beta}\bigr)_{(p,a,\nu_1\nu_2)}
                    & =\bigl(A_x^p e_1^a A_y^{\nu_1}
-                  V_{g,x}(O_g\cdot A_x)^{\nu_2}\bigr)_{\alpha,(b,\beta)}.
+                  V_{g,x}(O_g\cdot A_x)^{\nu_2}\bigr)_{\alpha,(b,\beta)},
                   \label{eq:mpug_single_half_chain_action}
               \end{align}
+              \begin{tnmath}
+                  \[ \tn{ | : physical[heavy], up=p & E : up=a & O_g : physical[heavy], up=\nu_1 & O_g : physical[heavy], up=\nu_2, right=b \\
+                          A_x : physical[heavy], left=\alpha & A_x & A_x : physical[heavy] & A_x : physical[heavy], right=\beta }
+                      = \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & A_y : mid, physical[heavy], up=\nu_1 & V_{g,x} & O_g : physical[heavy], up=\nu_2, right=b \\
+                          & & & & A_x : physical[heavy], right=\beta }. \]
+              \end{tnmath}
         \item Across a cut $L+R=L_{\mathrm{tot}}$ with $L=k+1+l_L$ and
               $R=l_R+1+n$, gluing left and right half-chain operators recovers
               the periodic string operator $O^{[k,L+l_R]}=\sum_x O^{[k]}_x\otimes
@@ -1087,19 +1121,25 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     substituting $E\cdot A_x=e_1 V_{g,x}$ and
     (\ref{eq:mpug_right_buffer_absorption}) gives
     (\ref{eq:mpug_single_half_chain_action}).
-    For gluing, summing over the open bond $x$ contracts
-    $(E^{a,a'}T^{\mu_L,\mu'_L})_{0,x}(T^{\mu_R,\mu'_R}F^{b,b'})_{x,0}
-        =(E^{a,a'}T^{\mu_L\mu_R,\mu'_L\mu'_R}F^{b,b'})_{0,0}$, recovering the
-    string operator. Finally, splitting the trace
+    For gluing, summing over the open bond $x$ contracts the string tensor $T$ across
+    the cut and recovers the string operator between its endpoints $E$ and $F$,
+    \begin{tnmath}
+        \[ \sum_x \tn{ E : up=a, down=a' & T : physical[heavy], up=\mu_L, down=\mu'_L, right=x }\,
+            \tn{ T : physical[heavy], up=\mu_R, down=\mu'_R, left=x & F : mpo, orange, up=b, down=b', right=none }
+            = \tn{ E : up=a, down=a' & T : physical[heavy], up=\mu_L\mu_R, down=\mu'_L\mu'_R & F : mpo, orange, up=b, down=b', right=none }. \]
+    \end{tnmath}
+    Finally, splitting the trace
     $V^{(L_{\mathrm{tot}})}(B)_{(\sigma_L,\sigma_R)}
         =\sum_{\alpha,\beta}(B^{\sigma_L})_{\alpha,\beta}
         (B^{\sigma_R})_{\beta,\alpha}$ expands the glued product as
     \begin{align}
         \bigl(\mathcal{G}(O_{L,1},O_{R,1})\mathcal{G}(O_{L,2},O_{R,2})
         \ket{V^{(L_{\mathrm{tot}})}(B)}\bigr)_{(\sigma_L,\sigma_R)}
-         & =\sum_{x,y,\alpha,\beta}
+         & \notag \\
+        =\sum_{x,y,\alpha,\beta}
         \bigl(O_{L,1}(x)O_{L,2}(y)\ket{\psi_B}_{\alpha,\beta}\bigr)_{\sigma_L}
-        \bigl(O_{R,1}(x)O_{R,2}(y)\ket{\psi_B}_{\beta,\alpha}\bigr)_{\sigma_R},
+        \bigl(O_{R,1}(x)O_{R,2}(y)\ket{\psi_B}_{\beta,\alpha}\bigr)_{\sigma_R}
+         & ,
         \notag
     \end{align}
     so the open-leg exchange on the left factor pulls out the scalar $c$ term
@@ -1151,16 +1191,18 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     each side and then evaluating the outer operator on the split
     configuration $(p,a,\mu,b,\nu_1,\nu_2)$ gives, at virtual boundary
     $(\alpha,(b_1,(b_2,\beta)))$,
-    \begin{align}
-        \bigl(O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}\bigr)
-         & =\bigl(A_x^p e_1^a V_{g,x}(O_g\cdot A_x)^\mu(O_g\cdot e_1^b)
-        (O_g\cdot A_y)^{\nu_1}(O_g\cdot R_1)(\nu_2)\bigr)_{\alpha,(b_1,(b_2,\beta))},
-        \notag                                                          \\
-        \bigl(O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}\bigr)
-         & =\bigl(A_x^p e_1^a A_y^\mu e_2^b V_{g,y}
-        (O_g\cdot A_y)^{\nu_1}(O_g\cdot R_1)(\nu_2)\bigr)_{\alpha,(b_1,(b_2,\beta))}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            O^{[j]}_{b_1}O^{[i]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
+            = \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=\nu_1 & - & O_g : physical[heavy], up=\nu_2, right=b_1 \\
+                & & & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & V_{g,x} & O_g : physical[heavy], right=b_2 \\
+                & & & & & & & A_x : physical[heavy], right=\beta }, \\
+            O^{[i]}_{b_1}O^{[j]}_{b_2}\ket{\psi_{A_x}}_{\alpha,\beta}
+            = \tn{ A_x : mid, physical[heavy], up=p, left=\alpha & e_1 : mid, up=a & A_y : mid, physical[heavy], up=\mu & e_2 : mid, up=b & V_{g,y} & O_g : physical[heavy], up=\nu_1 & - & O_g : physical[heavy], up=\nu_2, right=b_1 \\
+                & & & & & A_y : physical[heavy] & V_{g,x} & O_g : physical[heavy], right=b_2 \\
+                & & & & & & & A_x : physical[heavy], right=\beta }.
+        \end{gather*}
+    \end{tnmath}
     Split $\nu_1=p_r c_r q_r$ with $|p_r|=|q_r|=M$ and $c_r\neq\emptyset$.
     By Lemma~\ref{thm:mps_reduction_residual_dimension_bound} and
     Lemma~\ref{thm:mps_reduction_exterior_buffer},
@@ -1168,7 +1210,14 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
         (O_g\cdot A_y)^{q_r}$; substituting this into the first display and
     applying the local action on $e_1$ across $(\mu,b,p_r)$ reduces its inner
     factor to
-    $c\,A_y^\mu e_2^b A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$.
+    $c\,A_y^\mu e_2^b A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=p_rc_rq_r \\ & A_x : physical[heavy] & e_1 & A_y : physical[heavy] }
+            = \tn{ V_{g,x} & O_g : physical[heavy], up=\mu & O_g : up=b & O_g : physical[heavy], up=p_r & W_{g,y} & A_z : mid, physical[heavy], up=c_r & V_{g,y} & O_g : physical[heavy], up=q_r \\ & A_x : physical[heavy] & e_1 & A_y : physical[heavy] & & & & A_y : physical[heavy] } \\
+            = c\, \tn{ A_y : mid, physical[heavy], up=\mu & e_2 : mid, up=b & A_z : mid, physical[heavy], up=p_rc_r & V_{g,y} & O_g : physical[heavy], up=q_r \\ & & & & A_y : physical[heavy] }.
+        \end{gather*}
+    \end{tnmath}
     In the second display, (\ref{eq:mpug_right_buffer_absorption}) gives
     $V_{g,y}(O_g\cdot A_y)^{p_r c_r q_r}=A_z^{p_r c_r}V_{g,y}(O_g\cdot A_y)^{q_r}$,
     so both sides match with the common tail $(O_g\cdot R_1)(\nu_2)$ up to $c$.
@@ -1379,7 +1428,13 @@ $T$ write $(T\cdot e)^i=\sum_j T^{ij}\otimes e^j$.
     $O_g^{[i,j]}\ket{\psi_{A_x}}=\ket{\psi(x,gx)}$, the state with the domain
     wall $e_{x,gx}$ at $i$, the block $A_{gx}$ between $i$ and $j$, and the
     domain wall $e_{gx,x}$ at $j$
-    \cite[Section~IV.B]{GarreRubioSchuch2024DomainWall}.
+    \cite[Section~IV.B]{GarreRubioSchuch2024DomainWall}:
+    \begin{tnmath}
+        \[ \tn[trace]{ | : physical[heavy] & E : up=i & O_g : physical[heavy] & E' : up=j & | : physical[heavy] \\ A_x : physical[heavy] & A_x & A_x : physical[heavy] & A_x & A_x : physical[heavy] }
+            = \tn[trace]{ A_x : physical[heavy] & e_{x,gx} : up=i & A_{gx} : physical[heavy] & e_{gx,x} : up=j & A_x : physical[heavy] }, \]
+    \end{tnmath}
+    where $E$ and $E'$ are the left and the right endpoint tensor of $g$ and the
+    legs $i,j$ are the sites of the two walls.
 \end{lemma}
 
 \begin{proof}\leanok
