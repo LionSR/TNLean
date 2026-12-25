@@ -61,34 +61,11 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     and hence the two injectivity conditions are equivalent.
 \end{proof}
 
-\begin{lemma}[Blocking transfer]\label{lem:blocking_transfer}
-    \leanok
-    \uses{def:word_span,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective,
-        lem:word_span_le_blockTensor}
-    If the blocked tensor $A^{[L]}$ satisfies
-    $S_n(A^{[L]})=\MN{D}$, then $S_{nL}(A)=\MN{D}$.
-    In particular, $A$ is $L$-block injective if and only if $A^{[L]}$ is
-    one-site injective.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:isNBlkInjective_iff_blockTensor_isInjective}
-    By the blocked-tensor definition (\ref{eq:mps_blocked_tensor}), each
-    length-$n$ word in the blocked alphabet
-    $\{0,\ldots,d^L-1\}$ decodes to a length-$nL$ word
-    in the original alphabet $\{0,\ldots,d-1\}$, so
-    $S_n(A^{[L]})\subseteq S_{nL}(A)$.
-    For $n=1$, the $d^L$ blocked letters are indexed by the length-$L$ words
-    of $A$, giving $S_1(A^{[L]})=S_L(A)$, which proves the stated
-    equivalence.
-\end{proof}
-
 \begin{lemma}[Bounded injective blocking for left-canonical normal tensors]%
     \label{thm:bounded_injective_blocking_normal_left_canonical}
     \lean{MPSTensor.exists_pos_isNBlkInjective_le_pow_four_of_isNormal_leftCanonical}
     \leanok
-    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,lem:blocking_transfer,thm:wielandt_general,thm:wielandt_proposition_three}
+    \uses{def:normal,def:l_blk_injective,def:blocked_tensor,lem:isNBlkInjective_iff_blockTensor_isInjective,thm:wielandt_general,thm:wielandt_proposition_three}
     As the bounded form of the quantum Wielandt input in
     \cite[Section~II]{Cirac2016MPDO_arXiv} (with the index estimate
     of~\cite[Theorem~1]{Sanz2010Quantum} and the left-canonical hypothesis of
@@ -111,7 +88,7 @@ construction appears in Section~\ref{sec:app_wielandt_blocking_support}.
     Trace preservation gives a nonzero Kraus operator, hence
     $\krausrk(A)\ge1$ and the right-hand side is at most $D^4$.
     Setting $L=\iota(A)$ gives $L>0$ and $S_L(A)=\MN{D}$ by definition.
-    Lemma~\ref{lem:blocking_transfer} identifies the latter equality with
+    Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective} identifies the latter equality with
     one-site injectivity of $A^{[L]}$.
 \end{proof}
 
@@ -471,7 +448,7 @@ $D^2+2D-3$ whenever $D\ge2$.
     yields exact-length spanning $S_N(A)=\MN{D}$ of \cite[Theorem~1]{Sanz2010Quantum}
     under identity padding or blocked construction (Lemma~\ref{thm:wielandt_lemma2b}).
     This exact-length spanning is equivalent to injectivity of $\Gamma_N$ and
-    one-site injectivity of the blocked tensor $A^{[N]}$ (Lemma~\ref{lem:blocking_transfer}).
+    one-site injectivity of the blocked tensor $A^{[N]}$ (Lemma~\ref{lem:isNBlkInjective_iff_blockTensor_isInjective}).
 \end{remark}
 
 The blocked normality and rank-one constructions used below are proved in

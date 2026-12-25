@@ -74,13 +74,6 @@ theorem contDiffOn_groundSpaceMapES {A : ℝ → MPTensor α (Fin D)}
       contDiffOn_evalWord_apply hA (List.ofFn σ) a b
   exact (LinearMap.toContinuousLinearMap e).contDiff.comp_contDiffOn h
 
-open scoped Matrix.Norms.Frobenius in
-private theorem injective_groundSpaceMapES {A : MPTensor α (Fin D)} {L : ℕ}
-    (hA : Kraus.IsNBlkInjective A L) : Function.Injective (groundSpaceMapES A L) :=
-  (WithLp.linearEquiv 2 ℂ (NSiteSpace α L)).symm.injective.comp
-    ((groundSpaceMap_injective_of_isNBlkInjective hA).comp
-      (Matrix.frobeniusEquivEuclidean (Fin D) (Fin D)).symm.injective)
-
 open scoped Matrix.Norms.L2Operator in
 /-- **A differentiable family of injective tensors has a differentiable family of parent
 interactions.** -/
@@ -89,7 +82,8 @@ theorem contDiffOn_toMatrix'_parentInteraction [DecidableEq α] {A : ℝ → MPT
     (hinj : ∀ x ∈ s, Kraus.IsNBlkInjective (A x) L) :
     ContDiffOn ℝ n (fun x ↦ LinearMap.toMatrix' (parentInteraction (A x) L)) s := by
   have hproj := ContinuousLinearMap.contDiffOn_range_starProjection_of_injective
-    (contDiffOn_groundSpaceMapES hA L) fun x hx ↦ injective_groundSpaceMapES (hinj x hx)
+    (contDiffOn_groundSpaceMapES hA L) fun x hx ↦
+      groundSpaceMapES_injective_of_isNBlkInjective (hinj x hx)
   let e : (EuclideanSpace ℂ (Fin L → α) →L[ℂ] EuclideanSpace ℂ (Fin L → α)) →ₗ[ℝ]
       Matrix (Fin L → α) (Fin L → α) ℂ :=
     (Matrix.toEuclideanCLM (𝕜 := ℂ)).symm.toAlgEquiv.toLinearMap.restrictScalars ℝ

@@ -452,7 +452,7 @@ eigenvectors to be transferred to single-index eigenvectors of blocked tensors.
 
 \begin{proof}
     \leanok
-    \uses{thm:isNormal_blockTensor,thm:blockTensor_single_eigenvector,thm:eigenvector_spreading,lem:blocking_transfer,thm:lemma2b_assembly}
+    \uses{thm:isNormal_blockTensor,thm:blockTensor_single_eigenvector,thm:eigenvector_spreading,lem:word_span_le_blockTensor,thm:lemma2b_assembly}
     The blocked tensor $B=A^{[L]}$ is normal by
     Lemma~\ref{thm:isNormal_blockTensor}, and the word eigenvectors transfer
     to single-index eigenvectors of $B$ and $B^T$ by
@@ -468,7 +468,7 @@ eigenvectors to be transferred to single-index eigenvectors of blocked tensors.
     $S_{m+D-1}(B)$. Lemma~\ref{thm:lemma2b_assembly}, applied with
     $n=D-1$ and $m'=m+D-1$, now gives
     $S_{(D-1)+m+(D-1)}(B)=\MN{D}$. Finally,
-    Lemma~\ref{lem:blocking_transfer} transfers this identity to
+    Lemma~\ref{lem:word_span_le_blockTensor} transfers this identity to
     $S_{((D-1)+m+(D-1))L}(A)=\MN{D}$.
 \end{proof}
 

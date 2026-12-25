@@ -278,6 +278,7 @@ The sources also allow any positive local interaction with this kernel; the
 orthogonal projector is the canonical representative used here.
 
 \begin{definition}[Local ground space under the canonical \texorpdfstring{$\ell^2$}{l2} identification]\label{def:ground_space_es}
+    \lean{MPSTensor.mem_map_groundSpace_iff}
     \leanok
     \uses{def:nsite_space_parent,def:ground_space_parent}
     Let $\iota_L\colon(\Fin{d}^{L}\to\C)\simeq\ell^2(\Fin{d}^{L})$ be the
@@ -285,22 +286,9 @@ orthogonal projector is the canonical representative used here.
     this $\ell^2$ identification is
     $G_L^{\mathrm{ES}}(A):=\iota_L(G_L(A))
         \subseteq\ell^2(\Fin{d}^{L})$, the image of $G_L(A)$ and not a
-    separate space.
+    separate space: a vector $v\in\ell^2(\Fin{d}^{L})$ lies in
+    $G_L^{\mathrm{ES}}(A)$ if and only if $\iota_L^{-1}v\in G_L(A)$.
 \end{definition}
-
-\begin{lemma}[Membership under the canonical \texorpdfstring{$\ell^2$}{l2} identification]\label{lem:mem_ground_space_es}
-    \lean{MPSTensor.mem_map_groundSpace_iff}
-    \leanok
-    \uses{def:ground_space_es,def:ground_space_parent}
-    For $v\in\ell^2(\Fin{d}^{L})$, one has $v\in G_L^{\mathrm{ES}}(A)$ if and
-    only if $\iota_L^{-1}v\in G_L(A)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    This is the defining equation
-    $G_L^{\mathrm{ES}}(A)=\iota_L(G_L(A))$.
-\end{proof}
 
 \begin{definition}[Hilbert-space boundary map]
     \label{def:ground_space_map_es}
@@ -379,6 +367,7 @@ orthogonal projector is the canonical representative used here.
 
 \begin{lemma}[Hilbert-space boundary-map injectivity]
     \label{thm:ground_space_map_es_injective_block}
+    \lean{MPSTensor.groundSpaceMapES_injective_of_isNBlkInjective}
     \leanok
     \uses{def:ground_space_map_es,def:l_blk_injective}
     If $A$ is $L$-block injective, then
@@ -393,22 +382,6 @@ orthogonal projector is the canonical representative used here.
     $\Gamma_L^{\mathrm{ES}}$ to equality of the images of the corresponding
     matrices under $\Gamma_L$.  Block injectivity makes the latter map
     injective.
-\end{proof}
-
-\begin{lemma}[Long-length Hilbert-space boundary-map injectivity]
-    \label{thm:ground_space_map_es_injective_block_of_le}
-    \leanok
-    \uses{def:ground_space_map_es,def:l_blk_injective}
-    Suppose that $L_0>0$, that $A$ is $L_0$-block injective, and that
-    $L\ge L_0$.  Then $\Gamma_L^{\mathrm{ES}}$ is injective.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:ground_space_map_es_injective_block,thm:wordspan_blk_inj_succ}
-    Positive-length propagation makes $A$ block injective at length $L$.
-    Lemma~\ref{thm:ground_space_map_es_injective_block} then gives injectivity of
-    $\Gamma_L^{\mathrm{ES}}$.
 \end{proof}
 
 \begin{definition}[Ground-space Gram operator]
@@ -2705,6 +2678,7 @@ Hamiltonian is its Hamiltonian, the sum of these terms.
 \end{proof}
 
 \begin{definition}[Parent Hamiltonian]\label{def:parent_hamiltonian}
+    \lean{ManyBody.Interaction.hamiltonian}
     \leanok
     \uses{def:local_term_parent}
     The chain Hamiltonian is the Hamiltonian of the parent interaction on the

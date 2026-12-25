@@ -96,18 +96,19 @@ virtual-boundary nondecay and virtual local covariance.
 
 \begin{definition}[Periodic finite-chain symmetry overlap]
     \label{def:source_periodic_string_overlap}
+    \lean{MPSTensor.physicalObservableTransfer_piKronecker_const}
     \leanok
     \uses{def:mpv,lem:ldp_observable_transfer_products}
-    % The raw overlap is inner_mpvState_toEuclideanLin specialized using
-    % physicalObservableTransfer_piKronecker_const; its normalized form is
-    % mpvExpectation_piKronecker_const_eq_trace_div.
+    % The overlap is inner_mpvState_toEuclideanLin at the observable u^{tensor L};
+    % its normalized form is mpvExpectation_piKronecker_const_eq_trace_div.
     For the periodic length-$L$ matrix product vector $|\Psi_L(A)\rangle$, the
     source quantity is
     \begin{align}
         R_L(u) & :=\langle\Psi_L(A)|u^{\otimes L}|\Psi_L(A)\rangle.
         \label{eq:symmetry_source_periodic_RL}
     \end{align}
-    For the unnormalized periodic matrix product vector, this overlap is
+    The transfer insertion of $u^{\otimes L}$ is $\mathcal E_u^L$, so for the
+    unnormalized periodic matrix product vector this overlap is
     $\operatorname{Tr}(\mathcal E_u^L)$. Dividing by its squared norm gives
     $\operatorname{Tr}(\mathcal E_u^L)/\operatorname{Tr}(\mathcal E^L)$ at
     nonzero lengths. The stationary-boundary functional is instead a

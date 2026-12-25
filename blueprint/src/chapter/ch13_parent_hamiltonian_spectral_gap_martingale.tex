@@ -1643,7 +1643,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{lem:mem_ground_space_es,thm:contiguous_restriction_ground_space_map,rem:cyclic_window_operators,rem:euclidean_local_projector_ingredients,lem:local_term_es_kernel_restrictions}
+    \uses{def:ground_space_es,thm:contiguous_restriction_ground_space_map,rem:cyclic_window_operators,rem:euclidean_local_projector_ingredients,lem:local_term_es_kernel_restrictions}
     Let $v=\iota_N(\Gamma_N^A(X))\in G_N^{\mathrm{ES}}(A)$. For every
     non-wrapping window $[s,s+L-1]$ and complementary configuration $\tau$,
     Lemma~\ref{thm:contiguous_restriction_ground_space_map} gives
@@ -1651,7 +1651,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
         \Res^\tau_{s,L}\Gamma_N^A(X) & \in G_L(A).
     \end{align}
     The non-wrapping identification and
-    Lemma~\ref{lem:mem_ground_space_es} then give
+    Definition~\ref{def:ground_space_es} then give
     \begin{align}
         R_{s,\tau}v
          & =\iota_L\!\left(\Res^\tau_{s,L}\Gamma_N^A(X)\right)
@@ -1681,7 +1681,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,lem:mem_ground_space_es}
+    \uses{thm:open_parent_hamiltonian_zero_local_terms,lem:local_term_es_kernel_restrictions,def:ground_space_es}
     A kernel vector of a sum of orthogonal projections is a kernel vector of
     each summand. The local kernel criterion then places every window
     restriction in the local ground space.
@@ -1702,7 +1702,7 @@ $d_{l+1}=\gamma_{l+1}=1$ and overlap bound $\epsilon_l$.
 
 \begin{proof}
     \leanok
-    \uses{thm:open_parent_hamiltonian_window_ground_space,lem:mem_ground_space_es,rem:cyclic_window_operators,thm:normal_open_chain_range_reduction}
+    \uses{thm:open_parent_hamiltonian_window_ground_space,def:ground_space_es,rem:cyclic_window_operators,thm:normal_open_chain_range_reduction}
     In the following display, $s$ ranges over all starts satisfying
     $s+L_0+1\leq N$, and $\tau$ ranges over all complementary configurations.
     The window restriction and the open-chain intersection theorem give

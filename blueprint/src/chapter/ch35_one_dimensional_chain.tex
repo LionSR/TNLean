@@ -1826,7 +1826,7 @@ allowed. These are the two-replica operators in
     \cite[Part~IIa]{TNLean2026OneDimensional}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:lattice_supported_unitary_entropy,thm:peps_reset_exchanged_cores,thm:peps_reset_paired_support}
+    \uses{thm:al_amp_entropy_comparison,thm:peps_reset_exchanged_cores,thm:peps_reset_paired_support}
     Both replicas are normalized, and $F_D$ is unitary. The first-replica
     marginal of $\Phi$ on $R_0\cup C_0$ is a product, by
     Lemma~\ref{thm:peps_reset_exchanged_cores}.
@@ -1840,7 +1840,7 @@ allowed. These are the two-replica operators in
     \end{align}
     The support assumption means that $U$ acts trivially on both cores.
     The supported-unitary entropy comparison of
-    Lemma~\ref{lem:lattice_supported_unitary_entropy}, and the first core dimension
+    Lemma~\ref{thm:al_amp_entropy_comparison}, and the first core dimension
     $q^{|R_0|}$, give the assertion. Nonnegativity of the norm bound implies
     $\delta\ge0$.
 \end{proof}

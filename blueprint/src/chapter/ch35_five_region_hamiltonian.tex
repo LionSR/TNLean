@@ -2,6 +2,8 @@
 
 \begin{definition}[Internal bonds and regional sums]
     \label{def:five_region_bond_partition}
+    \lean{ManyBody.internal_bond_support_subset,
+        ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds}
     \leanok
     \uses{def:chain_model}
     For a chain of $L$ sites put $\mathcal B_L=\{i\in\N:i+1<L\}$ and,
@@ -10,27 +12,15 @@
         R(l,h) & =\{v<L:l\le v<h\},\notag              \\
         I(l,h) & =\{i\in\mathcal B_L:l\le i,\ i+1<h\}.
     \end{align}
+    If $i\in I(l,h)$, then $\{i,i+1\}\subseteq R(l,h)$, since $l\le i$,
+    $i+1<h$ and $i+1<L$. Consequently a sum of interactions supported on these
+    internal bonds is supported on $R(l,h)$.
+
     Given $k_1\le k_2\le k_3\le k_4$, put $k_0=0$, $k_5=L$ and
     $I_j=I(k_j,k_{j+1})$, $A_j=\sum_{i\in I_j}h_i$ for $0\le j<5$.
     Set $J=\{i\in\mathcal B_L:i+1\in\{k_1,k_2,k_3,k_4\}\}$ and
     $Y=\sum_{i\in J}h_i$. All site sets are intersected with the finite chain.
 \end{definition}
-
-\begin{lemma}[Support of an internal bond]
-    \label{thm:internal_bond_region_subset}
-    \lean{ManyBody.internal_bond_support_subset,
-        ManyBody.BondInteraction.isSupportedOn_sum_internal_bonds}
-    \leanok
-    \uses{def:five_region_bond_partition}
-    If $i\in I(l,h)$, then $\{i,i+1\}\subseteq R(l,h)$. Consequently,
-    a sum of interactions supported on these internal bonds is supported on
-    $R(l,h)$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    The inequalities $l\le i$ and $i+1<h$ hold by definition; both sites
-    lie in the chain because $i+1<L$. Support is preserved by finite sums.
-\end{proof}
 
 \begin{lemma}[Commutation of consecutive internal sums]
     \label{thm:consecutive_internal_sums_commute}
@@ -44,7 +34,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:internal_bond_region_subset}
+    \uses{def:five_region_bond_partition}
     Each sum is supported on $R(k_j,k_{j+1})$. These regions are pairwise
     disjoint, so their supported operators commute.
 \end{proof}
@@ -85,7 +75,7 @@
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:internal_bond_region_subset,thm:five_region_additive_partition}
+    \uses{def:five_region_bond_partition,thm:five_region_additive_partition}
     Support follows term by term, and positive unit bounds add.
     Each crossing bond is determined by its right endpoint, so there are
     at most four. Apply the additive partition to the original operators.
