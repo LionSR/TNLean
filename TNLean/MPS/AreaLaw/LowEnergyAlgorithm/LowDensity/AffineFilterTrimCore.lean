@@ -295,9 +295,6 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
   let F := Entropy.regionConfigurationSplit q (interval L 0 L)
   let t : Fin (Module.finrank ℂ V) → EuclideanSpace ℂ (interval L 0 L → Fin q) :=
     fun i ↦ (b i : _)
-  rcases isEmpty_or_nonempty (interval L 0 L → Fin q) with hempty | ⟨⟨σ₀⟩⟩
-  · have hv0 : v = 0 := F.injective (by ext ⟨a, _⟩; exact isEmptyElim a)
-    exact ⟨0, zero_mem _, by simp, by simp [hv0]⟩
   -- the trimmed vector is `u = (Q ⊗ 1) v`, and `v - u = ((1 - Q) ⊗ 1) v`
   let Q := Entropy.trimProj D xi t (L - 0 - 1)
   have hw : F v ∈ Submodule.prodExt V ({v // v ∉ interval L 0 L} → Fin q) := by
@@ -312,7 +309,7 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
   have hFvu : F (v - u) = Matrix.leftApply (1 - Q) (F v) := by
     rw [map_sub, hFu, Matrix.leftApply_sub, Matrix.leftApply_one]
   obtain ⟨hQh, hQi, -, -⟩ := Entropy.trimProj_props (u := t) (intervalTrimCut_mono L 0 L) hxi
-    σ₀ (L - 0 - 1)
+    (L - 0 - 1)
   have hpy := Matrix.norm_leftApply_sq_add_norm_leftApply_one_sub_sq hQh hQi (F v)
   rw [← hFu, ← hFvu, F.norm_map, F.norm_map, F.norm_map] at hpy
   refine ⟨u, hu, le_of_sq_le_sq (by linarith only [hpy, sq_nonneg ‖v - u‖]) (norm_nonneg v), ?_⟩
@@ -335,11 +332,11 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
     simp only [one_mul, one_pow, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
       at hcs
     have horth := Real.sqrt_le_sqrt (Entropy.sum_norm_leftApply_trimDiff_sq_le (u := t)
-      (intervalTrimCut_mono L 0 L) hxi σ₀ (L - 0 - 1) (F r))
+      (intervalTrimCut_mono L 0 L) hxi (L - 0 - 1) (F r))
     rw [Real.sqrt_sq (norm_nonneg _)] at horth
     rw [← F.inner_map_map, htel, sum_inner]
     refine (norm_sum_le_of_le _ fun j hj ↦ Entropy.norm_inner_leftApply_trimDiff_le
-      (intervalTrimCut_mono L 0 L) hxi σ₀ b hw j (hrank j hj)).trans ?_
+      (intervalTrimCut_mono L 0 L) hxi b hw j (hrank j hj)).trans ?_
     rw [← Finset.mul_sum, ← F.norm_map v, ← F.norm_map r, Real.sqrt_mul (Nat.cast_nonneg _)]
     refine (mul_le_mul_of_nonneg_left (hcs.trans (mul_le_mul_of_nonneg_left horth
       (Real.sqrt_nonneg _))) (by positivity)).trans_eq ?_
@@ -374,7 +371,7 @@ theorem norm_starProjection_sub_trimProj_le {L q Dref : ℕ} (hDref : 1 ≤ Dref
 /-- A vector is orthogonal to the span of the basis vectors with eigenvalue at most `c` exactly
 when its coordinates on these vectors vanish. -/
 private theorem mem_orthogonal_spectralSpanLE_iff {ι E : Type*} [Fintype ι]
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E] [FiniteDimensional ℂ E]
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (b : OrthonormalBasis ι ℂ E) (a : ι → ℝ) (c : ℝ) (x : E) :
     x ∈ (Submodule.spectralSpanLE b a c)ᗮ ↔ ∀ j, a j ≤ c → inner ℂ (b j) x = 0 := by
   constructor

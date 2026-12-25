@@ -371,23 +371,20 @@ Source: Proposition 9.2 (`prop:scanner`), `08-scanner.tex`, lines 349–397 and 
 and Proposition 8.1 (`prop:comparators`), `07-comparators.tex`, lines 125–214,
 at revision `adc7f1241b42e322a6451854ab7e4b4c146bf78a`. -/
 theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
-    (hJ : 0 ≤ J) (hΔ : 0 < Δ) (hCT : 0 ≤ CT) : ScannerStatement X R J Δ CT := by
+    (hΔ : 0 < Δ) (hCT : 0 ≤ CT) : ScannerStatement X R J Δ CT := by
   obtain ⟨Ctr, hCtr, henergy⟩ :=
-    exists_sourceTarget_selected_actualCharge_source_density_energy R hJ hΔ hCT
+    exists_sourceTarget_selected_actualCharge_source_density_energy R hΔ hCT
   refine ⟨Ctr, hCtr, fun q _ hq Ce ↦ ?_⟩
   let μ : ℕ := 2 ^ ((1 + 2 * R * (R + 1)) - 1)
   have hC₁ : 0 < 3 * (μ : ℝ) + 1 := by positivity
   obtain ⟨Ctarget, c, hCtarget, hc, hchalf, henergy⟩ :=
     henergy q (by omega) (3 * (μ : ℝ) + 1) hC₁ μ
       (le_add_of_nonneg_right zero_le_one)
-  obtain ⟨C, Cl, hC, hCl, henergy⟩ := henergy X
   obtain ⟨Cδ, Clδ, hCδ, hClδ, N, hN, henergy⟩ :=
-    henergy (max Ce 1) (le_trans zero_le_one (le_max_right Ce 1))
-  obtain ⟨CBnorm, hCBnorm, hnorm⟩ :=
-    exists_suppliedTarget_actualCharge_norm_bounds (q := q) (by omega) R hCtr
-  let CBcut := statusMarginalBudgetConstant q R Ctr
+    henergy X (max Ce 1) (le_trans zero_le_one (le_max_right Ce 1))
+  let CB := statusMarginalBudgetConstant q R Ctr
   have hbudget := statusMarginal_cutLogBudget_le_log (q := q) (by omega) R hCtr.le
-  let Cb := max (max CBcut CBnorm) (max (max Ce 1 + 1) (1 + 3 * Real.log q))
+  let Cb := max CB (max (max Ce 1 + 1) (1 + 3 * Real.log q))
   have hg : 0 < Δ / positiveNormalization 1 (Δ / 2) J :=
     div_pos hΔ (positiveNormalization_pos 1 (Δ / 2) J)
   let Ne := truncationEntropyThreshold q (Δ / positiveNormalization 1 (Δ / 2) J) (CT + 1)
@@ -409,12 +406,12 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     simpa only [hprefix_eq_shell j] using
       (hyp.entropy_shell j hj).trans
         (mul_le_mul_of_nonneg_right (le_max_left Ce 1) (by positivity))
-  obtain ⟨hrD, hDpos, hDm, hm, hM, hphysical⟩ :=
+  obtain ⟨hrD, hDpos, hDm, hK, hm, hM, hphysical⟩ :=
     henergy Λ T hT h hh hhJ S E₀ Ω hyp.norm_eq_one hyp.isGapped hyp.groundSpace_eq hyp.graph_eq
       hyp.anchor_mem (by omega)
       hyp.r₀_eq hyp.m_eq hyp.D_eq hyp.K_eq hyp.C₁_eq hyp.card_le hyp.depth_eq hyp.rows_le
       (fun x ↦ card_anchor_fiber_le S.anchor hyp.anchor_mem x) hyp.clearance htarget hsource
-  obtain ⟨hK, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
+  obtain ⟨hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
       hwindowData⟩ := hphysical
   refine ⟨e, Ωt, htrgs, he0, he.trans (min_le_left _ _), htrace, ?_⟩
   intro E z
@@ -433,27 +430,19 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
   have hasmall' : (W / (S.K : ℝ)) * (S.r₀ : ℝ) ^ 2 ≤ c := by
     simpa only [ScannerExponents.a, ← hyp.K_eq] using hasmall
   with_reducible_and_instances
-    obtain ⟨hroughCap, heCap, b, rem, ρD, ρE, CbAux, cRU, cR, Ci,
-        hCbAux, hcRU, hcR, hCi, hb, hblog, hrem, hremLimit,
-        hρD, hρDLimit, hρE, hρELimit, hRULimit, hRLimit, hselect⟩ :=
+    obtain ⟨ρD, ρE, cRU, hcRU, hρD, hρDLimit, hρE, hρELimit, hRULimit, hselect⟩ :=
       hweights W hW hasmall'
-  obtain ⟨hBnorm, hnorm⟩ := hnorm Λ T hT S hyp.graph_eq hyp.depth_eq hyp.anchor_mem
-    hm hM (by omega) (X.L S.n) (by omega) hyp.r₀_eq (by omega) hDpos hDm hKL
-    hyp.rows_le hyp.clearance
+  obtain ⟨hBnorm, hnorm⟩ := suppliedTarget_actualCharge_norm_bounds (q := q) (by omega) R hCtr
+    Λ T hT S hyp.graph_eq hyp.depth_eq hyp.anchor_mem hm hM (by omega) (X.L S.n) (by omega)
+    hyp.r₀_eq (by omega) hDpos hDm hKL hyp.rows_le hyp.clearance
   have hz : 0 < z := hwindow.2.2.1
   obtain ⟨hroughLower, hsharp⟩ :=
     hnorm h hh hhJ Ω hΔ hyp.norm_eq_one e Ωt htrgs.1 htrgs.2.1 htrgs.2.2 E hd hz ell
       hpre hmass hdim W hW (hasmall'.trans hchalf)
   simp only [← ha_eq] at hroughLower hsharp hselect
   let Bmarg := Cb * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ (12 : ℕ))
-  have hBnorm_le :
-      CBnorm * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ (12 : ℕ)) ≤ Bmarg :=
-    mul_le_mul_of_nonneg_right
-      ((le_max_right CBcut CBnorm).trans (le_max_left _ _)) (by positivity)
-  have hBcut_le :
-      CBcut * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ (12 : ℕ)) ≤ Bmarg :=
-    mul_le_mul_of_nonneg_right
-      ((le_max_left CBcut CBnorm).trans (le_max_left _ _)) (by positivity)
+  have hB_le : CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ (12 : ℕ)) ≤ Bmarg :=
+    mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity)
   have hBmarg_upper :
       Bmarg ≤ Cb * (S.n : ℝ) * (X.D S.n : ℝ) * Real.log (S.n : ℝ) ^ (12 : ℝ) := by
     simpa only [Bmarg, Real.rpow_ofNat, hyp.D_eq, _root_.mul_assoc] using (le_refl Bmarg)
@@ -463,8 +452,8 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
       hDpos hDm hKL hyp.rows_le hyp.clearance
   have hstatus : S.ForallStatusMarginal fun Q ↦ B Q ≤ Bmarg :=
     fun k hist band ↦
-      ⟨fun hk Q hQ ↦ ((hcut k hist band).1 hk Q hQ).trans hBcut_le,
-        fun hk Q hQ ↦ ((hcut k hist band).2 hk Q hQ).trans hBcut_le⟩
+      ⟨fun hk Q hQ ↦ ((hcut k hist band).1 hk Q hQ).trans hB_le,
+        fun hk Q hQ ↦ ((hcut k hist band).2 hk Q hQ).trans hB_le⟩
   let Bsh := max Ce 1 * ((S.n : ℝ) * (X.L S.n : ℝ) ^ X.e + S.n) +
     (S.n : ℝ) ^ (-247 : ℝ)
   let Bexc := 1 + 3 * (S.n : ℝ) * (S.D : ℝ) * Real.log (q : ℝ)
@@ -488,7 +477,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
       ⟨hyp.graph_eq, hyp.depth_eq, by omega, by omega, hDpos, hDm, hKL, hyp.rows_le⟩ Ωt htrgs.1 E
           ell Bsh hsh hz hmass
   simp only [hWa] at hupperEnd
-  let Bnorm : ℝ := CBnorm * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
+  let Bnorm : ℝ := CB * ((S.n : ℝ) * S.D * Real.log (S.n : ℝ) ^ 12)
   obtain ⟨cSU, cSL, CfSL, hcSU, hcSL, hCfSL, hSULimit, hSLLimit, hSharpAll⟩ :=
     scanner_sharp_branch (P := a * Real.sqrt Bnorm ≤ min c₀ 1 / 10) (d := d) (K := S.K)
       (tendsto_sharpLowerRemainder_of_label_dimension ell Sent hdim a 0 0) hsharp
@@ -503,14 +492,14 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     ⟨by gcongr, by gcongr⟩
   have hendpoint := scanner_endpoint_rough_upper (X := X) S hm hM hyp.m_eq dims energy a W z Bsh
     Bexc cEnd d pre hlimEnd (hupperEnd.mono fun k hk s hs p ↦ (hk s hs p).2.2)
-  refine ⟨Bsh, Bexc, Bmarg, hBsh, hBexc, hBnorm.trans hBnorm_le, hBmarg_upper,
+  refine ⟨Bsh, Bexc, Bmarg, hBsh, hBexc, hBnorm.trans hB_le, hBmarg_upper,
     (fun Y u hu ↦ S.log_surprisalMoment_truncated_regionState_le h hh hhJ Ω
       hyp.graph_eq hyp.anchor_mem hΔ hyp.norm_eq_one (X.L S.n) htrgs.1 htrgs.2.1 htrgs.2.2 Y hu),
     hstatus, hendpoint, (fun k ↦ ρD k + ρE k), cRU, cRL, CfRL, cSU, cSL, CfSL,
     hρSumLimit, hcRU, hcRL, hCfRL, hcSU, hcSL, hCfSL,
     hRULimit, hRLLimit, hSULimit, hSLLimit, ?_⟩
   filter_upwards [hselect, hSharpAll, eventually_gt_atTop (0 : ℕ)] with k hkSelect hkSharp hkpos
-  obtain ⟨s, p, hp, hDensity, _, _, hEnergy, hNsq, hRU⟩ := hkSelect
+  obtain ⟨s, p, hp, hDensity, hEnergy, hNsq, hRU⟩ := hkSelect
   let r : Fin (X.rounds S.n) := ⟨2 * s.val + 1, by
     simp only [ScannerExponents.rounds, ← hyp.m_eq, Nat.mul_assoc]
     omega⟩
@@ -538,7 +527,7 @@ theorem scannerStatement (X : ScannerExponents) (R : ℕ) {J Δ CT : ℝ}
     · ring
   intro hsmallMarg
   obtain ⟨_, hSU, hSL⟩ :=
-    hkSharp ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hBnorm_le) ha.le).trans hsmallMarg) s p
+    hkSharp ((mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hB_le) ha.le).trans hsmallMarg) s p
   refine ⟨?_, ?_⟩
   · exact hSU.trans (_root_.add_le_add
       (sub_le_sub (_root_.add_le_add le_rfl hBudgetErrors.1) le_rfl) le_rfl)

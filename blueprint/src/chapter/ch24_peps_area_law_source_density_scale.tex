@@ -69,8 +69,11 @@ at the final scanner exponents.
     \label{thm:arealaw-source-density-final}
     \lean{TNLean.PEPS.AreaLaw.Scan.final_principalDensity_le_rpow_of_finalPrincipalDensityThreshold_le}
     \leanok
-    Fix $C\geq0$ and $C_\ell\in\mathbb R$. At the final scanner
-    parameters there is an integer threshold $N\geq2$ such that,
+    Fix $C\geq0$, $C_\ell\in\mathbb R$ and a rate $r$ satisfying
+    (\ref{eq:density_scale_margins}) at the final scanner parameters
+    $\ell=10^{-5}$, $\mu=1/4$, $\kappa=10^{-6}$, $\nu=10^{-3}$,
+    $e=2\cdot10^{-6}$ and $\omega=1/20000$. There is an integer
+    threshold $N\geq2$ such that,
     for every $n\geq N$ and every $1\leq W\leq n^{1/20000}$,
     the rounded scales in (\ref{eq:density_scale_scales})
     satisfy $K\geq1$ and
@@ -78,7 +81,7 @@ at the final scanner exponents.
         \frac{C}{n^{-1/1000}}
         \left(\frac{n^{2/1000000}}{m}
         +\left(\frac WK\right)^{1/4}(\log n)^{C_\ell}\right)
-         & \leq n^{-1/1000}.
+         & \leq n^{-r}.
         \label{eq:density_scale_final_bound}
     \end{align}
 \end{lemma}
@@ -86,11 +89,5 @@ at the final scanner exponents.
 \begin{proof}
     \leanok
     \uses{thm:arealaw-source-density-scale}
-    Exact rational arithmetic verifies (\ref{eq:density_scale_margins})
-    with $r=\nu$, the two gaps being $123999/500000$ and $37097/200000$, so Lemma~\ref{thm:arealaw-source-density-scale} with
-    $\kappa=1/1000000$ gives the bound.
+    This is Lemma~\ref{thm:arealaw-source-density-scale} at these parameters.
 \end{proof}
-
-The estimate concerns only the displayed principal density. To control
-a selected entropy defect, its comparison with this density and
-the decay of any additional terms must also be established.

@@ -309,7 +309,7 @@ estimate `eq:protocol-density`, `07-assembly.tex:33–41`. -/
 theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     {Ω : EuclideanSpace ℂ (Config (Qudits (SquareLatticeVertex L L) q))}
     {C_N C_K C_E : ℝ} {b k r : ℕ} (h : D.IsDistributionProtocol Ω C_N C_K C_E b k r)
-    (hC : 0 ≤ C_E) (hΩ : ‖Ω‖ = 1) {Gate : Type} {_ : DecidableEq Gate} (gates : Finset Gate)
+    (hΩ : ‖Ω‖ = 1) {Gate : Type} {_ : DecidableEq Gate} (gates : Finset Gate)
     (participants : Gate → Finset P) (root : Gate → P)
     (hroot : ∀ g ∈ gates, root g ∈ participants g) (Label : Gate → Type)
     [∀ g, Fintype (Label g)] (m : ℕ) (c : (g : Gate) → Label g → ℂ)
@@ -375,8 +375,12 @@ theorem exists_partyNetwork_of_contractedOperator (hL : 0 < L)
     refine (Matrix.traceNorm_add_le _ _).trans (add_le_add ?_ ?_)
     · rw [Matrix.traceNorm_reindex]
       exact herr
-    · exact h.traceNorm_physicalDensity_sub_le (Nat.one_le_iff_ne_zero.mpr hL.ne')
-        hC hΩ
+    · have hC : 0 ≤ C_E := by
+        obtain ⟨Ξ, hΞ, hlower, -⟩ := h.reference_changes
+        by_contra hneg
+        have := div_neg_of_neg_of_pos (not_le.mp hneg) (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)
+        linarith
+      exact h.traceNorm_physicalDensity_sub_le (Nat.one_le_iff_ne_zero.mpr hL.ne') hC hΩ
 
 end TNLean.PEPS.Approximation.DyadicProtocol
 
@@ -504,7 +508,7 @@ theorem dyadicOperatorNetworkAt_of_dyadicProtocolBoundsAt {q : ℕ} (hq : 2 ≤ 
     have := div_neg_of_neg_of_pos (not_le.mp hneg) (by positivity : (0 : ℝ) < (L : ℝ) ^ 57)
     linarith
   obtain ⟨Λ, _, _, N, hdeg, hsep, hdimN, hnorm⟩ :=
-    D.exists_partyNetwork_of_contractedOperator hL0 hD hC hΩ₁ _ _ _ _ _ _ _ T
+    D.exists_partyNetwork_of_contractedOperator hL0 hD hΩ₁ _ _ _ _ _ _ _ T
       (D.physicalDensity_toDistributedConstruction hL0) herr hdim hinc fun e j l hj hl ↦ by
         obtain ⟨g, hjg, hlg⟩ := hloc e j l hj hl
         obtain ⟨t, ht, g', hg'⟩ := D.exists_participants_toDistributedConstruction_circuit hL0 g

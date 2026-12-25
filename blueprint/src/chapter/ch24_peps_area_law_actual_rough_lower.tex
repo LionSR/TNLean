@@ -10,7 +10,6 @@ horizon together with the pre-charge histories before that horizon;
 writing $Q_{jg}$ and $Y_{jg}$ for the near and middle regions of terminal
 $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
 
-% The following three entries concern the arbitrary-weight auxiliary estimates.
 \begin{lemma}[Scanner-root rough lower estimate at arbitrary weight]
     \label{thm:actual_scan_rough_lower_weight}
     \lean{TNLean.PEPS.AreaLaw.Scan.CollarScan.exists_actualScan_rough_lower_norm_of_weight}
@@ -123,13 +122,13 @@ $j$ in band $g$ gives the far region $(Q_{jg}\cup Y_{jg})^c$.
 The weight-four statements below specialize $a=4/K$ and $W=4$ (with
 $0<a\leq1/2$ for $K\geq8$).
 
-\begin{definition}[The same-label rough lower remainder]
+\begin{definition}[The label defect]
     \label{def:actual_rough_lower_remainder}
     \lean{TensorPower.labelDimensionDefect,TensorPower.roughLowerRemainder}
     \leanok
     For a label sequence $\ell_k$ and $S'\in\mathbb R$, set
-    $\varepsilon_k=2|\log\dim\ell_k-kS'|$ in
-    (\ref{eq:actual_rough_weight_remainder}).
+    $\varepsilon_k=2|\log\dim\ell_k-kS'|$. The remainder at weight four is
+    $R_k^{(4/K)}$ of~(\ref{eq:actual_rough_weight_label_remainder}).
 \end{definition}
 
 \begin{lemma}[Label-defect entropy inequality]
@@ -144,23 +143,6 @@ $0<a\leq1/2$ for $K\geq8$).
     \uses{def:actual_rough_lower_remainder}
     Use $kS'-\log\dim\ell_k\leq|\log\dim\ell_k-kS'|$ in
     Definition~\ref{def:actual_rough_lower_remainder}.
-\end{proof}
-
-\begin{lemma}[Vanishing rough remainder and a common threshold]
-    \label{thm:actual_rough_lower_remainder_limit}
-    \lean{TensorPower.tendsto_roughLowerRemainder_of_label_dimension,
-        TensorPower.exists_roughLowerRemainder_threshold}
-    \leanok
-    If $\log\dim\ell_k-kS'=o(k)$, then $R_k\to0$ for each fixed $K,c,C_f$, so
-    for every $\epsilon_{\rm rep}>0$ there is $k_0$ (independent of the round
-    and interpolation parameter) with $R_k<\epsilon_{\rm rep}$ for all
-    $k\geq k_0$.
-\end{lemma}
-\begin{proof}
-    \leanok
-    \uses{thm:actual_rough_weight_remainder_limit,def:actual_rough_lower_remainder}
-    Specialize Lemma~\ref{thm:actual_rough_weight_remainder_limit} to
-    $a=4/K$.
 \end{proof}
 
 In the physical application, $E$ and $\psi$ are chosen with $\widetilde\Omega$

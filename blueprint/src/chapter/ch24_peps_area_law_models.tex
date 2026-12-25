@@ -191,8 +191,6 @@ state the two models separately following
     \end{align}
     % Source revision: openai/math@adc7f1241b42e322a6451854ab7e4b4c146bf78a,
     % build/sections/01-preliminaries.tex, sec:prelim, lines 10--25.
-    % This entry records regional-state identities only; it does not mark a
-    % source-labelled continuity, gap-equivalence, or area-law theorem complete.
 \end{lemma}
 \begin{proof}\leanok
     Since $|\Omega\rangle\langle\Omega|\ge0$ and $\operatorname{Tr}_{\Lambda\setminus A}$
@@ -468,16 +466,19 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \label{thm:square_interaction_support_relabel}
     \lean{TNLean.PEPS.Approximation.rectangleSupport_val_eq_nearestNeighborSupport}
     \leanok
-    \uses{thm:rectangular_domain_hamiltonian,thm:area_law_domain_identifications}
-    With any total order on $\Lambda=\{0,\ldots,L-1\}^2$, let $e$ map $v\mapsto\sigma(v)$
-    and $(v,w)\mapsto\{\sigma(v),\sigma(w)\}$, and let $D_j\subseteq\Lambda$ be
-    the singleton or two-endpoint support of $j$
-    \cite[Section~1]{OpenAI2026PolynomialPEPS}. Then $X_i=D_{e(i)}$ for every
-    $i\in\mathcal I_L$.
+    \uses{def:square_interaction_support,def:area_law_nearest_neighbor_support,thm:area_law_domain_identifications}
+    Let $\sigma$ be the coordinate bijection of
+    Lemma~\ref{thm:area_law_domain_identifications} from the open $L\times L$
+    square to $\Lambda=\{0,\ldots,L-1\}^2$. Let $e$ map a site $v$ to
+    $\sigma(v)$ and an edge $(v,w)$ to $\{\sigma(v),\sigma(w)\}$, and let
+    $D_j\subseteq\Lambda$ be the support of a site or edge $j$ of $\Lambda$
+    (Definition~\ref{def:area_law_nearest_neighbor_support}). Then
+    $\sigma(S_i)=D_{e(i)}$ for every $i\in\mathcal I_L$
+    \cite[Section~1]{OpenAI2026PolynomialPEPS}.
 \end{lemma}
 \begin{proof}\leanok
-    For $i=v$, $D_{e(v)}=\{\sigma(v)\}=\sigma(\{v\})=X_v$; for $i=(v,w)$,
-    $D_{e(v,w)}=\{\sigma(v),\sigma(w)\}=\sigma(\{v,w\})=X_{(v,w)}$.
+    For $i=v$, $D_{e(v)}=\{\sigma(v)\}=\sigma(S_v)$; for $i=(v,w)$,
+    $D_{e(v,w)}=\{\sigma(v),\sigma(w)\}=\sigma(S_{(v,w)})$.
 \end{proof}
 
 \begin{lemma}[The original nearest-neighbor interaction family]
@@ -485,28 +486,31 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \lean{ManyBody.SquareInteraction.exists_nearestNeighbor_terms}
     \leanok
     \uses{def:polynomial_peps_model,thm:rectangular_domain_hamiltonian,def:area_law_nearest_neighbor_support}
-    Let $H$ be an original square Hamiltonian with interaction bound $J\in\mathbb R$,
-    and index the sites and unordered nearest-neighbor edges of $\Lambda$ by
-    $\mathcal I$ with supports $D_j\subseteq\Lambda$. There exist operators
-    $(T_j)_{j\in\mathcal I}$ supported on $D_j$ satisfying
+    Let $H$ be a Hamiltonian of Definition~\ref{def:polynomial_peps_model} on the
+    open $L\times L$ square with interaction bound $J\in\mathbb R$, let
+    $\Lambda=\{0,\ldots,L-1\}^2$, and let $U$ be the unitary on configuration
+    spaces of Lemma~\ref{thm:rectangular_domain_hamiltonian}. Let $\mathcal I$ be
+    the set of sites and nearest-neighbor edges of $\Lambda$, with supports
+    $D_j\subseteq\Lambda$ (Definition~\ref{def:area_law_nearest_neighbor_support}).
+    There exist operators $T_j$ supported on $D_j$, $j\in\mathcal I$, satisfying
     \begin{align}
         T_j^*                    & =T_j,                    &
         \|T_j\|                  & \le J,                   &
-        \sum_{j\in\mathcal I}T_j & =H_{\mathrm{int}}.\notag
+        \sum_{j\in\mathcal I}T_j & =UHU^*.\notag
     \end{align}
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:square_interaction_support_relabel, thm:rectangular_domain_hamiltonian,
         thm:rectangular_hermitian_terms, thm:area_law_domain_identifications}
-    With the bijection $e:\mathcal I_L\to\mathcal I$, set
+    With the bijection $e:\mathcal I_L\to\mathcal I$ of Lemma~\ref{thm:square_interaction_support_relabel}, set
     $T_{e(i)}=U A_i^{\mathrm h}U^*$. By
-    Lemma~\ref{thm:square_interaction_support_relabel}, $D_{e(i)}=X_i$; by
+    the same lemma, $D_{e(i)}=\sigma(S_i)$; by
     Lemma~\ref{thm:rectangular_hermitian_terms}, $T_{e(i)}$ is Hermitian
     and supported on $D_{e(i)}$ with $\|T_{e(i)}\|\le J$; and by
     Lemma~\ref{thm:rectangular_hermitian_terms} and
     Lemma~\ref{thm:rectangular_domain_hamiltonian},
     $\sum_{j\in\mathcal I}T_j=U\bigl(\sum_{i\in\mathcal I_L}A_i^{\mathrm h}\bigr)U^*
-        =UHU^*=H_{\mathrm{int}}$.
+        =UHU^*$.
 \end{proof}
 
 \begin{lemma}[Single-crossing indices and crossing-term budget on the integer rectangle]
@@ -520,7 +524,7 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \begin{enumerate}
         \item If every nearest-neighbour edge of $\Lambda$ lies in the edge
               boundary of at most one $D_j$, then every on-site or
-              nearest-neighbour support is split by at most one $D_j$.
+              nearest-neighbour support $S_i\subseteq\Lambda$ of Definition~\ref{def:area_law_nearest_neighbor_support} is split by at most one $D_j$.
         \item For every $J\in\mathbb R$, the inner-configuration crossing
               budget satisfies
               \begin{align*}
@@ -559,8 +563,10 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
     \lean{TNLean.PEPS.Approximation.card_edgeBoundary_rectangle}
     \leanok
     \uses{thm:area_law_domain_identifications}
-    For every site subset $A$ of the original grid, the number of grid edges
-    with exactly one endpoint in $A$ equals $|\partial_\Lambda\sigma(A)|$.
+    Let $\sigma$ be the coordinate bijection from the open $L\times L$ square to
+    $\Lambda=\{0,\ldots,L-1\}^2$. For every set $A$ of sites of the square, the
+    number of its edges with exactly one endpoint in $A$ equals
+    $|\partial_\Lambda\sigma(A)|$.
 \end{lemma}
 \begin{proof}\leanok
     By Lemma~\ref{thm:area_law_domain_identifications}, $\sigma$ is a graph
@@ -946,7 +952,8 @@ whose total Hamiltonian is $H_{\mathrm{int}}=UHU^*$
 
 \begin{definition}[The two-family decomposition]
     \label{def:area_law_two_family_decomposition}
-    \lean{TNLean.PEPS.AreaLaw.TwoFamilyDecomposition}
+    \lean{TNLean.PEPS.AreaLaw.TwoFamilyDecomposition,
+        TNLean.PEPS.AreaLaw.HasTwoFamilyPartition}
     \leanok
     \uses{def:area_law_template,def:area_law_two_family_partition,thm:area_law_exponent_gaps}
     Fix $D_0,C_{\rm tpl}$. The two-family decomposition
@@ -1192,8 +1199,6 @@ The proof of Theorem~\ref{thm:openai_polynomial_peps} uses the results of
 \cite{OpenAI2026AreaLaw} listed in \cite[Appendix~A]{OpenAI2026PolynomialPEPS},
 all concerning the full-system one-copy ground vector $\Omega$ with no
 subregion gap assumption.
-% Proof status of each statement (proved or assumed) is tracked in
-% docs/formalization/openai-area-law-peps.md, not in displayed prose.
 
 \begin{remark}[Model, metric and entropy]
     \label{rem:peps_companion_model}
@@ -1206,7 +1211,6 @@ subregion gap assumption.
     and natural-logarithm von Neumann entropy (\ref{eq:area_law_regional_entropy}).
     Uniqueness of $\Omega$ up to phase follows from (\ref{eq:area_law_projector_gap})
     by Lemma~\ref{thm:area_law_ground_eigenspace}.
-    % Status: proved.
 \end{remark}
 
 \begin{remark}[The area law and its square-grid specialization]
@@ -1221,8 +1225,6 @@ subregion gap assumption.
     (\cite[Proposition~10.2]{OpenAI2026AreaLaw}), and
     Theorem~\ref{thm:area_law_two_family_decomposition}
     (\cite[Proposition~11.2]{OpenAI2026AreaLaw}).
-    % Status: the collar, amplification and two-family propositions are
-    % formalized, and so are the uniform area law and its square-grid passage.
     Replacing local terms by $A_i^{\mathrm h}$ preserves $H$
     (Lemma~\ref{thm:rectangular_hermitian_terms}), and
     Corollary~\ref{cor:rectangles} via
@@ -1231,7 +1233,6 @@ subregion gap assumption.
     Theorem~\ref{thm:openai_square_area_law}
     (\cite[Proposition~2.1]{OpenAI2026PolynomialPEPS}) with
     $C_A(q,J,\Delta)=C(q,1,J,\Delta)$.
-    % Status: Proposition 2.1 is formalized through the uniform area law.
 \end{remark}
 
 \begin{remark}[Positive replacement]
@@ -1244,7 +1245,6 @@ subregion gap assumption.
     Lemma~\ref{thm:al_lattice_counts}) satisfying $k_i\Omega=0$,
     $\sum_ik_i\ge c_*^{-1}(H-E_0I)\ge(\Delta/c_*)(I-|\Omega\rangle\langle\Omega|)$,
     and $\|k_i-\mathbb E_{N_r(a_i)}k_i\|\le Ce^{-cr^\alpha}$ for all $r\ge0$.
-    % Status: proved.
 \end{remark}
 
 \begin{remark}[Templates and the sublinear collar bound]
@@ -1255,12 +1255,10 @@ subregion gap assumption.
     \cite{gap:oai26_nondegenerate_templates}, and
     Definition~\ref{def:area_law_collar_bound} states
     \cite[Proposition~9.6]{OpenAI2026AreaLaw} at $\varepsilon=10^{-5}$.
-    % Status: Proposition 9.6 is proved by thm:area_law_sublinear_collar.
     For $C_{\rm tpl}\ge24$ and $D_0\ge1$, Lemma~\ref{thm:area_law_collar_cut_bounds}
     and Lemma~\ref{thm:area_law_collar_bound_of_information} reduce the
     collar bound to $I_\Omega(X:\Gamma\setminus S_0)\le Cn^{1-\varepsilon}$,
     which is proved in Lemma~\ref{thm:area_law_sublinear_collar}.
-    % Status: all assertions of Proposition 9.6 are proved.
 \end{remark}
 
 \begin{remark}[Amplification]
@@ -1284,7 +1282,6 @@ subregion gap assumption.
     two-family partition $A=D\mathbin{\dot\cup}\bigsqcup_iX_i$, the bounds
     $I(X_i:A^c\cup\bigcup_{j<i,\,f_j=f_i}X_j)\le\delta_i$ imply
     $S(A)\le S(D)+\frac12\sum_i\delta_i$.
-    % Status: proved.
 \end{remark}
 
 \begin{remark}[Two families with separated birth templates]
@@ -1305,62 +1302,48 @@ subregion gap assumption.
     conditioning, yielding Lemma~\ref{thm:peps_cell_conditional_information_from_gap}.
 \end{remark}
 
-\begin{lemma}[Sublinear information across a template collar]
-    \label{thm:area_law_sublinear_collar}
-    \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real}
-    \leanok
-    \uses{def:area_law_collar_bound}
-    In~\cite[Proposition~9.6]{OpenAI2026AreaLaw}, fix integers $q\geq1$,
-    $R\ge0$, reals $J\geq0$, $\Delta>0$, $D_0>2R+10$, and
-    $C_{\mathrm{tpl}}\geq24$. There exist $C\in\mathbb R$ and $N\in\mathbb N$
-    such that for every finite induced domain $\Lambda$, admissible Hamiltonian
-    $H$ with parameters $(q,R,J)$, unit ground vector $\Omega$ with gap
-    $\Delta$, cut $A\subseteq\Lambda$ with cut endpoints $Z$, and template $T$
-    with parameters $(C_{\mathrm{tpl}},n,s_0)$ satisfying $n\geq N$,
-    $\operatorname{dist}_\infty(T,Z)>4D_0s_0$, and
-    $L=\lfloor n^{1-1/100000}\rfloor\leq s_0$, setting $X=A\cap T$ and
-    $S_0=A\cap T_L$ gives
-    \begin{align}
-        I_\Omega(X:\Lambda\setminus S_0)                                                   & \leq Cn^{1-1/100000}, &
-        |S_0|                                                                              & \leq Cn^2,            &
-        |\partial_\Lambda X|,\,|\partial_\Lambda S_0|,\,|\partial_\Lambda(S_0\setminus X)| & \le Cn.\notag
-    \end{align}
-\end{lemma}
-\begin{proof}\leanok
-    \uses{thm:arealaw-physical-box-fixed-exponent,thm:arealaw-box-clearance-comparison,thm:template-final-information,thm:area_law_collar_bound_of_information}
-    With $d=2R+10$ and $e_*=2\cdot10^{-6}$,
-    Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at clearance $d+1$
-    gives $C_b>0$, and Lemma~\ref{thm:arealaw-box-clearance-comparison} gives
-    \begin{align}
-        F_{\mathrm{box},d}(r)
-         & \leq (4C_b+4\log q+1)r^{1+e_*}\qquad(r\ge1).\notag
-    \end{align}
-    Since $D_0>d$, Theorem~\ref{thm:template-final-information} at clearance
-    $d$ supplies $C_m>0$ and $N$ with
-    $2I_\Omega(X:\Lambda\setminus S_0)\leq C_m n^{1-1/100000}$ for $n\ge N$, and
-    Lemma~\ref{thm:area_law_collar_bound_of_information} gives the remaining
-    bounds with $C=\max(C_m/2,10)$.
-\end{proof}
-
 \begin{lemma}[Sublinear collar bound at explicit constants]
     \label{thm:area_law_sublinear_collar_explicit}
     \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real_explicit}
     \leanok
     \uses{def:area_law_collar_bound}
-    Fix $q,R,J,\Delta,D_0,C_{\mathrm{tpl}}$ as in
-    Lemma~\ref{thm:area_law_sublinear_collar}. With
-    $C_{\rm box}$ the safe-box constant of
+    Fix integers $q\geq1$, $R\ge0$ and reals $J\geq0$, $\Delta>0$, $D_0>2R+10$,
+    $C_{\mathrm{tpl}}\geq24$. Let $C_{\rm box}$ be the safe-box constant of
     Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at truncation factor
-    $2$ and the transport constants~(\ref{eq:area_law_transport_explicit_values}), the conclusions of Lemma~\ref{thm:area_law_sublinear_collar} hold
-    with the collar constant $C_1$ and threshold $N_1$ at $C_{\rm box}$ and
-    truncation factor $10$.
+    $2$ and the transport constants~(\ref{eq:area_law_transport_explicit_values}).
+    The sublinear collar bound of Definition~\ref{def:area_law_collar_bound}
+    holds with the collar constant $C_1$ and threshold $N_1$ at $C_{\rm box}$
+    and truncation factor $10$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:arealaw-physical-box-fixed-exponent,thm:arealaw-box-clearance-comparison,thm:template-final-information,thm:area_law_collar_bound_of_information}
-    Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} yields
-    $F_{\mathrm{box},2R+11}(r)\leq C_{\rm box}r^{1+e_*}$ for all $r\geq1$ with
-    $C_{\rm box}\geq0$; applying Lemma~\ref{thm:arealaw-box-clearance-comparison},
-    Theorem~\ref{thm:template-final-information}, and
-    Lemma~\ref{thm:area_law_collar_bound_of_information} at truncation factor
-    $10$ gives $(C_1,N_1)$.
+    With $d=2R+10$ and $e_*=2\cdot10^{-6}$,
+    Theorem~\ref{thm:arealaw-physical-box-fixed-exponent} at clearance $d+1$
+    gives $C_{\rm box}\ge0$ with $F_{\mathrm{box},d+1}(r)\le C_{\rm box}r^{1+e_*}$
+    for $r\ge1$, and Lemma~\ref{thm:arealaw-box-clearance-comparison} gives
+    \begin{align}
+        F_{\mathrm{box},d}(r)
+         & \leq (4C_{\rm box}+4\log q+1)r^{1+e_*}\qquad(r\ge1).\notag
+    \end{align}
+    Since $D_0>d$, Theorem~\ref{thm:template-final-information} at clearance
+    $d$ and truncation factor $10$ supplies $C_m>0$ and $N_1$ with
+    $2I_\Omega(X:\Lambda\setminus S_0)\leq C_m n^{1-1/100000}$ for $n\ge N_1$, and
+    Lemma~\ref{thm:area_law_collar_bound_of_information} gives the remaining
+    bounds with $C_1=\max(C_m/2,10)$.
+\end{proof}
+
+\begin{lemma}[Sublinear information across a template collar]
+    \label{thm:area_law_sublinear_collar}
+    \lean{TNLean.PEPS.AreaLaw.sublinearCollarBound_real}
+    \leanok
+    \uses{def:area_law_collar_bound}
+    For integers $q\geq1$, $R\ge0$ and reals $J\geq0$, $\Delta>0$, $D_0>2R+10$,
+    $C_{\mathrm{tpl}}\geq24$, the sublinear collar bound of
+    Definition~\ref{def:area_law_collar_bound} holds
+    \cite[Proposition~9.6]{OpenAI2026AreaLaw}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:area_law_sublinear_collar_explicit}
+    Lemma~\ref{thm:area_law_sublinear_collar_explicit} gives the constant and the
+    threshold.
 \end{proof}

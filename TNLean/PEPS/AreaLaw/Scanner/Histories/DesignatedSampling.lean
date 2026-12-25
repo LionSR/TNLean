@@ -7,7 +7,6 @@ module
 
 public import QICLean.ManyBody.Hamiltonian.Constraint.CrossingBudget
 public import TNLean.PEPS.AreaLaw.Scanner.Histories.GoodSampling
-import TNLean.PEPS.AreaLaw.Collar.FillCoverage
 
 /-!
 # Actual sampling of the truncated designated supports
@@ -39,57 +38,57 @@ namespace CollarScan
 
 variable (S : CollarScan V I)
 
-/-- The actual compact set used for truncation: the chosen color through depth `L`. -/
-def truncationSet (L : ℕ) : Finset V := S.A.filter fun x ↦ S.depth x ≤ L
-
-/-- The actual old middle is contained in the original compact truncation set. -/
-theorem middle_subset_truncationSet {k L : ℕ} (h : History S.K S.m S.M k)
-    (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) :
-    middle (S.oldChargeState h g) ⊆ S.truncationSet L := by
-  intro x hx
-  have hn := (Finset.mem_filter.mp hx).2
-  have hA := (initial_middle_depth S.A S.depth _ _
-    (S.oldChargeState_initial_none h g x hn) false).1
-  exact Finset.mem_filter.mpr ⟨hA,
-    (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds h g hL x hn)).2⟩
+namespace IsBandStatus
 
 omit [Fintype I] [LinearOrder I] in
-/-- A designated support meeting a receiving side and the middle of a partition
-whose middle lies in the truncation set is the actual base-radius ball, including
-the variable-radius truncation case. Source: `08-scanner.tex`, lines 225–233. -/
-theorem designatedSupport_eq_ball_of_incidence [Finite I] (σ : PhysicalPartition V) {L : ℕ}
-    (side : Bool) (i : I) (hsub : middle σ ⊆ S.truncationSet L)
+/-- A designated support not contained in one physical part of a status is the
+base-radius ball, including the variable-radius truncation case: it contains a
+site of the truncation set and a second site in another part, so it crosses the
+first site's singleton. Source: `08-scanner.tex`, lines 225–233. -/
+theorem designatedSupport_eq_ball_of_not_constant {S : CollarScan V I} {g : Fin S.K}
+    {r : Fin S.m} {t L : ℕ} {σ : PhysicalPartition V} (hσ : S.IsBandStatus g r t σ)
+    (hL : 8 * S.K * S.m ≤ L) {i : I}
+    (hnc : ¬ ∃ part : Option Bool, ∀ x ∈
+      designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i), σ x = part) :
+    designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) = S.ball i := by
+  classical
+  have hex (part : Option Bool) :
+      ∃ x ∈ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i), σ x ≠ part := by
+    by_contra hh
+    push Not at hh
+    exact hnc ⟨part, hh⟩
+  obtain ⟨x, hxD, hx⟩ := hex (some true)
+  obtain ⟨y, hyD, hy⟩ := hex (σ x)
+  have hcross : () ∈ ManyBody.crossingTerms
+      (fun _ : Unit ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i)) {x} := by
+    refine ManyBody.mem_crossingTerms.mpr ⟨⟨x, hxD, by simp⟩, y, hyD, ?_⟩
+    simpa using (fun he : y = x ↦ hy (congrArg σ he))
+  exact (truncationRadius_eq_of_mem_crossingTerms
+    (Finset.singleton_subset_iff.mpr (hσ.mem_truncationSet hL hx))
+    hcross).2.2.trans (Finset.ext fun _ ↦ by simp [ball, ManyBody.mem_graphBall])
+
+omit [Fintype I] [LinearOrder I] in
+/-- Splitting designated supports, including the variable-radius truncation case,
+are exactly the base-radius balls that the actual charge lottery selects. -/
+theorem designatedSupport_eq_ball {S : CollarScan V I} {g : Fin S.K} {r : Fin S.m} {t L : ℕ}
+    {σ : PhysicalPartition V} (hσ : S.IsBandStatus g r t σ) (hL : 8 * S.K * S.m ≤ L)
+    {side : Bool} {i : I}
     (hsplit :
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
         receiving σ side).Nonempty ∧
       (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
         middle σ).Nonempty) :
     designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) = S.ball i := by
-  classical
-  cases nonempty_fintype I
-  have hcross : i ∈ ManyBody.crossingTerms
-      (fun j ↦ designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor j)) (middle σ) := by
-    obtain ⟨x, hx⟩ := hsplit.2
-    obtain ⟨y, hy⟩ := hsplit.1
-    refine ManyBody.mem_crossingTerms.mpr
-      ⟨⟨x, (Finset.mem_inter.mp hx).1, (Finset.mem_inter.mp hx).2⟩,
-        y, (Finset.mem_inter.mp hy).1, ?_⟩
-    have hs := (Finset.mem_filter.mp (Finset.mem_inter.mp hy).2).2
-    simp [middle, hs]
-  exact (truncationRadius_eq_of_mem_crossingTerms hsub hcross).2.2.trans
-    (Finset.ext fun _ ↦ by simp [ball, ManyBody.mem_graphBall])
+  refine hσ.designatedSupport_eq_ball_of_not_constant hL ?_
+  rintro ⟨part, hpart⟩
+  obtain ⟨⟨y, hy⟩, ⟨x, hx⟩⟩ := hsplit
+  obtain ⟨hyD, hy⟩ := Finset.mem_inter.mp hy
+  obtain ⟨hxD, hx⟩ := Finset.mem_inter.mp hx
+  have := (hpart y hyD).trans (hpart x hxD).symm
+  rw [(Finset.mem_filter.mp hy).2, (Finset.mem_filter.mp hx).2] at this
+  cases this
 
-/-- Splitting designated supports, including the variable-radius truncation case,
-are exactly the base-radius balls that the actual charge lottery selects. -/
-theorem designatedSupport_eq_ball_of_split {k L : ℕ} (h : History S.K S.m S.M k)
-    (g : Fin S.K) (side : Bool) (i : I) (hL : 8 * S.K * S.m ≤ L)
-    (hsplit :
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
-        receiving (S.oldChargeState h g) side).Nonempty ∧
-      (designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) ∩
-        middle (S.oldChargeState h g)).Nonempty) :
-    designatedSupport S.graph (S.truncationSet L) S.r₀ (S.anchor i) = S.ball i :=
-  S.designatedSupport_eq_ball_of_incidence _ side i (S.middle_subset_truncationSet h g hL) hsplit
+end IsBandStatus
 
 /-- Each splitting truncated designated support is sampled by the actual finite
 history with probability `1/(2M) ≥ c/(nD)`, and the extended history removes its
@@ -117,7 +116,7 @@ theorem good_designated_split_sampling_planeDomainGraph
       0 < 1 / (2 * (S.C₁ + 1)) ∧
       (1 / (2 * (S.C₁ + 1))) / ((S.n : ℝ) * S.D) ≤
         ∑ c : ChargeChoices S.K S.M, if c g = (side, slot) then chargeWeight c else 0 := by
-  have heq := S.designatedSupport_eq_ball_of_split h g side i hS.bands_le hsplit
+  have heq := (S.isBandStatus_oldChargeState h g).designatedSupport_eq_ball hS.bands_le hsplit
   simpa only [heq] using good_split_sampling_planeDomainGraph hT S hS h g side i hk
     hgood (by simpa only [heq] using hsplit)
 

@@ -2,13 +2,9 @@
 \label{sec:area_law_quarter_mesh}
 
 The numerical estimates used in the initial-star argument come from a
-common translated lattice. We record them before constructing
-the active boundaries; see \cite[Section~11]{OpenAI2026AreaLaw}.
+common translated lattice. See \cite[Section~11]{OpenAI2026AreaLaw}.
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 352--359.
-% These estimates concern actual marked points and allowed affine lines.
-% Local layer exclusion is included below; active fan interfaces and
-% isolated stars remain separate.
 
 \begin{lemma}[Nonadjacent layers avoid fine neighborhoods]
     \label{thm:area_law_local_layer_exclusion}
@@ -35,7 +31,7 @@ the active boundaries; see \cite[Section~11]{OpenAI2026AreaLaw}.
     \lean{TNLean.PEPS.AreaLaw.Geometry.dyadicLayer_nearby_indices}
     \leanok
     \uses{def:area_law_dyadic_layers,def:area_law_fine_belt_scales}
-    Under the same conditions on $C_0$ and $k$, if
+    Let $C_0\ge2$ and $k\ge50{,}000{,}000$. If
     $x\in\overline{D_k}$, $y\in\overline{D_h}$ and
     $\|x-y\|_\infty<10t_k$, then
     \begin{align}

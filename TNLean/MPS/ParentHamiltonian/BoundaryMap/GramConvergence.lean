@@ -135,7 +135,7 @@ omit [DecidableEq α] in
 /-- A primitive MPS tensor satisfies the quantitative geometric bound for convergence of
 its ground-space Gram operators to the reshuffled fixed-point projection. -/
 theorem groundSpaceGram_sub_fixedPointProj_norm_sq_le_geometric
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     ∃ C r : ℝ, 0 < C ∧ 0 < r ∧ r < 1 ∧ ∀ n, 1 ≤ n →
       ‖groundSpaceGram A n - Matrix.gramReshuffle
@@ -153,7 +153,7 @@ omit [DecidableEq α] in
 /-- The ground-space Gram operators of a primitive MPS tensor converge to the reshuffled
 fixed-point projection. -/
 theorem groundSpaceGram_tendsto_gramReshuffle_fixedPointProj
-    [NeZero D] {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
+    {A : MPTensor α (Fin D)} {ρ : Matrix (Fin D) (Fin D) ℂ}
     (hP : Kraus.HasComplementaryFixedPointGap A ρ) :
     Filter.Tendsto (fun n => groundSpaceGram A n) Filter.atTop
       (nhds (Matrix.gramReshuffle

@@ -17,7 +17,7 @@ import TNLean.MPS.CanonicalForm.Periodic.CyclicSectors.SectorLift
 This file builds the **sector → ambient-corner `Ω` lift** of arXiv:1708.00029,
 Appendix A (lines 1026--1062): the construction that turns the *sector* right
 inverse `Ω` — the one supplied by the normality input
-`exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical`, which recovers
+`exists_common_sectorDecompositionMaps_of_isNormal`, which recovers
 `Kraus.evalWord (blocks k) …` on the sector bond space `Fin (dim k)` — into the
 *ambient corner* right inverse that the contraction lemma
 `MPSTensor.cornerProd_contraction` needs, recovering `cornerProd P A k …` on the
@@ -168,7 +168,7 @@ Given:
 * a positive common word length `L` and a *sector* right inverse `Ω` recovering
   every sector word product, `∑_σ Ω k X σ • Kraus.evalWord (blocks k) (List.ofFn σ) = X`
   (the output of
-  `exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical`, eq:Omegauprop),
+  `exists_common_sectorDecompositionMaps_of_isNormal`, eq:Omegauprop),
 
 there is an *ambient corner* right inverse `Ω̂` over single-site words of length
 `m·L` recovering every corner-supported matrix:

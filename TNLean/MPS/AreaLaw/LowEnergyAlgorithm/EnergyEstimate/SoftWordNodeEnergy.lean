@@ -300,7 +300,7 @@ theorem exists_soft_word_node_energy_update_of_precision
     {L q l u v r ell D N : ℕ} {tau loss : ℝ}
     (hq : 0 < q) (hlu : l ≤ u) (huv : u ≤ v) (hvr : v ≤ r) (hrL : r ≤ L)
     (hleft : u - l ≤ 2 * ell) (hright : r - v ≤ 2 * ell)
-    (hell : 21 ≤ ell) (hD : 2 ≤ D) (hcount : 50 * ell ^ 2 ≤ D)
+    (hell : 21 ≤ ell) (hcount : 50 * ell ^ 2 ≤ D)
     (htau0 : 0 < tau) (htau : tau ≤ 1 / (1024 * ((D : ℝ) + 1)))
     (hloss0 : 0 < loss) (hloss : loss ≤ 1 / (100 * ((D : ℝ) + 1)))
     (Φ : ManyBody.BondInteraction L q)
@@ -338,7 +338,7 @@ theorem exists_soft_word_node_energy_update_of_precision
   obtain ⟨hrho0, hrho, eP, eM, xP, xM, hxP, hPxP, hPmin,
     hxM, hMxM, hMmin, hsoft⟩ :=
     exists_native_soft_word_compressed_energy_estimate_of_precision hq hlu huv hvr hrL
-      hleft hright hell hD hcount htau0 htau hloss0 hloss Φ h0 h1 T F
+      hleft hright hell hcount htau0 htau hloss0 hloss Φ h0 h1 T F
       (by with_reducible exact hdimT) (by with_reducible exact hGT) (by with_reducible exact hword)
   obtain ⟨eLeft, eMiddle, eRight, eParent, xLeft, xMiddle, xRight, xParent,
     hxLeft, hLeft, hLeftMin, hxMiddle, hMiddle, hMiddleMin,

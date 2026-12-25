@@ -30,9 +30,14 @@ Section~\ref{sec:app_wielandt_cumulative_support}.
     \label{def:mps_vector_spread_span}
     \lean{Kraus.vectorSpreadSpan}
     \leanok
-
-    For an MPS tensor $A$, its fixed-length vector span is the fixed-length
-    vector span of the underlying finite matrix family.
+    \uses{def:eval_word}
+    For an MPS tensor $A$, a vector $\varphi\in\C^D$ and a length $n$, the
+    \emph{fixed-length vector span} is
+    \begin{align}
+        H_n(A,\varphi)
+         & =\spn_{\C}\{A^w\varphi:|w|=n\}\subseteq\C^D.
+        \notag
+    \end{align}
 \end{definition}
 
 \subsection{Paper primitivity and indices}
@@ -245,9 +250,10 @@ $\E_K$ be its Kraus map.
 
 \begin{lemma}[A full word span spreads every vector]
     \label{thm:paper_primitive_of_full_kraus_rank}
-    \lean{MPSTensor.exists_vectorSpreadSpan_eq_top_of_isNormal}
+    \lean{MPSTensor.exists_vectorSpreadSpan_eq_top_of_isNormal,
+        Kraus.vectorSpreadSpan_eq_top_of_wordSpan_eq_top}
     \leanok
-    \uses{def:normal}
+    \uses{def:normal,def:mps_vector_spread_span}
     If $A$ is normal, so that $S_i(A)=\MN{D}$ for some positive $i$, then
     $H_i(A,\varphi)=\C^D$ for every $\varphi\neq0$.  No normalization is
     imposed on $A$.
@@ -398,8 +404,8 @@ $\E_K$ be its Kraus map.
     Following~\cite[Theorem~6.15]{Wolf2012Quantum}, let $D>0$ and suppose
     $\sum_i(A^i)^\dagger A^i=\Id$. If there is a positive $n$ for which
     $S_n(A)=\MN{D}$, then there is a unique positive definite density matrix
-    $\rho\in\MN{D}$ such that every fixed point of $\E_A$ is a scalar multiple
-    of $\rho$.
+    $\rho\in\MN{D}$ such that $\E_A(\rho)=\rho$ and every fixed point of
+    $\E_A$ is a scalar multiple of $\rho$.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -543,7 +549,7 @@ $\E_K$ be its Kraus map.
     \leanok
     \uses{def:cumulative_span,def:normal}
     Providing the cumulative-span estimate behind the sharp trace conclusion in
-    \cite[Lemma~1]{Sanz2010Quantum}, let $D>0$. If $A$ is normal, then
+    \cite[Lemma~1]{Sanz2010Quantum}, if $A$ is normal, then
     $T_{D^2-d'+1}(A)=\MN{D}$, where
     $d'=\dim S_1(A)=\krausrk(A)$.
 \end{lemma}
@@ -752,7 +758,7 @@ case are proved in Section~\ref{sec:app_wielandt_blocking_support}.
     Establishing the quantitative rank-one conclusion of
     \cite[Lemma~2(b)]{Sanz2010Quantum}, whose primitive channel is a normal
     tensor by Lemma~\ref{thm:wielandt_proposition_three}, let $A$ be a normal
-    MPS tensor with bond dimension $D\ge1$.
+    MPS tensor with bond dimension $D$.
     Suppose that a Kraus operator $A^{i_0}$ is non-invertible and that
     there exist a nonzero vector $\varphi\in\C^D$ and a nonzero scalar $\mu$
     such that $A^{i_0}\varphi=\mu\varphi$.

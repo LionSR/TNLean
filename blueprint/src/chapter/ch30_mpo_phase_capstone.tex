@@ -45,7 +45,7 @@ closed for arbitrary boundaries is on-site with vanishing anomaly
     Let $\{O_a\}_{a=0}^{r-1}$ be fixed operator tensors with exact biorthogonal
     fusion decompositions $(V^F,W^F)$, let $U\subseteq\R$ be open and
     preconnected, and let $\gamma\mapsto\{A_x(\gamma)\}_{x=0}^{s-1}$ be a
-    family of individually one-site injective, pairwise
+    family of individually normal, pairwise
     gauge-phase-inequivalent state blocks of fixed positive bond dimensions
     $D_x$ on $U$ admitting exact biorthogonal action decompositions
     $(V^A(\gamma),W^A(\gamma))$ with constant multiplicities $M_{a,x}^y$.
@@ -70,22 +70,10 @@ closed for arbitrary boundaries is on-site with vanishing anomaly
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:glm_boundary_action_l_exists, def:mpo_action_l_matrix_gauge_equiv}
-    For each $(a,x,y)$, applying Lemma~\cite[``A frame whose derivative stays in its span'']{QICLean2026Blueprint} to the frame
-    $\{V^A_{a,x,y,i}(\gamma)\}$ with biorthogonal dual
-    $\{W^A_{a,x,y,i}(\gamma)\}$ on the connected open set $U$ yields
-    $G_{a,x,y}\in\GL_{M_{a,x}^y}(\C)$ with
-    $V^A_{a,x,y,i}(\gamma)=\sum_{i'}(G_{a,x,y})_{i,i'}V^A_{a,x,y,i'}(\gamma_0)$.
-    Defining
-    $W^{\prime A}_{a,x,y,k}=\sum_{k'}(G_{a,x,y}^{-1})_{k',k}W^A_{a,x,y,k'}(\gamma_0)$
-    gives $V^A_{a,x,y,k_1}(\gamma)W^{\prime A}_{a,x,y,k_2}=\delta_{k_1k_2}\Id_{D_y}$.
-    Expanding the sequential analysis map at $\gamma$ via
-    Lemma~\ref{thm:glm_boundary_action_l_exists} (using the derived positive
-    simultaneous word span for the individually injective, pairwise
-    gauge-phase-inequivalent blocks $A(\gamma)$) and contracting with the
-    fusion-then-action synthesis map built from $W^{\prime A}$ isolates
-    $(L_\gamma)_{ab,xy,(z,i,j),(c,k,\mu)}$ on one side and evaluates the
-    multilinear sum~(\ref{eq:mpo_cap_l_regauge}) on the other.
+    \uses{thm:glm_l_path_invariance, def:mpo_action_l_matrix_gauge_equiv}
+    Theorem~\ref{thm:glm_l_path_invariance} gives invertible matrices with
+    (\ref{eq:mpo_cap_l_regauge}), which is the relation of
+    Definition~\ref{def:mpo_action_l_matrix_gauge_equiv}.
 \end{proof}
 
 \section{Exact closed-group fusion, associators, and stabilizer classification}
@@ -148,11 +136,12 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
     \leanok
     \uses{def:mpo_cap_exact_group_data,thm:glm_boundary_source_decomposition,thm:mposym_closed_fusion_onsite}
     Let $T=\bigoplus_{a=0}^{r-1}O_a$ be an arbitrary-boundary closed unweighted
-    block sum of individually injective, positive-dimensional, pairwise
+    block sum of individually normal, positive-dimensional, pairwise
     gauge-phase-inequivalent operator blocks labelled by a finite group $G$
     obeying $O^{(L)}_{e_G(g)}O^{(L)}_{e_G(h)}=O^{(L)}_{e_G(gh)}$ for all $L>0$.
     Then $O$ admits exact closed fusion data~(\ref{eq:mpo_cap_exact_closed_fusion}).
-    If in addition $O^{(L)}_{e_G(1)}=\Id$ for all $L>0$, then every block has
+    If in addition the blocks are injective and
+    $O^{(L)}_{e_G(1)}=\Id$ for all $L>0$, then every block has
     bond dimension $\chi_{e_G(g)}=1$, the group representation is on-site, and
     its anomaly class in $H^3(G,\C^\times)$ vanishes~\cite[lines~1211--1216 and Appendix~A]{GarreRubio2023MPOSym}.
 \end{theorem}
@@ -201,7 +190,7 @@ of Chapter~\ref{ch:mpu_cocycles_permuted_blocks}~\cite{gap:glm23_mpo_symmetric_m
               \end{align}
         \item If $T=\bigoplus_a O_a$ is arbitrary-boundary closed and
               compatible with $B=\bigoplus_x A_x$ (both unweighted sums of
-              injective, positive-dimensional, gauge-phase-inequivalent blocks
+              normal, positive-dimensional, gauge-phase-inequivalent blocks
               obeying the periodic group product and permutation laws), then
               exact closed fusion data and action reductions exist with
               $d_{23}L=\operatorname{const}(\omega)$, and $\omega$ restricts to

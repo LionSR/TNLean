@@ -13,7 +13,7 @@ import TNLean.MPS.FundamentalTheorem.Refinement.QuarticRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.LowDimWordExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.QuinticCompressedExpansion
 import TNLean.MPS.FundamentalTheorem.Refinement.DivisibleOfRefinable
-import TNLean.MPS.FundamentalTheorem.Refinement.QuarticCompressedExpansion
+import TNLean.MPS.FundamentalTheorem.Refinement.QutritRootRank
 import TNLean.MPS.FundamentalTheorem.Refinement.RectRankThreeCompression
 import TNLean.MPS.FundamentalTheorem.Refinement.RootChannelRankRefinement
 import TNLean.MPS.FundamentalTheorem.Refinement.RootIrreducibility
@@ -239,7 +239,6 @@ theorem choiRank_le_pow_of_irreducible_blockDecomp_le_five_rank_le_three
     (hBlock : ∀ k, dim k ≤ 4 ∨
       ∀ M ∈ Kraus.wordSpan (blocks k) 1, finrank ℂ (range M.mulVecLin) ≤ 3)
     (hiso : ∀ k, (V k)ᴴ * V k = 1) (hsum : ∑ k, V k * (V k)ᴴ = 1)
-    (horth : ∀ k l, k ≠ l → (V k)ᴴ * V l = 0)
     (hint : ∀ k i, K i * V k = V k * blocks k i) {p : ℕ} (hp : 0 < p) :
     choiRank (Kraus.mapLM K) ≤ choiRank ((Kraus.mapLM K) ^ p) :=
   choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V (fun k => by
@@ -248,7 +247,7 @@ theorem choiRank_le_pow_of_irreducible_blockDecomp_le_five_rank_le_three
         (isIrreducible_wordSpan_one (blocks k) (hirr k))
     · exact Matrix.hasWordExpansion_of_irreducible_rank_le_three_le_five (hle5 k) _
         (isIrreducible_wordSpan_one (blocks k) (hirr k)) hRk3)
-    hiso hsum horth hint hp
+    hiso hsum hint hp
 
 end Channel
 

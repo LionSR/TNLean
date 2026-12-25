@@ -669,9 +669,9 @@ Appendix A lines 1023--1117:
   (eq:result and lines 1110--1117), giving A^i = e^{iξ} U B^i U†.
 
 The cyclic offset `q` records the fixed displacement between matched sector orbits:
-`hBlockMatch` pairs sector `u` of `A` with sector `u + q` of `B`. The hypothesis
-`hNondeg` rules out zero-dimensional sectors, for which the sector match and its
-contraction data would be vacuous. Finally, `hA_lc` and `hB_lc` normalize the original
+`hBlockMatch` pairs sector `u` of `A` with sector `u + q` of `B`. Every sector
+is nonempty and left-canonical, by `IsCyclicSectorDecomp.dim_ne_zero` and
+`IsCyclicSectorDecomp.isLeftCanonical_blocks`. Finally, `hA_lc` and `hB_lc` normalize the original
 tensors; comparing the resulting norm identities is what forces the gauge phases
 produced by the contraction to have unit modulus.
 
@@ -699,12 +699,6 @@ lemma sectorTensor_proportional_of_blockedMatch
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimA k)))
     (blocksB :
       (k : Fin m) → MPTensor (Fin m → α) (Fin (dimB k)))
-    (hA_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksA k i)ᴴ * blocksA k i = 1)
-    (hB_blocks_lc :
-      ∀ k, ∑ i : (Fin m → α),
-        (blocksB k i)ᴴ * blocksB k i = 1)
     {PA PB : Fin m → MatrixAlg D}
     {φA : (k : Fin m) →
       Matrix (Fin (dimA k)) (Fin (dimA k)) ℂ ≃ₗ[ℂ] cornerSubmodule (PA k)}
@@ -724,16 +718,23 @@ lemma sectorTensor_proportional_of_blockedMatch
             (fun n ↦ MPTensor (Fin m → α) (Fin n)) hdim)
             (blocksA u))
           (blocksB (u + q)))
-    (hNondeg : ∀ u, dimA u ≠ 0)
     (hNormal : ∀ u, Kraus.IsNormal (blocksA u)) :
     ∃ (ξ : ℂ) (Uglob : MatrixAlg D),
       ‖ξ‖ = 1 ∧
       Uglob * Uglobᴴ = 1 ∧
       Uglobᴴ * Uglob = 1 ∧
       ∀ i, A i = ξ • (Uglob * B i * Uglobᴴ) := by
+  rcases Nat.eq_zero_or_pos D with rfl | hD
+  · exact ⟨1, 1, by simp, Subsingleton.elim _ _, Subsingleton.elim _ _,
+      fun _ ↦ Subsingleton.elim _ _⟩
+  have : NeZero D := ⟨hD.ne'⟩
+  have hA_blocks_lc :=
+    IsCyclicSectorDecomp.isLeftCanonical_blocks hA_lc ⟨PA, φA, hA_cyclic⟩
+  have hB_blocks_lc :=
+    IsCyclicSectorDecomp.isLeftCanonical_blocks hB_lc ⟨PB, φB, hB_cyclic⟩
+  have hNondeg := IsCyclicSectorDecomp.dim_ne_zero ⟨PA, φA, hA_cyclic⟩
   obtain ⟨L, hL_pos, Ω, hΩ⟩ :=
-    exists_common_sectorDecompositionMaps_of_isNormal_leftCanonical
-      blocksA hA_blocks_lc hNondeg hNormal
+    exists_common_sectorDecompositionMaps_of_isNormal blocksA hNormal
   rcases hA_cyclic with
     ⟨hPA_proj, hPA_sum, hPA_shift, _, _, _, hφA_mul, hφA_star⟩
   rcases hB_cyclic with

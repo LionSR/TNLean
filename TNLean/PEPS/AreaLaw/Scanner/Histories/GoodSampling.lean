@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import TNLean.PEPS.AreaLaw.Scanner.Histories.ActualHistory
+public import TNLean.PEPS.AreaLaw.Scanner.Histories.BandStatus
 public import QICLean.ManyBody.Sites.Dyadic.CellCounting
 import TNLean.PEPS.AreaLaw.Scanner.Histories.BandMargins
 import TNLean.PEPS.AreaLaw.Collar.FillCoverage
@@ -272,46 +272,19 @@ theorem selected_split_sampling {k : ℕ} (h : History S.K S.m S.M k)
   · rw [hprob]
     exact hbound.2
 
-omit [Fintype V] [Fintype I] [LinearOrder I] in
-/-- Every site of an original band middle has positive physical depth at most `L`.
-The estimate follows from the original band cutoffs. -/
-theorem initialPartition_depth_bounds {k L : ℕ} (h : History S.K S.m S.M k)
-    (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) (x : V)
-    (hx : initialPartition S.A S.depth (S.lower g (h.1 g)) (S.upper g (h.1 g)) x = none) :
-    S.depth x ∈ Finset.Icc (1 : ℤ) L := by
-  have hlo := (initial_middle_depth S.A S.depth _ _ hx false).2
-  have hhi := (initial_middle_depth S.A S.depth _ _ hx true).2
-  have hoffset := (h.1 g).isLt
-  have hupper : 8 * g.val * S.m + 5 * S.m + (h.1 g).val ≤ L := by
-    calc
-      _ ≤ 8 * g.val * S.m + 8 * S.m := by omega
-      _ = 8 * (g.val + 1) * S.m := by ring
-      _ ≤ 8 * S.K * S.m := Nat.mul_le_mul_right S.m (Nat.mul_le_mul_left 8 g.isLt)
-      _ ≤ L := hL
-  simp only [initialFront, orientedDepth, Bool.false_eq_true, ↓reduceIte, lower, upper] at *
-  rw [Finset.mem_Icc]
-  constructor <;> omega
-
-/-- Every site in the actual old middle has positive physical depth at most `L`,
-even after arbitrary charges. -/
-theorem oldChargeState_depth_bounds {k L : ℕ} (h : History S.K S.m S.M k)
-    (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) (x : V)
-    (hx : S.oldChargeState h g x = none) : S.depth x ∈ Finset.Icc (1 : ℤ) L :=
-  S.initialPartition_depth_bounds h g hL x (S.oldChargeState_initial_none h g x hx)
-
-/-- A charge ball meeting the actual old middle of a band lies in `A`.
+omit [Fintype I] [LinearOrder I] in
+/-- A charge ball meeting the middle of a status lies in `A`.
 Source: `08-scanner.tex`, lines 225–233. -/
-theorem ball_subset_of_oldChargeState_middle_planeDomainGraph {Λ T : Finset (ℤ × ℤ)}
-    (hT : T.Nonempty) (S : CollarScan ↥Λ I) (hgraph : S.graph = planeDomainGraph Λ)
-    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {k L : ℕ}
+theorem IsBandStatus.ball_subset {Λ T : Finset (ℤ × ℤ)} (hT : T.Nonempty)
+    {S : CollarScan ↥Λ I} (hgraph : S.graph = planeDomainGraph Λ)
+    (hdepth : S.depth = fun x ↦ ambientDepth T hT x.val) {L : ℕ}
     (hclear : ∀ t ∈ T, ∀ z ∈ ManyBody.boundaryEndpoints Λ S.A,
       ((2 * L + 10 * S.r₀ : ℕ) : ℤ) < (supDist t z : ℤ))
-    (h : History S.K S.m S.M k) (g : Fin S.K) (hL : 8 * S.K * S.m ≤ L) (i : I)
-    (hsplit : (S.ball i ∩ middle (S.oldChargeState h g)).Nonempty) : S.ball i ⊆ S.A :=
+    {g : Fin S.K} {r : Fin S.m} {t : ℕ} {σ : PhysicalPartition ↥Λ}
+    (hσ : S.IsBandStatus g r t σ) (hL : 8 * S.K * S.m ≤ L) {i : I}
+    (hsplit : (S.ball i ∩ middle σ).Nonempty) : S.ball i ⊆ S.A :=
   ball_subset_of_middle_planeDomainGraph hT S hgraph hdepth hclear _ i
-    (fun x hx ↦ ⟨(initial_middle_depth S.A S.depth _ _
-      (S.oldChargeState_initial_none h g x hx) false).1,
-      (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds h g hL x hx)).2⟩) hsplit
+    (fun x hx ↦ Finset.mem_filter.mp (hσ.mem_truncationSet hL (x := x) (by simp [hx]))) hsplit
 
 open Classical in
 /-- The scanner lives on the plane domain with the ambient target depth, its scales satisfy
@@ -377,12 +350,12 @@ theorem good_split_sampling_planeDomainGraph {Λ T : Finset (ℤ × ℤ)} (hT : 
       (Finset.univ.filter fun x ↦ S.depth x = t).card ≤ S.n := by
     simpa only [depthRow, Finset.length_toList] using
       depthRow_length_le_of_ambientRows hT hdepth hrows ht
-  have hball := ball_subset_of_oldChargeState_middle_planeDomainGraph hT S hgraph hdepth hclear
-    h g hL i hsplit.2
+  have hσ := S.isBandStatus_oldChargeState h g
+  have hball := hσ.ball_subset hT hgraph hdepth hclear hL hsplit.2
   have hanchor := S.good_split_anchor_bounds h g side i (by omega) hr hgood hball
     (fun x hx ↦ by
       simpa only [depthRow, Finset.length_toList] using
-        hrow (S.depth x) (S.oldChargeState_depth_bounds h g hL x hx))
+        hrow (S.depth x) (hσ.depth_bounds hL hx))
     (S.abs_depth_sub_anchor_le_planeDomainGraph_of_mem_ball hT hgraph hdepth i)
     hsplit
   obtain ⟨slot, hs, hu⟩ := S.existsUnique_selected_of_bounds h g side i hn (by omega) hk

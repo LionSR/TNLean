@@ -417,21 +417,9 @@ private lemma isMPOIntertwiningEmbedding_blockFin3Perm {G : Type} [Group G] {d :
       simp [block3Equiv]
     rw [hL, hEq, ← hR, ← hR2]; ext a b; rfl
 
-private lemma ker_sub_eq_groundSpace {n : Type*} [Fintype n] [DecidableEq n]
-    (H : Matrix n n ℂ) (E : ℝ) :
-    LinearMap.ker (Matrix.toEuclideanLin (H - (E : ℂ) • 1)) = ManyBody.groundSpace H E := by
-  ext ψ; rw [LinearMap.mem_ker, ManyBody.mem_groundSpace_iff, map_sub,
-    LinearEquiv.map_smul, LinearMap.sub_apply, LinearMap.smul_apply, Matrix.toLpLin_one,
-    LinearMap.id_apply, sub_eq_zero]
-
 private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     {h : MPOTensor.ChainOperator m 2} {A : MPSTensor m D} {B : MPSTensor (m ^ 3) D'}
-    (hLine : ∀ (N : ℕ) (_ : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩; ∃ E : ℝ,
-      (E : ℂ) ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian ∧
-      (∀ z ∈ spectrum ℂ (Interaction.translationInvariant N h).hamiltonian, E ≤ z.re) ∧
-      LinearMap.ker (Matrix.toEuclideanLin
-        ((Interaction.translationInvariant N h).hamiltonian - (E : ℂ) • 1)) =
-        Submodule.span ℂ {(WithLp.linearEquiv 2 ℂ ((Fin N → Fin m) → ℂ)).symm (mpv A)})
+    (hLine : IsUniqueGroundLine h A)
     (hB : ∀ (N : ℕ) [NeZero N] (_ : 2 ≤ N), haveI : NeZero (N * 3) := ⟨by omega⟩;
       Submodule.span ℂ {(mpv B : (Fin N → Fin (m ^ 3)) → ℂ)} =
         Submodule.span ℂ {fun σ ↦
@@ -474,22 +462,22 @@ private lemma uniqueGroundLine_edgeConj3 {m D D' : ℕ} (ed : EdgeMPUData m)
     have hle := hEmin ((3 : ℂ) * z) hz
     have hre : ((3 : ℂ) * z).re = 3 * z.re := by simp
     linarith
-  · rw [ker_sub_eq_groundSpace, hHam,
-      ManyBody.groundSpace_smul (by norm_num : (1 / 3 : ℝ) ≠ 0)]
-    rw [ker_sub_eq_groundSpace] at hker
+  · rw [hHam, ManyBody.groundSpace_smul (by norm_num : (1 / 3 : ℝ) ≠ 0)]
     have h1 := ManyBody.groundSpace_unitary_conj_eq_span hU hker
     have h2 := ManyBody.groundSpace_submatrix_eq_span e h1
     rw [h2]
     have hvec : LinearIsometryEquiv.piLpCongrLeft 2 ℂ ℂ e.symm
-        (Matrix.toEuclideanLin U ((WithLp.linearEquiv 2 ℂ _).symm (mpv A))) =
+        (Matrix.toEuclideanLin U (mpvState A (N * 3))) =
         (WithLp.linearEquiv 2 ℂ _).symm (fun σ ↦ (U *ᵥ mpv A) (e σ)) := by
       apply WithLp.ofLp_injective 2; funext σ
-      simp [LinearIsometryEquiv.piLpCongrLeft_apply, Matrix.toLpLin_apply]
+      simp only [LinearIsometryEquiv.piLpCongrLeft_apply, Matrix.toLpLin_apply]
+      rfl
     rw [hvec]
     have hmap := congrArg
       (Submodule.map (WithLp.linearEquiv 2 ℂ ((Fin N → Fin (m ^ 3)) → ℂ)).symm.toLinearMap)
       (hB N h2N).symm
-    simpa only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] using hmap
+    simp only [Submodule.map_span, Set.image_singleton, LinearEquiv.coe_toLinearMap] at hmap
+    exact hmap
 
 private lemma mpo_edgeMPU_eq_sum_piKronecker {d M : ℕ} [NeZero M]
     (Q₀ Q₁ Φ : Matrix (Fin d) (Fin d) ℂ) :
@@ -803,36 +791,8 @@ theorem IsSameCombinedSymmetryPointwiseMPSPhase.of_simps_H2π_eq
       physicalMatrix P₂ * sptKron (sptGauge σ₂' g) :=
     MPSTensor.physicalMatrix_mul_eq_sptKron_of_unitary_covariance P₂ (U₀ g) (sptGauge σ₂' g)
       (hσ₂'_unit g⁻¹) (hCovP₂' g)
-  let Lpath := MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath
-    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁
-  let Mpath := MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath
-    σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀
-  let Rpath := MPSTensor.commonPhysicalRightPolarExactMPSGroundPath
-    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂'
-  have hLM : HEq (Lpath.tensor 0) (Mpath.tensor 0) := heq_of_eq
-    ((MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁).trans
-      (MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀).symm)
-  have hMR : HEq (Mpath.tensor 1) (Rpath.tensor 0) := heq_of_eq
-    ((MPSTensor.commonPhysicalCanonicalFixedPointExactMPSGroundPath_tensor_one
-        σ₁ σ₂' hDB₁ hDB₂ hσ₁_unit hσ₂'_unit U₀ U₀).trans
-      (MPSTensor.commonPhysicalRightPolarExactMPSGroundPath_tensor_zero
-        σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂').symm)
-  have hQ₀_P : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ P₁) := by
-    have h0 : Q.tensor 0 = Lpath.tensor 1 :=
-      eq_of_heq (MPSTensor.ExactMPSGroundPath.reverseTransTrans_tensor_zero Lpath Mpath Rpath
-        rfl rfl hLM hMR)
-    rw [h0]
-    exact MPSTensor.commonPhysicalLeftPolarExactMPSGroundPath_samePositiveMpvRay_one σ₁ σ₂'
-      hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj hCovP₁
-  have hQ₁_P : SamePositiveMpvRay (Q.tensor 1) (rotatePhysical E₂ P₂) := by
-    have h1 : Q.tensor 1 = Rpath.tensor 1 :=
-      eq_of_heq (MPSTensor.ExactMPSGroundPath.reverseTransTrans_tensor_one Lpath Mpath Rpath
-        rfl rfl hLM hMR)
-    rw [h1]
-    exact MPSTensor.commonPhysicalRightPolarExactMPSGroundPath_samePositiveMpvRay_one σ₁ σ₂'
-      hσ₁_unit hσ₂'_unit U₀ U₀ P₂ hP₂_inj hCovP₂'
+  obtain ⟨hQ₀_P, hQ₁_P⟩ := MPSTensor.commonPhysicalInjectiveExactMPSGroundPath_samePositiveMpvRay
+    σ₁ σ₂' hσ₁_unit hσ₂'_unit U₀ U₀ P₁ hP₁_inj P₂ hP₂_inj hCovP₁ hCovP₂'
   have hRay₀ : SamePositiveMpvRay (Q.tensor 0) (rotatePhysical E₁ (tensorBlockFin B₁ L₀)) :=
     hQ₀_P.trans (MPSTensor.samePositiveMpvRay_of_smul_gaugeEquiv c₁ hc₁
       (by simpa only [MPSTensor.rotatePhysical_smul] using hG₁.rotatePhysical E₁)).symm

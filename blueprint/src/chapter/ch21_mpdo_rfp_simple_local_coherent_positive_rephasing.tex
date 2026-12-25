@@ -46,14 +46,16 @@
     \label{def:finite_kronecker_product}
     \lean{Matrix.piKronecker}
     \leanok
-    For square matrices $A_n$ indexed by $n=0,\ldots,N-1$, possibly with
-    different index types, their finite Kronecker product is the matrix with
+    For matrices $A_n$, $n=0,\ldots,N-1$, possibly rectangular and with
+    different index sets, the finite Kronecker product is the matrix with
     entries
     \begin{align}
         \left(\bigotimes_{n=0}^{N-1}A_n\right)_{x,y}
          & =\prod_{n=0}^{N-1}(A_n)_{x_n,y_n}.
         \notag
     \end{align}
+    When every $A_n$ is the same matrix $V$, write $V^{\otimes N}$ for the
+    product.
 \end{definition}
 
 \begin{lemma}[Elementary finite Kronecker identities]%

@@ -23,4 +23,18 @@ The modules `QuarticCompressedAhat` and `QuarticCompressedNormForm` are deleted.
 
 The theorem also covers the `(3, 1)`-compressed subspaces of `M_5(ℂ)` and, by transposition, the
 `(4, 2)`-compressed ones. The modules treating those by normal forms (`CodimTwo*`, `QuinticDimTwo*`
-and most of `QuinticCompressedExpansion`) are not changed here.
+and most of `QuinticCompressedExpansion`) are removed in
+`2026-12-25_dimension_five_compressed_normal_forms.md`.
+
+## The invertible square of a `(d - 1, 1)`-compressed space
+
+`Matrix.exists_isUnit_mem_sq_of_compressed_pred_one` said that an irreducible
+`(d - 1, 1)`-compressed subspace of `M_d(ℂ)`, `d ≥ 3`, has an invertible matrix in its square. It
+was the step of the earlier proof of `Matrix.hasWordExpansion_of_compressed_pred_one`, and nothing
+has used it since that theorem became a special case of
+`Matrix.hasWordExpansion_of_compressed_line`. It is removed with its two private steps
+(`compressed_std_exists_isUnit_mem_sq`, `compressed_similarity_std`) and its blueprint lemma.
+
+| Removed | Replacement |
+|---------|-------------|
+| `Matrix.exists_isUnit_mem_sq_of_compressed_pred_one` | none needed; the word-expansion conclusion it served is `Matrix.hasWordExpansion_of_compressed_pred_one` |

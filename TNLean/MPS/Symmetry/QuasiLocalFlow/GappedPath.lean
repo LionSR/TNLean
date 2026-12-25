@@ -21,9 +21,7 @@ sufficiently long rings, spanned by the periodic states of two normal matrix pro
 the virtual projective representations of the two tensors have the same class in `H²(G, ℂˣ)`.
 
 Nothing is assumed about the ground states between the two ends: they need not be matrix product
-states. The theorem of
-`TNLean.MPS.Symmetry.SPTClassification.ExactMPSPhaseCohomologyObstruction` assumes a continuous
-family of matrix product tensors for the ground states along the path.
+states.
 
 On each ring the path is replaced by a chain of polynomially many short segments. The spectral flow
 of a segment carries the edge operators of one ground state to those of the next, and their factor
@@ -67,11 +65,7 @@ theorem IsUniqueGroundLine.isEventuallyUniqueGroundLine {h : MPOTensor.ChainOper
     {A : MPSTensor d D} (hA : IsUniqueGroundLine h A) : IsEventuallyUniqueGroundLine h A := by
   filter_upwards [Filter.eventually_ge_atTop 2] with N hN _
   obtain ⟨E, -, hmin, hline⟩ := hA N hN
-  refine ⟨fun h0 ↦ IsUniqueGroundLine.mpv_ne_zero hN hA (congrArg WithLp.ofLp h0), E, hmin,
-    Eq.trans ?_ hline⟩
-  ext φ
-  rw [mem_groundSpace_iff_mulVec, LinearMap.mem_ker, ← (WithLp.ofLp_injective 2).eq_iff]
-  simp [smul_mulVec, sub_eq_zero]
+  exact ⟨IsUniqueGroundLine.mpvState_ne_zero hN hA, E, hmin, hline⟩
 
 open scoped ComplexOrder in
 /-- On the rings of `N ≥ N₀` sites let the Hamiltonian be bounded below by `e N`, and let the

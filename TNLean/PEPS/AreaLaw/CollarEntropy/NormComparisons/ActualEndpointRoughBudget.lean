@@ -113,13 +113,10 @@ theorem actualTerminal_positiveDepth_geometry
     simpa only [hdepth, Nat.cast_zero] using
       (ambientDepth_le_iff_mem_ambientDilation T hT x.val 0).mpr
         ((ambientDilation_zero T).symm ▸ (Finset.mem_filter.mp hx).right)
-  have hmiddle : ∀ j g x, σ j g x = none → 0 < S.depth x := fun
-    | Sum.inl ⟨_, h⟩, g, x, hx =>
-      lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
-        (Finset.mem_Icc.mp (S.state_depth_bounds h g hL x hx)).left
-    | Sum.inr ⟨_, h⟩, g, x, hx =>
-      lt_of_lt_of_le (by decide : (0 : ℤ) < 1)
-        (Finset.mem_Icc.mp (S.oldChargeState_depth_bounds h g hL x hx)).left
+  have hmiddle : ∀ j g x, σ j g x = none → 0 < S.depth x := fun j g x hx ↦ by
+    obtain ⟨_, _, _, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    have := (Finset.mem_Icc.mp ((hσ g).depth_bounds hL hx)).left
+    omega
   have hUYeq : ∀ j g, U j g ∪ Y j g = positiveNearMiddle S.depth (σ j g) :=
     fun j g ↦ by
       simp only [U, Y, positiveNear, positiveNearMiddle, Finset.filter_union,
@@ -145,9 +142,9 @@ theorem actualTerminal_positiveDepth_geometry
       receiving (σ j g) false = X ∪ positiveNear S.depth (σ j g) ∧
       receiving (σ j g) false ∪ middle (σ j g) =
         X ∪ positiveNearMiddle S.depth (σ j g) ∧
-      receiving (σ j g) true = (X ∪ positiveNearMiddle S.depth (σ j g))ᶜ := fun
-    | Sum.inl ⟨_, h⟩, g => state_receiving_regions hT S hdepth h g
-    | Sum.inr ⟨_, h⟩, g => oldChargeState_receiving_regions hT S hdepth h g
+      receiving (σ j g) true = (X ∪ positiveNearMiddle S.depth (σ j g))ᶜ := fun j g ↦ by
+    obtain ⟨_, _, _, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    exact (hσ g).receiving_regions hT hdepth
   exact ⟨hdepthX, hUYeq, hnest, hUY, hXY, hregions⟩
 
 open Classical in
@@ -192,7 +189,7 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
         (0 < Nfill ∧ -Real.log Nfill / (k : ℝ) ≤ B) ∧
         (0 < Ncharge ∧ -Real.log Ncharge / (k : ℝ) ≤ B) := by
   classical
-  obtain ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ := hS
+  have ⟨hgraph, hdepth, hn, hr, hDpos, hD, hL, hrows⟩ := hS
   intro X z hz d n pre hmass
   let β := fun _ : ↥Λ ↦ Fin q
   obtain ⟨hdepthX, hUYeq, hnest, hUY, hXY, hregions⟩ :=
@@ -237,23 +234,12 @@ theorem eventually_actualScan_suppliedPrevector_rough_upper
       Dnear ⊆ positiveNear S.depth (σ j g) ∧
       positiveNearMiddle S.depth (σ j g) ⊆ Dfar ∧
       (positiveNear S.depth (σ j g) ∆ Dnear).card ≤ 3 * S.n * S.D ∧
-      (positiveNearMiddle S.depth (σ j g) ∆ Dfar).card ≤ 3 * S.n * S.D := fun
-    | Sum.inl ⟨r, h⟩, g => by
-      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.state_prefix_approximation_planeDomainGraph hT hgraph hdepth h g hn
-          (Nat.le_of_lt_succ r.isLt) hr hDpos hD hL hrows
-      have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (h.fst g) r.val
-        (Nat.le_of_lt_succ r.isLt)
-      exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
-        hnear, hfar, hnearCard, hfarCard⟩
-    | Sum.inr ⟨r, h⟩, g => by
-      obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ :=
-        S.oldChargeState_prefix_approximation_planeDomainGraph hT hgraph hdepth h g hn
-          (Nat.succ_le_of_lt r.isLt) hr hDpos hD hL hrows
-      have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (h.fst g) (r.val + 1)
-        (Nat.succ_le_of_lt r.isLt)
-      exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
-        hnear, hfar, hnearCard, hfarCard⟩
+      (positiveNearMiddle S.depth (σ j g) ∆ Dfar).card ≤ 3 * S.n * S.D := fun j g ↦ by
+    obtain ⟨t, ht, offset, hσ⟩ := terminalPartition_status S (S.n * S.m) j
+    obtain ⟨hnear, hfar, _, _, hnearCard, hfarCard⟩ := (hσ g).prefix_approximation hS ht
+    have hmem := S.front_positiveDepthPrefix_mem_fixed_family hn hL g (offset g) t ht
+    exact ⟨_, (List.mem_ofFn' _ _).mpr hmem.left, _, (List.mem_ofFn' _ _).mpr hmem.right,
+      hnear, hfar, hnearCard, hfarCard⟩
   have hmatch : ∀ j g (Q : Finset ↥Λ),
       Q = U j g ∨ Q = U j g ∪ Y j g →
       ∃ D ∈ regions, (D ⊆ Q ∨ Q ⊆ D) ∧

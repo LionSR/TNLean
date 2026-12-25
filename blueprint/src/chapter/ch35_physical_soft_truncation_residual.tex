@@ -5,7 +5,7 @@
     \lean{TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_truncation_residual,
         TNLean.MPS.AreaLaw.exists_interval_physical_scaled_soft_residuals}
     \leanok
-    \uses{thm:interval_regional_exponential_moment,thm:nearest_neighbour_weighted_low_restriction}
+    \uses{thm:interval_regional_exponential_moment,lem:regional_exp_low_of_barrier}
     Let $H=\sum_i h_i$ be a finite open chain with local dimension $q\ge1$
     and supported positive unit nearest-neighbour terms. Fix any interval
     $J=[p,r)\subseteq[0,L)$, and let $A_J$ be its actual internal sum.
@@ -80,12 +80,10 @@
     $u=E_s+\alpha+\eta+C+1$. Then
     $0\le u\le7+\eta+\alpha\le t/2-10$ and
     $u-(E_s+\alpha+\eta)-C=1$. The actual disconnected regional terms
-    commute with $A_J$, including the soft function of $A_J$. Apply the
-    weighted restriction estimate to $X_s+\alpha\Id$, using the eigenbasis
-    of $\widetilde H-S\Id$ and shifting its eigenvalues by $\alpha$.
-    Its low spectral space is exactly $\widetilde G_\eta$.
-    The high-energy weighted map has norm at most $C$; the complementary
-    part has norm at most one. Changing the origin by
+    commute with $A_J$, including the soft function of $A_J$. Shifting the
+    eigenvalues of $\widetilde H-S\Id$ by $\alpha$ does not change
+    $\widetilde G_\eta$. Lemma~\ref{lem:regional_exp_low_of_barrier} with
+    $X=X_s+\alpha\Id$, $r=e_J$ and $e=E_s+\alpha+\eta$, together with
     $e_J-\varepsilon'_J\le10$ gives the exponential bound with
     $c=17+\eta+\alpha$, which is~(\ref{eq:physical_soft_reverse_residual}).
 \end{proof}

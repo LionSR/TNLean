@@ -387,17 +387,6 @@ theorem isNBlkInjective_pow_four_of_isNormal {α : Type*} [Finite α] [NeZero D]
   exact (isNBlkInjective_smul_iff hζ A (D ^ 4)).1
     (isNBlkInjective_of_gaugeEquiv hInjB hGauge.symm)
 
-/-- A bound \(K\) on the bond dimension of a normalized normal tensor gives
-the common injective length \(K^4\): products of length \(K^4\) span the full
-matrix algebra. Source: arXiv:1606.00608, lines 318–344, bounded common
-physical blocking; arXiv:0909.5347, Theorem 1. -/
-theorem _root_.MPTensor.IsNormalTensor.isNBlkInjective_of_bondDim_le
-    {α : Type*} [Fintype α] {K : ℕ} {A : MPTensor α (Fin D)} (hA : IsNormalTensor A) (hDK : D ≤ K) :
-    Kraus.IsNBlkInjective A (K ^ 4) := by
-  have : NeZero D := ⟨hA.bondDim_ne_zero⟩
-  exact Kraus.isNBlkInjective_of_le (pow_pos (NeZero.pos D) 4)
-    (isNBlkInjective_pow_four_of_isNormal A hA.isNormal) (Nat.pow_le_pow_left hDK 4)
-
 /-- **Normality, four equivalent forms.** For bond dimension `D > 0`, with no
 normalization:
 1. `Kraus.IsNormal A`: some positive length has full word span (arXiv:0909.5347,

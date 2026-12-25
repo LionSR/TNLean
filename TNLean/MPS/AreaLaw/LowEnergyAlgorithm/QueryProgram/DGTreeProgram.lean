@@ -14,8 +14,9 @@ import QICLean.Analysis.Subspace.FamilyImage
 /-!
 # CSLib `FreeM` query program for the ALVV degenerate-ground-space algorithm (`t:alg1`)
 
-This module instantiates the shared `genericMergeTreeProgram` / `treeFilterRitzProgram` engine of
-`LDTreeProgram.lean` to the concrete deterministic CSLib `FreeM (ALVVQuery L q)` query program for
+This module instantiates the merge tree with energy estimates `energyMergeTreeProgram` of
+`EnergyTreeProgram.lean` and the `treeFilterRitzProgram` engine of `LDTreeProgram.lean` to the
+concrete deterministic CSLib `FreeM (ALVVQuery L q)` query program for
 the degenerate-ground-space algorithm of Arad, Landau, Vazirani, and Vidick (ALVV,
 arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 `t:alg1`, lines 1777–1818), using the
 Iterated Factor-`D` Sample-Improve-Trim repair of `FactorDMacroStep` (`R = c + 1` macro-rounds
@@ -137,34 +138,27 @@ noncomputable def dgMacroLoopProgram {L q : ℕ} (p r : ℕ) (hpr : p ≤ r) (hr
           fam.fst fam.snd Samp)
         FreeM.lift (ALVVQuery.collectiveTrim p r hpr hrL (D * sm) Bword xi V)
 
-/-- One merging step of the tree program for degenerate ground spaces: merge the two subspaces,
-sample, and trim. -/
-noncomputable def dgNodeStep {L q : ℕ} (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
-    (w etaLD : ℝ) (width D Bop c s : ℕ) (xi : ℝ)
-    (U : MultiRoundIntervalSamplingChoices L q (c + 1)) : MergeTreeNodeStep L q width :=
-  fun p k r hpk hkr hrL _ S1 S2 ↦
-    let hpr : p ≤ r := hpk.trans hkr
-    let Bnode := dgTreeNodeBond q width D s xi
-    do
-      let W₀ ← FreeM.lift (ALVVQuery.mergeSubspaces p k r hpk hkr hrL
-        (D * s) (D * s) Bnode Bnode S1 S2)
-      let fam ← FreeM.lift (ALVVQuery.generateMPOFamily p r hpr hrL hq Φ h0 w etaLD D Bop)
-      dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀
-        (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl
+/-- The part of a merge for degenerate ground spaces that turns the tensor product of the spaces of
+the two halves into the new space: the `c + 1` rounds of sampling, improving and trimming, with the
+operators returned by `Generate`. -/
+noncomputable def dgSpaceStep {L q : ℕ} (width D Bop c s : ℕ) (xi : ℝ)
+    (U : MultiRoundIntervalSamplingChoices L q (c + 1)) : MergedSpaceStep L q :=
+  fun p r hpr hrL fam W₀ ↦ dgMacroLoopProgram p r hpr hrL width D Bop c s xi fam W₀
+    (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl
 
-/-- Balanced recursive query program computing the factor-`D` iterated merge tree on `[p, r)` at
-multi-round Haar sample `U`. Independent of the oracle. ALVV, arXiv:1602.08828v2, Figure `fig:algo1`
-and Theorem 6.1 (`t:alg1`, lines 1777–1818). -/
+/-- Balanced recursive query program computing the factor-`D` iterated merge tree on `[p, r)`, with
+an estimate of the least energy of every interval, at multi-round Haar sample `U`. Independent of
+the oracle. ALVV, arXiv:1602.08828v2, Figure `fig:algo1` and Theorem 6.1 (`t:alg1`,
+lines 1777–1818). -/
 noncomputable def dgMergeTreeProgram {L q : ℕ} (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     (w etaLD : ℝ) (width : ℕ) (hwidth : 1 ≤ width)
     (D Bop c s : ℕ) (xi : ℝ)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1))
     (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
-    ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q))) :=
-  genericMergeTreeProgram width hwidth (dgNodeStep hq Φ h0 w etaLD width D Bop c s xi U)
-    p r hpr hrL
+    ALVVProgram L q (Submodule ℂ (EuclideanSpace ℂ (interval L p r → Fin q)) × ℤ) :=
+  energyMergeTreeProgram hq Φ h0 w etaLD D Bop (D * s) (dgTreeNodeBond q width D s xi)
+    (dgSpaceStep width D Bop c s xi U) width hwidth p r hpr hrL
 
 /-- Complete deterministic CSLib `FreeM` query program for the ALVV degenerate-ground-space
 algorithm: iterated factor-`D` merge tree on `[0, L)`, `τ`-step affine filter-and-trim root
@@ -177,21 +171,22 @@ noncomputable def dgAlgorithmProgram {L q : ℕ} (hq : 2 ≤ q)
     (A : ℝ) (τ Bout kOut : ℕ) (xiR : ℝ)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) :
     ALVVProgram L q (Fin kOut → EuclideanSpace ℂ (Fin L → Fin q)) :=
-  treeFilterRitzProgram Φ h0 (D * s) (dgTreeNodeBond q width D s xi) A τ Bout kOut xiR
-    (dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U 0 L (Nat.zero_le L) le_rfl)
+  treeFilterRitzProgram Φ h0 (D * s) (dgTreeNodeBond q width D s xi) A τ Bout kOut xiR do
+    let X ← dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U 0 L (Nat.zero_le L)
+      le_rfl
+    pure X.1
 
-/-- Independent-interval merge operation corresponding to `dgMergeTreeProgram` under oracle `o`. -/
-noncomputable def dgFactorDTreeOperation {L q : ℕ} (width : ℕ)
-    (o : {ι : Type} → ALVVQuery L q ι → ι) (hq : 2 ≤ q)
-    (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
-    (w etaLD : ℝ) (D Bop c s : ℕ) (xi : ℝ)
-    (U : MultiRoundIntervalSamplingChoices L q (c + 1)) : IntervalMergeOperation L q :=
-  independentIntervalOperation
-    (Ω := fun J ↦ Fin (c + 1) →
-      Matrix.rankUnitaryProduct (Fintype.card (interval L J.fst.val J.snd.val → Fin q)))
-    (fun J W v ↦ dgFactorDMacroLoop L q J.val.fst J.val.snd
-      (oracleFamilyCLM width o hq Φ h0 w etaLD D Bop J)
-      (dgMacroSampleSize D c s) xi W v (c + 1) le_rfl) U
+/-- The new space at a merge for degenerate ground spaces, from the sum `e` of the energy estimates
+of the two halves, the tensor product `W` of their spaces and the random choices `u`. -/
+noncomputable def dgTreeSpace {L q : ℕ} {width : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι)
+    (hq : 2 ≤ q) (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
+    (w etaLD : ℝ) (D Bop c s : ℕ) (xi : ℝ) (J : LongIntervalIndex L width) (e : ℤ)
+    (W : Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)))
+    (u : Fin (c + 1) → Matrix.rankUnitaryProduct
+      (Fintype.card (interval L J.coordinate.1.val J.coordinate.2.val → Fin q))) :
+    Submodule ℂ (EuclideanSpace ℂ (interval L J.val.1 J.val.2 → Fin q)) :=
+  dgFactorDMacroLoop L q J.val.1 J.val.2 (oracleFamilyCLM o hq Φ h0 w etaLD D Bop J e)
+    (dgMacroSampleSize D c s) xi W u (c + 1) le_rfl
 
 end ProgramDefinitions
 
@@ -215,21 +210,20 @@ private theorem eval_dgMacroLoopProgram_of_valid {L q : ℕ}
       ih (Nat.le_of_succ_le hm), ho.sampleSubspace, ho.applyWordFamily, ho.collectiveTrim]
     rfl
 
-/-- Under any valid oracle `o`, evaluating `dgMergeTreeProgram` yields `balancedIntervalSpace`
-for `dgFactorDTreeOperation`. -/
+/-- Under any valid oracle `o`, evaluating `dgMergeTreeProgram` yields the merge tree with energy
+estimates whose spaces are given by `dgTreeSpace`. -/
 theorem eval_dgMergeTreeProgram_of_valid {L q : ℕ}
     {o : {ι : Type} → ALVVQuery L q ι → ι} (ho : ALVVQuery.IsValidOracle o) (hq : 2 ≤ q)
     (Φ : ManyBody.BondInteraction L q) (h0 : ∀ i, 0 ≤ Φ.term i)
     (w etaLD : ℝ) (width : ℕ) (hwidth : 1 ≤ width) (D Bop c s : ℕ) (xi : ℝ)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     FreeM.eval o (dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U p r hpr hrL) =
-      balancedIntervalSpace (dgFactorDTreeOperation width o hq Φ h0 w etaLD D Bop c s xi U)
-        width hwidth p r := by
-  refine eval_genericMergeTreeProgram_of_valid ho width hwidth _ _ (fun p k r hpk hkr hrL hlong
-    S1 S2 ↦ ?_) p r hpr hrL
-  simp only [dgNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces,
-    eval_dgMacroLoopProgram_of_valid ho, dgFactorDTreeOperation, independentIntervalOperation,
-    dite_eq_left_of_eq_true (eq_true hrL), dite_eq_left_of_eq_true (eq_true hlong)]
+      energyIntervalTree hwidth (dgTreeSpace o hq Φ h0 w etaLD D Bop c s xi)
+        (oracleTreeEnergy o hq Φ h0 w etaLD D Bop (D * s) (dgTreeNodeBond q width D s xi))
+        U p r := by
+  refine eval_energyMergeTreeProgram_of_valid hq Φ h0 w etaLD D Bop ho _ _ _ hwidth U _
+    (fun J e W ↦ ?_) p r hpr hrL
+  rw [dgSpaceStep, eval_dgMacroLoopProgram_of_valid ho]
   rfl
 
 private theorem forallQueries_isBondBounded_dgMacroLoopProgram_of_valid {L q : ℕ}
@@ -318,47 +312,31 @@ theorem forallQueries_isBondBounded_dgMergeTreeProgram_of_valid {L q : ℕ}
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
     {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
-    (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
+    (hD : softLDGenerateCount q w etaLD ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
     (hleaf : q ^ width ≤ D * s) (hsDc : s ≤ D ^ c) (hxi : 0 < xi)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     let prog := dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U p r hpr hrL
-    let out := FreeM.eval o prog
+    let out := (FreeM.eval o prog).1
     ForallQueries o ALVVQuery.IsBondBounded prog ∧
       Module.finrank ℂ out ≤ D * s ∧
       ∀ v ∈ out, IsIntervalOpenMPS hpr hrL (dgTreeNodeBond q width D s xi) v := by
-  refine forallQueries_isBondBounded_genericMergeTreeProgram_of_valid ho (by omega) width hwidth _
-    (Bnode := dgTreeNodeBond q width D s xi) hleaf (le_max_left _ _)
-    (fun p k r hpk hkr hrL hlong S1 S2 hdim1 hdim2 hB1 hB2 ↦ ?_) p r hpr hrL
-  have hpr' : p ≤ r := hpk.trans hkr
-  set W₀ := adjacentIntervalMerge L q p k r hpk hkr S1 S2
+  have hD1 : 1 ≤ D := Nat.one_le_iff_ne_zero.mpr fun h ↦ by
+    simp only [h, zero_mul, Nat.le_zero, pow_eq_zero_iff'] at hleaf
+    omega
+  refine forallQueries_isBondBounded_energyMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta hwidth
+    hD hB hleaf (le_max_left _ _) _ (fun p r hpr hrL _ fam W₀ hfamN hfamB hdimW hBW ↦ ?_) p r hpr
+    hrL
   have hdimW₀ : Module.finrank ℂ W₀ ≤ dgMacroInputDim D c s 0 := by
-    calc Module.finrank ℂ W₀ ≤ Module.finrank ℂ S1 * Module.finrank ℂ S2 :=
-          finrank_adjacentIntervalMerge_le hpk hkr S1 S2
-      _ ≤ (D * s) * (D * s) := Nat.mul_le_mul hdim1 hdim2
+    calc Module.finrank ℂ W₀ ≤ (D * s) * (D * s) := hdimW
       _ = D ^ 2 * (s * s) := by ring
       _ ≤ D ^ 2 * (D ^ c * s) := Nat.mul_le_mul_left (D ^ 2) (Nat.mul_le_mul_right s hsDc)
       _ = dgMacroInputDim D c s 0 := by simp [dgMacroInputDim, dgMacroSampleSize]
-  have hBW₀ : ∀ v ∈ W₀, IsIntervalOpenMPS hpr' hrL (dgTreeLoopBond q width D c s xi) v := by
-    intro v hv
-    have h1 := isIntervalOpenMPS_adjacentIntervalMerge hpk hkr hrL hdim1 hdim2 hB1 hB2 hv
-    rw [max_self] at h1
-    exact IsOpenMPS.mono h1 (le_max_left _ _)
-  obtain ⟨hfamN, hfamB, _⟩ := ho.generateMPOFamily p r hpr' hrL hq Φ h0 w etaLD D Bop
-    hw heta h1 hD hB
   obtain ⟨hQloop, _, hlast⟩ := forallQueries_isBondBounded_dgMacroLoopProgram_of_valid ho
-    hpr' hrL hD1 hxi _ hfamN hfamB W₀ hdimW₀ hBW₀
+    hpr hrL hD1 hxi fam hfamN hfamB W₀ hdimW₀
+    (fun v hv ↦ IsOpenMPS.mono (hBW v hv) (le_max_left _ _))
     (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl
-  obtain ⟨hdimOut, hBOut⟩ := hlast rfl
-  have heval : FreeM.eval o (dgNodeStep hq Φ h0 w etaLD width D Bop c s xi U p k r hpk hkr hrL
-      hlong S1 S2) = FreeM.eval o (dgMacroLoopProgram p r hpr' hrL width D Bop c s xi
-      (o (ALVVQuery.generateMPOFamily p r hpr' hrL hq Φ h0 w etaLD D Bop)) W₀
-      (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl) := by
-    simp only [dgNodeStep, FreeM.eval_bind, FreeM.eval_lift, ho.mergeSubspaces]; rfl
-  refine ⟨?_, heval ▸ hdimOut, heval ▸ hBOut⟩
-  simp only [dgNodeStep, forallQueries_bind, forallQueries_lift,
-    FreeM.eval_lift, ho.mergeSubspaces]
-  exact ⟨⟨hdim1, hdim2, hB1, hB2⟩, trivial, hQloop⟩
+  exact ⟨hQloop, hlast rfl⟩
 
 /-- **Unconditional MPS and MPO bond certification of the full `dgAlgorithmProgram`.** -/
 theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
@@ -367,17 +345,22 @@ theorem forallQueries_isBondBounded_dgAlgorithmProgram_of_valid {L q : ℕ}
     {w etaLD : ℝ} (hw : 0 < w) (heta : 0 ≤ etaLD)
     {width : ℕ} (hwidth : 1 ≤ width)
     {D Bop c s : ℕ} {xi : ℝ}
-    (hD : softLDGenerateCount q w etaLD ≤ D) (hD1 : 1 ≤ D)
+    (hD : softLDGenerateCount q w etaLD ≤ D)
     (hB : softLDGenerateMPOBond L q w etaLD ≤ Bop)
     (hleaf : q ^ width ≤ D * s) (hsDc : s ≤ D ^ c) (hxi : 0 < xi)
     (A : ℝ) {τ Bout kOut : ℕ} {xiR : ℝ} (hτ : 1 ≤ τ) (hxiR : 0 < xiR)
     (hBout_eq : Bout = (D * s) * ⌈((D * s : ℕ) : ℝ) / xiR ^ 2⌉₊)
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) :
     ForallQueries o ALVVQuery.IsBondBounded
-      (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) :=
-  forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
-    (forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
-      hwidth hD hD1 hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl)
+      (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) := by
+  have h := forallQueries_isBondBounded_dgMergeTreeProgram_of_valid ho hq Φ h0 h1 hw heta
+    hwidth hD hB hleaf hsDc hxi U 0 L (Nat.zero_le L) le_rfl
+  refine forallQueries_isBondBounded_treeFilterRitz_of_valid ho (by omega) Φ h0 A hτ hxiR hBout_eq
+    ⟨?_, ?_⟩
+  · rw [forallQueries_bind]
+    exact ⟨h.1, trivial⟩
+  · rw [FreeM.eval_bind]
+    exact h.2
 
 private theorem cost_dgMacroLoopProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι)
     (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) (width D Bop c s : ℕ) (hD1 : 1 ≤ D) (xi : ℝ)
@@ -417,17 +400,13 @@ theorem cost_dgMergeTreeProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) (p r : ℕ) (hpr : p ≤ r) (hrL : r ≤ L) :
     FreeM.cost o ALVVQuery.queryCost
         (dgMergeTreeProgram hq Φ h0 w etaLD width hwidth D Bop c s xi U p r hpr hrL) ≤
-      max 1 (r - p) * (leafSpaceCost q width + dgMergeNodeCost L q width D Bop c s xi) := by
-  refine cost_genericMergeTreeProgram_le o width hwidth _ _ (fun p k r hpk hkr hrL _ S1 S2 ↦ ?_)
+      max 1 (r - p) * (leafSpaceCost q width + (dgMergeNodeCost L q width D Bop c s xi +
+        energyEstimateCost L q D Bop (D * s) (dgTreeNodeBond q width D s xi))) :=
+  cost_energyMergeTreeProgram_le o hq Φ h0 w etaLD width hwidth D Bop (D * s)
+    (dgTreeNodeBond q width D s xi) ((c + 1) * dgMacroStepCost L q width D Bop c s xi)
+    (dgSpaceStep width D Bop c s xi U) (fun p r hpr hrL fam W ↦
+      cost_dgMacroLoopProgram_le o p r hpr hrL width D Bop c s hD1 xi fam W _ (c + 1) le_rfl)
     p r hpr hrL
-  simp only [dgNodeStep, FreeM.cost_bind, FreeM.cost_lift, FreeM.eval_lift, ALVVQuery.queryCost,
-    dgMergeNodeCost]
-  have hloop := cost_dgMacroLoopProgram_le o p r (hpk.trans hkr) hrL width D Bop c s hD1 xi
-    (o (ALVVQuery.generateMPOFamily p r (hpk.trans hkr) hrL hq Φ h0 w etaLD D Bop))
-    (o (ALVVQuery.mergeSubspaces p k r hpk hkr hrL (D * s) (D * s)
-      (dgTreeNodeBond q width D s xi) (dgTreeNodeBond q width D s xi) S1 S2))
-    (U (⟨p, by omega⟩, ⟨r, by omega⟩)) (c + 1) le_rfl
-  omega
 
 /-- Unconditional declared-cost upper bound for `dgAlgorithmProgram` under **every** oracle `o`. -/
 theorem cost_dgAlgorithmProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L q ι → ι) (hq : 2 ≤ q)
@@ -438,12 +417,17 @@ theorem cost_dgAlgorithmProgram_le {L q : ℕ} (o : {ι : Type} → ALVVQuery L 
     (U : MultiRoundIntervalSamplingChoices L q (c + 1)) :
     FreeM.cost o ALVVQuery.queryCost
         (dgAlgorithmProgram hq Φ h0 w etaLD width hwidth D Bop c s xi A τ Bout kOut xiR U) ≤
-      dgAlgorithmCostBound L q width D Bop c s τ xi Bout :=
-  cost_treeFilterRitz_le o Φ h0 width (D * s) (dgTreeNodeBond q width D s xi)
-    (dgMergeNodeCost L q width D Bop c s xi) A τ Bout kOut xiR
-    (by
-      simpa only [Nat.sub_zero] using cost_dgMergeTreeProgram_le o hq Φ h0 w etaLD width hwidth
-        D Bop c s hD1 xi U 0 L (Nat.zero_le L) le_rfl)
+      max 1 L * energyEstimateCost L q D Bop (D * s) (dgTreeNodeBond q width D s xi) +
+        dgAlgorithmCostBound L q width D Bop c s τ xi Bout := by
+  refine (cost_treeFilterRitz_le o Φ h0 width (D * s) (dgTreeNodeBond q width D s xi)
+    (dgMergeNodeCost L q width D Bop c s xi +
+      energyEstimateCost L q D Bop (D * s) (dgTreeNodeBond q width D s xi)) A τ Bout kOut xiR
+    ?_).trans_eq ?_
+  · rw [FreeM.cost_bind, FreeM.cost_pure, add_zero]
+    simpa only [Nat.sub_zero] using cost_dgMergeTreeProgram_le o hq Φ h0 w etaLD width hwidth
+      D Bop c s hD1 xi U 0 L (Nat.zero_le L) le_rfl
+  · dsimp only [dgAlgorithmCostBound]
+    ring
 
 end EvaluationBondAndCost
 

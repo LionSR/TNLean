@@ -248,34 +248,27 @@ theorem cell_twoFamily_partition {γ : ℝ} (hγ : γ < 1) (u₀ : ℝ) :
           by_cases hxm : (gen γ S₀ m).colour (integerPoint x) = none
           · exact Or.inl (Finset.mem_filter.mpr ⟨hx, hxm⟩)
           · right
-            have hex' : ∃ g, (gen γ S₀ g).colour (integerPoint x) ≠ none := ⟨m, hxm⟩
-            have hg0 : Nat.find hex' ≠ 0 := by
-              intro h0
-              have := Nat.find_spec hex'
-              rw [h0] at this
-              apply this
-              simp [gen_zero, hS₀def, initialGeneration, initialColouring,
-                (mem_cellSample hs0).mp hx]
-            obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hg0
-            have hgm : Nat.find hex' ≤ m := Nat.find_min' hex' hxm
-            have hknone : (gen γ S₀ k).colour (integerPoint x) = none := by
-              by_contra h
-              exact Nat.find_min hex' (by omega : k < Nat.find hex') h
-            have hk1 : (gen γ S₀ (k + 1)).colour (integerPoint x) ≠ none := by
-              have := Nat.find_spec hex'
-              rwa [hk] at this
-            have htile : ∃ Q ∈ (gen γ S₀ k).squares, ∃ f,
-                integerPoint x ∈ tile (gen γ S₀ k).colour Q (gen γ S₀ k).side
-                  ((gen γ S₀ k).side ^ γ) f := by
-              by_contra hno
-              push Not at hno
-              apply hk1
-              rw [gen_succ, Generation.next_colour_of_forall_not_mem_tile hno]
-              exact hknone
-            obtain ⟨Q, hQ, f, hxt⟩ := htile
+            have htile : ∀ n, (gen γ S₀ n).colour (integerPoint x) ≠ none →
+                ∃ g < n, ∃ Q ∈ (gen γ S₀ g).squares, ∃ f, integerPoint x ∈
+                  tile (gen γ S₀ g).colour Q (gen γ S₀ g).side ((gen γ S₀ g).side ^ γ) f := by
+              intro n
+              induction n with
+              | zero =>
+                exact fun h ↦ absurd (by simp [gen_zero, hS₀def, initialGeneration,
+                  initialColouring, (mem_cellSample hs0).mp hx]) h
+              | succ n ih =>
+                intro h
+                by_cases hno : ∃ Q ∈ (gen γ S₀ n).squares, ∃ f, integerPoint x ∈
+                    tile (gen γ S₀ n).colour Q (gen γ S₀ n).side ((gen γ S₀ n).side ^ γ) f
+                · exact ⟨n, n.lt_succ_self, hno⟩
+                · push Not at hno
+                  rw [gen_succ, Generation.next_colour_of_forall_not_mem_tile hno] at h
+                  obtain ⟨g, hg, h⟩ := ih h
+                  exact ⟨g, hg.trans n.lt_succ_self, h⟩
+            obtain ⟨k, hk, Q, hQ, f, hxt⟩ := htile m hxm
             have he : (tileSample (gen γ S₀ k).colour Q (gen γ S₀ k).side
                 ((gen γ S₀ k).side ^ γ) f, f, (gen γ S₀ k).side) ∈ L :=
-              mem_pieceList.mpr ⟨k, by omega, mem_genPieces.mpr ⟨Q, hQ, f, rfl⟩⟩
+              mem_pieceList.mpr ⟨k, hk, mem_genPieces.mpr ⟨Q, hQ, f, rfl⟩⟩
             obtain ⟨i, hi⟩ := List.mem_iff_get.mp he
             exact ⟨i, by rw [hi]; exact mem_tileSample.mpr ⟨mem_latticeBox.mpr hxt.1, hxt⟩⟩
         · rintro (hx | ⟨i, hx⟩)
