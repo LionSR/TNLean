@@ -21,6 +21,18 @@ of~\cite{Aasen2016Topological} up to the factor $2^{N/2}$. Its square
 and its action on ground states are characterized both as operator identities
 and as asymmetric compressions of stacked tensors.
 
+\begin{tntensors}
+    \tndeclare{W,B}{mpo, gray}                                            % the duality and its stacked square
+    \tndeclare{T,\eta T}{mpo, blue, bond[blue,heavy]}                     % the two translations
+    \tndeclare{X}{gate, green}                                            % Pauli matrices, on sites and on bonds
+    \tndeclare{Z}{gate, orange}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W_s,W_t,W_1,W_2}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{C}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{G,G^{-1}}{matrix, yellow}
+    \tndeclare{A_+}{state, gray}
+    \tndeclare{A_{\mathrm{GHZ}}}{mps, gray}
+\end{tntensors}
 \begin{definition}[The duality kernel and the two translation tensors]
     \label{def:asymex_kw}
     \lean{KWExample.kwTensor, KWExample.shiftTensor, KWExample.flipShiftTensor,
@@ -43,7 +55,10 @@ and as asymmetric compressions of stacked tensors.
     the matrix unit with a single entry $1$ in row $p$ and column $q$.
     The same symbols $T$ and $\eta T$ denote their periodic operators.
     The stacked product tensor is
-    $B^{s's}=\sum_{m=0}^1W^{s'm}\otimes W^{ms}$, of bond dimension four.
+    $B^{s's}=\sum_{m=0}^1W^{s'm}\otimes W^{ms}$, of bond dimension four:
+    \begin{tnmath}
+        \[ \tn{ B : up=s', down=s } = \tn{ W : up=s' \\ W : down=s } \]
+    \end{tnmath}
     Its two target tensors are $2T$ and $2\eta T$.
 \end{definition}
 
@@ -101,51 +116,22 @@ of~\cite[Appendix~A, ``The shift MPU'']{Cirac2021Matrix}, taken with
 the opposite direction of translation, and the flipped translation
 tensor composes it with the global spin flip.
 
-\begin{center}
-    % Formula: B^{s's}=\sum_mW^{s'm}\otimes W^{ms}, the stacked product
-    % of Definition~\ref{def:asymex_kw}.
-    % Source: Definition~\ref{def:asymex_kw}.
-    % Ink-to-index map: both rows are the duality tensor $W$; the shared
-    % vertical pairleg at each site is the summed index $m$; the drawn
-    % upper-row label $r$ is the per-site component of the outgoing
-    % index $s'$.
-    % Contraction set: the vertical pairlegs (index $m$) at every site
-    % and the horizontal virtual bonds within each row; the physical
-    % legs $(r,s)$, the per-site components of $(s',s)$, remain open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$r_1$, 270:physical}]{W} &
-        \tn[skin=mpo, ports={90:physical:$r_2$, 270:physical}]{W} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$r_N$, 270:physical}]{W} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$s_1$}]{W} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$s_2$}]{W} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$s_N$}]{W}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$r_1$, 270:physical:$s_1$}]{B} &
-        \tn[skin=mpo, ports={90:physical:$r_2$, 270:physical:$s_2$}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$r_N$, 270:physical:$s_N$}]{B}
-    \end{tenkz}
-\end{center}
-
-The site labels in the diagrams run from $1$ to $N$, a cyclic relabeling
+On a ring the stacked tensor $B$ generates the square of the duality:
+\begin{tnmath}
+    \[ \tn[trace]{ W : up=r_1 & W : up=r_2 & \cdots & W : up=r_N \\ W : down=s_1 & W : down=s_2 & \cdots & W : down=s_N }
+        = \tn[trace]{ B : up=r_1, down=s_1 & B : up=r_2, down=s_2 & \cdots & B : up=r_N, down=s_N } \]
+\end{tnmath}
+The site labels here run from $1$ to $N$, a cyclic relabeling
 of $I_N$.
 
 \subsubsection{Operator identities}
 
 Define the unnormalized periodic operator $K_N$ by the ordinary virtual trace,
 without dividing by the bond dimension:
-\begin{align}
-    (K_N)_{ab}
-     & =\tr(W^{a_0b_0}\cdots W^{a_{N-1}b_{N-1}}).
-    \label{eq:asymex_kw_periodic}
-\end{align}
+\begin{tnmath}
+    \[ (K_N)_{ab} = \tr(W^{a_0b_0}\cdots W^{a_{N-1}b_{N-1}})
+        = \tn[trace]{ W : up=a_0, down=b_0 & \cdots & W : up=a_{N-1}, down=b_{N-1} }. \]
+\end{tnmath}
 We also write $D=K_N$ for this unnormalized operator, retaining $D$ in the
 square identity below. The normalized operators will be denoted
 $\mathcal D_N$ and $U_N$, not $D$.
@@ -185,6 +171,16 @@ For subsequent calculations, put $q(a,b)=\sum_j a_j(b_j+b_{j+1})$,
 so $(K_N)_{ab}=(-1)^{q(a,b)}$. Exponents may be calculated modulo two.
 Unless indicated otherwise, site sums and products run over $I_N$.
 
+The local entries $(W^{ab})_{uv}=\delta_{u,b}(-1)^{a(b+v)}$ also show how the Pauli matrices pass through $W$. On the
+input and on the right bond,
+\begin{tnmath}
+    \[ \tn{ W \\ X } = \tn{ X : matrix & W & X : matrix } \qquad \tn{ W & X : matrix } = \tn{ Z \\ W } \]
+\end{tnmath}
+and on the output and on the left bond,
+\begin{tnmath}
+    \[ \tn{ X \\ W } = \tn{ Z : matrix & W & Z : matrix } \qquad \tn{ Z : matrix & W } = \tn{ W \\ Z } \]
+\end{tnmath}
+
 \begin{lemma}[Spin-flip absorption and noninvertibility]
     \label{thm:asymex_kw_absorption}
     \lean{KWExample.kwTensor_mpo_flip_input,
@@ -201,8 +197,16 @@ Unless indicated otherwise, site sums and products run over $I_N$.
 \end{lemma}
 \begin{proof}
     \leanok
-    Complementing either input or output leaves the kernel unchanged:
-    $q(a,\bar b)\equiv q(\bar a,b)\equiv q(a,b)\pmod2$.
+    Complementing either input or output leaves the kernel unchanged,
+    $q(a,\bar b)\equiv q(\bar a,b)\equiv q(a,b)\pmod2$, because the two Pauli matrices on every bond cancel:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ W & \cdots & W \\ X & \cdots & X }
+            &= \tn[trace]{ X : matrix & W & X : matrix & \cdots & X : matrix & W & X : matrix } = \tn[trace]{ W & \cdots & W } \\
+            \tn[trace]{ X & \cdots & X \\ W & \cdots & W }
+            &= \tn[trace]{ Z : matrix & W & Z : matrix & \cdots & Z : matrix & W & Z : matrix } = \tn[trace]{ W & \cdots & W }
+        \end{align*}
+    \end{tnmath}
     This proves both absorption identities. For an odd vector,
     $K_Nv=K_N\eta v=-K_Nv$, so $K_Nv=0$.
     The nonzero vector $\ket{0}^{\otimes N}-\ket{1}^{\otimes N}$
@@ -227,14 +231,16 @@ Unless indicated otherwise, site sums and products run over $I_N$.
 \begin{proof}
     \leanok
     Flipping one input or output bit gives
-    \begin{align}
-        q(a,b\oplus e_j) & \equiv q(a,b)+a_{j-1}+a_j\pmod2,
-        \notag                                              \\
-        q(a\oplus e_j,b) & \equiv q(a,b)+b_j+b_{j+1}\pmod2.
-        \notag
-    \end{align}
-    These congruences prove~(\ref{eq:asymex_kw_local_x})
-    and~(\ref{eq:asymex_kw_local_zz}) entrywise.
+    $q(a,b\oplus e_j)\equiv q(a,b)+a_{j-1}+a_j$ and
+    $q(a\oplus e_j,b)\equiv q(a,b)+b_j+b_{j+1}\pmod2$. On the tensors at the sites $j-1$ and $j$, respectively $j$ and $j+1$,
+    this is
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ W & W \\ | & X } &= \tn{ W & X : matrix & W & X : matrix } = \tn{ Z & Z \\ W & W } \\
+            \tn{ W & W \\ Z & Z } &= \tn{ Z : matrix & W & Z : matrix & W } = \tn{ X & | \\ W & W }
+        \end{align*}
+    \end{tnmath}
+    These identities prove~(\ref{eq:asymex_kw_local_x}) and~(\ref{eq:asymex_kw_local_zz}).
     They remain valid when the two indicated sites coincide.
 \end{proof}
 
@@ -278,6 +284,12 @@ For consecutive sites $j_r=j_0+r$ and $1\leq m\leq N$,
      & =\left(\prod_{r=0}^{m-1}X_{j_r}\right)K_N.
     \label{eq:asymex_kw_strings}
 \end{align}
+\begin{tnmath}
+    \begin{align*}
+        \tn{ W & W & \cdots & W \\ | & X & \cdots & X } &= \tn{ Z & | & & Z \\ W & W & \cdots & W } \\
+        \tn{ W & W & \cdots & W & W \\ Z & | & & | & Z } &= \tn{ X & X & \cdots & X & | \\ W & W & \cdots & W & W }
+    \end{align*}
+\end{tnmath}
 Indeed, iterating~(\ref{eq:asymex_kw_local_x}) and~(\ref{eq:asymex_kw_local_zz})
 cancels every interior
 factor $Z_j^2$. At $m=N$ the endpoints coincide, and these relations
@@ -599,7 +611,12 @@ comparing this lattice relation with a size-independent fusion algebra.
         \label{eq:asymex_kw_circuit_def}
     \end{align}
     The factors $d^x_j$ run over $0\leq j\leq N-2$; the bond between the
-    sites $N-1$ and $0$ does not occur.
+    sites $N-1$ and $0$ does not occur. For $N=4$, with the first factor to act on the left,
+    \begin{tnmath}
+        \[ C_4 = e^{-\pi i}\;\circuit{ & \tfrac12(1+\eta_Z) : tall=4 & & & & & & d^x_0 : tall=2, green & d^z_0 : orange & \\
+            & & & & & d^x_1 : tall=2, green & d^z_1 : orange & & & \\ & & & d^x_2 : tall=2, green & d^z_2 : orange & & & & & \\
+            & & d^z_3 : orange & & & & & & & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The circuit is the rotated adjoint duality]
@@ -748,10 +765,9 @@ normalization on the spectral radius of a transfer map.
     $V_s:\C^2\to\C^4$, indexed here by $s=1,2$, such that
     $W_sV_t=\delta_{st}\Id_2$ and $W_sB^wV_s=C_s^w$ for every word $w$.
     The remainder vanishes:
-    \begin{align}
-        R^{ab} & =B^{ab}-\sum_{s=1}^2V_sC_s^{ab}W_s=0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ R^{ab} = B^{ab}-\sum_{s=1}^2V_sC_s^{ab}W_s = \tn{ B : up=a, down=b } - \sum_{s=1}^2\, \tn{ V_s & C_s : up=a, down=b & W_s } = 0. \]
+    \end{tnmath}
     Thus the extension splits.
 \end{lemma}
 
@@ -770,10 +786,10 @@ normalization on the spectral radius of a transfer map.
     \end{align}
     whose inverse has integer entries. For each physical pair $(a,b)$,
     direct multiplication gives
-    \begin{align}
-        GB^{ab}G^{-1} & =(2T^{ab})\oplus(2(\eta T)^{ab}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ GB^{ab}G^{-1} = \tn{ G & B : up=a, down=b & G^{-1} } = 2\begin{pmatrix} \tn{ T : up=a, down=b } & 0 \\ 0 & \tn{ \eta T : up=a, down=b } \end{pmatrix}
+            = (2T^{ab})\oplus(2(\eta T)^{ab}). \]
+    \end{tnmath}
     After clearing the denominator, these are equalities of integer
     matrices. Block diagonality gives the triangularity condition and
     the vanishing remainder. By Lemma~\ref{thm:asymex_explicit_gauge},
@@ -788,10 +804,11 @@ normalization on the spectral radius of a transfer map.
     \leanok
     \uses{def:asymex_kw}
     For every nonempty word $w$ over the alphabet of index pairs,
-    \begin{align}
-        \tr(B^w) & =2^{|w|}(\tr(T^w)+\tr((\eta T)^w)).
-        \label{eq:asymex_kw_trace}
-    \end{align}
+    $\tr(B^w)=2^{|w|}(\tr(T^w)+\tr((\eta T)^w))$, that is, for all $N\geq1$,
+    \begin{tnmath}
+        \[ \tn[trace]{ W & \cdots & W \\ W & \cdots & W } = \tn[trace]{ B & \cdots & B }
+            = 2^N \Bigl( \tn[trace]{ T & \cdots & T } + \tn[trace]{ \eta T & \cdots & \eta T } \Bigr). \]
+    \end{tnmath}
     This is~(\ref{eq:asymex_kw_fusion}) at the level of periodic
     coefficients.
 \end{lemma}
@@ -842,7 +859,13 @@ normalization on the spectral radius of a transfer map.
     \end{align}
     Then $W_1V_1=W_2V_2=\Id_2$, and for every index pair,
     $B^{s's}V_1=V_1(2T)^{s's}$, $B^{s's}V_2=V_2(2\eta T)^{s's}$,
-    $W_1B^{s's}=(2T)^{s's}W_1$ and $W_2B^{s's}=(2\eta T)^{s's}W_2$.
+    $W_1B^{s's}=(2T)^{s's}W_1$ and $W_2B^{s's}=(2\eta T)^{s's}W_2$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B & V_1 } &= 2\, \tn{ V_1 & T } & \tn{ W_1 & B } &= 2\, \tn{ T & W_1 } \\
+            \tn{ B & V_2 } &= 2\, \tn{ V_2 & \eta T } & \tn{ W_2 & B } &= 2\, \tn{ \eta T & W_2 }
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -855,55 +878,6 @@ normalization on the spectral radius of a transfer map.
     denominator, while clause (iv) of Theorem~\ref{thm:asym_multiblock}
     also yields the two normalizations.
 \end{proof}
-
-\begin{center}
-    % Formula: the four sitewise identities of
-    % Lemma~\ref{thm:asymex_kw_intertwiners}: B^{s's}V_1=V_1(2T)^{s's},
-    % B^{s's}V_2=V_2(2\eta T)^{s's}, W_1B^{s's}=(2T)^{s's}W_1, and
-    % W_2B^{s's}=(2\eta T)^{s's}W_2.
-    % Source: Lemma~\ref{thm:asymex_kw_intertwiners}.
-    % Ink-to-index map: the ring is the compression map $V_1$, $W_1$,
-    % $V_2$ or $W_2$; the square node is the source $B$ or its target
-    % $2T$ or $2\eta T$.
-    % Contraction set: the single virtual bond joining the ring to the
-    % square node in each pair; the physical pair leg remains open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0) for each pictured equality.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$s's$}]{B} & \tn[skin=ring]{V_1}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_1} & \tn[label pos=s, ports={90:physical:$s's$}]{2T}
-    \end{tenkz}
-    \\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$s's$}]{B} & \tn[skin=ring]{V_2}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_2} &
-        \tn[label pos=s, ports={90:physical:$s's$}]{2\eta T}
-    \end{tenkz}
-    \\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_1} & \tn[label pos=s, ports={90:physical:$s's$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$s's$}]{2T} & \tn[skin=ring]{W_1}
-    \end{tenkz}
-    \\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_2} & \tn[label pos=s, ports={90:physical:$s's$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$s's$}]{2\eta T} &
-        \tn[skin=ring]{W_2}
-    \end{tenkz}
-\end{center}
 
 \subsection{Action on ground states}%
 \label{sec:asymex_kw_action}
@@ -998,7 +972,10 @@ sitewise intertwiners to be compared directly.
     $A_{\mathrm{GHZ}}^1=\diag(0,1)$, whose periodic vector is $g_N$.
 
     For either input tensor $A$, the action tensor is
-    $(W\cdot A)^{s'}=\sum_sW^{s's}\otimes A^s$.
+    $(W\cdot A)^{s'}=\sum_sW^{s's}\otimes A^s$:
+    \begin{tnmath}
+        \[ (W\cdot A_+)^{s'} = \tn{ W : up=s' \\ A_+ } \qquad\qquad (W\cdot A_{\mathrm{GHZ}})^{s'} = \tn{ W : up=s' \\ A_{\mathrm{GHZ}} } \]
+    \end{tnmath}
     For $A=A_+$ its matrices are
     \begin{align}
         (W\cdot A)^0
@@ -1030,45 +1007,11 @@ sitewise intertwiners to be compared directly.
     with two unweighted copies of $A_+$ as targets.
 \end{definition}
 
-\begin{center}
-    % Formula: (W\cdot A)^{s'}=\sum_sW^{s's}\otimes A^s, of
-    % Definition~\ref{def:asymex_kw_action}, evaluated at the
-    % product-state tensor $A_+$ (left) and at the Greenberger--Horne--
-    % Zeilinger tensor $A_{\mathrm{GHZ}}$ (right).
-    % Source: Definition~\ref{def:asymex_kw_action}.
-    % Ink-to-index map: the upper row is the duality tensor $W$, whose
-    % drawn physical legs $r$ are the per-site components of the
-    % outgoing index $s'$; the lower row is the acted-on state tensor;
-    % the shared vertical pairleg at each site is the summed index $s$.
-    % Contraction set: the vertical pairlegs (index $s$) at every site
-    % and the horizontal virtual bonds within each row, both closed by
-    % the periodic trace; only the upper physical legs of $W$ remain
-    % open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) for both pictures.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,ket}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$r_1$}]{W} &
-        \tn[skin=mpo, ports={90:physical:$r_2$}]{W} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$r_N$}]{W} \\
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A_+} &
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A_+} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A_+}
-    \end{tenkz}
-    \qquad
-    \begin{tenkz}[rows={op,ket}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$r_1$}]{W} &
-        \tn[skin=mpo, ports={90:physical:$r_2$}]{W} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$r_N$}]{W} \\
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A_{\mathrm{GHZ}}} &
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A_{\mathrm{GHZ}}} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=s, ports={180:virtual, 0:virtual}]{A_{\mathrm{GHZ}}}
-    \end{tenkz}
-\end{center}
+On a ring the two action tensors generate
+\begin{tnmath}
+    \[ K_Np_N = \tn[trace]{ W & W & \cdots & W \\ A_+ & A_+ & \cdots & A_+ } \qquad\qquad
+        K_Ng_N = \tn[trace]{ W & W & \cdots & W \\ A_{\mathrm{GHZ}} & A_{\mathrm{GHZ}} & \cdots & A_{\mathrm{GHZ}} } \]
+\end{tnmath}
 
 For the product-state action, the matrices are $2Q_+$ and $2Q_-$,
 where
@@ -1234,6 +1177,11 @@ These relations are recorded below for the unnormalized operator and derived at
 the tensor level from the compression theorems, without computing a
 gauge.
 
+\begin{tntensors}
+    \tndeclare{W,W^{\mathsf T}}{mpo, gray}
+    \tndeclare{O_a,O_0,O_1}{mpo, green}                                   % bond dimension one
+    \tndeclare{X,X^{-1},Y,Y^{-1}}{matrix}
+\end{tntensors}
 \begin{lemma}[Spin-flip algebra and the bimodule relations]
     \label{lem:asymex_kw_bimodule}
     \lean{KWExample.flipTensor, KWExample.z2Tensor, KWExample.z2Fusion,
@@ -1262,6 +1210,15 @@ gauge.
                       & =2^N(O_0+O_1).
         \label{eq:asymex_kw_bimodule}
     \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ W & \cdots & W \\ O_a & \cdots & O_a } = \tn[trace]{ O_a & \cdots & O_a \\ W & \cdots & W }
+            = \tn[trace]{ W & \cdots & W } \\
+            \tn[trace]{ W & \cdots & W \\ W^{\mathsf T} & \cdots & W^{\mathsf T} }
+            = \tn[trace]{ W^{\mathsf T} & \cdots & W^{\mathsf T} \\ W & \cdots & W }
+            = 2^N\sum_{a=0,1}\, \tn[trace]{ O_a & \cdots & O_a }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -1286,13 +1243,11 @@ gauge.
     $\sum_mW^{s'm}\otimes O_1^{ms}$ and $\sum_mO_1^{s'm}\otimes W^{ms}$,
     of bond dimension two, are each conjugate to $W$: there are
     invertible $2\times2$ matrices $X$ and $Y$ with
-    \begin{align}
-        \sum_mW^{s'm}\otimes O_1^{ms} & =X^{-1}W^{s's}X,
-                                      &
-        \sum_mO_1^{s'm}\otimes W^{ms} & =Y^{-1}W^{s's}Y
-        \notag
-    \end{align}
-    for all $s',s$.
+    $\sum_mW^{s'm}\otimes O_1^{ms}=X^{-1}W^{s's}X$ and
+    $\sum_mO_1^{s'm}\otimes W^{ms}=Y^{-1}W^{s's}Y$ for all $s',s$:
+    \begin{tnmath}
+        \[ \tn{ W \\ O_1 } = \tn{ X^{-1} & W & X } \qquad\qquad \tn{ O_1 \\ W } = \tn{ Y^{-1} & W & Y } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

@@ -19,6 +19,17 @@ of~\cite[Appendix~D.1]{Bultinck2017Anyons}. From these data one obtains
 two operators on the chain whose fusion relation and action on periodic
 states reduce to finite matrix computations.
 
+\begin{tntensors}
+    \tndeclare{B_\tau}{mpo, blue}                                         % the two blocks
+    \tndeclare{B_1}{mpo, green}
+    \tndeclare{B,S,R,T}{mpo, gray}
+    \tndeclare{C_s}{mpo, blue, bond[blue,heavy]}                          % targets
+    \tndeclare{A,C,D}{mps, gray}                                          % state tensors
+    \tndeclare{W}{split, orange, left[blue,heavy]}                        % fusion tensors
+    \tndeclare{V}{fuse, orange, right[blue,heavy]}
+    \tndeclare{h,g,H,K,\Delta}{matrix, yellow}
+    \tndeclare{d}{gate, red}
+\end{tntensors}
 \begin{definition}[The string-net tensors of the source and of the review]
     \label{def:asymex_fib_gsymbol_tensor}
     \lean{FibonacciCompression.fibLoopFactor, FibonacciCompression.fibGSymbol,
@@ -37,11 +48,13 @@ states reduce to finite matrix computations.
     for $f=1$ and $(1,\tau)$, $(\tau,1)$, $(\tau,\tau)$ for $f=\tau$. A
     physical letter of the source's tensor is a pair $(x,e)$ of a plaquette
     label and an edge label. The operator tensor
-    of~\cite[Section~6.2 and Appendix~D.1]{Bultinck2017Anyons} is drawn as the
-    crossing of the
-    operator line $f$ with an edge line $e$, with the plaquettes $b$ upper
-    left, $q'$ upper right, $c$ lower left and $q''$ lower right; its
-    entries are
+    of~\cite[Section~6.2 and Appendix~D.1]{Bultinck2017Anyons} is the
+    crossing of the operator line $f$ with an edge line, between four
+    plaquettes,
+    \begin{tnmath}
+        \[ \tn{ S_f } = \tn{ b : text & | : up=e' & q' : text \\ - & + & - : right=f \\ c : text & | : down=e & q'' : text }; \]
+    \end{tnmath}
+    its entries are
     \begin{align}
         \bigl(S_f^{(b,e'),(c,e)}\bigr)_{p,(q',q'')}
          & =\delta_{e'e}\,\delta_{p,(b,c)}\,
@@ -107,11 +120,10 @@ $\sigma^4+\sigma^2=1$.
 
 For an MPO tensor $T^{yx}$, the first physical index is the output
 index. Its periodic operator is defined by
-\begin{align}
-    \bra{y}O_N(T)\ket{x}
-     & =\tr(T^{y_0x_0}\cdots T^{y_{N-1}x_{N-1}}).
-    \label{eq:asymex_fib_periodic}
-\end{align}
+\begin{tnmath}
+    \[ \bra{y}O_N(T)\ket{x} = \tr(T^{y_0x_0}\cdots T^{y_{N-1}x_{N-1}})
+        = \tn[trace]{ T : up=y_0, down=x_0 & T : up=y_1, down=x_1 & \cdots & T : up=y_{N-1}, down=x_{N-1} }. \]
+\end{tnmath}
 For the tensors $B_1$ and $B_\tau$ defined below, write
 $O_1=O_N(B_1)$ and $O_\tau=O_N(B_\tau)$ when $N$ is fixed.
 Their non-invertible fusion relation is
@@ -242,6 +254,9 @@ $\varphi^{\pm1/4}$; those identities are proved over $\C$.
         B^{x'x} & =\sum_{m=0}^1 B_\tau^{x'm}\otimes B_\tau^{mx}.
         \label{eq:asymex_fib_stack}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ B : up=x', down=x } = \tn{ B_\tau : up=x' \\ B_\tau : down=x } \]
+    \end{tnmath}
     Viewed as MPS tensors over the four-letter pair alphabet, its two
     target blocks are $B_1$ and $B_\tau$, each with multiplicity one
     and weight one.
@@ -400,8 +415,6 @@ that tensor on both edge labels.
     complex statement follows by the entrywise embedding.
 \end{proof}
 
-
-
 \begin{lemma}[The source's blocks are $F$-symbol tensors]
     \label{thm:asymex_fib_gsymbol_similarity}
     % Principal declaration: FibonacciCompression.fibStringNetEdgeTau_conj.
@@ -451,7 +464,10 @@ that tensor on both edge labels.
     $\sqrt{v_{q'}v_{x'}v_xv_{q''}}/(v_{x'}v_{q''})=h(q',q'')/h(x',x)$, which
     is the stated similarity; at $e=\tau$ the letters of $T_f$ are those of
     $B_f$, which gives (\ref{eq:asymex_fib_gsymbol_conj}). The similarity $h$ cancels in the
-    trace defining the periodic operator, so the operators agree.
+    trace defining the periodic operator, so the operators agree:
+    \begin{tnmath}
+        \[ \tn[trace]{ S_f & \cdots & S_f } = \tn[trace]{ h & S_f & h^{-1} & \cdots & h & S_f & h^{-1} } = \tn[trace]{ T_f & \cdots & T_f } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Fusion rules of the source's blocks on both edge labels]
@@ -513,7 +529,11 @@ that tensor on both edge labels.
     \uses{thm:asymex_fib_anomaly_fusion_algebra}
     The diagonal bond matrix $g(u,l)=d_l^{-1/2}$ carries $R_f^{x'x}$ to
     $(d_{x'}d_x)^{-1/2}B_f^{x'x}$, a multiple of each letter by its own
-    scalar. The periodic operator of such a tensor is the operator of $B_f$
+    scalar: with $d=\operatorname{diag}(d_1,d_\tau)$ on a site,
+    \begin{tnmath}
+        \[ \tn{ g & R_f : up=x', down=x & g^{-1} } = \tn{ d^{-1/2} : up=x' \\ B_f \\ d^{-1/2} : down=x }. \]
+    \end{tnmath}
+    The periodic operator of such a tensor is the operator of $B_f$
     with its entry at $(x,y)$ multiplied by $\prod_k(d_{x_k}d_{y_k})^{-1/2}$,
     which is (\ref{eq:asymex_fib_review_congruence}). At $N=1$,
     $O_N(B_1)=\operatorname{diag}(0,1)$ gives the stated entry. Finally,
@@ -607,15 +627,20 @@ cyclic neighboring pair $00$.
 \begin{proof}
     \leanok
     The vacuum letters satisfy
-    $(B_1^{yx})_{ab}=\delta_{yx}\delta_{ax}K_{xb}$.
+    $(B_1^{yx})_{ab}=\delta_{yx}\delta_{ax}K_{xb}$, that is, the matrix $K$
+    behind the tensor that copies a label:
+    \begin{tnmath}
+        \[ \tn{ B_1 : up=y, down=x } = \tn{ \bullet : left, right, up=y, down=x & K } \]
+    \end{tnmath}
     Expanding the periodic trace over bond labels
     $g=(g_0,\ldots,g_{N-1})$, with $g_N=g_0$, gives
-    \begin{align}
-        \bra{y}P_N\ket{x}
-         & =\sum_g\prod_{v=0}^{N-1}
-        \delta_{y_vx_v}\delta_{g_vx_v}K_{x_vg_{v+1}}
-        =\delta_{yx}\prod_{v=0}^{N-1}K_{x_vx_{v+1}}.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \bra{y}P_N\ket{x} &= \tn[trace]{ \bullet : left, right, up=y_0, down=x_0 & K & \cdots & \bullet : left, right, up=y_{N-1}, down=x_{N-1} & K } \\
+            &= \sum_g\prod_{v=0}^{N-1} \delta_{y_vx_v}\delta_{g_vx_v}K_{x_vg_{v+1}}
+            = \delta_{yx}\prod_{v=0}^{N-1}K_{x_vx_{v+1}}.
+        \end{align*}
+    \end{tnmath}
     Only $g=x$ contributes. Since $p_N(x)\in\{0,1\}$,
     the operator is diagonal with real idempotent entries.
     This proves the projection, range, and kernel statements.
@@ -643,6 +668,13 @@ cyclic neighboring pair $00$.
         O_N(B_\tau)O_N(B_1) & =O_N(B_\tau).
         \label{eq:asymex_fib_unit_right}
     \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn[trace]{ B_1 & \cdots & B_1 \\ B_1 & \cdots & B_1 } = \tn[trace]{ B_1 & \cdots & B_1 } \\
+            \tn[trace]{ B_1 & \cdots & B_1 \\ B_\tau & \cdots & B_\tau } = \tn[trace]{ B_\tau & \cdots & B_\tau }
+            = \tn[trace]{ B_\tau & \cdots & B_\tau \\ B_1 & \cdots & B_1 }
+        \end{gather*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -652,16 +684,10 @@ cyclic neighboring pair $00$.
     Write $0_r$ for the tensor whose letters are zero $r\times r$
     matrices, and $\sim$ for simultaneous similarity of all letters.
     The three stacked products admit the decompositions
-    \begin{align}
-        B_1B_1 & \sim B_1\oplus0_2.
-        \label{eq:asymex_fib_unit_blocks}
-    \end{align}
-    \begin{align}
-        B_1B_\tau & \sim B_\tau\oplus0_3.
-    \end{align}
-    \begin{align}
-        B_\tau B_1 & \sim B_\tau\oplus0_3.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_1 \\ B_1 } \sim \tn{ B_1 } \oplus 0_2, \qquad \tn{ B_1 \\ B_\tau } \sim \tn{ B_\tau } \oplus 0_3, \qquad
+            \tn{ B_\tau \\ B_1 } \sim \tn{ B_\tau } \oplus 0_3. \]
+    \end{tnmath}
     The changes of bond coordinates and their inverses have entries
     in $\Z[\sigma]$. The decompositions, of dimensions $4=2+2$ and
     $6=3+3$, are verified by matrix multiplication with coefficients
@@ -729,11 +755,10 @@ $w_\tau=\varphi/(1+\varphi^2)$.
     \leanok
     \uses{def:asymex_fib_projector}
     At every system size $N$, write $B=B_1\oplus B_\tau$. Then
-    \begin{align}
-        \bra{y}\Pi_N\ket{x}
-         & =\tr(\Delta B^{y_0x_0}\cdots B^{y_{N-1}x_{N-1}}),
-        \label{eq:asymex_fib_projector_trace}
-    \end{align}
+    \begin{tnmath}
+        \[ \bra{y}\Pi_N\ket{x} = \tr(\Delta B^{y_0x_0}\cdots B^{y_{N-1}x_{N-1}})
+            = \tn[trace]{ \Delta & B : up=y_0, down=x_0 & \cdots & B : up=y_{N-1}, down=x_{N-1} }, \]
+    \end{tnmath}
     and without the boundary matrix the periodic operator is
     $O_N(B)=O_N(B_1)+O_N(B_\tau)$.
 \end{lemma}
@@ -977,12 +1002,15 @@ These vectors are not normalized unless this is stated explicitly.
     The bond-one trace is $\prod_v\delta_{x_v1}$.
     For the chain, put
     $H=\begin{pmatrix}0&\sigma\\1&-\sigma^2\end{pmatrix}$.
-    Since $(C^x)_{ab}=\delta_{ax}H_{xb}$, the cyclic contraction gives
-    \begin{align}
-        V^{(N)}(C)_x
-         & =\sum_g\prod_v\delta_{g_vx_v}H_{x_vg_{v+1}}
-        =\prod_vH_{x_vx_{v+1}}.
-    \end{align}
+    Since $(C^x)_{ab}=\delta_{ax}H_{xb}$,
+    \begin{tnmath}
+        \[ \tn{ C : up=x } = \tn{ \bullet : left, right, up=x & H }, \]
+    \end{tnmath}
+    the cyclic contraction gives
+    \begin{tnmath}
+        \[ V^{(N)}(C)_x = \tn[trace]{ \bullet : left, right, up=x_0 & H & \cdots & \bullet : left, right, up=x_{N-1} & H }
+            = \sum_g\prod_v\delta_{g_vx_v}H_{x_vg_{v+1}} = \prod_vH_{x_vx_{v+1}}. \]
+    \end{tnmath}
     A pair $00$ makes the product zero. In an admissible word, every
     zero is followed by a one, giving $n_0(x)$ factors of $\sigma$.
     Each pair $10$ contributes $1$, and each pair $11$ contributes
@@ -1045,27 +1073,26 @@ length.
     \leanok
     \uses{def:asymex_fib,def:asymex_fib_states,def:mpo_family}
     For every $N\geq1$,
-    \begin{align}
-        O_N(B_1)\ket{V^{(N)}(A)}
-         & =\ket{V^{(N)}(A)}.
-        \label{eq:asymex_fib_action_unit}
-    \end{align}
-    \begin{align}
-        O_N(B_\tau)\ket{V^{(N)}(A)}
-         & =\ket{V^{(N)}(C)}.
-        \label{eq:asymex_fib_action_product}
-    \end{align}
-    \begin{align}
-        O_N(B_\tau)\ket{V^{(N)}(C)}
-         & =\ket{V^{(N)}(A)}+\ket{V^{(N)}(C)}.
-        \label{eq:asymex_fib_action_chain}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            O_N(B_1)\ket{V^{(N)}(A)} &= \tn[trace]{ B_1 & \cdots & B_1 \\ A & \cdots & A }
+            = \tn[trace]{ A & \cdots & A } = \ket{V^{(N)}(A)}, \\
+            O_N(B_\tau)\ket{V^{(N)}(A)} &= \tn[trace]{ B_\tau & \cdots & B_\tau \\ A & \cdots & A }
+            = \tn[trace]{ C & \cdots & C } = \ket{V^{(N)}(C)}, \\
+            O_N(B_\tau)\ket{V^{(N)}(C)} &= \tn[trace]{ B_\tau & \cdots & B_\tau \\ C & \cdots & C }
+            = \tn[trace]{ A & \cdots & A } + \tn[trace]{ C & \cdots & C } \\
+            &= \ket{V^{(N)}(A)}+\ket{V^{(N)}(C)}.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
     For an MPO tensor $T$ and MPS tensor $D$, their action tensor
-    has letters $(T\cdot D)^y=\sum_xT^{yx}\otimes D^x$.
+    has letters
+    \begin{tnmath}
+        \[ (T\cdot D)^y = \sum_xT^{yx}\otimes D^x = \tn{ T : up=y \\ D }. \]
+    \end{tnmath}
     As in the proof of Lemma~\ref{thm:asymex_fib_unit}, let $\sim$
     denote simultaneous similarity of letters and let $0_r$ denote
     a zero tensor of bond dimension $r$.
@@ -1120,11 +1147,10 @@ The all-one input selects the letters $B_\tau^{01}$ and
 $B_\tau^{11}$. Both have zero row $1$, so a cyclic bond configuration
 using that coordinate contributes zero. Restricting to the ordered
 coordinates $(0,2)$ gives exactly $C^0$ and $C^1$. Hence
-\begin{align}
-    \bra{x}O_N(B_\tau)\ket{1,\ldots,1}
-     & =\tr(B_\tau^{x_0 1}\cdots B_\tau^{x_{N-1}1})
-    =\tr(C^{x_0}\cdots C^{x_{N-1}}).
-\end{align}
+\begin{tnmath}
+    \[ \bra{x}O_N(B_\tau)\ket{1,\ldots,1} = \tn[trace]{ B_\tau : up=x_0, down=1 & \cdots & B_\tau : up=x_{N-1}, down=1 }
+        = \tn[trace]{ C : up=x_0 & \cdots & C : up=x_{N-1} }. \]
+\end{tnmath}
 There is no additional normalization factor.
 
 Relative to the ordered pair of these unnormalized state families,
@@ -1143,42 +1169,6 @@ indices. Its periodic operator is therefore the square of
 $O_N(B_\tau)$. The compression maps onto its two target blocks also
 have entries in $\Z[\sigma]$, so the fusion rule below is again an
 exact computation in the ring of golden integers.
-
-\begin{center}
-    % Formula: B^{x'x}=\sum_m(B_\tau)^{x'm}\otimes(B_\tau)^{mx}, the
-    % stacked product of Definition~\ref{def:asymex_fib}, realizing
-    % $\tau\otimes\tau$; Lemma~\ref{thm:asymex_fib_fusion} identifies
-    % its periodic trace with that of $B_1\oplus B_\tau$, the
-    % realization $1\oplus\tau$.
-    % Source: Definition~\ref{def:asymex_fib}.
-    % Ink-to-index map: both rows are the $\tau$ tensor $B_\tau$; the
-    % shared vertical pairleg at each site is the summed intermediate
-    % label $m$; the drawn upper-row label $y$ is the per-site
-    % component of the outgoing index $x'$.
-    % Contraction set: the vertical pairlegs (index $m$) at every site
-    % and the horizontal virtual bonds within each row; the physical
-    % legs $(y,x)$, the per-site components of $(x',x)$, remain open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3) on both sides.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$y_1$, 270:physical}]{B_\tau} &
-        \tn[skin=mpo, ports={90:physical:$y_2$, 270:physical}]{B_\tau} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$y_N$, 270:physical}]{B_\tau} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$x_1$}]{B_\tau} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$x_2$}]{B_\tau} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$x_N$}]{B_\tau}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$y_1$, 270:physical:$x_1$}]{B} &
-        \tn[skin=mpo, ports={90:physical:$y_2$, 270:physical:$x_2$}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$y_N$, 270:physical:$x_N$}]{B}
-    \end{tenkz}
-\end{center}
 
 \begin{lemma}[Split compression of the Fibonacci square]
     \label{thm:asymex_fib_compression}
@@ -1202,8 +1192,15 @@ exact computation in the ring of golden integers.
         W_sB^wV_s & =C_s^w.
         \label{eq:asymex_fib_reduction}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t \\ & } = \delta_{st}\, \tn{ - : blue, heavy } \qquad\qquad
+            \tn{ W_s & B_\tau & \cdots & B_\tau & V_s \\ & B_\tau & \cdots & B_\tau & } = \tn{ C_s & \cdots & C_s } \]
+    \end{tnmath}
     Every remainder word of length at least six vanishes.
-    In fact, each remainder letter is zero, so the extension splits.
+    In fact, each remainder letter is zero, so the extension splits:
+    \begin{tnmath}
+        \[ \tn{ B_\tau \\ B_\tau } = \sum_{s\in\{1,\tau\}} \tn{ V_s & C_s : mid & W_s \\ & & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -1244,6 +1241,9 @@ exact computation in the ring of golden integers.
         \tr(B^w) & =\tr(B_1^w)+\tr(B_\tau^w).
         \label{eq:asymex_fib_trace}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \tn[trace]{ B_1 & \cdots & B_1 } + \tn[trace]{ B_\tau & \cdots & B_\tau } \]
+    \end{tnmath}
     Thus at every positive system size $N$ the periodic operators
     satisfy~(\ref{eq:asymex_fib_fusion}), and the periodic vector
     of the stacked tensor is the sum of the periodic vectors of
@@ -1258,14 +1258,13 @@ exact computation in the ring of golden integers.
     yields~(\ref{eq:asymex_fib_trace}).
     For output and input words $y,x$, the periodic product contracts
     as
-    \begin{align}
-        \bra{y}O_N(B_\tau)^2\ket{x}
-         & =\sum_{m\in\{0,1\}^N}
-        \tr(B_\tau^{y_0m_0}\cdots B_\tau^{y_{N-1}m_{N-1}})
-        \tr(B_\tau^{m_0x_0}\cdots B_\tau^{m_{N-1}x_{N-1}})
-        \nonumber                                     \\
-         & =\tr(B^{y_0x_0}\cdots B^{y_{N-1}x_{N-1}}).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \bra{y}O_N(B_\tau)^2\ket{x} &= \tn[trace]{ B_\tau : up=y_0 & B_\tau : up=y_1 & \cdots & B_\tau : up=y_{N-1} \\
+                B_\tau : down=x_0 & B_\tau : down=x_1 & \cdots & B_\tau : down=x_{N-1} } \\
+            &= \tn[trace]{ B : up=y_0, down=x_0 & B : up=y_1, down=x_1 & \cdots & B : up=y_{N-1}, down=x_{N-1} }.
+        \end{align*}
+    \end{tnmath}
     Substitution of~(\ref{eq:asymex_fib_trace}) proves the operator
     identity entry by entry. The periodic-vector statement is the
     same trace identity read over the pair alphabet.
@@ -1305,6 +1304,10 @@ Lemma~\ref{thm:asymex_fib_unit} fail at length zero as well.
         W_sB^{x'x} & =C_s^{x'x}W_s.
         \label{eq:asymex_fib_left_intertwiner}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ B_\tau : up=x' & V_s \\ B_\tau : down=x & } = \tn{ V_s & C_s : mid, up=x', down=x \\ & } \qquad\qquad
+            \tn{ W_s & B_\tau : up=x' \\ & B_\tau : down=x } = \tn{ C_s : mid, up=x', down=x & W_s \\ & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -1320,33 +1323,3 @@ Lemma~\ref{thm:asymex_fib_unit} fail at length zero as well.
     (\ref{eq:asymex_fib_right_intertwiner}) or
     (\ref{eq:asymex_fib_left_intertwiner}).
 \end{proof}
-
-\begin{center}
-    % Formula: B^{x'x}V_s=V_sC_s^{x'x} and W_sB^{x'x}=C_s^{x'x}W_s of
-    % Lemma~\ref{thm:asymex_fib_fusion_tensors}, for $s\in\{1,\tau\}$.
-    % Source: Lemma~\ref{thm:asymex_fib_fusion_tensors}.
-    % Ink-to-index map: the ring is the fusion tensor $V_s$ or $W_s$;
-    % the square node is the stacked source $B$ or the target block
-    % $C_s\in\{B_1,B_\tau\}$.
-    % Contraction set: the single virtual bond joining the ring to the
-    % square node in each pair; the physical pair leg $(x',x)$ remains
-    % open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0) for each pictured equality.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$x'x$}]{B} & \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$x'x$}]{C_s}
-    \end{tenkz}
-    \\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$x'x$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$x'x$}]{C_s} & \tn[skin=ring]{W_s}
-    \end{tenkz}
-\end{center}

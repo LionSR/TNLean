@@ -9,6 +9,15 @@ that closure of the source virtual algebra under conjugate transposition
 eliminates these extensions and splits the compressions into sitewise
 intertwiners.
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{C}{mps, blue, bond[blue,heavy]}                           % the blocks
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}          % from D_s to D_B
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}            % from D_B to D_s
+    \tndeclare{X}{matrix, red, right[blue,heavy]}
+    \tndeclare{\rho}{matrix}
+\end{tntensors}
+
 \begin{theorem}[Splitting criterion]
     \label{thm:asym_splitting}
     \lean{MPSTensor.exists_multiBlockCompression_remainder_eq_zero_of_star,
@@ -44,44 +53,28 @@ intertwiners.
     \leanok
     \uses{thm:asym_splitting}
     Under the hypotheses of Theorem~\ref{thm:asym_splitting} there are
-    maps $V_s$ and $W_s$ with $W_sV_t=\delta_{st}\id$, $W_sB^wV_s=C_s^w$
-    for every word $w$, and the sitewise relations $B^iV_s=V_sC_s^i$ and
-    $W_sB^i=C_s^iW_s$ for every physical index $i$ and block occurrence $s$.
+    maps $V_s$ and $W_s$ with, for every word $w$ and all block occurrences $s$ and $t$,
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t } = \delta_{st}\,\tn{ - : blue, heavy } \qquad\qquad
+            \tn{ W_s & B : up[heavy]=w & V_s } = \tn{ C_s : up[heavy]=w } \]
+    \end{tnmath}
+    and with the sitewise relations $B^iV_s=V_sC_s^i$ and $W_sB^i=C_s^iW_s$ for every physical index $i$:
+    \begin{tnmath}
+        \[ \tn{ B & V_s } = \tn{ V_s & C_s } \qquad\qquad \tn{ W_s & B } = \tn{ C_s & W_s } \]
+    \end{tnmath}
 \end{corollary}
-
-\begin{center}
-    % Formula: B^iV_s=V_sC_s^i and W_sB^i=C_s^iW_s for every letter i.
-    % Source: Corollary~\ref{cor:asym_fusion_tensors_star}.
-    % Ink-to-index map: the ring is the compression map $V_s$ or $W_s$;
-    % the square node is $B$ or its target $C_s$.
-    % Contraction set: the single virtual bond joining the ring to the
-    % square node in each pair; the physical leg $i$ and the two outer
-    % virtual legs remain open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0) for each pictured equality.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$i$}]{B} & \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$i$}]{C_s}
-    \end{tenkz}
-    \\[2ex]
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$i$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$i$}]{C_s} & \tn[skin=ring]{W_s}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}
     \leanok
     \uses{thm:asym_splitting}
-    With vanishing remainder, $B^i=\sum_sV_sC_s^iW_s$, and the sitewise
-    relations follow from the biorthogonality of the pairs.
+    With vanishing remainder, $B$ is the sum of its blocks, and the biorthogonality of the pairs leaves one of them:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B } &= \sum_t \tn{ V_t & C_t & W_t } \\
+            \tn{ B & V_s } &= \sum_t \tn{ V_t & C_t & W_t & V_s } = \tn{ V_s & C_s } \\
+            \tn{ W_s & B } &= \sum_t \tn{ W_s & V_t & C_t & W_t } = \tn{ C_s & W_s }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Faithful stationary splitting]
@@ -97,11 +90,12 @@ intertwiners.
     Theorem~\ref{thm:asym_multiblock} is assumed left-normalized with a
     faithful stationary state (hypotheses not implied by periodic equality
     alone),
-    \[
-        \sum_i (B^i)^\dagger B^i=\id,\qquad
-        \sum_i B^i\rho(B^i)^\dagger=\rho
-        \quad\text{for some }\rho>0,
-    \]
+    \begin{tnmath}
+        \begin{gather*}
+            \sum_i (B^i)^\dagger B^i = \tn{ ( & B \\ & \bar B } = \tn{ ( } = \id \\
+            \sum_i B^i\rho(B^i)^\dagger = \tn{ B & \rho) \\ \bar B & } = \tn{ \rho) \\ } = \rho \quad\text{for some }\rho>0,
+        \end{gather*}
+    \end{tnmath}
     its compression may be chosen as in
     Corollary~\ref{cor:asym_fusion_tensors_star} with zero remainder and
     two-sided sitewise intertwiners.
@@ -127,8 +121,11 @@ intertwiners.
     \uses{thm:asym_splitting}
     If, in the setting of Theorem~\ref{thm:asym_multiblock}, some block
     occurrence $s$ of positive bond dimension admits no nonzero sitewise
-    right intertwiner $X$ with $B^iX=XC_s^i$ for all $i$, then every
-    compression of $B$ in that setting has a nonzero remainder, and the
+    right intertwiner $X$, that is, no $X\neq0$ with $B^iX=XC_s^i$ for all $i$,
+    \begin{tnmath}
+        \[ \tn{ B & X } = \tn{ X & C_s } \]
+    \end{tnmath}
+    then every compression of $B$ in that setting has a nonzero remainder, and the
     unital algebra generated by the $B^i$ is not closed under conjugate
     transposition. In particular, the
     stacked product of the anomalous CZX symmetry with itself, for which
@@ -158,6 +155,18 @@ intertwiners.
 \subsection{Uniqueness of split compressions}%
 \label{sec:asym_zipper_uniqueness}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{C}{mps, blue, bond[blue,heavy]}
+    \tndeclare{C_e}{mps, green, bond[green,heavy]}
+    \tndeclare{V,\widetilde V}{matrix, taper-left, blue, left[blue,heavy], label[scale=.75]}      % from D_B to D_c
+    \tndeclare{W,\widetilde W}{matrix, taper-right, blue, right[blue,heavy], label[scale=.75]}    % from D_c to D_B
+    \tndeclare{W_{e,\nu}}{matrix, taper-right, green, right[green,heavy], label[scale=.75]}
+    \tndeclare{A}{mps, blue, bond[blue,heavy]}
+    \tndeclare{A'}{mps, orange, bond[orange,heavy]}
+    \tndeclare{X}{matrix, left[blue,heavy], right[orange,heavy]}
+    \tndeclare{Y}{matrix, left[orange,heavy], right[blue,heavy]}
+\end{tntensors}
 When the remainder vanishes, the compression maps are determined by the blocks
 up to a change of basis of each multiplicity space. Throughout, the blocks are
 indexed by labels $c$ with multiplicities $N_c$, and a split compression of $B$
@@ -168,6 +177,10 @@ $0\leq\mu<N_c$, with
     B^i                 & =\sum_c\sum_{\mu=0}^{N_c-1}W_{c,\mu}C_c^iV_{c,\mu}
     \label{eq:asym_zipper_decomposition}
 \end{align}
+\begin{tnmath}
+    \[ \tn{ V_{c,\mu} & W_{c',\nu} } = \delta_{cc'}\delta_{\mu\nu}\,\tn{ - : blue, heavy } \qquad\qquad
+        \tn{ B } = \sum_c\sum_{\mu=0}^{N_c-1} \tn{ W_{c,\mu} & C_c & V_{c,\mu} } \]
+\end{tnmath}
 for every physical index $i$, where the compression map is written on the
 left as $V$ (exchanging the letter roles of
 Corollary~\ref{cor:asym_fusion_tensors_star}). Under this zipper condition of
@@ -183,7 +196,14 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     Tensors $A$ and $A'$ of bond dimensions $D$ and $D'$ are
     \emph{gauge related} if there are matrices $X\in\C^{D\times D'}$ and
     $Y\in\C^{D'\times D}$ with $XY=\id$, $YX=\id$ and $A^iX=XA'^i$ for every
-    physical index $i$, so that $A'^i=YA^iX$. The two inverse relations force
+    physical index $i$, so that $A'^i=YA^iX$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ X & Y } = \tn{ - : blue, heavy } \qquad\qquad \tn{ Y & X } = \tn{ - : orange, heavy } \\
+            \tn{ A & X } = \tn{ X & A' } \qquad\qquad \tn{ A' } = \tn{ Y & A & X }
+        \end{gather*}
+    \end{tnmath}
+    The two inverse relations force
     $D=D'$, and then $A'$ is gauge equivalent to $A$ in the sense of
     Definition~\ref{def:gauge_equiv}, with gauge matrix $Y=X^{-1}$.
 \end{definition}
@@ -195,14 +215,21 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     \uses{def:normal,def:asym_gauge_related}
     Let $A$ and $A'$ be normal tensors of bond dimensions $D$ and $D'$, and
     let $X\in\C^{D\times D'}$ satisfy $A^iX=XA'^i$ for every physical index
-    $i$. Then $X=0$, or $A$ and $A'$ are gauge related in the sense of
+    $i$:
+    \begin{tnmath}
+        \[ \tn{ A & X } = \tn{ X & A' } \]
+    \end{tnmath}
+    Then $X=0$, or $A$ and $A'$ are gauge related in the sense of
     Definition~\ref{def:asym_gauge_related}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Induction on the length of a word $w$ gives $A^wX=XA'^w$. If $Xv=0$, then
-    $X(A'^wv)=A^w(Xv)=0$ for every word $w$. At a length where the words of
+    Induction on the length of a word $w$ gives $A^wX=XA'^w$. If $Xv=0$, then for every word $w$
+    \begin{tnmath}
+        \[ \tn{ X & A' : up[heavy]=w & |v\rangle } = \tn{ A : up[heavy]=w & X & |v\rangle } = 0. \]
+    \end{tnmath}
+    At a length where the words of
     $A'$ span the full matrix algebra, this gives $X(Mv)=0$ for every matrix
     $M$, and a nonzero $v$ makes $Mv$ an arbitrary vector, so $X=0$.
     Symmetrically, if $X^{\mathsf T}u=0$, then
@@ -237,6 +264,10 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
         B^i\widetilde W_{c,\mu} & =\sum_\nu B^iW_{c,\nu}(Y_c^{-1})_{\nu\mu}
         \label{eq:asym_zipper_gauge}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ \widetilde V_{c,\mu} & B } = \sum_\nu (Y_c)_{\mu\nu}\,\tn{ V_{c,\nu} & B } \qquad\qquad
+            \tn{ B & \widetilde W_{c,\mu} } = \sum_\nu (Y_c^{-1})_{\nu\mu}\,\tn{ B & W_{c,\nu} } \]
+    \end{tnmath}
     for every physical index $i$; as in the zipper uniqueness criterion for
     fusion tensors \cite{Bultinck2017Anyons}, the two compressions therefore
     differ by $\bigoplus_c\GL_{N_c}(\C)$ on the support of $B$, with no
@@ -249,24 +280,39 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
 \begin{proof}
     \leanok
     \uses{lem:asym_normal_intertwiner}
-    Multiplying (\ref{eq:asym_zipper_decomposition}) on the left by
-    $V_{c,\mu}$, or on the right by $W_{c,\mu}$, gives the sitewise relations
-    $V_{c,\mu}B^i=C_c^iV_{c,\mu}$ and $B^iW_{c,\mu}=W_{c,\mu}C_c^i$, and
-    likewise for the second compression. Hence
-    $C_c^i\,\widetilde V_{c,\mu}W_{e,\nu}=\widetilde V_{c,\mu}B^iW_{e,\nu}
-        =\widetilde V_{c,\mu}W_{e,\nu}\,C_e^i$, and
-    Lemma~\ref{lem:asym_normal_intertwiner} makes this intertwiner zero for
-    $e\neq c$. For $e=c$ it commutes with every $C_c^i$, and since the words
-    of $C_c$ of a suitable length span the full matrix algebra, it is a scalar
-    $(Y_c)_{\mu\nu}$. Compressing $B^i$ with the second compression on both
-    sides and expanding $B^i$ by the first gives
-    $\delta_{\mu\kappa}C_c^i=\sum_\nu(Y_c)_{\mu\nu}(Y'_c)_{\nu\kappa}C_c^i$,
-    where $V_{c,\nu}\widetilde W_{c,\kappa}=(Y'_c)_{\nu\kappa}\id$; a nonzero
-    $C_c^i$ gives $Y_cY'_c=\id$. Expanding $\widetilde V_{c,\mu}B^i$ by the
-    first compression gives (\ref{eq:asym_zipper_gauge}), and multiplying it
-    on the right by $W_{c,\kappa}$ recovers $(Y_c)_{\mu\kappa}$, which gives
-    uniqueness.
+    Multiplying (\ref{eq:asym_zipper_decomposition}) on the left by $V_{c,\mu}$, or on the right by $W_{c,\mu}$, gives the
+    sitewise relations
+    \begin{tnmath}
+        \[ \tn{ V_{c,\mu} & B } = \tn{ C_c & V_{c,\mu} } \qquad\qquad \tn{ B & W_{c,\mu} } = \tn{ W_{c,\mu} & C_c } \]
+    \end{tnmath}
+    and likewise for the second compression. Hence
+    \begin{tnmath}
+        \[ \tn{ C_c & \widetilde V_{c,\mu} & W_{e,\nu} } = \tn{ \widetilde V_{c,\mu} & B & W_{e,\nu} }
+            = \tn{ \widetilde V_{c,\mu} & W_{e,\nu} & C_e } \]
+    \end{tnmath}
+    and Lemma~\ref{lem:asym_normal_intertwiner} makes the intertwiner $\widetilde V_{c,\mu}W_{e,\nu}$ zero for $e\neq c$. For
+    $e=c$ it commutes with every $C_c^i$, and since the words of $C_c$ of a suitable length span the full matrix algebra, it is
+    a scalar $(Y_c)_{\mu\nu}$. Compressing $B^i$ with the second compression on both sides and expanding $B^i$ by the first gives
+    \begin{tnmath}
+        \begin{align*}
+            \delta_{\mu\kappa}\,\tn{ C_c } = \tn{ \widetilde V_{c,\mu} & B & \widetilde W_{c,\kappa} }
+            &= \sum_\nu \tn{ \widetilde V_{c,\mu} & W_{c,\nu} & C_c & V_{c,\nu} & \widetilde W_{c,\kappa} } \\
+            &= \sum_\nu (Y_c)_{\mu\nu}(Y'_c)_{\nu\kappa}\,\tn{ C_c }
+        \end{align*}
+    \end{tnmath}
+    where $V_{c,\nu}\widetilde W_{c,\kappa}=(Y'_c)_{\nu\kappa}\id$; a nonzero $C_c^i$ gives $Y_cY'_c=\id$. Expanding
+    $\widetilde V_{c,\mu}B^i$ by the first compression gives (\ref{eq:asym_zipper_gauge}), and multiplying it on the right by
+    $W_{c,\kappa}$ recovers $(Y_c)_{\mu\kappa}$, which gives uniqueness.
 \end{proof}
+
+\begin{tntensors}
+    \tndeclare{T_a,T_b}{mpo, gray}
+    \tndeclare{T_c}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{A_x}{mps, gray}
+    \tndeclare{A_y}{mps, blue, bond[blue,heavy]}
+    \tndeclare{V}{split, blue, left[blue,heavy]}                                % fusion and action tensors
+    \tndeclare{W}{fuse, blue, right[blue,heavy]}
+\end{tntensors}
 
 \begin{corollary}[Uniqueness of zipper fusion tensors]
     \label{cor:asym_zipper_fusion_uniqueness}
@@ -278,7 +324,11 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     and pairwise not gauge related. Two families of fusion
     tensors that split the stacked product $T_aT_b$ over the blocks $T_c$
     with multiplicities $N_{ab}^c$, as in
-    (\ref{eq:asym_zipper_decomposition}), differ by a unique
+    (\ref{eq:asym_zipper_decomposition}),
+    \begin{tnmath}
+        \[ \tn{ T_a \\ T_b } = \sum_c\sum_{\mu=0}^{N_{ab}^c-1} \tn{ W_{c,\mu} & T_c : mid & V_{c,\mu} \\ & & } \]
+    \end{tnmath}
+    differ by a unique
     $Y_{ab}^c\in\GL_{N_{ab}^c}(\C)$ for each $c$ in the sense of
     (\ref{eq:asym_zipper_gauge}).
     % Source anchor: arXiv:1511.08090, AnyonsPEPS.tex lines 164--166 and
@@ -302,7 +352,10 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     normal tensors of positive bond dimension that are pairwise not gauge
     related. As in \cite[Section~3.1]{GarreRubio2023MPOSym}, any two families
     of action tensors that split $T_a\cdot A_x$ over the blocks $A_y$ with
-    multiplicities $M_{a,x}^y$ via (\ref{eq:asym_zipper_decomposition})
+    multiplicities $M_{a,x}^y$ via (\ref{eq:asym_zipper_decomposition}),
+    \begin{tnmath}
+        \[ \tn{ T_a \\ A_x } = \sum_y\sum_{\mu=0}^{M_{a,x}^y-1} \tn{ W_{y,\mu} & A_y : mid & V_{y,\mu} \\ & & } \]
+    \end{tnmath}
     differ in the sense of (\ref{eq:asym_zipper_gauge}) by a unique gauge
     matrix $X_{ax}^y\in\GL_{M_{a,x}^y}(\C)$ on each multiplicity space.
     % Source anchor: arXiv:2203.12563, lines 459--490 and 595--602.
@@ -319,6 +372,14 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
 \section{The single-block reduction of Moln\'ar--Ge--Schuch--Cirac}%
 \label{sec:asym_single_block}
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{A}{mps, blue, bond[blue,heavy]}
+    \tndeclare{R}{mps, violet}                                             % the remainder
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+\end{tntensors}
+
 \begin{corollary}[Single-block case: the normal-target reduction]
     \label{cor:asym_single_block}
     \lean{MPSTensor.exists_isReduction_and_nilpotent_of_isNormal}
@@ -334,7 +395,14 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
         WB^{i_1}\cdots B^{i_N}V & =A^{i_1}\cdots A^{i_N},
         \label{eq:asym_single_block_compression}
     \end{align}
-    and the remainder $R^i=B^i-VA^iW$ generates a nilpotent non-unital
+    \begin{tnmath}
+        \[ \tn{ W & B : up=i_1 & \cdots & B : up=i_N & V } = \tn{ A : up=i_1 & \cdots & A : up=i_N } \]
+    \end{tnmath}
+    and the remainder $R^i=B^i-VA^iW$,
+    \begin{tnmath}
+        \[ \tn{ B } = \tn{ V & A & W } + \tn{ R } \]
+    \end{tnmath}
+    generates a nilpotent non-unital
     algebra. Explicitly, for every word of length $r=D_B-D_A+1$,
     \begin{align}
         R^{i_1}R^{i_2}\cdots R^{i_r} & =0.
@@ -342,38 +410,6 @@ space of $B$ and therefore still permit unmatched zero diagonal blocks.
     \end{align}
     In particular $D_B\geq D_A$.
 \end{corollary}
-
-\begin{center}
-    % Formula: WB^{i_1}\cdots B^{i_N}V=A^{i_1}\cdots A^{i_N}
-    % (\ref{eq:asym_single_block_compression}).
-    % Source: Corollary~\ref{cor:asym_single_block}.
-    % Ink-to-index map: the two rings are the single compression maps
-    % $W$ (left) and $V$ (right), the special case of $W_s$, $V_s$ at
-    % the unique slot; the interior nodes are copies of $B$.
-    % Contraction set: every horizontal virtual bond between consecutive
-    % copies of $B$ and between each $B$ and its adjacent ring; the
-    % physical legs and the two outer virtual legs (the
-    % $D_A$-dimensional indices of the matrix $A^{i_1}\cdots A^{i_N}$)
-    % remain open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=2 | physical-down=0) for the finite schematic shown,
-    % with the two explicit lettered nodes carrying the drawn physical
-    % ports.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=5, west=open, east=open]
-        \tn[skin=ring]{W} &
-        \tn[label pos=s, ports={90:physical:$i_1$}]{B} &
-        \tn[skin=dots]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{B} &
-        \tn[skin=ring]{V}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$i_1$}]{A} &
-        \tn[skin=dots]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{A}
-    \end{tenkz}
-\end{center}
 
 \begin{proof}
     \leanok

@@ -52,6 +52,15 @@ action on two blocks, and Lemma~\ref{thm:asymex_fib_anomaly_no_go}
 establishes the single-block obstruction under the hypotheses just stated.
 Neither result classifies all invariant families with several blocks.
 
+\begin{tntensors}
+    \tndeclare{B_\tau}{mpo, blue}
+    \tndeclare{B_1}{mpo, green}
+    \tndeclare{T}{mpo, gray}
+    \tndeclare{C_s}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{A,C,X}{mps, gray}
+    \tndeclare{W}{split, orange, left[blue,heavy]}
+    \tndeclare{V}{fuse, orange, right[blue,heavy]}
+\end{tntensors}
 \begin{definition}[The Fibonacci fusion matrices]%
     \label{def:asymex_fib_anomaly_nim}
     \lean{FibonacciCompression.fibFusionMatrix, FibonacciCompression.fibNim,
@@ -102,50 +111,16 @@ Neither result classifies all invariant families with several blocks.
     \end{align}
     that is, $O_1O_1=O_1$, $O_1O_\tau=O_\tau O_1=O_\tau$, and
     $O_\tau O_\tau=O_1+O_\tau$.
-    \begin{center}
-        % Formula/source: the (tau,tau) and (1,tau) cases of
-        % (\ref{eq:asymex_fib_anomaly_fusion_algebra}), i.e.
-        % O_tau O_tau = O_1 + O_tau (already (\ref{eq:asymex_fib_fusion}))
-        % and O_1 O_tau = O_tau.
-        % Ink-to-index map: each row of L tensors is the periodic operator
-        % O_a(L), built from L copies of the block B_a; the top row's
-        % physical legs i_1,...,i_L are the free outgoing labels, the
-        % bottom row's physical legs j_1,...,j_L are the free incoming
-        % labels, and the unlabelled physical legs shared between the two
-        % rows are the L contracted intermediate labels of the
-        % composition O_a(L)*O_b(L).
-        % Contraction set: the L intermediate physical legs between the
-        % two rows, and, independently on each row, the periodic virtual
-        % bond of that row's block.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=L | physical-down=L); no virtual legs remain open,
-        % both rows being closed by their own periodic trace.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-            \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{B_\tau} &
-            \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical}]{B_\tau} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical}]{B_\tau} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{B_\tau} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{B_\tau} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{B_\tau}
-        \end{tenkz}
-        \qquad\text{and}\qquad
-        \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-            \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{B_1} &
-            \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical}]{B_1} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical}]{B_1} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{B_\tau} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{B_\tau} &
-            \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{B_\tau}
-        \end{tenkz}
-    \end{center}
-    In the diagrams the system size is denoted by $L$: the first
-    contraction is $O_\tau(L)O_\tau(L)$ and the second is
-    $O_1(L)O_\tau(L)$.
+    On a ring of $L$ sites the products $O_\tau O_\tau$ and $O_1O_\tau$ are
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ B_\tau : up=i_1 & \cdots & B_\tau : up=i_L \\ B_\tau : down=j_1 & \cdots & B_\tau : down=j_L }
+            &= \tn[trace]{ B_1 : up=i_1, down=j_1 & \cdots & B_1 : up=i_L, down=j_L }
+            + \tn[trace]{ B_\tau : up=i_1, down=j_1 & \cdots & B_\tau : up=i_L, down=j_L } \\
+            \tn[trace]{ B_1 : up=i_1 & \cdots & B_1 : up=i_L \\ B_\tau : down=j_1 & \cdots & B_\tau : down=j_L }
+            &= \tn[trace]{ B_\tau : up=i_1, down=j_1 & \cdots & B_\tau : up=i_L, down=j_L }
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -191,14 +166,13 @@ matrices.
     suffices, and for $C$ length three suffices.
 
     Define their unnormalized periodic vectors
-    \begin{align}
-        \Psi_1(N)    & =\ket{V^{(N)}(A)}
-        =\ket{1,\ldots,1}, \nonumber     \\
-        \Psi_\tau(N) & =\ket{V^{(N)}(C)}
-        =\sum_{x\in\{0,1\}^N}
-        \tr(C^{x_0}\cdots C^{x_{N-1}})\ket{x}.
-        \label{eq:asymex_fib_anomaly_vectors}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \Psi_1(N) &= \ket{V^{(N)}(A)} = \tn[trace]{ A & \cdots & A } = \ket{1,\ldots,1}, \\
+            \Psi_\tau(N) &= \ket{V^{(N)}(C)} = \tn[trace]{ C & \cdots & C }
+            = \sum_{x\in\{0,1\}^N} \tr(C^{x_0}\cdots C^{x_{N-1}})\ket{x}.
+        \end{align*}
+    \end{tnmath}
     At every positive system size $N$ and for all
     $a,r\in\{1,\tau\}$, these states satisfy
     \begin{align}
@@ -215,48 +189,17 @@ matrices.
     Eq.~\ref{eq:asymex_fib_anomaly_states}; at length $N=1$,
     $\Psi_1(1)=\ket{1}$ and $\Psi_\tau(1)=-s^2\ket{1}$.
 
-    The following diagrams recall the operator fusion intertwiners of
-    Lemma~\ref{thm:asymex_fib_fusion_tensors}. Here $B$ is the stacked
-    operator square and $C_s$ denotes an operator target block, not the
+    The fusion tensors $V_s,W_s$ of
+    Lemma~\ref{thm:asymex_fib_fusion_tensors} intertwine the stacked
+    operator square with its target blocks $C_s$,
+    \begin{tnmath}
+        \[ \tn{ B_\tau & V_s \\ B_\tau & } = \tn{ V_s & C_s : mid \\ & } \qquad\qquad
+            \tn{ W_s & B_\tau \\ & B_\tau } = \tn{ C_s : mid & W_s \\ & } \]
+    \end{tnmath}
+    where $C_s$ denotes an operator target block, not the
     state tensor $C$ of Eq.~\ref{eq:asymex_fib_anomaly_states}.
     The state action uses the separate action tensors described in the
     proof.
-    \begin{center}
-        % Formula/source: the sitewise fusion tensors underlying
-        % (\ref{eq:asymex_fib_anomaly_nim_rep}), specializing
-        % Theorem~thm:asymex_fib_fusion_tensors to the slots s=1,tau; the
-        % remainder of the compression of Theorem~thm:asymex_fib_compression
-        % vanishes identically, so the intertwining identities below hold
-        % exactly, with no residual term.
-        % Ink-to-index map: B is the stacked source tensor of
-        % Definition~def:asymex_fib, with physical leg i; V_s is the
-        % column block of the adapted basis carrying the slot s, and W_s
-        % the matching row block of its inverse; C_s is the block of the
-        % target of label s.
-        % Contraction set: only the wire joining B (or C_s) to V_s (or
-        % W_s) is summed; no other index is contracted.
-        % Boundary signature: (virtual-west=1 | virtual-east=1 |
-        % physical-up=1 | physical-down=0) on every wire.
-        % Clarification: these retained diagrams show operator fusion,
-        % not the distinct compressions of B_1 acting on A, B_tau acting
-        % on A, and B_tau acting on C used for the state action.
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{B} & \tn[skin=ring]{V_s}
-        \end{tenkz}
-        \quad $=$ \quad
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$i$}]{C_s}
-        \end{tenkz}
-        \\
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$i$}]{B}
-        \end{tenkz}
-        \quad $=$ \quad
-        \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-            \tn[label pos=s, ports={90:physical:$i$}]{C_s} & \tn[skin=ring]{W_s}
-        \end{tenkz}
-    \end{center}
 \end{lemma}
 
 \begin{proof}
@@ -269,7 +212,10 @@ matrices.
     a linear combination of these words with coefficients in $\Z[s]$.
 
     For an operator tensor $T$ and a state tensor $X$, write
-    $(T\cdot X)^i=\sum_jT^{ij}\otimes X^j$ for the action tensor of
+    \begin{tnmath}
+        \[ (T\cdot X)^i = \sum_jT^{ij}\otimes X^j = \tn{ T : up=i \\ X } \]
+    \end{tnmath}
+    for the action tensor of
     Corollary~\ref{cor:asym_action_tensors}. Simultaneous changes of bond
     coordinates over $\Z[s]$ give
     \begin{align}
@@ -288,10 +234,13 @@ matrices.
     $O_1\Psi_1=\Psi_1$, $O_\tau\Psi_1=\Psi_\tau$, and
     $O_\tau\Psi_\tau=\Psi_1+\Psi_\tau$. The remaining case follows from
     the unit law:
-    \begin{align}
-        O_1\Psi_\tau
-         & =O_1O_\tau\Psi_1=O_\tau\Psi_1=\Psi_\tau.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            O_1\Psi_\tau = \tn[trace]{ B_1 & \cdots & B_1 \\ C & \cdots & C }
+            &= \tn[trace]{ B_1 & \cdots & B_1 \\ B_\tau & \cdots & B_\tau \\ A & \cdots & A } \\
+            &= \tn[trace]{ B_\tau & \cdots & B_\tau \\ A & \cdots & A } = \tn[trace]{ C & \cdots & C } = \Psi_\tau.
+        \end{align*}
+    \end{tnmath}
     This proves Eq.~\ref{eq:asymex_fib_anomaly_nim_rep}.
     The operator fusion intertwiners of
     Lemma~\ref{thm:asymex_fib_fusion_tensors} give the compatible

@@ -30,6 +30,18 @@ the weighted Verlinde action on a fusion-tree product state address
 the question of whether the structure coefficients of a renormalization fixed
 point can depend on the chain length~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}.
 
+\begin{tntensors}
+    \tndeclare{S,T,M,N}{mpo, gray}
+    \tndeclare{A}{mpo, blue, bond[blue,heavy]}                            % A_1, A_\psi, A_\sigma
+    \tndeclare{\widehat A_\sigma}{mpo, blue, bond[blue,heavy]}            % \sqrt2 A_\sigma
+    \tndeclare{B,\Theta_2,\Theta_3}{mpo, gray}                            % weighted direct sums and a stacked product
+    \tndeclare{C}{mps, blue, bond[blue,heavy]}                            % blocks
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{\Theta,\Pi}{matrix, red}                                   % on the multiplicity space
+    \tndeclare{G,H,g_f,g_f^{-1}}{matrix, yellow}
+    \tndeclare{\psi}{state, red}
+\end{tntensors}
 \begin{definition}[The Ising string-net tensors of the source]
     \label{def:asymex_ising_gsymbol_tensor}
     \lean{IsingTwist.isingLoopFactor, IsingTwist.isingFSymbolZ,
@@ -63,6 +75,9 @@ point can depend on the chain length~\cite[Theorem~4.14]{Cirac2016MPDO_arXiv}.
         G^{abc}_{def}\sqrt{v_av_bv_cv_d}.
         \label{eq:asymex_ising_gsymbol_tensor}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ b : text & | : up=e & a : text \\ - : left=f & S_f & - : right=f \\ c : text & | : down=e & d : text } \]
+    \end{tnmath}
 \end{definition}
 
 Definition~\ref{def:asymex_ising_gsymbol_tensor} gives the printed
@@ -115,11 +130,10 @@ $\ell(h)\otimes\rho(h)$. On $N$ sites the ambient Hilbert space is
 $\mathcal H_N=(\C^{10})^{\otimes N}$.
 For an MPO tensor $T$, the first physical index is the output index,
 and its periodic contraction is
-\begin{align}
-    \bra{k}O_N(T)\ket{h}
-     & =\tr\!\left(T^{k_0h_0}\cdots T^{k_{N-1}h_{N-1}}\right).
-    \label{eq:asymex_ising_periodic}
-\end{align}
+\begin{tnmath}
+    \[ \bra{k}O_N(T)\ket{h} = \tr\!\left(T^{k_0h_0}\cdots T^{k_{N-1}h_{N-1}}\right)
+        = \tn[trace]{ T : up=k_0, down=h_0 & \cdots & T : up=k_{N-1}, down=h_{N-1} }. \]
+\end{tnmath}
 Here $h$ and $k$ are words of length $N$, and $\ket{h}$ denotes the
 corresponding tensor-product basis vector. Unless stated otherwise,
 $N\geq1$, and site indices are cyclic.
@@ -142,7 +156,11 @@ before writing down the tensors.
     $M$ and $N$ over $\Z[\sqrt2]$, their local product is
     $(M\mathbin{\cdot}N)^{ik}=\sum_jM^{ij}\otimes N^{jk}$.
     For a matrix product operator tensor $M$ and a state tensor $A$,
-    the local action is $(M\cdot A)^i=\sum_jM^{ij}\otimes A^j$.
+    the local action is $(M\cdot A)^i=\sum_jM^{ij}\otimes A^j$:
+    \begin{tnmath}
+        \[ (M\mathbin{\cdot}N)^{ik} = \tn{ M : up=i \\ N : down=k } \qquad\qquad
+            (M\cdot A)^i = \tn{ M : up=i \\ A : mps, gray, bond[black] } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Exact arithmetic in \texorpdfstring{$\Z[\sqrt2]$}{Z[sqrt(2)]}]%
@@ -486,12 +504,12 @@ include the fusion channels in the auxiliary space of the product tensor.
     alphabet, with entries in a subring $R$ of $\C$. Suppose that matrices
     $V_s$ of size $D_B\times D_s$ and $W_s$ of size $D_s\times D_B$ over $R$
     and a nonzero $c\in R$ satisfy, for all $s,t$ and every letter $a$,
-    \begin{align}
-        W_sV_t & =c\,\delta_{st}\Id,
-         &
-        c\,B^a & =\sum_{s}V_sC_s^aW_s.
-        \label{eq:asymex_fusion_tensors}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            W_sV_t &= \tn{ W_s & V_t } = c\,\delta_{st}\, \tn{ - : blue, heavy }\\
+            c\,B^a &= c\, \tn{ B : mps, up=a } = \sum_s\, \tn{ V_s & C_s : up=a & W_s } = \sum_sV_sC_s^aW_s.
+        \end{align*}
+    \end{tnmath}
     Then $B$ has a compression in the sense of
     Theorem~\ref{thm:asym_multiblock} onto the blocks $C_s$ with
     $D_B-\sum_sD_s$ zero blocks and compression pairs $V_s$, $c^{-1}W_s$,
@@ -514,12 +532,19 @@ include the fusion channels in the auxiliary space of the product tensor.
     \uses{def:mpo_family}
     Let $M$ and $T$ be MPO tensors on the same physical space, and let $G$
     and $H$ be matrices with $GH=\Id$, $HG=\Id$ and $T^{kh}=G\,M^{kh}\,H$
-    for all physical labels $k,h$. Then $O_N(M)=O_N(T)$ for every $N$.
+    for all physical labels $k,h$,
+    \begin{tnmath}
+        \[ \tn{ T } = \tn{ G & M & H }. \]
+    \end{tnmath}
+    Then $O_N(M)=O_N(T)$ for every $N$.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    For every word $w$ one has $T^w=G\,M^w\,H$, and the trace is cyclic.
+    For every word $w$ one has $T^w=G\,M^w\,H$, and the trace is cyclic:
+    \begin{tnmath}
+        \[ \tn[trace]{ T & \cdots & T } = \tn[trace]{ G & M & \cdots & M & H } = \tn[trace]{ M & \cdots & M } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[The Ising fusion isometries]
@@ -561,15 +586,13 @@ include the fusion channels in the auxiliary space of the product tensor.
         IsingTwist.isingSigmaZ_eq_smul_single}
     \leanok
     \uses{def:asymex_ising_tensors,def:mpdo_operator_product}
-    For $N\geq1$,
-    \begin{align}
-        O_N(A_1)\,O_N(\widehat A_\sigma)
-         & =O_N(\widehat A_\sigma)\,O_N(A_1)
-        =O_N(\widehat A_\sigma),                \\
-        O_N(A_\psi)\,O_N(\widehat A_\sigma)
-         & =O_N(\widehat A_\sigma)\,O_N(A_\psi)
-        =O_N(\widehat A_\sigma).
-    \end{align}
+    For $N\geq1$ and $a\in\{1,\psi\}$,
+    $O_N(A_a)\,O_N(\widehat A_\sigma)=O_N(\widehat A_\sigma)\,O_N(A_a)=O_N(\widehat A_\sigma)$:
+    \begin{tnmath}
+        \[ \tn[trace]{ A_a & \cdots & A_a \\ \widehat A_\sigma & \cdots & \widehat A_\sigma }
+            = \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma \\ A_a & \cdots & A_a }
+            = \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma } \qquad (a=1,\psi) \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -632,6 +655,10 @@ include the fusion channels in the auxiliary space of the product tensor.
          & =O_N(A_1)+O_N(A_\psi).
         \label{eq:asymex_ising_sigma_square}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ A_\sigma & \cdots & A_\sigma \\ A_\sigma & \cdots & A_\sigma }
+            = \tn[trace]{ A_1 & \cdots & A_1 } + \tn[trace]{ A_\psi & \cdots & A_\psi } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -646,8 +673,6 @@ include the fusion channels in the auxiliary space of the product tensor.
 \end{proof}
 
 \subsubsection{Bond similarity for the source tensors}
-
-
 
 \begin{lemma}[The source's tensors are bond-similar to the formal tensors]
     \label{thm:asymex_ising_gsymbol_similarity}
@@ -671,6 +696,9 @@ include the fusion channels in the auxiliary space of the product tensor.
         g_f\,S_f^{kh}\,g_f^{-1} & =A_f^{kh}
         \label{eq:asymex_ising_gsymbol_conj}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ g_f & S_f : up=k, down=h & g_f^{-1} } = \tn{ A_f : up=k, down=h } \]
+    \end{tnmath}
     for $f=1,\psi,\sigma$ and all labels $k,h$. Consequently
     $O_N(S_f)=O_N(A_f)$ at every length, in particular
     $O_N(S_\sigma)=2^{-N/2}O_N(\widehat A_\sigma)$, and the operators
@@ -758,56 +786,19 @@ of an MPDO renormalization fixed point.
     $B=\Theta_2\star(\sqrt2A_\sigma)$ has a hundred-letter pair alphabet
     and auxiliary dimension $24=6\cdot4$. If $u=0,\ldots,5$ indexes
     $P_1\oplus P_\psi$ and $v=0,\ldots,3$ indexes $P_\sigma$, their
-    tensor-product coordinate is $4u+v$. Explicitly,
-    \begin{align}
-        B^{(h,h')} & =\sum_{g=0}^{9}
-        \Theta_2^{hg}\otimes(\sqrt2A_\sigma)^{gh'}.
-        \label{eq:asymex_ising_product_letters}
-    \end{align}
+    tensor-product coordinate is $4u+v$. Explicitly, with $\widehat A_\sigma=\sqrt2A_\sigma$,
+    \begin{tnmath}
+        \[ B^{(h,h')} = \sum_{g=0}^{9} \Theta_2^{hg}\otimes(\sqrt2A_\sigma)^{gh'}
+            = \tn{ \Theta_2 : up=h \\ \widehat A_\sigma : down=h' } = \tn{ B : up=h, down=h' } \]
+    \end{tnmath}
 \end{definition}
 
-In the periodic diagrams below, $L$ denotes the number of sites.
-
-\begin{center}
-    % Formula: O_L(Theta_2) O_L(sqrt2 A_sigma) = O_L(B), the stacked product
-    %   of Definition~\ref{def:asymex_ising_bond_object} closed into full
-    %   periodic operators (data file, section 1.2, and Lemma~\ref{thm:asymex_ising_trace}
-    %   below).
-    % Ink-to-index map: the upper row of operator nodes is Theta_2, the
-    %   lower row is sqrt2 A_sigma; the physical legs h_1,...,h_L of the top
-    %   row and g_1,...,g_L of the bottom row are open, and the shared
-    %   virtual wire between the two rows at every site is the summed middle
-    %   label of the stacked product. On the right, the single row of B
-    %   carries both physical labels at each site as one pair letter.
-    % Contraction set: the L vertical wires joining the two rows on the
-    %   left, one per site; the horizontal virtual wires within each row,
-    %   closed periodically.
-    % Boundary signature (virtual-west, virtual-east, physical-up,
-    %   physical-down): left, (0,0,L,L) with each three-site representative
-    %   emitting (0,0,3,3); right, (0,0,L,0) with the representative emitting
-    %   (0,0,3,0), the pair label absorbing both physical legs into one node.
-    % The vertical contractions are physical input-output contractions.
-    % With both physical ports shown, the right-hand picture has signature
-    % (0,0,3,3); flattening each pair gives the equivalent (0,0,3,0) signature.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$h_1$, 270:physical}]{\Theta_2} &
-        \tn[skin=mpo, ports={90:physical:$h_2$, 270:physical}]{\Theta_2} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$h_L$, 270:physical}]{\Theta_2} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$g_1$}]{\sqrt2A_\sigma} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$g_2$}]{\sqrt2A_\sigma} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$g_L$}]{\sqrt2A_\sigma}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={op}, cols=4, boundary=periodic]
-        \tn[skin=mpo, ports={90:physical:$h_1$, 270:physical:$g_1$}]{B} &
-        \tn[skin=mpo, ports={90:physical:$h_2$, 270:physical:$g_2$}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[skin=mpo, ports={90:physical:$h_L$, 270:physical:$g_L$}]{B}
-    \end{tenkz}
-\end{center}
+On a periodic chain of $L$ sites the local product is the product of the operators,
+$O_L(\Theta_2)O_L(\sqrt2A_\sigma)=O_L(B)$:
+\begin{tnmath}
+    \[ \tn[trace]{ \Theta_2 : up=h_1 & \Theta_2 : up=h_2 & \cdots & \Theta_2 : up=h_L \\ \widehat A_\sigma : down=g_1 & \widehat A_\sigma : down=g_2 & \cdots & \widehat A_\sigma : down=g_L }
+        = \tn[trace]{ B : up=h_1, down=g_1 & B : up=h_2, down=g_2 & \cdots & B : up=h_L, down=g_L } \]
+\end{tnmath}
 
 \subsection{Compression onto the \texorpdfstring{$\sigma$}{sigma} tensor}%
 \label{sec:asymex_ising_compression}
@@ -832,9 +823,11 @@ negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
     and let $W_s$ project onto it, for $s=0,1$.
     These compression pairs are mutually biorthogonal:
     $W_sV_t=\delta_{st}\Id_4$. For every pair of physical labels,
-    \begin{align}
-        W_sB^{(h,h')}V_s & =(\mu_s\sqrt2A_\sigma)^{(h,h')},
-    \end{align}
+    $W_sB^{(h,h')}V_s=(\mu_s\sqrt2A_\sigma)^{(h,h')}$:
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t } = \delta_{st}\, \tn{ - : blue, heavy } \qquad\qquad
+            \tn{ W_s & B : up=h, down=h' & V_s } = \mu_s\, \tn{ \widehat A_\sigma : up=h, down=h' } \]
+    \end{tnmath}
     where $\mu_0=5$ and $\mu_1=3$.
 \end{lemma}
 
@@ -853,6 +846,10 @@ negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
         B^{(h,h')} & =\sum_{s}V_s(\mu_s\sqrt2A_\sigma)^{(h,h')}W_s.
         \label{eq:asymex_ising_local_blocks}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ B : up=h, down=h' } = 5\, \tn{ V_0 & \widehat A_\sigma : up=h, down=h' & W_0 }
+            + 3\, \tn{ V_1 & \widehat A_\sigma : up=h, down=h' & W_1 } \]
+    \end{tnmath}
     Lemma~\ref{lem:asymex_fusion_tensors} gives the compression, with
     $24-(4+4)=16$ zero blocks.
 \end{proof}
@@ -867,10 +864,12 @@ negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
     Lemma~\ref{thm:asymex_ising_compression} vanishes identically.
     Thus the extension splits, and each nonzero block has local
     intertwiners in both directions. For every pair $(h,h')$,
-    \begin{align}
-        B^{(h,h')}V_s & =V_s(\mu_s\sqrt2A_\sigma)^{(h,h')}, \\
-        W_sB^{(h,h')} & =(\mu_s\sqrt2A_\sigma)^{(h,h')}W_s.
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            B^{(h,h')}V_s &= V_s(\mu_s\sqrt2A_\sigma)^{(h,h')} & \tn{ B : up=h, down=h' & V_s } &= \mu_s\, \tn{ V_s & \widehat A_\sigma : up=h, down=h' } \\
+            W_sB^{(h,h')} &= (\mu_s\sqrt2A_\sigma)^{(h,h')}W_s & \tn{ W_s & B : up=h, down=h' } &= \mu_s\, \tn{ \widehat A_\sigma : up=h, down=h' & W_s }
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -881,37 +880,6 @@ negative sign is the F-symbol $[F^{\psi\sigma\psi}_\sigma]=-1$.
     Corollary~\ref{prop:asym_split_intertwiners} then gives the two
     intertwining identities.
 \end{proof}
-
-In the following diagram, $C_s=\mu_s\sqrt2A_\sigma$, and $h$ denotes
-a single letter of the pair alphabet.
-
-\begin{center}
-    % Formula: B V_s = V_s C_s and W_s B = C_s W_s of
-    %   Lemma~\ref{thm:asymex_ising_split}, with C_s = mu_s sqrt2 A_sigma.
-    % Ink-to-index map: the ring node V_s (resp. W_s) is the compression map
-    %   into (resp. out of) the bond space; the labelled node B carries the
-    %   physical letter h and the open virtual legs are the bond spaces of B
-    %   on the left and of the slot on the right.
-    % Contraction set: the single virtual wire joining B and the ring node on
-    %   each side; no physical contraction.
-    % Boundary signature (virtual-west, virtual-east, physical-up,
-    %   physical-down): each equality is (1,1,1,0).
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$h$}]{B} & \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$h$}]{C_s}
-    \end{tenkz}\\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$h$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$h$}]{C_s} & \tn[skin=ring]{W_s}
-    \end{tenkz}
-\end{center}
 
 \subsection{The length-dependent product coefficient}%
 \label{sec:asymex_ising_trace}
@@ -930,10 +898,11 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$.
         \label{eq:asymex_ising_trace}
     \end{align}
     Equivalently, at every positive system size $N$,
-    \begin{align}
-        O_N(\Theta_2)O_N(\sqrt2A_\sigma)
-         & =(5^N+3^N)O_N(\sqrt2A_\sigma).
-    \end{align}
+    $O_N(\Theta_2)O_N(\sqrt2A_\sigma)=(5^N+3^N)O_N(\sqrt2A_\sigma)$:
+    \begin{tnmath}
+        \[ \tn[trace]{ \Theta_2 & \cdots & \Theta_2 \\ \widehat A_\sigma & \cdots & \widehat A_\sigma }
+            = (5^N+3^N)\, \tn[trace]{ \widehat A_\sigma & \cdots & \widehat A_\sigma } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -964,44 +933,19 @@ $T^w=T^{i_1}\cdots T^{i_{|w|}}$.
 
 The two-copy space can be written as $\C^2\otimes P_\sigma$.
 Let $\Pi_1$ and $\Pi_\psi$ be the coordinate projections on $\C^2$.
-In the following diagram, the ring denotes the multiplicity operator
-$\Theta=5\Pi_1+3\Pi_\psi$, not the direct-sum MPO tensor previously
-denoted by $\Theta$. Each $\sqrt2A_\sigma$ node acts on $P_\sigma$.
-On the combined bond space the ring acts as
+Write $\Theta=5\Pi_1+3\Pi_\psi$ for the multiplicity operator, which is not the direct-sum MPO tensor previously
+denoted by $\Theta$. On the combined bond space it acts as
 $\Theta\otimes\Id_{P_\sigma}$, and a tensor letter acts as
 $\Id_2\otimes(\sqrt2A_\sigma)^h$.
 One weight insertion per site therefore gives
-\begin{align}
-    \tr\!\left(\prod_{v=0}^{N-1}
-    (\Theta\otimes(\sqrt2A_\sigma)^{h_v})\right)
-     & =\tr(\Theta^N)
-    \tr\!\left(\prod_{v=0}^{N-1}(\sqrt2A_\sigma)^{h_v}\right).
-\end{align}
-
-\begin{center}
-    % Formula: the physics reading of Remark~\ref{rem:asymex_ising_hidden_channel},
-    %   the strand sqrt2 A_sigma with the weighted bond object
-    %   Theta = 5 Pi_1 + 3 Pi_psi inserted at one bond.
-    % Ink-to-index map: each labelled node is sqrt2 A_sigma, physical legs
-    %   omitted; the ring node on the inner bond is the weighted sum of the
-    %   two rank-one idempotents cut out by the two hidden bond objects.
-    % Contraction set: the horizontal virtual wires joining consecutive
-    %   sqrt2 A_sigma nodes, closed periodically through the ring node.
-    % Boundary signature: (virtual-west=0, virtual-east=0, physical-up=3,
-    %   physical-down=0) for this three-site representative of the periodic
-    %   chain; the ellipsis carries the remaining sites.
-    % Each bond carries C^2 tensor P_sigma; the ring acts on C^2 and
-    % the sigma node on P_sigma. There is one weight insertion per site.
-    \tenkzkernel
-    \begin{tenkz}[cols=6, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$h_1$}]{\sqrt2A_\sigma} &
-        \tn[skin=ring]{\Theta} &
-        \tn[label pos=135, ports={90:physical:$h_2$}]{\sqrt2A_\sigma} &
-        \tn[skin=ring]{\Theta} &
-        \tn[skin=dots]{} & \tn[skin=ring]{\Theta}
-    \end{tenkz}
-    \qquad $\Theta=5\,\Pi_1+3\,\Pi_\psi$
-\end{center}
+\begin{tnmath}
+    \begin{align*}
+        \tr\!\left(\prod_{v=0}^{N-1} (\Theta\otimes(\sqrt2A_\sigma)^{h_v})\right)
+        &= \tn[trace]{ \Theta & \Theta & \cdots & \Theta \\ \widehat A_\sigma : up=none, down=h_0 & \widehat A_\sigma : up=none, down=h_1 & \cdots & \widehat A_\sigma : up=none, down=h_{N-1} } \\
+        &= \tr(\Theta^N)\, \tn[trace]{ \widehat A_\sigma : up=none, down=h_0 & \widehat A_\sigma : up=none, down=h_1 & \cdots & \widehat A_\sigma : up=none, down=h_{N-1} }
+    \end{align*}
+\end{tnmath}
+with $\tr(\Theta^N)=5^N+3^N$.
 
 \subsection{Coefficients from the Ising fusion rules}
 
@@ -1114,7 +1058,11 @@ Corollary~\ref{cor:asym_action_tensors} describes its local compression.
     The action tensor $\Theta_3\cdot\psi_{\sigma1\sigma}$ is the tensor
     of Corollary~\ref{cor:asym_action_tensors}, with one-site matrices
     $(\Theta_3\cdot\psi_{\sigma1\sigma})^h
-        =\sum_{h'}\Theta_3^{hh'}\otimes\psi_{\sigma1\sigma}^{h'}$.
+        =\sum_{h'}\Theta_3^{hh'}\otimes\psi_{\sigma1\sigma}^{h'}$:
+    \begin{tnmath}
+        \[ (\Theta_3\cdot\psi_{\sigma1\sigma})^h = \tn{ \Theta_3 : up=h \\ \psi_{\sigma1\sigma} } \qquad\qquad
+            O_N(\Theta_3)\ket{\sigma1\sigma}^{\otimes N} = \tn[trace]{ \Theta_3 & \cdots & \Theta_3 \\ \psi_{\sigma1\sigma} & \cdots & \psi_{\sigma1\sigma} } \]
+    \end{tnmath}
 \end{definition}
 
 Both $Q_N$ and $S_N$ fix $\ket{6}^{\otimes N}$: label $6$ is closed,

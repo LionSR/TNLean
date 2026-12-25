@@ -9,6 +9,13 @@ spectral-radius normalization required, and pairwise inequivalence excludes
 gauge equivalence up to any nonzero complex scalar rather than only a
 unit-modulus phase.
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{A_j}{mps, green, bond[green,heavy]}
+    \tndeclare{M}{mps, blue, bond[blue,heavy]}
+    \tndeclare{X}{matrix, bond[blue,heavy]}
+\end{tntensors}
+
 \begin{lemma}[Power-sum coefficients without blocking]
     \label{thm:asym_unblocked_coefficients}
     \lean{MPSTensor.exists_unblocked_powerSum_coeff_unique}
@@ -18,8 +25,10 @@ unit-modulus phase.
     $\{M_\gamma\}_{\gamma\in\Gamma}$ be a finite family of normal MPS
     tensors on the same physical alphabet, with $D_\gamma>0$.
     For distinct $\gamma,\delta$ of equal bond dimension, assume there
-    are no $X\in\GL(D_\gamma,\C)$ and $z\in\C\setminus\{0\}$ such that
-    $M_\delta^i=zXM_\gamma^iX^{-1}$ for every physical index $i$.
+    are no $X\in\GL(D_\gamma,\C)$ and $z\in\C\setminus\{0\}$ such that, for every physical index $i$,
+    \begin{tnmath}
+        \[ \tn{ M_\delta } = z\,\tn{ X & M_\gamma & X^{-1} } \]
+    \end{tnmath}
     Suppose that for every $N>0$ there are coefficients $c_\gamma^{(N)}$
     satisfying
     \begin{align}
@@ -38,6 +47,10 @@ unit-modulus phase.
         \ket{V^{(N)}(M_\gamma)}.
         \label{eq:asym_unblocked_expansion}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \sum_{\gamma\in\Gamma} \Bigl(\sum_{k=0}^{n_\gamma-1}\mu_{\gamma k}^{N}\Bigr)
+            \tn[trace]{ M_\gamma & \cdots & M_\gamma } \]
+    \end{tnmath}
     The multiplicities satisfy $\sum_{\gamma\in\Gamma}n_\gamma D_\gamma\leq D_B$.
     There is a positive threshold $N_0$ such that, for every $N\geq N_0$,
     any coefficients satisfying~(\ref{eq:asym_unblocked_span}) obey
@@ -49,37 +62,6 @@ unit-modulus phase.
     multisets are allowed.
 \end{lemma}
 
-\begin{center}
-    % Formula: the component of (\ref{eq:asym_unblocked_expansion}) at
-    % the configuration (i_1,\ldots,i_N):
-    % \tr(B^{i_1}\cdots B^{i_N})=\sum_\gamma(\sum_k\mu_{\gamma k}^N)
-    % \tr(M_\gamma^{i_1}\cdots M_\gamma^{i_N}).
-    % Source: Lemma~\ref{thm:asym_unblocked_coefficients}.
-    % Ink-to-index map: the left ring is the periodic chain of $B$, the
-    % right ring the periodic chain of $M_\gamma$; the site in column $n$
-    % carries the physical letter $i_n$.
-    % Contraction set: every horizontal virtual bond, closed by the
-    % periodic trace; the physical legs remain open. The sum over
-    % $\gamma$ and the power-sum coefficient are scalars, not
-    % contraction edges.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) for the schematic on each side.
-    \tenkzkernel
-    \begin{tenkz}[rows={ket}, cols=4, physical=up, boundary=periodic]
-        \tn[label pos=s, ports={90:physical:$i_1$}]{B} &
-        \tn[label pos=s, ports={90:physical:$i_2$}]{B} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{B}
-    \end{tenkz}
-    \quad $=\;\displaystyle\sum_{\gamma\in\Gamma}
-        \Bigl(\sum_{k=0}^{n_\gamma-1}\mu_{\gamma k}^{N}\Bigr)$ \quad
-    \begin{tenkz}[rows={ket}, cols=4, physical=up, boundary=periodic]
-        \tn[label pos=s, ports={90:physical:$i_1$}]{M_\gamma} &
-        \tn[label pos=s, ports={90:physical:$i_2$}]{M_\gamma} &
-        \tn[skin=dots, ports={180:virtual, 0:virtual}]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{M_\gamma}
-    \end{tenkz}
-\end{center}
 \begin{proof}
     \leanok
     \uses{thm:periodic_grouped_decomposition, thm:periodic_multiplicity_nondecaying_overlap,
@@ -99,9 +81,12 @@ unit-modulus phase.
     pairwise non-repeated. By~(\ref{eq:asym_unblocked_span}) the vectors of $B$
     lie in the span of those of the $C_\gamma$ at every length. Hence
     Lemma~\ref{thm:periodic_multiplicity_nondecaying_overlap} shows that every
-    $A_j$ is repeated with some $C_{\gamma(j)}$, so that $d_j=D_{\gamma(j)}$ and
-    $\ket{V^{(N)}(A_j)}=\theta_j^N\ket{V^{(N)}(M_{\gamma(j)})}$ for a nonzero
-    scalar $\theta_j$ and every $N$.
+    $A_j$ is repeated with some $C_{\gamma(j)}$, so that $d_j=D_{\gamma(j)}$ and, for a nonzero
+    scalar $\theta_j$ and every $N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A_j & \cdots & A_j }
+            = \theta_j^N\, \tn[trace]{ M_{\gamma(j)} & \cdots & M_{\gamma(j)} } \]
+    \end{tnmath}
 
     Collecting the weights $\theta_ja_{jq}$ over the pairs $(j,q)$ with
     $\gamma(j)=\gamma$ gives~(\ref{eq:asym_unblocked_expansion}) and the dimension
@@ -112,6 +97,13 @@ unit-modulus phase.
     each $\gamma$ gives the uniqueness of the nonzero weight multisets.
 \end{proof}
 
+\begin{tntensors}
+    \tndeclare{M_\alpha,M_\beta,P}{mpo, gray}
+    \tndeclare{M}{mpo, blue, bond[blue,heavy]}
+    \tndeclare{X}{matrix, bond[blue,heavy]}
+    \tndeclare{\chi}{matrix, red, bond[red]}
+\end{tntensors}
+
 \begin{lemma}[Power-sum structure coefficients for operator closure]
     \label{thm:asym_operator_coefficients}
     \lean{MPOTensor.exists_operatorProduct_powerSum_coeff_unique}
@@ -120,9 +112,11 @@ unit-modulus phase.
     Let $\{M_\gamma\}_{\gamma\in\Gamma}$ be a finite family of MPO
     tensors of common physical dimension $d$, with $D_\gamma>0$. Regard the pair of physical indices
     $(i,j)$ as one MPS index. Assume these MPS tensors are normal and,
-    for distinct labels of equal bond dimension, are not related by
-    $M_\delta^{ij}=zXM_\gamma^{ij}X^{-1}$ for all $i,j$, with $z\neq0$
-    and $X$ invertible. Fix $\alpha,\beta\in\Gamma$ and write $O_L(M)$
+    for distinct labels of equal bond dimension, are not related for all $i,j$ by
+    \begin{tnmath}
+        \[ \tn{ M_\delta : up=i, down=j } = z\,\tn{ X & M_\gamma : up=i, down=j & X^{-1} } \]
+    \end{tnmath}
+    with $z\neq0$ and $X$ invertible. Fix $\alpha,\beta\in\Gamma$ and write $O_L(M)$
     for the periodic operator generated by $M$. Suppose
     $O_L(M_\alpha)O_L(M_\beta)$ belongs to
     $\spn_{\C}\{O_L(M_\gamma):\gamma\in\Gamma\}$ for every $L>0$.
@@ -137,6 +131,11 @@ unit-modulus phase.
         \tr(\chi_{\alpha,\beta,\gamma}^{L})O_L(M_\gamma).
         \label{eq:asym_operator_expansion}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ M_\alpha & \cdots & M_\alpha \\ M_\beta & \cdots & M_\beta }
+            = \sum_{\gamma\in\Gamma} \tn[trace]{ \chi_{\alpha,\beta,\gamma} & \cdots & \chi_{\alpha,\beta,\gamma} }\;
+            \tn[trace]{ M_\gamma & \cdots & M_\gamma } \]
+    \end{tnmath}
     Their sizes satisfy $\sum_{\gamma\in\Gamma}n_\gamma D_\gamma
         \leq D_\alpha D_\beta$.
     Beyond a positive threshold, any coefficients of this operator
@@ -147,66 +146,16 @@ unit-modulus phase.
     including multiplicities.
 \end{lemma}
 
-\begin{center}
-    % Formula: (\ref{eq:asym_operator_expansion}),
-    % O_L(M_\alpha)O_L(M_\beta)
-    % =\sum_\gamma\tr(\chi_{\alpha,\beta,\gamma}^L)O_L(M_\gamma).
-    % Source: Lemma~\ref{thm:asym_operator_coefficients}; the closed
-    % fusion identity of \cite[Section~4.5]{Cirac2016MPDO_arXiv}, drawn
-    % as in Figure~\ref{fig:mpdo_fusion_trace_power}.
-    % Ink-to-index map: on the left, the upper row is $M_\alpha$ with
-    % output legs $i_1,\ldots,i_L$ and the lower row is $M_\beta$ with
-    % input legs $j_1,\ldots,j_L$; the vertical pairleg at each site is
-    % the summed middle physical index. On the right, the upper loop of
-    % boxes labelled $\chi$ is $\tr(\chi_{\alpha,\beta,\gamma}^{L})$ and
-    % the lower loop is $O_L(M_\gamma)$.
-    % Contraction set: on the left, the pairlegs at every displayed site
-    % and the horizontal virtual bonds of each row, both rows closed by
-    % the periodic trace; on the right, the virtual bonds of each loop.
-    % The two loops share no index, so their juxtaposition is the
-    % product of a scalar and an operator; the sum over $\gamma$ is a
-    % sum of pictures, not a contraction edge. The left panel authors
-    % its bonds and leaves the ellipsis column bare, since the frame
-    % would otherwise mint a pairleg stub between the two ellipses.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=3) for the schematic on each side.
-    \tenkzkernel
-    \begin{tenkz}[rows={op,op}, cols=4, west=trace, east=trace, bonds=none]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical}]{M_\alpha} &
-        \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical}]{M_\alpha} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical:$i_L$, 270:physical}]{M_\alpha} \\
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{M_\beta} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_2$}]{M_\beta} &
-        \tn[skin=dots]{} &
-        \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{M_\beta}
-        \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-        \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-        \tnwire{(1,1)}{(2,1)} \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-    \end{tenkz}
-    \quad $=\;\displaystyle\sum_{\gamma\in\Gamma}$ \quad
-    \begin{tabular}[c]{@{}c@{}}
-        {\begin{tenkz}[cols=4, west=trace, east=trace]
-             \tn[skin=box]{\chi} & \tn[skin=box]{\chi} & \tn[skin=dots]{} &
-             \tn[skin=box]{\chi}
-         \end{tenkz}} \\
-        {\begin{tenkz}[cols=4, west=trace, east=trace]
-             \tn[skin=mpo,
-                 ports={90:physical:$i_1$, 270:physical:$j_1$}]{M_\gamma} &
-             \tn[skin=mpo,
-                 ports={90:physical:$i_2$, 270:physical:$j_2$}]{M_\gamma} &
-             \tn[skin=dots]{} &
-             \tn[skin=mpo,
-                 ports={90:physical:$i_L$, 270:physical:$j_L$}]{M_\gamma}
-         \end{tenkz}}
-    \end{tabular}
-\end{center}
 \begin{proof}
     \leanok
     \uses{thm:mpdo_operator_product_mpo,thm:asym_unblocked_coefficients}
     For the stacked product tensor
     $P^{ij}=\sum_s M_\alpha^{is}\otimes M_\beta^{sj}$ of bond dimension
-    $D_\alpha D_\beta$, Lemma~\ref{thm:mpdo_operator_product_mpo} gives
+    $D_\alpha D_\beta$,
+    \begin{tnmath}
+        \[ \tn{ P : up=i, down=j } = \tn{ M_\alpha : up=i \\ M_\beta : down=j } \]
+    \end{tnmath}
+    Lemma~\ref{thm:mpdo_operator_product_mpo} gives
     $O_L(P)=O_L(M_\alpha)O_L(M_\beta)$. Because operator equality coincides
     entry by entry with equality of periodic vectors on the paired physical
     alphabet, Lemma~\ref{thm:asym_unblocked_coefficients} applied to $P$

@@ -40,13 +40,20 @@ Write $E_{ij}=\ketbra{i}{j}$ and
 $\ket{\Phi_\pm}=(\ket{00}\pm\ket{11})/\sqrt2$, with
 $P_\pm=\ketbra{\Phi_\pm}{\Phi_\pm}$.
 For an MPO tensor $M^{ij}\in\MN{D}$, its periodic physical operator is
-\begin{align}
-    \rho^{(N)}(M)
-     & =\sum_{\boldsymbol i,\boldsymbol j}
-    \tr(M^{i_0j_0}\cdots M^{i_{N-1}j_{N-1}})
-    \ketbra{\boldsymbol i}{\boldsymbol j}.
-    \label{eq:asymex_physical_closure}
-\end{align}
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{R}{mpo, gray, up*2, down*2}                                % two qubits on a site
+    \tndeclare{A}{mpo, blue}
+    \tndeclare{X}{matrix}
+    \tndeclare{\beta_R,\sigma,\sigma'}{gate, wide=2, red}                 % states of a bond
+    \tndeclare{\Phi_s}{state, wide=2, red}
+    \tndeclare{V}{gate, wide=3, yellow}
+    \tndeclare{Z}{gate}
+\end{tntensors}
+\begin{tnmath}
+    \[ \rho^{(N)}(M) = \sum_{\boldsymbol i,\boldsymbol j} \tr(M^{i_0j_0}\cdots M^{i_{N-1}j_{N-1}}) \ketbra{\boldsymbol i}{\boldsymbol j}
+        = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & \cdots & M : up=i_{N-1}, down=j_{N-1} } \]
+\end{tnmath}
 An MPDO requires positivity for every $N>0$; trace-one normalization is a
 separate condition. Throughout the physical state formulas below, $N>0$
 and site indices are cyclic.
@@ -63,6 +70,10 @@ Let $Q_N$ regroup sites into incoming bonds:
      & =\bigotimes_{n=0}^{N-1}\ket{r_{n-1},l_n}.
     \label{eq:asymex_R_regroup}
 \end{align}
+\begin{tnmath}
+    \[ Q_N^\dagger\beta_R^{\otimes N}Q_N = \tn{ \cdots & \beta_R : up_1=r_{n-1}, up_2=l_n & & \beta_R : up_1=r_n, up_2=l_{n+1} & & \cdots
+        \\ "site $n$" : region, below \on (3,1)..(4,1) } \]
+\end{tnmath}
 Thus $Q_N^\dagger\beta_R^{\otimes N}Q_N$ is a normalized density operator
 of rank $2^N$.
 
@@ -81,13 +92,16 @@ ordering is not the physical pair ordering $2l+r$. Define
      & =\frac{25}{32}A^a_{ll'}A^b_{rr'}.
     \label{eq:asymex_R_tensor}
 \end{align}
+\begin{tnmath}
+    \[ \tn{ R : left=a, right=b, up={l,r}, down={l',r'} }
+        = \frac{25}{32}\; \tn{ A : left=a, right=none, up=l, down=l' & A : left=none, right=b, up=r, down=r' } \]
+\end{tnmath}
 To contract this tensor, introduce
 $w=\left(\begin{smallmatrix}16/25&9/25\\9/25&16/25\end{smallmatrix}\right)$.
 The matrix-unit entries give
-\begin{align}
-    \sum_a A^a_{uv}A^a_{xy} & =\delta_{ux}\delta_{vy}w_{uv}.
-    \label{eq:asymex_R_contraction}
-\end{align}
+\begin{tnmath}
+    \[ \sum_a A^a_{uv}A^a_{xy} = \tn{ A : left=none, up=u, down=v & A : right=none, up=x, down=y } = \delta_{ux}\delta_{vy}w_{uv}. \]
+\end{tnmath}
 For physical strings $p_n=(l_n,r_n)$ and $q_n=(l'_n,r'_n)$, the auxiliary
 trace pairs the right half of site $n-1$ with the left half of site $n$.
 Consequently,
@@ -115,6 +129,11 @@ $JhJ^\dagger=\beta_R$ and $Q_NB_N=J^{\otimes N}$. Hence
     Q_N\rho^{(N)}(R)Q_N^\dagger & =\beta_R^{\otimes N}.
     \label{eq:asymex_R_density}
 \end{align}
+On every bond the two matrices $A$ of neighboring sites are the Bell mixture:
+\begin{tnmath}
+    \[ \frac{25}{32}\; \tn{ A : left=none, up=r_{n-1}, down=r'_{n-1} & A : right=none, up=l_n, down=l'_n }
+        = \tn{ \beta_R : up_1=r_{n-1}, up_2=l_n, down_1=r'_{n-1}, down_2=l'_n & } \]
+\end{tnmath}
 This proves positivity, trace one, and rank $2^N$ directly. At $N=1$ the
 bond closes within the site, giving $\rho^{(1)}(R)=\beta_R$. At $N\ge2$
 the two qubits at a site belong to distinct independent bonds. Since both
@@ -200,7 +219,11 @@ Both the physical and auxiliary dimensions are eight.
         \label{eq:asymex_T_contraction}
     \end{align}
     The gate fixes $\sigma\otimes\Id_2$ under conjugation and sends
-    $\sigma\otimes Z$ to $\sigma'\otimes Z$, since $X_FZX_F=-Z$.
+    $\sigma\otimes Z$ to $\sigma'\otimes Z$, since $X_FZX_F=-Z$:
+    \begin{tnmath}
+        \[ \tn{ V & & \\ \sigma & & | \\ V^\dagger & & } = \tn{ \sigma & & | } \qquad\qquad
+            \tn{ V & & \\ \sigma & & Z \\ V^\dagger & & } = \tn{ \sigma' & & Z } \]
+    \end{tnmath}
     Applying these identities in each cell proves~(\ref{eq:asymex_T_density}).
     Positivity follows from the positive factor states; their traces are
     $\tr\sigma=x+y=1$ and $\tr\eta_N=1$. Unitary conjugation preserves trace.
@@ -237,11 +260,12 @@ give $1$ and $2$.
 
 For a tensor $M$ and an auxiliary boundary matrix $X$, define the
 one-site and two-site physical closures by
-\begin{align}
-    M_1(X) & =\sum_{i,j}\tr(M^{ij}X)E_{ij}, \nonumber               \\
-    M_2(X) & =\sum_{i,j,k,l}\tr(M^{ij}M^{kl}X)E_{ij}\otimes E_{kl}.
-    \label{eq:asymex_boundary_closures}
-\end{align}
+\begin{tnmath}
+    \begin{align*}
+        M_1(X) &= \sum_{i,j}\tr(M^{ij}X)E_{ij} = \tn[trace]{ M & X } \\
+        M_2(X) &= \sum_{i,j,k,l}\tr(M^{ij}M^{kl}X)E_{ij}\otimes E_{kl} = \tn[trace]{ M & M & X }
+    \end{align*}
+\end{tnmath}
 The channel fixed-point condition of
 \cite[Definition~4.1]{Cirac2016MPDO_arXiv} requires trace-preserving
 completely positive maps, abbreviated tpCPMs, $\mathcal S$ and
@@ -251,6 +275,9 @@ $\mathcal T$ such that, for every $X$,
     \mathcal T(M_1(X)) & =M_2(X).
     \label{eq:asymex_channel_equations}
 \end{align}
+\begin{tnmath}
+    \[ \diagram{ \tn[trace]{ M & M & X } & \tn[trace]{ M & X } \\ \mathcal S \wire (1,1), (2,1) \\ \mathcal T \wire (2,1), (1,1) } \]
+\end{tnmath}
 The symbol $T$ denotes the physical dimer tensor, whereas $\mathcal T$
 denotes a refinement channel. Closed density factorizations alone do
 not establish these equations for arbitrary boundary matrices.
@@ -265,13 +292,12 @@ not establish these equations for arbitrary boundary matrices.
     \leanok
     \uses{thm:mpdo_bnt_label_rescaling_stable_is_rfp_via_ts,thm:mpdo_twisted_dimer_is_rfp_via_ts}
     For $R$, set $h=(25/32)w$. Its spectral probabilities are
-    $p_0=25/32$ and $p_1=7/32$. The refinement Kraus operators act by
-    \begin{align}
-        K_s\ket{l,r}
-         & =\sqrt{\frac{p_s}{2}}\sum_{b=0}^1(-1)^{sb}
-        \ket{l,b}\otimes\ket{b,r}.
-        \label{eq:asymex_R_refine}
-    \end{align}
+    $p_0=25/32$ and $p_1=7/32$. Put $\Phi_0=\Phi_+$ and $\Phi_1=\Phi_-$. The refinement Kraus operators insert one of
+    these vectors between the two halves of a site:
+    \begin{tnmath}
+        \[ K_s\ket{l,r} = \sqrt{\frac{p_s}{2}}\sum_{b=0}^1(-1)^{sb} \ket{l,b}\otimes\ket{b,r} \qquad\qquad
+            K_s = \sqrt{p_s}\; \tn{ | & \Phi_s & & | } \]
+    \end{tnmath}
     Thus $\sum_sK_s^\dagger K_s=\Id_4$. Direct contraction of
     (\ref{eq:asymex_R_tensor}) gives, for every boundary matrix $X$,
     \begin{align}
@@ -279,6 +305,13 @@ not establish these equations for arbitrary boundary matrices.
          & =\delta_{bc}\delta_{b'c'}h_{bb'}R_1(X)_{(l,r),(l',r')}.
         \label{eq:asymex_R_boundary}
     \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            R_2(X) = \tn[trace]{ R & R & X }
+            &= \Bigl(\frac{25}{32}\Bigr)^2\, \tn[trace]{ A : right=none & A : left=none & A : right=none & A : left=none & X } \\
+            &= \frac{25}{32}\; \tn{ A : right=none, left=@x & \beta_R & & A : left=none & X : right=@x }
+        \end{align*}
+    \end{tnmath}
     The spectral identity
     $\sum_s(p_s/2)(-1)^{s(b+b')}=h_{bb'}$ proves refinement.
     Coarse-graining contracts the inner bond against the four
@@ -314,13 +347,18 @@ not establish these equations for arbitrary boundary matrices.
     \label{thm:asymex_trace_obstruction}
     \leanok
     If $M$ satisfies~(\ref{eq:asymex_channel_equations}), then
-    $F_M=\sum_iM^{ii}$ satisfies $F_M^2=F_M$.
+    $F_M=\sum_iM^{ii}$ satisfies $F_M^2=F_M$:
+    \begin{tnmath}
+        \[ \tn{ M : trace & M : trace } = \tn{ M : trace } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
     \uses{thm:rfp_via_ts_physical_trace_idempotent}
-    Trace preservation of $\mathcal T$ gives
-    $\tr(F_M^2X)=\tr M_2(X)=\tr M_1(X)=\tr(F_MX)$ for every $X$.
+    Trace preservation of $\mathcal T$ gives, for every $X$,
+    \begin{tnmath}
+        \[ \tr(F_M^2X) = \tn[trace]{ M : trace & M : trace & X } = \tr M_2(X) = \tr M_1(X) = \tn[trace]{ M : trace & X } = \tr(F_MX). \]
+    \end{tnmath}
     Nondegeneracy of the matrix trace pairing gives $F_M^2=F_M$.
 \end{proof}
 
@@ -333,31 +371,36 @@ $t=(4/5,4/5,0,0)^{\mathsf T}$ and $t^{\mathsf T}t=32/25$.
 \subsection{Vertical components and their multiplication}%
 \label{sec:asymex_vertical_dictionary}
 
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{K}{mpo, gray}                                              % a vertical component
+    \tndeclare{A}{mps, blue}                                              % the letters are real
+\end{tntensors}
 Rotation exchanges the physical and auxiliary pairs:
-$\mathcal V(M)^{ab}_{ij}=M^{ij}_{ab}$.
+\begin{tnmath}
+    \[ \mathcal V(M)^{ab}_{ij} = \tn{ \mathcal V(M) : mpo, up=a, down=b, left=i, right=j }
+        = \tn{ M : left=a, right=b, up=i, down=j } = M^{ij}_{ab} \]
+\end{tnmath}
 For a vertical component $K$, its periodic operator at length $L>0$ is
-\begin{align}
-    O_L(K)
-     & =\sum_{\boldsymbol a,\boldsymbol b}
-    \tr(K^{a_0b_0}\cdots K^{a_{L-1}b_{L-1}})
-    \ketbra{\boldsymbol a}{\boldsymbol b}.
-    \label{eq:asymex_vertical_closure}
-\end{align}
+\begin{tnmath}
+    \[ O_L(K) = \sum_{\boldsymbol a,\boldsymbol b} \tr(K^{a_0b_0}\cdots K^{a_{L-1}b_{L-1}}) \ketbra{\boldsymbol a}{\boldsymbol b}
+        = \tn[trace]{ K : up=a_0, down=b_0 & \cdots & K : up=a_{L-1}, down=b_{L-1} } \]
+\end{tnmath}
 It acts on strings of the original auxiliary indices, rather than on
 the original physical chain.
 
 For $R$, the normalized vertical component is
-$K^{ab}=A^a\otimes A^b$, so
-$\mathcal V(R)=(25/32)K$. This rotation and scalar factor are essential:
+$K^{ab}=A^a\otimes A^b$,
+\begin{tnmath}
+    \[ \tn{ K : up=a, down=b } = \tn{ A : up=a \\ A : down=b } \]
+\end{tnmath}
+so $\mathcal V(R)=(25/32)K$. This rotation and scalar factor are essential:
 $K$ is not the physical tensor $R$. If its indices $a,b$ are instead
 treated as physical indices, then
-\begin{align}
-    F_K & =\sum_aA^a\otimes A^a
-    =\frac1{25}\begin{pmatrix}
-                   16 & 0 & 0 & 9 \\0&0&0&0\\0&0&0&0\\9&0&0&16
-               \end{pmatrix}.
-    \label{eq:asymex_K_transfer}
-\end{align}
+\begin{tnmath}
+    \[ F_K = \sum_aA^a\otimes A^a = \tn{ A \\ A }
+        = \frac1{25}\begin{pmatrix} 16 & 0 & 0 & 9 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \\ 9 & 0 & 0 & 16 \end{pmatrix}. \]
+\end{tnmath}
 Its $(00,00)$ entry satisfies
 $(F_K^2-F_K)_{00,00}=(337-400)/625=-63/625$.
 Lemma~\ref{thm:asymex_trace_obstruction} therefore excludes the
@@ -365,15 +408,17 @@ channel fixed-point property for $K$ in this physical reading.
 
 Writing $\ket{\psi_L}=\sum_{\boldsymbol a}
     \tr(A^{a_0}\cdots A^{a_{L-1}})\ket{\boldsymbol a}$ gives
-$O_L(K)=\ketbra{\psi_L}{\psi_L}$.
+$O_L(K)=\ketbra{\psi_L}{\psi_L}$:
+\begin{tnmath}
+    \[ \tn[trace]{ K & \cdots & K } = \tn[trace]{ A : up & \cdots & A : up \\ A : down & \cdots & A : down } \]
+\end{tnmath}
 A nonzero cyclic product of the matrix-unit letters specifies a cyclic
 bit path, and its squared amplitude is the product of the corresponding
 entries of $w$. Thus $\braket{\psi_L}{\psi_L}=\tr(w^L)$, and
-\begin{align}
-    O_L(K)^2 & =\tr(w^L)O_L(K)
-    =\left(1+\left(\frac7{25}\right)^L\right)O_L(K).
-    \label{eq:asymex_K_product}
-\end{align}
+\begin{tnmath}
+    \[ O_L(K)^2 = \tn[trace]{ A : up & \cdots & A : up \\ A & \cdots & A \\ A & \cdots & A \\ A : down & \cdots & A : down }
+        = \tr(w^L)O_L(K) = \left(1+\left(\frac7{25}\right)^L\right)O_L(K). \]
+\end{tnmath}
 The eigenvalue $7/25$ controls vertical multiplication; it is not the
 physical Bell probability $7/32$.
 
@@ -409,6 +454,10 @@ The required multiplication identities, for every $L>0$, are
      & =\sum_\gamma c_{\alpha,\beta,\gamma}^{(L)}O_L(K_\gamma).
     \label{eq:asymex_vertical_product}
 \end{align}
+\begin{tnmath}
+    \[ \tn[trace]{ K_\alpha & \cdots & K_\alpha \\ K_\beta & \cdots & K_\beta }
+        = \sum_\gamma c_{\alpha,\beta,\gamma}^{(L)}\; \tn[trace]{ K_\gamma & \cdots & K_\gamma } \]
+\end{tnmath}
 The vector $m$ is an idempotent for the multiplication induced by
 $c^{(1)}$:
 \begin{align}
@@ -595,13 +644,24 @@ Lemmas~\ref{thm:asymex_stacked_pair} and~\ref{thm:asymex_normal_units}.
 The vertical component $K$ of $R$ has letters
 $K^{ij}=A^i\otimes A^j$, with $A$ given
 in~(\ref{eq:asymex_one_label_matrices}). Its stacked product has
-letters $A^i\otimes F_K\otimes A^k$. The inner matrix
+letters $A^i\otimes F_K\otimes A^k$:
+\begin{tnmath}
+    \[ \tn{ K : up=i \\ K : down=k } = \tn{ A : up=i \\ A : down \\ A : up \\ A : down=k } \]
+\end{tnmath}
+The inner matrix
 $F_K=\sum_jA^j\otimes A^j$ has eigenvalues $1,7/25,0,0$,
 with eigenvectors $\Phi_+,\Phi_-,01,10$.
 Thus the stacked tensor contains two weighted copies of the same
 target, not two inequivalent targets. In this subsection write $M=K$;
 it remains a vertical component, not the physical tensor $R$.
 
+\begin{tntensors}
+    \tndeclare{B}{mps, gray, down, up=none}                               % a stacked product, its letter below
+    \tndeclare{M}{mps, blue, bond[blue,heavy], down, up=none}             % a target
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{\sigma,\Pi}{matrix, red}                                   % on the inner bond
+\end{tntensors}
 \begin{definition}[The one-label tensors]
     \label{def:asymex_one_label}
     \lean{P6Compression.oneLabelM,
@@ -616,44 +676,15 @@ it remains a vertical component, not the physical tensor $R$.
     of $M$ with scalar weights $\mu_0=1$ and $\mu_1=7/25$.
 \end{definition}
 
-The following schematic records the inner spectral factors. Its
-$\sigma$ denotes the inner matrix $\Pi_0+(7/25)\Pi_1$, not a
-trace-one physical density. After reordering,
-$B^a=\sigma\otimes M^a$: the spectral factor acts on the inner bond
-and $M^a$ on the outer bond. In the alternating drawing, each $M$
-node means $\Id_4\otimes M^a$ and each spectral ring means
-$\sigma\otimes\Id_4$, both on the full bond space. Their product is
-$B^a$. Only the virtual legs are closed; the physical pair legs remain open.
-
-\begin{center}
-    % Formula: the periodic contraction of the vertical tensor $M$ with
-    % the inner-bond state $\sigma=\sum_b\lambda_b\Pi_b$ inserted on
-    % every bond, whose weights are the spectrum $\{1,7/25,0,0\}$ of
-    % $T=\sum_jA^j\otimes A^j$ (\S\ref{sec:asymex_rfp_basis}); this is
-    % the spectral mechanism behind
-    % Lemma~\ref{thm:asymex_one_label_compression}.
-    % Source: \S\ref{sec:asymex_one_label}, introductory paragraph.
-    % Ink-to-index map: the two explicit dot nodes are the vertical
-    % tensor $M$, each carrying its physical leg of the pair alphabet;
-    % each ring is the inner-bond state $\sigma$, with no physical leg
-    % of its own; the trailing dots abbreviate the remaining alternating
-    % $M$-$\sigma$ pairs of the periodic ring.
-    % Contraction set: every virtual bond, alternating $M$ and $\sigma$,
-    % closed around the ring; no leg is left open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=2 | physical-down=0) for the finite schematic shown.
-    % Qualification: M and sigma act on separate outer and inner factors.
-    % Only virtual legs are closed; the physical pair legs remain open.
-    \tenkzkernel
-    \begin{tenkz}[cols=6, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$a_1$}]{M} &
-        \tn[skin=ring]{\sigma} &
-        \tn[label pos=135, ports={90:physical:$a_2$}]{M} &
-        \tn[skin=ring]{\sigma} &
-        \tn[skin=dots]{} & \tn[skin=ring]{\sigma}
-    \end{tenkz}
-    \qquad $\sigma=\sum_b\lambda_b\,\Pi_b$
-\end{center}
+Let $\sigma=\Pi_0+(7/25)\Pi_1$ be the inner matrix, which is not a trace-one physical density: $\Pi_b$ projects on the
+eigenvector with eigenvalue $\lambda_b$ of the inner bond, and $\sigma=\sum_b\lambda_b\Pi_b$. After reordering,
+$B^a=\sigma\otimes M^a$, where the spectral factor acts on the inner bond and $M^a$ on the outer bond:
+\begin{tnmath}
+    \[ \tn{ B : down=a } = \tn{ \sigma \\ M : down=a } \qquad\qquad
+        \tn[trace]{ B : down=a_1 & B : down=a_2 & \cdots & B : down=a_L }
+        = \tn[trace]{ \sigma & \sigma & \cdots & \sigma \\ M : down=a_1 & M : down=a_2 & \cdots & M : down=a_L } \]
+\end{tnmath}
+Only the virtual legs are closed; the physical pair legs $a_n$ remain open.
 
 \begin{lemma}[Normality of the one-label target]
     \label{thm:asymex_one_label_normal}
@@ -685,7 +716,11 @@ $B^a$. Only the virtual legs are closed; the physical pair legs remain open.
     Its compression pairs $W_s,V_s$ are mutually biorthogonal and
     satisfy $W_sB^wV_s=C_s^w$ for every word.
     The remainder vanishes identically, and
-    $B^aV_s=V_s(\mu_sM^a)$ and $W_sB^a=(\mu_sM^a)W_s$.
+    $B^aV_s=V_s(\mu_sM^a)$ and $W_sB^a=(\mu_sM^a)W_s$:
+    \begin{tnmath}
+        \[ \tn{ B : down=a & V_s } = \mu_s\, \tn{ V_s & M : down=a } \qquad\qquad
+            \tn{ W_s & B : down=a } = \mu_s\, \tn{ M : down=a & W_s } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -700,46 +735,15 @@ $B^a$. Only the virtual legs are closed; the physical pair legs remain open.
     with zero complement of dimension $2\cdot4=8$.
 \end{proof}
 
-\begin{center}
-    % Formula: B^aV_s=V_s(\mu_sM^a) and W_sB^a=(\mu_sM^a)W_s of
-    % Lemma~\ref{thm:asymex_one_label_compression}, for the weights
-    % $\mu_s\in\{1,7/25\}$.
-    % Source: Lemma~\ref{thm:asymex_one_label_compression}.
-    % Ink-to-index map: the ring is the compression map $V_s$ or $W_s$;
-    % the square node is the stacked source $B$ or the weighted target
-    % $\mu_sM$.
-    % Contraction set: the single virtual bond joining the ring to the
-    % square node in each pair; the physical pair leg $a$ remains open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0) for each pictured equality.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$a$}]{B} & \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_s} & \tn[label pos=s, ports={90:physical:$a$}]{\mu_sM}
-    \end{tenkz}
-    \\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$a$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$a$}]{\mu_sM} & \tn[skin=ring]{W_s}
-    \end{tenkz}
-\end{center}
-
 \begin{lemma}[The one-label structure coefficient]
     \label{thm:asymex_one_label_trace}
     \lean{P6Compression.oneLabel_trace_evalWord}
     \leanok
     \uses{def:asymex_one_label}
     For every nonempty word $w$ over the sixteen-letter alphabet,
-    \begin{align}
-        \tr(B^w) & =\left(1+(\tfrac7{25})^{|w|}\right)\tr(M^w).
-        \label{eq:asymex_one_label_trace}
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(B^w) = \tn[trace]{ B : down[heavy]=w } = \left(1+(\tfrac7{25})^{|w|}\right) \tn[trace]{ M : down[heavy]=w }. \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -785,8 +789,11 @@ in Subsection~\ref{sec:asymex_vertical_dictionary}.
     \end{align}
     Read on the sixty-four letters $(a,b)$, this is the target tensor, of bond
     dimension four. The stacked product
-    $B_{f,f'}^{ab}=\sum_cM_f^{ac}\otimes M_{f'}^{cb}$ has bond
-    dimension sixteen. Its target tensors are $M_{f+f'}$ and
+    $B_{f,f'}^{ab}=\sum_cM_f^{ac}\otimes M_{f'}^{cb}$,
+    \begin{tnmath}
+        \[ \tn{ B_{f,f'} : mpo, up=a, down=b } = \tn{ M_f : mpo, up=a \\ M_{f'} : mpo, up, down=b } \]
+    \end{tnmath}
+    has bond dimension sixteen. Its target tensors are $M_{f+f'}$ and
     $M_{f+f'+1}$, with weights $7/16$ and $1/16$.
 \end{definition}
 
@@ -798,6 +805,10 @@ The exact reordered letter identity is
     +\frac1{16}\Pi_1\otimes M_{f+f'+1}^a.
     \label{eq:asymex_dimer_split}
 \end{align}
+\begin{tnmath}
+    \[ \tn{ B_{f,f'} : down=a } = \frac7{16}\; \tn{ \Pi_0 \\ M_{f+f'} : down=a }
+        + \frac1{16}\; \tn{ \Pi_1 \\ M_{f+f'+1} : down=a } \]
+\end{tnmath}
 
 For fixed $f,f'$, define matrices on the full inner--outer bond space by
 \begin{align}
@@ -810,29 +821,12 @@ For fixed $f,f'$, define matrices on the full inner--outer bond space by
 \end{align}
 Orthogonality of the idempotents gives
 $B_{f,f'}^a=\mathcal M^a\Sigma=\Sigma\mathcal M^a$.
-The alternating ring therefore represents the periodic contraction of
-these stacked letters. Its spectral factor $\Sigma$ is not the physical
-Bell density $\sigma$ in~(\ref{eq:asymex_T_density}).
-\begin{center}
-    % Formula: B_{f,f'}^a = mathcal M^a Sigma, as in
-    % (\ref{eq:asymex_dimer_split}) and \S\ref{sec:asymex_rfp_basis}.
-    % Source: \S\ref{sec:asymex_dimer}.
-    % Ink-to-index map: each mathcal M node selects the outer tensor
-    % through the inner idempotent; each Sigma ring supplies its weight.
-    % Both act on the full inner--outer bond space.
-    % Contraction set: all virtual legs are closed; physical pair legs
-    % remain open. The dots abbreviate additional pairs of matrices.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=2 | physical-down=0) for the finite schematic shown.
-    \tenkzkernel
-    \begin{tenkz}[cols=6, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$a_1$}]{\mathcal M} &
-        \tn[skin=ring]{\Sigma} &
-        \tn[label pos=135, ports={90:physical:$a_2$}]{\mathcal M} &
-        \tn[skin=ring]{\Sigma} &
-        \tn[skin=dots]{} & \tn[skin=ring]{\Sigma}
-    \end{tenkz}
-\end{center}
+The periodic contraction of the stacked letters is therefore an alternating ring:
+\begin{tnmath}
+    \[ \tn[trace]{ B_{f,f'} : down=a_1 & \cdots & B_{f,f'} : down=a_L }
+        = \tn[trace, \mathcal M[blue], \Sigma[red]]{ \mathcal M : mps, up=none, down=a_1 & \Sigma & \cdots & \mathcal M : mps, up=none, down=a_L & \Sigma } \]
+\end{tnmath}
+Its spectral factor $\Sigma$ is not the physical Bell density $\sigma$ in~(\ref{eq:asymex_T_density}).
 
 \begin{lemma}[The sectors are rescaled flag sectors]
     \label{lem:asymex_dimer_flag_sector}
@@ -918,7 +912,11 @@ Bell density $\sigma$ in~(\ref{eq:asymex_T_density}).
     The compression pairs are mutually biorthogonal and satisfy
     $W_sB^wV_s=C_s^w$ for every word. The remainder vanishes
     identically, and the compression maps intertwine the letters in
-    both directions.
+    both directions:
+    \begin{tnmath}
+        \[ \tn{ B : down=a & V_s } = \mu_s\, \tn{ V_s & M_{f+f'+s} : down=a } \qquad\qquad
+            \tn{ W_s & B : down=a } = \mu_s\, \tn{ M_{f+f'+s} : down=a & W_s } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -939,38 +937,6 @@ Bell density $\sigma$ in~(\ref{eq:asymex_T_density}).
     compression maps, vanishing remainder, and both intertwiners.
 \end{proof}
 
-\begin{center}
-    % Formula: the sitewise intertwiners B^aV_s=V_s(\mu_sM_s^a) and
-    % W_sB^a=(\mu_sM_s^a)W_s of Lemma~\ref{thm:asymex_dimer_compression},
-    % for the two weighted target sectors $s\in\{f+f',f+f'+1\}$ with
-    % weights $\mu_s\in\{7/16,1/16\}$.
-    % Source: Lemma~\ref{thm:asymex_dimer_compression}.
-    % Ink-to-index map: the ring is the compression map $V_s$ or $W_s$;
-    % the square node is the stacked source $B$ or the weighted sector
-    % target $\mu_sM_s$.
-    % Contraction set: the single virtual bond joining the ring to the
-    % square node in each pair; the physical pair leg $a$ remains open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=1 | physical-down=0) for each pictured equality.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$a$}]{B} & \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{V_s} &
-        \tn[label pos=s, ports={90:physical:$a$}]{\mu_sM_s}
-    \end{tenkz}
-    \\
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[label pos=s, ports={90:physical:$a$}]{B}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$a$}]{\mu_sM_s} & \tn[skin=ring]{W_s}
-    \end{tenkz}
-\end{center}
-
 \begin{lemma}[The dimer structure coefficients]
     \label{thm:asymex_dimer_trace}
     \lean{P6Compression.dimerFusion_trace_evalWord}
@@ -983,6 +949,10 @@ Bell density $\sigma$ in~(\ref{eq:asymex_T_density}).
         +(\tfrac1{16})^{|w|}\tr(M_{f+f'+1}^w),
         \label{eq:asymex_dimer_trace}
     \end{align}
+    \begin{tnmath}
+        \[ \tn[trace]{ B : down[heavy]=w } = (\tfrac7{16})^{|w|}\; \tn[trace]{ M_{f+f'} : down[heavy]=w }
+            + (\tfrac1{16})^{|w|}\; \tn[trace]{ M_{f+f'+1} : down[heavy]=w } \]
+    \end{tnmath}
     where $M_{f+f'},M_{f+f'+1}$ are the unnormalized target sectors of
     the pair and sector addition is modulo two.
 \end{lemma}

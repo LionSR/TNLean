@@ -22,6 +22,13 @@ source tensor $B$ of Definition~\ref{def:asymex_ghz} compresses onto
 those two sectors and satisfies
 $\ket{V^{(N)}(B)} = \ket{\mathrm{GHZ}_N}$ for all $N>0$.
 
+\begin{tntensors}
+    \tndeclare{T,B}{mps, gray}
+    \tndeclare{A,C}{mps, blue, bond[blue,heavy]}
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}
+    \tndeclare{Q}{matrix, yellow}
+\end{tntensors}
 Throughout this section and the next, for a tensor $T=\{T^i\}_{i=0}^1$
 of bond dimension $D$, the periodic trace boundary defines
 \begin{align}
@@ -33,6 +40,9 @@ of bond dimension $D$, the periodic trace boundary defines
     V^{(N)}(T)_\sigma\ket{\sigma},
     \notag
 \end{align}
+\begin{tnmath}
+    \[ V^{(N)}(T)_\sigma = \tn[trace]{ T : up=\sigma(0) & \cdots & T : up=\sigma(N-1) }, \]
+\end{tnmath}
 where $\Fin{N}=\{0,\ldots,N-1\}$ for $N>0$, $\Fin{0}=\varnothing$,
 and $\ket{\sigma}=\bigotimes_{n=0}^{N-1}\ket{\sigma(n)}$.
 At $N=0$, the matrix product is $\Id_D$, so the unique coefficient is
@@ -83,26 +93,13 @@ compresses $B$ onto the two scalar sectors, while
 Lemma~\ref{thm:asymex_ghz_no_intertwiner} shows that no nonzero
 sitewise intertwiner exists for $C_0$.
 
-\begin{center}
-    % Formula: the periodic trace tr(B^w) of the bond-dimension-four
-    % source of this section.
-    % Source: Definition~\ref{def:asymex_ghz}.
-    % Ink-to-index map: each node is the source tensor $B$; the upper
-    % legs carry the letters of the word.
-    % Contraction set: the horizontal virtual legs, closed around the
-    % ring by the trace; no leg is left open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) for the finite schematic shown.
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$i_1$}]{B} &
-        \tn[label pos=135]{B} & \tn[skin=dots]{} &
-        \tn[label pos=135, ports={90:physical:$i_N$}]{B}
-    \end{tenkz}
-\end{center}
-
 The source generates the GHZ state at every positive length, with the
-same amplitudes and the same norm as the standard tensor; the two
+same amplitudes and the same norm as the standard tensor,
+\begin{tnmath}
+    \[ \ket{V^{(N)}(B)} = \tn[trace]{ B & \cdots & B } = \tn[trace]{ C_0 & \cdots & C_0 } + \tn[trace]{ C_1 & \cdots & C_1 }
+        = \ket{\mathrm{GHZ}_N}; \]
+\end{tnmath}
+the two
 tensors differ only in their empty-length coefficients, which count
 their bond dimensions.
 
@@ -210,8 +207,12 @@ without contributing to positive-length periodic traces.
     triangular form of Theorem~\ref{thm:asym_multiblock} for the slot family
     $(C_0,C_1)$ with $z=2$ zero slots, the four diagonal positions carrying,
     in order, the sector $C_1$, a zero slot, the sector $C_0$ and a second
-    zero slot. The compression pair of each sector satisfies $W_sV_s=\id$
-    and $W_sB^wV_s=C_s^w$ for every word, and $4=1+1+2$.
+    zero slot. The compression pair of each sector satisfies, for every
+    word,
+    \begin{tnmath}
+        \[ \tn{ W_s & V_s } = \tn{ - : blue, heavy } \qquad\qquad \tn{ W_s & B & \cdots & B & V_s } = \tn{ C_s & \cdots & C_s } \]
+    \end{tnmath}
+    and $4=1+1+2$.
     Here $V_s:\C\to\C^4$ and $W_s:\C^4\to\C$ are the coordinate
     inclusion and projection at position $2$ for $s=0$ and position $0$
     for $s=1$, with coordinates numbered from zero.
@@ -324,23 +325,9 @@ Lemmas~\ref{thm:asymex_repeated_compression}
 and~\ref{thm:asymex_repeated_not_gauge} compress $B$ onto the two copies
 of $A$ and rule out any simultaneous similarity to the split tensor.
 
-\begin{center}
-    % Formula: the periodic trace tr(B^w) of the bond-dimension-two
-    % Jordan source of this section.
-    % Source: Definition~\ref{def:asymex_repeated}.
-    % Ink-to-index map: each node is the source tensor $B$; the upper
-    % legs carry the letters of the word.
-    % Contraction set: the horizontal virtual legs, closed around the
-    % ring by the trace; no leg is left open.
-    % Boundary signature: (virtual-west=0 | virtual-east=0 |
-    % physical-up=3 | physical-down=0) for the finite schematic shown.
-    \tenkzkernel
-    \begin{tenkz}[cols=4, boundary=periodic, physical=up]
-        \tn[label pos=135, ports={90:physical:$i_1$}]{B} &
-        \tn[label pos=135]{B} & \tn[skin=dots]{} &
-        \tn[label pos=135, ports={90:physical:$i_N$}]{B}
-    \end{tenkz}
-\end{center}
+\begin{tnmath}
+    \[ \ket{V^{(N)}(B)} = \tn[trace]{ B & \cdots & B } = 2\, \tn[trace]{ A & \cdots & A } = 2\ket{V^{(N)}(A)} \]
+\end{tnmath}
 
 \begin{lemma}[Product-state amplitudes and multiplicity]
     \label{thm:asymex_repeated_state}
@@ -437,8 +424,10 @@ in~(\ref{eq:asymex_repeated_amplitude}).
     triangular form of Theorem~\ref{thm:asym_multiblock} for the two copies
     of $A$ with no zero slots. For $s\in\{0,1\}$, let $V_s:\C\to\C^2$
     and $W_s:\C^2\to\C$ be the inclusion and projection of coordinate $s$.
-    Each coordinate pair compresses its copy:
-    $W_sV_s=\id$ and $W_sB^wV_s=A^w$ for every word.
+    Each coordinate pair compresses its copy, for every word:
+    \begin{tnmath}
+        \[ \tn{ W_s & V_s } = \tn{ - : blue, heavy } \qquad\qquad \tn{ W_s & B & \cdots & B & V_s } = \tn{ A & \cdots & A } \]
+    \end{tnmath}
     Also, $\tr(B^w)=2\tr(A^w)$ for every nonempty word.
 \end{lemma}
 
@@ -514,11 +503,15 @@ $B$ from $C$ despite their identical periodic traces.
     Every word $w$, including the empty word, satisfies
     \begin{align}
         B^w       & =\begin{pmatrix}A^w&|w|A^w\\0&A^w\end{pmatrix}, \\
-        C^w       & =\begin{pmatrix}A^w&0\\0&A^w\end{pmatrix},      \\
-        \tr(B^w)  & =\tr(C^w)=2\tr(A^w),                            \\
-        \tr(QB^w) & =|w|\tr(A^w),                                   \\
-        \tr(QC^w) & =0.
+        C^w       & =\begin{pmatrix}A^w&0\\0&A^w\end{pmatrix},
     \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tr(B^w) &= \tn[trace]{ B & \cdots & B } = \tn[trace]{ C & \cdots & C } = 2\, \tn[trace]{ A & \cdots & A } = 2\tr(A^w), \\
+            \tr(QB^w) &= \tn[trace]{ Q & B & \cdots & B } = |w|\, \tn[trace]{ A & \cdots & A } = |w|\tr(A^w), \\
+            \tr(QC^w) &= \tn[trace]{ Q & C & \cdots & C } = 0.
+        \end{align*}
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

@@ -4,6 +4,22 @@
 The distinction between a word-level compression and a sitewise
 intertwiner is already visible in elementary block matrix multiplication.
 
+\begin{tntensors}
+    \tndeclare{B,T}{mps, gray}                                            % T is block triangular
+    \tndeclare{T_{kk},T_{11},T_{rr}}{mps, blue, bond[blue,heavy]}         % its diagonal blocks
+    \tndeclare{P}{matrix, taper-right, right[blue,heavy], label[scale=.75]}    % coordinate embeddings and projections
+    \tndeclare{Q}{matrix, taper-left, left[blue,heavy], label[scale=.75]}
+    \tndeclare{G}{matrix}
+    \tndeclare{C,A}{mps, blue, bond[blue,heavy]}                          % the blocks
+    \tndeclare{R}{mps, violet}                                            % the remainder
+    \tndeclare{V}{matrix, taper-right, blue, right[blue,heavy]}           % from D_s to D_B
+    \tndeclare{W}{matrix, taper-left, blue, left[blue,heavy]}             % from D_B to D_s
+    \tndeclare{V_{k,q}}{matrix, taper-right, blue, right[blue,heavy], label[scale=.75]}
+    \tndeclare{W_{k,q}}{matrix, taper-left, blue, left[blue,heavy], label[scale=.75]}
+    \tndeclare{X}{matrix, bond[blue,heavy]}
+    \tndeclare{\Pi}{matrix, red}
+\end{tntensors}
+
 \begin{lemma}[Diagonal blocks of block-triangular products]
     \label{lem:asym_triangular}
     \lean{Matrix.blockDiag'_mul_of_blockTriangular, Matrix.blockTriangular_evalWord,
@@ -14,7 +30,11 @@ intertwiner is already visible in elementary block matrix multiplication.
     Let $o$ be a finite index set with block sizes $n_k$, $k\in o$, and let
     $T^1,\ldots,T^d$ be block upper triangular for the resulting
     decomposition of $\MN{\sum_k n_k}$. Write $T^i_{kk}$ for the $k$-th
-    diagonal block of $T^i$. Then $T^w$ is block upper triangular for every
+    diagonal block of $T^i$:
+    \begin{tnmath}
+        \[ \tn{ T } = \begin{pmatrix} \tn{ T_{11} } & * & * \\ & \ddots & * \\ & & \tn{ T_{rr} } \end{pmatrix} \]
+    \end{tnmath}
+    Then $T^w$ is block upper triangular for every
     word $w$, and its $k$-th diagonal block is the word evaluation of the
     diagonal blocks,
     \begin{align}
@@ -28,6 +48,11 @@ intertwiner is already visible in elementary block matrix multiplication.
         Q_kP_l & =\begin{cases}\id, & k=l,\\0, & k\ne l.\end{cases}
         \label{eq:asym_block_biorthogonality}
     \end{align}
+    In pictures,
+    \begin{tnmath}
+        \[ \tn{ Q_k & P_l } = \delta_{kl}\,\tn{ - : blue, heavy } \qquad\qquad
+            \tn{ Q_k & T : up=i_1 & \cdots & T : up=i_N & P_k } = \tn{ T_{kk} : up=i_1 & \cdots & T_{kk} : up=i_N } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -392,7 +417,11 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     $T^i=GB^iG^{-1}$ is block upper triangular for the resulting
     decomposition into $r$ blocks, and the $k$-th diagonal block of $T^i$
     is the action induced by $B^i$ on the simple subquotient
-    $H_k/H_{k-1}$.
+    $H_k/H_{k-1}$:
+    \begin{tnmath}
+        \[ \tn{ T } = \tn{ G & B & G^{-1} }
+            = \begin{pmatrix} \tn{ T_{11} } & * & * \\ & \ddots & * \\ & & \tn{ T_{rr} } \end{pmatrix} \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -509,51 +538,16 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
               by the $R^i$ is nilpotent.
         \item[(vii)] $D_B=\sum_{s\in S}D_s+z$.
     \end{enumerate}
+    Clauses (iv), (v) and (vi) in pictures, with $w=(i_1,\ldots,i_N)$:
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ W_s & V_t } = \delta_{st}\,\tn{ - : blue, heavy } \\
+            \tn{ W_s & B : up=i_1 & \cdots & B : up=i_N & V_s } = \tn{ C_s : up=i_1 & \cdots & C_s : up=i_N } \\
+            \tn{ B } = \sum_{s\in S} \tn{ V_s & C_s & W_s } + \tn{ R } \qquad\qquad
+            \tn{ R : up=i_1 & R : up=i_2 & \cdots & R : up=i_r } = 0
+        \end{gather*}
+    \end{tnmath}
 \end{theorem}
-
-\begin{center}
-    % Formula: clause (v), W_sB^wV_s=C_s^w for every nonempty word w.
-    % Source: clauses (iv)-(v) of Theorem~\ref{thm:asym_multiblock}.
-    % Ink-to-index map: the two end rings are the compression maps $W_s$
-    % (left) and $V_s$ (right); the interior nodes are copies of $B$,
-    % with upper legs carrying the letters of $w$.
-    % Contraction set: every horizontal virtual bond between consecutive
-    % copies of $B$ and between each $B$ and its adjacent ring is
-    % contracted; the physical legs and the two outer virtual legs (the
-    % $D_s$-dimensional indices of the matrix $C_s^w$) remain open.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=2 | physical-down=0) for the finite schematic shown,
-    % with the two explicit lettered nodes carrying the drawn physical
-    % ports.
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=5, west=open, east=open]
-        \tn[skin=ring]{W_s} &
-        \tn[label pos=s, ports={90:physical:$i_1$}]{B} &
-        \tn[skin=dots]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{B} &
-        \tn[skin=ring]{V_s}
-    \end{tenkz}
-    \quad $=$ \quad
-    \begin{tenkz}[rows={wire}, cols=3, west=open, east=open]
-        \tn[label pos=s, ports={90:physical:$i_1$}]{C_s} &
-        \tn[skin=dots]{} &
-        \tn[label pos=s, ports={90:physical:$i_N$}]{C_s}
-    \end{tenkz}
-    \\[2ex]
-    % Formula: clause (iv), W_sV_t=\id_{D_s} if s=t and 0 otherwise.
-    % Source: clause (iv) of Theorem~\ref{thm:asym_multiblock}.
-    % Ink-to-index map: the two rings are the compression maps $W_s$ and
-    % $V_t$, joined with no intervening tensor; the two outer virtual
-    % legs are the $D_s$- and $D_t$-dimensional indices of the matrix
-    % $W_sV_t$.
-    % Contraction set: the single virtual bond between the two rings.
-    % Boundary signature: (virtual-west=1 | virtual-east=1 |
-    % physical-up=0 | physical-down=0).
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=ring]{W_s} & \tn[skin=ring]{V_t}
-    \end{tenkz}
-    \quad $=\;\delta_{st}\,\id$
-\end{center}
 
 \begin{proof}
     \leanok
@@ -570,11 +564,19 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
 
     Let $P_{j(s)}$, $Q_{j(s)}$ be the coordinate embedding and projection
     of the matched slot and set $V_s=G^{-1}P_{j(s)}X_s$,
-    $W_s=X_s^{-1}Q_{j(s)}G$. Then $W_sV_t=X_s^{-1}Q_{j(s)}P_{j(t)}X_t$, and
-    (\ref{eq:asym_block_biorthogonality}) gives (iv). For a nonempty word
-    $w$, $B^w=G^{-1}T^wG$, and Lemma~\ref{lem:asym_triangular} gives
-    $Q_{j(s)}T^wP_{j(s)}=X_sC_s^wX_s^{-1}$, so
-    $W_sB^wV_s=X_s^{-1}Q_{j(s)}T^wP_{j(s)}X_s=C_s^w$, proving (v).
+    $W_s=X_s^{-1}Q_{j(s)}G$. Since $GG^{-1}=\id$, (\ref{eq:asym_block_biorthogonality}) gives (iv):
+    \begin{tnmath}
+        \[ \tn{ W_s & V_t } = \tn{ X_s^{-1} & Q_{j(s)} & G & G^{-1} & P_{j(t)} & X_t }
+            = \delta_{st}\,\tn{ X_s^{-1} & X_s } = \delta_{st}\,\tn{ - : blue, heavy } \]
+    \end{tnmath}
+    For a nonempty word $w$, $B^w=G^{-1}T^wG$, and Lemma~\ref{lem:asym_triangular} gives
+    $Q_{j(s)}T^wP_{j(s)}=X_sC_s^wX_s^{-1}$. This proves (v):
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ W_s & B : up[heavy]=w & V_s } &= \tn{ X_s^{-1} & Q_{j(s)} & T : up[heavy]=w & P_{j(s)} & X_s } \\
+            &= \tn{ X_s^{-1} & X_s & C_s : up[heavy]=w & X_s^{-1} & X_s } = \tn{ C_s : up[heavy]=w }
+        \end{align*}
+    \end{tnmath}
 
     For the remainder, $G\widehat C^iG^{-1}=\sum_{s\in S}P_{j(s)}X_sC_s^iX_s^{-1}Q_{j(s)}$
     is the block-diagonal matrix agreeing with $T^i$ on every matched
@@ -607,6 +609,9 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
          & =\mu_k^NA_{(k)}^{i_1}\cdots A_{(k)}^{i_N}
         \label{eq:asym_weighted_compression}
     \end{align}
+    \begin{tnmath}
+        \[ \tn{ W_{k,q} & B : up=i_1 & \cdots & B : up=i_N & V_{k,q} } = \mu_k^N\, \tn{ A_{(k)} : up=i_1 & \cdots & A_{(k)} : up=i_N } \]
+    \end{tnmath}
     for every $N\geq1$ and every word.
 \end{lemma}
 
@@ -640,7 +645,10 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     Theorem~\ref{thm:asym_multiblock}, clauses (i)--(iii), for a family
     $(C_s)_{s\in S}$, its periodic data are those of the direct sum:
     $\tr(B^w)=\sum_{s\in S}\tr(C_s^w)$ for every nonempty word $w$, that
-    is, $\ket{V^{(N)}(B)}=\ket{V^{(N)}(\bigoplus_sC_s)}$ for every $N\geq1$.
+    is, $\ket{V^{(N)}(B)}=\ket{V^{(N)}(\bigoplus_sC_s)}$ for every $N\geq1$:
+    \begin{tnmath}
+        \[ \tn[trace]{ B & \cdots & B } = \sum_{s\in S} \tn[trace]{ C_s & \cdots & C_s } \]
+    \end{tnmath}
     When the blocks are rescaled tensors $C_s=\mu_sA_s$, this reads
     $\tr(B^w)=\sum_{s\in S}\mu_s^{|w|}\tr(A_s^w)$.
 \end{lemma}
@@ -665,18 +673,22 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     In the setting of Theorem~\ref{thm:asym_multiblock}, suppose that the
     remainder vanishes, $R^i=0$ for every physical index $i$. Then for
     every $i$ and every $s\in S$,
-    \begin{align}
-        B^iV_s & =V_sC_s^i, &
-        W_sB^i & =C_s^iW_s.
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ B & V_s } = \tn{ V_s & C_s } \qquad\qquad \tn{ W_s & B } = \tn{ C_s & W_s } \]
+    \end{tnmath}
 \end{corollary}
 
 \begin{proof}
     \leanok
-    Since $R^i=0$, $B^i=\sum_{t\in S}V_tC_t^iW_t$. Multiplying on the
-    right by $V_s$, or on the left by $W_s$, and using the
-    biorthogonality $W_tV_s=\delta_{ts}\id_{D_s}$ of clause (iv) leaves
-    only the term $t=s$.
+    Since $R^i=0$, $B$ is the sum of its blocks. The biorthogonality $W_tV_s=\delta_{ts}\id_{D_s}$ of clause (iv) leaves only
+    the term $t=s$:
+    \begin{tnmath}
+        \begin{align*}
+            \tn{ B } &= \sum_{t\in S} \tn{ V_t & C_t & W_t } \\
+            \tn{ B & V_s } &= \sum_{t\in S} \tn{ V_t & C_t & W_t & V_s } = \tn{ V_s & C_s } \\
+            \tn{ W_s & B } &= \sum_{t\in S} \tn{ W_s & V_t & C_t & W_t } = \tn{ C_s & W_s }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Projector-weighted direct sums]
@@ -689,8 +701,11 @@ tensor $A_{(k)}$ and $\mu_k\in\C^\times$ remains a simple $F$-module.
     be mutually orthogonal rank-one idempotents of $\C^m$ cut out by an
     invertible matrix $U$ (the idempotents $U^{-1}E_{jj}U$). If every
     letter has the form
-    $B^i=\sum_{s\in S}\mu_s\,\Pi_{j(s)}\otimes C_s^i$ with distinct
-    positions $j(s)$, then $B$ admits the block triangular form of
+    $B^i=\sum_{s\in S}\mu_s\,\Pi_{j(s)}\otimes C_s^i$,
+    \begin{tnmath}
+        \[ \tn{ B : down, up=none } = \sum_{s\in S} \mu_s\, \tn{ \Pi_{j(s)} \\ C_s : down, up=none } \]
+    \end{tnmath}
+    with distinct positions $j(s)$, then $B$ admits the block triangular form of
     Theorem~\ref{thm:asym_multiblock} onto the weighted blocks $\mu_sC_s$,
     with $z=(m-|S|)D$ zero factors, the remainder $R^i=0$, and sitewise
     intertwiners $B^iV_s=V_s\,\mu_sC_s^i$ and $W_sB^i=\mu_sC_s^iW_s$ for
