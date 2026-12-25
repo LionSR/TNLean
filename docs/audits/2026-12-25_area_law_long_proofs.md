@@ -90,6 +90,11 @@ parameter. An estimate up to an unspecified constant would prove a weaker statem
   `probabilityEntropy_le_aklvSequenceRankBound`, `robust_ground_of_clipped_ground_gap`.
 - `ProjectorFactorization/`: `errorBudget_core`, `le_of_lindbladUhlmann`.
 - `Entropy/`: `chainAreaLawConst_le_mul_log_cube`.
+- `ProjectorFactorization/`: `sum_exp_le`.
+- `LocalSolution/`: `hierarchyWindowEnergy_le_quarter_gap`.
+- `ChebyshevAGSP/`: `aklvAccuracyRankBound_log_le_lvv_separated`.
+- `LowEnergyAlgorithm/`: `interleaved_filter_ceil_bounds`, `interleaved_single_base_filter_tradeoff`,
+  `sharp_uniform_bandwidth_log_count`, `log_regional_energy_bond_le`.
 - `Approximation/`: `strip_bond_bound`.
 - `ViableSet/`: `bondTrimSet_witness_with_reserve`.
 - `LowEnergyAlgorithm/`: `finrank_spectralSpanLE_softTruncation_le`,
