@@ -232,7 +232,7 @@ noncomputable def targetTypicalWindowThreshold (q R : ℕ) (Ctr g : ℝ) : ℕ :
 and target-budget constant `C_B`: compact collar geometry, truncated ground-state closeness,
 every-cut surprisal moment and tail bounds, and target budget and tail bounds at collar depth
 `F.L n`. Source: `08-scanner.tex`, lines 400–414, and `07-comparators.tex`, lines 37–53. -/
-abbrev TargetTypicalWindowAt (q R : ℕ) [NeZero q] (J Δ C_T Ctr C_B : ℝ) (N : ℕ) : Prop :=
+abbrev TargetTypicalWindowAt (q R : ℕ) (J Δ C_T Ctr C_B : ℝ) (N : ℕ) : Prop :=
   ∀ (Λ : Finset (ℤ × ℤ)) (h : PlaneInteraction Λ q R) (_ : ∀ X, (h.term X).IsHermitian)
       (_ : ∀ X, ‖h.term X‖ ≤ J)
     (S : CollarScan ↥Λ (AdmissibleSupport Λ R))

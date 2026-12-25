@@ -218,7 +218,7 @@ theorem blockEntry_inl_inl_eq_classCoeff_smul_of_mul_blockDiagonal'_eq
   set X' := classIntertwinerInv C s₀ t'
   set Y := classIntertwiner C s₀ t
   set Xi := classIntertwinerInv C s₀ t
-  set E := blockEntry X (Sum.inl t'.val) (Sum.inl t.val) with hEdef
+  set E := blockEntry X (Sum.inl t'.val) (Sum.inl t.val)
   have hE : ∀ i, E * C t.val.val i = C t'.val.val i * E := fun i =>
     blockEntry_mul_eq_of_mul_blockDiagonal' (hX i) (Sum.inl t'.val) (Sum.inl t.val)
   obtain ⟨ν, hν⟩ := exists_eq_smul_one_of_intertwines (hirr _ s₀.property) (X := X' * E * Y)

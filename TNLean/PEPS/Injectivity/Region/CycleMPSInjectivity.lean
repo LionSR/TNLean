@@ -265,9 +265,9 @@ theorem regionBlockedWeight_cycleTensorOfMPS (hn : 3 ≤ n) {L : ℕ} (hL : 0 < 
           (bdry (arcLeftBoundary hn hL hLn s)) (bdry (arcRightBoundary hn hL hLn s)) := by
   have h1 : ((1 : Fin n) : ℕ) = 1 := val_one_of_two_le (by omega)
   have hs := s.isLt
-  set a : Fin D := bdry (arcLeftBoundary hn hL hLn s) with ha
-  set b : Fin D := bdry (arcRightBoundary hn hL hLn s) with hb
-  set x := arcWord hLn s τ with hx
+  set a : Fin D := bdry (arcLeftBoundary hn hL hLn s)
+  set b : Fin D := bdry (arcRightBoundary hn hL hLn s)
+  set x := arcWord hLn s τ
   -- Pointwise bond relabelling under the translation by `s - 1`.
   have hshift0 : s - 1 + (⟨(0 : Fin (L + 1)).val, by omega⟩ : Fin n) = s - 1 := by
     apply Fin.ext

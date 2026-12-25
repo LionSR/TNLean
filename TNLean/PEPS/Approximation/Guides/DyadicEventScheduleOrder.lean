@@ -46,7 +46,6 @@ theorem two_le_rank {e : ProtocolEvent k} (he : e.IsScheduled) : 2 ≤ e.rank :=
     simp only [rank, level, Sum.elim_inl]
     omega
   · change 0 < (J.1 : ℕ) at he
-    have := J.1.isLt
     simp only [rank, level, Sum.elim_inr]
     omega
 

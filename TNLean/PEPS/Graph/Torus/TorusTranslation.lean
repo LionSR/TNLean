@@ -45,7 +45,7 @@ open ManyBody (Edge)
 namespace TNLean
 namespace PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-! ### The translation bijection -/
@@ -64,13 +64,13 @@ def translateEquiv (a : ZMod width) (b : ZMod height) :
   left_inv v := by simp
   right_inv v := by simp
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 @[simp] theorem translateEquiv_apply (a : ZMod width) (b : ZMod height)
     (v : TorusVertex width height) :
     translateEquiv a b v = (v.1 + a, v.2 + b) :=
   rfl
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- The translation bijection preserves the horizontal cyclic-neighbour relation:
 adding the same offset to both endpoints preserves a horizontal step. -/
 theorem torusHorizontalNeighbor_translate (a : ZMod width) (b : ZMod height)
@@ -86,7 +86,7 @@ theorem torusHorizontalNeighbor_translate (a : ZMod width) (b : ZMod height)
     · exact ⟨by rw [hy], Or.inl (by rw [add_right_comm, hx])⟩
     · exact ⟨by rw [hy], Or.inr (by rw [add_right_comm, hx])⟩
 
-omit [NeZero width] [NeZero height] [Fact (1 < width)] [Fact (1 < height)] in
+omit [Fact (1 < width)] [Fact (1 < height)] in
 /-- The translation bijection preserves the vertical cyclic-neighbour relation. -/
 theorem torusVerticalNeighbor_translate (a : ZMod width) (b : ZMod height)
     {v w : TorusVertex width height} :
@@ -212,7 +212,7 @@ def translateIncidentEdge (a : ZMod width) (b : ZMod height) (v : TorusVertex wi
 
 section CoordinateSwap
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Exchange the horizontal and vertical coordinates of the torus. -/

@@ -123,7 +123,7 @@ Its row and column relabelings are bijective; no coefficient slice is
 used as a substitute for the finite operator.
 Source: arXiv:1703.09188, StandardForm and eq:appendix-1, lines 603--622
 and 2300--2306. -/
-noncomputable def twoSiteHeisenbergMatrix {α : Type*} [Fintype α] [DecidableEq α] {D : ℕ}
+noncomputable def twoSiteHeisenbergMatrix {α : Type*} {D : ℕ}
     (W : MPTensor ((Fin 2 → α) × (Fin 2 → α)) (Fin D)) (n : ℕ) :
     Matrix (OutputExterior α n × FourHalves α) (InputExterior α n × HalfPair α) ℂ :=
   Matrix.reindex (twoSiteHeisenbergOutputEquiv α n).symm

@@ -9,6 +9,7 @@ public import TNLean.PEPS.Examples.AKLT
 public import TNLean.PEPS.Examples.Multigraph.SquareSimpleModels
 public import TNLean.PEPS.Examples.QuantumDouble.QuantumDoublePrimalState
 public import TNLean.PEPS.Examples.RVB
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # Small-torus multigraph PEPS: AKLT, RVB, and dual quantum-double models
@@ -327,7 +328,6 @@ share one edge, eliminating all horizontal dimers; since a 3-cycle admits no ver
 covering, `rvbPEPS 2 3` vanishes identically for every spin configuration `σ`. -/
 theorem stateCoeff_rvbPEPS_two_three_eq_zero (σ : TorusVertex 2 3 → Fin 2) :
     stateCoeff (rvbPEPS 2 3) σ = 0 := by
-  have : Fact (1 < (2 : ℕ)) := ⟨by decide⟩
   have : Fact (1 < (3 : ℕ)) := ⟨by decide⟩
   rw [rvbPEPS, stateCoeff_torusSiteTensor_eq_sum_edge]
   refine Finset.sum_eq_zero fun η _ => ?_
@@ -356,9 +356,6 @@ private theorem rvbSingletY_antisymm (a b : Fin 2) :
     rvbSingletY a.castSucc b.castSucc = -rvbSingletY b.castSucc a.castSucc := by
   revert a b
   decide
-
-theorem zmod2_eq_zero_or_one (x : ZMod 2) : x = 0 ∨ x = 1 := by
-  revert x; decide
 
 private theorem zmod2_sub_one (x : ZMod 2) : x - 1 = x + 1 := by
   revert x; decide
@@ -538,7 +535,7 @@ theorem labelledTorusOrientedRVBCoeff_two_three_witness :
                 cases a <;> cases b <;> simp_all
               have h0 : ∀ b : Bool, decide ((0 : ZMod 2) = if b then 1 else 0) = !b := by decide
               have h1 : ∀ b : Bool, decide ((1 : ZMod 2) = if b then 1 else 0) = b := by decide
-              rcases zmod2_eq_zero_or_one x with rfl | rfl
+              rcases Hypercube.zmod_two_eq_zero_or_one x with rfl | rfl
               · simp only [horizCov, f, hne, Bool.not_false, Bool.true_and, h0]
               · simp only [horizCov, f, Bool.not_false, Bool.true_and, h1]
             · simp [horizCov, hvert0]

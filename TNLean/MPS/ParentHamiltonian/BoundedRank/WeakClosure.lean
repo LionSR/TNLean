@@ -157,7 +157,6 @@ theorem exists_matrix_corner_of_irreducible (𝓑 : StarSubalgebra ℂ (H →L[�
       Function.Injective j ∧ j 1 = p ∧ (∀ b ∈ 𝓑, ∃ x, p * b * p = j x) ∧
         ∀ x, ∃ b ∈ 𝓑, p * b * p = j x := by
   classical
-  have hpp : p * p = p := hp.isIdempotentElem
   -- the space `p𝓑p`, and the compressions of the weak closure
   let S₀ : Submodule ℂ (H →L[ℂ] H) := (𝓑.toSubalgebra.toSubmodule).map
     ((LinearMap.mulLeft ℂ p).comp (LinearMap.mulRight ℂ p))

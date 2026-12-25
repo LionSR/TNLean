@@ -54,7 +54,7 @@ variable {G X : Type*} [Group G] [Fintype G] [Fintype X] [DecidableEq X]
 
 /-- Group element carried by oriented torus bond `e : TorusVertex w h × Bool` under vertex gauge
 `q` and seam twists `(g, h')`. Source: SCP10, §7, lines 2977–3019. -/
-def torusTwistedBondElement {w h : ℕ} [NeZero w] [NeZero h]
+def torusTwistedBondElement {w h : ℕ}
     (q : TorusVertex w h → G) (g h' : G) : TorusVertex w h × Bool → G
   | (v, false) => q (v.1 + 1, v.2) * (if v.1 + 1 = 0 then h' else 1) * (q v)⁻¹
   | (v, true) => q v * (if v.2 + 1 = 0 then g else 1) * (q (v.1, v.2 + 1))⁻¹

@@ -440,7 +440,6 @@ theorem relent_of_projectorFactorization_of_le_entropy (hq : 2 ≤ q)
     rw [← Real.exp_add]; simp
   have hratio : 2 * C₁ ^ 2 / P < C₁ * Real.exp (l / ξ') := by
     rw [div_lt_iff₀ hP]
-    have hC : 0 < C₁ := by linarith only [hC₁]
     have hE : 0 < Real.exp (l / ξ') := Real.exp_pos _
     calc 2 * C₁ ^ 2 = C₁ * Real.exp (l / ξ') * (2 * ε) := by
           rw [hε]; linear_combination (-(2 * C₁ ^ 2)) * hexp

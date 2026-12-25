@@ -39,7 +39,7 @@ open scoped BigOperators Matrix
 namespace TNLean
 namespace PEPS
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d : ℕ}
 

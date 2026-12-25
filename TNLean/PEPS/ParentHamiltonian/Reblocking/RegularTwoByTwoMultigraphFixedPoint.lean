@@ -98,7 +98,7 @@ local notation "tH" => torusLabelledBondHead (width := width) (height := height)
 /-- Place a four-leg site tensor `(Fin 4 → X) → P → ℂ` at each vertex of the
 labelled torus multigraph `TorusLabelledBond width height` for all positive
 periods `width, height ≥ 1`. Source: SCP10, Definition 5.1 and Observation 6.6. -/
-def torusLabelledFourLegSite {X P : Type*} [Fintype X] [DecidableEq X]
+def torusLabelledFourLegSite {X P : Type*}
     (a : TV → (Fin 4 → X) → P → ℂ) (v : TV)
     (η : LocalConfig tT tH (fun _ => X) v) (s : P) : ℂ :=
   let c := torusLocalTupleEquiv v η
@@ -107,7 +107,7 @@ def torusLabelledFourLegSite {X P : Type*} [Fintype X] [DecidableEq X]
 /-- Identify the four bundled incident legs at a labelled torus vertex with the
 eight separate boundary legs of a `2 × 2` block, for all `width, height ≥ 1`.
 Source: SCP10, Observation 6.6, lines 1888–1906. -/
-def twoByTwoLabelledBoundaryEquiv {X : Type*} [Fintype X] [DecidableEq X] (v : TV) :
+def twoByTwoLabelledBoundaryEquiv {X : Type*} (v : TV) :
     LocalConfig tT tH (fun _ => X × (Unit → X)) v ≃ (Fin 4 × Fin 2 → X) :=
   (((torusLocalTupleEquiv v).trans (finFourArrowEquiv (X × (Unit → X))).symm).trans
     ((Equiv.refl (Fin 4)).arrowCongr pairUnitBundleEquiv.symm)).trans twoByTwoBoundaryEquiv

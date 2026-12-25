@@ -93,9 +93,8 @@ so a renamed or deleted declaration must be updated here in the same change.
 
 - **Declarations:**
   `MPOTensor.transported_source_factor_premises_at_selected_ranks` and
-  `MPOTensor.IsMPUCanonicalFormII.exists_selected_source_factor_unitary_gauges`.
-- **Defined in:** `TNLean/MPS/MPU/StandardForm/VirtualSourceFactorTransport.lean` and
-  `TNLean/MPS/MPU/StandardForm/VirtualSourceFactorTransport.lean`.
+  `MPOTensor.exists_source_factor_unitary_gauges_of_virtualSandwich`.
+- **Defined in:** `TNLean/MPS/MPU/StandardForm/VirtualSourceFactorTransport.lean`.
 - **Meaning:** If two simple canonical-form-II tensors are related by a
   unitary virtual conjugation, their selected source factors obey four exact
   identities after identifying their equal source-cut ranks. The two

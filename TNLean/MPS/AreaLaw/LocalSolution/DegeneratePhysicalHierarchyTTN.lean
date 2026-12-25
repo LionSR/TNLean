@@ -88,7 +88,6 @@ theorem card_sphere_cycleGraph_le_two (M : ℕ) (x : Fin M) (r : ℕ) :
           (ManyBody.mem_graphNeighborhood.mpr ⟨x, Finset.mem_singleton_self x, by rw [hd]⟩)
         rw [Finset.mem_singleton.mp hx'] at *
         have habs : |m| = ((k + 1 : ℕ) : ℤ) := by
-          have hm' : |m| ≤ ((k + 1 : ℕ) : ℤ) := by simpa using hm
           by_contra hne
           obtain ⟨z, hz, hdz⟩ := ManyBody.mem_graphNeighborhood.mp
             (ManyBody.mem_graphNeighborhood_cycleGraph.mpr

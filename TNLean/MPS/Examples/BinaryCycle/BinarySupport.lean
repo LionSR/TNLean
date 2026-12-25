@@ -230,7 +230,6 @@ private theorem cycleWeight_append_eq_internal_mul_complement {L R : ℕ}
     letI : NeZero (L + R) := ⟨by omega⟩
     cycleWeight (Fin.append x w) =
       internalEdgeProduct x * complementPathWeight (lastLabel hL x) (firstLabel hL x) w := by
-  let : NeZero (L + R) := ⟨by omega⟩
   obtain ⟨l, rfl⟩ := Nat.exists_eq_add_of_le' hL
   let f (i : ℕ) : Fin 2 := Fin.append x w (Fin.ofNat (l + 1 + R) i)
   have hx (i : Fin (l + 1)) : x i = f i := by

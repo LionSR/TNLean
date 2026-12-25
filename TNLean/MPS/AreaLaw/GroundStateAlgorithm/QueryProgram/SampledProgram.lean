@@ -214,7 +214,6 @@ theorem sampledSweepStepProgram_spec_of_valid (hv : IsValidOracle o) (hL : 0 < L
       (q ^ (2 * κ) * max 1 (bondTrimmingRadius L (lvvReferenceBond q Δ L))) δ
       (FreeM.eval o (sampledSweepStepProgram hq Φ E₀ Δ I b (q ^ (2 * κ)) hi S)) := by
   classical
-  let : NeZero q := ⟨by omega⟩
   rw [sampledSweepStepProgram, eval_stepProgram_of_valid hv]
   have hT := isViableMPS_bondTrimSet_sizeTrimmingProgram_of_valid hv hL hq Φ
     (fun j ↦ (h0 j).nonneg) h1 hΔ hΩ hgap hspan hi b S (hS.mono hδc)

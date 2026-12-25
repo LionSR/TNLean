@@ -76,7 +76,6 @@ theorem exists_normal_generators_of_isPure {ω : QuasiLocalAlgebra (Fin d) →L[
       quasiLocalExpectation A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero) = ω := by
   obtain ⟨k, hk, A₀, ρ₀, hTP₀, hρ₀, hTr₀, hFix₀, h₀⟩ :=
     exists_leftCanonical_generators_of_isPure hω hinv hrank
-  have : NeZero k := ⟨hk.ne'⟩
   obtain ⟨g, hg, edim, hedim, -, E, per, -, -, hMin, ρ, hTP, hρ, hTr, hFix, hEq⟩ :=
     exists_minimal_faithful_stationary_generators_of_leftCanonical A₀ hTP₀ hρ₀ hFix₀
       (by rw [hTr₀]; exact one_ne_zero)

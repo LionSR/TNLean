@@ -72,8 +72,6 @@ theorem bad_bandState_mem_collar {V : Type*} [Fintype V] [DecidableEq V]
       _ ≤ L := hL
   refine ⟨hxA, ?_⟩
   simp only [initialFront, orientedDepth, upper, ↓reduceIte] at hupper
-  have hboundZ : ((8 * g.val * S.m + 5 * S.m + r.val : ℕ) : ℤ) ≤ L := by
-    exact_mod_cast hbound
   omega
 
 end CollarScan

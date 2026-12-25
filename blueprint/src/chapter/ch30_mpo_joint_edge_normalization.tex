@@ -134,11 +134,14 @@ all block labels jointly.
         MPSTensor.MPOSymmetry.jointMixedLastEdge_normalize_compressed}
     \leanok
     \uses{def:mpo_joint_polar_edge_compression,def:mpo_joint_edge_cores,thm:mpo_joint_boundary_polar}
-    Suppose both endpoint families span their block algebras simultaneously
-    at one site. Then
+    For all endpoint families,
     \begin{align}
         \widehat B_L(X) & =(P_L\otimes I_{d_0})\Phi_{L,D}((V_x^*X_x)_x), \\
-        \widehat B_R(X) & =(I_{d_0}\otimes P_R)\Phi_{R,D}((X_xV_x)_x),   \\
+        \widehat B_R(X) & =(I_{d_0}\otimes P_R)\Phi_{R,D}((X_xV_x)_x).
+    \end{align}
+    If both endpoint families span their block algebras simultaneously at one
+    site, then
+    \begin{align}
         (P_L^{-1}\otimes I_{d_0})\widehat B_L(X)
                         & =\Phi_{L,D}((V_x^*X_x)_x),                     \\
         (I_{d_0}\otimes P_R^{-1})\widehat B_R(X)
@@ -150,8 +153,8 @@ all block labels jointly.
     \uses{thm:mpo_joint_boundary_polar,thm:mpo_joint_edge_factors}
     Apply $U_L^*L=P_L$ and $U_R^*R=P_R$ to
     (\ref{eq:mpo_joint_first_core_factor}) and
-    (\ref{eq:mpo_joint_last_core_factor}). The weights are positive
-    definite, hence invertible.
+    (\ref{eq:mpo_joint_last_core_factor}). Under the spanning hypothesis the
+    weights are positive definite, hence invertible.
 \end{proof}
 
 \begin{lemma}[Exact normalized edge supports]

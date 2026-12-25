@@ -8,6 +8,7 @@ module
 public import TNLean.MPS.Preparation.Circuit.UnequalRegisterTree
 public import TNLean.MPS.Preparation.Tree.SupportedPolarTree
 import QICLean.Circuit.Compile.ChainUniversality
+import QICLean.Representation.TensorPower.SplitCopies
 
 /-!
 # Register implementation of coherent binary isometries
@@ -69,14 +70,6 @@ section State
 
 variable {d s χ h n : ℕ} {w : ℕ → ℕ}
 
-private theorem append_inj {u v u' v' : Cfg d s} (he : Fin.append u v = Fin.append u' v') :
-    u = u' ∧ v = v' := by
-  refine ⟨funext fun i => ?_, funext fun i => ?_⟩
-  · have := congrFun he (Fin.castAdd s i)
-    rwa [Fin.append_left, Fin.append_left] at this
-  · have := congrFun he (Fin.natAdd s i)
-    rwa [Fin.append_right, Fin.append_right] at this
-
 private theorem append_apply_lt (u v : Cfg d s) (t : Fin (s + s)) (ht : t.val < s) :
     Fin.append u v t = u ⟨t.val, ht⟩ :=
   Fin.append_left u v ⟨t.val, ht⟩
@@ -108,8 +101,8 @@ theorem treeInput_injective {ι₀ : Fin χ → Cfg d (s + s)} {enc : Fin χ →
   unfold treeInput at he
   split_ifs at he
   · exact hι₀ he
-  · exact henc (append_inj he).1
-  · exact henc (append_inj he).2
+  · exact henc (TensorPower.append_eq_append_iff.mp he).1
+  · exact henc (TensorPower.append_eq_append_iff.mp he).2
 
 variable (hT : IsTreeLayout h s n w)
 
@@ -155,10 +148,8 @@ theorem leafRegWindow_injective₂ (p : Fin (2 ^ (h + 1))) :
   simp only at he
   have he' := congrArg Fin.val he
   simp only [leafRegWindow_val] at he'
-  have := hT.two_mul_le p p.isLt
   refine Prod.ext (Subsingleton.elim _ _) (Fin.ext ?_)
   change t.val = t'.val
-  have := t.isLt; have := t'.isLt
   split_ifs at he' <;> omega
 
 /-- The input of the leaf `p`: the input of depth `h + 1` on its two registers. -/
@@ -730,7 +721,6 @@ theorem exists_rounds_blockLayerOp_treeUnitaryOp (d s c : ℕ) [NeZero d] [NeZer
                 treeLeafOp (hT b) (U b) * treeLevelsOp (hT b) (X b) 0 (h + 1)) *ᵥ v) := by
   classical
   have hs : 1 ≤ s := NeZero.pos s
-  have : NeZero (s + s) := ⟨by omega⟩
   obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
       X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=

@@ -292,7 +292,7 @@ theorem ancillaTransport_mulVec_copy {U : Matrix X X ℂ} (hU : U * Uᴴ = 1)
         Ω (rs.symm ((c.2.2, (rs c.1).1.2), (rs c.1).2)) := by
   rw [ancillaTransport_mulVec]
   set ψ : (X × Y) × Z → ℂ := ((Uᴴ ⊗ₖ (1 : Matrix Y Y ℂ)) ⊗ₖ (1 : Matrix Z Z ℂ)) *ᵥ
-    fun i => Ω (rs.symm i) with hψ
+    fun i => Ω (rs.symm i)
   have hrot : ((U ⊗ₖ (1 : Matrix Y Y ℂ)) ⊗ₖ (1 : Matrix Z Z ℂ)) *ᵥ ψ =
       fun i => Ω (rs.symm i) := rotation_mulVec_rotated hU rs Ω
   ext ⟨c, ⟨s, e⟩⟩

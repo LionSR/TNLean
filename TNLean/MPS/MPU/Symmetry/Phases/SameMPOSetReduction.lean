@@ -126,7 +126,7 @@ private theorem mpo_blockDiag {n m D : ℕ} (hnm : n + m = D)
   rw [hev _ _ (by cases N with | zero => omega | succ _ => simp [List.ofFn_succ]) (by simp),
     Matrix.trace_reindex]; simp [Matrix.trace, Matrix.diag]
 
-private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ} [NeZero D]
+private theorem mpo_eq_zero_of_no_nonzero_eig [Fintype α] [Nonempty α] {D : ℕ}
     (B : MPTensor (α × α) (Fin D))
     (hno : ∀ μ : ℂ, μ ≠ 0 →
       ¬ Module.End.HasEigenvalue (Kraus.mapLM (normalizedFlattening B)) μ)

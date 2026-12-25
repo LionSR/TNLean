@@ -247,7 +247,6 @@ periodic state at every ring length `N ≥ 2`. -/
 theorem mpvState_ne_zero {d D N : ℕ} (hN : 2 ≤ N)
     {h : MPOTensor.ChainOperator d 2} {A : MPSTensor d D} (hGL : IsUniqueGroundLine h A) :
     mpvState A N ≠ 0 := by
-  have : NeZero N := ⟨by omega⟩
   obtain ⟨E, hE, -, hline⟩ := hGL N hN
   intro h0
   rw [h0, Submodule.span_zero_singleton] at hline
@@ -260,7 +259,6 @@ theorem span_mpv_eq {d D₀ D₁ N : ℕ} (hN : 2 ≤ N)
     (h₀ : IsUniqueGroundLine h A₀) (h₁ : IsUniqueGroundLine h A₁) :
     Submodule.span ℂ {(MPTensor.mpv A₀ : (Fin N → Fin d) → ℂ)} =
       Submodule.span ℂ {(MPTensor.mpv A₁ : (Fin N → Fin d) → ℂ)} := by
-  have : NeZero N := ⟨by omega⟩
   obtain ⟨E₀, hE₀mem, hE₀min, hline₀⟩ := h₀ N hN
   obtain ⟨E₁, hE₁mem, hE₁min, hline₁⟩ := h₁ N hN
   obtain rfl : E₀ = E₁ := le_antisymm

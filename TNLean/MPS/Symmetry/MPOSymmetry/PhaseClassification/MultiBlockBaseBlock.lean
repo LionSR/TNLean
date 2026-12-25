@@ -122,7 +122,6 @@ theorem eq_of_agree_at_block {L L' : MultiBlockLSymbols Nf M}
   have h2 := key L' hL'.2 hag
   obtain ⟨V, -, hV⟩ := hL.1 a b y t
   obtain ⟨V', -, hV'⟩ := hL'.1 a b y t
-  have hUV : U = V := by rw [← Matrix.one_mul U, ← hV, Matrix.mul_assoc, h1, Matrix.mul_one]
   have hUV' : U = V' := by rw [← Matrix.one_mul U, ← hV', Matrix.mul_assoc, h2, Matrix.mul_one]
   calc L a b y t = L a b y t * (U * L' a b y t) := by rw [hUV', hV', Matrix.mul_one]
     _ = L' a b y t := by rw [← Matrix.mul_assoc, h1, Matrix.one_mul]
@@ -591,7 +590,6 @@ theorem permutingEntry_fixed_eq_neg {L : MultiBlockLSymbols Nf M}
   obtain ⟨φ, hφ⟩ := exists_permutingEntry_mul (F := F) h.generator h.le_one h.generator h.unit
     h.generator_mul_generator
   have hW : permutingEntry L h.unit b₀ y₁ = permutingEntry L h.unit b₀ y₂ := by
-    have e1 := permutingEntry_unit_ratio h.unit h.le_one hL hL r1
     have e2 := permutingEntry_unit_ratio h.unit h.le_one hL hL r2
     have n := permutingEntry_ne_zero h.unit h.le_one hL.1 u x₀
     obtain ⟨ψ, hψ⟩ := exists_permutingEntry_mul (F := F) h.unit h.le_one h.unit h.unit

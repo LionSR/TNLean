@@ -64,12 +64,6 @@ private theorem classIntertwiner_mul_classIntertwinerInv_intertwines (s₀ : {s 
   rw [Matrix.mul_assoc, ← mul_classIntertwinerInv, ← Matrix.mul_assoc, ← mul_classIntertwiner,
     Matrix.mul_assoc]
 
-/-- The rows of `N` at the coordinates of a slot. -/
-private theorem blockProj_mul_apply {κ : Type*} (N : Matrix (BlockSpace D S z) κ ℂ)
-    (b : BlockIndex S z) (p : Fin (slotSize D b)) (k : κ) :
-    (Matrix.blockProj (slotSize D) b * N) p k = N ⟨b, p⟩ k := by
-  simp [Matrix.mul_apply, Matrix.blockProj, Matrix.blockEmbed]
-
 /-- **Block entries that intertwine give an intertwiner** (converse direction; no hypothesis
 on the blocks): if every block entry intertwines the diagonal blocks of its two slots, the matrix
 intertwines the block diagonal forms. -/
@@ -161,7 +155,7 @@ private theorem eq_zero_of_mul_eq_zero_of_isUnit_classCoeff
       Matrix.blockProj (slotSize D) (Sum.inr u : BlockIndex S z) * N = 0 := by
     intro u
     ext p k
-    rw [blockProj_mul_apply]
+    rw [Matrix.blockProj_mul_apply]
     have hp : p = 0 := Fin.ext (by
       have := p.isLt; change (p : ℕ) < 1 at this; change (p : ℕ) = 0; omega)
     subst hp

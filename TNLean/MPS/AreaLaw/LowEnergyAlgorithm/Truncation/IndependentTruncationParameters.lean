@@ -124,7 +124,6 @@ theorem exists_quarter_power_truncation_filter_scale
         a ≤ (ell : ℝ) ^ 2 * sqrt (g / R) := by
   obtain ⟨ell, hell, hbound, hfilter⟩ :=
     exists_independent_truncation_filter_scale (C * a) g a hg hg1 ha (by nlinarith)
-  have hC0 : 0 ≤ C := zero_le_one.trans hC
   have hroot : (7 * (C * a) * a ^ 2 / g) ^ (1 / 4 : ℝ) =
       (7 * C) ^ (1 / 4 : ℝ) * (1 / g) ^ (1 / 4 : ℝ) * a ^ (3 / 4 : ℝ) := by
     have hbase : 7 * (C * a) * a ^ 2 / g = ((7 * C) * (1 / g)) * a ^ 3 := by ring

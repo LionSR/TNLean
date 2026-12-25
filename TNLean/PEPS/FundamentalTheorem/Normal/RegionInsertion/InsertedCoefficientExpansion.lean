@@ -21,10 +21,8 @@ boundary edge of `R` other than `f`, weighted by the matrix entry of `M` on the 
 `f`-values.
 
 This generalizes `regionInsertedCoeff_identity_eq_doubleSum`, the `M = 1` case where
-the identity forces agreement on `f` too. It is the region-granularity analogue of
-the open-bond expansion `edgeInsertedCoeff_eq_pairSum`, and the starting point for
-porting the open-edge gauge cancellation `edgeInsertedCoeff_applyGauge` to the region
-granularity: the two boundary configurations decouple only on `f`, where the gauge
+the identity forces agreement on `f` too. As in `edgeInsertedCoeff_applyGauge` for a
+single vertex, the two boundary configurations decouple only on `f`, where the gauge
 on the open edge survives and conjugates the inserted matrix, while every other
 boundary edge and every interior edge cancels pairwise.
 
@@ -60,10 +58,8 @@ boundary edge of `R` other than `f`, weighted by the matrix entry of `M` on the 
 `f`-values.
 
 This generalizes `regionInsertedCoeff_identity_eq_doubleSum`, the `M = 1` case where
-the identity forces agreement on `f` too. It is the region-granularity analogue of
-the open-bond expansion `edgeInsertedCoeff_eq_pairSum`, and the starting point for
-porting the open-edge gauge cancellation `edgeInsertedCoeff_applyGauge` to the region
-granularity: the two boundary configurations decouple only on `f`, where the gauge
+the identity forces agreement on `f` too. As in `edgeInsertedCoeff_applyGauge` for a
+single vertex, the two boundary configurations decouple only on `f`, where the gauge
 on the open edge survives and conjugates the inserted matrix, while every other
 boundary edge and every interior edge cancels pairwise.
 

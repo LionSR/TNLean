@@ -191,7 +191,7 @@ open ManyBody (Edge)
 noncomputable section
 open scoped BigOperators Matrix Kronecker
 namespace TNLean.PEPS
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 local notation "X" => TorusVertex width height
 local notation "Γₜ" => torusGraph width height
@@ -202,7 +202,7 @@ def torusChargeMotionColumn (v : X) (right : Bool) : Finset X :=
   let x := if right then v.1 + 1 else v.1
   {(x,v.2),(x,v.2 + 1)}
 
-omit [NeZero width] [NeZero height] [Fact (2 < width)] in
+omit [Fact (2 < width)] in
 /-- Each column is a genuine two-spin region, including at a seam.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
 theorem torusChargeMotionColumn_card (v : X) (right : Bool) :
@@ -210,7 +210,7 @@ theorem torusChargeMotionColumn_card (v : X) (right : Bool) :
   have hy : v.2 + 1 ≠ v.2 := by simp
   simp [torusChargeMotionColumn, Prod.mk.injEq, Ne.symm hy]
 
-omit [NeZero width] [NeZero height] [Fact (2 < height)] in
+omit [Fact (2 < height)] in
 /-- The two column regions are disjoint.
 Source: SCP10, independent column blocking, lines 2489–2507. -/
 theorem torusChargeMotionColumn_disjoint (v : X) :

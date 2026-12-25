@@ -57,6 +57,23 @@ theorem mpo_ketLeftMul {α : Type*} [Fintype α] (M : MPTensor (α × α) (Fin D
   simpa only [Matrix.one_mul] using
     trace_mul_evalWord_ketLeftMul_ofFn M P (1 : Matrix (Fin D) (Fin D) ℂ) σ τ
 
+/-- Applying a matrix to the bra leg at every site right-multiplies the closed
+MPO by its sitewise tensor power. -/
+theorem mpo_braRightMul {α : Type*} [Fintype α] (M : MPTensor (α × α) (Fin D))
+    (P : Matrix α α ℂ) (N : ℕ) :
+    mpo (braRightMul M P) N = mpo M N * (Matrix.piKronecker fun _ : Fin N ↦ P) := by
+  have hev : ∀ (A : MPTensor (α × α) (Fin D)) (is js : List α), is.length = js.length →
+      evalWord (fun (i, j) ↦ A (j, i)) is js = evalWord A js is := by
+    intro A is; induction is with
+    | nil => intro js h; cases js <;> simp_all [evalWord]
+    | cons i is ih => intro js h; cases js with
+      | nil => simp at h | cons j js => simp [evalWord_cons, ih js (by simpa using h)]
+  have hTr (A : MPTensor (α × α) (Fin D)) : mpo (fun (i, j) ↦ A (j, i)) N = (mpo A N)ᵀ := by
+    ext σ τ; simp only [mpo_apply, mpoMatrixEntry, Matrix.transpose_apply]; rw [hev A _ _ (by simp)]
+  have heq : braRightMul M P = fun (i, j) ↦ ketLeftMul (fun (a, b) ↦ M (b, a)) Pᵀ (j, i) := by
+    funext ⟨i, j⟩; simp [braRightMul, ketLeftMul]
+  rw [heq, hTr, mpo_ketLeftMul, hTr, Matrix.transpose_mul, Matrix.transpose_transpose]; congr 1
+
 /-- Reindex a pair of bra and ket configurations as a configuration of pairs. -/
 def braKetFunctionsEquiv {i a b : Type*} :
     ((i → b) × (i → a)) ≃ (i → a × b) :=

@@ -167,7 +167,6 @@ theorem existsUnique_orderedChargeSlot [Fintype I] [LinearOrder I]
 theorem chargeSlotCount_pos {C₁ : ℝ} (hC : 0 < C₁) {n D : ℕ} (hn : 1 ≤ n) (hD : 1 ≤ D) :
     0 < chargeSlotCount C₁ n D := by
   apply Nat.one_le_ceil_iff.mpr
-  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hD' : (0 : ℝ) < D := by exact_mod_cast (show 0 < D by omega)
   positivity
 

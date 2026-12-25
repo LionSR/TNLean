@@ -82,14 +82,6 @@ theorem IsGaugeRelated.smul {D₁ D₂ : ℕ} {A : MPTensor α (Fin D₁)} {B : 
   refine ⟨X, Y, hXY, hYX, fun i => ?_⟩
   rw [Pi.smul_apply, Pi.smul_apply, Matrix.smul_mul, Matrix.mul_smul, hint]
 
-/-- The word trace of a weighted direct sum is the weighted sum of the block word traces. -/
-private theorem trace_evalWord_toTensorFromBlocks_eq_sum {r : ℕ} {dim : Fin r → ℕ}
-    (μ : Fin r → ℂ) (A : ∀ k, MPTensor α (Fin (dim k))) (w : List α) :
-    Matrix.trace (Kraus.evalWord (toTensorFromBlocks μ A) w) =
-      ∑ k, μ k ^ w.length * Matrix.trace (Kraus.evalWord (A k) w) := by
-  have h := mpv_toTensorFromBlocks_eq_sum μ A w.get
-  simpa [List.ofFn_get] using h
-
 /-- **Weighted sums of admissible blocks.** Two weighted sums of states of admissible blocks, with
 nonzero weights, agree at every positive length exactly when the weighted blocks are gauge related
 in pairs along a bijection of the index types. -/

@@ -60,7 +60,7 @@ open MPSTensor Zsqrtd
 theorem thetaThree_eq_directSum : thetaThree = MPOTensor.directSum ((5 : ℂ) • isingOne)
     (MPOTensor.directSum ((3 : ℂ) • isingPsi) ((Real.sqrt 2 : ℂ) • isingSigma)) := by
   ext ⟨h, h'⟩ i j
-  simp only [thetaThree, thetaThreeZ, complexOfZsqrt2_apply, MPOTensor.directSum,
+  simp only [thetaThree, thetaThreeZ, Matrix.complexOfRing_apply, MPOTensor.directSum,
     Matrix.submatrix_apply, Equiv.trans_apply, Equiv.sumCongr_apply,
     Pi.smul_apply]
   rcases (finSumFinEquiv (m := 3) (n := 7)).symm i with a | a <;>
@@ -131,7 +131,9 @@ theorem isingThreeTargets_eq_ofUnits (s : Fin 4) (a : Fin 10 × Fin 10) :
       zsqrt2ToComplex c = c' → A a = complexOfZsqrt2 (Matrix.ofUnits Au) →
         (c' • A) a = complexOfZsqrt2 (Matrix.ofUnits (Matrix.smulUnits c Au)) :=
     fun c _ A Au hc hA => by
-      rw [← Matrix.smul_ofUnits, complexOfZsqrt2_smul, ← hA, hc]
+      rw [← Matrix.smul_ofUnits]
+      refine .trans ?_ (Matrix.complexOfRing_smul _ _ _).symm
+      rw [show Matrix.complexOfRing _ _ = A a from hA.symm, hc]
       rfl
   have h2 : zsqrt2ToComplex (2 * sqrtd) = 2 * (Real.sqrt 2 : ℂ) := by
     rw [map_mul, zsqrt2ToComplex_sqrtd, map_ofNat]

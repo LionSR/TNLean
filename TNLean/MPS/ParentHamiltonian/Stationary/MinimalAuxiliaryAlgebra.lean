@@ -376,7 +376,7 @@ orthogonal nonzero projections, ruling out any faithful matrix representation of
 strictly smaller size.
 Source: Nachtergaele, arXiv:cond-mat/9410110, Section 3, lines 1457--1484, and
 Section 4, lines 1724--1738. -/
-theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZero d]
+theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum
     {g : ℕ} {edim : Fin g → ℕ}
     (E : ∀ j, MPSTensor d (edim j)) (per : Fin g → ℕ)
     (hPer : ∀ j, IsPeriodic (per j) (E j)) (hSep : BlocksNotGaugePhaseEquiv E) :
@@ -388,7 +388,6 @@ theorem isMinimalAuxiliaryDim_of_pairwise_inequivalent_periodic_directSum [NeZer
   obtain ⟨hLpos, sCard, sdim, hsdim, _hCard, hDimSum, Bflat, ρflat, Vflat, hPflat, hρflat,
     hBsep, hVflatIso, hVflatSum, hVflatOrth, hVflatInt, _hJoint⟩ :=
     exists_blocked_primitive_resolution_of_pairwise_inequivalent_periodic E per hPer hSep
-  let : NeZero L := ⟨Nat.ne_of_gt hLpos⟩
   let : ∀ i, NeZero (sdim i) := fun i => ⟨Nat.ne_of_gt (hsdim i)⟩
   obtain ⟨q, _, hq⟩ := exists_positive_wordTupleSpanTop_of_isNormal (fun i ↦
     isNormal_of_hasComplementaryFixedPointGap_with_posDef (hPflat i) (hρflat i)) hsdim hBsep

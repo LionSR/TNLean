@@ -238,8 +238,6 @@ theorem _root_.MPTensor.CanonicalFormData.exists_isBasisOfNormalTensors
         (∀ j, 0 < dimB j) ∧
         IsBasisOfNormalTensors A (fun j ↦ ⟨dimB j, basis j⟩) := by
   classical
-  let : ∀ k, NeZero (data.dim k) :=
-    fun k ↦ ⟨Nat.ne_of_gt (data.dim_pos k)⟩
   let classes := mpvPhaseClassData data.blocks
   let dimB : Fin classes.g → ℕ := fun j ↦ data.dim (classes.repr j)
   let basis : (j : Fin classes.g) → MPTensor α (Fin (dimB j)) :=

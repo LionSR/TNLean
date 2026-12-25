@@ -58,7 +58,7 @@ namespace PEPS
 
 section WindowInjectivity
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 /-- If a translation-invariant tensor has injective `2 × 3` rectangles, then every cyclic
@@ -82,7 +82,7 @@ end WindowInjectivity
 
 section SingleHVMatrices
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
   [Fact (1 < width)] [Fact (1 < height)]
 
 private theorem torusRightEdge_zero_fst :
@@ -577,7 +577,7 @@ end SingleHVMatrices
 
 section FourLegForm
 
-variable {width height d : ℕ} [NeZero width] [NeZero height]
+variable {width height d : ℕ}
 variable [Fact (2 < width)] [Fact (2 < height)]
 
 /-- At every torus site `p` (interior or seam), `gaugeVertex A (torusEdgeGaugeOfHV A hU X Y)`

@@ -185,7 +185,7 @@ theorem transferMap_directSumTensor_reindex
       Matrix.reindex (finSigmaFinEquiv (n := dim)) (finSigmaFinEquiv (n := dim))
         (blockTransferSum B Y) := by
   classical
-  set e := finSigmaFinEquiv (m := r) (n := dim) with he
+  set e := finSigmaFinEquiv (m := r) (n := dim)
   rw [Kraus.transferMap_apply, blockTransferSum]
   simp only [Matrix.reindex_apply]
   rw [Matrix.submatrix_sum]
@@ -507,7 +507,7 @@ This is the $\delta_{j,j'}$ (cross-block) content of the isometry condition
 at arXiv:1606.00608, line 551, used toward the local-orthogonality conclusion
 at line 584.
 
-The load-bearing hypothesis is whole-tensor RFP of the direct sum (the source's
+The hypothesis is whole-tensor RFP of the direct sum (the source's
 "`A` in CF is RFP"), strictly stronger than per-block RFP.  The diagonal
 `j = j'` case is `IsIsometryCanonicalForm`. -/
 theorem isBNTLocallyOrthogonal_of_isTransferIdempotent_directSum

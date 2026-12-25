@@ -108,7 +108,6 @@ theorem exists_isMeasurementConversion_sum_blockIsometryState
   classical
   have : NeZero s := ⟨by omega⟩
   obtain ⟨CG, hCG⟩ := exists_isMeasurementConversion_windowGHZState (d := d) hs
-  have : NeZero (s + s) := ⟨by omega⟩
   obtain ⟨K, hK⟩ : ∃ K, ∀ X : Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ,
       X ∈ unitary (Matrix (Cfg d (s + s)) (Cfg d (s + s)) ℂ) →
         IsGateProduct (Geometry.graph (SimpleGraph.pathGraph (s + s))) K X :=

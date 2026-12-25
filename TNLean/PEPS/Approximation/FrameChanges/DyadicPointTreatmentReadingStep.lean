@@ -66,7 +66,7 @@ theorem homogenize_iUnion_eq_of_notMem {ι : Type*} {n t : ℝ} (hn : 0 < n) (ht
   linarith
 
 /-- **One footprint ratio for the temporary guides near a mark.** Fix `ε₀ > 0`. For every ratio
-`0 < ν ≤ pointTreatmentRatio ε₀` and every generic displacement `v`, every reading
+`ν ≤ pointTreatmentRatio ε₀` and every generic displacement `v`, every reading
 of an unmodified guide of the repainting of a block, homogenized on the open squares of radius
 `t < n / 8` about the corners of a finite set of marks to `B` or a label of the nine blocks
 around the block, satisfies the two-owner condition near every corner of the block, treated or
@@ -74,7 +74,7 @@ not, with holes of radius `ε₀ t` at its true vertices and footprints of radiu
 
 Polynomial-PEPS manuscript, `06-geometry.tex`, lines 328–339, 447–479 and 481–505. -/
 theorem pointTreatment_footprintRatio_homogenize_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀) :
-    ∀ ν : ℝ, 0 < ν → ν ≤ pointTreatmentRatio ε₀ → ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
+    ∀ ν : ℝ, ν ≤ pointTreatmentRatio ε₀ → ∀ {v : ℝ × ℝ}, IsGenericDisplacement v →
       ∀ {κ : Type} {n t : ℝ} (hn : 0 < n), 0 < t → 8 * t < n →
       ∀ {lab : ℤ × ℤ → κ} {S : ℤ × ℤ} {B : κ} {g : ℝ × ℝ → κ},
       (blockBaseline hn lab S B).IsUnmodifiedGuide g → ∀ (M : Finset (ℤ × ℤ)) {Q : ℤ × ℤ},
@@ -83,7 +83,7 @@ theorem pointTreatment_footprintRatio_homogenize_reading_of_le {ε₀ : ℝ} (h�
         (homogenize (⋃ Q' ∈ M, ball (blockCorner n Q') t) P (shiftGuide (blockCorner n S) g)) v →
       HasTwoOwnerFootprints g' (closedBall (blockCorner n Q) (2 * t))
         {c | c ∈ closedBall (blockCorner n Q) (3 * t) ∧ IsTrueVertex g' c} (ε₀ * t) (ν * t) := by
-  intro ν _ hνν' v hv κ n t hn ht htn lab S B g hg M Q hQ P hP g' hg'
+  intro ν hνν' v hv κ n t hn ht htn lab S B g hg M Q hQ P hP g' hg'
   have H := @template_footprintRatio_reading_of_le.{0} ε₀ hε ν hνν' v hv
   by_cases hQM : Q ∈ M
   · obtain ⟨i, hinj, heq⟩ :=
@@ -167,8 +167,8 @@ theorem pointTreatment_step_reading_of_le {ε₀ : ℝ} (hε : 0 < ε₀)
     ⟨ht, by positivity, by positivity, by nlinarith only [hε₀, ht, htn, hνle], hg, hM, hg₁, hg₂,
       hV, hV', hVV', hhole, hpatch, hpV, hpV', hW, fun c hc => hVc c hc.1 hc.2,
       fun c hc => hVc' c hc.1 hc.2,
-      (H ν hν hνν hv hn ht htn hg M₁ hQ₀ L₀ hL₀ g₁ hg₁).mono hδ,
-      (H ν hν hνν hv hn ht htn hg M₂ hQ₀ L₀ hL₀ g₂ hg₂).mono hδ⟩
+      (H ν hνν hv hn ht htn hg M₁ hQ₀ L₀ hL₀ g₁ hg₁).mono hδ,
+      (H ν hνν hv hn ht htn hg M₂ hQ₀ L₀ hL₀ g₂ hg₂).mono hδ⟩
     hQS hL₀ own ph rank hL hcHole hcPatch hb' hb53 hΩ hεp hεh
 
 end TNLean.PEPS.Approximation

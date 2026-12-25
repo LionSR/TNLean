@@ -35,8 +35,6 @@ statement.
   the orthogonal ground-space projectors.
 * `MPSTensor.starProjection_map_groundSpace_blockTensor_conj` — operator-level projector
   conjugacy for an arbitrary number of blocked sites.
-* `MPSTensor.starProjection_map_groundSpace_three_blockTensor_conj` — operator-level projector
-  conjugacy for three blocked sites.
 
 ## References
 
@@ -172,20 +170,5 @@ theorem starProjection_map_groundSpace_blockTensor_conj
   apply ContinuousLinearMap.ext
   intro v
   exact starProjection_map_groundSpace_blockTensor_map_apply A p N v
-
-omit [DecidableEq α] in
-/-- Three blocked sites correspond to \(3p\) original sites, with exact transport of the
-orthogonal ground-space projector.  This is the direct three-block specialization used in
-blocked overlap estimates; it does not replace a one-site spectator by one original site. -/
-theorem starProjection_map_groundSpace_three_blockTensor_conj
-    (A : MPTensor α (Fin D)) (p : ℕ) :
-    ((groundSpace A (3 * p)).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap).starProjection =
-      (blockedConfigLinearIsometryEquiv 3 p).toContinuousLinearEquiv.toContinuousLinearMap.comp
-        (((groundSpace (Kraus.block A p) 3).map (WithLp.linearEquiv 2 ℂ
-            _).symm.toLinearMap).starProjection.comp
-          (ContinuousLinearEquiv.toContinuousLinearMap
-            (blockedConfigLinearIsometryEquiv 3 p).symm.toContinuousLinearEquiv)) := by
-  classical
-  exact starProjection_map_groundSpace_blockTensor_conj A p 3
 
 end MPSTensor

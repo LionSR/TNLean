@@ -203,10 +203,10 @@ theorem actionTrees_cross_final (a b x y v : Fin 2) (hyv : y ≠ v)
           ⟨⟨q.1, q.2.2⟩, v, q.2.1⟩ *
         sequentialActionSynthesis actionSynthesis a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩ = 0 := by
   constructor
-  · rw [sequentialAnalysis_eq, fusionActionSynthesis_eq, ← complexOfGolden_mul,
-      (action_crossFinalGolden a b x y v hyv p q).1, complexOfGolden_zero]
-  · rw [fusionActionAnalysis_eq, sequentialSynthesis_eq, ← complexOfGolden_mul,
-      (action_crossFinalGolden a b x y v hyv p q).2, complexOfGolden_zero]
+  · rw [sequentialAnalysis_eq, fusionActionSynthesis_eq, ← Matrix.complexOfRing_mul,
+      (action_crossFinalGolden a b x y v hyv p q).1, Matrix.complexOfRing_zero]
+  · rw [fusionActionAnalysis_eq, sequentialSynthesis_eq, ← Matrix.complexOfRing_mul,
+      (action_crossFinalGolden a b x y v hyv p q).2, Matrix.complexOfRing_zero]
 
 private theorem inv_dim_trace {D : ℕ} (hD : 0 < D) (z : ℂ) :
     (D : ℂ)⁻¹ * Matrix.trace (z • (1 : Matrix (Fin D) (Fin D) ℂ)) = z := by
@@ -223,7 +223,7 @@ private theorem inv_dim_trace_golden {D : ℕ} (hD : 0 < D) (z : GoldenInt) :
       complexOfGolden (z • (1 : Matrix (Fin D) (Fin D) GoldenInt)) =
           goldenToComplex z • complexOfGolden (1 : Matrix (Fin D) (Fin D) GoldenInt) :=
         Matrix.complexOfRing_smul goldenToComplex z _
-      _ = goldenToComplex z • 1 := by rw [complexOfGolden_one]
+      _ = goldenToComplex z • 1 := congrArg _ (Matrix.complexOfRing_one _)
   rw [hm]
   exact inv_dim_trace hD _
 
@@ -243,7 +243,7 @@ theorem actionLMatrix_eq_fSymbol (a b x y : Fin 2)
   change (fibNimDim y : ℂ)⁻¹ * Matrix.trace
     (complexOfGolden (sequentialAnalysisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩) *
       complexOfGolden (fusionActionSynthesisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩)) = _
-  rw [← complexOfGolden_mul]
+  rw [← Matrix.complexOfRing_mul]
   have hc := action_crossGolden a b x y p q
   rw [hc]
   exact inv_dim_trace_golden (state_dim_pos y) _
@@ -260,7 +260,7 @@ theorem inverseActionLMatrix_eq_fSymbol (a b x y : Fin 2)
   change (fibNimDim y : ℂ)⁻¹ * Matrix.trace
     (complexOfGolden (fusionActionAnalysisGolden a b x ⟨⟨q.1, q.2.2⟩, y, q.2.1⟩) *
       complexOfGolden (sequentialSynthesisGolden a b x ⟨⟨p.1, p.2.2⟩, y, p.2.1⟩)) = _
-  rw [← complexOfGolden_mul]
+  rw [← Matrix.complexOfRing_mul]
   have hc := action_inverseCrossGolden a b x y q p
   rw [hc]
   exact inv_dim_trace_golden (state_dim_pos y) _
@@ -313,10 +313,10 @@ theorem actionLMatrix_inverse (a b x y : Fin 2) :
     ext q p
     exact inverseActionLMatrix_eq_fSymbol a b x y q p
   constructor
-  · rw [hL, hI, ← complexOfGolden_mul, (printedL_inverseGolden a b x y).1,
-      complexOfGolden_one]
-  · rw [hL, hI, ← complexOfGolden_mul, (printedL_inverseGolden a b x y).2,
-      complexOfGolden_one]
+  · rw [hL, hI, ← Matrix.complexOfRing_mul, (printedL_inverseGolden a b x y).1,
+      Matrix.complexOfRing_one]
+  · rw [hL, hI, ← Matrix.complexOfRing_mul, (printedL_inverseGolden a b x y).2,
+      Matrix.complexOfRing_one]
 
 /-- Left-associated fusion analysis over the golden integers. -/
 def fusionLeftAnalysisGolden (a b x y : Fin 2)
@@ -385,7 +385,7 @@ theorem fusionFMatrix_eq_fSymbol (a b x y : Fin 2)
   rcases q with ⟨c, μ, k⟩
   rcases p with ⟨z, j, i⟩
   change (fibBlockDim y : ℂ)⁻¹ * Matrix.trace (_ * _) = _
-  rw [hH, hS, ← complexOfGolden_mul, fusion_crossGolden]
+  rw [hH, hS, ← Matrix.complexOfRing_mul, fusion_crossGolden]
   apply inv_dim_trace_golden
   fin_cases y <;> decide
 

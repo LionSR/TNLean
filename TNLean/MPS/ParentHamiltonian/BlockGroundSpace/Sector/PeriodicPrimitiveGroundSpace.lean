@@ -104,7 +104,6 @@ theorem IsPeriodic.exists_hasComplementaryFixedPointGap_groundSpaceDecomposition
       (∀ N, groundSpace (Kraus.block A p) N =
         groundSpace (toTensorFromBlocks (μ := fun _ => 1) B) N) := by
   classical
-  let : NeZero m := ⟨Nat.ne_of_gt hA.period_pos⟩
   obtain ⟨P, dim, B, V, _hproj, _hsum, _hne, _hshift, hdim, htotal, _hcan,
     _hiso, _hV, _hC, _hInt, hGS, hPeriod⟩ :=
     hA.exists_stepOrbit_groundSpaceDecomposition p hp

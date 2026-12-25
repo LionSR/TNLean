@@ -836,7 +836,6 @@ public import TNLean.MPS.Examples.RepS3.RepS3SU24Restriction
 public import TNLean.MPS.Examples.RepS3.RepS3SubgroupLSymbols
 public import TNLean.MPS.Examples.RepS3.RepS3Z2Uniqueness
 public import TNLean.MPS.Examples.Rings
-public import TNLean.MPS.Examples.Rings.EisensteinCertificates
 public import TNLean.MPS.Examples.Rings.EisensteinRing
 public import TNLean.MPS.Examples.Rings.GoldenRing
 public import TNLean.MPS.Examples.Rings.Zsqrt2Ring

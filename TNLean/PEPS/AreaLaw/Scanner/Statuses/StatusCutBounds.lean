@@ -137,8 +137,6 @@ theorem IsBandStatus.cut_bounds
   exact physical_status_cut_bounds hT S.A S.depth hS.depth σ hLpos hDpos
     hS.rows hclear (S.front g r t false - 1) (-S.front g r t true)
     (by
-      have := hb.1.2
-      have : (0 : ℤ) ≤ (S.D + S.r₀ : ℕ) := by positivity
       omega)
     hb.2.2 (fun x hx ↦ by have := Finset.mem_Icc.mp (hσ.depth_bounds hL hx); omega)
     ha.2.2.1 ha.2.2.2.1 ha.2.2.2.2.1 ha.2.2.2.2.2

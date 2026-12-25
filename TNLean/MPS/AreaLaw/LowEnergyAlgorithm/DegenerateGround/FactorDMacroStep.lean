@@ -471,7 +471,6 @@ theorem softLDTree_count_ge_pow_twenty {q : ℕ} {w etaLD : ℝ}
       _ ≤ (4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell)) :=
           Nat.le_mul_of_pos_left _ (by omega)
   have h1 : 1 ≤ (4 * k + 1) * (q * k) ^ (36 * ell + 4 * (k / ell)) := by
-    have : 1 ≤ 20 ^ 20 := by decide
     omega
   exact hDc.trans (by rw [sq]; exact Nat.le_mul_of_pos_right _ (by omega))
 

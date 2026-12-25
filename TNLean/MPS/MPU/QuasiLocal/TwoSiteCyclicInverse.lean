@@ -44,7 +44,7 @@ open SpinSystem
 /-- The ring neighbourhood of an integer-labelled finite target, obtained
 by numbering its actual ambient periodic chain. Source context:
 arXiv:1703.09188, eq:appendix-1, lines 2300–2306. -/
-noncomputable def finiteRingNeighbourhood (a : ℤ) (N : ℕ) [NeZero N]
+noncomputable def finiteRingNeighbourhood (a : ℤ) (N : ℕ)
     (J : Finset ℤ) (R : ℕ) : Finset ℤ := by
   classical
   exact (ManyBody.graphNeighborhood (SimpleGraph.cycleGraph N)

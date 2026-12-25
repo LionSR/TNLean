@@ -83,7 +83,7 @@ Source: arXiv:1804.04964, lines 582--586 and 2368--2444 of
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 private theorem bondDim_eq_of_orientation_references
@@ -102,7 +102,7 @@ private theorem bondDim_eq_of_orientation_references
 end TNLean.PEPS
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 private theorem horizontalBondDim_eq_at_origin
     (A B : Tensor (torusGraph width height) d)
@@ -126,7 +126,7 @@ private theorem horizontalBondDim_eq_at_origin
 end TNLean.PEPS
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Equality of PEPS states determines every bond dimension of two normal torus tensors at
@@ -174,7 +174,7 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 open scoped Matrix
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)
@@ -288,7 +288,7 @@ section
 open ManyBody (Edge)
 
 namespace TNLean.PEPS
-variable {width height d L K : ℕ} [NeZero width] [NeZero height]
+variable {width height d L K : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 
 /-- Normal translation-invariant tensors generating the same torus state have a conjugation

@@ -50,7 +50,7 @@ open scoped Matrix BigOperators
 
 namespace MPSTensor
 
-variable {α : Type*} [Fintype α] [DecidableEq α] {a b : ℕ}
+variable {α : Type*} {a b : ℕ}
 
 /-- The full one-site letter in the source injective-perturbation condition;
 arXiv:1210.6613, equation (inj-condition-tensor), lines 973–983. -/
@@ -70,19 +70,16 @@ noncomputable def uncleBoundaryWord (A : MPTensor α (Fin a)) (B : MPTensor α (
   | i :: w => uncleBoundaryMul (uncleBoundaryLetter A B R L i)
       (uncleBoundaryWord A B R L w)
 
-omit [DecidableEq α] [Fintype α] in
 @[simp] theorem uncleBoundaryWord_nil (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) : uncleBoundaryWord A B R L [] = 1 := rfl
 
-omit [DecidableEq α] [Fintype α] in
 @[simp] theorem uncleBoundaryWord_singleton (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (i : α) :
     uncleBoundaryWord A B R L [i] = uncleBoundaryLetter A B R L i :=
   uncleBoundaryMul_one _
 
-omit [DecidableEq α] [Fintype α] in
 /-- Concatenation multiplies the source single-wall coefficients. -/
 theorem uncleBoundaryWord_append (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -94,7 +91,6 @@ theorem uncleBoundaryWord_append (A : MPTensor α (Fin a)) (B : MPTensor α (Fin
   | cons i u ih =>
       simp only [List.cons_append, uncleBoundaryWord, ih, uncleBoundaryMul_assoc]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Appending a physical site is right multiplication by its source letter. -/
 theorem uncleBoundaryWord_ofFn_snoc [Finite α] (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -107,7 +103,6 @@ theorem uncleBoundaryWord_ofFn_snoc [Finite α] (A : MPTensor α (Fin a)) (B : M
   have : Fintype α := Fintype.ofFinite α
   rw [List.ofFn_snoc, uncleBoundaryWord_append, uncleBoundaryWord_singleton]
 
-omit [DecidableEq α] [Fintype α] in
 /-- Prepending a physical site is left multiplication by its source letter. -/
 theorem uncleBoundaryWord_ofFn_cons (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
@@ -127,7 +122,6 @@ noncomputable def uncleDomainWallWord (A : MPTensor α (Fin a)) (B : MPTensor α
   | [] => 0
   | i :: w => A i * uncleDomainWallWord A B R w + R i * Kraus.evalWord B w
 
-omit [DecidableEq α] [Fintype α] in
 /-- Every wall position occurs exactly once in the source domain-wall sum. -/
 theorem uncleDomainWallWord_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ) (w : List α) :
@@ -143,7 +137,6 @@ theorem uncleDomainWallWord_eq_sum (A : MPTensor α (Fin a)) (B : MPTensor α (F
         Matrix.one_mul, Fin.val_succ, List.take_succ_cons, Kraus.evalWord_cons,
         List.getElem_cons_succ]
 
-omit [DecidableEq α] [Fintype α] in
 /-- The actual four blocks of the source coefficient word. In particular
 the off-diagonal terms contain a single wall, not alternating walls. -/
 theorem uncleBoundaryWord_block (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
@@ -180,9 +173,8 @@ theorem uncleBoundaryWord_ofFn_two (A : MPTensor α (Fin a)) (B : MPTensor α (F
   rw [hσ]
   simpa [List.ofFn_succ] using uncleBoundaryWord_two A B R L (σ 0) (σ 1)
 
-omit [DecidableEq α] in
 /-- The full perturbation span supplies coefficients for the identity. -/
-theorem exists_uncleBoundary_identity_coefficients
+theorem exists_uncleBoundary_identity_coefficients [Fintype α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -192,11 +184,10 @@ theorem exists_uncleBoundary_identity_coefficients
   rw [hPert.span_eq_top]
   exact Submodule.mem_top
 
-omit [DecidableEq α] in
 /-- Contracting the first physical site against identity coefficients
 removes it without adding a wall. This is the inverse-coefficient step in
 the Appendix intersection proof of arXiv:1210.6613. -/
-theorem sum_smul_uncleBoundaryWord_cons
+theorem sum_smul_uncleBoundaryWord_cons [Fintype α]
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -209,7 +200,6 @@ theorem sum_smul_uncleBoundaryWord_cons
       simp [uncleBoundaryWord, map_sum, map_smul]
     _ = _ := by rw [hc]; exact one_uncleBoundaryMul _
 
-omit [DecidableEq α] [Fintype α] in
 /-- Full perturbation injectivity gives full coefficient span at every
 positive word length, as required in the Appendix intersection and closure
 proofs of arXiv:1210.6613, lines 1925–1940. -/
@@ -258,7 +248,6 @@ noncomputable def uncleBoundarySpace (A : MPTensor α (Fin a)) (B : MPTensor α 
     (L : α → Matrix (Fin b) (Fin a) ℂ) (n : ℕ) : Submodule ℂ (NSiteSpace α n) :=
   LinearMap.range (uncleBoundaryMap A B R L n)
 
-omit [DecidableEq α] [Fintype α] in
 @[simp] theorem uncleBoundaryMap_apply (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ) (n : ℕ)

@@ -130,7 +130,6 @@ theorem exists_pgvwc07_unital_dualDiag_data_of_irreducible
   obtain ⟨U, Λ, hSame, hΛ, hdiag, hUnitalC, hfix⟩ :=
     exists_unitary_diag_posDef_adjointFixedPoint_of_unital_of_isIrreducibleFamily
       B hUnital hIrrB (NeZero.pos D)
-  have : Nonempty (Fin D) := ⟨⟨0, NeZero.pos D⟩⟩
   exact ⟨B, _, r, ρ, Λ, U, hρ, hr, hB, hGauge, hUnital,
     fixed_eq_scalar_of_isIrreducibleFamily_unital B hIrrB
       (by simpa [Kraus.transferMap_apply] using hUnital),

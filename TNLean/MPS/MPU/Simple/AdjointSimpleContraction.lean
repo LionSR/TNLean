@@ -69,7 +69,6 @@ theorem IsMPUCanonicalFormII.doubleLayer_boundary_contractions
         (if i = j then (1 : ℂ) else 0) • Matrix.vecMul Φ (doubleLayerTensor U (k, l)) ∧
       (doubleLayerTensor U (i, j) * doubleLayerTensor U (k, l)) *ᵥ ρ =
         (if k = l then (1 : ℂ) else 0) • (doubleLayerTensor U (i, j) *ᵥ ρ) := by
-  have := hU.nonempty_phys
   dsimp only
   let Φ : Fin (D * D) → ℂ := fun x ↦
     (1 : Matrix (Fin D) (Fin D) ℂ).vec (finProdFinEquiv.symm x)

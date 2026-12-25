@@ -72,7 +72,6 @@ theorem MPSTensor.exists_subsequence_unital_stationary_limit {α : Type*} [Finty
       ∃ φ : ℕ → ℕ, StrictMono φ ∧
         Filter.Tendsto (A ∘ φ) Filter.atTop (nhds B) ∧
         Filter.Tendsto (σ ∘ φ) Filter.atTop (nhds τ) := by
-  let : FirstCountableTopology (Fin D → ℂ) := inferInstance
   let : FirstCountableTopology (Matrix (Fin D) (Fin D) ℂ) :=
     inferInstanceAs (FirstCountableTopology (Fin D → Fin D → ℂ))
   let : FirstCountableTopology (MPTensor α (Fin D)) :=

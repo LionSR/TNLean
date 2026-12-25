@@ -27,31 +27,13 @@ Section~\ref{sec:app_spectral_mixed_trace}.
     \lean{MPSTensor.trace_mixedMapLM_pow_eq_mpvOverlap}
     \leanok
     \uses{def:mixed_transfer_rect,def:mpv_overlap}
-    For tensors $A$ and $B$ of bond dimension $D$,
-    \begin{align}
-        O_{AB}(N)
-         & =\Tr(F_{AB}^N).
-        \label{eq:spectral_overlap_trace}
-    \end{align}
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:overlap_trace_rect}
-    This is Lemma~\ref{thm:overlap_trace_rect} for $D_1=D_2=D$.
-\end{proof}
-
-\begin{lemma}[Rectangular overlap as transfer trace]\label{thm:overlap_trace_rect}
-    \lean{MPSTensor.trace_mixedMapLM_rect_pow_eq_mpvOverlap}
-    \leanok
-    \uses{def:mixed_transfer_rect,def:mpv_overlap}
     For tensors $A$ of bond dimension $D_1$ and $B$ of bond
     dimension $D_2$,
     \begin{tnmath}
         \begin{equation}
             O_{AB}(N) = \tn[trace]{ A & A & \cdots & A \\ \bar B & \bar B & \cdots & \bar B }
             = \Tr\Bigl[\Bigl(\ \tn{ A \\ \bar B }\ \Bigr)^{\!N}\,\Bigr]
-            =\Tr((F_{AB}^{\mathrm{rect}})^N) \label{eq:spectral_overlap_trace_rect}
+            =\Tr((F_{AB}^{\mathrm{rect}})^N) \label{eq:spectral_overlap_trace}
         \end{equation}
     \end{tnmath}
 \end{lemma}
@@ -222,10 +204,10 @@ embedding of the eigenvector forces gauge-phase equivalence between two injectiv
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_operator_gap_rect,thm:overlap_trace_rect}
+    \uses{thm:transfer_operator_gap_rect,thm:overlap_trace}
     By Lemma~\ref{thm:transfer_operator_gap_rect} and
     Lemma~\cite[``Powers vanish below unit spectral radius'']{QICLean2026Blueprint},
-    $(F_{AB}^{\mathrm{rect}})^N\to0$, and with it the trace (\ref{eq:spectral_overlap_trace_rect}).
+    $(F_{AB}^{\mathrm{rect}})^N\to0$, and with it the trace (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \section{MPV overlap decay}
@@ -447,10 +429,10 @@ fixed point.
 \end{lemma}
 
 \begin{proof}\leanok
-    \uses{thm:transfer_operator_gap_rect_irr_tp,thm:overlap_trace_rect}
+    \uses{thm:transfer_operator_gap_rect_irr_tp,thm:overlap_trace}
     By Lemma~\ref{thm:transfer_operator_gap_rect_irr_tp},
     $(F_{AB}^{\mathrm{rect}})^N\to0$, and with it the trace
-    (\ref{eq:spectral_overlap_trace_rect}).
+    (\ref{eq:spectral_overlap_trace}).
 \end{proof}
 
 \section{Overlap rigidity for normal blocks}

@@ -187,7 +187,7 @@ theorem sum_star_blockIsometryState (A : MPSTensor d D) (ω : Fin D × Fin D →
         pairProductState ω (fun k => finProdFinEquiv.symm (τ k))) fun _ => rfl,
     Matrix.IsIsometry.sum_star_mul_prod
       (fun k => isIsometry_polarIsoMatrix_of_isInjective (hB k)),
-    ← pairProductState_norm_sq (N := M) ω]
+    ← pairProductState_inner (N := M) ω ω]
   exact Fintype.sum_equiv (Equiv.piCongrRight fun _ => finProdFinEquiv.symm) _ _ fun _ => rfl
 
 /-- **Overlap with the periodic state.** If every blocked tensor is injective, the overlap of
@@ -278,7 +278,7 @@ theorem norm_pairFamilyVector {ω : Fin M → Fin D × Fin D → ℂ}
   refine (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 (Complex.ofReal_injective ?_)
   push_cast
   refine h.trans ?_
-  have hsum := pairFamilyState_norm_sq ω
+  have hsum := pairFamilyState_inner ω ω
   simp only [hω, Finset.prod_const_one] at hsum
   rw [← hsum, ← Fintype.sum_equiv (Equiv.piCongrRight fun _ => finProdFinEquiv.symm)
     (fun τ : Cfg (D * D) M => star (pairFamilyVector ω τ) * pairFamilyVector ω τ) _

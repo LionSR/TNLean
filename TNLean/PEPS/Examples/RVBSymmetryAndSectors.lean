@@ -9,6 +9,7 @@ public import TNLean.PEPS.Examples.RVB
 public import TNLean.PEPS.Graph.Region.OnSiteOperator
 public import TNLean.PEPS.Injectivity.Closure.TorusGClosure
 import TNLean.PEPS.Examples.Multigraph.SquareSpinModels
+import QICLean.Algebra.Combinatorics.HypercubePhasePotential
 
 /-!
 # RVB PEPS symmetries, odd-area vanishing, and topological flux sectors
@@ -246,11 +247,11 @@ private theorem rvbParityPow_one : rvbParityPow 1 = rvbParityMatrix := by
   ext i j; fin_cases i <;> fin_cases j <;> simp [rvbParityPow, rvbParityBondRep, rvbParityMatrix,
     rvbParitySign, ZMod.val_one_eq_one_mod]
 private theorem rvbParityPow_mul_self (a : ZMod 2) : rvbParityPow a * rvbParityPow a = 1 := by
-  rcases zmod2_eq_zero_or_one a with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
     simp [rvbParityPow_zero, rvbParityPow_one, rvbParityMatrix_mul_self]
 private theorem rvbParityPow_comm_rvbVirtualAction (a : ZMod 2) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     rvbParityPow a * rvbVirtualAction U = rvbVirtualAction U * rvbParityPow a := by
-  rcases zmod2_eq_zero_or_one a with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
     simp [rvbParityPow_zero, rvbParityPow_one, rvbParityMatrix_comm_rvbVirtualAction]
 
 /-- Source: arXiv:1203.4816.
@@ -286,7 +287,7 @@ private theorem torusDress_rvbParityPow (a : ZMod 2) (s : Fin 2) :
         rw [hu, hr, hd, hl])
       simp only [not_and_or] at h
       rcases h with h | h | h | h <;> simp [h]) (by simp)]; simp [mul_assoc]
-  rcases zmod2_eq_zero_or_one a with rfl | rfl
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl
   · ext ⟨u, r, d, l⟩; rw [rvbParityPow_zero, ← Matrix.diagonal_one, hdiag]; simp
   · ext ⟨u, r, d, l⟩; rw [rvbParityPow_one, rvbParityMatrix, hdiag]
     have hp := rvbSiteTensor_parity u r d l s
@@ -436,7 +437,8 @@ private theorem rvbSeamMat_eq_diagonal (p : Prop) [Decidable p] (g : ZMod 2) :
 private theorem rvbParityPow_conj_ite (p : Prop) [Decidable p] (a b : ZMod 2) :
     rvbParityPow a * (if p then rvbParityPow b else 1) * rvbParityPow a =
       if p then rvbParityPow b else 1 := by
-  rcases zmod2_eq_zero_or_one a with rfl | rfl <;> rcases zmod2_eq_zero_or_one b with rfl | rfl <;>
+  rcases Hypercube.zmod_two_eq_zero_or_one a with rfl | rfl <;>
+    rcases Hypercube.zmod_two_eq_zero_or_one b with rfl | rfl <;>
     split_ifs <;> simp [rvbParityPow_zero, rvbParityPow_one, rvbParityMatrix_mul_self]
 
 private theorem rvbSeamState_eq_projector_network (x₀ : ZMod width) (y₀ : ZMod height)

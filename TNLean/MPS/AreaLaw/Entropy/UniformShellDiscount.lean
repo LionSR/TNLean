@@ -52,7 +52,6 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {n : V → ℕ} {ι : Type*} [F
 private theorem sum_uniform_le {κ W : ℝ} {F : ℕ → ℝ} (hm : 0 < m) (hκ : 0 ≤ κ)
     (hF : ∀ j < m, F j ≤ W) :
     ∑ j ∈ Finset.range m, κ * (2 / (m : ℝ)) ^ 2 * F j ≤ 4 * κ * W / m := by
-  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   calc _ ≤ ∑ _j ∈ Finset.range m, κ * (2 / (m : ℝ)) ^ 2 * W :=
         Finset.sum_le_sum fun j hj ↦
           mul_le_mul_of_nonneg_left (hF j (Finset.mem_range.mp hj)) (by positivity)

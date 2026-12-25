@@ -609,19 +609,12 @@ private theorem entry_mul_ge_single (A B : Matrix (Fin 9) (Fin 9) ℝ)
   exact Finset.single_le_sum (f := fun m => A i m * B m j)
     (fun m _ => mul_nonneg (hA i m) (hB m j)) (Finset.mem_univ k)
 
-private theorem matPow_nonneg (R : Matrix (Fin 9) (Fin 9) ℝ) (hR : ∀ i j, 0 ≤ R i j) :
-    ∀ n i j, 0 ≤ (R ^ n) i j
-  | 0, i, j => by by_cases h : i = j <;> simp [h]
-  | n + 1, i, j => by
-    rw [pow_succ, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun k _ => mul_nonneg (matPow_nonneg R hR n i k) (hR k j)
-
 private theorem pow_four_pos_of_chain {R : Matrix (Fin 9) (Fin 9) ℝ} (hR : ∀ i j, 0 ≤ R i j)
     {x₀ x₁ x₂ x₃ x₄ : Fin 9} (h1 : 0 < R x₀ x₁) (h2 : 0 < R x₁ x₂) (h3 : 0 < R x₂ x₃)
     (h4 : 0 < R x₃ x₄) : 0 < (R ^ 4) x₀ x₄ := by
   have h12 := lt_of_lt_of_le (mul_pos h1 h2) (entry_mul_ge_single R R hR hR x₀ x₁ x₂)
   have h34 := lt_of_lt_of_le (mul_pos h3 h4) (entry_mul_ge_single R R hR hR x₂ x₃ x₄)
-  have hR2 : ∀ i j, 0 ≤ (R * R) i j := by simpa [pow_two] using matPow_nonneg R hR 2
+  have hR2 : ∀ i j, 0 ≤ (R * R) i j := by simpa [pow_two] using Matrix.pow_apply_nonneg hR 2
   rw [show R ^ 4 = (R * R) * (R * R) by simp [pow_succ, mul_assoc]]
   exact lt_of_lt_of_le (mul_pos h12 h34) (entry_mul_ge_single _ _ hR2 hR2 x₀ x₂ x₄)
 
@@ -659,7 +652,7 @@ theorem rootMatrix_pow_eight_pos {a b : Fin 3 → ℝ} {p : ℝ} (ha : ∀ u, 0 
     have h := pow_four_pos_of_chain hR (hP i) (hP (f i)) (hP (f (f i))) (hP (f (f (f i))))
     rwa [hP4 i] at h
   rw [show R ^ 8 = R ^ 4 * R ^ 4 by rw [← pow_add]]
-  have hS := matPow_nonneg R hR 4
+  have hS := Matrix.pow_apply_nonneg hR 4
   generalize R ^ 4 = S at hS hFrom8 hTo8 ⊢
   exact (mul_pos hFrom8 hTo8).trans_le (entry_mul_ge_single S S hS hS i 8 j)
 
@@ -687,7 +680,7 @@ theorem choiRank_squareMatrix {a b : Fin 3 → ℝ} {p : ℝ}
   have hSq : rootMatrix a b p ^ 2 = squareMatrix a b p :=
     coupledRootMatrix_sq (fun _ => hbSum) (fun u => by simp [← Finset.mul_sum, haSum])
   have hSqNN : ∀ i j, 0 ≤ squareMatrix a b p i j := fun i j =>
-    hSq ▸ matPow_nonneg _ (coupledRootMatrix_nonneg (fun u => (ha u).le)
+    hSq ▸ Matrix.pow_apply_nonneg (coupledRootMatrix_nonneg (fun u => (ha u).le)
       hp0.le hp1.le (fun u _ => (hb u).le)) 2 i j
   rw [← diagChannelMap_pow _ (by norm_num), hSq, choiRank_diagChannelMap _ hSqNN,
     ← card_squareSupport]
@@ -814,7 +807,7 @@ theorem primitive_selfLoop_rank_reduction {a b : Fin 3 → ℝ} {p : ℝ}
   have hSqPrimIrr : IsPrimitive (F ^ 2) ∧ IsIrreducibleMap (F ^ 2) := by
     rw [hSqEq]
     refine diagChannelMap_isPrimitive_and_irreducible_of_pow_entry_pos (R ^ 2)
-      (matPow_nonneg R hRnn 2) (fun j => ?_) (n := 4) (by norm_num)
+      (Matrix.pow_apply_nonneg hRnn 2) (fun j => ?_) (n := 4) (by norm_num)
       (fun i j => by rw [← pow_mul, show 2 * 4 = 8 from rfl]; with_reducible exact h8 i j)
     rw [pow_two]; simp_rw [Matrix.mul_apply]; rw [Finset.sum_comm]
     simp_rw [← Finset.sum_mul, hRcol, one_mul]; exact hRcol j

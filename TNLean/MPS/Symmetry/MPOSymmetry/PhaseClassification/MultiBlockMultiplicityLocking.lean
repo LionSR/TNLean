@@ -264,12 +264,12 @@ theorem mixedMapLM_actTensor_charpoly_rootMultiplicity_eq_multiBlock
     have hpow : A ^ N = LinearMap.toMatrix bA bA (Kraus.mixedMapLM (actTensor O (b x)) (b y) ^ N) :=
       (map_pow (LinearMap.toMatrixAlgEquiv bA) _ N).symm
     rw [hpow, ← LinearMap.trace_eq_matrix_trace ℂ bA]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap (actTensor O (b x)) (b y) N
+    exact trace_mixedMapLM_pow_eq_mpvOverlap (actTensor O (b x)) (b y) N
   have hTrBw : ∀ w (N : ℕ), Matrix.trace ((Bw w) ^ N) = mpvOverlap (b w) (b y) N := fun w N ↦ by
     have hpow : (Bw w) ^ N = LinearMap.toMatrix (bW w) (bW w) (Kraus.mixedMapLM (b w) (b y) ^ N) :=
       (map_pow (LinearMap.toMatrixAlgEquiv (bW w)) _ N).symm
     rw [hpow, ← LinearMap.trace_eq_matrix_trace ℂ (bW w)]
-    exact trace_mixedMapLM_rect_pow_eq_mpvOverlap (b w) (b y) N
+    exact trace_mixedMapLM_pow_eq_mpvOverlap (b w) (b y) N
   have hTrEq : ∀ N : ℕ, 2 ≤ N → Matrix.trace (A ^ N) = Matrix.trace (B ^ N) := fun N hN ↦ by
     dsimp only [B]
     rw [hTrA N, ← Matrix.blockDiagonal'_pow, Matrix.trace_blockDiagonal', Fintype.sum_sigma]

@@ -338,7 +338,7 @@ theorem norm_mpvConnectedCorrelator_le_of_overlap {A : MPSTensor d D} {S : ℝ}
   have hnΔ : n * Δ ≤ N := hn_def ▸ Nat.div_mul_le_self N Δ
   have hn1 : 0 < n := hn_def ▸ Nat.div_pos (by omega) (by omega)
   have hχ : ‖(WithLp.toLp 2 ψ : EuclideanSpace ℂ (Cfg d N))‖ = 1 :=
-    MPSPreparation.norm_toLp_eq_one hψ1
+    EuclideanSpace.norm_toLp_eq_one_of_star_dotProduct hψ1
   /- The centred observables. -/
   obtain ⟨e, he⟩ : ∃ e, e = mpvExpectation A N (ManyBody.placeAlong (X := fun _ ↦ Fin d)
     (ManyBody.chainWindow 0 (by omega)) O) := ⟨_, rfl⟩

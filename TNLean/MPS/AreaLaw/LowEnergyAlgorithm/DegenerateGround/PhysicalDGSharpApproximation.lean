@@ -57,31 +57,6 @@ It also contains the following results.
 
 @[expose] public section
 
-section PhysicalDGApproximation
-
-/-!
-## Normalized approximations from the full physical ground space
-
-A fixed viable subspace is enlarged using the independently chosen
-truncation and polynomial scales. The approximating vectors are normalized
-in the original Hilbert space, and their Schmidt ranks have the full original
-ground-space dimension as a linear factor. This supports the fixed-cut
-conclusion of ALVV, arXiv:1602.08828v2, Theorem 4.9, source lines 1048–1085.
-
-The distinct spectral values express Assumption (DG) of the source,
-lines 275–279, which requires a second smallest eigenvalue.
--/
-
-open ManyBody (card_interval_le interval)
-
-open scoped BigOperators TensorProduct ComplexOrder MatrixOrder InnerProductSpace
-
-namespace TNLean.MPS.AreaLaw
-
-end TNLean.MPS.AreaLaw
-
-end PhysicalDGApproximation
-
 section PhysicalDGSharpApproximation
 
 namespace TNLean.MPS.AreaLaw

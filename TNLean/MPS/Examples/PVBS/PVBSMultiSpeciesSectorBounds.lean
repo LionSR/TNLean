@@ -335,7 +335,6 @@ theorem pvbsMulti_stepGt_bound {q : Fin n → ℂ} {K l : ℕ} (hl : n ≤ l)
       (pvbsGapDenomSum q * pvbsBoundaryScale q) * pvbsMultiDecayRate q ^ (2 * l) *
         ((‖q b‖ ^ 2) ^ K * pvbsPartitionFn q K (A.erase b) *
           pvbsPartitionFn q l (insert b B)) := by
-  have hqb0 : 0 < ‖q b‖ := zero_lt_one.trans hqb
   have hA1 : pvbsPartitionFn q K A ≤
       (‖q b‖ ^ 2) ^ K / (‖q b‖ ^ 2 - 1) * pvbsPartitionFn q K (A.erase b) := by
     have h1 := pvbsPartitionFn_insert_le q K (Finset.notMem_erase b A)

@@ -555,37 +555,6 @@ theorem rank_regionReducedDensity_czxRectangle :
   exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
     hwp hhp).rank_regionReducedDensity
 
-include hw hh hx hy hwp hhp in
-/-- The actual bounded-rectangle reduced density has nonzero trace. -/
-theorem trace_regionReducedDensity_czxRectangle_ne_zero :
-    (regionReducedDensity (czxPEPS width height)
-      (torusContiguousRectangle xStart yStart w h)).trace ≠ 0 := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
-    hwp hhp).trace_regionReducedDensity_ne_zero
-
-include hw hh hx hy hwp hhp in
-/-- Trace normalization preserves the physical support of the bounded-rectangle reduced density. -/
-theorem range_normalizedRegionReducedDensity_czxRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height)
-      (torusContiguousRectangle xStart yStart w h)
-    (Matrix.mulVecLin (ρ.trace⁻¹ • ρ)).range =
-      (openRegionMap (czxPEPS width height)
-        (torusContiguousRectangle xStart yStart w h)).range := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
-    hwp hhp).range_normalizedRegionReducedDensity
-
-include hw hh hx hy hwp hhp in
-/-- The trace-normalized bounded-rectangle reduced density has rank `2 ^ (2 * w + 2 * h)`. -/
-theorem rank_normalizedRegionReducedDensity_czxRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height)
-      (torusContiguousRectangle xStart yStart w h)
-    (ρ.trace⁻¹ • ρ).rank = 2 ^ (2 * w + 2 * h) := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxRectangleSimpleDualBoundary xStart yStart w h hw hh hx hy
-    hwp hhp).rank_normalizedRegionReducedDensity
-
 /-- The review's printed CZX MPO intertwines with the physical on-site symmetry on a bounded
 rectangle. Source: arXiv:1106.4752, lines 330–345, 377–385; arXiv:2011.12127, lines 2582–2591. -/
 theorem regionPhysicalProductMatrix_czxRectangle_review [NeZero (2 * w + 2 * h)] :
@@ -654,33 +623,6 @@ theorem rank_regionReducedDensity_czxWrappingRectangle :
       2 ^ (2 * w + 2 * h) := by
   have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
   exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh hwp hhp).rank_regionReducedDensity
-
-include hw hh hwp hhp in
-/-- The actual cyclic-rectangle reduced density has nonzero trace. -/
-theorem trace_regionReducedDensity_czxWrappingRectangle_ne_zero :
-    (regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)).trace ≠ 0 := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh
-    hwp hhp).trace_regionReducedDensity_ne_zero
-
-include hw hh hwp hhp in
-/-- Trace normalization preserves the physical support of the cyclic-rectangle reduced density. -/
-theorem range_normalizedRegionReducedDensity_czxWrappingRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)
-    (Matrix.mulVecLin (ρ.trace⁻¹ • ρ)).range =
-      (openRegionMap (czxPEPS width height) (torusArcRectangle s w h)).range := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh
-    hwp hhp).range_normalizedRegionReducedDensity
-
-include hw hh hwp hhp in
-/-- The trace-normalized cyclic-rectangle reduced density has rank `2 ^ (2 * w + 2 * h)`. -/
-theorem rank_normalizedRegionReducedDensity_czxWrappingRectangle :
-    let ρ := regionReducedDensity (czxPEPS width height) (torusArcRectangle s w h)
-    (ρ.trace⁻¹ • ρ).rank = 2 ^ (2 * w + 2 * h) := by
-  have : NeZero (2 * w + 2 * h) := ⟨by omega⟩
-  exact (czxWrappingRectangleSimpleDualBoundary s w h hw hh
-    hwp hhp).rank_normalizedRegionReducedDensity
 
 /-- The review's printed CZX MPO intertwines with the physical on-site symmetry on a cyclic
 coordinate rectangle. Source: arXiv:2011.12127, Appendix A, lines 2582–2591. -/

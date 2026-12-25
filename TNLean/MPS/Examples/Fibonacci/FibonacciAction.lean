@@ -106,7 +106,7 @@ theorem fibAllTau_eq (i : Fin 2) : fibAllTau i = complexOfGolden (fibAllTauGolde
 /-- The one-site matrices of the all-`τ` product state: zero at the trivial label, one at `τ`
 (data file §4.1). -/
 theorem fibAllTau_apply : fibAllTau 0 = 0 ∧ fibAllTau 1 = 1 :=
-  ⟨complexOfGolden_zero, complexOfGolden_one⟩
+  ⟨Matrix.complexOfRing_zero _, Matrix.complexOfRing_one _⟩
 
 /-- **The all-`τ` product state is normal**: its single nonzero letter is the identity of the
 one-by-one matrix algebra (data file §4.1). -/

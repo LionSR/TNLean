@@ -365,31 +365,6 @@ theorem regionProd_p2_eq_merge_of_compl {T B : Finset V} (hBT : B ⊆ Finset.uni
     simpa [regionBoundaryLabel] using this.symm
   · rw [regionMerge_of_not_incident (G := G) A _ p hinc]
 
-/-! ### Blocked-weight config-sum expansion -/
-
-open scoped Classical in
-/-- The blocked-region weight grouped over the configurations realizing a boundary label: a
-boundary-indicator config sum collapses the blocked-region weight to a sum over the global
-configurations, grouping by the boundary label. -/
-theorem blockedWeight_as_configSum (R : Finset V)
-    (σ : RegionPhysicalConfig (V := V) (d := d) R)
-    (f : RegionBoundaryConfig (G := G) A R → ℂ) :
-    (∑ μ : RegionBoundaryConfig (G := G) A R,
-        f μ * regionBlockedWeight (G := G) A R μ σ) =
-      ∑ ζ : VirtualConfig A,
-        f (regionBoundaryLabel (G := G) A R ζ) *
-          ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w) := by
-  classical
-  rw [← Finset.sum_fiberwise (Finset.univ : Finset (VirtualConfig A))
-    (fun ζ => regionBoundaryLabel (G := G) A R ζ)
-    (fun ζ => f (regionBoundaryLabel (G := G) A R ζ) *
-      ∏ w : {w : V // w ∈ R}, A.component w.val (fun ie => ζ ie.val) (σ w))]
-  refine Finset.sum_congr rfl (fun μ _ => ?_)
-  rw [regionBlockedWeight, Finset.mul_sum]
-  refine Finset.sum_congr ?_ (fun ζ hζ => ?_)
-  · ext ζ; simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-  · rw [Finset.mem_filter] at hζ; rw [hζ.2]
-
 /-! ### Constant-cardinality fiber sums -/
 
 /-- Collapse a sum whose summand factors through a map to virtual configurations, when all

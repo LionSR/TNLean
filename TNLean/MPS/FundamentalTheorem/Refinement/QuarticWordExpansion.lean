@@ -22,7 +22,7 @@ de las Cuevas--Cirac--Schuch--Pérez-García, arXiv:1708.00029, Theorem 4.1, lin
 
 1. `Matrix.wordExpand` and `Matrix.HasWordExpansion`: algebra-equivalence invariance
    (`hasWordExpansion_of_algEquiv`, `conjByMat`), transpose duality
-   (`hasWordExpansion_iff_transpose`), and the finite-period unit criterion
+   (`pow_map_transpose`, `hasWordExpansion_iff_transpose`), and the finite-period unit criterion
    (`hasWordExpansion_of_unit_mem_pow`).
 2. Irreducibility lemmas (`isIrreducible_iff_transpose`, `isIrreducible_map_conjByMat`,
    `no_right_ker_of_irreducible`, `no_left_ker_of_irreducible`).
@@ -180,21 +180,13 @@ private theorem submodule_map_transpose_mul {d : ℕ}
     exact ⟨a * b, mul_mem_mul ha hb, Matrix.transpose_mul a b⟩
   exact le_antisymm h1 h2
 
-private theorem submodule_map_transpose_pow {d : ℕ}
-    (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :
-    ∀ n : ℕ, (S ^ n).map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap =
-      (S.map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap) ^ n
-  | 0 => by
-    ext x; simp only [pow_zero, Submodule.one_eq_span, Submodule.mem_map,
-      Submodule.mem_span_singleton, LinearEquiv.coe_toLinearMap, Matrix.transposeLinearEquiv_apply]
-    exact ⟨fun ⟨_, ⟨c, rfl⟩, h⟩ => ⟨c, by
-        change (c • (1 : Matrix (Fin d) (Fin d) ℂ))ᵀ = x at h
-        rwa [Matrix.transpose_smul, Matrix.transpose_one] at h⟩,
-      fun ⟨c, h⟩ => ⟨c • 1, ⟨c, rfl⟩, by
-        change (c • (1 : Matrix (Fin d) (Fin d) ℂ))ᵀ = x
-        rw [Matrix.transpose_smul, Matrix.transpose_one, h]⟩⟩
-  | n + 1 => by
-    rw [pow_succ, pow_succ', submodule_map_transpose_mul, submodule_map_transpose_pow S n]
+/-- Powers of a matrix subspace `S ≤ M_d(ℂ)` commute with matrix transpose:
+`(Sᵀ) ^ k = (S ^ k)ᵀ`. Source context: arXiv:1708.00029, Theorem 4.1. -/
+theorem pow_map_transpose {d : ℕ} (S : Submodule ℂ (Matrix (Fin d) (Fin d) ℂ)) :
+    ∀ k : ℕ, (S.map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap) ^ k =
+      (S ^ k).map (Matrix.transposeLinearEquiv (Fin d) (Fin d) ℂ ℂ).toLinearMap
+  | 0 => by rw [pow_zero, pow_zero, Submodule.one_eq_span, Submodule.map_span]; simp
+  | k + 1 => by rw [pow_succ, pow_succ', submodule_map_transpose_mul, pow_map_transpose S k]
 
 /-- **Transpose duality for `HasWordExpansion`**: `S₀` satisfies symmetric word expansion if
 and only if its transpose `S₀ᵀ` does. -/
@@ -209,8 +201,8 @@ theorem hasWordExpansion_iff_transpose {d : ℕ}
         wordExpand (A.map trEquiv.toLinearMap) (B.map trEquiv.toLinearMap) p := by
     unfold wordExpand; rw [Submodule.map_iSup]
     refine le_antisymm (iSup_le fun a => ?_) (iSup_le fun a => ?_)
-    · rw [submodule_map_transpose_mul, submodule_map_transpose_mul, submodule_map_transpose_pow,
-        submodule_map_transpose_pow, ← mul_assoc]
+    · rw [submodule_map_transpose_mul, submodule_map_transpose_mul, ← pow_map_transpose,
+        ← pow_map_transpose, ← mul_assoc]
       have hidx : p - 1 - (a.rev : ℕ) = (a : ℕ) := by simp [Fin.val_rev]; omega
       have hidx' : (a.rev : ℕ) = p - 1 - (a : ℕ) := by simp [Fin.val_rev]; omega
       rw [← hidx', ← hidx]
@@ -218,8 +210,8 @@ theorem hasWordExpansion_iff_transpose {d : ℕ}
         (B.map trEquiv.toLinearMap) * (A.map trEquiv.toLinearMap) ^ (p - 1 - (b : ℕ))) a.rev
     · refine le_trans ?_ (le_iSup (fun b : Fin p =>
         (A ^ (b : ℕ) * B * A ^ (p - 1 - (b : ℕ))).map trEquiv.toLinearMap) a.rev)
-      rw [submodule_map_transpose_mul, submodule_map_transpose_mul, submodule_map_transpose_pow,
-        submodule_map_transpose_pow, ← mul_assoc]
+      rw [submodule_map_transpose_mul, submodule_map_transpose_mul, ← pow_map_transpose,
+        ← pow_map_transpose, ← mul_assoc]
       have hidx : p - 1 - (a.rev : ℕ) = (a : ℕ) := by simp [Fin.val_rev]; omega
       have hidx' : (a.rev : ℕ) = p - 1 - (a : ℕ) := by simp [Fin.val_rev]; omega
       rw [hidx, hidx']

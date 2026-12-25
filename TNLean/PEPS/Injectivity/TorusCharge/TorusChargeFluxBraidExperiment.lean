@@ -392,7 +392,7 @@ def torusChargeBraidHorizontalRegion (v : TV) (upper : Bool) : Finset TV :=
 
 /-- The initial global closed-torus flux-string state for background flux `k : G`.
 Source: SCP10, Section 6.6, lines 2560–2615. -/
-def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] [DecidableEq G] {d : ℕ}
+def torusChargeBraidInitialState {G : Type*} [Group G] [Fintype G] {d : ℕ}
     (a : G → G → G → G → Fin d → ℂ) (v : TV) (k : G) : (TV → Fin d) → ℂ :=
   stateCoeff (groupBondTensor (regularTwistedSite (torusIncidentSite a)
     (torusSweptStringInitialOperators v k 1)))
@@ -487,6 +487,7 @@ private theorem snd_ne_add_two (v : TV) {y : ZMod height}
   · simpa using zmod_add_ne_add v.2 0 2 (by omega) (by decide)
   · simpa using zmod_add_ne_add v.2 1 2 (by omega) (by decide)
 
+omit [NeZero width] [NeZero height] in
 private theorem pairRegion_snd_ne_top (v : TV) :
     ∀ w ∈ torusChargeBraidPairRegion v, w.2 ≠ v.2 + 2 := fun w hw => by
   obtain ⟨i, hi⟩ := (verticalTwoPlaquetteIso (v.1 + 1, v.2 - 1)).surjective ⟨w, hw⟩
@@ -506,6 +507,7 @@ private theorem horizontalRegion_snd_ne_top (v : TV) (upper : Bool) :
     Finset.mem_insert, Finset.mem_singleton] at hw <;> rcases hw with rfl | rfl | rfl | rfl
   all_goals first | exact Or.inl rfl | exact Or.inr (Or.inr rfl)
 
+omit [NeZero width] [NeZero height] in
 private theorem plaquette_snd_ne_top (v : TV) (y : ZMod height) (hy : y = v.2 - 1 ∨ y = v.2) :
     ∀ w ∈ torusPlaquetteRegion (v.1 - 1, y), w.2 ≠ v.2 + 2 := fun w hw => by
   apply snd_ne_add_two v

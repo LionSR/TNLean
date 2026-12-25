@@ -221,7 +221,6 @@ radius would vanish, contradicting the spectral-radius-one normalization of
 arXiv:1606.00608, lines 231--235. -/
 theorem _root_.MPTensor.IsNormalTensor.exists_apply_ne_zero
     {A : MPTensor α (Fin D)} (h : IsNormalTensor A) : ∃ i, A i ≠ 0 := by
-  have : NeZero D := ⟨h.bondDim_ne_zero⟩
   by_contra hzero
   push Not at hzero
   have hmap : Kraus.mapLM (ι := α) (n := Fin D) A = 0 := by

@@ -662,7 +662,6 @@ theorem matching_left_splitRed_of_span_ne (A Ainv At AtInv : Matrix (Fin 2) (Fin
         simpa [kron] using this
     · intro j hj v hv1 hv2
       have hj0 : j.val = 0 := by
-        have := Fin.lt_def.1 hj
         have h1 : (Q.ord (Sum.inl slot1)).val = 1 := rfl
         omega
       rw [flagVec_splitRed_one A Ainv h1 h2 _ rfl] at hv1

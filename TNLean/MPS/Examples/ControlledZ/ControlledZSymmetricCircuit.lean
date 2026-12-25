@@ -68,10 +68,6 @@ abbrev zmod2SqGenZ : Multiplicative (ZMod 2 × ZMod 2) :=
 abbrev zmod2SqGenCZ : Multiplicative (ZMod 2 × ZMod 2) :=
   Multiplicative.ofAdd ((0, 1) : ZMod 2 × ZMod 2)
 
-lemma zmod2Sq_mul_comm (g h : Multiplicative (ZMod 2 × ZMod 2)) : g * h = h * g := by
-  change Multiplicative.ofAdd (g.toAdd + h.toAdd) = Multiplicative.ofAdd (h.toAdd + g.toAdd)
-  rw [add_comm]
-
 /-! ### Bounded-range ring geometries and locally symmetric circuits -/
 
 variable {N : ℕ}
@@ -568,10 +564,6 @@ private def symmetricOps (D : Finset (Fin N)) :
       ∀ g, Commute K (mpo (combinedFamily.tensor g) N)}
   one_mem' := ⟨one_mem _, one_mem _, fun _ ↦ Commute.one_left _⟩
   mul_mem' h h' := ⟨mul_mem h.1 h'.1, mul_mem h.2.1 h'.2.1, fun g ↦ (h.2.2 g).mul_left (h'.2.2 g)⟩
-
-private theorem symmetricOps_mono {D D' : Finset (Fin N)} (h : D ⊆ D') :
-    symmetricOps D ≤ symmetricOps D' :=
-  fun _ hK ↦ ⟨hK.1, supportedOperators_mono h hK.2.1, hK.2.2⟩
 
 private theorem commute_of_mem_symmetricOps {D D' : Finset (Fin N)} (h : Disjoint D D')
     {A B : Matrix (Fin N → Fin 2) (Fin N → Fin 2) ℂ} (hA : A ∈ symmetricOps D)

@@ -203,7 +203,6 @@ theorem finrank_ker_sevenSectorHamiltonian {ζ q : ℂ}
     haveI : NeZero M := ⟨by omega⟩;
     Module.finrank ℂ (LinearMap.ker (Matrix.toEuclideanLin
       (translationInvariant M (sevenSectorInteraction ζ q)).hamiltonian)) = 1 := by
-  have : NeZero M := ⟨by omega⟩
   obtain ⟨v, hv, _, hker⟩ := exists_nonzero_ground_line_sevenSectorHamiltonian hζ hq M hM
   rw [hker]
   exact finrank_span_singleton hv

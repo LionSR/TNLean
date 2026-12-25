@@ -51,7 +51,7 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 
 section StaircaseAlgebra
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)
@@ -196,7 +196,7 @@ open ManyBody (Edge)
 namespace TNLean.PEPS
 open scoped Matrix
 
-variable {width height : ℕ} [NeZero width] [NeZero height]
+variable {width height : ℕ}
 variable [Fact (1 < width)] [Fact (1 < height)]
 variable {d L K a b : ℕ}
 variable (A B : Tensor (torusGraph width height) d)

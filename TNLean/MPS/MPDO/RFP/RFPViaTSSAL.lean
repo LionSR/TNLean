@@ -16,8 +16,7 @@ import TNLean.MPS.MPDO.Entropy.SourceZCLMarginal
 This file proves Proposition `propsimple` under the explicit normalization
 condition that every positive-length MPO has nonzero trace.  This condition is
 implicit in the source's density-operator language.  A BNT-refined
-horizontal form supplies it as a corollary, yielding the previously exposed
-horizontal-form specialization.
+horizontal form supplies it as a corollary.
 
 The SAL proof first establishes the two exact finite-chain identities obtained
 by transferring one site across a bipartition and applies mutual-information data
@@ -432,30 +431,5 @@ theorem isSAL_of_isRFPViaTS (M : MPOTensor d D)
     (hC : MPTensor.IsCanonicalForm M) (hM : IsMPDO M) (hne : M ≠ 0)
     (hRFP : IsRFPViaTS M) : IsSAL M :=
   isSAL_of_isRFPViaTS_of_trace_ne_zero M hM (hRFP.trace_mpo_ne_zero hC hM hne) hRFP
-
-/-- A matrix product density operator satisfying the local renormalization
-fixed-point equations obeys the broader scale-invariant physical-trace
-relation and saturates the area law, provided every positive-length ring has
-nonzero trace.
-
-**Scope restriction (scale-invariant corollary):** the ZCL
-conclusion is the literal identity `physTraceTransfer_sq_of_isRFPViaTS`. This
-theorem packages the broader `IsSourceZCL` consequence with SAL for later uses. See
-<https://sirui-lu.com/QICLean/paper-gaps/cpsv16_zcl_canonical_form_normalization.pdf>.
-
-Nonzero positive-length traces are the normalization condition implicit in the
-source's density-operator language.  The one-site instance, together with the
-vertical-loop trace identities, makes the physical trace-transfer matrix
-nonzero and hence yields the broader scale-invariant relation. The full family
-normalizes the rings used in the area-law argument.
-
-Source: arXiv:1606.00608, Proposition `propsimple`, Appendix C,
-lines 1333--1341. -/
-theorem isSourceZCL_and_isSAL_of_isRFPViaTS_of_trace_ne_zero
-    (M : MPOTensor d D) (hM : IsMPDO M)
-    (hTrace : ∀ N, 0 < N → Matrix.trace (mpo M N) ≠ 0)
-    (hRFP : IsRFPViaTS M) : IsSourceZCL M ∧ IsSAL M := by
-  have hSAL := isSAL_of_isRFPViaTS_of_trace_ne_zero M hM hTrace hRFP
-  exact ⟨isSourceZCL_of_isRFPViaTS M hRFP hSAL.physTraceTransfer_ne_zero, hSAL⟩
 
 end MPOTensor

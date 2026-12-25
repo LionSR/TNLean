@@ -98,7 +98,7 @@ theorem exists_compl_pow_bound [NeZero D] {A : MPSTensor d D} {L : ℕ} (hL1 : 1
       ‖Module.End.toContinuousLinearMap (Matrix (Fin D) (Fin D) ℂ)
         ((Kraus.mapLM A - fixedPointProj ρ htr) ^ k)‖ ≤ C * r ^ k := by
   classical
-  set E := Kraus.mapLM A with hE_def
+  set E := Kraus.mapLM A
   set P := fixedPointProj ρ htr with hP_def
   set T := E - P with hT_def
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
@@ -193,9 +193,9 @@ theorem mpvConnectedCorrelator_eq_of_compl {A : MPSTensor d D} {L : ℕ}
         (1 + LinearMap.trace ℂ _ ((Kraus.mapLM A - fixedPointProj ρ htr) ^
           (L + t + L + n)))) := by
   classical
-  set E := Kraus.mapLM A with hE_def
+  set E := Kraus.mapLM A
   set P := fixedPointProj ρ htr with hP_def
-  set T := E - P with hT_def
+  set T := E - P
   have hTP : IsTracePreservingMap E := Kraus.isTracePreservingMap_mapLM_of_isTP A hA
   have hEk : ∀ k, 1 ≤ k → E ^ k = P + T ^ k := fun k hk ↦
     pow_eq_fixedPointProj_add_compl_pow E htr hTP hρfix hk
