@@ -1,3 +1,14 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{A,\bar A}{mps, blue}
+    \tndeclare{X}{matrix, red}                      % the matrix that closes a row
+    \tndeclare{V,K_j}{isometry, yellow}             % from one site to two
+    \tndeclare{V^\dagger,K_j^\dagger}{coisometry, yellow}
+    \tndeclare{\Id-P}{gate, wide=2, yellow}
+    \tndeclare{Y}{gate, wide=2, gray}
+    \tndeclare{N}{block, left, right, up, gray}
+\end{tntensors}
+
 \section{Preliminaries for physical renormalization}
 
 The physical renormalization of matrix product density operators rests on
@@ -99,12 +110,10 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     \uses{def:mpo_eval_word}
     For an MPO tensor $M$, a length $N$, and a virtual operator $X$, define the
     physical operator $M_N(X)$ by
-    \begin{align}
-        M_N(X)_{\boldsymbol i,\boldsymbol j}
-         & =
-        \tr\!\left(M^{i_0j_0}M^{i_1j_1}\cdots M^{i_{N-1}j_{N-1}}X\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M_N(X)_{\boldsymbol i,\boldsymbol j} = \tr\!\left(M^{i_0j_0}M^{i_1j_1}\cdots M^{i_{N-1}j_{N-1}}X\right)
+            = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & \cdots & M : up=i_{N-1}, down=j_{N-1} & X } \]
+    \end{tnmath}
     This is linear in $X$. The displayed order chooses the cut of the cyclic
     virtual contraction immediately before the first site, so that $X$ follows
     the last site. The one- and two-site operators are constructed in
@@ -125,14 +134,11 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
 
 \begin{proof}
     \leanok
-    For every pair of physical words $\sigma,\tau$,
-    \begin{align}
-        M_N(1)_{\sigma,\tau}
-         & =\tr\!\left(M^{\sigma,\tau}\cdot1\right)
-        =\tr\!\left(M^{\sigma,\tau}\right)
-        =\rho^{(N)}(M)_{\sigma,\tau}.
-        \notag
-    \end{align}
+    With $X=1$ the matrix leaves the ring, and what remains is the ring of
+    Definition~\ref{def:mpo_family}:
+    \begin{tnmath}
+        \[ M_N(1) = \tn[trace]{ M & M & \cdots & M } = \rho^{(N)}(M) \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[One- and two-site physical closures]
@@ -144,14 +150,12 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     Under the canonical identifications of one-site configurations with
     physical indices and two-site configurations with pairs of physical
     indices,
-    \begin{align}
-        M_1(X)_{i,j}
-         & =\tr(M^{ij}X),
-        \notag                          \\
-        M_2(X)_{(i_0,i_1),(j_0,j_1)}
-         & =\tr(M^{i_0j_0}M^{i_1j_1}X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M_1(X)_{i,j} = \tn[trace]{ M : up=i, down=j & X } \qquad\qquad
+            M_2(X)_{(i_0,i_1),(j_0,j_1)} = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & X } \]
+    \end{tnmath}
+    that is, $M_1(X)_{i,j}=\tr(M^{ij}X)$ and
+    $M_2(X)_{(i_0,i_1),(j_0,j_1)}=\tr(M^{i_0j_0}M^{i_1j_1}X)$.
 \end{lemma}
 \begin{proof}
     \leanok
@@ -167,11 +171,10 @@ is stated in \cite[``State-preparation map'']{QICLean2026Blueprint}.
     For the three-site physical closure (the operator $\mathcal K_3(X)$ in
     \cite[Proposition~C.7, lines~1510--1516]{Cirac2016MPDO_arXiv} when
     $M=\mathcal K$), the coefficients are
-    \begin{align}
-        M_3(X)_{(i_0,(i_1,i_2)),(j_0,(j_1,j_2))}
-         & =\tr(M^{i_0j_0}M^{i_1j_1}M^{i_2j_2}X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M_3(X)_{(i_0,(i_1,i_2)),(j_0,(j_1,j_2))} = \tr(M^{i_0j_0}M^{i_1j_1}M^{i_2j_2}X)
+            = \tn[trace]{ M : up=i_0, down=j_0 & M : up=i_1, down=j_1 & M : up=i_2, down=j_2 & X } \]
+    \end{tnmath}
 \end{lemma}
 \begin{proof}
     \leanok
@@ -202,48 +205,11 @@ leaving the remaining sites unchanged.
     for tensors in canonical form; the zero-correlation-length consequence
     concerns the physical-trace transfer (Definition~\ref{def:mpo_physical_trace_transfer})
     rather than idempotence of the doubled-index transfer map.
-    On the open coefficient tensors the two maps have types:
-    % Formula: for every pair of virtual indices \alpha,\beta, set
-    % (M_{\alpha\beta})_{ij}=M^{ij}_{\alpha\beta} and
-    % ((MM)_{\alpha\beta})_{(i_1,i_2),(j_1,j_2)}
-    % =\sum_\gamma M^{i_1j_1}_{\alpha\gamma}
-    % M^{i_2j_2}_{\gamma\beta}.  The pictured identities are
-    % \mathcal T(M_{\alpha\beta})=(MM)_{\alpha\beta} and
-    % \mathcal S((MM)_{\alpha\beta})=M_{\alpha\beta} for every \alpha,\beta.
-    % Here i,j,\alpha,\beta are free on M_{\alpha\beta}, giving signature
-    % (1,1,1,1).  On (MM)_{\alpha\beta}, i_1,i_2,j_1,j_2,\alpha,\beta are
-    % free and \gamma is contracted between the two copies of M, giving
-    % signature (1,1,2,2).
-    % Contracting \alpha,\beta against X gives
-    % M_1(X)_{ij}=\tr(M^{ij}X) and
-    % M_2(X)_{(i_1,i_2),(j_1,j_2)}
-    % =\tr(M^{i_1j_1}M^{i_2j_2}X), hence
-    % \mathcal T[M_1(X)]=M_2(X) and \mathcal S[M_2(X)]=M_1(X) for every X.
-    % Their X-closed signatures are (0,0,1,1) and (0,0,2,2), respectively.
-    % Conversely, nondegeneracy of the trace pairing recovers the pictured
-    % open coefficient identities from the X-closed identities.
-    % Ink: each square M carries one west and one east virtual index and one
-    % north and one south physical index; the bond in each two-site object is
-    % the contracted virtual index \gamma.  Each blue stroke is a typed map
-    % between the complete objects at its endpoints, never a tensor contraction.
-    \par\noindent\hfil
-    {\tenkzkernel
-        \begin{tikzcd}[channel, ampersand replacement=\&,
-                column sep=10mm, row sep=8mm]
-            {\begin{tenkz}[cols=1, west=open, east=open, physical=updown]
-                    \tn[skin=mpo]{M}
-                \end{tenkz}} \arrow[r, "\mathcal T"] \&
-            {\begin{tenkz}[cols=2, west=open, east=open, physical=updown]
-                        \tn[skin=mpo]{M} & \tn[skin=mpo]{M}
-                    \end{tenkz}} \\
-            {\begin{tenkz}[cols=2, west=open, east=open, physical=updown]
-                \tn[skin=mpo]{M} & \tn[skin=mpo]{M}
-            \end{tenkz}} \arrow[r, "\mathcal S"] \&
-            {\begin{tenkz}[cols=1, west=open, east=open, physical=updown]
-                        \tn[skin=mpo]{M}
-                    \end{tenkz}}
-        \end{tikzcd}}
-    \hfil\par
+    Since the trace pairing is nondegenerate, this says that the two maps act on
+    the tensors with open virtual indices as
+    \begin{tnmath}
+        \[ \diagram{ \tn{ M } & \tn{ M & M } \\ \mathcal T \wire (1,1), (2,1) \\ \mathcal S \wire (2,1), (1,1) } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Pure-state specialization of the physical-map fixed point]
@@ -265,18 +231,15 @@ leaving the remaining sites unchanged.
     \end{align}
     More explicitly, if $V\colon\C^d\to\C^{d^2}$ is the blocking isometry,
     the refinement channel is given by
-    \begin{align}
-        \mathcal T(X) & =VXV^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T(X) = VXV^\dagger = \tn{ V & \\ X : gate, gray, coarse=2 & \\ V^\dagger & } \]
+    \end{tnmath}
     If $d>0$, put $P=VV^\dagger$ and choose a density matrix $\rho_0$ on the
     one-site space. A trace-preserving coarse-graining channel is
-    \begin{align}
-        \mathcal S(Y)
-         & =V^\dagger YV
-        +\tr\!\bigl((\Id-P)Y(\Id-P)\bigr)\rho_0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal S(Y) = V^\dagger YV+\tr\!\bigl((\Id-P)Y(\Id-P)\bigr)\rho_0
+            = \tn{ V^\dagger & \\ Y & \\ V & } + \tn[trace=y]{ \Id-P & \\ Y & \\ \Id-P & }\;\rho_0 \]
+    \end{tnmath}
     On the range of $V$, the second term vanishes and this agrees with the
     source construction
     $\mathcal S(Y)=\tr_2(U^\dagger YU)$ after extending $V$ to a unitary with
@@ -288,18 +251,13 @@ leaving the remaining sites unchanged.
     \uses{thm:kraus_isometry_iff_transfer_idempotence,thm:rfp_via_ts_physical_trace_idempotent,thm:matrix_support_completion_cptp}
     The blocking relation
     $A^{i_1}A^{i_2}=\sum_jV_{(i_1,i_2),j}A^j$ implies
-    \begin{align}
-        M_2(X) & =V M_1(X)V^\dagger.
-        \notag
-    \end{align}
-    For $d>0$, the refinement identity follows directly:
-    \begin{align}
-        \mathcal T(M_1(X))
-         & =V M_1(X)V^\dagger
-        =M_2(X).
-        \notag
-    \end{align}
-    For the coarse-graining identity, put $P=VV^\dagger$. Since
+    \begin{tnmath}
+        \[ M(A)^{ij} = \tn{ A : up=i \\ \bar A : down=j } \qquad\qquad \tn{ A & A } = \tn{ V & \\ \coarse{2} A }
+            \qquad\Longrightarrow\qquad \tn{ A : up & A : up \\ \bar A : down & \bar A : down }
+            = \tn{ V & \\ \coarse{2} A : up \\ \coarse{2} \bar A : down \\ V^\dagger & } \]
+    \end{tnmath}
+    Hence $M_2(X)=VM_1(X)V^\dagger=\mathcal T(M_1(X))$, which is the refinement
+    identity for $d>0$. For the coarse-graining identity, put $P=VV^\dagger$. Since
     $V^\dagger V=\Id$ and $(\Id-P)V=0$, substitution gives
     \begin{align}
         \mathcal S(M_2(X))
@@ -341,11 +299,10 @@ leaving the remaining sites unchanged.
         \label{eq:cpsv_fib_support}
     \end{align}
     Every weight outside this zero set is positive, and
-    \begin{align}
-        A^{ijk}_{\alpha\beta}
-         & =\delta_{i,\alpha}\delta_{k,\beta}N_{ijk}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ A^{ijk}_{\alpha\beta} = \delta_{i,\alpha}\delta_{k,\beta}N_{ijk}
+            = \tn{ \bullet : up=i, left=\alpha, down=none & N : up=j & \bullet : up=k, right=\beta, down=none } \]
+    \end{tnmath}
     The canonical support tensor takes every nonzero $N_{ijk}$ to be one.
 \end{definition}
 
@@ -654,12 +611,11 @@ leaving the remaining sites unchanged.
     If $(K_j)_j$ are Kraus operators for $\mathcal T$ with
     $\sum_j K_j^\dagger K_j=I_d$, then the localized map has Kraus operators
     $K_j\otimes I_{d^N}$, and
-    \begin{align}
-        \sum_j(K_j\otimes I_{d^N})^\dagger(K_j\otimes I_{d^N})
-         & =\left(\sum_j K_j^\dagger K_j\right)\otimes I_{d^N}
-        =I_d\otimes I_{d^N}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_j(K_j\otimes I_{d^N})^\dagger(K_j\otimes I_{d^N})
+            = \sum_j\;\tn{ K_j^\dagger & & | : wire[heavy] \\ K_j & & | : wire[heavy] } = \tn{ | & | : wire[heavy] }
+            = I_d\otimes I_{d^N}. \]
+    \end{tnmath}
     The two regroupings are unitary conjugations and preserve complete
     positivity and the trace. The argument for $\mathcal S$ is identical.
 \end{proof}
@@ -676,14 +632,14 @@ leaving the remaining sites unchanged.
     Suppose that $\mathcal S[M_2(X)]=M_1(X)$ and
     $\mathcal T[M_1(X)]=M_2(X)$ for every virtual operator $X$. Then, for
     every $N$ and $X$,
-    \begin{align}
-        \widehat{\mathcal S}_N[M_{N+2}(X)]
-         & =M_{N+1}(X),
-        \notag          \\
-        \widehat{\mathcal T}_N[M_{N+1}(X)]
-         & =M_{N+2}(X).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widehat{\mathcal S}_N\Bigl[\;\tn[trace]{ M & M & M & \cdots & M & X }\;\Bigr]
+             & = \tn[trace]{ M & M & \cdots & M & X } = M_{N+1}(X), \\
+            \widehat{\mathcal T}_N\Bigl[\;\tn[trace]{ M & M & \cdots & M & X }\;\Bigr]
+             & = \tn[trace]{ M & M & M & \cdots & M & X } = M_{N+2}(X).
+        \end{align*}
+    \end{tnmath}
     In particular, these identities hold for every periodic MPO operator.
     Thus the renormalization channels act on periodic rings of arbitrary
     length \cite[Appendix~C, lines~1333--1341]{Cirac2016MPDO_arXiv}.
@@ -694,32 +650,28 @@ leaving the remaining sites unchanged.
     \uses{lem:phys_close_identity}
     For words $u,v$ on the $N$ spectator sites, write $M^{u,v}$ for their
     virtual word evaluation and write $[Y]^{(r)}_{u,v}$ for the block of an
-    operator $Y$ on the first $r$ sites. Regrouping the first site gives
-    \begin{align}
-        [M_{N+1}(X)]^{(1)}_{u,v}
-         & =M_1(M^{u,v}X).
-        \notag
-    \end{align}
-    Therefore
-    \begin{align}
-        \mathcal T([M_{N+1}(X)]^{(1)}_{u,v})
-         & =M_2(M^{u,v}X)
-        =[M_{N+2}(X)]^{(2)}_{u,v}.
-        \notag
-    \end{align}
+    operator $Y$ on the first $r$ sites. The spectators and the matrix $X$ close
+    the first site,
+    \begin{tnmath}
+        \begin{align*}
+            [M_{N+1}(X)]^{(1)}_{u,v} & = \tn[trace]{ M & M : up[heavy]=u, down[heavy]=v & X } = M_1(M^{u,v}X), \\
+            \mathcal T\bigl([M_{N+1}(X)]^{(1)}_{u,v}\bigr) & = M_2(M^{u,v}X)
+            = \tn[trace]{ M & M & M : up[heavy]=u, down[heavy]=v & X } = [M_{N+2}(X)]^{(2)}_{u,v}.
+        \end{align*}
+    \end{tnmath}
     Equality of all blocks proves the refinement identity. Interchanging
     $M_1$, $M_2$ and using $\mathcal S[M_2(Y)]=M_1(Y)$ proves the coarsening
     identity. Setting $X=1$ and using
     $M_N(1)=\rho^{(N)}(M)$
     (Lemma~\ref{lem:phys_close_identity}) gives the periodic-ring identities
-    \begin{align}
-        \widehat{\mathcal T}_N[\rho^{(N+1)}(M)]
-         & =\rho^{(N+2)}(M),
-        \notag               \\
-        \widehat{\mathcal S}_N[\rho^{(N+2)}(M)]
-         & =\rho^{(N+1)}(M).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \widehat{\mathcal T}_N\Bigl[\;\tn[trace]{ M & M & \cdots & M }\;\Bigr] & = \tn[trace]{ M & M & M & \cdots & M }, \\
+            \widehat{\mathcal S}_N\Bigl[\;\tn[trace]{ M & M & M & \cdots & M }\;\Bigr] & = \tn[trace]{ M & M & \cdots & M },
+        \end{align*}
+    \end{tnmath}
+    that is, $\widehat{\mathcal T}_N[\rho^{(N+1)}(M)]=\rho^{(N+2)}(M)$ and
+    $\widehat{\mathcal S}_N[\rho^{(N+2)}(M)]=\rho^{(N+1)}(M)$.
 \end{proof}
 
 \begin{lemma}[One-site positivity at a renormalization fixed point]
@@ -749,10 +701,9 @@ leaving the remaining sites unchanged.
     \uses{def:mps_tensor,def:mpo_tensor}
     An MPS tensor $A=\{A^i\}_{i=0}^{d-1}$ determines an MPO tensor by
     placing $A^i$ on the diagonal in the bra and ket indices:
-    \begin{align}
-        M^{ij} & =\delta_{ij}A^i.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M^{ij} = \delta_{ij}A^i = \tn{ \bullet : up=i, right=j \\ A } \]
+    \end{tnmath}
     Equivalently, $M^{ii}=A^i$ and $M^{ij}=0$ for $i\ne j$.
 \end{definition}
 
@@ -807,13 +758,10 @@ leaving the remaining sites unchanged.
     \uses{def:mps_transfer_idempotence,thm:to_mpo_transfer_map}
     For an MPS tensor $A$, the diagonal MPO embedding has idempotent transfer
     map if and only if the MPS transfer map is idempotent:
-    \begin{align}
-        \E_{A^{\mathrm{MPO}}}\circ\E_{A^{\mathrm{MPO}}}
-        =\E_{A^{\mathrm{MPO}}}
-         & \iff
-        \E_A\circ\E_A=\E_A.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \E_{A^{\mathrm{MPO}}}\circ\E_{A^{\mathrm{MPO}}}=\E_{A^{\mathrm{MPO}}} \qquad\Longleftrightarrow\qquad
+            \tn{ A & A \\ \bar A & \bar A } = \tn{ A \\ \bar A } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

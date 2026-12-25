@@ -1,4 +1,14 @@
 \section{Single-bond commuting form from the local structure}
+\begin{tntensors}
+    \tndeclare{B,\widetilde B,\widehat B}{gate, wide=2, yellow}
+    \tndeclare{\eta,R_q,S_q}{gate, wide=2, yellow}
+    \tndeclare{C}{mpo, gray}
+    \tndeclare{L(q),L(h)}{mpo, blue, right=none}
+    \tndeclare{R(q)}{mpo, green, left=none}
+    \tndeclare{U,U^*,U^\dagger}{gate, violet}
+    \tndeclare{E}{gate, violet, taper-down}                       % from the smaller space into the larger one
+    \tndeclare{E^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 
 \begin{definition}[Commuting two-site bond]
     \label{def:mpdo_translation_invariant_bond_data}
@@ -9,7 +19,11 @@
     \leanok
     A commuting bond is a positive semidefinite two-site operator $B\ge0$ whose
     translated copies commute pairwise on the periodic $N$-site chain at
-    every chain length $N\ge2$: $[B_{i,i+1},B_{j,j+1}]=0$. At each such length
+    every chain length $N\ge2$: $[B_{i,i+1},B_{j,j+1}]=0$. For neighbors this is
+    \begin{tnmath}
+        \[ \tn{ B & & | \\ | & B & } = \tn{ | & B & \\ B & & | } \]
+    \end{tnmath}
+    At each such length
     it determines the commuting product $\prod_{i=0}^{N-1}B_{i,i+1}$.
 \end{definition}
 
@@ -61,14 +75,10 @@
     Let $B$ be a commuting two-site bond, written as an
     operator $\widehat B$ on an ordered pair of physical spaces.
     Under the same three-site identification for both translates,
-    \begin{align}
-        B_{0,1}
-         & =\widehat B\otimes\Id,
-        \notag                    \\
-        B_{1,2}
-         & =\Id\otimes\widehat B.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ B_{0,1} = \widehat B\otimes\Id = \tn{ \widehat B & & | }, \qquad\quad
+            B_{1,2} = \Id\otimes\widehat B = \tn{ | & \widehat B & }. \]
+    \end{tnmath}
     Thus these two operators are respectively the left and right overlapping
     lifts of $\widehat B$. In addition, $\widehat B$ is Hermitian and the two
     lifts commute. These are exactly the local hypotheses needed for the
@@ -124,16 +134,18 @@
     $H\cong\bigoplus_{q=0}^{K-1}H_{q,l}\otimes H_{q,r}$,
     and Hermitian operators $R_q$ on $H\otimes H_{q,l}$ and $S_q$ on
     $H_{q,r}\otimes H$ such that
-    \begin{align}
-        (\Id_H\otimes U^*)\widehat B(\Id_H\otimes U)
-         & =\bigoplus_{q=0}^{K-1}
-        (R_q\otimes\Id_{H_{q,r}}),
-        \notag                    \\
-        (U^*\otimes\Id_H)\widehat B(U\otimes\Id_H)
-         & =\bigoplus_{q=0}^{K-1}
-        (\Id_{H_{q,l}}\otimes S_q).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (\Id_H\otimes U^*)\widehat B(\Id_H\otimes U)
+             & = \tn{ | & U^* \\ \widehat B & \\ | & U }
+            = \bigoplus_{q=0}^{K-1}(R_q\otimes\Id_{H_{q,r}})
+            = \bigoplus_{q=0}^{K-1}\;\tn[gap=1.4]{ R_q : up_1=H, up_2=H_{q,l} & & | : up=H_{q,r} }, \\
+            (U^*\otimes\Id_H)\widehat B(U\otimes\Id_H)
+             & = \tn{ U^* & | \\ \widehat B & \\ U & | }
+            = \bigoplus_{q=0}^{K-1}(\Id_{H_{q,l}}\otimes S_q)
+            = \bigoplus_{q=0}^{K-1}\;\tn[gap=1.4]{ | : up=H_{q,l} & S_q : up_1=H_{q,r}, up_2=H & }.
+        \end{align*}
+    \end{tnmath}
     The basis bijection for each sector enumerates the numerical indices in
     right--left order,
     \begin{align}
@@ -178,12 +190,11 @@
     two-site coordinates, the $(q,h)$-sector is
     $H_{q,l}\otimes(H_{q,r}\otimes H_{h,l})\otimes H_{h,r}$,
     and in these regrouped coordinates
-    \begin{align}
-        (U^*\otimes U^*)B(U\otimes U)
-         & =\bigoplus_{q,h}
-        \Id_{H_{q,l}}\otimes\eta_{q,h}\otimes\Id_{H_{h,r}}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (U^*\otimes U^*)B(U\otimes U) = \tn{ U^* & U^* \\ B & \\ U & U }
+            = \bigoplus_{q,h}\;\tn{ | & \eta_{q,h} & & | }
+            = \bigoplus_{q,h}\Id_{H_{q,l}}\otimes\eta_{q,h}\otimes\Id_{H_{h,r}}. \]
+    \end{tnmath}
     The unitary and the neighboring operators depend only on the fixed bond,
     and hence are independent of a chain length or bond position.
 \end{lemma}
@@ -215,12 +226,10 @@
     $H\cong\bigoplus_q H_{q,r}\otimes H_{q,l}$,
     after regrouping the two-site coordinates according to this decomposition,
     a two-site operator has the form
-    \begin{align}
-        B
-         & =\bigoplus_{q,h}
-        \Id_{H_{q,l}}\otimes\eta_{q,h}\otimes\Id_{H_{h,r}}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ B = \bigoplus_{q,h}\Id_{H_{q,l}}\otimes\eta_{q,h}\otimes\Id_{H_{h,r}}
+            = \bigoplus_{q,h}\;\tn{ | & \eta_{q,h} & & | }. \]
+    \end{tnmath}
     For every $N\ge2$, regroup the cyclic chain as
     \begin{align}
         H^{\otimes N}
@@ -231,12 +240,10 @@
         \notag
     \end{align}
     Then, in these coordinates and with $k_N=k_0$,
-    \begin{align}
-        \prod_{n=0}^{N-1}B_{n,n+1}
-         & =
-        \bigoplus_k\bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \prod_{n=0}^{N-1}B_{n,n+1} = \bigoplus_k\bigotimes_{n=0}^{N-1}\eta_{k_n,k_{n+1}}
+            = \bigoplus_k\;\tn{ \eta_{k_0,k_1} & & \eta_{k_1,k_2} & & \cdots & \eta_{k_{N-1},k_0} & }. \]
+    \end{tnmath}
     At $N=2$, the two translated windows have the opposite orders $(0,1)$
     and $(1,0)$ and give the two oriented factors
     $\eta_{k_0,k_1}$ and $\eta_{k_1,k_0}$.
@@ -257,7 +264,10 @@
         MPOTensor.singleKrausMap_bondProduct_of_isometry}
     \leanok
     Let $E:H\to H'$ be an isometry and $B$ a Hermitian two-site
-    matrix. Put $\widetilde B=(E\otimes E)B(E\otimes E)^\dagger$.
+    matrix. Put
+    \begin{tnmath}
+        \[ \widetilde B = (E\otimes E)B(E\otimes E)^\dagger = \tn{ E & E \\ B & \\ E^\dagger & E^\dagger } \]
+    \end{tnmath}
     Suppose its periodic translates commute on a ring of length $N\ge2$.
     As in the physical-support passage of
     \cite[Appendix~C.2]{Cirac2016MPDO_arXiv}, their complete product is
@@ -401,11 +411,9 @@
     A fixed tensor for a bond-product family consists of a positive virtual
     dimension and one matrix-product tensor $C$, independent of $N$, such
     that, for every $N\ge2$,
-    \begin{align}
-        \rho^{(N)}(C)
-         & =\prod_{n=0}^{N-1}B_{n,n+1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \rho^{(N)}(C) = \tn[trace]{ C & C & \cdots & C } = \prod_{n=0}^{N-1}B_{n,n+1}. \]
+    \end{tnmath}
     If $d>0$, a cyclic scalar edge-weight expression for the entries of the
     product gives such a tensor with positive virtual dimension $d^2$.
 \end{definition}
@@ -446,7 +454,9 @@
     \end{align}
     Thus the contraction of the right factor at one site with the left factor
     at the next satisfies
-    $\sum_{a\in\mathcal A}R_a(q)\otimes L_a(h)=\eta_{q,h}$.
+    \begin{tnmath}
+        \[ \tn{ R(q) & L(h) } = \sum_{a\in\mathcal A}R_a(q)\otimes L_a(h) = \eta_{q,h}. \]
+    \end{tnmath}
     If $V$ is the resulting unitary change to the two-site sector
     coordinates, this contraction gives
     $\widetilde B=VBV^\dagger$ and
@@ -485,13 +495,12 @@
     a unitary $U$, and matrices $L_\beta(q)$ and $R_\alpha(q)$ such that,
     writing $C_{\beta,\alpha}$ for the physical matrix at fixed virtual
     indices,
-    \begin{align}
-        U C_{\beta,\alpha}U^\dagger
-         & =
-        \bigoplus_{q=0}^{K-1}
-        L_\beta(q)\otimes R_\alpha(q).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ U C_{\beta,\alpha}U^\dagger
+            = \tn{ U \\ C : left=\beta, right=\alpha \\ U^\dagger }
+            = \bigoplus_{q=0}^{K-1}\;\tn{ L(q) : left=\beta & R(q) : right=\alpha }
+            = \bigoplus_{q=0}^{K-1}L_\beta(q)\otimes R_\alpha(q). \]
+    \end{tnmath}
     The neighboring operators
     $\eta_{q,h}=\sum_a R_a(q)\otimes L_a(h)$
     are positive semidefinite. If $U_2$ denotes the induced two-site change
@@ -519,7 +528,10 @@
         \notag
     \end{align}
     Contracting the adjacent right and left factors gives
-    $\eta_{q,h}=\sum_a R_a(q)\otimes L_a(h)\succeq0$ by the retained
+    \begin{tnmath}
+        \[ \eta_{q,h} = \sum_a R_a(q)\otimes L_a(h) = \tn{ R(q) & L(h) }\succeq0 \]
+    \end{tnmath}
+    by the retained
     neighboring-operator positivity, and the retained bond identity is
     \begin{align}
         B

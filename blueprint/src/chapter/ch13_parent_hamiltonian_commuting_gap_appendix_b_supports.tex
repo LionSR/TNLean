@@ -1,18 +1,25 @@
+\begin{tntensors}
+    \tndeclare{A}{mps, gray}
+    \tndeclare{U,U_j}{coisometry, orange}                   % from two bond indices to a site
+    \tndeclare{U^*}{isometry, orange}
+    \tndeclare{\Lambda}{matrix, green}
+    \tndeclare{Y}{matrix}
+    \tndeclare{\varphi,\varphi_j}{state, gray, wide=2}      % a pair on a bond
+    \tndeclare{\bar\varphi}{state, gray, wide=2, down, up=none}
+    \tndeclare{P_\varphi}{gate, wide=2}
+\end{tntensors}
 \begin{lemma}[Cyclic trace expansion for a closed MPS chain]\label{thm:trace_eval_word_eq_sum_cyclic}
     \lean{MPSTensor.trace_evalWord_eq_sum_cyclic}
     \leanok
     For a nonempty closed chain, the trace of the word
     $A^{\sigma_0}\cdots A^{\sigma_{L-1}}$ is the sum over cyclic virtual-index
     configurations:
-    \begin{align}
-        \tr(A^{\sigma_0}\cdots A^{\sigma_{L-1}})
-         & =
-        \sum_{\alpha_0,\ldots,\alpha_{L-1}}
-        \prod_{t=0}^{L-1}
-        (A^{\sigma_t})_{\alpha_t,\alpha_{t+1}},
-        \qquad \alpha_L=\alpha_0.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr(A^{\sigma_0}\cdots A^{\sigma_{L-1}})
+            = \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{L-1} }
+            = \sum_{\alpha_0,\ldots,\alpha_{L-1}} \prod_{t=0}^{L-1} (A^{\sigma_t})_{\alpha_t,\alpha_{t+1}}, \]
+    \end{tnmath}
+    where $\alpha_L=\alpha_0$.
 \end{lemma}
 
 \begin{proof}
@@ -52,20 +59,21 @@
     \begin{align}
         U\colon \mathcal H_a\otimes\mathcal H_b
          & \longrightarrow \mathcal H_{\mathrm{phys}},
-        \notag                                         \\
-        (Uv)_i
+         & (Uv)_i
          & =
         \sum_{\alpha,\beta}
         U^i_{\alpha,\beta}v_{\alpha,\beta},
-        \notag
-    \end{align}
-    and
-    \begin{align}
-        (U^*\psi)_{\alpha,\beta}
+        \notag                                         \\
+        U^*\colon \mathcal H_{\mathrm{phys}}
+         & \longrightarrow \mathcal H_a\otimes\mathcal H_b,
+         & (U^*\psi)_{\alpha,\beta}
          & =
-        \sum_i\overline{U^i_{\alpha,\beta}} \psi_i.
+        \sum_i\overline{U^i_{\alpha,\beta}} \psi_i,
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ U = \tn[up=i, down={\alpha,\beta}]{ U & } \qquad\qquad U^* = \tn[up={\alpha,\beta}, down=i]{ U^* & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The physical map is an isometric embedding]
@@ -77,31 +85,19 @@
     Let $A$ be equipped with Appendix~B structural data $(X,\Lambda,U)$ as in
     Definition~\ref{def:appendixB_physical_isometry}. Its pair-index
     isometry equation
-    \begin{align}
-        \sum_i\overline{U^i_{\alpha,\beta}}
-        U^i_{\alpha',\beta'}
-         & =
-        \delta_{\alpha,\alpha'}\delta_{\beta,\beta'}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \sum_i\overline{U^i_{\alpha,\beta}} U^i_{\alpha',\beta'}
+            = \tn[up={\alpha,\beta}, down={\alpha',\beta'}]{ U^* & \\ U & }
+            = \tn[up={\alpha,\beta}, down={\alpha',\beta'}]{ | & | }
+            = \delta_{\alpha,\alpha'}\delta_{\beta,\beta'} \]
+    \end{tnmath}
     implies $U^*U=1$. In particular, $U$ is injective.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    Expanding the coefficient of $U^*Uv$ at $(\alpha,\beta)$ and interchanging
-    the two finite sums gives
-    \begin{align}
-        (U^*Uv)_{\alpha,\beta}
-         & =
-        \sum_{\alpha',\beta'}
-        \left(\sum_i\overline{U^i_{\alpha,\beta}}
-        U^i_{\alpha',\beta'}\right)
-        v_{\alpha',\beta'} =
-        v_{\alpha,\beta}.
-        \notag
-    \end{align}
-    A map with a left inverse is injective.
+    The picture is the matrix of $U^*U$ between the pairs $(\alpha,\beta)$ and
+    $(\alpha',\beta')$. A map with a left inverse is injective.
 \end{proof}
 
 \begin{definition}[Tensor powers of the physical isometry]
@@ -154,23 +150,13 @@
 
 \begin{proof}
     \leanok
-    For virtual-pair configurations $p$ and $q$, interchanging the two finite
-    sums and factoring the sum over physical configurations site by site gives
-    \begin{align}
-        \sum_\sigma
-        \prod_t
-        \overline{U^{\sigma_t}_{(p_t)_a,(p_t)_b}}
-        U^{\sigma_t}_{(q_t)_a,(q_t)_b}
-         & =
-        \prod_t
-        \sum_i
-        \overline{U^i_{(p_t)_a,(p_t)_b}}
-        U^i_{(q_t)_a,(q_t)_b}.
-        \notag
-    \end{align}
-    The pair-index isometry equation turns the last product into
-    $\prod_t\delta_{p_t,q_t}=\delta_{p,q}$, so the coefficient at $p$
-    is $v_p$, and the resulting left inverse makes $U^{\otimes N}$ injective.
+    The sum over the physical configurations factors site by site, and the
+    pair-index isometry equation applies at each site:
+    \begin{tnmath}
+        \[ U^{*\otimes N}U^{\otimes N} = \tn{ U^* & & \cdots & U^* & \\ U & & \cdots & U & }
+            = \tn{ | & | & \cdots & | & | } \]
+    \end{tnmath}
+    The resulting left inverse makes $U^{\otimes N}$ injective.
 \end{proof}
 
 \begin{lemma}[Appendix B basis change and the parent interaction]
@@ -217,6 +203,10 @@
         \delta_{b,b'}\lambda_bv_{a,c}.
         \notag
     \end{align}
+    In pictures the pair stands between two sites, and $a$, $c$ stay open:
+    \begin{tnmath}
+        \[ U^{\otimes2}I_\varphi = \tn[down={a,c}]{ U & & U & \\ | & \varphi & & | } \]
+    \end{tnmath}
     The two-site physical map is $U^{\otimes2}I_\varphi$, and opening the outer
     virtual bond in the two-site contraction of
     \cite[Equations~(3.17)--(3.18)]{Cirac2016MPDO_arXiv} associates to a
@@ -240,9 +230,16 @@
         \sum_k\lambda_kv_{k,k}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ P_\varphi = \frac1s\; \tn{ \varphi & \\ \bar\varphi & } \]
+    \end{tnmath}
     On three virtual site pairs, let $P_{01}$ place this projector on the bond
     joining the right index of site zero to the left index of site one, and let
-    $P_{12}$ place it on the next bond.
+    $P_{12}$ place it on the next bond:
+    \begin{tnmath}
+        \[ P_{01} = \tn{ | & P_\varphi & & | & | & | } \qquad\qquad
+            P_{12} = \tn{ | & | & | & P_\varphi & & | } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Commutation of the adjacent virtual bond projectors]
@@ -250,48 +247,20 @@
     \lean{MPSTensor.AppendixBStructuralData.leftVirtualBondProjection_comp_right}
     \leanok
     \uses{def:appendixB_virtual_bond_projectors}
-    The two adjacent placements commute: $P_{01}P_{12}=P_{12}P_{01}$.
-    The following support-location schematic marks the two bonds on which the
-    projectors act; it does not depict the doubled operator network for the
-    equality above.
-    % Schematic formula: U_0--\varphi_{01}--U_1--\varphi_{12}--U_2, with the
-    % two virtual-bond supports marked around \varphi_{01} and \varphi_{12}.
-    % Ink-to-index: U_r has left/right virtual indices and one upper physical
-    % index.  The dots \varphi_{01},\varphi_{12} carry the two virtual
-    % half-indices of the corresponding bonds; the tinted regions locate the
-    % two supports and introduce no operator layer or indices.
-    % Contractions: the four grid bonds contract the two internal bonds.
-    % The two outer virtual indices and all three physical indices remain free.
-    % Boundary signature: (virtual-west, virtual-east, physical-up,
-    % physical-down)=(1,1,3,0).
-    % Source verdict: Equation (3.18) and II_RFP_MPS.png supply the basic-vector
-    % geometry.  Lines 1305--1307 only call the implication from RFP structure
-    % to a nearest-neighbor commuting parent Hamiltonian immediate; this
-    % explicit adjacent-projector lemma and support marking are blueprint
-    % algebraic elaborations, not a separately stated source result or figure.
-    \begin{center}
-        \tenkzkernel
-        \begin{tenkz}[rows={wire}, cols=5, west=open, east=open, physical=up]
-            \tn[skin=box]{U_0} &
-            \tn[physical=none, label pos=s]{\varphi_{01}} &
-            \tn[skin=box]{U_1} &
-            \tn[physical=none, label pos=s]{\varphi_{12}} &
-            \tn[skin=box]{U_2}
-            \tndeclare{species}{support}{hue=source:red}
-            \tnmark[form=enclosure, species=support, tint, label pos=s]
-            {(1,2)}{$\supp(P_{01})$}
-            \tnmark[form=enclosure, species=support, tint, label pos=s]
-            {(1,4)}{$\supp(P_{12})$}
-        \end{tenkz}
-    \end{center}
+    The two adjacent placements commute, $P_{01}P_{12}=P_{12}P_{01}$:
+    \begin{tnmath}
+        \[ \tn{ | & P_\varphi & & | & | & | \\ | & | & | & P_\varphi & & | }
+            = \tn{ | & | & | & P_\varphi & & | \\ | & P_\varphi & & | & | & | } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
     \leanok
-    The contracted bond coordinates are disjoint. Thus replacing the first
-    bond by the diagonal basis vector $\ket{k,k}$ and the second by
-    $\ket{\ell,\ell}$ is independent of the order. Expanding both rank-one
-    projectors gives the same double sum over $(k,\ell)$.
+    The two projectors act on different bond indices. Expanding both of them
+    gives, in either order,
+    \begin{tnmath}
+        \[ \frac1{s^2}\; \tn{ | & \varphi & & \varphi & & | \\ | & \bar\varphi & & \bar\varphi & & | } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Surjectivity of the weighted boundary parametrization]
@@ -324,11 +293,15 @@
 \begin{proof}
     \leanok
     \uses{thm:appendixB_weighted_two_site_boundary_surjective}
-    At a two-site physical configuration $(i,j)$, the bond insertion gives
-    $\sum_{a,b,c}U^i_{a,b}U^j_{b,c}\lambda_b\lambda_aY_{c,a}$.
-    Expanding $\tr((\Lambda U^i)(\Lambda U^j)Y)$ gives the same sum, so
-    the two maps agree after the weighted boundary parametrization. Since that
-    parametrization is surjective, their ranges are equal.
+    At a two-site physical configuration $(i,j)$, both sides are
+    \begin{tnmath}
+        \[ \sum_{a,b,c}U^i_{a,b}U^j_{b,c}\lambda_b\lambda_aY_{c,a}
+            = \tn[trace]{ \Lambda & U : mps, orange, up=i & \Lambda & U : mps, orange, up=j & Y }
+            = \tr\bigl((\Lambda U^i)(\Lambda U^j)Y\bigr): \]
+    \end{tnmath}
+    the inner $\Lambda$ is the pair $\varphi$, and $Y$ with the outer $\Lambda$
+    is $v_Y$. Since the weighted boundary parametrization is surjective, the
+    ranges are equal.
 \end{proof}
 
 \begin{definition}[Two-site basic support projector]
@@ -426,6 +399,9 @@
         (\C^d)^{\otimes2}.
         \notag
     \end{align}
+    \begin{tnmath}
+        \[ I_{\mathrm{res}}\bigl((v_j)_j\bigr) = \sum_j\; \tn{ U_j & & U_j & \\ | & \varphi_j & & | }\; v_j \]
+    \end{tnmath}
     Unequal-sector virtual bonds do not occur. The corresponding physical
     support operator $P_{2,\mathrm{res}}$ is the orthogonal projector onto
     $G_2(\bigoplus_j B_j)$.

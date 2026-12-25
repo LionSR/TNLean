@@ -1,3 +1,10 @@
+\begin{tntensors}
+    \tndeclare{\mathcal K_i,K,\bar K,\widetilde K}{mpo, gray}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{U,U^\dagger}{gate, violet}
+    \tndeclare{P_j,P_{j'}}{gate, red}
+\end{tntensors}
 \subsection{Primitivity and rank-one trace matrices}
 
 \begin{lemma}[Primitivity from returns of lengths two and three]%
@@ -131,52 +138,26 @@
     including its linear combination equal to the identity.
 \end{proof}
 
-\begin{figure}[ht]
-    \centering
-    \begin{align}
-        P_j\mathcal K_iP_{j^\prime}
-         & =0\quad\text{unless }i=j=j^\prime.
-        \notag
-    \end{align}
-    \begin{center}
-        % P_j K_i P_{j'} = 0 unless i=j=j': the sector-projector sandwich of a
-        % BNT element K_i.  Three `op' rows compose vertically: P_j's own down
-        % leg pairs with K_i's up leg, and K_i's down leg pairs with P_{j'}'s
-        % up leg, so only P_j's north stub and P_{j'}'s south stub survive --
-        % the matrix-product indices of P_j K_i P_{j'}.  Sealing the outer
-        % rows' sides (op:none) removes their own west/east stubs, leaving
-        % K_i's west/east open as the only horizontal legs.  Boundary signature
-        % (virtual-west=1 | virtual-east=1 | physical-up=1 | physical-down=1);
-        % the right-hand side 0 is the zero element of the same matrix space,
-        % written as plain text since it carries no ink of its own.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op,op}, cols=1, physical=updown]
-            \tn[skin=mpo]{P_j} \\
-            \tn[skin=mpo,
-                ports={180:virtual, 0:virtual}]{\noexpand\mathcal K_i} \\
-            \tn[skin=mpo]{P_{j^\prime}}
-        \end{tenkz}
-        $ = 0\quad\text{unless }i=j=j^\prime$
-    \end{center}
-    \caption{The local-orthogonality contraction of
-    \cite[Appendix~C.2, lines~1457--1470]{Cirac2016MPDO_arXiv}. After
-    decomposing the sector trace matrix into primitive components, the source
-    assumes that two components occur, obtains two locally orthogonal
-    summands, and chooses orthogonal projectors $P_1$ and $P_2$. The
-    displayed identity gives the cross contractions
-    $P_1{\cal K}P_2=P_2{\cal K}P_1=0$, and the corresponding two-site
-    contraction also vanishes. For
-    ${\cal A}_i=\spn\{\tr(XP_i{\cal K}P_i):X\}$, these vanishings and
-    injectivity imply
-    ${\cal A}_1+{\cal A}_2=\MN{D}$ and
-    ${\cal A}_1{\cal A}_2=0$, a contradiction.
-    Lemma~\ref{thm:mpdo_active_neighboring_support_strongly_connected} does
-    not construct $P_1$ or $P_2$: an arbitrary reachability cut
-    $I_*=S\sqcup C$ yields only ${\cal A}_S{\cal A}_C=0$. The common final
-    step is the same one-sided obstruction: two nonzero matrix spaces cannot
-    sum to $\MN{D}$ while their ordered products vanish.}
-    \label{fig:mpdo_local_orthogonality}
-\end{figure}
+The local-orthogonality contraction of
+\cite[Appendix~C.2, lines~1457--1470]{Cirac2016MPDO_arXiv} is
+\begin{tnmath}
+    \[ P_j\mathcal K_iP_{j'} = \tn{ P_j \\ \mathcal K_i \\ P_{j'} } = 0 \quad\text{unless }i=j=j' \]
+\end{tnmath}
+After decomposing the sector trace matrix into primitive components, the source
+assumes that two components occur, obtains two locally orthogonal
+summands, and chooses orthogonal projectors $P_1$ and $P_2$. The
+displayed identity gives the cross contractions
+$P_1{\cal K}P_2=P_2{\cal K}P_1=0$, and the corresponding two-site
+contraction also vanishes. For
+${\cal A}_i=\spn\{\tr(XP_i{\cal K}P_i):X\}$, these vanishings and
+injectivity imply
+${\cal A}_1+{\cal A}_2=\MN{D}$ and
+${\cal A}_1{\cal A}_2=0$, a contradiction.
+Lemma~\ref{thm:mpdo_active_neighboring_support_strongly_connected} does
+not construct $P_1$ or $P_2$: an arbitrary reachability cut
+$I_*=S\sqcup C$ yields only ${\cal A}_S{\cal A}_C=0$. The common final
+step is the same one-sided obstruction: two nonzero matrix spaces cannot
+sum to $\MN{D}$ while their ordered products vanish.
 
 \begin{lemma}[Positive entries of the active trace matrix]%
     \label{thm:mpdo_active_trace_matrix_positive_entries}
@@ -492,13 +473,11 @@
     \uses{def:mpv_overlap,def:mpo_to_mps,def:mpo_family}
     Both sides are sums over physical configurations. Expanding the
     trace of the product gives the Frobenius inner product
-    \begin{align}
-        \tr\!\left(\rho^{(N)}(K)\,\rho^{(N)}(K)^\dagger\right)
-         & =\sum_{\sigma,\tau}
-        \rho^{(N)}(K)_{\sigma,\tau}\,
-        \overline{\rho^{(N)}(K)_{\sigma,\tau}}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tr\!\left(\rho^{(N)}(K)\,\rho^{(N)}(K)^\dagger\right)
+            = \sum_{\sigma,\tau} \rho^{(N)}(K)_{\sigma,\tau}\, \overline{\rho^{(N)}(K)_{\sigma,\tau}}
+            = \tn[trace=xy]{ K & K & \cdots & K \\ \bar K & \bar K & \cdots & \bar K } \]
+    \end{tnmath}
     over pairs $(\sigma,\tau)$ of ket and bra configurations, while the
     overlap sums
     $V^{(N)}(K^{\mathrm{MPS}})_\rho\,
@@ -591,18 +570,22 @@
     Definition~\ref{def:mpdo_physical_sector_chain_coordinates}
     identifies the diagonal entries of $\Omega_k$ with tuples of
     diagonal entries of the neighboring factors. Hence
-    \begin{align}
-        \tr(\Omega_k)
-         & =\sum_x\prod_{n=0}^{N-1}
-        \eta_{k_n,k_{n+1}}(x_n,x_n)
-        =\prod_{n=0}^{N-1}\sum_{x_n}
-        \eta_{k_n,k_{n+1}}(x_n,x_n),
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tr(\Omega_k)
+             & = \sum_x\prod_{n=0}^{N-1} \eta_{k_n,k_{n+1}}(x_n,x_n)
+            = \prod_{n=0}^{N-1}\sum_{x_n} \eta_{k_n,k_{n+1}}(x_n,x_n) \\
+             & = \tn[trace]{ l_{k_0} : trace & r_{k_0} : trace & \cdots & l_{k_{N-1}} : trace & r_{k_{N-1}} : trace }
+            = \prod_{n=0}^{N-1}\;\tn{ r_{k_n} : trace & l_{k_{n+1}} : trace }
+        \end{align*}
+    \end{tnmath}
     expanding the product of sums. For the square, writing
     $\tr(\Omega_k^2)=\sum_{x,y}\Omega_k(x,y)\,\Omega_k(y,x)$ and applying the
     same reindexing and expansion turns the inner sums into the diagonal
-    entries of $\eta_{k_n,k_{n+1}}^2$.
+    entries of $\eta_{k_n,k_{n+1}}^2$,
+    \begin{tnmath}
+        \[ \tr(\Omega_k^2) = \prod_{n=0}^{N-1}\;\tn[trace=y]{ r_{k_n} & l_{k_{n+1}} \\ r_{k_n} & l_{k_{n+1}} } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Trace-squared matrix of the neighboring operators]
@@ -809,7 +792,12 @@
     Lemma~\ref{thm:spt_physical_embedding_boundary}. Since
     $\rho^{(N)}(\widetilde K)=W\,\rho^{(N)}(K)\,W^\dagger$, cyclicity of the
     trace and $W^\dagger W=1$ cancel the $W$'s from
-    $\tr\!\left(W\rho^{(N)}(K)\rho^{(N)}(K)W^\dagger\right)$.
+    $\tr\!\left(W\rho^{(N)}(K)\rho^{(N)}(K)W^\dagger\right)$. At one site the
+    column that is closed above and below is
+    \begin{tnmath}
+        \[ \tn[trace=y]{ \widetilde K \\ \widetilde K } = \tn[trace=y]{ U \\ K \\ U^\dagger \\ U \\ K \\ U^\dagger }
+            = \tn[trace=y]{ K \\ K } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Reduction to the active sector]

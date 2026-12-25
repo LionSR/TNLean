@@ -1,3 +1,9 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{X}{matrix, red}
+\end{tntensors}
 \begin{lemma}[Marginal stability under source zero correlation length]
     \label{lem:mpdo_source_zcl_marginal_stability}
     \lean{MPOTensor.%
@@ -18,7 +24,11 @@
     $E^2=\lambda E$. For physical configurations $u,v$ of length $N$, the
     two marginal matrix elements are
     $\tr(M^{u,v}E^2)/\tr(E^{N+2})$ and
-    $\tr(M^{u,v}E)/\tr(E^{N+1})$.
+    $\tr(M^{u,v}E)/\tr(E^{N+1})$, where
+    \begin{tnmath}
+        \[ \tr(M^{u,v}E^2) = \tn[trace]{ M & \cdots & M & M : trace & M : trace }
+            = \lambda\;\tn[trace]{ M & \cdots & M & M : trace } = \lambda\tr(M^{u,v}E). \]
+    \end{tnmath}
     The numerator and denominator on the left are respectively $\lambda$
     times those on the right, and source zero correlation length makes the
     denominator on the right nonzero.
@@ -68,7 +78,12 @@
         \notag
     \end{align}
     where $kt$ and $xz$ denote concatenation of sector words and their
-    corresponding fiber coordinates. The cases $R=1,2,3$ are denoted by
+    corresponding fiber coordinates. The $R$ sites of $t$ are traced; for
+    $R=1$
+    \begin{tnmath}
+        \[ \Gamma_k^{(1)} = \sum_{t\in S}\;\tn[trace]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{L-1}} & r_{k_{L-1}} & l_t : trace & r_t : trace }. \]
+    \end{tnmath}
+    The cases $R=1,2,3$ are denoted by
     $\Gamma_k^{(1)}$, $\Gamma_k^{(2)}$, and $\Gamma_k^{(3)}$.
 \end{definition}
 
@@ -147,6 +162,10 @@
 \end{lemma}
 
 \begin{proof}\leanok
+    The left-hand side is the closed chain
+    \begin{tnmath}
+        \[ \tn[trace]{ l_{k_0} & r_{k_0} & \cdots & l_{k_n} & r_{k_n} & l_{t_0} : trace & r_{t_0} : trace & \cdots & l_{t_m} : trace & r_{t_m} : trace } \]
+    \end{tnmath}
     Splitting the cyclic product into the retained internal edges, the two
     boundary edges, and the internal suffix edges, and applying
     Lemma~\ref{thm:mpdo_sector_chain_fiber_contraction} to the suffix
@@ -756,7 +775,11 @@
         \notag
     \end{align}
     The partial trace of the fixed-sector three-site closure is
-    $\tr(\eta_{q,r})\tr(\eta_{r,h})B_{q,h}(X)$.
+    $\tr(\eta_{q,r})\tr(\eta_{r,h})B_{q,h}(X)$,
+    \begin{tnmath}
+        \[ \tn[trace]{ l_q & r_q : trace & l_r : trace & r_r : trace & l_h : trace & r_h & X }
+            = \tn{ r_q : trace & l_r : trace }\;\,\tn{ r_r : trace & l_h : trace }\;\,\tn[trace]{ l_q & r_h & X } \]
+    \end{tnmath}
     Summing over $r\in C$ proves (\ref{eq:mpdo_cyclic_tc_sq_boundary_closure}). Multiplying each of the
     two trace factors by $\lambda^{-1}$ gives (\ref{eq:mpdo_cyclic_tc_sq_normalized}).
 \end{proof}
@@ -1030,7 +1053,11 @@
         [B_{i,i+1},B_{j,j+1}] & =0.
         \notag
     \end{align}
-    Under this hypothesis,
+In the coordinates of the sectors the bond is
+\begin{tnmath}
+    \[ B = \sum_{k,h}\;\tn{ | & r_k & l_h & | } \]
+\end{tnmath}
+Under this hypothesis,
     Lemma~\ref{thm:mpdo_eta_local_structure_of_positive_physical_sector_factorization}
     gives the commuting form and proves
     (\ref{eq:mpdo_eta_bond_assembly})--(\ref{eq:mpdo_eta_product_form}) with

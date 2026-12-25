@@ -1,4 +1,10 @@
 \subsection{Simple canonical-form weights}
+\begin{tntensors}
+    \tndeclare{\mathcal K,A,M}{mpo, gray}
+    \tndeclare{C}{mps, down[heavy], up=none, gray}                                 % a heavy leg is a pair (i,j)
+    \tndeclare{R,\widehat R}{matrix, red}                                          % the matrix that closes the row
+    \tndeclare{\rho}{gate, wide=3, up[heavy], down=none, orange}
+\end{tntensors}
 
 \begin{lemma}[Blockwise zero-correlation-length equation]
     \label{lem:mpdo_simple_blockwise_zcl_equation}
@@ -281,11 +287,15 @@
     \cite[lines~269--277]{Bultinck2017Anyons}, for a finite family of MPO
     tensors $M_c^{il}\in \MN{D_c}$, a simultaneous block left inverse
     consists of coefficients $C_{(c,x,y),(i,l)}$ such that
-    \begin{align}
-        \sum_{i,l}C_{(c,x,y),(i,l)}(M_d^{il})_{x'y'}
-         & =\delta_{cd}\delta_{xx'}\delta_{yy'}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \sum_{i,l}C_{(c,x,y),(i,l)}(M_d^{il})_{x'y'}
+             & = \tn{ C_c : left=x, right=y \\ M_d : up[heavy], down=none, left=x', right=y' }
+            = \delta_{cd}\delta_{xx'}\delta_{yy'}
+            = \delta_{cd}\;\tn[left={x,x'}, right={y,y'}]{ ) & ( \\ & }.
+        \end{align*}
+    \end{tnmath}
+    A heavy leg stands for the pair $(i,l)$ of a ket and a bra index.
 \end{definition}
 
 \begin{lemma}[Simultaneous inverse from a one-letter product-algebra span]%
@@ -330,23 +340,21 @@
     Let $(\mathcal K_s)_s$ be a finite family of MPO tensors, with
     $\mathcal K_s^{ij}\in\MN{D_s}$, and let $R_s\in\MN{D_s}$.
     A three-site operator is a family closure when
-    \begin{align}
-        \rho_{i_1i_2i_3,j_1j_2j_3}
-         & =\sum_s\tr\!\left(\mathcal K_s^{i_1j_1}\mathcal K_s^{i_2j_2}
-        \mathcal K_s^{i_3j_3}R_s\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \rho_{i_1i_2i_3,j_1j_2j_3}
+            = \sum_s\tr\!\left(\mathcal K_s^{i_1j_1}\mathcal K_s^{i_2j_2}\mathcal K_s^{i_3j_3}R_s\right)
+            = \sum_s\;\tn[trace]{ \mathcal K_s : up=i_1, down=j_1 & \mathcal K_s : up=i_2, down=j_2 & \mathcal K_s : up=i_3, down=j_3 & R_s }. \]
+    \end{tnmath}
     Given a simultaneous left inverse $C$ as in
     Lemma~\ref{thm:mpdo_one_letter_simultaneous_inverse}, contracting $C$
     against the first and third physical sites of $\rho$ defines the outer
     inverse contraction
-    \begin{align}
-        (\Gamma_{x,y})_{i_2j_2}
-         & =\sum_{i_1,j_1,i_3,j_3}
-        C_{x,(i_1,j_1)}C_{y,(i_3,j_3)}
-        \rho_{(i_1,i_2,i_3),(j_1,j_2,j_3)}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (\Gamma_{x,y})_{i_2j_2}
+            = \sum_{i_1,j_1,i_3,j_3} C_{x,(i_1,j_1)}C_{y,(i_3,j_3)} \rho_{(i_1,i_2,i_3),(j_1,j_2,j_3)}
+            = \tn[gap=1.8]{ C_s : left=\alpha_1, right=\beta_1 & & C_t : left=\alpha_3, right=\beta_3 \\ \rho : up_2=(i_2{,}j_2) & & } \]
+    \end{tnmath}
+    for $x=(s,\alpha_1,\beta_1)$ and $y=(t,\alpha_3,\beta_3)$.
     The closure is the sector-sum form of the displayed equation for
     $\sigma_3^{(N)}$ in
     \cite[Appendix~C.2, lines~1343--1348]{Cirac2016MPDO_arXiv}, used with the
@@ -373,11 +381,13 @@
     satisfies SAL. After identifying length-three configurations with
     ordered triples, the normalized three-site marginal of the four-site
     state is the family closure
-    \begin{align}
-        (\sigma^{(4)}_3)_{i_1i_2i_3,j_1j_2j_3}
-         & =\sum_j\tr\!\left(A_j^{i_1j_1}A_j^{i_2j_2}A_j^{i_3j_3}\widehat R_j\right),
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            (\sigma^{(4)}_3)_{i_1i_2i_3,j_1j_2j_3}
+             & = \sum_j\tr\!\left(A_j^{i_1j_1}A_j^{i_2j_2}A_j^{i_3j_3}\widehat R_j\right) \\
+             & = \sum_j\;\tn[trace]{ A_j : up=i_1, down=j_1 & A_j : up=i_2, down=j_2 & A_j : up=i_3, down=j_3 & \widehat R_j },
+        \end{align*}
+    \end{tnmath}
     where
     \begin{align}
         \widehat R_j
@@ -396,7 +406,11 @@
     Equality of the positive-length matrix-product-vector families expands every
     matrix entry of the original operator as the sum of the BNT entries with
     coefficients $q_j$. Summing the diagonal physical configurations of the
-    tail gives $\mathcal B_j^L$. The global normalization multiplies every
+    tail gives $\mathcal B_j^L$; for $L=1$
+    \begin{tnmath}
+        \[ \sum_j q_j\;\tn[trace]{ A_j & A_j & A_j & A_j : trace } = \sum_j q_j\;\tn[trace]{ A_j & A_j & A_j & \mathcal B_j : matrix, red } \]
+    \end{tnmath}
+    The global normalization multiplies every
     closing matrix by $\tr(\rho^{(L+3)})^{-1}$. At $L=1$, SAL makes this
     scalar nonzero, copy independence makes $q_j$ nonzero, and
     nonnilpotence makes $\mathcal B_j$ nonzero.
@@ -438,14 +452,17 @@
         \end{cases}
         \notag
     \end{align}
-    Hence distinct labels give zero. For equal labels, the remaining trace is
-    \begin{align}
-        \tr\!\left(E_{\alpha_1,\beta_1}\mathcal K_s^{i_2j_2}
-        E_{\alpha_3,\beta_3}R_s\right)
-         & =(\mathcal K_s^{i_2j_2})_{\beta_1,\alpha_3}
-        (R_s)_{\beta_3,\alpha_1}.
-        \notag
-    \end{align}
+    Hence distinct labels give zero, and for equal labels the ring falls into the
+    middle tensor and the closing matrix:
+    \begin{tnmath}
+        \begin{align*}
+             & \sum_u\;\tn[trace, gap=1.8]{ C_s : left=\alpha_1, right=\beta_1 & & C_t : left=\alpha_3, right=\beta_3 & \\
+                \mathcal K_u : up[heavy], down=none & \mathcal K_u : up[heavy]=(i_2{,}j_2), down=none & \mathcal K_u : up[heavy], down=none & R_u } \\
+             & \qquad = \delta_{st}\tr\!\left(E_{\alpha_1,\beta_1}\mathcal K_s^{i_2j_2} E_{\alpha_3,\beta_3}R_s\right) \\
+             & \qquad = \delta_{st}\;\tn{ \mathcal K_s : left=\beta_1, up[heavy]=(i_2{,}j_2), down=none, right=\alpha_3 }\;\tn{ R_s : left=\beta_3, right=\alpha_1 }
+            = \delta_{st}(\mathcal K_s^{i_2j_2})_{\beta_1,\alpha_3} (R_s)_{\beta_3,\alpha_1}.
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Three-site collapse from the one-letter span]

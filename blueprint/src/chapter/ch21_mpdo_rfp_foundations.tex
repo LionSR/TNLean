@@ -1,3 +1,15 @@
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{X}{matrix, red}
+    \tndeclare{\mathcal T_M,\mathcal T_M^{g_{\mathrm{mid}}},\mathcal T_M^{g_{\mathrm{wrap}}}}{matrix, gray}
+    \tndeclare{O_1,O_2,O}{gate, orange}
+    \tndeclare{\widehat A}{mps, blue}
+    \tndeclare{A,\bar A}{mpo, blue}                  % the spin above, the ancilla below; \bar A the other way round
+    \tndeclare{e}{split}
+    \tndeclare{e^{-1}}{fuse}
+    \tndeclare{\sqrt{\rho_j}}{matrix, green}
+\end{tntensors}
+
 \section{Zero correlation length}
 
 \begin{definition}[Physical-trace transfer]
@@ -9,11 +21,9 @@
     \cite[Definition~4.2, lines~735--739]{Cirac2016MPDO_arXiv}, the
     physical-trace transfer of an MPO tensor $M$ is the virtual matrix
     obtained by contracting the ket and bra physical legs of one tensor:
-    \begin{align}
-        \mathcal T_M
-         & =\sum_i M^{ii}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T_M = \sum_i M^{ii} = \tn{ M : trace } \]
+    \end{tnmath}
     % Gap documented in docs/paper-gaps/cpsv16_zcl_canonical_form_normalization.tex.
 \end{definition}
 
@@ -24,13 +34,11 @@
     \leanok
     \uses{def:mpo_family,def:mpo_physical_trace_transfer}
     For every length $N$,
-    \begin{align}
-        \sum_{\sigma}
-        M^{\sigma_1\sigma_1}\cdots M^{\sigma_N\sigma_N}
-         & =\mathcal T_M^N,
-        \notag
-    \end{align}
-    and hence $\tr H^{(N)}=\tr(\mathcal T_M^N)$.
+    \begin{tnmath}
+        \[ \sum_{\sigma} M^{\sigma_1\sigma_1}\cdots M^{\sigma_N\sigma_N}
+            = \tn{ M : trace & M : trace & \cdots & M : trace } = \mathcal T_M^N, \]
+    \end{tnmath}
+    and hence $\tr H^{(N)}=\tr(\mathcal T_M^N)$, the same row closed to a ring.
 \end{lemma}
 
 \begin{proof}\leanok
@@ -48,10 +56,9 @@
     \cite[Definition~4.2, lines~735--739]{Cirac2016MPDO_arXiv}, an MPO tensor
     $M$ has zero correlation length when its physical-trace transfer is
     idempotent:
-    \begin{align}
-        \mathcal T_M^2 & = \mathcal T_M.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T_M^2 = \tn{ M : trace & M : trace } = \tn{ M : trace } = \mathcal T_M \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[Equation for physical-trace idempotence]
@@ -83,8 +90,11 @@
         \mathbb E_{O_2}\mathcal T_M^{g_{\mathrm{wrap}}}\right),
         \label{eq:mpdo_periodic_correlation}
     \end{align}
-    where
-    $\mathbb E_O=\sum_{i,j}O_{ji}M^{ij}$.
+    where $\mathbb E_O=\sum_{i,j}O_{ji}M^{ij}$:
+    \begin{tnmath}
+        \[ \mathbb E_O = \tn[trace=y]{ O \\ M } \qquad\qquad
+            C_M = \tn[trace=xy]{ O_1 & & O_2 & \\ M & \mathcal T_M^{g_{\mathrm{mid}}} & M & \mathcal T_M^{g_{\mathrm{wrap}}} } \]
+    \end{tnmath}
     In the notation of the two-observable formula in
     \cite[lines~490--496]{Cirac2016MPDO_arXiv},
     $g_{\mathrm{mid}}=n_2-n_1-1$,
@@ -117,10 +127,11 @@
 
 \begin{proof}
     \leanok
-    Idempotence gives $\mathcal T_M^r=\mathcal T_M$ for every $r>0$.
-    Applying this identity to the wrapping power in each side of
-    (\ref{eq:mpdo_zcl_correlation_positive_wrap_gap_independence}) while
-    leaving the middle power unchanged gives the equality.
+    Idempotence gives $\mathcal T_M^r=\mathcal T_M$ for every $r>0$. Hence both
+    sides of (\ref{eq:mpdo_zcl_correlation_positive_wrap_gap_independence}) are
+    \begin{tnmath}
+        \[ \tn[trace=xy]{ O_1 & & O_2 & \\ M & \mathcal T_M^{g_{\mathrm{mid}}} & M & M : trace } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{corollary}[Zero correlation length gives positive-gap distance independence]
@@ -146,10 +157,12 @@
 
 \begin{proof}
     \leanok
-    Idempotence gives $\mathcal T_M^r=\mathcal T_M$ for every $r>0$.
-    Applying this identity to both powers in each instance of
-    (\ref{eq:mpdo_periodic_correlation}) proves
-    (\ref{eq:mpdo_zcl_correlation_positive_gap_independence}).
+    Idempotence gives $\mathcal T_M^r=\mathcal T_M$ for every $r>0$. Hence each
+    instance of (\ref{eq:mpdo_periodic_correlation}) in
+    (\ref{eq:mpdo_zcl_correlation_positive_gap_independence}) is
+    \begin{tnmath}
+        \[ \tn[trace=xy]{ O_1 & & O_2 & \\ M & M : trace & M & M : trace } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{definition}[Nonzero up-to-scalar physical-trace relation]
@@ -159,12 +172,10 @@
     \uses{def:mpo_physical_trace_transfer}
     An MPO tensor satisfies the nonzero up-to-scalar physical-trace relation
     when, for some real number $\lambda>0$, the following conditions hold:
-    \begin{align}
-        \mathcal T_M   & \ne 0,
-        \notag                                   \\
-        \mathcal T_M^2 & =\lambda\,\mathcal T_M.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T_M = \tn{ M : trace } \ne 0, \qquad\qquad
+            \mathcal T_M^2 = \tn{ M : trace & M : trace } = \lambda\;\tn{ M : trace } = \lambda\,\mathcal T_M. \]
+    \end{tnmath}
     This scale-invariant condition excludes the zero transfer while remaining
     invariant under positive rescaling of $M$, extending the $\lambda=1$
     diagram of \cite[Definition~4.2]{Cirac2016MPDO_arXiv}
@@ -202,30 +213,11 @@
     This is Definition~\ref{def:mpo_source_zcl} with $\lambda=1$.
 \end{proof}
 
-\begin{align}
-    \mathcal T_M & =\mathcal T_M^2.
-    \notag
-\end{align}
-\begin{center}
-    % T_M = T_M^2: the physical-trace transfer T_M = sum_i M^{ii} is
-    % idempotent.  Each site is one MPDO tensor M whose ket leg is
-    % arced into its own bra leg (trace=physical); the wire between
-    % the two sites on the right is the contracted virtual index of
-    % the product T_M T_M.  Traced physical legs are closed indices,
-    % so both sides carry the same boundary signature
-    % (virtual-west=1 | virtual-east=1 | physical-up=0 | physical-down=0).
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=1, west=open, east=open, trace=physical,
-            physical=updown]
-        \tn[skin=mpo]{M}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open, trace=physical,
-            physical=updown]
-        \tn[skin=mpo]{M} & \tn[skin=mpo]{M}
-    \end{tenkz}
-\end{center}
-This is the unscaled identity in
+The case $\lambda=1$,
+\begin{tnmath}
+    \[ \tn{ M : trace } = \tn{ M : trace & M : trace }, \]
+\end{tnmath}
+is the unscaled identity $\mathcal T_M=\mathcal T_M^2$ in
 \cite[Definition~4.2, lines~735--739]{Cirac2016MPDO_arXiv};
 Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
@@ -266,25 +258,16 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{proof}
     \leanok
-    For every virtual matrix $X$, the one-site and two-site closures satisfy
-    \begin{align}
-        \tr M_1(X) & =\tr(\mathcal T_M X),
-        \notag                               \\
-        \tr M_2(X) & =\tr(\mathcal T_M^2 X).
-        \notag
-    \end{align}
     Write $\Phi$ for the one-to-two trace-preserving map $\mathcal T$ of
     Definition~\ref{def:is_rfp_via_ts}; this is distinct from the
-    physical-trace transfer $\mathcal T_M$. Then
-    $\Phi[M_1(X)]=M_2(X)$, and hence
-    \begin{align}
-        \tr(\mathcal T_M^2 X)
-         & =\tr M_2(X)
-        =\tr\Phi[M_1(X)]
-        =\tr M_1(X)
-        =\tr(\mathcal T_M X).
-        \notag
-    \end{align}
+    physical-trace transfer $\mathcal T_M$. Since $\Phi[M_1(X)]=M_2(X)$ and
+    $\Phi$ preserves the trace, for every virtual matrix $X$
+    \begin{tnmath}
+        \begin{align*}
+            \tr(\mathcal T_M^2 X) & = \tn[trace]{ M : trace & M : trace & X } = \tr M_2(X) = \tr\Phi[M_1(X)] \\
+             & = \tr M_1(X) = \tn[trace]{ M : trace & X } = \tr(\mathcal T_M X).
+        \end{align*}
+    \end{tnmath}
     Nondegeneracy of the trace pairing now gives
     $\mathcal T_M^2=\mathcal T_M$.
 \end{proof}
@@ -512,7 +495,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     Given matrices $A^{(i,k)}$ with a spin index $i$ and an ancillary index
     $k$, the MPS tensor whose finite-chain vector appears in the purification
     formula of \cite[lines~744--751]{Cirac2016MPDO_arXiv} is the tensor on the
-    product physical space defined by $\widehat A^{(i,k)}=A^{(i,k)}$.
+    product physical space defined by $\widehat A^{(i,k)}=A^{(i,k)}$:
+    \begin{tnmath}
+        \[ \tn{ \widehat A : up[heavy]={(i,k)} } = \tn{ A : up=i, down=k } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Ancillary trace of a purifying MPS]
@@ -523,21 +509,17 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     In the coefficient form of the ancillary trace of
     \cite[eq.~\textup{(4.7)}, line~751]{Cirac2016MPDO_arXiv}, the reduced spin
     density matrix of a purifying spin--ancilla tensor $A$ is defined by
-    \begin{align}
-        [\rho^{(N)}_p(A)]_{\sigma,\tau}
-         & =
-        \sum_{\kappa}
-        \psi_A(\sigma,\kappa)
-        \overline{\psi_A(\tau,\kappa)},
-        \notag \\
-        \psi_A(\sigma,\kappa)
-         & =
-        \tr\!\left(A^{(\sigma_0,\kappa_0)}
-        A^{(\sigma_1,\kappa_1)}
-        \cdots
-        A^{(\sigma_{N-1},\kappa_{N-1})}\right).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            [\rho^{(N)}_p(A)]_{\sigma,\tau}
+             & = \sum_{\kappa} \psi_A(\sigma,\kappa)\,\overline{\psi_A(\tau,\kappa)}
+            = \tn[trace]{ A : up=\sigma_0 & A : up=\sigma_1 & \cdots & A : up=\sigma_{N-1} \\
+                \bar A : down=\tau_0 & \bar A : down=\tau_1 & \cdots & \bar A : down=\tau_{N-1} }, \\
+            \psi_A(\sigma,\kappa)
+             & = \tr\!\left(A^{(\sigma_0,\kappa_0)}A^{(\sigma_1,\kappa_1)}\cdots A^{(\sigma_{N-1},\kappa_{N-1})}\right)
+            = \tn[trace]{ A : up=\sigma_0, down=\kappa_0 & A : up=\sigma_1, down=\kappa_1 & \cdots & A : up=\sigma_{N-1}, down=\kappa_{N-1} }.
+        \end{align*}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Single-site ancillary trace map]
@@ -548,12 +530,9 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     Following \cite[lines~751 and~761--764]{Cirac2016MPDO_arXiv}, for a matrix
     $X$ on the spin--ancilla space, the one-site trace over ancillary degrees
     of freedom is
-    \begin{align}
-        [\tr_a(X)]_{ij}
-         & =
-        \sum_k X_{(i,k),(j,k)}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ [\tr_a(X)]_{ij} = \sum_k X_{(i,k),(j,k)} = \tn{ X : gate, gray, wide=2, up_1=i, down_1=j, up_2=@k, down_2=@k & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{lemma}[The ancillary trace is trace-preserving completely positive]
@@ -617,13 +596,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     An MPO tensor $M$ is a purification renormalization fixed point if there is
     a spin--ancilla tensor $A$ and an identification of the doubled purifying
     bond space with the bond space of $M$ such that
-    \begin{align}
-        M^{ij}
-         & =
-        \left(\sum_k A^{(i,k)}\otimes
-        \overline{A^{(j,k)}}\right)_{e,e},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M^{ij} = \left(\sum_k A^{(i,k)}\otimes\overline{A^{(j,k)}}\right)_{e,e},
+            \qquad\quad \tn{ M : up=i, down=j } = \tn{ e & A : up=i & e^{-1} \\ & \bar A : down=j & } \]
+    \end{tnmath}
     and $\widehat A$ is a pure-state renormalization fixed point. This defines a
     purification renormalization fixed point (PRFP) in the one-site
     presentation of \cite[lines~744--763]{Cirac2016MPDO_arXiv}.
@@ -733,13 +709,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     \uses{def:mpdo_purification_tensor,def:mpo_physical_trace_transfer,def:mps_transfer_idempotence}
     Suppose that $M$ is the ancillary contraction of a fixed spin--ancilla
     tensor $A$ through a bond identification $e$:
-    \begin{align}
-        M^{ij}
-         & =
-        \left(\sum_k A^{(i,k)}\otimes
-        \overline{A^{(j,k)}}\right)_{e,e}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M^{ij} = \left(\sum_k A^{(i,k)}\otimes\overline{A^{(j,k)}}\right)_{e,e},
+            \qquad\quad \tn{ M } = \tn{ e & A & e^{-1} \\ & \bar A & } \]
+    \end{tnmath}
     Giving the tensor-level equivalence between the first two conditions of the
     purification theorem in \cite[lines~744--786]{Cirac2016MPDO_arXiv}, the
     purification tensor $\widehat A$ is a pure-state renormalization fixed
@@ -748,31 +721,22 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 
 \begin{proof}
     \leanok
-    Let $K'$ be the transfer matrix of $\widehat A$, let $s$ interchange the
-    two Kronecker factors, and let $K$ denote the same Kronecker sum in the
-    physical ordering. The local contraction gives
-    \begin{align}
-        \mathcal T_M & =K_e,
-        \notag                  \\
-        K            & =(K')_s.
-        \notag
-    \end{align}
-    Since both reindexings are bijective and commute with matrix
-    multiplication,
-    \begin{align}
-        (K')^2=K'
-        \quad & \Longleftrightarrow\quad
-        \mathcal T_M^2=\mathcal T_M.
-        \notag
-    \end{align}
-    Injectivity of the transfer-matrix representation gives
-    \begin{align}
-        (K')^2=K'
-        \quad & \Longleftrightarrow\quad
-        \E_{\widehat A}\circ\E_{\widehat A}
-        =\E_{\widehat A}.
-        \notag
-    \end{align}
+    Closing the physical legs of the purification gives
+    \begin{tnmath}
+        \[ \mathcal T_M = \tn{ M : trace } = \tn[trace=y]{ e & A & e^{-1} \\ & \bar A & }, \qquad\qquad
+            \mathcal T_M^2 = \tn[trace=y]{ e & A & A & e^{-1} \\ & \bar A & \bar A & }, \]
+    \end{tnmath}
+    since $e^{-1}$ meets $e$ between the two sites. The identification $e$ is
+    bijective, so
+    \begin{tnmath}
+        \[ \mathcal T_M^2=\mathcal T_M \qquad\Longleftrightarrow\qquad
+            \tn[trace=y]{ A & A \\ \bar A & \bar A } = \tn[trace=y]{ A \\ \bar A } \]
+    \end{tnmath}
+    On the right stands the transfer matrix of $\widehat A$, up to the exchange
+    of its two Kronecker factors, which is bijective and commutes with matrix
+    multiplication. Injectivity of the transfer-matrix representation shows that
+    this matrix is idempotent if and only if
+    $\E_{\widehat A}\circ\E_{\widehat A}=\E_{\widehat A}$.
 \end{proof}
 
 \begin{theorem}[A purification RFP has idempotent physical-trace transfer]
@@ -886,13 +850,10 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     \uses{def:lpdo,def:mpo_family,def:mpdo_purification_density}
     Let $M$ be the ancilla contraction of a purifying spin--ancilla tensor $A$
     through a bond identification $e$, so that
-    \begin{align}
-        M^{ij}
-         & =
-        \left(\sum_{k} A^{(i,k)}\otimes
-        \overline{A^{(j,k)}}\right)_{e,e}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M^{ij} = \left(\sum_{k} A^{(i,k)}\otimes\overline{A^{(j,k)}}\right)_{e,e},
+            \qquad\quad \tn{ M } = \tn{ e & A & e^{-1} \\ & \bar A & }. \]
+    \end{tnmath}
     In the coefficient form of the purification equation of
     \cite[line~751]{Cirac2016MPDO_arXiv}, at every length $N$ the matrix
     product operator equals the ancillary trace of the pure spin--ancilla
@@ -900,29 +861,20 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
 \end{lemma}
 
 \begin{proof}\leanok
-    Applying the mixed-product property
-    $(A\otimes B)(C\otimes D)=(AC)\otimes(BD)$ repeatedly, the length-$N$
-    product of the contracted tensor entries distributes over the ancillary
-    index sum:
-    \begin{align}
-        \prod_{l=0}^{N-1}
-        \left(\sum_{k}
-        A^{(\sigma_l,k)}
-        \otimes
-        \overline{A^{(\tau_l,k)}}\right)
-         & =
-        \sum_{\kappa\colon[N]\to[d_K]}
-        \left(\prod_l A^{(\sigma_l,\kappa_l)}\right)
-        \otimes
-        \overline{
-            \left(\prod_l A^{(\tau_l,\kappa_l)}\right)
-        }.
-        \notag
-    \end{align}
-    Tracing this sum and using
-    $\tr(X\otimes\overline Y)=\tr(X) \overline{\tr(Y)}$ gives the coefficient
-    of the ancillary trace at every $\sigma,\tau$. The equation holds at every
-    length, so no positive-length restriction is needed.
+    In the ring every $e^{-1}$ meets the next $e$, and by the mixed-product
+    property $(A\otimes B)(C\otimes D)=(AC)\otimes(BD)$ the two rows are joined by
+    the ancillary indices $\kappa\colon[N]\to[d_K]$ alone:
+    \begin{tnmath}
+        \begin{align*}
+            \rho^{(N)}(M)_{\sigma,\tau}
+             & = \tn[trace]{ A : up=\sigma_0 & \cdots & A : up=\sigma_{N-1} \\ \bar A : down=\tau_0 & \cdots & \bar A : down=\tau_{N-1} } \\
+             & = \sum_\kappa\,\tn[trace]{ A : up=\sigma_0, down=\kappa_0 & \cdots & A : up=\sigma_{N-1}, down=\kappa_{N-1} }\;
+            \overline{\tn[trace]{ A : up=\tau_0, down=\kappa_0 & \cdots & A : up=\tau_{N-1}, down=\kappa_{N-1} }}
+        \end{align*}
+    \end{tnmath}
+    by $\tr(X\otimes\overline Y)=\tr(X)\,\overline{\tr(Y)}$. This is the
+    coefficient of the ancillary trace at $\sigma,\tau$. The equation holds at
+    every length, so no positive-length restriction is needed.
 \end{proof}
 
 \begin{lemma}[A local purification gives the global purification equation]
@@ -985,8 +937,12 @@ Definition~\ref{def:mpo_source_zcl} permits the positive factor $\lambda$.
     completely positive trace-preserving map $\mathcal E$. Let
     $\ket{\Phi_j^{(N)}}$ be the cyclic product of $N$ copies of the virtual
     bond vector $\sum_a\sqrt{(\rho_j)_{aa}}\ket{a,a}$, placed on the two
-    virtual legs of each site in sector $j$. For every $N>0$, the density
-    operator of the purifier is
+    virtual legs of each site in sector $j$:
+    \begin{tnmath}
+        \[ \ket{\Phi_j^{(N)}} = \tn[trace]{ \lrcorner & \llcorner & \sqrt{\rho_j} & \lrcorner & \llcorner & \sqrt{\rho_j} & \cdots
+            & \lrcorner & \llcorner & \sqrt{\rho_j} } \]
+    \end{tnmath}
+    For every $N>0$, the density operator of the purifier is
     \begin{align}
         \rho_p^{(N)}
          & =

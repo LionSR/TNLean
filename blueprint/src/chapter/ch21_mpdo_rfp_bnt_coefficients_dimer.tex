@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{M,Q}{mpo, gray}
+    \tndeclare{X}{matrix, red}                           % closes a chain
+    \tndeclare{C,C_k,\tau_k,Z}{gate, green}
+    \tndeclare{\sigma,\sigma',\omega}{gate, orange}      % states that are inserted
+    \tndeclare{V,V^\dagger,UJ,J^\dagger U^\dagger}{gate, yellow}
+\end{tntensors}
+
 \begin{remark}[Topological order and length dependence]%
     \label{rem:mpdo_bnt_label_length_independent_topological}
     Starting from the same-length product law and the condition that the
@@ -165,7 +173,15 @@
     Here $\tau_0=\Id$ and $\tau_1=Z$. Thus each bond matrix is a sum of
     two matrix units, one in each block. The tensor is the direct sum
     along $k$ of the two bond-dimension-four blocks obtained by keeping
-    one summand. This example is motivated by the question of
+    one summand.
+    The block $k$ is therefore, with the first coordinate of its bond above the
+    second one,
+    \begin{tnmath}
+        \[ \frac12\; \tn{ - & \bullet : up=l, down, right=none & \llcorner : up=r & - \\ & C_k & & \\
+                - & \bullet : down=l', up, right=none & \ulcorner : down=r' & - }
+            \;\otimes\; \tn{ \tau_k : up=f, down=f' } \]
+    \end{tnmath}
+    This example is motivated by the question of
     \cite[lines~995--1010]{Cirac2016MPDO_arXiv}; it is not stated there.
 \end{definition}
 
@@ -328,12 +344,14 @@
     The operator $V$ of Definition~\ref{def:mpdo_twisted_dimer_controlled_flip}
     is self-adjoint and satisfies $V^2=\Id$ on the full bond--flag space.
     It obeys
-    \begin{align}
-        V(\sigma\otimes\Id)V^\dagger & =\sigma\otimes\Id,
-        \notag                                            \\
-        V(\sigma\otimes Z)V^\dagger  & =\sigma'\otimes Z.
-        \notag
-    \end{align}
+\begin{tnmath}
+    \[ \tn{ V : wide=2 & \\ \sigma & | \\ V^\dagger : wide=2 & } = \tn{ \sigma & | },
+        \qquad\qquad
+        \tn{ V : wide=2 & \\ \sigma & Z \\ V^\dagger : wide=2 & } = \tn{ \sigma' & Z }, \]
+\end{tnmath}
+where the bond is on the left and the flag on the right, that is,
+$V(\sigma\otimes\Id)V^\dagger=\sigma\otimes\Id$ and
+$V(\sigma\otimes Z)V^\dagger=\sigma'\otimes Z$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:mpdo_twisted_dimer_controlled_flip}
@@ -493,10 +511,12 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
     \end{align}
     A physical site consists of qubits $(l,r)\in\{0,1\}^2$.
     With virtual indices in $\{0,1\}^2$, define the tensor $Q$ by
-    \begin{align}
-        Q^{(l,r),(l',r')} & =C_{ll'}E_{(l,l'),(r,r')},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ Q^{(l,r),(l',r')} = C_{ll'}E_{(l,l'),(r,r')}
+            = \tn{ Q : up*2={l,r}, down*2={l',r'} }
+            = \tn{ - & \bullet : up=l, down, right=none & \llcorner : up=r & - \\ & C & & \\
+                - & \bullet : down=l', up, right=none & \ulcorner : down=r' & - } \]
+    \end{tnmath}
     where $E_{a,b}$ is the matrix unit with row $a$ and column $b$.
     Both physical and virtual dimensions are four. For $N\ge0$, let
     $B_N$ be the permutation of basis configurations given by
@@ -518,57 +538,20 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
     \uses{def:mpdo_twisted_dimer_bond_tensor,def:mpdo}
     For every $N>0$, the tensor $Q$ of
     Definition~\ref{def:mpdo_twisted_dimer_bond_tensor} satisfies
-    \begin{align}
-        \rho^{(N)}(Q) & =B_N^\dagger\sigma^{\otimes N}B_N.
-        \notag
-    \end{align}
-    Diagrammatically, the bond state $\sigma$ joins the right qubit of each
-    site to the left qubit of the next one:
-    \begin{center}
-        % Formula: rho^{(N)}(Q)=B_N^dagger sigma^{(x)N} B_N, the display
-        % above (Definition of the mixed-Bell bond dimer).  Not a figure of
-        % arXiv:1606.00608; the example is motivated by lines 995--1010.
-        % Ink-to-index map: upper panel, each wide box is Q at site m with
-        % ket legs l_m, r_m in that order; lower panel, each wide box is sigma
-        % on the incoming bond (r_{m-1}, l_m), with r_0=r_N.  The legs are
-        % labelled by the physical qubits they carry, so the permutation B_N
-        % is the relabelling between the panels.  Each south leg carries
-        % the primed copy (l'_m or r'_m) of the qubit above it; these labels
-        % are omitted because the periodic return of a wide box does not
-        % clear port labels on its slotted south face.
-        % Contraction set: upper panel, the virtual bonds between sites,
-        % closed by the periodic return (the trace over Q); lower panel,
-        % none, the factors sigma being tensored.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=6 | physical-down=6) on both panels.
-        \tenkzkernel
-        \begin{tenkz}[rows={op}, cols=7, boundary=periodic, size=l]
-            \tn[at=(1,1), skin=mpo, wide=2, ports={90@1:physical:$l_1$,
-                        90@2:physical:$r_1$, 270@1:physical,
-                        270@2:physical}]{Q}
-            \tn[at=(1,3), skin=mpo, wide=2, ports={90@1:physical:$l_2$,
-                        90@2:physical:$r_2$, 270@1:physical,
-                        270@2:physical}]{Q}
-            \tn[at=(1,5), skin=dots, ports={180:virtual, 0:virtual}]{}
-            \tn[at=(1,6), skin=mpo, wide=2, ports={90@1:physical:$l_N$,
-                        90@2:physical:$r_N$, 270@1:physical,
-                        270@2:physical}]{Q}
-        \end{tenkz}
-        \\[2ex]
-        $=$\quad
-        \begin{tenkz}[rows={op}, cols=7, bonds=none, size=l]
-            \tn[at=(1,1), skin=box, wide=2, ports={90@1:physical:$r_N$,
-                        90@2:physical:$l_1$, 270@1:physical,
-                        270@2:physical}]{\sigma}
-            \tn[at=(1,3), skin=box, wide=2, ports={90@1:physical:$r_1$,
-                        90@2:physical:$l_2$, 270@1:physical,
-                        270@2:physical}]{\sigma}
-            \tn[at=(1,5), skin=dots]{}
-            \tn[at=(1,6), skin=box, wide=2, ports={90@1:physical:$r_{N-1}$,
-                        90@2:physical:$l_N$, 270@1:physical,
-                        270@2:physical}]{\sigma}
-        \end{tenkz}
-    \end{center}
+\begin{align}
+    \rho^{(N)}(Q) & =B_N^\dagger\sigma^{\otimes N}B_N.
+    \notag
+\end{align}
+The bond state $\sigma$ thus joins the right qubit of each site to the left
+qubit of the next one:
+\begin{tnmath}
+    \begin{align*}
+         & \tn[trace]{ Q : wide=2, up_1=l_1, up_2=r_1 & & Q : wide=2, up_1=l_2, up_2=r_2 & & \cdots & Q : wide=2, up_1=l_N, up_2=r_N & } \\
+         & \qquad = \tn{ \sigma : wide=2, up_1=r_N, up_2=l_1 & & \sigma : wide=2, up_1=r_1, up_2=l_2 & & \cdots
+            & \sigma : wide=2, up_1=r_{N-1}, up_2=l_N & }
+    \end{align*}
+\end{tnmath}
+The lower legs carry the primed qubits in the same order.
     This operator is positive semidefinite and has trace one. In
     particular, $Q$ generates MPDOs. The identity excludes $N=0$, where the
     empty closed operator is $4$ and the empty bond product is $1$.
@@ -612,26 +595,31 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
     tensored with $\mathcal K$ with the basis of two sites, and let $U$ be a
     unitary on two sites. Suppose that for every virtual boundary matrix $X$
     the two-site and one-site physical closures of $M$ satisfy
-    \begin{align}
-        M_2(X) & =U J\bigl(M_1(X)\otimes\omega\bigr)J^\dagger U^\dagger.
-        \notag
-    \end{align}
+\begin{tnmath}
+    \[ M_2(X) = \tn[trace]{ X & M & M }
+        = \tn{ UJ : wide=2 & \\ M_1(X) : gate, gray & \omega \\ J^\dagger U^\dagger : wide=2 & }
+        = UJ\bigl(M_1(X)\otimes\omega\bigr)J^\dagger U^\dagger. \]
+\end{tnmath}
     Then $M$ is a renormalization fixed point in the sense of
     Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
 \begin{proof}\leanok
     Put
-    \begin{align}
-        \mathcal T(Y) & =U J(Y\otimes\omega)J^\dagger U^\dagger,
-                      & \mathcal S(W)                            & =\tr_{\mathcal K}(J^\dagger U^\dagger WU J).
-        \notag
-    \end{align}
+\begin{tnmath}
+    \[ \mathcal T(Y) = \tn{ UJ : wide=2 & \\ Y : gate, gray & \omega \\ J^\dagger U^\dagger : wide=2 & },
+        \qquad\qquad
+        \mathcal S(W) = \tn{ J^\dagger U^\dagger : wide=2, up_2=@k & \\ W : gate, gray, wide=2 & \\ UJ : wide=2, down_2=@k & }, \]
+\end{tnmath}
+that is, $\mathcal T(Y)=UJ(Y\otimes\omega)J^\dagger U^\dagger$ and
+$\mathcal S(W)=\tr_{\mathcal K}(J^\dagger U^\dagger WUJ)$.
     Preparation of the density operator $\omega$, permutation of basis
     coordinates, conjugation with a unitary, and partial trace are
     trace-preserving completely positive maps. The hypothesis is
-    $\mathcal T(M_1(X))=M_2(X)$. Since $\tr\omega=1$,
-    $\mathcal S(\mathcal T(Y))=Y$ for every $Y$, and therefore
-    $\mathcal S(M_2(X))=M_1(X)$.
+$\mathcal T(M_1(X))=M_2(X)$. Since $UJ$ is unitary and $\tr\omega=1$,
+\begin{tnmath}
+    \[ \mathcal S(\mathcal T(Y)) = \tn{ Y : gate, gray & \omega : trace } = Y \]
+\end{tnmath}
+for every $Y$, and therefore $\mathcal S(M_2(X))=M_1(X)$.
 \end{proof}
 
 \begin{lemma}[Fixed points by insertion of a bond state]%
@@ -644,11 +632,13 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
     vectors $\ket{l,r}$, and let $\omega$ be a density operator on one right
     and one left half. Suppose that for every virtual boundary matrix $X$ the
     two-site and one-site physical closures of $M$ satisfy
-    \begin{align}
-        [M_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
-         & =[M_1(X)]_{(l,r),(l',r')}\,\omega_{(u,v),(u',v')}.
-        \notag
-    \end{align}
+\begin{tnmath}
+    \[ \tn[trace]{ X & M : up*2={l,u}, down*2={l',u'} & M : up*2={v,r}, down*2={v',r'} }
+        = \tn[trace]{ X & M : up*2={l,r}, down*2={l',r'} }\;
+        \tn{ \omega : up*2={u,v}, down*2={u',v'} } \]
+\end{tnmath}
+that is, $[M_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
+    =[M_1(X)]_{(l,r),(l',r')}\,\omega_{(u,v),(u',v')}$.
     Then $M$ is a renormalization fixed point in the sense of
     Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
@@ -667,11 +657,11 @@ representatives $\Id/\sqrt2,Z/\sqrt2$.
     \uses{def:mpdo_twisted_dimer_controlled_flip,def:mpdo_twisted_dimer_bond_tensor,def:is_rfp_via_ts}
     For every virtual boundary matrix $X\in\MN{4}$, the physical closures of
     $Q$ satisfy
-    \begin{align}
-        [Q_2(X)]_{(l,u)(v,r),\,(l',u')(v',r')}
-         & =[Q_1(X)]_{(l,r),(l',r')}\,\sigma_{(u,v),(u',v')}.
-        \notag
-    \end{align}
+\begin{tnmath}
+    \[ \tn[trace]{ X & Q : up*2={l,u}, down*2={l',u'} & Q : up*2={v,r}, down*2={v',r'} }
+        = \tn[trace]{ X & Q : up*2={l,r}, down*2={l',r'} }\;
+        \tn{ \sigma : up*2={u,v}, down*2={u',v'} } \]
+\end{tnmath}
     Thus $Q$ is a renormalization fixed point in the sense of
     Definition~\ref{def:is_rfp_via_ts}.
 \end{lemma}
@@ -773,11 +763,12 @@ qubits from the site flags.
     Definition~\ref{def:mpdo_twisted_dimer_controlled_flip} acting on the bond
     $(u,v)$ and the flag $g$ of the second site. For every bond matrix $X$ the
     physical closures of the twisted quantum dimer satisfy
-    \begin{align}
-        M_2(X) & =\widetilde V J\bigl(M_1(X)\otimes\sigma\otimes\tfrac12\Id\bigr)
-        J^\dagger\widetilde V^\dagger.
-        \notag
-    \end{align}
+\begin{tnmath}
+    \[ M_2(X) = \tn[trace]{ X & M & M }
+        = \tn{ \widetilde VJ : gate, yellow, wide=3 & & \\ M_1(X) : gate, gray & \sigma & \tfrac12\Id : gate \\
+            J^\dagger\widetilde V^\dagger : gate, yellow, wide=3 & & }
+        = \widetilde VJ\bigl(M_1(X)\otimes\sigma\otimes\tfrac12\Id\bigr)J^\dagger\widetilde V^\dagger. \]
+\end{tnmath}
     Consequently the twisted quantum dimer of
     Definition~\ref{def:mpdo_twisted_dimer_tensor} is a renormalization fixed
     point in the sense of Definition~\ref{def:is_rfp_via_ts}.

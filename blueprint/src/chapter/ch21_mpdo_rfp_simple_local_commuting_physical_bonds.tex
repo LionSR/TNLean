@@ -1,3 +1,11 @@
+\begin{tntensors}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{X}{matrix, red}
+    \tndeclare{B}{gate, wide=2, yellow}
+    \tndeclare{V}{isometry, violet}                               % from a site to its left and right factors
+    \tndeclare{V^\dagger}{coisometry, violet}
+\end{tntensors}
 \begin{definition}[Global two- and three-site sector coordinates]
     \label{def:mpdo_global_sector_closure_coordinates}
     \lean{MPOTensor.PhysicalSectorFactorization.twoSiteGlobalRegroupEquiv,
@@ -20,15 +28,18 @@
     \uses{thm:mpdo_two_site_sector_closure_factorization,thm:mpdo_three_site_sector_closure_factorization,def:mpdo_physical_sector_factorization,def:mpdo_global_sector_closure_coordinates}
     After the canonical regrouping of all physical-sector indices, the full
     closures are
-    \begin{align}
-        \mathfrak G_2(\mc{K}_2(X))
-         & =\bigoplus_{k,h}B_{k,h}(X)\otimes\eta_{k,h},
-        \notag                                          \\
-        \mathfrak G_3(\mc{K}_3(X))
-         & =\bigoplus_{k,l,h}B_{k,h}(X)\otimes
-        (\eta_{k,l}\otimes\eta_{l,h}).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \mathfrak G_2(\mc{K}_2(X))
+             & = \bigoplus_{k,h}\;\tn[trace]{ l_k & r_k & l_h & r_h & X }
+            = \bigoplus_{k,h}\;\tn[trace]{ l_k & r_h & X }\otimes\tn{ r_k & l_h } \\
+             & = \bigoplus_{k,h}B_{k,h}(X)\otimes\eta_{k,h}, \\
+            \mathfrak G_3(\mc{K}_3(X))
+             & = \bigoplus_{k,l,h}\;\tn[trace]{ l_k & r_k & l_l & r_l & l_h & r_h & X } \\
+             & = \bigoplus_{k,l,h}\;\tn[trace]{ l_k & r_h & X }\otimes\Bigl(\;\tn{ r_k & l_l }\otimes\tn{ r_l & l_h }\;\Bigr) \\
+             & = \bigoplus_{k,l,h}B_{k,h}(X)\otimes(\eta_{k,l}\otimes\eta_{l,h}).
+        \end{align*}
+    \end{tnmath}
     Every matrix entry between distinct sector tuples vanishes.
 \end{lemma}
 
@@ -60,12 +71,11 @@
     \cite[Appendix~C.2, Proposition~C.8, lines~1581--1593]
     {Cirac2016MPDO_arXiv}, define the local bond in the two-site sector
     coordinates by
-    \begin{align}
-        B_{\mathrm{sector}}
-         & =\bigoplus_{k,h}
-        \left(\Id_{B_k^L\otimes B_h^R}\otimes\eta_{k,h}\right),
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ B_{\mathrm{sector}}
+            = \bigoplus_{k,h}\left(\Id_{B_k^L\otimes B_h^R}\otimes\eta_{k,h}\right)
+            = \bigoplus_{k,h}\;\tn{ | & r_k & l_h & | }, \]
+    \end{tnmath}
     so that the outer factors carry the identity while the neighboring factors
     carry the operator $\eta_{k,h}$.
 \end{definition}
@@ -102,12 +112,11 @@
     \cite[Appendix~C.2, lines~1581--1583]{Cirac2016MPDO_arXiv}). Following
     \cite[Appendix~C.2, Proposition~C.8, lines~1581--1593]
     {Cirac2016MPDO_arXiv}, define the physical two-site bond by
-    \begin{align}
-        B_{\mathrm{physical}}
-         & =V_2^\dagger B_{\mathrm{sector}}V_2,
-        \notag
-    \end{align}
-    where pairs of physical indices are identified with functions
+    \begin{tnmath}
+        \[ B_{\mathrm{physical}} = V_2^\dagger B_{\mathrm{sector}}V_2
+            = \bigoplus_{k,h}\;\tn{ V^\dagger & & V^\dagger & \\ | & r_k & l_h & | \\ V & & V & }, \]
+    \end{tnmath}
+    where $V_2=V\otimes V$ and pairs of physical indices are identified with functions
     $\{0,1\}\to\{0,\ldots,d-1\}$.
 \end{definition}
 
@@ -159,14 +168,10 @@
     \leanok
     Let $B$ be an operator on two copies of a finite-dimensional space $H$.
     On the right-associated space $H\otimes(H\otimes H)$, define
-    \begin{align}
-        B_{01}
-         & =\alpha(B\otimes\Id_H)\alpha^{-1},
-         &
-        B_{12}
-         & =\Id_H\otimes B,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ B_{01} = \alpha(B\otimes\Id_H)\alpha^{-1} = \tn{ B & & | }, \qquad\quad
+            B_{12} = \Id_H\otimes B = \tn{ | & B & }, \]
+    \end{tnmath}
     where $\alpha:(H\otimes H)\otimes H\to H\otimes(H\otimes H)$ is the
     canonical associator.
 \end{definition}
@@ -220,7 +225,11 @@ On the sector triple $(k,l,h)$, the two operators act on distinct neighboring
 factors, while the outer factors $B_k^L$ and $B_h^R$ remain unchanged. Their
 commutativity is therefore the local identity
 $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
-    =\eta_{l,h}^{(23)}\eta_{k,l}^{(12)}$.
+=\eta_{l,h}^{(23)}\eta_{k,l}^{(12)}$,
+\begin{tnmath}
+    \[ \tn{ | & r_k & l_l & | & | & | \\ | & | & | & r_l & l_h & | }
+        = \tn{ | & | & | & r_l & l_h & | \\ | & r_k & l_l & | & | & | } \]
+\end{tnmath}
 
 \begin{proof}
     \leanok
@@ -238,11 +247,11 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     \cite[Appendix~C.2, Proposition~C.8, lines~1589--1593]
     {Cirac2016MPDO_arXiv}, the two translates of the physical bond on three
     sites commute:
-    \begin{align}
-        (B_{\mathrm{physical}})_{01}(B_{\mathrm{physical}})_{12}
-         & =(B_{\mathrm{physical}})_{12}(B_{\mathrm{physical}})_{01}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (B_{\mathrm{physical}})_{01}(B_{\mathrm{physical}})_{12}
+            = \tn{ B & & | \\ | & B & } = \tn{ | & B & \\ B & & | }
+            = (B_{\mathrm{physical}})_{12}(B_{\mathrm{physical}})_{01}. \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -361,7 +370,12 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     $\eta_{h,k}^{\mathrm{op}}\otimes\Id_{R_k\otimes L_h}$, where
     $\eta_{h,k}^{\mathrm{op}}$ denotes the same matrix after exchanging
     the factors $R_h$ and $L_k$. These operators act on complementary
-    factors and commute. Taking the direct sum over $(k,h)$ and conjugating
+    factors and commute; together they are the ring
+    \begin{tnmath}
+        \[ \tn[trace]{ l_k & r_k & l_h & r_h } \]
+    \end{tnmath}
+    in which $\eta_{k,h}$ is in the middle and $\eta_{h,k}$ is closed around the
+    ends. Taking the direct sum over $(k,h)$ and conjugating
     by the two-fold physical coordinate unitary proves the claim.
 \end{proof}
 
@@ -446,7 +460,13 @@ $\eta_{k,l}^{(12)}\eta_{l,h}^{(23)}
     For a fixed cyclic sector sequence, contraction of the virtual index
     between the right tensor at site $i$ and the left tensor at site $i+1$
     produces $\eta_{k_i,k_{i+1}}$. Taking the virtual trace therefore gives
-    the cyclic product of these neighboring operators. The
+    the cyclic product of these neighboring operators,
+    \begin{tnmath}
+        \[ \tn[trace, gap=1.3]{ l_{k_0} & r_{k_0} & l_{k_1} & r_{k_1} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
+            = \bigotimes_{i=0}^{N-1}\;\tn{ r_{k_i} & l_{k_{i+1}} }
+            = \bigotimes_{i=0}^{N-1}\eta_{k_i,k_{i+1}}. \]
+    \end{tnmath}
+    The
     translated sector bonds give the same ordered product. Conjugating by the
     tensor power of the one-site coordinate unitary gives the stated physical
     identity. For $N=2$, the second translate has the opposite cyclic order;

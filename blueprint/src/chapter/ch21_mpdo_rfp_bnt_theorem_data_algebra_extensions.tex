@@ -1,3 +1,7 @@
+\begin{tntensors}
+    \tndeclare{\widehat M_\alpha,\widehat M_\beta,\widehat M_\gamma}{mpo, red, bond[red]}   % the elements of the algebra
+\end{tntensors}
+
 \begin{definition}[Algebra conditions for a basis of normal tensors]%
     \label{def:mpdo_bnt_algebra_clause}
     \lean{MPOTensor.BNTAlgebraClause}
@@ -15,53 +19,13 @@
          & =\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}O_L(M_\gamma),
         \notag
     \end{align}
-    which reads, with each $O_L(M_\alpha)$ drawn as a closed MPO chain,
-    \begin{center}
-        % Formula: O_L(M_\alpha) O_L(M_\beta)
-        %     = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma} O_L(M_\gamma),
-        % the product law of CPSV16 Theorem 4.14(ii), lines 972--985.
-        % Ink-to-index map: each site carries M_\alpha, M_\beta, or M_\gamma
-        % with its doubled physical index separated into an upper ket leg and
-        % a lower bra leg.  At site \ell on the left, the vertical pairleg
-        % contracts the bra index of M_\alpha with the ket index of M_\beta;
-        % i_\ell and j_\ell remain free.  Each periodic row closes its own
-        % bonds, so the rows are O_L(M_\alpha) and O_L(M_\beta).
-        % Contraction set: all horizontal bonds, both periodic returns, and
-        % the L pairlegs on the left; the horizontal bonds and the periodic
-        % return on the right.  The coefficient c^{(L)}_{\alpha,\beta,\gamma}
-        % is a scalar and the sum over \gamma is a sector sum.
-        % Boundary signatures (virtual-west, virtual-east, physical-up,
-        % physical-down): both sides have semantic signature (0,0,L,L); each
-        % three-site representative emits (0,0,3,3).
-        % The elided column is bare on the left because the frame would mint
-        % a pairleg stub between the two ellipsis cells.
-        \tenkzkernel
-        \begin{tenkz}[rows={op,op}, cols=4, west=trace, east=trace,
-                bonds=none]
-            \tn[skin=mpo, size=l, ports={90:physical:$i_1$, 270:physical}]{M_\alpha} &
-            \tn[skin=mpo, size=l, ports={90:physical, 270:physical}]{M_\alpha} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, size=l, ports={90:physical:$i_L$, 270:physical}]{M_\alpha} \\
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_1$}]{M_\beta} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_\beta} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo, ports={90:physical, 270:physical:$j_L$}]{M_\beta}
-            \tnwire{(1,1)}{(1,2)} \tnwire{(1,2)}{(1,3)} \tnwire{(1,3)}{(1,4)}
-            \tnwire{(2,1)}{(2,2)} \tnwire{(2,2)}{(2,3)} \tnwire{(2,3)}{(2,4)}
-            \tnwire{(1,1)}{(2,1)} \tnwire{(1,2)}{(2,2)} \tnwire{(1,4)}{(2,4)}
-            \tnmark[form=bracket]{(2,1) .. (2,4)}{$L\text{ sites}$}
-        \end{tenkz}
-        \quad$=\sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}$\quad
-        \begin{tenkz}[cols=4, west=trace, east=trace]
-            \tn[skin=mpo,
-                ports={90:physical:$i_1$, 270:physical:$j_1$}]{M_\gamma} &
-            \tn[skin=mpo, ports={90:physical, 270:physical}]{M_\gamma} &
-            \tn[skin=dots]{} &
-            \tn[skin=mpo,
-                ports={90:physical:$i_L$, 270:physical:$j_L$}]{M_\gamma}
-            \tnmark[form=bracket]{(1,1) .. (1,4)}{$L\text{ sites}$}
-        \end{tenkz}
-    \end{center}
+    that is, on the rings of $L$ sites,
+    \begin{tnmath}
+        \[ \tn[trace]{ \widehat M_\alpha : up=i_1 & \widehat M_\alpha & \cdots & \widehat M_\alpha : up=i_L \\
+                \widehat M_\beta : down=j_1 & \widehat M_\beta & \cdots & \widehat M_\beta : down=j_L }
+            = \sum_\gamma c^{(L)}_{\alpha,\beta,\gamma}\;
+            \tn[trace]{ \widehat M_\gamma : up=i_1, down=j_1 & \widehat M_\gamma & \cdots & \widehat M_\gamma : up=i_L, down=j_L } \]
+    \end{tnmath}
     together with
     \begin{align}
         m_\gamma
@@ -106,14 +70,10 @@
     In particular, any complementary sector is zero.
     Separating the two factors of the doubled physical index of
     $M_\alpha$ gives an MPO tensor $\widehat M_\alpha$. Define
-    \begin{align}
-        O_L(M_\alpha)
-         & =\operatorname{mpo}(\widehat M_\alpha,L),
-        \notag                                       \\
-        m_\alpha
-         & =\sum_q\omega_{\alpha,q}=\tr(\mu_\alpha).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ O_L(M_\alpha) = \operatorname{mpo}(\widehat M_\alpha,L) = \tn[trace]{ \widehat M_\alpha & \widehat M_\alpha & \cdots & \widehat M_\alpha }
+            \qquad\qquad m_\alpha = \sum_q\omega_{\alpha,q}=\tr(\mu_\alpha). \]
+    \end{tnmath}
     The chosen decomposition satisfies the algebra conditions when the
     conditions of Definition~\ref{def:mpdo_bnt_algebra_clause} hold for these
     operators and scalars. These are the objects and equations in

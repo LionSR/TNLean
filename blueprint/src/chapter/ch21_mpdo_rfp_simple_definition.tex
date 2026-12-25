@@ -1,4 +1,7 @@
 \section{Simple tensors}
+\begin{tntensors}
+    \tndeclare{S,A_j}{mpo, gray}
+\end{tntensors}
 
 \begin{lemma}[Blockwise form of the physical-trace transfer]
     \label{lem:mpdo_phys_trace_transfer_blockwise}
@@ -6,13 +9,12 @@
     \leanok
     \uses{def:mpo_physical_trace_transfer}
     For a sector decomposition with basis elements $A_{j}$ and weights
-    $\mu_{j,q}$, the physical-trace transfer of the direct-sum tensor is the
+    $\mu_{j,q}$, the physical-trace transfer of the direct-sum tensor $S$ is the
     block direct sum of the weighted transfers of the copies:
-    \begin{align}
-        \mathcal T
-         & =\bigoplus_{j}\bigoplus_{q}\mu_{j,q} \mathcal T_{A_{j}}.
-        \label{eq:rfp_blockwise_transfer}
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal T = \tn{ S : trace } = \bigoplus_{j}\bigoplus_{q}\mu_{j,q} \mathcal T_{A_{j}}
+            = \bigoplus_{j}\bigoplus_{q}\mu_{j,q}\;\tn{ A_j : trace } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}\leanok

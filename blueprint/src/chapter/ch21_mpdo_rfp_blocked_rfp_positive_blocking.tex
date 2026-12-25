@@ -1,31 +1,17 @@
+\begin{tntensors}
+    \tndeclare{M,K}{mpo, gray}
+    \tndeclare{N}{mpo, blue}
+    \tndeclare{M^{[L]},K^{[2]}}{mpo, gray, physical[heavy]}       % blocks of sites
+    \tndeclare{(MN)^{[L]}}{mpo, gray, physical[heavy]}
+    \tndeclare{N^{[L]}}{mpo, blue, physical[heavy]}
+\end{tntensors}
+
 \section{Two-site and positive-length physical blocking}
 
 The two-site block is the virtual contraction of two copies of $K$:
-% Formula: M^{(i_1,i_2),(j_1,j_2)}_{a,c}
-% =\sum_b K^{i_1,j_1}_{a,b}K^{i_2,j_2}_{b,c}.
-% Ink-to-index: the square M carries the grouped ket word (i_1,i_2), grouped
-% bra word (j_1,j_2), and outer virtual indices a,c.  The two K squares expose
-% the four constituent physical indices and share the virtual index b.
-% Contractions: the single east--west bond between the K tensors is summed;
-% every outer virtual leg and every ket/bra leg remains free.
-% Boundary signature: semantically both sides have two outer virtual indices,
-% one grouped ket word, and one grouped bra word.  The raw drawing has
-% (1,1,1,1) on the M side and (1,1,2,2) on the K side because it displays the
-% canonical grouping of the two physical letters rather than hiding them.
-% Source verdict: exact house-style reproduction of MPDO_K=MM.png from
-% Theorem 4.9, lines 851--856.  The source has no blocking enclosure.
-\begin{tenkzequation}
-    \tenkzkernel
-    \begin{tenkz}[rows={wire}, cols=1, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:{$(i_1,i_2)$},
-        270:physical:{$(j_1,j_2)$}}]{M}
-    \end{tenkz}
-    \qquad$=$\qquad
-    \begin{tenkz}[rows={wire}, cols=2, west=open, east=open]
-        \tn[skin=mpo, ports={90:physical:$i_1$, 270:physical:$j_1$}]{K} &
-        \tn[skin=mpo, ports={90:physical:$i_2$, 270:physical:$j_2$}]{K}
-    \end{tenkz}
-\end{tenkzequation}
+\begin{tnmath}
+    \[ \tn{ M : up[heavy]={(i_1,i_2)}, down[heavy]={(j_1,j_2)} } = \tn{ K : up=i_1, down=j_1 & K : up=i_2, down=j_2 } \]
+\end{tnmath}
 The two ket indices and the two bra indices are grouped into the blocked
 physical indices, as in
 \cite[Theorem~4.9, lines~851--856]{Cirac2016MPDO_arXiv}.
@@ -39,11 +25,10 @@ physical indices, as in
     the resulting local tensor by $M^{[L]}$. It has a length-$L$ ket word
     $I=(i_1,\ldots,i_L)$ and a length-$L$ bra word
     $J=(j_1,\ldots,j_L)$ as its physical indices, and
-    \begin{align}
-        (M^{[L]})^{I,J}
-         & =M^{i_1j_1}\cdots M^{i_Lj_L}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (M^{[L]})^{I,J} = \tn{ M^{[L]} : up=I, down=J } = \tn{ M : up=i_1, down=j_1 & M : up=i_2, down=j_2 & \cdots & M : up=i_L, down=j_L }
+            = M^{i_1j_1}\cdots M^{i_Lj_L}. \]
+    \end{tnmath}
     Thus the ket and bra words are grouped separately. For $L=0$, both
     words are empty and the unique local matrix is the identity. For $L>0$,
     this is the MPO version of the physical blocking used for the basis of
@@ -94,10 +79,14 @@ physical indices, as in
 \end{lemma}
 
 \begin{proof}\leanok
-    Expand the product tensor and sum over its length-$L$ intermediate
-    physical word. Reindexing this word by one blocked physical index gives
-    the product of the two blocked tensors. When $L=0$, the intermediate word
-    is empty and all three blocked tensors are identities.
+    Read by columns, the picture in the middle is $(MN)^{[L]}$; read by rows, it
+    is $M^{[L]}N^{[L]}$, whose intermediate index is the length-$L$ intermediate
+    physical word:
+    \begin{tnmath}
+        \[ \tn{ (MN)^{[L]} } = \tn{ M & M & \cdots & M \\ N & N & \cdots & N } = \tn{ M^{[L]} \\ N^{[L]} } \]
+    \end{tnmath}
+    When $L=0$, the intermediate word is empty and all three blocked tensors are
+    identities.
 \end{proof}
 
 \begin{lemma}[Blocked word evaluation of an MPO tensor]
@@ -112,11 +101,10 @@ physical indices, as in
     $\widetilde\tau$ for the concatenations
     $\sigma_0\sigma_1\cdots\sigma_{m-1}$ and $\tau_0\tau_1\cdots\tau_{m-1}$, words of
     length $mL$. Then
-    \begin{align}
-        (M^{[L]})^{\sigma,\tau}
-         & =M^{\widetilde\sigma,\widetilde\tau}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (M^{[L]})^{\sigma,\tau} = \tn{ M^{[L]} : up=\sigma_0, down=\tau_0 & \cdots & M^{[L]} : up=\sigma_{m-1}, down=\tau_{m-1} }
+            = \tn{ M : up[heavy]=\widetilde\sigma, down[heavy]=\widetilde\tau } = M^{\widetilde\sigma,\widetilde\tau}. \]
+    \end{tnmath}
     This is the counterpart for MPO tensors of
     Lemma~\ref{lem:eval_word_block}, with the ket and bra words blocked
     separately.
@@ -171,12 +159,13 @@ physical indices, as in
     concatenation is the blocked-configuration bijection of
     Lemma~\ref{lem:eval_word_block}. By
     Lemma~\ref{thm:mpo_eval_word_block},
-    \begin{align}
-        (M^{[L]})^{\sigma,\tau}
-         & =M^{\Phi_{N,L}(\sigma),\Phi_{N,L}(\tau)}.
-        \notag
-    \end{align}
-    Taking the virtual trace gives the equality in the theorem. The map
+    $(M^{[L]})^{\sigma,\tau}=M^{\Phi_{N,L}(\sigma),\Phi_{N,L}(\tau)}$. Taking the
+    virtual trace gives the equality in the theorem,
+    \begin{tnmath}
+        \[ \tn[trace]{ M^{[L]} : up=\sigma_0, down=\tau_0 & \cdots & M^{[L]} : up=\sigma_{N-1}, down=\tau_{N-1} }
+            = \tn[trace]{ M : up[heavy]=\Phi_{N,L}(\sigma), down[heavy]=\Phi_{N,L}(\tau) } \]
+    \end{tnmath}
+    The map
     $\Phi_{N,L}$ is a bijection, and simultaneous reindexing of the rows and
     columns preserves positive semidefiniteness.
 \end{proof}
@@ -192,13 +181,14 @@ physical indices, as in
     words, and write $\widetilde\sigma,\widetilde\tau$ for the concatenations of
     blocked words $\sigma,\tau$. Then, for matching row and column
     configurations,
-    \begin{align}
-        \rho^{(p+mL+s)}(M)_{i^-\widetilde\sigma i^+,\,
-            j^-\widetilde\tau j^+}
-         & =\operatorname{tr}\!\left(
-        M^{i^-,j^-}\cdot (M^{[L]})^{\sigma,\tau}\cdot M^{i^+,j^+}
-        \right).
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \rho^{(p+mL+s)}(M)_{i^-\widetilde\sigma i^+,\,j^-\widetilde\tau j^+}
+             & = \operatorname{tr}\!\left(M^{i^-,j^-}\cdot (M^{[L]})^{\sigma,\tau}\cdot M^{i^+,j^+}\right) \\
+             & = \tn[trace]{ M : up[heavy]=i^-, down[heavy]=j^- & M^{[L]} : up=\sigma_0, down=\tau_0 & \cdots
+                & M^{[L]} : up=\sigma_{m-1}, down=\tau_{m-1} & M : up[heavy]=i^+, down[heavy]=j^+ }
+        \end{align*}
+    \end{tnmath}
     This identity retains both residual products, including when the chain
     length is not divisible by $L$. It extends the closed-chain blocking
     identity used in
@@ -231,11 +221,10 @@ physical indices, as in
     \leanok
     For an MPO tensor $K$, its two-site blocking $K^{[2]}$ has physical
     indices $(i_0,i_1)$ and $(j_0,j_1)$ and matrices
-    \begin{align}
-        (K^{[2]})^{(i_0,i_1),(j_0,j_1)}
-         & =K^{i_0j_0}K^{i_1j_1}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ (K^{[2]})^{(i_0,i_1),(j_0,j_1)} = \tn{ K^{[2]} : up={(i_0,i_1)}, down={(j_0,j_1)} }
+            = \tn{ K : up=i_0, down=j_0 & K : up=i_1, down=j_1 } = K^{i_0j_0}K^{i_1j_1}. \]
+    \end{tnmath}
     This is the blocking used in
     \cite[Theorem~4.9, lines~851--856]{Cirac2016MPDO_arXiv}.
 \end{definition}

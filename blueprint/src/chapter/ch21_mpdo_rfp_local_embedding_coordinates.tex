@@ -1,4 +1,7 @@
 \section{Cyclic local-embedding coordinates}
+\begin{tntensors}
+    \tndeclare{B}{gate, yellow}
+\end{tntensors}
 
 \begin{definition}[Cyclic window-complement coordinates]
     \label{def:mpdo_cyclic_window_complement_coordinates}
@@ -15,7 +18,10 @@
     \leanok
     \uses{def:mpdo_cyclic_window_complement_coordinates}
     In cyclic window-complement coordinates, every local embedding has the form
-    $E_i^L(B)=B\otimes\Id_{\mathrm{comp}}$.
+    $E_i^L(B)=B\otimes\Id_{\mathrm{comp}}$; for a window of three sites
+    \begin{tnmath}
+        \[ E_i^3(B) = \tn{ B : wide=3 & & & | & | & \cdots & | } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}
@@ -35,7 +41,10 @@
     Identifying two-site configurations with ordered
     pairs, embedding an arbitrary two-site operator $B$ beginning at site zero
     gives $B$, while embedding it beginning at site one gives
-    $SBS^{-1}$, where $S(x\otimes y)=y\otimes x$ exchanges the two factors.
+    $SBS^{-1}$, where $S(x\otimes y)=y\otimes x$ exchanges the two factors:
+    \begin{tnmath}
+        \[ \tn{ B : wide=2 & }, \qquad\qquad S B S^{-1} = \tn{ \times & \\ B : wide=2 & \\ \times & } \]
+    \end{tnmath}
 \end{lemma}
 
 \begin{proof}

@@ -14,6 +14,11 @@ spectral decomposition, and quantitative decay bounds.
 
 \section{Connected correlators from the transfer map}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{X,Y}{matrix, orange}                         % inserted on a bond
+    \tndeclare{\rho,\rho^R}{matrix}
+\end{tntensors}
 \begin{definition}[Auxiliary-space one-point functional]\label{def:one_point_expectation}
     \lean{MPSTensor.onePointExpectation}
     \leanok
@@ -22,9 +27,9 @@ spectral decomposition, and quantitative decay bounds.
     Under the hypotheses of Theorem~\ref{thm:qpf}, this fixed point exists
     and is unique up to scaling, normalized here so that $\tr(\rho^R)=1$.
     For an auxiliary-space insertion $X\in\MN{D}$, the one-point functional is
-    \begin{align}
-        \langle X_0 \rangle & = \tr(X\rho^R). \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \langle X_0 \rangle = \tr(X\rho^R) = \tn{ ( & X & \rho^R) \\ & - & } \]
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Auxiliary-space two-point functional at distance $n$]\label{def:two_point_expectation}
@@ -33,32 +38,12 @@ spectral decomposition, and quantitative decay bounds.
     \uses{def:transfer_map,def:one_point_expectation}
     For auxiliary-space insertions $X,Y\in\MN{D}$ and $n\ge0$, the two-point
     functional at distance $n$ is
-    \begin{align}
-        \langle X_0 Y_n \rangle
-         & = \tr\!\left(Y\,\E_A^n(X\rho^R)\right). \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \langle X_0 Y_n \rangle = \tr\!\left(Y\,\E_A^n(X\rho^R)\right)
+            = \tn{ (Y & A & \cdots & A & X & \rho^R) \\ & \bar A & \cdots & \bar A & - & \\ n : brace, below \on (2,1)..(4,1) } \]
+    \end{tnmath}
     This functional inserts $X$ at site $0$, propagates the resulting state by
     $\E_A^n$, and traces against $Y$.
-    \begin{center}
-        \tenkzkernel
-        % Formula: \langle X_0Y_n\rangle
-        %   = \tr\!\left(Y\,\E_A^n(X\rho^R)\right).
-        % Source verdict: Cirac2021Matrix, Section II.B.3, supports the
-        % correlator discussion but supplies no dedicated picture of this
-        % contraction; the displayed definition is authoritative here.
-        % For composite indices a=(k,l) and b=(i,j), the doubled map carries
-        % (\E_A^n)_{ij,kl}; the east cup supplies (X\rho^R)_{kl}, and the
-        % west cup contracts Y_{ji} with the output.  Thus the ink denotes
-        % \sum_{i,j,k,l}Y_{ji}(\E_A^n)_{ij,kl}(X\rho^R)_{kl}.
-        % The east cup is the applied-channel input; reading from the west
-        % instead feeds the adjoint and gives the same trace pairing with Y.
-        % Boundary signature: (virtual-west=0 | virtual-east=0 |
-        % physical-up=0 | physical-down=0).
-        \begin{tenkz}[rows={wire,wire}, cols=3,
-                west={cup=$Y$}, east={cup=$X\rho^R$}]
-            \tn[at=(1,2), skin=ring, wires=2]{\E_A^n}
-        \end{tenkz}
-    \end{center}
 \end{definition}
 
 \begin{definition}[Auxiliary-space connected correlator]\label{def:connected_correlator}
@@ -66,11 +51,13 @@ spectral decomposition, and quantitative decay bounds.
     \leanok
     \uses{def:two_point_expectation,def:one_point_expectation}
     The connected two-point function is
-    \begin{align}
-        C(X,Y;n)
-         & = \langle X_0Y_n\rangle
-        - \langle X_0\rangle\langle Y_0\rangle. \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            C(X,Y;n) & = \langle X_0Y_n\rangle - \langle X_0\rangle\langle Y_0\rangle \\
+             & = \tn{ (Y & A & \cdots & A & X & \rho^R) \\ & \bar A & \cdots & \bar A & - & \\ n : brace, below \on (2,1)..(4,1) }
+                - \tn{ ( & X & \rho^R) \\ & - & }\; \tn{ ( & Y & \rho^R) \\ & - & }
+        \end{align*}
+    \end{tnmath}
 \end{definition}
 
 \begin{definition}[Fixed-point-centered auxiliary insertion]%
@@ -79,11 +66,9 @@ spectral decomposition, and quantitative decay bounds.
     \leanok
     For a matrix $\rho\in\MN{D}$ and an auxiliary insertion
     $X\in\MN{D}$, the fixed-point-centered insertion is
-    \begin{align}
-        Z_\rho(X)
-         & = X\rho-\tr(X\rho)\rho,
-        \label{eq:correlator_traceless_part}
-    \end{align}
+    \begin{tnmath}
+        \[ Z_\rho(X) = X\rho-\tr(X\rho)\rho = \tn{ X & \rho) \\ - & } - \tn{ \rho) & ( & X & \rho) \\ & & - & } \]
+    \end{tnmath}
     which removes the trace component of $X\rho$ when $\tr(\rho)=1$.
 \end{definition}
 
@@ -131,17 +116,27 @@ spectral decomposition, and quantitative decay bounds.
     \uses{def:connected_correlator,def:correlator_traceless_part}
     Since $\E_A(\rho)=\rho$, one has $\E_A^n(\rho)=\rho$ for every $n$.
     Linearity therefore gives
-    \begin{align}
-        \tr\!\left(Y\,\E_A^n\bigl(Z_\rho(X)\bigr)\right)
-         & =
-        \tr\!\left(Y\,\E_A^n(X\rho)\right)
-        -\tr(X\rho)\tr(Y\rho),
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \tr\!\left(Y\,\E_A^n\bigl(Z_\rho(X)\bigr)\right)
+             & = \tn{ (Y & A & \cdots & A & X & \rho) \\ & \bar A & \cdots & \bar A & - & }
+                - \tr(X\rho)\; \tn{ (Y & A & \cdots & A & \rho) \\ & \bar A & \cdots & \bar A & } \\
+             & = \tr\!\left(Y\,\E_A^n(X\rho)\right) - \tr(X\rho)\tr(Y\rho),
+        \end{align*}
+    \end{tnmath}
     which is the definition of $C(X,Y;n)$.
 \end{proof}
 
 \section{Physical correlations and exponential decay}
 
+\begin{tntensors}
+    \tndeclare{A,\bar A}{mps, gray}
+    \tndeclare{B,\bar B}{mps, blue}
+    \tndeclare{X,Y,O}{gate, orange, physical[heavy]}        % on a block of sites
+    \tndeclare{\rho,\rho^L,\rho^R}{matrix}
+    \tndeclare{Z}{matrix}
+    \tndeclare{U,U^{-1},\bar U,\bar U^{-1}}{matrix, red}
+\end{tntensors}
 \begin{definition}[Physical connected fixed-point correlator]
     \label{def:physical_connected_correlator}
     \lean{MPSTensor.physicalConnectedCorrelator}
@@ -168,19 +163,26 @@ spectral decomposition, and quantitative decay bounds.
     \uses{def:physical_connected_correlator}
     Suppose $\E_A$ is trace preserving, $\E_A(\rho)=\rho$, and $\tr\rho=1$.
     Then, for all $n\geq0$,
-    \[
-        C_{\mathrm{phys}}(X,Y;n)=
-        \tr\!\left(\E_X\E_A^n(\E_Y(\rho))\right)
-        -\tr(\E_X(\rho))\tr(\E_Y(\rho)).
-    \]
+    \begin{tnmath}
+        \begin{align*}
+            C_{\mathrm{phys}}(X,Y;n)
+             & = \tr\!\left(\E_X\E_A^n(\E_Y(\rho))\right) - \tr(\E_X(\rho))\tr(\E_Y(\rho)) \\
+             & = \tn{ ( & A : down[heavy] & A & \cdots & A & A : down[heavy] & \rho) \\ & X & | & & | & Y & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & \bar A : up[heavy] & \\ n : brace, below \on (3,1)..(5,1) }
+                - \tn{ ( & A : down[heavy] & \rho) \\ & X & \\ & \bar A : up[heavy] & }\; \tn{ ( & A : down[heavy] & \rho) \\ & Y & \\ & \bar A : up[heavy] & }
+        \end{align*}
+    \end{tnmath}
+    where a thick leg stands for a block.
     For $n\geq1$ this also equals
     $\tr(\E_X(\E_A-P)^n(\E_Y(\rho)))$, including the equal-support
     specialization used in preparation estimates.
 \end{lemma}
 \begin{proof}
     \leanok
-    Trace preservation and stationarity give $P\E_A=\E_AP=P$ and $P^2=P$, so
-    induction yields
+    Trace preservation and stationarity give $P\E_A=\E_AP=P$,
+    \begin{tnmath}
+        \[ \tn{ \rho) & ( & A \\ & & \bar A } = \tn{ \rho) & ( \\ & } = \tn{ A & \rho) & ( \\ \bar A & & } \]
+    \end{tnmath}
+    and $P^2=P$ because $\tr\rho=1$, so induction yields
     $(\E_A-P)^n(Z-PZ)=\E_A^nZ-PZ$ at every $n\geq0$.
     Evaluating this identity at $Z=\E_Y(\rho)$ gives the first equality, while
     the decomposition $\E_A^n=P+(\E_A-P)^n$ for $n\geq1$ gives the second.
@@ -408,12 +410,14 @@ for the transfer map $\E_A$.
     $\rho^L,\rho^R\in\MN{D}$ and physical operators $X,Y$
     on independently chosen blocks of lengths $L_1,L_2$, the physical connected
     left-right contraction is
-    \begin{align}
-        C_{\rho^L,\rho^R}^{A}(X,Y;n)
-         & =\tr\!\left(\rho^L\E_X\E_A^n(\E_Y(\rho^R))\right)
-        -\tr(\rho^L\E_X(\rho^R))\tr(\rho^L\E_Y(\rho^R)).
-        \label{eq:correlations_left_right}
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            C_{\rho^L,\rho^R}^{A}(X,Y;n)
+             & = \tr\!\left(\rho^L\E_X\E_A^n(\E_Y(\rho^R))\right) - \tr(\rho^L\E_X(\rho^R))\tr(\rho^L\E_Y(\rho^R)) \\
+             & = \tn{ (\rho^L & A : down[heavy] & A & \cdots & A & A : down[heavy] & \rho^R) \\ & X & | & & | & Y & \\ & \bar A : up[heavy] & \bar A & \cdots & \bar A & \bar A : up[heavy] & \\ n : brace, below \on (3,1)..(5,1) }
+                - \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & X & \\ & \bar A : up[heavy] & }\; \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & Y & \\ & \bar A : up[heavy] & }
+        \end{align*}
+    \end{tnmath}
     When $\rho^L,\rho^R$ are positive fixed matrices of the dual transfer
     map and the transfer map, respectively, normalized by
     $\tr(\rho^L\rho^R)=1$, this quantity gives the connected infinite-chain
@@ -436,9 +440,13 @@ for the transfer map $\E_A$.
 \begin{proof}
     \leanok
     \uses{lem:eval_word_gauge,def:physical_observable_transfer}
-    Every word satisfies $B^w=UA^wU^{-1}$. Substituting this relation into the
-    finite word sum defining $\E_O^B(UZU^\dagger)$ and cancelling the inner
-    factors $U^{-1}U$ and $U^\dagger U^{-\dagger}$ yields $U\E_O^A(Z)U^\dagger$.
+    Every word satisfies $B^w=UA^wU^{-1}$, and the inner factors cancel on both
+    rows:
+    \begin{tnmath}
+        \[ \tn{ B : down[heavy] & U & Z) \\ O & & \\ \bar B : up[heavy] & \bar U & }
+            = \tn{ U & A : down[heavy] & U^{-1} & U & Z) \\ & O & & & \\ \bar U & \bar A : up[heavy] & \bar U^{-1} & \bar U & }
+            = \tn{ U & A : down[heavy] & Z) \\ & O & \\ \bar U & \bar A : up[heavy] & } \]
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Gauge invariance of physical connected correlations]
@@ -463,11 +471,15 @@ for the transfer map $\E_A$.
     \uses{thm:physical_insertion_gauge,lem:ldp_observable_transfer_products,def:physical_left_right_correlator}
     Because inserting the identity on $n$ sites gives $\E_A^n$, the gauge
     relation (\ref{eq:correlations_insertion_gauge}) also applies to every
-    transfer power. Combining that relation with
-    (\ref{eq:correlations_insertion_gauge}) on the two-point and one-point
-    terms and using trace cyclicity
-    $\tr(U^{-\dagger}\rho^LZU^\dagger)=\tr(\rho^LZ)$ on each term establishes
-    the equality.
+    transfer power. Hence the factors $U$ between the tensors cancel in the
+    two-point and one-point terms, and those at the left end cancel by
+    cyclicity, $\tr(U^{-\dagger}\rho^LZU^\dagger)=\tr(\rho^LZ)$. For one
+    insertion this is
+    \begin{tnmath}
+        \[ \tn{ (\rho^L & U^{-1} & B : down[heavy] & U & \rho^R) \\ & & O & & \\ & \bar U^{-1} & \bar B : up[heavy] & \bar U & }
+            = \tn{ (\rho^L & A : down[heavy] & \rho^R) \\ & O & \\ & \bar A : up[heavy] & }, \]
+    \end{tnmath}
+    and for two insertions $\E_B^n$ stands between them.
 \end{proof}
 
 \begin{lemma}[Left-right contraction in trace-preserving gauge]
@@ -495,13 +507,12 @@ for the transfer map $\E_A$.
     \uses{def:nt_cpsv,def:physical_left_right_correlator}
     Let $A$ be a normal tensor, with leading transfer eigenvalue normalized
     to one. There are positive definite matrices $\rho^L,\rho^R$ satisfying
-    \begin{align}
-        \E_A^*(\rho^L)    & =\rho^L,
-        \\
-        \E_A(\rho^R)      & =\rho^R,
-        \\
-        \tr(\rho^L\rho^R) & =1,
-    \end{align}
+    $\E_A^*(\rho^L)=\rho^L$, $\E_A(\rho^R)=\rho^R$ and $\tr(\rho^L\rho^R)=1$,
+    \begin{tnmath}
+        \[ \tn{ (\rho^L & A \\ & \bar A } = \tn{ (\rho^L \\ } \qquad\qquad
+            \tn{ A & \rho^R) \\ \bar A & } = \tn{ \rho^R) \\ } \qquad\qquad
+            \tn{ (\rho^L & \rho^R) \\ & } = 1, \]
+    \end{tnmath}
     and a rate $0<r<1$ such that every pair $X,Y$ of physical operators
     on independently chosen finite supports admits a constant $C_{XY}>0$
     with

@@ -1,4 +1,11 @@
 \section{PEPS boundary tensors}
+\begin{tntensors}
+    \tndeclare{A,\bar A}{peps, gray}                                  % l, r at the sides, u behind, b in front, s above
+    \tndeclare{U,U^\dagger,\bar U}{block, front, back, yellow}
+    \tndeclare{W,W^\dagger}{block, left, right, yellow}
+    \tndeclare{B,\bar B}{matrix, red, left=none, right=none, front, back}
+    \tndeclare{C}{matrix, red}
+\end{tntensors}
 
 For physical dimension $d$, the local contraction admits separate horizontal
 virtual dimension $D_{\mathrm h}$ and vertical virtual dimension
@@ -17,6 +24,12 @@ $D_{\mathrm v}$.
     between a ket copy and a bra copy defines an MPO tensor $E_A$ with physical
     dimension $D_{\mathrm v}$ and bond dimension $D_{\mathrm h}^2$.
 
+    With the horizontal indices at the sides, the outward index $u$ behind, the
+    inward index $b$ in front and the physical index above, these are
+    \begin{tnmath}
+        \[ A^s_{l,r,u,b} = \tn[peps]{ A : left=l, right=r, back=u, front=b, up=s }, \qquad\quad
+            E_A = \tn[peps]{ A \at (1,1,1) \\ \bar A \at (1,1,0) \\ \wire A.front, \bar A.front } \]
+    \end{tnmath}
     This local ket--bra contraction corresponds to the diagram in
     \cite[lines~721--724]{Cirac2016MPDO_arXiv}. Under the PEPS renormalization
     hypothesis \cite[lines~716--724]{Cirac2016MPDO_arXiv}, this contraction
@@ -121,6 +134,12 @@ $D_{\mathrm v}$.
     \end{align}
     Summing over $b'=b$ recovers the local boundary tensor:
     $\sum_{b=0}^{D_{\mathrm v}-1}T_A(u,b;u',b)=(E_A)^{u,u'}$.
+    In pictures, $T_A$ has its four vertical legs open, and $E_A$ is $T_A$ with
+    the two legs in front joined:
+    \begin{tnmath}
+        \[ T_A = \tn[peps]{ A \at (1,1,1) \\ \bar A \at (1,1,0) }, \qquad\quad
+            E_A = \tn[peps]{ A \at (1,1,1) \\ \bar A \at (1,1,0) \\ \wire A.front, \bar A.front } \]
+    \end{tnmath}
     For circumference $N\in\N$, the periodic $N$-site row-to-row transfer
     operator $\mathbb{E}_A^{(N)}\colon\MN{D_{\mathrm v}^N}\to
         \MN{D_{\mathrm v}^N}$ is the linear map given on configurations
@@ -131,6 +150,11 @@ $D_{\mathrm v}$.
         T_A(u_k,b_k;u'_k,b'_k)\right)\rho_{b,b'}.
         \label{eq:peps_row_transfer_operator}
     \end{align}
+    Its kernel is the ring of $N$ matrices $T_A$, with $b,b'$ in front and
+    $u,u'$ behind; for $N=4$
+    \begin{tnmath}
+        \[ \mathbb{E}_A^{(4)} = \tn[peps, periodic=x]{ A \at (x,1,1) \for x=1..4 \\ \bar A \at (x,1,0) \for x=1..4 } \]
+    \end{tnmath}
     An operator $\rho\in\MN{D_{\mathrm v}^N}$ is a \emph{row-transfer fixed
         point} at circumference $N$ if $\mathbb{E}_A^{(N)}(\rho)=\rho$.
 
@@ -172,6 +196,13 @@ $D_{\mathrm v}$.
         C_{l_2,r_2}.
         \label{eq:peps_radial_blocking}
     \end{align}
+    In this relation $W$ and $W^\dagger$ act on the horizontal legs of two sites
+    that lie one behind the other, and $\widetilde V$ takes the physical leg of
+    $A$ into the pair $(s_1,s_2)$, which is drawn as a heavy leg:
+    \begin{tnmath}
+        \[ \tn[peps]{ W \on (1,1)..(1,2) \\ A \at (2,y) \for y=1..2 \\ W^\dagger \on (3,1)..(3,2) }
+            = \tn[peps]{ A : up[heavy] \at (2,2) \\ C \at (1,1) } \]
+    \end{tnmath}
     Then for every $N\in\N$,
     \begin{align}
         \mathbb{E}_A^{(N)}\bigl(\rho^{(N)}(E_A)\bigr)
@@ -207,13 +238,26 @@ $D_{\mathrm v}$.
     For~(\ref{eq:peps_row_transfer_scaling}), substitute
     $\rho^{(N)}(E_A)_{b,b'}=\tr(\prod_k(E_A)^{b_k,b'_k})$ into
     (\ref{eq:peps_row_transfer_operator}) and combine the two traces via
-    $\tr(P)\tr(Q)=\tr(P\otimes Q)$. Distributing the sum over $(b,b')$ site by
+    $\tr(P)\tr(Q)=\tr(P\otimes Q)$. This puts one ring in front of the other;
+    for $N=3$
+    \begin{tnmath}
+        \[ \mathbb{E}_A^{(3)}\bigl(\rho^{(3)}(E_A)\bigr)
+            = \tn[peps, layer=3, periodic=x]{ A \at (x,y,1) \for x=1..3, y=1..2 \\ \bar A \at (x,y,0) \for x=1..3, y=1..2 \\ \wire (x,1,1).front, (x,1,0).front \for x=1..3 } \]
+    \end{tnmath}
+    Distributing the sum over $(b,b')$ site by
     site yields $\tr(\prod_{k=0}^{N-1}R_A(u_k,u'_k))$ with
-    $R_A(u,u')=\sum_{b,b'}T_A(u,b;u',b')\otimes(E_A)^{b,b'}$. Regrouping the
-    four horizontal indices into ket and bra pairs expresses $R_A(u,u')$ as
-    $\sum_{s_1,s_2,c}M(s_1,s_2,u,c)\otimes\overline{M(s_1,s_2,u',c)}$, where
-    $M(s_1,s_2,u,c)_{(p_1,p_2),(q_1,q_2)}=
-        \sum_m A^{s_1}_{p_1,q_1,u,m}A^{s_2}_{p_2,q_2,m,c}$. Conjugating every
+    \begin{align}
+        R_A(u,u') & =\sum_{b,b'}T_A(u,b;u',b')\otimes(E_A)^{b,b'}.
+        \notag
+    \end{align}
+    Regrouping the
+    four horizontal indices into ket and bra pairs gives
+    \begin{align*}
+        R_A(u,u') & = \sum_{s_1,s_2,c}M(s_1,s_2,u,c)\otimes\overline{M(s_1,s_2,u',c)}, \\
+        M(s_1,s_2,u,c)_{(p_1,p_2),(q_1,q_2)}
+                  & = \sum_m A^{s_1}_{p_1,q_1,u,m}A^{s_2}_{p_2,q_2,m,c}.
+    \end{align*}
+    Conjugating every
     site factor by the invertible operator $W\otimes\overline{W}$ leaves the
     periodic trace unchanged and, by~(\ref{eq:peps_radial_blocking}), replaces
     each $W M(s_1,s_2,u,c)W^\dagger$ with
@@ -254,6 +298,13 @@ $D_{\mathrm v}$.
         B_{u_2,b_2}.
         \label{eq:peps_horizontal_blocking}
     \end{align}
+    Here $U$ and $U^\dagger$ act on the vertical legs of two sites that are
+    side by side, and the heavy leg is the pair $(s_1,s_2)$ into which $V$ takes
+    the physical leg of $A$:
+    \begin{tnmath}
+        \[ \tn[peps]{ U \on (1,2)..(2,2) \\ A \at (x,1) \for x=1..2 \\ U^\dagger \on (1,0)..(2,0) }
+            = \tn[peps]{ A : up[heavy] \at (1,1) \\ B \at (3,1) } \]
+    \end{tnmath}
     This specifies the algebraic spaces, leg ordering, and normalization
     omitted from the PEPS renormalization diagram at
     \cite[lines~716--720]{Cirac2016MPDO_arXiv}
@@ -397,6 +448,13 @@ $D_{\mathrm v}$.
         =S^{(1)}_{l,l',r,r'}\otimes(BB^\dagger).
         \notag
     \end{align}
+    In pictures, with the bra matrices in the lower layer, this is
+    \begin{tnmath}
+        \[ \tn[peps, layer=3]{ U \on (1,2,1)..(2,2,1) \\ \bar U \on (1,2,0)..(2,2,0) \\ A \at (x,1,1) \for x=1..2 \\ \bar A \at (x,1,0) \for x=1..2 \\
+                \wire (x,1,1).front, (x,1,0).front \for x=1..2 }
+            = \tn[peps, layer=3]{ A \at (1,1,1) \\ \bar A \at (1,1,0) \\ B \at (3,1,1) \\ \bar B \at (3,1,0) \\
+                \wire (x,1,1).front, (x,1,0).front \for x=1..3..2 } \]
+    \end{tnmath}
     Expanding $M_2(X)=\sum_{l,l',r,r'}X_{(r,r'),(l,l')}S^{(2)}_{l,l',r,r'}$
     and $M_1(X)=\sum_{l,l',r,r'}X_{(r,r'),(l,l')}S^{(1)}_{l,l',r,r'}$ gives
     (\ref{eq:peps_two_site_closure_factorization}) by linearity.

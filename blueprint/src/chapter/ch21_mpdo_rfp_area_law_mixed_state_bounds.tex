@@ -1,4 +1,8 @@
 \section{Saturation of the area law}
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{A,\bar A}{mpo, blue}                               % the purifying tensor; the leg between A and its conjugate is the ancilla
+\end{tntensors}
 
 \begin{definition}[Block entropy of an MPDO]\label{def:block_entropy}
     \lean{MPOTensor.blockEntropy}
@@ -6,13 +10,16 @@
     \uses{def:mpo_tensor}
     For a fixed system size $N$, a block length $L\le N$, and an MPO tensor $M$
     such that $\rho^{(N)}(M)$ is positive semidefinite, let
-    \begin{align}
-        \sigma^{(N)}(M)
-         & =\frac{\rho^{(N)}(M)}{\tr[\rho^{(N)}(M)]}, \notag \\
-        \rho_L^{(N)}(M)
-         & =\tr_{N\setminus L}\![\sigma^{(N)}(M)]
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            \sigma^{(N)}(M)
+             & = \frac{\rho^{(N)}(M)}{\tr[\rho^{(N)}(M)]}, \\
+            \rho_L^{(N)}(M)
+             & = \tr_{N\setminus L}\![\sigma^{(N)}(M)]
+            = \frac1{\tr[\rho^{(N)}(M)]}\;\tn[trace]{ M & \cdots & M & M : trace & \cdots & M : trace \\
+                "$L$" : brace, below \on (1,1)..(3,1) \\ "$N-L$" : brace, below \on (4,1)..(6,1) }
+        \end{align*}
+    \end{tnmath}
     denote the normalized state and the reduced state of the first $L$ of $N$
     spins. The \emph{$L$-block entropy} is
     $S_L^{(N)}(M)=S(\rho_L^{(N)}(M))$.
@@ -147,12 +154,19 @@
     sites, $\tr_C(\rho_{ABC})\cong\rho^{(a+b)}$, so
     $S(AB)=S_{a+b}$. Tracing out $A$ and $C$ leaves the middle $b$ sites,
     while tracing out $A$ leaves the final $b+c$ sites; translation invariance
-    gives
-    \begin{align}
-        \tr_{A,C}(\rho_{ABC}) & \cong\rho^{(b)}, \notag \\
-        \tr_A(\rho_{ABC})     & \cong\rho^{(b+c)}.
-        \notag
-    \end{align}
+    gives, up to the normalization,
+    \begin{tnmath}
+        \begin{align*}
+            \tr_{A,C}(\rho_{ABC})
+             & \cong \tn[trace]{ M : trace & \cdots & M : trace & M & \cdots & M & M : trace & \cdots & M : trace \\
+                "$a$" : brace, below \on (1,1)..(3,1) \\ "$b$" : brace, below \on (4,1)..(6,1) \\ "$N-a-b$" : brace, below \on (7,1)..(9,1) }
+            \cong\rho^{(b)}, \\
+            \tr_A(\rho_{ABC})
+             & \cong \tn[trace]{ M : trace & \cdots & M : trace & M & \cdots & M & M : trace & \cdots & M : trace \\
+                "$a$" : brace, below \on (1,1)..(3,1) \\ "$b+c$" : brace, below \on (4,1)..(6,1) \\ "$N-a-b-c$" : brace, below \on (7,1)..(9,1) }
+            \cong\rho^{(b+c)}.
+        \end{align*}
+    \end{tnmath}
     Hence $S(B)=S_b$ and $S(BC)=S_{b+c}$.
 \end{proof}
 
@@ -651,12 +665,10 @@ applied to its two factors
     \leanok
     \uses{def:block_ancillary_trace,def:mpdo_purification_tensor,def:mpdo_purification_density,def:mutual_info_chain}
     Fix a local-purification representation
-    \begin{align}
-        M^{ij}
-         & =\left(\sum_{k=0}^{d_K-1}
-        A^{(i,k)}\otimes\overline{A^{(j,k)}}\right)_{e,e},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ M^{ij} = \left(\sum_{k=0}^{d_K-1} A^{(i,k)}\otimes\overline{A^{(j,k)}}\right)_{e,e},
+            \qquad\quad \tn{ M : up=i, down=j } = \tn{ A : up=i \\ \bar A : down=j }, \]
+    \end{tnmath}
     with purifying MPS tensor $\widetilde A$ of physical dimension $d d_K$
     and bond dimension $D'$. For every $N=L+K$, tracing all ancillary
     degrees of freedom gives
@@ -697,7 +709,14 @@ applied to its two factors
 
 \begin{proof}\leanok
     \uses{thm:block_ancillary_trace_coefficients,thm:block_ancillary_trace_channel,thm:mpo_eq_purification_density}
-    The coefficient formula for one block gives
+    In the closed chain the ancilla of each $A$ is contracted with that of
+    $\overline A$ below it, and the two rows are the vector
+    $V^{(N)}(\widetilde A)$ and its conjugate:
+    \begin{tnmath}
+        \[ \rho^{(N)}(M) = \tn[trace]{ M & M & \cdots & M }
+            = \tn[trace]{ A & A & \cdots & A \\ \bar A & \bar A & \cdots & \bar A } \]
+    \end{tnmath}
+    In coefficients, the formula for one block gives
     \begin{align}
          & \Tr_{\mathrm{anc},N}
         \left(\ketbra{V^{(N)}(\widetilde A)}

@@ -1,3 +1,17 @@
+\begin{tntensors}
+    \tndeclare{\mathcal K,K,\widehat M,M}{mpo, gray}
+    \tndeclare{l}{mpo, blue, right=none}                          % the left tensor of a sector
+    \tndeclare{r}{mpo, green, left=none}                          % the right one; between the two there is no bond
+    \tndeclare{X,X^{-1}}{matrix, red}
+    \tndeclare{U,U^*,U^\dagger}{gate, violet}
+    \tndeclare{P,Q}{gate, red}                                    % support projections
+    \tndeclare{V}{gate, violet, taper-down}                       % from the smaller physical space into the larger one
+    \tndeclare{V_k^L,V_k^R,V_h^L}{gate, violet, taper-down, label[scale=.75]}
+    \tndeclare{V^*}{gate, violet, taper-up}
+    \tndeclare{V_k^{L*},V_k^{R*},V_h^{L*}}{gate, violet, taper-up, label[scale=.75]}
+    \tndeclare{J,J^\dagger}{gate, wide=2, yellow}
+    \tndeclare{\tfrac12\Id}{gate, orange}
+\end{tntensors}
 \subsection{Local simple-MPDO structure}
 
 \begin{remark}[Hypotheses of Lemma C.5]
@@ -93,11 +107,11 @@
         \notag
     \end{align}
     with
-    \begin{align}
-        U\kappa_{\beta,\alpha}U^\dagger
-         & =\bigoplus_k(l_k)_\beta\otimes(r_k)_\alpha,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ U\kappa_{\beta,\alpha}U^\dagger = \bigoplus_k(l_k)_\beta\otimes(r_k)_\alpha, \qquad\quad
+            \tn{ U : up*2 \\ \mathcal K : left=\beta, right=\alpha \\ U^\dagger : down*2 }
+            = \bigoplus_k\;\tn{ l_k : left=\beta & r_k : right=\alpha }, \]
+    \end{tnmath}
     positive semidefinite neighboring operators $\eta_{k,h}$, and real
     families $(a_k)_k,(b_k)_k$ such that
     \begin{align}
@@ -145,10 +159,14 @@
 \begin{proof}
     \leanok
     In sector coordinates, the periodic operator is block diagonal, and each
-    block is a tensor product of positive neighboring operators. Hence every
-    block, and therefore the full operator, is positive semidefinite.
-    Conjugation by $U^{\otimes N}$ preserves positivity and returns
-    $\rho^{(N)}(K)$.
+    block is a tensor product of positive neighboring operators,
+    \begin{tnmath}
+        \[ \tn[trace]{ l_{k_0} & r_{k_0} & \cdots & l_{k_{N-1}} & r_{k_{N-1}} }
+            = \tn{ r_{k_0} & l_{k_1} }\otimes\cdots\otimes\tn{ r_{k_{N-1}} & l_{k_0} } \geq 0 \]
+    \end{tnmath}
+    Hence every block, and therefore the full operator, is positive
+    semidefinite. Conjugation by $U^{\otimes N}$ preserves positivity and
+    returns $\rho^{(N)}(K)$.
 \end{proof}
 
 \begin{definition}[Unstarred orthogonality of BNT layers]
@@ -178,17 +196,11 @@
     where the factor order is $\mathcal K_y\mathcal K_x$ without adjoints.
 \end{definition}
 
-\begin{center}
-    \tenkzkernel
-    % Exact source orientation: the upper layer is plain K_y and the lower
-    % layer is plain K_x.  There is no conjugation or adjoint in AppKxKy=0.
-    % Source: Papers/1606.00608/MPDO_KxKy.png and source TeX lines 1634--1639.
-    \begin{tenkz}[rows={op,op}, cols=1, west=open, east=open, physical=updown]
-        \tn[skin=mpo]{\mathcal K_y} \\
-        \tn[skin=mpo]{\mathcal K_x}
-    \end{tenkz}
-    $ = 0$
-\end{center}
+The upper tensor is $\mathcal K_y$ and the lower one $\mathcal K_x$, neither of
+them conjugated:
+\begin{tnmath}
+    \[ \tn{ \mathcal K_y : left=\beta_y, right=\alpha_y \\ \mathcal K_x : left=\beta_x, right=\alpha_x } = 0 \qquad (x\ne y) \]
+\end{tnmath}
 
 \begin{definition}[Physical adjoint]
     \label{def:mpdo_physical_adjoint}
@@ -227,12 +239,10 @@
     Let $K$ be injective and suppose that $\rho^{(N)}(K)\geq0$ for every
     $N\geq1$. Then the linear span of its physical slices is closed under
     conjugate transpose. More precisely, there is $X\in\GL_D(\C)$ such that
-    \begin{align}
-        K[\beta,\alpha]^*
-         & =\sum_{\nu,\mu=0}^{D-1}
-        X_{\beta\mu}(X^{-1})_{\nu\alpha}K[\mu,\nu]
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ K[\beta,\alpha]^* = \sum_{\nu,\mu=0}^{D-1} X_{\beta\mu}(X^{-1})_{\nu\alpha}K[\mu,\nu], \qquad\quad
+            \tn{ K^\sharp : left=\beta, right=\alpha } = \tn{ X : left=\beta & K & X^{-1} : right=\alpha } \]
+    \end{tnmath}
     for all virtual indices $\beta,\alpha$.
 \end{lemma}
 
@@ -265,31 +275,26 @@
     \leanok
     \uses{thm:mpdo_injective_mpdo_adjoint_closure}
     Let $K$ be injective and let
-    \begin{align}
-        UK[\beta,\alpha]U^*
-        =\bigoplus_k l_{k,\beta}\otimes r_{k,\alpha}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ UK[\beta,\alpha]U^* = \bigoplus_k l_{k,\beta}\otimes r_{k,\alpha}, \qquad\quad
+            \tn{ U : up*2 \\ K : left=\beta, right=\alpha \\ U^* : down*2 }
+            = \bigoplus_k\;\tn{ l_k : left=\beta & r_k : right=\alpha } \]
+    \end{tnmath}
     be a physical-sector factorization whose neighboring operators are
     positive semidefinite. Call $k$ active when both families
     $\{l_{k,\beta}\}_\beta$ and $\{r_{k,\alpha}\}_\alpha$ contain a nonzero
     member. For every active $k$, the two factor spans are closed under
     conjugate transpose. If $P_k^L$ and $P_k^R$ are their respective joint
     column-support projections, then
-    \begin{align}
-        P_k^L l_{k,\beta}
-         & =l_{k,\beta}
-        =l_{k,\beta}P_k^L,
-         &
-        P_k^R r_{k,\alpha}
-         & =r_{k,\alpha}
-        =r_{k,\alpha}P_k^R,
-        \notag                  \\
-        \operatorname{supp}
-        \{l_{k,\beta}\otimes r_{k,\alpha}\}_{\beta,\alpha}
-         & =P_k^L\otimes P_k^R.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{gather*}
+            \tn{ P_k^L \\ l_k } = \tn{ l_k } = \tn{ l_k \\ P_k^L }, \qquad\quad
+            \tn{ P_k^R \\ r_k } = \tn{ r_k } = \tn{ r_k \\ P_k^R }, \\
+            P_k^L l_{k,\beta} =l_{k,\beta} =l_{k,\beta}P_k^L, \qquad\quad
+            P_k^R r_{k,\alpha} =r_{k,\alpha} =r_{k,\alpha}P_k^R, \\
+            \operatorname{supp} \{l_{k,\beta}\otimes r_{k,\alpha}\}_{\beta,\alpha} =P_k^L\otimes P_k^R.
+        \end{gather*}
+    \end{tnmath}
     In addition, there are positive integers $p_k,q_k$ and isometries
     \begin{align}
         V_k^L:\C^{p_k}\longrightarrow\C^{d_k^L},
@@ -354,11 +359,11 @@
     \leanok
     \uses{def:mpdo_physical_support_restriction,thm:mpdo_active_physical_sector_factor_supports}
     Let $K$ be injective and let
-    \begin{align}
-        UK[\beta,\alpha]U^*
-        =\bigoplus_k l_{k,\beta}\otimes r_{k,\alpha}
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ UK[\beta,\alpha]U^* = \bigoplus_k l_{k,\beta}\otimes r_{k,\alpha}, \qquad\quad
+            \tn{ U : up*2 \\ K : left=\beta, right=\alpha \\ U^* : down*2 }
+            = \bigoplus_k\;\tn{ l_k : left=\beta & r_k : right=\alpha } \]
+    \end{tnmath}
     be a physical-sector factorization whose neighboring operators are
     positive semidefinite.  Choosing isometries onto the
     joint column supports of the left and right factor families in every active sector and retaining
@@ -371,19 +376,17 @@
     whose range projection is the canonical joint column support
     $P_K$ of the physical slices of $K$.  The restricted tensor
     $K_{\mathrm{act}}=V^*KV$ is injective, satisfies
-    \begin{align}
-        VK_{\mathrm{act}}V^* & =K,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ VK_{\mathrm{act}}V^* = K, \qquad\quad \tn{ V \\ K_{\mathrm{act}} \\ V^* } = \tn{ K }, \]
+    \end{tnmath}
     and, in the dependent sector coordinates, has physical slices
-    \begin{align}
-        K_{\mathrm{act}}[\beta,\alpha]
-        =\bigoplus_k
-        \bigl((V_k^L)^*l_{k,\beta}V_k^L\bigr)
-        \otimes
-        \bigl((V_k^R)^*r_{k,\alpha}V_k^R\bigr).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \begin{align*}
+            K_{\mathrm{act}}[\beta,\alpha]
+             & = \bigoplus_k \bigl((V_k^L)^*l_{k,\beta}V_k^L\bigr) \otimes \bigl((V_k^R)^*r_{k,\alpha}V_k^R\bigr) \\
+             & = \bigoplus_k\;\tn{ V_k^{L*} & V_k^{R*} \\ l_k : left=\beta & r_k : right=\alpha \\ V_k^L & V_k^R }
+        \end{align*}
+    \end{tnmath}
     This construction also applies when every sector is inactive: then
     $e=0$, with no complementary summand added.
 \end{lemma}
@@ -426,11 +429,10 @@
         \notag
     \end{align}
     Its neighboring operator is
-    \begin{align}
-        \eta^{\mathrm{act}}_{k,h}
-        =W_{k,h}^*\eta_{k,h}W_{k,h}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \eta^{\mathrm{act}}_{k,h} = W_{k,h}^*\eta_{k,h}W_{k,h}
+            = \tn{ V_k^{R*} & V_h^{L*} \\ r_k & l_h \\ V_k^R & V_h^L } \]
+    \end{tnmath}
     In particular, every $\eta^{\mathrm{act}}_{k,h}$ is positive
     semidefinite.  If the active family is empty, the restricted
     factorization has no sectors and the assertion is vacuous.
@@ -463,26 +465,18 @@
 
 \begin{proof}
     \leanok
-    Removing the empty inactive fibers from the dependent direct sum and
-    enumerating the remaining sector subtype by a finite ordinal, the
-    compressed right factor of $k$ and compressed left factor of $h$ give
-    \begin{align}
-        \sum_\alpha
-        \bigl((V_k^R)^*r_{k,\alpha}V_k^R\bigr)
-        \otimes
-        \bigl((V_h^L)^*l_{h,\alpha}V_h^L\bigr)
-        =W_{k,h}^*\eta_{k,h}W_{k,h}.
-        \notag
-    \end{align}
+    Remove the empty inactive fibers from the dependent direct sum and
+    enumerate the remaining sectors by a finite ordinal. The compressed right
+    factor of $k$ and the compressed left factor of $h$ are joined by the same
+    bond as before the compression, which is the picture of
+    $W_{k,h}^*\eta_{k,h}W_{k,h}$.
     Positive semidefiniteness is preserved by this matrix congruence.
     The range projections of $V_k^R$ and $V_h^L$ satisfy the two-sided
     absorption identity
-    \begin{align}
-        (P_k^R\otimes P_h^L)\eta_{k,h}
-        =\eta_{k,h}
-        =\eta_{k,h}(P_k^R\otimes P_h^L).
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ P_k^R & P_h^L \\ r_k & l_h } = \tn{ r_k & l_h } = \tn{ r_k & l_h \\ P_k^R & P_h^L } \]
+    \end{tnmath}
+    that is, $(P_k^R\otimes P_h^L)\eta_{k,h}=\eta_{k,h}=\eta_{k,h}(P_k^R\otimes P_h^L)$.
     Cyclicity of trace therefore gives
     $\tr(\eta^{\mathrm{act}}_{k,h})=\tr(\eta_{k,h})$.  For an inactive
     sector, $\eta_{k,k}=0$, hence $a_kb_k=0$.  Consequently, splitting the
@@ -513,11 +507,10 @@
     Let $\mathcal K$ be injective, and suppose that the joint column support
     of its physical slices is the whole one-site space,
     $\Pi_{\mathcal K}=\Id_d$. Let $V:\C^d\to\C^e$ be an isometry and put
-    \begin{align}
-        \mathcal K_V^{ij}
-         & =\sum_{p,q}V_{i,p}\overline{V_{j,q}}\mathcal K^{pq}.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal K_V^{ij} = \sum_{p,q}V_{i,p}\overline{V_{j,q}}\mathcal K^{pq}, \qquad\quad
+            \tn{ \mathcal K_V : up=i, down=j } = \tn{ V : up=i \\ \mathcal K \\ V^* : down=j } \]
+    \end{tnmath}
     If $\mathcal K_V$ admits a physical-sector factorization for which there
     exist families $(a_k)_k$ and $(b_h)_h$ of real numbers such that the
     neighboring operators satisfy
@@ -554,11 +547,10 @@
 
     The support-coordinate comparison therefore carries the factorization
     from $W^*\mathcal K_VW$ to $V^*\mathcal K_VV$. Finally,
-    \begin{align}
-        V^*\mathcal K_VV
-         & =(V^*V)\mathcal K(V^*V)=\mathcal K,
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ V^*\mathcal K_VV = (V^*V)\mathcal K(V^*V) = \mathcal K, \qquad\quad
+            \tn{ V^* \\ \mathcal K_V \\ V } = \tn{ V^* \\ V \\ \mathcal K \\ V^* \\ V } = \tn{ \mathcal K }, \]
+    \end{tnmath}
     which proves the assertion.
 \end{proof}
 
@@ -579,19 +571,16 @@
     Let $\{\mathcal K_x\}_{x=0}^{g-1}$ be injective MPO tensors, each of which
     generates positive semidefinite periodic operators at every positive
     length. If, for every pair $x\ne y$, the unstarred identities
-    \begin{align}
-        \mathcal K_y[\beta_y,\alpha_y]\,
-        \mathcal K_x[\beta_x,\alpha_x] & =0
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \mathcal K_y[\beta_y,\alpha_y]\,\mathcal K_x[\beta_x,\alpha_x] = 0, \qquad\quad
+            \tn{ \mathcal K_y \\ \mathcal K_x } = 0 \]
+    \end{tnmath}
     hold for all virtual indices, then there are pairwise orthogonal
     projections $P_x\in M_d(\C)$ such that
-    \begin{align}
-        P_x\mathcal K_x[\beta,\alpha]
-         & =\mathcal K_x[\beta,\alpha]
-        =\mathcal K_x[\beta,\alpha]P_x
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ P_x\mathcal K_x[\beta,\alpha] = \mathcal K_x[\beta,\alpha] = \mathcal K_x[\beta,\alpha]P_x, \qquad\quad
+            \tn{ P_x \\ \mathcal K_x } = \tn{ \mathcal K_x } = \tn{ \mathcal K_x \\ P_x } \]
+    \end{tnmath}
     for every $x,\beta,\alpha$. Conversely, any pairwise annihilating family
     with these two-sided support identities satisfies the unstarred layer
     identities.
@@ -623,12 +612,10 @@
     positive neighboring operators. If distinct absorbed representatives obey
     the unstarred layer identities, then there are pairwise orthogonal
     projections $P_s$ such that
-    \begin{align}
-        P_s\mathcal K_s[\beta,\alpha]
-         & =\mathcal K_s[\beta,\alpha]
-        =\mathcal K_s[\beta,\alpha]P_s
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ P_s\mathcal K_s[\beta,\alpha] = \mathcal K_s[\beta,\alpha] = \mathcal K_s[\beta,\alpha]P_s, \qquad\quad
+            \tn{ P_s \\ \mathcal K_s } = \tn{ \mathcal K_s } = \tn{ \mathcal K_s \\ P_s } \]
+    \end{tnmath}
     for every $s,\beta,\alpha$.
 \end{corollary}
 
@@ -754,14 +741,10 @@
     gives $Q_k^R r_{k,\alpha} = r_{k,\alpha} = r_{k,\alpha} Q_k^R$ and
     $Q_h^L l_{h,\alpha} = l_{h,\alpha} = l_{h,\alpha} Q_h^L$, so summing
     over $\alpha$ yields
-    \begin{align}
-        (Q_k^R \otimes Q_h^L)\,\eta_{k,h}
-         & = \eta_{k,h},
-        \notag           \\
-        \eta_{k,h}\,(Q_k^R \otimes Q_h^L)
-         & = \eta_{k,h},
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \tn{ Q_k^R & Q_h^L \\ r_k & l_h } = \tn{ r_k & l_h } = \tn{ r_k & l_h \\ Q_k^R & Q_h^L } \]
+    \end{tnmath}
+    that is, $(Q_k^R \otimes Q_h^L)\,\eta_{k,h}=\eta_{k,h}=\eta_{k,h}\,(Q_k^R \otimes Q_h^L)$,
     from which two-sided absorption follows immediately.  Regrouping the
     two-site product $Q_{\mathrm{sect}} \otimes Q_{\mathrm{sect}}$ puts
     $(Q_k^L \otimes Q_h^R) \otimes (Q_k^R \otimes Q_h^L)$ on block $(k,h)$;
@@ -1040,41 +1023,10 @@ As in \cite[Appendix~C.2, lines~1745--1751]{Cirac2016MPDO_arXiv},
 if the projections also satisfy $\sum_jP_j=\Id$, then expanding this
 identity on both physical indices and using the sector projector relations
 leaves only the diagonal term:
-\begin{align}
-    \mathcal K_i
-     & =\sum_{j,j'}P_j\,\mathcal K_i\,P_{j'}
-    =P_i\,\mathcal K_i
-    =\mathcal K_i\,P_i. \notag
-\end{align}
-\begin{center}
-    \tenkzkernel
-    % K_i = sum_{j,j'} P_j K_i P_{j'} = P_i K_i = K_i P_i: each
-    % sector tensor absorbs its own projector.  All four terms
-    % expose the same open indices -- one west stub, one east
-    % stub (K_i's virtual bond), one north stub, one south stub
-    % (the physical legs, closed under sum_j P_j = Id) -- so all
-    % four panels log the same boundary signature
-    % (virtual-west=1 | virtual-east=1 | physical-up=1 | physical-down=1).
-    \begin{tenkz}[rows={wire}, cols=1, west=open, east=open, physical=updown]
-        \tn[skin=mpo]{K_i}
-    \end{tenkz}
-    $ = \sum_{j,j'}$
-    \begin{tenkz}[rows={op,op,op}, cols=1, west=none, east=none, physical=updown]
-        \tn[skin=mpo]{P_j} \\
-        \tn[skin=mpo, ports={180:virtual, 0:virtual}]{K_i} \\
-        \tn[skin=mpo]{P_{j'}}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[rows={op,op}, cols=1, west=none, east=none, physical=updown]
-        \tn[skin=mpo]{P_i} \\
-        \tn[skin=mpo, ports={180:virtual, 0:virtual}]{K_i}
-    \end{tenkz}
-    $ = $
-    \begin{tenkz}[rows={op,op}, cols=1, west=none, east=none, physical=updown]
-        \tn[skin=mpo, ports={180:virtual, 0:virtual}]{K_i} \\
-        \tn[skin=mpo]{P_i}
-    \end{tenkz}
-\end{center}
+\begin{tnmath}
+    \[ \tn{ \mathcal K_i } = \sum_{j,j'}\;\tn{ P_j \\ \mathcal K_i \\ P_{j'} }
+        = \tn{ P_i \\ \mathcal K_i } = \tn{ \mathcal K_i \\ P_i } \]
+\end{tnmath}
 Equivalently, each local tensor is supported on its own sector:
 $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
 
@@ -1741,12 +1693,10 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     \uses{def:cpsv_example411_binary_support_model}
     Identifying the ambient one-site basis with
     $\{|a,b\rangle:a,b\in\{0,1\}\}$, define
-    \begin{align}
-        \iota(k) & =|k,k\rangle,
-                 & V_{i,k}       & =\delta_{i,\iota(k)},
-                 & \widetilde M  & =V M V^*.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \iota(k) = |k,k\rangle, \qquad V_{i,k} = \delta_{i,\iota(k)}, \qquad
+            \widetilde M = V M V^* = \tn{ V \\ M \\ V^* } \]
+    \end{tnmath}
     Then $\iota$ is injective and $V^*V=I_2$.  For a binary configuration
     $\sigma$, let $\iota\sigma$ denote its sitewise image in the ambient basis.
 \end{definition}
@@ -2368,10 +2318,11 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
     It generates positive semidefinite operators. Let $J$ be the unitary
     $J\ket f\ket g=\ket{f\mathbin\oplus g}\ket g$, so that $f$ is the parity of
     the two sites $J\ket f\ket g$. For every virtual matrix $X$,
-    \begin{align}
-        \widehat M_2(X) & =J\bigl(\widehat M_1(X)\otimes\tfrac12\Id\bigr)J^\dagger.
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ \widehat M_2(X) = \tn[trace]{ \widehat M & \widehat M & X }
+            = \tn{ J & \\ \widehat M_1(X) : gate & \tfrac12\Id \\ J^\dagger & }
+            = J\bigl(\widehat M_1(X)\otimes\tfrac12\Id\bigr)J^\dagger \]
+    \end{tnmath}
     Hence the maps $\mathcal T(Y)=J(Y\otimes\frac12\Id)J^\dagger$ and
     $\mathcal S(W)=\tr_2(J^\dagger WJ)$, which are trace-preserving and
     completely positive, satisfy
@@ -2389,7 +2340,8 @@ $\mathcal K_i=P_i\mathcal K_i=\mathcal K_iP_i$.
          & =\frac12\widehat M^{a\oplus b,\,a\oplus b},
         \notag
     \end{align}
-    while all off-diagonal physical letters vanish. This is the displayed
+    while all off-diagonal physical letters vanish. As $J$ sends
+    $\ket{a\oplus b}\ket b$ to $\ket a\ket b$, this is the displayed
     identity for $\widehat M_2(X)$, and
     Lemma~\ref{thm:mpdo_rfp_state_insertion} gives the two channels.
 \end{proof}

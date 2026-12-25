@@ -1,4 +1,10 @@
 \section{The unnormalized strong fixed-point relation}
+\begin{tntensors}
+    \tndeclare{M}{mpo, gray}
+    \tndeclare{X}{matrix, red}                         % the matrix that closes the row
+    \tndeclare{P}{gate, orange}                        % the matrix that is put beside one site
+    \tndeclare{U,U^\dagger}{gate, wide=2, yellow}
+\end{tntensors}
 
 In the Strong-RFP condition \cite[Appendix~D, lines~2109--2116]{Cirac2016MPDO_arXiv},
 the two-site tensor is obtained by coupling a positive physical matrix to one
@@ -20,6 +26,10 @@ trace.
         U_{i,a}P_{a_2b_2}\overline{U_{j,b}}\,M^{a_1b_1}.
         \label{eq:mpdo_strong_rfp_tensor}
     \end{align}
+    The matrix $P$ is put on the right of one site, and $U$ turns the two sites:
+    \begin{tnmath}
+        \[ \tn{ M & M } = \tn{ U & \\ M & + \\ | & P \\ U^\dagger & } \]
+    \end{tnmath}
     This identity expresses $M_2=U(M_1\otimes P)U^\dagger$ with $M$ on the left
     site and $P$ on the right, with no virtual change of basis or scalar
     proportionality, labelled \emph{Strong-RFP} in
@@ -55,7 +65,11 @@ trace.
         \tr\!\left(M^{a_1b_1}X\right),
         \notag
     \end{align}
-    which is (\ref{eq:mpdo_strong_rfp_closure}). Conversely, subtract the
+    which is (\ref{eq:mpdo_strong_rfp_closure}),
+    \begin{tnmath}
+        \[ \tn[trace]{ M & M & X } = \tn[trace]{ U & & \\ M & + & X \\ | & P & \\ U^\dagger & & } \]
+    \end{tnmath}
+    Conversely, subtract the
     right-hand side of (\ref{eq:mpdo_strong_rfp_tensor}). By
     (\ref{eq:mpdo_strong_rfp_closure}), the trace of the product with every
     $X$ vanishes, so nondegeneracy of the trace pairing makes the difference
@@ -122,6 +136,11 @@ trace.
         (U^\dagger\otimes\Id).
         \label{eq:mpdo_strong_rfp_global_closure}
     \end{align}
+    In a row of $N+2$ tensors the first two sites are the ones that change:
+    \begin{tnmath}
+        \[ \tn[trace]{ M & M & M & \cdots & M & X }
+            = \tn[trace]{ U & & & & & \\ M & + & M & \cdots & M & X \\ | & P & & & & \\ U^\dagger & & & & & } \]
+    \end{tnmath}
     Closing the virtual indices with the identity yields the corresponding
     formula for the periodic operators $\rho^{(k)}(M)$.
 \end{lemma}

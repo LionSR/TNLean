@@ -1,3 +1,16 @@
+\begin{tntensors}
+    \tndeclare{\widehat{\mathcal K}}{mpo, gray}
+    \tndeclare{X}{matrix, red}                                       % the matrix that closes a row
+    \tndeclare{K,A,\widetilde A}{mpo, gray}
+    \tndeclare{B}{mps, gray}
+    \tndeclare{A_s}{mps, blue, bond[blue]}
+    \tndeclare{X_s}{matrix, red, bond[blue]}
+    \tndeclare{G}{matrix, red}
+    \tndeclare{P_s}{gate, red}
+    \tndeclare{\mathcal K_s}{mpo, blue}
+    \tndeclare{V}{gate, violet, taper-down}                          % from the smaller physical space into the larger one
+    \tndeclare{V^\dagger}{gate, violet, taper-up}
+\end{tntensors}
 \begin{definition}[Refinement in ordinary physical coordinates]
     \label{def:mpdo_physical_t_map}
     \lean{MPOTensor.PhysicalSectorFactorization.NeighboringTraceFactorization.physicalTMap}
@@ -131,8 +144,12 @@
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_t_closure_identity}
     Fixing the last ket and bra indices turns the three-site closure into a
-    two-site closure with the last tensor matrix absorbed into $X$, to which
-    the two-to-three-site refinement identity applies.
+    two-site closure with the last tensor matrix absorbed into $X$,
+    \begin{tnmath}
+        \[ \tn[trace]{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} : up=i, down=j & X }
+            = \widehat{\mathcal K}_2\bigl(\widehat{\mathcal K}^{ij}X\bigr), \]
+    \end{tnmath}
+    to which the two-to-three-site refinement identity applies.
 \end{proof}
 
 \begin{definition}[Localized physical coarse-graining]
@@ -178,8 +195,12 @@
 \begin{proof}\leanok
     \uses{thm:mpdo_physical_s_closure_identity}
     Fixing the last ket and bra indices identifies the four-site closure with
-    a three-site closure having the last tensor matrix absorbed into $X$, to
-    which the three-to-two-site coarse-graining identity applies.
+    a three-site closure having the last tensor matrix absorbed into $X$,
+    \begin{tnmath}
+        \[ \tn[trace]{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} : up=i, down=j & X }
+            = \widehat{\mathcal K}_3\bigl(\widehat{\mathcal K}^{ij}X\bigr), \]
+    \end{tnmath}
+    to which the three-to-two-site coarse-graining identity applies.
 \end{proof}
 
 % **Local fix (cyclic implication labels):** the concluding proof at source
@@ -295,86 +316,21 @@
     $\widehat{\mathcal K}_2(X)$.
 \end{proof}
 
-\begin{figure}[!b]
-    \centering
-    % Formula: \widehat{\mathcal T}(\widehat{\cal K}_2(X))
-    % =\widehat{\cal K}_3(X), followed by
-    % \widehat{\mathcal T}_{(12)3}(\widehat{\cal K}_3(X))
-    % =\widehat{\cal K}_4(X); the reverse row is the corresponding pair of
-    % \widehat{\mathcal S} identities.
-    % Ink-to-index: every \widehat{\cal K} box has west/east virtual indices
-    % and upper/lower physical indices.  Each enclosure mark groups two
-    % adjacent tensor bodies into one blocked local site and introduces no
-    % contraction.
-    % Contractions: only adjacent east--west virtual legs are summed.  All
-    % upper and lower physical legs, and both outer virtual legs, remain free.
-    % Boundary signatures (virtual-west, virtual-east, physical-up,
-    % physical-down): the two-, three-, and four-site panels have respectively
-    % (1,1,2,2), (1,1,3,3), and (1,1,4,4).  The arrows are physical channels,
-    % so their endpoint physical arities change as displayed.
-    % Source verdict: Appendix C.2, lines 1821--1825, specifies the two-step
-    % channels algebraically but has no dedicated figure.  The rows reproduce
-    % that composition using the local tensors already defined here.
-    \begin{tenkzequation}
-        \tenkzkernel
-        $\widehat{\mathcal T}^{\,2}:\quad$
-        \begin{tenkz}[cols=2, west=open, east=open, physical=updown]
-            \tn[skin=mpo]{\widehat{\cal K}} & \tn[skin=mpo]{\widehat{\cal K}}
-            \tnmark[form=enclosure, label pos=s]{(1,1) .. (1,2)}
-            {$\widehat{\cal K}^{[2]}$}
-        \end{tenkz}
-        $\quad\xrightarrow{\widehat{\mathcal T}}\quad$
-        \begin{tenkz}[cols=3, west=open, east=open, physical=updown]
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}}
-        \end{tenkz}
-        $\quad\xrightarrow{\widehat{\mathcal T}_{(12)3}}\quad$
-        \begin{tenkz}[cols=4, west=open, east=open, physical=updown]
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}}
-            \tnmark[form=enclosure, label pos=s]{(1,1) .. (1,2)}
-            {$\widehat{\cal K}^{[2]}$}
-            \tnmark[form=enclosure, label pos=s]{(1,3) .. (1,4)}
-            {$\widehat{\cal K}^{[2]}$}
-        \end{tenkz}
-    \end{tenkzequation}
-    \par    \begin{tenkzequation}
-        \tenkzkernel
-        $\widehat{\mathcal S}^{\,2}:\quad$
-        \begin{tenkz}[cols=4, west=open, east=open, physical=updown]
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}}
-            \tnmark[form=enclosure, label pos=s]{(1,1) .. (1,2)}
-            {$\widehat{\cal K}^{[2]}$}
-            \tnmark[form=enclosure, label pos=s]{(1,3) .. (1,4)}
-            {$\widehat{\cal K}^{[2]}$}
-        \end{tenkz}
-        $\quad\xrightarrow{\widehat{\mathcal S}_{(123)4}}\quad$
-        \begin{tenkz}[cols=3, west=open, east=open, physical=updown]
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}} &
-            \tn[skin=mpo]{\widehat{\cal K}}
-        \end{tenkz}
-        $\quad\xrightarrow{\widehat{\mathcal S}}\quad$
-        \begin{tenkz}[cols=2, west=open, east=open, physical=updown]
-            \tn[skin=mpo]{\widehat{\cal K}} & \tn[skin=mpo]{\widehat{\cal K}}
-            \tnmark[form=enclosure, label pos=s]{(1,1) .. (1,2)}
-            {$\widehat{\cal K}^{[2]}$}
-        \end{tenkz}
-    \end{tenkzequation}
-    \caption{In the channel construction of
-        \cite[Appendix~C.2, lines~1821--1825]{Cirac2016MPDO_arXiv}, the
-        superscripts in $\widehat{\mathcal T}^2$ and $\widehat{\mathcal S}^2$
-        denote successive overlapping applications, and the enclosures
-        identify the two-site and four-site endpoints with one and two sites of
-        the blocked tensor.}
-    \label{fig:mpdo_blocked_rfp_channels}
-\end{figure}
+In the channel construction of
+\cite[Appendix~C.2, lines~1821--1825]{Cirac2016MPDO_arXiv}, the superscripts in
+$\widehat{\mathcal T}^2$ and $\widehat{\mathcal S}^2$ denote successive
+overlapping applications, and the two-site and four-site endpoints are one and
+two sites of the blocked tensor $\widehat{\mathcal K}^{[2]}$:
+\begin{tnmath}
+    \begin{align*}
+        \widehat{\mathcal T}^2 & : \quad \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (1,1)..(2,1) }
+        \xrightarrow{\ \widehat{\mathcal T}\ } \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} }
+        \xrightarrow{\ \widehat{\mathcal T}_{(12)3}\ } \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (1,1)..(2,1) \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (3,1)..(4,1) } \\
+        \widehat{\mathcal S}^2 & : \quad \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (1,1)..(2,1) \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (3,1)..(4,1) }
+        \xrightarrow{\ \widehat{\mathcal S}_{(123)4}\ } \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} & \widehat{\mathcal K} }
+        \xrightarrow{\ \widehat{\mathcal S}\ } \tn{ \widehat{\mathcal K} & \widehat{\mathcal K} \\ "$\widehat{\mathcal K}^{[2]}$" : brace, below \on (1,1)..(2,1) }
+    \end{align*}
+\end{tnmath}
 
 % **Local fix (zero-weight quotient):** this theorem uses the completed
 % zero-weight preparation through the two-step refinement identity. Documented
@@ -501,16 +457,18 @@
 \end{lemma}
 
 \begin{proof}\leanok
-    A word of length $|w|$ in the block-sum tensor is block diagonal. Its
-    $s$-th diagonal block is $\mu_s^{|w|}A_s^w$. On multiplying by an
-    arbitrary boundary matrix, only the diagonal boundary blocks contribute
-    to the trace, which gives the asserted sum before the gauge change.
-
-    Under the gauge $G$, the word $A^w$ is conjugated to $GA^wG^{-1}$.
-    Cyclicity of the trace moves the two gauge factors to the boundary and
-    replaces $X$ by $G^{-1}XG$. Combining these two identities proves the
-    formula. Since this conjugation depends only on $G$ and $X$, the
-    transformed boundary is the same at every word length.
+    Write $X_s=(G^{-1}XG)_{ss}$. The gauge matrices between two letters
+    cancel, and those at the ends of the word move to the boundary by
+    cyclicity of the trace. The matrix $G^{-1}XG$ does not depend on the word
+    length. A word of the block sum is block diagonal with blocks
+    $\mu_s^{|w|}A_s^w$, so that only the diagonal blocks $X_s$ contribute:
+    \begin{tnmath}
+        \begin{align*}
+            \tn[trace]{ B & \cdots & B & X }
+             & = \tn[trace]{ \bigoplus_s\mu_sA_s : mps, blue & \cdots & \bigoplus_s\mu_sA_s : mps, blue & G^{-1} & X & G } \\
+             & = \sum_s\mu_s^{|w|}\;\tn[trace]{ A_s & \cdots & A_s & X_s }
+        \end{align*}
+    \end{tnmath}
 \end{proof}
 
 \begin{lemma}[Absorbed-representative boundary decomposition]
@@ -599,12 +557,10 @@
     \end{align}
     Suppose also that, for every $s$ and every pair of virtual indices
     $\beta,\alpha$, the corresponding physical slice satisfies
-    \begin{align}
-        P_s\mathcal K_s[\beta,\alpha]
-         & =\mathcal K_s[\beta,\alpha]
-        =\mathcal K_s[\beta,\alpha]P_s .
-        \notag
-    \end{align}
+    \begin{tnmath}
+        \[ P_s\mathcal K_s[\beta,\alpha] = \mathcal K_s[\beta,\alpha] = \mathcal K_s[\beta,\alpha]P_s, \qquad\quad
+            \tn{ P_s \\ \mathcal K_s } = \tn{ \mathcal K_s } = \tn{ \mathcal K_s \\ P_s } \]
+    \end{tnmath}
     If every blocked representative $\mathcal K_s^{[2]}$ is a
     renormalization fixed point via trace-preserving completely positive maps,
     then $K^{[2]}$ is also such a renormalization fixed point.
@@ -837,7 +793,11 @@
     $P_N$, the second term vanishes and conjugation by $W_N^\dagger$ proves
     (\ref{eq:mpdo_sitewise_physical_recovery_inverse}). The closure identity
     follows because a sitewise physical change sends every $N$-site closure to
-    $W_N\mathcal K_N^A(X)W_N^\dagger$.
+    \begin{tnmath}
+        \[ \tn[trace]{ \widetilde A & \cdots & \widetilde A & X }
+            = \tn[trace]{ V & \cdots & V & \\ A & \cdots & A & X \\ V^\dagger & \cdots & V^\dagger & }
+            = W_N\mathcal K_N^A(X)W_N^\dagger \]
+    \end{tnmath}
 \end{proof}
 
 % **False source result:** CPSV16 Proposition C.15 asserts the two blocking
