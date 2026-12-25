@@ -94,35 +94,40 @@ noncomputable def dgAffineRefinementOutputBond (K : ℝ) (L q count r : ℕ) (γ
   let xiR := dgAffineRefinementTrimRadius K L q r γ δ
   count * ⌈(count : ℝ) / xiR ^ 2⌉₊
 
-private lemma dgReferenceLogBound_nonneg {K γ ε : ℝ} {L q r : ℕ}
-    (hK : 0 < K) (hq : 1 ≤ q) (hr : 1 ≤ r) (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
-    0 ≤ dgReferenceLogBound K L q r γ ε := by
+/-- `dgReferenceLogBound` is nondecreasing in the constant `K` and in the dimension `r`. Supporting
+ALVV, arXiv:1602.08828v2, Theorem 4.9 and `t:alg1`. -/
+theorem dgReferenceLogBound_mono {K1 K2 γ ε : ℝ} {L q r1 r2 : ℕ}
+    (hK1 : 0 < K1) (hK12 : K1 ≤ K2) (hq : 1 ≤ q) (hr1 : 1 ≤ r1) (hr12 : r1 ≤ r2)
+    (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    dgReferenceLogBound K1 L q r1 γ ε ≤ dgReferenceLogBound K2 L q r2 γ ε := by
   dsimp only [dgReferenceLogBound]
   have hg : 0 < min γ 1 := lt_min hγ zero_lt_one
   have hlogg : 0 ≤ Real.log (1 / min γ 1) :=
     Real.log_nonneg ((one_le_div hg).2 (min_le_right γ 1))
   have hlogq : 0 ≤ Real.log (q : ℝ) := Real.log_nonneg (by exact_mod_cast hq)
-  have hu : 0 ≤ 1 + Real.log (q : ℝ) + Real.log (1 / min γ 1) := by linarith only [hlogq, hlogg]
-  have hrR : (1 : ℝ) ≤ r := by exact_mod_cast hr
-  have hratio : 1 ≤ 32 * (r : ℝ) * ((L : ℝ) + 1) / ε :=
+  have hrR : (1 : ℝ) ≤ r1 := by exact_mod_cast hr1
+  have hratio : 1 ≤ 32 * (r1 : ℝ) * ((L : ℝ) + 1) / ε :=
     (one_le_div hε0).2 (by nlinarith only [hrR, Nat.cast_nonneg (α := ℝ) L, hε1])
-  have hb : 1 ≤ 16 + Real.log (1 / min γ 1) + Real.log (32 * (r : ℝ) * ((L : ℝ) + 1) / ε) := by
-    have := Real.log_nonneg hratio
-    linarith only [hlogg, this]
+  have hlogr := Real.log_nonneg hratio
+  have hK2 : 0 ≤ K2 := hK1.le.trans hK12
   have hlogb : 0 ≤ Real.log (16 + Real.log (1 / min γ 1) +
-      Real.log (32 * (r : ℝ) * ((L : ℝ) + 1) / ε)) := Real.log_nonneg hb
-  positivity
+      Real.log (32 * (r1 : ℝ) * ((L : ℝ) + 1) / ε)) :=
+    Real.log_nonneg (by linarith only [hlogg, hlogr])
+  have hu : 0 ≤ 1 + Real.log (q : ℝ) + Real.log (1 / min γ 1) := by linarith only [hlogq, hlogg]
+  have hb : 0 ≤ 16 + Real.log (1 / min γ 1) + Real.log (32 * (r2 : ℝ) * ((L : ℝ) + 1) / ε) := by
+    have : Real.log (32 * (r1 : ℝ) * ((L : ℝ) + 1) / ε) ≤
+        Real.log (32 * (r2 : ℝ) * ((L : ℝ) + 1) / ε) := by gcongr
+    linarith only [hlogg, hlogr, this]
+  gcongr
 
-private lemma dgReferenceLogBound_mono_K {K1 K2 γ ε : ℝ} {L q r : ℕ}
-    (hK1 : 0 < K1) (hK12 : K1 ≤ K2) (hq : 1 ≤ q) (hr : 1 ≤ r)
-    (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
-    dgReferenceLogBound K1 L q r γ ε ≤ dgReferenceLogBound K2 L q r γ ε := by
-  have hnn := dgReferenceLogBound_nonneg (L := L) hK1 hq hr hγ hε0 hε1
-  have hfac : dgReferenceLogBound K2 L q r γ ε =
-      (K2 / K1) * dgReferenceLogBound K1 L q r γ ε := by
-    simp only [dgReferenceLogBound, ← mul_assoc, div_mul_cancel₀ K2 hK1.ne']
-  rw [hfac]
-  exact le_mul_of_one_le_left hnn ((one_le_div hK1).2 hK12)
+/-- `dgReferenceBond` is nondecreasing in the dimension `r`: an upper bound of the dimension of the
+ground space may stand in its place. Supporting ALVV, arXiv:1602.08828v2, Theorem 4.9 and
+`t:alg1`. -/
+theorem dgReferenceBond_mono_dim {K γ ε : ℝ} {L q r1 r2 : ℕ} (hK : 0 < K) (hq : 1 ≤ q)
+    (hr1 : 1 ≤ r1) (hr12 : r1 ≤ r2) (hγ : 0 < γ) (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
+    dgReferenceBond K L q r1 γ ε ≤ dgReferenceBond K L q r2 γ ε :=
+  Nat.mul_le_mul (Nat.pow_le_pow_left hr12 2) (Nat.floor_mono (Real.exp_le_exp.mpr
+    (dgReferenceLogBound_mono hK le_rfl hq hr1 hr12 hγ hε0 hε1)))
 
 end ReferenceParameters
 
@@ -175,7 +180,7 @@ theorem exists_dg_isOpenMPS_reference_subspace_of_gap :
   replace hUMPS : ∀ v ∈ U, IsOpenMPS L q (r ^ 2 * B) (fun x ↦ v x) := by
     convert hUMPS using 0
   have hlogB' : Real.log (B : ℝ) ≤ dgReferenceLogBound K' L q r γ ε :=
-    hlogB.trans (dgReferenceLogBound_mono_K hK hKK' hq hr hγ hε0 hε1)
+    hlogB.trans (dgReferenceLogBound_mono hK hKK' hq hr le_rfl hγ hε0 hε1)
   have hB_le : B ≤ ⌊Real.exp (dgReferenceLogBound K' L q r γ ε)⌋₊ := by
     apply Nat.le_floor
     exact (Real.log_le_iff_le_exp (by exact_mod_cast (by omega : 0 < B))).mp hlogB'
@@ -231,7 +236,8 @@ private theorem dg_eps_trial_le {N mu delta' δ γ : ℝ} {L : ℕ}
 /-- **Step 3 affine filter-and-trim root refinement and Ritz extraction for a gapped ground space.**
 Instantiates `isCloseTo_fullIntervalFilterTrimIterate_affine` at `c₀ = 0`, `c₁ = γ / 2`,
 `etaLD = γ`, and `A = affineFilterScale L γ = 2 (L + γ + 1)` (yielding `M_amp = 1` and avoiding
-any `‖H‖ = 0` singularity). For every root subspace `S₀` with `dim S₀ ≤ count` that is
+any `‖H‖ = 0` singularity). The parameters depend on the dimension `r` of `G` only through an upper
+bound `rb ≥ r`. For every root subspace `S₀` with `dim S₀ ≤ count` that is
 `3 / 200`-close to `G`, the `τ`-step iterate `R` satisfies `dim R ≤ count`, `IsCloseTo δ' R G`,
 `dim G ≤ dim R`, and every orthonormal basis `ψ : Fin r → _` of the compressed Ritz subspace
 consists of open-MPS vectors of bond `≤ Bout` obeying simultaneous mutual `δ / 2`-closeness to `G`
@@ -250,13 +256,13 @@ theorem exists_dg_affine_filter_trim_ritz_output :
         let G := Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
           (minEigenvalue hRaw)
         let r := Module.finrank ℂ G
-        ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → δ < 1 →
+        ∀ (count : ℕ) (_hcount : 1 ≤ count) (δ : ℝ), 0 < δ → ∀ rb : ℕ, r ≤ rb →
         let delta' := dgStep3TargetCloseness δ γ L
         let A := affineFilterScale L γ
         let τ := ldAffineRefinementSteps L γ 0 (γ / 2) delta'
-        let Dref1 := dgAffineRefinementRefBond K' L q r γ δ
-        let xiR := dgAffineRefinementTrimRadius K' L q r γ δ
-        let Bout := dgAffineRefinementOutputBond K' L q count r γ δ
+        let Dref1 := dgAffineRefinementRefBond K' L q rb γ δ
+        let xiR := dgAffineRefinementTrimRadius K' L q rb γ δ
+        let Bout := dgAffineRefinementOutputBond K' L q count rb γ δ
         (0 < delta' ∧ delta' ≤ 1 / 2 ∧ 1 ≤ τ ∧
           ldAffineAmplificationBound L γ 0 (γ / 2) delta' = 1 ∧
           1 ≤ Dref1 ∧ 0 < xiR ∧ 1 ≤ Bout) ∧
@@ -280,15 +286,14 @@ theorem exists_dg_affine_filter_trim_ritz_output :
   classical
   obtain ⟨K, hK, href⟩ := exists_dg_isOpenMPS_reference_subspace_of_gap
   refine ⟨K, hK, ?_⟩
-  intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ hδ1
-    delta' A τ Dref1 xiR Bout
+  intro K' hKK' L q hq Φ h0 h1 γ hγ config hRaw hgap G r count hcount δ hδ
+    rb hrb delta' A τ Dref1 xiR Bout
   let : Nonempty (Fin L → Fin q) := config
   have hG_eq_half : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + γ / 2) = G := spectralSpanLE_add_half_gap_eq hRaw hγ hgap
   have hG_eq_zero : Submodule.spectralSpanLE hRaw.eigenvectorBasis hRaw.eigenvalues
       (minEigenvalue hRaw + 0) = G := by rw [add_zero]
-  have hd0 : 0 < delta' := lt_min (by norm_num) (div_pos (lt_min (by positivity) (by positivity))
-    (by positivity))
+  have hd0 : 0 < delta' := lt_min (by norm_num) (by positivity)
   have hd_half : delta' ≤ 1 / 2 := min_le_left _ _
   have hd1 : delta' < 1 := lt_of_le_of_lt hd_half (by norm_num)
   have hτ1 : 1 ≤ τ := le_max_left _ _
@@ -305,14 +310,15 @@ theorem exists_dg_affine_filter_trim_ritz_output :
     nlinarith only [hd1, hτR]
   have hζsq0 : 0 < ζ ^ 2 := sq_pos_of_pos hζ0
   have hζsq1 : ζ ^ 2 ≤ 1 := pow_le_one₀ hζ0.le hζ1.le
-  obtain ⟨hDref1, Uref, _, hUG, _, hUMPS⟩ :=
+  obtain ⟨hD, Uref, _, hUG, _, hUMPS⟩ :=
     href K' hKK' L q hq Φ h0 h1 γ hγ hgap (ζ ^ 2) hζsq0 hζsq1
-  replace hDref1 : 1 ≤ dgReferenceBond K' L q r γ (ζ ^ 2) := by convert hDref1 using 0
-  change 1 ≤ Dref1 at hDref1
-  replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q (dgReferenceBond K' L q r γ (ζ ^ 2))
-      (fun x ↦ v x) := by
-    convert hUMPS using 0
-  change ∀ v ∈ Uref, IsOpenMPS L q Dref1 (fun x ↦ v x) at hUMPS
+  replace hD : 1 ≤ dgReferenceBond K' L q r γ (ζ ^ 2) := by convert hD using 0
+  have hr1 : 1 ≤ r := Nat.pos_of_ne_zero fun h ↦ absurd hD (by simp [dgReferenceBond, h])
+  have hDle : dgReferenceBond K' L q r γ (ζ ^ 2) ≤ Dref1 :=
+    dgReferenceBond_mono_dim (hK.trans_le hKK') hq hr1 hrb hγ hζsq0 hζsq1
+  have hDref1 : 1 ≤ Dref1 := hD.trans hDle
+  replace hUMPS : ∀ v ∈ Uref, IsOpenMPS L q Dref1 (fun x ↦ v x) := fun v hv ↦
+    IsOpenMPS.mono (by convert hUMPS v hv using 0) hDle
   have hDRpos : (0 : ℝ) < Dref1 := by exact_mod_cast hDref1
   have hxiR0 : 0 < xiR := div_pos hζ0 (mul_pos hDRpos (Real.sqrt_pos.mpr (by positivity)))
   have hBout1 : 1 ≤ Bout := Nat.mul_pos hcount (Nat.one_le_ceil_iff.mpr

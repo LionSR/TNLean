@@ -360,7 +360,7 @@ theorem exists_ffAlgorithmProgram_valid_oracle_spec :
     valid_oracle_ff_tree_good hq hγ hbeta hbeta1 Φ h0 h1 Γ hΓ0 hΓ huniq hgap hDref
       ⟨Uref, hGU, hUG, hUMPS⟩ (ALVVQuery.isValidOracle_honestOracle L q)
   obtain ⟨⟨_, _, hτ1, _, _, hxiR0_raw, hBout1_raw⟩, hstep3⟩ :=
-    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap' count hcount1 δ hδ hδ1
+    hrefine K' hK2' L q (by omega) Φ h0 h1 γ hγ hgap' count hcount1 δ hδ _ le_rfl
   have hxiR0 : 0 < xiR := by simpa only [xiR, hdim1] using hxiR0_raw
   have hBout1 : 1 ≤ Bout := by simpa only [Bout, hdim1] using hBout1_raw
   have hff : ∃ Γ' : EuclideanSpace ℂ (Fin L → Fin q), Γ' ≠ 0 ∧

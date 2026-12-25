@@ -113,20 +113,19 @@ private theorem norm_trace_comp6_le {k₁ k₂ : ℕ}
 
 /-! ### Bulk energy density and half-ring energy `m → ∞` limits -/
 
-/-- For a unital block `A` inside a multi-block ground space with spectral gap `q < 1` on its
-transfer map, the bulk energy `2m Tr(σ W₁(1))` tracks the ground energy `E(2m)` to `o(1)`. -/
-theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
-    {D : Fin s → ℕ} {h : MPOTensor.ChainOperator d 2}
-    {B : ∀ x : Fin s, MPSTensor d (D x)} (x : Fin s) (hdim : D x = k)
-    (A : MPSTensor d k) (hAeq : A = cast (congrArg (MPSTensor d) hdim) (B x))
+/-- For a unital tensor `A` whose periodic vectors are ground vectors at the energies `E N`, with
+spectral gap `q < 1` on its transfer map, the bulk energy `2m Tr(σ W₁(1))` tracks the ground energy
+`E(2m)` to `o(1)`. -/
+theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d k : ℕ} [NeZero k]
+    {h : MPOTensor.ChainOperator d 2} (A : MPSTensor d k)
     (hAU : Kraus.IsUnital A) {σ : Matrix (Fin k) (Fin k) ℂ}
     (hσFix : Kraus.adjointMap A σ = σ) (hσTr : σ.trace = 1)
     {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1)
     (hDim : Module.finrank ℂ (Module.End.eigenspace (Kraus.mapLM A) 1) = 1)
     (hSpec : ∀ z ∈ spectrum ℂ (Kraus.mapLM A), z ≠ 1 → ‖z‖ ≤ q)
     (E : ℕ → ℝ) (hE : ∀ (N : ℕ) (_hN : 2 ≤ N), haveI : NeZero N := ⟨by omega⟩;
-      ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N) =
-        (blockPeriodicMpvMapES B N).range) :
+      mpvState A N ∈
+        ManyBody.groundSpace (Interaction.translationInvariant N h).hamiltonian (E N)) :
     let e : ℂ := (σ * bondTransfer A A 1 h 1).trace
     Tendsto (fun m : ℕ ↦ ((m + m : ℕ) : ℂ) * e - (E (m + m) : ℂ)) atTop (𝓝 0) := by
   intro e
@@ -186,16 +185,8 @@ theorem tendsto_two_mul_energyDensity_sub_groundEnergy {d s k : ℕ} [NeZero k]
     filter_upwards [eventually_ge_atTop 2] with m hm
     have : NeZero (m + m) := ⟨by omega⟩
     have hψmem : mpvState A (m + m) ∈ ManyBody.groundSpace
-        (Interaction.translationInvariant (m + m) h).hamiltonian (E (m + m)) := by
-      rw [hE (m + m) (by omega)]; refine ⟨EuclideanSpace.single x 1, ?_⟩
-      apply PiLp.ext; intro σ
-      change (blockPeriodicMpvMapES B (m + m) (EuclideanSpace.single x 1)) σ = mpv A σ
-      rw [blockPeriodicMpvMapES_apply]
-      simp only [EuclideanSpace.single, PiLp.single_apply, ite_mul, one_mul, zero_mul,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-      have hcastMpv : ∀ {n₁ n₂ : ℕ} (hd : n₁ = n₂) (T : MPSTensor d n₁),
-          mpv (cast (congrArg (MPSTensor d) hd) T) σ = mpv T σ := by rintro _ _ rfl _; rfl
-      rw [hAeq, hcastMpv hdim (B x)]
+        (Interaction.translationInvariant (m + m) h).hamiltonian (E (m + m)) :=
+      hE (m + m) (by omega)
     have hHeig := ManyBody.mem_groundSpace_iff.mp hψmem
     have hHval : (E (m + m) : ℂ) * ⟪mpvState A (m + m), mpvState A (m + m)⟫_ℂ =
         ((m + m : ℕ) : ℂ) * LinearMap.trace ℂ _
