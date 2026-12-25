@@ -32,10 +32,11 @@ open scoped ComplexOrder
 
 /-- The character of a representation of a finite group at the inverse of an element is the complex
 conjugate: the representation is unitary for an averaged scalar product. -/
-theorem Representation.star_character {G W : Type*} [Group G] [Fintype G] [AddCommGroup W]
+theorem Representation.star_character {G W : Type*} [Group G] [Finite G] [AddCommGroup W]
     [Module ℂ W] [FiniteDimensional ℂ W] (ρ : Representation ℂ G W) (g : G) :
     star (ρ.character g) = ρ.character g⁻¹ := by
   classical
+  have := Fintype.ofFinite G
   let b := Module.finBasis ℂ W
   let M (g : G) := LinearMap.toMatrix b b (ρ g)
   have hM (g h : G) : M (g * h) = M g * M h := by

@@ -33,8 +33,8 @@ namespace TNLean
 
 variable {D : ℕ}
 
-/-- The tensor power `X^{⊗ mD}` with the factor `(det X)^{-m}`, as a homomorphism from the projective
-linear group. -/
+/-- The tensor power `X^{⊗ mD}` with the factor `(det X)^{-m}`, as a homomorphism from the
+projective linear group. -/
 noncomputable def projectiveTensorPower (D m : ℕ) : ProjGenLinGroup (Fin D) ℂ →*
     Matrix (Fin (m * D) → Fin D) (Fin (m * D) → Fin D) ℂ :=
   QuotientGroup.lift _
@@ -53,9 +53,9 @@ noncomputable def projectiveTensorPower (D m : ℕ) : ProjGenLinGroup (Fin D) �
         Fintype.card_fin, Fintype.card_fin, smul_smul, inv_pow, ← pow_mul, mul_comm D m,
         inv_mul_cancel₀ (pow_ne_zero _ u.ne_zero), one_smul]
 
-/-- The value on the class of `X` is a multiple of the action of `X` on a bundle of `m D` bonds. For a
-homomorphism `P : G →* PGL(D, ℂ)` the composition with `projectiveTensorPower D m` is thus a linear
-representation that represents the action of `P` on the bundle.
+/-- The value on the class of `X` is a multiple of the action of `X` on a bundle of `m D` bonds.
+For a homomorphism `P : G →* PGL(D, ℂ)` the composition with `projectiveTensorPower D m` is thus a
+linear representation that represents the action of `P` on the bundle.
 Source: CPGSV21, line 1443. -/
 theorem projectiveTensorPower_mk (m : ℕ) (X : GL (Fin D) ℂ) :
     projectiveTensorPower D m (ProjGenLinGroup.mk X) =

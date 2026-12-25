@@ -111,7 +111,7 @@ theorem exists_mpv_diagonal_iff (hN : N ≠ 0) (ψ : Cfg d N → ℂ) :
     exact Finset.sum_congr rfl fun e _ ↦ Equiv.prod_comp π fun j ↦ a (σ j) e
   · intro hψ
     obtain ⟨n, c, g, hg⟩ := Submodule.mem_span_set'.mp (mem_span_of_perm hψ)
-    choose x hx using fun e ↦ (g e).2
+    choose x hx using fun e ↦ (g e).property
     obtain ⟨a, ha⟩ := exists_mpv_diagonal_eq hN c x
     refine ⟨n, a, fun σ ↦ ?_⟩
     rw [ha, ← hg, Finset.sum_apply]
