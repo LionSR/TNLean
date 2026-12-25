@@ -410,10 +410,9 @@ every word $w$. Write
 
 \begin{theorem}[All reduction pairs onto one block]
     \label{thm:asym_pair_one_block_unique}
-    \lean{MPTensor.IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos,
-        MultiBlockExamples.SharpnessOneBlock.exists_length_eq_and_not_exists_evalWord_mul_eq_smul}
+    \lean{MPTensor.IsReduction.exists_ne_zero_mul_evalWord_eq_smul_and_evalWord_mul_eq_inv_smul_of_sameMPV₂Pos}
     \leanok
-    \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,lem:asym_example_sharp_bound}
+    \uses{thm:asym_pair_one_block,lem:asym_pair_transpose,cor:asym_uniq_one_block}
     Let $C$ be admissible, let $B$ and $C$ have the same periodic vectors at
     every positive length, and let $(P,E)$ and $(P',E')$ be reduction pairs
     from $B$ to $C$. Then there is $\mu\neq0$ with
@@ -423,11 +422,8 @@ every word $w$. Write
     \end{align}
     for every word $w$ of length at least $D-c$. This extends
     Lemma~\ref{cor:asym_uniq_one_block} from the pairs of two compressions to
-    arbitrary reduction pairs. The length cannot be lowered in the second
-    identity either: for every $z\geq1$ the transpose of the tensor of
-    Lemma~\ref{lem:asym_example_sharp_bound}, for which $D-c=z$, has two such
-    pairs, with embeddings $E$ and $E'$, for which $B^wE'$ is not a multiple of
-    $B^wE$ at the word of length $z-1$.
+    arbitrary reduction pairs. By the same lemma the length cannot be lowered
+    in either identity.
 \end{theorem}
 
 \begin{proof}
@@ -446,6 +442,5 @@ every word $w$. Write
     Applied to the transposed tensors, it gives $B^wE'=\mu'B^wE$. A word $u$ of
     length $D-c$ with $C^u\neq0$ satisfies
     $C^u=P'B^uE'=\mu\mu'PB^uE=\mu\mu'C^u$, so $\mu\neq0$ and
-    $\mu'=\mu^{-1}$. The example is the transpose of the one that shows
-    sharpness of the first identity in Lemma~\ref{cor:asym_uniq_one_block}.
+    $\mu'=\mu^{-1}$.
 \end{proof}

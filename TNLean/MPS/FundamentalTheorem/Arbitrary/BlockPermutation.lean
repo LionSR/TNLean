@@ -335,8 +335,10 @@ theorem dim_eq_and_isGaugeRelated_of_sameMPV₂Pos_of_isNormalTensor [Fintype α
       (toTensorFromBlocks (fun k => (μ' k : ℂ)) blocks') := by
   have hrel := isGaugeRelated_toTensorFromBlocks_of_sameMPV₂Pos
     (fun k => Complex.ofReal_ne_zero.2 (hμ k).ne') (fun k => Complex.ofReal_ne_zero.2 (hμ' k).ne')
-    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal k).1 (hnormal k).2)
-    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal' k).1 (hnormal' k).2) h
+    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal k).no_invariant_proj
+      (hnormal k).spectral_radius_one)
+    (fun k => .of_isIrreducibleFamily_of_spectralRadius_eq_one (hnormal' k).no_invariant_proj
+      (hnormal' k).spectral_radius_one) h
   exact ⟨hrel.dim_eq, hrel⟩
 
 end MPSTensor
