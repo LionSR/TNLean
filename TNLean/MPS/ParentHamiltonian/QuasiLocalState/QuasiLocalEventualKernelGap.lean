@@ -77,14 +77,14 @@ theorem exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
       (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ j : Fin b, ∀ {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → observableInsertionExpectation (A j) (ρ j) X = 0 →
+      observableInsertionExpectation (A j) (ρ j) X = 0 →
         γ * (observableInsertionExpectation (A j) (ρ j) (Xᴴ * X)).re ≤
           (observableInsertionExpectation (A j) (ρ j) (localCommutatorObservable h X)).re := by
   obtain ⟨γ, hγ, hgap⟩ := exists_hamiltonian_chainTranslates_gap_of_eventual_kernel
     μ A hμ (fun j ↦ isNormal_of_hasComplementaryFixedPointGap_with_posDef (hP j) (hρ j))
     hDistinct h hh hker
   refine ⟨γ, hγ, hgap, ?_⟩
-  intro j k X _ hcenter
+  intro j k X hcenter
   let N (n : ℕ) := (n + (R - 1) + k) + (R - 1 + n)
   have hN : Tendsto N atTop atTop :=
     tendsto_atTop_mono (fun n => by dsimp [N]; omega) tendsto_id
@@ -118,7 +118,7 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel [Nonem
       (∀ N : ℕ, HasGapAboveKernel (chainTranslates R N h).hamiltonian γ) ∧
       ∀ (j : Fin b) (a : ℤ) {k : ℕ}
       (X : Matrix (Fin k → α) (Fin k → α) ℂ),
-      0 < k → ω j (quasiLocalIntervalObservable α a k X) = 0 →
+      ω j (quasiLocalIntervalObservable α a k X) = 0 →
         γ * (ω j (star (quasiLocalIntervalObservable α a k X) *
           quasiLocalIntervalObservable α a k X)).re ≤
         (ω j (quasiLocalIntervalObservable α (a - ((R - 1 : ℕ) : ℤ))
@@ -127,12 +127,12 @@ theorem exists_pos_multiblock_quasiLocalCommutator_gap_of_eventual_kernel [Nonem
   obtain ⟨γ, hγ, hfinite, hgap⟩ := exists_pos_multiblock_localCommutator_gap_of_eventual_kernel
     μ A hμ ρ hP hρ hDistinct hR h hh hker
   refine ⟨γ, hγ, hfinite, ?_⟩
-  intro j a k X hk hcenter
+  intro j a k X hcenter
   rw [quasiLocalExpectation_quasiLocalIntervalObservable] at hcenter
   rw [← map_star (quasiLocalIntervalObservable α a k) X, ← map_mul,
     quasiLocalExpectation_quasiLocalIntervalObservable,
     quasiLocalExpectation_quasiLocalIntervalObservable]
-  exact hgap j X hk hcenter
+  exact hgap j X hcenter
 
 end MPSTensor
 

@@ -96,7 +96,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         MPSTensor.quasiLocalState_groundSpaceProjection_eq_one_of_contained_interval}
     \leanok
     Let $A$ be any MPS tensor. Let $P_A(I)$ be the projection onto its
-    open-boundary MPS space on a finite nonempty interval $I$.
+    open-boundary MPS space on a finite interval $I$.
     If $I\subseteq J$, the projection $P_A(I)$, extended by the identity
     outside $I$, fixes $P_A(J)$. Consequently, every positive normalized
     quasi-local state $\varphi$ with $\varphi(P_A(J))=1$ satisfies
@@ -453,7 +453,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:blocked_interaction_window}
     \lean{MPSTensor.placeAlong_chainWindow_blocking_reindex}
     \leanok
-    Let $d,L,K>0$, let $b+K\leq N$, and let $h$ be any operator on
+    Let $b+K\leq N$, and let $h$ be any operator on
     $K$ blocked sites. Write $W_{N,b}(h)$ for its nonwrapping placement
     starting at $b$, and $\mathcal R_{N,L}$ for decoding both matrix indices.
     Then
@@ -476,7 +476,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:blocked_open_interaction_sum}
     \lean{MPSTensor.hamiltonian_chainTranslates_blocking_reindex}
     \leanok
-    For $d,L,K>0$ and every $N\geq0$, write $H_h(N)$ for the open sum
+    For $K>0$ and every $N\geq0$, write $H_h(N)$ for the open sum
     of the range-$K$ interaction $h$ on the blocked chain. Then
     \begin{align}
         \mathcal R_{N,L}\bigl(H_h(N)\bigr)
@@ -496,7 +496,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:aligned_positive_window_sum}
     \lean{MPSTensor.sum_aligned_placeAlong_chainWindow_le_hamiltonian_chainTranslates}
     \leanok
-    Let $d\geq0$, $K,L>0$, and let $Y\geq0$ be an operator on $KL$
+    Let $K,L>0$, and let $Y\geq0$ be an operator on $KL$
     original sites. For every $N\geq0$,
     \begin{align}
         \sum_{\substack{b\geq0 \\b+K\leq N}}W_{NL,bL}(Y)
@@ -630,7 +630,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \lean{MPSTensor.blockedInteractionMatrix_posSemidef}
     \leanok
     \uses{def:blocked_interaction_matrix}
-    If $R>0$ and $h\geq0$, then $h_B\geq0$, including when $KL<R$.
+    If $h\geq0$, then $h_B\geq0$, including when $KL<R$.
 \end{lemma}
 \begin{proof}\leanok
     \uses{def:finite_open_interaction_matrix,lem:open_local_interaction_sum_properties}
@@ -643,7 +643,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:blocked_interaction_expansion}
     \lean{MPSTensor.hamiltonian_chainTranslates_blockedInteractionMatrix_reindex}
     \leanok
-    Let $d,L,R,K>0$, $R\leq KL$, and $N\geq K$. If $h_B$ is the grouped
+    Let $L,R,K>0$, $R\leq KL$, and $N\geq K$. If $h_B$ is the grouped
     interaction, then
     \begin{align}
         \mathcal R_{N,L}\bigl(H_{h_B}(N)\bigr)
@@ -668,7 +668,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
         MPSTensor.ker_toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_reindex,
         MPSTensor.ker_toEuclideanLin_hamiltonian_chainTranslates_blockedInteractionMatrix_map}
     \leanok
-    Let $d,L,R,K>0$, $h\geq0$, $N\geq K$, and $R+L\leq KL+1$.
+    Let $L>0$, $h\geq0$, $N\geq K$, and $R+L\leq KL+1$.
     Then
     \begin{align}
         H_h(NL)\leq\mathcal R_{N,L}\bigl(H_{h_B}(N)\bigr)
@@ -793,10 +793,10 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:blocked_finite_gap_transfer}
     \lean{MPSTensor.hamiltonian_chainTranslates_gap_of_blocked_gap}
     \leanok
-    Let $d,L>0$, $N\geq K$, $R+L\leq KL+1$, and $h\geq0$.
+    Let $L>0$, $N\geq K$, $R+L\leq KL+1$, and $h\geq0$.
     Let $\widehat h$ be the interaction obtained by regrouping $H_h(KL)$.
     If every nonzero eigenvalue of $H_{\widehat h}(N)$ is at least
-    $\gamma>0$, then every nonzero eigenvalue of $H_h(NL)$ is at least
+    $\gamma\in\mathbb R$, then every nonzero eigenvalue of $H_h(NL)$ is at least
     $\gamma/(KL+1-R)$.
     This is a finite-volume consequence of
     \cite[Section~3, equations~(3.12)--(3.14)]{Nachtergaele1996Spectral}.
@@ -813,7 +813,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:blocked_primitive_aligned_uniform_gap}
     \lean{MPSTensor.exists_aligned_hamiltonian_chainTranslates_gap_of_blocked_primitive_family}
     \leanok
-    Let $d,L>0$. Suppose $A^{[L]}$ has an exact joint-space presentation
+    Let $L>0$. Suppose $A^{[L]}$ has an exact joint-space presentation
     at every length by inequivalent primitive tensors of positive bond
     dimensions, with faithful invariant matrices and nonzero weights.
     Let $h\geq0$ have range $R$ and eventual original kernel $G_A(n)$. If
@@ -1006,7 +1006,7 @@ described in \cite{gap:nachtergaele96_infinite_volume_ground_projection}.
     \label{thm:local_commutator_energy_representation}
     \lean{MPSTensor.localCommutatorObservable_eq_of_quasiLocalIntervalObservable_eq}
     \leanok
-    Let $h$ have positive range $R$, and let $X,Y$ be observables on positive-length
+    Let $h$ have positive range $R$, and let $X,Y$ be observables on finite
     intervals with the same image in the quasi-local algebra. The images of their
     stabilized local commutator energies $X^*[H,X]$ and $Y^*[H,Y]$ are equal.
 \end{lemma}
