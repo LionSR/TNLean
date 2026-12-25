@@ -940,27 +940,23 @@ and its error extend to blocks of any lengths.
     \cite[Lemma~1$'$(i), eq.~(S11)]{Malz2024Preparation}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:ldp_unequal_absolute_trace_second_order,thm:ldp_positive_part_overlap_second_order,thm:ldp_approximation_error_normal,lem:ldp_block_isometry_state_overlap}
+    \uses{thm:ldp_unequal_absolute_trace_second_order,thm:ldp_positive_part_overlap_second_order,thm:ldp_approximation_error_normal,lem:ldp_block_isometry_state_overlap,thm:ldp_normalization_triangle}
     Put $v=\phi_N(A)$, $c_N=\lVert v\rVert$ and
     $a=\langle\psi_{\ell,\omega},v\rangle$.
     The block isometries give $\lVert\psi_{\ell,\omega}\rVert=1$ and
     $a=\Tr(\tau_{\ell_0}\cdots\tau_{\ell_{M-1}})$.
-    As in Lemma~\ref{thm:ldp_approximation_error_normal}, once
-    $c_N^2\ge1/2$, normalization gives
-    $\varepsilon\le2(c_N^2-|a|^2)$.
-    Write $u=Me^{-2\gamma q/\xi}$.
+    Write $u=Me^{-2\gamma q/\xi}$. Since $\varepsilon\le1$, it suffices to
+    treat the case in which a fixed large multiple of $u$ is below one.
     If $M\ge2$, Lemma~\ref{thm:ldp_unequal_absolute_trace_second_order}
-    bounds $1-|a|$ by $Cu e^{Cu}$ in the small-error regime. The transfer
+    bounds $|1-|a||$ by $C_1u e^{C_1u}\le C_1e\,u$. The transfer
     gap gives $|c_N^2-1|\le K e^{-\gamma N/\xi}$; since
-    $N\ge Mq\ge2q$, this is at most $K e^{-2\gamma q/\xi}$.
-    If $M=1$, Lemma~\ref{thm:ldp_positive_part_overlap_second_order}
-    bounds $c_N^2-|a|^2$ directly by $K e^{-2\gamma N/\xi}$, hence by
-    $K e^{-2\gamma q/\xi}$.
-    The first-order normalization estimate also yields $c_N^2\ge1/2$
-    when a sufficiently large fixed multiple of $u$ is below one.
-    The remaining regime is covered by $\varepsilon\le1$.
-    Finally $Cu e^{Cu}\le Ce^C u$ for $u\le1$, giving the assertion
-    after increasing the constant.
+    $N\ge Mq\ge2q$, this is at most $Ku$. Hence
+    $\varepsilon\le(C_1e+K)u$ by Lemma~\ref{thm:ldp_normalization_triangle}.
+    If $M=1$, the transfer gap gives $c_N^2\ge1/2$ for small $u$, and then
+    $\varepsilon\le2(c_N^2-|a|^2)$ as in
+    Lemma~\ref{thm:ldp_approximation_error_normal};
+    Lemma~\ref{thm:ldp_positive_part_overlap_second_order}
+    bounds $c_N^2-|a|^2$ by $K' e^{-2\gamma N/\xi}\le K'u$.
 \end{proof}
 
 \begin{lemma}[A positive rate for unequal-block preparations]
