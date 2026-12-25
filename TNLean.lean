@@ -980,6 +980,7 @@ public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClassGrouping
 public import TNLean.MPS.FundamentalTheorem.Periodic.PhaseClasses
 public import TNLean.MPS.FundamentalTheorem.Periodic.Proportional
 public import TNLean.MPS.FundamentalTheorem.Periodic.RepeatedBlocks
+public import TNLean.MPS.FundamentalTheorem.Periodic.TwoSiteUnitCell
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.GSNNCHOrthogonalSectors
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportBondTransport
 public import TNLean.MPS.FundamentalTheorem.PhysicalSupport.PhysicalSupportProductTransport
