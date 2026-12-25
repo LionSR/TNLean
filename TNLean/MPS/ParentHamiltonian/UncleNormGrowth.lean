@@ -130,7 +130,7 @@ omit [DecidableEq α] in
 quadratic upper and lower bounds on the squared norm of the source
 trial. The following generic theorem derives this positivity without
 assuming it. Source: arXiv:1210.6613, Lemma lowenergystates, first assertion. -/
-theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
+theorem uncleTwoWallTrialSource_eventual_norm_bounds
     (A : MPTensor α (Fin a)) (B : MPTensor α (Fin b))
     (R : α → Matrix (Fin a) (Fin b) ℂ)
     (L : α → Matrix (Fin b) (Fin a) ℂ)
@@ -140,7 +140,6 @@ theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
     (ρB : Matrix (Fin b) (Fin b) ℂ) (hρB : ρB.PosDef) (htrB : Matrix.trace ρB = 1)
     (hFA : Kraus.adjointMap A ρA = ρA) (hFB : Kraus.adjointMap B ρB = ρB)
     (hAB : Kraus.mixedMapSpectralRadius A B < 1)
-    (hBA : Kraus.mixedMapSpectralRadius B A < 1)
     (hκ : 0 < (uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re) :
     ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ N : ℕ in atTop,
       c * ((N + 1 : ℕ) : ℝ) ^ 2 ≤
@@ -151,7 +150,7 @@ theorem uncleTwoWallTrialSource_eventual_norm_bounds [NeZero a] [NeZero b]
   classical
   let κ := (uncleWallNormSlope A B R ρA * uncleWallNormSlope B A L ρB).re
   have hlim := uncleTwoWallTrialSource_normalized_norm_sq_tendsto
-    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA
+    A B R L hIA hIB hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB hAB
   refine ⟨κ / 2, κ + 1, by dsimp [κ]; linarith, by dsimp [κ]; linarith, ?_⟩
   have hlow := hlim.eventually (eventually_gt_nhds (show κ / 2 < κ by dsimp [κ]; linarith))
   have hupp := hlim.eventually (eventually_lt_nhds (show κ < κ + 1 by linarith))
@@ -188,17 +187,15 @@ theorem uncleTwoWallTrialSource_ae_quadratic_norm_growth
   obtain ⟨hIA, hIB⟩ := uncleBoundaryLetter_isInjective_diagonal_blocks A B R₀ L₀ hPert
   have hAB := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
     A B R₀ L₀ hPert hUA hUB ρA hρA ρB hρB hFA hFB
-  have hBA := uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
-    A B R₀ L₀ hPert hUA hUB ρA hρA ρB hρB hFA hFB
   have hae := uncleWallNormSlope_pair_ae_pos A B R₀ L₀ hPert
-    ρA hρA ρB hρB hFA hFB hUA hUB hAB hBA μ
+    ρA hρA ρB hρB hFA hFB hUA hUB μ
   filter_upwards [hae] with P hP
   have hκ : 0 < (uncleWallNormSlope A B P.1 ρA * uncleWallNormSlope B A P.2 ρB).re := by
     rw [Complex.mul_re, ← (Complex.pos_iff.mp hP.1).2, ← (Complex.pos_iff.mp hP.2).2,
       mul_zero, sub_zero]
     exact mul_pos (Complex.pos_iff.mp hP.1).1 (Complex.pos_iff.mp hP.2).1
   exact uncleTwoWallTrialSource_eventual_norm_bounds A B P.1 P.2 hIA hIB hUA hUB
-    ρA hρA htrA ρB hρB htrB hFA hFB hAB hBA hκ
+    ρA hρA htrA ρB hρB htrB hFA hFB hAB hκ
 
 end MPSTensor
 
@@ -364,8 +361,6 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
     have : NeZero b := Matrix.neZero_of_trace_eq_one htrB
     have hAB := uncleBoundaryLetter_mixedMapSpectralRadius_lt_one
       A B R₀ L₀ hPert₀ hUA hUB ρA hρA ρB hρB hFA hFB
-    have hBA := uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one
-      A B R₀ L₀ hPert₀ hUA hUB ρA hρA ρB hρB hFA hFB
     have hGram := uncleGroundGram_tendsto
       A B R₀ L₀ hPert₀ hUA hUB ρA hρA htrA ρB hρB htrB hFA hFB
     have hNorm := uncleTwoWallTrialSource_ae_quadratic_norm_growth
@@ -380,7 +375,7 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
         c * ((N + 1 : ℕ) : ℝ) ^ 2 ≤ ‖v N‖ ^ 2 :=
       hBounds.mono fun _ hN ↦ hN.1
     have hSpan := uncleTwoWallTrialSource_span_projection_tendsto_zero
-      A B P.1 P.2 hUA hUB hGram hAB hBA
+      A B P.1 P.2 hUA hUB hGram hAB
     have hProjection : Tendsto (fun N : ℕ ↦
         ‖(LinearMap.ker (Matrix.toEuclideanLin (translationInvariant (6 * N + 1)
             (uncleInteraction A B P.1 P.2)).hamiltonian)).starProjection (v N)‖ ^ 2) atTop
@@ -396,7 +391,7 @@ theorem hamiltonian_uncleInteraction_ae_eventually_exists_pos_eigenvalue_lt
         rfl
       rw [key _ _ hK]
     obtain ⟨CE, hCE, hEnergy⟩ := re_inner_hamiltonian_uncleInteraction_trial_le_mul
-      A B P.1 P.2 hUA hUB ρA hρA ρB hρB hFA hFB hAB hBA
+      A B P.1 P.2 hUA hUB ρA hρA ρB hρB hFA hFB hAB
     apply eventually_exists_pos_eigenvalue_hamiltonian_uncleInteraction_lt_of_trial_bounds
       A B P.1 P.2 v c hc hNormLower hProjection
     exact ⟨CE, hCE, (eventually_gt_atTop 0).mono fun N hN ↦ hEnergy N hN⟩

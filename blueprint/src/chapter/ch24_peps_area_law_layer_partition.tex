@@ -5,8 +5,7 @@ The nested neighborhoods $N_k$ define the half-open layers
 $D_k=N_{k+1}\setminus N_k$, which partition $\mathbb R^2\setminus N_{k_0}$
 before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
 
-% Source: 10-geometry.tex, lines 154--181. All disjointness statements
-% concern the half-open sets, not their closures.
+% Source: 10-geometry.tex, lines 154--181.
 
 \begin{lemma}[Fine cells lie in their layer]
     \label{thm:area_law_fine_cell_containment}
@@ -42,7 +41,7 @@ before closures are taken; see \cite[Section~11]{OpenAI2026AreaLaw}.
     \lean{ManyBody.dyadicNeighborhood_disjoint_later_layer}
     \leanok
     \uses{def:area_law_dyadic_layers}
-    Under the same hypotheses, for every initial layer index $k_0$ and every
+    For any origin $o$, finite endpoint set $Z$, integer $C_0\ge0$, initial layer index $k_0$, and
     $k\ge k_0$, the neighborhood $N_{k_0}$ is disjoint from $D_k$.
 \end{lemma}
 \begin{proof}\leanok

@@ -138,7 +138,7 @@ Source: AKLV, arXiv:1301.1162v1, lines 1503--1517, restricted to a fixed
 positive lower bound for the gap. -/
 theorem exists_aklv_fixed_gap_physical_per_cut_approximation :
     ∃ A C : ℝ, 1 ≤ A ∧ 0 < C ∧
-      ∀ (g₀ : ℝ), 0 < g₀ → g₀ ≤ 1 →
+      ∀ (g₀ : ℝ), 0 < g₀ →
       ∀ (L q : ℕ)
         (Φ : ManyBody.BondInteraction L q)
         (mu g : ℝ) (Ω : EuclideanSpace ℂ (Fin L → Fin q)),
@@ -146,7 +146,7 @@ theorem exists_aklv_fixed_gap_physical_per_cut_approximation :
       Φ.hamiltonian *ᵥ WithLp.ofLp Ω = (mu : ℂ) • WithLp.ofLp Ω →
       (Φ.hamiltonian - (mu : ℂ) • 1 - (g : ℂ) •
         (1 - vecMulVec (WithLp.ofLp Ω) (star (WithLp.ofLp Ω)))).PosSemidef →
-      0 < g → g₀ ≤ g → mu + g ∈ spectrum ℝ Φ.hamiltonian →
+      g₀ ≤ g → mu + g ∈ spectrum ℝ Φ.hamiltonian →
       ∀ rho : ℝ, 0 < rho → rho ≤ 1 →
       let u := 1 + Real.log (q : ℝ) + Real.log (1 / g)
       let z := aklvAccuracyLog rho
@@ -161,11 +161,12 @@ theorem exists_aklv_fixed_gap_physical_per_cut_approximation :
         (y = Ω ∨ IsAKLVAccuracyFilteredOutput k s0 Φ g rho Ω y) := by
   obtain ⟨A, C, hA, hC, hphysical⟩ := exists_aklv_sharp_physical_per_cut_approximation
   refine ⟨A, C, hA, hC, ?_⟩
-  intro g₀ hg₀ hg₀one L q Φ mu g Ω h0 h1 hΩ hground hgap hg hg₀g hexcited
+  intro g₀ hg₀ L q Φ mu g Ω h0 h1 hΩ hground hgap hg₀g hexcited
     rho hrho hrho1 u z s0 C₀
+  have hg : 0 < g := hg₀.trans_le hg₀g
   obtain ⟨hq, hg1, _hfourth, hlog, hcut⟩ :=
     hphysical L q Φ mu g Ω h0 h1 hΩ hground hgap hg hexcited rho hrho hrho1
-  have hcubic := aklv_cubic_cost_of_fixed_gap hg₀ hg₀one hg₀g hg hg1 q hq
+  have hcubic := aklv_cubic_cost_of_fixed_gap hg₀ hg₀g hg1 q hq
   change u ^ 3 / g ≤ C₀ * Real.log (q : ℝ) ^ 3 / g at hcubic
   have hz : 0 ≤ z := (aklvAccuracyLog_bounds hrho hrho1).1.trans' (by norm_num)
   have hcoef : 0 ≤ 11 * C := by positivity

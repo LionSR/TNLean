@@ -499,7 +499,7 @@ open ManyBody (IsGapped groundSpace)
 
 namespace TNLean.MPS.AreaLaw.Hastings
 
-/-- **Eq. `relent` of Hastings' area law.** Let `R` be a range. There is a constant `K ≥ 0`,
+/-- **Eq. `relent` of Hastings' area law.** Let `R` be a range. There is a constant `K ≥ 1`,
 depending only on `R`, with the following property. Let `h` be a chain Hamiltonian of range `R`
 and term norm at most `J ≥ 0` with a gapped ground state `Ω` and gap `ΔE > 0`, let
 `ζ = lemmaOneEndpointLength R J ΔE`, `ξ' = 6ζ` and `C₁ = K ζ³`, and let `c` be a cut and `l` a
@@ -514,7 +514,7 @@ For local dimension `q = 1` the window condition never holds, since the entropy 
 Hastings, arXiv:0705.2024v4, `law16.tex`, eq. `relent` (lines 234–242), proved at
 lines 413–503, with the constants of the module docstring. -/
 theorem exists_relent_of_isGapped (R : ℕ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
+    ∃ K : ℝ, 1 ≤ K ∧ ∀ {J ΔE : ℝ}, 0 ≤ J → 0 < ΔE →
       ∀ {L q : ℕ} [NeZero q] (h : ChainInteraction L q R) (_ : ∀ X, (h.term X).IsHermitian)
           (_ : ∀ X, ‖h.term X‖ ≤ J) {E₀ : ℝ}
       {Ω : EuclideanSpace ℂ (Fin L → Fin q)}, ‖Ω‖ = 1 → IsGapped h.hamiltonian E₀ ΔE →

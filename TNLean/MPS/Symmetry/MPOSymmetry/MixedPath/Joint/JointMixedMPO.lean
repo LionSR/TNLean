@@ -603,8 +603,7 @@ private theorem jointMixedMPO_fusion_01 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₀ WF₀ VA₀ WA₀ VF₁ WF₁ VA₁ WA₁
-    hF₀ hA₀ hF₁ hA₁ hSpan₀.isInjective_one
-    hSpan₁.isInjective_one hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
+    hF₀ hA₀ hF₁ hA₁ hD₀ hD₁ one_pos one_pos hSpan₀ hSpan₁
     a b x y hL p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢
@@ -635,8 +634,7 @@ private theorem jointMixedMPO_fusion_10 (a b : Fin r) (x y : Fin s)
       Matrix.fromBlocks_apply₂₂, Matrix.zero_apply, Matrix.mul_zero, Matrix.zero_mul, zero_mul,
       mul_zero, Finset.sum_const_zero, Matrix.of_apply]
   have hcross := blockCrossEndpoint_fusion_entry VF₁ WF₁ VA₁ WA₁ VF₀ WF₀ VA₀ WA₀
-    hF₁ hA₁ hF₀ hA₀ hSpan₁.isInjective_one
-    hSpan₀.isInjective_one hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
+    hF₁ hA₁ hF₀ hA₀ hD₁ hD₀ one_pos one_pos hSpan₁ hSpan₀
     a b x y hL.symm p₁ q₁ p₂ q₂ α β γ δ
   simp only [Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum, Fintype.sum_sigma,
     Fintype.sum_prod_type] at hcross ⊢

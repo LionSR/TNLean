@@ -651,7 +651,7 @@ tensors.
     \lean{Kraus.HasComplementaryFixedPointGap.fnwTransfer_hasEigenvalue_of_remainder}
     \leanok
     \uses{def:primitive_mps,def:fnw_transfer_map,def:fnw_limit_map}
-    Let $A$ be primitive with nonzero bond dimension and fixed point $\rho$.
+    Let $A$ be primitive with fixed point $\rho$.
     Write $E=E_{\mathrm{FNW},A}$ for its observable transfer map and
     $P=E_\infty^\rho$ for its stationary projection. Every nonzero
     eigenvalue of $E-P$ is an eigenvalue of $E$.
@@ -1149,8 +1149,8 @@ tensors.
         MPSTensor.exists_hamiltonian_parentChainInteraction_gap_of_isNBlkInjective}
     \leanok
     \uses{def:open_parent_hamiltonian_es,def:blockwise_product_word_span}
-    Let $A^0,\ldots,A^{r-1}$ have positive bond dimensions and common
-    physical dimension $d\geq1$. Suppose that their simultaneous
+    Let $A^0,\ldots,A^{r-1}$ have positive bond dimensions and a common
+    physical dimension. Suppose that their simultaneous
     length-$S$ word tuples span the product matrix algebra, where $S>0$.
     Let $B=\bigoplus_j\mu_jA^j$, with every $\mu_j\ne0$.
     With no normalization or inequivalence assumption required on the
@@ -1216,7 +1216,7 @@ tensors.
         exists_parentRingInteraction_gap_of_three_bondDim_pow_five_le}
     \leanok
     \uses{def:cpsv_canonical_form,def:open_parent_hamiltonian_es,def:parent_hamiltonian,def:blockwise_product_word_span}
-    Let $A$ be a canonical tensor with physical dimension $d\geq1$, and
+    Let $A$ be a canonical tensor, and
     choose its distinct normal representatives $B^j$. At every positive
     interaction range, the parent interaction of $A$ is that of
     $\bigoplus_j B^j$. If the word tuples of length $S>0$ of the
@@ -1402,7 +1402,7 @@ tensors.
     \lean{MPSTensor.eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_fixed_volume,
         MPSTensor.eventually_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_bounded_volumes}
     \leanok
-    Let $A_x^j$ be continuous block tensors with positive physical and bond
+    Let $A_x^j$ be continuous block tensors with positive bond
     dimensions. Suppose their length-$S$ word tuples span the product matrix
     algebra at every parameter, where $S>0$, and put
     $B_x=\bigoplus_j\mu_j(x)A_x^j$, with every weight nonzero.
@@ -1453,7 +1453,7 @@ tensors.
     \lean{MPSTensor.exists_uniform_hamiltonian_parentChainInteraction_toTensorFromBlocks_gap_of_compact_all_lengths}
     \leanok
     Let $K$ be compact, and let $A_x^j$ be continuous block tensors with
-    positive physical and bond dimensions. Suppose their length-$S$ word
+    positive bond dimensions. Suppose their length-$S$ word
     tuples span the product matrix algebra for every $x$, with $S>0$.
     Put $B_x=\bigoplus_j\mu_j(x)A_x^j$, with every weight nonzero.
     Following the compactness argument of \cite[Appendix~A]{Schuch2011Phases}
@@ -1776,7 +1776,7 @@ shorter interaction range.
     The conclusion of Lemma~\ref{thm:primitive-parent-prescribed-gap}
     holds for every normal tensor of positive bond dimension, without
     a normalization hypothesis. For a sum $B=\bigoplus_j\mu_jA^j$ of normal blocks
-    of positive physical and bond dimensions, with nonzero weights and no two
+    of positive bond dimensions, with nonzero weights and no two
     blocks related by a gauge and a nonzero scalar, and for $0<\eta<1$, the
     following holds for all sufficiently large $p$: for all sufficiently large
     $N$, every nonzero eigenvalue of $H_{N,2p}^{\mathrm{ES}}(B)$ is at least
@@ -2191,7 +2191,7 @@ shorter interaction range.
     \lean{MPSTensor.eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub}
     \leanok
     Let $A_0,\ldots,A_{r-1}$ be normalized primitive tensors with common
-    physical dimension $d\geq1$, positive bond dimensions, and
+    physical dimension, positive bond dimensions, and
     positive-definite invariant matrices. Suppose no two distinct blocks
     are related by a virtual similarity and a phase. Put
     $B=\bigoplus_j\mu_jA_j$, with $\mu_j\ne0$ for every $j$.
@@ -2217,7 +2217,7 @@ shorter interaction range.
     \lean{MPSTensor.eventually_toTensorFromBlocks_hamiltonian_parentChainInteraction_gap_ge_one_sub_of_isNormal}
     \leanok
     Let $A_0,\ldots,A_{r-1}$ be normal tensors with common physical
-    dimension $d\geq1$ and positive bond dimensions. Suppose no two
+    dimension and positive bond dimensions. Suppose no two
     distinct blocks are related by similarity and multiplication by a
     nonzero complex scalar, and let $B=\bigoplus_j\mu_jA_j$, with
     $\mu_j\ne0$ for every $j$. For every $0<\eta<1$, there is $p_0$

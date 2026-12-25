@@ -1,7 +1,7 @@
-\section{Separation of births from earlier actual regions}
+\section{Separation of births from earlier regions}
 \label{sec:area_law_birth_separation}
 
-A replacement born at a mark is compared with the final actual regions of
+A replacement born at a mark is compared with the final regions of
 the older and peer identifiers of the same label, not with their births. The
 comparison near the mark is reduced to a fixed normalized square, where a
 compactness argument handles points away from the marks and an explicit
@@ -129,14 +129,14 @@ midpoints are the points of $\{-1,0,1\}^2$.
     The sets $LT_s$ ($L\in\{1,2\}$) and $E_s$ (Definition~\ref{def:area_law_normalized_repair_fan})
     are compact and quarter-sectorial at every $q\in\mathbb Z^2$. For $s\ne t$,
     $T_s\cap E_t\subseteq\mathbb Z^2$, and if $s,t$ are non-consecutive then $T_s\cap T_t=\{0\}$.
-    Every actual fan triangle of $Q$ lies in $T_s$.
+    The triangle with index $s$ of the fan of $Q$ with all sides halved lies in $T_s$.
 \end{lemma}
 
 \begin{proof}
     \leanok
     Each facet has $a,b,n\in\mathbb Z$ with $|a|+|b|\le2$, so Lemma~\ref{thm:area_law_quarter_sections}
     gives quarter-sectoriality, and boundedness gives compactness. The intersections $T_s\cap E_t$
-    and $T_s\cap T_t$ reduce to finite linear systems over pairs $(s,t)$, and each actual fan triangle
+    and $T_s\cap T_t$ reduce to finite linear systems over pairs $(s,t)$, and each triangle of the fan
     is the convex hull of three vertices in $T_s$.
 \end{proof}
 
@@ -205,8 +205,7 @@ rescaled local patterns in the source's compactness argument.
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairNormRunRegion,
         TNLean.PEPS.AreaLaw.Geometry.repairSameLabelBound,
         TNLean.PEPS.AreaLaw.Geometry.repairSameLabel_dichotomy,
-        TNLean.PEPS.AreaLaw.Geometry.repairBirth_separation,
-        TNLean.PEPS.AreaLaw.Geometry.exists_repairBirth_separation}
+        TNLean.PEPS.AreaLaw.Geometry.repairBirth_separation}
     \leanok
     \uses{thm:area_law_normalized_fan_contacts,thm:area_law_belt_polygon_separation,thm:area_law_repair_margins,def:area_law_repair_children}
     Let $c_1=1/28$. The following holds. Let the exterior labels of
@@ -269,29 +268,27 @@ rescaled local patterns in the source's compactness argument.
 % Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
 % geometry:birth-separation, lines 573--659, from
 % geometry:repair-induction, lines 471--485.
-\begin{lemma}[Birth separation of replacements, given the uniform repair
-        induction]
-    \label{thm:area_law_replacement_birth_separation_conditional}
+\begin{lemma}[Birth separation of replacements]
+    \label{thm:area_law_replacement_birth_separation}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairRegionLift,
         TNLean.PEPS.AreaLaw.Geometry.repairFinalRegion,
         TNLean.PEPS.AreaLaw.Geometry.IsRepairBirthSeparated,
-        TNLean.PEPS.AreaLaw.Geometry.exists_threshold_isRepairBirthSeparated_of_uniformRepairInductionStatement}
+        TNLean.PEPS.AreaLaw.Geometry.isRepairBirthSeparated_of_le}
     \leanok
-    \uses{thm:area_law_replacement_birth_separation_local,thm:area_law_star_same_label_bound,def:area_law_uniform_repair_conclusion,lem:area_law_repair_metric_choice}
-    Assume the conclusion of the uniform repair induction of
-    \cite[Section~11]{OpenAI2026AreaLaw}. There are a fixed $c_1>0$ and a
-    threshold $T$ such that the following holds for every stopping scale
-    $S_*\ge T$, every layer width $C_0\ge2$, and every sufficiently large
-    lower layer index. Define the final actual region of an identifier as
-    the intersection of its current regions over all later generations. Let a
+    \uses{def:area_law_repair_stage,def:area_law_two_family_repair_thresholds}
+    Let $S_*\ge T(1/128)$, $C_0\ge2$, and $k_0\ge\max\{50{,}000{,}000,K_\zeta(S_*)\}$, with $T$ and
+    $K_\zeta$ as in Lemma~\ref{lem:area_law_repair_metric_choice}. Define the final region of
+    an identifier as the intersection of its current regions over all later generations. Let a
     replacement be born at a parent mark of scale $S$. Then its closed birth
-    has distance at least $c_1d(S)^{\rho_0}$ from the final actual region of
-    every other identifier of its generation with the same label. One may
-    take $c_1=1/28$.
+    has distance at least $c_1d(S)^{\rho_0}$, $c_1=1/28$, from the final region of
+    every other identifier of its generation with the same label.
 \end{lemma}
 
 \begin{proof}
     \leanok
+    \uses{thm:area_law_replacement_birth_separation_local,thm:area_law_star_same_label_bound,thm:area_law_uniform_repair_induction,lem:area_law_repair_metric_choice}
+    By Lemma~\ref{thm:area_law_uniform_repair_induction} the parent marks have isolated stars and
+    are separated with constant $1/128$.
     Apply Lemma~\ref{thm:area_law_replacement_birth_separation_local} with $u=d(S)\ge S_*\ge1$
     to $Y=R_y^{(\infty,j+1)}$. Within $2u$ of the parent mark $v$, an older $y$ avoids $Q(v,S)$
     and lies in $uE_t$ for wedges $t$ of its label (opposite to the run's exterior label) by
@@ -482,15 +479,14 @@ Definition~\ref{def:area_law_normalized_repair_fan}).
     \label{thm:area_law_initial_belt_birth_separation}
     \lean{TNLean.PEPS.AreaLaw.Geometry.InitialRegionIndex.beltScaleIndex,
         TNLean.PEPS.AreaLaw.Geometry.IsInitialBirthSeparated,
-        TNLean.PEPS.AreaLaw.Geometry.isInitialBirthSeparated_birthTemplateSeparationConstant,
-        TNLean.PEPS.AreaLaw.Geometry.exists_isInitialBirthSeparated}
+        TNLean.PEPS.AreaLaw.Geometry.isInitialBirthSeparated_birthTemplateSeparationConstant}
     \leanok
     \uses{def:area_law_repair_stage}
     There is a fixed $c_1>0$ such that the following holds for every finite
     domain, cut, origin, layer width $C_0\ge2$, lower layer index
     $k_0\ge50{,}000{,}000$ and stopping scale.
     Let $\mathcal B$ be the closed birth region of an initial belt tile of
-    side scale $u=t_k$. Then its distance from the final actual region of
+    side scale $u=t_k$. Then its distance from the final region of
     every primary and of every other initial belt tile with the same label is
     at least $c_1u^{\rho_0}$. One may take $c_1=1/112$.
 \end{lemma}
@@ -507,64 +503,28 @@ Definition~\ref{def:area_law_normalized_repair_fan}).
 \end{proof}
 
 % Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
-% geometry:birth-separation, lines 573--659, from
-% geometry:repair-induction, lines 471--485.
-\begin{lemma}[Birth-template separation, given the uniform repair
-        induction]
-    \label{thm:area_law_birth_separation_conditional}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.IsInitialBirthSeparated.mono,
-        TNLean.PEPS.AreaLaw.Geometry.IsRepairBirthSeparated.mono,
-        TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation_of_uniformRepairInductionStatement,
-        TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation_of_initialIsolatedStars}
-    \leanok
-    \uses{def:area_law_uniform_repair_conclusion}
-    Assume the conclusion of the uniform repair induction of
-    \cite[Section~11]{OpenAI2026AreaLaw}. One fixed $c_1>0$ and a threshold
-    $T$ serve both theorems above: for every stopping scale $S_*\ge T$,
-    every layer width $C_0\ge2$ and every sufficiently large lower layer
-    index, the
-    conclusions of
-    Lemmas~\ref{thm:area_law_replacement_birth_separation_conditional}
-    and~\ref{thm:area_law_initial_belt_birth_separation} hold with $c_1$.
-    The same holds under the conclusion of the initial isolated-star lemma,
-    from which the uniform repair induction follows. One may take
-    $c_1=1/112$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_replacement_birth_separation_conditional,thm:area_law_initial_belt_birth_separation}
-    Take the smaller of the two constants, $\min(1/28,1/112)=1/112$; both
-    lower bounds remain valid for a smaller constant.
-\end{proof}
-
-Combining Lemma~\ref{thm:area_law_initial_stars} with
-Lemma~\ref{thm:area_law_birth_separation_conditional} yields
-Lemma~\ref{thm:area_law_birth_separation}~\cite{gap:arealaw2d_birth_separation_scope}.
-
-% Source: OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
-% geometry:birth-separation, lines 573--582.
+% geometry:birth-separation, lines 573--582, with its proof, lines 584--659.
 \begin{lemma}[Birth-template separation]
     \label{thm:area_law_birth_separation}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.exists_threshold_birthSeparation}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.birthSeparated_of_le}
     \leanok
-    \uses{def:area_law_repair_stage}
-    There is a fixed $c_1>0$ such that the following holds, for every layer
-    width $C_0\ge2$ of the construction, with the stopping scale $S_*$ and
-    the lower layer $k_0$ chosen sufficiently large as in the construction. Let $\mathcal B$ be the closed birth region of an initial
-    belt tile of side scale $u=t_k$, or of a replacement tile whose removal
-    square has half-side $u$. Then its distance from the final actual region
+    \uses{def:area_law_repair_stage,def:area_law_two_family_repair_thresholds}
+    Put $c_1=1/112$. Let $S_*\ge T(1/128)$, $C_0\ge2$, and
+    $k_0\ge\max\{50{,}000{,}000,K_\zeta(S_*)\}$, with $T$ and $K_\zeta$ as in
+    Lemma~\ref{lem:area_law_repair_metric_choice}. Let $\mathcal B$ be the closed birth region of an
+    initial belt tile of side scale $u=t_k$, or of a replacement tile whose removal
+    square has half-side $u$. Then its distance from the final region
     of every earlier or peer identifier of the same label is at least
-    $c_1u^{\rho_0}$. A peer means
+    $c_1u^{\rho_0}$ \cite[Lemma~11.5]{OpenAI2026AreaLaw}. A peer means
     another initial belt tile, or another replacement born at the same
-    generation, respectively. One may take $c_1=1/112$.
+    generation, respectively~\cite{gap:arealaw2d_birth_separation_scope}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:area_law_birth_separation_conditional,thm:area_law_initial_stars}
-    Immediate from Lemmas~\ref{thm:area_law_initial_stars} and
-    \ref{thm:area_law_birth_separation_conditional}.
+    \uses{thm:area_law_replacement_birth_separation,thm:area_law_initial_belt_birth_separation}
+    Lemma~\ref{thm:area_law_initial_belt_birth_separation} gives the first case, and
+    Lemma~\ref{thm:area_law_replacement_birth_separation} the second, with $1/28\ge1/112$.
 \end{proof}
 
 % Auxiliary to OpenAI2026AreaLaw, Section 11, 10-geometry.tex,
@@ -574,11 +534,11 @@ Lemma~\ref{thm:area_law_birth_separation}~\cite{gap:arealaw2d_birth_separation_s
     \label{thm:area_law_birth_separation_common_stage}
     \lean{TNLean.PEPS.AreaLaw.Geometry.repairStage_birth_separation_of_rank_le}
     \leanok
-    \uses{def:area_law_repair_stage,def:area_law_repair_inclusions,def:area_law_repair_birth_rank,def:area_law_repair_characteristic_length,thm:area_law_initial_belt_birth_separation,thm:area_law_replacement_birth_separation_conditional}
+    \uses{def:area_law_repair_stage,def:area_law_repair_inclusions,def:area_law_repair_birth_rank,def:area_law_repair_characteristic_length,thm:area_law_initial_belt_birth_separation,thm:area_law_replacement_birth_separation}
     In the repair family $\mathcal D_j$ (Definition~\ref{def:area_law_repair_stage}), fix
     $c_1\in\mathbb R$ and assume the separation bounds of
     Lemmas~\ref{thm:area_law_initial_belt_birth_separation} and
-    \ref{thm:area_law_replacement_birth_separation_conditional} with constant $c_1$.
+    \ref{thm:area_law_replacement_birth_separation} with constant $c_1$.
     For any $N\ge0$ and $x,y\in I_N$ with $\operatorname{rk}_N(x)>0$, $y\notin\{x,*_N\}$,
     $\operatorname{rk}_N(y)\le\operatorname{rk}_N(x)$, and $\xi_y^{(N)}=\xi_x^{(N)}$, every
     $p\in B_x^{(N)}$ and $q\in R_y^{(\infty,N)}$ satisfy

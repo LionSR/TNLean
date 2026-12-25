@@ -240,7 +240,7 @@ theorem exists_sampleOnce_root_energy_of_calibrated_words {L q ell Dinner s k : 
   exact ALVV.exists_soft_word_node_energy_update_of_precision hq (by omega : l ≤ l + ell)
     (by omega : l + ell ≤ r - ell) (Nat.sub_le _ _) J.property.2.1
     (by omega : l + ell - l ≤ 2 * ell) (by omega : r - (r - ell) ≤ 2 * ell)
-    hell hDinner hcount htau0 htau hloss0 hloss Φ h0 h1 (T J) (F J)
+    hell hcount htau0 htau hloss0 hloss Φ h0 h1 (T J) (F J)
     (by with_reducible exact hdimMin) (by with_reducible exact hGTMin)
     (by with_reducible exact hone) mid hpk hkr
     (balancedIntervalSpace operation (4 * ell) hwidth l mid)

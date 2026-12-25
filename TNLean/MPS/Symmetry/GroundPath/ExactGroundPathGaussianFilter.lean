@@ -165,15 +165,7 @@ theorem GappedMPSGroundLinePath.exists_uniform_ground_line_spectral_gap
   subst E'
   have hH : H.IsHermitian := Interaction.isHermitian_hamiltonian
     (Interaction.isHermitian_translationInvariant_term (Q.hermitian γ hγ))
-  refine ⟨E, hH, ?_, ((isGapped_iff_eigenvalues hH).mp hE').2⟩
-  have hker : ManyBody.groundSpace H E =
-      LinearMap.ker (Matrix.toEuclideanLin (H - (E : ℂ) • 1)) := by
-    ext x
-    rw [ManyBody.mem_groundSpace_iff]
-    simp only [LinearMap.mem_ker, map_sub, map_smul, LinearMap.sub_apply,
-      LinearMap.smul_apply, Matrix.toLpLin_one, LinearMap.id_apply, sub_eq_zero]
-  rw [hker]
-  exact hline
+  exact ⟨E, hH, hline, ((isGapped_iff_eigenvalues hH).mp hE').2⟩
 
 /-- The physical gap of a gapped MPS ground-line path implies Gaussian
 suppression of excited ground-vector components and of centered observables.

@@ -5,7 +5,7 @@ The norm calculation of
 \cite[low-energy-state lemma]{FernandezGonzalez2015Uncle}
 uses unital diagonal blocks and their faithful stationary dual trace-one
 densities. Full perturbation span implies diagonal injectivity and strict
-mixed-transfer damping in both orientations. The exact finite transfer
+mixed-transfer damping. The exact finite transfer
 contraction and the moving-wall bounds then give the normalized squared-norm
 limit and its generic quadratic growth.
 
@@ -27,8 +27,7 @@ limit and its generic quadratic growth.
 \begin{lemma}[Mixed damping from perturbation span]
     \label{lem:uncle_mixed_damping_from_span}
     \lean{MPSTensor.mixedMapSpectralRadius_comm,
-        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one,
-        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_reverse_lt_one}
+        MPSTensor.uncleBoundaryLetter_mixedMapSpectralRadius_lt_one}
     \leanok
     \uses{def:uncle_boundary_space}
     Suppose that the one-site perturbation letters span the full block

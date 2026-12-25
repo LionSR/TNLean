@@ -58,8 +58,6 @@ theorem _root_.MPTensor.CanonicalFormData.parentInteraction_eq_representatives
         (fun j ↦ data.blocks (data.representativeIndex j))) R := by
   simp only [parentInteraction, data.groundSpace_eq_toTensorFromBlocks_representatives hR]
 
-variable [Nonempty α]
-
 /-- At an interaction range \(R\ge S+1\), the kernel of the open-chain parent Hamiltonian of a
 canonical tensor is its local space on the whole chain, including multiplicities and ambient
 reconstruction. Source: CPGSV21, arXiv:2011.12127, Section IV.C, lines 2114--2129; CPSV16,

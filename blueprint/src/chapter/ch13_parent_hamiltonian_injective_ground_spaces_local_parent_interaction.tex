@@ -714,8 +714,8 @@ of \cite[Equation~(5.6)]{Fannes1992Finitely}.
     \lean{Kraus.HasComplementaryFixedPointGap.fnwTransferMap_sub_fnwLimitMap_pow}
     \leanok
     \uses{def:primitive_mps,def:fnw_limit_map}
-    Let $A$ be a primitive MPS tensor of nonzero bond dimension with fixed-point
-    matrix $\rho$. Then, for every integer $n\geq1$,
+    Let $A$ be a primitive MPS tensor with fixed-point matrix $\rho$. Then,
+    for every integer $n\geq1$,
     \begin{align}
         (E_{\mathrm{FNW},A}-E_\infty^\rho)^n
          & =E_{\mathrm{FNW},A}^n-E_\infty^\rho.
@@ -856,8 +856,9 @@ product.
 \begin{proof}
     \leanok
     \uses{thm:sum_column_norm_sq_le_l2_operator_norm_sq}
-    Summing Lemma~\ref{thm:sum_column_norm_sq_le_l2_operator_norm_sq} over
-    all $|I|$ columns yields the bound.
+    By Lemma~\ref{thm:sum_column_norm_sq_le_l2_operator_norm_sq}, each column
+    satisfies $\sum_i\lvert A_{ij}\rvert^2\leq\lVert A\rVert^2$. Sum over the
+    $|I|$ columns $j$.
 \end{proof}
 
 \begin{lemma}[$L^2$ operator norm of a matrix unit]
@@ -1024,8 +1025,7 @@ product.
     \lean{Kraus.HasComplementaryFixedPointGap.fnwRemainder_eigenvalue_norm_lt_one}
     \leanok
     \uses{def:primitive_mps,def:fnw_transfer_map,def:fnw_limit_map}
-    Let $A$ be a primitive MPS tensor of nonzero bond dimension with fixed-point
-    matrix $\rho$, and set
+    Let $A$ be a primitive MPS tensor with fixed-point matrix $\rho$, and set
     $R_A^\rho=E_{\mathrm{FNW},A}-E_\infty^\rho$.  As in the norm-independent
     spectral step of \cite[Lemma~5.2]{Fannes1992Finitely}, every eigenvalue
     $\nu$ of $R_A^\rho$ satisfies

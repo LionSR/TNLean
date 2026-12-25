@@ -56,8 +56,7 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
 % geometry:repair-induction, lines 471--485.
 \begin{definition}[Conclusion of the uniform repair induction]
     \label{def:area_law_uniform_repair_conclusion}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.IsUniformRepairInduction,
-        TNLean.PEPS.AreaLaw.Geometry.UniformRepairInductionStatement}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.IsUniformRepairInduction}
     \leanok
     \uses{def:area_law_repair_ancestors,def:area_law_repair_square,def:area_law_isolated_star}
     For $a_0>0$, the family $(\mathcal D_j)_{j\ge0}$ satisfies the \emph{uniform repair induction}
@@ -73,9 +72,7 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
         \item every descendant mark and descendant birth region of $(v,S)\in K_i$ lies in $v+[-2d(S),2d(S)]^2$;
         \item for every $p\in K_i$ there exists $n\ge0$ such that $\alpha_{i,n}^{-1}(\{p\})=\varnothing$.
     \end{enumerate}
-    The \emph{uniform repair induction statement} asserts the existence of $a_0>0$ and $T$ such that
-    for every $S_*\ge T$, width $C_0$, and sufficiently large $k_0$, $(\mathcal D_j)_{j\ge0}$
-    satisfies (1)--(7) with constant $a_0$.
+
 \end{definition}
 
 % Source: 10-geometry.tex, geometry:trim-margins, lines 380--394, and
@@ -123,7 +120,6 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
 % replacement instructions, lines 393--417; geometry:repair-induction,
 % lines 478 and 486--514.
 % Revision: adc7f1241b42e322a6451854ab7e4b4c146bf78a.
-% Auxiliary consequence under the stated metric hypotheses; no coverage assertion.
 \begin{lemma}[Disjoint current regions at every generation]
     \label{thm:area_law_repair_current_disjoint}
     \lean{TNLean.PEPS.AreaLaw.Geometry.RepairMetricHypotheses.current_pairwise_disjoint}
@@ -170,19 +166,22 @@ $v+[-r,r]^2$ is the closed ball of radius $r$ about $v$.
 \begin{lemma}[Choice of the stopping scale]
     \label{lem:area_law_repair_metric_choice}
     \lean{TNLean.PEPS.AreaLaw.Geometry.initialRepairStage_scale_separated,
-        TNLean.PEPS.AreaLaw.Geometry.exists_repairMetricHypotheses}
+        TNLean.PEPS.AreaLaw.Geometry.repairMetricHypotheses_of_le}
     \leanok
-    \uses{lem:area_law_repair_metric_invariants,def:area_law_repair_stage,thm:area_law_uniform_separated_initial_marks}
-    For every $0<a_0\le1/4$ there exists $T$ such that for every $S_*\ge T$, width $C_0$, and
-    sufficiently large $k_0$, the hypotheses of Lemma~\ref{lem:area_law_repair_metric_invariants} hold.
+    \uses{lem:area_law_repair_metric_invariants,def:area_law_repair_stage,thm:area_law_uniform_separated_initial_marks,def:area_law_two_family_repair_thresholds}
+    Let $0<a_0\le1/4$, let $T(a_0)$ be the scale of Definition~\ref{def:area_law_two_family_repair_thresholds}
+    and $K_\zeta$ the layer index of Definition~\ref{def:area_law_two_family_scale_thresholds}. If
+    $S_*\ge T(a_0)$, $C_0\ge2$, and $k_0\ge\max\{50{,}000{,}000,K_\zeta(S_*)\}$, the hypotheses of
+    Lemma~\ref{lem:area_law_repair_metric_invariants} hold.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:area_law_repair_margins,thm:area_law_initial_repair_mark_facts}
-    Lemma~\ref{thm:area_law_repair_margins} gives $d(S)\le(a_0/1000)S$ for $S\ge T$, while
-    Lemma~\ref{thm:area_law_initial_repair_mark_facts} gives $S_p^{(0)}=2^{\lfloor\zeta k\rfloor}\ge S_*$
-    for $k\ge k_0$ large and $\frac14$-separation of initial marks.
+    \uses{thm:area_law_repair_margins,thm:area_law_initial_repair_mark_facts,thm:area_law_two_family_scale_thresholds}
+    Lemma~\ref{thm:area_law_repair_margins} gives $d(S)\le(a_0/1000)S$ for $S\ge T(a_0)$. By
+    Lemma~\ref{thm:area_law_initial_repair_mark_facts} the initial marks are $\frac14$-separated and have
+    scales $S_p^{(0)}=2^{\lfloor\zeta k\rfloor}$ with $k\ge k_0$, which are at least $S_*$ since
+    $k_0\ge K_\zeta(S_*)$ (Lemma~\ref{thm:area_law_two_family_scale_thresholds}).
 \end{proof}
 
 % Source: 10-geometry.tex, initial marks, lines 325--330;
@@ -381,40 +380,25 @@ $K_s=\{y:a_s\times y\ge0,\ y\times b_s\ge0\}$, and open cone defined by strict i
 
 % Source: 10-geometry.tex, geometry:initial-stars, lines 332--349, and
 % geometry:repair-induction, lines 471--543.
-\begin{lemma}[Uniform repair induction from the initial isolated stars]
-    \label{thm:area_law_uniform_repair_induction_conditional}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.uniformRepairInductionStatement_of_initialIsolatedStars}
-    \leanok
-    \uses{def:area_law_uniform_repair_conclusion,thm:area_law_repair_generation_step,lem:area_law_repair_metric_invariants,lem:area_law_repair_metric_choice,lem:area_law_isolated_star_mono}
-    If there exists $a_1>0$ such that for every width $C_0$ and sufficiently large $k_0$ the
-    initial stage $\mathcal D_0$ has isolated stars with constant $a_1$, then the uniform repair
-    induction statement (Definition~\ref{def:area_law_uniform_repair_conclusion}) holds.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:area_law_repair_generation_step,lem:area_law_repair_metric_invariants,lem:area_law_repair_metric_choice}
-    Set $a_0=\min(a_1,1/4)$ and choose $T$ and $k_0$ by Lemma~\ref{lem:area_law_repair_metric_choice}.
-    Monotonicity (Lemma~\ref{lem:area_law_isolated_star_mono}) gives initial stars at constant $a_0$,
-    Lemma~\ref{thm:area_law_repair_generation_step} propagates items (1) and (5) by induction on $j$,
-    and Lemma~\ref{lem:area_law_repair_metric_invariants} supplies items (2), (3), (4), (6), and (7).
-\end{proof}
-
-% Source: 10-geometry.tex, geometry:repair-induction, lines 471--485.
 \begin{lemma}[Uniform repair induction]
     \label{thm:area_law_uniform_repair_induction}
-    \lean{TNLean.PEPS.AreaLaw.Geometry.uniformRepairInductionStatement_holds}
+    \lean{TNLean.PEPS.AreaLaw.Geometry.isUniformRepairInduction_of_le}
     \leanok
-    \uses{def:area_law_uniform_repair_conclusion,thm:area_law_initial_stars}
-    The uniform repair induction statement (Definition~\ref{def:area_law_uniform_repair_conclusion})
-    holds for $(\mathcal D_j)_{j\ge0}$.
+    \uses{def:area_law_uniform_repair_conclusion,def:area_law_two_family_repair_thresholds}
+    If $S_*\ge T(1/128)$, $C_0\ge2$, and $k_0\ge\max\{50{,}000{,}000,K_\zeta(S_*)\}$, with $T$ and
+    $K_\zeta$ as in Lemma~\ref{lem:area_law_repair_metric_choice}, then $(\mathcal D_j)_{j\ge0}$
+    satisfies the uniform repair induction
+    (Definition~\ref{def:area_law_uniform_repair_conclusion}) with constant $1/128$
+    \cite[Lemma~11.4]{OpenAI2026AreaLaw}.
 \end{lemma}
 
 \begin{proof}
     \leanok
-    \uses{thm:area_law_uniform_repair_induction_conditional,thm:area_law_initial_stars}
-    Immediate from Lemmas~\ref{thm:area_law_initial_stars} and
-    \ref{thm:area_law_uniform_repair_induction_conditional}.
+    \uses{thm:area_law_initial_stars,thm:area_law_repair_generation_step,lem:area_law_repair_metric_invariants,lem:area_law_repair_metric_choice}
+    By Lemma~\ref{lem:area_law_repair_metric_choice} with $a_0=1/128$,
+    Lemma~\ref{lem:area_law_repair_metric_invariants} supplies items (2), (3), (4), (6), and (7).
+    The initial stage has isolated stars with constant $1/128$ (Lemma~\ref{thm:area_law_initial_stars}),
+    and Lemma~\ref{thm:area_law_repair_generation_step} gives items (1) and (5) by induction on $j$.
 \end{proof}
 
 % Source: 10-geometry.tex, child marks, lines 404--409 and 506--514;

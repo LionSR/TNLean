@@ -168,11 +168,6 @@ theorem descendant_cutClearance_scales_of_le {D₀ CB : ℝ} {k : ℕ}
           exact hpow _ hβ0
       _ < R := h₃
 
-/-- A repair half-side of a scale at least one is at least one. -/
-private theorem one_le_repairHalfSide {S : ℝ} (hS : 1 ≤ S) : 1 ≤ repairHalfSide S :=
-  one_le_zpow₀ (by norm_num)
-    (Int.floor_nonneg.mpr (mul_nonneg rho_pos_lt_one.1.le (Real.logb_nonneg one_lt_two hS)))
-
 /-- A repair half-side of a scale at least one is at most that scale. -/
 private theorem repairHalfSide_le_self {S : ℝ} (hS : 1 ≤ S) : repairHalfSide S ≤ S :=
   (repairHalfSide_le_rpow (by linarith)).trans

@@ -35,25 +35,6 @@ occurrence, $D_e$ its virtual alphabet, and $\partial e$ its incident party set.
     sample alphabet $[k]$ of cardinality $k$.
 \end{proof}
 
-\begin{lemma}[A conditional uniform bound for the original density links]
-    \label{thm:peps_source_density_link_card_bound}
-    \lean{QuantumCircuit.Party.SourceCircuit.card_alphabet_source_density_le}
-    \leanok
-    \uses{def:peps_source_gate_root,def:compression_distributed_links,def:compression_operator_alphabets}
-    For $k,M\in\N$ in \cite[proof of Theorem~5.2]{OpenAI2026PolynomialPEPS}, if
-    $|\Xi_g|\le M$ for all $g\in G$, then every constructed link $e$ satisfies
-    $|D_e|\le\max\{M^2,k\}$.
-    % Source: 04-compression.tex, lines 565--588.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{thm:compression_operator_alphabet_bound}
-    Since $|\Xi_g\times\Xi_g|=|\Xi_g|^2\le M^2$,
-    Lemma~\ref{thm:compression_operator_alphabet_bound} gives
-    $|D_e|\le\max\{M^2,k\}$.
-\end{proof}
-
 \begin{lemma}[The endpoints are original participants of the owner gate]
     \label{thm:peps_source_density_link_locality}
     \lean{QuantumCircuit.Party.SourceCircuit.distributedLinkParties_source_subset}

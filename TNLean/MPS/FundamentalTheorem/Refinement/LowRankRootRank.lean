@@ -65,7 +65,7 @@ theorem choiRank_le_pow_of_faithful_pow_choiRank_le_four {D p : ℕ}
   obtain ⟨K, hK⟩ := Channel.hasKrausCard_choiRank_of_cp hF.cp
   have hMap : Kraus.mapLM K = F := LinearMap.ext fun X => (hK X).symm
   have hTP : IsLeftCanonical K := kraus_sum_conjTranspose_mul_of_tp K F hK hF.tp
-  obtain ⟨r, dim, blocks, V, _, _, _, hirr, _, hiso, hsum, horth, hint, _, _, _, _⟩ :=
+  obtain ⟨r, dim, blocks, V, _, _, _, hirr, _, hiso, hsum, _, hint, _, _, _, _⟩ :=
     MPSTensor.exists_unitary_irreducible_blockDecomp_of_leftCanonical_of_pow_posDef_fixedPoint
       K hTP hp hρ (by rwa [hMap])
   have hWE (k : Fin r) : Matrix.HasWordExpansion (Kraus.wordSpan (blocks k) 1) := by
@@ -75,7 +75,7 @@ theorem choiRank_le_pow_of_faithful_pow_choiRank_le_four {D p : ℕ}
     exact Matrix.hasWordExpansion_of_irreducible_finrank_le_four _
       (isIrreducible_wordSpan_one (blocks k) (hirr k)) hDim
   rw [← hMap]
-  exact choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V hWE hiso hsum horth hint hp
+  exact choiRank_le_pow_of_blockDecomp_hasWordExpansion K blocks V hWE hiso hsum hint hp
 
 /-- **Arbitrary-`D` faithful channel root-rank bound for `choiRank F ≤ 4`.**
 Every faithful channel `F` on `M_D(ℂ)` (`D ∈ ℕ`) with `choiRank F ≤ 4` satisfies

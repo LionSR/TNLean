@@ -18,10 +18,14 @@
 \end{lemma}
 \begin{proof}\leanok
     \uses{thm:interval_transfer_entry_coordinates,thm:trace_interval_slice_configuration_extend}
-    Write $W$ in the natural conditional form
-    (\ref{eq:interval_transfer_entry_coordinates}). Substitute the trace
-    presentation of $V$ and apply
-    Lemma~\ref{thm:trace_interval_slice_configuration_extend}.
+    By (\ref{eq:interval_transfer_entry_coordinates}), an entry of $W$ vanishes
+    unless its row and column agree with the prescribed configurations on
+    $J\setminus E$, and is then the entry of $V$ whose configurations are the
+    prescribed ones on $E\setminus J$ and the given ones on $E\cap J$. This is
+    the right-hand side of (\ref{eq:trace_interval_slice_configuration_extend})
+    for the trace presentation of $V$, so
+    Lemma~\ref{thm:trace_interval_slice_configuration_extend} gives the tensors
+    on $J$ and the closing matrix.
 \end{proof}
 
 \begin{lemma}[A common transferred family at the same trace dimensions]

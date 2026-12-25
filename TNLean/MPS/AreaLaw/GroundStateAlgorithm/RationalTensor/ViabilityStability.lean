@@ -139,10 +139,7 @@ theorem physicalRightApply_gluingLeftCoordinates
     (W : Matrix (CutRight L q k) (Fin m) ℂ)
     (u : EuclideanSpace ℂ ((CutLeft L q k × CutSite L q k) × Fin m)) :
     physicalRightApply W (gluingLeftCoordinates L q k m u) =
-      WithLp.toLp 2
-        ((((1 : Matrix (CutLeft L q k × CutSite L q k)
-          (CutLeft L q k × CutSite L q k) ℂ) ⊗ₖ W) *ᵥ WithLp.ofLp u) ∘
-            gluingCut L q k) := by
+      gluedVector W u := by
   exact (gluingLeftCoordinates_rightApply W u).symm
 
 /-- In cut coordinates, `physicalRightApply` is exactly the corresponding right

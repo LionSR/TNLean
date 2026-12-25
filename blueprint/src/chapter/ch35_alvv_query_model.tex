@@ -161,6 +161,25 @@ in~\cite{gap:alvv16_cost_model}.
     whence $1-\delta'\le\|P_{S_\tau}g\|^2$.
 \end{proof}
 
+\begin{lemma}[Trimming radius and output bond]
+    \label{lem:alvv_trim_radius_output_bond}
+    \lean{TNLean.MPS.AreaLaw.ALVV.trimRadius_budget_le,
+        TNLean.MPS.AreaLaw.ALVV.isOpenMPS_of_mem_nativeFullIntervalSpace_of_rankBound}
+    \leanok
+    Let $D\ge1$ and $\zeta\ge0$. At trimming radius
+    $\xi=\zeta/(D\sqrt{L+1})$ one has
+    $\xi\sqrt{(L-1)D^2}+\sqrt{\zeta^2}\le2\zeta$. Further, if $R$ is
+    spanned by at most $M$ vectors whose Schmidt ranks across the $L-1$
+    internal cuts are at most $M/\xi^2$, then every vector of $R$ is an
+    open matrix product state of bond dimension $M\lceil M/\xi^2\rceil$.
+\end{lemma}
+\begin{proof}\leanok
+    Since $L-1\le L+1$, $\sqrt{(L-1)D^2}\le D\sqrt{L+1}$, so the first
+    term is at most $\zeta$. A sum of at most $M$ open matrix product states
+    of bond dimension $\lceil M/\xi^2\rceil$ has bond dimension at most
+    $M\lceil M/\xi^2\rceil$.
+\end{proof}
+
 \begin{theorem}[Step 3 affine filter-and-trim root refinement and orthonormal Ritz output]
     \label{thm:alvv_affine_filter_refinement}
     \lean{TNLean.MPS.AreaLaw.ALVV.ldAffineRefinementRefBond,
@@ -168,7 +187,8 @@ in~\cite{gap:alvv16_cost_model}.
         TNLean.MPS.AreaLaw.ALVV.ldAffineRefinementOutputBond,
         TNLean.MPS.AreaLaw.ALVV.exists_affine_filter_trim_root_refinement_orthonormal_ritz_output}
     \leanok
-    \uses{lem:alvv_affine_filter_convergence,lem:ld_unif_tree_ref_and_ritz}
+    \uses{lem:alvv_affine_filter_convergence,lem:ld_unif_tree_ref_and_ritz,
+        lem:alvv_trim_radius_output_bond}
     There exists a universal constant $K>0$ (quantified before $\eta_{\rm LD}>0$)
     such that for every $K'\ge K$, $\eta_{\rm LD}>0$, $L\in\mathbb N$, $q\ge 1$,
     nearest-neighbour interaction $0\le h_i\le I$, cutoffs
@@ -808,13 +828,34 @@ in~\cite{gap:alvv16_cost_model}.
     all these numbers, then $L\,C_E\le5E'^{38}$.
 \end{proof}
 
+\begin{definition}[The algorithm under Assumption (LD)]
+    \label{def:alvv_ld_algorithm}
+    \lean{TNLean.MPS.AreaLaw.ALVV.ldAlgorithm,
+        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmConst,
+        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmSampleSize,
+        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmDimension,
+        TNLean.MPS.AreaLaw.ALVV.ldAlgorithmOutputBond}
+    \leanok
+    \uses{thm:alvv_ld_tree_program_spec}
+    The algorithm $\mathcal A_{\rm ld}$ has as inputs the interaction $\Phi$, the
+    bandwidth $\eta_{\rm LD}$, the buffer $w$, the cutoff $c_0$, the accuracy
+    $\delta$, the number $r$ of eigenvalues within $\eta_{\rm LD}$ of the least
+    one, the number $k$ of states to return, and a Haar coordinate $U$. It is the
+    program of Theorem~\ref{thm:alvv_ld_tree_program_spec} at $\beta=1/L^2$, with
+    $\dim G(\eta_{\rm LD})$ and $\dim G(c_0)$ replaced by the inputs $r$ and $k$
+    and with $K'$ equal to one universal constant $K$ fixed once and for all. All
+    other parameters are explicit functions of
+    $(q,\eta_{\rm LD},w,c_0,L,r,\delta)$, and $\Phi$ enters only through the
+    queries.
+\end{definition}
+
 \begin{theorem}[Quasipolynomial query complexity and high-probability Ritz output under Assumption (LD)]
     \label{thm:alvv_ld_quasipoly_cost}
     \lean{TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_success_quasipoly_cost,
         TNLean.MPS.AreaLaw.ALVV.exists_ldAlgorithmProgram_source_buffer_success_quasipoly_cost,
         TNLean.MPS.AreaLaw.ALVV.exists_marginScale_exponent_le_log_pow}
     \leanok
-    \uses{thm:alvv_ld_tree_program_spec,lem:alvv_quasipoly_cost_envelopes}
+    \uses{def:alvv_ld_algorithm,thm:alvv_ld_tree_program_spec,lem:alvv_quasipoly_cost_envelopes}
     Fix local dimension $q\ge 2$, low-density bandwidth $\eta_{\rm LD}>0$,
     and polynomial envelopes
     $C_r,C_\delta\ge 1$, $p_r,p_\delta\in\mathbb N$. For a margin
@@ -825,9 +866,13 @@ in~\cite{gap:alvv16_cost_model}.
     $0<\mu\le\eta_{\rm LD}$, every
     nearest-neighbour interaction $0\le h_i\le I$ satisfying
     $\dim G(\eta_{\rm LD})\le C_r(L+1)^{p_r}$, and every accuracy $0<\delta<1$
-    satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, there exist a certified
-    bond $B_{\rm out}\le\exp(C\,Q)$ and an oracle-independent deterministic
-    query program family $\mathcal P(U)$ such that for every valid oracle $o$:
+    satisfying $1/\delta\le C_\delta(L+1)^{p_\delta}$, the output
+    bond of the algorithm $\mathcal A_{\rm ld}$ of
+    Definition~\ref{def:alvv_ld_algorithm} with
+    $w=\mu/(3(\lceil\log_2 L\rceil+1))$, $c_0=\eta_{\rm LD}-\mu$,
+    $r=\dim G(\eta_{\rm LD})$ and $k=\dim G(c_0)$ obeys
+    $B_{\rm out}\le\exp(C\,Q)$, and for every valid oracle $o$ its computation
+    $\mathcal P(U)$ satisfies:
     \begin{enumerate}
         \item Every query issued by $\mathcal P(U)$ under $o$ is bond-bounded
               (certifying both MPS vector bonds and MPO operator bonds) for
@@ -843,7 +888,7 @@ in~\cite{gap:alvv16_cost_model}.
     \end{enumerate}
     Under the source-buffer schedule $w=\mu/(3\log L)$ with
     $\mu(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}\log L$, the same statement
-    holds with output dimension $\dim G(x)$,
+    holds with cutoff $c_0=x$ and output dimension $\dim G(x)$,
     $x=\eta_{\rm LD}-3w(\lceil\log_2 L\rceil+1)\le\eta_{\rm LD}-\mu$, and the
     same energy ceiling $E_0+(\eta_{\rm LD}-\mu)+\delta$. For every $a>0$
     there is a constant $K>0$ such that $\mu\ge a/\log(L+2)$ implies
@@ -872,8 +917,7 @@ in~\cite{gap:alvv16_cost_model}.
     $w=\mu/(3\log L)$, $c_0=x$. The cost envelope is proved for leaves of $4\ell$ sites,
     and $C_{\rm alg}$ is no larger for single sites
     (Lemma~\ref{lem:alvv_ld_tree_program}). Applying
-    Theorem~\ref{thm:alvv_ld_tree_program_spec} yields the oracle-independent
-    program family $\mathcal P$, unconditional bond certification, declared
+    Theorem~\ref{thm:alvv_ld_tree_program_spec} yields unconditional bond certification, declared
     cost at most $C_{\rm alg}\le\exp(C\,Q)$, and a Borel event $\mathcal G$
     with $\mathbb P(\mathcal G^c)\le(L-1)/L^2$; by
     Theorem~\ref{thm:physical_ld_canonical_tree_output}, this gives

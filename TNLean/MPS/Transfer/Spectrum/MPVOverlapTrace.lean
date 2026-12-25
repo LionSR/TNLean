@@ -175,7 +175,6 @@ local notation "V" => Matrix (Fin D₁) (Fin D₂) ℂ
 
 /-- If the rectangular mixed transfer map has spectral radius `< 1`, then `mpvOverlap → 0`. -/
 theorem mpvOverlap_tendsto_zero_of_mixedTransferSpectralRadius_lt_one
-    [NeZero D₁] [NeZero D₂]
     (A : MPTensor α (Fin D₁)) (B : MPTensor α (Fin D₂))
     (hSpect :
       spectralRadius ℂ
