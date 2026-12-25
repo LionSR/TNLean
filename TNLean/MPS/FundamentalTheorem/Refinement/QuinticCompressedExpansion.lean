@@ -19,14 +19,12 @@ Theorem 4.1, lines 715--818; see `docs/paper-gaps/dccsp17_root_kraus_rank_thm41.
 @[expose] public section
 
 open Module (finrank)
-open Submodule (mem_map mem_map_of_mem mul_mem_mul)
-open LinearMap (ker range mem_ker)
-open scoped Matrix BigOperators
+open scoped Matrix
 
 namespace Matrix
 
-/-- **Word expansion for `(3, 1)`-compressed irreducible subspaces of `M_5(ℂ)`**: combines the
-`dim â(S) = 1`, `dim â(S) = 2`, and `dim â(S) ∈ {3, 4}` branches. Source context:
+/-- **Word expansion for `(3, 1)`-compressed irreducible subspaces of `M_5(ℂ)`**: the case
+`d = 5`, `dim V = 3` of `hasWordExpansion_of_compressed_line`. Source context:
 arXiv:1708.00029, Theorem 4.1. -/
 theorem hasWordExpansion_of_compressed_three_one
     (S : Submodule ℂ (Matrix (Fin 5) (Fin 5) ℂ))
