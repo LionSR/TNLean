@@ -196,18 +196,32 @@ by inverting and restoring the middle region, and the comparison of the
 boundary matrices at different cuts. For translation-invariant matrix product
 states the formal theorem covers the full source range $L_0+1\leq N$.
 
-The source theorem is more general in one respect: it asserts that the result
-holds independent of translational invariance.\footnote{Source location:
-\path{Papers/2011.12127/TN-Review-main.tex}:2087--2095.} The formal theorem
-uses one tensor on every site, so the case of a periodic chain with tensors
-$A_1,\ldots,A_N$ varying from site to site, each window of $L_0$ consecutive
-sites being injective, remains to be formalized. Both steps above should apply
-with the tensors carrying their site labels: the range reduction inverts only
-the middle region, and moving one letter through the cut gives
-$Y_iA_i^j=A_i^jY_{i+1}$ in place of
-Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step}, up to the labelling
-of the cuts. The clause of the source theorem on projected entangled pair
-states is not treated in this note.
+The source theorem holds independent of translational
+invariance.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2087--2095.} The matrix product
+state clause is formalized in this generality: on a ring of $N$ sites with
+tensors $A_1,\ldots,A_N$, alphabets and bond dimensions varying from site to
+site, if the products over every window of $L_0>0$ consecutive sites span the
+full matrix space, then for $L_0<L\leq N$ the kernel of every parent
+Hamiltonian of range $L$ is the line of the matrix product vector, which is
+nonzero.\footnote{Formal location:
+\leanid{MPSTensor.ker_hamiltonian_ringWindow_eq_span} in
+\path{TNLean/MPS/ParentHamiltonian/Periodic/VaryingRingUniqueness.lean}.} Both
+steps above apply with the tensors carrying their site labels, and
+Eq.~\ref{eq:cpgsv21_normal_range_reduction_cyclic_cut_step} becomes
+$Y_iA_i^j=A_i^jY_{i+1}$.
+
+The remaining clause of the source theorem concerns projected entangled pair
+states. For a normal tensor network on the square lattice that becomes
+injective upon blocking $H_0\times V_0$ sites, it asserts that the parent
+Hamiltonian on the $(H_0+1)\times V_0$ and $H_0\times(V_0+1)$ patches has a
+unique ground state, again without translational invariance. The source gives
+only the indication that the one-dimensional argument
+applies.\footnote{Source location:
+\path{Papers/2011.12127/TN-Review-main.tex}:2081--2095.} This clause remains
+to be formalized. The plan is to prove the intersection property for two
+regions with an injective overlap and to iterate it over the patches of the
+lattice.
 
 \bibliographystyle{alpha}
 \bibliography{references}
