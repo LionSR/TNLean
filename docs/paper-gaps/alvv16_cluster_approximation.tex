@@ -40,9 +40,11 @@ The source locations are \path{local_alg_arxiv_v2.tex}, lines 1270--1291
     cluster expansion}, lines 1924--1968 (proof).
 The assertion is false for two independent reasons: the proof counts
 interaction labels where the statement counts physical sites, and it bounds a
-complementary exponential by one without assuming positivity. The two
-counterexamples below are proved here on paper only. The corrected estimate and
-its consequences for the soft truncation are formalized.
+complementary exponential by one without assuming positivity. The first of the
+two counterexamples below is formalized and refutes the printed theorem. The
+second, which concerns only the unrestricted statement with a cutoff counting
+labels, is proved here on paper. The corrected estimate and its consequences
+for the soft truncation are formalized.
 
 \section{Two sites: the support cutoff}
 
@@ -65,7 +67,9 @@ exponential and geometric series gives $e^x<1/(1-x)$. Consequently
     \exp(1/25)-1<\frac1{24}<\frac1{11}.
     \label{eq:alvv_cluster_two_sites_comparison}
 \end{align}
-This contradicts the printed bound even for positive local terms. A connected
+This contradicts the printed bound even for positive local
+terms.\footnote{\leanid{TNLean.MPS.AreaLaw.printed_cluster_approximation_lt_error}.}
+A connected
 interval of $r$ sites requires only $r-1$ distinct nearest-neighbour
 interaction labels. The factor $(e^\beta-1)^{|I|}$ in the appendix counts
 labels, not sites.

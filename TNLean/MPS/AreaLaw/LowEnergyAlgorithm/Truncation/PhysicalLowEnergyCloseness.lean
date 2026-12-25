@@ -207,8 +207,9 @@ theorem exists_five_region_physical_low_energy_closeness
   let xi := (288 * Real.exp (11 / 8)) * Real.exp (-(t - eta) / 8)
   obtain ⟨e, E0, x, z, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,
     hE0, hE04, hnorm, hpos, -, hres⟩ :=
-    exists_five_region_independent_truncation_residual L q a b ell t
-      hq hell (by linarith only [ht]) hab hbL Φ h0 h1
+    exists_five_region_independent_truncation_residual L q (a + 1) (a + 2 * ell) (b + 1)
+      (b + 2 * ell) ell t hq hell (by linarith only [ht]) (by omega) (by omega) hab (by omega)
+      (by omega) hbL Φ h0 h1
   let hO := (hpos ∅).isHermitian
   let hC := (hpos K).isHermitian
   refine ⟨t, e, E0, x, z, hO, hC, htformula, ht, hcut, hxunit, hx, hlo, hcenter, hzunit, hz, hE0low,

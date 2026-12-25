@@ -187,15 +187,7 @@ of~\cite{Arad2016RigorousRG}.
               $(q\ell^2)^{17(\ell+\lfloor\ell/2\rfloor)}\le(q\ell)^{68\ell}$ across
               both middle cuts.
     \end{itemize}
-    The truncated Hamiltonian of
-    Lemma~\ref{cor:alvv_good_projector_hard_truncation_combined} has
-    this form with $u=3t+4\ell$. For it, therefore,
-    \[
-        D=(q\ell)^{O(\ell)}
-        \quad\text{and}\quad
-        \Delta=e^{-\Omega(\ell^2\sqrt{\eta_1-\eta_0}/\sqrt{t+\ell})}
-    \]
-    whenever $\eta_0\ge0$. Together with that lemma, this is Corollary~4.6
+    This is the choice of the degree in Corollary~4.6
     of~\cite{Arad2016RigorousRG}, with explicit constants. The spectral
     conditions, the slope near $\eta_0$ and the word count are those of
     Lemma~\ref{thm:alvv_two_window_chebyshev_projector}
@@ -212,18 +204,42 @@ of~\cite{Arad2016RigorousRG}.
     rank bound is at most $((q\ell)^2)^{34\ell}$.
 \end{proof}
 
+\begin{lemma}[Rank across a middle interval]
+    \label{lem:alvv_middle_interval_rank}
+    \lean{TNLean.MPS.AreaLaw.AKLV.operatorSchmidtRank_aeval_middle_interval_le_pow}
+    \leanok
+    Let $\ell\ge1$ and $0\le a$, $a+2\ell<b\le L$. Let $M$ be the sum of the
+    nearest-neighbour terms $h_i$, on the sites $i,i+1$, with
+    $a-\ell\le i<a+\ell$ or $b-1-\ell\le i<b-1+\ell$, and of three operators
+    supported on the sites in $[0,a+1-\ell)$, $[a+\ell,b-\ell)$ and
+    $[b+\ell-1,L)$. If $P$ is a polynomial of degree at most $k$, $k\ge1$, then
+    $P(M)$ has operator Schmidt rank at most
+    $(qk)^{17(\ell+\lfloor k/(2\ell)\rfloor)}$ between $[a,b)$ and its complement.
+    The interval may be arbitrarily close to the ends of the chain.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:chain_two_window_polynomial_rank}
+    Add $\ell$ sites on each side of the chain, on which every operator acts as
+    the identity, and zero terms on the bonds that leave the original chain.
+    The extended operator has the two-window form, so
+    Lemma~\ref{thm:chain_two_window_polynomial_rank} bounds its rank. Fixing
+    the state of the added sites does not increase the rank.
+\end{proof}
+
 \begin{lemma}[Corollary 4.6 with the corrected cutoff, as one statement]
     \label{cor:alvv_good_projector_hard_truncation_combined}
-    \lean{TNLean.MPS.AreaLaw.ALVV.exists_three_bulk_hard_truncation_good_projector}
+    \lean{TNLean.MPS.AreaLaw.ALVV.exists_hard_truncation_good_projector}
     \leanok
     \uses{lem:five_region_independent_residual}
     Let $0\le h_i\le1$ be the nearest-neighbour terms of a chain of $L$ sites
-    of dimension $q\ge1$, let $\ell\ge1$, $a+2\ell\le b$, $b+2\ell\le L-1$ and
-    $t\ge0$.
+    of dimension $q\ge1$, let $\ell\ge1$, $t\ge0$ and $0\le a\le b\le L$. The
+    chain is the union of the contiguous regions $[0,a)$, $[a,b)$ and $[b,L)$,
+    each of which may be short or empty.
     \begin{itemize}
-        \item Cut the chain into three bulks and two windows: the window
-              about the left cut holds the $2\ell$ bonds starting at bond $a$,
-              and the window about the right cut those starting at bond $b$.
+        \item The three bulks consist of the sites at distance at least $\ell$
+              from the cuts: $[0,a+1-\ell)$, $[a+\ell,b-\ell)$ and
+              $[b+\ell-1,L)$, as far as they exist. Two regions about the cuts
+              lie between them.
         \item Both $H$ and $\tilde H$ are centred at the sum of the five
               regional ground energies. $H$ is the original Hamiltonian, and
               $\tilde H$ truncates each bulk at height $t$ above its own ground
@@ -234,10 +250,6 @@ of~\cite{Arad2016RigorousRG}.
     following properties.
     \begin{itemize}
         \item $\tilde H\le H$ and $\|\tilde H\|\le3t+4\ell$.
-        \item $\tilde H$ is the sum of the $2\ell$ two-site terms of each
-              window and of three operators supported on the three bulks,
-              which is the form required by
-              Lemma~\ref{thm:alvv_two_window_chebyshev_projector}.
     \end{itemize}
     For every $\eta\ge0$ with $19+\eta\le t$ put
     $\xi=288e^{11/8}e^{-(t-\eta)/8}$. Let $E_0'$ be the ground energy of
@@ -259,8 +271,8 @@ of~\cite{Arad2016RigorousRG}.
     \[
         \Delta=4\exp\Bigl(-4\ell^2\sqrt{(\eta_1-\eta_0)/(3t+4\ell-\eta_0)}\Bigr)
     \]
-    and operator Schmidt rank at most $(q\ell)^{68\ell}$ across both middle
-    cuts.
+    and operator Schmidt rank at most $(q\ell)^{68\ell}$ between $[a,b)$ and its
+    complement.
 
     This is Corollary~4.6 of~\cite{Arad2016RigorousRG} for one and the same
     truncated Hamiltonian, with explicit constants. The spectral conditions,
@@ -277,7 +289,8 @@ of~\cite{Arad2016RigorousRG}.
     \end{itemize}
 \end{lemma}
 \begin{proof}\leanok
-    \uses{lem:five_region_independent_residual,cor:alvv_good_projector_hard_truncation}
+    \uses{lem:five_region_independent_residual,lem:alvv_middle_interval_rank,
+        thm:alvv_two_window_chebyshev_projector}
     \begin{itemize}
         \item Truncating a bulk lowers it, so $\tilde H\le H$.
         \item The three-bulk residual bounds the restricted error by $\xi$ on
@@ -290,18 +303,20 @@ of~\cite{Arad2016RigorousRG}.
               shift.
         \item From both errors and the relative spectral-window comparison:
               the closeness statements.
-        \item Grouping the bonds of each window with the two crossing bonds
-              at its ends gives the two-window form.
+        \item If $b-a>2\ell$, the bonds inside the regions about the cuts and
+              the crossing bonds are the bonds within distance $\ell$ of the
+              cuts, and Lemma~\ref{lem:alvv_middle_interval_rank} bounds the
+              rank. If $b-a\le2\ell$, the matrix units of $[a,b)$ bound every
+              rank by $q^{4\ell}$.
     \end{itemize}
 
-    Since $\tilde H$ has the two-window form with $\|\tilde H\|\le3t+4\ell$,
-    Lemma~\ref{cor:alvv_good_projector_hard_truncation} applies to it with
-    $u=3t+4\ell$ when $\eta_1\le u$. When $\eta_1>u$, no eigenvalue of
-    $\tilde H$ is at least $\eta_1$, so the contraction condition is vacuous;
-    take $p(x)=(\eta_0+1-x)^{\ell^2}$, which satisfies $p(\eta_0)=1$ and
-    $p\ge1$ on $(-\infty,\eta_0]$, and whose image $p(\tilde H)$ has the same
-    two-cut rank bound as every polynomial of degree $\ell^2$ in a Hamiltonian
-    of the two-window form.
+    Let $u=3t+4\ell$. If $\eta_1\le u$, take the polynomial of
+    Lemma~\ref{thm:alvv_two_window_chebyshev_projector} with $k=\ell^2$; its
+    spectral properties hold for every Hermitian operator of norm at most $u$.
+    When $\eta_1>u$, no eigenvalue of $\tilde H$ is at least $\eta_1$, so the
+    contraction condition is vacuous; take $p(x)=(\eta_0+1-x)^{\ell^2}$, which
+    satisfies $p(\eta_0)=1$ and $p\ge1$ on $(-\infty,\eta_0]$. The rank bound
+    holds for every polynomial of degree $\ell^2$.
 \end{proof}
 
 \begin{lemma}[Trade-offs between rank and contraction]
