@@ -241,7 +241,7 @@ theorem supported_buffer_gaussian_integral (hq : 1 ≤ q) (hJ : 0 ≤ J)
     exact ManyBody.place_mem_supportedOperators _
   obtain ⟨hDs, hDn⟩ := h.swapped_doubled_boundary_bound hhJ hJ A
   have hVn : ‖V‖ ≤ ‖W‖ :=
-    (Matrix.l2_opNorm_reindex_equiv (g.symm.trans p) _).trans_le
+    (Matrix.l2_opNorm_reindex (g.symm.trans p) (g.symm.trans p) _).trans_le
       (Matrix.l2_opNorm_one_kronecker_le W)
   obtain ⟨U, hU0, hU, hunit, hsupport, hM⟩ :=
     ManyBody.supported_gaussian_integral (q * q) (Nat.mul_le_mul hq hq) R

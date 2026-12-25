@@ -5,7 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
-public import QICLean.Algebra.Matrix.MatrixStabilization
+public import QICLean.Algebra.PerronFrobenius.MatrixStabilization
 public import TNLean.MPS.CanonicalForm.SimpleMPU.FullSupport
 import TNLean.MPS.CanonicalForm.NormalBlocks.ProjectorClosureSpectral
 import TNLean.MPS.Transfer.Scaling

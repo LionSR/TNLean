@@ -237,7 +237,7 @@ theorem IsPureCanonical.exists_leftBoundary_traceAdjoint_eq
   obtain ⟨x, hx⟩ := exists_physicalObservableTransfer_trace_eq A h.isNormal
     Λ h.posDef.isUnit h.adjoint_fixed X
   have hAdj : Matrix.traceAdjointMap (physicalObservableTransfer A (D ^ 2) x) Λ = Λ * X :=
-    Matrix.eq_of_forall_trace_mul_eq fun Z => by
+    Matrix.ext_iff_trace_mul_right.mpr fun Z => by
       rw [Matrix.trace_traceAdjointMap_mul, hx Z]
   have hΛinv : Λ⁻¹ * Λ = 1 :=
     Matrix.nonsing_inv_mul Λ ((Matrix.isUnit_iff_isUnit_det Λ).mp h.posDef.isUnit)

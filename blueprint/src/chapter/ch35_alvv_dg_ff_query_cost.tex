@@ -534,7 +534,7 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
     \end{enumerate}
 \end{theorem}
 \begin{proof}\leanok
-    \uses{def:alvv_query_model,lem:canonical_word_trim_tree_failure,lem:physical_dg_canonical_node_failure,thm:interval_trimming_reference}
+    \uses{def:alvv_query_model,lem:canonical_word_trim_tree_failure,lem:ld_single_base_nested_node_failure,thm:interval_trimming_reference}
     By Theorem~\ref{thm:alvv_unique_ground_state_printed_node_tree}, the
     half-scale frustration-free parameters satisfy $\ell\ge 1$, $D\ge 2$,
     $q^{4\ell}\le D$, and $B_{\rm op}\ge 1$; for every valid oracle $o$, the
@@ -545,7 +545,7 @@ $\gamma$~\cite{gap:alvv16_unique_ground_state_tree,gap:alvv16_cost_model}.
     and multi-round ordered-word viability improvement $\Delta'^k/(1-\delta)^2$.
     Applying the canonical word-trim tree union bound of
     Lemmas~\ref{lem:canonical_word_trim_tree_failure},
-    \ref{lem:physical_dg_canonical_node_failure},
+    \ref{lem:ld_single_base_nested_node_failure},
     and~\ref{thm:interval_trimming_reference} to $o$'s half-scale families
     gives a Borel event $\mathcal G$ with
     $\mathbb P(\mathcal G^c)\le(L-1)\beta$ on which the merge-tree root

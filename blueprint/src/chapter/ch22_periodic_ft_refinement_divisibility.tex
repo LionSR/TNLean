@@ -248,6 +248,35 @@
     Lemma~\ref{thm:periodic_compressed_irreducible} its irreducibility.
 \end{proof}
 
+\begin{lemma}[Blocking a common multiple of the periods]
+    \label{thm:irreducible_form_blocked_canonical}
+    \lean{MPSTensor.isCanonicalFormII_block_toTensorFromBlocks,
+        MPSTensor.exists_gaugeEquiv_isCanonicalFormII_block}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:blocked_tensor,def:cpsv_canonical_form}
+    Let $A=\bigoplus_k\mu_kA_k$ with nonzero $\mu_k$ and spectrally
+    $m_k$-periodic $A_k$, and let $p\geq1$ be a common multiple of the $m_k$.
+    Then $A^{[p]}$ is similar to a tensor in canonical form~II. If the $A_k$ are
+    left-canonical, then $A^{[p]}$ is itself in canonical form~II. This is
+    \cite[lines~426--428]{DeLasCuevas2017Irreducible}, where
+    $p=\operatorname{lcm}_k(m_k)$; the weights may have different moduli.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{thm:spectral_periodic_normalization,thm:periodic_prescribed_blocking_compression,thm:spectral_period_one_normal}
+    The similarities of Lemma~\ref{thm:spectral_periodic_normalization} make
+    the $A_k$ left-canonical. Since $\gcd(m_k,p)=m_k$,
+    Lemma~\ref{thm:periodic_prescribed_blocking_compression} gives isometries
+    $V_{k,a}$, $a=1,\dots,m_k$, with
+    \begin{tnmath}
+        \[ \sum_a\,\tn{ V_{k,a} & V_{k,a}^\dagger } = \tn{ - }\,,\qquad \tn{ A_k^{[p]} & V_{k,a} } = \tn{ V_{k,a} & C_{k,a} }\,, \]
+    \end{tnmath}
+    where $C_{k,a}$ has period one and
+    is therefore normal. After a unitary change of basis in each corner the
+    fixed point of $\E_{C_{k,a}}$ is diagonal. With the inclusions $\iota_k$ of the
+    summands, the matrices $\iota_kV_{k,a}$ are the columns of a unitary that
+    carries $\bigoplus_{k,a}\mu_k^pC_{k,a}$ to $A^{[p]}$.
+\end{proof}
+
 \begin{lemma}[Peripheral roots after positive blocking]
     \label{thm:periodic_blocking_peripheral_roots}
     \lean{MPSTensor.peripheralEigenvalues_block,

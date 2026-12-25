@@ -38,24 +38,22 @@
 
 \begin{lemma}[Exact contraction across a physical cut]%
     \label{thm:peps_open_region_cut}
-    \lean{TNLean.PEPS.regionBlockedWeight_eq_exterior_mul_openRegionWeight,
+    \lean{TNLean.PEPS.stateCoeff_eq_openRegionComplement,
+        TNLean.PEPS.regionBlockedWeight_eq_exterior_mul_openRegionWeight,
         TNLean.PEPS.regionExteriorMultiplicity_eq_prod,
         TNLean.PEPS.regionInteriorBondProd_eq_exterior_mul_exterior,
-        TNLean.PEPS.regionExteriorMultiplicity_ne_zero,
-        TNLean.PEPS.stateCoeff_eq_openRegionComplement,
-        TNLean.PEPS.stateCoeff_eq_openRegionComplement_of_regularBonds}
+        TNLean.PEPS.regionExteriorMultiplicity_ne_zero}
     \leanok
     \uses{def:peps_open_region_contraction}
-    Suppose every bond space has positive dimension. The coefficient
-    of the PEPS at physical configurations $\sigma$ on $R$ and $\tau$
-    on its complement is
+    The coefficient of the PEPS at physical configurations $\sigma$ on $R$
+    and $\tau$ on its complement is
     \begin{tnmath}
         \begin{equation}
             \psi(\sigma,\tau) = \tn{ T_R : up=\sigma & & T_{R^c} : up=\tau \\ \mu : below \wire T_R, T_{R^c} : heavy }
             \label{eq:peps_open_region_cut}
         \end{equation}
     \end{tnmath}
-    In particular this holds for regular bonds of any finite group.
+    for arbitrary bond dimensions, zero included.
     If the region coefficient is instead defined by summing global
     edge assignments, it equals $T_R$ multiplied by the product of
     the dimensions of all edges wholly outside $R$.
@@ -66,9 +64,14 @@
 \end{lemma}
 \begin{proof}\leanok
     The labels of the edges wholly outside $R$ occur in no tensor of $R$, and their sum is the stated multiplicity.
-    The coefficient identity for the globally indexed region tensors on the two sides therefore carries the product of all
+    Suppose first that every bond space has positive dimension.
+    The coefficient identity for the globally indexed region tensors on the two sides then carries the product of all
     non-crossing bond dimensions on either side; cancelling this nonzero product
-    gives (\ref{eq:peps_open_region_cut}). Regular bond dimensions are $|G|>0$.
+    gives (\ref{eq:peps_open_region_cut}).
+    If some bond space is zero, there is no global virtual configuration, and $\psi=0$. Incident-edge
+    configurations on both $R$ and $R^c$ would give a global one, by taking at each edge the label
+    of an incident region. So one of $T_R,T_{R^c}$ has no virtual configuration, and both sides
+    of (\ref{eq:peps_open_region_cut}) are zero.
 \end{proof}
 
 \begin{definition}[Regular coordinates of the physical cut]%

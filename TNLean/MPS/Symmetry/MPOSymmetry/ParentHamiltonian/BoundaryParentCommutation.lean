@@ -142,7 +142,7 @@ theorem commute_toMatrix'_parentInteraction_of_starAlgebra_invariant
     {B : Matrix (Cfg d L) (Cfg d L) ℂ} (hB : B ∈ S) :
     Commute (LinearMap.toMatrix' (parentInteraction A L)) B := by
   refine (commute_iff_eq _ _).2 (Matrix.toEuclideanLin.injective (LinearMap.ext fun x ↦ ?_))
-  rw [Matrix.toEuclideanLin_mul, Matrix.toEuclideanLin_mul, LinearMap.comp_apply,
+  rw [Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same, LinearMap.comp_apply,
     LinearMap.comp_apply, toEuclideanLin_toMatrix'_parentInteraction]
   exact S.starProjection_toEuclideanLin_comm
     (fun C hC ↦ S.orthogonal_mem_invtSubmodule hS C hC) hB x

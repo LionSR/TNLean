@@ -81,12 +81,6 @@ theorem graphBall_cycleGraph_eq_univ (u : Fin N) {s : ℕ} (hN : N ≤ 2 * s + 1
   rw [Fin.cast_val_eq_self]
   ring
 
-/-- The positions \(j<N\) are determined by the sites \(b+j\) of the ring. -/
-theorem natCast_add_injOn (b : Fin N) {i j : ℕ} (hi : i < N) (hj : j < N)
-    (h : b + (i : Fin N) = b + (j : Fin N)) : i = j := by
-  have h' := congrArg Fin.val (add_left_cancel h)
-  rwa [Fin.val_natCast, Fin.val_natCast, Nat.mod_eq_of_lt hi, Nat.mod_eq_of_lt hj] at h'
-
 /-- The support of \(R\ge1\) consecutive sites starting at \(i\) lies in a window of \(W<N\)
 consecutive sites starting at \(b\) exactly when \(i=b+q\) with \(q+R\le W\). -/
 theorem image_range_add_subset_map_ringWindow_iff {R W : ℕ} (hR : 1 ≤ R) (hW : W < N)
@@ -112,12 +106,12 @@ theorem image_range_add_subset_map_ringWindow_iff {R W : ℕ} (hR : 1 ≤ R) (hW
     have hqN : q < N := (i - b).isLt
     have hqW : q < W := by
       obtain ⟨k, hk, hkq⟩ := hmem 0 hR
-      have := natCast_add_injOn b (by simpa using hqN) (hk.trans hW) hkq
+      have := add_natCast_injective b (by simpa using hqN) (hk.trans hW) hkq
       omega
     refine ⟨q, ?_, hiq⟩
     by_contra hcon
     obtain ⟨k, hk, hkq⟩ := hmem (W - q) (by omega)
-    have := natCast_add_injOn b (by omega) (hk.trans hW) hkq
+    have := add_natCast_injective b (by omega) (hk.trans hW) hkq
     omega
   · rintro ⟨q, hq, rfl⟩ x hx
     obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx
@@ -147,7 +141,7 @@ theorem partialHamiltonian_translationInvariant_map_ringWindow
     rw [Finset.mem_filter_univ, image_range_add_subset_map_ringWindow_iff hR hW]
     exact ⟨q, by omega, rfl⟩
   · intro q _ q' _ hqq
-    exact Fin.ext (natCast_add_injOn b (by omega) (by omega) hqq)
+    exact Fin.ext (add_natCast_injective b (by omega) (by omega) hqq)
   · intro i hi
     rw [Finset.mem_filter_univ, image_range_add_subset_map_ringWindow_iff hR hW] at hi
     obtain ⟨q, hq, rfl⟩ := hi
@@ -195,29 +189,6 @@ theorem card_filter_mem_image_range_le (R : ℕ) (x : Fin N) :
     exact Finset.mem_image.mpr ⟨j, hj, by rw [← hjx]; ring⟩
   exact (Finset.card_le_card hsub).trans (Finset.card_image_le.trans (Finset.card_range R).le)
 
-/-- A sphere of the cycle graph has at most two sites. -/
-theorem card_filter_edist_cycleGraph_eq_le (x : Fin N) (d : ℕ) :
-    (Finset.univ.filter fun y ↦ (SimpleGraph.cycleGraph N).edist x y = d).card ≤ 2 := by
-  have hsub : (Finset.univ.filter fun y ↦ (SimpleGraph.cycleGraph N).edist x y = d) ⊆
-      {x + (d : Fin N), x - (d : Fin N)} := by
-    intro y hy
-    have hd := (Finset.mem_filter.mp hy).2
-    obtain ⟨m, hm, rfl⟩ := mem_graphBall_cycleGraph.mp (mem_graphBall.mpr hd.le)
-    have hge : (d : ℤ) ≤ |m| := by
-      have h : (SimpleGraph.cycleGraph N).edist x (x + (m : Fin N)) ≤ (m.natAbs : ℕ) :=
-        mem_graphBall.mp (mem_graphBall_cycleGraph.mpr ⟨m, by rw [Int.natCast_natAbs], rfl⟩)
-      rw [hd] at h
-      have h' : d ≤ m.natAbs := by exact_mod_cast h
-      rw [← Int.natCast_natAbs]
-      exact_mod_cast h'
-    rw [Finset.mem_insert, Finset.mem_singleton]
-    rcases abs_choice m with h | h
-    · left
-      rw [show m = (d : ℤ) by omega, Int.cast_natCast]
-    · right
-      rw [show m = -(d : ℤ) by omega, Int.cast_neg, Int.cast_natCast, sub_eq_add_neg]
-  exact (Finset.card_le_card hsub).trans Finset.card_le_two
-
 /-- **Locality of a translation-invariant interaction on the ring.** With one operator \(h\) on
 \(R\ge1\) consecutive sites, the supports are nonempty, of diameter and size at most \(R\), the
 norms of the terms at one site sum to at most \(R\|h\|\), and the sphere of radius \(d\) of the
@@ -245,7 +216,7 @@ theorem translationInvariant_uniformlyLocal {α : Type*} [Fintype α] [Decidable
       (norm_nonneg h)
   · have h2 : ((Finset.univ.filter fun y ↦
         (SimpleGraph.cycleGraph N).edist x y = d).card : ℝ) ≤ 2 := by
-      exact_mod_cast card_filter_edist_cycleGraph_eq_le x d
+      exact_mod_cast card_edist_eq_cycleGraph_le x d
     have hd : (0 : ℝ) ≤ d := Nat.cast_nonneg d
     rw [pow_one]
     linarith

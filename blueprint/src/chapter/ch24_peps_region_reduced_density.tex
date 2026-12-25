@@ -17,32 +17,10 @@
     of \cite[Section~IV.C.1]{Cirac2021Matrix}, local source lines
     2003--2011.
 \end{definition}
-
-\begin{lemma}[Contraction across a cut with arbitrary bond dimensions]%
-    \label{thm:peps_open_region_cut_unconditional}
-    \lean{TNLean.PEPS.stateCoeff_eq_openRegionComplement_unconditional}
-    \leanok
-    \uses{def:peps_open_region_contraction}
-    For every finite PEPS graph, region $R$, and pair of physical
-    configurations $\sigma,\tau$ on $R,R^c$, respectively,
-    \begin{tnmath}
-        \[ \psi(\sigma,\tau)=\tn{ T_R : up[heavy]=\sigma, right[heavy] & T_{R^c} : up[heavy]=\tau, left[heavy] \\ \mu : above \wire T_R, T_{R^c} : heavy }\,,\qquad
-            \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
-    \end{tnmath}
-    Zero-dimensional virtual spaces are included.
-\end{lemma}
-
-\begin{proof}\leanok
-    \uses{thm:peps_open_region_cut}
-    If a global virtual configuration exists, every bond space has
-    positive dimension and the exact contraction across the cut applies.
-    Otherwise, the closed contraction is zero. If incident-edge
-    configurations existed on both $R$ and $R^c$, choosing the label
-    from either incident region at each edge would produce a global
-    virtual configuration. Thus one regional incident configuration
-    space is empty, and its open contraction vanishes. Both sides
-    of the claimed identity are then zero.
-\end{proof}
+By Lemma~\ref{thm:peps_open_region_cut}, with heavy lines for the crossing bonds,
+\begin{tnmath}
+    \[ \rho_R = \tn{ T_R : up[heavy] & - : heavy & T_{R^c} : down[heavy] \\ \bar T_R : down[heavy] & - : heavy & \bar T_{R^c} : up[heavy] }\,. \]
+\end{tnmath}
 
 \begin{lemma}[Support of the physical reduced density]%
     \label{thm:peps_region_reduced_density_support}

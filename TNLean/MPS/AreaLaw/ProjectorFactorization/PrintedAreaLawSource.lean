@@ -528,12 +528,12 @@ theorem norm_inner_mul_sub_le_of_factorization {j l : ℕ}
     ((WithLp.ofLp_eq_zero (x := Ω)).not.mpr (norm_ne_zero_iff.mp (by simp [hΩ])))
   have hBL1 : ‖ManyBody.place (X := fun _ ↦ Fin q) (interval L 0 j)
       (schmidtDiagonal O ψL)‖ ≤ 1 :=
-    (l2_opNorm_reindex_le _ _ _).trans
+    (l2_opNorm_reindex _ _ _).le.trans
       ((l2_opNorm_kronecker_one_le _).trans (l2_opNorm_schmidtDiagonal_le_one hO hψL))
   have hBR1 : ‖reindex (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
       (ManyBody.cutEquiv (fun _ ↦ Fin q) (interval L 0 j)).symm
       ((1 : Matrix _ _ ℂ) ⊗ₖ schmidtDiagonal O ψR)‖ ≤ 1 :=
-    (l2_opNorm_reindex_le _ _ _).trans
+    (l2_opNorm_reindex _ _ _).le.trans
       ((l2_opNorm_one_kronecker_le _).trans (l2_opNorm_schmidtDiagonal_le_one hO hψR))
   have hBA : Commute OB A :=
     ManyBody.commute_of_mem_supportedOperators_of_disjoint hsB hA

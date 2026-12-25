@@ -421,20 +421,6 @@ $\E_K$ be its Kraus map.
     By induction, $S_m\subseteq T_n$ for every $m>n$, hence $T_m=T_n$.
 \end{proof}
 
-\begin{lemma}[Dimension growth]\label{thm:cumulative_strict_mono}
-    \lean{Kraus.cumulativeSpan_finrank_strict_mono}
-    \leanok
-    \uses{def:cumulative_span}
-    If $T_n(A)\neq T_{n+1}(A)$, then
-    $\dim T_{n+1}(A)>\dim T_n(A)$.
-\end{lemma}
-
-\begin{proof}
-    \leanok
-    \uses{lem:cumulative_mono}
-    By Lemma~\ref{lem:cumulative_mono}, $T_n(A)$ is a proper subspace of $T_{n+1}(A)$.
-\end{proof}
-
 \begin{lemma}[Positive-length propagation of block injectivity]
     \label{thm:wordspan_blk_inj_succ}
     \lean{Kraus.wordSpan_succ_eq_mul_left}
@@ -477,8 +463,9 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}
     \leanok
-    \uses{thm:cumulative_strict_mono,lem:cumulative_finrank_le}
-    By Lemmas~\ref{thm:cumulative_strict_mono} and~\ref{lem:cumulative_finrank_le},
+    \uses{lem:cumulative_mono,thm:cumulative_stable,lem:cumulative_finrank_le}
+    By Lemma~\ref{lem:cumulative_mono} every step with $T_n\neq T_{n+1}$ raises the dimension,
+    which is at most $D^2$ by Lemma~\ref{lem:cumulative_finrank_le}. Hence
     after at most $D^2$ steps either $T_n=\MN{D}$ or $T_n$ has stabilised.
     It cannot stabilise before reaching $\MN{D}$, since $T_{L_0}\supseteq S_{L_0}=\MN{D}$ for some $L_0$ by normality.
 \end{proof}
@@ -496,7 +483,7 @@ $\E_K$ be its Kraus map.
 
 \begin{proof}
     \leanok
-    \uses{thm:cumulative_strict_mono,lem:cumulative_finrank_le}
+    \uses{lem:cumulative_mono,thm:cumulative_stable,lem:cumulative_finrank_le}
     As in Lemma~\ref{thm:cumulative_eq_top}, the dimension increases strictly until it is
     $D^2=\dim\MN{D}$. It starts with $\dim T_1(A)\ge\dim S_1(A)=d'$, so at most $D^2-d'$ further steps are needed.
 \end{proof}

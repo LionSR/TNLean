@@ -160,6 +160,8 @@ notes, are in the QICLean repository and are published at
 
 ## Schuch, Pérez-García, Cirac, *Classifying quantum phases using matrix product states and projected entangled pair states*, arXiv:1010.3732
 
+- [`spc11_faithful_power_finite_group`](spc11_faithful_power_finite_group.tex) (scope restriction, open): Tensor Powers of a Faithful Representation in Schuch–Pérez-García–Cirac: Finite Groups
+- [`spc11_gap_deformation_bound`](spc11_gap_deformation_bound.tex) (local correction, resolved): The Two-Dimensional Gap Bound of Schuch–Pérez-García–Cirac: Unstated Conditions
 - [`spc11_gapped_path_differentiable`](spc11_gapped_path_differentiable.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Phases beyond Matrix Product States: Differentiable Paths
 - [`spc11_isometric_symmetry_unitary_virtual`](spc11_isometric_symmetry_unitary_virtual.tex) (scope restriction, resolved): The Virtual Unitary in the Symmetric Isometric Deformation
 - [`spc11_spt_classification_continuous_realization`](spc11_spt_classification_continuous_realization.tex) (scope restriction, resolved): Schuch–Pérez-García–Cirac SPT Classification: Continuous Tensor Realization of the Ground-State Path
@@ -297,7 +299,7 @@ notes, are in the QICLean repository and are published at
 ## Piroli, Styliaris, Cirac, *Quantum circuits assisted by local operations and classical communication: transformations and phases of matter*, arXiv:2103.13367; Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled multiqubit states*, arXiv:quant-ph/0501096
 
 - [`psc21_adaptive_channel_round_scope`](psc21_adaptive_channel_round_scope.tex) (scope restriction, resolved): Finite Adaptive Local Channels and Source Protocol Blocks
-- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward
+- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward; maintained in QICLean
 - [`psc21_mps_classification_scope`](psc21_mps_classification_scope.tex) (scope restriction, resolved): Translation-Invariant MPS and the Trivial Phase under Circuits with Measurements: One Direction
 - [`psc21_physical_port_simulation_scope`](psc21_physical_port_simulation_scope.tex) (scope restriction, resolved): Physical-Port Simulation of Bounded Register Channels
 - [`ssvcw05_sequential_bond_upper_bound_scope`](ssvcw05_sequential_bond_upper_bound_scope.tex) (scope restriction, resolved): Bond Dimensions of the Successive Decompositions and Minimal Resources

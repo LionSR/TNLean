@@ -260,7 +260,8 @@ theorem fiberDiagMat_one {ι κ : Type*} [DecidableEq ι] [DecidableEq κ]
 
 /-! A product with a block-diagonal matrix only involves the entries of one block. -/
 
-private theorem sigmaBlockDiag_mul_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+/-- Left multiplication by a block-diagonal matrix acts within the row block. -/
+theorem sigmaBlockDiag_mul_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     {α β : ι → Type*} [∀ i, Fintype (β i)] (A : ∀ i, Matrix (α i) (β i) ℂ)
     (N : Matrix ((i : ι) × β i) κ ℂ) (i : ι) (a : α i) (q : κ) :
     (sigmaBlockDiag A *ₘ N) ⟨i, a⟩ q = ∑ b, A i a b * N ⟨i, b⟩ q := by
@@ -269,7 +270,8 @@ private theorem sigmaBlockDiag_mul_apply {ι κ : Type*} [Fintype ι] [Decidable
     mul_eq_zero_of_left (dite_eq_right (Ne.symm hj)) _).trans ?_
   exact Finset.sum_congr rfl fun _ _ ↦ congrArg (· * _) (dite_eq_left rfl)
 
-private theorem mul_sigmaBlockDiag_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+/-- Right multiplication by a block-diagonal matrix acts within the column block. -/
+theorem mul_sigmaBlockDiag_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     {α β : ι → Type*} [∀ i, Fintype (α i)] (N : Matrix κ ((i : ι) × α i) ℂ)
     (A : ∀ i, Matrix (α i) (β i) ℂ) (p : κ) (i : ι) (b : β i) :
     (N *ₘ sigmaBlockDiag A) p ⟨i, b⟩ = ∑ a, N p ⟨i, a⟩ * A i a b := by

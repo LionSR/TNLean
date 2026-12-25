@@ -382,6 +382,26 @@ theorem mpvExpectation_eq_div (A : MPSTensor d D) (N : ℕ)
   field_simp
   rfl
 
+/-- Normalized expectations are additive in the operator. -/
+theorem mpvExpectation_sub (A : MPSTensor d D) (N : ℕ) (O O' : Matrix (Cfg d N) (Cfg d N) ℂ) :
+    mpvExpectation A N (O - O') = mpvExpectation A N O - mpvExpectation A N O' := by
+  simp only [mpvExpectation, map_sub, LinearMap.sub_apply, inner_sub_right]
+
+/-- Normalized expectations are homogeneous in the operator. -/
+theorem mpvExpectation_smul (A : MPSTensor d D) (N : ℕ) (c : ℂ)
+    (O : Matrix (Cfg d N) (Cfg d N) ℂ) :
+    mpvExpectation A N (c • O) = c * mpvExpectation A N O := by
+  simp only [mpvExpectation, map_smul, LinearMap.smul_apply, inner_smul_right]
+  ring
+
+/-- The normalized expectation of the identity is `1` when `φ_N(A) ≠ 0`. -/
+theorem mpvExpectation_one (A : MPSTensor d D) {N : ℕ} (h : mpvState A N ≠ 0) :
+    mpvExpectation A N 1 = 1 := by
+  have hχ : ‖((‖mpvState A N‖ : ℂ)⁻¹) • mpvState A N‖ = 1 := norm_normalizedMPVState h
+  simp only [mpvExpectation, Matrix.toEuclideanLin, Matrix.toLpLin_one, LinearMap.id_apply]
+  rw [inner_self_eq_norm_sq_to_K, hχ]
+  norm_num
+
 /-- The connected correlator
 `G_N(X,Y) = ⟨X_{a+1} Y_{b+1}⟩ - ⟨X_{a+1}⟩⟨Y_{b+1}⟩` in the normalized vector `φ_N`, with
 `X` placed on the window of sites `a+1, …, a+L` and `Y` on the window of sites

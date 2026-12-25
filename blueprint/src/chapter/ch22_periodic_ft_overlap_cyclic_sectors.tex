@@ -143,6 +143,35 @@
     dichotomy gives $\lim_{N\to\infty}O_{AB}(N)=0$.
 \end{proof}
 
+\begin{lemma}[Multiplicities of mixed transfer maps]
+    \label{lem:mixed_transfer_multiplicity_sum}
+    \lean{MPSTensor.finrank_maxGenEigenspace_mixedMapLM_eq_sum,
+        MPSTensor.exists_hasEigenvalue_mixedMapLM_of_gaugePhaseEquiv}
+    \leanok
+    Write $\E_{AB}(X)=\sum_iA^iX(B^i)^\dagger$. If $A$ has the matrix product
+    vectors of $\bigoplus_uC_u$ and $B$ those of $\bigoplus_vD_v$, then the
+    algebraic multiplicity of every $z\neq0$ in $\E_{AB}$ is the sum of its
+    multiplicities in the maps $\E_{C_uD_v}$.
+
+    If \tninline{ \tn{ B } = \zeta\,\tn{ X & A & X^{-1} } } with $\zeta\neq0$, and $\E_{AA}$ and $\E_{BB}$
+    have the eigenvalue one, then $\E_{AB}$ has the eigenvalue $\bar\zeta$ and
+    $\E_{BA}$ the eigenvalue $\bar\zeta^{-1}$.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:multiplicities_from_trace_powers}
+    The trace of $\E_{AB}^N$ is an overlap of vectors of length $N$,
+    \begin{tnmath}
+        \[ \tn[trace]{ A & \cdots & A \\ \bar B & \cdots & \bar B } = \sum_{u,v}\,\tn[trace]{ C_u & \cdots & C_u \\ \bar D_v & \cdots & \bar D_v }\,. \]
+    \end{tnmath}
+    Apply Lemma~\ref{lem:multiplicities_from_trace_powers}. For the second statement,
+    a fixed point $Y$ of $\E_{AA}$ gives the eigenvector $YX^\dagger$,
+    \begin{tnmath}
+        \[ \tn{ A & - & Y) \\ \bar B & \bar X & } = \bar\zeta\,\tn{ - & A & Y) \\ \bar X & \bar A & }
+            = \bar\zeta\,\tn{ - & Y) \\ \bar X & }\,, \]
+    \end{tnmath}
+    and exchanging $A$ and $B$ replaces $\zeta$ by $\zeta^{-1}$.
+\end{proof}
+
 \begin{lemma}[The blocks of a blocked periodic tensor are not repeated]
     \label{lem:periodic_cyclic_sectors_inequivalent}
     \lean{MPSTensor.IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block}
@@ -157,20 +186,13 @@
     for arbitrary $p$ that of \cite[line~444]{DeLasCuevas2017Irreducible}.
 \end{lemma}
 \begin{proof}\leanok
-    \uses{thm:peripheral_multiplicities,lem:multiplicities_from_trace_powers,thm:periodic_blocking_peripheral_roots}
-    Let $\E_{uv}(X)=\sum_IC_u^IX(C_v^I)^\dagger$. Comparing norms at every length,
-    \[ \tr\bigl((\E_A^p)^N\bigr) =\sum_{u,v}\tr(\E_{uv}^N), \]
-    so by Lemma~\ref{lem:multiplicities_from_trace_powers} the multiplicity of
-    every $z\neq0$ in $\E_A^p$ is the sum of its multiplicities in the maps
-    $\E_{uv}$. Suppose that \tninline{ \tn{ C_v } = \zeta\,\tn{ X & C_u & X^{-1} } } with $u\neq v$ and
-    $\zeta\neq0$. A fixed point $Y$ of $\E_{uu}$ gives the eigenvector
-    $YX^\dagger$ of $\E_{uv}$ with eigenvalue $\bar\zeta$,
-    \begin{tnmath}
-        \[ \tn{ C_u & - & Y) \\ \bar C_v & \bar X & } = \bar\zeta\,\tn{ - & C_u & Y) \\ \bar X & \bar C_u & }
-            = \bar\zeta\,\tn{ - & Y) \\ \bar X & }, \]
-    \end{tnmath}
-    and exchanging $u$
-    and $v$ gives the eigenvalue $\bar\zeta^{-1}$ of $\E_{vu}$. Both are
+    \uses{thm:peripheral_multiplicities,lem:mixed_transfer_multiplicity_sum,thm:periodic_blocking_peripheral_roots}
+    Let $\E_{uv}(X)=\sum_IC_u^IX(C_v^I)^\dagger$. By
+    Lemma~\ref{lem:mixed_transfer_multiplicity_sum} the multiplicity of every
+    $z\neq0$ in $\E_A^p$ is the sum of its multiplicities in the maps
+    $\E_{uv}$. If \tninline{ \tn{ C_v } = \zeta\,\tn{ X & C_u & X^{-1} } } with $u\neq v$ and $\zeta\neq0$,
+    then $\E_{uv}$ has the eigenvalue $\bar\zeta$ and $\E_{vu}$ the eigenvalue
+    $\bar\zeta^{-1}$, by the same lemma. Both are
     eigenvalues of $\E_A^p$, which has spectral radius one, so $|\zeta|=1$ and
     $\bar\zeta^{m/r}=1$ by Lemma~\ref{thm:periodic_blocking_peripheral_roots}.
     By Lemma~\ref{thm:peripheral_multiplicities} the multiplicity of

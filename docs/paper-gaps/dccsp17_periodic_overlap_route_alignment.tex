@@ -113,6 +113,14 @@ the equal-or-orthogonal dichotomy for irreducible trace-preserving blocks gives
 \end{align}
 The same comparison shows that repeated blocks have equal periods.
 
+The intermediate statement of the source, that no block of $A^{[p]}$ is related
+to a block of $B^{[p]}$ by a similarity and a scalar, holds for all $p\geq1$ and
+all $A$, $B$ that are not repeated.\footnote{Formal declaration:
+\leanid{MPSTensor.IsSpectrallyPeriodic.not_gaugePhaseEquiv_of_sameMPV_block}.}
+Such a relation would give a mixed transfer map of two blocks, and its reverse,
+eigenvalues $\zeta$ and $\zeta^{-1}$. Both are $p$-th powers of eigenvalues of
+the mixed transfer maps of $A$ and $B$, which have modulus less than one.
+
 \section{Distinct sectors of one block are not repeated}
 
 Let $p\geq1$ and $r=\gcd(m,p)$. The source asserts that the $r$ blocks $C_k$

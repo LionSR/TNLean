@@ -863,3 +863,53 @@ virtual representations.
     \cite{Schuch2011Phases} expects cohomology classes to label gapped phases
     beyond matrix product states.
 \end{remark}
+
+The definition of a phase allows arbitrary representations of the symmetry
+along the path. For a finite group this is no more than what blocking provides,
+by the following statement.
+
+\begin{tntensors}
+    \tndeclare{U}{gate, yellow}
+    \tndeclare{W}{matrix, orange}
+    \tndeclare{J}{block, green, wide=3, up*3, down}
+    \tndeclare{a}{block, blue, up[heavy], down}
+    \tndeclare{\psi}{state, gray}
+\end{tntensors}
+\begin{theorem}[Tensor powers of a faithful representation]
+    \label{thm:spt_faithful_tensor_power}
+    \lean{TNLean.exists_injective_intertwiner_tensorPower,
+        TNLean.exists_injective_intertwiner_tensorPower_of_trace_nonneg}
+    \leanok
+    Let $U$ be a unitary representation of a finite group $G$ on a space of
+    dimension at least two, such that $U(g)$ is a multiple of $\mathbb 1$ only
+    for $g=1$. This holds in particular if $U$ is faithful and
+    $\operatorname{tr}U(g)\ge0$ for all $g$, as for a faithful
+    $V\otimes\bar V$. Then for every finite-dimensional representation $W$ of
+    $G$ and all large $N$ there is an injective linear map $J$ with
+    \begin{tnmath}
+        \[ \tn{ U(g) & \cdots & U(g) \\ J & & } = \tn{ J & & \\ & W(g) & }\,,\qquad g\in G \]
+    \end{tnmath}
+    \cite[Section~IV.C]{Schuch2011Phases},
+    \cite{gap:spc11_faithful_power_finite_group}.
+\end{theorem}
+
+\begin{proof}\leanok
+    The eigenspaces of the finitely many $U(g)$, $g\ne1$, are proper subspaces
+    and do not cover the space. Hence there is a unit vector $\psi$ that is an
+    eigenvector of no $U(g)$, $g\ne1$, and
+    $|\langle\psi,U(g)\psi\rangle|<1$. Let $e_i$ be the basis vectors of the
+    space of $W$, let $a_i$ be distinct product basis vectors of $s$ factors, and
+    let $Xe_i=a_i\otimes\psi^{\otimes M}$. The map
+    \begin{tnmath}
+        \[ J=\sum_{g\in G}\,\tn{ U(g)^{\otimes s} : up[heavy], down[heavy] & U(g) & \cdots & U(g) \\ a & \psi & \cdots & \psi \\ W(g^{-1}) & & & } \]
+    \end{tnmath}
+    intertwines, and
+    \begin{align}
+        X^\dagger J=\sum_{g\in G}\langle\psi,U(g)\psi\rangle^M\,
+        \bigl(\langle a_i,U(g)^{\otimes s}a_j\rangle\bigr)_{i,j}W(g^{-1})
+        \longrightarrow\mathbb 1\qquad(M\to\infty).
+        \notag
+    \end{align}
+    For large $M$ the determinant of $X^\dagger J$ is nonzero, so $J$ is
+    injective.
+\end{proof}

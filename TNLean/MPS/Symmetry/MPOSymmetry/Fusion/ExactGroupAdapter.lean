@@ -86,12 +86,6 @@ def exactGroupFusionIdx
     (g h : G) : Fin (N (eG g) (eG h) (eG (g * h))) :=
   ⟨0, by rw [hN]; simp⟩
 
-private theorem subsingleton_exactGroupFusion
-    (hN : ∀ g h c, N (eG g) (eG h) c = if c = eG (g * h) then 1 else 0)
-    (a b c : Fin r) : Subsingleton (Fin (N a b c)) := by
-  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eG.apply_symm_apply b, hN]
-  split_ifs <;> omega
-
 /-- Exact closed letterwise factorization extracted from a biorthogonal group fusion
 decomposition. Source: GLM23, `fusiontensorG`, lines 641–656. -/
 theorem mulTensor_eq_of_groupBiorthogonal
@@ -107,7 +101,7 @@ theorem mulTensor_eq_of_groupBiorthogonal
       WF (eG g) (eG h) (eG (g * h)) (exactGroupFusionIdx eG hN g h) *
         O (eG (g * h)) ij *
         VF (eG g) (eG h) (eG (g * h)) (exactGroupFusionIdx eG hN g h) := by
-  have := subsingleton_exactGroupFusion eG hN
+  have := subsingleton_fin_fusion_of_group eG hN
   rw [(hF (eG g) (eG h)).letter ij, Fintype.sum_sigma, Finset.sum_eq_single (eG (g * h))]
   · exact Fintype.sum_subsingleton _ (exactGroupFusionIdx eG hN g h)
   · intro c _ hc
@@ -328,7 +322,7 @@ private theorem mul_castMat_apply_exactGroup
         (groupFamilyOfEquiv eG hχ O).castMat he.symm) p z =
       WF (eG a) (eG b) (eG c₂) ν₂ p z := by
   subst he
-  have hsub := subsingleton_exactGroupFusion eG hN (eG a) (eG b) (eG c₁)
+  have hsub := subsingleton_fin_fusion_of_group eG hN (eG a) (eG b) (eG c₁)
   have hν : ν₁ = ν₂ := Subsingleton.elim _ _
   subst hν
   simp [castMat, castIndex_rfl]
@@ -360,7 +354,7 @@ theorem fusionFMatrix_eq_fusionData_omega
   have hcl : fd.IsClosed := isClosed_fusionDataOfGroupBiorthogonal eG hχ O hN VF WF hF
   have hRep : F.IsNormalRepresentation :=
     isNormalRepresentation_of_groupBiorthogonal eG hχ O hNorm hN VF WF hF
-  have hsub := subsingleton_exactGroupFusion eG hN
+  have hsub := subsingleton_fin_fusion_of_group eG hN
   -- Step 1: `fd.leftV g h k * fd.rightW g h k = ω(g,h,k) • 1`.
   have hprod : fd.leftV g h k * fd.rightW g h k = (fd.omega (g, h, k) : ℂ) • 1 := by
     obtain ⟨L₀, hL₀⟩ := fd.isAssociator_omega hRep g h k
@@ -482,12 +476,6 @@ def exactGroupActionIdx
     (g : G) (x : X) : Fin (M (eG g) (eX x) (eX (g • x))) :=
   ⟨0, by rw [hM]; simp⟩
 
-private theorem subsingleton_exactGroupAction
-    (hM : ∀ g x y, M (eG g) (eX x) y = if y = eX (g • x) then 1 else 0)
-    (a : Fin r) (x y : Fin s) : Subsingleton (Fin (M a x y)) := by
-  rw [Fin.subsingleton_iff_le_one, ← eG.apply_symm_apply a, ← eX.apply_symm_apply x, hM]
-  split_ifs <;> omega
-
 /-- Exact letterwise group action equation extracted from a biorthogonal group action
 decomposition. Source: GLM23, `MPOsymG`, lines 660–683. -/
 theorem actTensor_eq_of_groupBiorthogonal
@@ -503,7 +491,7 @@ theorem actTensor_eq_of_groupBiorthogonal
       WA (eG g) (eX x) (eX (g • x)) (exactGroupActionIdx eG eX hM g x) *
         A (eX (g • x)) p *
         VA (eG g) (eX x) (eX (g • x)) (exactGroupActionIdx eG eX hM g x) := by
-  have := subsingleton_exactGroupAction eG eX hM
+  have := subsingleton_fin_action_of_group eG eX hM
   rw [(hA (eG g) (eX x)).letter p, Fintype.sum_sigma, Finset.sum_eq_single (eX (g • x))]
   · exact Fintype.sum_subsingleton _ (exactGroupActionIdx eG eX hM g x)
   · intro y _ hy
@@ -640,7 +628,7 @@ private theorem sequentialActionAnalysis_eq_castIndex_actV
       castIndex (fun u : X ↦ D (eX u)) hy.symm *
         (blockActionDataOfGroupBiorthogonal eG eX hχ O A hM VA WA hA).actV g h x := by
   subst hy
-  have hsubM := subsingleton_exactGroupAction eG eX hM (eG g) (eX (h • x)) (eX (g • h • x))
+  have hsubM := subsingleton_fin_action_of_group eG eX hM (eG g) (eX (h • x)) (eX (g • h • x))
   have hi : i = exactGroupActionIdx eG eX hM g (h • x) := Subsingleton.elim _ _
   subst hi
   simp only [castIndex_rfl, Matrix.one_mul]
@@ -728,8 +716,8 @@ theorem actionLMatrix_eq_blockActionData_lSymbol
       | add Z₁ Z₂ _ _ ih₁ ih₂ => rw [Matrix.mul_add, Matrix.mul_add, ih₁, ih₂]
       | smul c Z₁ _ ih₁ => rw [Matrix.mul_smul, Matrix.mul_smul, ih₁]
     simpa only [Matrix.mul_one] using hall 1 h1
-  have hsubN := subsingleton_exactGroupFusion eG hN
-  have hsubM := subsingleton_exactGroupAction eG eX hM
+  have hsubN := subsingleton_fin_fusion_of_group eG hN
+  have hsubM := subsingleton_fin_action_of_group eG eX hM
   have hj : j = exactGroupActionIdx eG eX hM h x := Subsingleton.elim _ _
   have hk : k = exactGroupActionIdx eG eX hM (g * h) x := Subsingleton.elim _ _
   have hμ : μ = exactGroupFusionIdx eG hN g h := Subsingleton.elim _ _

@@ -185,6 +185,24 @@
     and~\ref{thm:periodic_overlap_gauge_equiv_sector_match}.
 \end{proof}
 
+\begin{lemma}[Almost orthonormal vectors are linearly independent]
+    \label{lem:almost_orthonormal_li}
+    \lean{linearIndependent_of_norm_inner_le,
+        exists_pos_forall_linearIndependent_of_norm_inner_le}
+    \leanok
+    Let $g\geq1$ and $g\,\varepsilon<1$. Vectors $w_1,\dots,w_g$ of a real or
+    complex inner product space with
+    $|\braket{w_i}{w_j}|\leq\varepsilon$ for $i\neq j$ and
+    $|\braket{w_i}{w_i}|\geq1-\varepsilon$ are linearly independent. Thus one
+    $\varepsilon>0$ serves for all families of $g$ vectors
+    \cite[lines~512--519]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    The off-diagonal entries in a row of the Gram matrix have moduli of sum at
+    most $(g-1)\varepsilon<1-\varepsilon$. The Gram matrix is strictly
+    diagonally dominant, hence invertible.
+\end{proof}
+
 \begin{lemma}[Gram criterion for a periodic family]
     \label{thm:periodic_family_li_of_cross_overlap_decay}
     \lean{MPSTensor.%
@@ -374,6 +392,33 @@
     \leanok
     Combine Lemma~\ref{thm:repeated_blocks_peripheral_spectrum} with
     Lemma~\ref{thm:spectral_period_eq_of_peripheral_spectrum}.
+\end{proof}
+
+\begin{lemma}[Blocks of non-repeated tensors stay non-repeated]
+    \label{thm:blocked_sectors_nonrepeated}
+    \lean{MPSTensor.IsSpectrallyPeriodic.not_gaugePhaseEquiv_of_sameMPV_block,
+        MPSTensor.IsSpectrallyPeriodic.not_gaugePhaseEquiv_of_sameMPV_block_of_period_ne}
+    \leanok
+    \uses{def:spectral_periodic_tensor,def:blocked_tensor}
+    Let $A$ and $B$ be spectrally periodic and not repeated; tensors of
+    different periods are an example. Let $p\geq1$, and suppose that $A^{[p]}$
+    has the vectors of $\bigoplus_uC_u$ and $B^{[p]}$ those of
+    $\bigoplus_vD_v$, where the transfer map of every $C_u$ and every $D_v$ has
+    the eigenvalue one. Then no $C_u$ is related to a $D_v$ by a similarity and
+    a nonzero scalar \cite[lines~917--950]{DeLasCuevas2017Irreducible}.
+\end{lemma}
+\begin{proof}\leanok
+    \uses{lem:mixed_transfer_multiplicity_sum,thm:spectral_periodic_normalization,thm:repeated_blocks_period_eq}
+    Make $A$ and $B$ trace preserving by similarities, which do not change the
+    vectors. As they are not repeated, every eigenvalue of
+    $\E_{AB}(X)=\sum_iA^iX(B^i)^\dagger$ has modulus less than one, and the
+    same holds for $\E_{AB}^p$, the mixed transfer map of $A^{[p]}$ and
+    $B^{[p]}$. By Lemma~\ref{lem:mixed_transfer_multiplicity_sum} the nonzero
+    eigenvalues of the mixed transfer map of $C_u$ and $D_v$ are among those of
+    $\E_{AB}^p$. A similarity with a scalar would give this map an eigenvalue
+    $\zeta$ and the map of the exchanged pair the eigenvalue $\zeta^{-1}$, and
+    not both have modulus less than one. Tensors of different periods are not
+    repeated by Lemma~\ref{thm:repeated_blocks_period_eq}.
 \end{proof}
 
 \begin{lemma}[Repeated partners of the blocks of an irreducible form]

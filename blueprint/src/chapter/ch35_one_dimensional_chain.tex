@@ -577,7 +577,7 @@ Theorem~B a second way, by a sequential preparation protocol.
 
 \begin{lemma}[The boundary perturbation of a doubled chain]
     \label{thm:chain_partial_swap_boundary}
-    \lean{ManyBody.ChainInteraction.partialSwap_term_difference_spec,
+    \lean{ManyBody.Interaction.partialSwap_term_difference_spec,
         ManyBody.ChainInteraction.partialSwap_difference_eq_sum_crossing,
         ManyBody.ChainInteraction.partialSwap_boundary_spec}
     \leanok
@@ -1734,8 +1734,7 @@ allowed. These are the two-replica operators in
 
 \begin{lemma}[Crossing decomposition for a domain regional swap]
     \label{thm:domain_partial_swap_crossing}
-    \lean{ManyBody.DomainInteraction.partialSwap_term_difference_spec,
-        ManyBody.DomainInteraction.partialSwap_difference_eq_sum_crossing}\leanok
+    \lean{ManyBody.DomainInteraction.partialSwap_difference_eq_sum_crossing}\leanok
     \uses{def:chain_swapped_doubled_hamiltonian,lem:domain_crossing_count}
     With the notation above,
     put $T_{X,0}=p_*(h_X\otimes\mathbb 1)$,
