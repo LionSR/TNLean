@@ -57,14 +57,15 @@ namespace TNLean.PEPS.AreaLaw.Scan.CollarScan
 open SpectralFilter ActualTerminals
 
 /-- The explicit threshold of the paper-rate selected energy: the rough source-selection
-threshold at the final exponents, the moment-radius threshold at `ω = 1/20000`, multiple `10` and
-radius `min c₀ 1` with `c₀ = 1 / (32 √(1 + 2 / g))`, the `n^(-8ν)` selected-density threshold with
+threshold at the final exponents and tail power `1`, the moment-radius threshold at
+`ω = 1/20000`, multiple `10` and radius `min c₀ 1` with
+`c₀ = 1 / (32 √(1 + 2 / g))`, the `n^(-8ν)` selected-density threshold with
 the transport coefficient `transportCapCoefficient q Ctr` and exponent `transportCapExponent`,
 the selected-energy threshold with the actual charge-energy coefficient, the threshold for
 `4 ≤ n^ν`, and `n ≥ 3` (`08-scanner.tex`, lines 400–533 and 839–911). -/
 noncomputable def sourceSelectedSharpEnergyThreshold (q R : ℕ) (g C_T C₁ : ℝ)
-    (multiplicity : ℕ) (P Ce Ctr : ℝ) : ℕ :=
-  max (finalSharpScannerExponents.sourceRoughSelectionThreshold q R Ctr g C₁ C_T multiplicity P)
+    (multiplicity : ℕ) (Ce Ctr : ℝ) : ℕ :=
+  max (finalSharpScannerExponents.sourceRoughSelectionThreshold q R Ctr g C₁ C_T multiplicity 1)
     (max (finalSharpScannerExponents.momentRadiusThreshold (Exponents.scannerOmega : ℝ)
         (statusMarginalBudgetConstant q R Ctr) 10 (min (1 / (32 * Real.sqrt (1 + 2 / g))) 1))
       (max (finalSelectedDensityThreshold q Ce C₁ (transportCapCoefficient q Ctr)
@@ -75,8 +76,8 @@ noncomputable def sourceSelectedSharpEnergyThreshold (q R : ℕ) (g C_T C₁ : �
 
 /-- The paper-rate selected energy threshold is at least two. -/
 theorem two_le_sourceSelectedSharpEnergyThreshold (q R : ℕ) (g C_T C₁ : ℝ)
-    (multiplicity : ℕ) (P Ce Ctr : ℝ) :
-    2 ≤ sourceSelectedSharpEnergyThreshold q R g C_T C₁ multiplicity P Ce Ctr :=
+    (multiplicity : ℕ) (Ce Ctr : ℝ) :
+    2 ≤ sourceSelectedSharpEnergyThreshold q R g C_T C₁ multiplicity Ce Ctr :=
   (by norm_num : 2 ≤ 3).trans <| (le_max_right _ _).trans <| (le_max_right _ _).trans <|
     (le_max_right _ _).trans <| (le_max_right _ _).trans (le_max_right _ _)
 
@@ -200,14 +201,13 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
     {q : ℕ} [NeZero q] (hq : 1 ≤ q) (R : ℕ)
     {J Δ C_T C₁ : ℝ} (hΔ : 0 < Δ)
     (hC_T : 0 ≤ C_T) (hC₁ : 0 < C₁) (multiplicity : ℕ)
-    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁) (P : ℝ)
-    (hP : (Exponents.scannerNu : ℝ) ≤ P)
+    (hmultiplicity : 3 * (multiplicity : ℝ) ≤ C₁)
     {Ctr : ℝ} (hCtrEq : Ctr = latticeTruncationRadiusConstant R J Δ (C_T + 1)) :
     ∀ Ce : ℝ, 0 ≤ Ce →
       SourceSelectedSharpEnergyAt q R J Δ C_T C₁ Ctr (targetBudgetConstant q R Ctr)
         (statusMarginalBudgetConstant q R Ctr) Ce multiplicity
         (sourceSelectedSharpEnergyThreshold q R (Δ / positiveNormalization 1 (Δ / 2) J) C_T C₁
-          multiplicity P Ce Ctr) := by
+          multiplicity Ce Ctr) := by
   classical
   have hCtr : 0 < Ctr := hCtrEq ▸ latticeTruncationRadiusConstant_pos R hΔ (by positivity)
   let Ct := transportCapCoefficient q Ctr
@@ -238,7 +238,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
   obtain ⟨hm, hM, hKL, hcard, hX, e, Ωt, htrgs, he0, he, htrace, hBX, htail,
       hwindow, hd, ell, hpre, hmass, hdim, hweights⟩ :=
     sourceTarget_selected_actualCharge_density_energy_explicit hq R hΔ hC_T hC₁
-      multiplicity hmultiplicity P hCtrEq finalSharpScannerExponents Λ T hT h hh hhJ S E₀ Ω hΩ
+      multiplicity hmultiplicity 1 hCtrEq finalSharpScannerExponents Λ T hT h hh hhJ S E₀ Ω hΩ
       hgap hspan hgraph hanchor hnB hr hmScale hDScale hKScale hCeq hsize hdepth hrows hmult
       hclear Ce (Exponents.boxError : ℝ) hprefix hrD hDpos hDm hK
   obtain ⟨hB, hmoment⟩ := suppliedTarget_statusMarginal_moment_bounds hq R hCtr.le Λ T hT S
@@ -321,7 +321,7 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
       (g / 2) ≤ (e + C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
         (Real.log S.n) ^ actualChargeEnergyExponent *
           ((1 - p) * (S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p /
-            (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-P) + p) + rem k) /
+            (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-1 : ℝ) + p) + rem k) /
         (g / 2))
     εp (2 * εp) <| by
     filter_upwards [hpoints εp (2 * εp) hεp (by linarith only [hεp]) hεp2] with k hk
@@ -341,13 +341,14 @@ theorem sourceTarget_selected_actualCharge_sharp_energy_explicit
       (S.K * S.n * S.D : ℝ) :=
     div_nonneg (S.actualChargeEntropyDefect_nonneg hm hM s.val dims energy
       (by dsimp only [a]; positivity) k pre p) (by positivity)
-  have henergyN := (final_selectedEnergy_le_rpow_of_finalSelectedEnergyThreshold_le (P := P)
-    (zero_le_one.trans hC) hg hP hnE).2 W _ p e hW hWupper hQ0 hQ hp (he.trans (min_le_left _ _))
+  have henergyN := (final_selectedEnergy_le_rpow_of_finalSelectedEnergyThreshold_le (P := 1)
+    (zero_le_one.trans hC) hg (by norm_num [Exponents.scannerNu]) hnE).2 W _ p e hW
+      hWupper hQ0 hQ hp (he.trans (min_le_left _ _))
   simp only [finalSelectedEnergyCap, ← hDScale] at henergyN
   have hcaprem : (e + C * W ^ 2 * (S.n : ℝ) ^ (Exponents.scannerEll : ℝ) * (S.D : ℝ) ^ 2 *
       (Real.log S.n) ^ actualChargeEnergyExponent *
         ((1 - p) * (S.actualChargeEntropyDefect hm hM s.val dims energy (a / 2) k (pre k) p /
-          (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-P) + p) + rem k) /
+          (S.K * S.n * S.D : ℝ)) ^ (1 / 8 : ℝ) + (1 - p) * (S.n : ℝ) ^ (-1 : ℝ) + p) + rem k) /
       (g / 2) ≤ (S.n : ℝ) ^ (-(1 / 2000 : ℝ)) + rem k / (g / 2) := by
     rw [add_div]; exact _root_.add_le_add henergyN le_rfl
   have hδ := hδcap.trans hcaprem

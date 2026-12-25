@@ -19,6 +19,10 @@ Names are in `TNLean.PEPS.AreaLaw.Scan.CollarScan` unless a longer name is given
 | `ForallSourceSelectedDensityScan`, `SourceSelectedDensityPoints`, `exists_sourceTarget_selected_actualCharge_source_density` | `SourceSelectedDensityEnergyAt`, `exists_sourceTarget_selected_actualCharge_source_density_energy` |
 | `exists_suppliedTarget_statusMarginal_moment_bounds`, `exists_suppliedTarget_actualCharge_norm_bounds` | the same names without `exists_`, at the constant `statusMarginalBudgetConstant q R Cr` |
 | `ScannerExponents.a_le_moment_radius_of_momentRadiusThreshold_le` | `sharpSmallness_le_moment_radius` |
+| `sourceRoundedInformationThreshold`, `sourceTarget_finalScale_mutualInformation_of_rounded_scales_explicit` | `sourceTarget_finalScale_mutualInformation_explicit` with `finalScanner_admissibility_of_threshold_le`, applied in the template theorem |
+
+The tail power `P` of the sharp selection and of the final-scale information bound entered only their
+size thresholds; it is now `1`, the value used by the template theorem.
 
 `SourceRoughDensityEnergyAt` assumes `1 ≤ K` and `SourceRoughComparisonAt` assumes `8 ≤ K`, instead of
 deriving `8 ≤ K` from a larger size threshold; `SourceSelectedDensityEnergyAt` and the scanner
