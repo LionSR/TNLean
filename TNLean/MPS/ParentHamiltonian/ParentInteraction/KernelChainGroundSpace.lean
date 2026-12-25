@@ -124,9 +124,9 @@ of the parent Hamiltonian on the ring is the line through it. This strengthens t
 assumption \(N\ge 2L₀\) printed in [PGVWC07] (quant-ph/0608197), Theorem `uniqueGS`,
 `MPSarchive.tex`, lines 1272--1274, to \(N\ge L₀+1\), together with \(N\ge2\).
 
-**Scope restriction (translation-invariant tensors):** the theorem `thm:4:unique-gs-L0_plus_1` of
-arXiv:2011.12127, lines 2087--2095, also allows tensors varying from site to site. Documented in
-`docs/paper-gaps/cpgsv21_normal_range_reduction.tex`. -/
+This is the case of one tensor on every site of `thm:4:unique-gs-L0_plus_1` of
+arXiv:2011.12127, lines 2087--2095; for tensors varying from site to site see
+`MPSTensor.ker_hamiltonian_ringWindow_eq_span`. -/
 theorem parentHamiltonian_unique_gs {A : MPTensor α (Fin D)} [NeZero D]
     {L₀ : ℕ} (hInj : Kraus.IsNBlkInjective A L₀) (hL₀ : 0 < L₀)
     {L N : ℕ} (hL : L₀ < L) (hLN : L ≤ N) :

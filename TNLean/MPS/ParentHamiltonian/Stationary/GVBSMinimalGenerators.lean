@@ -179,16 +179,6 @@ private lemma exists_unitary_isometry_of_gaugePhaseEquiv_eq {D₁ D₂ : ℕ}
 
 /-! ## Exact purity characterization under minimal auxiliary dimension -/
 
-private lemma toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff {α : Type*}
-    [Fintype α] [DecidableEq α] {D₀ : ℕ} (B : MPTensor α (Fin D₀)) (N : ℕ)
-    (v : EuclideanSpace ℂ (Fin N → α)) :
-    Matrix.toEuclideanLin (1 - groundSpaceProjectionMatrix B N) v = 0 ↔
-      v ∈ (groundSpace B N).map (WithLp.linearEquiv 2 ℂ _).symm.toLinearMap := by
-  change Matrix.toEuclideanCLM (n := Fin N → α) (𝕜 := ℂ)
-    (1 - groundSpaceProjectionMatrix B N) v = 0 ↔ _
-  rw [map_sub, map_one, groundSpaceProjectionMatrix, StarAlgEquiv.apply_symm_apply, sub_apply,
-    one_apply_eq_self, sub_eq_zero, eq_comm, Submodule.starProjection_eq_self_iff]
-
 private theorem card_eq_one_of_pure_blocked_primitive_family
     [NeZero d] [NeZero D] {L sCard : ℕ} [NeZero L]
     (A : MPSTensor d D) {ρ : Matrix (Fin D) (Fin D) ℂ} (hρ : ρ.PosDef)
@@ -513,20 +503,11 @@ theorem isPureQuasiLocalState_iff_hasComplementaryFixedPointGap_of_isMinimalAuxi
       exact hBlkEq.trans (hJoint₀ N)
     have hState : ω ∈ quasiLocalStateSpace (Fin d) :=
       quasiLocalExpectation_isState A hTP hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero)
-    have hSupp : ∀ (a : ℤ) (N : ℕ), 0 < N →
-        ω (quasiLocalIntervalObservable (Fin d) a N (groundSpaceProjectionMatrix A N)) = 1 := by
-      intro a N _hN
-      have hZero : ω (quasiLocalIntervalObservable (Fin d) a N
-          (1 - groundSpaceProjectionMatrix A N)) = 0 := by
-        apply quasiLocalExpectation_interval_eq_zero_of_map_groundSpace_le_ker
-        exact fun v hv =>
-          (toEuclideanLin_one_sub_groundSpaceProjectionMatrix_eq_zero_iff A N v).mpr hv
-      rw [map_sub, map_one, map_sub, hState.2.1] at hZero
-      exact (sub_eq_zero.mp hZero).symm
     obtain ⟨i₀, hi₀⟩ :=
       (isPure_groundSpace_supported_iff_sector_of_blocked_primitive_family
         A (fun _ => 1) Bflat (fun _ => one_ne_zero) ρflat hPflat hρflat hBsep hJointA
-        ω hState).mp ⟨hSupp, hPure⟩
+        ω hState).mp ⟨fun a N _ => quasiLocalExpectation_groundSpaceProjection_eq_one A hTP
+          hρ.posSemidef hFix (by rw [hTr]; exact one_ne_zero) a N, hPure⟩
     have hsCard1 : sCard = 1 :=
       card_eq_one_of_pure_blocked_primitive_family A hρ hTP hFix hTr Bflat ρflat hPflat hρflat
         hBsep hJointA hi₀

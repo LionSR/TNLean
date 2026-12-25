@@ -257,7 +257,7 @@ theorem exists_soft_low_density_polynomial_core
       actual_three_bulk_replacement_sum (N + 1) a b ell hell hab (by simpa using hb) Φ.term
         Fraw (fun j ↦ (e j : ℂ) • 1) (Zphys (z : ℂ)) ((p 2 : ℂ) • 1)
     intro Q hQ
-    obtain ⟨M, hMatrix, _hTensor⟩ := hWpoly (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ
+    obtain ⟨M, hMatrix⟩ := hWpoly (z : ℂ) PL (Fraw 4) hPL (hFsupport 4) Q hQ
     refine ⟨M, ?_⟩
     have hEval := congrArg (fun B : Matrix (Fin (N + 1) → Fin q)
         (Fin (N + 1) → Fin q) ℂ ↦ Polynomial.aeval B Q) hAlphabet.symm

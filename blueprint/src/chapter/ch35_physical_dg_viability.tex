@@ -166,7 +166,7 @@ with the interval factor first.
 \end{lemma}
 \begin{proof}
     \leanok
-    \uses{thm:dg_accuracy_scalar_parameters,thm:five_region_scaled_low_cluster,thm:actual_clipped_polynomial_family,thm:collar_larger_count_base,thm:short_region_larger_count_base,thm:inward_effective_cuts}
+    \uses{thm:dg_accuracy_scalar_parameters,lem:five_region_independent_scaled_cluster,thm:actual_clipped_polynomial_family,thm:collar_larger_count_base,thm:short_region_larger_count_base,thm:inward_effective_cuts}
     Use the single accuracy-dependent scalar choice for every $m$.
     On a long interval its tail bound is at most $g/(10^6m)$, so the scaled
     physical cluster with $\tau=1/m$ is mutually $1/(200m)$-close to $G$

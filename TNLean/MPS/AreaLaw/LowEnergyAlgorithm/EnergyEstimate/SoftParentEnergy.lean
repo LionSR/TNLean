@@ -204,7 +204,7 @@ theorem exists_soft_parent_structure {L q l u v r ell : ℕ}
   let B0 := (∑ j, ((if j ∈ S then F j else A j) - (e j : ℂ) • 1)) + Y
   with_reducible_and_instances
     obtain ⟨mu, w, hB0, hBpos0, hBC0, hw, hBw0, hBlow0, hmuD, hmuE, _hmuC,
-        bG, aG, hEigG, _hforward, hreverse⟩ := hfamily S pvec t m hpL hpU ht hm
+        bG, aG, hEigG, _hforward, hreverse, -⟩ := hfamily S pvec t m hpL hpU ht hm
   have hF2 : F 2 = (p : ℂ) • 1 +
       cfc (Real.softTruncation t m) (A 2 - (p : ℂ) • 1) := by
     simp only [F, pvec, Function.update_self]
