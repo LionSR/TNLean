@@ -5,6 +5,7 @@ Authors: TNLean contributors
 -/
 module
 
+public import QICLean.Kraus.MixedMap.Basic
 public import TNLean.MPS.CanonicalForm.BNT.Separation
 public import TNLean.MPS.Tensor.DirectSum.BlockAssembly
 public import TNLean.MPS.Transfer.Irreducible.Periodic
@@ -12,7 +13,6 @@ import TNLean.Algebra.TracePowers
 import TNLean.MPS.CanonicalForm.Periodic.Blocking.Spectrum
 import TNLean.MPS.CanonicalForm.Periodic.PeripheralMultiplicity
 import TNLean.MPS.Transfer.Spectrum.MPVOverlapTrace
-import QICLean.Kraus.MixedMap.Basic
 import QICLean.Kraus.Transfer
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RingTheory.RootsOfUnity.Complex
@@ -127,19 +127,21 @@ theorem IsSpectrallyPeriodic.tendsto_mpvOverlap_self {A : MPTensor α (Fin D)}
   rw [Finset.sum_multiset_map_count]
   simp only [nsmul_eq_mul]
 
-/-- For `V(A) = ∑ₖ V(Bₖ)`, the multiplicity of a nonzero number as an eigenvalue of the transfer map
-of `A` is the sum of its multiplicities for the mixed transfer maps of all pairs `(Bᵤ, Bᵥ)`. -/
-private theorem finrank_maxGenEigenspace_mapLM_eq_sum {D r : ℕ} {dim : Fin r → ℕ}
-    {A : MPTensor α (Fin D)} {B : (k : Fin r) → MPTensor α (Fin (dim k))}
-    (h : SameMPV A (toTensorFromBlocks (μ := fun _ ↦ 1) B)) {z : ℂ} (hz : z ≠ 0) :
-    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mapLM A) z) =
-      ∑ x : Fin r × Fin r,
-        Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM (B x.1) (B x.2)) z) := by
+/-- For `V(A) = ∑ᵤ V(Cᵤ)` and `V(B) = ∑ᵥ V(Dᵥ)`, the multiplicity of a nonzero number as an
+eigenvalue of the mixed transfer map of `A` and `B` is the sum of its multiplicities for the mixed
+transfer maps of all pairs `(Cᵤ, Dᵥ)`. -/
+theorem finrank_maxGenEigenspace_mixedMapLM_eq_sum {D₁ D₂ r s : ℕ} {dimC : Fin r → ℕ}
+    {dimD : Fin s → ℕ} {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)}
+    {C : (u : Fin r) → MPTensor α (Fin (dimC u))} {D : (v : Fin s) → MPTensor α (Fin (dimD v))}
+    (hA : SameMPV A (toTensorFromBlocks (μ := fun _ ↦ 1) C))
+    (hB : SameMPV B (toTensorFromBlocks (μ := fun _ ↦ 1) D)) {z : ℂ} (hz : z ≠ 0) :
+    Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM A B) z) =
+      ∑ x : Fin r × Fin s,
+        Module.finrank ℂ (Module.End.maxGenEigenspace (Kraus.mixedMapLM (C x.1) (D x.2)) z) := by
   refine Module.End.finrank_maxGenEigenspace_eq_sum_of_trace_pow_eq _
-    (fun x : Fin r × Fin r ↦ Kraus.mixedMapLM (B x.1) (B x.2)) (fun k _ ↦ ?_) hz
-  simp only [← Kraus.mixedMapLM_self, trace_mixedMapLM_rect_pow_eq_mpvOverlap,
-    Fintype.sum_prod_type]
-  exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one A A B B h h k
+    (fun x : Fin r × Fin s ↦ Kraus.mixedMapLM (C x.1) (D x.2)) (fun k _ ↦ ?_) hz
+  simp only [trace_mixedMapLM_rect_pow_eq_mpvOverlap, Fintype.sum_prod_type]
+  exact mpvOverlap_eq_sum_of_sameMPV_toTensorFromBlocks_one A B C D hA hB k
 
 /-- If `B i = ζ X A i X⁻¹` and `Y` is a fixed point of the transfer map of `A`, then `Y Xᴴ` is an
 eigenvector of the mixed transfer map with eigenvalue `star ζ`. -/
@@ -165,7 +167,10 @@ private theorem hasEigenvalue_mixedMapLM_of_gaugePhase {D : ℕ} {A B : MPTensor
   · calc Y = Y * X.valᴴ * X⁻¹.valᴴ := by rw [Matrix.mul_assoc, hinv, Matrix.mul_one]
       _ = 0 := by rw [h0, Matrix.zero_mul]
 
-private theorem exists_hasEigenvalue_mixedMapLM_of_gaugePhaseEquiv {D₁ D₂ : ℕ}
+/-- If two tensors whose transfer maps have the eigenvalue one are related by a similarity and a
+scalar, then their mixed transfer map has a nonzero eigenvalue `ζ`, and the one for the exchanged
+pair has the eigenvalue `ζ⁻¹`. -/
+theorem exists_hasEigenvalue_mixedMapLM_of_gaugePhaseEquiv {D₁ D₂ : ℕ}
     {A : MPTensor α (Fin D₁)} {B : MPTensor α (Fin D₂)} (hdim : D₁ = D₂)
     (h : GaugePhaseEquiv (cast (congr_arg (fun n ↦ MPTensor α (Fin n)) hdim) A) B)
     (hA : Module.End.HasEigenvalue (Kraus.mapLM A) 1)
@@ -214,7 +219,7 @@ theorem IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block {D m p r 
       Module.End.HasEigenvalue (Kraus.mapLM (Kraus.block A p)) z := by
     have hle : 0 < Module.finrank ℂ
         (Module.End.maxGenEigenspace (Kraus.mapLM (Kraus.block A p)) z) := by
-      rw [finrank_maxGenEigenspace_mapLM_eq_sum h hz0]
+      rw [← Kraus.mixedMapLM_self, finrank_maxGenEigenspace_mixedMapLM_eq_sum h h hz0]
       exact (hpos hz).trans_le
         (Finset.single_le_sum (f := n z) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ x))
     rw [LinearMap.finrank_maxGenEigenspace_eq, Polynomial.rootMultiplicity_pos
@@ -234,8 +239,9 @@ theorem IsSpectrallyPeriodic.blocksNotGaugePhaseEquiv_of_sameMPV_block {D m p r 
   rw [peripheralEigenvalues_block A hp, hA.peripheral_eq,
     Complex.image_pow_setOf_pow_eq_one hA.period_pos] at hroot
   -- the diagonal pairs exhaust the multiplicity at `ζ`
-  have hsum := finrank_maxGenEigenspace_mapLM_eq_sum h hζ
-  rw [Kraus.transferMap_block, hA.finrank_maxGenEigenspace_pow hp hroot, ← hr] at hsum
+  have hsum := finrank_maxGenEigenspace_mixedMapLM_eq_sum h h hζ
+  rw [Kraus.mixedMapLM_self, Kraus.transferMap_block, hA.finrank_maxGenEigenspace_pow hp hroot,
+    ← hr] at hsum
   have hdiag (k : Fin r) : n ζ (k, k) = 1 := by
     have h := (hB k).finrank_maxGenEigenspace_eq_one (z := ζ) (by rw [hr]; exact hroot)
     rwa [← Kraus.mixedMapLM_self] at h

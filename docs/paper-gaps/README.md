@@ -299,7 +299,7 @@ notes, are in the QICLean repository and are published at
 ## Piroli, Styliaris, Cirac, *Quantum circuits assisted by local operations and classical communication: transformations and phases of matter*, arXiv:2103.13367; Schön, Solano, Verstraete, Cirac, Wolf, *Sequential generation of entangled multiqubit states*, arXiv:quant-ph/0501096
 
 - [`psc21_adaptive_channel_round_scope`](psc21_adaptive_channel_round_scope.tex) (scope restriction, resolved): Finite Adaptive Local Channels and Source Protocol Blocks
-- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward
+- [`psc21_local_channel_phase_scope`](psc21_local_channel_phase_scope.tex) (scope restriction, resolved): Asymptotic Local Channel Conversion without Classical Feedforward; maintained in QICLean
 - [`psc21_mps_classification_scope`](psc21_mps_classification_scope.tex) (scope restriction, resolved): Translation-Invariant MPS and the Trivial Phase under Circuits with Measurements: One Direction
 - [`psc21_physical_port_simulation_scope`](psc21_physical_port_simulation_scope.tex) (scope restriction, resolved): Physical-Port Simulation of Bounded Register Channels
 - [`ssvcw05_sequential_bond_upper_bound_scope`](ssvcw05_sequential_bond_upper_bound_scope.tex) (scope restriction, resolved): Bond Dimensions of the Successive Decompositions and Minimal Resources
