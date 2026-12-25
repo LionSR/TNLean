@@ -150,6 +150,16 @@ theorem halfSiteEmbedding_mul_conjTranspose_apply (s s' : Fin N → Fin (n * n))
   · rw [Finset.sum_eq_zero fun t _ ↦ by rw [ite_eq_right fun h' ↦ h ⟨t, h'⟩]]
     simp [h]
 
+/-- `Γ† Γ` keeps the amplitudes on the half-site configurations and annihilates the others. -/
+theorem halfSiteEmbedding_mul_conjTranspose_mulVec (v : (Fin N → Fin (n * n)) → ℂ)
+    (s : Fin N → Fin (n * n)) :
+    ((halfSiteEmbedding n N * (halfSiteEmbedding n N)ᴴ) *ᵥ v) s =
+      if ∃ t, s = halfSiteConfig t then v s else 0 := by
+  simp only [Matrix.mulVec, dotProduct, halfSiteEmbedding_mul_conjTranspose_apply, ite_mul,
+    one_mul, zero_mul]
+  rw [Fintype.sum_eq_single s fun t ht ↦ ite_eq_right fun h ↦ ht h.1.symm]
+  simp
+
 /-! ### The periodic operators -/
 
 /-- **`O_g = Γ† U_g Γ`**: the periodic operator of the arbitrary-boundary tensor `T_g` is the

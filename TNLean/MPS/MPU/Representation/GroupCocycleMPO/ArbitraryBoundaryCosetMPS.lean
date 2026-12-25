@@ -459,12 +459,11 @@ theorem mpo_boundaryTensor_one_mulVec_cosetMPSTensor {ω : G × G × G → ℂˣ
     (N : ℕ) [NeZero N] :
     mpo (boundaryTensor e ω 1) N *ᵥ (fun τ ↦ MPTensor.mpv (cosetMPSTensor e L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
-  funext σ; simp only [Matrix.mulVec, dotProduct, mpo_boundaryTensor_one_apply e hn,
-    ← exists_eq_halfSiteConfig_iff, ite_mul, one_mul, zero_mul]
-  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by simp [Ne.symm hτ])]
-  by_cases h : ∃ b, σ = halfSiteConfig b
-  · simp [h]
-  · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
+  funext σ
+  rw [mpo_boundaryTensor_one e hn, halfSiteEmbedding_mul_conjTranspose_mulVec]
+  split_ifs with h
+  · rfl
+  · exact (mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h).symm
 
 /-- **Exact action-tree proportionality**: `actV = (L^x_{g,h})⁻¹ • fuseV`. -/
 theorem cosetBlockActionData_actV {ω : G × G × G → ℂˣ}
@@ -632,13 +631,11 @@ private theorem halfSiteEmbedding_mulVec_printedCosetMPSTensor
         (fun τ ↦ MPTensor.mpv (printedCosetMPSTensor e eX L x) τ) =
       fun σ ↦ MPTensor.mpv (cosetMPSTensor e L x) σ := by
   funext σ
-  simp only [Matrix.mulVec, dotProduct, halfSiteEmbedding_mul_conjTranspose_apply, ite_mul,
-    one_mul, zero_mul]
-  rw [Fintype.sum_eq_single σ (fun τ hτ ↦ by simp [Ne.symm hτ])]
-  by_cases h : ∃ b, σ = halfSiteConfig b
-  · rcases h with ⟨b, rfl⟩
-    rw [ite_eq_left ⟨rfl, ⟨b, rfl⟩⟩, mpv_printedCosetMPSTensor_halfSiteConfig]
-  · rw [ite_eq_right (by simp [h]), mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h]
+  rw [halfSiteEmbedding_mul_conjTranspose_mulVec]
+  split_ifs with h
+  · obtain ⟨b, rfl⟩ := h
+    exact mpv_printedCosetMPSTensor_halfSiteConfig e eX L x b
+  · exact (mpv_cosetMPSTensor_eq_zero_of_not_exists_halfSiteConfig e L x h).symm
 
 /-- **Projection onto the range of `O_e`**: `O_e |ψ_x^{printed}⟩ = |ψ_x⟩` for every normalized
 `ω`, every `G`-set `X`, and every `N > 0`. -/
