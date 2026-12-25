@@ -20,7 +20,8 @@ Computes Mathlib's degree-two scalar group cohomology `H²(H, ℂˣ)` for every 
 group and for the Klein four-group `ℤ₂ × ℤ₂ = Multiplicative (ZMod 2 × ZMod 2)`, supplying
 the exact projective-representation counts needed for GLM23 §§6.1.1–6.1.2:
 
-* `MPSTensor.MPOSymmetry.subsingleton_H2_of_isCyclic`: `H²(H, ℂˣ) = 0` for every finite cyclic group.
+* `MPSTensor.MPOSymmetry.subsingleton_H2_of_isCyclic`: `H²(H, ℂˣ) = 0` for every finite cyclic
+  group.
 * `MPSTensor.MPOSymmetry.nonempty_mulEquiv_klein_of_nontrivial_H2`: a group of order at most four
   with `H²(H, ℂˣ) ≠ 0` is isomorphic to `ℤ₂ × ℤ₂`.
 * `MPSTensor.MPOSymmetry.subsingleton_H2_of_card_le_two`,
