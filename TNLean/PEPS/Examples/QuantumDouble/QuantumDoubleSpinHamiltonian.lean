@@ -165,8 +165,8 @@ def quantumDoubleSpinHamiltonian (G : Type*) [Group G] [Fintype G] [DecidableEq 
 
 local notation "Φ" => quantumDoubleGlobalToKEquiv (width := width) (height := height) (G := G)
 
-private theorem reindex_one_sub_diagonal {X Y : Type*} [Fintype X] [DecidableEq X] [Fintype Y]
-    [DecidableEq Y] (e : X ≃ Y) (P : X → Prop) (Q : Y → Prop) [DecidablePred P] [DecidablePred Q]
+private theorem reindex_one_sub_diagonal {X Y : Type*} [DecidableEq X] [DecidableEq Y]
+    (e : X ≃ Y) (P : X → Prop) (Q : Y → Prop) [DecidablePred P] [DecidablePred Q]
     (h : ∀ x, P x ↔ Q (e x)) :
     reindex e e (1 - diagonal fun x ↦ if P x then (1 : ℂ) else 0) =
       1 - diagonal fun y ↦ if Q y then (1 : ℂ) else 0 := by

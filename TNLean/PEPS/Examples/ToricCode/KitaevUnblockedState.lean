@@ -14,8 +14,9 @@ public import TNLean.PEPS.Injectivity.Regular.RegularSiteGram
 
 The network of arXiv:1001.3807, Section 7, "Kitaev's code state", has one elementary tensor on
 every spin of the torus and one binary bond between spins that follow one another around a vertex.
-Its state is a ground state of Kitaev's Hamiltonian. The elementary tensor is invariant under flipping all four legs, but
-it has additional sign symmetries on pairs of legs and is not injective on the invariant space.
+Its state is a ground state of Kitaev's Hamiltonian. The elementary tensor is invariant under
+flipping all four legs, but it has additional sign symmetries on pairs of legs and is not injective
+on the invariant space.
 
 The spins are the edges of the square lattice, as in `ManyBody.ToricCode`: the plaquettes `p_B` of
 the source are the vertices and the plaquettes `p_A` are the faces.
