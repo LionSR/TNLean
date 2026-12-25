@@ -14,10 +14,10 @@ bundle the parts of one argument.
 
 | Part | Proved | Narrower | Missing | Wrong or imprecise | Not an assertion |
 |---|---|---|---|---|---|
-| One dimension | 12 | 7 | 2 | 0 | 0 |
+| One dimension | 14 | 6 | 1 | 0 | 0 |
 | Two dimensions | 7 | 2 | 9 | 2 | 0 |
-| Discussion and examples | 13 | 4 | 4 | 0 | 1 |
-| total | 32 | 13 | 15 | 2 | 1 |
+| Discussion and examples | 14 | 3 | 4 | 0 | 1 |
+| total | 35 | 11 | 14 | 2 | 1 |
 
 ## The definition of a phase
 
@@ -26,8 +26,9 @@ blocking, a common physical space that contains the two sites as orthogonal subr
 gauge by characters, a continuous path of symmetric two-site interactions of norm at most one, and
 one lower bound on the gap for all lengths and all parameters. The ground states inside the path
 need not be matrix product states. It asks for a unique ground state. Several ground states are
-treated by `MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`, whose symmetry is a
-finite family of matrix product operators.
+treated by `IsSameDegenerateGappedPhase`, and by
+`MPOSymmetry.IsSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF`, whose symmetry is a finite
+family of matrix product operators.
 
 ## One dimension
 
@@ -41,7 +42,7 @@ finite family of matrix product operators.
 | 567–642, 2475–2580 | isometric form; the path to it has a uniform gap, several blocks included | proved | `exists_uniform_positiveDeformedParentInteraction_gap` |
 | 644–676 | the path keeps the symmetry | proved | `commute_leftPolarPhysicalFactor_of_isOnSiteSymmetricUpToPhase` |
 | 692–735 | any two injective states are in one phase | proved | `isSameSymmetricGappedPhase_of_cohomologous`, trivial group |
-| 738–806 | states with the same degeneracy are in one phase | narrower (s) | the general classification with one label; the case is not stated |
+| 738–806 | states with the same degeneracy are in one phase | proved | `MPSTensor.isSameDegenerateGappedPhase_one_iff_card_eq`, with the converse |
 | 803–805 | the degeneracy is constant along a gapped path | proved | `MPSTensor.GappedInteractionPath.finrank_groundSpace_eq` |
 | 815–830, 2581–2600 | gauge freedom of an injective tensor | proved | `cohomologousTo_of_samePositiveMpvRay` and the fundamental theorem |
 | 832–867 | virtual projective representation and its class | proved | `exists_projectiveRepresentation_of_isOnSiteSymmetric` |
@@ -51,7 +52,7 @@ finite family of matrix product operators.
 | 949–956 | the class labels phases beyond matrix product states | proved | `SymmetricGappedInteractionPath.cohomologousTo`; a conjecture in the source |
 | 1098–1187, 2730–2920 | several ground states: the action is an induced representation | narrower (s) | `exists_perm_unitary_rotatePhysical_of_isOnSiteSymmetricUpToPhase`: permutation and unitaries for each \(g\) |
 | 1189–1206 | phases with symmetry breaking: the permutation action and the classes of the stabilizers | narrower (s) | `MPOSymmetry.isSameMultiBlockFusionMPOPointwiseExactMPSPhaseWithF_iff_of_isFusionRing`: finite groups, through action associators |
-| 1207–1212 | the two Ising Hamiltonians are in different phases | missing (s) | |
+| 1207–1212 | the two Ising Hamiltonians are in different phases | proved | `MPSTensor.not_isSameDegenerateGappedPhase_ising`, for the ferromagnetic signs |
 | 1215–1249 | equality of phases with symmetry breaking | narrower (s) | as [1189] |
 | 1251–1320 | separation of phases with symmetry breaking | narrower (s) | as [1189]; the ground states inside the path have to be matrix product states |
 
@@ -84,7 +85,7 @@ finite family of matrix product operators.
 
 | Lines | Assertion | Status | Counterpart |
 |---|---|---|---|
-| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | narrower | `MPSTensor.exists_mvPolynomial_isNBlkInjective_clog`: \(2\lceil\log_2D\rceil\) sites, for \(d\ge4\) |
+| 1697–1699 | \(O(\log D)\) sites are typically enough for injectivity | proved | `MPSTensor.exists_mvPolynomial_isNBlkInjective_log`: \(5\lfloor\log_2D\rfloor+2\) sites, for \(d\ge2\) |
 | 1699–1700 | \(O(D^4)\) sites are always enough | proved | `isNBlkInjective_shitov_of_isNormal`, with \(O(D^2)\) |
 | 1726–1772 | translation into matrices | proved | `rotatePhysical` and the entries above |
 | 1784–1791 | a gapped path gives a quasi-local transformation of the ground states | proved | `MPS/Symmetry/QuasiLocalFlow/GroundStateFlow.lean` |
