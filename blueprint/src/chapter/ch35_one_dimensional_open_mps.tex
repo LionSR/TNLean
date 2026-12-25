@@ -432,6 +432,36 @@ this bound with the area law to prove Theorem~B.
     Summing over the steps gives the bound.
 \end{proof}
 
+\begin{theorem}[Fidelity of a matrix product approximation]
+    \label{thm:chain_truncation_fidelity}
+    \lean{TNLean.MPS.AreaLaw.exists_isOpenMPS_one_sub_le_norm_inner_sq}
+    \leanok
+    \uses{def:chain_open_mps}
+    Let $\psi$ be a unit vector on $L$ sites, let $D\ge1$, and let
+    $\epsilon(D)=\sum_{k=1}^{L-1}\epsilon_k(D)$, where $\epsilon_k(D)$ is the sum
+    of all but the $D$ largest eigenvalues of the reduced state of the first $k$
+    sites. There is an open-boundary matrix product state $\chi$ of bond
+    dimension at most $D$ with
+    \begin{align}
+        \|\chi\|=1,\qquad|\langle\chi,\psi\rangle|^2\ge1-\epsilon(D). \notag
+    \end{align}
+    In particular $|\langle\chi,\psi\rangle|\ge1-\epsilon(D)$
+    \cite[Section~II.C]{Cirac2021Matrix}.
+\end{theorem}
+\begin{proof}
+    \leanok
+    \uses{thm:chain_sequential_truncation_eigen,thm:chain_sequential_truncation_sq,thm:chain_mps_of_cut_rank}
+    If $\epsilon(D)\ge1$, any product vector will do. Otherwise let $\Phi$ be the
+    truncated vector of Theorem~\ref{thm:chain_sequential_truncation_sq}. Then
+    $\Phi\ne0$, and $\|\Phi-\psi\|^2\le\epsilon(D)$ gives
+    \begin{align}
+        |\langle\Phi,\psi\rangle|
+         & \ge\tfrac12\bigl(\|\Phi\|^2+1-\epsilon(D)\bigr)
+        \ge\|\Phi\|\sqrt{1-\epsilon(D)}. \notag
+    \end{align}
+    Take $\chi=\Phi/\|\Phi\|$.
+\end{proof}
+
 \begin{lemma}[Sequential truncation at an entropy threshold]
     \label{lem:chain_sequential_truncation}
     \lean{

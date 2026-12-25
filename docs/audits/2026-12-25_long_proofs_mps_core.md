@@ -33,6 +33,10 @@ arguments written out in several files.
   ground spaces passes to blocked tensors.
 - **Copy independence of sector weights.** In `SimpleTensor.lean` the idempotent and the
   scale-invariant statement had the same proof, which is now one lemma on a scalar multiple of a matrix.
+- **Rings of positive length.** About sixty statements on rings of `N` sites in `MPS/ParentHamiltonian/`
+  constructed the instance `NeZero N` inside the statement from `L ≤ N` and `0 < L`, and again in the
+  proof. They now take `[NeZero N]`. Statements used outside this directory without that instance
+  in scope keep their form.
 - **Perron eigenvectors and gauges.** The unital, left-canonical and diagonal gauges are the general
   spectral gauge of QICLean, applied to the tensor or to its adjoint family.
 - **Cyclic path sum.** `trace_evalWord_eq_sum_cyclic` is `Matrix.trace_ofFn_prod_eq_sum_cyclic`.
@@ -75,6 +79,8 @@ reference in Lean, the blueprint, the documentation or the scripts.
 | `MPSTensor.conjTranspose_kraus_setup` | none; `Kraus.isIrreducibleMap_mapLM_conjTranspose` and `Kraus.isUnital_conjTranspose` |
 | `MPSTensor.map_groundSpace_eq_iSup_of_isometric_sector_resolution` | `groundSpace_eq_iSup_of_isometric_sector_resolution` |
 | `MPSTensor.map_groundSpace_block_le_toTensorFromBlocks` | `groundSpace_block_le_toTensorFromBlocks` |
+| `MPSTensor.exists_blockDecomp_of_adjoint_fixed_projections_with_letter_and_isometry` | `commutes_letters_of_adjoint_fixed_projection` with `exists_blockDecomp_of_commuting_projections_with_letter_and_isometry` |
+| `MPSTensor.exists_eventually_fixed_mps_of_prime_length_bound` | `exists_normal_eventual_ground_data_of_prime_length_bound`, which also gives normality and the kernel inclusion |
 
 ## Read and left as it is
 
